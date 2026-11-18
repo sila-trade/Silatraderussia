@@ -1,0 +1,91 @@
+{
+ "inv-chicken": {
+  "number": "HGT-INV-26-1101",
+  "date": "2026-09-17",
+  "currency": "USD",
+  "incoterm": "CFR Shuwaikh Port",
+  "payBic": "DTBKAEAD",
+  "payBank": "Dubai Test Bank, Trade Finance Operations, Dubai",
+  "payAccount": "AE07 0331 2345 6789 0123 456",
+  "buyerName": "Nour Trading Co",
+  "issuingBody": "Horizon Gulf General Trading L.L.C.",
+  "lines": [
+   {
+    "desc": "Frozen whole broiler chickens, griller, 1,000-1,200 g, halal, in 10 kg cartons",
+    "hs": "020712000002",
+    "qty": 54000,
+    "unit": "kg",
+    "unitPrice": 2.05,
+    "value": 110700,
+    "origin": "BR"
+   }
+  ],
+  "total": 110700,
+  "creditRef": "STB-ILC-26-1105"
+ },
+ "pl-chicken": {
+  "number": "HGT-PL-26-1101",
+  "date": "2026-09-17",
+  "lines": [
+   {
+    "desc": "Frozen whole broiler chickens, griller, 1,000-1,200 g, halal, in 10 kg cartons",
+    "packages": 5400,
+    "netKg": 54000,
+    "grossKg": 56700,
+    "batch": "AVI-FR-2609-11",
+    "produced": "2026-09-08",
+    "expires": "2027-09-07"
+   }
+  ],
+  "packages": 5400,
+  "netKg": 54000,
+  "grossKg": 56700,
+  "marks": "NOUR TRADING / KUWAIT / FC-1101"
+ },
+ "coo-chicken": {
+  "number": "CCPR-CO-26-0773160",
+  "date": "2026-09-17",
+  "issuedIn": "BR",
+  "issuingBody": "Chamber of Commerce of Parana",
+  "lines": [
+   {
+    "desc": "Frozen whole broiler chickens, griller, 1,000-1,200 g, halal, in 10 kg cartons",
+    "hs": "020712",
+    "origin": "BR"
+   }
+  ]
+ },
+ "bl-chicken": {
+  "number": "CSLSSZ2609184",
+  "date": "2026-09-18",
+  "vessel": "CRESCENT STAR 9",
+  "voyage": "112E",
+  "pol": "Santos, Brazil (BRSSZ)",
+  "pod": "Shuwaikh Port, Kuwait (KWSWK)",
+  "consigneeName": "To the order of Sila Test Bank",
+  "issuingBody": "Crescent Star Line Ltd.",
+  "container": "CSLU9213479, CSLU9213524",
+  "grossKg": 56700,
+  "packages": 5400
+ },
+ "do-rice": {
+  "number": "SMA-DO-26-3391",
+  "date": "2026-10-21"
+ },
+ "pl-lamps": {
+  "number": "FWZ-PL-26-0812",
+  "date": "2026-09-26",
+  "lines": [
+   {
+    "desc": "LED bulb 9 W, E27 base, 806 lm, 6500 K, A60, in retail boxes",
+    "packages": 600,
+    "netKg": 3600,
+    "grossKg": 4320
+   }
+  ],
+  "packages": 600,
+  "netKg": 3600,
+  "grossKg": 4320,
+  "marks": "VAS & CO / KUWAIT / LED-0812"
+ }
+}

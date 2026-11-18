@@ -1,0 +1,63 @@
+{
+ "_source": "GET https://cargox.digital/api/env-vars/ and GET https://cargox.digital/api/v3/relay/constants/ (fetched 2026-09-30; secrets/client ids redacted)",
+ "env_vars": {
+  "ETHEREUM_NODE": "",
+  "DEPLOY_ENVIRONMENT": "production",
+  "REPORT_ERRORS": true,
+  "SENTRY_FRONTEND_URL": "<redacted>",
+  "CHAIN_ID": 137,
+  "OAUTH_CLIENT_SETTINGS": {
+   "scopes": [
+    "read",
+    "write"
+   ],
+   "clientId": "<redacted>",
+   "clientSecret": "<redacted>",
+   "accessTokenUri": "/oauth/token/",
+   "authorizationUri": "/oauth/authorize",
+   "grant_type": "password"
+  },
+  "GIT_COMMIT": "cb3751aec772a4efb960852d0adb08c712676cee",
+  "GIT_TAG": "v1.288.0",
+  "GIT_SUMMARY": "",
+  "RELEASE": "cb3751aec772a4efb960852d0adb08c712676cee",
+  "uipath_client_id": "<redacted>",
+  "uipath_url": "https://portal.bizdocconvert.com",
+  "EAFE": true,
+  "FIATA_EFBL": true,
+  "XML_INVOICE_VERSION_VALIDATION": true,
+  "IP_ACID_BLOCK_ENABLED": true,
+  "EST_PARTNER_LOGIN_ENABLED": false,
+  "ENABLE_REDIRECT_ACI_FILING": false,
+  "DOCUMENT_CREATOR_APP_URL": "https://create.cargox.digital/",
+  "FILINGS_APP_URL": "https://filings.cargox.digital/",
+  "SETTINGS_APP_URL": "https://settings.cargox.digital/",
+  "ENVELOPE_META_DATA_FIELD_NAME_ACID_NUMBER": "acid_number",
+  "ENVELOPE_META_DATA_FIELD_NAME_TRANSPORT_TYPE_CODE": "transport_type_code",
+  "ENVELOPE_META_DATA_FIELD_NAME_MULTI_SENDER_PAYMENT_MODE": "multi_sender_payment_mode",
+  "DCSA_FEATURE_ENABLED": false,
+  "DPA_CARGOX_COMPANY_ID": "00b22d5c-793b-4a3c-9aa3-44f55872d79e",
+  "FLAGS": {
+   "enax663_bank_reverification": false,
+   "enax1690_data_processing_addendum": true,
+   "external_api_nafeza_acid_validation_enabled": true,
+   "aci_envelope_transfers_enabled": true,
+   "enax689_envelopes_app_switcher": false,
+   "show_ebl_price_with_discounts_table": false,
+   "kbs_1201_enabled": true,
+   "dali2757_addons": false,
+   "dali2371_tradesun_precheck_documents": false,
+   "enax1462_external_contacts": false,
+   "ts2380_is_vat_required_for_all_countries": false,
+   "dali_2809_improved_verifications": true,
+   "chic_1726_ebl_aci_envelope_pair": false,
+   "automatic_transfer_of_trgo": false,
+   "chic_2060_sid": false,
+   "chic_2096_customs_verification": false
+  }
+ },
+ "relay_constants": {
+  "cxo_address": "0xf2ae0038696774d65E67892c9D301C5f2CbbDa58",
+  "relay_address": "0xe957a692C97566EfC85f995162Fa404091232B2E"
+ }
+}

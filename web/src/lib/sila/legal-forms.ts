@@ -1,0 +1,36 @@
+/**
+ * Company legal forms: the one list every place that reads a company's name uses (the reader running a name on to its
+ * form on the next line, the same company under two spellings, a company registered twice, screening's distinctive
+ * words). Each is a word only ever part of a legal form, as its letters in lower case: "Co., Ltd." is co and ltd,
+ * "W.L.L." wll, "S.A.S." sas, "A/S" as, "Sdn. Bhd." sdn and bhd; the Arabic abbreviations by their letters ("ذ.م.م").
+ * Four lists kept apart each missed forms the others had: "Maison Lumière Cosmétiques SAS" read as "Maison Lumière"
+ * (manual run 5, M65).
+ */
+export const LEGAL_FORMS: ReadonlySet<string> = new Set([
+  // English-speaking, the Gulf and the free zones
+  "co", "company", "companies", "corp", "corporation", "inc", "incorporated", "ltd", "limited", "llc", "llp", "lp", "plc",
+  "wll", "spc", "kscc", "kscp", "ksc", "kpsc", "kcsc", "bsc", "bscc", "qsc", "qpsc", "qscc", "sae", "saog", "saoc", "pjsc", "psc", "jsc", "ojsc", "cjsc", "est", "establishment",
+  "fze", "fzco", "fzc", "fz", "fzllc", "pvt", "private",
+  // Russia and its neighbours
+  "ooo", "oao", "zao", "pao", "ao",
+  // Europe
+  "sa", "sas", "sasu", "sarl", "eurl", "srl", "spa", "sl", "slu", "bv", "nv", "ag", "se", "gmbh", "mbh", "kg", "ohg", "as",
+  "asa", "ab", "oy", "oyj", "aps", "ltda", "cia", "aie", "gesellschaft", "beschrankter", "haftung", "aktiengesellschaft",
+  "sociedad", "sociedade", "anonima", "anonyme", "societe", "limitada",
+  // Turkey, China, Japan, South-East Asia
+  "anonim", "sirketi", "sti", "youxian", "gongsi", "gufen", "kabushiki", "kaisha", "kk", "pte", "pty", "sdn", "bhd", "berhad",
+  "tbk", "pt",
+  // Arabic: ذ.م.م (limited liability), ش.م.ك (Kuwaiti shareholding), ش.م.ك.ع, ش.م.ك.م, ش.ذ.م.م
+  "ذ", "م", "ش", "ك", "ع", "ذم", "ذمم", "شمك", "شمكع", "شمكم",
+]);
+
+/** A word as the list keeps it: lower case, its stops, slashes and a closing comma dropped ("S.A.S." sas, "A/S" as). */
+const asForm = (w: string) => w.toLowerCase().replace(/[./]/g, "").replace(/[,;:]+$/, "");
+/** A word that is a legal form, or part of one. */
+export const isLegalForm = (w: string) => LEGAL_FORMS.has(asForm(w));
+/** A name that ends in its legal form ("Maison Lumière Cosmétiques SAS", "Gulf Bridge Co., Ltd."). */
+export const endsInForm = (s: string) => { const w = s.trim().split(/\s+/); return w.length > 0 && isLegalForm(w[w.length - 1]); };
+/** A name's words in lower case without its legal form or punctuation: "Gulf Horizon Trading Co. W.L.L." and "Gulf
+ *  Horizon Trading" give the same words. */
+export const nameWords = (s: string): string[] =>
+  s.toLowerCase().replace(/(?<=\p{L})[./](?=\p{L}(?:[./]|\b))/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter((w) => w && !LEGAL_FORMS.has(w));

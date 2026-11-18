@@ -1,0 +1,77 @@
+name: Load
+
+# Each night, Sila under the build plan's load (research/23 §12.5): 10 operations a second sustained and 100 a second
+# in bursts, the slowest twentieth of each kind of request under 300 ms, on ten times the data a brokerage starts
+# with: a brokerage of 500 open files and 50 people (server/scripts/scale.ts), one web instance on the runner, its
+# people's screens asking what they ask after a change (a file and what their lists gained, who they are, marking
+# their notices read: server/scripts/load-test.ts). The job fails when a target is missed; whole reads and 100
+# requests in the same instant are measured for the record. The numbers stay in the run's log.
+
+# GitHub runs the schedule and offers the button from the default branch's copy of this file.
+on:
+  schedule:
+    # every night, 03:43 in Kuwait
+    - cron: "43 0 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: load-${{ github.ref }}
+  cancel-in-progress: true
+
+# the token reads the repository and nothing more
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sila
+          POSTGRES_PASSWORD: sila
+          POSTGRES_DB: sila_load_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sila" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://sila:sila@127.0.0.1:5432/sila_load_test
+      APP_SECRET: ci-only-secret-ci-only-secret-0123456789abcdef  # secret-scan: test
+      PUBLIC_URL: http://localhost:8095
+      NODE_ENV: development
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: The data (a brokerage of 500 open files and 50 people) and a session for each of its people
+        run: |
+          npm run scale -- prepare --files 500 --people 50
+          npm run load -- prepare --org mirqab
+      - name: One web instance (no background jobs)
+        run: |
+          ROLE=web PORT=8095 MIGRATE_ON_START=false MAIL_TRANSPORT=log npx tsx src/main.ts > ../load-server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:8095/api/health > /dev/null && break; sleep 1; done
+          curl -sf localhost:8095/api/health > /dev/null || { tail -40 ../load-server.log; exit 1; }
+      - name: Sustained, 10 a second for five minutes (p95 under 300 ms)
+        run: npm run load -- run --base http://localhost:8095 --rate 10 --s 300 --changed --p95 300
+      - name: Bursts, 100 a second for 30 seconds (p95 under 300 ms)
+        run: npm run load -- run --base http://localhost:8095 --rate 100 --s 30 --changed --p95 300
+      - name: "For the record, not a target: 100 at once, and 50 people reading whole slices"
+        run: |
+          npm run load -- run --base http://localhost:8095 --burst 100 --times 3 --changed
+          npm run load -- run --base http://localhost:8095 --c 50 --s 20
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: load-server-log
+          path: load-server.log

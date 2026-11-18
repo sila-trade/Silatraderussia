@@ -1,0 +1,45 @@
+{
+ "note": "Decree-Law 102 of 2026 issuing the Media Regulation Law (27 September 2026), as the law office of Mesfer Ayedh publishes it: the issuing decree's articles on repeal and entry into force (D), and the law's articles on what is imported. It takes effect six months after its publication in the Official Gazette (issuing Art. 5). The Arabic is the authentic text, the English is Sila's translation.",
+ "provisions": [
+  {
+   "id": "D4",
+   "marker": "مادة رابعة",
+   "text": {
+    "ar": "يلغى القانون رقم (3) لسنة 2006 في شأن المطبوعات والنشر، والقانون رقم (61) لسنة 2007 بشأن الإعلام المرئي والمسموع، والقانون رقم (8) لسنة 2016 بتنظيم الإعلام الإلكتروني، كما يلغى كل حكم آخر يتعارض مع أحكام القانون المرافق.",
+    "en": "Law 3 of 2006 on printed matter and publication, Law 61 of 2007 on audiovisual media and Law 8 of 2016 regulating electronic media are repealed, as is every other provision that conflicts with the attached law."
+   }
+  },
+  {
+   "id": "D5",
+   "marker": "مادة خامسة",
+   "text": {
+    "ar": "على الوزراء – كل فيما يخصه – تنفيذ أحكام هذا المرسوم بقانون، وينشر في الجريدة الرسمية، ويعمل به بعد مرور ستة أشهر من تاريخ نشره.",
+    "en": "The ministers, each within their remit, shall carry out this decree-law, which is published in the Official Gazette and takes effect six months after the date of its publication."
+   }
+  },
+  {
+   "id": "22",
+   "marker": "مادة (22)",
+   "text": {
+    "ar": "دون الإخلال بالمادة (3) من هذا القانون، يجوز إدخال المطبوعات الواردة من الخارج، كما يجوز تداولها وبيعها، وذلك وفقاً للشروط والإجراءات التي تحددها اللائحة التنفيذية لهذا القانون .",
+    "en": "Without prejudice to Article 3 of this law, printed matter coming from abroad may be brought in, circulated and sold, on the conditions and procedures the law's executive regulation sets."
+   }
+  },
+  {
+   "id": "27",
+   "marker": "مادة (27)",
+   "text": {
+    "ar": "يجوز حيازة أو استيراد معدات وأجهزة البث وإعادة البث وذلك بعد الحصول على موافقة مسبقة من الوزارة المختصة والهيئة، وفقاً للمعايير والمواصفات التي تحددها اللائحة التنفيذية لهذا القانون.\nولا يتم الإفراج الجمركي عن هذه المعدات والأجهزة إلا بعد الحصول على موافقة الجهتين المشار إليهما في هذه المادة.\nوعلى من يحوز المعدات أو الأجهزة المشار إليها قبل العمل بهذا القانون أن يتقدم للحصول على موافقة الوزارة والهيئة خلال ستة أشهر من تاريخ العمل به ويحظر استخدام هذه المعدات والأجهزة في حال عدم الحصول على تلك الموافقة، ويكون للوزارة المختصة الحق في مصادرتها وفق الإجراءات المقررة قانوناً.",
+    "en": "Broadcasting and rebroadcasting equipment and devices may be held or imported after the prior approval of the competent Ministry and the Authority (the Communication and Information Technology Regulatory Authority), to the standards and specifications the executive regulation sets. Customs does not release this equipment until both bodies have approved it. Whoever holds such equipment before this law takes effect applies for the Ministry's and the Authority's approval within six months of its taking effect; the equipment may not be used without that approval, and the competent Ministry may confiscate it as the law provides."
+   }
+  },
+  {
+   "id": "50",
+   "marker": "مادة (50)",
+   "text": {
+    "ar": "لا يجوز استيراد المعدات والأجهزة اللازمة لدور العرض السينمائي إلا بعد الحصول على موافقة الوزارة المختصة وذلك وفقاً للشروط والضوابط التي تحددها اللائحة التنفيذية لهذا القانون.",
+    "en": "The equipment and devices cinemas need may be imported only after the approval of the competent Ministry, on the conditions and controls the executive regulation sets."
+   }
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { COMMANDS } from "@core/actions";
+import { planFor } from "@core/plan";
+import { canClose, canRecordRelease } from "@core/policy";
+import { viewFor } from "@core/view";
+import { resetEnv, setEnv } from "@core/env";
+import { seed } from "@core/seed";
+import type { State } from "@core/types";
+import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+
+// What waits for the goods to arrive (the owner, 6 November): customs releases goods that are here, so the importer
+// marks the release once they have arrived, confirming the day and, where it has it, the customs reference; and once
+// they have arrived, the deal can't be called off on Sila: they are cleared, sent back or given up to customs under its
+// rules, and the file stays open for that.
+
+const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;
+let st: State, now = Date.parse(AT);
+const file = (id: string) => st.shipments.find((s) => s.id === id)!;
+const step = (id: string, org: string) => {
+  const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org && !x.left)!;
+  return planFor(s, { ws: o.kind === "broker" ? "broker" : "trade", org: o, person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as never, now,
+    { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
+};
+
+beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
+beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ now: () => now }); st = seed(AT); });
+
+describe("marking the goods released", () => {
+  const OPEN = "SF-26-0398", owner = { org: "dhow", person: "p-saud" }, broker = { org: "mirqab", person: "p-khalid" };
+  const ahead = () => { file(OPEN).eta = new Date(now + 7 * DAY).toISOString(); };
+
+  it("waits for the goods to arrive: the importer's step says when they arrive, and the mark is refused until then", () => {
+    ahead();
+    COMMANDS.approveDeclaration(st, broker, OPEN);
+    expect(canRecordRelease(st, owner, file(OPEN))).toBe(false);
+    expect(() => COMMANDS.recordRelease(st, owner, OPEN)).toThrow(expect.objectContaining({ code: "not_arrived" }));
+    expect(step(OPEN, "dhow")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
+    expect(String(step(OPEN, "dhow").body)).toMatch(/The goods arrive on .+\. Once they have and customs releases them, mark it\.$/);
+    COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204");
+    expect(step(OPEN, "dhow")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
+    expect(String(step(OPEN, "dhow").body)).toMatch(/^.+ filed it in the customs system on .+, temporary declaration IM-2026-118204\. The goods arrive on /);
+    // the day they arrive, the mark is the importer's step
+    now += 7 * DAY;
+    expect(canRecordRelease(st, owner, file(OPEN))).toBe(true);
+    expect(step(OPEN, "dhow")).toMatchObject({ tone: "do", primary: { kind: "released" } });
+  });
+
+  it("is marked with the day customs released them and its reference, where the importer has it", () => {
+    COMMANDS.approveDeclaration(st, broker, OPEN);
+    const today = new Date(now).toISOString().slice(0, 10), tomorrow = new Date(now + DAY).toISOString().slice(0, 10);
+    expect(() => COMMANDS.recordRelease(st, owner, OPEN, { on: tomorrow })).toThrow(expect.objectContaining({ code: "future" }));
+    expect(() => COMMANDS.recordRelease(st, owner, OPEN, { on: "2026-09-01" })).toThrow(expect.objectContaining({ code: "before_approval" }));
+    expect(() => COMMANDS.recordRelease(st, owner, OPEN, { ref: "a b" })).toThrow(expect.objectContaining({ code: "bad_ref" }));
+    COMMANDS.recordRelease(st, owner, OPEN, { on: today, ref: " rel-2026-5531 " });
+    expect(file(OPEN).declaration.release).toMatchObject({ on: today, ref: "REL-2026-5531", org: "dhow", by: "p-saud" });
+    expect(file(OPEN).events.at(-1)?.action.en).toBe("Released by customs, reference REL-2026-5531");
+    // its finished line names the reference, for the importer and its broker alike
+    expect(step(OPEN, "dhow")).toMatchObject({ tone: "done", title: "Released by customs" });
+    expect(String(step(OPEN, "dhow").body)).toMatch(/^You marked it released on .+, customs reference REL-2026-5531\.$/);
+    expect(String(step(OPEN, "mirqab").body)).toMatch(/ marked it released on .+, customs reference REL-2026-5531\.$/);
+  });
+
+  it("without a reference it reads as before: nothing waits on the customs system's number", () => {
+    COMMANDS.approveDeclaration(st, broker, OPEN);
+    COMMANDS.recordRelease(st, owner, OPEN);
+    expect(file(OPEN).declaration.release?.ref).toBeUndefined();
+    expect(file(OPEN).events.at(-1)?.action.en).toBe("Released by customs");
+    expect(String(step(OPEN, "dhow").body)).toMatch(/^You marked it released on [^,]+\.$/);
+  });
+});
+
+describe("closing a file once the goods have arrived", () => {
+  const imp = { org: "gulf", person: "p-fatima" };
+
+  it("is offered while the goods are to come, and refused once they are here", () => {
+    const id = "SF-26-0418"; // others have worked on it: closing cancels it; it arrives on 5 October
+    expect(canClose(st, file(id), imp)).toBe(true);
+    now = Date.parse("2026-10-06T09:00:00.000Z");
+    expect(canClose(st, file(id), imp)).toBe(false);
+    expect(() => COMMANDS.cancelShipment(st, imp, id, "Order cancelled by the supplier")).toThrow(expect.objectContaining({ code: "arrived" }));
+    expect(file(id).cancelled).toBeFalsy();
+  });
+
+  it("before arrival it is cancelled with its reason, as before", () => {
+    const id = "SF-26-0418";
+    COMMANDS.cancelShipment(st, imp, id, "Order cancelled by the supplier");
+    expect(file(id).cancelled).toBeTruthy();
+  });
+
+  it("a file nobody else touched is still deleted after its arrival date: nothing on it reached anyone", () => {
+    const id = "SF-26-0412"; // untouched; arrives on 20 October
+    now = Date.parse("2026-10-21T09:00:00.000Z");
+    expect(canClose(st, file(id), imp)).toBe(true);
+  });
+});

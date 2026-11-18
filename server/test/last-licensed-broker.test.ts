@@ -1,0 +1,60 @@
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { COMMANDS } from "@core/actions";
+import { isDeclared } from "@core/engine";
+import { resetEnv, setEnv } from "@core/env";
+import { seed } from "@core/seed";
+import type { State } from "@core/types";
+import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+
+// Finding 67 (fix Y): a brokerage's last licensed broker stays while files it took on wait for a declaration it
+// approves (the licensed broker files the declaration: GCC Common Customs Law Art. 110). Leaving and being removed are
+// refused with the files named, until another licensed broker is added; with nothing waiting, each goes through as
+// before. A licence taken off is recorded as before: one that lapsed or customs withdrew is a fact, not a choice.
+
+const AT = "2026-10-01T09:00:00.000Z";
+let st: State;
+const khalid = { org: "mirqab", person: "p-khalid" }, mona = { org: "mirqab", person: "p-mona" };
+const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string; message?: string }).code ?? String(e); } };
+const reason = (f: () => unknown) => { try { f(); return ""; } catch (e) { return (e as Error).message; } };
+const waiting = () => st.shipments.filter((s) => s.broker === "mirqab" && !s.cancelled && !isDeclared(s));
+
+beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
+beforeEach(() => {
+  resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT);
+  // (Mona can manage the team, so she can remove Khalid or take his licence off)
+  COMMANDS.setAccess(st, khalid, "p-mona", { admin: true });
+});
+
+describe("the last licensed broker, with files waiting for its approval", () => {
+  it("the seed has files waiting on Al-Mirqab's one licensed broker", () => {
+    expect(waiting().length).toBeGreaterThan(0);
+  });
+  it("can't delete their own account: the files are named", () => {
+    expect(code(() => COMMANDS.closeAccount(st, khalid))).toBe("licensed_first");
+    expect(reason(() => COMMANDS.closeAccount(st, khalid))).toMatch(new RegExp(`^You are the only licensed broker at Al-Mirqab Brokerage, and ${waiting()[0].id}`));
+  });
+  it("can't be removed by an admin", () => {
+    expect(code(() => COMMANDS.removeMember(st, mona, "p-khalid"))).toBe("licensed_first");
+    expect(st.people["p-khalid"].left).toBeFalsy();
+  });
+  it("a licence taken off is recorded as before (a licence that lapsed or customs withdrew is a fact): its files wait for a licensed broker", () => {
+    expect(code(() => COMMANDS.setAccess(st, mona, "p-khalid", { licence: null }))).toBe("none");
+    expect(st.people["p-khalid"].licence).toBeUndefined();
+  });
+  it("with another licensed broker added, each goes through", () => {
+    COMMANDS.setAccess(st, khalid, "p-mona", { licence: "CB-2231-02" });
+    // (a licence counts once Sila has checked it with customs: until then Khalid is still the only one)
+    expect(code(() => COMMANDS.removeMember(st, mona, "p-khalid"))).toBe("licensed_first");
+    const v = st.verifications.find((x) => x.person === "p-mona" && x.state === "pending_review")!;
+    COMMANDS.decideVerification(st, { org: "sila", person: "p-mariam" }, v.id, true, "Checked with customs");
+    expect(code(() => COMMANDS.removeMember(st, mona, "p-khalid"))).toBe("none");
+  });
+  it("with nothing waiting (each file declared or cancelled), each goes through", () => {
+    for (const s of waiting()) s.cancelled = { at: AT, by: "p-fatima", reason: "test" } as never;
+    expect(code(() => COMMANDS.removeMember(st, mona, "p-khalid"))).toBe("none");
+  });
+  it("a broker who isn't licensed leaves as before", () => {
+    COMMANDS.setAccess(st, khalid, "p-mona", { admin: false });
+    expect(code(() => COMMANDS.removeMember(st, khalid, "p-mona"))).toBe("none");
+  });
+});

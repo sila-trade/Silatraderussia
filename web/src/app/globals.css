@@ -1,0 +1,371 @@
+@import "tailwindcss";
+
+/* Sila design tokens. One light "ice" theme; semantic colours are CSS variables. */
+@theme {
+  --font-sans: "Inter Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* palette */
+  --color-navy-950: #030a15;
+  --color-navy-900: #06122a;
+  --color-navy-800: #0b1d3b;
+  --color-navy-700: #112a52;
+  --color-navy-600: #1a3a6b;
+  --color-sea-600: #2b5c9e;
+  --color-sea-500: #3c6fb0;
+  --color-sea-400: #6e98cf;
+  --color-sea-300: #9dbde6;
+  --color-sea-200: #c5d9f1;
+  --color-ice-100: #e6eef9;
+  --color-ice-50: #f3f7fc;
+
+  /* semantic (light theme defaults) */
+  --color-bg: #eef3fa;
+  --color-surface: rgb(255 255 255 / 0.86);
+  --color-surface-solid: #ffffff;
+  --color-surface-2: rgb(11 29 59 / 0.035);
+  --color-line: rgb(11 29 59 / 0.1);
+  --color-line-strong: rgb(11 29 59 / 0.18);
+  --color-fg: #0a1a33;
+  --color-muted: #5a6f8e;
+  --color-faint: #8a9bb5;
+  --color-accent: #0e2a4f;
+  --color-accent-hover: #1a3a6b;
+  --color-accent-fg: #ffffff;
+  --color-accent-soft: rgb(60 111 176 / 0.1);
+  --color-accent-text: #2b5c9e;
+
+  --color-ok: #1b7f6b;
+  --color-ok-soft: rgb(27 127 107 / 0.1);
+  --color-warn: #a86a12;
+  --color-warn-soft: rgb(196 138 32 / 0.13);
+  --color-bad: #b83a48;
+  --color-bad-soft: rgb(184 58 72 / 0.1);
+  --color-info: #2b5c9e;
+  --color-info-soft: rgb(60 111 176 / 0.11);
+  --color-mark: #5b4bb5;
+  --color-mark-soft: rgb(91 75 181 / 0.1);
+
+  /* public-site text scale (headings use .hx-display/.hx-1/.hx-2/.hx-3 below; "h-*" would clash with Tailwind heights) */
+  --text-title: 17px;
+  --text-title--line-height: 1.4;
+  --text-lead: 18px;
+  --text-lead--line-height: 1.6;
+  --text-body: 16px;
+  --text-body--line-height: 1.65;
+  --text-small: 14px;
+  --text-small--line-height: 1.6;
+  --text-caption: 13px;
+  --text-caption--line-height: 1.5;
+  --text-micro: 12px;
+  --text-micro--line-height: 1.45;
+
+  /* the only three shadows on the public site */
+  --shadow-card: 0 1px 2px rgb(6 18 42 / 0.04);
+  --shadow-raised: 0 24px 60px -40px rgb(43 92 158 / 0.6);
+  --shadow-float: 0 40px 90px -50px rgb(6 18 42 / 0.55), 0 1px 2px rgb(6 18 42 / 0.05);
+}
+
+html {
+  background: var(--color-bg);
+}
+body {
+  color: var(--color-fg);
+  font-feature-settings: "cv11", "ss01";
+}
+html[lang="ar"] body {
+  font-family: var(--font-arabic);
+}
+/* iOS Safari draws a date field at its own width, past the edge of the form, and centres its date: there it takes the
+   field's width and height and starts its text where every other field does */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    min-height: calc(1.5em + 1rem + 2px);
+  }
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: start;
+  }
+}
+
+/* Headings: the body sans, semibold, slightly tight. No serif, no uppercase, no italics. */
+.title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+html[lang="ar"] .title {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+/* Public-site headings: one scale, phone sizes first. */
+.hx-display,
+.hx-1,
+.hx-2,
+.hx-3 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+.hx-display {
+  font-size: 40px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.hx-1 {
+  font-size: 34px;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+}
+.hx-2 {
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.hx-3 {
+  font-size: 21px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+@media (min-width: 640px) {
+  .hx-display { font-size: 54px; }
+  .hx-1 { font-size: 42px; }
+  .hx-2 { font-size: 32px; }
+  .hx-3 { font-size: 23px; }
+}
+@media (min-width: 1024px) {
+  .hx-display { font-size: 64px; line-height: 1.05; }
+  .hx-1 { font-size: 46px; line-height: 1.12; }
+  .hx-2 { font-size: 34px; line-height: 1.18; }
+  .hx-3 { font-size: 24px; line-height: 1.25; }
+}
+html[lang="ar"] .hx-display,
+html[lang="ar"] .hx-1,
+html[lang="ar"] .hx-2,
+html[lang="ar"] .hx-3 {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+/* The landing page's reading column: one statement and one paragraph per block. */
+.story-h {
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.story-p {
+  font-size: 18px;
+  line-height: 1.75;
+}
+@media (min-width: 640px) {
+  .story-h { font-size: 38px; }
+  .story-p { font-size: 19.5px; }
+}
+@media (min-width: 1024px) {
+  .story-h { font-size: 44px; line-height: 1.12; }
+}
+html[lang="ar"] .story-h {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+html[lang="ar"] .story-p {
+  line-height: 1.95;
+}
+/* A hairline that fades out at both ends, between story blocks */
+.rule-fade {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(6 18 42 / 0.16) 20%, rgb(6 18 42 / 0.16) 60%, transparent);
+}
+/* Sections rise in as they scroll into view, where the browser supports scroll-driven animation; otherwise they
+   simply show. Nothing is hidden waiting for a script. */
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 40%;
+    }
+  }
+}
+
+.title {
+  text-wrap: balance;
+}
+main p {
+  text-wrap: pretty;
+}
+html[lang="ar"] main p {
+  line-height: 1.8;
+}
+/* Horizontal tab rows that scroll on phones without a visible scrollbar */
+.scroll-row {
+  scrollbar-width: none;
+}
+.scroll-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* Quiet section label inside a card (normal case, never letter-spaced) */
+.subhead {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+/* Frosted glass surface */
+.glass {
+  background: var(--color-surface);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid var(--color-line);
+}
+
+/* Page backdrops */
+.bg-ice {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(197 217 241 / 0.5), transparent 60%),
+    linear-gradient(180deg, #f5f8fc 0%, #edf2f9 100%);
+}
+/* A line cut short keeps its own text's start, whatever the page's direction: an English name or description on an
+   Arabic page is cut at its end, never at its start ("…per carton 190531"); Arabic text stays right to left (manual
+   run 2, 15 November, customs' goods card on a phone). Every truncated element, from this one rule. */
+@layer base {
+  .truncate {
+    unicode-bidi: plaintext;
+  }
+  /* (aligned by the page's direction, not the text's: a short English name stays at the start of an Arabic page's line;
+     an alignment utility on the element still wins, being a later layer) */
+  [dir="rtl"] .truncate {
+    text-align: right;
+  }
+  [dir="ltr"] .truncate {
+    text-align: left;
+  }
+}
+/* Hash values and ids stay left-to-right inside Arabic text */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir="rtl"] .ltr {
+  text-align: right;
+}
+.font-mono {
+  letter-spacing: -0.01em;
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sea-400);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(157 189 230 / 0.45);
+}
+
+/* Thin scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* The film's cue to continue: a slow nudge downwards */
+@keyframes nudge {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(4px); }
+}
+.rise {
+  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* A panel leaving, once its work is done: the way it came in, reversed, and the dimmed page behind it clearing */
+@keyframes sink {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes clear {
+  to {
+    opacity: 0;
+  }
+}
+.sink {
+  animation: sink 0.32s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+.clear {
+  animation: clear 0.32s ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .sink,
+  .clear {
+    animation: none;
+  }
+}
+
+/* Background films never show the browser's own controls: no play button when autoplay is refused (iOS Low Power Mode,
+   data saver), only the still until the film plays */
+.film-video::-webkit-media-controls,
+.film-video::-webkit-media-controls-start-playback-button,
+.film-video::-webkit-media-controls-overlay-play-button,
+.film-video::-webkit-media-controls-panel {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+/* Documents saved as a PDF from a page (one, or all with a cover): only they print */
+@media screen {
+  .print-root {
+    display: none;
+  }
+}
+
+/* The filing package prints as one PDF: an A4 page per section, without the app around it */
+@media print {
+  body[data-print="docs"] > *:not(.print-root) {
+    display: none !important;
+  }
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body,
+  .bg-ice {
+    background: #fff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .pkg-page {
+    max-width: none !important;
+    padding: 0 !important;
+    break-after: page;
+  }
+  .pkg-page:last-child {
+    break-after: auto;
+  }
+  .pkg-page,
+  .pkg-page * {
+    box-shadow: none !important;
+  }
+}

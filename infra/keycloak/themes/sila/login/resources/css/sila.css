@@ -1,0 +1,109 @@
+/* Sila's sign-in, on Keycloak's pages: the same light look as the app's own sign-in screen (web/src/app/login):
+   the still of the sea behind, a white card on the right (below the wordmark on a phone), Inter and IBM Plex Sans
+   Arabic, Sila's navy for the action. Nothing dark. */
+@font-face { font-family: "Inter Variable"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2-variations"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-display: swap; font-weight: 400; src: url("../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-display: swap; font-weight: 500; src: url("../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-display: swap; font-weight: 600; src: url("../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2"); }
+
+:root {
+  --sila-bg: #eef3fa; --sila-fg: #0a1a33; --sila-muted: #5a6f8e; --sila-faint: #8a9bb5; --sila-line: rgb(11 29 59 / 0.1);
+  --sila-line-strong: rgb(11 29 59 / 0.18); --sila-accent: #0e2a4f; --sila-accent-hover: #1a3a6b; --sila-link: #2b5c9e;
+  --sila-sea-400: #6e98cf; --sila-bad: #b83a48; --sila-bad-soft: rgb(184 58 72 / 0.1); --sila-navy: #0b1d3b;
+  --pf-v5-global--FontFamily--text: "Inter Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: var(--pf-v5-global--FontFamily--text);
+  --pf-v5-global--primary-color--100: var(--sila-accent);
+  --pf-v5-global--primary-color--200: var(--sila-accent-hover);
+  --pf-v5-global--link--Color: var(--sila-link);
+  --pf-v5-global--link--Color--hover: var(--sila-navy);
+  --pf-v5-global--Color--100: var(--sila-fg);
+  --pf-v5-global--Color--200: var(--sila-muted);
+  --pf-v5-global--BorderRadius--sm: 8px;
+  --pf-v5-global--danger-color--100: var(--sila-bad);
+}
+html[dir="rtl"], html[lang="ar"] { --pf-v5-global--FontFamily--text: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif; }
+
+html.login-pf, html.login-pf body { background: var(--sila-bg); color: var(--sila-fg); color-scheme: light; }
+/* the sea, as the sign-in screen shows it when its film is still */
+.pf-v5-c-login { min-height: 100svh; background: var(--sila-bg) url("../img/sea-desk.jpg") center / cover fixed no-repeat; }
+.pf-v5-c-login::before, .pf-v5-c-login::after { content: none !important; }
+@media (max-aspect-ratio: 1/1) { .pf-v5-c-login { background-image: url("../img/sea-phone.jpg"); } }
+
+/* the mark and the wordmark, top left, as on the app's sign-in */
+.pf-v5-c-login__header { position: fixed; inset-inline: 0; top: 0; z-index: 2; padding: 20px 40px 0; margin: 0; }
+#kc-header-wrapper { display: flex; align-items: center; gap: 10px; padding: 0; font-family: var(--pf-v5-global--FontFamily--text); font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--sila-navy) !important; text-transform: none; }
+#kc-header-wrapper::before { content: ""; display: block; width: 23px; height: 28px; background: url("../img/logo-emblem-mark.png") center / contain no-repeat; }
+
+/* the card: a column on the right on a laptop, a sheet under the wordmark on a phone */
+.pf-v5-c-login__container { display: flex !important; flex-direction: column; justify-content: center; align-items: flex-end; min-height: 100svh; max-width: none; width: 100%; padding: 0; grid-template-columns: none; }
+.pf-v5-c-login__main { --pf-v5-c-login__main--BackgroundColor: transparent; width: min(452px, calc(100vw - 32px)); margin: 0 max(24px, calc((min(500px, 52vw) - 452px) / 2)) 0 0; background: rgb(255 255 255 / 0.92) !important;
+  border: 1px solid rgb(255 255 255 / 0.7) !important; border-radius: 16px; box-shadow: 0 30px 80px -30px rgb(6 18 42 / 0.55); }
+/* the card's frosted glass sits behind it, so the language choice can still sit at the top of the page */
+.pf-v5-c-login__main { position: relative; isolation: isolate; }
+.pf-v5-c-login__main > .pf-v5-c-login__main-header::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 16px; backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); pointer-events: none; }
+.pf-v5-c-login__main::before, .pf-v5-c-login__main::after { content: none !important; }
+.pf-v5-c-login__main-header, .pf-v5-c-login__main-body, .pf-v5-c-login__main-footer { background: transparent; border-top: 0 !important; }
+/* on the right of the page on a laptop, in either language */
+@media (min-aspect-ratio: 1/1) { .pf-v5-c-login__main, html[dir="rtl"] .pf-v5-c-login__main { align-self: auto; margin-left: auto !important; margin-right: max(24px, calc((min(500px, 52vw) - 452px) / 2)) !important; } }
+/* the card stays on the right in Arabic too, as on the app's sign-in */
+html[dir="rtl"] .pf-v5-c-login__container { align-items: flex-start; }
+html[dir="rtl"] .pf-v5-c-login__main { margin: 0 0 0 max(24px, calc((min(500px, 52vw) - 452px) / 2)); }
+@media (max-aspect-ratio: 1/1) {
+  .pf-v5-c-login__container { justify-content: center; align-items: flex-start; padding: 40svh 16px 32px; }
+  .pf-v5-c-login__main, html[dir="rtl"] .pf-v5-c-login__main { margin: 0; width: 100%; max-width: 448px; }
+  .pf-v5-c-login__header { padding: 20px 20px 0; }
+}
+.pf-v5-c-login__main-header { padding: 32px 32px 0; display: block; }
+.pf-v5-c-login__main-body { padding: 24px 32px 8px; }
+.pf-v5-c-login__main-footer { padding: 0 32px 24px; }
+@media (max-width: 640px) { .pf-v5-c-login__main-header { padding: 24px 24px 0; } .pf-v5-c-login__main-body { padding: 20px 24px 8px; } .pf-v5-c-login__main-footer { padding: 0 24px 20px; } }
+/* Keycloak puts the footer inside the body, which already has the card's padding */
+.pf-v5-c-login__main-body .pf-v5-c-login__main-footer { padding: 0 0 16px !important; }
+
+/* headings: sentence case, semibold, the app's title size */
+.pf-v5-c-title.pf-m-3xl, #kc-page-title { font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: var(--sila-fg); text-transform: none; }
+
+/* the language choice, top right of the page, as on the app's sign-in */
+.pf-v5-c-login__main-header-utilities { position: fixed; top: 18px; right: 40px; left: auto; z-index: 3; }
+html[dir="rtl"] .pf-v5-c-login__main-header-utilities { right: auto; left: 40px; }
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control { background: rgb(255 255 255 / 0.6) !important; border-radius: 8px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); overflow: hidden; }
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control:hover { background: rgb(255 255 255 / 0.85) !important; }
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control::before, .pf-v5-c-login__main-header-utilities .pf-v5-c-form-control::after { border: 0 !important; }
+.pf-v5-c-login__main-header-utilities select { color: var(--sila-navy); font-size: 13px; font-weight: 500; background: transparent !important; border: 0; padding-block: 6px; cursor: pointer; }
+@media (max-aspect-ratio: 1/1) { .pf-v5-c-login__main-header-utilities { right: 16px; } html[dir="rtl"] .pf-v5-c-login__main-header-utilities { left: 16px; } }
+
+/* fields and labels, as the app's own */
+.pf-v5-c-form__label { font-size: 12px; font-weight: 500; color: var(--sila-muted); }
+.pf-v5-c-login__main-body .pf-v5-c-form-control { border-radius: 8px; background: #fff; font-size: 13.5px; }
+.pf-v5-c-login__main-body .pf-v5-c-form-control::before { border: 1px solid var(--sila-line-strong) !important; border-radius: 8px; }
+.pf-v5-c-login__main-body .pf-v5-c-form-control::after { border: 0 !important; }
+.pf-v5-c-login__main-body .pf-v5-c-form-control:focus-within::before { border-color: var(--sila-sea-400) !important; }
+.pf-v5-c-login__main-body .pf-v5-c-form-control:focus-within { box-shadow: 0 0 0 4px rgb(110 152 207 / 0.15); }
+/* the password's show button sits inside its field */
+.pf-v5-c-input-group { position: relative; }
+.pf-v5-c-input-group .pf-v5-c-input-group__item:not(.pf-m-fill) { position: absolute; inset-block: 0; inset-inline-end: 0; z-index: 1; }
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control { background: transparent; color: var(--sila-faint); }
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control::after { border: 0 !important; }
+.pf-v5-c-input-group .pf-m-fill input { padding-inline-end: 44px; }
+@media (max-width: 640px) { .pf-v5-c-form-control input { font-size: 16px; } }
+
+/* the action: Sila's navy, full width */
+.pf-v5-c-button.pf-m-primary { background: var(--sila-accent); border-radius: 8px; font-weight: 600; font-size: 14px; padding-block: 10px; box-shadow: 0 1px 2px rgb(6 18 42 / 0.2); }
+.pf-v5-c-button.pf-m-primary:hover { background: var(--sila-accent-hover); }
+.pf-v5-c-button.pf-m-secondary { border-radius: 8px; color: var(--sila-navy); font-weight: 600; font-size: 14px; padding-block: 10px; }
+.pf-v5-c-button.pf-m-link { color: var(--sila-link); }
+
+/* problems: the app's red, plainly */
+.pf-v5-c-alert.pf-m-danger, .pf-v5-c-alert.pf-m-error { --pf-v5-c-alert--BorderTopColor: transparent; background: var(--sila-bad-soft); border: 1px solid rgb(184 58 72 / 0.25); border-radius: 8px; color: var(--sila-bad); box-shadow: none; }
+.pf-v5-c-helper-text__item.pf-m-error { color: var(--sila-bad); }
+
+.pf-v5-c-login__main-footer-band { border-top: 0 !important; background: transparent; font-size: 13px; color: var(--sila-muted); margin: 0 !important; padding: 4px 0 0 !important; }
+.pf-v5-c-login__main-footer-band-item { padding: 0 !important; margin: 0 !important; text-align: start; width: 100%; }
+/* Sila's own links under the form: a forgotten password, then verifying a document and registering */
+.sila-links { display: grid; gap: 12px; font-size: 13px; padding-top: 12px; }
+/* the passkey button keeps the same gap under the sign-in button on a phone */
+#authenticateWebAuthnButton { margin-top: 12px; }
+.sila-links a { color: var(--sila-link); font-weight: 500; text-decoration: none; }
+.sila-links a:hover { color: var(--sila-navy); }
+.sila-links-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--sila-line); padding-top: 14px; }
+.sila-links-row a:last-child { color: var(--sila-muted); }

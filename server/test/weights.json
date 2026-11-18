@@ -1,0 +1,21 @@
+{
+  "test/journeys-deals-1.test.ts": 44,
+  "test/journeys-deals-2.test.ts": 43,
+  "test/journeys-outsiders-1.test.ts": 243,
+  "test/journeys-outsiders-2.test.ts": 240,
+  "test/journeys-outsiders-3.test.ts": 270,
+  "test/journeys-outsiders-4.test.ts": 267,
+  "test/journeys-pairs-1.test.ts": 146,
+  "test/journeys-pairs-2.test.ts": 115,
+  "test/journeys-pairs-3.test.ts": 120,
+  "test/journeys-pairs-4.test.ts": 123,
+  "test/journeys-paths.test.ts": 27,
+  "test/journeys-regulated-1.test.ts": 111,
+  "test/journeys-regulated-2.test.ts": 112,
+  "test/journeys-regulated-3.test.ts": 108,
+  "test/journeys-turns-1.test.ts": 253,
+  "test/journeys-turns-2.test.ts": 231,
+  "test/journeys-turns-3.test.ts": 242,
+  "test/journeys-turns-4.test.ts": 228,
+  "test/journeys.test.ts": 31
+}

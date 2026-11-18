@@ -1,0 +1,52 @@
+GET	/api/v3/integrations/attachments/{attachment_id}/audit-logs/	getAttachmentAuditLogs	attachments
+GET	/api/v3/integrations/attachments/{attachment_id}/file/	api_v3_integrations_attachments_file_retrieve	attachments
+GET	/api/v3/integrations/companies/	api_v3_integrations_companies_list	companies
+GET	/api/v3/integrations/companies/{company_id}/	api_v3_integrations_companies_retrieve	companies
+GET	/api/v3/integrations/companies/{company_id}/third_party_permissions/	api_v3_integrations_companies_third_party_permissions_retrieve	companies
+GET	/api/v3/integrations/companies/{company_id}/units-balance/	api_v3_integrations_companies_units_balance_retrieve	companies
+GET	/api/v3/integrations/companies/{company_id}/users/	api_v3_integrations_companies_users_list	companies
+GET	/api/v3/integrations/contacts/	api_v3_integrations_contacts_list	integrations-contacts
+POST	/api/v3/integrations/contacts/	api_v3_integrations_contacts_create	integrations-contacts
+GET	/api/v3/integrations/contacts/{contact_id}/	api_v3_integrations_contacts_retrieve	integrations-contacts
+POST	/api/v3/integrations/contacts/{contact_id}/grant/	api_v3_integrations_contacts_grant_create	integrations-contacts
+PUT	/api/v3/integrations/dcsa/v3/ebl-issuance-requests/	requestIssueEbl	DCSA Standard
+POST	/api/v3/integrations/dcsa/v3/ebl-surrender-responses/	surrenderRequestResponses	DCSA Standard
+GET	/api/v3/integrations/dcsa/v3/platform-connection/	getPlatformConnection	Platform connection
+POST	/api/v3/integrations/dcsa/v3/platform-connection/	createPlatformConnection	Platform connection
+DELETE	/api/v3/integrations/dcsa/v3/platform-connection/	deletePlatformConnection	Platform connection
+GET	/api/v3/integrations/envelopes/	getEnvelopeList	envelopes
+GET	/api/v3/integrations/envelopes/{envelope_id}/	getEnvelope	envelopes
+GET	/api/v3/integrations/envelopes/{envelope_id}/transfer-price/	getTransferPrice	envelopes
+POST	/api/v3/integrations/envelopes/aci-envelope/	createAciEnvelope	envelopes
+POST	/api/v3/integrations/envelopes/aci-envelope/ready-for-signing/	createAciEnvelopeForSigning	envelopes
+POST	/api/v3/integrations/envelopes/issue/	issueEnvelope	envelopes
+POST	/api/v3/integrations/envelopes/standard-envelope/	createStandardEnvelope	envelopes
+POST	/api/v3/integrations/envelopes/standard-envelope/ready-for-signing/	createStandardEnvelopeForSigning	envelopes
+GET	/api/v3/integrations/filings/adc/documents/{document_id}/download/	api_v3_integrations_filings_adc_documents_download_retrieve	adc-integration
+POST	/api/v3/integrations/forward-envelope/	api_v3_integrations_forward_envelope_create	api
+POST	/api/v3/integrations/notifications/rule-actions/	api_v3_integrations_notifications_rule_actions_create	notifications
+PATCH	/api/v3/integrations/notifications/rule-actions/{rule_action_id}/	api_v3_integrations_notifications_rule_actions_partial_update	notifications
+DELETE	/api/v3/integrations/notifications/rule-actions/{rule_action_id}/	api_v3_integrations_notifications_rule_actions_destroy	notifications
+GET	/api/v3/integrations/notifications/rules/	api_v3_integrations_notifications_rules_list	notifications
+POST	/api/v3/integrations/notifications/rules/	api_v3_integrations_notifications_rules_create	notifications
+GET	/api/v3/integrations/notifications/rules/{rule_id}/	api_v3_integrations_notifications_rules_retrieve	notifications
+PATCH	/api/v3/integrations/notifications/rules/{rule_id}/	api_v3_integrations_notifications_rules_partial_update	notifications
+DELETE	/api/v3/integrations/notifications/rules/{rule_id}/	api_v3_integrations_notifications_rules_destroy	notifications
+GET	/api/v3/integrations/registrations/app-tokens/	getRegistrationTokenList	registrations
+POST	/api/v3/integrations/registrations/app-tokens/	createRegistrationToken	registrations
+GET	/api/v3/integrations/registrations/app-tokens/{registration_token_id}/	getRegistrationToken	registrations
+POST	/api/v3/integrations/remote-signatures/	generateDocumentHashes	remote-signatures
+POST	/api/v3/integrations/remote-signatures/issue-documents/	issueDocuments	remote-signatures
+POST	/api/v3/integrations/remote-signatures/request-access/	requestAccessForRemoteSigning	remote-signatures
+GET	/api/v3/integrations/rules/	api_v3_integrations_rules_list	rules
+POST	/api/v3/integrations/rules/	api_v3_integrations_rules_create	rules
+GET	/api/v3/integrations/rules/{rule_id}/	api_v3_integrations_rules_retrieve	rules
+PUT	/api/v3/integrations/rules/{rule_id}/	api_v3_integrations_rules_update	rules
+PATCH	/api/v3/integrations/rules/{rule_id}/	api_v3_integrations_rules_partial_update	rules
+DELETE	/api/v3/integrations/rules/{rule_id}/	api_v3_integrations_rules_destroy	rules
+GET	/api/v3/integrations/users/{user_id}/	getUser	users
+GET	/api/v3/integrations/users/{user_id}/blockchain-keys/	api_v3_integrations_users_blockchain_keys_list	users
+GET	/oauth/introspect/	oauth_introspect_retrieve	oauth
+POST	/oauth/introspect/	oauth_introspect_create	oauth
+POST	/oauth/revoke_token/	oauth_revoke_token_create	oauth
+POST	/oauth/token/	oauth_token_create	oauth

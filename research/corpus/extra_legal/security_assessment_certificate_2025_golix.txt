@@ -1,0 +1,37 @@
+ 
+ 
+  
+ 
+GO-LIX d.o.o Cesta Goriške Fronte 46 | 5290 Šempeter pri Gorici | Slovenia 
+info@golix.si VAT: SI85659444
+ 
+GO-LIX, kibernetska in informacijska varnost d.o.o. states that the     
+application: 
+CARGOX DIGITAL 
+Managed by: 
+CargoX, blockchain solutions Ltd. 
+Ameriška ulica 2, 1000 Ljubljana, SI 32431503 
+ 
+Is been Security Audited & Assessed 
+ 
+The scope of the assessment included: 
+ 
+Penetration test of the web application using the OWASP TOP 10 
+methodology, 
+ 
+Security assessment of the web application's underlying infrastructure (the 
+server hosting the web application), 
+ 
+Security assessment of the web appplication as a guest, and as a registered 
+user. 
+The penetration test ended on the 11th of July 2025. This certificate is provided 
+on the request of the client. 
+ 
+Boštjan Špehonja, ceo 
+Ljubljana, 11.7.2025 
+ 
+ 
+ 
+SECURITY ASSESSMENT 
+CERTIFICATE 
+ref. 2025-25055-1.0 

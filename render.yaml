@@ -1,0 +1,166 @@
+# Render blueprint for the live app and its sign-in (Keycloak): a test deployment (SANDBOX=on: Sila's test bank listed),
+# deployed on request only (no deploy on push). The demo stays its own static site. Values to give when applying it:
+# DATABASE_URL (the Neon connection string; DB_NAME picks Sila's own database in it), the two client secrets (the
+# same on both services), Keycloak's database login (its own `keycloak` schema in the same database), KEYCLOAK_URL and
+# PUBLIC_URL once Render has named the services. Then, from a machine that reaches the database: npm run db:seed -- base,
+# npm run admin:create (README, "Deploying").
+services:
+  - type: web
+    name: sila
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_NAME
+        value: sila
+      - key: DB_DRIVER
+        value: pg
+      - key: DB_POOL
+        value: "5"
+      - key: PUBLIC_URL
+        sync: false
+      - key: KEYCLOAK_URL
+        sync: false
+      - key: KEYCLOAK_CLIENT_SECRET
+        sync: false
+      - key: KEYCLOAK_ADMIN_CLIENT_SECRET
+        sync: false
+      - key: APP_SECRET
+        generateValue: true
+      # no antivirus daemon on this plan: uploads are still refused with active content (scripts, launch actions,
+      # embedded files); the production stack scans every upload with ClamAV (infra/stack)
+      - key: CLAMAV
+        value: "off"
+      # the database plan's storage, in MB (uploads are kept in the database): Sila's admin is warned from 80%, and
+      # uploads stop at 95% so every other change still writes
+      - key: STORAGE_LIMIT_MB
+        sync: false
+      # e-mail: Render's free plan blocks outbound SMTP, so an HTTPS API: a Gmail account (MAIL_TRANSPORT=gmail with the
+      # Google OAuth client below, the account connected once by Sila's admin on its home page) or Brevo
+      # (MAIL_TRANSPORT=brevo and BREVO_API_KEY); log until one is set up
+      - key: MAIL_TRANSPORT
+        value: log
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: MAIL_FROM
+        value: Sila <mail@sila.example>
+      - key: MAIL_REPLY_TO
+        value: Sila <mail@sila.example>
+      - key: BREVO_API_KEY
+        sync: false
+      # sanctions screening against the UN, EU, US and UK lists, fetched daily from each body
+      - key: SCREENING
+        value: "on"
+      # due diligence on every party (docs/adr/0021): Wikidata, GLEIF, GDELT and RDAP, when a party comes into play and
+      # every 30 days
+      - key: DILIGENCE
+        value: "on"
+      # valuation benchmarks from UN Comtrade's public data, for the products and origins on files
+      - key: BENCHMARKS
+        value: "on"
+      # the Central Bank of Kuwait's exchange rates, daily, for duty estimates and the valuation checks
+      - key: FX_RATES
+        value: "on"
+      # the regulation watcher: the government sources the document rules rest on, read weekly (REGULATION_WATCH_EVERY_HOURS
+      # 24 reads them daily); KGAC's own sites answer only from Kuwait. Off on the free plan.
+      - key: REGULATION_WATCH
+        value: "off"
+      # the public chain (ADR 0009, 0022), as a plug-in: every delivery and eBL title move is recorded from now on with
+      # the companies' and people's keys (all from CHAIN_KEY_SEED, which Render generates once), and published when a
+      # chain is connected: CHAIN_NETWORK (polygon, as CargoX; or base; their test networks polygon-amoy, base-sepolia),
+      # a funded relayer key (ANCHOR_KEY) and the contracts (npm run deploy:<network> in contracts/, with ANCHORER the
+      # relayer's address). The network brings its chain id, public node and explorer; the backlog goes on chain in order.
+      - key: CHAIN_KEY_SEED
+        generateValue: true
+      - key: CHAIN_NETWORK
+        sync: false
+      - key: ANCHOR_RPC_URL
+        sync: false
+      - key: ANCHOR_CHAIN_ID
+        sync: false
+      - key: ANCHOR_CONTRACT
+        sync: false
+      - key: ANCHOR_KEY
+        sync: false
+      - key: ANCHOR_PUBLIC_RPC_URL
+        sync: false
+      - key: ANCHOR_EXPLORER_URL
+        sync: false
+      - key: CHAIN_DOCUMENTS
+        sync: false
+      - key: CHAIN_TITLES
+        sync: false
+      # a sandbox (ADR 0017): this deployment holds test data only; Sila's admins can open any party's seat and read the
+      # mail Sila sent. Off wherever real companies work.
+      - key: SANDBOX
+        value: "on"
+      # eBLs issued in Sila: part of the core (docs/build/MVP-PLAN.md); Sila's eBL rulebook is in force before the first real one
+      - key: EBL
+        value: "on"
+      # the client's address: two proxies in front (Cloudflare, then Render's balancer)
+      - key: TRUST_PROXY
+        value: "2"
+      # the database (Neon) sleeps when idle: the background work rests after 10 minutes without a request
+      - key: IDLE_AFTER_MINUTES
+        value: "10"
+  # Keycloak, built with a local cache (one small instance) and sized for 512 MB
+  - type: web
+    name: sila-signin
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    rootDir: infra/keycloak
+    dockerfilePath: ./Dockerfile
+    autoDeploy: false
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: KC_CACHE
+        value: local
+      - key: KC_DB_URL
+        sync: false
+      - key: KC_DB_USERNAME
+        sync: false
+      - key: KC_DB_PASSWORD
+        sync: false
+      - key: KC_DB_SCHEMA
+        value: keycloak
+      # a free host sleeps when idle and wakes on a browser's request (the app's pages ask, web/src/lib/live/wake.ts):
+      # its start kept short, the realm already in its database and the JIT compiler kept to its fast tier
+      - key: SILA_KC_IMPORT_REALM
+        value: "false"
+      - key: JAVA_OPTS_APPEND
+        value: -XX:TieredStopAtLevel=1
+      - key: KC_DB_POOL_INITIAL_SIZE
+        value: "1"
+      - key: KC_DB_POOL_MIN_SIZE
+        value: "0"
+      - key: KC_DB_POOL_MAX_SIZE
+        value: "5"
+      - key: KC_HOSTNAME_STRICT
+        value: "false"
+      - key: SILA_PUBLIC_URL
+        sync: false
+      - key: SILA_INTERNAL_URL
+        sync: false
+      - key: SILA_KC_CLIENT_SECRET
+        sync: false
+      - key: SILA_KC_ADMIN_SECRET
+        sync: false
+      - key: KC_BOOTSTRAP_ADMIN_USERNAME
+        value: sila-bootstrap
+      - key: KC_BOOTSTRAP_ADMIN_PASSWORD
+        generateValue: true
+      - key: JAVA_OPTS
+        value: -XX:+UseSerialGC -Xms32m -Xmx176m -XX:MaxMetaspaceSize=230m -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=32m -XX:MaxDirectMemorySize=32m -Xss256k -XX:CICompilerCount=1 -XX:-UsePerfData -XX:+ExitOnOutOfMemoryError -Dfile.encoding=UTF-8 -Djava.security.egd=file:/dev/urandom

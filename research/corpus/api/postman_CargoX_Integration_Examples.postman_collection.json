@@ -1,0 +1,1492 @@
+{
+  "info": {
+    "_postman_id": "c52fd571-c038-4c3b-9030-59203f66fa55",
+    "name": "CargoX Integration Examples",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "Authorization",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var token = pm.collectionVariables.get(\"client_id\") + \":\" + pm.collectionVariables.get(\"client_secret\");",
+                  "var hash = btoa(token); ",
+                  "pm.collectionVariables.set(\"BASICTOKEN\", hash)",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var data = JSON.parse(responseBody);",
+                  "pm.collectionVariables.set(\"BEARERTOKEN\", data.access_token)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{BASICTOKEN}}",
+                "type": "default"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{integrator_email}}",
+                  "type": "default"
+                },
+                {
+                  "key": "password",
+                  "value": "{{integrator_password}}",
+                  "type": "default"
+                },
+                {
+                  "key": "scope",
+                  "value": "read write",
+                  "type": "default"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "default"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{access_token_url}}",
+              "host": ["{{access_token_url}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Company list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var data = JSON.parse(responseBody);",
+                  "pm.test(\"Response has array of companies\", function () {",
+                  "    pm.expect(data).to.be.a('array');",
+                  "    pm.expect(data.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "for (var i = 0; i < data.length; i++){",
+                  "    var company = data[i];",
+                  "    if (company.name == pm.collectionVariables.get(\"comp1_name\")) {",
+                  "        pm.test(\"Company 1 is OK\", () => {",
+                  "            pm.expect(company.name).to.eql(pm.collectionVariables.get(\"comp1_name\"));",
+                  "            pm.expect(company.id).to.be.a('string');",
+                  "            pm.expect(company.inboxes[0].id).to.be.a('string');",
+                  "            pm.expect(company.users).to.be.a('array');",
+                  "        });    ",
+                  "        pm.collectionVariables.set(\"comp1_id\", company.id);",
+                  "        pm.collectionVariables.set(\"comp1_inbox_id\", company.inboxes[0].id);",
+                  "",
+                  "        pm.test(\"User in comp1 is OK\", () => {",
+                  "            user = company.users[0]",
+                  "            pm.expect(user.id).to.be.a('string');",
+                  "        });    ",
+                  "        pm.collectionVariables.set(\"user1_id\", user.id);",
+                  "    }",
+                  "    if (company.name == pm.collectionVariables.get(\"comp2_name\")) {",
+                  "        pm.test(\"Company 2 is OK\", () => {",
+                  "            pm.expect(company.name).to.eql(pm.collectionVariables.get(\"comp2_name\"));",
+                  "            pm.expect(company.id).to.be.a('string');",
+                  "            pm.expect(company.inboxes[0].id).to.be.a('string');",
+                  "        });",
+                  "        pm.collectionVariables.set(\"comp2_id\", company.id);",
+                  "        pm.collectionVariables.set(\"comp2_inbox_id\", company.inboxes[0].id);",
+                  "",
+                  "    }",
+                  "}",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic SzNNQVBCMUd5MzFzcDBGbWZZM2d2NExNNWpDenVaZ0k3aHBDeXVrdjpobGhDNHJzR29HZkp3VWZFUjN6WHVlNERKdEhkem9EVE1USG5LUjZPSER5TEV5S0tVZEdnMEVVdnVIeEdMNGozRjA3QnRRS3ZDa2lDWndLQTZoODRlZlJIWGZtMXpXUm52dzlKd2NNZ0FkRElVYTdUUXZOOGtobGVrMWNuVDNTOA==",
+                "type": "default"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}integrations/companies/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["companies", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Collections list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var data = JSON.parse(responseBody);\r",
+                  "pm.test(\"Response has specialized_envelopes acid\", function () {\r",
+                  "    pm.expect(data).to.be.a('object');\r",
+                  "    pm.expect(data.specialized_envelopes).to.be.a('object');\r",
+                  "    pm.expect(data.specialized_envelopes.acid).to.be.a('object');\r",
+                  "    pm.collectionVariables.set(\"acid_recipient_id\", data.specialized_envelopes.acid.RECIPIENT_ID);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}collections/list/",
+              "host": ["{{base_url}}collections"],
+              "path": ["list", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get user1's ETH address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var blockchain_keys = JSON.parse(responseBody);",
+                  "",
+                  "pm.test(\"User1 blockchain key OK\", () => {",
+                  "    pm.expect(blockchain_keys).to.be.a('array');",
+                  "    pm.expect(blockchain_keys[0]).to.be.a('object');",
+                  "    pm.expect(blockchain_keys[0].ethereum_address).to.be.a('string');",
+                  "}); ",
+                  "pm.collectionVariables.set(\"user1_ethereum_address\", blockchain_keys[0].ethereum_address);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}integrations/users/:user/blockchain-keys/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["users", ":user", "blockchain-keys", ""],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "{{user1_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get user1's private key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {\r",
+                  "    var data = JSON.parse(responseBody);\r",
+                  "    pm.test(\"Response has signature\", function () {\r",
+                  "        pm.expect(data).to.be.a('string');\r",
+                  "        pm.collectionVariables.set(\"user1_ethereum_private_key\", data);\r",
+                  "    });\r",
+                  "}\r",
+                  "else {\r",
+                  "    pm.test(\"User1's private key is preset\", function () {\r",
+                  "        pm.expect(pm.collectionVariables.get(\"user1_ethereum_private_key\")).to.be.a('string');\r",
+                  "    });\r",
+                  "}\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "keyfile_json",
+                  "type": "file",
+                  "src": "docs/postman-files/sample_blockchain_key.json"
+                },
+                {
+                  "key": "password",
+                  "value": "wrongpass!",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{web3_sign_url}}private_key/",
+              "host": ["{{web3_sign_url}}private_key"],
+              "path": [""]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Setup optional APIs",
+      "item": [
+        {
+          "name": "Create Company 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"country\": \"SI\",\r\n    \"name\": \"{{comp1_name}}\",\r\n    \"address\": \"address test company 1\",\r\n    \"zip\": \"12345\",\r\n    \"city\": \"Ljubljana\",\r\n    \"user_first_name\": \"First Name 1\",\r\n    \"user_last_name\": \"Last Name 1\",\r\n    \"user_email\": \"{{user1_email}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}registrations/app-tokens/",
+              "host": ["{{base_url}}registrations"],
+              "path": ["app-tokens", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Company 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"country\": \"SI\",\r\n    \"name\": \"{{comp2_name}}\",\r\n    \"address\": \"address test company 2\",\r\n    \"zip\": \"12345\",\r\n    \"city\": \"Ljubljana\",\r\n    \"user_first_name\": \"First Name 2\",\r\n    \"user_last_name\": \"Last Name 2\",\r\n    \"user_email\": \"{{user2_email}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}registrations/app-tokens/",
+              "host": ["{{base_url}}registrations"],
+              "path": ["app-tokens", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Contact Comp1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "var data = JSON.parse(responseBody);\r",
+                  "\r",
+                  "if (data.successful_invites.length === 0) {\r",
+                  "    // Company is already invited.\r",
+                  "    return\r",
+                  "}\r",
+                  "\r",
+                  "pm.test(\"Response has array of successful invites\", function () {\r",
+                  "    pm.expect(data).to.be.an(\"object\");\r",
+                  "    pm.expect(data.successful_invites).to.be.a('array');\r",
+                  "    pm.expect(data.successful_invites.length).to.be.above(0);\r",
+                  "});\r",
+                  "\r",
+                  "if (data && data.successful_invites) {\r",
+                  "    const invite = data.successful_invites[0];\r",
+                  "\r",
+                  "    pm.test(\"Contact Invite is OK\", () => {\r",
+                  "        pm.expect(invite).to.be.an(\"object\");\r",
+                  "        pm.expect(invite.company_id).to.eql(pm.collectionVariables.get(\"comp1_id\"));\r",
+                  "        pm.expect(invite.email).to.eql(pm.collectionVariables.get(\"user2_email\"));\r",
+                  "    });\r",
+                  "\r",
+                  "    if (invite && invite.company_id == pm.collectionVariables.get(\"comp1_id\") && invite.email == pm.collectionVariables.get(\"user2_email\")){\r",
+                  "        pm.collectionVariables.set(\"contact_id\", invite.id);\r",
+                  "    }\r",
+                  "}\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "[{\"email\":\"{{user2_email}}\",\"message\":\"Some message\"}]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}companies/by-id/:company/contacts/",
+              "host": ["{{base_url}}companies"],
+              "path": ["by-id", ":company", "contacts", ""],
+              "variable": [
+                {
+                  "key": "company",
+                  "value": "{{comp1_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm contact1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "console.log(pm.response.code)\r",
+                  "if (pm.response.code === 404) {\r",
+                  "    // Probably no contact to confirm.\r",
+                  "    return\r",
+                  "}\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"accepted\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}companies/by-id/:company/contacts/by-id/:contact/",
+              "host": ["{{base_url}}companies"],
+              "path": [
+                "by-id",
+                ":company",
+                "contacts",
+                "by-id",
+                ":contact",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "company",
+                  "value": "{{comp2_id}}"
+                },
+                {
+                  "key": "contact",
+                  "value": "{{contact_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Standard Envelope",
+      "item": [
+        {
+          "name": "Create Standard Envelope",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "var data = JSON.parse(responseBody);\r",
+                  "pm.test(\"Response has envelope ID\", function () {\r",
+                  "    \r",
+                  "    pm.collectionVariables.set(\"envelope_id\", data.envelope_id);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [""],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "recipient_id",
+                  "value": "{{comp2_inbox_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "documents",
+                  "type": "file",
+                  "src": "doc1.pdf"
+                },
+                {
+                  "key": "documents_metadata",
+                  "value": "[\n  {\n    \"doc1.pdf\": {\n      \"document_type\": \"INV\",\n      \"meta_data\": \"{\\\"Internal number\\\":\\\"test internal number\\\",\\\"Release agent\\\":\\\"test release agent\\\"}\"\n    }\n  }\n]",
+                  "type": "text"
+                },
+                {
+                  "key": "company_id",
+                  "value": "{{comp1_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "pay_to_collect",
+                  "value": "False",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}integrations/envelopes/standard-envelope/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["envelopes", "standard-envelope", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send Envelope",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"envelope_id\": \"{{envelope_id}}\",\r\n    \"signed_documents\": [\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}integrations/envelopes/issue/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["envelopes", "issue", ""]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Blockchain Envelope with Remote Signing",
+      "item": [
+        {
+          "name": "Create Standard Envelope with blockchain documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "var data = JSON.parse(responseBody);\r",
+                  "pm.test(\"Response has envelope ID\", function () {\r",
+                  "    \r",
+                  "    pm.collectionVariables.set(\"envelope_id\", data.envelope_id);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [""],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "recipient_id",
+                  "value": "{{comp2_inbox_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "documents",
+                  "type": "file",
+                  "src": "doc1.pdf"
+                },
+                {
+                  "key": "documents_metadata",
+                  "value": "[\n  {\n    \"doc1.pdf\": {\n      \"document_type\": \"GOO\",\n      \"meta_data\": \"{\\\"Internal number\\\":\\\"test internal number\\\",\\\"Release agent\\\":\\\"test release agent\\\"}\"\n    }\n  }\n]",
+                  "type": "text"
+                },
+                {
+                  "key": "company_id",
+                  "value": "{{comp1_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "pay_to_collect",
+                  "value": "False",
+                  "type": "text"
+                },
+                {
+                  "key": "ethereum_address",
+                  "value": "{{user1_ethereum_address}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}integrations/envelopes/standard-envelope/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["envelopes", "standard-envelope", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Request remote signing access",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var data = JSON.parse(responseBody);",
+                  "pm.test(\"Response has token\", function () {",
+                  "    ",
+                  "    pm.collectionVariables.set(\"remote_signing_access_token\", data.remote_signing_access_token);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "envelope_id",
+                  "value": "{{envelope_id}}",
+                  "type": "default"
+                },
+                {
+                  "key": "signer_id",
+                  "value": "{{user1_id}}",
+                  "type": "default"
+                },
+                {
+                  "key": "redirect_url",
+                  "value": "notimportant",
+                  "type": "default"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}integrations/remote-signatures/request-access/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["remote-signatures", "request-access", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate document hashes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var data = JSON.parse(responseBody);",
+                  "pm.test(\"Response data OK\", function () {",
+                  "    pm.expect(data.envelope_id).to.be.an(\"string\");",
+                  "    pm.expect(data.envelope_id).to.eql(pm.collectionVariables.get(\"envelope_id\"))",
+                  "",
+                  "    pm.expect(data.documents[0].document_token_id).to.be.an(\"string\");",
+                  "    pm.collectionVariables.set(\"document_token_id\", data.documents[0].document_token_id);",
+                  "    pm.expect(data.documents[0].hash).to.be.an(\"string\");",
+                  "    pm.collectionVariables.set(\"relayed_transaction_hash\", data.documents[0].hash);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{remote_signing_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "signing_ethereum_address",
+                  "value": "{{user1_ethereum_address}}",
+                  "type": "default"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}integrations/remote-signatures/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["remote-signatures", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign Document Hash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var data = JSON.parse(responseBody);\r",
+                  "pm.test(\"Response has signature\", function () {\r",
+                  "    pm.expect(data).to.be.a('object');\r",
+                  "    pm.expect(data.signature).to.be.an(\"string\");\r",
+                  "\r",
+                  "    pm.collectionVariables.set(\"signature\", data.signature);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"hash\": \"{{relayed_transaction_hash}}\",\r\n    \"private_key\": \"{{user1_ethereum_private_key}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{web3_sign_url}}sign_hash/",
+              "host": ["{{web3_sign_url}}sign_hash"],
+              "path": [""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Issue documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {\r",
+                  "    pm.response.to.have.status(204);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{remote_signing_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"envelope_id\": \"{{envelope_id}}\",\r\n    \"signed_documents\": [\r\n        {\r\n            \"signature\": \"{{signature}}\",\r\n            \"document_token_id\": \"{{document_token_id}}\"\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}integrations/remote-signatures/issue-documents/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["remote-signatures", "issue-documents", ""]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Blockchain Envelope",
+      "item": [
+        {
+          "name": "Create Blockchain Envelope",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "var data = JSON.parse(responseBody);\r",
+                  "pm.test(\"Response data OK\", function () {\r",
+                  "    pm.expect(data.envelope_id).to.be.an(\"string\");\r",
+                  "    pm.collectionVariables.set(\"envelope_id\", data.envelope_id);\r",
+                  "\r",
+                  "    pm.expect(data.documents[0].document_token_id).to.be.an(\"string\");\r",
+                  "    pm.collectionVariables.set(\"document_token_id\", data.documents[0].document_token_id);\r",
+                  "    pm.expect(data.documents[0].hash).to.be.an(\"string\");\r",
+                  "    pm.collectionVariables.set(\"relayed_transaction_hash\", data.documents[0].hash);\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [""],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "recipient_id",
+                  "value": "{{comp2_inbox_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "documents",
+                  "type": "file",
+                  "src": "doc1.pdf"
+                },
+                {
+                  "key": "documents_metadata",
+                  "value": "[\n  {\n    \"doc1.pdf\": {\n      \"document_type\": \"GOO\",\n      \"document_id\": \"123456\",\n      \"meta_data\": \"{\\\"Internal number\\\":\\\"test internal number\\\",\\\"Release agent\\\":\\\"test release agent\\\"}\"\n    }\n  }\n]",
+                  "type": "text"
+                },
+                {
+                  "key": "company_id",
+                  "value": "{{comp1_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "pay_to_collect",
+                  "value": "False",
+                  "type": "text"
+                },
+                {
+                  "key": "ethereum_address",
+                  "value": "{{user1_ethereum_address}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}integrations/envelopes/standard-envelope/ready-for-signing/",
+              "host": ["{{base_url}}integrations"],
+              "path": [
+                "envelopes",
+                "standard-envelope",
+                "ready-for-signing",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign Document Hash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var data = JSON.parse(responseBody);\r",
+                  "pm.test(\"Response has signature\", function () {\r",
+                  "    pm.expect(data).to.be.a('object');\r",
+                  "    pm.expect(data.signature).to.be.an(\"string\");\r",
+                  "\r",
+                  "    pm.collectionVariables.set(\"signature\", data.signature);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"hash\": \"{{relayed_transaction_hash}}\",\r\n    \"private_key\": \"{{user1_ethereum_private_key}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{web3_sign_url}}sign_hash/",
+              "host": ["{{web3_sign_url}}sign_hash"],
+              "path": [""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send Envelope",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"envelope_id\": \"{{envelope_id}}\",\r\n    \"signed_documents\": [\r\n        {\r\n            \"signature\": \"{{signature}}\",\r\n            \"document_token_id\": \"{{document_token_id}}\"\r\n        }\r\n    ],\r\n    \"is_privately_relayed\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}integrations/envelopes/issue/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["envelopes", "issue", ""]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ACI Egypt Envelope",
+      "item": [
+        {
+          "name": "Create ACI Egypt Envelope",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "var data = JSON.parse(responseBody);\r",
+                  "pm.test(\"Response data OK\", function () {\r",
+                  "    pm.expect(data.envelope_id).to.be.an(\"string\");\r",
+                  "    pm.collectionVariables.set(\"envelope_id\", data.envelope_id);\r",
+                  "\r",
+                  "    pm.expect(data.documents[0].document_token_id).to.be.an(\"string\");\r",
+                  "    pm.collectionVariables.set(\"document_token_id\", data.documents[0].document_token_id);\r",
+                  "    pm.expect(data.documents[0].hash).to.be.an(\"string\");\r",
+                  "    pm.collectionVariables.set(\"relayed_transaction_hash\", data.documents[0].hash);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"acid_number\",_.random(1000000000000000000, 9999999999999999999));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "acid_number",
+                  "value": "{{acid_number}}",
+                  "type": "text"
+                },
+                {
+                  "key": "documents_metadata",
+                  "value": "[\n  {\n    \"doc1.pdf\": {\n      \"document_type\": \"INV\",\n      \"meta_data\": \"{\\\"Internal number\\\":\\\"test internal number\\\",\\\"Release agent\\\":\\\"test release agent\\\"}\"\n    }\n  }\n]",
+                  "type": "text"
+                },
+                {
+                  "key": "company_id",
+                  "value": "{{comp1_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "documents",
+                  "type": "file",
+                  "src": "doc1.pdf"
+                },
+                {
+                  "key": "ethereum_address",
+                  "value": "{{user1_ethereum_address}}",
+                  "type": "text"
+                },
+                {
+                  "key": "recipient_agency",
+                  "value": "nafeza",
+                  "type": "default"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}integrations/envelopes/aci-envelope/ready-for-signing/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["envelopes", "aci-envelope", "ready-for-signing", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign Document Hash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var data = JSON.parse(responseBody);\r",
+                  "pm.test(\"Response has signature\", function () {\r",
+                  "    pm.expect(data).to.be.a('object');\r",
+                  "    pm.expect(data.signature).to.be.an(\"string\");\r",
+                  "\r",
+                  "    pm.collectionVariables.set(\"signature\", data.signature);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"hash\": \"{{relayed_transaction_hash}}\",\r\n    \"private_key\": \"{{user1_ethereum_private_key}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{web3_sign_url}}sign_hash/",
+              "host": ["{{web3_sign_url}}sign_hash"],
+              "path": [""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send Envelope",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"envelope_id\": \"{{envelope_id}}\",\r\n    \"signed_documents\": [\r\n        {\r\n            \"signature\": \"{{signature}}\",\r\n            \"document_token_id\": \"{{document_token_id}}\"\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}integrations/envelopes/issue/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["envelopes", "issue", ""]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Attachments",
+      "item": [
+        {
+          "name": "Get attachment ID from envelope",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var data = JSON.parse(responseBody);",
+                  "pm.test(\"Get attachment ID\", function () {",
+                  "    pm.expect(data.attachments).to.be.an(\"array\");",
+                  "    pm.expect(data.attachments.length).to.be.above(0);",
+                  "    pm.collectionVariables.set(\"attachment_id\", data.attachments[0].id);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}integrations/envelopes/:envelope_id/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["envelopes", ":envelope_id", ""],
+              "variable": [
+                {
+                  "key": "envelope_id",
+                  "value": "{{envelope_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"File OK\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/pdf');",
+                  "    // are these values too strict??",
+                  "    pm.expect(pm.response.headers.get(\"Content-Length\")).to.be.oneOf([\"4911\",\"18236\"]);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}integrations/attachments/:attachment/file/?watermark=true",
+              "host": ["{{base_url}}integrations"],
+              "path": ["attachments", ":attachment", "file", ""],
+              "query": [
+                {
+                  "key": "watermark",
+                  "value": "true"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "attachment",
+                  "value": "{{attachment_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get audit logs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}integrations/attachments/:attachment/audit-logs/",
+              "host": ["{{base_url}}integrations"],
+              "path": ["attachments", ":attachment", "audit-logs", ""],
+              "variable": [
+                {
+                  "key": "attachment",
+                  "value": "{{attachment_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{BEARERTOKEN}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "HOSTNAME",
+      "value": "0.0.0.0:8000",
+      "type": "default"
+    },
+    {
+      "key": "BASICTOKEN",
+      "value": "SzNNQVBCMUd5MzFzcDBGbWZZM2d2NExNNWpDenVaZ0k3aHBDeXVrdjpobGhDNHJzR29HZkp3VWZFUjN6WHVlNERKdEhkem9EVE1USG5LUjZPSER5TEV5S0tVZEdnMEVVdnVIeEdMNGozRjA3QnRRS3ZDa2lDWndLQTZoODRlZlJIWGZtMXpXUm52dzlKd2NNZ0FkRElVYTdUUXZOOGtobGVrMWNuVDNTOA==",
+      "type": "default"
+    },
+    {
+      "key": "BEARERTOKEN",
+      "value": "7rMCJ3Rln169RjeQ7pymTW2P93IyEI",
+      "type": "default"
+    },
+    {
+      "key": "base_url",
+      "value": "{{HOSTNAME}}/api/v3/",
+      "type": "default"
+    },
+    {
+      "key": "access_token_url",
+      "value": "{{HOSTNAME}}/oauth/token/",
+      "type": "default"
+    },
+    {
+      "key": "web3_sign_url",
+      "value": "http://0.0.0.0:59999/"
+    },
+    {
+      "key": "client_id",
+      "value": "K3MAPB1Gy31sp0FmfY3gv4LM5jCzuZgI7hpCyukv",
+      "type": "default"
+    },
+    {
+      "key": "client_secret",
+      "value": "hlhC4rsGoGfJwUfER3zXue4DJtHdzoDTMTHnKR6OHDyLEyKKUdGg0EUvuHxGL4j3F07BtQKvCkiCZwKA6h84efRHXfm1zWRnvw9JwcMgAdDIUa7TQvN8khlek1cnT3S8",
+      "type": "default"
+    },
+    {
+      "key": "integrator_email",
+      "value": "integrator@cargox.io",
+      "type": "default"
+    },
+    {
+      "key": "integrator_password",
+      "value": "cargox12345",
+      "type": "default"
+    },
+    {
+      "key": "comp1_name",
+      "value": "Managed company 1",
+      "type": "default"
+    },
+    {
+      "key": "user1_email",
+      "value": "test238111728@test.com",
+      "type": "default"
+    },
+    {
+      "key": "user1_id",
+      "value": "6c29c273-5c29-4659-a12f-80d2467b10a9",
+      "type": "default"
+    },
+    {
+      "key": "user1_ethereum_address",
+      "value": "0xF901E8e0098d814f2BF848149811ea8603A11AeD"
+    },
+    {
+      "key": "user1_ethereum_private_key",
+      "value": "428669c0c0b4c422942d19343f58b5a722881f72728e9df850dc0672e6e8e6a5",
+      "type": "default"
+    },
+    {
+      "key": "comp1_id",
+      "value": "8f6b9616-a08b-4ba8-bc82-a2286bfb150f"
+    },
+    {
+      "key": "comp1_inbox_id",
+      "value": "1db9e749-6e1c-4cf5-9c19-1d731bd41234"
+    },
+    {
+      "key": "comp2_name",
+      "value": "Managed company 2",
+      "type": "default"
+    },
+    {
+      "key": "user2_email",
+      "value": "test329889120@test.com",
+      "type": "default"
+    },
+    {
+      "key": "comp2_id",
+      "value": "60017be1-5a2c-4464-bd02-6efc06d0fdc4"
+    },
+    {
+      "key": "comp2_inbox_id",
+      "value": "87c81035-02c0-45db-ac35-cde801c002ce"
+    },
+    {
+      "key": "acid_recipient_id",
+      "value": "9466f49b-5be9-47f8-bae1-07e0f006fe1c"
+    },
+    {
+      "key": "acid_number",
+      "value": 6001154012521914000
+    },
+    {
+      "key": "envelope_id",
+      "value": "2aaadbd4-7d80-4aba-a67c-dd358663bb84"
+    },
+    {
+      "key": "relayed_transaction_hash",
+      "value": "0xf666d17f5b5d8ca94ca5a63c29220ad2ca8fdbea9e3333f964d14fa00d33dd81"
+    },
+    {
+      "key": "document_token_id",
+      "value": "aae65fa8-4e75-4772-b771-2b166b5fef21"
+    },
+    {
+      "key": "signature",
+      "value": "0x105f7f1de0e4ad5287bb5cacd88aa0f0f3fa5c66fdc83396cc4fccd40476f84f5f9f7a8d91e40d81b98ab0cbf573b16c8df69a4f1520692a3075c59005e19b3c1c"
+    },
+    {
+      "key": "attachment_id",
+      "value": "559ca606-3af8-43c5-b309-54ed8e785991"
+    },
+    {
+      "key": "remote_signing_access_token",
+      "value": "eyJhbGciOiJIUzI1NiIsImV4cCI6IjIwMjMtMDUtMTFUMTA6NTY6MTYuODMxWiIsInR5cCI6IkpXVCJ9.eyJlbnZlbG9wZV9pZCI6IjJhYWFkYmQ0LTdkODAtNGFiYS1hNjdjLWRkMzU4NjYzYmI4NCIsInNpZ25lcl9pZCI6IjZjMjljMjczLTVjMjktNDY1OS1hMTJmLTgwZDI0NjdiMTBhOSIsInJlZGlyZWN0X3VybCI6Im5vdGltcG9ydGFudCJ9.YdKwbXUluvqNewv7pdy4QS1uNvCRmPBPLC9dJThnf5I"
+    }
+  ]
+}

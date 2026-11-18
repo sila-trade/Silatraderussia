@@ -1,0 +1,98 @@
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { COMMANDS, noteWork, ownFile } from "@core/actions";
+import { isActionable, isOpen } from "@core/engine";
+import { resetEnv, setEnv } from "@core/env";
+import { seed } from "@core/seed";
+import type { State } from "@core/types";
+import { viewFor } from "@core/view";
+import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+
+// Each person's morning e-mail is about their own work (the owner, 7 November): the files they worked on in Sila, and
+// those nobody at their company has touched yet; a company of one gets all of its own. It leads with what is theirs to do
+// today (documents due today or overdue, goods arriving today), then what is new.
+
+const AT = "2026-10-01T09:00:00.000Z";
+const fatima = { org: "gulf", person: "p-fatima" }, yousef = { org: "gulf", person: "p-yousef" };
+const FILE = { mode: "sea" as const, country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], payment: "open" as const, billKind: "swb" as const, share: false };
+let st: State;
+const file = (id: string) => st.shipments.find((s) => s.id === id)!;
+/** a command as the server runs it: the file it names (or opens) is the person's (server/src/core/execute.ts) */
+const as = <T,>(a: { org: string; person: string }, f: () => T, file?: string) => { const r = f(); noteWork(st, a, [file, r]); return r; };
+const news = (org: string, id: string, title: string) => st.notices.unshift({ id: `N-${title}`, ws: "trade", org, at: new Date(Date.parse(AT) + 60_000).toISOString(), title: { en: title, ar: title }, body: { en: id, ar: id }, href: `/trade/shipment/?id=${id}`, read: false });
+const morning = () => { const n = st.mails.length; COMMANDS.sendDigests(st, { org: "sila", person: "p-mariam" }); return st.mails.slice(0, st.mails.length - n).filter((m) => m.kind === "digest" && m.to === "gulf"); };
+const of = (ms: ReturnType<typeof morning>, person: string) => ms.find((m) => m.person === person);
+
+beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
+beforeEach(() => {
+  resetEnv(); st = seed(AT);
+  setEnv({ now: () => Date.parse(AT) + 3_600_000 });
+  // (only today's news: what the seed holds was read)
+  for (const n of st.notices) n.read = true;
+  for (const p of Object.values(st.people)) if (p.org !== "gulf") p.daily = false;
+});
+
+describe("each person's morning e-mail, about their own work", () => {
+  it("records who worked a file, by the file their act names, each company seeing only its own", () => {
+    const a = as(fatima, () => COMMANDS.createShipment(st, fatima, FILE) as string);
+    expect(file(a).workers).toEqual({ gulf: ["p-fatima"] });
+    as(yousef, () => COMMANDS.updateDates(st, yousef, a, "2026-10-05T09:00:00.000Z", "2026-10-25T09:00:00.000Z"), a);
+    expect(file(a).workers).toEqual({ gulf: ["p-fatima", "p-yousef"] });
+    // the broker's people on it are the broker's to see
+    as(yousef, () => COMMANDS.chooseBroker(st, yousef, a, "mirqab", false), a);
+    as({ org: "mirqab", person: "p-mona" }, () => COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-mona" }, a), a);
+    // Sila's staff acting on it work no file of theirs
+    noteWork(st, { org: "sila", person: "p-mariam" }, [a]);
+    expect(file(a).workers?.sila).toBeUndefined();
+    expect(file(a).workers?.mirqab).toEqual(["p-mona"]);
+    expect(viewFor(st, "gulf").shipments.find((s) => s.id === a)!.workers).toEqual({ gulf: ["p-fatima", "p-yousef"] });
+    expect(viewFor(st, "mirqab").shipments.find((s) => s.id === a)!.workers).toEqual({ mirqab: ["p-mona"] });
+  });
+
+  it("tells each person of their own files, and everyone of a file nobody at the company has worked yet", () => {
+    const a = as(fatima, () => COMMANDS.createShipment(st, fatima, FILE) as string);
+    const b = as(yousef, () => COMMANDS.createShipment(st, yousef, FILE) as string);
+    const c = COMMANDS.createShipment(st, fatima, FILE) as string;
+    delete file(c).workers;
+    news("gulf", a, "On Fatima's file"); news("gulf", b, "On Yousef's file"); news("gulf", c, "On nobody's file");
+    const ms = morning();
+    const lines = (p: string) => of(ms, p)!.lines!.map((l) => l.en).join("\n");
+    expect(lines("p-fatima")).toContain("On Fatima's file");
+    expect(lines("p-fatima")).not.toContain("On Yousef's file");
+    expect(lines("p-yousef")).toContain("On Yousef's file");
+    expect(lines("p-yousef")).not.toContain("On Fatima's file");
+    for (const p of ["p-fatima", "p-yousef"]) expect(lines(p)).toContain("On nobody's file");
+    // someone who has left works nothing: their files are everyone's again
+    st.people["p-yousef"].left = AT;
+    expect(ownFile(st, file(b), st.people["p-fatima"])).toBe(true);
+  });
+
+  it("a company of one: its one person hears of all of its files", () => {
+    const one = Object.values(st.people).filter((p) => p.org === "gulf" && p.id !== "p-fatima");
+    for (const p of one) p.left = AT;
+    const a = as(fatima, () => COMMANDS.createShipment(st, fatima, FILE) as string);
+    news("gulf", a, "On the file");
+    expect(of(morning(), "p-fatima")!.lines!.map((l) => l.en)).toContain(`On the file: ${a}`);
+  });
+
+  it("leads with what is the person's to do today, then what is new", () => {
+    const a = as(fatima, () => COMMANDS.createShipment(st, fatima, FILE) as string);
+    // a document the importer owes, overdue, and the goods arriving today
+    // (one the importer was sent back to correct: something it can do now)
+    const it = file(a).checklist.find((i) => i.owner === "gulf" && isOpen(i) && i.type !== "MANDATE")!;
+    it.state = "needs_correction";
+    it.dueAt = "2026-09-29T09:00:00.000Z";
+    expect(isActionable(it, file(a), Date.parse(AT) + 3_600_000)).toBe(true);
+    file(a).eta = "2026-10-01T12:00:00.000Z";
+    news("gulf", a, "Something new");
+    const m = of(morning(), "p-fatima")!;
+    expect(m.lines![0].en).toMatch(new RegExp(`^Overdue since 29 Sept? 2026: ${it.label.en} · ${a}$`));
+    expect(m.lines!.some((l) => l.en === `Arriving today: ${a} · ${file(a).goods.en}`)).toBe(true);
+    expect(m.lines!.at(-1)!.en).toBe(`Something new: ${a}`);
+    expect(m.subject.en).toBe("For you today on Sila: 2 due, 1 new");
+    expect(m.subject.ar).toBe("لكم اليوم في صلة: 2 مستحقة، 1 جديدة");
+    // a colleague who never worked the file is told nothing of it, and a second round the same day says nothing again
+    const again = morning();
+    expect(of(again, "p-yousef")).toBeUndefined();
+    expect(of(again, "p-fatima")).toBeUndefined();
+  });
+});

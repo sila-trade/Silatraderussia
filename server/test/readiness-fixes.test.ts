@@ -1,0 +1,108 @@
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { COMMANDS } from "@core/actions";
+import { FORM } from "./form";
+import { resetEnv, setEnv } from "@core/env";
+import { sharedAt } from "@core/brief";
+import { stage } from "@core/engine";
+import { sheetRows } from "@core/filing";
+import { planFor } from "@core/plan";
+import { stepDetail, stepTitle } from "@core/process";
+import { seed } from "@core/seed";
+import type { State } from "@core/types";
+import { viewFor } from "@core/view";
+import type { Bi } from "../../web/src/lib/i18n";
+import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+
+// The readiness sweep's findings fixed in the core and the screens' words (docs/build/FINDINGS.md 39, 41, 45, 46, 47,
+// 50): by road the goods arrive at the border, with no delivery order; a file held by a body's ban reads as held; the
+// broker is told of a document customs asked the importer for as the request it is; customs hears that the document it
+// asked for is in; a cancelled file isn't reviewed; bulk has its weight on the declaration sheet.
+
+const AT = "2026-10-01T09:00:00.000Z";
+const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "mirqab", person: "p-khalid" };
+const EN = { L: (b: Bi) => b.en, lang: "en" as const, tx: (en: string) => en };
+let st: State;
+const file = (id: string) => st.shipments.find((s) => s.id === id)!;
+const itemOf = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question)!;
+const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
+const lamps = { hs: "940542000000", desc: { en: "LED lamps", ar: "مصابيح" }, unit: "PCE", origin: "CN" };
+const open = (more: Record<string, unknown> = {}) => {
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
+  COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+  COMMANDS.acceptShipment(st, broker, id);
+  return id;
+};
+const send = (id: string, type: string, entered: Record<string, unknown>) => FORM.submitDocument(st, seller, id, itemOf(id, type).key, pdf(`${type}-${id}`), "link", undefined, entered);
+// (the packing list first: an invoice giving each line's packages and weights stands for one still to send, Customs
+// Instruction 43/2024)
+// (the invoice first, without the shipping marks: the packing list is then asked, Customs Instruction 43/2024)
+const invoice = (id: string) => {
+  send(id, "INV", { number: `INV-${id}`, currency: "USD", incoterm: "CIF Shuwaikh", total: 1000, lines: [{ ...lamps, qty: 100, unitPrice: 10, value: 1000, netKg: 90, grossKg: 100, packages: 10 }] });
+  send(id, "PL", { number: `PL-${id}`, packages: 10, grossKg: 100, lines: [{ ...lamps, qty: 100, unitPrice: 0, value: 0, netKg: 90, grossKg: 100, packages: 10 }] });
+};
+const planOf = (org: string, id: string) => {
+  const v = viewFor(st, org), p = Object.values(v.people).find((x) => x.org === org)!;
+  const me = { ws: v.orgs[org].kind === "broker" ? "broker" : "trade", org: v.orgs[org], person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
+  return planFor(v.shipments.find((s) => s.id === id)!, me, Date.parse(AT), EN);
+};
+const officer = () => { const p = Object.values(st.people).find((x) => x.org === "kgac")!; return { org: "kgac", person: p.id }; };
+
+beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
+beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
+
+describe("the readiness sweep's fixes", () => {
+  it("by road the goods arrive at the border: no delivery order, no shipping agent (39)", () => {
+    const s = file(open({ mode: "land", post: "nuwaiseeb", incoterm: "CIP Nuwaiseeb", billKind: undefined }));
+    expect(stepTitle(s, "arrival").en).toBe("Arrival at the border");
+    expect(stepDetail(s, "arrival").en).not.toMatch(/delivery order|shipping agent/);
+    expect(s.checklist.some((i) => i.type === "DO")).toBe(false);
+  });
+
+  it("a file a body's ban holds, and nothing else, reads as held, not as problems to fix (41)", () => {
+    const s = file(open());
+    s.checks = [{ key: "measures", label: { en: "", ar: "" }, state: "fail", docs: [], detail: { en: "", ar: "" } }];
+    expect(stage(s)).toBe("held");
+    s.checks.push({ key: "math", label: { en: "", ar: "" }, state: "fail", docs: [], detail: { en: "", ar: "" } });
+    expect(stage(s)).toBe("problems");
+  });
+
+  it("the broker is told of a document customs asked the importer for as that request, and customs that it is in (45, 46)", () => {
+    const id = open(); invoice(id);
+    COMMANDS.releaseDocuments(st, imp, id, ["kgac"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.askDocuments(st, officer(), id, [{ type: "CONTRACT", text: { en: "The contract of sale, for the price agreed", ar: "عقد البيع" } }]);
+    const p = planOf("mirqab", id)!;
+    expect(p.title).toMatch(/ asks Gulf Horizon Trading for the /);
+    expect(p).toMatchObject({ tone: "wait", primary: { label: "Answer in words" } });
+    const item = file(id).checklist.find((i) => i.type === "CONTRACT" && i.question)!;
+    FORM.submitDocument(st, imp, id, item.key, pdf("contract"), "member", undefined, { number: "SC-1", date: AT });
+    expect(st.notices.find((n) => n.org === "kgac")?.title.en).toBe("The document you asked for is in");
+  });
+
+  it("a file the importer cancelled is not reviewed by customs, and leaves its desk (47; the owner, 31 October)", () => {
+    const id = open(); invoice(id);
+    COMMANDS.releaseDocuments(st, imp, id, ["kgac"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    expect(sharedAt(st, file(id).post).map((s) => s.id)).toContain(id);
+    COMMANDS.cancelShipment(st, imp, id, "The order fell through");
+    expect(() => COMMANDS.markReviewed(st, officer(), id)).toThrow(expect.objectContaining({ code: "cancelled" }));
+    expect(sharedAt(st, file(id).post).map((s) => s.id)).not.toContain(id);
+    // customs is told, and the notice opens its desk, not the file
+    expect(st.notices.find((n) => n.org === "kgac" && n.title.en === `Cancelled · ${id}`)?.href).toBe("/customs/");
+  });
+
+  it("bulk, with no packing list, has its weight on the declaration sheet from the weight certificate (50)", () => {
+    const id = open({ bulk: true, billKind: "paper", incoterm: "CFR Shuwaikh" });
+    send(id, "WEIGHT", { number: "WC-1", date: AT, grossKg: 25000, netKg: 24800 });
+    const row = sheetRows(st, file(id), st.orgs.mirqab, EN).find((r) => r.k === "Packages · gross · net")!;
+    expect(row.v).toBe("In bulk · 25,000 kg · 24,800 kg");
+  });
+
+  it("bulk: a weight certificate that states the net only (a draft survey) gives the sheet its net (D246)", () => {
+    const id = open({ bulk: true, billKind: "paper", incoterm: "CFR Shuwaikh" });
+    send(id, "WEIGHT", { number: "WC-2", date: AT, netKg: 5_000_000 });
+    const row = sheetRows(st, file(id), st.orgs.mirqab, EN).find((r) => r.k === "Packages · gross · net")!;
+    // (goods in bulk carry no packaging: their gross is their net, the same reading for the header and the items,
+    // filing.ts packedLines; 13 November)
+    expect(row.v).toBe("In bulk · 5,000,000 kg · 5,000,000 kg");
+  });
+});

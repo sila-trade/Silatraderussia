@@ -1,0 +1,362 @@
+"use client";
+import { useEffect, useSyncExternalStore } from "react";
+import { replaceState, setTransport } from "../sila/store";
+import { reportProblem } from "../problems";
+import type { CommandName } from "../sila/actions";
+import type { State } from "../sila/types";
+import { setEnv } from "../sila/env";
+import { mergeFiles, type Caps } from "../sila/merge";
+import { linkDoneWords } from "../sila/link-words";
+import type { Bi } from "../i18n";
+import { api, ApiError, linkToken, readHeaders } from "./api";
+import { preview } from "./preview";
+import { takeSignature } from "./sign";
+import { keyFor } from "./keys";
+import { CONTACT } from "../sila/home";
+
+// The viewer's slice of Sila, from the server. Each action runs on this copy first (instant), then on the server, whose
+// answer replaces it; changes others make arrive as server-sent events and refresh it (docs/architecture §3, §5).
+
+type StateResponse = { state: State; viewer: unknown; me: { org: string; person: string }; older?: number; sandbox?: boolean; ebl?: false; register?: boolean; claimSent?: string; only?: string[]; cursor?: string; caps?: Caps;
+  posts?: string[] | "all"; postCounts?: Record<string, number> };
+/** what a change asks the screen to fetch again: its files and what its lists gained, everything, or nothing */
+type Refresh = { files: string[] } | { all: true } | { none: true };
+
+// The state carries the files still moving and the ones finished in the last 90 days. A file opened by its address
+// that it doesn't carry is asked for by name; the whole history when a list asks for it. Both stay asked for until the
+// person signs in as someone else.
+const wanted = new Set<string>();
+let history = false;
+let older = 0;
+// A customs or agency desk reads the files at the posts its location shows, besides its person's own (server:
+// deskPosts), and is told how many open files each post has; a number looked up is found at any post (lookUp).
+let posts: string | null = null, counts: Record<string, number> | undefined, read: string[] | "all" | undefined;
+const stateUrl = (only?: string[], since?: string) => {
+  const q = [...(wanted.size ? [`files=${encodeURIComponent([...wanted].join(","))}`] : []), ...(history ? ["history=1"] : []), ...(only ? [`only=${encodeURIComponent(only.join(","))}`] : []),
+    ...(only && since ? [`since=${encodeURIComponent(since)}`] : []), ...(posts ? [`posts=${encodeURIComponent(posts)}`] : [])];
+  return `/api/state${q.length ? `?${q.join("&")}` : ""}`;
+};
+// a sandbox deployment lists Sila's test bank, as the server does (core/banks.ts)
+const took = (r: StateResponse) => { current = r.state; older = r.older ?? 0; register = !!r.register; claimSentAt = r.claimSent ?? null; lastWhole = Date.now(); cursor = r.cursor ?? null; counts = r.postCounts; read = r.posts; setEnv({ sandbox: !!r.sandbox, ebl: r.ebl !== false }); };
+/** On a request link: its party registers before it acts on the file, as the server decided on the whole file (policy: mustRegister). */
+let register = false;
+export const linkMustRegister = () => register;
+/** On a request link: when the account e-mail its party asked for went, while its link is still to be used. */
+let claimSentAt: string | null = null;
+export const linkClaimSent = () => claimSentAt;
+
+let ready: Promise<void> | null = null;
+let loaded = false;
+/** whose slice is loaded: a request link's token, or "" for the signed-in seat */
+let loadedFor: string | null = null;
+let current: State | null = null;
+let events: EventSource | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
+/** a refetch under way, a change heard meanwhile, and when the last one started */
+let fetching = false, dirty = false, lastFetch = 0;
+/** the files changes named since the last fetch, whether one asked for everything, when everything was last read, and
+ * the server's moment its lists' changes are asked from */
+const pending = new Set<string>();
+let pendingAll = false, lastWhole = 0, cursor: string | null = null;
+/** the most files fetched again at once (the server's too), and how long a screen goes on changes alone */
+const FILES_AT_ONCE = 20, WHOLE_EVERY = 10 * 60_000;
+const subs = new Set<() => void>();
+
+export const stateReady = () => loaded;
+export const subscribeReady = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+
+export async function refetch() {
+  const r = await api<StateResponse>("GET", stateUrl());
+  took(r);
+  replaceState(r.state);
+}
+
+/** What changed, fetched again: the files a change named and what the viewer's lists gained since the last read
+ * (merge.ts), or everything when it asks for that, when they are many, or when the screen has gone a while on changes
+ * alone. */
+async function refetchChanged(r: Refresh) {
+  if ("none" in r) return;
+  const files = "files" in r ? r.files : [];
+  if ("all" in r || !current || !cursor || files.length > FILES_AT_ONCE || Date.now() - lastWhole > WHOLE_EVERY) return refetch();
+  try {
+    const part = await api<StateResponse>("GET", stateUrl(files, cursor));
+    current = mergeFiles(current, part.state, part.only ?? files, part.caps);
+    if (part.cursor) cursor = part.cursor;
+    replaceState(current);
+  } catch { await refetch(); }
+}
+
+/** The posts a customs or agency desk shows ("all", or one): their files are read if they aren't. */
+export function wantPosts(p: string): Promise<void> {
+  if (posts === p) return Promise.resolve();
+  posts = p;
+  // (what was read already has them: the officer's own post, where the desk opens)
+  if (read === "all" || (p !== "all" && read?.includes(p))) return Promise.resolve();
+  return refetch();
+}
+/** A customs or agency desk's open files at each post, as the server counts them. */
+export const postCounts = () => counts;
+
+/** A number looked up on a customs or agency desk: the files carrying it that it may read, wherever they are, asked for. */
+export async function lookUp(q: string): Promise<void> {
+  const r = await api<{ files: string[] }>("GET", `/api/lookup?q=${encodeURIComponent(q)}`);
+  const fresh = r.files.filter((id) => !wanted.has(id) && !current?.shipments.some((s) => s.id === id));
+  if (!fresh.length) return;
+  for (const id of fresh) wanted.add(id);
+  await refetch();
+}
+
+/** How many of the viewer's files finished more than 90 days ago and aren't loaded. */
+export const olderFiles = () => older;
+
+/** The whole history of the viewer's files, for a list that asks for it. */
+export function wantHistory(): Promise<void> {
+  history = true;
+  return refetch();
+}
+
+/**
+ * The file a page shows, by its address: when the state doesn't carry it (finished long ago), it is asked for. Says
+ * whether it is still on its way, so the page doesn't call it missing meanwhile.
+ */
+export function useFileById(id: string | null | undefined): boolean {
+  useSyncExternalStore(subscribeAnswered, () => answeredVersion, () => 0);
+  useEffect(() => {
+    if (!id || !current || current.shipments.some((x) => x.id === id) || wanted.has(id)) return;
+    wanted.add(id);
+    void refetch().catch(() => {}).finally(() => { answered.add(id); answeredVersion++; answeredSubs.forEach((f) => f()); });
+    // (asked again once the state is in: before it, there is nothing to look in, and the page would wait for ever)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, !!current]);
+  return !!id && !!current && !current.shipments.some((x) => x.id === id) && !answered.has(id);
+}
+/** the files asked for by address whose answer came back (there or not) */
+const answered = new Set<string>();
+let answeredVersion = 0;
+const answeredSubs = new Set<() => void>();
+const subscribeAnswered = (f: () => void) => { answeredSubs.add(f); return () => { answeredSubs.delete(f); }; };
+
+/** A request link has no event stream (it holds no session): its page looks again while it's in view, and on return to it. */
+let linkPoll: ReturnType<typeof setInterval> | null = null;
+let lookAgain: (() => void) | null = null;
+function watchLink() {
+  if (linkPoll || typeof document === "undefined") return;
+  lookAgain = () => {
+    if (document.visibilityState !== "visible" || fetching) return;
+    fetching = true;
+    void refetch().catch(() => {}).finally(() => { fetching = false; });
+  };
+  linkPoll = setInterval(lookAgain, 20_000);
+  document.addEventListener("visibilitychange", lookAgain);
+  window.addEventListener("focus", lookAgain);
+}
+
+function listen() {
+  if (linkToken()) { watchLink(); return; }
+  if (events || typeof EventSource === "undefined") return;
+  // a header can't go with an event stream: the desk Sila's admin is viewing goes in the address
+  events = new EventSource(preview() ? `/api/events?preview=${encodeURIComponent(preview()!.person)}` : "/api/events");
+  // one refetch at a time, at most one every two seconds, and one more after it when something changed meanwhile: the
+  // files the changes named since the last, or everything
+  events.addEventListener("changed", (e) => {
+    try { const r = JSON.parse((e as MessageEvent).data || "{}") as Partial<{ files: string[]; all: true }>; if (Array.isArray(r.files)) for (const f of r.files) pending.add(f); else pendingAll = true; } catch { pendingAll = true; }
+    if (fetching) { dirty = true; return; }
+    if (timer) return;
+    timer = setTimeout(function again() {
+      timer = null; fetching = true; dirty = false; lastFetch = Date.now();
+      const r: Refresh = pendingAll ? { all: true } : { files: [...pending] };
+      pending.clear(); pendingAll = false;
+      void refetchChanged(r).catch(() => {}).finally(() => {
+        fetching = false;
+        if (dirty) timer = setTimeout(again, Math.max(0, 2000 - (Date.now() - lastFetch)));
+      });
+    }, Math.max(250, 2000 - (Date.now() - lastFetch)));
+  });
+  // a dropped connection the browser reconnects by itself; one the server refused (too many open, signed out) stays
+  // closed: it is tried again later, more slowly each time, and what changed meanwhile is fetched once it is back
+  const mine = events;
+  events.onopen = () => { if (retries) { retries = 0; void refetch().catch(() => {}); } };
+  events.onerror = () => {
+    if (mine.readyState !== EventSource.CLOSED || events !== mine) return;
+    events = null;
+    retryTimer = setTimeout(() => { retryTimer = null; retries++; listen(); }, Math.min(60_000, 5_000 * 2 ** retries));
+  };
+}
+let retries = 0;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** A problem the screen should show (a command the server refused, the connection lost). */
+export const reportError = reportProblem;
+
+/** Why the server didn't take a change, said plainly (its codes are for the logs). */
+const SAID: Record<string, Bi> = {
+  signed_out: { en: "You were signed out. Sign in again and repeat the change.", ar: "انتهت جلستكم. سجّلوا الدخول مجدداً وأعيدوا التغيير." },
+  second_factor_needed: { en: "Sign in again and repeat the change.", ar: "سجّلوا الدخول مجدداً وأعيدوا التغيير." },
+  csrf: { en: "This page was open too long. Reload it and repeat the change.", ar: "بقيت الصفحة مفتوحة طويلاً. أعيدوا تحميلها وأعيدوا التغيير." },
+  seat_gone: { en: "You no longer work in this company on Sila.", ar: "لم تعودوا تعملون في هذه الشركة على صلة." },
+  no_seat: { en: "You no longer work in this company on Sila.", ar: "لم تعودوا تعملون في هذه الشركة على صلة." },
+  no_seat_chosen: { en: "Choose the company you work in, then repeat the change.", ar: "اختاروا الشركة التي تعملون فيها ثم أعيدوا التغيير." },
+  no_company: { en: "This company isn't on Sila.", ar: "هذه الشركة غير موجودة على صلة." },
+  company_suspended: { en: `Sila has suspended this company. Write to ${CONTACT}.`, ar: `علّقت صلة هذه الشركة. راسلونا على ${CONTACT}.` },
+  not_for_this_workspace: { en: "Your company can't take this step.", ar: "لا يمكن لشركتكم اتخاذ هذه الخطوة." },
+  not_from_a_link: { en: "This step is taken signed in to Sila, not from a request link.", ar: "تُتخذ هذه الخطوة بعد تسجيل الدخول إلى صلة، لا من رابط طلب." },
+  outside_the_link: { en: "This link covers only its own shipment.", ar: "يقتصر هذا الرابط على شحنته." },
+  register_first: { en: "This shipment's transport document is an electronic bill of lading (eBL): register your company on Sila from this link first.", ar: "سند شحن هذه الشحنة إلكتروني: سجّلوا شركتكم في صلة من هذا الرابط أولاً." },
+  bank_by_contact: { en: `Sila's team opens a bank's account on Sila. Write to ${CONTACT}.`, ar: `يفتح فريق صلة حسابات البنوك في صلة. راسلونا على ${CONTACT}.` },
+  link_not_found: { en: "This link has ended. Ask the sender for a new one.", ar: "انتهى هذا الرابط. اطلبوا رابطاً جديداً من المرسل." },
+  preview_only: { en: "You're signed in to Sila at another company: this page only shows what the party sees.", ar: "سجّلتم الدخول في صلة لدى شركة أخرى: تعرض هذه الصفحة ما يراه الطرف فقط." },
+  image_too_large: { en: "Images up to 25 megapixels. Save it smaller, or as a JPEG.", ar: "الصور حتى 25 ميغابكسل. احفظوها بحجم أصغر أو بصيغة JPEG." },
+  too_complex: { en: "This PDF can't be read safely. Save it as a plain PDF (print to PDF) and upload that.", ar: "لا يمكن قراءة ملف PDF هذا بأمان. احفظوه كملف PDF عادي (طباعة إلى PDF) وارفعوه." },
+  upload_budget: { en: `You have uploaded as much as Sila takes in a day. Try again tomorrow, or write to ${CONTACT}.`, ar: `رفعتم أقصى ما تقبله صلة في يوم. حاولوا غداً أو راسلونا على ${CONTACT}.` },
+  busy: { en: "Sila is busy for a moment. Try again.", ar: "صلة مشغولة للحظة. حاولوا مجدداً." },
+  too_large: { en: "These files are too large together. Send them one by one.", ar: "هذه الملفات كبيرة معاً. أرسلوها واحداً واحداً." },
+  link_done: { en: `${linkDoneWords().title.en}: ${linkDoneWords().sub.en.charAt(0).toLowerCase()}${linkDoneWords().sub.en.slice(1)}`, ar: `${linkDoneWords().title.ar}: ${linkDoneWords().sub.ar}` },
+  link_closed: { en: "This link no longer works: you are no longer on this shipment, or its exchange space has closed.", ar: "لم يعد هذا الرابط يعمل: لم تعودوا طرفاً في هذه الشحنة، أو أُغلقت مساحة التبادل." },
+  file_cancelled: { en: "This shipment was cancelled.", ar: "أُلغيت هذه الشحنة." },
+  link_withdrawn: { en: "This request was withdrawn: nothing more is needed from you on it.", ar: "سُحب هذا الطلب: لا شيء مطلوب منكم بشأنه." },
+  link_declined: { en: "You declined this request: nothing more is needed from you on it.", ar: "رفضتم هذا الطلب: لا شيء مطلوب منكم بشأنه." },
+  link_taken_back: { en: "The company you sent documents for took them back and sends them itself: nothing more is needed from you on this shipment.", ar: "استعادت الشركة التي كنتم ترسلون مستنداتها عنها مستنداتها وترسلها بنفسها: لا شيء مطلوب منكم بعد الآن لهذه الشحنة." },
+  signature_required: { en: "Sign this step, then send it.", ar: "وقّعوا هذه الخطوة ثم أرسلوها." },
+  too_many_attempts: { en: "Too many tries. Wait a minute and try again.", ar: "محاولات كثيرة. انتظروا دقيقة ثم حاولوا مجدداً." },
+  conflict: { en: "Someone changed this at the same time. Look again and repeat the change.", ar: "غيّر شخص آخر هذا في الوقت نفسه. راجعوا الصفحة وأعيدوا التغيير." },
+  not_found: { en: "What this change is about is no longer there. Reload the page.", ar: "لم يعد ما يتعلق به هذا التغيير موجوداً. أعيدوا تحميل الصفحة." },
+  unknown_file: { en: "Upload the file again, then send.", ar: "ارفعوا الملف مجدداً ثم أرسلوا." },
+  invalid_arguments: { en: "Something entered isn't in the form Sila expects. Check the fields and try again.", ar: "بعض المدخلات ليست بالصيغة المطلوبة. راجعوا الحقول وحاولوا مجدداً." },
+  unknown_platform: { en: "Sila isn't connected to that platform.", ar: "صلة غير متصلة بتلك المنصة." },
+  unknown_carrier: { en: "Sila can't reach this eBL's carrier.", ar: "لا تصل صلة إلى ناقل سند الشحن الإلكتروني هذا." },
+};
+const said = (e: ApiError): Bi => SAID[e.code] ?? { en: `Sila couldn't save this. Try again, or write to ${CONTACT}.`, ar: `تعذّر على صلة حفظ هذا. حاولوا مجدداً أو راسلونا على ${CONTACT}.` };
+
+/** the commands on their way to the server, in order */
+let queue: Promise<unknown> = Promise.resolve();
+
+
+/** Fetch the slice, install it as the store's source, and start listening. Again after signing in as someone else. */
+export function ensureState(force = false): Promise<void> {
+  if (ready && !force && loadedFor === linkToken()) return ready;
+  if (loadedFor !== null && loadedFor !== linkToken()) resetLiveState();
+  loadedFor = linkToken();
+  ready = api<StateResponse>("GET", stateUrl()).then((r) => {
+    took(r);
+    setTransport({
+      initial: () => current!,
+      send: (name: CommandName, args: unknown[]) => {
+        // a signed act goes with the signature the signer just made for it (taken before anything waits)
+        const signature = takeSignature(name);
+        // (taken as the screen makes the act, before it waits its turn)
+        const key = keyFor(name, args);
+        // one at a time, in the order the screen made them: a save and then a send must reach Sila in that order
+        const run = async () => {
+          try {
+            const out = await api<{ result: unknown; changed: boolean; refresh?: Refresh }>("POST", `/api/commands/${name}`, { args, key, ...(signature ? { signature } : {}) });
+            // done: what changed is fetched, and a fetch that fails after it (a link the act itself closed, a dropped
+            // connection) leaves the act done, never reported as not done
+            await refetchChanged(out.refresh ?? { all: true }).catch(() => {});
+            return out.result;
+          } catch (e) {
+            await refetch().catch(() => {});
+            reportError(e instanceof ApiError ? e.reason ?? said(e) : { en: "The change didn't reach Sila. Check the connection and try again.", ar: "لم يصل التغيير إلى صلة. تحققوا من الاتصال وحاولوا مجدداً." });
+            return undefined;
+          }
+        };
+        const next = queue.then(run, run);
+        queue = next.catch(() => undefined);
+        return next;
+      },
+    });
+    replaceState(r.state);
+    loaded = true;
+    subs.forEach((f) => f());
+    listen();
+  }).catch((e) => { ready = null; throw e; });
+  return ready;
+}
+
+export function resetLiveState() {
+  if (linkPoll) clearInterval(linkPoll);
+  if (lookAgain) { document.removeEventListener("visibilitychange", lookAgain); window.removeEventListener("focus", lookAgain); }
+  linkPoll = null; lookAgain = null;
+  events?.close(); events = null; if (retryTimer) clearTimeout(retryTimer); retryTimer = null; retries = 0; ready = null; loaded = false; current = null; loadedFor = null;
+  wanted.clear(); answered.clear(); history = false; older = 0; pending.clear(); pendingAll = false; lastWhole = 0; cursor = null; posts = null; counts = undefined; read = undefined;
+  subs.forEach((f) => f());
+}
+
+/** Upload a file the way a document needs it: Sila keeps it by the SHA-256 of its bytes. */
+/** Sent again once, a few seconds later, when Sila is holding as many files as it takes at once. */
+async function unlessBusy<T>(send: () => Promise<T>): Promise<T> {
+  return send().catch(async (e) => {
+    if (!(e instanceof ApiError && e.code === "busy")) throw e;
+    await new Promise((ok) => setTimeout(ok, 3000));
+    return send();
+  });
+}
+
+export async function uploadFile(f: File): Promise<{ name: string; size: number; sha256: string; mime: string }> {
+  const r = await unlessBusy(() => api<{ sha256: string; size: number; mime: string }>("POST", "/api/blobs", undefined, { raw: f, type: f.type || "application/octet-stream" }));
+  return { name: f.name, size: r.size, sha256: r.sha256, mime: r.mime };
+}
+
+/**
+ * A photo as Sila keeps a page: turned the way the phone held it, at most 2400 pixels on its longer side, as a JPEG
+ * (phones send 4000-pixel photos with the turn in a tag a PDF ignores). The photo as chosen where the browser can't draw it.
+ */
+async function asPage(f: File): Promise<File> {
+  try {
+    const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+    const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+    bmp.close();
+    const out = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.85));
+    return out ? new File([out], f.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }) : f;
+  } catch { return f; }
+}
+
+/**
+ * What the sender chose for a document: one file as it is, or a paper document's pages photographed one by one, joined
+ * by Sila into one PDF in the order chosen. Gives the file to show beside the form, and how Sila keeps it.
+ */
+export async function uploadChosen(files: File[]): Promise<{ file: File; up: { name: string; size: number; sha256: string; mime: string } }> {
+  // over what Sila takes: said at once, before a slow line spends minutes sending it
+  if (files.some((f) => f.size > MAX_UPLOAD)) throw new ApiError(413, "file_too_large");
+  if (files.length === 1) return { file: files[0], up: await uploadFile(files[0]) };
+  if (!files.every((f) => f.type.startsWith("image/"))) throw new Error("pages_are_photos");
+  // two pages on their way at a time: Sila holds only so many files at once
+  const pages: string[] = [];
+  let next = 0;
+  await Promise.all([0, 1].map(async () => { while (next < files.length) { const i = next++; pages[i] = (await uploadFile(await asPage(files[i]))).sha256; } }));
+  const r = await unlessBusy(() => api<{ sha256: string; size: number; mime: string }>("POST", "/api/blobs/pages", { pages }));
+  const name = `${files.length} pages.pdf`;
+  const bytes = await fetch(`/api/blobs/${r.sha256}`, { credentials: "same-origin", headers: readHeaders() }).then((x) => x.blob());
+  return { file: new File([bytes], name, { type: "application/pdf" }), up: { name, size: r.size, sha256: r.sha256, mime: r.mime } };
+}
+
+/** What Sila takes in one upload (server/src/routes/api.ts, MAX_UPLOAD). */
+const MAX_UPLOAD = 25 * 1024 * 1024;
+
+/** Why Sila refused an upload, from the server's reason (server/src/lib/scan.ts, routes/api.ts): what to do about it. */
+const UPLOAD_REFUSED: Record<string, Bi> = {
+  file_too_large: { en: "This file is over 25 MB. Scan it at a lower resolution, or save it smaller, and upload that.", ar: "حجم هذا الملف أكثر من 25 ميغابايت. امسحوه بدقة أقل أو احفظوه بحجم أصغر، ثم ارفعوه." },
+  FST_ERR_CTP_BODY_TOO_LARGE: { en: "This file is over 25 MB. Scan it at a lower resolution, or save it smaller, and upload that.", ar: "حجم هذا الملف أكثر من 25 ميغابايت. امسحوه بدقة أقل أو احفظوه بحجم أصغر، ثم ارفعوه." },
+  empty_file: { en: "This file is empty. Choose the document again.", ar: "هذا الملف فارغ. اختاروا المستند مجدداً." },
+  unsupported_file: { en: "Sila takes a PDF, or photos of the pages (PNG, JPEG, TIFF or WebP).", ar: "تقبل صلة ملف PDF أو صوراً للصفحات (PNG أو JPEG أو TIFF أو WebP)." },
+  active_content: { en: "This PDF carries what Sila doesn't take: a script, a file inside it, an action on opening, or protected contents it can't check. Save it as a plain PDF (print to PDF) and upload that.", ar: "يحمل ملف PDF هذا ما لا تقبله صلة: برنامجاً نصياً أو ملفاً داخله أو إجراءً عند فتحه أو محتوى محمياً لا يمكن فحصه. احفظوه كملف PDF عادي (طباعة إلى PDF) ثم ارفعوه." },
+  too_complex: { en: "This PDF can't be checked safely (it may be protected). Save it as a plain PDF (print to PDF) and upload that.", ar: "لا يمكن فحص ملف PDF هذا بأمان (قد يكون محمياً). احفظوه كملف PDF عادي (طباعة إلى PDF) ثم ارفعوه." },
+  image_too_large: { en: "This image is too large to take. Save it as a JPEG, or smaller.", ar: "هذه الصورة أكبر مما تقبله صلة. احفظوها بصيغة JPEG أو بحجم أصغر." },
+  unreadable_image: { en: "A photo can't be read as an image. Take it again, or upload it as it is.", ar: "تعذّرت قراءة إحدى الصور. التقطوها مجدداً أو ارفعوها كما هي." },
+  infected: { en: "The antivirus found something in this file, and it wasn't kept.", ar: "وجد برنامج مكافحة الفيروسات شيئاً في هذا الملف، فلم يُحفظ." },
+  scan_unavailable: { en: "The file can't be checked right now. Try again in a moment.", ar: "تعذّر فحص الملف الآن. حاولوا بعد قليل." },
+  storage_full: { en: `Sila can't keep more files for now. Try again later, or write to ${CONTACT}.`, ar: `لا تستطيع صلة حفظ ملفات أخرى الآن. حاولوا لاحقاً أو راسلونا على ${CONTACT}.` },
+  too_large: { en: "The pages come to more than 25 MB together. Take fewer, or smaller, photos.", ar: "مجموع الصفحات أكثر من 25 ميغابايت. التقطوا صوراً أقل أو أصغر." },
+};
+
+/** Why what was chosen couldn't be uploaded, said to the sender: the server's reason where it gave one. */
+export function uploadTrouble(files: File[], tx: (en: string, ar: string) => string, e?: unknown) {
+  if (e instanceof ApiError) {
+    const why = UPLOAD_REFUSED[e.code] ?? SAID[e.code];
+    if (why) return tx(why.en, why.ar);
+  } else if (e instanceof TypeError) return tx("The upload didn't reach Sila. Check the connection and try again.", "لم يصل الملف إلى صلة. تحققوا من الاتصال وحاولوا مجدداً.");
+  if (files.length > 1 && !files.every((f) => f.type.startsWith("image/"))) return tx("Choose one PDF, or several photos of the pages (one photo a page).", "اختاروا ملف PDF واحداً، أو عدة صور للصفحات (صورة لكل صفحة).");
+  return tx("That couldn't be uploaded. Use a PDF or photos (PNG, JPEG, TIFF, WebP) under 25 MB.", "تعذّر الرفع. استخدموا ملف PDF أو صوراً (PNG أو JPEG أو TIFF أو WebP) بحجم أقل من 25 ميغابايت.");
+}

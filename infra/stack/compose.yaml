@@ -1,0 +1,231 @@
+# Sila in production (docs/architecture/ARCHITECTURE.md §19): one definition that runs on any host with Docker. Two web
+# instances and one worker from the same image, Keycloak and Sila in separate databases, three database logins, the
+# OCR and the antivirus beside the app, a TLS front end, backups and alerts.
+#
+#   cp .env.example .env && edit it       the hosts, the passwords and secrets, the backup key, where alerts go
+#   cp app.env.example app.env            the app's own settings (e-mail, screening, the feeds)
+#   docker compose up -d --build          first start: the databases and logins, the migrations, Keycloak's realm
+#   then, once, on the empty database: Sila's base data and its first admin, and the app started again on them
+#     docker compose run --rm --no-deps migrate node dist/scripts/seed.js base
+#     docker compose run --rm --no-deps -e ADMIN_PASSWORD=… web node dist/scripts/create-admin.js <e-mail> "<name>" [username]
+#     docker compose restart web worker
+#   ./backup/drill.sh <private key file>  the restore drill: a backup taken, restored two ways, timed and counted
+#
+# The migrations run once per start, under the login that owns the schema (`migrate`); the app serves under its own
+# login, which owns nothing (server/src/db/roles.ts).
+
+name: sila
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "10" }
+
+x-app: &app
+  # built once, by the migrate service below
+  image: sila-app:${SILA_VERSION:-local}
+  pull_policy: never
+  restart: unless-stopped
+  logging: *logging
+  env_file: [{ path: app.env, required: false }]
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    clamav: { condition: service_healthy }
+    ocr: { condition: service_healthy }
+
+x-app-env: &app-env
+  NODE_ENV: ${NODE_ENV:-production}
+  DATABASE_URL: postgresql://sila_app:${SILA_APP_DB_PASSWORD}@db:5432/sila
+  DB_DRIVER: pg
+  DB_POOL: "10"
+  # changes reach the screens open on every instance through Postgres
+  BUS: pg
+  MIGRATE_ON_START: "false"
+  APP_SECRET: ${APP_SECRET}
+  PUBLIC_URL: https://${SILA_HOST}
+  # one proxy in front: the TLS front end (two where a load balancer stands before it)
+  TRUST_PROXY: ${TRUST_PROXY:-1}
+  KEYCLOAK_URL: http://keycloak:8080
+  KEYCLOAK_PUBLIC_URL: https://${SIGNIN_HOST}
+  KEYCLOAK_CLIENT_SECRET: ${KC_CLIENT_SECRET}
+  KEYCLOAK_ADMIN_CLIENT_SECRET: ${KC_ADMIN_SECRET}
+  CLAMAV: clamav:3310
+  READER_OCR_URL: http://ocr:8090
+  READER_OCR_TOKEN: ${OCR_TOKEN}
+  # the model reader stays off: reading is Sila's rules over the PDF's text and the OCR's
+  READER_PROVIDER: "off"
+  # the live suites against this stack (never in production): the test routes, and the reset under the schema's owner
+  TEST_ROUTES: ${TEST_ROUTES:-false}
+  TEST_RESET_DATABASE_URL: ${TEST_RESET_DATABASE_URL:-}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SILA_OWNER_DB_PASSWORD: ${SILA_OWNER_DB_PASSWORD}
+      SILA_APP_DB_PASSWORD: ${SILA_APP_DB_PASSWORD}
+      SILA_BACKUP_DB_PASSWORD: ${SILA_BACKUP_DB_PASSWORD}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+    # every change kept as it happens (the write-ahead log, archived), for point-in-time recovery from a base backup
+    # (the archive's volume made the database's own before it starts)
+    entrypoint: ["sh", "-c", "chown postgres:postgres /archive && exec docker-entrypoint.sh \"$$@\"", "--"]
+    command: >
+      postgres -c wal_level=replica -c archive_mode=on -c archive_timeout=300
+      -c archive_command='test ! -f /archive/%f && cp %p /archive/%f' -c max_wal_senders=4
+      -c shared_buffers=${PG_SHARED_BUFFERS:-512MB} -c max_connections=200
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - walarchive:/archive
+      - ./db/init.sh:/docker-entrypoint-initdb.d/10-sila.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sila"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # the migrations, then the app's login granted its rights on what they made; exits when done
+  migrate:
+    image: sila-app:${SILA_VERSION:-local}
+    build: { context: ../.., dockerfile: Dockerfile }
+    restart: "no"
+    logging: *logging
+    command: ["node", "dist/scripts/migrate.js"]
+    environment:
+      DATABASE_URL: postgresql://sila_owner:${SILA_OWNER_DB_PASSWORD}@db:5432/sila
+      DB_DRIVER: pg
+      APP_DB_ROLE: sila_app
+      APP_SECRET: ${APP_SECRET}
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    <<: *app
+    environment:
+      <<: *app-env
+      ROLE: web
+    deploy:
+      replicas: ${WEB_REPLICAS:-2}
+
+  worker:
+    <<: *app
+    environment:
+      <<: *app-env
+      ROLE: worker
+    # no port: whether it keeps up is the web's /api/health/jobs, which the monitor watches
+    healthcheck: { disable: true }
+
+  keycloak:
+    build:
+      context: ../keycloak
+      args: { KC_CACHE: local }
+    image: sila-keycloak:${SILA_VERSION:-local}
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      # the browser's address; the app server reaches it inside the stack (its token and key endpoints follow the request)
+      KC_HOSTNAME: https://${SIGNIN_HOST}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      SILA_PUBLIC_URL: https://${SILA_HOST}
+      SILA_INTERNAL_URL: http://web:8080
+      SILA_KC_CLIENT_SECRET: ${KC_CLIENT_SECRET}
+      SILA_KC_ADMIN_SECRET: ${KC_ADMIN_SECRET}
+      KC_BOOTSTRAP_ADMIN_USERNAME: sila-bootstrap
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}
+      JAVA_OPTS_KC_HEAP: -XX:MaxRAMPercentage=50
+    deploy:
+      resources: { limits: { memory: 1g } }
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    depends_on:
+      db: { condition: service_healthy }
+
+  # reads scans and photos for Sila's own reader; reached only inside the stack, with its token
+  ocr:
+    build: { context: ../ocr }
+    image: sila-ocr:${SILA_VERSION:-local}
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      OCR_TOKEN: ${OCR_TOKEN}
+
+  # every upload is scanned before it is kept; its definitions updated by freshclam inside it
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    logging: *logging
+    volumes:
+      - clamdb:/var/lib/clamav
+    deploy:
+      resources: { limits: { memory: 2g } }
+
+  # TLS for both public hosts (a certificate from Let's Encrypt with CADDY_TLS=<e-mail>, or Caddy's own CA with
+  # CADDY_TLS=internal), the requests shared between the web instances, the response counts the monitor reads
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports: ["80:80", "443:443"]
+    environment:
+      SILA_HOST: ${SILA_HOST}
+      SIGNIN_HOST: ${SIGNIN_HOST}
+      CADDY_TLS: ${CADDY_TLS:-internal}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, keycloak]
+
+  # the nightly encrypted exports and the base backups with the write-ahead log, kept BACKUP_KEEP_DAYS
+  backup:
+    build: { context: ./backup }
+    image: sila-backup:${SILA_VERSION:-local}
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      PGHOST: db
+      PGUSER: sila_backup
+      PGPASSWORD: ${SILA_BACKUP_DB_PASSWORD}
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT}
+      BACKUP_AT: ${BACKUP_AT:-01:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      TZ: Asia/Kuwait
+    volumes:
+      - backups:/backups
+      - walarchive:/archive
+    depends_on:
+      db: { condition: service_healthy }
+
+  # health, stuck jobs, the error rate and the backups, from outside the app: an alert when one goes wrong, another when
+  # it is right
+  monitor:
+    image: node:22-alpine
+    restart: unless-stopped
+    logging: *logging
+    command: ["node", "/monitor/monitor.mjs"]
+    environment:
+      ALERT_WEBHOOK: ${ALERT_WEBHOOK:-}
+      ALERT_NAME: ${ALERT_NAME:-Sila}
+      MONITOR_EVERY_SECONDS: ${MONITOR_EVERY_SECONDS:-60}
+      WEB_EXPECTED: ${WEB_REPLICAS:-2}
+      BACKUP_MAX_MINUTES: ${BACKUP_MAX_MINUTES:-30}
+    volumes:
+      - ./monitor:/monitor:ro
+      - backups:/backups:ro
+    depends_on: [proxy]
+
+volumes:
+  pgdata:
+  walarchive:
+  backups:
+  clamdb:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,311 @@
+Style         
+Guide
+January 2024
+
+Table of contents
+Table of contents............................................................................................. 2
+Logo..................................................................................................................... 3
+CargoX logo main area.................................................................................................................................4
+Safe zones......................................................................................................................................................5
+Logo variations..............................................................................................................................................6
+What you can do............................................................................................................................................7
+What you shouldn’t do..................................................................................................................................8
+Typography....................................................................................................... 9
+Colors.................................................................................................................. 11
+Other colors used........................................................................................................................................12
+Business cards.................................................................................................13
+Letterhead.........................................................................................................15
+2
+
+Logo
+CargoX logo should always be written in same exact form as shown below. 
+Logo is a sensitive element therefore be gentle with it.
+3
+
+CargoX logo main area
+Bottom part of letter “g” is not part of main area. Consider that when 
+aligning logo inside a box.
+Example of how to center the logo:
+4
+
+Safe zones
+Logo needs to breathe therefore you should never place it to the edge of 
+container. Always consider adding safe zone around it. 
+X
+X/2
+X/2
+5
+
+Logo variations
+You can use 2 main color variations depending on background.
+White variation can be used when background color is too similar to our 
+green color and X is not visible enough.
+Black variation can be only used in black & white print.
+6
+
+What you can do
+When using logo follow these rules:
+Always use version that is most visable depending on background.
+You can rotate logo in any direction.
+You can resize logo to any size as long as it is readable.
+7
+
+What you shouldn’t do
+When using logo you must avoid:
+Using logo variation on background which makes logo unvisible.
+Resizing logo without keeping its original ratio.
+Changing colors to any other than defined in logo variations.
+Adding special effects to logo such as drop shadow, glow, ...
+Removing parts of logo.
+Deforming it in any way.
+Rotating it (allowed only if it is really needed).
+8
+
+Typography
+Space Grotesk and the Roboto font families are our corporate fonts used in 
+print and online materials.
+Space Grotesk
+This is the designated font for headings.
+Space Grotesk 
+Light
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+Space Grotesk 
+SemiBold
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+Space Grotesk 
+Regular
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+Space Grotesk     
+Bold
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+Space Grotesk 
+Medium
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+9
+
+Roboto Regular
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+Roboto Thin
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+Roboto Light
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+Roboto Bold
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+Roboto Medium
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+Roboto Black
+Aa
+ABCČDEFGHIJKLMNOPRSŠTUVZŽ
+abcčdefghijklmnoprsštuvzž
+0123456789 (.:;&!?€$@%)
+Roboto
+This is the designated font for text, pictograms, icons, buttons.
+10
+
+Colors
+C
+100
+C
+80
+R
+36
+R
+43
+HEX
+#243F8D
+HEX
+#2BA64A
+PANTONE
+7687 C
+PANTONE
+7739 C
+M
+90
+M
+8
+G
+63
+G
+166
+Y
+9
+Y
+100
+B
+142
+B
+74
+K
+1
+K
+0
+Primary
+Secondary
+11
+
+Other colors used
+Orange
+C
+0
+R
+255
+HEX
+#FFAA00
+M
+34
+G
+170
+Y
+87
+B
+0
+K
+1
+Red
+Dark Blue Gray for text
+Blue Gray
+C
+2
+C
+86
+C
+64
+R
+204
+R
+41
+R
+103
+HEX
+#CC1E24
+HEX
+#292E3D
+HEX
+#677398
+M
+94
+M
+75
+M
+48
+G
+30
+G
+46
+G
+115
+Y
+94
+Y
+44
+Y
+14
+B
+36
+B
+61
+B
+152
+K
+7
+K
+43
+K
+2
+Light Blue Gray
+Very Light Blue Gray
+C
+29
+C
+5
+R
+176
+R
+216
+HEX
+#B0B6C9
+HEX
+#F2F4F7
+M
+21
+M
+3
+G
+182
+G
+24
+Y
+7
+Y
+1
+B
+201
+B
+96
+K
+0
+K
+0
+12
+
+Business cards
+We use 350g paper with matte finish and sharp edges.
+Front:
+55 mm
+85 mm
+1
+2
+3
+3
+3
+Font: Space Grotesk Bold
+Font size: 14 pt
+Color: Gray/White
+Font: Roboto 
+Font size: 8 pt
+Color: Gray
+Font: Roboto 
+Font size: 10 pt
+Color: Gray
+1
+2
+3
+13
+
+Back:
+55 mm
+85 mm
+14
+
+Letterhead
+15

@@ -1,0 +1,153 @@
+"use client";
+import { useSyncExternalStore } from "react";
+import type { Ws } from "./sila/types";
+import { LIVE, SHOWING } from "./mode";
+import { chooseSeat, currentMe, ensureMe, seatOf, signOut, subscribeMe, type Me } from "./live/session";
+import { preview } from "./live/preview";
+import { resetLiveState } from "./live/state";
+import { clearAllDrafts } from "./drafts";
+
+export type Workspace = Ws;
+/**
+ * Who is signed in: the workspace, the organisation and the person (in production an account opens one of these).
+ * `scope`: an account that opens one workspace only (the customs demo account).
+ */
+export type Session = { user: string; ws?: Ws; org?: string; person?: string; scope?: Ws; exp: number };
+
+const KEY = "sila_session";
+const EVT = "sila-session";
+const MAX_AGE_MS = 8 * 60 * 60 * 1000;
+
+// SHA-256 of "username:password" for the demo account, set at build time.
+const DEMO_HASH = (process.env.NEXT_PUBLIC_DEMO_HASH ?? "").toLowerCase();
+
+// SHA-256 of "username:password" for the customs-only demo account: it sees the customs workspace and nothing else.
+const CUSTOMS_HASH = "3c0ab23f0772732d9ff95cc108156187ddeeda799b403dae7509134a483980e8";
+
+export const loginConfigured = true;
+
+async function sha256(text: string) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function read(): Session | null {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Session;
+    return s.exp > Date.now() ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+let cache: { raw: string | null; value: Session | null } = { raw: null, value: null };
+function snapshot(): Session | null {
+  let raw: string | null = null;
+  try { raw = localStorage.getItem(KEY); } catch { /* storage blocked */ }
+  if (raw !== cache.raw) cache = { raw, value: read() };
+  return cache.value;
+}
+
+function write(s: Session | null) {
+  if (SHOWING) return;
+  try {
+    if (s) localStorage.setItem(KEY, JSON.stringify(s));
+    else localStorage.removeItem(KEY);
+  } catch { /* storage blocked */ }
+  window.dispatchEvent(new Event(EVT));
+}
+
+function subscribe(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(EVT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(EVT, cb);
+  };
+}
+
+/** undefined while not yet known (server render / first paint), then Session | null */
+export function useSession(): Session | null | undefined {
+  return useSyncExternalStore(SHOWING ? showSubscribe : LIVE ? liveSubscribe : subscribe, SHOWING ? () => shown : LIVE ? liveSnapshot : snapshot, () => undefined);
+}
+
+// a product view on the site: the person the view belongs to, in this frame only (never the visitor's own session)
+let shown: Session | null = null;
+const showing = new Set<() => void>();
+function showSubscribe(cb: () => void) { showing.add(cb); return () => { showing.delete(cb); }; }
+export function showAs(s: Omit<Session, "exp" | "user">) {
+  if (!SHOWING) return;
+  shown = { ...s, user: "example", exp: Date.now() + MAX_AGE_MS };
+  showing.forEach((cb) => cb());
+}
+
+// Live mode: the session is the server's (/api/auth/me): the signed-in user and the seat in use.
+let liveCache: { me: Me | null | undefined; value: Session | null | undefined } = { me: undefined, value: undefined };
+function liveSnapshot(): Session | null | undefined {
+  const me = currentMe();
+  if (me === liveCache.me) return liveCache.value;
+  const seat = seatOf(me);
+  // Sila's admin viewing a customs or agency desk (live/preview.ts): the app is that officer's, read-only
+  const as = seat?.ws === "admin" ? preview() : null;
+  const value = me === undefined ? undefined : me === null || !me.mfa.done ? null
+    : as ? { user: me.user.email, ws: as.ws, org: as.org, person: as.person, exp: Date.parse(me.expiresAt) }
+    : { user: me.user.email, ws: seat?.ws, org: seat?.org, person: seat?.person, exp: Date.parse(me.expiresAt) };
+  liveCache = { me, value };
+  return value;
+}
+function liveSubscribe(cb: () => void) {
+  ensureMe();
+  return subscribeMe(cb);
+}
+
+export async function login(name: string, pass: string): Promise<boolean> {
+  // usernames ignore case (phones capitalise the first letter); passwords don't
+  const user = name.trim().toLowerCase();
+  const h = await sha256(`${user}:${pass}`);
+  if (DEMO_HASH.length === 64 && h === DEMO_HASH) { write({ user, exp: Date.now() + MAX_AGE_MS }); return true; }
+  if (h === CUSTOMS_HASH) { write({ user, scope: "customs", exp: Date.now() + MAX_AGE_MS }); return true; }
+  return false;
+}
+
+/** Who you enter each workspace as. Inside, the account menu switches between the people of the team. */
+export const PERSONAS: Record<Ws, { org: string; person: string }[]> = {
+  trade: [{ org: "gulf", person: "p-fatima" }],
+  broker: [{ org: "mirqab", person: "p-khalid" }, { org: "mirqab", person: "p-mona" }],
+  // customs works post by post: the head of each post, and the pre-arrival desk that covers every post
+  customs: [{ org: "kgac", person: "p-fahad" }, { org: "kgac", person: "p-shuaiba" }, { org: "kgac", person: "p-airport" }, { org: "kgac", person: "p-nuwaiseeb" }, { org: "kgac", person: "p-noura" }],
+  // the agencies that approve goods besides customs, each opened as its head
+  agency: [{ org: "pafn", person: "p-dana" }, { org: "pai", person: "p-sara" }],
+  admin: [{ org: "sila", person: "p-mariam" }],
+};
+
+export function chooseWorkspace(ws: Ws, org?: string, person?: string) {
+  if (LIVE) { if (person) void chooseSeat(person); return; }
+  const s = read();
+  if (s?.scope && s.scope !== ws) return;
+  const p = PERSONAS[ws].find((x) => (!org || x.org === org) && (!person || x.person === person)) ?? PERSONAS[ws][0];
+  if (s) write({ ...s, ws, org: p.org, person: p.person });
+}
+
+/** Sign in as a company that just registered (it isn't one of the demo's workspaces). */
+export function enterAs(ws: Ws, org: string, person: string) {
+  if (LIVE) { void chooseSeat(person).then(() => resetLiveState()); return; }
+  const s = read();
+  if (s?.scope && s.scope !== ws) return;
+  if (s) write({ ...s, ws, org, person });
+}
+
+/** Sign out; in the live product, here and at Keycloak, before the page moves on (else Keycloak would sign them back in). */
+export async function logout() {
+  clearAllDrafts();
+  if (LIVE) { resetLiveState(); await signOut(); return; }
+  write(null);
+}
+
+export const HOME: Record<Ws, string> = { trade: "/trade/", broker: "/broker/", customs: "/customs/", agency: "/agency/", admin: "/admin/" };
+
+export function homeFor(s: Session | null | undefined) {
+  if (!s) return "/login/";
+  return s.ws && s.org ? HOME[s.ws] : "/workspaces/";
+}

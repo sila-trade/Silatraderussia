@@ -1,0 +1,5 @@
+rapidocr==3.10.0
+onnxruntime==1.30.0
+pymupdf==1.28.2
+opencv-python-headless==5.0.0.93
+numpy==2.4.6

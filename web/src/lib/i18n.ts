@@ -1,0 +1,320 @@
+export type Lang = "en" | "ar";
+/** the public site's languages: the platform's two, and Russian on the site's own pages (the owner, 2 November) */
+export type SiteLang = Lang | "ru";
+export type Bi = { en: string; ar: string };
+/** a line of the public site's own copy, in Russian too where the site gives it */
+export type Tri = Bi & { ru?: string };
+
+export const DICT = {
+  // auth
+  signIn: { en: "Sign in", ar: "تسجيل الدخول" },
+  signInTitle: { en: "Sign in to your workspace", ar: "سجّلوا الدخول إلى مساحة عملكم" },
+  signInSub: {
+    en: "One secure sign-in for trading companies, customs brokers and customs officers.",
+    ar: "تسجيل دخول آمن واحد للشركات التجارية والمخلّصين الجمركيين وموظفي الجمارك.",
+  },
+  username: { en: "Username", ar: "اسم المستخدم" },
+  password: { en: "Password", ar: "كلمة المرور" },
+  showPassword: { en: "Show password", ar: "إظهار كلمة المرور" },
+  hidePassword: { en: "Hide password", ar: "إخفاء كلمة المرور" },
+  badCredentials: { en: "The username or password is incorrect.", ar: "اسم المستخدم أو كلمة المرور غير صحيحة." },
+  loginDisabled: {
+    en: "Sign-in is unavailable right now. Please try again later or contact us.",
+    ar: "تسجيل الدخول غير متاح حالياً. حاولوا لاحقاً أو تواصلوا معنا.",
+  },
+  or: { en: "or", ar: "أو" },
+  mobileId: { en: "Sign in with Kuwait Mobile ID", ar: "الدخول عبر هويتي (Kuwait Mobile ID)" },
+  passkey: { en: "Use a passkey", ar: "استخدام مفتاح المرور" },
+  comingSoon: { en: "Sign-in with Kuwait Mobile ID is coming soon", ar: "تسجيل الدخول عبر هويتي قريباً" },
+  passkeySoon: { en: "Passkeys are enabled per account", ar: "تُفعَّل مفاتيح المرور لكل حساب" },
+  verifyDoc: { en: "Verify a document", ar: "التحقق من مستند" },
+  signOut: { en: "Sign out", ar: "تسجيل الخروج" },
+  language: { en: "العربية", ar: "English" },
+
+  // workspace chooser
+  chooseWs: { en: "Choose a workspace", ar: "اختاروا مساحة العمل" },
+  chooseWsSub: {
+    en: "In production each account opens its own workspace automatically. This demo account can open all four.",
+    ar: "في النظام الفعلي يفتح كل حساب مساحة عمله تلقائياً. هذا الحساب التجريبي يستطيع فتح المساحات الأربع.",
+  },
+  wsCompany: { en: "Company workspace", ar: "مساحة الشركات" },
+  wsCompanyDesc: {
+    en: "Importers, exporters and forwarders: open shipments, submit documents into the file, keep company papers.",
+    ar: "المستوردون والمصدّرون ووكلاء الشحن: فتح الشحنات وتقديم المستندات إلى الملف وحفظ أوراق الشركة.",
+  },
+  wsGov: { en: "Government workspace", ar: "مساحة الجهات الحكومية" },
+  wsGovDesc: {
+    en: "Customs and other agencies: review pre-arrival filings, request information, verify documents and companies, monitor trade.",
+    ar: "الجمارك والجهات الأخرى: مراجعة البيانات المسبقة، طلب المعلومات، التحقق من المستندات والشركات، ومتابعة التجارة.",
+  },
+  wsAdmin: { en: "Platform operator", ar: "مشغّل المنصة" },
+  wsAdminDesc: {
+    en: "Back office: company verification, tenants, integrations, system health.",
+    ar: "المكتب الخلفي: التحقق من الشركات، الجهات المستضيفة، التكاملات، وحالة النظام.",
+  },
+  open: { en: "Open", ar: "فتح" },
+  switchWs: { en: "Switch workspace", ar: "تبديل مساحة العمل" },
+
+  // company nav
+  navDashboard: { en: "Dashboard", ar: "لوحة المعلومات" },
+  navEnvelopes: { en: "Envelopes", ar: "المظاريف" },
+  navInbox: { en: "Inbox", ar: "الوارد" },
+  navDrafts: { en: "Drafts", ar: "المسودات" },
+  navSent: { en: "Sent", ar: "المرسل" },
+  navArchive: { en: "Archive", ar: "الأرشيف" },
+  navEbl: { en: "Bills of lading", ar: "سندات الشحن" },
+  navFilings: { en: "Customs filings", ar: "البيانات الجمركية" },
+  navContacts: { en: "Contacts", ar: "جهات الاتصال" },
+  navCompany: { en: "Company & users", ar: "الشركة والمستخدمون" },
+  navBilling: { en: "Billing", ar: "الفوترة" },
+  navApi: { en: "API & integrations", ar: "الواجهات والتكاملات" },
+
+  // gov nav
+  navOverview: { en: "Overview", ar: "نظرة عامة" },
+  navQueue: { en: "Review queue", ar: "قائمة المراجعة" },
+  navAllFilings: { en: "All filings", ar: "جميع البيانات" },
+  navCompanies: { en: "Registered companies", ar: "الشركات المسجلة" },
+  navStats: { en: "Trade statistics", ar: "إحصاءات التجارة" },
+  navVerify: { en: "Document verification", ar: "التحقق من المستندات" },
+
+  // admin nav
+  navVerifications: { en: "Company verification", ar: "التحقق من الشركات" },
+  navTenants: { en: "Tenants", ar: "الجهات المستضيفة" },
+  navHealth: { en: "System health", ar: "حالة النظام" },
+
+  // common
+  search: { en: "Search", ar: "بحث" },
+  searchPh: { en: "Search documents, B/L numbers, companies…", ar: "ابحثوا عن مستندات، أرقام سندات شحن، شركات…" },
+  newEnvelope: { en: "New envelope", ar: "مظروف جديد" },
+  newFiling: { en: "New filing", ar: "بيان جديد" },
+  viewAll: { en: "View all", ar: "عرض الكل" },
+  status: { en: "Status", ar: "الحالة" },
+  date: { en: "Date", ar: "التاريخ" },
+  from: { en: "From", ar: "من" },
+  to: { en: "To", ar: "إلى" },
+  documents: { en: "Documents", ar: "المستندات" },
+  actions: { en: "Actions", ar: "الإجراءات" },
+  type: { en: "Type", ar: "النوع" },
+  reference: { en: "Reference", ar: "المرجع" },
+  cancel: { en: "Cancel", ar: "إلغاء" },
+  back: { en: "Back", ar: "رجوع" },
+  next: { en: "Next", ar: "التالي" },
+  close: { en: "Close", ar: "إغلاق" },
+  download: { en: "Download PDF", ar: "تنزيل PDF" },
+  message: { en: "Message", ar: "الرسالة" },
+  activity: { en: "Recent activity", ar: "آخر النشاطات" },
+  tasks: { en: "Needs your action", ar: "بانتظار إجراء منكم" },
+  chainOfCustody: { en: "Chain of custody", ar: "سلسلة الحيازة" },
+  evidence: { en: "Evidence", ar: "الأدلة" },
+  anchored: { en: "Anchored & time-stamped", ar: "مثبّت ومختوم زمنياً" },
+  pendingAnchor: { en: "Awaiting next anchor batch", ar: "بانتظار دفعة التثبيت التالية" },
+  holder: { en: "Holder", ar: "الحامل" },
+  parties: { en: "Parties", ar: "الأطراف" },
+  shipper: { en: "Shipper", ar: "الشاحن" },
+  consignee: { en: "Consignee", ar: "المرسل إليه" },
+  carrier: { en: "Carrier", ar: "الناقل" },
+  vessel: { en: "Vessel / voyage", ar: "السفينة / الرحلة" },
+  route: { en: "Route", ar: "المسار" },
+  units: { en: "units", ar: "وحدة" },
+
+  // signing
+  signAndSend: { en: "Sign & transfer", ar: "توقيع ونقل" },
+  signTitle: { en: "Review and sign", ar: "المراجعة والتوقيع" },
+  signIntro: {
+    en: "You are signing exactly the details below. The transfer is final once signed.",
+    ar: "أنتم توقّعون على التفاصيل أدناه تماماً. يصبح النقل نهائياً بعد التوقيع.",
+  },
+  signWith: { en: "Sign with", ar: "التوقيع بواسطة" },
+  signingPasskey: { en: "Passkey on this device", ar: "مفتاح المرور على هذا الجهاز" },
+  signingMobileId: { en: "Kuwait Mobile ID (protected signature)", ar: "هويتي (توقيع محمي)" },
+  confirmFinal: {
+    en: "I understand that this action is final and will be recorded in the evidence ledger.",
+    ar: "أفهم أن هذا الإجراء نهائي وسيُسجَّل في سجل الأدلة.",
+  },
+  sign: { en: "Sign", ar: "توقيع" },
+  signing: { en: "Waiting for signature…", ar: "بانتظار التوقيع…" },
+  signed: { en: "Signed and recorded", ar: "تم التوقيع والتسجيل" },
+  price: { en: "Price", ar: "السعر" },
+  whoPays: { en: "Who pays", ar: "من يدفع" },
+  iPay: { en: "We pay", ar: "ندفع نحن" },
+  recipientPays: { en: "Recipient pays", ar: "يدفع المستلم" },
+
+  // gov
+  decision: { en: "Decision", ar: "القرار" },
+  accept: { en: "Accept", ar: "قبول" },
+  requestInfo: { en: "Request information", ar: "طلب معلومات" },
+  reject: { en: "Reject", ar: "رفض" },
+  risk: { en: "Risk", ar: "المخاطر" },
+  checks: { en: "Automated checks", ar: "الفحوصات الآلية" },
+  importer: { en: "Importer", ar: "المستورد" },
+  exporter: { en: "Exporter", ar: "المصدّر" },
+  eta: { en: "ETA", ar: "موعد الوصول" },
+  port: { en: "Port of entry", ar: "منفذ الدخول" },
+  hs: { en: "HS codes", ar: "رموز النظام المنسق" },
+  value: { en: "Declared value", ar: "القيمة المصرح بها" },
+  officerNote: { en: "Note to the filer (optional)", ar: "ملاحظة لمقدم البيان (اختياري)" },
+} satisfies Record<string, Bi>;
+
+export type DictKey = keyof typeof DICT;
+
+export function tr(lang: Lang, key: DictKey): string {
+  return DICT[key][lang];
+}
+
+/** An English possessive: "Gulf Maritime Agencies'" but "Al-Mirqab's". */
+export const owns = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
+
+/** A name inside an English sentence: "Regulated products (KUCAS)" → "regulated products (KUCAS)", acronyms kept. */
+/** a name as it reads inside a sentence: lower case first, but never a proper name (an Arab, Kuwaiti or Islamic
+ * certificate keeps its capital, as an abbreviation does) */
+// (a body's name before its initials keeps its capitals: "Ministry of Health (MOH) clearance", "Environment Public
+// Authority (EPA) approval"; "Safety data sheet (SDS)" is no name)
+const BODY = /^[A-Z][a-z]+(?: (?:of|and|for|the|[A-Z][a-z]+))* [A-Z][a-z]+ \([A-Z][A-Za-z]+\)/;
+// (the article "A" before an abbreviation is a word like any other: "a GCC certificate", never "Not shown: A GCC
+// certificate"; manual run 6, M86)
+export const lowerFirst = (name: string) => ((/^[A-Z][a-z]/.test(name) || /^A\s/.test(name)) && !/^(Arab|Kuwait|Islamic|Gulf|European|Chinese|Indian|Saudi|Emirati|Turkish|Egyptian|Iraqi)\b/.test(name) && !BODY.test(name) ? `${name.charAt(0).toLowerCase()}${name.slice(1)}` : name);
+export const upperFirst = (s: string) => (s ? `${s.charAt(0).toUpperCase()}${s.slice(1)}` : s);
+/**
+ * A list as one sentence says it, in both languages: "A, B and C", "A وB وC". `things`: the items are common nouns
+ * (documents, goods, acts), so each after the first starts in lower case ("Commercial invoice, bill of lading", never
+ * "…, Bill of lading": run K3's e-mails, 10 November); a company's or a person's name keeps its capital (leave
+ * `things` off). `and: false`: a bare list, "A, B, C" ("A، B، C"). Every list a sentence or a line holds is built here:
+ * server/scripts/check-facts.mjs counts the ones joined by hand, which may only fall.
+ */
+export function listBi(xs: { en: string; ar: string }[], o: ListHow = {}): { en: string; ar: string } {
+  return { en: listIn(xs.map((x) => x.en), "en", o), ar: listIn(xs.map((x) => x.ar), "ar", o) };
+}
+type ListHow = { things?: boolean; and?: boolean; or?: boolean; serial?: boolean };
+/**
+ * The same list in one language, where a sentence is built one language at a time. `or`: "A, B or C", "A أو B أو C".
+ * `serial`: a comma before the last too, where the items hold lists of their own ("A and B, C, and D"; "…، وD").
+ * `and: false` also lists the parts of one value (container numbers, tariff codes, file numbers): "A, B, C".
+ */
+export function listIn(xs: readonly unknown[], lang: "en" | "ar", o: ListHow = {}): string {
+  // (each part as a join writes it: a number as its digits, nothing for a missing one)
+  const ys = xs.map((x, i) => { const y = x === undefined || x === null ? "" : String(x); return i && lang === "en" && o.things ? lowerFirst(y) : y; });
+  if (o.and === false) return ys.join(lang === "ar" ? "، " : ", ");
+  if (lang === "ar") return o.or ? ys.join(" أو ") : o.serial ? ys.join("، و") : ys.join(" و");
+  return ys.length < 2 ? ys.join("") : `${ys.slice(0, -1).join(", ")}${o.serial ? "," : ""} ${o.or ? "or" : "and"} ${ys[ys.length - 1]}`;
+}
+/** A name as written, without the full stop it may end on (a tariff description), to put before a colon or a comma. */
+export const noStop = (s: string) => s.replace(/\.\s*$/, "");
+/** "for" in Arabic before a noun: "للاعتماد" before the article, "لميناء" before an Arabic word, "لـWafrah" before a Latin name. */
+export const arFor = (x: string) => (x.startsWith("ال") ? `لل${x.slice(2)}` : /^[\u0600-\u06ff]/.test(x) ? `ل${x}` : `لـ${x}`);
+
+const PLACE_AR: Record<string, string> = { Shuwaikh: "الشويخ", Shuaiba: "الشعيبة", Kuwait: "الكويت", Nuwaiseeb: "النويصيب", Abdali: "العبدلي", Salmi: "السالمي" };
+/** Terms of sale with a Kuwaiti place in Arabic ("CFR Shuwaikh" → "CFR الشويخ"); foreign places stay as written. */
+const PLACES_AR: [RegExp, string][] = [
+  [/\bShuwaikh Port\b/g, "ميناء الشويخ"], [/\bShuaiba Port\b/g, "ميناء الشعيبة"], [/\bKuwait (International )?Airport\b/g, "مطار الكويت الدولي"],
+  [/\bNuwaiseeb border\b/gi, "منفذ النويصيب"], [/\bAbdali border\b/gi, "منفذ العبدلي"], [/\bSalmi border\b/gi, "منفذ السالمي"], [/\bDoha Port\b/g, "ميناء الدوحة"],
+];
+// (every Kuwaiti place the list names in Arabic, from the list itself: "CIP Salmi" stayed in Latin on the Arabic facts, D490)
+const PLACE_WORD = new RegExp(`\\b(${Object.keys(PLACE_AR).join("|")})\\b`, "g");
+// (all or nothing: a place goes into Arabic only when every word of it has its Arabic name, its commas then Arabic too;
+// else it stays as the contract writes it. "DAP Al-Rai, Kuwait" read "DAP Al-Rai, الكويت": manual run 6, M98)
+export const termsIn = (terms: string, lang: Lang) => {
+  if (lang !== "ar") return terms;
+  const ar = PLACES_AR.reduce((t, [re, x]) => t.replace(re, x), terms).replace(PLACE_WORD, (m) => PLACE_AR[m]);
+  const place = ar.replace(/^[A-Z]{3}\s+/, "");
+  return /\p{Script=Latin}/u.test(place) ? terms : ar.replace(/,\s*/g, "، ");
+};
+const UNIT_AR: Record<string, string> = { pcs: "قطعة", pieces: "قطعة", piece: "قطعة", bags: "كيس", bag: "كيس", ctn: "كرتونة", cartons: "كرتونة", carton: "كرتونة", boxes: "صندوق", box: "صندوق",
+  pallets: "منصة", pallet: "منصة", sets: "طقم", m: "م", t: "طن", kg: "كغ" };
+/** A unit of quantity in the reader's language; the supplier's own documents keep theirs. */
+export const unitIn = (unit: string, lang: Lang) => (lang === "ar" ? UNIT_AR[unit] ?? UNIT_AR[unit.toLowerCase()] ?? unit : unit);
+/** A weight in kilograms, its number already formatted, in the reader's language: never a hand-written "kg" on a screen
+ * (server/scripts/check-wording.mjs; manual run M36). */
+export const kgIn = (n: string, lang: Lang) => `${n} ${unitIn("kg", lang)}`;
+
+/**
+ * A count in Arabic as the number takes it: one and two have their own words, three to ten the plural, eleven to
+ * ninety-nine the singular ("3 ملفات", "11 ملفاً", "100 ملف"). The forms are [one, two, plural, singular after
+ * eleven], each with the word's adjectives and in the sentence's case ("ملفين" after a preposition).
+ */
+export function arN(n: number, [one, two, few, many]: readonly [string, string, string, string]) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  const r = n % 100;
+  if (n === 0 || (r >= 3 && r <= 10)) return `${n} ${few}`;
+  return `${n} ${r >= 11 ? many : many.replace(/اً(?=\s|$)/g, "")}`;
+}
+/** "n documents" in Arabic, as a subject or a label ("مستندان"). */
+export const arDocs = (n: number) => arN(n, ["مستند واحد", "مستندان", "مستندات", "مستنداً"]);
+/** "n overdue documents", as a subject ("3 مستندات متأخرة"). */
+export const arLateDocs = (n: number) => arN(n, ["مستند متأخر", "مستندان متأخران", "مستندات متأخرة", "مستنداً متأخراً"]);
+/**
+ * A document's Arabic name is feminine by its first word: one ending in ة ("شهادة المنشأ", "الفاتورة التجارية"), or a
+ * plural of things ("تعليمات الشحن"); the verb before or after it agrees ("قُدّمت شهادة المنشأ", "قُدّم إذن التسليم").
+ */
+export const arFem = (name: string) => { const w = name.trim().split(/\s+/)[0]?.replace(/^ال/, "") ?? ""; return /ة$/.test(w) || ["تعليمات", "سجلات", "شروط"].includes(w); };
+/** "n documents" after a preposition ("بانتظار مستندين"), or as a verb's object ("تطلب مستنداً واحداً"). */
+export const arDocsOf = (n: number, object = false) => arN(n, [object ? "مستنداً واحداً" : "مستند واحد", "مستندين", "مستندات", "مستنداً"]);
+/** "n files" in Arabic, as a subject or a label. */
+export const arFiles = (n: number) => arN(n, ["ملف واحد", "ملفان", "ملفات", "ملفاً"]);
+/** "n files" after a preposition ("في ملفين"). */
+export const arFilesOf = (n: number) => arN(n, ["ملف واحد", "ملفين", "ملفات", "ملفاً"]);
+/** "n open files", as a label. */
+export const arOpenFiles = (n: number) => arN(n, ["ملف مفتوح واحد", "ملفان مفتوحان", "ملفات مفتوحة", "ملفاً مفتوحاً"]);
+/** "n days", as a label. */
+export const arDays = (n: number) => arN(n, ["يوم واحد", "يومان", "أيام", "يوماً"]);
+/** "n days" after a preposition or a word it belongs to ("بعد يومين", "إشعار يومين"). */
+export const arDaysOf = (n: number) => arN(n, ["يوم واحد", "يومين", "أيام", "يوماً"]);
+/** "1 day", "3 days". */
+export const enDays = (n: number) => (n === 1 ? "1 day" : `${n} days`);
+/** "1 document", "3 documents". */
+export const enDocs = (n: number) => (n === 1 ? "1 document" : `${n} documents`);
+/** "n problems", as a subject or a label. */
+export const arProblems = (n: number) => arN(n, ["مشكلة واحدة", "مشكلتان", "مشكلات", "مشكلة"]);
+/** "n steps", as a subject or a label. */
+export const arSteps = (n: number) => arN(n, ["خطوة واحدة", "خطوتان", "خطوات", "خطوة"]);
+/**
+ * Latin company names that end in a full stop ("Rawabi Office Systems Co."), set apart in Arabic text as one unit
+ * (Unicode's first-strong isolate) so the stop stays at the name's end: left bare in a right-to-left line, the bidi
+ * algorithm moves it to the name's far side (".Rawabi Office Systems Co"). The names are the companies in the screen's
+ * state (setLatinNames), so a sentence's own full stop is never touched.
+ */
+let latinNames: RegExp | null = null;
+let latinKey = "";
+export function setLatinNames(names: string[]) {
+  const own = [...new Set(names.filter((n) => /[A-Za-z]/.test(n) && !/[\u0600-\u06FF]/.test(n) && n.endsWith(".")))].sort((a, b) => b.length - a.length);
+  const key = own.join("\n");
+  if (key === latinKey) return;
+  latinKey = key;
+  latinNames = own.length ? new RegExp(`(?<!\u2068)(?:${own.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g") : null;
+}
+/** Latin text set apart from an Arabic sentence's direction (U+2068 … U+2069): its own punctuation stays at its end. */
+export const isolate = (x: string) => `\u2068${x}\u2069`;
+/**
+ * A Latin run whose last mark (its full stop, its closing bracket) stands right before Arabic punctuation ("Ningbo
+ * Everbright Lighting Co., Ltd.؛", "Gulf Foods (Kuwait)؟"): no sentence ends there, so the mark is the run's own, and
+ * drawn by the Arabic around it it lands on the run's far side. Every Arabic text the screens show passes here
+ * (isolateNames), so a name typed in a form, not yet a company on Sila, is set apart wherever a sentence puts it: the
+ * wizard's new supplier read its stop on the far side (run 1 of the manual runs, 15 November) in the sentences that
+ * didn't set it apart themselves.
+ */
+const stopBeforeArabicMark = /(?<![\u2068A-Za-z0-9&'’.()\-])([A-Za-z][A-Za-z0-9&'’.,()\- ]*[A-Za-z][.)])(?=\s?[\u060C\u061B\u061F·])/g;
+export const isolateNames = (s: string) => {
+  if (!s) return rtlBeforeNumbers(s);
+  const named = latinNames ? s.replace(latinNames, (m) => `\u2068${m}\u2069`) : s;
+  return rtlBeforeNumbers(named.replace(stopBeforeArabicMark, "\u2068$1\u2069"));
+};
+/**
+ * A Latin name or a reference followed by " · " and a number in Arabic text ("Khalid Al-Mutairi · 15 نوفمبر 2026"): a
+ * right-to-left mark before the separator, so the number reads with the Arabic after it. Left bare, the bidi algorithm
+ * runs the number on with the Latin before it and the line reads "15 · Khalid Al-Mutairi نوفمبر 2026" (audit 15
+ * November, N10).
+ */
+export const rtlBeforeNumbers = (s: string) => (s && /[\u0600-\u06FF]/.test(s) ? s.replace(/([A-Za-z0-9.)\u2069])( · )(?=\d)/g, "$1\u200F$2") : s);
+/**
+ * One side of a change in Arabic, "from ← to", set apart as one right-to-left unit (Unicode's right-to-left isolate):
+ * two Latin values joined by the arrow ("CIF Shuwaikh Port ← CFR Shuwaikh Port") are otherwise laid out left to right,
+ * the arrow then pointing from the new value to the old; and a value that opens in Latin keeps its order inside ("CIF
+ * ميناء الشويخ", which a first-strong isolate would lay out as "ميناء الشويخ CIF").
+ */
+export const side = (x: string) => `\u2067${x}\u2069`;
+/** Text as it is copied out of Sila (into the customs system, say): without the marks that only set its direction on screen. */
+export const plainText = (s: string) => s.replace(/[\u200E\u200F\u2066-\u2069]/g, "");
+/** A sentence that ends on a name ending in a full stop ("Pvt. Ltd.", "K.S.C.") keeps one full stop, not two. */
+// (in Arabic the preposition لـ before the article joins it: "لـالأفق" is written "للأفق")
+// (a stop after an amount that ends in its own, "212.788 د.ك.", with a direction mark between them, is one stop too)
+export const tidy = (s: string) => s.replace(/(?<!\.)\.([\u200e\u200f\u2066-\u2069]*)\.(?!\.)(?=[\s"'”)]|$)/g, ".$1").replace(/([.!?؟])(["'”»])\./g, "$1$2").replace(/لـال/g, "لل").replace(/لـ(?=[\u0621-\u064a])/g, "ل");

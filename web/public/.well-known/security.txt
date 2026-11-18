@@ -1,0 +1,4 @@
+# Reporting a security problem in Sila (RFC 9116)
+Contact: mailto:hello@sila.kw
+Expires: 2027-10-01T00:00:00.000Z
+Preferred-Languages: en, ar

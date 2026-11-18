@@ -1,0 +1,6 @@
+{
+ "note": "Reads of a state field outside the fact functions (server/scripts/check-reads.mjs, docs/build/FACTS-PLAN.md), per file and area: each count may only fall, to zero.",
+ "total": 0,
+ "areas": {},
+ "files": {}
+}

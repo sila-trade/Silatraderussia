@@ -1,0 +1,104 @@
+import { incotermOf, insuranceInPrice, sellerCarries, termsOf } from "./catalog";
+import { docOf, shippedInvoice } from "./engine";
+import { hasRate, toKwd } from "./tariff";
+import type { Doc, Shipment, State } from "./types";
+
+// The value customs charges duty on: the price on the supplier's invoice, plus what the price leaves out of the cost of
+// bringing the goods to Kuwait's port or place of import, the freight and the insurance (CIF). Each addition is an
+// actual figure on a document, never a percentage (GCC Common Customs Law, implementing rules on customs value: the
+// freight, and the loading, handling and insurance, to the port or place of import). Which of them the price already
+// includes follows the invoice's Incoterm: C terms the freight, CIF and CIP the insurance too, D terms both. A buyer
+// that didn't insure the goods has no insurance to add.
+
+/** One part of the value: in the price already, in from its document, owed (the freight under E and F terms), or none. */
+export type ValuePart = { state: "included" | "in" | "owed" | "none"; kwd: number; doc?: Doc; amount?: number; currency?: string };
+export type CustomsValue = {
+  /** the Incoterms rule the price is on: the invoice's, else the file's */
+  rule: string;
+  /** `byCurrency`: invoices in more than one currency, each currency's sum (never added together) */
+  invoice?: { kwd: number; amount: number; currency: string; doc: Doc; byCurrency?: { currency: string; amount: number }[] };
+  freight: ValuePart;
+  insurance: ValuePart;
+  /** the customs value in KWD, at approximate exchange rates */
+  kwd: number;
+  /** every part is known: the invoice is in and, where the price leaves the freight out, its freight invoice */
+  complete: boolean;
+  /** every amount is in a currency Sila has a rate for */
+  rated: boolean;
+  /**
+   * The price is delivered duty paid (DDP): it includes Kuwait's duty and the costs after import, which the customs value
+   * leaves out where the invoice shows them apart (WTO Valuation Agreement, note to Art. 1, which the GCC rules follow).
+   * Sila takes the price as it stands and says so: it doesn't work the duty out of it.
+   */
+  dutyInPrice?: true;
+  /** what a D-term price includes after import and the invoice shows apart (Kuwait's duty and taxes, the delivery after
+   * import): taken off the value (the owner, 8 November) */
+  afterImport?: { kwd: number; amount: number; currency: string };
+};
+
+
+/**
+ * Whether the freight invoice or the insurance paper counts toward the customs value: only when the price leaves that
+ * cost out (freight under the E and F terms; insurance under those and CFR and CPT). The invoice's terms, else the
+ * file's; terms not known yet: it counts.
+ */
+export function valuationUses(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, type: Doc["type"]): boolean {
+  if (type !== "FREIGHT" && type !== "INSCERT" && type !== "INSPOL") return true;
+  const rule = incotermOf(docOf(st, s, "INV")?.incoterm).rule || incotermOf(s.incoterm).rule;
+  if (!rule) return true;
+  return type === "FREIGHT" ? !sellerCarries(rule) : !insuranceInPrice(rule);
+}
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
+/** The file's document of a kind: its checklist's, else the newest one added to the file (an insurance certificate). */
+const latest = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, type: Doc["type"]) =>
+  docOf(st, s, type) ?? s.docs.map((id) => st.docs[id]).filter((d): d is Doc => d?.type === type).sort((a, b) => b.at.localeCompare(a.at))[0];
+
+export function customsValue(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): CustomsValue {
+  // (of an invoice shipped in partial shipments, the part this file carries: the goods imported are what customs values)
+  const inv = shippedInvoice(st, s);
+  const rule = incotermOf(inv?.incoterm).rule || incotermOf(s.incoterm).rule;
+  const cur = (d: Doc) => d.currency?.trim().toUpperCase() || s.currency;
+  let rated = true;
+  const kwdOf = (amount: number, currency: string) => {
+    const k = toKwd(amount, currency);
+    if (!hasRate(currency) || !Number.isFinite(k)) { rated = false; return 0; }
+    return round3(k);
+  };
+  const amount = inv ? inv.total ?? (inv.lines ?? []).reduce((n, l) => n + (l.value || 0), 0) : 0;
+  // invoices in more than one currency (each line keeps its own: docOf), each currency's sum converted at its own rate
+  const sums = new Map<string, number>();
+  if (inv && inv.total === undefined) for (const l of inv.lines ?? []) { const c = l.currency?.trim().toUpperCase() || cur(inv); sums.set(c, (sums.get(c) ?? 0) + (l.value || 0)); }
+  const byCurrency = sums.size > 1 ? [...sums].map(([currency, sum]) => ({ currency, amount: Math.round(sum * 100) / 100 })) : undefined;
+  const invoice = !inv ? undefined : byCurrency ? { kwd: round3(byCurrency.reduce((n, x) => n + kwdOf(x.amount, x.currency), 0)), amount, currency: cur(inv), doc: inv, byCurrency }
+    : { kwd: kwdOf(amount, cur(inv)), amount, currency: cur(inv), doc: inv };
+  const part = (included: boolean, d: Doc | undefined, figure: number | undefined, owed: boolean): ValuePart => {
+    if (included) return { state: "included", kwd: 0 };
+    if (d && figure !== undefined && figure >= 0) return { state: "in", kwd: kwdOf(figure, cur(d)), doc: d, amount: figure, currency: cur(d) };
+    return { state: owed ? "owed" : "none", kwd: 0, doc: d };
+  };
+  const fr = latest(st, s, "FREIGHT");
+  // the insurance's premium, from whichever of the certificate and the policy states it
+  const covers = [latest(st, s, "INSCERT"), latest(st, s, "INSPOL")].filter((d): d is Doc => !!d);
+  const ins = covers.find((d) => d.premium !== undefined) ?? covers[0];
+  const freight = part(sellerCarries(rule), fr, fr?.total, true);
+  const insurance = part(insuranceInPrice(rule), ins, ins?.premium, false);
+  // a D-term price that shows apart what it includes after import (Kuwait's duty and taxes, the delivery after import):
+  // customs values the goods without it (WTO Valuation Agreement, note to Art. 1, which the GCC rules follow)
+  const off = inv?.afterImport;
+  const afterImport = inv && /^D/.test(rule) && off !== undefined && off > 0 && off < amount ? { kwd: kwdOf(off, cur(inv)), amount: off, currency: cur(inv) } : undefined;
+  return { rule, invoice, freight, insurance, kwd: round3((invoice?.kwd ?? 0) - (afterImport?.kwd ?? 0) + freight.kwd + insurance.kwd), complete: !!invoice && freight.state !== "owed", rated,
+    ...(termsOf(rule)?.sellerClears ? { dutyInPrice: true as const } : {}), ...(afterImport ? { afterImport } : {}) };
+}
+
+/** How much the freight and insurance add to the invoice's value: what each line's duty is multiplied by, apportioned by value. */
+export const valueUplift = (v: CustomsValue) => (v.invoice && v.invoice.kwd > 0 ? v.kwd / v.invoice.kwd : 1);
+
+/**
+ * The documents the customs value rests on beyond the invoice: the freight invoice and the insurance certificate, where
+ * the price leaves them out, wherever on the file they are (an insurance the buyer took is added beside the checklist).
+ * Customs takes them with the checklist's documents (gov.ts govNeeds), and the filing package carries them (filing.ts).
+ */
+export const valueRestsOn = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): Doc[] => {
+  const v = customsValue(st, s);
+  return [v.freight.doc, v.insurance.doc].filter((d): d is Doc => !!d);
+};

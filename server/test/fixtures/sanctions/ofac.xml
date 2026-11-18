@@ -1,0 +1,578 @@
+<?xml version="1.0" standalone="yes"?>
+<sdnList xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/XML">
+  <publshInformation>
+    <Publish_Date>10/02/2026</Publish_Date>
+    <Record_Count>19488</Record_Count>
+  </publshInformation>
+  <sdnEntry>
+    <uid>6365</uid>
+    <firstName>Usama bin Muhammad bin Awad</firstName>
+    <lastName>BIN LADIN</lastName>
+    <sdnType>Individual</sdnType>
+    <programList>
+      <program>SDGT</program>
+    </programList>
+    <idList>
+      <id>
+        <uid>185847</uid>
+        <idType>Secondary sanctions risk:</idType>
+        <idNumber>section 1(b) of Executive Order 13224, as amended by Executive Order 13886</idNumber>
+      </id>
+    </idList>
+    <akaList>
+      <aka>
+        <uid>4227</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>BIN LADIN</lastName>
+        <firstName>Usama</firstName>
+      </aka>
+      <aka>
+        <uid>4757</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>BIN LADEN</lastName>
+        <firstName>Usama</firstName>
+      </aka>
+      <aka>
+        <uid>4771</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>BIN LADEN</lastName>
+        <firstName>Osama</firstName>
+      </aka>
+      <aka>
+        <uid>4772</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>BIN LADIN</lastName>
+        <firstName>Osama</firstName>
+      </aka>
+      <aka>
+        <uid>4773</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>BIN LADIN</lastName>
+        <firstName>Osama bin Muhammad bin Awad</firstName>
+      </aka>
+    </akaList>
+    <dateOfBirthList>
+      <dateOfBirthItem>
+        <uid>1120</uid>
+        <dateOfBirth>30 Jul 1957</dateOfBirth>
+        <mainEntry>true</mainEntry>
+      </dateOfBirthItem>
+      <dateOfBirthItem>
+        <uid>1123</uid>
+        <dateOfBirth>1958</dateOfBirth>
+        <mainEntry>false</mainEntry>
+      </dateOfBirthItem>
+    </dateOfBirthList>
+    <placeOfBirthList>
+      <placeOfBirthItem>
+        <uid>1121</uid>
+        <placeOfBirth>Jeddah, Saudi Arabia</placeOfBirth>
+        <mainEntry>true</mainEntry>
+      </placeOfBirthItem>
+      <placeOfBirthItem>
+        <uid>1122</uid>
+        <placeOfBirth>Yemen</placeOfBirth>
+        <mainEntry>false</mainEntry>
+      </placeOfBirthItem>
+    </placeOfBirthList>
+  </sdnEntry>
+  <sdnEntry>
+    <uid>8228</uid>
+    <firstName>General Maki Mustafa</firstName>
+    <lastName>HAMUDAT</lastName>
+    <sdnType>Individual</sdnType>
+    <programList>
+      <program>IRAQ2</program>
+    </programList>
+    <akaList>
+      <aka>
+        <uid>6365</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>AL-HAMADAT</lastName>
+        <firstName>General Maki</firstName>
+      </aka>
+      <aka>
+        <uid>6366</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>HAMUDAT</lastName>
+        <firstName>Maki</firstName>
+      </aka>
+      <aka>
+        <uid>6367</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>HMODAT</lastName>
+        <firstName>Mackie</firstName>
+      </aka>
+      <aka>
+        <uid>6368</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>MUSTAFA</lastName>
+        <firstName>Macki Hamoudat</firstName>
+      </aka>
+    </akaList>
+    <addressList>
+      <address>
+        <uid>7547</uid>
+        <city>Mosul</city>
+        <country>Iraq</country>
+      </address>
+    </addressList>
+    <nationalityList>
+      <nationality>
+        <uid>2613</uid>
+        <country>Iraq</country>
+        <mainEntry>true</mainEntry>
+      </nationality>
+    </nationalityList>
+    <dateOfBirthList>
+      <dateOfBirthItem>
+        <uid>2612</uid>
+        <dateOfBirth>circa 1934</dateOfBirth>
+        <mainEntry>true</mainEntry>
+      </dateOfBirthItem>
+    </dateOfBirthList>
+  </sdnEntry>
+  <sdnEntry>
+    <uid>11936</uid>
+    <firstName>Alfredo</firstName>
+    <lastName>RANGEL BUENDIA</lastName>
+    <sdnType>Individual</sdnType>
+    <programList>
+      <program>SDNTK</program>
+    </programList>
+    <idList>
+      <id>
+        <uid>6364</uid>
+        <idType>C.U.R.P.</idType>
+        <idNumber>RABA660223HTSNNL09</idNumber>
+        <idCountry>Mexico</idCountry>
+      </id>
+      <id>
+        <uid>6365</uid>
+        <idType>Electoral Registry No.</idType>
+        <idNumber>RNBNAL66022328H401</idNumber>
+        <idCountry>Mexico</idCountry>
+      </id>
+      <id>
+        <uid>6366</uid>
+        <idType>Credencial electoral</idType>
+        <idNumber>156593459</idNumber>
+        <idCountry>Mexico</idCountry>
+      </id>
+      <id>
+        <uid>6367</uid>
+        <idType>Driver's License No.</idType>
+        <idNumber>724097</idNumber>
+        <idCountry>Mexico</idCountry>
+      </id>
+    </idList>
+    <addressList>
+      <address>
+        <uid>18156</uid>
+        <address1>Privada Laredo 6412</address1>
+        <address2>Colonia Hipodromo</address2>
+        <city>Nuevo Laredo</city>
+        <stateOrProvince>Tamaulipas</stateOrProvince>
+        <country>Mexico</country>
+      </address>
+      <address>
+        <uid>18157</uid>
+        <address1>Calle Villareal 23</address1>
+        <address2>Colonia Country Club</address2>
+        <city>Hermosillo</city>
+        <stateOrProvince>Sonora</stateOrProvince>
+        <country>Mexico</country>
+      </address>
+      <address>
+        <uid>18158</uid>
+        <address1>Calle Leonardo Valles 721</address1>
+        <city>Hermosillo</city>
+        <stateOrProvince>Sonora</stateOrProvince>
+        <country>Mexico</country>
+      </address>
+      <address>
+        <uid>18159</uid>
+        <address1>Calle Sierra Azul 239</address1>
+        <city>Hermosillo</city>
+        <stateOrProvince>Sonora</stateOrProvince>
+        <country>Mexico</country>
+      </address>
+    </addressList>
+    <nationalityList>
+      <nationality>
+        <uid>7585</uid>
+        <country>Mexico</country>
+        <mainEntry>true</mainEntry>
+      </nationality>
+    </nationalityList>
+    <citizenshipList>
+      <citizenship>
+        <uid>7584</uid>
+        <country>Mexico</country>
+        <mainEntry>true</mainEntry>
+      </citizenship>
+    </citizenshipList>
+    <dateOfBirthList>
+      <dateOfBirthItem>
+        <uid>7580</uid>
+        <dateOfBirth>23 Feb 1966</dateOfBirth>
+        <mainEntry>true</mainEntry>
+      </dateOfBirthItem>
+      <dateOfBirthItem>
+        <uid>7581</uid>
+        <dateOfBirth>03 Nov 1986</dateOfBirth>
+        <mainEntry>false</mainEntry>
+      </dateOfBirthItem>
+      <dateOfBirthItem>
+        <uid>7582</uid>
+        <dateOfBirth>03 Jan 1966</dateOfBirth>
+        <mainEntry>false</mainEntry>
+      </dateOfBirthItem>
+    </dateOfBirthList>
+    <placeOfBirthList>
+      <placeOfBirthItem>
+        <uid>7583</uid>
+        <placeOfBirth>Tamaulipas, Mexico</placeOfBirth>
+        <mainEntry>true</mainEntry>
+      </placeOfBirthItem>
+    </placeOfBirthList>
+  </sdnEntry>
+  <sdnEntry>
+    <uid>12927</uid>
+    <lastName>MAHAN AIR</lastName>
+    <sdnType>Entity</sdnType>
+    <programList>
+      <program>NPWMD</program>
+      <program>IFSR</program>
+      <program>SDGT</program>
+    </programList>
+    <idList>
+      <id>
+        <uid>186061</uid>
+        <idType>Secondary sanctions risk:</idType>
+        <idNumber>section 1(b) of Executive Order 13224, as amended by Executive Order 13886</idNumber>
+      </id>
+      <id>
+        <uid>113918</uid>
+        <idType>Additional Sanctions Information -</idType>
+        <idNumber>Subject to Secondary Sanctions</idNumber>
+      </id>
+    </idList>
+    <akaList>
+      <aka>
+        <uid>14400</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>MAHAN AIR CO.</lastName>
+      </aka>
+    </akaList>
+    <addressList>
+      <address>
+        <uid>20501</uid>
+        <address1>No. 21, Mahan Air Tower</address1>
+        <address2>Azadegan Street, Jenah Expressway, Beginning of Sheykh Fazlollah Exp. Way</address2>
+        <address3>First of Karaj High Way</address3>
+        <city>Tehran</city>
+        <stateOrProvince>Tehran</stateOrProvince>
+        <postalCode>1481655761</postalCode>
+        <country>Iran</country>
+      </address>
+      <address>
+        <uid>20502</uid>
+        <address1>Mahan Air Tower, 21st Floor</address1>
+        <address2>Azadeghan Street, Karaj Highway</address2>
+        <address3>P.O. Box 14515-411</address3>
+        <city>Tehran</city>
+        <stateOrProvince>Tehran</stateOrProvince>
+        <country>Iran</country>
+      </address>
+      <address>
+        <uid>20503</uid>
+        <address1>Mahan Air Tower</address1>
+        <address2>Azadegan St., Karaj Highway</address2>
+        <address3>P.O. Box 411-14515</address3>
+        <city>Tehran</city>
+        <stateOrProvince>Tehran</stateOrProvince>
+        <postalCode>1481655761</postalCode>
+        <country>Iran</country>
+      </address>
+    </addressList>
+  </sdnEntry>
+  <sdnEntry>
+    <uid>15654</uid>
+    <firstName>Jose Odilon</firstName>
+    <lastName>RAMIREZ PERALES</lastName>
+    <sdnType>Individual</sdnType>
+    <remarks>(Linked To: CARTEL DEL NORESTE)</remarks>
+    <programList>
+      <program>SDNTK</program>
+    </programList>
+    <idList>
+      <id>
+        <uid>8410</uid>
+        <idType>C.U.R.P.</idType>
+        <idNumber>RAPO720720HTMSRD03</idNumber>
+        <idCountry>Mexico</idCountry>
+      </id>
+      <id>
+        <uid>8411</uid>
+        <idType>Passport</idType>
+        <idNumber>84059255</idNumber>
+        <idCountry>Mexico</idCountry>
+      </id>
+    </idList>
+    <addressList>
+      <address>
+        <uid>23375</uid>
+        <stateOrProvince>Tamaulipas</stateOrProvince>
+        <country>Mexico</country>
+      </address>
+      <address>
+        <uid>23376</uid>
+        <city>Piedras Negras</city>
+        <stateOrProvince>Coahuila</stateOrProvince>
+        <country>Mexico</country>
+      </address>
+    </addressList>
+    <nationalityList>
+      <nationality>
+        <uid>12931</uid>
+        <country>Mexico</country>
+        <mainEntry>true</mainEntry>
+      </nationality>
+    </nationalityList>
+    <citizenshipList>
+      <citizenship>
+        <uid>12930</uid>
+        <country>Mexico</country>
+        <mainEntry>true</mainEntry>
+      </citizenship>
+    </citizenshipList>
+    <dateOfBirthList>
+      <dateOfBirthItem>
+        <uid>12927</uid>
+        <dateOfBirth>20 Jul 1972</dateOfBirth>
+        <mainEntry>true</mainEntry>
+      </dateOfBirthItem>
+    </dateOfBirthList>
+    <placeOfBirthList>
+      <placeOfBirthItem>
+        <uid>12928</uid>
+        <placeOfBirth>Nuevo Laredo, Tamaulipas, Mexico</placeOfBirth>
+        <mainEntry>true</mainEntry>
+      </placeOfBirthItem>
+    </placeOfBirthList>
+  </sdnEntry>
+  <sdnEntry>
+    <uid>4238</uid>
+    <lastName>MAR AZUL</lastName>
+    <sdnType>Vessel</sdnType>
+    <programList>
+      <program>CUBA</program>
+    </programList>
+    <vesselInfo>
+      <callSign>CL2192</callSign>
+      <vesselType>Tug</vesselType>
+      <vesselFlag>Cuba</vesselFlag>
+      <vesselOwner>Samir de Navegacion S.A.</vesselOwner>
+      <grossRegisteredTonnage>212</grossRegisteredTonnage>
+    </vesselInfo>
+  </sdnEntry>
+  <sdnEntry>
+    <uid>25578</uid>
+    <lastName>BANK MELLI IRAN</lastName>
+    <sdnType>Entity</sdnType>
+    <remarks>All Offices Worldwide; (Linked To: ISLAMIC REVOLUTIONARY GUARD CORPS (IRGC)-QODS FORCE)</remarks>
+    <programList>
+      <program>IFSR</program>
+      <program>IRAN</program>
+      <program>SDGT</program>
+    </programList>
+    <idList>
+      <id>
+        <uid>129489</uid>
+        <idType>Additional Sanctions Information -</idType>
+        <idNumber>Subject to Secondary Sanctions</idNumber>
+      </id>
+      <id>
+        <uid>129490</uid>
+        <idType>Website</idType>
+        <idNumber>www.bmi.ir</idNumber>
+      </id>
+      <id>
+        <uid>186806</uid>
+        <idType>Secondary sanctions risk:</idType>
+        <idNumber>section 1(b) of Executive Order 13224, as amended by Executive Order 13886</idNumber>
+      </id>
+    </idList>
+    <akaList>
+      <aka>
+        <uid>40205</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>BANK MELLI</lastName>
+      </aka>
+      <aka>
+        <uid>40206</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>MELLI BANK</lastName>
+      </aka>
+      <aka>
+        <uid>40207</uid>
+        <type>a.k.a.</type>
+        <category>strong</category>
+        <lastName>NATIONAL BANK OF IRAN</lastName>
+      </aka>
+      <aka>
+        <uid>40208</uid>
+        <type>a.k.a.</type>
+        <category>weak</category>
+        <lastName>BMI</lastName>
+      </aka>
+    </akaList>
+    <addressList>
+      <address>
+        <uid>38680</uid>
+        <address1>Ferdowsi Avenue - PO Box 11365-171</address1>
+        <city>Tehran</city>
+        <country>Iran</country>
+      </address>
+      <address>
+        <uid>38681</uid>
+        <address1>43 Avenue Montaigne</address1>
+        <city>Paris</city>
+        <postalCode>75008</postalCode>
+        <country>France</country>
+      </address>
+      <address>
+        <uid>38682</uid>
+        <address1>Room 704-6, Wheelock Hse, 20 Pedder St</address1>
+        <country>Hong Kong</country>
+      </address>
+      <address>
+        <uid>38683</uid>
+        <address1>Bank Melli Iran Bldg, 111 St 24, 929 Arasat</address1>
+        <city>Baghdad</city>
+        <country>Iraq</country>
+      </address>
+      <address>
+        <uid>38684</uid>
+        <address1>PO Box 2643, Ruwi, 112</address1>
+        <city>Muscat</city>
+        <country>Oman</country>
+      </address>
+      <address>
+        <uid>38685</uid>
+        <address1>PO Box 2656, Liva Street</address1>
+        <city>Abu Dhabi</city>
+        <country>United Arab Emirates</country>
+      </address>
+      <address>
+        <uid>38686</uid>
+        <address1>PO Box 248, Hamad Bin Abdulla St</address1>
+        <city>Fujairah</city>
+        <country>United Arab Emirates</country>
+      </address>
+      <address>
+        <uid>38687</uid>
+        <address1>PO Box 1888, Clock Tower, Industrial Rd, Al Ain Club Bldg, Al Ain</address1>
+        <city>Abu Dhabi</city>
+        <country>United Arab Emirates</country>
+      </address>
+      <address>
+        <uid>38688</uid>
+        <address1>PO Box 1894, Baniyas St, Deira</address1>
+        <city>Dubai</city>
+        <country>United Arab Emirates</country>
+      </address>
+      <address>
+        <uid>38689</uid>
+        <address1>PO Box 5270, Oman Street Al Nakheel</address1>
+        <city>Ras Al-Khaimah</city>
+        <country>United Arab Emirates</country>
+      </address>
+      <address>
+        <uid>38690</uid>
+        <address1>PO Box 459, Al Borj St</address1>
+        <city>Sharjah</city>
+        <country>United Arab Emirates</country>
+      </address>
+      <address>
+        <uid>38691</uid>
+        <address1>PO Box 3093, Ahmed Seddiqui Bldg, Khalid Bin El-Walid St, Bur-Dubai</address1>
+        <city>Dubai</city>
+        <country>United Arab Emirates</country>
+      </address>
+      <address>
+        <uid>38692</uid>
+        <address1>PO Box 1894, Al Wasl Rd, Jumeirah</address1>
+        <city>Dubai</city>
+        <country>United Arab Emirates</country>
+      </address>
+      <address>
+        <uid>38693</uid>
+        <address1>Postfach 112 129, Holzbruecke 2, 20421</address1>
+        <city>Hamburg</city>
+        <country>Germany</country>
+      </address>
+      <address>
+        <uid>38694</uid>
+        <address1>23 Nobel Avenue</address1>
+        <city>Baku</city>
+        <country>Azerbaijan</country>
+      </address>
+      <address>
+        <uid>38696</uid>
+        <address1>Bank Melli Iran Building, Ferdowsi Avenue</address1>
+        <city>Tehran</city>
+        <postalCode>11365-144</postalCode>
+        <country>Iran</country>
+      </address>
+      <address>
+        <uid>38697</uid>
+        <address1>No. 136 Mirdamad Boulevard, Opposite Al-ghadir Mosque</address1>
+        <city>Tehran</city>
+        <country>Iran</country>
+      </address>
+      <address>
+        <uid>38698</uid>
+        <address1>Al Ashar Estiqlal Street - Hal Al Zohor</address1>
+        <city>Basra</city>
+        <country>Iraq</country>
+      </address>
+      <address>
+        <uid>38699</uid>
+        <address1>98a Kensington High Street</address1>
+        <city>London</city>
+        <postalCode>W8 4SG</postalCode>
+        <country>United Kingdom</country>
+      </address>
+      <address>
+        <uid>38700</uid>
+        <address1>767 5th Ave, 44th Fl</address1>
+        <city>New York</city>
+        <stateOrProvince>NY</stateOrProvince>
+        <postalCode>10153</postalCode>
+        <country>United States</country>
+      </address>
+      <address>
+        <uid>38701</uid>
+        <address1>PO Box 1420</address1>
+        <city>New York</city>
+        <stateOrProvince>NY</stateOrProvince>
+        <postalCode>10153</postalCode>
+        <country>United States</country>
+      </address>
+    </addressList>
+  </sdnEntry>
+</sdnList>

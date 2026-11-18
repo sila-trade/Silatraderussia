@@ -1,0 +1,51 @@
+// A window that hasn't heard of a change acts on what it last saw (VERIFY-PLAN §10). Two people at the importer have
+// the same file open; one closes it (the supplier has sent documents into it, so it is cancelled); the other's window, its live updates cut, turns the file's sending to customs
+// off: Sila refuses, says why on that screen, and the screen catches up with the file as it now stands, nothing changed.
+//   BASE=http://localhost:8080 node tests/e2e-live/stale.cjs
+const { chromium } = require("playwright");
+const { keycloak } = require("./lib.cjs");
+const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2026", ID = "SF-26-0418";
+
+(async () => {
+  const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); return c; };
+  const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "demo", password: PW }) });
+  ok(reset.ok, "the server is back to the demo scenario");
+  const browser = await chromium.launch();
+  const errs = [];
+  /** a person signed in, on the file; `cut`: the window's live updates never arrive */
+  const page = async (email, cut) => {
+    const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage();
+    p.on("pageerror", (e) => errs.push(e.message));
+    await c.addInitScript(() => localStorage.setItem("lang", "en"));
+    if (cut) await c.route("**/api/events**", (x) => x.abort());
+    await p.goto(`${B}/login/`); await keycloak(p, email, PW);
+    await p.waitForURL(/\/trade\/$/, { timeout: 20000 }); await p.waitForTimeout(1000);
+    await p.goto(`${B}/trade/shipment/?id=${ID}`); await p.waitForTimeout(2000);
+    return p;
+  };
+  const file = async (p) => (await (await p.request.get(`${B}/api/state`)).json()).state.shipments.find((s) => s.id === ID);
+  const fatima = await page("fatima@gulfhorizon.com.kw", false);
+  const yousef = await page("yousef@gulfhorizon.com.kw", true);
+
+  // ---- Fatima closes the file: others have worked on it, so it is cancelled, with her reason
+  await fatima.getByRole("button", { name: "Close this file" }).click(); await fatima.waitForTimeout(500);
+  await fatima.fill("#cx-why", "The order was called off");
+  await fatima.getByRole("dialog").getByRole("button", { name: "Close the file" }).click(); await fatima.waitForTimeout(2000);
+  const cancelled = await file(fatima);
+  ok(!!cancelled?.cancelled, "Fatima cancels the file");
+
+  // ---- Yousef's window hasn't heard, and acts on what it shows
+  await yousef.waitForTimeout(2000);
+  ok(await yousef.getByRole("button", { name: "Close this file" }).count() === 1, "Yousef's window, its live updates cut, still shows the file open");
+  await yousef.getByRole("switch", { name: /Customs sees this file/ }).click(); await yousef.waitForTimeout(600);
+  const ask = yousef.getByRole("dialog");
+  ok(/Stop customs seeing this file/.test(await ask.innerText().catch(() => "")), "it turns sending to customs off, which asks first");
+  await ask.getByRole("button").last().click(); await yousef.waitForTimeout(2500);
+  ok(/The file was cancelled/.test(await yousef.locator("body").innerText()), "Sila refuses, and Yousef's screen says why: the file was cancelled");
+  ok(!(await yousef.getByRole("button", { name: "Close this file" }).count()) && /Cancelled on/.test(await yousef.locator("main").innerText()), "and the screen catches up: the file shows cancelled, its controls gone");
+  ok(JSON.stringify((await file(fatima)).customs) === JSON.stringify(cancelled.customs), "nothing changed on the file");
+
+  ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);
+  console.log(out.join("\n"));
+  await browser.close();
+})().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });

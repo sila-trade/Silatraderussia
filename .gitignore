@@ -1,0 +1,34 @@
+# Downloaded CargoX client JS bundles (large, third-party proprietary code; re-fetchable)
+research/corpus/bundles/
+.workflows/
+brand/node_modules/
+__pycache__/
+web/public/media/*-work/
+brand/renders/
+
+# agent worktrees (temporary copies of the repo)
+.claude/worktrees/
+
+# secrets and local environment (never commit)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.env
+!*.env.example
+.render_*
+.neon_*
+.hosted*
+.gmail.json
+.proton*
+.chain_seed
+.anchor*
+.demo_pw
+.scenario_pw
+.admin_pw

@@ -1,0 +1,160 @@
+{
+ "meta": {
+  "goldenCopy": {
+   "publishDate": "2026-10-03T16:00:00Z"
+  },
+  "pagination": {
+   "currentPage": 1,
+   "perPage": 10,
+   "from": 1,
+   "to": 1,
+   "total": 1,
+   "lastPage": 1
+  }
+ },
+ "data": [
+  {
+   "type": "lei-records",
+   "id": "549300C16Q6C2NMAI063",
+   "attributes": {
+    "lei": "549300C16Q6C2NMAI063",
+    "entity": {
+     "legalName": {
+      "name": "AGILITY PUBLIC WAREHOUSING COMPANY KPSC",
+      "language": "en"
+     },
+     "otherNames": [
+      {
+       "name": "AGILITY PUBLIC WAREHOUSING COMPANY KSCP",
+       "language": "en",
+       "type": "PREVIOUS_LEGAL_NAME"
+      }
+     ],
+     "transliteratedOtherNames": [],
+     "legalAddress": {
+      "language": "en",
+      "addressLines": [
+       "PO BOX 25418"
+      ],
+      "addressNumber": null,
+      "addressNumberWithinBuilding": null,
+      "mailRouting": null,
+      "city": "AL JAHRA",
+      "region": "KW-JA",
+      "country": "KW",
+      "postalCode": "00020"
+     },
+     "headquartersAddress": {
+      "language": "en",
+      "addressLines": [
+       "PO BOX 25418"
+      ],
+      "addressNumber": null,
+      "addressNumberWithinBuilding": null,
+      "mailRouting": null,
+      "city": "AL JAHRA",
+      "region": "KW-JA",
+      "country": "KW",
+      "postalCode": "00020"
+     },
+     "registeredAt": {
+      "id": "RA000420",
+      "other": null
+     },
+     "registeredAs": "28925",
+     "jurisdiction": "KW",
+     "category": "GENERAL",
+     "legalForm": {
+      "id": "8888",
+      "other": "PUBLIC COMPANY"
+     },
+     "associatedEntity": {
+      "lei": null,
+      "name": null
+     },
+     "status": "ACTIVE",
+     "expiration": {
+      "date": null,
+      "reason": null
+     },
+     "successorEntity": {
+      "lei": null,
+      "name": null
+     },
+     "successorEntities": [],
+     "creationDate": "1994-12-28T00:00:00Z",
+     "subCategory": null,
+     "otherAddresses": [],
+     "eventGroups": []
+    },
+    "registration": {
+     "initialRegistrationDate": "2017-12-29T15:35:00Z",
+     "lastUpdateDate": "2026-06-17T18:52:26Z",
+     "status": "ISSUED",
+     "nextRenewalDate": "2027-06-30T13:32:43Z",
+     "managingLou": "5493001KJTIIGC8Y1R12",
+     "corroborationLevel": "FULLY_CORROBORATED",
+     "validatedAt": {
+      "id": "RA000420",
+      "other": null
+     },
+     "validatedAs": "28925",
+     "otherValidationAuthorities": []
+    },
+    "bic": [
+     "APWAKWKWXXX"
+    ],
+    "mic": null,
+    "ocid": null,
+    "qcc": "QKW64CEC35",
+    "gem": null,
+    "spglobal": [
+     "5391649"
+    ],
+    "conformityFlag": "CONFORMING"
+   },
+   "relationships": {
+    "managing-lou": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/managing-lou"
+     }
+    },
+    "lei-issuer": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/lei-issuer"
+     }
+    },
+    "field-modifications": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/field-modifications"
+     }
+    },
+    "direct-parent": {
+     "links": {
+      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/direct-parent-reporting-exception"
+     }
+    },
+    "ultimate-parent": {
+     "links": {
+      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/ultimate-parent-reporting-exception"
+     }
+    },
+    "direct-children": {
+     "links": {
+      "relationship-records": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/direct-child-relationships",
+      "related": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/direct-children"
+     }
+    },
+    "ultimate-children": {
+     "links": {
+      "relationship-records": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/ultimate-child-relationships",
+      "related": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/ultimate-children"
+     }
+    }
+   },
+   "links": {
+    "self": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063"
+   }
+  }
+ ]
+}

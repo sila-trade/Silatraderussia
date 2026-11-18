@@ -1,0 +1,72 @@
+{
+ "note": "Facts about a file still worked out by hand outside the function that holds them (server/scripts/check-facts.mjs): each count may only fall.",
+ "kinds": {
+  "doc-lists": {
+   "total": 0,
+   "files": {}
+  },
+  "check-picks": {
+   "total": 0,
+   "files": {}
+  },
+  "arrival": {
+   "total": 0,
+   "files": {}
+  },
+  "who-inline": {
+   "total": 0,
+   "files": {}
+  },
+  "no-policy": {
+   "total": 0,
+   "files": {}
+  },
+  "button-rule": {
+   "total": 0,
+   "files": {}
+  },
+  "screen-decides": {
+   "total": 0,
+   "files": {}
+  },
+  "local-facts": {
+   "total": 0,
+   "files": {}
+  },
+  "confirms": {
+   "total": 0,
+   "files": {}
+  },
+  "hand-selects": {
+   "total": 0,
+   "files": {}
+  },
+  "new-company": {
+   "total": 0,
+   "files": {}
+  },
+  "hand-money": {
+   "total": 4,
+   "files": {
+    "web/src/lib/sila/signals.ts": 2,
+    "web/src/lib/sila/valuation.ts": 2
+   }
+  },
+  "file-titles": {
+   "total": 0,
+   "files": {}
+  },
+  "hand-lists": {
+   "total": 0,
+   "files": {}
+  },
+  "first-picked": {
+   "total": 4,
+   "files": {
+    "web/src/components/sila/agency.tsx": 1,
+    "web/src/components/site/shell.tsx": 1,
+    "web/src/app/workspaces/page.tsx": 2
+   }
+  }
+ }
+}

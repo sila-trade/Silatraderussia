@@ -1,0 +1,371 @@
+name: CI
+
+# Two kinds of run, for the Actions minutes they cost:
+# - every commit pushed to main, and every pull request: the quick checks (types,
+#   lint, the build, the server's core tests on a fixed fifth of the walks and its database tests, the secret scan, the
+#   audits), about 12 minutes; docs and notes start none;
+# - the release run, started by hand (Run workflow) on the commit to deploy, once per release: every walk with each
+#   party's screens at every step (in four jobs side by side), what each party is told, the coverage floor, the
+#   contracts on a local chain and the live suites. A commit is deployed only once its release run passed
+#   (scripts/deploy.mjs); nothing of it runs on the machine beforehand.
+# (Render builds the image at the deploy; a build that fails there leaves the version before it live.)
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "research/**", "brand/**", "**/*.md"]
+  pull_request:
+    paths-ignore: ["docs/**", "research/**", "brand/**", "**/*.md"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "The release run: every walk, the live suites, the contracts (unticked: the quick checks only)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# the token reads the repository and nothing more
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sila
+          POSTGRES_PASSWORD: sila
+          POSTGRES_DB: sila_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sila" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: No secrets in the repository (every tracked file)
+        working-directory: ${{ github.workspace }}
+        run: node scripts/secret-scan.mjs
+      - run: npm ci
+      - run: npm run check:core
+      - run: npm run typecheck
+      - name: Keycloak (the realm, its sign-in theme and password rules from infra/keycloak; test secrets only)
+        working-directory: ${{ github.workspace }}
+        run: |
+          docker run -d --name keycloak --network host \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=kcadmin -e KC_BOOTSTRAP_ADMIN_PASSWORD=ci-only-kc-admin-0001 \
+            -e SILA_PUBLIC_URL=http://localhost:8080 -e SILA_INTERNAL_URL=http://localhost:8080 -e SILA_KC_SSL_REQUIRED=none \
+            -e SILA_KC_CLIENT_SECRET=sila-test-client-secret-0001 -e SILA_KC_ADMIN_SECRET=sila-test-admin-secret-0001 \
+            -v "$PWD/infra/keycloak/realm-sila.json:/opt/keycloak/data/import/realm-sila.json:ro" \
+            -v "$PWD/infra/keycloak/themes/sila:/opt/keycloak/themes/sila:ro" \
+            -v "$PWD/infra/keycloak/password-blacklists:/opt/keycloak/data/password-blacklists:ro" \
+            quay.io/keycloak/keycloak:26.8.0 start-dev --http-port 8180 --import-realm
+          for i in $(seq 1 150); do curl -sf localhost:8180/realms/sila/.well-known/openid-configuration > /dev/null && break; sleep 1; done
+          curl -sf localhost:8180/realms/sila/.well-known/openid-configuration > /dev/null || { docker logs keycloak 2>&1 | tail -60; exit 1; }
+      # the reader's OCR as Sila's image has it (Tesseract with its Arabic and English models, poppler to draw a PDF's
+      # pages), so the engine's own tests run here too and not only where it is installed (reader-engine.test.ts)
+      - name: The reader's OCR
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng poppler-utils > /dev/null
+      # on a push every test: the core tests on every core with the walks without each party's screens (a fixed fifth of
+      # them), the database tests one file at a time beside them (scripts/test.mjs); at the release the database tests
+      # here, and the core tests with every walk in the four `walks` jobs beside this one
+      - run: node scripts/test.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.release) && 'db' || 'both' }}
+        env:
+          SILA_WALKS: quick
+          TEST_DATABASE_URL: postgresql://sila:sila@127.0.0.1:5432/sila_test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  # what the core tests reach in the rules core, on a runner of its own beside the database lane: one after the other
+  # they made the server job 18 minutes, the release run's longest once the walks were cut (11 November)
+  coverage:
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: The reader's OCR
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng poppler-utils > /dev/null
+      # (the core lane again with coverage: coverage on every walk with its screens checked would take hours)
+      - name: What the core tests reach in the rules core, at or over its floor
+        run: |
+          node scripts/test.mjs core --coverage.enabled --coverage.provider=v8 --coverage.allowExternal "--coverage.include=**/web/src/lib/sila/**" --coverage.reporter=json --coverage.reportsDirectory=/tmp/cov
+          node scripts/coverage-floor.mjs /tmp/cov
+
+  # The release run's core tests, every walk with each party's screens at every step, in four jobs side by side: each takes
+  # its share of the test files, the walks dealt in turn (scripts/test.mjs, SILA_PART), and checks what each party is
+  # told in its walks (the audit's rules read each text on its own, so four quarters are the whole).
+  walks:
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    name: walks (${{ matrix.part }} of 4)
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      # the reader's OCR as Sila's image has it (Tesseract with its Arabic and English models, poppler to draw a PDF's
+      # pages), so the engine's own tests run here too and not only where it is installed (reader-engine.test.ts)
+      - name: The reader's OCR
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng poppler-utils > /dev/null
+      - run: node scripts/test.mjs core
+        env:
+          SILA_WALKS: full
+          SILA_PART: ${{ matrix.part }}/4
+          TEXT_OUT: /tmp/text
+          PROBLEMS_OUT: /tmp/problems.txt
+      # every problem the walks found, by kind, with one walk each: a failed run says all it found at once
+      - name: What the walks found, all of it
+        if: failure()
+        run: node scripts/problems.mjs /tmp/problems.txt
+      # (after failed walks too, on the texts they wrote: a failed run says all it found at once)
+      - name: What each party is told, its mechanics (no unfilled value, doubled stop, missing Arabic, the reader in the singular, Sila deciding)
+        if: ${{ !cancelled() }}
+        run: node scripts/text-audit.mjs /tmp/text --gate
+
+  contracts:
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sila
+          POSTGRES_PASSWORD: sila
+          POSTGRES_DB: sila_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sila" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Build and test (unit, fuzz, invariant, TradeTrust lifecycle), with gas statistics
+        working-directory: contracts
+        run: npm ci && npx hardhat build && npx hardhat test --gas-stats
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+      - name: Slither on every contract (nothing above informational)
+        working-directory: contracts
+        # the signatures' deadlines read the block's time, as they must (an hour's deadline can't be moved by the seconds
+        # a block producer controls): that one detector is left out, everything else fails the build
+        run: |
+          pip install slither-analyzer==0.11.3 solc-select
+          solc-select install 0.8.28 && solc-select use 0.8.28
+          for c in SilaAnchor SilaDocuments SilaTitles; do
+            slither contracts/$c.sol --solc-remaps "@openzeppelin/=node_modules/@openzeppelin/" --solc-args "--optimize --optimize-runs 10000 --evm-version cancun" --filter-paths node_modules --exclude timestamp --fail-low
+          done
+      - name: The ledger anchored, and every delivery and eBL title move sent, on a local chain
+        run: |
+          (cd contracts && npx hardhat node > ../hardhat-node.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -X POST -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' http://127.0.0.1:8545 && break; sleep 1; done
+          cd server && npm ci && npx vitest run test/anchor.test.ts test/chain.test.ts test/chain-records.test.ts
+        env:
+          ANCHOR_TEST_RPC: http://127.0.0.1:8545
+          TEST_DATABASE_URL: postgresql://sila:sila@127.0.0.1:5432/sila_test
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit -p .
+      # (a state field is read by its fact function only: the reads left elsewhere may fall, never grow; it needs the web
+      # project's TypeScript, hence here: docs/build/FACTS-PLAN.md)
+      - run: node ../server/scripts/check-reads.mjs
+      - run: npx eslint --quiet src
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_DEMO_HASH: ${{ secrets.DEMO_HASH }}
+      - run: npm audit --omit=dev --audit-level=high
+      # (the browser demo's suite is retired with the demo: the live suites check the screens, at the release)
+
+  # (beside the server's tests, not after them: each has its own database and server, and either failing fails the run)
+  # The live suites in four jobs side by side, each with its own database, server and browser: every suite resets the
+  # database it starts from; the crawl walks every page as each party the run before it left behind. The defect runs
+  # take a file wrong in each way the plan names, through every party's windows, to its resolution.
+  live:
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # eight groups of about twelve minutes each, by the suites' times in release run 357 (the run under twenty
+          # minutes: the owner, 11 November); each suite's time is printed after it ("── <suite>: <s>s"), to keep them even
+          - group: features
+            suites: live stale apikeys reader screening regulation empty credit-draws public
+          - group: ebl
+            suites: everyone-ebl-credit everyone-ebl
+          - group: imports-sea-air
+            suites: everyone everyone-air clearance
+          - group: imports-road-meat
+            suites: everyone-road everyone-meat consolidation
+          - group: imports-plant
+            suites: plant crawl broker-quits account
+          - group: defects
+            suites: defects defects-money choices
+          - group: turns
+            suites: advance-paper sharing everyone-exceptions
+          - group: documents
+            suites: exempt samples transport
+    name: live (${{ matrix.group }})
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sila
+          POSTGRES_PASSWORD: sila
+          POSTGRES_DB: sila_live
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sila" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://sila:sila@127.0.0.1:5432/sila_live
+      APP_SECRET: ci-only-secret-ci-only-secret-0123456789abcdef  # secret-scan: test
+      PUBLIC_URL: http://localhost:8080
+      TEST_ROUTES: "true"
+      NODE_ENV: development
+      # people sign in at the job's Keycloak (the step below), with the test secrets it was started with
+      KEYCLOAK_URL: http://localhost:8180
+      KEYCLOAK_CLIENT_SECRET: sila-test-client-secret-0001  # secret-scan: test
+      KEYCLOAK_ADMIN_CLIENT_SECRET: sila-test-admin-secret-0001  # secret-scan: test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            server/package-lock.json
+            contracts/package-lock.json
+      - name: Live web build
+        working-directory: web
+        # a production build: the job's NODE_ENV is the server's, and Next refuses to prerender under "development"
+        env:
+          NODE_ENV: production
+        run: npm ci --include=dev && NEXT_PUBLIC_SILA_MODE=live npm run build && mv out out-live
+      - name: A local chain with SilaAnchor (settings to a file, not the log)
+        working-directory: contracts
+        run: |
+          npm ci && npx hardhat build
+          npx hardhat node > ../hardhat-node.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -X POST -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' http://127.0.0.1:8545 && break; sleep 1; done
+          node scripts/local-anchor.mjs http://127.0.0.1:8545 ../anchor.env
+      - name: Keycloak (the realm, its sign-in theme and password rules from infra/keycloak; test secrets only)
+        working-directory: ${{ github.workspace }}
+        run: |
+          docker run -d --name keycloak --network host \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=kcadmin -e KC_BOOTSTRAP_ADMIN_PASSWORD=ci-only-kc-admin-0001 \
+            -e SILA_PUBLIC_URL=http://localhost:8080 -e SILA_INTERNAL_URL=http://localhost:8080 -e SILA_KC_SSL_REQUIRED=none \
+            -e SILA_KC_CLIENT_SECRET=sila-test-client-secret-0001 -e SILA_KC_ADMIN_SECRET=sila-test-admin-secret-0001 \
+            -v "$PWD/infra/keycloak/realm-sila.json:/opt/keycloak/data/import/realm-sila.json:ro" \
+            -v "$PWD/infra/keycloak/themes/sila:/opt/keycloak/themes/sila:ro" \
+            -v "$PWD/infra/keycloak/password-blacklists:/opt/keycloak/data/password-blacklists:ro" \
+            quay.io/keycloak/keycloak:26.8.0 start-dev --http-port 8180 --import-realm
+          for i in $(seq 1 150); do curl -sf localhost:8180/realms/sila/.well-known/openid-configuration > /dev/null && break; sleep 1; done
+          curl -sf localhost:8180/realms/sila/.well-known/openid-configuration > /dev/null || { docker logs keycloak 2>&1 | tail -60; exit 1; }
+      - name: Server
+        working-directory: server
+        run: |
+          npm ci
+          set -a; . ../anchor.env; set +a
+          # eBLs between platforms: a signing key made for this run only (owner-only file, never printed). Interop is set
+          # aside for now (server/src/dcsa/pint.ts EBL_INTEROP), and its live suite (ebl) with it: the key waits for its return
+          npx tsx scripts/dcsa.ts new-key ../dcsa.pem > /dev/null
+          export DCSA_PLATFORM=SILA DCSA_SIGNING_KEY="$(cat ../dcsa.pem)"
+          # the reader against the live run's stand-in model (tests/e2e-live/reader.cjs), measured over one document
+          export READER_PROVIDER=claude ANTHROPIC_API_KEY=ci-stand-in ANTHROPIC_BASE_URL=http://127.0.0.1:8098 READER_MIN=1 READER_BAR=0.9
+          # sanctions screening against the live run's stand-in mirror of the lists (tests/e2e-live/screening.cjs)
+          export SCREENING=on SANCTIONS_MIRROR=http://127.0.0.1:8097
+          # the regulation watcher against the live run's stand-in mirror of the sources (tests/e2e-live/regulation.cjs)
+          export REGULATION_WATCH=on REGULATION_MIRROR=http://127.0.0.1:8096
+          WEB_ROOT=../web/out-live npx tsx src/main.ts > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:8080/api/health && break; sleep 1; done
+      - name: OWASP ZAP baseline scan of the running app (passive; the report is kept with the run)
+        if: matrix.group == 'features'
+        working-directory: ${{ github.workspace }}
+        continue-on-error: true
+        run: |
+          mkdir -p zap && chmod 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:8080 -I -r zap-baseline.html -J zap-baseline.json -m 3 || true
+          python3 -c "import json;d=json.load(open('zap/zap-baseline.json'));a=[x for s in d['site'] for x in s['alerts']];print(f\"ZAP baseline: {len(a)} alert types\");[print(f\"  {x['riskdesc']}: {x['name']}\") for x in sorted(a,key=lambda x:-int(x['riskcode']))]" || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: zap-baseline
+          path: zap/
+          if-no-files-found: ignore
+      - name: Live end-to-end (accounts, API keys, links, uploads, live updates, the ledger proven to the chain, the reader, sanctions screening, the regulation watcher, a whole import from an empty database, one with every kind of party from start to end, the turns a file takes when something is wrong, and every page as each of them)
+        working-directory: web
+        env:
+          ANCHOR_TEST_RPC: http://127.0.0.1:8545
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          # every suite in turn, its errors in the log too; one that stops before its end (a crash, a syntax error) is a
+          # failure like a failing check
+          : > live.log
+          for t in ${{ matrix.suites }}; do
+            s=$SECONDS
+            node tests/e2e-live/$t.cjs 2>&1 | tee -a live.log
+            code=${PIPESTATUS[0]}
+            echo "── $t: $((SECONDS - s))s"
+            [ "$code" = 0 ] || echo "ERROR $t.cjs stopped (exit $code)" | tee -a live.log
+          done
+          # each failing check as an annotation too (readable without the log)
+          grep "^FAIL\|^ERROR" live.log | head -20 | sed "s/^/::error title=live e2e::/" || true
+          ! grep -q "^FAIL\|^ERROR" live.log
+      - name: No screen asked the server for the same thing dozens of times a second (an effect run on every render)
+        working-directory: web
+        run: node tests/e2e-live/bursts.cjs ../server/server.log
+      - name: The record the live run left, every file in the procedure's order (procedure.ts outOfOrder)
+        working-directory: server
+        run: npm run --silent check-order
+      - if: failure()
+        run: tail -100 server/server.log; docker logs keycloak 2>&1 | grep -E "WARN|ERROR" | tail -40

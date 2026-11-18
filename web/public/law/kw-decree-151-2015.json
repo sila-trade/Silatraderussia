@@ -1,0 +1,101 @@
+{
+"id": "kw-decree-151-2015",
+"source": {
+"url": "https://faolex.fao.org/docs/pdf/kuw183948.pdf",
+"lang": "ar",
+"official": false,
+"sha256": "edbba8bb5393aa4249a4bbb606bd7b1d9c2e93f16d7f11fd675e9c1309ccfa15",
+"read": "2026-10-19",
+"note": "Decree 151 of 2015 issuing the executive regulation of the GCC Veterinary Quarantine Law (Law 2/2013), as FAOLEX holds it (Arabic PDF). Transcribed from the PDF; the Arabic is the authentic text, the English is Sila's translation."
+},
+"provisions": [
+{
+"id": "1",
+"marker": "المادة (1)",
+"text": {
+"ar": "في تطبيق أحكام هذه اللائحة يكون للمصطلحات الآتية المعنى المبين قرين كل منها: 1- الهيئة: الهيئة العامة لشئون الزراعة والثروة السمكية. 2- الوزير المختص: الوزير المشرف على الهيئة العامة لشئون الزراعة والثروة السمكية. 3- القانون: القانون رقم 2 لسنة 2013 بإصدار قانون الحجر البيطري في دول مجلس التعاون لدول الخليج العربية.",
+"en": "The Authority: the Public Authority for Agriculture Affairs and Fish Resources (PAAF). The Law: Law 2/2013 issuing the GCC Veterinary Quarantine Law."
+}
+},
+{
+"id": "2",
+"marker": "المادة (2)",
+"text": {
+"ar": "على كل من يرغب في استيراد أو تصدير حيوانات أو منتجات أو مخلفات حيوانية أو مستحضرات بيطرية من وإلى الدول الأعضاء أن يتقدم إلى الهيئة بطلب وفق النموذج المعد لذلك للحصول على الترخيص اللازم قبل الاستيراد والتصدير.",
+"en": "Anyone who wishes to import or export animals, animal products or wastes, or veterinary preparations applies to PAAF on its form for the licence, before importing or exporting."
+}
+},
+{
+"id": "3",
+"marker": "المادة (3)",
+"text": {
+"ar": "يتم الترخيص باستيراد وحيازة الحيوانات الجائز استيرادها بناء على موافقة كتابية من الهيئة وبعد استيفاء البيانات الآتية: 1- نوع الحيوان المراد استيراده وجنسه والعدد والاسم العلمي والاسم الشائع ومصدر استيراد الحيوان ورقم الشريحة الإلكترونية أو حلقة التعريف والغرض من الاستيراد. 2- صورة لمخطط مكان مناسب لإيواء الحيوان المراد استيراده وحيازته وفقاً للاشتراطات الخاصة لإدارة الصحة الحيوانية وإدارة حديقة الحيوان. 3- تقدم البيانات سابق الإشارة إليها إلى الهيئة قبل الميعاد المحدد للشحن بأسبوعين على الأقل، وفي حالة تغيير البيانات يقدم طلب جديد. 4- وتقوم الهيئة بمعاينة المكان المخصص لإيواء الحيوان قبل منح الموافقة النهائية على الاستيراد للتأكد من أنه مؤمن تأميناً جيداً ولا يسمح بهروبها أو تكوين أجناس دخيلة تؤدي إلى تدهور بيئي. وفي جميع الأحوال يصدر الترخيص خلال أسبوع من استيفاء كافة المستندات والبيانات سابق الإشارة إليها.",
+"en": "PAAF licenses the import and keeping of animals that may be imported on its written approval, once given: the animal's kind, sex, number, scientific and common names, source, microchip or ring number and purpose; a plan of a suitable place to keep it; the details at least two weeks before the shipping date (a new application if they change); PAAF inspects the place before its final approval, and issues the licence within a week of the complete documents."
+}
+},
+{
+"id": "4",
+"marker": "المادة (4)",
+"text": {
+"ar": "يحظر استيراد الحيوانات المبينة فيما بعد: 1- الحيوانات البرية المهددة بالانقراض والمحددة وفقاً لاتفاقيتي التنوع البيولوجي وسايتس وكذلك الواردة بالقائمة الصادرة عن المنظمة الدولية لصون الطبيعة. 2- الحيوانات البرية من فصيلة آكلات اللحوم (المفترسات) مثل الأسود والفهود والببر والنمور والذئاب والدببة والتماسيح وابن العرس وابن آوى وما شابه والتي تشكل خطراً على حياة الإنسان. 3- الزواحف السامة والعاصرة والتي تشكل خطراً على حياة الإنسان. 4- الحيوانات البرية من رتبة الرئيسات (القردة بكافة أنواعها). واستثناء مما تقدم يجوز للجهات العلمية والبحثية وحدائق الحيوان الحكومية والخاصة المرخصة والمعارض العلمية المرخصة والسيرك المرخص من طرف الجهات المعنية بالدولة استيراد وحيازة الحيوانات المبينة بالفقرة السابقة وذلك بعد أخذ موافقة الهيئة.",
+"en": "No import of: (1) wild animals threatened with extinction under the Biodiversity Convention and CITES, or on the IUCN list; (2) wild carnivores dangerous to human life, such as lions, leopards, tigers, wolves, bears, crocodiles, weasels and jackals; (3) venomous and constricting reptiles dangerous to human life; (4) wild primates (monkeys of every kind). Licensed scientific and research bodies, zoos, scientific exhibitions and circuses may import them with PAAF's approval."
+}
+},
+{
+"id": "5",
+"marker": "المادة (5)",
+"text": {
+"ar": "تحدد منافذ دخول وخروج الحيوانات بالمحاجر البيطرية كالتالي: المنافذ الجوية: منفذ مطار الكويت الدولي. المنافذ البرية: منفذ السالمي، منفذ النويصيب، منفذ العبدلي. المنافذ البحرية: منفذ الدوحة، منفذ الشويخ. ويجوز بقرار من الوزير المختص إضافة منافذ أخرى وفقاً لمقتضيات المصلحة العامة.",
+"en": "Animals enter and leave through the veterinary quarantines at Kuwait International Airport; the Salmi, Nuwaiseeb and Abdali land posts; and the Doha and Shuwaikh sea ports."
+}
+},
+{
+"id": "6",
+"marker": "المادة (6)",
+"text": {
+"ar": "تخضع الأنواع المستوردة لشروط الحجر الصحي البيطري المتبعة لدى الهيئة على أن تصاحب الإرسالية شهادة صحية بيطرية حديثة مطابقة لشروط المحاجر البيطرية بالدولة المصدرة وأيضاً شهادات سايتس للأنواع المدرجة بالاتفاقية. وتحدد مدة صلاحية الشهادة الصحية البيطرية حسب الدولة المستورد منها أو المصدر إليها وحسب نوع الحيوانات.",
+"en": "Imported species are subject to PAAF's veterinary quarantine conditions; the consignment comes with a recent veterinary health certificate meeting the exporting country's quarantine conditions, and CITES certificates for species the convention lists."
+}
+},
+{
+"id": "7",
+"marker": "المادة (7)",
+"text": {
+"ar": "تحجر الحيوانات المستوردة في المحاجر البيطرية المحددة وفق المدة التي تحددها الهيئة وتسجل على إذن الاستيراد. ويجوز أن تحجر الحيوانات المصدرة في المحاجر البيطرية المعتمدة التي تحددها الهيئة وتسجل على إذن التصدير.",
+"en": "Imported animals are quarantined for the period PAAF sets, recorded on the import permit."
+}
+},
+{
+"id": "8",
+"marker": "المادة (8)",
+"text": {
+"ar": "في حالة عدم توافر الشروط اللازمة في الشهادة الصحية تخضع الحيوانات المستوردة للحجر البيطري للتأكد من خلوها من الأمراض ويشترط عدم وجود قرار حظر استيراد، وألا تكون الدولة المصدرة موبوءة ويسري ذات الحكم في حالة عدم توافر شهادة المنشأ. وفي جميع الأحوال يتعين إعمال قواعد الرفق بالحيوان في المحاجر البيطرية.",
+"en": "Where the health certificate falls short of the conditions, or there is no certificate of origin, the animals are quarantined to establish they are free of disease, provided no import ban applies and the exporting country is not infected."
+}
+},
+{
+"id": "9",
+"marker": "المادة (9)",
+"text": {
+"ar": "إذا تبين أن الإرسالية مصابة بأحد الأمراض الوبائية أو من مصدر موبوء أو إذا صدر قرار حظر استيراد من الدول المصدرة، يلتزم المستورد بإعادة الإرسالية إلى الجهة التي وصلت منها على نفقته الخاصة، وإذا تعذر إرجاع الإرسالية يتم إعدامها وفق الطرق الصحية المتبعة، ودون أن يحق لصاحب الشأن أن يطالب بأي تعويض.",
+"en": "A consignment found infected, from an infected source, or under an import ban is returned by the importer at its own cost, or destroyed where it can't be returned, without compensation."
+}
+},
+{
+"id": "11",
+"marker": "المادة (11)",
+"text": {
+"ar": "يقع على عاتق المستورد توفير الرعاية الصحية والتغذية للحيوانات المستوردة منذ وصولها إلى المحجر وحتى الإفراج عنها وله أن يستعين في تحقيق هذا بطبيب بيطري أو بمستشفى بيطري مرخص له لذلك من قبل الهيئة.",
+"en": "The importer provides the animals' care and feed from their arrival at the quarantine until their release."
+}
+},
+{
+"id": "12",
+"marker": "المادة (12)",
+"text": {
+"ar": "يحق للهيئة اتخاذ الإجراءات المناسبة ومنها التحفظ على الإرسالية لحين اتخاذ القرار المناسب في حالة ثبوت مخالفة أحكام هذا القرار.",
+"en": "PAAF may take the measures it sees fit, holding the consignment among them, where the regulation is breached."
+}
+}
+]
+}

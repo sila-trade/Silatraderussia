@@ -1,0 +1,1 @@
+ALTER TABLE "sanction_hits" DROP COLUMN "score";

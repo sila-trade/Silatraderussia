@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+web/out
+web/out-*
+server/dist
+**/.env
+**/.env.*
+!**/.env.example
+research
+brand
+docs
+.git
+web/tests/e2e/out
+web/public/media/*-work

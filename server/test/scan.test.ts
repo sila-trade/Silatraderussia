@@ -1,0 +1,150 @@
+import { readFileSync } from "node:fs";
+import net from "node:net";
+import path from "node:path";
+import zlib from "node:zlib";
+import { describe, expect, it } from "vitest";
+import { PDFDocument, PDFName, PDFString } from "pdf-lib";
+import { activePdf, admissible, clamScan, pdfObjects } from "../src/lib/scan";
+
+// What an upload may carry: a PDF that only shows pages passes; one that runs JavaScript, launches a program or carries
+// another file is refused, however its objects are stored. And the antivirus daemon's answer is read as clamd gives it.
+
+const plain = async () => { const d = await PDFDocument.create(); d.addPage().drawText("Commercial invoice INV-1"); return Buffer.from(await d.save()); };
+
+describe("active content in PDFs", () => {
+  it("passes a plain document", async () => {
+    expect(await activePdf(await plain())).toEqual([]);
+  });
+
+  it("finds JavaScript, whether as a named script or an action on opening, stored plainly or in object streams", async () => {
+    const d = await PDFDocument.create();
+    d.addPage();
+    d.addJavaScript("main", "app.alert('hi')");
+    for (const objectStreams of [true, false]) expect(await activePdf(Buffer.from(await d.save({ useObjectStreams: objectStreams })))).toContain("JavaScript");
+    const o = await PDFDocument.create();
+    o.addPage();
+    o.catalog.set(PDFName.of("OpenAction"), o.context.obj({ S: "Launch", F: PDFString.of("calc.exe") }));
+    expect(await activePdf(Buffer.from(await o.save()))).toContain("a launch action");
+  });
+
+  it("finds a file carried inside", async () => {
+    const d = await PDFDocument.create();
+    d.addPage();
+    await d.attach(Buffer.from("MZ not really a program"), "payload.exe", { mimeType: "application/octet-stream" });
+    expect((await activePdf(Buffer.from(await d.save()))).join(" ")).toMatch(/embedded file/);
+  });
+
+  it("reads names written in hex escapes as what they spell", async () => {
+    const d = await PDFDocument.create();
+    d.addPage();
+    const flat = Buffer.from(await d.save({ useObjectStreams: false })).toString("latin1");
+    expect(flat).toMatch(/\/Type \/Catalog/);
+    const raw = flat.replace("/Type /Catalog", "/Type /Catalog /OpenAction << /S /J#61vaScript /J#53 (app.alert(1)) >>");
+    expect(await activePdf(Buffer.from(raw, "latin1"))).toContain("JavaScript");
+    // the hex in either case; a name that goes on past one of them, written out or escaped, is another name
+    expect(await activePdf(Buffer.from("%PDF-1.7\n /S /#4aS (app.alert(1))", "latin1"))).toEqual(["JavaScript"]);
+    expect(await activePdf(Buffer.from("%PDF-1.7\n /JSX /JS#41 /Launch#30 /Launch#20", "latin1"))).toEqual(["a launch action"]);
+  });
+
+  it("judges a PDF it can't parse on its raw bytes", async () => {
+    expect(await activePdf(Buffer.from("%PDF-1.7\n garbage /Launch /F (cmd) ", "latin1"))).toContain("a launch action");
+    expect(await activePdf(Buffer.from("%PDF-1.7\n garbage only", "latin1"))).toEqual([]);
+  });
+});
+
+describe("the check's own cost and blind spots", () => {
+  it("refuses a PDF of more objects than any document holds, written out or packed in object streams", async () => {
+    // once: 950,000 tiny objects in 25 MB took some 260 MB to open when a filing package was built
+    const objects = (n: number) => {
+      const parts = ["%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\n"];
+      for (let i = 2; i <= n; i++) parts.push(`${i} 0 obj ${i} endobj\n`);
+      return Buffer.from(`${parts.join("")}trailer << /Root 1 0 R >>\n%%EOF\n`, "latin1");
+    };
+    expect(pdfObjects(objects(1000))).toBe(1000);
+    expect(await admissible(objects(1000))).toMatchObject({ ok: true });
+    expect(await admissible(objects(100_001))).toMatchObject({ ok: false, code: "too_complex" });
+    const packed = zlib.deflateSync(Buffer.from("2 0 3 2 1 2", "latin1"));
+    const claims = Buffer.concat([Buffer.from(`%PDF-1.7\n1 0 obj\n<< /Type /ObjStm /N 150000 /First 12 /Length ${packed.length} /Filter /FlateDecode >>\nstream\n`), packed, Buffer.from("\nendstream\nendobj\n%%EOF\n")]);
+    expect(pdfObjects(claims)).toBe(150_001);
+    expect(await admissible(claims)).toMatchObject({ ok: false, code: "too_complex" });
+  });
+
+  it("reads compressed objects full of names in little time and memory, and refuses more than it can check", async () => {
+    // once: a 90 KB upload whose object stream held 63 MB of names took 22 seconds and 3 GB to check (the server has 512 MB)
+    const objStm = (mb: number) => {
+      const content = Buffer.alloc(mb * 1024 * 1024);
+      for (let i = 0; i + 8 <= content.length; i += 8) content.write("/AB /CD ", i, "latin1");
+      const z = zlib.deflateSync(content);
+      return Buffer.concat([Buffer.from(`%PDF-1.7\n1 0 obj\n<< /Type /ObjStm /N 1 /First 0 /Length ${z.length} /Filter /FlateDecode >>\nstream\n`), z, Buffer.from("\nendstream\nendobj\n%%EOF\n")]);
+    };
+    const t = Date.now();
+    expect(await activePdf(objStm(15))).toEqual([]);
+    expect(Date.now() - t).toBeLessThan(2000);
+    expect(await activePdf(objStm(17))).toEqual(["compressed contents too large to check"]);
+  });
+
+  it("refuses a file of stream starts with no ends, in linear time", async () => {
+    // once quadratic: about 3 minutes at 2 MB, hours at the 25 MB upload limit, the whole server stalled meanwhile; and
+    // kept, it would stall the PDF builds that read it later
+    const bomb = Buffer.from("%PDF-1.4\n" + "stream\n".repeat(400_000), "latin1");
+    const t = Date.now();
+    expect(await activePdf(bomb)).toEqual(["an incomplete part (the file may be damaged)"]);
+    expect(Date.now() - t).toBeLessThan(3000);
+  });
+
+  it("refuses an object stream that decompresses past the cap, without decompressing it all", async () => {
+    const data = zlib.deflateSync(Buffer.alloc(80 * 1024 * 1024));
+    const pdf = Buffer.concat([Buffer.from("%PDF-1.5\n4 0 obj\n<< /Type /ObjStm /N 1 /First 4 /Filter /FlateDecode /Length " + data.length + " >>\nstream\n", "latin1"), data, Buffer.from("\nendstream\nendobj\n%%EOF\n", "latin1")]);
+    expect(await activePdf(pdf)).toEqual(["compressed contents too large to check"]);
+  });
+
+  it("finds a script kept in an object stream even where the PDF can't be parsed whole", async () => {
+    const inner = zlib.deflateSync(Buffer.from("5 0 << /S /JavaScript /JS (app.alert(1)) >>", "latin1"));
+    const pdf = Buffer.concat([Buffer.from("%PDF-1.5\n4 0 obj\n<< /Type /ObjStm /N 1 /First 4 /Filter /FlateDecode >>\nstream\n", "latin1"), inner, Buffer.from("\nendstream\nendobj\ntrailer garbage", "latin1")]);
+    expect(await activePdf(pdf)).toContain("JavaScript");
+  });
+
+  it("refuses a PDF whose object streams are encrypted: what they hold can't be checked", async () => {
+    // AES-128, its JavaScript inside the encrypted object streams: passed before
+    const pdf = readFileSync(path.join(import.meta.dirname, "fixtures/pdf/secured-aes128-script.pdf"));
+    expect(await activePdf(pdf)).toEqual(["protected (encrypted) contents"]);
+  });
+});
+
+describe("the antivirus daemon", () => {
+  /** a stand-in clamd: reads the INSTREAM chunks and answers as clamd does */
+  const clamd = (verdict: (bytes: Buffer) => string) => new Promise<net.Server>((resolve) => {
+    const srv = net.createServer((s) => {
+      let buf = Buffer.alloc(0);
+      s.on("data", (d) => {
+        buf = Buffer.concat([buf, d]);
+        const head = buf.indexOf(0) + 1;
+        if (!head) return;
+        let i = head; const parts: Buffer[] = [];
+        while (i + 4 <= buf.length) { const n = buf.readUInt32BE(i); if (n === 0) { s.end(`stream: ${verdict(Buffer.concat(parts))}\0`); return; } if (i + 4 + n > buf.length) return; parts.push(buf.subarray(i + 4, i + 4 + n)); i += 4 + n; }
+      });
+    }).listen(0, () => resolve(srv));
+  });
+
+  it("says clean, or names what it found, and fails when it can't be reached", async () => {
+    const srv = await clamd((b) => (b.includes("EICAR") ? "Eicar-Test-Signature FOUND" : "OK"));
+    const port = (srv.address() as net.AddressInfo).port;
+    expect(await clamScan({ host: "127.0.0.1", port, timeoutMs: 5000 }, Buffer.alloc(200_000, 1))).toEqual({ clean: true });
+    expect(await clamScan({ host: "127.0.0.1", port, timeoutMs: 5000 }, Buffer.from("X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR"))).toEqual({ clean: false, signature: "Eicar-Test-Signature" });
+    srv.close();
+    await expect(clamScan({ host: "127.0.0.1", port, timeoutMs: 2000 }, Buffer.from("x"))).rejects.toThrow();
+  });
+
+  // an upload as the server takes it with the antivirus set (CLAMAV, as on Production): a clean file kept, one the
+  // antivirus names refused with what it found, and none taken while it can't be reached (the gap audit of 7 November)
+  it("decides an upload: clean taken, infected refused naming it, and nothing taken while it is down", async () => {
+    const srv = await clamd((b) => (b.includes("EICAR") ? "Eicar-Test-Signature FOUND" : "OK"));
+    const at = `127.0.0.1:${(srv.address() as net.AddressInfo).port}`;
+    // (a one-pixel PNG)
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+    expect(await admissible(png, at)).toMatchObject({ ok: true, mime: "image/png" });
+    expect(await admissible(Buffer.concat([png, Buffer.from("X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR")]), at)).toMatchObject({ ok: false, code: "infected", status: 422, signature: "Eicar-Test-Signature" });
+    srv.close();
+    expect(await admissible(png, at)).toMatchObject({ ok: false, code: "scan_unavailable", status: 503 });
+  });
+});

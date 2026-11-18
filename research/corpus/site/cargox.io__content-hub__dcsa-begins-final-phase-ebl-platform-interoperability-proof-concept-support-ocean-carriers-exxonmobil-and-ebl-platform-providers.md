@@ -1,0 +1,42 @@
+# URL: https://cargox.io/content-hub/dcsa-begins-final-phase-ebl-platform-interoperability-proof-concept-support-ocean-carriers-exxonmobil-and-ebl-platform-providers
+# TITLE: DCSA begins final phase of eBL platform interoperability proof of concept with support from ocean carriers, ExxonMobil and eBL platform providers
+# DESC: Digital Container Shipping Association (DCSA) announced phase two of its electronic bill of lading (eBL) platform interoperability proof of concept (PoC) with CargoX, edoxOnline, essDOCS and WAVE BL.
+# STATUS: 200
+
+![DCSA begins final phase of eBL platform interoperability proof of concept with support from ocean carriers, ExxonMobil and eBL platform providers](https://www.datocms-assets.com/91419/1684933124-cargox-dcsa-interoperability.jpg?ar64=MTk6MTA&auto=compress&crop=focalpoint&fit=crop&w=1312)
+
+ _(Amsterdam, July 12, 2022)_ âÂ [Digital Container Shipping Association](http://www.dcsa.org) (DCSA), a neutral, non-profit group established to further digitalisation and standardisation of container shipping, in conjunction with its nine member carriers, today announced phase two of its electronic bill of lading (eBL) platform interoperability proof of concept (PoC). The PoC will be conducted in conjunction with CargoX, edoxOnline, essDOCS and WAVE BL. The companies will implement DCSA eBL Interoperability Standards to test eBL interoperability through the full bill of lading lifecycle using data that mirrors a live shipment.
+
+Previously, DCSA has released standards for eBL data formats and interfaces. The eBL interoperability PoC leverages _DCSA eBL Interoperability Standards 1.0 â Beta 1_. Upon completion of the PoC, _DCSA eBL Interoperability Standards 1.0_ will be officially released and free to download for any platform provider to incorporate into their eBL solutions to ensure interoperability with DCSA standards-based eBLs.
+
+Phase one of the PoC, funded and supported by all DCSA carrier members, was completed in May 2022 with seven actively participating carrier members, ExxonMobil and four of six IGP&I-approved eBL solutions providers, namely CargoX, edoxOnline, essDOCS and WAVE BL. The standards and PoC design were adjusted for phase two based on phase one participant feedback. Successful completion of phase two is expected before the end of 2022 and will ensure full technological interoperability between participating eBL platforms. In addition, DCSA is working to address the legal framework needed between solution providers to enable cross-platform eBL transfer.
+
+Fully interoperable eBL will enable shippers and beneficial cargo owners (BCOs) to choose an eBL provider based on service levels and capabilities, while maintaining the ability to exchange electronic documentation with carriers, banks and other parties that may use different platforms.
+
+_âExxonMobil believes that digitization enhances both customer experience and efficiency and sees value in adopting and scaling eBL solutions in the near term,â_ said Georgios Diallas, Global Strategy & Improve Manager for the Marine Container Team and ExxonMobil. _âFor an eBL system to be effective, it has to be inter-operable across different platforms, and we applaud DCSA and its members for publishing standards to enable inter-operability. We encourage all eBL platform providers to help fast track eBL adoption by embracing DCSA standards.â_
+
+ _âCollaborating with DCSA and industry stakeholders to standardize paperless bills of lading and facilitate interoperability is an important part of the work we do,â_ said Stefan Kukman, CEO at CargoX. _âeBL will bring countless benefits to the industry including greater sustainability and efficiency. With our platform for blockchain document transfer (BDT), eBLs are smarter and more secure than paper-based alternatives.â_
+
+ _âThe digitalization of international trade processes and documents is our core business,â_ said Alejandro Pernias, CEO of Global Share (edoxOnline). _âWe are committed to working with DCSA to help further adoption of digital documents in international trade. Having a standardized framework that ensures interoperability will help the industry provide a better customer experience while reducing paper and carbon footprint.â_
+
+ _âWhile eBoL use has been expanding steadily via contractual solutions, having legal and technical interoperability across solutions would super-charge global adoption and use, enabling major efficiency and cost benefits for all trade stakeholders. This, in turn, should foster further trade collaboration, inclusion and economic growth,â_ said Alexander Goulandris, Co-Head, essDOCS._âWe look forward to working with DCSA on the next phase of the Platform Interoperability PoC and supporting these efforts toward driving eBoL adoption forward.â_
+
+ _âOur mission is to radically simplify and foster trust in global trade by enabling the instant, secure transfer of eBLs and other trade-related documents,â_ said Bhavna Sethi, Chief Strategy Officer for WAVE BL._âDigital standards play an important role in improving eBL viability, increasing trust and accelerating adoption for all stakeholders, which is why weâre happy to support the DCSA eBL PoC. Digitalization of trade documents will reduce the cost of doing business while increasing the efficiency and reliability of global trade.âÂ Â_
+
+ _âFor the global supply chain, fully interoperable eBL is a starting point for digital trade. It will make todayâs practices more efficient, reliable and sustainable, but ultimately it will provide a foundation for further digitalisation,â_ commented Thomas Bagge, CEO of DCSA._âActors in global supply chains want to be able to choose the best platform for their needs. For service providers, it will remove barriers to adoption and create an operational foundation that fosters innovation and collaboration. According to our year-end 2021 research, less than 1.2% of all bills of lading was electronic. We urge all industry stakeholders to get involved and be part of the movement to work towards 100% eBL adoption.â_
+
+**About DCSA**
+
+Digital Container Shipping Association (DCSA) is a neutral, non-profit group founded by major ocean carriers to digitise and standardise the container shipping industry. With the mission of leading the industry towards systematic collaboration, DCSA drives initiatives to make container transportation services transparent, reliable, easy to use, secure and environmentally friendly. DCSAâs open source standards are developed based on input from DCSA member carriers, industry stakeholders and technology experts from other industries. DCSA member carriers include:Â MSC, Maersk, CMA CGM, Hapag-Lloyd, ONE, Evergreen, Yang Ming, HMM and ZIM. Please download DCSA standards at [dcsa.org](https://dcsa.org/).
+
+Connect onÂ [LinkedIn](http://r20.rs6.net/tn.jsp?f=001JKAXsh8MHhb6Dh4wN-75_iiflFyBm-anR2QK95mjs66zTL8r32ZvdyvpCvz3Y4OeixcAEA8WtK-URVNWN5PwGkYPrKlZ8PpMIElIkNpKiAyG0zthaUvqD9a860EbBg6M3o_obNpLnncSe_iAyfuIp-uKvIHq4ArkFYy9oS-1LXDMSJv8mZqSi7pCfDYxwcKVn8dlWuZhR1CMwTxZUX_tRjwlrAKLAh2kt5UGBUDGphg1JvgYTnTE4A==&c=j6WqKO2sGOS79AS0aLgcgt91civ48FHxzuzWA8NJQYUUOi3S8gBwFA==&ch=JHA-YEywRw8dkutYb4WmK_OhX_Cs_kNTz2HYr5F7goVW61BIXYqNAg==)
+
+Media contact: [[email protected]](/cdn-cgi/l/email-protection)
+
+###  Related content 
+
+[![dcsa interoperability](https://www.datocms-assets.com/91419/1780569857-dcsa-standard-annex-social-post-logo.png?ar64=Mzoy&auto=compress&crop=focalpoint&fit=crop&w=448)Jun 4 2026CargoX platform adopts new DCSA standard recently approved by IG P&I in major leap forward for shipping digitalisation with eBL interoperability](/content-hub/cargox-platform-adopts-new-dcsa-standard-recently-approved-by-ig-pandi-in-major-l)
+
+[![apec china 2026](https://www.datocms-assets.com/91419/1778141336-website-post-v3.jpg?ar64=Mzoy&auto=compress&crop=focalpoint&fit=crop&w=448)May 7 2026CargoX to highlight the potential of digital trade corridors at APEC SOM2 China Shanghai 2026](/content-hub/the-potential-of-digital-trade-corridors-at-apec-china)
+
+[![document validation](https://www.datocms-assets.com/91419/1774351484-image-20260320-140008.png?ar64=Mzoy&auto=compress&crop=focalpoint&fit=crop&w=448)Mar 24 2026CargoX and TradeSun drive secure trade efficiency with launch of automated Document Validation prior filing](/content-hub/cargox-and-tradesun-drive-secure-trade-efficiency-with-launch-of-automated-docume)

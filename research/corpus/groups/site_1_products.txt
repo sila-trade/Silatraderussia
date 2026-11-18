@@ -1,0 +1,17 @@
+site/cargox.io.md
+site/cargox.io__electronic-bill-of-lading-software.md
+site/cargox.io__transfer-documents.md
+site/cargox.io__create-documents.md
+site/cargox.io__manage-workflows.md
+site/cargox.io__documents-and-certificates.md
+site/cargox.io__electronic-house-bill-of-lading.md
+site/cargox.io__fiata-bill-of-lading.md
+site/cargox.io__bimco-bill-of-lading.md
+site/cargox.io__evergreen-electronic-bill-of-lading.md
+site/cargox.io__hmm-electronic-bill-of-lading-cargox-platform.md
+site/cargox.io__api.md
+site/cargox.io__technology.md
+site/cargox.io__trade-finance.md
+site/cargox.io__transport-and-logistics.md
+site/cargox.io__other-industries.md
+site/cargox.io__videos.md

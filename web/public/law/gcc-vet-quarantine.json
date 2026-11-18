@@ -1,0 +1,109 @@
+{
+"id": "gcc-vet-quarantine",
+"source": {
+"url": "https://faolex.fao.org/docs/pdf/kuw148495.pdf",
+"lang": "ar",
+"official": false,
+"sha256": "749ed734fec93a362bb935c73755447705e0d0763bf1f9e21ea8426ca8cf0a53",
+"read": "2026-10-19",
+"note": "Law 2 of 2013 issuing the GCC Veterinary Quarantine Law (System), as FAOLEX holds it (Arabic PDF). Transcribed from the PDF, its broken Arabic ligatures and reversed punctuation restored; the Arabic is the authentic text, the English is Sila's translation."
+},
+"provisions": [
+{
+"id": "1",
+"marker": "المادة (1)",
+"text": {
+"ar": "التعاريف والمصطلحات: الوزير: وزير الزراعة أو الوزير المختص. الوزارة: وزارة الزراعة أو أي جهة تقع المحاجر البيطرية تحت سلطتها. الحيوان: يقصد به كل الحيوانات بما فيها الأسماك والطيور سواء كانت للأكل أو التربية أو الاستعمال أو الزينة أو غير ذلك. حيوانات الذبح: الحيوانات التي تستورد لغرض الذبح والأكل أو التي تبقى تحت الرقابة البيطرية منذ وصولها إلى أن يتم ذبحها. حيوانات التربية: الحيوانات التي تستورد لغير أغراض الذبح كالتسمين والإكثار وإنتاج الحليب والتهجين وغير ذلك. الحيوانات الخيلية: هي الخيول والبغال وحمر الوحش وخيول البوني. حيوانات الزينة: الحيوانات المستخدمة في المنازل مثل القطط والكلاب والببغاء والطاووس وأسماك الزينة المنزلية. المنتجات الحيوانية: اللحوم الطازجة والمجففة والمبردة والمجمدة ومسحوق اللحوم ومسحوق السمك والألبان الطازجة والمجففة والمركزة ومنتجاتها والبيض سواء كان للاستهلاك أو التفريخ أو الأغراض العلمية والحيوانات المنوية والأجنة والجيلاتين الحيواني. مخلفات حيوانية: وتشمل السبلة والدم الطازج والمجفف والقرون والحوافر والشعر والصوف والوبر والجلود والفراء والريش والسماد الحيواني والعظام والأمعاء والمعدة والكروش وبقايا الحيوانات المستخدمة في السماد. الأعلاف الحيوانية: المواد الغذائية المصنعة أو غير المصنعة التي يدخل في تركيبها اللحوم والدواجن والأسماك ومنتجاتها ومخلفاتها وتستخدم لاستهلاك الحيوان. المستحضرات البيولوجية الحيوانية: اللقاحات والأمصال والفيروسات والميكروبات الحية أو المضعفة والمقتولة وذلك لاستعمالها في تشخيص وبحوث أمراض الحيوانات وعلاجها ووقايتها. الأدوات الحيوانية: وتشمل السروج والأطقم وأدوات الطمار والأغطية والفرشة وجميع الأدوات المرافقة للحيوان. الطبيب المشرف: هو الطبيب البيطري الذي تعينه الجهة الحكومية المشرفة والمسؤولة عن الحجر البيطري. الجهة البيطرية المختصة: الإدارة البيطرية المسؤولة عن الحجر البيطري. المحجر: كل مبنى أو حظيرة تعزل فيه الحيوانات للمراقبة البيطرية بغرض الفحص للتحقق من خلوها من الأمراض الوبائية دون السماح لها بالاختلاط بحيوانات أخرى بطريقة مباشرة أو غير مباشرة عند وصولها للبلاد أو المكان المخصص لحجر الحيوانات ومنتجاتها. المرض الوبائي: هو أي من الأمراض الوبائية والمعدية المصنفة في القائمتين (أ، ب) حسب تصنيف المكتب الدولي للأوبئة (OIE) وما يطرأ عليها من تعديلات. الإرسالية الحيوانية والعابرة: كل ما يرد إلى البلاد أو يصدر منها أو يعبر أراضيها من الحيوانات بأنواعها أو منتجاتها أو مخلفاتها يسري عليها أحكام هذا النظام. الشهادة المعتمدة (الموثقة): يقصد بها الشهادة الصادرة من أي جهة حكومية وإذا كانت من دولة خارج دول المجلس فيتم توثيقها من سفارة الدولة أو أي من سفارات الدول الأعضاء أو ممثليها أو من ينوب عنها. الدولة: تعني أية دولة من دول مجلس التعاون لدول الخليج العربية. الدول الأعضاء: دول مجلس التعاون لدول الخليج العربية.",
+"en": "Definitions. Animal: every animal, fish and birds included, whether for eating, breeding, use, ornament or otherwise. Animal products: fresh, dried, chilled and frozen meat, meat meal and fish meal, fresh, dried and concentrated milk and its products, eggs for eating, hatching or science, semen, embryos and animal gelatine. Animal wastes: dung, fresh and dried blood, horns, hooves, hair, wool, fur, hides, skins, feathers, animal manure, bones, guts, stomachs and remains used in manure. Animal feed: processed or unprocessed feedstuffs containing meat, poultry or fish, their products or wastes, used for feeding animals. Animal biological preparations: vaccines, sera, viruses and live, attenuated or killed microbes for diagnosing, researching, treating and preventing animal diseases. Quarantine: any building or pen where animals are isolated under veterinary observation on arrival, to establish they are free of epidemic disease. Epidemic disease: any epidemic or infectious disease on the OIE's lists A and B. Attested certificate: a certificate from a government body; from a country outside the GCC, attested by that country's embassy or the embassy of a member state. Member states: the GCC states."
+}
+},
+{
+"id": "2",
+"marker": "المادة (2)",
+"text": {
+"ar": "يخضع استيراد وتصدير جميع أنواع الحيوانات ومنتجاتها ومخلفاتها وأعلافها من المكونات الحيوانية والمستحضرات البيولوجية الحيوانية ومهماتها من وإلى الدول الأعضاء لأحكام هذا النظام، ويحق للوزير المختص تنظيم عمليات الاستيراد والتصدير وتحديد منافذ دخول وخروج الحيوانات حسبما هو معتمد في الدولة التي يوجد بها محاجر بيطرية، ويحق للوزير المختص إضافة منافذ أخرى وفقاً للمصلحة العامة.",
+"en": "The import and export of every kind of animal, its products and wastes, feed with animal ingredients, animal biological preparations and their equipment, to and from the member states, are subject to this law. The minister organises imports and exports and sets the entry and exit points that have veterinary quarantines."
+}
+},
+{
+"id": "3",
+"marker": "المادة (3)",
+"text": {
+"ar": "على كل من يرغب في استيراد أو تصدير حيوانات أو منتجات أو مخلفات حيوانية أو مستحضرات بيولوجية من وإلى الدول الأعضاء أن يتقدم بطلب إلى الوزارة المعنية للحصول على الترخيص اللازم من الجهة البيطرية المختصة.",
+"en": "Anyone who wishes to import or export animals, animal products or wastes, or biological preparations must apply to the ministry for the licence of the competent veterinary authority."
+}
+},
+{
+"id": "4",
+"marker": "المادة (4)",
+"text": {
+"ar": "أ- تحجز في المحاجر البيطرية الإرساليات الحيوانية ومنتجاتها ومستخرجاتها ومخلفاتها والمستحضرات البيولوجية من أجل مراقبتها وإجراء الاختبارات اللازمة عليها قبل دخولها. ب- يمنع إدخال الإرساليات الحيوانية والأعلاف الحيوانية والمستحضرات البيولوجية الحيوانية والمهمات إلى الدول الأعضاء من خارجها إلا عن طريق المداخل المعتمدة والتي يوجد بها محاجر بيطرية، وللجهة البيطرية المختصة أن تصرح عند اللزوم بإدخال الحيوانات المستوردة من كل أو بعض هذه الموانئ والمداخل ووضعها في المحاجر البيطرية للمدة التي تحددها، ويمنع إدخال الحيوانات التي تأتي ماشية إلى البلاد سواء كان ذلك لغرض الذبح أو الرعي أو التربية قبل فحصها من قبل الطبيب المشرف وتقرير ما يجب اتخاذه بشأنها.",
+"en": "(a) Animal consignments, their products, extracts and wastes, and biological preparations are held in the veterinary quarantines to be observed and given the necessary tests before they enter. (b) They enter only through approved entry points that have veterinary quarantines; animals arriving on foot enter only once the supervising veterinarian has examined them."
+}
+},
+{
+"id": "5",
+"marker": "المادة (5)",
+"text": {
+"ar": "يجب أن تصحب الإرساليات الحيوانية الواردة من خارج الدول الأعضاء من الحيوانات أو منتجاتها أو مخلفاتها والأعلاف الحيوانية بغرض الاستهلاك أو التصنيع أو غير ذلك بالمستندات التالية: أ- شهادة صحية بيطرية رسمية من البلد المصدر سارية المفعول وتوضح العلامات المميزة ومنشأها وأنه قد جرى فحصها قبل شحنها مباشرة وأنها خالية من الأمراض الوبائية والمعدية التي تحددها الجهة البيطرية المختصة وأن تكون الشهادة موقعة ومختومة بالخاتم الرسمي ومعتمدة. ب- تقرير من ربان السفينة أو قائد الطائرة المسؤول عن وسيلة النقل بشأن وجود نفوق بين الحيوانات المستوردة أثناء السفر وبأنها لم تخالط أية حيوانات أخرى مصابة بأحد الأمراض الوبائية والمعدية كما لم تنزل أو تمر خلال سفرها بمناطق موبوءة، وتقديم المستندات إلى مندوب الحجر البيطري فور وصول الإرسالية وقبل تفريغها. ج- شهادة منشأ معتمدة من سفارة الدولة إن وجدت أو أي من سفارات الدول الأعضاء. د- بالنسبة للحوم الواردة من خارج الدول الإسلامية يرفق بها شهادة معتمدة تبين أن الذبح تم على الطريقة الإسلامية كما توضح تاريخ الذبح وتاريخ انتهاء الصلاحية. هـ- شهادة خلو من المواد المشعة صادرة من البلد المصدر المشتبه بوجود تسرب إشعاعي فيه، تكون سارية المفعول ومعتمدة. ويحق للجهة البيطرية المختصة أن تصادر وتتلف أي إرسالية يظهر عند فحصها أن بها أي تغيرات يخشى أن تسبب ضرراً لصحة الإنسان.",
+"en": "Animal consignments from outside the member states (animals, their products or wastes, and animal feed, for consumption, manufacture or otherwise) must come with: (a) a valid official veterinary health certificate from the exporting country, giving the identifying marks and origin, that they were examined immediately before shipment and are free of the epidemic and infectious diseases the competent veterinary authority sets, signed, stamped and attested; (b) a report from the ship's master or the aircraft's captain on any deaths among the animals during the voyage, that they did not mix with diseased animals and did not land in or pass through infected areas, handed to the veterinary quarantine's representative as soon as the consignment arrives and before it is unloaded; (c) a certificate of origin attested by the embassy; (d) for meat from outside Islamic countries, an attested certificate that the slaughter was Islamic, with the slaughter and expiry dates; (e) a valid, attested certificate of freedom from radioactive material, from an exporting country suspected of a radiation leak. The authority may seize and destroy any consignment found changed in a way that may harm human health."
+}
+},
+{
+"id": "6",
+"marker": "المادة (6)",
+"text": {
+"ar": "يمنع دخول أي حيوان إلى الدولة من أي دولة خارج الدول الأعضاء يوجد فيه أحد الأمراض الوبائية أو مروره أو اختلاطه بحيوانات بلد يوجد فيه أحد الأمراض الوبائية.",
+"en": "No animal enters from a country outside the member states where an epidemic disease exists, or that passed through or mixed with animals of such a country."
+}
+},
+{
+"id": "7",
+"marker": "المادة (7)",
+"text": {
+"ar": "يمنع دخول أي حيوان إلى الدولة من خارج الدول الأعضاء إذا ظهر بعد الكشف عليه عند وصوله أحد موانئ البلاد أو مطاراته أو أي نقطة على الحدود بأنه مصاب بأحد الأمراض الوبائية، ويكلف المستورد بإعادة الحيوان أو الحيوانات المصابة إلى الجهة التي وصلت منها على نفقته الخاصة، وفي حالة وجود حيوانات نافقة بمرض معدٍ فيجب أن تحرق وتدفن حسب الطرق الصحية المتبعة. وعلى الدولة المعنية أن تقوم بإخطار الأمانة العامة لمجلس التعاون بالإرساليات المرفوضة فوراً لإبلاغها بقية الدول الأعضاء.",
+"en": "An animal from outside the member states found on examination at arrival to have an epidemic disease does not enter: the importer returns it at its own cost; animals dead of an infectious disease are burned and buried."
+}
+},
+{
+"id": "8",
+"marker": "المادة (8)",
+"text": {
+"ar": "الحيوانات التي يشتبه في إصابتها بمرض وبائي أو معدٍ يحتفظ بها بالمحجر البيطري مدة لا تقل عن فترة الحضانة للمرض الوبائي المشتبه في إصابتها به لإجراء الاختبارات اللازمة لفحص المرض، ومن ثم التعامل وفقاً للشروط الصحية التي يقررها الطبيب البيطري.",
+"en": "Animals suspected of an epidemic or infectious disease are kept in the veterinary quarantine for at least the disease's incubation period, for the tests that establish it."
+}
+},
+{
+"id": "16",
+"marker": "المادة (16)",
+"text": {
+"ar": "يسمح بإدخال أي من المنتجات الحيوانية التالية إلى الدول الأعضاء: أ- السائل المنوي الذي يستعمل في التلقيح الاصطناعي والأجنة. ب- بيض الدواجن للتفريخ. إذا كانت مصحوبة بشهادة منشأ وشهادة بيطرية معتمدة تثبت أنها منتجة من حيوانات خالية من الأمراض أو من أية عيوب وراثية على أن يتم أخذ عينات لإجراء الاختبارات اللازمة.",
+"en": "Semen for artificial insemination, embryos and poultry eggs for hatching enter with a certificate of origin and an attested veterinary certificate that they come from animals free of disease and genetic defects, and samples are taken for the necessary tests."
+}
+},
+{
+"id": "17",
+"marker": "المادة (17)",
+"text": {
+"ar": "إذا تبين بعد إجراء الاختبارات اللازمة أن أياً مما ذكر في المادة (16) مصاب بأي مرض وبائي فيكلف المستورد بإعادة تصديرها أو إتلافها على نفقته الخاصة.",
+"en": "If the tests find any of these infected with an epidemic disease, the importer re-exports or destroys it at its own cost."
+}
+},
+{
+"id": "18",
+"marker": "المادة (18)",
+"text": {
+"ar": "للجهة البيطرية المختصة حجز أي حيوان داخل الدولة إذا كان به مرض أو يشتبه بأنه يحمل مرضاً من الأمراض الوبائية ويطبق عليه نظام الحجر الداخلي، وبالنسبة للمنتجات أو المستخرجات الحيوانية فإنها تطهر وتعقم إذا كان ذلك ممكناً وإلا تتلف.",
+"en": "The authority may hold any diseased or suspect animal; animal products or extracts are disinfected and sterilised where possible, otherwise destroyed."
+}
+},
+{
+"id": "22",
+"marker": "المادة (22)",
+"text": {
+"ar": "يجب أن يصحب إرسالية الأعلاف الحيوانية شهادة صحية بيطرية صادرة من الدولة المصدرة تثبت خلوها من جميع الأمراض الوبائية والمعدية ومن السموم خاصة الفطرية ومن المواد المحرمة مثل الدم المسفوح ولحم الخنزير.",
+"en": "A consignment of animal feed must come with a veterinary health certificate from the exporting country that it is free of every epidemic and infectious disease, of toxins, mycotoxins above all, and of forbidden matter such as shed blood and pork."
+}
+}
+]
+}

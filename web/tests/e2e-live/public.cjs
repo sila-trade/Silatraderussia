@@ -1,0 +1,123 @@
+// What no other suite opened (the gap audit of 7 November): every page of the public site, in English, Arabic and
+// Russian, on a laptop and on a phone, with no page error, no failed request and nothing past the screen's edge; a new
+// password set from the sign-in page's link, by e-mail; and an officer asking to join customs from a head's link,
+// confirmed by e-mail, approved by the head, then signing in. On the demo scenario.
+//   BASE=http://localhost:8080 node tests/e2e-live/public.cjs
+const { chromium } = require("playwright");
+const { keycloak, layoutProblems } = require("./lib.cjs");
+const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2026";
+const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/platform/ebl/", "/platform/security/", "/platform/shipment-files/",
+  "/solutions/banks/", "/solutions/brokers/", "/solutions/exporters/", "/solutions/government/", "/solutions/importers/", "/solutions/logistics/",
+  "/privacy/", "/terms/", "/ebl-rulebook/", "/verify/", "/login/", "/register/", "/forgot-password/"];
+
+(async () => {
+  const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); return c; };
+  const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "demo", password: PW }) });
+  ok(reset.ok, "the server is back to the demo scenario");
+  const browser = await chromium.launch();
+  const mailTo = async (to) => {
+    for (let i = 0; i < 40; i++) {
+      const m = (await (await fetch(`${B}/api/test/mail?to=${encodeURIComponent(to)}`)).json())?.payload;
+      const url = m?.data?.url ?? m?.rendered?.text?.match(/https?:\/\/\S+/)?.[0];
+      if (url) return url.replace(/^https?:\/\/[^/]+/, B);
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    return undefined;
+  };
+  const page = async (lang, viewport = { width: 1360, height: 900 }) => {
+    const c = await browser.newContext({ viewport });
+    await c.addInitScript((l) => localStorage.setItem("lang", l), lang);
+    const p = await c.newPage();
+    p.errs = [];
+    p.on("pageerror", (e) => p.errs.push(`page: ${e.message.slice(0, 160)}`));
+    // (nobody is signed in on the public site: the page's check of who is answers 401, and the browser logs it)
+    p.on("console", (m) => { if (m.type() === "error" && !/status of 401/.test(m.text())) p.errs.push(`console: ${m.text().slice(0, 160)}`); });
+    p.on("response", (r) => { if (r.url().startsWith(B) && r.status() >= 400 && !/\/api\/(auth\/me|state)\b/.test(r.url())) p.errs.push(`${r.status()} ${r.url().replace(B, "")}`); });
+    return p;
+  };
+
+  // ---- every public page, each language, laptop and phone
+  for (const [lang, viewport] of [["en", { width: 1360, height: 900 }], ["ar", { width: 390, height: 844 }], ["ru", { width: 390, height: 844 }], ["ar", { width: 1360, height: 900 }]]) {
+    const p = await page(lang, viewport);
+    const bad = [];
+    for (const path of PUBLIC) {
+      p.errs = [];
+      const r = await p.goto(`${B}${path}`); await p.waitForTimeout(700);
+      const heading = (await p.locator("h1").first().innerText().catch(() => "")).trim();
+      const layout = await layoutProblems(p);
+      const dir = await p.evaluate(() => document.documentElement.dir);
+      if (r?.status() !== 200 || !heading || p.errs.length || layout.length || (lang === "ar") !== (dir === "rtl")) bad.push(`${path}: ${r?.status()} ${heading ? "" : "no heading "}${dir} ${[...p.errs, ...layout].slice(0, 2).join("; ")}`);
+    }
+    ok(!bad.length, `the public site in ${lang} on a ${viewport.width < 500 ? "phone" : "laptop"}: every page loads with its heading, no error, nothing past the edge${bad.length ? ` (${bad.slice(0, 4).join(" | ")})` : ""}`);
+    await p.context().close();
+  }
+
+  // ---- a new password, from the sign-in page's link
+  {
+    const p = await page("en");
+    await p.goto(`${B}/login/`); await p.waitForTimeout(800);
+    const forgot = p.getByRole("link", { name: /Forgot|new password/i }).first();
+    ok(await forgot.count() > 0, "the sign-in page links to setting a new password");
+    await p.goto(`${B}/forgot-password/`); await p.waitForTimeout(600);
+    await p.fill("#email", "yousef@gulfhorizon.com.kw");
+    await p.getByRole("button", { name: /Send the link/ }).click(); await p.waitForTimeout(1200);
+    ok(/Check your e-mail/.test(await p.locator("main").innerText()), "asking for the link says to check the e-mail, whoever asks");
+    const link = await mailTo("yousef@gulfhorizon.com.kw");
+    ok(/\/reset-password\/\?token=/.test(link ?? ""), "Sila e-mails a link to set a new password");
+    await p.goto(link); await p.waitForTimeout(800);
+    await p.fill("#password", "harbour-lantern-2026-k"); await p.fill("#again", "harbour-lantern-2026-x");
+    await p.getByRole("button", { name: /^Save/ }).click(); await p.waitForTimeout(600);
+    ok(/The two passwords are different/.test(await p.locator("main").innerText()), "two different passwords are caught on the page");
+    await p.fill("#again", "harbour-lantern-2026-k");
+    await p.getByRole("button", { name: /^Save/ }).click(); await p.waitForTimeout(1500);
+    ok(/Password changed/.test(await p.locator("main").innerText()), "the new password is set");
+    const again = await page("en");
+    await again.goto(`${B}/login/`); await keycloak(again, "yousef@gulfhorizon.com.kw", "harbour-lantern-2026-k");
+    await again.waitForURL(/\/trade\/$/, { timeout: 20000 }).catch(() => {});
+    ok(/\/trade\/$/.test(again.url()), "and signs Yousef in to his workspace");
+    const used = await page("en");
+    await used.goto(link); await used.waitForTimeout(800);
+    await used.fill("#password", "quay-cedar-2026-w"); await used.fill("#again", "quay-cedar-2026-w");
+    await used.getByRole("button", { name: /^Save/ }).click(); await used.waitForTimeout(1200);
+    ok(!/Password changed/.test(await used.locator("main").innerText()), "the link works once");
+    ok(!p.errs.filter((e) => !/^4\d\d /.test(e)).length && !again.errs.length, `no page errors ${[...p.errs, ...again.errs].slice(0, 3).join(" | ")}`);
+    for (const x of [p, again, used]) await x.context().close();
+  }
+
+  // ---- an officer asks to join customs from a head's link
+  {
+    const head = await page("en");
+    await head.goto(`${B}/login/`); await keycloak(head, "f.alrashidi@customs.gov.kw", PW);
+    await head.waitForURL(/\/customs\//, { timeout: 20000 }); await head.waitForTimeout(800);
+    await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
+    await head.getByRole("button", { name: "Make the link" }).click(); await head.waitForTimeout(1500);
+    const url = (await (await head.request.get(`${B}/api/customs/join-link`)).json()).url?.replace(/^https?:\/\/[^/]+/, B);
+    ok(/\/join\/\?t=/.test(url ?? ""), "the head makes a link for colleagues to ask to join");
+    const officer = await page("en");
+    await officer.goto(url); await officer.waitForTimeout(1200);
+    const joinText = await officer.locator("main").innerText();
+    ok(/Ask to join .+ on Sila/.test(joinText) && !/^On Sila\./m.test(joinText), "the colleague opens it: asking to join customs on Sila, in one heading");
+    await officer.fill("#name", "Salem Al-Harbi"); await officer.fill("#email", "s.alharbi@customs.gov.kw"); await officer.fill("#title", "Officer · inspection");
+    await officer.getByRole("button", { name: "Send the ask" }).click(); await officer.waitForTimeout(1500);
+    ok(/Check your e-mail/.test(await officer.locator("main").innerText()), "and is asked to confirm the address");
+    const confirm = await mailTo("s.alharbi@customs.gov.kw");
+    await officer.goto(confirm); await officer.waitForTimeout(1500);
+    ok(/Your ask is sent/.test(await officer.locator("main").innerText()), "the address confirmed, the ask waits for a head");
+    await head.reload(); await head.waitForTimeout(1500);
+    const row = head.locator("li").filter({ hasText: "Salem Al-Harbi" });
+    ok(await row.count() > 0, "the head sees the ask");
+    await row.getByRole("button", { name: "Approve" }).click(); await head.waitForTimeout(2000);
+    const invite = await mailTo("s.alharbi@customs.gov.kw");
+    ok(!!invite && invite !== confirm, "approved, Sila e-mails the officer to set the sign-in");
+    await officer.goto(invite); await officer.waitForTimeout(1200);
+    await officer.fill("#password", "salem-harbi-pass-2026"); await officer.fill("#again", "salem-harbi-pass-2026");
+    await officer.getByRole("button", { name: /^Accept$/ }).click();
+    await keycloak(officer, "s.alharbi@customs.gov.kw", "salem-harbi-pass-2026");
+    await officer.waitForURL(/\/customs\//, { timeout: 20000 }).catch(() => {});
+    ok(/\/customs\//.test(officer.url()), "and the officer signs in to customs");
+    ok(!head.errs.length && !officer.errs.filter((e) => !/^4\d\d /.test(e)).length, `no page errors ${[...head.errs, ...officer.errs].slice(0, 3).join(" | ")}`);
+  }
+
+  console.log(out.join("\n"));
+  await browser.close();
+})().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });

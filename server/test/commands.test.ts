@@ -1,0 +1,284 @@
+import { createHash } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Pool } from "pg";
+import { COMMANDS, type CommandName, noteWork } from "@core/actions";
+import { setEnv } from "@core/env";
+import { canReturn, leftFile, type Actor } from "@core/policy";
+import type { State, Ws } from "@core/types";
+import { execute, parseArgs, type Caller } from "../src/core/execute";
+import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { loadScenario } from "../src/core/fixtures";
+import { checkLedger } from "../src/ledger/check";
+import { freshDb } from "./db";
+import { byId, dbState } from "./state";
+
+// Every command, run two ways from the same state: on the slice the server loads from the database, and on the whole
+// state in memory as the browser runs it. With the same clock and identifiers, both must end in exactly the same
+// state (docs/adr/0003): a slice that misses something a rule reads shows up here.
+
+const AT = "2026-10-01T09:00:00.000Z";
+let pool: Pool, close: () => Promise<void>;
+let world: State;
+let n = 0, run = 0;
+let nextRef: string | undefined;
+const fixed = Date.parse(AT) + 3 * 3_600_000;
+
+function deterministic() {
+  setEnv({
+    now: () => fixed,
+    id: (p) => `${p}-T${run}X${(n++).toString(36).toUpperCase()}`,
+    token: () => `tok-${run}x${(n++).toString(36)}`,
+    digest: (s) => createHash("sha256").update(s).digest("hex"),
+    fileRef: () => { const r = nextRef; nextRef = undefined; return r; },
+    begin: () => { n = 0; },
+    // (every command, the agencies' own acts among them: built for when they act on Sila; agencies and what follows the
+    // filing are off in the MVP, on here to test them)
+    agenciesAct: true, agencies: true, afterFiling: true,
+  });
+}
+
+beforeAll(async () => {
+  ({ pool, close } = await freshDb());
+  installServerEnv();
+  loadTariffFile(tariffPath());
+  world = await loadScenario(pool, "demo", { at: AT });
+  deterministic();
+});
+afterAll(async () => { await close(); });
+
+const seat = (ws: Ws, org: string, person: string): Caller => ({ kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "test", ws, actor: { org, person } });
+const link = (shipment: string, org: string, person: string): Caller => ({ kind: "link", requestId: `REQ-${org}`, shipment, actor: { org, person } });
+
+let key = 0;
+async function both(caller: Caller, name: string, args: unknown[]) {
+  const parsed = parseArgs(name, args, caller);
+  // the next file number, so the in-memory run numbers a new file as the database will
+  if (name === "createShipment") {
+    const { rows } = await pool.query<{ last_value: number; is_called: boolean }>("select last_value, is_called from file_seq");
+    const yy = Number(new Intl.DateTimeFormat("en-GB", { year: "2-digit", timeZone: "Asia/Kuwait" }).format(new Date()));
+    nextRef = `SF-${yy}-${String(rows[0].is_called ? rows[0].last_value + 1 : rows[0].last_value).padStart(5, "0")}`;
+  }
+  run++;
+  const memory = structuredClone(world);
+  n = 0;
+  const ref = nextRef;
+  const expected = (COMMANDS[parsed.name] as (st: State, a: Actor | null, ...r: unknown[]) => unknown)(memory, caller.actor, ...parsed.args);
+  // (and, as the server does after a person's command, who works the file it named: execute.ts)
+  if (caller.kind === "seat") noteWork(memory, caller.actor, [parsed.args[0], expected]);
+  nextRef = ref;
+  const out = await execute(pool, caller, parsed.name as CommandName, parsed.args, `k${key++}`);
+  const after = await dbState(pool);
+  expect(out.result ?? null).toEqual(JSON.parse(JSON.stringify(expected ?? null)));
+  const a = byId(after), m = JSON.parse(JSON.stringify(byId(memory)));
+  for (const k of Object.keys(m)) expect([k, a[k]]).toEqual([k, m[k]]);
+  world = memory;
+  return out;
+}
+
+const CASES: [string, Caller, string, unknown[]][] = [
+  // (the packing list before the invoice: an invoice giving each line's packages and weights stands for one still to send,
+  // Customs Instruction 43/2024)
+  ["supplier submits the packing list", link("SF-26-0412", "ningbo", "p-chen"), "submitDocument", ["SF-26-0412", "PL", { name: "pl.pdf", size: 80_000 }, null, null, { number: "NB-PL-26-0091", packages: 320, grossKg: 3860, netKg: 3360,
+    lines: [{ desc: { en: "LED lamps 9 W", ar: "مصابيح LED 9 واط" }, hs: "", qty: 12000, unit: "pcs", unitPrice: 0, value: 0, packages: 120, grossKg: 1140, netKg: 960, origin: "" },
+      { desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "", qty: 800, unit: "pcs", unitPrice: 0, value: 0, packages: 200, grossKg: 2720, netKg: 2400, origin: "" }] }]],
+  ["supplier submits the invoice on its link, with its lines", link("SF-26-0412", "ningbo", "p-chen"), "submitDocument", ["SF-26-0412", "INV", { name: "invoice.pdf", size: 120_000 }, null, null, {
+    number: "NB-INV-26-0091", date: "2026-10-01T06:00:00.000Z", currency: "USD", incoterm: "FOB Ningbo",
+    lines: [
+      { desc: { en: "LED lamps 9 W", ar: "مصابيح LED 9 واط" }, hs: "853952000001", qty: 12000, unit: "pcs", unitPrice: 0.62, value: 7440, netKg: 960, grossKg: 1140, packages: 120, origin: "CN", model: "EB-A60-9W" },
+      { desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "940542000000", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" },
+    ] }]],
+  ["the supplier adds a note to the file", link("SF-26-0412", "ningbo", "p-chen"), "addDocument", ["SF-26-0412", "NOTE", null, { number: "NB-NOTE-26-1" }]],
+  ["importer reminds the supplier", seat("trade", "gulf", "p-fatima"), "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]]],
+  ["importer moves the dates", seat("trade", "gulf", "p-fatima"), "updateDates", ["SF-26-0412", "2026-10-06T06:00:00.000Z", "2026-10-26T06:00:00.000Z"]],
+  ["importer shares a file with customs", seat("trade", "sahara", "p-hamad"), "setShared", ["SF-26-0409", true]],
+  ["importer opens a new file", seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", locode: "CNNBO", post: "shuwaikh", etd: "2026-10-10T06:00:00.000Z", eta: "2026-11-02T06:00:00.000Z", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], value: 18000, share: true, payment: "open" }]],
+  ["importer opens a file before the goods are booked: no dates, no port of loading", seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], share: false, payment: "open" }]],
+  // by sea and not paid in advance the bill is an eBL, issued to the supplier's order: it registers from its link first
+  ["supplier submits its bill of lading, naming the line's agent by e-mail", link("SF-26-0405", "izmir", "p-emre"), "submitDocument", ["SF-26-0405", "BL", { name: "bl.pdf", size: 90_000 }, null, { dates: { etd: "2026-10-03T06:00:00.000Z", eta: "2026-10-24T06:00:00.000Z" }, agent: { name: "Gulf Maritime", email: "DO@gulfmaritime.com.kw", country: "KW" }, containers: "TCLU1234568" }, { number: "IZM-BL-26-0042", vessel: "MSC Aurora", voyage: "AR241E", consignee: "izmir" }]],
+  ["importer invites a new supplier", seat("trade", "gulf", "p-fatima"), "inviteOrg", ["Tianjin Lamps Co.", "CN", "sales@tianjin-lamps.example", "exporter"]],
+  ["broker confirms the codes", seat("broker", "mirqab", "p-khalid"), "confirmCodes", ["SF-26-0398"]],
+  ["licensed broker approves the declaration", seat("broker", "mirqab", "p-khalid"), "approveDeclaration", ["SF-26-0398"]],
+  // a file that reached the post: its invoice in and sent to customs
+  ["officer opens the pack", seat("customs", "kgac", "p-fahad"), "viewPack", ["SF-26-0418"]],
+  ["officer asks a question", seat("customs", "kgac", "p-fahad"), "askQuestion", ["SF-26-0418", { en: "Send the mill certificate", ar: "أرسلوا شهادة المصنع" }, "INSPECTION"]],
+  ["officer marks a file reviewed", seat("customs", "kgac", "p-fahad"), "markReviewed", ["SF-26-0418"]],
+  ["agency opens a file", seat("agency", "pafn", "p-dana"), "viewAgencyFile", ["SF-26-0389"]],
+  ["agency plans sampling", seat("agency", "pafn", "p-dana"), "planAgency", ["SF-26-0389", "sample", { on: "2026-10-09T06:00:00.000Z", place: { en: "Nuwaiseeb border post", ar: "منفذ النويصيب" } }]],
+  ["Sila records an agency's circular", seat("admin", "sila", "p-mariam"), "publishBan", [{ body: "pafn", ref: "PAFN-M-2026-031", issued: "2026-10-01T09:00:00+03:00", hs: ["0910"], product: { en: "Turmeric", ar: "كركم" }, countries: ["IN"], action: "test", hazard: { en: "Lead chromate", ar: "كرومات الرصاص" } }]],
+  ["supplier confirms what Sila read", seat("trade", "hansa", "p-jonas"), "resolveReview", ["RV-0409-INV", "DE"]],
+  ["Sila verifies a supplier", seat("admin", "sila", "p-mariam"), "decideVerification", ["KYB-0091", true, "Registry extract matches"]],
+  ["supplier adds a bank account with its bank's letter", seat("trade", "siam", "p-somchai"), "addAccount", ["123-4-56789-0", "Kasikornbank, KASITHBK", { name: "letter.pdf", size: 48_000 }]],
+  ["importer messages its broker", seat("trade", "gulf", "p-fatima"), "sendMessage", ["mirqab", { en: "The invoice is in", ar: "وصلت الفاتورة" }, "SF-26-0412"]],
+  ["broker reads it", seat("broker", "mirqab", "p-khalid"), "readMessages", ["gulf", "SF-26-0412"]],
+  ["importer clears its notices", seat("trade", "gulf", "p-fatima"), "markRead", ["trade"]],
+  ["admin adds a colleague", seat("trade", "gulf", "p-fatima"), "addMember", [{ name: "Noor Al-Rashed", email: "noor@gulf.example", title: "Logistics", admin: false }]],
+  ["importer appoints a second broker", seat("trade", "kap", "p-kap"), "appointBroker", ["mirqab", true]],
+  ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-mariam"), "addOrg", [{ kind: "carrier", name: { en: "Gulf Maritime Agencies", ar: "الخليج للوكالات البحرية" }, email: "do@gulfmaritime.com.kw", country: "KW" }]],
+  ["importer uploads its chamber membership", seat("trade", "gulf", "p-fatima"), "addPaper", ["KCCI", { name: "kcci.pdf", size: 40_000, sha256: "a".repeat(64) }, { number: "KCCI-77120", validUntil: "2027-03-31T06:00:00.000Z" }]],
+  ["importer uploads its renewed import licence", seat("trade", "gulf", "p-fatima"), "addPaper", ["IL", { name: "il.pdf", size: 40_000, sha256: "b".repeat(64) }, { number: "IL-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }]],
+  ["Sila adds a rule", seat("admin", "sila", "p-mariam"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "KGAC circular", ar: "تعميم الجمارك" }, note: { en: "Safety data sheet", ar: "صحيفة بيانات السلامة" } }]],
+  ["importer cancels a file", seat("trade", "gulf", "p-fatima"), "cancelShipment", ["SF-26-0418", "Order cancelled by the buyer"]],
+];
+
+describe("commands on a slice match the whole state", () => {
+  for (const [what, caller, name, args] of CASES) it(what, async () => { await both(caller, name, args); });
+  it("a Kuwaiti company the importer asked a document of by e-mail claims its account: the importer's link vouches for it", async () => {
+    // (the server reads the requests sent to the company and who sent them: core/slice.ts requestsTo)
+    await both(seat("trade", "gulf", "p-fatima"), "askDocument", ["SF-26-0412", "OTHER", { name: "Gulf Inspection Co", email: "tests@gulf-inspection.example", country: "KW" }, "Test report"]);
+    const org = Object.values(world.orgs).find((o) => o.email === "tests@gulf-inspection.example")!;
+    const person = Object.values(world.people).find((x) => x.org === org.id)!;
+    await both({ kind: "system", actor: { org: org.id, person: person.id } }, "claimAccount", [org.id, "Rania Al-Sabah"]);
+    const v = world.verifications.find((x) => x.org === org.id && x.state === "pending_review")!;
+    expect(v.evidence.map((e) => e.label.en)).toContain("Vouched for by a Kuwaiti party");
+  });
+  it("a cancelled file customs saw stays: deleting it is refused, it is cancelled already", () => {
+    expect(() => COMMANDS.deleteShipment(structuredClone(world), { org: "gulf", person: "p-fatima" }, "SF-26-0418")).toThrow(expect.objectContaining({ code: "documents_out" }));
+  });
+  it("importer deletes a file opened by mistake, with everything on it, while nothing on it went to anyone", async () => {
+    const opened = await both(seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], share: false, payment: "open" }]);
+    const id = opened.result as string;
+    expect(leftFile(world, world.shipments.find((x) => x.id === id)!)).toBe(false);
+    await both(seat("trade", "gulf", "p-fatima"), "deleteShipment", [id]);
+    expect(world.shipments.some((x) => x.id === id)).toBe(false);
+  });
+  it("a further shipment under a credit on another file: the server reads that file and what it drew, as the browser does", async () => {
+    const imp = seat("trade", "gulf", "p-fatima"), sup = seat("trade", "ningbo", "p-chen");
+    const opening = { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], share: false, payment: "lc", billKind: "swb" };
+    const item = (id: string, t: string) => world.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === t)!;
+    const a = (await both(imp, "createShipment", [opening])).result as string;
+    await both(imp, "submitDocument", [a, item(a, "LC").key, { name: "lc.pdf", size: 1000 }, null, null, { number: "ILC-26-77", currency: "USD", total: 30000, validUntil: "2027-04-30", calls: ["INV", "SWB"] }]);
+    await both(sup, "submitDocument", [a, item(a, "INV").key, { name: "inv-a.pdf", size: 1000 }, null, null, { number: "NB-INV-26-77", currency: "USD", total: 20000, lines: [{ desc: { en: "Wooden office desks", ar: "مكاتب خشبية" }, hs: "940330100000", qty: 2000, unit: "pcs", unitPrice: 10, value: 20000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
+    const b = (await both(imp, "createShipment", [{ ...opening, credit: a }])).result as string;
+    expect(world.shipments.find((x) => x.id === b)?.drawnUnder).toEqual({ file: a, ref: "ILC-26-77" });
+    await both(sup, "submitDocument", [b, item(b, "INV").key, { name: "inv-b.pdf", size: 1000 }, null, null, { number: "NB-INV-26-78", currency: "USD", total: 12000, lines: [{ desc: { en: "Wooden office desks", ar: "مكاتب خشبية" }, hs: "940330100000", qty: 1200, unit: "pcs", unitPrice: 10, value: 12000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
+    expect(world.shipments.find((x) => x.id === b)!.checks.find((c) => c.key === "credit")?.detail.en).toMatch(new RegExp(`USD 20,000 of the credit's USD 30,000 is drawn on ${a}, leaving USD 10,000`));
+  });
+  it("importer releases what the supplier sent to its broker and customs", async () => {
+    const s = world.shipments.find((x) => x.id === "SF-26-0412")!;
+    const docs = s.checklist.filter((i) => i.doc && world.docs[i.doc].submittedBy === "ningbo").map((i) => i.doc!);
+    expect(docs.length).toBeGreaterThan(0);
+    await both(seat("trade", "gulf", "p-fatima"), "releaseDocuments", ["SF-26-0412", ["mirqab", "kgac"], docs]);
+    expect(world.shipments.find((x) => x.id === "SF-26-0412")!.releases?.at(-1)).toMatchObject({ to: ["mirqab", "kgac"], docs });
+  });
+  it("bank set from the seller, of the documents it sees; none of them is refused", async () => {
+    const s = world.shipments.find((x) => x.id === "SF-26-0415")!;
+    const mine = s.checklist.filter((i) => i.doc && world.docs[i.doc].submittedBy === "siam").map((i) => i.doc!);
+    expect(mine.length).toBeGreaterThan(0);
+    await expect(execute(pool, seat("trade", "siam", "p-somchai"), "makeBankSet", ["SF-26-0415", ["not-a-document"]], "set-none")).rejects.toMatchObject({ status: 409, refused: "no_documents" });
+    await both(seat("trade", "siam", "p-somchai"), "makeBankSet", ["SF-26-0415", mine]);
+    const set = world.bankSets!.at(-1)!;
+    expect(set).toMatchObject({ shipment: "SF-26-0415", org: "siam" });
+    expect(set.docs.length > 0 && set.docs.every((d) => mine.includes(d))).toBe(true);
+  });
+  it("importer sends a document back to the supplier", async () => {
+    // (a document the importer may send back, by the rule its button reads: one already back with its sender, the
+    // packing list the checks sent back on SF-26-0412, isn't sent back twice, policy.ts canReturn)
+    const a = { org: "gulf", person: "p-fatima" };
+    const s = world.shipments.find((x) => x.importer === "gulf" && x.checklist.some((i) => canReturn(world, a, x, i)))!;
+    const it = s.checklist.find((i) => canReturn(world, a, s, i))!;
+    await both(seat("trade", "gulf", "p-fatima"), "returnItem", [s.id, it.key, { en: "Weights don't match the invoice", ar: "الأوزان لا تطابق الفاتورة" }]);
+    expect(world.shipments.find((x) => x.id === s.id)!.checklist.find((i) => i.key === it.key)!.state).toBe("needs_correction");
+  });
+  it("parties named by e-mail are found, not made twice", async () => {
+    // a bank the importer shares a file with, named by its e-mail twice
+    const s = world.shipments.find((x) => x.id === "SF-26-0412")!;
+    const [cr, il] = s.checklist.filter((i) => i.doc && i.type !== "MANDATE").map((i) => i.doc!);
+    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Burgan Bank", email: "tf@burgan.example", country: "KW" }, [cr], []]);
+    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Burgan", email: "TF@burgan.example", country: "KW" }, [il], []]);
+    const { rows } = await pool.query<{ n: number }>("select count(*)::int as n from orgs where lower(email) = 'tf@burgan.example'");
+    expect(rows[0].n).toBe(1);
+    const agent = await pool.query<{ agent: string }>("select data->>'agent' as agent from shipments where id = 'SF-26-0405'");
+    expect(agent.rows[0].agent).toBe("gma");
+  });
+
+  it("a supplier several importers name at the same moment is one company", async () => {
+    // (the server's own clock, identifiers and file numbers: the run's fixed ones would collide)
+    installServerEnv();
+    try {
+      const email = "export@same-moment.example";
+      const out = await Promise.allSettled([seat("trade", "gulf", "p-fatima"), seat("trade", "sahara", "p-hamad")].flatMap((c, i) => [0, 1, 2].map((j) => {
+        const p = parseArgs("inviteOrg", [`Same Moment Trading ${i}${j}`, "CN", j % 2 ? email.toUpperCase() : email, "exporter"], c);
+        return execute(pool, c, p.name, p.args, `same-moment-${i}-${j}`);
+      })));
+      expect(out.filter((x) => x.status === "rejected")).toEqual([]);
+      const { rows } = await pool.query<{ id: string }>("select id from orgs where lower(email) = $1", [email]);
+      expect(rows).toHaveLength(1);
+      expect(new Set(out.map((x) => (x as PromiseFulfilledResult<{ result: unknown }>).value.result))).toEqual(new Set([rows[0].id]));
+    } finally { deterministic(); }
+  });
+  it("files opened at the same moment, each with a new supplier, don't conflict over the importer", async () => {
+    // (each company on a file keeps the others among its partners: added to in place, so the importer's record, which
+    // every one of these files adds to, takes them all)
+    installServerEnv();
+    try {
+      const c = seat("trade", "gulf", "p-fatima");
+      const run = async (name: string, args: unknown[], key: string) => { const p = parseArgs(name, args, c); return execute(pool, c, p.name, p.args, key); };
+      const suppliers: string[] = [];
+      for (let n = 0; n < 30; n++) suppliers.push((await run("inviteOrg", [`Busy Day Supplier ${n}`, "CN", `sales${n}@busy-day.example`, "exporter"], `busy-sup-${n}`)).result as string);
+      const out = await Promise.allSettled(suppliers.map((exporter, n) => run("createShipment", [{ mode: "sea", country: "CN", locode: "CNNBO", post: "shuwaikh", etd: "2026-10-10T06:00:00.000Z", eta: "2026-11-02T06:00:00.000Z",
+        exporter, broker: "mirqab", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], value: 1000 + n, share: true, payment: "open" }], `busy-file-${n}`)));
+      expect(out.filter((x) => x.status === "rejected").map((x) => String((x as PromiseRejectedResult).reason))).toEqual([]);
+      const partners = async (id: string) => (await pool.query<{ p: string[] }>("select array(select jsonb_array_elements_text(coalesce(data->'partners', '[]'::jsonb))) as p from orgs where id = $1", [id])).rows[0].p;
+      const p = await partners("gulf");
+      expect(p).toEqual(expect.arrayContaining(suppliers));
+      expect(new Set(p).size).toBe(p.length);
+      for (const x of suppliers) expect(await partners(x)).toContain("gulf");
+      // and every row is as its latest recorded event left it
+      expect((await checkLedger(pool)).problems.filter((x) => x.kind === "row")).toEqual([]);
+    } finally { deterministic(); }
+  });
+  it("a link can't reach another file", async () => {
+    await expect(execute(pool, link("SF-26-0412", "ningbo", "p-chen"), "updateDates", ["SF-26-0361", "2026-10-06T06:00:00.000Z", "2026-10-26T06:00:00.000Z"], "scope")).rejects.toMatchObject({ code: "outside_the_link" });
+  });
+  it("a file a seat has no part in reads as one that doesn't exist: file numbers can't be probed", async () => {
+    const outsider = seat("trade", "siam", "p-somchai");
+    const args = (id: string) => [id, "2026-10-06T06:00:00.000Z", "2026-10-26T06:00:00.000Z"];
+    await expect(execute(pool, outsider, "updateDates", args("SF-26-0412"), "probe-1")).rejects.toMatchObject({ status: 404, code: "not_found" });
+    await expect(execute(pool, outsider, "updateDates", args("SF-26-9999"), "probe-2")).rejects.toMatchObject({ status: 404, code: "not_found" });
+  });
+
+  it("a file opened without dates waits for them, and goes only to a broker the importer appointed", async () => {
+    const opened = (await dbState(pool)).shipments.find((x) => x.importer === "gulf" && x.incoterm === "CFR Shuwaikh" && !x.etd);
+    expect(opened).toMatchObject({ origin: { country: "CN" } });
+    expect(opened!.eta).toBeUndefined();
+    expect(opened!.origin.place).toBeUndefined();
+    expect(opened!.checklist.filter((i) => i.due === "before_shipping").every((i) => i.dueAt === undefined)).toBe(true);
+    const { rows } = await pool.query<{ eta: string | null }>("select eta from shipments where id = $1", [opened!.id]);
+    expect(rows[0].eta).toBeNull();
+    await expect(execute(pool, seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", broker: "bahar", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], share: false }], "not-appointed"))
+      .rejects.toMatchObject({ code: "refused", message: expect.stringMatching(/Appoint the broker before giving it a file/) });
+  });
+  it("a workspace can't send another's commands", () => {
+    expect(() => parseArgs("approveDeclaration", ["SF-26-0398"], seat("trade", "gulf", "p-fatima"))).toThrow(/not_for_this_workspace/);
+  });
+  it("bad arguments are refused before the rules see them", () => {
+    expect(() => parseArgs("updateDates", ["SF-26-0412", "not a date", 3], seat("trade", "gulf", "p-fatima"))).toThrow(expect.objectContaining({ code: "invalid_arguments" }));
+  });
+  it("an argument left out in the middle arrives as null and still means not given", () => {
+    const p = parseArgs("submitDocument", ["SF-26-0412", "COC", null, "member", null, { number: "X-1" }], seat("trade", "gulf", "p-fatima"));
+    expect(p.args[2]).toBeUndefined();
+    expect(p.args[4]).toBeUndefined();
+    expect(() => parseArgs("suspendOrg", ["dhow", null], seat("admin", "sila", "p-mariam"))).not.toThrow();
+  });
+  it("the same idempotency key answers once", async () => {
+    const c = seat("trade", "gulf", "p-fatima");
+    run++;
+    const first = await execute(pool, c, "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]], "same");
+    const again = await execute(pool, c, "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]], "same");
+    expect(first.replay).toBeUndefined();
+    expect(again.replay).toBe(true);
+  });
+  it("the audit log refuses changes", async () => {
+    await expect(pool.query("update audit set ws = 'x'")).rejects.toThrow(/append-only/);
+  });
+  // (last: it takes the broker off its client's files)
+  it("a broker ends its appointment mid-file: the server reads its client's files not declared, which come back to the client (D260)", async () => {
+    // (the tests above that run through the server alone left the database ahead of the copy in memory)
+    world = await dbState(pool);
+    const m = world.mandates.find((x) => x.importer === "gulf" && x.broker === "mirqab" && x.state === "active")!;
+    const had = world.shipments.filter((s) => s.importer === "gulf" && s.broker === "mirqab" && !s.cancelled && !["filed", "approved", "released"].includes(s.declaration.state)).length;
+    expect(had).toBeGreaterThan(0);
+    await both(seat("broker", "mirqab", "p-khalid"), "endMandate", [m.id]);
+    expect(world.shipments.filter((s) => s.importer === "gulf" && s.broker === "mirqab" && !s.cancelled && !["filed", "approved", "released"].includes(s.declaration.state))).toHaveLength(0);
+  });
+});

@@ -1,0 +1,117 @@
+name: A–Z scenario
+
+# The whole working week through the live product, from an empty database (web/tests/e2e-live/scenario, README.md
+# "The A–Z scenario"): every party set up through Sila's admin or its own sign-up, six files through every function, eBLs
+# with another platform and a line's own system, the exceptions, the government sources and the sandbox. Real outside
+# data (the sanctions lists, UN Comtrade, the Central Bank of Kuwait's rates, the government pages through the sources
+# mirror); everything else made for the run (keys, passwords, the chain). Screenshots, documents and logs are kept as
+# the run's artifact.
+
+# Weekly and on demand (Actions → A–Z scenario → Run workflow): a run takes over an hour of Actions time, so it doesn't
+# run on pushes, and every night ("17 1 * * *") would use about 3,000 minutes a month. GitHub runs the schedule and
+# offers the button from the default branch's copy of this file.
+on:
+  schedule:
+    # Sundays, 04:17 in Kuwait, before the working week
+    - cron: "17 1 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: scenario-${{ github.ref }}
+  cancel-in-progress: true
+
+# the token reads the repository and nothing more
+permissions:
+  contents: read
+
+jobs:
+  scenario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sila
+          POSTGRES_PASSWORD: sila
+          POSTGRES_DB: sila_scenario
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sila" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://sila:sila@127.0.0.1:5432/sila_scenario
+      APP_SECRET: ci-only-secret-ci-only-secret-0123456789abcdef  # secret-scan: test
+      PUBLIC_URL: http://localhost:8080
+      TEST_ROUTES: "true"
+      NODE_ENV: development
+      KEYCLOAK_URL: http://localhost:8180
+      KEYCLOAK_CLIENT_SECRET: sila-test-client-secret-0001  # secret-scan: test
+      KEYCLOAK_ADMIN_CLIENT_SECRET: sila-test-admin-secret-0001  # secret-scan: test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Live web build
+        working-directory: web
+        env:
+          NODE_ENV: production
+        run: npm ci --include=dev && NEXT_PUBLIC_SILA_MODE=live npm run build && mv out out-live
+      - name: A local chain with SilaAnchor (settings to a file, not the log)
+        working-directory: contracts
+        run: |
+          npm ci && npx hardhat build
+          npx hardhat node > ../hardhat-node.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -X POST -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' http://127.0.0.1:8545 && break; sleep 1; done
+          node scripts/local-anchor.mjs http://127.0.0.1:8545 ../anchor.env
+      - name: Keycloak (the realm, its sign-in theme and password rules from infra/keycloak; test secrets only)
+        run: |
+          docker run -d --name keycloak --network host \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=kcadmin -e KC_BOOTSTRAP_ADMIN_PASSWORD=ci-only-kc-admin-0001 \
+            -e SILA_PUBLIC_URL=http://localhost:8080 -e SILA_INTERNAL_URL=http://localhost:8080 -e SILA_KC_SSL_REQUIRED=none \
+            -e SILA_KC_CLIENT_SECRET=sila-test-client-secret-0001 -e SILA_KC_ADMIN_SECRET=sila-test-admin-secret-0001 \
+            -v "$PWD/infra/keycloak/realm-sila.json:/opt/keycloak/data/import/realm-sila.json:ro" \
+            -v "$PWD/infra/keycloak/themes/sila:/opt/keycloak/themes/sila:ro" \
+            -v "$PWD/infra/keycloak/password-blacklists:/opt/keycloak/data/password-blacklists:ro" \
+            quay.io/keycloak/keycloak:26.8.0 start-dev --http-port 8180 --import-realm
+          for i in $(seq 1 150); do curl -sf localhost:8180/realms/sila/.well-known/openid-configuration > /dev/null && break; sleep 1; done
+          curl -sf localhost:8180/realms/sila/.well-known/openid-configuration > /dev/null || { docker logs keycloak 2>&1 | tail -60; exit 1; }
+      - name: Server, with the government sources through the scenario's mirror
+        working-directory: server
+        run: |
+          npm ci
+          PORT=8097 node ../web/tests/e2e-live/scenario/sources-mirror.cjs > ../sources-mirror.log 2>&1 &
+          set -a; . ../anchor.env; set +a
+          # eBLs between platforms: a signing key made for this run only (owner-only file, never printed)
+          npx tsx scripts/dcsa.ts new-key ../dcsa.pem > /dev/null
+          export DCSA_PLATFORM=SILA DCSA_SIGNING_KEY="$(cat ../dcsa.pem)"
+          export SANDBOX=on SCREENING=on BENCHMARKS=on FX_RATES=on REGULATION_WATCH=on REGULATION_MIRROR=http://127.0.0.1:8097
+          WEB_ROOT=../web/out-live npx tsx src/main.ts > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:8080/api/health && break; sleep 1; done
+      - name: The A–Z scenario
+        working-directory: web
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          # a password for this run's accounts only, kept out of the log
+          SCENARIO_PW="Scenario-$(openssl rand -hex 8)-Run"
+          echo "::add-mask::$SCENARIO_PW"
+          SCENARIO_PW="$SCENARIO_PW" SCENARIO_DB="$DATABASE_URL" tests/e2e-live/scenario/run.sh --fresh | tee scenario.log
+          code=${PIPESTATUS[0]}
+          grep "^FAIL\|^ERROR" tests/e2e-live/out/scenario/*.log | head -20 | sed "s/^/::error title=A–Z scenario::/" || true
+          exit $code
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: a-z-scenario
+          path: |
+            web/tests/e2e-live/out/scenario/shots
+            web/tests/e2e-live/out/scenario/docs
+            web/tests/e2e-live/out/scenario/*.log
+            web/tests/e2e-live/out/scenario/coverage.json
+            web/scenario.log
+            server/server.log
+          retention-days: 14
+      - if: failure()
+        run: tail -100 server/server.log; docker logs keycloak 2>&1 | grep -E "WARN|ERROR" | tail -40

@@ -1,0 +1,98 @@
+import type { Mode } from "../types";
+import { onList } from "./lists";
+
+/**
+ * What brings a requirement in. Read on the file's goods lines in Kuwait's tariff (the agencies the tariff names on a
+ * line, its code, its prohibition and conformity marks) and on what the file itself says (the goods' origin, the mode,
+ * the importer's history). Line conditions joined by `all` hold on one and the same line: "agency 2 and a fish code" is
+ * a fish line PAFN releases, not a file with some food and some fish.
+ */
+export type Trigger =
+  | { always: true }
+  /** a line the tariff names one of these agencies on (KGAC's numbers) */
+  | { kgac: number[] }
+  /** a line whose code starts with one of these */
+  | { hs: readonly string[] }
+  /** a line the tariff marks prohibited */
+  | { prohibited: true }
+  /** a line on PAI's conformity list (a KUCAS decree) */
+  | { decree: true }
+  /** the goods' origin: a GCC state, an Arab (GAFTA) state, or neither; non_gcc is any but a GCC state */
+  | { origin: "gcc" | "non_gcc" | "arab" | "other" }
+  /** the goods' country of origin is one of these (ISO 3166 codes): a ban or a measure on named countries */
+  | { country: string[] }
+  /** the instrument is in force, on the day the goods arrive (today while that isn't known), from this Kuwait day (YYYY-MM-DD) */
+  | { from: string }
+  | { mode: Mode[] }
+  /** the importer brings the product in for the first time */
+  | { firstImport: true }
+  | { all: Trigger[] }
+  | { any: Trigger[] }
+  | { not: Trigger };
+
+/** A goods line as a trigger reads it (tariff.ts KwLine has these). */
+export type TariffLine = { code: string; agencies: number[]; prohibited?: number[]; decree?: string };
+/** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Kuwait day the goods
+ * arrive, or today's. */
+export type FileFacts = { originGroup?: "gcc" | "arab" | "other"; origin?: string; mode?: Mode; firstImport?: boolean; on?: string };
+
+/**
+ * Whether a trigger holds for one line of a file: true, false, or undefined while what it reads isn't known (no tariff
+ * line yet, no origin chosen).
+ */
+export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts): boolean | undefined {
+  if ("always" in t) return true;
+  if ("kgac" in t) return line ? line.agencies.some((a) => t.kgac.includes(a)) : undefined;
+  if ("hs" in t) return line ? onList(t.hs, line.code) : undefined;
+  if ("prohibited" in t) return line ? (line.prohibited?.length ?? 0) > 0 : undefined;
+  if ("decree" in t) return line ? line.decree !== undefined : undefined;
+  if ("origin" in t) {
+    const g = file.originGroup;
+    if (!g) return undefined;
+    return t.origin === "non_gcc" ? g !== "gcc" : g === t.origin;
+  }
+  if ("country" in t) return file.origin ? t.country.includes(file.origin) : undefined;
+  if ("from" in t) return file.on ? file.on >= t.from : undefined;
+  if ("mode" in t) return file.mode ? t.mode.includes(file.mode) : undefined;
+  if ("firstImport" in t) return file.firstImport;
+  if ("all" in t) {
+    const v = t.all.map((x) => meets(x, line, file));
+    return v.includes(false) ? false : v.includes(undefined) ? undefined : true;
+  }
+  if ("any" in t) {
+    const v = t.any.map((x) => meets(x, line, file));
+    return v.includes(true) ? true : v.includes(undefined) ? undefined : false;
+  }
+  const v = meets(t.not, line, file);
+  return v === undefined ? undefined : !v;
+}
+
+/** The trigger reads the goods lines (rather than only what the file says). */
+export function readsLines(t: Trigger): boolean {
+  if ("kgac" in t || "hs" in t || "prohibited" in t || "decree" in t) return true;
+  if ("all" in t) return t.all.some(readsLines);
+  if ("any" in t) return t.any.some(readsLines);
+  if ("not" in t) return readsLines(t.not);
+  return false;
+}
+
+/** The lines of a file that bring the requirement in. */
+export const linesMeeting = (t: Trigger, lines: TariffLine[], file: FileFacts) => lines.filter((l) => meets(t, l, file) === true);
+
+/**
+ * Whether a trigger holds for a file. `lines` is the file's goods lines in the tariff, or undefined while a code isn't a
+ * tariff line yet: then a trigger that reads the lines is undefined, and the caller decides on what stands in for them.
+ */
+export function fileMeets(t: Trigger, lines: TariffLine[] | undefined, file: FileFacts): boolean | undefined {
+  if (!readsLines(t)) return meets(t, undefined, file);
+  if (!lines) return meets(t, undefined, file) === false ? false : undefined;
+  return lines.some((l) => meets(t, l, file) === true);
+}
+
+/** The agencies a trigger names (outside a `not`): the bodies whose release brings it in. */
+export function agenciesNamed(t: Trigger): number[] {
+  if ("kgac" in t) return [...t.kgac];
+  if ("all" in t) return [...new Set(t.all.flatMap(agenciesNamed))];
+  if ("any" in t) return [...new Set(t.any.flatMap(agenciesNamed))];
+  return [];
+}

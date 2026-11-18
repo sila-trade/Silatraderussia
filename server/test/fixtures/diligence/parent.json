@@ -1,0 +1,143 @@
+{
+ "meta": {
+  "goldenCopy": {
+   "publishDate": "2026-10-05T16:00:00Z"
+  }
+ },
+ "data": {
+  "type": "lei-records",
+  "id": "5493001KJTIIGC8Y1R12",
+  "attributes": {
+   "lei": "5493001KJTIIGC8Y1R12",
+   "entity": {
+    "legalName": {
+     "name": "MAHAN AIR",
+     "language": "en"
+    },
+    "otherNames": [],
+    "transliteratedOtherNames": [],
+    "legalAddress": {
+     "language": "en",
+     "addressLines": [
+      "Mahan Air Tower"
+     ],
+     "addressNumber": null,
+     "addressNumberWithinBuilding": null,
+     "mailRouting": null,
+     "city": "Tehran",
+     "region": "GB-KEN",
+     "country": "IR",
+     "postalCode": "ME14 5NZ"
+    },
+    "headquartersAddress": {
+     "language": "en",
+     "addressLines": [
+      "Unit L3/12 Vinters Business Park",
+      "New Cut Road"
+     ],
+     "addressNumber": null,
+     "addressNumberWithinBuilding": null,
+     "mailRouting": null,
+     "city": "Maidstone",
+     "region": "GB-KEN",
+     "country": "GB",
+     "postalCode": "ME14 5NZ"
+    },
+    "registeredAt": {
+     "id": "RA000585",
+     "other": null
+    },
+    "registeredAs": "10408185",
+    "jurisdiction": "GB",
+    "category": "GENERAL",
+    "legalForm": {
+     "id": "H0PO",
+     "other": null
+    },
+    "associatedEntity": {
+     "lei": null,
+     "name": null
+    },
+    "status": "ACTIVE",
+    "expiration": {
+     "date": null,
+     "reason": null
+    },
+    "successorEntity": {
+     "lei": null,
+     "name": null
+    },
+    "successorEntities": [],
+    "creationDate": "2016-10-03T00:00:00Z",
+    "subCategory": null,
+    "otherAddresses": [],
+    "eventGroups": []
+   },
+   "registration": {
+    "initialRegistrationDate": "2017-10-17T16:11:33Z",
+    "lastUpdateDate": "2026-08-24T09:10:58Z",
+    "status": "ISSUED",
+    "nextRenewalDate": "2027-07-09T18:59:40Z",
+    "managingLou": "529900T8BM49AURSDO55",
+    "corroborationLevel": "FULLY_CORROBORATED",
+    "validatedAt": {
+     "id": "RA000585",
+     "other": null
+    },
+    "validatedAs": "10408185",
+    "otherValidationAuthorities": []
+   },
+   "bic": null,
+   "mic": null,
+   "ocid": "gb/10408185",
+   "qcc": "QGBF5VVSD0",
+   "gem": null,
+   "spglobal": [
+    "572733745"
+   ],
+   "conformityFlag": "CONFORMING"
+  },
+  "relationships": {
+   "managing-lou": {
+    "links": {
+     "related": "https://api.gleif.org/api/v1/lei-records/89450051ZRDOL9KEWH63/managing-lou"
+    }
+   },
+   "lei-issuer": {
+    "links": {
+     "related": "https://api.gleif.org/api/v1/lei-records/89450051ZRDOL9KEWH63/lei-issuer"
+    }
+   },
+   "field-modifications": {
+    "links": {
+     "related": "https://api.gleif.org/api/v1/lei-records/89450051ZRDOL9KEWH63/field-modifications"
+    }
+   },
+   "direct-parent": {
+    "links": {
+     "reporting-exception": "https://api.gleif.org/api/v1/lei-records/89450051ZRDOL9KEWH63/direct-parent-reporting-exception"
+    }
+   },
+   "ultimate-parent": {
+    "links": {
+     "reporting-exception": "https://api.gleif.org/api/v1/lei-records/89450051ZRDOL9KEWH63/ultimate-parent-reporting-exception"
+    }
+   },
+   "direct-children": {
+    "links": {
+     "relationship-records": "https://api.gleif.org/api/v1/lei-records/89450051ZRDOL9KEWH63/direct-child-relationships",
+     "related": "https://api.gleif.org/api/v1/lei-records/89450051ZRDOL9KEWH63/direct-children"
+    }
+   },
+   "ultimate-children": {
+    "links": {
+     "relationship-records": "https://api.gleif.org/api/v1/lei-records/89450051ZRDOL9KEWH63/ultimate-child-relationships",
+     "related": "https://api.gleif.org/api/v1/lei-records/89450051ZRDOL9KEWH63/ultimate-children"
+    }
+   }
+  },
+  "links": {
+   "self": "https://api.gleif.org/api/v1/lei-records/89450051ZRDOL9KEWH63"
+  }
+ }
+}

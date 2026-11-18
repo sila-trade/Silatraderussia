@@ -1,0 +1,376 @@
+{
+  "info": {
+    "_postman_id": "e284ada4-eb4f-4d4e-a3a0-f5c880de6038",
+    "name": "CargoX EBL APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "43162006"
+  },
+  "item": [
+    {
+      "name": "Send as a copy",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"eblId\": \"1ff56cf3-900f-45c4-b349-ddf6899e2bd2\",\n    \"recipientInbox\": \"c3a34e2b-fc2e-4755-ab7c-8705be84524b\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/integrators/ebl/v1/send-as-a-copy/",
+          "host": ["{{base_url}}api"],
+          "path": ["integrators", "ebl", "v1", "send-as-a-copy", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get signing data (TRANSFER)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"operation\": \"TRANSFER_POSSESSION\",\n    \"eblId\": \"1ff56cf3-900f-45c4-b349-ddf6899e2bd2\",\n    \"ethAddress\": \"0xf2Cc7cFF0588ae4cA23Ae91647485Fe9b0F691C9\",\n    \"recipientInbox\": \"c3a34e2b-fc2e-4755-ab7c-8705be84524b\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/integrators/ebl/v1/signing-data/",
+          "host": ["{{base_url}}api"],
+          "path": ["integrators", "ebl", "v1", "signing-data", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get signing data (REQUEST DELIVERY)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"operation\": \"REQUEST_SURRENDER_FOR_DELIVERY\",\n    \"eblId\": \"1ff56cf3-900f-45c4-b349-ddf6899e2bd2\",\n    \"ethAddress\": \"0xb8587062aB2d70C18Dd4091fc29A792EFB3B70E8\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/integrators/ebl/v1/signing-data/",
+          "host": ["{{base_url}}api"],
+          "path": ["integrators", "ebl", "v1", "signing-data", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get signing data (STP)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"operation\": \"REQUEST_SWITCH_TO_PAPER\",\n    \"eblId\": \"1ff56cf3-900f-45c4-b349-ddf6899e2bd2\",\n    \"ethAddress\": \"0xf2Cc7cFF0588ae4cA23Ae91647485Fe9b0F691C9\",\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/integrators/ebl/v1/signing-data/",
+          "host": ["{{base_url}}api"],
+          "path": ["integrators", "ebl", "v1", "signing-data", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Submit signed data (TRANSFER)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"eblId\": \"1ff56cf3-900f-45c4-b349-ddf6899e2bd2\",\n    \"hash\": \"0x98a2fd2d156075a1dcaed772ef7ef2e160a6f38fc8e905df16181da0000794e2\",\n    \"relayNonce\": 3,\n    \"recipient\": \"0x746F5BB481c0bb3c423293A1D358a869e621dDB1\",\n    \"relayedFor\": \"0xf2Cc7cFF0588ae4cA23Ae91647485Fe9b0F691C9\",\n    \"transactionData\": \"0x179d95c0000000000000000000000000000000001aa703a569524015a2bbb0820aa4aa8c537dacff4b59533d8a05ee5f48e997c058f4b95b89e02ed0a563c7ad37f263030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000855caaf99d4d7280d590650071b6be48d01ae34c000000000000000000000000f2cc7cff0588ae4ca23ae91647485fe9b0f691c9000000000000000000000000855caaf99d4d7280d590650071b6be48d01ae34c\",\n    \"signature\": \"0xa2dcbc4461806ec88cbe9035f3be85f36615aa3c09ea03663c3dd91642cf5e697c89ef5b7528576731165a46167d6cb80c229508a632c7b9a60275a3ab517c091b\",\n    \"operation\": \"TRANSFER_POSSESSION\",\n    \"signedForId\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/integrators/ebl/v1/submit-signed-data/",
+          "host": ["{{base_url}}api"],
+          "path": ["integrators", "ebl", "v1", "submit-signed-data", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Preview ebl",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}api/integrators/ebl/v1/e431347c-20b3-4adb-81a0-8f4f0c274dc7/preview/",
+          "host": ["{{base_url}}api"],
+          "path": [
+            "integrators",
+            "ebl",
+            "v1",
+            "e431347c-20b3-4adb-81a0-8f4f0c274dc7",
+            "preview",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List EBLs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}api/integrators/ebl/v1/list/",
+          "host": ["{{base_url}}api"],
+          "path": ["integrators", "ebl", "v1", "list", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get EBL",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}api/integrators/ebl/v1/1ff56cf3-900f-45c4-b349-ddf6899e2bd2",
+          "host": ["{{base_url}}api"],
+          "path": [
+            "integrators",
+            "ebl",
+            "v1",
+            "1ff56cf3-900f-45c4-b349-ddf6899e2bd2"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Download ebl",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}api/integrators/ebl/v1/e431347c-20b3-4adb-81a0-8f4f0c274dc7/download/",
+          "host": ["{{base_url}}api"],
+          "path": [
+            "integrators",
+            "ebl",
+            "v1",
+            "e431347c-20b3-4adb-81a0-8f4f0c274dc7",
+            "download",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create envelope",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"recipient_id\": \"c3a34e2b-fc2e-4755-ab7c-8705be84524b\",\n    \"company_id\": \"b32d525b-ee3c-4388-af4e-e60664119d8f\",\n    \"pay_to_collect\": false,\n    \"inbox_id\": \"d41a68fb-4781-433b-810a-8d42d95171bb\",\n    \"message\": \"holohlo sdfafdsafds frfrfr\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/v3/integrations/envelopes/standard-envelope/",
+          "host": ["{{base_url}}api"],
+          "path": ["v3", "integrations", "envelopes", "standard-envelope", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Issue envelope",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"envelope_id\": \"f2d298d9-82af-4958-b68b-344a481f6562\",\n    \"signed_documents\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/v3/integrations/envelopes/issue/",
+          "host": ["{{base_url}}api"],
+          "path": ["v3", "integrations", "envelopes", "issue", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Envelope list",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"envelope_id\": \"f2d298d9-82af-4958-b68b-344a481f6562\",\n    \"signed_documents\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/v3/integrations/envelopes/?company_id=b32d525b-ee3c-4388-af4e-e60664119d8f&in_type=sent",
+          "host": ["{{base_url}}api"],
+          "path": ["v3", "integrations", "envelopes", ""],
+          "query": [
+            {
+              "key": "company_id",
+              "value": "b32d525b-ee3c-4388-af4e-e60664119d8f"
+            },
+            {
+              "key": "in_type",
+              "value": "sent"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List rules",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"envelope_id\": \"f2d298d9-82af-4958-b68b-344a481f6562\",\n    \"signed_documents\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/v3/integrations/notifications/rules/?company_id=b32d525b-ee3c-4388-af4e-e60664119d8f",
+          "host": ["{{base_url}}api"],
+          "path": ["v3", "integrations", "notifications", "rules", ""],
+          "query": [
+            {
+              "key": "company_id",
+              "value": "b32d525b-ee3c-4388-af4e-e60664119d8f"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create ebl_update rule",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"My EBL rule\",\n  \"event\": \"ebl_update\",\n  \"for_company_id\": \"b32d525b-ee3c-4388-af4e-e60664119d8f\",\n  \"create_actions\": [\n    {\n      \"type\": \"post_webhook\",\n      \"data\": [\n        \"https://my-custom-webhook-url/\"\n      ],\n      \"headers\": [\n        {\n          \"name\": \"my-key\",\n          \"value\": \"my-value\"\n        }\n      ]\n    }\n  ],\n  \"enabled\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/v3/integrations/notifications/rules/",
+          "host": ["{{base_url}}api"],
+          "path": ["v3", "integrations", "notifications", "rules", ""]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      {
+        "key": "clientSecret",
+        "value": "{{oauth_client_secret}}",
+        "type": "string"
+      },
+      {
+        "key": "clientId",
+        "value": "{{oauth_client_id}}",
+        "type": "string"
+      },
+      {
+        "key": "accessTokenUrl",
+        "value": "{{base_url}}oauth/token/",
+        "type": "string"
+      },
+      {
+        "key": "grant_type",
+        "value": "client_credentials",
+        "type": "string"
+      },
+      {
+        "key": "tokenName",
+        "value": "Bearer",
+        "type": "string"
+      },
+      {
+        "key": "addTokenTo",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "exec": [""]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "exec": [""]
+      }
+    }
+  ]
+}

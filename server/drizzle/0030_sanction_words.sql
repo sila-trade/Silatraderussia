@@ -1,0 +1,1 @@
+ALTER TABLE "sanction_hits" ADD COLUMN "words" jsonb DEFAULT '[]'::jsonb NOT NULL;

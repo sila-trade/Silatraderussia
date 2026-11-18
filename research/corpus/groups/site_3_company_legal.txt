@@ -1,0 +1,14 @@
+site/cargox.io__bug-bounty.md
+site/cargox.io__cargox-in-the-media.md
+site/cargox.io__company.md
+site/cargox.io__contact-sales.md
+site/cargox.io__contact-us.md
+site/cargox.io__general-security-policy.md
+site/cargox.io__legal-compliance-and-standards.md
+site/cargox.io__list-of-subprocessors.md
+site/cargox.io__news.md
+site/cargox.io__page-not-found.md
+site/cargox.io__press-kit.md
+site/cargox.io__privacy-policy.md
+site/cargox.io__standard-contractual-clauses.md
+site/cargox.io__terms-and-conditions.md

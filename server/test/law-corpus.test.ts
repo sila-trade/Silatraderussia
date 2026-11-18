@@ -1,0 +1,206 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { agencyChecks, PLAN_RULES, suggestPath } from "@core/agency";
+import { RULES } from "@core/catalog";
+import { CHECK_LAW } from "@core/check-law";
+import { LIBRARY } from "@core/library";
+import { GROUPS } from "@core/conformity";
+import { originClaim } from "@core/engine";
+import { SHEET } from "@core/guide";
+import { EBL_TERMS_BASIS, PAPER_BASIS, PARTY, titleNext } from "@core/parties";
+import { authorityOf, BODY, BODY_BY_KGAC, citeText, INSTRUMENT, INSTRUMENTS, type Cite } from "@core/law";
+import { meets, readsLines, REQUIREMENTS, type FileFacts, type TariffLine, type Trigger } from "@core/regulation";
+import * as LISTS from "@core/regulation/lists";
+import { seed } from "@core/seed";
+import { spellOut } from "@core/spell";
+import { SOURCES } from "../src/regulation/sources";
+
+// The regulatory corpus holds together (docs/adr/0025): every citation a rule makes names an instrument Sila lists, and
+// where Sila holds its text, an article that text has; every instrument whose text Sila holds has its file and its
+// source in the build; every agency the tariff names is a body Sila knows, with a requirement that brings it in.
+
+const LAW = path.join(__dirname, "../../web/public/law");
+const texts = new Map<string, { provisions: { id: string }[] }>();
+const text = (id: string) => {
+  if (!texts.has(id)) texts.set(id, JSON.parse(fs.readFileSync(path.join(LAW, `${id}.json`), "utf8")));
+  return texts.get(id)!;
+};
+
+/** Every citation inside a value: any object with a `law` naming an instrument. */
+function cites(x: unknown, out: Cite[] = [], seen = new Set<unknown>()): Cite[] {
+  if (!x || typeof x !== "object" || seen.has(x)) return out;
+  seen.add(x);
+  if (Array.isArray(x)) { for (const y of x) cites(y, out, seen); return out; }
+  const o = x as Record<string, unknown>;
+  if (typeof o.law === "string" && Object.keys(o).every((k) => ["law", "art", "item"].includes(k))) out.push(o as Cite);
+  for (const v of Object.values(o)) cites(v, out, seen);
+  return out;
+}
+
+describe("the corpus", () => {
+  const st = seed();
+  const all = [
+    ...cites(REQUIREMENTS), ...cites(PLAN_RULES), ...cites(GROUPS), ...cites(CHECK_LAW),
+    // and what the rules say on the example files
+    ...st.shipments.flatMap((s) => [st.orgs.pafn, st.orgs.pai].filter(Boolean).flatMap((o) => cites([suggestPath(st, s, o), agencyChecks(st, s, o)]))),
+    ...st.shipments.flatMap((s) => cites(originClaim(st, s))),
+    // the eBL's parties, the papers they give and every way its title moves (research/26)
+    ...cites([PARTY, PAPER_BASIS, EBL_TERMS_BASIS]),
+    ...(["lc", "cad", "open"] as const).flatMap((payment) => {
+      const s = { ...st.shipments[0], payment, sellerBank: "qibla", bank: "qibla" };
+      return cites(titleNext(st, s, { form: "to_order", holder: "qibla", steps: [{ kind: "endorsed", by: s.exporter, to: "qibla" }] }));
+    }),
+  ];
+
+  it("finds the rules' citations", () => {
+    expect(all.length).toBeGreaterThan(200);
+  });
+
+  it("every citation names an instrument Sila lists, and an article its text has", () => {
+    const bad: string[] = [];
+    for (const c of all) {
+      const i = INSTRUMENT[c.law];
+      if (!i) { bad.push(`${c.law}: not listed`); continue; }
+      if (i.text === "reference" || !c.art) continue;
+      if (!text(c.law).provisions.some((p) => p.id === c.art)) bad.push(`${citeText([c]).en}: no such article in ${c.law}.json`);
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+
+  it("every instrument whose text Sila holds has its file, with its source and provisions, and is in the build", () => {
+    const built = new Set((JSON.parse(fs.readFileSync(path.join(__dirname, "../../scripts/law/sources.json"), "utf8")) as { id: string }[]).map((x) => x.id));
+    for (const i of INSTRUMENTS.filter((x) => x.text !== "reference")) {
+      expect(built.has(i.id), `${i.id} in scripts/law/sources.json`).toBe(true);
+      const t = text(i.id) as { source?: { url: string; sha256: string }; provisions: { id: string; text: Record<string, string>; blank?: boolean }[] };
+      expect(t.source?.url, i.id).toMatch(/^https:\/\//);
+      expect(t.source?.sha256, i.id).toMatch(/^[0-9a-f]{64}$/);
+      expect(t.provisions.length, i.id).toBeGreaterThan(0);
+      // an article printed as its number alone is marked blank; any other has its text
+      for (const p of t.provisions) expect(p.blank || Object.values(p.text).join("").trim().length > 0, `${i.id} ${p.id}`).toBe(true);
+    }
+    for (const id of built) expect(INSTRUMENT[id], `${id} listed in law.ts`).toBeDefined();
+  });
+
+  it("every agency the tariff names is a body Sila knows, with a requirement that brings it in", () => {
+    const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/kw-tariff.json"), "utf8")) as { lines: unknown[][] };
+    const codes = new Set<number>();
+    for (const l of tariff.lines) for (const a of (l[5] as number[]) ?? []) codes.add(a);
+    expect(codes.size).toBeGreaterThan(20);
+    const missing: string[] = [];
+    for (const n of codes) {
+      const body = BODY_BY_KGAC[n];
+      if (!body || !BODY[body]) { missing.push(`agency ${n}: no body`); continue; }
+      const named = REQUIREMENTS.some((r) => JSON.stringify(r.when).match(new RegExp(`"kgac":\\[[^\\]]*\\b${n}\\b`)));
+      if (!named) missing.push(`agency ${n} (${body}): no requirement`);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("every requirement cites the corpus (a practice rule says where it comes from), says who decides, and reads in both languages", () => {
+    for (const r of REQUIREMENTS) {
+      expect(r.cite.length > 0 || (r.basis === "practice" && !!r.ask?.source), r.id).toBe(true);
+      expect(BODY[r.body], r.id).toBeDefined();
+      expect(r.what.en && r.what.ar, r.id).toBeTruthy();
+    }
+  });
+});
+
+// The registry's connections (docs/build/REGULATORY-GAPS.md, the corpus audit): every code a rule reads is a code of
+// Kuwait's tariff, every rule that reads the goods fires on some of them, each rule is whole (its documents, its
+// lists, its languages), the test groups reach the lines their agency releases, the watcher watches rules that exist,
+// and the guide that explains a document names the law the rules apply.
+const TARIFF = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/kw-tariff.json"), "utf8")) as
+  { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; marked?: Record<string, string[]>; added?: Record<string, string>; corrected?: Record<string, string> };
+const LINES: TariffLine[] = TARIFF.lines.map((l) => ({ code: l[0], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: TARIFF.decrees[l[8]] } : {}) }));
+const under = (p: string) => LINES.filter((l) => l.code.startsWith(p));
+const codesOf = (t: Trigger): string[] => ("hs" in t ? [...t.hs] : "all" in t ? t.all.flatMap(codesOf) : "any" in t ? t.any.flatMap(codesOf) : "not" in t ? codesOf(t.not) : []);
+const arabic = (x?: { ar: string }) => !x || /[\u0600-\u06FF]/.test(x.ar);
+
+describe("the registry's connections", () => {
+  it("every code a list or a requirement names is under a line of Kuwait's tariff", () => {
+    const bad: string[] = [];
+    for (const [name, v] of Object.entries(LISTS)) if (Array.isArray(v)) for (const c of v as string[]) if (!under(c).length) bad.push(`${name}: ${c}`);
+    for (const r of REQUIREMENTS) for (const c of codesOf(r.when)) if (!under(c).length) bad.push(`${r.id}: ${c}`);
+    expect(bad).toEqual([]);
+  });
+
+  it("every requirement that reads the goods fires on some line, from outside the GCC or from a GCC State, by sea, land or air", () => {
+    const files: FileFacts[] = [{ originGroup: "other", mode: "sea", on: "2027-06-01" }, { originGroup: "gcc", mode: "land", on: "2027-06-01" }, { originGroup: "other", mode: "air", firstImport: true, on: "2027-06-01" }];
+    const dead = REQUIREMENTS.filter((r) => readsLines(r.when) && !LINES.some((l) => files.some((f) => meets(r.when, l, f) === true))).map((r) => r.id);
+    expect(dead).toEqual([]);
+  });
+
+  it("each requirement is whole: one id, a document where it asks one, an age limit only on a bar, every text in Arabic too", () => {
+    const ids = REQUIREMENTS.map((r) => r.id);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+    const iids = INSTRUMENTS.map((i) => i.id);
+    expect(iids.filter((id, i) => iids.indexOf(id) !== i)).toEqual([]);
+    for (const r of REQUIREMENTS) {
+      if (r.ask) expect(r.doc, r.id).toBeDefined();
+      // a document that depends on a list Sila can't read (the species, the substance) is not asked of everyone
+      expect(!!(r.onList && r.ask), r.id).toBe(false);
+      if (r.maxAge !== undefined) expect(r.kind, r.id).toBe("prohibition");
+      expect(arabic(r.what) && arabic(r.unmet?.what) && arabic(r.ask?.note) && arabic(r.onList), r.id).toBe(true);
+    }
+  });
+
+  it("a requirement fires only on agencies of its own body's authority (customs' restricted-goods rule aside)", () => {
+    const kgacOf = (t: Trigger): number[] => ("kgac" in t ? t.kgac : "all" in t ? t.all.flatMap(kgacOf) : "any" in t ? t.any.flatMap(kgacOf) : []);
+    const bad = REQUIREMENTS.filter((r) => r.body !== "kgac").flatMap((r) => kgacOf(r.when).filter((n) => !BODY_BY_KGAC[n] || authorityOf(BODY_BY_KGAC[n]) !== authorityOf(r.body)).map((n) => `${r.id}: ${n}`));
+    expect(bad).toEqual([]);
+  });
+
+  it("a superseded instrument is cited only where its note says what of it still applies", () => {
+    for (const c of cites(REQUIREMENTS)) {
+      const i = INSTRUMENT[c.law];
+      if (i?.status === "superseded") expect(i.note?.en, c.law).toMatch(/still/);
+    }
+  });
+
+  it("the test groups' codes are tariff lines, and each reaches lines its agency releases", () => {
+    for (const g of GROUPS) {
+      const nums = Object.entries(BODY_BY_KGAC).filter(([, b]) => authorityOf(b) === g.agency).map(([n]) => Number(n));
+      const lines = g.hs.flatMap(under);
+      for (const c of g.hs) expect(under(c).length, `${g.id}: ${c}`).toBeGreaterThan(0);
+      if (g.hs.length) expect(lines.some((l) => l.agencies.some((a) => nums.includes(a))), g.id).toBe(true);
+    }
+  });
+
+  it("the watcher's sources name rules and requirements that exist", () => {
+    const known = new Set([...RULES.map((r) => r.id), ...REQUIREMENTS.map((r) => r.id)]);
+    expect(SOURCES.flatMap((s) => s.rules.filter((r) => !known.has(r)).map((r) => `${s.id}: ${r}`))).toEqual([]);
+  });
+
+  it("the tariff's own marks name lines it has, and agencies Sila knows", () => {
+    const has = new Set(LINES.map((l) => l.code));
+    for (const k of [...Object.keys(TARIFF.marked ?? {}), ...Object.keys(TARIFF.added ?? {}), ...Object.keys(TARIFF.corrected ?? {})]) expect(has.has(k), k).toBe(true);
+    const unknown = [...new Set(LINES.flatMap((l) => [...l.agencies, ...(l.prohibited ?? [])]))].filter((n) => !BODY_BY_KGAC[n]);
+    expect(unknown).toEqual([]);
+  });
+
+  it("every law the document guide, the library and the checklist name in a citation is in the corpus, at an article its text has", () => {
+    const named = INSTRUMENTS.flatMap((i) => [i.short.en, spellOut(i.short.en)].map((n) => ({ n, id: i.id })));
+    // the instrument a citation names: by its short name, the start of it, or the numbered end of it ("Law 20/2014")
+    const lawOf = (name: string) => [...new Set(named.filter((x) => x.n === name || x.n.startsWith(`${name} `) || (/\d/.test(name) && x.n.endsWith(name))).map((x) => x.id))];
+    const texts: string[] = [];
+    const walk = (x: unknown) => { if (typeof x === "string") texts.push(x); else if (x && typeof x === "object") Object.values(x).forEach(walk); };
+    walk([SHEET, LIBRARY, RULES.map((r) => r.note)]);
+    const bad: string[] = [];
+    let seen = 0;
+    for (const t of texts) for (const m of t.matchAll(/\(([^()]*?(?:Art\.|Arts\.|item)\s[^()]*)\)/g)) {
+      for (const part of m[1].split(";").map((x) => x.trim())) {
+        const at = part.match(/^(.+?),?\s+(?:Arts?\.|items?)\s+([\d.,–\s]+(?:and\s+[\d.]+)?)$/);
+        if (!at) continue;
+        const ids = lawOf(at[1].trim());
+        if (ids.length !== 1) { bad.push(`${part}: ${ids.length ? `names ${ids.join(" or ")}` : "no instrument"}`); continue; }
+        seen++;
+        if (INSTRUMENT[ids[0]].text === "reference") continue;
+        for (const n of at[2].split(/,|and|–/).map((x) => x.trim()).filter(Boolean))
+          if (!text(ids[0]).provisions.some((p) => p.id === n)) bad.push(`${part}: ${ids[0]} has no article ${n}`);
+      }
+    }
+    expect(seen).toBeGreaterThan(10);
+    expect([...new Set(bad)]).toEqual([]);
+  });
+});

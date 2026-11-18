@@ -1,0 +1,145 @@
+{
+ "heading": {
+  "ar": "المستندات المطلوبة (لفتح معاملة) عند وصول الإرسالية. يرجى مراجعة إدارة الأغذية المستوردة قبل الاستيراد لمعرفة مستجدات الاستيراد وقرارات الحظر ورفع الحظر.",
+  "en": "The documents needed to open a transaction when the consignment arrives. Importers are asked to check with the Imported Food Department before importing for the latest import rules and bans."
+ },
+ "provisions": [
+  {
+   "id": "1",
+   "marker": "1.",
+   "text": {
+    "ar": "صورة الفاتورة (Invoice).",
+    "en": "A copy of the invoice."
+   }
+  },
+  {
+   "id": "2",
+   "marker": "2.",
+   "text": {
+    "ar": "صورة شهادة المنشأ (Certificate of Origin).",
+    "en": "A copy of the certificate of origin."
+   }
+  },
+  {
+   "id": "3",
+   "marker": "3.",
+   "text": {
+    "ar": "صورة قائمة الشد (Packing List).",
+    "en": "A copy of the packing list."
+   }
+  },
+  {
+   "id": "4",
+   "marker": "4.",
+   "text": {
+    "ar": "إذن تسليم حاوية.",
+    "en": "The container delivery order."
+   }
+  },
+  {
+   "id": "5",
+   "marker": "5.",
+   "text": {
+    "ar": "صورة من رقم الكمبيوتر / رقم الملف.",
+    "en": "A copy of the importer's computer number (file number) with PAFN."
+   }
+  },
+  {
+   "id": "6",
+   "marker": "6.",
+   "text": {
+    "ar": "نموذج فتح معاملة (إقرار وتعهد) مدون به عنوان المخزن وبيانات الإرسالية وإقرار بعدم التصرف \"إلا بعد الحصول على الإفراج النهائي من قبل الهيئة ويكون موقعاً من قبل الشركة المستوردة\". يوجد نموذج بإدارة الأغذية المستوردة.",
+    "en": "The transaction-opening form (declaration and undertaking), giving the warehouse address and the consignment's details, with an undertaking not to dispose of the goods until PAFN's final release, signed by the importing company. The form is held at the Imported Food Department."
+   }
+  },
+  {
+   "id": "7",
+   "marker": "7.",
+   "text": {
+    "ar": "تقرير معاينة صحية يتضمن بيانات الشركة والإرسالية \"يتم إدخال البيانات بواسطة شركة الطباعة\".",
+    "en": "A health inspection report with the company's and the consignment's details (entered by the typing office)."
+   }
+  },
+  {
+   "id": "8",
+   "marker": "8.",
+   "text": {
+    "ar": "صورة ترخيص صحي للمخزن أو وصل إيجار لمخزن مرخص مع إرفاق صور الترخيص الصحي.",
+    "en": "A copy of the warehouse's health licence, or a lease receipt for a licensed warehouse with copies of its health licence."
+   }
+  },
+  {
+   "id": "9",
+   "marker": "9.",
+   "text": {
+    "ar": "رسوم طابع فئة عشرة دنانير.",
+    "en": "A KD 10 stamp fee."
+   }
+  },
+  {
+   "id": "10",
+   "marker": "10.",
+   "text": {
+    "ar": "صورة عن اعتماد التوقيع من الهيئة العامة للقوى العاملة ساري المفعول.",
+    "en": "A copy of the valid signature authentication from the Public Authority for Manpower."
+   }
+  },
+  {
+   "id": "11",
+   "marker": "11.",
+   "text": {
+    "ar": "شهادة صحية أصلية صادرة ومعتمدة من قبل الجهة الرقابية المختصة ببلد المنشأ.",
+    "en": "An original health certificate issued and approved by the competent regulatory authority of the country of origin."
+   }
+  },
+  {
+   "id": "12",
+   "marker": "12.",
+   "text": {
+    "ar": "شهادة الذبح الحلال أصلية صادرة من جهة معتمدة لدى دولة الكويت ومصدقة من سفارة دولة الكويت ببلد المنشأ (في حالة استيراد اللحوم الحمراء ولحوم الدواجن ومشتقاتها).",
+    "en": "An original halal slaughter certificate from a body Kuwait accredits, attested by Kuwait's embassy in the country of origin (red meat, poultry and their products)."
+   }
+  },
+  {
+   "id": "13",
+   "marker": "13.",
+   "text": {
+    "ar": "شهادة الحلال أصلية صادرة من جهة معتمدة لدى دولة الكويت ومصدقة من سفارة دولة الكويت ببلد المنشأ (في حالة استيراد منتجات لحوم / دواجن أو منتجات غذائية أحد مكوناتها مصدرها حيواني).",
+    "en": "An original halal certificate from a body Kuwait accredits, attested by Kuwait's embassy in the country of origin (meat or poultry products, or food with an ingredient of animal origin)."
+   }
+  },
+  {
+   "id": "14",
+   "marker": "14.",
+   "text": {
+    "ar": "شهادة صحية تفيد بالمعالجة الحرارية لإرساليات لحوم الدواجن المصنعة المستوردة من الدول المصابة بمرض أنفلونزا الطيور.",
+    "en": "A health certificate of heat treatment, for processed poultry meat from countries affected by avian influenza."
+   }
+  },
+  {
+   "id": "15",
+   "marker": "15.",
+   "text": {
+    "ar": "صورة إذن استيراد صادر من قبل الهيئة العامة لشئون الزراعة والثروة السمكية (في حالة استيراد الأسماك والروبيان).",
+    "en": "A copy of the import permit from the Public Authority for Agriculture Affairs and Fish Resources (fish and shrimp)."
+   }
+  },
+  {
+   "id": "16",
+   "marker": "16.",
+   "text": {
+    "ar": "شهادة أصلية صادرة من بلد المنشأ تفيد بخلو المنتج من مادة السودان \"Sudan I\" ومادة البارا ريد \"Para red\" (في حالة استيراد الفلفل الأحمر المطحون).",
+    "en": "An original certificate from the country of origin that the product is free of Sudan I and Para red (ground red pepper)."
+   }
+  },
+  {
+   "id": "17",
+   "marker": "17.",
+   "text": {
+    "ar": "شهادة صادرة من قبل الجهة الرسمية ببلد المنشأ تفيد بالموافقة على تصدير الكافيار.",
+    "en": "A certificate from the official authority of the country of origin approving the export of caviar."
+   }
+  }
+ ],
+ "note": "Transcribed from the IPPC PDF; the PDF's broken Arabic ligatures restored. The English is Sila's translation."
+}

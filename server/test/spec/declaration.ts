@@ -1,0 +1,30 @@
+// The import declaration the broker keys into the customs system, as the GCC unified declaration lays it out
+// (research/24 §3: KGAC's own workflow, the GCC unified guide, a GCC declaration as filled in on the SAD layout). KGAC
+// publishes no field list: its own order is confirmed against a real declaration in the customs system (a broker's
+// screen or printout) before the sheet claims it. The sheet Sila gives the broker must carry each field.
+
+/** The declaration's fields, by part, each as the sheet names it (a pattern on its English label). */
+export const DECLARATION: { part: string; field: string; label: RegExp }[] = [
+  { part: "header", field: "procedure", label: /^Declaration type$/ },
+  { part: "header", field: "customs office", label: /^Customs post$/ },
+  { part: "header", field: "consignee, by its customs code", label: /^Importer's customs code$/ },
+  { part: "header", field: "consignor / exporter", label: /^Exporter$/ },
+  { part: "header", field: "declarant (the broker and its licence)", label: /^Broker licence$/ },
+  { part: "header", field: "country of export (last dispatch)", label: /^Country of export$/ },
+  { part: "header", field: "country of origin", label: /^Country of origin$/ },
+  { part: "header", field: "means of transport (identity)", label: /^(Vessel · voyage|Flight|Truck plate)$/ },
+  { part: "header", field: "mode of transport at the border", label: /^Mode of transport$/ },
+  { part: "header", field: "previous document (the transport document)", label: /^Transport document/ },
+  { part: "header", field: "delivery order (sea and air) or the manifest's pre-clearance (land)", label: /^(Delivery order|Pre-clearance reference)$/ },
+  { part: "header", field: "delivery terms and named place", label: /^Terms of delivery$/ },
+  { part: "header", field: "bank and payment terms", label: /^Terms of payment$/ },
+  { part: "header", field: "invoice currency (and the exchange rate)", label: /^Currency$/ },
+  { part: "goods", field: "number and kind of packages, gross and net weight", label: /^Packages · gross · net$/ },
+  { part: "goods", field: "marks and numbers", label: /^Marks and numbers$/ },
+  { part: "goods", field: "number of items", label: /^Lines$/ },
+  { part: "value", field: "invoice value", label: /^Invoice value$/ },
+  { part: "value", field: "freight to the border", label: /^Freight$/ },
+  { part: "value", field: "insurance to the border", label: /^Insurance$/ },
+  { part: "value", field: "customs value (CIF)", label: /^Customs value \(CIF\)/ },
+  { part: "value", field: "duties calculated", label: /^Duty/ },
+];
