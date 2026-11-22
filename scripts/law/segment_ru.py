@@ -63,15 +63,17 @@ def _points(lines, prefix):
     return out
 
 
-def _articles(lines, prefix=""):
-    """The articles of a part: [(start, id, marker)], in the order the numbering expects."""
+def _articles(lines, prefix="", ranges=None):
+    """The articles of a part: [(start, id, marker)], in the order the numbering expects. `ranges`: the [from, to] runs
+    of a code read in part (its other articles not read), where the numbering jumps from one run to the next."""
     out, last = [], 0
+    within = lambda n: any(a <= n <= b for a, b in ranges or [])
     for i, l in enumerate(lines):
         m = ARTICLE.match(l)
         if not m:
             continue
         n, sub = int(m.group(1)), m.group(2)
-        if sub or 0 < n - last <= 6 or n == last or (n == 1 and last > 1):
+        if sub or 0 < n - last <= 6 or n == last or (n == 1 and last > 1) or (within(n) and n > last):
             last = n
             out.append((i, f"{prefix}{n}-{sub}" if sub else f"{prefix}{n}", l))
     return out
@@ -126,7 +128,7 @@ def _annexes(lines):
     return at
 
 
-def segment_ru(lines, scheme="code"):
+def segment_ru(lines, scheme="code", ranges=None):
     """
     The provisions of a Russian or EAEU text. `scheme`: "code" (a code, a law or a treaty: its articles, then its
     annexes) or "decision" (an EEC, a Customs Union Commission or a government decision: its own points, then each
@@ -139,7 +141,7 @@ def segment_ru(lines, scheme="code"):
     parts = [("", 0, annexes[0][0] if annexes else len(lines))]
     for k, (a, key) in enumerate(annexes):
         parts.append((key, a, annexes[k + 1][0] if k + 1 < len(annexes) else len(lines)))
-    counts = [len(_articles(lines[s:e])) for _, s, e in parts]
+    counts = [len(_articles(lines[s:e], "", ranges)) for _, s, e in parts]
     primary = max(range(len(parts)), key=lambda k: counts[k]) if max(counts) >= 3 else None
     out, used = [], set()
     for k, (key, s, e) in enumerate(parts):
@@ -151,7 +153,7 @@ def segment_ru(lines, scheme="code"):
         prefix = "" if k == primary else ("D" if key == "" else f"A{key}-")
         # (the main text's chapters name themselves: a code's "Глава 15", not the annex that carries the code)
         title = None if k == primary else title
-        arts = _articles(part, prefix) if counts[k] >= 3 or (key == "" and scheme == "code") else []
+        arts = _articles(part, prefix, ranges) if counts[k] >= 3 or (key == "" and scheme == "code") else []
         if arts:
             provs = _cut(part, arts, title)
         else:

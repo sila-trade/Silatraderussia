@@ -70,7 +70,24 @@ def consultant_lines(raw: bytes):
     t = re.sub(r"<br\s*/?>|</p>|</h\d>|</li>|</tr>|</div>|</td>", "\n", h)
     t = html.unescape(re.sub(r"<[^>]+>", "", t)).replace(" ", " ")
     lines = [re.sub(r"[ \t]+", " ", l).strip() for l in t.split("\n") if l.strip()]
-    return [l for l in lines if not l.startswith("КонсультантПлюс:") and not re.fullmatch(r"\(см\. текст в предыдущей редакции\)", l)]
+    # (the article ends where the page offers the whole document: what follows links to the articles beside it)
+    if "Открыть полный текст документа" in lines:
+        lines = lines[:lines.index("Открыть полный текст документа")]
+    out, guide = [], False
+    for l in lines:
+        # the remains of the block's opening tag
+        if l.startswith(("class=", "<")):
+            continue
+        # the publisher's guides to practice and commentary, with the bullet list under each: not the law
+        if re.match(r"(Путеводитель по|Перспективы и риски|Комментарии к статье|Позиции высших судов|Судебная практика)", l):
+            guide = True
+            continue
+        if guide and l.startswith(("- ", "• ")):
+            continue
+        guide = False
+        # a code's article headed with the code's initials ("НК РФ Статья 143. Налогоплательщики"): the article's own heading
+        out.append(re.sub(r"^[А-ЯЁ]{2,5} РФ(?: ч\.\s?\d)?,?\s+(?=Статья\s)", "", l))
+    return [l for l in out if not l.startswith("КонсультантПлюс:") and not re.fullmatch(r"\(см\. текст в предыдущей редакции\)", l)]
 
 
 def fetch_retry(url, cache, tries=8):
@@ -163,7 +180,7 @@ def build(src, cache):
     kind = src["kind"]
     if kind == "consultant":
         lines, sha = consultant_doc(src["url"], cache, src.get("articles"))
-        provs = segment_ru(lines, src.get("scheme", "code"))
+        provs = segment_ru(lines, src.get("scheme", "code"), src.get("articles"))
         return finish(src, provs, sha)
     raw = fetch_retry(src["url"], cache) if kind == "alta" else fetch(src["url"], cache)
     if kind == "manual":
