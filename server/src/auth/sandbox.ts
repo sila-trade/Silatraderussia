@@ -3,6 +3,7 @@ import type { Org, Person } from "@core/types";
 import type { Bi } from "../../../web/src/lib/i18n";
 import type { Config } from "../config";
 
+import { ruOf } from "../../../web/src/lib/i18n";
 // A sandbox (SANDBOX=on): a test deployment. Sila's test bank is on its list of banks, and a tester signed in at one
 // company can act through another party's link, recorded as who was at the keys. Everything else is as in production.
 
@@ -27,5 +28,5 @@ export async function ownSeat(pool: Pool, userId: string, person: string): Promi
 /** "Fatima Al-Sabah (Gulf Horizon) · opened by Mariam Al-Ali (Sila) in the sandbox": who did it, and who was at the keys */
 export const openedBy = (who: Bi, admin: { name: Bi; org: Bi }): Bi => ({
   en: `${who.en} · opened by ${admin.name.en} (${admin.org.en}) in the sandbox`,
-  ar: `${who.ar} · فتحه ${admin.name.ar} (${admin.org.ar}) في بيئة الاختبار`,
+  ar: `${who.ar} · فتحه ${admin.name.ar} (${admin.org.ar}) في بيئة الاختبار`, ru: `${ruOf(who)} · открыто ${ruOf(admin.name)} (${ruOf(admin.org)}) в песочнице`,
 });

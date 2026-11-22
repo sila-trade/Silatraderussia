@@ -13,7 +13,7 @@ import { askedByBank, isRequested, rowDocId } from "./rows";
 import { brokerAskedOn, brokerAwaited, clearanceOf, clearanceRole, openedShipped, orderAnswer } from "./stage";
 import { actsOf, advanceReceivedOf, bankReleaseOf, financingKind, financingOf, presentedOn, releasedToImporter, replacementOf } from "./money";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export type StepKey = "papers" | "order" | "proforma" | "credit" | "advance" | "supplier" | "asked" | "approvals" | "shipping" | "payment" | "arrival" | "declaration";
 export type StepState = "done" | "now" | "upcoming";

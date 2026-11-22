@@ -80,12 +80,12 @@ export function useTx() {
   // dozens of times a second: the gap audit of 7 November)
   // (in Arabic a Latin company name keeps its full stop at its end, as L() keeps it: i18n.ts isolateNames; a broker's
   // request line read ".Brightway Housewares Co., Ltd" on a phone, 7 November)
-  return useCallback((en: string, ar: string) => (lang === "ar" ? isolateNames(tidy(ar)) : tidy(spellOut(en))), [lang]);
+  return useCallback((en: string, ar: string, ru?: string) => (lang === "ar" ? isolateNames(tidy(ar)) : lang === "ru" && ru !== undefined ? tidy(ru) : tidy(spellOut(en))), [lang]);
 }
 /** A sentence the rules core says about a file (its words functions), laid out as useTx lays out its own. */
 export function useSay() {
   const tx = useTx();
-  return useCallback((w: Bi | undefined) => (w ? tx(w.en, w.ar) : ""), [tx]);
+  return useCallback((w: Bi | undefined) => (w ? tx(w.en, w.ar, w.ru) : ""), [tx]);
 }
 
 /**
@@ -127,12 +127,12 @@ export function Journey({ s }: { s: Shipment }) {
   const now = useNow();
   const st = useSila();
   const day = (iso?: string) => (iso ? dateFormat(HOME.locale[lang], { day: "numeric", month: "short", timeZone: HOME.timeZone }).format(new Date(iso)) : "");
-  const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
+  const t = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en);
   // (the stages and their names from the rules core, the walks' reading too: journey.ts)
   const steps = journeySteps(st, s, now).map((x) => ({ label: x.label[lang], when: day(x.at), done: x.done, late: x.late }));
   const cur = steps.findIndex((x) => !x.done);
   return (
-    <ol className="grid grid-cols-4 gap-1.5 sm:gap-2" aria-label={t("Journey", "مسار الشحنة")}>
+    <ol className="grid grid-cols-4 gap-1.5 sm:gap-2" aria-label={t("Journey", "مسار الشحنة", "Маршрут поставки")}>
       {steps.map((x, i) => (
         <li key={i} className="min-w-0">
           <div className={cx("h-1 rounded-full", x.done ? "bg-sea-500" : i === cur ? (x.late ? "bg-warn" : "bg-sea-300") : "bg-line-strong")} />
@@ -220,7 +220,7 @@ export function TrustMark({ org, className }: { org?: Org; className?: string })
 
 /** A party by name, or "You" for the company looking; its verification mark when it isn't verified. */
 function partyName(o: Org | undefined, self: string | undefined, L: (b: Bi) => string, lang: Lang) {
-  return o && o.id === self ? (lang === "ar" ? "أنتم" : "You") : L(o?.short ?? { en: "—", ar: "—" });
+  return o && o.id === self ? (lang === "ar" ? "أنتم" : "You") : L(o?.short ?? { en: "—", ar: "—", ru: "—" });
 }
 /** A party by name that opens its profile (`onParty`), where one is shown. */
 function PartyName({ o, self, onParty }: { o?: Org; self?: string; onParty?: (id: string) => void }) {

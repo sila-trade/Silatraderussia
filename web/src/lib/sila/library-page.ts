@@ -1,5 +1,5 @@
 import { msg, renderBi, fragment } from "./msg";
-import { type Bi, listBi } from "../i18n";
+import { type Bi, listBi, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 import { COUNTRY, DOC } from "./catalog";
 import type { Circular, Circulars, LineReference } from "./kb";
@@ -12,11 +12,11 @@ import { specificDutyWords } from "./watch-words";
 // The library's pages (components/sila/kb.tsx), as data: one tariff line with everything Sila applies to it, and a
 // customs circular's row. The screens lay them out with the search and the tariff's categories, and decide nothing.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 const STAGE: Record<Requirement["stage"], Bi> = {
-  "before-import": b("before importing", "قبل الاستيراد"), "before-shipment": b("before shipping", "قبل الشحن"), "with-documents": b("with the documents", "مع المستندات"),
-  "on-arrival": b("on arrival", "عند الوصول"), "before-release": b("before release", "قبل الإفراج"),
+  "before-import": b("before importing", "قبل الاستيراد", "до ввоза"), "before-shipment": b("before shipping", "قبل الشحن", "до отгрузки"), "with-documents": b("with the documents", "مع المستندات", "вместе с документами"),
+  "on-arrival": b("on arrival", "عند الوصول", "по прибытии"), "before-release": b("before release", "قبل الإفراج", "до выпуска"),
 };
 const bodyOf = (body: string): Bi => (BODY[body as keyof typeof BODY] ? bodyName(body as never) : b(body, body));
 
@@ -27,7 +27,7 @@ const requirementRow = (x: Requirement, conditional: boolean) => {
   return {
     data: { id: x.id, cite: x.cite },
     what: x.what,
-    line: fragment(msg("libraryPage.requirementRow.1", { by: { text: by }, where: { text: where ?? { en: "", ar: "" } }, unmet: { text: unmet ?? { en: "", ar: "" } }, where2: { key: where ? "yes" : "no" }, unmet2: { key: unmet ? "yes" : "no" } })),
+    line: fragment(msg("libraryPage.requirementRow.1", { by: { text: by }, where: { text: where ?? { en: "", ar: "", ru: "" } }, unmet: { text: unmet ?? { en: "", ar: "", ru: "" } }, where2: { key: where ? "yes" : "no" }, unmet2: { key: unmet ? "yes" : "no" } })),
     doc: x.doc && DOC[x.doc] ? (() => { const d = x.ask?.label ?? DOC[x.doc].name; return renderBi(msg("libraryPage.requirementRow.2", { d: { text: d } })); })() : undefined,
     list: x.onList ? renderBi(msg("libraryPage.requirementRow.3", { onList: { text: x.onList } })) : undefined,
   };
@@ -49,38 +49,38 @@ export function lineCard(r: LineReference) {
     name: lineName(line),
     where,
     duty: {
-      label: b("Customs duty", "الرسوم الجمركية"),
+      label: b("Customs duty", "الرسوم الجمركية", "Таможенная пошлина"),
       value: line.rate === null ? specificDutyWords(line.note) : fragment(msg("libraryPage.lineCard.1", { rate: { code: `${line.rate}` } })),
       postponed: r.postponed ? postponedSaid(r.postponed, line.rate) : undefined,
-      note: b("None on goods of GCC origin, nor on goods of Arab origin with their certificate (GAFTA).", "لا رسوم على البضائع ذات المنشأ الخليجي، ولا على ذات المنشأ العربي بشهادتها (منطقة التجارة الحرة العربية الكبرى)."),
+      note: b("None on goods of GCC origin, nor on goods of Arab origin with their certificate (GAFTA).", "لا رسوم على البضائع ذات المنشأ الخليجي، ولا على ذات المنشأ العربي بشهادتها (منطقة التجارة الحرة العربية الكبرى).", "Не взимается с товаров происхождения из ССАГПЗ и с товаров арабского происхождения с сертификатом (GAFTA)."),
     },
-    released: { label: b("Released by", "تُفرج عنه"), value: r.agencies.length ? listBi(r.agencies, { and: false }) : b("Customs alone", "الجمارك وحدها"), conformity: r.conformity },
-    unit: { label: b("Unit", "الوحدة"), value: line.unit },
-    bans: r.bans.length ? { label: b("Import prohibited by", "الاستيراد ممنوع من"), value: listBi(r.bans, { and: false }) } : undefined,
+    released: { label: b("Released by", "تُفرج عنه", "Выпуск разрешает"), value: r.agencies.length ? listBi(r.agencies, { and: false }) : b("Customs alone", "الجمارك وحدها", "Только таможня"), conformity: r.conformity },
+    unit: { label: b("Unit", "الوحدة", "Единица"), value: line.unit },
+    bans: r.bans.length ? { label: b("Import prohibited by", "الاستيراد ممنوع من", "Ввоз запрещен:"), value: listBi(r.bans, { and: false }) } : undefined,
     antiDumping: r.antiDumping.map((m) => ({
       data: { law: m.law },
-      title: b("Anti-dumping duty", "رسم مكافحة الإغراق"),
+      title: b("Anti-dumping duty", "رسم مكافحة الإغراق", "Антидемпинговая пошлина"),
       sub: m.only ? fragment(msg("libraryPage.lineCard.2", { fmtDate: { text: measureSaid(m, fmtDate) }, only: { text: m.only } })) : measureSaid(m, fmtDate),
       origins: Object.entries(m.origins).map(([c, o]) => ({
         data: { country: c, named: o.named },
         name: country(c),
-        annex: o.annex !== undefined ? { line: b("The cooperating companies the instruction's annex lists", "الشركات المتعاونة المذكورة في ملحق التعليمات"), rate: o.annex } : undefined,
-        others: { line: b("Every other producer or exporter", "سائر المنتجين والمصدرين"), rate: o.others },
+        annex: o.annex !== undefined ? { line: b("The cooperating companies the instruction's annex lists", "الشركات المتعاونة المذكورة في ملحق التعليمات", "Сотрудничающие компании, перечисленные в приложении к инструкции"), rate: o.annex } : undefined,
+        others: { line: b("Every other producer or exporter", "سائر المنتجين والمصدرين", "Все прочие производители или экспортеры"), rate: o.others },
       })),
     })),
     requirements: {
-      title: b("What the bodies require", "ما تتطلبه الجهات"), count: reqs.length,
-      sub: b("On this line, with the articles each rests on.", "على هذا البند، مع المواد التي يستند إليها كل متطلب."),
-      empty: reqs.length ? undefined : b("Nothing beyond what every import needs: the invoice, the transport document and the declaration.", "لا شيء غير ما يحتاجه كل استيراد: الفاتورة ومستند النقل والبيان."),
+      title: b("What the bodies require", "ما تتطلبه الجهات", "Что требуют органы"), count: reqs.length,
+      sub: b("On this line, with the articles each rests on.", "على هذا البند، مع المواد التي يستند إليها كل متطلب.", "По этой позиции, со статьями, на которых основано каждое требование."),
+      empty: reqs.length ? undefined : b("Nothing beyond what every import needs: the invoice, the transport document and the declaration.", "لا شيء غير ما يحتاجه كل استيراد: الفاتورة ومستند النقل والبيان.", "Ничего сверх того, что нужно для любого ввоза: инвойс, транспортный документ и декларация."),
       rows: reqs,
     },
     tests: r.groups.length ? {
-      title: b("Tests and certificates", "الفحوص والشهادات"), count: r.groups.length,
+      title: b("Tests and certificates", "الفحوص والشهادات", "Испытания и сертификаты"), count: r.groups.length,
       rows: r.groups.map(({ group: g, accepts }) => ({
         data: { id: g.id, tests: g.tests },
         goods: g.goods, body: bodyOf(g.agency),
         // (in English by semicolons: a proof's own name may hold a comma)
-        accepts: accepts.length ? b(`Accepts: ${accepts.map((x) => x.en).join("; ")}`, `تقبل: ${listBi(accepts, { and: false }).ar}`) : undefined,
+        accepts: accepts.length ? b(`Accepts: ${accepts.map((x) => x.en).join("; ")}`, `تقبل: ${listBi(accepts, { and: false }).ar}`, `Принимает: ${accepts.map((x) => ruOf(x)).join("; ")}`) : undefined,
         note: g.note,
       })),
     } : undefined,
@@ -91,12 +91,12 @@ export type LineCard = ReturnType<typeof lineCard>;
 /** A circular's row (kb.tsx CircularRows): its kind, number, year and date, and its subject unless the list is the
  * subject's own (`titled`). */
 export function circularRow(c: Circular, subjects: Circulars["subjects"], titled: boolean) {
-  const kind = c.kind === "instruction" ? b("Customs instruction", "تعليمات جمركية") : c.kind === "circular" ? b("Customs circular", "تعميم جمركي") : b("Customs document", "مستند جمركي");
+  const kind = c.kind === "instruction" ? b("Customs instruction", "تعليمات جمركية", "Таможенная инструкция") : c.kind === "circular" ? b("Customs circular", "تعميم جمركي", "Таможенный циркуляр") : b("Customs document", "مستند جمركي", "Таможенный документ");
   const subject = titled ? undefined : subjects[c.subject];
   const n = `${c.number}/${c.date.slice(0, 4)}`;
   return {
     data: { url: c.url, law: c.law },
-    line: fragment(msg("libraryPage.circularRow.1", { kind: { text: kind }, n: { code: `${n}` }, date: { date: c.date }, subject: { text: subject ?? { en: "", ar: "" } }, subject2: { key: subject ? "yes" : "no" } })),
+    line: fragment(msg("libraryPage.circularRow.1", { kind: { text: kind }, n: { code: `${n}` }, date: { date: c.date }, subject: { text: subject ?? { en: "", ar: "", ru: "" } }, subject2: { key: subject ? "yes" : "no" } })),
     title: c.title,
   };
 }

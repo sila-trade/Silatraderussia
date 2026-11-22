@@ -5,6 +5,7 @@ import { nameKey } from "./review";
 import type { Bi } from "../i18n";
 import type { Mode, Org, Shipment, State } from "./types";
 
+import { ruOf } from "../i18n";
 // The carrier a file's transport document names, as a company on Sila: the one offered first to issue the delivery
 // order (sailing.tsx AgentPicker). At the port of discharge it is the carrier's agent that issues it, often the line's own
 // office there; the importer knows it from the bill or the arrival notice, and the carrier on the bill comes first (the
@@ -30,9 +31,9 @@ export function carrierNamed(st: Pick<State, "orgs">, named?: string): Org | und
 }
 
 /** The carrier as the agent list offers it: its name, and that it is the carrier the transport document names. */
-export const carrierOptionWords = (o: Org): Bi => ({ en: `${o.short.en} (the carrier)`, ar: `${o.short.ar} (الناقل)` });
+export const carrierOptionWords = (o: Org): Bi => ({ en: `${o.short.en} (the carrier)`, ar: `${o.short.ar} (الناقل)`, ru: `${ruOf(o.short)} (перевозчик)` });
 /** The forwarder on the file as the agent list offers it under its own house bill. */
-export const forwarderOptionWords = (o: Org): Bi => ({ en: `${o.short.en} (issued the house bill)`, ar: `${o.short.ar} (أصدر سند الشحن الفرعي)` });
+export const forwarderOptionWords = (o: Org): Bi => ({ en: `${o.short.en} (issued the house bill)`, ar: `${o.short.ar} (أصدر سند الشحن الفرعي)`, ru: `${ruOf(o.short)} (выпустил домашний коносамент)` });
 
 /**
  * The agents at arrival the delivery order can be asked of, the likeliest first: under a forwarder's house bill the

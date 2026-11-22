@@ -13,7 +13,7 @@ import { fromQuestion } from "./rows";
 // asks, whether it is answered, who takes the file, and the documents the file will need. The form lays the steps out
 // with their fields and decides nothing; the walks and tests read the same.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 /** The transport document as the form has it so far: by sea, the bill the importer chose (a sea waybill is not a bill of lading). */
 /** The transport document by name: a sea waybill, a charter party bill in bulk, a multimodal bill by road, as the file
  * will ask it (catalog.ts docOn); else the mode's own. */
@@ -26,7 +26,7 @@ export const transportDoc = (m: Mode, bill?: string, kind: { bulk?: boolean; mul
   return { en: lowerFirst(n.en), ar: n.ar };
 };
 export type Step = "supplier" | "goods" | "deal" | "transport" | "broker";
-export const STEP_NAME: Record<Step, Bi> = { supplier: b("Supplier", "المورد"), goods: b("Goods", "البضاعة"), deal: b("Deal", "الصفقة"), transport: b("Transport", "النقل"), broker: b("Broker", "المخلّص") };
+export const STEP_NAME: Record<Step, Bi> = { supplier: b("Supplier", "المورد", "Поставщик"), goods: b("Goods", "البضاعة", "Товары"), deal: b("Deal", "الصفقة"), transport: b("Transport", "النقل", "Транспорт"), broker: b("Broker", "المخلّص", "Таможенный представитель") };
 /** The payments a shipment from several suppliers goes under: no credit or collection (one beneficiary, one drawer). */
 export const SEVERAL: string[] = ["open", "advance", "ncv"];
 export const isEmail = (x: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim());
@@ -132,7 +132,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const othersOk = others.every((o) => o.codes.length > 0 && (!!o.origin || originGroup(otherHome(o)) === "other") && tariffLines(o.codes.map((hs) => ({ hs })))?.every((l) => !l.prohibited.length) !== false
     && (o.exporter === "__new" ? !!o.newName.trim() && isEmail(o.newEmail) && !!o.newCountry : !!o.exporter && o.exporter !== f.exporter && others.filter((x) => x.exporter === o.exporter).length === 1));
   const category: Goods = kw ? goodsOf(kw) : "general";
-  const goods: Bi = kw ? goodsName(kw) : { en: "", ar: "" };
+  const goods: Bi = kw ? goodsName(kw) : { en: "", ar: "", ru: "" };
   // where the goods are made: the supplier's country unless the importer says otherwise (a trader re-exporting). A GCC
   // or Arab supplier's country isn't assumed: that origin is a duty-free claim, so the importer states it
   const supplierCountry = f.exporter === "__new" ? f.newCountry : st.orgs[f.exporter]?.country ?? "";
@@ -226,10 +226,10 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     { key: "goods", title: b("For these goods", "لهذه البضاعة"),
       empty: kindKnown ? b("Nothing more for these goods.", "لا تحتاج هذه البضاعة إلى مستند آخر.") : b("Added when you pick the goods.", "تُضاف عند اختيار البضاعة.") },
     mode
-      ? { key: "mode", title: mode === "sea" ? b("By sea", "بحراً") : mode === "air" ? b("By air", "جواً") : b("By road", "براً") }
+      ? { key: "mode", title: mode === "sea" ? b("By sea", "بحراً") : mode === "air" ? b("By air", "جواً", "Воздухом") : b("By road", "براً") }
       : { key: "mode", title: b("Transport documents", "مستندات النقل"), empty: b("Added when you choose how the goods travel.", "تُضاف عند اختيار وسيلة النقل.") },
     { key: "terms", title: wizardWords.terms(incoterm) },
-    { key: "payment", title: payBi ?? b("Payment", "الدفع") },
+    { key: "payment", title: payBi ?? b("Payment", "الدفع", "Оплата") },
   ];
   // everything the supplier's request asks for, the transport document too when the seller ships it
   const fromSupplier = checklist.filter((i) => i.owner === draft.exporter).length;

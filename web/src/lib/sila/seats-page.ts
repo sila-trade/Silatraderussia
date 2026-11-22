@@ -7,13 +7,13 @@ import type { Ws } from "./types";
 // card, the regulators folded beside the companies, and the invitations waiting. The page lays the cards out and opens
 // the one chosen, and decides nothing.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 type SeatIn = { person: string; name: Bi; orgName: Bi; ws: Ws; role?: PartyRole | null; post: string | null };
 
 // what each seat's company is: in the trade workspace its own role (an importer, a supplier, a forwarder, a line, a
 // ship agent, a bank), else the workspace
-const KIND: Record<Ws, Bi> = { trade: b("Trading company", "شركة تجارية"), broker: b("Customs brokerage", "مكتب تخليص جمركي"), customs: b("Customs", "الجمارك"), agency: b("Government agency", "جهة حكومية"), admin: b("Sila", "صلة") };
+const KIND: Record<Ws, Bi> = { trade: b("Trading company", "شركة تجارية", "Торговая компания"), broker: b("Customs brokerage", "مكتب تخليص جمركي", "Таможенный представитель"), customs: b("Customs", "الجمارك", "Таможня"), agency: b("Government agency", "جهة حكومية", "Государственный орган"), admin: b("Sila", "صلة", "Sila") };
 // customs and the agencies: one folder beside the companies, so a list of twenty regulators doesn't bury them
 const regulator = (x: SeatIn) => x.ws === "customs" || x.ws === "agency";
 
@@ -26,7 +26,7 @@ const seatCard = (x: SeatIn, current: string | null, invited: boolean) => {
     // what the company is, the post, and who the person is there (what the company is goes where its name says it
     // already: Sila's own seat is "Sila", D492)
     line: b([kind.en === x.orgName.en ? undefined : kind.en, post?.en, x.name.en].filter(Boolean).join(" · "), [kind.ar === x.orgName.ar ? undefined : kind.ar, post?.ar, x.name.ar].filter(Boolean).join(" · ")),
-    act: invited ? b("Accept the invitation and open", "قبول الدعوة والفتح") : b("Open", "فتح"),
+    act: invited ? b("Accept the invitation and open", "قبول الدعوة والفتح") : b("Open", "فتح", "Открыть"),
     failed: invited ? b("This invitation is no longer valid. Ask for a new one.", "لم تعد هذه الدعوة صالحة. اطلب دعوة جديدة.") : b("It didn't open. Try again.", "تعذّر الفتح. حاول مرة أخرى."),
   };
 };

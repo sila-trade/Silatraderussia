@@ -9,4 +9,4 @@ export const fileTitle = (s: Pick<Shipment, "id">, what: Bi): Bi => ({ en: `${wh
 /** The file, then its goods: "SF-26-0417 · Lamps". */
 export const fileLine = (s: Pick<Shipment, "id" | "goods">): Bi => ({ en: `${s.id} · ${s.goods.en}`, ar: `${s.id} · ${s.goods.ar}` });
 /** The broker's notice that a file is ready to declare: sent by the actions, looked for again by the trace. */
-export const readyTitle = (s: Pick<Shipment, "id">): Bi => fileTitle(s, { en: "Ready to declare", ar: "جاهز للبيان" });
+export const readyTitle = (s: Pick<Shipment, "id">): Bi => fileTitle(s, { en: "Ready to declare", ar: "جاهز للبيان", ru: "Готово к декларированию" });

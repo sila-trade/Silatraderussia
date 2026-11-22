@@ -2,7 +2,7 @@ import { msg, fragment } from "./msg";
 import type { Bi } from "../i18n";
 import type { KybAlert, KybKey, Org, SanctionMatch, State, Verification } from "./types";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 // A foreign company's verification (research/18 §6): checks from what it gave (its registry, its signatory, and the bank
 // account its invoices are paid to where it gave one), each with where it was made, and a sanctions screening every
@@ -20,9 +20,9 @@ export const KYB_KEYS: KybKey[] = ["registry", "signatory", "bank"];
 export const kybKeysOf = (o?: Pick<Org, "kyb">): KybKey[] => (o?.kyb?.given?.iban ? KYB_KEYS : ["registry", "signatory"]);
 
 export const KYB_NAME: Record<KybKey, Bi> = {
-  registry: b("Company registry", "السجل التجاري"),
-  signatory: b("Signatory", "المفوض بالتوقيع"),
-  bank: b("Bank account", "الحساب المصرفي"),
+  registry: b("Company registry", "السجل التجاري", "Реестр компаний"),
+  signatory: b("Signatory", "المفوض بالتوقيع", "Подписант"),
+  bank: b("Bank account", "الحساب المصرفي", "Банковский счет"),
 };
 
 /** What a foreign supplier gave for one check: its registry and number, its signatory, its account. */
@@ -40,19 +40,19 @@ export function kybGiven(o: Org, key: KybKey): Bi {
  */
 export function kybByHand(o: Org, key: KybKey, who: Bi): Bi {
   const given = kybGiven(o, key);
-  const how = key === "registry" ? b("with the registry", "لدى السجل") : key === "signatory" ? b("against the registry extract", "مقابل مستخرج السجل") : b("with the bank", "لدى البنك");
+  const how = key === "registry" ? b("with the registry", "لدى السجل", "по реестру") : key === "signatory" ? b("against the registry extract", "مقابل مستخرج السجل", "по выписке из реестра") : b("with the bank", "لدى البنك", "в банке");
   return fragment(msg("kyb.kybByHand.1", { given: { text: given }, how: { text: how }, who: { text: who } }));
 }
 
 export const ALERT_KIND: Record<KybAlert["kind"], Bi> = {
-  registry: b("Registry change", "تغيير في السجل"),
-  bank: b("New bank account", "حساب مصرفي جديد"),
-  signer: b("New signer", "مفوض جديد بالتوقيع"),
-  sanctions: b("Sanctions screening", "فحص قوائم العقوبات"),
+  registry: b("Registry change", "تغيير في السجل", "Изменение в реестре"),
+  bank: b("New bank account", "حساب مصرفي جديد", "Новый банковский счет"),
+  signer: b("New signer", "مفوض جديد بالتوقيع", "Новый подписант"),
+  sanctions: b("Sanctions screening", "فحص قوائم العقوبات", "Проверка по санкционным спискам"),
 };
 
 /** The lists every company is screened against each morning. */
-export const LISTS = b("UN, EU, US and UK sanctions and restricted-party lists", "قوائم العقوبات والجهات المقيّدة للأمم المتحدة والاتحاد الأوروبي والولايات المتحدة والمملكة المتحدة");
+export const LISTS = b("UN, EU, US and UK sanctions and restricted-party lists", "قوائم العقوبات والجهات المقيّدة للأمم المتحدة والاتحاد الأوروبي والولايات المتحدة والمملكة المتحدة", "Санкционные списки и списки лиц с ограничениями ООН, ЕС, США и Великобритании");
 
 /** Each sanctions list Sila screens against, by name. */
 /** Closer matches first: more words the same, then more words matched, then fewer left over (an order, never a number shown). */
@@ -62,21 +62,21 @@ export const closerMatch = (a: SanctionMatch, b: SanctionMatch) => {
   return same(b) - same(a) || (b.words?.length ?? 0) - (a.words?.length ?? 0) || left(a) - left(b);
 };
 export const SANCTION_LIST: Record<SanctionMatch["list"], Bi> = {
-  un: b("UN Security Council list", "قائمة مجلس الأمن"),
-  eu: b("EU sanctions list", "قائمة عقوبات الاتحاد الأوروبي"),
-  ofac: b("US SDN list", "قائمة SDN الأمريكية"),
-  uk: b("UK Sanctions List", "قائمة العقوبات البريطانية"),
-  us: b("US Consolidated Screening List", "القائمة الأمريكية الموحدة للفحص"),
+  un: b("UN Security Council list", "قائمة مجلس الأمن", "Список Совета Безопасности ООН"),
+  eu: b("EU sanctions list", "قائمة عقوبات الاتحاد الأوروبي", "Санкционный список ЕС"),
+  ofac: b("US SDN list", "قائمة SDN الأمريكية", "Список SDN США"),
+  uk: b("UK Sanctions List", "قائمة العقوبات البريطانية", "Санкционный список Великобритании"),
+  us: b("US Consolidated Screening List", "القائمة الأمريكية الموحدة للفحص", "Сводный проверочный список США"),
 };
 
 /** The US export-control and investment lists on the Consolidated Screening List, by the code Sila keeps for each. */
 const US_LIST: Record<string, Bi> = {
-  EL: b("Entity List", "قائمة الكيانات"),
-  MEU: b("Military End-User List", "قائمة المستخدمين النهائيين العسكريين"),
-  UVL: b("Unverified List", "القائمة غير المتحقق منها"),
-  DPL: b("Denied Persons List", "قائمة الأشخاص المحرومين"),
-  CMIC: b("Chinese Military-Industrial Complex Companies List", "قائمة شركات المجمع الصناعي العسكري الصيني"),
-  SSI: b("Sectoral Sanctions Identifications List", "قائمة العقوبات القطاعية"),
+  EL: b("Entity List", "قائمة الكيانات", "Entity List"),
+  MEU: b("Military End-User List", "قائمة المستخدمين النهائيين العسكريين", "Military End-User List"),
+  UVL: b("Unverified List", "القائمة غير المتحقق منها", "Unverified List"),
+  DPL: b("Denied Persons List", "قائمة الأشخاص المحرومين", "Denied Persons List"),
+  CMIC: b("Chinese Military-Industrial Complex Companies List", "قائمة شركات المجمع الصناعي العسكري الصيني", "Список компаний военно-промышленного комплекса Китая"),
+  SSI: b("Sectoral Sanctions Identifications List", "قائمة العقوبات القطاعية", "Список секторальных санкций (SSI)"),
 };
 
 /**
@@ -123,7 +123,7 @@ export type KybStatus = "verified" | "hold" | "review" | "none" | "refused";
 /** What verifying gives a supplier that nothing requires to verify (engine.ts verifyAsk "offered"). */
 export const verifyOfferWords = b(
   "Optional: once Sila verifies your company, your buyers see your documents as from a verified company.",
-  "اختياري: بعد أن توثّق صلة شركتكم، يرى مشتروكم مستنداتكم صادرة عن شركة موثّقة.");
+  "اختياري: بعد أن توثّق صلة شركتكم، يرى مشتروكم مستنداتكم صادرة عن شركة موثّقة.", "Необязательно: после проверки вашей компании Sila ваши покупатели видят ваши документы как документы проверенной компании.");
 
 export function kybStatus(o?: Org): KybStatus {
   if (!o) return "none";
@@ -137,11 +137,11 @@ export function kybStatus(o?: Org): KybStatus {
 }
 
 export const KYB_STATUS: Record<KybStatus, Bi> = {
-  verified: b("Verified", "موثّقة"),
-  hold: b("Suspended", "معلّقة"),
-  review: b("Being verified", "قيد التوثيق"),
-  none: b("Not verified", "غير موثّقة"),
-  refused: b("Couldn't be verified", "تعذّر توثيقها"),
+  verified: b("Verified", "موثّقة", "Проверена"),
+  hold: b("Suspended", "معلّقة", "Приостановлено"),
+  review: b("Being verified", "قيد التوثيق", "Проверяется"),
+  none: b("Not verified", "غير موثّقة", "Не проверена"),
+  refused: b("Couldn't be verified", "تعذّر توثيقها", "Не удалось проверить"),
 };
 export const kybTone = (s: KybStatus) => (s === "verified" ? "ok" : s === "hold" || s === "refused" ? "bad" : s === "review" ? "warn" : "neutral") as "ok" | "bad" | "warn" | "neutral";
 
@@ -175,9 +175,9 @@ export const monitored = (o: Org) => !!o.kyb;
 
 /** The checks of a foreign company Sila hasn't checked yet (a supplier the importer just added); its account, if it gives one. */
 export const UNCHECKED = (): Record<KybKey, { state: "missing"; source: Bi }> => ({
-  registry: { state: "missing", source: b("Not checked yet", "لم يُتحقق بعد") },
-  signatory: { state: "missing", source: b("Not checked yet", "لم يُتحقق بعد") },
-  bank: { state: "missing", source: b("Not given yet", "لم يُقدَّم بعد") },
+  registry: { state: "missing", source: b("Not checked yet", "لم يُتحقق بعد", "Еще не проверено") },
+  signatory: { state: "missing", source: b("Not checked yet", "لم يُتحقق بعد", "Еще не проверено") },
+  bank: { state: "missing", source: b("Not given yet", "لم يُقدَّم بعد", "Еще не указано") },
 });
 
 /** A company title can go to or come from: verified by Sila, and not suspended. */
@@ -208,9 +208,9 @@ export function turnedDown(st: Pick<State, "verifications">, o: Pick<Org, "id" |
  */
 export function verifyingWords(st: Pick<State, "verifications">, o: Pick<Org, "id" | "verified">): { title: Bi; banner: Bi; why?: Bi[] } {
   const t = turnedDown(st, o);
-  if (!t) return { title: b("Verification pending", "التوثيق قيد المراجعة"), banner: b("Sila is verifying your company. You work on shipments once it is verified.", "تتحقق صلة من شركتكم. تعملون على الشحنات بعد توثيقها.") };
+  if (!t) return { title: b("Verification pending", "التوثيق قيد المراجعة", "Проверка ожидается"), banner: b("Sila is verifying your company. You work on shipments once it is verified.", "تتحقق صلة من شركتكم. تعملون على الشحنات بعد توثيقها.", "Sila проверяет вашу компанию. Вы сможете работать с поставками после проверки.") };
   const why = t.reasons?.length ? t.reasons : t.note?.trim() ? [b(t.note.trim(), t.note.trim())] : undefined;
-  return { title: b("Sila couldn't verify your company", "لم تتمكن صلة من توثيق شركتكم"),
-    banner: b("Sila couldn't verify your company. Upload the corrected paper on its row: Sila checks the company again.", "لم تتمكن صلة من توثيق شركتكم. ارفعوا الورقة المصحّحة في سطرها، فتراجع صلة الشركة مجدداً."),
+  return { title: b("Sila couldn't verify your company", "لم تتمكن صلة من توثيق شركتكم", "Sila не удалось проверить вашу компанию"),
+    banner: b("Sila couldn't verify your company. Upload the corrected paper on its row: Sila checks the company again.", "لم تتمكن صلة من توثيق شركتكم. ارفعوا الورقة المصحّحة في سطرها، فتراجع صلة الشركة مجدداً.", "Sila не удалось проверить вашу компанию. Загрузите исправленный документ в его строке: Sila снова проверит компанию."),
     ...(why ? { why } : {}) };
 }

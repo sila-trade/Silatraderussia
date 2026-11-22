@@ -7,7 +7,7 @@ import { ANIMAL_FEED, ASBESTOS, BARRED_ANIMALS, HAZARDOUS_WASTE, BEES, CAVIAR, C
 import type { Trigger } from "./trigger";
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
-const b = (en: string, ar: string): Bi => ({ en: spellOut(en), ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
 
 // What the law requires of an import, as data (docs/adr/0025, regulation/README.md): the one place Sila's regulatory
 // requirements live. Each requirement says what brings it in (the trigger: the agencies Kuwait's tariff names on a goods
@@ -126,11 +126,11 @@ export const REQUIREMENTS: Requirement[] = [
   R("restricted", "kgac", { any: [{ kgac: Object.keys(BODY_BY_KGAC).map(Number).filter((n) => n !== 99) }] }, "approval", b("Restricted goods enter only with the approval of the competent authority", "لا تدخل البضائع المقيدة إلا بموافقة الجهة المختصة"),
     "before-release", [...ccl("24"), ...tariff], "text", { by: "agency" }),
   R("prohibited", "kgac", { prohibited: true }, "prohibition", b("Goods the tariff marks as prohibited are not admitted", "لا تُقبل البضائع التي يحظرها التعريف الجمركي"), "before-import", [...ccl("24"), ...tariff], "list",
-    { unmet: { what: b("Not admitted", "لا تُقبل"), cite: ccl("24") } }),
+    { unmet: { what: b("Not admitted", "لا تُقبل", "Не допускается"), cite: ccl("24") } }),
   R("gcc-origin", "kgac", { origin: "gcc" }, "origin", b("Goods of national origin of a GCC State are exempt from duty. A manufactured product counts as national when the value added in the GCC is at least 40% of its final value and GCC citizens own at least 51% of the producing plant, and it comes with a certificate of origin authenticated by the producing State's competent government agency", "تُعفى منتجات دول المجلس الوطنية من الرسوم، ويُعد المنتج المصنع وطنياً إذا لم تقل القيمة المضافة في دول المجلس عن 40% من قيمته النهائية ولم تقل حصة مواطني دول المجلس في ملكية المصنع المنتج عن 51%، وكان مصحوباً بشهادة منشأ مصدقة من الجهة الحكومية المختصة في الدولة المنتجة"),
     "with-documents", [...cite("gcc-uea-1981", "1", "2", "3"), ...ccl("25")], "text", { doc: "COO", by: "exporter", unmet: { what: b("The goods pay the common external tariff's duty", "تخضع البضاعة للرسوم الجمركية للتعرفة الموحدة"), cite: tariff } }),
   R("boycott", "kgac", { country: ["IL"] }, "prohibition", b("Goods of Israeli origin may not be imported into Kuwait", "لا يجوز استيراد بضائع منشؤها إسرائيل إلى الكويت"), "before-import", cite("kw-law-21-1964"), "secondary",
-    { unmet: { what: b("Not admitted", "لا تُقبل"), cite: cite("kw-law-21-1964") } }),
+    { unmet: { what: b("Not admitted", "لا تُقبل", "Не допускается"), cite: cite("kw-law-21-1964") } }),
   R("free-zone", "kgac", { origin: "gcc" }, "origin", b("Goods taken out of a free zone are treated as foreign goods, even when made there", "تعامل البضائع الخارجة من المناطق الحرة معاملة البضائع الأجنبية، ولو صنعت فيها"), "with-documents", ccl("85", "88"), "text"),
 
   // ---------------------------------------------------------------- imported food (PAFN, KGAC agency 2)
@@ -199,7 +199,7 @@ export const REQUIREMENTS: Requirement[] = [
   R("vet-quarantine", "paaf-animal", VET_GOODS, "inspection", b("Held in the veterinary quarantine to be observed and given the necessary tests before entering, for the period PAAF sets on the import permit; an animal found diseased on examination is returned at the importer's cost, a suspect one kept for the disease's incubation period", "تُحجز في المحاجر البيطرية لمراقبتها وإجراء الاختبارات اللازمة قبل دخولها للمدة التي تحددها الهيئة على إذن الاستيراد؛ ويُعاد الحيوان المصاب على نفقة المستورد، ويُحتفظ بالمشتبه بإصابته مدة حضانة المرض"),
     "on-arrival", [...vet("4", "7", "8"), ...vetReg("7", "9")], "text", { by: "agency" }),
   R("vet-barred", "paaf-animal", { all: [{ kgac: [24] }, { hs: BARRED_ANIMALS }] }, "prohibition", b("Endangered wild animals, wild carnivores dangerous to human life (lions, leopards, tigers, wolves, bears, crocodiles and the like), venomous and constricting reptiles, and wild primates may be imported only by licensed scientific and research bodies, zoos, scientific exhibitions and circuses, with PAAF's approval", "لا يجوز استيراد الحيوانات البرية المهددة بالانقراض، والحيوانات البرية المفترسة التي تشكل خطراً على حياة الإنسان (كالأسود والفهود والنمور والذئاب والدببة والتماسيح وما شابهها)، والزواحف السامة والعاصرة، والرئيسات البرية، إلا للجهات العلمية والبحثية وحدائق الحيوان والمعارض العلمية والسيرك المرخصة، بعد موافقة الهيئة"),
-    "before-import", vetReg("4"), "text", { unmet: { what: b("Not admitted", "لا تُقبل"), cite: vetReg("4") } }),
+    "before-import", vetReg("4"), "text", { unmet: { what: b("Not admitted", "لا تُقبل", "Не допускается"), cite: vetReg("4") } }),
   R("paaf-animal-welfare", "paaf-animal", { all: [{ kgac: [24] }, { hs: ["01"] }] }, "inspection", b("Live animals transported under the GCC animal welfare rules", "نقل الحيوانات الحية وفق أحكام نظام الرفق بالحيوان الخليجي"), "on-arrival", cite("gcc-animal-welfare"), "text", { by: "carrier" }),
   // the agricultural quarantine: plants, plant products and articles that can harbour pests (Law 19/2009)
   release("paaf-plant", [26], b("Agricultural quarantine release: no consignment of plants or plant products enters without an import permit and the exporting country's phytosanitary certificate", "إفراج الحجر الزراعي: لا تدخل أي شحنة من النباتات أو منتجاتها إلا بموجب ترخيص استيراد وشهادة صحة نباتية من بلد التصدير"), agri("15"), "text"),
@@ -214,7 +214,7 @@ export const REQUIREMENTS: Requirement[] = [
   R("plant-bees-permit", "paaf-plant", { all: [{ kgac: [26] }, { hs: BEES }] }, "licence", b("PAAF's licence to import the bees", "ترخيص الهيئة باستيراد النحل"), "before-shipment", [...agri("15"), ...vet("3")], "text", { doc: "PAAF", by: "importer",
     ask: { rule: "G-PAAF", owner: "importer", due: "before_shipping", goods: ["agri"], issuer: "paaf", note: b("PAAF's licence to import the bees, before they ship", "ترخيص الهيئة العامة للزراعة باستيراد النحل، قبل شحنه") } }),
   R("plant-soil", "paaf-plant", { all: [{ kgac: [26] }, { hs: [...SOIL, ...NATURAL_FERTILISERS] }] }, "prohibition", b("Sand, soil and organic fertilisers may not enter untreated and unsterilised", "يحظر دخول الرمل أو التربة أو الأسمدة العضوية غير المعالجة وغير المعقمة"), "before-import", agri("20"), "text",
-    { unmet: { what: b("Not admitted", "لا تُقبل"), cite: agri("20") } }),
+    { unmet: { what: b("Not admitted", "لا تُقبل", "Не допускается"), cite: agri("20") } }),
   R("plant-inspection", "paaf-plant", { kgac: [26] }, "inspection", b("Declared and inspected at the point of entry; goods that carry a pest or fall short of the law are treated, returned or destroyed at the importer's cost", "يُفصح عنها وتُفتَّش في نقطة الدخول؛ وما يحمل آفة أو لا يستوفي متطلبات القانون يُعالَج أو يُعاد أو يُعدَم على نفقة المستورد"),
     "on-arrival", agri("17", "18"), "text", { by: "agency" }),
   // pesticides PAAF releases (Law 21/2009)
@@ -272,7 +272,7 @@ export const REQUIREMENTS: Requirement[] = [
   release("epa-ozone", [31], b("EPA's approval to import substances under the ozone agreement, their mixtures or recycled alternatives, and the devices that contain or work with them", "موافقة الهيئة على استيراد المواد الخاضعة للاتفاقية الدولية للمواد المستنفدة للأوزون ومخاليطها وبدائلها المعاد تدويرها، والأجهزة المحتوية عليها أو العاملة بها"), epa("58", "59", "62"), "text"),
   release("epa-waste", [32], b("EPA's approval; hazardous waste may not be imported at all, nor nuclear waste", "موافقة الهيئة؛ ويحظر استيراد النفايات الخطرة والنفايات النووية حظراً تاماً"), epa("25", "27"), "text"),
   R("epa-hazardous-waste", "epa-waste", { hs: HAZARDOUS_WASTE }, "prohibition", b("Hazardous waste may not be imported at all: waste that is highly toxic, corrosive, flammable or explosive, or a danger to health or the environment. The Environment Public Authority decides whether the consignment is", "يحظر استيراد النفايات الخطرة حظراً تاماً: النفايات شديدة السمية أو المسببة للتآكل أو القابلة للاشتعال أو الانفجار، أو التي تشكل خطراً على الصحة أو البيئة. وتقرر الهيئة العامة للبيئة ما إذا كانت الإرسالية منها"),
-    "before-import", epa("1", "27"), "text", { unmet: { what: b("Not admitted", "لا تُقبل"), cite: epa("27") } }),
+    "before-import", epa("1", "27"), "text", { unmet: { what: b("Not admitted", "لا تُقبل", "Не допускается"), cite: epa("27") } }),
   R("epa-approval", "epa", { kgac: [30, 31, 32] }, "approval", b("The Environment Public Authority's approval before the goods are imported: chemicals, ozone-depleting substances and the devices that contain them, and wastes", "موافقة الهيئة العامة للبيئة قبل الاستيراد: للمواد الكيميائية، والمواد المستنفدة للأوزون والأجهزة المحتوية عليها، والنفايات"),
     "before-import", epa("21", "23", "27", "58", "59", "62"), "text", { doc: "CHEM", by: "importer",
       ask: { rule: "G-CHEM", owner: "importer", due: "before_declaration", goods: ["chemicals"], issuer: "epa", note: b("The Environment Public Authority's approval for the chemicals, ozone-depleting substances or the devices that contain them, or the wastes", "موافقة الهيئة العامة للبيئة على المواد الكيميائية أو المواد المستنفدة للأوزون أو الأجهزة المحتوية عليها أو النفايات") } }),
@@ -288,12 +288,12 @@ export const REQUIREMENTS: Requirement[] = [
     "before-import", cite("kgac-instr-69-2022"), "text", { by: "importer" }),
   // trade in the species CITES lists, and their parts and products (the Environment Protection Law, Art. 101)
   R("epa-cites", "epa", { hs: IVORY }, "prohibition", b("Trade in endangered species of wild organisms, any part of them or their products, as CITES lists them, is banned, except where the competent authorities license it and the Environment Public Authority approves it for scientific or treatment purposes, zoos or exhibitions", "يحظر الاتجار في الأنواع المهددة بالانقراض من الكائنات الفطرية أو أي جزء منها أو منتجاتها وفقاً لاتفاقية سايتس، إلا في الحالات التي ترخصها الجهات المختصة وتوافق عليها الهيئة للأغراض العلمية أو العلاجية أو لحدائق الحيوان والمعارض"),
-    "before-import", [...epa("101"), ...cite("cites-1973")], "text", { onList: b("The species the CITES appendices list", "الأنواع المدرجة في ملاحق اتفاقية سايتس"), unmet: { what: b("Not admitted", "لا تُقبل"), cite: epa("101") } }),
+    "before-import", [...epa("101"), ...cite("cites-1973")], "text", { onList: b("The species the CITES appendices list", "الأنواع المدرجة في ملاحق اتفاقية سايتس"), unmet: { what: b("Not admitted", "لا تُقبل", "Не допускается"), cite: epa("101") } }),
   R("cites-ivory", "paaf", { hs: IVORY }, "document", b("CITES permits or certificates for ivory of the species the convention lists, from the CITES authority of the exporting country", "تصاريح أو شهادات سايتس للعاج من الأنواع المدرجة بالاتفاقية، من سلطة سايتس في البلد المصدر"), "with-documents", cite("cites-1973"), "secondary",
     { doc: "CITES", by: "exporter", onList: b("The species the CITES appendices list", "الأنواع المدرجة في ملاحق اتفاقية سايتس") }),
   // the safety data sheet: the Environment Public Authority's chemical release asks for a current one, approved, with the
   // invoice, the bill of lading and the import licence (its own published procedure, under Law 42/2014 Arts. 22–23)
-  R("sds", "epa-chem", { kgac: [30, 32] }, "document", b("A safety data sheet for each chemical product", "صحيفة بيانات السلامة لكل منتج كيميائي"), "with-documents", cite("epa-chem-release"), "service", { doc: "SDS", by: "exporter",
+  R("sds", "epa-chem", { kgac: [30, 32] }, "document", b("A safety data sheet for each chemical product", "صحيفة بيانات السلامة لكل منتج كيميائي", "Паспорт безопасности на каждый химический продукт"), "with-documents", cite("epa-chem-release"), "service", { doc: "SDS", by: "exporter",
     ask: { rule: "G-SDS", owner: "exporter", due: "before_shipping", goods: ["chemicals"], source: b("The Environment Public Authority's customs release of chemicals asks for a current, approved safety data sheet, with the invoice, the bill of lading and the import licence", "يطلب الإفراج الجمركي عن المواد الكيميائية لدى الهيئة العامة للبيئة صحيفة بيانات سلامة حديثة ومعتمدة، مع الفاتورة وسند الشحن وترخيص الاستيراد"),
       note: b("Safety data sheet for each product", "صحيفة بيانات السلامة لكل منتج") } }),
 
@@ -356,7 +356,7 @@ export const REQUIREMENTS: Requirement[] = [
   release("other", [99], b("Another government agency's approval, as the tariff marks it", "موافقة جهة حكومية أخرى كما يحددها التعريف الجمركي"), [], "list"),
   R("exhausts", "moci", { hs: ["870892"] }, "prohibition", b("Modified sports exhaust systems may not be imported", "يحظر استيراد أنظمة العوادم الرياضية المعدلة"), "before-import", cite("moci-76-2022", "1"), "text"),
   R("asbestos", "moci", { hs: ASBESTOS }, "prohibition", b("Asbestos materials, and the pipes, sheets and every other product made with asbestos, may not be imported", "يحظر استيراد مواد الأسبستوس وأنابيبه وألواحه وسائر المنتجات المصنوعة منه"), "before-import", cite("kw-decree-26-1995", "2", "annex"), "text",
-    { unmet: { what: b("Not admitted", "لا تُقبل"), cite: cite("kw-decree-26-1995", "2") } }),
+    { unmet: { what: b("Not admitted", "لا تُقبل", "Не допускается"), cite: cite("kw-decree-26-1995", "2") } }),
   R("vehicle-age", "moci", { hs: VEHICLES }, "prohibition", b("Vehicles more than ten years past their year of manufacture may not be imported. The Minister may waive it in the public interest; the resolution exempts, once, the vehicles Kuwaiti students and employees abroad owned there, and exempts vehicles equipped for people with disabilities, private cars registered in Kuwait and brought back, the vehicles of diplomats and international organisations, and historic and rare vehicles", "يحظر استيراد المركبات التي مضى على سنة صنعها أكثر من عشر سنوات. وللوزير التجاوز عن ذلك وفقاً لمقتضيات المصلحة العامة، ويستثني القرار لمرة واحدة مركبات الطلبة المبتعثين والموظفين الكويتيين العاملين في الخارج التي امتلكوها أثناء دراستهم أو عملهم، ويستثني المركبات المجهزة لذوي الاحتياجات الخاصة، والسيارات الخاصة المسجلة في الكويت المعاد استيرادها، ومركبات أعضاء السلك الدبلوماسي والمنظمات الدولية، والمركبات التاريخية والأثرية والنادرة"),
     "before-import", cite("moci-59-2010", "2"), "secondary", { maxAge: 10, doc: "VEHEX", by: "importer",
       // (the Ministry's exemption is its decision: the importer puts it on the file, at any time, and the check shows it)

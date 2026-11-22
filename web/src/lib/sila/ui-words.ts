@@ -3,12 +3,12 @@ import type { Bi } from "../i18n";
 // The few words every page uses the same way, whatever it shows (a page model's form, a dialog): said once here so a
 // screen writes none of its own (the owner's consolidation plan, step 2: a screen holds no text but its fields' labels).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export const UI = {
-  cancel: b("Cancel", "إلغاء"),
+  cancel: b("Cancel", "إلغاء", "Отмена"),
   view: b("View", "عرض"),
-  open: b("Open", "فتح"),
+  open: b("Open", "فتح", "Открыть"),
   openIt: b("Open it", "افتحوه"),
   choose: b("Choose", "اختاروا"),
   update: b("Update", "حدّثوا"),
@@ -18,8 +18,8 @@ export const UI = {
   company: b("Company", "الشركة"),
   email: b("E-mail", "البريد"),
   itsEmail: b("Its e-mail", "بريدها الإلكتروني"),
-  country: b("Country", "الدولة"),
-  signIn: b("Sign in", "تسجيل الدخول"),
+  country: b("Country", "الدولة", "Страна"),
+  signIn: b("Sign in", "تسجيل الدخول", "Войти"),
 } as const;
 
 /** A standing appointment of a broker, said the same on every screen that shows or signs one: what it covers, and that a

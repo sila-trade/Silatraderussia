@@ -4,7 +4,7 @@ import type { Bi } from "../i18n";
 // subject and the line under it come from the event itself (actions.ts, notify); the server lays them out with the
 // file they are about (server/src/mail/templates.ts). One template per kind, in Arabic and English.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export type MailKind =
   | "request" | "invite_client" | "invite_broker" | "registered" | "appointed" | "appointment_asked" | "appointment_answered" | "new_file" | "order" | "order_change" | "amendment" | "documents_asked" | "reminder"
@@ -23,8 +23,8 @@ export const MAIL: Record<MailKind, MailTemplate> = {
   appointment_asked: { ask: b("Your client hears your answer.", "يصل ردّكم إلى عميلكم."), cta: b("Answer the request", "أجيبوا عن الطلب") },
   appointment_answered: { cta: b("Open Sila", "افتحوا صلة") },
   clearance_asked: { ask: b("Name the customs brokerage that clears this shipment: one on Sila, or by its e-mail. One the importer appointed already takes the shipment once it accepts; one new to the importer is appointed by it first.", "سمّوا مكتب التخليص الجمركي الذي يخلّص هذه الشحنة: مكتباً في صلة أو ببريده الإلكتروني. يتسلّم الشحنة عند قبوله مكتبٌ فوّضه المستورد من قبل، ومكتب جديد عليه يفوّضه أولاً."), cta: b("Name the broker", "سمّوا المخلّص") },
-  broker_named: { ask: b("Its appointment covers every shipment you give it, until either of you ends it.", "يغطّي تفويضه كل شحنة تسلّمونها إليه، حتى ينهيه أحد الطرفين."), cta: b("Sign the appointment", "وقّعوا التفويض") },
-  new_file: { ask: b("Open the file to see its documents and what is still to come.", "افتحوا الملف لتروا مستنداته وما بقي منها."), cta: b("Open the file", "افتحوا الملف") },
+  broker_named: { ask: b("Its appointment covers every shipment you give it, until either of you ends it.", "يغطّي تفويضه كل شحنة تسلّمونها إليه، حتى ينهيه أحد الطرفين."), cta: b("Sign the appointment", "وقّعوا التفويض", "Подписать назначение") },
+  new_file: { ask: b("Open the file to see its documents and what is still to come.", "افتحوا الملف لتروا مستنداته وما بقي منها."), cta: b("Open the file", "افتحوا الملف", "Открыть досье") },
   order: { ask: b("Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.", "اقرؤوا الطلب في صلة، ثم اقبلوه أو اعتذروا عنه. وتُطلب منكم مستنداتكم بعد قبوله."), cta: b("Read the order", "اقرؤوا الطلب") },
   // (the notice above it says the order stands until the supplier answers: said once)
   order_change: { ask: b("Read the change in Sila, then accept it or decline it.", "اقرؤوا التغيير في صلة، ثم اقبلوه أو اعتذروا عنه."), cta: b("Read the change", "اقرؤوا التغيير") },
@@ -45,24 +45,24 @@ export const MAIL: Record<MailKind, MailTemplate> = {
   bill_of_lading: { ask: b("Open the transport document in the file to see what is asked.", "افتحوا مستند النقل في الملف لتروا المطلوب."), cta: b("Open the transport document", "افتحوا مستند النقل") },
   ebl: { ask: b("Open it in Sila to see the title, its holder and what you can do with it.", "افتحوه في صلة لتروا الملكية وحامله وما يمكنكم فعله به."), cta: b("Open the eBL", "افتحوا سند الشحن الإلكتروني") },
   bank: { ask: b("Open the exchange space to see what was shared with you and upload what is asked.", "افتحوا مساحة التبادل لتروا ما أُرسل إليكم وترفعوا المطلوب."), cta: b("Open the exchange space", "افتحوا مساحة التبادل"),
-    seat: { ask: b("Open the file in Sila to see the documents and record what you do, with your reference.", "افتحوا الملف في صلة لتروا المستندات وتسجّلوا ما تقومون به مع مرجعكم."), cta: b("Open the file", "افتحوا الملف") } },
+    seat: { ask: b("Open the file in Sila to see the documents and record what you do, with your reference.", "افتحوا الملف في صلة لتروا المستندات وتسجّلوا ما تقومون به مع مرجعكم."), cta: b("Open the file", "افتحوا الملف", "Открыть досье") } },
   bank_act: { ask: b("Open the documents presented to you and record what you do with them, with your reference.", "افتحوا المستندات المقدّمة إليكم وسجّلوا ما تفعلونه بها، مع مرجعكم."), cta: b("Open the documents", "افتحوا المستندات") },
   // (the line above it says the documents come once the bank agrees: said once, run K, 10 November)
-  collection_asked: { ask: b("Agree to handle the collection under your reference, or decline it with your reason.", "اقبلوا التحصيل بمرجعكم، أو اعتذروا عنه مع ذكر السبب."), cta: b("Open", "افتحوا") },
+  collection_asked: { ask: b("Agree to handle the collection under your reference, or decline it with your reason.", "اقبلوا التحصيل بمرجعكم، أو اعتذروا عنه مع ذكر السبب."), cta: b("Open", "افتحوا", "Открыть") },
   presented: { ask: b("Open the documents, then answer your bank in Sila. It acts on your answer and records what it does.", "افتحوا المستندات، ثم أجيبوا بنككم في صلة. ويتصرف بناءً على إجابتكم ويسجّل ما يفعله."), cta: b("Open the documents", "افتحوا المستندات") },
   paid: { ask: b("Confirm in Sila once the money reaches your account. You are then asked for your shipping documents.", "أكّدوا في صلة بعد وصول المبلغ إلى حسابكم. ثم تُطلب منكم مستندات الشحن."), cta: b("Confirm the payment", "أكّدوا الدفعة") },
-  decision: { ask: b("Open the file to see the decision and what follows from it.", "افتحوا الملف لتروا القرار وما يترتب عليه."), cta: b("Open the file", "افتحوا الملف") },
-  customs_file: { ask: b("Open the file at your post to see its documents and checks.", "افتحوا الملف في مركزكم لتروا مستنداته وفحوصه."), cta: b("Open the file", "افتحوا الملف") },
+  decision: { ask: b("Open the file to see the decision and what follows from it.", "افتحوا الملف لتروا القرار وما يترتب عليه."), cta: b("Open the file", "افتحوا الملف", "Открыть досье") },
+  customs_file: { ask: b("Open the file at your post to see its documents and checks.", "افتحوا الملف في مركزكم لتروا مستنداته وفحوصه."), cta: b("Open the file", "افتحوا الملف", "Открыть досье") },
   question: { ask: b("Answer in the file. A document asked for goes into the file like any other.", "أجيبوا في الملف. ويُرفع المستند المطلوب إلى الملف كأي مستند آخر."), cta: b("Answer the question", "أجيبوا عن السؤال") },
   answered: { cta: b("Read the answer", "اقرؤوا الإجابة") },
-  agency_file: { ask: b("Open the file to check the goods your agency approves.", "افتحوا الملف لفحص البضاعة التي تعتمدها جهتكم."), cta: b("Open the file", "افتحوا الملف") },
+  agency_file: { ask: b("Open the file to check the goods your agency approves.", "افتحوا الملف لفحص البضاعة التي تعتمدها جهتكم."), cta: b("Open the file", "افتحوا الملف", "Открыть досье") },
   message: { ask: b("Reply in Sila, where the conversation stays with the file.", "ردّوا في صلة، حيث تبقى المحادثة مع الملف."), cta: b("Read the message", "اقرؤوا الرسالة") },
   verification: { cta: b("Open Sila", "افتحوا صلة") },
   account: { cta: b("Open Sila", "افتحوا صلة") },
-  update: { cta: b("Open the file", "افتحوا الملف") },
+  update: { cta: b("Open the file", "افتحوا الملف", "Открыть досье") },
   // a party declined what it was asked on the file (the order, a booking, a bill, a delivery order): the notice says why
   // and who names the next one; nothing was sent to correct (they went as "correction" e-mails, 9 November)
-  declined: { cta: b("Open the file", "افتحوا الملف") },
+  declined: { cta: b("Open the file", "افتحوا الملف", "Открыть досье") },
   digest: { cta: b("Open Sila", "افتحوا صلة") },
 };
 

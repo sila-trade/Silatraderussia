@@ -19,7 +19,7 @@ import { financingGranted, financingOf, holdingBank } from "./money";
 // with Sila keeping the one record of who holds it (Art. 9, 11). Banks act under the ICC rules their credit or
 // collection incorporates (UCP 600 with eUCP; URC 522 with eURC). Between platforms, DCSA's standards carry it.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const mar = (...a: string[]) => cite("kw-dl-28-1980", ...a);
 const etl = (...a: string[]) => cite("kw-law-20-2014", ...a);
 const aml = (...a: string[]) => cite("kw-law-106-2013", ...a);
@@ -50,7 +50,7 @@ export type Party = {
 };
 
 export const PARTY: Record<PartyRole, Party> = {
-  importer: { name: b("Importer", "مستورد"), kuwaitOnly: true,
+  importer: { name: b("Importer", "مستورد", "Импортер"), kuwaitOnly: true,
     does: b("The buyer: the consignee or endorsee who takes title last and surrenders the eBL to take delivery.", "المشتري: المرسل إليه أو المظهَّر إليه الذي تنتقل إليه الملكية أخيراً ويسلّم سند الشحن لاستلام البضاعة."), cite: mar("178", "185") },
   broker: { name: b("Customs broker", "مخلّص جمركي"), kuwaitOnly: true,
     does: b("Files the declaration for the importer; holds no title.", "يقدّم البيان الجمركي عن المستورد، ولا يحمل الملكية."), cite: [] },

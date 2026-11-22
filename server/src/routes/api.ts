@@ -40,6 +40,7 @@ import { POSTS } from "@core/catalog";
 import { storageFull } from "../ops/storage";
 import { declarationOf } from "@core/engine";
 
+import { ruOf } from "../../../web/src/lib/i18n";
 // The product's API: the viewer's state, every change as a command, live notice of changes, uploads, and Kuwait's
 // tariff for look-ups.
 
@@ -143,8 +144,8 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     if (r.anomalies.length) return { ...r, refused: "tied_to_other_companies" };
     if (!b.data.preview) {
       const id = `AU-${randomUUID()}`, at = new Date().toISOString(), names = r.orgs.map((o) => o.name).join(", ");
-      const entry = { id, at, who: { en: `${w.person.name.en} (${w.org.short.en})`, ar: `${w.person.name.ar} (${w.org.short.ar})` },
-        what: { en: `Removed for good: ${names}`, ar: `أزال نهائياً: ${names}` }, ws: "admin", org: w.org.id };
+      const entry = { id, at, who: { en: `${w.person.name.en} (${w.org.short.en})`, ar: `${w.person.name.ar} (${w.org.short.ar})`, ru: `${ruOf(w.person.name)} (${ruOf(w.org.short)})` },
+        what: { en: `Removed for good: ${names}`, ar: `أزال نهائياً: ${names}`, ru: `Удалено окончательно: ${names}` }, ws: "admin", org: w.org.id };
       await pool.query("insert into audit (id, at, org, ws, post, data) values ($1, $2, $3, 'admin', null, $4)", [id, at, w.org.id, entry]);
       bus.publish({ orgs: r.orgs.map((o) => o.id), shipments: [...r.files, ...r.released] });
     }
@@ -176,8 +177,8 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const r = await restorePartners(pool, { by: w.caller.actor, preview: b.data.preview || undefined });
     if (!b.data.preview && r.orgs.length) {
       const id = `AU-${randomUUID()}`, at = new Date().toISOString(), n = r.orgs.length;
-      const entry = { id, at, who: { en: `${w.person.name.en} (${w.org.short.en})`, ar: `${w.person.name.ar} (${w.org.short.ar})` },
-        what: { en: `Restored the companies ${n} companies worked with on files since cleared`, ar: `أعاد الشركات التي تعاملت معها ${n} شركة في ملفات مُسحت` }, ws: "admin", org: w.org.id };
+      const entry = { id, at, who: { en: `${w.person.name.en} (${w.org.short.en})`, ar: `${w.person.name.ar} (${w.org.short.ar})`, ru: `${ruOf(w.person.name)} (${ruOf(w.org.short)})` },
+        what: { en: `Restored the companies ${n} companies worked with on files since cleared`, ar: `أعاد الشركات التي تعاملت معها ${n} شركة في ملفات مُسحت`, ru: `Восстановлены компании, с которыми ${n} компаний работали по досье, закрытым с тех пор` }, ws: "admin", org: w.org.id };
       await pool.query("insert into audit (id, at, org, ws, post, data) values ($1, $2, $3, 'admin', null, $4)", [id, at, w.org.id, entry]);
       bus.publish({ orgs: r.orgs.map((o) => o.id), shipments: [] });
     }
@@ -593,7 +594,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const q = String((req.query as { q?: string }).q ?? "").trim().slice(0, 80);
     if (q.length < 2) return { lines: [] };
     const digits = q.replace(/\D/g, "");
-    const { rows } = await pool.query<{ code: string; en: string; ar: string; rate: number | null; agencies: number[] }>(
+    const { rows } = await pool.query<{ code: string; en: string; ar: string; ru?: string; rate: number | null; agencies: number[] }>(
       `select l.code, l.en, l.ar, l.rate, l.agencies from ref_tariff_lines l join ref_tariff_versions v on v.id = l.version and v.active
        where ($1 <> '' and l.code like $1 || '%') or l.en ilike '%' || $2 || '%' or l.ar like '%' || $2 || '%' order by l.code limit 50`, [digits, q]);
     return { lines: rows };

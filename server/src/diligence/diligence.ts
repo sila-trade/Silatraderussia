@@ -14,7 +14,7 @@ import { checkVat, vatOf } from "../registries/vies";
 import { readBlob } from "../core/blobs";
 import { hasText, pdfText } from "../reader/text";
 import { readAccountLetters, readExtract, readLetter } from "./extract";
-import { arN } from "../../../web/src/lib/i18n";
+import { arN, ruOf, ruN } from "../../../web/src/lib/i18n";
 import { closer, fold, nameMatch, words } from "../screening/match";
 import { screenNames } from "../screening/screening";
 import { domainAge, domainExists, parents, peps, RESERVED, type Sources, throwawayHost } from "./sources";
@@ -32,7 +32,7 @@ import { OPERATOR } from "@core/gov";
 
 const SYSTEM = systemCaller();
 type Log = { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void };
-const b = (en: string, ar: string) => ({ en, ar });
+const b = (en: string, ar: string, ru?: string) => ({ en, ar, ru });
 
 export type DiligenceCtx = { everyDays: number; retryHours: number; src: Sources };
 
@@ -58,7 +58,7 @@ export function diligenceFrom(config: Config, raw: Getter = httpGet, pause = (ms
 }
 
 /** a party, the people who act for it, and the papers it gave (the documents' ids) */
-type Party = { org: Org; people: { id: string; en: string; ar: string }[]; papers: string[] };
+type Party = { org: Org; people: { id: string; en: string; ar: string; ru?: string }[]; papers: string[] };
 // the LEI the company gave with its papers (a bank, on its licence), else the one its registry check rests on
 const leiOf = (o: Org) => o.ids?.lei ?? /^LEI\s+([A-Z0-9]{18}[0-9]{2})$/.exec(o.kyb?.checks.registry.ref?.trim() ?? "")?.[1];
 /** the checks' own version: a change to what they read or how makes every party due once */
@@ -77,7 +77,7 @@ async function partiesDue(pool: Pool, ctx: DiligenceCtx, only?: string): Promise
   const runs = new Map((await pool.query<{ org: string; input: string; at: string; failed: string | null }>("select org, input, at, failed from diligence_runs")).rows.map((r) => [r.org, r]));
   const hours = (iso: string) => (Date.now() - Date.parse(iso)) / 3_600_000;
   // the signatory a supplier named, unless they act for it on Sila already
-  const signatory = (o: Org, ps: { en: string; ar: string }[]) => {
+  const signatory = (o: Org, ps: { en: string; ar: string; ru?: string }[]) => {
     const sig = o.kyb?.given?.signatory?.trim();
     return sig && !ps.some((p) => fold(p.en) === fold(sig) || fold(p.ar) === fold(sig)) ? [{ id: "signatory", en: sig, ar: /\p{Script=Arabic}/u.test(sig) ? sig : "" }] : [];
   };
@@ -95,7 +95,7 @@ const why = (e: unknown) => {
   const x = e as Error & { code?: string; errors?: { code?: string }[] };
   return x.message || [...new Set((x.errors ?? []).map((y) => y.code).filter(Boolean))].join(", ") || x.code || x.name || "no answer";
 };
-const failed = (key: DdCheck["key"], source: { en: string; ar: string }, e: unknown): Omit<DdCheck, "review"> =>
+const failed = (key: DdCheck["key"], source: { en: string; ar: string; ru?: string }, e: unknown): Omit<DdCheck, "review"> =>
   ({ key, state: "failed", at: new Date().toISOString(), source, note: b(`Couldn't be read: ${why(e)}`.slice(0, 300), `تعذّرت القراءة: ${why(e)}`.slice(0, 300)) });
 const span = (p: { start?: string; end?: string }) => (p.start || p.end ? ` (${(p.start ?? "").slice(0, 4)}–${(p.end ?? "").slice(0, 4)})` : "");
 
@@ -116,8 +116,8 @@ async function pepCheck(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck, "rev
         items.push({ label: `${person.en || person.ar}: ${h.label} (${h.qid})`, detail: h.positions.slice(0, 4).map((x) => `${x.label}${span(x)}`).join("; ").slice(0, 500), url: `https://www.wikidata.org/wiki/${h.qid}` });
     }
     return items.length
-      ? { key: "pep", state: "found", at, source: WIKIDATA, note: b(`${items.length} possible politically exposed ${items.length === 1 ? "person" : "people"}`, `${items.length} من الأشخاص المحتمل تعرّضهم سياسياً`), items: items.slice(0, 30) }
-      : { key: "pep", state: "clear", at, source: WIKIDATA, note: b(`None of the ${p.people.length} people who act for it holds or recently held a public position there`, `لا أحد من ${p.people.length} يعملون لديها يشغل أو شغل مؤخراً منصباً عاماً فيها`) };
+      ? { key: "pep", state: "found", at, source: WIKIDATA, note: b(`${items.length} possible politically exposed ${items.length === 1 ? "person" : "people"}`, `${items.length} من الأشخاص المحتمل تعرّضهم سياسياً`, `${items.length} ${ruN(items.length, ["возможное публичное должностное лицо", "возможных публичных должностных лица", "возможных публичных должностных лиц"])}`), items: items.slice(0, 30) }
+      : { key: "pep", state: "clear", at, source: WIKIDATA, note: b(`None of the ${p.people.length} people who act for it holds or recently held a public position there`, `لا أحد من ${p.people.length} يعملون لديها يشغل أو شغل مؤخراً منصباً عاماً فيها`, `Ни одно из ${p.people.length} лиц, действующих от ее имени, не занимает и недавно не занимало государственной должности в этой стране`) };
   } catch (e) { return failed("pep", WIKIDATA, e); }
 }
 
@@ -163,10 +163,10 @@ async function registryCheck(ctx: DiligenceCtx, p: Party): Promise<{ check: Omit
     const otherLei = byLei && (!fit(record) || abroad);
     const otherName = (byNumber && !fit(record)) || otherLei, otherNumber = !byNumber && !otherLei && !!given && !!record.registeredAs && plainNo(record.registeredAs) !== plainNo(given);
     const said = b(`LEI ${record.lei}: ${name}${where ? `, registered at ${where}` : ""}; ${record.status.toLowerCase()}, LEI ${record.registration.status.toLowerCase()}`,
-      `LEI ${record.lei}: ${name}${whereAr ? `، مسجّلة لدى ${whereAr}` : ""}؛ ${record.status}، ${record.registration.status}`);
-    const note = otherLei ? b(`The LEI given, ${lei}, is ${name}'s${abroad ? ` (${record.country})` : ""} at the LEI register, not ${o.name.en}'s. ${said.en}`, `معرّف LEI المقدَّم، ${lei}، مسجّل باسم ${name}${abroad ? ` (${record.country})` : ""} في سجل LEI، لا باسم ${o.name.ar || o.name.en}. ${said.ar}`)
-      : otherName ? b(`The registration number given, ${given}, is ${name}'s at the LEI register. ${said.en}`, `رقم التسجيل المقدَّم، ${given}، مسجّل باسم ${name} في سجل LEI. ${said.ar}`)
-      : otherNumber ? b(`The register holds ${name} under ${record.registeredAs}; the company gave ${given}. ${said.en}`, `يحفظ السجل ${name} برقم ${record.registeredAs}، وقدّمت الشركة ${given}. ${said.ar}`)
+      `LEI ${record.lei}: ${name}${whereAr ? `، مسجّلة لدى ${whereAr}` : ""}؛ ${record.status}، ${record.registration.status}`, `LEI ${record.lei}: ${name}${where ? `, зарегистрирована: ${where}` : ""}; ${record.status.toLowerCase()}, LEI ${record.registration.status.toLowerCase()}`);
+    const note = otherLei ? b(`The LEI given, ${lei}, is ${name}'s${abroad ? ` (${record.country})` : ""} at the LEI register, not ${o.name.en}'s. ${said.en}`, `معرّف LEI المقدَّم، ${lei}، مسجّل باسم ${name}${abroad ? ` (${record.country})` : ""} في سجل LEI، لا باسم ${o.name.ar || o.name.en}. ${said.ar}`, `Указанный LEI ${lei} принадлежит в реестре LEI компании ${name}${abroad ? ` (${record.country})` : ""}, а не ${ruOf(o.name)}. ${ruOf(said)}`)
+      : otherName ? b(`The registration number given, ${given}, is ${name}'s at the LEI register. ${said.en}`, `رقم التسجيل المقدَّم، ${given}، مسجّل باسم ${name} في سجل LEI. ${said.ar}`, `Указанный регистрационный номер ${given} принадлежит в реестре LEI компании ${name}. ${ruOf(said)}`)
+      : otherNumber ? b(`The register holds ${name} under ${record.registeredAs}; the company gave ${given}. ${said.en}`, `يحفظ السجل ${name} برقم ${record.registeredAs}، وقدّمت الشركة ${given}. ${said.ar}`, `В реестре компания ${name} значится под номером ${record.registeredAs}; компания указала ${given}. ${ruOf(said)}`)
         : said;
     return {
       // another company's record says nothing of this one's owners
@@ -187,7 +187,7 @@ async function ownershipCheck(ctx: DiligenceCtx, pool: Pool, record?: LeiRecord)
   if (!record) return { key: "ownership", state: "none", at, source: GLEIF_OWN, note: b("No ownership record without an LEI", "لا سجل ملكية دون معرّف LEI") };
   try {
     const ps = await parents(ctx.src, record.lei);
-    if (!ps.length) return { key: "ownership", state: "clear", at, source: GLEIF_OWN, note: b("No parent company reported to the register", "لم تُبلّغ السجل عن شركة أم") };
+    if (!ps.length) return { key: "ownership", state: "clear", at, source: GLEIF_OWN, note: b("No parent company reported to the register", "لم تُبلّغ السجل عن شركة أم", "Материнская компания в реестре не указана") };
     const items: NonNullable<DdCheck["items"]> = [];
     let hit = false;
     for (const x of ps) {
@@ -203,24 +203,24 @@ async function ownershipCheck(ctx: DiligenceCtx, pool: Pool, record?: LeiRecord)
 
 async function domainCheck(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck, "review">> {
   const at = new Date().toISOString(), domain = domainOf(p.org.email);
-  if (!domain) return { key: "domain", state: "none", at, source: DOMAIN_SRC, note: b("No e-mail address on record", "لا بريد مسجّل") };
-  if (FREE_MAIL.has(domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, freeMail: true, note: b(`Writes from ${domain}, a free mail service`, `تراسل من ${domain}، خدمة بريد مجانية`) };
+  if (!domain) return { key: "domain", state: "none", at, source: DOMAIN_SRC, note: b("No e-mail address on record", "لا بريد مسجّل", "Адрес электронной почты не зарегистрирован") };
+  if (FREE_MAIL.has(domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, freeMail: true, note: b(`Writes from ${domain}, a free mail service`, `تراسل من ${domain}، خدمة بريد مجانية`, `Пишет с ${domain}, бесплатного почтового сервиса`) };
   // a domain reserved for examples, or one not in the DNS, belongs to no company
-  if (RESERVED.test(domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, reserved: true, note: b(`${domain} is reserved for examples: no company can hold it`, `${domain} محجوز للأمثلة: لا تملكه أي شركة`) };
+  if (RESERVED.test(domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, reserved: true, note: b(`${domain} is reserved for examples: no company can hold it`, `${domain} محجوز للأمثلة: لا تملكه أي شركة`, `${domain} зарезервирован для примеров: ни одна компания не может им владеть`) };
   try {
-    if (!await domainExists(ctx.src, domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, exists: false, note: b(`${domain} doesn't exist in the DNS`, `${domain} غير موجود في نظام أسماء النطاقات`) };
+    if (!await domainExists(ctx.src, domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, exists: false, note: b(`${domain} doesn't exist in the DNS`, `${domain} غير موجود في نظام أسماء النطاقات`, `${domain} нет в DNS`) };
   } catch (e) { return failed("domain", DOMAIN_SRC, e); }
   // its mail goes to a throwaway mail service: an inbox anyone can make, not a company's
   const host = await throwawayHost(ctx.src, domain);
-  if (host) return { key: "domain", state: "found", at, source: DOMAIN_SRC, throwaway: host, note: b(`Mail for ${domain} goes to ${host}, a throwaway mail service`, `يصل بريد ${domain} إلى ${host}، وهي خدمة بريد مؤقت`) };
+  if (host) return { key: "domain", state: "found", at, source: DOMAIN_SRC, throwaway: host, note: b(`Mail for ${domain} goes to ${host}, a throwaway mail service`, `يصل بريد ${domain} إلى ${host}، وهي خدمة بريد مؤقت`, `Почта для ${domain} уходит на ${host}, сервис одноразовой почты`) };
   try {
     const age = await domainAge(ctx.src, domain);
     if (age === undefined) return { key: "domain", state: "clear", at, source: DOMAIN_SRC, note: b(`${domain}: its registry publishes no registration date`, `${domain}: لا ينشر سجله تاريخ التسجيل`) };
-    return { key: "domain", state: age < 183 ? "found" : "clear", at, source: DOMAIN_SRC, ageDays: age, note: b(`${domain}, registered ${age} days ago`, `${domain}، سُجّل قبل ${arN(age, ["يوم واحد", "يومين", "أيام", "يوماً"])}`) };
+    return { key: "domain", state: age < 183 ? "found" : "clear", at, source: DOMAIN_SRC, ageDays: age, note: b(`${domain}, registered ${age} days ago`, `${domain}، سُجّل قبل ${arN(age, ["يوم واحد", "يومين", "أيام", "يوماً"])}`, `${domain}, зарегистрирован ${age} ${ruN(age, ["день", "дня", "дней"])} назад`) };
   } catch (e) { return failed("domain", DOMAIN_SRC, e); }
 }
 
-const PAPERS_SRC = b("The papers the company gave, against the files Sila holds", "الأوراق التي قدّمتها الشركة، مقابل الملفات التي تحفظها صلة");
+const PAPERS_SRC = b("The papers the company gave, against the files Sila holds", "الأوراق التي قدّمتها الشركة، مقابل الملفات التي تحفظها صلة", "Документы, представленные компанией, в сравнении с файлами, которые хранит Sila");
 /** Arabic-Indic and Persian digits as Latin ones, then a number as printed: the same whatever its spaces, dashes, dots and case. */
 const printed = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[\s\-–./]/g, "").toUpperCase();
 /** Whether a paper's number, as the company gave it, is printed in the PDF's own text; "scan" when the file carries no text to read. */
@@ -242,7 +242,7 @@ const DAY_MS = 86_400_000;
  */
 async function papersCheck(pool: Pool, p: Party): Promise<Omit<DdCheck, "review">> {
   const at = new Date().toISOString(), o = p.org;
-  if (!p.papers.length) return { key: "papers", state: "none", at, source: PAPERS_SRC, note: b("No papers given yet", "لم تُقدَّم أوراق بعد") };
+  if (!p.papers.length) return { key: "papers", state: "none", at, source: PAPERS_SRC, note: b("No papers given yet", "لم تُقدَّم أوراق بعد", "Документы еще не представлены") };
   try {
     const rows = (await pool.query<{ id: string; type: DocType; data: Doc; blob: string | null; made: string | null; copied: boolean }>(
       `select d.id, d.type, d.data, d.blob, b.created_by as made,
@@ -258,8 +258,8 @@ async function papersCheck(pool: Pool, p: Party): Promise<Omit<DdCheck, "review"
       if (r.type === "EXTRACT" && d.date && Date.now() - Date.parse(d.date) > 183 * DAY_MS) items.push({ label, paper: r.type, finding: "old", detail: d.date.slice(0, 10) });
     }
     const out: Omit<DdCheck, "review"> = items.length
-      ? { key: "papers", state: "found", at, source: PAPERS_SRC, note: (() => { const n = new Set(items.map((i) => i.label)).size; return b(`${n} of ${rows.length} paper${rows.length === 1 ? "" : "s"} may not be the company's own`, `${n} من ${arN(rows.length, ["ورقة واحدة", "ورقتين", "أوراق", "ورقة"])} قد لا تكون أوراق الشركة نفسها`); })(), items }
-      : { key: "papers", state: "clear", at, source: PAPERS_SRC, note: b(`${rows.length} paper${rows.length === 1 ? "" : "s"}, each the company's own file`, `${arN(rows.length, ["ورقة واحدة", "ورقتان", "أوراق", "ورقة"])}، كلٌّ منها ملف الشركة نفسها`) };
+      ? { key: "papers", state: "found", at, source: PAPERS_SRC, note: (() => { const n = new Set(items.map((i) => i.label)).size; return b(`${n} of ${rows.length} paper${rows.length === 1 ? "" : "s"} may not be the company's own`, `${n} من ${arN(rows.length, ["ورقة واحدة", "ورقتين", "أوراق", "ورقة"])} قد لا تكون أوراق الشركة نفسها`, `${n} из ${rows.length} ${ruN(rows.length, ["документа", "документов", "документов"])} могут не принадлежать самой компании`); })(), items }
+      : { key: "papers", state: "clear", at, source: PAPERS_SRC, note: b(`${rows.length} paper${rows.length === 1 ? "" : "s"}, each the company's own file`, `${arN(rows.length, ["ورقة واحدة", "ورقتان", "أوراق", "ورقة"])}، كلٌّ منها ملف الشركة نفسها`, `${rows.length} ${ruN(rows.length, ["документ", "документа", "документов"])}, каждый — собственный файл компании`) };
     return { ...out, ...(read.size ? { read: [...read] } : {}), ...(scans.size ? { scans: [...scans] } : {}) };
   } catch (e) { return failed("papers", PAPERS_SRC, e); }
 }

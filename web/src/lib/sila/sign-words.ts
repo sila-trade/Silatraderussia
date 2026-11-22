@@ -6,7 +6,7 @@ import { fmtTime } from "../format";
 // code, and the eBL Rulebook accepted with a signature, as functions (the owner, 5 November: every sentence a screen
 // shows from data is a function in the core). Names come in as the reader's language shows them.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export const codeConfirmedWords = (at: string): Bi => b(`Code confirmed at ${fmtTime(at, "en")}`, `أُكّد الرمز عند ${fmtTime(at, "ar")}`);
 export const passwordConfirmedWords = (at: string): Bi => b(`Password confirmed at ${fmtTime(at, "en")}`, `أُكّدت كلمة المرور عند ${fmtTime(at, "ar")}`);

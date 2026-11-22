@@ -5,7 +5,7 @@ import { declarationOf, declStage, hasArrived, isDeclared, releaseOf, shippedBy 
 import type { Shipment, State } from "./types";
 import { arrivalDayOf, departurePassed } from "./arrival";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** One stage along the top of a file: its name as it stands, the moment it is dated by, and whether it has happened. */
 export type JourneyStep = { label: Bi; at?: string; done: boolean; late?: boolean };
@@ -24,11 +24,11 @@ export function journeySteps(st: Pick<State, "docs">, s: Shipment, now: number):
   const shipped = shippedBy(s, now);
   const arrivedOn = arrivalDayOf(st, s, now);
   const steps: JourneyStep[] = [
-    { label: b("Opened", "فُتح الملف"), at: s.createdAt, done: true },
-    { label: shipped ? b("Shipped", "شُحنت") : departurePassed(s.etd, now) ? b("Due to ship", "موعد الشحن") : b("Ships", "تُشحن"), at: s.etd, done: shipped, late: !shipped && departurePassed(s.etd, now) },
-    { label: arrived ? b("Arrived", "وصلت") : b("Arrives", "تصل"), at: arrivedOn, done: arrived },
+    { label: b("Opened", "فُتح الملف", "Открыто"), at: s.createdAt, done: true },
+    { label: shipped ? b("Shipped", "شُحنت", "Отгружено") : departurePassed(s.etd, now) ? b("Due to ship", "موعد الشحن", "Срок отгрузки") : b("Ships", "تُشحن", "Отгрузка"), at: s.etd, done: shipped, late: !shipped && departurePassed(s.etd, now) },
+    { label: arrived ? b("Arrived", "وصلت", "Прибыли") : b("Arrives", "تصل", "Прибытие"), at: arrivedOn, done: arrived },
     // (named as a step until it happens, so it never reads as a status the file hasn't reached)
-    { label: declared ? stageName(s, "declared") : b("Declaration", "البيان الجمركي"),
+    { label: declared ? stageName(s, "declared") : b("Declaration", "البيان الجمركي", "Декларация"),
       at: declared ? (releaseOf(s) ? releaseOf(s)!.on : declStage(s) === "approved" ? d.approvedAt : d.filedAt ?? d.approvedAt) : undefined, done: declared },
   ];
   // a file opened once the goods had left, or arrived, has those stages before its opening: in the order they happened

@@ -21,12 +21,12 @@ export type Listed = {
 };
 export type Parsed = { published: string; entries: Listed[] };
 
-export const LISTS: Record<ListId, { name: { en: string; ar: string }; url: string }> = {
-  un: { name: { en: "UN Security Council consolidated list", ar: "القائمة الموحدة لمجلس الأمن" }, url: "https://scsanctions.un.org/resources/xml/en/consolidated.xml" },
-  eu: { name: { en: "EU consolidated financial sanctions list", ar: "القائمة الموحدة للعقوبات المالية للاتحاد الأوروبي" }, url: "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw" },
-  ofac: { name: { en: "US Treasury SDN list", ar: "قائمة وزارة الخزانة الأمريكية للمحظورين" }, url: "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML" },
-  uk: { name: { en: "UK Sanctions List", ar: "قائمة العقوبات البريطانية" }, url: "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml" },
-  us: { name: { en: "US Consolidated Screening List", ar: "القائمة الأمريكية الموحدة للفحص" }, url: "https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.csv" },
+export const LISTS: Record<ListId, { name: { en: string; ar: string; ru?: string }; url: string }> = {
+  un: { name: { en: "UN Security Council consolidated list", ar: "القائمة الموحدة لمجلس الأمن", ru: "Сводный санкционный перечень Совета Безопасности ООН" }, url: "https://scsanctions.un.org/resources/xml/en/consolidated.xml" },
+  eu: { name: { en: "EU consolidated financial sanctions list", ar: "القائمة الموحدة للعقوبات المالية للاتحاد الأوروبي", ru: "Сводный перечень финансовых санкций ЕС" }, url: "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw" },
+  ofac: { name: { en: "US Treasury SDN list", ar: "قائمة وزارة الخزانة الأمريكية للمحظورين", ru: "Список SDN Министерства финансов США" }, url: "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML" },
+  uk: { name: { en: "UK Sanctions List", ar: "قائمة العقوبات البريطانية", ru: "Санкционный список Великобритании" }, url: "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml" },
+  us: { name: { en: "US Consolidated Screening List", ar: "القائمة الأمريكية الموحدة للفحص", ru: "Сводный проверочный список США" }, url: "https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.csv" },
 };
 /** each list's file type, for a mirror serving them as un.xml, eu.xml, ofac.xml, uk.xml and us.csv */
 export const EXT: Record<ListId, "xml" | "csv"> = { un: "xml", eu: "xml", ofac: "xml", uk: "xml", us: "csv" };

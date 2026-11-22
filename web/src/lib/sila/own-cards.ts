@@ -18,7 +18,7 @@ import { advanceReceivedOf, advanceSentOf, financingAnswer, financingGranted, fi
 // words, said where the card says them. The screens lay them out with their forms and decide nothing; the walks read
 // the same with the page (own-page.ts).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** Paid in advance, the importer's "I have paid" (advance-payment.tsx): only where the file's next step isn't already
  * the payment (`inStep`), and until it has said so. */
@@ -34,7 +34,7 @@ export function declarationCard(st: State, s: Shipment) {
   const d = declarationOf(s), w = declarationCardWords(s), name = (p?: string) => (p ? st.people[p]?.name : undefined);
   return {
     data: { prepared: name(d.preparedBy), approved: name(d.approvedBy) },
-    title: b("Declaration", "البيان الجمركي"),
+    title: b("Declaration", "البيان الجمركي", "Декларация"),
     label: w.label, by: b("Filed by the licensed broker in the customs system", "يقدّمه المخلّص المرخّص في النظام الجمركي"), note: w.note,
   };
 }
@@ -48,7 +48,7 @@ export function endingCard(st: State, s: Shipment, now: number) {
   return {
     data: { steps, cur: cur?.id },
     title: b("To the goods free to sell", "حتى تصبح البضاعة حرة للبيع"),
-    status: free ? b("Free to sell", "حرة للبيع") : cur ? nowWords(cur.name) : held.length ? heldByWords(held.map((x) => x.name)) : b("After the filing", "بعد التقديم"),
+    status: free ? b("Free to sell", "حرة للبيع", "Можно продавать") : cur ? nowWords(cur.name) : held.length ? heldByWords(held.map((x) => x.name)) : b("After the filing", "بعد التقديم", "После подачи"),
     // (each step as it reads: its name done once done, what it waits on, and what a body decided so far)
     steps: steps.map((x) => ({ data: { id: x.id }, name: x.state === "done" ? x.done : x.name, hint: x.hint, held: x.state === "held" ? x.rec?.what : undefined })),
   };
@@ -65,7 +65,7 @@ export function otherDocsCard(st: State, s: Shipment, org: string, ws?: string) 
   const newer = (id: string) => newerIn(s.docs.map((x) => st.docs[x]), id);
   return {
     data: { canAdd },
-    title: b("Other documents", "مستندات أخرى"), sub: b("Added beyond the checklist, and earlier versions.", "ما أُضيف خارج القائمة، والإصدارات السابقة."),
+    title: b("Other documents", "مستندات أخرى", "Другие документы"), sub: b("Added beyond the checklist, and earlier versions.", "ما أُضيف خارج القائمة، والإصدارات السابقة."),
     empty: docs.length ? undefined : b("None yet. Add any other document the parties need, such as a contract or an inspection report.", "لا شيء بعد. أضيفوا أي مستند آخر تحتاجه الأطراف، مثل عقد أو تقرير فحص."),
     rows: docs.map((d) => { const n = newer(d.id); return { data: { doc: d.id, versioned: d.version > 1 || !!n }, name: docOn(s, d.type), after: n ? versionNote(n) : undefined }; }),
   };
@@ -80,7 +80,7 @@ export function creditRequestCard(st: State, s: Shipment, org: string) {
   return {
     terms,
     asked: asked.length ? {
-      title: askedByWords(s.bank ? st.orgs[s.bank]?.short ?? b("your bank", "بنككم") : b("your bank", "بنككم")),
+      title: askedByWords(s.bank ? st.orgs[s.bank]?.short ?? b("your bank", "بنككم", "ваш банк") : b("your bank", "بنككم", "ваш банк")),
       rows: asked.map((i) => {
         const d = rowDoc(st, i);
         return { data: { key: i.key, open: isOpen(i) }, name: docOn(s, i.type),
@@ -110,13 +110,13 @@ export function questionsCard(st: State, s: Shipment, org: string, ws?: string) 
   const qs = customsQuestions(s).filter((q) => (ws === "customs" ? !q.org : ws === "agency" ? q.org === org : true)).reverse();
   const open = qs.filter((q) => questionOpen(q)).length;
   return {
-    title: ws === "customs" ? b("Customs questions", "أسئلة الجمارك") : ws === "agency" ? b("Questions", "الأسئلة") : b("Government questions", "أسئلة الجهات الحكومية"),
+    title: ws === "customs" ? b("Customs questions", "أسئلة الجمارك") : ws === "agency" ? b("Questions", "الأسئلة", "Вопросы") : b("Government questions", "أسئلة الجهات الحكومية"),
     count: qs.length ? openOfWords(open, qs.length) : undefined,
     rows: qs.map((q) => ({
       data: { id: q.id },
-      asker: gov ? undefined : q.org ? st.orgs[q.org]?.short : b("Customs", "الجمارك"),
+      asker: gov ? undefined : q.org ? st.orgs[q.org]?.short : b("Customs", "الجمارك", "Таможня"),
       about: q.type ? aboutDocWords(docOn(s, q.type)) : undefined,
-      state: questionOpen(q) ? b("Open", "مفتوح") : b("Answered", "تمت الإجابة"),
+      state: questionOpen(q) ? b("Open", "مفتوح", "Открыт") : b("Answered", "تمت الإجابة", "Отвечено"),
     })),
   };
 }

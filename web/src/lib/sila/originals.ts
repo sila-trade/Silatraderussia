@@ -5,7 +5,7 @@ import { billOn, CARRIAGE_TYPES, docOn, ORIGINAL_CERTS, ORIGINALS_BILLS } from "
 import { originalsHow } from "./engine";
 import type { DocType, OriginalsSet, Shipment, State } from "./types";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export { ORIGINAL_CERTS };
 /**

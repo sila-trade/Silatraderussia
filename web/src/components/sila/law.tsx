@@ -75,16 +75,18 @@ export function LawView({ law, cs, onClose }: { law: string; cs: Cite[]; onClose
             : text === null ? <p className="text-muted">{say(L_LAW_UI.theTextCouldnTBe)}</p> : (
               <ol className="space-y-4">
                 {provs.map((p) => {
-                  const own = p.text[lang], ar = p.text.ar, en = p.text.en;
+                  const own = p.text[lang], ar = p.text.ar, en = p.text.en, ru = p.text.ru;
                   const its = items(p.id);
                   return (
                     <li key={p.id} className="rounded-xl border border-line bg-surface-solid px-4 py-3">
                       <div className="font-semibold">{L(articleName(p.id, law))}{its.length ? <span className="font-normal text-muted"> · {say(itemsWords(its))}</span> : null}</div>
                       {p.chapter && <div className="text-[12px] text-faint">{p.chapter}</div>}
                       {p.blank ? <p className="mt-2 text-muted">{say(L_LAW_UI.thePublisherPrintsThisArticle)}</p>
-                        : <div dir={own ? (lang === "ar" ? "rtl" : "ltr") : ar ? "rtl" : "ltr"} className="mt-2 whitespace-pre-line leading-relaxed text-fg">{own ?? ar ?? en}</div>}
-                      {!p.blank && !own && ar && lang === "en" && <p className="mt-2 text-[12px] text-faint">Arabic text, as published. It is the authentic text.</p>}
-                      {!p.blank && !own && !ar && lang === "ar" && <p className="mt-2 text-[12px] text-faint">النص بالإنجليزية كما نشره ناشره.</p>}
+                        : <div dir={own ? (lang === "ar" ? "rtl" : "ltr") : ru ? "ltr" : ar ? "rtl" : "ltr"} className="mt-2 whitespace-pre-line leading-relaxed text-fg">{own ?? ru ?? ar ?? en}</div>}
+                      {/* (a Russian or EAEU act reads in Russian, its authentic text, in every language) */}
+                      {!p.blank && !own && ru && <p className="mt-2 text-[12px] text-faint">{say(L_LAW_UI.russianAuthentic)}</p>}
+                      {!p.blank && !own && !ru && ar && lang === "en" && <p className="mt-2 text-[12px] text-faint">Arabic text, as published. It is the authentic text.</p>}
+                      {!p.blank && !own && !ru && !ar && lang === "ar" && <p className="mt-2 text-[12px] text-faint">النص بالإنجليزية كما نشره ناشره.</p>}
                     </li>
                   );
                 })}

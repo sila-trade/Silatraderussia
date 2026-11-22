@@ -9,7 +9,7 @@ import { codesIn, countriesIn, goodsIn, impactOf } from "./impact";
 // leaves out and says so. Nothing is recorded on the reading: Sila's reviewer approves it, or corrects it, and the
 // measure goes on the files with the body's reference only then.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** What Sila read in a circular: the measure it orders, or the earlier one it lifts, and what it couldn't read. */
 export type CircularReading = {

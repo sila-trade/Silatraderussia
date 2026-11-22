@@ -354,9 +354,9 @@ async function project(q: Q, v: Viewer, reach: Reach = {}): Promise<State> {
  * reviewers alone (the owner, 3 November: never flagged to anyone, the company itself included). Only what the reviewer
  * confirmed reaches others, as the public fact it is (a suspension, or a US export-control list), without the matches.
  */
-const SCREENED = { en: "Screened against the sanctions lists; Sila's reviewer decides with the application", ar: "فُحصت في قوائم العقوبات، ويبتّ مراجع صلة في النتيجة مع الطلب" };
-const CONFIRMED = { en: "On a sanctions list, confirmed by Sila's reviewer", ar: "مدرجة في قائمة عقوبات، أكّد ذلك مراجع صلة" };
-const CONFIRMED_US = { en: "On a US export-control list, confirmed by Sila's reviewer", ar: "مدرجة في قائمة أمريكية لضوابط التصدير، أكّد ذلك مراجع صلة" };
+const SCREENED = { en: "Screened against the sanctions lists; Sila's reviewer decides with the application", ar: "فُحصت في قوائم العقوبات، ويبتّ مراجع صلة في النتيجة مع الطلب", ru: "Проверено по санкционным спискам; решение по заявке принимает проверяющий Sila" };
+const CONFIRMED = { en: "On a sanctions list, confirmed by Sila's reviewer", ar: "مدرجة في قائمة عقوبات، أكّد ذلك مراجع صلة", ru: "В санкционном списке, подтверждено проверяющим Sila" };
+const CONFIRMED_US = { en: "On a US export-control list, confirmed by Sila's reviewer", ar: "مدرجة في قائمة أمريكية لضوابط التصدير، أكّد ذلك مراجع صلة", ru: "В экспортно-контрольном списке США, подтверждено проверяющим Sila" };
 function withoutMatches(o: Org, viewer: string): Org {
   // who a company works with is its own to read
   if (o.partners && o.id !== viewer) { o = { ...o }; delete o.partners; }

@@ -13,7 +13,7 @@ import { partnersName } from "./roles";
 // can be done with it, and the companies its files share with it. The page lays them out with the signing and the
 // invitations, and decides nothing.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export function partnersPage(me: Me) {
   const st = me.st, importer = me.org.profile === "importer";

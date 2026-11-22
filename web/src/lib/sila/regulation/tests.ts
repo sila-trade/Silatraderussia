@@ -10,7 +10,7 @@ import { GMARK_LIST2 } from "./lists";
 // for each file by regulation/index.ts.
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
-const b = (en: string, ar: string): Bi => ({ en: spellOut(en), ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
 
 /** each desk's own law, by its articles */
 const vet = (...a: string[]) => cite("gcc-vet-quarantine", ...a);
@@ -191,11 +191,11 @@ export const GROUPS: Group[] = [
     inspect: [MARKED, MANUAL], sources: [SRC.kucas, SRC.kucasSheet] },
 
   // ------------------------------------------------------------------ the veterinary and agricultural quarantine (PAAF)
-  { id: "live-animals", agency: "paaf", scheme: "law", hs: ["01", "0301"], goods: b("Live animals", "الحيوانات الحية"),
+  { id: "live-animals", agency: "paaf", scheme: "law", hs: ["01", "0301"], goods: b("Live animals", "الحيوانات الحية", "Живые животные"),
     tests: [test(b("Clinical examination in the veterinary quarantine", "الفحص السريري في المحجر البيطري"), vet("7", "8")),
       test(b("The tests the import permit names, for the epidemic and infectious diseases PAAF sets", "الفحوص التي يحددها إذن الاستيراد، للأمراض الوبائية والمعدية التي تحددها الهيئة"), vetReg("6", "7"), vet("8"))],
     inspect: [b("The animals' marks and numbers against the veterinary health certificate", "علامات الحيوانات وأعدادها مقابل الشهادة الصحية البيطرية"), b("The master's or captain's report: deaths on the voyage, no contact with diseased animals or infected areas", "تقرير الربان أو القائد: النفوق أثناء الرحلة، وعدم المخالطة مع حيوانات مريضة أو مناطق موبوءة")], sources: [] },
-  { id: "germplasm", agency: "paaf", scheme: "law", hs: ["040711", "040719", "051110", "051199"], goods: b("Semen, embryos and hatching eggs", "السائل المنوي والأجنة وبيض التفريخ"),
+  { id: "germplasm", agency: "paaf", scheme: "law", hs: ["040711", "040719", "051110", "051199"], goods: b("Semen, embryos and hatching eggs", "السائل المنوي والأجنة وبيض التفريخ", "Сперма, эмбрионы и инкубационные яйца"),
     tests: [test(b("The necessary tests for epidemic disease, on samples from every consignment", "الفحوص اللازمة للأمراض الوبائية، على عينات من كل إرسالية"), vet("16", "17"))],
     inspect: [b("The certificate of origin and the attested veterinary certificate that they come from animals free of disease and genetic defects", "شهادة المنشأ والشهادة البيطرية المصدقة بأنها من حيوانات خالية من الأمراض والعيوب الوراثية")], sources: [] },
   { id: "feed", agency: "paaf", scheme: "law", hs: ["2309"], goods: b("Animal feed", "الأعلاف"),

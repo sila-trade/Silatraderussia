@@ -5,7 +5,7 @@ import type { SiteLang } from "@/lib/i18n";
 import { useT } from "./i18n-provider";
 import { cx } from "./ui";
 
-/** each language named in itself; Russian is offered on the public site's own pages only */
+/** each language named in itself */
 const LANGS: { id: SiteLang; name: string; short: string; label: string }[] = [
   { id: "en", name: "English", short: "EN", label: "Language" },
   { id: "ar", name: "العربية", short: "عربي", label: "اللغة" },
@@ -13,9 +13,8 @@ const LANGS: { id: SiteLang; name: string; short: string; label: string }[] = [
 ];
 
 /**
- * The language menu: the language in use, and a press opens the list to choose another. `site`: a public site page,
- * where Russian is offered too; on the platform the choice is English or Arabic (Russian chosen on the site reads as
- * English there). `up`: opens above it (at a page's foot); `align`: the side of the button the list lines up with;
+ * The language menu: the language in use, and a press opens the list to choose another: English, Arabic or Russian, on
+ * the public site and on the platform alike. `site`: a public site page. `up`: opens above it (at a page's foot); `align`: the side of the button the list lines up with;
  * `wrap`: where it sits in its row (the button's own look is `className`).
  */
 export function LangToggle({ className, wrap, site = false, up = false, align = "end" }: { className?: string; wrap?: string; site?: boolean; up?: boolean; align?: "start" | "end" }) {
@@ -44,7 +43,7 @@ export function LangToggle({ className, wrap, site = false, up = false, align = 
       {open && (
         <ul role="listbox" aria-label={cur.label}
           className={cx("absolute z-[60] min-w-40 rounded-xl border border-line bg-white p-1 text-fg shadow-float", up ? "bottom-full mb-1" : "top-full mt-1", align === "end" ? "end-0" : "start-0")}>
-          {LANGS.filter((l) => site || l.id !== "ru").map((l) => (
+          {LANGS.map((l) => (
             <li key={l.id} role="option" aria-selected={l.id === now}>
               <button type="button" lang={l.id} onClick={() => { setLang(l.id); setOpen(false); }}
                 className={cx("flex w-full items-center justify-between gap-4 rounded-lg px-3 py-2 text-start text-sm hover:bg-ice-50", l.id === now && "font-semibold")}>

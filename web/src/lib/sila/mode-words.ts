@@ -1,7 +1,7 @@
 import type { Bi } from "../i18n";
 import type { Mode } from "./types";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /**
  * What a file's journey is called by how the goods travel: one vocabulary, so no screen or rule names a port on an air
@@ -29,7 +29,7 @@ export type ModeTerms = {
 
 const TERMS: Record<Mode, ModeTerms> = {
   sea: { journey: b("The sailing", "الإبحار"), departureDate: b("the sailing date", "تاريخ الإبحار"), loadedAt: b("the port of loading", "ميناء الشحن"), arrivalAt: b("the arrival port", "ميناء الوصول"),
-    agent: b("Shipping agent", "الوكيل الملاحي"), theAgent: b("the shipping agent", "الوكيل الملاحي"), agentField: b("The shipping agent at the arrival port (issues the delivery order)", "الوكيل الملاحي في ميناء الوصول (يصدر إذن التسليم)") },
+    agent: b("Shipping agent", "الوكيل الملاحي", "Морской агент"), theAgent: b("the shipping agent", "الوكيل الملاحي"), agentField: b("The shipping agent at the arrival port (issues the delivery order)", "الوكيل الملاحي في ميناء الوصول (يصدر إذن التسليم)") },
   air: { journey: b("The flight", "الرحلة الجوية"), departureDate: b("the flight date", "تاريخ الرحلة"), loadedAt: b("the airport of departure", "مطار المغادرة"), arrivalAt: b("the arrival airport", "مطار الوصول"),
     agent: b("Airline's cargo agent", "وكيل الشحن لشركة الطيران"), theAgent: b("the airline's cargo agent", "وكيل الشحن لشركة الطيران"), agentField: b("The airline's cargo agent at the arrival airport (issues the delivery order)", "وكيل الشحن لشركة الطيران في مطار الوصول (يصدر إذن التسليم)") },
   land: { journey: b("The journey", "الرحلة البرية"), departureDate: b("the departure date", "تاريخ المغادرة"), loadedAt: b("the place of loading", "مكان التحميل"), arrivalAt: b("the border post", "منفذ الوصول"),
@@ -99,12 +99,12 @@ export const BORDER_OF_ENTRY = b("Border post of entry", "منفذ الوصول"
 export const VESSEL_VOYAGE = b("Vessel and voyage", "السفينة والرحلة");
 
 /** What carries the goods, as a paper document's field: the vessel, the flight or the truck's plate. */
-export const craftField = (m?: Mode): Bi => m === "air" ? b("Flight", "الرحلة الجوية") : m === "land" ? b("Truck plate", "لوحة الشاحنة") : b("Vessel", "السفينة");
+export const craftField = (m?: Mode): Bi => m === "air" ? b("Flight", "الرحلة الجوية", "Рейс") : m === "land" ? b("Truck plate", "لوحة الشاحنة", "Госномер грузовика") : b("Vessel", "السفينة");
 
 /** A bill of lading's own fields (sea only): the vessel, its voyage and the two ports. */
 export const SEA_BILL_FIELDS = {
-  vessel: b("Vessel", "السفينة"), voyage: b("Voyage", "الرحلة"), vesselAndVoyage: VESSEL_VOYAGE,
-  portOfLoading: b("Port of loading", "ميناء الشحن"), portOfDischarge: b("Port of discharge", "ميناء التفريغ"),
+  vessel: b("Vessel", "السفينة"), voyage: b("Voyage", "الرحلة", "Рейс"), vesselAndVoyage: VESSEL_VOYAGE,
+  portOfLoading: b("Port of loading", "ميناء الشحن", "Порт погрузки"), portOfDischarge: b("Port of discharge", "ميناء التفريغ"),
 } as const;
 
 /** Sea cargo carried loose in a chartered ship's hold, as an option beside containers. */
@@ -114,7 +114,7 @@ export const BULK_CARGO = b("In bulk, on a chartered vessel", "سائبة، عل
 export const CHARTER_BILL_ISSUER = b("The vessel's owners issue it, or their agent for the master.", "يصدره ملاك السفينة، أو وكيلهم عن الربّان.");
 
 /** The day the goods left, as a form's field, by mode. */
-export const departedField = (m?: Mode): Bi => m === "sea" ? b("Sailed on", "أبحرت في") : m === "air" ? b("Flight date", "تاريخ الرحلة") : b("Left on", "غادرت في");
+export const departedField = (m?: Mode): Bi => m === "sea" ? b("Sailed on", "أبحرت في") : m === "air" ? b("Flight date", "تاريخ الرحلة") : b("Left on", "غادرت في", "Отправлено");
 
 /** The kinds of place a place list names beside each place. */
 export const PLACE_KINDS = { seaport: b("seaport", "ميناء بحري"), airport: b("airport", "مطار"), roadTerminal: b("road terminal", "محطة برية") } as const;

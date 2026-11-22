@@ -32,7 +32,7 @@ export function AdvancePayment({ s, me, card }: { s: Shipment; me: Me; card?: un
   const [open, setOpen] = useState(false);
   // (no day to give: the day it is said is the day recorded; the owner, 6 November)
   // (the confirm says what it confirms and what follows: advanceWords askPaid, askReceived)
-  const ask = (done: () => void, cta: { en: string; ar: string }, q: { en: string; ar: string }) => (<>
+  const ask = (done: () => void, cta: { en: string; ar: string; ru?: string }, q: { en: string; ar: string; ru?: string }) => (<>
     {open && <p className="mt-3 text-[13px] text-fg">{say(q)}</p>}
     <div className="mt-3 flex flex-wrap gap-2">
       {open ? <>
@@ -53,7 +53,7 @@ export function AdvancePayment({ s, me, card }: { s: Shipment; me: Me; card?: un
       <Card id="payment" className="mb-5 px-5 py-4">
         <h2 className="text-[15px] font-semibold">{say(m.title)}</h2>
         <p className="mt-1 text-[13px] text-muted">{say(m.line)}</p>
-        {ask(() => markPaid(me.actor, s.id), { en: "I have paid", ar: "دفعتُ" }, m.ask)}
+        {ask(() => markPaid(me.actor, s.id), { en: "I have paid", ar: "دفعتُ", ru: "Я оплатил(а)" }, m.ask)}
       </Card>
     );
   }
@@ -66,7 +66,7 @@ export function AdvancePayment({ s, me, card }: { s: Shipment; me: Me; card?: un
     <Card id="payment" className="mt-6 px-5 py-4">
       <h2 className="text-[15px] font-semibold">{say(m.title)}</h2>
       <p className="mt-1 text-[13px] text-muted">{say(m.line)}</p>
-      {ask(() => confirmPayment(me.actor, s.id), { en: "Confirm the payment arrived", ar: "أكّدوا وصول الدفعة" }, m.ask)}
+      {ask(() => confirmPayment(me.actor, s.id), { en: "Confirm the payment arrived", ar: "أكّدوا وصول الدفعة", ru: "Подтвердить поступление оплаты" }, m.ask)}
     </Card>
   );
 }

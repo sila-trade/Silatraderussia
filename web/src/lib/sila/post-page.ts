@@ -8,7 +8,7 @@ import type { Layer, State } from "./types";
 // A customs post's settings (customs/post), as data: its notice before arrival, and the document rules that apply at
 // it, layer by layer, each as the law it cites has it. The page lays it out and decides nothing.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const LAYERS: Layer[] = ["baseline", "origin", "mode", "goods", "terms"];
 
 export function postPage(st: State, post: string) {

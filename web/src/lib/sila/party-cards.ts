@@ -21,7 +21,7 @@ import { advanceReceivedOf } from "./money";
 // A party's page cards (party-screen.tsx and its parts) that say where the file stands, as one reader sees them. The
 // screens lay them out with their forms and decide nothing; the walks read the same with the page (file-page.ts).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** Paid in advance (advance-payment.tsx): the importer's "I have paid", or the seller's confirm that the money arrived,
  * where the step leading the page isn't already the payment (`inStep`). */
@@ -58,7 +58,7 @@ export function collectionInstructionCard(st: State, s: Shipment, a: Actor) {
   const can = canSetCollectionTerms(st, s, a), k = s.collectionTerms;
   if (!can && !k) return undefined;
   const w = collectionTermsWords(st, s, { can });
-  return { data: { can }, title: b("Collection instruction", "تعليمات التحصيل"), sub: w.sub, line: k ? w.line : undefined };
+  return { data: { can }, title: b("Collection instruction", "تعليمات التحصيل", "Инкассовое поручение"), sub: w.sub, line: k ? w.line : undefined };
 }
 export type CollectionInstructionCard = NonNullable<ReturnType<typeof collectionInstructionCard>>;
 
@@ -135,7 +135,7 @@ export function messagesCard(st: State, s: Shipment, org: string, asker?: string
   const first = asker && st.orgs[asker] ? asker : s.importer;
   // (only those Sila takes a message to, policy.ts messageable; and whoever wrote, whose conversation stays)
   const parties = [...new Set([...[first, ...(bank ? [] : [s.importer, ...(s.broker ? [s.broker] : []), ...sellers])].filter((id) => messageable(st, org, id, s)), ...wrote])].filter((id) => id !== org && st.orgs[id]);
-  return { data: { parties, first }, title: b("Messages", "الرسائل") };
+  return { data: { parties, first }, title: b("Messages", "الرسائل", "Сообщения") };
 }
 export type MessagesCard = ReturnType<typeof messagesCard>;
 
@@ -155,19 +155,19 @@ export function orderAnswerCard(st: State, s: Shipment) {
   const mine = s.checklist.filter((i) => i.owner === s.exporter && isOpen(i)).sort((x, y) => Number(y.type === "PROFORMA") - Number(x.type === "PROFORMA"));
   const rows: { label: Bi; value?: Bi; note?: Bi; ltr?: boolean }[] = [
     { label: b("Buyer", "المشتري"), value: o?.name, note: o?.verified === "verified" ? b(" · verified by Sila", " · وثّقتها صلة") : undefined },
-    { label: b("Registered address", "العنوان المسجّل"), value: place },
+    { label: b("Registered address", "العنوان المسجّل", "Юридический адрес"), value: place },
     { label: DOC.CR.name, value: id(o?.ids.cr), ltr: true },
     { label: DOC.IL.name, value: id(o?.ids.importLicence), ltr: true },
-    { label: b("Terms", "الشروط"), value: termsWords(s) },
-    { label: b("Payment", "الدفع"), value: pay?.name },
-    { label: b("Route", "المسار"), value: w.route },
+    { label: b("Terms", "الشروط", "Условия"), value: termsWords(s) },
+    { label: b("Payment", "الدفع", "Оплата"), value: pay?.name },
+    { label: b("Route", "المسار", "Маршрут"), value: w.route },
     { label: b("Approximate value", "القيمة التقريبية"), value: estimate > 0 ? b(fmtMoney(estimate, s.currency, "en"), fmtMoney(estimate, s.currency, "ar")) : undefined, ltr: true },
   ];
   return {
     ...w,
     read: b("Read it, then accept it or decline it. Your documents are asked once you accept.", "اقرؤوه ثم اقبلوه أو اعتذروا عنه. وتُطلب منكم مستنداتكم بعد قبوله."),
     rows: rows.filter((r) => !!r.value?.en),
-    goods: { label: b("Goods", "البضاعة"), lines: own.map((l) => { const kw = lineOf(l.hs); return { code: dotted(l.hs), name: kw ? lineName(kw) : l.desc }; }) },
+    goods: { label: b("Goods", "البضاعة", "Товары"), lines: own.map((l) => { const kw = lineOf(l.hs); return { code: dotted(l.hs), name: kw ? lineName(kw) : l.desc }; }) },
     docs: mine.length ? { label: b("Your documents", "مستنداتكم"), value: listBi(mine.map((i) => orderedAs(s, i)), { things: true, and: false }) } : undefined,
     acts: { accept: b("Accept the order", "اقبلوا الطلب"), decline: UI.declineIt, confirm: b("Decline the order", "اعتذروا عن الطلب"), cancel: UI.cancel },
   };

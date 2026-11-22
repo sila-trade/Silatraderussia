@@ -15,7 +15,7 @@ import type { Shipment, State } from "./types";
 // Each tab is said once (page.ts onePage), the review under where the file stands.
 
 export type CustomsTab = "review" | "documents" | "goods" | "checks" | "questions" | "history";
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export function customsFilePage(st: State, s: Shipment, a: Actor, now = clock()): Record<CustomsTab, PageBlock[]> {
   // (a card the model carries, as the screen draws it; the walks read it with the page)
@@ -26,7 +26,7 @@ export function customsFilePage(st: State, s: Shipment, a: Actor, now = clock())
     { id: "where it stands", shown: true, title: c.title, line: c.sub, act: c.canReview || c.canUndo || undefined,
       text: [c.preparing, c.after].filter((t): t is Bi => !!t),
       rows: [...c.rows.map((r) => ({ heading: r.label, line: r.value })), ...c.past.map((x) => ({ heading: x, sentence: true as const }))] },
-    { id: "the signals", shown: true, title: b("Signals", "المؤشرات"), text: sig.none ? [sig.none] : undefined, card: sig,
+    { id: "the signals", shown: true, title: b("Signals", "المؤشرات", "Сигналы"), text: sig.none ? [sig.none] : undefined, card: sig,
       rows: sig.rows.map((x) => ({ heading: x.text, sentence: true as const, more: [x.more].filter((t): t is Bi => !!t) })) },
     card("the agencies"),
     card("the key facts", true, packFactsCard(st, s, now)),

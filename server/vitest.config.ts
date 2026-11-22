@@ -19,7 +19,7 @@ export default defineConfig({
     },
     fileParallelism: false,
     // (SILA_RECORD: every command's first use recorded, for walk-commands.test.ts to run on the server)
-    setupFiles: process.env.SILA_RECORD ? ["test/record-setup.ts"] : [],
+    setupFiles: ["test/bi-setup.ts", ...(process.env.SILA_RECORD ? ["test/record-setup.ts"] : [])],
     testTimeout: 120_000,
     hookTimeout: 120_000,
   },

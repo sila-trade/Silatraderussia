@@ -26,6 +26,11 @@ const STAGE: Record<Requirement["stage"], Bi> = {
 /** The instruments by what they are, as practice sorts them: the GCC's, Kuwait's laws, its decrees and resolutions,
  * customs' instructions, the agencies' lists and guides, the international rules, the government's e-services. */
 const KINDS: { key: string; name: Bi; holds: (i: Instrument) => boolean }[] = [
+  // Russia's and the EAEU's (law-ru.ts), each act where its own law sorts it
+  { key: "eaeu", name: L_LAW_KINDS_UI.eaeuTreatyCodeAndDecisions, holds: (i) => i.jurisdiction === "eaeu" && i.kind !== "technical-regulation" },
+  { key: "eaeu-tr", name: L_LAW_KINDS_UI.eaeuTechnicalRegulations, holds: (i) => i.jurisdiction === "eaeu" && i.kind === "technical-regulation" },
+  { key: "ru-laws", name: L_LAW_KINDS_UI.russianFederalLawsAndCodes, holds: (i) => i.jurisdiction === "ru" && i.kind === "law" },
+  { key: "ru-acts", name: L_LAW_KINDS_UI.russianDecreesAndBankActs, holds: (i) => i.jurisdiction === "ru" && i.kind !== "law" },
   { key: "gcc", name: L_LAW_KINDS_UI.gccLawsAndAgreements, holds: (i) => i.kind === "gcc-law" || (i.kind === "agreement" && i.body === "gcc") },
   { key: "laws", name: L_LAW_KINDS_UI.lawsAndDecreeLaws, holds: (i) => ["law", "decree-law", "amiri-decree"].includes(i.kind) },
   { key: "resolutions", name: L_LAW_KINDS_UI.decreesResolutionsAndDecisions, holds: (i) => ["ministerial-resolution", "decision", "regulation"].includes(i.kind) },

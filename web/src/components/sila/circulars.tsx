@@ -56,14 +56,14 @@ const byBody = (ids: string[]): [BodyId, number][] => {
 };
 
 /** What Sila couldn't read in a circular, as the reviewer is asked for it. */
-const MISSING: Record<CircularReading["missing"][number], { en: string; ar: string }> = {
-  action: { en: "what it orders", ar: "ما يقرّره" }, body: { en: "the body that issued it", ar: "الجهة التي أصدرته" }, ref: { en: "its number", ar: "رقمه" },
-  issued: { en: "its date", ar: "تاريخه" }, product: { en: "the goods", ar: "البضاعة" }, hazard: { en: "why", ar: "السبب" }, hs: { en: "the tariff codes", ar: "رموز التعرفة" },
-  lifts: { en: "the measure it lifts", ar: "الإجراء الذي يرفعه" },
+const MISSING: Record<CircularReading["missing"][number], { en: string; ar: string; ru?: string }> = {
+  action: { en: "what it orders", ar: "ما يقرّره", ru: "что он предписывает" }, body: { en: "the body that issued it", ar: "الجهة التي أصدرته", ru: "орган, который его выдал" }, ref: { en: "its number", ar: "رقمه", ru: "его номер" },
+  issued: { en: "its date", ar: "تاريخه", ru: "его дата" }, product: { en: "the goods", ar: "البضاعة", ru: "товары" }, hazard: { en: "why", ar: "السبب", ru: "причина" }, hs: { en: "the tariff codes", ar: "رموز التعرفة", ru: "коды тарифа" },
+  lifts: { en: "the measure it lifts", ar: "الإجراء الذي يرفعه", ru: "мера, которую он отменяет" },
 };
 
 /** For a sampling measure the reason it gives is what each consignment is tested for. */
-const missingOf = (r: CircularReading, m: CircularReading["missing"][number]) => (m === "hazard" && r.action === "test" ? { en: "what it is tested for", ar: "الفحص المطلوب" } : MISSING[m]);
+const missingOf = (r: CircularReading, m: CircularReading["missing"][number]) => (m === "hazard" && r.action === "test" ? { en: "what it is tested for", ar: "الفحص المطلوب", ru: "на что проводятся испытания" } : MISSING[m]);
 
 /** What Sila read in a circular, in one line, and what it couldn't read. */
 export function ReadingOf({ st, r }: { st: State; r: CircularReading }) {

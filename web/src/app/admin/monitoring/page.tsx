@@ -101,7 +101,7 @@ export default function MonitoringPage() {
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted"><span className="text-[13px] font-semibold text-fg"><OrgLine org={o} /></span><span>· {L(ALERT_KIND[a.kind])} · {fmtDate(a.at, lang, true)}</span></div>
                     <p className="mt-1 text-[13px]">{L(a.text)}</p>
                     <Matches a={a} />
-                    {a.decided && <p className="mt-1 text-[12px] text-muted">{a.state === "cleared" ? say(AD_MONITORING_UI.cleared) : say(AD_MONITORING_UI.confirmedCompanySuspended)} · {L(st.people[a.decided.by]?.name ?? { en: "", ar: "" })} · {fmtDate(a.decided.at, lang)}{a.decided.note ? ` · ${a.decided.note}` : ""}</p>}
+                    {a.decided && <p className="mt-1 text-[12px] text-muted">{a.state === "cleared" ? say(AD_MONITORING_UI.cleared) : say(AD_MONITORING_UI.confirmedCompanySuspended)} · {L(st.people[a.decided.by]?.name ?? { en: "", ar: "", ru: "" })} · {fmtDate(a.decided.at, lang)}{a.decided.note ? ` · ${a.decided.note}` : ""}</p>}
                   </div>
                   {a.state === "open" && (
                     <div className="flex gap-2">

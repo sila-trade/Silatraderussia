@@ -14,11 +14,12 @@ import { docIn } from "./rows";
 import { brokerAskedOn, brokerAwaited, orderAnswer, orderChange } from "./stage";
 import { financingOf } from "./money";
 
+import { ruOf } from "../i18n";
 // The file's facts (file-view.tsx Facts), as one reader on the importer's side sees them: the order's answer and a change
 // put to the supplier, the broker this file waits for, and the key facts that say where it stands. The screen lays them
 // out with the references and decides nothing; the walks read the same with the page (own-page.ts).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const bi = (f: (lang: "en" | "ar") => string | undefined): Bi | undefined => { const en = f("en"), ar = f("ar"); return en === undefined || ar === undefined ? undefined : b(en, ar); };
 
 /** The facts card for one reader (`org`, acting as `a`). */
@@ -45,10 +46,10 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
     // the broker this file waits for: invited, registered (its appointment to sign) or asked (its answer to come)
     broker: !s.broker && org === s.importer && amend ? {
       line: brokerLineWords(st, s, asked), invite: !!awaited && !awaited.member && !asked,
-      act: asked ? b("Change the broker", "غيّروا المخلّص") : awaited?.member ? b("Confirm the broker", "أكّدوا المخلّص") : b("Choose the broker", "اختاروا المخلّص"),
+      act: asked ? b("Change the broker", "غيّروا المخلّص", "Сменить таможенного представителя") : awaited?.member ? b("Confirm the broker", "أكّدوا المخلّص", "Подтвердите таможенного представителя") : b("Choose the broker", "اختاروا المخلّص", "Выбрать таможенного представителя"),
     } : undefined,
     changeBroker: change ? { moving: brokerAskedOn(s) && awaited ? brokerMovingWords(awaited.short) : undefined } : undefined,
-    arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "الوصول") : b("Arrives", "الوصول"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "With the booking"} · ${POSTS[s.post].name.en}`, `${s.eta ? fmtDate(s.eta, "ar") : "مع الحجز"} · ${POSTS[s.post].name.ar}`) },
+    arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "الوصول", "Прибыло") : b("Arrives", "الوصول", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "With the booking"} · ${POSTS[s.post].name.en}`, `${s.eta ? fmtDate(s.eta, "ar") : "مع الحجز"} · ${POSTS[s.post].name.ar}`, `${s.eta ? fmtDate(s.eta, "ru") : "С бронированием"} · ${ruOf(POSTS[s.post].name)}`) },
     freeUntil: s.freeUntil ? bi((lang) => fmtDate(s.freeUntil, lang)) : undefined,
     terms: termsWords(s),
     payment: pay?.name,

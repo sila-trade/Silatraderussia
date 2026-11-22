@@ -16,7 +16,7 @@ import { antiDumpingSaid, measureSaid } from "./regulation/antidumping";
 import { customsValue, valueUplift } from "./value";
 import { daysToArrival } from "./arrival";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** The checks that are risk, not a document's own correctness: the duty-free origin claim, the export declaration, a
  * document already used on another file. Before the goods ship only these rank a file; the rest are the trade's to
@@ -181,7 +181,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   }
   // an agency has suspended imports of the goods
   for (const m of measuresFor(st, s).filter((x) => x.action === "ban")) {
-    const o = st.orgs[m.org]?.short ?? b("An agency", "جهة");
+    const o = st.orgs[m.org]?.short ?? b("An agency", "جهة", "Орган");
     const t = measureText(st, m);
     out.push({ key: `measure-${m.id}`, level: "high", why: renderBi(msg("signals.signalsOf.1", { o: { text: o } })), text: fragment(msg("signals.signalsOf.2", { o: { text: o }, ref: { code: `${m.ref}` }, t: { text: t } })) });
   }

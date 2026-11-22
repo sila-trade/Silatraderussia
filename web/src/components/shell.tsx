@@ -381,7 +381,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
                 <ul className="space-y-0.5">
                   {items.map((it) => {
                     const active = isActive(it);
-                    const n = it.count?.(me, { L, lang, tx: (en, ar) => (lang === "ar" ? ar : en) }) ?? 0;
+                    const n = it.count?.(me, { L, lang, tx: (en, ar, ru) => (lang === "ar" ? ar : lang === "ru" ? ru ?? en : en) }) ?? 0;
                     return (
                       <li key={it.href}>
                         <Link href={it.href + "/"} onClick={() => setOpen(false)}

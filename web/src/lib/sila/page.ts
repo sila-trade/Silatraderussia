@@ -1,4 +1,4 @@
-import { type Bi, tidy } from "../i18n";
+import { type Bi, type Lang, inLangOf, tidy } from "../i18n";
 import { DOC } from "./catalog";
 import type { Shipment, State } from "./types";
 import { leftToSay } from "./workflow/text-props";
@@ -15,7 +15,7 @@ import { leftToSay } from "./workflow/text-props";
 export type Meta = { who?: Bi; status?: Bi; ref?: string; at?: string; extra?: Bi };
 
 /** A finished step's line, in one language, as the screens show it (steps.tsx MetaLine): its parts joined by " · ". */
-export function metaLine(m: Meta, lang: "en" | "ar", day: (iso: string) => string): string {
+export function metaLine(m: Meta, lang: Lang, day: (iso: string) => string): string {
   return [m.who?.[lang], m.status?.[lang], m.ref, m.at ? day(m.at) : undefined, m.extra?.[lang]].filter(Boolean).join(" · ");
 }
 /** A step of a step list, as the list lays it out. */
@@ -80,17 +80,18 @@ export function stepSeen(x: PageStep): { heading: Bi; line: Bi[]; meta?: Meta } 
 }
 
 /** Everything a page shows, block by block and step by step, in one language: what the page checks read. */
-export function pageSeen(blocks: PageBlock[], lang: "en" | "ar"): { where: string; heading?: string; lines: string[]; at?: string; named?: boolean; group?: string }[] {
+export function pageSeen(blocks: PageBlock[], lang: Lang): { where: string; heading?: string; lines: string[]; at?: string; named?: boolean; group?: string }[] {
+  const at = (x: Bi | undefined) => (x ? inLangOf(x, lang) : undefined);
   const out: { where: string; heading?: string; lines: string[]; at?: string; named?: boolean; group?: string }[] = [];
   for (const b of blocks.filter((x) => x.shown)) {
-    if (b.title || b.line || b.text?.length) out.push({ where: b.id, heading: b.title?.[lang], lines: [b.line?.[lang], ...(b.text ?? []).map((t) => t[lang])].filter((t): t is string => !!t) });
-    (b.rows ?? []).forEach((r, i) => out.push({ where: `${b.id}: ${i + 1}`, heading: r.heading[lang], lines: [r.line?.[lang], ...(r.more ?? []).map((t) => t[lang])].filter((t): t is string => !!t), named: !r.sentence, group: b.id, at: r.meta?.at }));
+    if (b.title || b.line || b.text?.length) out.push({ where: b.id, heading: at(b.title), lines: [at(b.line), ...(b.text ?? []).map((t) => at(t))].filter((t): t is string => !!t) });
+    (b.rows ?? []).forEach((r, i) => out.push({ where: `${b.id}: ${i + 1}`, heading: at(r.heading), lines: [at(r.line), ...(r.more ?? []).map((t) => at(t))].filter((t): t is string => !!t), named: !r.sentence, group: b.id, at: r.meta?.at }));
     for (const x of b.steps ?? []) {
       const s = stepSeen(x);
-      out.push({ where: `${b.id}: ${x.key}`, heading: s.heading[lang], lines: [...s.line, ...(x.warn ? [x.warn] : [])].map((t) => t[lang]).filter(Boolean), at: s.meta?.at ?? x.day });
+      out.push({ where: `${b.id}: ${x.key}`, heading: at(s.heading), lines: [...s.line, ...(x.warn ? [x.warn] : [])].map((t) => at(t)).filter((t): t is string => !!t), at: s.meta?.at ?? x.day });
       // (who does it names the parties, as a row names a document: it says nothing the page could say again)
-      if (x.by) out.push({ where: `${b.id}: ${x.key}: by`, heading: x.by[lang], lines: [], named: true });
-      (x.rows ?? []).forEach((r, i) => out.push({ where: `${b.id}: ${x.key}: ${i + 1}`, heading: r.heading[lang], lines: r.line ? [r.line[lang]] : [], named: true, group: `${b.id}: ${x.key}` }));
+      if (x.by) out.push({ where: `${b.id}: ${x.key}: by`, heading: at(x.by), lines: [], named: true });
+      (x.rows ?? []).forEach((r, i) => out.push({ where: `${b.id}: ${x.key}: ${i + 1}`, heading: at(r.heading), lines: r.line ? [at(r.line)!] : [], named: true, group: `${b.id}: ${x.key}` }));
     }
   }
   return out;

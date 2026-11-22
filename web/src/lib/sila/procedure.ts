@@ -53,7 +53,7 @@ const cancelled = (s: Shipment): Blocker[] => (isCancelled(s) ? [blocker("cancel
  */
 const bankHolds = (st: Pick<State, "orgs">, s: Shipment): Blocker[] => {
   if (!bankHoldOf(s) || !heldByBank(s)) return [];
-  const bank = short(st, holdingBank(s), { en: "the bank", ar: "البنك" }), imp = short(st, s.importer, { en: "the importer", ar: "المستورد" });
+  const bank = short(st, holdingBank(s), { en: "the bank", ar: "البنك", ru: "банк" }), imp = short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" });
   // by road there is no delivery order: the carrier hands the goods over on the bank's release
   return [s.mode === "land"
     ? flag("bank_release", `The goods are consigned to ${bank.en}: the carrier hands them over on its release to ${imp.en}`, `البضاعة مرسلة إلى ${bank.ar}: يسلّمها الناقل بعد إفراجه عنها إلى ${imp.ar}`)
@@ -72,8 +72,8 @@ export const billAtBank = (st: St, s: Shipment): Blocker[] => {
   if (s.mode !== "sea" || (s.billKind ?? "paper") !== "paper" || telexRelease(s) || bankHoldOf(s) || guaranteeOf(s)) return [];
   const w = docsWithBank(st, s);
   if (!w) return [];
-  const imp = short(st, s.importer, { en: "the importer", ar: "المستورد" });
-  const bank = w.bank ? short(st, w.bank, { en: "the bank", ar: "البنك" }) : { en: `${owns(imp.en)} bank`, ar: `بنك ${imp.ar}` };
+  const imp = short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" });
+  const bank = w.bank ? short(st, w.bank, { en: "the bank", ar: "البنك", ru: "банк" }) : { en: `${owns(imp.en)} bank`, ar: `بنك ${imp.ar}` };
   // the collection ended without the importer: the bank sent the documents back to the seller, or released them to the
   // party the seller named, the original bills with them
   if (w.ended) {
@@ -145,8 +145,8 @@ export function submitBlockers(st: St, s: Shipment, a: Actor, it: ChecklistItem)
   // first from whoever holds it
   const back = originalsToReturn(s);
   if (it.type === "BL" && back) out.push(blocker("originals_out",
-    `The corrected bill is issued against the full set of originals: ${short(st, back.from, { en: "the importer", ar: "المستورد" }).en} sends them back first`,
-    `يصدر سند الشحن المصحح مقابل المجموعة الكاملة من الأصول: يعيدها ${partAr(s, back.from, st.orgs[back.from]?.kind)} ${short(st, back.from, { en: "", ar: "" }).ar} أولاً`));
+    `The corrected bill is issued against the full set of originals: ${short(st, back.from, { en: "the importer", ar: "المستورد", ru: "импортер" }).en} sends them back first`,
+    `يصدر سند الشحن المصحح مقابل المجموعة الكاملة من الأصول: يعيدها ${partAr(s, back.from, st.orgs[back.from]?.kind)} ${short(st, back.from, { en: "", ar: "", ru: "" }).ar} أولاً`));
   // an eBL is issued in Sila by the line or forwarder, and its title passes on Sila's register: never uploaded (a bill
   // the line won't issue in Sila is paper or a sea waybill: the importer changes the form on the file)
   if (isBill(it.type) && s.billKind === "ebl") out.push(s.forwarder
@@ -264,7 +264,7 @@ export function prepareBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     if (refusingBank(it) && sentBack(it)) continue;
     if (sentBack(it)) out.push(flag("correction", `The ${lower(it.label.en)} was sent back for correction (${owner.en})`, `أُعيدت ${it.label.ar} للتصحيح (${owner.ar})`));
     else if (gateOf(it) === "release" || fromFiling(it)) continue; // follows the declaration, outside Sila (files from before)
-    else if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) out.push(flag("not_released", `The ${lower(it.label.en)} is in, with ${short(st, s.importer, { en: "the importer", ar: "المستورد" }).en} to send to you`, `${it.label.ar} مقدّمة، وتنتظر أن يرسلها ${short(st, s.importer, { en: "", ar: "المستورد" }).ar} إليكم`,
+    else if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) out.push(flag("not_released", `The ${lower(it.label.en)} is in, with ${short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).en} to send to you`, `${it.label.ar} مقدّمة، وتنتظر أن يرسلها ${short(st, s.importer, { en: "", ar: "المستورد" }).ar} إليكم`,
       renderBi(msg("wentAhead.record.withImporter", { doc: { text: it.label, noun: true }, importer: { org: s.importer }, to: { org: a.org } }), { st, s })));
     else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `${it.label.ar} بانتظار أن يؤكد ${owner.ar} ما قرأته صلة`));
     else if (!rowChecked(it)) out.push(flag("missing", `The ${lower(it.label.en)} isn't in yet (${owner.en})`, `${it.label.ar} لم تُقدَّم بعد (${owner.ar})`));
@@ -312,7 +312,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       // it, under "Signing doesn't wait for these", D466)
       const held = (code: string, fact: Bi, then: Bi) => out.push(optional ? { ...flag(code, fact.en, fact.ar), fact }
         : { ...blocker(code, `${fact.en}. ${then.en}`, `${fact.ar}. ${then.ar}`), fact });
-      if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) held("not_released", { en: `The ${lower(it.label.en)} is in, and ${short(st, s.importer, { en: "the importer", ar: "المستورد" }).en} still has to send it to you`, ar: `${it.label.ar} مقدّمة، وما زال على ${short(st, s.importer, { en: "", ar: "المستورد" }).ar} إرسالها إليكم` },
+      if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) held("not_released", { en: `The ${lower(it.label.en)} is in, and ${short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).en} still has to send it to you`, ar: `${it.label.ar} مقدّمة، وما زال على ${short(st, s.importer, { en: "", ar: "المستورد" }).ar} إرسالها إليكم` },
         { en: "Approve the declaration once you have it", ar: "ويُعتمد البيان بعد وصولها" });
       else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `${it.label.ar} بانتظار أن يؤكد ${owner.ar} ما قرأته صلة`));
       else if (!rowChecked(it)) held("missing", { en: `${it.owner === a.org ? "You haven't" : `${upperFirst(owner.en)} hasn't`} sent the ${lower(it.label.en)} yet`, ar: `${it.owner === a.org ? "لم ترسلوا" : `لم يرسل ${owner.ar}`} ${it.label.ar} بعد` },
@@ -364,7 +364,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   // (a transport document not in yet is said once, as missing)
   if (!s.eta && !(tr && !docIn(tr) && out.some((x) => x.code === "missing" && x.reason.en.includes(lower(tr.label.en))))) {
     const who = short(st, tr?.owner, { en: "its sender", ar: "مرسله" });
-    const doc = tr ? { en: lower(tr.label.en), ar: tr.label.ar } : { en: "transport document", ar: "مستند النقل" };
+    const doc = tr ? { en: lower(tr.label.en), ar: tr.label.ar } : { en: "transport document", ar: "مستند النقل", ru: "транспортный документ" };
     out.push(blocker("no_arrival", rowDocId(tr)
       ? `The arrival date isn't on the file, because ${who.en} sent the ${doc.en} without it. The customs system files a declaration against the arrival`
       : `The arrival date comes with the ${doc.en}, which ${who.en} hasn't sent yet. The customs system files a declaration against the arrival`,
@@ -385,7 +385,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
 function docsAtBank(st: St, s: Shipment): Blocker[] {
   const w = docsWithBank(st, s);
   if (!w) return [];
-  const bank = w.bank ? short(st, w.bank, { en: "the bank", ar: "البنك" }) : { en: `${owns(short(st, s.importer, { en: "the importer", ar: "المستورد" }).en)} bank`, ar: `البنك الذي تتعامل معه ${short(st, s.importer, { en: "the importer", ar: "المستورد" }).ar}` }, imp = short(st, s.importer, { en: "the importer", ar: "المستورد" }), sel = short(st, s.exporter, { en: "the seller", ar: "البائع" });
+  const bank = w.bank ? short(st, w.bank, { en: "the bank", ar: "البنك", ru: "банк" }) : { en: `${owns(short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).en)} bank`, ar: `البنك الذي تتعامل معه ${short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).ar}` }, imp = short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }), sel = short(st, s.exporter, { en: "the seller", ar: "البائع" });
   if (w.ended === "returned") return [blocker("bank_documents", `${bank.en} returned the documents to ${sel.en} unpaid, so ${imp.en} doesn't have them to declare the goods`, `أعاد ${bank.ar} المستندات إلى ${sel.ar} دون سداد، فليست لدى ${imp.ar} للتصريح بالبضاعة`)];
   if (w.ended === "delivered") return [blocker("bank_documents", `${bank.en} released the documents to another party on ${owns(sel.en)} instruction, so ${imp.en} doesn't have them to declare the goods`, `أفرج ${bank.ar} عن المستندات لطرف آخر بتعليمات ${sel.ar}، فليست لدى ${imp.ar} للتصريح بالبضاعة`)];
   // the goods taken against the bank's shipping guarantee: declared on the file's copies, the importer undertaking to
@@ -412,7 +412,7 @@ function docsAtBank(st: St, s: Shipment): Blocker[] {
  */
 function ownedByBank(st: Pick<State, "orgs">, s: Shipment): Blocker[] {
   if (s.mode !== "land" || !bankHoldOf(s) || !heldByBank(s)) return [];
-  const bank = short(st, holdingBank(s), { en: "the bank", ar: "البنك" }), imp = short(st, s.importer, { en: "the importer", ar: "المستورد" });
+  const bank = short(st, holdingBank(s), { en: "the bank", ar: "البنك", ru: "банк" }), imp = short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" });
   return [blocker("bank_release", `The goods are consigned to ${bank.en}, so they are declared in ${owns(imp.en)} name once ${bank.en} releases them`,
     `البضاعة مرسلة إلى ${bank.ar}، فيُصرَّح بها باسم ${imp.ar} بعد أن يُفرج عنها ${bank.ar}`)];
 }

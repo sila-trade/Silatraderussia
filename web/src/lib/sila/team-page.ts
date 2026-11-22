@@ -12,7 +12,7 @@ import { customsQuestions, customsReview, customsSide, declarationOf } from "./e
 // access log; a brokerage's team (broker/team), the declarations each person prepared and approved and for which clients.
 // The pages lay them out and count nothing.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** A customs post's officers and access, for its head. */
 export function officersPage(me: Me) {

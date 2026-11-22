@@ -5,7 +5,7 @@ import { type Bi, owns } from "../i18n";
 // chosen, and a document added for a party that won't send it in Sila, as functions of the document (the owner,
 // 5 November: every sentence a screen shows from data is a function in the core, the screens lay it out).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** A new version of a document on the file. */
 export const newVersionWords = (doc: Bi): Bi => renderBi(msg("upload.newVersionWords.1", { doc: { text: doc } }));

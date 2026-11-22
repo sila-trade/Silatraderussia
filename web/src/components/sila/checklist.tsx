@@ -20,6 +20,7 @@ import { SurrenderSign } from "./surrender";
 import type { ChecklistItem, Shipment } from "@/lib/sila/types";
 import { addsFor } from "@/lib/sila/procedure";
 import { useT } from "../i18n-provider";
+import type { Lang } from "@/lib/i18n";
 import { Badge, btn, Card, cx, field, label, Modal, Select } from "../ui";
 import { correctable, ItemBadge, OrgLine, Progress, questionTag, rel, onlyArrivalDate, submitOpen, submitRefusal, useNow, useSay } from "./bits";
 import { AgencyNote } from "./agency";
@@ -345,7 +346,7 @@ export function ShareAsked({ s, me, it, pick }: { s: Shipment; me: Me; it: Check
 }
 
 function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, readOnly, lang, later, owner, surrender }: {
-  it: ChecklistItem; s: Shipment; me: Me; rule?: Me["st"]["rules"][number]; onSubmit?: (k: string) => void; onReturn?: (k: string) => void; onView: (d: string) => void; onOpen?: (k: string) => void; onBroker?: () => void; readOnly?: boolean; lang: "en" | "ar"; later?: boolean; owner?: boolean; surrender?: string;
+  it: ChecklistItem; s: Shipment; me: Me; rule?: Me["st"]["rules"][number]; onSubmit?: (k: string) => void; onReturn?: (k: string) => void; onView: (d: string) => void; onOpen?: (k: string) => void; onBroker?: () => void; readOnly?: boolean; lang: Lang; later?: boolean; owner?: boolean; surrender?: string;
 }) {
   const { L } = useT();
   const waitsOnBroker = brokerTurn(me.st, s, it);
@@ -382,7 +383,7 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
               : <span className="text-[13.5px] font-semibold text-fg">{L(it.label)}</span>}
             {customsAsked(it) && <Badge tone="mark">{L(questionTag(s, me.st, it))}</Badge>}
             {/* what the document is, and the rule that asks for it on this file */}
-            <Explain title={it.label} body={[...(docHelp(it.type, s)?.body ?? []), ...(rule ? [ruleNote(rule, s, me.st)] : []), ...(creditCalls(it) ? [{ en: "The letter of credit calls for it: the supplier presents it to the bank to be paid.", ar: "يطلبه الاعتماد المستندي: يقدّمه المورد إلى البنك ليُدفع له." }] : [])]} className="-ms-1" />
+            <Explain title={it.label} body={[...(docHelp(it.type, s)?.body ?? []), ...(rule ? [ruleNote(rule, s, me.st)] : []), ...(creditCalls(it) ? [{ en: "The letter of credit calls for it: the supplier presents it to the bank to be paid.", ar: "يطلبه الاعتماد المستندي: يقدّمه المورد إلى البنك ليُدفع له.", ru: "Этого требует аккредитив: поставщик представляет документ в банк для получения оплаты." }] : [])]} className="-ms-1" />
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
             {(owner || choosing) && (choosing

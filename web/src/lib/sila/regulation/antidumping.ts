@@ -9,7 +9,7 @@ import { INSTRUMENT } from "../law";
 // publishes (docs/build/KUWAIT-SOURCES-REVIEW.md, K15); 41/2023, 22/2025 and 64/2025 from the full set fetched in Kuwait
 // on 28–29 October 2026 (the research repository), 64/2025 with the GCC secretariat's English translation it carries.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export type AntiDumping = {
   /** the instrument in law.ts */

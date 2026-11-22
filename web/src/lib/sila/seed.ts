@@ -14,7 +14,7 @@ import type { DocType, Doc, KybAlert, KybCheck, KybKey, Line, Mandate, Org, Paym
 // the moment the demo is (re)seeded, so the story always reads "now".
 
 export const VERSION = 35;
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 const ORGS: Org[] = [
   // trading companies: Kuwaiti importers
@@ -40,13 +40,13 @@ const ORGS: Org[] = [
   { id: "bahar", kind: "broker", name: b("Al-Bahar Clearing Services", "البحر لخدمات التخليص"), short: b("Al-Bahar Clearing", "البحر للتخليص"), country: "KW", city: b("Shuwaikh Port, Kuwait", "ميناء الشويخ، الكويت"), verified: "verified", member: true, email: "ops@albaharclearing.com.kw", ids: { brokerLicence: "CB-1874" } },
   { id: "fanar", kind: "broker", name: b("Al-Fanar Customs Clearance", "الفنار للتخليص الجمركي"), short: b("Al-Fanar Clearance", "الفنار للتخليص"), country: "KW", city: b("Shuaiba, Kuwait", "الشعيبة، الكويت"), verified: "pending", member: true, email: "info@alfanar-clear.com.kw", ids: { brokerLicence: "CB-2417" } },
   // customs and the operator
-  { id: "kgac", kind: "customs", name: b("Kuwait General Administration of Customs", "الإدارة العامة للجمارك"), short: b("Customs", "الجمارك"), country: "KW", city: b("Shuwaikh, Kuwait", "الشويخ، الكويت"), verified: "verified", member: true, email: "eservices@customs.gov.kw", ids: {} },
+  { id: "kgac", kind: "customs", name: b("Kuwait General Administration of Customs", "الإدارة العامة للجمارك"), short: b("Customs", "الجمارك", "Таможня"), country: "KW", city: b("Shuwaikh, Kuwait", "الشويخ، الكويت"), verified: "verified", member: true, email: "eservices@customs.gov.kw", ids: {} },
   // the agencies that approve goods besides customs: food (PAFN) and KUCAS conformity (PAI)
-  { id: "pafn", kind: "agency", name: b("Public Authority for Food and Nutrition", "الهيئة العامة للغذاء والتغذية"), short: b("PAFN", "هيئة الغذاء"), country: "KW", city: b("Kuwait City", "مدينة الكويت"), verified: "verified", member: true, email: "ports@pafn.gov.kw", ids: {}, agencies: [2] },
-  { id: "pai", kind: "agency", name: b("Public Authority for Industry", "الهيئة العامة للصناعة"), short: b("PAI", "هيئة الصناعة"), country: "KW", city: b("Kuwait City", "مدينة الكويت"), verified: "verified", member: true, email: "kucas@pai.gov.kw", ids: {}, agencies: [5, 51, 52, 53] },
+  { id: "pafn", kind: "agency", name: b("Public Authority for Food and Nutrition", "الهيئة العامة للغذاء والتغذية", "Государственное управление по продовольствию и питанию"), short: b("PAFN", "هيئة الغذاء", "PAFN"), country: "KW", city: b("Kuwait City", "مدينة الكويت"), verified: "verified", member: true, email: "ports@pafn.gov.kw", ids: {}, agencies: [2] },
+  { id: "pai", kind: "agency", name: b("Public Authority for Industry", "الهيئة العامة للصناعة", "Государственное управление промышленности"), short: b("PAI", "هيئة الصناعة", "PAI"), country: "KW", city: b("Kuwait City", "مدينة الكويت"), verified: "verified", member: true, email: "kucas@pai.gov.kw", ids: {}, agencies: [5, 51, 52, 53] },
   // a bank works through the link the importer sends it, like a supplier: it has no workspace
-  { id: "qibla", kind: "bank", name: b("Qibla Bank K.S.C.P.", "بنك القبلة ش.م.ك.ع"), short: b("Qibla Bank", "بنك القبلة"), country: "KW", city: b("Kuwait City", "مدينة الكويت"), verified: "verified", member: false, email: "d.alajmi@qiblabank.com.kw", ids: {} },
-  { id: "sila", kind: "operator", name: b("Sila Operations", "عمليات صلة"), short: b("Sila", "صلة"), country: "KW", city: b("Kuwait City", "مدينة الكويت"), verified: "verified", member: true, email: "ops@sila.kw", ids: {} },
+  { id: "qibla", kind: "bank", name: b("Qibla Bank K.S.C.P.", "بنك القبلة ش.م.ك.ع", "Qibla Bank K.S.C.P."), short: b("Qibla Bank", "بنك القبلة"), country: "KW", city: b("Kuwait City", "مدينة الكويت"), verified: "verified", member: false, email: "d.alajmi@qiblabank.com.kw", ids: {} },
+  { id: "sila", kind: "operator", name: b("Sila Operations", "عمليات صلة"), short: b("Sila", "صلة", "Sila"), country: "KW", city: b("Kuwait City", "مدينة الكويت"), verified: "verified", member: true, email: "ops@sila.kw", ids: {} },
 ];
 
 const PEOPLE: Person[] = [
@@ -61,16 +61,16 @@ const PEOPLE: Person[] = [
   { id: "p-emre", org: "izmir", name: b("Emre Yılmaz", "أمره يلماز"), role: b("Export sales", "مبيعات التصدير"), admin: true, email: "export@izmirsteel.com.tr" },
   { id: "p-qahtani", org: "najd", name: b("Abdulrahman Al-Qahtani", "عبدالرحمن القحطاني"), role: b("Logistics", "اللوجستيات"), admin: true, email: "a.qahtani@najdfood.sa" },
   { id: "p-rashid", org: "jebel", name: b("Rashid Khan", "راشد خان"), role: b("Shipping", "الشحن"), admin: true, email: "rashid@jadist.ae" },
-  { id: "p-jonas", org: "hansa", name: b("Jonas Weber", "يوناس فيبر"), role: b("Export", "التصدير"), admin: true, email: "j.weber@hansa-antrieb.de" },
-  { id: "p-somchai", org: "siam", name: b("Somchai Prasert", "سومتشاي براسيرت"), role: b("Export", "التصدير"), admin: true, email: "somchai@siamtyre.co.th" },
-  { id: "p-elena", org: "levante", name: b("Elena Ruiz", "إيلينا رويث"), role: b("Export", "التصدير"), admin: true, email: "elena@ceramicalevante.es" },
+  { id: "p-jonas", org: "hansa", name: b("Jonas Weber", "يوناس فيبر"), role: b("Export", "التصدير", "Экспорт"), admin: true, email: "j.weber@hansa-antrieb.de" },
+  { id: "p-somchai", org: "siam", name: b("Somchai Prasert", "سومتشاي براسيرت"), role: b("Export", "التصدير", "Экспорт"), admin: true, email: "somchai@siamtyre.co.th" },
+  { id: "p-elena", org: "levante", name: b("Elena Ruiz", "إيلينا رويث"), role: b("Export", "التصدير", "Экспорт"), admin: true, email: "elena@ceramicalevante.es" },
   { id: "p-bader", org: "wafra", name: b("Bader Al-Azmi", "بدر العازمي"), role: b("Air freight", "الشحن الجوي"), admin: true, email: "bader@alwafra.com.kw" },
-  { id: "p-pearl", org: "pearl", name: b("Anita Rao", "أنيتا راو"), role: b("Documentation", "المستندات"), admin: true, email: "ebl@pearlgulfline.ae" },
+  { id: "p-pearl", org: "pearl", name: b("Anita Rao", "أنيتا راو"), role: b("Documentation", "المستندات", "Документы"), admin: true, email: "ebl@pearlgulfline.ae" },
   { id: "p-gma", org: "gma", name: b("Yaqoub Al-Saleh", "يعقوب الصالح"), role: b("Delivery orders", "أذونات التسليم"), admin: true, email: "do@gulfmaritime.com.kw" },
-  { id: "p-khalid", org: "mirqab", name: b("Khalid Al-Mirqab", "خالد المرقاب"), role: b("Licensed broker", "مخلّص مرخّص"), admin: true, email: "khalid@almirqab.com.kw", licence: "CB-2231-01" },
+  { id: "p-khalid", org: "mirqab", name: b("Khalid Al-Mirqab", "خالد المرقاب"), role: b("Licensed broker", "مخلّص مرخّص", "Лицензированный брокер"), admin: true, email: "khalid@almirqab.com.kw", licence: "CB-2231-01" },
   { id: "p-mona", org: "mirqab", name: b("Mona Al-Kandari", "منى الكندري"), role: b("Declarations", "البيانات"), email: "mona@almirqab.com.kw" },
   { id: "p-ravi", org: "mirqab", name: b("Ravi Menon", "رافي مينون"), role: b("Port representative", "مندوب الميناء"), email: "ravi@almirqab.com.kw" },
-  { id: "p-ali", org: "bahar", name: b("Ali Al-Bahar", "علي البحر"), role: b("Licensed broker", "مخلّص مرخّص"), admin: true, email: "ali@albaharclearing.com.kw", licence: "CB-1874-01" },
+  { id: "p-ali", org: "bahar", name: b("Ali Al-Bahar", "علي البحر"), role: b("Licensed broker", "مخلّص مرخّص", "Лицензированный брокер"), admin: true, email: "ali@albaharclearing.com.kw", licence: "CB-1874-01" },
   { id: "p-noura", org: "kgac", name: b("Noura Al-Mutairi", "نورة المطيري"), role: b("Officer · Pre-arrival desk, all posts", "موظفة جمركية · مكتب ما قبل الوصول، كل المراكز"), email: "n.almutairi@customs.gov.kw" },
   { id: "p-enezi", org: "kgac", name: b("Abdullah Al-Enezi", "عبدالله العنزي"), role: b("Officer · inspection, Shuwaikh", "موظف جمركي · المعاينة، الشويخ"), email: "a.alenezi@customs.gov.kw", post: "shuwaikh" },
   { id: "p-fahad", org: "kgac", name: b("Fahad Al-Rashidi", "فهد الرشيدي"), role: b("Head · Shuwaikh Port customs", "رئيس جمرك ميناء الشويخ"), admin: true, email: "f.alrashidi@customs.gov.kw", post: "shuwaikh" },
@@ -83,7 +83,7 @@ const PEOPLE: Person[] = [
   { id: "p-faisal", org: "pai", name: b("Faisal Al-Hamad", "فيصل الحمد"), role: b("Conformity engineer", "مهندس مطابقة"), email: "f.alhamad@pai.gov.kw" },
   { id: "p-mariam", org: "sila", name: b("Mariam Al-Ali", "مريم العلي"), role: b("Reviewer", "مراجِعة"), admin: true, email: "mariam@sila.kw" },
   { id: "p-omar", org: "sila", name: b("Omar Haddad", "عمر حداد"), role: b("Rules editor", "محرر القواعد"), email: "omar@sila.kw" },
-  { id: "p-dalal", org: "qibla", name: b("Dalal Al-Ajmi", "دلال العجمي"), role: b("Trade finance", "تمويل التجارة"), admin: true, email: "d.alajmi@qiblabank.com.kw" },
+  { id: "p-dalal", org: "qibla", name: b("Dalal Al-Ajmi", "دلال العجمي"), role: b("Trade finance", "تمويل التجارة", "Торговое финансирование"), admin: true, email: "d.alajmi@qiblabank.com.kw" },
 ];
 
 type L = Omit<Line, "value"> & { value?: number };
@@ -188,36 +188,36 @@ const DEFS: Def[] = [
 ];
 
 const PAPERS: { org: string; type: DocType; number: string; by: Bi; valid?: number }[] = [
-  { org: "gulf", type: "CR", number: "CR 412086", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة") },
-  { org: "gulf", type: "IL", number: "IL-2026-118834", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة"), valid: 210 },
-  { org: "gulf", type: "SIG", number: "SA-2026-40417", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة"), valid: 150 },
-  { org: "dhow", type: "CR", number: "CR 377519", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة") },
-  { org: "dhow", type: "IL", number: "IL-2025-097311", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة"), valid: 24 },
-  { org: "dhow", type: "SIG", number: "SA-2026-38810", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة"), valid: 96 },
-  { org: "sahara", type: "CR", number: "CR 455120", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة") },
-  { org: "sahara", type: "IL", number: "IL-2026-131902", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة"), valid: 290 },
-  { org: "sahara", type: "SIG", number: "SA-2026-41177", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة"), valid: 240 },
-  { org: "kap", type: "CR", number: "CR 290144", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة") },
-  { org: "kap", type: "IL", number: "IL-2026-120557", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة"), valid: 180 },
-  { org: "kap", type: "SIG", number: "SA-2026-39950", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة"), valid: 120 },
+  { org: "gulf", type: "CR", number: "CR 412086", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности") },
+  { org: "gulf", type: "IL", number: "IL-2026-118834", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности"), valid: 210 },
+  { org: "gulf", type: "SIG", number: "SA-2026-40417", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: 150 },
+  { org: "dhow", type: "CR", number: "CR 377519", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности") },
+  { org: "dhow", type: "IL", number: "IL-2025-097311", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности"), valid: 24 },
+  { org: "dhow", type: "SIG", number: "SA-2026-38810", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: 96 },
+  { org: "sahara", type: "CR", number: "CR 455120", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности") },
+  { org: "sahara", type: "IL", number: "IL-2026-131902", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности"), valid: 290 },
+  { org: "sahara", type: "SIG", number: "SA-2026-41177", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: 240 },
+  { org: "kap", type: "CR", number: "CR 290144", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности") },
+  { org: "kap", type: "IL", number: "IL-2026-120557", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности"), valid: 180 },
+  { org: "kap", type: "SIG", number: "SA-2026-39950", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: 120 },
   // the chamber membership the import licence and the signatures rest on, renewed each year
-  { org: "gulf", type: "KCCI", number: "KCCI-M-118204", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت"), valid: 86 },
-  { org: "dhow", type: "KCCI", number: "KCCI-M-097755", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت"), valid: 86 },
-  { org: "sahara", type: "KCCI", number: "KCCI-M-131477", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت"), valid: 86 },
-  { org: "kap", type: "KCCI", number: "KCCI-M-120390", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت"), valid: 86 },
+  { org: "gulf", type: "KCCI", number: "KCCI-M-118204", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
+  { org: "dhow", type: "KCCI", number: "KCCI-M-097755", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
+  { org: "sahara", type: "KCCI", number: "KCCI-M-131477", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
+  { org: "kap", type: "KCCI", number: "KCCI-M-120390", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
   // the brokerages': their registration, customs' licence to clear, their authenticated signatory and membership
-  { org: "mirqab", type: "CR", number: "CR 301877", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة") },
-  { org: "mirqab", type: "CBL", number: "CB-2231", by: b("General Administration of Customs", "الإدارة العامة للجمارك"), valid: 240 },
-  { org: "mirqab", type: "SIG", number: "SA-2026-36120", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة"), valid: 200 },
-  { org: "mirqab", type: "KCCI", number: "KCCI-M-301877", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت"), valid: 86 },
-  { org: "bahar", type: "CR", number: "CR 288460", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة") },
-  { org: "bahar", type: "CBL", number: "CB-1874", by: b("General Administration of Customs", "الإدارة العامة للجمارك"), valid: 150 },
-  { org: "bahar", type: "SIG", number: "SA-2026-35018", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة"), valid: 180 },
-  { org: "bahar", type: "KCCI", number: "KCCI-M-288460", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت"), valid: 86 },
-  { org: "fanar", type: "CR", number: "CR 501933", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة") },
-  { org: "fanar", type: "CBL", number: "CB-2417", by: b("General Administration of Customs", "الإدارة العامة للجمارك"), valid: 300 },
-  { org: "fanar", type: "SIG", number: "SA-2025-30144", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة"), valid: -30 },
-  { org: "fanar", type: "KCCI", number: "KCCI-M-501933", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت"), valid: 86 },
+  { org: "mirqab", type: "CR", number: "CR 301877", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности") },
+  { org: "mirqab", type: "CBL", number: "CB-2231", by: b("General Administration of Customs", "الإدارة العامة للجمارك", "Главное таможенное управление"), valid: 240 },
+  { org: "mirqab", type: "SIG", number: "SA-2026-36120", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: 200 },
+  { org: "mirqab", type: "KCCI", number: "KCCI-M-301877", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
+  { org: "bahar", type: "CR", number: "CR 288460", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности") },
+  { org: "bahar", type: "CBL", number: "CB-1874", by: b("General Administration of Customs", "الإدارة العامة للجمارك", "Главное таможенное управление"), valid: 150 },
+  { org: "bahar", type: "SIG", number: "SA-2026-35018", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: 180 },
+  { org: "bahar", type: "KCCI", number: "KCCI-M-288460", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
+  { org: "fanar", type: "CR", number: "CR 501933", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности") },
+  { org: "fanar", type: "CBL", number: "CB-2417", by: b("General Administration of Customs", "الإدارة العامة للجمارك", "Главное таможенное управление"), valid: 300 },
+  { org: "fanar", type: "SIG", number: "SA-2025-30144", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: -30 },
+  { org: "fanar", type: "KCCI", number: "KCCI-M-501933", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
 ];
 
 const MANDATES: { importer: string; broker: string; share: boolean; from: number }[] = [
@@ -248,7 +248,7 @@ const KYB: Record<string, KybDef> = {
   izmir: { checks: {
     registry: ["ok", -5, b("MERSIS central registry, Türkiye", "نظام السجل المركزي MERSIS، تركيا"), "MERSIS 0481052733600015"],
     signatory: ["pending", -5, b("Signature circular uploaded; to be checked", "رُفع تعميم التوقيع؛ للتحقق")],
-    bank: ["missing", undefined, b("Not given yet", "لم يُقدَّم بعد")] } },
+    bank: ["missing", undefined, b("Not given yet", "لم يُقدَّم بعد", "Еще не указано")] } },
   najd: { since: -297, checks: {
     registry: ["ok", -300, b("Ministry of Commerce, Saudi Arabia: commercial registration", "وزارة التجارة السعودية: السجل التجاري"), "CR 1010458821"],
     signatory: ["ok", -300, b("Abdulrahman Al-Qahtani, authorised in the registration", "عبدالرحمن القحطاني، مفوض في السجل")],
@@ -388,13 +388,13 @@ function seedWorld(nowIso: string): State {
       evidence: [
         { label: b("Trade registry extract (Izmir Chamber of Commerce)", "مستخرج السجل التجاري (غرفة تجارة إزمير)"), ok: true, note: b("Name, address and registry number match", "الاسم والعنوان ورقم السجل متطابقة") },
         { label: b("Tax number", "الرقم الضريبي"), ok: true, note: b("Active, Izmir Tax Office", "فعّال، مكتب ضرائب إزمير") },
-        { label: b("Authorised signatory", "المفوض بالتوقيع"), ok: null, note: b("Signature circular uploaded; check that Emre Yılmaz is listed", "تعميم التوقيعات مرفوع؛ تحقق من ورود اسم أمره يلماز") },
-        { label: b("Vouched for by a Kuwaiti party", "تزكية من طرف كويتي"), ok: true, note: b("Invited by Al-Mirqab Brokerage for Sahara Building Materials", "دعته المرقاب للتخليص لصالح الصحراء لمواد البناء") },
+        { label: b("Authorised signatory", "المفوض بالتوقيع", "Уполномоченный подписант"), ok: null, note: b("Signature circular uploaded; check that Emre Yılmaz is listed", "تعميم التوقيعات مرفوع؛ تحقق من ورود اسم أمره يلماز") },
+        { label: b("Vouched for by a Kuwaiti party", "تزكية من طرف كويتي", "Подтверждено кувейтской стороной"), ok: true, note: b("Invited by Al-Mirqab Brokerage for Sahara Building Materials", "دعته المرقاب للتخليص لصالح الصحراء لمواد البناء") },
       ] },
     { id: "KYB-0090", org: "fanar", at: at(-1, 10), state: "pending_review", ready: at(-1, 10), checked: at(-1, 10),
       evidence: [
         { label: b("Broker licence on KGAC's licensed-broker list", "رخصة المخلّص في قائمة الجمارك"), ok: true, note: b("Licence 2417, valid to 2027", "الرخصة 2417 سارية حتى 2027") },
-        { label: b("Commercial registration", "السجل التجاري"), ok: true, note: b("CR 501933, active", "السجل 501933 فعّال") },
+        { label: b("Commercial registration", "السجل التجاري", "Государственная регистрация"), ok: true, note: b("CR 501933, active", "السجل 501933 فعّال") },
         { label: b("Signature authentication", "اعتماد التوقيع"), ok: false, note: b("Expired last month; renewal requested", "منتهٍ منذ شهر؛ طُلب التجديد") },
       ] },
     { id: "KYB-0087", org: "siam", at: at(-40), state: "verified", decidedAt: at(-39), decidedBy: "p-mariam",
@@ -476,8 +476,8 @@ function seedWorld(nowIso: string): State {
     a.plan = { path: "inspection", by: "p-faisal", at: at(-2, 11) };
     a.booked = { on: after(x, 1), kind: "inspection", place: yard(x), by: "p-faisal", at: at(-2, 11) };
     a.checked = { by: "p-faisal", at: at(-2, 11) };
-    addEvent(x, at(-2, 11), b(`PAI plans: technical inspection at the port, expected ${fmtDate(a.booked.on, "en")}, ${yard(x).en}`, `خطة هيئة الصناعة: فحص فني في المنفذ، المتوقع ${fmtDate(a.booked.on, "ar")}، ${yard(x).ar}`), b("PAI", "هيئة الصناعة"));
-    addEvent(x, at(-2, 11), b("PAI checked the documents before arrival", "راجعت هيئة الصناعة المستندات قبل الوصول"), b("PAI", "هيئة الصناعة"));
+    addEvent(x, at(-2, 11), b(`PAI plans: technical inspection at the port, expected ${fmtDate(a.booked.on, "en")}, ${yard(x).en}`, `خطة هيئة الصناعة: فحص فني في المنفذ، المتوقع ${fmtDate(a.booked.on, "ar")}، ${yard(x).ar}`), b("PAI", "هيئة الصناعة", "PAI"));
+    addEvent(x, at(-2, 11), b("PAI checked the documents before arrival", "راجعت هيئة الصناعة المستندات قبل الوصول"), b("PAI", "هيئة الصناعة", "PAI"));
   });
   side("SF-26-0398", "pafn", (x) => {
     const a = x.agencies!.pafn;
@@ -485,8 +485,8 @@ function seedWorld(nowIso: string): State {
     a.plan = { path: "sample", by: "p-ahmad", at: at(-2, 11) };
     a.booked = { on: after(x, 0), kind: "sample", place: yard(x), by: "p-ahmad", at: at(-2, 11) };
     a.checked = { by: "p-ahmad", at: at(-2, 11) };
-    addEvent(x, at(-2, 11), b(`PAFN plans: samples for the lab, expected ${fmtDate(a.booked.on, "en")}, ${yard(x).en}`, `خطة هيئة الغذاء: عينات للمختبر، المتوقع ${fmtDate(a.booked.on, "ar")}، ${yard(x).ar}`), b("PAFN", "هيئة الغذاء"));
-    addEvent(x, at(-2, 11), b("PAFN checked the documents before arrival", "راجعت هيئة الغذاء المستندات قبل الوصول"), b("PAFN", "هيئة الغذاء"));
+    addEvent(x, at(-2, 11), b(`PAFN plans: samples for the lab, expected ${fmtDate(a.booked.on, "en")}, ${yard(x).en}`, `خطة هيئة الغذاء: عينات للمختبر، المتوقع ${fmtDate(a.booked.on, "ar")}، ${yard(x).ar}`), b("PAFN", "هيئة الغذاء", "PAFN"));
+    addEvent(x, at(-2, 11), b("PAFN checked the documents before arrival", "راجعت هيئة الغذاء المستندات قبل الوصول"), b("PAFN", "هيئة الغذاء", "PAFN"));
   });
   // PAI's releases, given on the filed declarations once the goods were in, recorded as PAI records them (its
   // certificate on the file, with its reference): the test world's history, from when agencies acted on Sila (env.ts)
@@ -526,7 +526,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
   s.asked = s.asked.filter((r) => s.checklist.some((i) => i.rule === r));
   if (!s.asked.length) delete s.asked;
   const imp = st.orgs[d.importer];
-  addEvent(s, s.createdAt, b("Shipment file opened, with its list of documents", "فُتح ملف الشحنة مع قائمة مستنداته"), imp.short);
+  addEvent(s, s.createdAt, b("Shipment file opened, with its list of documents", "فُتح ملف الشحنة مع قائمة مستنداته", "Досье поставки открыто вместе с перечнем документов"), imp.short);
   // the importer's appointment of its broker, in force: one signature covers every shipment it gives that broker, and the
   // file holds a copy of it (actions.ts attachAppointment)
   const mandate = d.broker ? st.mandates.find((m) => m.importer === d.importer && m.broker === d.broker && m.state === "active") : undefined;
@@ -560,7 +560,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
     if (sub.ebl) {
       // the carrier issued it to the shipper, who endorsed it to the importer; maybe already surrendered for delivery
       doc.issuingBody = st.orgs.pearl.name;
-      doc.ebl = { carrier: "pearl", form: "to_order", state: "active", holder: d.importer, platform: b("Sila", "صلة"),
+      doc.ebl = { carrier: "pearl", form: "to_order", state: "active", holder: d.importer, platform: b("Sila", "صلة", "Sila"),
         steps: [{ at: at(sub.at, 7), kind: "issued", by: "pearl", to: org }, { at: doc.at, kind: "endorsed", by: org, to: d.importer }] };
       // issued in Sila by the line: its form, checked by the shipper, signed
       s.bl = { ...blDraft(st, s, "pearl"), state: "issued", kind: "ebl", doc: doc.id, number: doc.number, vessel: doc.vessel ?? "", voyage: doc.voyage ?? "" };
@@ -591,7 +591,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
         answer: { text: b("Export declaration submitted", "قُدّم بيان التصدير"), by: signer(org), at: doc.at, doc: doc.id } });
       s.checklist.push({ key: `Q-${qid}`, type: "EXPORTDECL", label: b("Export declaration, asked by customs", "بيان التصدير، بطلب من الجمارك"), owner: org, due: "before_arrival",
         dueAt: at(e.asked.at + 2, 10), state: "checked", addedBy: "customs", reason: e.asked.text, question: qid, doc: doc.id });
-      addEvent(s, at(e.asked.at, 10), b("Customs asked a question; added to the checklist", "طرحت الجمارك سؤالاً وأُضيف إلى القائمة"), b("Customs", "الجمارك"));
+      addEvent(s, at(e.asked.at, 10), b("Customs asked a question; added to the checklist", "طرحت الجمارك سؤالاً وأُضيف إلى القائمة"), b("Customs", "الجمارك", "Таможня"));
     }
     addEvent(s, doc.at, b("Export declaration submitted and signed", "قُدّم بيان التصدير ووُقّع"), st.orgs[org].short);
   }
@@ -609,7 +609,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
   if (d.reviewed !== undefined) {
     s.customs.reviewed = { by: "p-noura", at: at(d.reviewed, 10) };
     s.customs.views.push({ by: "p-noura", at: at(d.reviewed, 10) });
-    addEvent(s, at(d.reviewed, 10), b("Reviewed by customs before arrival", "راجعته الجمارك قبل الوصول"), b("Customs", "الجمارك"));
+    addEvent(s, at(d.reviewed, 10), b("Reviewed by customs before arrival", "راجعته الجمارك قبل الوصول", "Проверено таможней до прибытия"), b("Customs", "الجمارك", "Таможня"));
   }
   if (d.id === "SF-26-0377") {
     s.customs.questions.push({ id: "Q-0377-1", by: "p-noura", at: at(-3, 10), type: "KTIR", state: "answered",
@@ -623,7 +623,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
     s.codes = { by: rest.preparedBy ?? signer(d.broker), at: at(dayAt ?? 0, 8) };
     const t = at(dayAt ?? 0, 9);
     if (rest.preparedBy) { s.declaration.preparedAt = t; addEvent(s, t, b("Declaration sheet prepared", "أُعدّ البيان"), st.people[rest.preparedBy].name); }
-    if (rest.approvedBy) { s.declaration.approvedAt = at(dayAt ?? 0, 10); addEvent(s, s.declaration.approvedAt, b("Declaration approved by the licensed broker", "اعتمد المخلّص المرخّص البيان"), st.people[rest.approvedBy].name); }
+    if (rest.approvedBy) { s.declaration.approvedAt = at(dayAt ?? 0, 10); addEvent(s, s.declaration.approvedAt, b("Declaration approved by the licensed broker", "اعتمد المخلّص المرخّص البيان", "Декларация одобрена таможенным представителем"), st.people[rest.approvedBy].name); }
   }
   // a shared file with its supplier's invoice in has reached the post and the agencies whose goods it is
   if (s.customs.shared && s.checklist.some((i) => i.type === "INV" && i.doc)) {

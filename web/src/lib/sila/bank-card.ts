@@ -14,7 +14,7 @@ import { newerIn, previousVersion, requestOpen } from "./rows";
 import { isCancelled } from "./stage";
 import { actsOf, lastAct, shortOf, adviceOf, amendmentOf, amendmentState, bankHoldOf, bankSettledAt, collectingAnswer, holdingBank, holdReleased, instructionOf, maturityAnswer, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "./money";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 // The bank's cards on a file (bank-acts.tsx, bank-present.tsx, bank-space.tsx), each as one reader sees it: whether it shows, which of
 // its lines and forms show, and what each says. The screen lays it out and decides nothing; the walks read the same
@@ -155,14 +155,14 @@ export function presentedCard(st: State, s: Shipment, org: string) {
   if (!sets.length) return undefined;
   const through = sets.every((x) => x.via === org);
   return {
-    title: through ? s.payment === "lc" ? b("Presented through you", "مقدّمة عبركم") : b("Sent for collection through you", "مرسلة للتحصيل عبركم") : s.payment === "lc" ? b("Presented under the credit", "مقدّمة بموجب الاعتماد") : b("For collection", "للتحصيل"),
+    title: through ? s.payment === "lc" ? b("Presented through you", "مقدّمة عبركم", "Представлено через вас") : b("Sent for collection through you", "مرسلة للتحصيل عبركم", "Отправлено на инкассо через вас") : s.payment === "lc" ? b("Presented under the credit", "مقدّمة بموجب الاعتماد", "Представлено по аккредитиву") : b("For collection", "للتحصيل", "На инкассо"),
     sets: sets.map((x) => {
       const todo = x.to === org && bankOpen(s, x, st.bankSets), next = todo ? nextActs(s, x, st.bankSets) : [];
       const deciding = next.includes("complying") || next.includes("discrepant"), waiting = !next.length && awaitingOriginals(x);
       // the examination's deadline while the decision is to make; after it, the set to open (what to do next is the
       // bank's banner's: an act's name is its record, never an order to act)
       const todoLabel = !todo ? undefined
-        : !deciding && next.length ? b("Open", "افتحوا") : awaitingOriginals(x) ? (x.docs.some((id) => isEbl(st.docs[id])) ? b("Waiting for the eBL", "بانتظار سند الشحن الإلكتروني") : b("Waiting for the originals", "بانتظار الأصول")) : b("Record your decision", "سجّلوا قراركم");
+        : !deciding && next.length ? b("Open", "افتحوا", "Открыть") : awaitingOriginals(x) ? (x.docs.some((id) => isEbl(st.docs[id])) ? b("Waiting for the eBL", "بانتظار سند الشحن الإلكتروني", "Ожидается eBL") : b("Waiting for the originals", "بانتظار الأصول", "Ожидаются оригиналы")) : b("Record your decision", "سجّلوا قراركم", "Записать решение");
       // (its status beside it says what it waits for: the line says where the documents are, D476)
       return { set: x, count: docsCount(x.docs.length), standing: setStandingWords(st, s, x, org, !!todoLabel && awaitingOriginals(x)), todo: todoLabel, waiting };
     }),

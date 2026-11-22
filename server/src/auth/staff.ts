@@ -42,7 +42,7 @@ export async function createStaff(pool: Pool, config: Config, s: { email: string
       await q.query("delete from sessions where user_id = $1", [userId]);
     }
     const id = `p-${userId.slice(0, 8)}`;
-    const person = { id, org: sila, name: { en: s.name, ar: s.name }, role: { en: "Sila staff", ar: "فريق صلة" }, admin: true, email };
+    const person = { id, org: sila, name: { en: s.name, ar: s.name }, role: { en: "Sila staff", ar: "فريق صلة", ru: "Команда Sila" }, admin: true, email };
     await q.query("insert into people (id, data, org, email, user_id) values ($1, $2, $3, $4, $5) on conflict (id) do nothing", [id, person, sila, email, userId]);
     return id;
   });

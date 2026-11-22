@@ -27,6 +27,7 @@ import { liveLink, seatOpens, sendError, wsOfKind } from "../http/caller";
 import { queueMail } from "../mail/outbox";
 import { systemCaller } from "../core/execute";
 
+import { ruOf } from "../../../web/src/lib/i18n";
 // Accounts (docs/adr/0015). People sign in at Keycloak (routes/oidc.ts); what stays here is Sila's side: registering a
 // company, confirming an address, a new password, invitations, sign-up from a request link, the session's seat, signing
 // out. Every answer about an e-mail address that might not exist is the same whether it exists or not.
@@ -369,12 +370,12 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
   const ownSeatOf = async (userId: string, person: string) => (await pool.query<{ person: Person; org: Org }>(
     "select p.data as person, o.data as org from people p join orgs o on o.id = p.org where p.id = $1 and p.user_id = $2 and not p.\"left\"", [person, userId])).rows[0];
   /** what happened to a key, on the company's history */
-  const keyAudit = async (seat: { person: Person; org: Org }, what: { en: string; ar: string }) => {
+  const keyAudit = async (seat: { person: Person; org: Org }, what: { en: string; ar: string; ru?: string }) => {
     const id = `AU-${randomUUID()}`, at = new Date().toISOString();
     const entry = { id, at, who: { en: seat.person.name.en, ar: seat.person.name.ar }, what, ws: wsOfKind(seat.org.kind), org: seat.org.id };
     await pool.query("insert into audit (id, at, org, ws, post, data) values ($1, $2, $3, $4, null, $5)", [id, at, seat.org.id, entry.ws, entry]);
   };
-  const accessText = (a: string) => (a === "act" ? { en: "can act", ar: "يمكنه التصرف" } : { en: "read only", ar: "للقراءة فقط" });
+  const accessText = (a: string) => (a === "act" ? { en: "can act", ar: "يمكنه التصرف", ru: "может действовать" } : { en: "read only", ar: "للقراءة فقط", ru: "только чтение" });
 
   /** The person's API keys: the ones in use, and those revoked or run out lately. */
   route("GET", "/api/auth/api-keys", async (req) => {
@@ -412,7 +413,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     const d = t.data as { name: string; access: "read" | "act"; days: number };
     const { row, key } = await createApiKey(pool, { userId: s.userId, person: seat.person.id, org: seat.org.id, name: d.name, access: d.access, days: d.days });
     const until = row.expires_at.slice(0, 10), a = accessText(d.access);
-    await keyAudit(seat, { en: `Made API key “${d.name}” (${a.en}), until ${until}`, ar: `أنشأ مفتاح API «${d.name}» (${a.ar})، حتى ${until}` });
+    await keyAudit(seat, { en: `Made API key “${d.name}” (${a.en}), until ${until}`, ar: `أنشأ مفتاح API «${d.name}» (${a.ar})، حتى ${until}`, ru: `Создан API-ключ «${d.name}» (${ruOf(a)}), до ${until}` });
     return { key, ...keyView({ ...row, org_name: seat.org.short }) };
   });
 
@@ -424,7 +425,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     const r = await revokeApiKey(pool, s.userId, id);
     if (!r) throw new HttpError(404, "not_found");
     const seat = (await pool.query<{ person: Person; org: Org }>("select p.data as person, o.data as org from people p join orgs o on o.id = p.org where p.id = $1", [r.person])).rows[0];
-    if (seat) await keyAudit(seat, { en: `Revoked API key “${r.name}”`, ar: `ألغى مفتاح API «${r.name}»` });
+    if (seat) await keyAudit(seat, { en: `Revoked API key “${r.name}”`, ar: `ألغى مفتاح API «${r.name}»`, ru: `Отозван API-ключ «${r.name}»` });
     return { ok: true };
   });
 

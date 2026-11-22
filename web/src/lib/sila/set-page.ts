@@ -11,7 +11,7 @@ import type { Actor } from "./policy";
 import type { BankSet, Shipment, State } from "./types";
 import { actsOf, adviceOf, instructionOf, maturityAnswer, paperInOf, presentedOn, receivedOf, replacementOf, setOriginalsSent, shortIn, shortOf, shortSent, waiverOf } from "./money";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 // A document set's own page (bank-set.tsx BankSetPrint) as data (page.ts): its heading, where it stands at the bank, Sila's
 // pre-check for the seller who made it, and the set as printed. The page draws it; the walks read it at every step of
@@ -78,7 +78,7 @@ export function bankSetPage(st: State, s: Shipment, set: BankSet, org: string, a
   const terms = m?.terms ? collectionTermsLine(s) : undefined;
   const rows: Row[] = [...atBankRows(st, s, set, org, a),
     // the seller's instruction is for its bank: the importer sees what it is asked (the amount, the charges, the tenor)
-    ...(terms ? [{ kind: "terms", heading: b("Collection instruction", "تعليمات التحصيل"), line: terms }] : [])];
+    ...(terms ? [{ kind: "terms", heading: b("Collection instruction", "تعليمات التحصيل", "Инкассовое поручение"), line: terms }] : [])];
   const blocks: PageBlock[] = [
     { id: "the set's heading", shown: true, title: page.words.title, line: page.words.sub, act: true },
     { id: "at the bank", shown: !!m, title: b("At the bank", "لدى البنك"), line: w?.sub, rows: rows.length ? rows : undefined,
@@ -89,7 +89,7 @@ export function bankSetPage(st: State, s: Shipment, set: BankSet, org: string, a
     // Sila's own pre-check is for the seller making the set: the bank examines the documents itself, and the set's PDF
     // carries the documents alone
     { id: "against the terms", shown: set.terms.length > 0 && set.org === org,
-      title: k ? b("Against the credit's terms", "مقابل شروط الاعتماد") : b("Checks", "الفحوصات"),
+      title: k ? b("Against the credit's terms", "مقابل شروط الاعتماد") : b("Checks", "الفحوصات", "Проверки"),
       rows: set.terms.map((r) => ({ kind: r.ok === null ? "not checked" : r.ok ? "agrees" : "differs", heading: r.label, line: r.detail })) },
     // the set as printed: its cover (the case, the parties, the documents with their fingerprints, the reference to verify)
     // and every document in it, the record itself
@@ -109,23 +109,23 @@ export function setMakerPage(st: State, s: Shipment, org: string): PageBlock[] {
   const money = (n: number) => fmtMoney(n, k?.currency ?? creditCurrency(st, s), "en");
   const own = org === s.exporter && s.sellerBank ? st.orgs[s.sellerBank] : undefined;
   const blocks: PageBlock[] = [
-    { id: "the heading", shown: true, title: b("Document set for the bank", "مجموعة مستندات للبنك"), act: true,
+    { id: "the heading", shown: true, title: b("Document set for the bank", "مجموعة مستندات للبنك", "Комплект документов для банка"), act: true,
       line: lc ? b("Pick the documents to present under the credit. Sila puts them in one PDF with a schedule and a reference the bank can verify.", "اختاروا المستندات لتقديمها بموجب الاعتماد. تضعها صلة في ملف PDF واحد مع بيان بها ومرجع يتحقق منه البنك.")
         : b("Pick the documents to send for collection. Sila puts them in one PDF with a schedule and a reference the bank can verify.", "اختاروا المستندات لإرسالها للتحصيل. تضعها صلة في ملف PDF واحد مع بيان بها ومرجع يتحقق منه البنك.") },
-    { id: "the documents", shown: true, title: b("Documents", "المستندات"), act: true,
+    { id: "the documents", shown: true, title: b("Documents", "المستندات", "Документы"), act: true,
       rows: [...docs.map((d) => {
         const called = calls.some((t) => answersCall(t, d.type)) && (k?.calls || !lc);
         return { kind: "to pick", key: d.id, heading: withVersion(docAs(s, d), d.version),
           meta: { ref: d.number, who: st.orgs[d.submittedBy]?.short, at: d.date },
           more: called ? [k?.calls ? calledForBy(k.ref ?? "") : b("Usually listed", "يُذكر عادة")] : undefined };
       }), ...notIn(st, s, docs.map((d) => d.id)).map((t) => ({ kind: "not to pick", key: t, heading: docOn(s, t), line: notToPick(st, s, t) }))] },
-    { id: "the bank", shown: true, title: k ? DOC.LC.name : b("The bank", "البنك"), act: true,
+    { id: "the bank", shown: true, title: k ? DOC.LC.name : b("The bank", "البنك", "Банк"), act: true,
       rows: [
-        ...(k ? [{ kind: "fact", heading: b("Number", "الرقم"), line: b(k.ref ?? "", k.ref ?? "") }] : []),
-        ...(k?.bank ? [{ kind: "fact", heading: b("Issuing bank", "البنك المصدر"), line: k.bank }] : []),
-        ...(k?.amount !== undefined ? [{ kind: "fact", heading: b("Amount", "المبلغ"), line: b(money(k.amount), money(k.amount)) }] : []),
-        ...(k?.expiry ? [{ kind: "fact", heading: b("Expiry", "انتهاء الصلاحية"), line: b(fmtDate(k.expiry, "en"), fmtDate(k.expiry, "ar")) }] : []),
-        ...(k?.availableWith ? [{ kind: "fact", heading: b("Available with", "متاح لدى"), line: b(k.availableWith, k.availableWith) }] : []),
+        ...(k ? [{ kind: "fact", heading: b("Number", "الرقم", "Номер"), line: b(k.ref ?? "", k.ref ?? "") }] : []),
+        ...(k?.bank ? [{ kind: "fact", heading: b("Issuing bank", "البنك المصدر", "Банк-эмитент"), line: k.bank }] : []),
+        ...(k?.amount !== undefined ? [{ kind: "fact", heading: b("Amount", "المبلغ", "Сумма"), line: b(money(k.amount), money(k.amount)) }] : []),
+        ...(k?.expiry ? [{ kind: "fact", heading: b("Expiry", "انتهاء الصلاحية", "Срок действия"), line: b(fmtDate(k.expiry, "en"), fmtDate(k.expiry, "ar")) }] : []),
+        ...(k?.availableWith ? [{ kind: "fact", heading: b("Available with", "متاح لدى", "Исполняется в"), line: b(k.availableWith, k.availableWith) }] : []),
         ...(s.bank && org === s.exporter ? [{ kind: "fact", heading: toBankLabel(s), line: st.orgs[s.bank]?.short }] : []),
         // the seller's own bank, if it presents through one, is asked once, when it presents the set
         ...(own ? [{ kind: "fact", heading: b("Through your bank", "عبر بنككم"), line: own.short }] : []),

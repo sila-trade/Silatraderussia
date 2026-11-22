@@ -19,6 +19,7 @@ import type { Viewer } from "../core/projection";
 import { randomUUID } from "node:crypto";
 import { requestDeclined, requestTakenBack, requestUntil, requestWithdrawn, rowDocId } from "@core/rows";
 
+import { ruOf } from "../../../web/src/lib/i18n";
 // Who is calling: a signed-in person in a seat, a person through one of their API keys (`Authorization: Bearer`), or a
 // request link (`x-sila-link`). Writes from a session also carry the CSRF header the session's /me answer gave out; a
 // key is no cookie a browser sends by itself, so it needs none.
@@ -56,7 +57,7 @@ export async function liveLink(pool: Pool, token: string) {
   // (with who cancelled it, when and why, as its page says them: link-words.ts cancelledLinkSub)
   if (live === "cancelled") {
     const imp = r.file ? (await pool.query<{ data: { short: Bi } }>("select data from orgs where id = $1", [r.file.importer])).rows[0]?.data.short : undefined;
-    throw new HttpError(410, "file_cancelled", undefined, r.file ? cancelledLinkSub(imp ?? { en: "The importer", ar: "المستورد" }, r.file) : undefined);
+    throw new HttpError(410, "file_cancelled", undefined, r.file ? cancelledLinkSub(imp ?? { en: "The importer", ar: "المستورد", ru: "Импортер" }, r.file) : undefined);
   }
   if (live === "withdrawn") throw new HttpError(410, "link_withdrawn");
   if (live === "declined") throw new HttpError(410, "link_declined");
@@ -166,8 +167,8 @@ async function previewOf(pool: Pool, session: Session, target: string, write: bo
   if (!previewed.has(key)) {
     previewed.add(key);
     const id = `AU-${randomUUID()}`, at = new Date().toISOString();
-    const entry = { id, at, who: { en: `${admin.person.name.en} (${admin.org.short.en})`, ar: `${admin.person.name.ar} (${admin.org.short.ar})` },
-      what: { en: `Viewed ${org.short.en}'s desk as ${person.name.en}, read-only`, ar: `اطّلع على مكتب ${org.short.ar} كما يراه ${person.name.ar}، للاطلاع فقط` }, ws: "admin", org: admin.org.id };
+    const entry = { id, at, who: { en: `${admin.person.name.en} (${admin.org.short.en})`, ar: `${admin.person.name.ar} (${admin.org.short.ar})`, ru: `${ruOf(admin.person.name)} (${ruOf(admin.org.short)})` },
+      what: { en: `Viewed ${org.short.en}'s desk as ${person.name.en}, read-only`, ar: `اطّلع على مكتب ${org.short.ar} كما يراه ${person.name.ar}، للاطلاع فقط`, ru: `Просмотр рабочего места ${ruOf(org.short)} от имени ${ruOf(person.name)}, только чтение` }, ws: "admin", org: admin.org.id };
     await pool.query("insert into audit (id, at, org, ws, post, data) values ($1, $2, $3, 'admin', null, $4)", [id, at, admin.org.id, entry]);
   }
   const ws = wsOfKind(org.kind);

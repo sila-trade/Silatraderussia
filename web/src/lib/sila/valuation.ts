@@ -6,7 +6,7 @@ import { kgPer } from "./units";
 import { dutyLine, hasRate, toKwd } from "./tariff";
 import type { Line, Shipment } from "./types";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /**
  * Kuwait's imports of each product (HS 6) from each country, from UN Comtrade (reporter Kuwait, imports, CIF value):

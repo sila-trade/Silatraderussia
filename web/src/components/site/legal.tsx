@@ -52,8 +52,8 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         sub={<><span lang="en">{L(doc.effective)}</span>{site === "ru" && <span className="mt-2 block">Документ опубликован на английском и арабском языках; ниже приведён английский текст.</span>}</>} />
       <div lang={site === "ru" ? "en" : undefined}><Section tone="white">
         <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
-          <nav aria-label={tx("Contents", "المحتويات")} className="lg:sticky lg:top-24 lg:self-start">
-            <div className="text-small font-semibold text-fg">{tx("Contents", "المحتويات")}</div>
+          <nav aria-label={tx("Contents", "المحتويات", "Содержание")} className="lg:sticky lg:top-24 lg:self-start">
+            <div className="text-small font-semibold text-fg">{tx("Contents", "المحتويات", "Содержание")}</div>
             <ol className="mt-3 space-y-1.5 text-small">
               {doc.sections.map((s, i) => <li key={i} className="flex gap-2"><span className="w-5 shrink-0 tabular-nums text-faint">{i + 1}.</span><a href={`#s${i + 1}`} className="text-muted hover:text-fg">{L(s.title)}</a></li>)}
             </ol>

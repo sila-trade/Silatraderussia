@@ -590,5 +590,1104 @@
     "note": "Published by the law office of Mesfer Ayedh; Arabic is the authentic text"
    }
   ]
+ },
+ {
+  "id": "eaeu-treaty",
+  "expect": 118,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/14bn0044/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eaeu-customs-code",
+  "expect": 465,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/16bn0124/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eec-30-2015",
+  "expect": 100,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/15kr0030/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "cu-299-2010",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/10sr0299/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "cu-317-2010",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/10sr0317/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "cu-318-2010",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/10sr0318/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eec-157-2016",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/16sr0157/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "cu-257-2010",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/10sr0257/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "cu-378-2010",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/10sr0378/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eec-160-2018",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/18kr0160/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eec-56-2018",
+  "expect": 10,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/18kr0056/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eec-62-2018",
+  "expect": 10,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/18kr0062/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eec-80-2021",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/21sr0080/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eec-49-2018",
+  "expect": 10,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/18sr0049/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eec-60-2018",
+  "expect": 10,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/18sr0060/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eec-130-2021",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/21sr0130/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "eec-44-2018",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/18sr0044/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "cu-620-2011",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0620/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-004",
+  "expect": 8,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0768/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-005",
+  "expect": 8,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0769/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-007",
+  "expect": 8,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0797/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-008",
+  "expect": 8,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0798/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-009",
+  "expect": 8,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0799/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-010",
+  "expect": 8,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0823/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-017",
+  "expect": 8,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0876/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-018",
+  "expect": 8,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0877/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-020",
+  "expect": 8,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0879/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-021",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0880/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-022",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11sr0881/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-033",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/13sr0067/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-034",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/13sr0068/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-ts-035",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/14sr0107/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-eaeu-037",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/16sr0113/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-eaeu-041",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/17sr0019/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "tr-eaeu-043",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/17sr0040/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-289-2018",
+  "expect": 300,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/18fz0289/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-164-2003",
+  "expect": 50,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/03fz0164/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-173-2003",
+  "expect": 25,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/03fz0173/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-52-1999",
+  "expect": 55,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/99fz0052/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-206-2014",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/14fz0206/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-109-1997",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/97fz0109/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-61-2010",
+  "expect": 80,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/10fz0061/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-323-2011",
+  "expect": 100,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11fz0323/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-150-1996",
+  "expect": 35,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/96fz0150/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-7-2002",
+  "expect": 100,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/02fz0007/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-89-1998",
+  "expect": 50,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/98fz0089/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-63-2011",
+  "expect": 25,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11fz0063/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-152-2006",
+  "expect": 25,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/06fz0152/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-149-2006",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/06fz0149/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-161-2011",
+  "expect": 40,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/11fz0161/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-15-2013",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/13fz0015/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-171-1995",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/95fz0171/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-41-1998",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/98fz0041/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-488-2014",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/14fz0488/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-259-2007",
+  "expect": 40,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/07fz0259/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-law-4804-1",
+  "expect": 40,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/93z04804/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-koap-16",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/01fz0195/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic",
+    "only": [
+     "16-"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ru-pp-342-2020",
+  "expect": 3,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/20ps0342/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-pp-515-2019",
+  "expect": 3,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/19ps0515/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-pp-778-2014",
+  "expect": 3,
+  "sources": [
+   {
+    "kind": "alta",
+    "url": "https://www.alta.ru/tamdoc/14ps0778/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-184-2002",
+  "expect": 40,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_40241/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-29-2000",
+  "expect": 25,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_25584/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-law-4979-1",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_4438/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-126-2003",
+  "expect": 70,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_43224/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-115-2001",
+  "expect": 15,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_32834/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-69-1994",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_5438/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-498-2018",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_314646/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-129-2001",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_32881/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-fz-86-2002",
+  "expect": 80,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_37570/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-law-2300-1",
+  "expect": 40,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_305/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+   }
+  ]
+ },
+ {
+  "id": "ru-ktm",
+  "expect": 60,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_22916/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic",
+    "articles": [
+     [
+      115,
+      188
+     ],
+     [
+      232,
+      244
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ru-gk-1",
+  "expect": 15,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_5142/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic",
+    "articles": [
+     [
+      160,
+      160
+     ],
+     [
+      368,
+      379
+     ],
+     [
+      432,
+      449
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ru-gk-2",
+  "expect": 60,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic",
+    "articles": [
+     [
+      454,
+      491
+     ],
+     [
+      506,
+      524
+     ],
+     [
+      784,
+      806
+     ],
+     [
+      861,
+      876
+     ],
+     [
+      971,
+      979
+     ],
+     [
+      990,
+      1011
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ru-nk-2",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "consultant",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+    "scheme": "code",
+    "lang": "ru",
+    "official": false,
+    "note": "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic",
+    "articles": [
+     [
+      143,
+      177
+     ],
+     [
+      179,
+      186
+     ]
+    ]
+   }
+  ]
  }
 ]

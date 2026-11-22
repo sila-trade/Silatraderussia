@@ -1,5 +1,5 @@
 import { counted, msg, renderBi, fragment, edged } from "./msg";
-import { type Bi, lowerFirst, listIn } from "../i18n";
+import { type Bi, lowerFirst, listIn, ruOf, upperFirst } from "../i18n";
 import { CARRIAGE_TYPES, DOC_GROUPS, docOn, incotermOf, ORIGINAL_CERTS, PAPER_TYPES, POSTS, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
 import { addDays, asksOf, bankDocsFor, CHECK, creditBank, creditCallsFor, creditDoc, DAY, docOf, drawnElsewhere, insuranceAgainst, insuranceDoc, isDeclared, land, leavesFrom, madeOutTo, meant, orderBill, owedBy, shippedOn } from "./engine";
 import { SHORTS, type Advice, type BankActKind, type BankSet, type ChecklistItem, type Disposal, type Doc, type DocType, type Shipment, type Short, type State, type UnpaidInstruction } from "./types";
@@ -10,7 +10,7 @@ import { HOME } from "./home";
 import { byHand, titleNext, type TitleStep } from "./parties";
 import { collectingAnswer, releasedToImporter } from "./money";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 /** The transport documents a file's carriage is shown by, any of which a credit's call for one accepts (UCP 600, Art. 19–25). */
 const TRANSPORT = CARRIAGE_TYPES;
 
@@ -345,7 +345,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   // everything the credit calls for (or a credit or a collection usually lists) is in the set
   if (set) {
     const gone = notIn(st, s, set.docs), n = bankCalls(st, s).length;
-    rows.push({ label: b("Documents called for", "المستندات المطلوبة"), ok: !gone.length,
+    rows.push({ label: b("Documents called for", "المستندات المطلوبة", "Требуемые документы"), ok: !gone.length,
       detail: gone.length ? renderBi(msg("bankRules.notInSet", { docs: { list: gone.map((t) => ({ docType: t })), join: "bare" } }), { s })
         : k?.calls ? renderBi(msg("bankRules.againstTerms.1", { n: { code: `${n}` }, ref: { code: `${k.ref}` } })) : renderBi(msg("bankRules.againstTerms.2", { n: { code: `${n}` } })), docs: [] });
   }
@@ -355,38 +355,38 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   const drawnSum = drawn.reduce((n, x) => n + x.amount, 0), drawnOn = listIn(drawn.map((x) => x.file), "en", { and: false });
   const left = k?.amount !== undefined ? Math.max(0, creditCeiling(k)! - drawnSum) : 0;
   if (k?.amount !== undefined) rows.push(!inv
-    ? { label: b("Amount", "المبلغ"), ok: null, detail: b("Waiting for the invoice", "بانتظار الفاتورة"), docs: [] }
+    ? { label: b("Amount", "المبلغ", "Сумма"), ok: null, detail: b("Waiting for the invoice", "بانتظار الفاتورة", "Ожидается инвойс"), docs: [] }
     : ic !== k.currency
-      ? { label: b("Amount", "المبلغ"), ok: false, detail: renderBi(msg("bankRules.amount.currency", { ic: { code: `${ic}` }, total: { code: fmt(inv.total ?? 0) }, cur: { code: `${k.currency}` } })), docs: [inv.id, k.doc] }
+      ? { label: b("Amount", "المبلغ", "Сумма"), ok: false, detail: renderBi(msg("bankRules.amount.currency", { ic: { code: `${ic}` }, total: { code: fmt(inv.total ?? 0) }, cur: { code: `${k.currency}` } })), docs: [inv.id, k.doc] }
       : !drawn.length
-      ? { label: b("Amount", "المبلغ"), ok: (inv.total ?? 0) <= creditCeiling(k)! + 0.005, detail: renderBi(msg("bankRules.amount.within", { ic: { code: `${ic}` }, total: { code: fmt(inv.total ?? 0) }, cur: { code: `${k.currency}` }, amount: { code: fmt(k.amount) }, tol: { code: k.tolerance ? `${k.tolerance}` : "" } })), docs: [inv.id, k.doc] }
+      ? { label: b("Amount", "المبلغ", "Сумма"), ok: (inv.total ?? 0) <= creditCeiling(k)! + 0.005, detail: renderBi(msg("bankRules.amount.within", { ic: { code: `${ic}` }, total: { code: fmt(inv.total ?? 0) }, cur: { code: `${k.currency}` }, amount: { code: fmt(k.amount) }, tol: { code: k.tolerance ? `${k.tolerance}` : "" } })), docs: [inv.id, k.doc] }
       // (drawn on the importer's other files too: what they draw comes off it, partial shipments, UCP 600 Art. 31 a)
-      : { label: b("Amount", "المبلغ"), ok: (inv.total ?? 0) <= left + 0.005,
+      : { label: b("Amount", "المبلغ", "Сумма"), ok: (inv.total ?? 0) <= left + 0.005,
         detail: renderBi(msg("bankRules.amount.drawn", { ic: { code: `${ic}` }, total: { code: fmt(inv.total ?? 0) }, cur: { code: `${k.currency}` }, amount: { code: fmt(k.amount) }, tol: { code: k.tolerance ? `${k.tolerance}` : "" },
           drawn: { code: fmt(drawnSum) }, on: { code: drawnOn }, left: { code: fmt(left) } })), docs: [inv.id, k.doc] });
   // a credit drawn on more than one file: one that allows partial shipments (field 43P; unstated, it does)
-  if (lc && k && others.length) rows.push({ label: b("Partial shipments", "الشحن الجزئي"), ok: k.partials,
+  if (lc && k && others.length) rows.push({ label: b("Partial shipments", "الشحن الجزئي", "Частичные отгрузки"), ok: k.partials,
     detail: k.partials ? renderBi(msg("bankRules.partials.allowed", { ref: { code: `${k.ref}` }, files: { list: others.map((x) => ({ code: x.file })), join: "bare" } }))
-      : b(`${k.ref} doesn't allow partial shipments (field 43P), and is also drawn on ${listIn(others.map((x) => x.file), "en", { and: false })}`, `لا يجيز ${k.ref} الشحن الجزئي (الحقل 43P)، ويُسحب منه أيضاً على ${listIn(others.map((x) => x.file), "ar", { and: false })}`),
+      : b(`${k.ref} doesn't allow partial shipments (field 43P), and is also drawn on ${listIn(others.map((x) => x.file), "en", { and: false })}`, `لا يجيز ${k.ref} الشحن الجزئي (الحقل 43P)، ويُسحب منه أيضاً على ${listIn(others.map((x) => x.file), "ar", { and: false })}`, `${k.ref} не допускает частичных отгрузок (поле 43P), но по нему также идут ${listIn(others.map((x) => x.file), "ru", { and: false })}`),
     docs: [k.doc], credit: true });
   if (lc && k?.latestShipment) rows.push(tr
-    ? { label: b("Shipped in time", "الشحن في موعده"), ok: kwDay(shippedOn(tr)) <= kwDay(k.latestShipment), detail: renderBi(msg("bankRules.shipped.latest", { type: { docType: tr.type }, shipped: { date: shippedOn(tr) }, latest: { date: k.latestShipment } }), { s }), docs: [tr.id], credit: true }
-    : { label: b("Shipped in time", "الشحن في موعده"), ok: null, detail: renderBi(msg("bankRules.shipped.waiting", { latest: { date: k.latestShipment } })), docs: [] });
+    ? { label: b("Shipped in time", "الشحن في موعده", "Отгружено в срок"), ok: kwDay(shippedOn(tr)) <= kwDay(k.latestShipment), detail: renderBi(msg("bankRules.shipped.latest", { type: { docType: tr.type }, shipped: { date: shippedOn(tr) }, latest: { date: k.latestShipment } }), { s }), docs: [tr.id], credit: true }
+    : { label: b("Shipped in time", "الشحن في موعده", "Отгружено в срок"), ok: null, detail: renderBi(msg("bankRules.shipped.waiting", { latest: { date: k.latestShipment } })), docs: [] });
   // the bill's freight under terms where the seller pays the carriage: prepaid, as the invoice's terms have it; a bill
   // marked freight collect there conflicts with the invoice and the credit (UCP 600 Art. 14(d))
   if (lc && k && tr && s.bl?.doc === tr.id && sellerCarries(s.incoterm)) {
     const rule = incotermOf(s.incoterm).rule, collect = s.bl.freight === "collect";
-    rows.push({ label: b("Freight on the bill", "أجرة الشحن في سند الشحن"), ok: !collect,
+    rows.push({ label: b("Freight on the bill", "أجرة الشحن في سند الشحن", "Фрахт в коносаменте"), ok: !collect,
       detail: collect ? renderBi(msg("bankRules.againstTerms.3", { rule: { code: `${rule}` } }))
         : renderBi(msg("bankRules.againstTerms.4", { rule: { code: `${rule}` } })), docs: [tr.id], credit: true });
   }
   if (lc && k?.expiry) rows.push(presented
-    ? { label: b("Presented before expiry", "التقديم قبل انتهاء الصلاحية"), ok: kwDay(presented) <= kwDay(k.expiry), detail: renderBi(msg("bankRules.expiry.presented", { at: { date: presented }, expiry: { date: k.expiry } })), docs: [], credit: true }
-    : { label: b("Presented before expiry", "التقديم قبل انتهاء الصلاحية"), ok: null, detail: renderBi(msg("bankRules.expiry.only", { expiry: { date: k.expiry } })), docs: [] });
+    ? { label: b("Presented before expiry", "التقديم قبل انتهاء الصلاحية", "Представлено до истечения срока"), ok: kwDay(presented) <= kwDay(k.expiry), detail: renderBi(msg("bankRules.expiry.presented", { at: { date: presented }, expiry: { date: k.expiry } })), docs: [], credit: true }
+    : { label: b("Presented before expiry", "التقديم قبل انتهاء الصلاحية", "Представлено до истечения срока"), ok: null, detail: renderBi(msg("bankRules.expiry.only", { expiry: { date: k.expiry } })), docs: [] });
   // an eBL is presented electronically, which the bank takes only under a credit subject to eUCP (field 40E; eUCP 2.1 Art. e1)
   if (lc && k && s.billKind === "ebl") {
     const r = k.rules, ok = r ? /^EUCP/i.test(r) : null;
-    rows.push({ label: b("Electronic presentation (eUCP)", "التقديم الإلكتروني (eUCP)"), ok,
+    rows.push({ label: b("Electronic presentation (eUCP)", "التقديم الإلكتروني (eUCP)", "Электронное представление (eUCP)"), ok,
       detail: !r ? renderBi(msg("bankRules.againstTerms.5", { ref: { code: `${k.ref}` } }))
         : ok ? fragment(msg("bankRules.againstTerms.6", { ref: { code: `${k.ref}` }, r: { code: `${r}` } }))
         : fragment(msg("bankRules.againstTerms.7", { ref: { code: `${k.ref}` }, r: { code: `${r}` } })),
@@ -394,9 +394,9 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   }
   // bulk on a chartered vessel: a charter party bill of lading says it is subject to a charter party, which the banks
   // don't examine (UCP 600 Art. 22 a, b)
-  if (lc && k && s.bulk && tr) rows.push({ label: b("Charter party", "مشارطة الإيجار"), ok: !!tr.charterParty,
-    detail: tr.charterParty ? b(`The bill is subject to the charter party dated ${fmtDate(tr.charterParty, "en")}`, `سند الشحن خاضع لمشارطة الإيجار المؤرخة ${fmtDate(tr.charterParty, "ar")}`)
-      : b("The bill doesn't state that it is subject to a charter party, as a charter party bill of lading must", "لا يذكر سند الشحن أنه خاضع لمشارطة إيجار، كما يجب أن يذكر سند الشحن الصادر بموجب مشارطة إيجار"),
+  if (lc && k && s.bulk && tr) rows.push({ label: b("Charter party", "مشارطة الإيجار", "Чартер"), ok: !!tr.charterParty,
+    detail: tr.charterParty ? b(`The bill is subject to the charter party dated ${fmtDate(tr.charterParty, "en")}`, `سند الشحن خاضع لمشارطة الإيجار المؤرخة ${fmtDate(tr.charterParty, "ar")}`, `Коносамент подчинен чартеру от ${fmtDate(tr.charterParty, "ru")}`)
+      : b("The bill doesn't state that it is subject to a charter party, as a charter party bill of lading must", "لا يذكر سند الشحن أنه خاضع لمشارطة إيجار، كما يجب أن يذكر سند الشحن الصادر بموجب مشارطة إيجار", "В коносаменте не указано, что он подчинен чартеру, как того требует чартерный коносамент"),
     docs: [tr.id] });
   // UCP 600 Art. 14 c: original transport documents are presented within 21 days of shipment, unless the credit sets another period
   if (lc && k && tr && presented) {
@@ -408,46 +408,46 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   const norm = (x: string) => x.replace(/[\s\-/]/g, "").toUpperCase();
   if (lc && k && inv?.creditRef?.trim()) {
     const same = norm(inv.creditRef) === norm(k.ref);
-    rows.push({ label: b("Credit number on the invoice", "رقم الاعتماد في الفاتورة"), ok: same,
+    rows.push({ label: b("Credit number on the invoice", "رقم الاعتماد في الفاتورة", "Номер аккредитива в инвойсе"), ok: same,
       detail: same ? renderBi(msg("bankRules.againstTerms.8", { ref: { code: `${k.ref}` } })) : renderBi(msg("bankRules.againstTerms.9", { creditRef: { code: `${inv.creditRef}` }, ref: { code: `${k.ref}` } })), docs: [inv.id, k.doc] });
   }
   // the invoice made out to the applicant, where it names its buyer (UCP 600 Art. 18(a)(ii))
   const buyer = lc && k ? madeOutTo(st, s, inv) : undefined;
-  if (buyer && inv) rows.push({ label: b("Invoice made out to the applicant", "الفاتورة باسم طالب فتح الاعتماد"), ok: buyer.ok, detail: b(buyer.m.en.charAt(0).toUpperCase() + buyer.m.en.slice(1), buyer.m.ar), docs: [inv.id] });
+  if (buyer && inv) rows.push({ label: b("Invoice made out to the applicant", "الفاتورة باسم طالب فتح الاعتماد", "Инвойс выписан на приказодателя"), ok: buyer.ok, detail: b(buyer.m.en.charAt(0).toUpperCase() + buyer.m.en.slice(1), buyer.m.ar), docs: [inv.id] });
   // the insurance against the credit: its currency, cover, date and voyage (UCP 600 Art. 28)
   const ins = set ? set.docs.map((id) => st.docs[id]).find((d) => d?.type === "INSCERT" || d?.type === "INSPOL") : insuranceDoc(st, s);
   if (lc && k && ins) {
     const parts = insuranceAgainst(s, ins, inv, tr, { currency: k.currency, cover: k.cover }), bad = parts.filter((x) => !x.ok), said = bad.length ? bad : parts;
     const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
-    rows.push({ label: b("Insurance", "التأمين"), ok: parts.length ? !bad.length : null,
+    rows.push({ label: b("Insurance", "التأمين", "Страхование"), ok: parts.length ? !bad.length : null,
       detail: parts.length ? b(cap(said.map((x) => x.m.en).join("; ")), said.map((x) => x.m.ar).join("؛ "))
-        : !inv?.total ? b("Waiting for the invoice", "بانتظار الفاتورة") : b("The sum insured isn't given", "مبلغ التأمين غير مذكور"), docs: [ins.id] });
+        : !inv?.total ? b("Waiting for the invoice", "بانتظار الفاتورة", "Ожидается инвойс") : b("The sum insured isn't given", "مبلغ التأمين غير مذكور", "Страховая сумма не указана"), docs: [ins.id] });
   }
   // the buyer must be the consignee (or notify party) on the transport document
   const consignee = s.checks.find((c) => c.key === CHECK.consignee);
   rows.push(set && !tr
-    ? { label: b("Buyer on the transport document", "المشتري في مستند النقل"), ok: null, detail: b("No transport document in this set", "لا مستند نقل في هذه المجموعة"), docs: [] }
-    : { label: b("Buyer on the transport document", "المشتري في مستند النقل"), ok: consignee ? (consignee.state === "pending" ? null : consignee.state === "pass") : null, detail: consignee?.detail ?? b("Waiting for the transport document", "بانتظار مستند النقل"), docs: consignee?.docs ?? [] });
+    ? { label: b("Buyer on the transport document", "المشتري في مستند النقل", "Покупатель в транспортном документе"), ok: null, detail: b("No transport document in this set", "لا مستند نقل في هذه المجموعة", "В этом комплекте нет транспортного документа"), docs: [] }
+    : { label: b("Buyer on the transport document", "المشتري في مستند النقل", "Покупатель в транспортном документе"), ok: consignee ? (consignee.state === "pending" ? null : consignee.state === "pass") : null, detail: consignee?.detail ?? b("Waiting for the transport document", "بانتظار مستند النقل", "Ожидается транспортный документ"), docs: consignee?.docs ?? [] });
   // the consignee the credit asks for (field 46A): the transport document made out as it says, which a bank checks first
   // (ISBP 821 E5, E6). Sila's warning before presenting: the seller decides, the bank examines (the owner, 5 November)
   if (lc && k?.consignee && tr) {
     const bank = st.orgs ? creditBank(st as Pick<State, "docs" | "orgs">, s) : undefined;
     const nm = (id?: string) => (id ? st.orgs?.[id]?.short : undefined);
-    const bankName = nm(bank) ?? k.bank ?? b("the issuing bank", "البنك المصدر"), imp = nm(s.importer) ?? b("the applicant", "طالب فتح الاعتماد");
+    const bankName = nm(bank) ?? k.bank ?? b("the issuing bank", "البنك المصدر", "банк-эмитент"), imp = nm(s.importer) ?? b("the applicant", "طالب فتح الاعتماد", "приказодатель");
     const order = orderBill(tr, s) && (tr.ebl ? tr.ebl.form === "to_order" : s.bl?.doc === tr.id ? s.bl.toOrder !== false : true);
     const want = k.consignee === "order_issuing_bank" ? fragment(msg("bankRules.againstTerms.10", { bankName: { text: bankName } }))
       : k.consignee === "issuing_bank" ? fragment(msg("bankRules.againstTerms.11", { bankName: { text: bankName } }))
-      : k.consignee === "order_shipper" ? b("made out to the shipper's order and endorsed", "لأمر الشاحن ومظهَّراً") : fragment(msg("bankRules.againstTerms.11", { bankName: { text: imp } }));
+      : k.consignee === "order_shipper" ? b("made out to the shipper's order and endorsed", "لأمر الشاحن ومظهَّراً", "выписан приказу грузоотправителя и индоссирован") : fragment(msg("bankRules.againstTerms.11", { bankName: { text: imp } }));
     const ok = !tr.consignee ? null : k.consignee === "applicant" ? tr.consignee === s.importer
       : k.consignee === "order_shipper" ? tr.consignee === s.exporter && order
       : !bank ? null : tr.consignee === bank && (k.consignee !== "order_issuing_bank" || order);
     const named = nm(tr.consignee) ?? (tr.consignee ? b(tr.consignee, tr.consignee) : undefined);
     const has = named ? (order ? fragment(msg("bankRules.againstTerms.13", { named: { text: named } })) : fragment(msg("bankRules.againstTerms.11", { bankName: { text: named } }))) : undefined;
     const doc = docOn(s, tr.type);
-    rows.push({ label: b("Consignee the credit asks for", "المرسل إليه الذي يطلبه الاعتماد"), ok,
+    rows.push({ label: b("Consignee the credit asks for", "المرسل إليه الذي يطلبه الاعتماد", "Грузополучатель, требуемый аккредитивом"), ok,
       detail: ok ? renderBi(msg("bankRules.againstTerms.15", { want: { text: want }, ref: { code: `${k.ref}` } }))
         : ok === false ? b(`${k.ref} asks for the ${lowerFirst(doc.en)} ${want.en}; it is made out ${has?.en ?? ""}. The bank may refuse it: a corrected ${lowerFirst(doc.en)}, or an amendment to the credit, settles it`,
-          `يطلب ${k.ref} أن يكون ${doc.ar} ${want.ar}، وهو صادر ${has?.ar ?? ""}. وقد يرفضه البنك، ويسوّي ذلك تصحيح ${doc.ar} أو تعديل الاعتماد`)
+          `يطلب ${k.ref} أن يكون ${doc.ar} ${want.ar}، وهو صادر ${has?.ar ?? ""}. وقد يرفضه البنك، ويسوّي ذلك تصحيح ${doc.ar} أو تعديل الاعتماد`, `${k.ref} требует, чтобы документ «${ruOf(doc)}» был выписан: ${ruOf(want)}; он выписан: ${has ? ruOf(has) : ""}. Банк может его отклонить: это решается исправленным документом «${ruOf(doc)}» или изменением аккредитива`)
         : !tr.consignee ? fragment(msg("bankRules.againstTerms.16", { ref: { code: `${k.ref}` }, doc: { text: doc, noun: true }, want: { text: want } }))
         : fragment(msg("bankRules.againstTerms.17", { ref: { code: `${k.ref}` }, doc: { text: doc, noun: true }, want: { text: want } })), docs: [tr.id] });
   }
@@ -456,8 +456,8 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   // (the file's credit check is the rows above, said once)
   const fails = s.checks.filter((c) => c.state === "fail" && c.key !== CHECK.consignee && !meant(c).parties && touches(c.docs));
   const pending = s.checks.some((c) => c.state === "pending");
-  rows.push({ label: b("Documents agree with each other", "اتساق المستندات فيما بينها"), ok: fails.length ? false : pending ? null : true,
-    detail: fails.length ? { en: fails.map((c) => c.detail.en).join("; "), ar: fails.map((c) => c.detail.ar).join("؛ ") } : pending ? b("Some checks wait for documents", "بعض الفحوصات بانتظار مستندات") : b("Weights, packages, codes and arithmetic agree", "الأوزان والطرود والرموز والحسابات متطابقة"),
+  rows.push({ label: b("Documents agree with each other", "اتساق المستندات فيما بينها", "Документы согласуются между собой"), ok: fails.length ? false : pending ? null : true,
+    detail: fails.length ? { en: fails.map((c) => c.detail.en).join("; "), ar: fails.map((c) => c.detail.ar).join("؛ ") } : pending ? b("Some checks wait for documents", "بعض الفحوصات بانتظار مستندات", "Некоторые проверки ждут документов") : b("Weights, packages, codes and arithmetic agree", "الأوزان والطرود والرموز والحسابات متطابقة", "Вес, места, коды и расчеты сходятся"),
     docs: [...new Set((fails.length ? fails : s.checks.filter((c) => c.key === CHECK.weights || c.key === CHECK.math)).flatMap((c) => c.docs))] });
   return rows;
 }
@@ -480,19 +480,19 @@ export function heldBy(st: Pick<State, "orgs" | "bankSets">, s: Shipment, holder
 
 /** What a bank records on a set presented to it, by what the file is paid under (the decision is the bank's). */
 export const BANK_ACT: Record<BankActKind, { name: Bi; lc?: Bi; cad?: Bi; da?: Bi }> = {
-  complying: { name: b("Complying presentation, honoured", "تقديم مطابق، تم الوفاء به") },
-  discrepant: { name: b("Discrepant, refused", "غير مطابق، مرفوض") },
-  presented: { name: b("Presented to the importer for payment", "قُدّمت إلى المستورد للسداد"), da: b("Presented to the importer for acceptance", "قُدّمت إلى المستورد للقبول") },
-  released: { name: b("Documents released to the importer", "أُفرج عن المستندات للمستورد"), cad: b("Paid, documents released to the importer", "سُدّدت وأُفرج عن المستندات للمستورد") },
-  accepted: { name: b("Draft accepted, documents released to the importer", "قُبلت الكمبيالة وأُفرج عن المستندات للمستورد") },
-  unpaid: { name: b("Not paid by the importer", "لم يسدّد المستورد"), da: b("Draft not accepted by the importer", "لم يقبل المستورد الكمبيالة") },
+  complying: { name: b("Complying presentation, honoured", "تقديم مطابق، تم الوفاء به", "Соответствующее представление, оплачено") },
+  discrepant: { name: b("Discrepant, refused", "غير مطابق، مرفوض", "С расхождениями, отказано") },
+  presented: { name: b("Presented to the importer for payment", "قُدّمت إلى المستورد للسداد", "Представлено импортеру для оплаты"), da: b("Presented to the importer for acceptance", "قُدّمت إلى المستورد للقبول", "Представлено импортеру для акцепта") },
+  released: { name: b("Documents released to the importer", "أُفرج عن المستندات للمستورد", "Документы выданы импортеру"), cad: b("Paid, documents released to the importer", "سُدّدت وأُفرج عن المستندات للمستورد", "Оплачено, документы выданы импортеру") },
+  accepted: { name: b("Draft accepted, documents released to the importer", "قُبلت الكمبيالة وأُفرج عن المستندات للمستورد", "Тратта акцептована, документы выданы импортеру") },
+  unpaid: { name: b("Not paid by the importer", "لم يسدّد المستورد", "Импортер не оплатил"), da: b("Draft not accepted by the importer", "لم يقبل المستورد الكمبيالة", "Импортер не акцептовал тратту") },
   // (a credit's go back to the presenter, UCP 600 Art. 16; a collection's, unpaid, to the seller who sent them, URC 522 Art. 26)
-  returned: { name: b("Documents returned to the presenter", "أُعيدت المستندات إلى مقدّمها"), cad: b("Documents returned to the seller", "أُعيدت المستندات إلى البائع") },
+  returned: { name: b("Documents returned to the presenter", "أُعيدت المستندات إلى مقدّمها", "Документы возвращены представившему"), cad: b("Documents returned to the seller", "أُعيدت المستندات إلى البائع", "Документы возвращены продавцу") },
   // (paid at maturity, or before it: the drawee may pay an accepted draft early)
-  paid: { name: b("Draft paid", "سُدّدت الكمبيالة") },
-  dishonoured: { name: b("Draft not paid at maturity", "لم تُسدَّد الكمبيالة في موعد استحقاقها") },
-  remitted: { name: b("Proceeds remitted to the seller", "حُوّلت الحصيلة إلى البائع") },
-  delivered: { name: b("Released on the seller's instruction", "أُفرج عنها بتعليمات البائع") },
+  paid: { name: b("Draft paid", "سُدّدت الكمبيالة", "Тратта оплачена") },
+  dishonoured: { name: b("Draft not paid at maturity", "لم تُسدَّد الكمبيالة في موعد استحقاقها", "Тратта не оплачена в срок") },
+  remitted: { name: b("Proceeds remitted to the seller", "حُوّلت الحصيلة إلى البائع", "Выручка переведена продавцу") },
+  delivered: { name: b("Released on the seller's instruction", "أُفرج عنها بتعليمات البائع", "Выдано по указанию продавца") },
 };
 /** A bank's act as the importer or the seller it names reads it: "documents released to you" (the bank's own record
  * keeps "to the importer"). The Arabic addresses the reader in the plural, as every screen does ("لم تسدّدوا": it read
@@ -509,15 +509,15 @@ export const actTo = (name: Bi, reader?: "importer" | "seller"): Bi => {
 };
 /** What a refusing bank does with the documents, as its notice states it (UCP 600 Art. 16 c iii). */
 export const DISPOSAL: Record<Disposal, Bi> = {
-  holding: b("Holding the documents pending further instructions from the presenter", "يحتفظ بالمستندات بانتظار تعليمات مقدّمها"),
-  waiver: b("Holding the documents until the applicant waives the discrepancies and the bank accepts the waiver", "يحتفظ بالمستندات حتى يتنازل طالب الاعتماد عن أوجه عدم المطابقة ويقبل البنك التنازل"),
-  returning: b("Returning the documents", "يعيد المستندات"),
-  instructions: b("Acting on instructions received earlier from the presenter", "يتصرف وفق تعليمات سابقة من مقدّمها"),
+  holding: b("Holding the documents pending further instructions from the presenter", "يحتفظ بالمستندات بانتظار تعليمات مقدّمها", "Документы держатся до дальнейших указаний представившего"),
+  waiver: b("Holding the documents until the applicant waives the discrepancies and the bank accepts the waiver", "يحتفظ بالمستندات حتى يتنازل طالب الاعتماد عن أوجه عدم المطابقة ويقبل البنك التنازل", "Документы держатся, пока приказодатель не откажется от возражений по расхождениям и банк не примет отказ"),
+  returning: b("Returning the documents", "يعيد المستندات", "Возвращает документы"),
+  instructions: b("Acting on instructions received earlier from the presenter", "يتصرف وفق تعليمات سابقة من مقدّمها", "Действует по ранее полученным указаниям представившего"),
 };
 /** What a collecting bank says of a document it didn't receive as the collection instruction lists it (URC 522 Art. 12(a)). */
 export const SHORT: Record<Short, Bi> = {
-  missing: b("Missing", "ناقص"),
-  other: b("Other than listed", "غير ما تذكره التعليمات"),
+  missing: b("Missing", "ناقص", "Отсутствует"),
+  other: b("Other than listed", "غير ما تذكره التعليمات", "Не тот, что указан"),
 };
 /** A collecting bank's advice on what it received (URC 522 Art. 12(a)): each document it names is of this set, and one
  * other than listed says how, in the bank's own words ("2 of the 3 original bills of lading"), so the seller knows what to
@@ -602,8 +602,8 @@ export const financedBy = (s: Pick<Shipment, "payment" | "collection"> & Partial
   (s.payment === "lc" || (s.payment === "cad" && s.collection !== "da")) && s.financing?.answer?.granted ? s.financing.kind : undefined;
 export const requestName = (s: Pick<Shipment, "payment" | "collection"> & Partial<Pick<Shipment, "financing">>): Bi => {
   const fin = financedBy(s);
-  return fin === "murabaha" ? b("Murabaha contract", "عقد المرابحة") : fin === "trust_receipt" ? b("trust receipt", "إيصال الأمانة")
-    : s.payment === "cad" && s.collection === "da" ? b("request for acceptance", "طلب القبول") : b("request for payment", "طلب السداد");
+  return fin === "murabaha" ? b("Murabaha contract", "عقد المرابحة", "Договор мурабахи") : fin === "trust_receipt" ? b("trust receipt", "إيصال الأمانة", "сохранная расписка")
+    : s.payment === "cad" && s.collection === "da" ? b("request for acceptance", "طلب القبول", "требование об акцепте") : b("request for payment", "طلب السداد", "требование об оплате");
 };
 /**
  * The day a bank's request asks to pay or accept by, as the request prints it: said as passed once it has, never
@@ -675,9 +675,9 @@ export function instructionWhat(st: Pick<State, "docs">, s: Pick<Shipment, "bank
   const dishonoured = unpaidAdvice(set)?.kind === "dishonoured", goods = !!s.bankHold && s.bankHold.bank === set.to;
   const amt = ins.amount !== undefined ? inDue(st, set, ins.amount) : "", against = ins.against !== undefined ? inDue(st, set, ins.against) : "";
   switch (ins.kind) {
-    case "hold": return dishonoured ? b("hold the accepted draft while the importer may still pay it", "الاحتفاظ بالكمبيالة المقبولة ما دام المستورد قد يسدّدها") : b("hold the documents while the importer may still pay", "الاحتفاظ بالمستندات ما دام المستورد قد يسدّد");
-    case "return": return dishonoured ? b("return the accepted draft", "إعادة الكمبيالة المقبولة") : b("return the documents", "إعادة المستندات");
-    case "protest": return dishonoured ? b("have the accepted draft protested and return it", "الاحتجاج على الكمبيالة المقبولة وإعادتها") : b("have the draft protested and return the documents", "الاحتجاج على الكمبيالة وإعادة المستندات");
+    case "hold": return dishonoured ? b("hold the accepted draft while the importer may still pay it", "الاحتفاظ بالكمبيالة المقبولة ما دام المستورد قد يسدّدها", "держать акцептованную тратту, пока импортер еще может ее оплатить") : b("hold the documents while the importer may still pay", "الاحتفاظ بالمستندات ما دام المستورد قد يسدّد", "держать документы, пока импортер еще может заплатить");
+    case "return": return dishonoured ? b("return the accepted draft", "إعادة الكمبيالة المقبولة", "вернуть акцептованную тратту") : b("return the documents", "إعادة المستندات", "вернуть документы");
+    case "protest": return dishonoured ? b("have the accepted draft protested and return it", "الاحتجاج على الكمبيالة المقبولة وإعادتها", "опротестовать акцептованную тратту и вернуть ее") : b("have the draft protested and return the documents", "الاحتجاج على الكمبيالة وإعادة المستندات", "опротестовать тратту и вернуть документы");
     case "amend": return fragment(msg("bankRules.instructionWhat.2", { amt: { key: amt ? "yes" : "no" }, waiveCharges: { key: ins.waiveCharges ? "yes" : "no" }, amt2: { code: amt ? `${amt}` : "" }, waiveCharges2: { key: ins.waiveCharges ? "yes" : "no" } }));
     case "deliver": return fragment(msg("bankRules.instructionWhat.3", { against: { key: against ? "yes" : "no" }, goods: { key: goods ? "yes" : "no" }, to: { code: `${ins.to}` }, against2: { code: `${against}` } }));
   }
@@ -686,18 +686,18 @@ export function instructionWhat(st: Pick<State, "docs">, s: Pick<Shipment, "bank
  * (actions.ts instructBankOnGoods). */
 export const goodsInstructionWhat = (ins: { kind: "release" | "keep"; to?: string }): Bi => ins.kind === "release"
   ? fragment(msg("bankRules.instructionWhat.1", { to: { code: `${ins.to}` } }))
-  : b("keep the goods consigned to it at the seller's disposal", "الاحتفاظ بالبضاعة المرسلة إليه تحت تصرّف البائع");
+  : b("keep the goods consigned to it at the seller's disposal", "الاحتفاظ بالبضاعة المرسلة إليه تحت تصرّف البائع", "держать отгруженный на его имя товар в распоряжении продавца");
 /** The day after which, without the seller's instruction, the bank may return the documents. */
 export const returnFreeFrom = (set: Pick<BankSet, "acts">) => { const a = unpaidAdvice(set); return a ? addDays(a.at, UNPAID_WAIT_DAYS) : undefined; };
 export const actName = (s: Pick<Shipment, "payment" | "collection">, k: BankActKind, acts?: { kind: BankActKind; protested?: true }[],
   // (returned protested: as recorded, or, before it is, as the seller called for it: protestOnReturn)
   protest = !!acts?.some((x) => x.kind === "returned" && x.protested)): Bi =>
   // honoured after a refusal: on the applicant's waiver, which the bank accepted (UCP 600 Art. 16 (b))
-  k === "complying" && s.payment === "lc" && acts?.some((x) => x.kind === "discrepant") ? b("Honoured on the applicant's waiver", "سُدّدت بناءً على تنازل طالب الاعتماد")
+  k === "complying" && s.payment === "lc" && acts?.some((x) => x.kind === "discrepant") ? b("Honoured on the applicant's waiver", "سُدّدت بناءً على تنازل طالب الاعتماد", "Оплачено после отказа приказодателя от возражений")
     // unpaid at maturity, what goes back is the accepted draft: the documents went to the drawee on its acceptance (URC 522 Art. 7)
-    : k === "returned" && acts?.some((x) => x.kind === "dishonoured") ? protest ? b("Accepted draft protested and returned to the seller", "احتُجّ على الكمبيالة المقبولة وأُعيدت إلى البائع") : b("Accepted draft returned to the seller", "أُعيدت الكمبيالة المقبولة إلى البائع")
+    : k === "returned" && acts?.some((x) => x.kind === "dishonoured") ? protest ? b("Accepted draft protested and returned to the seller", "احتُجّ على الكمبيالة المقبولة وأُعيدت إلى البائع", "Акцептованная тратта опротестована и возвращена продавцу") : b("Accepted draft returned to the seller", "أُعيدت الكمبيالة المقبولة إلى البائع", "Акцептованная тратта возвращена продавцу")
     // (the draft protested as the seller instructed, then the documents returned: URC 522 Art. 24)
-    : k === "returned" && protest && s.payment === "cad" ? b("Draft protested, documents returned to the seller", "احتُجّ على الكمبيالة وأُعيدت المستندات إلى البائع")
+    : k === "returned" && protest && s.payment === "cad" ? b("Draft protested, documents returned to the seller", "احتُجّ على الكمبيالة وأُعيدت المستندات إلى البائع", "Тратта опротестована, документы возвращены продавцу")
     : (s.payment === "cad" ? (s.collection === "da" ? BANK_ACT[k].da : undefined) ?? BANK_ACT[k].cad : BANK_ACT[k].lc) ?? BANK_ACT[k].name;
 
 /** What the seller calls for once its documents go unpaid (or the draft unaccepted), or its accepted draft unpaid at
@@ -865,7 +865,7 @@ export function bankOpen(s: Parameters<typeof nextActs>[0], set: Parameters<type
 export function setGoods(s: Pick<Shipment, "goods" | "origin" | "post">): Bi {
   const from = leavesFrom(s as Shipment), to = POSTS[s.post]?.name ?? { en: s.post, ar: s.post };
   const made = s.origin.from && s.origin.from !== s.origin.country ? land(s.origin.country) : undefined;
-  return { en: `${s.goods.en}${made ? `, made in ${made.en}` : ""} · ${from.en} to ${to.en}`, ar: `${s.goods.ar}${made ? `، منشؤها ${made.ar}` : ""} · ${from.ar} إلى ${to.ar}` };
+  return { en: `${s.goods.en}${made ? `, made in ${made.en}` : ""} · ${from.en} to ${to.en}`, ar: `${s.goods.ar}${made ? `، منشؤها ${made.ar}` : ""} · ${from.ar} إلى ${to.ar}`, ru: `${ruOf(s.goods)}${made ? `, произведено: ${ruOf(made)}` : ""} · ${ruOf(from)} → ${ruOf(to)}` };
 }
 export const setTransport = (docs: Doc[]) => docs.find((d) => (DOC_GROUPS.sea as DocType[]).includes(d.type));
 
@@ -880,17 +880,17 @@ export function setFooter(s: NonNullable<Parameters<typeof docOn>[0]> & Pick<Shi
   // 361, the walks' one-name check on the set's footer, D484)
   const bill = transport ? docOn(s, transport.type) : undefined;
   const parts: Bi[] = [
-    pdf ? { en: `Each document is signed in Sila by the company that sent it, and follows here as it was uploaded. Verify this set at ${verifyAt} with ${setId}, any document by its number or its file, or this PDF by its SHA-256.`, ar: `كل مستند موقّع في صلة من الشركة التي أرسلته، ويرد هنا كما رُفع. تحقق من هذه المجموعة على ${verifyAt} بالمرجع ${setId}، أو من أي مستند برقمه أو بملفه، أو من ملف PDF هذا ببصمته SHA-256.` }
-      : { en: `Each document is signed in Sila by the company that sent it. Verify this set at ${verifyAt} with ${setId}, or any document by its number or its file.`, ar: `كل مستند موقّع في صلة من الشركة التي أرسلته. تحقق من هذه المجموعة على ${verifyAt} بالمرجع ${setId}، أو من أي مستند برقمه أو بملفه.` },
-    lc ? { en: "The bank examines the presentation against the credit.", ar: "يفحص البنك المستندات المقدّمة مقابل الاعتماد." } : { en: "The bank presents the documents as listed.", ar: "يقدّم البنك المستندات كما هي مذكورة." },
+    pdf ? { en: `Each document is signed in Sila by the company that sent it, and follows here as it was uploaded. Verify this set at ${verifyAt} with ${setId}, any document by its number or its file, or this PDF by its SHA-256.`, ar: `كل مستند موقّع في صلة من الشركة التي أرسلته، ويرد هنا كما رُفع. تحقق من هذه المجموعة على ${verifyAt} بالمرجع ${setId}، أو من أي مستند برقمه أو بملفه، أو من ملف PDF هذا ببصمته SHA-256.`, ru: `Каждый документ подписан в Sila отправившей его компанией и приводится здесь в загруженном виде. Проверьте этот комплект на ${verifyAt} по ${setId}, любой документ — по его номеру или файлу, а этот PDF — по его SHA-256.` }
+      : { en: `Each document is signed in Sila by the company that sent it. Verify this set at ${verifyAt} with ${setId}, or any document by its number or its file.`, ar: `كل مستند موقّع في صلة من الشركة التي أرسلته. تحقق من هذه المجموعة على ${verifyAt} بالمرجع ${setId}، أو من أي مستند برقمه أو بملفه.`, ru: `Каждый документ подписан в Sila отправившей его компанией. Проверьте этот комплект на ${verifyAt} по ${setId}, а любой документ — по его номеру или файлу.` },
+    lc ? { en: "The bank examines the presentation against the credit.", ar: "يفحص البنك المستندات المقدّمة مقابل الاعتماد.", ru: "Банк проверяет представление на соответствие аккредитиву." } : { en: "The bank presents the documents as listed.", ar: "يقدّم البنك المستندات كما هي مذكورة.", ru: "Банк представляет документы согласно перечню." },
   ];
   // (an eBL its holder had switched to paper since: title now passes with the paper originals the carrier issued, R22b)
   // (the eBL by its own name, never a bill of lading as well: the set's page and PDF, run L12, D479)
-  if (transport?.ebl?.state === "paper") parts.push({ en: "The eBL here is a copy, switched to paper since: title passes with the paper originals the carrier issued in its place.", ar: "سند الشحن الإلكتروني هنا نسخة، وقد حُوّل إلى ورقي بعد ذلك: تنتقل الملكية بالأصول الورقية التي أصدرها الناقل بدلاً منه." });
-  else if (transport?.ebl) parts.push({ en: "The eBL here is a copy: title passes only by its transfer in Sila.", ar: "سند الشحن الإلكتروني هنا نسخة: تنتقل الملكية فقط بنقله في صلة." });
-  else if (transport && (transport.type === "SWB" || s.billKind === "swb")) parts.push({ en: "The sea waybill is not a document of title: the carrier delivers the goods to the consignee it names, without it being presented.", ar: "مستند الشحن البحري غير القابل للتداول ليس سند ملكية: يسلّم الناقل البضاعة إلى المرسل إليه المسمّى فيه دون تقديمه." });
-  else if (bill && s.originals?.how === "telex") parts.push({ en: `The ${lowerFirst(bill.en)} was surrendered at origin (telex release): no originals follow.`, ar: `سُلّم ${bill.ar} في بلد الشحن (إفراج برقي): لا أصول تتبعه.` });
-  else if (bill) parts.push({ en: `The ${lowerFirst(bill.en)} here is a copy: present the originals on paper${s.originals?.issued ? ` (the full set of ${s.originals.issued})` : ""} where the ${lc ? "credit calls" : "collection calls"} for them.`, ar: `${bill.ar} هنا نسخة: قدّموا الأصول الورقية${s.originals?.issued ? ` (المجموعة الكاملة: ${s.originals.issued})` : ""} حيث ${lc ? "يطلبها الاعتماد" : "يطلبها التحصيل"}.` });
+  if (transport?.ebl?.state === "paper") parts.push({ en: "The eBL here is a copy, switched to paper since: title passes with the paper originals the carrier issued in its place.", ar: "سند الشحن الإلكتروني هنا نسخة، وقد حُوّل إلى ورقي بعد ذلك: تنتقل الملكية بالأصول الورقية التي أصدرها الناقل بدلاً منه.", ru: "eBL здесь — копия, с тех пор переведенная на бумагу: право собственности переходит с бумажными оригиналами, выпущенными перевозчиком взамен." });
+  else if (transport?.ebl) parts.push({ en: "The eBL here is a copy: title passes only by its transfer in Sila.", ar: "سند الشحن الإلكتروني هنا نسخة: تنتقل الملكية فقط بنقله في صلة.", ru: "eBL здесь — копия: право собственности переходит только при его передаче в Sila." });
+  else if (transport && (transport.type === "SWB" || s.billKind === "swb")) parts.push({ en: "The sea waybill is not a document of title: the carrier delivers the goods to the consignee it names, without it being presented.", ar: "مستند الشحن البحري غير القابل للتداول ليس سند ملكية: يسلّم الناقل البضاعة إلى المرسل إليه المسمّى فيه دون تقديمه.", ru: "Морская накладная не является товарораспорядительным документом: перевозчик выдает груз названному в ней грузополучателю без ее предъявления." });
+  else if (bill && s.originals?.how === "telex") parts.push({ en: `The ${lowerFirst(bill.en)} was surrendered at origin (telex release): no originals follow.`, ar: `سُلّم ${bill.ar} في بلد الشحن (إفراج برقي): لا أصول تتبعه.`, ru: `${upperFirst(ruOf(bill))} сдан в стране отправления (телекс-релиз): оригиналы не последуют.` });
+  else if (bill) parts.push({ en: `The ${lowerFirst(bill.en)} here is a copy: present the originals on paper${s.originals?.issued ? ` (the full set of ${s.originals.issued})` : ""} where the ${lc ? "credit calls" : "collection calls"} for them.`, ar: `${bill.ar} هنا نسخة: قدّموا الأصول الورقية${s.originals?.issued ? ` (المجموعة الكاملة: ${s.originals.issued})` : ""} حيث ${lc ? "يطلبها الاعتماد" : "يطلبها التحصيل"}.`, ru: `${upperFirst(ruOf(bill))} здесь — копия: представьте оригиналы на бумаге${s.originals?.issued ? ` (полный комплект из ${s.originals.issued})` : ""}, если их требует ${lc ? "аккредитив" : "инкассо"}.` });
   return { en: parts.map((p) => p.en).join(" "), ar: parts.map((p) => p.ar).join(" ") };
 }
 

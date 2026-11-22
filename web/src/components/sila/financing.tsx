@@ -34,7 +34,7 @@ export function FinancingCard({ s, me, className, card }: { s: Shipment; me: Me;
   const [why, setWhy] = useState("");
   const [typed, setSale] = useState<string | null>(null);
   const f = financingOf(s), bankOrg = s.bank ? me.st.orgs[s.bank] : undefined, fw = (card as ReturnType<typeof financingWords> | undefined) ?? financingWords(me.st, s, me.org.id);
-  const bank = L(bankOrg?.short ?? { en: "your bank", ar: "بنككم" });
+  const bank = L(bankOrg?.short ?? { en: "your bank", ar: "بنككم", ru: "ваш банк" });
   const isBank = me.org.id === s.bank;
   // (the sale is recorded under the number of the Murabaha contract the bank uploaded, unless changed)
   const sale = typed ?? murabahaContractRef(me.st, s) ?? "";

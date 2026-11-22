@@ -12,7 +12,7 @@ import { CONTACT } from "./home";
 // of who reads them (the owner, 5 November: every sentence a screen shows from data is a function in the core, the
 // screens lay it out). Names come in as the reader's language shows them.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const day = (iso: string) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"));
 const list = (xs: string[]) => b(listIn(xs, "en", { and: false }), listIn(xs, "ar", { and: false }));
 
@@ -130,5 +130,5 @@ export function seatWords(me: Pick<Me, "ws" | "org" | "person">): Bi {
     : me.ws === "agency" ? (regimeOf(me.org)?.desk ?? me.org.short)
     // a supplier, a forwarder, a bank, a shipping line or a ship agent in the trade workspace: what it is, named as on its seat
     : me.ws === "trade" ? (() => { const r = roleOf(me.org); return r ? PARTY[r].name : b("", ""); })()
-    : b("Platform operator", "مشغّل المنصة");
+    : b("Platform operator", "مشغّل المنصة", "Оператор платформы");
 }

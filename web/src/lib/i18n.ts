@@ -1,164 +1,171 @@
-export type Lang = "en" | "ar";
-/** the public site's languages: the platform's two, and Russian on the site's own pages (the owner, 2 November) */
-export type SiteLang = Lang | "ru";
-export type Bi = { en: string; ar: string };
+/** the platform's languages: English, Arabic (the Kuwaiti deployment's) and Russian (the Russian deployment's) */
+export type Lang = "en" | "ar" | "ru";
+/** the public site's languages: the platform's own */
+export type SiteLang = Lang;
+/** A value's Russian, else its English: what a Russian sentence puts in where the English one puts `x.en`. */
+export const ruOf = (x: { en: string; ru?: string }): string => x.ru ?? x.en;
+/** A text in one language: its Russian where it has one, else its English (a text not yet in Russian reads in English). */
+export const inLangOf = (x: { en: string; ar: string; ru?: string }, lang: Lang): string => (lang === "ru" ? x.ru ?? x.en : x[lang]);
+/** a text in the platform's languages: English, Arabic and, for the Russian deployment, Russian (read as English where
+ * a text has none yet) */
+export type Bi = { en: string; ar: string; ru?: string };
 /** a line of the public site's own copy, in Russian too where the site gives it */
-export type Tri = Bi & { ru?: string };
+export type Tri = Bi;
 
 export const DICT = {
   // auth
-  signIn: { en: "Sign in", ar: "تسجيل الدخول" },
-  signInTitle: { en: "Sign in to your workspace", ar: "سجّلوا الدخول إلى مساحة عملكم" },
+  signIn: { en: "Sign in", ar: "تسجيل الدخول", ru: "Войти" },
+  signInTitle: { en: "Sign in to your workspace", ar: "سجّلوا الدخول إلى مساحة عملكم", ru: "Вход в рабочее пространство" },
   signInSub: {
     en: "One secure sign-in for trading companies, customs brokers and customs officers.",
-    ar: "تسجيل دخول آمن واحد للشركات التجارية والمخلّصين الجمركيين وموظفي الجمارك.",
+    ar: "تسجيل دخول آمن واحد للشركات التجارية والمخلّصين الجمركيين وموظفي الجمارك.", ru: "Единый защищенный вход для торговых компаний, таможенных представителей и сотрудников таможни.",
   },
-  username: { en: "Username", ar: "اسم المستخدم" },
-  password: { en: "Password", ar: "كلمة المرور" },
-  showPassword: { en: "Show password", ar: "إظهار كلمة المرور" },
-  hidePassword: { en: "Hide password", ar: "إخفاء كلمة المرور" },
-  badCredentials: { en: "The username or password is incorrect.", ar: "اسم المستخدم أو كلمة المرور غير صحيحة." },
+  username: { en: "Username", ar: "اسم المستخدم", ru: "Имя пользователя" },
+  password: { en: "Password", ar: "كلمة المرور", ru: "Пароль" },
+  showPassword: { en: "Show password", ar: "إظهار كلمة المرور", ru: "Показать пароль" },
+  hidePassword: { en: "Hide password", ar: "إخفاء كلمة المرور", ru: "Скрыть пароль" },
+  badCredentials: { en: "The username or password is incorrect.", ar: "اسم المستخدم أو كلمة المرور غير صحيحة.", ru: "Неверное имя пользователя или пароль." },
   loginDisabled: {
     en: "Sign-in is unavailable right now. Please try again later or contact us.",
-    ar: "تسجيل الدخول غير متاح حالياً. حاولوا لاحقاً أو تواصلوا معنا.",
+    ar: "تسجيل الدخول غير متاح حالياً. حاولوا لاحقاً أو تواصلوا معنا.", ru: "Вход сейчас недоступен. Попробуйте позже или свяжитесь с нами.",
   },
-  or: { en: "or", ar: "أو" },
-  mobileId: { en: "Sign in with Kuwait Mobile ID", ar: "الدخول عبر هويتي (Kuwait Mobile ID)" },
-  passkey: { en: "Use a passkey", ar: "استخدام مفتاح المرور" },
-  comingSoon: { en: "Sign-in with Kuwait Mobile ID is coming soon", ar: "تسجيل الدخول عبر هويتي قريباً" },
-  passkeySoon: { en: "Passkeys are enabled per account", ar: "تُفعَّل مفاتيح المرور لكل حساب" },
-  verifyDoc: { en: "Verify a document", ar: "التحقق من مستند" },
-  signOut: { en: "Sign out", ar: "تسجيل الخروج" },
-  language: { en: "العربية", ar: "English" },
+  or: { en: "or", ar: "أو", ru: "или" },
+  mobileId: { en: "Sign in with Kuwait Mobile ID", ar: "الدخول عبر هويتي (Kuwait Mobile ID)", ru: "Войти через Kuwait Mobile ID" },
+  passkey: { en: "Use a passkey", ar: "استخدام مفتاح المرور", ru: "Использовать ключ доступа" },
+  comingSoon: { en: "Sign-in with Kuwait Mobile ID is coming soon", ar: "تسجيل الدخول عبر هويتي قريباً", ru: "Вход через Kuwait Mobile ID скоро появится" },
+  passkeySoon: { en: "Passkeys are enabled per account", ar: "تُفعَّل مفاتيح المرور لكل حساب", ru: "Ключи доступа включаются для каждой учетной записи" },
+  verifyDoc: { en: "Verify a document", ar: "التحقق من مستند", ru: "Проверить документ" },
+  signOut: { en: "Sign out", ar: "تسجيل الخروج", ru: "Выйти" },
+  language: { en: "العربية", ar: "English", ru: "English" },
 
   // workspace chooser
-  chooseWs: { en: "Choose a workspace", ar: "اختاروا مساحة العمل" },
+  chooseWs: { en: "Choose a workspace", ar: "اختاروا مساحة العمل", ru: "Выберите рабочее пространство" },
   chooseWsSub: {
     en: "In production each account opens its own workspace automatically. This demo account can open all four.",
-    ar: "في النظام الفعلي يفتح كل حساب مساحة عمله تلقائياً. هذا الحساب التجريبي يستطيع فتح المساحات الأربع.",
+    ar: "في النظام الفعلي يفتح كل حساب مساحة عمله تلقائياً. هذا الحساب التجريبي يستطيع فتح المساحات الأربع.", ru: "В рабочей системе каждая учетная запись автоматически открывает свое рабочее пространство. Эта демонстрационная учетная запись может открыть все четыре.",
   },
-  wsCompany: { en: "Company workspace", ar: "مساحة الشركات" },
+  wsCompany: { en: "Company workspace", ar: "مساحة الشركات", ru: "Пространство компаний" },
   wsCompanyDesc: {
     en: "Importers, exporters and forwarders: open shipments, submit documents into the file, keep company papers.",
-    ar: "المستوردون والمصدّرون ووكلاء الشحن: فتح الشحنات وتقديم المستندات إلى الملف وحفظ أوراق الشركة.",
+    ar: "المستوردون والمصدّرون ووكلاء الشحن: فتح الشحنات وتقديم المستندات إلى الملف وحفظ أوراق الشركة.", ru: "Импортеры, экспортеры и экспедиторы: открывают поставки, представляют документы в досье, хранят документы компании.",
   },
-  wsGov: { en: "Government workspace", ar: "مساحة الجهات الحكومية" },
+  wsGov: { en: "Government workspace", ar: "مساحة الجهات الحكومية", ru: "Пространство госорганов" },
   wsGovDesc: {
     en: "Customs and other agencies: review pre-arrival filings, request information, verify documents and companies, monitor trade.",
-    ar: "الجمارك والجهات الأخرى: مراجعة البيانات المسبقة، طلب المعلومات، التحقق من المستندات والشركات، ومتابعة التجارة.",
+    ar: "الجمارك والجهات الأخرى: مراجعة البيانات المسبقة، طلب المعلومات، التحقق من المستندات والشركات، ومتابعة التجارة.", ru: "Таможня и другие органы: проверяют предварительную информацию, запрашивают сведения, проверяют документы и компании, отслеживают торговлю.",
   },
-  wsAdmin: { en: "Platform operator", ar: "مشغّل المنصة" },
+  wsAdmin: { en: "Platform operator", ar: "مشغّل المنصة", ru: "Оператор платформы" },
   wsAdminDesc: {
     en: "Back office: company verification, tenants, integrations, system health.",
-    ar: "المكتب الخلفي: التحقق من الشركات، الجهات المستضيفة، التكاملات، وحالة النظام.",
+    ar: "المكتب الخلفي: التحقق من الشركات، الجهات المستضيفة، التكاملات، وحالة النظام.", ru: "Бэк-офис: проверка компаний, арендаторы, интеграции, состояние системы.",
   },
-  open: { en: "Open", ar: "فتح" },
-  switchWs: { en: "Switch workspace", ar: "تبديل مساحة العمل" },
+  open: { en: "Open", ar: "فتح", ru: "Открыть" },
+  switchWs: { en: "Switch workspace", ar: "تبديل مساحة العمل", ru: "Сменить рабочее пространство" },
 
   // company nav
-  navDashboard: { en: "Dashboard", ar: "لوحة المعلومات" },
-  navEnvelopes: { en: "Envelopes", ar: "المظاريف" },
-  navInbox: { en: "Inbox", ar: "الوارد" },
-  navDrafts: { en: "Drafts", ar: "المسودات" },
-  navSent: { en: "Sent", ar: "المرسل" },
-  navArchive: { en: "Archive", ar: "الأرشيف" },
-  navEbl: { en: "Bills of lading", ar: "سندات الشحن" },
-  navFilings: { en: "Customs filings", ar: "البيانات الجمركية" },
-  navContacts: { en: "Contacts", ar: "جهات الاتصال" },
-  navCompany: { en: "Company & users", ar: "الشركة والمستخدمون" },
-  navBilling: { en: "Billing", ar: "الفوترة" },
-  navApi: { en: "API & integrations", ar: "الواجهات والتكاملات" },
+  navDashboard: { en: "Dashboard", ar: "لوحة المعلومات", ru: "Сводка" },
+  navEnvelopes: { en: "Envelopes", ar: "المظاريف", ru: "Конверты" },
+  navInbox: { en: "Inbox", ar: "الوارد", ru: "Входящие" },
+  navDrafts: { en: "Drafts", ar: "المسودات", ru: "Черновики" },
+  navSent: { en: "Sent", ar: "المرسل", ru: "Отправленные" },
+  navArchive: { en: "Archive", ar: "الأرشيف", ru: "Архив" },
+  navEbl: { en: "Bills of lading", ar: "سندات الشحن", ru: "Коносаменты" },
+  navFilings: { en: "Customs filings", ar: "البيانات الجمركية", ru: "Таможенные декларации" },
+  navContacts: { en: "Contacts", ar: "جهات الاتصال", ru: "Контакты" },
+  navCompany: { en: "Company & users", ar: "الشركة والمستخدمون", ru: "Компания и пользователи" },
+  navBilling: { en: "Billing", ar: "الفوترة", ru: "Оплата" },
+  navApi: { en: "API & integrations", ar: "الواجهات والتكاملات", ru: "API и интеграции" },
 
   // gov nav
-  navOverview: { en: "Overview", ar: "نظرة عامة" },
-  navQueue: { en: "Review queue", ar: "قائمة المراجعة" },
-  navAllFilings: { en: "All filings", ar: "جميع البيانات" },
-  navCompanies: { en: "Registered companies", ar: "الشركات المسجلة" },
-  navStats: { en: "Trade statistics", ar: "إحصاءات التجارة" },
-  navVerify: { en: "Document verification", ar: "التحقق من المستندات" },
+  navOverview: { en: "Overview", ar: "نظرة عامة", ru: "Обзор" },
+  navQueue: { en: "Review queue", ar: "قائمة المراجعة", ru: "Очередь на проверку" },
+  navAllFilings: { en: "All filings", ar: "جميع البيانات", ru: "Все декларации" },
+  navCompanies: { en: "Registered companies", ar: "الشركات المسجلة", ru: "Зарегистрированные компании" },
+  navStats: { en: "Trade statistics", ar: "إحصاءات التجارة", ru: "Статистика торговли" },
+  navVerify: { en: "Document verification", ar: "التحقق من المستندات", ru: "Проверка документов" },
 
   // admin nav
-  navVerifications: { en: "Company verification", ar: "التحقق من الشركات" },
-  navTenants: { en: "Tenants", ar: "الجهات المستضيفة" },
-  navHealth: { en: "System health", ar: "حالة النظام" },
+  navVerifications: { en: "Company verification", ar: "التحقق من الشركات", ru: "Проверка компаний" },
+  navTenants: { en: "Tenants", ar: "الجهات المستضيفة", ru: "Арендаторы" },
+  navHealth: { en: "System health", ar: "حالة النظام", ru: "Состояние системы" },
 
   // common
-  search: { en: "Search", ar: "بحث" },
-  searchPh: { en: "Search documents, B/L numbers, companies…", ar: "ابحثوا عن مستندات، أرقام سندات شحن، شركات…" },
-  newEnvelope: { en: "New envelope", ar: "مظروف جديد" },
-  newFiling: { en: "New filing", ar: "بيان جديد" },
-  viewAll: { en: "View all", ar: "عرض الكل" },
-  status: { en: "Status", ar: "الحالة" },
-  date: { en: "Date", ar: "التاريخ" },
-  from: { en: "From", ar: "من" },
-  to: { en: "To", ar: "إلى" },
-  documents: { en: "Documents", ar: "المستندات" },
-  actions: { en: "Actions", ar: "الإجراءات" },
-  type: { en: "Type", ar: "النوع" },
-  reference: { en: "Reference", ar: "المرجع" },
-  cancel: { en: "Cancel", ar: "إلغاء" },
-  back: { en: "Back", ar: "رجوع" },
-  next: { en: "Next", ar: "التالي" },
-  close: { en: "Close", ar: "إغلاق" },
-  download: { en: "Download PDF", ar: "تنزيل PDF" },
-  message: { en: "Message", ar: "الرسالة" },
-  activity: { en: "Recent activity", ar: "آخر النشاطات" },
-  tasks: { en: "Needs your action", ar: "بانتظار إجراء منكم" },
-  chainOfCustody: { en: "Chain of custody", ar: "سلسلة الحيازة" },
-  evidence: { en: "Evidence", ar: "الأدلة" },
-  anchored: { en: "Anchored & time-stamped", ar: "مثبّت ومختوم زمنياً" },
-  pendingAnchor: { en: "Awaiting next anchor batch", ar: "بانتظار دفعة التثبيت التالية" },
-  holder: { en: "Holder", ar: "الحامل" },
-  parties: { en: "Parties", ar: "الأطراف" },
-  shipper: { en: "Shipper", ar: "الشاحن" },
-  consignee: { en: "Consignee", ar: "المرسل إليه" },
-  carrier: { en: "Carrier", ar: "الناقل" },
-  vessel: { en: "Vessel / voyage", ar: "السفينة / الرحلة" },
-  route: { en: "Route", ar: "المسار" },
-  units: { en: "units", ar: "وحدة" },
+  search: { en: "Search", ar: "بحث", ru: "Поиск" },
+  searchPh: { en: "Search documents, B/L numbers, companies…", ar: "ابحثوا عن مستندات، أرقام سندات شحن، شركات…", ru: "Поиск документов, номеров коносаментов, компаний…" },
+  newEnvelope: { en: "New envelope", ar: "مظروف جديد", ru: "Новый конверт" },
+  newFiling: { en: "New filing", ar: "بيان جديد", ru: "Новая декларация" },
+  viewAll: { en: "View all", ar: "عرض الكل", ru: "Показать все" },
+  status: { en: "Status", ar: "الحالة", ru: "Статус" },
+  date: { en: "Date", ar: "التاريخ", ru: "Дата" },
+  from: { en: "From", ar: "من", ru: "От" },
+  to: { en: "To", ar: "إلى", ru: "Кому" },
+  documents: { en: "Documents", ar: "المستندات", ru: "Документы" },
+  actions: { en: "Actions", ar: "الإجراءات", ru: "Действия" },
+  type: { en: "Type", ar: "النوع", ru: "Тип" },
+  reference: { en: "Reference", ar: "المرجع", ru: "Номер" },
+  cancel: { en: "Cancel", ar: "إلغاء", ru: "Отмена" },
+  back: { en: "Back", ar: "رجوع", ru: "Назад" },
+  next: { en: "Next", ar: "التالي", ru: "Далее" },
+  close: { en: "Close", ar: "إغلاق", ru: "Закрыть" },
+  download: { en: "Download PDF", ar: "تنزيل PDF", ru: "Скачать PDF" },
+  message: { en: "Message", ar: "الرسالة", ru: "Сообщение" },
+  activity: { en: "Recent activity", ar: "آخر النشاطات", ru: "Последние действия" },
+  tasks: { en: "Needs your action", ar: "بانتظار إجراء منكم", ru: "Требует ваших действий" },
+  chainOfCustody: { en: "Chain of custody", ar: "سلسلة الحيازة", ru: "Цепочка владения" },
+  evidence: { en: "Evidence", ar: "الأدلة", ru: "Доказательства" },
+  anchored: { en: "Anchored & time-stamped", ar: "مثبّت ومختوم زمنياً", ru: "Закреплено и снабжено меткой времени" },
+  pendingAnchor: { en: "Awaiting next anchor batch", ar: "بانتظار دفعة التثبيت التالية", ru: "Ожидает следующего пакета закрепления" },
+  holder: { en: "Holder", ar: "الحامل", ru: "Держатель" },
+  parties: { en: "Parties", ar: "الأطراف", ru: "Стороны" },
+  shipper: { en: "Shipper", ar: "الشاحن", ru: "Грузоотправитель" },
+  consignee: { en: "Consignee", ar: "المرسل إليه", ru: "Грузополучатель" },
+  carrier: { en: "Carrier", ar: "الناقل", ru: "Перевозчик" },
+  vessel: { en: "Vessel / voyage", ar: "السفينة / الرحلة", ru: "Судно / рейс" },
+  route: { en: "Route", ar: "المسار", ru: "Маршрут" },
+  units: { en: "units", ar: "وحدة", ru: "ед." },
 
   // signing
-  signAndSend: { en: "Sign & transfer", ar: "توقيع ونقل" },
-  signTitle: { en: "Review and sign", ar: "المراجعة والتوقيع" },
+  signAndSend: { en: "Sign & transfer", ar: "توقيع ونقل", ru: "Подписать и передать" },
+  signTitle: { en: "Review and sign", ar: "المراجعة والتوقيع", ru: "Проверка и подпись" },
   signIntro: {
     en: "You are signing exactly the details below. The transfer is final once signed.",
-    ar: "أنتم توقّعون على التفاصيل أدناه تماماً. يصبح النقل نهائياً بعد التوقيع.",
+    ar: "أنتم توقّعون على التفاصيل أدناه تماماً. يصبح النقل نهائياً بعد التوقيع.", ru: "Вы подписываете ровно те данные, что указаны ниже. После подписания передача окончательна.",
   },
-  signWith: { en: "Sign with", ar: "التوقيع بواسطة" },
-  signingPasskey: { en: "Passkey on this device", ar: "مفتاح المرور على هذا الجهاز" },
-  signingMobileId: { en: "Kuwait Mobile ID (protected signature)", ar: "هويتي (توقيع محمي)" },
+  signWith: { en: "Sign with", ar: "التوقيع بواسطة", ru: "Подписать с помощью" },
+  signingPasskey: { en: "Passkey on this device", ar: "مفتاح المرور على هذا الجهاز", ru: "Ключ доступа на этом устройстве" },
+  signingMobileId: { en: "Kuwait Mobile ID (protected signature)", ar: "هويتي (توقيع محمي)", ru: "Kuwait Mobile ID (защищенная подпись)" },
   confirmFinal: {
     en: "I understand that this action is final and will be recorded in the evidence ledger.",
-    ar: "أفهم أن هذا الإجراء نهائي وسيُسجَّل في سجل الأدلة.",
+    ar: "أفهم أن هذا الإجراء نهائي وسيُسجَّل في سجل الأدلة.", ru: "Я понимаю, что это действие окончательно и будет записано в реестр доказательств.",
   },
-  sign: { en: "Sign", ar: "توقيع" },
-  signing: { en: "Waiting for signature…", ar: "بانتظار التوقيع…" },
-  signed: { en: "Signed and recorded", ar: "تم التوقيع والتسجيل" },
-  price: { en: "Price", ar: "السعر" },
-  whoPays: { en: "Who pays", ar: "من يدفع" },
-  iPay: { en: "We pay", ar: "ندفع نحن" },
-  recipientPays: { en: "Recipient pays", ar: "يدفع المستلم" },
+  sign: { en: "Sign", ar: "توقيع", ru: "Подписать" },
+  signing: { en: "Waiting for signature…", ar: "بانتظار التوقيع…", ru: "Ожидание подписи…" },
+  signed: { en: "Signed and recorded", ar: "تم التوقيع والتسجيل", ru: "Подписано и записано" },
+  price: { en: "Price", ar: "السعر", ru: "Цена" },
+  whoPays: { en: "Who pays", ar: "من يدفع", ru: "Кто платит" },
+  iPay: { en: "We pay", ar: "ندفع نحن", ru: "Платим мы" },
+  recipientPays: { en: "Recipient pays", ar: "يدفع المستلم", ru: "Платит получатель" },
 
   // gov
-  decision: { en: "Decision", ar: "القرار" },
-  accept: { en: "Accept", ar: "قبول" },
-  requestInfo: { en: "Request information", ar: "طلب معلومات" },
-  reject: { en: "Reject", ar: "رفض" },
-  risk: { en: "Risk", ar: "المخاطر" },
-  checks: { en: "Automated checks", ar: "الفحوصات الآلية" },
-  importer: { en: "Importer", ar: "المستورد" },
-  exporter: { en: "Exporter", ar: "المصدّر" },
-  eta: { en: "ETA", ar: "موعد الوصول" },
-  port: { en: "Port of entry", ar: "منفذ الدخول" },
-  hs: { en: "HS codes", ar: "رموز النظام المنسق" },
-  value: { en: "Declared value", ar: "القيمة المصرح بها" },
-  officerNote: { en: "Note to the filer (optional)", ar: "ملاحظة لمقدم البيان (اختياري)" },
+  decision: { en: "Decision", ar: "القرار", ru: "Решение" },
+  accept: { en: "Accept", ar: "قبول", ru: "Принять" },
+  requestInfo: { en: "Request information", ar: "طلب معلومات", ru: "Запросить сведения" },
+  reject: { en: "Reject", ar: "رفض", ru: "Отклонить" },
+  risk: { en: "Risk", ar: "المخاطر", ru: "Риск" },
+  checks: { en: "Automated checks", ar: "الفحوصات الآلية", ru: "Автоматические проверки" },
+  importer: { en: "Importer", ar: "المستورد", ru: "Импортер" },
+  exporter: { en: "Exporter", ar: "المصدّر", ru: "Экспортер" },
+  eta: { en: "ETA", ar: "موعد الوصول", ru: "Ожидаемое прибытие" },
+  port: { en: "Port of entry", ar: "منفذ الدخول", ru: "Пункт ввоза" },
+  hs: { en: "HS codes", ar: "رموز النظام المنسق", ru: "Коды ТН ВЭД" },
+  value: { en: "Declared value", ar: "القيمة المصرح بها", ru: "Заявленная стоимость" },
+  officerNote: { en: "Note to the filer (optional)", ar: "ملاحظة لمقدم البيان (اختياري)", ru: "Комментарий для декларанта (необязательно)" },
 } satisfies Record<string, Bi>;
 
 export type DictKey = keyof typeof DICT;
 
 export function tr(lang: Lang, key: DictKey): string {
-  return DICT[key][lang];
+  return inLangOf(DICT[key], lang);
 }
 
 /** An English possessive: "Gulf Maritime Agencies'" but "Al-Mirqab's". */
@@ -175,14 +182,28 @@ const BODY = /^[A-Z][a-z]+(?: (?:of|and|for|the|[A-Z][a-z]+))* [A-Z][a-z]+ \([A-
 export const lowerFirst = (name: string) => ((/^[A-Z][a-z]/.test(name) || /^A\s/.test(name)) && !/^(Arab|Kuwait|Islamic|Gulf|European|Chinese|Indian|Saudi|Emirati|Turkish|Egyptian|Iraqi)\b/.test(name) && !BODY.test(name) ? `${name.charAt(0).toLowerCase()}${name.slice(1)}` : name);
 export const upperFirst = (s: string) => (s ? `${s.charAt(0).toUpperCase()}${s.slice(1)}` : s);
 /**
+ * A Russian common noun inside a sentence: lower case first ("коммерческий инвойс"), but never an abbreviation
+ * ("ДТ", "ТН ВЭД"), a word with a capital inside it, or a name the trade writes with its capital ("Россельхознадзор").
+ */
+const RU_PROPER = /^(Россельхознадзор|Роспотребнадзор|Росаккредитаци|Росстандарт|Минпромторг|Минздрав|Росздравнадзор|Роскомнадзор|Минцифр|Росгварди|Росприроднадзор|Росфинмониторинг|Росалкогольтабакконтрол|Пробирн|МЧС|Минтранс|Минкультур|Банк России|Евразийск|Таможенн[а-я]* союз|Российск|Правительств|Федеральн[а-я]* таможенн|ФТС|ФНС|ЕАЭС|ЕЭК|Сила|Честный знак|Меркурий|Аргус|Кувейт|Китай|Индия)/;
+export const lowerFirstRu = (name: string) => (/^[А-ЯЁ][а-яё]/.test(name) && !RU_PROPER.test(name) ? `${name.charAt(0).toLowerCase()}${name.slice(1)}` : name);
+/**
+ * A count's noun in Russian as the number takes it: one ("1 документ", also 21, 31…), few ("2 документа", 2–4 and
+ * 22–24…) and many ("5 документов", 5–20, 11–14 and the rest). The forms are [one, few, many].
+ */
+export const ruN = (n: number, [one, few, many]: readonly [string, string, string]) => {
+  const a = Math.abs(n) % 100, b = a % 10;
+  return a >= 11 && a <= 14 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many;
+};
+/**
  * A list as one sentence says it, in both languages: "A, B and C", "A وB وC". `things`: the items are common nouns
  * (documents, goods, acts), so each after the first starts in lower case ("Commercial invoice, bill of lading", never
  * "…, Bill of lading": run K3's e-mails, 10 November); a company's or a person's name keeps its capital (leave
  * `things` off). `and: false`: a bare list, "A, B, C" ("A، B، C"). Every list a sentence or a line holds is built here:
  * server/scripts/check-facts.mjs counts the ones joined by hand, which may only fall.
  */
-export function listBi(xs: { en: string; ar: string }[], o: ListHow = {}): { en: string; ar: string } {
-  return { en: listIn(xs.map((x) => x.en), "en", o), ar: listIn(xs.map((x) => x.ar), "ar", o) };
+export function listBi(xs: { en: string; ar: string; ru?: string }[], o: ListHow = {}): { en: string; ar: string; ru: string } {
+  return { en: listIn(xs.map((x) => x.en), "en", o), ar: listIn(xs.map((x) => x.ar), "ar", o), ru: listIn(xs.map((x) => x.ru ?? x.en), "ru", o) };
 }
 type ListHow = { things?: boolean; and?: boolean; or?: boolean; serial?: boolean };
 /**
@@ -190,11 +211,13 @@ type ListHow = { things?: boolean; and?: boolean; or?: boolean; serial?: boolean
  * `serial`: a comma before the last too, where the items hold lists of their own ("A and B, C, and D"; "…، وD").
  * `and: false` also lists the parts of one value (container numbers, tariff codes, file numbers): "A, B, C".
  */
-export function listIn(xs: readonly unknown[], lang: "en" | "ar", o: ListHow = {}): string {
+export function listIn(xs: readonly unknown[], lang: Lang, o: ListHow = {}): string {
   // (each part as a join writes it: a number as its digits, nothing for a missing one)
-  const ys = xs.map((x, i) => { const y = x === undefined || x === null ? "" : String(x); return i && lang === "en" && o.things ? lowerFirst(y) : y; });
+  const ys = xs.map((x, i) => { const y = x === undefined || x === null ? "" : String(x); return i && o.things ? (lang === "en" ? lowerFirst(y) : lang === "ru" ? lowerFirstRu(y) : y) : y; });
   if (o.and === false) return ys.join(lang === "ar" ? "، " : ", ");
   if (lang === "ar") return o.or ? ys.join(" أو ") : o.serial ? ys.join("، و") : ys.join(" و");
+  // (Russian puts no comma before its "и" or "или"; items that hold lists of their own are set apart by ";")
+  if (lang === "ru") return ys.length < 2 ? ys.join("") : `${ys.slice(0, -1).join(o.serial ? "; " : ", ")} ${o.or ? "или" : "и"} ${ys[ys.length - 1]}`;
   return ys.length < 2 ? ys.join("") : `${ys.slice(0, -1).join(", ")}${o.serial ? "," : ""} ${o.or ? "or" : "and"} ${ys[ys.length - 1]}`;
 }
 /** A name as written, without the full stop it may end on (a tariff description), to put before a colon or a comma. */
@@ -220,8 +243,10 @@ export const termsIn = (terms: string, lang: Lang) => {
 };
 const UNIT_AR: Record<string, string> = { pcs: "قطعة", pieces: "قطعة", piece: "قطعة", bags: "كيس", bag: "كيس", ctn: "كرتونة", cartons: "كرتونة", carton: "كرتونة", boxes: "صندوق", box: "صندوق",
   pallets: "منصة", pallet: "منصة", sets: "طقم", m: "م", t: "طن", kg: "كغ" };
+const UNIT_RU: Record<string, string> = { pcs: "шт.", pieces: "шт.", piece: "шт.", bags: "меш.", bag: "меш.", ctn: "кор.", cartons: "кор.", carton: "кор.", boxes: "ящ.", box: "ящ.",
+  pallets: "палл.", pallet: "палл.", sets: "компл.", m: "м", t: "т", kg: "кг" };
 /** A unit of quantity in the reader's language; the supplier's own documents keep theirs. */
-export const unitIn = (unit: string, lang: Lang) => (lang === "ar" ? UNIT_AR[unit] ?? UNIT_AR[unit.toLowerCase()] ?? unit : unit);
+export const unitIn = (unit: string, lang: Lang) => (lang === "ar" ? UNIT_AR[unit] ?? UNIT_AR[unit.toLowerCase()] ?? unit : lang === "ru" ? UNIT_RU[unit] ?? UNIT_RU[unit.toLowerCase()] ?? unit : unit);
 /** A weight in kilograms, its number already formatted, in the reader's language: never a hand-written "kg" on a screen
  * (server/scripts/check-wording.mjs; manual run M36). */
 export const kgIn = (n: string, lang: Lang) => `${n} ${unitIn("kg", lang)}`;

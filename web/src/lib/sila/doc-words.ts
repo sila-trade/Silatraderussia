@@ -1,5 +1,5 @@
 import { CHECK } from "./engine";
-import { type Bi, upperFirst } from "../i18n";
+import { type Bi, upperFirst, ruOf } from "../i18n";
 import { fmtAmount, fmtDate, fmtNum, fmtPrice } from "../format";
 import { docOn, readField } from "./catalog";
 import { fragment, msg, renderBi } from "./msg";
@@ -12,7 +12,7 @@ import { amendmentOf, amendmentState, cancelAccepted, cancelAnswer, cancelOutcom
 // what Sila waits for its sender to confirm, and its figures, as functions of the document (the owner, 5 November: every
 // sentence about a file is a function in the core, the screens lay it out).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** A document's version as the trade says it: "v2" in English, "الإصدار 2" in Arabic, never Latin "v2" inside Arabic
  * (manual run 5, M76: the declaration sheet's Arabic named its source "الفاتورة v2"). */
@@ -29,7 +29,7 @@ export const sentByWords = (st: Pick<State, "orgs">, d: Pick<Doc, "submittedBy">
 /** A document's details beside it (paper.tsx DocModal), and its signature at the foot of the page. `elsewhere`: an eBL that
  * came from another platform, its issuer signed there. */
 export function docDetailsWords(st: Pick<State, "orgs" | "docs" | "people">, doc: Doc, elsewhere = false) {
-  const from = st.orgs[doc.submittedBy]?.short ?? b("", ""), issuer = (doc.addedFor && st.orgs[doc.addedFor]?.short) || b("its issuer", "مُصدره");
+  const from = st.orgs[doc.submittedBy]?.short ?? b("", ""), issuer = (doc.addedFor && st.orgs[doc.addedFor]?.short) || b("its issuer", "مُصدره", "его эмитент");
   const prev = previousVersion(st, doc), low = doc.lowConfidence, person = st.people[doc.person];
   // (a contact known only by its e-mail is named by the name it signs with: until then, its company)
   const signer = person && !person.unnamed ? person.name : st.orgs[doc.submittedBy]?.name ?? person?.name ?? b("—", "—");
@@ -38,8 +38,8 @@ export function docDetailsWords(st: Pick<State, "orgs" | "docs" | "people">, doc
     // a file's copy of a broker's appointment signed before Sila recorded who signed it (8 November): the importer signed it
     signedFor: doc.type === "MANDATE" && !person ? st.orgs[doc.issuer]?.name : undefined,
     arrived: doc.addedFor ? renderBi(msg("docWords.docDetailsWords.2", { issuer: { text: issuer }, from: { text: from } }))
-      : isEbl(doc) ? (eblOf(doc)!.steps[0]?.kind === "issued" ? b("Issued in Sila by the carrier, as an eBL", "أصدره الناقل في صلة سندَ شحن إلكترونياً") : renderBi(msg("docWords.docDetailsWords.3", { platform: { text: eblOf(doc)!.platform } })))
-      : doc.source === "papers" ? b("From company papers", "من أوراق الشركة") : doc.source === "link" ? b("Request link (sender not yet a member)", "رابط طلب (المرسل ليس عضواً بعد)") : b("Inside Sila, from a verified account", "داخل صلة من حساب موثّق"),
+      : isEbl(doc) ? (eblOf(doc)!.steps[0]?.kind === "issued" ? b("Issued in Sila by the carrier, as an eBL", "أصدره الناقل في صلة سندَ شحن إلكترونياً", "Выдан в Sila перевозчиком как электронный коносамент") : renderBi(msg("docWords.docDetailsWords.3", { platform: { text: eblOf(doc)!.platform } })))
+      : doc.source === "papers" ? b("From company papers", "من أوراق الشركة", "Из документов компании") : doc.source === "link" ? b("Request link (sender not yet a member)", "رابط طلب (المرسل ليس عضواً بعد)", "Ссылка-запрос (отправитель еще не участник)") : b("Inside Sila, from a verified account", "داخل صلة من حساب موثّق", "Внутри Sila, с проверенной учетной записи"),
     version: prev ? renderBi(msg("doc.versionReplaces", { n: { code: String(doc.version) }, was: { code: String(prev.version) } })) : versionWords(doc.version),
     // only the sender confirms or corrects what Sila read with low confidence (research/21_AI_SCOPE.md)
     waiting: low ? renderBi(msg("docWords.docDetailsWords.4", { from: { text: from }, field: { text: readField(low.field) }, read: { code: `${low.read}` }, confidence: { code: `${low.confidence}` } })) : undefined,
@@ -49,7 +49,7 @@ export function docDetailsWords(st: Pick<State, "orgs" | "docs" | "people">, doc
 
 /** A packing list's figures, each kept whole on a line: packages, net and gross weight. */
 export const weightsWords = (pk: number, net: number, gross: number): Bi[] => [
-  b(`${fmtNum(pk, "en")} packages`, `الطرود ${fmtNum(pk, "ar")}`), b(`net ${fmtNum(net, "en")} kg`, `الصافي ${fmtNum(net, "ar")} كغ`), b(`gross ${fmtNum(gross, "en")} kg`, `القائم ${fmtNum(gross, "ar")} كغ`)];
+  b(`${fmtNum(pk, "en")} packages`, `الطرود ${fmtNum(pk, "ar")}`, `мест: ${fmtNum(pk, "ru")}`), b(`net ${fmtNum(net, "en")} kg`, `الصافي ${fmtNum(net, "ar")} كغ`, `нетто ${fmtNum(net, "ru")} кг`), b(`gross ${fmtNum(gross, "en")} kg`, `القائم ${fmtNum(gross, "ar")} كغ`, `брутто ${fmtNum(gross, "ru")} кг`)];
 /** What an appointment of a broker is for: one shipment, or every shipment until a day. */
 export const mandateForWords = (doc: Pick<Doc, "shipment" | "validUntil">): Bi | undefined => (doc.shipment ? renderBi(msg("docWords.mandateForWords.1", { shipment: { code: `${doc.shipment}` } })) : doc.validUntil ? renderBi(msg("docWords.mandateForWords.2", { validUntil: { date: doc.validUntil } })) : undefined);
 /** A certificate of origin's line: the origin it certifies. */
@@ -162,8 +162,8 @@ export function wrongTitleWords(s: (Pick<Shipment, "mode" | "billKind"> & { paym
  * invoice is the supplier's proforma (Y8, 8 Nov: it said "the commercial invoice", which such a file never has).
  */
 export const packingAskedWords = (s: { payment?: Shipment["payment"] }): Bi => s.payment === "ncv"
-  ? b("Asked only if the proforma invoice doesn't give each line's packages and weights, and the shipping marks", "تُطلب فقط إذا لم تذكر الفاتورة المبدئية طرود كل بند ووزنه، وعلامات الشحن")
-  : b("Asked only if the commercial invoice doesn't give each line's packages and weights, and the shipping marks", "تُطلب فقط إذا لم تذكر الفاتورة التجارية طرود كل بند ووزنه، وعلامات الشحن");
+  ? b("Asked only if the proforma invoice doesn't give each line's packages and weights, and the shipping marks", "تُطلب فقط إذا لم تذكر الفاتورة المبدئية طرود كل بند ووزنه، وعلامات الشحن", "Запрашивается, только если в проформе-инвойсе не указаны места и вес по каждой строке и маркировка")
+  : b("Asked only if the commercial invoice doesn't give each line's packages and weights, and the shipping marks", "تُطلب فقط إذا لم تذكر الفاتورة التجارية طرود كل بند ووزنه، وعلامات الشحن", "Запрашивается, только если в коммерческом инвойсе не указаны места и вес по каждой строке и маркировка");
 
 /** An invoice's prices that differ from its proforma's (engine.ts proformaCheck), said to the supplier that sent both. */
 export const proformaDiffWords = (c: Check, fix = true): Bi => renderBi(msg("docWords.proformaDiffWords.1", { detail: { text: c.detail, noun: true }, fix: { key: fix ? "yes" : "no" } }));
@@ -190,7 +190,7 @@ export function ownWarnings(s: Pick<Shipment, "checks" | "checklist">, it: Pick<
   // (what to do if one is a mistake is said once, after the last: under each it read twice on one row; manual run E1)
   return found.map((c, i) => ({ c, fix: fix && i === found.length - 1 }))
     .map(({ c, fix }) => c.key === CHECK.proforma ? proformaDiffWords(c, fix)
-      : fix ? b(`${upperFirst(c.detail.en.trim().replace(/\.$/, ""))}. If it's a mistake, send a corrected version`, `${c.detail.ar.trim().replace(/\.$/, "")}. إن كان ذلك خطأ، أرسلوا نسخة مصححة`)
+      : fix ? b(`${upperFirst(c.detail.en.trim().replace(/\.$/, ""))}. If it's a mistake, send a corrected version`, `${c.detail.ar.trim().replace(/\.$/, "")}. إن كان ذلك خطأ، أرسلوا نسخة مصححة`, `${upperFirst(ruOf(c.detail).trim().replace(/\.$/, ""))}. Если это ошибка, отправьте исправленную версию`)
       : b(upperFirst(c.detail.en.trim().replace(/\.$/, "")), c.detail.ar.trim().replace(/\.$/, "")));
 }
 
@@ -199,6 +199,6 @@ export function ownWarnings(s: Pick<Shipment, "checks" | "checklist">, it: Pick<
  * party sends any document): the answer uploads it, adds it to the file, and sends it with the answer.
  */
 export const uploadForAnswerWords = {
-  button: b("Upload a document", "ارفعوا مستنداً"),
-  hint: b("It is added to the file and sent with your answer.", "يُضاف إلى الملف ويُرسل مع إجابتكم."),
+  button: b("Upload a document", "ارفعوا مستنداً", "Загрузить документ"),
+  hint: b("It is added to the file and sent with your answer.", "يُضاف إلى الملف ويُرسل مع إجابتكم.", "Он добавляется в досье и отправляется вместе с вашим ответом."),
 };

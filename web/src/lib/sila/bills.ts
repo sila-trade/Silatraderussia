@@ -1,5 +1,5 @@
 import { msg, renderBi, fragment } from "./msg";
-import { type Bi, owns } from "../i18n";
+import { type Bi, owns, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 import { docsWithBank } from "./bank";
 import { agentOf, billsOut, originalsHandedIn, paperBills } from "./engine";
@@ -10,7 +10,7 @@ import type { BankSet, Doc, Shipment, State } from "./types";
 // each, that every screen, form, notice and check reads. The run of 5 November found the two told seven ways, each from
 // its own reading of the file, and four of them wrong at some point (RUN-PLAN D185–D188).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /**
  * Where a paper bill's originals are. Through the banks: with the seller still, on their way to the importer's bank,
@@ -70,39 +70,39 @@ export function doAgainstWords(st: Pick<State, "orgs" | "docs"> & { bankSets?: B
   const r = readerOf(s, org), collector = s.broker ?? s.importer;
   if (r === "importer" && collector !== s.importer && at === "importer") {
     // (`named`: the company the line's heading already names, said "it" here)
-    const c = named === collector ? b("it", "إليه") : nameOf(st, collector, b("your broker", "مخلّصكم"));
-    return named === collector ? b("Give it an original bill of lading endorsed by you: the delivery order is issued against it.", "أعطوه أصل سند شحن مظهّراً منكم، إذ يُصدَر إذن التسليم مقابله.")
-      : b(`Give ${c.en} an original bill of lading endorsed by you: the delivery order is issued against it.`, `أعطوا ${c.ar} أصل سند شحن مظهّراً منكم، إذ يُصدَر إذن التسليم مقابله.`);
+    const c = named === collector ? b("it", "إليه", "ему") : nameOf(st, collector, b("your broker", "مخلّصكم", "ваш таможенный представитель"));
+    return named === collector ? b("Give it an original bill of lading endorsed by you: the delivery order is issued against it.", "أعطوه أصل سند شحن مظهّراً منكم، إذ يُصدَر إذن التسليم مقابله.", "Передайте ему оригинал коносамента с вашим индоссаментом: под него выпускается деливери-ордер.")
+      : b(`Give ${c.en} an original bill of lading endorsed by you: the delivery order is issued against it.`, `أعطوا ${c.ar} أصل سند شحن مظهّراً منكم، إذ يُصدَر إذن التسليم مقابله.`, `Передайте ${ruOf(c)} оригинал коносамента с вашим индоссаментом: под него выпускается деливери-ордер.`);
   }
   // (who issues it is the card's own title, by the name the file gives that agent: never renamed "the shipping agent"
   // here; and the importer that endorses the bill and holds the originals is named once, hosted run n3114, D500)
-  const imp = r === "importer" ? b("you", "منكم") : nameOf(st, s.importer, b("the importer", "المستورد"));
+  const imp = r === "importer" ? b("you", "منكم", "вами") : nameOf(st, s.importer, b("the importer", "المستورد", "импортер"));
   if (at === "importer" && r !== "importer") return renderBi(msg("bills.doAgainstWords.2", { doc: { docType: "BL" }, imp: { text: imp } }));
   return b(`It is issued against an original bill of lading endorsed by ${imp.en}, and ${line.en}.`,
-    `يُصدَر مقابل أصل سند شحن مظهّر ${r === "importer" ? imp.ar : `من ${imp.ar}`}، و${line.ar}.`);
+    `يُصدَر مقابل أصل سند شحن مظهّر ${r === "importer" ? imp.ar : `من ${imp.ar}`}، و${line.ar}.`, `Он выпускается под оригинал коносамента с индоссаментом ${ruOf(imp)}, и ${ruOf(line)}.`);
 }
 
 /** Where the originals are, as `org` reads it: a sentence's middle ("the original bills of lading are with your bank"). */
 export function originalsLine(st: Pick<State, "orgs" | "docs"> & { bankSets?: BankSet[] }, s: Shipment, org: string): Bi | undefined {
   const at = originalsAt(st, s);
   if (!at) return undefined;
-  const r = readerOf(s, org), imp = nameOf(st, s.importer, b("the importer", "المستورد"));
+  const r = readerOf(s, org), imp = nameOf(st, s.importer, b("the importer", "المستورد", "импортер"));
   // (the file's bill by its own name: a charter party bill of lading on a bulk file, never "bill of lading" alone)
   const bill = billOn(s), bills = { en: bill.en.replace(/bill of lading$/, "bills of lading") };
   // (the importer reads "your bank"; another party, the importer's bank by name where its view keeps it)
-  const bank = r === "importer" ? b("your bank", "بنككم") : nameOf(st, s.bank, fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } })));
-  const to = r === "importer" ? b("you", "إليكم") : imp;
+  const bank = r === "importer" ? b("your bank", "بنككم", "ваш банк") : nameOf(st, s.bank, fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } })));
+  const to = r === "importer" ? b("you", "إليكم", "вам") : imp;
   const agent = nameOf(st, s.agent, agentOf(st, s));
   switch (at) {
-    case "seller": return r === "bank" ? b(`the original ${bills.en} haven't been sent to you yet`, `لم تُرسل إليكم أصول ${bill.ar} بعد`) : b(`the original ${bills.en} haven't been sent to ${bank.en} yet`, `لم تُرسل أصول ${bill.ar} إلى ${bank.ar} بعد`);
-    case "toBank": return r === "bank" ? b(`the original ${bills.en} are on their way to you`, `أصول ${bill.ar} في طريقها إليكم`) : b(`the original ${bills.en} are on their way to ${bank.en}`, `أصول ${bill.ar} في طريقها إلى ${bank.ar}`);
-    case "bank": return r === "bank" ? b(`the original ${bills.en} are with you`, `أصول ${bill.ar} لديكم`) : b(`the original ${bills.en} are with ${bank.en}`, `أصول ${bill.ar} لدى ${bank.ar}`);
-    case "viaBank": return b(`the original ${bills.en} come through ${bank.en}`, `تأتي أصول ${bill.ar} عبر ${bank.ar}`);
+    case "seller": return r === "bank" ? b(`the original ${bills.en} haven't been sent to you yet`, `لم تُرسل إليكم أصول ${bill.ar} بعد`, `оригиналы (${ruOf(bills)}) вам еще не отправлены`) : b(`the original ${bills.en} haven't been sent to ${bank.en} yet`, `لم تُرسل أصول ${bill.ar} إلى ${bank.ar} بعد`, `оригиналы (${ruOf(bills)}) еще не отправлены в ${ruOf(bank)}`);
+    case "toBank": return r === "bank" ? b(`the original ${bills.en} are on their way to you`, `أصول ${bill.ar} في طريقها إليكم`, `оригиналы (${ruOf(bills)}) направляются к вам`) : b(`the original ${bills.en} are on their way to ${bank.en}`, `أصول ${bill.ar} في طريقها إلى ${bank.ar}`, `оригиналы (${ruOf(bills)}) направляются в ${ruOf(bank)}`);
+    case "bank": return r === "bank" ? b(`the original ${bills.en} are with you`, `أصول ${bill.ar} لديكم`, `оригиналы (${ruOf(bills)}) у вас`) : b(`the original ${bills.en} are with ${bank.en}`, `أصول ${bill.ar} لدى ${bank.ar}`, `оригиналы (${ruOf(bills)}) в ${ruOf(bank)}`);
+    case "viaBank": return b(`the original ${bills.en} come through ${bank.en}`, `تأتي أصول ${bill.ar} عبر ${bank.ar}`, `оригиналы (${ruOf(bills)}) идут через ${ruOf(bank)}`);
     // (on their way once whoever holds them records sending them; before that they are to come: the agent and the
     // importer read "on their way" while the supplier's own page still said "Send the originals", audit of 15 November)
     case "toImporter": return s.originalsSent ? b(`the original ${bills.en} are on their way to ${to.en}`, r === "importer" ? `أصول ${bill.ar} في طريقها إليكم` : `أصول ${bill.ar} في طريقها إلى ${imp.ar}`)
       : b(`the original ${bills.en} come to ${to.en} by courier`, r === "importer" ? `تصلكم أصول ${bill.ar} بالبريد السريع` : `تصل أصول ${bill.ar} إلى ${imp.ar} بالبريد السريع`);
-    case "importer": return r === "importer" ? b(`you have the original ${bills.en}`, `أصول ${bill.ar} لديكم`) : b(`${imp.en} has the original ${bills.en}`, `أصول ${bill.ar} لدى ${imp.ar}`);
+    case "importer": return r === "importer" ? b(`you have the original ${bills.en}`, `أصول ${bill.ar} لديكم`, `у вас оригиналы (${ruOf(bills)})`) : b(`${imp.en} has the original ${bills.en}`, `أصول ${bill.ar} لدى ${imp.ar}`, `оригиналы (${ruOf(bills)}) у ${ruOf(imp)}`);
     case "agent": return r === "agent" ? fragment(msg("bills.originalsLine.2", { bill: { text: bill } })) : fragment(msg("bills.originalsLine.3", { bill: { text: bill }, agent: { text: agent } }));
   }
 }
@@ -111,18 +111,18 @@ export function originalsLine(st: Pick<State, "orgs" | "docs"> & { bankSets?: Ba
 export function originalsWhere(st: Pick<State, "orgs" | "docs"> & { bankSets?: BankSet[] }, s: Shipment, org: string): Bi | undefined {
   const at = originalsAt(st, s);
   if (!at) return undefined;
-  const r = readerOf(s, org), imp = nameOf(st, s.importer, b("the importer", "المستورد"));
-  const bank = r === "importer" ? b("your bank", "بنككم") : nameOf(st, s.bank, b("the bank", "البنك"));
+  const r = readerOf(s, org), imp = nameOf(st, s.importer, b("the importer", "المستورد", "импортер"));
+  const bank = r === "importer" ? b("your bank", "بنككم", "ваш банк") : nameOf(st, s.bank, b("the bank", "البنك", "банк"));
   const agent = nameOf(st, s.agent, agentOf(st, s));
   switch (at) {
-    case "seller": return b("Not sent to the bank yet", "لم تُرسل إلى البنك بعد");
-    case "toBank": return r === "bank" ? b("On their way to you", "في طريقها إليكم") : renderBi(msg("bills.originalsWhere.1", { bank: { text: bank } }));
-    case "bank": return r === "bank" ? b("With you", "لديكم") : renderBi(msg("bills.originalsWhere.2", { bank: { text: bank } }));
-    case "viaBank": return b("Through the banks", "عبر البنوك");
-    case "toImporter": return s.originalsSent ? (r === "importer" ? b("On their way to you", "في طريقها إليكم") : renderBi(msg("bills.originalsWhere.1", { bank: { text: imp } })))
-      : r === "importer" ? b("Coming to you by courier", "تصلكم بالبريد السريع") : renderBi(msg("bills.originalsWhere.4", { imp: { text: imp } }));
-    case "importer": return r === "importer" ? b("With you", "لديكم") : renderBi(msg("bills.originalsWhere.2", { bank: { text: imp } }));
-    case "agent": return r === "agent" ? b("One handed in to you", "سُلّم إليكم أصل منها") : renderBi(msg("bills.originalsWhere.6", { agent: { text: agent } }));
+    case "seller": return b("Not sent to the bank yet", "لم تُرسل إلى البنك بعد", "В банк еще не отправлены");
+    case "toBank": return r === "bank" ? b("On their way to you", "في طريقها إليكم", "Направляются к вам") : renderBi(msg("bills.originalsWhere.1", { bank: { text: bank } }));
+    case "bank": return r === "bank" ? b("With you", "لديكم", "У вас") : renderBi(msg("bills.originalsWhere.2", { bank: { text: bank } }));
+    case "viaBank": return b("Through the banks", "عبر البنوك", "Через банки");
+    case "toImporter": return s.originalsSent ? (r === "importer" ? b("On their way to you", "في طريقها إليكم", "Направляются к вам") : renderBi(msg("bills.originalsWhere.1", { bank: { text: imp } })))
+      : r === "importer" ? b("Coming to you by courier", "تصلكم بالبريد السريع", "Идут к вам курьером") : renderBi(msg("bills.originalsWhere.4", { imp: { text: imp } }));
+    case "importer": return r === "importer" ? b("With you", "لديكم", "У вас") : renderBi(msg("bills.originalsWhere.2", { bank: { text: imp } }));
+    case "agent": return r === "agent" ? b("One handed in to you", "سُلّم إليكم أصل منها", "Один сдан вам") : renderBi(msg("bills.originalsWhere.6", { agent: { text: agent } }));
   }
 }
 
@@ -147,8 +147,8 @@ export function guaranteeLine(st: Pick<State, "orgs" | "docs">, s: Shipment, org
   const g = s.guarantee, stage = guaranteeStage(s);
   if (!g || !stage) return undefined;
   const bill = billOn(s);
-  const r = readerOf(s, org), imp = nameOf(st, s.importer, b("the importer", "المستورد"));
-  const bank = r === "importer" ? (g.bank ? nameOf(st, g.bank, b("your bank", "بنككم")) : b("your bank", "بنككم")) : nameOf(st, g.bank, fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } })));
+  const r = readerOf(s, org), imp = nameOf(st, s.importer, b("the importer", "المستورد", "импортер"));
+  const bank = r === "importer" ? (g.bank ? nameOf(st, g.bank, b("your bank", "بنككم", "ваш банк")) : b("your bank", "بنككم", "ваш банк")) : nameOf(st, g.bank, fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } })));
   const agent = nameOf(st, s.agent, agentOf(st, s));
   const on = { en: fmtDate(g.on, "en"), ar: fmtDate(g.on, "ar") };
   const dated = (at: string) => ({ en: fmtDate(at, "en"), ar: fmtDate(at, "ar") });
@@ -178,8 +178,8 @@ export function guaranteeLine(st: Pick<State, "orgs" | "docs">, s: Shipment, org
     return r === "bank" ? fragment(msg("bills.guaranteeLine.11", { doc: { docType: "DO" }, agent: { text: agent }, ref: { code: `${g.ref}` }, on: { text: on }, bill: { text: bill } }))
       : r === "agent" ? renderBi(msg("bills.guaranteeLine.12", { doc: { docType: "DO" }, bank: { text: bank, owns: true }, ref: { code: `${g.ref}` }, on: { text: on }, bill: { text: bill } }))
       : fragment(msg("bills.guaranteeLine.13", { doc: { docType: "DO" }, agent: { text: agent }, bank: { text: bank, owns: true }, ref: { code: `${g.ref}` }, on: { text: on }, bill: { text: bill } }));
-  return r === "bank" ? b(`Your shipping guarantee ${g.ref} of ${on.en} stands in for an original ${bill.en}: ${agent.en} issues the delivery order against it.`, `يقوم ضمانكم الملاحي ${g.ref} المؤرخ ${on.ar} مقام أصل سند الشحن: ويصدر ${agent.ar} إذن التسليم مقابله.`)
-    : r === "agent" ? b(`${owns(bank.en)} shipping guarantee ${g.ref} of ${on.en} stands in for an original ${bill.en}.`, `يقوم الضمان الملاحي ${g.ref} من ${bank.ar} المؤرخ ${on.ar} مقام أصل سند الشحن.`)
+  return r === "bank" ? b(`Your shipping guarantee ${g.ref} of ${on.en} stands in for an original ${bill.en}: ${agent.en} issues the delivery order against it.`, `يقوم ضمانكم الملاحي ${g.ref} المؤرخ ${on.ar} مقام أصل سند الشحن: ويصدر ${agent.ar} إذن التسليم مقابله.`, `Ваша гарантия на выдачу груза ${g.ref} от ${ruOf(on)} заменяет оригинал (${ruOf(bill)}): ${ruOf(agent)} выпускает под нее деливери-ордер.`)
+    : r === "agent" ? b(`${owns(bank.en)} shipping guarantee ${g.ref} of ${on.en} stands in for an original ${bill.en}.`, `يقوم الضمان الملاحي ${g.ref} من ${bank.ar} المؤرخ ${on.ar} مقام أصل سند الشحن.`, `Гарантия ${ruOf(bank)} на выдачу груза ${g.ref} от ${ruOf(on)} заменяет оригинал (${ruOf(bill)}).`)
     : fragment(msg("bills.guaranteeLine.14", { doc: { docType: "DO" }, agent: { text: agent }, bank: { text: bank, owns: true }, ref: { code: `${g.ref}` }, on: { text: on }, bill: { text: bill } }));
 }
 

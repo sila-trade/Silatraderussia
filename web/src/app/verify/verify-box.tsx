@@ -23,7 +23,7 @@ async function sha256(file: File) {
 export function VerifyBox({ initial = "" }: { initial?: string }) {
   const st = useSila();
   const { L, lang } = useT();
-  const tx = (en: string, ar: string) => (lang === "ar" ? ar : en), say = (w: { en: string; ar: string }) => tx(w.en, w.ar);
+  const tx = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en), say = (w: { en: string; ar: string; ru?: string }) => tx(w.en, w.ar, w.ru);
   const [q, setQ] = useState(initial);
   const [phase, setPhase] = useState<"idle" | "checking" | "done">(initial ? "checking" : "idle");
   const [hit, setHit] = useState<Doc | null>(null);
@@ -130,7 +130,7 @@ export function VerifyBox({ initial = "" }: { initial?: string }) {
 function SetResult({ set }: { set: BankSet }) {
   const st = useSila();
   const { L, lang } = useT();
-  const tx = (en: string, ar: string) => (lang === "ar" ? ar : en), say = (w: { en: string; ar: string }) => tx(w.en, w.ar);
+  const tx = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en), say = (w: { en: string; ar: string; ru?: string }) => tx(w.en, w.ar, w.ru);
   const all = Object.values(st.docs);
   const docs = set.docs.map((id) => st.docs[id]).filter(Boolean);
   const replaced = docs.filter((d) => replacedIn(all, d.id)).length;

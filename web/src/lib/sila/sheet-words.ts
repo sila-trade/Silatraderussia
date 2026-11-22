@@ -22,7 +22,7 @@ import { bankHoldOf, holdingBank, holdReleased } from "./money";
 // 5 November: every sentence about a file is a function in the core, the screens lay it out). The walks call it for every
 // document at every step (server/test/journeys.test.ts).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 export type SheetStepState = "done" | "now" | "next" | "problem";
 
 /**
@@ -35,7 +35,7 @@ export function issueDeliveryWords(st: Pick<State, "orgs" | "docs">, s: Shipment
   const hold = bankHoldOf(s), r = holdReleased(s), bank = hold ? st.orgs[holdingBank(s)!]?.short : undefined;
   if (s.mode !== "sea" && hold && r && bank) {
     // (to the importer the step's title names: "the importer" here, never its name again; manual runs M1-M11)
-    const to = r.to ? partyNamed(st, r.to) : b("the importer", "المستورد"), ref = r.ref ? ` (${r.ref})` : "";
+    const to = r.to ? partyNamed(st, r.to) : b("the importer", "المستورد", "импортер"), ref = r.ref ? ` (${r.ref})` : "";
     return fragment(msg("sheetWords.issueDeliveryWords.1", { bank: { text: bank }, to: { text: to }, at: { date: r.at }, ref: { code: `${ref}` } }));
   }
   const against = deliveredAgainst(s, st, true);
@@ -44,15 +44,15 @@ export function issueDeliveryWords(st: Pick<State, "orgs" | "docs">, s: Shipment
 
 export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, now: number) {
   const org = a.org, mine = it.owner === org, isImporter = org === s.importer, brokerIsMe = s.broker === org;
-  const ownerName = mine ? b("You", "أنتم") : st.orgs[it.owner]?.short ?? b("", "");
+  const ownerName = mine ? b("You", "أنتم", "Вы") : st.orgs[it.owner]?.short ?? b("", "");
   const later = notYet(st, s, it, now), open = isOpen(it), from = availableFrom(it, s);
   // made from another document that isn't in yet (the KUCAS certificate from the inspection report), or an agency's
   // release that follows the declaration
   const after = later && (waitsFor(it, s) || !from || !isLater(it, s, now)) ? laterWords(it, s, st, true) : undefined;
   const doc = rowDoc(st, it);
   const day = (iso: string | undefined) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"));
-  const brokerName = st.orgs[s.broker ?? ""]?.short ?? b("the broker", "المخلّص");
-  const sup = st.orgs[s.exporter]?.short ?? b("the supplier", "المورد"), impName0 = st.orgs[s.importer]?.short ?? b("the importer", "المستورد");
+  const brokerName = st.orgs[s.broker ?? ""]?.short ?? b("the broker", "المخلّص", "таможенный представитель");
+  const sup = st.orgs[s.exporter]?.short ?? b("the supplier", "المورد", "поставщик"), impName0 = st.orgs[s.importer]?.short ?? b("the importer", "المستورد", "импортер");
 
   // how whoever owes it gets it, before it reaches the file: as "you" (the reader owes it) and as a third person
   const group = originGroup(s.origin.country);
@@ -144,8 +144,8 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
   // shipment the importer gives that broker, who accepts each (the owner, 7 November)
   const appoint = it.type === "MANDATE" ? appointStage(st, s) : undefined;
   const named = s.broker ?? brokerAwaited(s);
-  const bName = st.orgs[named ?? ""]?.short ?? b("the broker", "المخلّص");
-  const impName = st.orgs[s.importer]?.short ?? b("the importer", "المستورد");
+  const bName = st.orgs[named ?? ""]?.short ?? b("the broker", "المخلّص", "таможенный представитель");
+  const impName = st.orgs[s.importer]?.short ?? b("the importer", "المستورد", "импортер");
   const mandate = named ? st.mandates.find((m) => m.importer === s.importer && m.broker === named && m.state !== "ended") : undefined;
   // signed: the copy on the file is dated as the appointment was; one asked and not answered yet, as it was signed
   const signedOn = doc?.date ?? (mandate?.state === "active" || mandate?.state === "requested" ? mandate.signed?.at ?? mandate.from : undefined);
@@ -186,7 +186,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
   ];
 
   // the deadline, once the file's dates give it one
-  const by = dueOf(it) ? { en: ` by ${day(dueOf(it)).en}`, ar: ` بحلول ${day(dueOf(it)).ar}` } : { en: "", ar: "" };
+  const by = dueOf(it) ? { en: ` by ${day(dueOf(it)).en}`, ar: ` بحلول ${day(dueOf(it)).ar}` } : { en: "", ar: "", ru: "" };
   const youDo = { en: `${how.you.en}${submit.you.replace(" here", "")}`, ar: `${how.you.ar}${submit.youAr.replace(" هنا", "")}` };
   // what happens now, for the person reading; closed, only when it came (or what's left to confirm)
   const fem = arFem(it.label.ar), sent = fem ? "أُرسلت" : "أُرسل";

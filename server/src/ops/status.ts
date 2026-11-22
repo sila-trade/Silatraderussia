@@ -30,7 +30,7 @@ const minsAr = (m: number | null) => (m === null ? "لم يحدث بعد" : m < 
  * plenary (February, June, October), about four months apart, and HM Treasury republishes them within days: lists older
  * than that and a fortnight are behind a plenary; a daily read that hasn't succeeded for three days is stuck.
  */
-export function countryRiskCheck(lists: { asOf: string; source: { en: string; ar: string } }, readAt: string | undefined, reading: boolean, now = Date.now(), upSeconds = process.uptime()): Check {
+export function countryRiskCheck(lists: { asOf: string; source: { en: string; ar: string; ru?: string } }, readAt: string | undefined, reading: boolean, now = Date.now(), upSeconds = process.uptime()): Check {
   const age = Math.floor((now - Date.parse(`${lists.asOf}T00:00:00Z`)) / 86_400_000), behind = age > 140;
   const since = readAt ? Math.round((now - Date.parse(readAt)) / 60_000) : null;
   const stuck = reading && (since === null ? upSeconds > 3600 : since > 3 * 1440);

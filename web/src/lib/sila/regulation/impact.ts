@@ -15,7 +15,7 @@ import { isCancelled } from "../stage";
 // those codes, the requirements that fire on them, and the open files whose goods fall under them (from those
 // countries, where it names any). The reviewer decides what the text means and publishes it with the body's reference.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** Goods circulars name by word, each with the tariff codes the word stands for. */
 const GOODS_WORDS: { name: Bi; en: string[]; ar: string[]; codes: string[] }[] = [
@@ -27,7 +27,7 @@ const GOODS_WORDS: { name: Bi; en: string[]; ar: string[]; codes: string[] }[] =
   { name: b("Fish and seafood", "الأسماك والمأكولات البحرية"), en: ["fish", "seafood", "shrimp", "prawns", "shellfish"], ar: ["الأسماك", "أسماك", "السمك", "الروبيان", "المأكولات البحرية"], codes: ["03", "1604", "1605"] },
   { name: b("Milk and dairy products", "الحليب ومنتجات الألبان"), en: ["milk", "dairy"], ar: ["الألبان", "ألبان", "الحليب", "حليب"], codes: ["0401", "0402", "0403", "0404", "0405", "0406"] },
   { name: b("Fruit and vegetables", "الفواكه والخضروات"), en: ["fruit", "fruits", "vegetables"], ar: ["الفواكه", "فواكه", "الفاكهة", "الخضروات", "خضروات", "الخضار", "خضار"], codes: ["07", "08"] },
-  { name: b("Live animals", "الحيوانات الحية"), en: ["live animals", "livestock"], ar: ["الحيوانات الحية", "المواشي", "مواشي"], codes: ["01"] },
+  { name: b("Live animals", "الحيوانات الحية", "Живые животные"), en: ["live animals", "livestock"], ar: ["الحيوانات الحية", "المواشي", "مواشي"], codes: ["01"] },
   { name: b("Animal feed", "الأعلاف"), en: ["animal feed", "fodder", "feed"], ar: ["الأعلاف", "أعلاف"], codes: ["2309", "1214"] },
 ];
 

@@ -16,7 +16,7 @@ import { deliveredWords, eblActWords, nextRoundWords, showAllWords } from "@/lib
 import { T_ON_CHAIN_UI } from "@/lib/sila/trade-ui";
 import { EBL_EVENT_UI } from "@/lib/sila/bill-ui";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** An eBL's title move on chain, in DCSA's terms as the file names them. */
 const ACTION: Record<string, Bi> = {

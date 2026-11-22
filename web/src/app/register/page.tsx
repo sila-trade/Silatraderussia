@@ -35,8 +35,8 @@ function Inner() {
   const s = useSession();
   const { L, lang } = useT();
   const router = useRouter();
-  const tx = (en: string, ar: string) => (lang === "ar" ? ar : en);
-  const say = (w: { en: string; ar: string }) => tx(w.en, w.ar);
+  const tx = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en);
+  const say = (w: { en: string; ar: string; ru?: string }) => tx(w.en, w.ar, w.ru);
   // an invitation: the company a broker (its client) or an importer (its broker) created, waiting to be completed
   const st = useSila();
   const params = useSearchParams();

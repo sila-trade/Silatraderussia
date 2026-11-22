@@ -4,7 +4,7 @@ import { ENTERED_LIMITS, LINE_MAX } from "./types";
 
 /** The counts and ranges Sila takes beyond a field's length (ENTERED_LIMITS), as the server holds them, each said with
  *  its field before signing (the server's refusal reads only that something isn't in the form it expects). */
-export function overLimit(e: Entered, tx: (en: string, ar: string) => string): string | null {
+export function overLimit(e: Entered, tx: (en: string, ar: string, ru?: string) => string): string | null {
   const L = ENTERED_LIMITS;
   if ((e.lines?.length ?? 0) > L.lines) return inLang(tx, msg("limits.overLimit.1", { lines: { code: `${L.lines}` } }));
   const bad = (e.lines ?? []).findIndex((l) => l.packages !== undefined && !Number.isInteger(l.packages));

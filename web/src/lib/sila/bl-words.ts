@@ -6,21 +6,22 @@ import { eblReady } from "./kyb";
 import type { BlKind, Shipment, State } from "./types";
 import { billAmendAsked, billAmending, billAmendText, billStage, billVersion, draftBill, eblHolderOf, eblStage, isEbl, issuedBillDoc } from "./bills";
 
+import { ruOf } from "../i18n";
 // What the carrier's screen for the bill prepared in Sila says (bl-screen.tsx): where the draft stands with the shipper,
 // how it is issued, and what the eBL needs first, as functions of the file and of the issuer reading it (the owner,
 // 5 November: every sentence about a file is a function in the core, the screens lay it out).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const short = (st: Pick<State, "orgs">, id: string | undefined, or: Bi = b("", "")): Bi => (id && st.orgs[id]?.short) || or;
 
 /** A bill's form by name: an eBL to order, or a straight one made out to its consignee (passed on by hand-over, never by
  * endorsement), a sea waybill, or a paper bill. */
-export const blKindName = (k: BlKind, toOrder = true): Bi => (k === "ebl" ? (toOrder ? b("eBL to order", "سند شحن إلكتروني لأمر") : b("Straight eBL", "سند شحن إلكتروني اسمي"))
-  : k === "swb" ? b("Sea waybill", "مستند الشحن البحري غير القابل للتداول") : b("Paper bill of lading", "سند شحن ورقي"));
+export const blKindName = (k: BlKind, toOrder = true): Bi => (k === "ebl" ? (toOrder ? b("eBL to order", "سند شحن إلكتروني لأمر", "Ордерный eBL") : b("Straight eBL", "سند شحن إلكتروني اسمي", "Именной eBL"))
+  : k === "swb" ? b("Sea waybill", "مستند الشحن البحري غير القابل للتداول", "Морская накладная") : b("Paper bill of lading", "سند شحن ورقي", "Бумажный коносамент"));
 
 const PAID: Record<string, Bi> = {
-  advance: b("paid in advance", "مدفوعة مقدماً"), open: b("paid on open account", "تُدفع بحساب مفتوح"), cad: b("paid on a documentary collection", "تُدفع بتحصيل مستندي"),
-  lc: b("paid by letter of credit", "تُدفع باعتماد مستندي"), ncv: b("of no commercial value", "بدون قيمة تجارية"),
+  advance: b("paid in advance", "مدفوعة مقدماً", "оплачено авансом"), open: b("paid on open account", "تُدفع بحساب مفتوح", "оплачено по открытому счету"), cad: b("paid on a documentary collection", "تُدفع بتحصيل مستندي", "оплачено по документарному инкассо"),
+  lc: b("paid by letter of credit", "تُدفع باعتماد مستندي", "оплачено аккредитивом"), ncv: b("of no commercial value", "بدون قيمة تجارية", "без коммерческой ценности"),
 };
 
 /** The issuer's screen for the bill before its form is started (no bill on the file yet): its title. */
@@ -42,19 +43,19 @@ export function blIssueWords(st: Pick<State, "orgs" | "docs">, s: Shipment & { b
   const issuedAs = { ebl: bl.toOrder ? "as an eBL to order" : "as a straight eBL", swb: "as a sea waybill", paper: "on paper" }[bl.kind ?? "ebl"];
   return {
     // the eBL passes only between verified companies: its issuer, and the shipper it is issued to
-    eblBlocked: !eblReady(st, org) ? b("Sila is still verifying your company", "ما زالت صلة تتحقق من شركتكم")
+    eblBlocked: !eblReady(st, org) ? b("Sila is still verifying your company", "ما زالت صلة تتحقق من شركتكم", "Sila еще проверяет вашу компанию")
       : holder && !eblReady(st, holder) ? fragment(msg("blWords.blIssueWords.1", { holder: { text: short(st, holder) } })) : undefined,
     status: stage === "checking" ? renderBi(msg("blWords.blIssueWords.2", { shipper: { text: shipper } }))
       : stage === "changes" ? fragment(msg("blWords.blIssueWords.3", { shipper: { text: shipper }, text: { code: `${lastNote?.text ?? ""}` }, lastNote: { key: lastNote ? "yes" : "no" } }))
       : stage === "approved" ? fragment(msg("blWords.blIssueWords.4", { shipper: { text: shipper } }))
       : stage === "issued" ? b(`Issued ${issuedAs} on ${fmtDate(issued?.at ?? "", "en")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` Surrendered to ${holderNow.en} for delivery.` : ` Held by ${holderNow.en}.`) : ""}`,
-        `صدر ${blKindName(bl.kind ?? "ebl", bl.toOrder).ar} في ${fmtDate(issued?.at ?? "", "ar")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` وسُلّم إلى ${holderNow.ar} لاستلام البضاعة.` : ` وهو لدى ${holderNow.ar}.`) : ""}`)
-      : amending ? b(`${asker?.en ?? "The holder"} asked for this change${billAmendAsked(s) ? `: "${billAmendText(s)!.replace(/[.\s]+$/, "")}."` : "."} Make it below and reissue the eBL as version ${billVersion(s) + 1}, or decline it and say why.`, `طلب ${asker?.ar ?? "الحامل"} هذا التعديل${billAmendAsked(s) ? `: «${billAmendText(s)!.replace(/[.\s]+$/, "")}».` : "."} أجروه أدناه وأعيدوا إصدار السند بالإصدار ${billVersion(s) + 1}، أو اعتذروا عنه مع ذكر السبب.`)
-      : b(`Draft${bl.source === "pdf" ? ", read from your PDF" : ""}. Check it, add the vessel, containers and seals, then send it to ${shipper.en} to check.`, `مسودة${bl.source === "pdf" ? " مقروءة من ملفكم" : ""}. راجعوها وأضيفوا السفينة والحاويات والأختام ثم أرسلوها إلى ${shipper.ar} للمراجعة.`),
+        `صدر ${blKindName(bl.kind ?? "ebl", bl.toOrder).ar} في ${fmtDate(issued?.at ?? "", "ar")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` وسُلّم إلى ${holderNow.ar} لاستلام البضاعة.` : ` وهو لدى ${holderNow.ar}.`) : ""}`, `Выпущен ${issuedAs} ${fmtDate(issued?.at ?? "", "ru")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` Сдан ${ruOf(holderNow)} для выдачи груза.` : ` Держатель: ${ruOf(holderNow)}.`) : ""}`)
+      : amending ? b(`${asker?.en ?? "The holder"} asked for this change${billAmendAsked(s) ? `: "${billAmendText(s)!.replace(/[.\s]+$/, "")}."` : "."} Make it below and reissue the eBL as version ${billVersion(s) + 1}, or decline it and say why.`, `طلب ${asker?.ar ?? "الحامل"} هذا التعديل${billAmendAsked(s) ? `: «${billAmendText(s)!.replace(/[.\s]+$/, "")}».` : "."} أجروه أدناه وأعيدوا إصدار السند بالإصدار ${billVersion(s) + 1}، أو اعتذروا عنه مع ذكر السبب.`, `${asker ? ruOf(asker) : "Держатель"} запросил(а) это изменение${billAmendAsked(s) ? `: «${billAmendText(s)!.replace(/[.\s]+$/, "")}».` : "."} Внесите его ниже и выпустите eBL повторно как версию ${billVersion(s) + 1} или откажите, указав причину.`)
+      : b(`Draft${bl.source === "pdf" ? ", read from your PDF" : ""}. Check it, add the vessel, containers and seals, then send it to ${shipper.en} to check.`, `مسودة${bl.source === "pdf" ? " مقروءة من ملفكم" : ""}. راجعوها وأضيفوا السفينة والحاويات والأختام ثم أرسلوها إلى ${shipper.ar} للمراجعة.`, `Проект${bl.source === "pdf" ? ", считанный из вашего PDF" : ""}. Проверьте его, добавьте судно, контейнеры и пломбы, затем отправьте ${ruOf(shipper)} на проверку.`),
     amendTitle: renderBi(msg("blWords.blIssueWords.5", { billOn: { text: billOn(s) } })),
     early: renderBi(msg("blWords.blIssueWords.6", { shipper: { text: shipper } })),
     // the form the deal suggests, when the file doesn't record one agreed
-    suggested: (pay: string | undefined, kind: BlKind) => (pay && PAID[pay] ? b(`Suggested for goods ${PAID[pay].en}: ${blKindName(kind, bl.toOrder).en}.`, `المقترح لبضاعة ${PAID[pay].ar}: ${blKindName(kind, bl.toOrder).ar}.`) : undefined),
+    suggested: (pay: string | undefined, kind: BlKind) => (pay && PAID[pay] ? b(`Suggested for goods ${PAID[pay].en}: ${blKindName(kind, bl.toOrder).en}.`, `المقترح لبضاعة ${PAID[pay].ar}: ${blKindName(kind, bl.toOrder).ar}.`, `Рекомендуется для товаров (${ruOf(PAID[pay])}): ${ruOf(blKindName(kind, bl.toOrder))}.`) : undefined),
     // the day the goods actually went on board: the bill is issued once they are (UCP 600 Art. 20(a)(ii))
     onBoard: (day: string) => renderBi(msg("blWords.blIssueWords.7", { day: { date: day } })),
     reissue: renderBi(msg("blWords.blIssueWords.8", { version: { code: `${billVersion(s) + 1}` } })),

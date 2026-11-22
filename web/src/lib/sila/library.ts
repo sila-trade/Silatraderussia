@@ -6,7 +6,7 @@ import type { DocType, Goods, Mode, Shipment } from "./types";
 import { declarationOf } from "./declared";
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
-const b = (en: string, ar: string): Bi => ({ en: spellOut(en), ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
 
 /**
  * The document library: every document a Kuwaiti shipment file can meet, by family, with how Sila handles it.
@@ -53,7 +53,7 @@ export const LIBRARY: LibraryEntry[] = [
   E("BIMCO", "transport", "title", b("BIMCO bill of lading (CONGENBILL)", "سند شحن بيمكو (كونجنبيل)"), b("BIMCO B/L", "سند شحن بيمكو"),
     b("The standard charter-party bill of lading for dry and liquid bulk.", "سند الشحن القياسي الصادر بموجب مشارطة الإيجار، للبضائع السائبة الجافة والسائلة."),
     b("Bulk cargo: grain, cement, steel.", "البضائع السائبة: الحبوب والإسمنت والحديد.")),
-  E("SWB", "transport", "checked", b("Sea waybill", "مستند الشحن البحري غير القابل للتداول"), b("Sea waybill", "مستند الشحن البحري"),
+  E("SWB", "transport", "checked", b("Sea waybill", "مستند الشحن البحري غير القابل للتداول", "Морская накладная"), b("Sea waybill", "مستند الشحن البحري"),
     b("A non-negotiable receipt for sea freight; the named consignee collects without an original.", "إيصال غير قابل للتداول للشحن البحري؛ يستلم المرسل إليه المسمّى دون أصل."),
     b("Accepted as an electronic record under Kuwait's e-transactions law.", "مقبولة كسجل إلكتروني وفق قانون المعاملات الإلكترونية الكويتي.")),
   E("TELEX", "transport", "signed", b("Telex release", "الإفراج البرقي"), b("Telex release", "الإفراج البرقي"),
@@ -74,7 +74,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("Filed by the carrier or its agent; linked to the file by its MRN.", "يقدّمه الوكيل الملاحي، ويرتبط بالملف برقم بيان الحمولة (MRN).")),
   E("ARRIVAL", "transport", "signed", b("Arrival notice", "إشعار الوصول"), b("Arrival notice", "إشعار الوصول"),
     b("The carrier's or agent's notice that the cargo has arrived, with charges due.", "إشعار الناقل أو الوكيل بوصول البضاعة والرسوم المستحقة.")),
-  E("DO", "transport", "checked", b("Delivery order", "إذن التسليم"), b("Delivery order", "إذن التسليم"),
+  E("DO", "transport", "checked", b("Delivery order", "إذن التسليم", "Деливери-ордер"), b("Delivery order", "إذن التسليم", "Деливери-ордер"),
     b("The carrier's agent's order to release the cargo to the consignee.", "أمر وكيل الناقل بتسليم البضاعة للمرسل إليه."),
     b("Issued against the transport document; the declaration is made against it.", "يصدر مقابل مستند النقل، ويُقدَّم البيان على أساسه.")),
   E("WR", "transport", "title", b("Warehouse receipt", "إيصال المستودع"), b("Warehouse receipt", "إيصال المستودع"),
@@ -113,13 +113,13 @@ export const LIBRARY: LibraryEntry[] = [
     b("Live animals by sea or air from outside the GCC (GCC Veterinary Quarantine Law, Art. 5).", "الحيوانات الحية بحراً أو جواً من خارج دول المجلس (قانون الحجر البيطري الخليجي، المادة 5).")),
 
   // commercial
-  E("INV", "commercial", "checked", b("Commercial invoice", "الفاتورة التجارية"), b("Invoice", "الفاتورة"),
+  E("INV", "commercial", "checked", b("Commercial invoice", "الفاتورة التجارية"), b("Invoice", "الفاتورة", "Инвойс"),
     b("The seller's invoice: goods, quantities, values and terms.", "فاتورة البائع: البضائع والكميات والقيم والشروط."),
     b("Required for every import; states the goods' origin, certified by the exporter (Customs Instruction 43/2024).", "مطلوبة لكل استيراد، تذكر منشأ البضاعة ومصدّقة من المصدِّر (التعليمات الجمركية 43/2024).")),
-  E("PROFORMA", "commercial", "signed", b("Proforma invoice", "الفاتورة المبدئية"), b("Proforma invoice", "الفاتورة المبدئية"),
+  E("PROFORMA", "commercial", "signed", b("Proforma invoice", "الفاتورة المبدئية", "Проформа-инвойс"), b("Proforma invoice", "الفاتورة المبدئية", "Проформа-инвойс"),
     b("The seller's quotation in invoice form, before shipping.", "عرض البائع بصيغة فاتورة قبل الشحن."),
     b("Used to open letters of credit, to pay in advance and to apply for permits.", "تُستخدم لفتح الاعتمادات وللدفع المقدّم ولطلب التصاريح.")),
-  E("PL", "commercial", "checked", b("Packing list", "قائمة التعبئة"), b("Packing list", "قائمة التعبئة"),
+  E("PL", "commercial", "checked", b("Packing list", "قائمة التعبئة", "Упаковочный лист"), b("Packing list", "قائمة التعبئة", "Упаковочный лист"),
     b("Packages, marks and weights per line, matching the invoice.", "الطرود والعلامات والأوزان لكل بند، مطابقة للفاتورة."),
     b("Stamped by the exporter. Not needed where the invoice gives each line's packages and gross and net weight, but for food, an invoice shipped in parts or a credit that calls for it (Customs Instruction 43/2024).", "مختومة من المصدّر. لا تلزم إذا ذكرت الفاتورة طرود كل بند ووزنه القائم والصافي، إلا للأغذية أو لفاتورة تُشحن على أجزاء أو لاعتماد يطلبها (التعليمات الجمركية 43/2024).")),
   E("WEIGHT", "commercial", "signed", b("Weight certificate", "شهادة الوزن"), b("Weight certificate", "شهادة الوزن"),
@@ -145,7 +145,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("The GCC or Arab certificate for duty-free entry; otherwise the invoice states the origin, certified by the exporter, and one is needed only where it doesn't, or where an agency, a credit or a party asks for one (Customs Instruction 43/2024).", "الشهادة الخليجية أو العربية للإعفاء من الرسوم؛ وفي غير ذلك تذكر الفاتورة المنشأ مصدّقاً من المصدِّر، ولا تلزم الشهادة إلا إذا لم تذكره، أو إذا طلبتها جهة رقابية أو اعتماد أو أحد الأطراف (التعليمات الجمركية 43/2024).")),
 
   // certificates, permits and approvals
-  E("HEALTH", "certificates", "signed", b("Health certificate", "الشهادة الصحية"), b("Health certificate", "الشهادة الصحية"),
+  E("HEALTH", "certificates", "signed", b("Health certificate", "الشهادة الصحية", "Санитарный сертификат"), b("Health certificate", "الشهادة الصحية", "Санитарный сертификат"),
     b("The exporting country's authority certifies the food is fit to eat.", "تشهد الجهة المختصة في بلد التصدير بصلاحية الغذاء للاستهلاك."),
     b("Food and meat (PAFN).", "الأغذية واللحوم (الهيئة العامة للغذاء والتغذية).")),
   E("PHYTO", "certificates", "signed", b("Phytosanitary certificate", "شهادة الصحة النباتية"), b("Phytosanitary certificate", "شهادة الصحة النباتية"),
@@ -154,7 +154,7 @@ export const LIBRARY: LibraryEntry[] = [
   E("VET", "certificates", "signed", b("Veterinary certificate", "الشهادة البيطرية"), b("Veterinary certificate", "الشهادة البيطرية"),
     b("Animal products and live animals meet health rules.", "مطابقة المنتجات الحيوانية والحيوانات الحية للاشتراطات الصحية."),
     b("Meat, dairy and live animals (PAAF).", "اللحوم والألبان والحيوانات الحية (الهيئة العامة للزراعة).")),
-  E("HALAL", "certificates", "signed", b("Halal certificate", "شهادة الحلال"), b("Halal certificate", "شهادة الحلال"),
+  E("HALAL", "certificates", "signed", b("Halal certificate", "شهادة الحلال", "Сертификат халяль"), b("Halal certificate", "شهادة الحلال", "Сертификат халяль"),
     b("Slaughter and processing meet halal requirements, from an approved body.", "مطابقة الذبح والتصنيع لاشتراطات الحلال من جهة معتمدة."),
     b("Meat and poultry (PAFN halal guide).", "اللحوم والدواجن (دليل الحلال للهيئة العامة للغذاء).")),
   E("FOOD", "certificates", "signed", b("Food release (PAFN)", "إفراج الغذاء (الهيئة العامة للغذاء والتغذية)"), b("Food release", "إفراج الغذاء"),
@@ -172,13 +172,13 @@ export const LIBRARY: LibraryEntry[] = [
   E("KTIR", "certificates", "signed", b("Technical inspection report (KUCAS)", "تقرير الفحص الفني (KUCAS)"), b("Inspection report", "تقرير الفحص"),
     b("A PAI-approved inspection body's report that the shipment conforms: the product tested and registered, then the shipment inspected before it leaves.", "تقرير جهة فحص معتمدة من الهيئة العامة للصناعة بمطابقة الشحنة: اختبار المنتج وتسجيله، ثم فحص الشحنة قبل مغادرتها."),
     b("Regulated goods; without it, PAI inspects and samples the goods at the Kuwaiti port.", "السلع الخاضعة للمطابقة؛ ومن دونه تفحص هيئة الصناعة البضاعة وتأخذ عينات في الميناء الكويتي.")),
-  E("GTEC", "certificates", "signed", b("Gulf type-examination certificate (G-mark)", "شهادة فحص النوع الخليجية (علامة G)"), b("G-mark certificate", "شهادة علامة G"),
+  E("GTEC", "certificates", "signed", b("Gulf type-examination certificate (G-mark)", "شهادة فحص النوع الخليجية (علامة G)"), b("G-mark certificate", "شهادة علامة G", "Сертификат знака G"),
     b("A GSO notified body's certificate that the models meet the Gulf low-voltage regulation. Registered on GSO's tracking system: its QR code shows whether it is active.", "شهادة من جهة مُخطَرة لدى هيئة التقييس الخليجية بمطابقة الطرازات للائحة الخليجية للأجهزة منخفضة الجهد، مسجّلة في نظام التتبع لدى الهيئة ويُظهر رمز QR سريانها."),
     b("Appliances on the regulation's List 2: fans, refrigerators and freezers, washing machines and dryers, kitchen appliances, heaters, ovens, water heaters, irons, plugs and chargers, air conditioners.", "الأجهزة في القائمة 2 من اللائحة: المراوح والثلاجات والمجمدات والغسالات والمجففات والأجهزة المطبخية والسخانات والأفران وسخانات المياه والمكاوي والقوابس والشواحن والمكيفات.")),
   E("COC", "certificates", "signed", b("Certificate of conformity (KUCAS)", "شهادة المطابقة (KUCAS)"), b("Certificate of conformity", "شهادة المطابقة"),
     b("The Public Authority for Industry's certificate that releases regulated goods at the point of entry, issued on the technical inspection report.", "شهادة الهيئة العامة للصناعة التي تُفرج عن السلع الخاضعة في الميناء، وتصدر بناءً على تقرير الفحص الفني."),
     b("Electrical goods, tyres, toys, building materials.", "الأجهزة الكهربائية والإطارات والألعاب ومواد البناء.")),
-  E("TYPE", "certificates", "signed", b("Type approval (CITRA)", "اعتماد النوع (هيئة الاتصالات)"), b("Type approval", "اعتماد النوع"),
+  E("TYPE", "certificates", "signed", b("Type approval (CITRA)", "اعتماد النوع (هيئة الاتصالات)"), b("Type approval", "اعتماد النوع", "Одобрение типа"),
     b("CITRA's approval for radio and telecom equipment.", "اعتماد هيئة الاتصالات للأجهزة اللاسلكية والاتصالات."),
     b("Phones, routers, radio equipment.", "الهواتف وأجهزة التوجيه والأجهزة اللاسلكية.")),
   E("DOCONF", "certificates", "signed", b("Declaration of conformity and test reports", "إعلان المطابقة وتقارير الفحص"), b("Declaration of conformity", "إعلان المطابقة"),
@@ -250,10 +250,10 @@ export const LIBRARY: LibraryEntry[] = [
     b("A bank's or seller's advice of a charge or credit.", "إشعار البنك أو البائع بقيد مدين أو دائن.")),
 
   // company papers
-  E("CR", "company", "checked", b("Commercial registration", "السجل التجاري"), b("Commercial registration", "السجل التجاري"),
+  E("CR", "company", "checked", b("Commercial registration", "السجل التجاري", "Государственная регистрация"), b("Commercial registration", "السجل التجاري", "Государственная регистрация"),
     b("The company's registration with the Ministry of Commerce and Industry.", "قيد الشركة لدى وزارة التجارة والصناعة."),
     b("Given once when the company registers on Sila, and kept on its account.", "يُقدَّم مرة عند تسجيل الشركة في صلة ويُحفظ في حسابها.")),
-  E("IL", "company", "checked", b("Import licence", "رخصة الاستيراد"), b("Import licence", "رخصة الاستيراد"),
+  E("IL", "company", "checked", b("Import licence", "رخصة الاستيراد", "Лицензия на импорт"), b("Import licence", "رخصة الاستيراد", "Лицензия на импорт"),
     b("The Ministry of Commerce and Industry's licence to import, valid one year.", "رخصة الاستيراد من وزارة التجارة والصناعة، صالحة سنة."),
     b("The holder must be the consignee on the transport document.", "يجب أن يكون صاحبها هو المرسل إليه في مستند النقل.")),
   E("SIG", "company", "signed", b("Signature authentication", "اعتماد التوقيع"), b("Signature authentication", "اعتماد التوقيع"),
@@ -265,7 +265,7 @@ export const LIBRARY: LibraryEntry[] = [
   E("KCCI", "company", "signed", b("Chamber membership (KCCI)", "عضوية غرفة التجارة"), b("Chamber membership", "عضوية الغرفة"),
     b("Membership of the Kuwait Chamber of Commerce and Industry, renewed each year.", "العضوية في غرفة تجارة وصناعة الكويت، تُجدَّد كل سنة."),
     b("The import licence rests on it.", "تقوم عليها رخصة الاستيراد.")),
-  E("CBL", "company", "checked", b("Customs broker licence", "رخصة التخليص الجمركي"), b("Broker licence", "رخصة التخليص"),
+  E("CBL", "company", "checked", b("Customs broker licence", "رخصة التخليص الجمركي", "Лицензия таможенного брокера"), b("Broker licence", "رخصة التخليص"),
     b("The General Administration of Customs' licence to clear goods for others, renewed each year.", "ترخيص الإدارة العامة للجمارك بتخليص البضائع للغير، يُجدَّد كل سنة."),
     b("Each licensed broker in the office is checked with customs too.", "ويُتحقق لدى الجمارك من كل مخلّص مرخّص في المكتب.")),
   E("EXTRACT", "company", "signed", b("Trade-registry extract (foreign)", "مستخرج السجل التجاري (أجنبي)"), b("Registry extract", "مستخرج السجل"),
@@ -294,7 +294,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("Verification of foreign suppliers.", "توثيق الموردين الأجانب.")),
 
   // customs and port
-  E("DECL", "customs", "signed", b("Customs declaration", "البيان الجمركي"), b("Declaration", "البيان"),
+  E("DECL", "customs", "signed", b("Customs declaration", "البيان الجمركي"), b("Declaration", "البيان", "Декларация"),
     b("The declaration filed in the customs system, with its reference numbers.", "البيان المقدّم في النظام الجمركي بأرقامه المرجعية."),
     b("Filed by the licensed broker; recorded in the file.", "يقدّمه المخلّص المرخّص ويُسجَّل في الملف.")),
   E("CHECKREP", "customs", "signed", b("Sila check report", "تقرير فحص صلة"), b("Check report", "تقرير الفحص"),
@@ -306,7 +306,7 @@ export const LIBRARY: LibraryEntry[] = [
   E("PRE", "customs", "checked", b("Land pre-clearance reference", "مرجع التخليص المسبق البري"), b("Pre-clearance", "التخليص المسبق"),
     b("The pre-arrival filing for trucks, cancelled if the goods don't arrive within 30 days.", "التقديم المسبق للشاحنات، يُلغى إن لم تصل البضاعة خلال 30 يوماً."),
     b("Land imports (Customs Instruction 24/2026).", "الاستيراد البري (التعليمات الجمركية رقم 24 لسنة 2026).")),
-  E("RELEASE", "customs", "signed", b("Customs release", "الإفراج الجمركي"), b("Release", "الإفراج"),
+  E("RELEASE", "customs", "signed", b("Customs release", "الإفراج الجمركي"), b("Release", "الإفراج", "Открытие документа"),
     b("Customs' release of the goods after the declaration is cleared.", "إفراج الجمارك عن البضاعة بعد إنهاء البيان.")),
   E("DUTY", "customs", "signed", b("Duty payment receipt", "إيصال سداد الرسوم"), b("Duty receipt", "إيصال الرسوم"),
     b("Proof that duty and fees were paid through the customs eServices.", "إثبات سداد الرسوم في الخدمات الإلكترونية للجمارك.")),
@@ -324,10 +324,10 @@ export const LIBRARY: LibraryEntry[] = [
 
   // general
   E("COVER", "general", "signed", b("Cover letter", "خطاب التغطية"), b("Cover letter", "خطاب التغطية"), b("A letter that accompanies a set of documents.", "خطاب يرافق مجموعة مستندات.")),
-  E("NOTE", "general", "signed", b("Note", "ملاحظة"), b("Note", "ملاحظة"), b("A short written note on the file.", "ملاحظة مكتوبة قصيرة في الملف.")),
+  E("NOTE", "general", "signed", b("Note", "ملاحظة", "Примечание"), b("Note", "ملاحظة", "Примечание"), b("A short written note on the file.", "ملاحظة مكتوبة قصيرة في الملف.")),
   E("VCOPY", "general", "signed", b("Verified copy", "نسخة مصدّقة"), b("Verified copy", "نسخة مصدّقة"), b("A copy of a paper original, signed as true.", "نسخة من أصل ورقي موقّعة بأنها مطابقة.")),
   E("WARRANTY", "general", "signed", b("Warranty", "الضمان"), b("Warranty", "الضمان"), b("The seller's or maker's warranty for the goods.", "ضمان البائع أو الصانع للبضائع.")),
-  E("CHARTER", "general", "signed", b("Charter party", "مشارطة الإيجار"), b("Charter party", "المشارطة"), b("The contract for hiring a vessel, for bulk cargo.", "عقد استئجار سفينة للبضائع السائبة.")),
+  E("CHARTER", "general", "signed", b("Charter party", "مشارطة الإيجار", "Чартер"), b("Charter party", "المشارطة"), b("The contract for hiring a vessel, for bulk cargo.", "عقد استئجار سفينة للبضائع السائبة.")),
   E("INTENT", "general", "signed", b("Letter of intent", "خطاب النوايا"), b("Letter of intent", "خطاب النوايا"), b("A statement of intent before a contract.", "إعلان نوايا قبل التعاقد.")),
   E("OTHER", "general", "signed", b("Other document", "مستند آخر"), b("Document", "مستند"), b("Any other document the parties need on the file.", "أي مستند آخر يحتاجه الأطراف في الملف.")),
 ];

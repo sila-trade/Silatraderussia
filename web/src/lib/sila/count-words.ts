@@ -5,7 +5,7 @@ import { type Bi, arN} from "../i18n";
 // Counts and dates the screens show in passing (lists, pages, searches), as functions (the owner, 5 November: every
 // sentence a screen shows from data is a function in the core, the screens lay it out).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export const filesWords = (n: number): Bi => countOf("file", n);
 export const openFilesWords = (n: number): Bi => countOf("openFile", n);
@@ -18,7 +18,7 @@ export const matchesForWords = (n: number, q: string): Bi => fragment(msg("count
 /** Files finished long ago, folded. */
 export const finishedLongAgoWords = (n: number): Bi => fragment(msg("countWords.finishedLongAgoWords.1", { count: counted("moreFile", n) }));
 /** What a go-ahead lists as still open. */
-export const stillOpenThingsWords = (n: number): Bi => b(`${n} things listed here are still open.`, `ما زال مفتوحاً مما ذُكر هنا: ${arN(n, ["أمر واحد", "أمران", "أمور", "أمراً"])}.`);
+export const stillOpenThingsWords = (n: number): Bi => b(`${n} things listed here are still open.`, `ما زال مفتوحاً مما ذُكر هنا: ${arN(n, ["أمر واحد", "أمران", "أمور", "أمراً"])}.`, `Здесь еще открыто пунктов: ${n}.`);
 /** A list cut short, and how many more. */
 export const andMoreWords = (n: number): Bi => fragment(msg("countWords.andMoreWords.1", { n: { code: `${n}` } }));
 /** Questions still open, of all asked. */

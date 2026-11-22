@@ -11,6 +11,7 @@ import argparse, datetime, hashlib, html, json, os, re, sys, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
 from segment import segment  # noqa: E402
+from segment_ru import segment_ru  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "web", "public", "law")
@@ -41,6 +42,72 @@ def page_lines(raw: bytes):
         lines = lines[marks[0]:marks[1]]
         lines[0] = lines[0].replace("FacebookXEmailLinkedInWhatsApp", "")
     return [l for l in lines if l]
+
+
+def alta_lines(raw: bytes):
+    """An Alta-Soft document page's text (alta.ru/tamdoc): its body, from the document to the readers' comments."""
+    h = raw.decode("utf-8", "ignore")
+    i = h.find('class="pTamdoc_body')
+    j = h.find('id="comments"', i)
+    h = h[i if i >= 0 else 0:j if j > i else len(h)]
+    h = re.sub(r"<(script|style|noscript)[\s\S]*?</\1>", "", h)
+    t = re.sub(r"<br\s*/?>|</p>|</h\d>|</li>|</tr>|</div>|</td>|</th>", "\n", h)
+    t = html.unescape(re.sub(r"<[^>]+>", "", t)).replace(" ", " ")
+    return [re.sub(r"[ \t]+", " ", l).strip() for l in t.split("\n") if l.strip()]
+
+
+def consultant_lines(raw: bytes):
+    """A ConsultantPlus article page's text (consultant.ru/document/…/<article>/): the article, without the site's
+    furniture and without the publisher's own notes ("КонсультантПлюс: примечание."), which are not the law."""
+    h = raw.decode("utf-8", "ignore")
+    i = h.find('class="document-page__content')
+    h = h[i if i >= 0 else 0:]
+    ends = [k for k in (h.find(m) for m in ('class="document-page__banner-middle', 'class="document-page__seo-links', 'class="document-page__toc', "<footer")) if k > 0]
+    h = h[:min(ends)] if ends else h
+    h = re.sub(r"<(script|style|noscript)[\s\S]*?</\1>", "", h)
+    # (the publisher's notes and its pointers to earlier wordings sit in their own blocks: not the law)
+    h = re.sub(r'<div class="document__insert doc-insert"[^>]*>[\s\S]*?</div>', "\n", h)
+    t = re.sub(r"<br\s*/?>|</p>|</h\d>|</li>|</tr>|</div>|</td>", "\n", h)
+    t = html.unescape(re.sub(r"<[^>]+>", "", t)).replace(" ", " ")
+    lines = [re.sub(r"[ \t]+", " ", l).strip() for l in t.split("\n") if l.strip()]
+    return [l for l in lines if not l.startswith("КонсультантПлюс:") and not re.fullmatch(r"\(см\. текст в предыдущей редакции\)", l)]
+
+
+def fetch_retry(url, cache, tries=8):
+    """A page from a site that drops some connections (consultant.ru): tried again a few times, slower each time."""
+    import time
+    for k in range(tries):
+        try:
+            return fetch(url, cache)
+        except Exception:  # noqa: BLE001
+            if k == tries - 1:
+                raise
+            time.sleep(2 + 3 * k)
+
+
+def consultant_doc(url, cache, ranges=None):
+    """A ConsultantPlus document: its contents page lists every article; each article is read from its own page.
+    `ranges`: only the articles numbered within these [from, to] pairs (a code Sila cites in part)."""
+    raw = fetch_retry(url, cache)
+    page = raw.decode("utf-8", "ignore")
+    base = re.search(r"/document/cons_doc_LAW_\d+/", url).group(0)
+    links, seen = [], set()
+    for href, text in re.findall(r'<a href="(' + re.escape(base) + r'[0-9a-f]{40}/)"[^>]*>(.*?)</a>', page, re.S):
+        if href in seen:
+            continue
+        seen.add(href)
+        title = html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
+        m = re.match(r"Статья\s+(\d+)(?:\.(\d+))?", title)
+        if ranges is not None:
+            if not m or not any(a <= int(m.group(1)) <= b for a, b in ranges):
+                continue
+        links.append(href)
+    lines, digest = [], hashlib.sha256()
+    for href in links:
+        r = fetch_retry("https://www.consultant.ru" + href, cache)
+        digest.update(r)
+        lines += consultant_lines(r)
+    return lines, digest.hexdigest()
 
 
 def pdf_lines(raw: bytes, pages=None):
@@ -93,14 +160,22 @@ def sections(lines, heading):
 
 
 def build(src, cache):
-    raw = fetch(src["url"], cache)
     kind = src["kind"]
+    if kind == "consultant":
+        lines, sha = consultant_doc(src["url"], cache, src.get("articles"))
+        provs = segment_ru(lines, src.get("scheme", "code"))
+        return finish(src, provs, sha)
+    raw = fetch_retry(src["url"], cache) if kind == "alta" else fetch(src["url"], cache)
     if kind == "manual":
         m = json.load(open(os.path.join(os.path.dirname(__file__), "manual", f"{src['id']}.json")))
         return {"id": src["id"], "source": {"url": src["url"], "lang": src.get("lang", "ar"), "official": src.get("official", False), "sha256": hashlib.sha256(raw).hexdigest(),
                 "read": datetime.date.today().isoformat(), "note": m.get("note", src.get("note", ""))}, **({"heading": m["heading"]} if m.get("heading") else {}), "provisions": m["provisions"]}
     if kind == "page":
         lines = page_lines(raw)
+    elif kind == "alta":
+        lines = alta_lines(raw)
+    elif kind == "consultant":
+        lines = consultant_lines(raw)
     elif kind in ("pdf", "pdf-list", "pdf-sections"):
         lines = pdf_lines(raw, src.get("pages"))
     else:
@@ -109,8 +184,19 @@ def build(src, cache):
         provs = numbered_items(lines)
     elif kind == "pdf-sections":
         provs = sections(lines, src["heading"])
+    elif kind == "alta":
+        # a Russian or EAEU text: its articles, or a decision's points and annexes (segment_ru.py)
+        provs = segment_ru(lines, src.get("scheme", "code"))
     else:
         provs = segment(lines, src.get("scheme", "main"))
+    return finish(src, provs, hashlib.sha256(raw).hexdigest())
+
+
+def finish(src, provs, sha):
+    """The instrument's file: its provisions (`only`: those whose id starts with one of these, for a code Sila cites in
+    part), where and when it was read, and the source's fingerprint."""
+    if src.get("only"):
+        provs = [p for p in provs if any(p["id"].startswith(x) for x in src["only"])]
     lang = src.get("lang", "ar")
     clean = lambda x: re.sub(r"[ \t\u00a0]+", " ", x).strip()  # noqa: E731
     # an article the publisher prints as its number alone (repealed, or not published) is kept, marked blank
@@ -118,7 +204,7 @@ def build(src, cache):
              **({} if p["text"].strip() else {"blank": True})} for p in provs]
     return {
         "id": src["id"],
-        "source": {"url": src["url"], "lang": lang, "official": src.get("official", False), "sha256": hashlib.sha256(raw).hexdigest(),
+        "source": {"url": src["url"], "lang": lang, "official": src.get("official", False), "sha256": sha,
                    "read": datetime.date.today().isoformat(), **({"note": src["note"]} if src.get("note") else {})},
         "provisions": body,
     }

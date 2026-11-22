@@ -37,7 +37,7 @@ import { openedShipped, orderChange } from "./stage";
 import { bankHoldOf, bankSettledAt, cancelOutcome, creditCancelOf, financingOf } from "./money";
 import { wentAheadBlock } from "./went-ahead";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 // The file's page as a party on it reads it (party-screen.tsx PartyScreen), as data (page.ts): the step that leads it,
 // then the blocks under it in the page's order, each shown or not by the same rule the page uses. The walks read it at
@@ -178,8 +178,8 @@ export function creditTermsCard(st: State, s: Shipment, org: string) {
   const rows = creditDetails(st, s);
   if (!rows.length) return undefined;
   const bank = st.orgs[org]?.kind === "bank";
-  return { rows, title: creditAskedByWords(bank ? st.orgs[s.importer]?.short ?? b("the importer", "المستورد") : undefined),
-    sub: bank ? b("As the file states it, for your application.", "كما يذكره الملف، لطلب الاعتماد.") : b("As the file states it, for your bank's application form.", "كما يذكره الملف، لنموذج طلب الاعتماد لدى بنككم.") };
+  return { rows, title: creditAskedByWords(bank ? st.orgs[s.importer]?.short ?? b("the importer", "المستورد", "импортер") : undefined),
+    sub: bank ? b("As the file states it, for your application.", "كما يذكره الملف، لطلب الاعتماد.", "Как указано в досье, для вашего заявления.") : b("As the file states it, for your bank's application form.", "كما يذكره الملف، لنموذج طلب الاعتماد لدى بنككم.", "Как указано в досье, для формы заявления вашего банка.") };
 }
 function creditTermsBlock(st: State, s: Shipment, org: string): PageBlock {
   // (the bank's page shows it; the importer's own file shows it with what its bank asked of it)
@@ -187,7 +187,7 @@ function creditTermsBlock(st: State, s: Shipment, org: string): PageBlock {
   return { id: "the credit asked for", shown: !!c, title: c?.title, line: c?.sub, rows: c?.rows.map((r) => ({ heading: r.k, line: r.v })) };
 }
 /** The goods consigned to the bank (bank-acts.tsx GoodsAtBank): released, or what it says until it releases them. */
-export const GOODS_CONSIGNED = { title: b("Goods consigned to you", "بضاعة مرسلة إليكم"), sub: b("The transport document names you as consignee.", "يذكركم مستند النقل مرسلاً إليه.") };
+export const GOODS_CONSIGNED = { title: b("Goods consigned to you", "بضاعة مرسلة إليكم", "Товары, отгруженные на ваше имя"), sub: b("The transport document names you as consignee.", "يذكركم مستند النقل مرسلاً إليه.", "Транспортный документ называет вас грузополучателем.") };
 /** The goods consigned to the bank as its card says it (bank-acts.tsx GoodsAtBank): released, or what it says until it
  * releases them, and the release itself where the bank may give it (said once under the step leading its page: page.ts
  * onePage; "Goods consigned to you" said by the step and again by the card, D487). */
@@ -229,8 +229,8 @@ export function datesCard(s: Shipment, org: string, a: Actor) {
     && !openedShipped(s) && !hasArrived(s);
   const arrive = org === s.forwarder || org === s.agent || (org === s.exporter && !s.forwarder && sellerCarries(s.incoterm));
   if (!(ship || arrive) || !canDate(s, a) || (org === s.exporter && canAcceptOrder(s, a))) return undefined;
-  const title = !s.etd && !s.eta ? b("When does it ship and arrive?", "متى تُشحن وتصل؟") : ship && arrive ? b("The dates changed?", "تغيّرت المواعيد؟")
-    : ship ? b("The ship date changed?", "تغيّر موعد الشحن؟") : b("The arrival date changed?", "تغيّر موعد الوصول؟");
+  const title = !s.etd && !s.eta ? b("When does it ship and arrive?", "متى تُشحن وتصل؟", "Когда отгрузка и прибытие?") : ship && arrive ? b("The dates changed?", "تغيّرت المواعيد؟", "Даты изменились?")
+    : ship ? b("The ship date changed?", "تغيّر موعد الشحن؟", "Дата отгрузки изменилась?") : b("The arrival date changed?", "تغيّر موعد الوصول؟", "Дата прибытия изменилась?");
   return { ship, arrive, title };
 }
 
@@ -277,8 +277,8 @@ export const requestedBy = (s: Shipment, org: string) => s.checklist.filter((i) 
 /** What the party sent of its own, beyond what it is asked for (party-screen.tsx SentByYou): its latest versions, latest first. */
 export const sentOfOwn = (st: Pick<State, "docs">, s: Shipment, org: string): Doc[] => s.docs.map((id) => st.docs[id]).filter((d): d is Doc => !!d && d.submittedBy === org
   && !s.checklist.some((i) => rowDocId(i) === d.id) && !replacedIn(s.docs.map((x) => st.docs[x]), d.id)).sort((a, z) => z.at.localeCompare(a.at));
-export const REQUESTED_BY_YOU: Bi = b("Requested by you", "طلبتموه");
-export const ALSO_SENT_BY_YOU: Bi = b("Also sent by you", "أرسلتموه أيضاً");
+export const REQUESTED_BY_YOU: Bi = b("Requested by you", "طلبتموه", "Запрошено вами");
+export const ALSO_SENT_BY_YOU: Bi = b("Also sent by you", "أرسلتموه أيضاً", "Также отправлено вами");
 
 /** An amendment to the credit for the seller to answer (bank-acts.tsx AmendmentAnswer): what it is, what it changes. */
 function amendmentBlock(st: State, s: Shipment, org: string, a: Actor): PageBlock {
@@ -393,7 +393,7 @@ export function guideSteps(st: State, s: Shipment, org: string, now: number): St
 export function guideBy(st: State, s: Shipment, org: string, x: Pick<Step, "who">): Bi | undefined {
   // (a party not named yet, the supplier of a file a broker opened, is no one to show; the agent before the file names
   // it, as the file's bill makes it: engine.ts agentOf)
-  const xs = x.who.filter(Boolean).map((o) => (o === org ? b("you", "أنتم") : o === UNNAMED_AGENT ? agentOf(st, s) : st.orgs[o]?.short ?? b(o, o)));
+  const xs = x.who.filter(Boolean).map((o) => (o === org ? b("you", "أنتم", "вы") : o === UNNAMED_AGENT ? agentOf(st, s) : st.orgs[o]?.short ?? b(o, o)));
   if (!xs.length) return undefined;
   const l = listBi(xs);
   return renderBi(msg("filePage.guideBy.1", { l: { text: l } }));
@@ -455,7 +455,7 @@ function stepStatus(st: State, s: Shipment, org: string, a: Actor, x: Step, now:
 }
 
 /** The declaration prepared by an unlicensed hand, waiting on the licensed broker (guide.tsx). */
-export const preparedWords: Bi = b("Prepared, waiting for the licensed broker's approval.", "مُعدّ، بانتظار اعتماد المخلّص المرخّص.");
+export const preparedWords: Bi = b("Prepared, waiting for the licensed broker's approval.", "مُعدّ، بانتظار اعتماد المخلّص المرخّص.", "Подготовлено, ожидает утверждения таможенным представителем.");
 
 /**
  * What a party's link page lists as asked of it (party-screen.tsx, its "asked" card): everything it owes on the file,
@@ -499,12 +499,12 @@ export function askedList(st: State, s: Shipment, org: string, now: number) {
 /** every transport document, by sea, air or road (as the party's page names who sends it) */
 const CARRIAGE_DOCS: string[] = [...DOC_GROUPS.sea, ...DOC_GROUPS.air, ...DOC_GROUPS.road];
 const ASKED = {
-  add: b("Add a document", "إضافة مستند"),
-  needs: b("What it needs", "ما يحتاجه"),
-  upload: b("Upload", "رفع"),
-  correction: b("Send a correction", "أرسلوا التصحيح"),
-  amendment: b("Send an amendment", "أرسلوا تعديلاً"),
-  corrected: b("Send a corrected version", "أرسلوا نسخة مصحّحة"),
+  add: b("Add a document", "إضافة مستند", "Добавить документ"),
+  needs: b("What it needs", "ما يحتاجه", "Что нужно"),
+  upload: b("Upload", "رفع", "Загрузить"),
+  correction: b("Send a correction", "أرسلوا التصحيح", "Отправить исправление"),
+  amendment: b("Send an amendment", "أرسلوا تعديلاً", "Отправить изменение"),
+  corrected: b("Send a corrected version", "أرسلوا نسخة مصحّحة", "Отправить исправленную версию"),
 };
 
 /**

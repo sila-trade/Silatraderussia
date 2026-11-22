@@ -34,8 +34,8 @@ export type Source = {
 const BASE: Source[] = [
   {
     id: "kgac-circulars",
-    publisher: { en: "General Administration of Customs", ar: "الإدارة العامة للجمارك" },
-    title: { en: "Customs circulars and instructions", ar: "التعاميم والتعليمات الجمركية" },
+    publisher: { en: "General Administration of Customs", ar: "الإدارة العامة للجمارك", ru: "Главное таможенное управление" },
+    title: { en: "Customs circulars and instructions", ar: "التعاميم والتعليمات الجمركية", ru: "Таможенные циркуляры и инструкции" },
     url: "https://www.customs.gov.kw/CustomAnnouncement",
     rules: ["M-DO", "M-AWB", "M-CMR"],
     kuwaitOnly: true,
@@ -45,8 +45,8 @@ const BASE: Source[] = [
   },
   {
     id: "kpa-shipping-agents",
-    publisher: { en: "Kuwait Ports Authority", ar: "مؤسسة الموانئ الكويتية" },
-    title: { en: "Shipping agent process and approved agents", ar: "إجراءات الوكيل الملاحي والوكلاء المعتمدون" },
+    publisher: { en: "Kuwait Ports Authority", ar: "مؤسسة الموانئ الكويتية", ru: "Управление портов Кувейта" },
+    title: { en: "Shipping agent process and approved agents", ar: "إجراءات الوكيل الملاحي والوكلاء المعتمدون", ru: "Порядок работы морских агентов и утвержденные агенты" },
     url: "https://www.kpa.gov.kw/en/services/shipping-agent-process/",
     rules: ["M-DO"],
     from: /^Shipping Agent Process$/,
@@ -54,8 +54,8 @@ const BASE: Source[] = [
   },
   {
     id: "pafn-procedures",
-    publisher: { en: "Public Authority for Food and Nutrition", ar: "الهيئة العامة للغذاء والتغذية" },
-    title: { en: "Procedures manual: what imported food needs", ar: "دليل الإجراءات: ما تحتاجه الأغذية المستوردة" },
+    publisher: { en: "Public Authority for Food and Nutrition", ar: "الهيئة العامة للغذاء والتغذية", ru: "Государственное управление по продовольствию и питанию" },
+    title: { en: "Procedures manual: what imported food needs", ar: "دليل الإجراءات: ما تحتاجه الأغذية المستوردة", ru: "Руководство по процедурам: что нужно для импортного продовольствия" },
     url: "https://www.pafn.gov.kw/AR/ProceduresManual",
     rules: ["G-HALAL"],
     from: /^دليل الإجراءات$/,
@@ -64,8 +64,8 @@ const BASE: Source[] = [
   },
   {
     id: "pafn-news",
-    publisher: { en: "Public Authority for Food and Nutrition", ar: "الهيئة العامة للغذاء والتغذية" },
-    title: { en: "News: food warnings, precautionary recalls and bans", ar: "الأخبار: التحذيرات الغذائية والسحب الاحترازي والحظر" },
+    publisher: { en: "Public Authority for Food and Nutrition", ar: "الهيئة العامة للغذاء والتغذية", ru: "Государственное управление по продовольствию и питанию" },
+    title: { en: "News: food warnings, precautionary recalls and bans", ar: "الأخبار: التحذيرات الغذائية والسحب الاحترازي والحظر", ru: "Новости: предупреждения о продуктах, превентивные отзывы и запреты" },
     url: "https://www.pafn.gov.kw/AR/News",
     rules: ["G-HEALTH"],
     // the list runs from the search box's clear button to the footer's social media heading
@@ -74,8 +74,8 @@ const BASE: Source[] = [
   },
   {
     id: "ita-kuwait-import",
-    publisher: { en: "US International Trade Administration", ar: "إدارة التجارة الدولية الأمريكية" },
-    title: { en: "Kuwait: import requirements and documentation", ar: "الكويت: متطلبات الاستيراد ومستنداته" },
+    publisher: { en: "US International Trade Administration", ar: "إدارة التجارة الدولية الأمريكية", ru: "Администрация международной торговли США" },
+    title: { en: "Kuwait: import requirements and documentation", ar: "الكويت: متطلبات الاستيراد ومستنداته", ru: "Кувейт: требования к импорту и документы" },
     url: "https://www.trade.gov/country-commercial-guides/kuwait-import-requirements-and-documentation",
     rules: ["B-INV", "B-PL", "B-MANDATE", "O-COO", "M-BL"],
     from: /^Select Country Guide$/,

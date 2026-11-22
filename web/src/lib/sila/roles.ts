@@ -1,7 +1,7 @@
 import type { Bi } from "../i18n";
 import type { Me, Person, State, Ws } from "./types";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /**
  * What people can do. Sila is business to business: every account belongs to a registered company (or, for
@@ -18,10 +18,10 @@ export const ACCESS: Record<Ws, Access> = {
   broker: {
     member: { name: b("Everyone", "الجميع"), can: b("Works every client file: checks documents, prepares declaration sheets and records the customs system's number.", "يعمل على كل ملفات العملاء: يراجع المستندات ويعدّ أوراق البيان ويسجّل رقم النظام الجمركي.") },
     admin: { name: b("Admin", "مسؤول"), can: b("Also adds and removes people.", "ويضيف الأشخاص ويزيلهم أيضاً.") },
-    licensed: { name: b("Licensed broker", "مخلّص مرخّص"), can: b("Also approves declarations. Needs their own customs broker licence, which Sila checks.", "ويعتمد البيانات أيضاً، ويلزمه رخصة تخليص جمركي باسمه تتحقق منها صلة.") },
+    licensed: { name: b("Licensed broker", "مخلّص مرخّص", "Лицензированный брокер"), can: b("Also approves declarations. Needs their own customs broker licence, which Sila checks.", "ويعتمد البيانات أيضاً، ويلزمه رخصة تخليص جمركي باسمه تتحقق منها صلة.") },
   },
   customs: {
-    member: { name: b("Officer", "موظف جمركي"), can: b("Looks up and verifies, reviews the files shared for the post, asks brokers.", "يبحث ويتحقق ويراجع الملفات المرسلة إلى المركز ويسأل المخلّصين.") },
+    member: { name: b("Officer", "موظف جمركي", "Должностное лицо"), can: b("Looks up and verifies, reviews the files shared for the post, asks brokers.", "يبحث ويتحقق ويراجع الملفات المرسلة إلى المركز ويسأل المخلّصين.") },
     admin: { name: b("Head of post", "رئيس المركز"), can: b("Also signs the post's document rules and notice, assigns files to officers, sees the post's numbers and brief, and gives and removes officers' access. Appointed by the customs administration.", "ويوقّع قواعد المستندات والإشعار المسبق للمركز، ويُسند الملفات إلى الموظفين، ويطّلع على أرقام المركز وتقريره، ويمنح صلاحيات الموظفين ويلغيها. وتعيّنه إدارة الجمارك.") },
   },
   agency: {

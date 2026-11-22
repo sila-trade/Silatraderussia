@@ -6,7 +6,7 @@ import { BODY_BY_KGAC, bodyShort } from "../law";
 import type { Trigger } from "./trigger";
 import { listIn } from "../../i18n";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const join = (xs: Bi[], en: string, ar: string): Bi => b(xs.map((x) => x.en).join(en), xs.map((x) => x.ar).join(ar));
 const MODE: Record<string, Bi> = { sea: b("sea", "البحر"), air: b("air", "الجو"), land: b("land", "البر") };
 

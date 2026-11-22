@@ -17,7 +17,7 @@ import { isCancelled } from "./stage";
 // to add with the rule that asks for them, how Sila verified the company, and who uses them. The page lays them out
 // with their uploads and decides nothing.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export function papersPage(st: State, o: Org, ws: string | undefined, now: number) {
   const papers = st.papers.filter((p) => p.org === o.id);
@@ -37,7 +37,7 @@ export function papersPage(st: State, o: Org, ws: string | undefined, now: numbe
           : decided?.handChecked && Object.keys(decided.handChecked).length ? b("Sila's reviewer checked each paper with its issuer.", "تحقّق مراجع صلة من كل ورقة لدى الجهة المصدرة لها.") : b("Verified by Sila's reviewer from these papers.", "وثّقها مراجع صلة من هذه الأوراق.");
   const used = st.shipments.filter((s) => s.importer === o.id && !isCancelled(s)).length;
   return {
-    title: broker ? b("Office papers", "أوراق المكتب") : b("Company papers", "أوراق الشركة"),
+    title: broker ? b("Office papers", "أوراق المكتب", "Документы офиса") : b("Company papers", "أوراق الشركة", "Документы компании"),
     sub: titles ? (why === "ebl" ? b("Sila verifies your company from them: an eBL passes only between verified companies.", "توثّق صلة شركتكم منها: لا ينتقل سند الشحن الإلكتروني إلا بين شركات موثّقة.")
       : b("Kept on your account, given when a file needs them.", "تُحفظ في حسابكم، وتُقدَّم حين يحتاجها ملف.")) : broker ? b("Given when you registered. Sila checks them to verify your office, and tells you before anything expires.", "قُدّمت عند تسجيلكم. تتحقق منها صلة لتوثيق مكتبكم، وتنبّهكم قبل انتهاء أي منها.")
       : b("Given when you registered. Every shipment, your broker and customs use them from here. You're told before anything expires.", "قُدّمت عند تسجيلكم. تستخدمها كل شحنة ومخلّصكم والجمارك من هنا، وتُنبَّهون قبل انتهاء أي منها."),
@@ -49,7 +49,7 @@ export function papersPage(st: State, o: Org, ws: string | undefined, now: numbe
         data: { doc: p.doc, type: p.type, fileless, tone: (left < 0 ? "bad" : soon ? "warn" : "ok") as "bad" | "warn" | "ok", soon: !!p.validUntil && soon, until: p.validUntil },
         name: DOC[p.type].name, issuer: p.issuedBy.en ? p.issuedBy : undefined,
         upload: fileless ? b("Upload the paper itself so Sila can verify it.", "ارفعوا الورقة نفسها لتتحقق منها صلة.") : undefined,
-        status: fileless ? undefined : !p.validUntil ? b("No expiry", "دون انتهاء") : left < 0 ? b("Expired", "منتهية") : renderBi(msg("papersPage.papersPage.1", { validUntil: { date: p.validUntil } })),
+        status: fileless ? undefined : !p.validUntil ? b("No expiry", "دون انتهاء", "Бессрочно") : left < 0 ? b("Expired", "منتهية") : renderBi(msg("papersPage.papersPage.1", { validUntil: { date: p.validUntil } })),
       };
     }),
     missing: missing.map((t: DocType) => ({ data: { type: t, basis: PAPER_BASIS[t] }, name: DOC[t].name })),

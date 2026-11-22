@@ -27,7 +27,7 @@ export function lookupPage(st: State, visible: Shipment[], q: string, agency: bo
   const k = q.trim().toLowerCase();
   if (!k) return undefined;
   const files = visible.filter((s) => carries(st, s, lookupKey(k)));
-  const b = (en: string, ar: string): Bi => ({ en, ar });
+  const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
   return {
     data: { files: files.map((s) => s.id) },
     title: matchesForWords(files.length, q),

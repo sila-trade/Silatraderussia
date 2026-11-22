@@ -1,5 +1,5 @@
 import { msg, renderBi, fragment } from "./msg";
-import { type Bi, lowerFirst } from "../i18n";
+import { type Bi, lowerFirst, ruOf } from "../i18n";
 import { docAs, POSTS, termsWords } from "./catalog";
 import { fmtDate, relDays } from "../format";
 import { deciders, decisionOf, forAgency, outcomeName, pathName, regimeOf } from "./agency";
@@ -20,7 +20,7 @@ import { wentAheadOf } from "./stage";
 // the same scenario reads the same, for every company (the owner, 5 November). What a card carries to lay itself out
 // (the documents, the check, the claim) is under `data`: the walks read its words, not its data.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** Each agency the file goes to, where it stands: its decision, the path it planned, or its documents checked. */
 export function agencyNotes(st: State, s: Shipment): Bi[] {
@@ -31,8 +31,8 @@ export function agencyNotes(st: State, s: Shipment): Bi[] {
     const body = bodies.find((d) => d.org?.id === o.id), dec = body ? decisionOf(st, s, body) : undefined;
     // an agency without paths of its own to plan checks the documents and decides in its system
     const what = dec ? outcomeName(o, dec.kind) : side?.plan ? pathName(o, side.plan.path)
-      : Object.keys(regimeOf(o)?.paths ?? {}).length ? b("not planned yet", "لم يُخطط بعد")
-      : side?.checked ? b("documents checked", "دقّقت المستندات") : b("documents not checked yet", "لم تُدقّق المستندات بعد");
+      : Object.keys(regimeOf(o)?.paths ?? {}).length ? b("not planned yet", "لم يُخطط بعد", "еще не запланировано")
+      : side?.checked ? b("documents checked", "دقّقت المستندات", "документы проверены") : b("documents not checked yet", "لم تُدقّق المستندات بعد", "документы еще не проверены");
     const first = (x: string) => x.split(/[;:]/)[0];
     const name = govName(o);
     return b(`${name.en}: ${lowerFirst(first(what.en))}`, `${name.ar}: ${first(what.ar)}`);
@@ -79,17 +79,17 @@ export function originCard(st: State, s: Shipment) {
   return {
     data: { inv, coo, check, claim, file }, certified, mismatch,
     badge: check && check.state !== "pending" ? { tone: check.state === "pass" ? "ok" as const : check.state === "warn" ? "warn" as const : "bad" as const,
-      words: check.state === "pass" ? b("Agrees", "متطابق") : claim?.state === "fail" && !mismatch ? b("Not backed", "غير مُثبت") : check.state === "warn" ? b("Worth a check", "يستحق التحقق") : b("Doesn't agree", "غير متطابق") } : undefined,
+      words: check.state === "pass" ? b("Agrees", "متطابق", "Совпадает") : claim?.state === "fail" && !mismatch ? b("Not backed", "غير مُثبت", "Не подтверждено") : check.state === "warn" ? b("Worth a check", "يستحق التحقق", "Стоит проверить") : b("Doesn't agree", "غير متطابق", "Не совпадает") } : undefined,
     // (a duty-free claim the file doesn't back says so below, proof by proof)
     status: failing ? undefined : check && check.state !== "pending" ? check.detail : originWaitWords(s, !inv, certified && !coo),
     // (an invoice that doesn't give each line's origin is why a certificate is asked)
     noLineOrigin: !!inv && !statesOrigin(inv),
     // (the copy by its own form; before one is in, by the name the file asks it)
     form: docAs(s, coo, "COO"),
-    producer: producer && !claim ? { org: producer, activity: producer.activity === "maker" ? b("Registered to make goods", "مسجّلة للتصنيع") : producer.activity === "trader" ? b("Registered to trade goods", "مسجّلة للتجارة") : b("Activity not stated", "النشاط غير مذكور"),
+    producer: producer && !claim ? { org: producer, activity: producer.activity === "maker" ? b("Registered to make goods", "مسجّلة للتصنيع", "Зарегистрирована для производства товаров") : producer.activity === "trader" ? b("Registered to trade goods", "مسجّلة للتجارة", "Зарегистрирована для торговли товарами") : b("Activity not stated", "النشاط غير مذكور", "Вид деятельности не указан"),
       freeZone: producer.freeZone ? freeZoneWords(producer.freeZone) : undefined } : undefined,
     shippedFrom: s.origin.from && s.origin.from !== s.origin.country ? land(s.origin.from) : undefined,
-    claimed: claim && claim.state !== "pending" ? { title: claim.group === "gcc" ? b("Duty-free: GCC national products", "إعفاء: منتجات وطنية خليجية") : b("Duty-free: Arab goods under GAFTA", "إعفاء: سلع عربية ضمن منطقة التجارة الحرة"),
+    claimed: claim && claim.state !== "pending" ? { title: claim.group === "gcc" ? b("Duty-free: GCC national products", "إعفاء: منتجات وطنية خليجية", "Без пошлины: национальные товары ССАГПЗ") : b("Duty-free: Arab goods under GAFTA", "إعفاء: سلع عربية ضمن منطقة التجارة الحرة", "Без пошлины: арабские товары по GAFTA"),
       stake: known ? claimStakeWords(claim.stake, claim.state === "pass") : undefined, ifFails: known && claim.state !== "pass" } : undefined,
   };
 }
@@ -105,8 +105,8 @@ export function exportCard(st: State, s: Shipment, ws?: string) {
   return {
     data: { gaps: g },
     sub: g ? undefined : exportDeclWords(st, s, asked, passed),
-    ask: ws === "customs" && !asked && atCustoms(s) && !g ? b(`Please send the export declaration filed in ${where.en} for these goods, with its reference.`, `يرجى إرسال بيان التصدير المقدّم في ${where.ar} لهذه البضاعة، مع مرجعه.`) : undefined,
-    badge: g && check ? { tone: check.state === "pass" ? "ok" as const : "bad" as const, words: check.state === "pass" ? b("Matches the invoice", "يطابق الفاتورة") : b("Differs from the invoice", "يختلف عن الفاتورة") } : undefined,
+    ask: ws === "customs" && !asked && atCustoms(s) && !g ? b(`Please send the export declaration filed in ${where.en} for these goods, with its reference.`, `يرجى إرسال بيان التصدير المقدّم في ${where.ar} لهذه البضاعة، مع مرجعه.`, `Пожалуйста, пришлите экспортную декларацию на эти товары, поданную в ${ruOf(where)}, с ее номером.`) : undefined,
+    badge: g && check ? { tone: check.state === "pass" ? "ok" as const : "bad" as const, words: check.state === "pass" ? b("Matches the invoice", "يطابق الفاتورة", "Совпадает с инвойсом") : b("Differs from the invoice", "يختلف عن الفاتورة", "Отличается от инвойса") } : undefined,
     lines: g ? g.groups.map((x) => { const under = g.values.includes(x) || g.qty.includes(x); return { data: { x }, under, stake: under && x.stake > 0 ? lineAtStakeWords(x.stake) : undefined }; }) : [],
   };
 }
@@ -117,19 +117,19 @@ export function exportCard(st: State, s: Shipment, ws?: string) {
 export function standsCard(st: State, s: Shipment, a: Actor) {
   const r = customsReview(s), arrived = hasArrived(s), declared = isDeclared(s), d = declarationOf(s);
   const person = (id?: string): Bi => (id ? st.people[id]?.name ?? b("", "") : b("", ""));
-  const broker = st.orgs[s.broker ?? ""]?.short ?? b("the broker", "المخلّص");
+  const broker = st.orgs[s.broker ?? ""]?.short ?? b("the broker", "المخلّص", "таможенный представитель");
   const open = s.checklist.filter((i) => isOpen(i) && gateOf(i) !== "release" && !fromFiling(i)).length;
   const pw = packWords(st, s, { arrived, reviewed: !!r, open });
   // who and when, in one line: a name, then the day and time
   const byOn = (who: Bi, at?: string): Bi => b(`${who.en}${at ? ` · ${fmtDate(at, "en", true)}` : ""}`, `${who.ar}${at ? ` · ${fmtDate(at, "ar", true)}` : ""}`);
   const rows: { label: Bi; value: Bi }[] = [];
-  if (d.tempNo) rows.push({ label: b("Filed", "قُدّم"), value: byOn(broker, d.filedAt) });
-  if (declared) rows.push({ label: b("Approved", "اعتُمد"), value: byOn(person(d.approvedBy), d.approvedAt) });
+  if (d.tempNo) rows.push({ label: b("Filed", "قُدّم", "Подано"), value: byOn(broker, d.filedAt) });
+  if (declared) rows.push({ label: b("Approved", "اعتُمد", "Утверждено"), value: byOn(person(d.approvedBy), d.approvedAt) });
   // (prepared and approved by the same licensed broker is one act, its approval: the owner, 2 November; a colleague
   // without the licence that sent it to be signed shows on its own line)
-  if (d.preparedAt && !(declared && d.preparedBy === d.approvedBy)) rows.push({ label: b("Prepared", "أُعدّ"), value: byOn(person(d.preparedBy), d.preparedAt) });
+  if (d.preparedAt && !(declared && d.preparedBy === d.approvedBy)) rows.push({ label: b("Prepared", "أُعدّ", "Подготовлено"), value: byOn(person(d.preparedBy), d.preparedAt) });
   // (a review done is one line, who and when; none recorded says nothing: the officer reading this is the review)
-  if (r && (arrived || declared || d.preparedAt)) rows.push({ label: b("Reviewed before arrival", "رُوجع قبل الوصول"), value: byOn(person(r.by), r.at) });
+  if (r && (arrived || declared || d.preparedAt)) rows.push({ label: b("Reviewed before arrival", "رُوجع قبل الوصول", "Проверено до прибытия"), value: byOn(person(r.by), r.at) });
   return {
     title: pw.title, before: !declared && !arrived,
     sub: r && !arrived && !declared && !d.preparedAt ? byOn(person(r.by), r.at) : undefined,
@@ -140,7 +140,7 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
     past: wentAheadOf(s).filter((w) => w.step === "approve").flatMap((w) => w.open).map((x) => x.reason),
     // (in the MVP the file's part ends at the filing: what customs decides after it is the customs system's)
     // (and once released, nothing more: the title says it, with customs' reference)
-    after: declared && !releaseOf(s) && (!d.tempNo || afterFilingOn()) ? (d.tempNo ? b("Customs decides in its own system and the agencies in theirs. What they decide can be recorded here, by choice, for the importer and its broker to see.", "تقرّر الجمارك في نظامها والجهات في أنظمتها. ويمكن تسجيل ما تقرّره هنا اختيارياً، ليراه المستورد ومخلّصه.") : pw.files) : undefined,
+    after: declared && !releaseOf(s) && (!d.tempNo || afterFilingOn()) ? (d.tempNo ? b("Customs decides in its own system and the agencies in theirs. What they decide can be recorded here, by choice, for the importer and its broker to see.", "تقرّر الجمارك في نظامها والجهات في أنظمتها. ويمكن تسجيل ما تقرّره هنا اختيارياً، ليراه المستورد ومخلّصه.", "Таможня принимает решения в своей системе, контролирующие органы — в своих. Их решения при желании можно записать здесь, чтобы их видели импортер и его таможенный представитель.") : pw.files) : undefined,
   };
 }
 
@@ -155,13 +155,13 @@ export function packFactsCard(st: State, s: Shipment, now: number) {
   const arrived = hasArrived(s, now);
   const when = s.eta ? b(fmtDate(s.eta, "en"), fmtDate(s.eta, "ar")) : b("", "");
   return {
-    arrival: arrived ? { label: b("Arrived", "وصلت"), value: when }
-      : { label: b("Arrives", "الوصول"), value: s.eta ? b(`${when.en} · ${relDays(s.eta, "en", now)}`, `${when.ar} · ${relDays(s.eta, "ar", now)}`) : when },
+    arrival: arrived ? { label: b("Arrived", "وصلت", "Прибыли"), value: when }
+      : { label: b("Arrives", "الوصول", "Прибытие"), value: s.eta ? b(`${when.en} · ${relDays(s.eta, "en", now)}`, `${when.ar} · ${relDays(s.eta, "ar", now)}`) : when },
     docsIn: docsInWords(done, total),
-    notice: notice === undefined ? b("Arrival date not known yet", "لم يُعرف موعد الوصول بعد")
+    notice: notice === undefined ? b("Arrival date not known yet", "لم يُعرف موعد الوصول بعد", "Дата прибытия еще не известна")
       // (none: said once, with the day it reached the post, rather than "None: sent on or after arrival · sent 10 Nov")
       : notice <= 0 ? renderBi(msg("customsCard.packFactsCard.1", { notice: { key: (notice === 0) ? "yes" : "no" }, at: { date: at } }))
-      : notice === 1 ? b("1 day", "يوم واحد") : notice === 2 ? b("2 days", "يومان") : noticeDaysWords(notice),
+      : notice === 1 ? b("1 day", "يوم واحد", "1 день") : notice === 2 ? b("2 days", "يومان", "2 дня") : noticeDaysWords(notice),
     sent: customsSide(s).sharedAt && (notice === undefined || notice > 0) ? fragment(msg("customsCard.packFactsCard.2", { at: { date: at } })) : undefined,
     // (the terms of sale as the contract gives them, a foreign place as written: data, as a name is)
     data: { terms: termsWords(s) },
@@ -188,16 +188,16 @@ export function signalsCard(st: State, s: Shipment) {
   const staked = sig.filter((y) => y.stake).length;
   // where the evidence for each signal is: the tab, and the link's words
   const where = (key: string) =>
-    key === "check-origin" || key === "check-export" || /^(valuation|overvalue|antidumping)-/.test(key) ? { tab: "goods" as const, words: b("See the goods", "اعرضوا البضاعة") }
-      : key.startsWith("check-") ? { tab: "checks" as const, words: b("See the check", "اعرضوا الفحص") }
-        : key.startsWith("approval-") ? { tab: "documents" as const, words: b("See the documents", "اعرضوا المستندات") }
+    key === "check-origin" || key === "check-export" || /^(valuation|overvalue|antidumping)-/.test(key) ? { tab: "goods" as const, words: b("See the goods", "اعرضوا البضاعة", "Посмотреть товары") }
+      : key.startsWith("check-") ? { tab: "checks" as const, words: b("See the check", "اعرضوا الفحص", "Посмотреть проверку") }
+        : key.startsWith("approval-") ? { tab: "documents" as const, words: b("See the documents", "اعرضوا المستندات", "Посмотреть документы") }
           : undefined;
   return {
     count: sig.length,
     stake: stake > 0 ? signalsStakeWords(stake) : undefined,
     rows: sig.map((x) => ({
       data: { key: x.key }, tone: x.level === "high" ? "bad" as const : x.level === "medium" ? "warn" as const : "neutral" as const,
-      level: x.level === "high" ? b("Look closely", "يستحق التدقيق") : x.level === "medium" ? b("Worth a check", "يستحق التحقق") : b("Minor", "طفيف"),
+      level: x.level === "high" ? b("Look closely", "يستحق التدقيق", "Требует внимания") : x.level === "medium" ? b("Worth a check", "يستحق التحقق", "Стоит проверить") : b("Minor", "طفيف", "Незначительно"),
       // the line, then what is behind it; the duty at stake is the card's, and a signal's own only beside others'
       text: x.text, stake: x.stake && staked > 1 ? signalStakeWords(x.stake) : undefined, more: x.more, why: x.why, go: where(x.key),
     })),

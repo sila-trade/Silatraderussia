@@ -14,7 +14,7 @@ import { departurePassed } from "./arrival";
 // the documents still owed on it with a due date, by who owes them. The lists lay them out and decide nothing; the walks
 // read the same with the page that draws it (page.ts), so the same scenario reads the same, for every company (the owner, 5 November).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** A file with no sailing date yet whose bill the carrier is drafting on a vessel it named: booked, on that vessel (the
  * draft carries the carrier's booking; the sailing date comes with the bill as issued). */
@@ -27,10 +27,10 @@ export function bookedOn(s: Shipment): Bi | undefined {
 export function whereNow(s: Shipment, now: number): Bi {
   // (in, whether this party sees the document or not: the journey bar reads it the same way, engine.ts shippedBy)
   const shipped = shippedBy(s, now);
-  if (hasArrived(s, now)) return b("Arrived", "وصلت");
-  if (shipped) return s.mode === "sea" ? b("At sea", "في البحر") : s.mode === "air" ? b("In the air", "في الجو") : b("On the road", "على الطريق");
-  if (!s.etd) return bookedOn(s) ?? b("Not booked yet", "لم تُحجز بعد");
-  return departurePassed(s.etd, now) ? b("Due to have shipped", "كان يُفترض أن تُشحن") : renderBi(msg("deskCard.whereNow.1", { etd: { date: s.etd } }));
+  if (hasArrived(s, now)) return b("Arrived", "وصلت", "Прибыли");
+  if (shipped) return s.mode === "sea" ? b("At sea", "في البحر", "В море") : s.mode === "air" ? b("In the air", "في الجو", "В воздухе") : b("On the road", "على الطريق", "В пути");
+  if (!s.etd) return bookedOn(s) ?? b("Not booked yet", "لم تُحجز بعد", "Еще не забронировано");
+  return departurePassed(s.etd, now) ? b("Due to have shipped", "كان يُفترض أن تُشحن", "Должно было быть отгружено") : renderBi(msg("deskCard.whereNow.1", { etd: { date: s.etd } }));
 }
 
 /** The documents still owed on a file with a due date, one line per party that owes them, soonest first: who, which,
@@ -47,9 +47,9 @@ export function dueOn(st: State, s: Shipment, org: string, a: Actor, now: number
     const late = g.items.some((i) => isOverdue(i, now));
     return {
       data: { owner: g.owner, items: g.items, at: dueOf(g.items[0]) },
-      who: g.owner === org ? b("You", "أنتم") : st.orgs[g.owner]?.short ?? b("", ""),
+      who: g.owner === org ? b("You", "أنتم", "Вы") : st.orgs[g.owner]?.short ?? b("", ""),
       names: b(listIn(named.map((x, n) => (n > 0 ? lowerFirst(x.en) : x.en)), "en", { and: false }), listIn(named.map((x) => x.ar), "ar", { and: false })),
-      late, when: late ? b("overdue", "متأخر") : b(relDays(dueOf(g.items[0]), "en", now), relDays(dueOf(g.items[0]), "ar", now)),
+      late, when: late ? b("overdue", "متأخر", "просрочено") : b(relDays(dueOf(g.items[0]), "en", now), relDays(dueOf(g.items[0]), "ar", now)),
     };
   });
 }

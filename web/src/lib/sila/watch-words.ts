@@ -7,7 +7,7 @@ import { type Bi, arFor, arN, upperFirst, listIn } from "../i18n";
 // (the owner, 5 November: every sentence a screen shows from data is a function in the core, the screens lay it out).
 // Names come in as the reader's language shows them.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const list = (xs: Bi[]) => b(listIn(xs.map((x) => x.en), "en", { and: false }), listIn(xs.map((x) => x.ar), "ar", { and: false }));
 
 /** How many lines of a source changed, and how many more are left at the source. */

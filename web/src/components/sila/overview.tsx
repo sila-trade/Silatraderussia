@@ -96,7 +96,7 @@ export function Arriving({ me, block }: { me: Me; block: PageBlock }) {
                 <Link href={fileHref(me.ws, s.id)} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 hover:bg-surface-2">
                   <span className="w-14 shrink-0 text-center">
                     <span className="block text-[17px] font-semibold leading-none tabular-nums text-fg">{s.eta ? dateFormat(HOME.locale[lang], { day: "numeric", timeZone: HOME.timeZone }).format(new Date(s.eta)) : "—"}</span>
-                    <span className="mt-1 block text-[12px] text-muted">{s.eta ? dateFormat(HOME.locale[lang as "en" | "ar"], { month: "short", timeZone: HOME.timeZone }).format(new Date(s.eta)) : null}</span>
+                    <span className="mt-1 block text-[12px] text-muted">{s.eta ? dateFormat(HOME.locale[lang], { month: "short", timeZone: HOME.timeZone }).format(new Date(s.eta)) : null}</span>
                   </span>
                   <span className="min-w-0 flex-1 basis-0">
                     <span className="block truncate text-[14px] font-semibold text-fg"><bdi>{say(r.heading)}</bdi></span>

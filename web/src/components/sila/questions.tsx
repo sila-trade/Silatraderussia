@@ -152,7 +152,7 @@ export function Questions({ s, me, card }: { s: Shipment; me: Me; card?: Questio
 }
 
 /** The replies to a question, in order, as the question lists show them under it (rows.ts questionMessages). */
-export function QuestionReplies({ q, st, s }: { q: Parameters<typeof questionMessages>[0]; st: { people: Record<string, { name: { en: string; ar: string } }>; docs: Record<string, { type: DocType; number?: string }> }; s: Shipment }) {
+export function QuestionReplies({ q, st, s }: { q: Parameters<typeof questionMessages>[0]; st: { people: Record<string, { name: { en: string; ar: string; ru?: string } }>; docs: Record<string, { type: DocType; number?: string }> }; s: Shipment }) {
   const { L } = useT();
   return (<>{questionMessages(q).slice(1).map((m, i) => (
     <p key={i} className={cx("mt-1.5 rounded-xl px-3 py-2 text-[12.5px]", m.asker ? "bg-mark-soft/60" : "bg-ok-soft")}>

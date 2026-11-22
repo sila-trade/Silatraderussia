@@ -1,8 +1,8 @@
-import type { Lang } from "./i18n";
+import { ruN, type Lang } from "./i18n";
 import { HOME } from "./sila/home";
 
 // Arabic UI with Western digits, as is common in Kuwaiti business software.
-const loc = (lang: Lang) => (HOME.locale[lang as "en" | "ar"]);
+const loc = (lang: Lang) => HOME.locale[lang];
 
 /**
  * Intl's formatters, each made once for its locale and options and kept. A formatter holds ICU memory outside the JS
@@ -47,7 +47,7 @@ const named = (x: string, lang: Lang) => { const n = zoneName(lang); return n ? 
 /** A date as people read it; a date not known yet (a shipment's, before it is booked) says so. With its time, the time
  * (and the day it falls on) is the viewer's, its zone named where it isn't Kuwait's. */
 export function fmtDate(iso: string | undefined, lang: Lang, withTime = false) {
-  if (!iso) return lang === "ar" ? "لم يُعرف بعد" : "not known yet";
+  if (!iso) return lang === "ar" ? "لم يُعرف بعد" : lang === "ru" ? "еще не известно" : "not known yet";
   const d = new Date(iso);
   const out = dateFormat(loc(lang), {
     day: "numeric",
@@ -160,9 +160,13 @@ export function short(hash: string) {
 }
 
 /** "in 3 days", "2 days ago", "today": calendar days in Kuwait, at `now` (a date due this morning is "today" all day) */
-export function relDays(iso: string | undefined, lang: "en" | "ar", now: number) {
-  if (!iso) return lang === "ar" ? "لم يُعرف بعد" : "not known yet";
+export function relDays(iso: string | undefined, lang: Lang, now: number) {
+  if (!iso) return lang === "ar" ? "لم يُعرف بعد" : lang === "ru" ? "еще не известно" : "not known yet";
   const d = kwDays(iso, now);
+  if (lang === "ru") {
+    const n = Math.abs(d), unit = `${n} ${ruN(n, ["день", "дня", "дней"])}`;
+    return d === 0 ? "сегодня" : d === 1 ? "завтра" : d === -1 ? "вчера" : d > 0 ? `через ${unit}` : `${unit} назад`;
+  }
   if (lang === "ar") {
     const n = Math.abs(d), unit = n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يوماً`;
     return d === 0 ? "اليوم" : d === 1 ? "غداً" : d === -1 ? "أمس" : d > 0 ? `خلال ${unit}` : `قبل ${unit}`;

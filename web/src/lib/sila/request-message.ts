@@ -1,5 +1,5 @@
 import { countOf } from "./msg";
-import { lowerFirst } from "../i18n";
+import { lowerFirst, inLangOf } from "../i18n";
 import { fmtDate } from "../format";
 import { langOfCountry } from "./countries";
 import { DOC_GROUPS } from "./catalog";
@@ -19,17 +19,17 @@ const CARRIAGE: readonly string[] = [...DOC_GROUPS.sea, ...DOC_GROUPS.air, ...DO
 export function requestMessage(st: State, s: Shipment, r: Request, url: string) {
   const to = st.orgs[r.to], from = st.orgs[r.from];
   const lang = langOfCountry(to?.country);
-  const tx = (en: string, ar: string) => (lang === "ar" ? ar : en);
+  const tx = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en);
   // signed by a person Sila knows by name, or by the company alone
   const sender = Object.values(st.people).find((p) => p.org === r.from && !p.left && p.admin && !p.unnamed);
   const items = r.keys.map((k) => s.checklist.find((i) => i.key === k)).filter((i): i is ChecklistItem => !!i && isOpen(i));
   const lines = items.map((it, n) => {
     const g = sheetTo(st, s, it.type, r.to), rule = st.rules.find((x) => x.id === it.rule);
     const when = it.type === "DO" ? tx("when the goods arrive", "عند وصول البضاعة") : CARRIAGE.includes(it.type) ? tx("once the goods are loaded", "بعد تحميل البضاعة") : dueOf(it) ? tx(`due ${fmtDate(dueOf(it), "en")}`, `الموعد ${fmtDate(dueOf(it), "ar")}`) : tx("before the goods ship", "قبل شحن البضاعة");
-    const shows = g?.shows?.length ? `${tx("Must show", "يجب أن يتضمن")}: ${g.shows.map((x) => x[lang]).join(tx(", ", "، "))}.` : rule ? ruleNote(rule, s, st)[lang] : "";
+    const shows = g?.shows?.length ? `${tx("Must show", "يجب أن يتضمن")}: ${g.shows.map((x) => x[lang]).join(tx(", ", "، ", ", "))}.` : rule ? ruleNote(rule, s, st)[lang] : "";
     return [`${n + 1}. ${it.label[lang]} (${when})`, shows && `   ${shows}`, g?.who && `   ${g.who[lang]}`].filter(Boolean).join("\n");
   });
-  const titled = (x: { en: string; ar: string }) => { const t = fileTitle(s, x); return tx(t.en, t.ar); };
+  const titled = (x: { en: string; ar: string; ru?: string }) => { const t = fileTitle(s, x); return tx(t.en, t.ar); };
   const subject = titled({ en: `Documents for ${s.goods.en}`, ar: `مستندات ${s.goods.ar}` });
   // a bank: the credit to issue against what is shared with it, or the documents shared, at the link (never customs'
   // checklist, nor Sila's checks)
@@ -73,10 +73,10 @@ export function requestMessage(st: State, s: Shipment, r: Request, url: string) 
 export function requestChat(st: State, s: Shipment, r: Request, url: string) {
   const to = st.orgs[r.to], from = st.orgs[r.from];
   const lang = langOfCountry(to?.country);
-  const tx = (en: string, ar: string) => (lang === "ar" ? ar : en);
+  const tx = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en);
   const items = r.keys.map((k) => s.checklist.find((i) => i.key === k)).filter((i): i is ChecklistItem => !!i && isOpen(i));
   const due = items.map((i) => dueOf(i)).filter((x): x is string => !!x).sort()[0];
-  const what = items.length === 1 ? items[0].label[lang] : countOf("document", items.length)[lang];
+  const what = items.length === 1 ? inLangOf(items[0].label, lang) : inLangOf(countOf("document", items.length), lang);
   // nothing asked of it (a bank the importer shares documents with): the link is to see them
   if (!items.length) return [
     tx(`Hello ${to?.short.en ?? ""}, ${from?.short.en ?? ""} shared the documents for ${lowerFirst(s.goods.en)} (shipment ${s.id}) with you:`,
@@ -98,7 +98,7 @@ export function requestChat(st: State, s: Shipment, r: Request, url: string) {
 export function inviteChat(st: State, from: string, to: string, url: string) {
   const o = st.orgs[to], by = st.orgs[from];
   const lang = langOfCountry(o?.country);
-  const tx = (en: string, ar: string) => (lang === "ar" ? ar : en);
+  const tx = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en);
   // a brokerage invited by its e-mail alone goes by it until it registers: greeted without a name
   const hi = o && o.name.en !== o.email ? { en: `Hello ${o.short.en},`, ar: `مرحباً ${o.short.ar}،` } : { en: "Hello,", ar: "مرحباً،" };
   return [

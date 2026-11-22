@@ -15,7 +15,7 @@ import { brokerAwaited, clearanceParty } from "./stage";
 // parties they are sent on to have. The screen lays it out and decides nothing; the walks read the same
 // with the page that draws it (page.ts), so the same scenario reads the same, for every company (the owner, 5 November).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /**
  * A party's role on the file: the one name for it on every page that lists the file's parties (Who's on this file, the
@@ -24,14 +24,14 @@ const b = (en: string, ar: string): Bi => ({ en, ar });
  */
 export function roleOn(st: Pick<State, "orgs" | "docs">, s: Shipment, org: string): Bi {
   if (org === CUSTOMS) return b("", "");
-  if (org === s.importer) return b("Importer", "المستورد");
-  if (org === s.broker || org === brokerAwaited(s)) return b("Customs broker", "المخلّص الجمركي");
+  if (org === s.importer) return b("Importer", "المستورد", "Импортер");
+  if (org === s.broker || org === brokerAwaited(s)) return b("Customs broker", "المخلّص الجمركي", "Таможенный представитель");
   // the importer's bank, under a credit or a collection
-  if (org === s.bank && (s.payment === "lc" || s.payment === "cad")) return s.payment === "lc" ? b("Issuing bank", "البنك المُصدِر") : b("Collecting bank", "البنك المحصِّل");
+  if (org === s.bank && (s.payment === "lc" || s.payment === "cad")) return s.payment === "lc" ? b("Issuing bank", "البنك المُصدِر", "Банк-эмитент") : b("Collecting bank", "البنك المحصِّل", "Инкассирующий банк");
   // (any of the file's suppliers: manual run M8 F82, "Request a document" listed the second without its part)
-  if (org === s.exporter || !!s.suppliers?.includes(org)) return b("Supplier", "المورد");
+  if (org === s.exporter || !!s.suppliers?.includes(org)) return b("Supplier", "المورد", "Поставщик");
   if (org === s.forwarder && org === s.agent) return s.mode === "air" ? b("Forwarder and agent at the airport", "وكيل الشحن والوكيل في المطار") : b("Forwarder and agent at the port", "وكيل الشحن والوكيل الملاحي في الميناء");
-  if (org === s.forwarder) return b("Forwarder", "وكيل الشحن");
+  if (org === s.forwarder) return b("Forwarder", "وكيل الشحن", "Экспедитор");
   // the file's line is its line, also while it is asked for the delivery order until its agent at the port is named
   // (actions.ts askLine): a line in Oman read "Shipping agent" at Doha Port (manual run 3, 15 November)
   if (org === s.line) return b("Shipping line", "الخط الملاحي");
@@ -82,7 +82,7 @@ export function partiesCard(st: State, s: Shipment, org: string, a: Actor, ws: s
         owes: r ? partyOwesWords(st, s, o) : undefined,
         link: link && requestOpen(r!) ? { emailed: lw!.emailed, seesWhat: lw!.seesWhat } : undefined,
         // (as the documents' list: a party asked or reminded today isn't reminded again that day)
-        remind: !keys.length ? undefined : today(requestReminded(r!)) ? b("Reminded today", "ذُكّر اليوم") : today(r!.at) ? b("Asked today", "طُلب اليوم") : undefined,
+        remind: !keys.length ? undefined : today(requestReminded(r!)) ? b("Reminded today", "ذُكّر اليوم") : today(r!.at) ? b("Asked today", "طُلب اليوم", "Запрошено сегодня") : undefined,
         canRemind: keys.length > 0 && !today(requestReminded(r!)) && !today(r!.at),
       };
     }),

@@ -22,7 +22,7 @@ import { L_KB_UI } from "@/lib/sila/library-ui";
 // everything Sila applies to each, the regulations (the requirements by body, the laws and instructions, the bodies),
 // and customs' circulars and instructions. Arabic is the authentic text; English Sila translated says so.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 type View = "goods" | "regulations" | "circulars";
 
 export function Library() {

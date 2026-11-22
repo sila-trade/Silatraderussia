@@ -20,7 +20,7 @@ import { UI } from "@/lib/sila/ui-words";
 export function useTx() {
   const { lang } = useT();
   // (the same function while the language stays: the account page's effects that use it run once)
-  return useCallback((en: string, ar: string) => (lang === "ar" ? ar : en), [lang]);
+  return useCallback((en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en), [lang]);
 }
 /** A sentence the rules core says (its words functions), in the reader's language. */
 export function useSay() {
@@ -37,8 +37,8 @@ const WEAK_AR: Record<string, string> = {
   "not a common password": "لا كلمة مرور شائعة",
 };
 /** What the server's refusal means, in words. */
-export function problemText(e: unknown, tx: (en: string, ar: string) => string): string {
-  const say = (w: { en: string; ar: string }) => tx(w.en, w.ar);
+export function problemText(e: unknown, tx: (en: string, ar: string, ru?: string) => string): string {
+  const say = (w: { en: string; ar: string; ru?: string }) => tx(w.en, w.ar, w.ru);
   const code = e instanceof ApiError ? e.code : "network";
   const detail = e instanceof ApiError ? e.message : "";
   switch (code) {
@@ -97,8 +97,8 @@ export function PasswordField({ id, name, auto, value, onChange }: { id: string;
 }
 
 /** Why Keycloak's sign-in came back without a session (routes/oidc.ts sends the reason). */
-function signInProblem(code: string, tx: (en: string, ar: string) => string) {
-  const say = (w: { en: string; ar: string }) => tx(w.en, w.ar);
+function signInProblem(code: string, tx: (en: string, ar: string, ru?: string) => string) {
+  const say = (w: { en: string; ar: string; ru?: string }) => tx(w.en, w.ar, w.ru);
   switch (code) {
     case "email_not_verified": return say(A_AUTH_UI.confirmYourEMailAddress);
     case "no_account": return say(A_AUTH_UI.thereSNoSilaAccount);

@@ -8,7 +8,7 @@ import { checked as ddChecked, DD_NAME, givenProblems, paperNote, riskOf } from 
 import { alertsOf, kybByHand, kybKeysOf, KYB_NAME, screenedOn, usListsOnly } from "./kyb";
 import type { DocType, Org, SanctionMatch, Severity, State, Verification } from "./types";
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 // Sila's checks on an application to be verified, for Sila's reviewer, who decides it: a Kuwaiti company's
 // registration (the papers it uploaded against what it registered, whether another company on Sila holds the same
@@ -73,7 +73,7 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
     // every paper uploaded is the reviewer's to check with its issuer, whatever else Sila found on it: done, it says who
     // and when beside what was found
     const who = ISSUER[type] ?? b("its issuer", "الجهة المصدرة"), done = v?.handChecked?.[key];
-    const by = done ? st.people[done.by]?.name ?? b("Sila's reviewer", "مراجع صلة") : undefined;
+    const by = done ? st.people[done.by]?.name ?? b("Sila's reviewer", "مراجع صلة", "Проверяющий Sila") : undefined;
     const checkedNote = done && by ? renderBi(msg("review.registrationLines.2", { who: { text: who }, by: { text: by }, at: { date: done.at } })) : undefined;
     const found_ = (line: ReviewCheck): number => out.push({ ...line, ...(checkedNote && line.state === "issue" ? { note: fragment(msg("bank.collectionStepsWords.2", { dishonoured: { text: line.note }, acts: { text: checkedNote } })) } : {}), byHand: done ?? {} });
     // what the files Sila holds say about it: one Sila made itself, or another company gave first (unless the reviewer
@@ -115,7 +115,7 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   const others = Object.values(st.orgs).filter((x) => x.id !== o.id && x.member && !x.removed);
   const twin = (pick: (x: Org) => string | undefined, mine?: string) => (mine ? others.find((x) => sameNumber(pick(x), mine)) : undefined);
   const dupCr = twin((x) => x.ids.cr, o.ids.cr), dupLic = o.kind === "broker" ? twin((x) => x.ids.brokerLicence, o.ids.brokerLicence) : undefined;
-  const unique = b("Not on Sila already", "غير مسجّلة في صلة من قبل");
+  const unique = b("Not on Sila already", "غير مسجّلة في صلة من قبل", "Еще нет в Sila");
   const named = sameNameOn(st, o);
   out.push(dupCr || dupLic
     ? issue("unique", unique, "high", dupCr
@@ -133,7 +133,7 @@ export function sameNameOn(st: Pick<State, "orgs">, o: Org): Org | undefined {
   const key = nameKey(o.name.en);
   return key ? Object.values(st.orgs).find((x) => x.id !== o.id && !x.removed && nameKey(x.name.en) === key) : undefined;
 }
-const sameNameLine = (x: Org): ReviewCheck => issue("unique", b("Not on Sila already", "غير مسجّلة في صلة من قبل"), "high",
+const sameNameLine = (x: Org): ReviewCheck => issue("unique", b("Not on Sila already", "غير مسجّلة في صلة من قبل", "Еще нет в Sila"), "high",
   fragment(msg("review.sameNameLine.1", { v: { text: x.name } })));
 
 /**
@@ -153,7 +153,7 @@ export function highOn(st: State, v: Verification, today?: string) {
   return reviewSummary(reviewOf(st, v, today)).high + (!checked && !v.person && o && sameNameOn(st, o) ? 1 : 0);
 }
 
-const SANCTIONS = b("Sanctions lists", "قوائم العقوبات");
+const SANCTIONS = b("Sanctions lists", "قوائم العقوبات", "Санкционные списки");
 
 /**
  * The sanctions screening of the company and the people who act for it (a supplier's signatory too): a possible match
@@ -178,7 +178,7 @@ function sanctionsLine(st: State, o: Org, v: Verification | undefined, now: numb
   return waiting("sanctions", SANCTIONS, b("Screening runs within minutes", "يجري الفحص خلال دقائق"));
 }
 
-const DD = b("Due diligence", "العناية الواجبة");
+const DD = b("Due diligence", "العناية الواجبة", "Комплексная проверка");
 /**
  * What the due diligence found, each on its own line with its weight (diligence.ts riskOf): politically exposed people,
  * the LEI register, ownership, the e-mail domain, the country and the bank account. The sanctions and the papers have
@@ -188,7 +188,7 @@ function diligenceLines(o: Org): ReviewCheck[] {
   if (!ddChecked(o)) return [];
   const dd = o.dd;
   if (!dd) return [waiting("dd", DD, b("Runs within minutes", "تجري خلال دقائق"))];
-  const label = (on: string) => (on === "country" ? b("Country", "البلد") : on === "bank" ? KYB_NAME.bank : DD_NAME[on as keyof typeof DD_NAME]);
+  const label = (on: string) => (on === "country" ? b("Country", "البلد", "Страна") : on === "bank" ? KYB_NAME.bank : DD_NAME[on as keyof typeof DD_NAME]);
   const out: ReviewCheck[] = (riskOf(o)?.factors ?? []).filter((f) => f.on !== "lists" && f.on !== "papers").map((f, i) => issue(`dd-${f.on}-${i}`, label(f.on), f.risk, f.text));
   const failed = dd.checks.filter((c) => c.state === "failed");
   if (failed.length) {
@@ -211,7 +211,7 @@ function supplierLines(st: State, o: Org, now: number, v?: Verification): Review
     const c = k.checks[key], label = KYB_NAME[key], wrong = key === "registry" ? given.registry : key === "bank" ? given.bank : undefined;
     // given, and not made by the rules (yet): the reviewer's to check with its issuer before verifying, as any other
     // application's papers; done, it says who and when
-    const done = v?.handChecked?.[key], by = done ? st.people[done.by]?.name ?? b("Sila's reviewer", "مراجع صلة") : undefined;
+    const done = v?.handChecked?.[key], by = done ? st.people[done.by]?.name ?? b("Sila's reviewer", "مراجع صلة", "Проверяющий Sila") : undefined;
     if (wrong) out.push(issue(key, label, "high", wrong, doc[key]));
     else if (c.state === "ok") out.push(pass(key, label, c.source, doc[key]));
     else if (c.state === "suspended") out.push(issue(key, label, "high", c.source, doc[key]));
@@ -224,7 +224,7 @@ function supplierLines(st: State, o: Org, now: number, v?: Verification): Review
   const papers = o.dd?.checks.find((c) => c.key === "papers");
   if (papers && !(papers.review && !papers.review.relevant)) for (const it of papers.items ?? []) if (it.finding && it.paper) {
     const bare = (x: string) => x.replace(/\s*\([^)]*\)/g, ""), n = DOC[it.paper]?.name ?? b(it.paper, it.paper), name = b(bare(n.en), bare(n.ar));
-    out.push(issue(`paper-${it.paper}-${it.finding}`, b("Company papers", "أوراق الشركة"), it.finding === "old" ? "medium" : "high",
+    out.push(issue(`paper-${it.paper}-${it.finding}`, b("Company papers", "أوراق الشركة", "Документы компании"), it.finding === "old" ? "medium" : "high",
       fragment(msg("check.place.same", { doc: { text: name }, here: { text: paperNote(it.finding), noun: true } })), it.paper === "EXTRACT" ? k.given?.extract : it.paper === "BANKREF" ? k.given?.letter : undefined));
   }
   out.push(sanctionsLine(st, o, undefined, now));

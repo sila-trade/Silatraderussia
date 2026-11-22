@@ -61,7 +61,7 @@ export function BankSpaceCard({ s, me, card }: { s: Shipment; me: Me; card?: unk
             return (
               <li key={bank} className="space-y-1 px-5 py-3 text-[12.5px]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-2 font-medium"><Landmark className="size-4 shrink-0 text-faint" /><span dir="auto" className="truncate">{L(st.orgs[bank]?.short ?? { en: "", ar: "" })}</span></span>
+                  <span className="flex min-w-0 items-center gap-2 font-medium"><Landmark className="size-4 shrink-0 text-faint" /><span dir="auto" className="truncate">{L(st.orgs[bank]?.short ?? { en: "", ar: "", ru: "" })}</span></span>
                   <span className="shrink-0 text-muted">{say(row.state)}</span>
                 </div>
                 <div className="text-muted">
@@ -287,7 +287,7 @@ export function RecordBankRelease({ s, me, open, onClose }: { s: Shipment; me: M
   const [ref, setRef] = useState("");
   const [on, setOn] = useState(today);
   const [signing, setSigning] = useState(false);
-  const bank = L(me.st.orgs[s.bank ?? ""]?.short ?? { en: "", ar: "" }), w = bankReleaseWords(me.st, s);
+  const bank = L(me.st.orgs[s.bank ?? ""]?.short ?? { en: "", ar: "", ru: "" }), w = bankReleaseWords(me.st, s);
   const ok = !!ref.trim() && !!on && on <= today && on >= from;
   return (<>
     <Modal open={open && !signing} onClose={onClose} title={say(w.title)}
@@ -328,7 +328,7 @@ export function RecordGuarantee({ s, me, open, onClose }: { s: Shipment; me: Me;
   const [ref, setRef] = useState("");
   const [on, setOn] = useState(today);
   const [signing, setSigning] = useState(false);
-  const bank = L(me.st.orgs[s.bank ?? ""]?.short ?? { en: "your bank", ar: "بنككم" }), w = recordGuaranteeWords(me.st, s);
+  const bank = L(me.st.orgs[s.bank ?? ""]?.short ?? { en: "your bank", ar: "بنككم", ru: "ваш банк" }), w = recordGuaranteeWords(me.st, s);
   const ok = !!ref.trim() && !!on && on <= today && on >= from;
   return (<>
     <Modal open={open && !signing} onClose={onClose} title={say(BANK_SPACE_UI.recordAShippingGuarantee)}

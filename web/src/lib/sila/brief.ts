@@ -1,4 +1,4 @@
-import { type Bi } from "../i18n";
+import { type Bi, type Lang } from "../i18n";
 import { atCustoms } from "./policy";
 import { arrivalAhead, customsReview, customsSide, docOf, isDone, noticeDays, reachedCustomsAt, stage } from "./engine";
 import { kybStatus } from "./kyb";
@@ -12,31 +12,31 @@ import { isCancelled } from "./stage";
 // files themselves. The head's page counts the post's current files; each month Sila keeps the month's brief, counted
 // from the files shared during it (`server/src/ops/briefs.ts`).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** The problems the checks catch, as the brief names them. */
 export const PROBLEMS = {
-  weights: b("Weights or packages disagree", "عدم تطابق الأوزان أو الطرود"),
-  hs: b("HS code not in Kuwait's tariff, or goods prohibited", "رمز غير موجود في التعرفة الكويتية أو بضاعة ممنوعة"),
-  math: b("Invoice doesn't add up", "خطأ في حساب الفاتورة"),
-  consignee: b("Consignee isn't the licence holder", "المرسل إليه ليس صاحب الرخصة"),
-  duplicate: b("Documents reused from another file", "مستندات مكررة من ملف آخر"),
-  declared: b("Documents differ from what the file declares", "مستندات تخالف ما يصرّح به الملف"),
-  origin: b("Origin disagrees, or a duty-free origin isn't backed", "منشأ غير متطابق أو منشأ معفى غير مُثبت"),
-  export: b("Invoice under the export declaration", "فاتورة دون بيان التصدير"),
-  issuer: b("Sender not yet verified", "مرسل غير موثّق بعد"),
+  weights: b("Weights or packages disagree", "عدم تطابق الأوزان أو الطرود", "Вес или места не совпадают"),
+  hs: b("HS code not in Kuwait's tariff, or goods prohibited", "رمز غير موجود في التعرفة الكويتية أو بضاعة ممنوعة", "Кода ТН ВЭД нет в тарифе Кувейта, или товары запрещены"),
+  math: b("Invoice doesn't add up", "خطأ في حساب الفاتورة", "Суммы в инвойсе не сходятся"),
+  consignee: b("Consignee isn't the licence holder", "المرسل إليه ليس صاحب الرخصة", "Грузополучатель не является владельцем лицензии"),
+  duplicate: b("Documents reused from another file", "مستندات مكررة من ملف آخر", "Документы использованы повторно из другого досье"),
+  declared: b("Documents differ from what the file declares", "مستندات تخالف ما يصرّح به الملف", "Документы отличаются от заявленного в досье"),
+  origin: b("Origin disagrees, or a duty-free origin isn't backed", "منشأ غير متطابق أو منشأ معفى غير مُثبت", "Происхождение не совпадает, или беспошлинное происхождение не подтверждено"),
+  export: b("Invoice under the export declaration", "فاتورة دون بيان التصدير", "Инвойс ниже экспортной декларации"),
+  issuer: b("Sender not yet verified", "مرسل غير موثّق بعد", "Отправитель еще не проверен"),
 } satisfies Record<string, Bi>;
 export type Problem = keyof typeof PROBLEMS;
 
 /** The signals on shared files, as the brief names them. */
 export const SIGNALS = {
-  valuation: b("Value well under Kuwait's imports of the same goods", "قيمة دون واردات الكويت من السلع نفسها"),
-  overvalue: b("Value far above Kuwait's imports of the same goods", "قيمة تفوق كثيراً واردات الكويت من السلع نفسها"),
-  antidumping: b("Goods under a GCC anti-dumping duty", "بضاعة يشملها رسم خليجي لمكافحة الإغراق"),
-  supplier: b("Supplier on a sanctions list or changed in its registry", "مورد في قائمة عقوبات أو تغيّر في سجله التجاري"),
-  approval: b("Approval missing near arrival", "موافقة ناقصة قرب الوصول"),
-  notice: b("Sent later than the post asks", "أُرسل متأخراً عمّا يطلبه المركز"),
-  check: b("A check failed", "فحص لم ينجح"),
+  valuation: b("Value well under Kuwait's imports of the same goods", "قيمة دون واردات الكويت من السلع نفسها", "Стоимость значительно ниже импорта тех же товаров в Кувейт"),
+  overvalue: b("Value far above Kuwait's imports of the same goods", "قيمة تفوق كثيراً واردات الكويت من السلع نفسها", "Стоимость значительно выше импорта тех же товаров в Кувейт"),
+  antidumping: b("Goods under a GCC anti-dumping duty", "بضاعة يشملها رسم خليجي لمكافحة الإغراق", "Товары под антидемпинговой пошлиной ССАГПЗ"),
+  supplier: b("Supplier on a sanctions list or changed in its registry", "مورد في قائمة عقوبات أو تغيّر في سجله التجاري", "Поставщик в санкционном списке или изменен в реестре"),
+  approval: b("Approval missing near arrival", "موافقة ناقصة قرب الوصول", "Нет разрешения незадолго до прибытия"),
+  notice: b("Sent later than the post asks", "أُرسل متأخراً عمّا يطلبه المركز", "Отправлено позже, чем требует пост"),
+  check: b("A check failed", "فحص لم ينجح", "Проверка не пройдена"),
 } satisfies Record<string, Bi>;
 export type SignalKind = keyof typeof SIGNALS;
 
@@ -117,8 +117,8 @@ export const monthBefore = (month: string) => {
   return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
 };
 /** A month's name: "September 2026". */
-export const monthName = (month: string, lang: "en" | "ar" = "en") =>
-  new Date(`${month}-15T00:00:00Z`).toLocaleDateString(HOME.locale[lang as "en" | "ar"], { month: "long", year: "numeric", timeZone: "UTC" });
+export const monthName = (month: string, lang: Lang = "en") =>
+  new Date(`${month}-15T00:00:00Z`).toLocaleDateString(HOME.locale[lang], { month: "long", year: "numeric", timeZone: "UTC" });
 
 /** The files shared with the post during the month, in Kuwait time (not cancelled). */
 export const sharedIn = (st: State, post: string, month: string) =>

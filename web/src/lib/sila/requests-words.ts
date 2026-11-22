@@ -9,7 +9,7 @@ import type { Asked, State } from "./types";
 // what it reads of a shipment before it accepts, as functions of what was asked (the owner, 5 November: every sentence
 // about a file is a function in the core, the screens lay it out).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const short = (st: Pick<State, "orgs">, id: string | undefined): Bi => (id && st.orgs[id]?.short) || b("", "");
 
 /** The broker's answer, said back once: a shipment or an appointment, accepted or declined. */
@@ -55,7 +55,7 @@ export function askedBriefWords(st: Pick<State, "orgs">, x: Asked, today = kwDay
   const made = x.origin && x.origin.from && x.origin.from !== x.origin.country && COUNTRY[x.origin.country] ? COUNTRY[x.origin.country] : undefined;
   return {
     title: renderBi(msg("docWords.mandateForWords.1", { shipment: { code: `${x.id}` } })),
-    supplier: fragment(msg("requests.askedBriefWords.2", { exp: { text: exp }, made: { text: made ?? { en: "", ar: "" } }, made2: { key: made ? "yes" : "no" } })),
+    supplier: fragment(msg("requests.askedBriefWords.2", { exp: { text: exp }, made: { text: made ?? { en: "", ar: "", ru: "" } }, made2: { key: made ? "yes" : "no" } })),
     route: b(`${travelsBy(x).en}${from("en") ? ` from ${from("en")}` : ""} to ${(POSTS[x.post]?.name ?? b(x.post, x.post)).en}`, `${travelsBy(x).ar}${from("ar") ? ` من ${from("ar")}` : ""} إلى ${(POSTS[x.post]?.name ?? b(x.post, x.post)).ar}`),
     dates: x.etd || x.eta ? (() => {
       const left = x.etd ? (reached(x.etd, today) ? renderBi(msg("requests.askedBriefWords.3", { etd: { date: x.etd } })) : renderBi(msg("requests.askedBriefWords.4", { etd: { date: x.etd } }))) : undefined;
@@ -80,7 +80,7 @@ export const clearAskWords = (st: Pick<State, "orgs">, x: { importer: string; id
 export const inviteSentWords = (name: string): Bi => renderBi(msg("requests.inviteSentWords.1", { same: { code: `${name}` } }));
 export function clientCardWords({ open, past, outstanding, invited, now }: { open: number; past: number; outstanding: number; invited?: string; now: number }) {
   return {
-    open: open === 0 ? b("No open files", "لا ملفات مفتوحة") : countOf("openFile", open),
+    open: open === 0 ? b("No open files", "لا ملفات مفتوحة", "Открытых досье нет") : countOf("openFile", open),
     past: open === 0 && past > 0 ? countOf("pastFile", past) : undefined,
     // what is still needed only: "nothing outstanding" beside the card's own "1 ready to declare" read as nothing to do
     // (manual run 2, M23)

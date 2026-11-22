@@ -6,7 +6,7 @@ import { type Bi, arN } from "../i18n";
 // e-mail did, and where the public chain stands, as functions of what the server reports (the owner, 5 November: every
 // sentence a screen shows from data is a function in the core, the screens lay it out).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** How the server sends e-mail, as /api/admin/mail reports it. */
 export type MailStatus = { transport: string; gmail?: { ready: boolean; account: { email: string; at: string } | null }; replyTo: string | null; counts: Record<string, number>; lastError: string | null };

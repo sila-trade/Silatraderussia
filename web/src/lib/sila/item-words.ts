@@ -1,5 +1,5 @@
 import { msg, renderBi, fragment } from "./msg";
-import { type Bi } from "../i18n";
+import { type Bi, ruOf } from "../i18n";
 
 import { heldBack, heldForCredit, heldForProforma } from "./bank";
 import { availableFrom, billsAwaited, customsQuestions, fromFiling, gateOf, hasArrived, heldByBank, isLater, isOpen, ON_ARRIVAL, waitsFor } from "./engine";
@@ -13,7 +13,7 @@ import { docIn, rowQuestion } from "./rows";
 // every sentence about a file is a function in the core, the screens lay it out). The checklist, the declaration sheet,
 // a client's list, the guide and a party's page all say it from here.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /**
  * When a document that can't be sent yet can be: after the report it is made from, when the goods arrive, or once they
@@ -23,17 +23,17 @@ export function laterWords(it: ChecklistItem, s: Shipment, st: Pick<State, "orgs
   // not asked yet: under a credit, once it is in; paid in advance, once the seller has the money; by collection or on
   // open account, once the deal is (the proforma)
   if (isOpen(it) && heldBack(st, s, it)) return heldForCredit(st, s, it)
-    ? b(`${short ? "once" : "Once"} the letter of credit is in`, "بعد ورود الاعتماد المستندي")
-    : heldForProforma(s, it) ? b(`${short ? "once" : "Once"} the proforma invoice is in`, "بعد ورود الفاتورة المبدئية")
+    ? b(`${short ? "once" : "Once"} the letter of credit is in`, "بعد ورود الاعتماد المستندي", `${short ? "после" : "После"} поступления аккредитива`)
+    : heldForProforma(s, it) ? b(`${short ? "once" : "Once"} the proforma invoice is in`, "بعد ورود الفاتورة المبدئية", `${short ? "после" : "После"} поступления проформы-инвойса`)
     : fragment(msg("item.laterWords.7", { v: { key: short ? "yes" : "no" } }));
   const pre = waitsFor(it, s);
   if (pre) {
     // (from the supplier, when the file doesn't name it yet)
-    const who = st.orgs[pre.owner]?.short ?? { en: "the supplier", ar: "المورد" };
+    const who = st.orgs[pre.owner]?.short ?? { en: "the supplier", ar: "المورد", ru: "поставщик" };
     return fragment(msg("item.laterWords.1", { v: { key: short ? "yes" : "no" }, who: { text: who, owns: true }, label: { text: pre.label, noun: true } }));
   }
   // an agency's release, or a pre-clearance that follows the filing: given on the declaration, in the agency's own system
-  if (gateOf(it) === "release") return short ? b("after the declaration", "بعد البيان الجمركي") : b("After the declaration, in the agency's own system", "بعد البيان الجمركي، في نظام الجهة");
+  if (gateOf(it) === "release") return short ? b("after the declaration", "بعد البيان الجمركي", "после декларации") : b("After the declaration, in the agency's own system", "بعد البيان الجمركي، في نظام الجهة", "После декларации, в собственной системе органа");
   if (fromFiling(it)) return fragment(msg("item.laterWords.8", { v: { key: short ? "yes" : "no" } }));
   // what follows the transport document (engine.ts isActionable, in its order): what the carrier gives once the goods are
   // in, the freight invoice that follows the booking, the delivery order against the bill, a multimodal bill's declaration
@@ -44,7 +44,7 @@ export function laterWords(it: ChecklistItem, s: Shipment, st: Pick<State, "orgs
   if (ON_ARRIVAL.includes(it.type) && (!s.eta || !hasArrived(s))) return short || !s.eta ? b(short ? "when the goods arrive" : "When the goods arrive", "عند وصول البضاعة") : renderBi(msg("item.laterWords.3", { eta: { date: s.eta } }));
   if (transport && (it.type === "DO" || it.type === "FREIGHT" || it.type === "ENTRYDECL")) return waitTransport();
   if (it.type === "DO" && heldByBank(s)) return fragment(msg("item.laterWords.9", { v: { key: short ? "yes" : "no" } }));
-  if (it.type === "DO" && billsAwaited(s)) return b(`${short ? "once" : "Once"} an original bill of lading, or the bank's shipping guarantee, is handed in`, "بعد تسليم أصل سند الشحن أو خطاب الضمان الملاحي من البنك");
+  if (it.type === "DO" && billsAwaited(s)) return b(`${short ? "once" : "Once"} an original bill of lading, or the bank's shipping guarantee, is handed in`, "بعد تسليم أصل سند الشحن أو خطاب الضمان الملاحي من البنك", `${short ? "после" : "После"} предъявления оригинала коносамента или банковской гарантии на выдачу груза`);
   // the transport document itself, and a multimodal bill's declaration before the goods sail: once the goods are loaded
   return short || !s.etd ? b(short ? "once the goods are loaded" : "Once the goods are loaded", "بعد تحميل البضاعة") : renderBi(msg("item.laterWords.4", { etd: { date: s.etd } }));
 }
@@ -69,5 +69,5 @@ export function usuallyWords(st: State, s: Shipment, a: Actor, it: ChecklistItem
 export function questionTag(s: Pick<Shipment, "customs">, st: Pick<State, "orgs">, it: Pick<ChecklistItem, "question">): Bi {
   const org = customsQuestions(s).find((q) => q.id === rowQuestion(it))?.org;
   const a = org ? st.orgs[org]?.short : undefined;
-  return a ? { en: `Requested by ${a.en}`, ar: `بطلب من ${a.ar}` } : { en: "Requested by customs", ar: "بطلب من الجمارك" };
+  return a ? { en: `Requested by ${a.en}`, ar: `بطلب من ${a.ar}`, ru: `По запросу: ${ruOf(a)}` } : { en: "Requested by customs", ar: "بطلب من الجمارك", ru: "По запросу таможни" };
 }

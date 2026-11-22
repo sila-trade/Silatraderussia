@@ -9,7 +9,7 @@ import type { State } from "./types";
 // functions of the application (the owner, 5 November: every sentence a screen shows from data is a function in the
 // core, the screens lay it out).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** Applications still being completed, folded to one line. */
 export const stillCompletingWords = (n: number): Bi => renderBi(msg("review.stillCompleting", { n: { n } }));

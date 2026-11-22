@@ -10,7 +10,7 @@ import type { DdKey, KybAlert } from "./types";
 // functions of what Sila holds (the owner, 5 November: every sentence a screen shows from data is a function in the
 // core, the screens lay it out).
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** When the parties were last screened against the sanctions lists. */
 export const lastScreenedWords = (at?: string | null): Bi => at ? b(`Last screened ${fmtDate(at, "en")}, ${fmtTime(at, "en")}`, `آخر فحص ${fmtDate(at, "ar")}، ${fmtTime(at, "ar")}`) : b("Not screened yet", "لم يُفحص بعد");
@@ -48,7 +48,7 @@ export const showMatchesWords = (n: number): Bi => b(`Show the ${n === 1 ? "matc
 export const unmatchedWords = (ours: string[], listed: string[]): Bi => b([...ours.map((w) => `${w} (ours)`), ...listed.map((w) => `${w} (listed)`)].join(" · "), [...ours.map((w) => `${w} (لدينا)`), ...listed.map((w) => `${w} (في القائمة)`)].join(" · "));
 /** What a verified supplier changed in what verifies it, when, from where, and whether Sila is checking it. */
 export const changedItsWords = (what: Bi, at: string, fromLink: boolean, checking: boolean): Bi => {
-  const from = fromLink ? b("from its request link", "من رابط الطلب") : b("in its workspace", "من مساحة عملها");
+  const from = fromLink ? b("from its request link", "من رابط الطلب", "по ее ссылке-запросу") : b("in its workspace", "من مساحة عملها");
   const end = checking ? b(". Sila is checking the new details.", ". تتحقق صلة من البيانات الجديدة.") : b(".", ".");
   return renderBi(msg("screening.changedItsWords.1", { what: { text: what }, at: { date: at }, from: { text: from }, end: { text: end } }));
 };

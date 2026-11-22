@@ -22,6 +22,7 @@ import { HOME } from "@core/home";
 import { OPERATOR } from "@core/gov";
 import { brokerAwaited } from "@core/stage";
 
+import { ruOf } from "../../../web/src/lib/i18n";
 // A command, end to end (docs/architecture/ARCHITECTURE.md §3).
 
 /** Who is sending: a person in a seat, or a request link acting as its one party on its one file. */
@@ -176,7 +177,7 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
         // event's hash is of its time and action, never its actor, so naming the key keeps the chain.
         if (caller.kind === "seat" && caller.key) {
           const had = new Set(pristine.audit.map((x) => x.id)), k = caller.key.name;
-          const viaKey = (w: { en: string; ar: string }) => ({ en: `${w.en} (API key “${k}”)`, ar: `${w.ar} (مفتاح API «${k}»)` });
+          const viaKey = (w: { en: string; ar: string; ru?: string }) => ({ en: `${w.en} (API key “${k}”)`, ar: `${w.ar} (مفتاح API «${k}»)`, ru: `${ruOf(w)} (API-ключ «${k}»)` });
           for (const a of work!.audit) if (!had.has(a.id)) a.who = viaKey(a.who);
           const wrote = new Map(pristine.shipments.map((s) => [s.id, s.events.length]));
           for (const s of work!.shipments) for (const e of s.events.slice(wrote.get(s.id) ?? 0)) if (e.by === caller.actor.org) e.actor = viaKey(e.actor);

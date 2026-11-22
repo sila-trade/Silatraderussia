@@ -18,7 +18,7 @@ import { isCancelled } from "./stage";
 // A list of the reader's shipment files (table.tsx ShipmentTable), as data: which are still open and which in the
 // archive, the tabs by stage with their counts, and the order. The list lays it out, searches it and decides nothing.
 
-const b = (en: string, ar: string): Bi => ({ en, ar });
+const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export type ListTab = Stage | "all" | "archive";
 
@@ -36,7 +36,7 @@ export function fileList(st: State, rows: Shipment[], me?: Me, now = clock()) {
   const tabs: { value: ListTab; label: Bi; count: number }[] = [
     { value: "all", label: b("Open", "المفتوحة"), count: rows.length - kept },
     ...(rows.some((s) => !away(s)) ? stages.map((k) => ({ value: k as ListTab, label: STAGE[k].label, count: rows.filter((s) => !away(s) && stage(s) === k).length })) : []),
-    ...(kept ? [{ value: "archive" as const, label: b("Archive", "الأرشيف"), count: kept }] : []),
+    ...(kept ? [{ value: "archive" as const, label: b("Archive", "الأرشيف", "Архив"), count: kept }] : []),
   ];
   return {
     data: { away: new Set(rows.filter(away).map((s) => s.id)), archived: new Set(rows.filter(archived).map((s) => s.id)) },
@@ -106,9 +106,9 @@ function questionRow(st: State, { s, q }: Asked, org: string, gov: boolean) {
   return {
     data: { file: s.id, question: q.id, owed, open: questionOpen(q) },
     about: q.type ? docOn(s, q.type, "short") : undefined,
-    asker: gov ? undefined : q.org ? st.orgs[q.org]?.short : b("Customs", "الجمارك"),
-    state: gov ? undefined : questionOpen(q) ? b("Open", "مفتوح") : b("Answered", "تمت الإجابة"),
-    waiting: gov || !owed ? undefined : item!.owner === org ? b("From you", "منكم") : b(waitingOnWords(st.orgs[item!.owner]?.short.en ?? "").en, waitingOnWords(st.orgs[item!.owner]?.short.ar ?? "").ar),
+    asker: gov ? undefined : q.org ? st.orgs[q.org]?.short : b("Customs", "الجمارك", "Таможня"),
+    state: gov ? undefined : questionOpen(q) ? b("Open", "مفتوح", "Открыт") : b("Answered", "تمت الإجابة", "Отвечено"),
+    waiting: gov || !owed ? undefined : item!.owner === org ? b("From you", "منكم", "От вас") : b(waitingOnWords(st.orgs[item!.owner]?.short.en ?? "").en, waitingOnWords(st.orgs[item!.owner]?.short.ar ?? "").ar),
     due: gov || !owed || !dueOf(item!) ? undefined : dueOnWords(dueOf(item!)!),
   };
 }
@@ -122,7 +122,7 @@ export function brokerQuestions(st: State, org: string) {
     data: { all },
     title: agenciesOn() ? b("Government questions", "أسئلة الجهات الحكومية") : b("Customs questions", "أسئلة الجمارك"),
     rows: all.map((x) => questionRow(st, x, org, false)),
-    empty: b("No questions", "لا أسئلة"),
+    empty: b("No questions", "لا أسئلة", "Вопросов нет"),
   };
 }
 
@@ -132,14 +132,14 @@ export function customsQuestions(st: State, files: Shipment[]) {
   const waiting = all.filter(({ q }) => questionOpen(q));
   return {
     data: { all, first: (waiting.length || !all.length ? "open" : "answered") as "open" | "answered" },
-    title: b("Questions", "الأسئلة"),
+    title: b("Questions", "الأسئلة", "Вопросы"),
     tabs: [
       { value: "open" as const, label: b("Waiting on the importer's side", "بانتظار المستورد ومخلّصه"), count: waiting.length, warn: waiting.length > 0 },
-      { value: "answered" as const, label: b("Answered", "تمت الإجابة"), count: all.length - waiting.length, warn: false },
+      { value: "answered" as const, label: b("Answered", "تمت الإجابة", "Отвечено"), count: all.length - waiting.length, warn: false },
     ],
     rows: (tab: "open" | "answered") => all.filter(({ q }) => (questionOpen(q)) === (tab === "open")).map((x) => questionRow(st, x, "", true)),
     empty: (tab: "open" | "answered") => tab === "open" ? b("Nothing waiting on a broker", "لا شيء بانتظار المخلّصين") : b("No answers yet", "لا إجابات بعد"),
-    hint: b("Ask from a file's Questions tab.", "اسألوا من تبويب الأسئلة في الملف."),
+    hint: b("Ask from a file's Questions tab.", "اسألوا من تبويب الأسئلة في الملف.", "Задайте вопрос на вкладке «Вопросы» досье."),
   };
 }
 
