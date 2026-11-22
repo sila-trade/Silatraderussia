@@ -54,7 +54,9 @@ under UCP 600, URC 522 and eUCP, eBLs, places on UN/LOCODE, the page models, acc
   № 80 of 14.09.2021, on HS 2022) as one PDF per group, each re-issued as amended
   (`eec.eaeunion.org/comission/department/catr/ett/`). The text extracts cleanly with `pdftotext -layout`. Each line
   reads as the 10-digit code (`1101 00 110 1`), the dashes of its level, the description, the additional unit and the
-  rate. Group 11 alone gives 75 lines. The full count is in section 10.
+  rate. Read from here on 22 November 2026, the 96 groups hold **13,167 ten-digit lines** (Kuwait's tariff: 13,430
+  twelve-digit lines). A first pass reads 8,343 rates as ad valorem, 1,826 as duty-free, 1,105 as combined and 528 as
+  specific; about 1,400 need a closer parse (the rate on a continuation line or behind a note).
 - **Rates come in three forms**: ad valorem (%), specific (euro per kg, unit or litre) and combined ("…%, но не менее …
   евро за кг"). Kuwait's format already holds a specific duty as `rate: null` with the rule in `note`. A combined rate
   needs both, so the line gets a structured rate: `{ pct?, specific?: { eur, per }, min? }`. Notes to the tariff
@@ -211,7 +213,7 @@ sheet into MicroClear.
 
 1. **The profile and the generalisations, Kuwait unchanged:** `HOME` as configuration, the agency code renamed, the
    language slot (decision 1), the rate structure in the tariff format. Every test stays green. *Medium; code only.*
-2. **The tariff importer:** ТН ВЭД ЕАЭС and the ЕТТ ЕАЭС from the EEC's files: **TARIFF_COUNT**. *Medium; data.*
+2. **The tariff importer:** ТН ВЭД ЕАЭС and the ЕТТ ЕАЭС from the EEC's files: 96 groups, 13,167 lines, the three forms of rate. *Medium; data.*
 3. **The corpus, first set** (section 5): the Russian segmenter and the texts. *Large; data and review.*
 4. **The lists and the marks:** Решение № 30, № 299, № 317, № 318, the technical regulations' scopes. The tariff's
    lines get their marks. *Large; data and review.*
