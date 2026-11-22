@@ -11,8 +11,8 @@ export type Rendered = { subject: string; text: string; html: string; news?: str
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/** the two languages an e-mail is written in, the reader's first */
-const orderOf = (lang: Lang): Lang[] => (lang === "ar" ? ["ar", "en"] : lang === "ru" ? ["ru", "en"] : ["en", "ar"]);
+/** the language an e-mail is written in: its reader's, which is the deployment's one (countries.ts langOfCountry) */
+const orderOf = (lang: Lang): Lang[] => [lang];
 /** a text in one language (Russian falls back to English) */
 const at = (x: Bi, l: Lang) => inLangOf(x, l);
 
@@ -25,10 +25,10 @@ ${lines.map((x) => `<p style="margin:0 0 10px">${esc(at(x, l))}</p>`).join("\n")
 ${link ? `<p style="margin:18px 0"><a href="${esc(link.url)}" style="display:inline-block;background:#0f5fd7;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">${esc(at(link.label, l))}</a></p>` : ""}
 ${foot ? `<p style="margin:16px 0 0;color:#5b6b82;font-size:13px">${esc(at(foot, l))}</p>` : ""}</div>`;
   const html = `<!doctype html><html><body style="background:#f4f8fc;padding:24px"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #dbe5f0;border-radius:14px;padding:28px">
-<p style="font-family:Inter,Arial,sans-serif;font-weight:600;font-size:18px;color:#0b1b33;margin:0 0 20px">Sila · ${lang === "ru" ? "Сила" : "صلة"}</p>
+<p style="font-family:Inter,Arial,sans-serif;font-weight:600;font-size:18px;color:#0b1b33;margin:0 0 20px">Sila</p>
 ${order.map(block).join('<hr style="border:none;border-top:1px solid #dbe5f0;margin:0 0 24px">')}
 </div></body></html>`;
-  return { subject: `${at(subject, order[0])} · ${at(subject, order[1])}`, text: tidy(text), html: tidy(html) };
+  return { subject: order.map((l) => at(subject, l)).join(" · "), text: tidy(text), html: tidy(html) };
 }
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
@@ -171,10 +171,10 @@ ${ask ? `<p style="margin:12px 0 0">${esc(at(ask, l))}</p>` : ""}
 <p style="margin:18px 0"><a href="${esc(d.url)}" style="display:inline-block;background:#0f5fd7;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">${esc(at(t.cta, l))}</a></p>
 ${foot ? `<p style="margin:16px 0 0;color:#5b6b82;font-size:13px">${esc(at(foot, l))}</p>` : ""}</div>`;
   const html = `<!doctype html><html><body style="background:#f4f8fc;padding:24px"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #dbe5f0;border-radius:14px;padding:28px">
-<p style="font-family:Inter,Arial,sans-serif;font-weight:600;font-size:18px;color:#0b1b33;margin:0 0 20px">Sila · ${lang === "ru" ? "Сила" : "صلة"}</p>
+<p style="font-family:Inter,Arial,sans-serif;font-weight:600;font-size:18px;color:#0b1b33;margin:0 0 20px">Sila</p>
 ${order.map(block).join('<hr style="border:none;border-top:1px solid #dbe5f0;margin:0 0 24px">')}
 </div></body></html>`;
   // (about a shipment, its conversation names it: the news is the e-mail's first line under the greeting)
-  const both = (x: Bi) => `${at(x, order[0])} · ${at(x, order[1])}`;
+  const both = (x: Bi) => order.map((l) => at(x, l)).join(" · ");
   return { subject: both(d.topic ?? d.subject), text: tidy(text), html: tidy(html), news: both(head) };
 }

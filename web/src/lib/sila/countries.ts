@@ -1,3 +1,4 @@
+import { HOME } from "./home";
 // Every country and territory in ISO 3166-1: its alpha-3 and numeric codes, and its name in English and Arabic.
 // Codes from the ISO 3166-1 list as published in datasets/country-codes (github.com/datasets/country-codes, retrieved
 // 2026-10-04); names from the Unicode CLDR 48.0 (short names, as they are said, not the formal
@@ -256,9 +257,5 @@ export const ISO_COUNTRIES: Record<string, readonly [alpha3: string, numeric: st
   ZW: ["ZWE", "716", "Zimbabwe", "زيمبابوي"],
 };
 
-/** Where Arabic is an official language (the Arab League's members): Sila writes to a company there in Arabic. */
-const ARABIC_SPEAKING = new Set(["AE", "BH", "DJ", "DZ", "EG", "IQ", "JO", "KM", "KW", "LB", "LY", "MA", "MR", "OM", "PS", "QA", "SA", "SD", "SO", "SY", "TN", "YE"]);
-/** The language Sila writes to a company in, from its country, until one of its people chooses their own. */
-/** the EAEU's states and their neighbours that do business in Russian */
-const RUSSIAN_SPEAKING = new Set(["RU", "BY", "KZ", "KG", "AM", "UZ", "TJ", "AZ", "MD"]);
-export const langOfCountry = (country?: string): "ar" | "en" | "ru" => (country && ARABIC_SPEAKING.has(country) ? "ar" : country && RUSSIAN_SPEAKING.has(country) ? "ru" : "en");
+/** The language Sila writes to a company in: the deployment's one (home.ts), wherever the company is. */
+export const langOfCountry = (_country?: string): "ar" | "en" | "ru" => HOME.language;

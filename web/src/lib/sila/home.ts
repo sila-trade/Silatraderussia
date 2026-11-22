@@ -5,8 +5,10 @@ import type { Bi } from "../i18n";
  * when none is given, the time zone every date counts in, and how dates are written there. A deployment for another
  * country changes this, not the code.
  */
-export const HOME: { country: string; city: Bi; timeZone: string; locale: Record<"en" | "ar" | "ru", string>; weekend: number[]; currency: { code: string; ar: string; decimals: number } } = {
+export const HOME: { country: string; language: "en" | "ar" | "ru"; city: Bi; timeZone: string; locale: Record<"en" | "ar" | "ru", string>; weekend: number[]; currency: { code: string; ar: string; decimals: number } } = {
   country: "KW",
+  /** the one language the platform speaks here: every screen, e-mail and document (the Russian deployment: Russian) */
+  language: "ru",
   city: { en: "Kuwait", ar: "الكويت", ru: "Кувейт" },
   timeZone: "Asia/Kuwait",
   locale: { en: "en-GB", ar: "ar-KW-u-nu-latn", ru: "ru-RU" },

@@ -13,7 +13,6 @@ import { Problem, problemText } from "@/components/live/auth";
 import { useRouter } from "next/navigation";
 import { chooseSeat, currentMe, signInUrl } from "@/lib/live/session";
 import { ArrowLeft, BadgeCheck, Check, ChevronDown, CircleCheck, FilePen, FileUp, Inbox, Lock, Mail, Plus, Wrench } from "lucide-react";
-import { LangToggle } from "@/components/lang-toggle";
 import { Logo } from "@/components/logo";
 import { FromTo, ItemBadge, rel, TermsLine, useNow, useSay, useTx, WithRefs } from "@/components/sila/bits";
 import { releasedCard } from "@/lib/sila/link-card";
@@ -123,7 +122,6 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
       <header className="border-b border-line bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-[980px] items-center gap-3 px-4 sm:px-8">
           <Logo lang={lang} size="sm" />
-          <LangToggle wrap="ms-auto" className="rounded-lg text-muted hover:bg-surface-2" />
         </div>
       </header>
       <div className="mx-auto max-w-[980px] px-4 pb-24 pt-8 sm:px-8">{body}</div>

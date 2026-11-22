@@ -6,7 +6,6 @@ import { ArrowLeft, BriefcaseBusiness, Building2, type LucideIcon } from "lucide
 import { enterAs, HOME, useSession } from "@/lib/auth";
 import { registerCompany, useSila } from "@/lib/sila/store";
 import { useT } from "@/components/i18n-provider";
-import { LangToggle } from "@/components/lang-toggle";
 import { Logo } from "@/components/logo";
 import { btn, Card, cx, field, label } from "@/components/ui";
 import { LIVE } from "@/lib/mode";
@@ -128,7 +127,6 @@ function Inner() {
       <header className="border-b border-line bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-[880px] items-center gap-3 px-4 sm:px-8">
           <Logo lang={lang} size="sm" />
-          <LangToggle wrap="ms-auto" className="rounded-lg text-muted hover:bg-surface-2" />
         </div>
       </header>
       <div className="mx-auto max-w-[880px] px-4 pb-16 pt-8 sm:px-8">

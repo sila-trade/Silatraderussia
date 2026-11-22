@@ -6,7 +6,6 @@ import { ArrowUpRight } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { homeFor, useSession } from "@/lib/auth";
 import { Logo } from "@/components/logo";
-import { LangToggle } from "@/components/lang-toggle";
 import { HeroVideo } from "@/components/hero-video";
 import { LoginForm } from "./login-form";
 import { LIVE } from "@/lib/mode";
@@ -33,7 +32,6 @@ export default function LoginPage() {
       <header className="absolute inset-x-0 top-0 z-20 px-5 pt-5 sm:px-10 sm:pt-6">
         <div className="flex items-center gap-5">
           <Link href="/" aria-label="Sila"><Logo lang={lang} size="sm" /></Link>
-          <LangToggle wrap="ms-auto" className="rounded-lg bg-white/60 text-navy-800 backdrop-blur-md hover:bg-white/85" />
         </div>
       </header>
 

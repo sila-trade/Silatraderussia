@@ -8,6 +8,6 @@ expect.addEqualityTesters([
     const isText = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x) && "en" in x && "ar" in x;
     if (!isText(a) || !isText(b) || "ru" in a === "ru" in b) return undefined;
     const { ru: _a, ...a2 } = a, { ru: _b, ...b2 } = b;
-    return this.equals(a2, b2, this.customTesters);
+    return this.equals(a2, b2);
   },
 ]);
