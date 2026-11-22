@@ -38,9 +38,9 @@ export default function LoginPage() {
       {/* tagline over the water, bottom left */}
       <div className="pointer-events-none fixed bottom-10 left-10 z-10 hidden max-w-lg landscape:lg:block">
         <p className="title text-[30px] text-navy-800 xl:text-[34px]">
-          {lang === "ar" ? "الصلة بين التجارة والثقة" : "The link between trade and trust"}
+          {lang === "ar" ? "الصلة بين التجارة والثقة" : lang === "ru" ? "Связь между торговлей и доверием" : "The link between trade and trust"}
         </p>
-        <p className="mt-2 text-[14px] text-navy-800/75">{lang === "ar" ? "ملف شحنة واحد للمستورد والمصدّر والمخلّص والجمارك." : "One shipment file for the importer, exporter, broker and customs."}</p>
+        <p className="mt-2 text-[14px] text-navy-800/75">{lang === "ar" ? "ملف شحنة واحد للمستورد والمصدّر والمخلّص والجمارك." : lang === "ru" ? "Одно досье поставки для импортера, экспортера, таможенного представителя и таможни." : "One shipment file for the importer, exporter, broker and customs."}</p>
       </div>
 
       {/* sign-in card */}
@@ -49,7 +49,7 @@ export default function LoginPage() {
         landscape:absolute landscape:inset-y-0 landscape:right-0 landscape:mx-0 landscape:flex landscape:w-[min(500px,52vw)] landscape:max-w-none landscape:flex-col landscape:[justify-content:safe_center] landscape:overflow-y-auto landscape:px-6 landscape:pt-20 landscape:lg:px-12">
         <div className="rise w-full rounded-2xl border border-white/70 bg-white/90 p-6 shadow-[0_30px_80px_-30px_rgb(6_18_42/0.55)] backdrop-blur-2xl sm:p-8 [@media(max-height:520px)]:p-5">
           <h1 className="title text-[24px] text-fg [@media(max-height:520px)]:text-[20px]">
-            {lang === "ar" ? "تسجيل الدخول" : "Sign in"}
+            {lang === "ar" ? "تسجيل الدخول" : lang === "ru" ? "Войти" : "Sign in"}
           </h1>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted [@media(max-height:520px)]:hidden">{t("signInSub")}</p>
           <div className="mt-6">{LIVE ? <LiveLoginForm /> : <LoginForm />}</div>
@@ -59,8 +59,8 @@ export default function LoginPage() {
                 {t("verifyDoc")}<ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
               </Link>
               {LIVE
-                ? <Link href="/register/" className="font-medium text-muted hover:text-fg">{lang === "ar" ? "لا حساب لكم في صلة؟ سجّلوا شركتكم" : "New to Sila? Register your company"}</Link>
-                : <Link href="/contact/" className="font-medium text-muted hover:text-fg">{lang === "ar" ? "جديد على صلة؟ تواصل معنا" : "New to Sila? Talk to us"}</Link>}
+                ? <Link href="/register/" className="font-medium text-muted hover:text-fg">{lang === "ar" ? "لا حساب لكم في صلة؟ سجّلوا شركتكم" : lang === "ru" ? "Впервые в Sila? Зарегистрируйте компанию" : "New to Sila? Register your company"}</Link>
+                : <Link href="/contact/" className="font-medium text-muted hover:text-fg">{lang === "ar" ? "جديد على صلة؟ تواصل معنا" : lang === "ru" ? "Впервые в Sila? Свяжитесь с нами" : "New to Sila? Talk to us"}</Link>}
             </div>
           </div>
         </div>

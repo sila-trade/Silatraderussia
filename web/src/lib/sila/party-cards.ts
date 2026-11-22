@@ -81,7 +81,7 @@ export function verifyCard(st: State, a: Actor, onLink = true) {
     title: ta("Verify your company", "وثّقوا شركتكم", "وثّق شركتكم"),
     sub: refused ? ta("Sila couldn't verify your company. Correct what is below and give it again.", "تعذّر على صلة توثيق شركتكم. صحّحوا ما يلي وقدّموه مجدداً.", "تعذّر على صلة توثيق شركتكم. صحّح ما يلي وقدّمه مجدداً.")
       : given ? givenOnWords(given.at)
-        : b("An electronic bill of lading passes only between verified companies: your registry extract and who signs for the company.", "لا ينتقل سند الشحن الإلكتروني إلا بين شركات موثّقة: مستخرج سجلكم التجاري والمفوض بالتوقيع."),
+        : b("An electronic bill of lading passes only between verified companies: your registry extract and who signs for the company.", "لا ينتقل سند الشحن الإلكتروني إلا بين شركات موثّقة: مستخرج سجلكم التجاري والمفوض بالتوقيع.", "Электронный коносамент передается только между проверенными компаниями: выписка из реестра и сведения о том, кто подписывает от имени компании."),
     reasons: refused ? k.refused!.reasons : [],
     act: !given || refused || asked ? (given ? ta("Give it again", "قدّموه مجدداً", "قدّمه مجدداً") : ta("Give the details", "قدّموا البيانات", "قدّم البيانات")) : undefined,
   };
@@ -93,10 +93,10 @@ export type VerifyCard = NonNullable<ReturnType<typeof verifyCard>>;
 export function eblAccountCard(s: Shipment, o?: Org) {
   if (!o) return undefined;
   return o.kind === "bank"
-    ? { data: { bank: true }, title: b("An account for the electronic bill of lading", "حساب لسند الشحن الإلكتروني"),
-      line: b("This shipment's transport document is an electronic bill of lading (eBL): it is held and passed only between companies with an account on Sila. Sila's team opens a bank's account: get in touch at ", "سند شحن هذه الشحنة إلكتروني: لا يُحمل ولا ينتقل إلا بين شركات لها حساب في صلة. يفتح فريق صلة حسابات البنوك: تواصلوا معنا على "),
-      after: b(". Send your documents meanwhile.", ". وأرسلوا مستنداتكم في الأثناء.") }
-    : { data: { bank: false }, title: b("Register for the electronic bill of lading", "سجّلوا لسند الشحن الإلكتروني"), line: eblRegisterWords(s, o.id), after: undefined };
+    ? { data: { bank: true }, title: b("An account for the electronic bill of lading", "حساب لسند الشحن الإلكتروني", "Учетная запись для электронного коносамента"),
+      line: b("This shipment's transport document is an electronic bill of lading (eBL): it is held and passed only between companies with an account on Sila. Sila's team opens a bank's account: get in touch at ", "سند شحن هذه الشحنة إلكتروني: لا يُحمل ولا ينتقل إلا بين شركات لها حساب في صلة. يفتح فريق صلة حسابات البنوك: تواصلوا معنا على ", "Транспортный документ этой поставки — электронный коносамент (eBL): он хранится и передается только между компаниями, имеющими учетную запись в Sila. Учетную запись банка открывает команда Sila: напишите на "),
+      after: b(". Send your documents meanwhile.", ". وأرسلوا مستنداتكم في الأثناء.", ". Пока отправляйте свои документы.") }
+    : { data: { bank: false }, title: b("Register for the electronic bill of lading", "سجّلوا لسند الشحن الإلكتروني", "Зарегистрироваться для электронного коносамента"), line: eblRegisterWords(s, o.id), after: undefined };
 }
 export type EblAccountCard = NonNullable<ReturnType<typeof eblAccountCard>>;
 
@@ -104,8 +104,8 @@ export type EblAccountCard = NonNullable<ReturnType<typeof eblAccountCard>>;
 export function accountLineCard(o?: Org) {
   if (!o) return undefined;
   return o.kind === "bank"
-    ? { data: { bank: true }, title: b("Work from an account", "اعملوا من حساب"), line: b("Sila's team opens a bank's account. Get in touch: ", "يفتح فريق صلة حسابات البنوك. تواصلوا معنا: ") }
-    : { data: { bank: false }, title: b("Work from an account (optional)", "اعملوا من حساب (اختياري)"), line: b("Every file you're named on, in one place, instead of a link for each.", "كل ملف سُمّيتم فيه في مكان واحد، بدل رابط لكل منها.") };
+    ? { data: { bank: true }, title: b("Work from an account", "اعملوا من حساب", "Работать из учетной записи"), line: b("Sila's team opens a bank's account. Get in touch: ", "يفتح فريق صلة حسابات البنوك. تواصلوا معنا: ", "Учетную запись банка открывает команда Sila. Напишите: ") }
+    : { data: { bank: false }, title: b("Work from an account (optional)", "اعملوا من حساب (اختياري)", "Работать из учетной записи (необязательно)"), line: b("Every file you're named on, in one place, instead of a link for each.", "كل ملف سُمّيتم فيه في مكان واحد، بدل رابط لكل منها.", "Все досье, в которых вы указаны, в одном месте, а не по ссылке на каждое.") };
 }
 export type AccountLineCard = NonNullable<ReturnType<typeof accountLineCard>>;
 
@@ -115,7 +115,7 @@ export function ownChecksCard(st: State, org: string) {
   if (!o?.kyb) return undefined;
   return {
     data: { status: kybStatus(o) },
-    title: b("Your company on Sila", "شركتكم في صلة"),
+    title: b("Your company on Sila", "شركتكم في صلة", "Ваша компания в Sila"),
     status: KYB_STATUS[kybStatus(o)],
     checks: kybKeysOf(o).map((k) => ({ data: { key: k }, name: KYB_NAME[k], source: o.kyb!.checks[k].source })),
     accounts: (o.kyb.accounts ?? []).map((x) => ({ data: { id: x.id }, source: x.check.source })),
@@ -154,22 +154,22 @@ export function orderAnswerCard(st: State, s: Shipment) {
   // (the pro-forma first: it is asked first, the rest once it is in)
   const mine = s.checklist.filter((i) => i.owner === s.exporter && isOpen(i)).sort((x, y) => Number(y.type === "PROFORMA") - Number(x.type === "PROFORMA"));
   const rows: { label: Bi; value?: Bi; note?: Bi; ltr?: boolean }[] = [
-    { label: b("Buyer", "المشتري"), value: o?.name, note: o?.verified === "verified" ? b(" · verified by Sila", " · وثّقتها صلة") : undefined },
+    { label: b("Buyer", "المشتري", "Покупатель"), value: o?.name, note: o?.verified === "verified" ? b(" · verified by Sila", " · وثّقتها صلة", " · проверено Sila") : undefined },
     { label: b("Registered address", "العنوان المسجّل", "Юридический адрес"), value: place },
     { label: DOC.CR.name, value: id(o?.ids.cr), ltr: true },
     { label: DOC.IL.name, value: id(o?.ids.importLicence), ltr: true },
     { label: b("Terms", "الشروط", "Условия"), value: termsWords(s) },
     { label: b("Payment", "الدفع", "Оплата"), value: pay?.name },
     { label: b("Route", "المسار", "Маршрут"), value: w.route },
-    { label: b("Approximate value", "القيمة التقريبية"), value: estimate > 0 ? b(fmtMoney(estimate, s.currency, "en"), fmtMoney(estimate, s.currency, "ar")) : undefined, ltr: true },
+    { label: b("Approximate value", "القيمة التقريبية", "Приблизительная стоимость"), value: estimate > 0 ? b(fmtMoney(estimate, s.currency, "en"), fmtMoney(estimate, s.currency, "ar")) : undefined, ltr: true },
   ];
   return {
     ...w,
-    read: b("Read it, then accept it or decline it. Your documents are asked once you accept.", "اقرؤوه ثم اقبلوه أو اعتذروا عنه. وتُطلب منكم مستنداتكم بعد قبوله."),
+    read: b("Read it, then accept it or decline it. Your documents are asked once you accept.", "اقرؤوه ثم اقبلوه أو اعتذروا عنه. وتُطلب منكم مستنداتكم بعد قبوله.", "Прочитайте, затем примите или отклоните. Ваши документы запрашиваются после принятия."),
     rows: rows.filter((r) => !!r.value?.en),
     goods: { label: b("Goods", "البضاعة", "Товары"), lines: own.map((l) => { const kw = lineOf(l.hs); return { code: dotted(l.hs), name: kw ? lineName(kw) : l.desc }; }) },
-    docs: mine.length ? { label: b("Your documents", "مستنداتكم"), value: listBi(mine.map((i) => orderedAs(s, i)), { things: true, and: false }) } : undefined,
-    acts: { accept: b("Accept the order", "اقبلوا الطلب"), decline: UI.declineIt, confirm: b("Decline the order", "اعتذروا عن الطلب"), cancel: UI.cancel },
+    docs: mine.length ? { label: b("Your documents", "مستنداتكم", "Ваши документы"), value: listBi(mine.map((i) => orderedAs(s, i)), { things: true, and: false }) } : undefined,
+    acts: { accept: b("Accept the order", "اقبلوا الطلب", "Принять заказ"), decline: UI.declineIt, confirm: b("Decline the order", "اعتذروا عن الطلب", "Отклонить заказ"), cancel: UI.cancel },
   };
 }
 export type OrderAnswerCard = ReturnType<typeof orderAnswerCard>;
@@ -180,7 +180,7 @@ export function orderChangeCard(st: State, s: Shipment, a: Actor) {
   return {
     ...orderChangeWords(st, s),
     lines: ch?.lines ?? [],
-    acts: { accept: b("Accept the change", "اقبلوا التغيير"), decline: UI.declineIt, confirm: b("Decline the change", "اعتذروا عن التغيير"), cancel: UI.cancel },
+    acts: { accept: b("Accept the change", "اقبلوا التغيير", "Принять изменение"), decline: UI.declineIt, confirm: b("Decline the change", "اعتذروا عن التغيير", "Отклонить изменение"), cancel: UI.cancel },
   };
 }
 export type OrderChangeCard = ReturnType<typeof orderChangeCard>;

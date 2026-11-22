@@ -14,7 +14,7 @@ import { inForce, seesDoc, usersOf } from "./view";
 import { docOn, eblBill, TRANSPORT_ITEMS, isBill } from "./catalog";
 import { permitsFirst } from "./process";
 import { declarationGaps, gapsSaid } from "./filing";
-import { arFem, lowerFirst, owns, upperFirst, listIn } from "../i18n";
+import { arFem, lowerFirst, owns, upperFirst, listIn, ruOf } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { partAr } from "./parties";
 import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, toSend } from "./rows";
@@ -73,7 +73,7 @@ export const billAtBank = (st: St, s: Shipment): Blocker[] => {
   const w = docsWithBank(st, s);
   if (!w) return [];
   const imp = short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" });
-  const bank = w.bank ? short(st, w.bank, { en: "the bank", ar: "البنك", ru: "банк" }) : { en: `${owns(imp.en)} bank`, ar: `بنك ${imp.ar}` };
+  const bank = w.bank ? short(st, w.bank, { en: "the bank", ar: "البنك", ru: "банк" }) : { en: `${owns(imp.en)} bank`, ar: `بنك ${imp.ar}`, ru: `Банк компании ${ruOf(imp)}` };
   // the collection ended without the importer: the bank sent the documents back to the seller, or released them to the
   // party the seller named, the original bills with them
   if (w.ended) {
@@ -85,7 +85,7 @@ export const billAtBank = (st: St, s: Shipment): Blocker[] => {
       ? `أعاد ${bank.ar} المستندات إلى ${seller.ar} دون سداد، ومعها أصول سند الشحن: يصدر إذن التسليم مقابل أصل يُسلَّم`
       : `أفرج ${bank.ar} عن المستندات لطرف آخر بتعليمات ${seller.ar}، ومعها أصول سند الشحن: يصدر إذن التسليم مقابل أصل يُسلَّم`)];
   }
-  const how = w.ask === "settle" ? { en: "settles under the credit", ar: "تسدّد بموجب الاعتماد" } : w.ask === "accept" ? { en: "accepts the draft", ar: "تقبل الكمبيالة" } : { en: "pays for the documents", ar: "تدفع قيمة المستندات" };
+  const how = w.ask === "settle" ? { en: "settles under the credit", ar: "تسدّد بموجب الاعتماد", ru: "производит расчет по аккредитиву" } : w.ask === "accept" ? { en: "accepts the draft", ar: "تقبل الكمبيالة", ru: "акцептует тратту" } : { en: "pays for the documents", ar: "تدفع قيمة المستندات", ru: "оплачивает документы" };
   return [flag("bill_at_bank", `The original bills of lading are with ${bank.en} until ${imp.en} ${how.en}: the delivery order is issued against one handed in, or against the bank's shipping guarantee`,
     `أصول سند الشحن لدى ${bank.ar} حتى ${how.ar} ${imp.ar}: يصدر إذن التسليم مقابل أصل يُسلَّم، أو مقابل الضمان الملاحي من البنك`)];
 };
@@ -127,7 +127,7 @@ export function submitBlockers(st: St, s: Shipment, a: Actor, it: ChecklistItem)
   const out = cancelled(s);
   // a supplier that declined the order sends nothing more on it
   if (a.org === s.exporter && orderAnswer(s) === "declined") out.push(blocker("order_declined", "You declined this order", "اعتذرتم عن هذا الطلب"));
-  if (it.owner !== a.org && !addsFor(st, s, a, it) && !sendsFor(s, a, it)) out.push(blocker("not_yours", `The ${lower(it.label.en)} is ${owns(short(st, it.owner, { en: "another party", ar: "طرف آخر" }).en)} to send`, `${it.label.ar} يرسلها ${short(st, it.owner, { en: "", ar: "طرف آخر" }).ar}`));
+  if (it.owner !== a.org && !addsFor(st, s, a, it) && !sendsFor(s, a, it)) out.push(blocker("not_yours", `The ${lower(it.label.en)} is ${owns(short(st, it.owner, { en: "another party", ar: "طرف آخر", ru: "другая сторона" }).en)} to send`, `${it.label.ar} يرسلها ${short(st, it.owner, { en: "", ar: "طرف آخر" }).ar}`));
   // (a credit's issuing bank sends its amendments, or corrects its upload, as a new version at any time, until it took
   // up the documents under it and released them: the credit is used)
   const amending = it.type === "LC" && it.owner === a.org && st.orgs[a.org]?.kind === "bank";
@@ -156,21 +156,21 @@ export function submitBlockers(st: St, s: Shipment, a: Actor, it: ChecklistItem)
   if (it.type === "MANDATE") out.push(blocker("signed_in_sila", "The broker's appointment is signed in Sila as you choose your broker, not uploaded", "يوقَّع تفويض المخلّص في صلة عند اختيار مخلّصكم، ولا يُرفع"));
   // under a credit still to count the supplier isn't asked for these yet: sending them is its call
   if ((a.org === s.exporter || a.org === s.forwarder) && heldForCredit(st, s, it)) out.push(flag("before_credit", "The letter of credit isn't in yet: what you present under it follows its terms", "لم يرد الاعتماد المستندي بعد: ما تقدّمونه بموجبه يتبع شروطه",
-    { en: "The letter of credit isn't in yet", ar: "لم يرد الاعتماد المستندي بعد" }));
+    { en: "The letter of credit isn't in yet", ar: "لم يرد الاعتماد المستندي بعد", ru: "Аккредитив еще не поступил" }));
   // paid in advance, the seller ships once the money is in its account: sending before it confirms that is its call
   if ((a.org === s.exporter || a.org === s.forwarder) && heldForAdvance(s, it)) out.push(flag("before_payment", a.org === s.exporter
     ? "You haven't confirmed the payment reached you yet: you're asked for this once you do" : "The seller hasn't confirmed the importer's payment yet: you're asked for this once it does",
     a.org === s.exporter ? "لم تؤكّدوا بعد وصول الدفعة إليكم: يُطلب منكم هذا بعد تأكيدها" : "لم يؤكّد البائع بعد وصول دفعة المستورد: يُطلب منكم هذا بعد تأكيده",
-    { en: "The seller hasn't confirmed the importer's payment yet", ar: "لم يؤكّد البائع بعد وصول دفعة المستورد" }));
+    { en: "The seller hasn't confirmed the importer's payment yet", ar: "لم يؤكّد البائع بعد وصول دفعة المستورد", ru: "Продавец еще не подтвердил платеж импортера" }));
   // by collection or on open account, the deal comes first: sending before the proforma is in is the sender's call
   if ((a.org === s.exporter || a.org === s.forwarder) && heldForProforma(s, it)) out.push(flag("before_proforma", a.org === s.exporter
     ? "Your proforma invoice isn't in yet: you're asked for this once it is" : "The seller's proforma invoice isn't in yet: you're asked for this once it is",
     a.org === s.exporter ? "لم ترد فاتورتكم المبدئية بعد: يُطلب منكم هذا بعد ورودها" : "لم ترد الفاتورة المبدئية من البائع بعد: يُطلب منكم هذا بعد ورودها",
-    { en: "The seller's proforma invoice isn't in yet", ar: "لم ترد الفاتورة المبدئية من البائع بعد" }));
+    { en: "The seller's proforma invoice isn't in yet", ar: "لم ترد الفاتورة المبدئية من البائع بعد", ru: "Проформа-инвойс продавца еще не поступила" }));
   // the bank issues its credit when it decides: what it asked the importer for and is still out is said, not enforced
   if (it.type === "LC" && it.owner === a.org && st.orgs[a.org]?.kind === "bank" && isOpen(it)) {
     const asked = askedOfImporter(s, a.org).filter(isOpen);
-    if (asked.length) out.push(flag("asks_open", `You asked ${short(st, s.importer, { en: "the importer", ar: "" }).en} for ${listIn(asked.map((x) => `the ${lower(docOn(s, x.type).en)}`), "en", { and: false })}: not in yet`,
+    if (asked.length) out.push(flag("asks_open", `You asked ${short(st, s.importer, { en: "the importer", ar: "", ru: "импортер" }).en} for ${listIn(asked.map((x) => `the ${lower(docOn(s, x.type).en)}`), "en", { and: false })}: not in yet`,
       `طلبتم من ${short(st, s.importer, { en: "", ar: "المستورد" }).ar} ${listIn(asked.map((x) => docOn(s, x.type).ar), "ar", { and: false })}: لم تصل بعد`,
       renderBi(msg("wentAhead.record.asksOpen", { bank: { org: a.org }, importer: { org: s.importer }, what: { list: asked.map((x) => ({ docType: x.type })) } }), { st, s })));
   }
@@ -227,7 +227,7 @@ export const eblHeld = (st: Pick<State, "orgs" | "docs">, s: Shipment, org?: str
   // (to the holder itself, "you": manual run M6 F120 read "Hawally Test Imports still holds it" on Hawally's own file)
   if (by === org) return [blocker("ebl_not_surrendered", "The delivery order is issued against the eBL's surrender for delivery, and you still hold it",
     "يصدر إذن التسليم مقابل تسليم سند الشحن الإلكتروني لاستلام البضاعة، وما زال لديكم")];
-  const holder = short(st, by, { en: "the holder", ar: "حاملها" });
+  const holder = short(st, by, { en: "the holder", ar: "حاملها", ru: "держатель" });
   return [blocker("ebl_not_surrendered", `The delivery order is issued against the eBL's surrender for delivery, and ${holder.en} still holds it`,
     `يصدر إذن التسليم مقابل تسليم سند الشحن الإلكتروني لاستلام البضاعة، وما زال لدى ${holder.ar}`)];
 };
@@ -251,7 +251,7 @@ export function prepareBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   if (!inForce(st, s.importer, a.org)) return [...out, NOT_APPOINTED];
   if (declStage(s) !== "not_ready") return [...out, blocker("already_prepared", "The declaration is already prepared", "البيان مُعدّ بالفعل")];
   for (const it of s.checklist) {
-    const owner = short(st, it.owner, { en: "its sender", ar: "المرسل" }), n = out.length;
+    const owner = short(st, it.owner, { en: "its sender", ar: "المرسل", ru: "его отправитель" }), n = out.length;
     // only what the broker declares from: a document it has no use for (the letter of credit, the bank's papers) never
     // holds it up, nor a bank's refusal of a document in the seller's presentation (the sale's matter, not customs')
     if (it.owner !== a.org && !usersOf(st, s, it.type).includes(a.org)) continue;
@@ -298,14 +298,14 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     // a document the declaration is made from that a person sent back for correction (the broker, the importer, customs):
     // approved once the corrected one is in (the value and the goods declared come from it; WTO Valuation Agreement Art. 1)
     for (const it of correctionsOpen(st, s, a.org)) {
-      const owner = short(st, it.owner, { en: "its sender", ar: "مرسله" });
+      const owner = short(st, it.owner, { en: "its sender", ar: "مرسله", ru: "его отправитель" });
       out.push({ ...blocker("correction_open", `The ${lower(it.label.en)} is back with ${owner.en} for correction. Approve the declaration once the corrected one is in`, `${it.label.ar} لدى ${owner.ar} للتصحيح. ويُعتمد البيان بعد ورود المصحّح`), on: it.key,
-        fact: { en: `The ${lower(it.label.en)} is back with ${owner.en} for correction`, ar: `${it.label.ar} لدى ${owner.ar} للتصحيح` } });
+        fact: { en: `The ${lower(it.label.en)} is back with ${owner.en} for correction`, ar: `${it.label.ar} لدى ${owner.ar} للتصحيح`, ru: `Документ «${ruOf(it.label)}» возвращен компании ${ruOf(owner)} на исправление` } });
     }
     // a required document the declaration is made from that isn't in, or isn't with the broker: approved once it is
     for (const it of declaredFrom(st, s, a.org)) {
       if (sentBack(it) || gateOf(it) === "release" || fromFiling(it)) continue;
-      const owner = short(st, it.owner, { en: "its sender", ar: "مرسله" }), n = out.length;
+      const owner = short(st, it.owner, { en: "its sender", ar: "مرسله", ru: "его отправитель" }), n = out.length;
       // a document no rule requires, that the importer chose to add, flags only
       const optional = optionalAsked(s, it.rule);
       // (what stands, and what to do about it where it holds the approval: a document only flagged never says to wait for
@@ -313,10 +313,10 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       const held = (code: string, fact: Bi, then: Bi) => out.push(optional ? { ...flag(code, fact.en, fact.ar), fact }
         : { ...blocker(code, `${fact.en}. ${then.en}`, `${fact.ar}. ${then.ar}`), fact });
       if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) held("not_released", { en: `The ${lower(it.label.en)} is in, and ${short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).en} still has to send it to you`, ar: `${it.label.ar} مقدّمة، وما زال على ${short(st, s.importer, { en: "", ar: "المستورد" }).ar} إرسالها إليكم` },
-        { en: "Approve the declaration once you have it", ar: "ويُعتمد البيان بعد وصولها" });
+        { en: "Approve the declaration once you have it", ar: "ويُعتمد البيان بعد وصولها", ru: "Утвердите декларацию, когда получите его" });
       else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `${it.label.ar} بانتظار أن يؤكد ${owner.ar} ما قرأته صلة`));
-      else if (!rowChecked(it)) held("missing", { en: `${it.owner === a.org ? "You haven't" : `${upperFirst(owner.en)} hasn't`} sent the ${lower(it.label.en)} yet`, ar: `${it.owner === a.org ? "لم ترسلوا" : `لم يرسل ${owner.ar}`} ${it.label.ar} بعد` },
-        { en: "Approve the declaration once it is in", ar: "ويُعتمد البيان بعد ورودها" });
+      else if (!rowChecked(it)) held("missing", { en: `${it.owner === a.org ? "You haven't" : `${upperFirst(owner.en)} hasn't`} sent the ${lower(it.label.en)} yet`, ar: `${it.owner === a.org ? "لم ترسلوا" : `لم يرسل ${owner.ar}`} ${it.label.ar} بعد`, ru: `${it.owner === a.org ? "Вы еще не направили" : `${upperFirst(ruOf(owner))} еще не направила`} документ «${ruOf(it.label)}»` },
+        { en: "Approve the declaration once it is in", ar: "ويُعتمد البيان بعد ورودها", ru: "Утвердите декларацию после его поступления" });
       for (const x of out.slice(n)) x.on = it.key;
     }
     // a plain error a check found (the invoice doesn't add up, another consignee, a document used on another file, a
@@ -325,28 +325,28 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     const flags = flagsOnFile(st, s), plain = flags.filter((f) => f.holds).map((f) => f.check);
     for (const c of plain) {
       const back = outForCorrection(st, s, a.org).find((it) => docIn(it) && c.docs.includes(rowDocId(it)!));
-      const owner = short(st, back?.owner, { en: "its sender", ar: "مرسله" });
+      const owner = short(st, back?.owner, { en: "its sender", ar: "مرسله", ru: "его отправитель" });
       out.push({ ...blocker("plain_error", back
         ? `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}. Approve the declaration once it is in`
         : c.detail.en, back
         ? `${c.detail.ar.replace(/\.?$/, ".")} وطلبت صلة من ${owner.ar} تصحيح ${back.label.ar}. ويُعتمد البيان بعد ورودها`
         : c.detail.ar), check: c.key,
-        ...(back ? { fact: { en: `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}`, ar: `${c.detail.ar.replace(/\.?$/, ".")} وطلبت صلة من ${owner.ar} تصحيح ${back.label.ar}` } } : {}) });
+        ...(back ? { fact: { en: `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}`, ar: `${c.detail.ar.replace(/\.?$/, ".")} وطلبت صلة من ${owner.ar} تصحيح ${back.label.ar}`, ru: `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}»` } } : {}) });
     }
     // what the law asks the declaration to state, once the documents it comes from are in (filing.ts declarationGaps):
     // no sheet is signed with an item at 0 kg, without its packages, origin, value or 12-digit code (manual runs M1 and
     // M10, 12-13 November)
     const gaps = declarationGaps(st, s);
     if (gaps.length) {
-      const said = gapsSaid(gaps, goodsLines(st, s).length), fact = { en: `The declaration doesn't state ${said.en} yet, which customs requires`, ar: `لا يذكر البيان بعد ${said.ar}، وتشترطه الجمارك` };
+      const said = gapsSaid(gaps, goodsLines(st, s).length), fact = { en: `The declaration doesn't state ${said.en} yet, which customs requires`, ar: `لا يذكر البيان بعد ${said.ar}، وتشترطه الجمارك`, ru: `В декларации еще не указано: ${ruOf(said)} — этого требует таможня` };
       out.push({ ...blocker("incomplete", `${fact.en}. Approve it once the file gives ${gaps.length > 1 ? "them" : "it"}`, `${fact.ar}. ويُعتمد بعد أن يذكره الملف`), fact });
     }
     // and one a check asked its sender to correct for any other difference: the broker may approve without it
     const asked = flaggedOpen(st, s, a.org);
     for (const it of asked) {
       if (plain.some((c) => docIn(it) && c.docs.includes(rowDocId(it)!))) continue;
-      const owner = short(st, it.owner, { en: "its sender", ar: "مرسله" });
-      const why = rowReason(it) ?? { en: `The ${lower(it.label.en)} differs from the other documents`, ar: `${it.label.ar} تختلف عن المستندات الأخرى` };
+      const owner = short(st, it.owner, { en: "its sender", ar: "مرسله", ru: "его отправитель" });
+      const why = rowReason(it) ?? { en: `The ${lower(it.label.en)} differs from the other documents`, ar: `${it.label.ar} تختلف عن المستندات الأخرى`, ru: `Документ «${ruOf(it.label)}» расходится с другими документами` };
       // (about the document sent back: a page that lists it says it there, once: declaration-card.ts, D436)
       out.push({ ...flag("flagged", `${why.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(it.label.en)}`, `${why.ar.replace(/\.?$/, ".")} وطلبت صلة من ${owner.ar} تصحيح ${it.label.ar}`), on: it.key });
     }
@@ -363,7 +363,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   const tr = s.checklist.find((i) => TRANSPORT_ITEMS.includes(i.type));
   // (a transport document not in yet is said once, as missing)
   if (!s.eta && !(tr && !docIn(tr) && out.some((x) => x.code === "missing" && x.reason.en.includes(lower(tr.label.en))))) {
-    const who = short(st, tr?.owner, { en: "its sender", ar: "مرسله" });
+    const who = short(st, tr?.owner, { en: "its sender", ar: "مرسله", ru: "его отправитель" });
     const doc = tr ? { en: lower(tr.label.en), ar: tr.label.ar } : { en: "transport document", ar: "مستند النقل", ru: "транспортный документ" };
     out.push(blocker("no_arrival", rowDocId(tr)
       ? `The arrival date isn't on the file, because ${who.en} sent the ${doc.en} without it. The customs system files a declaration against the arrival`
@@ -392,7 +392,7 @@ function docsAtBank(st: St, s: Shipment): Blocker[] {
   // produce the originals (GCC Common Customs Law Art. 27(1): the invoice within 90 days; Art. 48: the other documents,
   // against a guarantee or undertaking). Customs' to accept: Sila only says so
   // (where the originals are, said once for every screen: bills.ts)
-  const where = originalsLine(st, s, "") ?? { en: `the original documents come through ${bank.en}`, ar: `تأتي المستندات الأصلية عبر ${bank.ar}` };
+  const where = originalsLine(st, s, "") ?? { en: `the original documents come through ${bank.en}`, ar: `تأتي المستندات الأصلية عبر ${bank.ar}`, ru: `оригиналы документов поступают через ${ruOf(bank)}` };
   if (guaranteeOf(s)) return [flag("originals_later", `${upperFirst(where.en)}. Customs takes the copies against ${owns(imp.en)} undertaking to produce the originals, the invoice within 90 days`,
     `${where.ar}. وتقبل الجمارك النسخ مقابل تعهد ${imp.ar} بتقديم الأصول، والفاتورة خلال 90 يوماً`)];
   // (before the bank is named, or after the one named declined, the documents still come through the importer's bank)
@@ -524,7 +524,7 @@ export function outOfOrder(st: Pick<State, "shipments" | "docs" | "orgs">): OutO
     // an agency records the outcome it gave, in its own system, once the goods are here
     for (const [org, side] of Object.entries(s.agencies ?? {})) {
       const o = side?.outcome;
-      if (o && !hereAt(o.at)) past([`outcome:${org}`], blocker("outcome_before_arrival", `${short(st, org, { en: "The agency", ar: "الجهة" }).en} recorded its outcome before the goods arrived`, `سجّلت ${short(st, org, { en: "", ar: "الجهة" }).ar} نتيجتها قبل وصول البضاعة`));
+      if (o && !hereAt(o.at)) past([`outcome:${org}`], blocker("outcome_before_arrival", `${short(st, org, { en: "The agency", ar: "الجهة", ru: "Контролирующий орган" }).en} recorded its outcome before the goods arrived`, `سجّلت ${short(st, org, { en: "", ar: "الجهة" }).ar} نتيجتها قبل وصول البضاعة`));
     }
 
     // goods consigned to a bank: the delivery order follows the bank's release

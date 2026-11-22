@@ -168,7 +168,7 @@ export function RouteLine({ s, compact }: { s: Shipment; compact?: boolean }) {
       <span className="inline-block text-faint rtl:-scale-x-100">→</span>
       {/* the arrival runs on after a comma, so a line that wraps never starts with a separator (the icon says the mode) */}
       <span className="min-w-0 max-w-full truncate">{L(POSTS[s.post].name)}{!compact && s.eta ? (lang === "ar" ? "،" : ",") : ""}</span>
-      {!compact && s.eta && <span className="text-faint">{lang === "ar" ? "الوصول" : hasArrived(s) ? "arrived" : "arrives"} {fmtDate(s.eta, lang)} ({rel(s.eta, lang)})</span>}
+      {!compact && s.eta && <span className="text-faint">{lang === "ar" ? "الوصول" : lang === "ru" ? (hasArrived(s) ? "прибыло" : "прибывает") : hasArrived(s) ? "arrived" : "arrives"} {fmtDate(s.eta, lang)} ({rel(s.eta, lang)})</span>}
     </div>
   );
 }
@@ -220,7 +220,7 @@ export function TrustMark({ org, className }: { org?: Org; className?: string })
 
 /** A party by name, or "You" for the company looking; its verification mark when it isn't verified. */
 function partyName(o: Org | undefined, self: string | undefined, L: (b: Bi) => string, lang: Lang) {
-  return o && o.id === self ? (lang === "ar" ? "أنتم" : "You") : L(o?.short ?? { en: "—", ar: "—", ru: "—" });
+  return o && o.id === self ? (lang === "ar" ? "أنتم" : lang === "ru" ? "Вы" : "You") : L(o?.short ?? { en: "—", ar: "—", ru: "—" });
 }
 /** A party by name that opens its profile (`onParty`), where one is shown. */
 function PartyName({ o, self, onParty }: { o?: Org; self?: string; onParty?: (id: string) => void }) {

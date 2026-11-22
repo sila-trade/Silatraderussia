@@ -77,7 +77,7 @@ const SAFETY_EMC = (part: string): TestItem[] => [
 
 export const GROUPS: Group[] = [
   // ------------------------------------------------------------------ food (PAFN)
-  { id: "meat", agency: "pafn", scheme: "food", hs: ["0201", "0202", "0204", "0206", "0208", "0209", "0210", "1601", "1602"], goods: b("Meat and meat products", "اللحوم ومنتجاتها"),
+  { id: "meat", agency: "pafn", scheme: "food", hs: ["0201", "0202", "0204", "0206", "0208", "0209", "0210", "1601", "1602"], goods: b("Meat and meat products", "اللحوم ومنتجاتها", "Мясо и мясная продукция"),
     tests: [
       MICRO(b("Salmonella, E. coli and the other microbiological limits for meat", "السالمونيلا والإشريكية القولونية وبقية الحدود الميكروبيولوجية للحوم")),
       VET,
@@ -92,7 +92,7 @@ export const GROUPS: Group[] = [
       VET,
       LABEL,
     ], inspect: [], sources: [] },
-  { id: "fish", agency: "pafn", scheme: "food", hs: ["0302", "0303", "0304", "0305", "0306", "0307", "0308", "0309", "1604", "1605"], goods: b("Fish and seafood", "الأسماك والمأكولات البحرية"),
+  { id: "fish", agency: "pafn", scheme: "food", hs: ["0302", "0303", "0304", "0305", "0306", "0307", "0308", "0309", "1604", "1605"], goods: b("Fish and seafood", "الأسماك والمأكولات البحرية", "Рыба и морепродукты"),
     tests: [
       test(b("Histamine, in tuna, mackerel, sardines and the other fish that form it", "الهستامين في التونة والماكريل والسردين وغيرها من الأسماك التي يتكون فيها"), r6("2.1"), gso("1753", "1861")),
       METALS(b("Mercury, cadmium and lead", "الزئبق والكادميوم والرصاص")),
@@ -198,7 +198,7 @@ export const GROUPS: Group[] = [
   { id: "germplasm", agency: "paaf", scheme: "law", hs: ["040711", "040719", "051110", "051199"], goods: b("Semen, embryos and hatching eggs", "السائل المنوي والأجنة وبيض التفريخ", "Сперма, эмбрионы и инкубационные яйца"),
     tests: [test(b("The necessary tests for epidemic disease, on samples from every consignment", "الفحوص اللازمة للأمراض الوبائية، على عينات من كل إرسالية"), vet("16", "17"))],
     inspect: [b("The certificate of origin and the attested veterinary certificate that they come from animals free of disease and genetic defects", "شهادة المنشأ والشهادة البيطرية المصدقة بأنها من حيوانات خالية من الأمراض والعيوب الوراثية")], sources: [] },
-  { id: "feed", agency: "paaf", scheme: "law", hs: ["2309"], goods: b("Animal feed", "الأعلاف"),
+  { id: "feed", agency: "paaf", scheme: "law", hs: ["2309"], goods: b("Animal feed", "الأعلاف", "Корма для животных"),
     tests: [test(b("Toxins, mycotoxins above all", "السموم، ولا سيما السموم الفطرية"), vet("22")), test(b("Forbidden matter: shed blood and pork", "المواد المحظورة: الدم المسفوح ولحم الخنزير"), vet("22"))],
     inspect: [b("The veterinary health certificate that the feed is free of epidemic and infectious disease", "الشهادة الصحية البيطرية بخلو العلف من الأمراض الوبائية والمعدية")], sources: [] },
   { id: "plants", agency: "paaf", scheme: "law", hs: ["06", "07", "08", "09", "10", "12", "14"], goods: b("Plants and plant products", "النباتات والمنتجات النباتية"),

@@ -1,5 +1,5 @@
 import { countOf, msg, renderBi, fragment } from "./msg";
-import { type Bi, listBi, noStop } from "../i18n";
+import { type Bi, listBi, noStop, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 import { HOME } from "./home";
 import { atCustoms } from "./policy";
@@ -107,10 +107,10 @@ export function valueReview(st: State, s: Shipment) {
     let bench: ValueFinding;
     // (why there's no CIF price to compare, as the value itself says: its freight still owed, or a currency without an
     // exchange rate; manual run 2, 15 November, read "once the freight invoice is in" with the freight invoice in)
-    if (uplift === undefined) bench = { state: "none", text: !cv.complete ? b("Compared once the freight invoice is in: the benchmark is a CIF price", "يُقارن حين تصل فاتورة الشحن: السعر المرجعي سعر CIF")
-      : b("No exchange rate for one of the file's currencies, so no CIF price to compare", "لا سعر صرف لإحدى عملات الملف، فلا سعر CIF للمقارنة") };
-    else if (!hasRate(l.currency ?? currency)) bench = { state: "none", text: b(`No exchange rate for ${l.currency ?? currency}`, `لا سعر صرف لعملة ${l.currency ?? currency}`) };
-    else if (!lineKg(l)) bench = { state: "none", text: b("No net weight on the invoice or packing list line to compare a price per kilo", "لا وزن صافياً في بند الفاتورة أو قائمة التعبئة لمقارنة السعر للكيلو") };
+    if (uplift === undefined) bench = { state: "none", text: !cv.complete ? b("Compared once the freight invoice is in: the benchmark is a CIF price", "يُقارن حين تصل فاتورة الشحن: السعر المرجعي سعر CIF", "Сравнивается после поступления инвойса за фрахт: эталон — цена CIF")
+      : b("No exchange rate for one of the file's currencies, so no CIF price to compare", "لا سعر صرف لإحدى عملات الملف، فلا سعر CIF للمقارنة", "Нет курса для одной из валют досье, поэтому нет цены CIF для сравнения") };
+    else if (!hasRate(l.currency ?? currency)) bench = { state: "none", text: b(`No exchange rate for ${l.currency ?? currency}`, `لا سعر صرف لعملة ${l.currency ?? currency}`, `Нет курса для ${l.currency ?? currency}`) };
+    else if (!lineKg(l)) bench = { state: "none", text: b("No net weight on the invoice or packing list line to compare a price per kilo", "لا وزن صافياً في بند الفاتورة أو قائمة التعبئة لمقارنة السعر للكيلو", "В строке инвойса или упаковочного листа нет веса нетто для сравнения цены за килограмм") };
     else {
       // (far above it is weighed on the measure kinder to the trader that way, as its signal is)
       const terms = { currency: l.currency ?? currency, uplift, rate: rateOf(l) }, under = valuationOf(l, terms, st.benchmarks);
@@ -121,7 +121,7 @@ export function valueReview(st: State, s: Shipment) {
         // (from every country where the line's own has no price)
         const src = v.world ? fragment(msg("signals.valueReview.1", { from: { text: from } })) : from;
         // where it stands first, then the two prices it rests on; duty-free goods have no duty at stake however low
-        const free = lineOf(l.hs)?.rate === 0 && v.ratio < LOOK_CLOSELY ? b(". No duty at stake: the goods are duty-free", ". لا رسوم معرّضة للخطر: البضاعة معفاة من الرسوم") : b("", "");
+        const free = lineOf(l.hs)?.rate === 0 && v.ratio < LOOK_CLOSELY ? b(". No duty at stake: the goods are duty-free", ". لا رسوم معرّضة للخطر: البضاعة معفاة من الرسوم", ". Пошлины под риском нет: товары беспошлинные") : b("", "");
         const at = b(`${stand.word.en}: ${pct}% of it. Declared ${money(v.declared).en} ${v.per.en}; Kuwait's imports from ${src.en}: ${money(v.benchmark).en} ${v.per.en} (UN Comtrade, ${yearsSaid(v.years).en}, CIF)${free.en}`,
           `${stand.word.ar}: ${pct}% منه. المصرّح به ${money(v.declared).ar} ${v.per.ar}؛ واردات الكويت من ${src.ar}: ${money(v.benchmark).ar} ${v.per.ar} (UN Comtrade، ${yearsSaid(v.years).ar}، CIF)${free.ar}`);
         // the export declaration, when it prices the line, gives the duty at stake instead
@@ -132,8 +132,8 @@ export function valueReview(st: State, s: Shipment) {
     return { line: l, bench };
   });
   const exportStake = Math.round((exported?.under.reduce((a, g) => a + g.stake, 0) ?? 0) * 1000) / 1000;
-  const exportFinding: ValueFinding = !exported ? { state: "none", text: b("Not on the file", "ليس في الملف") }
-    : exported.under.length ? { state: "bad", text: b(`The invoice is lower than the export declaration ${exported.doc.number}${exportStake ? `: about ${whole(exportStake).en} of duty at stake` : ""}`, `الفاتورة أقل من بيان التصدير ${exported.doc.number}${exportStake ? `: نحو ${whole(exportStake).ar} من الرسوم معرّضة للخطر` : ""}`), ...(exportStake ? { stake: exportStake } : {}) }
+  const exportFinding: ValueFinding = !exported ? { state: "none", text: b("Not on the file", "ليس في الملف", "Нет в досье") }
+    : exported.under.length ? { state: "bad", text: b(`The invoice is lower than the export declaration ${exported.doc.number}${exportStake ? `: about ${whole(exportStake).en} of duty at stake` : ""}`, `الفاتورة أقل من بيان التصدير ${exported.doc.number}${exportStake ? `: نحو ${whole(exportStake).ar} من الرسوم معرّضة للخطر` : ""}`, `Инвойс ниже экспортной декларации ${exported.doc.number}${exportStake ? `: под риском около ${ruOf(whole(exportStake))} пошлины` : ""}`), ...(exportStake ? { stake: exportStake } : {}) }
       : { state: "ok", text: renderBi(msg("signals.valueReview.5", { number: { code: `${exported.doc.number}` } })) };
   const stake = Math.round((lines.reduce((a, x) => a + (x.bench.stake ?? 0), 0) + exportStake) * 1000) / 1000;
   return { lines, export: exportFinding, stake };
@@ -163,20 +163,20 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     const claim = found?.state === "fail" || found?.state === "warn" ? found : undefined;
     const stake = claim ? claim.stake : c.key === CHECK.export ? Math.round((exported?.under.reduce((a, g) => a + g.stake, 0) ?? 0) * 1000) / 1000 : 0;
     // a duty-free claim the certificate doesn't back weighs as a failed check, though it only flags
-    const [level, why]: [Level, Bi] = claim?.state === "fail" ? ["high", b("Because the certificate does not back the duty-free claim: the duty is at stake", "لأن الشهادة لا تُثبت الإعفاء المطلوب: الرسوم معرّضة للخطر")]
-      : c.state === "warn" && claim ? ["medium", b("Because the claim is not shown yet, not disproved", "لأن الإعفاء لم يُثبت بعد، ولم يُنفَ")]
+    const [level, why]: [Level, Bi] = claim?.state === "fail" ? ["high", b("Because the certificate does not back the duty-free claim: the duty is at stake", "لأن الشهادة لا تُثبت الإعفاء المطلوب: الرسوم معرّضة للخطر", "Потому что сертификат не подтверждает беспошлинный ввоз: пошлина под риском")]
+      : c.state === "warn" && claim ? ["medium", b("Because the claim is not shown yet, not disproved", "لأن الإعفاء لم يُثبت بعد، ولم يُنفَ", "Потому что основание еще не подтверждено, но и не опровергнуто")]
         // (without a certificate, the invoice states the origin: Customs Instruction 43/2024)
-        : c.state === "warn" && c.key === CHECK.origin && !docOf(st, s, "COO") ? ["medium", b("Because the invoice doesn't state the goods' origin", "لأن الفاتورة لا تذكر منشأ البضاعة")]
-        : c.state === "warn" ? ["medium", b("Because no certificate of origin on the file covers these goods", "لأن هذه البضائع لا تغطيها شهادة منشأ في الملف")]
+        : c.state === "warn" && c.key === CHECK.origin && !docOf(st, s, "COO") ? ["medium", b("Because the invoice doesn't state the goods' origin", "لأن الفاتورة لا تذكر منشأ البضاعة", "Потому что в инвойсе не указано происхождение товаров")]
+        : c.state === "warn" ? ["medium", b("Because no certificate of origin on the file covers these goods", "لأن هذه البضائع لا تغطيها شهادة منشأ في الملف", "Потому что ни один сертификат о происхождении в досье не охватывает эти товары")]
         // (what the check says it is: a bar on the goods, whichever check finds it)
-        : c.bars ? ["high", b("Because the law bars these goods as they stand", "لأن القانون يمنع هذه البضاعة كما هي")]
+        : c.bars ? ["high", b("Because the law bars these goods as they stand", "لأن القانون يمنع هذه البضاعة كما هي", "Потому что закон запрещает эти товары в нынешнем виде")]
         : c.weighs ? [c.weighs.level, c.weighs.why]
-            : stake > 0 ? ["high", b("Because duty is at stake on it", "لأن الرسوم معرّضة للخطر بسببه")]
+            : stake > 0 ? ["high", b("Because duty is at stake on it", "لأن الرسوم معرّضة للخطر بسببه", "Потому что по нему под риском пошлина")]
               // (without a rate for the invoice's currency the duty at stake can't be counted: it isn't said to be none)
-              : c.key === CHECK.export && !hasRate(invoiceCurrency(st, s)) ? ["medium", b("Because a check failed", "لأن فحصاً لم يُجتز")]
-              : ["medium", b("Because a check failed, with no duty at stake on it", "لأن فحصاً لم يُجتز، دون رسوم معرّضة للخطر")];
+              : c.key === CHECK.export && !hasRate(invoiceCurrency(st, s)) ? ["medium", b("Because a check failed", "لأن فحصاً لم يُجتز", "Потому что проверка не пройдена")]
+              : ["medium", b("Because a check failed, with no duty at stake on it", "لأن فحصاً لم يُجتز، دون رسوم معرّضة للخطر", "Потому что проверка не пройдена, без пошлины под риском")];
     // a duty-free claim reads in one line; what isn't met, and why in law, is on the file
-    const head = claim ? (claim.state === "fail" ? b("Duty-free origin claim not met", "لم يثبت الإعفاء بالمنشأ") : b("Duty-free origin claim not shown", "الإعفاء بالمنشأ غير مُثبت")) : undefined;
+    const head = claim ? (claim.state === "fail" ? b("Duty-free origin claim not met", "لم يثبت الإعفاء بالمنشأ", "Основание беспошлинного ввоза по происхождению не выполнено") : b("Duty-free origin claim not shown", "الإعفاء بالمنشأ غير مُثبت", "Основание беспошлинного ввоза по происхождению не подтверждено")) : undefined;
     out.push({ key: `check-${c.key}`, level, why, text: head ?? c.detail, ...(head ? { more: c.detail } : {}), ...(stake > 0 ? { stake } : {}) });
   }
   // an agency has suspended imports of the goods
@@ -191,9 +191,9 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   const exp = st.orgs[s.exporter];
   const confirmed = [...(exp?.kyb?.alerts ?? []), ...(exp?.alerts ?? [])].filter((x) => x.kind === "sanctions" && x.state === "confirmed");
   for (const a of exp ? [...openAlerts(exp).filter((x) => x.kind === "registry"), ...confirmed] : []) {
-    const sure = a.state === "confirmed" ? b(". Sila's reviewer confirmed it", ". أكّده مراجع صلة") : b("", "");
-    const why = a.kind === "sanctions" ? b("Because the supplier is on a sanctions list, as Sila's reviewer confirmed", "لأن المورد مدرج في قائمة عقوبات، كما أكّد مراجع صلة")
-      : b("Because the supplier's registry record changed and nobody has cleared the change", "لأن سجل المورد التجاري تغيّر ولم يُراجع التغيير أحد");
+    const sure = a.state === "confirmed" ? b(". Sila's reviewer confirmed it", ". أكّده مراجع صلة", ". Проверяющий Sila это подтвердил") : b("", "");
+    const why = a.kind === "sanctions" ? b("Because the supplier is on a sanctions list, as Sila's reviewer confirmed", "لأن المورد مدرج في قائمة عقوبات، كما أكّد مراجع صلة", "Потому что поставщик в санкционном списке, что подтвердил проверяющий Sila")
+      : b("Because the supplier's registry record changed and nobody has cleared the change", "لأن سجل المورد التجاري تغيّر ولم يُراجع التغيير أحد", "Потому что запись поставщика в реестре изменилась, и никто не одобрил это изменение");
     out.push({ key: `supplier-${a.id}`, level: "high", why, text: fragment(msg("signals.signalsOf.3", { exp: { text: exp!.short }, text: { text: a.text, noun: true }, sure: { text: sure } })) });
   }
   // a GCC anti-dumping duty in force on the goods, from the file's codes and origin as soon as it opens, well before the
@@ -215,7 +215,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   }
   for (const g of groups.values()) {
     const due = g.priced ? Math.round(g.due) : 0;
-    const said = antiDumpingSaid(g.ad), amount = due > 0 ? b(`. About ${HOME.currency.code} ${due.toLocaleString("en-GB")}`, `. نحو ${due.toLocaleString("en-GB")} ${HOME.currency.ar}`) : b("", "");
+    const said = antiDumpingSaid(g.ad), amount = due > 0 ? b(`. About ${HOME.currency.code} ${due.toLocaleString("en-GB")}`, `. نحو ${due.toLocaleString("en-GB")} ${HOME.currency.ar}`, `. Около ${HOME.currency.code} ${due.toLocaleString("ru-RU")}`) : b("", "");
     const named = listBi(g.descs, { things: true });
     out.push({ key: `antidumping-${g.hs}`, level: "medium", why: b("Because a GCC anti-dumping duty in force covers these goods from this origin", "لأن رسماً خليجياً لمكافحة الإغراق سارياً يشمل هذه البضاعة من هذا المنشأ"),
       text: fragment(msg("signals.signalsOf.4", { named: { text: named }, said: { text: said, noun: true }, amount: { text: amount } })),
@@ -225,7 +225,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   // duty at stake (not for a product the export declaration already prices: that is the stronger evidence)
   const priced = new Set(exported?.under.map((g) => g.hs) ?? []);
   const uplift = cifUplift(st, s), level = LOOK_CLOSELY, pct = Math.round(level * 100), rateOf = stakeRate(st, s);
-  const whose = b("the level of the EU's published method", "وهو مستوى الطريقة المنشورة للاتحاد الأوروبي");
+  const whose = b("the level of the EU's published method", "وهو مستوى الطريقة المنشورة للاتحاد الأوروبي", "уровень по опубликованной методике ЕС");
   for (const l of uplift === undefined ? [] : weighedLines(st, s)) {
     const at = { currency: l.currency ?? invoiceCurrency(st, s), uplift, rate: rateOf(l) };
     // far above them, more than three times their price on the measure kinder to the trader, whatever the duty: medium,
@@ -243,17 +243,17 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   // an approval still missing close to arrival
   // (only once the arrival date is known)
   const days = daysToArrival(s.eta, now) ?? Infinity;
-  const when = days < 0 ? b("the goods were due already", "وقد حلّ موعد وصول البضاعة") : days === 0 ? b("the goods arrive today", "والبضاعة تصل اليوم") : days === 1 ? b("the goods arrive tomorrow", "والبضاعة تصل غداً") : fragment(msg("signals.signalsOf.7", { days: { text: count(days) } }));
+  const when = days < 0 ? b("the goods were due already", "وقد حلّ موعد وصول البضاعة", "товары уже должны были прибыть") : days === 0 ? b("the goods arrive today", "والبضاعة تصل اليوم", "товары прибывают сегодня") : days === 1 ? b("the goods arrive tomorrow", "والبضاعة تصل غداً", "товары прибывают завтра") : fragment(msg("signals.signalsOf.7", { days: { text: count(days) } }));
   // (not when the agency has booked its inspection or sampling: the approval follows that, after arrival; nor an agency's
   // release, which it gives on the filed declaration, after arrival)
   for (const it of s.checklist) if (isApproval(it.type) && gateOf(it) === "declaration" && isOpen(it) && days <= 7 && !sidesFor(st, s, it).some((x) => x.side.booked)) {
-    out.push({ key: `approval-${it.type}`, level: "medium", why: b("Because the approval is still missing within 7 days of arrival", "لأن الموافقة ما زالت ناقصة قبل الوصول بسبعة أيام أو أقل"),
+    out.push({ key: `approval-${it.type}`, level: "medium", why: b("Because the approval is still missing within 7 days of arrival", "لأن الموافقة ما زالت ناقصة قبل الوصول بسبعة أيام أو أقل", "Потому что разрешения все еще нет за 7 дней до прибытия"),
       text: fragment(msg("signals.signalsOf.8", { label: { text: it.label }, when: { text: when } })) });
   }
   // less notice than the post's head asks for
   const want = postNotice(st, s.post);
   const notice = noticeDays(s) ?? Infinity;
-  if (want && atCustoms(s) && notice < want) out.push({ key: "notice", level: "low", why: b("Because it is about notice only, not the goods or their documents", "لأنه يتعلق بالإشعار فقط، لا بالبضاعة ولا بمستنداتها"), text: notice > 0 ? renderBi(msg("signals.signalsOf.9", { notice: { text: count(notice) }, want: { text: count(want) } })) : renderBi(msg("signals.signalsOf.10", { want: { text: count(want) } })) });
+  if (want && atCustoms(s) && notice < want) out.push({ key: "notice", level: "low", why: b("Because it is about notice only, not the goods or their documents", "لأنه يتعلق بالإشعار فقط، لا بالبضاعة ولا بمستنداتها", "Потому что речь только о сроке уведомления, а не о товарах или документах"), text: notice > 0 ? renderBi(msg("signals.signalsOf.9", { notice: { text: count(notice) }, want: { text: count(want) } })) : renderBi(msg("signals.signalsOf.10", { want: { text: count(want) } })) });
   return out.sort((a, c) => RANK[a.level] - RANK[c.level]);
 }
 

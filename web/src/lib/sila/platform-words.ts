@@ -1,5 +1,5 @@
 import { countOf, msg, renderBi, fragment, edged } from "./msg";
-import { type Bi, arN } from "../i18n";
+import { type Bi, arN, ruOf } from "../i18n";
 
 
 // What the admin's platform health page says (components/sila/platform.tsx): how Sila's e-mail goes out and what each
@@ -25,9 +25,9 @@ export const mailWaiting = (m: MailStatus) => (m.counts.pending ?? 0) + (m.count
 /** How the e-mail goes out: only to the log, from the connected account, or through the transport set. */
 export function mailSendsWords(m: MailStatus): Bi {
   const account = m.gmail?.account;
-  if (m.transport === "log") return b("Not sent: written to the log only.", "لا يُرسل: يُكتب في السجل فقط.");
+  if (m.transport === "log") return b("Not sent: written to the log only.", "لا يُرسل: يُكتب في السجل فقط.", "Не отправлено: только записано в журнал.");
   if (account) return renderBi(msg("platform.mailSendsWords.1", { email: { code: `${account.email}` }, replyTo: { code: m.replyTo ? `${m.replyTo}` : "" } }));
-  return m.transport === "gmail" ? b("No Gmail account connected yet.", "لم يُربط حساب Gmail بعد.") : renderBi(msg("platform.mailSendsWords.2", { transport: { code: `${m.transport}` } }));
+  return m.transport === "gmail" ? b("No Gmail account connected yet.", "لم يُربط حساب Gmail بعد.", "Учетная запись Gmail еще не подключена.") : renderBi(msg("platform.mailSendsWords.2", { transport: { code: `${m.transport}` } }));
 }
 /** What went and what waits; and those the provider took without an answer, not sent again so nobody gets them twice. */
 export function mailCountsWords(m: MailStatus): Bi {
@@ -46,17 +46,17 @@ export const mailConnectedWords = (m: MailStatus): Bi => {
 /** What became of one e-mail: sent (alone or with others), waiting, held and why, not sent and why, failed. */
 export function mailStatusWords(m: SentMail): Bi {
   if (m.status === "sent") return m.into ? renderBi(msg("platform.mailStatusWords.1", { into: { code: `${m.into}` } }))
-    : m.together ? b(`Sent, ${m.together} updates in one`, `أُرسلت، ${arN(m.together, ["تحديث واحد", "تحديثان", "تحديثات", "تحديثاً"])} في رسالة واحدة`) : b("Sent", "أُرسلت");
-  if (m.status === "pending" || m.status === "sending") return b("Waiting to go", "بانتظار الإرسال");
-  if (m.status === "held") return m.held === "sender" ? b("Held: the sender's limit for the hour", "محجوزة: حدّ المرسل في الساعة")
-    : m.held === "same" ? b("Held: the same e-mail to this address minutes before", "محجوزة: الرسالة نفسها إلى هذا العنوان قبل دقائق")
-    : b("Held: this address's limit for the hour", "محجوزة: حدّ هذا العنوان في الساعة");
-  if (m.status === "skipped") return m.example ? b("Not sent: an example address", "لم تُرسل: عنوان للأمثلة")
-    : m.seen ? b("Not sent: read in Sila first", "لم تُرسل: قُرئت في صلة قبلها")
-    : m.into ? renderBi(msg("platform.mailStatusWords.2", { into: { code: `${m.into}` } })) : b("Not sent: not one valid address", "لم تُرسل: ليس عنواناً واحداً صحيحاً");
+    : m.together ? b(`Sent, ${m.together} updates in one`, `أُرسلت، ${arN(m.together, ["تحديث واحد", "تحديثان", "تحديثات", "تحديثاً"])} في رسالة واحدة`, `Отправлено, обновлений в одном письме: ${m.together}`) : b("Sent", "أُرسلت", "Отправлено");
+  if (m.status === "pending" || m.status === "sending") return b("Waiting to go", "بانتظار الإرسال", "Ожидает отправки");
+  if (m.status === "held") return m.held === "sender" ? b("Held: the sender's limit for the hour", "محجوزة: حدّ المرسل في الساعة", "Задержано: лимит отправителя на час")
+    : m.held === "same" ? b("Held: the same e-mail to this address minutes before", "محجوزة: الرسالة نفسها إلى هذا العنوان قبل دقائق", "Задержано: то же письмо на этот адрес несколько минут назад")
+    : b("Held: this address's limit for the hour", "محجوزة: حدّ هذا العنوان في الساعة", "Задержано: лимит этого адреса на час");
+  if (m.status === "skipped") return m.example ? b("Not sent: an example address", "لم تُرسل: عنوان للأمثلة", "Не отправлено: адрес-пример")
+    : m.seen ? b("Not sent: read in Sila first", "لم تُرسل: قُرئت في صلة قبلها", "Не отправлено: сначала прочитано в Sila")
+    : m.into ? renderBi(msg("platform.mailStatusWords.2", { into: { code: `${m.into}` } })) : b("Not sent: not one valid address", "لم تُرسل: ليس عنواناً واحداً صحيحاً", "Не отправлено: нет ни одного действительного адреса");
   if (m.status === "failed") return renderBi(msg("platform.mailStatusWords.3", { error: { code: `${m.error ?? ""}` } }));
-  if (m.status === "unsure") return b("Not confirmed by the provider, not sent again", "لم يؤكّدها المزوّد، ولا تُرسل مجدداً");
-  if (m.status === "expired") return b("Not sent: waited more than two hours", "لم تُرسل: انتظرت أكثر من ساعتين");
+  if (m.status === "unsure") return b("Not confirmed by the provider, not sent again", "لم يؤكّدها المزوّد، ولا تُرسل مجدداً", "Не подтверждено провайдером, повторно не отправлялось");
+  if (m.status === "expired") return b("Not sent: waited more than two hours", "لم تُرسل: انتظرت أكثر من ساعتين", "Не отправлено: ожидание дольше двух часов");
   return b(m.status, m.status);
 }
 /** An e-mail whose text isn't kept once it went out (outside a sandbox). */
@@ -73,9 +73,9 @@ export function chainSums(c: ChainStatus) {
 /** Where the chain stands: connected to a network, recording without publishing, or off. */
 export function chainStateWords(c: ChainStatus): Bi {
   const net = c.network?.name;
-  if (c.connected) return b(`Connected: ${net ?? "no network named"}${c.network ? ` (chain ${c.network.chainId})` : ""}.`, `متصلة: ${net ?? "لم تُحدَّد شبكة"}${c.network ? ` (السلسلة ${c.network.chainId})` : ""}.`);
-  return c.recording ? b(`Recorded, not published: no chain connected yet (${net ?? "no network named"}).`, `مسجّلة دون نشر: لا سلسلة متصلة بعد (${net ?? "لم تُحدَّد شبكة"}).`)
-    : b("Off: no key seed set.", "متوقفة: لم يُضبط مصدر المفاتيح.");
+  if (c.connected) return b(`Connected: ${net ?? "no network named"}${c.network ? ` (chain ${c.network.chainId})` : ""}.`, `متصلة: ${net ?? "لم تُحدَّد شبكة"}${c.network ? ` (السلسلة ${c.network.chainId})` : ""}.`, `Подключено: ${net ?? "сеть не указана"}${c.network ? ` (цепочка ${c.network.chainId})` : ""}.`);
+  return c.recording ? b(`Recorded, not published: no chain connected yet (${net ?? "no network named"}).`, `مسجّلة دون نشر: لا سلسلة متصلة بعد (${net ?? "لم تُحدَّد شبكة"}).`, `Записано, не опубликовано: блокчейн еще не подключен (${net ?? "сеть не указана"}).`)
+    : b("Off: no key seed set.", "متوقفة: لم يُضبط مصدر المفاتيح.", "Выключено: не задан начальный ключ.");
 }
 /** What the chain recorded, and once connected, what is on it and what waits. */
 export function chainCountsWords(c: ChainStatus): Bi {
@@ -85,9 +85,9 @@ export function chainCountsWords(c: ChainStatus): Bi {
 }
 /** The chain's tokens, the companies on it and their keys. */
 export const chainKeysWords = (c: ChainStatus): Bi => b(`${c.tokens} tokens · ${c.companies} companies · ${c.keys.approved} keys approved, ${c.keys.disabled} disabled`,
-  `${arN(c.tokens, ["رمز واحد", "رمزان", "رموز", "رمزاً"])} · ${arN(c.companies, ["شركة واحدة", "شركتان", "شركات", "شركة"])} · المفاتيح المعتمدة ${c.keys.approved}، والمعطّلة ${c.keys.disabled}`);
+  `${arN(c.tokens, ["رمز واحد", "رمزان", "رموز", "رمزاً"])} · ${arN(c.companies, ["شركة واحدة", "شركتان", "شركات", "شركة"])} · المفاتيح المعتمدة ${c.keys.approved}، والمعطّلة ${c.keys.disabled}`, `токены: ${c.tokens} · компании: ${c.companies} · ключи: одобрено ${c.keys.approved}, отключено ${c.keys.disabled}`);
 /** Acts the chain's contract refused. */
 export const chainRefusedWords = (n: number): Bi => fragment(msg("platform.chainRefusedWords.1", { n: { code: `${n}` } }));
 
 /** The government sources the regulation watcher read on time, folded to one line. */
-export const sourcesOnTimeWords = (n: number): Bi => b(`${countOf("govSource", n).en} read on time`, `مصادر حكومية قُرئت في موعدها: ${n}`);
+export const sourcesOnTimeWords = (n: number): Bi => b(`${countOf("govSource", n).en} read on time`, `مصادر حكومية قُرئت في موعدها: ${n}`, `Прочитано вовремя: ${ruOf(countOf("govSource", n))}`);

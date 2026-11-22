@@ -1,4 +1,4 @@
-import { type Bi, type Lang, inLangOf, tidy } from "../i18n";
+import { type Bi, type Lang, inLangOf, tidy, ruOf } from "../i18n";
 import { DOC, POSTS } from "./catalog";
 import type { Shipment, State } from "./types";
 import { leftToSay } from "./workflow/text-props";
@@ -181,7 +181,7 @@ export function pageWords(blocks: PageBlock[], page: string, names: Set<string> 
   const out: { screen: string; words: Bi }[] = [];
   for (const b of blocks.filter((x) => x.shown && x.card !== undefined)) out.push(...cardWords(`${page}, ${b.id}`, b.card, names));
   const say = (where: string, ...ts: (Bi | undefined)[]) => { for (const t of ts) if (t?.en) out.push({ screen: `${page}, ${where}`, words: t }); };
-  const pair = (where: string, h?: Bi, l?: Bi) => { if (h?.en && l?.en) out.push({ screen: `${page}, ${where}, its heading and line`, words: { en: `${h.en}\n${l.en}`, ar: `${h.ar}\n${l.ar}` } }); };
+  const pair = (where: string, h?: Bi, l?: Bi) => { if (h?.en && l?.en) out.push({ screen: `${page}, ${where}, its heading and line`, words: { en: `${h.en}\n${l.en}`, ar: `${h.ar}\n${l.ar}`, ru: `${ruOf(h)}\n${ruOf(l)}` } }); };
   for (const b of blocks.filter((x) => x.shown)) {
     say(b.id, b.title, b.line, ...(b.text ?? []));
     pair(b.id, b.title, b.line);

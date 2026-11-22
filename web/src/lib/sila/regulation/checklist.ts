@@ -21,8 +21,8 @@ export const GOODS_RULE_ORDER = ["G-HEALTH", "G-HALAL", "G-PHYTO", "G-VET", "G-C
  */
 const GENERAL: Record<string, Bi> = {
   "G-PAAF": { en: spellOut("PAAF's import permit for the goods, before they ship"), ar: "إذن استيراد من الهيئة العامة للزراعة للبضاعة، قبل شحنها" },
-  "G-COA": { en: "The laboratory's analysis of the batch", ar: "تحليل المختبر للتشغيلة" },
-  "G-AGENCY": { en: "The approval of each body the item names, before the goods ship", ar: "موافقة كل جهة يذكرها البند، قبل شحن البضاعة" },
+  "G-COA": { en: "The laboratory's analysis of the batch", ar: "تحليل المختبر للتشغيلة", ru: "Лабораторный анализ партии" },
+  "G-AGENCY": { en: "The approval of each body the item names, before the goods ship", ar: "موافقة كل جهة يذكرها البند، قبل شحن البضاعة", ru: "Одобрение каждого органа, указанного в пункте, до отгрузки товаров" },
 };
 
 const unique = (cs: Cite[]) => [...new Map(cs.map((c) => [`${c.law}|${c.art ?? ""}|${c.item ?? ""}`, c])).values()];

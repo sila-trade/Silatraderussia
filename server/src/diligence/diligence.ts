@@ -99,15 +99,15 @@ const failed = (key: DdCheck["key"], source: { en: string; ar: string; ru?: stri
   ({ key, state: "failed", at: new Date().toISOString(), source, note: b(`Couldn't be read: ${why(e)}`.slice(0, 300), `تعذّرت القراءة: ${why(e)}`.slice(0, 300)) });
 const span = (p: { start?: string; end?: string }) => (p.start || p.end ? ` (${(p.start ?? "").slice(0, 4)}–${(p.end ?? "").slice(0, 4)})` : "");
 
-const WIKIDATA = b("Wikidata: people holding or who held a public position", "ويكي بيانات: من يشغلون أو شغلوا منصباً عاماً");
-const GLEIF_SRC = b("Global LEI register (GLEIF)", "السجل العالمي لمعرّفات الكيانات القانونية (GLEIF)");
-const GLEIF_OWN = b("GLEIF's relationship records, the parents screened against the sanctions lists", "سجلات العلاقات لدى GLEIF، مع فحص الشركات الأم في قوائم العقوبات");
-const DOMAIN_SRC = b("The company's e-mail address; the domain's RDAP record", "بريد الشركة؛ سجل RDAP للنطاق");
+const WIKIDATA = b("Wikidata: people holding or who held a public position", "ويكي بيانات: من يشغلون أو شغلوا منصباً عاماً", "Wikidata: лица, занимающие или занимавшие публичные должности");
+const GLEIF_SRC = b("Global LEI register (GLEIF)", "السجل العالمي لمعرّفات الكيانات القانونية (GLEIF)", "Глобальный реестр LEI (GLEIF)");
+const GLEIF_OWN = b("GLEIF's relationship records, the parents screened against the sanctions lists", "سجلات العلاقات لدى GLEIF، مع فحص الشركات الأم في قوائم العقوبات", "Записи GLEIF о связях; материнские компании проверены по санкционным спискам");
+const DOMAIN_SRC = b("The company's e-mail address; the domain's RDAP record", "بريد الشركة؛ سجل RDAP للنطاق", "Адрес электронной почты компании; запись RDAP домена");
 
 /** Politically exposed people among those who act for the company. */
 async function pepCheck(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck, "review">> {
   const at = new Date().toISOString();
-  if (!p.people.length) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("No one acts for it on Sila yet", "لا يعمل أحد لديها في صلة بعد") };
+  if (!p.people.length) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("No one acts for it on Sila yet", "لا يعمل أحد لديها في صلة بعد", "От ее имени в Sila пока никто не действует") };
   try {
     const items: NonNullable<DdCheck["items"]> = [];
     for (const person of p.people) {
@@ -150,7 +150,7 @@ async function registryCheck(ctx: DiligenceCtx, p: Party): Promise<{ check: Omit
     // the register's search takes the words as written: with the legal form ("Arçelik A.Ş.") it may find nothing, so the
     // name's own words are searched too
     if (!record && same.length >= 3 && same !== fold(o.name.en)) record = best(await lookUpLei(same, ctx.src.get, ctx.src.gleif, { country: o.country }));
-    if (!record) return { check: { key: "registry", state: "none", at, source: GLEIF_SRC, note: b("No record at the Global LEI register (most small companies have none)", "لا سجل لها في السجل العالمي (لا سجل لمعظم الشركات الصغيرة)") } };
+    if (!record) return { check: { key: "registry", state: "none", at, source: GLEIF_SRC, note: b("No record at the Global LEI register (most small companies have none)", "لا سجل لها في السجل العالمي (لا سجل لمعظم الشركات الصغيرة)", "Нет записи в глобальном реестре LEI (у большинства небольших компаний ее нет)") } };
     // the record's name that is the company's (a register may keep the English name among its other names), else one in
     // Latin letters, as the company's own is written
     const all = [record.legalName, ...record.otherNames].filter(Boolean);
@@ -184,7 +184,7 @@ async function registryCheck(ctx: DiligenceCtx, p: Party): Promise<{ check: Omit
 /** Who owns the company, as its LEI record reports: each parent screened against the sanctions lists, with its country. */
 async function ownershipCheck(ctx: DiligenceCtx, pool: Pool, record?: LeiRecord): Promise<Omit<DdCheck, "review">> {
   const at = new Date().toISOString();
-  if (!record) return { key: "ownership", state: "none", at, source: GLEIF_OWN, note: b("No ownership record without an LEI", "لا سجل ملكية دون معرّف LEI") };
+  if (!record) return { key: "ownership", state: "none", at, source: GLEIF_OWN, note: b("No ownership record without an LEI", "لا سجل ملكية دون معرّف LEI", "Без LEI записи о собственности нет") };
   try {
     const ps = await parents(ctx.src, record.lei);
     if (!ps.length) return { key: "ownership", state: "clear", at, source: GLEIF_OWN, note: b("No parent company reported to the register", "لم تُبلّغ السجل عن شركة أم", "Материнская компания в реестре не указана") };
@@ -215,7 +215,7 @@ async function domainCheck(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck, "
   if (host) return { key: "domain", state: "found", at, source: DOMAIN_SRC, throwaway: host, note: b(`Mail for ${domain} goes to ${host}, a throwaway mail service`, `يصل بريد ${domain} إلى ${host}، وهي خدمة بريد مؤقت`, `Почта для ${domain} уходит на ${host}, сервис одноразовой почты`) };
   try {
     const age = await domainAge(ctx.src, domain);
-    if (age === undefined) return { key: "domain", state: "clear", at, source: DOMAIN_SRC, note: b(`${domain}: its registry publishes no registration date`, `${domain}: لا ينشر سجله تاريخ التسجيل`) };
+    if (age === undefined) return { key: "domain", state: "clear", at, source: DOMAIN_SRC, note: b(`${domain}: its registry publishes no registration date`, `${domain}: لا ينشر سجله تاريخ التسجيل`, `${domain}: реестр не публикует дату регистрации`) };
     return { key: "domain", state: age < 183 ? "found" : "clear", at, source: DOMAIN_SRC, ageDays: age, note: b(`${domain}, registered ${age} days ago`, `${domain}، سُجّل قبل ${arN(age, ["يوم واحد", "يومين", "أيام", "يوماً"])}`, `${domain}, зарегистрирован ${age} ${ruN(age, ["день", "дня", "дней"])} назад`) };
   } catch (e) { return failed("domain", DOMAIN_SRC, e); }
 }

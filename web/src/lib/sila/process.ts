@@ -1,4 +1,4 @@
-import { type Bi, lowerFirst, listIn } from "../i18n";
+import { type Bi, lowerFirst, listIn, ruOf } from "../i18n";
 import { homeAt, kwDay } from "../format";
 import { triggerText } from "./regulation/words";
 import { AGENT_ISSUES, cmpDate, declarationOf, declStage, dueOf, fromFiling, hasArrived, isActionable, isDeclared, isOpen, issuerOf, orderOf, preparable, UNNAMED_AGENT } from "./engine";
@@ -95,7 +95,7 @@ export function whenOf(r: Rule): Bi {
     w.incoterms?.join(" / "),
     goodsAr.length ? `بضائع ${goodsAr.join(" أو ")}${before ? ` (قبل معرفة الرموز: ${before.ar})` : ""}` : before?.ar,
   ].filter(Boolean).join(" · ");
-  return en ? { en, ar } : b("Every import", "جميع عمليات الاستيراد");
+  return en ? { en, ar } : b("Every import", "جميع عمليات الاستيراد", "Любой ввоз");
 }
 /** what the carrier's agent gives on arrival: the delivery order, the journey's temperature records, the master's report on live animals */
 const ARRIVAL: DocType[] = AGENT_ISSUES;
@@ -353,67 +353,67 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; s
   order: {
     // (the step is the supplier's, "By" it: named for its act, the order's acceptance, never "The purchase order", which
     // read as the supplier's own order, run F, 10 November)
-    title: b("Order acceptance", "قبول الطلب"),
-    detail: b("The supplier reads the order and accepts it, or declines it with its reason. Once it accepts, its proforma invoice follows.", "يطّلع المورد على الطلب فيقبله، أو يعتذر عنه مع ذكر السبب. وبعد قبوله تأتي فاتورته المبدئية."),
+    title: b("Order acceptance", "قبول الطلب", "Принятие заказа"),
+    detail: b("The supplier reads the order and accepts it, or declines it with its reason. Once it accepts, its proforma invoice follows.", "يطّلع المورد على الطلب فيقبله، أو يعتذر عنه مع ذكر السبب. وبعد قبوله تأتي فاتورته المبدئية.", "Поставщик читает заказ и принимает его или отклоняет с указанием причины. После принятия следует его проформа-инвойс."),
   },
   papers: {
     // (the step is the broker's, "By" it, and its one row is the appointment: named for the party, never the row's own
     // name, which read twice on the importer's file, run H, 10 November)
-    title: b("The customs broker", "المخلّص الجمركي"),
-    detail: b("Your appointment of your broker, signed once in Sila, covers this shipment; the broker accepts the shipment. Your company's own papers are on your account; customs and your broker use them from there.", "تفويضكم لمخلّصكم، يُوقَّع مرة واحدة في صلة ويغطّي هذه الشحنة، ويقبل المخلّص الشحنة. أوراق شركتكم في حسابكم، وتستخدمها الجمارك ومخلّصكم من هناك."),
+    title: b("The customs broker", "المخلّص الجمركي", "Таможенный представитель"),
+    detail: b("Your appointment of your broker, signed once in Sila, covers this shipment; the broker accepts the shipment. Your company's own papers are on your account; customs and your broker use them from there.", "تفويضكم لمخلّصكم، يُوقَّع مرة واحدة في صلة ويغطّي هذه الشحنة، ويقبل المخلّص الشحنة. أوراق شركتكم في حسابكم، وتستخدمها الجمارك ومخلّصكم من هناك.", "Ваше назначение таможенного представителя, подписанное в Sila один раз, охватывает эту поставку; таможенный представитель принимает поставку. Документы вашей компании хранятся в вашей учетной записи; таможня и ваш таможенный представитель используют их оттуда."),
   },
   proforma: {
-    title: b("The proforma invoice", "الفاتورة المبدئية"),
-    detail: b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the terms and the supplier's bank. The import permit the goods need is applied for with it, then the letter of credit.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً: البضاعة والسعر والشروط وبنك المورد. ويُطلب بموجبها إذن الاستيراد الذي تحتاجه البضاعة، ثم الاعتماد المستندي."),
+    title: b("The proforma invoice", "الفاتورة المبدئية", "Проформа-инвойс"),
+    detail: b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the terms and the supplier's bank. The import permit the goods need is applied for with it, then the letter of credit.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً: البضاعة والسعر والشروط وبنك المورد. ويُطلب بموجبها إذن الاستيراد الذي تحتاجه البضاعة، ثم الاعتماد المستندي.", "После принятия заказа поставщиком первой идет его проформа-инвойс: товары, цена, условия и банк поставщика. С ней запрашивается разрешение на ввоз, если оно нужно товарам, затем аккредитив."),
   },
   credit: {
-    title: b("The letter of credit", "الاعتماد المستندي"),
-    detail: b("Once the supplier accepts the order, its proforma invoice comes first: the importer applies to its bank for the credit with it, and with the import permit where the goods need one. Once the bank issues the credit, the supplier ships and presents its documents under it, and the banks examine them.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً، ويتقدّم المستورد بها إلى بنكه لفتح الاعتماد، ومعها إذن الاستيراد إن احتاجت البضاعة إليه. بعد أن يصدر البنك الاعتماد يشحن المورد ويقدّم مستنداته بموجبه، وتفحصها البنوك."),
+    title: b("The letter of credit", "الاعتماد المستندي", "Аккредитив"),
+    detail: b("Once the supplier accepts the order, its proforma invoice comes first: the importer applies to its bank for the credit with it, and with the import permit where the goods need one. Once the bank issues the credit, the supplier ships and presents its documents under it, and the banks examine them.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً، ويتقدّم المستورد بها إلى بنكه لفتح الاعتماد، ومعها إذن الاستيراد إن احتاجت البضاعة إليه. بعد أن يصدر البنك الاعتماد يشحن المورد ويقدّم مستنداته بموجبه، وتفحصها البنوك.", "После принятия заказа поставщиком первой идет его проформа-инвойс: с ней импортер подает в свой банк заявление на аккредитив, а при необходимости — и разрешение на ввоз. После открытия аккредитива поставщик отгружает товары и представляет по нему документы, а банки их проверяют."),
   },
   advance: {
-    title: b("Payment in advance", "الدفع المقدّم"),
-    detail: b("Once the supplier accepts the order, its proforma invoice comes first, with the product's own papers, and the import permit the goods need is applied for with it. The importer then pays against it through its bank and uploads the transfer confirmation; once the money reaches the supplier, it confirms here, then makes and ships the goods.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً، مع أوراق المنتج، ويُطلب بموجبها إذن الاستيراد الذي تحتاجه البضاعة. ثم يدفع المستورد بموجبها عبر بنكه ويرفع تأكيد التحويل، وبعد وصول المبلغ إلى المورد يؤكّد ذلك هنا، ثم يجهّز البضاعة ويشحنها."),
+    title: b("Payment in advance", "الدفع المقدّم", "Авансовый платеж"),
+    detail: b("Once the supplier accepts the order, its proforma invoice comes first, with the product's own papers, and the import permit the goods need is applied for with it. The importer then pays against it through its bank and uploads the transfer confirmation; once the money reaches the supplier, it confirms here, then makes and ships the goods.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً، مع أوراق المنتج، ويُطلب بموجبها إذن الاستيراد الذي تحتاجه البضاعة. ثم يدفع المستورد بموجبها عبر بنكه ويرفع تأكيد التحويل، وبعد وصول المبلغ إلى المورد يؤكّد ذلك هنا، ثم يجهّز البضاعة ويشحنها.", "После принятия заказа поставщиком первой идет его проформа-инвойс с документами на продукцию, и с ней запрашивается нужное товарам разрешение на ввоз. Затем импортер платит по ней через свой банк и загружает подтверждение перевода; когда деньги поступают поставщику, он подтверждает это здесь, затем изготавливает и отгружает товары."),
   },
   supplier: {
-    title: b("The supplier's documents", "مستندات المورد"),
+    title: b("The supplier's documents", "مستندات المورد", "Документы поставщика"),
     detail: b("The supplier sends its invoice before the goods ship, with the packing list and certificates the file asks for; an invoice that gives each line's packages and gross and net weight stands for the packing list. Each is checked against the others as it arrives.", "يرسل المورد فاتورته قبل الشحن مع قائمة التعبئة والشهادات التي يطلبها الملف، وتغني الفاتورة التي تذكر طرود كل بند ووزنه القائم والصافي عن قائمة التعبئة. ويُطابَق كل منها مع البقية فور وصوله."),
   },
   asked: {
-    title: b("Documents the parties asked for", "مستندات طلبها الأطراف"),
-    detail: b("Documents a company on the file asked another for, beyond what the rules ask: each goes to whoever asked for it, and none holds up the declaration.", "مستندات طلبتها شركة في الملف من أخرى، زيادةً على ما تطلبه القواعد: يصل كلٌّ منها إلى من طلبه، ولا يؤخّر أيٌّ منها البيان."),
+    title: b("Documents the parties asked for", "مستندات طلبها الأطراف", "Документы, запрошенные сторонами"),
+    detail: b("Documents a company on the file asked another for, beyond what the rules ask: each goes to whoever asked for it, and none holds up the declaration.", "مستندات طلبتها شركة في الملف من أخرى، زيادةً على ما تطلبه القواعد: يصل كلٌّ منها إلى من طلبه، ولا يؤخّر أيٌّ منها البيان.", "Документы, которые одна компания досье запросила у другой сверх требований правил: каждый направляется тому, кто его запросил, и ни один не задерживает декларацию."),
   },
   approvals: {
-    title: b("Permits and approvals", "التصاريح والموافقات"),
+    title: b("Permits and approvals", "التصاريح والموافقات", "Разрешения и одобрения"),
     detail: b("What the goods need before they ship or are declared: an import permit (PAAF's, for animals and plants), a type approval or a chemicals approval. The agencies' release of the goods follows the declaration, in their own systems.", "ما تحتاجه البضاعة قبل شحنها أو التصريح عنها: إذن استيراد (من الهيئة العامة للزراعة للحيوانات والنباتات)، أو اعتماد نوع، أو موافقة على المواد الكيميائية. ويأتي إفراج الجهات عن البضاعة بعد البيان، في أنظمتها."),
   },
   shipping: {
-    title: b("Loading", "التحميل"),
-    sea: b("Loading and the bill of lading", "التحميل وسند الشحن"),
-    swb: b("Loading and the sea waybill", "التحميل ومستند الشحن البحري غير القابل للتداول"),
-    air: b("The flight and the air waybill", "الرحلة ووثيقة الشحن الجوي"),
-    land: b("The truck and the road consignment note", "الشاحنة وسند النقل البري"),
-    detail: b("When the goods are loaded, the transport document is issued and comes into the file.", "عند تحميل البضاعة يصدر مستند النقل ويصل إلى الملف."),
+    title: b("Loading", "التحميل", "Погрузка"),
+    sea: b("Loading and the bill of lading", "التحميل وسند الشحن", "Погрузка и коносамент"),
+    swb: b("Loading and the sea waybill", "التحميل ومستند الشحن البحري غير القابل للتداول", "Погрузка и морская накладная"),
+    air: b("The flight and the air waybill", "الرحلة ووثيقة الشحن الجوي", "Рейс и авианакладная"),
+    land: b("The truck and the road consignment note", "الشاحنة وسند النقل البري", "Грузовик и автотранспортная накладная"),
+    detail: b("When the goods are loaded, the transport document is issued and comes into the file.", "عند تحميل البضاعة يصدر مستند النقل ويصل إلى الملف.", "При погрузке товаров выдается транспортный документ, и он поступает в досье."),
   },
   payment: {
-    title: b("Payment under the letter of credit", "السداد بموجب الاعتماد المستندي"),
+    title: b("Payment under the letter of credit", "السداد بموجب الاعتماد المستندي", "Оплата по аккредитиву"),
     detail: b("The documents the credit calls for reach the importer's bank as they come into the file, and are presented to it with the last one, after the goods ship (within the last day the credit allows). The bank checks them against the credit within five banking days: if they comply, it pays the supplier and charges the importer; if not, it asks the importer whether to accept them anyway. The decision is the bank's, recorded here with its reference.",
       "تصل المستندات التي يطلبها الاعتماد إلى بنك المستورد عند ورودها إلى الملف، وتُقدَّم إليه مع آخرها بعد شحن البضاعة (في موعد أقصاه آخر يوم يسمح به الاعتماد). ويفحصها البنك مقابل الاعتماد خلال خمسة أيام عمل مصرفية: إن طابقت سدّد للمورد وقيّد المبلغ على المستورد، وإن لم تطابق سأل المستورد إن كان يقبلها رغم ذلك. القرار للبنك، ويُسجَّل هنا بمرجعه."),
   },
   arrival: {
-    title: b("Arrival and the delivery order", "الوصول وإذن التسليم"),
+    title: b("Arrival and the delivery order", "الوصول وإذن التسليم", "Прибытие и деливери-ордер"),
     // (by road no delivery order is issued and no shipping agent acts: the truck reaches the border post)
-    land: b("Arrival at the border", "الوصول إلى المنفذ الحدودي"),
+    land: b("Arrival at the border", "الوصول إلى المنفذ الحدودي", "Прибытие на границу"),
     detailBy: {
       land: b("The truck reaches the land post with its documents. The declaration was filed before it arrived (pre-clearance), so customs and the agencies check the goods there and release them.", "تصل الشاحنة إلى المنفذ البري بمستنداتها. وقد قُدّم البيان قبل وصولها (التخليص المسبق)، فتفحص الجمارك والجهات البضاعة هناك وتفرج عنها."),
-      air: b("When the flight lands, the airline's cargo agent issues the delivery order once its charges are paid and the air waybill is presented.", "عند هبوط الرحلة يصدر وكيل الشحن الجوي لشركة الطيران إذن التسليم بعد دفع رسومه وتقديم وثيقة الشحن الجوي."),
+      air: b("When the flight lands, the airline's cargo agent issues the delivery order once its charges are paid and the air waybill is presented.", "عند هبوط الرحلة يصدر وكيل الشحن الجوي لشركة الطيران إذن التسليم بعد دفع رسومه وتقديم وثيقة الشحن الجوي.", "Когда рейс приземляется, грузовой агент авиакомпании выдает деливери-ордер после оплаты его сборов и предъявления авианакладной."),
     },
-    detail: b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and the original bill of lading, or the electronic one, is handed over.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم بعد دفع رسومه وتسليمه أصل سند الشحن أو سند الشحن الإلكتروني."),
-    swb: b("When the goods arrive, the shipping agent issues the delivery order to the consignee the sea waybill names once its charges are paid: no original to hand over.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم للمرسل إليه المسمّى في مستند الشحن البحري بعد دفع رسومه، دون أصل يُسلَّم."),
-    ebl: b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and the eBL is surrendered for delivery.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم بعد دفع رسومه وتسليم سند الشحن الإلكتروني لاستلام البضاعة."),
-    telex: b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid: the bill was surrendered at origin (telex release), so no original is handed over.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم بعد دفع رسومه: سُلّم سند الشحن في بلد الشحن (إفراج برقي)، فلا أصل يُسلَّم."),
+    detail: b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and the original bill of lading, or the electronic one, is handed over.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم بعد دفع رسومه وتسليمه أصل سند الشحن أو سند الشحن الإلكتروني.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов и передачи оригинала коносамента или электронного коносамента."),
+    swb: b("When the goods arrive, the shipping agent issues the delivery order to the consignee the sea waybill names once its charges are paid: no original to hand over.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم للمرسل إليه المسمّى في مستند الشحن البحري بعد دفع رسومه، دون أصل يُسلَّم.", "Когда товары прибывают, морской агент выдает деливери-ордер грузополучателю, названному в морской накладной, после оплаты его сборов: передавать оригинал не нужно."),
+    ebl: b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and the eBL is surrendered for delivery.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم بعد دفع رسومه وتسليم سند الشحن الإلكتروني لاستلام البضاعة.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов и сдачи электронного коносамента для выдачи груза."),
+    telex: b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid: the bill was surrendered at origin (telex release), so no original is handed over.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم بعد دفع رسومه: سُلّم سند الشحن في بلد الشحن (إفراج برقي)، فلا أصل يُسلَّم.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов: коносамент сдан в месте отправления (телекс-релиз), поэтому оригинал не передается."),
   },
   declaration: {
-    title: b("The customs declaration", "البيان الجمركي"),
+    title: b("The customs declaration", "البيان الجمركي", "Таможенная декларация"),
     land: b("The customs declaration and pre-clearance", "البيان الجمركي والتخليص المسبق"),
     detailBy: {
       land: b("The broker prepares the declaration from the checked documents, the licensed broker approves it, and it is filed in the customs system before the truck reaches the border, so it isn't held at the land post (Customs Instruction 24/2026). Its number is the pre-clearance reference.", "يُعدّ المخلّص البيان من المستندات المفحوصة، ويعتمده المخلّص المرخّص، ويُقدَّم في النظام الجمركي قبل وصول الشاحنة إلى الحدود حتى لا تُحتجز في المنفذ البري (التعليمات الجمركية 24/2026)، ورقمه هو رقم التخليص المسبق."),
@@ -424,19 +424,19 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; s
 };
 
 /** Paid in advance, the proforma is what the importer pays against: no credit, and the bank is the importer's own business. */
-const PROFORMA_ADVANCE = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the terms and where to pay. The import permit the goods need is applied for with it, then the payment.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً: البضاعة والسعر والشروط وجهة الدفع. ويُطلب بموجبها إذن الاستيراد الذي تحتاجه البضاعة، ثم الدفع.");
+const PROFORMA_ADVANCE = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the terms and where to pay. The import permit the goods need is applied for with it, then the payment.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً: البضاعة والسعر والشروط وجهة الدفع. ويُطلب بموجبها إذن الاستيراد الذي تحتاجه البضاعة، ثم الدفع.", "После принятия заказа поставщиком первой идет его проформа-инвойс: товары, цена, условия и реквизиты для оплаты. С ней запрашивается нужное товарам разрешение на ввоз, затем производится платеж.");
 /** By collection or on open account, the proforma is the deal's: no credit, no payment before shipping. */
-const PROFORMA_DEAL = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the Incoterm and the payment term. Its shipping documents follow it.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً: البضاعة والسعر وشرط التسليم وشرط الدفع، وتليها مستندات الشحن.");
-const PROFORMA_COLLECTION = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the Incoterm and the payment term, documents through the importer's bank. Its shipping documents and its collection instruction follow it.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً: البضاعة والسعر وشرط التسليم وشرط الدفع، والمستندات عبر بنك المستورد، وتليها مستندات الشحن وتعليمات التحصيل.");
+const PROFORMA_DEAL = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the Incoterm and the payment term. Its shipping documents follow it.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً: البضاعة والسعر وشرط التسليم وشرط الدفع، وتليها مستندات الشحن.", "После принятия заказа поставщиком первой идет его проформа-инвойс: товары, цена, правило Инкотермс и условие оплаты. За ней следуют отгрузочные документы.");
+const PROFORMA_COLLECTION = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the Incoterm and the payment term, documents through the importer's bank. Its shipping documents and its collection instruction follow it.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً: البضاعة والسعر وشرط التسليم وشرط الدفع، والمستندات عبر بنك المستورد، وتليها مستندات الشحن وتعليمات التحصيل.", "После принятия заказа поставщиком первой идет его проформа-инвойс: товары, цена, правило Инкотермс и условие оплаты — документы через банк импортера. За ней следуют отгрузочные документы и инкассовое поручение.");
 /** Under a collection the banks pass the documents on against payment: no credit, no examination. */
 /** By road under one multimodal bill from origin: the forwarder carries the goods by sea to a GCC port and on by truck. */
 const MULTIMODAL = {
-  title: b("Carriage and the multimodal bill of lading", "النقل وسند الشحن متعدد الوسائط"),
+  title: b("Carriage and the multimodal bill of lading", "النقل وسند الشحن متعدد الوسائط", "Перевозка и мультимодальный коносамент"),
   detail: b("The forwarder takes the goods in charge at origin and issues one multimodal bill of lading, for the sea leg to a GCC port and the road leg to the border. The goods are declared at the first GCC port they enter, and the duty is paid there.",
     "يتسلّم وكيل الشحن البضاعة في بلد المنشأ ويصدر سند شحن متعدد الوسائط واحد، للرحلة البحرية إلى ميناء خليجي والرحلة البرية حتى المنفذ. وتُعلن البضاعة في أول منفذ خليجي تدخله، وتُسدَّد الرسوم فيه."),
 };
 const COLLECTION = {
-  title: b("Payment under the documentary collection", "السداد بموجب التحصيل المستندي"),
+  title: b("Payment under the documentary collection", "السداد بموجب التحصيل المستندي", "Оплата по документарному инкассо"),
   detail: b("The importer's bank agrees to handle the collection, and the supplier's documents go to it with the supplier's collection instruction once the last one is in. The bank presents them to the importer with the amount due: the importer opens them here and pays, or accepts a bill of exchange, or says why not. The bank then releases the documents and sends the payment to the supplier. What each bank does is recorded here with its reference.",
     "يقبل بنك المستورد التحصيل، وتُرسل إليه مستندات المورد مع تعليمات التحصيل منه بعد ورود آخرها. ويقدّمها البنك إلى المستورد مع المبلغ المستحق، فيفتحها المستورد هنا ويسدّد، أو يقبل كمبيالة، أو يذكر سبب عدم ذلك. ثم يفرج البنك عن المستندات ويحوّل السداد إلى المورد. ويُسجَّل هنا ما يفعله كل بنك بمرجعه."),
   // against payment, or against acceptance: the documents released on the bill accepted, paid when it falls due (URC 522 Art. 7)
@@ -446,22 +446,22 @@ const COLLECTION = {
     "يقبل بنك المستورد التحصيل، وتُرسل إليه مستندات المورد مع تعليمات التحصيل منه بعد ورود آخرها. ويقدّمها البنك إلى المستورد مع الكمبيالة لقبولها، فيفتحها المستورد هنا ويقبلها، أو يذكر سبب عدم ذلك. ثم يفرج البنك عن المستندات، ويسدّد المستورد الكمبيالة في تاريخ استحقاقها، ويحوّل البنك السداد إلى المورد. ويُسجَّل هنا ما يفعله كل بنك بمرجعه."),
 };
 /** The supplier's documents under a credit: worded as the credit says, due by the last day to present them under it. */
-const SUPPLIER_CREDIT = b("The supplier makes the invoice and the other documents the credit calls for as the credit words them, and sends them as they are ready, by the last day to present them under the credit (sooner where customs needs them before arrival). Each is checked against the others, and against the credit, as it arrives.", "يُعدّ المورد الفاتورة والمستندات الأخرى التي يطلبها الاعتماد وفق صيغته، ويرسلها عند جاهزيتها، في موعد أقصاه آخر يوم لتقديمها بموجب الاعتماد (أو قبله إن احتاجتها الجمارك قبل الوصول)، ويُطابَق كل منها مع البقية ومع الاعتماد فور وصوله.");
+const SUPPLIER_CREDIT = b("The supplier makes the invoice and the other documents the credit calls for as the credit words them, and sends them as they are ready, by the last day to present them under the credit (sooner where customs needs them before arrival). Each is checked against the others, and against the credit, as it arrives.", "يُعدّ المورد الفاتورة والمستندات الأخرى التي يطلبها الاعتماد وفق صيغته، ويرسلها عند جاهزيتها، في موعد أقصاه آخر يوم لتقديمها بموجب الاعتماد (أو قبله إن احتاجتها الجمارك قبل الوصول)، ويُطابَق كل منها مع البقية ومع الاعتماد فور وصوله.", "Поставщик составляет инвойс и другие требуемые аккредитивом документы в формулировках аккредитива и направляет их по готовности, не позднее последнего дня представления по аккредитиву (раньше, если таможне они нужны до прибытия). Каждый сверяется с другими и с аккредитивом по мере поступления.");
 /** On a file opened once the goods had shipped: the supplier's documents are for goods on their way. */
-const SUPPLIER_SHIPPED = b("The goods have shipped: the supplier sends the invoice it made for them, with the packing list and certificates the file asks for. Each is checked against the others as it arrives.", "شُحنت البضاعة: يرسل المورد الفاتورة التي أعدّها لها مع قائمة التعبئة والشهادات التي يطلبها الملف، ويُطابَق كل منها مع البقية فور وصوله.");
+const SUPPLIER_SHIPPED = b("The goods have shipped: the supplier sends the invoice it made for them, with the packing list and certificates the file asks for. Each is checked against the others as it arrives.", "شُحنت البضاعة: يرسل المورد الفاتورة التي أعدّها لها مع قائمة التعبئة والشهادات التي يطلبها الملف، ويُطابَق كل منها مع البقية فور وصوله.", "Товары отгружены: поставщик направляет составленный на них инвойс вместе с упаковочным листом и сертификатами, которых требует досье. Каждый сверяется с другими по мере поступления.");
 /** By sea on a paper bill, where the original the delivery order is issued against comes from: the importer's bank, through the banks; else by courier from the shipper. */
-const ARRIVAL_BANKS = b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and an original bill of lading is handed over: the importer's bank releases the originals against payment or acceptance, or its shipping guarantee stands in for one until then.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم بعد دفع رسومه وتسليمه أصل سند الشحن: يفرج بنك المستورد عن الأصول مقابل السداد أو القبول، أو يقوم ضمانه الملاحي مقامها إلى حينه.");
-const ARRIVAL_COURIER = b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and an original bill of lading is handed over: the shipper sends the originals by courier, and one is handed in, endorsed by the importer.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم بعد دفع رسومه وتسليمه أصل سند الشحن: يرسل الشاحن الأصول بالبريد السريع، ويُسلَّم أحدها مظهّراً من المستورد.");
+const ARRIVAL_BANKS = b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and an original bill of lading is handed over: the importer's bank releases the originals against payment or acceptance, or its shipping guarantee stands in for one until then.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم بعد دفع رسومه وتسليمه أصل سند الشحن: يفرج بنك المستورد عن الأصول مقابل السداد أو القبول، أو يقوم ضمانه الملاحي مقامها إلى حينه.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов и передачи оригинала коносамента: банк импортера выдает оригиналы против оплаты или акцепта, а до этого их может заменить его гарантия на выдачу груза.");
+const ARRIVAL_COURIER = b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and an original bill of lading is handed over: the shipper sends the originals by courier, and one is handed in, endorsed by the importer.", "عند وصول البضاعة يصدر الوكيل الملاحي إذن التسليم بعد دفع رسومه وتسليمه أصل سند الشحن: يرسل الشاحن الأصول بالبريد السريع، ويُسلَّم أحدها مظهّراً من المستورد.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов и передачи оригинала коносамента: грузоотправитель направляет оригиналы курьером, и один из них, индоссированный импортером, передается агенту.");
 /** The broker's appointment where another party arranges the clearance: it names the brokerage; one the importer
  * appointed already takes the shipment under that appointment, one new to it the importer appoints first. */
 const PAPERS_ARRANGED: Record<ClearanceBy, Bi> = {
-  forwarder: b("The forwarder arranges the clearance and names the brokerage; your appointment of it covers the shipment (one new to you, you appoint in Sila first), and the broker accepts the shipment. Your company's own papers are on your account; customs and your broker use them from there.", "يتولى وكيل الشحن ترتيب التخليص ويسمّي مكتب التخليص، ويغطّي تفويضكم له الشحنة (ومكتب جديد عليكم تفوّضونه في صلة أولاً)، ويقبل المخلّص الشحنة. أوراق شركتكم في حسابكم، وتستخدمها الجمارك ومخلّصكم من هناك."),
-  line: b("The shipping line or its agent arranges the clearance and names the brokerage; your appointment of it covers the shipment (one new to you, you appoint in Sila first), and the broker accepts the shipment. Your company's own papers are on your account; customs and your broker use them from there.", "يتولى الخط الملاحي أو وكيله ترتيب التخليص ويسمّي مكتب التخليص، ويغطّي تفويضكم له الشحنة (ومكتب جديد عليكم تفوّضونه في صلة أولاً)، ويقبل المخلّص الشحنة. أوراق شركتكم في حسابكم، وتستخدمها الجمارك ومخلّصكم من هناك."),
-  supplier: b("The supplier arranges the clearance and names the brokerage; your appointment of it covers the shipment (one new to you, you appoint in Sila first), and the broker accepts the shipment. Your company's own papers are on your account; customs and your broker use them from there.", "يتولى المورد ترتيب التخليص ويسمّي مكتب التخليص، ويغطّي تفويضكم له الشحنة (ومكتب جديد عليكم تفوّضونه في صلة أولاً)، ويقبل المخلّص الشحنة. أوراق شركتكم في حسابكم، وتستخدمها الجمارك ومخلّصكم من هناك."),
+  forwarder: b("The forwarder arranges the clearance and names the brokerage; your appointment of it covers the shipment (one new to you, you appoint in Sila first), and the broker accepts the shipment. Your company's own papers are on your account; customs and your broker use them from there.", "يتولى وكيل الشحن ترتيب التخليص ويسمّي مكتب التخليص، ويغطّي تفويضكم له الشحنة (ومكتب جديد عليكم تفوّضونه في صلة أولاً)، ويقبل المخلّص الشحنة. أوراق شركتكم في حسابكم، وتستخدمها الجمارك ومخلّصكم من هناك.", "Экспедитор организует таможенное оформление и указывает таможенного представителя; ваше назначение представителя охватывает поставку (нового для вас вы сначала назначаете в Sila), и таможенный представитель принимает поставку. Документы вашей компании хранятся в вашей учетной записи; таможня и ваш таможенный представитель используют их оттуда."),
+  line: b("The shipping line or its agent arranges the clearance and names the brokerage; your appointment of it covers the shipment (one new to you, you appoint in Sila first), and the broker accepts the shipment. Your company's own papers are on your account; customs and your broker use them from there.", "يتولى الخط الملاحي أو وكيله ترتيب التخليص ويسمّي مكتب التخليص، ويغطّي تفويضكم له الشحنة (ومكتب جديد عليكم تفوّضونه في صلة أولاً)، ويقبل المخلّص الشحنة. أوراق شركتكم في حسابكم، وتستخدمها الجمارك ومخلّصكم من هناك.", "Судоходная линия или ее агент организует таможенное оформление и указывает таможенного представителя; ваше назначение представителя охватывает поставку (нового для вас вы сначала назначаете в Sila), и таможенный представитель принимает поставку. Документы вашей компании хранятся в вашей учетной записи; таможня и ваш таможенный представитель используют их оттуда."),
+  supplier: b("The supplier arranges the clearance and names the brokerage; your appointment of it covers the shipment (one new to you, you appoint in Sila first), and the broker accepts the shipment. Your company's own papers are on your account; customs and your broker use them from there.", "يتولى المورد ترتيب التخليص ويسمّي مكتب التخليص، ويغطّي تفويضكم له الشحنة (ومكتب جديد عليكم تفوّضونه في صلة أولاً)، ويقبل المخلّص الشحنة. أوراق شركتكم في حسابكم، وتستخدمها الجمارك ومخلّصكم من هناك.", "Поставщик организует таможенное оформление и указывает таможенного представителя; ваше назначение представителя охватывает поставку (нового для вас вы сначала назначаете в Sila), и таможенный представитель принимает поставку. Документы вашей компании хранятся в вашей учетной записи; таможня и ваш таможенный представитель используют их оттуда."),
 };
 /** The importer's bank financing the payment, as asked: decided by the bank under its own reference. */
 const FINANCED: Record<Financing, Bi> = {
-  trust_receipt: b("The importer asked its bank for an import loan against a trust receipt: the bank decides it under its own reference, and releases the documents against the trust receipt.", "طلب المستورد من بنكه قرض استيراد مقابل إيصال أمانة: يقرّره البنك بمرجعه، ويفرج عن المستندات مقابل إيصال الأمانة."),
+  trust_receipt: b("The importer asked its bank for an import loan against a trust receipt: the bank decides it under its own reference, and releases the documents against the trust receipt.", "طلب المستورد من بنكه قرض استيراد مقابل إيصال أمانة: يقرّره البنك بمرجعه، ويفرج عن المستندات مقابل إيصال الأمانة.", "Импортер попросил свой банк о кредите на импорт под трастовую расписку: банк принимает решение под своим номером и выдает документы под трастовую расписку."),
   murabaha: b("The importer asked its bank to finance it by Murabaha: the bank decides it under its own reference, and sells the goods to the importer before it releases the documents.", "طلب المستورد من بنكه تمويلها بالمرابحة: يقرّره البنك بمرجعه، ويبيع البضاعة للمستورد قبل الإفراج عن المستندات."),
 };
 /** A step's name on a file, by its mode (a sea waybill named as one) and how it is paid for. */
@@ -484,5 +484,5 @@ export function stepDetail(s: Pick<Shipment, "mode" | "billKind" | "originals" |
   // (the agent that issues the delivery order as the file's bill makes it, where it isn't the carrier's: under a
   // forwarder's house bill, the forwarder's agent at the port; run I, D388)
   const by = modeTerms(s.mode).theAgent, said = agent && agent.en !== by.en ? { en: base.en.split(by.en).join(agent.en), ar: base.ar.split(by.ar).join(agent.ar) } : base;
-  return financed ? { en: `${said.en} ${financed.en}`, ar: `${said.ar} ${financed.ar}` } : said;
+  return financed ? { en: `${said.en} ${financed.en}`, ar: `${said.ar} ${financed.ar}`, ru: `${ruOf(said)} ${ruOf(financed)}` } : said;
 }

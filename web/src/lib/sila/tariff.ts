@@ -1,4 +1,4 @@
-import { type Bi, lowerFirst, arN, noStop, listIn } from "../i18n";
+import { type Bi, lowerFirst, arN, noStop, listIn, ruOf } from "../i18n";
 import { HOME } from "./home";
 import { GAFTA, GCC } from "./catalog";
 import { CORE } from "./tariff-core";
@@ -852,7 +852,7 @@ function nameOf(kw: KwLine[], whole = false): Bi {
     // (the Arabic: each line's published words whole, set apart as the tariff sets its parts apart)
     ar: names[0].ar === names[1].ar ? `${names[0].ar}؛ وصنف آخر` : `${names[0].ar}؛ ${names[1].ar}`,
   };
-  return { en: `${names[0].en} and ${names.length - 1} more`, ar: `${names[0].ar}؛ و${arN(names.length - 1, ["صنف آخر", "صنفان آخران", "أصناف أخرى", "صنفاً آخر"])}` };
+  return { en: `${names[0].en} and ${names.length - 1} more`, ar: `${names[0].ar}؛ و${arN(names.length - 1, ["صنف آخر", "صنفان آخران", "أصناف أخرى", "صنفاً آخر"])}`, ru: `${ruOf(names[0])} и еще ${names.length - 1}` };
 }
 
 /**
@@ -923,7 +923,7 @@ export function approvalsOf(codes: string[]): Bi[] | undefined {
     }
   }
   return [...groups.values()].map(({ head, parts }) => parts.length
-    ? { en: `${head.en}, ${listIn(parts.map((x) => x.en), "en")}`, ar: `${head.ar} – ${listIn(parts.map((x) => x.ar), "ar")}` }
+    ? { en: `${head.en}, ${listIn(parts.map((x) => x.en), "en")}`, ar: `${head.ar} – ${listIn(parts.map((x) => x.ar), "ar")}`, ru: `${ruOf(head)}, ${listIn(parts.map((x) => ruOf(x)), "ru")}` }
     : head);
 }
 
@@ -941,7 +941,7 @@ export function agencyName(id: number): Bi {
   const body = BODY_BY_KGAC[id];
   const a = (full?.d ?? CORE).agencies[String(id)];
   if (body && body !== "other") return { en: bodyName(body).en, ar: a?.[1] || bodyName(body).ar };
-  return a ? { en: a[0] || a[1], ar: a[1] || a[0] } : { en: `Agency ${id}`, ar: `جهة ${id}` };
+  return a ? { en: a[0] || a[1], ar: a[1] || a[0] } : { en: `Agency ${id}`, ar: `جهة ${id}`, ru: `Орган ${id}` };
 }
 
 /** Who bars a line: the instruments behind a prohibition the law sets and KGAC's copy lacks (Ministerial Decree

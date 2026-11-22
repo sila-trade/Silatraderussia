@@ -54,7 +54,7 @@ export const LOOK_CLOSELY = 0.5;
  */
 export const FAR_ABOVE = 3;
 
-const PER: Record<"kg" | "item" | "m2", Bi> = { kg: b("a kilo", "للكيلو"), item: b("each", "للقطعة"), m2: b("a square metre", "للمتر المربع") };
+const PER: Record<"kg" | "item" | "m2", Bi> = { kg: b("a kilo", "للكيلو", "за килограмм"), item: b("each", "للقطعة", "за штуку"), m2: b("a square metre", "للمتر المربع", "за квадратный метр") };
 const UNIT_OF: Record<string, "item" | "m2"> = { pcs: "item", sets: "item", "m²": "m2" };
 
 /**
@@ -111,9 +111,9 @@ export function priceStand(ratio: number): { state: "ok" | "bad"; word: Bi } {
 /** The signal's words: the line, where its price stands, the benchmark, and the duty at stake where there is some. */
 export function valuationText(l: Line, v: NonNullable<ReturnType<typeof valuationOf>>): Bi {
   const n = (x: number, d = 2) => x.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
-  const c = v.world ? b("all countries", "جميع الدول") : COUNTRY[l.origin] ?? b(l.origin, l.origin);
+  const c = v.world ? b("all countries", "جميع الدول", "все страны") : COUNTRY[l.origin] ?? b(l.origin, l.origin);
   const pct = Math.round(v.ratio * 100), stand = priceStand(v.ratio).word;
-  const stake = v.stake > 0 ? b(` Duty at stake: about ${HOME.currency.code} ${n(v.stake, 0)}`, ` الرسوم المعرّضة للخطر: نحو ${n(v.stake, 0)} ${HOME.currency.ar}`) : b("", "");
+  const stake = v.stake > 0 ? b(` Duty at stake: about ${HOME.currency.code} ${n(v.stake, 0)}`, ` الرسوم المعرّضة للخطر: نحو ${n(v.stake, 0)} ${HOME.currency.ar}`, ` Пошлина под риском: около ${HOME.currency.code} ${n(v.stake, 0)}`) : b("", "");
   return b(`${noStop(l.desc.en)}: ${lowerFirst(stand.en)}, ${pct}% of it. ${HOME.currency.code} ${n(v.declared)} ${v.per.en}, against ${HOME.currency.code} ${n(v.benchmark)} on Kuwait's imports of this product from ${c.en} (UN Comtrade, ${yearsSaid(v.years).en}, CIF).${stake.en}`,
     `${noStop(l.desc.ar)}: ${stand.ar}، ${pct}% منه. ${n(v.declared)} ${HOME.currency.ar} ${v.per.ar}، مقابل ${n(v.benchmark)} ${HOME.currency.ar} في واردات الكويت من هذا المنتج من ${c.ar} (UN Comtrade، ${yearsSaid(v.years).ar}، CIF).${stake.ar}`);
 }

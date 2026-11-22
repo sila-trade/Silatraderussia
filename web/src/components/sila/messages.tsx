@@ -74,8 +74,8 @@ function groupsOf(msgs: Message[], mine: string, oneFile: boolean): Group[] {
 
 /** "Today", "Yesterday", "30 Sept". */
 function dayLabel(day: string, lang: Lang, now: number) {
-  if (day === kwDay(now)) return lang === "ar" ? "اليوم" : "Today";
-  if (day === kwDay(now - 864e5)) return lang === "ar" ? "أمس" : "Yesterday";
+  if (day === kwDay(now)) return lang === "ar" ? "اليوم" : lang === "ru" ? "Сегодня" : "Today";
+  if (day === kwDay(now - 864e5)) return lang === "ar" ? "أمس" : lang === "ru" ? "Вчера" : "Yesterday";
   return fmtWhen(homeAt(day, "12:00"), lang, now, false);
 }
 

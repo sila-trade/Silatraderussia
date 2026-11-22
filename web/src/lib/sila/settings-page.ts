@@ -18,7 +18,7 @@ export function settingsPage(o: Org, platform?: string) {
     { key: "name", label: b("Legal name", "الاسم القانوني", "Полное наименование"), value: o.name },
     { key: "country", label: b("Country", "الدولة", "Страна"), value: COUNTRY[o.country] ?? b(o.country, o.country) },
     { key: "address", label: b("Address", "العنوان", "Адрес"), value: o.city },
-    { key: "profile", label: b("Profile", "النوع"), value: o.profile ? PROFILE[o.profile] : b("—", "—") },
+    { key: "profile", label: b("Profile", "النوع", "Профиль"), value: o.profile ? PROFILE[o.profile] : b("—", "—") },
     ...(o.ids.cr ? [{ key: "cr" as const, label: DOC.CR.name }] : []),
     ...(o.ids.importLicence || home ? [{ key: "il" as const, label: DOC.IL.name }] : []),
     // the code its broker files its declarations under in Kuwait Customs' system
@@ -28,11 +28,11 @@ export function settingsPage(o: Org, platform?: string) {
     ...(o.ids.chamber ? [{ key: "kcci" as const, label: DOC.KCCI.short }] : []),
     { key: "contact", label: b("Contact", "التواصل", "Контакты") },
     // what a shipper or a bank on another eBL platform sends this company's eBLs to (DCSA PINT)
-    ...(platform && o.kind === "trading" && o.verified === "verified" ? [{ key: "platform" as const, label: b("eBL platform and party code", "منصة سندات الشحن الإلكترونية ورمز الطرف"), value: fragment(msg("settingsPage.settingsPage.1", { platform: { code: `${platform}` }, id: { code: `${o.id}` } })) }] : []),
+    ...(platform && o.kind === "trading" && o.verified === "verified" ? [{ key: "platform" as const, label: b("eBL platform and party code", "منصة سندات الشحن الإلكترونية ورمز الطرف", "Платформа электронных коносаментов и код стороны"), value: fragment(msg("settingsPage.settingsPage.1", { platform: { code: `${platform}` }, id: { code: `${o.id}` } })) }] : []),
   ];
   return {
     title: b("Company and team", "الشركة والفريق", "Компания и команда"),
-    sub: b("Each detail is updated with the paper that shows it, and Sila checks it.", "تُحدَّث كل بيانات الشركة بالورقة التي تثبتها، وتتحقق منها صلة."),
+    sub: b("Each detail is updated with the paper that shows it, and Sila checks it.", "تُحدَّث كل بيانات الشركة بالورقة التي تثبتها، وتتحقق منها صلة.", "Каждое сведение обновляется вместе с документом, который его подтверждает, и Sila его проверяет."),
     verified: o.verified === "verified", status: o.verified === "verified" ? b("Verified", "موثّقة", "Проверена") : b("Pending", "قيد المراجعة", "На проверке"),
     rows,
   };

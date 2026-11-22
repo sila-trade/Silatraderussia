@@ -1,5 +1,5 @@
 import { countOf, msg, renderBi, fragment, counted, edged } from "./msg";
-import { type Bi, arN } from "../i18n";
+import { type Bi, arN, inLangOf, ruOf } from "../i18n";
 import { kwDay, relDays } from "../format";
 import { COUNTRY, POSTS, travelsBy } from "./catalog";
 import { agenciesOn, clock } from "./env";
@@ -51,29 +51,29 @@ export function askedLine(st: Pick<State, "orgs">, x: Asked, client: boolean, to
  * `today`: the Kuwait day. */
 export function askedBriefWords(st: Pick<State, "orgs">, x: Asked, today = kwDay(clock())) {
   const imp = short(st, x.importer), exp = short(st, x.exporter);
-  const from = (l: "en" | "ar") => (x.origin ? [x.origin.place ? x.origin.place[l] : "", COUNTRY[x.origin.from ?? x.origin.country] ? COUNTRY[x.origin.from ?? x.origin.country][l] : ""].filter(Boolean).join(l === "ar" ? "، " : ", ") : "");
+  const from = (l: "en" | "ar" | "ru") => (x.origin ? [x.origin.place ? inLangOf(x.origin.place, l) : "", COUNTRY[x.origin.from ?? x.origin.country] ? inLangOf(COUNTRY[x.origin.from ?? x.origin.country], l) : ""].filter(Boolean).join(l === "ar" ? "، " : ", ") : "");
   const made = x.origin && x.origin.from && x.origin.from !== x.origin.country && COUNTRY[x.origin.country] ? COUNTRY[x.origin.country] : undefined;
   return {
     title: renderBi(msg("docWords.mandateForWords.1", { shipment: { code: `${x.id}` } })),
     supplier: fragment(msg("requests.askedBriefWords.2", { exp: { text: exp }, made: { text: made ?? { en: "", ar: "", ru: "" } }, made2: { key: made ? "yes" : "no" } })),
-    route: b(`${travelsBy(x).en}${from("en") ? ` from ${from("en")}` : ""} to ${(POSTS[x.post]?.name ?? b(x.post, x.post)).en}`, `${travelsBy(x).ar}${from("ar") ? ` من ${from("ar")}` : ""} إلى ${(POSTS[x.post]?.name ?? b(x.post, x.post)).ar}`),
+    route: b(`${travelsBy(x).en}${from("en") ? ` from ${from("en")}` : ""} to ${(POSTS[x.post]?.name ?? b(x.post, x.post)).en}`, `${travelsBy(x).ar}${from("ar") ? ` من ${from("ar")}` : ""} إلى ${(POSTS[x.post]?.name ?? b(x.post, x.post)).ar}`, `${ruOf(travelsBy(x))}${from("ru") ? `: ${from("ru")}` : ""} → ${ruOf(POSTS[x.post]?.name ?? b(x.post, x.post))}`),
     dates: x.etd || x.eta ? (() => {
       const left = x.etd ? (reached(x.etd, today) ? renderBi(msg("requests.askedBriefWords.3", { etd: { date: x.etd } })) : renderBi(msg("requests.askedBriefWords.4", { etd: { date: x.etd } }))) : undefined;
       const at = x.eta ? arrivalWords(x.eta, today) : undefined;
       return b([left?.en ?? "", at?.en ?? ""].filter(Boolean).join(" · "), [left?.ar ?? "", at?.ar ?? ""].filter(Boolean).join(" · "));
-    })() : b("With the booking", "مع الحجز"),
+    })() : b("With the booking", "مع الحجز", "С бронированием"),
     customs: x.customs === undefined ? undefined : x.customs ? (agenciesOn() ? fragment(msg("requests.askedBriefWords.5", { imp: { text: imp } }))
-      : fragment(msg("requests.askedBriefWords.6", { imp: { text: imp } }))) : b("Not before arrival", "ليس قبل الوصول") };
+      : fragment(msg("requests.askedBriefWords.6", { imp: { text: imp } }))) : b("Not before arrival", "ليس قبل الوصول", "Не до прибытия") };
 }
 
 /** The broker's desk (broker/page.tsx): what is asked of it, what it owes, and each client's card. */
 export const oweLabel = (n: number): Bi => renderBi(msg("label.youOwe", { n: { n } }));
 export const unreadLabel = (n: number): Bi => renderBi(msg("label.newMessages", { n: { n } }));
 export const appointmentAskWords = (st: Pick<State, "orgs">, importer: string): Bi => { const n = short(st, importer); return fragment(msg("requests.appointmentAskWords.1", { n: { text: n } })); };
-export const askedFilesWords = (files: { id: string }[]): Bi => (files.length === 1 ? renderBi(msg("docWords.mandateForWords.1", { shipment: { code: `${files[0].id}` } })) : files.length ? b(`${countOf("shipment", files.length).en}`, arN(files.length, ["شحنة واحدة", "شحنتان", "شحنات", "شحنة"])) : b("No shipment yet", "لا شحنة بعد"));
+export const askedFilesWords = (files: { id: string }[]): Bi => (files.length === 1 ? renderBi(msg("docWords.mandateForWords.1", { shipment: { code: `${files[0].id}` } })) : files.length ? b(`${countOf("shipment", files.length).en}`, arN(files.length, ["شحنة واحدة", "شحنتان", "شحنات", "شحنة"])) : b("No shipment yet", "لا شحنة بعد", "Поставок пока нет"));
 /** Under a shipment a client asked the brokerage to clear, on its desk: the goods, and when they arrive (or arrived). */
 export const askedDeskLine = (x: Pick<Asked, "goods" | "eta">, today = kwDay(clock())): Bi => {
-  const at = x.eta ? arrivalWords(x.eta, today) : b("arrival not known yet", "موعد الوصول غير معروف بعد");
+  const at = x.eta ? arrivalWords(x.eta, today) : b("arrival not known yet", "موعد الوصول غير معروف بعد", "дата прибытия пока неизвестна");
   return fragment(msg("requests.askedDeskLine.1", { goods: { text: x.goods }, at: { text: at } }));
 };
 export const clearAskWords = (st: Pick<State, "orgs">, x: { importer: string; id: string }): Bi => { const n = short(st, x.importer); return fragment(msg("requests.clearAskWords.1", { n: { text: n }, id: { code: `${x.id}` } })); };
@@ -85,6 +85,6 @@ export function clientCardWords({ open, past, outstanding, invited, now }: { ope
     // what is still needed only: "nothing outstanding" beside the card's own "1 ready to declare" read as nothing to do
     // (manual run 2, M23)
     outstanding: open > 0 && outstanding > 0 ? fragment(msg("broker.stillNeededDocsWords.1", { count: counted("document", outstanding) })) : undefined,
-    invited: invited ? b(`Invited ${relDays(invited, "en", now)}: waiting for it to register and appoint you`, `دُعي ${relDays(invited, "ar", now)}: بانتظار تسجيله وتفويضكم`) : undefined,
-    more: (n: number) => b(`and ${n} more`, `و${arN(n, ["ملف آخر", "ملفان آخران", "ملفات أخرى", "ملفاً آخر"])}`) };
+    invited: invited ? b(`Invited ${relDays(invited, "en", now)}: waiting for it to register and appoint you`, `دُعي ${relDays(invited, "ar", now)}: بانتظار تسجيله وتفويضكم`, `Приглашен ${relDays(invited, "ru", now)}: ожидается его регистрация и назначение вас`) : undefined,
+    more: (n: number) => b(`and ${n} more`, `و${arN(n, ["ملف آخر", "ملفان آخران", "ملفات أخرى", "ملفاً آخر"])}`, `и еще ${n}`) };
 }

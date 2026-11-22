@@ -51,21 +51,21 @@ export type Party = {
 
 export const PARTY: Record<PartyRole, Party> = {
   importer: { name: b("Importer", "مستورد", "Импортер"), kuwaitOnly: true,
-    does: b("The buyer: the consignee or endorsee who takes title last and surrenders the eBL to take delivery.", "المشتري: المرسل إليه أو المظهَّر إليه الذي تنتقل إليه الملكية أخيراً ويسلّم سند الشحن لاستلام البضاعة."), cite: mar("178", "185") },
-  broker: { name: b("Customs broker", "مخلّص جمركي"), kuwaitOnly: true,
-    does: b("Files the declaration for the importer; holds no title.", "يقدّم البيان الجمركي عن المستورد، ولا يحمل الملكية."), cite: [] },
-  exporter: { name: b("Supplier", "مورد"),
-    does: b("The shipper: the carrier gives it the original bill, and it holds title until it endorses it on.", "الشاحن: يسلمه الناقل سند الشحن الأصلي، وتبقى الملكية لديه حتى يظهّره."), cite: mar("176", "177", "178") },
-  forwarder: { name: b("Freight forwarder", "وكيل شحن"),
-    does: b("Books carriage for its client; where it issues its own house bill, it is the carrier on that bill.", "يحجز النقل لعميله؛ وإذا أصدر سند الشحن الخاص به فهو الناقل بموجبه."), cite: mar("176") },
-  line: { name: b("Shipping line", "خط ملاحي"),
-    does: b("The carrier: issues and signs the bill of lading, and delivers the goods to its lawful holder.", "الناقل: يصدر سند الشحن ويوقّعه، ويسلّم البضاعة لحامله الشرعي."), cite: mar("176", "177", "185") },
-  nvocc: { name: b("Carrier without its own ships (NVOCC)", "ناقل لا يملك سفناً (NVOCC)"),
-    does: b("Issues its own bills of lading as the carrier, and carries on a line's ship.", "يصدر سندات الشحن الخاصة به بوصفه الناقل، وينقل على سفينة خط ملاحي."), cite: mar("176", "185") },
-  agent: { name: b("Shipping agent", "وكيل ملاحي"), kuwaitOnly: true,
-    does: b("The carrier's agent at the port: takes the surrendered bill and delivers the goods, through its delivery order, for the carrier.", "وكيل الناقل في الميناء: يتسلم سند الشحن المسلَّم ويسلّم البضاعة بإذن التسليم نيابة عن الناقل."), cite: mar("136", "138", "139", "184", "185") },
-  bank: { name: b("Bank", "بنك"),
-    does: b("Under a credit or a collection: holds the bill while it examines or presents the documents, and passes it on, or returns it, as it decides under its own reference.", "في الاعتماد أو التحصيل: يحمل سند الشحن أثناء فحص المستندات أو تقديمها، وينقله أو يعيده بقراره ومرجعه."), cite: [...ucp("7", "14", "15", "16"), ...urc("3", "7")] },
+    does: b("The buyer: the consignee or endorsee who takes title last and surrenders the eBL to take delivery.", "المشتري: المرسل إليه أو المظهَّر إليه الذي تنتقل إليه الملكية أخيراً ويسلّم سند الشحن لاستلام البضاعة.", "Покупатель: грузополучатель или индоссат, который последним получает право собственности и сдает электронный коносамент для получения груза."), cite: mar("178", "185") },
+  broker: { name: b("Customs broker", "مخلّص جمركي", "Таможенный представитель"), kuwaitOnly: true,
+    does: b("Files the declaration for the importer; holds no title.", "يقدّم البيان الجمركي عن المستورد، ولا يحمل الملكية.", "Подает декларацию за импортера; права собственности не имеет."), cite: [] },
+  exporter: { name: b("Supplier", "مورد", "Поставщик"),
+    does: b("The shipper: the carrier gives it the original bill, and it holds title until it endorses it on.", "الشاحن: يسلمه الناقل سند الشحن الأصلي، وتبقى الملكية لديه حتى يظهّره.", "Грузоотправитель: перевозчик выдает ему оригинал коносамента, и право собственности остается у него, пока он не индоссирует коносамент дальше."), cite: mar("176", "177", "178") },
+  forwarder: { name: b("Freight forwarder", "وكيل شحن", "Экспедитор"),
+    does: b("Books carriage for its client; where it issues its own house bill, it is the carrier on that bill.", "يحجز النقل لعميله؛ وإذا أصدر سند الشحن الخاص به فهو الناقل بموجبه.", "Бронирует перевозку для клиента; если выдает собственный домовой коносамент, является по нему перевозчиком."), cite: mar("176") },
+  line: { name: b("Shipping line", "خط ملاحي", "Судоходная линия"),
+    does: b("The carrier: issues and signs the bill of lading, and delivers the goods to its lawful holder.", "الناقل: يصدر سند الشحن ويوقّعه، ويسلّم البضاعة لحامله الشرعي.", "Перевозчик: выдает и подписывает коносамент и выдает груз его законному держателю."), cite: mar("176", "177", "185") },
+  nvocc: { name: b("Carrier without its own ships (NVOCC)", "ناقل لا يملك سفناً (NVOCC)", "Перевозчик без собственных судов (NVOCC)"),
+    does: b("Issues its own bills of lading as the carrier, and carries on a line's ship.", "يصدر سندات الشحن الخاصة به بوصفه الناقل، وينقل على سفينة خط ملاحي.", "Выдает собственные коносаменты как перевозчик и перевозит груз на судне линии."), cite: mar("176", "185") },
+  agent: { name: b("Shipping agent", "وكيل ملاحي", "Морской агент"), kuwaitOnly: true,
+    does: b("The carrier's agent at the port: takes the surrendered bill and delivers the goods, through its delivery order, for the carrier.", "وكيل الناقل في الميناء: يتسلم سند الشحن المسلَّم ويسلّم البضاعة بإذن التسليم نيابة عن الناقل.", "Агент перевозчика в порту: принимает сданный коносамент и выдает груз по деливери-ордеру от имени перевозчика."), cite: mar("136", "138", "139", "184", "185") },
+  bank: { name: b("Bank", "بنك", "Банк"),
+    does: b("Under a credit or a collection: holds the bill while it examines or presents the documents, and passes it on, or returns it, as it decides under its own reference.", "في الاعتماد أو التحصيل: يحمل سند الشحن أثناء فحص المستندات أو تقديمها، وينقله أو يعيده بقراره ومرجعه.", "При аккредитиве или инкассо: держит коносамент, пока проверяет или представляет документы, и передает его дальше или возвращает по своему решению, под своим номером."), cite: [...ucp("7", "14", "15", "16"), ...urc("3", "7")] },
 };
 
 // ------------------------------------------------------------------ the papers each gives
@@ -204,20 +204,20 @@ export const entitledHolder = (e: { form: "to_order" | "straight"; holder: strin
 export function eblOrderHint(s: Pick<Shipment, "payment" | "collection" | "sellerBank" | "bank"> & Partial<Pick<Shipment, "exporter">>, consignee?: string): Bi {
   const da = s.collection === "da";
   if (s.payment === "lc") {
-    if (s.sellerBank) return b("Title passes by endorsement in Sila: the shipper to its bank with the credit's documents, between the banks, then the buyer's bank to the buyer.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى بنكه مع مستندات الاعتماد، ثم بين البنكين، ثم من بنك المشتري إلى المشتري.");
+    if (s.sellerBank) return b("Title passes by endorsement in Sila: the shipper to its bank with the credit's documents, between the banks, then the buyer's bank to the buyer.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى بنكه مع مستندات الاعتماد، ثم بين البنكين، ثم من بنك المشتري إلى المشتري.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя его банку с документами по аккредитиву, между банками, затем от банка покупателя покупателю.");
     return consignee && consignee === s.bank
-      ? b("Made out to the order of the issuing bank: the shipper hands it over to the bank in Sila with the credit's documents, and the bank endorses it to the buyer when it releases the documents.", "صادر لأمر البنك المُصدِر: يسلّمه الشاحن إلى البنك في صلة مع مستندات الاعتماد، ويظهّره البنك إلى المشتري عند الإفراج عن المستندات.")
-      : b("Title passes by endorsement in Sila: the shipper to the issuing bank with the credit's documents, then the bank to the buyer when it releases the documents.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى البنك المُصدِر مع مستندات الاعتماد، ثم من البنك إلى المشتري عند الإفراج عن المستندات.");
+      ? b("Made out to the order of the issuing bank: the shipper hands it over to the bank in Sila with the credit's documents, and the bank endorses it to the buyer when it releases the documents.", "صادر لأمر البنك المُصدِر: يسلّمه الشاحن إلى البنك في صلة مع مستندات الاعتماد، ويظهّره البنك إلى المشتري عند الإفراج عن المستندات.", "Выписан приказу банка-эмитента: грузоотправитель передает его банку в Sila с документами по аккредитиву, а банк индоссирует его покупателю при выдаче документов.")
+      : b("Title passes by endorsement in Sila: the shipper to the issuing bank with the credit's documents, then the bank to the buyer when it releases the documents.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى البنك المُصدِر مع مستندات الاعتماد، ثم من البنك إلى المشتري عند الإفراج عن المستندات.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя банку-эмитенту с документами по аккредитиву, затем от банка покупателю при выдаче документов.");
   }
   if (s.payment === "cad") {
     if (s.sellerBank) return da
-      ? b("Title passes by endorsement in Sila: the shipper to its bank for collection, then to the collecting bank, which endorses it to the buyer on acceptance of the draft.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى بنكه للتحصيل، ثم إلى البنك المحصِّل الذي يظهّرها إلى المشتري عند قبول الكمبيالة.")
-      : b("Title passes by endorsement in Sila: the shipper to its bank for collection, then to the collecting bank, which endorses it to the buyer on payment.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى بنكه للتحصيل، ثم إلى البنك المحصِّل الذي يظهّرها إلى المشتري عند الدفع.");
+      ? b("Title passes by endorsement in Sila: the shipper to its bank for collection, then to the collecting bank, which endorses it to the buyer on acceptance of the draft.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى بنكه للتحصيل، ثم إلى البنك المحصِّل الذي يظهّرها إلى المشتري عند قبول الكمبيالة.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя его банку на инкассо, затем инкассирующему банку, который индоссирует его покупателю при акцепте тратты.")
+      : b("Title passes by endorsement in Sila: the shipper to its bank for collection, then to the collecting bank, which endorses it to the buyer on payment.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى بنكه للتحصيل، ثم إلى البنك المحصِّل الذي يظهّرها إلى المشتري عند الدفع.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя его банку на инкассо, затем инкассирующему банку, который индоссирует его покупателю при оплате.");
     return consignee && consignee === s.bank
-      ? da ? b("Made out to the order of the collecting bank: the shipper hands it over to the bank in Sila with the documents for collection, and the bank endorses it to the buyer on acceptance of the draft.", "صادر لأمر البنك المحصِّل: يسلّمه الشاحن إلى البنك في صلة مع مستندات التحصيل، ويظهّره البنك إلى المشتري عند قبول الكمبيالة.")
-        : b("Made out to the order of the collecting bank: the shipper hands it over to the bank in Sila with the documents for collection, and the bank endorses it to the buyer on payment.", "صادر لأمر البنك المحصِّل: يسلّمه الشاحن إلى البنك في صلة مع مستندات التحصيل، ويظهّره البنك إلى المشتري عند الدفع.")
-      : da ? b("Title passes by endorsement in Sila: the shipper to the collecting bank with the documents for collection, which endorses it to the buyer on acceptance of the draft.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى البنك المحصِّل مع مستندات التحصيل، الذي يظهّرها إلى المشتري عند قبول الكمبيالة.")
-        : b("Title passes by endorsement in Sila: the shipper to the collecting bank with the documents for collection, which endorses it to the buyer on payment.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى البنك المحصِّل مع مستندات التحصيل، الذي يظهّرها إلى المشتري عند الدفع.");
+      ? da ? b("Made out to the order of the collecting bank: the shipper hands it over to the bank in Sila with the documents for collection, and the bank endorses it to the buyer on acceptance of the draft.", "صادر لأمر البنك المحصِّل: يسلّمه الشاحن إلى البنك في صلة مع مستندات التحصيل، ويظهّره البنك إلى المشتري عند قبول الكمبيالة.", "Выписан приказу инкассирующего банка: грузоотправитель передает его банку в Sila с документами на инкассо, а банк индоссирует его покупателю при акцепте тратты.")
+        : b("Made out to the order of the collecting bank: the shipper hands it over to the bank in Sila with the documents for collection, and the bank endorses it to the buyer on payment.", "صادر لأمر البنك المحصِّل: يسلّمه الشاحن إلى البنك في صلة مع مستندات التحصيل، ويظهّره البنك إلى المشتري عند الدفع.", "Выписан приказу инкассирующего банка: грузоотправитель передает его банку в Sila с документами на инкассо, а банк индоссирует его покупателю при оплате.")
+      : da ? b("Title passes by endorsement in Sila: the shipper to the collecting bank with the documents for collection, which endorses it to the buyer on acceptance of the draft.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى البنك المحصِّل مع مستندات التحصيل، الذي يظهّرها إلى المشتري عند قبول الكمبيالة.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя инкассирующему банку с документами на инкассо, который индоссирует его покупателю при акцепте тратты.")
+        : b("Title passes by endorsement in Sila: the shipper to the collecting bank with the documents for collection, which endorses it to the buyer on payment.", "تنتقل الملكية بالتظهير في صلة: من الشاحن إلى البنك المحصِّل مع مستندات التحصيل، الذي يظهّرها إلى المشتري عند الدفع.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя инкассирующему банку с документами на инкассо, который индоссирует его покупателю при оплате.");
   }
   // with no bank: as the shipper's step on the file says (plan.ts). Paid in advance, it passes the bill on; on open account
   // it passes it with its documents and is paid later; a bill to the buyer's order is handed over to the buyer, one to
@@ -225,14 +225,14 @@ export function eblOrderHint(s: Pick<Shipment, "payment" | "collection" | "selle
   // it until paid" on an open-account file.
   const own = !!consignee && consignee === s.exporter;
   if (s.payment === "advance") return own
-    ? b("Made out to the shipper's order: paid in advance, the shipper endorses it to the buyer in Sila.", "صادر لأمر الشاحن: دُفع مقدّماً، فيظهّره الشاحن إلى المشتري في صلة.")
-    : b("Made out to the buyer's order: paid in advance, the shipper hands it over to the buyer in Sila.", "صادر لأمر المشتري: دُفع مقدّماً، فيسلّمه الشاحن إلى المشتري في صلة.");
+    ? b("Made out to the shipper's order: paid in advance, the shipper endorses it to the buyer in Sila.", "صادر لأمر الشاحن: دُفع مقدّماً، فيظهّره الشاحن إلى المشتري في صلة.", "Выписан приказу грузоотправителя: при авансовом платеже грузоотправитель индоссирует его покупателю в Sila.")
+    : b("Made out to the buyer's order: paid in advance, the shipper hands it over to the buyer in Sila.", "صادر لأمر المشتري: دُفع مقدّماً، فيسلّمه الشاحن إلى المشتري في صلة.", "Выписан приказу покупателя: при авансовом платеже грузоотправитель передает его покупателю в Sila.");
   if (s.payment === "open") return own
-    ? b("Made out to the shipper's order: on open account, the shipper endorses it to the buyer in Sila with its documents, and is paid on the date agreed.", "صادر لأمر الشاحن: في الحساب المفتوح يظهّره الشاحن إلى المشتري في صلة مع مستنداته، ويُدفع له في الموعد المتفق عليه.")
-    : b("Made out to the buyer's order: on open account, the shipper hands it over to the buyer in Sila with its documents, and is paid on the date agreed.", "صادر لأمر المشتري: في الحساب المفتوح يسلّمه الشاحن إلى المشتري في صلة مع مستنداته، ويُدفع له في الموعد المتفق عليه.");
+    ? b("Made out to the shipper's order: on open account, the shipper endorses it to the buyer in Sila with its documents, and is paid on the date agreed.", "صادر لأمر الشاحن: في الحساب المفتوح يظهّره الشاحن إلى المشتري في صلة مع مستنداته، ويُدفع له في الموعد المتفق عليه.", "Выписан приказу грузоотправителя: при открытом счете грузоотправитель индоссирует его покупателю в Sila вместе со своими документами и получает оплату в согласованную дату.")
+    : b("Made out to the buyer's order: on open account, the shipper hands it over to the buyer in Sila with its documents, and is paid on the date agreed.", "صادر لأمر المشتري: في الحساب المفتوح يسلّمه الشاحن إلى المشتري في صلة مع مستنداته، ويُدفع له في الموعد المتفق عليه.", "Выписан приказу покупателя: при открытом счете грузоотправитель передает его покупателю в Sila вместе со своими документами и получает оплату в согласованную дату.");
   return own
-    ? b("Made out to the shipper's order: the shipper endorses it to the buyer in Sila.", "صادر لأمر الشاحن: يظهّره الشاحن إلى المشتري في صلة.")
-    : b("Made out to the buyer's order: the shipper hands it over to the buyer in Sila.", "صادر لأمر المشتري: يسلّمه الشاحن إلى المشتري في صلة.");
+    ? b("Made out to the shipper's order: the shipper endorses it to the buyer in Sila.", "صادر لأمر الشاحن: يظهّره الشاحن إلى المشتري في صلة.", "Выписан приказу грузоотправителя: грузоотправитель индоссирует его покупателю в Sila.")
+    : b("Made out to the buyer's order: the shipper hands it over to the buyer in Sila.", "صادر لأمر المشتري: يسلّمه الشاحن إلى المشتري في صلة.", "Выписан приказу покупателя: грузоотправитель передает его покупателю в Sila.");
 }
 
 export function titleNext(st: Pick<State, "orgs">, s: Shipment, e: { form: "to_order" | "straight"; holder: string; steps: { kind: string; by: string; to: string }[] }, consignee?: string): TitleStep[] {
@@ -244,18 +244,18 @@ export function titleNext(st: Pick<State, "orgs">, s: Shipment, e: { form: "to_o
   // the path the payment takes, from the shipper
   const credit = s.payment === "lc", collection = s.payment === "cad";
   const path: { org?: string; why: Bi; cite: Cite[] }[] = credit
-    ? [{ org: seller, why: b("The bank the credit nominates, to present the documents", "البنك الذي يسمّيه الاعتماد، لتقديم المستندات"), cite: ucp("6", "12") },
-      { org: bank, why: b("The issuing bank, to examine the documents and honour the credit", "البنك المُصدِر، لفحص المستندات والوفاء بالاعتماد"), cite: ucp("7", "14", "15") },
-      { org: s.importer, why: b("The applicant, once the issuing bank releases the documents", "طالب فتح الاعتماد، بعد أن يُفرج البنك المُصدِر عن المستندات"), cite: [...ucp("7"), ...mar("178")] }]
+    ? [{ org: seller, why: b("The bank the credit nominates, to present the documents", "البنك الذي يسمّيه الاعتماد، لتقديم المستندات", "Банк, указанный в аккредитиве, — для представления документов"), cite: ucp("6", "12") },
+      { org: bank, why: b("The issuing bank, to examine the documents and honour the credit", "البنك المُصدِر، لفحص المستندات والوفاء بالاعتماد", "Банк-эмитент — для проверки документов и исполнения аккредитива"), cite: ucp("7", "14", "15") },
+      { org: s.importer, why: b("The applicant, once the issuing bank releases the documents", "طالب فتح الاعتماد، بعد أن يُفرج البنك المُصدِر عن المستندات", "Приказодатель — после выдачи документов банком-эмитентом"), cite: [...ucp("7"), ...mar("178")] }]
     : collection
-      ? [{ org: seller, why: b("The remitting bank, to send the documents for collection", "البنك المرسِل، لإرسال المستندات للتحصيل"), cite: urc("3") },
-        { org: bank, why: b("The collecting bank, to present the documents to the buyer", "البنك المحصِّل، لتقديم المستندات إلى المشتري"), cite: urc("3", "5") },
-        { org: s.importer, why: b("The buyer, on payment or acceptance", "المشتري، عند الدفع أو القبول"), cite: [...urc("7"), ...mar("178")] }]
-      : [{ org: s.importer, why: b("The buyer", "المشتري"), cite: mar("178") }];
+      ? [{ org: seller, why: b("The remitting bank, to send the documents for collection", "البنك المرسِل، لإرسال المستندات للتحصيل", "Банк-ремитент — для направления документов на инкассо"), cite: urc("3") },
+        { org: bank, why: b("The collecting bank, to present the documents to the buyer", "البنك المحصِّل، لتقديم المستندات إلى المشتري", "Инкассирующий банк — для представления документов покупателю"), cite: urc("3", "5") },
+        { org: s.importer, why: b("The buyer, on payment or acceptance", "المشتري، عند الدفع أو القبول", "Покупатель — при оплате или акцепте"), cite: [...urc("7"), ...mar("178")] }]
+      : [{ org: s.importer, why: b("The buyer", "المشتري", "Покупатель"), cite: mar("178") }];
   // a bill to the order of a bank: only that bank passes it to the buyer, so it is on the path before the buyer
   const held = holdingBank(s);
   if (held && !path.some((p) => p.org === held))
-    path.splice(path.length - 1, 0, { org: held, why: b("The bank the goods are consigned to, which releases them to the buyer", "البنك المرسلة إليه البضاعة، الذي يفرج عنها للمشتري"), cite: [...urc("10"), ...mar("178")] });
+    path.splice(path.length - 1, 0, { org: held, why: b("The bank the goods are consigned to, which releases them to the buyer", "البنك المرسلة إليه البضاعة، الذي يفرج عنها للمشتري", "Банк, на имя которого отгружены товары и который выдает их покупателю"), cite: [...urc("10"), ...mar("178")] });
   let steps = path.filter((p) => !!p.org);
   // a straight bill passes by hand along the same path, from the shipper it is issued to, and stops at the consignee it
   // names: that one surrenders it, or (a bank) releases the goods (Maritime Commercial Law, Art. 177, 178(1), 185)
@@ -273,7 +273,7 @@ export function titleNext(st: Pick<State, "orgs">, s: Shipment, e: { form: "to_o
     // acceptance, its own risk, never the step put forward (the banks it goes through come first, once named)
     const ahead = (credit || collection) && !isBank && p.org === s.importer;
     // a bank passes title on under its own decision: its reference goes with it
-    add({ to: p.org!, kind: "endorse", why: ahead ? b("The buyer directly, ahead of the banks: it takes title before it pays or accepts", "المشتري مباشرة قبل البنوك: يتسلّم الملكية قبل أن يدفع أو يقبل") : p.why,
+    add({ to: p.org!, kind: "endorse", why: ahead ? b("The buyer directly, ahead of the banks: it takes title before it pays or accepts", "المشتري مباشرة قبل البنوك: يتسلّم الملكية قبل أن يدفع أو يقبل", "Покупатель напрямую, минуя банки: он получает право собственности до оплаты или акцепта") : p.why,
       cite: p.cite, ref: isBank, ...(first && !ahead ? { expected: true as const } : {}) });
     first = false;
   }
@@ -282,8 +282,8 @@ export function titleNext(st: Pick<State, "orgs">, s: Shipment, e: { form: "to_o
     const last = [...e.steps].reverse().find((x) => x.kind === "endorsed" && x.to === holder);
     // under a collection banks don't examine or refuse: the documents go back when unpaid or unaccepted (URC 522, Art. 26)
     if (last && last.by !== holder && st.orgs[last.by]) add(collection
-      ? { to: last.by, kind: "return", why: b("Returned to the presenter: the collection is unpaid or unaccepted", "أُعيدت إلى مقدّمها: لم يُدفع التحصيل أو لم يُقبل"), cite: urc("26"), ref: true }
-      : { to: last.by, kind: "return", why: b("Returned to the presenter: the bank refused the documents", "أُعيدت إلى مقدّمها: رفض البنك المستندات"), cite: ucp("16"), ref: true });
+      ? { to: last.by, kind: "return", why: b("Returned to the presenter: the collection is unpaid or unaccepted", "أُعيدت إلى مقدّمها: لم يُدفع التحصيل أو لم يُقبل", "Возвращено предъявителю: инкассо не оплачено или не акцептовано"), cite: urc("26"), ref: true }
+      : { to: last.by, kind: "return", why: b("Returned to the presenter: the bank refused the documents", "أُعيدت إلى مقدّمها: رفض البنك المستندات", "Возвращено предъявителю: банк отказал в принятии документов"), cite: ucp("16"), ref: true });
   }
   return out;
 }

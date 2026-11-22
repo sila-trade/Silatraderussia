@@ -24,8 +24,8 @@ export function partnersPage(me: Me) {
   const others = [...new Set(files.flatMap((s) => partiesOf(s).filter((x) => x !== me.org.id && x !== s.broker)))].map((id) => st.orgs[id]).filter((o) => o && !o.removed);
   return {
     title: partnersName(me.org),
-    sub: importer ? b("Appointing a broker sends your company papers to it. You sign its appointment once, and it covers every shipment you give that broker.", "يرسل تفويضُ المخلّص أوراق شركتكم إليه، وتوقّعون تفويضه مرة واحدة، فيغطّي كل شحنة تسلّمونها إليه.")
-      : b("The Kuwaiti companies you send documents to.", "الشركات الكويتية التي ترسلون إليها المستندات."),
+    sub: importer ? b("Appointing a broker sends your company papers to it. You sign its appointment once, and it covers every shipment you give that broker.", "يرسل تفويضُ المخلّص أوراق شركتكم إليه، وتوقّعون تفويضه مرة واحدة، فيغطّي كل شحنة تسلّمونها إليه.", "При назначении таможенного представителя ему направляются документы вашей компании. Вы подписываете назначение один раз, и оно охватывает каждую поставку, которую вы ему поручаете.")
+      : b("The Kuwaiti companies you send documents to.", "الشركات الكويتية التي ترسلون إليها المستندات.", "Российские компании, которым вы направляете документы."),
     brokers: importer ? mandates.map((m) => {
       const o = st.orgs[m.broker];
       return {
@@ -36,7 +36,7 @@ export function partnersPage(me: Me) {
         licence: o.member ? renderBi(msg("partnersPage.partnersPage.1", { brokerLicence: { code: `${o.ids.brokerLicence ?? ""}` }, from: { text: sinceWords(m.from) } })) : undefined,
         open: m.state === "active" ? openFilesWords(files.filter((s) => s.broker === m.broker && stage(s) !== "declared" && stage(s) !== "cancelled").length) : undefined,
         badge: o.member ? { tone: (m.state === "active" ? "ok" : m.state === "ended" ? "neutral" : "warn") as "ok" | "neutral" | "warn",
-          label: m.state === "active" ? b("Active", "فعّال") : m.state === "requested" ? b("Waiting for its answer", "بانتظار ردّه") : m.state === "pending" ? b("Pending", "قيد الانتظار") : m.declined ? b("Declined", "اعتذر") : b("Ended", "منتهٍ") } : undefined,
+          label: m.state === "active" ? b("Active", "فعّال", "Действует") : m.state === "requested" ? b("Waiting for its answer", "بانتظار ردّه", "Ожидается ответ") : m.state === "pending" ? b("Pending", "قيد الانتظار", "Ожидается") : m.declined ? b("Declined", "اعتذر", "Отказался") : b("Ended", "منتهٍ", "Прекращено") } : undefined,
         invited: !o.member && m.state === "pending" ? invitedOnWords(m.from) : !o.member && m.state === "requested" ? appointmentSignedOnWords(m.from) : undefined,
       };
     }) : undefined,

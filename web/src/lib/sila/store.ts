@@ -151,7 +151,7 @@ function command<N extends CommandName>(name: N, a: Actor | null, ...args: Args<
   if (LIVE && !transport) return Promise.resolve(undefined);
   // Sila's admin viewing a customs or agency desk: nothing is done from it (what only marks a read is let go quietly)
   if (LIVE && preview()) {
-    if (!QUIET.has(name)) reportProblem({ en: "You're viewing this desk as its officer: acting stays with them.", ar: "تطّلع على هذا المكتب كما يراه موظفه، والتصرّف يبقى له." });
+    if (!QUIET.has(name)) reportProblem({ en: "You're viewing this desk as its officer: acting stays with them.", ar: "تطّلع على هذا المكتب كما يراه موظفه، والتصرّف يبقى له.", ru: "Вы просматриваете это рабочее место как его должностное лицо: действовать остается за ним." });
     return Promise.resolve(undefined);
   }
   const run = (st: State) => (COMMANDS[name] as (st: State, a: Actor | null, ...args: unknown[]) => Out<N>)(st, a, ...args);

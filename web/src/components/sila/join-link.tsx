@@ -10,7 +10,8 @@ import { useSay } from "./bits";
 import { ShareLink } from "./share-link";
 import { askedJoinWords, joinLinkWords, joinShareWords, refuseWho, sentToWords } from "@/lib/sila/org-words";
 import { A_JOIN_LINK_UI } from "@/lib/sila/account-ui";
-import { listIn } from "@/lib/i18n";
+import { inLangOf, listIn } from "@/lib/i18n";
+import { countOf } from "@/lib/sila/msg";
 
 const DAYS = [1, 3, 7, 14, 30];
 
@@ -108,7 +109,7 @@ export function JoinCards({ me }: { me: Me }) {
             <div className="grid max-w-xl gap-3 sm:grid-cols-2">
               <div><label className={label} htmlFor="join-days">{say(A_JOIN_LINK_UI.openFor)}</label>
                 <Select id="join-days" value={days} onChange={(e) => setDays(Number(e.target.value))} className={field}>
-                  {DAYS.map((d) => <option key={d} value={d}>{lang === "ar" ? (d === 1 ? "يوم واحد" : `${d} ${d <= 10 ? "أيام" : "يوماً"}`) : `${d} day${d === 1 ? "" : "s"}`}</option>)}
+                  {DAYS.map((d) => <option key={d} value={d}>{inLangOf(countOf("day", d), lang)}</option>)}
                 </Select></div>
               <div><label className={label} htmlFor="join-domain">{say(A_JOIN_LINK_UI.onlyAddressesAtOptional)}</label>
                 <input id="join-domain" value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="customs.gov.kw" className={cx(field, "ltr")} />

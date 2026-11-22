@@ -2,7 +2,7 @@ import { msg, renderBi, fragment } from "./msg";
 import { nameWords } from "./legal-forms";
 import { kwDay } from "../format";
 import { isHome } from "./home";
-import { type Bi, owns } from "../i18n";
+import { type Bi, inLangOf, owns, ruOf } from "../i18n";
 import { DOC, papersFor } from "./catalog";
 import { checked as ddChecked, DD_NAME, givenProblems, paperNote, riskOf } from "./diligence";
 import { alertsOf, kybByHand, kybKeysOf, KYB_NAME, screenedOn, usListsOnly } from "./kyb";
@@ -69,10 +69,10 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   const papered = (type: DocType, registered: string | undefined, key: string) => {
     const found = paper(type), name = DOC[type].name;
     const p = found && st.docs[found.doc]?.file ? found : undefined;
-    if (!p) return out.push(waiting(key, name, registered ? fragment(msg("review.registrationLines.1", { registered: { code: `${registered}` } })) : b("Not uploaded yet", "لم تُرفع بعد")));
+    if (!p) return out.push(waiting(key, name, registered ? fragment(msg("review.registrationLines.1", { registered: { code: `${registered}` } })) : b("Not uploaded yet", "لم تُرفع بعد", "Еще не загружено")));
     // every paper uploaded is the reviewer's to check with its issuer, whatever else Sila found on it: done, it says who
     // and when beside what was found
-    const who = ISSUER[type] ?? b("its issuer", "الجهة المصدرة"), done = v?.handChecked?.[key];
+    const who = ISSUER[type] ?? b("its issuer", "الجهة المصدرة", "его эмитент"), done = v?.handChecked?.[key];
     const by = done ? st.people[done.by]?.name ?? b("Sila's reviewer", "مراجع صلة", "Проверяющий Sila") : undefined;
     const checkedNote = done && by ? renderBi(msg("review.registrationLines.2", { who: { text: who }, by: { text: by }, at: { date: done.at } })) : undefined;
     const found_ = (line: ReviewCheck): number => out.push({ ...line, ...(checkedNote && line.state === "issue" ? { note: fragment(msg("bank.collectionStepsWords.2", { dishonoured: { text: line.note }, acts: { text: checkedNote } })) } : {}), byHand: done ?? {} });
@@ -103,9 +103,9 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   // a brokerage: its licence is the one its licensed broker holds (the paper itself is the row above)
   if (o.kind === "broker") {
     const lic = o.ids.brokerLicence, holder = Object.values(st.people).find((p) => p.org === o.id && !p.left && !!p.licence);
-    const label = b("Licensed broker", "المخلّص المرخّص");
+    const label = b("Licensed broker", "المخلّص المرخّص", "Уполномоченный сотрудник");
     out.push(!lic
-      ? issue("licence", label, "high", b("No licence number registered", "لم يُسجَّل رقم رخصة"))
+      ? issue("licence", label, "high", b("No licence number registered", "لم يُسجَّل رقم رخصة", "Номер свидетельства не зарегистрирован"))
       : holder && sameNumber(holder.licence, lic)
         ? pass("licence", label, fragment(msg("review.registrationLines.11", { lic: { code: `${lic}` }, holder: { text: holder.name } })))
         : issue("licence", label, "high", fragment(msg("review.registrationLines.12", { lic: { code: `${lic}` } }))));
@@ -119,10 +119,10 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   const named = sameNameOn(st, o);
   out.push(dupCr || dupLic
     ? issue("unique", unique, "high", dupCr
-      ? b(`Commercial registration ${o.ids.cr} is ${owns(dupCr.name.en)} on Sila`, `السجل التجاري ${o.ids.cr} لـ${dupCr.name.ar} في صلة`)
+      ? b(`Commercial registration ${o.ids.cr} is ${owns(dupCr.name.en)} on Sila`, `السجل التجاري ${o.ids.cr} لـ${dupCr.name.ar} في صلة`, `Регистрационный номер ${o.ids.cr} принадлежит в Sila компании ${ruOf(dupCr.name)}`)
       : renderBi(msg("review.registrationLines.14", { brokerLicence: { code: `${o.ids.brokerLicence}` }, dupLic: { text: dupLic!.name, owns: true } })))
     : named ? sameNameLine(named)
-    : pass("unique", unique, b("No other company on Sila holds its registration, licence or name", "لا تحمل شركة أخرى في صلة سجلها أو رخصتها أو اسمها")));
+    : pass("unique", unique, b("No other company on Sila holds its registration, licence or name", "لا تحمل شركة أخرى في صلة سجلها أو رخصتها أو اسمها", "Ни у одной другой компании в Sila нет ее регистрации, свидетельства или наименования")));
   return out;
 }
 
@@ -174,8 +174,8 @@ function sanctionsLine(st: State, o: Org, v: Verification | undefined, now: numb
   const on = st.screening || !v ? screenedOn(st, o, now) : undefined;
   if (line?.ok === true || on) return pass("sanctions", SANCTIONS, on
     ? renderBi(msg("review.sanctionsLine.2", { lists: { text: on.lists }, at: { date: on.at } }))
-    : b("No match for the company or its people on the UN, EU, US and UK lists", "لا تطابق للشركة أو موظفيها في قوائم الأمم المتحدة والاتحاد الأوروبي والولايات المتحدة والمملكة المتحدة"));
-  return waiting("sanctions", SANCTIONS, b("Screening runs within minutes", "يجري الفحص خلال دقائق"));
+    : b("No match for the company or its people on the UN, EU, US and UK lists", "لا تطابق للشركة أو موظفيها في قوائم الأمم المتحدة والاتحاد الأوروبي والولايات المتحدة والمملكة المتحدة", "Нет совпадений компании или ее сотрудников со списками ООН, ЕС, США и Великобритании"));
+  return waiting("sanctions", SANCTIONS, b("Screening runs within minutes", "يجري الفحص خلال دقائق", "Проверка проводится в течение нескольких минут"));
 }
 
 const DD = b("Due diligence", "العناية الواجبة", "Комплексная проверка");
@@ -187,15 +187,15 @@ const DD = b("Due diligence", "العناية الواجبة", "Комплекс
 function diligenceLines(o: Org): ReviewCheck[] {
   if (!ddChecked(o)) return [];
   const dd = o.dd;
-  if (!dd) return [waiting("dd", DD, b("Runs within minutes", "تجري خلال دقائق"))];
+  if (!dd) return [waiting("dd", DD, b("Runs within minutes", "تجري خلال دقائق", "Проводится в течение нескольких минут"))];
   const label = (on: string) => (on === "country" ? b("Country", "البلد", "Страна") : on === "bank" ? KYB_NAME.bank : DD_NAME[on as keyof typeof DD_NAME]);
   const out: ReviewCheck[] = (riskOf(o)?.factors ?? []).filter((f) => f.on !== "lists" && f.on !== "papers").map((f, i) => issue(`dd-${f.on}-${i}`, label(f.on), f.risk, f.text));
   const failed = dd.checks.filter((c) => c.state === "failed");
   if (failed.length) {
-    const names = (l: "en" | "ar") => failed.map((c) => DD_NAME[c.key][l]).join(l === "ar" ? "، " : ", ");
-    out.push(waiting("dd-retry", DD, b(`${names("en")} couldn't be read; tried again shortly`, `تعذّرت قراءة ${names("ar")}، وتُعاد قريباً`)));
+    const names = (l: "en" | "ar" | "ru") => failed.map((c) => inLangOf(DD_NAME[c.key], l)).join(l === "ar" ? "، " : ", ");
+    out.push(waiting("dd-retry", DD, b(`${names("en")} couldn't be read; tried again shortly`, `تعذّرت قراءة ${names("ar")}، وتُعاد قريباً`, `${names("ru")}: не удалось прочитать; повторная попытка в ближайшее время`)));
   }
-  if (!out.length) out.push(pass("dd", DD, b("Nothing found on public office holders, the LEI register, ownership or the e-mail domain", "لا شيء في أصحاب المناصب العامة وسجل LEI والملكية ونطاق البريد")));
+  if (!out.length) out.push(pass("dd", DD, b("Nothing found on public office holders, the LEI register, ownership or the e-mail domain", "لا شيء في أصحاب المناصب العامة وسجل LEI والملكية ونطاق البريد", "Ничего не найдено по публичным должностным лицам, реестру LEI, собственности и почтовому домену")));
   return out;
 }
 

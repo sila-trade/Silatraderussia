@@ -1,4 +1,4 @@
-import { type Bi, arFem, listIn } from "../i18n";
+import { type Bi, arFem, listIn, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 import { APPROVED_BODIES } from "./agency";
 import { eblBill, originGroup } from "./catalog";
@@ -105,7 +105,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
     LC: v("have your bank issue it (the bank can upload it through its own link)", "اطلبوا من بنككم إصداره (ويمكن للبنك رفعه عبر رابطه الخاص)", "has its bank issue it", "يطلب من بنكه إصداره"),
   };
   // an approval is the agency's to issue: the file takes the one issued, nothing about the application
-  const agency = agencyOf(it) ?? b("the agency", "الجهة");
+  const agency = agencyOf(it) ?? b("the agency", "الجهة", "орган");
   // an eBL file's bill: issued here by the line, never fetched and uploaded (the supplier names the line, where it holds
   // the item); its holder surrenders it for the delivery order
   const eblHere = eblBill(s, it.type);
@@ -116,7 +116,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
   const submit = eblHere ? { you: "", youAr: "", they: "", theyAr: "" } : { you: " and submit it", youAr: " ثم قدّموا المستند", they: " and submits it", theyAr: " ثم يقدّم المستند" };
   const how = GETS[it.type] ?? (isApproval(it.type) ? v(`get it from ${agency.en}`, `احصلوا عليه من ${agency.ar}`, `gets it from ${agency.en}`, `يحصل عليه من ${agency.ar}`) : v("get it", "احصلوا عليه", "provides it", "يقدّمه"));
   // who uses it next, and for what
-  const declares = brokerIsMe ? b("You declare with it in the customs system", "تقدّمون البيان بموجبه في النظام الجمركي") : fragment(msg("sheetWords.sheetWords.1", { brokerName: { text: brokerName } }));
+  const declares = brokerIsMe ? b("You declare with it in the customs system", "تقدّمون البيان بموجبه في النظام الجمركي", "Вы декларируете с ним в таможенной системе") : fragment(msg("sheetWords.sheetWords.1", { brokerName: { text: brokerName } }));
   const agentIs = (s.agent && st.orgs[s.agent]?.short) || agentOf(st, s);
   const uses: Partial<Record<string, Bi>> = {
     // a sea waybill or a bill surrendered at origin is never handed in: the agent releases on the consignee's identity or
@@ -127,15 +127,15 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
       : brokerIsMe ? renderBi(msg("sheetWords.sheetWords.4", { doc: { docType: "DO" }, agentIs: { text: agentIs } })) : fragment(msg("sheetWords.sheetWords.5", { doc: { docType: "DO" }, brokerName: { text: brokerName }, agentIs: { text: agentIs } })),
     EBL: renderBi(msg("sheetWords.sheetWords.2", { doc: { docType: "DO" }, agentIs: { text: agentIs } })),
     DO: fragment(msg("sheetWords.sheetWords.7", { declares: { text: declares }, arrivalAt: { text: modeTerms(s.mode).arrivalAt } })),
-    CMR: b("Presented at the border post when the truck arrives", "يُقدَّم في المنفذ البري عند وصول الشاحنة"),
-    PRE: b("The truck clears the border without waiting", "تعبر الشاحنة المنفذ دون انتظار"),
-    LC: b("The bank examines the supplier's documents against it before paying", "يفحص البنك مستندات المورد مقابله قبل الدفع"),
+    CMR: b("Presented at the border post when the truck arrives", "يُقدَّم في المنفذ البري عند وصول الشاحنة", "Предъявляется в пункте пропуска при прибытии грузовика"),
+    PRE: b("The truck clears the border without waiting", "تعبر الشاحنة المنفذ دون انتظار", "Грузовик проходит границу без ожидания"),
+    LC: b("The bank examines the supplier's documents against it before paying", "يفحص البنك مستندات المورد مقابله قبل الدفع", "Банк проверяет документы поставщика на соответствие ему перед оплатой"),
     // (payment records are the sale's, not the declaration's: B4, 8 November, an MT103 read "the broker declares with it")
-    SETTLE: org === s.exporter ? b("You trace the payment with it, and ship once the money is in", "تتتبّعون الدفعة بموجبه، وتشحنون بعد وصول المبلغ")
+    SETTLE: org === s.exporter ? b("You trace the payment with it, and ship once the money is in", "تتتبّعون الدفعة بموجبه، وتشحنون بعد وصول المبلغ", "Вы отслеживаете по нему платеж и отгружаете после поступления денег")
       : fragment(msg("sheetWords.sheetWords.8", { sup: { text: sup } })),
-    PROFORMA: s.payment === "lc" ? b("The bank issues the credit against it", "يصدر البنك الاعتماد بموجبها")
+    PROFORMA: s.payment === "lc" ? b("The bank issues the credit against it", "يصدر البنك الاعتماد بموجبها", "Банк открывает аккредитив на его основании")
       : s.payment === "advance" ? fragment(msg("sheetWords.sheetWords.29", { isImporter: { key: isImporter ? "yes" : "no" }, impName0: { text: impName0 } }))
-      : b("The commercial invoice follows it when the goods ship", "تتبعها الفاتورة التجارية عند الشحن"),
+      : b("The commercial invoice follows it when the goods ship", "تتبعها الفاتورة التجارية عند الشحن", "Коммерческий инвойс следует за ним при отгрузке товаров"),
     KTIR: fragment(msg("sheetWords.sheetWords.9", { declares: { text: declares } })),
   };
   const use = uses[it.type] ?? declares;
@@ -150,51 +150,51 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
   // signed: the copy on the file is dated as the appointment was; one asked and not answered yet, as it was signed
   const signedOn = doc?.date ?? (mandate?.state === "active" || mandate?.state === "requested" ? mandate.signed?.at ?? mandate.from : undefined);
   const appointSteps: { text: Bi; when?: Bi; state: SheetStepState }[] = [
-    { text: isImporter ? b("You appoint the broker in Sila, once: it covers every shipment you give it", "تفوّضون المخلّص في صلة مرة واحدة، ويغطّي التفويض كل شحنة تسلّمونها له") : fragment(msg("sheetWords.sheetWords.10", { impName: { text: impName } })),
+    { text: isImporter ? b("You appoint the broker in Sila, once: it covers every shipment you give it", "تفوّضون المخلّص في صلة مرة واحدة، ويغطّي التفويض كل شحنة تسلّمونها له", "Вы назначаете таможенного представителя в Sila один раз: назначение охватывает каждую поставку, которую вы ему поручаете") : fragment(msg("sheetWords.sheetWords.10", { impName: { text: impName } })),
       when: signedOn ? day(signedOn) : undefined, state: signedOn ? "done" : appoint === "invited" ? "next" : "now" },
     // the broker accepts each shipment
-    ...(appoint === "in" ? [] : [{ text: named ? fragment(msg("sheetWords.sheetWords.11", { bName: { text: bName } })) : b("The broker accepts this shipment", "يقبل المخلّص هذه الشحنة"), state: appoint === "asked" ? "now" as const : "next" as const }]),
-    { text: named ? (brokerIsMe ? b("You declare with it in the customs system", "تقدّمون البيان بموجبه في النظام الجمركي") : fragment(msg("sheetWords.sheetWords.1", { brokerName: { text: bName } }))) : b("The broker declares with it in the customs system", "يقدّم المخلّص البيان بموجبه في النظام الجمركي"), state: isDeclared(s) ? "done" : "next" },
+    ...(appoint === "in" ? [] : [{ text: named ? fragment(msg("sheetWords.sheetWords.11", { bName: { text: bName } })) : b("The broker accepts this shipment", "يقبل المخلّص هذه الشحنة", "Таможенный представитель принимает эту поставку"), state: appoint === "asked" ? "now" as const : "next" as const }]),
+    { text: named ? (brokerIsMe ? b("You declare with it in the customs system", "تقدّمون البيان بموجبه في النظام الجمركي", "Вы декларируете с ним в таможенной системе") : fragment(msg("sheetWords.sheetWords.1", { brokerName: { text: bName } }))) : b("The broker declares with it in the customs system", "يقدّم المخلّص البيان بموجبه في النظام الجمركي", "Таможенный представитель декларирует с ним в таможенной системе"), state: isDeclared(s) ? "done" : "next" },
   ];
   const appointNow = appoint === "in" ? renderBi(msg("sheetWords.sheetWords.13", { signedOn: { text: day(signedOn) }, bName: { text: bName } }))
     : appoint === "asked" ? mandate?.state === "requested"
-      ? b(`Signed ${day(signedOn).en}. Waiting for ${bName.en} to accept it${isImporter ? ". You're told when it answers" : ""}.`, `وُقّع ${day(signedOn).ar}، وبانتظار قبول ${bName.ar}${isImporter ? "، ويصلكم ردّه" : ""}.`)
-      : b(`Waiting for ${bName.en} to accept this shipment${isImporter ? ". You're told when it answers" : ""}.`, `بانتظار قبول ${bName.ar} لهذه الشحنة${isImporter ? "، ويصلكم ردّه" : ""}.`)
+      ? b(`Signed ${day(signedOn).en}. Waiting for ${bName.en} to accept it${isImporter ? ". You're told when it answers" : ""}.`, `وُقّع ${day(signedOn).ar}، وبانتظار قبول ${bName.ar}${isImporter ? "، ويصلكم ردّه" : ""}.`, `Подписано ${ruOf(day(signedOn))}. Ожидается, что ${ruOf(bName)} примет его${isImporter ? ". Вы получите уведомление о его ответе" : ""}.`)
+      : b(`Waiting for ${bName.en} to accept this shipment${isImporter ? ". You're told when it answers" : ""}.`, `بانتظار قبول ${bName.ar} لهذه الشحنة${isImporter ? "، ويصلكم ردّه" : ""}.`, `Ожидается, что ${ruOf(bName)} примет эту поставку${isImporter ? ". Вы получите уведомление о его ответе" : ""}.`)
     : appoint === "sign" ? isImporter ? renderBi(msg("sheetWords.sheetWords.14", { bName: { text: bName, owns: true } }))
       : renderBi(msg("sheetWords.sheetWords.15", { impName: { text: impName }, bName: { text: bName, owns: true } }))
     : appoint === "invited" ? renderBi(msg("sheetWords.sheetWords.26", { isImporter: { key: isImporter ? "yes" : "no" }, bName: { text: bName } }))
-    : isImporter ? b("Your step: choose your broker. One you appointed takes it without a new signature; one new to you, you appoint in Sila as you choose it. There is nothing to upload.", "خطوتكم: اختاروا مخلّصكم. يتسلّمها مخلّص فوّضتموه دون توقيع جديد، ومخلّص جديد عليكم تفوّضونه في صلة عند اختياره، دون رفع أي مستند.")
+    : isImporter ? b("Your step: choose your broker. One you appointed takes it without a new signature; one new to you, you appoint in Sila as you choose it. There is nothing to upload.", "خطوتكم: اختاروا مخلّصكم. يتسلّمها مخلّص فوّضتموه دون توقيع جديد، ومخلّص جديد عليكم تفوّضونه في صلة عند اختياره، دون رفع أي مستند.", "Ваш шаг: выберите таможенного представителя. Назначенный вами принимает поставку без новой подписи; нового вы назначаете в Sila при выборе. Загружать ничего не нужно.")
       : renderBi(msg("sheetWords.sheetWords.16", { impName: { text: impName } }));
 
   // a document asked beyond the checklist is neither checked against the file nor declared with: Sila can't tell what it
   // is for (the owner, 9 November). It reaches whoever asked for it, who shares it where it is needed
   const asker = isAsk(it) ? (it.asker === org ? undefined : st.orgs[it.asker ?? ""]?.short ?? b("", "")) : null;
   const askedUse: Bi = asker ? fragment(msg("sheetWords.sheetWords.17", { asker: { text: asker } }))
-    : b("You receive it and share it where it is needed", "تتسلّمونه وتشاركونه حيث يلزم");
+    : b("You receive it and share it where it is needed", "تتسلّمونه وتشاركونه حيث يلزم", "Вы получаете его и пересылаете туда, где он нужен");
   const steps: { text: Bi; when?: Bi; state: SheetStepState }[] = appoint ? appointSteps : [
     {
-      text: it.fromPapers ? b("Attached from company papers", "أُرفقت من أوراق الشركة") : mine ? b(`You ${how.you.en}${submit.you}`, `${how.you.ar}${submit.youAr}`) : b(`${ownerName.en} ${how.they.en}${submit.they}`, `${ownerName.ar} ${how.they.ar}${submit.theyAr}`),
+      text: it.fromPapers ? b("Attached from company papers", "أُرفقت من أوراق الشركة", "Приложено из документов компании") : mine ? b(`You ${how.you.en}${submit.you}`, `${how.you.ar}${submit.youAr}`) : b(`${ownerName.en} ${how.they.en}${submit.they}`, `${ownerName.ar} ${how.they.ar}${submit.theyAr}`),
       when: doc ? day(doc.at) : later && after ? after : later && from ? fragment(msg("bank.collectionStepsWords.9", { owner: { text: day(from) } }))
         : dueOf(it) && isOverdue(it, now) ? fragment(msg("sheet.wasDue", { dueAt: { date: dueOf(it) } })) : dueOf(it) ? fragment(msg("sheetWords.sheetWords.19", { dueAt: { text: day(dueOf(it)) } })) : undefined,
       state: doc ? "done" : later ? "next" : "now",
     },
     {
-      text: sentBack(it) ? b(`Returned to ${mine ? "you" : ownerName.en} for correction`, `أُعيد ${mine ? "إليكم" : `إلى ${ownerName.ar}`} للتصحيح`) : asker !== null ? askedUse : b("Checked against the rest of the file", "يُفحص مقابل بقية الملف"),
+      text: sentBack(it) ? b(`Returned to ${mine ? "you" : ownerName.en} for correction`, `أُعيد ${mine ? "إليكم" : `إلى ${ownerName.ar}`} للتصحيح`, `Возвращено ${mine ? "вам" : `компании ${ruOf(ownerName)}`} на исправление`) : asker !== null ? askedUse : b("Checked against the rest of the file", "يُفحص مقابل بقية الملف", "Сверено с остальным досье"),
       state: rowChecked(it) ? "done" : awaitsConfirm(it) ? "now" : sentBack(it) ? "problem" : "next",
     },
     ...(asker !== null ? [] : [{ text: use, state: (isDeclared(s) ? "done" : "next") as SheetStepState }]),
   ];
 
   // the deadline, once the file's dates give it one
-  const by = dueOf(it) ? { en: ` by ${day(dueOf(it)).en}`, ar: ` بحلول ${day(dueOf(it)).ar}` } : { en: "", ar: "", ru: "" };
+  const by = dueOf(it) ? { en: ` by ${day(dueOf(it)).en}`, ar: ` بحلول ${day(dueOf(it)).ar}`, ru: ` до ${ruOf(day(dueOf(it)))}` } : { en: "", ar: "", ru: "" };
   const youDo = { en: `${how.you.en}${submit.you.replace(" here", "")}`, ar: `${how.you.ar}${submit.youAr.replace(" هنا", "")}` };
   // what happens now, for the person reading; closed, only when it came (or what's left to confirm)
   const fem = arFem(it.label.ar), sent = fem ? "أُرسلت" : "أُرسل";
   const nowText: Bi | undefined = appoint ? appointNow : !open
     // (the verb agrees with the document's Arabic name: «الفاتورة التجارية · أُرسلت»)
-    ? (awaitsConfirm(it) ? b(`Sent${doc ? ` ${day(doc.at).en}` : ""}. A field to confirm by the sender.`, `${sent}${doc ? ` ${day(doc.at).ar}` : ""}، وبانتظار تأكيد المرسل لحقل فيه.`) : doc ? (doc.version > 1 ? renderBi(msg("sheetWords.sheetWords.27", { fem: { key: fem ? "yes" : "no" }, at: { text: day(doc.at) } })) : b(`Sent ${day(doc.at).en}.`, `${sent} ${day(doc.at).ar}.`)) : undefined)
+    ? (awaitsConfirm(it) ? b(`Sent${doc ? ` ${day(doc.at).en}` : ""}. A field to confirm by the sender.`, `${sent}${doc ? ` ${day(doc.at).ar}` : ""}، وبانتظار تأكيد المرسل لحقل فيه.`, `Отправлено${doc ? ` ${ruOf(day(doc.at))}` : ""}. Есть поле, которое должен подтвердить отправитель.`) : doc ? (doc.version > 1 ? renderBi(msg("sheetWords.sheetWords.27", { fem: { key: fem ? "yes" : "no" }, at: { text: day(doc.at) } })) : b(`Sent ${day(doc.at).en}.`, `${sent} ${day(doc.at).ar}.`)) : undefined)
     : mine
-      ? sentBack(it) ? reusedHere(s, it) ? b("Returned to you: it is on another file. Send the one issued for this shipment.", "أُعيد إليكم لأنه في ملف آخر. أرسلوا المستند الصادر لهذه الشحنة.") : b("Returned to you. Send a corrected version.", "أُعيد إليكم. أرسلوا نسخة مصحّحة.")
+      ? sentBack(it) ? reusedHere(s, it) ? b("Returned to you: it is on another file. Send the one issued for this shipment.", "أُعيد إليكم لأنه في ملف آخر. أرسلوا المستند الصادر لهذه الشحنة.", "Возвращено вам: он есть в другом досье. Отправьте документ, выданный для этой поставки.") : b("Returned to you. Send a corrected version.", "أُعيد إليكم. أرسلوا نسخة مصحّحة.", "Возвращено вам. Отправьте исправленную версию.")
         : later && after ? renderBi(msg("sheetWords.sheetWords.20", { after: { text: after }, youDo: { text: youDo }, by: { text: by } }))
         : later ? b(`Your step, from ${from ? day(from).en : day(dueOf(it)).en}: ${youDo.en}.`, `خطوتكم، من ${from ? day(from).ar : day(dueOf(it)).ar}: ${youDo.ar}.`)
           : dueOf(it) && isOverdue(it, now) ? renderBi(msg("sheet.yourStepDue", { act: { text: youDo }, dueAt: { date: dueOf(it) } }))
@@ -205,7 +205,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
             : renderBi(msg("sheetWords.sheetWords.28", { ownerName: { text: ownerName }, dueAt: { text: day(dueOf(it)) }, dueAt2: { key: dueOf(it) ? "yes" : "no" } }));
   // the appointment's line to the importer: signed once it is, waiting on the broker's acceptance as much as after it
   // (a first-time run read "Yours to sign" over "Signed 7 Nov 2026. Waiting for … to accept it", 7 November)
-  const appointLine = appoint ? (open && appoint === "choose" ? b("Yours: choose the broker", "عليكم اختيار المخلّص") : open && appoint !== "asked" ? b("Yours to sign", "عليكم توقيعه") : b("Signed by you", "وقّعتموه")) : undefined;
+  const appointLine = appoint ? (open && appoint === "choose" ? b("Yours: choose the broker", "عليكم اختيار المخلّص", "Ваше: выбрать таможенного представителя") : open && appoint !== "asked" ? b("Yours to sign", "عليكم توقيعه", "Вам подписать") : b("Signed by you", "وقّعتموه", "Подписано вами")) : undefined;
   return {
     appoint, appointLine, later, steps, now: nowText,
     remind: renderBi(msg("sheetWords.sheetWords.24", { ownerName: { text: ownerName } })),
@@ -213,7 +213,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
     // in place of the one asked (the line abroad, by default, until its agent at the port is named: the broker had no
     // way to name it, 9 November)
     askAgent: it.type === "DO" && open && !docIn(it) && canAskForOrder(s, a)
-      ? it.owner === s.agent ? b("Ask another agent for it", "اطلبوه من وكيل آخر") : renderBi(msg("sheetWords.sheetWords.25", { agentName: { text: agentName } }))
+      ? it.owner === s.agent ? b("Ask another agent for it", "اطلبوه من وكيل آخر", "Запросить у другого агента") : renderBi(msg("sheetWords.sheetWords.25", { agentName: { text: agentName } }))
       : undefined,
   };
 }

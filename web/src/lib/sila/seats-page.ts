@@ -26,8 +26,8 @@ const seatCard = (x: SeatIn, current: string | null, invited: boolean) => {
     // what the company is, the post, and who the person is there (what the company is goes where its name says it
     // already: Sila's own seat is "Sila", D492)
     line: b([kind.en === x.orgName.en ? undefined : kind.en, post?.en, x.name.en].filter(Boolean).join(" · "), [kind.ar === x.orgName.ar ? undefined : kind.ar, post?.ar, x.name.ar].filter(Boolean).join(" · ")),
-    act: invited ? b("Accept the invitation and open", "قبول الدعوة والفتح") : b("Open", "فتح", "Открыть"),
-    failed: invited ? b("This invitation is no longer valid. Ask for a new one.", "لم تعد هذه الدعوة صالحة. اطلب دعوة جديدة.") : b("It didn't open. Try again.", "تعذّر الفتح. حاول مرة أخرى."),
+    act: invited ? b("Accept the invitation and open", "قبول الدعوة والفتح", "Принять приглашение и открыть") : b("Open", "فتح", "Открыть"),
+    failed: invited ? b("This invitation is no longer valid. Ask for a new one.", "لم تعد هذه الدعوة صالحة. اطلب دعوة جديدة.", "Это приглашение больше недействительно. Запросите новое.") : b("It didn't open. Try again.", "تعذّر الفتح. حاول مرة أخرى.", "Не удалось открыть. Попробуйте снова."),
   };
 };
 export type SeatCard = ReturnType<typeof seatCard>;
@@ -38,17 +38,17 @@ export function seatsPage(seats: SeatIn[], current: string | null, invitations: 
   const regulators = seats.filter(regulator);
   const fold = regulators.length > 0 && regulators.length < seats.length;
   return {
-    title: b("Choose where to work", "اختاروا الجهة"),
+    title: b("Choose where to work", "اختاروا الجهة", "Выберите, где работать"),
     companies: (fold ? seats.filter((x) => !regulator(x)) : seats).map((x) => seatCard(x, current, false)),
     regulators: fold ? {
       data: { here: regulators.some((x) => x.person === current) },
-      title: b("Regulators", "الجهات الرقابية"), count: regulators.length,
-      line: b("Customs and the government agencies", "الجمارك والجهات الحكومية"),
+      title: b("Regulators", "الجهات الرقابية", "Регуляторы"), count: regulators.length,
+      line: b("Customs and the government agencies", "الجمارك والجهات الحكومية", "Таможня и государственные органы"),
       cards: regulators.map((x) => seatCard(x, current, false)),
     } : undefined,
     // an account that works for no company yet, and has no invitation, registers one
-    none: !seats.length && !invitations.length ? b("Your account isn't part of a company yet. ", "حسابكم ليس مرتبطاً بأي شركة بعد. ") : undefined,
-    invitations: invitations.length ? { title: b("Invitations waiting for you", "دعوات بانتظاركم"), count: invitations.length, cards: invitations.map((x) => seatCard(x, current, true)) } : undefined,
+    none: !seats.length && !invitations.length ? b("Your account isn't part of a company yet. ", "حسابكم ليس مرتبطاً بأي شركة بعد. ", "Ваша учетная запись пока не входит в компанию. ") : undefined,
+    invitations: invitations.length ? { title: b("Invitations waiting for you", "دعوات بانتظاركم", "Ожидающие вас приглашения"), count: invitations.length, cards: invitations.map((x) => seatCard(x, current, true)) } : undefined,
   };
 }
 export type SeatsPage = ReturnType<typeof seatsPage>;

@@ -50,7 +50,7 @@ export function Explain({ title, body, className }: { title: Bi; body: Bi[]; cla
   return (
     <>
       <button ref={btnRef} type="button" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setOpen(!open); }} aria-expanded={open} aria-controls={id}
-        aria-label={lang === "ar" ? `ما هو: ${L(title)}` : `What is ${L(title)}?`}
+        aria-label={lang === "ar" ? `ما هو: ${L(title)}` : lang === "ru" ? `Что такое «${L(title)}»?` : `What is ${L(title)}?`}
         className={cx("inline-flex size-5 shrink-0 items-center justify-center rounded-full align-middle text-faint transition hover:text-fg focus-visible:text-fg", open && "text-fg", className)}>
         <CircleHelp className="size-[15px]" strokeWidth={1.8} />
       </button>

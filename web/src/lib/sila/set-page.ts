@@ -34,12 +34,12 @@ function atBankRows(st: State, s: Shipment, set: BankSet, org: string, a: Actor)
   if (setOriginalsSent(set)) out.push({ kind: "originals sent", heading: w.originalsSent!, meta: { who: st.orgs[s.exporter]?.short, ref: setOriginalsSent(set)!.ref || undefined, at: setOriginalsSent(set)!.at } });
   // (under eUCP the presentation in Sila is received at once: the paper, if sent beside it, is its own row)
   if (receivedOf(set)) out.push({ kind: "received", heading: w.received!, meta: { who: bank, ref: (!(eucp(st, s) && paperInOf(set)) && receivedOf(set)!.ref) || undefined, at: receivedOf(set)!.at } });
-  if (eucp(st, s) && paperInOf(set)) out.push({ kind: "received", heading: b("Paper originals received", "استُلمت الأصول الورقية"), meta: { who: bank, ref: paperInOf(set)!.ref || undefined, at: paperInOf(set)!.at } });
-  if (shortOf(set)) out.push({ kind: "short", heading: b("Advised: not as the collection instruction lists them", "أُبلغ: ليست كما تذكرها تعليمات التحصيل"), meta: { who: bank, at: shortOf(set)!.at },
+  if (eucp(st, s) && paperInOf(set)) out.push({ kind: "received", heading: b("Paper originals received", "استُلمت الأصول الورقية", "Бумажные оригиналы получены"), meta: { who: bank, ref: paperInOf(set)!.ref || undefined, at: paperInOf(set)!.at } });
+  if (shortOf(set)) out.push({ kind: "short", heading: b("Advised: not as the collection instruction lists them", "أُبلغ: ليست كما تذكرها تعليمات التحصيل", "Уведомлено: не соответствуют перечню в инкассовом поручении"), meta: { who: bank, at: shortOf(set)!.at },
     more: [shortList(st, s, set),
       // (each a finished line as every other lays it out, who · reference · day: never a time where the rest give a day)
       shortSent(set) && lineOf({ status: w.shortSent!, ref: shortSent(set)!.ref || undefined, at: shortSent(set)!.at }),
-      shortIn(set) && lineOf({ status: b("Received", "استُلمت"), ref: shortIn(set)!.ref || undefined, at: shortIn(set)!.at })].filter((t): t is Bi => !!t) });
+      shortIn(set) && lineOf({ status: b("Received", "استُلمت", "Получено"), ref: shortIn(set)!.ref || undefined, at: shortIn(set)!.at })].filter((t): t is Bi => !!t) });
   const adv = m.seesAdvice ? adviceWords(st, s, set) : undefined;
   const adviceRow = (): Row => ({ kind: "advice", heading: adv!.title, line: adv!.asks, meta: { ref: adviceOf(set)!.ref || undefined, at: adviceOf(set)!.at } });
   const waiverRow = (): Row => ({ kind: "waiver", heading: w.waiver!, meta: { who: person(waiverOf(set)!.by), at: waiverOf(set)!.at } });
@@ -81,7 +81,7 @@ export function bankSetPage(st: State, s: Shipment, set: BankSet, org: string, a
     ...(terms ? [{ kind: "terms", heading: b("Collection instruction", "تعليمات التحصيل", "Инкассовое поручение"), line: terms }] : [])];
   const blocks: PageBlock[] = [
     { id: "the set's heading", shown: true, title: page.words.title, line: page.words.sub, act: true },
-    { id: "at the bank", shown: !!m, title: b("At the bank", "لدى البنك"), line: w?.sub, rows: rows.length ? rows : undefined,
+    { id: "at the bank", shown: !!m, title: b("At the bank", "لدى البنك", "В банке"), line: w?.sub, rows: rows.length ? rows : undefined,
       text: m?.toEndorse ? [w!.toEndorse] : undefined,
       act: m && (m.present || m.acts.length || m.sendAdvice || m.sendOriginals || m.receiveOriginals || m.instruct || m.waiver || m.presentation) ? true : undefined,
       // (the forms it carries that a step's link names: the bank's request, the originals sent; bank-acts.tsx SetAtBank)
@@ -89,7 +89,7 @@ export function bankSetPage(st: State, s: Shipment, set: BankSet, org: string, a
     // Sila's own pre-check is for the seller making the set: the bank examines the documents itself, and the set's PDF
     // carries the documents alone
     { id: "against the terms", shown: set.terms.length > 0 && set.org === org,
-      title: k ? b("Against the credit's terms", "مقابل شروط الاعتماد") : b("Checks", "الفحوصات", "Проверки"),
+      title: k ? b("Against the credit's terms", "مقابل شروط الاعتماد", "По условиям аккредитива") : b("Checks", "الفحوصات", "Проверки"),
       rows: set.terms.map((r) => ({ kind: r.ok === null ? "not checked" : r.ok ? "agrees" : "differs", heading: r.label, line: r.detail })) },
     // the set as printed: its cover (the case, the parties, the documents with their fingerprints, the reference to verify)
     // and every document in it, the record itself
@@ -110,14 +110,14 @@ export function setMakerPage(st: State, s: Shipment, org: string): PageBlock[] {
   const own = org === s.exporter && s.sellerBank ? st.orgs[s.sellerBank] : undefined;
   const blocks: PageBlock[] = [
     { id: "the heading", shown: true, title: b("Document set for the bank", "مجموعة مستندات للبنك", "Комплект документов для банка"), act: true,
-      line: lc ? b("Pick the documents to present under the credit. Sila puts them in one PDF with a schedule and a reference the bank can verify.", "اختاروا المستندات لتقديمها بموجب الاعتماد. تضعها صلة في ملف PDF واحد مع بيان بها ومرجع يتحقق منه البنك.")
-        : b("Pick the documents to send for collection. Sila puts them in one PDF with a schedule and a reference the bank can verify.", "اختاروا المستندات لإرسالها للتحصيل. تضعها صلة في ملف PDF واحد مع بيان بها ومرجع يتحقق منه البنك.") },
+      line: lc ? b("Pick the documents to present under the credit. Sila puts them in one PDF with a schedule and a reference the bank can verify.", "اختاروا المستندات لتقديمها بموجب الاعتماد. تضعها صلة في ملف PDF واحد مع بيان بها ومرجع يتحقق منه البنك.", "Выберите документы для представления по аккредитиву. Sila объединит их в один PDF с описью и номером, который банк может проверить.")
+        : b("Pick the documents to send for collection. Sila puts them in one PDF with a schedule and a reference the bank can verify.", "اختاروا المستندات لإرسالها للتحصيل. تضعها صلة في ملف PDF واحد مع بيان بها ومرجع يتحقق منه البنك.", "Выберите документы для направления на инкассо. Sila объединит их в один PDF с описью и номером, который банк может проверить.") },
     { id: "the documents", shown: true, title: b("Documents", "المستندات", "Документы"), act: true,
       rows: [...docs.map((d) => {
         const called = calls.some((t) => answersCall(t, d.type)) && (k?.calls || !lc);
         return { kind: "to pick", key: d.id, heading: withVersion(docAs(s, d), d.version),
           meta: { ref: d.number, who: st.orgs[d.submittedBy]?.short, at: d.date },
-          more: called ? [k?.calls ? calledForBy(k.ref ?? "") : b("Usually listed", "يُذكر عادة")] : undefined };
+          more: called ? [k?.calls ? calledForBy(k.ref ?? "") : b("Usually listed", "يُذكر عادة", "Обычно указывается")] : undefined };
       }), ...notIn(st, s, docs.map((d) => d.id)).map((t) => ({ kind: "not to pick", key: t, heading: docOn(s, t), line: notToPick(st, s, t) }))] },
     { id: "the bank", shown: true, title: k ? DOC.LC.name : b("The bank", "البنك", "Банк"), act: true,
       rows: [
@@ -128,10 +128,10 @@ export function setMakerPage(st: State, s: Shipment, org: string): PageBlock[] {
         ...(k?.availableWith ? [{ kind: "fact", heading: b("Available with", "متاح لدى", "Исполняется в"), line: b(k.availableWith, k.availableWith) }] : []),
         ...(s.bank && org === s.exporter ? [{ kind: "fact", heading: toBankLabel(s), line: st.orgs[s.bank]?.short }] : []),
         // the seller's own bank, if it presents through one, is asked once, when it presents the set
-        ...(own ? [{ kind: "fact", heading: b("Through your bank", "عبر بنككم"), line: own.short }] : []),
+        ...(own ? [{ kind: "fact", heading: b("Through your bank", "عبر بنككم", "Через ваш банк"), line: own.short }] : []),
       ].filter((r) => !!r.line),
-      text: [org === s.exporter && s.bank ? b("The set keeps each document at the version picked. You present it from the next page.", "تحتفظ المجموعة بكل مستند بالإصدار المختار، وتقدّمونها من الصفحة التالية.")
-        : b("The set keeps each document at the version picked. It is recorded in the file's history.", "تحتفظ المجموعة بكل مستند بالإصدار المختار، وتُسجَّل في سجل الملف.")] },
+      text: [org === s.exporter && s.bank ? b("The set keeps each document at the version picked. You present it from the next page.", "تحتفظ المجموعة بكل مستند بالإصدار المختار، وتقدّمونها من الصفحة التالية.", "Комплект сохраняет каждый документ в выбранной версии. Вы представляете его на следующей странице.")
+        : b("The set keeps each document at the version picked. It is recorded in the file's history.", "تحتفظ المجموعة بكل مستند بالإصدار المختار، وتُسجَّل في سجل الملف.", "Комплект сохраняет каждый документ в выбранной версии. Он записывается в истории досье.")] },
   ];
   return onePage(blocks, pageNames(st, s), pageThings(s));
 }
