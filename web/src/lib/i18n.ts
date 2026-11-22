@@ -168,7 +168,7 @@ export function tr(lang: Lang, key: DictKey): string {
   return inLangOf(DICT[key], lang);
 }
 
-/** An English possessive: "Gulf Maritime Agencies'" but "Al-Mirqab's". */
+/** An English possessive: "Nevsky Shipping Agency'" but "Al-Mirqab's". */
 export const owns = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 
 /** A name inside an English sentence: "Regulated products (KUCAS)" → "regulated products (KUCAS)", acronyms kept. */

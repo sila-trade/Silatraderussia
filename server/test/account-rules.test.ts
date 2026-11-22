@@ -49,7 +49,7 @@ describe("Sila deleting someone's account at their request", () => {
   it("ends the seat on the same terms, with the reason on Sila's log", () => {
     COMMANDS.deleteAccountOf(st, as("sila", "p-mariam"), "p-yousef", "Asked by e-mail");
     expect(st.people["p-yousef"]).toMatchObject({ email: "" });
-    expect(st.audit.some((x) => /^Deleted Yousef.* account at .*: Asked by e-mail$/.test(x.what.en))).toBe(true);
+    expect(st.audit.some((x) => /^Deleted Dmitry.* account at .*: Asked by e-mail$/.test(x.what.en))).toBe(true);
     expect(refusal(() => COMMANDS.deleteAccountOf(st, as("sila", "p-mariam"), "p-fatima", "Asked by e-mail"))).toBe("close_company_first");
   });
 

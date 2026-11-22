@@ -74,7 +74,7 @@ describe("financing by the importer's bank", () => {
   it("an import loan against a trust receipt: asked, granted under the bank's reference, the documents released against it", () => {
     financed("trust_receipt");
     expect(file().financing).toMatchObject({ kind: "trust_receipt", by: "p-kap" });
-    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Decide Kuwait Auto Parts' financing" });
+    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Decide Avtodetal Import's financing" });
     COMMANDS.answerFinancing(st, bank, FILE, true, "QB-TR-2610", "2027-01-29");
     expect(file().financing?.answer).toMatchObject({ granted: true, ref: "QB-TR-2610", recordedBy: "qibla" });
     expect(st.notices.some((n) => n.org === "kap" && /grants the financing/.test(n.title.en))).toBe(true);
@@ -87,13 +87,13 @@ describe("financing by the importer's bank", () => {
     expect(heard()).toMatch(/It sends you its trust receipt, and releases the documents to you once you have signed it\./);
     expect(heard()).not.toMatch(/request for payment|settle/);
     // signed: the bank releases the documents against it, with no funds to wait for
-    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Release the documents to Kuwait Auto Parts" });
+    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Release the documents to Avtodetal Import" });
     expect(planOf("qibla")?.body).toMatch(/marked your trust receipt signed on .*against the trust receipt/);
     expect(planOf("qibla")?.body).not.toMatch(/funds|paid/);
     // the bank holds the documents until it releases them against the trust receipt, not until it is repaid (B6, 8 Nov)
-    expect(heldBy(st, file(), "qibla").en).toBe("Held by Qibla Bank until it releases the documents to Kuwait Auto Parts");
+    expect(heldBy(st, file(), "qibla").en).toBe("Held by Severny Kapital Bank until it releases the documents to Avtodetal Import");
     // the importer's step reads what it marked: the trust receipt signed, never a payment (B6, 8 Nov)
-    expect(paymentStepWords(st, file(), "kap", AT)?.text?.en).toMatch(/^You marked its trust receipt signed on .*\. Qibla Bank releases the documents against it$/);
+    expect(paymentStepWords(st, file(), "kap", AT)?.text?.en).toMatch(/^You marked its trust receipt signed on .*\. Severny Kapital Bank releases the documents against it$/);
     expect(paymentStepWords(st, file(), "kap", AT)?.text?.ar).toMatch(/^علّمتم إيصال الأمانة موقّعاً في /);
     COMMANDS.recordBankAct(st, bank, FILE, set, "released", "QB-REL-1");
     expect(file().bankSettled).toBeTruthy();
@@ -103,7 +103,7 @@ describe("financing by the importer's bank", () => {
     financed("murabaha");
     COMMANDS.answerFinancing(st, bank, FILE, true, "QB-MRB-77", "2027-03-31");
     const set = takenUp();
-    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Sell the goods to Kuwait Auto Parts under Murabaha" });
+    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Sell the goods to Avtodetal Import under Murabaha" });
     expect(code(() => COMMANDS.recordBankAct(st, bank, FILE, set, "released", "QB-REL-1"))).toBe("sale_first");
     COMMANDS.recordMurabahaSale(st, bank, FILE, "QB-MRB-77-S");
     expect(file().financing?.sold).toMatchObject({ ref: "QB-MRB-77-S", recordedBy: "qibla" });
@@ -173,14 +173,14 @@ describe("financing by the importer's bank", () => {
     // the goods arrive first: the importer records the bank's guarantee, taking delivery as the bank's agent
     setEnv({ now: () => Date.parse("2026-10-08T09:00:00.000Z") });
     COMMANDS.recordGuarantee(st, imp, FILE, "QB-SG-83");
-    expect(file().events.at(-1)?.action.en).toMatch(/takes delivery as Qibla Bank's agent: the goods are the bank's until it sells them/);
+    expect(file().events.at(-1)?.action.en).toMatch(/takes delivery as Severny Kapital Bank's agent: the goods are the bank's until it sells them/);
     // the delivery order issued against it: the goods are collected, held by the bank through its agent
     FORM.submitDocument(st, { org: "bahar", person: "p-ali" }, FILE, itemOf("DO").key, { name: "DO-83.pdf", size: 1000 }, "member", undefined, { number: "DO-83" });
     expect(file().guarantee?.delivered).toBeTruthy();
-    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Sell the goods to Kuwait Auto Parts under Murabaha" });
+    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Sell the goods to Avtodetal Import under Murabaha" });
     expect(planOf("qibla")?.body).toMatch(/took delivery against your shipping guarantee \(QB-SG-83\) as your agent/);
     // and the importer, going on with what it does next, is told the goods are the bank's until it sells them
-    expect(planOf("kap").body).toMatch(/The goods are Qibla Bank's until it sells them to you under its Murabaha: don't use or sell them before\.$/);
+    expect(planOf("kap").body).toMatch(/The goods are Severny Kapital Bank's until it sells them to you under its Murabaha: don't use or sell them before\.$/);
     COMMANDS.recordMurabahaSale(st, bank, FILE, "QB-MRB-83-S");
     expect(file().financing?.sold?.ref).toBe("QB-MRB-83-S");
   });
@@ -192,7 +192,7 @@ describe("financing by the importer's bank", () => {
     COMMANDS.presentBankSet(st, seller, FILE, set, "");
     COMMANDS.receiveOriginals(st, bank, FILE, set, "QB-IN-82");
     COMMANDS.recordBankAct(st, bank, FILE, set, "complying", "QB-EX-82");
-    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Send Kuwait Auto Parts your Murabaha contract" });
+    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Send Avtodetal Import your Murabaha contract" });
     expect(planOf("qibla")?.body).toMatch(/agrees it with you here, then you record the sale and release the documents/);
     // and the document is named so wherever it shows (the file's documents, the public verification)
     expect(docOn(file(), "BANKADV")).toEqual({ en: "Murabaha contract", ar: "عقد المرابحة" });
@@ -245,13 +245,13 @@ describe("financing by the importer's bank", () => {
     financed("trust_receipt");
     COMMANDS.answerFinancing(st, bank, FILE, false, "QB-FIN-0877", undefined, "No import loan on this facility.");
     // the reference the bank gave is on the history, the importer's notice and the card, as a declined credit's is
-    expect(file().events.at(-1)?.action.en).toBe("Qibla Bank declined an import loan against a trust receipt (QB-FIN-0877): No import loan on this facility.");
+    expect(file().events.at(-1)?.action.en).toBe("Severny Kapital Bank declined an import loan against a trust receipt (QB-FIN-0877): No import loan on this facility.");
     expect(st.notices.find((n) => n.org === "kap" && /declines the financing/.test(n.title.en))?.body.en).toBe("Reference QB-FIN-0877: No import loan on this facility. You settle with the bank yourselves.");
-    expect(financingWords(st, file(), "kap").where?.en).toBe("Declined by Qibla Bank (QB-FIN-0877): No import loan on this facility.");
+    expect(financingWords(st, file(), "kap").where?.en).toBe("Declined by Severny Kapital Bank (QB-FIN-0877): No import loan on this facility.");
     // said to the bank, its own decision is its own
     expect(financingWords(st, file(), "qibla").where?.en).toBe("You declined it (QB-FIN-0877): No import loan on this facility.");
     // the file's key fact says where it stands, not only what was asked
-    expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan against a trust receipt · declined by Qibla Bank");
+    expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan against a trust receipt · declined by Severny Kapital Bank");
     // the credit Qibla issued binds it (UCP 600 Art. 7(b)): no other bank is offered, and naming one says why
     expect(anotherBankFor(st, file(), imp)).toBeUndefined();
     st.orgs.burgan = { ...st.orgs.qibla, id: "burgan", email: "tf@burgan.com", name: { en: "Burgan Bank K.S.C.", ar: "بنك برقان" }, short: { en: "Burgan Bank", ar: "بنك برقان" } };
@@ -268,7 +268,7 @@ describe("financing by the importer's bank", () => {
     financed("trust_receipt");
     expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan against a trust receipt");
     COMMANDS.answerFinancing(st, bank, FILE, true, "QB-TR-2610", "2027-01-29");
-    expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan against a trust receipt · granted by Qibla Bank (QB-TR-2610)");
+    expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan against a trust receipt · granted by Severny Kapital Bank (QB-TR-2610)");
     expect(financingWords(st, file(), "qibla").where?.en).toBe("You granted it, reference QB-TR-2610, repaid by 29 Jan 2027.");
   });
 
@@ -285,7 +285,7 @@ describe("financing by the importer's bank", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TH", post: "spb", exporter: "siam", currency: "USD", incoterm: "FOB Bangkok",
       codes: ["940542000000"], share: false, billKind: "paper", payment: "cad", collection: "dp", financing: "murabaha" } as NewShipment) as string;
     COMMANDS.nameBank(st, imp, id, "qibla");
-    expect(planOf("qibla", id)).toMatchObject({ tone: "do", title: "Decide Kuwait Auto Parts' financing" });
+    expect(planOf("qibla", id)).toMatchObject({ tone: "do", title: "Decide Avtodetal Import's financing" });
     const desk = { org: "qibla", person: Object.values(st.people).find((p) => p.org === "qibla")!.id };
     COMMANDS.answerFinancing(st, desk, id, true, "QB-MRB-C", "2027-05-01");
     expect(planOf("qibla", id)).toMatchObject({ tone: "do", title: "Handle the collection, or decline it" });
@@ -307,20 +307,20 @@ describe("financing by the importer's bank", () => {
     expect(st.notices.some((n) => n.org === "kap" && /buys the goods on .* documents: agree its Murabaha sale/.test(n.title.en))).toBe(true);
     // the importer pays nothing now: its step is the bank's sale to agree, said once (R5 by hand on Test, 4 November)
     const p = planOf("kap");
-    expect(p).toMatchObject({ tone: "do", title: "Agree Qibla Bank's Murabaha sale" });
+    expect(p).toMatchObject({ tone: "do", title: "Agree Severny Kapital Bank's Murabaha sale" });
     expect(p?.body).not.toMatch(/\bPay\b|pay Qibla/);
     // (the title names the bank: its line says "the bank's Murabaha", once; D570)
     expect(p?.body.match(/Under the bank's Murabaha/g)).toHaveLength(1);
     // (in the order the acts come: agree, mark it agreed, then the bank releases; manual run 19)
     expect(p?.body).toMatch(/payable by 31 Mar 2027\. Agree the sale with the bank, then mark it agreed on the contract, and it releases the documents\.$/);
     COMMANDS.honourCollection(st, imp, FILE, set, undefined, "MRB-AGREED");
-    expect(planOf("kap")).toMatchObject({ tone: "wait", title: "Qibla Bank releases the documents to you" });
+    expect(planOf("kap")).toMatchObject({ tone: "wait", title: "Severny Kapital Bank releases the documents to you" });
     expect(planOf("kap")?.body).toMatch(/^You marked its Murabaha sale agreed on .*\. The bank records its sale to you, then releases the documents\.$/);
     // sold and released, the bank pays the seller for the goods it bought: the importer paid nothing
     COMMANDS.recordMurabahaSale(st, bank, FILE, "QB-MRB-90-S");
     COMMANDS.recordBankAct(st, bank, FILE, set, "released", "QB-REL-90");
     expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Remit the proceeds to Siam Tyre Industry" });
-    expect(planOf("qibla")?.body).toMatch(/^You bought the goods on the seller's documents and sold them to Kuwait Auto Parts under Murabaha \(QB-REL-90\)\. Remit the proceeds/);
+    expect(planOf("qibla")?.body).toMatch(/^You bought the goods on the seller's documents and sold them to Avtodetal Import under Murabaha \(QB-REL-90\)\. Remit the proceeds/);
   });
 
   it("under a collection, the seller with its documents in waits on the bank taking the collection on", () => {
@@ -329,7 +329,7 @@ describe("financing by the importer's bank", () => {
     // (what Sila read with low confidence, confirmed)
     for (const r of st.reviews) if (r.shipment === FILE) r.state = "done" as never;
     COMMANDS.setCollectionTerms(st, seller, FILE, { account: "TH12 3456", charges: "drawee", protest: true, onUnpaid: "hold", tenor: { days: 30, from: "bl" } });
-    expect(planOf("siam")?.body).toMatch(/^Your documents are in\. They go to Qibla Bank for collection once it agrees to handle it, and it presents them to Kuwait Auto Parts for acceptance of your draft\.$/);
+    expect(planOf("siam")?.body).toMatch(/^Your documents are in\. They go to Severny Kapital Bank for collection once it agrees to handle it, and it presents them to Avtodetal Import for acceptance of your draft\.$/);
   });
 
   it("under a collection with no bank named yet, the seller's documents wait on the bank the importer names, never 'the importer takes it from here' (B2)", () => {
@@ -339,7 +339,7 @@ describe("financing by the importer's bank", () => {
     // the bill is in: its originals go through the bank, never by courier to the buyer before one is named
     expect(itemOf("BL").doc).toBeTruthy();
     expect(originalsOwed(st, file(), "siam")).toBeUndefined();
-    expect(planOf("siam")?.body).toBe("Your documents are in. They go for collection, with your collection instruction, to the bank Kuwait Auto Parts names, once it agrees to handle it. It presents them to Kuwait Auto Parts for acceptance of your draft.");
+    expect(planOf("siam")?.body).toBe("Your documents are in. They go for collection, with your collection instruction, to the bank Avtodetal Import names, once it agrees to handle it. It presents them to Avtodetal Import for acceptance of your draft.");
     // and the importer's lead names the act it does at the bank: under D/A it accepts the draft, it doesn't "settle"
     expect(planOf("kap")?.title).toBe("Accept the draft at your bank to receive the documents");
   });

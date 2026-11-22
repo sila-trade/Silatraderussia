@@ -44,7 +44,7 @@ export const A_REGISTER_UI = {
   checkYourEMail: b("Check your e-mail", "تحققوا من بريدكم", "Проверьте почту"),
   commercialRegistrationNumber: b("Commercial registration number", "رقم السجل التجاري", "Номер государственной регистрации"),
   companyEMail: b("Company e-mail", "بريد الشركة", "Адрес электронной почты компании"),
-  customsBrokerLicenceGeneralAdministration: b("Customs broker licence (General Administration of Customs)", "رخصة التخليص الجمركي (الإدارة العامة للجمارك)", "Лицензия таможенного брокера (Главное таможенное управление)"),
+  customsBrokerLicenceGeneralAdministration: b("Customs broker licence (General Administration of Customs)", "رخصة التخليص الجمركي (Federal Customs Service of Russia)", "Лицензия таможенного брокера (Главное таможенное управление)"),
   customsBrokerLicenceNumber: b("Customs broker licence number", "رقم رخصة التخليص الجمركي", "Номер лицензии таможенного брокера"),
   customsBrokerage: b("Customs brokerage", "مكتب تخليص جمركي", "Таможенный представитель"),
   customsCodeFromRegisteringWith: b("Customs code, from registering with Kuwait Customs", "الكود الجمركي، من التسجيل لدى الجمارك", "Таможенный код, полученный при регистрации в таможне Кувейта"),

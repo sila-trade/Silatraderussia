@@ -118,7 +118,7 @@ describe("goods consigned to the bank", () => {
     expect(file().bankHold?.released?.ref).toBe("QB-REL-77");
     expect(flags(submitBlockers(st, file(), broker, itemOf("DO"))).map((f) => f.code)).not.toContain("bank_release");
     // worded as the bank releases by the bill's form: by sea it endorses the bill of lading to the importer
-    expect(file().events.some((e) => /^Qibla Bank (endorsed the bill of lading to|gave its release to|released the goods to) /.test(e.action.en))).toBe(true);
+    expect(file().events.some((e) => /^Severny Kapital Bank (endorsed the bill of lading to|gave its release to|released the goods to) /.test(e.action.en))).toBe(true);
     expect(() => COMMANDS.releaseGoods(st, bank, FILE, "QB-REL-78")).toThrow(/once/);
   });
 
@@ -129,7 +129,7 @@ describe("goods consigned to the bank", () => {
     COMMANDS.askForOrder(st, imp, FILE, { name: "Harbour Line Agencies", email: "do@harbour-agencies.example", country: "KW" });
     // (an agent not on Sila hears it by its link's e-mail)
     const told = st.mails.filter((m) => m.to === file().agent && m.body).at(-1)!;
-    expect(told.body!.en).toMatch(/^The goods are in: issue the delivery order into this file on the release of Qibla Bank, the consignee, once its charges are paid/);
+    expect(told.body!.en).toMatch(/^The goods are in: issue the delivery order into this file on the release of Severny Kapital Bank, the consignee, once its charges are paid/);
     expect(told.body!.ar).toMatch(/بعد إفراج/);
   });
   it("by a paper bill to its order, are released by the bank's endorsement only once it holds the originals presented to it", () => {
@@ -185,7 +185,7 @@ describe("a refusal", () => {
     expect(itemOf("INV").reason?.en).toMatch(/Invoice exceeds the credit amount/);
     // the seller works from its link: it hears by e-mail, with the bank's words
     const told = [...st.mails, ...st.notices.map((n) => ({ to: n.org, subject: n.title }))];
-    expect(told.some((m) => m.to === "siam" && /Qibla Bank refused the documents/.test(m.subject.en))).toBe(true);
+    expect(told.some((m) => m.to === "siam" && /Severny Kapital Bank refused the documents/.test(m.subject.en))).toBe(true);
     // the seller corrects it and presents again
     FORM.submitDocument(st, seller, FILE, itemOf("INV").key, pdf("INV-2"), "link", undefined, { number: "INV-0415-2" });
     expect(itemOf("INV").state).not.toBe("needs_correction");

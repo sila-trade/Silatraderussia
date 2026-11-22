@@ -16,8 +16,8 @@ describe("company legal forms", () => {
 
   it("the same company with its form or without, in every reader of names", () => {
     expect(sameCompany(org("Maison Lumière Cosmétiques"), "MAISON LUMIÈRE COSMÉTIQUES S.A.S.")).toBe(true);
-    expect(sameCompany(org("Gulf Horizon Trading"), "Gulf Horizon Trading Co. W.L.L.")).toBe(true);
-    expect(sameCompany(org("Gulf Horizon Trading"), "Gulf Horizon Shipping")).toBe(false);
+    expect(sameCompany(org("Gorizont Trade"), "Gorizont Trade LLC")).toBe(true);
+    expect(sameCompany(org("Gorizont Trade"), "Gulf Horizon Shipping")).toBe(false);
     expect(nameKey("Maison Lumière Cosmétiques SAS")).toBe(nameKey("Maison Lumière Cosmétiques"));
     expect(nameWords("Nordic Line A/S")).toEqual(["nordic", "line"]);
     // (screening sets the same forms aside, from the same list)

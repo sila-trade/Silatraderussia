@@ -85,7 +85,7 @@ describe("eBLs between platforms (DCSA PINT 3.0)", () => {
   const td = structuredClone(example) as Record<string, any>;
   const tdSum = checksum(td);
   const party = (name: string, platform: string, code: string, provider = platform) => ({ partyName: name, eblPlatform: platform, identifyingCodes: [{ codeListProvider: provider, partyCode: code }] });
-  const shipper = party("DCSA CTK", WAVE, "ctk"), gulf = party("Gulf Horizon Trading Co. W.L.L.", PLATFORM, "gulf"), waveBank = party("Wave Trade Bank", WAVE, "wtb");
+  const shipper = party("DCSA CTK", WAVE, "ctk"), gulf = party("Gorizont Trade LLC", PLATFORM, "gulf"), waveBank = party("Wave Trade Bank", WAVE, "wtb");
   const at = "2026-09-30T08:00:00.000Z";
   let e1: string, e2: string;
 
@@ -149,7 +149,7 @@ describe("eBLs between platforms (DCSA PINT 3.0)", () => {
   it("names its companies to a platform that asks before sending", async () => {
     const r = await call("POST", "/receiver-validation", { codeListProvider: PLATFORM, partyCode: "gulf" });
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toEqual({ partyName: "Gulf Horizon Trading Co. W.L.L." });
+    expect(r.json()).toEqual({ partyName: "Gorizont Trade LLC" });
     expect((await call("POST", "/receiver-validation", { codeListProvider: PLATFORM, partyCode: "nobody" })).statusCode).toBe(404);
   });
 

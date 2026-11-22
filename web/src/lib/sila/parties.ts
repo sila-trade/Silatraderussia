@@ -113,7 +113,7 @@ export const namedAs = (o: Pick<Org, "name" | "short"> | undefined, name?: strin
   const plain = (x?: string) => (x ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   return !!o && !!plain(name) && [o.name.en, o.short.en, o.name.ar, o.short.ar].some((x) => plain(x) === plain(name));
 };
-/** The same company, its legal form aside too ("Gulf Horizon Trading Co. W.L.L." for Gulf Horizon Trading): how a bank
+/** The same company, its legal form aside too ("Gorizont Trade LLC" for Gorizont Trade): how a bank
  * reads a party's name on a document (ISBP: a name need not mirror the credit, nor conflict with it). */
 export const sameCompany = (o: Pick<Org, "name" | "short"> | undefined, name?: string) => {
   const core = (x?: string) => nameWords(x ?? "").filter((w) => w !== "the").join(" ");

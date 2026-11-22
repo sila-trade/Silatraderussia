@@ -13,6 +13,7 @@ import type { DocType, Line, Org, Shipment, State } from "./types";
 import { modeTerms } from "./mode-words";
 
 import { ruOf } from "../i18n";
+import { HOME } from "./home";
 // Proof of conformity: for each kind of regulated goods on a file, the rule Kuwait applies, the proof it accepts in
 // place of testing again, what of it is on the file and what is missing. Testing is the exception: Kuwait accepts the
 // international schemes it recognises, and the agency tests where the proof is missing, or by its own risk system.
@@ -253,7 +254,7 @@ export function testsOwed(st: State, s: Shipment): Bi[] {
   const out: Bi[] = [];
   for (const [id, numbers] of Object.entries(DESKS)) {
     const body = id as BodyId, who = bodyShort(body);
-    const o = { id, kind: "agency", name: bodyName(body), short: who, agencies: numbers, country: "KW", city: { en: "", ar: "", ru: "" } } as unknown as Org;
+    const o = { id, kind: "agency", name: bodyName(body), short: who, agencies: numbers, country: HOME.country, city: { en: "", ar: "", ru: "" } } as unknown as Org;
     if (!agencyLines(st, s, o).length) continue;
     const { consignment, groups } = standingOf(st, s, o);
     if (consignment?.missing) out.push(spelled(fragment(msg("conformity.testsOwed.1", { who: { text: who }, arrivalAt: { text: modeTerms(s.mode).arrivalAt } }))));

@@ -1955,7 +1955,7 @@ function invoiceNamesPlace(s: Pick<Shipment, "incoterm" | "post" | "termsFrom">,
   if (!f.place || s.termsFrom === "invoice") return true;
   // (a file opened before 9 November holds the post's name, unmarked)
   if (!DESTINATION_PLACE.test(f.rule) || (s.termsFrom !== "opening" && f.place !== POSTS[s.post]?.name.en)) return false;
-  return !invoicePlace.split(",").some((x) => { const c = countryNamed(x); return !!c && c !== "KW"; });
+  return !invoicePlace.split(",").some((x) => { const c = countryNamed(x); return !!c && c !== HOME.country; });
 }
 /**
  * Two ways of naming the same place: "Jebel Ali" and "Jebel Ali Port", "Shuwaikh" and "Shuwaikh Port". A country
@@ -3056,12 +3056,12 @@ export function readDocument(
       return { ...base, issuingBody: fragment(msg("engine.readDocument.3", { body: { code: `${body}` } })),
         verifyRef: `GCTS-${hash(`${s.id}gcts`).slice(-10).toUpperCase()}`, validUntil: addDays(at, 365), covers: { models: lines.map((l) => l.model).filter(Boolean) as string[] }, ...opts.extra };
     }
-    case "DO": return { ...base, issuingBody: b("Gulf Maritime Agencies (shipping agent)", "الخليج للوكالات البحرية (وكيل ملاحي)", "Gulf Maritime Agencies (судовой агент)"), validUntil: addDays(eta, 10), ...opts.extra };
+    case "DO": return { ...base, issuingBody: b("Nevsky Shipping Agency (shipping agent)", "Nevsky Shipping Agency (وكيل ملاحي)", "Nevsky Shipping Agency (судовой агент)"), validUntil: addDays(eta, 10), ...opts.extra };
     // the importer's copy of its credit: a little over the goods' value, shipment soon after the sailing, expiry after arrival
-    case "LC": return { ...base, issuingBody: b("Qibla Bank K.S.C.P.", "بنك القبلة ش.م.ك.ع", "Qibla Bank K.S.C.P."), currency: s.currency, total: Math.ceil((total * 1.05) / 100) * 100,
+    case "LC": return { ...base, issuingBody: b("Severny Kapital Bank JSC", "Severny Kapital Bank JSC", "Severny Kapital Bank JSC"), currency: s.currency, total: Math.ceil((total * 1.05) / 100) * 100,
       latestShipment: addDays(etd, 2), validUntil: addDays(eta, 15), calls: bankDocsFor(s), ...opts.extra };
     // the forwarder's freight to Kuwait, in the file's currency: a share of the goods' value (illustrative)
-    case "FREIGHT": return { ...base, issuingBody: b("Al-Wafra Logistics", "الوفرة للخدمات اللوجستية", "Al-Wafra Logistics"), currency: s.currency, total: Math.round(total * (s.mode === "air" ? 0.12 : 0.06)), ...opts.extra };
+    case "FREIGHT": return { ...base, issuingBody: b("Severny Put Logistics", "الوفرة للخدمات اللوجستية", "Severny Put Logistics"), currency: s.currency, total: Math.round(total * (s.mode === "air" ? 0.12 : 0.06)), ...opts.extra };
     case "INSCERT": case "INSPOL": return { ...base, currency: s.currency, premium: Math.round(total * 1.1 * 0.0015 * 100) / 100, ...opts.extra };
     case "ARRIVAL": {
       const boxes = (s.refs.container ?? "").split(",").filter((x) => x.trim()).length || 1;
@@ -3079,7 +3079,7 @@ const VESSEL = ["COSCO Shipping Taurus", "MSC Aurora", "Al Murabba", "Maersk Ken
 const FOOD_AUTHORITY: Record<string, Bi> = {
   IN: b("Export Inspection Council of India", "مجلس فحص الصادرات الهندي", "Совет по экспортной инспекции Индии"),
   SA: b("Saudi Food and Drug Authority", "الهيئة العامة للغذاء والدواء السعودية", "Управление по контролю за продуктами и лекарствами Саудовской Аравии"),
-  CN: b("General Administration of Customs of China", "الإدارة العامة للجمارك الصينية", "Главное таможенное управление КНР"),
+  CN: b("General Administration of Customs of China", "Federal Customs Service of Russia الصينية", "Главное таможенное управление КНР"),
   TR: b("Ministry of Agriculture and Forestry, Türkiye", "وزارة الزراعة والغابات التركية", "Министерство сельского и лесного хозяйства Турции"),
 };
 /** The GSO notified body that certified the models, by exporting country (demo). */
@@ -3129,7 +3129,7 @@ export function goodsOf(kw: KwLine[]): Goods {
 const EXPORT_CUSTOMS: Record<string, Bi> = {
   ES: b("Spanish Tax Agency, Customs (AEAT)", "الوكالة الضريبية الإسبانية، الجمارك", "Налоговое агентство Испании, таможня (AEAT)"),
   TH: b("Thai Customs Department", "إدارة الجمارك التايلاندية", "Таможенный департамент Таиланда"),
-  CN: b("General Administration of Customs of China", "الإدارة العامة للجمارك الصينية", "Главное таможенное управление КНР"),
+  CN: b("General Administration of Customs of China", "Federal Customs Service of Russia الصينية", "Главное таможенное управление КНР"),
   TR: b("Ministry of Trade, Customs, Türkiye", "وزارة التجارة، الجمارك، تركيا", "Министерство торговли Турции, таможня"),
   IN: b("Central Board of Indirect Taxes and Customs, India", "المجلس المركزي للضرائب غير المباشرة والجمارك، الهند", "Центральный совет по косвенным налогам и таможне Индии"),
   DE: b("German Customs (Zoll)", "الجمارك الألمانية", "Таможня Германии (Zoll)"),

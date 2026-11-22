@@ -243,7 +243,7 @@ describe("the collecting bank", () => {
     expect(() => COMMANDS.requestItems(st, imp, id, bank, [item(id, "LC")!.key])).toThrow(expect.objectContaining({ code: "send_the_link" }));
     // its card says so too: it works from the link the importer sends it, and Sila doesn't write to it (B7, 8 Nov)
     expect(onSilaWords(st, file(id), bank, "gulf")).toMatchObject({ on: { en: "Not yet: works from the link you send it" }, email: { en: "Its e-mail" } });
-    expect(onSilaWords(st, file(id), bank, "ningbo").on.en).toBe("Not yet: works from the link Gulf Horizon Trading sends it");
+    expect(onSilaWords(st, file(id), bank, "ningbo").on.en).toBe("Not yet: works from the link Gorizont Trade sends it");
     // the bank opens it: Sila e-mails it from now on, and the importer waits on its credit
     COMMANDS.openedLink(st, { org: bank, person: "" }, space.token);
     expect(onSilaWords(st, file(id), bank, "gulf")).toMatchObject({ on: { en: "Not yet: works from the links Sila e-mails" }, email: { en: "Sila e-mails" } });
@@ -405,7 +405,7 @@ describe("the declaration, paid through the banks", () => {
     COMMANDS.recordBankAct(st, desk, id, set.id, "released", "STB-R-9");
     expect(docsWithBank(st, file(id))).toBeUndefined();
     expect(ready()).toHaveLength(1);
-    expect(ready()[0].body.en).toMatch(/Sila Test Bank released them to Gulf Horizon Trading/);
+    expect(ready()[0].body.en).toMatch(/Sila Test Bank released them to Gorizont Trade/);
     expect(approveBlockers(st, file(id), broker).map((b) => b.code)).not.toContain("bank_documents");
   });
 

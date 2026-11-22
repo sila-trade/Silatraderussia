@@ -144,7 +144,7 @@ describe("the leads name the company their title names once (D571, M1 F2)", () =
 });
 
 describe("the broker's delivery order on a paper bill the importer's bank released: the importer named once (D579, M3 F24)", () => {
-  it("\"… endorsed by Gulf Horizon Trading, and the delivery order is issued. The importer's bank has released the originals to it.\"", () => {
+  it("\"… endorsed by Gorizont Trade, and the delivery order is issued. The importer's bank has released the originals to it.\"", () => {
     const day = (d: string) => setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(`${d}T09:00:00.000Z`) });
     const lamps = { hs: "940542000000", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
@@ -162,8 +162,8 @@ describe("the broker's delivery order on a paper bill the importer's bank releas
     file(id).originals = { ...(file(id).originals ?? {}), how: "bank", receivedAt: "2026-10-29T09:00:00.000Z" } as never;
     const v = viewFor(st, "mirqab"), seen = v.shipments.find((x) => x.id === id)!, o = v.orgs.mirqab, pp = Object.values(v.people).find((x) => x.org === "mirqab")!;
     const p = planFor(seen, { ws: "broker", org: o, person: pp, actor: { org: "mirqab", person: pp.id }, admin: true, licensed: true, st: v } as never, Date.parse("2026-10-31T09:00:00.000Z"), words as never)!;
-    expect(p.title).toBe("Collect the delivery order from Gulf Maritime Agencies");
-    expect(times(p.body, "Gulf Horizon Trading")).toBe(1);
+    expect(p.title).toBe("Collect the delivery order from Nevsky Shipping Agency");
+    expect(times(p.body, "Gorizont Trade")).toBe(1);
     expect(p.body).toMatch(/The importer's bank has released the originals to it\./);
   });
 });
@@ -192,7 +192,7 @@ describe("the importer's refusal, a done row, in the past (D574, M3 F38)", () =>
     const set = { id: "SET-1", shipment: id, org: "ningbo", to: "qibla", docs: [], at: AT, drawee: { pay: false, at: AT, by: "p-fatima", reason: "Cash flow" } } as unknown as BankSet;
     expect(draweeSaidWords(st, file(id), set, false, "gulf")!.en).toBe("You refused to accept the draft");
     file(id).collection = "dp";
-    expect(draweeSaidWords(st, file(id), set, false, "qibla")!.en).toBe("Gulf Horizon Trading refused the documents");
+    expect(draweeSaidWords(st, file(id), set, false, "qibla")!.en).toBe("Gorizont Trade refused the documents");
   });
 });
 
@@ -264,8 +264,8 @@ describe("the history names the documents sent inside its sentence, each in lowe
   });
   it("a company's papers still to add: \"…: commercial registration certificate, …\"", async () => {
     const { renderBi, msg } = await import("@core/msg");
-    const said = renderBi(msg("register.papersMissing", { org: { text: { en: "Gulf Horizon Trading", ar: "الأفق" } }, docs: { list: [{ docType: "CR" }, { docType: "IL" }], join: "bare" } }), { st });
-    expect(said.en).toMatch(/^Gulf Horizon Trading hasn't finished registering: [a-z]/);
+    const said = renderBi(msg("register.papersMissing", { org: { text: { en: "Gorizont Trade", ar: "الأفق" } }, docs: { list: [{ docType: "CR" }, { docType: "IL" }], join: "bare" } }), { st });
+    expect(said.en).toMatch(/^Gorizont Trade hasn't finished registering: [a-z]/);
     expect(said.en).not.toMatch(/: [A-Z]/);
   });
 });

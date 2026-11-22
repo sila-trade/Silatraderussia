@@ -65,7 +65,7 @@ describe("documents an agency asks for again", () => {
     // nothing to the supplier until the importer passes it on
     expect(st.mails.slice(0, st.mails.length - mails).filter((m) => m.to === "ningbo")).toHaveLength(0);
     const said = file(id).events.map((e) => e.action.en);
-    expect(said.some((x) => /^PAFN asked Gulf .+ for amended packing list: No batch number/.test(x))).toBe(true);
+    expect(said.some((x) => /^PAFN asked Gorizont .+ for amended packing list: No batch number/.test(x))).toBe(true);
   });
 
   it("passed on by the importer, reach the supplier in one e-mail with what was asked, by whom and by when", () => {

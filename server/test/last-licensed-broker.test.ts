@@ -31,7 +31,7 @@ describe("the last licensed broker, with files waiting for its approval", () => 
   });
   it("can't delete their own account: the files are named", () => {
     expect(code(() => COMMANDS.closeAccount(st, khalid))).toBe("licensed_first");
-    expect(reason(() => COMMANDS.closeAccount(st, khalid))).toMatch(new RegExp(`^You are the only licensed broker at Al-Mirqab Brokerage, and ${waiting()[0].id}`));
+    expect(reason(() => COMMANDS.closeAccount(st, khalid))).toMatch(new RegExp(`^You are the only licensed broker at Tamozhenny Partner, and ${waiting()[0].id}`));
   });
   it("can't be removed by an admin", () => {
     expect(code(() => COMMANDS.removeMember(st, mona, "p-khalid"))).toBe("licensed_first");

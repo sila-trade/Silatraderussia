@@ -97,26 +97,26 @@ describe("Sharhan's first three shipments through Sila's rules", () => {
       ["10", "Broker", /^Accept or decline shipment/, () => COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id)],
       ["11", "Importer", /^Name your bank for the collection/, () => COMMANDS.nameBank(st, imp, id, "qibla")],
       ["12", "Bank", /^Handle the collection, or decline it/, () => COMMANDS.answerCollection(st, bank, id, true, f.collection.ref)],
-      ["13", "Supplier", /^Accept or decline Gulf Horizon Trading.s order/, () => COMMANDS.answerOrder(st, sup, id, true)],
+      ["13", "Supplier", /^Accept or decline Gorizont Trade.s order/, () => COMMANDS.answerOrder(st, sup, id, true)],
       ["14", "Supplier", /^Send your proforma invoice/, () => proforma(id, f, false)],
       ["15", "Supplier", undefined, () => invoice(id, f)],
       // (made out to the order of the shipper, as the sheet's bill says)
       ["16", "Supplier", undefined, () => bill(id, f, "ningbo")],
-      ["17", "Supplier", /^Give Qibla Bank your collection instruction/, () => {
+      ["17", "Supplier", /^Give Severny Kapital Bank your collection instruction/, () => {
         COMMANDS.setCollectionTerms(st, sup, id, { account: P.SUPPLIER.bank.account, charges: "drawer", protest: false, onUnpaid: "hold" });
-        expect(stepOf(id, "ningbo")?.title).toMatch(/^Send the originals to Qibla Bank/);
+        expect(stepOf(id, "ningbo")?.title).toMatch(/^Send the originals to Severny Kapital Bank/);
         COMMANDS.sendSetOriginals(st, sup, id, setOf(), "DHL", "DHL-1234567890");
       }],
       ["18", "Bank", /^Record the originals received/, () => COMMANDS.receiveOriginals(st, bank, id, setOf(), f.collection.ref)],
-      ["19", "Bank", /^Present the documents to Gulf Horizon Trading/, () => {
+      ["19", "Bank", /^Present the documents to Gorizont Trade/, () => {
         COMMANDS.sendAdvice(st, bank, id, setOf(), pdf(`${id}-advice`) as never, { number: f.collection.ref, currency: "USD", total: f.total } as never);
         // until the importer answers it, the bank may send a new request in its place, said plainly (run K3, 10 Nov)
         expect(collectionCard(st, file(id), "qibla", bank)?.sendAdvice?.sub).toEqual({
           en: `Until the importer answers ${f.collection.ref}, you can send a new request in its place.`,
           ar: `إلى أن يجيب المستورد على ${f.collection.ref}، يمكنكم إرسال طلب جديد بديلاً عنه.` });
       }],
-      ["20", "Importer", /^Pay Qibla Bank USD 35,000 for the documents/, () => COMMANDS.honourCollection(st, imp, id, setOf())],
-      ["21", "Bank", /^Confirm Gulf Horizon Trading's payment and release the documents/, () => {
+      ["20", "Importer", /^Pay Severny Kapital Bank USD 35,000 for the documents/, () => COMMANDS.honourCollection(st, imp, id, setOf())],
+      ["21", "Bank", /^Confirm Gorizont Trade's payment and release the documents/, () => {
         // the importer's mark is said once on the bank's file, by its step: the collecting card under it doesn't say it
         // again (run K3 on Test, 10 November)
         expect(String(stepOf(id, "qibla")?.body)).toMatch(/^It marked your request as paid/);

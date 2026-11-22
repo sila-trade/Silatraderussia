@@ -41,7 +41,7 @@ describe("the forwarder reads who acts next", () => {
     const id = open("advance");
     expect(title(id, "wafra")).toBe("Waiting for Ningbo Everbright Lighting's proforma invoice");
     proforma(id);
-    expect(title(id, "wafra")).toBe("Waiting for Gulf Horizon Trading's payment to Ningbo Everbright Lighting");
+    expect(title(id, "wafra")).toBe("Waiting for Gorizont Trade's payment to Ningbo Everbright Lighting");
   });
   it("a letter of credit: the proforma first, then the credit", () => {
     const id = open("lc");

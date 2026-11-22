@@ -107,10 +107,10 @@ describe("run I", () => {
     // (the broker adds the order; one issued for another file is sent back, and the corrected one's number is the file's,
     // never the first one in the key facts)
     const doKey = file().checklist.find((x) => x.type === "DO")!.key;
-    FORM.submitDocument(st, { org: "mirqab", person: "p-khalid" }, id, doKey, pdf(`${id}-do-1`), "member", undefined, { number: "PRFL-DO-26-1232", date: "2026-11-10", issuingBody: "Al-Wafra Logistics" } as never);
+    FORM.submitDocument(st, { org: "mirqab", person: "p-khalid" }, id, doKey, pdf(`${id}-do-1`), "member", undefined, { number: "PRFL-DO-26-1232", date: "2026-11-10", issuingBody: "Severny Put Logistics" } as never);
     expect(file().refs.do).toBe("PRFL-DO-26-1232");
     file().checklist.find((x) => x.type === "DO")!.state = "needs_correction";
-    FORM.submitDocument(st, { org: "mirqab", person: "p-khalid" }, id, doKey, pdf(`${id}-do-2`), "member", undefined, { number: "SFL-DO-26-1233", date: "2026-11-10", issuingBody: "Al-Wafra Logistics" } as never);
+    FORM.submitDocument(st, { org: "mirqab", person: "p-khalid" }, id, doKey, pdf(`${id}-do-2`), "member", undefined, { number: "SFL-DO-26-1233", date: "2026-11-10", issuingBody: "Severny Put Logistics" } as never);
     expect(file().refs.do).toBe("SFL-DO-26-1233");
     // (released, the Arabic overview says the goods were: "أُفرج عن البضاعة", never "أُفرج عنها" under the declaration's row)
     file().declaration = { ...file().declaration, release: { on: "2026-11-10", at: AT, by: "p-fatima" } } as never;

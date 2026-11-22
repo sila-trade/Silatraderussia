@@ -53,7 +53,7 @@ describe("asking to join customs from a head's link", () => {
     expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Salem", email: "S.ALAJMI@customs.gov.kw" }))).toBe("join_waiting");
     // every head hears of it, whatever its post; the officer who sent the link doesn't decide
     for (const h of ["p-fahad", "p-novorossiysk", "p-airport"]) expect(st.notices.some((x) => x.person === h && /Salem Al-Ajmi asks to join customs/.test(x.title.en))).toBe(true);
-    expect(st.notices.find((x) => x.person === "p-fahad" && /asks to join/.test(x.title.en))?.body.en).toMatch(/from Abdullah Al-Enezi's link/);
+    expect(st.notices.find((x) => x.person === "p-fahad" && /asks to join/.test(x.title.en))?.body.en).toMatch(/from Artem Vasiliev's link/);
     expect(joinAsksFor(st, head).map((x) => x.id)).toEqual([ask]);
     expect(joinAsksFor(st, other).map((x) => x.id)).toEqual([ask]);
     expect(joinAsksFor(st, officer)).toEqual([]);

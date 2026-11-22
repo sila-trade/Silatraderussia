@@ -40,7 +40,7 @@ describe("a change to the order the supplier accepted", () => {
     // (seen on hosted, SF-26-01054: "CIF Big Port of Saint Petersburg ← CFR Big Port of Saint Petersburg" laid out left to right, the arrow reversed)
     // (a right-to-left isolate: a first-strong one laid "CIF Big Port of Saint Petersburg" out as "Big Port of Saint Petersburg CIF", hosted, release 3)
     expect(orderOf(file(id))?.change?.lines[1].ar).toBe("شروط التسليم: \u2067CFR الشويخ\u2069 ← \u2067CIF Big Port of Saint Petersburg\u2069");
-    expect(heard("ningbo", id)).toContain(`Gulf Horizon Trading changed its order · ${id}`);
+    expect(heard("ningbo", id)).toContain(`Gorizont Trade changed its order · ${id}`);
     expect(file(id).events.some((e) => e.action.en === "Change to the order put to Ningbo Everbright Lighting: payment, delivery terms")).toBe(true);
     // the supplier's documents are still asked as under the accepted order (advance payment: the proforma first)
     expect(file(id).checklist.some((i) => i.type === "PROFORMA")).toBe(true);
@@ -56,7 +56,7 @@ describe("a change to the order the supplier accepted", () => {
     expect(orderOf(file(id))?.answer).toBe("accepted");
     expect(heard("gulf", id)).toContain(`Ningbo Everbright Lighting accepted the change to the order · ${id}`);
     // (the change is the importer's, made once the supplier accepted it)
-    expect(heard("mirqab", id)).toContain(`Gulf Horizon Trading corrected the shipment's details · ${id}`);
+    expect(heard("mirqab", id)).toContain(`Gorizont Trade corrected the shipment's details · ${id}`);
     expect(heard("ningbo", id).slice(0, heard("ningbo", id).length - before).filter((t) => /corrected the shipment's details/.test(t))).toEqual([]);
     // the file's history: the supplier's answer, then what it made (seen on hosted, SF-26-01054: the other way round)
     const said = file(id).events.map((e) => e.action.en);
@@ -80,7 +80,7 @@ describe("a change to the order the supplier accepted", () => {
     COMMANDS.withdrawOrderChange(st, imp, id);
     expect(orderOf(file(id))?.change).toBeUndefined();
     expect(file(id).payment).toBe("advance");
-    expect(heard("ningbo", id)).toContain(`Gulf Horizon Trading withdrew its change to the order · ${id}`);
+    expect(heard("ningbo", id)).toContain(`Gorizont Trade withdrew its change to the order · ${id}`);
     expect(code(() => COMMANDS.answerOrderChange(st, seller, id, true))).toBe("no_change");
   });
 

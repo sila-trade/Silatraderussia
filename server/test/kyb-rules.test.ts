@@ -232,7 +232,7 @@ describe("a supplier's three checks, made by the rules", () => {
     expect(reviewOf(st, v).find((c) => c.key === "registry")).toMatchObject({ state: "manual", byHand: {} });
     expect(() => COMMANDS.decideVerification(st, mariam, v.id, true, "")).toThrow(expect.objectContaining({ code: "not_checked" }));
     COMMANDS.checkByHand(st, mariam, v.id, "registry");
-    expect(reviewOf(st, v).find((c) => c.key === "registry")).toMatchObject({ state: "pass", note: { en: expect.stringMatching(/^Ningbo Administration for Market Regulation, no\. 91330212MA2H000006: checked with the registry by Mariam .+, \d{1,2} \w{3} 2026$/) } });
+    expect(reviewOf(st, v).find((c) => c.key === "registry")).toMatchObject({ state: "pass", note: { en: expect.stringMatching(/^Ningbo Administration for Market Regulation, no\. 91330212MA2H000006: checked with the registry by Anna .+, \d{1,2} \w{3} 2026$/) } });
     expect(() => COMMANDS.decideVerification(st, mariam, v.id, true, "")).toThrow(expect.objectContaining({ code: "not_checked" }));
     COMMANDS.checkByHand(st, mariam, v.id, "signatory");
     COMMANDS.decideVerification(st, mariam, v.id, true, "");

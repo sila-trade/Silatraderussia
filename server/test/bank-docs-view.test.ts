@@ -26,7 +26,7 @@ afterAll(async () => { await close(); });
 describe("where the documents stand, to a party that doesn't see the bank's records", () => {
   it("reads them released once the bank has released them, and still sees none of the bank's records", async () => {
     const all = await dbState(pool);
-    // a credit's file, its documents through Qibla Bank, and Gulf Maritime Agencies the shipping agent on it (not on the
+    // a credit's file, its documents through Severny Kapital Bank, and Nevsky Shipping Agency the shipping agent on it (not on the
     // importer's side, nor the bank)
     const s = all.shipments.find((x) => x.payment === "lc" && !!x.bank)!;
     expect(s, "a file under a credit").toBeDefined();

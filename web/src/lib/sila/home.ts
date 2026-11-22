@@ -6,10 +6,10 @@ import type { Bi } from "../i18n";
  * country changes this, not the code.
  */
 export const HOME: { country: string; language: "en" | "ar" | "ru"; city: Bi; timeZone: string; locale: Record<"en" | "ar" | "ru", string>; weekend: number[]; currency: { code: string; ar: string; decimals: number } } = {
-  country: "KW",
+  country: "RU",
   /** the one language the platform speaks here: every screen, e-mail and document (the Russian deployment: Russian) */
   language: "ru",
-  city: { en: "Kuwait", ar: "الكويت", ru: "Кувейт" },
+  city: { en: "Moscow", ar: "Moscow", ru: "Москва" },
   timeZone: "Europe/Moscow",
   locale: { en: "en-GB", ar: "ar-KW-u-nu-latn", ru: "ru-RU" },
   /** the days banks and offices close, by the day of the week (0 Sunday … 6 Saturday): Saturday and Sunday */
@@ -21,5 +21,5 @@ export const HOME: { country: string; language: "en" | "ar" | "ru"; city: Bi; ti
 /** Sila's own address, for what only its team does: a bank's account, a suspended company. */
 export const CONTACT = "team@sila.example";
 
-/** A company in the home country (a Kuwaiti importer, broker, bank or shipping agent). */
+/** A company in the home country (a Russian importer, customs representative, bank or shipping agent). */
 export const isHome = (country?: string) => country === HOME.country;

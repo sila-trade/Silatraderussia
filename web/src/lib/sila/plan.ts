@@ -65,7 +65,7 @@ export const partyLabel = (st: Pick<State, "orgs">, s: Shipment, org: string): B
   org === CUSTOMS ? customsAt(s.post) : st.orgs[org]?.short ?? { en: org, ar: org };
 
 /** The parties a document goes to, each by its role on the file where it has one: "Customs (Shuwaikh Port) and your broker
- * Al-Mirqab Brokerage", never "your broker, Al-Mirqab Brokerage", which in a list reads as one more party (run G, 10
+ * Tamozhenny Partner", never "your broker, Tamozhenny Partner", which in a list reads as one more party (run G, 10
  * November). */
 export function partiesUsingWords(st: Pick<State, "orgs">, s: Shipment, to: string[]): Bi {
   const one = (o: string, l: "en" | "ar") => (o === s.broker ? (l === "en" ? `your broker ${partyLabel(st, s, o).en}` : `مخلّصكم ${partyLabel(st, s, o).ar}`) : partyLabel(st, s, o)[l]);
@@ -461,7 +461,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   /** a company as the subject of an Arabic sentence: the part it plays on the file, then its name (parties.ts partAr) */
   const whoAr = (id?: string) => (id ? `${partAr(s, id, st.orgs[id]?.kind)} ${name(id)}` : "");
   /** a document name inside a sentence: "the certificate of origin" */
-  // (a document asked for a party, read by that party: "the sales contract", not "the sales contract, for Qibla Bank")
+  // (a document asked for a party, read by that party: "the sales contract", not "the sales contract, for Severny Kapital Bank")
   const mine = [me.org.name, me.org.short].filter(Boolean).map((x) => L(x!));
   const doc = (i: ChecklistItem) => { const n = mine.reduce((x, m) => x.replace(lang === "en" ? `, for ${m}` : `، لـ${m}`, ""), L(i.label)); return lang === "en" ? `the ${lowerFirst(n)}` : n; };
   /** an asked document where the sentence already names who asks: its own name, without "asked by" */

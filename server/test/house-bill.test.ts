@@ -57,7 +57,7 @@ describe("the delivery order under a forwarder's house bill", () => {
     const id = open({ forwarder: "wafra" });
     FORM.submitDocument(st, { org: "wafra", person: Object.values(st.people).find((p) => p.org === "wafra")!.id }, id, item(id, "BL").key, pdf("hbl2"), "link", undefined, { number: "WAFHB2611" });
     expect(underHouseBill(st, file(id))).toBe(true);
-    expect(agentsFor(st, "sea", file(id))[0]).toMatchObject({ org: { id: "wafra" }, label: { en: "Al-Wafra Logistics (issued the house bill)" } });
+    expect(agentsFor(st, "sea", file(id))[0]).toMatchObject({ org: { id: "wafra" }, label: { en: "Severny Put Logistics (issued the house bill)" } });
     // a line's own bill: the line's agents only
     const line = open();
     expect(underHouseBill(st, file(line))).toBe(false);

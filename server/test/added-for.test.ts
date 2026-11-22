@@ -40,7 +40,7 @@ describe("a document added for a party that won't use its link", () => {
     expect(file(id).events.some((e) => /received outside Sila, added and signed by/.test(e.action.en))).toBe(true);
     const check = file(id).checks.find((c) => c.key === "issuer")!;
     expect(check.state).toBe("warn");
-    expect(check.detail.en).toMatch(/received outside Sila and added by Gulf Horizon Trading for .*not signed by its issuer/);
+    expect(check.detail.en).toMatch(/received outside Sila and added by Gorizont Trade for .*not signed by its issuer/);
     // the supplier sees on its link that its invoice is in, added for it
     expect(seesDoc(st, file(id), "ningbo", d.id)).toBe(true);
   });

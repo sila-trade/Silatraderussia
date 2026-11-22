@@ -114,20 +114,20 @@ describe("the request for a credit", () => {
     expect(row("Amount")).toMatch(/^USD 30,000/);
     expect(row("Delivery terms")).toBe("CFR Shuwaikh (Incoterms 2020)");
     // the buyer insures under CFR, the policy to its bank in the bank's favour (the goods are its security)
-    expect(row("Insurance")).toBe("By Gulf Horizon Trading; the policy to Sila Test Bank, in its favour");
+    expect(row("Insurance")).toBe("By Gorizont Trade; the policy to Sila Test Bank, in its favour");
     // under Murabaha the goods are the bank's while it owns them: insured for it
     file(id).financing = { kind: "murabaha", at: file(id).createdAt } as never;
-    expect(creditDetails(st, file(id)).find((r) => r.k.en === "Insurance")?.v.en).toBe("By Gulf Horizon Trading for Sila Test Bank, while the bank owns the goods");
+    expect(creditDetails(st, file(id)).find((r) => r.k.en === "Insurance")?.v.en).toBe("By Gorizont Trade for Sila Test Bank, while the bank owns the goods");
     // what the credit calls for is the beneficiary's, presented after shipment: not the import papers. The invoice states
     // each line's origin, so no certificate of origin (rice from India: no duty-free origin); rice is food, so its
     // packing list, for the batches and expiry (Customs Instruction 43/2024; the owner, 31 October)
     // the bill as practice words it: to the bank's order, its freight marking from the terms (CFR: the seller paid it), and
     // the applicant to notify (ISBP 821 E25-E26; B1, 8 Nov)
-    expect(row("Documents to call for")).toMatch(/ presents them after shipment: Commercial invoice stating each line's origin; packing list; bill of lading to the order of Sila Test Bank, marked freight prepaid, notify Gulf Horizon Trading$/);
+    expect(row("Documents to call for")).toMatch(/ presents them after shipment: Commercial invoice stating each line's origin; packing list; bill of lading to the order of Sila Test Bank, marked freight prepaid, notify Gorizont Trade$/);
     // under FOB the buyer pays the freight: marked freight collect
     file(id).incoterm = "FOB Ningbo";
     const pf = st.docs[item(id, "PROFORMA")!.doc!]; pf.incoterm = "FOB Ningbo";
-    expect(creditDetails(st, file(id)).find((r) => r.k.en === "Documents to call for")?.v.en).toMatch(/bill of lading to the order of Sila Test Bank, marked freight collect, notify Gulf Horizon Trading$/);
+    expect(creditDetails(st, file(id)).find((r) => r.k.en === "Documents to call for")?.v.en).toMatch(/bill of lading to the order of Sila Test Bank, marked freight collect, notify Gorizont Trade$/);
     // the beneficiary's bank as its pro-forma states it (its form asks it under a credit: entry-rules.ts asksBank)
     expect(row("Beneficiary's bank (advising bank)")).toMatch(/^Bank of Ningbo, Trade Finance · SWIFT BKNBCN2NXXX/);
     // and none on the pro-forma (one sent before the form asked it): no row made up
@@ -144,7 +144,7 @@ describe("the request for a credit", () => {
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
     const calls = creditDetails(st, file(id)).find((r) => r.k.en === "Documents to call for")?.v.en ?? "";
     expect(calls).not.toMatch(/packages|shipping marks|freight collect/);
-    expect(calls).toMatch(/Commercial invoice stating each line's origin; weight certificate; charter party bill of lading to the order of Sila Test Bank, marked freight payable as per charter party, notify Gulf Horizon Trading$/);
+    expect(calls).toMatch(/Commercial invoice stating each line's origin; weight certificate; charter party bill of lading to the order of Sila Test Bank, marked freight payable as per charter party, notify Gorizont Trade$/);
   });
 
   it("lists the goods the pro-forma offers, with the file's codes and origin, and says an eBL is presented electronically", () => {

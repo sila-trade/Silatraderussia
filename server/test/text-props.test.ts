@@ -123,10 +123,10 @@ describe("a page says each thing once, measured alike in both languages", () => 
     expect(leftToSay("Kuwait Shipping Agencies Co. issues the delivery order once the bill is surrendered.", "It is collected at Shuwaikh.", ["Kuwait Shipping Agencies Co."])).toBe("Kuwait Shipping Agencies Co. issues the delivery order once the bill is surrendered.");
   });
   it("a document's name is a word of its own, never the start of a longer one (run 355, D469)", () => {
-    // (the importer's step in Arabic: "رفض بنك القبلة المستندات" over "يعيد المستندات", two things; the document named
+    // (the importer's step in Arabic: "رفض Severny Kapital Bank المستندات" over "يعيد المستندات", two things; the document named
     // "مستند" read inside "المستندات" made the two one sentence)
-    const names = ["بنك القبلة", "نينغبو إيفربرايت"], things = ["مستند", "الفاتورة التجارية"];
-    const lead = { where: "the step leading the page", heading: "رفض بنك القبلة المستندات", lines: ["وأوجه عدم المطابقة في الفاتورة التجارية. يعيد المستندات. يمكن لـنينغبو إيفربرايت تقديم مستندات مصحّحة بحلول 22 أكتوبر 2026."] };
+    const names = ["Severny Kapital Bank", "نينغبو إيفربرايت"], things = ["مستند", "الفاتورة التجارية"];
+    const lead = { where: "the step leading the page", heading: "رفض Severny Kapital Bank المستندات", lines: ["وأوجه عدم المطابقة في الفاتورة التجارية. يعيد المستندات. يمكن لـنينغبو إيفربرايت تقديم مستندات مصحّحة بحلول 22 أكتوبر 2026."] };
     expect(saidTwiceOnPage([lead], names, things)).toBeUndefined();
     // (in English too: "Document" is no word inside "Documents")
     expect(saidTwiceOnPage([{ where: "a", lines: ["Documents returned to the bank today."] }, { where: "b", lines: ["Document returned to the bank today."] }], [], ["Document"])).toBeDefined();

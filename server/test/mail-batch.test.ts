@@ -94,7 +94,7 @@ describe("a file's e-mails to one address, as one", () => {
     const shared = "shared@batch.example.org";
     const ids = await queue([
       { shipment: "SF-26-0909", subject: "Documents presented under the letter of credit · SF-26-0909", to: "qibla", email: shared },
-      { shipment: "SF-26-0909", subject: "Gulf Horizon Trading corrected the shipment's details · SF-26-0909", to: "gulf", email: shared },
+      { shipment: "SF-26-0909", subject: "Gorizont Trade corrected the shipment's details · SF-26-0909", to: "gulf", email: shared },
       { shipment: "SF-26-0909", subject: "New dates · SF-26-0909", to: "gulf", email: shared },
     ]);
     const r = await rows(ids);

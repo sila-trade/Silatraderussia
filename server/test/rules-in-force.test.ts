@@ -50,7 +50,7 @@ describe("the rules in force (the Kuwait sources review)", () => {
 
   it("a chemical file asks the importer for the undertaking not to dispose, before the declaration (K2)", () => {
     const s = file(open(["281511000000"]));
-    // (the importer's, Gulf Horizon Trading's, due before the declaration)
+    // (the importer's, Gorizont Trade's, due before the declaration)
     expect(s.checklist.find((i) => i.type === "NODISPOSE")).toMatchObject({ owner: "gulf", due: "before_declaration" });
     expect(file(open(["940542000000"])).checklist.some((i) => i.type === "NODISPOSE")).toBe(false);
   });

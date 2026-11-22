@@ -278,7 +278,7 @@ describe("an eBL to order says so in its consignee box, as the draft the shipper
     const doc = (form: "to_order" | "straight", consignee?: string) => ({ consignee, ebl: { form } }) as never;
     expect(consigneeBox(st, doc("to_order", "ningbo"))).toEqual({ en: "To the order of Ningbo Everbright Lighting Co., Ltd.", ar: "لأمر نينغبو إيفربرايت للإنارة المحدودة" });
     expect(consigneeBox(st, doc("to_order"))?.en).toBe("To order");
-    expect(consigneeBox(st, doc("straight", "gulf"))?.en).toBe("Gulf Horizon Trading Co. W.L.L.");
+    expect(consigneeBox(st, doc("straight", "gulf"))?.en).toBe("Gorizont Trade LLC");
     expect(consigneeBox(st, doc("straight"))).toBeUndefined();
   });
 });

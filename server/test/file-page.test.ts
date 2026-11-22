@@ -336,7 +336,7 @@ describe("what the page measure counts as one word", () => {
     const things = ["The delivery order", "the delivery order", "The commercial invoice", "the commercial invoice"];
     const page = (a: string, b: string) => [{ where: "one", heading: undefined, lines: [a] }, { where: "two", heading: undefined, lines: [b] }];
     expect(saidTwiceOnPage(page("The delivery order isn't in yet.", "The commercial invoice isn't in yet (Ningbo Everbright Lighting)"), ["Ningbo Everbright Lighting"], things)).toBeUndefined();
-    expect(saidTwiceOnPage(page("The delivery order isn't in yet.", "The delivery order isn't in yet (Gulf Maritime Agencies)"), ["Gulf Maritime Agencies"], things)).toBeDefined();
+    expect(saidTwiceOnPage(page("The delivery order isn't in yet.", "The delivery order isn't in yet (Nevsky Shipping Agency)"), ["Nevsky Shipping Agency"], things)).toBeDefined();
   });
 });
 
@@ -370,7 +370,7 @@ describe("the seller's page while an amendment to its credit waits", () => {
     const me = { ws: "trade", org: v.orgs.ningbo, person: v.people["p-chen"], actor: supplier, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planBi>[1];
     const lead = planBi(s, me, Date.parse(AT)), page = partyFilePage(v, s, "ningbo", supplier, lead, Date.parse(AT));
     const said = (lang: "en" | "ar") => pageSeen(page, lang).flatMap((x) => [x.heading ?? "", ...x.lines]).join(" | ");
-    expect(said("en")).toMatch(/Gulf Horizon Trading asked for the correction: The proforma invoice doesn't give the terms of payment we agreed on the order\./);
+    expect(said("en")).toMatch(/Gorizont Trade asked for the correction: The proforma invoice doesn't give the terms of payment we agreed on the order\./);
     expect(said("ar")).toMatch(/طلب .+ التصحيح: لا تذكر الفاتورة المبدئية شروط الدفع التي اتفقنا عليها في الطلب\./);
     for (const lang of ["en", "ar"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), pageNames(st, s), pageThings(s))).toBeUndefined();
   });
@@ -403,7 +403,7 @@ describe("a day said once in a block", () => {
   });
   it("two things that happened on one day each say it: only a deadline said twice is caught (D454, the full walks)", () => {
     expect(dayRepeated({ heading: "Record the originals received", lines: ["Ningbo sent the originals by DHL on 1 Oct 2026. Record them here.", "Sila sent them on 1 Oct 2026, when the last listed document came in."] })).toBeUndefined();
-    expect(dayRepeated({ lines: ["Gulf Horizon Trading applied for it and needs it by 11 Oct 2026, for the goods to ship on 11 Oct 2026."] })).toBeUndefined();
+    expect(dayRepeated({ lines: ["Gorizont Trade applied for it and needs it by 11 Oct 2026, for the goods to ship on 11 Oct 2026."] })).toBeUndefined();
     expect(dayRepeated({ lines: ["3 documents · Presented to you on 1 Oct 2026. Originals sent by DHL on 1 Oct 2026"] })).toBeUndefined();
     expect(dayRepeated({ lines: ["أرسل المورد الأصول في 1 أكتوبر 2026.", "قُدّمت إليكم 1 أكتوبر 2026"] })).toBeUndefined();
     expect(dayRepeated({ lines: ["It must ship by 15 Oct 2026. Ship by 15 Oct 2026."] })).toMatch(/15 Oct 2026 twice/);

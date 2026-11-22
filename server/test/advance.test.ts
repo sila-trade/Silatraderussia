@@ -61,7 +61,7 @@ describe("advance payment, in the order practice runs it", () => {
     const p = planOf("gulf", id);
     expect(p.title).toBe("Waiting for Ningbo Everbright Lighting to confirm your payment arrived");
     expect(p.body).toMatch(/has your bank's transfer confirmation STB-MT103-26-1160/);
-    expect(p.also?.join(" ")).toMatch(/Waiting for Al-Mirqab Brokerage to accept/);
+    expect(p.also?.join(" ")).toMatch(/Waiting for Tamozhenny Partner to accept/);
     // confirmed, the payment leaves the importer's screen; the broker's acceptance is still awaited
     COMMANDS.confirmPayment(st, seller, id);
     expect(`${planOf("gulf", id).title} ${planOf("gulf", id).also?.join(" ") ?? ""}`).not.toMatch(/confirm your payment/);
@@ -271,7 +271,7 @@ describe("the buyer says it has paid, with no document", () => {
     send(id, "PROFORMA");
     send(id, "GTEC");
     const p = planOf("ningbo", id);
-    expect(p.title).toBe("Waiting for Gulf Horizon Trading's payment");
+    expect(p.title).toBe("Waiting for Gorizont Trade's payment");
     expect(p.primary).toMatchObject({ kind: "payment", act: "arrived", label: "Confirm the payment arrived" });
     expect(canConfirmPayment(st, file(id), seller)).toBe(true);
   });
@@ -290,7 +290,7 @@ describe("the buyer says it has paid, with no document", () => {
     expect(st.notices.some((n) => n.org === "ningbo" && /says it paid/.test(n.title.en))).toBe(true);
     // the seller is told, and asked to confirm; it is not yet asked for its shipping documents
     send(id, "GTEC");
-    expect(planOf("ningbo", id).title).toBe("Confirm Gulf Horizon Trading's payment reached you");
+    expect(planOf("ningbo", id).title).toBe("Confirm Gorizont Trade's payment reached you");
     expect(planOf("ningbo", id).body).toMatch(/says it paid on /);
     expect(asked(id, "ningbo")).not.toContain("INV");
     expect(canConfirmPayment(st, file(id), seller)).toBe(true);

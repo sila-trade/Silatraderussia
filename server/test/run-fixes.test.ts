@@ -87,7 +87,7 @@ describe("what a forwarder, line or agent reads once it declined (D206, D233, D2
     const id = open();
     const w = declinedWords(st, file(id), "agent");
     expect(w.title.en).toBe("You declined the delivery order");
-    expect(w.sub.en).toMatch(/^Gulf.* has your reason and asks the agent that acts for the carrier\./);
+    expect(w.sub.en).toMatch(/^Gorizont.* has your reason and asks the agent that acts for the carrier\./);
   });
 });
 
@@ -119,7 +119,7 @@ describe("the lines a supplier may name for its transport document (D232)", () =
     const org = (id: string, extra: Partial<Org>) => ({ ...Object.values(st.orgs).find((o) => o.kind === "carrier")!, id, name: b(id), short: b(id), ...extra }) as Org;
     st.orgs["sea-only"] = org("sea-only", { country: "DE", modes: ["sea"] });
     st.orgs["any-mode"] = org("any-mode", { country: "DE", modes: undefined });
-    st.orgs["at-home"] = org("at-home", { country: "KW", modes: undefined });
+    st.orgs["at-home"] = org("at-home", { country: "RU", modes: undefined });
     const air = linesFor(st, { mode: "air" }).map((o) => o.id), sea = linesFor(st, { mode: "sea" }).map((o) => o.id);
     expect(air).not.toContain("sea-only");
     expect(sea).toContain("sea-only");
@@ -1020,6 +1020,6 @@ describe("a forwarder the supplier handed its documents to, while they wait for 
     // (it heard nothing, and the supplier was asked for the three it handed over)
     const docs = ["Commercial invoice", "Sea waybill", "Insurance certificate"];
     expect(to(fwd)).toEqual([["documents_asked", `Ningbo Everbright Lighting asks you to send its documents · ${id}`, "3 documents to send for it, as it gives them to you.", docs]]);
-    expect([...new Set(to("ningbo").map((m) => JSON.stringify(m)))].map((m) => JSON.parse(m))).toEqual([["update", `Gulf Horizon Trading has your proforma · ${id}`, "Ningbo Harbour Forwarding sends 3 documents for you, as you give them to it.", docs]]);
+    expect([...new Set(to("ningbo").map((m) => JSON.stringify(m)))].map((m) => JSON.parse(m))).toEqual([["update", `Gorizont Trade has your proforma · ${id}`, "Ningbo Harbour Forwarding sends 3 documents for you, as you give them to it.", docs]]);
   });
 });

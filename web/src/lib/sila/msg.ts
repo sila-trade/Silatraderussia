@@ -114,7 +114,7 @@ export const edged = (m: Bi, before: string | Bi = "", after: string | Bi = ""):
   const side = (v: string | Bi, l: Lang) => (typeof v === "string" ? v : inLangOf(v, l));
   return { en: `${side(before, "en")}${m.en}${side(after, "en")}`, ar: `${side(before, "ar")}${m.ar}${side(after, "ar")}`, ru: `${side(before, "ru")}${m.ru ?? m.en}${side(after, "ru")}` };
 };
-/** A message that is part of a sentence, not its start ("the corrected original" inside "Send Qibla Bank …"): no
+/** A message that is part of a sentence, not its start ("the corrected original" inside "Send Severny Kapital Bank …"): no
  * sentence capital. */
 export const fragment = (m: Msg, ctx: MsgCtx = {}): Bi => ({ en: render(m, "en", ctx, false), ar: render(m, "ar", ctx, false), ru: render(m, "ru", ctx, false) });
 

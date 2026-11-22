@@ -51,7 +51,7 @@ describe("what a collection calls for, as it stands on the file", () => {
     expect(w.docs.hint.en).toMatch(/^The instruction lists: /);
     expect(`${w.docs.hint.en} ${w.docs.count?.en}`).not.toMatch(/with the last of them|reach you/);
     expect(w.docs.list).toHaveLength(listed.length);
-    expect(w.present.name.en).toBe("Present them to Kuwait Auto Parts for payment");
+    expect(w.present.name.en).toBe("Present them to Avtodetal Import for payment");
     // (the importer's answer is the bank's step that leads the file, never this card's: D421)
     expect(w).not.toHaveProperty("answer");
     expect(collectionStepsWords(st, file(), "siam")).toBeUndefined();

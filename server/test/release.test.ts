@@ -37,7 +37,7 @@ describe("a document sent into a file", () => {
     expect(seesDoc(st, file(), "mirqab", inv)).toBe(true);
     expect(seesDoc(st, file(), CUSTOMS, inv)).toBe(false);
     expect(st.notices.find((n) => n.org === "mirqab" && n.title.en.includes("sent you"))).toBeDefined();
-    expect(file().events.at(-1)?.action.en).toMatch(/^Sent 1 document to Al-Mirqab Brokerage/);
+    expect(file().events.at(-1)?.action.en).toMatch(/^Sent 1 document to Tamozhenny Partner/);
   });
 
   it("is left out of what the others are sent: the document, the checks that read it, its goods lines", () => {

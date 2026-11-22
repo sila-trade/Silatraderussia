@@ -10,7 +10,7 @@ describe("a list as one sentence says it", () => {
     expect(listBi(docs, { things: true, and: false })).toEqual({ en: "Commercial invoice, bill of lading, packing list", ar: "الفاتورة التجارية، سند الشحن، قائمة التعبئة" });
   });
   it("names keep their capitals; one or none reads as itself", () => {
-    expect(listBi([{ en: "Qibla Bank", ar: "بنك القبلة" }, { en: "Al-Mirqab Brokerage", ar: "المرقاب" }]).en).toBe("Qibla Bank and Al-Mirqab Brokerage");
+    expect(listBi([{ en: "Severny Kapital Bank", ar: "Severny Kapital Bank" }, { en: "Tamozhenny Partner", ar: "المرقاب" }]).en).toBe("Severny Kapital Bank and Tamozhenny Partner");
     expect(listBi([docs[0]], { things: true }).en).toBe("Commercial invoice");
     expect(listBi([]).en).toBe("");
   });

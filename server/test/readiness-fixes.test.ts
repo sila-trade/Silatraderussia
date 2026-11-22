@@ -72,7 +72,7 @@ describe("the readiness sweep's fixes", () => {
     COMMANDS.releaseDocuments(st, imp, id, ["kgac"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     COMMANDS.askDocuments(st, officer(), id, [{ type: "CONTRACT", text: { en: "The contract of sale, for the price agreed", ar: "عقد البيع" } }]);
     const p = planOf("mirqab", id)!;
-    expect(p.title).toMatch(/ asks Gulf Horizon Trading for the /);
+    expect(p.title).toMatch(/ asks Gorizont Trade for the /);
     expect(p).toMatchObject({ tone: "wait", primary: { label: "Answer in words" } });
     const item = file(id).checklist.find((i) => i.type === "CONTRACT" && i.question)!;
     FORM.submitDocument(st, imp, id, item.key, pdf("contract"), "member", undefined, { number: "SC-1", date: AT });

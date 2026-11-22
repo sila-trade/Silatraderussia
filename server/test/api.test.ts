@@ -625,7 +625,7 @@ describe("request links", () => {
     const bank = (state.shipments as { id: string; bank?: string }[]).find((x) => x.id === file)!.bank!;
     const link = (state.requests as { shipment: string; to: string; token: string }[]).find((r) => r.shipment === file && r.to === bank)!.token;
     const b = new Browser(); b.ip = "203.0.113.32";
-    const r = await b.call("POST", "/api/auth/claim", { link, name: "Dalal Al-Ajmi" });
+    const r = await b.call("POST", "/api/auth/claim", { link, name: "Svetlana Romanova" });
     expect([r.statusCode, r.json().error]).toEqual([409, "bank_by_contact"]);
     expect(await lastLink("tradefinance@nbk.example")).not.toMatch(/\/accept\/\?token=/);
   });
@@ -900,7 +900,7 @@ describe("asking to join customs from a head's link", () => {
     const seen = await v.call("GET", `/api/join?t=${encodeURIComponent(t)}`);
     expect(seen.json()).toMatchObject({ org: { en: "Customs" }, domain: "customs.gov.kw" });
     expect((await v.call("POST", "/api/join", { t, name: "Salem Al-Ajmi", email: "salem@gmail.com" })).json().error).toBe("join_domain_only");
-    expect((await v.call("POST", "/api/join", { t, name: "Yousef Al-Hajri", email: "y.alhajri@customs.gov.kw", title: "Inspector", lang: "en" })).json()).toEqual({ sent: true });
+    expect((await v.call("POST", "/api/join", { t, name: "Dmitry Volkov", email: "y.alhajri@customs.gov.kw", title: "Inspector", lang: "en" })).json()).toEqual({ sent: true });
     // nothing reaches the head until the address is confirmed from Sila's e-mail
     expect((await head.call("GET", "/api/state")).json().state.orgs.kgac.joins.asks).toEqual([]);
     const token = confirmIn(await lastLink("y.alhajri@customs.gov.kw"));
@@ -909,7 +909,7 @@ describe("asking to join customs from a head's link", () => {
     expect((await v.call("POST", "/api/join/confirm", { token })).statusCode).toBe(410);
     const asks = (await head.call("GET", "/api/state")).json().state.orgs.kgac.joins.asks as { id: string; name: string; post?: string; decided?: unknown }[];
     expect(asks).toHaveLength(1);
-    expect(asks[0]).toMatchObject({ name: "Yousef Al-Hajri", lang: "en" });
+    expect(asks[0]).toMatchObject({ name: "Dmitry Volkov", lang: "en" });
     expect(asks[0].post).toBeUndefined();
 
     // approved: invited as an officer, in the language it asked in, and signs in at no post

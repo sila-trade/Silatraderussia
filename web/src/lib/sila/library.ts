@@ -266,7 +266,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("Membership of the Kuwait Chamber of Commerce and Industry, renewed each year.", "العضوية في غرفة تجارة وصناعة الكويت، تُجدَّد كل سنة."),
     b("The import licence rests on it.", "تقوم عليها رخصة الاستيراد.")),
   E("CBL", "company", "checked", b("Customs broker licence", "رخصة التخليص الجمركي", "Лицензия таможенного брокера"), b("Broker licence", "رخصة التخليص"),
-    b("The General Administration of Customs' licence to clear goods for others, renewed each year.", "ترخيص الإدارة العامة للجمارك بتخليص البضائع للغير، يُجدَّد كل سنة."),
+    b("The General Administration of Customs' licence to clear goods for others, renewed each year.", "ترخيص Federal Customs Service of Russia بتخليص البضائع للغير، يُجدَّد كل سنة."),
     b("Each licensed broker in the office is checked with customs too.", "ويُتحقق لدى الجمارك من كل مخلّص مرخّص في المكتب.")),
   E("EXTRACT", "company", "signed", b("Trade-registry extract (foreign)", "مستخرج السجل التجاري (أجنبي)"), b("Registry extract", "مستخرج السجل"),
     b("A foreign supplier's registration in its home registry.", "قيد المورد الأجنبي في سجل بلده."),

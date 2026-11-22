@@ -58,8 +58,8 @@ describe("the new-file form's steps", () => {
     const LIPS = "330410000000";
     const air = (x: Partial<WizardForm>) => wizardModel(st, "gulf", form({ exporter: sup.id, codes: [LIPS], mode: "air", incoterm: "FCA", payment: "open", post: "airport", ...x }), "");
     const order = (m: ReturnType<typeof wizardModel>) => m.checklist.find((i) => i.type === "DO")!;
-    // a forwarder in Kuwait named at opening issues it: the file asks it, so the preview names no role in its place
-    const fwd = air({ forwarder: "__new", fwdName: "Al-Sour Freight Services", fwdEmail: "ops@alsour.example", fwdCountry: "KW" });
+    // a forwarder at home named at opening issues it: the file asks it, so the preview names no role in its place
+    const fwd = air({ forwarder: "__new", fwdName: "Al-Sour Freight Services", fwdEmail: "ops@alsour.example", fwdCountry: "RU" });
     expect(order(fwd).owner).toBe("__new_forwarder");
     expect(fwd.unnamedAgent(order(fwd))).toBeUndefined();
     // none named: the role, as the file names it until it knows the agent

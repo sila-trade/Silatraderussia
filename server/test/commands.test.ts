@@ -113,7 +113,7 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["importer clears its notices", seat("trade", "gulf", "p-fatima"), "markRead", ["trade"]],
   ["admin adds a colleague", seat("trade", "gulf", "p-fatima"), "addMember", [{ name: "Noor Al-Rashed", email: "noor@gulf.example", title: "Logistics", admin: false }]],
   ["importer appoints a second broker", seat("trade", "kap", "p-kap"), "appointBroker", ["mirqab", true]],
-  ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-mariam"), "addOrg", [{ kind: "carrier", name: { en: "Gulf Maritime Agencies", ar: "الخليج للوكالات البحرية" }, email: "do@gulfmaritime.com.kw", country: "KW" }]],
+  ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-mariam"), "addOrg", [{ kind: "carrier", name: { en: "Nevsky Shipping Agency", ar: "Nevsky Shipping Agency" }, email: "do@gulfmaritime.com.kw", country: "KW" }]],
   ["importer uploads its chamber membership", seat("trade", "gulf", "p-fatima"), "addPaper", ["KCCI", { name: "kcci.pdf", size: 40_000, sha256: "a".repeat(64) }, { number: "KCCI-77120", validUntil: "2027-03-31T06:00:00.000Z" }]],
   ["importer uploads its renewed import licence", seat("trade", "gulf", "p-fatima"), "addPaper", ["IL", { name: "il.pdf", size: 40_000, sha256: "b".repeat(64) }, { number: "IL-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }]],
   ["Sila adds a rule", seat("admin", "sila", "p-mariam"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "KGAC circular", ar: "تعميم الجمارك" }, note: { en: "Safety data sheet", ar: "صحيفة بيانات السلامة" } }]],

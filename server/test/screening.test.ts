@@ -126,9 +126,9 @@ describe("matching a name", () => {
     expect(index.screen({ kind: "company", name: "VTB Bank PJSC" })[0]).toMatchObject({ list: "us", ref: "US-SSI-17013" });
   });
   it("doesn't match on legal forms, common company words, or a person's single name", () => {
-    expect(words("Gulf Horizon Trading Co. W.L.L.")).toEqual(["gulf", "horizon", "trading"]);
+    expect(words("Gorizont Trade LLC")).toEqual(["gulf", "horizon", "trading"]);
     expect(nameMatch("company", words("General Trading Company"), words("General Trading Est."))).toBeNull();
-    expect(index.screen({ kind: "company", name: "Gulf Horizon Trading Co. W.L.L." })).toEqual([]);
+    expect(index.screen({ kind: "company", name: "Gorizont Trade LLC" })).toEqual([]);
     expect(index.screen({ kind: "company", name: "Melli Logistics" })).toEqual([]);
     expect(index.screen({ kind: "person", name: "Usama" })).toEqual([]);
     // one letter apart is another name, never a near spelling: Khalid isn't Khalil, Hassan isn't Hassen
@@ -232,7 +232,7 @@ describe("screening on Sila", () => {
     expect(gulf.kyb).toBeUndefined();
     expect(gulf.alerts?.[0]).toMatchObject({ kind: "sanctions", state: "open", text: { en: expect.stringMatching(/^Usama Bin Ladin, who signs for the company, may be .* on the US SDN list \(SDN-6365\)/) } });
     expect(kybStatus(gulf)).toBe("verified");
-    expect(st.notices.some((n) => n.title.en === "Possible sanctions match: Gulf Horizon Trading")).toBe(true);
+    expect(st.notices.some((n) => n.title.en === "Possible sanctions match: Gorizont Trade")).toBe(true);
     // that there is a possible match, who it might be and on which list are for Sila's reviewers alone: the company
     // itself (and anyone it deals with) sees none of it (owner, 3 Nov)
     const own = (await imp.state()).orgs.gulf;

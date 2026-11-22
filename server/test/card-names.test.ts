@@ -60,7 +60,7 @@ describe("the importer's cards name each party once, as what it is to the docume
     FORM.submitDocument(st, as("mirqab"), id, item(id, "DO").key, pdf("do"), "link", undefined, { number: "DO-1" } as never);
     const p = planOf("gulf", id)!;
     expect(p.title).toBe("Send the delivery order to Baltic customs post (electronic declaration centre)");
-    expect(p.body).toMatch(/^The delivery order from Al-Mirqab [A-Za-z ]+ is in\./);
+    expect(p.body).toMatch(/^The delivery order from Tamozhenny Partner is in\./);
     expect(p.body).not.toMatch(/'s delivery order/);
   });
 
@@ -68,9 +68,9 @@ describe("the importer's cards name each party once, as what it is to the docume
     const id = arrived();
     COMMANDS.askForOrder(st, as("mirqab"), id, "gma");
     const w = planOf("gulf", id)!;
-    expect(w.title).toBe("Waiting for the delivery order from Gulf Maritime Agencies");
+    expect(w.title).toBe("Waiting for the delivery order from Nevsky Shipping Agency");
     expect(w.body).toMatch(/collects it once the charges are settled\.$/);
-    expect(w.body).not.toContain("Gulf Maritime");
+    expect(w.body).not.toContain("Nevsky Shipping");
   });
 
   it("waiting for a supplier reached by link: the request 'has been opened', the supplier named only in the title", () => {
@@ -88,9 +88,9 @@ describe("the importer's cards name each party once, as what it is to the docume
   it("the broker waiting on the importer to send documents on: 'are in', the importer named only in the title", () => {
     const id = shipped();
     const w = planOf("mirqab", id)!;
-    expect(w.title).toMatch(/^Waiting for Gulf [A-Za-z ]+ to send /);
+    expect(w.title).toMatch(/^Waiting for Gorizont Trade to send /);
     expect(w.body).toMatch(/ are in\. Once it sends them to you, you prepare the declaration\.$/);
-    expect(w.body).not.toContain("Gulf");
+    expect(w.body).not.toContain("Gorizont");
   });
 
   it("the broker collecting the agent's delivery order: the title names the agent, the body the charges, and the step is marked outside Sila", () => {
@@ -99,7 +99,7 @@ describe("the importer's cards name each party once, as what it is to the docume
     // it, never someone the reader pays for; manual run E7, file C, D889)
     COMMANDS.askForOrder(st, as("mirqab"), id, "gma");
     const c = planOf("mirqab", id)!;
-    expect(c.title).toBe("Collect the delivery order from Gulf Maritime Agencies");
+    expect(c.title).toBe("Collect the delivery order from Nevsky Shipping Agency");
     expect(c.body).toMatch(/^Settle the charges, and the delivery order is issued into this file in the name of the consignee the transport document names\./);
     expect(c.body).not.toContain("Gulf Maritime");
     expect(c.offline).toBe(true);

@@ -211,7 +211,7 @@ describe("payment and title, every combination", () => {
     if (byBank) {
       const set = sets()[0];
       if (sets().length !== 1 || set.to !== "qibla" || JSON.stringify(set.docs.map((x) => st.docs[x].type).sort()) !== JSON.stringify(expected)) fail("presented", `sets ${JSON.stringify(sets().map((x) => [x.to, x.docs.map((y) => st.docs[y].type)]))}, expected one of ${expected}`);
-      if (!short && !file().events.some((e) => /are all in: (presented|sent for collection) to Qibla Bank/.test(e.action.en))) fail("presented", "not presented by Sila with the last document");
+      if (!short && !file().events.some((e) => /are all in: (presented|sent for collection) to Severny Kapital Bank/.test(e.action.en))) fail("presented", "not presented by Sila with the last document");
       // the scans are in; the seller sends the originals, and the bank examines or presents them once it holds them; an
       // eBL goes on the register, never by courier: the set is received once the eBL reaches the bank (below)
       // (against acceptance the draft is the exception: a bill of exchange is signed, presented and protested on paper,
@@ -228,11 +228,11 @@ describe("payment and title, every combination", () => {
         if (r) fail("presented", `originals sent by courier with an eBL: ${r}`);
       } else {
         plan("qibla", "presented", /^Waiting for Ningbo Everbright Lighting's originals$/, "wait");
-        plan("ningbo", "presented", /^Send the originals to Qibla Bank$/, "do");
+        plan("ningbo", "presented", /^Send the originals to Severny Kapital Bank$/, "do");
         COMMANDS.sendSetOriginals(st, actor("ningbo"), id, set.id, "DHL", "DHL-1");
         plan("qibla", "originals sent", /^Record the originals received$/, "do");
         COMMANDS.receiveOriginals(st, actor("qibla"), id, set.id, "QB-IN-1");
-        plan("qibla", "originals in", pay === "lc" ? /^Examine the documents$/ : /^Present the documents to Gulf Horizon Trading$/, "do");
+        plan("qibla", "originals in", pay === "lc" ? /^Examine the documents$/ : /^Present the documents to Gorizont Trade$/, "do");
       }
     } else if (sets().length || due()) fail("transport in", "a presentation without the banks");
     // an eBL is issued to its shipper, and passes through the banks when they are paid through them
@@ -245,7 +245,7 @@ describe("payment and title, every combination", () => {
       if (r) fail("eBL issued", `the importer surrendering: ${r}`);
       COMMANDS.endorseEbl(st, actor("ningbo"), id, e.id, true);
       if (ebl()!.ebl!.holder !== (byBank ? "qibla" : "gulf")) fail("eBL endorsed", `held by ${ebl()!.ebl!.holder}`);
-      if (byBank) plan("qibla", "eBL endorsed", pay === "lc" ? /^Examine the documents$/ : /^Present the documents to Gulf Horizon Trading$/, "do");
+      if (byBank) plan("qibla", "eBL endorsed", pay === "lc" ? /^Examine the documents$/ : /^Present the documents to Gorizont Trade$/, "do");
       check("eBL endorsed");
     }
     // the broker prepares the declaration once everything it is made from is in, before the goods arrive and before any
@@ -293,7 +293,7 @@ describe("payment and title, every combination", () => {
       // collection, sending it presents the documents)
       if (pay === "lc") COMMANDS.recordBankAct(st, actor("qibla"), id, live()[0].id, "complying", "QB-1");
       COMMANDS.sendAdvice(st, actor("qibla"), id, live()[0].id, { name: "advice.pdf", size: 10 }, { number: "QB-ADV-1", currency: "USD", total: 1000 });
-      plan("gulf", "taken up", pay === "lc" ? /^Settle USD 1,000 with Qibla Bank$/ : pay === "dp" ? /^Pay Qibla Bank USD 1,000 for the documents$/ : /^Accept the draft for USD 1,000 at Qibla Bank$/, "do");
+      plan("gulf", "taken up", pay === "lc" ? /^Settle USD 1,000 with Severny Kapital Bank$/ : pay === "dp" ? /^Pay Severny Kapital Bank USD 1,000 for the documents$/ : /^Accept the draft for USD 1,000 at Severny Kapital Bank$/, "do");
       // a document waiting for the importer to send on as the bank asks to be paid: the bank's request leads, the
       // sending under it (the owner, 8 November: Y2 led with "Send 3 documents", the settlement second), naming what goes
       // to whom, whatever the bank's answer (K3 on Test, 10 November: "Then send 3 documents to the parties that use them")
@@ -302,12 +302,12 @@ describe("payment and title, every combination", () => {
         delete file().autoRelease;
         FORM.addDocument(st, actor("ningbo"), id, "INSPECTION", { name: "insp-w.pdf", size: 10 }, { number: "INSP-W" });
         const p = planOf("gulf");
-        if (!p || !(pay === "lc" ? /^Settle USD 1,000 with Qibla Bank$/ : /^Pay Qibla Bank USD 1,000 for the documents$/).test(p.title) || !/ Also send the .+ to (?!the parties).+\.$/.test(String(p.body)))
+        if (!p || !(pay === "lc" ? /^Settle USD 1,000 with Severny Kapital Bank$/ : /^Pay Severny Kapital Bank USD 1,000 for the documents$/).test(p.title) || !/ Also send the .+ to (?!the parties).+\.$/.test(String(p.body)))
           fail("taken up, a document to send", `the importer's step: "${p?.title}" | …${String(p?.body).slice(-140)}`);
         st = keep;
       }
       // (the bank waits for the importer's answer; releasing is its step once the importer has paid, settled or accepted)
-      plan("qibla", "taken up", pay === "lc" ? /^Waiting for Gulf Horizon Trading to settle USD 1,000$/ : pay === "dp" ? /^Waiting for Gulf Horizon Trading to pay USD 1,000$/ : /^Waiting for Gulf Horizon Trading to accept the draft$/, "wait");
+      plan("qibla", "taken up", pay === "lc" ? /^Waiting for Gorizont Trade to settle USD 1,000$/ : pay === "dp" ? /^Waiting for Gorizont Trade to pay USD 1,000$/ : /^Waiting for Gorizont Trade to accept the draft$/, "wait");
       // taken up: never presented again, whatever changes on the file
       FORM.addDocument(st, actor("ningbo"), id, "INSPECTION", { name: "insp.pdf", size: 10 }, { number: "INSP-1" });
       if (due() || live().length !== 1 || refused(() => COMMANDS.presentAsTheyAre(st, actor("ningbo"), id), "not_due")) fail("taken up", "due again after the bank took the documents up");
@@ -366,7 +366,7 @@ describe("payment and title, every combination", () => {
       check("originals in");
     }
     if (d.mode !== "land") {
-      if (agent) plan("gma", "arrived", /^Issue the delivery order for Gulf Horizon Trading$/, "do");
+      if (agent) plan("gma", "arrived", /^Issue the delivery order for Gorizont Trade$/, "do");
       send("DO");
       check("delivery order in");
       const left = approveBlockers(st, file(), actor("mirqab")).map((b) => b.code);

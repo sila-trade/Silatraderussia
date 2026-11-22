@@ -154,7 +154,7 @@ describe("e-mail through a Gmail account", () => {
 describe("the workflow's e-mails", () => {
   it("each says what happened, which file, what to do and the one button, in the reader's language first", () => {
     const m = workflowMail({ kind: "invite_broker", subject: { en: "Gulf Star Trading invites you to Sila as its customs broker", ar: "تدعوكم نجمة الخليج إلى صلة مخلّصاً جمركياً لها" },
-      url: "https://sila.example/register/?invite=t1", to: { en: "Al-Mirqab Brokerage", ar: "مكتب المرقاب" }, link: false }, "ar");
+      url: "https://sila.example/register/?invite=t1", to: { en: "Tamozhenny Partner", ar: "مكتب المرقاب" }, link: false }, "ar");
     expect(m.subject.startsWith("تدعوكم")).toBe(true);
     expect(m.text).toContain("Register your brokerage: https://sila.example/register/?invite=t1");
     expect(m.text.indexOf("مرحباً")).toBeLessThan(m.text.indexOf("Hello"));

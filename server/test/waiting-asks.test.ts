@@ -61,7 +61,7 @@ describe("what a party asked for and still waits on", () => {
     const lc = file().checklist.find((i) => i.type === "LC")!;
     COMMANDS.returnItem(st, imp, FILE, lc.key, { en: "Extend the latest shipment date to 30 Nov", ar: "تمديد آخر موعد للشحن" });
     const p = planOf("kap");
-    expect(p).toMatchObject({ tone: "wait", title: "Waiting for Qibla Bank to amend the letter of credit" });
+    expect(p).toMatchObject({ tone: "wait", title: "Waiting for Severny Kapital Bank to amend the letter of credit" });
     expect(p.body).toMatch(/^You asked for: Extend the latest shipment date to 30 Nov\./);
   });
 

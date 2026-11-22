@@ -88,7 +88,7 @@ export function lowerStart(text: string): string | undefined {
  * A page that says one thing twice (the owner's rule: a status shows once per screen): the same sentence, or nearly, in
  * two of its blocks or steps as the page shows them (page.ts pageSeen), or within one: a step headed "Record the originals
  * received" with a form under it headed the same (run L5 on Test, 11 November, D448). Run K3 on Test, 10 November: the bank's step
- * and the collection's step under it both said "Gulf Horizon Trading marked your request as paid on 11 Nov 2026". Only
+ * and the collection's step under it both said "Gorizont Trade marked your request as paid on 11 Nov 2026". Only
  * what is shown counts (a step not yet in hand shows its name and hint, never what it will say), and the same sentence:
  * "the documents released" heading one step and a sentence that only names it elsewhere is no repeat.
  */
@@ -110,7 +110,7 @@ export function saidTwiceOnPage(items: { where: string; heading?: string; lines:
 /**
  * A block whose heading names a company and whose lines name it again (the manual runs of 12 and 13 November, F2 and
  * the rest: "Waiting for Ningbo Everbright Lighting to accept your order" over "The file moves on once Ningbo Everbright
- * Lighting accepts it"; "Your documents for Qibla Bank" over "Each goes to Qibla Bank as it comes in"). Under a heading
+ * Lighting accepts it"; "Your documents for Severny Kapital Bank" over "Each goes to Severny Kapital Bank as it comes in"). Under a heading
  * that names it, a line says "it", or the company's role ("the bank", "the seller"). `companies`: the names the page
  * may show, in both languages (file-page.ts pageNames).
  */
@@ -198,7 +198,7 @@ function shielded(text: string, names: string[], things: string[] = []): { text:
   if (!m) pairs.set(a, (m = new WeakMap()));
   if (!order) m.set(b, (order = [...new Set([...a, ...b])].sort((x, y) => y.length - x.length)));
   // (a name's last stop that a capital follows ends its sentence too, as English writes one stop for both: "… the
-  // applicant Gulf Horizon Trading Co. W.L.L. Correct the documents …" is two sentences; kept whole, the two ran as one
+  // applicant Gorizont Trade LLC Correct the documents …" is two sentences; kept whole, the two ran as one
   // and a lead said again what the card under it says, in English only: D467)
   for (const n of order) if (t.includes(n)) t = t.split(n).map((x, i, all) => (i === all.length - 1 ? x : x + (n.endsWith(".") && /^(\s*$|\s*\n|\s+\p{Lu})/u.test(all[i + 1]) ? ended(n) : whole(n)))).join("");
   // (and a name that ends its sentence still reads as the name)

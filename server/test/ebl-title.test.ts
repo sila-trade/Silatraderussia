@@ -253,12 +253,12 @@ describe("a bill to the order of a bank", () => {
     // the shipper isn't named on a bill to the bank's order: it hands the bill over, it doesn't endorse it
     expect(byHand(doc.ebl!, doc.consignee)).toBe(true);
     pass(seller, "qibla");
-    expect(file().events.some((e) => /^eBL handed over by .* to Qibla Bank, which now holds it/.test(e.action.en))).toBe(true);
+    expect(file().events.some((e) => /^eBL handed over by .* to Severny Kapital Bank, which now holds it/.test(e.action.en))).toBe(true);
     expect(file().events.some((e) => /^eBL endorsed by/.test(e.action.en))).toBe(false);
     // from the bank named on it, each holder endorses it
     expect(byHand(doc.ebl!, doc.consignee)).toBe(false);
     pass(bank, "kap", "QB-REL-6");
-    expect(file().events.some((e) => /^eBL endorsed by Qibla Bank to .*, which now holds title \(QB-REL-6\)/.test(e.action.en))).toBe(true);
+    expect(file().events.some((e) => /^eBL endorsed by Severny Kapital Bank to .*, which now holds title \(QB-REL-6\)/.test(e.action.en))).toBe(true);
     // a bill to the shipper's own order is endorsed by the shipper from the start
     expect(byHand({ form: "to_order", steps: [{ to: "siam" }] }, "siam")).toBe(false);
     expect(byHand({ form: "straight", steps: [{ to: "siam" }] }, "kap")).toBe(false);

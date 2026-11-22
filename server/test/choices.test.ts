@@ -393,7 +393,7 @@ describe("documents beyond the law's", () => {
     const it = file(id).checklist.find((i) => i.owner === insp.id)!;
     expect(it).toMatchObject({ type: "INSPECTION", addedBy: "asked", asker: "gulf" });
     expect(asked(id, insp.id)).toContain(it.key);
-    expect(told(insp.id, /Gulf Horizon Trading asks you for a document/)).toBe(true);
+    expect(told(insp.id, /Gorizont Trade asks you for a document/)).toBe(true);
     // asked again by the same e-mail: the same company, already asked
     expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection", email: "OPS@gulf-inspection.example", country: "KW" }))).toBe("already_asked");
     expect(orgs()).toBe(before + 1);
@@ -418,7 +418,7 @@ describe("documents beyond the law's", () => {
     // its view of the file: what it was asked and the step that asked it, no price, no other request, nobody else's
     const v = viewFor(st, insp.id), f = v.shipments.find((x) => x.id === id)!;
     expect(f.checklist.map((i) => i.key)).toEqual([it.key]);
-    expect(f.events.map((e) => e.action.en)).toEqual(["Gulf Horizon Trading asked Gulf Inspection Co for the inspection certificate"]);
+    expect(f.events.map((e) => e.action.en)).toEqual(["Gorizont Trade asked Gulf Inspection Co for the inspection certificate"]);
     expect(f.docs).toEqual([]);
     expect(f.lines.every((l) => l.value === 0 && l.unitPrice === 0)).toBe(true);
     expect(v.requests.filter((r) => r.shipment === id).map((r) => r.to)).toEqual([insp.id]);

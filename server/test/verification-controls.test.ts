@@ -18,9 +18,9 @@ let st: State;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = () => COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
   codes: ["100630000000"], share: false, broker: "mirqab", payment: "cad", collection: "dp", billKind: "swb" }) as string;
-/** a Kuwaiti forwarder the importer adds, which then claims its account on its link: its application, to decide */
+/** a forwarder at home the importer adds, which then claims its account on its link: its application, to decide */
 const forwarderApplying = (email: string) => {
-  const org = COMMANDS.inviteOrg(st, imp, "Shuwaikh Freight Services", "KW", email, "forwarder") as string;
+  const org = COMMANDS.inviteOrg(st, imp, "Shuwaikh Freight Services", "RU", email, "forwarder") as string;
   const person = Object.values(st.people).find((p) => p.org === org)!.id;
   COMMANDS.claimAccount(st, { org, person }, org, "Mona Al-Fadhli");
   return { org, person, v: () => st.verifications.find((x) => x.org === org && !x.person && x.state === "pending_review")! };

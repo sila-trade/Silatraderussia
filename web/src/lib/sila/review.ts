@@ -36,7 +36,7 @@ const manual = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => 
 /** Who issues each Kuwaiti company paper: Sila can't ask any of them, so the reviewer checks the paper with them */
 const ISSUER: Partial<Record<DocType, Bi>> = {
   CR: b("the Ministry of Commerce and Industry", "وزارة التجارة والصناعة"), IL: b("the Ministry of Commerce and Industry", "وزارة التجارة والصناعة"),
-  CBL: b("the General Administration of Customs", "الإدارة العامة للجمارك"), SIG: b("the Public Authority for Manpower or the Ministry of Social Affairs", "الهيئة العامة للقوى العاملة أو وزارة الشؤون الاجتماعية"),
+  CBL: b("the General Administration of Customs", "Federal Customs Service of Russia"), SIG: b("the Public Authority for Manpower or the Ministry of Social Affairs", "الهيئة العامة للقوى العاملة أو وزارة الشؤون الاجتماعية"),
   KCCI: b("the Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت"),
 };
 

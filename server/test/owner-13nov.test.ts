@@ -82,11 +82,11 @@ describe("goods consigned to the collecting bank after the documents went back u
     // the seller reads that the bank holds the goods for it, and is asked to instruct it
     const p0 = planOf("siam")!;
     expect(p0.tone).toBe("do");
-    expect(p0.body).toMatch(/The goods are consigned to the bank, which holds them at your disposal\. Instruct it to release them to Kuwait Auto Parts if it pays after all, or to another party you name, or to keep them\.$/);
+    expect(p0.body).toMatch(/The goods are consigned to the bank, which holds them at your disposal\. Instruct it to release them to Avtodetal Import if it pays after all, or to another party you name, or to keep them\.$/);
     expect(p0.primary).toMatchObject({ kind: "goodsInstruction", label: "Instruct the bank on the goods" });
     // the file can't be closed from under the bank
     expect(closeOf(st, file(FILE), imp).goods).toBe("qibla");
-    expect(() => COMMANDS.cancelShipment(st, imp, FILE, "Sale off")).toThrow(/Qibla Bank holds the goods consigned to it: the file stays open until it records them released/);
+    expect(() => COMMANDS.cancelShipment(st, imp, FILE, "Sale off")).toThrow(/Severny Kapital Bank holds the goods consigned to it: the file stays open until it records them released/);
     // only the seller instructs, and names the party
     expect(() => COMMANDS.instructBankOnGoods(st, imp, FILE, "keep")).toThrow(/Only the seller instructs/);
     expect(() => COMMANDS.instructBankOnGoods(st, seller, FILE, "release", " ")).toThrow(/Name the party/);

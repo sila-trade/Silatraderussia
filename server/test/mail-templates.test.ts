@@ -5,8 +5,8 @@ import { TEMPLATES, type Template } from "../src/mail/templates";
 // langOfCountry): its subject, the one link where it has one, no other language beside it, and nothing left unfilled
 // (the gap audit of 7 November: six of them no test had rendered).
 
-const org = { en: "Gulf Horizon Trading Co. W.L.L.", ar: "شركة الأفق الخليجي للتجارة ذ.م.م" };
-const by = { en: "Fatima Al-Mutawa", ar: "فاطمة المطوع" };
+const org = { en: "Gorizont Trade LLC", ar: "Gorizont Trade LLC" };
+const by = { en: "Elena Sokolova", ar: "Elena Sokolova" };
 const URL = "https://sila-trading.com/x/?t=abc123";
 const SAMPLE: Record<Template, Record<string, unknown>> = {
   verify: { url: URL, name: "Reem" }, reset: { url: URL }, invite: { url: URL, org, by }, claim: { url: URL, org },

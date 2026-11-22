@@ -16,7 +16,7 @@ export const PENDING: Pending[] = [
   { name: b("Kuwait Mobile ID (PACI)", "هويتي (الهيئة العامة للمعلومات المدنية)", "Kuwait Mobile ID (PACI)"),
     gives: b("The identity of whoever signs for a company, confirmed by their civil ID, and signing with it", "هوية من يوقّع عن الشركة مؤكدة ببطاقته المدنية، والتوقيع بها", "Личность того, кто подписывает от имени компании, подтвержденная по гражданскому удостоверению, и подписание с его помощью"),
     needs: b("Integration credentials from PACI, or a licensed provider already connected", "بيانات ربط من الهيئة، أو مزوّد مرخّص متصل بها", "Учетные данные для интеграции от PACI или лицензированный провайдер, уже подключенный") },
-  { name: b("Customs e-services (General Administration of Customs)", "الخدمات الإلكترونية للجمارك (الإدارة العامة للجمارك)", "Электронные услуги таможни (Главное таможенное управление)"),
+  { name: b("Customs e-services (General Administration of Customs)", "الخدمات الإلكترونية للجمارك (Federal Customs Service of Russia)", "Электронные услуги таможни (Главное таможенное управление)"),
     gives: b("Licensed customs brokers, importer codes, and each declaration's status from the customs system", "المخلّصون المرخّصون، ورموز المستوردين، وحالة كل بيان من النظام الجمركي", "Лицензированные таможенные брокеры, коды импортеров и статус каждой декларации из таможенной системы"),
     needs: b("An agreement with customs", "اتفاقية مع الجمارك", "Соглашение с таможней") },
   { name: b("Chamber of Commerce and Industry (KCCI)", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата (KCCI)"),

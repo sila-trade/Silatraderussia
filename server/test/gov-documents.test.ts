@@ -17,7 +17,7 @@ import { filingPackageWords } from "@core/broker-words";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" };
-const BANK = { name: "Qibla Bank K.S.C.", email: "tf@qibla.example", country: "KW" };
+const BANK = { name: "Severny Kapital Bank K.S.C.", email: "tf@qibla.example", country: "KW" };
 // milled rice from India, paid by a letter of credit: food (PAFN) and plants (PAAF)
 const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB India", codes: ["100630000000"], payment: "lc" as const };
 let st: State;

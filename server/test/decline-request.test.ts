@@ -60,7 +60,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     expect(s.turnedDown?.at(-1)).toMatchObject({ org: "wafra", as: "forwarder", reason: "No space on Ningbo sailings this month" });
     expect(st.notices.some((x) => x.org === "gulf" && /declined the booking/.test(x.title.en))).toBe(true);
     const p = planOf(id, "gulf");
-    expect(p.title).toBe("Al-Wafra Logistics declined the booking");
+    expect(p.title).toBe("Severny Put Logistics declined the booking");
     expect(p.primary?.kind).toBe("details");
     // naming another takes the step away
     COMMANDS.correctDetails(st, imp, id, { forwarder: "wafra" });
@@ -137,7 +137,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     expect(item(id, "DO").owner).not.toBe("gma");
     for (const org of ["gulf", "mirqab"]) {
       const p = planOf(id, org);
-      expect(p.title).toBe("Gulf Maritime Agencies declined the delivery order");
+      expect(p.title).toBe("Nevsky Shipping Agency declined the delivery order");
       expect(p.primary?.kind).toBe("sheet");
     }
   });

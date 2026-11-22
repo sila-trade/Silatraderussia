@@ -36,7 +36,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
 describe("the bank's shipping guarantee", () => {
   it("is offered to the importer once the goods are in and the original bills are still with its bank", () => {
-    // a credit with Qibla Bank, not on Sila: the original bills come to the importer once it settles there
+    // a credit with Severny Kapital Bank, not on Sila: the original bills come to the importer once it settles there
     expect(docsWithBank(st, file())).toMatchObject({ bank: "qibla", ask: "settle" });
     // (not before the goods are in)
     setEnv({ now: () => Date.parse(AT) });
@@ -57,7 +57,7 @@ describe("the bank's shipping guarantee", () => {
     expect(() => COMMANDS.recordGuarantee(st, imp, FILE, "QB-SG-77", "2099-01-01")).toThrow(expect.objectContaining({ code: "bad_day" }));
     COMMANDS.recordGuarantee(st, imp, FILE, "QB-SG-77", "2026-10-07T12:00:00.000Z");
     expect(file().guarantee).toMatchObject({ bank: "qibla", ref: "QB-SG-77", by: imp.person, on: "2026-10-07T12:00:00.000Z" });
-    expect(file().events.some((e) => /recorded Qibla Bank's shipping guarantee to the carrier.*QB-SG-77/.test(e.action.en))).toBe(true);
+    expect(file().events.some((e) => /recorded Severny Kapital Bank's shipping guarantee to the carrier.*QB-SG-77/.test(e.action.en))).toBe(true);
     // the delivery order no longer waits for an original bill
     expect(billAtBank(st, file())).toEqual([]);
     // the broker approves from the copies: customs' to accept, against the importer's undertaking
@@ -98,7 +98,7 @@ describe("the bank's shipping guarantee", () => {
     expect(p.title).toMatch(/^Hand an original bill of lading to/);
     COMMANDS.returnGuarantee(st, imp, FILE);
     expect(file().guarantee?.back?.by).toBe(imp.person);
-    expect(file().events.some((e) => /An original bill of lading was handed to .*, which gave Qibla Bank's shipping guarantee \(QB-SG-77\) back to /.test(e.action.en))).toBe(true);
+    expect(file().events.some((e) => /An original bill of lading was handed to .*, which gave Severny Kapital Bank's shipping guarantee \(QB-SG-77\) back to /.test(e.action.en))).toBe(true);
     // once; the bank isn't on Sila, so Sila tells it nothing
     expect(() => COMMANDS.returnGuarantee(st, imp, FILE)).toThrow(expect.objectContaining({ code: "not_now" }));
     expect(st.notices.some((n) => n.org === "qibla")).toBe(false);
@@ -111,7 +111,7 @@ describe("the bank's shipping guarantee", () => {
     expect(() => COMMANDS.cancelGuarantee(st, imp, FILE)).toThrow(expect.objectContaining({ code: "not_now" }));
     COMMANDS.cancelGuarantee(st, { org: "qibla", person: "p-dalal" }, FILE);
     expect(file().guarantee?.cancelled?.by).toBe("p-dalal");
-    expect(st.notices.some((n) => n.org === "kap" && n.title.en === `Qibla Bank cancelled its shipping guarantee · ${FILE}`)).toBe(true);
+    expect(st.notices.some((n) => n.org === "kap" && n.title.en === `Severny Kapital Bank cancelled its shipping guarantee · ${FILE}`)).toBe(true);
     expect(() => COMMANDS.cancelGuarantee(st, { org: "qibla", person: "p-dalal" }, FILE)).toThrow(expect.objectContaining({ code: "not_now" }));
   });
 
@@ -162,11 +162,11 @@ describe("the bank's shipping guarantee", () => {
     const dlv = file().checklist.find((i) => i.type === "DO")!;
     dlv.owner = "gma";
     COMMANDS.recordGuarantee(st, imp, FILE, "QB-SG-77");
-    const told = st.notices.find((n) => n.org === "gma" && /^Qibla Bank issued a shipping guarantee for .+ · /.test(n.title.en));
+    const told = st.notices.find((n) => n.org === "gma" && /^Severny Kapital Bank issued a shipping guarantee for .+ · /.test(n.title.en));
     expect(told?.body.en).toMatch(/Guarantee QB-SG-77 stands in for an original bill of lading/);
     const p = planOf("gma");
     expect(p.title).toMatch(/^Issue the delivery order for/);
-    expect(p.body).toMatch(/against Qibla Bank's shipping guarantee QB-SG-77, in place of an original bill of lading/);
+    expect(p.body).toMatch(/against Severny Kapital Bank's shipping guarantee QB-SG-77, in place of an original bill of lading/);
     // (issued by the agent: a document the agent's own view keeps)
     const inv = st.docs[file().checklist.find((i) => i.type === "INV")!.doc!];
     st.docs["doc-do-test"] = { ...inv, id: "doc-do-test", type: "DO", number: "DO-77", issuer: "gma", submittedBy: "gma" };
@@ -175,17 +175,17 @@ describe("the bank's shipping guarantee", () => {
     // the agent holds the guarantee until an original is handed in, and is told so
     const holding = planOf("gma");
     expect([holding.title, holding.primary?.kind]).toEqual(["Waiting for an original bill of lading", "message"]);
-    expect(holding.body).toMatch(/against Qibla Bank's shipping guarantee QB-SG-77 of .*, and hold it until an original bill of lading is handed in\. Once the bank releases the original bills/);
+    expect(holding.body).toMatch(/against Severny Kapital Bank's shipping guarantee QB-SG-77 of .*, and hold it until an original bill of lading is handed in\. Once the bank releases the original bills/);
     COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1");
     const agent = { org: "gma", person: Object.values(st.people).find((x) => x.org === "gma" && !x.left)!.id };
     expect(canReturnGuarantee(st, file(), agent)).toBe(true);
     expect(planOf("gma").primary?.kind).toBe("guaranteeBack");
     COMMANDS.returnGuarantee(st, agent, FILE);
-    expect(st.notices.some((n) => n.org === "kap" && n.title.en.endsWith(`gave the shipping guarantee back to you · ${FILE}`) && /took an original bill of lading for Qibla Bank's guarantee QB-SG-77: return the guarantee to the bank, which cancels it/.test(n.body.en))).toBe(true);
+    expect(st.notices.some((n) => n.org === "kap" && n.title.en.endsWith(`gave the shipping guarantee back to you · ${FILE}`) && /took an original bill of lading for Severny Kapital Bank's guarantee QB-SG-77: return the guarantee to the bank, which cancels it/.test(n.body.en))).toBe(true);
     // its part done, said so with the guarantee it gave back, never "nothing needed"
     const back = planOf("gma");
     expect([back.tone, back.title]).toEqual(["done", "An original bill of lading was handed in"]);
-    expect(back.body).toMatch(/^An original bill of lading was handed in to you on .*, and you gave Qibla Bank's shipping guarantee QB-SG-77 back to .*\.$/);
+    expect(back.body).toMatch(/^An original bill of lading was handed in to you on .*, and you gave Severny Kapital Bank's shipping guarantee QB-SG-77 back to .*\.$/);
   });
 
   it("stands in for the release of goods consigned to the bank: the bill to its order, as a credit's often is", () => {

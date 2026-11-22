@@ -498,7 +498,7 @@ describe("a cancelled file's link says who cancelled it, when and why (D535, M8 
     const id = open();
     COMMANDS.cancelShipment(st, imp, id, "The buyer's order was withdrawn.");
     const sub = cancelledLinkSub(st.orgs.gulf.short, file(id))!;
-    expect(sub.en).toMatch(/^Gulf .* cancelled this shipment on .+: The buyer's order was withdrawn\. Nothing more is needed from you for it\.$/);
+    expect(sub.en).toMatch(/^Gorizont .* cancelled this shipment on .+: The buyer's order was withdrawn\. Nothing more is needed from you for it\.$/);
     // (and the importer's own file lists no steps to come under it)
     expect(ownFilePage(st, file(id), "gulf", imp).overview.find((x) => x.id === "how this import goes")?.shown).toBe(false);
   });

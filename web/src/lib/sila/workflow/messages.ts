@@ -31,8 +31,8 @@ function selfNamed(st: Pick<State, "orgs">, org: string, texts: { en: string; ar
   if (!o || o.kind === "operator") return [];
   // (a longer name holding it is another's: a company's, or a document's, as "Customs declaration at the first point of
   // entry" holds "Customs")
-  const all = [...Object.values(st.orgs).flatMap((x) => [x.name.en, x.short.en, x.name.ar, x.short.ar]),
-    ...Object.values(DOC).flatMap((d) => [d.name.en, d.short.en, d.name.ar, d.short.ar])].filter(Boolean);
+  const all = [...Object.values(st.orgs).flatMap((x) => [x.name.en, x.short.en, x.name.ar, x.short.ar, x.name.ru, x.short.ru]),
+    ...Object.values(DOC).flatMap((d) => [d.name.en, d.short.en, d.name.ar, d.short.ar, d.name.ru, d.short.ru])].filter((x): x is string => !!x);
   const stands = (text: string, nm: string) => {
     const longer = all.filter((x) => x !== nm && x.includes(nm));
     for (let i = text.indexOf(nm); i >= 0; i = text.indexOf(nm, i + 1)) {
@@ -42,8 +42,11 @@ function selfNamed(st: Pick<State, "orgs">, org: string, texts: { en: string; ar
     }
     return false;
   };
-  const mine = { en: [...new Set([o.name.en, o.short.en])].filter((x) => x && x.length > 2), ar: [...new Set([o.name.ar, o.short.ar])].filter((x) => x && x.length > 2) };
-  return texts.flatMap((t) => [mine.en.some((x) => stands(t.en, x)) ? t.en : "", mine.ar.some((x) => stands(t.ar, x)) ? t.ar : ""]).filter(Boolean).map((x) => x.slice(0, 140));
+  const names = (xs: (string | undefined)[]) => [...new Set(xs)].filter((x): x is string => !!x && x.length > 2);
+  const mine = { en: names([o.name.en, o.short.en]), ar: names([o.name.ar, o.short.ar]), ru: names([o.name.ru, o.short.ru]) };
+  // (each text once: a name the languages write alike is found in each of them, and said once)
+  return [...new Set(texts.flatMap((t) => [mine.en.some((x) => stands(t.en, x)) ? t.en : "", mine.ar.some((x) => stands(t.ar, x)) ? t.ar : "",
+    t.ru && mine.ru.some((x) => stands(t.ru!, x)) ? t.ru : ""]).filter(Boolean).map((x) => x.slice(0, 140)))];
 }
 
 /**

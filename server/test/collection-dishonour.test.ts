@@ -41,10 +41,10 @@ describe("an accepted draft unpaid at maturity, protested and returned", () => {
     now += 31 * 864e5;
     COMMANDS.recordBankAct(st, bank, FILE, set, "dishonoured", "QB-DSH");
     COMMANDS.recordBankAct(st, bank, FILE, set, "returned", "QB-RET");
-    expect(planOf("siam")).toMatchObject({ tone: "done", title: "Qibla Bank returned the accepted draft unpaid" });
-    expect(planOf("siam")?.body).toMatch(/^The bank had it protested and returned it on .+ \(QB-RET\)\. Kuwait Auto Parts took the documents on its acceptance, so your claim on the draft is pursued outside Sila\.$/);
+    expect(planOf("siam")).toMatchObject({ tone: "done", title: "Severny Kapital Bank returned the accepted draft unpaid" });
+    expect(planOf("siam")?.body).toMatch(/^The bank had it protested and returned it on .+ \(QB-RET\)\. Avtodetal Import took the documents on its acceptance, so your claim on the draft is pursued outside Sila\.$/);
     expect(planOf("kap")).toMatchObject({ tone: "wait", title: "The accepted draft went back to Siam Tyre Industry unpaid" });
-    expect(planOf("kap")?.body).toMatch(/^Qibla Bank returned it on .*, protested, reference QB-RET\. You took the documents on your acceptance, so the seller pursues the draft with you outside Sila\.$/);
+    expect(planOf("kap")?.body).toMatch(/^Severny Kapital Bank returned it on .*, protested, reference QB-RET\. You took the documents on your acceptance, so the seller pursues the draft with you outside Sila\.$/);
     // the bank's steps: the draft's says how it ended, and the proceeds no longer to remit drop (B2, B3 by hand on Test, 8 November)
     const card = collectionCard(st, file(), "qibla", bank)!;
     expect(card.words.draft?.ended?.en).toBe("Draft not paid at maturity. Accepted draft protested and returned to the seller");
@@ -208,7 +208,7 @@ describe("the importer's bill, released by the collecting bank against its accep
     COMMANDS.correctDetails(st, imp, FILE, { agent: "gma" });
     file().eta = new Date(now).toISOString();
     const p = planOf("kap");
-    expect(p?.body).toMatch(/endorsed by you, which Qibla Bank released to you/);
+    expect(p?.body).toMatch(/endorsed by you, which Severny Kapital Bank released to you/);
     expect(p?.body).not.toMatch(releases);
   });
 });

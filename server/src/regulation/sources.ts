@@ -34,7 +34,7 @@ export type Source = {
 const BASE: Source[] = [
   {
     id: "kgac-circulars",
-    publisher: { en: "General Administration of Customs", ar: "الإدارة العامة للجمارك", ru: "Главное таможенное управление" },
+    publisher: { en: "General Administration of Customs", ar: "Federal Customs Service of Russia", ru: "Главное таможенное управление" },
     title: { en: "Customs circulars and instructions", ar: "التعاميم والتعليمات الجمركية", ru: "Таможенные циркуляры и инструкции" },
     url: "https://www.customs.gov.kw/CustomAnnouncement",
     rules: ["M-DO", "M-AWB", "M-CMR"],

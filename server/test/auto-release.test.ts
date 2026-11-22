@@ -35,7 +35,7 @@ describe("a file set to send automatically", () => {
     const last = file().releases!.at(-1)!;
     expect(last.auto).toBe(true);
     expect(last.org).toBe("gulf");
-    expect(file().events.some((e) => /^Sent automatically 1 document to Al-Mirqab Brokerage/.test(e.action.en))).toBe(true);
+    expect(file().events.some((e) => /^Sent automatically 1 document to Tamozhenny Partner/.test(e.action.en))).toBe(true);
   });
 
   it("sends what a change brought, never what was left waiting before it", () => {

@@ -79,9 +79,9 @@ describe("the documents under a credit", () => {
     // the scans are in; the five banking days run once the originals reach the bank (UCP 600 Art. 14(b))
     expect(examineBy(set)).toBeUndefined();
     expect(nextActs(file(), set)).toEqual([]);
-    expect(file().events.some((e) => /^The documents the credit calls for are all in: presented to Qibla Bank/.test(e.action.en))).toBe(true);
+    expect(file().events.some((e) => /^The documents the credit calls for are all in: presented to Severny Kapital Bank/.test(e.action.en))).toBe(true);
     // the bank is told, and the seller
-    expect([...st.mails, ...st.notices.map((n) => ({ to: n.org, subject: n.title }))].some((m) => m.to === "siam" && /presented to Qibla Bank/.test(m.subject.en))).toBe(true);
+    expect([...st.mails, ...st.notices.map((n) => ({ to: n.org, subject: n.title }))].some((m) => m.to === "siam" && /presented to Severny Kapital Bank/.test(m.subject.en))).toBe(true);
     // once: nothing more is due while the bank examines it
     expect(presentationDue(st, file(), new Date(Date.parse(AT) + 86_400_000).toISOString())).toBeUndefined();
     // the seller sends the originals; the bank records them received, then decides
@@ -178,7 +178,7 @@ describe("the documents under a credit", () => {
     };
     // (the seller read "Correct the commercial invoice", the whole notice as what to correct; the bank "Waiting for … to
     // correct the commercial invoice", though it holds the documents for the applicant's waiver or the presenter's word)
-    expect(planOf("siam").title).toMatch(/^Qibla Bank refused the documents/);
+    expect(planOf("siam").title).toMatch(/^Severny Kapital Bank refused the documents/);
     const b = planOf("qibla");
     expect(b.title).not.toMatch(/^Waiting for .* to correct/);
     expect(b.body).toContain("You sent the commercial invoice back to Siam Tyre Industry for correction.");

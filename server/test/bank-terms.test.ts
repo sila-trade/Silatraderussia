@@ -72,7 +72,7 @@ describe("a credit's own terms", () => {
       return planFor(v.shipments.find((x) => x.id === FILE)!, me, Date.parse(presentBy(st, s)!) + 8 * 86_400_000, w as never).body ?? "";
     };
     // a credit available with any bank: presented to the issuing bank
-    expect(late("en")).toMatch(/the documents were due at Qibla Bank by /);
+    expect(late("en")).toMatch(/the documents were due at Severny Kapital Bank by /);
     // available with the seller's bank: presented there, never "due at" the issuing bank
     credit().availableWith = "Bangkok Commerce Bank, Silom Branch";
     expect(late("en")).toMatch(/the documents were due at Bangkok Commerce Bank, Silom Branch by /);
@@ -391,7 +391,7 @@ describe("a collection's documents not as its instruction lists them", () => {
     expect(set().short?.docs).toEqual([{ doc: inv, how: "missing" }]);
     // the seller hears it at once, and is asked to send what the bank lacks
     expect(st.notices.some((n) => n.org === "siam" && /documents not as listed/.test(n.title.en) && /\(missing\)/.test(n.body.en))).toBe(true);
-    expect(planOf("siam").title).toBe("Send Qibla Bank what it lacks");
+    expect(planOf("siam").title).toBe("Send Severny Kapital Bank what it lacks");
     // the bank presents the documents as received, meanwhile
     expect(nextActs(f, set())).toEqual(["presented"]);
     // nothing to record before the seller sent it; then once
@@ -400,7 +400,7 @@ describe("a collection's documents not as its instruction lists them", () => {
     expect(set().short?.sent).toMatchObject({ courier: "DHL", ref: "DHL-77" });
     expect(() => COMMANDS.sendSetOriginals(st, seller, FILE, id, "DHL")).toThrow(expect.objectContaining({ code: "not_now" }));
     // presenting comes first (URC 522 Art. 6: without delay); then the documents the seller sent
-    expect(planOf("qibla").title).toBe("Present the documents to Kuwait Auto Parts");
+    expect(planOf("qibla").title).toBe("Present the documents to Avtodetal Import");
     advise(bank, FILE, id, "QB-P-2");
     expect(set().acts?.map((x) => x.kind)).toEqual(["presented"]);
     // the importer's request says what didn't reach the bank as listed

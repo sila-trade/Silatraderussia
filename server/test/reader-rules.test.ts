@@ -986,7 +986,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(80, [[48, "Certificate no."], [250, "Date"]]),
       ...row(94, [[48, "EXD-2026-104455"], [250, "2026-10-20"]]),
       ...row(120, [[48, "Exporter"], [250, "Consignee"]]),
-      ...row(134, [[48, "Ningbo Kaida Trading Co., Ltd."], [250, "Gulf Horizon Trading Co. W.L.L."]]),
+      ...row(134, [[48, "Ningbo Kaida Trading Co., Ltd."], [250, "Gorizont Trade LLC"]]),
       ...row(160, [[48, "HS code"], [130, "Description of goods"], [380, "Quantity"], [460, "Value (USD)"]]),
       ...row(174, [[48, "9405.42.00"], [130, "LED panel lights, 600 x 600 mm, 40 W"], [380, "1,200 PCS"], [460, "8,640.00"]]),
       ...row(200, [[48, "We hereby declare that the above particulars are true and correct."]]),
@@ -1016,11 +1016,11 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Invoice no."], [250, "Date"]]),
       ...row(114, [[48, "NE-INV-26-0931"], [250, "2026-10-20"]]),
       ...row(140, [[48, "Sold to"]]),
-      ...row(154, [[48, "Gulf Horizon Trading Co. W.L.L."]]),
+      ...row(154, [[48, "Gorizont Trade LLC"]]),
       ...row(166, [[48, "Shuwaikh Industrial Area, Kuwait"]]),
     ]);
     const { reading: r } = await readWithRules("INV", bytes);
-    expect(r.buyerName?.value).toBe("Gulf Horizon Trading Co. W.L.L.");
+    expect(r.buyerName?.value).toBe("Gorizont Trade LLC");
   });
 
   it("a box headed \"Buyer / consignee\": two labels joined, the buyer's name under them", async () => {

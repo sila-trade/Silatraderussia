@@ -409,7 +409,7 @@ export const linksInStep = (form: boolean | undefined, links: string[]): string[
 /**
  * A line of the step in hand, under the lead that heads it (the collecting bank's list, file-page.ts stepsLead): what the
  * lead says already is left to it, sentence by sentence, by the walks' own measure (text-props.ts leftToSay), as the
- * Guide's lines are. Run by the full walks, 11 November: "Gulf Horizon Trading marked it paid on 23 Nov 2026" in the
+ * Guide's lines are. Run by the full walks, 11 November: "Gorizont Trade marked it paid on 23 Nov 2026" in the
  * bank's lead and again on the step under it; "Return the documents to …" over "… instruction: return the documents"
  * (D455). Undefined when nothing is left, in either language.
  */
