@@ -104,14 +104,14 @@ describe("goods in bulk are weighed on the declaration and in its check (D507, M
 
 describe("customs' anti-dumping signal counts every line the measure covers (D508, M8 F90)", () => {
   it("two lines under one code: both named, the duty on both", () => {
-    const id = open({ codes: ["691010000000", "691010000000"], currency: "KWD" });
+    const id = open({ codes: ["691010000000", "691010000000"], currency: "RUB" });
     const sink = (desc: string, value: number) => ({ desc: { en: desc, ar: desc }, hs: "691010000000", qty: 10, unit: "pce", unitPrice: value / 10, value, netKg: 100, grossKg: 110, packages: 1, origin: "CN" });
-    send(id, "INV", { number: "CZ-1", date: "2026-09-30", currency: "KWD", incoterm: "CIF Shuwaikh", lines: [sink("Vitreous china wash basins", 1000), sink("Close-coupled water closets", 500)] });
+    send(id, "INV", { number: "CZ-1", date: "2026-09-30", currency: "RUB", incoterm: "CIF Shuwaikh", lines: [sink("Vitreous china wash basins", 1000), sink("Close-coupled water closets", 500)] });
     const sig = signalsOf(st, file(id)).filter((x) => x.key.startsWith("antidumping-"));
     expect(sig).toHaveLength(1);
     expect(sig[0].text.en).toMatch(/^Vitreous china wash basins and close-coupled water closets: anti-dumping duty: 51% /);
-    // 51% of the CIF value of both lines, KWD 1,500
-    expect(sig[0].text.en).toMatch(/\. About KWD 765$/);
+    // 51% of the CIF value of both lines, RUB 1,500
+    expect(sig[0].text.en).toMatch(/\. About RUB 765$/);
   });
 });
 

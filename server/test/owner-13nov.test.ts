@@ -141,8 +141,8 @@ describe("commercial samples of no commercial value up to SAR 5,000: the declara
   it("claimed under the limit, with the duty it would lift; not over it", async () => {
     const { dutySaid, samplesClaim, sheetRows } = await import("@core/filing");
     const { setRates } = await import("@core/tariff");
-    // (the Central Bank of Kuwait's rates, as the server loads them; the riyal's is what the limit is converted at)
-    setRates({ USD: 0.307, SAR: 0.0818 }, { date: "2026-09-30", source: "Central Bank of Kuwait" });
+    // (the rates as the server loads them; the riyal's is what the limit is converted at)
+    setRates({ USD: 0.307, SAR: 0.0818 }, { date: "2026-09-30", source: "Bank of Russia" });
     const W = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
     const samples = (value: number) => {
       const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Kuwait Airport",
@@ -155,7 +155,7 @@ describe("commercial samples of no commercial value up to SAR 5,000: the declara
     };
     const under = samples(300);
     expect(samplesClaim(st, file(under))).toBeTruthy();
-    expect(dutySaid(st, file(under), W as never)).toMatch(/^None if customs grants the commercial samples exemption \(GCC Common Customs Law Art\. 104 bis\)\. KWD.+ otherwise$/);
+    expect(dutySaid(st, file(under), W as never)).toMatch(/^None if customs grants the commercial samples exemption \(GCC Common Customs Law Art\. 104 bis\)\. RUB.+ otherwise$/);
     expect(sheetRows(st, file(under), st.orgs.mirqab, W as never).find((r) => r.k === "Exemption claimed")?.v).toBe("Commercial samples, value up to SAR 5,000 (GCC Common Customs Law Art. 104 bis)");
     const over = samples(2000);
     expect(samplesClaim(st, file(over))).toBeUndefined();

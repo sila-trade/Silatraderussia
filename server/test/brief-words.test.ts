@@ -25,7 +25,7 @@ describe("the integrity brief's words", () => {
     expect(busy.map((w) => w.en)).toEqual([
       "Files were sent 2 days after arrival on average.",
       "The checks found 3 document problems before declaration.",
-      "About KWD 1,250 of duty rests on 2 files: invoice values well under Kuwait's imports of the same goods (UN Comtrade) or under the export declaration, and duty-free origins the certificate doesn't back.",
+      "About RUB 1,250 of duty rests on 2 files: invoice values well under Kuwait's imports of the same goods (UN Comtrade) or under the export declaration, and duty-free origins the certificate doesn't back.",
       "3 of 4 invoices were signed by a verified exporter.",
       `Verification on hold: ${st.orgs.ningbo.short.en}, after a change Sila is checking again.`,
     ]);
@@ -36,7 +36,7 @@ describe("the integrity brief's words", () => {
 
   it("puts a month's brief in one line", () => {
     const m = { post: "spb", at: AT, figures: figures({ files: 12, caught: 1, stake: 300 }) };
-    expect(monthBriefWords(m).en).toBe(`12 files sent in · 1 problem caught · KWD 300 at stake · Big Port of Saint Petersburg · made ${fmtDate(AT, "en")}`);
+    expect(monthBriefWords(m).en).toBe(`12 files sent in · 1 problem caught · RUB 300 at stake · Big Port of Saint Petersburg · made ${fmtDate(AT, "en")}`);
     expect(monthBriefWords({ ...m, figures: figures({ files: 1, caught: 0 }) }).en).toBe(`1 file sent in · 0 problems caught · Big Port of Saint Petersburg · made ${fmtDate(AT, "en")}`);
   });
 });

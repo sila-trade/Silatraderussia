@@ -1,33 +1,43 @@
 import type { Pool } from "pg";
 import type { Q } from "../db/q";
-import { FX_CBK, setRates } from "@core/tariff";
+import { FX_CBR, setRates } from "@core/tariff";
 import { HOME } from "@core/home";
 import { get as httpGet, type Getter } from "../lib/get";
 
-// The Central Bank of Kuwait's exchange rates: its daily table (134 currencies against the dinar), read from
-// Frankfurter's mirror of it (frankfurter.dev, provider CBKKW, no key). Kept by day in ref_fx_rates; the latest day's is
-// what the rules convert with, on the server and, through each viewer's state, in the browser.
+// The Bank of Russia's official exchange rates: its daily table of the rouble against each currency it sets a rate
+// for (cbr.ru, XML_daily.asp, no key), in roubles per its nominal (100 yen, 10 rupees, one dollar). Kept by day in
+// ref_fx_rates as roubles per unit; the latest day's is what the rules convert with, on the server and, through each
+// viewer's state, in the browser.
 
-export const FX_SOURCE = FX_CBK;
+export const FX_SOURCE = FX_CBR;
 export type FxFeed = { base: string; get: Getter };
 export const fxFrom = (base: string, get: Getter = httpGet): FxFeed => ({ base: base.replace(/\/$/, ""), get });
 
-type Row = { date: string; base: string; quote: string; rate: number };
+/** The bank's table: its day ("Date" on ValCurs, dd.mm.yyyy) and each currency's roubles per unit. */
+export function cbrTable(xml: string): { day?: string; rows: { currency: string; rate: number }[] } {
+  const d = /<ValCurs\b[^>]*\bDate="(\d{2})\.(\d{2})\.(\d{4})"/.exec(xml);
+  const rows = [...xml.matchAll(/<Valute\b[^>]*>([\s\S]*?)<\/Valute>/g)].map((m) => {
+    const tag = (t: string) => new RegExp(`<${t}>([^<]*)</${t}>`).exec(m[1])?.[1].trim() ?? "";
+    const nominal = Number(tag("Nominal")), value = Number(tag("Value").replace(",", "."));
+    return { currency: tag("CharCode"), rate: value / nominal };
+  }).filter((x) => /^[A-Z]{3}$/.test(x.currency) && x.currency !== HOME.currency.code && Number.isFinite(x.rate) && x.rate > 0);
+  return { day: d ? `${d[3]}-${d[2]}-${d[1]}` : undefined, rows };
+}
 
 /** Fetch the bank's latest table and keep it under its own day. The day stored, and how many currencies. */
 export async function refreshRates(pool: Pool, feed: FxFeed): Promise<{ day: string; currencies: number }> {
-  const r = await feed.get(`${feed.base}/v2/rates?base=${HOME.currency.code}&providers=cbkkw`, { accept: "application/json", timeoutMs: 30_000, maxBytes: 2 * 1024 * 1024 });
+  const r = await feed.get(`${feed.base}/scripts/XML_daily.asp`, { accept: "application/xml", timeoutMs: 30_000, maxBytes: 512 * 1024 });
   if (r.status !== 200) throw new Error(`exchange rates: HTTP ${r.status}`);
-  const rows = (JSON.parse(r.body.toString("utf8")) as Row[]).filter((x) => x.base === HOME.currency.code && /^[A-Z]{3}$/.test(x.quote) && x.quote !== HOME.currency.code && Number.isFinite(x.rate) && x.rate > 0 && /^\d{4}-\d{2}-\d{2}$/.test(x.date));
-  if (rows.length < 10) throw new Error(`exchange rates: only ${rows.length} usable rows`);
-  const day = rows.map((x) => x.date).sort().pop()!;
-  const today = rows.filter((x) => x.date === day);
+  // (the bank writes its table in windows-1251)
+  const { day, rows } = cbrTable(new TextDecoder("windows-1251").decode(r.body));
+  if (!day || rows.length < 10) throw new Error(`exchange rates: only ${rows.length} usable rows`);
   const values: unknown[] = [], tuples: string[] = [];
-  today.forEach((x, i) => { values.push(day, x.quote, 1 / x.rate, FX_SOURCE); const o = i * 4; tuples.push(`($${o + 1}, $${o + 2}, $${o + 3}, $${o + 4}, now())`); });
+  rows.forEach((x, i) => { values.push(day, x.currency, x.rate, FX_SOURCE); const o = i * 4; tuples.push(`($${o + 1}, $${o + 2}, $${o + 3}, $${o + 4}, now())`); });
+  // (the column keeps its first name: units of the home currency per unit of each other)
   await pool.query(`insert into ref_fx_rates (day, currency, kwd, source, fetched_at) values ${tuples.join(", ")}
     on conflict (day, currency) do update set kwd = excluded.kwd, source = excluded.source, fetched_at = excluded.fetched_at`, values);
   await installRates(pool);
-  return { day, currencies: today.length };
+  return { day, currencies: rows.length };
 }
 
 /** The latest day's rates, as the viewer's state carries them; none before the first fetch. */

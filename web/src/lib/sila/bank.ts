@@ -210,8 +210,9 @@ export function presentBy(st: Pick<State, "docs">, s: Shipment): string | undefi
   const shipped = tr ? shippedOn(tr) : undefined;
   const by = shipped ? addDays(shipped, k.presentationDays) : undefined;
   const last = by && k.expiry ? (kwDay(by) < kwDay(k.expiry) ? by : k.expiry) : by ?? k.expiry;
-  // a last day on which the issuing bank is closed moves to its next banking day (UCP 600 Art. 29 a; Commercial Code
-  // Art. 373(2)); a credit available with a bank abroad keeps the day: that bank's week isn't Sila's to know
+  // a last day on which the issuing bank is closed moves to its next banking day (UCP 600 Art. 29 a; ГК РФ ст. 193, a
+  // term ending on a day off ends on the next working day); a credit available with a bank abroad keeps the day: that
+  // bank's week isn't Sila's to know
   return last && !k.availableWith?.trim() ? bankOpenFrom(last) : last;
 }
 /** The day itself, or the first banking day after it where it falls on the deployment's weekend (home.ts). */

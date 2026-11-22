@@ -57,8 +57,8 @@ describe("customs alone sees the file: one body, \"sees\" (D565, M1 F4, M5 F46)"
 
 describe("the duty on filing a file Sila puts none on: Sila's estimate, never customs' assessment (D566, M9 F118)", () => {
   it("Sila's estimate is said as Sila's; the assessment and any request for duty are customs'", () => {
-    const id = open({ country: "IN", codes: ["100630000000"], incoterm: "CFR Shuwaikh", currency: "KWD" });
-    send(id, "INV", { number: "KAE-1", date: "2026-09-30", currency: "KWD", incoterm: "CFR Shuwaikh",
+    const id = open({ country: "IN", codes: ["100630000000"], incoterm: "CFR Shuwaikh", currency: "RUB" });
+    send(id, "INV", { number: "KAE-1", date: "2026-09-30", currency: "RUB", incoterm: "CFR Shuwaikh",
       lines: [{ desc: { en: "Basmati rice", ar: "أرز بسمتي" }, hs: "100630000000", qty: 40, unit: "TNE", unitPrice: 1000, value: 40_000, netKg: 40_000, grossKg: 40_200, packages: 1600, origin: "IN" }] });
     const d = dutyOnFiling(st, file(id));
     expect(d.en).toBe("Sila's estimate puts no duty on these goods. The customs system assesses it; any duty payment request comes to you on Customs eServices.");
@@ -233,7 +233,7 @@ describe("customs' note on a supplier's page: on the document's row, never quote
 
 describe("samples of no commercial value: no over-invoicing signal, nothing being paid (D580, M7 F74)", () => {
   it("far above Kuwait's import price is a signal on a sale, never on samples sent free", () => {
-    setRates({ USD: 0.307 }, { date: "2026-10-01", source: "Central Bank of Kuwait" });
+    setRates({ USD: 0.307 }, { date: "2026-10-01", source: "Bank of Russia" });
     st.benchmarks = { "940542-CN": { usdKg: 1, years: "2024–2025" } };
     const lamps = { hs: "940542000000", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
     const over = (id: string) => signalsOf(st, file(id)).some((x) => x.key.startsWith("overvalue-"));

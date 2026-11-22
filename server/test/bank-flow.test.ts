@@ -88,12 +88,12 @@ describe("the documents a letter of credit calls for", () => {
     expect(presentBy(st, f)).toMatch(/^2026-12-31/);
     lc.validUntil = "2026-12-01";
     expect(presentBy(st, f)).toMatch(/^2026-12-01/);
-    // a last day on the issuing bank's weekend moves to its next banking day (UCP 600 Art. 29 a; Commercial Code Art.
-    // 373(2)): Friday 4 December to Sunday 6; available with a bank abroad, the day stays
-    lc.validUntil = "2026-12-04";
-    expect(presentBy(st, f)).toMatch(/^2026-12-06/);
+    // a last day on the issuing bank's weekend moves to its next banking day (UCP 600 Art. 29 a; ГК РФ ст. 193):
+    // Saturday 5 December to Monday 7; available with a bank abroad, the day stays
+    lc.validUntil = "2026-12-05";
+    expect(presentBy(st, f)).toMatch(/^2026-12-07/);
     lc.availableWith = "Bank of China, Ningbo Branch";
-    expect(presentBy(st, f)).toMatch(/^2026-12-04/);
+    expect(presentBy(st, f)).toMatch(/^2026-12-05/);
   });
 
   it("are never asked twice: what the checklist holds already isn't added", () => {

@@ -8,7 +8,7 @@ import { ownDuty } from "@/lib/sila/filing";
 import { customsValue, type ValuePart } from "@/lib/sila/value";
 import type { Me } from "@/lib/sila/me";
 import { confirmCodes } from "@/lib/sila/store";
-import { conformityOf, dutyEstimate,  FX_CBK, lineName,  ratesAsOf } from "@/lib/sila/tariff";
+import { conformityOf, dutyEstimate,  FX_CBR, lineName,  ratesAsOf } from "@/lib/sila/tariff";
 import type { Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { btn, Card, CardHeader, cx, Empty } from "../ui";
@@ -51,7 +51,7 @@ function PartLine({ name, p, rule, kind, rated }: { name: string; p: ValuePart; 
 export function ValueAndDuty({ v, est, trader, said }: { v: ReturnType<typeof customsValue>; est: ReturnType<typeof dutyEstimate>; trader?: boolean; said?: string }) {
   const { lang } = useT();
   const say = useSay();
-  // the Central Bank of Kuwait's table, named with its date, once the server has it; approximate rates until then
+  // the Bank of Russia's official table, named with its date, once the server has it; approximate rates until then
   const rates = ratesAsOf();
   return (
     <>
@@ -65,7 +65,7 @@ export function ValueAndDuty({ v, est, trader, said }: { v: ReturnType<typeof cu
       <div className="mt-2.5 flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.estimatedDuty)}</span><span className="font-semibold tabular-nums text-fg">{est.rated ? fmtFils(est.kwd, lang) : "—"}</span></div>
       {said && <p className="mt-1 text-muted">{said}.</p>}
       <p className="mt-1 leading-relaxed text-faint">{!v.rated || !est.rated ? say(GOODS_UI.noExchangeRateForOne)
-        : <>{!v.complete && say(GOODS_UI.withoutTheFreightStillTo)}{v.afterImport && say(afterImportWords(v.afterImport).note)}{v.dutyInPrice && !v.afterImport && say(GOODS_UI.theDdpPriceIncludesKuwait)}{trader && v.insurance.state === "none" && !v.insurance.doc && say(GOODS_UI.ifTheGoodsAreInsured)}{est.each.some((x) => x.free) && say(GOODS_UI.withTheDutyFreeOrigin)}{rates?.source === FX_CBK ? say(ratesWords(rates.date)) : say(GOODS_UI.atApproximateExchangeRates)}</>} {say(GOODS_UI.theCustomsSystemMakesThe)}</p>
+        : <>{!v.complete && say(GOODS_UI.withoutTheFreightStillTo)}{v.afterImport && say(afterImportWords(v.afterImport).note)}{v.dutyInPrice && !v.afterImport && say(GOODS_UI.theDdpPriceIncludesKuwait)}{trader && v.insurance.state === "none" && !v.insurance.doc && say(GOODS_UI.ifTheGoodsAreInsured)}{est.each.some((x) => x.free) && say(GOODS_UI.withTheDutyFreeOrigin)}{rates?.source === FX_CBR ? say(ratesWords(rates.date)) : say(GOODS_UI.atApproximateExchangeRates)}</>} {say(GOODS_UI.theCustomsSystemMakesThe)}</p>
     </>
   );
 }

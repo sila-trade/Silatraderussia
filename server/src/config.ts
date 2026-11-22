@@ -152,7 +152,7 @@ const Schema = z.object({
   // the Central Bank of Kuwait's exchange rates, fetched daily for duty estimates and the valuation checks
   FX_RATES: z.enum(["off", "on"]).default("off"),
   /** where the bank's daily table is read (Frankfurter's mirror of it), or a stand-in in tests */
-  FX_BASE: z.string().url().default("https://api.frankfurter.dev"),
+  FX_BASE: z.string().url().default("https://www.cbr.ru"),
   // FATF's lists of high-risk and monitored jurisdictions, as HM Treasury republishes them, read daily for the due
   // diligence (server/src/reference/country-risk.ts)
   COUNTRY_RISK: z.enum(["off", "on"]).default("on"),

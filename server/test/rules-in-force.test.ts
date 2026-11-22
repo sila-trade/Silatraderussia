@@ -23,7 +23,7 @@ const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", perso
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const open = (codes: string[], more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "KWD", incoterm: "CIF Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB", incoterm: "CIF Shuwaikh",
     codes, share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
@@ -34,7 +34,7 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const invoice = (id: string, hs: string, origin: string, value: number) => {
   const item = file(id).checklist.find((i) => i.type === "INV" && !i.part && !i.question)!;
   FORM.submitDocument(st, seller, id, item.key, pdf(`INV-${id}`), "link", undefined,
-    { number: `INV-${id}`, currency: "KWD", incoterm: "CIF Shuwaikh", total: value, lines: [{ hs, desc: { en: "Goods", ar: "بضاعة" }, unit: "PCE", origin, qty: 10, unitPrice: value / 10, value, netKg: 90, grossKg: 100, packages: 10 }] });
+    { number: `INV-${id}`, currency: "RUB", incoterm: "CIF Shuwaikh", total: value, lines: [{ hs, desc: { en: "Goods", ar: "بضاعة" }, unit: "PCE", origin, qty: 10, unitPrice: value / 10, value, netKg: 90, grossKg: 100, packages: 10 }] });
 };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -123,9 +123,9 @@ describe("the rules in force (the Kuwait sources review)", () => {
 
   it("the nicotine cartridges and liquids whose 100% customs postponed are estimated at 5%, saying so; the e-cigarettes that came later are not among them (K14)", () => {
     const line = (hs: string) => ({ hs, desc: { en: "", ar: "" }, unit: "PCE", origin: "CN", qty: 1, unitPrice: 100, value: 100, netKg: 1, grossKg: 1, packages: 1 });
-    expect(dutyLine(line("240412110000"), { currency: "KWD" })).toMatchObject({ rate: 5, postponed: "kgac-instr-101-2022", kwd: 5 });
-    expect(dutyLine(line("240412220000"), { currency: "KWD" })).toMatchObject({ rate: 5, postponed: "kgac-instr-101-2022" });
-    expect(dutyLine(line("240412310000"), { currency: "KWD" })).toMatchObject({ rate: 100, postponed: undefined });
+    expect(dutyLine(line("240412110000"), { currency: "RUB" })).toMatchObject({ rate: 5, postponed: "kgac-instr-101-2022", kwd: 5 });
+    expect(dutyLine(line("240412220000"), { currency: "RUB" })).toMatchObject({ rate: 5, postponed: "kgac-instr-101-2022" });
+    expect(dutyLine(line("240412310000"), { currency: "RUB" })).toMatchObject({ rate: 100, postponed: undefined });
   });
 
   it("the file's duty estimate adds it to the tariff's duty on the same value (K15)", () => {
@@ -146,7 +146,7 @@ describe("the rules in force (the Kuwait sources review)", () => {
     expect(sig()!.more!.en).toMatch(/^Ceramic sinks, .+, from 8 Jul 2025 to 7 Jul 2030$/);
     // with the invoice, its amount: 51% of 1,000, beside the tariff's 5% on the same value
     invoice(id, "691010000000", "CN", 1000);
-    expect(sig()!.text.en).toMatch(/\. About KWD 510$/);
+    expect(sig()!.text.en).toMatch(/\. About RUB 510$/);
     // the same goods from another origin, or another line from the same: none
     expect(signalsOf(st, file(open(["691010000000"], { country: "TR" }))).some((x) => x.key.startsWith("antidumping-"))).toBe(false);
     expect(signalsOf(st, file(open(["940542000000"]))).some((x) => x.key.startsWith("antidumping-"))).toBe(false);

@@ -28,7 +28,7 @@ const RICE = { desc: { en: "1121 Basmati rice", ar: "1121 Basmati rice" }, hs: "
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 // the Central Bank's table, as the server installs it from its feed: the product converts at no other rate
 // (the agencies' own acts, built for when they act on Sila: env.ts agenciesAct; the MVP has them view only)
-beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false, agenciesAct: true }); setRates({ USD: 0.3065, EUR: 0.335 }, { date: "2026-10-04", source: "Central Bank of Kuwait" }); });
+beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false, agenciesAct: true }); setRates({ USD: 0.3065, EUR: 0.335 }, { date: "2026-10-04", source: "Bank of Russia" }); });
 
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };

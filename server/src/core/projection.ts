@@ -333,7 +333,7 @@ async function project(q: Q, v: Viewer, reach: Reach = {}): Promise<State> {
   st.benchmarkStates = values ? await benchmarkStatesFor(q, [...keys]) : {};
   // the sanctions lists as last checked, and when the companies in view were last screened against them
   st.screening = await screeningState(q, Object.keys(st.orgs));
-  // the Central Bank of Kuwait's rates the estimates convert with, so the browser's match the server's
+  // the Bank of Russia's rates the estimates convert with, so the browser's match the server's
   st.fx = await latestRates(q);
   // and FATF's lists as last read, so the browser weighs countries as the server does
   { const r = await latestCountryRisk(q); if (r) st.countryRisk = { asOf: r.asOf, source: r.source, callForAction: r.callForAction, monitored: r.monitored }; }

@@ -45,7 +45,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
   resetEnv(); st = seed(AT);
   setEnv({ fabricate: false, now: () => Date.parse(AT) });
-  setRates({ USD: 0.307 }, { date: "2026-10-01", source: "Central Bank of Kuwait" });
+  setRates({ USD: 0.307 }, { date: "2026-10-01", source: "Bank of Russia" });
   st.benchmarks = { "841451-CN": { usdKg: 20, years: "2024–2025" } };
 });
 

@@ -43,10 +43,10 @@ describe("the admin told when a monitoring check goes red or comes back", () => 
     // no exchange rates fetched: the check is red, and the admin hears it once
     expect(await alertOps(pool, config, jobs, () => {})).toContain("reference:fx");
     expect(await alertOps(pool, config, jobs, () => {})).toEqual([]);
-    expect(await told()).toEqual([{ title: "Needs attention: Exchange rates (Central Bank of Kuwait)", body: "never fetched: no duty estimates or value comparisons until it is" }]);
+    expect(await told()).toEqual([{ title: "Needs attention: Exchange rates (Bank of Russia)", body: "never fetched: no duty estimates or value comparisons until it is" }]);
     // the bank's table comes in: back to normal
-    await pool.query("insert into ref_fx_rates (day, currency, kwd, source, fetched_at) select current_date::text, c, 0.3, 'Central Bank of Kuwait', now() from unnest(array['USD','EUR','GBP','SAR','AED','CNY','JPY','INR','TRY','CHF']) as c");
+    await pool.query("insert into ref_fx_rates (day, currency, kwd, source, fetched_at) select current_date::text, c, 0.3, 'Bank of Russia', now() from unnest(array['USD','EUR','GBP','SAR','AED','CNY','JPY','INR','TRY','CHF']) as c");
     expect(await alertOps(pool, config, jobs, () => {})).toEqual(["reference:fx"]);
-    expect((await told()).map((x) => x.title)).toEqual(["Needs attention: Exchange rates (Central Bank of Kuwait)", "Back to normal: Exchange rates (Central Bank of Kuwait)"]);
+    expect((await told()).map((x) => x.title)).toEqual(["Needs attention: Exchange rates (Bank of Russia)", "Back to normal: Exchange rates (Bank of Russia)"]);
   });
 });

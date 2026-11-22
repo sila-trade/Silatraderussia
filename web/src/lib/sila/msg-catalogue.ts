@@ -2460,7 +2460,7 @@ export const MESSAGES = {
   "goods.goodsWaitingWords.4": { en: "Needs all 12 digits (has {length})", ar: "يحتاج 12 رقماً (فيه {length})", p: { length: "code" } },
   "goods.goodsWaitingWords.5": { en: "Specific duty: {note}. Estimated at 5%.", ar: "رسوم نوعية: {note}. التقدير على 5%.", p: { note: "code" }, moved: true },
   "goods.codesConfirmedWords.1": { en: "Codes confirmed by {by}, {at}", ar: "أكّد الرموز {by}، {at}", p: { by: "text", at: "date" }, moved: true },
-  "goods.codesConfirmedWords.2": { en: "At the Central Bank of Kuwait's rates of {date}.", ar: "بأسعار صرف بنك الكويت المركزي في {date}.", p: { date: "date" } },
+  "goods.codesConfirmedWords.2": { en: "At the Bank of Russia's rates of {date}.", ar: "بأسعار صرف بنك روسيا في {date}.", ru: "По официальным курсам Банка России на {date}.", p: { date: "date" } },
   "goods.checksCountWords.1": { en: "{fails} failed", ar: "{fails} لم تجتز", p: { fails: "code" }, moved: true },
   "goods.checksCountWords.2": { en: "{warns} to note", ar: "{warns} للملاحظة", p: { warns: "code" }, moved: true },
   "goods.checksCountWords.3": { en: "{passed} passed", ar: "{passed} اجتازت", p: { passed: "code" }, moved: true },

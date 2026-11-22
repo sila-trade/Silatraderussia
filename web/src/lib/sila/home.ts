@@ -10,12 +10,12 @@ export const HOME: { country: string; language: "en" | "ar" | "ru"; city: Bi; ti
   /** the one language the platform speaks here: every screen, e-mail and document (the Russian deployment: Russian) */
   language: "ru",
   city: { en: "Kuwait", ar: "الكويت", ru: "Кувейт" },
-  timeZone: "Asia/Kuwait",
+  timeZone: "Europe/Moscow",
   locale: { en: "en-GB", ar: "ar-KW-u-nu-latn", ru: "ru-RU" },
-  /** the days banks and offices close, by the day of the week (0 Sunday … 6 Saturday): Friday and Saturday */
-  weekend: [5, 6],
-  /** the money duty is paid in, as written in each language, and to how many places it is quoted (the fils) */
-  currency: { code: "KWD", ar: "د.ك", decimals: 3 },
+  /** the days banks and offices close, by the day of the week (0 Sunday … 6 Saturday): Saturday and Sunday */
+  weekend: [6, 0],
+  /** the money duty is paid in, its sign, and to how many places it is quoted (the kopeck) */
+  currency: { code: "RUB", ar: "₽", decimals: 2 },
 };
 
 /** Sila's own address, for what only its team does: a bank's account, a suspended company. */

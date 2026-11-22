@@ -950,13 +950,13 @@ export const barredBy = (l: Pick<KwLine, "prohibited" | "law">): Bi[] =>
   !l.prohibited.length ? [] : l.law?.length ? l.law.map((id) => INSTRUMENT[id]?.short ?? { en: id, ar: id }) : agencyNames(l.prohibited);
 
 /**
- * Dinars per unit of each invoice currency, for estimates: the Central Bank of Kuwait's latest table once the server has
- * it (`setRates`). The demo, which has no feed, converts at these round figures; the product never does: without the
+ * Roubles per unit of each invoice currency, for estimates: the Bank of Russia's latest official table once the server
+ * has it (`setRates`). The demo, which has no feed, converts at these round figures; the product never does: without the
  * bank's table it has no rate, and nothing is converted.
  */
 /** The source the server's rate feed names (server/src/reference/fx.ts). */
-export const FX_CBK = "Central Bank of Kuwait";
-const DEMO_RATES: Record<string, number> = { USD: 0.307, EUR: 0.335, GBP: 0.39, SAR: 0.0818, AED: 0.0836, CNY: 0.0425 };
+export const FX_CBR = "Bank of Russia";
+const DEMO_RATES: Record<string, number> = { USD: 80, EUR: 92, GBP: 105, CNY: 11, AED: 21.8, SAR: 21.3, INR: 0.95, TRY: 2 };
 // units of the home currency per unit of each other (HOME.currency): itself at 1
 let KWD: Record<string, number> = { [HOME.currency.code]: 1 };
 let fxAsOf: { date: string; source: string } | undefined;
@@ -972,7 +972,8 @@ export const ratesAsOf = () => fxAsOf;
 export const hasRate = (currency?: string) => !!currency && table()[currency.trim().toUpperCase()] !== undefined;
 /** An amount in dinars; NaN in a currency without a rate. */
 export const toKwd = (amount: number, currency: string) => amount * (table()[currency?.trim().toUpperCase()] ?? NaN);
-const USUAL = ["USD", "EUR", HOME.currency.code, "CNY", "AED", "SAR", "GBP", "INR", "JPY", "TRY"];
+// (the currencies Russia's imports are invoiced in, the most used first: the yuan, then the dollar and the euro)
+const USUAL = ["CNY", "USD", "EUR", HOME.currency.code, "AED", "INR", "TRY", "KZT", "BYN", "GBP", "JPY"];
 /** The currencies a file or an invoice can be in: the usual ones first, then any other the rate table has. An invoice
  * is in its own currency whether or not a rate is loaded yet; only the estimates wait for one. */
 export const currencies = () => { const all = Object.keys(table()); return [...new Set([...USUAL, ...all.filter((c) => !USUAL.includes(c)).sort()])]; };

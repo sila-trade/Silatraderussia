@@ -64,7 +64,7 @@ describe("Kuwait's tariff, HS 2022", () => {
 
 describe("amounts in dinars", () => {
   it("only at a rate there is: a currency without one gives no estimate and no comparison", () => {
-    setRates({ USD: 0.3065, EUR: 0.335, JPY: 0.00205 }, { date: "2026-10-04", source: "Central Bank of Kuwait" });
+    setRates({ USD: 0.3065, EUR: 0.335, JPY: 0.00205 }, { date: "2026-10-04", source: "Bank of Russia" });
     expect(hasRate("jpy")).toBe(true);
     expect(toKwd(1000, "JPY")).toBeCloseTo(2.05, 5);
     expect(hasRate("XYZ")).toBe(false);
@@ -76,14 +76,14 @@ describe("amounts in dinars", () => {
     expect(valuationOf(line, { currency: "USD" }, table)).toBeDefined();
     expect(valuationOf(line, { currency: "XYZ" }, table)).toBeUndefined();
     // the pickers offer them, the usual ones first
-    expect(currencies().slice(0, 3)).toEqual(["USD", "EUR", "KWD"]);
+    expect(currencies().slice(0, 3)).toEqual(["CNY", "USD", "EUR"]);
     expect(currencies()).toContain("JPY");
   });
 });
 
 describe("a value against Kuwait's imports of the same product", () => {
   it("leaves out a country's price far from the world's: a few shipments of another product under the code", () => {
-    setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Central Bank of Kuwait" });
+    setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
     // feed pellets at USD 0.42 a kilo; Kuwait's imports of 2309.90 from Romania average USD 24.65 (a premix's few tonnes)
     const feed = { hs: "230990949999", desc: { en: "Feed pellets", ar: "" }, qty: 60000, unit: "kg", value: 25200, netKg: 60000, grossKg: 60600, origin: "RO" } as never;
     const table = { "230990-RO": { usdKg: 24.65, years: "2023–2025" }, "230990-WLD": { usdKg: 0.96, years: "2023–2025" } };
@@ -95,7 +95,7 @@ describe("a value against Kuwait's imports of the same product", () => {
   });
 
   it("is compared like for like: at its share of the CIF value, once the freight an FOB price leaves out is in", () => {
-    setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Central Bank of Kuwait" });
+    setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
     const line = { hs: "940542000000", desc: { en: "LED panels", ar: "" }, qty: 100, unit: "pcs", value: 800, netKg: 200, grossKg: 220, origin: "CN" } as never;
     const table = { "940542-CN": { usdKg: 6.25, years: "2023–2025" } };
     // USD 4 a kilo FOB is 64% of a CIF benchmark; with the freight a quarter on top, USD 5 is 80%
@@ -166,7 +166,7 @@ describe("a duty-free origin through a free zone", () => {
     const { st, s } = desks();
     const claim = originClaim(st, s)!;
     const row = sheetRows(st, s, st.orgs[s.broker ?? "mirqab"], { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" }).find((r) => r.k === "Duty, Sila's estimate");
-    expect(row?.v).toMatch(/^About KWD\s.+: the duty-free claim isn't met$/);
+    expect(row?.v).toMatch(/^About RUB\s.+: the duty-free claim isn't met$/);
     expect(claim.stake).toBeGreaterThan(0);
   });
   it("a producer Sila knows nothing of rests on its certificate: the issuing chamber vouches for it, nothing is asked", () => {
