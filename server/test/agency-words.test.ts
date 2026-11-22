@@ -16,7 +16,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, supplier = { org: "ningbo", person: "p-chen" };
 const pafn = { org: "pafn", person: "p-ahmad" };
-const RICE = { mode: "sea" as const, country: "IN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["100630000000"], payment: "open" as const, billKind: "paper" as const };
+const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["100630000000"], payment: "open" as const, billKind: "paper" as const };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const status = (id: string, now: string | number = Date.now()) => agencyStatusWords(st, file(id), st.orgs.pafn, now);
@@ -87,11 +87,11 @@ describe("what the agency asks for a document found wrong", () => {
 describe("the agency's plan and its record", () => {
   it("names where it checks the goods, what it plans for the importer and broker, and what a refusal does", () => {
     const id = sentIn();
-    expect(placesFor(file(id), "quarantine")).toEqual([{ en: "Veterinary quarantine, Shuwaikh Port", ar: "المحجر البيطري، ميناء الشويخ" }]);
-    expect(placesFor(file(id))[0].en).toBe("Inspection yard, Shuwaikh Port");
+    expect(placesFor(file(id), "quarantine")).toEqual([{ en: "Veterinary quarantine, Big Port of Saint Petersburg", ar: "المحجر البيطري، Big Port of Saint Petersburg" }]);
+    expect(placesFor(file(id))[0].en).toBe("Inspection yard, Big Port of Saint Petersburg");
     const on = "2027-03-16T06:00:00.000Z";
-    const note = agencyNoteWords(st.orgs.pafn, { views: [], booked: { kind: "sample", on, place: { en: "Inspection yard, Shuwaikh Port", ar: "ساحة المعاينة، ميناء الشويخ" }, by: "p-ahmad", at: AT }, checked: { by: "p-ahmad", at: AT } });
-    expect(note?.en).toBe(`Sampling expected ${fmtDate(on, "en")}, Inspection yard, Shuwaikh Port · PAFN checked the documents`);
+    const note = agencyNoteWords(st.orgs.pafn, { views: [], booked: { kind: "sample", on, place: { en: "Inspection yard, Big Port of Saint Petersburg", ar: "ساحة المعاينة، Big Port of Saint Petersburg" }, by: "p-ahmad", at: AT }, checked: { by: "p-ahmad", at: AT } });
+    expect(note?.en).toBe(`Sampling expected ${fmtDate(on, "en")}, Inspection yard, Big Port of Saint Petersburg · PAFN checked the documents`);
     expect(agencyNoteWords(st.orgs.pafn, { views: [] })).toBeUndefined();
     expect(refusalRecordWords(st.orgs.pafn, st.orgs.ningbo.short).en).toBe(`A refusal goes on ${st.orgs.ningbo.short.en}'s record. Two refusals make its food high risk.`.replace(/s's record/, "s' record"));
     expect(refusalRecordWords(st.orgs.pai).en).toBe("A refusal goes on the supplier's record, shown on its next files.");

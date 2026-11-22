@@ -1,5 +1,6 @@
 import { docOn, originGroup, POSTS, TRANSPORT_ITEMS } from "./catalog";
 import { HOME } from "./home";
+import { ruOf } from "../i18n";
 import { nowIso } from "./env";
 import { docOf, exportDeclOf, leavesFrom, linesOf, shippedInvoice, withOrigin } from "./engine";
 import { marksDoc, packedLines, tariffQty } from "./filing";
@@ -45,7 +46,8 @@ export function wcoDataset(st: State, s: Shipment) {
       InvoiceAmount: { value: inv?.total ?? lines.reduce((a, l) => a + l.value, 0), currencyID: inv?.currency ?? s.currency },
       // each post by its UN/LOCODE (catalog.ts POSTS); the land posts have none, and are named until Kuwait Customs' own
       // office codes replace these
-      DeclarationOffice: { ID: POSTS[s.post]?.locode, Name: POSTS[s.post]?.name.en },
+      // (the customs body by its code in the classifier of customs bodies, eight digits, as graph 29 of the ДТ names it)
+      DeclarationOffice: { ID: POSTS[s.post]?.code, Name: POSTS[s.post] ? ruOf(POSTS[s.post].customs) : undefined },
       Declarant: party(s.broker),
       Agent: s.broker ? { ...party(s.broker), FunctionCode: "2" } : undefined,
       Exporter: party(s.exporter),

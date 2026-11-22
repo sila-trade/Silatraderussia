@@ -33,7 +33,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false, agencie
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
 const open = (incoterm: string, termsCode?: string, more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm, ...(termsCode ? { termsCode } : {}),
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm, ...(termsCode ? { termsCode } : {}),
   codes: ["100630000000"], share: false, broker: "mirqab", payment: "open", ...more,
 }) as string);
 const invoice = (id: string, incoterm: string, total = 30000) =>
@@ -73,18 +73,18 @@ describe("the Incoterm's named place", () => {
 
   it("under a rule naming a place of destination, the post the file opened on is no place named: the invoice's door is taken, a place abroad is not (R10)", () => {
     // (as the new-shipment form opens a D-rule file: the place is the port the goods arrive at)
-    const id = open("DDP Shuwaikh Port", "KWSWK");
+    const id = open("DDP Big Port of Saint Petersburg", "RULED");
     invoice(id, "DDP Ardiya, Block 2");
     expect(terms(id).state).toBe("pass");
     expect(file(id)).toMatchObject({ incoterm: "DDP Ardiya, Block 2", termsFrom: "invoice" });
     expect(item(id, "INV")!.state).not.toBe("needs_correction");
     // a delivery abroad is another deal: the carriage to Kuwait would be the buyer's
-    const abroad = open("DAP Shuwaikh Port", "KWSWK");
+    const abroad = open("DAP Big Port of Saint Petersburg", "RULED");
     invoice(abroad, "DAP Jebel Ali, United Arab Emirates");
     expect(terms(abroad).state).toBe("fail");
-    expect(file(abroad).incoterm).toBe("DAP Shuwaikh Port");
+    expect(file(abroad).incoterm).toBe("DAP Big Port of Saint Petersburg");
     // CIF names a port: the port the file opened on holds
-    const cif = open("CIF Shuwaikh Port", "KWSWK");
+    const cif = open("CIF Big Port of Saint Petersburg", "RULED");
     invoice(cif, "CIF Ardiya, Block 2");
     expect(terms(cif).state).toBe("fail");
   });
@@ -103,7 +103,7 @@ describe("the Incoterm's named place", () => {
     expect(item(id, "FREIGHT")).toBeTruthy();
     COMMANDS.correctDetails(st, imp, id, { terms: { rule: "CFR" } });
     // under CFR the seller pays the freight: the port the goods arrive at is the place, and no freight invoice is owed
-    expect(file(id).incoterm).toBe("CFR Shuwaikh Port");
+    expect(file(id).incoterm).toBe("CFR Big Port of Saint Petersburg");
     expect(item(id, "FREIGHT")).toBeUndefined();
     COMMANDS.correctDetails(st, imp, id, { terms: { rule: "FCA", place: "Mundra", code: "INMUN" } });
     expect(item(id, "FREIGHT")).toBeTruthy();
@@ -152,13 +152,13 @@ describe("the value customs charges duty on", () => {
   });
 
   it("under CFR the freight is in the price; under CIF the insurance too", () => {
-    const id = open("CFR Shuwaikh Port");
-    invoice(id, "CFR Shuwaikh Port");
+    const id = open("CFR Big Port of Saint Petersburg");
+    invoice(id, "CFR Big Port of Saint Petersburg");
     expect(customsValue(st, file(id)).freight.state).toBe("included");
     expect(customsValue(st, file(id)).insurance.state).toBe("none");
     expect(item(id, "FREIGHT")).toBeUndefined();
-    const cif = open("CIF Shuwaikh Port");
-    invoice(cif, "CIF Shuwaikh Port");
+    const cif = open("CIF Big Port of Saint Petersburg");
+    invoice(cif, "CIF Big Port of Saint Petersburg");
     const v = customsValue(st, file(cif));
     expect([v.freight.state, v.insurance.state]).toEqual(["included", "included"]);
     expect(valueUplift(v)).toBe(1);
@@ -167,8 +167,8 @@ describe("the value customs charges duty on", () => {
 
 describe("every Incoterms rule, by any transport", () => {
   it("CPT and CIP by sea: the freight in the price, and under CIP the insurance the supplier certifies", () => {
-    const cip = open("CIP Shuwaikh Port");
-    invoice(cip, "CIP Shuwaikh Port");
+    const cip = open("CIP Big Port of Saint Petersburg");
+    invoice(cip, "CIP Big Port of Saint Petersburg");
     const v = customsValue(st, file(cip));
     expect([v.freight.state, v.insurance.state]).toEqual(["included", "included"]);
     expect(item(cip, "INSCERT")?.owner).toBe("ningbo");
@@ -176,13 +176,13 @@ describe("every Incoterms rule, by any transport", () => {
   });
 
   it("DDP: everything in the price, and the value says the duty in it isn't the customs value's", () => {
-    const id = open("DDP Shuwaikh Port");
-    invoice(id, "DDP Shuwaikh Port");
+    const id = open("DDP Big Port of Saint Petersburg");
+    invoice(id, "DDP Big Port of Saint Petersburg");
     const v = customsValue(st, file(id));
     expect([v.freight.state, v.insurance.state]).toEqual(["included", "included"]);
     expect(v.dutyInPrice).toBe(true);
     expect(item(id, "FREIGHT")).toBeUndefined();
-    expect(customsValue(st, file(open("DAP Shuwaikh Port"))).dutyInPrice).toBeUndefined();
+    expect(customsValue(st, file(open("DAP Big Port of Saint Petersburg"))).dutyInPrice).toBeUndefined();
   });
 });
 

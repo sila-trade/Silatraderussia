@@ -16,7 +16,7 @@ const imp = () => as("p-fatima"), seller = () => as("p-chen"), broker = () => as
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code ?? String(e); } };
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp(), {
-  mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
   codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 const text = { en: "Hello", ar: "مرحبا" };
@@ -40,7 +40,7 @@ describe("who may act: the refusals no test provoked", () => {
     expect(code(() => COMMANDS.setAccess(st, imp(), "p-chen", { admin: true }))).toBe("not_colleague");
   });
   it("a head of post removes its own post's officers only", () => {
-    expect(code(() => COMMANDS.removeMember(st, as("p-shuaiba"), "p-enezi"))).toBe("other_post");
+    expect(code(() => COMMANDS.removeMember(st, as("p-novorossiysk"), "p-enezi"))).toBe("other_post");
   });
   it("Sila suspends companies on the platform, never customs or itself", () => {
     expect(code(() => COMMANDS.suspendOrg(st, as("p-mariam"), "kgac", "test"))).toBe("not_suspendable");

@@ -239,9 +239,10 @@ export const MESSAGES = {
     p: { docs: "list", how: "key" },
   },
   "file.customsSeesBefore": {
-    en: "Customs at {post} asks to see the file at least {n, plural, one {# day} other {# days}} before the goods arrive.",
-    ar: "تطلب جمارك {post} الاطّلاع على الملف قبل وصول البضاعة {n, plural, zero {بـ# أيام} one {بيوم واحد} two {بيومين} few {بـ# أيام} many {بـ# يوماً} other {بـ# يوم}} على الأقل.",
-    p: { post: "text", n: "n" },
+    en: "{customs} asks to see the file at least {n, plural, one {# day} other {# days}} before the goods arrive.",
+    ar: "تطلب {customs} الاطّلاع على الملف قبل وصول البضاعة {n, plural, zero {بـ# أيام} one {بيوم واحد} two {بيومين} few {بـ# أيام} many {بـ# يوماً} other {بـ# يوم}} على الأقل.",
+    ru: "{customs} просит открыть ему досье не позднее чем за {n, plural, one {# день} few {# дня} many {# дней} other {# дня}} до прибытия товаров.",
+    p: { customs: "text", n: "n" },
   },
   "brief.line": {
     en: "{files, plural, one {# file} other {# files}} sent in · {caught, plural, one {# problem} other {# problems}} caught{stake} · {post} · made {at}",

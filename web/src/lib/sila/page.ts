@@ -1,5 +1,5 @@
 import { type Bi, type Lang, inLangOf, tidy } from "../i18n";
-import { DOC } from "./catalog";
+import { DOC, POSTS } from "./catalog";
 import type { Shipment, State } from "./types";
 import { leftToSay } from "./workflow/text-props";
 
@@ -117,7 +117,8 @@ const goodsNames = (s: Pick<Shipment, "lines">) => [...new Set((s.lines ?? []).f
   .flatMap((x) => [x.trim(), x.trim().replace(/[.\s]+$/, "")]).filter((x) => x.length > 3))];
 const spellings = (xs: Bi[]) => xs.flatMap((x) => [x.en, x.en.charAt(0).toLowerCase() + x.en.slice(1), x.ar]);
 let catalog: string[] | undefined;
-const catalogThings = () => (catalog ??= spellings(Object.values(DOC).flatMap((d) => [d.name, d.short])));
+// (a document's name and a post's, each one thing however many words it has: "Big Port of Saint Petersburg")
+const catalogThings = () => (catalog ??= spellings([...Object.values(DOC).flatMap((d) => [d.name, d.short]), ...Object.values(POSTS).flatMap((p) => [p.name, p.customs])]));
 const thingsKey = (s: Pick<Shipment, "checklist" | "lines">) =>
   [...s.checklist.map((i) => `${i.label.en}\u0003${i.label.ar}`), ...(s.lines ?? []).map((l) => `${l.desc.en}\u0003${l.desc.ar}`)].join("\u0000");
 /**

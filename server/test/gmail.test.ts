@@ -160,20 +160,20 @@ describe("the workflow's e-mails", () => {
     expect(m.text.indexOf("مرحباً")).toBeLessThan(m.text.indexOf("Hello"));
     const r = workflowMail({ kind: "documents_asked", subject: { en: "Gulf Star needs 3 documents · SF-26-00412", ar: "تطلب نجمة الخليج 3 مستندات · SF-26-00412" }, body: { en: "SF-26-00412 · LED luminaires", ar: "SF-26-00412 · مصابيح" },
       url: "https://sila.example/request/?t=abc", to: { en: "Ningbo Brightway", ar: "Ningbo Brightway" }, link: true,
-      file: { id: "SF-26-00412", goods: { en: "LED luminaires", ar: "مصابيح LED" }, arrives: { en: "Shuwaikh Port", ar: "ميناء الشويخ" }, at: { en: "19 Oct 2026", ar: "19 أكتوبر 2026" } } }, "en");
+      file: { id: "SF-26-00412", goods: { en: "LED luminaires", ar: "مصابيح LED" }, arrives: { en: "Big Port of Saint Petersburg", ar: "Big Port of Saint Petersburg" }, at: { en: "19 Oct 2026", ar: "19 أكتوبر 2026" } } }, "en");
     expect(r.text).toContain("File: SF-26-00412");
-    expect(r.text).toContain("Arrives: Shuwaikh Port · 19 Oct 2026");
+    expect(r.text).toContain("Arrives: Big Port of Saint Petersburg · 19 Oct 2026");
     // the Arabic half has its own date, as the app shows it
-    expect(r.text).toContain("الوصول: ميناء الشويخ · 19 أكتوبر 2026");
+    expect(r.text).toContain("الوصول: Big Port of Saint Petersburg · 19 أكتوبر 2026");
     expect(r.text).toContain("Send the documents: https://sila.example/request/?t=abc");
     expect(r.html).toContain("This link is for Ningbo Brightway");
     // the event's own line gives the arrival: the box doesn't say it again (audit 15 November, N9)
     const dates = workflowMail({ kind: "update", subject: { en: "New dates · SF-26-00412", ar: "مواعيد جديدة · SF-26-00412" }, body: { en: "Arrived 15 Nov", ar: "وصلت في 15 نوفمبر" },
       url: "https://sila.example/trade/shipment/?id=SF-26-00412", to: { en: "Gulf Star", ar: "Gulf Star" }, link: false,
-      file: { id: "SF-26-00412", goods: { en: "LED luminaires", ar: "مصابيح LED" }, arrives: { en: "Shuwaikh Port", ar: "ميناء الشويخ" }, at: { en: "15 Nov 2026", ar: "15 نوفمبر 2026" }, arrived: true } }, "en");
+      file: { id: "SF-26-00412", goods: { en: "LED luminaires", ar: "مصابيح LED" }, arrives: { en: "Big Port of Saint Petersburg", ar: "Big Port of Saint Petersburg" }, at: { en: "15 Nov 2026", ar: "15 نوفمبر 2026" }, arrived: true } }, "en");
     expect(dates.text).toContain("Arrived 15 Nov");
-    expect(dates.text).not.toContain("Arrived: Shuwaikh Port");
-    expect(dates.text).not.toContain("الوصول: ميناء الشويخ");
+    expect(dates.text).not.toContain("Arrived: Big Port of Saint Petersburg");
+    expect(dates.text).not.toContain("الوصول: Big Port of Saint Petersburg");
   });
   it("a bank on its link opens the exchange space; a bank working in Sila opens the file", () => {
     const d = { kind: "bank" as const, subject: { en: "Documents sent for collection · SF-26-00412", ar: "مستندات مرسلة للتحصيل · SF-26-00412" }, to: { en: "Burgan Bank", ar: "بنك برقان" } };

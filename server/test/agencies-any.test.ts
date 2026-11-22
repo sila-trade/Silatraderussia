@@ -17,7 +17,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
 const sila = { org: "sila", person: "" };
-const BASE = { mode: "sea" as const, country: "IN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "open" as const, billKind: "paper" as const, share: true, broker: "mirqab" };
+const BASE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "open" as const, billKind: "paper" as const, share: true, broker: "mirqab" };
 let st: State;
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };

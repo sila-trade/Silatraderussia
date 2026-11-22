@@ -31,7 +31,7 @@ describe("the document rules, release by release", () => {
   it("starts production with the release's rules, the same at every post, and nothing a head set", async () => {
     await loadScenario(pool, "base");
     const posts = (await pool.query<{ id: string; data: object }>("select id, data from posts order by id")).rows;
-    expect(posts.map((p) => p.id)).toEqual(["airport", "nuwaiseeb", "shuaiba", "shuwaikh"]);
+    expect(posts.map((p) => p.id)).toEqual(["airport", "pogranichny", "novorossiysk", "spb"]);
     expect(posts.filter((p) => Object.keys(p.data).length)).toEqual([]);
     expect(await rulesDrift(pool)).toMatchObject({ rules: RULES.length, off: [], own: 0 });
     // the release is already there: nothing to publish

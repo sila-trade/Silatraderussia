@@ -20,7 +20,7 @@ import { rulesCoo } from "./coo";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
-const SALMON = { mode: "sea" as const, country: "ES", from: "SA", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh Port", codes: ["030311000000"], payment: "open" as const, billKind: "swb" as const };
+const SALMON = { mode: "sea" as const, country: "ES", from: "SA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", codes: ["030311000000"], payment: "open" as const, billKind: "swb" as const };
 let st: State;
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
@@ -60,7 +60,7 @@ describe("when a file reaches customs and the agencies", () => {
     const coo = file(id).checklist.find((i) => i.type === "COO")!.doc!;
     expect(() => COMMANDS.releaseDocuments(st, imp, id, ["kgac"], [coo])).toThrow(/with the supplier's invoice and packing list/);
     // the invoice alone isn't the commercial set
-    send(id, "INV", { currency: "USD", incoterm: "CIF Shuwaikh Port", total: 20000, lines: [line] });
+    send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     expect(() => COMMANDS.releaseDocuments(st, imp, id, ["kgac"], [coo])).toThrow(/with the supplier's invoice and packing list/);
     expect(atCustoms(file(id))).toBe(false);
   });
@@ -69,7 +69,7 @@ describe("when a file reaches customs and the agencies", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
     const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "mirqab" }) as string);
-    send(id, "INV", { currency: "USD", incoterm: "CIF Shuwaikh Port", total: 20000, lines: [line] });
+    send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     send(id, "PL", { lines: [{ ...line, batch: "ES-VGO-2609-041", produced: "2026-09-18", expires: "2028-09-17" }] });
     expect(invoiceIn(file(id))).toBe(true);
     const plan = toRelease(st, file(id));
@@ -98,9 +98,9 @@ describe("when a file reaches customs and the agencies", () => {
     setEnv({ agencies: true, afterFiling: true });
     const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "mirqab", eta: new Date(Date.parse(nowIso()) + 2 * 864e5).toISOString().slice(0, 10) }) as string);
     for (const p of ["p-noura", "p-enezi", "p-fahad", "p-dana", "p-ahmad"]) COMMANDS.setDigest(st, { org: st.people[p].org, person: p }, true);
-    COMMANDS.setPostConfig(st, { org: "kgac", person: "p-fahad" }, "shuwaikh", { notice: 5 });
+    COMMANDS.setPostConfig(st, { org: "kgac", person: "p-fahad" }, "spb", { notice: 5 });
     const mails = st.mails.length;
-    send(id, "INV", { currency: "USD", incoterm: "CIF Shuwaikh Port", total: 20000, lines: [line] });
+    send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     send(id, "PL", { lines: [{ ...line, batch: "ES-VGO-2609-041", produced: "2026-09-18", expires: "2028-09-17" }] });
     // (arriving in two days: within the food agency's five, so it gets the file now)
     COMMANDS.setDistribution(st, imp, id, true);
@@ -111,7 +111,7 @@ describe("when a file reaches customs and the agencies", () => {
     // the day's e-mail: the head's count of files arriving within the post's notice, never the file itself
     COMMANDS.sendDigests(st, { org: "sila", person: "p-mariam" });
     expect(gov().flatMap((m) => [m.subject.en, ...(m.lines ?? []).map((l) => l.en)]).join(" | ")).not.toContain(id);
-    expect(gov().some((m) => m.person === "p-fahad" && (m.lines ?? []).some((l) => /arriving at Shuwaikh/.test(l.en)))).toBe(true);
+    expect(gov().some((m) => m.person === "p-fahad" && (m.lines ?? []).some((l) => /arriving at Big Port of Saint Petersburg/.test(l.en)))).toBe(true);
     // the question's answer goes to the one officer who asked, at customs and at the food authority
     const before = st.mails.length;
     COMMANDS.askQuestion(st, { org: "kgac", person: "p-enezi" }, id, { en: "Which vessel carries it?", ar: "ما السفينة التي تنقلها؟" });
@@ -124,7 +124,7 @@ describe("when a file reaches customs and the agencies", () => {
   it("re-exported goods from a GCC state are not a GCC origin claim", () => {
     const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "mirqab" }) as string);
     expect(file(id).checklist.some((i) => i.rule === "O-COO-GCC")).toBe(false);
-    send(id, "INV", { currency: "USD", incoterm: "CIF Shuwaikh Port", total: 20000, lines: [line] });
+    send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     askCoo(id);
     send(id, "COO", { issuedIn: "SA", issuingBody: "Asharqia Chamber", form: "general", legalised: true, lines: [{ ...line, hs: "030311" }] });
     expect(file(id).checklist.some((i) => i.rule === "O-COO-GCC")).toBe(false);

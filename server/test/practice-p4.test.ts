@@ -19,7 +19,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
   codes: ["100630000000"], share: true, broker: "mirqab", payment: "lc", billKind: "swb", ...more,
 }) as string;
 const bankOn = (id: string) => {
@@ -103,15 +103,16 @@ describe("a refusal with notice of return", () => {
 
 describe("the post", () => {
   it("takes goods arriving its way, and by land from the neighbour it faces", () => {
-    expect(() => open({ mode: "air", post: "shuwaikh", billKind: undefined, payment: "open" })).toThrow(expect.objectContaining({ code: "post_mode" }));
-    expect(() => open({ mode: "land", post: "abdali", country: "SA", billKind: undefined, payment: "open", incoterm: "DAP Abdali" })).toThrow(expect.objectContaining({ code: "post_border" }));
-    expect(() => open({ mode: "land", post: "salmi", country: "SA", billKind: undefined, payment: "open", incoterm: "DAP Salmi" })).not.toThrow();
+    expect(() => open({ mode: "air", post: "spb", billKind: undefined, payment: "open" })).toThrow(expect.objectContaining({ code: "post_mode" }));
+    // (China's goods by road come in at the posts facing China, never at Verkhny Lars, which faces Georgia)
+    expect(() => open({ mode: "land", post: "verkhny_lars", country: "CN", billKind: undefined, payment: "open", incoterm: "DAP Vladikavkaz" })).toThrow(expect.objectContaining({ code: "post_border" }));
+    expect(() => open({ mode: "land", post: "pogranichny", country: "CN", billKind: undefined, payment: "open", incoterm: "DAP Ussuriysk" })).not.toThrow();
   });
 });
 
 describe("past the declaration", () => {
   it("the banks' side still runs: the importer names its bank for a collection on a file declared before arrival", () => {
-    const id = open({ mode: "land", post: "salmi", country: "SA", billKind: undefined, payment: "cad", collection: "dp", incoterm: "DAP Salmi" });
+    const id = open({ mode: "land", post: "verkhny_lars", country: "SA", billKind: undefined, payment: "cad", collection: "dp", incoterm: "DAP Salmi" });
     file(id).declaration.state = "approved";
     COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" });
     expect(file(id).bank).toBeDefined();

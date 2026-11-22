@@ -534,7 +534,7 @@ describe("a company that can't be what it says", () => {
   it("a supplier is asked to verify only when a file requires it (an eBL); asked once, with no period: it stays not verified until it gives; nothing is refused", async () => {
     const imp = new Browser(); await imp.login("fatima@gulfhorizon.com.kw");
     const org = (await imp.cmd("inviteOrg", ["Silent Exports Ltd", "AE", "info@silentexports.ae", "exporter"])).json().result as string;
-    const open = (billKind: string) => imp.cmd("createShipment", [{ mode: "sea", country: "AE", locode: "AEJEA", post: "shuwaikh", exporter: org, broker: "mirqab", currency: "USD", incoterm: "FOB Jebel Ali", codes: ["940542000000"], share: false, payment: "open", billKind }]);
+    const open = (billKind: string) => imp.cmd("createShipment", [{ mode: "sea", country: "AE", locode: "AEJEA", post: "spb", exporter: org, broker: "mirqab", currency: "USD", incoterm: "FOB Jebel Ali", codes: ["940542000000"], share: false, payment: "open", billKind }]);
     // on a paper bill, nothing requires it: Sila asks nothing (its name is screened each day all the same)
     expect((await open("paper")).statusCode).toBe(200);
     await execute(pool, { kind: "system", actor: { org: "sila", person: "system" } }, "remindDue", [], "t-round-0");

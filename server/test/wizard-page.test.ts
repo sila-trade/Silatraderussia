@@ -21,7 +21,7 @@ describe("the new-file form's steps", () => {
     const sup = supplierChoices(st, "gulf").find((o) => o.country === "CN")!;
     const m0 = wizardModel(st, "gulf", form({}), "");
     expect(m0.valid).toEqual([false, false, false, false, m0.ok.broker]);
-    const m = wizardModel(st, "gulf", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open", bill: "paper", post: "shuwaikh" }), "");
+    const m = wizardModel(st, "gulf", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open", bill: "paper", post: "spb" }), "");
     expect(m.ok).toMatchObject({ supplier: true, goods: true, deal: true, transport: true });
     // by sea the bill is chosen, never assumed
     expect(wizardModel(st, "gulf", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open" }), "").ok.deal).toBe(false);

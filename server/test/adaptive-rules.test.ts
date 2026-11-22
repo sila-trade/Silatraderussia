@@ -23,7 +23,7 @@ const as = (org: string) => ({ org, person: Object.values(st.people).find((p) =>
 let n = 0;
 const pdf = (tag: string) => ({ name: `${tag}.pdf`, size: 1000, sha256: (++n).toString(16).padStart(64, "0") });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
   codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 const fans = { hs: "841451100001", desc: { en: "Table fans", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };

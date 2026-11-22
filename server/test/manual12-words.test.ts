@@ -36,7 +36,7 @@ const send = (id: string, t: string, fields: Record<string, unknown>) => {
   FORM.submitDocument(st, actor(it.owner), id, it.key, pdf(`${t}-${id}`), "link", undefined, fields as never);
 };
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
     codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
@@ -47,10 +47,10 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
 
 describe("customs alone sees the file: one body, \"sees\" (D565, M1 F4, M5 F46)", () => {
-  it("\"Customs at Shuwaikh Port sees it … with the documents it uses\"; with an agency, they see it", () => {
+  it("\"Baltic customs post (electronic declaration centre) sees it … with the documents it uses\"; with an agency, they see it", () => {
     const id = open();
     const one = customsSwitchWords(st, file(id), "gulf").state.en;
-    expect(one).toMatch(/^Customs at Shuwaikh Port sees it\b/);
+    expect(one).toMatch(/^Baltic customs post \(electronic declaration centre\) sees it\b/);
     expect(one).toMatch(/the documents it uses\b/);
   });
 });
@@ -90,7 +90,7 @@ describe("the eBL held: its holder reads \"you\", its charges are the line's own
   it("the importer holding the eBL reads \"you still hold it\"; the delivery order's row says \"its charges\"", () => {
     setEnv({ fabricate: false, sandbox: true, now: () => Date.parse("2026-10-20T09:00:00.000Z") });
     const sup = actor("ningbo"), lines = [{ desc: { en: "Water heaters", ar: "سخانات مياه" }, hs: "851610100002", qty: 1200, unit: "PCE", unitPrice: 260, value: 312000, origin: "CN", packages: 1200, grossKg: 24000, netKg: 22000 }];
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
       codes: ["851610100002"], share: true, broker: "mirqab", payment: "open", billKind: "ebl" } as never) as string;
     COMMANDS.acceptShipment(st, actor("mirqab"), id);
     COMMANDS.answerOrder(st, sup, id, true);
@@ -135,7 +135,7 @@ describe("the walks' page check: a heading naming a company, its line naming it 
 
 describe("the leads name the company their title names once (D571, M1 F2)", () => {
   it("the importer after opening: the supplier in the title alone", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
       codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
     const p = planOf("gulf", id);
     expect(p.title).toMatch(/^Waiting for Ningbo Everbright Lighting to accept your order$/);
@@ -147,7 +147,7 @@ describe("the broker's delivery order on a paper bill the importer's bank releas
   it("\"… endorsed by Gulf Horizon Trading, and the delivery order is issued. The importer's bank has released the originals to it.\"", () => {
     const day = (d: string) => setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(`${d}T09:00:00.000Z`) });
     const lamps = { hs: "940542000000", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
       codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" } as never) as string;
     COMMANDS.acceptShipment(st, actor("mirqab"), id); COMMANDS.appointBroker(st, imp, "mirqab", true, id);
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 10_000, lines: [lamps] });
@@ -336,7 +336,7 @@ describe("documents' names listed: each after the first in lower case, and lists
 describe("the packing list's note on a file that keeps it says why, never \"not needed where…\" (D680, manual run 6 M83)", () => {
   it("food: \"Needed: for food it gives each item's batch and expiry date\"; goods the invoice can stand in for: the rule", () => {
     const rule = st.rules.find((r) => r.id === "B-PL")!;
-    const meat = open({ country: "SA", mode: "land", post: "nuwaiseeb", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
+    const meat = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
     const note = ruleNote(rule, file(meat), st);
     expect(note.en).toBe("Packages and weights per line, stamped. Needed: for food it gives each item's batch and expiry date.");
     expect(note.ar).toBe("الطرود والأوزان لكل بند، مختومة. تلزم: تذكر للأغذية تشغيلة كل صنف وتاريخ انتهائه.");
@@ -348,7 +348,7 @@ describe("the packing list's note on a file that keeps it says why, never \"not 
 describe("a supplier's list takes its documents in the order its next step does (D681, manual run 6 M84)", () => {
   it("the road consignment note, due before arrival, after the certificates due before shipping, as the step's \"Then …\"", async () => {
     const { askedList } = await import("@core/file-page");
-    const id = open({ country: "SA", mode: "land", post: "nuwaiseeb", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
     send(id, "PROFORMA", {});
     const s = file(id);
     const types = askedList(st, s, s.exporter, Date.parse(AT)).items.map((i) => i.type);
@@ -361,7 +361,7 @@ describe("a GCC certificate of origin a chamber issued stays to be shown: the ag
   it("\"Qassim Chamber of Commerce\" leaves the form open, with its reason; the ministry's passes", async () => {
     const { originClaim } = await import("@core/engine");
     const form = (issuer: string) => {
-      const id = open({ country: "SA", mode: "land", post: "nuwaiseeb", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
+      const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
       send(id, "PROFORMA", {});
       send(id, "INV", {});
       send(id, "COO", { number: "GCC-26-1", form: "gcc", issuedIn: "SA", issuingBody: issuer, producerName: "Qassim Valley Meat Processing Co." });
@@ -387,7 +387,7 @@ describe("a sentence's article before an abbreviation is lower case inside a sen
 describe("the originals sent: said as what went and how, and a heading never left over nothing (D684, manual run 6 M92)", () => {
   it("\"The original health certificate and the original halal certificate went with the truck (…) on …\"", async () => {
     const { originalsCardWords } = await import("@core/link-words");
-    const id = open({ country: "SA", mode: "land", post: "nuwaiseeb", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
     send(id, "PROFORMA", {}); send(id, "INV", {});
     for (const t of ["HEALTH", "HALAL"]) if (file(id).checklist.some((i) => i.type === t)) send(id, t, {});
     const cmr = item(id, "CMR");
@@ -413,7 +413,7 @@ describe("the customs card says what turning the switch on sends only while it i
   it("on once the broker accepts: no \"They see Commercial invoice, …\" beside \"Once the broker accepts\"; off: the documents named in the sentence", async () => {
     const { customsCardWords } = await import("@core/file-words");
     const { govShare } = await import("@core/view");
-    const id = open({ country: "SA", mode: "land", post: "nuwaiseeb", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     send(id, "PROFORMA", {}); send(id, "INV", {});
     send(id, "COO", { number: "GCC-26-1", form: "gcc", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: "Qassim Valley Meat Processing Co." });
     for (const t of ["PL", "HEALTH", "HALAL"]) if (file(id).checklist.some((i) => i.type === t && !i.doc)) send(id, t, {});
@@ -433,7 +433,7 @@ describe("a shipment asked of a broker: its documents listed as one line, and wh
   it("\"Commercial invoice, packing list, …\"; \"You get them as Gulf … sends them on to you\" while the importer sends them on itself", async () => {
     const { askedBrief } = await import("@core/view");
     const { briefCard } = await import("@core/requests-card");
-    const id = open({ country: "SA", mode: "land", post: "nuwaiseeb", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     const s = file(id);
     delete s.autoRelease;
     const card = () => briefCard(st, askedBrief(st, s), Date.parse(AT));
@@ -447,15 +447,15 @@ describe("a shipment asked of a broker: its documents listed as one line, and wh
 });
 
 describe("customs has one name on a page: the lead's parties and the switch below it (D690, manual run 6 M95)", () => {
-  it("\"Customs at Nuwaiseeb border\" in both, never \"Customs (Nuwaiseeb border)\"", async () => {
+  it("\"Pogranichny road crossing customs post\" in both, never \"Customs (Pogranichny road crossing)\"", async () => {
     const { partyLabel, partiesUsingWords } = await import("@core/plan");
     const { CUSTOMS } = await import("@core/gov");
-    const id = open({ country: "SA", mode: "land", post: "nuwaiseeb", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     const s = file(id);
-    expect(partyLabel(st, s, CUSTOMS)).toEqual({ en: "Customs at Nuwaiseeb border", ar: "جمارك منفذ النويصيب" });
-    expect(partiesUsingWords(st, s, [CUSTOMS]).en).toContain("Customs at Nuwaiseeb border");
+    expect(partyLabel(st, s, CUSTOMS)).toEqual({ en: "Pogranichny road crossing customs post", ar: "Pogranichny road crossing customs post" });
+    expect(partiesUsingWords(st, s, [CUSTOMS]).en).toContain("Pogranichny road crossing customs post");
     s.customs.shared = true;
-    expect(customsSwitchWords(st, s, s.importer).state!.en).toMatch(/^Customs at Nuwaiseeb border sees it\b/);
+    expect(customsSwitchWords(st, s, s.importer).state!.en).toMatch(/^Pogranichny road crossing customs post sees it\b/);
   });
 });
 
@@ -463,7 +463,7 @@ describe("no duty is said with its reason, as the declaration sheet says it, on 
   it("the file's key facts: \"None, as the goods are of GCC origin under certificate …\", never \"None, as the goods are duty-free\"", async () => {
     const { factsCard } = await import("@core/facts-card");
     const { dutySaid } = await import("@core/filing");
-    const id = open({ country: "SA", mode: "land", post: "nuwaiseeb", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     send(id, "PROFORMA", {});
     send(id, "INV", { lines: [{ hs: "020230900000", desc: "Frozen boneless beef", qty: 1000, unit: "kg", unitPrice: 30, amount: 30000, origin: "SA" }] });
     send(id, "COO", { number: "MIM-GCC-26-30518", form: "gcc", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: "Qassim Valley Meat Processing Co." });
@@ -481,7 +481,7 @@ describe("no duty is said with its reason, as the declaration sheet says it, on 
 describe("the sheet's save buttons name the document in its place in the sentence (D692, manual run 6 M97)", () => {
   it("\"Save the commercial invoice\", never \"Save Commercial invoice\"", async () => {
     const { filingPackageWords } = await import("@core/broker-words");
-    const id = open({ country: "SA", mode: "land", post: "nuwaiseeb", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     send(id, "PROFORMA", {}); send(id, "INV", {});
     const s = file(id), inv = s.checklist.find((i) => i.type === "INV")!.doc!;
     expect(filingPackageWords(st, s, { attached: 1, passed: 1, toNote: 0 }).save({ id: inv }).en).toBe("Save the commercial invoice");
@@ -490,7 +490,7 @@ describe("the sheet's save buttons name the document in its place in the sentenc
 
 describe("the documents that make a file ready reach the broker in one notice, the one that says it is ready (D694, manual run 6 M99)", () => {
   it("sending the last documents on: \"Ready to declare\", naming who sent what, and no \"sent you\" notice beside it", async () => {
-    const id = open({ country: "SA", mode: "land", post: "nuwaiseeb", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     const s = file(id);
     delete s.autoRelease;
     send(id, "PROFORMA", {}); send(id, "INV", {});
@@ -540,12 +540,12 @@ describe("a document's help is titled as its row names it (D697, manual run 7 M1
 
 describe("the importer's own overdue document leads before recording the original bills (D699, manual run 7, M105)", () => {
   it("a permit overdue while the bills are on their way: the permit leads; sent, the bills do", () => {
-    const id = open({ country: "IN", post: "shuaiba", exporter: "ningbo", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
+    const id = open({ country: "IN", post: "novorossiysk", exporter: "ningbo", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "PROFORMA", { number: "PBE/PI/26-27/0412", date: "2026-09-20" });
     const bl = item(id, "BL");
     Object.assign(file(id), { etd: "2026-09-29", eta: "2026-10-06" });
-    send(id, "BL", { number: "CBS-SH2611-01", date: "2026-09-29", vessel: "MV SEA HARMONY", voyage: "SH-2611", pod: "shuaiba", packages: 10000, grossKg: 502000, etd: "2026-09-29", eta: "2026-10-06", originals: 3 });
+    send(id, "BL", { number: "CBS-SH2611-01", date: "2026-09-29", vessel: "MV SEA HARMONY", voyage: "SH-2611", pod: "novorossiysk", packages: 10000, grossKg: 502000, etd: "2026-09-29", eta: "2026-10-06", originals: 3 });
     COMMANDS.sendOriginals(st, actor(bl.owner), id, "DHL Express", "7731 4420 9918");
     const s = file(id), permit = s.checklist.find((i) => i.type === "PAAF" && i.owner === s.importer)!;
     expect(permit).toBeTruthy();
@@ -576,7 +576,7 @@ describe("a document's note shown alone is closed with its stop (D700, manual ru
 describe("a document's sheet says a passed deadline as passed (D701, manual run 7, M107)", () => {
   it("the importer's overdue permit: \"It was due on …\", never \"submit it by\" a day gone", async () => {
     const { sheetWords } = await import("@core/sheet-words");
-    const id = open({ country: "IN", post: "shuaiba", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
+    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "PROFORMA", { number: "PBE/PI/26-27/0412", date: "2026-09-20" });
     const s = file(id), permit = s.checklist.find((i) => i.type === "PAAF" && i.owner === s.importer)!;
@@ -594,13 +594,13 @@ describe("a document's sheet says a passed deadline as passed (D701, manual run 
 describe("the originals' sending names what it carried, never a certificate signed since (D703, manual run 7, M109)", () => {
   it("bills and health certificate couriered, the phytosanitary certificate signed after: the card and the receipt name the two", async () => {
     const { originalsCardWords } = await import("@core/link-words");
-    const id = open({ country: "IN", post: "shuaiba", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
+    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "PROFORMA", { number: "PBE/PI/26-27/0412", date: "2026-09-20" });
     Object.assign(file(id), { etd: "2026-09-29", eta: "2026-10-06" });
     send(id, "HEALTH", { number: "EIC/MUM/HC/26/50211", date: "2026-09-27" });
     const bl = item(id, "BL");
-    send(id, "BL", { number: "CBS-SH2611-01", date: "2026-09-29", vessel: "MV SEA HARMONY", voyage: "SH-2611", pod: "shuaiba", packages: 10000, grossKg: 502000, originals: 3 });
+    send(id, "BL", { number: "CBS-SH2611-01", date: "2026-09-29", vessel: "MV SEA HARMONY", voyage: "SH-2611", pod: "novorossiysk", packages: 10000, grossKg: 502000, originals: 3 });
     const from = bl.owner === file(id).importer ? "ningbo" : bl.owner;
     expect(originalsCardWords(st, file(id), from)?.how.en).not.toMatch(/phytosanitary/);
     COMMANDS.sendOriginals(st, actor(from), id, "DHL Express", "7731 4420 9918");
@@ -616,7 +616,7 @@ describe("the originals' sending names what it carried, never a certificate sign
 describe("a sheet says who the bill and the freight invoice come from, as the help does (D705, manual run 7, M112)", () => {
   it("bulk on a chartered vessel: the vessel's owners; in containers: the shipping line", async () => {
     const { sheetWords } = await import("@core/sheet-words");
-    const id = open({ country: "IN", post: "shuaiba", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
+    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     const s = file(id);
     const words = (t: string) => { const it = s.checklist.find((i) => i.type === t)!; return sheetWords(st, s, it, actor(it.owner === s.importer ? "gulf" : it.owner), Date.parse(AT)).now?.en ?? ""; };
@@ -631,11 +631,11 @@ describe("a sheet says who the bill and the freight invoice come from, as the he
 describe("a view made again of a view keeps the whole file's step order (D706, manual run 7, M113)", () => {
   it("shipped before the order was accepted on Sila: the broker reads the order's acceptance first, as the importer does", async () => {
     const { guideSteps } = await import("@core/file-page");
-    const id = open({ country: "IN", post: "shuaiba", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
+    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     Object.assign(file(id), { etd: "2026-09-25", eta: "2026-10-06" });
     send(id, "PROFORMA", { number: "PBE/PI/26-27/0412", date: "2026-09-20" });
-    send(id, "BL", { number: "CBS-SH2611-01", date: "2026-09-25", vessel: "MV SEA HARMONY", voyage: "SH-2611", pod: "shuaiba", packages: 10000, grossKg: 502000, originals: 3 });
+    send(id, "BL", { number: "CBS-SH2611-01", date: "2026-09-25", vessel: "MV SEA HARMONY", voyage: "SH-2611", pod: "novorossiysk", packages: 10000, grossKg: 502000, originals: 3 });
     const broker = file(id).broker!;
     const once = viewFor(st, broker), twice = viewFor(once, broker);
     const keys = (v: typeof st) => guideSteps(v, v.shipments.find((x) => x.id === id)!, broker, Date.parse(AT)).map((x) => x.key);
@@ -694,7 +694,7 @@ describe("the importer waits for its broker to collect the delivery order from t
 
 describe("the declaration's marks are the goods' marks a checked document states, bulk included (D710, manual run 7, M117)", () => {
   it("bagged rice on a chartered vessel: the invoice's marks, where the sheet read \"—\"", async () => {
-    const id = open({ country: "IN", post: "shuaiba", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper", bulk: true });
+    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper", bulk: true });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "INV", { number: "PBE/EX/26-27/0412", date: "2026-09-30", currency: "USD", incoterm: "FOB Kandla", marks: "BAYAN / KUWAIT / PBE-0412", packages: 10000, grossKg: 502000,
       lines: [{ desc: { en: "Basmati rice", ar: "أرز بسمتي" }, hs: "100630000000", qty: 500000, unit: "KGM", unitPrice: 1.15, value: 575000, netKg: 500000, grossKg: 502000, packages: 10000, origin: "IN" }] });
@@ -710,35 +710,35 @@ describe("the declaration's marks are the goods' marks a checked document states
   });
 });
 
-describe("Kuwait's border posts are places a delivery term can name (D711, manual run 8, M118)", () => {
-  it("\"Salmi\" finds the Salmi border, not only Salmiya; Nuwaiseeb is there; Abdali, which UNECE lists, once", async () => {
+describe("Russia's road crossings are places a delivery term can name (D711, manual run 8, M118)", () => {
+  it("\"Pogranichny\" finds the Pogranichny road crossing; Verkhny Lars and Kani-Kurgan are there, once each", async () => {
     const fs = await import("node:fs");
     const path = await import("node:path");
     const { placesIn, searchPlaces } = await import("@core/places");
-    const file = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/locode/KW.json"), "utf8"));
-    const kw = placesIn("KW", file);
-    expect(searchPlaces(kw, "Salmi", "land")[0]).toMatchObject({ name: "Salmi border", code: "" });
-    expect(searchPlaces(kw, "Nuwaiseeb", "land")[0]?.name).toBe("Nuwaiseeb border");
-    expect(kw.filter((p) => [p.name, ...(p.aliases ?? [])].some((n) => /abdali/i.test(n)))).toHaveLength(1);
+    const file = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/locode/RU.json"), "utf8"));
+    const ru = placesIn("RU", file);
+    expect(searchPlaces(ru, "Pogranichny", "land")[0]).toMatchObject({ name: "Pogranichny road crossing", code: "" });
+    expect(searchPlaces(ru, "Verkhny Lars", "land")[0]?.name).toBe("Verkhny Lars road crossing");
+    expect(ru.filter((p) => [p.name, ...(p.aliases ?? [])].some((n) => /kani-kurgan/i.test(n)))).toHaveLength(1);
     // (another country's list gains nothing)
-    expect(placesIn("SA", []).length).toBe(0);
+    expect(placesIn("KW", []).length).toBe(0);
   });
 });
 
 describe("a route by sea and on by truck under one multimodal bill says both (D712, manual run 8, M119)", () => {
-  it("the supplier's order and the broker's brief: \"Sea and land from China to Salmi border\"; a plain truck stays \"Land\"", async () => {
+  it("the supplier's order and the broker's brief: \"Sea and land from Türkiye to Verkhny Lars road crossing\"; a plain truck stays \"Land\"", async () => {
     const { orderAnswerWords } = await import("@core/link-words");
     const { askedBriefWords } = await import("@core/requests-words");
     const { travelsBy } = await import("@core/catalog");
     expect(travelsBy({ mode: "land", multimodal: true }).ar).toBe("بحري وبري");
-    const id = open({ mode: "land", post: "salmi", incoterm: "CPT Salmi border", country: "CN", billKind: undefined });
-    expect(orderAnswerWords(st, file(id)).route.en).toBe("Land from China to Salmi border");
+    const id = open({ mode: "land", post: "verkhny_lars", incoterm: "CPT Verkhny Lars road crossing", country: "TR", billKind: undefined });
+    expect(orderAnswerWords(st, file(id)).route.en).toBe("Land from Türkiye to Verkhny Lars road crossing");
     file(id).multimodal = true;
-    expect(orderAnswerWords(st, file(id)).route.en).toBe("Sea and land from China to Salmi border");
-    expect(orderAnswerWords(st, file(id)).route.ar).toMatch(/^بحري وبري من الصين إلى منفذ السالمي/);
+    expect(orderAnswerWords(st, file(id)).route.en).toBe("Sea and land from Türkiye to Verkhny Lars road crossing");
+    expect(orderAnswerWords(st, file(id)).route.ar).toMatch(/^بحري وبري من تركيا إلى Verkhny Lars road crossing/);
     const s = file(id);
     const x = { id, importer: s.importer, exporter: s.exporter, goods: { en: "Chairs", ar: "كراسي" }, mode: s.mode, multimodal: true as const, post: s.post, origin: s.origin };
-    expect(askedBriefWords(st, x).route.en).toBe("Sea and land from China to Salmi border");
+    expect(askedBriefWords(st, x).route.en).toBe("Sea and land from Türkiye to Verkhny Lars road crossing");
   });
 });
 
@@ -746,7 +746,7 @@ describe("the seller waits on the forwarder it named for what that forwarder sen
   it("CPT, its own documents in, its multimodal bill asked of its forwarder: a wait on the forwarder, \"2 of 4 not submitted yet\"", async () => {
     const { askedList } = await import("@core/file-page");
     const { partDone, sentForSeller } = await import("@core/policy");
-    const id = open({ mode: "land", post: "salmi", incoterm: "CPT Salmi border", country: "CN", billKind: undefined, multimodal: true });
+    const id = open({ mode: "land", post: "verkhny_lars", incoterm: "CPT Verkhny Lars road crossing", country: "TR", billKind: undefined, multimodal: true });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     for (const t of ["PROFORMA", "INV"]) send(id, t, { number: `${t}-1`, date: "2026-09-30" });
     for (const i of file(id).checklist) if (i.type === "PL") i.state = "checked";
@@ -763,36 +763,36 @@ describe("the seller waits on the forwarder it named for what that forwarder sen
 
 describe("a transport document naming another port of entry than the file's goes back to its sender (D715, manual run 8, M122)", () => {
   it("a multimodal bill delivering at Nuwaiseeb on a file entering at Salmi fails, and passes once it names Salmi", () => {
-    const id = open({ mode: "land", post: "salmi", incoterm: "CPT Salmi border", country: "CN", billKind: undefined, multimodal: true, etd: "2026-09-28", eta: "2026-10-20" });
-    send(id, "FBL", { number: "HMLSZX2611038", date: "2026-09-30", pod: "Nuwaiseeb border" });
+    const id = open({ mode: "land", post: "verkhny_lars", incoterm: "CPT Verkhny Lars road crossing", country: "TR", billKind: undefined, multimodal: true, etd: "2026-09-28", eta: "2026-10-20" });
+    send(id, "FBL", { number: "HMLSZX2611038", date: "2026-09-30", pod: "Pogranichny road crossing" });
     const place = () => file(id).checks.find((c) => c.key === "place");
     expect(place()?.state).toBe("fail");
-    expect(place()?.detail.en).toBe("Multimodal bill of lading: Nuwaiseeb border, not Salmi border, the file's port of entry");
-    expect(place()?.detail.ar).toBe("سند الشحن متعدد الوسائط: منفذ النويصيب، وليس منفذ السالمي منفذ الدخول في الملف");
+    expect(place()?.detail.en).toBe("Multimodal bill of lading: Pogranichny road crossing, not Verkhny Lars road crossing, the file's port of entry");
+    expect(place()?.detail.ar).toBe("سند الشحن متعدد الوسائط: Pogranichny road crossing، وليس Verkhny Lars road crossing منفذ الدخول في الملف");
     expect(item(id, "FBL").state).toBe("needs_correction");
-    send(id, "FBL", { number: "HMLSZX2611038", date: "2026-09-30", pod: "Salmi border" });
+    send(id, "FBL", { number: "HMLSZX2611038", date: "2026-09-30", pod: "Verkhny Lars road crossing" });
     expect(place()?.state).toBe("pass");
-    expect(place()?.detail.en).toBe("Multimodal bill of lading: Salmi border");
+    expect(place()?.detail.en).toBe("Multimodal bill of lading: Verkhny Lars road crossing");
     expect(item(id, "FBL").state).toBe("checked");
   });
   it("the seller whose forwarder's bill went back reads it as being corrected, not as sent (M123)", async () => {
     const { forwarderSendsLine } = await import("@core/link-words");
-    const id = open({ mode: "land", post: "salmi", incoterm: "CPT Salmi border", country: "CN", billKind: undefined, multimodal: true, etd: "2026-10-05", eta: "2026-10-20" });
+    const id = open({ mode: "land", post: "verkhny_lars", incoterm: "CPT Verkhny Lars road crossing", country: "TR", billKind: undefined, multimodal: true, etd: "2026-10-05", eta: "2026-10-20" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     COMMANDS.nameForwarder(st, actor("ningbo"), id, { name: "Harbourline Multimodal Logistics Co., Ltd.", email: "ops@harbourline.example", country: "CN" });
     const fwd = file(id).forwarder!;
-    FORM.submitDocument(st, actor(fwd), id, item(id, "FBL").key, pdf(`FBL-${id}`), "link", undefined, { number: "HMLSZX2611038", date: "2026-09-30", pod: "Nuwaiseeb border" } as never);
+    FORM.submitDocument(st, actor(fwd), id, item(id, "FBL").key, pdf(`FBL-${id}`), "link", undefined, { number: "HMLSZX2611038", date: "2026-09-30", pod: "Pogranichny road crossing" } as never);
     expect(item(id, "FBL").state).toBe("needs_correction");
     expect(forwarderSendsLine(st, file(id), item(id, "FBL"))).toEqual({ en: "Being corrected by Harbourline Multimodal Logistics Co., Ltd.", ar: "قيد التصحيح لدى Harbourline Multimodal Logistics Co., Ltd." });
   });
   it("the seller reads its forwarder's declaration at the first point of entry as sent, though it may not open it (M125)", async () => {
     const { forwarderSendsLine } = await import("@core/link-words");
     const { viewFor } = await import("@core/view");
-    const id = open({ mode: "land", post: "salmi", incoterm: "CPT Salmi border", country: "CN", billKind: undefined, multimodal: true, etd: "2026-10-05", eta: "2026-10-20" });
+    const id = open({ mode: "land", post: "verkhny_lars", incoterm: "CPT Verkhny Lars road crossing", country: "TR", billKind: undefined, multimodal: true, etd: "2026-10-05", eta: "2026-10-20" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     COMMANDS.nameForwarder(st, actor("ningbo"), id, { name: "Harbourline Multimodal Logistics Co., Ltd.", email: "ops@harbourline.example", country: "CN" });
     const fwd = file(id).forwarder!;
-    FORM.submitDocument(st, actor(fwd), id, item(id, "FBL").key, pdf(`FBL-${id}`), "link", undefined, { number: "HMLSZX2611038", date: "2026-09-30", pod: "Salmi border" } as never);
+    FORM.submitDocument(st, actor(fwd), id, item(id, "FBL").key, pdf(`FBL-${id}`), "link", undefined, { number: "HMLSZX2611038", date: "2026-09-30", pod: "Verkhny Lars road crossing" } as never);
     FORM.submitDocument(st, actor(fwd), id, item(id, "ENTRYDECL").key, pdf(`ED-${id}`), "link", undefined, { number: "DMM-TR-2026-0918844", date: "2026-09-30", issuedIn: "SA", issuingBody: "Customs, King Abdulaziz Port, Dammam", dutyPaid: false } as never);
     const v = viewFor(st, "ningbo"), s = v.shipments.find((x) => x.id === id)!, it = s.checklist.find((i) => i.type === "ENTRYDECL")!;
     expect([it.state, it.doc]).toEqual(["checked", undefined]);
@@ -800,7 +800,7 @@ describe("a transport document naming another port of entry than the file's goes
   });
   it("a sea bill discharging at the file's port by its code passes; a place none of the posts makes no check", () => {
     const id = open({ etd: "2026-09-28", eta: "2026-10-20" });
-    send(id, "BL", { number: "SWB-1", date: "2026-09-30", pod: "Shuwaikh Port", podCode: "KWSWK" });
+    send(id, "BL", { number: "SWB-1", date: "2026-09-30", pod: "Big Port of Saint Petersburg", podCode: "RULED" });
     expect(file(id).checks.find((c) => c.key === "place")?.state).toBe("pass");
     const other = open({ etd: "2026-09-28", eta: "2026-10-20" });
     send(other, "BL", { number: "SWB-2", date: "2026-09-30", pod: "Dammam" });
@@ -812,10 +812,10 @@ describe("a seller that still sends the originals keeps its link past the declar
   it("open account, its forwarder's multimodal bill in: the link stays live until it records the originals sent", async () => {
     const { owesOriginals } = await import("@core/originals");
     const { linkLive } = await import("@core/view");
-    const id = open({ mode: "land", post: "salmi", incoterm: "CPT Salmi border", country: "CN", billKind: undefined, multimodal: true, etd: "2026-10-05", eta: "2026-10-20" });
+    const id = open({ mode: "land", post: "verkhny_lars", incoterm: "CPT Verkhny Lars road crossing", country: "TR", billKind: undefined, multimodal: true, etd: "2026-10-05", eta: "2026-10-20" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     COMMANDS.nameForwarder(st, actor("ningbo"), id, { name: "Harbourline Multimodal Logistics Co., Ltd.", email: "ops@harbourline.example", country: "CN" });
-    FORM.submitDocument(st, actor(file(id).forwarder!), id, item(id, "FBL").key, pdf(`FBL-${id}`), "link", undefined, { number: "HMLSZX2611038", date: "2026-09-30", pod: "Salmi border" } as never);
+    FORM.submitDocument(st, actor(file(id).forwarder!), id, item(id, "FBL").key, pdf(`FBL-${id}`), "link", undefined, { number: "HMLSZX2611038", date: "2026-09-30", pod: "Verkhny Lars road crossing" } as never);
     // (everything else asked of the seller in: only the originals keep its link)
     for (const i of file(id).checklist) if (i.owner === "ningbo") i.state = "checked";
     file(id).declaration.state = "approved";
@@ -845,9 +845,9 @@ describe("a seller that still sends the originals keeps its link past the declar
 describe("a corrected transport document says the place it now brings the goods in at (D722, manual run 8, M129)", () => {
   it("Nuwaiseeb to Salmi on a multimodal bill: the place of delivery, not \"the same details\"", async () => {
     const { versionChanges } = await import("@core/doc-words");
-    const was = { type: "FBL", number: "HMLSZX2611038", pod: { en: "Nuwaiseeb border", ar: "منفذ النويصيب" } } as never;
-    const now = { type: "FBL", number: "HMLSZX2611038", pod: { en: "Salmi border", ar: "منفذ السالمي" } } as never;
-    expect(versionChanges(was, now, "land")).toEqual({ en: "place of delivery Nuwaiseeb border → Salmi border", ar: "مكان التسليم من منفذ النويصيب إلى منفذ السالمي" });
+    const was = { type: "FBL", number: "HMLSZX2611038", pod: { en: "Pogranichny road crossing", ar: "Pogranichny road crossing" } } as never;
+    const now = { type: "FBL", number: "HMLSZX2611038", pod: { en: "Verkhny Lars road crossing", ar: "Verkhny Lars road crossing" } } as never;
+    expect(versionChanges(was, now, "land")).toEqual({ en: "place of delivery Pogranichny road crossing → Verkhny Lars road crossing", ar: "مكان التسليم من Pogranichny road crossing إلى Verkhny Lars road crossing" });
   });
 });
 

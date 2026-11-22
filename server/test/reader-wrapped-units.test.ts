@@ -17,7 +17,7 @@ const invoice = () => readRows("invoice", [
   line(444, [["Glazed ceramic wall tiles", 45, 150], ["690722000000", 174, 239], ["India", 251, 271], ["300", 300, 320], ["7.20", 341, 361], ["2,160.00", 376, 418], ["300", 448, 468], ["5,400", 482, 509], ["5,550", 524, 551]]),
   line(433, [["300 x 600 mm, 8 tiles (1.44", 45, 160], ["boxes", 294, 320], ["boxes", 442, 468]]),
   line(421, [["m2) per box", 45, 95]]),
-  line(402, [["Total CIP Shuwaikh Port", 45, 160], ["12,610.00", 372, 418], ["1,400", 442, 468], ["30,700", 477, 509], ["31,400", 519, 551]]),
+  line(402, [["Total CIP Big Port of Saint Petersburg", 45, 160], ["12,610.00", 372, 418], ["1,400", 442, 468], ["30,700", 477, 509], ["31,400", 519, 551]]),
 ]);
 const plain = (l: object) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, (v as { value?: unknown })?.value]));
 

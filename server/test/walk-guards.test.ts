@@ -18,7 +18,7 @@ const mail = (to: string, subject: string): Mail => ({ id: `M-${Math.random()}`,
 beforeEach(() => {
   resetEnv(); setEnv({ fabricate: false });
   st = seed(AT);
-  const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "advance", billKind: "paper", share: false, codes: ["940330100000"] }) as string;
+  const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "advance", billKind: "paper", share: false, codes: ["940330100000"] }) as string;
   s = st.shipments.find((x) => x.id === id)!;
 });
 

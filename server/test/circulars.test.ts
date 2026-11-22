@@ -19,7 +19,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 const AT = "2026-10-01T09:00:00.000Z";
 const reviewer = { org: "sila", person: "p-mariam" }, importer = { org: "gulf", person: "p-fatima" };
 let st: State;
-const open = (codes: string[], country: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", payment: "open", billKind: "swb", share: true, codes }) as string;
+const open = (codes: string[], country: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", payment: "open", billKind: "swb", share: true, codes }) as string;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const ban = (over: object = {}) => COMMANDS.publishBan(st, reviewer, { body: "kgac", ref: "Circular 31/2026", issued: "2026-03-31T09:00:00+03:00", product: { en: "Poultry and its products", ar: "الدواجن ومنتجاتها" }, hazard: { en: "avian influenza", ar: "إنفلونزا الطيور" }, hs: ["0207"], countries: ["CN"], ...over });
 

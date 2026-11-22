@@ -115,11 +115,11 @@ describe("the insurance against the credit (UCP 600 Art. 28)", () => {
   it("covers the voyage from the country of loading to the country of discharge ((f)(iii))", () => {
     setEnv({ now: () => Date.parse(AT) + 30 * 86_400_000 });
     const bl = st.docs[itemOf("BL").doc!];
-    bl.polCode = "THLCH"; bl.podCode = "KWSWK";
+    bl.polCode = "THLCH"; bl.podCode = "RULED";
     const ins = insure({ effective: bl.date.slice(0, 10), polCode: "THLCH", podCode: "AEJEA" });
     expect(row("Insurance")).toMatchObject({ ok: false });
-    expect(row("Insurance")!.detail.en).toBe("The insurance covers the voyage to the United Arab Emirates, but the goods are discharged in Kuwait");
-    ins.podCode = "KWSWK"; ins.polCode = "CNNBO";
+    expect(row("Insurance")!.detail.en).toBe("The insurance covers the voyage to the United Arab Emirates, but the goods are discharged in Russia");
+    ins.podCode = "RULED"; ins.polCode = "CNNBO";
     expect(row("Insurance")!.detail.en).toBe("The insurance covers the voyage from China, but the goods are loaded in Thailand");
     ins.polCode = "THBKK";
     expect(row("Insurance")!.ok).toBe(true);

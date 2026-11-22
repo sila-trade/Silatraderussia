@@ -22,7 +22,7 @@ const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
 let st: State, n = 0;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const open = (x: Record<string, unknown>) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "open", billKind: "paper", share: false, ...x }) as string;
+const open = (x: Record<string, unknown>) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "open", billKind: "paper", share: false, ...x }) as string;
 // a document on the file as its sender stated it: the checks read what the file holds
 const put = (id: string, type: DocType, fields: Partial<Doc>) => {
   const s = file(id), d = { id: `D-${type}-${++n}`, type, shipment: id, number: `${type}-${n}`, issuer: "ningbo", submittedBy: "ningbo", person: "p-chen", at: AT, date: AT, version: 1, fingerprint: "x", source: "link", ...fields } as Doc;

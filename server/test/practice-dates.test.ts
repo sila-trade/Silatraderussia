@@ -15,7 +15,7 @@ import { scenarioState } from "../src/core/fixtures";
 
 const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;
 const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
-const BASE = { mode: "sea" as const, country: "IN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", share: true, broker: "mirqab", billKind: "swb" as const };
+const BASE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", share: true, broker: "mirqab", billKind: "swb" as const };
 let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
@@ -91,22 +91,22 @@ describe("days no rule sets", () => {
   });
 
   it("a post has no notice until its head sets one, and a new database carries none", () => {
-    expect(postNotice(st, "shuwaikh")).toBe(5);
+    expect(postNotice(st, "spb")).toBe(5);
     const base = scenarioState("base", AT);
     for (const post of Object.keys(base.posts)) expect(postNotice(base, post)).toBeUndefined();
     const head = { org: "kgac", person: "p-fahad" };
-    COMMANDS.setPostConfig(st, head, "shuwaikh", { notice: 0 });
-    expect(postNotice(st, "shuwaikh")).toBeUndefined();
-    COMMANDS.setPostConfig(st, head, "shuwaikh", { notice: 4 });
-    expect(postNotice(st, "shuwaikh")).toBe(4);
+    COMMANDS.setPostConfig(st, head, "spb", { notice: 0 });
+    expect(postNotice(st, "spb")).toBeUndefined();
+    COMMANDS.setPostConfig(st, head, "spb", { notice: 4 });
+    expect(postNotice(st, "spb")).toBe(4);
   });
 });
 
 describe("the value checked against one published level", () => {
   it("half of Kuwait's import price, the same at every post: targeting isn't a post's to set", () => {
     expect(LOOK_CLOSELY).toBe(0.5);
-    COMMANDS.setPostConfig(st, { org: "kgac", person: "p-fahad" }, "shuwaikh", { notice: 3 });
-    expect(Object.keys(st.posts.shuwaikh).sort()).toEqual(["notice", "noticeBy"]);
+    COMMANDS.setPostConfig(st, { org: "kgac", person: "p-fahad" }, "spb", { notice: 3 });
+    expect(Object.keys(st.posts.spb).sort()).toEqual(["notice", "noticeBy"]);
   });
 
   it("every signal says why it got its level, and none compares a value with other traders' shipments", () => {

@@ -25,7 +25,7 @@ beforeEach(() => { resetEnv(); now = START; setEnv({ fabricate: false, now: () =
 
 describe("the clock run", () => {
   it("a supplier owing a document hears from two days before it's due, once a day while it's overdue, and nothing once it's in", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
       codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: day(10), eta: day(30) } as NewShipment) as string;
     // (the deal first: its proforma, then the supplier is asked for its shipping documents)
     FORM.submitDocument(st, seller, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 1000 } as Entered);
@@ -46,7 +46,7 @@ describe("the clock run", () => {
   });
 
   it("a file cancelled hears nothing more", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
       codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: day(5), eta: day(25) } as NewShipment) as string;
     COMMANDS.cancelShipment(st, imp, id, "test");
     for (let d = 0; d <= 20; d++) { now = START + d * DAY; COMMANDS.remindDue(st, round); }

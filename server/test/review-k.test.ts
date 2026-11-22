@@ -43,7 +43,7 @@ describe("run K", () => {
   });
   it("the agent of a line's own bill is still asked about the carrier", () => {
     const imp = { org: "gulf", person: "p-fatima" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh Port",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Big Port of Saint Petersburg",
       codes: ["392410100002"], share: true, broker: "mirqab", payment: "open", billKind: "swb" } as never) as string;
     const s = st.shipments.find((x) => x.id === id)!;
     s.agent = "pearl";
@@ -57,10 +57,10 @@ describe("run K", () => {
   });
   it("an e-mail about goods already in says \"Arrived\", one about goods on their way \"Arrives\"", () => {
     const mail = (arrived: boolean) => workflowMail({ kind: "documents_asked" as never, subject: { en: "S", ar: "S" }, url: "https://x", to: { en: "Karim", ar: "كريم" }, link: false,
-      file: { id: "SF-26-01235", goods: { en: "Containers for keeping food", ar: "أوعية لحفظ الطعام" }, arrives: { en: "Shuwaikh Port", ar: "ميناء الشويخ" }, at: { en: "10 Nov 2026", ar: "10 نوفمبر 2026" }, arrived } }, "en");
-    expect(mail(true).text).toContain("Arrived: Shuwaikh Port · 10 Nov 2026");
+      file: { id: "SF-26-01235", goods: { en: "Containers for keeping food", ar: "أوعية لحفظ الطعام" }, arrives: { en: "Big Port of Saint Petersburg", ar: "Big Port of Saint Petersburg" }, at: { en: "10 Nov 2026", ar: "10 نوفمبر 2026" }, arrived } }, "en");
+    expect(mail(true).text).toContain("Arrived: Big Port of Saint Petersburg · 10 Nov 2026");
     expect(mail(true).text).not.toContain("Arrives:");
-    expect(mail(false).text).toContain("Arrives: Shuwaikh Port · 10 Nov 2026");
+    expect(mail(false).text).toContain("Arrives: Big Port of Saint Petersburg · 10 Nov 2026");
   });
 });
 
@@ -69,7 +69,7 @@ describe("run K", () => {
 describe("run K2", () => {
   it("a new arrival day that has come reads arrived, never arrives", () => {
     const imp = { org: "gulf", person: "p-fatima" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
       codes: ["732393000000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as never) as string;
     const told = () => st.notices.filter((x) => x.title.en === `New dates · ${id}`).map((x) => x.body.en);
     COMMANDS.updateDates(st, imp, id, undefined, "2026-11-28T06:00:00.000Z");

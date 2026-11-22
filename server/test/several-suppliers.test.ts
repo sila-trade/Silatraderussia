@@ -28,7 +28,7 @@ const req = (id: string, org: string) => st.requests.find((r) => r.shipment === 
 const as = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org)!.id });
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code; } };
 const open = (more: Partial<NewShipment> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
     codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as NewShipment) as string;
   if (file(id).checklist.some((i) => i.type === "PROFORMA")) FORM.submitDocument(st, sup, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
   return id;

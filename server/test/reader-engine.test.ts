@@ -91,12 +91,12 @@ describe("Arabic as trade documents label it", () => {
   it("the currency named in words, the Incoterm with its place in Arabic, and a total row", () => {
     const r = readRows("invoice", page([
       [40, 40, "رقم الفاتورة"], [40, 200, "العملة"], [40, 300, "شرط التسليم"],
-      [55, 40, "NTS-INV-26-0217"], [55, 200, "ريال سعودي"], [55, 300, "DAP منفذ السالمي"],
+      [55, 40, "NTS-INV-26-0217"], [55, 200, "ريال سعودي"], [55, 300, "DAP Verkhny Lars road crossing"],
       [100, 40, "الوصف"], [100, 200, "الكمية"], [100, 300, "المبلغ"],
       [120, 40, "تمر سكري"], [120, 200, "9,000"], [120, 300, "126,000.00"],
       [140, 40, "الإجمالي"], [140, 300, "126,000.00"],
     ]));
-    expect(r).toMatchObject({ number: { value: "NTS-INV-26-0217" }, currency: { value: "SAR" }, incoterm: { value: "DAP منفذ السالمي" }, total: { value: 126000, confidence: 1 } });
+    expect(r).toMatchObject({ number: { value: "NTS-INV-26-0217" }, currency: { value: "SAR" }, incoterm: { value: "DAP Verkhny Lars road crossing" }, total: { value: 126000, confidence: 1 } });
   });
   it("an Incoterms rule read without the place it names is for the sender to complete", () => {
     const r = readRows("invoice", page([[40, 40, "Incoterms"], [55, 40, "CFR"]]));

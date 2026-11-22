@@ -21,8 +21,8 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type)!;
 const row = (id: string, k: string) => sheetRows(st, file(id), st.orgs.bahar, EN).flat().find((r) => r.k === k)?.v;
 // lamps made in China, bought from a seller the importer knows in Saudi Arabia, by sea
-const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", from: "SA", post: "shuwaikh", exporter: "ningbo",
-  etd: "2026-10-05", eta: "2026-10-20", currency: "USD", incoterm: "CFR Shuwaikh Port", codes: ["940542000000"], share: true, payment: "open", ...more }) as string;
+const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", from: "SA", post: "spb", exporter: "ningbo",
+  etd: "2026-10-05", eta: "2026-10-20", currency: "USD", incoterm: "CFR Big Port of Saint Petersburg", codes: ["940542000000"], share: true, payment: "open", ...more }) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
@@ -32,7 +32,7 @@ describe("where the goods leave from (pack 6, 19)", () => {
     const id = open();
     expect(file(id).origin).toMatchObject({ country: "CN", from: "SA" });
     COMMANDS.answerOrder(st, seller, id, true);
-    FORM.submitDocument(st, seller, id, item(id, "BL").key, undefined, "member", undefined, { number: "OSCLNGB2609317", pol: "Ningbo", polCode: "CNNBO", pod: "Shuwaikh Port", podCode: "KWSWK" });
+    FORM.submitDocument(st, seller, id, item(id, "BL").key, undefined, "member", undefined, { number: "OSCLNGB2609317", pol: "Ningbo", polCode: "CNNBO", pod: "Big Port of Saint Petersburg", podCode: "RULED" });
     expect(file(id).origin).toMatchObject({ country: "CN", locode: "CNNBO" });
     expect(file(id).origin.from).toBeUndefined();
     expect(row(id, "Country of export")).toBe("China");

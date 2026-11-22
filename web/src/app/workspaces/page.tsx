@@ -37,7 +37,7 @@ const OPTIONS: Option[] = [
 
 /** Customs posts, each opened as its head, and the pre-arrival desk that covers every post. */
 const POST_HEADS: { person: string; post?: string }[] = [
-  { person: "p-fahad", post: "shuwaikh" }, { person: "p-shuaiba", post: "shuaiba" }, { person: "p-airport", post: "airport" }, { person: "p-nuwaiseeb", post: "nuwaiseeb" }, { person: "p-noura" },
+  { person: "p-fahad", post: "spb" }, { person: "p-novorossiysk", post: "novorossiysk" }, { person: "p-airport", post: "airport" }, { person: "p-pogranichny", post: "pogranichny" }, { person: "p-noura" },
 ];
 
 /** The agencies, each opened as its head. */

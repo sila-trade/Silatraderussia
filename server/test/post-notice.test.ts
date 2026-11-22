@@ -14,7 +14,7 @@ const imp = { org: "gulf", person: "p-fatima" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh Port",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Big Port of Saint Petersburg",
   codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30", ...more,
 } as NewShipment) as string;
 
@@ -25,14 +25,14 @@ describe("the post's notice on the importer's Customs card", () => {
   it("says the days the post's head set, while the goods are to come and the file goes to customs", () => {
     const id = open();
     // none until the post's head sets one
-    st.posts = { ...st.posts, shuwaikh: {} };
+    st.posts = { ...st.posts, spb: {} };
     expect(customsSwitchWords(st, file(id), "gulf").notice).toBeUndefined();
-    st.posts.shuwaikh = { notice: 5, noticeBy: { at: AT, by: "p-head" } };
+    st.posts.spb = { notice: 5, noticeBy: { at: AT, by: "p-head" } };
     expect(customsSwitchWords(st, file(id), "gulf").notice).toEqual({
-      en: "Customs at Shuwaikh Port asks to see the file at least 5 days before the goods arrive.",
-      ar: "تطلب جمارك ميناء الشويخ الاطّلاع على الملف قبل وصول البضاعة بـ5 أيام على الأقل.",
+      en: "Baltic customs post (electronic declaration centre) asks to see the file at least 5 days before the goods arrive.",
+      ar: "تطلب Baltic customs post (electronic declaration centre) الاطّلاع على الملف قبل وصول البضاعة بـ5 أيام على الأقل.",
     });
-    st.posts.shuwaikh = { notice: 1, noticeBy: { at: AT, by: "p-head" } };
+    st.posts.spb = { notice: 1, noticeBy: { at: AT, by: "p-head" } };
     expect(customsSwitchWords(st, file(id), "gulf").notice?.ar).toContain("بيوم واحد");
     // a file kept from customs, or goods already in, have no notice to give
     const kept = open({ share: false });

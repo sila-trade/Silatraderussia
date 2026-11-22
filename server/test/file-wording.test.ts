@@ -95,7 +95,7 @@ function entered(s: Shipment, type: string, n: number): Entered {
     const banks = s.payment === "lc" || s.payment === "cad";
     const order = (type === "BL" || type === "EBL") && s.billKind !== "swb";
     const consignee = banks ? (order ? s.exporter : s.bank ?? s.importer) : s.importer;
-    const place = s.mode === "air" ? "Kuwait International Airport" : s.mode === "land" ? "Nuwaiseeb" : "Shuwaikh Port";
+    const place = s.mode === "air" ? "Sheremetyevo Airport" : s.mode === "land" ? "Nuwaiseeb" : "Big Port of Saint Petersburg";
     return { ...base, consignee, onBoard: iso(now).slice(0, 10), packages: lines.reduce((a, l) => a + l.packages, 0), grossKg: lines.reduce((a, l) => a + l.grossKg, 0), pod: place, pol: "Origin" } as Entered;
   }
   if (type === "LC") return { ...base, currency: "USD", total: 1_000_000, latestShipment: iso(now + 30 * DAY).slice(0, 10), validUntil: iso(now + 60 * DAY).slice(0, 10), availableWith: "Any bank" } as Entered;
@@ -181,7 +181,7 @@ const hits: string[] = [];
 describe("every text on a file follows what the file is", () => {
   for (const c of CONFIGS) it(nameOf(c), () => {
     const id = COMMANDS.createShipment(st, imp, { share: true, broker: "mirqab", exporter: "ningbo", currency: "USD", country: c.mode === "land" ? "SA" : "CN",
-      codes: [c.mode === "air" ? SALMON : LAMPS], post: c.mode === "air" ? "airport" : c.mode === "land" ? "nuwaiseeb" : "shuwaikh", ...c,
+      codes: [c.mode === "air" ? SALMON : LAMPS], post: c.mode === "air" ? "airport" : c.mode === "land" ? "pogranichny" : "spb", ...c,
       etd: iso(AT + 10 * DAY), eta: iso(AT + (c.mode === "sea" ? 30 : c.mode === "air" ? 12 : 14) * DAY) } as NewShipment) as string;
     const seen: { where: string; en: string; ar: string }[] = [...texts(id, "opened")];
     // a collection goes through the importer's bank, which the importer names; by sea the shipping agent at Shuwaikh is

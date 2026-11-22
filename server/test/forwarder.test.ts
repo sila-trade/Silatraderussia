@@ -26,7 +26,7 @@ describe("naming the forwarder", () => {
   beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
 
   it("under C and D terms the supplier names its forwarder, which gets its own request for the transport document", () => {
-    const s = fileUnder("CIP Nuwaiseeb border");
+    const s = fileUnder("CIP Pogranichny road crossing");
     const sup = { org: s.exporter, person: personAt(s.exporter) };
     const imp = { org: s.importer, person: personAt(s.importer) };
     expect(() => COMMANDS.nameForwarder(st, imp, s.id, { name: "Najd Reefer Transport", email: "ops@najdreefer.example", country: "SA" })).toThrow(/supplier names its forwarder/);

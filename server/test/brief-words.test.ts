@@ -35,8 +35,8 @@ describe("the integrity brief's words", () => {
   });
 
   it("puts a month's brief in one line", () => {
-    const m = { post: "shuwaikh", at: AT, figures: figures({ files: 12, caught: 1, stake: 300 }) };
-    expect(monthBriefWords(m).en).toBe(`12 files sent in · 1 problem caught · KWD 300 at stake · Shuwaikh Port · made ${fmtDate(AT, "en")}`);
-    expect(monthBriefWords({ ...m, figures: figures({ files: 1, caught: 0 }) }).en).toBe(`1 file sent in · 0 problems caught · Shuwaikh Port · made ${fmtDate(AT, "en")}`);
+    const m = { post: "spb", at: AT, figures: figures({ files: 12, caught: 1, stake: 300 }) };
+    expect(monthBriefWords(m).en).toBe(`12 files sent in · 1 problem caught · KWD 300 at stake · Big Port of Saint Petersburg · made ${fmtDate(AT, "en")}`);
+    expect(monthBriefWords({ ...m, figures: figures({ files: 1, caught: 0 }) }).en).toBe(`1 file sent in · 0 problems caught · Big Port of Saint Petersburg · made ${fmtDate(AT, "en")}`);
   });
 });

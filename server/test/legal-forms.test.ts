@@ -11,7 +11,7 @@ const org = (en: string) => ({ name: { en, ar: en }, short: { en, ar: en } });
 describe("company legal forms", () => {
   it("a name ends in its form however it is written", () => {
     for (const n of ["Maison Lumière Cosmétiques SAS", "Gulf Bridge Co., Ltd.", "Al-Sour Freight Services W.L.L.", "Nordic Line A/S", "Hsinchu NetLink Sdn. Bhd.", "Allianz Global SE"]) expect(endsInForm(n)).toBe(true);
-    for (const n of ["Lyon, France", "Maison Lumière", "Kuwait International Airport"]) expect(endsInForm(n)).toBe(false);
+    for (const n of ["Lyon, France", "Maison Lumière", "Sheremetyevo Airport"]) expect(endsInForm(n)).toBe(false);
   });
 
   it("the same company with its form or without, in every reader of names", () => {

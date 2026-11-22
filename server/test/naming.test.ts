@@ -57,7 +57,7 @@ describe("naming a party", () => {
 });
 
 describe("the delivery order", () => {
-  const OPEN = { mode: "sea" as const, country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], payment: "open" as const, share: false, broker: "mirqab" };
+  const OPEN = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], payment: "open" as const, share: false, broker: "mirqab" };
   const order = (id: string) => st.shipments.find((s) => s.id === id)!.checklist.find((i) => i.type === "DO")!;
   const asked = (id: string, org: string) => st.requests.filter((r) => r.shipment === id && r.to === org && r.state === "open").flatMap((r) => r.keys);
 

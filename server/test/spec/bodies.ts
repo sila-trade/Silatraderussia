@@ -160,7 +160,7 @@ const PAAF: DeskCard = {
     { what: "the veterinary certificate names the consignment's goods and was issued just before shipment", doc: "VET", backTo: "exporter", cite: [vetLaw("5")] },
     { what: "the phytosanitary certificate names the consignment's goods", doc: "PHYTO", backTo: "exporter", cite: [agri("15")] },
   ],
-  entry: { on: ["010410900001"], posts: ["airport", "salmi", "nuwaiseeb", "abdali", "doha", "shuwaikh"], cite: [vetReg("5")] },
+  entry: { on: ["010410900001"], posts: ["airport", "verkhny_lars", "pogranichny", "kani_kurgan", "vladivostok", "spb"], cite: [vetReg("5")] },
   reads: ["PAAF", "VET", "PHYTO", "COO", "CITES", "MASTER"],
   never: [...COMMERCIAL_ONLY],
   paths: [
@@ -346,13 +346,14 @@ export const DESKS: DeskCard[] = [PAFN, PAAF, PAI, MOH, EPA, CITRA];
 // ------------------------------------------------------------------ customs
 
 /**
- * Each post, its mode, and the code the declaration names it by: its UN/LOCODE (UNECE, the code list's Kuwait entries).
- * The land posts have none ("As Salimiyah" is Salmiya, "Al 'Abdaliyah" the farm area in the south): Kuwait Customs' own
- * office codes are not published, and stay open.
+ * Each post, its mode, and the code the declaration names it by: the customs bodies classifier's eight-digit code (as
+ * Alta-Soft's directory prints it, alta.ru/tam), and its place by UN/LOCODE (UNECE, the code list's Russian entries).
+ * The road crossings have no UN/LOCODE of their own.
  */
-export const POSTS: { id: string; mode: "sea" | "air" | "land"; code?: string }[] = [
-  { id: "shuwaikh", mode: "sea", code: "KWSWK" }, { id: "shuaiba", mode: "sea", code: "KWSAA" }, { id: "doha", mode: "sea", code: "KWDOH" }, { id: "airport", mode: "air", code: "KWKWI" },
-  { id: "nuwaiseeb", mode: "land" }, { id: "salmi", mode: "land" }, { id: "abdali", mode: "land" },
+export const POSTS: { id: string; mode: "sea" | "air" | "land"; code: string; locode?: string }[] = [
+  { id: "spb", mode: "sea", code: "10228020", locode: "RULED" }, { id: "novorossiysk", mode: "sea", code: "10323020", locode: "RUNVS" },
+  { id: "vladivostok", mode: "sea", code: "10702030", locode: "RUVVO" }, { id: "airport", mode: "air", code: "10005020", locode: "RUSVO" },
+  { id: "pogranichny", mode: "land", code: "10716060" }, { id: "verkhny_lars", mode: "land", code: "10803040" }, { id: "kani_kurgan", mode: "land", code: "10703200" },
 ];
 
 export const CUSTOMS = {

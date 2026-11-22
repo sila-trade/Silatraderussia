@@ -36,7 +36,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (o: { country?: string; codes?: string[] } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: o.country ?? "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: o.country ?? "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
     codes: o.codes ?? ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);

@@ -23,7 +23,7 @@ const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", perso
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const open = (codes: string[], more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "KWD", incoterm: "CIF Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "KWD", incoterm: "CIF Shuwaikh",
     codes, share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
@@ -157,7 +157,7 @@ describe("the rules in force (the Kuwait sources review)", () => {
   });
 
   it("the sheet carries the entitlement number of the duty paid at the first point of entry, which the broker enters in the customs system (K8)", () => {
-    const id = open(["940542000000"], { mode: "land", post: "nuwaiseeb", incoterm: "CIP Nuwaiseeb", billKind: undefined });
+    const id = open(["940542000000"], { mode: "land", post: "pogranichny", incoterm: "CIP Nuwaiseeb", billKind: undefined });
     const item = file(id).checklist.find((i) => i.type === "ENTRYDECL")!;
     FORM.submitDocument(st, { org: item.owner, person: Object.values(st.people).find((p) => p.org === item.owner)!.id }, id, item.key, pdf(`ENTRY-${id}`), "member", undefined,
       { number: "SA-IMP-2026-118842", issuedIn: "SA", issuingBody: "Batha", dutyPaid: true, entitlement: "4410298813" });

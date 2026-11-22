@@ -26,7 +26,7 @@ let k = 0;
 const run = async (c: Caller, name: string, args: unknown[]) => deltaHolds(pool, await everyone(pool), () => execute(pool, c, name as never, args, `ap${k++}`));
 const made = async (c: Caller, name: string, args: unknown[]) => (await run(c, name, args)).result as string;
 const gulf = seat("trade", "gulf", "p-fatima"), bahar = seat("broker", "bahar", "p-ali");
-const NEW_FILE = { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open" };
+const NEW_FILE = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open" };
 
 beforeAll(async () => {
   resetEnv();

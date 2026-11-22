@@ -20,7 +20,7 @@ const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { ret
 /** what a company heard about a file: its notices' titles and its e-mails' subjects */
 const heard = (org: string, id: string) => [...st.notices.filter((n) => n.org === org).map((n) => n.title.en), ...st.mails.filter((m) => m.to === org).map((m) => m.subject.en)].filter((t) => t.includes(id));
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
   codes: ["940542000000"], share: true, broker: "mirqab", payment: "advance", billKind: "paper", etd: "2026-10-20", eta: "2026-11-10", ...more,
 } as NewShipment) as string;
 /** the file with its broker on it, and the order accepted */
@@ -35,11 +35,11 @@ describe("a change to the order the supplier accepted", () => {
     COMMANDS.correctDetails(st, imp, id, { payment: "open", terms: { rule: "CIF" } });
     expect(file(id).payment).toBe("advance");
     expect(file(id).incoterm).toBe("CFR Shuwaikh");
-    expect(orderOf(file(id))?.change?.lines.map((l) => l.en)).toEqual(["Payment: Advance payment → Open account", "Delivery terms: CFR Shuwaikh → CIF Shuwaikh Port"]);
+    expect(orderOf(file(id))?.change?.lines.map((l) => l.en)).toEqual(["Payment: Advance payment → Open account", "Delivery terms: CFR Shuwaikh → CIF Big Port of Saint Petersburg"]);
     // in Arabic, the place in Arabic and each side set apart, so two Latin terms read from the first to the second
-    // (seen on hosted, SF-26-01054: "CIF Shuwaikh Port ← CFR Shuwaikh Port" laid out left to right, the arrow reversed)
-    // (a right-to-left isolate: a first-strong one laid "CIF ميناء الشويخ" out as "ميناء الشويخ CIF", hosted, release 3)
-    expect(orderOf(file(id))?.change?.lines[1].ar).toBe("شروط التسليم: \u2067CFR الشويخ\u2069 ← \u2067CIF ميناء الشويخ\u2069");
+    // (seen on hosted, SF-26-01054: "CIF Big Port of Saint Petersburg ← CFR Big Port of Saint Petersburg" laid out left to right, the arrow reversed)
+    // (a right-to-left isolate: a first-strong one laid "CIF Big Port of Saint Petersburg" out as "Big Port of Saint Petersburg CIF", hosted, release 3)
+    expect(orderOf(file(id))?.change?.lines[1].ar).toBe("شروط التسليم: \u2067CFR الشويخ\u2069 ← \u2067CIF Big Port of Saint Petersburg\u2069");
     expect(heard("ningbo", id)).toContain(`Gulf Horizon Trading changed its order · ${id}`);
     expect(file(id).events.some((e) => e.action.en === "Change to the order put to Ningbo Everbright Lighting: payment, delivery terms")).toBe(true);
     // the supplier's documents are still asked as under the accepted order (advance payment: the proforma first)

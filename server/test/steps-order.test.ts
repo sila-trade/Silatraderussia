@@ -24,7 +24,7 @@ const steps = (id: string) => stepsOf(file(id), now, true, st.bankSets ?? [], st
 const keys = (id: string) => steps(id).map((x) => x.key);
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD",
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
   incoterm: "FOB Ningbo", codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as NewShipment) as string;
 const as = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org)!.id });
 // (the broker accepts the shipment, then the importer signs its appointment for it)
@@ -47,7 +47,7 @@ describe("the file's steps, in the order the trade runs its choices", () => {
   it("a reader who can't see when the transport document came in still reads the loading after the order and the supplier's documents done that day (D380)", () => {
     // (run H: the broker, before the importer sent the documents on, read "Loading and the sea waybill" first, dated by
     // the sailing day alone, above the order's acceptance and the supplier's documents done that same day)
-    const id = open({ etd: AT.slice(0, 10), payment: "advance", incoterm: "CFR Shuwaikh Port" });
+    const id = open({ etd: AT.slice(0, 10), payment: "advance", incoterm: "CFR Big Port of Saint Petersburg" });
     later(0.01);
     COMMANDS.answerOrder(st, sup, id, true);
     // (the supplier's documents and the bill in, as the broker sees them: without the sale's payment papers, and with
@@ -168,7 +168,7 @@ describe("the file's steps, in the order the trade runs its choices", () => {
   });
 
   it("by one multimodal bill, the goods are declared at the first GCC port once the bill is in and they have sailed, in the carriage step", () => {
-    const id = open({ mode: "land", post: "nuwaiseeb", incoterm: "FCA Ningbo", forwarder: "wafra", billKind: undefined, payment: "open" });
+    const id = open({ mode: "land", post: "pogranichny", incoterm: "FCA Ningbo", forwarder: "wafra", billKind: undefined, payment: "open" });
     COMMANDS.setCarriage(st, as("wafra"), id, { multimodal: true });
     const entry = () => file(id).checklist.find((i) => i.type === "ENTRYDECL")!;
     expect(entry()).toMatchObject({ owner: "wafra" });

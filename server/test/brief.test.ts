@@ -46,7 +46,7 @@ describe("the monthly integrity brief", () => {
   it("is made for each post with a head at the start of the next month, from the files shared with it during the month", async () => {
     // the month most of Shuwaikh's shared files were shared in, in Kuwait time, and a morning early in the next
     const r = await pool.query<{ m: string; n: string }>(`select to_char((data->'customs'->>'sharedAt')::timestamptz at time zone 'Asia/Kuwait', 'YYYY-MM') as m, count(*) as n
-      from shipments where shared and post = 'shuwaikh' and not cancelled group by 1 order by 2 desc, 1 desc limit 1`);
+      from shipments where shared and post = 'spb' and not cancelled group by 1 order by 2 desc, 1 desc limit 1`);
     month = r.rows[0].m;
     const [y, m] = month.split("-").map(Number);
     now = Date.parse(`${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}-01T07:30:00+03:00`);
@@ -54,7 +54,7 @@ describe("the monthly integrity brief", () => {
     const id = `BRF-SHUWAIKH-${month}`;
     expect(made).toContain(id);
     brief = (await pool.query<{ data: Brief }>("select data from briefs where id = $1", [id])).rows[0].data;
-    expect(brief).toMatchObject({ post: "shuwaikh", month });
+    expect(brief).toMatchObject({ post: "spb", month });
     expect(brief.figures.files).toBe(Number(r.rows[0].n));
     // the PDF is kept with the fingerprint the record names, and carries the brief
     const file = await readBlob(pool, brief.pdf.sha256);
@@ -65,7 +65,7 @@ describe("the monthly integrity brief", () => {
     if (process.env.PDF_OUT) (await import("node:fs")).writeFileSync(`${process.env.PDF_OUT}.brief.pdf`, file!.bytes);
     // in the ledger, the head told (the day's e-mail carries it), and the screens told
     expect((await pool.query("select 1 from ledger_events where cmd = 'recordBrief'")).rowCount).toBeGreaterThan(0);
-    const told = await pool.query<{ person: string }>("select person from notices where data->'title'->>'en' like 'Integrity brief%' and post = 'shuwaikh'");
+    const told = await pool.query<{ person: string }>("select person from notices where data->'title'->>'en' like 'Integrity brief%' and post = 'spb'");
     expect(told.rows.map((x) => x.person)).toEqual(["p-fahad"]);
     expect(publish.some((c) => c.orgs.includes("kgac"))).toBe(true);
   });
@@ -92,16 +92,16 @@ describe("the monthly integrity brief", () => {
     expect(r.headers["x-sila-sha256"]).toBe(brief.pdf.sha256);
     expect(createHash("sha256").update(r.rawPayload).digest("hex")).toBe(brief.pdf.sha256);
     // an officer at the post, the desk's officer, another post's head, a trader: not theirs
-    for (const p of ["p-enezi", "p-noura", "p-shuaiba", "p-somchai"]) expect((await get(`/api/briefs/${brief.id}/pdf`, await sessionOf(p))).statusCode).toBe(404);
+    for (const p of ["p-enezi", "p-noura", "p-novorossiysk", "p-somchai"]) expect((await get(`/api/briefs/${brief.id}/pdf`, await sessionOf(p))).statusCode).toBe(404);
     expect((await get(`/api/briefs/${brief.id}/pdf`)).statusCode).toBe(401);
     // and the state each of them loads carries it or not the same way
-    expect((await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-fahad", post: "shuwaikh" })).briefs?.map((x) => x.id)).toContain(brief.id);
-    expect((await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-enezi", post: "shuwaikh" })).briefs ?? []).toEqual([]);
-    expect((await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-shuaiba", post: "shuaiba" })).briefs?.map((x) => x.post).every((p) => p === "shuaiba")).toBe(true);
+    expect((await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-fahad", post: "spb" })).briefs?.map((x) => x.id)).toContain(brief.id);
+    expect((await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-enezi", post: "spb" })).briefs ?? []).toEqual([]);
+    expect((await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-novorossiysk", post: "novorossiysk" })).briefs?.map((x) => x.post).every((p) => p === "novorossiysk")).toBe(true);
   });
 
   it("is verifiable by its fingerprint: which post and month it is, not its figures", async () => {
     const v = (await get(`/api/verify?q=${brief.pdf.sha256}`)).json();
-    expect(v).toEqual({ by: "brief", brief: { id: brief.id, post: "shuwaikh", month, pages: brief.pdf.pages, at: brief.at } });
+    expect(v).toEqual({ by: "brief", brief: { id: brief.id, post: "spb", month, pages: brief.pdf.pages, at: brief.at } });
   });
 });

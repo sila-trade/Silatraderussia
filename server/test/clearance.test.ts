@@ -22,7 +22,7 @@ let st: State;
 const as = (org: string, person: string) => ({ org, person });
 const gulf = as("gulf", "p-fatima");
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
-const opening = (more: Partial<NewShipment> = {}): NewShipment => ({ mode: "sea", billKind: "paper", post: "shuwaikh", country: "CN", exporter: "ningbo", incoterm: "CIF Shuwaikh",
+const opening = (more: Partial<NewShipment> = {}): NewShipment => ({ mode: "sea", billKind: "paper", post: "spb", country: "CN", exporter: "ningbo", incoterm: "CIF Shuwaikh",
   codes: ["940542000000"], currency: "USD", share: false, payment: "open", ...more } as NewShipment);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const personOf = (org: string) => Object.values(st.people).find((p) => p.org === org && !p.left)!.id;
@@ -88,7 +88,7 @@ describe("the importer leaving the clearance to its forwarder", () => {
   });
 
   it("is a new forwarder named by its e-mail, with its own link", () => {
-    const id = COMMANDS.createShipment(st, gulf, opening({ clearance: { as: "forwarder", org: { name: "Shuwaikh Clearing & Delivery", email: "ops@shuwaikh-cd.example", country: "KW" } } }));
+    const id = COMMANDS.createShipment(st, gulf, opening({ clearance: { as: "forwarder", org: { name: "Shuwaikh Clearing & Delivery", email: "ops@spb-cd.example", country: "KW" } } }));
     const by = file(id).clearance!.by;
     expect(st.orgs[by]).toMatchObject({ kind: "trading", profile: "forwarder", member: false });
     expect(st.requests.some((r) => r.shipment === id && r.to === by && !!r.token)).toBe(true);

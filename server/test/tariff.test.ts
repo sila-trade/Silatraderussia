@@ -47,7 +47,7 @@ describe("the supplier's invoice decides the approvals", () => {
   it("the invoice's codes for dates add the plant releases the importer's line didn't call for", async () => {
     // the importer picked the date molasses line: the health certificate alone (PAFN releases it in its own system)
     const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA",
-      locode: "SARUH", post: "nuwaiseeb", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["200989110000"], share: false }])).result as string;
+      locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["200989110000"], share: false }])).result as string;
     const before = await fileOf(id);
     expect(types(before)).toEqual(expect.arrayContaining(["HEALTH"]));
     expect(types(before)).not.toContain("FOOD");
@@ -75,7 +75,7 @@ describe("the supplier's invoice decides the approvals", () => {
   it("an invoice coding its goods differently leaves the file's code until the line is reclassified; then the inspection report the old code called for drops", async () => {
     // the importer opened the file with the code it had, an oven's, and asked for the inspection report KUCAS clears it on
     const id = (await run(seat("trade", "sahara", "p-hamad"), "createShipment", [{ mode: "sea", country: "TR",
-      locode: "TRALI", post: "shuaiba", etd: day(3), eta: day(17), exporter: "izmir", broker: "mirqab", currency: "USD", incoterm: "CFR Shuaiba", share: false,
+      locode: "TRALI", post: "novorossiysk", etd: day(3), eta: day(17), exporter: "izmir", broker: "mirqab", currency: "USD", incoterm: "CFR Shuaiba", share: false,
       codes: ["851660000001"], value: 42000, payment: "open", asked: ["G-KTIR"] }])).result as string;
     const before = await fileOf(id);
     expect(types(before)).toEqual(expect.arrayContaining(["KTIR"]));
@@ -116,7 +116,7 @@ describe("the supplier's invoice decides the approvals", () => {
 describe("a new version of Kuwait's tariff", () => {
   it("reaches the files not yet declared: what their lines no longer call for leaves them, once per version", async () => {
     const IMP = seat("trade", "dhow", "p-saud");
-    const id = (await run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "nuwaiseeb", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab",
+    const id = (await run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab",
       currency: "SAR", incoterm: "DAP", codes: ["080410290000"], share: false }])).result as string;
     const phyto = (await fileOf(id)).checklist.find((i) => i.type === "PHYTO")!.key;
     // the dates line no longer calls for any agency's release
@@ -139,7 +139,7 @@ describe("a new version of Kuwait's tariff", () => {
 
 describe("the goods are their lines in Kuwait's tariff", () => {
   const IMP = seat("trade", "dhow", "p-saud");
-  const base = { mode: "land", country: "SA", locode: "SARUH", post: "nuwaiseeb", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", share: false };
+  const base = { mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", share: false };
 
   it("opens a file only for goods picked from the tariff, and never for prohibited ones", async () => {
     await expect(run(IMP, "createShipment", [base])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
@@ -186,7 +186,7 @@ describe("the goods are their lines in Kuwait's tariff", () => {
 
 describe("where the goods leave from is a place of UN/LOCODE's", () => {
   const IMP = seat("trade", "dhow", "p-saud");
-  const base = { mode: "land", country: "SA", post: "nuwaiseeb", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["200989110000"], share: false };
+  const base = { mode: "land", country: "SA", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["200989110000"], share: false };
   it("takes the place's name from UN/LOCODE, and only a place in the country the goods leave from", async () => {
     await expect(run(IMP, "createShipment", [{ ...base, locode: "SAZZZ" }])).rejects.toMatchObject({ refused: "place_from_list" });
     await expect(run(IMP, "createShipment", [{ ...base, locode: "AEJEA" }])).rejects.toMatchObject({ refused: "place_country" });
@@ -199,15 +199,15 @@ describe("where the goods leave from is a place of UN/LOCODE's", () => {
     const cmr = (await fileOf(id)).checklist.find((i) => i.type === "CMR")!;
     const supplier = await supplierOf(id, "najd", "p-qahtani");
     await expect(run(supplier, "submitDocument", [id, cmr.key, pdf("cmr-unknown"), null, null, { number: "NJD-CMR-1", polCode: "SAZZZ", consignee: (await fileOf(id)).importer }])).rejects.toMatchObject({ refused: "place_from_list" });
-    await run(supplier, "submitDocument", [id, cmr.key, pdf("cmr-dammam"), null, null, { number: "NJD-CMR-2", pol: "Dammam port", polCode: "SADMM", pod: "Nuwaiseeb border", consignee: (await fileOf(id)).importer }]);
+    await run(supplier, "submitDocument", [id, cmr.key, pdf("cmr-dammam"), null, null, { number: "NJD-CMR-2", pol: "Dammam port", polCode: "SADMM", pod: "Pogranichny road crossing", consignee: (await fileOf(id)).importer }]);
     const doc = Object.values((await dbState(pool)).docs).find((d) => d.number === "NJD-CMR-2")!;
-    expect(doc).toMatchObject({ pol: { en: "Ad Dammam" }, polCode: "SADMM", pod: { en: "Nuwaiseeb border" } });
+    expect(doc).toMatchObject({ pol: { en: "Ad Dammam" }, polCode: "SADMM", pod: { en: "Pogranichny road crossing" } });
   });
 });
 
 describe("an invoice's incoterm is one of Incoterms 2020's rules", () => {
   it("takes the rule and its place, and refuses a term that isn't a rule", async () => {
-    const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "nuwaiseeb", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP Nuwaiseeb", codes: ["200989110000"], share: false }])).result as string;
+    const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP Nuwaiseeb", codes: ["200989110000"], share: false }])).result as string;
     const inv = (await fileOf(id)).checklist.find((i) => i.type === "INV")!;
     const supplier = await supplierOf(id, "najd", "p-qahtani");
     const lines = [line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "200989110000", 4000, "kg", 7, 4000, 4900, 400, "SA")];

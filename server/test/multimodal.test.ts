@@ -24,7 +24,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "land", country: "CN", post: "nuwaiseeb", exporter: "ningbo", currency: "USD", incoterm: "CPT Kuwait",
+  mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Kuwait",
   codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", multimodal: true, etd: "2026-10-05", eta: "2026-11-02", ...more,
 } as NewShipment) as string;
 
@@ -43,7 +43,7 @@ describe("one multimodal bill from origin", () => {
     expect(item(r, "CMR")).toBeDefined();
     expect(item(r, "FBL")).toBeUndefined();
     // and only a file arriving by road takes one
-    expect(() => open({ mode: "sea", post: "shuwaikh", billKind: "paper", incoterm: "CIF Shuwaikh" })).toThrow(expect.objectContaining({ code: "multimodal_road" }));
+    expect(() => open({ mode: "sea", post: "spb", billKind: "paper", incoterm: "CIF Shuwaikh" })).toThrow(expect.objectContaining({ code: "multimodal_road" }));
   });
 
   it("is a document of title: its originals go by courier, or through the banks under a credit", () => {

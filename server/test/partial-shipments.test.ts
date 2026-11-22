@@ -22,7 +22,7 @@ const open = () => {
   // each part's file opened a day after the last
   setEnv({ fabricate: false, now: () => Date.parse("2026-10-01T09:00:00.000Z") + day++ * 86_400_000 });
   const id = COMMANDS.createShipment(st, imp, {
-    mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
     codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "swb",
   }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);

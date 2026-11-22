@@ -63,12 +63,12 @@ export function customsCardWords(st: Pick<State, "orgs" | "docs">, s: Shipment, 
  * stands, and what stopping means, said before it does. */
 /** How many days before the goods arrive the post's customs asks to see a file, as its head set it (none set: nothing).
  * Customs reads a file sent later as sent late (signals.ts). */
-export const noticeAskedWords = (post: Bi, n: number): Bi => renderBi(msg("file.customsSeesBefore", { post: { text: post }, n: { n } }));
+export const noticeAskedWords = (customs: Bi, n: number): Bi => renderBi(msg("file.customsSeesBefore", { customs: { text: customs }, n: { n } }));
 
 export function customsSwitchWords(st: Pick<State, "orgs" | "docs" | "posts">, s: Shipment, org: string) {
   // consented as the file opened, with its broker still to accept: it goes to customs as they do
   const pending = !sharedWithCustoms(s) && !!sharesOnAccept(s), arrived = hasArrived(s);
-  const post = POSTS[s.post].name, agencies = agenciesFor(st, s).map(govName);
+  const agencies = agenciesFor(st, s).map(govName);
   // the declaration the broker files: the importer's broker's, or, to the broker, its own
   const decl = org === s.importer ? b("your broker's declaration", "بيان مخلّصكم", "декларация вашего таможенного представителя") : org === s.broker ? b("your declaration", "بيانكم", "ваша декларация") : b("the broker's declaration", "بيان المخلّص", "декларация таможенного представителя");
   const all = [customsAt(s.post), ...agencies];
@@ -80,7 +80,7 @@ export function customsSwitchWords(st: Pick<State, "orgs" | "docs" | "posts">, s
   const days = postNotice(st, s.post);
   return {
     pending,
-    notice: days && !arrived && (sharedWithCustoms(s) || pending) ? noticeAskedWords(post, days) : undefined,
+    notice: days && !arrived && (sharedWithCustoms(s) || pending) ? noticeAskedWords(customsAt(s.post), days) : undefined,
     state: sharedWithCustoms(s) && !atCustoms(s)
       // (documents the importer sends itself reach them when it sends them, not as they come in)
       ? s.autoRelease ? b(`${who.en} ${see} it from the supplier's invoice, with the documents ${they}. Turn off to stop.`, `${who.ar} تطّلع عليه ابتداءً من فاتورة المورد، مع المستندات التي تستخدمها. أوقفوه لإنهاء ذلك.`, `${ruOf(who)} ${one ? "видит" : "видят"} его начиная с инвойса поставщика, вместе с документами, которые ${one ? "использует" : "используют"}. Выключите, чтобы прекратить.`)

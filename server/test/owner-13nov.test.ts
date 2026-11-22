@@ -22,7 +22,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("the first point of entry's declaration is named by what it states (owner, 13 November, Q6)", () => {
   it("goods that passed on in transit under seal come under a transit declaration; duty paid there, the first entry's", () => {
-    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "land", country: "CN", post: "nuwaiseeb", exporter: "ningbo", currency: "USD", incoterm: "CPT Nuwaiseeb",
+    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Nuwaiseeb",
       codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", multimodal: true } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
@@ -43,7 +43,7 @@ describe("the first point of entry's declaration is named by what it states (own
 
 describe("the goods' English name is read whole on the file's own page (owner, 13 November, Q5)", () => {
   it("lists keep the short name; the file's title has it whole", () => {
-    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
       codes: ["940511000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" } as never) as string;
     const s = file(id);
     expect(s.goods.en).toMatch(/…$/);
@@ -112,7 +112,7 @@ describe("a document the importer asked for goes on like its others, where custo
     const { releasePlan, seesDoc } = await import("@core/view");
     const { shareTargets } = await import("@core/policy");
     const imp = { org: "gulf", person: "p-fatima" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
       codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", autoRelease: true } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);

@@ -24,7 +24,7 @@ const importer = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo"
 const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/kw-tariff.json"), "utf8")) as { lines: [string, string, string, number, number, number[], number[], string, number][]; marked?: Record<string, string[]> };
 const at = (code: string) => tariff.lines.find((l) => l[0] === code)!;
 let st: State;
-const open = (codes: string[], country = "JP") => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", payment: "open", billKind: "swb", share: true, codes }) as string;
+const open = (codes: string[], country = "JP") => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", payment: "open", billKind: "swb", share: true, codes }) as string;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const invoice = (id: string, lines: NonNullable<Entered["lines"]>) =>
   FORM.submitDocument(st, supplier, id, file(id).checklist.find((i) => i.type === "INV")!.key, { name: "inv.pdf", size: 1000 }, "link", undefined, { number: `INV-${id}`, currency: "USD", incoterm: "CFR Shuwaikh", lines });

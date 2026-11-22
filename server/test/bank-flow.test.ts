@@ -63,7 +63,7 @@ describe("the documents a letter of credit calls for", () => {
 
   it("a bill marked freight collect under terms where the seller pays the carriage is held for the seller (UCP 600 Art. 14(d))", () => {
     const f = file(), bl = st.docs[itemOf("BL").doc!];
-    f.incoterm = "CIF Shuwaikh Port";
+    f.incoterm = "CIF Big Port of Saint Petersburg";
     f.bl = { doc: bl.id, freight: "collect" } as unknown as typeof f.bl;
     expect(againstTerms(st, f).find((r) => r.label.en === "Freight on the bill")).toMatchObject({ ok: false, credit: true });
     f.bl = { doc: bl.id, freight: "prepaid" } as unknown as typeof f.bl;

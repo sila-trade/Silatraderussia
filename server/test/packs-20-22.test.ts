@@ -39,7 +39,7 @@ const lines = (f: F, { batch = false, amounts = {} as Record<number, number> } =
   netKg: l.net, grossKg: l.gross, packages: l.packages, origin: l.origin, ...(batch ? { batch: l.batch, produced: l.produced, expires: l.expires } : {}) }));
 const open = (f: F, more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, {
   country: "SA", from: "SA", exporter: "tawfiq", currency: f.currency, incoterm: f.incoterm, codes: [...new Set(f.lines.map((l: F) => l.hs))] as string[],
-  value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, mode: "sea", post: "shuwaikh", ...more } as NewShipment) as string;
+  value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, mode: "sea", post: "spb", ...more } as NewShipment) as string;
 const pay = { payBank: P.SUPPLIER.bank.name, payBic: P.SUPPLIER.bank.bic, payAccount: P.SUPPLIER.bank.account };
 const proforma = (id: string, f: F, withBank = true) => send(id, sup, "PROFORMA", { number: f.proformaNo, date: f.dates.pi, currency: f.currency, incoterm: f.incoterm.split(" ")[0], total: f.total, lines: lines(f), ...(withBank ? pay : {}) });
 const invoice = (id: string, f: F, { batch = false, amounts = {} as Record<number, number>, tag = "INV" } = {}) =>
@@ -68,7 +68,7 @@ describe("packs 20 to 22 through Sila's rules", () => {
     expect(check(id, "math")[0]).toMatch(/^pass/);
     log(`20 asked: ${asked(id)}`);
     coo(id, f, "JCC-GCC-26-11820", "وزارة الصناعة والثروة المعدنية");
-    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Jeddah", polCode: "SAJED", pod: "Shuwaikh Port", podCode: "KWSWK", consignee: "gulf" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
+    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Jeddah", polCode: "SAJED", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
     // the importer names its shipping agent, which sends the delivery order from its link once the goods are in
     COMMANDS.correctDetails(st, imp, id, { agent: LINE });
     COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);
@@ -96,7 +96,7 @@ describe("packs 20 to 22 through Sila's rules", () => {
     // his bank, named by the importer, collects; the bill goes to the shipper's order through the banks
     const bank = Object.values(st.orgs).find((o) => o.kind === "bank")!;
     COMMANDS.nameBank(st, imp, id, bank.id);
-    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Shuwaikh Port", podCode: "KWSWK", consignee: "tawfiq" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
+    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "tawfiq" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
     log(`21 consignee ${check(id, "consignee")}`);
     expect(check(id, "shelf-life")[0] ?? "pass").toMatch(/^pass/);
     COMMANDS.correctDetails(st, imp, id, { agent: LINE });

@@ -33,7 +33,7 @@ const as = (org: string) => ({ org, person: personOf(org) });
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
   codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 const proforma = (id: string) => FORM.submitDocument(st, sup, id, keyOf(id, "PROFORMA"), pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
@@ -66,10 +66,10 @@ describe("how the goods travel, after opening", () => {
   });
 
   it("terms that name the arrival as the post did follow the post; a place the parties named stays", () => {
-    const id = open({ incoterm: "CPT Shuwaikh Port" });
+    const id = open({ incoterm: "CPT Big Port of Saint Petersburg" });
     COMMANDS.setCarriage(st, imp, id, { mode: "air", post: "airport" });
-    expect(file(id)).toMatchObject({ incoterm: "CPT Kuwait International Airport", termsCode: "KWKWI" });
-    expect(file(id).events.some((e) => /Terms: CPT Shuwaikh Port → CPT Kuwait International Airport/.test(e.action.en))).toBe(true);
+    expect(file(id)).toMatchObject({ incoterm: "CPT Sheremetyevo Airport", termsCode: "RUSVO" });
+    expect(file(id).events.some((e) => /Terms: CPT Big Port of Saint Petersburg → CPT Sheremetyevo Airport/.test(e.action.en))).toBe(true);
     const other = open({ incoterm: "CPT Sulaibiya" });
     COMMANDS.setCarriage(st, imp, other, { mode: "air", post: "airport" });
     expect(file(other).incoterm).toBe("CPT Sulaibiya");
@@ -89,7 +89,7 @@ describe("how the goods travel, after opening", () => {
   });
 
   it("one multimodal bill: the forwarder that issues the transport document says so from its link", () => {
-    const id = open({ mode: "land", post: "nuwaiseeb", incoterm: "FCA Ningbo", forwarder: "wafra", billKind: undefined });
+    const id = open({ mode: "land", post: "pogranichny", incoterm: "FCA Ningbo", forwarder: "wafra", billKind: undefined });
     expect(item(id, "CMR")).toMatchObject({ owner: "wafra" });
     COMMANDS.setCarriage(st, as("wafra"), id, { multimodal: true });
     expect(file(id).multimodal).toBe(true);
@@ -118,7 +118,7 @@ describe("how the goods travel, after opening", () => {
     expect(refusal(() => COMMANDS.setCarriage(st, imp, id, { mode: "sea", post: "airport" }))).toBe("post_mode");
     const cif = open({ incoterm: "CIF Shuwaikh" });
     expect(refusal(() => COMMANDS.setCarriage(st, imp, cif, { mode: "air", post: "airport" }))).toBe("terms_by_sea");
-    expect(refusal(() => COMMANDS.setCarriage(st, sup, id, { mode: "sea", post: "shuwaikh" }))).toBe("not_yours");
+    expect(refusal(() => COMMANDS.setCarriage(st, sup, id, { mode: "sea", post: "spb" }))).toBe("not_yours");
   });
 
   it("under a credit already in, the transport document is the credit's: it changes by an amendment", () => {
@@ -194,7 +194,7 @@ describe("drawing under a credit already issued, after opening", () => {
   it("a file with the client's broker on it: the client draws it under its credit; the broker doesn't", () => {
     const a = first();
     COMMANDS.appointBroker(st, imp, "mirqab", true);
-    const b = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const b = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
       codes: ["940542000000"], share: true, broker: "mirqab", payment: "lc", billKind: "paper" } as NewShipment) as string;
     expect(refusal(() => COMMANDS.correctDetails(st, as("mirqab"), b, { credit: a }))).toBe("not_importer");
     COMMANDS.correctDetails(st, imp, b, { credit: a });

@@ -35,11 +35,11 @@ const doc = (id: string, t: string) => (item(id, t)?.doc ? st.docs[item(id, t).d
 const held = (id: string) => approveBlockers(st, file(id), actor(file(id).broker!)).find((b) => b.code === "incomplete")?.reason.en;
 const cement = (l: Record<string, unknown>) => ({ desc: { en: "Ordinary Portland cement CEM I 42.5 N, in bulk", ar: "أسمنت بورتلاند عادي" }, hs: "252329100001", qty: 0, unit: "tne", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "IR", ...l });
 const bulkFile = (l: Record<string, unknown> = { qty: 25000, unitPrice: 46, value: 1_150_000 }) => {
-  const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "IR", post: "shuaiba", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuaiba",
+  const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "IR", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuaiba",
     codes: ["252329100001"], share: true, broker: "mirqab", payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
-  send(id, "INV", { number: "HCC-CI-1405-3116", date: "2026-09-30", currency: "USD", incoterm: "CFR Shuaiba Port", lines: [cement(l)] });
+  send(id, "INV", { number: "HCC-CI-1405-3116", date: "2026-09-30", currency: "USD", incoterm: "CFR Port of Novorossiysk", lines: [cement(l)] });
   return id;
 };
 

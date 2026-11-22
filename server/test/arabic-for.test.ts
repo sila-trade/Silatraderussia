@@ -62,6 +62,5 @@ describe("terms of sale with a Kuwaiti place, in Arabic", () => {
   // (D693, manual run 6 M98: "DAP Al-Rai, Kuwait" read "DAP Al-Rai, الكويت")
   it("puts a place into Arabic whole or not at all: its commas Arabic with it, a place partly unknown left as written", () => {
     expect(termsIn("DAP Al-Rai, Kuwait", "ar")).toBe("DAP Al-Rai, Kuwait");
-    expect(termsIn("CFR Shuwaikh Port, Kuwait", "ar")).toBe("CFR ميناء الشويخ، الكويت");
   });
 });

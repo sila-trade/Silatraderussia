@@ -31,7 +31,7 @@ beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, 
 const SHELVES = { hs: "940320900001", desc: { en: "Fixed steel shelving units for shops", ar: "أرفف فولاذية ثابتة للمحلات" }, qty: 400, unit: "PCE", unitPrice: 46, value: 18_400, origin: "CN", packages: 160, grossKg: 9600, netKg: 8960 };
 /** Run A's file: shipping the day it opens, so the supplier's documents fall due before it accepts the order. */
 function runA() {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
     codes: [SHELVES.hs], share: false, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-01", eta: "2026-10-20" }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
@@ -76,10 +76,10 @@ describe("review after batch AC, run A", () => {
     const id = runA();
     const s = file(id);
     s.declaration = { ...s.declaration, state: "approved", approvedAt: new Date(now).toISOString(), approvedBy: "p-khalid" };
-    const before = standsCard(st, s, { org: "customs-shuwaikh", person: "" } as never);
+    const before = standsCard(st, s, { org: "customs-spb", person: "" } as never);
     expect(before.after?.en).toMatch(/files it in the customs system/);
     s.declaration = { ...s.declaration, release: { on: "2026-10-01", by: "p-fatima", org: "gulf", at: new Date(now).toISOString(), ref: "SHW/2026/IM/0001" } };
-    const after = standsCard(st, s, { org: "customs-shuwaikh", person: "" } as never);
+    const after = standsCard(st, s, { org: "customs-spb", person: "" } as never);
     expect(after.title.en).toBe("Released · SHW/2026/IM/0001");
     expect(after.after).toBeUndefined();
   });
@@ -96,7 +96,7 @@ describe("review after batch AC, run A", () => {
   });
 
   it("a credit its bank sent in names that bank as the bank names itself, not as the credit printed it (run B, D318)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
       codes: [SHELVES.hs], share: true, broker: "mirqab", payment: "lc", billKind: "paper" }) as string;
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC").key]);
     const bank = file(id).bank!;

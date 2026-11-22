@@ -37,8 +37,8 @@ const SCENARIOS: Scenario[] = [
   { name: "sea, advance, paper bill, EXW, importer's forwarder, food", d: { mode: "sea", country: "IN", incoterm: "EXW Mundra", codes: [RICE], payment: "advance", billKind: "paper", forwarder: "wafra" } },
   { name: "air, open account, CPT, conformity goods", d: { mode: "air", country: "CN", incoterm: "CPT Kuwait", codes: [LAMPS], payment: "open" } },
   { name: "air, letter of credit, FCA, importer's forwarder, food", d: { mode: "air", country: "NO", incoterm: "FCA Oslo", codes: [SALMON], payment: "lc", forwarder: "wafra" } },
-  { name: "land, documents against payment, DAP, GCC origin food", d: { mode: "land", country: "SA", incoterm: "DAP Nuwaiseeb", codes: [RICE], payment: "cad", collection: "dp", post: "nuwaiseeb" } },
-  { name: "land, advance, EXW, GCC origin", d: { mode: "land", country: "SA", incoterm: "EXW Riyadh", codes: [TYRES], payment: "advance", post: "nuwaiseeb", forwarder: "wafra" } },
+  { name: "land, documents against payment, DAP, GCC origin food", d: { mode: "land", country: "SA", incoterm: "DAP Nuwaiseeb", codes: [RICE], payment: "cad", collection: "dp", post: "pogranichny" } },
+  { name: "land, advance, EXW, GCC origin", d: { mode: "land", country: "SA", incoterm: "EXW Riyadh", codes: [TYRES], payment: "advance", post: "pogranichny", forwarder: "wafra" } },
 ];
 
 let st: State;
@@ -206,7 +206,7 @@ beforeEach(() => { resetEnv(); now = AT; setEnv({ fabricate: false, now: () => n
 
 describe("every kind of import, walked through", () => {
   for (const sc of SCENARIOS) it(sc.name, () => {
-    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "mirqab", exporter: "ningbo", currency: "USD", post: sc.d.mode === "air" ? "airport" : "shuwaikh", ...sc.d,
+    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "mirqab", exporter: "ningbo", currency: "USD", post: sc.d.mode === "air" ? "airport" : "spb", ...sc.d,
       etd: iso(AT + 10 * DAY), eta: iso(AT + (sc.d.mode === "sea" ? 30 : sc.d.mode === "air" ? 12 : 14) * DAY) } as NewShipment) as string;
     // the broker's appointment for this shipment, signed as the file opens
     COMMANDS.appointBroker(st, imp, "mirqab", true, id);

@@ -20,7 +20,7 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 /** A file for these goods, declared and filed in the customs system, arriving in ten days. */
 const filed = (codes: string[]) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
     codes, payment: "open", billKind: "paper", etd: day(-10), eta: day(10), share: true, broker: "mirqab" }) as string;
   const s = file(id);
   if (s.awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
@@ -36,7 +36,7 @@ beforeEach(() => { setEnv({ agencies: true, afterFiling: true }); });
 
 describe("the file's ending", () => {
   it("is nothing before the declaration, and goes on to the goods free to sell once it is filed", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
       codes: ["841810000000"], payment: "open", billKind: "paper", share: true, broker: "mirqab" }) as string;
     expect(endingOf(st, file(id))).toEqual([]);
     // fridges: PAI's decision (on Sila), and the ozone approval's body, EPA, not on Sila

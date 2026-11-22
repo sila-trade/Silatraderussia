@@ -20,7 +20,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "shuaiba", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuaiba",
+  mode: "sea", country: "IN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuaiba",
   codes: ["100630000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", bulk: true, etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 

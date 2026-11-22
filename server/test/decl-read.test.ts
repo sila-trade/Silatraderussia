@@ -15,7 +15,7 @@ async function page(lines: string[]) {
 
 describe("the declaration number on MicroClear's printout", () => {
   it("reads the temporary declaration number beside its label", async () => {
-    const r = await readDeclarationNo(await page(["Kuwait Customs - Import Declaration", "Temporary Declaration No: im-2026-118204", "Broker: Doha Port Clearance Co.", "Date: 11/10/2026"]));
+    const r = await readDeclarationNo(await page(["Kuwait Customs - Import Declaration", "Temporary Declaration No: im-2026-118204", "Broker: Port of Vladivostok Clearance Co.", "Date: 11/10/2026"]));
     expect(r.number).toBe("IM-2026-118204");
   });
   it("reads a declaration number printed under its label", async () => {

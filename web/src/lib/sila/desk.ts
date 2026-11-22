@@ -266,7 +266,7 @@ export const DESK: Record<string, Desk> = {
 export const PLAN_RULES: Record<string, PlanRule[]> = Object.fromEntries(Object.entries(DESK).map(([id, d]) => [id, d.plan.map((x) => x.rule)]));
 
 /** The posts with a veterinary quarantine, where live animals enter (Decree 151/2015, Art. 5). */
-export const VET_POSTS = ["airport", "salmi", "nuwaiseeb", "abdali", "doha", "shuwaikh"];
+export const VET_POSTS = ["airport", "verkhny_lars", "pogranichny", "kani_kurgan", "vladivostok", "spb"];
 /** Semen, embryos and hatching eggs: sampled on every consignment (GCC veterinary quarantine law, Art. 16). */
 export const GERMPLASM = ["040711", "040719", "051110", "051199"];
 /** Medical devices, supplies and consumables (Resolution 340/2025, Art. 4 second, Art. 5). */

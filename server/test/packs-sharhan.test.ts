@@ -38,13 +38,13 @@ const lines = (f: F, amounts: Record<number, number> = {}) => f.lines.map((l: F,
   value: amounts[i] ?? Math.round(l.qty * l.price * 100) / 100, netKg: l.net, grossKg: l.gross, packages: l.packages, origin: l.origin }));
 const open = (f: F, more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, {
   country: "CN", from: "CN", exporter: "ningbo", currency: f.currency, incoterm: f.incoterm.split(" ")[0], codes: [...new Set(f.lines.map((l: F) => l.hs))] as string[],
-  value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, mode: "sea", post: "shuwaikh", ...more } as NewShipment) as string;
+  value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, mode: "sea", post: "spb", ...more } as NewShipment) as string;
 const pay = { payBank: P.SUPPLIER.bank.name, payBic: P.SUPPLIER.bank.bic, payAccount: P.SUPPLIER.bank.account };
 const proforma = (id: string, f: F, withBank = true) => send(id, sup, "PROFORMA", { number: f.proformaNo, date: f.dates.pi, currency: f.currency, incoterm: f.incoterm.split(" ")[0], total: f.total, lines: lines(f), ...(withBank ? pay : {}) });
 const invoice = (id: string, f: F, tag = "INV", amounts: Record<number, number> = {}) => send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: f.incoterm.split(" ")[0],
   total: f.total, marks: f.marks, lines: lines(f, amounts), ...pay }, tag);
 const bill = (id: string, f: F, consignee: string) => send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross,
-  pol: "Ningbo", polCode: "CNNGB", pod: "Shuwaikh Port", podCode: "KWSWK", consignee }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
+  pol: "Ningbo", polCode: "CNNGB", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 /** The step Sila shows a company on the file: its title and the button in the top box. */
 const stepOf = (id: string, org: string) => {

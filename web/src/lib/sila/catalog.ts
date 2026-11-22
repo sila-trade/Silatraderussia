@@ -304,24 +304,31 @@ import { fromQuestion, questionAnswer, questionThread } from "./rows";
 import { declStage, releaseOf } from "./declared";
 import { financingGranted, financingKind } from "./money";
 
-/** Kuwait's customs posts: how goods arrive at each, and (a land border) the neighbour it faces. */
-// (`customs`: customs at the post as a party, its one name in every list and sentence)
-export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: boolean; locode?: string; faces?: string }> = {
-  shuwaikh: { name: b("Shuwaikh Port", "ميناء الشويخ", "Порт Шувайх"), customs: b("Customs at Shuwaikh Port", "جمارك ميناء الشويخ", "Таможня порта Шувайх"), mode: "sea", pilot: true, locode: "KWSWK" },
-  shuaiba: { name: b("Shuaiba Port", "ميناء الشعيبة", "Порт Шуайба"), customs: b("Customs at Shuaiba Port", "جمارك ميناء الشعيبة", "Таможня порта Шуайба"), mode: "sea", pilot: false, locode: "KWSAA" },
-  // the dhow and small-craft port on Kuwait Bay, for the trade with Iran, Iraq and the Gulf ports
-  doha: { name: b("Doha Port", "ميناء الدوحة", "Порт Доха"), customs: b("Customs at Doha Port", "جمارك ميناء الدوحة", "Таможня порта Доха"), mode: "sea", pilot: false, locode: "KWDOH" },
-  airport: { name: b("Kuwait International Airport", "مطار الكويت الدولي", "Международный аэропорт Кувейта"), customs: b("Customs at Kuwait International Airport", "جمارك مطار الكويت الدولي", "Таможня Международного аэропорта Кувейта"), mode: "air", pilot: false, locode: "KWKWI" },
-  nuwaiseeb: { name: b("Nuwaiseeb border", "منفذ النويصيب", "Пограничный пункт Нувайсиб"), customs: b("Customs at Nuwaiseeb border", "جمارك منفذ النويصيب", "Таможня пограничного пункта Нувайсиб"), mode: "land", pilot: false, faces: "SA" },
-  // the land borders: Saudi Arabia at Nuwaiseeb (coast road) and Salmi (inland), Iraq at Abdali; land goods are declared
-  // at the first customs office they reach (Common Customs Law, Art. 36)
-  salmi: { name: b("Salmi border", "منفذ السالمي", "Пограничный пункт Сальми"), customs: b("Customs at Salmi border", "جمارك منفذ السالمي", "Таможня пограничного пункта Сальми"), mode: "land", pilot: false, faces: "SA" },
-  abdali: { name: b("Abdali border", "منفذ العبدلي", "Пограничный пункт Абдали"), customs: b("Customs at Abdali border", "جمارك منفذ العبدلي", "Таможня пограничного пункта Абдали"), mode: "land", pilot: false, faces: "IQ" },
+/**
+ * Russia's customs posts Sila serves: how goods arrive at each, and (a road crossing) the neighbour it faces. Each post
+ * by the customs bodies classifier: its eight-digit code, the customs office above it, and the time zone its days count
+ * in. Codes and parents as Alta-Soft's directory of customs bodies prints them (alta.ru/tam/<code>), read 22 November 2026;
+ * places by UN/LOCODE. A seaport's goods are declared to the electronic declaration centre (ЦЭД) that serves the port.
+ */
+// (`customs`: customs at the post as a party, its one name in every list and sentence; `ar` repeats the English: the
+// Russian deployment speaks Russian only, and no longer keeps Arabic)
+const post = (en: string, ru: string) => b(en, en, ru);
+export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: boolean; code: string; parent: Bi; zone: string; locode?: string; faces?: string }> = {
+  spb: { name: post("Big Port of Saint Petersburg", "Большой порт Санкт-Петербург"), customs: post("Baltic customs post (electronic declaration centre)", "Балтийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: true, code: "10228020", parent: post("North-Western Electronic Customs", "Северо-Западная электронная таможня"), zone: "Europe/Moscow", locode: "RULED" },
+  novorossiysk: { name: post("Port of Novorossiysk", "Морской порт Новороссийск"), customs: post("Novorossiysk customs post (electronic declaration centre)", "Новороссийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: false, code: "10323020", parent: post("Southern Electronic Customs", "Южная электронная таможня"), zone: "Europe/Moscow", locode: "RUNVS" },
+  vladivostok: { name: post("Port of Vladivostok", "Морской порт Владивосток"), customs: post("Vladivostok Seaport customs post", "Таможенный пост Морской порт Владивосток"), mode: "sea", pilot: false, code: "10702030", parent: post("Vladivostok Customs", "Владивостокская таможня"), zone: "Asia/Vladivostok", locode: "RUVVO" },
+  airport: { name: post("Sheremetyevo Airport", "Аэропорт Шереметьево"), customs: post("Sheremetyevo Airport customs post (cargo)", "Таможенный пост Аэропорт Шереметьево (грузовой)"), mode: "air", pilot: false, code: "10005020", parent: post("Sheremetyevo Customs", "Шереметьевская таможня"), zone: "Europe/Moscow", locode: "RUSVO" },
+  // the road crossings: China at Pogranichny (Primorye) and Kani-Kurgan (the Blagoveshchensk–Heihe bridge), Georgia at
+  // Verkhny Lars; road goods are declared at the post they enter by, after the preliminary information (ПИ) the carrier
+  // gives before arriving
+  pogranichny: { name: post("Pogranichny road crossing", "МАПП Пограничный"), customs: post("Pogranichny road crossing customs post", "Таможенный пост МАПП Пограничный"), mode: "land", pilot: false, code: "10716060", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", faces: "CN" },
+  kani_kurgan: { name: post("Kani-Kurgan road crossing", "МАПП Кани-Курган"), customs: post("Kani-Kurgan road crossing customs post", "Таможенный пост МАПП Кани-Курган"), mode: "land", pilot: false, code: "10703200", parent: post("Khabarovsk Customs", "Хабаровская таможня"), zone: "Asia/Yakutsk", faces: "CN" },
+  verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE" },
 };
 /** Customs at a post, as every party, list and sentence names it: "Customs at Nuwaiseeb border", "جمارك منفذ النويصيب".
  *  One name per party (manual run 6, M95: "Customs (Nuwaiseeb border)" in the lead over "Customs at Nuwaiseeb border"
  *  in the switch below it, from three namers). */
-export const customsAt = (post: string): Bi => POSTS[post]?.customs ?? b("Customs", "الجمارك", "Таможня");
+export const customsAt = (at: string): Bi => POSTS[at]?.customs ?? b("Customs", "الجمارك", "Таможня");
 
 /**
  * The named place an order states when the importer names none, as Incoterms 2020 sets each rule's place: under E and F
@@ -519,7 +526,7 @@ export const RULES: Rule[] = [
   { id: "M-FBL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "سند الشحن متعدد الوسائط", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: true }, active: true,
     source: b("UCP 600 Art. 19: a transport document covering at least two modes of transport; the land manifest on arrival is the road carrier's (Art. 36)", "المادة 19 من UCP 600: مستند نقل يغطي وسيلتي نقل على الأقل؛ وبيان الحمولة البري عند الوصول على الناقل البري (المادة 36)", "UCP 600, ст. 19: транспортный документ, охватывающий не менее двух видов транспорта; сухопутный манифест по прибытии составляет автоперевозчик (ст. 36)"),
     note: b("Issued by the forwarder at origin, covering the sea and road legs to the border. The originals go by courier or through the banks", "يصدره وكيل الشحن في بلد المنشأ ويغطي الرحلتين البحرية والبرية حتى المنفذ. وتُرسل الأصول بالبريد السريع أو عبر البنوك", "Выпускается экспедитором в стране отправления и охватывает морское и автомобильное плечо до границы. Оригиналы идут курьером или через банки") },
-  { id: "M-ENTRY", layer: "mode", type: "ENTRYDECL", owner: "forwarder", due: "before_arrival", when: { modes: ["land"], posts: ["nuwaiseeb", "salmi"], origin: "non_gcc" }, active: true,
+  { id: "M-ENTRY", layer: "mode", type: "ENTRYDECL", owner: "forwarder", due: "before_arrival", when: { modes: ["land"], posts: ["pogranichny", "verkhny_lars"], origin: "non_gcc" }, active: true,
     source: b("GCC customs union: duty is collected once, at the first point of entry, and the goods move on with a copy of its declaration (GCC Common Customs Law Arts. 69–73 for transit)", "الاتحاد الجمركي الخليجي: تُحصّل الرسوم مرة واحدة في منفذ الدخول الأول، وتنتقل البضاعة بنسخة من بيانه (قانون الجمارك الموحد، المواد 69–73 للعبور)", "Таможенный союз ССАГПЗ: пошлина взимается один раз, в первом пункте ввоза, и товары следуют дальше с копией его декларации (Единый таможенный закон ССАГПЗ, ст. 69–73 о транзите)"),
     note: b("The declaration from the GCC port where the goods first entered. If it shows the duty paid there, Kuwait doesn't charge it again. Goods in transit pay the duty at the Kuwait border", "بيان المنفذ الخليجي الذي دخلت منه البضاعة أولاً. إذا أثبت سداد الرسوم هناك لا تُحصّل مرة أخرى في الكويت. وتُحصّل الرسوم على البضاعة العابرة في منفذ الكويت", "Декларация из порта ССАГПЗ, где товары впервые ввезены. Если она показывает, что пошлина там уплачена, Кувейт ее повторно не взимает. Товары в транзите уплачивают пошлину на границе Кувейта") },
   // by sea or air from another GCC country, foreign goods there (a seller's stock) entered the customs union at that

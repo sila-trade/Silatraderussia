@@ -21,7 +21,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000 });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
   codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30", ...more,
 } as NewShipment) as string;
 
@@ -35,7 +35,7 @@ beforeEach(() => {
 
 describe("the delivery order under a forwarder's house bill", () => {
   it("is the carrier's agent's until a forwarder's bill is in, then the forwarder's agent's", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", forwarder: "nbcon", currency: "USD", incoterm: "FOB Ningbo",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder: "nbcon", currency: "USD", incoterm: "FOB Ningbo",
       codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30" } as NewShipment) as string;
     expect(underHouseBill(st, file(id))).toBe(false);
     // (the bill is the forwarder's to send: its own house bill is expected, and the agent it names is told so as it

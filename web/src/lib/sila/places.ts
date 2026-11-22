@@ -21,16 +21,19 @@ export function spelt(name: string): string {
   return n.replace(/\s*\/\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
 }
 /**
- * Kuwait's customs posts that UN/LOCODE doesn't list (the Nuwaiseeb and Salmi borders), as places without a code: a
- * delivery term names them as often as a town ("CPT Salmi border", "DAP Nuwaiseeb border"). One UNECE lists under
- * another name it goes by (Abdali, "Al 'Abdaliyah") isn't added again. Manual run 8, M118: "Salmi" found only Salmiya.
+ * The home country's customs posts that UN/LOCODE doesn't list (the road crossings: Pogranichny, Kani-Kurgan, Verkhny
+ * Lars), as places without a code: a delivery term names them as often as a town ("DAP Pogranichny road crossing"). One
+ * UNECE lists under another name it goes by isn't added again. Manual run 8, M118: a crossing's name found only a town.
+ * (The posts' country is the one their coded places are in: RULED, RUSVO.)
  */
+const POSTS_IN = Object.values(POSTS).find((p) => p.locode)?.locode?.slice(0, 2);
+const bareOf = (n: string) => n.replace(/\s+(border|port|road crossing)$/i, "");
 function postsMissing(country: string, list: Place[]): Place[] {
-  if (country !== "KW") return [];
-  const word = (n: string) => bareName(n.replace(/\s+(border|port)$/i, ""));
+  if (country !== POSTS_IN) return [];
+  const word = (n: string) => bareName(bareOf(n));
   const listed = new Set(list.flatMap((p) => [p.name, ...(p.aliases ?? [])].map(word)));
   return Object.values(POSTS).filter((p) => !p.locode && !listed.has(word(p.name.en)))
-    .map((p) => ({ code: "", name: p.name.en, fn: `${FN[p.mode]}b`, aliases: [p.name.en.replace(/\s+(border|port)$/i, "")] }));
+    .map((p) => ({ code: "", name: p.name.en, fn: `${FN[p.mode]}b`, aliases: [bareOf(p.name.en)] }));
 }
 /** The places in a country's file, each with its region's name (and, in Kuwait, its customs posts UNECE lacks). */
 export function placesIn(country: string, file: CountryFile): Place[] {
@@ -83,14 +86,14 @@ export function placeGroups(list: Place[], mode: Mode): { region?: string; borde
   return [...(border.length ? [{ border: true as const, places: border }] : []), ...regions.map((region) => ({ region, places: rest.filter((p) => (p.region ?? "") === region) }))];
 }
 
-/** What a place's name says without the words any port or airport's says: "Shuwaikh Port" is Shuwaikh, "Nansha Pt" Nansha,
- * "Kuwait International Airport" Kuwait. How a document's name for a place meets the list's, in the picker and in Autofill
- * alike (manual runs M2 F31 and M3 F37: "Shuwaikh Port" found nothing, "Nansha, Guangzhou" matched the city). */
+/** What a place's name says without the words any port or airport's says: "Big Port of Saint Petersburg" is Shuwaikh, "Nansha Pt" Nansha,
+ * "Sheremetyevo Airport" Kuwait. How a document's name for a place meets the list's, in the picker and in Autofill
+ * alike (manual runs M2 F31 and M3 F37: "Big Port of Saint Petersburg" found nothing, "Nansha, Guangzhou" matched the city). */
 const GENERIC_PLACE = new Set(["port", "pt", "seaport", "harbour", "harbor", "airport", "apt", "international", "intl", "terminal", "the"]);
 export const bareName = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()
   .split(" ").filter((w) => w && !GENERIC_PLACE.has(w)).join(" ");
 /**
- * The one place a document's words name, as it prints them ("Frankfurt (FRA)", "Nansha, Guangzhou", "Shuwaikh Port"): by the
+ * The one place a document's words name, as it prints them ("Frankfurt (FRA)", "Nansha, Guangzhou", "Big Port of Saint Petersburg"): by the
  * code in its brackets, else by the first part that names one place (a part naming several, the one serving the mode, or
  * the one named exactly so). Undefined where none is sure.
  */
@@ -124,7 +127,7 @@ function searchPlace(list: Place[], q: string, mode: Mode, limit: number): Place
   const s = fold(q.replace(/\s*\([^)]*\)\s*/g, " ").trim());
   if (!s && !coded) return [];
   const code = (p: Place, c: string) => p.code.toLowerCase() === c || p.code.slice(2).toLowerCase() === c;
-  // (by its name's own words too, "Shuwaikh Port" finding Shuwaikh: bareName)
+  // (by its name's own words too, "Big Port of Saint Petersburg" finding Shuwaikh: bareName)
   const bare = bareName(s);
   const hit = (p: Place) => (!!coded && code(p, coded)) || (!!s && (code(p, s) || fold(p.name).includes(s) || (p.aliases ?? []).some((a) => fold(a).includes(s))))
     || (!!bare && bare !== s && [p.name, ...(p.aliases ?? [])].some((n) => bareName(n).includes(bare)));

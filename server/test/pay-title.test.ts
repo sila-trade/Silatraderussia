@@ -24,11 +24,11 @@ type Pay = "lc" | "dp" | "da" | "open" | "advance";
 type Form = "paper" | "swb" | "ebl" | "air" | "land";
 const PAYS: Record<Pay, Partial<NewShipment>> = { lc: { payment: "lc" }, dp: { payment: "cad", collection: "dp" }, da: { payment: "cad", collection: "da" }, open: { payment: "open" }, advance: { payment: "advance" } };
 const FORMS: Record<Form, Partial<NewShipment>> = {
-  paper: { mode: "sea", billKind: "paper", post: "shuwaikh", country: "CN", incoterm: "CIF Shuwaikh" },
-  swb: { mode: "sea", billKind: "swb", post: "shuwaikh", country: "CN", incoterm: "CIF Shuwaikh" },
-  ebl: { mode: "sea", billKind: "ebl", post: "shuwaikh", country: "CN", incoterm: "CFR Shuwaikh" },
+  paper: { mode: "sea", billKind: "paper", post: "spb", country: "CN", incoterm: "CIF Shuwaikh" },
+  swb: { mode: "sea", billKind: "swb", post: "spb", country: "CN", incoterm: "CIF Shuwaikh" },
+  ebl: { mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "CFR Shuwaikh" },
   air: { mode: "air", post: "airport", country: "CN", incoterm: "CIP Kuwait" },
-  land: { mode: "land", post: "nuwaiseeb", country: "SA", incoterm: "DAP Nuwaiseeb" },
+  land: { mode: "land", post: "pogranichny", country: "SA", incoterm: "DAP Nuwaiseeb" },
 };
 const DAY = 86_400_000, AT = Date.parse("2026-10-01T09:00:00.000Z"), ETA = AT + 30 * DAY;
 const iso = (t: number) => new Date(t).toISOString();

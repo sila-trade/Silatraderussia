@@ -72,11 +72,11 @@ const PEOPLE: Person[] = [
   { id: "p-ravi", org: "mirqab", name: b("Ravi Menon", "رافي مينون"), role: b("Port representative", "مندوب الميناء"), email: "ravi@almirqab.com.kw" },
   { id: "p-ali", org: "bahar", name: b("Ali Al-Bahar", "علي البحر"), role: b("Licensed broker", "مخلّص مرخّص", "Лицензированный брокер"), admin: true, email: "ali@albaharclearing.com.kw", licence: "CB-1874-01" },
   { id: "p-noura", org: "kgac", name: b("Noura Al-Mutairi", "نورة المطيري"), role: b("Officer · Pre-arrival desk, all posts", "موظفة جمركية · مكتب ما قبل الوصول، كل المراكز"), email: "n.almutairi@customs.gov.kw" },
-  { id: "p-enezi", org: "kgac", name: b("Abdullah Al-Enezi", "عبدالله العنزي"), role: b("Officer · inspection, Shuwaikh", "موظف جمركي · المعاينة، الشويخ"), email: "a.alenezi@customs.gov.kw", post: "shuwaikh" },
-  { id: "p-fahad", org: "kgac", name: b("Fahad Al-Rashidi", "فهد الرشيدي"), role: b("Head · Shuwaikh Port customs", "رئيس جمرك ميناء الشويخ"), admin: true, email: "f.alrashidi@customs.gov.kw", post: "shuwaikh" },
-  { id: "p-shuaiba", org: "kgac", name: b("Mishari Al-Dousari", "مشاري الدوسري"), role: b("Head · Shuaiba Port customs", "رئيس جمرك ميناء الشعيبة"), admin: true, email: "m.aldousari@customs.gov.kw", post: "shuaiba" },
+  { id: "p-enezi", org: "kgac", name: b("Abdullah Al-Enezi", "عبدالله العنزي"), role: b("Officer · inspection, Shuwaikh", "موظف جمركي · المعاينة، الشويخ"), email: "a.alenezi@customs.gov.kw", post: "spb" },
+  { id: "p-fahad", org: "kgac", name: b("Fahad Al-Rashidi", "فهد الرشيدي"), role: b("Head · Shuwaikh Port customs", "رئيس جمرك ميناء الشويخ"), admin: true, email: "f.alrashidi@customs.gov.kw", post: "spb" },
+  { id: "p-novorossiysk", org: "kgac", name: b("Mishari Al-Dousari", "مشاري الدوسري"), role: b("Head · Shuaiba Port customs", "رئيس جمرك ميناء الشعيبة"), admin: true, email: "m.aldousari@customs.gov.kw", post: "novorossiysk" },
   { id: "p-airport", org: "kgac", name: b("Hessa Al-Fadhli", "حصة الفضلي"), role: b("Head · Air cargo customs, Kuwait International Airport", "رئيسة جمرك الشحن الجوي، مطار الكويت الدولي"), admin: true, email: "h.alfadhli@customs.gov.kw", post: "airport" },
-  { id: "p-nuwaiseeb", org: "kgac", name: b("Bandar Al-Mutairi", "بندر المطيري"), role: b("Head · Nuwaiseeb border customs", "رئيس جمرك منفذ النويصيب"), admin: true, email: "b.almutairi@customs.gov.kw", post: "nuwaiseeb" },
+  { id: "p-pogranichny", org: "kgac", name: b("Bandar Al-Mutairi", "بندر المطيري"), role: b("Head · Nuwaiseeb border customs", "رئيس جمرك منفذ النويصيب"), admin: true, email: "b.almutairi@customs.gov.kw", post: "pogranichny" },
   { id: "p-dana", org: "pafn", name: b("Dana Al-Shatti", "دانة الشطي"), role: b("Head · Food inspection at the ports", "رئيسة · تفتيش الأغذية في المنافذ"), admin: true, email: "d.alshatti@pafn.gov.kw" },
   { id: "p-ahmad", org: "pafn", name: b("Ahmad Al-Rifai", "أحمد الرفاعي"), role: b("Food inspector", "مفتش أغذية"), email: "a.alrifai@pafn.gov.kw" },
   { id: "p-sara", org: "pai", name: b("Sara Al-Qattan", "سارة القطان"), role: b("Head · Conformity at the ports (KUCAS)", "رئيسة · المطابقة في المنافذ (KUCAS)"), admin: true, email: "s.alqattan@pai.gov.kw" },
@@ -101,7 +101,7 @@ type Def = {
 
 const DEFS: Def[] = [
   // the demo shipment: just opened; the exporter has a request waiting
-  { id: "SF-26-0412", goods: b("LED lamps and lighting fittings", "مصابيح LED وتركيبات إنارة"), category: "regulated", mode: "sea", country: "CN", place: b("Ningbo-Zhoushan, China", "نينغبو-تشوشان، الصين"), post: "shuwaikh",
+  { id: "SF-26-0412", goods: b("LED lamps and lighting fittings", "مصابيح LED وتركيبات إنارة"), category: "regulated", mode: "sea", country: "CN", place: b("Ningbo-Zhoushan, China", "نينغبو-تشوشان، الصين"), post: "spb",
     etd: 3, eta: 19, created: -1, importer: "gulf", exporter: "ningbo", agent: "gma", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", payment: "advance",
     lines: [
       line({ desc: b("LED panel lights 600×600 mm, 40 W", "ألواح إنارة LED مقاس 600×600 مم، 40 واط"), hs: "940542000000", qty: 2400, unit: "pcs", unitPrice: 9.8, netKg: 6240, grossKg: 6860, packages: 240, origin: "CN" }),
@@ -120,7 +120,7 @@ const DEFS: Def[] = [
     submit: [{ type: "INV", at: -6 }, { type: "PL", at: -6 }, { type: "HEALTH", at: -5 }, { type: "AWB", at: -3, by: "wafra" }, { type: "DO", at: 0, by: "mirqab" }],
     decl: { state: "draft", preparedBy: "p-mona", at: 0 }, shared: true },
   // waiting on a supplier who is not on Sila yet: request link sent, items overdue
-  { id: "SF-26-0405", goods: b("Hot-rolled steel profiles", "مقاطع حديدية مدرفلة على الساخن"), category: "regulated", mode: "sea", country: "TR", place: b("Aliağa, Izmir, Türkiye", "علي آغا، إزمير، تركيا"), post: "shuaiba",
+  { id: "SF-26-0405", goods: b("Hot-rolled steel profiles", "مقاطع حديدية مدرفلة على الساخن"), category: "regulated", mode: "sea", country: "TR", place: b("Aliağa, Izmir, Türkiye", "علي آغا، إزمير، تركيا"), post: "novorossiysk",
     etd: -1, eta: 16, created: -6, importer: "sahara", exporter: "izmir", broker: "mirqab", currency: "USD", incoterm: "CFR Shuaiba", payment: "cad",
     lines: [
       line({ desc: b("IPE 200 beams, S275JR", "جسور IPE 200 من فولاذ S275JR"), hs: "721632100002", qty: 180, unit: "t", unitPrice: 612, netKg: 180000, grossKg: 180400, packages: 90, origin: "TR" }),
@@ -128,7 +128,7 @@ const DEFS: Def[] = [
     ],
     refs: { invoice: "ISP-2026-0918", bl: "MEDUIZ612004" }, submit: [], shared: true },
   // problems: the road note disagrees with the packing list
-  { id: "SF-26-0389", goods: b("Dates and date molasses", "تمور ودبس تمر"), category: "food", mode: "land", country: "SA", place: b("Riyadh, Saudi Arabia", "الرياض، السعودية"), post: "nuwaiseeb",
+  { id: "SF-26-0389", goods: b("Dates and date molasses", "تمور ودبس تمر"), category: "food", mode: "land", country: "SA", place: b("Riyadh, Saudi Arabia", "الرياض، السعودية"), post: "pogranichny",
     etd: -1, eta: 1, created: -5, importer: "dhow", exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP Kuwait", payment: "open",
     lines: [
       line({ desc: b("Khalas dates, 5 kg cartons", "تمور خلاص، كراتين 5 كغ"), hs: "080410290000", qty: 2600, unit: "ctn", unitPrice: 42, netKg: 13000, grossKg: 13780, packages: 2600, origin: "SA" }),
@@ -137,7 +137,7 @@ const DEFS: Def[] = [
     refs: { invoice: "NFI-26-11402", cmr: "SA-CMR-0098231", plate: "KSA 7734 TRD", pre: "PC-26-004418" },
     submit: [{ type: "INV", at: -3 }, { type: "PL", at: -3 }, { type: "COO", at: -3 }, { type: "HEALTH", at: -2 }, { type: "PHYTO", at: -2 }, { type: "PAAF", at: -1, by: "mirqab" }, { type: "CMR", at: -1, flaws: ["cmr-weight"] }, { type: "PRE", at: -1, by: "mirqab" }], shared: true },
   // declared yesterday; customs reviewed it before arrival
-  { id: "SF-26-0377", goods: b("Refrigerators and freezers", "ثلاجات ومجمّدات"), category: "regulated", mode: "sea", country: "TR", from: "AE", place: b("Jebel Ali, UAE", "جبل علي، الإمارات"), post: "shuwaikh",
+  { id: "SF-26-0377", goods: b("Refrigerators and freezers", "ثلاجات ومجمّدات"), category: "regulated", mode: "sea", country: "TR", from: "AE", place: b("Jebel Ali, UAE", "جبل علي، الإمارات"), post: "spb",
     etd: -6, eta: -1, created: -14, importer: "gulf", exporter: "jebel", agent: "gma", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", payment: "advance",
     lines: [
       line({ desc: b("Double-door refrigerators, 520 L", "ثلاجات بابين، 520 لتر"), hs: "841810000000", qty: 140, unit: "pcs", unitPrice: 386, netKg: 11200, grossKg: 12320, packages: 140, origin: "TR" }),
@@ -147,7 +147,7 @@ const DEFS: Def[] = [
     submit: [{ type: "INV", at: -9 }, { type: "PL", at: -9 }, { type: "BL", at: -6, ebl: { surrendered: -2 } }, { type: "GTEC", at: -11 }, { type: "KTIR", at: -10 }, { type: "CHEM", at: -5, by: "gulf" }, { type: "AGENCY", at: -4, by: "mirqab" }, { type: "DO", at: -1, by: "gma" }],
     shared: true, reviewed: -3, decl: { state: "approved", preparedBy: "p-ravi", approvedBy: "p-khalid", at: -1 } },
   // released last week
-  { id: "SF-26-0361", goods: b("Cotton woven fabrics", "أقمشة قطنية منسوجة"), category: "general", mode: "sea", country: "CN", place: b("Ningbo-Zhoushan, China", "نينغبو-تشوشان، الصين"), post: "shuwaikh",
+  { id: "SF-26-0361", goods: b("Cotton woven fabrics", "أقمشة قطنية منسوجة"), category: "general", mode: "sea", country: "CN", place: b("Ningbo-Zhoushan, China", "نينغبو-تشوشان، الصين"), post: "spb",
     etd: -30, eta: -10, created: -38, importer: "gulf", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", payment: "advance",
     lines: [line({ desc: b("Cotton poplin, 150 cm, bleached", "قماش بوبلين قطني، 150 سم، مبيّض"), hs: "520821000000", qty: 42000, unit: "m", unitPrice: 1.36, netKg: 6300, grossKg: 6620, packages: 210, origin: "CN" })],
     refs: { invoice: "NEL-INV-2608-097", bl: "COSU6281902277", do: "DO-SWK-26-17204", container: "CSNU 690331-2" },
@@ -160,19 +160,19 @@ const DEFS: Def[] = [
     refs: { invoice: "HA-26-55102", awb: "176-90814452" },
     submit: [{ type: "INV", at: -2, review: { field: "country of origin", read: "DE", confidence: 71 } }, { type: "PL", at: -2 }] },
   // other brokers' files that customs sees at Shuwaikh
-  { id: "SF-26-0415", goods: b("Passenger car tyres", "إطارات سيارات ركاب"), category: "regulated", mode: "sea", country: "TH", place: b("Laem Chabang, Thailand", "لايم تشابانغ، تايلاند"), post: "shuwaikh",
+  { id: "SF-26-0415", goods: b("Passenger car tyres", "إطارات سيارات ركاب"), category: "regulated", mode: "sea", country: "TH", place: b("Laem Chabang, Thailand", "لايم تشابانغ، تايلاند"), post: "spb",
     etd: -11, eta: 5, created: -16, importer: "kap", exporter: "siam", broker: "bahar", currency: "USD", incoterm: "CFR Shuwaikh", payment: "lc",
     lines: [line({ desc: b("Radial tyres 205/55 R16", "إطارات شعاعية 205/55 R16"), hs: "401110100000", qty: 3600, unit: "pcs", unitPrice: 31.5, netKg: 30240, grossKg: 30960, packages: 3600, origin: "TH" })],
     refs: { invoice: "STI-EX-26-3318", bl: "ONEYLCB77120", container: "ONEU 552014-6, ONEU 552030-0" },
     submit: [{ type: "LC", at: -15, by: "qibla", number: "LC-26-QB-01188" }, { type: "INV", at: -12 }, { type: "PL", at: -12 }, { type: "COO", at: -11, review: { field: "legalisation stamp", read: "Thai Chamber of Commerce", confidence: 58 } }, { type: "BL", at: -10 }, { type: "KTIR", at: -13 }], shared: true,
     exported: { at: -11 } },
-  { id: "SF-26-0353", goods: b("Porcelain floor tiles", "بلاط أرضيات بورسلين"), category: "regulated", mode: "sea", country: "ES", place: b("Valencia, Spain", "فالنسيا، إسبانيا"), post: "shuwaikh",
+  { id: "SF-26-0353", goods: b("Porcelain floor tiles", "بلاط أرضيات بورسلين"), category: "regulated", mode: "sea", country: "ES", place: b("Valencia, Spain", "فالنسيا، إسبانيا"), post: "spb",
     etd: -48, eta: -26, created: -55, importer: "sahara", exporter: "levante", broker: "bahar", currency: "EUR", incoterm: "CFR Shuwaikh", payment: "open",
     lines: [line({ desc: b("Porcelain tiles 60×60, matt", "بلاط بورسلين 60×60، مطفي"), hs: "690721000000", qty: 9600, unit: "m²", unitPrice: 8.4, netKg: 207000, grossKg: 209500, packages: 400, origin: "ES" })],
     refs: { invoice: "CL-2026-0871", bl: "CMDUVLC30441", do: "DO-SWK-26-15519", container: "CMAU 300115-5" },
     submit: [{ type: "INV", at: -50 }, { type: "PL", at: -50 }, { type: "BL", at: -48 }, { type: "KTIR", at: -50 }, { type: "DO", at: -25, by: "bahar" }],
     shared: true, reviewed: -28, decl: { state: "approved", preparedBy: "p-ali", approvedBy: "p-ali", at: -25 }, exported: { at: -48 } },
-  { id: "SF-26-0416", goods: b("Porcelain floor tiles", "بلاط أرضيات بورسلين"), category: "regulated", mode: "sea", country: "ES", place: b("Valencia, Spain", "فالنسيا، إسبانيا"), post: "shuwaikh",
+  { id: "SF-26-0416", goods: b("Porcelain floor tiles", "بلاط أرضيات بورسلين"), category: "regulated", mode: "sea", country: "ES", place: b("Valencia, Spain", "فالنسيا، إسبانيا"), post: "spb",
     etd: -17, eta: 3, created: -21, importer: "sahara", exporter: "levante", broker: "bahar", currency: "EUR", incoterm: "CFR Shuwaikh", payment: "open",
     lines: [line({ desc: b("Porcelain tiles 60×60, matt", "بلاط بورسلين 60×60، مطفي"), hs: "690721000000", qty: 7200, unit: "m²", unitPrice: 6.1, netKg: 155200, grossKg: 157100, packages: 300, origin: "ES" })],
     refs: { invoice: "CL-2026-0871", bl: "CMDUVLC31187", container: "CMAU 301877-5" },
@@ -180,7 +180,7 @@ const DEFS: Def[] = [
     exported: { at: -2, unitPrice: 8.4, asked: { at: -3, by: "p-enezi", text: b("Please send the export declaration filed in Spain for these tiles, with its MRN.", "يرجى إرسال بيان التصدير المقدّم في إسبانيا لهذا البلاط، مع رقمه المرجعي MRN.") } } },
   // duty-free GCC origin claimed for desks a free-zone distributor sells: the certificate names the distributor as the
   // producer, and goods out of a free zone count as foreign anyway
-  { id: "SF-26-0418", goods: b("Office desks", "مكاتب"), category: "general", mode: "sea", country: "AE", place: b("Jebel Ali, UAE", "جبل علي، الإمارات"), post: "shuwaikh",
+  { id: "SF-26-0418", goods: b("Office desks", "مكاتب"), category: "general", mode: "sea", country: "AE", place: b("Jebel Ali, UAE", "جبل علي، الإمارات"), post: "spb",
     etd: -2, eta: 4, created: -8, importer: "gulf", exporter: "jebel", agent: "gma", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", payment: "open",
     lines: [line({ desc: b("Office desks, 160 × 80 cm, melamine", "مكاتب 160 × 80 سم، ميلامين"), hs: "940330100000", qty: 600, unit: "pcs", unitPrice: 118, netKg: 21000, grossKg: 23400, packages: 600, origin: "AE" })],
     refs: { invoice: "JAD-26-8102", bl: "PGLU2694411", container: "PGLU 450331-9, PGLU 450346-9" },
@@ -407,7 +407,7 @@ function seedWorld(nowIso: string): State {
     { id: "N4", ws: "broker", org: "mirqab", at: at(0, 8), title: b("Declaration waiting for your approval", "بيان بانتظار اعتمادكم"), body: b("SF-26-0398 · prepared by Mona Al-Kandari", "SF-26-0398 · أعدّته منى الكندري"), href: "/broker/declaration/?id=SF-26-0398", read: false },
     { id: "N5", ws: "broker", org: "mirqab", at: at(-1, 14), title: b("Weight mismatch on SF-26-0389", "عدم تطابق الوزن في SF-26-0389"), body: b("The road consignment note disagrees with the packing list", "سند النقل البري لا يطابق قائمة التعبئة"), href: "/broker/file/?id=SF-26-0389", read: false },
     { id: "N6", ws: "broker", org: "mirqab", at: at(-1, 11), title: b("New file from Gulf Horizon Trading", "ملف جديد من الأفق الخليجي"), body: b("SF-26-0412 · LED lamps · sea, Shuwaikh", "SF-26-0412 · مصابيح LED · بحري، الشويخ"), href: "/broker/file/?id=SF-26-0412", read: true },
-    { id: "N8", ws: "customs", org: "kgac", post: "shuwaikh", at: at(-2, 9), title: b("Duplicate invoice on a shared file", "فاتورة مكررة في ملف مشارك"), body: b("SF-26-0416 reuses invoice CL-2026-0871 from SF-26-0353", "SF-26-0416 يكرر الفاتورة CL-2026-0871 من SF-26-0353"), href: "/customs/pack/?id=SF-26-0416#checks", read: false, desk: true },
+    { id: "N8", ws: "customs", org: "kgac", post: "spb", at: at(-2, 9), title: b("Duplicate invoice on a shared file", "فاتورة مكررة في ملف مشارك"), body: b("SF-26-0416 reuses invoice CL-2026-0871 from SF-26-0353", "SF-26-0416 يكرر الفاتورة CL-2026-0871 من SF-26-0353"), href: "/customs/pack/?id=SF-26-0416#checks", read: false, desk: true },
     { id: "N12", ws: "agency", org: "pafn", at: at(-2, 9), title: b("New file for you: turmeric and dried chillies", "ملف جديد لكم: كركم وفلفل حار مجفف"), body: b("SF-26-0398 · food from India, arriving at Shuwaikh Port", "SF-26-0398 · أغذية من الهند، تصل إلى ميناء الشويخ"), href: "/agency/file/?id=SF-26-0398", read: false, desk: true },
     { id: "N9", ws: "admin", org: "sila", at: at(-2, 16), title: b("New verification to review", "توثيق جديد للمراجعة"), body: b("Izmir Steel Profiles · invited through a request link", "إزمير للصلب · عبر رابط طلب"), href: "/admin/verifications/", read: false },
   ];
@@ -441,8 +441,8 @@ function seedWorld(nowIso: string): State {
   // each customs post's own way of working, as its head set it: the notice it asks before arrival
   const set = (by: string) => ({ at: at(-20, 9), by });
   st.posts = {
-    shuwaikh: { notice: 5, noticeBy: set("p-fahad") },
-    shuaiba: { notice: 3, noticeBy: set("p-shuaiba") }, airport: { notice: 2, noticeBy: set("p-airport") }, nuwaiseeb: { notice: 2, noticeBy: set("p-nuwaiseeb") },
+    spb: { notice: 5, noticeBy: set("p-fahad") },
+    novorossiysk: { notice: 3, noticeBy: set("p-novorossiysk") }, airport: { notice: 2, noticeBy: set("p-airport") }, pogranichny: { notice: 2, noticeBy: set("p-pogranichny") },
   };
   // what the agencies check, on the documents: Al-Dhow has brought in dates, molasses and turmeric before (not dried
   // chillies); the molasses is short-dated; the tiles reuse the inspection report from the earlier shipment; the tyres

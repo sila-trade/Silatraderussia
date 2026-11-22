@@ -282,7 +282,7 @@ describe("financing by the importer's bank", () => {
   });
 
   it("under a collection, the bank named decides the financing before it takes the collection on", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TH", post: "shuwaikh", exporter: "siam", currency: "USD", incoterm: "FOB Bangkok",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TH", post: "spb", exporter: "siam", currency: "USD", incoterm: "FOB Bangkok",
       codes: ["940542000000"], share: false, billKind: "paper", payment: "cad", collection: "dp", financing: "murabaha" } as NewShipment) as string;
     COMMANDS.nameBank(st, imp, id, "qibla");
     expect(planOf("qibla", id)).toMatchObject({ tone: "do", title: "Decide Kuwait Auto Parts' financing" });
@@ -345,7 +345,7 @@ describe("financing by the importer's bank", () => {
   });
 
   it("only through the banks against payment, and only the importer asks", () => {
-    const open = (more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "TH", post: "shuwaikh", exporter: "siam", currency: "USD", incoterm: "FOB Bangkok",
+    const open = (more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "TH", post: "spb", exporter: "siam", currency: "USD", incoterm: "FOB Bangkok",
       codes: ["940542000000"], share: false, billKind: "paper", ...more } as NewShipment) as string;
     const da = open({ payment: "cad", collection: "da" });
     expect(code(() => COMMANDS.askFinancing(st, imp, da, "trust_receipt"))).toBe("not_now");

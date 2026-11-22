@@ -25,7 +25,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "shuwaikh", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FOB",
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FOB",
   codes: ["100630000000"], share: false, broker: "mirqab", payment: "open", billKind: "paper", ...more,
 }) as string;
 // the forwarder uploads the bill as it issued it: its number, its dates, and how many originals it issued
@@ -114,7 +114,7 @@ describe("the agent at arrival", () => {
   });
 
   it("by land there is none: the truck delivers to the consignee", () => {
-    const id = open({ mode: "land", post: "salmi", country: "SA", forwarder: undefined, billKind: undefined, incoterm: "DAP" });
+    const id = open({ mode: "land", post: "verkhny_lars", country: "SA", forwarder: undefined, billKind: undefined, incoterm: "DAP" });
     expect(() => COMMANDS.correctDetails(st, imp, id, { agent: "gma" })).toThrow(expect.objectContaining({ code: "no_agent_by_land" }));
   });
 });

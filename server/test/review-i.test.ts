@@ -64,7 +64,7 @@ describe("run I", () => {
   it("under a forwarder's house bill the supplier hands the originals for the forwarder's agent, and surrenders them at the forwarder's office", () => {
     const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "ningbo", person: "p-chen" };
     const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FOB Ningbo",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FOB Ningbo",
       codes: ["940320909999"], share: true, broker: "mirqab", payment: "open", billKind: "paper" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     const file = () => st.shipments.find((x) => x.id === id)!;
@@ -76,7 +76,7 @@ describe("run I", () => {
     if (item("PROFORMA")) send(sup, "PROFORMA", { number: "PI-1", date: "2026-11-08", currency: "USD", incoterm: "FOB", total: 15000, lines });
     send(sup, "INV", { number: "INV-1", date: "2026-11-09", currency: "USD", incoterm: "FOB", total: 15000, lines });
     if (item("PL")) send(sup, "PL", { number: "PL-1", date: "2026-11-09", lines });
-    send(actor(item("BL").owner), "BL", { number: "HBL-1", date: "2026-11-10", vessel: "PEARL RIVER STAR", voyage: "2648W", container: "SFLU4812330", packages: 50, grossKg: 2400, pol: "Ningbo", polCode: "CNNGB", pod: "Shuwaikh Port", podCode: "KWSWK", consignee: "gulf", originals: 3 }, { etd: "2026-11-10", eta: "2026-12-03" });
+    send(actor(item("BL").owner), "BL", { number: "HBL-1", date: "2026-11-10", vessel: "PEARL RIVER STAR", voyage: "2648W", container: "SFLU4812330", packages: 50, grossKg: 2400, pol: "Ningbo", polCode: "CNNGB", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf", originals: 3 }, { etd: "2026-11-10", eta: "2026-12-03" });
     expect(underHouseBill(st, file())).toBe(true);
     // (its agent at the port not named yet, as the forwarder's bill on Test left it)
     file().agent = undefined;

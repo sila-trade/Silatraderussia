@@ -3,7 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { isDeclared, isOpen, runChecks } from "@core/engine";
 import { declarationCard } from "@core/declaration-card";
 import { isLicensed } from "@core/roles";
-import { docRef } from "@core/catalog";
+import { customsAt, docRef } from "@core/catalog";
 import { stepsOf } from "@core/process";
 import { partiesUsingWords } from "@core/plan";
 import { goodsName, lineOf } from "@core/tariff";
@@ -15,7 +15,7 @@ import type { Shipment, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The by-hand run on Test after batch AG, run G (10 Nov, SF-26-01178: stainless steel kitchen storage racks by sea
-// from Ningbo, CIF Shuwaikh Port, open account; the file's broker gives the goods their code). What the screens did
+// from Ningbo, CIF Big Port of Saint Petersburg, open account; the file's broker gives the goods their code). What the screens did
 // wrongly, held here.
 
 const AT = "2026-11-10T09:00:00.000Z";
@@ -102,8 +102,8 @@ describe("run G", () => {
   it("the parties a document goes to name the broker by its role without a comma: never three parties to the eye", () => {
     const s = st.shipments.find((x) => !!x.broker)!;
     const w = partiesUsingWords(st, s, [CUSTOMS, s.broker!]);
-    // (customs by its one name, "Customs at Shuwaikh Port": D690)
-    expect(w.en).toBe(`Customs at ${w.en.match(/^Customs at (.+?) and your broker /)![1]} and your broker ${st.orgs[s.broker!].short.en}`);
+    // (customs by its one name, "Baltic customs post (electronic declaration centre)": D690)
+    expect(w.en).toBe(`${customsAt(s.post).en} and your broker ${st.orgs[s.broker!].short.en}`);
     expect(w.en).not.toMatch(/your broker,/);
     expect(w.ar).toMatch(/ ومخلّصكم /);
   });

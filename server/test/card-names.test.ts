@@ -9,7 +9,7 @@ import { releasePlan, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The importer's step to send documents on names who sent them to it, never as their owner: the broker that uploads the
-// carrier agent's delivery order sent it, it did not issue it ("Doha Port Test Clearance's delivery order is in", run
+// carrier agent's delivery order sent it, it did not issue it ("Port of Vladivostok Test Clearance's delivery order is in", run
 // n3112 on Test, 12 November). So the documents are "from" their sender, whoever that is.
 
 const AT = "2026-10-01T09:00:00.000Z";
@@ -33,7 +33,7 @@ beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, 
 const at = (d: string) => { now = Date.parse(`${d}T09:00:00.000Z`); setEnv({ fabricate: false, sandbox: true, now: () => now }); };
 /** a sea waybill file through Al-Mirqab, shipped on 10 October, its documents in with the importer */
 function shipped() {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
     incoterm: "CFR Shuwaikh", codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
   COMMANDS.acceptShipment(st, as("mirqab"), id); COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   FORM.submitDocument(st, as("ningbo"), id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined,
@@ -59,7 +59,7 @@ describe("the importer's cards name each party once, as what it is to the docume
     const id = arrived();
     FORM.submitDocument(st, as("mirqab"), id, item(id, "DO").key, pdf("do"), "link", undefined, { number: "DO-1" } as never);
     const p = planOf("gulf", id)!;
-    expect(p.title).toBe("Send the delivery order to Customs at Shuwaikh Port");
+    expect(p.title).toBe("Send the delivery order to Baltic customs post (electronic declaration centre)");
     expect(p.body).toMatch(/^The delivery order from Al-Mirqab [A-Za-z ]+ is in\./);
     expect(p.body).not.toMatch(/'s delivery order/);
   });
@@ -75,7 +75,7 @@ describe("the importer's cards name each party once, as what it is to the docume
 
   it("waiting for a supplier reached by link: the request 'has been opened', the supplier named only in the title", () => {
     st.orgs.ningbo.member = false;
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
       incoterm: "CFR Shuwaikh", codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
     COMMANDS.acceptShipment(st, as("mirqab"), id); COMMANDS.appointBroker(st, imp, "mirqab", true, id);
     for (const r of st.requests.filter((x) => x.shipment === id && x.to === "ningbo")) COMMANDS.openedLink(st, as("ningbo"), r.token!);
@@ -106,7 +106,7 @@ describe("the importer's cards name each party once, as what it is to the docume
   });
 
   it("paying in advance: the cards name the supplier or the importer in the title, never again in the body", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
       codes: ["940542000000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as NewShipment) as string;
     COMMANDS.appointBroker(st, imp, "mirqab", true, id); COMMANDS.acceptShipment(st, as("mirqab"), id);
     COMMANDS.answerOrder(st, as("ningbo"), id, true);
@@ -129,7 +129,7 @@ describe("the importer's cards name each party once, as what it is to the docume
 
   // (a fungicide: the importer owes the PAAF permit, while the supplier and its forwarder owe theirs; run n3115, D501)
   it("waiting on more than one other party: their names joined with 'and', never a comma alone", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
       codes: ["380892900000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
     COMMANDS.acceptShipment(st, as("mirqab"), id); COMMANDS.appointBroker(st, imp, "mirqab", true, id);
     FORM.submitDocument(st, as("ningbo"), id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined,

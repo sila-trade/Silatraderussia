@@ -13,7 +13,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const fatima = { org: "gulf", person: "p-fatima" }, yousef = { org: "gulf", person: "p-yousef" };
-const FILE = { mode: "sea" as const, country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], payment: "open" as const, billKind: "swb" as const, share: false };
+const FILE = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], payment: "open" as const, billKind: "swb" as const, share: false };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 /** a command as the server runs it: the file it names (or opens) is the person's (server/src/core/execute.ts) */

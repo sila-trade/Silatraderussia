@@ -21,7 +21,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const person = (org: string) => Object.values(st.people).find((p) => p.org === org && !p.left)!.id;
 /** Frozen chickens to Shuwaikh, cleared by the importer's broker, documents going out as they come in. */
 const open = (x: { etd?: number; eta?: number; auto?: boolean } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "BR", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
     codes: ["020712000002"], payment: "open", billKind: "paper", etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "mirqab" }) as string;
   const s = file(id);
   if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: person(s.awaitingBroker) }, id);

@@ -17,7 +17,7 @@ import type { Shipment, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The by-hand run on Test after batch AF, run F (10 Nov, SF-26-01231: cookware and sinks from a new Chinese supplier,
-// CIF Shuwaikh Port, a letter of credit, an electronic bill of lading to the bank's order). What the screens did wrongly,
+// CIF Big Port of Saint Petersburg, a letter of credit, an electronic bill of lading to the bank's order). What the screens did wrongly,
 // held here.
 
 const AT = "2026-11-10T09:00:00.000Z";

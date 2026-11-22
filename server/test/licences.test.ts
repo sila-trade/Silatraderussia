@@ -19,7 +19,7 @@ const imp = { org: "gulf", person: "p-fatima" };
 const day = (n: number) => new Date(Date.parse(AT) + n * 86_400_000).toISOString();
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const open = (codes: string[]) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+const open = (codes: string[]) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
   codes, payment: "open", billKind: "paper", etd: day(10), eta: day(30), share: false }) as string;
 const approval = (s: Shipment) => s.checklist.find((i) => i.type === "AGENCY");
 const agencyRule = RULES.find((r) => r.id === "G-AGENCY")!;

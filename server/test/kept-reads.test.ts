@@ -73,7 +73,7 @@ describe("a whole read kept for a company's desk", () => {
     expect(desk.length).toBeGreaterThan(1);
     const [a, b] = desk;
     const before = (await read(a)).state.shipments.length;
-    await act(b, "createShipment", [{ mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open" }]);
+    await act(b, "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open" }]);
     expect((await read(a)).state.shipments.length).toBe(before + 1);
     // reading a company's messages is quiet: no screen is told, and the next read has them read
     const unread = (await pool.query<{ from_org: string }>("select from_org from messages where to_org = 'gulf' and not coalesce((data->>'read')::boolean, false) limit 1")).rows[0];
@@ -106,7 +106,7 @@ describe("a whole read kept for a company's desk", () => {
   it("is read again at once by a company the change takes off a file: the brokerage that declined it (manual run E2)", async () => {
     const [imp] = seats.filter((s) => s.org === "gulf"), brk = seats.find((s) => s.org === "mirqab")!;
     // the importer gives its appointed broker a new shipment, and the broker's desk lists it among its requests
-    await act(imp, "createShipment", [{ mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open", broker: "mirqab" }]);
+    await act(imp, "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open", broker: "mirqab" }]);
     const id = (await pool.query<{ id: string }>("select id from shipments where awaiting_broker = 'mirqab' and importer = 'gulf' order by created_at desc limit 1")).rows[0]?.id;
     expect(id).toBeDefined();
     expect((await read(brk)).state.asked?.some((x) => x.id === id)).toBe(true);

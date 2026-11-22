@@ -25,7 +25,7 @@ const run = async (c: Caller, name: string, args: unknown[]) => deltaHolds(pool,
 const made = async (c: Caller, name: string, args: unknown[]) => (await run(c, name, args)).result;
 const gulf = seat("trade", "gulf", "p-fatima"), by = { org: "sila", person: "p-mariam" };
 const n = async (sql: string, p: unknown[] = []) => Number((await pool.query<{ n: string }>(sql, p)).rows[0].n);
-const FILE = { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open" };
+const FILE = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open" };
 let broker = "", waiting = "", importer = "";
 
 beforeAll(async () => {

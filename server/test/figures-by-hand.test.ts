@@ -24,7 +24,7 @@ const as = (org: string) => ({ org, person: Object.values(st.people).find((p) =>
 let n = 0;
 const pdf = () => ({ name: `d${++n}.pdf`, size: 1000, sha256: n.toString(16).padStart(64, "0") });
 const open = (incoterm: string, country = "CN") => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country, post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm,
+  mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm,
   codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30",
 } as NewShipment) as string;
 const invoice = (id: string, incoterm: string, origin = "CN") => FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(), "link", undefined,

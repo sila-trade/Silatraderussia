@@ -17,7 +17,7 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const ahead = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
   codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: ahead(10), eta: ahead(40), ...more,
 } as NewShipment) as string;
 

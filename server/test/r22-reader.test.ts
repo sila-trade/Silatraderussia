@@ -23,12 +23,12 @@ describe("an insurance certificate as insurers print it (R22a)", () => {
       ...row(143, [[40, "PICC-GZ-MC-26-77215"], [200, "2026-11-05"], [300, "Foshan Coolair Appliances"], [430, "USD 92,400.00"]]),
       ...row(170, [[40, "Cover"], [200, "Voyage"], [330, "Conveyance"], [430, "Claims payable"]]),
       ...row(181, [[40, "Institute Cargo Clauses (A)"], [200, "Nansha, Guangzhou,"], [330, "Sea"], [430, "In Kuwait, in USD"]]),
-      ...row(192, [[200, "China to Shuwaikh Port,"]]), ...row(203, [[200, "Kuwait"]]),
+      ...row(192, [[200, "China to Big Port of Saint Petersburg,"]]), ...row(203, [[200, "Kuwait"]]),
     ]);
     const { reading: r } = await readWithRules("INSCERT", bytes);
     expect(val(r, "issuingBody")).toBe("PICC Property and Casualty, Guangdong Branch");
     expect(val(r, "pol")).toBe("Nansha, Guangzhou, China");
-    expect(val(r, "pod")).toBe("Shuwaikh Port, Kuwait");
+    expect(val(r, "pod")).toBe("Big Port of Saint Petersburg, Kuwait");
   });
 });
 
@@ -39,7 +39,7 @@ describe("an agency's approval: its validity in its text, and only the boxes its
       ...row(110, [[40, "Import approval for equipment containing refrigerants"]], 14),
       ...row(132, [[40, "Certificate no."], [200, "Date"]]), ...row(143, [[40, "EPA-IMP-26-11511"], [200, "2026-11-06"]]),
       ...row(172, [[40, "Approval is given to import 400 split air conditioners, model CA-18W, each pre-charged with refrigerant R410A,"]]),
-      ...row(185, [[40, "through Shuwaikh Port. Valid for one shipment until 6 February 2027."]]),
+      ...row(185, [[40, "through Big Port of Saint Petersburg. Valid for one shipment until 6 February 2027."]]),
     ]);
     const { reading: r } = await readWithRules("CHEM", bytes);
     expect(val(r, "validUntil")).toBe("2027-02-06");

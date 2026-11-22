@@ -42,7 +42,7 @@ describe("nothing said twice", () => {
 describe("a day in its tense", () => {
   const now = Date.parse("2026-11-10T09:00:00Z");
   it("finds 'arrives' with a day that has come and 'arrived' with one to come", () => {
-    expect(tenseSlips("Arrives: Shuwaikh Port · 10 Nov 2026", Date.parse("2026-11-11T09:00:00Z"))).toHaveLength(1);
+    expect(tenseSlips("Arrives: Big Port of Saint Petersburg · 10 Nov 2026", Date.parse("2026-11-11T09:00:00Z"))).toHaveLength(1);
     expect(tenseSlips("New dates · arrives 9 Nov", now)).toHaveLength(1);
     expect(tenseSlips("arrived 28 Nov 2026", now)).toHaveLength(1);
     expect(tenseSlips("Arrives 28 Nov 2026 · arrived 10 Nov · shipped 8 Nov", now)).toEqual([]);

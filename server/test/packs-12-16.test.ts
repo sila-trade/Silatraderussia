@@ -57,7 +57,7 @@ describe("packs 12 to 16 through Sila's rules", () => {
     const types = file(id).checklist.map((i) => i.type);
     log(`12 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
     expect(types).not.toContain("PL"); expect(types).not.toContain("COO");
-    send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Shenzhen", polCode: "CNSZX", pod: "Kuwait International Airport", podCode: "KWKWI", consignee: "gulf" }, "AWB", { etd: f.dates.awb, eta: f.dates.eta });
+    send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Shenzhen", polCode: "CNSZX", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gulf" }, "AWB", { etd: f.dates.awb, eta: f.dates.eta });
     send(id, imp, "AGENCY", { number: f.moi.number, date: f.moi.date });
     send(id, imp, "TYPE", { number: f.citra.number, date: f.citra.date, validUntil: f.citra.until, covers: { models: ["FW-AX3000"] } }, "type-v1");
     const v1 = check(id, "type-approval"); log(`12 v1 ${v1}`);
@@ -72,7 +72,7 @@ describe("packs 12 to 16 through Sila's rules", () => {
 
   it("13: chicken by sea, paid on the buyer's word: the health certificate names another batch", () => {
     const f = P.S13;
-    const id = open(f, { mode: "sea", post: "shuwaikh", payment: "advance", billKind: "paper" });
+    const id = open(f, { mode: "sea", post: "spb", payment: "advance", billKind: "paper" });
     COMMANDS.answerOrder(st, sup, id, true);
     proforma(id, f, "PI-FWZ-26-0441");
     COMMANDS.markPaid(st, imp, id);
@@ -83,7 +83,7 @@ describe("packs 12 to 16 through Sila's rules", () => {
     log(`13 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
     send(id, sup, "PL", { number: "FWZ-PL-26-1141", date: f.dates.inv, lines: lines(f, ["batch"]) });
     send(id, sup, "HEALTH", { number: f.health.number, date: f.health.date, verifyRef: f.health.verify, produced: "2026-10-08", covers: { batches: ["VV-2610-B", "VV-2601-T"] } }, "hc-v1");
-    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Santos", polCode: "BRSSZ", pod: "Shuwaikh Port", podCode: "KWSWK", consignee: "gulf" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
+    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Santos", polCode: "BRSSZ", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
     const v1 = check(id, "certificate-goods"); log(`13 v1 ${v1}`);
     expect(v1[0]).toMatch(/^fail: .*VV-2601-T/);
     send(id, sup, "HEALTH", { number: f.health.fixed.number, date: f.health.date, verifyRef: f.health.fixed.verify, produced: "2026-10-08", covers: { batches: ["VV-2610-B", "VV-2610-T"] } }, "hc-v2");
@@ -100,7 +100,7 @@ describe("packs 12 to 16 through Sila's rules", () => {
 
   it("14: Saudi-made goods by road: the GCC certificate names no producer", () => {
     const f = P.S14;
-    const id = open(f, { mode: "land", post: "nuwaiseeb", payment: "open" });
+    const id = open(f, { mode: "land", post: "pogranichny", payment: "open" });
     COMMANDS.answerOrder(st, sup, id, true);
     expect(owner(id, "COO")).toBe("tawfiq");
     proforma(id, f, "PI-FWZ-26-0442", false);
@@ -128,7 +128,7 @@ describe("packs 12 to 16 through Sila's rules", () => {
 
   it("15: air conditioners by sea, D/P: the G-mark certificate ran out", () => {
     const f = P.S15;
-    const id = open(f, { mode: "sea", post: "shuwaikh", payment: "cad", collection: "dp", billKind: "paper" });
+    const id = open(f, { mode: "sea", post: "spb", payment: "cad", collection: "dp", billKind: "paper" });
     COMMANDS.answerOrder(st, sup, id, true);
     expect([owner(id, "GTEC"), owner(id, "CHEM")]).toEqual(["tawfiq", "gulf"]);
     proforma(id, f, "PI-FWZ-26-0443", false);
@@ -142,7 +142,7 @@ describe("packs 12 to 16 through Sila's rules", () => {
     send(id, imp, "CHEM", { number: f.epa.number, date: f.epa.date });
     const bk = Object.values(st.orgs).find((o) => o.kind === "bank")!; log(`15 bank ${bk.id} ${bk.member} ${bk.verified}`);
     COMMANDS.nameBank(st, imp, id, bk.id);
-    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Ningbo", polCode: "CNNGB", pod: "Shuwaikh Port", podCode: "KWSWK", consignee: bk.id }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
+    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Ningbo", polCode: "CNNGB", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: bk.id }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
     log(`15 consignee ${check(id, "consignee")}`);
     expect(check(id, "consignee")[0]).toMatch(/^pass/);
     COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);
@@ -154,7 +154,7 @@ describe("packs 12 to 16 through Sila's rules", () => {
 
   it("16: cookware by sea, paid in advance: the transfer went to another account", () => {
     const f = P.S16;
-    const id = open(f, { mode: "sea", post: "shuwaikh", payment: "advance", billKind: "paper" });
+    const id = open(f, { mode: "sea", post: "spb", payment: "advance", billKind: "paper" });
     COMMANDS.answerOrder(st, sup, id, true);
     proforma(id, f, "PI-FWZ-26-0444");
     send(id, imp, "SETTLE", { number: f.transfer.ref, date: f.transfer.date, currency: "USD", total: f.total, payAccount: P.OTHER_ACCOUNT.account }, "mt-v1");
@@ -166,7 +166,7 @@ describe("packs 12 to 16 through Sila's rules", () => {
     COMMANDS.confirmPayment(st, sup, id);
     invoice(id, f);
     log(`16 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
-    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Mersin", polCode: "TRMER", pod: "Shuwaikh Port", podCode: "KWSWK", consignee: "gulf" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
+    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Mersin", polCode: "TRMER", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
     expect(file(id).checklist.map((i) => i.type)).not.toContain("PL");
     COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);
     send(id, imp, "DO", { number: "SMA-DO-26-8437", date: f.dates.bl });

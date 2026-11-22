@@ -22,7 +22,7 @@ const told = (org: string, id: string) => st.notices.filter((n) => n.org === org
 const said = (id: string, what: RegExp) => file(id).events.some((e) => what.test(e.action.en));
 const open = () => {
   const id = COMMANDS.createShipment(st, imp, {
-    mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", payment: "open", billKind: "paper",
+    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", payment: "open", billKind: "paper",
     share: true, broker: "mirqab", codes: ["940330100000"],
   }) as string;
   if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
@@ -108,8 +108,8 @@ describe("a change to the document rules on running files", () => {
     const id = open();
     COMMANDS.addRule(st, editor, sds("mode"));
     expect(item(id, "SDS")).toMatchObject({ owner: "ningbo", state: "to_submit" });
-    COMMANDS.setPostConfig(st, head, "shuwaikh", { notice: 3 });
-    expect(st.posts.shuwaikh).toEqual({ notice: 3, noticeBy: expect.objectContaining({ by: "p-fahad" }) });
+    COMMANDS.setPostConfig(st, head, "spb", { notice: 3 });
+    expect(st.posts.spb).toEqual({ notice: 3, noticeBy: expect.objectContaining({ by: "p-fahad" }) });
     expect(item(id, "SDS")).toMatchObject({ owner: "ningbo", state: "to_submit" });
   });
 });

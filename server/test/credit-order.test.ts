@@ -30,7 +30,7 @@ const item = (id: string, t: string) => file(id).checklist.find((i) => i.type ==
 const asked = (id: string) => st.requests.find((r) => r.shipment === id && r.to === "ningbo");
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
 const open = () => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
   codes: ["100630000000"], share: true, broker: "mirqab", payment: "lc", billKind: "swb",
 }) as string;
 /** the importer's bank, on its link, asked for the credit */

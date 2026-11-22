@@ -33,7 +33,7 @@ const DUE: Record<string, string[]> = { before_shipping: ["before_shipping"], at
 /** the parts the app's owner may play for the spec's issuer */
 const FROM: Record<string, string[]> = { supplier: ["supplier"], carrier: ["forwarder", "line"], importer: ["importer"], "importer side": ["importer", "broker", "forwarder", "agent"] };
 const SELLER = { other: { exporter: "ningbo", country: "CN", place: "Ningbo" }, gcc: { exporter: "najd", country: "SA", place: "Riyadh" }, arab: { exporter: "jebel", country: "EG", place: "Jebel Ali" } } as const;
-const POST = { sea: "shuwaikh", air: "airport", land: "nuwaiseeb" } as const;
+const POST = { sea: "spb", air: "airport", land: "pogranichny" } as const;
 const label = (x: Shape) => [x.mode, x.bill, x.origin, x.incoterm, x.payment].filter(Boolean).join(" ");
 
 /**

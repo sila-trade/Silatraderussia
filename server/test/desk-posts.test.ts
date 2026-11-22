@@ -39,7 +39,7 @@ afterAll(async () => { await close(); });
 
 describe("a file off the desk once it is done or its goods are in (the owner, 1 November)", () => {
   it("leaves the count when marked released, or when its arrival date has passed, as the desk's own rule does", async () => {
-    const v = officer("p-fahad", "shuwaikh");
+    const v = officer("p-fahad", "spb");
     const count = async (post: string) => (await postCounts(pool, v))![post] ?? 0;
     const f = every.shipments.find((s) => isOpenForCustoms(s) && !!s.eta)!;
     const n = await count(f.post);
@@ -60,19 +60,19 @@ describe("a file off the desk once it is done or its goods are in (the owner, 1 
 
 describe("a desk read by its posts", () => {
   it("reads its own post's files; another post's when its desk shows it, or one asked for by name", async () => {
-    const fahad = officer("p-fahad", "shuwaikh");
-    expect(ids(await projection(pool, fahad))).toEqual(at(every, "shuwaikh"));
-    expect(ids(await projection(pool, fahad, { posts: ["airport"] }))).toEqual(at(every, "shuwaikh", "airport"));
+    const fahad = officer("p-fahad", "spb");
+    expect(ids(await projection(pool, fahad))).toEqual(at(every, "spb"));
+    expect(ids(await projection(pool, fahad, { posts: ["airport"] }))).toEqual(at(every, "spb", "airport"));
     expect(ids(await projection(pool, fahad, { posts: ["all"] }))).toEqual(ids(every));
     const away = every.shipments.find((s) => s.post === "airport")!;
-    expect(ids(await projection(pool, fahad, { files: [away.id] }))).toEqual([...at(every, "shuwaikh"), away.id].sort());
+    expect(ids(await projection(pool, fahad, { files: [away.id] }))).toEqual([...at(every, "spb"), away.id].sort());
     // (the files themselves read as the pre-arrival desk reads them)
     const own = (await projection(pool, fahad)).shipments;
-    expect(own).toEqual(every.shipments.filter((s) => s.post === "shuwaikh"));
+    expect(own).toEqual(every.shipments.filter((s) => s.post === "spb"));
   });
 
   it("counts each post's open files as customs' desk and each agency's desk count them", async () => {
-    const counts = (await postCounts(pool, officer("p-fahad", "shuwaikh")))!;
+    const counts = (await postCounts(pool, officer("p-fahad", "spb")))!;
     for (const p of Object.keys(POSTS)) expect(counts[p] ?? 0, `customs at ${p}`).toBe(sharedAt(every, p).filter(isOpenForCustoms).length);
     for (const [org, person] of [["pafn", "p-dana"], ["pai", "p-sara"]]) {
       const v: Viewer = { kind: "seat", ws: "agency", org, person };
@@ -92,13 +92,13 @@ describe("a desk read by its posts", () => {
   });
 
   it("finds a number at any post, on what the desk sees of a file only", async () => {
-    const fahad = officer("p-fahad", "shuwaikh");
-    const away = every.shipments.find((s) => s.post !== "shuwaikh" && (s.refs.bl || s.refs.awb || s.refs.cmr))!;
+    const fahad = officer("p-fahad", "spb");
+    const away = every.shipments.find((s) => s.post !== "spb" && (s.refs.bl || s.refs.awb || s.refs.cmr))!;
     const ref = (away.refs.bl ?? away.refs.awb ?? away.refs.cmr)!;
     expect(await lookupFiles(pool, fahad, ref.toLowerCase().replace(/\s/g, ""))).toContain(away.id);
     expect(await lookupFiles(pool, fahad, ` ${ref} `)).toContain(away.id);
     // a document on a file sent in that customs doesn't see: its number finds nothing
-    const importer = await projection(pool, { kind: "seat", ws: "trade", org: every.shipments.find((s) => s.post === "shuwaikh")!.importer, person: "p-fatima" });
+    const importer = await projection(pool, { kind: "seat", ws: "trade", org: every.shipments.find((s) => s.post === "spb")!.importer, person: "p-fatima" });
     const kept = importer.shipments.filter((s) => every.shipments.some((x) => x.id === s.id)).flatMap((s) => s.docs.map((d) => ({ s, d: importer.docs[d] })))
       .find(({ s, d }) => d?.number && d.number.length > 4 && !every.docs[d.id] && !every.shipments.find((x) => x.id === s.id)!.docs.some((y) => every.docs[y]?.number?.toLowerCase().includes(d.number.toLowerCase()))
         && ![s.id, ...Object.values(s.refs)].some((r) => typeof r === "string" && r.toLowerCase().includes(d.number.toLowerCase())));
@@ -109,6 +109,6 @@ describe("a desk read by its posts", () => {
   it("brings a change to a file at another post to the desk as nothing, and to the post's own desk as the file", async () => {
     const away = every.shipments.find((s) => s.post === "airport" && !s.customs.reviewed && isOpenForCustoms(s))!;
     const by: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "customs", actor: { org: "kgac", person: "p-airport" } };
-    await deltaHolds(pool, [officer("p-fahad", "shuwaikh"), officer("p-airport", "airport"), officer("p-noura")], () => execute(pool, by, "markReviewed", [away.id], "desk-posts-1"));
+    await deltaHolds(pool, [officer("p-fahad", "spb"), officer("p-airport", "airport"), officer("p-noura")], () => execute(pool, by, "markReviewed", [away.id], "desk-posts-1"));
   });
 });

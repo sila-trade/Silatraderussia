@@ -155,7 +155,7 @@ describe("signing a consequential act", () => {
     const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
     const supplier = (await fatima.cmd("inviteOrg", ["Shenzhen Brightway Lighting Co., Ltd.", "CN", "docs@brightway-lighting.example"])).json().result as string;
     const file = (await fatima.cmd("createShipment", [{ mode: "sea", country: "CN",
-      locode: "CNSNZ", post: "shuwaikh", etd: day(5), eta: day(26), exporter: supplier, currency: "USD", incoterm: "CFR Shuwaikh", share: false, codes: ["940542000000"],
+      locode: "CNSNZ", post: "spb", etd: day(5), eta: day(26), exporter: supplier, currency: "USD", incoterm: "CFR Shuwaikh", share: false, codes: ["940542000000"],
       // paid in advance: a sea waybill, no eBL, so the supplier works from its link without registering
       payment: "advance" }])).json().result as string;
     // Sila knows its contact only by the e-mail address

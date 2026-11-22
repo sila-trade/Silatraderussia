@@ -42,7 +42,7 @@ describe("a company's contact e-mail", () => {
 
   it("a supplier not on Sila yet: the importer that added it corrects a mistyped address, the order goes there with a new link; nobody else can (the owner, 6 November)", async () => {
     const other = await made(gulf, "inviteOrg", ["Real Lamps Co.", "CN", "sales@real-lamps.exmaple", "exporter"]);
-    const id = await made(gulf, "createShipment", [{ mode: "sea", country: "CN", post: "shuwaikh", exporter: other, currency: "USD", incoterm: "FOB Tianjin", codes: ["940330100000"], share: false, payment: "open" }]);
+    const id = await made(gulf, "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: other, currency: "USD", incoterm: "FOB Tianjin", codes: ["940330100000"], share: false, payment: "open" }]);
     const was = (await dbState(pool)).requests.find((r) => r.shipment === id && r.to === other)!.token;
     await expect(run(kap, "changeEmail", [other, "someone@else.example"])).rejects.toMatchObject({ refused: "not_yours" });
     await run(gulf, "changeEmail", [other, "sales@real-lamps.example"]);

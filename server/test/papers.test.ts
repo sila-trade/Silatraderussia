@@ -39,7 +39,7 @@ afterAll(async () => { await close(); });
 
 describe("an importer registering", () => {
   let imp: Caller, file = "";
-  const open = async () => (await run(imp, "createShipment", [{ mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open" }])).result as string;
+  const open = async () => (await run(imp, "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open" }])).result as string;
 
   it("gives its papers before it opens a file", async () => {
     const reg = (await run(system, "registerCompany", [{ kind: "trading", name: "Bayan Foods Trading", cr: "CR 412233", city: "Al-Rai", email: "info@bayanfoods.example", licence: "IL-2026-120044",

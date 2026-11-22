@@ -448,7 +448,7 @@ describe("an eBL issued in Sila leaving for another platform", () => {
     const s = st.shipments.find((x) => x.bl?.state === "issued" && x.bl.doc && st.docs[x.bl.doc]?.ebl)!;
     const issuer = st.orgs[s.bl!.issuer];
     issuer.carrier = { code: "PGLU", provider: "SMDG", terms: "Carriage under the carrier's standard bill of lading terms." };
-    issuer.address = { street: "Shuwaikh Port, Gate 3", postCode: "13001" };
+    issuer.address = { street: "Big Port of Saint Petersburg, Gate 3", postCode: "13001" };
     s.bl = { ...s.bl!, booking: "PGL26BK0091", terms: issuer.carrier.terms, voyage: s.bl!.voyage.trim() || "041W", vessel: s.bl!.vessel.trim() || "Pearl Horizon" };
     s.bl.goods = s.bl.goods.map((g, i) => ({ ...g, container: s.bl!.containers[i % s.bl!.containers.length].no }));
     const doc = st.docs[s.bl.doc!];

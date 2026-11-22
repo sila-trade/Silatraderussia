@@ -145,7 +145,7 @@ describe("a file's checklist from its goods and choices", () => {
   beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
   const open = (codes: string[], o: { mode?: "sea" | "air" | "land"; country?: string; post?: string; incoterm?: string } = {}) => {
     const id = COMMANDS.createShipment(st, imp, {
-      mode: o.mode ?? "sea", country: o.country ?? "NO", post: o.post ?? "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: o.incoterm ?? "CFR Shuwaikh",
+      mode: o.mode ?? "sea", country: o.country ?? "NO", post: o.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: o.incoterm ?? "CFR Shuwaikh",
       codes, share: true, broker: "mirqab", payment: "open",
     }) as string;
     return st.shipments.find((s) => s.id === id)!;
@@ -163,7 +163,7 @@ describe("a file's checklist from its goods and choices", () => {
   it("chilled beef by road: the temperature records go with the truck to PAFN at the border, nothing of Sila's (finding 38, the owner's (a))", () => {
     const sea = open(["020130000000"], { country: "AU" });
     expect(types(sea)).toContain("TEMP");
-    const road = open(["020130000000"], { country: "TR", mode: "land", post: "nuwaiseeb", incoterm: "CIP Nuwaiseeb" });
+    const road = open(["020130000000"], { country: "TR", mode: "land", post: "pogranichny", incoterm: "CIP Nuwaiseeb" });
     expect(types(road)).not.toContain("TEMP");
     // the requirement still stands, for PAFN to check at the border
     expect(JSON.stringify(REQUIREMENTS.find((r) => r.id === "pafn-temperature")!.when)).not.toMatch(/mode/);
@@ -175,7 +175,7 @@ describe("a file's checklist from its goods and choices", () => {
   it("live sheep from Australia by sea: the permit, the veterinary certificate and the master's report; from Saudi Arabia by land, the permit only", () => {
     const far = open(["010410100001"], { country: "AU" });
     expect(types(far)).toEqual(expect.arrayContaining(["PAAF", "VET", "MASTER"]));
-    const near = open(["010410100001"], { country: "SA", mode: "land", post: "nuwaiseeb", incoterm: "DAP Nuwaiseeb" });
+    const near = open(["010410100001"], { country: "SA", mode: "land", post: "pogranichny", incoterm: "DAP Nuwaiseeb" });
     expect(types(near)).toContain("PAAF");
     expect(types(near)).not.toContain("VET");
     expect(types(near)).not.toContain("MASTER");

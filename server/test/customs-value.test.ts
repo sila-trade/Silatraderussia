@@ -26,7 +26,7 @@ const itemOf = (id: string, type: string) => file(id).checklist.find((i) => i.ty
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const fans = (origin: string) => ({ hs: "841451100001", desc: { en: "Table fans", ar: "مراوح طاولة" }, unit: "PCE", origin });
 const open = (o: { country?: string; mode?: "sea" | "land"; post?: string; incoterm?: string } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "shuwaikh", exporter: "ningbo", currency: "USD",
+  const id = COMMANDS.createShipment(st, imp, { mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD",
     incoterm: o.incoterm ?? "CIF Shuwaikh", codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
@@ -93,7 +93,7 @@ describe("the duty at stake, as the file pays duty", () => {
   });
 
   it("none on duty paid at the goods' first point of entry into the GCC", () => {
-    const id = open({ mode: "land", post: "nuwaiseeb", incoterm: "CIP Nuwaiseeb" }); invoice(id, { incoterm: "CIP Nuwaiseeb" }); packing(id, 1000);
+    const id = open({ mode: "land", post: "pogranichny", incoterm: "CIP Nuwaiseeb" }); invoice(id, { incoterm: "CIP Nuwaiseeb" }); packing(id, 1000);
     // (without it, the gap carries the tariff's duty)
     expect(valuation(id)?.stake).toBe(399.1);
     FORM.submitDocument(st, seller, id, itemOf(id, "ENTRYDECL").key, pdf(`E-${id}`), "link", undefined, { number: "SA-DMM-26-778812", issuedIn: "SA", issuingBody: "Dammam port customs", dutyPaid: true });

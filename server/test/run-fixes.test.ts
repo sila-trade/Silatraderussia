@@ -56,7 +56,7 @@ const PI_LAMPS = (qty = 10, price = 10) => ({ number: "PI-1", currency: "USD", t
   lines: [{ desc: b("LED lamps"), hs: "", qty, unit: "pcs", unitPrice: price, value: qty * price, netKg: 0, grossKg: 0, packages: 0, origin: "" }] });
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
     codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
@@ -130,8 +130,8 @@ describe("the lines a supplier may name for its transport document (D232)", () =
 
 describe("a colleague who left (D235)", () => {
   it("what was written stays, and one writes to someone else at the company", () => {
-    expect(leftWords(b("Ali Al-Enezi"), b("Doha Port Clearance")).note.en)
-      .toBe("Ali Al-Enezi no longer works at Doha Port Clearance. What you wrote to each other stays here; to write, choose someone at Doha Port Clearance above.");
+    expect(leftWords(b("Ali Al-Enezi"), b("Port of Vladivostok Clearance")).note.en)
+      .toBe("Ali Al-Enezi no longer works at Port of Vladivostok Clearance. What you wrote to each other stays here; to write, choose someone at Port of Vladivostok Clearance above.");
   });
 });
 
@@ -242,7 +242,7 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
   it("the history of a file sent to customs before arrival says it goes starting with the supplier's invoice, not as if it were in (R20 on Test)", () => {
     const id = open();
     const ev = file(id).events.find((e) => /^To customs before arrival/.test(e.action.en))!;
-    expect(ev.action.en).toBe("To customs before arrival (Shuwaikh Port), starting with the supplier's invoice");
+    expect(ev.action.en).toBe("To customs before arrival (Big Port of Saint Petersburg), starting with the supplier's invoice");
   });
 
   it("a new version of a document the broker and customs had: the importer reads that they have the earlier version, which this replaces (R21 on Test, D269)", () => {
@@ -271,7 +271,7 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
 });
 
 describe("the voyage an insurance certificate covers, matched to Sila's places as Autofill reads it (W3)", () => {
-  // (on Test, SF-26-01160: the certificate read "Shenzhen (Yantian), China (CNYTN)" to "Shuwaikh Port, Kuwait (KWSWK)",
+  // (on Test, SF-26-01160: the certificate read "Shenzhen (Yantian), China (CNYTN)" to "Big Port of Saint Petersburg, Kuwait (RULED)",
   // but only a transport document's places were matched, and its signature waited on both picked from the list by hand)
   const sea = { origin: { country: "CN" }, mode: "sea" } as never, air = { origin: { country: "CN", from: "HK" }, mode: "air" } as never;
   it("an insurance certificate or policy has its voyage matched, as a transport document has its places", () => {
@@ -288,7 +288,7 @@ describe("the voyage an insurance certificate covers, matched to Sila's places a
 
 describe("a shipment asked of a broker after it sailed or arrived (W4)", () => {
   // the request read "arrives 7 Nov 2026" on the day the goods arrived, where the file's header said "Arrived"
-  const x = { id: "SF-1", importer: "gulf", exporter: "ningbo", goods: b("Tiles"), mode: "sea" as const, post: "shuwaikh", etd: "2026-09-20T00:00:00.000Z", eta: "2026-10-01T00:00:00.000Z" };
+  const x = { id: "SF-1", importer: "gulf", exporter: "ningbo", goods: b("Tiles"), mode: "sea" as const, post: "spb", etd: "2026-09-20T00:00:00.000Z", eta: "2026-10-01T00:00:00.000Z" };
   it("reads the arrival as done from its day, in both languages", () => {
     expect(askedLine(st, x, true).en).toContain("arrived 1 Oct 2026");
     expect(askedLine(st, x, true).ar).toContain("وصلت");
@@ -304,7 +304,7 @@ describe("a shipment asked of a broker after it sailed or arrived (W4)", () => {
 describe("a busy broker's requests, the first to arrive first (W6)", () => {
   // thirty shipments asked at once read the latest asked first, with no date: one whose goods had arrived came eighth
   it("orders them by arrival, those with none last, and says the arrival under each", () => {
-    const ask = (eta?: string) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const ask = (eta?: string) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
       codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...(eta ? { etd: "2026-09-01T00:00:00.000Z", eta } : {}) }) as string;
     const far = ask("2026-10-20T00:00:00.000Z"), none = ask(), came = ask("2026-09-28T00:00:00.000Z"), near = ask("2026-10-03T00:00:00.000Z");
     const asked = shipmentsAskedOf(st, "mirqab").filter((x) => [far, none, came, near].includes(x.id));
@@ -703,14 +703,14 @@ describe("a file whose title names another document (owner, 7 Nov)", () => {
 describe("a collection set's cover names where the goods leave from, not where they were made (Y7, 8 Nov)", () => {
   const goods = { en: "Luminaires and lighting fittings", ar: "وحدات إنارة" };
   it("Chinese goods from a Dubai stock, by road: from Dubai, made in China", () => {
-    const w = setGoods({ goods, post: "nuwaiseeb", origin: { country: "CN", from: "AE", place: { en: "Dubai", ar: "دبي" } } } as never);
-    expect(w.en).toBe("Luminaires and lighting fittings, made in China · Dubai to Nuwaiseeb border");
+    const w = setGoods({ goods, post: "pogranichny", origin: { country: "CN", from: "AE", place: { en: "Dubai", ar: "دبي" } } } as never);
+    expect(w.en).toBe("Luminaires and lighting fittings, made in China · Dubai to Pogranichny road crossing");
     expect(w.en).not.toMatch(/China to/);
     expect(w.ar).toContain("منشؤها الصين");
   });
   it("goods leaving from the country they were made in: that country, nothing more", () => {
-    const w = setGoods({ goods, post: "shuwaikh", origin: { country: "CN" } } as never);
-    expect(w.en).toBe("Luminaires and lighting fittings · China to Shuwaikh Port");
+    const w = setGoods({ goods, post: "spb", origin: { country: "CN" } } as never);
+    expect(w.en).toBe("Luminaires and lighting fittings · China to Big Port of Saint Petersburg");
   });
 });
 
@@ -975,7 +975,7 @@ describe("declining a shipment says whom it tells (manual run E2)", () => {
 describe("an order the supplier declined (manual run E2)", () => {
   beforeEach(() => { resetEnv(); setEnv({ sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
   it("its step stays open with no day of its own: the day is the acceptance's, never the decline's", async () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
       codes: ["841451100001"], share: false, payment: "open", billKind: "swb" }) as string;
     const order = () => stepsOf(st.shipments.find((x) => x.id === id)!, Date.parse(AT)).find((x) => x.key === "order")!;
     COMMANDS.answerOrder(st, supplier, id, false, "Our line is booked until February");

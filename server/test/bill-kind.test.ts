@@ -23,7 +23,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "shuwaikh", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FOB",
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FOB",
   codes: ["100630000000"], share: false, broker: "mirqab", payment: "open", ...more,
 }) as string;
 // the forwarder drafts its house eBL, the supplier approves it

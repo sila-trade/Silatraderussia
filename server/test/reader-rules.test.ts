@@ -124,7 +124,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(112, [[48, "ASF-CDG-26-50117"], [200, "176-4821 5093 (Gulf"], [330, "GW 1702 / 18 Nov 2026"], [460, "Collect"]], 8),
       ...row(122, [[200, "Wings Cargo)"]], 8),
       ...row(140, [[48, "Airport of departure"], [250, "Airport of destination"]], 8),
-      ...row(152, [[48, "Paris Charles de Gaulle, France (CDG)"], [250, "Kuwait International Airport (KWI)"]], 8),
+      ...row(152, [[48, "Paris Charles de Gaulle, France (CDG)"], [250, "Sheremetyevo Airport (KWI)"]], 8),
     ]);
     const { reading: r } = await readWithRules("AWB", bytes);
     expect(r.number?.value).toBe("ASF-CDG-26-50117");
@@ -138,7 +138,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(112, [[48, "ASF-DO-26-50117"], [200, "ASF-CDG-26-50117"], [330, "GW 1702"]], 8),
       ...row(140, [[48, "Deliver to"], [300, "Held at"]], 8),
       ...row(152, [[48, "Bayan Foods Trading"], [300, "KASCO cargo terminal"]], 8),
-      ...row(164, [[48, "Al-Rai, Block 1, Street 20, Building 4"], [300, "Kuwait International Airport"]], 8),
+      ...row(164, [[48, "Al-Rai, Block 1, Street 20, Building 4"], [300, "Sheremetyevo Airport"]], 8),
       ...row(176, [[48, "Kuwait"]], 8),
       ...row(188, [[48, "E-mail: info@bayanfoods.example"]], 8),
       ...row(210, [[48, "Marks"], [250, "Pieces"], [320, "Description"], [480, "Gross kg"]], 8),
@@ -192,7 +192,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       { x: 48, y: 90, s: "International consignment note (CMR)", size: 14 },
       ...row(120, [[48, "CMR no."], [160, "Taken over"], [300, "Place of delivery"], [440, "Vehicle"]], 8),
       ...row(132, [[48, "NCF-CMR-26-07714"], [160, "Buraydah, Saudi Arabia, 16"], [300, "Al-Rai, Kuwait (through"], [440, "Truck 4721 RSB, reefer"]], 8),
-      ...row(143, [[160, "Nov 2026"], [300, "Nuwaiseeb border)"], [440, "trailer 2290 KDS (Saudi"]], 8),
+      ...row(143, [[160, "Nov 2026"], [300, "Pogranichny road crossing)"], [440, "trailer 2290 KDS (Saudi"]], 8),
       ...row(154, [[440, "Arabia)"]], 8),
     ]);
     const { reading: r } = await readWithRules("CMR", bytes);
@@ -229,7 +229,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(94, [[48, "Shipped on board: 2026-10-14"]]),
       ...row(108, [[48, "Vessel / voyage: GULF STAR 112E"]]),
       ...row(122, [[48, "Port of loading"], [200, "Jebel Ali, UAE"]]),
-      ...row(136, [[48, "Port of discharge"], [200, "Shuwaikh Port, Kuwait"]]),
+      ...row(136, [[48, "Port of discharge"], [200, "Big Port of Saint Petersburg, Kuwait"]]),
       ...row(160, [[48, "Shipper"], [250, "Consignee"]]),
       ...row(174, [[48, "Gulf Lighting Factory LLC"], [250, "Al-Sanabel Foodstuff Co."]]),
       ...row(200, [[48, "Containers: MSCU1234566, MSCU7654321"]]),
@@ -237,7 +237,7 @@ describe("a document's fields and goods, read where they are printed", () => {
     const { reading: r } = await readWithRules("BL", bytes);
     expect(r).toMatchObject({
       number: { value: "GBL-JEA-KWI-0042" }, date: { value: "2026-10-14" }, vessel: { value: "GULF STAR" }, voyage: { value: "112E" },
-      pol: { value: "Jebel Ali, UAE" }, pod: { value: "Shuwaikh Port, Kuwait" }, consigneeName: { value: "Al-Sanabel Foodstuff Co." },
+      pol: { value: "Jebel Ali, UAE" }, pod: { value: "Big Port of Saint Petersburg, Kuwait" }, consigneeName: { value: "Al-Sanabel Foodstuff Co." },
       container: { value: "MSCU1234566, MSCU7654321", confidence: 0.6 },
     });
   });
@@ -787,10 +787,10 @@ describe("a document's fields and goods, read where they are printed", () => {
   });
 
   it("a sea waybill's issuer is the line in its letterhead, never the address under it", async () => {
-    // (the line's address, "Shuwaikh Port, Administration Building 2", was read as its issuer, 7 November)
+    // (the line's address, "Big Port of Saint Petersburg, Administration Building 2", was read as its issuer, 7 November)
     const bytes = await pdf([
       { x: 90, y: 40, s: "Arabian Sea Container Line", size: 14 },
-      { x: 48, y: 58, s: "AS", size: 12 }, { x: 90, y: 58, s: "Shuwaikh Port, Administration Building 2" },
+      { x: 48, y: 58, s: "AS", size: 12 }, { x: 90, y: 58, s: "Big Port of Saint Petersburg, Administration Building 2" },
       { x: 90, y: 70, s: "Kuwait" },
       { x: 48, y: 100, s: "Sea waybill", size: 16 },
       ...row(130, [[48, "Waybill no."], [250, "Shipped on board"]]),
@@ -843,7 +843,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(150, [[48, "Description"], [200, "HS code"], [290, "Quantity"], [350, "Unit price"], [420, "Amount"], [480, "Packages"]]),
       ...row(164, [[48, "Porcelain floor tiles 60 x 60"], [200, "690721000000"], [290, "3,000"], [350, "14.00"], [420, "42,000.00"], [480, "60"]]),
       ...row(176, [[48, "cm, glazed, first choice"], [290, "m2"], [480, "pallets"]]),
-      ...row(196, [[48, "Total CFR Shuwaikh Port"], [420, "42,000.00"]]),
+      ...row(196, [[48, "Total CFR Big Port of Saint Petersburg"], [420, "42,000.00"]]),
     ]);
     const { reading: r } = await readWithRules("INV", inv);
     expect(r.lines).toHaveLength(1);
@@ -856,8 +856,8 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Proforma no."], [250, "Date"], [400, "Currency"]]),
       ...row(114, [[48, "SBC-PI-26-1160"], [250, "2026-11-07"], [400, "USD"]]),
       ...row(140, [[48, "Payment"], [250, "Shipped from"], [400, "Destination"]]),
-      ...row(154, [[48, "100% advance payment by"], [250, "Shenzhen (Yantian), China"], [400, "Shuwaikh Port, Kuwait"]]),
-      ...row(166, [[48, "bank transfer before"], [250, "(CNYTN)"], [400, "(KWSWK)"]]),
+      ...row(154, [[48, "100% advance payment by"], [250, "Shenzhen (Yantian), China"], [400, "Big Port of Saint Petersburg, Kuwait"]]),
+      ...row(166, [[48, "bank transfer before"], [250, "(CNYTN)"], [400, "(RULED)"]]),
       ...row(178, [[48, "shipment"]]),
       ...row(210, [[48, "Seller / exporter"], [240, "Buyer / consignee"], [450, "Bank details"]]),
       ...row(224, [[48, "Shenzhen Brightcool Appliances"], [240, "Salmiya Home Supplies Co. W.L.L."], [450, "Bank of Shenzhen Commerce,"]]),
@@ -937,8 +937,8 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Invoice no."], [250, "Date"]]),
       ...row(114, [[48, "FWZ-INV-26-0760"], [250, "2026-10-22"]]),
       ...row(140, [[48, "Payment"], [160, "Port of loading"], [300, "Destination"]]),
-      ...row(154, [[48, "Documentary credit STB-"], [160, "Nansha, Guangzhou"], [300, "Shuwaikh Port, Kuwait"]]),
-      ...row(166, [[48, "ILC-26-0746, Sila Test"], [160, "(CNNSA)"], [300, "(KWSWK)"]]),
+      ...row(154, [[48, "Documentary credit STB-"], [160, "Nansha, Guangzhou"], [300, "Big Port of Saint Petersburg, Kuwait"]]),
+      ...row(166, [[48, "ILC-26-0746, Sila Test"], [160, "(CNNSA)"], [300, "(RULED)"]]),
     ]);
     const { reading: r } = await readWithRules("INV", bytes);
     expect(r.creditRef?.value).toBe("STB-ILC-26-0746");
@@ -1404,7 +1404,7 @@ describe("a scan, read through Sila's OCR", () => {
       [150, 45, "SHEEP"],
       [169, 45, "AL-RIMAL / KUWAIT /"], [169, 186, "1200"], [169, 219, "Livestock feed pellets, 50 kg bags (voyage"], [169, 521, "60600"],
       [181, 45, "SHEEP"], [181, 219, "feed)"],
-      [211, 48, "Shipped on board 2026-10-08 at Midia for Shuwaikh Port, Kuwait."],
+      [211, 48, "Shipped on board 2026-10-08 at Midia for Big Port of Saint Petersburg, Kuwait."],
     ]));
     expect(r).toMatchObject({ packages: { value: 5400 }, grossKg: { value: 249600 } });
   });
@@ -1426,7 +1426,7 @@ describe("a scan, read through Sila's OCR", () => {
     const r = readRows("transport", ocr([
       [40, 40, "CMR consignment note"],
       [60, 40, "Consignment note no."], [60, 174, "Date"], [60, 300, "Vehicle"], [60, 450, "Border crossing"],
-      [72, 40, "NLT-CMR-26-0377"], [72, 174, "11 Nov 2026"], [72, 300, "Truck DMM 7319 · trailer"], [72, 450, "Nuwaiseeb border (Al"],
+      [72, 40, "NLT-CMR-26-0377"], [72, 174, "11 Nov 2026"], [72, 300, "Truck DMM 7319 · trailer"], [72, 450, "Pogranichny road crossing (Al"],
       [84, 300, "DMM 7320"], [84, 450, "Khafji crossing)"],
       [110, 40, "Place of taking over"], [110, 174, "Place of delivery"], [110, 300, "Freight"],
       [122, 40, "Dammam, Saudi Arabia"], [122, 174, "Kuwait City, Kuwait"], [122, 300, "Paid by the sender"],
@@ -1559,9 +1559,9 @@ describe("a scan, read through Sila's OCR", () => {
     const r = readRows("transport", ocr([
       [30, 60, "Najd Reefer Transport Co."], [60, 60, "CMR no."], [72, 60, "NRT-CMR-26-55120"],
       [100, 60, "Place of taking over"], [112, 60, "Riyadh, Saudi Arabia (SARUH)"],
-      [140, 60, "Place of delivery"], [152, 60, "Nuwaiseeb border, Kuwait"],
+      [140, 60, "Place of delivery"], [152, 60, "Pogranichny road crossing, Kuwait"],
     ]));
-    expect(r).toMatchObject({ pol: { value: "Riyadh, Saudi Arabia (SARUH)" }, pod: { value: "Nuwaiseeb border, Kuwait" } });
+    expect(r).toMatchObject({ pol: { value: "Riyadh, Saudi Arabia (SARUH)" }, pod: { value: "Pogranichny road crossing, Kuwait" } });
   });
 
   it("a bill of lading of boxes: values under their labels, the voyage beside the vessel's label, the carrier signing for itself", () => {
@@ -1672,7 +1672,7 @@ describe("a scan, read through Sila's OCR", () => {
 describe("the document's own title (owner, 7 Nov: W5, a bill of lading uploaded as a proforma)", () => {
   const page = (...texts: string[]) => texts.map((text) => ({ text, page: 1 }));
   it("reads the title near the top of the first page, the longer name first", () => {
-    expect(titleOf(page("Arabian Sea Container Line", "Shuwaikh Port, Administration Building 2", "Bill of lading", "Port to port shipment · ORIGINAL"))).toBe("BL");
+    expect(titleOf(page("Arabian Sea Container Line", "Big Port of Saint Petersburg, Administration Building 2", "Bill of lading", "Port to port shipment · ORIGINAL"))).toBe("BL");
     expect(titleOf(page("Foshan Mingtai Ceramics Co., Ltd.", "Proforma invoice", "Proforma no. FM-PI-26-1162"))).toBe("PROFORMA");
     expect(titleOf(page("Azulejos Levante S.L.", "Commercial invoice"))).toBe("INV");
     expect(titleOf(page("شركة النور", "فاتورة مبدئية"))).toBe("PROFORMA");

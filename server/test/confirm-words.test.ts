@@ -15,7 +15,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("each confirm asks its question", () => {
   it("paid in advance: the importer is asked whether it has paid the supplier, the supplier whether the money is in", () => {
-    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
       codes: ["732393000000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as never) as string;
     const s = st.shipments.find((x) => x.id === id)!, w = advanceWords(st, s);
     const seller = st.orgs.ningbo.short, imp = st.orgs.gulf.short;

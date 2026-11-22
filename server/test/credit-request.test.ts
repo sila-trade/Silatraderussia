@@ -22,7 +22,7 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
 const open = (incoterm = "CFR Shuwaikh") => take(COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm,
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm,
   codes: ["100630000000"], share: true, broker: "mirqab", payment: "lc", billKind: "paper",
 }) as string);
 // the supplier's pro-forma in, then the importer names its bank and asks for the credit with it
@@ -42,7 +42,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true }); st =
 describe("goods that need an import permit before they ship, under a credit", () => {
   // live turkeys: PAAF's import permit, applied for with the proforma; the bank opens the credit against it
   const turkeys = () => take(COMMANDS.createShipment(st, imp, {
-    mode: "sea", country: "SA", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "FOB Dammam",
+    mode: "sea", country: "SA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Dammam",
     codes: ["010512000000"], share: true, broker: "mirqab", payment: "lc", billKind: "swb",
   }) as string);
 
@@ -137,7 +137,7 @@ describe("the request for a credit", () => {
 
   it("in bulk, calls for the weight certificate and the charter party bill's freight marking, never packages or marks (manual run 18)", () => {
     const id = take(COMMANDS.createShipment(st, imp, {
-      mode: "sea", country: "IN", post: "shuaiba", exporter: "ningbo", currency: "USD", incoterm: "FOB Kandla",
+      mode: "sea", country: "IN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "FOB Kandla",
       codes: ["100390000000"], share: true, broker: "mirqab", payment: "lc", billKind: "paper", bulk: true,
     } as never) as string);
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-B", currency: "USD", total: 684000, incoterm: "FOB Kandla" });

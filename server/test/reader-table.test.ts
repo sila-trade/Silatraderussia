@@ -39,7 +39,7 @@ describe("a consignment note listing several goods", () => {
   it("with a line of prose under the rows that reads as two cells", () => {
     const r = readRows("transport", [...CMR,
       line(536.9, 9.1, [["Sender: Al Batinah Date Factory LLC, Barka.", 48, 230], ["Consignee: Wafrah Fine Foods Co. W.L.L., Kuwait. Goods taken over in", 236, 537]]),
-      line(523.6, 9.1, [["apparent good order for carriage under the CMR Convention to Nuwaiseeb border, Kuwait. Invoice ABDF/26/1407.", 48, 531]])]);
+      line(523.6, 9.1, [["apparent good order for carriage under the CMR Convention to Pogranichny road crossing, Kuwait. Invoice ABDF/26/1407.", 48, 531]])]);
     expect([r.packages?.value, r.grossKg?.value]).toEqual([1150, 15050]);
   });
   it("a wrapped description's line is no goods row of its own", () => {

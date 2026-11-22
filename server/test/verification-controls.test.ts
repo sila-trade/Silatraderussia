@@ -16,7 +16,7 @@ const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, mariam = { org: "sila", person: "p-mariam" };
 let st: State;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const open = () => COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "shuwaikh", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+const open = () => COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
   codes: ["100630000000"], share: false, broker: "mirqab", payment: "cad", collection: "dp", billKind: "swb" }) as string;
 /** a Kuwaiti forwarder the importer adds, which then claims its account on its link: its application, to decide */
 const forwarderApplying = (email: string) => {

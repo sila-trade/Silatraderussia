@@ -65,11 +65,11 @@ describe("the checks on a file's documents", () => {
 
   it("an invoice that codes a line differently keeps the file's code, and the declared check shows the difference", () => {
     // opened from Kuwait's tariff: a fungicide; the supplier's invoice prints an insecticide's code
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "shuwaikh", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["380892900000"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["380892900000"] }) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const inv = s().checklist.find((i) => i.type === "INV")!;
     const fungicide = { desc: { en: "Fungicide, azoxystrobin 250 g/L SC", ar: "Fungicide, azoxystrobin 250 g/L SC" }, qty: 8000, unit: "l", unitPrice: 14.2, value: 113600, netKg: 8800, grossKg: 9520, packages: 400, origin: "DE" };
-    FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-1", currency: "EUR", incoterm: "CIF Shuwaikh", lines: [{ ...fungicide, hs: "380891990001" }] });
+    FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-1", currency: "EUR", incoterm: "CIF Saint Petersburg", lines: [{ ...fungicide, hs: "380891990001" }] });
     // the classification stays the file's: the supplier's paper doesn't re-classify the goods or change the approvals
     expect(s().lines[0].hs).toBe("380892900000");
     expect(s().lines[0].qty).toBe(8000);
@@ -81,9 +81,9 @@ describe("the checks on a file's documents", () => {
     expect(c.detail.en).toContain("380891");
     expect(c.detail.en).toContain("380892");
     // the same invoice on another file too: it goes back for that alone, the code staying a flag
-    const again = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "shuwaikh", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["380892900000"] }) as string;
+    const again = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["380892900000"] }) as string;
     const it2 = st.shipments.find((x) => x.id === again)!.checklist.find((i) => i.type === "INV")!;
-    FORM.submitDocument(st, supplier, again, it2.key, { name: "inv2.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-1", currency: "EUR", incoterm: "CIF Shuwaikh", lines: [{ ...fungicide, hs: "380891990001" }] });
+    FORM.submitDocument(st, supplier, again, it2.key, { name: "inv2.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-1", currency: "EUR", incoterm: "CIF Saint Petersburg", lines: [{ ...fungicide, hs: "380891990001" }] });
     const reason = st.shipments.find((x) => x.id === again)!.checklist.find((i) => i.type === "INV")!.reason!.en;
     expect(reason).toContain(id);
     expect(reason).not.toContain("380891");

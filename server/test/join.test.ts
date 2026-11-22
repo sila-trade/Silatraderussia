@@ -14,7 +14,7 @@ import { installServerEnv } from "../src/core/env";
 // Nobody joins from the link alone.
 
 const AT = "2026-11-01T09:00:00.000Z";
-const head = { org: "kgac", person: "p-fahad" }, officer = { org: "kgac", person: "p-enezi" }, other = { org: "kgac", person: "p-shuaiba" };
+const head = { org: "kgac", person: "p-fahad" }, officer = { org: "kgac", person: "p-enezi" }, other = { org: "kgac", person: "p-novorossiysk" };
 const system = { org: "sila", person: "" };
 let st: State;
 let clock = Date.parse(AT);
@@ -52,7 +52,7 @@ describe("asking to join customs from a head's link", () => {
     const ask = COMMANDS.askToJoin(st, system, link, { name: "Salem Al-Ajmi", email: "s.alajmi@customs.gov.kw", title: "Customs inspector, HQ", lang: "ar" }) as string;
     expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Salem", email: "S.ALAJMI@customs.gov.kw" }))).toBe("join_waiting");
     // every head hears of it, whatever its post; the officer who sent the link doesn't decide
-    for (const h of ["p-fahad", "p-shuaiba", "p-airport"]) expect(st.notices.some((x) => x.person === h && /Salem Al-Ajmi asks to join customs/.test(x.title.en))).toBe(true);
+    for (const h of ["p-fahad", "p-novorossiysk", "p-airport"]) expect(st.notices.some((x) => x.person === h && /Salem Al-Ajmi asks to join customs/.test(x.title.en))).toBe(true);
     expect(st.notices.find((x) => x.person === "p-fahad" && /asks to join/.test(x.title.en))?.body.en).toMatch(/from Abdullah Al-Enezi's link/);
     expect(joinAsksFor(st, head).map((x) => x.id)).toEqual([ask]);
     expect(joinAsksFor(st, other).map((x) => x.id)).toEqual([ask]);
@@ -64,7 +64,7 @@ describe("asking to join customs from a head's link", () => {
     expect(st.people[p].post).toBeUndefined();
     expect(st.people[p].admin).toBeUndefined();
     expect(st.people[p].invited).toBeTruthy();
-    expect(joins().asks[0].decided).toMatchObject({ ok: true, by: "p-shuaiba", person: p });
+    expect(joins().asks[0].decided).toMatchObject({ ok: true, by: "p-novorossiysk", person: p });
     // decided once
     expect(refusal(() => COMMANDS.decideJoin(st, head, ask, false))).toBe("not_head");
     // at no post, any head may remove them; an officer may not
