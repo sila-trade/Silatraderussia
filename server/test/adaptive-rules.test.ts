@@ -9,7 +9,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The verification plan's stage 2: the documents a file asks as the documents say more,
 // case by case, where one rule meets another: the credit's own calls, the importer's own ask, the origin or the
-// carriage changed after the invoice. Each expectation is written from its source first: Customs Instruction 43/2024
+// carriage changed after the invoice. Each expectation is written from its source first: ТК ЕАЭС ст. 29, Решение Совета
+// ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257
 // (the invoice stands for the certificate of origin and the packing list), UCP 600 Art. 14 (the documents a credit
 // calls for are presented), the importer's request (what a party asks stays until it withdraws it).
 
@@ -134,7 +135,7 @@ describe("the origin or the carriage changed after the invoice", () => {
   });
 });
 
-describe("the checks where the invoice stands for the packing list (Customs Instruction 43/2024)", () => {
+describe("the checks where the invoice stands for the packing list (графы 31, 35 и 38 ДТ, Решение КТС № 257)", () => {
   const bill = (id: string, packages: number, grossKg: number) => {
     const it = file(id).checklist.find((i) => i.type === "BL" && !i.question)!;
     FORM.submitDocument(st, as(it.owner), id, it.key, pdf("bl"), "link", undefined, { number: "COSU1234567", consignee: "gorizont", packages, grossKg, pol: "Ningbo", pod: "Saint Petersburg" } as Entered);

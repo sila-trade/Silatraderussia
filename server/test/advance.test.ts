@@ -76,8 +76,8 @@ describe("advance payment, in the order practice runs it", () => {
     expect(asked(id, "ningbo").sort()).toEqual(["PROFORMA"]);
     expect(advancePending(s)).toBe(true);
     expect(heldBack(st, s, item(id, "INV"))).toBe(true);
-    // (no certificate of origin and no packing list as the file opens: the commercial invoice decides both, Customs
-    // Instruction 43/2024; the owner, 31 October)
+    // (no certificate of origin and no packing list as the file opens: the commercial invoice decides both, ТК ЕАЭС
+    // ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257; the owner, 31 October)
     expect(s.checklist.some((i) => i.type === "COO" || i.type === "PL")).toBe(false);
     expect(heldBack(st, s, item(id, "PROFORMA"))).toBe(false);
     expect(isActionable(item(id, "SETTLE"), s, now)).toBe(false);

@@ -36,7 +36,8 @@ beforeEach(() => { setEnv({ agencies: true, afterFiling: true }); });
 /** A file whose goods have shipped: the invoice, the packing list and the bill of lading in, sent as they come. */
 function sentIn(codes: string[]) {
   const id = take(COMMANDS.createShipment(st, imp, { ...BASE, codes }) as string);
-  // (the invoice first: it gives no packages or weights, so the packing list is asked after it, Customs Instruction 43/2024)
+  // (the invoice first: it gives no packages or weights, so the packing list is asked after it, графы 31, 35 и 38 ДТ,
+  // Решение КТС № 257)
   for (const t of ["INV", "PL", "BL"]) {
     const it = file(id).checklist.find((i) => i.type === t)!;
     const by = it.owner === supplier.org ? supplier : { org: it.owner, person: Object.values(st.people).find((p) => p.org === it.owner && !p.left)!.id };

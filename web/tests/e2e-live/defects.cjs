@@ -1,8 +1,9 @@
 // A shipment going wrong, and put right, from an empty database, each party on its own screens (docs/build/DEFECTS.md):
 // the supplier's invoice states another Incoterms rule than the file's, and Sila's check sends it back (the correction
 // typed as people do, "CIF Saint Petersburg" in the place); its packing list disagrees with the invoice on the packages, and both
-// are flagged until it sends one that agrees; the importer asks for a certificate of origin the goods don't need (Customs
-// Instruction 43/2024), and the broker sends it back with its reason; on a second file the supplier
+// are flagged until it sends one that agrees; the importer asks for a certificate of origin the goods don't need (ТК
+// ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257), and the broker sends it back
+// with its reason; on a second file the supplier
 // declines the order, and the importer names another. Every window where it goes wrong and where it is put right is kept
 // in English on a laptop and in Russian on a phone (out/defects-*.png), to be read.
 // BASE=http://localhost:8080 node tests/e2e-live/defects.cjs
@@ -75,7 +76,7 @@ let t;
   };
   if (await openOnLink(sp, link, "Commercial invoice")) {
     await invoice("XL-CI-26-0918", "FOB", "Xiamen", false);
-    // (the form says what a line without its origin asks for: Customs Instruction 43/2024)
+    // (the form says what a line without its origin asks for: ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23)
     { const said = await sp.locator("[role=dialog]").innerText();
       ok(/Certificate of origin · Needed, unless every line above gives its origin/.test(said) && /Packing list · Needed, unless every line above gives its packages, net weight and gross weight/.test(said),
         "the invoice form says a certificate of origin and a packing list will be needed, and what would make each unnecessary"); }
@@ -125,7 +126,8 @@ let t;
   await shot("put-right-importer", col, `${B}/trade/shipment/?id=${leds}`, colAr);
 
   // ---- 3. the importer asks the supplier for a certificate of origin of its own (the panels from China need none, the
-  // invoice giving each line's origin, Customs Instruction 43/2024): it is between the two of them, and the broker
+  // invoice giving each line's origin, ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС
+  // № 257): it is between the two of them, and the broker
   // neither sees it nor is sent it (owner, 1 November); then the broker sends the packing list back, with its reason
   ok(!item(st, leds, "COO"), "the file asks no certificate of origin of goods from China");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${leds}`); await col.waitForTimeout(1800);

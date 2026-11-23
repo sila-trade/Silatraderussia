@@ -62,7 +62,7 @@ beforeAll(async () => {
   // the LED file reaches the post: the supplier's invoice and packing list in, the invoice sent to customs
   const supplier = { kind: "link" as const, requestId: "REQ-0412", shipment: "SF-26-0412", actor: { org: "ningbo", person: "p-chen" } };
   // (customs gets the file with the commercial set: the packing list as well, sent first, as the invoice giving each line's
-  // packages and weights would stand for one still to send, Customs Instruction 43/2024)
+  // packages and weights would stand for one still to send, графы 31, 35 и 38 ДТ, Решение КТС № 257)
   const pl = (await dbState(pool)).shipments.find((s) => s.id === "SF-26-0412")!.checklist.find((i) => i.type === "PL")!.key;
   await execute(pool, supplier, "submitDocument", ["SF-26-0412", pl, { name: "packing.pdf", size: 60_000 }, null, null, { number: "NB-PL-26-0091", date: "2026-10-01T06:00:00.000Z", packages: 200, grossKg: 2720, netKg: 2400, lines: [{ desc: { en: "LED panel fittings" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 2400, grossKg: 2720, packages: 200, origin: "" }] }], "ref-pl");
   await execute(pool, supplier, "submitDocument", ["SF-26-0412", "INV", { name: "invoice.pdf", size: 120_000 }, null, null, {

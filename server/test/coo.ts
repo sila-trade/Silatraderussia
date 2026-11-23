@@ -4,7 +4,8 @@ import type { State } from "@core/types";
 
 /**
  * A certificate of origin the file's rules ask of its supplier. Goods from outside the EAEU and the Arab states need none
- * under Customs Instruction 43/2024, and one a party asks for is its own, which the checks, the release and the
+ * under ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23, and one a party asks for is its own, which the checks, the
+ * release and the
  * declaration never read (engine.ts isAsk): a test that sends one asks it as the rules do for a named producer's
  * anti-dumping rate (O-COO), on the supplier's open request.
  */

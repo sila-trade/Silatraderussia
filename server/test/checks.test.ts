@@ -15,7 +15,8 @@ import { rulesCoo } from "./coo";
 // The checks on a file's documents, as the real product runs them: each document holds only what its own sender
 // stated, each check passes when the documents agree and fails on the one that doesn't, and sending one document never
 // changes another. (The packing list goes in before the invoice: an invoice giving each line's packages and weights
-// stands for one still to send, Customs Instruction 43/2024; and the certificate of origin, which goods from China need
+// stands for one still to send, ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257;
+// and the certificate of origin, which goods from China need
 // only where someone asks for one, is asked for by the importer.)
 
 const AT = "2026-10-01T09:00:00.000Z";
@@ -35,7 +36,8 @@ const GOODS = [
 ];
 const line = (g: (typeof GOODS)[number], over: object = {}) => ({ desc: { en: g.desc }, hs: g.hs, qty: g.qty, unit: g.unit, unitPrice: g.unitPrice,
   value: Math.round(g.qty * g.unitPrice * 100) / 100, netKg: g.netKg, grossKg: g.grossKg, packages: g.packages, origin: "CN", ...over }) as NonNullable<Entered["lines"]>[number];
-// (the invoice states the goods' origin, certified by the exporter: Customs Instruction 43/2024)
+// (the invoice states the goods' origin, certified by the exporter: ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23;
+// графы 31, 35 и 38 ДТ, Решение КТС № 257)
 const INV: Entered = { number: "NB-INV-26-0091", currency: "USD", incoterm: "CFR Saint Petersburg", lines: GOODS.map((g) => line(g)) };
 const PL: Entered = { number: "NB-PL-26-0091", lines: GOODS.map((g) => line(g, { qty: 0, unitPrice: 0, value: 0 })) };
 const COO: Entered = { number: "CCPIT-NB-26-44120", issuedIn: "CN", issuingBody: "CCPIT Ningbo", lines: GOODS.map((g) => line(g, { hs: g.hs.slice(0, 6), qty: 0, unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0 })) };

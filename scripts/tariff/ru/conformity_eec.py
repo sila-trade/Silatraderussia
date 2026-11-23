@@ -1,0 +1,386 @@
+"""The goods whose customs declaration is filed with a document of conformity to the EAEU's technical regulations, read
+from the official lists: for each technical regulation, the Commission's decision that approves "the list of products
+… in respect of which the filing of a customs declaration is accompanied by a document of conformity" (Решения Коллегии
+ЕЭК, in the form Рекомендация Коллегии ЕЭК от 15.01.2013 № 1 sets), or the later one that replaced it ("the list of
+products subject to mandatory conformity assessment … in respect of which, when placed under customs procedures,
+conformity is confirmed"), with the decisions that amended it. Every text is the act's official file on the EAEU's legal
+portal (docs.eaeunion.org): its tables are read as the file lays them out (Word, or a PDF's columns by position).
+
+    python3 -I scripts/tariff/ru/conformity_eec.py <out.json> [<cache directory>]
+
+Each list's rows give their ТН ВЭД codes (a code the list writes "из …" is part of it) and the document (сертификат
+соответствия, декларация о соответствии, or either: the declaration is the least the regulation asks; a state
+registration certificate, "sgr"; a mineral fertiliser's registration certificate; oil's passport). A row with no
+document of its own takes the one its group's row names. The result is groups {codes, part, doc, regs, act}, which
+ru_marks.py marks the tariff's lines with.
+
+LISTS names each regulation's list in force and the acts amending it; to bring it up to date, search the portal for
+"сопровождается представлением документа об оценке соответствия" and "в отношении которой при помещении под таможенные
+процедуры", and add what is new."""
+import io, json, os, re, sys, zipfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../law"))
+import official  # noqa: E402
+
+CODE = re.compile(r"(?:(из)\s+)?(?<![\d/.])(\d{4}(?:\s\d{2}(?:\s\d{3}(?:\s\d)?)?)?|\d{2})(?![\d/])")
+
+
+def docx_tables(raw):
+    """A Word file's tables, each [[(first grid column, last + 1, text), …] per row]: a cell placed by the grid columns it
+    spans, so a row with an indent cell lines up with the header; a vertically merged cell read in every row it spans."""
+    import docx
+    from docx.oxml.ns import qn
+    d = docx.Document(io.BytesIO(raw))
+    out = []
+    for t in d.tables:
+        rows = []
+        for tr in t._tbl.tr_lst:
+            pr = tr.trPr
+            before = pr.find(qn("w:gridBefore")) if pr is not None else None
+            col, cells = int(before.get(qn("w:val"))) if before is not None else 0, []
+            for tc in tr.tc_lst:
+                span = tc.grid_span
+                # (a line break or a tab inside a paragraph parts two codes: "8701 20 101 0<br/>8701 20 901 0")
+                text = "\n".join("".join((e.text or "") if e.tag == qn("w:t") else "\n" if e.tag in (qn("w:br"), qn("w:cr")) else " "
+                                          for e in p.iter(qn("w:t"), qn("w:br"), qn("w:cr"), qn("w:tab"))) for p in tc.iter(qn("w:p"))).strip()
+                if tc.vMerge == "continue" and rows:
+                    text = next((x for a, b, x in rows[-1] if a == col), text)
+                cells.append((col, col + span, text))
+                col += span
+            rows.append(cells)
+        out.append(rows)
+    return out
+
+
+def doc_tables(raw):
+    """An old-format Word file, converted to .docx by LibreOffice."""
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        src = os.path.join(d, "act.doc")
+        open(src, "wb").write(raw)
+        subprocess.run(["soffice", "--headless", "--convert-to", "docx", "--outdir", d, src], capture_output=True, timeout=600, check=True)
+        out = os.path.join(d, "act.docx")
+        return docx_tables(open(out, "rb").read()) if os.path.exists(out) else []
+
+
+class Loose(list):
+    """A table read by the words' positions: its rows are the page's lines."""
+
+
+def pdf_tables(raw):
+    """A PDF's tables. A ruled table is read cell by cell (pdfplumber); where only the header is ruled, each word goes to
+    the column it stands under, by the header's cells, and each line of the page is a row (rows are joined into items
+    later, by their numbers). Each row is [(column, column + 1, text)]."""
+    import pdfplumber
+    out, cols, loose = [], None, []
+    with pdfplumber.open(io.BytesIO(raw)) as pdf:
+        for pg in pdf.pages:
+            top, ruled = 0, False
+            for t in pg.find_tables():
+                rows = t.extract()
+                text = " ".join(c or "" for r in rows[:4] for c in r)
+                if not re.search(r"Код|Наименование|ТН ВЭД", text):
+                    continue
+                if len(rows) >= 3:
+                    out.append([[(i, i + 1, (c or "").strip()) for i, c in enumerate(r)] for r in rows])
+                    ruled = True
+                else:
+                    head = [c for c in t.rows[0].cells if c]
+                    cols = [(c[0], c[2]) for c in head]
+                    top = max(top, t.bbox[3])
+            if ruled or not cols:
+                continue
+            words = [w for w in pg.extract_words(keep_blank_chars=False) if w["top"] > top + 1]
+            lines = {}
+            for w in words:
+                lines.setdefault(round(w["top"] / 3), []).append(w)
+            for key in sorted(lines):
+                cells = [""] * len(cols)
+                for w in sorted(lines[key], key=lambda w: w["x0"]):
+                    x = (w["x0"] + w["x1"]) / 2
+                    i = min(range(len(cols)), key=lambda i: 0 if cols[i][0] <= x <= cols[i][1] else min(abs(x - cols[i][0]), abs(x - cols[i][1])))
+                    cells[i] = (cells[i] + " " + w["text"]).strip()
+                loose.append([(i, i + 1, c) for i, c in enumerate(cells)])
+    if loose:
+        head = [(i, i + 1, t) for i, t in enumerate(["Наименование", "Код ТН ВЭД", "Документ", "Примечание"][:len(cols)])]
+        out.append(Loose([head] + loose))
+    return out
+
+
+def tables(page, cache):
+    """The act's tables, from its files on the portal in the page's order: the Word files where it has them, else its PDFs."""
+    _, files = official.eaeu_files(page, cache)
+    words = [f for f in files if f.lower().endswith((".docx", ".doc", ".zip"))]
+    out = []
+    for f in (words or [f for f in files if f.lower().endswith(".pdf")]):
+        raw = official._get(official.EAEU + f, cache)
+        ext = f.rsplit(".", 1)[-1].lower()
+        if ext == "zip":
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                for name in sorted(n for n in z.namelist() if n.lower().endswith((".docx", ".doc"))):
+                    out += docx_tables(z.read(name)) if name.lower().endswith(".docx") else doc_tables(z.read(name))
+        elif ext == "docx":
+            out += docx_tables(raw)
+        elif ext == "doc":
+            out += doc_tables(raw)
+        elif ext == "pdf":
+            out += pdf_tables(raw)
+    return out
+
+
+def doc_of(text):
+    t = text.lower()
+    # ("сертификат соответствия", "декларация о соответствии"; the 2012 lists write the form: "Сертификация", "Декларирование")
+    cert, decl = "сертифик" in t, bool(re.search(r"декларац|декларир", t))
+    if not cert and not decl:
+        # (a state registration certificate: Rospotrebnadzor's, the requirement of state registration; a mineral
+        # fertiliser's registration certificate, ТР ЕАЭС 039/2016; oil's passport, ТР ЕАЭС 045/2017)
+        if re.search(r"свидетельств\w* о государственной\s+регистрации", t):
+            return "sgr"
+        if re.search(r"свидетельств\w* о регистрации", t):
+            return "registration"
+        if re.search(r"\bпаспорт", t):
+            return "passport"
+    return "either" if cert and decl else "certificate" if cert else "declaration" if decl else None
+
+
+def codes_of(text):
+    """The codes in a cell: [(code, part)], "из" marking a code the row covers only in part."""
+    out = []
+    # (a PDF's text may set a code's first digit apart, "из 8 428 10": no code of ТН ВЭД starts with one digit)
+    # (or its heading in two halves, "из 84 28 90 900 0")
+    text = re.sub(r"(?<![\d/.])(\d) (\d{3})(?=\s|$)", r"\1\2", text.replace("\xa0", " "))
+    text = re.sub(r"(?<![\d/.])(\d{2}) (\d{2})(?= \d{2} \d{3}\b)", r"\1\2", text)
+    alone = re.fullmatch(r"\s*(из\s+)?\d{2}\s*", text)
+    for m in CODE.finditer(text):
+        c = m.group(2).replace(" ", "")
+        # (a chapter alone is a code only as "из 39" or a cell of its own: else it is a broken code's piece)
+        if len(c) == 2 and not (m.group(1) or alone):
+            continue
+        if len(c) in (2, 4, 6, 8, 9, 10):
+            out.append((c, bool(m.group(1))))
+    return out
+
+
+def groups(tbls, reg, act):
+    """The rows of a list's tables as groups {code, part, doc, regs, act, pos}: a table's header found across up to three
+    rows (a header cell may span two); a row with no document of its own takes the one its item's row names, across a
+    page's break."""
+    out, doc, pos = [], None, None
+    for rows in tbls:
+        head = next((i for i, r in enumerate(rows[:8]) if any(re.search(r"Код|ТН\s*ВЭД", c[2]) for c in r)), None)
+        if head is None:
+            continue
+        # (the header's second row, where it has one: no code in it, no item's number)
+        nxt = rows[head + 1] if head + 1 < len(rows) else []
+        extra = not isinstance(rows, Loose) and nxt and not codes_of(" ".join(c[2] for c in nxt)) and not re.match(r"^\s*\d{1,3}\.", " ".join(c[2] for c in nxt))
+        band = [c for r in rows[max(0, head - 1):head + 1] + ([nxt] if extra else []) for c in r if c[2]]
+        cc = next((c for c in band if re.search(r"ТН\s*ВЭД|Код", c[2])), None)
+        dc = next((c for c in band if re.search(r"[Дд]окумент|[Фф]орм[аы]", c[2]) and not (c[0] < cc[1] and c[1] > cc[0])), None)
+        if cc is None or dc is None:
+            continue
+        under = lambda r, h: " ".join(x for a, b, x in r if a < h[1] and b > h[0] and x)
+        first = lambda r: next((x for a, b, x in r if x and b <= cc[0]), "")
+        body = rows[head + 2 if extra else head + 1:]
+        if isinstance(rows, Loose):
+            # (lines of a page: each code takes the document written nearest to it, within its item, a line or two away)
+            events = [(i, doc_of(under(r, dc))) for i, r in enumerate(body) if doc_of(under(r, dc))]
+            item = None
+            for i, r in enumerate(body):
+                m = re.match(r"^(\d{1,3})\.(?!\d)", first(r).strip())
+                if m:
+                    item = int(m.group(1))
+                for c, part in codes_of(under(r, cc)):
+                    near = min(events, key=lambda e: (abs(e[0] - i), e[0] > i), default=None)
+                    if near:
+                        out.append({"code": c, "part": part, "doc": near[1], "regs": [reg], "act": act, "pos": item})
+            continue
+        for r in body:
+            if re.fullmatch(r"[\d\s]*", " ".join(x for _, _, x in r)):
+                continue
+            m = re.match(r"^(\d{1,3})\.(?!\d)", first(r).strip())
+            if m:
+                pos, doc = int(m.group(1)), None
+            d = doc_of(under(r, dc))
+            if d:
+                doc = d
+            for c, part in codes_of(under(r, cc)):
+                if doc:
+                    out.append({"code": c, "part": part, "doc": doc, "regs": [reg], "act": act, "pos": pos})
+    return out
+
+
+# Each technical regulation's list in force, by the decision that approved it, and the decisions that amended it since,
+# in the order adopted (Решения Коллегии ЕЭК; docs.eaeunion.org pages)
+LISTS = [
+    ("001/2011", ("/documents/429/8084/", "Решение Коллегии ЕЭК от 06.05.2024 № 46"), []),
+    ("002/2011", ("/documents/429/8086/", "Решение Коллегии ЕЭК от 06.05.2024 № 48"), []),
+    ("003/2011", ("/documents/429/8085/", "Решение Коллегии ЕЭК от 06.05.2024 № 47"), []),
+    ("004/2011", ("/documents/251/9458/", "Решение Коллегии ЕЭК от 24.04.2013 № 91"), []),
+    ("005/2011", ("/documents/251/1146/", "Решение Коллегии ЕЭК от 19.03.2013 № 47"), [("/documents/254/8762/", "Решение Коллегии ЕЭК от 06.03.2014 № 35")]),
+    ("007/2011", ("/documents/251/9400/", "Решение Коллегии ЕЭК от 05.03.2013 № 28"), []),
+    ("008/2011", ("/documents/446/10145/", "Решение Коллегии ЕЭК от 26.08.2025 № 76"), []),
+    ("009/2011", ("/documents/251/1083/", "Решение Коллегии ЕЭК от 31.01.2013 № 12"), [("/documents/254/8668/", "Решение Коллегии ЕЭК от 25.08.2014 № 145")]),
+    ("010/2011", ("/documents/253/3433/", "Решение Коллегии ЕЭК от 16.01.2018 № 6"), [("/documents/379/6235/", "Решение Коллегии ЕЭК от 23.11.2021 № 151")]),
+    ("011/2011", ("/documents/251/9473/", "Решение Коллегии ЕЭК от 19.03.2013 № 44"), []),
+    ("013/2011", ("/documents/277/1170/", "Решение Коллегии ЕЭК от 25.12.2012 № 298"), []),
+    ("015/2011", ("/documents/254/298/", "Решение Коллегии ЕЭК от 11.02.2014 № 20"), []),
+    ("016/2011", ("/documents/251/1154/", "Решение Коллегии ЕЭК от 24.04.2013 № 92"), []),
+    ("017/2011", ("/documents/251/195/", "Решение Коллегии ЕЭК от 15.10.2013 № 228"), []),
+    ("018/2011", ("/documents/292/1711/", "Решение Коллегии ЕЭК от 14.07.2015 № 77"), []),
+    ("019/2011", ("/documents/277/1185/", "Решение Коллегии ЕЭК от 13.06.2012 № 79"), [("/documents/379/6304/", "Решение Коллегии ЕЭК от 21.12.2021 № 177")]),
+    ("020/2011", ("/documents/254/8504/", "Решение Коллегии ЕЭК от 16.01.2014 № 2"), []),
+    ("023/2011", ("/documents/254/8561/", "Решение Коллегии ЕЭК от 26.05.2014 № 76"), []),
+    ("024/2011", ("/documents/429/8050/", "Решение Коллегии ЕЭК от 16.04.2024 № 39"), []),
+    ("025/2012", ("/documents/254/207/", "Решение Коллегии ЕЭК от 18.03.2014 № 44"), []),
+    ("027/2012", ("/documents/253/3911/", "Решение Коллегии ЕЭК от 16.10.2018 № 166"), []),
+    ("028/2012", ("/documents/254/8634/", "Решение Коллегии ЕЭК от 13.05.2014 № 70"), []),
+    ("029/2012", ("/documents/335/4722/", "Решение Коллегии ЕЭК от 08.10.2019 № 172"), [("/documents/379/6292/", "Решение Коллегии ЕЭК от 14.12.2021 № 175")]),
+    ("030/2012", ("/documents/254/315/", "Решение Коллегии ЕЭК от 06.03.2014 № 37"), []),
+    ("031/2012", ("/documents/414/7635/", "Решение Коллегии ЕЭК от 05.09.2023 № 136"), []),
+    ("032/2013", ("/documents/335/4165/", "Решение Коллегии ЕЭК от 22.01.2019 № 12"), [("/documents/379/6271/", "Решение Коллегии ЕЭК от 29.11.2021 № 165"),
+                                                                                    ("/documents/399/6457/", "Решение Коллегии ЕЭК от 01.03.2022 № 34")]),
+    ("033/2013", ("/documents/414/7821/", "Решение Коллегии ЕЭК от 05.12.2023 № 170"), []),
+    ("034/2013", ("/documents/399/6969/", "Решение Коллегии ЕЭК от 04.10.2022 № 140"), []),
+    ("035/2014", ("/documents/305/2322/", "Решение Коллегии ЕЭК от 07.06.2016 № 66"), []),
+    ("036/2016", ("/documents/399/6724/", "Решение Коллегии ЕЭК от 14.06.2022 № 91"), []),
+    ("037/2016", ("/documents/253/3910/", "Решение Коллегии ЕЭК от 16.10.2018 № 167"), [("/documents/379/6309/", "Решение Коллегии ЕЭК от 21.12.2021 № 180")]),
+    ("038/2016", ("/documents/335/4126/", "Решение Коллегии ЕЭК от 15.01.2019 № 3"), []),
+    ("039/2016", ("/documents/253/3830/", "Решение Коллегии ЕЭК от 21.08.2018 № 133"), []),
+    ("040/2016", ("/documents/414/7404/", "Решение Коллегии ЕЭК от 11.05.2023 № 58"), []),
+    ("042/2016", ("/documents/253/3706/", "Решение Коллегии ЕЭК от 29.05.2018 № 91"), []),
+    ("043/2017", ("/documents/335/4720/", "Решение Коллегии ЕЭК от 08.10.2019 № 170"), [("/documents/379/6340/", "Решение Коллегии ЕЭК от 28.12.2021 № 190")]),
+    ("044/2017", ("/documents/253/3638/", "Решение Коллегии ЕЭК от 10.05.2018 № 75"), []),
+    ("045/2017", ("/documents/335/4487/", "Решение Коллегии ЕЭК от 18.06.2019 № 101"), []),
+    ("046/2018", ("/documents/399/6357/", "Решение Коллегии ЕЭК от 11.01.2022 № 6"), []),
+    ("048/2019", ("/documents/399/6419/", "Решение Коллегии ЕЭК от 08.02.2022 № 23"), []),
+    ("050/2021", ("/documents/429/8014/", "Решение Коллегии ЕЭК от 26.03.2024 № 29"), []),
+    ("051/2021", ("/documents/429/9770/", "Решение Коллегии ЕЭК от 23.12.2024 № 146"), []),
+    ("052/2021", ("/documents/429/8083/", "Решение Коллегии ЕЭК от 06.05.2024 № 45"), []),
+]
+
+
+def amend(gs, lines, reg, act, warn):
+    """Applies an act amending a list, as it reads: in item N (or wherever the code stands), codes replaced ("слова «из X»
+    заменить словами «из Y»", "код «X» заменить кодом «Y»"), added ("в графе 2 дополнить кодом «X»"), struck ("слова «X»
+    исключить"), a document changed ("в графе 3 слова «…» заменить словами «…»"), items added ("Дополнить пунктами …
+    следующего содержания: «N. | … | codes | document | …»")."""
+    text = re.sub(r"\s+", " ", " ".join(lines))
+    text = text[:text.find("_____")] if "ИЗМЕНЕНИЯ," in text[:400] and "_____" in text else text
+    cut = lambda c: [x for x, _ in codes_of(c)]
+    item = lambda t: (lambda m: int(m.group(1)) if m else None)(re.search(r"(?:^|\s)(?:[Вв] )?(?:[Пп]ункт(?:е|ах)?|[Пп]озици(?:и|ях|я)) (\d{1,3})\b", t))
+    clauses = []
+    for top in re.split(r"\s(?=\d{1,2}\. (?:В |Пункт|Позици|Дополнить|Наименование|Примечани|Внести))", text):
+        parts = re.split(r"\s(?=[а-я]\) )", top)
+        head = item(parts[0])
+        clauses += [(item(x) or head, x) for x in parts]
+    # (only text of codes is a code added: "дополнить словами «(ТР ТС 019/2011)»" names the list)
+    coded = lambda q: bool(codes_of(q)) and len(re.sub(r"(из\s+)?\d[\d\s]*|[,;]|ТН ВЭД (ЕАЭС|ТС)", "", q).strip()) < 3
+    for pos, clause in clauses:
+        scope = lambda g: g["regs"] == [reg] and (pos is None or g.get("pos") == pos)
+        for old, new in re.findall(r"(?:слова|коды?) «([^»]+)»(?: ТН ВЭД (?:ЕАЭС|ТС))? заменить (?:словами|код(?:ом|ами)) «([^»]+)»", clause):
+            olds, news = codes_of(old), codes_of(new)
+            if not olds:
+                continue
+            hit = [g for g in gs if scope(g) and g["code"] in [c for c, _ in olds]]
+            if not hit:
+                warn.append(f"{act}: «{old}» not in the list" + (f" (item {pos})" if pos else ""))
+                continue
+            for h in {(g["pos"], g["doc"]) for g in hit}:
+                gs[:] = [g for g in gs if not (scope(g) and g["code"] in [c for c, _ in olds] and (g["pos"], g["doc"]) == h)]
+                gs += [{"code": c, "part": part, "doc": h[1], "regs": [reg], "act": act, "pos": h[0]} for c, part in news]
+        for m2 in re.finditer(r"(?:в графе 2 )?дополнить(?: в графе 2)? (?:кодом|кодами|словами) «([^»]+)»", clause):
+            if not coded(m2.group(1)):
+                continue
+            if pos is None:
+                warn.append(f"{act}: codes «{m2.group(1)}» added, but to which item not read"); continue
+            docs = {g["doc"] for g in gs if scope(g)}
+            if not docs:
+                warn.append(f"{act}: item {pos} not in the list"); continue
+            gs += [{"code": c, "part": part, "doc": sorted(docs)[0], "regs": [reg], "act": act, "pos": pos} for c, part in codes_of(m2.group(1))]
+        for m2 in re.finditer(r"(?:в графе 2 )?(?:слова|коды?) ((?:«[^»]+»(?:,| и)? ?)+)(?:ТН ВЭД (?:ЕАЭС|ТС) )?исключить", clause):
+            drop = [c for q in re.findall(r"«([^»]+)»", m2.group(1)) for c in cut(q)]
+            gs[:] = [g for g in gs if not (scope(g) and g["code"] in drop)]
+        for a, b in re.findall(r"в графе 3 слова «([^»]+)» заменить словами «([^»]+)»", clause):
+            for g in gs:
+                if scope(g) and pos is not None and doc_of(a) == g["doc"]:
+                    g["doc"] = doc_of(b) or g["doc"]
+        for m2 in re.finditer(r"[Дд]ополнить (?:пункт(?:ом|ами)|позици(?:ей|ями))[^«]*?следующего содержания: «(.+?)»\s*(?:[;.]|$)", clause):
+            for row in re.split(r"(?=\b\d{1,3}\. \|)", m2.group(1)):
+                cells = [c.strip() for c in row.split("|")]
+                n = re.match(r"(\d{1,3})\.", cells[0])
+                code_cells = [c for c in cells if codes_of(c) and len(re.sub(r"(из\s+)?\d[\d\s]*", "", c).strip()) < 3]
+                doc = next((doc_of(c) for c in cells if doc_of(c)), None)
+                if code_cells and doc:
+                    gs += [{"code": c, "part": part, "doc": doc, "regs": [reg], "act": act, "pos": int(n.group(1)) if n else None}
+                           for cell in code_cells for c, part in codes_of(cell)]
+    return gs
+
+
+def text_groups(lines, reg, act):
+    """A list whose items the file sets as paragraphs under its table's header (no rows of their own): from the header's
+    column numbers ("1 | 2 | 3 | 4") to its notes, each code takes the document written nearest to it."""
+    start = next((i for i, l in enumerate(lines) if re.fullmatch(r"1 \| 2 \| 3( \| 4)?", l.strip())), None)
+    if start is None:
+        return []
+    body = []
+    for l in lines[start + 1:]:
+        if re.match(r"^(Примечани|ЕВРАЗИЙСКАЯ|_{3,})", l.strip()):
+            break
+        body.append(l)
+    events = [(i, doc_of(l)) for i, l in enumerate(body) if doc_of(l)]
+    out = []
+    for i, l in enumerate(body):
+        for c, part in codes_of(l):
+            near = min(events, key=lambda e: (abs(e[0] - i), e[0] > i), default=None)
+            if near:
+                out.append({"code": c, "part": part, "doc": near[1], "regs": [reg], "act": act, "pos": None})
+    # (one code named for two kinds of the goods, a certificate for one and a declaration for the other, as the
+    # attractions' list does by risk class: both stand)
+    for i, l in enumerate(body):
+        if doc_of(l) and not codes_of(l) and out:
+            for c in {g["code"] for g in out}:
+                if not any(g["code"] == c and g["doc"] == doc_of(l) for g in out):
+                    out.append({"code": c, "part": False, "doc": doc_of(l), "regs": [reg], "act": act, "pos": None})
+    return out
+
+
+def amendment_lines(page, cache):
+    """An amending act's text: its annex of changes from the Word file where the portal has one (a PDF's digits may be
+    set apart wrongly, and the same changes would be read twice), else every file's text."""
+    _, files = official.eaeu_files(page, cache)
+    words = [f for f in files if f.lower().endswith((".docx", ".zip"))]
+    if not words:
+        return official.eaeu_text(page, cache)[0]
+    out = []
+    for f in words:
+        raw = official._get(official.EAEU + f, cache)
+        out += official.zip_lines(raw) if f.lower().endswith(".zip") else official.docx_lines(raw)
+    return out
+
+
+def read(cache=None):
+    """Every list in force: its groups, and what could not be applied."""
+    gs, warn, acts = [], [], []
+    for reg, (page, name), amendments in LISTS:
+        mine = groups(tables(page, cache), reg, name) or text_groups(official.eaeu_text(page, cache)[0], reg, name)
+        if not mine:
+            warn.append(f"ТР {reg}: no rows read from {name}")
+        for apage, aname in amendments:
+            mine = amend(mine, amendment_lines(apage, cache), reg, aname, warn)
+        gs += mine
+        acts.append({"reg": reg, "act": name, "amendedBy": [n for _, n in amendments], "rows": len(mine)})
+        print(f"  ТР {reg}: {len(mine)} codes", file=sys.stderr, flush=True)
+    return gs, warn, acts
+
+
+if __name__ == "__main__":
+    out = sys.argv[1]
+    cache = sys.argv[2] if len(sys.argv) > 2 else None
+    gs, warn, acts = read(cache)
+    json.dump({"groups": gs, "acts": acts}, open(out, "w", encoding="utf-8"), ensure_ascii=False)
+    for a in acts:
+        print(f"  ТР {a['reg']}: {a['rows']:4d} codes · {a['act']}" + (f" (изм. {', '.join(a['amendedBy'])})" if a["amendedBy"] else ""))
+    for w in warn:
+        print("  !", w)
+    print(len(gs), "codes from", len(acts), "lists")

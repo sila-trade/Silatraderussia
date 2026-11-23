@@ -4,6 +4,9 @@
   of legal information (pravo.gov.ru), its service of the acts' texts with their amendments (actual.pravo.gov.ru), in
   the wording in force; its data service listens on port 8000. Where HTTPS_PROXY is set (a machine outside Russia, whose
   egress goes through a proxy), it is reached through that proxy as a tunnel; in Russia, directly.
+- Russia's acts the data service doesn't carry (a ministry's order registered by the Ministry of Justice, an
+  international treaty in force for Russia): the official internet portal of legal information's publication service
+  (publication.pravo.gov.ru), the act's file as officially published, by its electronic publication number.
 - The EAEU's acts (the Treaty, the Customs Code, the decisions of the Commission and of the Customs Union Commission,
   the technical regulations): the EAEU's legal portal (docs.eaeunion.org), each act's official file as adopted, with the
   acts that amend it as the portal lists them.
@@ -15,6 +18,7 @@ import hashlib, html, io, json, os, re, time, urllib.parse, urllib.request, http
 UA = "Mozilla/5.0 (X11; Linux x86_64) Chrome/124.0 Sila-corpus"
 PRAVO_HOST, PRAVO_PORT, PRAVO_BASE = "actual.pravo.gov.ru", 8000, "/api/ebpi/"
 EAEU = "https://docs.eaeunion.org"
+PUB = "http://publication.pravo.gov.ru"
 
 
 def _cached(cache, key, fetch):
@@ -160,6 +164,9 @@ def pdf_lines(raw):
         f.flush()
         text = subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, check=True).stdout.decode("utf-8", "ignore")
     pages = text.split("\f")
+    # (a scan, with no text layer: read by OCR, and said so where the act is recorded)
+    if len(re.sub(r"\s", "", text)) < 100 * max(1, len(pages) - 1):
+        return ocr_lines(raw)
     rows = [l.rstrip() for pg in pages for l in pg.split("\n")]
     heads = {}
     for pg in pages:
@@ -178,6 +185,51 @@ def pdf_lines(raw):
         else:
             out.append(t)
     return out
+
+
+OCR = {"used": False}
+
+
+def ocr_lines(raw):
+    """A scanned PDF's text, read by OCR (tesseract, Russian; pdftoppm renders each page at 300 dpi): a paragraph to a
+    line, a page's number and a word broken at a line's end put back together."""
+    import glob, subprocess, tempfile
+    OCR["used"] = True
+    out, pages = [], None
+    # (the pages' text as OCR read them, kept beside the cache's files, so a change below needs no second reading)
+    keep = os.path.join(OCR["cache"], "ocr-" + hashlib.sha1(raw).hexdigest()[:20] + ".json") if OCR.get("cache") else None
+    if keep and os.path.exists(keep):
+        pages = json.load(open(keep, encoding="utf-8"))
+    if pages is None:
+        pages = []
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "act.pdf")
+            open(src, "wb").write(raw)
+            subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", src, os.path.join(d, "p")], capture_output=True, check=True, timeout=1800)
+            for png in sorted(glob.glob(os.path.join(d, "p-*.png")), key=lambda x: int(re.findall(r"(\d+)\.png$", x)[0])):
+                # (one thread each: tesseract's threads slow to a crawl when two readings share the machine)
+                pages.append(subprocess.run(["tesseract", png, "-", "-l", "rus", "--psm", "4"], capture_output=True, timeout=600,
+                                            env={**os.environ, "OMP_THREAD_LIMIT": "1"}).stdout.decode("utf-8", "ignore"))
+        if keep:
+            json.dump(pages, open(keep, "w", encoding="utf-8"), ensure_ascii=False)
+    # (OCR reads a heading's figure 1 as "|", "l" or "I": "Статья |" is "Статья 1")
+    fix = lambda l: re.sub(r"^(Статья|Глава|Раздел|ГЛАВА|РАЗДЕЛ)\s+([\d|lI!]+)(?=\s|\.|$)", lambda m: m.group(1) + " " + re.sub(r"[|lI!]", "1", m.group(2)), l)
+    for text in pages:
+        for block in re.split(r"\n\s*\n", text):
+            rows = [fix(r.strip()) for r in block.split("\n") if r.strip()]
+            if not rows or (len(rows) == 1 and re.fullmatch(r"[\d\s—–-]{1,6}", rows[0])):
+                continue
+            para = rows[0]
+            for r in rows[1:]:
+                # (a new numbered point, an article's heading, or a line in capitals starts a line of its own)
+                if re.match(r"^(Статья\s+\d|\d{1,3}(\.\d{1,3})*\.?\s|[а-я]\)\s|[А-ЯЁ\s]{8,}$)", r):
+                    out.append(para); para = r
+                elif re.search(r"[а-яё]-$", para) and re.match(r"[а-яё]", r):
+                    para = para[:-1] + r
+                else:
+                    para += " " + r
+            out.append(para)
+    return [re.sub(r"\s+", " ", l).strip() for l in out if l.strip()]
 
 
 def doc_lines(raw):
@@ -238,6 +290,7 @@ def eaeu_text(page, cache=None):
     if not files:
         raise LookupError(f"docs.eaeunion.org: no file in Russian on {page}")
     lines, digest, seen = [], hashlib.sha256(), set()
+    OCR["used"], OCR["cache"] = False, cache
     for f in files:
         raw = _get(EAEU + f, cache)
         digest.update(raw)
@@ -254,7 +307,8 @@ def eaeu_text(page, cache=None):
     t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<(script|style)[\s\S]*?</\1>|<[^>]+>", " ", h)))
     m = re.search(r"имеются изменения и дополнения:([^)]{0,4000})\)", t)
     meta = {"url": EAEU + page, "files": [EAEU + f for f in files], "amendedBy": m.group(1).strip() if m else "",
-            "sha256": digest.hexdigest()}
+            "sha256": digest.hexdigest(), **({"ocr": True} if OCR["used"] else {})}
+    OCR["used"] = False
     return split_heads(lines), meta
 
 
@@ -279,3 +333,18 @@ def eec_text(pages, cache=None):
         ext = url.rsplit(".", 1)[-1].lower()
         lines += (docx_lines(raw) if ext == "docx" else doc_lines(raw) if ext == "doc" else pdf_lines(raw) if ext == "pdf" else [])
     return split_heads(lines), {"url": pages[0], "files": files, "sha256": digest.hexdigest()}
+
+
+# ---------------------------------------------------------------- publication.pravo.gov.ru: acts as officially published
+
+def publication_text(eo, cache=None):
+    """An act as the official portal published it (`eo`: its electronic publication number): its PDF's text, read by OCR
+    where the file is a scan."""
+    url = f"{PUB}/file/pdf?eoNumber={eo}"
+    OCR["used"], OCR["cache"] = False, cache
+    raw = _get(url, cache)
+    lines = pdf_lines(raw)
+    meta = {"url": f"{PUB}/document/{eo}", "files": [url], "sha256": hashlib.sha256(raw).hexdigest(),
+            "wording": "как официально опубликовано", **({"ocr": True} if OCR["used"] else {})}
+    OCR["used"] = False
+    return split_heads(lines), meta

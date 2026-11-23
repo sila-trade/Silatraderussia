@@ -103,8 +103,8 @@ requirement, the boycott list, KUCAS and the G-mark, Gulf origin.
 
 | Instrument | What Sila cites it for | Source reachable from here |
 |---|---|---|
-| ТК ЕАЭС (Договор о Таможенном кодексе ЕАЭС, 11.04.2017, in force 01.01.2018) | Preliminary information (art. 11), customs value (ch. 5, art. 39 on the transaction value), the declaration and its documents (art. 104–108), release (art. 118), prohibitions and restrictions (art. 7), customs representatives | The EAEU legal portal (docs.eaeunion.org); Alta-Soft prints the consolidated text |
-| 289-ФЗ of 03.08.2018 «О таможенном регулировании в РФ» | National procedure, payments and the single account (ЕЛС), the registers | Alta-Soft (full text, 817 article references on one page); the official portal (pravo.gov.ru) answered intermittently |
+| ТК ЕАЭС (Договор о Таможенном кодексе ЕАЭС, 11.04.2017, in force 01.01.2018) | Preliminary information (art. 11), customs value (ch. 5, art. 39 on the transaction value), the declaration and its documents (art. 104–108), release (art. 118), prohibitions and restrictions (art. 7), customs representatives | The EAEU legal portal (docs.eaeunion.org) |
+| 289-ФЗ of 03.08.2018 «О таможенном регулировании в РФ» | National procedure, payments and the single account (ЕЛС), the registers | The official portal's data service (actual.pravo.gov.ru), in the wording in force |
 | Решение Совета ЕЭК № 80 of 14.09.2021 | The tariff | The EEC's tariff page (files per group) |
 | Решение Коллегии ЕЭК № 30 of 21.04.2015 | Prohibitions and restrictions, by section | The EAEU legal portal |
 | Решения Комиссии ТС № 299, 317, 318; Решение Совета ЕЭК № 157 | Sanitary, veterinary, phytosanitary control | The EAEU legal portal |

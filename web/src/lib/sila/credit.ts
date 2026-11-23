@@ -84,8 +84,9 @@ export function creditDetails(st: Pick<State, "docs" | "orgs" | "papers">, s: Sh
       })()
       : b(`${name.en} consigned to ${bank.en}, ${imp?.short.en ?? "the applicant"} notified`, `${ruOf(name)}, грузополучатель — ${ruOf(bank)}, уведомляемая сторона — ${imp ? ruOf(imp.short) : "приказодатель"}`);
     if (d === "INSCERT") return fragment(msg("credit.creditDetails.8", { v: { text: name }, cIF: { code: `${rule || "CIF"}` } }));
-    // the commercial invoice giving what stands for the certificate of origin and the packing list at customs (Customs
-    // Instruction 43/2024), but what the credit calls for itself
+    // the commercial invoice giving what stands for the certificate of origin and the packing list at customs (ТК ЕАЭС
+    // ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257), but what the credit calls for
+    // itself
     if (d === "INV") {
       const own = creditCallsFor(st, s), what = [...(own.includes("COO") ? [] : [b("each line's origin", "происхождение каждой позиции")]),
         ...(own.includes("PL") || own.includes("WEIGHT") ? [] : [b("each line's packages, net and gross weight, and the shipping marks", "места, вес нетто и брутто каждой позиции, а также маркировка")])];

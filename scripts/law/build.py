@@ -7,7 +7,8 @@ Writes web/public/law/<id>.json: the instrument's provisions verbatim, where and
 and the source's fingerprint (the regulation watcher compares it to see when the publisher changes the text).
 
 The sources are official only (official.py): Russia's acts from the official internet portal of legal information
-(pravo.gov.ru) in the wording in force, the EAEU's from the EAEU's legal portal (docs.eaeunion.org), the technical
+(pravo.gov.ru) in the wording in force (or, for an act its data service doesn't carry, as the portal's publication service
+published it), the EAEU's from the EAEU's legal portal (docs.eaeunion.org), the technical
 regulations from the Eurasian Economic Commission's page for each (eec.eaeunion.org). A source of any other kind is
 refused. Sources are read from the network; `--cache DIR` keeps them. Needs Python 3.10+, python-docx and
 pdftotext (poppler) for the EAEU's Word and PDF files.
@@ -15,12 +16,12 @@ pdftotext (poppler) for the EAEU's Word and PDF files.
 import argparse, datetime, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from official import eaeu_text, eec_text, pravo_text  # noqa: E402
+from official import eaeu_text, eec_text, pravo_text, publication_text  # noqa: E402
 from segment_ru import segment_ru  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "web", "public", "law")
-OFFICIAL = ("pravo", "eaeu", "eec")
+OFFICIAL = ("pravo", "eaeu", "eec", "publication")
 
 
 def within(pid, ranges):
@@ -37,6 +38,8 @@ def build(src, cache):
         lines, meta = pravo_text(src["number"], src["date"], cache)
     elif kind == "eec":
         lines, meta = eec_text(src["pages"], cache)
+    elif kind == "publication":
+        lines, meta = publication_text(src["eo"], cache)
     else:
         lines, meta = eaeu_text(src["page"], cache)
     ranges = src.get("articles")
@@ -56,7 +59,7 @@ def finish(src, provs, meta):
     body = [{"id": p["id"], "marker": clean(p["marker"]), **({"chapter": clean(p["chapter"])} if p.get("chapter") else {}),
              "text": {"ru": "\n".join(clean(x) for x in p["text"].split("\n"))}, **({} if p["text"].strip() else {"blank": True})} for p in provs]
     source = {"url": meta["url"], "lang": "ru", "official": True, "sha256": meta["sha256"], "read": datetime.date.today().isoformat()}
-    for k in ("wording", "state", "publication", "published", "files", "amendedBy"):
+    for k in ("wording", "state", "publication", "published", "files", "amendedBy", "ocr"):
         if meta.get(k):
             source[k] = meta[k]
     if "wordingOfficial" in meta:

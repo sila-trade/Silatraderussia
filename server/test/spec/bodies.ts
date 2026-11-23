@@ -151,8 +151,8 @@ export const DESKS: DeskCard[] = [RSN];
 // ------------------------------------------------------------------ customs
 
 /**
- * Each post, its mode, and the code the declaration names it by: the customs bodies classifier's eight-digit code (as
- * Alta-Soft's directory prints it, alta.ru/tam), and its place by UN/LOCODE (UNECE, the code list's Russian entries).
+ * Each post, its mode, and the code the declaration names it by: its eight-digit code in the classifier of customs
+ * bodies (КТО, nsi.eaeunion.org, dictionary 2054), and its place by UN/LOCODE (UNECE, the code list's Russian entries).
  * The road crossings have no UN/LOCODE of their own.
  */
 export const POSTS: { id: string; mode: "sea" | "air" | "land"; code: string; locode?: string }[] = [
@@ -162,8 +162,8 @@ export const POSTS: { id: string; mode: "sea" | "air" | "land"; code: string; lo
 ];
 
 export const CUSTOMS = {
-  /** the file reaches the post with the commercial set: the invoice, and its packing list where the file asks one (Customs
-   * Instruction 43/2024) */
+  /** the file reaches the post with the commercial set: the invoice, and its packing list where the file asks one
+   * (графы 31, 35 и 38 ДТ, Решение КТС № 257) */
   reachesWith: ["INV", "PL"],
   /** before the goods ship, the pre-arrival desk ranks on risk alone */
   beforeShipment: ["origin", "export declaration", "valuation", "supplier sanctions", "supplier registry", "measures", "duplicate"],

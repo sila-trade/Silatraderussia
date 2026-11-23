@@ -134,7 +134,7 @@ let t;
     else ok(false, `the supplier's link has no ${name.toLowerCase()} to upload`);
   }
   // (no certificate of origin: the credit doesn't call for one, and desks from China need none, the invoice stating their
-  // origin, Customs Instruction 43/2024)
+  // origin, ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23)
   ok(!(await openOnLink(sp, sp.link, "Certificate of origin")), "the supplier isn't asked for a certificate of origin");
   // its own bank, which the credit nominates to take the documents: named by its trade finance e-mail
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${sp.link}`); await sp.waitForTimeout(1800); await acceptOrder(sp);

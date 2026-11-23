@@ -150,7 +150,8 @@ async function acceptOrderImpl(p) {
 }
 
 /**
- * The invoice gives each line's origin, which its sender's signature certifies (Customs Instruction 43/2024); or, `yes`
+ * The invoice gives each line's origin, which its sender's signature certifies (ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49
+ * п. 23); or, `yes`
  * false, its first line leaves it out, and a certificate of origin is asked
  */
 async function certifyOriginImpl(p, yes = true) {

@@ -25,7 +25,8 @@ beforeEach(() => {
 
 describe("what the credit and customs both call for", () => {
   it("a packing list the invoice doesn't stand in for is the broker's and customs', though the credit's row asks it", () => {
-    // the invoice gives no shipping marks: it doesn't stand in for the packing list (Customs Instruction 43/2024)
+    // the invoice gives no shipping marks: it doesn't stand in for the packing list (графы 31, 35 и 38 ДТ, Решение КТС
+    // № 257)
     expect(st.docs[itemOf("INV").doc!].marks).toBeFalsy();
     expect(creditOnly(st, file(), "PL")).toBe(false);
     expect(brokerUses(st, file(), "PL")).toBe(true);
@@ -35,7 +36,7 @@ describe("what the credit and customs both call for", () => {
   });
 
   it("a certificate of origin only the credit calls for goes to the bank alone, not to customs or the broker", () => {
-    // the invoice certifies the origin: customs needs no certificate (Customs Instruction 43/2024)
+    // the invoice certifies the origin: customs needs no certificate (ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23)
     expect(uncertifiedInvoices(st, file())).toHaveLength(0);
     expect(itemOf("COO").addedBy).toBe("credit");
     expect(creditOnly(st, file(), "COO")).toBe(true);

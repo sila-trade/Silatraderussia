@@ -82,8 +82,8 @@ describe("a document sent into a file", () => {
     const due = () => file().checklist.filter((i) => (i.state === "to_submit" || i.state === "needs_correction") && gateOf(i) !== "release");
     for (let round = 0; round < 4 && due().length; round++) {
       // a paper bill says how many originals were issued, as the form asks
-      // (one an earlier document took off the list is not sent: the packing list a detailed invoice stands for, Customs
-      // Instruction 43/2024)
+      // (one an earlier document took off the list is not sent: the packing list a detailed invoice stands for, ТК ЕАЭС
+      // ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
       for (const i of due().filter((x) => x.type !== "DO")) if (file().checklist.includes(i)) FORM.submitDocument(st, by(i.owner), FILE, i.key, { name: `${i.type}.pdf`, size: 1000 }, i.owner === supplier.org ? "link" : "member",
         i.type === "BL" ? { originals: { issued: 3 } } : undefined);
       for (const r of st.reviews.filter((x) => x.shipment === FILE && x.state === "open")) COMMANDS.resolveReview(st, by(st.docs[r.doc].submittedBy), r.id);

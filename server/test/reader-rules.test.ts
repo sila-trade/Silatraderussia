@@ -257,7 +257,7 @@ describe("a document's fields and goods, read where they are printed", () => {
     expect(r.marks?.value).toBe("KOLOS / RUSSIA / CHICKEN");
   });
 
-  it("an invoice's shipping marks, which stand for the packing list's (43/2024), beside another box and wrapped: read", async () => {
+  it("an invoice's shipping marks, which stand for the packing list's (графа 31 ДТ), beside another box and wrapped: read", async () => {
     const bytes = await pdf([
       { x: 48, y: 50, s: "Commercial invoice", size: 14 },
       ...row(100, [[48, "Invoice no."], [250, "Date"]]),

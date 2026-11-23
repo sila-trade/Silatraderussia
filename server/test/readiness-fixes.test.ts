@@ -34,9 +34,10 @@ const open = (more: Record<string, unknown> = {}) => {
   return id;
 };
 const send = (id: string, type: string, entered: Record<string, unknown>) => FORM.submitDocument(st, seller, id, itemOf(id, type).key, pdf(`${type}-${id}`), "link", undefined, entered);
-// (the packing list first: an invoice giving each line's packages and weights stands for one still to send, Customs
-// Instruction 43/2024)
-// (the invoice first, without the shipping marks: the packing list is then asked, Customs Instruction 43/2024)
+// (the packing list first: an invoice giving each line's packages and weights stands for one still to send, графы 31,
+// 35 и 38 ДТ, Решение КТС № 257)
+// (the invoice first, without the shipping marks: the packing list is then asked, графы 31, 35 и 38 ДТ, Решение КТС
+// № 257)
 const invoice = (id: string) => {
   send(id, "INV", { number: `INV-${id}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 1000, lines: [{ ...lamps, qty: 100, unitPrice: 10, value: 1000, netKg: 90, grossKg: 100, packages: 10 }] });
   send(id, "PL", { number: `PL-${id}`, packages: 10, grossKg: 100, lines: [{ ...lamps, qty: 100, unitPrice: 0, value: 0, netKg: 90, grossKg: 100, packages: 10 }] });

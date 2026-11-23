@@ -113,7 +113,7 @@ let t;
   ok(!supplierDocs.some((n) => Object.values(brk0?.docs ?? {}).some((d) => d.number === n)) && brk0?.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "INV")?.held, "the broker doesn't see them yet: they are with the importer");
   await release(col, PW.colleague, fileId, [/^Customs/]);
   // (the certificate of origin only the credit calls for goes to the bank alone: the invoice certifies the origin,
-  // Customs Instruction 43/2024; manual run M1, D504)
+  // ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23; manual run M1, D504)
   const forBroker = ["BW-INV-26-0117", "BW-PL-26-0117", "KTIR-26-118204"];
   const rel1 = await until(brk, (st) => forBroker.every((n) => Object.values(st.docs).some((d) => d.number === n)));
   ok(forBroker.every((n) => Object.values(rel1.docs).some((d) => d.number === n)) && !Object.values(rel1.docs).some((d) => d.number === "CCPIT-NB-26-77310"),

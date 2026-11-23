@@ -11,7 +11,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // Finding 75 (fix F9): the supplier's documents are asked together, on the same day; its step names one first. It named
 // the packing list, the checklist's first, before the commercial invoice: the invoice comes first, as it says whether the
-// packing list and the certificate of origin are still asked (Customs Instruction 43/2024).
+// packing list and the certificate of origin are still asked (ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31,
+// 35 и 38 ДТ, Решение КТС № 257).
 
 const AT = "2026-10-01T09:00:00.000Z";
 let st: State;

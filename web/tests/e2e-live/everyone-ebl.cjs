@@ -113,7 +113,8 @@ let t;
   };
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${tok(sup)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   const asked = (await sp.locator("li").allInnerTexts()).map((x) => x.split("\n")[0]).filter(Boolean);
-  // (no certificate of origin: rice from India needs none, the invoice stating its origin, Customs Instruction 43/2024)
+  // (no certificate of origin: rice from India needs none, the invoice stating its origin, ТК ЕАЭС ст. 29, Решение
+  // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
   ok(["Commercial invoice", "Packing list", "Health certificate"].every((x) => asked.includes(x)) && !asked.includes("Certificate of origin"), `the supplier's link asks for its invoice, packing list and health certificate, and no certificate of origin`);
   await docOnLink("Commercial invoice", async () => {
     await sp.fill("#e-number", "DGE-INV-26-0388"); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");

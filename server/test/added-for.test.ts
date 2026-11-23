@@ -83,7 +83,8 @@ describe("a document its sender corrects of its own accord", () => {
   it("sends a corrected version while the document can still change: the earlier one stays on the record", () => {
     const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string);
     send(id, supplier, "PROFORMA", "NB-PI-1");
-    // (the invoice first: it gives no packages or weights, so the packing list is asked, Customs Instruction 43/2024)
+    // (the invoice first: it gives no packages or weights, so the packing list is asked, графы 31, 35 и 38 ДТ, Решение
+    // КТС № 257)
     send(id, supplier, "INV", "NB-INV-1");
     const first = send(id, supplier, "PL", "NB-PL-1");
     expect(correctable(st, file(id), supplier, first)).toBe(true);

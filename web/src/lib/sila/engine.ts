@@ -1083,8 +1083,8 @@ export function partDocs(st: Pick<State, "docs"> & Partial<Pick<State, "papers">
 
 /**
  * The latest version of a document of this type a party added beyond the checklist, where the checklist asks none of its
- * own: a packing list the invoice stood for, a certificate of origin the invoice's statement stood for (Customs
- * Instruction 43/2024). Its check flags only (addedCheck).
+ * own: a packing list the invoice stood for, a certificate of origin the invoice's statement stood for (ТК ЕАЭС ст. 29,
+ * Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257). Its check flags only (addedCheck).
  */
 export function addedDocOf(st: Pick<State, "docs">, s: Shipment, type: DocType): Doc | undefined {
   if (s.checklist.some((i) => i.type === type && !i.question && !isAsk(i))) return undefined;
@@ -2420,8 +2420,8 @@ function addedCheck(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s:
 /** Each line's origin on the file, the invoice and the certificate of origin; the documents that differ from the file. */
 function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): Check {
   const coo = docOf(st, s, "COO");
-  // (customs needs no certificate of origin but for a duty-free origin: the invoice states the origin, Customs Instruction
-  // 43/2024; one asked for anyway, by an agency, a credit or a party, is waited for)
+  // (customs needs no certificate of origin but for a duty-free origin: the invoice states the origin, ТК ЕАЭС ст. 29,
+  // Решение Совета ЕЭК № 49 п. 23; one asked for anyway, by an agency, a credit or a party, is waited for)
   const owed = !coo && s.checklist.some((i) => i.type === "COO" && !i.question && !isAsk(i) && isOpen(i));
   const label = coo || owed ? b("Origin agrees and is certified", "Происхождение совпадает и подтверждено сертификатом") : b("Origin agrees", "Происхождение совпадает");
   const file = originFile(s, inv);

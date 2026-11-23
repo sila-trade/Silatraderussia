@@ -314,12 +314,12 @@ import { financingGranted, financingKind } from "./money";
 
 /**
  * Russia's customs posts Sila serves: how goods arrive at each, and (a road crossing) the neighbour it faces. Each post
- * by the customs bodies classifier: its eight-digit code, the customs office above it, and the time zone its days count
- * in. Codes and parents as Alta-Soft's directory of customs bodies prints them (alta.ru/tam/<code>), read 22 November 2026;
- * places by UN/LOCODE. A seaport's goods are declared to the electronic declaration centre (ЦЭД) that serves the port.
+ * by the classifier of customs bodies (КТО, ЕК 054, the EAEU's register of reference data, nsi.eaeunion.org, dictionary
+ * 2054): its eight-digit code, its name, and the customs office above it (the same code ending 000), as in force on
+ * 23 November 2026 (`scripts/customs/kto.py` checks every post against it); the time zone its days count in; its place
+ * by UN/LOCODE. A seaport's goods are declared to the electronic declaration centre (ЦЭД) that serves the port.
  */
-// (`customs`: customs at the post as a party, its one name in every list and sentence; `ar` repeats the English: the
-// Russian deployment speaks Russian only, and no longer keeps Arabic)
+// (`customs`: customs at the post as a party, its one name in every list and sentence)
 const post = (en: string, ru: string) => b(en, ru);
 export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: boolean; code: string; parent: Bi; zone: string; locode?: string; faces?: string }> = {
   spb: { name: post("Big Port of Saint Petersburg", "Большой порт Санкт-Петербург"), customs: post("Baltic customs post (electronic declaration centre)", "Балтийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: true, code: "10228020", parent: post("North-Western Electronic Customs", "Северо-Западная электронная таможня"), zone: "Europe/Moscow", locode: "RULED" },
@@ -373,13 +373,15 @@ export const countriesBy = (name: (x: Bi) => string, except: string[] = []) =>
   Object.entries(COUNTRY).filter(([k]) => !except.includes(k)).sort((x, y) => name(x[1]).localeCompare(name(y[1])));
 /**
  * The developing countries using the EAEU's system of tariff preferences: their goods on the Commission's list pay 75%
- * of the Common Customs Tariff's rate (Договор о ЕАЭС ст. 36 п. 2; the list of user countries, Решение Комиссии
- * Таможенного союза от 27.11.2009 № 130 as amended by Решение Совета ЕЭК от 28.01.2026 № 8; read by
- * scripts/tariff/ru/preferences.py).
+ * of the Common Customs Tariff's rate (Договор о ЕАЭС ст. 36 п. 2; the list of user countries, приложение № 2 к Решению
+ * Комиссии Таможенного союза от 27.11.2009 № 130, as Решение Совета ЕЭК от 27.05.2020 № 50 restated it and the Council's
+ * decisions № 17 of 2021, № 24 of 2025 and № 8 of 2026 amended it; read from their official texts by
+ * scripts/tariff/ru/preferences.py, which prints both lists).
  */
 export const PREF_DEVELOPING = ["DZ", "BO", "BT", "VU", "VE", "GH", "HN", "EG", "ZW", "JO", "IR", "CV", "CM", "KE", "CG", "KP", "CI", "CU", "LB", "MA", "FM", "MN", "NA", "NG",
   "NI", "PK", "PG", "WS", "ST", "TN", "PH", "LK", "SZ"];
-/** The least developed countries using the system: their goods on the Commission's list pay none (ст. 36 п. 3; the same list). */
+/** The least developed countries using the system: their goods on the Commission's list pay none (ст. 36 п. 3; приложение
+ * № 3 к Решению КТС № 130, by the same acts). */
 export const PREF_LEAST = ["AO", "AF", "BD", "BJ", "BF", "BI", "HT", "GM", "GN", "GW", "DJ", "ZM", "YE", "KH", "KI", "KM", "CD", "LA", "LS", "LR", "MR", "MG", "MW", "ML", "MZ",
   "MM", "NP", "NE", "PS", "RW", "SN", "SY", "SB", "SO", "SD", "SL", "TZ", "TL", "TG", "TV", "UG", "CF", "TD", "ER", "ET", "SS"];
 /** How the goods' origin sets the document of origin and the duty: a developing country using the EAEU's tariff

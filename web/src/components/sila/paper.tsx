@@ -100,8 +100,8 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
         {isGoods && <>
           <Box label={say(PAPER_UI.exporterSeller)}>{L(st.orgs[ship?.exporter ?? doc.issuer]?.name ?? { en: "—", ru: "—" })}</Box>
           <Box label={say(PAPER_UI.consigneeBuyer)}>{L(imp?.name ?? { en: "—", ru: "—" })}{imp?.ids.importLicence && <div className="text-[11.5px] text-muted">{say(DOC.IL.name)} {imp.ids.importLicence}</div>}</Box>
-          {/* the origin as the invoice states it: on each line, it stands for the certificate of origin (Customs Instruction
-              43/2024) */}
+          {/* the origin as the invoice states it: on each line, it stands for the certificate of origin
+              (ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23) */}
           {doc.type === "INV" && lines.length > 0 && <Box label={say(PAPER_UI.origin)}>{said.length ? listIn(said.map((cc) => L(COUNTRY[cc] ?? { en: cc })), lang, { and: false }) : say(PAPER_UI.notStated)}{said.length > 0 && !statesOrigin(doc) && <div className="text-[11.5px] text-muted">{say(PAPER_UI.notOnEveryLine)}</div>}</Box>}
           {doc.type === "INV" && <>{/* (an invoice that states no delivery terms says so: it read "Terms: USD", the currency alone; audit of 15 November) */}<Box label={say(PAPER_UI.terms)}>{[doc.incoterm || say(PAPER_UI.notStated), doc.currency].filter(Boolean).join(" · ")}</Box><Box label={say(PAPER_UI.transport)}>{ship ? <>{L(leavesFrom(ship))} <span className="inline-block">→</span> {L(POSTS[ship.post].name)}</> : "—"}</Box></>}
           {doc.type === "COO" && <><Box label={say(PAPER_UI.countryOfOrigin)}>{ship ? L(COUNTRY[ship.origin.country] ?? { en: ship.origin.country }) : "—"}</Box>

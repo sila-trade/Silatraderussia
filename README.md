@@ -96,6 +96,15 @@ a rule.
   decide which documents each file asks for (4), which agencies see the file on their desks, what they inspect, the goods
   search, the duty estimate, and the declaration's permit and duty fields (7).
 - **Needs:** the legal knowledge base (2), so every requirement cites its article.
+- **Done (official inputs, 23 November 2026):** the tariff's marks read only official texts (`scripts/tariff/ru/build.sh`).
+  The documents of conformity come from the Commission's list for each technical regulation, 43 lists with the acts
+  amending them (`conformity_eec.py`, `conformity_marks.py`; Решение Коллегии ЕЭК № 130/2021 asks the document for the
+  products these lists name). The tariff preferences come from Решение Совета ЕЭК № 8/2017 as № 99/2021 restated it,
+  with the five decisions amending it since, and the user countries from приложения 2 and 3 к Решению КТС № 130 as
+  № 50/2020 restated them, with three amending decisions (`preferences.py`). Each amending act is applied as it reads,
+  and one the scripts can't apply stops them. Still to do: the bodies' lists (Решения КТС № 317, 318, 299, Решение
+  Коллегии № 30) are held as adopted, so their marks stay as last built until they are read with their amending acts
+  the same way (`ru_marks.py` stops rather than rebuild them from the texts as adopted).
 
 ### 4. The document checklist and the document types
 - **What:** the documents customs asks under the EAEU Customs Code: the foreign trade contract and its specifications,
@@ -172,7 +181,9 @@ a rule.
 
 ### 11. Customs posts and places
 - **What:** the customs bodies' classifier (8-digit codes), each post with its time zone; places stay on UN/LOCODE.
-- **Where:** `catalog.ts` (`POSTS`, 7 Kuwaiti posts today).
+- **Where:** `catalog.ts` (`POSTS`: seven Russian posts, their codes, names and the customs offices above them as the
+  EAEU's classifier of customs bodies gives them, КТО, nsi.eaeunion.org dictionary 2054; `scripts/customs/kto.py` checks
+  them against it).
 - **What it changes:** where a file is declared and released, the customs desk it reaches, the day its dates count in.
 - **Needs:** the profile (1).
 

@@ -1,18 +1,21 @@
 """The marks every line of ТН ВЭД ЕАЭС carries in Sila's tariff (web/public/data/ru-tariff.json): the bodies whose control
 or permit the line's goods come under, and the document of conformity the technical regulations ask, each read from the
 list that sets it. The requirements registry (web/src/lib/sila/regulation/requirements.ts) fires on these marks; every
-list is an act in the corpus (web/public/law), but the conformity list, which is Rosstandart's (conformity_rst.py).
+list is an act in the corpus (web/public/law). The documents of conformity are conformity_marks.py's, from the
+Commission's lists for each technical regulation.
 
-    python3 -I scripts/tariff/ru/ru_marks.py web/public/data/ru-tariff.json <rosstandart list text>
+    python3 -I scripts/tariff/ru/ru_marks.py web/public/data/ru-tariff.json
 
-(scripts/tariff/ru/build.sh runs it after build_ru_tariff.py, with the list's text saved from alta.ru/tamdoc/13bn0060.)
+A list read empty stops it, and the tariff keeps the marks it has: the corpus holds the EAEU's acts as the portal
+publishes them, as adopted, and a list the Commission has since restated (Решения КТС № 317, 318, 299, Решение Коллегии
+№ 30) is to be read with the acts that amended it, as preferences.py reads the preferences' list, before its marks are
+rebuilt from it.
 
 A list's row covers every line under its code. A row the act writes "из …" (part of a code) marks the whole code: the
 requirement says which goods it means, and the body decides. The agency numbers are Sila's own (law-ru.ts `codes`)."""
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import lists_ru as L
-from conformity_rst import groups as rst_groups
 
 # Sila's numbers for the bodies a line's goods come under (web/src/lib/sila/law-ru.ts, Body.codes)
 VET, PHYTO, PHYTO_LOW, SGR, FSB, MINPROMTORG, NATURE, MINZDRAV, RZN, ROSGVARDIA, RKN, CITES = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
@@ -65,7 +68,7 @@ MEDICAL_DEVICES = ["9018", "9019", "9020", "9021", "9022", "300510", "300590", "
 MEDICINES = ["3002", "3003", "3004"]
 
 if __name__ == "__main__":
-    path, rst_text = sys.argv[1], sys.argv[2]
+    path = sys.argv[1]
     ru = json.load(open(path))
     codes = [l[0] for l in ru["lines"]]
     marks = {c: set() for c in codes}
@@ -100,38 +103,23 @@ if __name__ == "__main__":
         cov = [c for c in codes if any(c.startswith(h) for h in heads)]
         for c in cov: marks[c].add(n)
         stats[name] = len(cov); lists[name] = heads
-    # the conformity documents the technical regulations ask (Rosstandart's list): a line under any group naming a
-    # regulation takes it; a certificate where any group of the line asks one, a declaration otherwise
-    conf = {}
-    for g in rst_groups(open(rst_text).read()):
-        if not g["regs"] and g["doc"] != "sgr": continue
-        for c0 in g["codes"]:
-            hit = [c for c in codes if c.startswith(c0)] or [c for c in codes if c.startswith(c0[:6])]
-            for c in hit:
-                if g["doc"] == "sgr": marks[c].add(SGR); continue
-                k = conf.setdefault(c, {"doc": set(), "regs": set()})
-                k["doc"].add(g["doc"]); k["regs"].update(g["regs"])
-    decrees, at = [], {}
-    for c, k in conf.items():
-        s = ("сертификат" if "certificate" in k["doc"] else "декларация") + " · " + ", ".join(f"ТР ТС {r}" if int(r[:3]) < 36 else f"ТР ЕАЭС {r}" for r in sorted(k["regs"]))
-        if s not in at: at[s] = len(decrees); decrees.append(s)
-        conf[c] = at[s]
-    stats["conformity (Rosstandart)"] = len(conf)
     # the embargo on food from the countries named (ПП РФ от 07.08.2014 № 778, по 31.12.2026): read by country, not marked
     # (a code of the list's first wording that today's tariff no longer has is left out: its goods are under the codes
     # that replaced it, which the list names too)
     lists["embargo"] = sorted({r["code"] for r in live(L.rows(prov("ru-pp-778-2014", "A1"), "Наименование товара"))
                                if r["code"][:2] in ("01", "02", "03", "04", "07", "08", "15", "16", "19", "21", "25") and any(c.startswith(r["code"]) for c in codes)})
     stats["embargo rows (ПП № 778)"] = len(lists["embargo"])
+    empty = [k for k, v in stats.items() if not v]
+    if empty:
+        sys.exit("lists read empty, the tariff's marks kept: " + "; ".join(empty))
+    # (the documents of conformity, conformity_marks.py's, kept; a state registration a conformity list asks kept too)
     for l in ru["lines"]:
-        l[5] = sorted(marks[l[0]]); l[6] = []; l[8] = conf.get(l[0], -1)
+        l[5] = sorted(marks[l[0]] | ({SGR} if l[0] in set(ru.get("lists", {}).get("conformitySgr", [])) else set())); l[6] = []
     ru["agencies"] = {str(n): [name, name] for n, name in AGENCIES.items()}
-    ru["decrees"] = decrees
     ru["marked"] = {}
-    ru["lists"] = lists
-    ru["source"].pop("marks", None)
+    ru["lists"] = {**lists, **{k: v for k, v in ru.get("lists", {}).items() if k.startswith("conformity")}}
     ru["source"]["marks"] = ("Отметки органов по перечням ЕАЭС и России в корпусе Sila: Решения КТС № 317, 318, 299, Решение Коллегии ЕЭК № 30, "
-                             "ФЗ № 323-ФЗ и № 61-ФЗ; документы об оценке соответствия — по перечню Росстандарта от 01.12.2013 (alta.ru/tamdoc/13bn0060)")
+                             "ФЗ № 323-ФЗ и № 61-ФЗ")
     json.dump(ru, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
     for k, v in stats.items(): print(f"{v:6d}  {k}")
-    print(sum(1 for l in ru["lines"] if l[5]), "lines with a body's mark;", len(decrees), "conformity kinds")
+    print(sum(1 for l in ru["lines"] if l[5]), "lines with a body's mark")

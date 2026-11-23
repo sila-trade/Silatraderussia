@@ -62,7 +62,8 @@ const plan = (org: string, where: string, title: RegExp, tone?: Plan["tone"]) =>
 function entered(type: string): Entered {
   const s = file(), day = iso(now).slice(0, 10), base = { number: `${type}-${n}`, date: day } as Entered;
   const lines = s.lines.map((l) => ({ ...l, desc: l.desc ?? { en: "Lamps" }, qty: 100, unit: "pcs", unitPrice: 10, value: 1000, netKg: 100, grossKg: 110, packages: 10, origin: s.origin.country }));
-  // (the invoice states the goods' origin, certified by the exporter: Customs Instruction 43/2024)
+  // (the invoice states the goods' origin, certified by the exporter: ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23;
+  // графы 31, 35 и 38 ДТ, Решение КТС № 257)
   // (and the shipping marks, with each line's packages and weights: then no packing list either)
   if (type === "INV") return { ...base, currency: "USD", incoterm: s.incoterm, lines, marks: "LAMPS / RUSSIA / 1-10" };
   if (type === "PROFORMA") return { ...base, currency: "USD", incoterm: s.incoterm, lines: lines.map((l) => ({ ...l, hs: "", origin: "", packages: 0, netKg: 0, grossKg: 0 })) };

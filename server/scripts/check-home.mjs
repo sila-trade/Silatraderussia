@@ -17,6 +17,8 @@ const NAMES = new RegExp([
   "Hawall[iy]", "Gulf Bank", "Burgan", "\\bKFH\\b", "\\bKWD\\b", "K\\.S\\.C\\.", "Customs eServices", "الكويت", "Кувейт",
   "Public Authority for", "Civil ID", "Decree-Law", "(?<!India, )Ministry of Commerce and Industry(?!, Government of India)", "\\bMOH\\b", "\\bCBK\\b",
   "Law No\\. 20 of 2014", "البطاقة المدنية", "\\bPACI\\b", "Mobile ID", "Murabaha",
+  // the first market's customs instructions, as its comments and tests cited them ("Customs Instruction 43/2024")
+  "Customs\\s+Instruction", "\\bInstruction\\s+\\d+/20\\d\\d\\b",
   // the Kuwaiti companies, families, places and ids the demo and the tests were first written with (the owner, 23 November)
   "\\bAl-(?:Sabah|Mutairi|Enezi|Ajmi|Azmi|Kandari|Rashidi|Shammari|Hajri|Fadhli|Mutawa|Ghanim|Qattan|Otaibi|Mirqab|Wafra|Sanabel|Dhow|Waha|Sour|Rayan|Bahar|Wazzan|Nakheel|Rawabi|Fanar|Rimal|Roumi|Bloushi|Shatti|Qurain|Najm|Rifai)\\b",
   "\\b(?:Salmiyah?|Jahra|Ahmadi|Fahaheel|Shamiya|Farwaniya|Jabriya|Rumaithiya|Mangaf|Fintas|Mahboula|Khaitan|Kaifan)\\b", "\\bWafrah?\\b", "\\bQibla\\b", "\\bMirqab\\b", "Sharhan", "Pearl Gulf", "Gulf Horizon", "\\bAgility\\b", "\\bArdiya\\b", "\\bMishref\\b",

@@ -18,7 +18,8 @@ const file = () => st.shipments.find((s) => s.id === FILE)!;
 const itemOf = (type: string) => file().checklist.find((i) => i.type === type)!;
 const send = (type: string) => FORM.submitDocument(st, supplier, FILE, itemOf(type).key, { name: `${type}.pdf`, size: 1000 }, "link");
 
-// (goods from China need no certificate of origin, the invoice stating the origin, Customs Instruction 43/2024: the
+// (goods from China need no certificate of origin, the invoice stating the origin, ТК ЕАЭС ст. 29, Решение Совета ЕЭК
+// № 49 п. 23: the
 // rules ask the supplier for one here, the document these tests send)
 beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); rulesCoo(st, FILE); });
 
@@ -66,7 +67,8 @@ describe("a file set to send automatically", () => {
     // shared with customs: still nothing before the supplier's invoice and packing list; with them, what the post uses goes
     COMMANDS.setShared(st, imp, FILE, true);
     expect(seesDoc(st, file(), CUSTOMS, coo)).toBe(false);
-    // (the invoice first: it gives no packages or weights, so the packing list is asked after it, Customs Instruction 43/2024)
+    // (the invoice first: it gives no packages or weights, so the packing list is asked after it, графы 31, 35 и 38 ДТ,
+    // Решение КТС № 257)
     send("INV");
     expect(seesDoc(st, file(), CUSTOMS, coo)).toBe(false);
     send("PL");

@@ -78,7 +78,7 @@ let t;
     else ok(false, `the supplier's link has no ${name.toLowerCase()} to upload`);
   }
   // (no certificate of origin: the credit doesn't call for one, and desks from China need none, the invoice stating their
-  // origin, Customs Instruction 43/2024)
+  // origin, ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23)
   const supplied = await until(col, (st) => ["INV", "PL"].every((ty) => fileOf(st)?.checklist.find((i) => i.type === ty)?.state === "checked"));
   ok(!fileOf(supplied)?.checklist.some((i) => i.type === "COO"), "the supplier isn't asked for a certificate of origin");
   // they reach the importer first; the broker can't send back what it hasn't been given

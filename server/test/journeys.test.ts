@@ -284,7 +284,8 @@ const pacesOf = (pay: string): Pace[] => ([...timingsOf(pay), "returns-invoice",
   "broker-ended-prepared" as Pace,
   // (a document beyond the law's, asked of the supplier: an inspection certificate)
   "asks-extra" as Pace,
-  // (Customs Instruction 43/2024: the supplier's invoice not certifying the goods' origin, so a certificate of origin is
+  // (ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257: the supplier's invoice not
+  // certifying the goods' origin, so a certificate of origin is
   // asked of it; or giving no line's packages and weights, so the packing list stays. The parties asking each other for
   // what each holds, and the importer a company not on the file by its e-mail: an inspection company, the owner, 31 October)
   "origin-uncertified" as Pace, "invoice-undetailed" as Pace, "asks-around" as Pace,
@@ -1808,7 +1809,8 @@ function handsOver() {
   if (pace === "hands-some") {
     const own = s.checklist.filter((i) => i.owner === s.exporter && handable(s, i) && isOpen(i) && !i.doc);
     // (the packing list once the invoice is in and it is still owed: an invoice giving each line's packages and weights
-    // stands for one still to send, Customs Instruction 43/2024; never the transport document, which goes to whoever
+    // stands for one still to send, графы 31, 35 и 38 ДТ, Решение КТС № 257; never the transport document, which goes
+    // to whoever
     // books the carriage)
     const invoiced = s.checklist.some((i) => i.type === "INV" && !i.part && !!i.doc);
     const kept = own.filter((i) => !TRANSPORT_ITEMS.includes(i.type) && (i.type !== "PL" || invoiced));
@@ -1891,7 +1893,8 @@ function entered(type: string, part?: number): Entered {
       ...(buyerName ? { buyerName } : {}) };
   }
   // (the invoice gives each line's origin, which its sender's signature certifies, and stands for the certificate of
-  // origin; or, the turn, a line leaves it out, or it gives no line's packages and weights: Customs Instruction 43/2024)
+  // origin; or, the turn, a line leaves it out, or it gives no line's packages and weights: ТК ЕАЭС ст. 29, Решение
+  // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
   if (type === "INV" && (pace === "origin-uncertified" || pace === "invoice-undetailed")) turned = true;
   // (goods in bulk are weighed, not packed: their invoice states no packages or weights, the weight certificate does;
   // the walks' documents as real ones come, 13 November: D507)
@@ -1960,7 +1963,7 @@ function entered(type: string, part?: number): Entered {
     const plain = { ...base, currency: "USD", total: 100_000, latestShipment: iso(ETD + 10 * DAY).slice(0, 10), validUntil: iso(ETA + 30 * DAY).slice(0, 10), availableWith: how.sellerBank ? SELLER_BANK.name : "Any bank" };
     if (how.credit === "eucp") return { ...plain, rules: "EUCP LATEST VERSION" };
     // (a seller that presents short holds back a document the credit lists: the packing list, which a credit listing it
-    // keeps on the file whatever the invoice gives, Customs Instruction 43/2024)
+    // keeps on the file whatever the invoice gives, графы 31, 35 и 38 ДТ, Решение КТС № 257)
     if (pace === "presents-short" && how.credit !== "terms") return { ...plain, calls: ["INV", "PL", ...s.checklist.filter((i) => TRANSPORT.includes(i.type) || i.type === "INSCERT").map((i) => i.type)] as Entered["calls"] };
     if (how.credit !== "terms") return plain;
     // its own terms: 10 days to present, an "about" amount, 120% cover under CIF and CIP, and its own list of documents,
@@ -2022,7 +2025,7 @@ function sendTold(): boolean {
       turned = true; doing(org, "says it has paid, without its bank's transfer confirmation", () => COMMANDS.markPaid(st, actor(org), id)); return true;
     }
     // (the broker that prepares early has the file before the seller's documents are all in: the seller sends them once
-    // a broker has it, its invoice too, which may stand for the packing list, Customs Instruction 43/2024)
+    // a broker has it, its invoice too, which may stand for the packing list, графы 31, 35 и 38 ДТ, Решение КТС № 257)
     if (pace === "prepares-early" && !turned && !file().broker && org === file().exporter && !["PROFORMA", "SETTLE"].includes(it.type) && !TRANSPORT.includes(it.type)) continue;
     // (the insurance certificate issued once the goods are loaded, the day after: a seller with its own transport
     // document sends that first, once the goods are loaded)
@@ -2902,12 +2905,14 @@ function moveOnce(): boolean {
     }
   }
   // a rule Sila turns off while its document is still to come
-  // (a rule about the goods or their origin, else the packing list's, which the invoice may stand for anyway (Customs
-  // Instruction 43/2024): not the transport document's or the payment's, which the file can't go on without)
+  // (a rule about the goods or their origin, else the packing list's, which the invoice may stand for anyway (ТК ЕАЭС
+  // ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257): not the transport document's or
+  // the payment's, which the file can't go on without)
   const ruledBy = (ok: (r: (typeof st.rules)[number]) => boolean) => s.checklist.find((i) => i.owner === s.exporter && i.state === "to_submit" && st.rules.some((r) => r.id === i.rule && r.active && ok(r)));
   const ruled = ruledBy((r) => r.layer === "goods" || r.layer === "origin") ?? ruledBy((r) => r.id === "B-PL");
   // (or, where nothing such is to come yet, the packing list's before its invoice decides it: the commercial invoice
-  // decides it, Customs Instruction 43/2024, and with the rule off it isn't asked whatever the invoice gives)
+  // decides it, графы 31, 35 и 38 ДТ, Решение КТС № 257, and with the rule off it isn't asked whatever the invoice
+  // gives)
   const plRule = !ruled ? st.rules.find((r) => r.id === "B-PL" && r.active) : undefined;
   if (pace === "rule-off" && !turned && (ruled || plRule)) { taking("sila", `turns off the rule asking the ${ruled ? ruled.label.en : "packing list"}`, () => COMMANDS.toggleRule(st, actor("sila"), ruled ? ruled.rule! : plRule!.id)); return true; }
   // a paper bill the importer sends back once its originals reached it: the full set goes back to the bill's sender, and
@@ -3499,7 +3504,8 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if (["seller-forwarder", "hands-some", "forwarder-hands"].includes(pace) && turned && !s.cancelled && isDeclared(s)
     && !Object.values(st.docs).some((d) => s.docs.includes(d.id) && !!d.addedFor && d.submittedBy !== d.addedFor && (s.handedTo ?? []).some((h) => h.to === d.submittedBy && h.from === d.addedFor))) problems.push("no document handed to another company was sent by it");
   if (pace === "asks-extra" && turned && !s.cancelled && !s.checklist.some((i) => i.addedBy === "asked" && !!i.doc)) problems.push("the document asked beyond the law's never came in");
-  // (each document a party asked another for came in; under Customs Instruction 43/2024, the certificate of origin an
+  // (each document a party asked another for came in; under ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35
+  // и 38 ДТ, Решение КТС № 257, the certificate of origin an
   // invoice not certifying the origin calls for, and the packing list an invoice without packages and weights keeps)
   if (pace === "asks-around" && !s.cancelled) for (const i of s.checklist.filter((x) => x.addedBy === "asked" && !x.doc)) problems.push(`${nm(i.asker ?? "")} asked ${nm(i.owner)} for the ${i.label.en}, and it never came in`);
   if (pace === "asks-around" && !s.cancelled && !s.checklist.some((i) => i.addedBy === "asked" && askedOnly(s, i.owner))) problems.push("no company was asked by its e-mail");

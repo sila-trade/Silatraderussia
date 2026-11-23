@@ -149,7 +149,8 @@ function invoice(f, { number, date, payment, certifies = true }) {
     table: { cols: [["Description", "l"], ["HS code", "l"], ["Quantity", "r"], ["Unit", "l"], [`Unit price (${f.currency})`, "r"], [`Amount (${f.currency})`, "r"]],
       rows: f.lines.map((l) => [l.desc + (l.model ? ` · model ${l.model}` : ""), l.hs, num(l.qty, 0), l.unit, num(l.price), num(l.qty * l.price)]),
       foot: [{ text: `Total ${f.incoterm}`, span: 5 }, num(total(f.lines))] },
-    // (or, where it doesn't certify the origin, without that clause: Customs Instruction 43/2024 then asks a certificate)
+    // (or, where it doesn't certify the origin, without that clause: ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23 then
+    // asks a certificate)
     cert: certifies ? "We certify that this invoice is true and correct, that the goods are of the origin shown, and that the prices are the actual prices agreed with the buyer."
       : "We certify that this invoice is true and correct, and that the prices are the actual prices agreed with the buyer.",
     signer: { name: s.contact, role: s.role }, stamp: { text: `${s.name.toUpperCase()} · AUTHORISED SIGNATORY` }, place: f.place, date,

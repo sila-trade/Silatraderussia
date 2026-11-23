@@ -2119,5 +2119,876 @@
     "official": true
    }
   ]
+ },
+ {
+  "id": "eec-47-2016",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/306/2371/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-99-2021",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/386/6162/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-129-2021",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/386/6254/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-25-2024",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/435/8096/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-110-2025",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/447/10391/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-13-2026",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/461/10520/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-100-2026",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/461/10941/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-50-2020",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/248/5169/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-17-2021",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/386/5762/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-24-2025",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/447/9975/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-8-2026",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/461/10471/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-46-2024",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/429/8084/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-48-2024",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/429/8086/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-47-2024",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/429/8085/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-91-2013",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/251/9458/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-47-2013",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/251/1146/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-35-2014",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/254/8762/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-28-2013",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/251/9400/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-76-2025",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/446/10145/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-12-2013",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/251/1083/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-145-2014",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/254/8668/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-6-2018",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/253/3433/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-151-2021",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/379/6235/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-44-2013",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/251/9473/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-298-2012",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/277/1170/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-20-2014",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/254/298/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-92-2013",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/251/1154/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-228-2013",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/251/195/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-77-2015",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/292/1711/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-79-2012",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/277/1185/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-177-2021",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/379/6304/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-2-2014",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/254/8504/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-76-2014",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/254/8561/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-39-2024",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/429/8050/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-44-2014",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/254/207/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-166-2018",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/253/3911/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-70-2014",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/254/8634/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-172-2019",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/335/4722/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-175-2021",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/379/6292/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-37-2014",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/254/315/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-136-2023",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/414/7635/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-12-2019",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/335/4165/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-165-2021",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/379/6271/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-34-2022",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/399/6457/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-170-2023",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/414/7821/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-140-2022",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/399/6969/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-66-2016",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/305/2322/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-91-2022",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/399/6724/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-167-2018",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/253/3910/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-180-2021",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/379/6309/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-3-2019",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/335/4126/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-133-2018",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/253/3830/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-58-2023",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/414/7404/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-91-2018",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/253/3706/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-170-2019",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/335/4720/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-190-2021",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/379/6340/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-75-2018",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/253/3638/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-101-2019",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/335/4487/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-6-2022",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/399/6357/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-23-2022",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/399/6419/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-29-2024",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/429/8014/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-146-2024",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/429/9770/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-45-2024",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/429/8083/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-rec-1-2013",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/255/1431/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "montreal-1999",
+  "expect": 40,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001201708210002",
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-msh-862-2022",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001202301250002",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-mpt-2701-2023",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001202308040119",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
  }
 ]

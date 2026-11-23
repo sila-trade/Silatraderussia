@@ -59,7 +59,7 @@ export const L_KB_UI = {
   customsPdf: b("Customs' PDF", "PDF таможни"),
   goodsCodes: b("Goods codes", "Коды товаров"),
   importProhibited: b("Import prohibited", "Ввоз запрещен"),
-  tnvedTheRequirements: b("the ТН ВЭД, the requirements of each body, and the laws and customs instructions Sila applies, with their sources.", "ТН ВЭД ЕАЭС и ставки пошлин, требования каждого ведомства, законы и акты, которые применяет Sila, с источниками."),
+  tnvedTheRequirements: b("the ТН ВЭД, the requirements of each body, and the laws and customs rules Sila applies, with their sources.", "ТН ВЭД ЕАЭС и ставки пошлин, требования каждого ведомства, законы и акты, которые применяет Sila, с источниками."),
   library: b("Library", "Библиотека"),
   loading: b("Loading…", "Загрузка…"),
   loadingTnved: b("Loading the ТН ВЭД…", "Загрузка ТН ВЭД ЕАЭС…"),

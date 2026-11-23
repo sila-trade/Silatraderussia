@@ -72,8 +72,8 @@ const photo = (shade) => {
   await keycloak(sup, "chen.wei@everbright-light.cn", PW);
   await sup.waitForURL(/\/trade\/shipment\//, { timeout: 20000 }).catch(() => {}); await sup.waitForTimeout(1800); await acceptOrder(sup);
   t = await main(sup);
-  // (its packing list: the lamps from China need no certificate of origin, the invoice stating their origin, Customs
-  // Instruction 43/2024)
+  // (its packing list: the lamps from China need no certificate of origin, the invoice stating their origin, ТК ЕАЭС
+  // ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
   ok(/SF-26-0412/.test(t) && /Packing list/.test(t) && !/Certificate of origin/.test(t), "signed in, the supplier sees what it is asked for on the file, in its account");
   const row = sup.locator("li").filter({ hasText: "Packing list" }).getByRole("button", { name: "Upload" });
   await ((await row.count()) ? row.first() : sup.getByRole("button", { name: "Upload" }).first()).click(); await sup.waitForTimeout(500);
@@ -113,7 +113,7 @@ const photo = (shade) => {
   await sup.fill(`#l${lines}-desc`, "LED driver units"); if (await sup.locator(`#l${lines}-hs`).count()) await sup.fill(`#l${lines}-hs`, "850440900000");
   await sup.fill(`#l${lines}-qty`, "400"); await sup.fill(`#l${lines}-unitPrice`, "3.25");
   // (a line without its origin: a certificate of origin is then needed; each line giving it, which the signature
-  // certifies, none: Customs Instruction 43/2024)
+  // certifies, none: ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23)
   await sup.selectOption(`#l${lines}-origin`, "");
   { const said = await sup.locator("[role=dialog]").innerText();
     ok(/Certificate of origin · Needed, unless every line above gives its origin/.test(said) && /Required unless you send a certificate of origin/.test(said), "a line without its origin: the form says a certificate of origin is then needed"); }

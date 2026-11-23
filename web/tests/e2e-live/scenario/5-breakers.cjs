@@ -48,7 +48,8 @@ stage("breakers", async (k) => {
   // ---------------------------------------------------------------- the supplier's documents and the forwarder's air waybill
   await F.onLink(sp, o.supTok, "Commercial invoice", await k.pdf("breakers-invoice.pdf", C.invoice(f, { number: f.invoiceNo, date: D.inv, payment: "Documents against payment through Commercial Bank of Russia" })), F.invoiceFields(f, f.invoiceNo, D.inv, "EUR"), f.supplier.contact);
   await F.onLink(sp, o.supTok, "Packing list", await k.pdf("breakers-packing.pdf", C.packing(f, { number: "RW-PL-04417", date: D.inv })), F.packingFields(f, "RW-PL-04417", D.inv), f.supplier.contact);
-  // (no certificate of origin: goods from Germany need none, the invoice stating their origin, Customs Instruction 43/2024)
+  // (no certificate of origin: goods from Germany need none, the invoice stating their origin, ТК ЕАЭС ст. 29, Решение
+  // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
   await go(sp, `/request/?t=${o.supTok}`);
   ok(!(await sp.locator("li").filter({ hasText: "Certificate of origin" }).count()), "the supplier's link asks no certificate of origin: the invoice states the goods' origin");
   const ktir = C.certificate(f, { title: "Technical inspection report (EAEU conformity)", number: "TUVR-EAEU conformity-26-55180", date: day(-2), issuer: "TÜV Rheinland LGA Products GmbH", issuerColor: "#1d4f91",

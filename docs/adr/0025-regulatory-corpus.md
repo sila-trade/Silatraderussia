@@ -10,7 +10,9 @@ should be checkable against that law, and should change when the law does.
 - **A corpus of texts.** `scripts/law/build.py` reads each instrument from its official source
   (`scripts/law/sources.json`): Russia's laws, codes and decrees in the wording in force (pravo.gov.ru), the EAEU's
   treaty, its Customs Code and the Commission's decisions (the EAEU's legal portal), the technical regulations (the
-  Commission's pages). It splits each into its articles (`scripts/law/segment_ru.py`: ids "108", "D3" for a decision's
+  Commission's pages), and a Russian act the portal's data service doesn't carry (a ministry's registered order, a
+  treaty in force for Russia) as the portal's publication service published it (publication.pravo.gov.ru). A file
+  published only as a scan is read by OCR (tesseract, Russian) and its record says so (`ocr: true`). It splits each into its articles (`scripts/law/segment_ru.py`: ids "108", "D3" for a decision's
   own points, "A4-17" for an annex's) and writes `web/public/law/<id>.json`: every provision verbatim, where and when it
   was read, the wording read, and the source's fingerprint. A test refuses any text from another source. An article the
   publisher prints with no text is kept and marked blank.
@@ -35,5 +37,7 @@ should be checkable against that law, and should change when the law does.
   cite it; the corpus is rebuilt and the rules reviewed.
 
 **Costs.** The EAEU's acts are held as the portal publishes them, as adopted, with the acts it lists as amending them;
-an act officially published only as a scan is held by its link. Standards are cited by number and edition only. Some
+a list Sila's data reads (the tariff preferences' list, the user countries, the conformity lists) is read with its
+amending acts applied as they read (`scripts/tariff/ru/preferences.py`, `conformity_eec.py`). A scan read by OCR may
+misread a figure: the record names it so. Standards are cited by number and edition only. Some
 sources answer only from Russia.

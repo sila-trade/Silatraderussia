@@ -94,7 +94,8 @@ let t;
     await sp.fill("#e-number", "HT-PL-26-0417"); await sp.fill("#e-date", day(-14)); await sp.fill("#l0-desc", "Unbleached kraftliner, 175 g/m2, in rolls");
     await sp.fill("#l0-packages", "48"); await sp.fill("#l0-netKg", "120000"); await sp.fill("#l0-grossKg", "121500");
   });
-  // (no certificate of origin: goods from China need none, the invoice stating their origin, Customs Instruction 43/2024)
+  // (no certificate of origin: goods from China need none, the invoice stating their origin, ТК ЕАЭС ст. 29, Решение
+  // Совета ЕЭК № 49 п. 23)
   ok(!(await openOnLink(sp, sp.link, "Certificate of origin")), "the supplier isn't asked for a certificate of origin: the invoice states the kraftliner's origin");
   await docOnLink("Bill of lading", async () => {
     for (const [sel, v] of [["#e-number", "COSU6417204"], ["#e-date", day(-12)], ["#e-vessel", "COSCO HARMONY"], ["#e-voyage", "041W"], ["#e-container", "CSNU6417201"], ["#e-packages", "48"], ["#e-grossKg", "121500"]]) if (await sp.locator(sel).count()) await sp.fill(sel, v);

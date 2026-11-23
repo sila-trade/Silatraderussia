@@ -438,7 +438,8 @@ describe("request links", () => {
     s.link = "t-0412";
     const st = (await s.call("GET", "/api/state")).json().state;
     expect(st.shipments.map((x: { id: string }) => x.id)).toEqual(["SF-26-0412"]);
-    // (its packing list: the lamps from China need no certificate of origin, Customs Instruction 43/2024)
+    // (its packing list: the lamps from China need no certificate of origin, ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п.
+    // 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
     expect((await s.cmd("submitDocument", ["SF-26-0412", "PL"])).json().error).toBe("invalid_arguments");
     expect((await s.cmd("submitDocument", ["SF-26-0412", "PL", null, null, null, { number: "NB-PL-26-1", packages: 10, grossKg: 100, lines: packed(10, 100) }])).json().changed).toBe(true);
     expect((await s.cmd("confirmCodes", ["SF-26-0412"])).json().error).toBe("not_from_a_link");
@@ -547,7 +548,7 @@ describe("request links", () => {
     const open = (exporter: string, billKind: string) => imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter, broker: "deklarant", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open", billKind }]);
     const linkOf = async (file: string, org: string) => ((await imp.call("GET", "/api/state")).json().state.requests as { shipment: string; to: string; token: string }[]).find((r) => r.shipment === file && r.to === org)!.token;
     // (its proforma, the first of its documents on any payment: the packing list waits for the commercial invoice, which
-    // decides it, Customs Instruction 43/2024)
+    // decides it, графы 31, 35 и 38 ДТ, Решение КТС № 257)
     const pl = { number: "HY-PI-26-0091", currency: "USD", total: 18000, lines: tyres(600, 30) };
     // the buyer and seller agreed on an eBL, to the supplier's order: its link opens the file and takes its documents,
     // and it acts on the eBL's title only once it registered

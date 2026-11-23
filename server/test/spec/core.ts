@@ -47,7 +47,8 @@ export function needed(x: Shape): Needed[] {
     // needs it before the goods leave (Incoterms A7)
     { doc: "commercial invoice", from: "supplier", when: "before_shipping", cite: [r("eaeu-customs-code", "108"), r("icc-incoterms-2020", "A7")] },
     // (no packing list as the file opens: the commercial invoice decides it, asked once the invoice doesn't give each
-    // line's packages and weights and the shipping marks, Customs Instruction 43/2024; the owner, 31 October. Food keeps
+    // line's packages and weights and the shipping marks, графы 31, 35 и 38 ДТ, Решение КТС № 257; the owner, 31
+    // October. Food keeps
     // it from the start, for its batches and expiry, as the goods' card says)
     // the certificate of origin on form A, from the authorised body of the country the goods are of, for the tariff
     // preference only (EAEU Treaty Art. 36; Решение Совета ЕЭК № 60, пп. 24, 27, 65); for other goods the invoice states

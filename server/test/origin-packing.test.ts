@@ -20,9 +20,10 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Customs Instruction 43/2024 (18 August 2024): a certificate of origin goes with an import declaration only for a
-// tariff preference (goods of a developing or least developed country on the Commission's list); the invoice states the goods' origin, certified by the exporter,
-// and where it doesn't, a certificate of origin stands for it; and where the invoice gives each line's packages and gross
+// ТК ЕАЭС ст. 29 and the rules of origin (Решения Совета ЕЭК № 49, п. 23, and № 60): a certificate of origin goes with an
+// import declaration only for a tariff preference (goods of a developing or least developed country on the Commission's
+// list); the invoice states the goods' origin, certified by the exporter, and where it doesn't, a certificate of origin
+// stands for it; and where the invoice gives each line's packages and gross
 // and net weight it stands for the packing list, but for food, an invoice shipped in parts and a credit that calls for
 // one. What an agency, a credit or a party asks for still goes on the file; and the release that carries the change
 // takes the files already running with it.
@@ -43,7 +44,8 @@ const open = (o: { country?: string; codes?: string[] } = {}) => {
   return id;
 };
 const fans = (o: Record<string, unknown> = {}) => ({ hs: "8414510000", desc: { en: "Table fans" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", ...o });
-// each line's packages and its gross and net weight, as Instruction 43/2024 asks of the invoice
+// each line's packages and its gross and net weight, as ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и
+// 38 ДТ, Решение КТС № 257 asks of the invoice
 const weighed = { packages: 100, grossKg: 2000, netKg: 1800 };
 // the importer's file: its step's title, its line and what it adds under them (plan.ts)
 const importerLead = (id: string) => {

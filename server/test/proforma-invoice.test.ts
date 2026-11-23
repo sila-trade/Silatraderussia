@@ -12,7 +12,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // What goes into the proforma and what into the commercial invoice, as practice runs it (TRADE-FLOWS S3–S4, P1–P4; the
 // owner, 31 October): the proforma, asked first on every sale, states only what is done on it before shipment; the
-// commercial invoice decides the certificate of origin and the packing list (Customs Instruction 43/2024).
+// commercial invoice decides the certificate of origin and the packing list (ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п.
+// 23; графы 31, 35 и 38 ДТ, Решение КТС № 257).
 
 const AT = "2026-10-20T09:00:00.000Z";
 const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" };

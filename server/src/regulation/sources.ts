@@ -88,7 +88,7 @@ export function corpusSources(dir = lawDir()): Source[] {
   if (!dir) return [];
   const out: Source[] = [];
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
-    const t = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as { id: string; source: { url: string; official?: boolean } };
+    const t = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as { id: string; source: { url: string; official?: boolean; files?: string[] } };
     const inst = INSTRUMENT[t.id];
     if (!inst || !t.source.official) continue;
     const publisher = BODY[inst.body]?.name ?? inst.short;
@@ -99,6 +99,9 @@ export function corpusSources(dir = lawDir()): Source[] {
       out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, kind: "pravo", homeOnly: true,
         api: `${PRAVO_API}redactions/?bpa=ebpi&t=${encodeURIComponent(JSON.stringify({ hash, ttl: 0 }))}` });
     else if (u.host === "docs.eaeunion.org") out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, kind: "eaeu" });
+    // (an act as the portal's publication service published it: its file, watched by its bytes)
+    else if (u.host === "publication.pravo.gov.ru" && t.source.files?.[0])
+      out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.files[0], rules, kind: "file" });
   }
   return out;
 }

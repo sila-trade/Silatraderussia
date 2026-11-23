@@ -45,7 +45,7 @@ describe("how the goods travel, after opening", () => {
   it("bulk: under C terms the seller charters, and says so from its link; the bill and the weight certificate follow, its request with them", () => {
     const id = open();
     proforma(id);
-    // (no packing list asked before the invoice: the invoice decides it, Customs Instruction 43/2024)
+    // (no packing list asked before the invoice: the invoice decides it, графы 31, 35 и 38 ДТ, Решение КТС № 257)
     expect(item(id, "PL")).toBeUndefined();
     COMMANDS.setCarriage(st, sup, id, { bulk: true });
     expect(file(id).bulk).toBe(true);

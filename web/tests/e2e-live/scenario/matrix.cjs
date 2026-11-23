@@ -100,10 +100,11 @@ function matrix(k) {
       fill: () => all(fields({ number: `${f.key.toUpperCase()}-PI-${R.n}`, date: day(-12), currency: f.currency, payBank: sup.bank?.name, payBic: sup.bank?.bic, payAccount: sup.bank?.account }), async (p) => { if (await p.locator("#e-incoterm-rule").count()) { const [r, ...at] = f.incoterm.split(" "); await p.selectOption("#e-incoterm-rule", r); await p.fill("#e-incoterm", at.join(" ")); } }, lineFields(lines(2), "invoice")) });
     add(/^Commercial invoice/, { pdf: (v) => C.invoice({ ...g, lines: lines(v).map((l) => ({ ...l })) }, { number: g.invoiceNo, date: D.inv, payment: R.payText, certifies: !f.uncertified }),
       fill: (v) => all(fields({ number: g.invoiceNo, date: D.inv, currency: f.currency }), async (p) => { if (await p.locator("#e-incoterm-rule").count()) { const [r, ...at] = f.incoterm.split(" "); await p.selectOption("#e-incoterm-rule", r); await p.fill("#e-incoterm", at.join(" ")); } }, // (the invoice gives each line's packages and weights, as most do, under "Add packages and weights": it stands for the
-        // packing list, Customs Instruction 43/2024; or, where the file says so, it gives none)
+        // packing list, графы 31, 35 и 38 ДТ, Решение КТС № 257; or, where the file says so, it gives none)
         async (p) => { const add = p.getByRole("button", { name: /^Add packages and weights$/ }); if (!f.bareInvoice && await add.count()) { await add.click(); await p.waitForTimeout(300); } },
         lineFields(lines(v), "invoice", !!f.bareInvoice),
-        // (each line gives its origin, or, where the file says so, the first doesn't: Customs Instruction 43/2024)
+        // (each line gives its origin, or, where the file says so, the first doesn't: ТК ЕАЭС ст. 29, Решение Совета
+        // ЕЭК № 49 п. 23)
         async (p) => { if (f.uncertified && await p.locator("#l0-origin").count()) await p.selectOption("#l0-origin", ""); }) });
     add(/^Packing list/, { pdf: (v) => C.packing({ ...g, lines: f.lines.map((l, i) => ({ ...l, packages: pkgs(v)[i] })) }, { number: `${f.key.toUpperCase()}-PL-${R.n}`, date: D.inv }),
       fill: (v) => all(fields({ number: `${f.key.toUpperCase()}-PL-${R.n}`, date: D.inv }), lineFields(f.lines.map((l, i) => ({ ...l, packages: pkgs(v)[i] })), "packing")) });

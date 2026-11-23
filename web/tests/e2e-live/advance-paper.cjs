@@ -93,7 +93,8 @@ let t;
     await sp.fill("#e-number", "BW-PL-26-0526"); await sp.fill("#e-date", day(-2)); await sp.fill("#l0-desc", "LED panel lights, 600 x 600 mm");
     await sp.fill("#l0-packages", "400"); await sp.fill("#l0-netKg", "7200"); await sp.fill("#l0-grossKg", "8100");
   });
-  // (no certificate of origin: goods from China need none, the invoice stating their origin, Customs Instruction 43/2024)
+  // (no certificate of origin: goods from China need none, the invoice stating their origin, ТК ЕАЭС ст. 29, Решение
+  // Совета ЕЭК № 49 п. 23)
   ok(!(await openOnLink(sp, sp.link, "Certificate of origin")), "the supplier isn't asked for a certificate of origin: the invoice states the LED panels' origin");
   await docOnLink("Bill of lading", async () => {
     for (const [sel, v] of [["#e-number", "OOLU2605261"], ["#e-date", day(-1)], ["#e-vessel", "OOCL GUANGZHOU"], ["#e-voyage", "026W"], ["#e-container", "OOLU2605268"], ["#e-packages", "400"], ["#e-grossKg", "8100"]]) if (await sp.locator(sel).count()) await sp.fill(sel, v);

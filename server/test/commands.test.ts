@@ -77,7 +77,7 @@ async function both(caller: Caller, name: string, args: unknown[]) {
 
 const CASES: [string, Caller, string, unknown[]][] = [
   // (the packing list before the invoice: an invoice giving each line's packages and weights stands for one still to send,
-  // Customs Instruction 43/2024)
+  // графы 31, 35 и 38 ДТ, Решение КТС № 257)
   ["supplier submits the packing list", link("SF-26-0412", "ningbo", "p-chen"), "submitDocument", ["SF-26-0412", "PL", { name: "pl.pdf", size: 80_000 }, null, null, { number: "NB-PL-26-0091", packages: 320, grossKg: 3860, netKg: 3360,
     lines: [{ desc: { en: "LED lamps 9 W" }, hs: "", qty: 12000, unit: "pcs", unitPrice: 0, value: 0, packages: 120, grossKg: 1140, netKg: 960, origin: "" },
       { desc: { en: "LED panel fittings" }, hs: "", qty: 800, unit: "pcs", unitPrice: 0, value: 0, packages: 200, grossKg: 2720, netKg: 2400, origin: "" }] }]],

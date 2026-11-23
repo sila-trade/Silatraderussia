@@ -518,8 +518,8 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
   const subs: Sub[] = invIn && !d.submit.some((x) => x.type === "CONTRACT") ? [...d.submit, { type: "CONTRACT", at: invIn.at, by: d.importer }] : d.submit;
   for (const sub of subs) {
     let it = s.checklist.find((i) => i.type === sub.type);
-    // a document only the credit calls for (a certificate of origin the goods' origin doesn't need, Customs Instruction
-    // 43/2024) is on the seller's list as the credit's, as applyCredit puts it there
+    // a document only the credit calls for (a certificate of origin the goods' origin doesn't need, ТК ЕАЭС ст. 29,
+    // Решение Совета ЕЭК № 49 п. 23) is on the seller's list as the credit's, as applyCredit puts it there
     if (!it && d.payment === "lc" && creditAsks(st, s).includes(sub.type)) {
       it = { key: `credit-${sub.type}`, type: sub.type, label: { ...DOC[sub.type].name }, owner: s.exporter, due: "before_shipping", state: "to_submit", addedBy: "credit" };
       s.checklist.push(it);

@@ -15,7 +15,8 @@ import { rulesCoo } from "./coo";
 // all in and checked, or its days before arrival come (desk-timing.test.ts). Until then no desk lists it and nobody
 // there is told. And goods re-exported from a EAEU state (Spanish salmon from Dammam) are not a
 // CIS free-trade origin claim: no CT-1 certificate is asked for, and the certificate the Dammam chamber issues for them passes. (Goods
-// of Spanish origin need no certificate at all, the invoice stating the origin, Customs Instruction 43/2024: the
+// of Spanish origin need no certificate at all, the invoice stating the origin, ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49
+// п. 23: the
 // importer asks for one where these tests send it.)
 
 const AT = "2026-10-01T09:00:00.000Z";

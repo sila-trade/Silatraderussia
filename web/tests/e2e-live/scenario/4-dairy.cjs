@@ -138,7 +138,7 @@ stage("dairy", async (k) => {
   const ready = await until(brk, (st) => F.fileOf(st, id)?.checklist.every((i) => i.state === "checked"), 20000);
   ok(F.fileOf(ready, id)?.checklist.every((i) => i.state === "checked") && !F.item(ready, id, "FOOD"), `every document is in; Rospotrebnadzor's release isn't on the file, Rospotrebnadzor gives it in its own system (${F.fileOf(ready, id)?.checklist.filter((i) => i.state !== "checked").map((i) => i.type).join(", ") || "all in"})`);
   // approved before the truck reaches the border: the broker files it in the customs system, its number the pre-clearance
-  // reference the land post looks up (Customs Instructions No. 24 of 2026)
+  // reference the land post looks up (preliminary information, ТК ЕАЭС ст. 11; Решение Коллегии ЕЭК № 56)
   const { est } = await F.declare(clerk, brk, id);
   ok(/^none|RUB.0\.00/.test(est ?? ""), `Sila's duty estimate: none, CIS free-trade origin backed by the producer's certificate (${est})`);
   await go(col, `/trade/shipment/?id=${id}`, 1800);

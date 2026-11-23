@@ -65,7 +65,8 @@ describe("a party waited on for documents due on different days (finding 21)", (
     const p = planOf("gorizont", id);
     expect(p.title).toMatch(/^Waiting for Ningbo Everbright Lighting('s documents| to send the commercial invoice and bill of lading)$/);
     // the invoice's day for the documents due with it, and the bill of lading's own
-    // (no certificate of origin and no packing list asked yet: the invoice decides both, Customs Instruction 43/2024)
+    // (no certificate of origin and no packing list asked yet: the invoice decides both, ТК ЕАЭС ст. 29, Решение Совета
+    // ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
     expect(p.body).toMatch(/^It still has to send the commercial invoice by [^,]+, and the bill of lading by /);
   });
 });

@@ -425,6 +425,8 @@ describe("the documents that make a file ready reach the broker in one notice, t
     FORM.submitDocument(st, actor(cmr.owner), id, cmr.key, pdf(`CMR-${id}`), "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "NCF-CMR-26-07714" });
     // (the importer's foreign trade contract, which it declares under)
     send(id, "CONTRACT", { number: "RU-77/2026" });
+    // (and its declaration of conformity for the beef, which ТР ТС 034/2013's list asks: Решение Коллегии ЕЭК № 140/2022)
+    send(id, "DOCONF", { number: "ЕАЭС N RU Д-BD.РА01.В.10234/26" });
     const before = new Set(st.notices);
     const plan = releasePlan(st, file(id))!;
     COMMANDS.releaseDocuments(st, imp, id, plan.to, plan.docs);

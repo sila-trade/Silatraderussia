@@ -37,7 +37,8 @@ const invoice = (id: string, o: { partial?: boolean; origin?: string; incoterm?:
   total: 10000, grossKg: 2000, packages: 100, partial: !!o.partial, lines: [{ ...fans(o.origin ?? "CN"), qty: 1000, unitPrice: 10, value: 10000, netKg: 1800, grossKg: 2000, packages: 100 }] });
 const packing = (id: string, qty: number, origin = "CN") => send(id, "PL", { number: `NB-PL-${id}`, packages: qty / 10, grossKg: qty * 2,
   lines: [{ ...fans(origin), qty, unitPrice: 0, value: 0, netKg: qty * 1.8, grossKg: qty * 2, packages: qty / 10 }] });
-// (the invoice first, without the shipping marks: the packing list is then asked, Customs Instruction 43/2024)
+// (the invoice first, without the shipping marks: the packing list is then asked, ТК ЕАЭС ст. 29, Решение Совета ЕЭК
+// № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
 const valuation = (id: string) => signalsOf(st, file(id)).find((x) => x.key.startsWith("valuation-"));
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });

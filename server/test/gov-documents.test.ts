@@ -131,11 +131,12 @@ describe("what customs and the agencies get from a file", () => {
   it("an agency's view isn't ready to declare while an item it doesn't see is still to come", () => {
     const { id } = opened();
     COMMANDS.setShared(st, imp, id, true);
-    // everything in but the importer's declaration of conformity, which Rosselkhoznadzor doesn't use
-    for (const i of file(id).checklist) if (i.type !== "DOCONF") i.state = "checked";
-    expect(file(id).checklist.some((i) => i.type === "DOCONF" && i.state !== "checked")).toBe(true);
+    // everything in but the foreign trade contract, which Rosselkhoznadzor doesn't use (milled rice asks no document of
+    // conformity at customs: the grain regulation's list names rice in the husk, Решение Коллегии ЕЭК № 20/2014)
+    for (const i of file(id).checklist) if (i.type !== "CONTRACT") i.state = "checked";
+    expect(file(id).checklist.some((i) => i.type === "CONTRACT" && i.state !== "checked")).toBe(true);
     const seen = viewFor(st, "rsn").shipments.find((s) => s.id === id)!;
-    expect(seen.checklist.some((i) => i.type === "DOCONF")).toBe(false);
+    expect(seen.checklist.some((i) => i.type === "CONTRACT")).toBe(false);
     expect(stage(seen)).toBe("collecting");
     expect(stage(file(id))).toBe("collecting");
     // the browser makes the view again from the server's: it still isn't ready

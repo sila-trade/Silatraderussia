@@ -8,6 +8,7 @@ import { planFor } from "@core/plan";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
+import { FORM } from "./form";
 
 // A draft accepted under a collection against acceptance, unpaid at maturity, protested and returned to the seller
 // (URC 522 Art. 24, 26): the importer took the documents on its acceptance, and the seller pursues the draft with it
@@ -17,6 +18,12 @@ const AT = "2026-10-01T09:00:00.000Z", FILE = "SF-26-0415";
 const seller = { org: "siam", person: "p-somchai" }, bank = { org: "severny", person: "p-romanova" };
 let st: State, now = Date.parse(AT);
 const file = () => st.shipments.find((s) => s.id === FILE)!;
+// (the importer's certificate of conformity for the tyres, in: ТР ТС 018/2011's list names them, Решение Коллегии ЕЭК
+// № 77/2015; what these tests read is the draft's end, not the certificate the file still waits for)
+const certificateIn = () => {
+  const c = file().checklist.find((i) => i.type === "COC");
+  if (c) FORM.submitDocument(st, { org: "kap", person: Object.values(st.people).find((p) => p.org === "kap")!.id }, FILE, c.key, { name: "coc.pdf", size: 1000 }, "link", undefined, { number: "ЕАЭС RU С-TH.АБ12.В.00123/26" } as never);
+};
 const itemOf = (t: string) => file().checklist.find((i) => i.type === t)!;
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 const planOf = (org: string) => {
@@ -28,6 +35,7 @@ beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ now: () => now } a
 
 describe("an accepted draft unpaid at maturity, protested and returned", () => {
   it("the seller reads that its draft came back protested; the importer, that the seller pursues it with it", () => {
+    certificateIn();
     Object.assign(file(), { payment: "cad", collection: "da", collecting: undefined, order: { org: "siam", answer: "accepted", at: AT, by: "p-somchai" } });
     for (const r of st.reviews) if (r.shipment === FILE) r.state = "done" as never;
     COMMANDS.answerCollection(st, bank, FILE, true, "QB-COL");
@@ -187,6 +195,7 @@ describe("the collecting bank's remittance, by whose the collection charges are 
 
 describe("the importer's bill, released by the collecting bank against its acceptance (manual run 24)", () => {
   it("the delivery order's lead says the bank released the bill to it, never that it releases it", () => {
+    certificateIn();
     Object.assign(file(), { payment: "cad", collection: "da", collecting: undefined, order: { org: "siam", answer: "accepted", at: AT, by: "p-somchai" } });
     for (const r of st.reviews) if (r.shipment === FILE) r.state = "done" as never;
     COMMANDS.answerCollection(st, bank, FILE, true, "QB-COL");

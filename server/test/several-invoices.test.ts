@@ -46,8 +46,9 @@ describe("a transport document covering several invoices", () => {
     expect(inv2.owner).toBe(item(id, keyOf(id, "INV")).owner);
     const req = st.requests.find((r) => r.shipment === id && r.to === inv2.owner && r.state === "open")!;
     expect(req.keys).toEqual(expect.arrayContaining([inv2.key]));
-    // with no packing list or certificate of origin of its own yet: its invoice decides both (Customs Instruction
-    // 43/2024; the owner, 31 October); where the file asks a certificate whatever the invoice says, a chamber certifies
+    // with no packing list or certificate of origin of its own yet: its invoice decides both (ТК ЕАЭС ст. 29, Решение
+    // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257; the owner, 31 October); where the file asks a
+    // certificate whatever the invoice says, a chamber certifies
     // each invoice
     expect(file(id).checklist.filter((i) => i.part === 2).map((i) => i.type)).toEqual(["INV"]);
     // the broker and the supplier may add one too; a third is numbered on
@@ -56,7 +57,7 @@ describe("a transport document covering several invoices", () => {
     expect(() => COMMANDS.addInvoice(st, { org: "severput", person: "p-x" }, id)).toThrow(expect.objectContaining({ code: "not_now" }));
   });
 
-  it("asks each invoice's packing list until that invoice gives each line's packages and weights (Customs Instruction 43/2024)", () => {
+  it("asks each invoice's packing list until that invoice gives each line's packages and weights (графы 31, 35 и 38 ДТ, Решение КТС № 257)", () => {
     const id = open();
     const sent = (n: number, e: Record<string, unknown>) => send(id, keyOf(id, "INV", n === 1 ? undefined : n), { currency: "USD", incoterm: "CIF Saint Petersburg", marks: `GULF / RUSSIA / ${n}`, ...e });
     // the first invoice gives them: its packing list comes off, and a next invoice can still be added, with its own
