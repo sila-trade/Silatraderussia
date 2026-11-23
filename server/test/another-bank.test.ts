@@ -18,7 +18,7 @@ import { withdrawnWords } from "@core/link-words";
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0418";
 const imp = { org: "gulf", person: "p-fatima" };
-const FIRST = { name: "Sberbank", email: "tf@sberbank.example", country: "KW" };
+const FIRST = { name: "Sberbank", email: "tf@sberbank.example", country: "RU" };
 const OTHER = { name: "ICBC Bank (Moscow)", email: "lc@icbcmoscow.ru", country: "RU" };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;

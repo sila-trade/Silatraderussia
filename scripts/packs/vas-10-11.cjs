@@ -2,9 +2,9 @@
 // Vas & co, cleared by Vas imports. Door hardware made in China, resold from Riyadh, for Customs Instruction 43/2024:
 //  10, by sea from Dammam, paid in advance: the invoice gives each line's origin, packages and weights and the shipping
 //      marks, so no certificate of origin and no packing list; the goods leave from the seller's Saudi stock, so the Saudi
-//      import declaration is asked and no duty is charged again (GCC single point of entry); planted: the bill of lading
+//      import declaration is asked and no duty is charged again (EAEU single point of entry); planted: the bill of lading
 //      counts 330 cartons, not 340;
-//  11, by road to Nuwaiseeb, on open account: the invoice gives none of them, so the certificate of origin is asked and
+//  11, by road to Pogranichny, on open account: the invoice gives none of them, so the certificate of origin is asked and
 //      the packing list kept; planted: the certificate states the origin as Saudi Arabia, not China.
 // Everything is made up. The pack's layout is kit.cjs's (README.md in this folder).
 //   node scripts/packs/vas-10-11.cjs <out dir>   (writes <out dir> and <out dir>.zip)
@@ -19,11 +19,11 @@ const SUPPLIER = {
   addr: ["Al Sulay Industrial Area, Street 112", "Riyadh 14322, Saudi Arabia"], reg: "CR 1010784452",
   bank: { name: "Najd Commercial Bank, Riyadh Main Branch", bic: "NJCBSARI", account: spaced(iban("SA", "45000000608124370019")) },
 };
-const IMPORTER = { name: "Vas & co", addr: ["Al-Rai Industrial Area, Block 1, Street 22", "Kuwait"], cr: "CR 007", licence: "007007" };
-const BANK = { name: "Sila Test Bank", addr: ["Trade Finance Department", "Kuwait City, Kuwait"], color: "#1d3557" };
+const IMPORTER = { name: "Vas & co", addr: ["Kotlyakovo Industrial Area, Block 1, Street 22", "Russia"], cr: "CR 007", licence: "007007" };
+const BANK = { name: "Sila Test Bank", addr: ["Trade Finance Department", "Moscow, Russia"], color: "#1d3557" };
 const BENEFICIARY_BANK = { name: SUPPLIER.bank.name, addr: ["King Fahd Road, Al Olaya", "Riyadh, Saudi Arabia"], bic: SUPPLIER.bank.bic };
 const CARRIER = { name: "Orient Star Container Line Ltd.", addr: ["Office 304, King Abdulaziz Port Business Centre", "Dammam, Saudi Arabia"], color: "#12355b" };
-const AGENT = { name: "Shuwaikh Maritime Agencies Co.", addr: ["Shuwaikh Port, Gate 3", "Kuwait"], color: "#0f4c5c" };
+const AGENT = { name: "Neva Maritime Agencies Co.", addr: ["Saint Petersburg, Gate 3", "Russia"], color: "#0f4c5c" };
 const HAULIER = { name: "Najd Overland Transport Co.", addr: ["Al Sulay Industrial Area, Street 9", "Riyadh, Saudi Arabia"], color: "#4a5a1c" };
 const ZATCA = { name: "Zakat, Tax and Customs Authority", addr: ["Customs, King Abdulaziz Port", "Dammam, Saudi Arabia"], color: "#0b5d3b" };
 const CHAMBER = { name: "Riyadh Chamber", color: "#3d3f8f" };
@@ -34,18 +34,18 @@ const HANDLE = { desc: "Door handle, aluminium, lever type", hs: "8302419000", u
 const HINGE = { desc: "Door hinge, aluminium, 100 mm", hs: "8302100000", unit: "pcs", price: 1.7, origin: "CN" };
 const S10 = {
   key: "10-door-hardware-sea-advance-payment", goods: "Door handles and hinges", supplier: SUPPLIER, importer: IMPORTER,
-  pol: "Dammam, King Abdulaziz Port (SADMM)", pod: "Shuwaikh Port, Kuwait (KWSWK)", place: "Riyadh", incoterm: "CFR Shuwaikh Port", currency: "USD",
+  pol: "Dammam, King Abdulaziz Port (SADMM)", pod: "Big Port of Saint Petersburg, Russia (RULED)", place: "Riyadh", incoterm: "CFR Saint Petersburg", currency: "USD",
   vessel: "ORIENT STAR CORAL", voyage: "2645N", container: container("OSCU", "264518"), seal: "OS2645204", bl: "OSCL26DMM02451", booking: "OSCL-BK-26-02451",
-  invoiceNo: "FWZ-INV-26-1131", marks: "VAS & CO / KUWAIT / FWZ-1131 / 1-340",
+  invoiceNo: "FWZ-INV-26-1131", marks: "VAS & CO / RUSSIA / FWZ-1131 / 1-340",
   entry: { number: "DMM-IM-26-1093316", entitlement: "ENT-SA-26-0391542", date: "2026-09-14" },
   lines: [{ ...HANDLE, qty: 9600, packages: 240, net: 1920, gross: 2088 }, { ...HINGE, qty: 12000, packages: 100, net: 2640, gross: 2790 }],
   dates: { pi: "2026-10-23", deposit: "2026-10-25", inv: "2026-10-29", bl: "2026-10-30", balance: "2026-10-31", do: "2026-10-31", eta: "2026-11-04" },
 };
 const S11 = {
   key: "11-door-hardware-road-open-account", goods: "Door handles and hinges", supplier: SUPPLIER, importer: IMPORTER,
-  pol: "Riyadh, Saudi Arabia", pod: "Nuwaiseeb border, Kuwait", place: "Riyadh", incoterm: "DAP Nuwaiseeb border", currency: "USD",
-  truck: "Truck RNA 4821, trailer RKD 3916 (Saudi Arabia)", cmr: "NOT-CMR-26-04563", invoiceNo: "FWZ-INV-26-1132", marks: "VAS & CO / KUWAIT / FWZ-1132 / 1-180",
-  entry: { number: "DMM-IM-26-1184207", entitlement: "ENT-SA-26-0418827", date: "2026-10-19", onward: "Kuwait, by road" },
+  pol: "Riyadh, Saudi Arabia", pod: "Pogranichny border, Russia", place: "Riyadh", incoterm: "DAP Pogranichny border", currency: "USD",
+  truck: "Truck RNA 4821, trailer RKD 3916 (Saudi Arabia)", cmr: "NOT-CMR-26-04563", invoiceNo: "FWZ-INV-26-1132", marks: "VAS & CO / RUSSIA / FWZ-1132 / 1-180",
+  entry: { number: "DMM-IM-26-1184207", entitlement: "ENT-SA-26-0418827", date: "2026-10-19", onward: "Russia, by road" },
   lines: [{ ...HANDLE, qty: 4800, packages: 120, net: 960, gross: 1044 }, { ...HINGE, qty: 7200, packages: 60, net: 1584, gross: 1674 }],
   dates: { pi: "2026-10-23", inv: "2026-10-29", cmr: "2026-10-30", eta: "2026-11-02" },
 };
@@ -68,7 +68,7 @@ function transfer(f, { ref, date, amount, what }) {
     parties: [{ label: "Ordering customer (50K)", lines: party(f.importer) }, { label: "Beneficiary's bank (57A)", lines: [BENEFICIARY_BANK.name, ...BENEFICIARY_BANK.addr, `SWIFT ${BENEFICIARY_BANK.bic}`] }, { label: "Beneficiary (59)", lines: [f.supplier.name, `IBAN ${f.supplier.bank.account}`] }],
     blocks: [{ heading: "Remittance information (70)", text: what }],
     cert: "We confirm that the transfer above was sent by SWIFT on the value date shown, debiting the ordering customer's account.",
-    signer: { name: "Payments operations", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · PAYMENTS`, color: BANK.color }, place: "Kuwait City", date,
+    signer: { name: "Payments operations", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · PAYMENTS`, color: BANK.color }, place: "Moscow", date,
   };
 }
 /** The commercial invoice: detailed (each line's origin, packages and weights, and the marks), or `bare` (none of them). */
@@ -112,7 +112,7 @@ function deliveryOrder(f, { number }) {
     parties: [{ label: "Deliver to", lines: party(f.importer) }, { label: "Container / seal", lines: [f.container, `Seal ${f.seal}`] }],
     table: { cols: [["Marks", "l"], ["Packages", "r"], ["Description", "l"], ["Gross kg", "r"]], rows: [[f.marks, num(f.packages, 0), f.goods, num(f.gross, 0)]] },
     cert: "Please deliver the goods above to the party named, against customs release. Freight and local charges settled.",
-    signer: { name: "Operations desk", role: AGENT.name }, stamp: { text: `${AGENT.name.toUpperCase()} · RELEASED`, color: AGENT.color }, place: "Kuwait", date: f.dates.do,
+    signer: { name: "Operations desk", role: AGENT.name }, stamp: { text: `${AGENT.name.toUpperCase()} · RELEASED`, color: AGENT.color }, place: "Russia", date: f.dates.do,
   };
 }
 function consignmentNote(f) {
@@ -120,7 +120,7 @@ function consignmentNote(f) {
     issuer: { name: HAULIER.name, lines: [...HAULIER.addr, "International road transport"], color: HAULIER.color, mark: "NO" },
     title: "International consignment note (CMR)", subtitle: "Convention on the Contract for the International Carriage of Goods by Road · copy 2, for the consignee",
     meta: [["CMR no.", f.cmr], ["Taken over", `${f.pol}, ${f.dates.cmr}`], ["Place of delivery", f.pod], ["Vehicle", f.truck]],
-    meta2: [["Route", "Riyadh, Al Jubail, Al Khafji, Nuwaiseeb"], ["Documents attached", "Invoice, packing list, certificate of origin, Saudi import declaration"], ["Carriage charges", "Paid by the sender"], ["Expected at the border", f.dates.eta]],
+    meta2: [["Route", "Riyadh, Al Jubail, Al Khafji, Pogranichny"], ["Documents attached", "Invoice, packing list, certificate of origin, Saudi import declaration"], ["Carriage charges", "Paid by the sender"], ["Expected at the border", f.dates.eta]],
     parties: [{ label: "Sender (1)", lines: party(f.supplier) }, { label: "Consignee (2)", lines: party(f.importer) }, { label: "Carrier (16)", lines: [HAULIER.name, ...HAULIER.addr] }],
     table: { cols: [["Marks", "l"], ["Packages", "r"], ["Description of goods", "l"], ["HS code", "l"], ["Gross kg", "r"]],
       rows: f.lines.map((l) => [f.marks, `${num(l.packages, 0)} cartons`, l.desc, l.hs.slice(0, 6), num(l.gross, 0)]), foot: [{ text: "Total" }, `${num(f.packages, 0)} cartons`, "", "", num(f.gross, 0)] },
@@ -128,19 +128,19 @@ function consignmentNote(f) {
     signer: { name: "Saad Al-Mutairi, driver", role: `For the carrier, ${HAULIER.name}` }, stamp: { text: `${HAULIER.name.toUpperCase()} · LOADED`, color: HAULIER.color }, place: "Riyadh", date: f.dates.cmr,
   };
 }
-/** The import declaration at the GCC's first point of entry (Dammam): the duty paid there, its entitlement number (Customs Instruction 104/2017). */
+/** The import declaration at the EAEU's first point of entry (Dammam): the duty paid there, its entitlement number (Customs Instruction 104/2017). */
 function entryDeclaration(f) {
   const duty = (v) => Math.round(v * 0.05 * 100) / 100;
   return {
     issuer: { name: ZATCA.name, lines: ZATCA.addr, color: ZATCA.color, mark: "ZT" },
-    title: "Import declaration", titleAr: "بيان استيراد", subtitle: "First point of entry into the GCC customs union · duty paid, goods free to circulate",
+    title: "Import declaration", titleAr: "بيان استيراد", subtitle: "First point of entry into the EAEU customs union · duty paid, goods free to circulate",
     meta: [["Declaration no.", f.entry.number], ["Date", f.entry.date], ["Entitlement no.", f.entry.entitlement], ...(f.entry.onward ? [["Onward to", f.entry.onward]] : [])],
     // (goods imported into the seller's stock name no final consignee: the buyer came later)
     parties: [{ label: "Importer", lines: party(f.supplier) }, ...(f.entry.onward ? [{ label: "Final consignee", lines: party(f.importer) }] : [])],
     table: { cols: [["Description", "l"], ["HS code", "l"], ["Origin", "l"], ["Value (USD)", "r"], ["Duty 5% (USD)", "r"]],
       rows: f.lines.map((l) => [l.desc, l.hs.slice(0, 8), "China", num(l.qty * l.price), num(duty(l.qty * l.price))]),
       foot: [{ text: "Total", span: 3 }, num(f.total), num(f.lines.reduce((a, l) => a + duty(l.qty * l.price), 0))] },
-    cert: "The customs duty on the goods above was paid at the first point of entry into the GCC customs union. The entitlement number goes with them to the state of final destination.",
+    cert: "The customs duty on the goods above was paid at the first point of entry into the EAEU customs union. The entitlement number goes with them to the state of final destination.",
     signer: { name: "Customs officer", role: ZATCA.name }, stamp: { text: "ZATCA CUSTOMS · DUTY PAID", color: ZATCA.color }, place: "Dammam", date: f.entry.date,
   };
 }
@@ -158,7 +158,7 @@ const goodsRows = (f) => [
 const P10 = "PI-FWZ-26-0431";
 const SELECT10 = {
   title: "10. Door hardware by sea, paid in advance",
-  sub: `Tawfiq & co sells to Vas & co, CFR Shuwaikh Port, USD ${num(S10.total)}: 30% with the order, the balance against a copy of the bill of lading. The invoice gives each line's origin, packages and weights, and the shipping marks, so Sila asks for no certificate of origin and no packing list. The goods leave from Tawfiq & co's stock in Saudi Arabia, so Sila asks for the Saudi import declaration, and no duty is charged again in Kuwait.`,
+  sub: `Tawfiq & co sells to Vas & co, CFR Saint Petersburg, USD ${num(S10.total)}: 30% with the order, the balance against a copy of the bill of lading. The invoice gives each line's origin, packages and weights, and the shipping marks, so Sila asks for no certificate of origin and no packing list. The goods leave from Tawfiq & co's stock in Saudi Arabia, so Sila asks for the Saudi import declaration, and no duty is charged again in Russia.`,
   sections: [
     { heading: "New shipment, as Vas & co", rows: [
       ["Supplier", "Who is your supplier?", "Tawfiq & co"],
@@ -171,7 +171,7 @@ const SELECT10 = {
       ["Deal", "How do you pay Tawfiq & co?", "Advance payment"],
       ["Deal", "Which transport document?", "Paper bill of lading"],
       ["Deal", "The originals", "Originals by courier"],
-      ["Transport", "Arriving at", "Shuwaikh Port"],
+      ["Transport", "Arriving at", "Saint Petersburg"],
       ["Broker", "Who arranges the customs clearance?", "Vas imports"],
       ["Broker", "When documents come in", "Send them on automatically"],
     ] },
@@ -201,7 +201,7 @@ const SELECT10 = {
 };
 const SELECT11 = {
   title: "11. Door hardware by road, open account",
-  sub: `Tawfiq & co sells to Vas & co, DAP Nuwaiseeb border, USD ${num(S11.total)}, paid 30 days after the consignment note. The invoice gives no origin, packages, weights or marks, so Sila asks for the certificate of origin and the packing list after it.`,
+  sub: `Tawfiq & co sells to Vas & co, DAP Pogranichny border, USD ${num(S11.total)}, paid 30 days after the consignment note. The invoice gives no origin, packages, weights or marks, so Sila asks for the certificate of origin and the packing list after it.`,
   sections: [
     { heading: "New shipment, as Vas & co", rows: [
       ["Supplier", "Who is your supplier?", "Tawfiq & co"],
@@ -213,7 +213,7 @@ const SELECT11 = {
       ["Deal", "Delivery terms", "DAP (The supplier books the transport)"],
       ["Deal", "How do you pay Tawfiq & co?", "Open account"],
       ["Deal", "Which transport document?", "Road consignment note (CMR)"],
-      ["Transport", "Arriving at", "Nuwaiseeb border"],
+      ["Transport", "Arriving at", "Pogranichny border"],
       ["Broker", "Who arranges the customs clearance?", "Vas imports"],
       ["Broker", "When documents come in", "Send them on automatically"],
     ] },
@@ -251,28 +251,28 @@ None of the numbers repeat earlier packs or your friend's pack (1 to 3). Each fo
 
 Tawfiq & co, Al Sulay Industrial Area, Street 112, Riyadh, Saudi Arabia. Contact Tawfiq Al-Otaibi, General manager. Bank: Najd Commercial Bank, SWIFT NJCBSARI, IBAN ${SUPPLIER.bank.account}.
 
-It resells door hardware made in China from its stock in Saudi Arabia, so both shipments are of Chinese origin and leave from Saudi Arabia. The duty was paid when the goods entered Saudi Arabia at Dammam (the GCC's first point of entry), so Kuwait doesn't charge it again, and no GCC certificate applies.
+It resells door hardware made in China from its stock in Saudi Arabia, so both shipments are of Chinese origin and leave from Saudi Arabia. The duty was paid when the goods entered Saudi Arabia at Dammam (the EAEU's first point of entry), so Russia doesn't charge it again, and no CT-1 certificate applies.
 
 ## 10. Door hardware by sea, paid in advance
 
-- **Goods:** 9,600 door handles (8302419000) and 12,000 door hinges (8302100000). USD ${num(S10.total)}, CFR Shuwaikh Port.
+- **Goods:** 9,600 door handles (8302419000) and 12,000 door hinges (8302100000). USD ${num(S10.total)}, CFR Saint Petersburg.
 - **Shipment:** ${num(S10.packages, 0)} cartons, ${num(S10.gross, 0)} kg.
-- **Vessel:** ${S10.vessel} ${S10.voyage}, Dammam to Shuwaikh.
+- **Vessel:** ${S10.vessel} ${S10.voyage}, Dammam to Saint Petersburg.
 - **Container and B/L:** container ${S10.container}. B/L ${S10.bl}, to Vas & co.
-- **Opening the file:** by sea, post Shuwaikh Port, made in China, shipped from Saudi Arabia, CFR, payment in advance, paper bill of lading.
+- **Opening the file:** by sea, post Saint Petersburg, made in China, shipped from Saudi Arabia, CFR, payment in advance, paper bill of lading.
 - **Payment:** 30% deposit (USD ${num(DEPOSIT)}) with the order and the balance (USD ${num(BALANCE)}) against a copy of the bill of lading. There is one MT103 copy for each transfer.
 - **Proforma:** number, date, lines, currency and delivery terms, and the seller's bank. Nothing else: the HS code, origin, packages and weights are the invoice's, and the payment terms are the sale's own, as the document words them — Sila asks for no figure.
 - **Invoice:** gives each line's origin, packages and weights, and the shipping marks: no certificate of origin and no packing list.
-- **Saudi import declaration:** ${S10.entry.number}, entitlement number ${S10.entry.entitlement}, ${day(S10.entry.date)}: the duty paid at Dammam when the goods entered Saudi Arabia. Sila asks for it because the goods leave from Saudi Arabia but were made in China; no duty is charged again in Kuwait.
+- **Saudi import declaration:** ${S10.entry.number}, entitlement number ${S10.entry.entitlement}, ${day(S10.entry.date)}: the duty paid at Dammam when the goods entered Saudi Arabia. Sila asks for it because the goods leave from Saudi Arabia but were made in China; no duty is charged again in Russia.
 - **Defect:** the bill of lading counts 330 cartons; the invoice says 340. Sila's "Weights and packages agree" check fails. Send \`05 Bill of lading (corrected)\`.
-- **Delivery order:** SMA-DO-26-8215 from Shuwaikh Maritime Agencies.
+- **Delivery order:** SMA-DO-26-8215 from Neva Maritime Agencies.
 
 ## 11. Door hardware by road, open account
 
-- **Goods:** 4,800 door handles (8302419000) and 7,200 door hinges (8302100000). USD ${num(S11.total)}, DAP Nuwaiseeb border.
+- **Goods:** 4,800 door handles (8302419000) and 7,200 door hinges (8302100000). USD ${num(S11.total)}, DAP Pogranichny border.
 - **Shipment:** ${num(S11.packages, 0)} cartons, ${num(S11.gross, 0)} kg.
-- **Transport:** CMR ${S11.cmr} from Najd Overland Transport, Riyadh to Nuwaiseeb. Expected 2 Nov 2026.
-- **Opening the file:** by road, post Nuwaiseeb border, made in China, shipped from Saudi Arabia, DAP, open account.
+- **Transport:** CMR ${S11.cmr} from Najd Overland Transport, Riyadh to Pogranichny. Expected 2 Nov 2026.
+- **Opening the file:** by road, post Pogranichny border, made in China, shipped from Saudi Arabia, DAP, open account.
 - **Proforma:** number, date, lines, currency and delivery terms only; on open account the seller's bank is asked on the invoice.
 - **Invoice:** gives no origin, packages, weights or marks: Sila then asks for the certificate of origin and the packing list.
 - **Defect:** the Riyadh Chamber's certificate states the origin as Saudi Arabia; the goods are of China. Sila's "Origin agrees and is certified" check fails. Send \`04 Certificate of origin (corrected)\`.

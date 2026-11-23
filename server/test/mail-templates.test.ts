@@ -63,7 +63,7 @@ describe("a workflow e-mail's greeting", () => {
   it("greets a company Sila knows only by its e-mail without a blank name", async () => {
     // (the broker invited by e-mail on a first-time run read "مرحباً ،", 7 November; outbox.ts names it { en: "there" })
     const { workflowMail } = await import("../src/mail/templates");
-    const mail = (lang: "ru" | "en") => workflowMail({ kind: "invite_broker", subject: { en: "Salmiya Home Supplies has appointed you", ar: "فوّضتكم Salmiya Home Supplies" }, url: "https://sila-trading.com/register/?t=x", to: { en: "there", ar: "", ru: "" }, link: false }, lang);
+    const mail = (lang: "ru" | "en") => workflowMail({ kind: "invite_broker", subject: { en: "Mytishchi Home Supplies has appointed you", ar: "فوّضتكم Mytishchi Home Supplies" }, url: "https://sila-trading.com/register/?t=x", to: { en: "there", ar: "", ru: "" }, link: false }, lang);
     expect(mail("ru").text).toContain("Здравствуйте!");
     expect(mail("ru").text).not.toMatch(/Здравствуйте,\s*[!,]|there/);
     expect(mail("en").text).toContain("Hello there,");
@@ -83,9 +83,9 @@ describe("an e-mail with a link", () => {
   it("says what Sila is and that no account is needed, to a party that may never have heard of it", async () => {
     // (a supplier abroad's first e-mail was a link from an unknown platform, 7 November)
     const { workflowMail } = await import("../src/mail/templates");
-    const m = workflowMail({ kind: "order", subject: { en: "Salmiya Home Supplies sends you an order", ar: "ترسل إليكم سالمية طلباً" }, url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd.", ar: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "en");
+    const m = workflowMail({ kind: "order", subject: { en: "Mytishchi Home Supplies sends you an order", ar: "ترسل إليكم سالمية طلباً" }, url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd.", ar: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "en");
     expect(m.text).toMatch(/Sila is the platform this shipment's documents are handled on, and you need no account/);
-    const ru = workflowMail({ kind: "order", subject: { en: "Salmiya Home Supplies sends you an order", ar: "ترسل إليكم سالمية طلباً" }, url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd.", ar: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "ru");
+    const ru = workflowMail({ kind: "order", subject: { en: "Mytishchi Home Supplies sends you an order", ar: "ترسل إليكم سالمية طلباً" }, url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd.", ar: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "ru");
     expect(ru.text).toMatch(/Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна/);
   });
   it("to a party that has an account, or that an eBL passes through, never says no account is needed (run F, 10 November)", async () => {
@@ -107,7 +107,7 @@ describe("what the reader is asked, said once", () => {
     // (the supplier's "paid against your proforma invoice" said "Confirm in Sila once the money reaches your account"
     // in its line and again as its ask, 7 November)
     const { workflowMail } = await import("../src/mail/templates");
-    const at = (body?: { en: string; ar: string }) => workflowMail({ kind: "paid", subject: { en: "Salmiya Home Supplies paid against your proforma invoice", ar: "دفع المستورد بموجب فاتورتكم المبدئية" }, body,
+    const at = (body?: { en: string; ar: string }) => workflowMail({ kind: "paid", subject: { en: "Mytishchi Home Supplies paid against your proforma invoice", ar: "دفع المستورد بموجب فاتورتكم المبدئية" }, body,
       url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd.", ar: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "en");
     const said = at({ en: "Its bank's transfer confirmation STB-MT103-26-1160 is on the file. Confirm in Sila once the money reaches your account: you are then asked for your shipping documents.",
       ar: "تأكيد التحويل في الملف. أكّدوا في صلة بعد وصول المبلغ إلى حسابكم، ثم تُطلب منكم مستندات الشحن." });

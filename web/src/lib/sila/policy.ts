@@ -179,7 +179,7 @@ export const canSendDoc = (st: St, s: Shipment, a: Actor, doc: string) => seesDo
 export const canNameBroker = (s: Shipment, a: Actor) => clearanceOpen(s) && clearanceParty(s) === a.org;
 /** The buyer's side of the file: the importer and its broker. */
 export const onImporterSide = (s: Shipment, org: string) => org === s.importer || org === s.broker;
-/** The officer who marked a file reviewed before arrival takes the mark back, the same day in Kuwait (a slip; the owner, 1 November). */
+/** The officer who marked a file reviewed before arrival takes the mark back, the same day in Russia (a slip; the owner, 1 November). */
 export const canUndoReview = (s: Shipment, a: Actor) =>
   !!customsReview(s) && customsReview(s)!.by === a.person && !isCancelled(s) && homeDay(customsReview(s)!.at) === homeDay(new Date(clock()).toISOString())
   // (a review before arrival, taken back only while the declaration isn't filed: manual runs M5 and M10, the mark still
@@ -228,7 +228,7 @@ export function customsSees(st: St, a: Actor, s: Shipment) {
   return kind(st, a) === "customs" && !!person(st, a) && atCustoms(s);
 }
 /**
- * Recording, by choice, what customs decided after the filing as MicroClear shows it (the examination, the release): an
+ * Recording, by choice, what customs decided after the filing as the customs system shows it (the examination, the release): an
  * officer at customs, or the file's broker, which filed the declaration there and follows it (docs/adr/0028).
  */
 /**
@@ -273,13 +273,13 @@ export function canSetContact(st: Pick<State, "orgs" | "people">, a: Actor) {
   return !!o?.member && !!p && p.org === a.org && !p.left && (o.kind === "trading" || o.kind === "broker" || o.kind === "carrier" || o.kind === "bank");
 }
 
-/** An importer gives its own customs code (its registration in Kuwait Customs' system): any of its people. */
+/** An importer gives its own customs code (its registration in the customs system): any of its people. */
 /** The file's tariff lines the importer's industrial exemption certificate covers (by code or heading). */
 export const industryLines = (st: Pick<State, "orgs">, s: Pick<Shipment, "importer" | "lines">) => {
   const c = st.orgs[s.importer]?.industry;
   return c ? [...new Set(s.lines.map((l) => l.hs).filter((hs) => !!hs && c.codes.some((x) => hs.startsWith(x))))] : [];
 };
-/** The file's tariff lines an exemption on a basis may cover: under PAI's, those its certificate lists; else any. */
+/** The file's tariff lines an exemption on a basis may cover: under Minpromtorg's, those its certificate lists; else any. */
 // (only a line customs charges duty on can be exempted from it: one the tariff makes free has nothing to exempt; one the
 // tariff doesn't know may carry duty. Basmati rice, free of duty, was offered "Exempt from duty? Record the exemption":
 // manual run 7, M102)
@@ -291,7 +291,7 @@ export const exemptLines = (st: Pick<State, "orgs">, s: Pick<Shipment, "importer
 export const canRecordDutyExempt = (st: Pick<State, "orgs" | "people">, s: Shipment, a: Actor, basis?: DutyBasis) =>
   a.org === s.importer && canSetCustomsCode(st, a) && !isCancelled(s) && !isClosed(s) && !isDeclared(s) && !s.dutyExempt
     && (basis ? exemptLines(st, s, basis).length > 0 : !s.lines.some((l) => !!l.hs) || exemptLines(st, s).length > 0);
-/** Recording PAI's exemption for a shipment: for lines its certificate covers. */
+/** Recording Minpromtorg's exemption for a shipment: for lines its certificate covers. */
 export const canRecordIndustry = (st: Pick<State, "orgs" | "people">, s: Shipment, a: Actor) => canRecordDutyExempt(st, s, a, "industry");
 export function canSetCustomsCode(st: Pick<State, "orgs" | "people">, a: Actor) {
   const o = st.orgs[a.org], p = st.people[a.person];
@@ -503,7 +503,7 @@ export const amends = (st: Pick<State, "mandates">, s: Shipment, a: Actor) =>
 export const canAmend = (st: Pick<State, "mandates">, s: Shipment, a: Actor) =>
   amends(st, s, a) && !isCancelled(s) && (beingPrepared(s));
 /**
- * Gives a goods line of the file its line of Kuwait's tariff: whoever corrects the file, and the file's broker, who
+ * Gives a goods line of the file its line of the ТН ВЭД: whoever corrects the file, and the file's broker, who
  * classifies the goods it declares (the owner, 10 November: "they can change when they file"), once the supplier's
  * invoice lists them, so that it is a classification and never a change to the order; until the declaration is approved.
  */
@@ -644,7 +644,7 @@ export const canMakeBankSet = (st: St, s: Shipment, a: Actor) =>
  */
 /**
  * What customs or an agency asks for goes to the importer, who decides how to answer it (the supplier's document, or
- * another way, an inspection in Kuwait): the importer's side passes it on to whoever issues the document.
+ * another way, an inspection in Russia): the importer's side passes it on to whoever issues the document.
  */
 export const canPassOn = (s: Shipment, a: Actor, it: ChecklistItem) =>
   onImporterSide(s, a.org) && fromQuestion(it) && !!toAskOf(it) && onImporterSide(s, it.owner) && isOpen(it) && !isCancelled(s);
@@ -737,7 +737,7 @@ export const canAnswerPresentation = (st: St, s: Shipment, a: Actor, set: Parame
 export const bankHolds = (st: { bankSets?: { shipment: string; to?: string; replacedBy?: string }[] }, s: Pick<Shipment, "id" | "bank" | "bankSettled">) =>
   !!s.bank && !bankSettledAt(s) && (st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === s.bank && !x.replacedBy);
 /**
- * The file's credit stands: issued by its bank, not expired (a Kuwait day past its expiry, nothing more can be presented
+ * The file's credit stands: issued by its bank, not expired (a Moscow day past its expiry, nothing more can be presented
  * under it), and not cancelled by agreement. While it does, the file is cancelled only through the credit's own
  * cancellation, with its beneficiary's agreement (UCP 600 Art. 10(a)).
  */
@@ -1102,20 +1102,20 @@ export const canSendEblAway = (st: St, a: Actor, doc: { ebl?: { state: string; h
 export const canKeepPapers = (st: St, a: Actor) => !!person(st, a) && ["trading", "broker", "carrier", "bank"].includes(st.orgs[a.org]?.kind ?? "");
 
 /**
- * The companies that give their papers when they register: a Kuwaiti importer and a customs brokerage. Their
+ * The companies that give their papers when they register: a Russian importer and a customs brokerage. Their
  * registration is finished once each is on their account; until then they don't open files or take appointments.
  */
 export const registersPapers = (o?: Pick<State["orgs"][string], "kind" | "profile" | "country" | "member">) =>
   !!o?.member && (o.kind === "broker" || (o.kind === "trading" && o.profile === "importer" && isHome(o.country)));
 
 /**
- * A Kuwaiti importer or a brokerage registered on Sila acts on shipments only once Sila has verified it: until then it
+ * A Russian importer or a brokerage registered on Sila acts on shipments only once Sila has verified it: until then it
  * finishes registering (its papers, its team, its own details) and nothing else.
  */
 export const awaitsVerification = (st: Pick<State, "orgs">, org: string) => registersPapers(st.orgs[org]) && st.orgs[org].verified !== "verified";
 /**
  * The companies whose papers make their verification: those that register with them, and a carrier, ship agent,
- * forwarder or Kuwaiti seller on Sila still being verified (an eBL passes only between verified companies). A foreign
+ * forwarder or Russian seller on Sila still being verified (an eBL passes only between verified companies). A foreign
  * supplier gives its own checklist instead (giveKyb); a bank is verified by Sila's team, which opens its account.
  */
 export const givesPapers = (o?: Pick<State["orgs"][string], "kind" | "profile" | "country" | "member" | "verified">) =>

@@ -74,8 +74,8 @@ export function LocationPicker({ st, value, onChange, count }: { st: State; valu
 export { isOpenForCustoms };
 
 /**
- * Each agency whose release the goods need, in a few words for a list: "PAFN: not planned yet", "PAFN: samples for the
- * lab", "PAI: released". Customs' release follows theirs.
+ * Each agency whose release the goods need, in a few words for a list: "Rospotrebnadzor: not planned yet", "Rospotrebnadzor: samples for the
+ * lab", "Minpromtorg: released". Customs' release follows theirs.
  */
 /**
  * A shared file as a row, compact for long lists: what it is and when it lands; who sends it to whom and where; its
@@ -134,7 +134,7 @@ function Found({ name, f }: { name: string; f: ValueFinding }) {
 /**
  * The value, as customs weighs it before arrival (07 §8.2): the customs value and the duty on the documents' figures,
  * then what Sila compared it with, line by line, and what each comparison found (or why there was nothing to compare
- * with); then the officer's own comparison with the value declared in MicroClear. Nothing is decided in Sila.
+ * with); then the officer's own comparison with the value declared in the customs system. Nothing is decided in Sila.
  */
 export function ValueCard({ s, st, me, card }: { s: Shipment; st: State; me?: Me; card?: unknown }) {
   const { L, lang } = useT();
@@ -177,7 +177,7 @@ export function ValueCard({ s, st, me, card }: { s: Shipment; st: State; me?: Me
             <div key={i} className="mt-2.5">
               {many && <div className="mb-1 truncate font-medium text-fg">{L(x.line.desc)} <span className="ltr font-mono text-[12px] font-normal text-faint">{x.line.hs}</span></div>}
               <ul className="space-y-1.5">
-                <Found name={say(CUSTOMS_UI.kuwaitSImportPricesFor)} f={x.bench} />
+                <Found name={say(CUSTOMS_UI.russiaSImportPricesFor)} f={x.bench} />
               </ul>
             </div>
           ))}
@@ -186,7 +186,7 @@ export function ValueCard({ s, st, me, card }: { s: Shipment; st: State; me?: Me
       )}
       <div className="border-t border-line bg-surface-2/50 px-5 py-4">
         <label htmlFor="declared" className="flex items-center gap-1.5 text-[12.5px] font-medium text-fg"><Scale className="size-3.5 text-muted" />{say(CUSTOMS_UI.compareWithTheDeclarationIn)}</label>
-        {/* Sila isn't connected to MicroClear: the officer reads the declared value there and enters it here to compare */}
+        {/* Sila isn't connected to the customs system: the officer reads the declared value there and enters it here to compare */}
         <p className="mb-2.5 mt-1 text-[12px] text-muted">
           {say(CUSTOMS_UI.enterTheInvoiceValueDeclared)}
           {m.notDeclared && <span className="text-faint"> {say(CUSTOMS_UI.notDeclaredYet)}</span>}
@@ -248,7 +248,7 @@ function Fact({ k, children }: { k: string; children: React.ReactNode }) {
 
 /**
  * Where the goods are from: each line's origin on the file, the invoice and, where the file has one, the certificate of
- * origin; an invoice that doesn't certify it; the certificate; the route; and, for a duty-free origin (GCC or Arab), whether the certificate backs it and the duty it waives.
+ * origin; an invoice that doesn't certify it; the certificate; the route; and, for a duty-free origin (EAEU or Arab), whether the certificate backs it and the duty it waives.
  */
 export function OriginCard({ s, st, card }: { s: Shipment; st: State; card?: unknown }) {
   const { L, lang } = useT();

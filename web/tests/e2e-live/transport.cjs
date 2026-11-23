@@ -1,7 +1,7 @@
 // Two transport documents beyond the liner bill and the road consignment note (docs/build/WORKFLOW-GAPS.md §5.2, rows 13
 // and 14), from an empty database: rice from India in bulk on a chartered vessel, under a charter party bill of lading
 // (UCP 600 Art. 22) with the seller's weight certificate in place of a packing list; and LED panels from China by sea to
-// Dammam and on by truck to Nuwaiseeb, under one multimodal bill of lading from origin (UCP 600 Art. 19).
+// Dammam and on by truck to Pogranichny, under one multimodal bill of lading from origin (UCP 600 Art. 19).
 // BASE=http://localhost:8080 node tests/e2e-live/transport.cjs
 const { start } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
@@ -45,7 +45,7 @@ let t;
     await bulk.click(); await col.waitForTimeout(300);
     ok(/In bulk on a chartered vessel: the transport document is a charter party bill of lading, and .* sends a weight certificate in place of a packing list/.test(await main(col)), "chosen, the form says what it means: a charter party bill, a weight certificate");
   });
-  const bulkId = await open("shuwaikh");
+  const bulkId = await open("spb");
   { const st = await until(col, (x) => x.shipments.some((s) => s.id === bulkId));
     const s = st.shipments.find((x) => x.id === bulkId), list = items(st, bulkId);
     ok(s?.bulk === true && list.find((i) => i.type === "BL")?.label.en === "Charter party bill of lading" && list.some((i) => i.type === "WEIGHT") && !list.some((i) => i.type === "PL"),
@@ -62,9 +62,9 @@ let t;
     const fbl = col.getByRole("button", { name: /^Multimodal bill of lading/ });
     ok(await fbl.count() > 0 && await col.getByRole("button", { name: /^Road consignment note \(CMR\)/ }).count() > 0, "by road, the opening asks for the truck's consignment note or one multimodal bill from origin");
     await fbl.click(); await col.waitForTimeout(300);
-    ok(/One multimodal bill of lading from origin covers the sea leg to the GCC port and the road leg to the border/.test(await main(col)), "chosen, the form says what it means: both legs on one bill, its originals by courier or through the banks");
+    ok(/One multimodal bill of lading from origin covers the sea leg to the EAEU port and the road leg to the border/.test(await main(col)), "chosen, the form says what it means: both legs on one bill, its originals by courier or through the banks");
   });
-  const mmId = await open("nuwaiseeb");
+  const mmId = await open("pogranichny");
   { const st = await until(col, (x) => x.shipments.some((s) => s.id === mmId));
     const s = st.shipments.find((x) => x.id === mmId), list = items(st, mmId);
     ok(s?.multimodal === true && list.find((i) => i.type === "FBL")?.label.en === "Multimodal bill of lading" && !list.some((i) => i.type === "CMR"),

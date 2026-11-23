@@ -11,7 +11,7 @@ import { learnMoreWords } from "@/lib/sila/site-words";
 /**
  * The public home page. The sea film fills the first screen on its own and the site slides up over it
  * (components/film-intro): what Sila is in a line, then each capability, one at a time, with a small picture of the real
- * screen that shows it whole and a link to its page. The home page names no country: Kuwait appears on the pages where it is product fact.
+ * screen that shows it whole and a link to its page. The home page names no country: Russia appears on the pages where it is product fact.
  */
 export default function Home() {
   const tx = useTx();

@@ -22,7 +22,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 describe("naming a party", () => {
   it("a supplier or forwarder is a company of that kind, never a public body, Sila or another importer", () => {
     for (const i of file().checklist) if (i.owner === "ningbo") delete i.doc;
-    for (const x of ["fts", "pafn", "sila", "mirqab", "dhow", "qibla", "pearl"]) expect(() => COMMANDS.correctDetails(st, imp, FILE, { exporter: x })).toThrow(/Pick the supplier/);
+    for (const x of ["fts", "rsn", "sila", "mirqab", "dhow", "qibla", "pearl"]) expect(() => COMMANDS.correctDetails(st, imp, FILE, { exporter: x })).toThrow(/Pick the supplier/);
     for (const x of ["fts", "sila", "ningbo", "gma"]) expect(() => COMMANDS.correctDetails(st, imp, FILE, { forwarder: x })).toThrow(/Pick the forwarder/);
     // a company that doesn't exist is no one's to name; a browser, which holds only what its viewer sees, leaves it to
     // the server (a supplier invited a moment ago isn't in its copy yet)
@@ -35,7 +35,7 @@ describe("naming a party", () => {
   });
 
   it("a shipping line is a carrier or a forwarder, never customs or Sila", () => {
-    for (const x of ["fts", "sila", "pai", "qibla", "gulf"]) expect(() => COMMANDS.askLine(st, supplier, FILE, x)).toThrow(/Name the shipping line/);
+    for (const x of ["fts", "sila", "rpn", "qibla", "gulf"]) expect(() => COMMANDS.askLine(st, supplier, FILE, x)).toThrow(/Name the shipping line/);
     COMMANDS.askLine(st, supplier, FILE, "pearl");
     expect(file().line).toBe("pearl");
   });

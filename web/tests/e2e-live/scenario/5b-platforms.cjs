@@ -111,7 +111,7 @@ stage("platforms", async (k) => {
       await go(adm, "/admin/organisations/", 1200);
       const tab = adm.getByRole("tab", { name: /Shipping agents|Agents|Carriers/ }); if (await tab.count()) { await tab.first().click(); await adm.waitForTimeout(400); }
       await adm.getByRole("button", { name: "Add a carrier or agent" }).click(); await adm.waitForTimeout(300); await adm.getByLabel("Sea", { exact: true }).check();
-      await adm.fill("#n-en", L.name); await adm.fill("#n-ar", L.ar); await adm.fill("#n-email", L.email); await adm.fill("#n-city", "Kuwait City");
+      await adm.fill("#n-en", L.name); await adm.fill("#n-ar", L.ar); await adm.fill("#n-email", L.email); await adm.fill("#n-city", "Moscow");
       await adm.getByRole("button", { name: /^Add$/ }).click(); await adm.waitForTimeout(1200);
       st = await until(adm, (s) => Object.values(s.orgs).some((o) => o.name.en === L.name));
     }
@@ -156,7 +156,7 @@ stage("platforms", async (k) => {
     const td = (x) => ({
       ...example, transportDocumentReference: x.bl, shippingInstructionsReference: x.si, transportDocumentStatus: "ISSUED", shippedOnBoardDate: x.onBoard,
       termsAndConditions: x.terms, serviceContractReference: undefined, carrierCode: x.scac, carrierCodeListProvider: "SMDG",
-      transports: { plannedDepartureDate: x.onBoard, plannedArrivalDate: x.arrival, portOfLoading: { UNLocationCode: x.pol }, portOfDischarge: { UNLocationCode: "KWSWK" }, vesselVoyages: [{ vesselName: x.vessel, carrierExportVoyageNumber: x.voyage }] },
+      transports: { plannedDepartureDate: x.onBoard, plannedArrivalDate: x.arrival, portOfLoading: { UNLocationCode: x.pol }, portOfDischarge: { UNLocationCode: "RULED" }, vesselVoyages: [{ vesselName: x.vessel, carrierExportVoyageNumber: x.voyage }] },
       charges: [{ chargeName: "Ocean freight", currencyAmount: x.freight, currencyCode: "USD", paymentTermCode: "PRE", calculationBasis: "Per container", unitPrice: x.freight, quantity: 1 }],
       invoicePayableAt: { UNLocationCode: x.pol }, partyContactDetails: [{ name: x.contact, email: x.email }],
       documentParties: { shipper: { partyName: x.shipper, displayedAddress: x.shipperAddr }, consignee: x.consignee, issuingParty: { partyName: x.carrier, address: x.carrierAddr, identifyingCodes: x.carrierCodes } },
@@ -255,10 +255,10 @@ stage("platforms", async (k) => {
     const issueTo = { partyName: C.FANAR.name, sendToPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: fanCode ?? "" }] };
     const tdC = td({ bl: CB.bl, si: "SCI-SI-26-0217", onBoard: day(0), arrival: day(6), terms: `Carried under ${L.name}'s standard bill of lading terms.`, scac: "ASLX",
       pol: "OMSOH", vessel: CB.vessel, voyage: CB.voyage, freight: 980, contact: "eDocs desk", email: L.email, shipper: CB.shipper.name, shipperAddr: CB.shipper.addr,
-      consignee: { partyName: C.FANAR.name, identifyingCodes: issueTo.identifyingCodes }, carrier: L.name, carrierAddr: { street: "Gulf Road", streetNumber: "7", city: "Kuwait City", countryCode: "KW" }, carrierCodes: undefined,
+      consignee: { partyName: C.FANAR.name, identifyingCodes: issueTo.identifyingCodes }, carrier: L.name, carrierAddr: { street: "Gulf Road", streetNumber: "7", city: "Moscow", countryCode: "KW" }, carrierCodes: undefined,
       booking: CB.booking, desc: CB.desc, hs: CB.hs, container: CB.container, gross: CB.gross, packages: CB.packages, pkg: "WD", pkgDesc: "Steel cable drums", seal: CB.seal });
-    const visual = fs.readFileSync(await k.pdf("cable-ebl.pdf", C.certificate(null, { title: "Bill of lading (electronic)", number: CB.bl, date: day(0), issuer: L.name, issuerColor: "#0b4f6c", lines: ["Gulf Road 7, Kuwait City"],
-      text: `Shipped on board ${CB.vessel} voyage ${CB.voyage} at Sohar for Shuwaikh Port. Shipper: ${CB.shipper.name}. Consignee: ${C.FANAR.name}. Container ${CB.container}, seal ${CB.seal}.`,
+    const visual = fs.readFileSync(await k.pdf("cable-ebl.pdf", C.certificate(null, { title: "Bill of lading (electronic)", number: CB.bl, date: day(0), issuer: L.name, issuerColor: "#0b4f6c", lines: ["Gulf Road 7, Moscow"],
+      text: `Shipped on board ${CB.vessel} voyage ${CB.voyage} at Sohar for Saint Petersburg. Shipper: ${CB.shipper.name}. Consignee: ${C.FANAR.name}. Container ${CB.container}, seal ${CB.seal}.`,
       table: { cols: [["Description", "l"], ["Packages", "r"], ["Gross kg", "r"]], rows: [[CB.desc, String(CB.packages), String(CB.gross)]] } })));
     const issuance = { document: tdC, issueTo, eBLVisualisationByCarrier: { name: `${CB.bl}.pdf`, content: visual.toString("base64"), contentType: "application/pdf" },
       issuanceManifestSignedContent: lineKeys.sign({ documentChecksum: checksum(tdC), issueToChecksum: checksum(issueTo), eBLVisualisationByCarrierChecksum: sha(visual) }) };

@@ -20,7 +20,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const bill = (id: string) => file(id).checklist.find((i) => i.type === "BL")!;
 const open = () => {
   const id = COMMANDS.createShipment(st, imp, {
-    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", payment: "open", billKind: "paper",
+    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "paper",
     share: true, broker: "mirqab", codes: ["9403301100"],
   }) as string;
   if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);

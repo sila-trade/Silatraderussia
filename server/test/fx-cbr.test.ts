@@ -18,6 +18,6 @@ describe("the Bank of Russia's table", () => {
     expect(t.rows).toEqual([{ currency: "USD", rate: 81.2345 }, { currency: "JPY", rate: 0.5321 }, { currency: "INR", rate: 0.954 }]);
   });
   it("reads no day from what isn't the bank's table", () => {
-    expect(cbrTable('[{"base":"KWD"}]')).toEqual({ day: undefined, rows: [] });
+    expect(cbrTable('[{"base":"EUR"}]')).toEqual({ day: undefined, rows: [] });
   });
 });

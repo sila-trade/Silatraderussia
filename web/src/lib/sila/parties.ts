@@ -10,20 +10,20 @@ import { financingGranted, financingOf, holdingBank } from "./money";
 // does with the bill, the papers it gives Sila to be verified, and how title moves between them. Every rule here cites
 // the provision it rests on.
 //
-// In Kuwait the bill of lading is the Maritime Commercial Law's (Decree-Law 28/1980): it evidences the contract of
-// carriage (Art. 176), the shipper's original gives its lawful holder the right to the goods (Art. 177), it is issued to
-// a named person, to order or to bearer and passes by endorsement or delivery (Art. 178), and the carrier delivers to
-// its lawful holder (Art. 185). The Electronic Transactions Law gives electronic records the effect of paper (Law
-// 20/2014, Art. 3), but leaves out negotiable bills and documents a special law regulates (Art. 2(c), (d)): an eBL on
-// Sila holds between the parties because each of them agreed to deal electronically under Sila's eBL Rulebook (Art. 4–5; web/src/lib/legal-ebl.ts),
-// with Sila keeping the one record of who holds it (Art. 9, 11). Banks act under the ICC rules their credit or
+// In Russia the bill of lading is the Merchant Shipping Code's (КТМ РФ): the carrier issues it once the goods are taken
+// in (Art. 142), it states what Art. 144 lists, it is issued to a named person, to order or to bearer and passes by
+// endorsement or delivery (Art. 146), and the carrier delivers the goods to its lawful holder (Art. 160). An electronic
+// document signed with a qualified electronic signature binds as one signed by hand (Federal Law No. 63-FZ, Art. 6), and
+// the Civil Code lets the parties agree to deal electronically (Art. 160, 434): an eBL on Sila holds between the parties
+// because each of them agreed to deal electronically under Sila's eBL Rulebook (web/src/lib/legal-ebl.ts), with Sila
+// keeping the one record of who holds it. Banks act under the ICC rules their credit or
 // collection incorporates (UCP 600 with eUCP; URC 522 with eURC). Between platforms, DCSA's standards carry it.
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-// the Merchant Shipping Code's articles for the bill of lading (КТМ РФ: the contract, the bill's issue and contents, its
-// transfer, delivery, the ship agent), by the articles the platform first cited the same rules under
-const KTM: Record<string, string> = { "136": "115", "138": "115", "139": "142", "176": "142", "177": "144", "178": "146", "184": "236", "185": "160" };
-const mar = (...a: string[]) => cite("ru-ktm", ...[...new Set(a.map((x) => KTM[x] ?? x))]);
+// the Merchant Shipping Code's articles for the bill of lading (КТМ РФ: the contract of carriage, Art. 115; the bill's
+// issue, Art. 142; its contents, Art. 144; its kinds and transfer, Art. 146; delivery to its holder, Art. 160; the ship
+// agent, Art. 236)
+const mar = (...a: string[]) => cite("ru-ktm", ...a);
 // an electronic document signed with a qualified signature binds as one signed by hand (63-FZ, Art. 6)
 const etl = (..._a: string[]) => cite("ru-fz-63-2011", "6");
 const ucp = (...a: string[]) => cite("icc-ucp600", ...a);
@@ -37,7 +37,7 @@ export type PartyRole = "importer" | "broker" | "exporter" | "forwarder" | "line
 export function roleOf(o: Pick<Org, "kind" | "profile" | "country" | "carrier">): PartyRole | undefined {
   if (o.kind === "broker") return "broker";
   if (o.kind === "bank") return "bank";
-  // a carrier with a code, or from abroad, carries; a Kuwaiti one without a code is a line's agent at the port
+  // a carrier with a code, or from abroad, carries; a Russian one without a code is a line's agent at the port
   if (o.kind === "carrier") return o.carrier?.provider === "NMFTA" ? "nvocc" : o.carrier || !isHome(o.country) ? "line" : "agent";
   if (o.kind === "trading") return o.profile === "importer" ? "importer" : o.profile === "forwarder" ? "forwarder" : "exporter";
   return undefined;
@@ -48,25 +48,25 @@ export type Party = {
   /** what it does with the bill of lading, and where that is written */
   does: Bi;
   cite: Cite[];
-  /** registers only in Kuwait (a licence only Kuwait issues), or from anywhere */
+  /** registers only in Russia (a licence only Russia issues), or from anywhere */
   homeOnly?: true;
 };
 
 export const PARTY: Record<PartyRole, Party> = {
   importer: { name: b("Importer", "مستورد", "Импортер"), homeOnly: true,
-    does: b("The buyer: the consignee or endorsee who takes title last and surrenders the eBL to take delivery.", "المشتري: المرسل إليه أو المظهَّر إليه الذي تنتقل إليه الملكية أخيراً ويسلّم سند الشحن لاستلام البضاعة.", "Покупатель: грузополучатель или индоссат, который последним получает право собственности и сдает электронный коносамент для получения груза."), cite: mar("178", "185") },
+    does: b("The buyer: the consignee or endorsee who takes title last and surrenders the eBL to take delivery.", "المشتري: المرسل إليه أو المظهَّر إليه الذي تنتقل إليه الملكية أخيراً ويسلّم سند الشحن لاستلام البضاعة.", "Покупатель: грузополучатель или индоссат, который последним получает право собственности и сдает электронный коносамент для получения груза."), cite: mar("146", "160") },
   broker: { name: b("Customs broker", "مخلّص جمركي", "Таможенный представитель"), homeOnly: true,
     does: b("Files the declaration for the importer; holds no title.", "يقدّم البيان الجمركي عن المستورد، ولا يحمل الملكية.", "Подает декларацию за импортера; права собственности не имеет."), cite: [] },
   exporter: { name: b("Supplier", "مورد", "Поставщик"),
-    does: b("The shipper: the carrier gives it the original bill, and it holds title until it endorses it on.", "الشاحن: يسلمه الناقل سند الشحن الأصلي، وتبقى الملكية لديه حتى يظهّره.", "Грузоотправитель: перевозчик выдает ему оригинал коносамента, и право собственности остается у него, пока он не индоссирует коносамент дальше."), cite: mar("176", "177", "178") },
+    does: b("The shipper: the carrier gives it the original bill, and it holds title until it endorses it on.", "الشاحن: يسلمه الناقل سند الشحن الأصلي، وتبقى الملكية لديه حتى يظهّره.", "Грузоотправитель: перевозчик выдает ему оригинал коносамента, и право собственности остается у него, пока он не индоссирует коносамент дальше."), cite: mar("142", "144", "146") },
   forwarder: { name: b("Freight forwarder", "وكيل شحن", "Экспедитор"),
-    does: b("Books carriage for its client; where it issues its own house bill, it is the carrier on that bill.", "يحجز النقل لعميله؛ وإذا أصدر سند الشحن الخاص به فهو الناقل بموجبه.", "Бронирует перевозку для клиента; если выдает собственный домовой коносамент, является по нему перевозчиком."), cite: mar("176") },
+    does: b("Books carriage for its client; where it issues its own house bill, it is the carrier on that bill.", "يحجز النقل لعميله؛ وإذا أصدر سند الشحن الخاص به فهو الناقل بموجبه.", "Бронирует перевозку для клиента; если выдает собственный домовой коносамент, является по нему перевозчиком."), cite: mar("142") },
   line: { name: b("Shipping line", "خط ملاحي", "Судоходная линия"),
-    does: b("The carrier: issues and signs the bill of lading, and delivers the goods to its lawful holder.", "الناقل: يصدر سند الشحن ويوقّعه، ويسلّم البضاعة لحامله الشرعي.", "Перевозчик: выдает и подписывает коносамент и выдает груз его законному держателю."), cite: mar("176", "177", "185") },
+    does: b("The carrier: issues and signs the bill of lading, and delivers the goods to its lawful holder.", "الناقل: يصدر سند الشحن ويوقّعه، ويسلّم البضاعة لحامله الشرعي.", "Перевозчик: выдает и подписывает коносамент и выдает груз его законному держателю."), cite: mar("142", "144", "160") },
   nvocc: { name: b("Carrier without its own ships (NVOCC)", "ناقل لا يملك سفناً (NVOCC)", "Перевозчик без собственных судов (NVOCC)"),
-    does: b("Issues its own bills of lading as the carrier, and carries on a line's ship.", "يصدر سندات الشحن الخاصة به بوصفه الناقل، وينقل على سفينة خط ملاحي.", "Выдает собственные коносаменты как перевозчик и перевозит груз на судне линии."), cite: mar("176", "185") },
+    does: b("Issues its own bills of lading as the carrier, and carries on a line's ship.", "يصدر سندات الشحن الخاصة به بوصفه الناقل، وينقل على سفينة خط ملاحي.", "Выдает собственные коносаменты как перевозчик и перевозит груз на судне линии."), cite: mar("142", "160") },
   agent: { name: b("Shipping agent", "وكيل ملاحي", "Морской агент"), homeOnly: true,
-    does: b("The carrier's agent at the port: takes the surrendered bill and delivers the goods, through its delivery order, for the carrier.", "وكيل الناقل في الميناء: يتسلم سند الشحن المسلَّم ويسلّم البضاعة بإذن التسليم نيابة عن الناقل.", "Агент перевозчика в порту: принимает сданный коносамент и выдает груз по деливери-ордеру от имени перевозчика."), cite: mar("136", "138", "139", "184", "185") },
+    does: b("The carrier's agent at the port: takes the surrendered bill and delivers the goods, through its delivery order, for the carrier.", "وكيل الناقل في الميناء: يتسلم سند الشحن المسلَّم ويسلّم البضاعة بإذن التسليم نيابة عن الناقل.", "Агент перевозчика в порту: принимает сданный коносамент и выдает груз по деливери-ордеру от имени перевозчика."), cite: mar("115", "142", "236", "160") },
   bank: { name: b("Bank", "بنك", "Банк"),
     does: b("Under a credit or a collection: holds the bill while it examines or presents the documents, and passes it on, or returns it, as it decides under its own reference.", "في الاعتماد أو التحصيل: يحمل سند الشحن أثناء فحص المستندات أو تقديمها، وينقله أو يعيده بقراره ومرجعه.", "При аккредитиве или инкассо: держит коносамент, пока проверяет или представляет документы, и передает его дальше или возвращает по своему решению, под своим номером."), cite: [...ucp("7", "14", "15", "16"), ...urc("3", "7")] },
 };
@@ -254,16 +254,16 @@ export function titleNext(st: Pick<State, "orgs">, s: Shipment, e: { form: "to_o
   const path: { org?: string; why: Bi; cite: Cite[] }[] = credit
     ? [{ org: seller, why: b("The bank the credit nominates, to present the documents", "البنك الذي يسمّيه الاعتماد، لتقديم المستندات", "Банк, указанный в аккредитиве, — для представления документов"), cite: ucp("6", "12") },
       { org: bank, why: b("The issuing bank, to examine the documents and honour the credit", "البنك المُصدِر، لفحص المستندات والوفاء بالاعتماد", "Банк-эмитент — для проверки документов и исполнения аккредитива"), cite: ucp("7", "14", "15") },
-      { org: s.importer, why: b("The applicant, once the issuing bank releases the documents", "طالب فتح الاعتماد، بعد أن يُفرج البنك المُصدِر عن المستندات", "Приказодатель — после выдачи документов банком-эмитентом"), cite: [...ucp("7"), ...mar("178")] }]
+      { org: s.importer, why: b("The applicant, once the issuing bank releases the documents", "طالب فتح الاعتماد، بعد أن يُفرج البنك المُصدِر عن المستندات", "Приказодатель — после выдачи документов банком-эмитентом"), cite: [...ucp("7"), ...mar("146")] }]
     : collection
       ? [{ org: seller, why: b("The remitting bank, to send the documents for collection", "البنك المرسِل، لإرسال المستندات للتحصيل", "Банк-ремитент — для направления документов на инкассо"), cite: urc("3") },
         { org: bank, why: b("The collecting bank, to present the documents to the buyer", "البنك المحصِّل، لتقديم المستندات إلى المشتري", "Инкассирующий банк — для представления документов покупателю"), cite: urc("3", "5") },
-        { org: s.importer, why: b("The buyer, on payment or acceptance", "المشتري، عند الدفع أو القبول", "Покупатель — при оплате или акцепте"), cite: [...urc("7"), ...mar("178")] }]
-      : [{ org: s.importer, why: b("The buyer", "المشتري", "Покупатель"), cite: mar("178") }];
+        { org: s.importer, why: b("The buyer, on payment or acceptance", "المشتري، عند الدفع أو القبول", "Покупатель — при оплате или акцепте"), cite: [...urc("7"), ...mar("146")] }]
+      : [{ org: s.importer, why: b("The buyer", "المشتري", "Покупатель"), cite: mar("146") }];
   // a bill to the order of a bank: only that bank passes it to the buyer, so it is on the path before the buyer
   const held = holdingBank(s);
   if (held && !path.some((p) => p.org === held))
-    path.splice(path.length - 1, 0, { org: held, why: b("The bank the goods are consigned to, which releases them to the buyer", "البنك المرسلة إليه البضاعة، الذي يفرج عنها للمشتري", "Банк, на имя которого отгружены товары и который выдает их покупателю"), cite: [...urc("10"), ...mar("178")] });
+    path.splice(path.length - 1, 0, { org: held, why: b("The bank the goods are consigned to, which releases them to the buyer", "البنك المرسلة إليه البضاعة، الذي يفرج عنها للمشتري", "Банк, на имя которого отгружены товары и который выдает их покупателю"), cite: [...urc("10"), ...mar("146")] });
   let steps = path.filter((p) => !!p.org);
   // a straight bill passes by hand along the same path, from the shipper it is issued to, and stops at the consignee it
   // names: that one surrenders it, or (a bank) releases the goods (Maritime Commercial Law, Art. 177, 178(1), 185)
@@ -308,7 +308,7 @@ export function acceptRulebook(o: Org, person: string, at: string) {
 }
 
 /** The eBL terms every issuer and holder accepts: dealing electronically is by agreement (Law 20/2014, Art. 4–5). */
-export const EBL_TERMS_BASIS: Cite[] = [...etl(), ...mar("178"), ...cite("uncitral-mletr")];
+export const EBL_TERMS_BASIS: Cite[] = [...etl(), ...mar("146"), ...cite("uncitral-mletr")];
 
 /**
  * Who answers what an eBL's holder asks of the carrier side (as on CargoX, and in DCSA's surrender, the carrier answers):

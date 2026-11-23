@@ -9,8 +9,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // Finding 77 (fix F11): a rule a release turned off, because it stopped carrying it, came back with a later release
 // still off: whether a rule is on stays Sila admin's to say, and the release didn't know who had turned it off. On
 // hosted, G-AGENCY (the approval of each body a tariff line names, before the goods ship) was retired on 13 October and
-// carried again from 27 October, still off: a drone, a weapon or a security system was asked no approval (Decree-Law
-// 89/2026 Art. 12 for drones). Sila admin's off is now recorded on the rule; a release's comes back with the release.
+// carried again from 27 October, still off: a weapon or radio-electronic equipment was asked no approval (Rosgvardia's
+// permit, Roskomnadzor's document). Sila admin's off is now recorded on the rule; a release's comes back with the release.
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, sila = { org: OPERATOR, person: "p-omar" };

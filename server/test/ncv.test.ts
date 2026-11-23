@@ -21,7 +21,7 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["9405420039"], share: true, broker: "mirqab", payment: "ncv", ...more,
 }) as string;
 

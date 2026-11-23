@@ -71,7 +71,7 @@ const checksum = (v) => sha(canonical(v));
 
   // ---- the stand-in sends an eBL to Gulf Horizon on Sila
   const spec = JSON.parse(fs.readFileSync(path.join(SERVER, "src/dcsa/spec/ebl-pint-3.0.0.json"), "utf8"));
-  // DCSA's own example document, consigned (to order) to Gulf Horizon by its code on Sila, as a Kuwaiti import needs
+  // DCSA's own example document, consigned (to order) to Gulf Horizon by its code on Sila, as a Russian import needs
   const example = spec.paths["/v3/envelopes"].post.requestBody.content["application/json"].examples.regularSTDExample.value.transportDocument;
   const td = { ...example, transportDocumentReference: "ZTST26BL000417",
     documentParties: { ...example.documentParties, consignee: { partyName: "Gulf Horizon Trading Co. W.L.L.", eblPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: "gulf" }] } } };
@@ -94,7 +94,7 @@ const checksum = (v) => sha(canonical(v));
   const browser = await chromium.launch();
   const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const imp = await c.newPage(); imp.on("pageerror", (e) => errs.push(e.message));
   await c.addInitScript(() => localStorage.setItem("lang", "en"));
-  await kc.signIn(imp, "fatima@gulfhorizon.com.kw", PW, /\/trade\/$/);
+  await kc.signIn(imp, "fatima@gulfhorizon.ru", PW, /\/trade\/$/);
   // her passkey, added on Keycloak's own page: Chromium's virtual authenticator stands in for her laptop's fingerprint
   // reader, and the name it asks for is the one she types
   const cdp = await c.newCDPSession(imp);

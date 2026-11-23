@@ -13,8 +13,8 @@ import { rulesCoo } from "./coo";
 // When a file reaches customs and the agencies. The importer's consent is given at opening; the file reaches the post
 // with the supplier's invoice and packing list, and each agency whose goods it is when the goods ship, its documents are
 // all in and checked, or its days before arrival come (desk-timing.test.ts). Until then no desk lists it and nobody
-// there is told. And goods re-exported from a GCC state (Spanish salmon from Dammam) are not a
-// GCC origin claim: no GCC certificate is asked for, and the certificate the Dammam chamber issues for them passes. (Goods
+// there is told. And goods re-exported from a EAEU state (Spanish salmon from Dammam) are not a
+// CIS free-trade origin claim: no CT-1 certificate is asked for, and the certificate the Dammam chamber issues for them passes. (Goods
 // of Spanish origin need no certificate at all, the invoice stating the origin, Customs Instruction 43/2024: the
 // importer asks for one where these tests send it.)
 

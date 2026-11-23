@@ -15,7 +15,7 @@ import { authoritiesOf, authority, authorityOf, type BodyId, bodyName, bodyOf, t
 import { dotted, lineOf } from "./tariff";
 import { finalOutcome, type AgencyPath, type AgencySide, type ChecklistItem, type DocType, type Line, type Measure, type Org, type Outcome, type Shipment, type State } from "./types";
 
-/** an agency as a sentence names it: in full, with the abbreviation it goes by (the Public Authority for Food and Nutrition (PAFN)) */
+/** an agency as a sentence names it: in full, with the abbreviation it goes by (the Federal Service for Surveillance on Consumer Rights Protection and Human Wellbeing (Rospotrebnadzor)) */
 const called = (o: { name?: Bi; short: Bi }) => (!o.name || o.short.en === o.name.en || o.short.en.includes("(") ? o.short : { en: `${o.name.en} (${o.short.en})`, ar: o.name.ar, ru: `${ruOf(o.name)} (${ruOf(o.short)})` });
 
 
@@ -45,7 +45,7 @@ const OWN: Regime = {
 /** An agency's desk: by the authority it is, whatever its record's id; OWN for an agency without one. */
 export const regimeOf = (o?: Pick<Org, "id" | "agencies">): Regime | undefined => (o?.agencies?.length ? DESK[authority(o)] ?? OWN : undefined);
 
-/** Another body's permits and approvals an agency's rules may name (PAAF's permit for fish PAFN releases): read on the file it is asked on (gov.ts lawAsks), not the agency's own certificates. */
+/** Another body's permits and approvals an agency's rules may name (Rosselkhoznadzor's permit for fish Rospotrebnadzor releases): read on the file it is asked on (gov.ts lawAsks), not the agency's own certificates. */
 const PERMITS: DocType[] = ["IMPPERMIT", "TYPE", "REGCERT", "COC", "DOCONF", "SGR", "AGENCY"];
 /** What each agency approves and looks at in a file, and how it checks the goods at the port. */
 const approves = (o: Pick<Org, "id" | "agencies">) => (Object.keys(RELEASED_BY) as DocType[]).filter((t) => RELEASED_BY[t] === bodyOf(o));
@@ -59,18 +59,18 @@ export const agencyScope = (o: Pick<Org, "id" | "agencies">) => {
 function scopeOf(o: Pick<Org, "id" | "agencies">) {
   const r = regimeOf(o);
   // a body without its own scheme here reads its own permits and certificates (gov.ts)
-  // with every document its requirements ask of a file (regulation/requirements.ts): PAFN reads the temperature records,
-  // PAAF's permit for fish, the Sudan-dye certificate and the CITES permit for caviar as well as its health certificate
+  // with every document its requirements ask of a file (regulation/requirements.ts): Rospotrebnadzor reads the temperature records,
+  // Rosselkhoznadzor's permit for fish, the Sudan-dye certificate and the CITES permit for caviar as well as its health certificate
   const law = docsOf(authority(o)).filter((t) => t !== "INV" && t !== "PL" && !PERMITS.includes(t));
   if (!r) return undefined;
   const certificates = r.scheme === "own" ? agencyOwn(o) : [...new Set([...r.certificates, ...law])];
-  // what it reads: its certificates, and every other document its desk takes (EPA's release takes the bill of lading)
+  // what it reads: its certificates, and every other document its desk takes (Rosprirodnadzor's permit takes the bill of lading)
   return { approves: approves(o), certificates, reads: [...new Set([...certificates, ...r.uses])], paths: Object.keys(r.paths) as AgencyPath[] };
 }
 
 /** The plan for the goods on arrival, in the agency's own terms. */
 export const pathName = (o: Pick<Org, "id" | "agencies">, p: AgencyPath) => regimeOf(o)?.paths[p] ?? b(p, p);
-/** A day and place to expect: always for food (the visual inspection is at the port too); for KUCAS goods unless cleared on documents. */
+/** A day and place to expect: always for food (the visual inspection is at the port too); for goods under a technical regulation unless cleared on documents. */
 export const needsBooking = (o: Pick<Org, "id" | "agencies">, p: AgencyPath) => p !== "documents" || (regimeOf(o)?.bookOnDocuments ?? true);
 export const bookingKind = (p: AgencyPath): "sample" | "inspection" => (p === "sample" ? "sample" : "inspection");
 
@@ -84,7 +84,7 @@ export const PLACES: Bi[] = [b("Port inspection yard", "ساحة المعاين�
 const linesOf = (st: Pick<State, "docs">, s: Shipment): Line[] => docOf(st, s, "INV")?.lines ?? s.lines;
 const hs6 = (hs: string) => hs.replace(/\D/g, "").slice(0, 6);
 
-/** The agencies Kuwait's tariff names for a file's goods, by KGAC's numbers. */
+/** The agencies the ТН ВЭД names for a file's goods, by the FCS's numbers. */
 export function agenciesOf(st: Pick<State, "docs">, s: Shipment): number[] {
   const fromLines = linesOf(st, s).flatMap((l) => lineOf(l.hs)?.agencies ?? []);
   const fromItems = s.checklist.flatMap((i) => i.agencies ?? []);
@@ -138,7 +138,7 @@ export function decisionOf(st: Pick<State, "docs">, s: Shipment, x: { id: string
 }
 
 /**
- * Who decides on the goods after the declaration, one line per body: each in its own system (PAFN's Imported Food
+ * Who decides on the goods after the declaration, one line per body: each in its own system (Rospotrebnadzor's Imported Food
  * Department takes the original health certificate). Who opens an agency's transaction is the importer's or its
  * broker's business there, so the wording stays neutral on it.
  */
@@ -158,7 +158,7 @@ export function agencyDecides(st: Pick<State, "docs" | "orgs">, s: Shipment): Bi
 /** The files an agency sees: ones that reached it before arrival (policy: atAgency), not cancelled, with goods it approves. */
 export const agencyFiles = (st: State, o: Org) => st.shipments.filter((s) => s.customs.shared && !!s.customs.agencies?.includes(o.id) && !s.cancelled && forAgency(st, s, o));
 
-/** The goods lines that need the agency (all of them for KUCAS goods the tariff lists under a decree). */
+/** The goods lines that need the agency (all of them for goods under a technical regulation the tariff lists under a decree). */
 export function agencyLines(st: Pick<State, "docs">, s: Shipment, o: Org) {
   return linesOf(st, s).filter((l) => { const kw = lineOf(l.hs); return (kw?.agencies ?? []).some((a) => o.agencies?.includes(a)) || (!!regimeOf(o)?.decreeLines && kw?.decree !== undefined); });
 }
@@ -402,7 +402,7 @@ export function lawRequires(st: Pick<State, "docs" | "orgs">, s: Shipment, type:
   // a vehicle's year of manufacture, on the invoice: by the file's code for its line, or the invoice's own
   if (type === "INV") {
     const goods = linesOf(st, s);
-    const why = b("Required for vehicles: the year of manufacture decides the line of ТН ВЭД ЕАЭС and the duty (the Common Customs Tariff, Chapter 87), and the type approval or the vehicle's safety certificate (ТР ТС 018/2011)", "Required for vehicles: the year of manufacture decides the line of ТН ВЭД ЕАЭС and the duty (the Common Customs Tariff, Chapter 87), and the type approval or the vehicle's safety certificate (ТР ТС 018/2011)", "Требуется для транспортных средств: год выпуска определяет подсубпозицию ТН ВЭД ЕАЭС и ставку пошлины (Единый таможенный тариф, группа 87), а также ОТТС или СБКТС (ТР ТС 018/2011)");
+    const why = b("Required for vehicles: the year of manufacture decides the line of the EAEU tariff (TN VED) and the duty (the Common Customs Tariff, Chapter 87), and the type approval or the vehicle's safety certificate (ТР ТС 018/2011)", "Required for vehicles: the year of manufacture decides the line of ТН ВЭД ЕАЭС and the duty (the Common Customs Tariff, Chapter 87), and the type approval or the vehicle's safety certificate (ТР ТС 018/2011)", "Требуется для транспортных средств: год выпуска определяет подсубпозицию ТН ВЭД ЕАЭС и ставку пошлины (Единый таможенный тариф, группа 87), а также ОТТС или СБКТС (ТР ТС 018/2011)");
     (e.lines ?? []).forEach((l, i) => { const code = goods[i]?.hs || l.hs; if (code && onList(VEHICLES, code)) out.push({ key: `lines.${i}.year`, why }); });
   }
   return out;

@@ -39,7 +39,7 @@ function shipped() {
   FORM.submitDocument(st, as("ningbo"), id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined,
     { number: "PI-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, lines: [lamps] } as never);
   FORM.submitDocument(st, as("ningbo"), id, item(id, "INV").key, pdf("inv"), "link", undefined,
-    { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, marks: "GULF / KUWAIT / 1-100", lines: [lamps] } as never);
+    { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, marks: "GULF / RUSSIA / 1-100", lines: [lamps] } as never);
   at("2026-10-11");
   const bl = item(id, "BL");
   FORM.submitDocument(st, as(bl.owner), id, bl.key, pdf("bl"), "link", undefined, { number: "BL-1", date: "2026-10-10", consignee: "gulf" } as never);
@@ -134,7 +134,7 @@ describe("the importer's cards name each party once, as what it is to the docume
     expect(sent.body).not.toContain("Ningbo");
   });
 
-  // (a fungicide: the importer owes the PAAF permit, while the supplier and its forwarder owe theirs; run n3115, D501)
+  // (a fungicide: the importer owes the Rosselkhoznadzor permit, while the supplier and its forwarder owe theirs; run n3115, D501)
   it("waiting on more than one other party: their names joined with 'and', never a comma alone", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["3808928000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;

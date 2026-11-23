@@ -27,9 +27,9 @@ describe("updating the company's details", () => {
     expect(st.notices.some((n) => n.org === "sila" && n.title.en.includes("updated its company details"))).toBe(true);
   });
   it("a new commercial registration with a new name and address", () => {
-    COMMANDS.addPaper(st, gulf, "CR", file("cr2"), { number: st.orgs.gulf.ids.cr! }, { name: "Gulf Horizon General Trading Co. W.L.L.", address: "Block 1, Street 3, Shuwaikh Industrial" });
+    COMMANDS.addPaper(st, gulf, "CR", file("cr2"), { number: st.orgs.gulf.ids.cr! }, { name: "Gulf Horizon General Trading Co. W.L.L.", address: "Block 1, Street 3, Saint Petersburg Industrial" });
     expect(st.orgs.gulf.name.en).toBe("Gulf Horizon General Trading Co. W.L.L.");
-    expect(st.orgs.gulf.city.en).toBe("Block 1, Street 3, Shuwaikh Industrial");
+    expect(st.orgs.gulf.city.en).toBe("Block 1, Street 3, Saint Petersburg Industrial");
     const v = st.verifications.find((x) => x.org === "gulf" && x.state === "pending_review")!;
     expect(v.evidence.map((e) => e.label.en)).toEqual(expect.arrayContaining(["Legal name", "Registered address"]));
     // the same number isn't a change

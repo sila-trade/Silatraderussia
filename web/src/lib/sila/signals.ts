@@ -24,7 +24,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /**
  * Sila's signals on a file shared with customs (research/10 A7): what its checks found, plus what an officer would
- * want to look at first. Advisory only: the decision stays in MicroClear, and a signal never shows another trader's
+ * want to look at first. Advisory only: the decision stays in the customs system, and a signal never shows another trader's
  * file, only that a match exists.
  */
 export type Level = "high" | "medium" | "low";
@@ -88,7 +88,7 @@ export type ValueFinding = { state: "ok" | "warn" | "bad" | "none"; text: Bi; st
  * What Sila compared the declared value with, line by line, as customs reads it on the file: the prices of exports to Russia
  * for the product from that country (UN Comtrade), and the export declaration. Each says what it found, or why there was
  * nothing to compare with, so the officer sees what was checked, not only what was flagged. Advisory: the customs value
- * is decided in MicroClear (WTO Valuation Agreement).
+ * is decided in the customs system (WTO Valuation Agreement).
  */
 export function valueReview(st: State, s: Shipment) {
   const inv = docOf(st, s, "INV");
@@ -96,7 +96,7 @@ export function valueReview(st: State, s: Shipment) {
   const currency = invoiceCurrency(st, s), uplift = cifUplift(st, s), cv = customsValue(st, s);
   const n = (x: number) => x.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money = (x: number) => b(`${HOME.currency.code} ${n(x)}`, `${n(x)} ${HOME.currency.ar}`, `${n(x)} ${HOME.currency.ar}`);
-  // (duty at stake in whole dinars, as the card's heading says it: one figure on the screen)
+  // (duty at stake in whole roubles, as the card's heading says it: one figure on the screen)
   const whole = (x: number) => { const v = Math.round(x).toLocaleString("en-GB"); return b(`${HOME.currency.code} ${v}`, `${v} ${HOME.currency.ar}`, `${v} ${HOME.currency.ar}`); };
   const exported = exportGaps(st, s);
   const priced = new Set(exported?.under.map((g) => g.hs) ?? []);
@@ -166,7 +166,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     // a duty-free claim the certificate doesn't back weighs as a failed check, though it only flags
     const [level, why]: [Level, Bi] = claim?.state === "fail" ? ["high", b("Because the certificate does not back the duty-free claim: the duty is at stake", "لأن الشهادة لا تُثبت الإعفاء المطلوب: الرسوم معرّضة للخطر", "Потому что сертификат не подтверждает беспошлинный ввоз: пошлина под риском")]
       : c.state === "warn" && claim ? ["medium", b("Because the claim is not shown yet, not disproved", "لأن الإعفاء لم يُثبت بعد، ولم يُنفَ", "Потому что основание еще не подтверждено, но и не опровергнуто")]
-        // (without a certificate, the invoice states the origin: Customs Instruction 43/2024)
+        // (without a certificate, the invoice states the origin: ТК ЕАЭС ст. 108)
         : c.state === "warn" && c.key === CHECK.origin && !docOf(st, s, "COO") ? ["medium", b("Because the invoice doesn't state the goods' origin", "لأن الفاتورة لا تذكر منشأ البضاعة", "Потому что в инвойсе не указано происхождение товаров")]
         : c.state === "warn" ? ["medium", b("Because no certificate of origin on the file covers these goods", "لأن هذه البضائع لا تغطيها شهادة منشأ في الملف", "Потому что ни один сертификат о происхождении в досье не охватывает эти товары")]
         // (what the check says it is: a bar on the goods, whichever check finds it)
@@ -201,7 +201,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   // declaration: its rate, whose rate it is and the decision, and its amount once the invoice gives the value
   // (regulation/antidumping.ts)
   // (one signal per code and rate, every line under it named and its duty counted: manual run M8, 13 November, two lines
-  // under one code each counted only the first, KWD 2,458 where the measure took about 3,686)
+  // under one code each counted only the first, RUB 2,458 where the measure took about 3,686)
   const lines = goodsLines(st, s), est = sheetDuty(st, s), who = makers(st, s);
   const groups = new Map<string, { hs: string; ad: NonNullable<ReturnType<typeof dutyLine>["antiDumping"]>; descs: Bi[]; due: number; priced: boolean }>();
   for (const [i, l] of lines.entries()) {
@@ -258,7 +258,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   return out.sort((a, c) => RANK[a.level] - RANK[c.level]);
 }
 
-/** The duty at stake across a file's signals, in dinars. */
+/** The duty at stake across a file's signals, in roubles. */
 export const dutyAtStake = (sig: Signal[]) => Math.round(sig.reduce((a, x) => a + (x.stake ?? 0), 0));
 
 /** How much a file needs an officer's attention: its highest signal. */

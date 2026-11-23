@@ -5,7 +5,7 @@ import { sheetRows } from "@core/filing";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 
-// An importer's code in Kuwait Customs' system: given at registration (or later, from its own settings), kept on the
+// An importer's code in Russian customs' system: given at registration (or later, from its own settings), kept on the
 // company, and on every declaration sheet its broker files from.
 
 const AT = "2026-10-01T09:00:00.000Z";
@@ -15,7 +15,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
 describe("the importer's customs code", () => {
   it("is kept from registration and shown on the declaration sheet", () => {
-    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Wafra Trading", cr: "CR-55120", city: "Kuwait", email: "ops@wafra.example", licence: "IL-2026-55120", customsCode: " 104900 ",
+    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Wafra Trading", cr: "CR-55120", city: "Russia", email: "ops@wafra.example", licence: "IL-2026-55120", customsCode: " 104900 ",
       person: { name: "Noura Al-Wafra", role: "Director", email: "noura@wafra.example" } });
     expect(st.orgs[reg.org].ids.customsCode).toBe("104900");
     // Sila's reviewer checks it with the rest of the registration

@@ -9,8 +9,8 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The verification plan's stage 2 (VERIFY-PLAN §11): files whose customs value and duty were worked out by hand first,
-// from the law, then compared with the declaration sheet. The customs value is the transaction value carried to Kuwait's
-// border (GCC Common Customs Law Art. 26 and its rules on value: the CIF basis): the price, and the freight and
+// from the law, then compared with the declaration sheet. The customs value is the transaction value carried to Russia's
+// border (EAEU Common Customs Law Art. 26 and its rules on value: the CIF basis): the price, and the freight and
 // insurance where the price doesn't carry them; the importing country's own duty left out where the invoice shows it apart
 // (WTO Valuation Agreement, interpretive note to Art. 1). 1,000 instantaneous water heaters (8516 10 110 0, 10% under the ЕТТ ЕАЭС), USD 10 each; USD 1 = RUB 80 (a round rate in the Bank of Russia's form).
 
@@ -44,7 +44,7 @@ beforeEach(() => {
 
 describe("the customs value and the duty, worked out by hand", () => {
   it("CIF: the price carries freight and insurance: 10,000 × 80 = RUB 800,000.00; duty 10% = RUB 80,000.00", () => {
-    const id = open("CIF Shuwaikh"); invoice(id, "CIF Shuwaikh");
+    const id = open("CIF Saint Petersburg"); invoice(id, "CIF Saint Petersburg");
     expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s800,000\.00/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s80,000\.00/);
     // НДС 22 % of the value with the duty: (800,000 + 80,000) × 22 % = 193,600; the fee for a value of 450,000–1,200,000: 3,100
@@ -77,11 +77,11 @@ describe("the customs value and the duty, worked out by hand", () => {
 
   it("two invoices in two currencies (finding 68): each converted at its own rate, USD 10,000 × 80 + EUR 5,000 × 92 = RUB 1,260,000.00; duty RUB 126,000.00", () => {
     setRates({ USD: 80, EUR: 92 }, { date: "2026-10-01", source: "Bank of Russia" });
-    const id = open("CIF Shuwaikh"); invoice(id, "CIF Shuwaikh");
+    const id = open("CIF Saint Petersburg"); invoice(id, "CIF Saint Petersburg");
     COMMANDS.addInvoice(st, imp, id);
     const second = file(id).checklist.find((i) => i.type === "INV" && i.part === 2)!;
     FORM.submitDocument(st, seller, id, second.key, pdf(), "link", undefined,
-      { number: `INV-${n}`, currency: "EUR", incoterm: "CIF Shuwaikh", total: 5000,
+      { number: `INV-${n}`, currency: "EUR", incoterm: "CIF Saint Petersburg", total: 5000,
         lines: [{ hs: "8516101100", desc: { en: "Instantaneous water heaters", ar: "مراوح مكتب" }, qty: 500, unit: "PCE", unitPrice: 10, value: 5000, origin: "CN", packages: 50, grossKg: 1000, netKg: 900 }] } as Entered);
     expect(sheet(id)["Invoice value"]).toMatch(/^USD\s10,000(\.00)? \+ EUR\s5,000/);
     expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s1,260,000\.00/);
@@ -90,7 +90,7 @@ describe("the customs value and the duty, worked out by hand", () => {
   });
 
   it("DDP: the import duties come out of the value only where the invoice shows it apart (WTO Valuation Agreement, note to Art. 1); here it doesn't: RUB 800,000.00, said so; duty RUB 80,000.00", () => {
-    const id = open("DDP Shuwaikh"); invoice(id, "DDP Shuwaikh");
+    const id = open("DDP Saint Petersburg"); invoice(id, "DDP Saint Petersburg");
     expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s800,000\.00, the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s80,000\.00/);
   });

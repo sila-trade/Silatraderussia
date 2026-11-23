@@ -18,12 +18,12 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.goto(B + "/broker/file/?id=SF-26-0389#goods", { waitUntil: "networkidle" });
     card = await p.locator("h2", { hasText: "Goods and duty" }).locator("xpath=ancestor::div[contains(@class,'rounded')][1]").innerText();
     console.log("0389:", card.replace(/\n+/g, " | "));
-    ok(/0% · GCC origin/.test(card), "Saudi dates and date molasses: duty-free as GCC origin");
-    ok(/Released by Public Authority for Food and Nutrition \(PAFN\), .*(PAAF|Agricultur)/.test(card), "dates: released by PAFN and PAAF (plant), from Kuwait's tariff");
+    ok(/0% · CIS free-trade origin/.test(card), "Saudi dates and date molasses: duty-free as CIS free-trade origin");
+    ok(/Released by Rospotrebnadzor \(Rospotrebnadzor\), .*(Rosselkhoznadzor|Agricultur)/.test(card), "dates: released by Rospotrebnadzor and Rosselkhoznadzor (plant), from the EAEU tariff");
     await p.goto(B + "/broker/file/?id=SF-26-0398#goods", { waitUntil: "networkidle" });
     card = await p.locator("h2", { hasText: "Goods and duty" }).locator("xpath=ancestor::div[contains(@class,'rounded')][1]").innerText();
     console.log("0398:", card.replace(/\n+/g, " | "));
-    ok(/\b5%/.test(card) && /Released by Public Authority for Food and Nutrition/.test(card), "Indian spices: 5% and released by PAFN, from Kuwait's tariff");
+    ok(/\b5%/.test(card) && /Released by Rospotrebnadzor/.test(card), "Indian spices: 5% and released by Rospotrebnadzor, from the EAEU tariff");
     await p.screenshot({ path: `${OUT}/broker-0398.png`, fullPage: true });
     // the demo file once the invoice is in: confirm the codes
     await as("trade", "gulf", "p-fatima");
@@ -45,7 +45,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.goto(B + "/broker/file/?id=SF-26-0412#goods", { waitUntil: "networkidle" }); await p.reload({ waitUntil: "networkidle" });
     card = await p.locator("h2", { hasText: "Goods and duty" }).locator("xpath=ancestor::div[contains(@class,'rounded')][1]").innerText();
     console.log("0412:", card.replace(/\n+/g, " | "));
-    ok(/Estimated duty/.test(card) && /KWD/.test(card), "estimate shown");
+    ok(/Estimated duty/.test(card) && /RUB/.test(card), "estimate shown");
     await p.getByRole("button", { name: "Confirm the codes" }).click(); await p.waitForTimeout(400);
     ok(!!(await st()).shipments.find((s) => s.id === "SF-26-0412").codes, "codes confirmed");
     await p.screenshot({ path: `${OUT}/broker-0412.png`, fullPage: true });

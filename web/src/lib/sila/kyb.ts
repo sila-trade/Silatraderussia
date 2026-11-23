@@ -82,7 +82,7 @@ const US_LIST: Record<string, Bi> = {
 
 /**
  * A possible match only on the US export-control and investment lists (the Commerce Department's Entity List, the
- * Treasury's CMIC list and the like). They govern US-origin goods and US persons; they don't bar a Kuwaiti company from
+ * Treasury's CMIC list and the like). They govern US-origin goods and US persons; they don't bar a Russian company from
  * buying from the party, so a confirmed match raises its risk and stays on its record, and suspends nothing. A match on
  * the UN, EU, UK or SDN lists is a sanctions match.
  */
@@ -151,7 +151,7 @@ export const openAlerts = (o?: Org) => alertsOf(o).filter((a) => a.state === "op
 /** Everything monitoring found on a company: on its foreign company checks, or on the company itself. */
 export const alertsOf = (o?: Org): KybAlert[] => [...(o?.kyb?.alerts ?? []), ...(o?.alerts ?? [])];
 
-/** Screening runs every day at 06:00 Kuwait time: the last run before `now`. */
+/** Screening runs every day at 06:00 Russia time: the last run before `now`. */
 export function lastScreening(now: number) {
   const d = new Date(now);
   d.setUTCHours(3, 0, 0, 0);

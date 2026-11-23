@@ -2,7 +2,7 @@
 // trading house in Jeddah) sells Saudi-made goods to Nour Trading Co, cleared by his brokerage (also named "Nour test
 // supplier" on the site). Every paper, the select sheets and the README are in Arabic, for working Sila in Arabic. Each
 // shipment carries one planted defect that a fixed rule in Sila checks, and its corrected document:
-//  17, pressed dates from Al-Qassim by road to Salmi, open account, in Saudi riyals: the consignment note counts 2,950
+//  17, pressed dates from Al-Qassim by road to Kani-Kurgan, open account, in Saudi riyals: the consignment note counts 2,950
 //      cartons, not 3,000;
 //  18, dining chairs and sofa sets from Dammam by sea, paid in advance on the buyer's word: the container number's check
 //      digit is wrong;
@@ -20,16 +20,16 @@ const SUPPLIER = {
   addr: ["حي الصناعية، شارع 14", "جدة 21492، المملكة العربية السعودية"], reg: "س.ت 4030218876",
   bank: { name: "البنك الأهلي للتجارة، فرع جدة الرئيسي", bic: "AHCBSAJE", account: spaced(iban("SA", "10000000415870220016")) },
 };
-const IMPORTER = { name: "Nour Trading Co", ar: "شركة نور التجارية", addr: ["الشويخ الصناعية، قطعة 2، شارع 30", "الكويت"] };
+const IMPORTER = { name: "Nour Trading Co", ar: "شركة نور التجارية", addr: ["سانت بطرسبرغ الصناعية، قطعة 2، شارع 30", "روسيا"] };
 const BROKER = "Nour test supplier (مكتب التخليص)";
 const pty = (o) => [o.ar ? `${o.ar} (${o.name})` : o.name, ...(o.addr ?? []), o.email ? `البريد: ${o.email}` : ""].filter(Boolean);
 const day = arDay;
 
 const S17 = {
   key: "17-tamr-bari-hesab-maftouh", title: "17. تمر مكنوز براً، حساب مفتوح", goods: "تمر مكنوز",
-  pol: "بريدة، القصيم", pod: "منفذ السالمي، الكويت", place: "جدة", incoterm: "DAP منفذ السالمي", currency: "SAR",
+  pol: "بريدة، القصيم", pod: "منفذ كاني-كورغان، روسيا", place: "جدة", incoterm: "DAP منفذ كاني-كورغان", currency: "SAR",
   producer: { ar: "مصنع القصيم للتمور", name: "Qassim Dates Factory", addr: ["المدينة الصناعية، بريدة", "القصيم، المملكة العربية السعودية"] },
-  truck: "شاحنة ر ق ب 5821، مقطورة ر د ص 3304 (السعودية)", cmr: "QTC-CMR-26-01934", invoiceNo: "NTS-INV-26-0217", marks: "NOUR / KUWAIT / NTS-0217 / 1-3000",
+  truck: "شاحنة ر ق ب 5821، مقطورة ر د ص 3304 (السعودية)", cmr: "QTC-CMR-26-01934", invoiceNo: "NTS-INV-26-0217", marks: "NOUR / RUSSIA / NTS-0217 / 1-3000",
   haulier: { ar: "شركة القصيم للنقل البري", name: "Qassim Land Transport Co.", addr: ["طريق الملك عبدالعزيز، بريدة", "القصيم، المملكة العربية السعودية"], color: "#4a5a1c" },
   lines: [
     { desc: "تمر سكري مكنوز، كرتون 5 كغ", hs: "0804100000", unit: "كغ", qty: 9000, price: 14, origin: "SA", packages: 1800, net: 9000, gross: 9720, batch: "QS-2610-S", produced: "2026-10-12", expires: "2027-10-11" },
@@ -37,16 +37,16 @@ const S17 = {
   ],
   health: { number: "SFDA-EHC-26-117402", verify: "SFDA-V-8K2Q-17", date: "2026-10-30" },
   phyto: { number: "MEWA-PC-26-0558213", date: "2026-10-30" },
-  permit: { number: "PAAF-IP-26-20417", date: "2026-10-27" },
+  permit: { number: "RSN-IP-26-20417", date: "2026-10-27" },
   dates: { pi: "2026-10-24", inv: "2026-10-30", coo: "2026-10-31", cmr: "2026-10-31", eta: "2026-11-02" },
 };
 const S18 = {
   key: "18-karasi-bahri-dafa-muqaddam", title: "18. كراسي وأطقم كنب بحراً، دفع مقدّم", goods: "كراسي طعام وأطقم كنب",
-  pol: "الدمام، ميناء الملك عبدالعزيز (SADMM)", pod: "ميناء الشويخ، الكويت (KWSWK)", place: "جدة", incoterm: "CFR ميناء الشويخ", currency: "SAR",
+  pol: "الدمام، ميناء الملك عبدالعزيز (SADMM)", pod: "ميناء سانت بطرسبرغ، روسيا (RULED)", place: "جدة", incoterm: "CFR ميناء سانت بطرسبرغ", currency: "SAR",
   producer: { ar: "مصنع الشرقية للأثاث", name: "Eastern Furniture Factory", addr: ["المدينة الصناعية الثانية، الدمام", "المملكة العربية السعودية"] },
   carrier: { ar: "خط الخليج العربي للحاويات", name: "Arabian Gulf Container Line", addr: ["مكتب 210، ميناء الملك عبدالعزيز", "الدمام، المملكة العربية السعودية"], color: "#12355b" },
   vessel: "GULF PEARL", voyage: "2645K", container: container("AGLU", "264508"), seal: "AG2645317", bl: "AGCL26DMM05172",
-  invoiceNo: "NTS-INV-26-0218", marks: "NOUR / KUWAIT / NTS-0218 / 1-840",
+  invoiceNo: "NTS-INV-26-0218", marks: "NOUR / RUSSIA / NTS-0218 / 1-840",
   lines: [
     { desc: "كرسي طعام منجد، هيكل خشب زان", hs: "9401610000", unit: "قطعة", qty: 1200, price: 145, origin: "SA", packages: 600, net: 7200, gross: 8400 },
     { desc: "طقم كنب من ثلاث قطع، منجد", hs: "9401610000", unit: "طقم", qty: 80, price: 2350, origin: "SA", packages: 240, net: 9600, gross: 11040 },
@@ -57,16 +57,16 @@ const S18 = {
 S18.badContainer = S18.container.slice(0, 10) + String((Number(S18.container[10]) + 3) % 10);
 const S19 = {
   key: "19-otour-jawwi-hesab-maftouh", title: "19. عطور جواً، حساب مفتوح", goods: "عطور",
-  pol: "مطار الملك خالد الدولي، الرياض (SARUH)", pod: "مطار الكويت الدولي (KWKWI)", place: "جدة", incoterm: "CPT مطار الكويت الدولي", currency: "SAR",
+  pol: "مطار الملك خالد الدولي، الرياض (SARUH)", pod: "مطار شيريميتيفو (RUSVO)", place: "جدة", incoterm: "CPT مطار شيريميتيفو", currency: "SAR",
   producer: { ar: "مصنع دار العود للعطور", name: "Dar Al-Oud Perfume Factory", addr: ["المدينة الصناعية الثالثة، الرياض", "المملكة العربية السعودية"] },
   carrier: { ar: "صقر الجزيرة للشحن الجوي", name: "Jazeera Falcon Air Cargo", addr: ["مبنى الشحن، مطار الملك خالد الدولي", "الرياض، المملكة العربية السعودية"], color: "#7a2e0e" },
-  awb: awb("672", 3305119), flight: "JF 1408", invoiceNo: "NTS-INV-26-0219", marks: "NOUR / KUWAIT / NTS-0219 / 1-140",
+  awb: awb("672", 3305119), flight: "JF 1408", invoiceNo: "NTS-INV-26-0219", marks: "NOUR / RUSSIA / NTS-0219 / 1-140",
   lines: [
     { desc: "عطر عود سائل، 100 مل", hs: "3303001000", unit: "عبوة", qty: 3000, price: 85, origin: "SA", packages: 75, net: 420, gross: 510, batch: "DO-2610-A", produced: "2026-10-05", expires: "2029-10-04" },
     { desc: "عطر مسك سائل، 50 مل", hs: "3303001000", unit: "عبوة", qty: 4000, price: 42, origin: "SA", packages: 65, net: 300, gross: 365, batch: "DO-2610-M", produced: "2026-10-07", expires: "2029-10-06" },
   ],
   coa: { number: "SGL-COA-26-44107", lab: "مختبرات الخليج للتحاليل، الرياض", date: "2026-10-20" },
-  relreq: { number: "NTC-MOH-26-031", date: "2026-10-30" },
+  relreq: { number: "NTC-RZN-26-031", date: "2026-10-30" },
   dates: { pi: "2026-10-23", inv: "2026-10-29", coo: "2026-10-30", awb: "2026-10-31", do: "2026-11-01", eta: "2026-11-01" },
 };
 for (const s of [S17, S18, S19]) { s.total = s.lines.reduce((a, l) => a + l.qty * l.price, 0); s.packages = sum(s.lines, "packages"); s.net = sum(s.lines, "net"); s.gross = sum(s.lines, "gross"); }
@@ -121,7 +121,7 @@ function packingList(f) {
 function gccOrigin(f, { number, chamber, color = "#3d3f8f" }) {
   return {
     rtl: true, issuer: { name: chamber, lines: ["شهادة منشأ لمنتجات دول مجلس التعاون لدول الخليج العربية", "المملكة العربية السعودية"], color, mark: "و" },
-    title: "شهادة منشأ خليجية", subtitle: "GCC certificate of origin", meta: [["رقم الشهادة", number], ["تاريخ الإصدار", day(f.dates.coo)], ["بلد المنشأ", "المملكة العربية السعودية"], ["الفاتورة", f.invoiceNo]],
+    title: "شهادة منشأ خليجية", subtitle: "CT-1 certificate of origin", meta: [["رقم الشهادة", number], ["تاريخ الإصدار", day(f.dates.coo)], ["بلد المنشأ", "المملكة العربية السعودية"], ["الفاتورة", f.invoiceNo]],
     parties: [{ label: "المصدّر", lines: pty(SUPPLIER) }, { label: "المنتِج", lines: pty(f.producer) }, { label: "المرسل إليه", lines: pty(IMPORTER) }, { label: "النقل", lines: [f.truck ?? (f.vessel ? `${f.vessel} ${f.voyage}` : f.flight), `من ${f.pol} إلى ${f.pod}`] }],
     table: { cols: [["العلامات", "l"], ["وصف البضاعة", "l"], ["البند", "l"], ["الكمية", "r"], ["القائم كغ", "r"]],
       rows: f.lines.map((l) => [f.marks, l.desc, l.hs.slice(0, 6), `${num(l.qty, 0)} ${l.unit}`, num(l.gross, 0)]) },
@@ -130,7 +130,7 @@ function gccOrigin(f, { number, chamber, color = "#3d3f8f" }) {
   };
 }
 /** The road consignment note (CMR): `route`, `attached`, `unit`, `driver` and `from` (where it was signed) default to pack 17's. */
-function consignmentNote(f, packages, { route = "بريدة، حفر الباطن، السالمي", attached = "الفاتورة، قائمة التعبئة، شهادة المنشأ، الشهادات", unit = "كرتون", driver = "سالم العنزي، السائق", from = "بريدة", title = "سند نقل بري دولي (CMR)", rows } = {}) {
+function consignmentNote(f, packages, { route = "بريدة، حفر الباطن، كاني-كورغان", attached = "الفاتورة، قائمة التعبئة، شهادة المنشأ، الشهادات", unit = "كرتون", driver = "سالم العنزي، السائق", from = "بريدة", title = "سند نقل بري دولي (CMR)", rows } = {}) {
   const h = f.haulier;
   return {
     rtl: true, issuer: { ...issuer(h, "ق"), lines: [h.name, ...h.addr, "نقل بري دولي"] },
@@ -152,11 +152,11 @@ function certificate(f, { title, subtitle, number, date, body, color, lines, ext
     table, cert: text, signer: { name: "الموظف المختص", role: body }, place: f.place, date, stamp: { text: `${body} · رسمي`, color: "#7a1f1f" }, qr: `تحقق ${number}`,
   };
 }
-function kuwaitPaper({ title, subtitle, number, date, body, text }) {
+function russiaPaper({ title, subtitle, number, date, body, text }) {
   return {
-    rtl: true, issuer: { name: body, lines: ["دولة الكويت"], color: "#14532d", mark: "ك" }, title, subtitle,
+    rtl: true, issuer: { name: body, lines: ["دولة روسيا"], color: "#14532d", mark: "ك" }, title, subtitle,
     meta: [["الرقم", number], ["التاريخ", day(date)], ["الشركة", IMPORTER.ar]], parties: [{ label: "الشركة", lines: pty(IMPORTER) }],
-    cert: text, signer: { name: "مدير الإدارة", role: body }, place: "الكويت", date, stamp: { text: `${body} · دولة الكويت`, color: "#14532d" }, qr: `تحقق ${number}`,
+    cert: text, signer: { name: "مدير الإدارة", role: body }, place: "روسيا", date, stamp: { text: `${body} · دولة روسيا`, color: "#14532d" }, qr: `تحقق ${number}`,
   };
 }
 function billOfLading(f, cntr) {
@@ -192,11 +192,11 @@ function deliveryOrder(f, { number, agent, ref, against }) {
     parties: [{ label: "يُسلَّم إلى", lines: pty(IMPORTER) }],
     table: { cols: [["العلامات", "l"], ["الطرود", "r"], ["الوصف", "l"], ["القائم كغ", "r"]], rows: [[f.marks, num(f.packages, 0), f.goods, num(f.gross, 0)]] },
     cert: "يُرجى تسليم البضاعة أعلاه إلى الطرف المذكور بعد الإفراج الجمركي. سُدّدت أجور الشحن والرسوم المحلية.",
-    signer: { name: "قسم العمليات", role: agent.ar }, place: "الكويت", date: f.dates.do, stamp: { text: `${agent.ar} · أُفرج عنها`, color: agent.color },
+    signer: { name: "قسم العمليات", role: agent.ar }, place: "روسيا", date: f.dates.do, stamp: { text: `${agent.ar} · أُفرج عنها`, color: agent.color },
   };
 }
-const SEA_AGENT = { ar: "وكالات الشويخ البحرية", name: "Shuwaikh Maritime Agencies Co.", addr: ["ميناء الشويخ، البوابة 3", "الكويت"], color: "#0f4c5c" };
-const AIR_AGENT = { ar: "خدمات الكويت للشحن الجوي", name: "Kuwait Aviation Cargo Services", addr: ["مطار الكويت الدولي، مدينة الشحن", "الكويت"], color: "#5b2a86" };
+const SEA_AGENT = { ar: "وكالات سانت بطرسبرغ البحرية", name: "Neva Maritime Agencies Co.", addr: ["ميناء سانت بطرسبرغ، البوابة 3", "روسيا"], color: "#0f4c5c" };
+const AIR_AGENT = { ar: "خدمات روسيا للشحن الجوي", name: "Russia Aviation Cargo Services", addr: ["مطار شيريميتيفو، مدينة الشحن", "روسيا"], color: "#5b2a86" };
 
 // ------------------------------------------------------------------ the select sheets, in Arabic (the screens' Arabic words)
 
@@ -220,16 +220,16 @@ const bankRow = ["الفاتورة: بنك البائع ورمز SWIFT والح�
 
 const SELECT17 = {
   rtl: true, title: S17.title,
-  sub: `تبيع ${SUPPLIER.name} تمراً مكنوزاً من القصيم إلى ${IMPORTER.name}، DAP منفذ السالمي، ${money(S17, S17.total)}، يُدفع خلال 30 يوماً من تاريخ سند النقل. منتجات وطنية خليجية: لا رسوم بموجب شهادة المنشأ الخليجية. وتطلب صلة الشهادة الصحية وشهادة الصحة النباتية، وتصريح الاستيراد من الهيئة العامة لشؤون الزراعة من المستورد.`,
+  sub: `تبيع ${SUPPLIER.name} تمراً مكنوزاً من القصيم إلى ${IMPORTER.name}، DAP منفذ كاني-كورغان، ${money(S17, S17.total)}، يُدفع خلال 30 يوماً من تاريخ سند النقل. منتجات وطنية خليجية: لا رسوم بموجب شهادة المنشأ الخليجية. وتطلب صلة الشهادة الصحية وشهادة الصحة النباتية، وتصريح الاستيراد من الهيئة العامة لشؤون الزراعة من المستورد.`,
   sections: [
-    { heading: `شحنة جديدة، باسم ${IMPORTER.name}`, rows: deal(S17, { pay: "الحساب المفتوح", how: "بري", doc: "سند النقل البري (CMR)", post: "منفذ السالمي" }) },
+    { heading: `شحنة جديدة، باسم ${IMPORTER.name}`, rows: deal(S17, { pay: "الحساب المفتوح", how: "بري", doc: "سند النقل البري (CMR)", post: "منفذ كاني-كورغان" }) },
     { heading: "ما تسأله صلة لاحقاً", rows: [
       ["الفاتورة المبدئية: الرقم والتاريخ والبنود والعملة وشرط التسليم", `NTS-PI-26-0217، ${day(S17.dates.pi)}، كما هي مطبوعة`],
       bankRow,
       ...lineRows(S17, (l) => `التشغيلة ${l.batch}، إنتاج ${day(l.produced)}، انتهاء ${day(l.expires)}`),
       ["الفاتورة: علامات الشحن", S17.marks],
       ["قائمة التعبئة", "NTS-PL-26-0217، البنود كما في الفاتورة مع التشغيلات وتاريخي الإنتاج والانتهاء"],
-      ["شهادة المنشأ الخليجية", `QCC-GCC-26-08814، وزارة الصناعة والثروة المعدنية، المنتِج ${S17.producer.ar}`],
+      ["شهادة المنشأ الخليجية", `QCC-EAEU-26-08814، وزارة الصناعة والثروة المعدنية، المنتِج ${S17.producer.ar}`],
       ["الشهادة الصحية: الرقم، المرجع للتحقق لدى الجهة المصدرة، آخر تاريخ إنتاج تشمله، التشغيلات", `${S17.health.number}، ${S17.health.verify}، ${day("2026-10-14")}، QS-2610-S وQS-2610-K`],
       ["شهادة الصحة النباتية", `${S17.phyto.number}، ${day(S17.phyto.date)}`],
       ["سند النقل البري", `${S17.cmr}؛ المرسل إليه ${IMPORTER.name}؛ الوصول ${day(S17.dates.eta)}؛ الطرود: الأصل 2,950 والمصحح 3,000`],
@@ -247,16 +247,16 @@ const SELECT17 = {
 };
 const SELECT18 = {
   rtl: true, title: S18.title,
-  sub: `تبيع ${SUPPLIER.name} كراسي وأطقم كنب من صنع الدمام إلى ${IMPORTER.name}، CFR ميناء الشويخ، ${money(S18, S18.total)}، تُدفع كاملة قبل الشحن. تدفعون من بنككم خارج صلة وتضغطون «دفعتُ» دون رفع أي مستند، ثم تؤكد ${SUPPLIER.name} وصول المبلغ فتُطلب منها مستندات الشحن.`,
+  sub: `تبيع ${SUPPLIER.name} كراسي وأطقم كنب من صنع الدمام إلى ${IMPORTER.name}، CFR ميناء سانت بطرسبرغ، ${money(S18, S18.total)}، تُدفع كاملة قبل الشحن. تدفعون من بنككم خارج صلة وتضغطون «دفعتُ» دون رفع أي مستند، ثم تؤكد ${SUPPLIER.name} وصول المبلغ فتُطلب منها مستندات الشحن.`,
   sections: [
-    { heading: `شحنة جديدة، باسم ${IMPORTER.name}`, rows: deal(S18, { pay: "الدفع المقدّم", how: "بحري", doc: "بوليصة شحن ورقية", more: [["الصفقة", "الأصول", "الأصول بالبريد السريع"]], post: "ميناء الشويخ" }) },
+    { heading: `شحنة جديدة، باسم ${IMPORTER.name}`, rows: deal(S18, { pay: "الدفع المقدّم", how: "بحري", doc: "بوليصة شحن ورقية", more: [["الصفقة", "الأصول", "الأصول بالبريد السريع"]], post: "ميناء سانت بطرسبرغ" }) },
     { heading: "ما تسأله صلة لاحقاً", rows: [
       ["الفاتورة المبدئية: الرقم والتاريخ والبنود والعملة وشرط التسليم وبنك البائع", `NTS-PI-26-0218، ${day(S18.dates.pi)}، كما هي مطبوعة؛ البنك الأهلي للتجارة، AHCBSAJE، ${SUPPLIER.bank.account}`],
       [`${IMPORTER.name}: دفعتكم ← دفعتُ`, "تاريخ السداد: يوم فتح الملف (دون أي مستند)"],
       [`${SUPPLIER.name}: أكّدوا وصول الدفعة`, "في اليوم نفسه، ثم «يسدّد ما طلبته»"],
       ...lineRows(S18),
       ["الفاتورة: علامات الشحن", S18.marks],
-      ["شهادة المنشأ الخليجية", `ECC-GCC-26-40377، وزارة الصناعة والثروة المعدنية، المنتِج ${S18.producer.ar}`],
+      ["شهادة المنشأ الخليجية", `ECC-EAEU-26-40377، وزارة الصناعة والثروة المعدنية، المنتِج ${S18.producer.ar}`],
       ["بوليصة الشحن", `${S18.bl}؛ الحاوية في الأصل ${S18.badContainer} والمصحح ${S18.container}؛ المرسل إليه ${IMPORTER.name}؛ الوصول ${day(S18.dates.eta)}`],
       ["قبل 05", "يصدر إذن التسليم بعد وصول البضاعة: في الملف «غيّروا المواعيد» واجعلوا الوصول اليوم"],
     ] },
@@ -272,15 +272,15 @@ const SELECT18 = {
 };
 const SELECT19 = {
   rtl: true, title: S19.title,
-  sub: `تبيع ${SUPPLIER.name} عطوراً من صنع الرياض إلى ${IMPORTER.name}، CPT مطار الكويت الدولي، ${money(S19, S19.total)}، تُدفع خلال 45 يوماً من تاريخ بوليصة الشحن الجوي. تُفرج وزارة الصحة عن العطور بفاتورة تذكر المصنّع وكل تشغيلة وتاريخي إنتاجها وانتهائها.`,
+  sub: `تبيع ${SUPPLIER.name} عطوراً من صنع الرياض إلى ${IMPORTER.name}، CPT مطار شيريميتيفو، ${money(S19, S19.total)}، تُدفع خلال 45 يوماً من تاريخ بوليصة الشحن الجوي. تُفرج وزارة الصحة عن العطور بفاتورة تذكر المصنّع وكل تشغيلة وتاريخي إنتاجها وانتهائها.`,
   sections: [
-    { heading: `شحنة جديدة، باسم ${IMPORTER.name}`, rows: deal(S19, { pay: "الحساب المفتوح", how: "جوي", post: "مطار الكويت الدولي" }) },
+    { heading: `شحنة جديدة، باسم ${IMPORTER.name}`, rows: deal(S19, { pay: "الحساب المفتوح", how: "جوي", post: "مطار شيريميتيفو" }) },
     { heading: "ما تسأله صلة لاحقاً", rows: [
       ["الفاتورة المبدئية: الرقم والتاريخ والبنود والعملة وشرط التسليم", `NTS-PI-26-0219، ${day(S19.dates.pi)}، كما هي مطبوعة`],
       bankRow,
       ...lineRows(S19, (l) => `في المصحح: التشغيلة ${l.batch}، إنتاج ${day(l.produced)}، انتهاء ${day(l.expires)}`),
       ["الفاتورة: علامات الشحن، والمنتج", `${S19.marks}؛ المنتج ${S19.producer.ar}`],
-      ["شهادة المنشأ الخليجية", `RC-GCC-26-31702، وزارة الصناعة والثروة المعدنية، المنتِج ${S19.producer.ar}`],
+      ["شهادة المنشأ الخليجية", `RC-EAEU-26-31702، وزارة الصناعة والثروة المعدنية، المنتِج ${S19.producer.ar}`],
       ["شهادة التحليل", `${S19.coa.number}، ${S19.coa.lab}`],
       ["بوليصة الشحن الجوي", `${S19.awb}، الرحلة ${S19.flight}؛ المرسل إليه ${IMPORTER.name}؛ الوصول ${day(S19.dates.eta)}`],
       ["خطاب طلب الإفراج (وزارة الصحة)", `${S19.relreq.number}، ${day(S19.relreq.date)}`],
@@ -311,7 +311,7 @@ const README = `# صلة، تجربة يدوية: الحزم 17 إلى 19 (با�
 
 ## ${S17.title}
 
-- **البضاعة:** 9,000 كغ تمر سكري مكنوز و6,000 كغ تمر خلاص مكنوز (0804100000)، من ${S17.producer.ar}. ${money(S17, S17.total)}، DAP منفذ السالمي.
+- **البضاعة:** 9,000 كغ تمر سكري مكنوز و6,000 كغ تمر خلاص مكنوز (0804100000)، من ${S17.producer.ar}. ${money(S17, S17.total)}، DAP منفذ كاني-كورغان.
 - **الشحنة:** ${num(S17.packages, 0)} كرتون، ${num(S17.gross, 0)} كغ؛ سند النقل ${S17.cmr}.
 - **الرسوم:** لا رسوم، منتجات وطنية خليجية بشهادة منشأ خليجية تذكر المنتِج.
 - **الخطأ:** يذكر سند النقل 2,950 كرتوناً، والفاتورة وقائمة التعبئة 3,000. يفشل فحص «تطابق الأوزان والطرود». أرسلوا \`07 سند النقل البري (مصحح)\`.
@@ -319,14 +319,14 @@ const README = `# صلة، تجربة يدوية: الحزم 17 إلى 19 (با�
 
 ## ${S18.title}
 
-- **البضاعة:** 1,200 كرسي طعام (9401610000) و80 طقم كنب (9401610000) من ${S18.producer.ar}. ${money(S18, S18.total)}، CFR ميناء الشويخ.
-- **الشحنة:** ${num(S18.packages, 0)} طرداً، ${num(S18.gross, 0)} كغ؛ البوليصة ${S18.bl} من الدمام إلى الشويخ.
+- **البضاعة:** 1,200 كرسي طعام (9401610000) و80 طقم كنب (9401610000) من ${S18.producer.ar}. ${money(S18, S18.total)}، CFR ميناء سانت بطرسبرغ.
+- **الشحنة:** ${num(S18.packages, 0)} طرداً، ${num(S18.gross, 0)} كغ؛ البوليصة ${S18.bl} من الدمام إلى سانت بطرسبرغ.
 - **الدفع:** كامل قبل الشحن. اضغطوا **دفعتُ** مع التاريخ، ولا ترفعوا شيئاً. ثم تضغط ${SUPPLIER.name} **أكّدوا وصول الدفعة** و**يسدّد ما طلبته**.
 - **الخطأ:** رقم الحاوية ${S18.badContainer} برقم تحقق خاطئ (الصحيح ${S18.container}). يُنبّه فحص «مراجع النقل سليمة». أرسلوا \`04 بوليصة الشحن (مصحح)\`.
 
 ## ${S19.title}
 
-- **البضاعة:** 3,000 عبوة عطر عود و4,000 عبوة عطر مسك (3303001000) من ${S19.producer.ar}. ${money(S19, S19.total)}، CPT مطار الكويت الدولي.
+- **البضاعة:** 3,000 عبوة عطر عود و4,000 عبوة عطر مسك (3303001000) من ${S19.producer.ar}. ${money(S19, S19.total)}، CPT مطار شيريميتيفو.
 - **الشحنة:** ${num(S19.packages, 0)} قطعة، ${num(S19.gross, 0)} كغ؛ البوليصة ${S19.awb}، الرحلة ${S19.flight}.
 - **الخطأ:** الفاتورة لا تذكر المصنّع ولا التشغيلة ولا تاريخي الإنتاج والانتهاء، وبها تُفرج وزارة الصحة عن العطور. لا تقبلها صلة، وتذكر ما ينقص في كل بند (القرار 340/2025، المادة 3). أرسلوا \`02 الفاتورة التجارية (مصحح)\`، ومعها اسم المنتج.
 - **مستندكم:** خطاب طلب الإفراج إلى وزارة الصحة.
@@ -343,7 +343,7 @@ const shipments = [
     ["01 الفاتورة المبدئية.pdf", proforma(S17, { number: "NTS-PI-26-0217", payment: OPEN(30, "سند النقل"), validUntil: "2026-11-23" })],
     ["02 الفاتورة التجارية.pdf", invoice(S17, { payment: OPEN(30, "سند النقل"), batches: true })],
     ["03 قائمة التعبئة.pdf", packingList(S17)],
-    ["04 شهادة المنشأ الخليجية.pdf", gccOrigin({ ...S17, dates: S17.dates }, { number: "QCC-GCC-26-08814", chamber: "وزارة الصناعة والثروة المعدنية" })],
+    ["04 شهادة المنشأ الخليجية.pdf", gccOrigin({ ...S17, dates: S17.dates }, { number: "QCC-EAEU-26-08814", chamber: "وزارة الصناعة والثروة المعدنية" })],
     ["05 الشهادة الصحية.pdf", certificate(S17, { title: "شهادة صحية للتصدير", subtitle: "Export health certificate", number: S17.health.number, date: S17.health.date, body: "الهيئة العامة للغذاء والدواء", color: "#1d5c2e", lines: ["المملكة العربية السعودية"],
       extra: [["رمز التحقق", S17.health.verify], ["التشغيلات", "QS-2610-S، QS-2610-K"]],
       table: { cols: [["المنتج", "l"], ["التشغيلة", "l"], ["تاريخ الإنتاج", "l"], ["الصافي كغ", "r"]], rows: S17.lines.map((l) => [l.desc, l.batch, day(l.produced), num(l.net, 0)]) },
@@ -353,13 +353,13 @@ const shipments = [
       text: "تشهد الوزارة بأن النباتات والمنتجات النباتية الموصوفة أعلاه فُحصت وفق الإجراءات المناسبة، ووُجدت خالية من الآفات الحجرية، ومطابقة لاشتراطات الصحة النباتية لدولة الاستيراد." })],
     ["07 سند النقل البري (خطأ - 2950 كرتوناً لا 3000).pdf", consignmentNote(S17, 2950)],
     ["07 سند النقل البري (مصحح).pdf", consignmentNote(S17, S17.packages)],
-    ["08 تصريح الاستيراد (الهيئة العامة لشؤون الزراعة).pdf", kuwaitPaper({ title: "تصريح استيراد", subtitle: "Import permit (PAAF)", number: S17.permit.number, date: S17.permit.date, body: "الهيئة العامة لشؤون الزراعة والثروة السمكية",
-      text: `يُصرّح لـ${IMPORTER.ar} باستيراد ${num(S17.net, 0)} كغ تمراً مكنوزاً من المملكة العربية السعودية عبر منفذ السالمي، الفاتورة ${S17.invoiceNo}.` })],
+    ["08 تصريح الاستيراد (الهيئة العامة لشؤون الزراعة).pdf", russiaPaper({ title: "تصريح استيراد", subtitle: "Import permit (Rosselkhoznadzor)", number: S17.permit.number, date: S17.permit.date, body: "الهيئة العامة لشؤون الزراعة والثروة السمكية",
+      text: `يُصرّح لـ${IMPORTER.ar} باستيراد ${num(S17.net, 0)} كغ تمراً مكنوزاً من المملكة العربية السعودية عبر منفذ كاني-كورغان، الفاتورة ${S17.invoiceNo}.` })],
   ] },
   { key: S18.key, select: SELECT18, docs: [
     ["01 الفاتورة المبدئية.pdf", proforma(S18, { number: "NTS-PI-26-0218", payment: "دفع مقدّم بتحويل بنكي: 100% قبل الشحن", validUntil: "2026-11-26" })],
     ["02 الفاتورة التجارية.pdf", invoice(S18, { payment: "مدفوعة مقدماً بالكامل" })],
-    ["03 شهادة المنشأ الخليجية.pdf", gccOrigin(S18, { number: "ECC-GCC-26-40377", chamber: "وزارة الصناعة والثروة المعدنية" })],
+    ["03 شهادة المنشأ الخليجية.pdf", gccOrigin(S18, { number: "ECC-EAEU-26-40377", chamber: "وزارة الصناعة والثروة المعدنية" })],
     ["04 بوليصة الشحن (خطأ - رقم تحقق الحاوية).pdf", billOfLading(S18, S18.badContainer)],
     ["04 بوليصة الشحن (مصحح).pdf", billOfLading(S18, S18.container)],
     ["05 إذن التسليم.pdf", deliveryOrder(S18, { number: "SMA-DO-26-8466", agent: SEA_AGENT, ref: S18.bl })],
@@ -368,18 +368,18 @@ const shipments = [
     ["01 الفاتورة المبدئية.pdf", proforma(S19, { number: "NTS-PI-26-0219", payment: OPEN(45, "بوليصة الشحن الجوي"), validUntil: "2026-11-22" })],
     ["02 الفاتورة التجارية (خطأ - دون التشغيلة والتواريخ).pdf", invoice(S19, { payment: OPEN(45, "بوليصة الشحن الجوي") })],
     ["02 الفاتورة التجارية (مصحح).pdf", invoice(S19, { payment: OPEN(45, "بوليصة الشحن الجوي"), batches: true })],
-    ["03 شهادة المنشأ الخليجية.pdf", gccOrigin(S19, { number: "RC-GCC-26-31702", chamber: "وزارة الصناعة والثروة المعدنية" })],
+    ["03 شهادة المنشأ الخليجية.pdf", gccOrigin(S19, { number: "RC-EAEU-26-31702", chamber: "وزارة الصناعة والثروة المعدنية" })],
     ["04 شهادة التحليل.pdf", certificate(S19, { title: "شهادة تحليل", subtitle: "Certificate of analysis", number: S19.coa.number, date: S19.coa.date, body: S19.coa.lab, color: "#004d40", lines: ["مختبر معتمد"],
       table: { cols: [["المنتج", "l"], ["التشغيلة", "l"], ["الكحول %", "r"], ["الميثانول", "l"], ["النتيجة", "l"]], rows: S19.lines.map((l) => [l.desc, l.batch, "78.5", "لم يُكتشف", "مطابق"]) },
       text: "حُللت العينات المسحوبة من التشغيلات المذكورة وفق المواصفة الخليجية للعطور ومستحضرات التجميل، ووُجدت مطابقة." })],
     ["05 بوليصة الشحن الجوي.pdf", airWaybill(S19)],
-    ["06 خطاب طلب الإفراج (وزارة الصحة).pdf", kuwaitPaper({ title: "خطاب طلب إفراج", subtitle: "Release request letter (Ministry of Health)", number: S19.relreq.number, date: S19.relreq.date, body: "شركة نور التجارية، إلى وزارة الصحة، إدارة تسجيل ومراقبة المستحضرات",
+    ["06 خطاب طلب الإفراج (وزارة الصحة).pdf", russiaPaper({ title: "خطاب طلب إفراج", subtitle: "Release request letter (Ministry of Health)", number: S19.relreq.number, date: S19.relreq.date, body: "شركة نور التجارية، إلى وزارة الصحة، إدارة تسجيل ومراقبة المستحضرات",
       text: `نطلب الإفراج عن شحنة العطور الواردة جواً بموجب البوليصة ${S19.awb} والفاتورة ${S19.invoiceNo}، من إنتاج ${S19.producer.ar}، التشغيلتان DO-2610-A وDO-2610-M.` })],
     ["07 إذن التسليم.pdf", deliveryOrder(S19, { number: "KACS-DO-26-31157", agent: AIR_AGENT, ref: S19.awb })],
   ] },
 ];
 
-module.exports = { SUPPLIER, IMPORTER, AIR_AGENT, consignmentNote, airWaybill, certificate, kuwaitPaper, airDeliveryOrder: deliveryOrder, S17, S18, S19 };
+module.exports = { SUPPLIER, IMPORTER, AIR_AGENT, consignmentNote, airWaybill, certificate, russiaPaper, airDeliveryOrder: deliveryOrder, S17, S18, S19 };
 if (require.main === module) {
   const OUT = path.resolve(process.argv[2] ?? "Sila-run-pack-Nour-17-19");
   writePack({ out: OUT, readme: README, shipments }).then((zip) => console.log(zip)).catch((e) => { console.error(e.message ?? e); process.exit(1); });

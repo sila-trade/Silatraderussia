@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 // The production bundle: the server and its scripts with the shared rules compiled in, dependencies left to
-// node_modules, the migrations and Kuwait's tariff beside it.
+// node_modules, the migrations and the EAEU tariff (ТН ВЭД) beside it.
 const here = path.dirname(new URL(import.meta.url).pathname);
 const root = path.resolve(here, "..");
 const core = path.resolve(root, "../web/src/lib/sila");

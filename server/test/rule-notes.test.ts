@@ -31,9 +31,9 @@ describe("what Sila says of a document several requirements ask", () => {
   });
 
   it("a registration certificate: a medicine's or a medical device's, each by the requirement that asks it", () => {
-    expect(askedHere(rule("G-MOH"), file("3004900008", "CH")).map((q) => q.id)).toEqual(["medicine"]);
-    expect(askedHere(rule("G-MOH"), file("3005100000", "CN")).map((q) => q.id)).toEqual(["medical-device"]);
-    expect(ruleNote(rule("G-MOH"), file("3004900008", "CH")).ru).toMatch(/Регистрационное удостоверение/);
+    expect(askedHere(rule("G-REGCERT"), file("3004900008", "CH")).map((q) => q.id)).toEqual(["medicine"]);
+    expect(askedHere(rule("G-REGCERT"), file("3005100000", "CN")).map((q) => q.id)).toEqual(["medical-device"]);
+    expect(ruleNote(rule("G-REGCERT"), file("3004900008", "CH")).ru).toMatch(/Регистрационное удостоверение/);
   });
 
   it("before the codes are known, the note is the one true of every requirement", () => {

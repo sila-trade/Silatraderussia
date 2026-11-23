@@ -21,13 +21,13 @@ import { T_PAPER_UPLOAD_UI } from "@/lib/sila/trade-ui";
 import { UI } from "@/lib/sila/ui-words";
 import { listIn } from "@/lib/i18n";
 
-/** Who issues each of a company's papers in Kuwait, and how long it runs. */
+/** Who issues each of a company's papers in Russia, and how long it runs. */
 export const ISSUER: Partial<Record<DocType, { en: string; ar: string; ru?: string; years?: number }>> = {
-  CR: { en: "Ministry of Commerce and Industry", ar: "وزارة التجارة والصناعة", ru: "Министерство торговли и промышленности" },
-  IL: { en: "Ministry of Commerce and Industry", ar: "وزارة التجارة والصناعة", ru: "Министерство торговли и промышленности", years: 1 },
-  SIG: { en: "Public Authority for Manpower", ar: "الهيئة العامة للقوى العاملة", ru: "Государственное управление по трудовым ресурсам", years: 1 },
-  CHAMBERCERT: { en: "Kuwait Chamber of Commerce and Industry", ar: "غرفة تجارة وصناعة الكويت", ru: "Торгово-промышленная палата Российской Федерации", years: 1 },
-  CBL: { en: "General Administration of Customs", ar: "Federal Customs Service of Russia", ru: "Главное таможенное управление", years: 1 },
+  CR: { en: "Federal Tax Service", ar: "دائرة الضرائب الاتحادية الروسية", ru: "Федеральная налоговая служба" },
+  IL: { en: "Ministry of Industry and Trade of the Russian Federation", ar: "وزارة الصناعة والتجارة في الاتحاد الروسي", ru: "Министерство промышленности и торговли Российской Федерации", years: 1 },
+  SIG: { en: "General meeting of participants", ar: "الجمعية العامة للشركاء", ru: "Общее собрание участников" },
+  CHAMBERCERT: { en: "Chamber of Commerce and Industry of the Russian Federation", ar: "غرفة التجارة والصناعة في الاتحاد الروسي", ru: "Торгово-промышленная палата Российской Федерации", years: 1 },
+  CBL: { en: "Federal Customs Service", ar: "دائرة الجمارك الاتحادية الروسية", ru: "Федеральная таможенная служба" },
 };
 
 /** The paper as the demo's example states it: the number the company registered with, its issuer and a year's validity. */
@@ -35,7 +35,7 @@ function example(me: Me, type: DocType): Entered {
   const ids = me.org.ids;
   const n = (len: number) => String(Math.abs([...`${me.org.id}${type}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % 10 ** len).padStart(len, "0");
   const number = type === "CR" ? ids.cr || `CR ${n(6)}` : type === "IL" ? ids.importLicence || `IL-2026-${n(6)}` : type === "CBL" ? ids.brokerLicence || `CB-${n(4)}`
-    : type === "SIG" ? `SA-2026-${n(5)}` : type === "CHAMBERCERT" ? `KCCI-M-${n(6)}` : `${type}-${n(5)}`;
+    : type === "SIG" ? `SA-2026-${n(5)}` : type === "CHAMBERCERT" ? `TPP-${n(6)}` : `${type}-${n(5)}`;
   const years = ISSUER[type]?.years;
   return { number, date: new Date().toISOString(), holder: me.org.id, issuingBody: ISSUER[type]?.en, ...(years ? { validUntil: new Date(Date.now() + years * 365 * 864e5).toISOString() } : {}) };
 }

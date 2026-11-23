@@ -39,7 +39,7 @@ const out = [];
   await adm.getByPlaceholder("Search by name, e-mail or identifier").fill("General Administration of Customs"); await adm.waitForTimeout(300);
   await adm.locator("tr").filter({ hasText: "Customs" }).filter({ has: adm.getByRole("button", { name: "Add a person" }) }).first().getByRole("button", { name: "Add a person" }).click(); await adm.waitForTimeout(300);
   await adm.fill("#m-name", "Saad Al-Azmi"); await adm.fill("#m-email", "saad.azmi@customs.example"); await adm.fill("#m-title", "Head of post");
-  const post = "shuwaikh";
+  const post = "spb";
   await adm.selectOption("#m-post", post);
   await adm.getByRole("button", { name: "Add and invite" }).click(); await adm.waitForTimeout(1500);
   const head = await page();
@@ -66,11 +66,11 @@ const out = [];
     return ask;
   };
   const brk = await page();
-  ok(await register(brk, /Customs brokerage/, { name: "Al-Waha Customs Clearance", cr: "CR 518804", city: "Shuwaikh", email: "office@alwaha.example", licence: "CB-2026-0417", person: "Khalid Al-Mutairi", role: "Licensed broker", personEmail: "khalid@alwaha.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
+  ok(await register(brk, /Customs brokerage/, { name: "Al-Waha Customs Clearance", cr: "CR 518804", city: "Saint Petersburg", email: "office@alwaha.example", licence: "CB-2026-0417", person: "Khalid Al-Mutairi", role: "Licensed broker", personEmail: "khalid@alwaha.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
   ok(/\/broker\//.test(brk.url()) && /Al-Waha/.test(await brk.locator("body").innerText()), "it confirms and lands in the broker workspace");
 
   const imp = await page();
-  ok(await register(imp, /Trading company/, { name: "Bayan Foods Trading", cr: "CR 412233", city: "Al-Rai", email: "info@bayanfoods.example", licence: "IL-2026-120044", person: "Reem Al-Kandari", role: "General manager", personEmail: "reem@bayanfoods.example", pw: IMP }), "an importer registers");
+  ok(await register(imp, /Trading company/, { name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044", person: "Reem Al-Kandari", role: "General manager", personEmail: "reem@bayanfoods.example", pw: IMP }), "an importer registers");
   ok(/\/trade\//.test(imp.url()) && /Bayan Foods/.test(await imp.locator("body").innerText()), "it confirms and lands in its workspace");
 
   // registering's second step: each uploads its papers
@@ -131,11 +131,11 @@ const out = [];
   await imp.getByRole("button", { name: /^Open account/ }).click();
   await imp.getByRole("button", { name: /^Paper bill of lading/ }).click();
   await imp.getByRole("button", { name: /^Continue/ }).click(); await imp.waitForTimeout(400);
-  await imp.selectOption("#post", "shuwaikh");
-  // (a day in Kuwait, as Sila counts them, from the run's start: a run across midnight keeps its dates together)
-  const T0 = Date.now(), day = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuwait" }).format(new Date(T0 + n * 864e5));
+  await imp.selectOption("#post", "spb");
+  // (a day in Russia, as Sila counts them, from the run's start: a run across midnight keeps its dates together)
+  const T0 = Date.now(), day = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date(T0 + n * 864e5));
   await imp.getByRole("button", { name: /^Continue/ }).click(); await imp.waitForTimeout(400);
-  // the inspection report KUCAS clears the goods on is good to add, not required: the importer asks the supplier for it too
+  // the inspection report EAEU conformity clears the goods on is good to add, not required: the importer asks the supplier for it too
   { const tick = imp.getByRole("checkbox", { name: /Technical inspection report/ });
     if (!(await tick.isVisible().catch(() => false))) await imp.getByRole("button", { name: /^Show$/ }).click().catch(() => {});
     await tick.check(); }
@@ -196,7 +196,7 @@ const out = [];
     ok(!/hasn't been opened yet/.test(lead), `the importer's file doesn't call the request unopened while the supplier works on its link (${(lead.match(/Sila e-mailed[^.]*\./) ?? ["no line"])[0]})`); }
   ok(await open("Commercial invoice"), "then its link asks for the commercial invoice");
   await sp.fill("#e-number", "BW-INV-26-0117"); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");
-  if (await sp.locator("#e-incoterm").count()) { await sp.selectOption("#e-incoterm-rule", "CFR"); await sp.fill("#e-incoterm", "Shuwaikh"); }
+  if (await sp.locator("#e-incoterm").count()) { await sp.selectOption("#e-incoterm-rule", "CFR"); await sp.fill("#e-incoterm", "Saint Petersburg"); }
   await sp.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940542000000");
   await sp.fill("#l0-qty", "2400"); await sp.fill("#l0-unitPrice", "9.80");
   if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN").catch(() => sp.fill("#l0-origin", "CN"));
@@ -226,25 +226,25 @@ const out = [];
   ok(/Booked on MSC AURORA/.test(await main(imp)), "it shows in the shipment's messages with the supplier");
   const box = imp.locator("main textarea").first();
   if (await box.count()) {
-    await box.fill("Thank you. Please send the KUCAS inspection report as soon as it is issued.");
+    await box.fill("Thank you. Please send the EAEU conformity inspection report as soon as it is issued.");
     await imp.getByRole("button", { name: "Send", exact: true }).first().click(); await imp.waitForTimeout(1200);
   }
-  const answered = await until(sp, (st) => st.messages.some((m) => /KUCAS inspection report as soon/.test(m.text.en)));
-  ok(answered.messages.some((m) => /KUCAS inspection report as soon/.test(m.text.en) && m.to === sup.id), "the importer answers on the file, and the supplier reads it on its link");
+  const answered = await until(sp, (st) => st.messages.some((m) => /EAEU conformity inspection report as soon/.test(m.text.en)));
+  ok(answered.messages.some((m) => /EAEU conformity inspection report as soon/.test(m.text.en) && m.to === sup.id), "the importer answers on the file, and the supplier reads it on its link");
 
   // ---- the bill of lading: the paper bill the line gave the supplier, naming the agent at the arrival port
   ok(await open("Bill of lading"), "the supplier uploads the bill of lading");
   await sp.fill("#e-number", "MEDUNB264417"); await sp.fill("#e-date", day(0));
   await sp.fill("#e-vessel", "MSC AURORA"); await sp.fill("#e-voyage", "FA642W");
-  await pickPort(sp, "Ningbo"); await sp.selectOption("#e-pod", "shuwaikh");
+  await pickPort(sp, "Ningbo"); await sp.selectOption("#e-pod", "spb");
   await sp.fill("#e-container", "MSKU1234565"); await sp.fill("#e-packages", "240"); await sp.fill("#e-grossKg", "6860");
   await sp.locator("#e-consignee").selectOption({ label: "Bayan Foods Trading" });
   // the bill's own form asks the containers; the sailing asks them only when it doesn't
   if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "MSKU1234565");
   await sp.selectOption("#sail-agent", "__new");
-  await sp.fill("#sail-agent-name", "Shuwaikh Maritime Agency"); await sp.fill("#sail-agent-email", "do@shuwaikhmaritime.example");
+  await sp.fill("#sail-agent-name", "Saint Petersburg Maritime Agency"); await sp.fill("#sail-agent-email", "do@spbmaritime.example");
   await send("the bill of lading");
-  ok(await open("Technical inspection report"), "and the KUCAS technical inspection report");
+  ok(await open("Technical inspection report"), "and the EAEU conformity technical inspection report");
   await sp.fill("#e-number", "KTIR-26-118204");
   await sp.fill("#e-body", "Intertek Testing Services Shanghai"); await sp.fill("#e-date", day(0)); await sp.fill("#e-validUntil", day(365));
   await sp.fill("#e-ter", "TER-ITS-SH-26-41077"); await sp.fill("#e-ter-tested", day(-150)); await sp.fill("#c-qty", "2400");
@@ -258,15 +258,15 @@ const out = [];
     for (const name of ["Commercial registration", "Import licence", "Signature authentication", "Chamber membership"]) if (await imp.locator("main li").filter({ hasText: name }).count()) listed.push(name);
     ok(listed.length === 0, `the file asks for none of the company's papers ${listed.join(", ")}`);
   }
-  // PAI's certificate of conformity is given after the declaration, in PAI's own system: not on the file's list
+  // Minpromtorg's certificate of conformity is given after the declaration, in Minpromtorg's own system: not on the file's list
   {
     await imp.goto("about:blank"); await imp.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await imp.waitForTimeout(1800);
-    ok(!(await imp.locator("li").filter({ hasText: "Certificate of conformity" }).count()), "the file doesn't list PAI's certificate of conformity: PAI gives it in its own system");
+    ok(!(await imp.locator("li").filter({ hasText: "Certificate of conformity" }).count()), "the file doesn't list Minpromtorg's certificate of conformity: Minpromtorg gives it in its own system");
   }
 
   // ---- the agent at the arrival port, from its link: the delivery order
-  const withAgent = await until(imp, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.name.en === "Shuwaikh Maritime Agency"));
-  const agentReq = withAgent.requests.find((r) => r.shipment === fileId && withAgent.orgs[r.to]?.name.en === "Shuwaikh Maritime Agency");
+  const withAgent = await until(imp, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.name.en === "Saint Petersburg Maritime Agency"));
+  const agentReq = withAgent.requests.find((r) => r.shipment === fileId && withAgent.orgs[r.to]?.name.en === "Saint Petersburg Maritime Agency");
   ok(!!agentReq?.token, "the agent the bill of lading named gets its own request link");
   const ag = await page(); ag.link = agentReq?.token;
   for (const [name, number] of [["Delivery order", "SMA-DO-26-3391"]]) {
@@ -316,7 +316,7 @@ const out = [];
   await head.screenshot({ path: `${OUT}/empty-8-customs.png`, fullPage: true });
 
   // ---- every document in and checked: the broker prepares the declaration sheet and approves it, signed
-  // everything the declaration is made from; PAI's clearance follows it
+  // everything the declaration is made from; Minpromtorg's clearance follows it
   const before = (i) => i.type !== "COC";
   const ready = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter(before).every((i) => i.state === "checked"), 20000);
   const rs = ready.shipments.find((x) => x.id === fileId);
@@ -329,9 +329,9 @@ const out = [];
   await brk.getByRole("button", { name: /Approve and sign/ }).click();
   await signHere(brk, BRK, /Approve declaration/); await brk.waitForTimeout(1500);
   const approved = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
-  ok(approved.shipments.find((x) => x.id === fileId)?.declaration.state === "approved", "the licensed broker approves the declaration sheet, signed, ready to file in MicroClear: Sila's last step");
+  ok(approved.shipments.find((x) => x.id === fileId)?.declaration.state === "approved", "the licensed broker approves the declaration sheet, signed, ready to file in the customs system: Sila's last step");
   await brk.screenshot({ path: `${OUT}/empty-7-declaration.png`, fullPage: true });
-  // the filing package to attach in MicroClear: Sila's own PDF, made from the documents' files, kept and verifiable
+  // the filing package to attach in the customs system: Sila's own PDF, made from the documents' files, kept and verifiable
   await brk.goto(`${B}/broker/package/?id=${fileId}`); await brk.waitForTimeout(1800);
   const [dl] = await Promise.all([brk.waitForEvent("download", { timeout: 60000 }).catch(() => null), brk.getByRole("button", { name: /Save as PDF/ }).click()]);
   const pkg = dl ? fs.readFileSync(await dl.path()) : Buffer.alloc(0);

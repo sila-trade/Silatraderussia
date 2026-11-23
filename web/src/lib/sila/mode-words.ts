@@ -44,7 +44,7 @@ export const modeTerms = (m?: Mode): ModeTerms => (m ? TERMS[m] : {
 });
 
 /** The words that belong to one mode only: a screen of a file travelling another way never says them (the walks hold every
- * party's screens to it). Proper names ("Shuwaikh Port", "Kuwait International Airport") are capitalised and don't match. */
+ * party's screens to it). Proper names ("the Big Port of Saint Petersburg", "Sheremetyevo") are capitalised and don't match. */
 export const OTHER_MODES_WORDS: Record<Mode, RegExp> = {
   sea: /\b(flight|airline|air waybill|airport of departure|arrival airport|border post|consignment note)\b/,
   air: /\b(arrival port|port of (?:loading|discharge)|the port\b|at the port\b|vessel|sailing|shipping line|bill of lading|container|border post|truck)\b/,
@@ -83,7 +83,7 @@ export const carriageWords = (sea: boolean, bulk: boolean, multimodal: boolean):
   ? bulk ? { now: b("In bulk on a chartered vessel, under a charter party bill of lading.", "سائبة على سفينة مستأجرة، بسند شحن صادر بموجب مشارطة إيجار.", "Навалом на зафрахтованном судне, по чартерному коносаменту."), ask: b("In containers after all?", "في حاويات بدلاً من ذلك؟", "Все-таки в контейнерах?") }
     : { now: b("In containers.", "في حاويات.", "В контейнерах."), ask: b("In bulk, on a chartered vessel?", "سائبة، على سفينة مستأجرة؟", "Навалом на зафрахтованном судне?"), then: b("The transport document becomes a charter party bill of lading, with a weight certificate in place of the packing list.", "يصبح مستند النقل سند شحن بموجب مشارطة إيجار، مع شهادة وزن بدلاً من قائمة التعبئة.", "Транспортным документом становится чартерный коносамент, а вместо упаковочного листа — сертификат веса.") }
   : multimodal ? { now: b("Under one multimodal bill of lading from origin.", "بموجب سند شحن واحد متعدد الوسائط من بلد الشحن.", "По одному мультимодальному коносаменту от пункта отправления."), ask: b("The truck's consignment note instead?", "إشعار شحن الشاحنة بدلاً منها؟", "Вместо этого накладная CMR?") }
-    : { now: b("By road, under the truck's consignment note.", "براً، بموجب إشعار شحن الشاحنة.", "Автомобильным транспортом по накладной CMR."), ask: b("One multimodal bill of lading from origin?", "سند شحن واحد متعدد الوسائط من بلد الشحن؟", "Один мультимодальный коносамент от пункта отправления?"), then: b("By sea to a GCC port and on by truck, on one bill in place of the road consignment note.", "بحراً إلى ميناء خليجي ثم بالشاحنة، بسند شحن واحد بدلاً من إشعار الشحن البري.", "Морем до порта и далее автомобилем, по одному коносаменту вместо накладной CMR.") };
+    : { now: b("By road, under the truck's consignment note.", "براً، بموجب إشعار شحن الشاحنة.", "Автомобильным транспортом по накладной CMR."), ask: b("One multimodal bill of lading from origin?", "سند شحن واحد متعدد الوسائط من بلد الشحن؟", "Один мультимодальный коносамент от пункта отправления?"), then: b("By sea to a port abroad and on by truck, on one bill in place of the road consignment note.", "بحراً إلى ميناء خليجي ثم بالشاحنة، بسند شحن واحد بدلاً من إشعار الشحن البري.", "Морем до порта и далее автомобилем, по одному коносаменту вместо накладной CMR.") };
 
 /** An eBL's vessel and voyage, as its card lays them out (an eBL is a sea document: party-words.ts PARTY_UI.ebl). */
 /** What the importer's forwarder does when it arranges the clearance: by sea or air it collects the delivery order from
@@ -93,7 +93,7 @@ export const forwarderArrangesWords = (m?: Mode): Bi => m === "land"
   ? b("It has the goods cleared and delivered: it names the broker", "يتولى تخليص البضاعة وتوصيلها: يسمّي المخلّص", "Она организует таможенное оформление и доставку товаров: назначает таможенного представителя")
   : b("It collects the delivery order and has the goods cleared and delivered: it names the broker", "يستلم إذن التسليم ويتولى تخليص البضاعة وتوصيلها: يسمّي المخلّص", "Она получает деливери-ордер и организует таможенное оформление и доставку товаров: назначает таможенного представителя");
 
-/** The road consignment note's arrival field: the border post the truck enters Kuwait at. A CMR's "place of delivery"
+/** The road consignment note's arrival field: the border post the truck enters Russia at. A CMR's "place of delivery"
  * (box 3) is the consignee's premises (manual run 27 read Al-Rai there and found it nowhere in the list). */
 export const BORDER_OF_ENTRY = b("Border post of entry", "منفذ الوصول", "Пункт пропуска при ввозе");
 

@@ -31,14 +31,14 @@ const photo = (shade) => {
   const imp = await page();
   await imp.goto(`${B}/login/`);
   ok(await imp.locator("#kc-form-login").waitFor({ timeout: 20000 }).then(() => /\/realms\/sila\//.test(imp.url()), () => false), "Sila's sign-in is Keycloak's page");
-  await keycloak(imp, "fatima@gulfhorizon.com.kw", PW);
+  await keycloak(imp, "fatima@gulfhorizon.ru", PW);
   await imp.waitForURL(/\/trade\/$/, { timeout: 20000 }); await imp.waitForTimeout(1200);
   let t = await main(imp);
   const mine = (await (await imp.request.get(`${B}/api/state`)).json()).state.shipments.map((x) => x.id).sort();
   ok(JSON.stringify(mine) === JSON.stringify(["SF-26-0361", "SF-26-0377", "SF-26-0412", "SF-26-0418"]) && /Gulf Horizon/.test(await imp.locator("body").innerText()), `the importer signs in and gets its own files only (${mine.join(", ")})`);
   await imp.screenshot({ path: `${OUT}/1-importer.png`, fullPage: true });
 
-  // ---- the certificate of conformity is PAI's decision after the declaration, in PAI's own system: Sila stops at the
+  // ---- the certificate of conformity is Minpromtorg's decision after the declaration, in Minpromtorg's own system: Sila stops at the
   // declaration, so it isn't on the file
   await imp.goto(`${B}/trade/shipment/?id=SF-26-0412#documents`); await imp.waitForTimeout(1500);
   ok(!(await imp.locator("main li").filter({ hasText: "Certificate of conformity" }).count()), "the certificate of conformity isn't asked for: it follows the declaration, outside Sila");
@@ -150,7 +150,7 @@ const photo = (shade) => {
   const reg = await page();
   await reg.goto(`${B}/register/`); await reg.waitForTimeout(800);
   await reg.getByRole("button", { name: /Trading company/ }).click();
-  await reg.fill("#r-name", "Bayan Foods Trading"); await reg.fill("#r-cr", "CR 412233"); await reg.fill("#r-city", "Shuwaikh"); await reg.fill("#r-email", "info@bayanfoods.example"); await reg.fill("#r-licence", "IL-2026-120044"); await reg.fill("#r-customsCode", "141223");
+  await reg.fill("#r-name", "Bayan Foods Trading"); await reg.fill("#r-cr", "CR 412233"); await reg.fill("#r-city", "Saint Petersburg"); await reg.fill("#r-email", "info@bayanfoods.example"); await reg.fill("#r-licence", "IL-2026-120044"); await reg.fill("#r-customsCode", "141223");
   await reg.fill("#r-person", "Reem Al-Kandari"); await reg.fill("#r-role", "General manager"); await reg.fill("#r-personEmail", "reem@bayanfoods.example");
   // (both e-mail boxes are e-mail boxes: a phone shows the @ keyboard)
   ok(await reg.getAttribute("#r-email", "type") === "email" && await reg.getAttribute("#r-personEmail", "type") === "email", "the registration's e-mail boxes are e-mail boxes");
@@ -206,7 +206,7 @@ const photo = (shade) => {
 
   // ---- Sila's reviewer opens it beside the company's case
   const adm = await page();
-  await signIn(adm, "mariam@sila.kw", PW, /\/(admin|workspaces)\//);
+  await signIn(adm, "mariam@sila.ru", PW, /\/(admin|workspaces)\//);
   await adm.goto(`${B}/admin/verifications/`); await adm.waitForTimeout(1500);
   await onPages(adm, "Bayan Foods");
   // a paper that passes Sila's checks is among the passed ones, opened on demand
@@ -307,7 +307,7 @@ const photo = (shade) => {
   ok((await line.request.get(`${B}/api/state`)).status() === 401, "its only person is signed out: their sign-in went with their last seat");
   // a colleague deletes their own account: they sign in again, and back on the account page it goes
   const leaver = await page();
-  await signIn(leaver, "yousef@gulfhorizon.com.kw", PW, /\/(trade|workspaces)\//);
+  await signIn(leaver, "yousef@gulfhorizon.ru", PW, /\/(trade|workspaces)\//);
   await leaver.goto(`${B}/account/`); await leaver.waitForTimeout(800);
   ok(/Delete your account/.test(await main(leaver)), "the account page offers deleting the account");
   await leaver.getByRole("button", { name: "Delete the account" }).click();

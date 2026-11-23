@@ -8,7 +8,7 @@ import type { Shipment, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // Where the terms of sale leave the insurance to the buyer (EXW, FCA, FAS, FOB, CFR, CPT), the buyer insures at its own
-// choice (Incoterms 2020 B5) and customs adds the premium paid to the value, nothing where none was (GCC Common Customs
+// choice (Incoterms 2020 B5) and customs adds the premium paid to the value, nothing where none was (EAEU Common Customs
 // Law, Rules of Implementation on value, general provisions 5). So its certificate is a document good to add, not one
 // asked: the importer adds it where it insured, and it holds nothing up (the owner, 2 November).
 

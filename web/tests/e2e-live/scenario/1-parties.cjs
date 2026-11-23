@@ -1,5 +1,5 @@
 // Stage 1, every party, the way production starts: an empty database (the base scenario) and one Sila staff account.
-// Sila's admin brings in customs (the heads of four posts and the pre-arrival desk), PAFN and PAI, and a shipping agent
+// Sila's admin brings in customs (the heads of four posts and the pre-arrival desk), Rospotrebnadzor and Minpromtorg, and a shipping agent
 // (banks aren't added: each works through the link the importer sends it); each head signs the post's document rules and manages its officers. Two importers and a brokerage
 // register, confirm their e-mail, upload their papers (printed as the ministry and the chamber issue them) and are
 // verified; each importer appoints the brokerage; the broker invites a client, who registers from the invitation.
@@ -22,7 +22,7 @@ stage("parties", async (k) => {
 
   // ---------------------------------------------------------------- customs: four heads of post and the pre-arrival desk
   const heads = {};
-  for (const [key, who] of [["shuwaikh", C.CUSTOMS.shuwaikhHead], ["airport", C.CUSTOMS.airportHead], ["nuwaiseeb", C.CUSTOMS.borderHead], ["shuaiba", C.CUSTOMS.shuaibaHead]]) {
+  for (const [key, who] of [["spb", C.CUSTOMS.spbHead], ["airport", C.CUSTOMS.airportHead], ["pogranichny", C.CUSTOMS.borderHead], ["novorossiysk", C.CUSTOMS.novorossiyskHead]]) {
     await addPerson("Customs", who);
     heads[key] = await accept(who.email, /\/customs\//);
   }
@@ -40,10 +40,10 @@ stage("parties", async (k) => {
     const page = await main(p);
     ok(!!set.posts?.[key]?.noticeBy && !/Sign the rules|Not signed/.test(page) && /the same at every post/.test(page), `the head of ${key} sets the post's notice; its document rules show as the law sets them`);
   }
-  const sh = heads.shuwaikh;
+  const sh = heads.spb;
   if (sh) await shot(sh, "customs-post-settings");
 
-  // Shuwaikh's head adds three officers; one moves to another post the same week and is removed
+  // Saint Petersburg's head adds three officers; one moves to another post the same week and is removed
   const addOfficer = async (head, who) => {
     await go(head, "/customs/officers/", 1500);
     await head.getByRole("button", { name: /Add an officer/ }).click(); await head.waitForTimeout(300);
@@ -51,20 +51,20 @@ stage("parties", async (k) => {
     await head.getByRole("button", { name: "Send the invitation" }).click(); await head.waitForTimeout(1500);
     return accept(who.email, /\/customs\//);
   };
-  const officer = sh && await addOfficer(sh, C.CUSTOMS.shuwaikhOfficer);
-  const valuer = sh && await addOfficer(sh, C.CUSTOMS.shuwaikhValuer);
-  const leaver = sh && await addOfficer(sh, C.CUSTOMS.shuwaikhLeaver);
+  const officer = sh && await addOfficer(sh, C.CUSTOMS.spbOfficer);
+  const valuer = sh && await addOfficer(sh, C.CUSTOMS.spbValuer);
+  const leaver = sh && await addOfficer(sh, C.CUSTOMS.spbLeaver);
   if (sh && leaver) {
     await go(sh, "/customs/officers/", 1500);
-    const row = sh.locator("li, tr").filter({ hasText: C.CUSTOMS.shuwaikhLeaver.name }).first();
+    const row = sh.locator("li, tr").filter({ hasText: C.CUSTOMS.spbLeaver.name }).first();
     const remove = row.getByRole("button", { name: /Remove/ });
     if (await remove.count()) {
       await remove.first().click(); await sh.waitForTimeout(400);
       const confirm = sh.getByRole("dialog").getByRole("button", { name: /Remove/ });
       if (await confirm.count()) await confirm.first().click();
       await sh.waitForTimeout(1200);
-      const gone = await until(sh, (st) => Object.values(st.people).some((p) => p.name.en === C.CUSTOMS.shuwaikhLeaver.name && p.left));
-      ok(Object.values(gone.people).some((p) => p.name.en === C.CUSTOMS.shuwaikhLeaver.name && p.left), "the head removes an officer who moved to another post; their seat is gone");
+      const gone = await until(sh, (st) => Object.values(st.people).some((p) => p.name.en === C.CUSTOMS.spbLeaver.name && p.left));
+      ok(Object.values(gone.people).some((p) => p.name.en === C.CUSTOMS.spbLeaver.name && p.left), "the head removes an officer who moved to another post; their seat is gone");
       await go(leaver, "/customs/", 1500);
       ok(!/\/customs\/$/.test(leaver.url()) || /seat|signed out|sign in/i.test(await main(leaver).catch(() => "")), `the removed officer can't work at the post any more (${leaver.url()})`);
     } else ok(false, `no way to remove an officer: ${await seen(sh)}`);
@@ -78,7 +78,7 @@ stage("parties", async (k) => {
   // ---------------------------------------------------------------- the directory: a shipping agent
   await go(adm, "/admin/organisations/", 1200);
   await adm.getByRole("button", { name: "Add a carrier or agent" }).click(); await adm.waitForTimeout(300); await adm.getByLabel("Sea", { exact: true }).check();
-  await adm.fill("#n-en", C.DESKS.agent.name); await adm.fill("#n-ar", "وكالة الشامية البحرية"); await adm.fill("#n-email", C.DESKS.agent.email); await adm.fill("#n-city", "Kuwait City");
+  await adm.fill("#n-en", C.DESKS.agent.name); await adm.fill("#n-ar", "وكالة الشامية البحرية"); await adm.fill("#n-email", C.DESKS.agent.email); await adm.fill("#n-city", "Moscow");
   await adm.getByRole("button", { name: /^Add$/ }).click(); await adm.waitForTimeout(1200);
   const dir = await until(adm, (st) => Object.values(st.orgs).some((o) => o.name.en === C.DESKS.agent.name));
   ok(Object.values(dir.orgs).some((o) => o.name.en === C.DESKS.agent.name && o.kind === "carrier"), "Sila adds a shipping agent to the directory");

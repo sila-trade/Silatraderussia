@@ -16,7 +16,7 @@ export { triggerText } from "./words";
 export type Brought = { r: Requirement; lines: TariffLine[] };
 
 /**
- * What a file's goods lines bring in at an authority (an agency's id: "paaf", "moh"), each requirement with the lines
+ * What a file's goods lines bring in at an authority (an agency's id: "rsn", "rpn"), each requirement with the lines
  * that bring it. Only requirements that read the goods: what every import needs is customs'.
  */
 export function requirementsAt(authority: string, lines: TariffLine[], file: FileFacts): Brought[] {

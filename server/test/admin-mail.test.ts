@@ -34,8 +34,8 @@ afterAll(async () => { await close(); });
 describe("the admin's view of Sila's e-mail", () => {
   it("lists each e-mail to an address with whether it went; the e-mail itself only in a sandbox", async () => {
     const config = loadConfig({ ...process.env, MAIL_TRANSPORT: "log", SANDBOX: "on", TEST_ROUTES: "false" });
-    await queueMail(pool, "friend@brokerage.kw", "verify", { url: "https://sila.example/verify-email/?t=abc", name: "Fahad" });
-    await queueMail(pool, "someone@else.kw", "verify", { url: "https://sila.example/verify-email/?t=def", name: "Noura" });
+    await queueMail(pool, "friend@brokerage.ru", "verify", { url: "https://sila.example/verify-email/?t=abc", name: "Fahad" });
+    await queueMail(pool, "someone@else.ru", "verify", { url: "https://sila.example/verify-email/?t=def", name: "Noura" });
     await drainOutbox(pool, config, quiet);
     // one no mailbox can have, kept and never sent
     await pool.query("insert into outbox (kind, payload, status) values ('account', $1, 'skipped')", [{ to: "chen@ningbo.example", rendered: { to: "chen@ningbo.example", subject: "Confirm your e-mail address", text: "…" } }]);
@@ -44,7 +44,7 @@ describe("the admin's view of Sila's e-mail", () => {
     const get = (to: string, cookie = admin) => sandbox.inject({ method: "GET", url: `/api/admin/mail/recent?to=${encodeURIComponent(to)}`, headers: { cookie } });
     const friend = (await get("FRIEND@")).json();
     expect(friend).toHaveLength(1);
-    expect(friend[0]).toMatchObject({ status: "sent", to: "friend@brokerage.kw" });
+    expect(friend[0]).toMatchObject({ status: "sent", to: "friend@brokerage.ru" });
     expect(friend[0].subject).toMatch(/^Confirm your e-mail address/);
     expect(friend[0].text).toContain("https://sila.example/verify-email/?t=abc");
     expect((await get("ningbo")).json()[0]).toMatchObject({ status: "skipped", example: true });
@@ -57,7 +57,7 @@ describe("the admin's view of Sila's e-mail", () => {
 
     const live = await buildApp({ ...config, SANDBOX: "off", LOG_LEVEL: "silent" }, pool);
     const row = (await live.inject({ method: "GET", url: "/api/admin/mail/recent?to=friend", headers: { cookie: admin } })).json()[0];
-    expect(row).toMatchObject({ status: "sent", to: "friend@brokerage.kw" });
+    expect(row).toMatchObject({ status: "sent", to: "friend@brokerage.ru" });
     expect(row.text).toBeUndefined();
     await live.close();
   });

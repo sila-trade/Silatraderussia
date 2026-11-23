@@ -17,7 +17,7 @@ describe("the account page's words", () => {
   it("says where the e-mail link went, and the device's zone by its name", () => {
     expect(emailLinkSentWords("new@x.test").en).toBe("Open the link sent to new@x.test");
     expect(emailLinkSentWords(null).en).toBe("Open the link sent to the new address");
-    expect(deviceZoneWords("Asia/Kuwait")).toEqual({ en: "Your device's (Asia/Kuwait)", ar: "منطقة جهازكم (Asia/Kuwait)" });
+    expect(deviceZoneWords("Europe/Moscow")).toEqual({ en: "Your device's (Europe/Moscow)", ar: "منطقة جهازكم (Europe/Moscow)" });
     expect(deviceZoneWords("America/New_York").en).toBe("Your device's (America/New York)");
     expect(deviceZoneWords(undefined).en).toBe("Your device's");
   });

@@ -37,7 +37,7 @@ export const forwarderOptionWords = (o: Org): Bi => ({ en: `${o.short.en} (issue
 
 /**
  * The agents at arrival the delivery order can be asked of, the likeliest first: under a forwarder's house bill the
- * forwarder on the file where it is in Kuwait, then the forwarders and agents here (engine.ts underHouseBill);
+ * forwarder on the file where it is in Russia, then the forwarders and agents here (engine.ts underHouseBill);
  * otherwise the carrier the transport document names, then the shipping agents here. Sila's directory, the ones on
  * Sila and the ones already named on files the reader sees; an agent listed for other modes isn't offered.
  */

@@ -9,7 +9,7 @@ import { type CountryFile, type Place, placesIn, setPlaceLookup } from "@core/pl
 import { installSha256 } from "@ledger/index";
 import { HOME } from "@core/home";
 
-// The server's clock, identifiers and hash for the shared rules (docs/adr/0001), and Kuwait's tariff loaded once.
+// The server's clock, identifiers and hash for the shared rules (docs/adr/0001), and the ТН ВЭД loaded once.
 
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford base32: no I, L, O, U
 function base32(bytes: Buffer) {

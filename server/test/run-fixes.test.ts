@@ -56,7 +56,7 @@ const PI_LAMPS = (qty = 10, price = 10) => ({ number: "PI-1", currency: "USD", t
   lines: [{ desc: b("LED lamps"), hs: "", qty, unit: "pcs", unitPrice: price, value: qty * price, netKg: 0, grossKg: 0, packages: 0, origin: "" }] });
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
     codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
@@ -201,7 +201,7 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     // its invoice in and sent to customs, as R19's were: the file reaches the post
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines: [{ desc: b("Ceramic tiles"), hs: "6907211000", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+      { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", lines: [{ desc: b("Ceramic tiles"), hs: "6907211000", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     // (and the importer's foreign trade contract)
     const contract = file(id).checklist.find((i) => i.type === "CONTRACT");
     if (contract) FORM.submitDocument(st, imp, id, contract.key, { name: "contract.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined, { number: "RU-77/2026" } as never);
@@ -254,9 +254,9 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS());
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const lines = [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }];
-    FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines });
+    FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", lines });
     COMMANDS.releaseDocuments(st, imp, id, ["fts", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
-    FORM.submitDocument(st, supplier, id, inv.key, { name: "inv2.pdf", size: 1000, sha256: "f".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT / 2", lines });
+    FORM.submitDocument(st, supplier, id, inv.key, { name: "inv2.pdf", size: 1000, sha256: "f".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA / 2", lines });
     const v = viewFor(st, "gulf"), s = v.shipments.find((x) => x.id === id)!;
     const me = { ws: "trade", org: v.orgs.gulf, person: v.people["p-fatima"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
     const step = planFor(s, me, Date.parse(AT), words as never);
@@ -274,7 +274,7 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
 });
 
 describe("the voyage an insurance certificate covers, matched to Sila's places as Autofill reads it (W3)", () => {
-  // (on Test, SF-26-01160: the certificate read "Shenzhen (Yantian), China (CNYTN)" to "Big Port of Saint Petersburg, Kuwait (RULED)",
+  // (on Test, SF-26-01160: the certificate read "Shenzhen (Yantian), China (CNYTN)" to "Big Port of Saint Petersburg, Russia (RULED)",
   // but only a transport document's places were matched, and its signature waited on both picked from the list by hand)
   const sea = { origin: { country: "CN" }, mode: "sea" } as never, air = { origin: { country: "CN", from: "HK" }, mode: "air" } as never;
   it("an insurance certificate or policy has its voyage matched, as a transport document has its places", () => {
@@ -307,7 +307,7 @@ describe("a shipment asked of a broker after it sailed or arrived (W4)", () => {
 describe("a busy broker's requests, the first to arrive first (W6)", () => {
   // thirty shipments asked at once read the latest asked first, with no date: one whose goods had arrived came eighth
   it("orders them by arrival, those with none last, and says the arrival under each", () => {
-    const ask = (eta?: string) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const ask = (eta?: string) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...(eta ? { etd: "2026-09-01T00:00:00.000Z", eta } : {}) }) as string;
     const far = ask("2026-10-20T00:00:00.000Z"), none = ask(), came = ask("2026-09-28T00:00:00.000Z"), near = ask("2026-10-03T00:00:00.000Z");
     const asked = shipmentsAskedOf(st, "mirqab").filter((x) => [far, none, came, near].includes(x.id));
@@ -398,7 +398,7 @@ describe("the same invoice sent twice (W5)", () => {
     const pi = file(id).checklist.find((i) => i.type === "PROFORMA");
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS());
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
-    const said = (total: number) => ({ number: "INV-1", currency: "USD", total, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", date: AT,
+    const said = (total: number) => ({ number: "INV-1", currency: "USD", total, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", date: AT,
       lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: total / 10, value: total, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     const send = (sha: string, total: number) => FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: sha.repeat(64) }, "link", undefined, said(total) as never);
     send("d", 100);
@@ -505,7 +505,7 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, { number: "PI-1", currency: "USD", total: 20400, lines: [line(0.85)] } as never);
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const send = (price: number, sha: string, currency = "USD") => FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: sha.repeat(64) }, "link", undefined,
-      { number: "INV-1", currency, total: 24000 * price, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", date: AT, lines: [line(price)] } as never);
+      { number: "INV-1", currency, total: 24000 * price, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", date: AT, lines: [line(price)] } as never);
     // (and its foreign trade contract in)
     const contract = file(id).checklist.find((i) => i.type === "CONTRACT");
     if (contract) FORM.submitDocument(st, imp, id, contract.key, { name: "contract.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined, { number: "RU-77/2026" } as never);
@@ -572,7 +572,7 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, { number: "PI-1", currency: "USD", total: 5550, lines: two(245, 310) } as never);
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const send = (a: number, c: number, sha: string) => FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: sha.repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", total: 10 * (a + c), incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", date: AT, lines: two(a, c) } as never);
+      { number: "INV-1", currency: "USD", total: 10 * (a + c), incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", date: AT, lines: two(a, c) } as never);
     send(245, 310, "d");
     expect(check(id)?.state).toBe("pass");
     send(245, 290, "e");
@@ -590,12 +590,12 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     expect(ownWarnings(s, inv, "ningbo", false).map((w) => w.en)).toEqual(["Differs from your proforma: unit price USD 0.58 on the invoice, USD 0.85 on the proforma"]);
     expect(ownWarnings(s, inv, "ningbo", false)[0].ar).not.toMatch(/نسخة مصححة/);
     // any other warning on its own document, said the same way; none on another's, none on who signed
-    const terms = { key: "terms", label: { en: "x", ar: "x" }, state: "warn" as const, docs: [inv.doc!], detail: { en: "The invoice doesn't state its delivery terms, so the file's CIF Shuwaikh applies", ar: "لا تذكر الفاتورة شرط التسليم" } };
+    const terms = { key: "terms", label: { en: "x", ar: "x" }, state: "warn" as const, docs: [inv.doc!], detail: { en: "The invoice doesn't state its delivery terms, so the file's CIF Saint Petersburg applies", ar: "لا تذكر الفاتورة شرط التسليم" } };
     const signed = { ...terms, key: "issuer", detail: { en: "Verification still pending", ar: "لم يكتمل" } };
     const other = s.checklist.find((i) => i.doc && i.owner !== "ningbo");
     const mixed = { ...terms, key: "account", docs: [inv.doc!, ...(other ? [other.doc!] : ["DOC-X"])] };
     const words = ownWarnings({ ...s, checks: [...s.checks, terms, signed, mixed] }, inv, "ningbo").map((w) => w.en);
-    expect(words).toContain("The invoice doesn't state its delivery terms, so the file's CIF Shuwaikh applies. If it's a mistake, send a corrected version");
+    expect(words).toContain("The invoice doesn't state its delivery terms, so the file's CIF Saint Petersburg applies. If it's a mistake, send a corrected version");
     expect(words).toHaveLength(2);
     // what to do is said once, after the last of them (manual run E1: under each, it read twice on the invoice's row)
     expect(words[0]).toBe("Differs from your proforma: unit price USD 0.58 on the invoice, USD 0.85 on the proforma");
@@ -624,7 +624,7 @@ describe("a corrected version, said as one (owner, 7 Nov: small)", () => {
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const line = (p: number) => ({ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: p, value: 10 * p, netKg: 5, grossKg: 6, packages: 1, origin: "CN" });
     const send = (p: number, sha: string) => FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: sha.repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", total: 10 * p, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", date: AT, lines: [line(p)] } as never);
+      { number: "INV-1", currency: "USD", total: 10 * p, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", date: AT, lines: [line(p)] } as never);
     send(5.8, "d");
     const first = st.docs[file(id).checklist.find((i) => i.key === inv.key)!.doc!];
     send(8.5, "e");
@@ -659,7 +659,7 @@ describe("a code on the invoice that differs from the file's (owner, 8 Nov)", ()
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS(qty, 2));
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: sha.repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", total: qty * 2, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", date: AT,
+      { number: "INV-1", currency: "USD", total: qty * 2, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", date: AT,
         lines: [{ desc: b("LED lamps"), hs, qty, unit: "pcs", unitPrice: 2, value: qty * 2, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] } as never);
     return file(id).checklist.find((i) => i.key === inv.key)!;
   };
@@ -740,7 +740,7 @@ describe("the sent line agrees with a document's Arabic name (owner, 8 Nov: «أ
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS());
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+      { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     const line = (t: string) => { const i = file(id).checklist.find((x) => x.type === t)!; return askedItemLine(st, file(id), i, st.orgs.ningbo, { open: false, now: Date.parse(AT) }); };
     expect(line("INV")?.ar).toMatch(/^أُرسلت /);
     expect(line("INV")?.en).toMatch(/^Sent /);
@@ -775,10 +775,10 @@ describe("the supplier arranging the clearance, by the D rule (owner, 8 Nov)", (
 
 describe("a D-term price's duty and delivery after import come off the customs value when the invoice shows them (owner, 8 Nov)", () => {
   it("DDP: the invoice's EUR 1,200 after import is taken off; stated nothing, the price stands whole", () => {
-    const id = open({ incoterm: "DDP Hawalli", currency: "EUR" });
+    const id = open({ incoterm: "DDP Khimki", currency: "EUR" });
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined,
-      { number: "INV-DDP", currency: "EUR", total: 19680, incoterm: "DDP Hawalli", afterImport: 1200, marks: "M", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 1968, value: 19680, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+      { number: "INV-DDP", currency: "EUR", total: 19680, incoterm: "DDP Khimki", afterImport: 1200, marks: "M", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 1968, value: 19680, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     const v = customsValue(st, file(id));
     expect(v.afterImport?.amount).toBe(1200);
     expect(v.rub).toBeCloseTo(v.invoice!.rub - v.afterImport!.rub, 3);
@@ -790,10 +790,10 @@ describe("a D-term price's duty and delivery after import come off the customs v
     expect(whole.rub).toBeCloseTo(whole.invoice!.rub, 3);
   });
   it("not on an E, F or C term, whatever the invoice states", () => {
-    const id = open({ incoterm: "CIF Shuwaikh" });
+    const id = open({ incoterm: "CIF Saint Petersburg" });
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "e".repeat(64) }, "link", undefined,
-      { number: "INV-CIF", currency: "USD", total: 1000, incoterm: "CIF Shuwaikh", afterImport: 100, marks: "M", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 100, value: 1000, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+      { number: "INV-CIF", currency: "USD", total: 1000, incoterm: "CIF Saint Petersburg", afterImport: 100, marks: "M", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 100, value: 1000, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     expect(customsValue(st, file(id)).afterImport).toBeUndefined();
   });
 });
@@ -914,9 +914,9 @@ describe("a document's verb agrees with it in Arabic (manual run E1)", () => {
 });
 
 describe("the file's code a document's line takes, one rule for the form and the server (manual run E1)", () => {
-  it("a further line printed under the heading the file codes one way only takes that code; a line of Kuwait's own, or another heading, none", () => {
+  it("a further line printed under the heading the file codes one way only takes that code; a line of Russia's own, or another heading, none", () => {
     // (manual run E1: the file had one line of tiles, 6907211000; the invoice two, both printed 690721. The form named
-    // the file's code under line 1 and asked line 2 for Kuwait's twelve digits, though the server gave it the file's)
+    // the file's code under line 1 and asked line 2 for Russia's twelve digits, though the server gave it the file's)
     expect(fileCodeAt(["6907211000"], ["6907211000"], 1, "690721")).toBe("6907211000");
     expect(fileCodeAt(["6907211000"], ["6907211000"], 0, "690721")).toBe("6907211000");
     expect(fileCodeAt(["6907211000"], ["6907211000"], 1, "690722")).toBeUndefined();
@@ -975,7 +975,7 @@ describe("declining a shipment says whom it tells (manual run E2)", () => {
 describe("an order the supplier declined (manual run E2)", () => {
   beforeEach(() => { resetEnv(); setEnv({ sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
   it("its step stays open with no day of its own: the day is the acceptance's, never the decline's", async () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["8414510000"], share: false, payment: "open", billKind: "swb" }) as string;
     const order = () => stepsOf(st.shipments.find((x) => x.id === id)!, Date.parse(AT)).find((x) => x.key === "order")!;
     COMMANDS.answerOrder(st, supplier, id, false, "Our line is booked until February");

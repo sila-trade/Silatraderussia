@@ -27,13 +27,13 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const by = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, {
-    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
     codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-06", eta: "2026-10-21", ...more,
   }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
   COMMANDS.setDistribution(st, imp, id, true);
-  // (the shipping agent at Shuwaikh, on Sila, issues the delivery order)
+  // (the shipping agent at Saint Petersburg, on Sila, issues the delivery order)
   const s = file(id); s.agent = "gma"; item(id, "DO").owner = "gma";
   return id;
 };

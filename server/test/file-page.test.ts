@@ -50,12 +50,12 @@ function bankPage(id: string, bank: string) {
 
 describe("the collecting bank's page says its step once", () => {
   it("against acceptance: present, the draft to fall due, remit, and its part done", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["1006302100"], share: true, broker: "mirqab", payment: "cad", collection: "da", billKind: "swb" } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s0.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s0.awaitingBroker && !p.left)!.id }, id);
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("PROFORMA"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30000 } as never);
-    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" });
+    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" });
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
@@ -104,12 +104,12 @@ describe("the collecting bank's page says its step once", () => {
   });
 
   it("the originals on their way: the step in hand says what to do once, the form under it its fields alone (D448, run L5 on Test)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["1006302100"], share: true, broker: "mirqab", payment: "cad", collection: "dp", billKind: "paper" } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s0.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s0.awaitingBroker && !p.left)!.id }, id);
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("PROFORMA"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30000 } as never);
-    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" });
+    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" });
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
@@ -162,12 +162,12 @@ describe("the collecting bank's page says its step once", () => {
 
 describe("the delivery order on a paper bill, the documents released through the bank", () => {
   it("the broker reads it is collected against an original endorsed by the importer, once the declaration is filed (D451, run L5 on Test)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["1006302100"], share: true, broker: "mirqab", payment: "cad", collection: "dp", billKind: "paper" } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s0.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s0.awaitingBroker && !p.left)!.id }, id);
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("PROFORMA"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30000 } as never);
-    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" });
+    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" });
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
@@ -242,7 +242,7 @@ describe("the broker's declaration sheet as data", () => {
     const signer = st.people[s.declaration.approvedBy!].name;
     expect(metaLine(steps[0].meta!, "en", (iso) => iso.slice(0, 10))).toBe(`${signer.en} · ${s.declaration.approvedAt!.slice(0, 10)}`);
     // (the step in hand: key the values, the attestation first; the release's hint said once, while it is ahead)
-    // (no attestation of the invoice by a ministry before the declaration: Kuwait's, not the EAEU's)
+    // (no attestation of the invoice by a ministry before the declaration: Russia's, not the EAEU's)
     expect(steps[1].text!.map((x) => x.en)).toEqual([expect.stringMatching(/^In the customs system, key the values below and attach the filing package\./)]);
     expect(stepSeen(steps[2]).line).toEqual([steps[2].hint]);
     const names = pageNames(st, s);
@@ -268,7 +268,7 @@ describe("a failing check on the declaration sheet", () => {
     const s = st.shipments.find((x) => !!x.broker && x.declaration.state === "not_ready" && Object.values(st.people).some((p) => p.org === x.broker && isLicensed(p)))!;
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;
     s.checklist = s.checklist.map((i) => ({ ...i, state: "checked", reason: undefined, held: undefined }));
-    const bar = { en: "Goods of Israeli origin may not be imported into Kuwait (Boycott Law 21/1964)", ar: "لا يجوز استيراد بضائع منشؤها إسرائيل إلى الكويت (قانون المقاطعة 21/1964)" };
+    const bar = { en: "Goods of Israeli origin may not be imported into Russia (Boycott Law 21/1964)", ar: "لا يجوز استيراد بضائع منشؤها إسرائيل إلى روسيا (قانون المقاطعة 21/1964)" };
     s.checks = [...s.checks.filter((c) => c.key !== "origin"), { key: "origin", label: { en: "Origin", ar: "المنشأ" }, state: "fail", detail: bar, docs: [] }];
     expect(plainError(s.checks[s.checks.length - 1])).toBe(true);
     const page = declarationSheetPage(st, s, { org: s.broker!, person: who.id });
@@ -345,10 +345,10 @@ describe("what the page measure counts as one word", () => {
 describe("the seller's page while an amendment to its credit waits", () => {
   it("the lead points to the amendment and leaves the card to say what it is: nothing said twice (D440, run L1 on Test)", () => {
     setEnv({ sandbox: true, fabricate: false });
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["1006302100"], share: true, broker: "mirqab", payment: "lc", billKind: "swb" } as never) as string;
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pi"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30000 } as never);
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC")!.key]);
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
@@ -381,10 +381,10 @@ describe("the seller's page while an amendment to its credit waits", () => {
 describe("a day said once in a block", () => {
   it("the supplier's lead under a credit gives the last day to present once, with the credit (D441, run L1 on Test)", () => {
     setEnv({ sandbox: true, fabricate: false });
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["1006302100"], share: true, broker: "mirqab", payment: "lc", billKind: "swb" } as never) as string;
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pi"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30000 } as never);
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC")!.key]);
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
@@ -418,7 +418,7 @@ describe("the seller's page with its documents held before presenting", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["6302600000"], share: true, broker: "mirqab", payment: "lc", billKind: "swb" } as never) as string;
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pi"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30000 } as never);
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC")!.key]);
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
@@ -426,7 +426,7 @@ describe("the seller's page with its documents held before presenting", () => {
     // (the invoice made out to another buyer than the credit's applicant: held by Sila's check before presenting)
     const line = { desc: { en: "Cotton towels", ar: "مناشف قطنية" }, hs: "6302600000", origin: "IN", qty: 1000, unit: "pcs", unitPrice: 30, value: 30000, packages: 100, netKg: 900, grossKg: 1000 };
     FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, pdf("inv"), "link", undefined, { number: "INV-1", date: AT.slice(0, 10), currency: "USD", total: 30000, incoterm: "CFR Saint Petersburg",
-      buyerName: "Someone Else Trading Co.", marks: "GULF / KUWAIT / 1-100", lines: [line] } as never);
+      buyerName: "Someone Else Trading Co.", marks: "GULF / RUSSIA / 1-100", lines: [line] } as never);
     for (const i of file(id).checklist.filter((x) => isOpen(x) && x.owner === "ningbo" && !x.doc))
       FORM.submitDocument(st, supplier, id, i.key, pdf(i.type), "link", { dates: { etd, eta } } as never, { number: `${i.type}-1`, date: AT.slice(0, 10), currency: "USD", total: 30000, ...(i.type === "BL" || i.type === "SWB" ? { consignee: "gulf" } : {}) } as never);
     const v = viewFor(st, "ningbo"), s = v.shipments.find((x) => x.id === id)!;
@@ -533,7 +533,7 @@ describe("the credit's bank before anything is presented to it (D472, run L12 on
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["6302600000"], share: true, broker: "mirqab", payment: "lc", billKind: "paper" } as never) as string;
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pi"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30000 } as never);
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC")!.key]);
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
@@ -554,14 +554,14 @@ describe("the credit's bank's page, each stage", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["6302600000"], share: true, broker: "mirqab", payment: "lc", billKind: "paper" } as never) as string;
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pi"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30000 } as never);
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC")!.key]);
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
     FORM.submitDocument(st, desk, id, item(id, "LC")!.key, pdf("lc"), "link", undefined, { number: "STB-ILC-12", currency: "USD", total: 30000, calls: ["INV", "BL"] } as never);
     const line = { desc: { en: "Cotton towels", ar: "مناشف قطنية" }, hs: "6302600000", origin: "IN", qty: 1000, unit: "pcs", unitPrice: 30, value: 30000, packages: 100, netKg: 900, grossKg: 1000 };
     FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, pdf("inv"), "link", undefined, { number: "INV-1", date: AT.slice(0, 10), currency: "USD", total: 30000, incoterm: "CFR Saint Petersburg",
-      marks: "GULF / KUWAIT / 1-100", lines: [line] } as never);
+      marks: "GULF / RUSSIA / 1-100", lines: [line] } as never);
     for (const i of file(id).checklist.filter((x) => isOpen(x) && x.owner === "ningbo" && !x.doc))
       FORM.submitDocument(st, supplier, id, i.key, pdf(i.type), "link", { dates: { etd, eta } } as never, { number: `${i.type}-1`, date: AT.slice(0, 10), currency: "USD", total: 30000, ...(i.type === "BL" || i.type === "SWB" ? { consignee: "gulf" } : {}) } as never);
     file(id).checks = file(id).checks.filter((c) => c.state !== "fail");
@@ -597,14 +597,14 @@ describe("the credit's bank's page once it refused and returned the documents (r
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["6302600000"], share: true, broker: "mirqab", payment: "lc", billKind: "swb" } as never) as string;
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pi"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30000 } as never);
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC")!.key]);
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
     FORM.submitDocument(st, desk, id, item(id, "LC")!.key, pdf("lc"), "link", undefined, { number: "STB-ILC-13", currency: "USD", total: 30000, calls: ["INV", "BL"] } as never);
     const line = { desc: { en: "Cotton towels", ar: "مناشف قطنية" }, hs: "6302600000", origin: "IN", qty: 1000, unit: "pcs", unitPrice: 30, value: 30000, packages: 100, netKg: 900, grossKg: 1000 };
     FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, pdf("inv"), "link", undefined, { number: "INV-1", date: AT.slice(0, 10), currency: "USD", total: 30000, incoterm: "CFR Saint Petersburg",
-      marks: "GULF / KUWAIT / 1-100", lines: [line] } as never);
+      marks: "GULF / RUSSIA / 1-100", lines: [line] } as never);
     for (const i of file(id).checklist.filter((x) => isOpen(x) && x.owner === "ningbo" && !x.doc))
       FORM.submitDocument(st, supplier, id, i.key, pdf(i.type), "link", { dates: { etd, eta } } as never, { number: `${i.type}-1`, date: AT.slice(0, 10), currency: "USD", total: 30000, ...(i.type === "BL" || i.type === "SWB" ? { consignee: "gulf" } : {}) } as never);
     file(id).checks = file(id).checks.filter((c) => c.state !== "fail");
@@ -635,7 +635,7 @@ describe("the supplier's page with a document to correct", () => {
     const lines = [{ desc: { en: "Cooking pot set", ar: "طقم قدور" }, hs: "7323930000", origin: "CN", qty: 1200, unit: "sets", unitPrice: 14.5, value: 17400, packages: 200, netKg: 4800, grossKg: 5300 },
       { desc: { en: "Frying pan", ar: "مقلاة" }, hs: "7323930000", origin: "CN", qty: 2000, unit: "pcs", unitPrice: 6.8, value: 16300, packages: 120, netKg: 2600, grossKg: 2900 }];
     FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, pdf("inv"), "link", undefined, { number: "INV-1", date: AT.slice(0, 10), currency: "USD", total: 33700, incoterm: "CFR Saint Petersburg",
-      marks: "GULF / KUWAIT / 1-320", lines } as never);
+      marks: "GULF / RUSSIA / 1-320", lines } as never);
     expect(item(id, "INV")!.state).toBe("needs_correction");
     const v = viewFor(st, "ningbo"), s = v.shipments.find((x) => x.id === id)!;
     const me = { ws: "trade", org: v.orgs.ningbo, person: v.people["p-chen"], actor: supplier, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planBi>[1];

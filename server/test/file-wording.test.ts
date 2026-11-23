@@ -32,15 +32,15 @@ type Config = { mode: Mode; billKind?: BlKind; payment: Payment; collection?: "d
 const PAYS: { payment: Payment; collection?: "dp" | "da" }[] = [{ payment: "lc" }, { payment: "cad", collection: "dp" }, { payment: "cad", collection: "da" }, { payment: "open" }, { payment: "advance" }];
 const CONFIGS: Config[] = [
   ...(["paper", "ebl", "swb"] as BlKind[]).flatMap((billKind) => PAYS.flatMap((p) => [
-    { mode: "sea" as Mode, billKind, ...p, incoterm: "CIF Shuwaikh" },
+    { mode: "sea" as Mode, billKind, ...p, incoterm: "CIF Saint Petersburg" },
     { mode: "sea" as Mode, billKind, ...p, incoterm: "CFR Saint Petersburg" },
     { mode: "sea" as Mode, billKind, ...p, incoterm: "FOB Ningbo", forwarder: "wafra" },
   ])),
   ...PAYS.flatMap((p) => [
     { mode: "air" as Mode, ...p, incoterm: "CPT Moscow" },
-    { mode: "air" as Mode, ...p, incoterm: "CIP Kuwait" },
+    { mode: "air" as Mode, ...p, incoterm: "CIP Russia" },
     { mode: "air" as Mode, ...p, incoterm: "FCA Shanghai", forwarder: "wafra" },
-    { mode: "land" as Mode, ...p, incoterm: "DAP Nuwaiseeb" },
+    { mode: "land" as Mode, ...p, incoterm: "DAP Pogranichny" },
     { mode: "land" as Mode, ...p, incoterm: "EXW Riyadh", forwarder: "wafra" },
   ]),
 ];
@@ -95,7 +95,7 @@ function entered(s: Shipment, type: string, n: number): Entered {
     const banks = s.payment === "lc" || s.payment === "cad";
     const order = (type === "BL" || type === "EBL") && s.billKind !== "swb";
     const consignee = banks ? (order ? s.exporter : s.bank ?? s.importer) : s.importer;
-    const place = s.mode === "air" ? "Sheremetyevo Airport" : s.mode === "land" ? "Nuwaiseeb" : "Big Port of Saint Petersburg";
+    const place = s.mode === "air" ? "Sheremetyevo Airport" : s.mode === "land" ? "Pogranichny" : "Big Port of Saint Petersburg";
     return { ...base, consignee, onBoard: iso(now).slice(0, 10), packages: lines.reduce((a, l) => a + l.packages, 0), grossKg: lines.reduce((a, l) => a + l.grossKg, 0), pod: place, pol: "Origin" } as Entered;
   }
   if (type === "LC") return { ...base, currency: "USD", total: 1_000_000, latestShipment: iso(now + 30 * DAY).slice(0, 10), validUntil: iso(now + 60 * DAY).slice(0, 10), availableWith: "Any bank" } as Entered;
@@ -184,7 +184,7 @@ describe("every text on a file follows what the file is", () => {
       codes: [c.mode === "air" ? SALMON : LAMPS], post: c.mode === "air" ? "airport" : c.mode === "land" ? "pogranichny" : "spb", ...c,
       etd: iso(AT + 10 * DAY), eta: iso(AT + (c.mode === "sea" ? 30 : c.mode === "air" ? 12 : 14) * DAY) } as NewShipment) as string;
     const seen: { where: string; en: string; ar: string }[] = [...texts(id, "opened")];
-    // a collection goes through the importer's bank, which the importer names; by sea the shipping agent at Shuwaikh is
+    // a collection goes through the importer's bank, which the importer names; by sea the shipping agent at Saint Petersburg is
     // named when no forwarder delivers (by air and road, the forwarder or the carrier itself)
     if (c.payment === "cad") { COMMANDS.nameBank(st, imp, id, "qibla"); seen.push(...texts(id, "bank named")); }
     if (c.mode === "sea" && !c.forwarder) { COMMANDS.correctDetails(st, imp, id, { agent: "gma" }); seen.push(...texts(id, "agent named")); }

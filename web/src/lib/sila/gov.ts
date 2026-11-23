@@ -9,16 +9,16 @@ import { askerOfDoc, creditOnly, customsQuestions, importersAsk } from "./engine
 import { agenciesOn } from "./env";
 import { fromQuestion, offChecklist, questionThread, rowDocId, rowQuestion } from "./rows";
 
-// What customs and each agency use from a file, by the import procedure (the platform's first, Kuwait's, kept where Russia's
+// What customs and each agency use from a file, by the import procedure (the platform's first, Russia's, kept where Russia's
 // is the same; the contract is the declaration's under the EAEU Customs Code, ст. 108). Customs clears the goods on the
 // commercial invoice, the packing list, the certificate of origin, the transport document and the shipping agent's
-// delivery order, under the importer's licence, with the Kuwaiti approvals the goods need (PAI's certificate of
-// conformity, PAFN's food release, the Ministry of Health's clearance, PAAF's permit, CITRA's type approval, a chemical
+// delivery order, under the importer's licence, with the Russian approvals the goods need (Minpromtorg's conclusion of
+// conformity, Rospotrebnadzor's food release, the Ministry of Health's clearance, Rosselkhoznadzor's permit, Roskomnadzor's type approval, a chemical
 // approval). It values the goods CIF, so the freight invoice and the insurance paper only where the price leaves them
 // out. The technical papers behind an approval (a test report, a health or halal certificate, an analysis) are the
 // approving agency's, not customs'. The broker's authorization and the company papers aren't sent per shipment: they are
-// registered once in KGAC's own system. An agency checks the goods it regulates: the invoice, the packing list and its
-// own papers, the origin where it rules on origin (food, agriculture, medicine), and PAFN the delivery order it samples
+// registered once in the FCS's own system. An agency checks the goods it regulates: the invoice, the packing list and its
+// own papers, the origin where it rules on origin (food, agriculture, medicine), and Rospotrebnadzor the delivery order it samples
 // against. No agency is sent the transport document. Nothing else on a file is theirs: not the credit or any bank
 // paper, the bookings, the agent's charges, contracts, notes. They see it only when it answers a question they asked.
 
@@ -30,7 +30,7 @@ export const OPERATOR = "sila";
 /** The documents of carriage (each mode's). */
 export const CARRIAGE: DocType[] = [...CARRIAGE_TYPES, "TELEX"];
 
-/** The Kuwaiti approvals and releases customs checks before it releases the goods: the importer's permits (catalog.ts
+/** The Russian approvals and releases customs checks before it releases the goods: the importer's permits (catalog.ts
  * PERMIT_DOCS), the exporter's dual-use statement and the shipper's dangerous goods declaration. */
 const APPROVALS: DocType[] = [...PERMIT_DOCS, "DUALUSE", "DGD"];
 
@@ -42,7 +42,7 @@ const CUSTOMS_USES: DocType[] = [
   "FREIGHT", "INSCERT", "INSPOL",
   // the importer's licence for the goods, and its broker's appointment, on which the broker clears (CCL Art. 110)
   "IL", "MANDATE",
-  // the declaration and what follows it, the exporting country's declaration it is compared with, and the first GCC
+  // the declaration and what follows it, the exporting country's declaration it is compared with, and the first EAEU
   // point of entry's declaration for foreign goods trucked in from another member state
   "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE",
 ];
@@ -55,13 +55,13 @@ const AGENCY_BASE: DocType[] = ["INV", "PL"];
 /** A government party on a file: customs, or an agency. */
 export const isGov = (st: Pick<State, "orgs">, org: string) => org === CUSTOMS || st.orgs[org]?.kind === "agency";
 
-/** An agency's own documents: its desk's (desk.ts: PAFN's port inspectors sample the goods against the delivery order
- * once they have landed; EPA's release takes the bill of lading), or (a body without a desk) the release it gives. */
+/** An agency's own documents: its desk's (desk.ts: Rospotrebnadzor's port inspectors sample the goods against the delivery order
+ * once they have landed; Rosprirodnadzor's permit takes the bill of lading), or (a body without a desk) the release it gives. */
 export const agencyOwn = (o: Pick<Org, "id" | "agencies">): DocType[] => DESK[authority(o)]?.uses ?? ["AGENCY"];
 
 /**
- * The documents an agency's requirements ask of this file's goods (regulation/): PAFN takes the temperature records of
- * chilled and frozen food, and PAAF's permit for fish and shrimp, not the one for plants on the same file.
+ * The documents an agency's requirements ask of this file's goods (regulation/): Rospotrebnadzor takes the temperature records of
+ * chilled and frozen food, and Rosselkhoznadzor's permit for fish and shrimp, not the one for plants on the same file.
  */
 export function lawAsks(st: Pick<State, "orgs">, s: Shipment, org: string): DocType[] {
   const o = st.orgs[org];

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sila's backups (compose.yaml, docs/architecture/ARCHITECTURE.md §19). Each night at BACKUP_AT (Kuwait time):
+# Sila's backups (compose.yaml, docs/architecture/ARCHITECTURE.md §19). Each night at BACKUP_AT (Moscow time):
 #   an export of each database (pg_dump), and a base backup of the whole cluster that the archived write-ahead log
 #   replays to any moment since; through the day, each archived log segment as the database closes it.
 # Everything is encrypted to BACKUP_AGE_RECIPIENT's public key: this host never holds the key that opens a backup. Kept

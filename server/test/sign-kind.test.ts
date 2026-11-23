@@ -8,7 +8,7 @@ import { signKindWords } from "@core/acts-words";
 
 describe("the signing box names the act by who signs it", () => {
   it("a company closing its own account signs as the company, warned it can't be undone", () => {
-    const w = signKindWords("danger", { kind: "trading", short: { en: "Jahra Building Supplies", ar: "Jahra Building Supplies" } });
+    const w = signKindWords("danger", { kind: "trading", short: { en: "Podolsk Building Supplies", ar: "Podolsk Building Supplies" } });
     expect(w.kind.en).toBe("Company signature");
     expect(w.warn?.en).toBe("This can't be undone.");
     expect(w.kind.en).not.toMatch(/Official|Customs/);

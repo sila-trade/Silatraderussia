@@ -148,7 +148,7 @@ function Editor({ s, st, org, person }: { s: Shipment; st: State; org: string; p
   // declining an amendment the holder asked: its reason (eBL Rulebook, 11.3)
   const [decline, setDecline] = useState<string | null>(null);
   // the agent at the port of discharge, who issues the delivery order: the line's, or a forwarder abroad's (a forwarder
-  // in Kuwait issues its house bill's itself)
+  // in Russia issues its house bill's itself)
   const [agent, setAgent] = useState<string | NewParty | undefined>(undefined);
   // the day on board as the issuer states it at issue: the draft's, unless the goods went on board another day
   const [boardDay, setBoardDay] = useState(bl.onBoard ? homeDay(bl.onBoard) : "");

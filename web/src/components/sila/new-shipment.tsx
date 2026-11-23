@@ -44,7 +44,7 @@ export function NewShipment() {
 
 /**
  * Open a shipment in short steps, asking only what an importer knows on the day it orders: who is sending it, what the
- * goods are (their lines in Kuwait's tariff, from which the approvals follow), the deal as the proforma states it (how
+ * goods are (their lines in the ТН ВЭД, from which the approvals follow), the deal as the proforma states it (how
  * the goods travel, the delivery terms, how the supplier is paid), where they arrive, and who clears them. Dates and
  * the place of loading aren't asked: nobody knows them before the goods are booked, and the booking and the transport
  * document give them. Nothing is assumed:
@@ -190,8 +190,8 @@ function Wizard() {
       {!country && claims && <p className="text-[12px] text-muted">{say(WIZARD_UI.whereTheGoodsWereMade)}</p>}
       {barred && <p role="alert" className="text-[12px] text-bad">{L(barred.what)} ({L(citeText(barred.cite))}).</p>}
       {group && !barred && (() => {
-        // the origin's certificate, as its rule states it: the GCC's or the Arab one for duty-free entry; for other goods
-        // none, the supplier's invoice stating the origin with its certification (Customs Instruction 43/2024)
+        // the origin's certificate, as its rule states it: the EAEU's or the Arab one for duty-free entry; for other goods
+        // none, the supplier's invoice stating the origin with its certification (ТК ЕАЭС ст. 108)
         const r = group === "other" ? undefined : RULES.find((x) => x.layer === "origin" && x.type === "COO" && x.when.origin === group);
         return r ? <p className="text-[12px] text-muted">{L(r.label ?? DOC.COO.name)}: {lowerFirst(L(r.note))}.</p>
           : group === "other" ? <p className="text-[12px] text-muted">{say(WIZARD_UI.noCertificateOfOriginThe)}</p> : null;
@@ -266,7 +266,7 @@ function Wizard() {
             <div className="space-y-6">
               <div>
                 <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whatAreYouImporting)}</h2>
-                <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.pickTheGoodsInKuwait)}</p>
+                <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.pickTheGoodsInTnved)}</p>
                 {others.length > 0 && <h3 className="mt-4 text-[13px] font-semibold text-fg">{say(ow.firstGoods)}</h3>}
                 <div className="mt-3"><GoodsPicker codes={f.codes} onChange={(codes) => set({ codes })} label={f.codes.length ? say(WIZARD_UI.addMoreGoods) : say(WIZARD_UI.findTheGoods)} /></div>
               </div>
@@ -367,7 +367,7 @@ function Wizard() {
                     </div>
                   </div>}
                 </div>}
-                {/* by road, the truck's own consignment note, or one multimodal bill from origin (by sea to a GCC port, then by truck: UCP 600 Art. 19) */}
+                {/* by road, the truck's own consignment note, or one multimodal bill from origin (by sea to a port abroad, then by truck: UCP 600 Art. 19) */}
                 {mode === "land" && incoterm && f.payment && <div>
                   <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whichTransportDocument)}</h2>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -598,7 +598,7 @@ function Wizard() {
                       {items.map((i) => (
                         <li key={i.key} className="flex items-center justify-between gap-3 px-5 py-2.5 text-[12.5px]">
                           <span className="min-w-0"><span className="block truncate font-medium">{L(i.label)}</span><span className="block truncate text-[12px] text-muted">{i.type === "MANDATE" && covering ? <>{say(WIZARD_UI.coveredByYourAppointmentOf)} {L(st.orgs[covering].short)}</> : <>{dueWords(i) && <>{L(dueWords(i)!)} · </>}{unnamedAgent(i) ? L(unnamedAgent(i)!) : f.forwarder && i.owner === draft.forwarder ? (fwdName || say(WIZARD_UI.yourForwarder)) : i.owner === me.org.id ? say(WIZARD_UI.you) : i.owner.startsWith("__other_") ? say(ow.owner(otherName(+i.owner.slice(8)))) : !st.orgs[i.owner] ? (supplierName || say(WIZARD_UI.yourSupplierShort)) : <OrgLine org={st.orgs[i.owner]} />}</>}</span>
-                            {/* (the commercial invoice decides it, Customs Instruction 43/2024: not for food, whose batches and expiry it gives) */}
+                            {/* (the commercial invoice decides it, ТК ЕАЭС ст. 108: not for food, whose batches and expiry it gives) */}
                             {i.type === "PL" && !packingKept(pst, pv) && <span className="block text-[12px] text-muted">{L(packingAskedWords(draft))}</span>}</span>
                           {i.type === "MANDATE" && (signs || byEmail) && <span className="shrink-0 text-[12px] text-muted">{say(WIZARD_UI.signedAsTheFileOpens)}</span>}
                         </li>

@@ -6,13 +6,13 @@ import type { State } from "@core/types";
 import { installServerEnv } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
 
-// Sila checks a Kuwaiti company's registration itself, by fixed rules: the papers against what it registered, the same
+// Sila checks a Russian company's registration itself, by fixed rules: the papers against what it registered, the same
 // numbers under another company, the screening and the due diligence, each finding with its weight (high: it can't be
 // right as given; medium: it needs a look). The reviewer reads the results and decides every application.
 
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 40_000, sha256: n.padEnd(64, "0").replace(/[^0-9a-f]/g, "a").slice(0, 64) });
 let st: State;
-const brokerage = { kind: "broker" as const, name: "Fahaheel Clearing", cr: "CR 771020", city: "Fahaheel", email: "office@fahaheel.example", licence: "CB-2026-771", person: { name: "Yousef Al-Ali", role: "Licensed broker", email: "yousef@fahaheel.example" } };
+const brokerage = { kind: "broker" as const, name: "Kolpino Clearing", cr: "CR 771020", city: "Kolpino", email: "office@kolpino.example", licence: "CB-2026-771", person: { name: "Yousef Al-Ali", role: "Licensed broker", email: "yousef@kolpino.example" } };
 const lines = (s: State, org: string) => reviewOf(s, s.verifications.find((v) => v.org === org && !v.person)!, "2026-10-06T08:00:00.000Z");
 const states = (s: State, org: string) => Object.fromEntries(lines(s, org).map((c) => [c.key, c.state === "issue" ? c.severity : c.state]));
 
@@ -40,27 +40,27 @@ describe("Sila's review of a brokerage's registration", () => {
   });
 
   it("says when another company on Sila holds the same registration or licence", () => {
-    const { org } = registerCompany(st, null, { ...brokerage, name: "Fahaheel Clearing Again", email: "x@fahaheel2.example", person: { ...brokerage.person, email: "y@fahaheel2.example" } });
+    const { org } = registerCompany(st, null, { ...brokerage, name: "Kolpino Clearing Again", email: "x@fahaheel2.example", person: { ...brokerage.person, email: "y@fahaheel2.example" } });
     expect(states(st, org).unique).toBe("high");
   });
 
   it("passes the screening once it found nothing, and asks for a look at a possible match", () => {
-    const org = Object.values(st.orgs).find((o) => o.name.en === "Fahaheel Clearing")!.id;
-    screened(st, null, org, { name: "Fahaheel Clearing", matches: [] });
+    const org = Object.values(st.orgs).find((o) => o.name.en === "Kolpino Clearing")!.id;
+    screened(st, null, org, { name: "Kolpino Clearing", matches: [] });
     expect(states(st, org).sanctions).toBe("pass");
     // the only failure left is the second registration with its numbers
     const v = st.verifications.find((x) => x.org === org && !x.person)!;
     expect(reviewOf(st, v, "2026-10-06T08:00:00.000Z").filter((c) => c.state === "issue").map((c) => c.key)).toEqual(["unique"]);
     expect(reviewSummary(reviewOf(st, v, "2026-10-06T08:00:00.000Z"))).toMatchObject({ high: 1, medium: 0 });
-    const twin = Object.values(st.orgs).find((o) => o.name.en === "Fahaheel Clearing Again")!.id;
-    screened(st, null, twin, { name: "Fahaheel Clearing Again", matches: [{ list: "ofac", ref: "SDN-1", listed: "FAHAHEEL CLEARING AGAIN", words: [{ ours: "fahaheel", listed: "fahaheel", how: "same" }, { ours: "clearing", listed: "clearing", how: "same" }, { ours: "again", listed: "again", how: "same" }], unmatched: { ours: [], listed: [] } }] as never });
+    const twin = Object.values(st.orgs).find((o) => o.name.en === "Kolpino Clearing Again")!.id;
+    screened(st, null, twin, { name: "Kolpino Clearing Again", matches: [{ list: "ofac", ref: "SDN-1", listed: "FAHAHEEL CLEARING AGAIN", words: [{ ours: "kolpino", listed: "kolpino", how: "same" }, { ours: "clearing", listed: "clearing", how: "same" }, { ours: "again", listed: "again", how: "same" }], unmatched: { ours: [], listed: [] } }] as never });
     expect(states(st, twin).sanctions).toBe("high");
   });
 
   it("reaches Sila's reviewers once every paper is given, and nothing decides it but the reviewer", () => {
-    const { org, person } = registerCompany(st, null, { ...brokerage, name: "Jahra Clearing", cr: "CR 880011", licence: "CB-2026-880", email: "office@jahra.example", person: { ...brokerage.person, name: "Ali Al-Enezi", email: "ali@jahra.example" } });
+    const { org, person } = registerCompany(st, null, { ...brokerage, name: "Podolsk Clearing", cr: "CR 880011", licence: "CB-2026-880", email: "office@jahra.example", person: { ...brokerage.person, name: "Ali Al-Enezi", email: "ali@jahra.example" } });
     const v = () => st.verifications.find((x) => x.org === org && !x.person)!;
-    const told = () => st.notices.filter((n) => n.ws === "admin" && /Jahra Clearing/.test(n.title.en));
+    const told = () => st.notices.filter((n) => n.ws === "admin" && /Podolsk Clearing/.test(n.title.en));
     expect(v().ready).toBeUndefined();
     expect(told()).toEqual([]);
     const a = { org, person };

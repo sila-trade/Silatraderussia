@@ -143,7 +143,7 @@ export type MessagesCard = ReturnType<typeof messagesCard>;
  * the supplier will be asked for, and how it answers. */
 export function orderAnswerCard(st: State, s: Shipment) {
   const w = orderAnswerWords(st, s), o = st.orgs[s.importer];
-  // (a city that names its country already, "Shuwaikh Industrial, Kuwait", isn't followed by it again)
+  // (a city that names its country already, "Saint Petersburg Industrial, Russia", isn't followed by it again)
   const land = o && COUNTRY[o.country] && !o.city.en.endsWith(COUNTRY[o.country].en) ? COUNTRY[o.country] : undefined;
   const id = (x?: string) => (x ? b(x, x) : undefined);
   const place = o ? listBi([id(o.address?.street), id(o.address?.postCode), o.city, land].filter((x): x is Bi => !!x?.en), { and: false }) : undefined;

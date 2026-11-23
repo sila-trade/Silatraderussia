@@ -53,7 +53,7 @@ describe("the delivery order under a forwarder's house bill", () => {
     expect(offered).not.toContain("nbcon");
   });
 
-  it("puts the forwarder on the file first where it is in Kuwait, and the carrier on the bill first otherwise", () => {
+  it("puts the forwarder on the file first where it is in Russia, and the carrier on the bill first otherwise", () => {
     const id = open({ forwarder: "wafra" });
     FORM.submitDocument(st, { org: "wafra", person: Object.values(st.people).find((p) => p.org === "wafra")!.id }, id, item(id, "BL").key, pdf("hbl2"), "link", undefined, { number: "WAFHB2611" });
     expect(underHouseBill(st, file(id))).toBe(true);

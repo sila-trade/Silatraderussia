@@ -19,7 +19,7 @@ const PROFILES = [
   const ctx = { ignoreHTTPSErrors: true };
   // signed in once, unthrottled: the session is what the timed loads carry
   const c0 = await browser.newContext(ctx), p0 = await c0.newPage();
-  await p0.goto(`${B}/login/`); await keycloak(p0, "fatima@gulfhorizon.com.kw", PW);
+  await p0.goto(`${B}/login/`); await keycloak(p0, "fatima@gulfhorizon.ru", PW);
   await p0.waitForURL(/\/trade\/$/, { timeout: 30000 });
   const session = await c0.storageState(); await c0.close();
 
@@ -27,7 +27,7 @@ const PROFILES = [
     const c = await browser.newContext({ ...ctx, storageState: session, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
     const p = await c.newPage();
     // TARIFF=off: the same load without the tariff, to see what it costs the first screen
-    if (process.env.TARIFF === "off") await p.route("**/data/kw-tariff.json", (r) => r.abort());
+    if (process.env.TARIFF === "off") await p.route("**/data/ru-tariff.json", (r) => r.abort());
     const cdp = await c.newCDPSession(p);
     await cdp.send("Network.enable");
     if (prof.net) await cdp.send("Network.emulateNetworkConditions", { offline: false, ...prof.net });
@@ -35,7 +35,7 @@ const PROFILES = [
     for (const visit of ["empty cache", "cached"]) {
       let bytes = 0, tariff = null, requests = 0;
       const sizes = (r) => r.sizes().then((s) => { bytes += s.responseBodySize + s.responseHeadersSize; requests++; return s; }).catch(() => null);
-      const onDone = async (r) => { const s = await sizes(r); if (r.url().includes("/data/kw-tariff.json") && s) tariff = { at: Date.now(), bytes: s.responseBodySize }; };
+      const onDone = async (r) => { const s = await sizes(r); if (r.url().includes("/data/ru-tariff.json") && s) tariff = { at: Date.now(), bytes: s.responseBodySize }; };
       p.on("requestfinished", onDone);
       const t0 = Date.now();
       await p.goto(`${B}/trade/`, { waitUntil: "commit" });

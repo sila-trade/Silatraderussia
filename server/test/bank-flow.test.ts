@@ -15,7 +15,7 @@ const advise = (a: Parameters<typeof COMMANDS.sendAdvice>[1], file: string, setI
   COMMANDS.sendAdvice(st, a, file, setId, undefined, { number, currency: (d?.currency ?? "USD").toUpperCase(), total: d?.total ?? 1000 });
 };
 
-// Paid under a letter of credit, by Kuwait's practice and the ICC rules: the documents the credit calls for go on the
+// Paid under a letter of credit, by Russia's practice and the ICC rules: the documents the credit calls for go on the
 // seller's list, due by the last day to present; goods consigned to the bank are released to the importer only on the
 // bank's word; a refusal sends the documents it names back to their sender, and a corrected set replaces the refused one.
 
@@ -126,7 +126,7 @@ describe("goods consigned to the bank", () => {
     consignToBank();
     file().eta = new Date(Date.parse(AT) - 86_400_000).toISOString();
     setEnv({ fabricate: false, now: () => Date.parse(AT) });
-    COMMANDS.askForOrder(st, imp, FILE, { name: "Harbour Line Agencies", email: "do@harbour-agencies.example", country: "KW" });
+    COMMANDS.askForOrder(st, imp, FILE, { name: "Harbour Line Agencies", email: "do@harbour-agencies.example", country: "RU" });
     // (an agent not on Sila hears it by its link's e-mail)
     const told = st.mails.filter((m) => m.to === file().agent && m.body).at(-1)!;
     expect(told.body!.en).toMatch(/^The goods are in: issue the delivery order into this file on the release of Severny Kapital Bank, the consignee, once its charges are paid/);

@@ -25,7 +25,7 @@ describe("how a document came in is the server's to say (manual run E1 again)", 
 });
 
 describe("the server takes what is sent to it", () => {
-  it("an invoice's car line with its year of manufacture, as the invoice form asks it (MOCI Resolution 59/2010)", () => {
+  it("an invoice's car line with its year of manufacture, as the invoice form asks it (Minpromtorg Resolution 59/2010)", () => {
     const line = (year: number) => ({ desc: { en: "Passenger car, 1.6 l petrol", ar: "سيارة ركاب، بنزين 1.6 لتر" }, hs: "8703239999", qty: 1, unit: "pcs", unitPrice: 14500, value: 14500,
       netKg: 1250, grossKg: 1310, packages: 1, origin: "JP", year });
     const sent = (year: number) => ["SF-26-01001", "INV", { name: "invoice.pdf", size: 9000 }, undefined, undefined, { number: "JP-INV-1", currency: "USD", total: 14500, lines: [line(year)] }];

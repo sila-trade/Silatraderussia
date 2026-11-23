@@ -19,7 +19,7 @@ import { AfterFiling } from "@/components/sila/after-filing";
 import { EndingCard } from "@/components/sila/ending";
 import { attachOnItsOwn, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, type SheetRow } from "@/lib/sila/filing";
 import { SignDrawer } from "@/components/sign-drawer";
-import { fmtDate, fmtFils, fmtFilsNum, fmtNum } from "@/lib/format";
+import { fmtDate, fmtHome, fmtHomeNum, fmtNum } from "@/lib/format";
 import { lineName, lineOf, isTariffCode } from "@/lib/sila/tariff";
 import { SaveFile } from "@/components/live/file";
 import {  COUNTRY, docNamed, docOn } from "@/lib/sila/catalog";
@@ -61,9 +61,9 @@ function CopyBtn({ value }: { value: string }) {
 }
 
 /**
- * The declaration sheet: the data for MicroClear, built from the checked documents, with the maker/checker steps. Sila
- * isn't connected to MicroClear: the licensed broker's approval is Sila's last step, and the broker keys the values
- * there and attaches the filing package. What MicroClear gives back stays in MicroClear.
+ * The declaration sheet: the data for the customs system, built from the checked documents, with the maker/checker steps. Sila
+ * isn't connected to the customs system: the licensed broker's approval is Sila's last step, and the broker keys the values
+ * there and attaches the filing package. What the customs system gives back stays in the customs system.
  */
 
 function Inner() {
@@ -77,7 +77,7 @@ function Inner() {
   const tx = useTx(), say = useSay();
   const [sign, setSign] = useState(false);
   const [filedNo, setFiledNo] = useState("");
-  // MicroClear's printout, when the broker takes the number from it: read here, kept on the file as the declaration
+  // the customs system's printout, when the broker takes the number from it: read here, kept on the file as the declaration
   const [printout, setPrintout] = useState<{ name: string; size: number; sha256: string; mime: string } | null>(null);
   const [readNote, setReadNote] = useState<"reading" | "read" | "none" | "failed" | null>(null);
   const fromPrintout = async (fs: File[]) => {
@@ -107,7 +107,7 @@ function Inner() {
   const n = (x: number) => fmtNum(x, lang);
   const header = sheetRows(st, s, me.org, { L, tx, lang });
   const est = sheetDuty(st, s);
-  // (a GCC line whose duty-free claim the certificate doesn't bear out says so beside its 0%, as the duty above does)
+  // (an EAEU line whose duty-free claim the certificate doesn't bear out says so beside its 0%, as the duty above does)
   const unmet = prefClaimUnmet(st, s);
   const prefWords = say(unmet ? GOODS_UI.preferenceUnmet : GOODS_UI.preference);
   const reportId = reportIdOf(s);
@@ -120,7 +120,7 @@ function Inner() {
   const status = say(line("the declaration's steps")) || undefined;
 
   // the steps, as the rules core lays them out (declaration-page.ts): approve and sign (Sila fills the sheet in: nothing
-  // to prepare; the owner, 2 November), filing in MicroClear from this sheet, recorded here with MicroClear's number, and
+  // to prepare; the owner, 2 November), filing in the customs system from this sheet, recorded here with the customs system's number, and
   // the release; what each says is the model's, the page adds the buttons and the form
   const noOk = /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(filedNo.trim());
   const model = declarationSteps(st, s, me.actor), text = (k: string) => model.find((x) => x.key === k)?.text ?? [];
@@ -191,7 +191,7 @@ function Inner() {
         <div className="xl:col-start-2 xl:row-start-1">
           <StepList title={say(DECLARATION_UI.steps)} status={status}
             steps={model.map((x) => ({ name: say(x.name), done: say(x.done), hint: x.hint && say(x.hint), meta: <MetaLine m={x.meta} />, body: bodies[x.key], state: x.state }))} />
-          {/* what customs decided after the filing, as MicroClear shows it: recorded by choice */}
+          {/* what customs decided after the filing, as the customs system shows it: recorded by choice */}
           {declStage(s) === "filed" && afterFilingOn() && <Card className="mt-6"><CardHeader title={say(DECLARATION_UI.afterTheFiling)} /><div className="px-5 py-4"><AfterFiling s={s} me={me} /></div></Card>}
           <EndingCard s={s} me={me} className="mt-6" />
         </div>
@@ -235,7 +235,7 @@ function Inner() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3"><Link href={pkg} className={btn.secondary}><FileDown className="size-4" />{say(DECLARATION_UI.openTheFilingPackage)}</Link><WcoDownload s={s} st={st} /></div>
-            {/* MicroClear takes each document in its own place: the originals one by one, named for what they are */}
+            {/* the customs system takes each document in its own place: the originals one by one, named for what they are */}
             <details id="one-by-one" className="border-t border-line">
               <summary className="cursor-pointer px-5 py-3 text-[13px] font-medium text-accent-text">{say(pw.each)}</summary>
               <ul className="divide-y divide-line border-t border-line text-[12.5px]">
@@ -269,11 +269,11 @@ function Inner() {
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.packagesTariffQuantity)}</span><span className="flex items-center gap-1 tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)} · {tq ? `${n(tq.qty)} ${L(tariffUnitWord(tq.qty, tq.unit))}` : "—"}{tq && <CopyBtn value={String(tq.qty)} />}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.quantityNetGross)}</span><span className="tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)} · {n(plLine.netKg)} · {kgIn(n(plLine.grossKg), lang)}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.value)} ({inv?.currency})</span><span className="flex items-center gap-1 tabular-nums">{n(l.value)}<CopyBtn value={String(l.value)} /></span></div>
-                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.rateDutyEst)}</span><span className={cx("tabular-nums", ((!e.free && (!e.tariff || e.specific)) || (!!e.pref && unmet)) && "text-warn")}>{`${e.rate}%${!e.tariff || e.specific ? "?" : ""}${e.pref ? ` · ${prefWords}` : ""}`} · {fmtFils(e.rub, lang)}</span></div>
+                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.rateDutyEst)}</span><span className={cx("tabular-nums", ((!e.free && (!e.tariff || e.specific)) || (!!e.pref && unmet)) && "text-warn")}>{`${e.rate}%${!e.tariff || e.specific ? "?" : ""}${e.pref ? ` · ${prefWords}` : ""}`} · {fmtHome(e.rub, lang)}</span></div>
                 </li>
               );
             })}
-            <li className="flex items-center justify-between gap-2 px-5 py-3 font-semibold"><span>{say(DECLARATION_UI.total)}</span><span className="tabular-nums">{inv?.currency} {n(shipped?.total ?? 0)} · {fmtFils(est.rub, lang)}</span></li>
+            <li className="flex items-center justify-between gap-2 px-5 py-3 font-semibold"><span>{say(DECLARATION_UI.total)}</span><span className="tabular-nums">{inv?.currency} {n(shipped?.total ?? 0)} · {fmtHome(est.rub, lang)}</span></li>
           </ul>
         )}
         {lines.length === 0 ? <p className="px-5 py-4 text-[12.5px] text-muted">{say(DECLARATION_UI.waitingForTheInvoice)}</p> : (
@@ -301,7 +301,7 @@ function Inner() {
                       <td className="px-3 py-3 text-end tabular-nums">{n(plLine.grossKg)}</td>
                       <td className="px-3 py-3 text-end tabular-nums"><div className="flex items-center justify-end gap-1">{n(l.value)}<CopyBtn value={String(l.value)} /></div></td>
                       <td className={cx("px-3 py-3 text-end tabular-nums", ((!est.each[i].free && (!est.each[i].tariff || est.each[i].specific || est.each[i].postponed)) || (!!est.each[i].pref && unmet)) && "text-warn")}>{`${est.each[i].rate}%${!est.each[i].tariff || est.each[i].specific || est.each[i].postponed ? "?" : ""}${est.each[i].antiDumping ? ` + ${est.each[i].antiDumping!.rate}%` : ""}${est.each[i].pref ? ` · ${prefWords}` : ""}`}</td>
-                      <td className="px-3 py-3 text-end tabular-nums">{fmtFilsNum(est.each[i].rub, lang)}</td>
+                      <td className="px-3 py-3 text-end tabular-nums">{fmtHomeNum(est.each[i].rub, lang)}</td>
                     </tr>
                   );
                 })}
@@ -314,7 +314,7 @@ function Inner() {
                 <td className="px-3 py-3 text-end tabular-nums">{n(packed.total.grossKg)}</td>
                 <td className="px-3 py-3 text-end tabular-nums">{n(shipped?.total ?? 0)}</td>
                 <td />
-                <td className="px-3 py-3 text-end tabular-nums">{fmtFilsNum(est.rub, lang)}</td>
+                <td className="px-3 py-3 text-end tabular-nums">{fmtHomeNum(est.rub, lang)}</td>
               </tr></tfoot>
             </table>
           </div>

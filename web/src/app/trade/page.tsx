@@ -41,7 +41,7 @@ export default function TradeHome() {
   return (
     <>
       <PageHeader
-        title={bank || me.org.kind === "carrier" ? say(T_TRADE_UI.yourFiles) : importer ? say(T_TRADE_UI.yourShipments) : say(T_TRADE_UI.yourShipmentsToKuwait)}
+        title={bank || me.org.kind === "carrier" ? say(T_TRADE_UI.yourFiles) : importer ? say(T_TRADE_UI.yourShipments) : say(T_TRADE_UI.yourShipmentsToRussia)}
         actions={importer ? <Link href="/trade/new/" className={btn.primary}><FilePlus2 className="size-4" />{say(T_TRADE_UI.newShipment)}</Link> : undefined} />
       {/* the desk as its model lays it out */}
       {bank ? <div className="space-y-6">{drawn(false)}</div> : (

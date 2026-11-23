@@ -11,7 +11,7 @@ import { replacedIn, rowDocId } from "./rows";
  * A file as a goods declaration for import, laid out on the WCO Data Model (the classes customs systems built on it
  * share: Declaration, GoodsShipment, Consignment, GovernmentAgencyGoodsItem, Commodity, Origin, AdditionalDocument).
  * It is what a customs system would take in instead of the broker retyping the file; Sila's own evidence (each
- * document's fingerprint and the checks) travels alongside. Nothing in it is filed: the broker still files in MicroClear.
+ * document's fingerprint and the checks) travels alongside. Nothing in it is filed: the broker still files in the customs system.
  */
 
 /** UN/EDIFACT document name codes (1001) for the documents a declaration cites. */
@@ -44,7 +44,7 @@ export function wcoDataset(st: State, s: Shipment) {
       GoodsItemQuantity: lines.length,
       TotalPackageQuantity: pl?.packages ?? inv?.packages ?? lines.reduce((a, l) => a + l.packages, 0),
       InvoiceAmount: { value: inv?.total ?? lines.reduce((a, l) => a + l.value, 0), currencyID: inv?.currency ?? s.currency },
-      // each post by its UN/LOCODE (catalog.ts POSTS); the land posts have none, and are named until Kuwait Customs' own
+      // each post by its UN/LOCODE (catalog.ts POSTS); the land posts have none, and are named until the FCS' own
       // office codes replace these
       // (the customs body by its code in the classifier of customs bodies, eight digits, as graph 29 of the ДТ names it)
       DeclarationOffice: { ID: POSTS[s.post]?.code, Name: POSTS[s.post] ? ruOf(POSTS[s.post].customs) : undefined },

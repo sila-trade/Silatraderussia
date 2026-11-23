@@ -10,8 +10,8 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   await p.goto(B + "/login/"); await p.evaluate(() => { localStorage.removeItem("sila_state"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", exp: Date.now() + 36e5 })); });
   try {
     // every officer sees every file that reached customs; the desk opens on the officer's own post (a file reaches the
-    // post once the documents customs uses were sent: none has reached Shuaiba yet)
-    for (const [label, mustHave, mustNot] of [["Shuwaikh Port", "SF-26-0416", "SF-26-0398"], ["Shuaiba Port", "", "SF-26-0416"], ["Kuwait International Airport", "SF-26-0398", "SF-26-0416"], ["Nuwaiseeb border", "SF-26-0389", "SF-26-0416"]]) {
+    // post once the documents customs uses were sent: none has reached Novorossiysk yet)
+    for (const [label, mustHave, mustNot] of [["Saint Petersburg", "SF-26-0416", "SF-26-0398"], ["Novorossiysk Port", "", "SF-26-0416"], ["Sheremetyevo Airport", "SF-26-0398", "SF-26-0416"], ["Pogranichny border", "SF-26-0389", "SF-26-0416"]]) {
       await p.goto(B + "/workspaces/", { waitUntil: "networkidle" });
       await p.locator("#ws-post").selectOption({ label });
       await p.locator("section", { has: p.locator("h2", { hasText: /^Customs$/ }) }).getByRole("button", { name: /Open/ }).click();

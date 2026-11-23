@@ -12,7 +12,7 @@ import { useSay } from "./bits";
 import { rateDutyWords, removeCodeWords } from "@/lib/sila/watch-words";
 import { TARIFF_CODES_UI } from "@/lib/sila/broker-ui";
 
-/** Kuwait's tariff, loading once in the background. True once the whole tariff is in. */
+/** the ТН ВЭД, loading once in the background. True once the whole tariff is in. */
 export function useTariff() {
   useEffect(() => { loadTariff(); }, []);
   useSyncExternalStore(subscribeTariff, tariffVersion, () => 0);
@@ -38,9 +38,9 @@ export function useLineFacts() {
 }
 
 /**
- * The goods, as lines of Kuwait's customs tariff: found by their name (English or Arabic) or their code, and added one
+ * The goods, as lines of the ТН ВЭД ЕАЭС: found by their name (English or Arabic) or their code, and added one
  * by one. Each line shows its duty and the authorities that release it, so what the file needs follows from what is
- * picked; a line Kuwait prohibits can't be picked.
+ * picked; a line Russia prohibits can't be picked.
  */
 export function GoodsPicker({ id = "goods-search", codes, onChange, label: lab }: { id?: string; codes: string[]; onChange: (codes: string[]) => void; label: string }) {
   const { L } = useT();
@@ -66,7 +66,7 @@ export function GoodsPicker({ id = "goods-search", codes, onChange, label: lab }
             return (
               <li key={c} className="flex items-start gap-3 px-4 py-2.5 text-[13px]">
                 <span className="min-w-0 flex-1">
-                  <span className="ltr font-mono text-[12.5px] text-fg">{dotted(c)}</span> <span className="font-medium">{l ? L(lineName(l)) : ready ? say(TARIFF_CODES_UI.notInKuwaitSTariff) : ""}</span>
+                  <span className="ltr font-mono text-[12.5px] text-fg">{dotted(c)}</span> <span className="font-medium">{l ? L(lineName(l)) : ready ? say(TARIFF_CODES_UI.notInTnved) : ""}</span>
                   {l && !banned(l) && <span className="block text-[12px] text-muted">{facts(l)}</span>}
                   {l && banned(l) && <span className="block text-[12px] font-medium text-bad">{say(TARIFF_CODES_UI.importProhibited)} ({barredBy(l).map(L).join(say(TARIFF_CODES_UI.text2))})</span>}
                 </span>
@@ -80,10 +80,10 @@ export function GoodsPicker({ id = "goods-search", codes, onChange, label: lab }
       <div className="relative">
         <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
         <input id={id} value={q} onChange={(e) => setQ(e.target.value)} disabled={!ready} autoComplete="off" className={cx(field, "ps-9")}
-          placeholder={ready ? say(TARIFF_CODES_UI.byNameOrCodeE) : say(TARIFF_CODES_UI.loadingKuwaitSTariff)} />
+          placeholder={ready ? say(TARIFF_CODES_UI.byNameOrCodeE) : say(TARIFF_CODES_UI.loadingTnved)} />
       </div>
       {found.length > 0 && (
-        <ul className="mt-1 max-h-80 divide-y divide-line overflow-y-auto rounded-xl border border-line bg-white text-[13px]" aria-label={say(TARIFF_CODES_UI.linesInKuwaitSTariff)}>
+        <ul className="mt-1 max-h-80 divide-y divide-line overflow-y-auto rounded-xl border border-line bg-white text-[13px]" aria-label={say(TARIFF_CODES_UI.linesInTnved)}>
           {found.map((x, i) => (
             <li key={x.code}>
               <button type="button" disabled={banned(x) || codes.includes(x.code)} onClick={() => add(x.code)} className="flex w-full items-start gap-2.5 px-3 py-2 text-start enabled:hover:bg-ice-100/60 disabled:opacity-70">
@@ -97,7 +97,7 @@ export function GoodsPicker({ id = "goods-search", codes, onChange, label: lab }
         </ul>
       )}
       {found.length === 10 && <p className="mt-1 text-[12px] text-faint">{say(TARIFF_CODES_UI.theFirst10LinesMore)}</p>}
-      {ready && q.trim().length > 1 && !found.length && <p className="mt-1 text-[12px] text-faint">{say(TARIFF_CODES_UI.noLineOfKuwaitS)}</p>}
+      {ready && q.trim().length > 1 && !found.length && <p className="mt-1 text-[12px] text-faint">{say(TARIFF_CODES_UI.noLineOfTnved)}</p>}
       {ready && !q.trim() && !browsing && (
         <button type="button" onClick={() => setOpened(true)} className="mt-2 text-[12.5px] font-medium text-accent-text hover:underline">{say(TARIFF_CODES_UI.orBrowseTheTariffBy)}</button>
       )}
@@ -137,7 +137,7 @@ export function TariffCrumbs({ at, onAt, line }: { at: TariffAt; onAt: (at: Tari
 }
 
 /**
- * Kuwait's tariff by its categories, as the importer picks goods on a new file: the sections with their chapters, a
+ * the ТН ВЭД by its categories, as the importer picks goods on a new file: the sections with their chapters, a
  * chapter's headings, a heading's lines. `row`: what a line shows, and does when picked; `tall`: the whole list on the
  * page rather than in a box of its own.
  */
@@ -172,7 +172,7 @@ export function TariffBrowser({ at, onAt, row, tall, className }: { at: TariffAt
           </ul>
         )}
         {at.h && (
-          <ul className="divide-y divide-line text-[13px]" aria-label={say(TARIFF_CODES_UI.linesInKuwaitSTariff)}>
+          <ul className="divide-y divide-line text-[13px]" aria-label={say(TARIFF_CODES_UI.linesInTnved)}>
             {lines.map((x, i) => <li key={x.code}>{row(x, names[i])}</li>)}
           </ul>
         )}
@@ -181,7 +181,7 @@ export function TariffBrowser({ at, onAt, row, tall, className }: { at: TariffAt
   );
 }
 
-/** What Kuwait's tariff says about a code, in one line under it: the line, its duty and releases; or why it fails. */
+/** What the ТН ВЭД says about a code, in one line under it: the line, its duty and releases; or why it fails. */
 export function TariffNote({ hs }: { hs: string }) {
   const { L } = useT();
   const say = useSay();
@@ -189,7 +189,7 @@ export function TariffNote({ hs }: { hs: string }) {
   const facts = useLineFacts();
   const l = lineOf(hs);
   if (!l) return ready || hs.replace(/\D/g, "").length !== TARIFF_DIGITS
-    ? <span className="block text-[12px] text-bad">{hs.replace(/\D/g, "").length !== TARIFF_DIGITS ? say(TARIFF_CODES_UI.needsAll12Digits) : say(TARIFF_CODES_UI.notALineOfKuwait)}</span>
+    ? <span className="block text-[12px] text-bad">{hs.replace(/\D/g, "").length !== TARIFF_DIGITS ? say(TARIFF_CODES_UI.needsAll10Digits) : say(TARIFF_CODES_UI.notALineOfTnved)}</span>
     : null;
   return (
     <span className="block text-[12px] text-faint">

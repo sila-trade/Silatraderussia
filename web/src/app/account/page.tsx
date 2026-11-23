@@ -341,7 +341,7 @@ function EmailCard({ current, card }: { current: string; card: AccountPage["emai
 
 const noSub = () => () => {};
 /** The time zone this person reads clock times in: its device's, or one it chooses (kept in this browser). Dates and
- * deadlines stay Kuwait's days, as the rules count them. */
+ * deadlines stay Moscow's days, as the rules count them. */
 function TimeZoneCard({ card }: { card: AccountPage["zone"] }) {
   const say = useSay();
   // (read in the browser once shown: the page is built ahead without it)

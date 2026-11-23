@@ -32,7 +32,7 @@ const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: st
 // the broker takes on the shipment, and the importer signs its appointment for it
 const take = (id: string) => { const s = file(id); if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id); COMMANDS.appointBroker(st, imp, file(id).broker!, true, id); return id; };
 const open = (more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more,
 }) as string);
 function planOf(id: string, org: string) {
@@ -144,7 +144,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
 
   it("the line asked for the delivery order until its agent at the port is named: the broker or the importer asks another in its place", () => {
     // (a broker reading "the line submits it from 21 Nov, nothing for you to do" had no way to name the line's agent in
-    // Kuwait, though the rules let it ask: 9 November)
+    // Russia, though the rules let it ask: 9 November)
     const id = open({ incoterm: "CFR Saint Petersburg", forwarder: undefined });
     COMMANDS.askLine(st, supplier, id, "pearl");
     expect(item(id, "DO").owner).toBe("pearl");
@@ -161,7 +161,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
 
   it("an agent named by its company and e-mail is listed for the mode of the file it was named on (R13)", () => {
     const id = open({ mode: "air", post: "airport", incoterm: "CPT Sheremetyevo Airport", billKind: undefined, forwarder: undefined, codes: ["8517620002"] });
-    COMMANDS.askForOrder(st, imp, id, { name: "KWI Air Cargo Handling t1", email: "kwi-t1@cargo.example", country: "KW" });
+    COMMANDS.askForOrder(st, imp, id, { name: "SVO Air Cargo Handling t1", email: "kwi-t1@cargo.example", country: "RU" });
     const agent = st.orgs[file(id).agent!];
     expect(agent).toMatchObject({ kind: "carrier", modes: ["air"] });
   });
@@ -209,7 +209,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
   });
 
   it("an importer whose broker declines the shipment reads who declined and why on its file (R15)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" }) as string;
     COMMANDS.appointBroker(st, imp, "mirqab", false, id);
     COMMANDS.declineShipment(st, actor("mirqab"), id, "No capacity this week");
     const p = planOf(id, "gulf");
@@ -219,7 +219,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
   });
 
   it("the broker window says the brokerage declined this shipment, puts it last and doesn't choose it (manual run E2)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" }) as string;
     COMMANDS.appointBroker(st, imp, "mirqab", false, id);
     COMMANDS.declineShipment(st, actor("mirqab"), id, "No capacity this week.");
     const w = brokerChoices(st, file(id));

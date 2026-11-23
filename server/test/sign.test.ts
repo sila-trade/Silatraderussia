@@ -205,17 +205,17 @@ describe("signing a consequential act", () => {
     const docs = (await pool.query<{ id: string }>("select id from docs where data::text like '%N-BANK%'")).rows.map((r) => r.id);
     expect(docs).toHaveLength(1);
     // the bank is named by an address at the bank, not one the importer picks
-    const away = await fatima.cmd("shareWithBank", ["SF-26-0412", { name: "Burgan Bank", email: "burgan.tf@gmail.com", country: "KW" }, [docs[0]], []]);
+    const away = await fatima.cmd("shareWithBank", ["SF-26-0412", { name: "Volga Credit Bank", email: "volgacredit.tf@gmail.com", country: "RU" }, [docs[0]], []]);
     expect(away.json().refused).toBe("not_the_banks_email");
-    const token = (await fatima.cmd("shareWithBank", ["SF-26-0412", { name: "Burgan Bank", email: "tradefinance@burgan.com", country: "KW" }, [docs[0]], []])).json().result as string;
+    const token = (await fatima.cmd("shareWithBank", ["SF-26-0412", { name: "Volga Credit Bank", email: "tradefinance@volgacredit.com", country: "RU" }, [docs[0]], []])).json().result as string;
     // the importer sent the link and can open it, as the bank can
     const holder = new Browser(); holder.link = token;
     const codeOf = async () => (await pool.query<{ payload: { to: string; data: { code: string } } }>("select payload from outbox where kind = 'account' and payload->>'template' = 'signCode' order by id desc limit 1")).rows[0].payload;
     const begun = await holder.begin("Record: the documents comply", [{ label: "Set", value: "BS-1" }], { name: "recordBankAct", subject: "SF-26-0412" });
     expect(begun.methods).toEqual(["code"]);
-    expect(begun.to).toBe("tr•••@burgan.com");
+    expect(begun.to).toBe("tr•••@volgacredit.com");
     const sent = await codeOf();
-    expect(sent.to).toBe("tradefinance@burgan.com");
+    expect(sent.to).toBe("tradefinance@volgacredit.com");
     expect(sent.data.code).toMatch(/^\d{6}$/);
     // a typed name alone signs nothing for a bank, nor does a guess at the code
     expect((await holder.finish(begun.id, { method: "name", name: "Fatima Al-Rashed" })).json().error).toBe("code_needed");
@@ -227,9 +227,9 @@ describe("signing a consequential act", () => {
     // the browser it was typed in keeps a cookie for the window, out of the page's reach
     expect(String(signed.headers["set-cookie"])).toMatch(/^sila_sitting=[\w-]{43}; Max-Age=900; Path=\/api\/sign\/; HttpOnly; SameSite=Strict/);
     const first = (await pool.query("select evidence from signatures where id = $1", [begun.id])).rows[0].evidence;
-    expect(first).toEqual({ name: "Yousef Al-Mutawa", mailbox: "tradefinance@burgan.com", sitting: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(first).toEqual({ name: "Yousef Al-Mutawa", mailbox: "tradefinance@volgacredit.com", sitting: expect.stringMatching(/^[0-9a-f]{64}$/) });
     // the code isn't in the bank's e-mails on the file, where the link shows them
-    const mails = (await pool.query<{ data: unknown }>("select m.data from mails m join orgs o on o.id = m.to_org where o.email = 'tradefinance@burgan.com'")).rows;
+    const mails = (await pool.query<{ data: unknown }>("select m.data from mails m join orgs o on o.id = m.to_org where o.email = 'tradefinance@volgacredit.com'")).rows;
     expect(JSON.stringify(mails)).not.toContain(sent.data.code);
 
     // the same browser's next statement on this link signs on that code, by the same person, without a new one
@@ -238,12 +238,12 @@ describe("signing a consequential act", () => {
     expect(next).toMatchObject({ methods: ["code"], name: "Yousef Al-Mutawa", confirmed: { at: expect.any(String), until: expect.any(String) } });
     expect(next.to).toBeUndefined();
     expect((await holder.finish(next.id, { method: "code", name: "", code: "" })).json()).toEqual({ signature: next.id, method: "code" });
-    expect((await pool.query("select evidence from signatures where id = $1", [next.id])).rows[0].evidence).toEqual({ name: "Yousef Al-Mutawa", mailbox: "tradefinance@burgan.com", codeOf: begun.id });
+    expect((await pool.query("select evidence from signatures where id = $1", [next.id])).rows[0].evidence).toEqual({ name: "Yousef Al-Mutawa", mailbox: "tradefinance@volgacredit.com", codeOf: begun.id });
     expect((await pool.query("select count(*)::int as n from outbox where payload->>'template' = 'signCode'")).rows[0].n).toBe(mailed);
     // an act on an eBL's title takes its own code
     const title = await holder.begin("Endorse the bill", [{ label: "Bill", value: "B-1" }], { name: "endorseEbl", subject: "SF-26-0412" });
     expect(title.confirmed).toBeUndefined();
-    expect(title.to).toBe("tr•••@burgan.com");
+    expect(title.to).toBe("tr•••@volgacredit.com");
     // and once the window has passed (the cookie lasts it), so does the next statement
     holder.cookie = "";
     expect((await holder.begin("Record: the documents comply", [{ label: "Set", value: "BS-3" }], { name: "recordBankAct", subject: "SF-26-0412" })).confirmed).toBeUndefined();

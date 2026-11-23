@@ -301,7 +301,7 @@ describe("found on a live run", () => {
     ran({ extract: { read: true, number: true, name: true, signatory: true } });
     expect(nb().kyb!.checks.registry.source.en).toMatch(/: printed on the extract issued 13 Sept? 2026, under the company's name$/);
   });
-  it("by sea, a forwarder in Kuwait issues the delivery order; one abroad leaves it to the agent the bill of lading names", () => {
+  it("by sea, a forwarder in Russia issues the delivery order; one abroad leaves it to the agent the bill of lading names", () => {
     const open = (forwarder: string) => {
       const id = COMMANDS.createShipment(st, fatima, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder, currency: "USD", incoterm: "FOB Ningbo",
         codes: ["9403301100"], share: false, payment: "open" } as never);
@@ -317,7 +317,7 @@ describe("found on a live run", () => {
     const declared = runChecks(st, s).find((c) => c.key === "declared")!;
     expect(declared.detail.en).not.toMatch(/on the packing list/);
   });
-  it("the importer names the shipping agent in Kuwait where the file had a forwarder abroad issuing the delivery order", () => {
+  it("the importer names the shipping agent in Russia where the file had a forwarder abroad issuing the delivery order", () => {
     const abroad = COMMANDS.inviteOrg(st, fatima, "Busan Agent Test Co., Ltd.", "KR", "ops@busan-agent-test.example", "forwarder") as string;
     const id = COMMANDS.createShipment(st, fatima, { mode: "sea", country: "KR", post: "spb", exporter: "ningbo", forwarder: abroad, currency: "USD", incoterm: "FOB Busan",
       codes: ["9403301100"], share: false, payment: "open" } as never) as string;
@@ -325,7 +325,7 @@ describe("found on a live run", () => {
     // as a file opened before: the forwarder abroad holds the arrival notice and the delivery order
     s.agent = abroad;
     for (const i of s.checklist) if (i.type === "ARRIVAL" || i.type === "DO") i.owner = abroad;
-    COMMANDS.correctDetails(st, fatima, id, { agent: { name: "Shuwaikh Test Maritime Agencies", email: "do@spb-test.example", country: "KW" } });
+    COMMANDS.correctDetails(st, fatima, id, { agent: { name: "Saint Petersburg Test Maritime Agencies", email: "do@spb-test.example", country: "RU" } });
     const agent = s.agent!;
     expect(agent).not.toBe(abroad);
     expect(st.orgs[agent].kind).toBe("carrier");
@@ -336,8 +336,8 @@ describe("found on a live run", () => {
     expect(st.notices.filter((n) => n.org === agent).map((n) => n.title.en)).not.toContainEqual(expect.stringMatching(/corrected the shipment.s details/));
   });
   it("a shipped bill of lading is issued once the goods are on board, not before", () => {
-    // days as Kuwait counts them, as the rule does (a UTC date is a day behind Kuwait's for three hours each night)
-    const day = (d: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuwait" }).format(clock() + d * 864e5);
+    // days as Russia counts them, as the rule does (a UTC date is a day behind Russia's for three hours each night)
+    const day = (d: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(clock() + d * 864e5);
     expect(onBoardYet({ onBoard: day(0) })).toBe(true);
     expect(onBoardYet({ onBoard: day(-3) })).toBe(true);
     expect(onBoardYet({ onBoard: day(2) })).toBe(false);
@@ -345,7 +345,7 @@ describe("found on a live run", () => {
 });
 
 describe("a possible sanctions match by name", () => {
-  const match = { id: "KA-1", at: AT, kind: "sanctions" as const, state: "open" as const, text: { en: "Possible match with Gulf Bank Company Limited on the UK Sanctions List", ar: "" } };
+  const match = { id: "KA-1", at: AT, kind: "sanctions" as const, state: "open" as const, text: { en: "Possible match with Baltic Trade Bank Company Limited on the UK Sanctions List", ar: "" } };
   it("holds nobody: it is for Sila's reviewer; only Sila suspending a company holds it, and then no eBL passes to it (owner, 3 Nov)", () => {
     const trader = Object.values(st.orgs).find((o) => o.kind === "trading" && !o.kyb && o.verified === "verified")!;
     trader.alerts = [match];

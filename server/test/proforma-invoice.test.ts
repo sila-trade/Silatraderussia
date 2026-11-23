@@ -71,7 +71,7 @@ describe("the commercial invoice decides the certificate of origin and the packi
   it("an invoice giving each line's origin, packages and weights, and the marks: neither is ever asked", () => {
     const id = open();
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", lines: [{ ...handle, hs: "", origin: "" } as never] } as Entered);
-    send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", marks: "GULF / KUWAIT / 1-240", lines: [{ ...handle, packages: 240, netKg: 1920, grossKg: 2088 } as never] } as Entered);
+    send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", marks: "GULF / RUSSIA / 1-240", lines: [{ ...handle, packages: 240, netKg: 1920, grossKg: 2088 } as never] } as Entered);
     expect(item(id, "PL")).toBeUndefined();
     expect(item(id, "COO")).toBeUndefined();
     expect(file(id).events.some((e) => /Packing list|Certificate of origin/.test(e.action.en))).toBe(false);
@@ -95,7 +95,7 @@ describe("a credit's documents (P4.2)", () => {
   it("suggests a detailed commercial invoice, no packing list or certificate of origin but where owed whatever it gives", () => {
     const lamps = file(open({ payment: "lc" }));
     expect(creditCallsFor(st, lamps)).toEqual(["INV", "BL"]);
-    expect(creditCallsFor(st, file(open({ payment: "lc", incoterm: "CIF Shuwaikh" })))).toEqual(["INV", "BL", "INSCERT"]);
+    expect(creditCallsFor(st, file(open({ payment: "lc", incoterm: "CIF Saint Petersburg" })))).toEqual(["INV", "BL", "INSCERT"]);
     // the tariff preference's certificate (fans of Bangladesh); food asks no packing list of its own
     expect(creditCallsFor(st, file(open({ payment: "lc", country: "BD", codes: ["8414510000"] })))).toEqual(["INV", "COO", "BL"]);
     expect(creditCallsFor(st, file(open({ payment: "lc", country: "IS", codes: ["0303110000"] })))).toEqual(["INV", "BL"]);

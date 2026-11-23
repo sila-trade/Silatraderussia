@@ -18,8 +18,8 @@ import { T_SAILING_UI } from "@/lib/sila/trade-ui";
 import { UI } from "@/lib/sila/ui-words";
 import { NewCompanyFields, newCompany, newCompanyOk } from "./new-company";
 
-/** Move a timestamp to another day in Kuwait, keeping its time of day. */
-/** A day picked for a date, keeping its time of day; a date not known before starts that day in Kuwait. */
+/** Move a timestamp to another day in Russia, keeping its time of day. */
+/** A day picked for a date, keeping its time of day; a date not known before starts that day in Russia. */
 export const onDay = (iso: string | undefined, day: string) => (iso ? addDays(iso, Math.round((new Date(day).getTime() - new Date(homeDay(iso)).getTime()) / DAY)) : homeStart(day));
 
 export type SailingValue = { etd: string; eta: string; agent?: string | NewParty; containers?: string };

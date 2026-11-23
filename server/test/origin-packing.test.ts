@@ -36,7 +36,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (o: { country?: string; codes?: string[] } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: o.country ?? "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: o.country ?? "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
     codes: o.codes ?? ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
@@ -53,7 +53,7 @@ const importerLead = (id: string) => {
 };
 let n = 0;
 const invoice = (id: string, lines: Record<string, unknown>[], more: Record<string, unknown> = {}) =>
-  FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(`INV-${id}-${n++}`), "link", undefined, { number: `INV-${id}-${n}`, currency: "USD", incoterm: "CIF Shuwaikh", total: 10000, marks: "GULF / KUWAIT / 1-100", lines, ...more } as unknown as Entered);
+  FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(`INV-${id}-${n++}`), "link", undefined, { number: `INV-${id}-${n}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 10000, marks: "GULF / RUSSIA / 1-100", lines, ...more } as unknown as Entered);
 // a line that doesn't give its origin
 const unstated = { origin: "" };
 const correct = (id: string, lines: Record<string, unknown>[], more: Record<string, unknown> = {}) => {
@@ -154,7 +154,7 @@ describe("the packing list under the EAEU Customs Code, Art. 108", () => {
     expect(extrasFor(file(id), "importer", Date.parse(AT)).map((e) => e.type)).not.toContain("PL");
     const sent = releasePlan(st, file(id))!;
     COMMANDS.releaseDocuments(st, imp, id, sent.to, sent.docs, sent.plan);
-    COMMANDS.addDocument(st, seller, id, "PL", pdf(`PL-${id}`), { number: `PL-${id}`, marks: "GULF / KUWAIT / 1-100", lines: [fans(weighed)] } as unknown as Entered);
+    COMMANDS.addDocument(st, seller, id, "PL", pdf(`PL-${id}`), { number: `PL-${id}`, marks: "GULF / RUSSIA / 1-100", lines: [fans(weighed)] } as unknown as Entered);
     expect(file(id).docs.map((d) => st.docs[d]?.type)).toContain("PL");
     // the importer sends it on to those that use it, never told the file needs it: the invoice stood in for it (manual
     // run E1, "The packing list from Cerámica Azahar S.L. is in. It is needed for this shipment.")
@@ -170,7 +170,7 @@ describe("the packing list under the EAEU Customs Code, Art. 108", () => {
     const id = open();
     invoice(id, [fans(weighed)]);
     // the supplier's packing list states 1,000 kg less than its invoice (manual run E1 read "All passed")
-    COMMANDS.addDocument(st, seller, id, "PL", pdf(`PL-${id}`), { number: `PL-${id}`, marks: "GULF / KUWAIT / 1-100", packages: 100, grossKg: 1000, netKg: 900,
+    COMMANDS.addDocument(st, seller, id, "PL", pdf(`PL-${id}`), { number: `PL-${id}`, marks: "GULF / RUSSIA / 1-100", packages: 100, grossKg: 1000, netKg: 900,
       lines: [fans({ ...weighed, grossKg: 1000, netKg: 900 })] } as unknown as Entered);
     const pl = file(id).docs.map((d) => st.docs[d]!).find((d) => d.type === "PL")!;
     expect(file(id).checks.find((c) => c.key === "added")).toMatchObject({ state: "warn", docs: [pl.id] });
@@ -182,7 +182,7 @@ describe("the packing list under the EAEU Customs Code, Art. 108", () => {
     file(id).releases = [...(file(id).releases ?? []), { id: "RL-PL", at: AT, org: "gulf", by: "p-fatima", to: [CUSTOMS], docs: [pl.id] }];
     expect(seesDoc(st, file(id), CUSTOMS, pl.id)).toBe(false);
     // a corrected version that agrees clears the flag
-    COMMANDS.addDocument(st, seller, id, "PL", pdf(`PL2-${id}`), { number: `PL-${id}`, marks: "GULF / KUWAIT / 1-100", ...weighed, lines: [fans(weighed)] } as unknown as Entered, pl.id);
+    COMMANDS.addDocument(st, seller, id, "PL", pdf(`PL2-${id}`), { number: `PL-${id}`, marks: "GULF / RUSSIA / 1-100", ...weighed, lines: [fans(weighed)] } as unknown as Entered, pl.id);
     expect(file(id).checks.find((c) => c.key === "added")?.state).toBe("pass");
   });
 
@@ -215,7 +215,7 @@ describe("the packing list under the EAEU Customs Code, Art. 108", () => {
 
 describe("the release that carries the invoice's standing for the certificate and the packing list", () => {
   it("takes the running files with it: the certificate of origin and the packing list a detailed invoice stands for come off, once", () => {
-    // a file opened under the rules before it: the certificate asked of every import from outside the GCC and the Arab
+    // a file opened under the rules before it: the certificate asked of every import from outside the EAEU and the Arab
     // states, and the packing list of every one
     const was = st.rules.find((r) => r.id === "O-COO")!;
     Object.assign(was, { when: { origin: "other" }, optional: undefined });

@@ -188,7 +188,7 @@ export function AgencySteps({ s, me, block, onPlan }: { s: Shipment; me: Me; blo
 
 /**
  * The plan for the goods on arrival: Sila suggests one from the risk (food) or the inspection report and the product
- * class (KUCAS goods); the inspector decides it, with the day and place expected, and the importer and broker see it.
+ * class (goods under a technical regulation); the inspector decides it, with the day and place expected, and the importer and broker see it.
  * The appointment itself is made in the agency's own system.
  */
 function PlanForm({ s, me, onDone, onCancel }: { s: Shipment; me: Me; onDone: () => void; onCancel?: () => void }) {
@@ -424,7 +424,7 @@ export function AgencyGoods({ s, me }: { s: Shipment; me: Me }) {
 }
 
 /**
- * Proof of conformity, for each kind of regulated goods on the file: what Kuwait accepts in place of testing again, what
+ * Proof of conformity, for each kind of regulated goods on the file: what Russia accepts in place of testing again, what
  * of it is on the file and what is missing (asked of the broker in one press), when the agency tests, and, on demand,
  * what the inspector checks on every consignment, the tests and the rule. The decisions are the agency's.
  */
@@ -467,7 +467,7 @@ export function AgencyConformity({ s, me }: { s: Shipment; me: Me }) {
             <div className="mt-2">
               <Opens label={say(AG_SCREEN_UI.details)}>
                 <div className="rounded-xl bg-surface-2/60 px-4 py-3 text-[12.5px]">
-                  <div className={head}>{say(AG_SCREEN_UI.whatKuwaitAccepts)}</div>
+                  <div className={head}>{say(AG_SCREEN_UI.whatCustomsAccepts)}</div>
                   <ul className="list-disc space-y-0.5 ps-5 text-fg">{acceptedFor(group, lines).map((x, i) => <li key={i}>{L(x)}</li>)}</ul>
                   <div className={head}>{say(AG_SCREEN_UI.checkedOnArrival)}</div>
                   <ul className="list-disc space-y-0.5 ps-5 text-fg">{group.inspect.map((x, i) => <li key={i}>{L(x)}</li>)}</ul>
@@ -493,7 +493,7 @@ export function AgencyConformity({ s, me }: { s: Shipment; me: Me }) {
   );
 }
 
-/** Proof Kuwait accepts that isn't on the file: what it is, and the question to the broker (or when it was asked). */
+/** Proof Russia accepts that isn't on the file: what it is, and the question to the broker (or when it was asked). */
 function MissingProof({ p, q, onAsk }: { p: Proof; q?: { at: string }; onAsk?: () => void }) {
   const { L } = useT();
   const say = useSay();

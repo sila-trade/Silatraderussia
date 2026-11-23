@@ -28,17 +28,17 @@ const BANK_PAPERS = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE"
 type Scenario = { name: string; d: Omit<NewShipment, "share" | "exporter" | "currency" | "post"> & Partial<NewShipment> };
 const RICE = "1006302100", SALMON = "0303120000", LAMPS = "9405420039", TYRES = "4011100003";
 const SCENARIOS: Scenario[] = [
-  { name: "sea, letter of credit, paper bill, CIF, food", d: { mode: "sea", country: "IN", incoterm: "CIF Shuwaikh", codes: [RICE], payment: "lc", billKind: "paper" } },
+  { name: "sea, letter of credit, paper bill, CIF, food", d: { mode: "sea", country: "IN", incoterm: "CIF Saint Petersburg", codes: [RICE], payment: "lc", billKind: "paper" } },
   { name: "sea, letter of credit, paper bill, FOB, importer's forwarder", d: { mode: "sea", country: "CN", incoterm: "FOB Ningbo", codes: [LAMPS], payment: "lc", billKind: "paper", forwarder: "wafra" } },
   { name: "sea, letter of credit, sea waybill, CFR", d: { mode: "sea", country: "CN", incoterm: "CFR Saint Petersburg", codes: [LAMPS], payment: "lc", billKind: "swb" } },
   { name: "sea, documents against payment, paper bill, FOB, importer's forwarder", d: { mode: "sea", country: "IN", incoterm: "FOB Mundra", codes: [TYRES], payment: "cad", collection: "dp", billKind: "paper", forwarder: "wafra" } },
-  { name: "sea, documents against acceptance, sea waybill, CIF", d: { mode: "sea", country: "CN", incoterm: "CIF Shuwaikh", codes: [LAMPS], payment: "cad", collection: "da", billKind: "swb" } },
-  { name: "sea, open account, eBL, CIF", d: { mode: "sea", country: "CN", incoterm: "CIF Shuwaikh", codes: [LAMPS], payment: "open", billKind: "ebl" } },
+  { name: "sea, documents against acceptance, sea waybill, CIF", d: { mode: "sea", country: "CN", incoterm: "CIF Saint Petersburg", codes: [LAMPS], payment: "cad", collection: "da", billKind: "swb" } },
+  { name: "sea, open account, eBL, CIF", d: { mode: "sea", country: "CN", incoterm: "CIF Saint Petersburg", codes: [LAMPS], payment: "open", billKind: "ebl" } },
   { name: "sea, advance, paper bill, EXW, importer's forwarder, food", d: { mode: "sea", country: "IN", incoterm: "EXW Mundra", codes: [RICE], payment: "advance", billKind: "paper", forwarder: "wafra" } },
   { name: "air, open account, CPT, conformity goods", d: { mode: "air", country: "CN", incoterm: "CPT Moscow", codes: [LAMPS], payment: "open" } },
   { name: "air, letter of credit, FCA, importer's forwarder, food", d: { mode: "air", country: "NO", incoterm: "FCA Oslo", codes: [SALMON], payment: "lc", forwarder: "wafra" } },
-  { name: "land, documents against payment, DAP, GCC origin food", d: { mode: "land", country: "SA", incoterm: "DAP Nuwaiseeb", codes: [RICE], payment: "cad", collection: "dp", post: "pogranichny" } },
-  { name: "land, advance, EXW, GCC origin", d: { mode: "land", country: "SA", incoterm: "EXW Riyadh", codes: [TYRES], payment: "advance", post: "pogranichny", forwarder: "wafra" } },
+  { name: "land, documents against payment, DAP, CIS free-trade origin food", d: { mode: "land", country: "SA", incoterm: "DAP Pogranichny", codes: [RICE], payment: "cad", collection: "dp", post: "pogranichny" } },
+  { name: "land, advance, EXW, CIS free-trade origin", d: { mode: "land", country: "SA", incoterm: "EXW Riyadh", codes: [TYRES], payment: "advance", post: "pogranichny", forwarder: "wafra" } },
 ];
 
 let st: State;
@@ -135,7 +135,7 @@ function invariants(id: string, where: string) {
       if (it && isOpen(it) && heldBack(st, s, it)) problems.push(`${r.to} asked for ${it.type} before the credit counts, or before the payment arrived`);
     }
   // 2. the banks' papers and steps reach nobody outside the sale and its banks
-  const outside = [s.broker, s.forwarder, s.agent, s.line, "fts", "pafn", "pai"].filter((x): x is string => !!x && !!st.orgs[x]);
+  const outside = [s.broker, s.forwarder, s.agent, s.line, "fts", "rsn", "rpn"].filter((x): x is string => !!x && !!st.orgs[x]);
   for (const org of outside) {
     const v = viewFor(st, org), x = v.shipments.find((y) => y.id === id);
     if (!x) continue;

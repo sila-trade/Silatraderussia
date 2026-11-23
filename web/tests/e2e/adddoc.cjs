@@ -26,7 +26,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   ok(t.indexOf("Purchase order") < t.indexOf("Inspection certificate"), "commercial documents first");
   ok(/Remittance advice/.test(t) === (s.payment === "advance"), `remittance advice only under advance payment (${s.payment})`);
   await p.screenshot({ path: `${OUT}/importer-sea.png`, fullPage: true });
-  // an owed item whose time hasn't come says what it usually waits for (PAI's certificate follows the declaration, and is
+  // an owed item whose time hasn't come says what it usually waits for (Minpromtorg's certificate follows the declaration, and is
   // applied for with the supplier's inspection report first); sending it now is the owner's call
   const coc = mine.find((i) => i.type === "COC");
   if (coc) {

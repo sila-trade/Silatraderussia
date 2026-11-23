@@ -129,7 +129,7 @@ describe("every check Sila runs on the documents", () => {
 });
 
 describe("the declaration sheet", () => {
-  it("carries every field of the GCC unified declaration, by mode", () => {
+  it("carries every field of the EAEU unified declaration, by mode", () => {
     const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
     for (const mode of ["sea", "air", "land"] as const) {
       st = seed(AT);

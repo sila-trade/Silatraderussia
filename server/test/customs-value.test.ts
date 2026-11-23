@@ -26,14 +26,14 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const fans = (origin: string) => ({ hs: "8516101100", desc: { en: "Instantaneous water heaters", ar: "مراوح طاولة" }, unit: "PCE", origin });
 const open = (o: { country?: string; mode?: "sea" | "land"; post?: string; incoterm?: string } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD",
-    incoterm: o.incoterm ?? "CIF Shuwaikh", codes: ["8516101100"], share: true, broker: "mirqab", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
+    incoterm: o.incoterm ?? "CIF Saint Petersburg", codes: ["8516101100"], share: true, broker: "mirqab", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
 };
 const send = (id: string, type: string, entered: Record<string, unknown>) => FORM.submitDocument(st, seller, id, itemOf(id, type).key, pdf(`${type}-${id}`), "link", undefined, entered);
 // 1,000 water heaters at USD 10 (USD 5.56 a kilo), against imports of them from China at USD 20 a kilo (8516 10 110 0: 10% under the ЕТТ)
-const invoice = (id: string, o: { partial?: boolean; origin?: string; incoterm?: string } = {}) => send(id, "INV", { number: `NB-INV-${id}`, currency: "USD", incoterm: o.incoterm ?? "CIF Shuwaikh",
+const invoice = (id: string, o: { partial?: boolean; origin?: string; incoterm?: string } = {}) => send(id, "INV", { number: `NB-INV-${id}`, currency: "USD", incoterm: o.incoterm ?? "CIF Saint Petersburg",
   total: 10000, grossKg: 2000, packages: 100, partial: !!o.partial, lines: [{ ...fans(o.origin ?? "CN"), qty: 1000, unitPrice: 10, value: 10000, netKg: 1800, grossKg: 2000, packages: 100 }] });
 const packing = (id: string, qty: number, origin = "CN") => send(id, "PL", { number: `NB-PL-${id}`, packages: qty / 10, grossKg: qty * 2,
   lines: [{ ...fans(origin), qty, unitPrice: 0, value: 0, netKg: qty * 1.8, grossKg: qty * 2, packages: qty / 10 }] });
@@ -52,7 +52,7 @@ describe("why there is no price to compare (manual run 2, 15 November)", () => {
   it("with the value complete and no exchange rate, says the rate, not the freight invoice", () => {
     // an invoice in a currency the rate table doesn't have, the value otherwise complete (CIF: no freight owed)
     const id = open();
-    send(id, "INV", { number: `NB-INV-${id}`, currency: "MYR", incoterm: "CIF Shuwaikh", total: 47000, grossKg: 2000, packages: 100,
+    send(id, "INV", { number: `NB-INV-${id}`, currency: "MYR", incoterm: "CIF Saint Petersburg", total: 47000, grossKg: 2000, packages: 100,
       lines: [{ ...fans("CN"), qty: 1000, unitPrice: 47, value: 47000, netKg: 1800, grossKg: 2000, packages: 100 }] });
     packing(id, 1000);
     expect(customsValue(st, file(id))).toMatchObject({ complete: true, rated: false });
@@ -61,7 +61,7 @@ describe("why there is no price to compare (manual run 2, 15 November)", () => {
 });
 
 describe("the duty at stake, as the file pays duty", () => {
-  it("on an ordinary file, the tariff's rate on the gap: (KWD 6.14 − 1.71) a kilo × 1,800 kg × 10%", () => {
+  it("on an ordinary file, the tariff's rate on the gap: (RUB 6.14 − 1.71) a kilo × 1,800 kg × 10%", () => {
     const id = open(); invoice(id); packing(id, 1000);
     expect(valuation(id)).toMatchObject({ level: "high", stake: 798.2 });
     // the desk's order and its figure: the file leads, with its duty at stake (G5)
@@ -104,15 +104,15 @@ describe("the duty at stake, as the file pays duty", () => {
   });
 
   it("a D-term price shipped in parts takes off its part's share of what it shows after import; two suppliers' invoices each their own (review, 9 Nov)", () => {
-    const ddp = (n: string, total: number, after: number, qty: number, partial = false) => ({ number: n, currency: "USD", incoterm: "DDP Hawalli", total, afterImport: after, grossKg: qty * 2, packages: qty / 10, partial,
+    const ddp = (n: string, total: number, after: number, qty: number, partial = false) => ({ number: n, currency: "USD", incoterm: "DDP Khimki", total, afterImport: after, grossKg: qty * 2, packages: qty / 10, partial,
       lines: [{ ...fans("CN"), qty, unitPrice: 10, value: total, netKg: qty * 1.8, grossKg: qty * 2, packages: qty / 10 }] });
     // 400 of the invoice's 1,000 fans: USD 4,000 of its USD 10,000, and so USD 400 of the USD 1,000 it shows after import
-    const id = open({ incoterm: "DDP Hawalli" });
+    const id = open({ incoterm: "DDP Khimki" });
     send(id, "INV", ddp(`NB-INV-${id}`, 10000, 1000, 1000, true)); packing(id, 400);
     expect(shippedInvoice(st, file(id))!.total).toBe(4000);
     expect(customsValue(st, file(id)).afterImport?.amount).toBe(400);
     // two suppliers, each invoice showing its own: both come off
-    const two = open({ incoterm: "DDP Hawalli" });
+    const two = open({ incoterm: "DDP Khimki" });
     send(two, "INV", ddp(`NB-INV-${two}`, 10000, 1000, 1000));
     COMMANDS.addInvoice(st, imp, two, { name: "Yiwu Sunrise Toys Co., Ltd.", email: "sales@sunrise-toys.example", country: "CN" });
     const o = file(two).suppliers![0], it2 = file(two).checklist.find((i) => i.type === "INV" && i.part === 2)!;

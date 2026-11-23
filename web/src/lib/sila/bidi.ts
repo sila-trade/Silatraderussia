@@ -7,8 +7,8 @@
  * (the phone pass, 9 November). Plain numbers ("60,480", "27%") read left to right already and are left alone.
  *
  * `numbered`: a sentence that names companies too sets apart only what has a reference with a number in it
- * ("TD-26-0417", "Kuwait Bay Customs Brokerage Co. W.L.L. y3"); a name without one is left to the reading order around it,
- * which keeps its words in order. (The last word alone set apart read "y3 .Brokerage Co. W.L.L" on Test.)
+ * ("TD-26-0417", "Baltika Customs Brokerage Co., Ltd. y3"); a name without one is left to the reading order around it,
+ * which keeps its words in order. (The last word alone set apart read "y3 .Brokerage Co., Ltd" on Test.)
  */
 export type RefPart = { text: string; ltr?: "ref" | "phrase" };
 

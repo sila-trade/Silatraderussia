@@ -44,14 +44,14 @@ describe("the monthly integrity brief", () => {
   let month = "", brief: Brief, now = 0;
 
   it("is made for each post with a head at the start of the next month, from the files shared with it during the month", async () => {
-    // the month most of Shuwaikh's shared files were shared in, in Kuwait time, and a morning early in the next
-    const r = await pool.query<{ m: string; n: string }>(`select to_char((data->'customs'->>'sharedAt')::timestamptz at time zone 'Asia/Kuwait', 'YYYY-MM') as m, count(*) as n
+    // the month most of Saint Petersburg's shared files were shared in, in Moscow time, and a morning early in the next
+    const r = await pool.query<{ m: string; n: string }>(`select to_char((data->'customs'->>'sharedAt')::timestamptz at time zone 'Europe/Moscow', 'YYYY-MM') as m, count(*) as n
       from shipments where shared and post = 'spb' and not cancelled group by 1 order by 2 desc, 1 desc limit 1`);
     month = r.rows[0].m;
     const [y, m] = month.split("-").map(Number);
     now = Date.parse(`${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}-01T07:30:00+03:00`);
     const made = await makeBriefs(pool, { publicUrl: "https://sila.example", seal: null, now }, (c) => publish.push(c));
-    const id = `BRF-SHUWAIKH-${month}`;
+    const id = `BRF-SPB-${month}`;
     expect(made).toContain(id);
     brief = (await pool.query<{ data: Brief }>("select data from briefs where id = $1", [id])).rows[0].data;
     expect(brief).toMatchObject({ post: "spb", month });
@@ -73,7 +73,7 @@ describe("the monthly integrity brief", () => {
   it("is made only for a post that had files shared with it that month", async () => {
     const posts = (await pool.query<{ post: string }>("select post from briefs")).rows.map((r) => r.post);
     const shared = (await pool.query<{ post: string }>(`select distinct post from shipments where shared and not cancelled
-      and to_char((data->'customs'->>'sharedAt')::timestamptz at time zone 'Asia/Kuwait', 'YYYY-MM') = $1`, [month])).rows.map((r) => r.post);
+      and to_char((data->'customs'->>'sharedAt')::timestamptz at time zone 'Europe/Moscow', 'YYYY-MM') = $1`, [month])).rows.map((r) => r.post);
     expect(posts.sort()).toEqual(shared.sort());
     // a year on, a month nothing was shared in: no brief anywhere
     expect(await makeBriefs(pool, { publicUrl: "https://sila.example", seal: null, now: now + 366 * 86_400_000 }, () => {})).toEqual([]);

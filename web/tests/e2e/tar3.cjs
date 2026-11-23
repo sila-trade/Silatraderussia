@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.goto(B + "/trade/new/", { waitUntil: "networkidle" });
     await p.getByRole("button", { name: ar ? /مورد جديد/ : /A new supplier/ }).click();
     await p.fill("#new-name", "Najd Dates"); await p.fill("#new-email", "x@najd.sa"); await p.locator("#new-country").selectOption("SA");
-    // a GCC supplier's country isn't assumed as the origin (a duty-free claim): the importer states it
+    // a EAEU supplier's country isn't assumed as the origin (a duty-free claim): the importer states it
     await p.locator("#origin").selectOption("SA");
     await p.getByRole("button", { name: ar ? "متابعة" : "Continue" }).click();
     await p.fill("#goods-search", "0804");

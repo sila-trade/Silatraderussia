@@ -26,14 +26,14 @@ async function schedule(terms: NonNullable<ReturnType<typeof seed>["shipments"][
 
 describe("a collection's documents, as Sila's PDF schedules them", () => {
   it("against acceptance: the draft's tenor, the charges, the protest asked for and what the bank does if unpaid", async () => {
-    const t = await schedule({ account: "KW81 CBKU 0000 0000 0000 1234 5601 01", remitting: "Ziraat Bankasi, Izmir", charges: "drawee", protest: true, onUnpaid: "protest",
+    const t = await schedule({ account: "TR33 0006 1005 1978 6457 8413 26", remitting: "Ziraat Bankasi, Izmir", charges: "drawee", protest: true, onUnpaid: "protest",
       tenor: { days: 90, from: "bl" }, at: AT, by: "p-emre" }, "da");
     expect(t).toMatch(/Documents for collection/);
     expect(t).toMatch(/Against acceptance \(D\/A\) of a draft at/);
     expect(t).toMatch(/For the drawee's account/);
     expect(t).toMatch(/Protest for non-acceptance or non-payment/);
     expect(t).toMatch(/Have the draft protested and return the documents/);
-    expect(t).toMatch(/Ziraat Bankasi, Izmir, account KW81/);
+    expect(t).toMatch(/Ziraat Bankasi, Izmir, account TR33/);
   });
   it("against payment: no protest, the documents kept or returned as the seller said", async () => {
     const keep = await schedule({ account: "TR33 0006 1005 1978 6457 8413 26", charges: "drawer", protest: false, onUnpaid: "hold", at: AT, by: "p-emre" }, "dp");

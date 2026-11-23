@@ -1,5 +1,5 @@
 // The regulation watcher, live (ADR 0016): a stand-in mirror serves the government sources Sila's rules rest on, each
-// with its own page's layout. Sila's admin reads them (the first read is the baseline); KGAC publishes a new circular;
+// with its own page's layout. Sila's admin reads them (the first read is the baseline); FCS publishes a new circular;
 // the next read raises it on the rules page with the lines that changed; the reviewer says what it means for Sila's
 // rules, signed. Nobody else sees any of it. Needs the app server with REGULATION_WATCH=on and
 // REGULATION_MIRROR=http://127.0.0.1:8096.
@@ -19,11 +19,11 @@ const NEW = ["بشأن الربط الالكتروني مع الصندوق ال�
 // bars, mesferlaw.com's from its "Download PDF" link to its note on the app; the page carries both, one inside the other
 const law = (id) => `<!doctype html><html><body><p>Facebook X Email LinkedIn WhatsApp</p><p>Download PDF</p><p>${id}: Article 1</p><p>الموقع متاح حاليا خلال التطبيق فقط</p><p>Facebook X Email LinkedIn WhatsApp</p></body></html>`;
 const pages = {
-  "kgac-circulars": circular(ROWS),
-  "kpa-shipping-agents": shell("<h2>Shipping Agent Process</h2><p>Contact the shipping agent to pay the fees, then receive the delivery order.</p><p>The Official Kuwait Ports Authority App</p>"),
-  "pafn-procedures": shell("<h2>دليل الإجراءات</h2><p>المستندات المطلوبة لفتح معاملة عند وصول الارسالية</p><p>Social Media</p>"),
-  "pafn-news": shell("<div><a href=\"?q=\">مسح</a></div><h3>تحذير غذائي</h3><p>سحب احترازي لمنتج من الأسواق</p><p>التواصل الاجتماعي</p>"),
-  "ita-kuwait-import": shell("<p>Select Country Guide</p><h1>Import Requirements and Documentation</h1><p>Last published date: 2026-04-29</p><p>Kuwait documentation procedures require a commercial invoice, certificate of origin, packing list, and a bill of lading.</p><p>Global Business Navigator Chatbot Beta</p>"),
+  "fts-news": circular(ROWS),
+  "kpa-shipping-agents": shell("<h2>Shipping Agent Process</h2><p>Contact the shipping agent to pay the fees, then receive the delivery order.</p><p>The Official Russia Ports Authority App</p>"),
+  "rsn-procedures": shell("<h2>دليل الإجراءات</h2><p>المستندات المطلوبة لفتح معاملة عند وصول الارسالية</p><p>Social Media</p>"),
+  "rsn-news": shell("<div><a href=\"?q=\">مسح</a></div><h3>تحذير غذائي</h3><p>سحب احترازي لمنتج من الأسواق</p><p>التواصل الاجتماعي</p>"),
+  "ita-russia-import": shell("<p>Select Country Guide</p><h1>Import Requirements and Documentation</h1><p>Last published date: 2026-04-29</p><p>Russia documentation procedures require a commercial invoice, certificate of origin, packing list, and a bill of lading.</p><p>Global Business Navigator Chatbot Beta</p>"),
 };
 
 (async () => {
@@ -43,7 +43,7 @@ const pages = {
 
   // ---- Sila's admin reads the sources: the first read of each is its baseline
   const adm = await page("admin");
-  await signIn(adm, "mariam@sila.kw", PW, /\/admin\/$/);
+  await signIn(adm, "mariam@sila.ru", PW, /\/admin\/$/);
   await adm.goto(`${B}/admin/rules/`); await adm.waitForTimeout(1500);
   await adm.getByRole("tab", { name: /^Sources/ }).click(); await adm.waitForTimeout(400);
   await adm.getByRole("button", { name: "Read them now" }).click();
@@ -53,14 +53,14 @@ const pages = {
   ok(/Customs circulars and instructions/.test(txt) && /General Administration of Customs/.test(txt) && /Read every week/.test(txt) && !/Unreachable/.test(txt), `Rules › Sources: each source, who publishes it, the rules that cite it, read every week${/Unreachable/.test(txt) ? ` (${txt.split("\n").filter((l) => /Couldn't be read/.test(l)).join(" / ")})` : ""}`);
   await adm.screenshot({ path: `${t.OUT}/regulation-1-sources.png`, fullPage: true });
 
-  // ---- KGAC publishes a new circular: the next read raises it, with the lines that changed
-  pages["kgac-circulars"] = circular([NEW, ...ROWS]);
+  // ---- FCS publishes a new circular: the next read raises it, with the lines that changed
+  pages["fts-news"] = circular([NEW, ...ROWS]);
   await adm.getByRole("button", { name: "Read them now" }).click();
   await adm.getByText(/^1 changed/).waitFor({ timeout: 30000 }).catch(() => {});
   ok(/1 changed/.test(await main(adm)), "the next read finds the circulars changed");
   const st = await until(adm, (s) => (s.regChanges ?? []).some((c) => c.state === "open"));
   const change = (st.regChanges ?? []).find((c) => c.state === "open");
-  ok(change?.source === "kgac-circulars" && change.added.length === 1 && change.added[0].includes("الصندوق الوطني") && !change.removed.length, "what changed is the new circular, line for line (the visitor counter and the menu don't count)");
+  ok(change?.source === "fts-news" && change.added.length === 1 && change.added[0].includes("الصندوق الوطني") && !change.removed.length, "what changed is the new circular, line for line (the visitor counter and the menu don't count)");
   ok(st.notices.some((n) => /Customs circulars and instructions changed/.test(n.title.en)), "Sila's admin hears of it");
   await adm.goto("about:blank"); await adm.goto(`${B}/admin/rules/`); await adm.waitForTimeout(1500);
   const card = adm.locator("li").filter({ hasText: "Customs circulars and instructions" }).filter({ has: adm.getByRole("button", { name: "No change to the rules" }) });
@@ -73,7 +73,7 @@ const pages = {
 
   // ---- nobody else sees it
   const imp = await page("importer");
-  await signIn(imp, "fatima@gulfhorizon.com.kw", PW, /\/trade\/$/);
+  await signIn(imp, "fatima@gulfhorizon.ru", PW, /\/trade\/$/);
   const theirs = await state(imp);
   ok(theirs.regChanges === undefined && theirs.regulation === undefined, "an importer's view carries none of it");
 

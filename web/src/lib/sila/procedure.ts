@@ -21,7 +21,7 @@ import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optiona
 import { isCancelled, orderAnswer, wentAheadOf } from "./stage";
 import { actsOf, bankHoldOf, bankSettledAt, holdingBank, inBankSet, replacementOf } from "./money";
 
-// The import's procedure as far as Sila goes, in one place: what each step of a file waits for, in the order Kuwait's
+// The import's procedure as far as Sila goes, in one place: what each step of a file waits for, in the order Russia's
 // procedure has it (research/07, research/20). Two kinds of blocker (refuse.ts): a refusal is who may act and what the
 // record needs (something there to act on, a step not taken twice), and stops the step; a flag is what the procedure
 // still has open (a document out for correction, a bank's release not given), and the person taking the step may go past
@@ -31,7 +31,7 @@ import { actsOf, bankHoldOf, bankSettledAt, holdingBank, inBankSet, replacementO
 //   the supplier's and the forwarder's documents, the approvals obtained before import, the company papers, the
 //   delivery order (the shipping agent's, after a bank's release where the goods are consigned to one)
 //     → the declaration: prepared from them (each released to the broker), then approved by a licensed broker.
-//   That is Sila's last step: the broker files the declaration in MicroClear from its sheet, and customs' result, the
+//   That is Sila's last step: the broker files the declaration in the customs system from its sheet, and customs' result, the
 //   duty, the agencies' releases, customs' release and the port follow in the systems that own them.
 
 type St = Pick<State, "orgs" | "people" | "mandates" | "docs"> & Partial<Pick<State, "bankSets">>;
@@ -42,7 +42,7 @@ const day = (iso: string): Bi => ({
   ru: dateFormat(HOME.locale.ru, { day: "numeric", month: "long", year: "numeric", timeZone: HOME.timeZone }).format(new Date(iso)),
 });
 const short = (st: Pick<State, "orgs">, org: string | undefined, fallback: Bi): Bi => (org && st.orgs[org]?.short) || fallback;
-/** A label mid-sentence: "Packing list" → "packing list", but "GCC certificate" stays. */
+/** A label mid-sentence: "Packing list" → "packing list", but "EAEU certificate" stays. */
 const lower = lowerFirst;
 
 const cancelled = (s: Shipment): Blocker[] => (isCancelled(s) ? [blocker("cancelled", "The file was cancelled", "أُلغي الملف", "Досье отменено")] : []);
@@ -226,7 +226,7 @@ export const eblHeld = (st: Pick<State, "orgs" | "docs">, s: Shipment, org?: str
     return [blocker("ebl_not_surrendered", `The delivery order is issued once ${them.en} accepts the eBL's surrender for delivery`,
       `يصدر إذن التسليم بعد أن يقبل ${them.ar} تسلّم سند الشحن الإلكتروني لاستلام البضاعة`, `Деливери-ордер выдается после того, как ${ruOf(them)} примет сдачу электронного коносамента для выдачи груза`)];
   }
-  // (to the holder itself, "you": manual run M6 F120 read "Hawally Test Imports still holds it" on Hawally's own file)
+  // (to the holder itself, "you": manual run M6 F120 read "Khimki Test Imports still holds it" on Khimki's own file)
   if (by === org) return [blocker("ebl_not_surrendered", "The delivery order is issued against the eBL's surrender for delivery, and you still hold it",
     "يصدر إذن التسليم مقابل تسليم سند الشحن الإلكتروني لاستلام البضاعة، وما زال لديكم", "Деливери-ордер выдается против сдачи электронного коносамента для выдачи груза, а он все еще у вас")];
   const holder = short(st, by, { en: "the holder", ar: "حاملها", ru: "держатель" });
@@ -355,12 +355,12 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     // what else the checks leave open, seen before signing and never holding it: the invoice's prices against the
     // proforma, unconfirmed by the importer (the value it declares); a document that differs from the file where the
     // importer says which is right (the invoice's origin, a code: what it declares, manual run E1); a reference that
-    // fails its own check digit (keyed into MicroClear as it stands it won't match the carrier's manifest). One already
+    // fails its own check digit (keyed into the customs system as it stands it won't match the carrier's manifest). One already
     // asked for correction is said with its row above (the prices are the importer's to confirm whatever the invoice)
     for (const f of flags.filter((x) => !x.holds))
       if (f.kind === "price" || !asked.some((it) => docIn(it) && f.check.docs.includes(rowDocId(it)!))) out.push({ ...flag("flagged", f.check.detail.en, f.check.detail.ar), check: f.check.key });
   }
-  // MicroClear takes a declaration against the carrier's manifest, which carries the arrival: not before it's known. The
+  // the customs system takes a declaration against the carrier's manifest, which carries the arrival: not before it's known. The
   // arrival comes with the transport document, from whoever books the carriage under the terms
   const tr = s.checklist.find((i) => TRANSPORT_ITEMS.includes(i.type));
   // (a transport document not in yet is said once, as missing)
@@ -428,7 +428,7 @@ const NOT_APPOINTED = blocker("not_appointed", "The importer's appointment of th
 /**
  * By sea and by air the declaration is filed against the carrier's manifest and the delivery order, once the goods are
  * in (TRADE-FLOWS S12–S14; ТК ЕАЭС ст. 88–89, 98); by land it may be filed before the truck arrives
- * (Customs Instruction 24/2026). Flags: the licensed broker may go ahead.
+ * (the FCS's practice). Flags: the licensed broker may go ahead.
  */
 function beforeGoods(s: Shipment): Blocker[] {
   if (s.mode === "land") return [];
@@ -446,13 +446,13 @@ function beforeGoods(s: Shipment): Blocker[] {
 }
 
 /**
- * Recording the filing: MicroClear's number for the approved declaration, by anyone on the file's brokerage (whoever
- * keys it there), once. Sila's last act on the file; what MicroClear decides after stays there.
+ * Recording the filing: the customs system's number for the approved declaration, by anyone on the file's brokerage (whoever
+ * keys it there), once. Sila's last act on the file; what the customs system decides after stays there.
  */
 export function fileBlockers(st: St, s: Shipment, a: Actor, number: string): Blocker[] {
   const out = cancelled(s);
   if (a.org !== s.broker) return [...out, blocker("not_the_broker", "Only the file's broker records its filing", "لا يسجّل تقديم البيان إلا مخلّص الملف", "Подачу декларации по досье отмечает только его таможенный представитель")];
-  // the appointment counts when the declaration was approved under it: one that lapses before MicroClear's number is
+  // the appointment counts when the declaration was approved under it: one that lapses before the customs system's number is
   // keyed in doesn't undo the approval
   out.push(...beforeGoods(s), ...ownedByBank(st, s));
   if (beingPrepared(s)) out.push(blocker("not_approved", "The licensed broker approves the declaration first", "يعتمد المخلّص المرخّص البيان أولاً", "Сначала декларацию утверждает уполномоченный специалист"));
@@ -479,7 +479,7 @@ export function agencyDecides(s: Shipment, org?: string, st?: Pick<State, "orgs"
 export function outcomeBlockers(st: Pick<State, "orgs">, s: Shipment, org: string, ref: string): Blocker[] {
   const out = cancelled(s);
   if (!hasArrived(s)) { const d = s.eta ? day(s.eta) : undefined; out.push(d ? flag("not_arrived", `The goods aren't here yet: they arrive on ${d.en}`, `لم تصل البضاعة بعد: تصل في ${d.ar}`, `Товары еще не прибыли: прибытие ${ruOf(d)}`) : flag("not_arrived", "The goods aren't here yet: their arrival date isn't known", "لم تصل البضاعة بعد: موعد وصولها غير معروف", "Товары еще не прибыли: дата прибытия неизвестна")); }
-  // an agency decides on the broker's declaration, in its own system: not before MicroClear has it (the broker's approval
+  // an agency decides on the broker's declaration, in its own system: not before the customs system has it (the broker's approval
   // in Sila comes first, its filing after)
   if (!filedInCustoms(s)) out.push(flag("not_declared", "Not filed in the customs system yet: the decision is on the filed declaration", "لم يُقدَّم البيان في النظام الجمركي بعد: يكون القرار على البيان المقدَّم", "Декларация еще не подана в таможенную систему: решение принимается по поданной декларации"));
   const o = s.agencies?.[org]?.outcome;

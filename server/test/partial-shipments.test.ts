@@ -22,7 +22,7 @@ const open = () => {
   // each part's file opened a day after the last
   setEnv({ fabricate: false, now: () => Date.parse("2026-10-01T09:00:00.000Z") + day++ * 86_400_000 });
   const id = COMMANDS.createShipment(st, imp, {
-    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
     codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "swb",
   }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
@@ -31,7 +31,7 @@ const open = () => {
 };
 const send = (id: string, type: string, entered: Record<string, unknown>) => FORM.submitDocument(st, seller, id, keyOf(id, type), pdf(`${type}-${id}`), "link", undefined, entered);
 // the whole order: 1,000 fans at USD 10, 2,000 kg
-const invoice = (id: string, partial = true) => send(id, "INV", { number: "NB-INV-9", currency: "USD", incoterm: "CIF Shuwaikh", total: 10000, grossKg: 2000, packages: 100, partial,
+const invoice = (id: string, partial = true) => send(id, "INV", { number: "NB-INV-9", currency: "USD", incoterm: "CIF Saint Petersburg", total: 10000, grossKg: 2000, packages: 100, partial,
   lines: [{ ...fans, qty: 1000, unitPrice: 10, value: 10000, netKg: 1800, grossKg: 2000, packages: 100 }] });
 // the part this file carries
 const packing = (id: string, qty: number) => send(id, "PL", { number: `NB-PL-${id}`, packages: qty / 10, grossKg: qty * 2,

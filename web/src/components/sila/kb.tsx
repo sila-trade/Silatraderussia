@@ -30,7 +30,7 @@ export function Library() {
   return (
     <>
       <PageHeader title={say(L_KB_UI.library)}
-        sub={say(L_KB_UI.kuwaitSTariffTheRequirements)} />
+        sub={say(L_KB_UI.tnvedTheRequirements)} />
       <div className="mb-5">
         <Tabs value={view} onChange={go} label={say(L_KB_UI.library)} items={[
           { value: "goods", label: say(L_KB_UI.goodsCodes) },
@@ -76,7 +76,7 @@ function Goods() {
             placeholder={say(L_KB_UI.aCode8517Or8517130000)}
             className="w-full rounded-xl border border-line bg-surface-solid/80 py-3 pe-3 ps-10 text-[14px] outline-none focus:border-accent" />
         </form>
-        {!ready && <p className="mt-3 text-[12.5px] text-muted">{say(L_KB_UI.loadingKuwaitSTariff)}</p>}
+        {!ready && <p className="mt-3 text-[12.5px] text-muted">{say(L_KB_UI.loadingTnved)}</p>}
         {ready && q.trim() && !found.length && <p className="mt-3 text-[12.5px] text-muted">{say(L_KB_UI.noLineOfTheTariff)}</p>}
         {found.length > 0 && (
           <ul className="mt-3 divide-y divide-line rounded-xl border border-line">

@@ -28,7 +28,7 @@ import { refreshLists, screenDue, screeningFrom } from "../src/screening/screeni
 
 type Company = { name: string; country: string; email: string; registryNo?: string; authority?: string };
 
-/** Real suppliers of goods Kuwait imports, and two the lists name, so the checks are seen both ways. */
+/** Real suppliers of goods Russia imports, and two the lists name, so the checks are seen both ways. */
 const DEFAULT: Company[] = [
   { name: "Almarai Company", country: "SA", email: "contact@almarai.com", registryNo: "1010084223", authority: "Ministry of Commerce, Saudi Arabia" },
   { name: "BRF S.A.", country: "BR", email: "contact@brf-global.com" },

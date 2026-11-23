@@ -11,7 +11,7 @@ import fs from "node:fs";
 import { goodsName, setTariff, tariffLines, type TariffData } from "@core/tariff";
 import { deltaHolds, everyone } from "./delta";
 
-// The supplier's invoice decides the approvals: once its codes are all lines of Kuwait's tariff, the file gets the
+// The supplier's invoice decides the approvals: once its codes are all lines of the EAEU tariff, the file gets the
 // releases they call for and loses the open ones they don't, the supplier's request follows, and the supplier hears of
 // what it now also owes. Run through the server as the product runs it: the importer opens the file with what it
 // knows, the supplier sends its invoice through its link with the lines as printed on it.
@@ -45,7 +45,7 @@ afterAll(async () => { await close(); });
 
 describe("the supplier's invoice decides the approvals", () => {
   it("the invoice's codes for dates add the plant releases the importer's line didn't call for", async () => {
-    // the importer picked the date molasses line: the health certificate alone (PAFN releases it in its own system)
+    // the importer picked the date molasses line: the health certificate alone (Rospotrebnadzor releases it in its own system)
     const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA",
       locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["2009891100"], share: false }])).result as string;
     const before = await fileOf(id);
@@ -63,7 +63,7 @@ describe("the supplier's invoice decides the approvals", () => {
     expect(s.category).toBe("food");
     expect(types(s)).toEqual(expect.arrayContaining(["HEALTH", "PHYTO", "IMPPERMIT"]));
     // (naming no agency in the MVP: env.ts agencies)
-    expect(s.events.map((e) => e.action.en)).toEqual(expect.arrayContaining(["Added from Kuwait's tariff: Phytosanitary certificate"]));
+    expect(s.events.map((e) => e.action.en)).toEqual(expect.arrayContaining(["Added from the EAEU tariff: Phytosanitary certificate"]));
     // what the supplier owes of them is on its request, and it is told
     const owed = s.checklist.filter((i) => i.owner === "najd" && ["PHYTO", "HEALTH"].includes(i.type)).map((i) => i.key);
     expect(owed.length).toBeGreaterThan(0);
@@ -74,7 +74,7 @@ describe("the supplier's invoice decides the approvals", () => {
 
 });
 
-describe("a new version of Kuwait's tariff", () => {
+describe("a new version of the EAEU tariff", () => {
   it("reaches the files not yet declared: what their lines no longer call for leaves them, once per version", async () => {
     const IMP = seat("trade", "dhow", "p-saud");
     const id = (await run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab",
@@ -98,7 +98,7 @@ describe("a new version of Kuwait's tariff", () => {
   });
 });
 
-describe("the goods are their lines in Kuwait's tariff", () => {
+describe("the goods are their lines in the EAEU tariff", () => {
   const IMP = seat("trade", "dhow", "p-saud");
   const base = { mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", share: false };
 
@@ -117,7 +117,7 @@ describe("the goods are their lines in Kuwait's tariff", () => {
     expect(s.goods.ar).not.toBe(s.goods.en);
     expect(s.category).toBe("food");
     expect(s.lines.map((l) => l.hs)).toEqual(["0401201101", "0804100000"]);
-    // the health certificate for both, and PAAF's for the dates
+    // the health certificate for both, and Rosselkhoznadzor's for the dates
     expect(types(s)).toEqual(expect.arrayContaining(["HEALTH", "PHYTO"]));
   });
 
@@ -168,26 +168,26 @@ describe("where the goods leave from is a place of UN/LOCODE's", () => {
 
 describe("an invoice's incoterm is one of Incoterms 2020's rules", () => {
   it("takes the rule and its place, and refuses a term that isn't a rule", async () => {
-    const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP Nuwaiseeb", codes: ["2009891100"], share: false }])).result as string;
+    const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP Pogranichny", codes: ["2009891100"], share: false }])).result as string;
     const inv = (await fileOf(id)).checklist.find((i) => i.type === "INV")!;
     const supplier = await supplierOf(id, "najd", "p-qahtani");
     const lines = [line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "2009891100", 4000, "kg", 7, 4000, 4900, 400, "SA")];
-    await expect(run(supplier, "submitDocument", [id, inv.key, pdf("inv-cf"), null, null, { number: "NFI-INV-26-4501", date: day(0), currency: "SAR", incoterm: "C&F Kuwait", lines }])).rejects.toMatchObject({ refused: "incoterm_rule" });
-    await run(supplier, "submitDocument", [id, inv.key, pdf("inv-dap"), null, null, { number: "NFI-INV-26-4502", date: day(0), currency: "SAR", incoterm: "DAP Nuwaiseeb", lines }]);
-    expect(Object.values((await dbState(pool)).docs).find((d) => d.number === "NFI-INV-26-4502")?.incoterm).toBe("DAP Nuwaiseeb");
+    await expect(run(supplier, "submitDocument", [id, inv.key, pdf("inv-cf"), null, null, { number: "NFI-INV-26-4501", date: day(0), currency: "SAR", incoterm: "C&F Russia", lines }])).rejects.toMatchObject({ refused: "incoterm_rule" });
+    await run(supplier, "submitDocument", [id, inv.key, pdf("inv-dap"), null, null, { number: "NFI-INV-26-4502", date: day(0), currency: "SAR", incoterm: "DAP Pogranichny", lines }]);
+    expect(Object.values((await dbState(pool)).docs).find((d) => d.number === "NFI-INV-26-4502")?.incoterm).toBe("DAP Pogranichny");
   });
 });
 
-describe("a measure from an agency's circular names codes of Kuwait's tariff", () => {
+describe("a measure from an agency's circular names codes of the EAEU tariff", () => {
   it("takes a code a line of the tariff falls under, and no other", async () => {
     const SILA = seat("admin", "sila", "p-mariam");
-    const m = { body: "pafn", ref: "PAFN-M-2026-090", issued: "2026-10-01T09:00:00+03:00", product: { en: "Processed cheese", ar: "جبن مطبوخ" }, countries: [], action: "test", hazard: { en: "Listeria", ar: "ليستيريا" } };
+    const m = { body: "rsn", ref: "RPN-M-2026-090", issued: "2026-10-01T09:00:00+03:00", product: { en: "Processed cheese", ar: "جبن مطبوخ" }, countries: [], action: "test", hazard: { en: "Listeria", ar: "ليستيريا" } };
     await expect(run(SILA, "publishBan", [{ ...m, hs: ["9999"] }])).rejects.toMatchObject({ refused: "hs_not_in_tariff" });
     await run(SILA, "publishBan", [{ ...m, hs: ["040630"] }]);
-    expect((await dbState(pool)).measures?.some((x) => x.ref === "PAFN-M-2026-090" && x.hs === "040630" && x.action === "test")).toBe(true);
+    expect((await dbState(pool)).measures?.some((x) => x.ref === "RPN-M-2026-090" && x.hs === "040630" && x.action === "test")).toBe(true);
   });
   it("comes onto Sila only from the circular: an agency's officer has no command to add one", async () => {
-    await expect(run(seat("agency", "pafn", "p-dana"), "addMeasure", [{ ref: "X", hs: "040630" }])).rejects.toBeTruthy();
+    await expect(run(seat("agency", "rsn", "p-dana"), "addMeasure", [{ ref: "X", hs: "040630" }])).rejects.toBeTruthy();
   });
 });
 

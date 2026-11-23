@@ -149,7 +149,7 @@ describe("the insurance against the credit (UCP 600 Art. 28)", () => {
 
   it("reads a company's name as a bank does: case, punctuation and legal form aside, nothing else", () => {
     const o = { name: { en: "Gulf Horizon Trading Company", ar: "شركة أفق الخليج التجارية" }, short: { en: "Gulf Horizon", ar: "أفق الخليج" } };
-    expect(["gulf horizon trading co. w.l.l.", "GULF HORIZON TRADING CO", "Gulf Horizon Trading Company K.S.C.C.", "Gulf Horizon"].map((x) => sameCompany(o, x))).toEqual([true, true, true, true]);
+    expect(["gulf horizon trading co. w.l.l.", "GULF HORIZON TRADING CO", "Gulf Horizon Trading Company LLC", "Gulf Horizon"].map((x) => sameCompany(o, x))).toEqual([true, true, true, true]);
     expect(["Gulf Horizon Logistics", "Horizon Trading", "", undefined].map((x) => sameCompany(o, x))).toEqual([false, false, false, false]);
   });
 

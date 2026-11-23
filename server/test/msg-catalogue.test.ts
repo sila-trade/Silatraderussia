@@ -18,7 +18,7 @@ const entries = Object.entries(MESSAGES as Record<string, MsgEntry>);
 const CHOICES: Partial<Record<MsgKind, RegExp>> = { org: /^(you|other)$/, doc: /^(f|m|other)$/, docType: /^(f|m|other)$/, list: /^(f|m|other)$/, date: /^(none|other)$/, code: /^(none|other)$/ };
 /** Latin words an Arabic sentence keeps as the trade writes them */
 // (and the codes the trade writes in Latin in Arabic too: an Incoterm, a SWIFT message type)
-const LATIN_IN_AR = /\b(eBL|UCP|URC|ISBP|eUCP|SWIFT|BIC|PDF|KUCAS|CITRA|MOH|PAFN|PAI|KGAC|HS|DCSA|ID|Incoterms|EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP|MT\d{3})\b/g;
+const LATIN_IN_AR = /\b(eBL|UCP|URC|ISBP|eUCP|SWIFT|BIC|PDF|EAEU|FCS|HS|DCSA|ID|Incoterms|EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP|MT\d{3})\b/g;
 /** the documents' names, which a message takes as a value (doc, docType) rather than typing */
 // ("other document" is the library's name for a document of no kind of its own, and plain English: "its other documents")
 const NAMES = [...new Set(Object.values(DOC).map((d) => d.name.en.toLowerCase()))].filter((n) => n.split(" ").length > 1 && n !== "other document");
@@ -133,7 +133,7 @@ describe("each kind of value reads one way", () => {
       coo: { id: "coo", type: "COO", number: "X-1" }, ce: { id: "ce", type: "AGENCY", number: "X-1" }, plain: { id: "plain", type: "COO" },
     },
   } as unknown as Pick<State, "orgs" | "people" | "docs">;
-  const s = { checklist: [{ type: "AGENCY", doc: "ce", label: { en: "CITRA type approval", ar: "اعتماد طراز من هيئة الاتصالات" } }] } as never;
+  const s = { checklist: [{ type: "AGENCY", doc: "ce", label: { en: "Roskomnadzor type approval", ar: "اعتماد طراز من هيئة الاتصالات" } }] } as never;
 
   it("a company is \"you\" to itself", () => {
     const m = msg("dates.new.body", { by: { org: "formosa" }, changes: { list: [{ msg: msg("dates.moved", { which: { key: "arrive" }, tense: { key: "past" }, to: { date: "2026-11-10T00:00:00Z", year: false }, from: { date: "2026-11-28T00:00:00Z", year: false } }) }], join: "bare" } });
@@ -153,7 +153,7 @@ describe("each kind of value reads one way", () => {
     const one = (doc: string) => msg("check.validity.one", { doc: { doc, numbered: true }, until: { date: "2027-12-31T00:00:00Z" } });
     const m = msg("check.validity.pass", { certs: { list: [{ msg: one("coo") }, { msg: one("ce") }], join: "bare" } });
     const out = renderBi(m, { st, s });
-    expect(out.en).toMatch(/^Certificate of origin X-1 valid to 31 Dec 2027, CITRA type approval X-1 valid to 31 Dec 2027$/);
+    expect(out.en).toMatch(/^Certificate of origin X-1 valid to 31 Dec 2027, Roskomnadzor type approval X-1 valid to 31 Dec 2027$/);
     expect(out.ar).toMatch(/^شهادة المنشأ X-1 سارية حتى 31 ديسمبر 2027، اعتماد طراز من هيئة الاتصالات X-1 ساري حتى 31 ديسمبر 2027$/);
   });
   it("a company as the one whose thing it is, and as an Arabic sentence's subject: the part it plays on the file, then its name", () => {

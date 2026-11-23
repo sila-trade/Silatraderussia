@@ -26,7 +26,7 @@ let t;
   await col.getByRole("button", { name: /^Open account/ }).click();
   await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "shuwaikh").catch(() => {});
+  await col.selectOption("#post", "spb").catch(() => {});
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Open the file/ }).click();
   if (await col.getByLabel("Review and sign").waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);

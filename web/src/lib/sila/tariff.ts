@@ -8,13 +8,13 @@ import { antiDumping } from "./regulation/antidumping";
 import type { Line, Shipment } from "./types";
 
 /**
- * Kuwait's integrated customs tariff, 12 digits on HS 2022 (the GCC Integrated Customs Tariff, in force since January
- * 2025): every line's duty, unit, and the agencies whose release it needs, by KGAC's own agency numbers, plus PAI's list
- * of goods under conformity with the ministerial decree; the WCO's names for the HS levels and the GCC tariff's whole
- * description of each line whose own words say little (scripts/tariff/build.py). The data file is
- * `public/data/kw-tariff.json`, loaded once in the browser. Until it is loaded,
+ * ТН ВЭД ЕАЭС, 10 digits on HS 2022, with the Common Customs Tariff's rates (EEC Council Decision No. 80 of 2021):
+ * every line's duty, unit, the bodies whose lists name its goods (law-ru.ts numbers them), its prohibition marks and the
+ * document of conformity the technical regulations ask for it, and the lines the EAEU's tariff preferences cover. Built
+ * from the EEC's published chapters by scripts/tariff/ru/build.sh. The data file is `public/data/ru-tariff.json`
+ * (HOME.tariff.file), loaded once in the browser. Until it is loaded,
  * a small core (the lines the files on Sila use, in `tariff-core.ts`) answers lookups, and checks treat other codes by
- * their format alone. The broker confirms the codes; MicroClear calculates the duty.
+ * their format alone. The broker confirms the codes; the customs system calculates the duty.
  */
 export type TariffData = {
   source: Record<string, string>;
@@ -26,11 +26,11 @@ export type TariffData = {
   subheadings: Record<string, string>;
   groups: Record<string, string>;
   decrees: string[];
-  /** the GCC Integrated Customs Tariff's whole description of a line whose own name says little ("Other"), [en, ar] */
+  /** the EAEU Integrated Customs Tariff's whole description of a line whose own name says little ("Other"), [en, ar] */
   names?: Record<string, [string, string]>;
-  /** lines of HS 2022 Kuwait's copy lacked, taken from the GCC tariff: the Kuwaiti line whose agencies and marks each carries */
+  /** lines of HS 2022 Russia's copy lacked, taken from the EAEU tariff: the Russian line whose agencies and marks each carries */
   added?: Record<string, string>;
-  /** lines Kuwait's law marks where KGAC's copy leaves them unmarked: the instruments behind the marks Sila added (law.ts) */
+  /** lines Russia's law marks where the FCS's copy leaves them unmarked: the instruments behind the marks Sila added (law.ts) */
   marked?: Record<string, string[]>;
   /** the lines the EAEU's tariff preferences cover (scripts/tariff/ru/preferences.py): "D" on the list for developing
    * countries, "L" on the one for the least developed, lower case where the list names the line's heading only in part ("из") */
@@ -39,18 +39,18 @@ export type TariffData = {
   lines: [code: string, en: string, ar: string, rate: number | null, unit: number, agencies: number[], prohibited: number[], note: string, decree: number][];
 };
 
-/** One line of Kuwait's tariff. `rate` is the duty in percent (null when the tariff gives a specific duty, in `note`). */
+/** One line of the ТН ВЭД. `rate` is the duty in percent (null when the tariff gives a specific duty, in `note`). */
 export type TnvedLine = {
   code: string; desc: Bi; heading: Bi; sub?: string; group?: string; rate: number | null; note: string; unit: Bi;
-  /** the GCC tariff's whole description, where the line's own name says little */
+  /** the EAEU tariff's whole description, where the line's own name says little */
   full?: Bi;
-  /** a line taken from the GCC tariff: the Kuwaiti line whose agencies and marks it carries until KGAC's own is read */
+  /** a line taken from the EAEU tariff: the Russian line whose agencies and marks it carries until the FCS's own is read */
   like?: string;
-  /** the instruments behind marks the law sets on the line and KGAC's copy lacks (an agency, a prohibition) */
+  /** the instruments behind marks the law sets on the line and the FCS's copy lacks (an agency, a prohibition) */
   law?: string[];
-  /** KGAC's numbers for the agencies whose release the line needs */
+  /** the FCS's numbers for the agencies whose release the line needs */
   agencies: number[]; prohibited: number[];
-  /** set when PAI lists the code under conformity (a KUCAS certificate): the ministerial decree, "" when not given */
+  /** set when Minpromtorg lists the code under conformity (a the technical regulations certificate): the ministerial decree, "" when not given */
   decree?: string;
   /** the EAEU's tariff preferences on the line, by the group of countries whose list covers it: "whole", or "part" where
    * the list names the line's heading only in part ("из", the goods' description decides) */
@@ -94,7 +94,7 @@ const tidy = (d: TariffData) => {
   for (const nm of Object.values(d.names ?? {})) if (typeof nm[1] === "string") nm[1] = arStops(nm[1]);
   // (and without the level dashes some lines open on, "ـ ـ ـ Other": the line's own words)
   for (const l of d.lines) { l[1] = unbalanced(l[1]).replace(/^[ـ\-–\s]+/, ""); l[2] = arStops(l[2].replace(/^[ـ\-–\s]+/, "")); }
-  // (a line KGAC's copy names in Arabic only: its English from the tariff's full name, in sentence case)
+  // (a line the FCS's copy names in Arabic only: its English from the tariff's full name, in sentence case)
   for (const l of d.lines) if (!l[1].trim() && d.names?.[l[0]]?.[0]) l[1] = sentenceCase(d.names[l[0]][0]);
   return d;
 };
@@ -152,7 +152,7 @@ const digits = (hs: string) => hs.replace(/\D/g, "");
 /** A code written the way the tariff prints it: ТН ВЭД ЕАЭС groups its digits 4, 2, 3 and 1 ("0804 10 000 0"). */
 export const dotted = (hs: string) => hs.replace(/\D/g, "").replace(/^(\d{4})(\d{2})?(\d{3})?(\d)?$/, (_, ...g) => g.slice(0, 4).filter(Boolean).join(" "));
 
-/** The exact 12-digit line, if the code is in Kuwait's tariff (or, before it loads, in the core). */
+/** The exact 12-digit line, if the code is in the ТН ВЭД (or, before it loads, in the core). */
 export function lineOf(hs: string): TnvedLine | undefined {
   const c = digits(hs);
   for (const src of full ? [full] : [core]) {
@@ -194,7 +194,7 @@ function linesUnderAny(prefixes: string[], limit: number): TnvedLine[] {
 }
 
 /**
- * What a heading (4 digits) or subheading (6 digits) of Kuwait's tariff is called; null when no line of the tariff
+ * What a heading (4 digits) or subheading (6 digits) of the ТН ВЭД is called; null when no line of the tariff
  * falls under it, undefined when the tariff isn't loaded yet.
  */
 export function codeName(prefix: string): Bi | null | undefined {
@@ -218,8 +218,7 @@ export function codeName(prefix: string): Bi | null | undefined {
 const COOKWARE = ["732393", "7615103000", "732391", "732392", "732394", "732399", "7615108009"];
 // an electric kettle is among the other electro-thermic appliances (8516.79); a stove-top one, a household article
 const KETTLE = ["8516797000", "732393", "7615108009"];
-// (terry towels, the common kind of bath and hand towel, are 6302.60; Kuwait's "ordinary towels and bath towels", 6302.91.20,
-// are the cotton ones of other weaves)
+// (terry towels, the common kind of bath and hand towel, are 6302 60; the cotton ones of other weaves are 6302 91)
 const TOWELS = ["630260", "6302910000", "63029"];
 // filing cabinets standing on the floor are office furniture (9403.10 of metal, 9403.30 of wood: the HS notes to 83.04 leave
 // them to 94.03); 8304.00 holds the desk-top ones
@@ -295,7 +294,7 @@ const TRADE_PHRASES: Record<string, string[]> = {
   "frying pan": COOKWARE, "cooking pot": COOKWARE, "cooking pan": COOKWARE, "pots and pans": COOKWARE, "non stick": COOKWARE,
   // a stove-top pressure cooker is a household article; an electric one, a cooker of 8516.60
   "pressure cooker": ["732393", "7615108009", "851660"],
-  // an air fryer cooks by hot air, as an oven (8516.60); Kuwait's tariff also has "other fryers" under 8516.79
+  // an air fryer cooks by hot air, as an oven (8516.60); the ТН ВЭД also has "other fryers" under 8516.79
   "air fryer": ["851660", "8516792000"], "electric kettle": ["8516797000"],
   "coffee maker": ["851671"], "coffee machine": ["851671"], "espresso machine": ["851671"],
   "electric iron": ["851640"], "steam iron": ["851640"], "clothes iron": ["851640"], "hair straightener": ["851632"],
@@ -305,7 +304,7 @@ const TRADE_PHRASES: Record<string, string[]> = {
   // a whole chicken is the bird not cut in pieces (0207.11 fresh or chilled, 0207.12 frozen)
   "whole chicken": ["020711", "020712"], "whole chickens": ["020711", "020712"], "frozen whole chicken": ["020712"], "whole frozen chicken": ["020712"],
   "bed sheet": ["6302"], "bed linen": ["6302"], "duvet cover": ["6302"],
-  // copy paper: uncoated, 40 to 150 g/m², in sheets of A4 and smaller (4802.56), and Kuwait's own line for paper for
+  // copy paper: uncoated, 40 to 150 g/m², in sheets of A4 and smaller (4802.56), and Russia's own line for paper for
   // copying machines (4810 19 000 1); "copy" alone reaches neither (manual run E6, F1)
   "copy paper": ["480256", "4810190001"], "photocopy paper": ["480256", "4810190001"], "photocopier paper": ["480256", "4810190001"],
   "printer paper": ["480256"], "a4 paper": ["480256", "4810190001"],
@@ -470,7 +469,7 @@ function hays(src: Source) {
   const lines = src.d.lines.map(([code, en, ar]) => {
     const h = src.d.headings[code.slice(0, 4)] ?? ["", ""];
     const own = new Set(tokens(`${en} ${ar}`));
-    // the subheading, group and the GCC tariff's whole description name the line's own kind ("Fungicides" over
+    // the subheading, group and the EAEU tariff's whole description name the line's own kind ("Fungicides" over
     // "Other"); the heading, its family
     const full = src.d.names?.[code] ?? ["", ""];
     const sub = new Set(tokens(`${src.d.subheadings[code.slice(0, 6)] ?? ""} ${src.d.groups[code.slice(0, 5)] ?? ""} ${full[0]} ${full[1]}`));
@@ -555,7 +554,7 @@ export function searchTariff(q: string, limit = 8): TnvedLine[] {
   return keep.slice(0, limit).map((x) => lineAt(full!, x.i));
 }
 
-/** The headings of a chapter (two digits) that have lines in Kuwait's tariff, with their names. */
+/** The headings of a chapter (two digits) that have lines in the ТН ВЭД, with their names. */
 export function headingsIn(chapter: string): { code: string; name: Bi; lines: number }[] {
   if (!full) return [];
   const count = new Map<string, number>();
@@ -592,13 +591,13 @@ const participial = (x: string) => /^(non-)?[a-z]{4,}ed(\s+(with|by|in|on)\s.*)?
   // goods it says nothing; a chemical's name, "Octanal", "Arsenic", stays a name)
   || /^(?!couscous)[a-z-]*(ous|ical|ial|ive|ary|eric|ionic|ific|matic|voltaic|anic)\.?$/i.test(x.trim());
 /**
- * The GCC tariff's whole description in English, written as its levels ("Coal, other than anthracite… - coal powder"):
+ * The EAEU tariff's whole description in English, written as its levels ("Coal, other than anthracite… - coal powder"):
  * the first level's first clause, then the line's own words. (lineName names a line by it where its own words say too
- * little. The Arabic is never built this way: officialAr gives the GCC tariff's own words whole.)
+ * little. The Arabic is never built this way: officialAr gives the EAEU tariff's own words whole.)
  */
 export function wholeDescription(x: string): string {
   const clip = (t: string, n: number) => (t.length > n ? `${t.slice(0, n).replace(/[\s,]+\S*$/, "")}…` : t);
-  // (and the GCC text's spelling slips: 7323.99's "artciles")
+  // (and the EAEU text's spelling slips: 7323.99's "artciles")
   const parts = x.replace(/\s&\s/g, " and ").replace(/\bartciles\b/g, "articles").replace(/[.]\s*$/, "").split(/\s+-\s+/).map((p) => p.trim()).filter(Boolean);
   // (without the brackets that only point at the lines beside it: "(excluding high speed and silicon-manganese steel)")
   const top = clip(parts[0].split(";")[0].replace(/\s*\((excluding|other than|except)\b[^)]*\)?/gi, "").replace(/[.;:,]\s*$/, "").trim(), parts.length > 1 ? 70 : 90);
@@ -611,7 +610,7 @@ const othersNamed = (x: string) => /^others?\s+(?!(of|in|for|with|than|not|wheth
 // a state and nothing else ("Frozen", "Fresh or chilled", "Dried, whether or not sliced"); "Frozen uncut fowls" names its goods
 const onlyState = (x: string) => /^(fresh|frozen|chilled|dried|crushed|ground|pressed|mixed|whole|dyed|bleached|unbleached|printed|plain|single|multiple|boneless)\b/i.test(x)
   && (x.toLowerCase().match(/[a-z]+/g) ?? []).every((w) => /ed$/.test(w) || /^(fresh|frozen|chilled|ground|whole|plain|single|multiple|uncut|cut|boneless|bone|or|and|nor|whether|not|neither|in|the|of|a|an|but|than)$/.test(w));
-// (a line the GCC copy writes in lower case names its goods all the same, "potassium silicate", "prepared or preserved
+// (a line the EAEU copy writes in lower case names its goods all the same, "potassium silicate", "prepared or preserved
 // liver of camels", "turnips": a fragment only where it opens on a bracket or a figure, or on a state with nothing named
 // after it, "unworked, in the form of sawn blocks"; never "Sodium silicates", the level above, for potassium silicate)
 const lowerFragment = (x: string) => /^[(\d]/.test(x) || /^[a-z][a-z-]*(?:ed|ous|ly)(?:,|$)/.test(x) || /^(?:un|non-)[a-z-]+(?:,|$)/.test(x);
@@ -640,17 +639,17 @@ function ownArNames(l: TnvedLine, own: string): boolean {
 }
 /**
  * A line's goods in Arabic as the government publishes them, word for word (the owner, 10 November: the Arabic comes
- * from the government's own tariff, so Sila never rewords, cuts, joins or respells it). The GCC tariff's whole
+ * from the government's own tariff, so Sila never rewords, cuts, joins or respells it). The EAEU tariff's whole
  * description of the line where Sila has one (it is kept for the lines whose own words say little, and names the goods
  * through their levels); else the line's own words where they say what the goods are; else its heading's words and
- * then its own, joined as the GCC tariff joins its levels (" - "). Only spaces run together and a closing full stop are
+ * then its own, joined as the EAEU tariff joins its levels (" - "). Only spaces run together and a closing full stop are
  * left out, and the level dashes a line opens on (tidy).
  */
 export function officialAr(l: TnvedLine): string {
   // (the published copy's comma slips are read away as the tariff loads: tidy, arStops)
   const clean = (x?: string) => (x ?? "").replace(/\s+/g, " ").trim().replace(/\s*\.$/, "");
   const own = clean(l.desc.ar), full = clean(l.full?.ar);
-  // (where the GCC copy's whole description says no more than "غيرها", the line's own and its heading's words)
+  // (where the EAEU copy's whole description says no more than "غيرها", the line's own and its heading's words)
   if (full && (!arQualifier(full) || /^(غيرها|غيره)\s+من\s+\S{2,}\s+\S{2,}/.test(full))) return full;
   if (own && ownArNames(l, own)) return own;
   const head = clean(l.heading.ar);
@@ -713,10 +712,10 @@ export function lineName(l: TnvedLine, underHeading = false, uncut = false): Bi 
   // (a name, without the full stop the tariff's description ends on)
   const d = noStop(l.desc.en.trim());
   let en = d;
-  // too few words of its own to say what the goods are ("Other", "Of steel", "coal powder"): the GCC tariff's whole
+  // too few words of its own to say what the goods are ("Other", "Of steel", "coal powder"): the EAEU tariff's whole
   // description, where it has one; a name with words of its own keeps them, read under its levels
   const thin = (x: string) => x.replace(/^others?\b[,:\s]*/i, "").split(/\s+/).filter((w) => w.replace(/\W/g, "").length > 2).length < 3;
-  // a line taken from the GCC tariff is named by its whole description already
+  // a line taken from the EAEU tariff is named by its whole description already
   if (l.like) en = whole(d);
   else if (vague(d) && thin(d) && l.full?.en && !thin(whole(l.full.en))) en = whole(l.full.en);
   else if (vague(d)) {
@@ -724,7 +723,7 @@ export function lineName(l: TnvedLine, underHeading = false, uncut = false): Bi 
     // starts "Other" too ("Other articles of aluminium"), the nearest with words of its own
     const levels = [l.sub, l.group, underHeading ? undefined : l.heading.en].filter((x): x is string => !!x).map(first).filter((c) => letters(c) !== letters(d));
     // (a level the WCO writes in lower case continues the one above it, "gross vehicle weight not exceeding 5 tonnes": a
-    // GCC line's lower case is a name, a level's never)
+    // EAEU line's lower case is a name, a level's never)
     // (where every level opens on "Other", the nearest that names goods after it: "Other bars and rods of iron…" for "Of
     // circular cross-section…", never that section alone)
     // (only where the line's own words name no goods after their "Other": "Other flags" are flags)
@@ -740,11 +739,11 @@ export function lineName(l: TnvedLine, underHeading = false, uncut = false): Bi 
   } else {
     // a cut or a part that doesn't say of what ("Frozen breasts", "Fillets"): the level above that does ("Of fowls of
     // the species Gallus domesticus") follows it
-    // (not a GCC line written in lower case, a whole name already: "Potassium silicate", never "… of sodium")
+    // (not an EAEU line written in lower case, a whole name already: "Potassium silicate", never "… of sodium")
     const of = [l.sub, l.group].find((x): x is string => !!x && /^of\s/i.test(x));
     if (of && !/^[a-z]/.test(d) && d.split(/\s+/).length <= 3 && !letters(d).includes(letters(of.slice(3)))) en = `${d} ${lower(first(of))}`;
   }
-  // (a name opens on a capital, "Potassium silicate" of the GCC copy's "potassium silicate"; "n-Heptene" as written)
+  // (a name opens on a capital, "Potassium silicate" of the EAEU copy's "potassium silicate"; "n-Heptene" as written)
   if (/^[a-z]{2}/.test(en)) en = `${en[0].toUpperCase()}${en.slice(1)}`;
   // the Arabic: the government's own words for the line, never reworded (officialAr)
   return { en, ar: officialAr(l) };
@@ -903,7 +902,7 @@ function nameOf(kw: TnvedLine[], whole = false): Bi {
     const a = l.desc.ar.trim().replace(/ـ/g, "").replace(/^من\s+(?=\S{3,})/, "");
     const said = sentence(short(n.en));
     // "Other" and "other than …" are about the lines beside it, not the goods: "Other dried dates other than pressed or
-    // fresh" is "Dried dates"; a state it may or may not be in goes too ("Ginger weither crushed or ground", the GCC
+    // fresh" is "Dried dates"; a state it may or may not be in goes too ("Ginger weither crushed or ground", the EAEU
     // copy's spelling), and so does the "of" of "Other of swivel seats with variable height adjustment", where a name
     // of its own follows
     // (nor the "of" left hanging where "other than" went: "Fertilised birds eggs", never "Fertilised birds eggs of")
@@ -988,15 +987,15 @@ function madeWhole(x: string): string {
   return before ? `${before}${out.endsWith("…") ? "…" : ""}` : out.replace(/[()]/g, "").trim();
 }
 
-/** PAI's conformity listing for a line, in words. */
+/** Minpromtorg's conformity listing for a line, in words. */
 export function conformityOf(l: TnvedLine): Bi | undefined {
   if (l.decree === undefined) return undefined;
   const d = /^[\d/ ,orو،]+$/.test(l.decree) && l.decree ? l.decree.replace(" or ", ", ") : "";
   // the decrees as the tariff lists them, joined with an Arabic comma; English takes its own
-  return d ? { en: `KUCAS conformity, decree ${d.replace(/\s*[،,]\s*/g, ", ")}`, ar: `مطابقة KUCAS، القرار ${d.replace(/\s*[،,]\s*/g, "، ")}`, ru: `Оценка соответствия, решение ${d.replace(/\s*[،,]\s*/g, ", ")}` } : { en: "KUCAS conformity", ar: "مطابقة KUCAS", ru: "Оценка соответствия" };
+  return d ? { en: `the technical regulations conformity, decree ${d.replace(/\s*[،,]\s*/g, ", ")}`, ar: `مطابقة the technical regulations، القرار ${d.replace(/\s*[،,]\s*/g, "، ")}`, ru: `Оценка соответствия, решение ${d.replace(/\s*[،,]\s*/g, ", ")}` } : { en: "the technical regulations conformity", ar: "مطابقة the technical regulations", ru: "Оценка соответствия" };
 }
 
-/** An agency named in a sentence: "the Ministry of Health", "Kuwait Petroleum Corporation", "another government agency". */
+/** An agency named in a sentence: "the Ministry of Health", "Russia Petroleum Corporation", "another government agency". */
 export function agencyRef(id: number): Bi {
   const n = agencyName(id);
   const en = /^another\b/i.test(n.en) ? "another government agency" : `the ${n.en}`;
@@ -1012,19 +1011,19 @@ function agencyShort(id: number): Bi {
 }
 
 /**
- * The approvals a file's goods need, by the agencies Kuwait's tariff names for their lines, each once; undefined while
+ * The approvals a file's goods need, by the agencies the ТН ВЭД names for their lines, each once; undefined while
  * the tariff isn't loaded or a code isn't in it.
  */
 export function approvalsOf(codes: string[]): Bi[] | undefined {
   const kw = tariffLines(codes.map((hs) => ({ hs })));
   if (!kw) return undefined;
-  // each authority once: its departments the lines name follow it in one mention ("Public Authority for Agriculture
-  // Affairs and Fish Resources (PAAF), Animal Health Department and Plant Resources Sector"), never the authority twice
+  // each authority once: its departments the lines name follow it in one mention ("Rosselkhoznadzor, veterinary
+  // control and plant quarantine control"), never the authority twice
   const groups = new Map<string, { head: Bi; parts: Bi[] }>();
   for (const id of [...new Set(kw.flatMap((l) => l.agencies))]) {
     const body = BODY_BY_CODE[id];
     const auth = body && body !== "other" ? authorityOf(body) : undefined;
-    if (body && auth && auth !== body && auth !== "pai" && BODY[auth as BodyId]) {
+    if (body && auth && auth !== body && BODY[auth as BodyId]) {
       const g = groups.get(auth) ?? { head: bodyName(auth as BodyId), parts: [] };
       g.head = bodyName(auth as BodyId);
       const full = bodyName(body);
@@ -1049,7 +1048,7 @@ export function agencyNames(ids: number[]): Bi[] {
   return names.filter((x, i) => names.findIndex((y) => y.en === x.en) === i);
 }
 
-/** An agency by KGAC's number, in both languages. */
+/** An agency by the FCS's number, in both languages. */
 export function agencyName(id: number): Bi {
   // named in full, initials in brackets (the corpus's registry of bodies); Arabic as the tariff names it
   const body = BODY_BY_CODE[id];
@@ -1058,8 +1057,8 @@ export function agencyName(id: number): Bi {
   return a ? { en: a[0] || a[1], ar: a[1] || a[0] } : { en: `Agency ${id}`, ar: `جهة ${id}`, ru: `Орган ${id}` };
 }
 
-/** Who bars a line: the instruments behind a prohibition the law sets and KGAC's copy lacks (Ministerial Decree
- * 26/1995 on asbestos), else the agencies KGAC's own mark names. Empty for a line nothing bars. */
+/** Who bars a line: the instruments behind a prohibition the law sets and the FCS's copy lacks (Ministerial Decree
+ * 26/1995 on asbestos), else the agencies the FCS's own mark names. Empty for a line nothing bars. */
 export const barredBy = (l: Pick<TnvedLine, "prohibited" | "law">): Bi[] =>
   !l.prohibited.length ? [] : l.law?.length ? l.law.map((id) => INSTRUMENT[id]?.short ?? { en: id, ar: id }) : agencyNames(l.prohibited);
 
@@ -1072,19 +1071,19 @@ export const barredBy = (l: Pick<TnvedLine, "prohibited" | "law">): Bi[] =>
 export const FX_CBR = "Bank of Russia";
 const DEMO_RATES: Record<string, number> = { USD: 80, EUR: 92, GBP: 105, CNY: 11, AED: 21.8, SAR: 21.3, INR: 0.95, TRY: 2 };
 // units of the home currency per unit of each other (HOME.currency): itself at 1
-let KWD: Record<string, number> = { [HOME.currency.code]: 1 };
+let RATES: Record<string, number> = { [HOME.currency.code]: 1 };
 let fxAsOf: { date: string; source: string } | undefined;
 export function setRates(rub: Record<string, number>, asOf?: { date: string; source: string }) {
   // to six significant figures: the rate the declaration sheet shows is the one it converts with
-  KWD = { ...KWD, ...Object.fromEntries(Object.entries(rub).filter(([c, r]) => /^[A-Z]{3}$/.test(c) && Number.isFinite(r) && r > 0).map(([c, r]) => [c, +r.toPrecision(6)])), [HOME.currency.code]: 1 };
+  RATES = { ...RATES, ...Object.fromEntries(Object.entries(rub).filter(([c, r]) => /^[A-Z]{3}$/.test(c) && Number.isFinite(r) && r > 0).map(([c, r]) => [c, +r.toPrecision(6)])), [HOME.currency.code]: 1 };
   fxAsOf = asOf;
 }
-const table = () => (fxAsOf || !fabricating() ? KWD : { ...DEMO_RATES, ...KWD });
+const table = () => (fxAsOf || !fabricating() ? RATES : { ...DEMO_RATES, ...RATES });
 /** The day and source of the rates in use; none while there is no table (the demo's round figures aside). */
 export const ratesAsOf = () => fxAsOf;
 /** Whether there is a rate for a currency: nothing is estimated or compared at a guessed one. */
 export const hasRate = (currency?: string) => !!currency && table()[currency.trim().toUpperCase()] !== undefined;
-/** An amount in dinars; NaN in a currency without a rate. */
+/** An amount in roubles; NaN in a currency without a rate. */
 export const toRub = (amount: number, currency: string) => amount * (table()[currency?.trim().toUpperCase()] ?? NaN);
 // (the currencies Russia's imports are invoiced in, the most used first: the yuan, then the dollar and the euro)
 const USUAL = ["CNY", "USD", "EUR", HOME.currency.code, "AED", "INR", "TRY", "KZT", "BYN", "GBP", "JPY"];
@@ -1093,8 +1092,8 @@ const USUAL = ["CNY", "USD", "EUR", HOME.currency.code, "AED", "INR", "TRY", "KZ
 export const currencies = () => { const all = Object.keys(table()); return [...new Set([...USUAL, ...all.filter((c) => !USUAL.includes(c)).sort()])]; };
 
 /**
- * One goods line against Kuwait's tariff: the line, its rate here, the agencies it needs, and the duty on its value.
- * `exempt`: a plant's input under PAI's industrial exemption for the shipment (GCC Unified Industrial Regulation Art. 17(1)).
+ * One goods line against the ТН ВЭД: the line, its rate here, the agencies it needs, and the duty on its value.
+ * `exempt`: a plant's input under the VAT exemption for process equipment for the shipment (НК РФ ст. 150 п. 7).
  */
 /**
  * Lines whose tariff rate customs has postponed, with the instrument that did. None under the ЕТТ ЕАЭС: a rate the
@@ -1136,7 +1135,7 @@ export type Who = { names: string[]; day: string };
  * The duty on all the lines, as an estimate on the invoice value, in the invoice's currency (`s.currency`: pass the
  * invoice's own when the lines are its). Without a rate for the currency there is no estimate (`rated` false).
  * `uplift`: what the freight and insurance the price leaves out add to it (value.ts), spread over the lines by value.
- * `exempt`: the codes PAI's industrial exemption for the shipment covers.
+ * `exempt`: the codes the VAT exemption for process equipment for the shipment covers.
  * `who`: who made or sold the goods, and the day, for an anti-dumping duty in force (without it, none is added); each
  * line's own where the file's suppliers differ (filing.ts makers).
  */
@@ -1146,7 +1145,7 @@ export function dutyEstimate(lines: Line[], s: Pick<Shipment, "currency">, uplif
 }
 
 /**
- * MicroClear's duty against Sila's estimate: far apart usually means a wrong code, a missed exemption or a value
+ * the customs system's duty against Sila's estimate: far apart usually means a wrong code, a missed exemption or a value
  * that doesn't match the invoice. Returns the difference as a share of the estimate when it is worth a look.
  */
 export function dutyGap(actual: number, estimate: number) {

@@ -30,7 +30,7 @@ const asked = (incoterm?: string) => {
   const id = open(incoterm);
   FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-1", currency: "USD", total: 30000 });
   const pf = item(id, "PROFORMA")!.doc!;
-  COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [pf], [item(id, "LC")!.key]);
+  COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [pf], [item(id, "LC")!.key]);
   const bank = file(id).bank!;
   const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
   return { id, bank, desk };
@@ -40,7 +40,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true }); st = seed(AT); });
 
 describe("goods that need an import permit before they ship, under a credit", () => {
-  // live turkeys: PAAF's import permit, applied for with the proforma; the bank opens the credit against it
+  // live turkeys: Rosselkhoznadzor's import permit, applied for with the proforma; the bank opens the credit against it
   const turkeys = () => take(COMMANDS.createShipment(st, imp, {
     mode: "sea", country: "SA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Dammam",
     codes: ["0105120000"], share: true, broker: "mirqab", payment: "lc", billKind: "swb",
@@ -71,7 +71,7 @@ describe("goods that need an import permit before they ship, under a credit", ()
   it("the permit goes to the supplier: its country's certificate is issued to the permit's conditions", () => {
     const id = turkeys();
     expect(usersOf(st, file(id), "IMPPERMIT")).toContain("ningbo");
-    FORM.submitDocument(st, imp, id, item(id, "IMPPERMIT")!.key, pdf("paaf"), "member", undefined, { number: "PAAF-AH-26-2" });
+    FORM.submitDocument(st, imp, id, item(id, "IMPPERMIT")!.key, pdf("rsn"), "member", undefined, { number: "RSN-AH-26-2" });
     const permit = item(id, "IMPPERMIT")!.doc!;
     expect(seesDoc(st, file(id), "ningbo", permit) || toRelease(st, file(id)).some((r) => r.doc === permit && r.to.includes("ningbo"))).toBe(true);
   });
@@ -80,15 +80,15 @@ describe("goods that need an import permit before they ship, under a credit", ()
     const id = turkeys();
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-1", currency: "USD", total: 30000 });
     const pf = item(id, "PROFORMA")!.doc!;
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [pf], [item(id, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [pf], [item(id, "LC")!.key]);
     expect(file(id).wentAhead?.some((w) => w.step === "bank:permit" && w.open.some((o) => o.code === "no_permit"))).toBe(true);
     // another file: the permit first, then the credit
     const id2 = turkeys();
     FORM.submitDocument(st, supplier, id2, item(id2, "PROFORMA")!.key, pdf("pf2"), "link", undefined, { number: "PI-2", currency: "USD", total: 30000 });
-    FORM.submitDocument(st, imp, id2, item(id2, "IMPPERMIT")!.key, pdf("paaf"), "member", undefined, { number: "PAAF-AH-26-1" });
+    FORM.submitDocument(st, imp, id2, item(id2, "IMPPERMIT")!.key, pdf("rsn"), "member", undefined, { number: "RSN-AH-26-1" });
     const permitDoc = item(id2, "IMPPERMIT")!.doc!;
     expect(permitDoc).toBeTruthy();
-    COMMANDS.shareWithBank(st, imp, id2, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [item(id2, "PROFORMA")!.doc!], [item(id2, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id2, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id2, "PROFORMA")!.doc!], [item(id2, "LC")!.key]);
     expect(file(id2).wentAhead?.some((w) => w.step === "bank:permit")).toBeFalsy();
     expect(seesDoc(st, file(id2), file(id2).bank!, permitDoc)).toBe(true);
   });
@@ -136,7 +136,7 @@ describe("the request for a credit", () => {
       codes: ["1003900000"], share: true, broker: "mirqab", payment: "lc", billKind: "paper", bulk: true,
     } as never) as string);
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-B", currency: "USD", total: 684000, incoterm: "FOB Kandla" });
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
     const calls = creditDetails(st, file(id)).find((r) => r.k.en === "Documents to call for")?.v.en ?? "";
     expect(calls).not.toMatch(/packages|shipping marks|freight collect/);
     expect(calls).toMatch(/Commercial invoice stating each line's origin; weight certificate; charter party bill of lading to the order of Sila Test Bank, marked freight payable as per charter party, notify Gorizont Trade$/);
@@ -184,7 +184,7 @@ describe("the credit's payment and insurance", () => {
   });
 
   it("under CIF the seller insures: the credit calls for its insurance certificate, not the applicant's cover", () => {
-    const { id: cif } = asked("CIF Shuwaikh");
+    const { id: cif } = asked("CIF Saint Petersburg");
     const rows = creditDetails(st, file(cif));
     expect(rows.some((r) => r.k.en === "Insurance")).toBe(false);
     expect(rows.find((r) => r.k.en === "Documents to call for")!.v.en).toMatch(/insurance certificate for at least 110% of the CIF value/);

@@ -22,12 +22,12 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.getByRole("button", { name: /Cerámica Levante/ }).click(); await p.waitForTimeout(300);
     t = await need();
     ok(/Basic documents/.test(t) && /Made in Spain Certificate of origin/.test(t) && /Transport documents Added when you choose how the goods travel/.test(t) && !/By sea/.test(t) && /For these goods Added when you pick the goods/.test(t), `${tag} Spain: every import, made in Spain (certificate of origin), transport and goods to come`);
-    ok(/Certificate of origin: certified by the chamber of commerce and legalised by the Kuwaiti embassy/.test(await p.locator("main").innerText()), `${tag} the origin note: legalised by the Kuwaiti embassy`);
+    ok(/Certificate of origin: certified by the chamber of commerce and legalised by the Russian embassy/.test(await p.locator("main").innerText()), `${tag} the origin note: legalised by the Russian embassy`);
     if (vpn === "desk") await p.screenshot({ path: `${OUT}/1-spain.png`, fullPage: true });
-    // goods made somewhere else: a GCC state, an Arab state
+    // goods made somewhere else: a EAEU state, an Arab state
     await p.locator("#origin").selectOption("SA"); await p.waitForTimeout(300); t = await need();
-    ok(/Made in Saudi Arabia GCC certificate of origin/.test(t) && !/Certificate of origin legalised/.test(t), `${tag} Saudi origin: GCC certificate of origin`);
-    ok(/GCC certificate of origin: national product of a GCC state, for duty-free entry/.test(await p.locator("main").innerText()), `${tag} the origin note: GCC duty-free`);
+    ok(/Made in Saudi Arabia CT-1 certificate of origin/.test(t) && !/Certificate of origin legalised/.test(t), `${tag} Saudi origin: CT-1 certificate of origin`);
+    ok(/CT-1 certificate of origin: national product of a EAEU state, for duty-free entry/.test(await p.locator("main").innerText()), `${tag} the origin note: EAEU duty-free`);
     await p.locator("#origin").selectOption("EG"); await p.waitForTimeout(300); t = await need();
     ok(/Made in Egypt Arab certificate of origin \(GAFTA\)/.test(t), `${tag} Egyptian origin: Arab certificate of origin (GAFTA)`);
     await p.locator("#origin").selectOption("ES"); await p.waitForTimeout(200);
@@ -37,12 +37,12 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.getByRole("button", { name: /Cerámica Levante/ }).click();
     await p.getByRole("button", { name: /^Continue/ }).click(); await p.waitForTimeout(400);
     // the goods decide the approvals
-    // passenger car tyres, from Kuwait's tariff
+    // passenger car tyres, from the EAEU tariff
     const swap = async (from, to) => { if (from) await p.getByRole("button", { name: `Remove ${dotted(from)}` }).click(); await pickGoods(p, [to]); await p.waitForTimeout(300); return need(); };
     t = await swap(null, "401110100000");
-    ok(/For these goods .*Technical inspection report \(KUCAS\) Good to add, not required/.test(t) && !/Certificate of conformity/.test(t), `${tag} tyres: the KUCAS inspection report, good to add and not required (PAI's certificate follows in its own system)`);
+    ok(/For these goods .*Technical inspection report \(EAEU conformity\) Good to add, not required/.test(t) && !/Certificate of conformity/.test(t), `${tag} tyres: the EAEU conformity inspection report, good to add and not required (Minpromtorg's certificate follows in its own system)`);
     t = await swap("401110100000", "040120910000");
-    ok(/For these goods Health certificate/.test(t) && !/Food release|Technical inspection report/.test(t), `${tag} long life milk: the health certificate instead (PAFN's release follows in its own system)`);
+    ok(/For these goods Health certificate/.test(t) && !/Food release|Technical inspection report/.test(t), `${tag} long life milk: the health certificate instead (Rospotrebnadzor's release follows in its own system)`);
     t = await swap("040120910000", DESKS);
     ok(/For these goods Nothing more for these goods\. Transport documents/.test(t), `${tag} desks: no approval`);
     await swap(DESKS, "401110100000");
@@ -63,7 +63,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     // paid by letter of credit: the credit joins the checklist, the importer's
     await p.getByRole("button", { name: /Letter of credit/ }).click(); await p.waitForTimeout(300); t = await need();
     ok(/Letter of credit Proforma invoice Before shipping · .*Cerámica Levante Letter of credit Before shipping · You/.test(t), `${tag} letter of credit: the supplier's pro-forma first, then the credit, owed by the importer`);
-    ok(/Cerámica Levante books and pays the transport to Kuwait and insures the goods/.test(await main()) && /banks examine the supplier's documents/.test(await main()), `${tag} what CIF and a credit mean for the file`);
+    ok(/Cerámica Levante books and pays the transport to Russia and insures the goods/.test(await main()) && /banks examine the supplier's documents/.test(await main()), `${tag} what CIF and a credit mean for the file`);
     await p.getByRole("button", { name: /^Open account/ }).click(); await p.waitForTimeout(300); t = await need();
     // on open account too the deal comes first: the supplier's proforma, then its shipping documents (TRADE-FLOWS S3)
     ok(!/Letter of credit Before shipping/.test(t) && /Open account Proforma invoice/.test(t) && /proforma invoice comes first, then its shipping documents\. No bank handles the documents/.test(await main()), `${tag} pay later: the proforma first, no credit, no bank`);
@@ -97,7 +97,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   await p.getByRole("button", { name: /^Continue/ }).click(); await p.waitForTimeout(300);
   // the transport: the port it arrives at; no dates and no port of loading yet (not booked)
   ok(await p.getByRole("button", { name: /^Continue/ }).isDisabled(), "transport: the arrival port still to choose");
-  await p.locator("#post").selectOption("shuwaikh");
+  await p.locator("#post").selectOption("spb");
   ok(!(await p.getByRole("button", { name: /^Continue/ }).isDisabled()), "transport: no dates and no port of loading needed");
   ok(await p.locator("#forwarder").count() === 0, "CFR: the supplier books the transport, so the importer isn't asked for a forwarder (the supplier names its own from its link)");
   await p.getByRole("button", { name: /^Continue/ }).click(); await p.waitForTimeout(300);

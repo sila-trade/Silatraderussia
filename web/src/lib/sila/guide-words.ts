@@ -33,7 +33,7 @@ export function arrivedWords(st: Parameters<typeof originalsLine>[0], s: Shipmen
 /** The declaration step to the broker, with documents in the importer hasn't sent it yet. */
 export const brokerWaitsWords = (st: Pick<State, "orgs">, s: Shipment): Bi => { const n = short(st, s.importer, b("the importer", "المستورد", "импортер")); return renderBi(msg("guide.brokerWaitsWords.1", { n: { text: n } })); };
 
-/** The shipment's exemption from duty, under the body's decision and its reference; and PAI's industrial exemption the
+/** The shipment's exemption from duty, under the body's decision and its reference; and the VAT exemption for process equipment the
  * importer's certificate covers, to record. */
 export function dutyExemptWords(s: Shipment): Bi | undefined {
   const ex = s.dutyExempt;

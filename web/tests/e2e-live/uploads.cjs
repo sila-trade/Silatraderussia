@@ -12,7 +12,7 @@ const STACK = path.resolve(__dirname, "../../../infra/stack");
   if (!reset.ok) throw new Error(`reset ${reset.status}`);
   const browser = await chromium.launch();
   const c = await browser.newContext({ ignoreHTTPSErrors: true }), p = await c.newPage();
-  await p.goto(`${B}/login/`); await keycloak(p, "fatima@gulfhorizon.com.kw", PW);
+  await p.goto(`${B}/login/`); await keycloak(p, "fatima@gulfhorizon.ru", PW);
   await p.waitForURL(/\/trade\/$/, { timeout: 30000 });
   const csrf = (await (await p.request.get(`${B}/api/auth/me`)).json()).csrf;
   const upload = async (file) => {

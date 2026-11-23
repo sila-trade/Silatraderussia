@@ -9,7 +9,7 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // A file is finished on Sila once the licensed broker approves its declaration: it is declared and goes to the archive,
-// kept as it is. The broker files it in MicroClear from the declaration sheet; what follows (customs' check, the duty,
+// kept as it is. The broker files it in the customs system from the declaration sheet; what follows (customs' check, the duty,
 // the release, the port) is in the systems that own it. Nothing more is added to the file; the documents stay to read,
 // and its parties can still message about it.
 

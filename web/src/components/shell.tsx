@@ -450,7 +450,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
 }
 
 /**
- * A Kuwaiti importer or a brokerage Sila hasn't verified yet: what happens, and what it can do meanwhile (its papers,
+ * A Russian importer or a brokerage Sila hasn't verified yet: what happens, and what it can do meanwhile (its papers,
  * its team). Turned down: the reviewer's note, and how to reach Sila.
  */
 function BeingVerified({ me }: { me: Me }) {

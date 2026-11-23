@@ -10,7 +10,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const join = (xs: Bi[], en: string, ar: string): Bi => b(xs.map((x) => x.en).join(en), xs.map((x) => x.ar).join(ar), xs.map((x) => x.ru ?? x.en).join(en));
 const MODE: Record<string, Bi> = { sea: b("sea", "البحر", "море"), air: b("air", "الجو", "воздух"), land: b("land", "البر", "суша") };
 
-/** The agencies a list of KGAC numbers names, by their short names. */
+/** The agencies a list of the FCS numbers names, by their short names. */
 const agencies = (ns: number[]): Bi => join([...new Map(ns.map((n) => { const id = BODY_BY_CODE[n]; return [id ?? `${n}`, id ? bodyShort(id) : fragment(msg("regulation.agencies.1", { n: { code: `${n}` } }))] as const; })).values()], ", ", "، ");
 const codes = (hs: readonly string[]): Bi => b(`codes ${listIn(hs.slice(0, 6), "en", { and: false })}${hs.length > 6 ? "…" : ""}`, `الرموز ${listIn(hs.slice(0, 6), "ar", { and: false })}${hs.length > 6 ? "…" : ""}`, `коды ${listIn(hs.slice(0, 6), "ru", { and: false })}${hs.length > 6 ? "…" : ""}`);
 

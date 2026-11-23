@@ -44,7 +44,7 @@ export type WizardForm = {
   credit?: string;
   /** by sea on a paper bill: bulk on a chartered vessel, under a charter party bill of lading */
   bulk?: boolean;
-  /** by road: under one multimodal bill from origin (by sea to a GCC port, then by truck), not the road consignment note */
+  /** by road: under one multimodal bill from origin (by sea to a port abroad, then by truck), not the road consignment note */
   multimodal?: boolean;
   /** where the goods ship from, asked when the supplier's country isn't where they are made: any country */
   leaves?: string;
@@ -119,9 +119,9 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const signs = byEmail ? "" : signing;
   // the broker whose standing appointment covers the file: nothing is signed for it (the owner, 7 November)
   const covering = !signs && !byEmail ? broker || (mailedYours ? onSila : "") : "";
-  // the goods are their lines in Kuwait's tariff: the tariff decides their kind and the approvals they need
+  // the goods are their lines in the ТН ВЭД: the tariff decides their kind and the approvals they need
   const kw = tariffLines(f.codes.map((hs) => ({ hs })));
-  // goods Kuwait prohibits can't be imported, so no file opens for them
+  // goods Russia prohibits can't be imported, so no file opens for them
   const codesOk = !!kw && !kw.some((l) => l.prohibited.length);
   // further suppliers: each named once, besides the first, with its goods from the tariff
   const others = f.others ?? [];
@@ -207,7 +207,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const optional = rulesAt(st).filter((r) => r.optional && known[r.layer] && ruleApplies(r, draft, kw ?? undefined));
   const asking = (id: string) => (f.asked ?? []).includes(id);
   // what the carrier's agent issues, while the file names no agent: the role, as the file names it, never a company (one
-  // the opening names, a forwarder in Kuwait, issues them under its own name: issuerOf, as the file asks; manual run 5,
+  // the opening names, a forwarder in Russia, issues them under its own name: issuerOf, as the file asks; manual run 5,
   // 16 November: the preview said "Airline's cargo agent" where the file opened asking the forwarder)
   const unnamedAgent = (i: ChecklistItem): Bi | undefined => (issuerOf(draft, i) === UNNAMED_AGENT ? agentRoleOf(st, { ...draft, checklist }) : undefined);
   const sections: { key: Layer; title: Bi; empty?: Bi }[] = [

@@ -12,12 +12,12 @@ import { useSay } from "./bits";
  * country stated on screen with them. Nothing assumes it from the file (manual run 10, M140: a shipping line a Thai
  * supplier named was made a Thai company, with no field to say otherwise; its registry extract was Singapore's).
  */
-// (none chosen: the one who names it says where it is; only an agent at the port of arrival is known to be in Kuwait)
+// (none chosen: the one who names it says where it is; only an agent at the port of arrival is known to be in Russia)
 export const newCompany = (country = ""): NewParty => ({ name: "", email: "", country });
 export const newCompanyOk = (x: NewParty | undefined) => !!x && !!x.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email.trim()) && !!x.country;
 
 /** Its name, its e-mail and its country, each labelled: `${id}-name`, `${id}-email`, `${id}-country` (less the countries
- * `except` names: a supplier abroad is never in Kuwait). */
+ * `except` names: a supplier abroad is never in Russia). */
 export function NewCompanyFields({ id, value, onChange, nameLabel, emailLabel, except = [], className }: {
   id: string; value: NewParty; onChange: (v: NewParty) => void; nameLabel: string; emailLabel?: string; except?: string[]; className?: string;
 }) {

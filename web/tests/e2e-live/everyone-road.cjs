@@ -1,5 +1,5 @@
-// Every kind of party, one import by road from a GCC country, from an empty database: steel office furniture from
-// Saudi Arabia by truck through the Nuwaiseeb border, paid in advance. The supplier's GCC certificate of origin makes
+// Every kind of party, one import by road from a EAEU country, from an empty database: steel office furniture from
+// Saudi Arabia by truck through the Pogranichny border, paid in advance. The supplier's CT-1 certificate of origin makes
 // it duty-free; the forwarder sends the CMR consignment note; the licensed broker approves the declaration, Sila's last
 // step, and customs at the border sees it. BASE=http://localhost:8080 node tests/e2e-live/everyone-road.cjs
 const { start, acceptOrder } = require("./lib.cjs");
@@ -14,7 +14,7 @@ let t;
   await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Al-Jazeera Steel Furniture Factory"); await col.fill("#new-email", "sales@jazeerasteel.example"); await col.selectOption("#new-country", "SA");
-  // a GCC supplier's country isn't assumed to be the origin (that origin is a duty-free claim): the importer states it
+  // a EAEU supplier's country isn't assumed to be the origin (that origin is a duty-free claim): the importer states it
   await col.selectOption("#origin", "SA");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await t.pickGoods(col, ["940310100000"]); // metal office desks
@@ -24,7 +24,7 @@ let t;
   await col.getByRole("button", { name: /^Advance payment/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   // by road the importer names the border post the trucks cross at
-  await col.selectOption("#post", "nuwaiseeb");
+  await col.selectOption("#post", "pogranichny");
   await col.selectOption("#forwarder", "__new");
   await col.fill("#fwd-name", "Dammam Overland Transport"); await col.fill("#fwd-email", "ops@dammamoverland.example"); await col.selectOption("#fwd-country", "SA");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
@@ -39,12 +39,12 @@ let t;
   const opened = await until(col, (st) => st.shipments.some((x) => x.id === fileId) && st.requests.filter((r) => r.shipment === fileId).length >= 2);
   const s0 = opened.shipments.find((x) => x.id === fileId);
   ok(s0?.mode === "land" && s0?.payment === "advance", `the colleague opens the file (${fileId}): by road from Saudi Arabia, paid in advance (${s0?.mode}, ${s0?.post})`);
-  ok(s0.post === "nuwaiseeb" && s0.checklist.some((i) => i.type === "CMR") && !s0.checklist.some((i) => i.type === "PRE"), "by road: the Nuwaiseeb border post and a CMR consignment note (the broker's pre-clearance is made in MicroClear)");
+  ok(s0.post === "pogranichny" && s0.checklist.some((i) => i.type === "CMR") && !s0.checklist.some((i) => i.type === "PRE"), "by road: the Pogranichny border post and a CMR consignment note (the broker's pre-clearance is made in the customs system)");
   const orgNamed = (n) => Object.values(opened.orgs).find((o) => o.name.en.startsWith(n));
   const sup = orgNamed("Al-Jazeera Steel"), fwd = orgNamed("Dammam Overland");
   const tok = (org) => opened.requests.find((r) => r.shipment === fileId && r.to === org?.id)?.token;
 
-  // a duty-free GCC origin rests on the certificate of origin its chamber vouches for: the supplier, the producer, isn't
+  // a duty-free CIS free-trade origin rests on the certificate of origin its chamber vouches for: the supplier, the producer, isn't
   // asked to verify its company for it (only an eBL passing through it would)
   const sp = await page("supplier"); sp.link = tok(sup);
   await sp.goto(`${B}/request/?t=${tok(sup)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
@@ -70,7 +70,7 @@ let t;
   // the forwarder is asked now too, on its own link
   const fwdTok = paid.requests.find((r) => r.shipment === fileId && r.to === fwd?.id && r.state === "open")?.token ?? tok(fwd);
 
-  // the supplier's documents: a GCC certificate of origin makes the goods duty-free
+  // the supplier's documents: a CT-1 certificate of origin makes the goods duty-free
   const docOnLink = async (who, token, signer, name, fill) => {
     if (!(await openOnLink(who, token, name))) return ok(false, `the link has no ${name.toLowerCase()} to upload: ${(await who.locator("main li").allInnerTexts()).map((x) => x.replace(/\s+/g, " ").slice(0, 80)).join(" | ")}`);
     await fill();
@@ -95,9 +95,9 @@ let t;
     await sp.fill("#l0-packages", "60"); await sp.fill("#l0-netKg", "3300"); await sp.fill("#l0-grossKg", "3720");
   });
   await docOnLink(sp, tok(sup), "Faisal Al-Qahtani", "Certificate of origin", async () => {
-    await sp.fill("#e-number", "SCC-GCC-26-118870");
+    await sp.fill("#e-number", "SCC-EAEU-26-118870");
     if (await sp.locator("#e-issuingBody").count()) await sp.fill("#e-issuingBody", "Asharqia Chamber");
-    await sp.selectOption("#e-form", "gcc"); await sp.selectOption("#e-issuedIn", "SA");
+    await sp.selectOption("#e-form", "general"); await sp.selectOption("#e-issuedIn", "SA");
     await sp.fill("#l0-desc", "Steel office desks, 160 x 80 cm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940310"); await sp.selectOption("#l0-origin", "SA");
     { const producer = sp.getByText("as the producer", { exact: false }); if (await producer.count()) await producer.first().click(); }
   });
@@ -114,9 +114,9 @@ let t;
   });
   // each invoice's own certificate of origin, from the producer's chamber
   await docOnLink(sp, tok(sup), "Faisal Al-Qahtani", "certificate of origin 2", async () => {
-    await sp.fill("#e-number", "SCC-GCC-26-118871");
+    await sp.fill("#e-number", "SCC-EAEU-26-118871");
     if (await sp.locator("#e-issuingBody").count()) await sp.fill("#e-issuingBody", "Asharqia Chamber");
-    await sp.selectOption("#e-form", "gcc"); await sp.selectOption("#e-issuedIn", "SA");
+    await sp.selectOption("#e-form", "general"); await sp.selectOption("#e-issuedIn", "SA");
     await sp.fill("#l0-desc", "Steel office desks, 120 x 60 cm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940310"); await sp.selectOption("#l0-origin", "SA");
     { const producer = sp.getByText("as the producer", { exact: false }); if (await producer.count()) await producer.first().click(); }
   });
@@ -127,9 +127,9 @@ let t;
     if (await fw.locator("#e-date").count()) await fw.fill("#e-date", day(0));
     if (await fw.locator("#l0-packages").count()) { await fw.fill("#l0-packages", "80"); await fw.fill("#l0-grossKg", "5000"); }
     if (await fw.locator("#e-packages").count()) { await fw.fill("#e-packages", "80"); await fw.fill("#e-grossKg", "5000"); }
-    await fw.selectOption("#e-pod", "nuwaiseeb"); await fw.selectOption("#e-consignee", s0.importer);
+    await fw.selectOption("#e-pod", "pogranichny"); await fw.selectOption("#e-consignee", s0.importer);
   });
-  // terms that leave the transport to the buyer: the haulage to Kuwait is part of the customs value
+  // terms that leave the transport to the buyer: the haulage to Russia is part of the customs value
   if ((await t.state(col)).shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.type === "FREIGHT")) {
     await t.freightOnLink(fw, fwdTok, "Saeed Al-Dosari", { number: "DOT-FI-26-55102", issuer: "Dammam Overland Transport", currency: "SAR", total: 2900 });
   }
@@ -144,11 +144,11 @@ let t;
   const invoice = sent.docs[s1.checklist.find((i) => i.type === "INV")?.doc];
   ok(invoice?.currency === "SAR" && invoice?.total === 38400, `the invoice is in riyals (${invoice?.currency} ${invoice?.total}), the file in ${s1.currency}`);
 
-  // everything reaches the importer first: released to the broker and customs at Nuwaiseeb, signed
+  // everything reaches the importer first: released to the broker and customs at Pogranichny, signed
   await release(col, PW.colleague, fileId, [/^Customs/]);
   const rel = await until(brk, (st) => !st.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.held));
   ok(!rel.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.held), "the importer's colleague releases the documents to the broker and customs, signed");
-  // declared, with no duty (GCC origin)
+  // declared, with no duty (CIS free-trade origin)
   const ready = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.every((i) => i.state === "checked"), 20000);
   const rs = ready.shipments.find((x) => x.id === fileId);
   ok(rs?.checklist.every((i) => i.state === "checked"), `every document is in and checked (${rs?.checklist.filter((i) => i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
@@ -162,13 +162,13 @@ let t;
   await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1500);
   // the estimate as the sheet's duty row states it (and the filing step's sentence, where that step is open)
-  const est = (await main(brk)).match(/Sila's duty estimate: (none[^.]*|KWD.[\d,.]+)|Duty, Sila's estimate\s+(None[^\n]*|KWD.[\d,.]+)/)?.slice(1).find(Boolean)?.replace(/^None/, "none");
-  ok(/^none|KWD.0\.000/.test(est ?? ""), `Sila's duty estimate: none, goods of GCC origin (${est ?? (await main(brk)).match(/duty[^\n]*/gi)?.slice(0, 4).join(" / ")})`);
+  const est = (await main(brk)).match(/Sila's duty estimate: (none[^.]*|RUB.[\d,.]+)|Duty, Sila's estimate\s+(None[^\n]*|RUB.[\d,.]+)/)?.slice(1).find(Boolean)?.replace(/^None/, "none");
+  ok(/^none|RUB.0\.00/.test(est ?? ""), `Sila's duty estimate: none, goods of CIS free-trade origin (${est ?? (await main(brk)).match(/duty[^\n]*/gi)?.slice(0, 4).join(" / ")})`);
   const sheet = await main(brk);
   ok(/SAR 38,400|Value \(SAR\)[\s\S]*38,400/.test(sheet), "the declaration sheet totals the invoice in its own currency, riyals");
-  // approved: Sila's last step; the broker files it in MicroClear before the truck reaches the border
+  // approved: Sila's last step; the broker files it in the customs system before the truck reaches the border
   await desk.goto(`${B}/customs/pack/?id=${fileId}`); await desk.waitForTimeout(2000);
-  ok(/Desks/.test(await main(desk)) && /Approved/.test(await main(desk)), "customs' pre-arrival desk sees the declared file for the Nuwaiseeb border");
+  ok(/Desks/.test(await main(desk)) && /Approved/.test(await main(desk)), "customs' pre-arrival desk sees the declared file for the Pogranichny border");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   await col.screenshot({ path: `${t.OUT}/road-2-done.png`, fullPage: true });
   ok(/Declared|Declaration approved/.test(await main(col)) && /files it in the customs system/.test(await main(col)), "by road: declared, the broker files it in the customs system");

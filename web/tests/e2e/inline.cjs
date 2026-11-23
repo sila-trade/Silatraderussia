@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   ok(await p.getByRole("button", { name: "Download" }).first().isVisible(), "a document shared with the bank opens in place, with Download");
   await p.screenshot({ path: `${OUT}/inline-shared.png`, fullPage: true });
   // customs: the checks open their documents in place
-  await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "customs", org: "kgac", person: "p-fahad", exp: Date.now() + 36e5 })));
+  await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "customs", org: "fts", person: "p-fahad", exp: Date.now() + 36e5 })));
   await p.goto(B + "/customs/pack/?id=SF-26-0416#checks", { waitUntil: "networkidle" }); await p.waitForTimeout(700);
   await p.getByRole("button", { name: /^Invoice$/ }).first().click(); await p.waitForTimeout(400);
   ok(await p.getByRole("button", { name: "Download" }).first().isVisible(), "customs: a check's document opens in place");

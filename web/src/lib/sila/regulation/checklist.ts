@@ -6,21 +6,21 @@ import type { Trigger } from "./trigger";
 
 // The goods layer of the checklist, built from the requirements (requirements.ts): every requirement a party answers
 // with a document on the file puts that document's rule on the files it fits. Requirements answered by one document
-// (the PAAF import permit, for plants, animals, pesticides, and fish with the food) share a rule, which fires when any of
+// (the Rosselkhoznadzor import permit, for plants, animals, pesticides, and fish with the food) share a rule, which fires when any of
 // them does. Nothing on the goods layer is written by hand: a document asked of the goods is asked because a
 // requirement here asks it.
 
 /** The order the goods rules are listed in (the checklist keeps it): the long-standing rules first, then the newer. */
-export const GOODS_RULE_ORDER = ["G-VET", "G-PHYTO", "G-IMPPERMIT", "G-SGR", "G-COC", "G-DOCONF", "G-TYPE", "G-MOH", "G-CITES", "G-AGENCY"];
+export const GOODS_RULE_ORDER = ["G-VET", "G-PHYTO", "G-IMPPERMIT", "G-SGR", "G-COC", "G-DOCONF", "G-TYPE", "G-REGCERT", "G-CITES", "G-AGENCY"];
 
 /**
- * A rule's note where the requirements behind it say different things (PAAF's permit for plants, animals, fish or a
+ * A rule's note where the requirements behind it say different things (Rosselkhoznadzor's permit for plants, animals, fish or a
  * pesticide): true of every one of them. A file shows the note of the requirement its goods meet (ruleNote, engine.ts);
  * this one stands until its codes are known.
  */
 const GENERAL: Record<string, Bi> = {
   "G-IMPPERMIT": { en: "Rosselkhoznadzor's import permit, before the goods ship", ar: "Rosselkhoznadzor's import permit, before the goods ship", ru: "Разрешение Россельхознадзора на ввоз, до отгрузки" },
-  "G-MOH": { en: "The registration certificate of the medicine or the medical device", ar: "The registration certificate of the medicine or the medical device", ru: "Регистрационное удостоверение лекарственного препарата или медицинского изделия" },
+  "G-REGCERT": { en: "The registration certificate of the medicine or the medical device", ar: "The registration certificate of the medicine or the medical device", ru: "Регистрационное удостоверение лекарственного препарата или медицинского изделия" },
   "G-COA": { en: "The laboratory's analysis of the batch", ar: "تحليل المختبر للتشغيلة", ru: "Лабораторный анализ партии" },
   "G-AGENCY": { en: "The approval of each body the item names, before the goods ship", ar: "موافقة كل جهة يذكرها البند، قبل شحن البضاعة", ru: "Одобрение каждого органа, указанного в пункте, до отгрузки товаров" },
 };

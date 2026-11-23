@@ -103,7 +103,7 @@ describe("API keys", () => {
     expect(done.statusCode, done.body).toBe(200);
     const s = (await pool.query<{ data: { events: { actor: { en: string; ar: string }; action: { en: string } }[] } }>("select data from shipments where id = 'SF-26-0412'")).rows[0].data;
     const e = s.events.at(-1)!;
-    expect(e.action.en).toBe("HS codes confirmed against Kuwait's tariff");
+    expect(e.action.en).toBe("HS codes confirmed against the EAEU tariff");
     expect(e.actor.en).toMatch(/\(API key “Office system”\)$/);
     expect(e.actor.ar).toMatch(/\(مفتاح API «Office system»\)$/);
   });

@@ -70,7 +70,7 @@ describe("packs 20 to 22 through Sila's rules", () => {
     invoice(id, f, { tag: "inv-v2" });
     expect(check(id, "math")[0]).toMatch(/^pass/);
     log(`20 asked: ${asked(id)}`);
-    coo(id, f, "JCC-GCC-26-11820", "وزارة الصناعة والثروة المعدنية");
+    coo(id, f, "JCC-EAEU-26-11820", "وزارة الصناعة والثروة المعدنية");
     send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Jeddah", polCode: "SAJED", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
     // the importer names its shipping agent, which sends the delivery order from its link once the goods are in
     COMMANDS.correctDetails(st, imp, id, { agent: LINE });
@@ -107,7 +107,7 @@ describe("packs 20 to 22 through Sila's rules", () => {
     invoice(id, f);
     // (the credit lists the packing list: it is asked whatever the invoice gives)
     send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f) });
-    coo(id, f, "ECC-GCC-26-40588", "وزارة الصناعة والثروة المعدنية");
+    coo(id, f, "ECC-EAEU-26-40588", "وزارة الصناعة والثروة المعدنية");
     const ins = (late: boolean) => ({ number: f.insurance.number, date: late ? f.dates.insLate : f.dates.ins, currency: f.currency, total: f.insurance.sum, ...(late ? {} : { effective: f.dates.board }) });
     send(id, sup, "INSCERT", ins(true), "ins-v1");
     const v1 = check(id, "credit"); log(`22 v1 ${v1}`);

@@ -54,7 +54,7 @@ export function accessOf(ws: Ws, p: Person): Bi {
 
 /** Job title and access in one line, each word once: "Declarations · Admin", "Licensed broker · Admin", "Member". */
 export function titleOf(ws: Ws, p: Person): Bi {
-  // customs titles already say it all ("Head · Shuwaikh Port customs")
+  // customs titles already say it all ("Head · the Big Port of Saint Petersburg customs")
   if (ws === "customs" && p.role.en) return p.role;
   const parts = (lang: "en" | "ar") => [...p.role[lang].split(" · "), ...accessOf(ws, p)[lang].split(" · ")].map((x) => x.trim()).filter(Boolean);
   const en = parts("en"), ar = parts("ar");

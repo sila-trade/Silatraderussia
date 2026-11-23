@@ -232,7 +232,7 @@ function PartyName({ o, self, onParty }: { o?: Org; self?: string; onParty?: (id
 }
 
 /**
- * One side of a shipment: who sends it and from where (with the origin's flag), or who receives it in Kuwait and where
+ * One side of a shipment: who sends it and from where (with the origin's flag), or who receives it in Russia and where
  * it lands (with the transport). `self` is the company looking, shown as "You".
  */
 export function ShipSide({ s, st, side, self, extra, onParty }: { s: Shipment; st: Pick<State, "orgs">; side: "from" | "to"; self?: string; extra?: React.ReactNode; onParty?: (id: string) => void }) {

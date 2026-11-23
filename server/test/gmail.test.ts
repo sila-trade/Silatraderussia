@@ -71,7 +71,7 @@ describe("e-mail through a Gmail account", () => {
   });
 
   it("lets e-mail wait, untouched, until an account is connected", async () => {
-    await queueMail(pool, "early@bayanfoods.com.kw", "verify", { url: "https://sila.example/verify-email/?t=early", name: "Early" });
+    await queueMail(pool, "early@bayanfoods.ru", "verify", { url: "https://sila.example/verify-email/?t=early", name: "Early" });
     expect(await drainOutbox(pool, config(), quiet)).toBe(0);
     const row = (await pool.query<{ status: string; attempts: number }>("select status, attempts from outbox order by id desc limit 1")).rows[0];
     expect(row).toMatchObject({ status: "pending", attempts: 0 });
@@ -86,13 +86,13 @@ describe("e-mail through a Gmail account", () => {
     const stored = JSON.stringify((await pool.query("select value from settings where key = 'gmail'")).rows[0].value);
     expect(stored).not.toContain("rt-secret-1");
 
-    await queueMail(pool, "reem@bayanfoods.com.kw", "verify", { url: "https://sila.example/verify-email/?t=abc", name: "Reem" });
+    await queueMail(pool, "reem@bayanfoods.ru", "verify", { url: "https://sila.example/verify-email/?t=abc", name: "Reem" });
     expect(await drainOutbox(pool, c, quiet)).toBe(1);
     expect(sent).toHaveLength(1);
     expect(tokens.at(-1)).toMatchObject({ grant_type: "refresh_token", refresh_token: "rt-secret-1", client_id: "client-1.apps.googleusercontent.com" });
     expect(sent[0].auth).toBe("Bearer at-2");
     expect(sent[0].raw).toMatch(/^From: Sila <sila\.platform@gmail\.com>/m);
-    expect(sent[0].raw).toMatch(/^To: reem@bayanfoods\.com\.kw/m);
+    expect(sent[0].raw).toMatch(/^To: reem@bayanfoods\.ru/m);
     expect(sent[0].raw).toMatch(/^Reply-To: Sila <mail@sila\.example>/m);
     // the bodies as the message carries them (quoted-printable): the link, whole
     const body = sent[0].raw.replace(/=\r?\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
@@ -102,7 +102,7 @@ describe("e-mail through a Gmail account", () => {
 
   it("keeps a message Gmail refuses, with why, to try again later", async () => {
     gmailAnswer = 400; gmailSays = "Invalid To header";
-    await queueMail(pool, "hamad@rassalmiya.com.kw", "verify", { url: "https://sila.example/verify-email/?t=def", name: "Hamad" });
+    await queueMail(pool, "hamad@rassalmiya.ru", "verify", { url: "https://sila.example/verify-email/?t=def", name: "Hamad" });
     expect(await drainOutbox(pool, config(), quiet)).toBe(0);
     const row = (await pool.query<{ status: string; attempts: number; last_error: string }>("select status, attempts, last_error from outbox order by id desc limit 1")).rows[0];
     expect(row).toMatchObject({ status: "pending", attempts: 1 });
@@ -114,8 +114,8 @@ describe("e-mail through a Gmail account", () => {
   it("holds every e-mail waiting until the time Gmail's sending limit names, and the wait spends none of their tries", async () => {
     const until = new Date(Date.now() + 15 * 60_000);
     gmailAnswer = 429; gmailSays = `User-rate limit exceeded.  Retry after ${until.toISOString()} (Mail sending)`;
-    await queueMail(pool, "hamad@rassalmiya.com.kw", "verify", { url: "https://sila.example/verify-email/?t=jkl", name: "Hamad" });
-    await queueMail(pool, "reem@bayanfoods.com.kw", "verify", { url: "https://sila.example/verify-email/?t=mno", name: "Reem" });
+    await queueMail(pool, "hamad@rassalmiya.ru", "verify", { url: "https://sila.example/verify-email/?t=jkl", name: "Hamad" });
+    await queueMail(pool, "reem@bayanfoods.ru", "verify", { url: "https://sila.example/verify-email/?t=mno", name: "Reem" });
     const before = sent.length;
     expect(await drainOutbox(pool, config(), quiet)).toBe(0);
     // one asked, refused; the other not even tried against the limit
@@ -176,7 +176,7 @@ describe("the workflow's e-mails", () => {
     expect(dates.text).not.toContain("الوصول: Big Port of Saint Petersburg");
   });
   it("a bank on its link opens the exchange space; a bank working in Sila opens the file", () => {
-    const d = { kind: "bank" as const, subject: { en: "Documents sent for collection · SF-26-00412", ar: "مستندات مرسلة للتحصيل · SF-26-00412" }, to: { en: "Burgan Bank", ar: "بنك برقان" } };
+    const d = { kind: "bank" as const, subject: { en: "Documents sent for collection · SF-26-00412", ar: "مستندات مرسلة للتحصيل · SF-26-00412" }, to: { en: "Volga Credit Bank", ar: "بنك فولغا للائتمان" } };
     const onLink = workflowMail({ ...d, url: "https://sila.example/request/?t=abc", link: true }, "en");
     expect(onLink.text).toContain("Open the exchange space: https://sila.example/request/?t=abc");
     const seat = workflowMail({ ...d, url: "https://sila.example/trade/shipment/?id=SF-26-00412", link: false }, "en");

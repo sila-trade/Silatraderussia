@@ -33,12 +33,12 @@ export const brokerDeclineLine = (st: Pick<State, "orgs">, d: { importer: string
 /** An importer's appointment asked of the broker, signed on its day. */
 export const appointmentAskedWords = (from: string): Bi => renderBi(msg("requests.appointmentAskedWords.1", { from: { date: from } }));
 
-/** The arrival (or departure) on its day: a Kuwait day reached reads as done, as the file's header says it. */
+/** The arrival (or departure) on its day: a Moscow day reached reads as done, as the file's header says it. */
 const reached = (iso: string, today: string) => homeDay(iso) <= today;
 const arrivalWords = (eta: string, today: string): Bi => (reached(eta, today) ? fragment(msg("requests.arrivalWords.1", { eta: { date: eta } })) : fragment(msg("requests.arrivalWords.2", { eta: { date: eta } })));
 
 /** A shipment asked of the broker, in one line: the client (where `client`), the supplier, the post, the arrival.
- * `today`: the Kuwait day. */
+ * `today`: the Moscow day. */
 export function askedLine(st: Pick<State, "orgs">, x: Asked, client: boolean, today = homeDay(clock())): Bi {
   const imp = short(st, x.importer), exp = short(st, x.exporter), post = POSTS[x.post]?.name ?? b(x.post, x.post);
   const at = x.eta ? arrivalWords(x.eta, today) : undefined;
@@ -48,7 +48,7 @@ export function askedLine(st: Pick<State, "orgs">, x: Asked, client: boolean, to
 }
 
 /** What the broker reads of a shipment before it accepts: who, the route, the dates, and customs before arrival.
- * `today`: the Kuwait day. */
+ * `today`: the Moscow day. */
 export function askedBriefWords(st: Pick<State, "orgs">, x: Asked, today = homeDay(clock())) {
   const imp = short(st, x.importer), exp = short(st, x.exporter);
   const from = (l: "en" | "ar" | "ru") => (x.origin ? [x.origin.place ? inLangOf(x.origin.place, l) : "", COUNTRY[x.origin.from ?? x.origin.country] ? inLangOf(COUNTRY[x.origin.from ?? x.origin.country], l) : ""].filter(Boolean).join(l === "ar" ? "، " : ", ") : "");

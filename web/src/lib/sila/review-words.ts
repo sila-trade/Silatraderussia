@@ -13,7 +13,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** Applications still being completed, folded to one line. */
 export const stillCompletingWords = (n: number): Bi => renderBi(msg("review.stillCompleting", { n: { n } }));
-/** What an application still being completed lacks: a supplier its checklist, a Kuwaiti company its papers. */
+/** What an application still being completed lacks: a supplier its checklist, a Russian company its papers. */
 export const stillToGiveWords = (supplier: boolean, papersLeft: number): Bi => supplier ? b("hasn't given its checklist yet", "لم تقدّم قائمتها بعد", "еще не представил свой перечень")
   : fragment(msg("reviewWords.stillToGiveWords.1", { count: counted("paper", papersLeft) }));
 /** A broker's own licence, confirmed for the person. */

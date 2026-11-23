@@ -8,8 +8,8 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// A declaration is signed only once it states what customs requires of every item and of the file (the GCC Common
-// Customs Law's declaration, Art. 59, and Kuwait's declaration form): code, description, origin, quantity, value,
+// A declaration is signed only once it states what customs requires of every item and of the file (the EAEU Common
+// Customs Law's declaration, Art. 59, and Russia's declaration form): code, description, origin, quantity, value,
 // packages and weights, and the invoice's and the transport document's numbers (filing.ts declarationGaps, held at
 // procedure.ts approveBlockers). Missed on 12-13 November: a bulk sheet at 0 kg ready to sign (D507), a two-supplier
 // sheet naming one exporter (D509), a sheet signable with the packing list hidden from the broker (D504).

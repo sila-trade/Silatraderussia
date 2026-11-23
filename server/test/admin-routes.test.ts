@@ -92,7 +92,7 @@ describe("a customs desk looks a number up", () => {
   });
 });
 
-describe("Kuwait's tariff, public data", () => {
+describe("the EAEU tariff, public data", () => {
   it("gives a line by its code to anyone, and says when a code isn't in the tariff", async () => {
     const line = await app.inject({ method: "GET", url: "/api/ref/tariff/9405.42.00.0000" });
     expect(line.statusCode).toBe(200);
@@ -179,7 +179,7 @@ describe("Keycloak ending a session", () => {
 describe("the broker's printout of a filed declaration", () => {
   it("is read for its number by the broker alone, from a file the broker uploaded", async () => {
     const d = await PDFDocument.create(), f = await d.embedFont(StandardFonts.Helvetica), p = d.addPage([595, 842]);
-    ["Kuwait Customs - Import Declaration", "Temporary Declaration No: im-2026-118204", "Date: 11/10/2026"].forEach((l, i) => p.drawText(l, { x: 50, y: 780 - i * 22, size: 11, font: f }));
+    ["Russian customs - Import Declaration", "Temporary Declaration No: im-2026-118204", "Date: 11/10/2026"].forEach((l, i) => p.drawText(l, { x: 50, y: 780 - i * 22, size: 11, font: f }));
     const bytes = Buffer.from(await d.save()), sha = createHash("sha256").update(bytes).digest("hex");
     const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('khalid@routes.example', 'Khalid', now()) returning id")).rows[0].id;
     await pool.query("update people set user_id = $1 where id = 'p-khalid'", [user]);

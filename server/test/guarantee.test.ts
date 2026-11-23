@@ -16,7 +16,7 @@ import { observe } from "@core/workflow/trace";
 // the bank issues its shipping guarantee to the carrier, and the shipping agent issues the delivery order against it
 // instead of an original (Maritime Law Art. 185; common bank practice, TRADE-FLOWS P4.x). The importer records it under
 // the bank's reference; the broker declares from the copies, the importer undertaking to customs to produce the
-// originals (GCC Common Customs Law Arts. 27(1), 48). Once the bank releases the originals, one goes to the agent, which
+// originals (EAEU Common Customs Law Arts. 27(1), 48). Once the bank releases the originals, one goes to the agent, which
 // returns the guarantee to the bank.
 
 const AT = "2026-10-01T09:00:00.000Z", ARRIVED = Date.parse("2026-10-08T09:00:00.000Z");

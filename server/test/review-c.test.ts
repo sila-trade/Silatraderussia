@@ -76,8 +76,8 @@ describe("review after batch AC, run C", () => {
     expect(w.sub.en).toContain(s.id);
   });
 
-  it("customs' notice is counted in Kuwait days, and none is said once with its day (D330)", () => {
-    // reached the post at 01:00 Kuwait time on the day the goods land at 23:00: 22 hours, the same day
+  it("customs' notice is counted in Moscow days, and none is said once with its day (D330)", () => {
+    // reached the post at 01:00 Moscow time on the day the goods land at 23:00: 22 hours, the same day
     const s = air({ eta: "2026-11-10T20:00:00.000Z", customs: { ...st.shipments[0].customs, sharedAt: "2026-11-09T22:00:00.000Z", reachedAt: "2026-11-09T22:00:00.000Z" } });
     expect(noticeDays(s)).toBe(0);
     const f = packFactsCard(st, s, Date.parse("2026-11-10T21:00:00.000Z"));

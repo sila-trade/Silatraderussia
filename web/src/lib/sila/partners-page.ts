@@ -25,7 +25,7 @@ export function partnersPage(me: Me) {
   return {
     title: partnersName(me.org),
     sub: importer ? b("Appointing a broker sends your company papers to it. You sign its appointment once, and it covers every shipment you give that broker.", "يرسل تفويضُ المخلّص أوراق شركتكم إليه، وتوقّعون تفويضه مرة واحدة، فيغطّي كل شحنة تسلّمونها إليه.", "При назначении таможенного представителя ему направляются документы вашей компании. Вы подписываете назначение один раз, и оно охватывает каждую поставку, которую вы ему поручаете.")
-      : b("The Kuwaiti companies you send documents to.", "الشركات الكويتية التي ترسلون إليها المستندات.", "Российские компании, которым вы направляете документы."),
+      : b("The Russian companies you send documents to.", "الشركات الروسية التي ترسلون إليها المستندات.", "Российские компании, которым вы направляете документы."),
     brokers: importer ? mandates.map((m) => {
       const o = st.orgs[m.broker];
       return {

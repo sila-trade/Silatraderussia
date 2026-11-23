@@ -1,6 +1,6 @@
 // Every party to a food import whose health certificate Sila finds wanting twice, from an empty database: frozen bovine half-carcasses
-// from Saudi Arabia by truck through the Nuwaiseeb border, paid in advance, the supplier booking the transport. The
-// supplier's packing list can't be signed without what Kuwait's food rules require of it (each item's batch and expiry,
+// from Saudi Arabia by truck through the Pogranichny border, paid in advance, the supplier booking the transport. The
+// supplier's packing list can't be signed without what Russia's food rules require of it (each item's batch and expiry,
 // marked red with the article), and the health certificate without its reference. Two defects are planted: the
 // certificate names the wrong batch, which Sila's own check sends back to the supplier at once; the one sent in its
 // place is dated before the goods were made, which Sila's check sends back too. The supplier sends it put right, the
@@ -21,7 +21,7 @@ let t;
   await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Al-Safi Meat Processing Co."); await col.fill("#new-email", "export@alsafimeat.example"); await col.selectOption("#new-country", "SA");
-  // a GCC supplier's country isn't assumed to be the origin (that origin is a duty-free claim): the importer states it
+  // a EAEU supplier's country isn't assumed to be the origin (that origin is a duty-free claim): the importer states it
   await col.selectOption("#origin", "SA");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await t.pickGoods(col, ["020210000002"]); // frozen half-carcasses of bovine animals
@@ -30,7 +30,7 @@ let t;
   await col.getByRole("button", { name: /^DAP/ }).first().click();
   await col.getByRole("button", { name: /^Advance payment/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  if (await col.locator("#post option[value=nuwaiseeb]").count()) await col.selectOption("#post", "nuwaiseeb");
+  if (await col.locator("#post option[value=pogranichny]").count()) await col.selectOption("#post", "pogranichny");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Open the file/ }).click();
   // a broker not yet appointed is signed for as the file opens; one appointed already takes it unsigned (the owner, 7 November)
@@ -45,12 +45,12 @@ let t;
   const sup = Object.values(opened.orgs).find((o) => o.name.en.startsWith("Al-Safi Meat"));
   const tok = (st) => st.requests.find((r) => r.shipment === fileId && r.to === sup?.id && r.state === "open")?.token ?? st.requests.find((r) => r.shipment === fileId && r.to === sup?.id)?.token;
   ok(s0?.mode === "land" && s0?.payment === "advance" && !!tok(opened), `the colleague opens the file (${fileId}): frozen meat by road from Saudi Arabia, paid in advance, the supplier on a link`);
-  // PAFN's release comes in MicroClear after the declaration, so it is not a document Sila asks for
+  // Rospotrebnadzor's release comes in the customs system after the declaration, so it is not a document Sila asks for
   ok(["HEALTH", "HALAL", "PL"].every((ty) => s0.checklist.some((i) => i.type === ty)) && !s0.checklist.some((i) => i.type === "FOOD"),
-    `the checklist asks for the health and halal slaughter certificates, not PAFN's release (${s0.checklist.map((i) => i.type).join(", ")})`);
+    `the checklist asks for the health and halal slaughter certificates, not Rospotrebnadzor's release (${s0.checklist.map((i) => i.type).join(", ")})`);
 
   // ================================================================ paid in advance, in the trade's order: the proforma, the
-  // importer's transfer through its bank, the seller's confirmation the money arrived; then the shipping documents. A GCC
+  // importer's transfer through its bank, the seller's confirmation the money arrived; then the shipping documents. A EAEU
   // producer isn't asked to verify its company for it (only an eBL passing through it would)
   const sp = await page("supplier"); sp.link = tok(opened);
   await sp.goto(`${B}/request/?t=${tok(opened)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
@@ -85,7 +85,7 @@ let t;
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("SA");
     await t.certifyOrigin(sp);
   });
-  // the packing list: Kuwait's food rules require each item's batch and expiry, so the form won't sign without them
+  // the packing list: Russia's food rules require each item's batch and expiry, so the form won't sign without them
   await docOnLink("Packing list", async () => {
     await sp.fill("#e-number", "ASM-PL-26-1207"); await sp.fill("#e-date", day(0)); await sp.fill("#l0-desc", "Frozen bovine half-carcasses, halal slaughtered");
     await sp.fill("#l0-packages", "120"); await sp.fill("#l0-netKg", "9600"); await sp.fill("#l0-grossKg", "9900");
@@ -94,7 +94,7 @@ let t;
     const form = await dlg.innerText();
     seen("supplier's packing list form, batch and expiry empty", form.split("\n").filter((l) => /batch|expir|Required|marked red/i.test(l)).join(" / "));
     const signBtn = dlg.getByRole("button", { name: /Sign and (send into the file|add)/ });
-    ok(/Required for food in Kuwait: Resolution 6\/2023 of the Public Authority for Food and Nutrition, Art\. 15/.test(form) && /Fill the fields marked red/.test(form) && await signBtn.isDisabled(),
+    ok(/Required for food in Russia: Rospotrebnadzor/.test(form) && /Fill the fields marked red/.test(form) && await signBtn.isDisabled(),
       "the batch and expiry are marked required, red, with the article that requires them, and the form can't be signed without them");
     ok(!/can seize|what follows/i.test(form), "no warning about what follows: only what the law requires, where it is required");
     await sp.screenshot({ path: `${t.OUT}/meat-0-supplier-form.png`, fullPage: true });
@@ -103,9 +103,9 @@ let t;
     ok(await signBtn.isEnabled(), "filled in, it can be signed");
   });
   await docOnLink("Certificate of origin", async () => {
-    await sp.fill("#e-number", "RCC-GCC-26-44190");
+    await sp.fill("#e-number", "RCC-EAEU-26-44190");
     if (await sp.locator("#e-issuingBody").count()) await sp.fill("#e-issuingBody", "Riyadh Chamber");
-    await sp.selectOption("#e-form", "gcc"); await sp.selectOption("#e-issuedIn", "SA");
+    await sp.selectOption("#e-form", "general"); await sp.selectOption("#e-issuedIn", "SA");
     await sp.fill("#l0-desc", "Frozen bovine half-carcasses"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "020210"); await sp.selectOption("#l0-origin", "SA");
     const producer = sp.getByText("as the producer", { exact: false }); if (await producer.count()) await producer.click();
   });
@@ -118,9 +118,9 @@ let t;
     const dlg = sp.locator("[role=dialog]").last();
     const form = await dlg.innerText();
     seen("supplier's health certificate form", form.split("\n").filter((l) => /Required|Good to add|marked red/i.test(l)).join(" / "));
-    ok(/Required in Kuwait, to check the certificate with the authority that issued it/.test(form) && await dlg.getByRole("button", { name: /Sign and (send into the file|add)/ }).isDisabled(),
+    ok(/Required in Russia, to check the certificate with the authority that issued it/.test(form) && await dlg.getByRole("button", { name: /Sign and (send into the file|add)/ }).isDisabled(),
       "the certificate's reference is required, with why, and the form waits for it");
-    ok(/Good to add: the batches let the Public Authority for Food and Nutrition match the certificate to the packing list/.test(form), "the batches it covers are marked good to add, with what they're for");
+    ok(/Good to add: the batches let Rosselkhoznadzor match the certificate to the packing list/.test(form), "the batches it covers are marked good to add, with what they're for");
     await sp.fill("#e-verifyRef", "MEWA-HC-26-33012"); await sp.fill("#c-batches", "ASM-B-2610-06");
   });
   for (const name of asked.filter((n) => /halal/i.test(n))) await docOnLink(name, async () => {

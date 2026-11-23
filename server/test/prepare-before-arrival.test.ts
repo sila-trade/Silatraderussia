@@ -9,7 +9,7 @@ import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// By sea and air MicroClear takes a declaration only after arrival, against the delivery order the shipping agent issues
+// By sea and air the customs system takes a declaration only after arrival, against the delivery order the shipping agent issues
 // then. The broker prepares it before: as soon as everything it is made from is in and checked. The licensed broker
 // approves it, and it is filed, against the order.
 

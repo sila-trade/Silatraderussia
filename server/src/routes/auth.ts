@@ -94,7 +94,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     }), req);
     // the licence the company works under: a brokerage's customs broker licence, an importer's import licence
     if (!b.company.licence) throw new HttpError(422, "licence_needed");
-    // an importer's code in Kuwait Customs' system: the one its declarations are filed under
+    // an importer's code in the customs system: the one its declarations are filed under
     if (b.kind === "trading" && !b.company.customsCode) throw new HttpError(422, "customs_code_needed");
     const problem = passwordProblem(b.password, b.person.email);
     if (problem) throw new HttpError(422, "weak_password", problem);
@@ -201,7 +201,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
 
   /**
    * Everything Sila holds about the signed-in person, as one file (the right of access and to portability: GDPR Art. 15
-   * and 20, CITRA's data privacy regulation): the account, the seats at each company, the sessions, the signatures they
+   * and 20, Roskomnadzor's data privacy regulation): the account, the seats at each company, the sessions, the signatures they
    * made, the documents they sent and the messages they wrote. What other parties put on files is theirs, and isn't here.
    */
   route("GET", "/api/auth/my-data", async (req, reply) => {

@@ -1,10 +1,10 @@
 // Every party to an eBL under a letter of credit, from an empty database (research/26, docs/adr/0026): office desks
-// from China by sea, paid by a credit Burgan Bank issues. The importer's bank gets in touch from its link and Sila's
+// from China by sea, paid by a credit Volga Credit Bank issues. The importer's bank gets in touch from its link and Sila's
 // team opens its account, where it uploads the credit; the supplier names its own bank by e-mail, whose account Sila's
 // team opens the same way; the forwarder issues the bill of lading in Sila as an eBL to order. Title then follows the credit: the supplier endorses it to its
 // bank, which presents it to the issuing bank under its reference; the issuing bank refuses the first presentation and
 // returns the bill with the discrepancies, takes the second and endorses it to the importer under its reference; the
-// importer surrenders it to the agent at Shuwaikh for the delivery order, and the licensed broker approves the
+// importer surrenders it to the agent at Saint Petersburg for the delivery order, and the licensed broker approves the
 // declaration. BASE=http://localhost:8080 node tests/e2e-live/everyone-ebl-credit.cjs
 const { start, acceptOrder } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
@@ -27,7 +27,7 @@ let t;
   await col.getByRole("button", { name: /Letter of credit/ }).click();
   await col.getByRole("button", { name: /^Electronic bill of lading/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "shuwaikh");
+  await col.selectOption("#post", "spb");
   await col.selectOption("#forwarder", "__new");
   await col.fill("#fwd-name", "Shunde Pearl River Freight"); await col.fill("#fwd-email", "docs@pearlfreight.example"); await col.selectOption("#fwd-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
@@ -94,17 +94,17 @@ let t;
   };
 
   // ================================================================ the importer's bank: the credit from its link, then its account and papers
-  await t.shareWithBank(col, PW.colleague, fileId, { name: "Burgan Bank", email: "tradefinance@burgan.example", ask: ["Letter of credit"] });
+  await t.shareWithBank(col, PW.colleague, fileId, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
   // (a bank not on Sila isn't e-mailed by Sila: the importer sends it the link from the file)
-  const bankUrl = await t.bankLink(col, fileId, "tradefinance@burgan.example");
-  ok(!!bankUrl && !(await t.mailTo("tradefinance@burgan.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
+  const bankUrl = await t.bankLink(col, fileId, "tradefinance@volgacredit.example");
+  ok(!!bankUrl && !(await t.mailTo("tradefinance@volgacredit.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
   const bkToken = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  const BANK_PW = "burgan-tf-2026-w", SBANK_PW = "boc-foshan-2026-z", FWD_PW = "pearl-freight-2026-y", SUP_PW = "hongda-foshan-2026-v";
+  const BANK_PW = "volgacredit-tf-2026-w", SBANK_PW = "boc-foshan-2026-z", FWD_PW = "pearl-freight-2026-y", SUP_PW = "hongda-foshan-2026-v";
   // the eBL agreed passes through the banks under the credit, the issuing bank among them: it has its account on Sila
   // before it uploads the credit there
-  const ib = await openBank("the issuing bank", bkToken, "Burgan Bank", "Hamad Al-Ghanim", "hamad.alghanim@burgan.example", BANK_PW);
+  const ib = await openBank("the issuing bank", bkToken, "Volga Credit Bank", "Hamad Al-Ghanim", "hamad.alghanim@volgacredit.example", BANK_PW);
   // (its account made, the bank signs as the person in its seat: its password)
-  if (bkToken) await t.creditOnLink(ib, bkToken, BANK_PW, { number: "BB-ILC-26-005120", date: day(-2), bank: "Burgan Bank K.P.S.C.", currency: "USD", amount: 19200, latest: day(10), expiry: day(30),
+  if (bkToken) await t.creditOnLink(ib, bkToken, BANK_PW, { number: "BB-ILC-26-005120", date: day(-2), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 19200, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Bill of lading"] });
   const credited = await until(col, (st) => !!fileOf(st)?.checklist.find((i) => i.type === "LC")?.doc);
   ok(credited.docs[fileOf(credited)?.checklist.find((i) => i.type === "LC")?.doc]?.total === 19200, "the issuing bank uploads the credit for USD 19,200 from its link");
@@ -216,7 +216,7 @@ let t;
   await nb.goto(`${B}/trade/`); await nb.waitForTimeout(1800);
   ok(/eBLs you hold\s*1/.test(await main(nb)) && /SPRF2610412/.test(await main(nb)) && /Nominated bank/.test(await main(nb)), "the nominated bank's desk lists the eBL it holds, as the credit's nominated bank");
   await nb.screenshot({ path: `${t.OUT}/credit-4-nominated-desk.png`, fullPage: true });
-  await pass(nb, SBANK_PW, "Burgan", "BOC-FS-NEG-26-0412");
+  await pass(nb, SBANK_PW, "Volga", "BOC-FS-NEG-26-0412");
   const atIb = await until(col, (st) => eblOf(st)?.ebl?.holder === issuing, 20000);
   ok(eblOf(atIb)?.ebl?.steps.at(-1)?.ref === "BOC-FS-NEG-26-0412", "the nominated bank presents it to the issuing bank under its own reference, signed");
   // the issuing bank examines the documents before the bill moves (UCP 600 Art. 14-16): it refuses them, holding them

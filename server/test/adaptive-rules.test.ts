@@ -23,14 +23,14 @@ const as = (org: string) => ({ org, person: Object.values(st.people).find((p) =>
 let n = 0;
 const pdf = (tag: string) => ({ name: `${tag}.pdf`, size: 1000, sha256: (++n).toString(16).padStart(64, "0") });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 const fans = { hs: "8414510000", desc: { en: "Table fans", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
 // (`stated`: each line gives its origin, which its sender's signature certifies; else the line's origin is left out)
 const invoice = (id: string, stated: boolean, origin = "CN") =>
   FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf("inv"), "link", undefined,
-    { number: `INV-${n}`, currency: "USD", incoterm: "CIF Shuwaikh", total: 10000, marks: "GULF / KUWAIT / 1-100", lines: [{ ...fans, origin: stated ? origin : "" }] } as Entered);
+    { number: `INV-${n}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 10000, marks: "GULF / RUSSIA / 1-100", lines: [{ ...fans, origin: stated ? origin : "" }] } as Entered);
 const correct = (id: string, stated: boolean) => { COMMANDS.returnItem(st, imp, id, item(id, "INV")!.key, { en: "Check it", ar: "راجعها" }); invoice(id, stated); };
 /** the issuing bank's credit, calling for these documents */
 const credit = (id: string, calls: string[], amendment?: string) => {
@@ -137,7 +137,7 @@ describe("the origin or the carriage changed after the invoice", () => {
 describe("the checks where the invoice stands for the packing list (Customs Instruction 43/2024)", () => {
   const bill = (id: string, packages: number, grossKg: number) => {
     const it = file(id).checklist.find((i) => i.type === "BL" && !i.question)!;
-    FORM.submitDocument(st, as(it.owner), id, it.key, pdf("bl"), "link", undefined, { number: "COSU1234567", consignee: "gulf", packages, grossKg, pol: "Ningbo", pod: "Shuwaikh" } as Entered);
+    FORM.submitDocument(st, as(it.owner), id, it.key, pdf("bl"), "link", undefined, { number: "COSU1234567", consignee: "gulf", packages, grossKg, pol: "Ningbo", pod: "Saint Petersburg" } as Entered);
   };
   const check = (id: string, key: string) => runChecks(st, file(id)).find((c) => c.key === key);
 

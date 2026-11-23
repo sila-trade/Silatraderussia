@@ -94,7 +94,7 @@ const OUT = process.argv[2] || "e2e-shots"; require("fs").mkdirSync(OUT, { recur
   const s3 = await ship(); const st3 = await state();
   console.log("added:", s3.docs.map((d) => st3.docs[d].type).includes("INSCERT"));
   // 5. customs asks a question; it lands on the exporter's page
-  await as("customs", "kgac", "p-fahad");
+  await as("customs", "fts", "p-fahad");
   await page.goto(base + "/customs/pack/?id=SF-26-0412#questions"); await page.waitForTimeout(900);
   await page.locator("textarea").fill("The certificate of origin is missing the embassy legalisation page");
   await page.locator("select").filter({ has: page.locator("option", { hasText: "About the file in general" }) }).selectOption("COO");

@@ -10,13 +10,13 @@ import type { DocType, Org, SanctionMatch, Severity, State, Verification } from 
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
-// Sila's checks on an application to be verified, for Sila's reviewer, who decides it: a Kuwaiti company's
+// Sila's checks on an application to be verified, for Sila's reviewer, who decides it: a Russian company's
 // registration (the papers it uploaded against what it registered, whether another company on Sila holds the same
 // numbers, the sanctions screening, the due diligence) or a foreign supplier's (the checklist it gave, read by the
 // rules, the screening and the due diligence). Each line passed, found something, with how much it weighs (high: it
 // can't be right as given; medium: it needs a look), is for the reviewer to check by hand, or is still coming in.
-// Nothing here decides: every application waits for the reviewer. A Kuwaiti company's papers can't be checked with
-// their issuers (MOCI's commercial registry has no public lookup, KGAC's list of licensed brokers is inside its
+// Nothing here decides: every application waits for the reviewer. A Russian company's papers can't be checked with
+// their issuers (the Ministry of Industry and Trade's commercial registry has no public lookup, the FCS's list of licensed brokers is inside its
 // e-services, the Chamber has neither): a paper that agrees with the registration and its own file is still the
 // reviewer's to check by hand, never a pass.
 
@@ -49,7 +49,7 @@ export const reviewed = (st: Pick<State, "orgs">, v: Verification) => {
 /** A foreign supplier's application: the checklist it gave, checked by the rules. */
 export const supplierApplication = (st: Pick<State, "orgs">, v: Verification) => !v.person && !!st.orgs[v.org]?.kyb;
 
-/** Every line of an application's checks: a Kuwaiti company's registration or a foreign supplier's checklist. */
+/** Every line of an application's checks: a Russian company's registration or a foreign supplier's checklist. */
 export function reviewOf(st: State, v: Verification, today = new Date().toISOString()): ReviewCheck[] {
   const o = st.orgs[v.org];
   if (!o || v.person) return [];
@@ -58,7 +58,7 @@ export function reviewOf(st: State, v: Verification, today = new Date().toISOStr
   return [...registrationLines(st, o, today, v), sanctionsLine(st, o, v, Date.parse(today)), ...diligenceLines(o)];
 }
 
-/** A Kuwaiti company's papers against what it registered, its licensed broker, and whether it is on Sila already. */
+/** A Russian company's papers against what it registered, its licensed broker, and whether it is on Sila already. */
 function registrationLines(st: State, o: Org, today: string, v?: Verification): ReviewCheck[] {
   const out: ReviewCheck[] = [];
   const paper = (type: DocType) => st.papers.find((p) => p.org === o.id && p.type === type);
@@ -99,7 +99,7 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   if (o.kind === "trading" && papersFor(o).includes("IL")) papered("IL", o.ids.importLicence, "il");
   if (o.kind === "broker") papered("CBL", o.ids.brokerLicence, "cbl");
   papered("SIG", undefined, "sig");
-  papered("CHAMBERCERT", undefined, "kcci");
+  papered("CHAMBERCERT", undefined, "chamber");
 
   // a brokerage: its licence is the one its licensed broker holds (the paper itself is the row above)
   if (o.kind === "broker") {
@@ -138,7 +138,7 @@ const sameNameLine = (x: Org): ReviewCheck => issue("unique", b("Not on Sila alr
   fragment(msg("review.sameNameLine.1", { v: { text: x.name } })));
 
 /**
- * The papers Sila's reviewer checks with their issuers before verifying, which Sila can't ask itself: a Kuwaiti company's
+ * The papers Sila's reviewer checks with their issuers before verifying, which Sila can't ask itself: a Russian company's
  * lines to check by hand, or, on any other application, each paper it uploaded. Each with who checked it and when, once done.
  */
 export function handChecks(st: State, v: Verification): { key: string; label: Bi; doc?: string; done?: { by: string; at: string } }[] {
@@ -159,7 +159,7 @@ const SANCTIONS = b("Sanctions lists", "قوائم العقوبات", "Санк�
 /**
  * The sanctions screening of the company and the people who act for it (a supplier's signatory too): a possible match
  * weighs high until the reviewer compares it (a US export-control list only: medium, as it doesn't bar importing into
- * Kuwait); nothing found passes, with when.
+ * Russia); nothing found passes, with when.
  */
 function sanctionsLine(st: State, o: Org, v: Verification | undefined, now: number): ReviewCheck {
   const hits = alertsOf(o).filter((a) => a.kind === "sanctions" && a.state !== "cleared");

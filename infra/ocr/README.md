@@ -46,7 +46,7 @@ for the sender to check, or wrong and filled as sure (the one that must not happ
 | The same, photographed | 36.5% right; 8 wrong as sure | 81.7% right; none wrong as sure |
 
 - Without this service, an Arabic PDF's own text gives 43.3% of its fields and none wrong: the figures among Arabic
-  words stay blank, as a word processor may store them other than it prints them (two of six published Kuwaiti PDFs
+  words stay blank, as a word processor may store them other than it prints them (two of six published PDFs
   made in Word carried wrong figures in their text).
 - The scans and photos are made from the documents by script: grey, 150-200 dpi, turned up to 1.5°, specks, JPEG; a
   phone photo skewed in perspective, its light falling off across the page, soft focus, the table round the page.

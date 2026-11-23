@@ -334,24 +334,6 @@
    ]
   },
   {
-   "en": "{name} asks for the technical inspection report (KUCAS)",
-   "ar": "{name} تطلب تقرير الفحص الفني (KUCAS)",
-   "to": [
-    "supplier"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} asks for the technical inspection report (KUCAS) · {file}",
-   "ar": "{name} تطلب تقرير الفحص الفني (KUCAS) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
-  },
-  {
    "en": "{name} asks to cancel letter of credit {ref} · {file}",
    "ar": "{name} يطلب إلغاء الاعتماد {ref} · {file}",
    "to": [
@@ -621,26 +603,6 @@
    ],
    "mail": [
     "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} buys the goods on {name}' documents: agree its Murabaha sale · {file}",
-   "ar": "يشتري {name} البضاعة بمستندات {name}: وافقوا على بيع المرابحة · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
-   "en": "{name} buys the goods on {name}'s documents: agree its Murabaha sale · {file}",
-   "ar": "يشتري {name} البضاعة بمستندات {name}: وافقوا على بيع المرابحة · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
    ]
   },
   {
@@ -921,8 +883,8 @@
    ]
   },
   {
-   "en": "{name} gave its release to {name} for Al Rawdah Foods, Kuwait · {file}",
-   "ar": "{name} أعطى إفراجه إلى {name} لصالح Al Rawdah Foods, Kuwait · {file}",
+   "en": "{name} gave its release to {name} for Al Rawdah Foods, Russia · {file}",
+   "ar": "{name} أعطى إفراجه إلى {name} لصالح Al Rawdah Foods, Russia · {file}",
    "to": [
     "importer"
    ],
@@ -952,8 +914,8 @@
    ]
   },
   {
-   "en": "{name} gave its release to you for Al Rawdah Foods, Kuwait · {file}",
-   "ar": "{name} أعطى إفراجه إليكم لصالح Al Rawdah Foods, Kuwait · {file}",
+   "en": "{name} gave its release to you for Al Rawdah Foods, Russia · {file}",
+   "ar": "{name} أعطى إفراجه إليكم لصالح Al Rawdah Foods, Russia · {file}",
    "to": [
     "agent"
    ],
@@ -962,8 +924,8 @@
    ]
   },
   {
-   "en": "{name} gave the carrier its release for Al Rawdah Foods, Kuwait · {file}",
-   "ar": "{name} أعطى الناقل إفراجه لصالح Al Rawdah Foods, Kuwait · {file}",
+   "en": "{name} gave the carrier its release for Al Rawdah Foods, Russia · {file}",
+   "ar": "{name} أعطى الناقل إفراجه لصالح Al Rawdah Foods, Russia · {file}",
    "to": [
     "importer"
    ],
@@ -1048,16 +1010,6 @@
    ]
   },
   {
-   "en": "{name} honours {name}' documents under the credit: agree its Murabaha sale · {file}",
-   "ar": "يسدّد {name} قيمة مستندات {name} بموجب الاعتماد: وافقوا على بيع المرابحة · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
    "en": "{name} honours {name}' documents under the credit: settle EUR {n}{ref} · {file}",
    "ar": "يسدّد {name} قيمة مستندات {name} بموجب الاعتماد: سوّوا EUR {n}{ref} · {file}",
    "to": [
@@ -1110,16 +1062,6 @@
   {
    "en": "{name} honours {name}' documents under the credit: sign its trust receipt for USD {ref} · {file}",
    "ar": "يسدّد {name} قيمة مستندات {name} بموجب الاعتماد: وقّعوا إيصال الأمانة بمبلغ USD {ref} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
-   "en": "{name} honours {name}'s documents under the credit: agree its Murabaha sale · {file}",
-   "ar": "يسدّد {name} قيمة مستندات {name} بموجب الاعتماد: وافقوا على بيع المرابحة · {file}",
    "to": [
     "importer"
    ],
@@ -1776,8 +1718,8 @@
    ]
   },
   {
-   "en": "{name} recorded the VAT exemption for process equipment · {file}",
-   "ar": "سجّل المستورد {name} الإعفاء الصناعي · {file}",
+   "en": "{name} recorded goods returned after processing abroad · {file}",
+   "ar": "سجّل المستورد {name} البضائع المعادة بعد الإصلاح · {file}",
    "to": [
     "broker"
    ],
@@ -1796,8 +1738,8 @@
    ]
   },
   {
-   "en": "{name} recorded goods returned after processing abroad · {file}",
-   "ar": "سجّل المستورد {name} البضائع المعادة بعد الإصلاح · {file}",
+   "en": "{name} recorded the charitable and humanitarian aid exemption · {file}",
+   "ar": "سجّل المستورد {name} إعفاء الجمعيات الخيرية · {file}",
    "to": [
     "broker"
    ],
@@ -1816,8 +1758,8 @@
    ]
   },
   {
-   "en": "{name} recorded the charitable and humanitarian aid exemption · {file}",
-   "ar": "سجّل المستورد {name} إعفاء الجمعيات الخيرية · {file}",
+   "en": "{name} recorded the defence and security exemption · {file}",
+   "ar": "سجّل المستورد {name} الإعفاء العسكري · {file}",
    "to": [
     "broker"
    ],
@@ -1836,8 +1778,8 @@
    ]
   },
   {
-   "en": "{name} recorded the defence and security exemption · {file}",
-   "ar": "سجّل المستورد {name} الإعفاء العسكري · {file}",
+   "en": "{name} recorded the VAT exemption for process equipment · {file}",
+   "ar": "سجّل المستورد {name} الإعفاء الصناعي · {file}",
    "to": [
     "broker"
    ],
@@ -2393,26 +2335,6 @@
    ]
   },
   {
-   "en": "{name} sent you the corrected GCC certificate of origin · {file}",
-   "ar": "أرسل المستورد {name} إليكم شهادة المنشأ الخليجية بعد تصحيحها · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected Gulf type-examination certificate (G-mark) · {file}",
-   "ar": "أرسل المستورد {name} إليكم شهادة فحص النوع الخليجية (علامة G) بعد تصحيحها · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
    "en": "{name} sent you the corrected halal certificate · {file}",
    "ar": "أرسل المستورد {name} إليكم شهادة الحلال بعد تصحيحها · {file}",
    "to": [
@@ -2464,7 +2386,7 @@
    ]
   },
   {
-   "en": "{name} sent you the corrected import permit (PAAF) · {file}",
+   "en": "{name} sent you the corrected import permit (Rosselkhoznadzor) · {file}",
    "ar": "أرسل المستورد {name} إليكم إذن استيراد (الهيئة العامة للزراعة) بعد تصحيحه · {file}",
    "to": [
     "broker",
@@ -2641,16 +2563,6 @@
    ]
   },
   {
-   "en": "{name} sent you the corrected technical inspection report (KUCAS) · {file}",
-   "ar": "أرسل المستورد {name} إليكم تقرير الفحص الفني (KUCAS) بعد تصحيحه · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
    "en": "{name} sent you the corrected temperature records · {file}",
    "ar": "أرسل المستورد {name} إليكم سجلات درجات الحرارة بعد تصحيحها · {file}",
    "to": [
@@ -2671,7 +2583,7 @@
    ]
   },
   {
-   "en": "{name} sent you the corrected type approval (CITRA) · {file}",
+   "en": "{name} sent you the corrected type approval (Roskomnadzor) · {file}",
    "ar": "أرسل المستورد {name} إليكم اعتماد النوع (هيئة الاتصالات) بعد تصحيحه · {file}",
    "to": [
     "broker"
@@ -2761,26 +2673,6 @@
    ]
   },
   {
-   "en": "{name} sent you the GCC certificate of origin · {file}",
-   "ar": "أرسل المستورد {name} إليكم شهادة المنشأ الخليجية · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the Gulf type-examination certificate (G-mark) · {file}",
-   "ar": "أرسل المستورد {name} إليكم شهادة فحص النوع الخليجية (علامة G) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
    "en": "{name} sent you the halal certificate · {file}",
    "ar": "أرسل المستورد {name} إليكم شهادة الحلال · {file}",
    "to": [
@@ -2832,7 +2724,7 @@
    ]
   },
   {
-   "en": "{name} sent you the import permit (PAAF) · {file}",
+   "en": "{name} sent you the import permit (Rosselkhoznadzor) · {file}",
    "ar": "أرسل المستورد {name} إليكم إذن استيراد (الهيئة العامة للزراعة) · {file}",
    "to": [
     "broker",
@@ -3009,16 +2901,6 @@
    ]
   },
   {
-   "en": "{name} sent you the technical inspection report (KUCAS) · {file}",
-   "ar": "أرسل المستورد {name} إليكم تقرير الفحص الفني (KUCAS) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
    "en": "{name} sent you the temperature records · {file}",
    "ar": "أرسل المستورد {name} إليكم سجلات درجات الحرارة · {file}",
    "to": [
@@ -3039,7 +2921,7 @@
    ]
   },
   {
-   "en": "{name} sent you the type approval (CITRA) · {file}",
+   "en": "{name} sent you the type approval (Roskomnadzor) · {file}",
    "ar": "أرسل المستورد {name} إليكم اعتماد النوع (هيئة الاتصالات) · {file}",
    "to": [
     "broker"
@@ -3097,16 +2979,6 @@
    ],
    "mail": [
     "received"
-   ]
-  },
-  {
-   "en": "{name} sold you the goods under Murabaha · {file}",
-   "ar": "باعكم {name} البضاعة مرابحةً · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
    ]
   },
   {
@@ -3533,8 +3405,8 @@
    ]
   },
   {
-   "en": "{name}: release the documents and the goods consigned to it to Al Rawdah Foods, Kuwait, against payment of USD {ref} · {file}",
-   "ar": "{name}: الإفراج عن المستندات والبضاعة المرسلة إليه إلى Al Rawdah Foods, Kuwait، مقابل سداد USD {ref} · {file}",
+   "en": "{name}: release the documents and the goods consigned to it to Al Rawdah Foods, Russia, against payment of USD {ref} · {file}",
+   "ar": "{name}: الإفراج عن المستندات والبضاعة المرسلة إليه إلى Al Rawdah Foods, Russia، مقابل سداد USD {ref} · {file}",
    "to": [
     "importer's bank"
    ],
@@ -3543,8 +3415,8 @@
    ]
   },
   {
-   "en": "{name}: release the documents and the goods consigned to it to Al Rawdah Foods, Kuwait, free of payment · {file}",
-   "ar": "{name}: الإفراج عن المستندات والبضاعة المرسلة إليه إلى Al Rawdah Foods, Kuwait، دون سداد · {file}",
+   "en": "{name}: release the documents and the goods consigned to it to Al Rawdah Foods, Russia, free of payment · {file}",
+   "ar": "{name}: الإفراج عن المستندات والبضاعة المرسلة إليه إلى Al Rawdah Foods, Russia، دون سداد · {file}",
    "to": [
     "importer's bank"
    ],
@@ -3553,8 +3425,8 @@
    ]
   },
   {
-   "en": "{name}: release the documents to Al Rawdah Foods, Kuwait, against payment of USD {ref} · {file}",
-   "ar": "{name}: الإفراج عن المستندات إلى Al Rawdah Foods, Kuwait، مقابل سداد USD {ref} · {file}",
+   "en": "{name}: release the documents to Al Rawdah Foods, Russia, against payment of USD {ref} · {file}",
+   "ar": "{name}: الإفراج عن المستندات إلى Al Rawdah Foods, Russia، مقابل سداد USD {ref} · {file}",
    "to": [
     "importer's bank"
    ],
@@ -3563,8 +3435,8 @@
    ]
   },
   {
-   "en": "{name}: release the documents to Al Rawdah Foods, Kuwait, free of payment · {file}",
-   "ar": "{name}: الإفراج عن المستندات إلى Al Rawdah Foods, Kuwait، دون سداد · {file}",
+   "en": "{name}: release the documents to Al Rawdah Foods, Russia, free of payment · {file}",
+   "ar": "{name}: الإفراج عن المستندات إلى Al Rawdah Foods, Russia، دون سداد · {file}",
    "to": [
     "importer's bank"
    ],
@@ -3573,8 +3445,8 @@
    ]
   },
   {
-   "en": "{name}: release the goods consigned to it to Al Rawdah Foods, Kuwait · {file}",
-   "ar": "{name}: الإفراج عن البضاعة المرسلة إليه إلى Al Rawdah Foods, Kuwait · {file}",
+   "en": "{name}: release the goods consigned to it to Al Rawdah Foods, Russia · {file}",
+   "ar": "{name}: الإفراج عن البضاعة المرسلة إليه إلى Al Rawdah Foods, Russia · {file}",
    "to": [
     "importer's bank"
    ],
@@ -3695,6 +3567,16 @@
    ]
   },
   {
+   "en": "Also needed: Certificate of state registration ({name}) · {file}",
+   "ar": "مطلوب أيضاً: Certificate of state registration ({name}) · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
    "en": "Also needed: Health certificate · {file}",
    "ar": "مطلوب أيضاً: الشهادة الصحية · {file}",
    "to": [
@@ -3725,16 +3607,6 @@
   {
    "en": "Also needed: invoice {n} and its certificate of origin · {file}",
    "ar": "مطلوب أيضاً: الفاتورة {n} وشهادة منشئها · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "request"
-   ]
-  },
-  {
-   "en": "Also needed: invoice {n} and its GCC certificate of origin · {file}",
-   "ar": "مطلوب أيضاً: الفاتورة {n} وشهادة المنشأ الخليجية · {file}",
    "to": [
     "supplier"
    ],
@@ -4049,17 +3921,6 @@
    ]
   },
   {
-   "en": "Central Bank of Kuwait (CBK): Released · {file}",
-   "ar": "بنك الكويت المركزي: أُفرج عنها · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
    "en": "Certificate of analysis corrected · {file}",
    "ar": "صُحّحت شهادة التحليل · {file}",
    "to": [
@@ -4252,7 +4113,7 @@
    ]
   },
   {
-   "en": "Communication and Information Technology Regulatory Authority (CITRA): Released · {file}",
+   "en": "Communication and Information Technology Regulatory Authority (Roskomnadzor): Released · {file}",
    "ar": "الهيئة العامة للاتصالات وتقنية المعلومات: أُفرج عنها · {file}",
    "to": [
     "customs",
@@ -4578,17 +4439,6 @@
    "mail": []
   },
   {
-   "en": "Environment Public Authority (EPA): Released · {file}",
-   "ar": "الهيئة العامة للبيئة: أُفرج عنها · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
    "en": "Filed in the customs system · {file}",
    "ar": "قُدّم في النظام الجمركي · {file}",
    "to": [
@@ -4687,46 +4537,6 @@
    ]
   },
   {
-   "en": "GCC certificate of origin corrected · {file}",
-   "ar": "صُحّحت شهادة المنشأ الخليجية · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "GCC certificate of origin needs correction · {file}",
-   "ar": "شهادة المنشأ الخليجية بحاجة إلى تصحيح · {file}",
-   "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "GCC certificate of origin sent back to {name} · {file}",
-   "ar": "إعادة شهادة المنشأ الخليجية إلى {name} للتصحيح · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
-  },
-  {
-   "en": "GCC certificate of origin submitted · {file}",
-   "ar": "قُدّمت شهادة المنشأ الخليجية · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
-  },
-  {
    "en": "Goods received · {file}",
    "ar": "استُلمت البضاعة · {file}",
    "to": [
@@ -4735,14 +4545,6 @@
    "mail": [
     "update"
    ]
-  },
-  {
-   "en": "Gulf type-examination certificate (G-mark) submitted · {file}",
-   "ar": "قُدّمت شهادة فحص النوع الخليجية (علامة G) · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
   },
   {
    "en": "Halal certificate corrected · {file}",
@@ -4950,28 +4752,6 @@
    "mail": []
   },
   {
-   "en": "Kuwait Fire Force (KFF): Released · {file}",
-   "ar": "قوة الإطفاء العام: أُفرج عنها · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Kuwait Petroleum Corporation (KPC): Released · {file}",
-   "ar": "مؤسسة البترول الكويتية: أُفرج عنها · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
    "en": "Letter of credit {ref} issued by {name} · {file}",
    "ar": "أصدر {name} الاعتماد {ref} · {file}",
    "to": [
@@ -5013,17 +4793,6 @@
    ]
   },
   {
-   "en": "Ministry of Commerce and Industry (MOCI): Released · {file}",
-   "ar": "وزارة التجارة والصناعة: أُفرج عنها · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
    "en": "Ministry of Communications: Released · {file}",
    "ar": "وزارة المواصلات: أُفرج عنها · {file}",
    "to": [
@@ -5037,17 +4806,6 @@
   {
    "en": "Ministry of Defence: Released · {file}",
    "ar": "وزارة الدفاع: أُفرج عنها · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Ministry of Health (MOH): Released to the licensed warehouse · {file}",
-   "ar": "وزارة الصحة: أُفرج عنها إلى المستودع المرخص · {file}",
    "to": [
     "customs",
     "importer"
@@ -5207,36 +4965,6 @@
    ]
   },
   {
-   "en": "No longer needed: Exemption from the vehicle age limit (Ministry of Commerce and Industry) · {file}",
-   "ar": "لم يعد مطلوباً: استثناء من حد عمر المركبة (وزارة التجارة والصناعة) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: GCC certificate of origin · {file}",
-   "ar": "لم تعد مطلوبة: شهادة المنشأ الخليجية · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Gulf type-examination certificate (G-mark) · {file}",
-   "ar": "لم تعد مطلوبة: شهادة فحص النوع الخليجية (علامة G) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
    "en": "No longer needed: Halal certificate · {file}",
    "ar": "لم تعد مطلوبة: شهادة الحلال · {file}",
    "to": [
@@ -5267,7 +4995,7 @@
    ]
   },
   {
-   "en": "No longer needed: Import permit (PAAF) · {file}",
+   "en": "No longer needed: Import permit (Rosselkhoznadzor) · {file}",
    "ar": "لم يعد مطلوباً: إذن استيراد (الهيئة العامة للزراعة) · {file}",
    "to": [
     "supplier"
@@ -5327,8 +5055,8 @@
    ]
   },
   {
-   "en": "No longer needed: Technical inspection report (KUCAS) · {file}",
-   "ar": "لم يعد مطلوباً: تقرير الفحص الفني (KUCAS) · {file}",
+   "en": "No longer needed: Technical inspection report (EAEU conformity) · {file}",
+   "ar": "لم يعد مطلوباً: تقرير الفحص الفني (EAEU conformity) · {file}",
    "to": [
     "supplier"
    ],
@@ -5347,7 +5075,7 @@
    ]
   },
   {
-   "en": "No longer needed: Type approval (CITRA) · {file}",
+   "en": "No longer needed: Type approval (Roskomnadzor) · {file}",
    "ar": "لم يعد مطلوباً: اعتماد النوع (هيئة الاتصالات) · {file}",
    "to": [
     "supplier"
@@ -5674,17 +5402,6 @@
    ]
   },
   {
-   "en": "Public Authority for Agriculture Affairs and Fish Resources (PAAF): Released · {file}",
-   "ar": "الهيئة العامة لشئون الزراعة والثروة السمكية: أُفرج عنها · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
    "en": "Re-export declared · {file}",
    "ar": "بيان إعادة التصدير · {file}",
    "to": [
@@ -5816,6 +5533,28 @@
    ]
   },
   {
+   "en": "Russia Fire Force (KFF): Released · {file}",
+   "ar": "قوة الإطفاء العام: أُفرج عنها · {file}",
+   "to": [
+    "customs",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "Russia Petroleum Corporation (KPC): Released · {file}",
+   "ar": "مؤسسة البترول الروسية: أُفرج عنها · {file}",
+   "to": [
+    "customs",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
    "en": "Safety data sheet (SDS) submitted · {file}",
    "ar": "قُدّمت صحيفة بيانات السلامة · {file}",
    "to": [
@@ -5894,8 +5633,8 @@
    "mail": []
   },
   {
-   "en": "Technical inspection report (KUCAS) submitted · {file}",
-   "ar": "قُدّم تقرير الفحص الفني (KUCAS) · {file}",
+   "en": "Technical inspection report (EAEU conformity) submitted · {file}",
+   "ar": "قُدّم تقرير الفحص الفني (EAEU conformity) · {file}",
    "to": [
     "importer"
    ],

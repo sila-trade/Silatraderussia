@@ -57,7 +57,7 @@ export function agencyOf(it: Pick<ChecklistItem, "type" | "agencies">): Bi | und
       groups.set(key, g);
     }
     const and = (xs: string[]) => listIn(xs, "en");
-    // a body named once stays as the tariff names it ("the Public Authority for Food and Nutrition (PAFN)")
+    // a body named once stays as the tariff names it ("the Federal Service for Surveillance on Consumer Rights Protection and Human Wellbeing (Rospotrebnadzor)")
     const names = [...groups.values()].map((g) => (g.all.length === 1 ? g.all[0] : g.en.length ? { en: `${g.base.en} (${and(g.en)})`, ar: `${g.base.ar} (${listIn(g.ar, "ar", { and: false })})`, ru: `${ruOf(g.base)} (${and(g.en)})` } : g.base));
     return { en: listIn(names.map((n) => n.en), "en"), ar: listIn(names.map((n) => n.ar), "ar"), ru: listIn(names.map((n) => ruOf(n)), "ru") };
   }
@@ -70,7 +70,7 @@ export function whenOf(r: Rule): Bi {
   const goodsEn = [
     w.agencies?.length ? `released by ${list(agencyNames(w.agencies).map((a) => a.en), "en")}` : "",
     w.hs?.length ? `under ${listIn(w.hs, "en", { and: false })}` : "",
-    w.conformity ? "on PAI's conformity list" : "",
+    w.conformity ? "on Minpromtorg's conformity list" : "",
     w.trigger ? lowerFirst(triggerText(w.trigger).en) : "",
   ].filter(Boolean);
   const goodsAr = [
@@ -98,7 +98,7 @@ export function whenOf(r: Rule): Bi {
 const ARRIVAL: DocType[] = AGENT_ISSUES;
 /**
  * Where a document falls in the import's order (stepsOf): of two with no due date, the earlier step's comes first. The
- * supplier's proforma comes first, then the permits the goods need before they ship (PAAF's import permit is applied
+ * supplier's proforma comes first, then the permits the goods need before they ship (Rosselkhoznadzor's import permit is applied
  * for with the proforma, and a bank opens a credit against it), then the credit. The broker's appointment is due before
  * the declaration: of two due the same day, it comes last, as in the steps. The bill of exchange is drawn once the goods
  * are shipped, with the transport document, and goes with the documents for collection (URC 522 Art. 2): after the
@@ -110,7 +110,7 @@ export const stepRank = (i: Pick<ChecklistItem, "type"> & Partial<Pick<Checklist
 /**
  * The order a party sends its documents in, the one its next step and its list both follow: the earliest deadline
  * first, one not known yet (its dates aren't) last; at the same date, by step; at the same step, the commercial invoice
- * first (it says whether the packing list and the certificate of origin are still asked, Customs Instruction 43/2024).
+ * first (it says whether the packing list and the certificate of origin are still asked, ТК ЕАЭС ст. 108).
  * A list that put the CMR, due before arrival, among documents due before shipping read apart from the step above it
  * (manual run 6, M84).
  */
@@ -123,7 +123,7 @@ export const permitsFirst = (s: Pick<Shipment, "payment" | "checklist">) =>
   s.payment === "lc" || s.payment === "advance" ? s.checklist.filter((i) => APPROVALS.includes(i.type) && i.due === "before_shipping") : [];
 
 /**
- * The import as a sequence of steps, worked out from the file: the supplier's documents, approvals from Kuwaiti
+ * The import as a sequence of steps, worked out from the file: the supplier's documents, approvals from Russian
  * authorities, loading, arrival and the delivery order, the broker's appointment, and the declaration, Sila's last step
  * (the duty, customs' check, the release and the port follow in the systems that own them), in the order the trade runs
  * the file's own choices in (arranged). Several steps can be under way at once (the supplier's documents and an
@@ -171,7 +171,7 @@ export function stepsOf(s: Shipment, now: number, creditIn = true, sets: Pick<Ba
 
   // the document steps in the order their dates fall; the customs steps always follow them
   // the permits the goods need before they ship come before the supplier's documents, whatever the payment: the
-  // exporting country's certificate has to meet the permit's conditions before the goods leave (GCC Agricultural
+  // exporting country's certificate has to meet the permit's conditions before the goods leave (EAEU Agricultural
   // Quarantine Law, Art. 15(2)); under a credit they come before it too, as the bank opens the credit against them
   const approvalsStep: Step = { key: "approvals", who: owners(approvals), items: approvals, state: docState(approvals), when: firstDue(approvals) };
   const permitsBefore = approvals.some((i) => i.due === "before_shipping");
@@ -308,9 +308,9 @@ function arrange(s: Shipment, steps: Step[]): Step[] {
   const next = stepsAfter(s, steps);
   let last = 0;
   // (a step dated by a day, the sailing or the arrival, happened some time that day: after that day's acts of the hour,
-  // never at its midnight. The day is read as every date rule reads it, its Kuwait day (arrival.ts, format.ts homeDay),
+  // never at its midnight. The day is read as every date rule reads it, its Moscow day (arrival.ts, format.ts homeDay),
   // whatever form it is kept in: a bare date (run H, D380: "Loading and the sea waybill" above the order's acceptance)
-  // or the start of Kuwait's day a date field sends (manual run 2, 15 November: the same, on the broker's file))
+  // or the start of Moscow's day a date field sends (manual run 2, 15 November: the same, on the broker's file))
   const byDay = (x: Step, t: string) => /^\d{4}-\d{2}-\d{2}$/.test(t) || (x.key === "shipping" && t === s.etd) || (x.key === "arrival" && t === s.eta);
   const instant = (x: Step, t: string) => Date.parse(byDay(x, t) ? homeAt(homeDay(t), "23:59") : t);
   const at = new Map(steps.map((x) => { const t = x.when ?? x.since; last = t ? instant(x, t) || last : last; return [x.key, last] as const; }));
@@ -382,7 +382,7 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; s
   },
   approvals: {
     title: b("Permits and approvals", "التصاريح والموافقات", "Разрешения и одобрения"),
-    detail: b("What the goods need before they ship or are declared: an import permit (PAAF's, for animals and plants), a type approval or a chemicals approval. The agencies' release of the goods follows the declaration, in their own systems.", "ما تحتاجه البضاعة قبل شحنها أو التصريح عنها: إذن استيراد (من الهيئة العامة للزراعة للحيوانات والنباتات)، أو اعتماد نوع، أو موافقة على المواد الكيميائية. ويأتي إفراج الجهات عن البضاعة بعد البيان، في أنظمتها.", "Что нужно товарам до отгрузки или декларирования: разрешение Россельхознадзора на ввоз подконтрольных товаров, декларация или сертификат соответствия ТР ЕАЭС, свидетельство о государственной регистрации. Ведомства проверяют товары после подачи декларации, в своих системах."),
+    detail: b("What the goods need before they ship or are declared: an import permit (Rosselkhoznadzor's, for animals and plants), a type approval or a chemicals approval. The agencies' release of the goods follows the declaration, in their own systems.", "ما تحتاجه البضاعة قبل شحنها أو التصريح عنها: إذن استيراد (من الهيئة العامة للزراعة للحيوانات والنباتات)، أو اعتماد نوع، أو موافقة على المواد الكيميائية. ويأتي إفراج الجهات عن البضاعة بعد البيان، في أنظمتها.", "Что нужно товарам до отгрузки или декларирования: разрешение Россельхознадзора на ввоз подконтрольных товаров, декларация или сертификат соответствия ТР ЕАЭС, свидетельство о государственной регистрации. Ведомства проверяют товары после подачи декларации, в своих системах."),
   },
   shipping: {
     title: b("Loading", "التحميل", "Погрузка"),

@@ -40,7 +40,7 @@ import type { Jobs } from "./ops/status";
 import { homeClock, homeDay } from "../../web/src/lib/format";
 import { PERIODS } from "@core/periods";
 
-// Start: check the configuration, install the rules' server environment and Kuwait's tariff, connect and migrate,
+// Start: check the configuration, install the rules' server environment and the ТН ВЭД, connect and migrate,
 // then serve (ROLE=web), work the outbox (ROLE=worker), or both (ROLE=all, the default).
 
 const config = loadConfig();
@@ -58,7 +58,7 @@ await ensureGenesis(pool);
 // the tariff the rules read is the active version in the reference tables too
 const tariff = await importTariff(pool, tariffPath(config.TARIFF_FILE));
 if (tariff.imported) console.log(`tariff version ${tariff.id} imported and active: ${tariff.lines} lines (${tariff.checksum.slice(0, 12)})`);
-// and the exchange rates it converts with: the Central Bank of Kuwait's latest table, once fetched
+// and the exchange rates it converts with: the Bank of Russia's latest table, once fetched
 await installRates(pool);
 // and FATF's lists the due diligence weighs countries by, as last read
 await installCountryRisk(pool);
@@ -207,7 +207,7 @@ if (config.ROLE !== "web") {
     finally { valuing = false; }
   };
   const values = comtrade ? setInterval(() => { if (awake()) void value(); }, 600_000) : undefined;
-  // the Central Bank of Kuwait's exchange rates: its table once a day (checked hourly, so a missed day is soon made up)
+  // the Bank of Russia's exchange rates: its table once a day (checked hourly, so a missed day is soon made up)
   const fx = config.FX_RATES === "on" ? fxFrom(config.FX_BASE) : null;
   let rating = false;
   const rate = async () => {
@@ -253,7 +253,7 @@ if (config.ROLE !== "web") {
     finally { watching = false; }
   };
   const watches = regulation ? setInterval(() => { if (awake()) void watch(); }, 600_000) : undefined;
-  // Sila's daily round, from 07:00 in Kuwait: each post's integrity brief for the month just ended (once, the first
+  // Sila's daily round, from 07:00 in Moscow: each post's integrity brief for the month just ended (once, the first
   // round of the month), the day's reminders on open files, then the day's e-mail to the people working in Sila (which
   // tells a head their brief is in). Each runs once a day (its command's key carries the date, a brief's its month), and
   // a server that was asleep through the morning runs it when it wakes.

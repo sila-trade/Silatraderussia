@@ -9,12 +9,12 @@ import { declarationOf } from "./declared";
 const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
 
 /**
- * The document library: every document a Kuwaiti shipment file can meet, by family, with how Sila handles it.
- * Built from CargoX's catalogue plus what Kuwait's clearance uses; the reasoning per type is in research/08 §3.
+ * The document library: every document a Russian shipment file can meet, by family, with how Sila handles it.
+ * Built from CargoX's catalogue plus what Russia's clearance uses; the reasoning per type is in research/08 §3.
  *
  * Handling classes:
  * - title:   one holder at a time; endorse, transfer, surrender (Sila's register of control).
- * - checked: Sila reads the data and cross-checks it against the file and Kuwait's rules.
+ * - checked: Sila reads the data and cross-checks it against the file and Russia's rules.
  * - signed:  signed by a verified company, fingerprinted, versioned, verifiable by anyone.
  */
 export type Handling = "title" | "checked" | "signed";
@@ -27,12 +27,12 @@ export type LibraryEntry = {
   name: Bi;
   short: Bi;
   desc: Bi;
-  kuwait?: Bi; // where it shows up in a Kuwaiti shipment
+  here?: Bi; // where it shows up in a Russian shipment
   later?: Bi; // when it is not live yet: what it waits for
 };
 
-const E = (type: DocType, family: Family, handling: Handling, name: Bi, short: Bi, desc: Bi, kuwait?: Bi, later?: Bi): LibraryEntry =>
-  ({ type, family, handling, name, short, desc, kuwait, later });
+const E = (type: DocType, family: Family, handling: Handling, name: Bi, short: Bi, desc: Bi, here?: Bi, later?: Bi): LibraryEntry =>
+  ({ type, family, handling, name, short, desc, here, later });
 
 const STAGE3 = b("Not carried in the shipment file yet", "لا يُحمَل في ملف الشحنة بعد", "Пока не входит в досье поставки");
 
@@ -43,7 +43,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("Required for sea imports; the import-licence holder must be named as consignee.", "مطلوبة للاستيراد البحري، ويجب أن يُذكر صاحب رخصة الاستيراد كمرسل إليه.", "Требуется при ввозе морем.")),
   E("EBL", "transport", "title", b("Electronic bill of lading (eBL)", "سند الشحن الإلكتروني", "Электронный коносамент (eBL)"), b("eBL", "سند الشحن الإلكتروني", "eBL"),
     b("A carrier-issued bill of lading that moves electronically: one holder at a time, endorsed and transferred, surrendered for delivery.", "سند يصدره الناقل وينتقل إلكترونياً: حامل واحد في كل مرة، يُظهَّر ويُنقل، ثم يُسلَّم إلى الناقل لاستلام البضاعة.", "Коносамент перевозчика в электронной форме: один держатель в каждый момент, индоссируется и передается, сдается для выдачи груза."),
-    b("Surrendered to the carrier's agent in Kuwait, who issues the delivery order.", "تُسلَّم لوكيل الناقل في الكويت الذي يصدر إذن التسليم.", "Сдается агенту перевозчика в России, который выдает деливери-ордер.")),
+    b("Surrendered to the carrier's agent in Russia, who issues the delivery order.", "تُسلَّم لوكيل الناقل في روسيا الذي يصدر إذن التسليم.", "Сдается агенту перевозчика в России, который выдает деливери-ордер.")),
   E("HBL", "transport", "title", b("House bill of lading", "سند الشحن الفرعي", "Домашний коносамент"), b("House B/L", "سند الشحن الفرعي", "House B/L"),
     b("Issued by a forwarder or NVOCC to the shipper; paper or electronic.", "يصدرها وكيل الشحن أو الناقل غير المشغّل للسفن (NVOCC) للشاحن، ورقية أو إلكترونية.", "Выдается экспедитором или NVOCC грузоотправителю; бумажный или электронный."),
     b("Consolidated sea shipments through a forwarder.", "الشحنات البحرية المجمّعة عبر وكيل شحن.", "Сборные морские отправки через экспедитора.")),
@@ -55,20 +55,20 @@ export const LIBRARY: LibraryEntry[] = [
     b("Bulk cargo: grain, cement, steel.", "البضائع السائبة: الحبوب والإسمنت والحديد.", "Навалочные грузы: зерно, цемент, сталь.")),
   E("SWB", "transport", "checked", b("Sea waybill", "مستند الشحن البحري غير القابل للتداول", "Морская накладная"), b("Sea waybill", "مستند الشحن البحري", "Морская накладная"),
     b("A non-negotiable receipt for sea freight; the named consignee collects without an original.", "إيصال غير قابل للتداول للشحن البحري؛ يستلم المرسل إليه المسمّى دون أصل.", "Необоротная расписка в получении груза для морской перевозки; указанный грузополучатель получает груз без оригинала."),
-    b("Accepted as an electronic record under Kuwait's e-transactions law.", "مقبولة كسجل إلكتروني وفق قانون المعاملات الإلكترونية الكويتي.", "Принимается как электронный документ.")),
+    b("Accepted as an electronic record under Russia's e-transactions law.", "مقبولة كسجل إلكتروني وفق قانون المعاملات الإلكترونية الروسي.", "Принимается как электронный документ.")),
   E("TELEX", "transport", "signed", b("Telex release", "الإفراج البرقي", "Телексный релиз"), b("Telex release", "الإفراج البرقي", "Телексный релиз"),
     b("The carrier's notice that originals were surrendered at origin, so the cargo can be released at destination.", "إشعار الناقل بتسليم الأصول في بلد الشحن ليُفرج عن البضاعة في الوصول.", "Уведомление перевозчика о сдаче оригиналов в пункте отправления, позволяющее выдать груз в пункте назначения.")),
   E("AWB", "transport", "checked", b("Air waybill", "وثيقة الشحن الجوي", "Авиагрузовая накладная"), b("Air waybill", "وثيقة الشحن الجوي", "Авиагрузовая накладная"),
     b("The airline's or its agent's receipt and contract for air freight, master or eAWB.", "إيصال شركة الطيران أو وكيلها وعقد الشحن الجوي، رئيسية أو إلكترونية.", "Расписка и договор авиаперевозки авиакомпании или ее агента, основная или eAWB."),
-    b("Required for air imports through Kuwait International Airport.", "مطلوبة للاستيراد الجوي عبر مطار الكويت الدولي.", "Требуется при ввозе воздушным транспортом.")),
+    b("Required for air imports through Sheremetyevo.", "مطلوبة للاستيراد الجوي عبر مطار روسيا الدولي.", "Требуется при ввозе воздушным транспортом.")),
   E("HAWB", "transport", "checked", b("House air waybill", "وثيقة الشحن الجوي الفرعية", "Домашняя авиагрузовая накладная"), b("House AWB", "وثيقة الشحن الجوي الفرعية", "House AWB"),
     b("Issued by the forwarder for each shipment inside a consolidation.", "يصدرها وكيل الشحن لكل شحنة داخل شحنة مجمّعة.", "Выдается экспедитором на каждую отправку в составе сборного груза.")),
   E("CMR", "transport", "checked", b("Road consignment note (CMR)", "سند النقل البري (CMR)", "Международная товарно-транспортная накладная (CMR)"), b("Road consignment note", "سند النقل البري", "Накладная CMR"),
     b("The contract and receipt for road freight; truck plate and consignee.", "عقد وإيصال النقل البري؛ لوحة الشاحنة والمرسل إليه.", "Договор и расписка при автомобильной перевозке; номер транспортного средства и грузополучатель."),
-    b("Required for land imports, for example through Nuwaiseeb.", "مطلوب للاستيراد البري، مثل منفذ النويصيب.", "Требуется при ввозе автомобильным транспортом, например через МАПП Верхний Ларс.")),
+    b("Required for land imports, for example through Pogranichny.", "مطلوب للاستيراد البري، مثل منفذ النويصيب.", "Требуется при ввозе автомобильным транспортом, например через МАПП Верхний Ларс.")),
   E("CIM", "transport", "signed", b("Rail consignment note (CIM / SMGS)", "مستند النقل بالسكك الحديدية", "Железнодорожная накладная (ЦИМ / СМГС)"), b("Rail consignment note", "مستند النقل بالسكك الحديدية", "Железнодорожная накладная"),
     b("The contract and receipt for rail freight.", "عقد وإيصال النقل بالسكك الحديدية.", "Договор и расписка при железнодорожной перевозке."),
-    b("For the GCC railway when it reaches Kuwait.", "لسكة حديد الخليج عند وصولها إلى الكويت.", "Ввоз железнодорожным транспортом, например через Забайкальск или Гродеково.")),
+    b("For the EAEU railway when it reaches Russia.", "لسكة حديد الخليج عند وصولها إلى روسيا.", "Ввоз железнодорожным транспортом, например через Забайкальск или Гродеково.")),
   E("MANIFEST", "transport", "signed", b("Cargo manifest", "بيان الحمولة (المانيفست)", "Грузовой манифест"), b("Manifest", "بيان الحمولة", "Манифест"),
     b("The list of all cargo on a vessel, flight or truck, signed by the master or agent.", "قائمة كل البضائع على السفينة أو الطائرة أو الشاحنة، يوقّعها الربان أو الوكيل.", "Перечень всех грузов на судне, воздушном судне или грузовике, подписанный капитаном или агентом."),
     b("Filed by the carrier or its agent; linked to the file by its MRN.", "يقدّمه الوكيل الملاحي، ويرتبط بالملف برقم بيان الحمولة (MRN).", "Подается перевозчиком или его агентом в составе предварительной информации; связан с досье по номеру.")),
@@ -138,7 +138,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("The declaration states its number and date (EAEU Customs Code, Art. 108). From 3 million roubles, the importer's bank registers it and gives it a unique contract number (Bank of Russia Instruction 181-I).", "يذكر البيان رقمه وتاريخه.", "Декларация указывает его номер и дату (ТК ЕАЭС, ст. 108). При сумме от 3 млн руб. банк импортера ставит его на учет и присваивает уникальный номер контракта (Инструкция Банка России № 181-И).")),
   E("BOM", "commercial", "signed", b("Bill of materials", "قائمة المواد", "Спецификация материалов"), b("Bill of materials", "قائمة المواد", "Спецификация материалов"),
     b("The components of a manufactured product.", "مكونات منتج مصنّع.", "Компоненты изготовленного изделия."),
-    b("Industrial imports under a PAI licence.", "الواردات الصناعية برخصة الهيئة العامة للصناعة.", "Промышленный ввоз (сборка, промышленная переработка).")),
+    b("Industrial imports under a Minpromtorg licence.", "الواردات الصناعية برخصة الهيئة العامة للصناعة.", "Промышленный ввоз (сборка, промышленная переработка).")),
 
   // origin
   E("COO", "origin", "checked", b("Certificate of origin", "شهادة المنشأ", "Сертификат о происхождении товара"), b("Certificate of origin", "شهادة المنشأ", "Сертификат о происхождении товара"),
@@ -148,16 +148,16 @@ export const LIBRARY: LibraryEntry[] = [
   // certificates, permits and approvals
   E("HEALTH", "certificates", "signed", b("Health certificate", "الشهادة الصحية", "Санитарный сертификат"), b("Health certificate", "الشهادة الصحية", "Санитарный сертификат"),
     b("The exporting country's authority certifies the food is fit to eat.", "تشهد الجهة المختصة في بلد التصدير بصلاحية الغذاء للاستهلاك.", "Компетентный орган страны-экспортера удостоверяет, что продукция пригодна в пищу."),
-    b("Food and meat (PAFN).", "الأغذية واللحوم (الهيئة العامة للغذاء والتغذية).", "Пищевая продукция и мясо.")),
+    b("Food and meat (Rospotrebnadzor).", "الأغذية واللحوم (الهيئة العامة للغذاء والتغذية).", "Пищевая продукция и мясо.")),
   E("PHYTO", "certificates", "signed", b("Phytosanitary certificate", "شهادة الصحة النباتية", "Фитосанитарный сертификат"), b("Phytosanitary certificate", "شهادة الصحة النباتية", "Фитосанитарный сертификат"),
     b("Plants and plant products are free of pests.", "خلو النباتات ومنتجاتها من الآفات.", "Растения и растительная продукция свободны от вредных организмов."),
-    b("Plants, seeds and produce (PAAF).", "النباتات والبذور والمنتجات الزراعية (الهيئة العامة للزراعة).", "Растения, семена и плодоовощная продукция (Россельхознадзор).")),
+    b("Plants, seeds and produce (Rosselkhoznadzor).", "النباتات والبذور والمنتجات الزراعية (الهيئة العامة للزراعة).", "Растения, семена и плодоовощная продукция (Россельхознадзор).")),
   E("VET", "certificates", "signed", b("Veterinary certificate", "الشهادة البيطرية", "Ветеринарный сертификат"), b("Veterinary certificate", "الشهادة البيطرية", "Ветеринарный сертификат"),
     b("Animal products and live animals meet health rules.", "مطابقة المنتجات الحيوانية والحيوانات الحية للاشتراطات الصحية.", "Продукция животного происхождения и живые животные отвечают ветеринарным требованиям."),
-    b("Meat, dairy and live animals (PAAF).", "اللحوم والألبان والحيوانات الحية (الهيئة العامة للزراعة).", "Мясо, молочная продукция и живые животные (Россельхознадзор).")),
+    b("Meat, dairy and live animals (Rosselkhoznadzor).", "اللحوم والألبان والحيوانات الحية (الهيئة العامة للزراعة).", "Мясо, молочная продукция и живые животные (Россельхознадзор).")),
   E("HALAL", "certificates", "signed", b("Halal certificate", "شهادة الحلال", "Сертификат халяль"), b("Halal certificate", "شهادة الحلال", "Сертификат халяль"),
     b("Slaughter and processing meet halal requirements, from an approved body.", "مطابقة الذبح والتصنيع لاشتراطات الحلال من جهة معتمدة.", "Убой и переработка соответствуют требованиям халяль, от аккредитованного органа."),
-    b("Meat and poultry (PAFN halal guide).", "اللحوم والدواجن (دليل الحلال للهيئة العامة للغذاء).", "Мясо и птица.")),
+    b("Meat and poultry (Rospotrebnadzor halal guide).", "اللحوم والدواجن (دليل الحلال للهيئة العامة للغذاء).", "Мясо и птица.")),
   E("IMPPERMIT", "certificates", "signed", b("Import permit (Rosselkhoznadzor)", "Import permit (Rosselkhoznadzor)", "Разрешение на ввоз (Россельхознадзор)"), b("Import permit", "Import permit", "Разрешение на ввоз"),
     b("Rosselkhoznadzor's permit to import goods under veterinary control, issued in FGIS Argus: the goods, their quantity, the exporting country and establishment, and the conditions.", "Rosselkhoznadzor's permit to import goods under veterinary control, issued in FGIS Argus: the goods, their quantity, the exporting country and establishment, and the conditions.", "Разрешение Россельхознадзора на ввоз подконтрольных товаров, оформленное в ФГИС «Аргус»: товары, их количество, страна и предприятие-экспортер, условия ввоза."),
     b("Live animals, their genetic material and feed, before they ship.", "Live animals, their genetic material and feed, before they ship.", "Живые животные, их генетический материал и корма, до отгрузки.")),
@@ -177,7 +177,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("The applicant's declaration that the products meet the EAEU's technical regulations, on test reports, registered in the unified register (FGIS Rosaccreditation).", "The applicant's declaration that the products meet the EAEU's technical regulations, on test reports, registered in the unified register (FGIS Rosaccreditation).", "Декларация заявителя о соответствии продукции техническим регламентам ЕАЭС, принятая на основании протоколов испытаний и зарегистрированная в едином реестре (ФГИС Росаккредитации)."),
     b("Goods the technical regulations put under declaration: most electrical goods, food, cosmetics, packaging, furniture.", "Goods the technical regulations put under declaration: most electrical goods, food, cosmetics, packaging, furniture.", "Продукция, подлежащая декларированию по техническим регламентам: большая часть электротехники, пищевая продукция, косметика, упаковка, мебель.")),
   E("AGENCY", "certificates", "signed", b("Approval from another agency", "موافقة جهة حكومية أخرى", "Разрешение другого органа"), b("Agency approval", "موافقة جهة", "Разрешение органа"),
-    b("The approval, licence or permit Kuwait's tariff or law requires from another agency before the goods are imported, such as the Ministry of Interior's licence for weapons or the Civil Aviation Authority's permit for drones.", "الموافقة أو الترخيص أو التصريح الذي تشترطه التعرفة الكويتية أو القانون من جهة أخرى قبل استيراد البضاعة، مثل ترخيص وزارة الداخلية للأسلحة أو تصريح الطيران المدني للطائرات بدون طيار.", "Разрешение, лицензия или заключение, которое право ЕАЭС или России требует от другого органа до ввоза товаров, например лицензия Минпромторга или разрешение Росгвардии на оружие."),
+    b("The approval, licence or permit the EAEU's or Russia's law requires from another body before the goods are imported, such as the Ministry of Industry and Trade's licence or Rosgvardia's permit for weapons.", "الموافقة أو الترخيص أو التصريح الذي يشترطه قانون الاتحاد أو روسيا من جهة أخرى قبل استيراد البضاعة، مثل ترخيص وزارة الصناعة والتجارة أو تصريح الحرس الوطني الروسي للأسلحة.", "Разрешение, лицензия или заключение, которое право ЕАЭС или России требует от другого органа до ввоза товаров, например лицензия Минпромторга или разрешение Росгвардии на оружие."),
     b("Whatever agency the tariff names for the goods.", "أي جهة تذكرها التعرفة للبضاعة.", "Любой орган, указанный для товаров в мерах нетарифного регулирования.")),
   E("SDS", "certificates", "signed", b("Safety data sheet (SDS)", "صحيفة بيانات السلامة", "Паспорт безопасности (SDS)"), b("Safety data sheet", "بيانات السلامة", "Паспорт безопасности"),
     b("Hazards, handling and emergency measures for a substance.", "مخاطر المادة وطرق التعامل وإجراءات الطوارئ.", "Опасности, обращение и аварийные меры для вещества."),
@@ -211,7 +211,7 @@ export const LIBRARY: LibraryEntry[] = [
   E("GUARANTEE", "finance", "signed", b("Bank guarantee", "خطاب الضمان", "Банковская гарантия"), b("Guarantee", "خطاب الضمان", "Гарантия"),
     b("A bank's guarantee of a party's performance or payment.", "ضمان بنك لأداء طرف أو دفعه.", "Гарантия банка в обеспечение исполнения или оплаты стороной."), undefined, STAGE3),
   E("FREIGHT", "commercial", "checked", b("Freight invoice", "فاتورة الشحن", "Счет за фрахт"), b("Freight invoice", "فاتورة الشحن", "Счет за фрахт"),
-    b("The forwarder's or carrier's invoice for carrying the goods to Kuwait.", "فاتورة وكيل الشحن أو الناقل عن نقل البضاعة حتى الكويت.", "Счет экспедитора или перевозчика за перевозку товаров до места ввоза."),
+    b("The forwarder's or carrier's invoice for carrying the goods to Russia.", "فاتورة وكيل الشحن أو الناقل عن نقل البضاعة حتى روسيا.", "Счет экспедитора или перевозчика за перевозку товаров до места ввоза."),
     b("Under EXW, FCA, FAS and FOB: customs adds the freight to the price for the value it charges duty on.", "بشروط EXW وFCA وFAS وFOB: تضيف الجمارك أجور الشحن إلى السعر في القيمة التي تُحتسب عليها الرسوم.", "При EXW, FCA, FAS и FOB: расходы на перевозку до места прибытия на таможенную территорию ЕАЭС включаются в таможенную стоимость (ст. 40 ТК ЕАЭС).")),
   E("INSCERT", "finance", "signed", b("Insurance certificate", "شهادة التأمين", "Страховой сертификат"), b("Insurance certificate", "شهادة التأمين", "Страховой сертификат"),
     b("Proof of cargo insurance for a shipment.", "إثبات تأمين البضاعة لشحنة.", "Подтверждение страхования груза по поставке."),
@@ -240,7 +240,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("The company's record in the Unified State Register of Legal Entities, kept by the Federal Tax Service: its OGRN, INN and KPP, its address, and who acts for it without a power of attorney.", "قيد الشركة في السجل الحكومي الموحد للأشخاص الاعتباريين لدى مصلحة الضرائب: رقمها الأساسي ورقمها الضريبي وعنوانها ومن يمثلها دون توكيل.", "Сведения о компании в Едином государственном реестре юридических лиц (ФНС России): ОГРН, ИНН и КПП, адрес и лицо, имеющее право действовать от ее имени без доверенности (ФЗ № 129-ФЗ)."),
     b("Given once when the company registers on Sila, and kept on its account.", "يُقدَّم مرة عند تسجيل الشركة في صلة ويُحفظ في حسابها.", "Предоставляется один раз при регистрации компании в Sila и хранится в ее аккаунте.")),
   E("IL", "company", "checked", b("Import licence", "رخصة الاستيراد", "Лицензия на импорт"), b("Import licence", "رخصة الاستيراد", "Лицензия на импорт"),
-    b("The Ministry of Commerce and Industry's licence to import, valid one year.", "رخصة الاستيراد من وزارة التجارة والصناعة، صالحة سنة.", "Лицензия Минпромторга России на ввоз лицензируемых товаров."),
+    b("The Ministry of Industry and Trade's licence to import goods under licensing.", "ترخيص وزارة الصناعة والتجارة لاستيراد البضائع الخاضعة للترخيص.", "Лицензия Минпромторга России на ввоз лицензируемых товаров."),
     b("The holder must be the consignee on the transport document.", "يجب أن يكون صاحبها هو المرسل إليه في مستند النقل.", "Лицензиат должен быть грузополучателем в транспортном документе.")),
   E("SIG", "company", "signed", b("Authority to sign", "صلاحية التوقيع", "Документ о полномочиях подписанта"), b("Authority to sign", "صلاحية التوقيع", "Полномочия подписанта"),
     b("The decision appointing the company's head, who signs for it without a power of attorney, or the power of attorney of whoever else signs for it: a machine-readable one where they sign electronically.", "قرار تعيين رئيس الشركة الذي يوقّع عنها دون توكيل، أو توكيل من يوقّع عنها غيره: توكيل إلكتروني مقروء آلياً إذا وقّع إلكترونياً.", "Решение о назначении единоличного исполнительного органа, который подписывает без доверенности, либо доверенность иного подписанта: машиночитаемая доверенность (МЧД), если он подписывает электронной подписью (ФЗ № 63-ФЗ)."),
@@ -248,8 +248,8 @@ export const LIBRARY: LibraryEntry[] = [
   E("MANDATE", "customs", "signed", b("Broker appointment", "تفويض المخلّص الجمركي", "Назначение таможенного представителя"), b("Broker appointment", "تفويض المخلّص", "Назначение таможенного представителя"),
     b("The owner's letter of representation appointing a customs broker to clear its shipments, in force until either ends it.", "خطاب تمثيل المالك الذي يفوّض مخلّصاً جمركياً بتخليص شحناته، ساري حتى ينهيه أحدهما.", "Поручение владельца товаров таможенному представителю на таможенное оформление его поставок, действующее до прекращения любой из сторон."),
     b("Signed once in Sila in place of the paper letter; each shipment given to the customs representative carries a copy (EAEU Customs Code, Art. 401, 404).", "Signed once in Sila in place of the paper letter; each shipment given to the customs representative carries a copy (EAEU Customs Code, Art. 401, 404).", "Подписывается один раз в Sila вместо бумажного документа; каждая переданная представителю поставка сопровождается его копией (ст. 405 ТК ЕАЭС).")),
-  E("CHAMBERCERT", "company", "signed", b("Chamber membership (KCCI)", "عضوية غرفة التجارة", "Членство в торгово-промышленной палате"), b("Chamber membership", "عضوية الغرفة", "Членство в ТПП"),
-    b("Membership of the Kuwait Chamber of Commerce and Industry, renewed each year.", "العضوية في غرفة تجارة وصناعة الكويت، تُجدَّد كل سنة.", "Членство в торгово-промышленной палате, продлеваемое ежегодно."),
+  E("CHAMBERCERT", "company", "signed", b("Chamber membership (CCI of Russia)", "عضوية غرفة التجارة", "Членство в торгово-промышленной палате"), b("Chamber membership", "عضوية الغرفة", "Членство в ТПП"),
+    b("Membership of the Russia Chamber of Commerce and Industry, renewed each year.", "العضوية في غرفة تجارة وصناعة روسيا، تُجدَّد كل سنة.", "Членство в торгово-промышленной палате, продлеваемое ежегодно."),
     b("The import licence rests on it.", "تقوم عليها رخصة الاستيراد.", "Не требуется для ввоза в Россию.")),
   E("CBL", "company", "checked", b("Entry in the register of customs representatives", "القيد في سجل الممثلين الجمركيين", "Свидетельство о включении в реестр таможенных представителей"), b("Register of customs representatives", "سجل الممثلين الجمركيين", "Реестр таможенных представителей"),
     b("The Federal Customs Service's entry of the company in the register of customs representatives, which lets it make customs operations for others (EAEU Customs Code, Arts. 401, 402).", "قيد مصلحة الجمارك الاتحادية للشركة في سجل الممثلين الجمركيين، الذي يجيز لها إجراء العمليات الجمركية للغير (مدونة الجمارك للاتحاد، المادتان 401 و402).", "Включение ФТС России компании в реестр таможенных представителей, дающее право совершать таможенные операции от имени и по поручению других лиц (ТК ЕАЭС, ст. 401, 402)."),
@@ -264,13 +264,13 @@ export const LIBRARY: LibraryEntry[] = [
     b("The board resolution or power of attorney by which the person who signs for the company in Sila may bind it, or a bank's list of authorised signatures.", "قرار مجلس الإدارة أو التوكيل الذي يجيز للشخص الذي يوقّع عن الشركة في صلة إلزامها، أو قائمة التواقيع المعتمدة لدى البنك.", "Решение совета директоров или доверенность (в том числе машиночитаемая доверенность), по которой лицо, подписывающее от имени компании в Sila, может ее обязывать, либо перечень уполномоченных подписей банка."),
     b("The person who signs bills of lading, endorsements and releases in Sila.", "الشخص الذي يوقّع سندات الشحن والتظهيرات والإفراجات في صلة.", "Лицо, которое подписывает коносаменты, индоссаменты и разрешения на выдачу в Sila.")),
   E("BANKLIC", "company", "checked", b("Banking licence", "الترخيص المصرفي", "Банковская лицензия"), b("Banking licence", "الترخيص المصرفي", "Банковская лицензия"),
-    b("The bank's licence or registration with its banking regulator (the Central Bank of Kuwait for a bank in Kuwait).", "ترخيص البنك أو قيده لدى الجهة الرقابية المصرفية (بنك الكويت المركزي للبنوك في الكويت).", "Лицензия или регистрация банка у его банковского регулятора (Банк России для банка в России)."),
+    b("The bank's licence or registration with its banking regulator (the Bank of Russia for a bank in Russia).", "ترخيص البنك أو قيده لدى الجهة الرقابية المصرفية (بنك روسيا المركزي للبنوك في روسيا).", "Лицензия или регистрация банка у его банковского регулятора (Банк России для банка в России)."),
     b("Checked against the regulator's own register of banks.", "يُتحقق منه في سجل البنوك لدى الجهة الرقابية.", "Проверяется по реестру банков самого регулятора.")),
   E("SHIPAGENT", "company", "checked", b("Ship agent registration", "قيد وكيل السفن", "Договор морского агентирования"), b("Ship agent registration", "قيد وكيل السفن", "Договор морского агентирования"),
-    b("The company's entry in the register of ship agents, without which no one acts as one in Kuwait, and its approval as an agent at Kuwait's ports.", "قيد الشركة في سجل وكلاء السفن، الذي لا يزاول أحد أعمال وكالة السفن في الكويت دونه، واعتمادها وكيلاً في موانئ الكويت.", "Договор морского агентирования с судовладельцем, по которому агент действует от его имени в порту (КТМ РФ, ст. 236–237)."),
-    b("Checked against the register and the Kuwait Ports Authority's list of approved agents.", "يُتحقق منه في السجل وفي قائمة الوكلاء المعتمدين لدى مؤسسة الموانئ.", "Проверяется по договору и данным администрации порта.")),
+    b("The company's entry in the register of ship agents, without which no one acts as one in Russia, and its approval as an agent at Russia's ports.", "قيد الشركة في سجل وكلاء السفن، الذي لا يزاول أحد أعمال وكالة السفن في روسيا دونه، واعتمادها وكيلاً في موانئ روسيا.", "Договор морского агентирования с судовладельцем, по которому агент действует от его имени в порту (КТМ РФ, ст. 236–237)."),
+    b("Checked against the register and the Russia Ports Authority's list of approved agents.", "يُتحقق منه في السجل وفي قائمة الوكلاء المعتمدين لدى مؤسسة الموانئ.", "Проверяется по договору и данным администрации порта.")),
   E("AGENTAPPT", "company", "signed", b("Carrier's appointment of its agent", "تعيين الناقل لوكيله", "Назначение агента перевозчиком"), b("Agent appointment", "تعيين الوكيل", "Назначение агента"),
-    b("The shipping line's letter appointing the company its agent in Kuwait: to receive and deliver its cargo and act for it there.", "خطاب الخط الملاحي بتعيين الشركة وكيلاً له في الكويت: لاستلام بضائعه وتسليمها وتمثيله فيها.", "Письмо судоходной линии о назначении компании своим агентом в России: принимать и выдавать ее грузы и действовать от ее имени."),
+    b("The shipping line's letter appointing the company its agent in Russia: to receive and deliver its cargo and act for it there.", "خطاب الخط الملاحي بتعيين الشركة وكيلاً له في روسيا: لاستلام بضائعه وتسليمها وتمثيله فيها.", "Письмо судоходной линии о назначении компании своим агентом в России: принимать и выдавать ее грузы и действовать от ее имени."),
     b("The agent takes surrenders and issues delivery orders for this carrier only.", "يتسلم الوكيل سندات الشحن ويصدر أذون التسليم لهذا الناقل فقط.", "Агент принимает сдачу и выдает деливери-ордеры только для этого перевозчика.")),
   E("CARRIAGE", "company", "signed", b("Terms of carriage", "شروط النقل", "Условия перевозки"), b("Terms of carriage", "شروط النقل", "Условия перевозки"),
     b("The carrier's standard terms and conditions of carriage, as printed on its bills of lading.", "الشروط والأحكام القياسية للنقل لدى الناقل، كما تُطبع على سندات الشحن الصادرة عنه.", "Стандартные условия перевозки перевозчика, как напечатаны на его коносаментах."),
@@ -292,7 +292,7 @@ export const LIBRARY: LibraryEntry[] = [
   E("RELEASE", "customs", "signed", b("Customs release", "الإفراج الجمركي", "Выпуск товаров"), b("Release", "الإفراج", "Выпуск"),
     b("Customs' release of the goods after the declaration is cleared.", "إفراج الجمارك عن البضاعة بعد إنهاء البيان.", "Выпуск товаров таможней после проверки декларации.")),
   E("DUTY", "customs", "signed", b("Duty payment receipt", "إيصال سداد الرسوم", "Подтверждение уплаты таможенных платежей"), b("Duty receipt", "إيصال الرسوم", "Подтверждение уплаты"),
-    b("Proof that duty and fees were paid through the customs eServices.", "إثبات سداد الرسوم في الخدمات الإلكترونية للجمارك.", "Подтверждение уплаты пошлин и сборов через единый лицевой счет плательщика в ФТС России.")),
+    b("Proof that duty and fees were paid from the payer's single personal account at the Federal Customs Service.", "إثبات سداد الرسوم من الحساب الشخصي الموحد للمكلف لدى الجمارك الروسية.", "Подтверждение уплаты пошлин и сборов через единый лицевой счет плательщика в ФТС России.")),
   E("EXPORTDECL", "customs", "signed", b("Export declaration", "بيان التصدير", "Экспортная декларация"), b("Export declaration", "بيان التصدير", "Экспортная декларация"),
     b("The exporting country's customs declaration for the goods, with its reference (an MRN in the EU). Sila compares its goods and value with the invoice.", "البيان الجمركي لبلد التصدير عن البضاعة، مع مرجعه (رقم MRN في الاتحاد الأوروبي). تقارن صلة بضاعته وقيمته بالفاتورة.", "Таможенная декларация страны экспорта на эти товары с ее номером (MRN в ЕС). Sila сравнивает ее товары и стоимость с инвойсом.")),
   E("ENTRYDECL", "customs", "signed", b("Transit declaration at the point of entry", "بيان العبور في منفذ الدخول", "Транзитная декларация в месте прибытия"), b("Transit declaration", "بيان العبور", "Транзитная декларация"),
@@ -322,7 +322,7 @@ export type FileRole = "importer" | "exporter" | "forwarder" | "broker";
  * Who adds each document to a file themselves, beyond its checklist. A document no role adds here reaches the file
  * from whoever issues it: through its checklist item, a request link, or a transfer.
  */
-// (a packing list the file doesn't ask, its invoice standing in for it under Customs Instruction 43/2024, is still the
+// (a packing list the file doesn't ask, its invoice standing in for it under ТК ЕАЭС ст. 108, is still the
 // supplier's to send with its documents, received as any document added: manual run E1, where the supplier had one and
 // no way to send it)
 const ADDED_BY: Partial<Record<DocType, FileRole[]>> = {
@@ -364,7 +364,7 @@ function inTime(t: DocType, s: Shipment, role: FileRole, now: number) {
   // the freight is the buyer's to pay under E and F terms: its forwarder's invoice for it
   if (t === "FREIGHT") return !sellerCarries(s.incoterm);
   if (t === "REMIT") return s.payment === "advance";
-  // an indemnity to the carrier stands in for an original bill of lading that hasn't reached Kuwait by arrival
+  // an indemnity to the carrier stands in for an original bill of lading that hasn't reached Russia by arrival
   if (t === "LOI") return arrivesWithin(s.eta, 7, now);
   if (t === "PAYREQ") return s.payment === "advance" || s.payment === "open";
   // a sight draft goes with a collection against payment where the seller draws one (URC 522 Art. 2(b), 7): under D/A

@@ -40,7 +40,7 @@ function runA() {
   now += HOUR;
   send(id, "PROFORMA");
   // (each line with its origin, packages and weights, and the marks: no packing list or certificate of origin asked)
-  send(id, "INV", seller, { incoterm: "CFR Saint Petersburg", marks: "SALMIYA HOME / KUWAIT / 1-160", lines: [SHELVES] });
+  send(id, "INV", seller, { incoterm: "CFR Saint Petersburg", marks: "SALMIYA HOME / RUSSIA / 1-160", lines: [SHELVES] });
   return id;
 }
 
@@ -96,9 +96,9 @@ describe("review after batch AC, run A", () => {
   });
 
   it("a credit its bank sent in names that bank as the bank names itself, not as the credit printed it (run B, D318)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: [SHELVES.hs], share: true, broker: "mirqab", payment: "lc", billKind: "paper" }) as string;
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC").key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC").key]);
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     st.orgs[bank].name = { en: "Sila Test Bank", ar: "بنك صلة التجريبي" };

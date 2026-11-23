@@ -35,7 +35,7 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
 const open = (more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["1006302100"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more,
 }) as string);
 const eta = new Date(Date.parse(AT) + 20 * 86_400_000).toISOString(), etd = new Date(Date.parse(AT) + 2 * 86_400_000).toISOString();
@@ -50,7 +50,7 @@ const sendListed = (id: string) => {
   file(id).checks = file(id).checks.filter((c) => c.state !== "fail");
 };
 const bankFor = (id: string) => {
-  COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" });
+  COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" });
   const bank = file(id).bank!;
   st.orgs[bank].verified = "verified";
   return { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
@@ -225,7 +225,7 @@ describe("the collecting bank", () => {
     proforma(id);
     // (an import approval or any document of its own still open: it hid the link, and the bank never heard of the file)
     expect(file(id).checklist.some((i) => i.owner === imp.org && isOpen(i) && i.type !== "LC")).toBe(true);
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
     expect(planOf(id, "gulf")).toMatchObject({ tone: "do", title: "Send Sila Test Bank the link to this file", primary: { kind: "share" } });
   });
 
@@ -234,7 +234,7 @@ describe("the collecting bank", () => {
     proforma(id);
     if (isOpen(item(id, "MANDATE") ?? { state: "checked" } as never)) COMMANDS.appointBroker(st, imp, "mirqab", true, id);
     for (const i of file(id).checklist) if (i.owner === imp.org && isOpen(i) && i.type !== "LC") i.state = "checked";
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
     const bank = file(id).bank!;
     expect(st.mails.some((m) => m.to === bank)).toBe(false);
     // ahead of waiting on the supplier: until then the bank knows nothing of the file
@@ -287,7 +287,7 @@ describe("the collecting bank", () => {
     expect(st.requests.filter((r) => r.shipment === id && r.to === desk.org).every((r) => r.state === "done")).toBe(true);
     expect(st.notices.some((n) => n.org === "gulf" && /declined the collection/.test(n.title.en) && /Name another bank/.test(n.body.en))).toBe(true);
     // the next bank the importer names answers afresh
-    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester2@example.com", country: "KW" });
+    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester2@example.com", country: "RU" });
     expect(collectingOf(file(id))).toBeUndefined();
   });
 

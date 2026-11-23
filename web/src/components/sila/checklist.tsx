@@ -57,7 +57,7 @@ type Props = {
 };
 
 /**
- * The documents for this shipment (Kuwait's rules for it, 07 §5.2), grouped by what can be done about them now:
+ * The documents for this shipment (Russia's rules for it, 07 §5.2), grouped by what can be done about them now:
  * to confirm (a field Sila read with low confidence, on a document you uploaded), your turn, waiting on others, later
  * (the bill of lading before loading, the delivery order before arrival), done.
  * Reminders are offered only for what is due within a week and wasn't reminded today. Customs sees the same groups,
@@ -191,7 +191,7 @@ export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen,
 
 /**
  * A transport document covering several invoices: the next one, with a packing list unless its invoice stands for one
- * (Customs Instruction 43/2024); one added and not sent yet can go. Or another supplier's invoice, where the goods were
+ * (ТК ЕАЭС ст. 108); one added and not sent yet can go. Or another supplier's invoice, where the goods were
  * bought from several suppliers: it gets its own link.
  */
 export function MoreInvoices({ s, me }: { s: Shipment; me: Me }) {
@@ -200,7 +200,7 @@ export function MoreInvoices({ s, me }: { s: Shipment; me: Me }) {
   const [other, setOther] = useState(false);
   const [sup, setSup] = useState("");
   const [f, setF] = useState(newCompany());
-  // its goods, picked in Kuwait's tariff as the first supplier's were (the owner, 6 November)
+  // its goods, picked in the ТН ВЭД as the first supplier's were (the owner, 6 November)
   const [codes, setCodes] = useState<string[]>([]);
   const [origin, setOrigin] = useState("");
   const ow = otherSuppliersWords("");
@@ -209,7 +209,7 @@ export function MoreInvoices({ s, me }: { s: Shipment; me: Me }) {
   const others = canAddSupplier(me.st, me.actor, s);
   // the suppliers the importer knows, besides the file's own
   const known = Object.values(me.st.orgs).filter((o) => o.kind === "trading" && o.profile === "exporter" && !o.removed && o.id !== s.exporter);
-  // (a GCC or Arab supplier's origin is a duty-free claim: stated, as for the first supplier)
+  // (an EAEU or Arab supplier's origin is a duty-free claim: stated, as for the first supplier)
   const home = sup === "__new" ? f.country : me.st.orgs[sup]?.country ?? "";
   const ok = codes.length > 0 && (!!origin || originGroup(home) === "other") && (sup === "__new" ? newCompanyOk(f) : !!sup);
   const add = () => { addInvoice(me.actor, s.id, sup === "__new" ? { name: f.name.trim(), email: f.email.trim(), country: f.country } : sup, codes, origin || undefined); setOther(false); setSup(""); setCodes([]); setOrigin(""); };
@@ -505,7 +505,7 @@ function BrokerAsk({ it, s, me, readOnly }: { it: ChecklistItem; s: Shipment; me
 }
 
 /**
- * A document its body may lift for these goods (PAAF's permit for goods it judges low-risk): where the body did, the
+ * A document its body may lift for these goods (Rosselkhoznadzor's permit for goods it judges low-risk): where the body did, the
  * importer's side records its decision with the reference, and the document is no longer asked.
  */
 function Exempt({ s, me, it }: { s: Shipment; me: Me; it: ChecklistItem }) {

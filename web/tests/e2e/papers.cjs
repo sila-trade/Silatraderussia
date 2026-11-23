@@ -5,7 +5,7 @@ const { pickGoods, transport, CHAIRS } = require("./goods.cjs");
 const ROOT = process.env.ROOT || path.resolve(__dirname, "../../out"), OUT = path.join(__dirname, "out", "papers");
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".json": "application/json" };
 const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html"); if (!fs.existsSync(f)) f = path.join(ROOT, "404.html"); r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
-const PAPER_TYPES = ["CR", "IL", "SIG", "KCCI", "CBL", "EXTRACT"];
+const PAPER_TYPES = ["CR", "IL", "SIG", "CCI of Russia", "CBL", "EXTRACT"];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   await new Promise((r) => srv.listen(0, r)); const B = `http://127.0.0.1:${srv.address().port}`; const browser = await chromium.launch();
@@ -31,7 +31,7 @@ const PAPER_TYPES = ["CR", "IL", "SIG", "KCCI", "CBL", "EXTRACT"];
   try {
     await p.goto(B + "/login/"); await p.evaluate(() => { localStorage.clear(); localStorage.setItem("lang", "en"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", exp: Date.now() + 36e5 })); });
     // an importer: the company and its signatory
-    await register("trading", { "#r-name": "Bayan Foods Trading Co.", "#r-cr": "CR 412233", "#r-city": "Block 2, Street 21, Shuwaikh Industrial", "#r-licence": "IL-2026-120044", "#r-customsCode": "141223", "#r-email": "info@bayanfoods.example", "#r-person": "Reem Al-Kandari", "#r-personEmail": "reem@bayanfoods.example" });
+    await register("trading", { "#r-name": "Bayan Foods Trading Co.", "#r-cr": "CR 412233", "#r-city": "Block 2, Street 21, Saint Petersburg Industrial", "#r-licence": "IL-2026-120044", "#r-customsCode": "141223", "#r-email": "info@bayanfoods.example", "#r-person": "Reem Al-Kandari", "#r-personEmail": "reem@bayanfoods.example" });
     ok(/\/trade\/?$/.test(new URL(p.url()).pathname), "registered: into the workspace");
     ok(await p.getByRole("heading", { name: "Finish registering" }).isVisible(), "the workspace asks for the company's papers first");
     const main = await p.locator("main").innerText();
@@ -44,7 +44,7 @@ const PAPER_TYPES = ["CR", "IL", "SIG", "KCCI", "CBL", "EXTRACT"];
     ok(await p.getByRole("heading", { name: "Finish registering" }).isVisible(), "no shipment before the papers are in");
     await addAll();
     s = await st();
-    ok(["CR", "IL", "SIG", "KCCI"].every((t) => s.papers.some((x) => x.org === org.id && x.type === t && s.docs[x.doc]?.file)), "each paper is on the company's account, with its file");
+    ok(["CR", "IL", "SIG", "CCI of Russia"].every((t) => s.papers.some((x) => x.org === org.id && x.type === t && s.docs[x.doc]?.file)), "each paper is on the company's account, with its file");
     ok(s.papers.find((x) => x.org === org.id && x.type === "IL")?.number === "IL-2026-120044", "the import licence's number is the one it registered with");
     ok(!(await p.getByRole("heading", { name: "Finish registering" }).count()), "registered: the papers are in");
     // then Sila verifies the company: until it has, no shipment either
@@ -77,7 +77,7 @@ const PAPER_TYPES = ["CR", "IL", "SIG", "KCCI", "CBL", "EXTRACT"];
 
     // a brokerage: its own four
     await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", exp: Date.now() + 36e5 })));
-    await register("broker", { "#r-name": "Jahra Clearing", "#r-cr": "CR 610044", "#r-city": "Block 3, Street 8, Jahra", "#r-licence": "CB-2026-0711", "#r-email": "ops@jahra-clearing.example", "#r-person": "Fahad Al-Enezi", "#r-personEmail": "fahad@jahra-clearing.example" });
+    await register("broker", { "#r-name": "Podolsk Clearing", "#r-cr": "CR 610044", "#r-city": "Block 3, Street 8, Podolsk", "#r-licence": "CB-2026-0711", "#r-email": "ops@jahra-clearing.example", "#r-person": "Fahad Al-Enezi", "#r-personEmail": "fahad@jahra-clearing.example" });
     const bmain = await p.locator("main").innerText();
     ok(await p.getByRole("heading", { name: "Finish registering" }).isVisible() && ["Commercial registration", "Customs broker licence", "Signature authentication", "Chamber membership"].every((n) => bmain.includes(n)), "a brokerage's four: registration, customs broker licence, signatory, chamber membership");
     await addAll();

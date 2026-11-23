@@ -1,5 +1,5 @@
-// The import declaration the broker keys into the customs system, as the GCC unified declaration lays it out
-// (research/24 §3: KGAC's own workflow, the GCC unified guide, a GCC declaration as filled in on the SAD layout). KGAC
+// The import declaration the broker keys into the customs system, as the EAEU unified declaration lays it out
+// (research/24 §3: the FCS's own workflow, the EAEU unified guide, a EAEU declaration as filled in on the SAD layout). FCS
 // publishes no field list: its own order is confirmed against a real declaration in the customs system (a broker's
 // screen or printout) before the sheet claims it. The sheet Sila gives the broker must carry each field.
 

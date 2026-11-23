@@ -1,10 +1,11 @@
 # Sila (Russia)
 
 Sila is a trade-document and customs platform: a shipment's documents, their checks, the declaration, customs' and the
-agencies' review before arrival, title and trade finance, in one place. This repository is the Russian adaptation. It
-starts from the platform as it runs for Kuwait (its first market), so the examples, the import checklist, the tariff,
-the laws and the customs tools are still Kuwait's until they are replaced: `README.md` lists that work and what each
-part of it affects.
+agencies' review before arrival, title and trade finance, in one place. This repository is the Russian platform,
+adapted from the one first built for Kuwait: its rules, tariff (ТН ВЭД ЕАЭС), laws (ТК ЕАЭС and Russia's), bodies,
+customs posts, money, examples and tests are Russia's and the EAEU's. `scripts/check.sh` fails a commit that names the
+first market's bodies, laws, places or money anywhere in code, tests or tools (`server/scripts/check-home.mjs`).
+`README.md` records how the adaptation was done and what each part of it affected.
 
 ## Principles
 - give value before asking anyone to change or pay;

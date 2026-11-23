@@ -24,8 +24,8 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   ok(/Al-Dhow/.test(h1), `card opens the profile (${h1.trim()})`);
   const hd = await p.evaluate(() => Array.from(document.querySelectorAll("main h2, main h3")).map((h) => h.textContent)); ok(hd.some((t) => t.startsWith("Company papers")) && hd.some((t) => t.startsWith("Usual suppliers")) && hd.some((t) => t.startsWith("Files")), "profile has files, papers and suppliers");
   await p.screenshot({ path: "decl/c2-profile-phone.png", fullPage: true });
-  // PAFN's food release is PAFN's, in its own system after the declaration: nothing the broker owes on Sila
-  ok(!(await p.locator("main li li", { hasText: "Food release" }).count()), "no food release owed on the profile: PAFN gives it in its own system");
+  // Rospotrebnadzor's food release is Rospotrebnadzor's, in its own system after the declaration: nothing the broker owes on Sila
+  ok(!(await p.locator("main li li", { hasText: "Food release" }).count()), "no food release owed on the profile: Rospotrebnadzor gives it in its own system");
   await p.goto(base + "/broker/clients/"); await p.waitForTimeout(1000);
   ok(/^\/broker\/?$/.test(new URL(p.url()).pathname), "the old Clients address goes to the desk");
   await ctx.close();

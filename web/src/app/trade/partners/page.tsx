@@ -55,7 +55,7 @@ export default function Partners() {
         <div className="space-y-6">
           {importer && (
             <Card>
-              <CardHeader title={say(T_PARTNERS_UI.customsBroker)} sub={say(T_PARTNERS_UI.onlyLicensedKuwaitiBrokersFile)} />
+              <CardHeader title={say(T_PARTNERS_UI.customsBroker)} sub={say(T_PARTNERS_UI.onlyRegisteredRepresentativesFile)} />
               {mandates.length === 0 ? <Empty icon="contacts" title={say(T_PARTNERS_UI.noBrokerAppointed)} /> : (
                 <ul className="divide-y divide-line">
                   {mandates.map((r) => {

@@ -14,7 +14,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env src/db/migrate-cli.ts",
     "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "ref:import": "tsx --env-file-if-exists=.env scripts/import-reference.ts",
-    "ref:tariff": "tsx scripts/refresh-tariff.ts",
+    "ref:tariff": "bash ../scripts/tariff/ru/build.sh",
     "ref:locations": "tsx scripts/refresh-locations.ts",
     "admin:create": "tsx --env-file-if-exists=.env scripts/create-admin.ts",
     "db:reset": "tsx --env-file-if-exists=.env scripts/db-reset.ts",

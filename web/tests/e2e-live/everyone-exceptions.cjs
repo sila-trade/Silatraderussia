@@ -27,7 +27,7 @@ let t;
   await col.getByRole("button", { name: /Letter of credit/ }).click();
   await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "shuwaikh");
+  await col.selectOption("#post", "spb");
   await col.selectOption("#forwarder", "__new");
   await col.fill("#fwd-name", "Shunde Pearl River Freight"); await col.fill("#fwd-email", "docs@pearlfreight.example"); await col.selectOption("#fwd-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
@@ -49,12 +49,12 @@ let t;
 
   // ================================================================ the credit through the bank's link, which stays open while the credit runs
   // (the bank examines the documents and pays in its own system: Sila carries the exchange, not the bank's decision)
-  await t.shareWithBank(col, PW.colleague, fileId, { name: "Burgan Bank", email: "tradefinance@burgan.example", ask: ["Letter of credit"] });
+  await t.shareWithBank(col, PW.colleague, fileId, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
   // (a bank not on Sila isn't e-mailed by Sila: the importer sends it the link from the file)
-  const bankUrl = await t.bankLink(col, fileId, "tradefinance@burgan.example");
-  ok(!!bankUrl && !(await t.mailTo("tradefinance@burgan.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
+  const bankUrl = await t.bankLink(col, fileId, "tradefinance@volgacredit.example");
+  ok(!!bankUrl && !(await t.mailTo("tradefinance@volgacredit.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Hamad Al-Ghanim", { number: "BB-ILC-26-005120", date: day(-2), bank: "Burgan Bank K.P.S.C.", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Hamad Al-Ghanim", { number: "BB-ILC-26-005120", date: day(-2), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Bill of lading"] });
   const credited = await until(col, (st) => !!fileOf(st)?.checklist.find((i) => i.type === "LC")?.doc && !!tok(st, fwd));
   ok(credited.docs[fileOf(credited)?.checklist.find((i) => i.type === "LC")?.doc]?.total === 18000 && !!tok(credited, fwd), "the bank uploads the credit for USD 18,000 from its link; the supplier and the forwarder are asked under it");
@@ -125,11 +125,11 @@ let t;
     if (!(await openOnLink(fw, fw.link, "Bill of lading"))) return ok(false, `the forwarder's link has no bill of lading: ${(await main(fw)).split("\n").slice(0, 20).join(" / ")}`);
     for (const [sel, v] of [["#e-number", "PRFSZ2605120"], ["#e-date", day(0)], ["#e-vessel", "COSCO NEBULA"], ["#e-voyage", voyage], ["#e-container", "CSNU6184409"], ["#e-packages", "150"], ["#e-grossKg", "5700"]]) if (await fw.locator(sel).count()) await fw.fill(sel, v);
     if (await fw.locator("#e-pol").count() && !(await fw.locator("#e-pol").inputValue()).trim()) await t.pickPort(fw, "Shenzhen").catch(() => {});
-    if (await fw.locator("#e-pod").count()) await fw.selectOption("#e-pod", "shuwaikh").catch(() => {});
-    // a credit's bill to the order of the issuing bank; the forwarder's agent at Shuwaikh issues the delivery order
+    if (await fw.locator("#e-pod").count()) await fw.selectOption("#e-pod", "spb").catch(() => {});
+    // a credit's bill to the order of the issuing bank; the forwarder's agent at Saint Petersburg issues the delivery order
     const bankOf = fileOf(await state(col))?.bank;
     if (await fw.locator("#e-consignee").count() && bankOf) await fw.selectOption("#e-consignee", bankOf).catch(() => {});
-    if (await fw.locator("#sail-agent").count() && !(await fw.locator("#sail-agent").inputValue())) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Pearl River Kuwait Agencies"); await fw.fill("#sail-agent-email", "do@pearlriver-kw.example"); }
+    if (await fw.locator("#sail-agent").count() && !(await fw.locator("#sail-agent").inputValue())) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Pearl River Russia Agencies"); await fw.fill("#sail-agent-email", "do@pearlriver-kw.example"); }
     return send(fw, "Liang Wei", "the bill of lading");
   };
   ok(await bill("071W"), "the forwarder sends the bill of lading it issued on paper, signed");
@@ -198,7 +198,7 @@ let t;
   await col.getByRole("button", { name: /open account/i }).click();
   await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "shuwaikh");
+  await col.selectOption("#post", "spb");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Open the file/ }).click();
   // a broker not yet appointed is signed for as the file opens; one appointed already takes it unsigned (the owner, 7 November)

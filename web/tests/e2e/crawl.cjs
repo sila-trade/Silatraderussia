@@ -38,8 +38,8 @@ const BAD = /\bundefined\b|\bNaN\b|\[object Object\]|Invalid Date|\bnull\b|Infin
     { ws: "trade", org: "gulf", person: "p-fatima" }, { ws: "trade", org: "dhow", person: "p-saud" }, { ws: "trade", org: "sahara", person: "p-hamad" }, { ws: "trade", org: "kap", person: "p-kap" },
     { ws: "trade", org: "ningbo", person: "p-chen" }, { ws: "trade", org: "levante", person: "p-elena" }, { ws: "trade", org: "jebel", person: "p-rashid" }, { ws: "trade", org: "wafra", person: "p-bader" },
     { ws: "broker", org: "mirqab", person: "p-khalid" }, { ws: "broker", org: "mirqab", person: "p-mona" }, { ws: "broker", org: "bahar", person: "p-ali" },
-    { ws: "customs", org: "kgac", person: "p-fahad" }, { ws: "customs", org: "kgac", person: "p-noura" }, { ws: "customs", org: "kgac", person: "p-enezi" }, { ws: "customs", org: "kgac", person: "p-airport" },
-    { ws: "agency", org: "pafn", person: "p-dana" }, { ws: "agency", org: "pai", person: "p-sara" },
+    { ws: "customs", org: "fts", person: "p-fahad" }, { ws: "customs", org: "fts", person: "p-noura" }, { ws: "customs", org: "fts", person: "p-enezi" }, { ws: "customs", org: "fts", person: "p-airport" },
+    { ws: "agency", org: "rsn", person: "p-dana" }, { ws: "agency", org: "rpn", person: "p-sara" },
     { ws: "admin", org: "sila", person: "p-mariam" },
   ];
   const tabs = { trade: ["overview", "documents", "goods", "checks", "messages", "customs", "history"], broker: ["overview", "documents", "goods", "checks", "messages", "customs", "history"],

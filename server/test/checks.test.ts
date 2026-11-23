@@ -64,7 +64,7 @@ describe("the checks on a file's documents", () => {
   });
 
   it("an invoice that codes a line differently keeps the file's code, and the declared check shows the difference", () => {
-    // opened from Kuwait's tariff: a fungicide; the supplier's invoice prints an insecticide's code
+    // opened from the EAEU tariff: a fungicide; the supplier's invoice prints an insecticide's code
     const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] }) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const inv = s().checklist.find((i) => i.type === "INV")!;
@@ -225,7 +225,7 @@ describe("the checks on a file's documents", () => {
     expect(check("math").state).toBe("fail");
   });
 
-  it("invoice arithmetic agrees to the currency's smallest unit: a cent in dollars, a fils in dinars", () => {
+  it("invoice arithmetic agrees to the currency's smallest unit: a cent in dollars, a millime in Tunisian dinars", () => {
     const [first, ...rest] = INV.lines!;
     const sum = (ls: typeof rest) => ls.reduce((a, l) => a + l.value, 0);
     // a line 40 cents out, the total following it: no longer within half a dollar's slack
@@ -236,8 +236,8 @@ describe("the checks on a file's documents", () => {
     const priced = { ...first, qty: 3, unitPrice: 3.333, value: 10.0 };
     resend("INV", { ...INV, lines: [priced, ...rest], total: sum([priced, ...rest]) });
     expect(check("math").state).toBe("pass");
-    // in dinars, a total one fils out
-    resend("INV", { ...INV, currency: "KWD", lines: [first, ...rest], total: sum([first, ...rest]) + 0.001 });
+    // in Tunisian dinars, a total one millime out
+    resend("INV", { ...INV, currency: "TND", lines: [first, ...rest], total: sum([first, ...rest]) + 0.001 });
     expect(check("math").state).toBe("fail");
   });
 
@@ -249,18 +249,18 @@ describe("the checks on a file's documents", () => {
     expect(check("hs").state).toBe("pass");
     resend("INV", { ...INV, lines: [line(GOODS[0], { hs: code.slice(0, 10) }), ...INV.lines!.slice(1)] });
     expect(check("hs").state).toBe("pass");
-    // a supplier's own code that isn't a line of Kuwait's tariff (its country's national digits): the file declares its
+    // a supplier's own code that isn't a line of the EAEU tariff (its country's national digits): the file declares its
     // own line, so it is flagged and the invoice isn't sent back (the owner, 8 November; run E on Test, 10 November)
     resend("INV", { ...INV, lines: [line(GOODS[0], { hs: "9999999999" }), ...INV.lines!.slice(1)] });
     expect(check("hs").state).toBe("warn");
-    expect(check("hs").detail.en).toMatch(/^9999999999 on the invoice isn't a line of Kuwait's tariff: the file declares its own/);
+    expect(check("hs").detail.en).toMatch(/^9999999999 on the invoice isn't a line of the EAEU tariff: the file declares its own/);
     expect(itemOf("INV").state).not.toBe("needs_correction");
     expect(file().lines[0].hs).toBe(code);
   });
 
   it("an invoice line the file has none for, coded by the supplier's own twelve digits, takes the file's line under its heading (D349)", () => {
     // run E on Test: the file opened with one line (shop shelving); the invoice lists two kinds of shelving, both printed
-    // 9403.20.90.00.00 by the Chinese supplier, which is no line of Kuwait's tariff
+    // 9403.20.90.00.00 by the Chinese supplier, which is no line of the EAEU tariff
     const own = `${GOODS[0].hs.slice(0, 6)}999999`;
     // (the importer's lines, as it gave them opening the file: estimates the invoice's lines replace)
     file().lines = file().lines.map((l) => ({ ...l, estimate: true as const }));
@@ -372,8 +372,8 @@ describe("the checks on a file's documents", () => {
     expect(REGISTRY.submitDocument!.args.safeParse(args([{ ...plLine, origin: "China" }])).success).toBe(false);
   });
 
-  it("a document dated tomorrow in Kuwait is taken at any hour, as the sender's form allows; two days ahead is not", () => {
-    // half past midnight in Kuwait: tomorrow is the 11th
+  it("a document dated tomorrow in Russia is taken at any hour, as the sender's form allows; two days ahead is not", () => {
+    // half past midnight in Russia: tomorrow is the 11th
     setEnv({ now: () => Date.parse("2026-10-09T21:30:00.000Z") });
     expect(() => send("PL", { ...PL, date: "2026-10-12T06:00:00.000Z" })).toThrow(/after today/);
     send("INV", { ...INV, date: "2026-10-11T06:00:00.000Z" });

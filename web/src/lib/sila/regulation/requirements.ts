@@ -173,11 +173,11 @@ export const REQUIREMENTS: Requirement[] = [
   R("medical-device", "ru-rzn", { agency: [9] }, "registration", ru("Medical devices circulate once registered, by Roszdravnadzor or under the EAEU's rules: the registration certificate",
     "Медицинские изделия обращаются после регистрации Росздравнадзором или по правилам ЕАЭС: регистрационное удостоверение"),
     "before-import", cite("ru-fz-323-2011", "38"), "text", { doc: "REGCERT", by: "importer",
-      ask: { rule: "G-MOH", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
+      ask: { rule: "G-REGCERT", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
   R("medicine", "ru-minzdrav", { all: [{ agency: [8] }, { hs: MEDICINES }] }, "registration", ru("Medicines are imported under the Government's procedure; medicinal products for circulation, registered ones only",
     "Лекарственные средства ввозятся в порядке, установленном Правительством; лекарственные препараты для обращения — только зарегистрированные"),
     "before-import", cite("ru-fz-61-2010", "47"), "text", { doc: "REGCERT", by: "importer",
-      ask: { rule: "G-MOH", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
+      ask: { rule: "G-REGCERT", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
 
   // ---------------------------------------------------------------- the Unified list of goods under bans and restrictions (Решение № 30)
   R("ntm-bans", "ru-rpn-nature", { agency: [7] }, "prohibition", ru("Banned from import: ozone-depleting substances and products containing them (section 1.1), hazardous wastes (1.2), plant protection products and persistent organic pollutants (1.4)",

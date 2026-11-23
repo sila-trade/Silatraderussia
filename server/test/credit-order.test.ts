@@ -30,12 +30,12 @@ const item = (id: string, t: string) => file(id).checklist.find((i) => i.type ==
 const asked = (id: string) => st.requests.find((r) => r.shipment === id && r.to === "ningbo");
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
 const open = () => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["1006302100"], share: true, broker: "mirqab", payment: "lc", billKind: "swb",
 }) as string;
 /** the importer's bank, on its link, asked for the credit */
 const bankOn = (id: string) => {
-  COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC").key]);
+  COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC").key]);
   const bank = file(id).bank!;
   return { bank, desk: { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id } };
 };
@@ -104,7 +104,7 @@ describe("under a letter of credit", () => {
     expect(seesDoc(st, file(id), "ningbo", item(id, "LC").doc!)).toBe(true);
     FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf("inv"), "link", undefined, { number: "INV-1" });
     // the credit is no one's to be sent: not the broker's, not customs', not an agency's
-    for (const org of ["mirqab", "fts", "pafn", "pai"]) expect(seesDoc(st, file(id), org, item(id, "LC").doc!)).toBe(false);
+    for (const org of ["mirqab", "fts", "rsn", "rpn"]) expect(seesDoc(st, file(id), org, item(id, "LC").doc!)).toBe(false);
   });
 
   it("the broker, customs and the agencies see no step of the banking, and the history still checks", () => {

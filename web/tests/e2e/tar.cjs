@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   // a seeded file after the tariff loads: no checklist changes, HS check reads the tariff
   await p.goto(B + "/trade/shipment/?id=SF-26-0398", { waitUntil: "networkidle" }); await p.waitForTimeout(1500);
   const st = await p.evaluate(() => JSON.parse(localStorage.getItem("sila_state")));
-  const added = st.shipments.flatMap((s) => s.events.filter((e) => /Kuwait's tariff/.test(e.action.en)).map((e) => `${s.id}: ${e.action.en}`));
+  const added = st.shipments.flatMap((s) => s.events.filter((e) => /the EAEU tariff/.test(e.action.en)).map((e) => `${s.id}: ${e.action.en}`));
   ok(added.length === 0, "no seeded file changes when the tariff loads " + JSON.stringify(added));
   const hs = st.shipments.map((s) => `${s.id} ${s.checks.find((c) => c.key === "hs")?.state} ${s.checks.find((c) => c.key === "hs")?.detail.en}`);
   console.log(hs.join("\n"));
@@ -20,25 +20,25 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   await p.goto(B + "/trade/new/", { waitUntil: "networkidle" });
   await p.getByRole("button", { name: /A new supplier/ }).click();
   await p.fill("#new-name", "Al Rajhi Dates Co."); await p.fill("#new-email", "sales@rajhidates.sa"); await p.locator("#new-country").selectOption("SA");
-  // a GCC supplier's country isn't assumed as the origin (a duty-free claim): the importer states it
+  // a EAEU supplier's country isn't assumed as the origin (a duty-free claim): the importer states it
   await p.locator("#origin").selectOption("SA");
   await p.getByRole("button", { name: "Continue" }).click();
   ok(await p.getByRole("button", { name: "Continue" }).isDisabled(), "continue disabled until the goods are picked from the tariff");
   await p.fill("#goods-search", "080410"); await p.waitForTimeout(500);
-  ok(await p.getByRole("list", { name: "Lines in Kuwait's tariff" }).getByRole("button").count() > 1, "a short code lists the lines under it");
+  ok(await p.getByRole("list", { name: "Lines in the EAEU tariff" }).getByRole("button").count() > 1, "a short code lists the lines under it");
   await p.screenshot({ path: `${OUT}/goods-short.png`, fullPage: true });
   await p.getByRole("button", { name: /0804\.10\.29/ }).click(); await p.waitForTimeout(300);
   const body2 = await p.locator("main").innerText();
-  ok(/released by .*(PAFN|Food and Nutrition).*(PAAF|Agricultur)/i.test(body2), "picked line shows its releases");
+  ok(/released by .*(Rospotrebnadzor|Food and Nutrition).*(Rosselkhoznadzor|Agricultur)/i.test(body2), "picked line shows its releases");
   ok(/free of duty/.test(body2), "dates are free of duty");
   ok(!(await p.getByRole("button", { name: "Continue" }).isDisabled()), "continue enabled with a 12-digit line");
   const side = await p.locator("aside, .xl\\:sticky").first().innerText().catch(() => "");
-  ok(/Phytosanitary/.test(body2 + side) && /Import permit \(PAAF\)/.test(body2 + side), "the checklist adds PAAF and the phytosanitary certificate");
+  ok(/Phytosanitary/.test(body2 + side) && /Import permit \(Rosselkhoznadzor\)/.test(body2 + side), "the checklist adds Rosselkhoznadzor and the phytosanitary certificate");
   await p.fill("#goods-search", "swine"); await p.waitForTimeout(400);
   await p.screenshot({ path: `${OUT}/goods-search.png`, fullPage: true });
   const res = await p.locator("main").innerText();
   ok(/0203|0206|0210|1601|1602/.test(res), "search by words finds lines");
-  const swine = p.getByRole("list", { name: "Lines in Kuwait's tariff" }).getByRole("button", { name: /^02(03|06|10)\./ }).first();
+  const swine = p.getByRole("list", { name: "Lines in the EAEU tariff" }).getByRole("button", { name: /^02(03|06|10)\./ }).first();
   ok(/Import prohibited/.test(await swine.innerText()) && await swine.isDisabled(), "swine meat shows as prohibited, and can't be picked");
   await p.screenshot({ path: `${OUT}/goods-prohibited.png`, fullPage: true });
   console.log(out.join("\n")); console.log("errors:", errs.length ? errs.join(" | ") : "none");

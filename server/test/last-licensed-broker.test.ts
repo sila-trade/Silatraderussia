@@ -7,7 +7,7 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // Finding 67 (fix Y): a brokerage's last licensed broker stays while files it took on wait for a declaration it
-// approves (the licensed broker files the declaration: GCC Common Customs Law Art. 110). Leaving and being removed are
+// approves (the licensed broker files the declaration: EAEU Common Customs Law Art. 110). Leaving and being removed are
 // refused with the files named, until another licensed broker is added; with nothing waiting, each goes through as
 // before. A licence taken off is recorded as before: one that lapsed or customs withdrew is a fact, not a choice.
 

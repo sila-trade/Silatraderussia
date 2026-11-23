@@ -37,7 +37,7 @@ export default function Desk() {
   const [sent, setSent] = useState<{ org: string; name: string } | null>(null);
   const close = () => { setInviting(false); setSent(null); setInv({ name: "", email: "" }); };
   if (!me) return null;
-  // still moving, and an approved declaration until its MicroClear number is recorded (filing it is the broker's step)
+  // still moving, and an approved declaration until its the customs system number is recorded (filing it is the broker's step)
   const live = brokerFiles(me.st, me.org.id).filter((s) => openFor(me.st, s, me.org.id));
   const clients = clientsOf(me, nowMinute());
   // the desk's lists as its model lays them out (desk-page.ts deskPage): what needs the broker, the files by arrival, the

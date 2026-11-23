@@ -15,7 +15,7 @@ const advise = (a: Parameters<typeof COMMANDS.sendAdvice>[1], file: string, setI
   COMMANDS.sendAdvice(st, a, file, setId, undefined, { number, currency: (d?.currency ?? "USD").toUpperCase(), total: d?.total ?? 1000 });
 };
 
-// The owner's calls of 7 October: the importer names its bank from the banks licensed in Kuwait; the seller presents
+// The owner's calls of 7 October: the importer names its bank from the banks licensed in Russia; the seller presents
 // its set to that bank, which records its own decision with its reference (a credit's documents examined, a
 // collection's only presented); each document is checked against the credit's terms as it arrives; the transport
 // document reaches the supplier only when the importer shares it; a question from customs is a conversation; the file
@@ -25,7 +25,7 @@ const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0418";
 const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, seller = { org: "jebel", person: "p-rashid" };
 const officer = { org: "fts", person: "p-fahad" };
-const NBK = { name: "VTB Bank", email: "tf@nbk.example", country: "KW" };
+const NBK = { name: "VTB Bank", email: "tf@nbk.example", country: "RU" };
 let st: State;
 const file = (id = FILE) => st.shipments.find((s) => s.id === id)!;
 const bankOf = () => Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === NBK.email)!;
@@ -47,11 +47,11 @@ const paidBy = (payment: "lc" | "cad", credit = true) => {
 const pdfOf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.padEnd(64, "0").replace(/[^0-9a-f]/g, "a").slice(0, 64) });
 const makeSet = () => COMMANDS.makeBankSet(st, seller, FILE, [docOfType("INV"), docOfType("PL"), docOfType("BL")], { bank: "Emirates NBD, Dubai", ref: "" })!;
 
-describe("the importer's bank, named from the banks licensed in Kuwait", () => {
+describe("the importer's bank, named from the banks licensed in Russia", () => {
   it("is named by the importer, from the licensed banks; the seller hears which bank it is", () => {
     paidBy("cad");
     setEnv({ fabricate: false });
-    expect(() => COMMANDS.nameBank(st, imp, FILE, { name: "Made-up Bank", email: "x@made.example", country: "KW" })).toThrow(expect.objectContaining({ code: "bank_not_licensed" }));
+    expect(() => COMMANDS.nameBank(st, imp, FILE, { name: "Made-up Bank", email: "x@made.example", country: "RU" })).toThrow(expect.objectContaining({ code: "bank_not_licensed" }));
     expect(() => COMMANDS.nameBank(st, broker, FILE, NBK)).toThrow(expect.objectContaining({ code: "not_importer" }));
     COMMANDS.nameBank(st, imp, FILE, NBK);
     const bank = bankOf();

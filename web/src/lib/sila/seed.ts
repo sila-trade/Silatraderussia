@@ -12,7 +12,7 @@ import type { DocType, Doc, KybAlert, KybCheck, KybKey, Line, Mandate, Org, Paym
 // Seed data for the prototype. All companies, people, documents and numbers are fictional. Dates are relative to
 // the moment the demo is (re)seeded, so the story always reads "now".
 
-export const VERSION = 37;
+export const VERSION = 38;
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 const ORGS: Org[] = [
@@ -32,7 +32,7 @@ const ORGS: Org[] = [
   { id: "levante", kind: "trading", profile: "exporter", activity: "maker", name: b("Cerámica Levante S.L.", "سيراميكا ليفانتي", "Cerámica Levante S.L."), short: b("Cerámica Levante", "سيراميكا ليفانتي", "Cerámica Levante"), country: "ES", city: b("Castellón, Spain", "كاستيون، إسبانيا", "Кастельон, Испания"), verified: "verified", member: true, email: "export@ceramicalevante.es", ids: {} },
   { id: "wafra", kind: "trading", profile: "forwarder", name: b("Severny Put Logistics LLC", "Severny Put Logistics LLC", "ООО «Северный путь Логистик»"), short: b("Severny Put Logistics", "Severny Put Logistics", "Северный путь Логистик"), country: "RU", city: b("Saint Petersburg", "Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "air@sevput-logistics.ru", ids: { cr: "1157847301125" } },
   // the carrier and its agent in Russia (eBLs are issued by the carrier and surrendered to its agent for the delivery order)
-  { id: "pearl", kind: "carrier", name: b("Pearl Gulf Line", "خط اللؤلؤ الخليجي", "Pearl Gulf Line"), short: b("Pearl Gulf Line", "خط اللؤلؤ الخليجي", "Pearl Gulf Line"), country: "AE", city: b("Dubai, UAE", "دبي، الإمارات", "Дубай, ОАЭ"), verified: "verified", member: true, email: "ebl@pearlgulfline.ae", ids: {} },
+  { id: "pearl", kind: "carrier", name: b("Pearl Gulf Line", "خط اللؤلؤ الأوراسي", "Pearl Gulf Line"), short: b("Pearl Gulf Line", "خط اللؤلؤ الأوراسي", "Pearl Gulf Line"), country: "AE", city: b("Dubai, UAE", "دبي، الإمارات", "Дубай, ОАЭ"), verified: "verified", member: true, email: "ebl@pearlgulfline.ae", ids: {} },
   { id: "gma", kind: "carrier", name: b("Nevsky Shipping Agency LLC", "Nevsky Shipping Agency LLC", "ООО «Нева Шиппинг Эйдженси»"), short: b("Nevsky Shipping Agency", "Nevsky Shipping Agency", "Нева Шиппинг"), country: "RU", city: b("Saint Petersburg", "Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "do@nevsky-agency.ru", ids: { cr: "1127847455030" } },
   // brokers
   { id: "mirqab", kind: "broker", name: b("Tamozhenny Partner LLC", "Tamozhenny Partner LLC", "ООО «ВЭД Партнер»"), short: b("Tamozhenny Partner", "Tamozhenny Partner", "ВЭД Партнер"), country: "RU", city: b("Saint Petersburg", "Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "desk@tampartner.ru", ids: { cr: "1147847268119", brokerLicence: "0384/00" } },
@@ -178,7 +178,7 @@ const DEFS: Def[] = [
     refs: { invoice: "CL-2026-0871", bl: "CMDUVLC31187", container: "CMAU 301877-5" },
     submit: [{ type: "INV", at: -18 }, { type: "PL", at: -18 }, { type: "BL", at: -16 }], shared: true,
     exported: { at: -2, unitPrice: 8.4, asked: { at: -3, by: "p-enezi", text: b("Please send the export declaration filed in Spain for these tiles, with its MRN.", "يرجى إرسال بيان التصدير المقدّم في إسبانيا لهذا البلاط، مع رقمه المرجعي MRN.", "Пожалуйста, направьте экспортную декларацию на эту плитку, поданную в Испании, с ее номером MRN.") } } },
-  // duty-free GCC origin claimed for desks a free-zone distributor sells: the certificate names the distributor as the
+  // duty-free EAEU origin claimed for desks a free-zone distributor sells: the certificate names the distributor as the
   // producer, and goods out of a free zone count as foreign anyway
   { id: "SF-26-0418", goods: b("Office desks", "مكاتب", "Офисные столы"), category: "general", mode: "sea", country: "AE", place: b("Jebel Ali, UAE", "جبل علي، الإمارات", "Джебель-Али, ОАЭ"), post: "spb",
     etd: -2, eta: 4, created: -8, importer: "gulf", exporter: "jebel", agent: "gma", broker: "mirqab", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open",

@@ -39,7 +39,7 @@ describe("a change to the order the supplier accepted", () => {
     // in Arabic, the place in Arabic and each side set apart, so two Latin terms read from the first to the second
     // (seen on hosted, SF-26-01054: "CIF Big Port of Saint Petersburg ← CFR Big Port of Saint Petersburg" laid out left to right, the arrow reversed)
     // (a right-to-left isolate: a first-strong one laid "CIF Big Port of Saint Petersburg" out as "Big Port of Saint Petersburg CIF", hosted, release 3)
-    expect(orderOf(file(id))?.change?.lines[1].ar).toBe("شروط التسليم: \u2067CFR Saint Petersburg\u2069 ← \u2067CIF Big Port of Saint Petersburg\u2069");
+    expect(orderOf(file(id))?.change?.lines[1].ar).toBe("شروط التسليم: \u2067CFR سانت بطرسبرغ\u2069 ← \u2067CIF ميناء سانت بطرسبرغ الكبير\u2069");
     expect(heard("ningbo", id)).toContain(`Gorizont Trade changed its order · ${id}`);
     expect(file(id).events.some((e) => e.action.en === "Change to the order put to Ningbo Everbright Lighting: payment, delivery terms")).toBe(true);
     // the supplier's documents are still asked as under the accepted order (advance payment: the proforma first)

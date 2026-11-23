@@ -57,10 +57,10 @@ describe("packs 12 to 16 through Sila's rules", () => {
     invoice(id, f, [], true);
     log(`14 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
     expect(file(id).checklist.map((i) => i.type)).not.toContain("PL");
-    // (the pack's flaw, a GCC certificate naming no producer, is Kuwait's: in Russia a Saudi certificate is a general one,
+    // (the pack's flaw, a CT-1 certificate naming no producer, is Russia's: in Russia a Saudi certificate is a general one,
     // asked by the importer and read against the invoice's origin)
     send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: "RKA 7712", packages: f.packages, grossKg: f.gross, consignee: "gulf" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
-    send(id, sup, "COO", { number: "RC-GCC-26-31544", date: f.dates.coo, form: "general", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: f.producer.name, lines: lines(f) }, "coo-v2");
+    send(id, sup, "COO", { number: "RC-EAEU-26-31544", date: f.dates.coo, form: "general", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: f.producer.name, lines: lines(f) }, "coo-v2");
     const v2 = check(id, "origin"); log(`14 v2 ${v2}`);
     expect(v2[0]).toMatch(/^pass/);
     // the inspection company asked by e-mail: on the file only by what it was asked

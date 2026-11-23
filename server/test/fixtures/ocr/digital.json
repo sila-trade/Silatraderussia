@@ -40,7 +40,7 @@
   "packages": 5400,
   "netKg": 54000,
   "grossKg": 56700,
-  "marks": "NOUR TRADING / KUWAIT / FC-1101"
+  "marks": "NOUR TRADING / RUSSIA / FC-1101"
  },
  "coo-chicken": {
   "number": "CCPR-CO-26-0773160",
@@ -61,7 +61,7 @@
   "vessel": "CRESCENT STAR 9",
   "voyage": "112E",
   "pol": "Santos, Brazil (BRSSZ)",
-  "pod": "Shuwaikh Port, Kuwait (KWSWK)",
+  "pod": "Saint Petersburg, Russia (RULED)",
   "consigneeName": "To the order of Sila Test Bank",
   "issuingBody": "Crescent Star Line Ltd.",
   "container": "CSLU9213479, CSLU9213524",
@@ -86,6 +86,6 @@
   "packages": 600,
   "netKg": 3600,
   "grossKg": 4320,
-  "marks": "VAS & CO / KUWAIT / LED-0812"
+  "marks": "VAS & CO / RUSSIA / LED-0812"
  }
 }

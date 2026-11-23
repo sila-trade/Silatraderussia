@@ -1,6 +1,6 @@
 import { countOf, msg, renderBi, counted, fragment } from "./msg";
 import { type Bi, listBi, listIn, upperFirst, ruOf, lowerFirstRu } from "../i18n";
-import { fmtFils, relDays } from "../format";
+import { fmtHome, relDays } from "../format";
 import { agencyWhen, forAgency } from "./agency";
 import { answersCall, bankCalls, creditConfirmed, creditOf } from "./bank";
 import { customsAt, DECL_STATE, incotermOf, itemsNamed, POSTS } from "./catalog";
@@ -74,7 +74,7 @@ export function customsSwitchWords(st: Pick<State, "orgs" | "docs" | "posts">, s
   const all = [customsAt(s.post), ...agencies];
   const who = listBi(all);
   // (customs alone is one body: it sees the file and the documents it uses; with the agencies, they see it: manual runs
-  // M1 F4 and M5 F46 read "Customs at Shuwaikh Port see it")
+  // M1 F4 and M5 F46 read "Customs at the Big Port of Saint Petersburg see it")
   const one = all.length === 1, see = one ? "sees" : "see", they = one ? "it uses" : "they use", them = one ? "it" : "them";
   // the notice the post asks, while the goods are still to come and the file goes to customs
   const days = postNotice(st, s.post);
@@ -156,7 +156,7 @@ export function overviewWords(st: Pick<State, "orgs" | "docs">, s: Shipment, org
 /** The duty as the file's estimate has it, where there is some: paid by the supplier under DDP, or the figure. None is
  * said as the declaration sheet says it, with its reason (filing.ts dutySaid). */
 export function dutyAboutWords({ rub, inPrice }: { rub: number; inPrice: boolean }): Bi {
-  const f = b(fmtFils(rub, "en"), fmtFils(rub, "ar"), fmtFils(rub, "ru"));
+  const f = b(fmtHome(rub, "en"), fmtHome(rub, "ar"), fmtHome(rub, "ru"));
   return inPrice ? fragment(msg("fileWords.dutyAboutWords.1", { f: { text: f } })) : fragment(msg("fileWords.dutyAboutWords.2", { f: { text: f } }));
 }
 

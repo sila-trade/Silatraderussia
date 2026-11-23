@@ -1,6 +1,6 @@
 // When each document is due (FINISH-PLAN stage 1, part B), from the owner's decisions of 16 and 18 October
 // (docs/build/PRACTICE-REVIEW.md) and the trade's rules, apart from the app's code. A document with no due date never
-// shows as overdue. Days are Kuwait's (midnight in Kuwait ends a day).
+// shows as overdue. Days are Russia's (midnight in Russia ends a day).
 
 export type Due = { doc: string; due: string; when?: string; decision: string };
 

@@ -31,8 +31,8 @@ describe("resting while idle", () => {
     expect(awake()).toBe(true);
   });
 
-  it("opens the window at 01:00, 07:00, 13:00 and 19:00 in Kuwait", () => {
-    expect(windowOpens(Date.parse("2026-10-07T04:00:30Z"))).toBe(true); // 07:00 in Kuwait
+  it("opens the window at 01:00, 07:00, 13:00 and 19:00 in Russia", () => {
+    expect(windowOpens(Date.parse("2026-10-07T04:00:30Z"))).toBe(true); // 07:00 in Russia
     expect(windowOpens(Date.parse("2026-10-07T04:05:00Z"))).toBe(false);
     expect(windowOpens(Date.parse("2026-10-07T16:01:00Z"))).toBe(true); // 19:01
     expect(windowOpens(Date.parse("2026-10-07T12:00:00Z"))).toBe(false); // 15:00

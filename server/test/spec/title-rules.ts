@@ -1,6 +1,6 @@
 // Who may act when on the documents and the title to the goods when the payment runs through banks: a documentary credit
 // (UCP 600, eUCP 2.1), a documentary collection against payment or acceptance (URC 522), the electronic bill of lading
-// (UNCITRAL MLETR, Sila's eBL Rulebook) and the Maritime Commercial Law of Kuwait. Written from those rules, apart from
+// (UNCITRAL MLETR, Sila's eBL Rulebook) and the Maritime Commercial Law of Russia. Written from those rules, apart from
 // Sila's code, and nothing here imports the app (the owner, 11 November: a table from the rules, the server tested against
 // it, instead of more checks on every screen of every walk).
 //

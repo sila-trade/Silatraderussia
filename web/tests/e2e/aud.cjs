@@ -6,7 +6,7 @@ const ROOT = process.env.ROOT || require("path").resolve(__dirname, "../../out")
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".mp4": "video/mp4" };
 const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html"); if (!fs.existsSync(f)) f = path.join(ROOT, "404.html"); r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
 let n = 0;
-// opening a file with a broker signs that shipment's appointment (GCC Common Customs Law Art. 111)
+// opening a file with a broker signs that shipment's appointment (EAEU Common Customs Law Art. 111)
 const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Review and sign|المراجعة والتوقيع/ }); if (!(await d.waitFor({ state: "visible", timeout: 2500 }).then(() => true).catch(() => false))) return; await d.locator("input[type=checkbox]").check(); await d.getByRole("button", { name: /Sign appointment|توقيع التفويض/ }).click(); await p.waitForTimeout(3300); };
 (async () => {
   await new Promise((r) => srv.listen(0, r)); const B = `http://127.0.0.1:${srv.address().port}`; const browser = await chromium.launch();
@@ -85,7 +85,7 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
     await imp(); await go(`/trade/shipment/?id=${id}`); log("IMP 5:", await card());
     await go(`/request/?t=${fw.token}`); try { await upload("Delivery order"); } catch (e) { log("FW DO fail", e.message.split("\n")[0]); }
     s = (await st()).shipments.find((x) => x.id === id); log("STAGE ITEMS:", s.checklist.map((i) => `${i.type}:${i.state}`).join(" "));
-    // 7. clerk prepares, licensed approves (filed in MicroClear, outside Sila)
+    // 7. clerk prepares, licensed approves (filed in the customs system, outside Sila)
     await clerk(); await go(`/broker/file/?id=${id}`); log("CLERK 1:", await card()); await shot("clerk-file");
     await go(`/broker/declaration/?id=${id}`); await shot("clerk-sheet");
     await p.getByRole("button", { name: "Prepare the declaration" }).click().catch(() => log("no prepare")); await p.waitForTimeout(400);
@@ -95,8 +95,8 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
       await p.getByRole("button", { name: "Approve and sign" }).click(); await p.waitForTimeout(400);
       { const d = p.getByLabel("Review and sign"); await d.locator("input[type=checkbox]").check(); await d.getByRole("button", { name: "Approve declaration" }).click(); await p.waitForTimeout(3300); }
     } else log("no approval yet:", await card());
-    // 8. customs at Shuwaikh
-    await as("customs", "kgac", "p-fahad"); await go("/customs/"); log("CUSTOMS HOME:", (await p.locator("main").innerText()).slice(0, 400).replace(/\n+/g, " | "));
+    // 8. customs at Saint Petersburg
+    await as("customs", "fts", "p-fahad"); await go("/customs/"); log("CUSTOMS HOME:", (await p.locator("main").innerText()).slice(0, 400).replace(/\n+/g, " | "));
     await go(`/customs/pack/?id=${id}`); await shot("customs-pack");
     log("CUSTOMS PACK:", (await p.locator("main").innerText()).slice(0, 600).replace(/\n+/g, " | "));
     // 9. the importer, once the declaration is approved

@@ -1,6 +1,6 @@
-// A plant's import, from an empty database (docs/build/WORKFLOW-GAPS.md §1.1–1.2): a carton plant in Kuwait imports
-// unbleached kraftliner from China by sea, CIF, against a documentary collection through Burgan Bank, not on Sila. Its
-// colleague gives PAI's industrial exemption certificate on the company page, and records PAI's exemption for the
+// A plant's import, from an empty database (docs/build/WORKFLOW-GAPS.md §1.1–1.2): a carton plant in Russia imports
+// unbleached kraftliner from China by sea, CIF, against a documentary collection through Volga Credit Bank, not on Sila. Its
+// colleague gives Minpromtorg's industrial exemption certificate on the company page, and records Minpromtorg's exemption for the
 // shipment on the file: the broker's sheet charges no duty on the line and cites it. The goods arrive before the
 // original bills: the importer records the bank's shipping guarantee, signed; the shipping agent issues the delivery
 // order against it from its link; once the bank has released the originals, the importer records one handed to the
@@ -14,18 +14,18 @@ let t;
   const { B, ok, page, main, signHere, until, day, openOnLink, send, release } = t;
   const { brk, col } = await parties(t);
 
-  // ---- PAI's certificate, on the company page
+  // ---- Minpromtorg's certificate, on the company page
   await col.goto(`${B}/trade/settings/`); await col.waitForTimeout(1500);
-  const row = col.locator("dl > div").filter({ hasText: "Industrial exemption (PAI)" });
-  ok(await row.count() > 0, "the company page has the industrial exemption, for a plant to give PAI's certificate");
+  const row = col.locator("dl > div").filter({ hasText: "Industrial exemption (Minpromtorg)" });
+  ok(await row.count() > 0, "the company page has the industrial exemption, for a plant to give Minpromtorg's certificate");
   await row.getByRole("button", { name: /^Add$/ }).click();
-  await col.fill("#ind-ref", "PAI-IE-2026-0417"); await col.fill("#ind-on", day(-200)); await col.fill("#ind-codes", "4804, 3901");
+  await col.fill("#ind-ref", "MPT-IE-2026-0417"); await col.fill("#ind-on", day(-200)); await col.fill("#ind-codes", "4804, 3901");
   await row.getByRole("button", { name: /^Save$/ }).click();
-  const certified = await until(col, (st) => Object.values(st.orgs).some((o) => o.industry?.ref === "PAI-IE-2026-0417"));
-  const plant = Object.values(certified.orgs).find((o) => o.industry?.ref === "PAI-IE-2026-0417");
+  const certified = await until(col, (st) => Object.values(st.orgs).some((o) => o.industry?.ref === "MPT-IE-2026-0417"));
+  const plant = Object.values(certified.orgs).find((o) => o.industry?.ref === "MPT-IE-2026-0417");
   // (the form closes on the server's answer, which can come a moment after the server holds the certificate)
-  for (let i = 0; i < 20 && !/PAI-IE-2026-0417/.test(await row.innerText()); i++) await col.waitForTimeout(500);
-  ok(plant?.industry?.codes.join(",") === "4804,3901" && /PAI-IE-2026-0417/.test(await row.innerText()), "the colleague gives PAI's certificate: its number, the day and the tariff codes it lists");
+  for (let i = 0; i < 20 && !/MPT-IE-2026-0417/.test(await row.innerText()); i++) await col.waitForTimeout(500);
+  ok(plant?.industry?.codes.join(",") === "4804,3901" && /MPT-IE-2026-0417/.test(await row.innerText()), "the colleague gives Minpromtorg's certificate: its number, the day and the tariff codes it lists");
 
   // ---- the file: kraftliner by sea, CIF, against a documentary collection
   await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
@@ -39,7 +39,7 @@ let t;
   await col.getByRole("button", { name: /Documentary collection/ }).click();
   await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "shuwaikh");
+  await col.selectOption("#post", "spb");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Open the file/ }).click();
   if (await col.getByLabel("Review and sign").waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);
@@ -57,8 +57,8 @@ let t;
   // ---- the supplier's proforma, the bank taking the collection on, the supplier's instruction
   const sp = await page("supplier"); sp.link = tok(st, sup);
   await t.proformaOnLink(sp, sp.link, "Zhao Min", { number: "HT-PI-26-0417", desc: "Unbleached kraftliner, 175 g/m2, in rolls", hs: "480411000000", qty: 120, unitPrice: 620, origin: "CN", bank: "Bank of China, Guangzhou Branch", bic: "BKCHCNBJ400" });
-  await t.shareWithBank(col, PW.colleague, fileId, { name: "Burgan Bank", email: "tradefinance@burgan.example", nameOnly: true });
-  const bankUrl = await t.bankLink(col, fileId, "tradefinance@burgan.example");
+  await t.shareWithBank(col, PW.colleague, fileId, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", nameOnly: true });
+  const bankUrl = await t.bankLink(col, fileId, "tradefinance@volgacredit.example");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
   const openBankFile = async () => {
     await bk.goto("about:blank"); await bk.goto(t.local(bankUrl)); await bk.waitForTimeout(2000);
@@ -78,7 +78,7 @@ let t;
   st = await until(col, (x) => !!x.shipments.find((s) => s.id === fileId)?.collectionTerms);
   ok(!!st.shipments.find((x) => x.id === fileId)?.collectionTerms, "the bank takes the collection on from its link, and the supplier gives its collection instruction");
 
-  // ---- the supplier's documents, the bill of lading naming the agent at Shuwaikh
+  // ---- the supplier's documents, the bill of lading naming the agent at Saint Petersburg
   const docOnLink = async (name, fill) => {
     if (!(await openOnLink(sp, sp.link, name))) return ok(false, `the supplier's link has no ${name.toLowerCase()} to upload: ${(await main(sp)).split("\n").slice(0, 20).join(" / ")}`);
     await fill();
@@ -99,7 +99,7 @@ let t;
   await docOnLink("Bill of lading", async () => {
     for (const [sel, v] of [["#e-number", "COSU6417204"], ["#e-date", day(-12)], ["#e-vessel", "COSCO HARMONY"], ["#e-voyage", "041W"], ["#e-container", "CSNU6417201"], ["#e-packages", "48"], ["#e-grossKg", "121500"]]) if (await sp.locator(sel).count()) await sp.fill(sel, v);
     if (await sp.locator("#e-pol").count() && !(await sp.locator("#e-pol").inputValue()).trim()) await t.pickPort(sp, "Guangzhou").catch(() => {});
-    if (await sp.locator("#e-pod").count()) await sp.selectOption("#e-pod", "shuwaikh").catch(() => {});
+    if (await sp.locator("#e-pod").count()) await sp.selectOption("#e-pod", "spb").catch(() => {});
     // (a collecting bank isn't made consignee without its agreement: to the shipper's order, endorsed through the bank)
     const order = await sp.locator("#e-consignee option").filter({ hasText: /^To order of the shipper/ }).first().getAttribute("value").catch(() => null);
     if (order) await sp.selectOption("#e-consignee", order);
@@ -108,7 +108,7 @@ let t;
   });
   st = await until(col, (x) => { const s = x.shipments.find((y) => y.id === fileId); return s?.checklist.find((i) => i.type === "BL")?.state === "checked" && !!s.agent; }, 30000);
   const s1 = st.shipments.find((x) => x.id === fileId);
-  ok(s1?.checklist.find((i) => i.type === "BL")?.state === "checked" && !!s1?.agent, `the bill of lading is in, naming the agent at Shuwaikh (originals ${s1?.originals?.how ?? "none"})`);
+  ok(s1?.checklist.find((i) => i.type === "BL")?.state === "checked" && !!s1?.agent, `the bill of lading is in, naming the agent at Saint Petersburg (originals ${s1?.originals?.how ?? "none"})`);
   // CIF: the supplier insures the carriage, and sends its insurance certificate
   if (await openOnLink(sp, sp.link, "Insurance certificate")) {
     await sp.fill("#e-number", "PICC-GZ-26-0417"); if (await sp.locator("#e-issuingBody").count()) await sp.fill("#e-issuingBody", "PICC Property and Casualty, Guangzhou");
@@ -126,20 +126,20 @@ let t;
   } else ok(false, `the bank's link has no originals to record received: ${(await main(bk)).split("\n").slice(0, 16).join(" / ")}`);
   await release(col, PW.colleague, fileId, [/^Customs/]);
 
-  // ---- PAI's exemption for the shipment, on the file; the broker's sheet charges no duty on the line and cites it
+  // ---- Minpromtorg's exemption for the shipment, on the file; the broker's sheet charges no duty on the line and cites it
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const seen = await t.state(col), sx = seen.shipments.find((x) => x.id === fileId), text = await main(col);
     // (the authority's initials are spelled out the first time a text uses them)
-    ok(/certificate covers 1 of the goods lines/.test(text), `the file says the plant's certificate covers the goods line (org ${JSON.stringify(seen.orgs[sx?.importer]?.industry ?? null)}, lines ${sx?.lines.map((l) => l.hs)}, declaration ${sx?.declaration.state}; ${text.split("\n").filter((l) => /declaration|PAI|Declar/i.test(l)).slice(0, 6).join(" / ")})`); }
-  await col.getByRole("button", { name: /^Record (PAI's|the Public Authority for Industry's) exemption$/ }).click(); await col.waitForTimeout(400);
+    ok(/certificate covers 1 of the goods lines/.test(text), `the file says the plant's certificate covers the goods line (org ${JSON.stringify(seen.orgs[sx?.importer]?.industry ?? null)}, lines ${sx?.lines.map((l) => l.hs)}, declaration ${sx?.declaration.state}; ${text.split("\n").filter((l) => /declaration|Minpromtorg|Declar/i.test(l)).slice(0, 6).join(" / ")})`); }
+  await col.getByRole("button", { name: /^Record (Minpromtorg's|Minpromtorg's) exemption$/ }).click(); await col.waitForTimeout(400);
   await col.fill("#ie-ref", "B9-2026-60417");
   await col.getByRole("dialog").getByRole("button", { name: /^Record it$/ }).click();
   st = await until(col, (x) => x.shipments.find((s) => s.id === fileId)?.dutyExempt?.ref === "B9-2026-60417");
   { const ex = st.shipments.find((x) => x.id === fileId)?.dutyExempt;
-    ok(ex?.basis === "industry" && ex?.cert === "PAI-IE-2026-0417", `the colleague records PAI's exemption for the shipment, under the certificate (${JSON.stringify(ex ?? null)})`); }
+    ok(ex?.basis === "industry" && ex?.cert === "MPT-IE-2026-0417", `the colleague records Minpromtorg's exemption for the shipment, under the certificate (${JSON.stringify(ex ?? null)})`); }
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(2000);
   const sheet = await main(brk);
-  ok(/Industrial exemption \((PAI|Public Authority for Industry)/.test(sheet) && /None, under (PAI's|the Public Authority for Industry's) industrial exemption B9-2026-60417/i.test(sheet), `the broker's sheet cites PAI's exemption and charges no duty on the line (${sheet.split("\n").filter((l) => /exemption|Duty/i.test(l)).slice(0, 4).join(" / ")})`);
+  ok(/Industrial exemption \((Minpromtorg|Ministry of Industry and Trade)/.test(sheet) && /None, under (Minpromtorg's|Minpromtorg's) industrial exemption B9-2026-60417/i.test(sheet), `the broker's sheet cites Minpromtorg's exemption and charges no duty on the line (${sheet.split("\n").filter((l) => /exemption|Duty/i.test(l)).slice(0, 4).join(" / ")})`);
   await brk.screenshot({ path: `${t.OUT}/plant-1-sheet.png`, fullPage: true });
 
   // ---- the goods in, the originals still with the bank: the importer records the bank's shipping guarantee
@@ -153,7 +153,7 @@ let t;
   await col.getByRole("dialog").getByRole("button", { name: /^Review and sign$/ }).click();
   await signHere(col, PW.colleague, /^Sign and record/);
   st = await until(col, (x) => x.shipments.find((s) => s.id === fileId)?.guarantee?.ref === "BB-SG-26-0417");
-  ok(st.shipments.find((x) => x.id === fileId)?.guarantee?.ref === "BB-SG-26-0417", "the importer records Burgan Bank's shipping guarantee, signed");
+  ok(st.shipments.find((x) => x.id === fileId)?.guarantee?.ref === "BB-SG-26-0417", "the importer records Volga Credit Bank's shipping guarantee, signed");
 
   // ---- the agent issues the delivery order against it, from its link
   const agentReq = st.requests.find((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@gulfbridge-kw.example");
@@ -201,10 +201,10 @@ let t;
   st = await until(col, (x) => !!x.shipments.find((s) => s.id === fileId)?.guarantee?.back);
   ok(!!st.shipments.find((x) => x.id === fileId)?.guarantee?.back, "the importer records the original handed in: the agent returns the guarantee to the bank");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
-  // ---- the agent gave the guarantee back: the importer returns it to Burgan Bank, which cancels it from its link (the
+  // ---- the agent gave the guarantee back: the importer returns it to Volga Credit Bank, which cancels it from its link (the
   // owner, 6 November: the guarantee keeps the file on their desks until then)
   { const step = await col.getByLabel("Next step").innerText().catch(() => "");
-    ok(/Return shipping guarantee BB-SG-26-0417 to Burgan Bank/.test(step) && /You handed an original bill of lading to .* on .*, and it gave shipping guarantee BB-SG-26-0417 back to you/.test(step),
+    ok(/Return shipping guarantee BB-SG-26-0417 to Volga Credit Bank/.test(step) && /You handed an original bill of lading to .* on .*, and it gave shipping guarantee BB-SG-26-0417 back to you/.test(step),
       `the importer's step: return the guarantee it has back to the bank (${step.split("\n").slice(0, 3).join(" / ")})`); }
   await col.getByLabel("Next step").getByRole("button", { name: /^Record it returned$/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("dialog").getByRole("button", { name: /^Record it$/ }).click();
@@ -226,7 +226,7 @@ let t;
   st = await until(bk, (x) => !!x.shipments.find((s) => s.id === fileId)?.guarantee?.cancelled);
   ok(!!st.shipments.find((x) => x.id === fileId)?.guarantee?.cancelled, "the bank records the guarantee cancelled: its liability under it ends");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
-  ok(/Burgan Bank cancelled shipping guarantee BB-SG-26-0417 on /.test(await main(col)), "the importer's file says the bank cancelled the guarantee");
+  ok(/Volga Credit Bank cancelled shipping guarantee BB-SG-26-0417 on /.test(await main(col)), "the importer's file says the bank cancelled the guarantee");
 
   await t.finish();
 })().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });

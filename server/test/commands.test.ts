@@ -55,7 +55,7 @@ async function both(caller: Caller, name: string, args: unknown[]) {
   // the next file number, so the in-memory run numbers a new file as the database will
   if (name === "createShipment") {
     const { rows } = await pool.query<{ last_value: number; is_called: boolean }>("select last_value, is_called from file_seq");
-    const yy = Number(new Intl.DateTimeFormat("en-GB", { year: "2-digit", timeZone: "Asia/Kuwait" }).format(new Date()));
+    const yy = Number(new Intl.DateTimeFormat("en-GB", { year: "2-digit", timeZone: "Europe/Moscow" }).format(new Date()));
     nextRef = `SF-${yy}-${String(rows[0].is_called ? rows[0].last_value + 1 : rows[0].last_value).padStart(5, "0")}`;
   }
   run++;
@@ -94,7 +94,7 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["importer opens a new file", seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", locode: "CNNBO", post: "spb", etd: "2026-10-10T06:00:00.000Z", eta: "2026-11-02T06:00:00.000Z", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], value: 18000, share: true, payment: "open" }]],
   ["importer opens a file before the goods are booked: no dates, no port of loading", seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false, payment: "open" }]],
   // by sea and not paid in advance the bill is an eBL, issued to the supplier's order: it registers from its link first
-  ["supplier submits its bill of lading, naming the line's agent by e-mail", link("SF-26-0405", "izmir", "p-emre"), "submitDocument", ["SF-26-0405", "BL", { name: "bl.pdf", size: 90_000 }, null, { dates: { etd: "2026-10-03T06:00:00.000Z", eta: "2026-10-24T06:00:00.000Z" }, agent: { name: "Gulf Maritime", email: "DO@nevsky-agency.ru", country: "KW" }, containers: "TCLU1234568" }, { number: "IZM-BL-26-0042", vessel: "MSC Aurora", voyage: "AR241E", consignee: "izmir" }]],
+  ["supplier submits its bill of lading, naming the line's agent by e-mail", link("SF-26-0405", "izmir", "p-emre"), "submitDocument", ["SF-26-0405", "BL", { name: "bl.pdf", size: 90_000 }, null, { dates: { etd: "2026-10-03T06:00:00.000Z", eta: "2026-10-24T06:00:00.000Z" }, agent: { name: "Gulf Maritime", email: "DO@nevsky-agency.ru", country: "RU" }, containers: "TCLU1234568" }, { number: "IZM-BL-26-0042", vessel: "MSC Aurora", voyage: "AR241E", consignee: "izmir" }]],
   ["importer invites a new supplier", seat("trade", "gulf", "p-fatima"), "inviteOrg", ["Tianjin Lamps Co.", "CN", "sales@tianjin-lamps.example", "exporter"]],
   ["broker confirms the codes", seat("broker", "mirqab", "p-khalid"), "confirmCodes", ["SF-26-0398"]],
   ["licensed broker approves the declaration", seat("broker", "mirqab", "p-khalid"), "approveDeclaration", ["SF-26-0398"]],
@@ -102,9 +102,9 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["officer opens the pack", seat("customs", "fts", "p-fahad"), "viewPack", ["SF-26-0418"]],
   ["officer asks a question", seat("customs", "fts", "p-fahad"), "askQuestion", ["SF-26-0418", { en: "Send the mill certificate", ar: "أرسلوا شهادة المصنع" }, "INSPECTION"]],
   ["officer marks a file reviewed", seat("customs", "fts", "p-fahad"), "markReviewed", ["SF-26-0418"]],
-  ["agency opens a file", seat("agency", "pafn", "p-dana"), "viewAgencyFile", ["SF-26-0389"]],
-  ["agency plans sampling", seat("agency", "pafn", "p-dana"), "planAgency", ["SF-26-0389", "sample", { on: "2026-10-09T06:00:00.000Z", place: { en: "Pogranichny road crossing post", ar: "Pogranichny road crossing" } }]],
-  ["Sila records an agency's circular", seat("admin", "sila", "p-mariam"), "publishBan", [{ body: "pafn", ref: "PAFN-M-2026-031", issued: "2026-10-01T09:00:00+03:00", hs: ["0910"], product: { en: "Turmeric", ar: "كركم" }, countries: ["IN"], action: "test", hazard: { en: "Lead chromate", ar: "كرومات الرصاص" } }]],
+  ["agency opens a file", seat("agency", "rsn", "p-dana"), "viewAgencyFile", ["SF-26-0389"]],
+  ["agency plans sampling", seat("agency", "rsn", "p-dana"), "planAgency", ["SF-26-0389", "sample", { on: "2026-10-09T06:00:00.000Z", place: { en: "Pogranichny road crossing post", ar: "Pogranichny road crossing" } }]],
+  ["Sila records an agency's circular", seat("admin", "sila", "p-mariam"), "publishBan", [{ body: "rsn", ref: "RPN-M-2026-031", issued: "2026-10-01T09:00:00+03:00", hs: ["0910"], product: { en: "Turmeric", ar: "كركم" }, countries: ["IN"], action: "test", hazard: { en: "Lead chromate", ar: "كرومات الرصاص" } }]],
   ["supplier confirms what Sila read", seat("trade", "hansa", "p-jonas"), "resolveReview", ["RV-0409-INV", "DE"]],
   ["Sila verifies a supplier", seat("admin", "sila", "p-mariam"), "decideVerification", ["KYB-0091", true, "Registry extract matches"]],
   ["supplier adds a bank account with its bank's letter", seat("trade", "siam", "p-somchai"), "addAccount", ["123-4-56789-0", "Kasikornbank, KASITHBK", { name: "letter.pdf", size: 48_000 }]],
@@ -113,18 +113,18 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["importer clears its notices", seat("trade", "gulf", "p-fatima"), "markRead", ["trade"]],
   ["admin adds a colleague", seat("trade", "gulf", "p-fatima"), "addMember", [{ name: "Noor Al-Rashed", email: "noor@gulf.example", title: "Logistics", admin: false }]],
   ["importer appoints a second broker", seat("trade", "kap", "p-kap"), "appointBroker", ["mirqab", true]],
-  ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-mariam"), "addOrg", [{ kind: "carrier", name: { en: "Nevsky Shipping Agency", ar: "Nevsky Shipping Agency" }, email: "do@nevsky-agency.ru", country: "KW" }]],
-  ["importer uploads its chamber membership", seat("trade", "gulf", "p-fatima"), "addPaper", ["CHAMBERCERT", { name: "kcci.pdf", size: 40_000, sha256: "a".repeat(64) }, { number: "KCCI-77120", validUntil: "2027-03-31T06:00:00.000Z" }]],
+  ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-mariam"), "addOrg", [{ kind: "carrier", name: { en: "Nevsky Shipping Agency", ar: "Nevsky Shipping Agency" }, email: "do@nevsky-agency.ru", country: "RU" }]],
+  ["importer uploads its chamber membership", seat("trade", "gulf", "p-fatima"), "addPaper", ["CHAMBERCERT", { name: "chamber.pdf", size: 40_000, sha256: "a".repeat(64) }, { number: "TPP-77120", validUntil: "2027-03-31T06:00:00.000Z" }]],
   ["importer uploads its renewed import licence", seat("trade", "gulf", "p-fatima"), "addPaper", ["IL", { name: "il.pdf", size: 40_000, sha256: "b".repeat(64) }, { number: "IL-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }]],
-  ["Sila adds a rule", seat("admin", "sila", "p-mariam"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "KGAC circular", ar: "تعميم الجمارك" }, note: { en: "Safety data sheet", ar: "صحيفة بيانات السلامة" } }]],
+  ["Sila adds a rule", seat("admin", "sila", "p-mariam"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "FCS circular", ar: "تعميم الجمارك" }, note: { en: "Safety data sheet", ar: "صحيفة بيانات السلامة" } }]],
   ["importer cancels a file", seat("trade", "gulf", "p-fatima"), "cancelShipment", ["SF-26-0418", "Order cancelled by the buyer"]],
 ];
 
 describe("commands on a slice match the whole state", () => {
   for (const [what, caller, name, args] of CASES) it(what, async () => { await both(caller, name, args); });
-  it("a Kuwaiti company the importer asked a document of by e-mail claims its account: the importer's link vouches for it", async () => {
+  it("a Russian company the importer asked a document of by e-mail claims its account: the importer's link vouches for it", async () => {
     // (the server reads the requests sent to the company and who sent them: core/slice.ts requestsTo)
-    await both(seat("trade", "gulf", "p-fatima"), "askDocument", ["SF-26-0412", "OTHER", { name: "Gulf Inspection Co", email: "tests@gulf-inspection.example", country: "KW" }, "Test report"]);
+    await both(seat("trade", "gulf", "p-fatima"), "askDocument", ["SF-26-0412", "OTHER", { name: "Gulf Inspection Co", email: "tests@gulf-inspection.example", country: "RU" }, "Test report"]);
     const org = Object.values(world.orgs).find((o) => o.email === "tests@gulf-inspection.example")!;
     const person = Object.values(world.people).find((x) => x.org === org.id)!;
     await both({ kind: "system", actor: { org: org.id, person: person.id } }, "claimAccount", [org.id, "Rania Al-Sabah"]);
@@ -183,8 +183,8 @@ describe("commands on a slice match the whole state", () => {
     // a bank the importer shares a file with, named by its e-mail twice
     const s = world.shipments.find((x) => x.id === "SF-26-0412")!;
     const [cr, il] = s.checklist.filter((i) => i.doc && i.type !== "MANDATE").map((i) => i.doc!);
-    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Sberbank", email: "tf@sberbank.example", country: "KW" }, [cr], []]);
-    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Sber", email: "TF@sberbank.example", country: "KW" }, [il], []]);
+    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Sberbank", email: "tf@sberbank.example", country: "RU" }, [cr], []]);
+    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Sber", email: "TF@sberbank.example", country: "RU" }, [il], []]);
     const { rows } = await pool.query<{ n: number }>("select count(*)::int as n from orgs where lower(email) = 'tf@sberbank.example'");
     expect(rows[0].n).toBe(1);
     const agent = await pool.query<{ agent: string }>("select data->>'agent' as agent from shipments where id = 'SF-26-0405'");

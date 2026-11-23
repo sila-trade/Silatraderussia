@@ -77,7 +77,7 @@ function letterOfCredit(f, { calls, shipBy = f.credit.latest }) {
   const c = f.credit;
   const rows = [
     ["40A", "Form of credit", "Irrevocable"], ["20", "Credit number", c.number], ["31C", "Date of issue", f.dates.lc], ["40E", "Applicable rules", "UCP latest version"],
-    ["31D", "Date and place of expiry", `${c.expiry}, Kuwait`], ["50", "Applicant", IMPORTER.name], ["59", "Beneficiary", SUPPLIER.name],
+    ["31D", "Date and place of expiry", `${c.expiry}, Russia`], ["50", "Applicant", IMPORTER.name], ["59", "Beneficiary", SUPPLIER.name],
     ["32B", "Currency and amount", usd(f.total)], ["41A", "Available with", "Any bank, by payment"], ["43P", "Partial shipments", "Not allowed"], ["43T", "Transhipment", "Not allowed"],
     ["44E", f.awb ? "Airport of departure" : "Port of loading", f.pol], ["44F", f.awb ? "Airport of destination" : "Port of discharge", f.pod], ["44C", "Latest date of shipment", shipBy],
     ["45A", "Goods", `${f.goods}, ${f.incoterm}, as per proforma invoice ${f.proformaNo}`], ["46A", "Documents required", calls],
@@ -89,7 +89,7 @@ function letterOfCredit(f, { calls, shipBy = f.credit.latest }) {
     parties: [{ label: "Applicant", lines: party(IMPORTER) }, { label: "Beneficiary", lines: party(SUPPLIER) }, { label: "Advising bank", lines: [SELLER_BANK.name, ...SELLER_BANK.addr, `SWIFT ${SELLER_BANK.bic}`] }],
     table: { cols: [["Field", "l"], ["", "l"], ["", "l"]], rows },
     cert: "This credit is subject to the Uniform Customs and Practice for Documentary Credits (UCP 600). We undertake to honour a complying presentation made under its terms.",
-    signer: { name: "Documentary credits", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · DOCUMENTARY CREDITS`, color: BANK.color }, place: "Kuwait City", date: f.dates.lc,
+    signer: { name: "Documentary credits", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · DOCUMENTARY CREDITS`, color: BANK.color }, place: "Moscow", date: f.dates.lc,
   };
 }
 /** The issuing bank's amendment to its credit, as it prints its MT707 (UCP 600 Art. 10). */
@@ -105,7 +105,7 @@ function creditAmendment(f) {
       ["79Z", "Narrative", "All other terms and conditions remain unchanged. Please advise the beneficiary and obtain its acceptance or rejection of this amendment."],
     ] },
     cert: "This amendment binds the beneficiary only once it accepts it (UCP 600, Art. 10); until then the credit stands on its original terms.",
-    signer: { name: "Documentary credits", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · DOCUMENTARY CREDITS`, color: BANK.color }, place: "Kuwait City", date: f.dates.amend,
+    signer: { name: "Documentary credits", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · DOCUMENTARY CREDITS`, color: BANK.color }, place: "Moscow", date: f.dates.amend,
   };
 }
 /** The collecting bank's request for payment to the drawee under documents against payment (URC 522). */
@@ -116,7 +116,7 @@ function requestForPayment(f) {
     parties: [{ label: "Drawee", lines: party(IMPORTER) }, { label: "Drawer", lines: party(SUPPLIER) }, { label: "Remitting bank", lines: [SELLER_BANK.name, `SWIFT ${SELLER_BANK.bic}`] }],
     table: { cols: [["Document", "l"], ["Number", "l"], ["Originals", "r"]], rows: [["Commercial invoice", f.invoiceNo, "3"], ["Bill of lading", f.bl, "3/3"]] },
     cert: "We hold the documents above for collection against payment. On payment of the amount shown we release them to you; we act under URC 522 and examine nothing beyond the documents received.",
-    signer: { name: "Trade finance operations", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · COLLECTIONS`, color: BANK.color }, place: "Kuwait City", date: f.dates.advice,
+    signer: { name: "Trade finance operations", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · COLLECTIONS`, color: BANK.color }, place: "Moscow", date: f.dates.advice,
   };
 }
 
@@ -131,9 +131,9 @@ const agentRow = ["Delivery order: Name the shipping agent", `${SEA_AGENT.name},
 
 const SELECT48 = {
   title: S48.title,
-  sub: `Tawfiq & co sells Chinese sunglasses and vacuum flasks to Vas & co, CPT Kuwait International Airport, ${usd(S48.total)}, paid 30 days after the air waybill. The invoice first gives the flasks 7323.93 (stainless household ware), not the vacuum flasks' 9617.00 the file declares.`,
+  sub: `Tawfiq & co sells Chinese sunglasses and vacuum flasks to Vas & co, CPT Sheremetyevo Airport, ${usd(S48.total)}, paid 30 days after the air waybill. The invoice first gives the flasks 7323.93 (stainless household ware), not the vacuum flasks' 9617.00 the file declares.`,
   sections: [
-    { heading: "New shipment, as Vas & co", rows: deal(S48, { pay: "Open account", how: "Air", at: "Kuwait International Airport" }) },
+    { heading: "New shipment, as Vas & co", rows: deal(S48, { pay: "Open account", how: "Air", at: "Sheremetyevo Airport" }) },
     { heading: "When Sila asks later", rows: [
       proformaRow(S48), ...linesRows(S48),
       ["Invoice: the flasks' code", `v1 ${S48.badHs}; corrected ${S48.lines[1].hs}`],
@@ -155,33 +155,33 @@ const SELECT48 = {
 
 const SELECT49 = {
   title: S49.title,
-  sub: `Tawfiq & co sells Saudi-made PVC pipes and hoses to Vas & co, DAP Nuwaiseeb border, ${usd(S49.total)}, paid 30 days after the consignment note. Duty-free on a GCC certificate of origin. The invoice gives each line's packages and weights, so Sila asks no packing list; Tawfiq & co adds one anyway with Add a document, 50 bundles over the consignment note.`,
+  sub: `Tawfiq & co sells Saudi-made PVC pipes and hoses to Vas & co, DAP Pogranichny border, ${usd(S49.total)}, paid 30 days after the consignment note. Duty-free on a CT-1 certificate of origin. The invoice gives each line's packages and weights, so Sila asks no packing list; Tawfiq & co adds one anyway with Add a document, 50 bundles over the consignment note.`,
   sections: [
-    { heading: "New shipment, as Vas & co", rows: deal(S49, { pay: "Open account", how: "Land", doc: "Road consignment note (CMR)", at: "Nuwaiseeb border" }) },
+    { heading: "New shipment, as Vas & co", rows: deal(S49, { pay: "Open account", how: "Land", doc: "Road consignment note (CMR)", at: "Pogranichny border" }) },
     { heading: "When Sila asks later", rows: [
       proformaRow(S49), ...linesRows(S49),
       ["Invoice: shipping marks", S49.marks],
-      ["GCC certificate of origin", `${S49.coo.number}, ${day(S49.coo.date)}, Ministry of Industry and Mineral Resources; producer ${S49.producer.name}`],
+      ["CT-1 certificate of origin", `${S49.coo.number}, ${day(S49.coo.date)}, Ministry of Industry and Mineral Resources; producer ${S49.producer.name}`],
       ["Road consignment note (CMR)", `${S49.cmr}, truck 7745, loaded ${day(S49.dates.cmr)}, at the border ${day(S49.dates.eta)}; ${num(S49.packages, 0)} bundles, ${num(S49.gross, 0)} kg; consignee Vas & co`],
       ["Tawfiq & co: Add a document", `Packing list ${S49.plNo}, not asked; v1 line 1 ${num(S49.badPackages, 0)} bundles (${num(S49.packages + S49.badPackages - S49.lines[0].packages, 0)} in all); corrected ${num(S49.lines[0].packages, 0)} (${num(S49.packages, 0)} in all)`],
     ] },
     { heading: "Who uploads which file", rows: [
-      ["Tawfiq & co", "01 proforma, 02 invoice, 03 GCC certificate of origin, 04 consignment note, then 05 → 05 corrected packing list with Add a document"],
+      ["Tawfiq & co", "01 proforma, 02 invoice, 03 CT-1 certificate of origin, 04 consignment note, then 05 → 05 corrected packing list with Add a document"],
     ] },
     { heading: "What Sila should catch", rows: [
       ["Invoice", "No packing list asked: the invoice gives each line's packages and weights"],
       ["05 packing list v1", `Documents added beyond the checklist agree: the packing list states ${num(S49.packages + S49.badPackages - S49.lines[0].packages, 0)} packages, the commercial invoice and the consignment note ${num(S49.packages, 0)}: 50 more. Flagged only; nothing is held or sent back`],
       ["05 packing list corrected", "They agree with the file's own documents"],
-      ["Duty", "GCC origin: duty-free on its certificate"],
+      ["Duty", "CIS free-trade origin: duty-free on its certificate"],
     ] },
   ],
 };
 
 const SELECT50 = {
   title: S50.title,
-  sub: `Tawfiq & co sells Indian cotton towels and bed sheets to Vas & co, CFR Shuwaikh Port, ${usd(S50.total)}, documents against payment through Sila Test Bank (URC 522). The file is opened as made in India; the invoice first says Pakistan.`,
+  sub: `Tawfiq & co sells Indian cotton towels and bed sheets to Vas & co, CFR Saint Petersburg, ${usd(S50.total)}, documents against payment through Sila Test Bank (URC 522). The file is opened as made in India; the invoice first says Pakistan.`,
   sections: [
-    { heading: "New shipment, as Vas & co", rows: deal(S50, { pay: "Documentary collection, then Documents against payment (D/P)", how: "Sea", doc: "Paper bill of lading", at: "Shuwaikh Port" }) },
+    { heading: "New shipment, as Vas & co", rows: deal(S50, { pay: "Documentary collection, then Documents against payment (D/P)", how: "Sea", doc: "Paper bill of lading", at: "Saint Petersburg" }) },
     { heading: "When Sila asks later", rows: [
       proformaRow(S50),
       ["Vas & co: Your bank", "Sila Test Bank"],
@@ -199,7 +199,7 @@ const SELECT50 = {
     { heading: "Who uploads which file", rows: [
       ["Tawfiq & co", "01 proforma, 02 → 02 corrected invoice, 03 bill of lading"],
       ["Sila Test Bank", "04 request for payment"],
-      ["Shuwaikh Maritime Agencies", "05 delivery order (from its link), against an original bill"],
+      ["Neva Maritime Agencies", "05 delivery order (from its link), against an original bill"],
     ] },
     { heading: "What Sila should catch", rows: [
       ["02 invoice v1", "Origin agrees: Pakistan on the invoice, India when the file was opened. Flagged, never sent back: Tawfiq & co corrects the invoice, or Vas & co corrects the file's origin"],
@@ -211,18 +211,18 @@ const SELECT50 = {
 
 const SELECT51 = {
   title: S51.title,
-  sub: `Tawfiq & co sells Saudi-made ceramic tableware to Vas & co, CFR Shuwaikh Port, ${usd(S51.total)}, under Sila Test Bank's credit ${S51.credit.number}. Documents go on to Vas imports as they come in. The invoice first states another credit's number; the bank refuses it. Vas imports can't send back a document presented to the bank: it asks Vas & co for a correction of its own, and Vas & co adds it to Tawfiq & co's correction for the bank.`,
+  sub: `Tawfiq & co sells Saudi-made ceramic tableware to Vas & co, CFR Saint Petersburg, ${usd(S51.total)}, under Sila Test Bank's credit ${S51.credit.number}. Documents go on to Vas imports as they come in. The invoice first states another credit's number; the bank refuses it. Vas imports can't send back a document presented to the bank: it asks Vas & co for a correction of its own, and Vas & co adds it to Tawfiq & co's correction for the bank.`,
   sections: [
-    { heading: "New shipment, as Vas & co", rows: deal(S51, { pay: "Letter of credit", how: "Sea", doc: "Paper bill of lading", more: creditMore, at: "Shuwaikh Port" }) },
+    { heading: "New shipment, as Vas & co", rows: deal(S51, { pay: "Letter of credit", how: "Sea", doc: "Paper bill of lading", more: creditMore, at: "Saint Petersburg" }) },
     { heading: "When Sila asks later", rows: [
       ["Vas imports", "Accepts the shipment first, so the documents reach it as they come in"],
       proformaRow(S51), bankRow, creditRow,
-      ["Sila Test Bank (from its link): issue the credit", `Uploads 02 the letter of credit: ${S51.credit.number}, ${usd(S51.total)}, latest shipment ${day(S51.credit.latest)}, expiry ${day(S51.credit.expiry)}, presentation within ${S51.credit.days} days, bill of lading to the issuing bank's order; documents: invoice, packing list, bill of lading, GCC certificate of origin`],
+      ["Sila Test Bank (from its link): issue the credit", `Uploads 02 the letter of credit: ${S51.credit.number}, ${usd(S51.total)}, latest shipment ${day(S51.credit.latest)}, expiry ${day(S51.credit.expiry)}, presentation within ${S51.credit.days} days, bill of lading to the issuing bank's order; documents: invoice, packing list, bill of lading, CT-1 certificate of origin`],
       ...linesRows(S51),
       ["Invoice: credit number", `v1 ${S51.badCredit}; corrected ${S51.credit.number}`],
       ["Invoice: the buyer's import licence", `v1 not shown; corrected ${IMPORTER.licence}`],
       ["Packing list", `${S51.plNo}, the lines as on the invoice`],
-      ["GCC certificate of origin", `${S51.coo.number}, ${day(S51.coo.date)}, Ministry of Industry and Mineral Resources; producer ${S51.producer.name}`],
+      ["CT-1 certificate of origin", `${S51.coo.number}, ${day(S51.coo.date)}, Ministry of Industry and Mineral Resources; producer ${S51.producer.name}`],
       ["Bill of lading", `${S51.bl}, ${S51.vessel} ${S51.voyage}, container ${S51.container}, shipped ${day(S51.dates.bl)}; to the order of Sila Test Bank; arriving ${day(S51.dates.eta)}`],
       ["Tawfiq & co: present to the bank", "Found by Sila's check: Credit number on the invoice. Sign and present as they are, and send the originals by courier"],
       ["Sila Test Bank: the examination", `Records the originals received, then They don't comply: refuse; reference ${S51.refusal.ref}; ${S51.refusal.text}; holding the documents pending further instructions from the presenter`],
@@ -232,9 +232,9 @@ const SELECT51 = {
       agentRow, arrivedRow("06"),
     ] },
     { heading: "Who uploads which file", rows: [
-      ["Tawfiq & co", "01 proforma, 03 → 03 corrected invoice, 04 packing list, 05 GCC certificate of origin, 06 bill of lading"],
+      ["Tawfiq & co", "01 proforma, 03 → 03 corrected invoice, 04 packing list, 05 CT-1 certificate of origin, 06 bill of lading"],
       ["Sila Test Bank", "02 letter of credit (from its link), then the refusal with its reference"],
-      ["Shuwaikh Maritime Agencies", "07 delivery order (from its link), against an original bill"],
+      ["Neva Maritime Agencies", "07 delivery order (from its link), against an original bill"],
       ["Vas imports", "Asks Vas & co for its correction; prepares the declaration once the bank releases the documents"],
     ] },
     { heading: "What Sila should catch", rows: [
@@ -248,9 +248,9 @@ const SELECT51 = {
 
 const SELECT52 = {
   title: S52.title,
-  sub: `Tawfiq & co sells Chinese suitcases and school bags to Vas & co, CPT Kuwait International Airport, ${usd(S52.total)}, under Sila Test Bank's credit, the air waybill consigned to the bank. The credit's latest date for shipment is ${day(S52.credit.latest)}; the flight booked leaves ${day(S52.dates.awb)}. Vas & co asks for an amendment; the bank declines the first with its reference and issues the second; Tawfiq & co accepts it, and the goods fly in time.`,
+  sub: `Tawfiq & co sells Chinese suitcases and school bags to Vas & co, CPT Sheremetyevo Airport, ${usd(S52.total)}, under Sila Test Bank's credit, the air waybill consigned to the bank. The credit's latest date for shipment is ${day(S52.credit.latest)}; the flight booked leaves ${day(S52.dates.awb)}. Vas & co asks for an amendment; the bank declines the first with its reference and issues the second; Tawfiq & co accepts it, and the goods fly in time.`,
   sections: [
-    { heading: "New shipment, as Vas & co", rows: deal(S52, { pay: "Letter of credit", how: "Air", more: creditMore, at: "Kuwait International Airport" }) },
+    { heading: "New shipment, as Vas & co", rows: deal(S52, { pay: "Letter of credit", how: "Air", more: creditMore, at: "Sheremetyevo Airport" }) },
     { heading: "When Sila asks later", rows: [
       proformaRow(S52), bankRow, creditRow,
       ["Sila Test Bank (from its link): issue the credit", `Uploads 02 the letter of credit: ${S52.credit.number}, ${usd(S52.total)}, latest shipment ${day(S52.credit.latest)}, expiry ${day(S52.credit.expiry)}, presentation within ${S52.credit.days} days, air waybill consigned to the issuing bank; documents: invoice and air waybill`],
@@ -288,7 +288,7 @@ Site: https://test.sila.example (Test). These packs use your companies as packs 
 - supplier Tawfiq & co (Riyadh)
 - broker Vas imports
 - bank (50, 51, 52): Sila Test Bank, your bank seat, reached on its link
-- shipping agent (50, 51): Shuwaikh Maritime Agencies, at an e-mail you receive
+- shipping agent (50, 51): Neva Maritime Agencies, at an e-mail you receive
 
 Each folder has \`00 What to select.pdf\`: the new shipment's answers, what Sila asks later, who uploads which file, and what Sila should catch. Start with 48; 48 and 49 are easy, and each pack after is harder.
 
@@ -313,7 +313,7 @@ Checked: every shipment was replayed through Sila's rules with these answers and
 const open = (days, from) => OPEN(days, from);
 const lc = (f) => `Irrevocable documentary credit ${f.credit.number} issued by Sila Test Bank, available by payment at sight (UCP 600)`;
 const dp = "Documents against payment (D/P) through the banks, under URC 522";
-const calls51 = `Signed commercial invoice stating this credit's number; packing list; full set of clean on board ocean bills of lading made out to the order of Sila Test Bank, notify Vas & co, freight prepaid; GCC certificate of origin`;
+const calls51 = `Signed commercial invoice stating this credit's number; packing list; full set of clean on board ocean bills of lading made out to the order of Sila Test Bank, notify Vas & co, freight prepaid; CT-1 certificate of origin`;
 const calls52 = `Signed commercial invoice stating this credit's number; air waybill consigned to Sila Test Bank, notify Vas & co, freight prepaid`;
 const toBank = [`To the order of ${BANK.name}`, ...BANK.addr];
 
@@ -328,7 +328,7 @@ const shipments = [
   { key: S49.key, select: SELECT49, docs: [
     ["01 Proforma invoice.pdf", proforma(S49, { number: S49.proformaNo, date: S49.dates.pi, payment: open(30, "consignment note"), validUntil: "2026-11-21" })],
     ["02 Commercial invoice.pdf", packedAs(invoice(S49, { number: S49.invoiceNo, date: S49.dates.inv, payment: open(30, "consignment note") }), "bundles")],
-    ["03 GCC certificate of origin.pdf", gccOrigin(S49, S49.coo.number, S49.coo.date, S49.producer)],
+    ["03 CT-1 certificate of origin.pdf", gccOrigin(S49, S49.coo.number, S49.coo.date, S49.producer)],
     ["04 Road consignment note (CMR).pdf", packedAs(consignmentNote(S49), "bundles")],
     ["05 Packing list (DEFECT - 50 bundles over).pdf", packingList(S49, { packages: S49.badPackages })],
     ["05 Packing list (corrected).pdf", packingList(S49)],
@@ -347,7 +347,7 @@ const shipments = [
     ["03 Commercial invoice (DEFECT - another credit's number).pdf", creditInvoice(S51, { number: S51.invoiceNo, date: S51.dates.inv, payment: lc(S51) }, { credit: S51.badCredit, licence: false })],
     ["03 Commercial invoice (corrected).pdf", creditInvoice(S51, { number: S51.invoiceNo, date: S51.dates.inv, payment: lc(S51) }, { credit: S51.credit.number })],
     ["04 Packing list.pdf", packingList({ ...S51, dates: { ...S51.dates, pl: S51.dates.inv } })],
-    ["05 GCC certificate of origin.pdf", gccOrigin(S51, S51.coo.number, S51.coo.date, S51.producer)],
+    ["05 CT-1 certificate of origin.pdf", gccOrigin(S51, S51.coo.number, S51.coo.date, S51.producer)],
     ["06 Bill of lading.pdf", billOfLading(S51, { consignee: toBank })],
     ["07 Delivery order.pdf", deliveryOrder(S51, { number: "SMA-DO-26-0451", agent: SEA_AGENT, date: S51.dates.do, ref: S51.bl })],
   ] },

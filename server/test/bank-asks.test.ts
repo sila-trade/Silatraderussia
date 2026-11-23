@@ -30,8 +30,8 @@ const asked = (payment: "lc" | "cad" = "lc") => {
     codes: ["1006302100"], share: true, broker: "mirqab", payment, ...(payment === "cad" ? { collection: "dp" as const } : {}), billKind: "paper" }) as string);
   if (payment === "lc") {
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-1", currency: "USD", total: 30000 });
-    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
-  } else COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" });
+    COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
+  } else COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" });
   const bank = file(id).bank!;
   return { id, bank, desk: { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id } };
 };

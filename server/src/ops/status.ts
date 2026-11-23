@@ -105,16 +105,16 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
   if (jobs.fx) {
     const r = (await pool.query<{ day: string | null; at: string | null; n: number }>("select max(day) as day, max(fetched_at) as at, count(*) filter (where day = (select max(day) from ref_fx_rates))::int as n from ref_fx_rates")).rows[0];
     const old = r.day ? Math.round((Date.now() - Date.parse(`${r.day}T00:00:00Z`)) / 86_400_000) : null;
-    checks.push({ name: "reference:fx", ok: old !== null && old <= 4, detail: r.day ? `Central Bank of Kuwait, ${r.n} currencies for ${r.day}; fetched ${mins(ago(r.at))}` : "never fetched: no duty estimates or value comparisons until it is",
-      ar: r.day ? `بنك الكويت المركزي، العملات: ${r.n} ليوم ${r.day}؛ جُلبت ${minsAr(ago(r.at))}` : "لم تُجلب بعد: لا تقدير للرسوم ولا مقارنة للقيمة حتى تُجلب" });
+    checks.push({ name: "reference:fx", ok: old !== null && old <= 4, detail: r.day ? `Bank of Russia, ${r.n} currencies for ${r.day}; fetched ${mins(ago(r.at))}` : "never fetched: no duty estimates or value comparisons until it is",
+      ar: r.day ? `بنك روسيا المركزي، العملات: ${r.n} ليوم ${r.day}؛ جُلبت ${minsAr(ago(r.at))}` : "لم تُجلب بعد: لا تقدير للرسوم ولا مقارنة للقيمة حتى تُجلب" });
   }
   // the regulation watcher: each source read within twice its interval, and the changes waiting for a reviewer
   if (jobs.regulationHours) {
     const src = (await pool.query<{ id: string; checked_at: string | null; error: string | null }>("select id, checked_at, error from reg_sources order by id")).rows;
     const open = (await pool.query<{ n: number; oldest: string | null }>("select count(*)::int as n, min(at) as oldest from reg_changes where state = 'open'")).rows[0];
     for (const s of SOURCES) {
-      if (waitingForRussia(s.id)) { checks.push({ name: `regulation:${s.id}`, ok: true, detail: `${s.title.en} (${s.publisher.en}): answers only from Kuwait; read once Sila runs there`,
-        ar: `${s.title.ar} (${s.publisher.ar}): لا يجيب إلا من داخل الكويت؛ يُقرأ حين تعمل صلة هناك` }); continue; }
+      if (waitingForRussia(s.id)) { checks.push({ name: `regulation:${s.id}`, ok: true, detail: `${s.title.en} (${s.publisher.en}): answers only from Russia; read once Sila runs there`,
+        ar: `${s.title.ar} (${s.publisher.ar}): لا يجيب إلا من داخل روسيا؛ يُقرأ حين تعمل صلة هناك` }); continue; }
       const r = src.find((x) => x.id === s.id);
       const m = ago(r?.checked_at);
       checks.push({ name: `regulation:${s.id}`, ok: m !== null && m < 2 * 60 * jobs.regulationHours && !r?.error, detail: `${s.title.en} (${s.publisher.en}): read ${mins(m)}${r?.error ? `; last read failed: ${r.error}` : ""}`,
@@ -155,12 +155,12 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
       ar: `بانتظار المراجعة: ${queued.length}${oldest ? `؛ أقدمها ${minsAr(old)}` : ""}${completing ? `؛ لا تزال تستكمل طلبها: ${completing}` : ""}` });
   }
   // the tariff the rules check against: the active version, from which file and when it was retrieved
-  // (KGAC and PAI change it a few times a year: a copy read more than four months ago is due a refresh)
+  // (the FCS and Minpromtorg change it a few times a year: a copy read more than four months ago is due a refresh)
   const t = (await pool.query<{ id: number; checksum: string; lines: number; source: { tariff?: string; asOf?: string }; imported_at: string }>("select id, checksum, lines, source, created_at as imported_at from ref_tariff_versions where active")).rows[0];
   const age = t?.source?.asOf ? Math.floor((Date.now() - Date.parse(`${t.source.asOf}T00:00:00Z`)) / 86_400_000) : null;
   checks.push(t ? { name: "reference:tariff", ok: age === null || age <= 120, detail: `version ${t.id}, ${t.lines} lines, imported ${mins(ago(t.imported_at))} (${t.checksum.slice(0, 12)})${t.source?.tariff ? `: ${t.source.tariff}` : ""}${age !== null && age > 120 ? `. Read ${age} days ago: refresh it (npm run ref:tariff)` : ""}`,
     // (the source's own note is in English: the Arabic names it, and the day it was read)
-    ar: `الإصدار ${t.id}، البنود: ${t.lines}، استُورد ${minsAr(ago(t.imported_at))} (${t.checksum.slice(0, 12)}): التعريفة الجمركية الكويتية المتكاملة (12 رقماً)${t.source?.asOf ? `، قُرئت في ${fmtDate(t.source.asOf, "ar")}` : ""}${age !== null && age > 120 ? `. قُرئ منذ ${arN(age, ["يوم", "يومين", "أيام", "يوماً"])}: حدّثوه (npm run ref:tariff)` : ""}` }
+    ar: `الإصدار ${t.id}، البنود: ${t.lines}، استُورد ${minsAr(ago(t.imported_at))} (${t.checksum.slice(0, 12)}): تعرفة الاتحاد الاقتصادي الأوراسي المتكاملة (12 رقماً)${t.source?.asOf ? `، قُرئت في ${fmtDate(t.source.asOf, "ar")}` : ""}${age !== null && age > 120 ? `. قُرئ منذ ${arN(age, ["يوم", "يومين", "أيام", "يوماً"])}: حدّثوه (npm run ref:tariff)` : ""}` }
     : { name: "reference:tariff", ok: false, detail: "no active version: the look-ups find nothing", ar: "لا إصدار فعّال: لا تجد عمليات البحث شيئاً" });
   checks.push(countryRiskCheck(fatfLists(), (await latestCountryRisk(pool))?.fetchedAt, config.COUNTRY_RISK === "on"));
   // the document rules: every rule this release carries, as it carries it (the server publishes them on start)

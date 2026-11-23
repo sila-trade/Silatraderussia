@@ -36,9 +36,9 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.evaluate(() => localStorage.removeItem("sila_session"));
     await go("/request/?t=t-0415-bank");
     b = await body();
-    ok(new RegExp(t("Kuwait Auto Parts' letter of credit", "الاعتماد المستندي للكويت لقطع الغيار")).test(b) && new RegExp(t("From Kuwait Auto Parts", "من الكويت لقطع الغيار")).test(b), `${lang} bank link: the importer's credit, and what it sent`);
+    ok(new RegExp(t("Russia Auto Parts' letter of credit", "الاعتماد المستندي للكويت لقطع الغيار")).test(b) && new RegExp(t("From Russia Auto Parts", "من روسيا لقطع الغيار")).test(b), `${lang} bank link: the importer's credit, and what it sent`);
     ok(new RegExp(t("Commercial invoice", "الفاتورة التجارية")).test(b) && new RegExp(t("Packing list", "قائمة التعبئة")).test(b) && new RegExp(t("Certificate of origin", "شهادة المنشأ")).test(b), `${lang} bank link: the shared documents, and the credit's own as they come in`);
-    ok(new RegExp(t("Asked of you by Kuwait Auto Parts", "المطلوب منكم من الكويت لقطع الغيار")).test(b) && new RegExp(t("Letter of credit", "الاعتماد المستندي")).test(b), `${lang} bank link: the letter of credit asked of it, by whom`);
+    ok(new RegExp(t("Asked of you by Russia Auto Parts", "المطلوب منكم من روسيا لقطع الغيار")).test(b) && new RegExp(t("Letter of credit", "الاعتماد المستندي")).test(b), `${lang} bank link: the letter of credit asked of it, by whom`);
     ok(!new RegExp(t("Verify your company", "وثّق شركتك")).test(b), `${lang} bank link: no account to make`);
     ok(await flat(), `${lang} bank link: no sideways scroll`);
     await p.screenshot({ path: `${OUT}/${lang}-2-bank.png`, fullPage: true });
@@ -65,7 +65,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.locator("#bank").getByRole("button", { name: t("Send", "أرسل"), exact: true }).click(); await p.waitForTimeout(400);
     const dlg = p.getByRole("dialog");
     if (await dlg.locator("#bs-which").count()) await dlg.locator("#bs-which").selectOption("__new");
-    await dlg.locator("#bs-name").selectOption("Gulf Bank"); await dlg.locator("#bs-email").fill("lc.desk@gulftrade.example");
+    await dlg.locator("#bs-name").selectOption("Baltic Trade Bank"); await dlg.locator("#bs-email").fill("lc.desk@gulftrade.example");
     await dlg.locator("label", { hasText: t("Packing list", "قائمة التعبئة") }).locator("input").check();
     await p.getByRole("dialog").getByRole("button", { name: t("Send", "أرسل"), exact: true }).click(); await p.waitForTimeout(800);
     const x = await st();

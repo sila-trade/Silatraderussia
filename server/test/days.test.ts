@@ -11,23 +11,23 @@ import { fmtDate, fmtTime, homeDays, setViewZone } from "../../web/src/lib/forma
 import { installServerEnv } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
 
-// Dates on Sila are Kuwait's days. Every rule on a date counts whole Kuwait days, so it gives the same answer at any
-// hour: just after midnight in Kuwait (still yesterday in UTC) and late in the evening alike.
+// Dates on Sila are Moscow's days. Every rule on a date counts whole Moscow days, so it gives the same answer at any
+// hour: just after midnight in Russia (still yesterday in UTC) and late in the evening alike.
 
-/** a moment in Kuwait */
+/** a moment in Russia */
 const kw = (day: string, time: string) => Date.parse(`${day}T${time}:00+03:00`);
-/** a day as the forms store it (09:00 in Kuwait), and as a UTC midnight, as other sources may give it */
+/** a day as the forms store it (09:00 in Russia), and as a UTC midnight, as other sources may give it */
 const picked = (day: string) => new Date(`${day}T09:00:00+03:00`).toISOString();
 const utc = (day: string) => `${day}T00:00:00.000Z`;
 
-describe("Kuwait days", () => {
+describe("Moscow days", () => {
   beforeAll(() => { installServerEnv(); });
   beforeEach(() => { resetEnv(); installServerEnv(); });
 
-  it("counts whole days in Kuwait, whatever the hours", () => {
+  it("counts whole days in Russia, whatever the hours", () => {
     expect(homeDays(kw("2026-10-14", "00:30"), kw("2026-10-13", "23:30"))).toBe(1);
     expect(homeDays(picked("2026-10-13"), kw("2026-10-13", "23:30"))).toBe(0);
-    // 00:30 in Kuwait on the 14th is still the 13th in UTC
+    // 00:30 in Russia on the 14th is still the 13th in UTC
     expect(homeDays(kw("2026-10-14", "00:30"), utc("2026-10-13"))).toBe(1);
   });
 
@@ -63,12 +63,12 @@ describe("Kuwait days", () => {
 
   it("a company paper is in date through its last day, and expired from the next", () => {
     const st: State = scenarioState("base");
-    const { org, person } = registerCompany(st, null, { kind: "broker", name: "Salmiya Clearing", cr: "CR 660101", city: "Salmiya", email: "office@salmiya.example", licence: "CB-2026-660",
+    const { org, person } = registerCompany(st, null, { kind: "broker", name: "Mytishchi Clearing", cr: "CR 660101", city: "Mytishchi", email: "office@salmiya.example", licence: "CB-2026-660",
       person: { name: "Hamad Al-Salem", role: "Licensed broker", email: "hamad@salmiya.example" } });
     addPaper(st, { org, person }, "CR", { name: "cr.pdf", size: 40_000, sha256: "c".repeat(64) }, { number: "CR 660101", validUntil: picked("2026-10-09") });
     const cr = (now: number) => reviewOf(st, st.verifications.find((v) => v.org === org && !v.person)!, new Date(now).toISOString()).find((c) => c.key === "cr")!;
     expect(cr(kw("2026-10-09", "23:30")).state).toBe("manual");
-    // 00:30 on the 10th in Kuwait: still the 9th in UTC, already the day after in Kuwait
+    // 00:30 on the 10th in Russia: still the 9th in UTC, already the day after in Russia
     expect(cr(kw("2026-10-10", "00:30"))).toMatchObject({ state: "issue", severity: "high" });
   });
 
@@ -89,17 +89,17 @@ describe("Kuwait days", () => {
 });
 
 describe("clock times on the viewer's own clock (the owner, 3 November)", () => {
-  it("shows a time in the viewer's zone, named where it isn't Kuwait's; dates stay Kuwait's days", () => {
-    const at = "2026-11-02T20:50:00.000Z"; // 23:50 in Kuwait, 23:50 in Istanbul (both +3), 15:50 in New York
+  it("shows a time in the viewer's zone, named where it isn't Russia's; dates stay Moscow's days", () => {
+    const at = "2026-11-02T20:50:00.000Z"; // 23:50 in Russia, 23:50 in Istanbul (both +3), 15:50 in New York
     try {
       expect(fmtDate(at, "en", true)).toBe("2 Nov 2026, 23:50");
       setViewZone("America/New_York");
       expect(fmtDate(at, "en", true)).toBe("2 Nov 2026, 15:50 (New York)");
       expect(fmtTime(at, "en")).toBe("15:50 (New York)");
       expect(fmtTime(at, "ar")).toMatch(/\(توقيت نيويورك\)$/);
-      // a day (a deadline, a document's date) is Kuwait's wherever the viewer reads it
+      // a day (a deadline, a document's date) is Russia's wherever the viewer reads it
       expect(fmtDate("2026-11-02T21:30:00.000Z", "en")).toBe("3 Nov 2026");
-      // a zone the browser doesn't know: Kuwait's
+      // a zone the browser doesn't know: Russia's
       setViewZone("Mars/Olympus");
       expect(fmtDate(at, "en", true)).toBe("2 Nov 2026, 23:50");
     } finally { setViewZone(null); }

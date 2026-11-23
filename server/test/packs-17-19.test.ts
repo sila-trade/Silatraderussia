@@ -56,7 +56,7 @@ describe("packs 17 to 19 through Sila's rules", () => {
     expect(file(id).advanceReceived).toBeTruthy();
     send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: "CFR", total: f.total, marks: f.marks, lines: lines(f) });
     log(`18 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
-    send(id, sup, "COO", { number: "ECC-GCC-26-40377", date: f.dates.coo, form: "general", issuedIn: "SA", issuingBody: "وزارة الصناعة والثروة المعدنية", producerName: f.producer.ar, lines: lines(f) });
+    send(id, sup, "COO", { number: "ECC-EAEU-26-40377", date: f.dates.coo, form: "general", issuedIn: "SA", issuingBody: "وزارة الصناعة والثروة المعدنية", producerName: f.producer.ar, lines: lines(f) });
     const bl = (c: string, tag: string) => send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: c, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, tag, { etd: f.dates.bl, eta: f.dates.eta });
     bl(f.badContainer, "bl-v1");
     const v1 = check(id, "references"); log(`18 v1 ${v1}`);

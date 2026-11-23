@@ -411,7 +411,7 @@ describe("an amount reads as documents write it (manual run 11, M145)", () => {
   it("whole, or with its currency's decimals once it has a fraction", () => {
     expect(fmtAmount(3166.4, "EUR", "en")).toBe("3,166.40");
     expect(fmtAmount(11640, "EUR", "en")).toBe("11,640");
-    expect(fmtAmount(12.5, "KWD", "en")).toBe("12.500");
+    expect(fmtAmount(12.5, "TND", "en")).toBe("12.500");
     expect(fmtAmount(1500.5, "JPY", "en")).toBe("1,501");
   });
 });
@@ -444,7 +444,7 @@ describe("money is written by one formatter, prices to their own decimals (manua
     expect(fmtPrice(9.6, "USD", "en")).toBe("9.60");
     expect(fmtPrice(0.085, "USD", "en")).toBe("0.085");
     expect(fmtPrice(12, "USD", "en")).toBe("12");
-    expect(fmtPrice(1.25, "KWD", "en")).toBe("1.250");
+    expect(fmtPrice(1.25, "TND", "en")).toBe("1.250");
     expect(fmtMoney(48600, "usd", "en")).toBe("USD 48,600");
     expect(fmtMoney(3166.4, undefined, "en")).toBe("3,166.40");
   });

@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { sheetAs } from "@core/guide";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Finding 83 (fix F17): the supplier asked for a certificate of origin read "For animals and their products, Kuwait's
+// Finding 83 (fix F17): the supplier asked for a certificate of origin read "For animals and their products, Russia's
 // embassy in your country attests it too" on antibiotic tablets (hosted, SF-26-01056). The attestation is said where
 // the veterinary quarantine asks it (G-COO-VET), and only there.
 

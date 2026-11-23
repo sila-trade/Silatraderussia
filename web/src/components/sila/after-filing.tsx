@@ -15,9 +15,9 @@ import { useSay } from "@/components/sila/bits";
 import { declStage, disposalOf, examinationOf, releaseOf } from "@/lib/sila/engine";
 
 /**
- * After the filing: what customs decided as MicroClear shows it (the physical examination, the release), as recorded on
+ * After the filing: what customs decided as the customs system shows it (the physical examination, the release), as recorded on
  * the file by an officer or the broker, and, for them, a way to record it. Optional: the decision is customs', in
- * MicroClear; recording it lets the importer's side and the post read where the goods stand (docs/adr/0028).
+ * the customs system; recording it lets the importer's side and the post read where the goods stand (docs/adr/0028).
  */
 export function AfterFiling({ s, me }: { s: Shipment; me: Me }) {
   const { L, lang } = useT();

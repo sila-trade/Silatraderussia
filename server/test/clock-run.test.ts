@@ -7,10 +7,10 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The verification plan's stage 3 (VERIFY-PLAN §10, CHECK-PLAN 2.9): the clock run. A file's life with the clock moved
-// a day at a time through Sila's daily round (07:00 in Kuwait): whoever owes a document hears of it from two days before
+// a day at a time through Sila's daily round (07:00 in Russia): whoever owes a document hears of it from two days before
 // it is due, once a day, until it is in; nothing after; nothing on a file cancelled.
 
-const DAY = 86_400_000, START = Date.parse("2026-10-01T04:00:00.000Z"); // 07:00 in Kuwait
+const DAY = 86_400_000, START = Date.parse("2026-10-01T04:00:00.000Z"); // 07:00 in Russia
 const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" }, round = { org: "sila", person: "system" };
 let st: State, now = START;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;

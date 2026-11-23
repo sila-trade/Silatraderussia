@@ -39,9 +39,9 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.goto(B + "/workspaces/", { waitUntil: "networkidle" });
     await p.getByRole("link", { name: "Register your company" }).click(); await p.waitForURL(/register/);
     await p.getByRole("button", { name: /Trading company/ }).click();
-    await p.locator("#r-name").fill("Burgan Office Supplies Co."); await p.locator("#r-cr").fill("CR 501122"); await p.locator("#r-licence").fill("IL-2026-140221"); await p.locator("#r-customsCode").fill("150112");
-    await p.locator("#r-city").fill("Al-Rai"); await p.locator("#r-email").fill("info@burganoffice.com.kw");
-    await p.locator("#r-person").fill("Noor Al-Sabah"); await p.locator("#r-role").fill("General manager"); await p.locator("#r-personEmail").fill("noor@burganoffice.com.kw");
+    await p.locator("#r-name").fill("Volga Office Supplies Co."); await p.locator("#r-cr").fill("CR 501122"); await p.locator("#r-licence").fill("IL-2026-140221"); await p.locator("#r-customsCode").fill("150112");
+    await p.locator("#r-city").fill("Kotlyakovo"); await p.locator("#r-email").fill("info@volgaoffice.ru");
+    await p.locator("#r-person").fill("Noor Al-Sabah"); await p.locator("#r-role").fill("General manager"); await p.locator("#r-personEmail").fill("noor@volgaoffice.ru");
     await p.screenshot({ path: `${OUT}/register.png`, fullPage: true });
     await p.getByRole("button", { name: "Register and start" }).click();
     await p.waitForURL(/\/trade\/?$/); await p.waitForLoadState("networkidle");
@@ -52,18 +52,18 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     s = await st();
     ok(/Sila is verifying your company/.test(await p.locator("main").innerText()) && !(await p.getByRole("link", { name: "New shipment" }).count()), "until Sila verifies it, it works on no shipment: what it can do meanwhile");
     ok(s.verifications.some((v) => v.org === ses.org && v.state === "pending_review"), "in the verification queue");
-    ok(["CR", "IL", "SIG", "KCCI"].every((t) => s.papers.some((pp) => pp.org === ses.org && pp.type === t)), "registration, import licence, signatory and chamber membership on its account");
+    ok(["CR", "IL", "SIG", "CCI of Russia"].every((t) => s.papers.some((pp) => pp.org === ses.org && pp.type === t)), "registration, import licence, signatory and chamber membership on its account");
     await p.screenshot({ path: `${OUT}/new-home.png`, fullPage: true });
     // Sila approves it
     await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "admin", org: "sila", person: "p-mariam", exp: Date.now() + 36e5 })));
     await p.goto(B + "/admin/verifications/", { waitUntil: "networkidle" });
-    ok((await p.locator("main").innerText()).includes("Burgan Office Supplies"), "admin sees the new company to verify");
+    ok((await p.locator("main").innerText()).includes("Volga Office Supplies"), "admin sees the new company to verify");
     // a brokerage
     await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", exp: Date.now() + 36e5 })));
     await p.goto(B + "/register/", { waitUntil: "networkidle" });
     await p.getByRole("button", { name: /Customs brokerage/ }).click();
-    await p.locator("#r-name").fill("Al-Sour Customs Clearance"); await p.locator("#r-cr").fill("CR 488810"); await p.locator("#r-city").fill("Block 1, Street 5, Shuwaikh Port"); await p.locator("#r-licence").fill("CB-2590");
-    await p.locator("#r-email").fill("desk@alsour.com.kw"); await p.locator("#r-person").fill("Faisal Al-Sour"); await p.locator("#r-personEmail").fill("faisal@alsour.com.kw");
+    await p.locator("#r-name").fill("Al-Sour Customs Clearance"); await p.locator("#r-cr").fill("CR 488810"); await p.locator("#r-city").fill("Block 1, Street 5, Saint Petersburg"); await p.locator("#r-licence").fill("CB-2590");
+    await p.locator("#r-email").fill("desk@alsour.ru"); await p.locator("#r-person").fill("Faisal Al-Sour"); await p.locator("#r-personEmail").fill("faisal@alsour.ru");
     await p.getByRole("button", { name: "Register and start" }).click();
     await p.waitForURL(/\/broker\/?$/); await p.waitForLoadState("networkidle");
     ok((await sess()).ws === "broker", "brokerage lands in its workspace");

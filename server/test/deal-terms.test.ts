@@ -78,7 +78,7 @@ describe("the Incoterm's named place", () => {
     expect(terms(id).state).toBe("pass");
     expect(file(id)).toMatchObject({ incoterm: "DDP Ardiya, Block 2", termsFrom: "invoice" });
     expect(item(id, "INV")!.state).not.toBe("needs_correction");
-    // a delivery abroad is another deal: the carriage to Kuwait would be the buyer's
+    // a delivery abroad is another deal: the carriage to Russia would be the buyer's
     const abroad = open("DAP Big Port of Saint Petersburg", "RULED");
     invoice(abroad, "DAP Jebel Ali, United Arab Emirates");
     expect(terms(abroad).state).toBe("fail");

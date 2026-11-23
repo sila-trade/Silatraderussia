@@ -72,7 +72,7 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
   };
   // given again since the reviewer rejected it: under review again; refused, the reasons (party-cards.ts verifyCard)
   const { refused, again } = c.data;
-  // offered, never asked: one quiet line under the party's own work, not a card with a call to act (the owner: a GCC
+  // offered, never asked: one quiet line under the party's own work, not a card with a call to act (the owner: an EAEU
   // producer, or any supplier nothing requires it of, is asked for its documents, not its company's details)
   const offer = c.data.offer;
   return (

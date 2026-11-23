@@ -57,24 +57,24 @@ describe("changing the sign-in address", () => {
   });
 
   it("an address changed at Keycloak alone goes back to Sila's at the next sign-in", async () => {
-    const kcId = (await pool.query<{ kc_id: string }>("select kc_id from users where lower(email) = 'khalid@mirqab.com.kw'")).rows[0]?.kc_id;
+    const kcId = (await pool.query<{ kc_id: string }>("select kc_id from users where lower(email) = 'khalid@mirqab.ru'")).rows[0]?.kc_id;
     if (!kcId) return;
     await (await import("../src/auth/kc-admin")).setKcEmail(config, kcId, "someone.else@elsewhere.example");
     const b = new Browser();
     // Keycloak signs in by username or e-mail: the changed one still finds the person once
     expect((await b.login("someone.else@elsewhere.example")).ok).toBe(true);
-    expect((await kcUser(config, kcId)).email).toBe("khalid@mirqab.com.kw");
+    expect((await kcUser(config, kcId)).email).toBe("khalid@mirqab.ru");
   });
 });
 
 describe("an account nobody confirmed", () => {
   it("is taken over by a registration with the same address: the squatter's password and seats go", async () => {
     const reg = (password: string, company: string) => new Browser().call("POST", "/api/auth/register", {
-      kind: "trading", company: { name: company, cr: `CR-${company.length}`, city: "Kuwait", email: `info@${company.split(" ")[0].toLowerCase()}.example`, licence: "IL-77", customsCode: "100077" },
+      kind: "trading", company: { name: company, cr: `CR-${company.length}`, city: "Russia", email: `info@${company.split(" ")[0].toLowerCase()}.example`, licence: "IL-77", customsCode: "100077" },
       person: { name: "Thuraya Al-Sabah", role: "Owner", email: "thuraya@thuraya.example" }, password,
     });
-    // a trading company registers with its code in Kuwait Customs' system: the one its declarations are filed under
-    const noCode = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "No Code Co", cr: "CR-1", city: "Kuwait", email: "info@nocode.example", licence: "IL-1" },
+    // a trading company registers with its code in Russian customs' system: the one its declarations are filed under
+    const noCode = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "No Code Co", cr: "CR-1", city: "Russia", email: "info@nocode.example", licence: "IL-1" },
       person: { name: "Nawaf", role: "", email: "nawaf@nocode.example" }, password: "a-long-enough-password-1" });
     expect([noCode.statusCode, noCode.json().error]).toEqual([422, "customs_code_needed"]);
     expect((await reg("squatter-pass-2026-xx", "Squatter Co")).statusCode).toBe(201);
@@ -95,7 +95,7 @@ describe("registering from one address", () => {
     const codes: number[] = [];
     for (let i = 0; i < 12; i++) {
       const b = new Browser(); b.ip = room;
-      codes.push((await b.call("POST", "/api/auth/register", { kind: "broker", company: { name: `Launch Day Brokerage ${i}`, cr: `CR-LD-${i}`, city: "Kuwait", email: `info@launch${i}.example`, licence: `CB-LD-${i}` },
+      codes.push((await b.call("POST", "/api/auth/register", { kind: "broker", company: { name: `Launch Day Brokerage ${i}`, cr: `CR-LD-${i}`, city: "Russia", email: `info@launch${i}.example`, licence: `CB-LD-${i}` },
         person: { name: `Owner ${i}`, role: "Owner", email: `owner@launch${i}.example` }, password: `launch-day-pass-2026-${i}` })).statusCode);
     }
     expect(codes).toEqual(Array(12).fill(201));

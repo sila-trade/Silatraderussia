@@ -63,7 +63,7 @@ export const SCENES = {
   "home-importer": { title: { en: "Importer home", ar: "الرئيسية للمستورد", ru: "Главная импортера" }, page: "trade/home", as: IMPORTER, height: 700 },
   "home-forwarder": { title: { en: "Forwarder home", ar: "الرئيسية لوكيل الشحن", ru: "Главная экспедитора" }, page: "trade/home", as: FORWARDER, height: 700 },
   "home-exporter": { title: { en: "Exporter home", ar: "الرئيسية للمصدّر", ru: "Главная экспортера" }, page: "trade/home", as: { ws: "trade", org: "ningbo", person: "p-chen" }, height: 700 },
-  "home-pafn": { title: { en: "Rosselkhoznadzor home", ar: "Rosselkhoznadzor home", ru: "Главная Россельхознадзора" }, page: "agency/home", as: RSN, height: 700 },
+  "home-rsn": { title: { en: "Rosselkhoznadzor home", ar: "Rosselkhoznadzor home", ru: "Главная Россельхознадзора" }, page: "agency/home", as: RSN, height: 700 },
   verify: { title: { en: "Verifying a document", ar: "التحقق من مستند", ru: "Проверка документа" }, page: "verify", params: { q: "PGLU2690550" }, height: 560, focus: "verify-result" },
 } satisfies Record<string, Scene>;
 

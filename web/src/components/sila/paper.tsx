@@ -170,7 +170,7 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
               {lines.map((l, i) => (
                 <tr key={i}>
                   <td className="px-3 py-2.5">{L(l.desc)}</td>
-                  {/* the code as the document states it: a foreign issuer's six or eight digits, never Kuwait's twelve (the checks compare them) */}
+                  {/* the code as the document states it: a foreign issuer's six or eight digits, never Russia's twelve (the checks compare them) */}
                   <td className="ltr px-3 py-2.5 text-start font-mono text-[11.5px]">{l.hs}</td>
                   {doc.type === "INV" && <><td className="px-3 py-2.5 text-end tabular-nums"><span className="ltr">{n(l.qty)} {l.unit}</span></td><td className="px-3 py-2.5 text-end tabular-nums">{l.unitPrice.toFixed(2)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(l.value)}</td></>}
                   {doc.type === "PL" && <><td className="px-3 py-2.5 text-end tabular-nums">{n(l.packages)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(l.netKg)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(l.grossKg)}</td></>}
@@ -229,7 +229,7 @@ export function EblTitle({ doc, st, me }: { doc: Doc; st: State; me?: Me }) {
   // carrier that issued it into Sila, needs its holder verified on Sila too, as the action does (canSendEblAway)
   const holder = me && isActiveEbl(doc) && holdsEbl(doc, me.actor) && (!(e.dcsa?.api || reach) || canSendEblAway(st, me.actor, doc));
   const ship = st.shipments.find((s) => s.id === doc.shipment);
-  /** whom a surrender goes to: the carrier's agent in Kuwait, which accepts it and issues the delivery order; with no
+  /** whom a surrender goes to: the carrier's agent in Russia, which accepts it and issues the delivery order; with no
    * agent on the file, the line that issued it */
   const agent = ship ? (!ship.agent && !LIVE ? AGENT : surrenderee(st, ship, e)) : undefined;
   const say = useSay(), w = eblTitleWords(st, doc, ship), hw = ship ? eblHolderWords(st, doc, ship, { agent, reach }) : undefined;

@@ -32,7 +32,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); });
 
 describe("the named place by the rule", () => {
   it("is the seller's to give under E and F rules, the port or airport of arrival under C and D rules, the importer's premises by road and under DDP", () => {
-    const at = { city: { en: "Al-Rai, Kuwait", ar: "الري، الكويت" } };
+    const at = { city: { en: "Kotlyakovo, Russia", ar: "الري، روسيا" } };
     for (const rule of ["EXW", "FCA", "FAS", "FOB"]) expect(openingPlace(rule, "sea", "spb", at)).toBeUndefined();
     expect(openingPlace("CIF", "sea", "spb", at)).toEqual({ place: { en: "Big Port of Saint Petersburg", ar: "Big Port of Saint Petersburg" }, locode: "RULED" });
     expect(openingPlace("CPT", "air", "airport", at)?.locode).toBe("RUSVO");
@@ -66,10 +66,10 @@ describe("the named place by the rule", () => {
     const id = open({ mode: "land", country: "SA", exporter: "najd", post: "pogranichny", incoterm: "DDP", billKind: undefined });
     const inv = file(id).checklist.find((i) => i.type === "INV" && !i.part && !i.question)!;
     FORM.submitDocument(st, as(file(id).exporter), id, inv.key, pdf("inv"), "link", undefined,
-      { number: "INV-1", currency: "USD", incoterm: "DDP Hawally, Block 4", total: 10000 } as Entered);
-    expect(file(id)).toMatchObject({ incoterm: "DDP Hawally, Block 4", termsFrom: "invoice" });
+      { number: "INV-1", currency: "USD", incoterm: "DDP Khimki, Block 4", total: 10000 } as Entered);
+    expect(file(id)).toMatchObject({ incoterm: "DDP Khimki, Block 4", termsFrom: "invoice" });
     expect(file(id).termsPlace).toBeUndefined();
-    expect(termsWords(file(id))).toEqual({ en: "DDP Hawally, Block 4", ar: "DDP Hawally, Block 4" });
+    expect(termsWords(file(id))).toEqual({ en: "DDP Khimki, Block 4", ar: "DDP Khimki, Block 4" });
   });
 
   it("follows a change of carriage while it is Sila's, from the port to the importer's premises", () => {
@@ -80,8 +80,8 @@ describe("the named place by the rule", () => {
     expect(file(id).termsCode).toBeUndefined();
     expect(file(id).events.at(-1)?.action.en).toContain(`Terms: DAP Big Port of Saint Petersburg → DAP ${premises().en}`);
     // a place the importer named stays as it is
-    const named = open({ incoterm: "DAP Sabhan, Kuwait", post: "novorossiysk" });
+    const named = open({ incoterm: "DAP Biryulyovo, Russia", post: "novorossiysk" });
     COMMANDS.setCarriage(st, imp, named, { post: "spb" });
-    expect(file(named).incoterm).toBe("DAP Sabhan, Kuwait");
+    expect(file(named).incoterm).toBe("DAP Biryulyovo, Russia");
   });
 });

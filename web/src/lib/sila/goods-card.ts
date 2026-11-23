@@ -12,7 +12,7 @@ import { codesConfirmed, rowDoc, rowDocId } from "./rows";
 // and the codes. The screen lays it out and decides nothing; the walks read the same with the page that draws it (page.ts), so the same
 // scenario reads the same, for every company (the owner, 5 November). What it carries to lay itself out is under `data`.
 
-/** The goods and duty card, for one reader (`org`, in its workspace `ws`). `ready`: Kuwait's tariff is loaded. */
+/** The goods and duty card, for one reader (`org`, in its workspace `ws`). `ready`: the ТН ВЭД is loaded. */
 export function dutyCard(st: State, s: Shipment, org: string, ws?: string, ready = true) {
   const inv = s.checklist.find((i) => i.type === "INV" && rowDocId(i));
   // the goods as the declaration states them: the file's lines (of an invoice shipped in parts, the part it carries)

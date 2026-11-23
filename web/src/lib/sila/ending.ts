@@ -28,7 +28,7 @@ export type StepRecord = { ref?: string; on: string; by: string; org: string; at
 
 /**
  * A step of the ending. `who`: whose to record. `state`: done; `now`, the one in hand; `held`, waiting on a body's
- * next decision in its own system, recorded from its notice when it comes; `later`. `keep`: a standing obligation that doesn't hold the goods (CITRA's records).
+ * next decision in its own system, recorded from its notice when it comes; `later`. `keep`: a standing obligation that doesn't hold the goods (Roskomnadzor's records).
  */
 export type EndStep = {
   id: string;

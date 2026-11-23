@@ -10,42 +10,42 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 |---|---|---|---|---|---|---|
 | G-VET | Veterinary certificate | exporter | before_shipping | 1561 | 1561 | vet-certificate |
 | G-PHYTO | Phytosanitary certificate | exporter | before_shipping | 646 | 646 | phyto-certificate |
-| G-PAAF | Import permit (Rosselkhoznadzor) | importer | before_shipping | 145 | 145 | vet-permit |
+| G-IMPPERMIT | Import permit (Rosselkhoznadzor) | importer | before_shipping | 145 | 145 | vet-permit |
 | G-SGR | Certificate of state registration (Rospotrebnadzor) | importer | before_declaration | 377 | 377 | sgr |
 | G-COC | Certificate of conformity (EAEU technical regulations) | importer | before_declaration | 1748 | 1748 | conformity-certificate |
 | G-DOCONF | Declaration of conformity (EAEU technical regulations) | importer | before_declaration | 3702 | 3702 | conformity-declaration |
 | G-TYPE | Vehicle type approval (ОТТС) or design safety certificate (СБКТС) | importer | before_declaration | 606 | 606 | vehicle-type |
-| G-MOH | Registration certificate (medicine or medical device) | importer | before_shipping | 138 | 138 | medical-device, medicine |
+| G-REGCERT | Registration certificate (medicine or medical device) | importer | before_shipping | 138 | 138 | medical-device, medicine |
 
 ## The agencies on the lines each rule asks on
 
 - **G-VET**: 1 (1514), 1+3 (33), 1+14 (11), 1+2 (3)
 - **G-PHYTO**: 2 (624), 2+13 (13), 2+6+13 (4), 1+2 (3), 2+3 (1), 2+6 (1)
-- **G-PAAF**: 1 (136), 1+14 (7), 1+3 (2)
+- **G-IMPPERMIT**: 1 (136), 1+14 (7), 1+3 (2)
 - **G-SGR**: 4 (375), 4+13 (1), 4+9 (1)
 - **G-COC**: none (1340), 4 (136), 13 (86), 11 (84), 5+11 (53), 7 (15), 6 (11), 7+13 (8), 9 (7), 12 (3), 5 (3), 10 (1), 4+13 (1)
 - **G-DOCONF**: none (2849), 2 (281), 1 (253), 4 (97), 3 (70), 13 (62), 11 (20), 14 (17), 2+13 (11), 13+14 (8), 6 (7), 5 (6), 8 (6), 2+6+13 (4), 8+13 (3), 1+2 (2), 1+14 (1), 10 (1), 2+3 (1), 3+13 (1), 6+13 (1), 6+8 (1)
 - **G-TYPE**: none (600), 13 (6)
-- **G-MOH**: 9 (47), 6+8 (41), 9+11 (29), 8+13 (14), 8+13+14 (3), 4+9 (1), 5+9 (1), 6+9 (1), 8+9 (1)
+- **G-REGCERT**: 9 (47), 6+8 (41), 9+11 (29), 8+13 (14), 8+13+14 (3), 4+9 (1), 5+9 (1), 6+9 (1), 8+9 (1)
 
 ## The documents asked on each agency's lines (other origin, sea)
 
 | Agency | Lines | Documents asked (lines) |
 |---|---|---|
-| 1 Rosselkhoznadzor | 1561 | G-VET (1561), G-PHYTO (3), G-PAAF (145), G-DOCONF (256) |
+| 1 Rosselkhoznadzor | 1561 | G-VET (1561), G-PHYTO (3), G-IMPPERMIT (145), G-DOCONF (256) |
 | 2 Rosselkhoznadzor | 646 | G-VET (3), G-PHYTO (646), G-DOCONF (299) |
-| 3 Rosselkhoznadzor | 263 | G-VET (33), G-PHYTO (1), G-PAAF (2), G-DOCONF (72) |
-| 4 Rospotrebnadzor | 377 | G-SGR (377), G-COC (137), G-DOCONF (97), G-MOH (1) |
-| 5 FSB of Russia | 200 | G-COC (56), G-DOCONF (6), G-MOH (1) |
-| 6 Minpromtorg | 335 | G-PHYTO (5), G-COC (11), G-DOCONF (13), G-MOH (42) |
+| 3 Rosselkhoznadzor | 263 | G-VET (33), G-PHYTO (1), G-IMPPERMIT (2), G-DOCONF (72) |
+| 4 Rospotrebnadzor | 377 | G-SGR (377), G-COC (137), G-DOCONF (97), G-REGCERT (1) |
+| 5 FSB of Russia | 200 | G-COC (56), G-DOCONF (6), G-REGCERT (1) |
+| 6 Minpromtorg | 335 | G-PHYTO (5), G-COC (11), G-DOCONF (13), G-REGCERT (42) |
 | 7 Rosprirodnadzor | 53 | G-COC (23) |
-| 8 Minzdrav | 536 | G-DOCONF (10), G-MOH (59) |
-| 9 Roszdravnadzor | 80 | G-SGR (1), G-COC (7), G-MOH (80) |
+| 8 Minzdrav | 536 | G-DOCONF (10), G-REGCERT (59) |
+| 9 Roszdravnadzor | 80 | G-SGR (1), G-COC (7), G-REGCERT (80) |
 | 10 Rosgvardia | 35 | G-COC (1), G-DOCONF (1) |
-| 11 Roskomnadzor | 311 | G-COC (137), G-DOCONF (20), G-MOH (29) |
+| 11 Roskomnadzor | 311 | G-COC (137), G-DOCONF (20), G-REGCERT (29) |
 | 12 Rosprirodnadzor | 41 | G-COC (3) |
-| 13 Rosselkhoznadzor | 355 | G-PHYTO (17), G-SGR (1), G-COC (95), G-DOCONF (90), G-TYPE (6), G-MOH (17) |
-| 14 Rosselkhoznadzor | 117 | G-VET (11), G-PAAF (7), G-DOCONF (26), G-MOH (3) |
+| 13 Rosselkhoznadzor | 355 | G-PHYTO (17), G-SGR (1), G-COC (95), G-DOCONF (90), G-TYPE (6), G-REGCERT (17) |
+| 14 Rosselkhoznadzor | 117 | G-VET (11), G-IMPPERMIT (7), G-DOCONF (26), G-REGCERT (3) |
 
 ## Requirements shown but not asked: the body applies them from a list it keeps
 

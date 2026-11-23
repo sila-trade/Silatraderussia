@@ -94,7 +94,7 @@ async function enrolImpl(p, pw) {
   return secret;
 }
 
-/** The goods of a new shipment, picked as a user does: each line found in Kuwait's tariff by its code, then added. */
+/** The goods of a new shipment, picked as a user does: each line found in the EAEU tariff by its code, then added. */
 const dotted = (hs) => hs.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/, "$1.$2.$3.$4.$5");
 async function pickGoodsImpl(p, codes, id = "goods-search") {
   for (const c of codes) {
@@ -236,7 +236,7 @@ async function start() {
     await p.getByRole("button", { name: kind }).click();
     await p.fill("#r-name", f.name); await p.fill("#r-cr", f.cr); await p.fill("#r-city", f.city); await p.fill("#r-email", f.email);
     if (f.licence) await p.fill("#r-licence", f.licence);
-    // a trading company's code in Kuwait Customs' system
+    // a trading company's code in Russian customs' system
     if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", f.customsCode ?? `1${f.cr.replace(/\D/g, "").slice(-5)}`);
     await p.fill("#r-person", f.person); await p.fill("#r-role", f.role); await p.fill("#r-personEmail", f.personEmail);
     await p.fill("#r-pw", f.pw); await p.fill("#r-pw2", f.pw);
@@ -456,7 +456,7 @@ async function start() {
     if (!(await dlg.count())) return ok(false, `share with the bank on ${fileId}: no dialog to send (${(await main(p)).slice(0, 200)})`);
     if (!again && !named && (await dlg.locator("#bs-name").count())) {
       if (await dlg.locator("#bs-which").count()) await dlg.locator("#bs-which").selectOption("__new");
-      // the bank is one licensed in Kuwait, picked from the list; a made-up name falls back to the first listed
+      // the bank is one licensed in Russia, picked from the list; a made-up name falls back to the first listed
       const listed = await dlg.locator("#bs-name option").filter({ hasText: exact(name) }).count();
       if (listed) await dlg.locator("#bs-name").selectOption({ label: name }); else await dlg.locator("#bs-name").selectOption({ index: 1 });
       await dlg.locator("#bs-email").fill(email);
@@ -488,9 +488,9 @@ async function start() {
     }
     return send(p, signer, "the letter of credit");
   };
-  /** a calendar day in Kuwait, n days from today (dates on Sila are Kuwait's) */
+  /** a calendar day in Russia, n days from today (dates on Sila are Russia's) */
   // (from the run's start: a run across midnight keeps its dates together)
-  const day = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuwait" }).format(new Date(T0 + n * 864e5));
+  const day = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date(T0 + n * 864e5));
   const finish = async () => {
     ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);
     const unexpected = refused.filter((m) => !expected.some((re) => re.test(m)));
@@ -565,7 +565,7 @@ async function addBrokerImpl(p, base, org) {
  * for it, and a control or heading past the screen's edge.
  */
 /**
- * How far a page scrolls sideways once every text it cuts short holds a long company name (Kuwait's run long: "… General
+ * How far a page scrolls sideways once every text it cuts short holds a long company name (Russia's run long: "… General
  * Trading and Contracting Co. W.L.L."). The suites' names are short, which hid that a long one widened eight pages on a
  * phone (a first-time run in Arabic, 7 November). The page's text is changed: the next step loads a page.
  */

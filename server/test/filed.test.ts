@@ -9,9 +9,9 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// The last step on Sila: the broker files the approved declaration in MicroClear and records the number MicroClear
+// The last step on Sila: the broker files the approved declaration in the customs system and records the number the customs system
 // gave it. Anyone at the file's brokerage may record it, once, and only after the licensed broker's approval; what
-// customs decides on it stays in MicroClear.
+// customs decides on it stays in the customs system.
 
 const AT = "2026-10-01T09:00:00.000Z";
 const OPEN = "SF-26-0398"; // prepared, waiting for the licensed broker's approval
@@ -22,12 +22,12 @@ const file = () => st.shipments.find((s) => s.id === OPEN)!;
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 
-describe("recording the filing in MicroClear", () => {
+describe("recording the filing in the customs system", () => {
   it("waits for the licensed broker's approval", () => {
     expect(() => COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204")).toThrow(/approves the declaration first/);
   });
 
-  it("is the file's broker's to record, with a number as MicroClear shows it", () => {
+  it("is the file's broker's to record, with a number as the customs system shows it", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
     expect(() => COMMANDS.recordFiled(st, imp, OPEN, "IM-2026-118204")).toThrow(/Only the file's broker/);
     expect(() => COMMANDS.recordFiled(st, broker, OPEN, "  ")).toThrow(/temporary declaration number/);
@@ -45,7 +45,7 @@ describe("recording the filing in MicroClear", () => {
     expect(() => COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-999999")).toThrow(/already recorded/);
   });
 
-  it("after the filing, the broker may record what MicroClear shows: the examination and the release", () => {
+  it("after the filing, the broker may record what the customs system shows: the examination and the release", () => {
     // (what follows the filing: a later stage, off in the MVP)
     setEnv({ afterFiling: true });
     expect(() => COMMANDS.recordAfterFiling(st, broker, OPEN, "release", { ref: "REL-2026-1" })).toThrow(/once the declaration is filed/);

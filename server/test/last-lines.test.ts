@@ -38,7 +38,7 @@ describe("the last screen lines", () => {
     expect(datesNowWords(true)?.en).toBe("Saved. Everyone on the file is told.");
     expect(sentOnToWords(["Broker"], "", gov).ar).toBe("إلى Broker");
     expect(sendsForYouWords({ en: "Atlas", ar: "الوكيل Atlas" }, AT, 2).en).toBe(`Atlas sends 2 of your documents for you, since ${fmtDate(AT, "en")}.`);
-    expect(billsReachedWords({ en: "the 3 original bills of lading", ar: "أصول سند الشحن الثلاثة" }, "Gulf Bank", { courier: "DHL", ref: "123" }).en).toBe("The 3 original bills of lading, sent by DHL (123), reached you from Gulf Bank.");
+    expect(billsReachedWords({ en: "the 3 original bills of lading", ar: "أصول سند الشحن الثلاثة" }, "Baltic Trade Bank", { courier: "DHL", ref: "123" }).en).toBe("The 3 original bills of lading, sent by DHL (123), reached you from Baltic Trade Bank.");
     expect(heldByWords([{ en: "Customs release", ar: "إفراج الجمارك" }]).en).toBe("Held: customs release");
   });
 

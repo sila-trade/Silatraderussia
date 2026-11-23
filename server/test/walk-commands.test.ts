@@ -120,7 +120,7 @@ describe("every command the walks use, run by the server from its database as by
       const parsed = parseArgs(r.name, r.args, caller);
       if (r.name === "createShipment") {
         const { rows } = await pool.query<{ last_value: number; is_called: boolean }>("select last_value, is_called from file_seq");
-        const yy = Number(new Intl.DateTimeFormat("en-GB", { year: "2-digit", timeZone: "Asia/Kuwait" }).format(new Date()));
+        const yy = Number(new Intl.DateTimeFormat("en-GB", { year: "2-digit", timeZone: "Europe/Moscow" }).format(new Date()));
         nextRef = `SF-${yy}-${String(rows[0].is_called ? rows[0].last_value + 1 : rows[0].last_value).padStart(5, "0")}`;
       }
       run++;

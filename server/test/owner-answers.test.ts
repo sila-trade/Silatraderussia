@@ -34,7 +34,7 @@ const planOf = (org: string, id: string) => {
   return planFor(s, me, now, words as never)!;
 };
 const bankOn = (id: string) => {
-  COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC").key]);
+  COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC").key]);
   const bank = file(id).bank!;
   return { bank, desk: { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id } };
 };
@@ -73,7 +73,7 @@ describe("5. the supplier's banner under a credit names its latest shipment date
   // from the transport document's date, and isn't worked out from the day the file plans to ship: the owner, 15 November)
   it("ship by, and the credit's expiry; no day to present before the goods ship", () => {
     setEnv({ sandbox: true, fabricate: false, now: () => now });
-    const id = open({ payment: "lc", incoterm: "CIF Shuwaikh" });
+    const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
     const { bank, desk } = bankOn(id);
     st.orgs[bank].verified = "verified";
     COMMANDS.answerOrder(st, supplier, id, true);
@@ -90,7 +90,7 @@ describe("9. a document already on another file is replaced by the one issued fo
     now += 3_600_000; setEnv({ fabricate: false, now: () => now });
     const two = open();
     for (const id of [one, two]) FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf(`inv-${id}`), "link", undefined,
-      { number: "NB-INV-77", currency: "USD", incoterm: "CFR Saint Petersburg", marks: "GULF / KUWAIT", lines: [{ ...lamp } as never] } as never);
+      { number: "NB-INV-77", currency: "USD", incoterm: "CFR Saint Petersburg", marks: "GULF / RUSSIA", lines: [{ ...lamp } as never] } as never);
     const c = file(two).checks.find((x) => x.key === "duplicate");
     expect(c?.state).toBe("fail");
     expect(c?.reused).toEqual([item(two, "INV").doc]);
@@ -118,7 +118,7 @@ describe("10. the filing package says what its report leaves out", () => {
 describe("12. the bank corrects its own upload of an amendment the beneficiary hasn't answered (same exchange logic)", () => {
   it("the same amendment sent again replaces the upload; a new one still waits for the answer (UCP 600 Art. 10)", () => {
     setEnv({ sandbox: true, fabricate: false, now: () => now });
-    const id = open({ payment: "lc", incoterm: "CIF Shuwaikh" });
+    const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
     const { bank, desk } = bankOn(id);
     st.orgs[bank].verified = "verified";
     FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc"), "link", undefined, { number: "STB-ILC-6", currency: "USD", total: 46080 } as never);

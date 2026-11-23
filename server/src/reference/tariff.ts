@@ -3,7 +3,7 @@ import fs from "node:fs";
 import type { Pool } from "pg";
 import type { TariffData } from "@core/tariff";
 
-// Kuwait's tariff in the reference tables: one version per published file (by its SHA-256), the one the rules read
+// the ТН ВЭД in the reference tables: one version per published file (by its SHA-256), the one the rules read
 // marked active. The look-ups (/api/ref/tariff), the version shown to Sila's staff and the rules all answer from the
 // same file; importing a file already there only makes it the active one again.
 

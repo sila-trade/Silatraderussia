@@ -31,7 +31,7 @@ export function sealFrom(c: { SEAL_KEY?: string; SEAL_CERT?: string; SEAL_PASSPH
     if (!blocks.length) throw new Error("no certificate");
     const certs = blocks.map((b) => new X509Certificate(b));
     if (!certs[0].checkPrivateKey(key)) throw new Error("the certificate is not the key's");
-    return { key, certs: certs.map((x) => x.raw), name: c.SEAL_NAME, location: "Kuwait" };
+    return { key, certs: certs.map((x) => x.raw), name: c.SEAL_NAME, location: "Russia" };
   } catch (e) {
     throw new Error(`SEAL_KEY and SEAL_CERT don't make a seal: ${(e as Error).message}`);
   }

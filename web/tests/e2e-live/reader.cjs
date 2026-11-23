@@ -84,7 +84,7 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
 
   // ---- Sila's admin sees the reading measured against what was signed, and sets the type back to measuring only
   const adm = await page();
-  await kc.signIn(adm, "mariam@sila.kw", PW, /\/admin\/$/);
+  await kc.signIn(adm, "mariam@sila.ru", PW, /\/admin\/$/);
   const measured = async (n) => { let x; const end = Date.now() + 30000; while (Date.now() < end) { x = (await (await adm.request.get(`${B}/api/reader/stats`)).json()).types?.find((t) => t.type === "PL"); if (x && x.documents >= n) break; await adm.waitForTimeout(800); } return x; };
   let pl = await measured(1);
   ok(asked.length === 1 && asked[0].messages[0].content[0].type === "document" && pl?.documents === 1 && pl.total > 0 && pl.agreed === pl.total - 1,

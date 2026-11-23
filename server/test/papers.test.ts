@@ -42,18 +42,18 @@ describe("an importer registering", () => {
   const open = async () => (await run(imp, "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" }])).result as string;
 
   it("gives its papers before it opens a file", async () => {
-    const reg = (await run(system, "registerCompany", [{ kind: "trading", name: "Bayan Foods Trading", cr: "CR 412233", city: "Al-Rai", email: "info@bayanfoods.example", licence: "IL-2026-120044",
+    const reg = (await run(system, "registerCompany", [{ kind: "trading", name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044",
       person: { name: "Reem Al-Kandari", role: "General manager", email: "reem@bayanfoods.example" } }])).result as { org: string; person: string };
     imp = seat("trade", reg.org, reg.person);
     let st = await dbState(pool);
     expect(papersMissing(st, reg.org)).toEqual(["CR", "IL", "SIG", "CHAMBERCERT"]);
     await expect(open()).rejects.toMatchObject({ refused: "papers_missing" });
     // registering's second step: each paper, its file and what it states
-    await run(imp, "addPaper", ["CR", pdf("bayan-cr"), { number: "CR 412233", issuingBody: "Ministry of Commerce and Industry" }]);
-    await run(imp, "addPaper", ["IL", pdf("bayan-il"), { number: "IL-2026-120044", validUntil: day(300), issuingBody: "Ministry of Commerce and Industry" }]);
-    await run(imp, "addPaper", ["SIG", pdf("bayan-sig"), { number: "KCCI-SA-2026-55120", validUntil: day(300) }]);
+    await run(imp, "addPaper", ["CR", pdf("bayan-cr"), { number: "CR 412233", issuingBody: "Federal Tax Service" }]);
+    await run(imp, "addPaper", ["IL", pdf("bayan-il"), { number: "IL-2026-120044", validUntil: day(300), issuingBody: "Ministry of Industry and Trade of the Russian Federation" }]);
+    await run(imp, "addPaper", ["SIG", pdf("bayan-sig"), { number: "TPP-SA-2026-55120", validUntil: day(300) }]);
     await expect(open()).rejects.toMatchObject({ refused: "papers_missing" });
-    await run(imp, "addPaper", ["CHAMBERCERT", pdf("bayan-kcci"), { number: "KCCI-M-412233", validUntil: day(80) }]);
+    await run(imp, "addPaper", ["CHAMBERCERT", pdf("bayan-chamber"), { number: "TPP-M-412233", validUntil: day(80) }]);
     st = await dbState(pool);
     expect(papersMissing(st, reg.org)).toEqual([]);
     // the KYB review has each paper beside the line it proves
@@ -84,14 +84,14 @@ describe("an importer registering", () => {
 
 describe("a brokerage registering", () => {
   it("gives its registration, customs' licence, signatory and membership before it takes an appointment", async () => {
-    const reg = (await run(system, "registerCompany", [{ kind: "broker", name: "Jahra Clearing", cr: "CR 610044", city: "Jahra", email: "ops@jahra-clearing.example", licence: "CB-2026-0711",
+    const reg = (await run(system, "registerCompany", [{ kind: "broker", name: "Podolsk Clearing", cr: "CR 610044", city: "Podolsk", email: "ops@jahra-clearing.example", licence: "CB-2026-0711",
       person: { name: "Fahad Al-Enezi", role: "Licensed broker", email: "fahad@jahra-clearing.example" } }])).result as { org: string; person: string };
     const broker = seat("broker", reg.org, reg.person);
     expect(papersMissing(await dbState(pool), reg.org)).toEqual(["CR", "CBL", "SIG", "CHAMBERCERT"]);
     // an importer asks it; it answers once its papers are in
     await run(seat("trade", "gulf", "p-fatima"), "appointBroker", [reg.org, true]);
     await expect(run(broker, "acceptAppointment", ["gulf"])).rejects.toMatchObject({ refused: "papers_missing" });
-    for (const [t, n] of [["CR", "CR 610044"], ["CBL", "CB-2026-0711"], ["SIG", "KCCI-SA-2026-61004"], ["CHAMBERCERT", "KCCI-M-610044"]])
+    for (const [t, n] of [["CR", "CR 610044"], ["CBL", "CB-2026-0711"], ["SIG", "TPP-SA-2026-61004"], ["CHAMBERCERT", "TPP-M-610044"]])
       await run(broker, "addPaper", [t, pdf(`jahra-${t.toLowerCase()}`), { number: n, validUntil: day(300) }]);
     // then Sila verifies it, and it answers
     await expect(run(broker, "acceptAppointment", ["gulf"])).rejects.toMatchObject({ refused: "not_verified" });

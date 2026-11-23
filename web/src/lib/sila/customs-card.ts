@@ -72,7 +72,7 @@ export function originCard(st: State, s: Shipment) {
   const known = !!claim && Number.isFinite(claim.stake);
   const file = s.lines.length ? s.lines : inv?.lines ?? [];
   const mismatch = file.some((l, i) => [inv?.lines?.[i]?.origin, coo?.lines?.[i]?.origin].some((x) => x && x !== l.origin));
-  // the certificate's column only where the file has one or asks it: under Customs Instruction 43/2024 most don't
+  // the certificate's column only where the file has one or asks it: under ТК ЕАЭС ст. 108 most don't
   const certified = !!coo || s.checklist.some((i) => i.type === "COO" && !fromQuestion(i));
   const producer = coo?.producer ? st.orgs[coo.producer] : undefined;
   const failing = !!claim && (claim.state === "fail" || claim.state === "warn") && !mismatch;
@@ -148,7 +148,7 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
  * the terms, and the tests an agency still makes that no document answers. `now`: the moment it is read. */
 export function packFactsCard(st: State, s: Shipment, now: number) {
   const { done, total } = progress(s);
-  // (counted in Kuwait days, as every rule on dates is: a file that reached the post at 02:00 on the day the goods
+  // (counted in Moscow days, as every rule on dates is: a file that reached the post at 02:00 on the day the goods
   // landed had "None" beside "sent" that day, from hours between the two moments)
   const at = reachedCustomsAt(s) ?? customsSide(s).sharedAt ?? s.createdAt;
   const notice = noticeDays(s);
@@ -165,7 +165,7 @@ export function packFactsCard(st: State, s: Shipment, now: number) {
     sent: customsSide(s).sharedAt && (notice === undefined || notice > 0) ? fragment(msg("customsCard.packFactsCard.2", { at: { date: at } })) : undefined,
     // (the terms of sale as the contract gives them, a foreign place as written: data, as a name is)
     data: { terms: termsWords(s) },
-    // the tests an agency still makes in Kuwait that no document on the file answers, while the agencies aren't on Sila
+    // the tests an agency still makes in Russia that no document on the file answers, while the agencies aren't on Sila
     tests: testsOwed(st, s),
   };
 }

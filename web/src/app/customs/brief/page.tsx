@@ -18,7 +18,7 @@ import { monthBriefWords } from "@/lib/sila/brief-words";
 import { BRIEF_UI } from "@/lib/sila/customs-ui";
 
 /**
- * The integrity brief for the head of the post: numbers Kuwait doesn't have today (07 §8.2). Every figure is counted
+ * The integrity brief for the head of the post: numbers Russia doesn't have today (07 §8.2). Every figure is counted
  * from the files actually shared with the post; nothing is sample history (research/10 §7). Each month's brief, made by
  * Sila at the start of the next, is kept as a PDF under "Monthly briefs".
  */

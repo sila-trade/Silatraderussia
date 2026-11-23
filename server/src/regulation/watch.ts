@@ -30,7 +30,7 @@ export type RegulationCtx = { everyHours: number; sources: Source[]; urlOf: (s: 
 export function regulationFrom(config: Config, get: Getter = httpGet, sources = SOURCES): RegulationCtx | null {
   if (config.REGULATION_WATCH !== "on") return null;
   const mirror = config.REGULATION_MIRROR?.replace(/\/$/, "");
-  // a site that answers only from Kuwait waits for a server there (or a mirror): read from abroad, it only ever fails
+  // a site that answers only from Russia waits for a server there (or a mirror): read from abroad, it only ever fails
   const here = (s: Source) => !s.homeOnly || !!mirror || config.HOST_COUNTRY === HOME.country;
   return { everyHours: config.REGULATION_WATCH_EVERY_HOURS, sources, get, urlOf: (s) => (mirror ? `${mirror}/${s.id}` : s.url), waiting: new Set(sources.filter((s) => !here(s)).map((s) => s.id)) };
 }

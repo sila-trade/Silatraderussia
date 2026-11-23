@@ -18,10 +18,10 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
     await as("trade", "gulf", "p-fatima");
     await p.goto(base + "/trade/partners/"); await p.waitForTimeout(900);
     await p.getByRole("button", { name: /^Add (your|another) broker by their e-mail$/ }).click();
-    await p.fill("#ib-name", "Al-Rayan Customs Brokerage"); await p.fill("#ib-email", "ops@alrayan-brokers.com.kw");
+    await p.fill("#ib-name", "Al-Rayan Customs Brokerage"); await p.fill("#ib-email", "ops@alrayan-brokers.ru");
     await p.getByRole("button", { name: "Add the broker" }).click(); await p.waitForTimeout(700);
     const s = await st();
-    const org = Object.values(s.orgs).find((o) => o.email === "ops@alrayan-brokers.com.kw");
+    const org = Object.values(s.orgs).find((o) => o.email === "ops@alrayan-brokers.ru");
     ok(org?.kind === "broker" && org.member === false, `${w}: the brokerage is on record, not on Sila yet`);
     ok(s.mandates.some((m) => m.importer === "gulf" && m.broker === org?.id && m.state === "pending"), `${w}: its appointment waits`);
     const mail = s.mails.find((m) => m.to === org?.id);

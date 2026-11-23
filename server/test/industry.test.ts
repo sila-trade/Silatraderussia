@@ -10,7 +10,7 @@ import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { beforeAll } from "vitest";
 
-// A licensed plant's inputs are exempt from duty (GCC Unified Industrial Regulation, Kuwait Law 22/2009 Art. 17(1)).
+// A licensed plant's inputs are exempt from duty (EAEU Unified Industrial Regulation, Russia Law 22/2009 Art. 17(1)).
 // Minpromtorg's conclusion that process equipment has no Russian analogue (Tax Code Art. 150(7)), by tariff code, and each
 // import is an exemption drawn on it, which the importer claims; customs applies it on the
 // declaration. The importer keeps the certificate on its account and records each shipment's exemption on the file:

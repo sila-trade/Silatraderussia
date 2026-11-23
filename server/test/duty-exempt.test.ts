@@ -10,9 +10,9 @@ import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // Beside the VAT exemption for process equipment, the other bodies' duty exemptions a shipment may carry (Customs Union Commission Decision No. 130, the EAEU Customs Code's procedures,
-// Section VIII): a licensed investment's under KDIPA's incentives (Law 116/2013), the armed and security forces' by
+// Section VIII): a licensed investment's under the Ministry of Economic Development's incentives (Law 116/2013), the armed and security forces' by
 // resolution (Art. 102), diplomatic missions' on reciprocity (Arts. 99–101), registered charities' case by case on the
-// competent authority's letter (Art. 104; Rules of Implementation Arts. 22–25), and goods returned (Art. 105): Kuwaiti
+// competent authority's letter (Art. 104; Rules of Implementation Arts. 22–25), and goods returned (Art. 105): Russian
 // goods exported before, foreign goods re-exported and back within a year, and goods repaired abroad, charged only on the
 // value the repair added. The body decides, in its own system; the importer records it with the body's reference (the
 // export declaration's for goods returned), and the estimate and the broker's sheet follow it.
@@ -53,14 +53,14 @@ describe("a body's duty exemption for a shipment", () => {
   it("may cover some of the lines only: the estimate charges the rest", () => {
     const lines = [...new Set(hs())];
     if (lines.length < 2) return;
-    COMMANDS.recordDutyExempt(st, imp, FILE, "investment", "KDIPA-77", "", [lines[0]]);
+    COMMANDS.recordDutyExempt(st, imp, FILE, "investment", "the Ministry of Economic Development-77", "", [lines[0]]);
     expect(file().dutyExempt?.codes).toEqual([lines[0]]);
     expect(sheetDuty(st, file()).each.some((x) => !x.exempt && !x.free)).toBe(true);
   });
 
   it("goods returned: the export declaration's number and day; foreign goods only within a year of their re-export", () => {
     expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "returned", "EXP-1")).toThrow(expect.objectContaining({ code: "no_day" }));
-    const foreign = file().lines.some((l) => l.origin !== "KW");
+    const foreign = file().lines.some((l) => l.origin !== "RU");
     if (foreign) expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "returned", "EXP-1", new Date(Date.parse(AT) - 400 * DAY).toISOString())).toThrow(expect.objectContaining({ code: "over_a_year" }));
     // (its day is the export's, before the file)
     COMMANDS.recordDutyExempt(st, imp, FILE, "returned", "EXP-1", new Date(Date.parse(AT) - 90 * DAY).toISOString());

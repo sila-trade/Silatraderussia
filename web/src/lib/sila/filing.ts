@@ -1,5 +1,5 @@
 import { counted, msg, renderBi, inLang } from "./msg";
-import { fmtAmount, fmtDate, fmtFils, fmtMoney, fmtNum } from "../format";
+import { fmtAmount, fmtDate, fmtHome, fmtMoney, fmtNum } from "../format";
 import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, termsIn, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
@@ -51,16 +51,16 @@ export const reportIdOf = (s: Shipment) =>
 
 /** What the importer reads about the duty once the declaration is filed: none to pay where Sila's estimate puts none on the goods. */
 export function dutyOnFiling(st: State, s: Shipment): Bi {
-  if (paidAtEntry(st, s)) return { en: "The duty was paid at the goods' first point of entry into the GCC; the customs system doesn't charge it again.", ar: "سُدّدت الرسوم في منفذ دخول البضاعة الأول إلى دول المجلس، ولا يحصّلها النظام الجمركي مرة أخرى.", ru: "Таможенные платежи уплачены при ввозе на таможенную территорию ЕАЭС в другом государстве-члене; повторно они не взимаются." };
+  if (paidAtEntry(st, s)) return { en: "The duty was paid at the goods' first point of entry into the EAEU; the customs system doesn't charge it again.", ar: "سُدّدت الرسوم في منفذ دخول البضاعة الأول إلى دول المجلس، ولا يحصّلها النظام الجمركي مرة أخرى.", ru: "Таможенные платежи уплачены при ввозе на таможенную территорию ЕАЭС в другом государстве-члене; повторно они не взимаются." };
   const est = sheetDuty(st, s);
   return est.rated && est.each.length && !est.unknown && est.rub === 0
     // (Sila's estimate, never customs' assessment, which is customs' own and comes after filing: manual run M9 F118)
-    ? { en: "Sila's estimate puts no duty on these goods. The customs system assesses it; any duty payment request comes to you on Customs eServices.", ar: "لا رسوم على هذه البضائع في تقدير صلة. ويقدّرها النظام الجمركي، وأي طلب لدفع الرسوم يصلكم على الخدمات الإلكترونية للجمارك.", ru: "По оценке Sila ввозной пошлины на эти товары нет; НДС при ввозе и таможенный сбор уплачиваются. Платежи исчисляет таможенный орган и списывает с вашего единого лицевого счета в ФТС России до выпуска товаров." }
+    ? { en: "Sila's estimate puts no import duty on these goods; import VAT and the customs fee are still due. Customs assesses the payments and draws them from your single personal account at the FCS before release.", ar: "لا رسوم استيراد على هذه البضائع في تقدير صلة، وتبقى ضريبة القيمة المضافة على الاستيراد والرسم الجمركي مستحقة. وتحسب الجمارك المدفوعات وتخصمها من حسابكم الشخصي الموحد لدى الجمارك الروسية قبل الإفراج.", ru: "По оценке Sila ввозной пошлины на эти товары нет; НДС при ввозе и таможенный сбор уплачиваются. Платежи исчисляет таможенный орган и списывает с вашего единого лицевого счета в ФТС России до выпуска товаров." }
     // (delivered duty paid: the request still comes to the importer of record, and the supplier bears the duty: Incoterms
     // 2020 DDP A9)
     : termsOf(s.incoterm)?.sellerClears
-      ? { en: "The duty payment request comes to you on Customs eServices; under DDP the supplier bears the duty.", ar: "يصلكم طلب دفع الرسوم على الخدمات الإلكترونية للجمارك، ويتحمّل المورد الرسوم بموجب شرط DDP.", ru: "Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; при DDP их несет поставщик." }
-      : { en: "The duty payment request comes to you on Customs eServices.", ar: "يصلكم طلب دفع الرسوم على الخدمات الإلكترونية للجمارك.", ru: "Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; пополните его заранее." };
+      ? { en: "Customs payments are drawn from your single personal account at the FCS before release; under DDP the supplier bears them.", ar: "تُخصم المدفوعات الجمركية من حسابكم الشخصي الموحد لدى الجمارك الروسية قبل الإفراج، ويتحمّلها المورد بموجب شرط DDP.", ru: "Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; при DDP их несет поставщик." }
+      : { en: "Customs payments are drawn from your single personal account at the FCS before release: fund it in advance.", ar: "تُخصم المدفوعات الجمركية من حسابكم الشخصي الموحد لدى الجمارك الروسية قبل الإفراج: موّلوه مسبقاً.", ru: "Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; пополните его заранее." };
 }
 
 /**
@@ -99,7 +99,7 @@ export function sheetDuty(st: State, s: Shipment) {
   const share = ex?.basis === "repaired" && ex.added !== undefined && total > 0 ? Math.min(1, ex.added / total) : 1;
   const est = dutyEstimate(inv?.lines?.length ? goodsLines(st, s) : [], { currency: inv?.currency?.trim().toUpperCase() || s.currency }, valueUplift(customsValue(st, s)) * share, ex && ex.basis !== "repaired" ? ex.codes : [],
     makers(st, s));
-  // (duty paid at the goods' first point of entry into the GCC: none here)
+  // (duty paid at the goods' first point of entry into the EAEU: none here)
   return paidAtEntry(st, s) ? { ...est, rub: 0, each: est.each.map((x) => ({ ...x, rub: 0 })) } : est;
 }
 
@@ -123,16 +123,16 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
   // a body's duty exemption for the shipment: none on the lines it covers (customs applies it on the declaration); goods
   // returned after repair, the duty on the value the repair added
   const ex = s.dutyExempt, named = ex ? DUTY_BASIS[ex.basis].name : undefined;
-  if (ex?.basis === "repaired") return est.rated ? tx(`${fmtFils(est.rub, "en")}, on the value the repair added (${inSentence(named!.en)} ${ex.ref})`, `${fmtFils(est.rub, "ar")}، على ما أضافه الإصلاح من قيمة (${named!.ar} ${ex.ref})`, `${fmtFils(est.rub, "ru")} — на стоимость, добавленную ремонтом (${ruOf(named!)} ${ex.ref})`)
+  if (ex?.basis === "repaired") return est.rated ? tx(`${fmtHome(est.rub, "en")}, on the value the repair added (${inSentence(named!.en)} ${ex.ref})`, `${fmtHome(est.rub, "ar")}، على ما أضافه الإصلاح من قيمة (${named!.ar} ${ex.ref})`, `${fmtHome(est.rub, "ru")} — на стоимость, добавленную ремонтом (${ruOf(named!)} ${ex.ref})`)
     : inLang(tx, msg("filing.dutySaid.2", { named: { text: named!, noun: true }, ref: { code: `${ex.ref}` } }));
   if (ex && named && est.each.some((x) => x.exempt)) {
     if (est.each.every((x) => x.exempt || x.free)) return inLang(tx, msg("filing.dutySaid.3", { named: { text: named, noun: true }, ref: { code: `${ex.ref}` } }));
     if (!est.rated) return undefined;
-    return tx(`${fmtFils(est.rub, "en")}, the lines exempt under ${inSentence(named.en)} ${ex.ref} left out`, `${fmtFils(est.rub, "ar")}، دون البنود المعفاة بموجب ${named.ar} ${ex.ref}`, `${fmtFils(est.rub, "ru")} — без строк, освобожденных по основанию «${ruOf(named)}» ${ex.ref}`);
+    return tx(`${fmtHome(est.rub, "en")}, the lines exempt under ${inSentence(named.en)} ${ex.ref} left out`, `${fmtHome(est.rub, "ar")}، دون البنود المعفاة بموجب ${named.ar} ${ex.ref}`, `${fmtHome(est.rub, "ru")} — без строк, освобожденных по основанию «${ruOf(named)}» ${ex.ref}`);
   }
   // 0% on every line in the tariff (and no preference behind it): nothing to convert
   if (est.each.every((x) => x.tariff && !x.pref && !x.specific && x.rate === 0)) return tx("None, as the goods are duty-free", "لا رسوم، فالبضاعة معفاة", "Нет, так как товары беспошлинные");
-  if (!est.each.some((x) => x.pref)) return !est.rated ? undefined : est.rub === 0 && !est.each.some((x) => !x.tariff) ? tx("None, as the goods are duty-free", "لا رسوم، فالبضاعة معفاة", "Нет, так как товары беспошлинные") : fmtFils(est.rub, lang);
+  if (!est.each.some((x) => x.pref)) return !est.rated ? undefined : est.rub === 0 && !est.each.some((x) => !x.tariff) ? tx("None, as the goods are duty-free", "لا رسوم، فالبضاعة معفاة", "Нет, так как товары беспошлинные") : fmtHome(est.rub, lang);
   // goods under the EAEU's tariff preference: the duty with it as far as the document of origin bears it out (none on a
   // least developed country's goods, whatever the invoice's currency: no rate needed to say so), without it otherwise
   const coo = docOf(st, s, "COO"), claim = originClaim(st, s), met = !claim || claim.state === "pass" || claim.state === "warn";
@@ -142,10 +142,10 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
   // audit of 15 November)
   const nums = (coo?.number ?? "").split(/\s*,\s*/).filter(Boolean);
   if (met) return free ? renderBi(msg("filing.prefNone", { n: { n: nums.length }, nums: { list: nums.map((code) => ({ code })) } }))[lang]
-    : inLang(tx, msg("filing.prefWith", { duty: { code: fmtFils(est.rub, lang) } }));
-  const without = { code: fmtFils(est.rub + claim!.stake, lang) };
+    : inLang(tx, msg("filing.prefWith", { duty: { code: fmtHome(est.rub, lang) } }));
+  const without = { code: fmtHome(est.rub + claim!.stake, lang) };
   return claim!.state === "fail" ? inLang(tx, msg("filing.prefUnmet", { without }))
-    : inLang(tx, msg("filing.prefPending", { with: free ? { text: { en: "None", ar: "لا رسوم", ru: "Нет" } } : { text: { en: fmtFils(est.rub, lang), ar: fmtFils(est.rub, lang), ru: fmtFils(est.rub, lang) } }, without }));
+    : inLang(tx, msg("filing.prefPending", { with: free ? { text: { en: "None", ar: "لا رسوم", ru: "Нет" } } : { text: { en: fmtHome(est.rub, lang), ar: fmtHome(est.rub, lang), ru: fmtHome(est.rub, lang) } }, without }));
 }
 
 /** What the declaration sheet's certificates and permits never list besides the transport documents (catalog.ts
@@ -160,7 +160,7 @@ const NOT_PAPERS: DocType[] = ["INV", "PL", "DO", "PRE", "FREIGHT", "INSCERT", "
  * The checked document the declaration's marks and numbers come from: the packing list, else the invoice. A bulk file's
  * invoice doesn't stand for its packing list (its packages are the weight certificate's), yet the marks it states are
  * the goods' marks; the sheet and the WCO data read them here alike (manual run 7, M117: bagged rice on a charter, the
- * invoice's "BAYAN / KUWAIT / PBE-0412", the sheet's "—", the WCO data's none).
+ * invoice's "BAYAN / RUSSIA / PBE-0412", the sheet's "—", the WCO data's none).
  */
 export const marksDoc = (st: State, s: Shipment): Doc | undefined => [docOf(st, s, "PL"), docOf(st, s, "INV")].find((d) => !!d?.marks?.trim());
 
@@ -173,7 +173,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   // them states it: a draft survey's net with the bill's gross; D246)
   const weighed = !pl && s.bulk ? [docOf(st, s, "WEIGHT"), tr].filter((d) => !!d && (!!d.grossKg || !!d.netKg)) : [];
   const bulkWeight = weighed.length ? { doc: weighed[0]!, grossKg: weighed.find((d) => !!d!.grossKg)?.grossKg, netKg: weighed.find((d) => !!d!.netKg)?.netKg } : undefined;
-  // (an invoice that gives the packages and weights stands for the packing list, Customs Instruction 43/2024)
+  // (an invoice that gives the packages and weights stands for the packing list, ТК ЕАЭС ст. 108)
   const packed = pl ?? (!s.bulk && inv && ((inv.packages ?? 0) > 0 || (inv.grossKg ?? 0) > 0) ? inv : undefined);
   const marked = marksDoc(st, s);
   const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE"), entry = paidAtEntry(st, s);
@@ -236,7 +236,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
         ? { k: tx("Pre-clearance reference", "مرجع التخليص المسبق", "Предварительная информация (гр. 44)"), v: pre?.number ?? tx("The declaration's own number", "رقم البيان نفسه", "Номер самой декларации"), from: pre, id: !!pre }
         : { k: tx("Delivery order", "إذن التسليم", "Деливери-ордер (гр. 44)"), v: dO?.number ?? "—", from: dO, id: true },
       // the duty paid at the goods' first point of entry: its entitlement number, which the broker enters in the customs
-      // system from the declaration's barcode (Customs Instruction 104/2017)
+      // system from the declaration's barcode (the FCS's practice)
       ...(entry ? [{ k: tx("Entitlement number (first point of entry)", "رقم الاستحقاق (منفذ الدخول الأول)", "Номер подтверждения права (первый пункт ввоза)"), v: entry.entitlement || "—", from: entry, id: !!entry.entitlement }] : []),
     ],
     [
@@ -264,12 +264,12 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
         : `${v.invoice.currency} ${fmtAmount(v.invoice.amount, v.invoice.currency, lang)}`, from: inv },
       { k: tx("Freight", "أجور الشحن", "Фрахт (ДТС-1)"), ...part(v.freight) },
       { k: tx("Insurance", "التأمين", "Страхование (ДТС-1)"), ...part(v.insurance) },
-      { k: tx("Customs value (CIF), approximate", "القيمة الجمركية (CIF)، تقريبية", "Таможенная стоимость (гр. 45), приблизительно"), v: v.invoice && v.rated ? `${fmtFils(v.rub, lang)}${v.complete ? "" : tx(" without the freight", " دون أجور الشحن", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `، دون الرسوم والتوصيل بعد الاستيراد كما تبيّنها الفاتورة (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ar")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", "، سعر DDP شاملاً الرسوم الكويتية والتوصيل بعد الاستيراد: يُصرَّح بها دونهما متى فصلتهما الفاتورة", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
+      { k: tx("Customs value (CIF), approximate", "القيمة الجمركية (CIF)، تقريبية", "Таможенная стоимость (гр. 45), приблизительно"), v: v.invoice && v.rated ? `${fmtHome(v.rub, lang)}${v.complete ? "" : tx(" without the freight", " دون أجور الشحن", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `، دون الرسوم والتوصيل بعد الاستيراد كما تبيّنها الفاتورة (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ar")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", "، سعر DDP شاملاً الرسوم الروسية والتوصيل بعد الاستيراد: يُصرَّح بها دونهما متى فصلتهما الفاتورة", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
       { k: tx("Duty, Sila's estimate", "الرسوم، تقدير صلة", "Пошлина, оценка Sila (гр. 47)"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: pref ? coo : undefined },
       // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
       ...(HOME.country === "RU" ? [
-        { k: tx("Import VAT, Sila's estimate", "Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetDuty(st, s).rated ? `${fmtFils(importVat(v.rub, sheetDuty(st, s).rub), lang)} (22 %)` : "—" },
-        { k: tx("Customs fee", "Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtFils(customsFee(v.rub), lang) : "—" },
+        { k: tx("Import VAT, Sila's estimate", "Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetDuty(st, s).rated ? `${fmtHome(importVat(v.rub, sheetDuty(st, s).rub), lang)} (22 %)` : "—" },
+        { k: tx("Customs fee", "Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub), lang) : "—" },
       ] : []),
     ],
     [
@@ -299,7 +299,7 @@ const COUNTED: Record<string, RegExp> = {
 
 /**
  * Each goods line's packages and weights as the declaration states them, with the totals: the packing list's line, else
- * the invoice's own (it stands for the packing list, Customs Instruction 43/2024). Goods in bulk come in no packages: their
+ * the invoice's own (it stands for the packing list, ТК ЕАЭС ст. 108). Goods in bulk come in no packages: their
  * weight is the weight certificate's line (a draft survey's), else the bill's gross for a single line, else the invoice's
  * quantity where it counts in a weight (TNE, KGM: units.ts kgPer). One reading for the sheet, the filing package, its PDF
  * and the declaration data (manual run M10, 13 November: bulk cement at 0 kg on every line while the sheet's header read
@@ -336,10 +336,10 @@ export function packedLines(st: Pick<State, "docs"> & Partial<Pick<State, "paper
 }
 
 /**
- * What the declaration must state and doesn't yet: each item's 12-digit tariff code, description, origin, quantity,
+ * What the declaration must state and doesn't yet: each item's 10-digit ТН ВЭД code, description, origin, quantity,
  * value, packages (goods in bulk come in none) and gross and net weight, and the invoice's and transport document's
  * numbers (ТК ЕАЭС ст. 106: a detailed declaration with everything needed to apply the law, levy the
- * duty and keep the statistics; the GCC declaration's items, research/24 §3). Read from the lines and packing the sheet
+ * duty and keep the statistics; the EAEU declaration's items, research/24 §3). Read from the lines and packing the sheet
  * declares (goodsLines, packedLines), once the documents they come from are in: until then the missing documents hold
  * the declaration instead. Signing waits for it (procedure.ts approveBlockers), and every walk holds every sheet that
  * can be signed to it (manual runs M1 and M10, 12-13 November: sheets ready to sign at 0 kg, with no packages).

@@ -99,7 +99,7 @@ describe("the agent at arrival", () => {
   it("by air is the airline's cargo agent, named as such by whoever names it, and told the arrival, not a deadline", () => {
     const id = open({ mode: "air", post: "airport", forwarder: undefined, billKind: undefined, incoterm: "CPT" });
     file(id).eta = "2026-10-20T06:00:00.000Z";
-    COMMANDS.correctDetails(st, imp, id, { agent: { name: "Kuwait Air Cargo Handling", email: "do@kach.example", country: "KW" } });
+    COMMANDS.correctDetails(st, imp, id, { agent: { name: "Moscow Air Cargo Handling", email: "do@kach.example", country: "RU" } });
     const agent = file(id).agent!;
     expect(agent).toBeDefined();
     expect(file(id).checklist.find((i) => i.type === "DO")?.owner).toBe(agent);
@@ -108,7 +108,7 @@ describe("the agent at arrival", () => {
     expect(file(id).events.some((e) => /airline's cargo agent/.test(e.action.en))).toBe(true);
   });
 
-  it("a forwarder in Kuwait issues the delivery order for its own air waybill", () => {
+  it("a forwarder in Russia issues the delivery order for its own air waybill", () => {
     const id = open({ mode: "air", post: "airport", billKind: undefined });
     expect(file(id).agent).toBe("wafra");
   });

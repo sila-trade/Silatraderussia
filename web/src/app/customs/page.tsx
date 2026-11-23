@@ -36,7 +36,7 @@ function QuickLookup() {
   );
 }
 
-/** The day in Kuwait, as a number of days from today: 0 today, 1 tomorrow. */
+/** The day in Russia, as a number of days from today: 0 today, 1 tomorrow. */
 
 type Window = "all" | "3" | "7";
 const WINDOW = "sila:customs-window";

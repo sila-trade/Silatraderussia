@@ -24,8 +24,8 @@ describe("Latin words in an Arabic sentence keep their order (phone pass, 9 Nov)
   });
   it("numbered: only what holds a reference with a number in it; a name without one is left to the reading order", () => {
     // the importer's next step read "y3 .Brokerage Co. W.L.L" on Test: only "y3" was set apart
-    expect(apart("بانتظار قبول Kuwait Bay Customs Brokerage Co. W.L.L. y3 للشحنة SF-26-01218", true)).toEqual(["phrase:Kuwait Bay Customs Brokerage Co. W.L.L. y3", "ref:SF-26-01218"]);
-    expect(apart("يعدّ Kuwait Bay Customs Brokerage Co. W.L.L. البيان من المستندات", true)).toEqual([]);
+    expect(apart("بانتظار قبول the Gulf of Finland Customs Brokerage Co. W.L.L. y3 للشحنة SF-26-01218", true)).toEqual(["phrase:the Gulf of Finland Customs Brokerage Co. W.L.L. y3", "ref:SF-26-01218"]);
+    expect(apart("يعدّ the Gulf of Finland Customs Brokerage Co. W.L.L. البيان من المستندات", true)).toEqual([]);
     expect(apart("الاعتماد TD-26-0417 بمبلغ USD 29,800", true)).toEqual(["ref:TD-26-0417"]);
   });
   it("the screens use it, and only a single reference is kept on one line", () => {

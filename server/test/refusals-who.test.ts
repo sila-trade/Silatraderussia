@@ -74,7 +74,7 @@ describe("who may act: the refusals no test provoked", () => {
     expect(code(() => COMMANDS.appointBroker(st, imp(), "ningbo", true))).toBe("not_a_broker");
   });
   it("a suspended brokerage isn't named", () => {
-    // (the party the importer left the clearance to names the broker: its forwarder in Kuwait)
+    // (the party the importer left the clearance to names the broker: its forwarder in Russia)
     const id = open({ broker: undefined } as Partial<NewShipment>);
     COMMANDS.arrangeClearance(st, imp(), id, { as: "forwarder", org: "wafra" });
     st.orgs.bahar = { ...st.orgs.bahar, suspended: { at: AT, reason: "test" } } as typeof st.orgs.bahar;
@@ -92,7 +92,7 @@ describe("who may act: the refusals no test provoked", () => {
     expect(code(() => COMMANDS.correctDetails(st, imp(), id, { exporter: "mumbai" }))).toBe("supplier_sent");
   });
   it("under C and D terms the seller books the carriage and names its forwarder", () => {
-    expect(code(() => open({ incoterm: "CIF Shuwaikh", forwarder: "wafra" } as Partial<NewShipment>))).toBe("seller_books");
+    expect(code(() => open({ incoterm: "CIF Saint Petersburg", forwarder: "wafra" } as Partial<NewShipment>))).toBe("seller_books");
   });
   it("nobody takes back documents it never handed to another company", () => {
     const id = open();

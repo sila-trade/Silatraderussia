@@ -33,8 +33,10 @@ types() {
   node server/scripts/check-facts.mjs > "$log/facts" 2>&1 & g=$!
   # (a state field is read by its fact function only: the reads left elsewhere may fall, never grow; docs/build/FACTS-PLAN.md)
   node server/scripts/check-reads.mjs > "$log/reads" 2>&1 & i=$!
-  local r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $d || r=1; wait $e || r=1; wait $g || r=1; wait $i || r=1
-  cat "$log/web-tsc" "$log/server-tsc"; grep -v "core boundary ok" "$log/boundary"; grep -E "error|✖" "$log/eslint"; sed 's/^/   /' "$log/wording" "$log/facts" "$log/reads"; return $r
+  # (the platform is Russia's: no name of the market it was adapted from, in code, tests or tools)
+  node server/scripts/check-home.mjs > "$log/home" 2>&1 & h=$!
+  local r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $d || r=1; wait $e || r=1; wait $g || r=1; wait $i || r=1; wait $h || r=1
+  cat "$log/web-tsc" "$log/server-tsc"; grep -v "core boundary ok" "$log/boundary"; grep -E "error|✖" "$log/eslint"; sed 's/^/   /' "$log/wording" "$log/facts" "$log/reads" "$log/home"; return $r
 }
 tests() { node server/scripts/test.mjs "$([ $db -eq 1 ] && echo both || echo core)"; }
 # CI's gates after the tests: the mechanics of what each party is told, and what the core tests reach in the rules core

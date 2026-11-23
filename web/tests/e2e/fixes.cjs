@@ -60,22 +60,22 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   // a new client, invited from the first step of a new file
   await as("broker", "mirqab", "p-khalid", "/broker/new/");
   await p.getByRole("button", { name: /A new client/ }).click();
-  await p.fill("#nc-name", "Jahra Food Stores"); await p.fill("#nc-email", "imports@jahrafood.com.kw");
+  await p.fill("#nc-name", "Podolsk Food Stores"); await p.fill("#nc-email", "imports@jahrafood.ru");
   await p.getByRole("button", { name: "Send the invitation" }).click(); await p.waitForTimeout(500);
   ok(await p.getByText(/Once they register and appoint you, open the file for them here/).isVisible(), "a new client is invited from the new file's first step");
   s = await st();
-  ok(s.mails.some((m) => m.email === "imports@jahrafood.com.kw" && /invites you to Sila/.test(m.subject.en)), "Sila e-mailed the new client's invitation");
+  ok(s.mails.some((m) => m.email === "imports@jahrafood.ru" && /invites you to Sila/.test(m.subject.en)), "Sila e-mailed the new client's invitation");
   await p.screenshot({ path: "fixes/1c-new-client.png", fullPage: true });
 
   // M1: invite a client
   await as("broker", "mirqab", "p-khalid", "/broker/");
   await p.getByRole("button", { name: "Invite a client" }).click();
-  await p.fill("#inv-name", "Burgan Home Supplies"); await p.fill("#inv-email", "ops@burganhome.com.kw");
+  await p.fill("#inv-name", "Volga Home Supplies"); await p.fill("#inv-email", "ops@volgahome.ru");
   await p.getByRole("button", { name: "Send the invitation" }).click(); await p.waitForTimeout(500);
   await p.getByRole("dialog").getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(300);
-  ok(await p.getByRole("link", { name: /Burgan Home Supplies/ }).getByText(/waiting for them to register and appoint you/).isVisible(), "the invited client waits on the desk");
+  ok(await p.getByRole("link", { name: /Volga Home Supplies/ }).getByText(/waiting for them to register and appoint you/).isVisible(), "the invited client waits on the desk");
   s = await st();
-  ok(s.mails.some((m) => m.email === "ops@burganhome.com.kw" && /invites you to Sila/.test(m.subject.en)), "Sila e-mailed the invitation");
+  ok(s.mails.some((m) => m.email === "ops@volgahome.ru" && /invites you to Sila/.test(m.subject.en)), "Sila e-mailed the invitation");
   await p.screenshot({ path: "fixes/1-desk.png", fullPage: true });
 
   // W2: the importer sees Sila's e-mails and whether links were opened
@@ -111,12 +111,12 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   { const d = p.getByLabel("Review and sign"); await d.locator("input[type=checkbox]").check(); await d.getByRole("button", { name: "Approve declaration" }).click(); await p.waitForTimeout(3300); }
   { const x = (await st()).shipments.find((y) => y.id === "SF-26-0389");
     ok(x.declaration.state === "approved" && new Date(x.eta).getTime() > Date.now(), `the dates are declared before the truck arrives (${x.declaration.state}, arrives ${x.eta.slice(0, 10)})`); }
-  ok(!(await p.getByRole("button", { name: /Record the (declaration|result|release)/ }).count()), "nothing from MicroClear to copy back after the approval");
+  ok(!(await p.getByRole("button", { name: /Record the (declaration|result|release)/ }).count()), "nothing from the customs system to copy back after the approval");
 
   // M3: correct the details, then cancel
   await as("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412");
   await p.getByRole("button", { name: "Correct the details" }).click();
-  await pickGoods(p, ["940549900000"]); // other lamps and fittings, added from Kuwait's tariff
+  await pickGoods(p, ["940549900000"]); // other lamps and fittings, added from the EAEU tariff
   ok(await p.locator("#cd-supplier").isEnabled(), "a supplier who hasn't sent anything yet can still be swapped");
   await p.getByRole("button", { name: "Save the corrections" }).click(); await p.waitForTimeout(400);
   s = await st();
@@ -148,7 +148,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   await as("admin", "sila", "p-mariam", "/admin/rules/");
   await p.getByRole("button", { name: "Add a rule" }).click();
   await p.fill("#ru-note", "Issued by the exporting country's food authority, dated before loading");
-  await p.fill("#ru-source", "PAFN Circular 3/2026");
+  await p.fill("#ru-source", "Rospotrebnadzor Circular 3/2026");
   await p.getByRole("dialog").getByRole("button", { name: "Add the rule" }).click(); await p.waitForTimeout(400);
   s = await st();
   ok(s.rules.length === before + 1 && s.rules[s.rules.length - 1].active, "rule added and on");

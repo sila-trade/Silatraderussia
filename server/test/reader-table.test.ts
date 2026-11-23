@@ -28,8 +28,8 @@ describe("a consignment note listing several goods", () => {
     line(710.1, 7.5, [["CMR no.", 46, 80], ["Date", 174, 190]]),
     line(699.0, 9.1, [["BRK-CMR-26-1407", 46, 130], ["2026-10-10", 174, 228]]),
     line(604.5, 7.5, [["Marks", 45, 70], ["Goods", 160, 185], ["Packages", 380, 416], ["Gross kg", 460, 495]]),
-    line(581.7, 9.1, [["WAFRAH / KUWAIT", 45, 130], ["Dates, Khalas, pitted, 1 kg boxes", 160, 300], ["900", 400, 416], ["11,700", 470, 495]]),
-    line(566.2, 9.1, [["WAFRAH / KUWAIT", 45, 130], ["Omani halwa with saffron, 500 g tubs", 160, 310], ["250", 400, 416], ["3,350", 474, 495]]),
+    line(581.7, 9.1, [["WAFRAH / RUSSIA", 45, 130], ["Dates, Khalas, pitted, 1 kg boxes", 160, 300], ["900", 400, 416], ["11,700", 470, 495]]),
+    line(566.2, 9.1, [["WAFRAH / RUSSIA", 45, 130], ["Omani halwa with saffron, 500 g tubs", 160, 310], ["250", 400, 416], ["3,350", 474, 495]]),
   ];
   it("states their sum, not the first row's", () => {
     const r = readRows("transport", CMR);
@@ -38,14 +38,14 @@ describe("a consignment note listing several goods", () => {
   });
   it("with a line of prose under the rows that reads as two cells", () => {
     const r = readRows("transport", [...CMR,
-      line(536.9, 9.1, [["Sender: Al Batinah Date Factory LLC, Barka.", 48, 230], ["Consignee: Wafrah Fine Foods Co. W.L.L., Kuwait. Goods taken over in", 236, 537]]),
-      line(523.6, 9.1, [["apparent good order for carriage under the CMR Convention to Pogranichny road crossing, Kuwait. Invoice ABDF/26/1407.", 48, 531]])]);
+      line(536.9, 9.1, [["Sender: Al Batinah Date Factory LLC, Barka.", 48, 230], ["Consignee: Wafrah Fine Foods Co. W.L.L., Russia. Goods taken over in", 236, 537]]),
+      line(523.6, 9.1, [["apparent good order for carriage under the CMR Convention to Pogranichny road crossing, Russia. Invoice ABDF/26/1407.", 48, 531]])]);
     expect([r.packages?.value, r.grossKg?.value]).toEqual([1150, 15050]);
   });
   it("a wrapped description's line is no goods row of its own", () => {
     const r = readRows("transport", [CMR[0], CMR[1], CMR[2], CMR[3],
       line(572.6, 9.1, [["in cartons of 12", 160, 240]]),
-      line(563.5, 9.1, [["WAFRAH / KUWAIT", 45, 130], ["Omani halwa with saffron, 500 g tubs", 160, 310], ["250", 400, 416], ["3,350", 474, 495]])]);
+      line(563.5, 9.1, [["WAFRAH / RUSSIA", 45, 130], ["Omani halwa with saffron, 500 g tubs", 160, 310], ["250", 400, 416], ["3,350", 474, 495]])]);
     expect([r.packages?.value, r.grossKg?.value]).toEqual([1150, 15050]);
   });
 });
@@ -63,15 +63,15 @@ describe("a tight goods table", () => {
     expect(prefill(r, 0.8).entered.lines![0]).toMatchObject({ packages: 16, netKg: 1920, grossKg: 2010, batch: "FWZ-SL-2610-07", produced: "2026-10-02", expires: "2027-10-01" });
   });
 
-  it("reads a Kuwaiti company paper: its number and dates under plain headings, its issuer from the letterhead", () => {
+  it("reads a Russian company paper: its number and dates under plain headings, its issuer from the letterhead", () => {
     const head = (lines: TextLine[]) => [...lines,
       line(708.6, 7.5, [["Number", 46, 73], ["Issued", 174, 197], ["Valid until", 303, 336], ["Company", 432, 465]]),
       line(697.6, 9.1, [["006006", 46, 81], ["2026-05-11", 174, 225], ["2027-05-11", 303, 353], ["006", 432, 449]])];
-    const licence = readRows("paper", head([line(786.9, 12, [["KW General Administration of Customs", 44, 294]]), line(775.1, 9, [["State of Kuwait", 83, 141]])]));
-    expect([licence.number?.value, licence.date?.value, licence.validUntil?.value, licence.issuingBody?.value]).toEqual(["006006", "2026-05-11", "2027-05-11", "General Administration of Customs"]);
+    const licence = readRows("paper", head([line(786.9, 12, [["RU Federal Customs Service", 44, 294]]), line(775.1, 9, [["Russian Federation", 83, 141]])]));
+    expect([licence.number?.value, licence.date?.value, licence.validUntil?.value, licence.issuingBody?.value]).toEqual(["006006", "2026-05-11", "2027-05-11", "Federal Customs Service"]);
     // the chamber's name broken over two lines of the letterhead runs on
-    const chamber = readRows("paper", head([line(790.6, 12, [["Kuwait Chamber of Commerce and", 83, 292]]), line(775.8, 12, [["Industry", 83, 133]])]));
-    expect(chamber.issuingBody?.value).toBe("Kuwait Chamber of Commerce and Industry");
+    const chamber = readRows("paper", head([line(790.6, 12, [["Chamber of Commerce and Industry of the", 83, 292]]), line(775.8, 12, [["Russian Federation", 83, 133]])]));
+    expect(chamber.issuingBody?.value).toBe("Chamber of Commerce and Industry of the Russian Federation");
   });
 
   it("reads a chamber's certificate of origin: the chamber at the head, not the line saying what it's issued under", () => {
@@ -93,7 +93,7 @@ describe("a tight goods table", () => {
 
   it("reads a freight invoice's total from its charges table's Total row", () => {
     const fi = [line(710.1, 7.5, [["Invoice no.", 46, 90], ["Date", 174, 190], ["Currency", 432, 470]]), line(699.0, 9.1, [["TAC-FI-26-0911", 46, 130], ["2026-10-10", 174, 228], ["EUR", 432, 450]]),
-      line(640, 7.5, [["Charge", 46, 80], ["Amount (EUR)", 480, 540]]), line(628, 9.1, [["Air freight FRA–KWI, 478 kg chargeable", 46, 250], ["1,243.00", 500, 540]]),
+      line(640, 7.5, [["Charge", 46, 80], ["Amount (EUR)", 480, 540]]), line(628, 9.1, [["Air freight FRA–SVO, 478 kg chargeable", 46, 250], ["1,243.00", 500, 540]]),
       line(616, 9.1, [["Fuel and security surcharge", 46, 200], ["167.30", 510, 540]]), line(604, 9.1, [["Total", 46, 70], ["1,495.30", 500, 540]])];
     expect(readRows("charges", fi).total?.value).toBe(1495.3);
   });

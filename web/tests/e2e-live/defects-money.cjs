@@ -51,7 +51,7 @@ let t;
   await col.getByRole("button", { name: /Letter of credit/ }).click();
   await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "shuwaikh");
+  await col.selectOption("#post", "spb");
   await col.selectOption("#forwarder", "__new");
   await col.fill("#fwd-name", "Ningbo Ocean Link Logistics"); await col.fill("#fwd-email", "docs@nb-oceanlink.example"); await col.selectOption("#fwd-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
@@ -62,10 +62,10 @@ let t;
   ok(fileOf(st, lc)?.payment === "lc", `the colleague opens ${lc}, paid by letter of credit`);
 
   // the credit, from the bank's link
-  await t.shareWithBank(col, PW.colleague, lc, { name: "Burgan Bank", email: "tradefinance@burgan.example", ask: ["Letter of credit"] });
-  const bankUrl = await t.bankLink(col, lc, "tradefinance@burgan.example");
+  await t.shareWithBank(col, PW.colleague, lc, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
+  const bankUrl = await t.bankLink(col, lc, "tradefinance@volgacredit.example");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Hamad Al-Ghanim", { number: "BB-ILC-26-007731", date: day(-1), bank: "Burgan Bank K.P.S.C.", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Hamad Al-Ghanim", { number: "BB-ILC-26-007731", date: day(-1), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Certificate of origin", "Bill of lading"] });
   else ok(false, "the importer has no link for its bank");
   st = await until(col, (x) => !!fileOf(x, lc)?.checklist.find((i) => i.type === "LC")?.doc && !!tok(x, lc, fwd));
@@ -99,14 +99,14 @@ let t;
   if (await openOnLink(fw, fw.link, "Bill of lading")) {
     for (const [sel, v] of [["#e-number", "NBOL2607731"], ["#e-date", day(0)], ["#e-vessel", "COSCO HARMONY"], ["#e-voyage", "118W"], ["#e-container", "CSNU6630187"], ["#e-packages", "150"], ["#e-grossKg", "6300"]]) if (await fw.locator(sel).count()) await fw.fill(sel, v);
     if (await fw.locator("#e-pol").count() && !(await fw.locator("#e-pol").inputValue()).trim()) await t.pickPort(fw, "Ningbo").catch(() => {});
-    if (await fw.locator("#e-pod").count()) await fw.selectOption("#e-pod", "shuwaikh").catch(() => {});
+    if (await fw.locator("#e-pod").count()) await fw.selectOption("#e-pod", "spb").catch(() => {});
     if (await fw.locator("#e-consignee").count() && bankOf) await fw.selectOption("#e-consignee", bankOf).catch(() => {});
-    if (await fw.locator("#sail-agent").count()) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Ocean Link Kuwait Shipping Agencies"); await fw.fill("#sail-agent-email", "do@oceanlink-kw.example"); }
+    if (await fw.locator("#sail-agent").count()) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Ocean Link Baltic Shipping Agencies"); await fw.fill("#sail-agent-email", "do@oceanlink-kw.example"); }
     ok(await send(fw, "Chen Hao", "the bill of lading"), "the forwarder sends the bill of lading, to the order of the issuing bank");
   } else ok(false, `the forwarder's link has no bill of lading: ${(await main(fw)).split("\n").slice(0, 20).join(" / ")}`);
   st = await until(col, (x) => (x.bankSets ?? []).some((s) => s.shipment === lc), 30000);
   const set = (st.bankSets ?? []).find((s) => s.shipment === lc);
-  ok(!!set, `with the last document, the four are presented to Burgan Bank under the credit (${set?.id})`);
+  ok(!!set, `with the last document, the four are presented to Volga Credit Bank under the credit (${set?.id})`);
   const bankSetUrl = `${B}/request/bank-set/?t=${bk.link}&set=${set?.id}`;
   const fileUrl = `${B}/trade/shipment/?id=${lc}`, supUrl = `${B}/request/?t=${sp.link}`;
 
@@ -136,7 +136,7 @@ let t;
   ok(!(await bk.locator("input[name^=act-]:checked").count()), "refused, the bank's next act (honour on a waiver, or return) is its own choice: none is picked for it");
   await shot("refused-importer", col, fileUrl, colAr);
   const imp1 = await main(col);
-  ok(/Burgan/.test(imp1) && /not signed by the issuing body/.test(imp1), `the importer is told at once, with the discrepancy (${imp1.split("\n").slice(0, 10).join(" / ")})`);
+  ok(/Volga/.test(imp1) && /not signed by the issuing body/.test(imp1), `the importer is told at once, with the discrepancy (${imp1.split("\n").slice(0, 10).join(" / ")})`);
   await shot("refused-importer-set", col, `${B}/trade/bank-set/?id=${lc}&set=${set?.id}`, colAr);
   await shot("refused-supplier", sp, supUrl, supAr);
   ok(/not signed by the issuing body/.test(await main(sp)), "the supplier sees the refusal and its reason");
@@ -163,7 +163,7 @@ let t;
     const n = (x.match(/Honoured on the applicant's waiver/g) ?? []).length; ok(n === 1, `the supplier reads the bank's act once on its page (${n} times)`); }
   await shot("honoured-importer", col, fileUrl, colAr);
 
-  // ================================================================ a file paid in advance: LED panels, CIF Shuwaikh
+  // ================================================================ a file paid in advance: LED panels, CIF Saint Petersburg
   await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Foshan Guangming Lighting Co., Ltd."); await col.fill("#new-email", "export@guangming-led.example"); await col.selectOption("#new-country", "CN");
@@ -175,7 +175,7 @@ let t;
   await col.getByRole("button", { name: /^Advance payment/ }).click();
   await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "shuwaikh");
+  await col.selectOption("#post", "spb");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   const adv = await opened();
   await t.setDates(col, day(6), day(24));

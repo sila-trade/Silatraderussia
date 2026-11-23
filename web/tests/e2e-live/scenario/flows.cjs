@@ -14,7 +14,7 @@ function flows(k) {
     await go(p, "/trade/new/", 1500);
     // a supplier already on Sila is chosen by name; anyone else is new, with a link
     const origin = async () => {
-      // a GCC or Arab supplier's country isn't taken for the origin (that origin is a duty-free claim): the importer
+      // a EAEU or Arab supplier's country isn't taken for the origin (that origin is a duty-free claim): the importer
       // states where the goods were made, as the pro forma does
       if (await p.locator("#origin").count() && !(await p.locator("#origin").inputValue())) await p.selectOption("#origin", f.lines?.[0]?.origin ?? f.supplier.country);
     };
@@ -25,7 +25,7 @@ function flows(k) {
     }
     await origin();
     await p.getByRole("button", { name: /^Continue/ }).click(); await p.waitForTimeout(400);
-    // the goods: their lines in Kuwait's tariff, as on the supplier's pro forma (or as the importer knows them)
+    // the goods: their lines in the EAEU tariff, as on the supplier's pro forma (or as the importer knows them)
     await pickGoods(p, opts.codes ?? f.lines.map((l) => l.hs));
     await origin();
     await p.getByRole("button", { name: /^Continue/ }).click(); await p.waitForTimeout(400);
@@ -43,7 +43,7 @@ function flows(k) {
     await p.getByRole("button", { name: /^Continue/ }).click(); await p.waitForTimeout(400);
     // the transport: where it arrives (by sea, one of two ports) and the forwarder; where it leaves and when come with
     // the booking, set on the file once it is open
-    const post = opts.post ?? "shuwaikh";
+    const post = opts.post ?? "spb";
     if (await p.locator(`#post option[value=${post}]`).count()) await p.selectOption("#post", post);
     // the importer names its forwarder only where it books the transport (E and F terms)
     const ownFwd = (await p.locator("#forwarder").count()) > 0;
@@ -55,7 +55,7 @@ function flows(k) {
     // the importer's last step: its broker
     const more = p.getByRole("button", { name: /^Continue/ });
     if (await more.count()) { await more.click(); await p.waitForTimeout(400); }
-    // documents good to add, not required, that the opener asks for too (the KUCAS inspection report)
+    // documents good to add, not required, that the opener asks for too (the EAEU conformity inspection report)
     for (const name of opts.ask ?? []) {
       const tick = p.getByRole("checkbox", { name: new RegExp(name) });
       if (!(await tick.isVisible().catch(() => false))) await p.getByRole("button", { name: /^Show$/ }).click().catch(() => {});
@@ -78,7 +78,7 @@ function flows(k) {
     if (proTok && opts.proforma !== false && !/advance/i.test(String(opts.payment))) {
       // (a cast that gives the goods in one line, and no buyer, is printed with the file's own)
       const buyer = st.orgs[fileOf(st, id)?.importer]?.name?.en ?? "The buyer";
-      const g = { currency: "USD", ...f, supplier: { addr: [], ...f.supplier }, incoterm: f.incoterm ?? opts.incoterm, importer: f.importer ?? { name: buyer, addr: ["Kuwait"] },
+      const g = { currency: "USD", ...f, supplier: { addr: [], ...f.supplier }, incoterm: f.incoterm ?? opts.incoterm, importer: f.importer ?? { name: buyer, addr: ["Russia"] },
         lines: f.lines ?? [{ desc: f.desc ?? f.goods, hs: opts.codes?.[0] ?? f.hs, qty: f.packages ?? 100, unit: "pkg", price: 10, origin: f.supplier.country }] };
       await proforma(await k.page(f.supplier.email), proTok, g, opts.tag);
     }
@@ -334,16 +334,16 @@ function flows(k) {
     await brk.getByRole("button", { name: /Approve and sign/ }).click();
     await signHere(brk, PW, /Approve declaration/);
     await until(brk, (st) => fileOf(st, id)?.declaration.state === "approved");
-    // the filing package to attach in MicroClear: Sila's own PDF of the file, kept for its check report, verifiable
+    // the filing package to attach in the customs system: Sila's own PDF of the file, kept for its check report, verifiable
     await go(brk, `/broker/package/?id=${id}`, 1500);
     const [dl] = await Promise.all([brk.waitForEvent("download", { timeout: 60000 }).catch(() => null), brk.getByRole("button", { name: /Save as PDF/ }).click()]);
     const pkg = dl ? require("fs").readFileSync(await dl.path()) : Buffer.alloc(0);
     const seenPkg = await (await brk.request.get(`${B}/api/verify?q=${require("crypto").createHash("sha256").update(pkg).digest("hex")}`)).json().catch(() => ({}));
     ok(pkg.subarray(0, 5).toString() === "%PDF-" && seenPkg.by === "package", `${id}: the broker saves the filing package, Sila's PDF of the file, verifiable by its fingerprint (${seenPkg.package?.report ?? "not found"})`);
     await go(brk, `/broker/declaration/?id=${id}`, 1500);
-    const est = (await main(brk)).match(/Sila's duty estimate: (KWD.[\d,]+\.\d{3}|none[^.]*)/)?.[1];
+    const est = (await main(brk)).match(/Sila's duty estimate: (RUB.[\d,]+\.\d{2}|none[^.]*)/)?.[1];
     ok(/Approved\. File it in the customs system/.test(await main(brk)) && !(await brk.getByRole("button", { name: /Record the (declaration|result|release)/ }).count()),
-      `${id}: approved and signed, Sila's last step; the broker files it in MicroClear from the sheet (Sila's estimate ${est})`);
+      `${id}: approved and signed, Sila's last step; the broker files it in the customs system from the sheet (Sila's estimate ${est})`);
     await shot(brk, `${id}-declaration-approved`);
     return { est };
   }

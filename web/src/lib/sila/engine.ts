@@ -82,13 +82,13 @@ export const RELEASED_BY: Partial<Record<DocType, string>> = {};
 export type Gate = "declaration" | "release";
 export const gateOf = (it: Pick<ChecklistItem, "type">): Gate => (RELEASED_BY[it.type] ? "release" : "declaration");
 /**
- * Comes from the filing itself: by land the declaration is filed in MicroClear before the truck reaches the border
- * (Customs Instruction 24/2026), and its number is the pre-clearance reference the land post looks up.
+ * Comes from the filing itself: by land the declaration is filed in the customs system before the truck reaches the border
+ * (the FCS's practice), and its number is the pre-clearance reference the land post looks up.
  */
 export const fromFiling = (it: Pick<ChecklistItem, "type">) => it.type === "PRE";
 /**
  * Declared: the licensed broker approved the declaration, Sila's last step on the file. The broker files it in
- * MicroClear from the declaration sheet; what follows (customs' result, the duty, the release, the port) happens in the
+ * the customs system from the declaration sheet; what follows (customs' result, the duty, the release, the port) happens in the
  * systems that own it. Files recorded further along before Sila stopped there count as declared too.
  */
 export const isDeclared = (s: Pick<Shipment, "declaration">) => ["approved", "filed", "audited", "released"].includes(s.declaration.state);
@@ -116,7 +116,7 @@ function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origi
 }
 
 /**
- * Whether a rule applies to a file. `kw` is the file's goods lines in Kuwait's tariff, when every one of them is a
+ * Whether a rule applies to a file. `kw` is the file's goods lines in the ТН ВЭД, when every one of them is a
  * line of it: then the agencies the tariff names decide the approvals, not the type of goods the importer chose.
  */
 export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category"> & { post?: string; incoterm?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true }, kw?: TnvedLine[]) {
@@ -325,9 +325,9 @@ export function buildChecklist(s: Shipment, rules: Rule[] = RULES): ChecklistIte
 const REQUIREMENT = new Map(REQUIREMENTS.map((q) => [q.id, q]));
 
 /**
- * The requirements behind a goods rule that this file's goods meet: one document answers several (PAAF's permit for
+ * The requirements behind a goods rule that this file's goods meet: one document answers several (Rosselkhoznadzor's permit for
  * plants, animals, fish or a pesticide), and what is said of it follows the one that asks it here. None until every
- * goods line is a line of Kuwait's tariff.
+ * goods line is a line of the ТН ВЭД.
  */
 export function askedHere(r: Pick<Rule, "law">, s: Pick<Shipment, "lines" | "mode" | "origin">): Requirement[] {
   const reqs = (r.law ?? []).map((id) => REQUIREMENT.get(id)).filter((q): q is Requirement => !!q);
@@ -364,7 +364,7 @@ const PROFORMA_NOTE: Partial<Record<Payment, Bi>> = {
   cad: { en: "The goods, quantities, prices, the Incoterm and the payment term: the documents are then collected through the banks under these terms", ar: "البضاعة وكمياتها وأسعارها وشرط التسليم وشرط الدفع: ثم تُحصَّل المستندات عبر البنوك بموجب هذه الشروط", ru: "Товары, количества, цены, правило Инкотермс и условие оплаты: затем документы инкассируются через банки на этих условиях" },
   open: { en: "The goods, quantities, prices, the Incoterm and the payment term: the sale's terms, on which the supplier ships and is paid later", ar: "البضاعة وكمياتها وأسعارها وشرط التسليم وشرط الدفع: شروط البيع التي يشحن عليها المورد ويُسدَّد له لاحقاً", ru: "Товары, количества, цены, правило Инкотермс и условие оплаты: условия сделки, на которых поставщик отгружает и получает оплату позже" },
 };
-const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the goods are delivered to the consignee it names, the Kuwaiti licence holder, without an original. Shows the on-board note", ar: "ليس مستند ملكية ولا يُتداول: تُسلَّم البضاعة إلى المرسل إليه المسمّى فيه، صاحب الترخيص الكويتي، دون نسخة أصلية. ويبيّن تأشيرة الشحن", ru: "Не товарораспорядительный и не оборотный документ: товары выдаются названному в нем грузополучателю, российскому импортеру, без оригинала. Содержит отметку о погрузке на борт" };
+const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the goods are delivered to the consignee it names, the Russian licence holder, without an original. Shows the on-board note", ar: "ليس مستند ملكية ولا يُتداول: تُسلَّم البضاعة إلى المرسل إليه المسمّى فيه، صاحب الترخيص الروسي، دون نسخة أصلية. ويبيّن تأشيرة الشحن", ru: "Не товарораспорядительный и не оборотный документ: товары выдаются названному в нем грузополучателю, российскому импортеру, без оригинала. Содержит отметку о погрузке на борт" };
 /** A rule's note as it reads on a file: the note of the requirement its goods meet, where only one does (askedHere); the
  * proforma's, by how the file is paid for. */
 // (closed with its stop, as a sentence: the notes are kept without one, and shown alone the upload form's line read "…,
@@ -395,7 +395,7 @@ export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemp
 
 /**
  * The requirement a body may lift behind an item, where it may: every requirement asking the item's document of these
- * goods lets its body lift it (PAAF's import permit and phytosanitary certificate for goods it judges low-risk, GCC
+ * goods lets its body lift it (Rosselkhoznadzor's import permit and phytosanitary certificate for goods it judges low-risk, EAEU
  * Agricultural Quarantine Law Art. 15(3)). The lifting is the body's decision; the file records it.
  */
 export function exemptible(st: Pick<State, "rules" | "posts">, s: Shipment, it: ChecklistItem): Requirement | undefined {
@@ -442,21 +442,21 @@ export function goodsBySupplier(st: Pick<State, "docs">, s: Shipment): Map<strin
 }
 
 
-/** The agencies an approval names, a body left out where one of its own departments is named (the Interior Ministry's security systems department, for a drone with a camera). */
+/** The agencies an approval names, a body left out where one of its own departments is named (Rosselkhoznadzor's veterinary control, for meat, not the whole service). */
 const narrowest = (ns: number[]) => ns.filter((n) => !ns.some((m) => m !== n && BODY[BODY_BY_CODE[m]]?.parent === BODY_BY_CODE[n]));
 const listed = (xs: string[]) => listIn(xs, "en");
 
 /** A checklist item for a rule; the agencies the tariff names for the goods name who grants it. */
 export function itemFor(r: Rule, s: Shipment, kw?: TnvedLine[]): ChecklistItem {
-  // a permit or approval names the body that issues it, whatever line brought it in (PAAF's permit for fish PAFN releases)
+  // a permit or approval names the body that issues it, whatever line brought it in (Rosselkhoznadzor's permit for fish Rospotrebnadzor releases)
   const tariffed = (kw && (r.when.agencies || r.when.trigger) ? tariffMatch(r, kw, s).agencies : []).filter((n) => !r.issuer || numbersOf(r.issuer).includes(n));
-  // an approval the law asks of the goods whatever their line names (a drone: the Civil Aviation Authority's permit and
-  // the Interior Ministry's approval, Decree-Law 89/2026 Art. 12) names the bodies the law names too
+  // an approval the law asks of the goods whatever their line names (weapons: Rosgvardia's permit, Federal Law
+  // No. 150-FZ) names the bodies the law names too
   const byLaw = r.type === "AGENCY" && kw ? askedHere(r, s).filter((q) => !agenciesNamed(q.when).length).flatMap((q) => BODY[q.body]?.codes?.slice(0, 1) ?? []) : [];
   const agencies = narrowest([...new Set([...tariffed, ...byLaw])]).sort((x, y) => x - y);
   // a body that licenses before import gives its approval, and the importer puts it on the file; where every one the
-  // goods call for is a licence, as the law names it (the Minister of Interior's licence for weapons, Decree-Law 13/1991
-  // Art. 16), a licence
+  // goods call for is a licence, as the law names it (Rosgvardia's licence for weapons, Federal Law No.
+  // 150-FZ), a licence
   const licence = r.type === "AGENCY" && agencies.length > 0 && !!kw && (() => { const qs = askedHere(r, s); return qs.length > 0 && qs.every((q) => q.kind === "licence"); })();
   const name = r.type === "AGENCY" && agencies.length
     ? licence ? { en: `Import licence from ${listed(agencies.map((a) => agencyRef(a).en))}`, ar: `ترخيص استيراد من ${listIn(agencies.map((a) => agencyName(a).ar), "ar")}`, ru: `Лицензия на импорт: ${listIn(agencies.map((a) => ruOf(agencyRef(a))), "ru")}` }
@@ -481,7 +481,7 @@ export function itemFor(r: Rule, s: Shipment, kw?: TnvedLine[]): ChecklistItem {
 }
 
 /**
- * Once every goods line on the invoice (or, before it, the codes the importer gave) is a line of Kuwait's tariff,
+ * Once every goods line on the invoice (or, before it, the codes the importer gave) is a line of the ТН ВЭД,
  * the agencies it names decide the approvals: the ones they call for are added, open ones they don't are dropped
  * (never one already applied for or submitted). Returns what changed, for the file's history. Filed files stay as
  * they were.
@@ -502,7 +502,7 @@ export function goodsLines(st: Pick<State, "docs">, s: Shipment): Line[] {
 
 /**
  * An invoice's lines, each with its origin: where the invoice gives none, as the certificate of origin that states it
- * does (Customs Instruction 43/2024: one is then asked), else as the file has it, so the duty, an anti-dumping measure
+ * does (ТК ЕАЭС ст. 108: one is then asked), else as the file has it, so the duty, an anti-dumping measure
  * and the declaration read the goods' origin either way.
  */
 export function withOrigin(st: Pick<State, "docs">, s: Shipment, lines: Line[]): Line[] {
@@ -575,7 +575,7 @@ export function retariff(st: Pick<State, "docs" | "rules" | "posts">, s: Shipmen
 }
 
 /**
- * An invoice that holds what the packing list it stands for would (Customs Instruction 43/2024): each line's packages
+ * An invoice that holds what the packing list it stands for would (ТК ЕАЭС ст. 108): each line's packages
  * and its gross and net weight, and the shipping marks. Without one of them the packing list is asked.
  */
 export const detailedInvoice = (inv: Pick<Doc, "lines" | "marks">) => weighedLines(inv) && !!inv.marks?.trim();
@@ -585,7 +585,7 @@ const weighedLines = (inv: Pick<Doc, "lines">) => !!inv.lines?.length && inv.lin
 /**
  * Why the file still needs an invoice's packing list (the first's, or a further invoice's by its `part`), or nothing
  * where the invoice stands for it. An invoice that gives each line's packages and its gross and net weight stands for
- * it (Customs Instruction 43/2024), but for food (each item's batch and expiry are read from it, PAFN Resolution 6/2023
+ * it (ТК ЕАЭС ст. 108), but for food (each item's batch and expiry are read from it, ТР ТС 021/2011
  * Arts. 15 and 54), an invoice shipped in parts (its packing list gives the part this file carries) and a credit that
  * calls for one. Until the invoice is in, it is owed; goods in bulk have their weight certificate instead.
  */
@@ -609,7 +609,7 @@ const keptWhy = (kept: ReturnType<typeof packingKept>): Bi | undefined => kept =
  * Whether only the letter of credit asks for a document of this kind on the file: its row is the credit's, and nothing
  * else asks for it. The credit's row stands for customs' too where both ask for the same kind (repack and reorigin add
  * no second one): the packing list an invoice doesn't stand in for, the certificate of origin for an invoice that
- * doesn't certify the origin (Customs Instruction 43/2024). What only the credit asks for goes to the bank alone; the
+ * doesn't certify the origin (ТК ЕАЭС ст. 108). What only the credit asks for goes to the bank alone; the
  * rest goes to the broker and customs as any document they use (view.ts usersOf, gov.ts govNeeds, the file's views).
  */
 export function creditOnly(st: Pick<State, "docs">, s: Shipment, type: DocType): boolean {
@@ -621,14 +621,14 @@ export function creditOnly(st: Pick<State, "docs">, s: Shipment, type: DocType):
 }
 /**
  * Why the file needs a packing list whatever its invoice gives: a credit that calls for one, or food (each item's batch
- * and expiry, PAFN Resolution 6/2023 Arts. 15 and 54). What the invoice form tells its sender, too.
+ * and expiry, ТР ТС 021/2011). What the invoice form tells its sender, too.
  */
 export function packingKept(st: Pick<State, "docs">, s: Shipment): "credit" | "food" | undefined {
   if (creditDoc(st, s)?.calls?.includes("PL")) return "credit";
   if (foodOnFile(st, s)) return "food";
   return undefined;
 }
-/** The file's goods are food: by their lines in Kuwait's tariff, or by the type of goods until those are known. */
+/** The file's goods are food: by their lines in the ТН ВЭД, or by the type of goods until those are known. */
 const foodOnFile = (st: Pick<State, "docs">, s: Shipment) => { const kw = tariffLines(goodsLines(st, s)); return kw ? kw.some((l) => isFoodBy(l.agencies)) : s.category === "food" || s.category === "meat"; };
 
 
@@ -659,7 +659,7 @@ export function repack(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment,
 
 /**
  * An invoice states the goods' origin when each of its lines gives one; its sender's signature certifies what it states
- * (Customs Instruction 43/2024: the detailed original invoice, certified by the exporter, states the origin).
+ * (ТК ЕАЭС ст. 108: the detailed original invoice, certified by the exporter, states the origin).
  */
 export const statesOrigin = (d?: Pick<Doc, "lines">) => !(d?.lines ?? []).some((l) => !l.origin);
 
@@ -705,15 +705,15 @@ export const importersAsk = (st: Pick<State, "docs">, s: Pick<Shipment, "checkli
 export const askedOfImporter = (s: Pick<Shipment, "checklist" | "importer">, org: string) =>
   s.checklist.filter((i) => i.owner === s.importer && (i.askedBy === org || (isAsk(i) && i.asker === org)));
 
-/** The file's invoices in that don't give each line's origin (Customs Instruction 43/2024). */
+/** The file's invoices in that don't give each line's origin (ТК ЕАЭС ст. 108). */
 export const uncertifiedInvoices = (st: Pick<State, "docs">, s: Shipment) =>
   s.checklist.filter((i) => i.type === "INV" && !i.question && !isAsk(i) && !!i.doc && !!st.docs[i.doc] && !statesOrigin(st.docs[i.doc]));
 
 /**
- * The certificate of origin follows each invoice as its packing list does (repack): of goods from outside the GCC and
+ * The certificate of origin follows each invoice as its packing list does (repack): of goods from outside the EAEU and
  * the Arab states, an invoice that doesn't give each line's origin doesn't stand for it,
  * so one is asked of that invoice's sender once it is in (O-COO-INV), and comes off while unsent once a corrected
- * invoice does. Another certificate for that invoice (a GCC or Arab one, PAAF's, the credit's, one a party asked for)
+ * invoice does. Another certificate for that invoice (an EAEU or Arab one, Rosselkhoznadzor's, the credit's, one a party asked for)
  * answers it already. Before the declaration only. Returns what changed.
  */
 export function reorigin(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
@@ -822,7 +822,7 @@ export const cmpDate = (a?: string, b?: string) => (a === b ? 0 : a === undefine
 /** Files in the order their goods arrive (or arrived), those with no arrival yet last; otherwise as they came (W6: a list
  * of thirty, newest file first, put one whose goods arrived that day on its second page). */
 export const byArrival = <T extends { eta?: string }>(files: T[]) => [...files].sort((a, b) => cmpDate(a.eta ? homeDay(a.eta) : undefined, b.eta ? homeDay(b.eta) : undefined));
-/** Overdue from the day after it was due, in Kuwait: due today is due all day. */
+/** Overdue from the day after it was due, in Russia: due today is due all day. */
 /**
  * An item's deadline as it stands: a document sent back for correction once its deadline had passed has none of it left,
  * the correction being asked from that day (manual run E1: "Due 28 Oct 2026 · 20 days ago" under an invoice the broker
@@ -898,14 +898,14 @@ export function availableFrom(it: ChecklistItem, s: Pick<Shipment, "etd" | "eta"
   return undefined;
 }
 /**
- * Documents made from another one on the file: the KUCAS certificate is applied for with the exporter's inspection
- * report, PAFN's food release with the exporting country's health certificate, the chemicals approval with the
+ * Documents made from another one on the file: the the technical regulations certificate is applied for with the exporter's inspection
+ * report, Rospotrebnadzor's food release with the exporting country's health certificate, the chemicals approval with the
  * safety data sheets.
  */
-// (the importer applies for its credit, or pays in advance, against the seller's proforma; where the deal has one, PAAF's
+// (the importer applies for its credit, or pays in advance, against the seller's proforma; where the deal has one, Rosselkhoznadzor's
 // import permit is applied for with it too)
-// (the exporting country's phytosanitary or veterinary certificate is issued to the conditions of PAAF's import permit,
-// which the goods need before they ship: GCC Common Agricultural Quarantine Law, Art. 15(2))
+// (the exporting country's phytosanitary or veterinary certificate is issued to the conditions of Rosselkhoznadzor's import permit,
+// which the goods need before they ship: EAEU Common Agricultural Quarantine Law, Art. 15(2))
 const MADE_FROM: Partial<Record<DocType, DocType>> = { LC: "PROFORMA", SETTLE: "PROFORMA", IMPPERMIT: "PROFORMA", PHYTO: "IMPPERMIT", VET: "IMPPERMIT" };
 /** The item this one is made from, while that one isn't in yet. */
 export function waitsFor(it: ChecklistItem, s: { checklist?: ChecklistItem[] }): ChecklistItem | undefined {
@@ -931,8 +931,8 @@ export const isActionable = (it: ChecklistItem, s: When, now: number) => {
   if (it.type === "CONTRACT" && it.owner === s.importer && s.checklist?.some((i) => i.type === "INV" && isOpen(i))) return false;
   // the freight invoice follows the booking: once the transport document is issued
   if (it.type === "FREIGHT" && s.checklist?.some((i) => TRANSPORT.includes(i.type) && isOpen(i))) return false;
-  // under one multimodal bill from outside the GCC, the declaration at the first GCC port the goods enter follows them
-  // there: once the bill is in and they have sailed (ТК ЕАЭС ст. 142–144). Goods a seller in the GCC sends
+  // under one multimodal bill from outside the EAEU, the declaration at the first EAEU port the goods enter follows them
+  // there: once the bill is in and they have sailed (ТК ЕАЭС ст. 142–144). Goods a seller in the EAEU sends
   // from its stock entered before the sale: their declaration is made already
   if (it.type === "ENTRYDECL" && s.multimodal && (s.checklist?.some((i) => TRANSPORT.includes(i.type) && isOpen(i)) || (!!s.etd && homeDay(now) < homeDay(s.etd)))) return false;
   // what follows the declaration (an agency's release, a land pre-clearance) is in other systems: never Sila's to ask
@@ -943,7 +943,7 @@ export const isActionable = (it: ChecklistItem, s: When, now: number) => {
 /** Open, but its time hasn't come (the delivery order before arrival, a certificate before the report it is made from). */
 export const isLater = (it: ChecklistItem, s: When, now: number) => isOpen(it) && !isActionable(it, s, now);
 /** Due within a week, or overdue: worth a reminder. */
-/** The notice customs had of a file: whole Kuwait days from the day it reached the post (or was shared with it) to the
+/** The notice customs had of a file: whole Moscow days from the day it reached the post (or was shared with it) to the
  * arrival day; undefined while the arrival date isn't known. The officer's card, the notice signal and the monthly brief
  * each counted it from raw hours, so a file that reached the post at 02:00 on its arrival day read "None" beside "sent
  * that day" (the review of 10 November). */
@@ -978,7 +978,7 @@ export function stage(s: Shipment): Stage {
 }
 
 /**
- * Everything the declaration is made from is in: the broker prepares it. By sea and air MicroClear takes it only after
+ * Everything the declaration is made from is in: the broker prepares it. By sea and air the customs system takes it only after
  * arrival, against the delivery order the shipping agent issues then (ТК ЕАЭС ст. 88–89, 98): the
  * declaration is prepared without it, before the goods arrive, and approved and filed once it is in.
  */
@@ -1045,7 +1045,7 @@ export function partStart(st: Pick<State, "docs">, s: Shipment, part: number): n
 }
 
 /**
- * The file's code from Kuwait's tariff for each line of a document, in its order: the file's goods line at the same place.
+ * The file's code from the ТН ВЭД for each line of a document, in its order: the file's goods line at the same place.
  * A further invoice's goods follow the earlier invoices' lines (`partStart`); its packing list or certificate lists them
  * too, placed once that invoice is in (before, none: its sender gives the codes). The form hides the code box where one is
  * given, and the server lays the same codes on the lines sent (actions.ts keepFileCodes).
@@ -1060,14 +1060,14 @@ export function codesAt(st: Pick<State, "docs">, s: Shipment | undefined, type: 
 
 /**
  * The file's code a document's line takes (actions.ts keepFileCodes; the form says it under the line): the file's goods
- * line at its place; else, for a code that isn't one of Kuwait's lines (shorter, or the supplier's own country's twelve
+ * line at its place; else, for a code that isn't one of Russia's lines (shorter, or the supplier's own country's twelve
  * digits), the one code the file has under its heading. Manual run E1: the form named the file's code under line 1 and
- * asked line 2, the same tiles, for Kuwait's twelve digits, though the server gave it the file's code.
+ * asked line 2, the same tiles, for the ТН ВЭД's ten digits, though the server gave it the file's code.
  */
 export function fileCodeAt(fileCodes: string[], codes: string[], i: number, hs: string): string | undefined {
   if (codes[i]) return codes[i];
-  const kuwaits = isTariffCode(hs) && (!tariffReady() || !!lineOf(hs));
-  if (!/^\d{6,12}$/.test(hs) || kuwaits) return undefined;
+  const russians = isTariffCode(hs) && (!tariffReady() || !!lineOf(hs));
+  if (!/^\d{6,12}$/.test(hs) || russians) return undefined;
   const under = [...new Set(fileCodes.filter((x) => isTariffCode(x) && x.slice(0, 6) === hs.slice(0, 6)))];
   return under.length === 1 ? under[0] : undefined;
 }
@@ -1111,7 +1111,7 @@ function together(ds: Doc[]): Doc {
 /** The file's document of a type to compare with the others: of one in several parts (invoices), once every part is in. */
 function wholeDocOf(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, type: DocType): Doc | undefined {
   const d = docOf(st, s, type);
-  // (the packing lists only where each invoice has its own: one whose invoice stood for it, Customs Instruction 43/2024,
+  // (the packing lists only where each invoice has its own: one whose invoice stood for it, ТК ЕАЭС ст. 108,
   // leaves the others no whole to compare)
   if (type === "PL" && d && s.checklist.some((i) => i.type === "INV" && !i.question && !s.checklist.some((x) => x.type === "PL" && x.part === i.part && !x.question && !!x.doc))) return undefined;
   return d && (!PARTED.includes(type) || s.checklist.every((i) => i.type !== type || !i.part || !!i.doc)) ? d : undefined;
@@ -1182,15 +1182,15 @@ export function shippedInvoice(st: Pick<State, "docs"> & Partial<Pick<State, "pa
 }
 
 /**
- * Foreign goods trucked in from another GCC state, cleared at their first point of entry there: the copy of its
- * declaration shows the duty paid for Kuwait's account, which Kuwait doesn't charge again (GCC customs union).
+ * Foreign goods trucked in from another EAEU state, cleared at their first point of entry there: the copy of its
+ * declaration shows the duty paid for Russia's account, which Russia doesn't charge again (EAEU customs union).
  */
 export const paidAtEntry = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment) => { const d = docOf(st, s, "ENTRYDECL"); return d?.dutyPaid ? d : undefined; };
 
 /**
- * The rate a gap in a goods line's declared value would carry, as this file pays duty: the tariff's (none on GCC goods,
+ * The rate a gap in a goods line's declared value would carry, as this file pays duty: the tariff's (none on EAEU goods,
  * nor on Arab goods with their certificate), but none where the duty was paid at the goods' first point of entry into
- * the GCC, on the lines a recorded exemption covers, or on goods repaired abroad (their duty falls on the value the
+ * the EAEU, on the lines a recorded exemption covers, or on goods repaired abroad (their duty falls on the value the
  * repair added, which no price of the goods measures). Every duty at stake customs is shown is figured at it.
  */
 export function stakeRate(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): (l: Line) => number {
@@ -1213,7 +1213,7 @@ function oneDocOf(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: S
 
 /**
  * The certificate of origin's line for each of the file's lines, for the same goods: by position where both list as many
- * lines, else by code (6 digits) or description. A GCC or Arab certificate lists only the goods of its own origin, so a
+ * lines, else by code (6 digits) or description. An EAEU or Arab certificate lists only the goods of its own origin, so a
  * mixed consignment's certificate has fewer lines than the file.
  */
 export function cooLines(coo: Doc | undefined, file: Line[]): (Line | undefined)[] {
@@ -1403,8 +1403,18 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", gmark: "gmark", hs: "hs", inspectionReport: "inspection-report", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", licence: "licence", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", vehicleAge: "vehicle-age", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", licence: "licence", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
+/** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
+ * Roskomnadzor's radio-electronic means. */
+const MEDICINES_AGENCY = 8, RADIO_AGENCY = 11;
+/** Whether the file declares medicines: the invoice then names their maker, batches and dates (5e). */
+export const carriesMedicines = (s: { lines?: Shipment["lines"] }) => (s.lines ?? []).some((l) => !!l.hs && (lineOf(l.hs)?.agencies ?? []).includes(MEDICINES_AGENCY));
+/** The invoice's lines of medicines, each with its number on the invoice and its code (the file's, else the invoice's). */
+export function medicineLines(st: Pick<State, "docs" | "orgs" | "shipments" | "papers">, s: Shipment, inv: Doc) {
+  const goods = goodsLines(st, s);
+  return (inv.lines ?? []).map((l, i) => ({ l, n: i + 1, hs: goods[i]?.hs || l.hs })).filter((x) => !!x.hs && (lineOf(x.hs)?.agencies ?? []).includes(MEDICINES_AGENCY));
+}
 export const checkOf = (s: Pick<Shipment, "checks">, k: CheckKey) => s.checks.find((c) => c.key === k);
 /** The invoice's price against the proforma's, waiting on the importer's decision: it agreed the change, or asks the
  * supplier for a corrected invoice. */
@@ -1428,8 +1438,8 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   const inv = docOf(st, s, "INV");
   const pl = docOf(st, s, "PL");
   // the batches shipped, as the packing list gives them, else as the invoice does: a food, medical or cosmetic line gives
-  // its batch on either, and the certificates are matched to it (PAFN Resolution 6/2023 Art. 15; MOH Resolution
-  // 340/2025 Art. 3)
+  // its batch on either, and the certificates are matched to it (ТР ТС 021/2011; Federal Law
+  // No. 61-FZ)
   const batched = (pl?.lines ?? []).some((l) => !!l.batch?.trim()) ? { lines: pl?.lines ?? [], ...b("the packing list", "قائمة التعبئة", "упаковочный лист") }
     : { lines: inv?.lines ?? [], ...b("the invoice", "الفاتورة", "инвойс") };
   const tr = TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
@@ -1455,9 +1465,9 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       checks.push({ key: "weights", label: b("Weights and packages agree", "تطابق الأوزان والطرود", "Вес и места совпадают"), state: ok ? "pass" : "fail", detail, docs: ds.map((d) => d.id) });
     }
   }
-  // 2. HS codes are lines of Kuwait's 12-digit tariff (the format alone until the tariff has loaded)
+  // 2. HS codes are lines of Russia's 12-digit tariff (the format alone until the tariff has loaded)
   {
-    const label = b("HS codes are in Kuwait's tariff", "رموز النظام المنسق موجودة في التعرفة الكويتية", "Коды есть в ТН ВЭД ЕАЭС");
+    const label = b("HS codes are in the ТН ВЭД", "رموز النظام المنسق موجودة في تعرفة الاتحاد", "Коды есть в ТН ВЭД ЕАЭС");
     if (!inv) checks.push({ key: "hs", label, state: "pending", detail: b("Waiting for the invoice", "بانتظار الفاتورة", "Ожидается инвойс"), docs: [] });
     else {
       const lines = inv.lines ?? [];
@@ -1465,9 +1475,9 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const unknown = tariffReady() ? lines.filter((l) => isTariffCode(l.hs) && !lineOf(l.hs)) : [];
       const banned = tariffReady() ? lines.filter((l) => (lineOf(l.hs)?.prohibited.length ?? 0) > 0) : [];
       // The classification is the importer's and its broker's: a supplier printing its own country's code, or a shorter
-      // one, is flagged and nothing goes back for it, while the file declares its own line of Kuwait's tariff (the owner,
+      // one, is flagged and nothing goes back for it, while the file declares its own line of the ТН ВЭД (the owner,
       // 8 November; run E on Test, 10 November: 9403.20.90.00.00 printed by a Chinese supplier sent its invoice back). Only
-      // a file line that isn't one of Kuwait's holds the declaration, for the importer or its broker to correct.
+      // a file line that isn't one of Russia's holds the declaration, for the importer or its broker to correct.
       const fileBad = s.lines.filter((l) => !l.estimate && (!isTariffCode(l.hs) || (tariffReady() && !lineOf(l.hs))));
       const n = lines.length;
       const detail = fileBad.length
@@ -1501,7 +1511,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const many = invs.length > 1;
       const each = invs.map((d) => {
         const lines = d.lines ?? [];
-        // (half the smallest unit: a cent in dollars, a fils in dinars, a yen; floating point's own error aside)
+        // (half the smallest unit: a kopeck in roubles, a cent in dollars, a yen; floating point's own error aside)
         const half = 0.5 * 10 ** -minorUnits(d.currency ?? s.currency) + 1e-9;
         const lineBad = lines.filter((l) => Math.abs(l.qty * l.unitPrice - l.value) > half);
         const sum = lines.reduce((a, l) => a + l.value, 0);
@@ -1546,7 +1556,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   //     at, the airport a waybill arrives at, the border post a consignment note or a multimodal bill delivers at. The
   //     post decides the customs office that sees the file and clears the goods; a document naming another post is
   //     sent back to its sender, and a file that names the wrong one is the importer's to correct (Correct the details).
-  //     A place that is none of the posts (a GCC port a multimodal bill's sea leg ends at) is no comparison
+  //     A place that is none of the posts (a port abroad a multimodal bill's sea leg ends at) is no comparison
   //     (manual run 8, M122)
   if (tr) {
     const at = Object.keys(POSTS).find((k) => (!!tr.podCode && POSTS[k].locode === tr.podCode) || (!!tr.pod?.en && POSTS[k].name.en === tr.pod.en));
@@ -1626,7 +1636,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     }
   }
   // 5c. a health certificate is for these goods: the batches it names are the packing list's, and it was issued before
-  //     they left (PAFN Resolution 6/2023, Art. 19, 54): one for other batches, or dated after the goods shipped, is no
+  //     they left (ТР ТС 021/2011): one for other batches, or dated after the goods shipped, is no
   //     certificate for this consignment
   {
     const hc = docOf(st, s, "HEALTH");
@@ -1659,7 +1669,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     }
   }
   // 5d. a certificate of analysis reports on one batch: every batch the packing list ships has one naming it, and none
-  //     names a batch not shipped (MOH Resolution 340/2025 Art. 3(2): the batch's certificate; PAFN: the batch's analysis).
+  //     names a batch not shipped (Federal Law No. 61-FZ: the batch's quality certificate; Rospotrebnadzor: the batch's analysis).
   //     One document may carry the certificates of several batches
   {
     // (each as last sent: a corrected one stands in place of the first, which stays on the record)
@@ -1703,13 +1713,14 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   }
   // (whether a payment goes to the seller's own account is the importer's and its bank's to check, never Sila's: the
   // owner, 6 November. The seller's verified accounts stay on its company and on its collection instruction)
-  // 5e. the Ministry of Health releases on an invoice naming the products' maker (the finished product's manufacturer,
-  //     the marketing authorisation holder or the batch release site), and each product's batch and manufacturing and
-  //     expiry dates (MOH Resolution 340/2025 Art. 3(1))
-  if (inv && s.checklist.some((i) => i.rule === "G-RELREQ")) {
+  // 5e. medicines come in on an invoice naming their maker (the finished product's manufacturer, the marketing
+  //     authorisation holder or the batch release site), and each one's batch and manufacturing and expiry dates: each
+  //     batch is imported on its maker's quality certificate (Federal Law No. 61-FZ, Art. 47, 50). Medicines are the lines
+  //     the Ministry of Health's list names (agency 8, law-ru.ts)
+  const medicines = inv ? medicineLines(st, s, inv) : [];
+  if (inv && medicines.length) {
     const maker = inv.producerName?.trim();
-    const goods = goodsLines(st, s);
-    const medical = (inv.lines ?? []).map((l, i) => ({ l, n: i + 1, hs: goods[i]?.hs || l.hs })).filter((x) => !!x.hs && (lineOf(x.hs)?.agencies ?? []).includes(29));
+    const medical = medicines;
     const undated = medical.filter((x) => !x.l.batch?.trim() || !x.l.produced || !x.l.expires);
     const lines = listIn(undated.map((x) => x.n), "en", { and: false });
     const gaps = [
@@ -1722,7 +1733,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         : medical.length ? fragment(msg("engine.maker.batches", { maker: { code: maker ?? "" }, batches: { list: medical.map((x) => ({ code: x.l.batch ?? "" })), join: "bare" } })) : b(maker!, maker!),
       docs: [inv.id] });
   }
-  // 5g. food in date when it arrives (PAFN Resolution 6/2023 Art. 17, 31): food that runs out before it lands can't be
+  // 5g. food in date when it arrives (ТР ТС 021/2011): food that runs out before it lands can't be
   //     released, and the seller ships other goods; and the packing list gives every food item's expiry date (Art. 15),
   //     one without them going back to its sender
   {
@@ -1744,10 +1755,11 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         docs: [pl.id] });
     }
   }
-  // 5j. telecommunications equipment on a type approval for its models: the certificate covers every unit of the types it
-  //     approves, for three years (CITRA Decision 153/2021, Arts. 4, 11; its validity is 5b's)
+  // 5j. radio-electronic equipment on the document for its models (Roskomnadzor's, or the FSB's notification: Решение
+  //     Коллегии ЕЭК № 30, its list of radio-electronic means); the document covers every unit of the models it names
+  //     (its validity is 5b's)
   {
-    const radio = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).includes(28));
+    const radio = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).includes(RADIO_AGENCY));
     const t = docOf(st, s, "TYPE");
     if (radio.length && t?.covers?.models?.length) {
       const approved = t.covers.models;
@@ -1889,8 +1901,8 @@ const isCountry = (x: string) => !!countryNamed(x);
 /**
  * The rules that name a place of destination, which can be the buyer's own door (Incoterms 2020: CPT, CIP, DAP, DPU,
  * DDP), against CFR and CIF, which name a port. Under them, a place Sila filled when the file opened (catalog.ts
- * openingPlace) is no place the importer named: the invoice's own place is the deal's ("DDP Hawally,
- * Block 4"), unless it lies in another country (a delivery abroad, which leaves the carriage to Kuwait to the buyer).
+ * openingPlace) is no place the importer named: the invoice's own place is the deal's ("DDP Khimki,
+ * Leningradskaya 4"), unless it lies in another country (a delivery abroad, which leaves the carriage to Russia to the buyer).
  */
 const DESTINATION_PLACE = /^(CPT|CIP|DAP|DPU|DDP)$/;
 function invoiceNamesPlace(s: Pick<Shipment, "incoterm" | "post" | "termsFrom">, invoicePlace: string): boolean {
@@ -1901,7 +1913,7 @@ function invoiceNamesPlace(s: Pick<Shipment, "incoterm" | "post" | "termsFrom">,
   return !invoicePlace.split(",").some((x) => { const c = countryNamed(x); return !!c && c !== HOME.country; });
 }
 /**
- * Two ways of naming the same place: "Jebel Ali" and "Jebel Ali Port", "Shuwaikh" and "Shuwaikh Port". A country
+ * Two ways of naming the same place: "Jebel Ali" and "Jebel Ali Port", "Saint Petersburg" and "the Big Port of Saint Petersburg". A country
  * stands for any place in it ("FCA Germany" for "FCA Hamburg").
  */
 export function samePlace(a: string, b: string) {
@@ -2437,7 +2449,7 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
       detail: fragment(msg("said.itemsMore", { items: { list: shown.map((x) => ({ text: x.text })), join: "semi" }, more: { code: more ? `${more}` : "" } })) };
   }
   const where = joinBi([...new Set(file.map((l) => l.origin))].map(land));
-  // without a certificate, the invoice states the origin (Customs Instruction 43/2024)
+  // without a certificate, the invoice states the origin (ТК ЕАЭС ст. 108)
   if (!coo) {
     const unstated = (inv.lines ?? []).filter((l) => !l.origin);
     if (unstated.length) return { key: "origin", label, state: "warn", docs: [inv.id],
@@ -2552,7 +2564,7 @@ function exportCheck(st: Pick<State, "docs">, s: Shipment, inv?: Doc): Check | u
 /** Which checklist item a failed check sends back for correction. */
 function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
   if (c.state !== "fail") return [];
-  // (the invoice's own checks send it back only where they name it: a file line that isn't one of Kuwait's is the
+  // (the invoice's own checks send it back only where they name it: a file line that isn't one of Russia's is the
   // importer's and its broker's to correct, never the supplier's; run E on Test, D350)
   if (c.key === "hs" || c.key === "math" || c.key === "terms") return c.docs.length ? ["INV"] : [];
   // each paper used on another file, back to whoever sent it: by the row it is on (a sea waybill on the transport row)
@@ -2564,9 +2576,9 @@ function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
   // (or a health certificate for other batches, or issued after the goods left, or certificates of analysis that miss a
   // batch shipped or name one that isn't: the ones for these goods in their place)
   if (c.key === "validity" || c.key === "certificate-goods" || c.key === "analysis-batches") return c.docs.map((id) => st.docs[id]?.type).filter((t): t is DocType => !!t);
-  // an inspection report or type-examination certificate that isn't for these goods, and food that runs out before it
-  // lands: back to the sender, for the right paper or other goods
-  if (c.key === "inspection-report" || c.key === "gmark" || c.key === "type-approval" || c.key === "shelf-life") return c.docs.map((id) => st.docs[id]?.type).filter((t): t is DocType => !!t);
+  // a type approval that isn't for these models, and food that runs out before it lands: back to the sender, for the
+  // right paper or other goods
+  if (c.key === "type-approval" || c.key === "shelf-life") return c.docs.map((id) => st.docs[id]?.type).filter((t): t is DocType => !!t);
   // the documents that differ from what the file declares, or don't back its origin
   if (c.key === "declared" || c.key === "origin") return c.docs.map((id) => st.docs[id]?.type).filter((t): t is DocType => !!t);
   // the invoice states less than the goods were declared for export at
@@ -2599,7 +2611,7 @@ export const holdsApproval = (it: ChecklistItem) => it.state === "needs_correcti
  * A failed check that is a plain error, not a difference to weigh: the invoice doesn't add up, the consignee isn't the
  * import licence's holder (or the licence lapses before arrival), a certificate runs out before arrival, a health
  * certificate is for other batches or was issued after the goods left, a batch shipped has no certificate of analysis
- * or one is for a batch not shipped, a document was used on another file, a code isn't a line of Kuwait's tariff or its
+ * or one is for a batch not shipped, a document was used on another file, a code isn't a line of the ТН ВЭД or its
  * goods are prohibited, or the origin is barred (the boycott check, which names no document); or a body's ban covers the
  * goods from their origin (ТК ЕАЭС ст. 7), until the body lifts it. The declaration isn't approved on
  * one until it is put right.
@@ -2783,7 +2795,7 @@ export function blDraft(st: Pick<State, "orgs" | "docs">, s: Shipment, issuer: s
     return d && d.submittedBy === s.exporter ? d : undefined;
   };
   const plDoc = fabricating() ? docOf(st, s, "PL") : own("PL");
-  // the goods as the invoice describes them, with the packages and weights it gives (Customs Instruction 43/2024) or else
+  // the goods as the invoice describes them, with the packages and weights it gives (ТК ЕАЭС ст. 108) or else
   // the packing list counts
   const inv = own("INV")?.lines ?? [], pl = plDoc?.lines ?? [];
   const counted = inv.map((l, i) => {
@@ -2862,7 +2874,7 @@ export const agentOf = (st: Pick<State, "docs" | "orgs">, s: Pick<Shipment, "bl"
 /** A step's or a row's party when the file doesn't name it yet: the carrier's agent, before the booking names one
  * (named for a reader by agentOf). */
 /**
- * The file's agent as it opens: by sea or air, a forwarder in Kuwait issues the delivery order for its own bill at arrival;
+ * The file's agent as it opens: by sea or air, a forwarder in Russia issues the delivery order for its own bill at arrival;
  * one abroad has an agent here, whom its transport document names. One rule for the opening (actions.ts createShipment)
  * and the new-file wizard's preview of who is asked for what.
  */
@@ -2902,9 +2914,9 @@ export const asksBank = (type: DocType, payment?: Payment) => (type === "PROFORM
 /**
  * What a credit calls for unless the applicant ticks more, as its request to its bank (TRADE-FLOWS P4.2: the applicant
  * names the documents and their wording on its bank's form): the commercial invoice, worded so it gives what stands for
- * the certificate of origin and the packing list at customs (Customs Instruction 43/2024, creditInvoiceWording), the
+ * the certificate of origin and the packing list at customs (ТК ЕАЭС ст. 108, creditInvoiceWording), the
  * transport document, the insurance certificate under CIF and CIP; a certificate of origin only for a duty-free origin
- * (the GCC's, the Arab one), a packing list only for food, each owed whatever the invoice gives (the owner, 31 October).
+ * (the EAEU's, the Arab one), a packing list only for food, each owed whatever the invoice gives (the owner, 31 October).
  */
 export function creditCallsFor(st: Pick<State, "docs"> | undefined, s: Pick<Shipment, "mode" | "incoterm" | "origin" | "billKind" | "payment" | "collection" | "lines" | "checklist" | "category" | "id"> & { multimodal?: true; bulk?: boolean }): DocType[] {
   const transport = transportDocType(s);
@@ -2987,10 +2999,10 @@ export function readDocument(
     case "INSCERT": case "INSPOL": return { ...base, currency: s.currency, premium: Math.round(total * 1.1 * 0.0015 * 100) / 100, ...opts.extra };
     case "ARRIVAL": {
       const boxes = (s.refs.container ?? "").split(",").filter((x) => x.trim()).length || 1;
-      const fils = (parseInt(hash(s.id + "an").slice(0, 4), 16) % 40) * 250; // the agent's figure, to the fils
-      return { ...base, vessel: s.refs.vessel ?? VESSEL[s.id.length % VESSEL.length], charges: 145 + boxes * 95 + fils / 1000, freeUntil: addDays(eta, 5), returnBy: addDays(eta, 14), ...opts.extra };
+      const kopecks = (parseInt(hash(s.id + "an").slice(0, 4), 16) % 40) * 250; // the agent's figure in roubles, to the kopeck
+      return { ...base, vessel: s.refs.vessel ?? VESSEL[s.id.length % VESSEL.length], charges: 18_000 + boxes * 12_500 + kopecks / 100, freeUntil: addDays(eta, 5), returnBy: addDays(eta, 14), ...opts.extra };
     }
-    // the GCC declaration at the first point of entry: its duty's entitlement number, from its barcode
+    // the EAEU declaration at the first point of entry: its duty's entitlement number, from its barcode
     case "ENTRYDECL": return { ...base, entitlement: hash(`${s.id}|entitlement`).replace(/\D/g, "").padEnd(10, "7").slice(0, 10), ...opts.extra };
     default: return { ...base, ...opts.extra };
   }
@@ -3001,7 +3013,7 @@ const VESSEL = ["COSCO Shipping Taurus", "MSC Aurora", "Al Murabba", "Maersk Ken
 const FOOD_AUTHORITY: Record<string, Bi> = {
   IN: b("Export Inspection Council of India", "مجلس فحص الصادرات الهندي", "Совет по экспортной инспекции Индии"),
   SA: b("Saudi Food and Drug Authority", "الهيئة العامة للغذاء والدواء السعودية", "Управление по контролю за продуктами и лекарствами Саудовской Аравии"),
-  CN: b("General Administration of Customs of China", "Federal Customs Service of Russia الصينية", "Главное таможенное управление КНР"),
+  CN: b("General Administration of Customs of China", "الإدارة العامة للجمارك الصينية", "Главное таможенное управление КНР"),
   TR: b("Ministry of Agriculture and Forestry, Türkiye", "وزارة الزراعة والغابات التركية", "Министерство сельского и лесного хозяйства Турции"),
 };
 
@@ -3021,7 +3033,7 @@ export function linesOf(s: Shipment): Line[] {
 export function standInLines(id: string, goods: Bi, origin: string, codes: string[], value?: number): Line[] {
   // the real product: only what the importer gave (the codes, the origin, the value spread across them)
   if (!fabricating()) return codes.map((hs, i) => ({
-    // each line by its name in Kuwait's tariff; a code it doesn't hold, by the goods and its place
+    // each line by its name in the ТН ВЭД; a code it doesn't hold, by the goods and its place
     desc: lineOf(hs) ? lineName(lineOf(hs)!) : codes.length > 1 ? { en: `${goods.en} (${i + 1})`, ar: `${goods.ar} (${i + 1})`, ru: `${ruOf(goods)} (${i + 1})` } : goods, hs, qty: 0, unit: "", unitPrice: 0,
     value: value ? Math.round((value / codes.length) * 100) / 100 : 0, netKg: 0, grossKg: 0, packages: 0, origin, estimate: true as const,
   }));
@@ -3034,7 +3046,7 @@ export function standInLines(id: string, goods: Bi, origin: string, codes: strin
   });
 }
 
-/** The type of goods the agencies in Kuwait's tariff point to, for a file whose codes are known. */
+/** The type of goods the agencies in the ТН ВЭД point to, for a file whose codes are known. */
 export function goodsOf(kw: TnvedLine[]): Goods {
   // the kinds the lines' approving bodies mark them as (law.ts), the most demanding first
   const kinds = new Set(kw.flatMap((l) => l.agencies.map(goodsOfNumber)));
@@ -3047,7 +3059,7 @@ export function goodsOf(kw: TnvedLine[]): Goods {
 const EXPORT_CUSTOMS: Record<string, Bi> = {
   ES: b("Spanish Tax Agency, Customs (AEAT)", "الوكالة الضريبية الإسبانية، الجمارك", "Налоговое агентство Испании, таможня (AEAT)"),
   TH: b("Thai Customs Department", "إدارة الجمارك التايلاندية", "Таможенный департамент Таиланда"),
-  CN: b("General Administration of Customs of China", "Federal Customs Service of Russia الصينية", "Главное таможенное управление КНР"),
+  CN: b("General Administration of Customs of China", "الإدارة العامة للجمارك الصينية", "Главное таможенное управление КНР"),
   TR: b("Ministry of Trade, Customs, Türkiye", "وزارة التجارة، الجمارك، تركيا", "Министерство торговли Турции, таможня"),
   IN: b("Central Board of Indirect Taxes and Customs, India", "المجلس المركزي للضرائب غير المباشرة والجمارك، الهند", "Центральный совет по косвенным налогам и таможне Индии"),
   DE: b("German Customs (Zoll)", "الجمارك الألمانية", "Таможня Германии (Zoll)"),

@@ -21,7 +21,7 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const line = (qty: number, unitPrice: number, value = qty * unitPrice) => ({ hs: "8414510000", desc: "Table fans", qty, unit: "PCE", unitPrice, value });
 const open = () => {
   const id = COMMANDS.createShipment(st, imp, {
-    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
     codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "swb",
   }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
@@ -58,7 +58,7 @@ describe("a transport document covering several invoices", () => {
 
   it("asks each invoice's packing list until that invoice gives each line's packages and weights (Customs Instruction 43/2024)", () => {
     const id = open();
-    const sent = (n: number, e: Record<string, unknown>) => send(id, keyOf(id, "INV", n === 1 ? undefined : n), { currency: "USD", incoterm: "CIF Shuwaikh", marks: `GULF / KUWAIT / ${n}`, ...e });
+    const sent = (n: number, e: Record<string, unknown>) => send(id, keyOf(id, "INV", n === 1 ? undefined : n), { currency: "USD", incoterm: "CIF Saint Petersburg", marks: `GULF / RUSSIA / ${n}`, ...e });
     // the first invoice gives them: its packing list comes off, and a next invoice can still be added, with its own
     sent(1, { number: "NB-INV-1", total: 4000, lines: [{ ...line(400, 10), packages: 40, grossKg: 800, netKg: 760 }] });
     expect(file(id).checklist.some((i) => i.type === "PL" && !i.part)).toBe(false);
@@ -77,8 +77,8 @@ describe("a transport document covering several invoices", () => {
   it("reads the invoices together for the weights, and each adds up on its own", () => {
     const id = open();
     COMMANDS.addInvoice(st, imp, id);
-    send(id, keyOf(id, "INV"), { number: "NB-INV-1", currency: "USD", incoterm: "CIF Shuwaikh", total: 4000, lines: [line(400, 10)] });
-    send(id, keyOf(id, "INV", 2), { number: "NB-INV-2", currency: "USD", incoterm: "CIF Shuwaikh", total: 1500, lines: [line(100, 15)] });
+    send(id, keyOf(id, "INV"), { number: "NB-INV-1", currency: "USD", incoterm: "CIF Saint Petersburg", total: 4000, lines: [line(400, 10)] });
+    send(id, keyOf(id, "INV", 2), { number: "NB-INV-2", currency: "USD", incoterm: "CIF Saint Petersburg", total: 1500, lines: [line(100, 15)] });
     send(id, keyOf(id, "PL"), { number: "NB-PL-1", packages: 40, grossKg: 800 });
     send(id, keyOf(id, "PL", 2), { number: "NB-PL-2", packages: 10, grossKg: 200 });
     expect(partDocs(st, file(id), "INV").map((d) => d.number)).toEqual(["NB-INV-1", "NB-INV-2"]);
@@ -103,9 +103,9 @@ describe("a transport document covering several invoices", () => {
     expect(codesAt(st, file(id), "INV")).toEqual(["8414510000"]);
     expect(codesAt(st, file(id), "INV", 2)).toEqual([]);
     expect(codesAt(st, file(id), "PL", 2)).toEqual([]);
-    send(id, keyOf(id, "INV"), { number: "NB-INV-1", currency: "USD", incoterm: "CIF Shuwaikh", total: 4000, lines: [{ ...line(400, 10), desc: { en: "Table fans", ar: "مراوح طاولة" }, hs: "" }] });
-    // the supplier gives the heading its paper prints: the file codes it one way, so the line takes Kuwait's twelve digits
-    send(id, keyOf(id, "INV", 2), { number: "NB-INV-2", currency: "USD", incoterm: "CIF Shuwaikh", total: 1500, lines: [{ ...line(100, 15), desc: { en: "Table fans", ar: "مراوح طاولة" }, hs: "841451" }] });
+    send(id, keyOf(id, "INV"), { number: "NB-INV-1", currency: "USD", incoterm: "CIF Saint Petersburg", total: 4000, lines: [{ ...line(400, 10), desc: { en: "Table fans", ar: "مراوح طاولة" }, hs: "" }] });
+    // the supplier gives the heading its paper prints: the file codes it one way, so the line takes Russia's twelve digits
+    send(id, keyOf(id, "INV", 2), { number: "NB-INV-2", currency: "USD", incoterm: "CIF Saint Petersburg", total: 1500, lines: [{ ...line(100, 15), desc: { en: "Table fans", ar: "مراوح طاولة" }, hs: "841451" }] });
     expect(partDocs(st, file(id), "INV").map((d) => d.lines?.map((l) => l.hs))).toEqual([["8414510000"], ["8414510000"]]);
     expect(check(id, "hs").state).toBe("pass");
     // once in, the second invoice's packing list takes its lines' codes
@@ -115,8 +115,8 @@ describe("a transport document covering several invoices", () => {
   it("names the invoice that doesn't add up", () => {
     const id = open();
     COMMANDS.addInvoice(st, imp, id);
-    send(id, keyOf(id, "INV"), { number: "NB-INV-1", currency: "USD", incoterm: "CIF Shuwaikh", total: 4000, lines: [line(400, 10)] });
-    send(id, keyOf(id, "INV", 2), { number: "NB-INV-2", currency: "USD", incoterm: "CIF Shuwaikh", total: 1600, lines: [line(100, 15)] });
+    send(id, keyOf(id, "INV"), { number: "NB-INV-1", currency: "USD", incoterm: "CIF Saint Petersburg", total: 4000, lines: [line(400, 10)] });
+    send(id, keyOf(id, "INV", 2), { number: "NB-INV-2", currency: "USD", incoterm: "CIF Saint Petersburg", total: 1600, lines: [line(100, 15)] });
     const c = check(id, "math");
     expect(c.state).toBe("fail");
     expect(c.detail.en).toMatch(/^Invoice NB-INV-2: lines total 1,500(\.00)? but the invoice says 1,600/);

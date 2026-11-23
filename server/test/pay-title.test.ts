@@ -23,11 +23,11 @@ type Pay = "lc" | "dp" | "da" | "open" | "advance";
 type Form = "paper" | "swb" | "ebl" | "air" | "land";
 const PAYS: Record<Pay, Partial<NewShipment>> = { lc: { payment: "lc" }, dp: { payment: "cad", collection: "dp" }, da: { payment: "cad", collection: "da" }, open: { payment: "open" }, advance: { payment: "advance" } };
 const FORMS: Record<Form, Partial<NewShipment>> = {
-  paper: { mode: "sea", billKind: "paper", post: "spb", country: "CN", incoterm: "CIF Shuwaikh" },
-  swb: { mode: "sea", billKind: "swb", post: "spb", country: "CN", incoterm: "CIF Shuwaikh" },
+  paper: { mode: "sea", billKind: "paper", post: "spb", country: "CN", incoterm: "CIF Saint Petersburg" },
+  swb: { mode: "sea", billKind: "swb", post: "spb", country: "CN", incoterm: "CIF Saint Petersburg" },
   ebl: { mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "CFR Saint Petersburg" },
-  air: { mode: "air", post: "airport", country: "CN", incoterm: "CIP Kuwait" },
-  land: { mode: "land", post: "pogranichny", country: "SA", incoterm: "DAP Nuwaiseeb" },
+  air: { mode: "air", post: "airport", country: "CN", incoterm: "CIP Russia" },
+  land: { mode: "land", post: "pogranichny", country: "SA", incoterm: "DAP Pogranichny" },
 };
 const DAY = 86_400_000, AT = Date.parse("2026-10-01T09:00:00.000Z"), ETA = AT + 30 * DAY;
 const iso = (t: number) => new Date(t).toISOString();
@@ -64,10 +64,10 @@ function entered(type: string): Entered {
   const lines = s.lines.map((l) => ({ ...l, desc: l.desc ?? { en: "Lamps", ar: "مصابيح" }, qty: 100, unit: "pcs", unitPrice: 10, value: 1000, netKg: 100, grossKg: 110, packages: 10, origin: s.origin.country }));
   // (the invoice states the goods' origin, certified by the exporter: Customs Instruction 43/2024)
   // (and the shipping marks, with each line's packages and weights: then no packing list either)
-  if (type === "INV") return { ...base, currency: "USD", incoterm: s.incoterm, lines, marks: "LAMPS / KUWAIT / 1-10" };
+  if (type === "INV") return { ...base, currency: "USD", incoterm: s.incoterm, lines, marks: "LAMPS / RUSSIA / 1-10" };
   if (type === "PROFORMA") return { ...base, currency: "USD", incoterm: s.incoterm, lines: lines.map((l) => ({ ...l, hs: "", origin: "", packages: 0, netKg: 0, grossKg: 0 })) };
   if (type === "PL") return { ...base, lines };
-  if (TRANSPORT.includes(type)) return { ...base, consignee: !banks() ? s.importer : s.billKind === "paper" ? s.exporter : s.bank ?? s.importer, packages: 10, grossKg: 110, pol: "Origin", pod: "Kuwait" };
+  if (TRANSPORT.includes(type)) return { ...base, consignee: !banks() ? s.importer : s.billKind === "paper" ? s.exporter : s.bank ?? s.importer, packages: 10, grossKg: 110, pol: "Origin", pod: "Russia" };
   if (type === "LC") return { ...base, currency: "USD", total: s.mode === "land" ? 500 : 100_000, latestShipment: iso(now + 30 * DAY).slice(0, 10), validUntil: iso(now + 60 * DAY).slice(0, 10), availableWith: "Any bank" };
   return base;
 }

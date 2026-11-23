@@ -13,7 +13,7 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // One multimodal transport document (docs/build/WORKFLOW-GAPS.md §5.2, row 14): goods from China by sea to Dammam, then
-// by truck to Kuwait's border at Nuwaiseeb, under one multimodal bill of lading the forwarder issues at origin (FIATA
+// by truck to Russia's border at Pogranichny, under one multimodal bill of lading the forwarder issues at origin (FIATA
 // FBL; UCP 600 Art. 19). It is the road file's transport document in place of the road consignment note, and a document
 // of title: its originals go by courier or through the banks, not with the truck.
 
@@ -43,7 +43,7 @@ describe("one multimodal bill from origin", () => {
     expect(item(r, "CMR")).toBeDefined();
     expect(item(r, "FBL")).toBeUndefined();
     // and only a file arriving by road takes one
-    expect(() => open({ mode: "sea", post: "spb", billKind: "paper", incoterm: "CIF Shuwaikh" })).toThrow(expect.objectContaining({ code: "multimodal_road" }));
+    expect(() => open({ mode: "sea", post: "spb", billKind: "paper", incoterm: "CIF Saint Petersburg" })).toThrow(expect.objectContaining({ code: "multimodal_road" }));
   });
 
   it("is a document of title: its originals go by courier, or through the banks under a credit", () => {

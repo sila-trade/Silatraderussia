@@ -9,7 +9,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Customs asks for several documents in one question, as an officer does of a declaration (GCC Common Customs Law Art.
+// Customs asks for several documents in one question, as an officer does of a declaration (EAEU Common Customs Law Art.
 // 27(1)): the question box offers every document on the file and those asked beyond it in practice, and one ask makes a
 // request per document, the importer and its broker hearing once with all of them.
 

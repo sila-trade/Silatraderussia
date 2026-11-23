@@ -174,7 +174,7 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
         </Select></>);
       case "port": {
         const pol = r.key === "pol";
-        // (a voyage ending in Kuwait by land ends at one of its border posts, which no UN/LOCODE lists: picked from the posts)
+        // (a voyage ending in Russia by land ends at one of its border posts, which no UN/LOCODE lists: picked from the posts)
         if (r.home && carriedBy === "land") return wrap(r, <>{head(r, id)}
           <Select id={id} value={Object.keys(POSTS).find((p) => POSTS[p].name.en === value.pod) ?? ""}
             onChange={(e) => { const p = POSTS[e.target.value]; set({ pod: p?.name.en ?? "", podCode: p?.locode }); }} className={cx(field, d(r.key))}>
@@ -222,7 +222,7 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
   );
 }
 
-/** The goods lines a document lists: one card per line, each code looked up in Kuwait's tariff as it is typed. */
+/** The goods lines a document lists: one card per line, each code looked up in the ТН ВЭД as it is typed. */
 function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fileCodes, foodGoods }: { kind: Kind; type: DocType; lines: Line[]; onChange: (l: Line[]) => void; origin: string; currency: string; codes: string[]; fileCodes: string[]; foodGoods: boolean }) {
   const tx = useTx(), say = useSay();
   const doubt = useContext(Doubt), filled = useContext(Filled), missing = useContext(Missing), law = useContext(Law);
@@ -248,7 +248,7 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
   const food = (hs: string) => (hs ? isFoodBy(lineOf(hs)?.agencies ?? []) : foodGoods);
   // and a medical, health or cosmetic line its batch and dates too, on the packing list and on the invoice: the Ministry
   // of Health releases on an invoice that gives them, and matches them to the certificates of analysis and the samples
-  // (MOH Resolution 340/2025, Arts. 3, 4)
+  // (Federal Law No. 61-FZ: each batch on its maker's quality certificate)
   const medical = (hs: string) => !!hs && (lineOf(hs)?.agencies ?? []).includes(29);
   const batched = (hs: string) => food(hs) || medical(hs);
   const total = lines.reduce((n, l) => n + (l.value || 0), 0);
@@ -260,7 +260,7 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
       </div>
       <ol className="space-y-3">
         {lines.map((l, i) => {
-          // the line's goods as the file has them (picked from Kuwait's tariff): its code isn't asked again, only shown
+          // the line's goods as the file has them (picked from the ТН ВЭД): its code isn't asked again, only shown
           // where the document prints a different one; and origin where a document states it (not a packing list)
           // (the file's code the line takes, as the server lays it: engine.ts fileCodeAt)
           const fc = fileCodeAt(fileCodes, codes, i, l.hs), code = fc || l.hs;
@@ -288,7 +288,7 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
               {/* a code that differs from the file's: the sender sees what the file declares before signing */}
               {fc && askCode && l.hs.length >= 6 && <p className="mt-1.5 text-[12px] text-muted">{(() => { const f = lineOf(fc), n = f ? lineName(f) : undefined;
                 return say(fileDeclaresWords(fc, n)); })()}</p>}
-              {!fc && l.hs.length >= 6 && <p className="mt-1.5 text-[12px] text-muted">{kw ? L(lineName(kw)) : isTariffCode(l.hs) && tariffReady() ? say(ENTRY_UI.notALineOfKuwait) : say(ENTRY_UI.kuwaitSTariffUses12)}</p>}
+              {!fc && l.hs.length >= 6 && <p className="mt-1.5 text-[12px] text-muted">{kw ? L(lineName(kw)) : isTariffCode(l.hs) && tariffReady() ? say(ENTRY_UI.notALineOfTnved) : say(ENTRY_UI.tnvedUses10Digits)}</p>}
               {kind === "invoice" && <div className="mt-3 grid gap-3 sm:grid-cols-4">
                 {numIn(i, "qty", say(ENTRY_UI.quantity))}
                 <div><label htmlFor={`l${i}-unit`} className={label}>{say(ENTRY_UI.unit)}</label><input id={`l${i}-unit`} value={l.unit} onChange={(e) => put(i, { unit: e.target.value })} className={cx(field, "ltr", mark(`lines.${i}.unit`))} /><Check k={`lines.${i}.unit`} /></div>

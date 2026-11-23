@@ -17,9 +17,9 @@ import { HttpsProxyAgent } from "https-proxy-agent";
 // b border crossing), other names it goes by, and its region. index.json lists the countries, the issue and when it was
 // read. The picker groups a country's places by region, the border crossings first by road (the owner, 6 November).
 //
-// Two short tables add what UN/LOCODE leaves out and the trade relies on: the road border crossings on Kuwait's trade
+// Two short tables add what UN/LOCODE leaves out and the trade relies on: the road border crossings on Russia's trade
 // routes that it lists as plain road terminals, and the spellings documents and people use for places it spells
-// otherwise (Erbil for Irbil, Basrah for Basra). Each entry is a place UN/LOCODE has, by its code.
+// otherwise (Erenhot for Erlianhaote, Khorgos for Horgos). Each entry is a place UN/LOCODE has, by its code.
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(here, "../../web/public/data/locode");
@@ -28,20 +28,20 @@ const SUBS = "https://raw.githubusercontent.com/datasets/un-locode/main/data/sub
 
 /** Road border crossings UN/LOCODE lists without its border-crossing function (B). */
 const BORDER = new Set([
-  "KWABD", // Al 'Abdaliyah (Abdali), Kuwait to Iraq
-  "IQSAF", // Safwan, Iraq to Kuwait
-  "IQZAO", // Zakho (Ibrahim Khalil), Iraq to Turkey
-  "AEGTT", // Al Ghuwaifat, the UAE to Saudi Arabia (Batha)
-  "AEHAT", // Hatta, the UAE to Oman
-  "QAABS", // Abu Samra, Qatar to Saudi Arabia (Salwa)
-  "SAHAD", // Al Hadithah, Saudi Arabia to Jordan
+  "CNMLX", // Manzhouli, China to Russia (Zabaikalsk)
+  "CNSFH", // Suifenhe, China to Russia (Pogranichny)
+  "CNDON", // Dongning, China to Russia (Poltavka)
+  "CNHCG", // Hunchun, China to Russia (Kraskino)
+  "CNERC", // Erlianhaote (Erenhot), China to Mongolia (Zamyn-Üüd), on the road through Mongolia
+  "CNHRS", // Horgos, China to Kazakhstan
+  "KZHOR", // Horgos, Kazakhstan to China
+  "MNALT", // Altanbulag, Mongolia to Russia (Kyakhta)
+  "MNZUU", // Zamyn-Üüd, Mongolia to China (Erenhot)
+  "BYBQT", // Brest, Belarus to Poland
 ]);
 /** Spellings in common use for places UN/LOCODE spells otherwise, found by them too. */
 const SPELLINGS: Record<string, string[]> = {
-  IQIRB: ["Erbil", "Arbil", "Hawler"], IQBSR: ["Basrah"], IQUQR: ["Umm Qasr"],
-  KWABD: ["Abdali"],
-  SAMAK: ["Mecca"], SAMED: ["Medina"], SABUR: ["Buraidah"], SABRU: ["Buraidah"], SAHBT: ["Hafr Al Batin"], SAKMX: ["Khamis Mushait"],
-  AEFJR: ["Fujairah"],
+  CNERC: ["Erenhot", "Erlian"], CNHRS: ["Khorgos"], KZHOR: ["Khorgos"], KZPPK: ["Petropavl"], MNZUU: ["Zamiin-Uud"],
 };
 const agent = process.env.HTTPS_PROXY ? new HttpsProxyAgent(process.env.HTTPS_PROXY) : undefined;
 

@@ -1,4 +1,4 @@
-// The core's spec (docs/build/MVP-PLAN.md Step 2): what an import into Kuwait asks of the trade, the broker and
+// The core's spec (docs/build/MVP-PLAN.md Step 2): what an import into Russia asks of the trade, the broker and
 // customs, written from the law and practice in docs/build/TRADE-FLOWS.md (the spine S1–S21, the Incoterms table §3,
 // the transport documents §5, the routing matrix §7, what never goes to customs §8) and the laws they cite, apart from
 // the app's code. The tests (core-spec.test.ts) compare the app with it; a difference means the app or the card is
@@ -45,7 +45,7 @@ export function needed(x: Shape): Needed[] {
   const out: Needed[] = [
     // customs declares from the commercial invoice; the original is attached (CCL Art. 27(1)); export clearance at origin
     // needs it before the goods leave (Incoterms A7)
-    { doc: "commercial invoice", from: "supplier", when: "before_shipping", cite: [r("gcc-ccl", "27"), r("icc-incoterms-2020", "A7")] },
+    { doc: "commercial invoice", from: "supplier", when: "before_shipping", cite: [r("eaeu-customs-code", "108"), r("icc-incoterms-2020", "A7")] },
     // (no packing list as the file opens: the commercial invoice decides it, asked once the invoice doesn't give each
     // line's packages and weights and the shipping marks, Customs Instruction 43/2024; the owner, 31 October. Food keeps
     // it from the start, for its batches and expiry, as the goods' card says)
@@ -54,7 +54,7 @@ export function needed(x: Shape): Needed[] {
     // the origin
     ...(x.origin === "preference" ? [{ doc: "certificate of origin", from: "supplier" as From, when: "before_shipping" as When, cite: [r("eaeu-treaty", "36"), r("eec-60-2018", "A1-24", "A1-65")] }] : []),
     // the broker's appointment by the importer: the broker clears on it (CCL Art. 110)
-    { doc: "broker's appointment", from: "importer", when: "before_declaration", cite: [r("gcc-ccl", "110")] },
+    { doc: "broker's appointment", from: "importer", when: "before_declaration", cite: [r("eaeu-customs-code", "405")] },
     // the proforma, before any payment: the importer's bank takes it with the credit application or the transfer (S3)
     { doc: "proforma invoice", from: "supplier", when: "before_shipping", cite: [r("icc-ucp600", "4")] },
   ];
@@ -62,7 +62,7 @@ export function needed(x: Shape): Needed[] {
   // the party that books the carriage (Incoterms A4/B4), the supplier under C and D terms until it names its forwarder or
   // line, the buyer's forwarder under E and F terms
   const transport = x.mode === "air" ? "air waybill" : x.mode === "land" ? "road consignment note" : x.bill === "swb" ? "sea waybill" : x.bill === "ebl" ? "electronic bill of lading" : "bill of lading";
-  out.push({ doc: transport, from: BUYER_CARRIES.includes(x.incoterm) ? "carrier" : "supplier", when: "at_shipment", cite: [r("icc-incoterms-2020", "A4", "B4"), ...(x.mode === "sea" ? [r("kw-dl-28-1980", "176", "177", "178")] : [r("gcc-ccl", "36")])] });
+  out.push({ doc: transport, from: BUYER_CARRIES.includes(x.incoterm) ? "carrier" : "supplier", when: "at_shipment", cite: [r("icc-incoterms-2020", "A4", "B4"), ...(x.mode === "sea" ? [r("ru-ktm", "142", "143", "144")] : [r("eaeu-customs-code", "89")])] });
   // the delivery order, issued by the carrier's agent once the goods arrive, against the bill of lading, and collected by
   // the importer's side to take the goods from the terminal once customs releases them: by sea and air; by road the
   // carrier presents the goods at the border (S13, §5). The declaration doesn't wait for it (ТК ЕАЭС ст. 104, 114)
@@ -87,15 +87,15 @@ export function needed(x: Shape): Needed[] {
  * declares without them; the proforma is neither a declaration document nor the broker's.
  */
 export const SEES: Record<string, { broker: boolean; customs: boolean; cite: Ref[] }> = {
-  "commercial invoice": { broker: true, customs: true, cite: [r("gcc-ccl", "27")] },
-  "packing list": { broker: true, customs: true, cite: [r("gcc-ccl", "48")] },
-  "certificate of origin": { broker: true, customs: true, cite: [r("gcc-ccl", "48")] },
-  "bill of lading": { broker: true, customs: true, cite: [r("gcc-ccl", "48")] },
-  "sea waybill": { broker: true, customs: true, cite: [r("gcc-ccl", "48")] },
-  "air waybill": { broker: true, customs: true, cite: [r("gcc-ccl", "48")] },
-  "road consignment note": { broker: true, customs: true, cite: [r("gcc-ccl", "36")] },
-  "delivery order": { broker: true, customs: true, cite: [r("gcc-ccl", "111")] },
-  "broker's appointment": { broker: true, customs: true, cite: [r("gcc-ccl", "110")] },
+  "commercial invoice": { broker: true, customs: true, cite: [r("eaeu-customs-code", "108")] },
+  "packing list": { broker: true, customs: true, cite: [r("eaeu-customs-code", "108")] },
+  "certificate of origin": { broker: true, customs: true, cite: [r("eaeu-customs-code", "108")] },
+  "bill of lading": { broker: true, customs: true, cite: [r("eaeu-customs-code", "108")] },
+  "sea waybill": { broker: true, customs: true, cite: [r("eaeu-customs-code", "108")] },
+  "air waybill": { broker: true, customs: true, cite: [r("eaeu-customs-code", "108")] },
+  "road consignment note": { broker: true, customs: true, cite: [r("eaeu-customs-code", "89")] },
+  "delivery order": { broker: true, customs: true, cite: [r("eaeu-customs-code", "108")] },
+  "broker's appointment": { broker: true, customs: true, cite: [r("eaeu-customs-code", "405")] },
   // the freight enters the customs value
   "freight invoice": { broker: true, customs: true, cite: [r("icc-incoterms-2020", "B4")] },
   // under CIF and CIP the insured value is in the invoice's price, from which the broker declares; whether customs asks

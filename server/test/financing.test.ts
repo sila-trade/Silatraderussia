@@ -69,8 +69,8 @@ describe("financing by the importer's bank", () => {
     expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan against a trust receipt · declined by Severny Kapital Bank");
     // the credit Qibla issued binds it (UCP 600 Art. 7(b)): no other bank is offered, and naming one says why
     expect(anotherBankFor(st, file(), imp)).toBeUndefined();
-    st.orgs.burgan = { ...st.orgs.qibla, id: "burgan", email: "tf@burgan.com", name: { en: "Burgan Bank K.S.C.", ar: "بنك برقان" }, short: { en: "Burgan Bank", ar: "بنك برقان" } };
-    expect(code(() => COMMANDS.nameBank(st, imp, FILE, "burgan"))).toBe("credit_issued");
+    st.orgs.volgacredit = { ...st.orgs.qibla, id: "volgacredit", email: "tf@volgacredit.com", name: { en: "Volga Credit Bank", ar: "بنك فولغا للائتمان" }, short: { en: "Volga Credit Bank", ar: "بنك فولغا للائتمان" } };
+    expect(code(() => COMMANDS.nameBank(st, imp, FILE, "volgacredit"))).toBe("credit_issued");
     // before the credit is issued, with the request still out with Qibla: asked afresh of another bank, the first withdrawn
     const lc = itemOf("LC"); file().docs = file().docs.filter((id) => id !== lc.doc); delete lc.doc; lc.state = "to_submit";
     expect(anotherBankFor(st, file(), imp)).toBe("ask");

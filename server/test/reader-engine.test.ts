@@ -104,7 +104,7 @@ describe("Arabic as trade documents label it", () => {
     expect(r.incoterm!.confidence).toBeLessThan(0.9);
   });
   it("a permit's number under its plain label, a consignment note's under its own", () => {
-    expect(readRows("certificate", page([[40, 40, "الرقم"], [55, 40, "PAAF-IP-26-20417"]])).number?.value).toBe("PAAF-IP-26-20417");
+    expect(readRows("certificate", page([[40, 40, "الرقم"], [55, 40, "RSN-IP-26-20417"]])).number?.value).toBe("RSN-IP-26-20417");
     expect(readRows("transport", page([[40, 40, "رقم السند"], [55, 40, "QTC-CMR-26-01934"]])).number?.value).toBe("QTC-CMR-26-01934");
   });
   it("an invoice's total row going on to the packages and weights: the amount, not the last weight", () => {

@@ -173,7 +173,7 @@ describe("what is set aside in the MVP answers no one (docs/build/MVP-PLAN.md §
     for (const a of desks) {
       refused("setBackstop", a, [5]);
       for (const id of files()) {
-        for (const [name, args] of [["viewAgencyFile", [id]], ["markAgencyChecked", [id]], ["planAgency", [id, "inspection", { on: AT, place: { en: "Shuwaikh", ar: "الشويخ" } }]],
+        for (const [name, args] of [["viewAgencyFile", [id]], ["markAgencyChecked", [id]], ["planAgency", [id, "inspection", { on: AT, place: { en: "Saint Petersburg", ar: "سانت بطرسبرغ" } }]],
           ["recordOutcome", [id, "released", "REL-1"]], ["askQuestion", [id, { en: "Which lab?", ar: "أي مختبر؟" }]], ["askDocuments", [id, [{ type: "COO", text: { en: "Unsigned", ar: "غير موقّعة" } }]]]] as const)
           refused(name, a, [...args]);
       }
@@ -188,7 +188,7 @@ describe("what is set aside in the MVP answers no one (docs/build/MVP-PLAN.md §
   });
 
   it("Sila's staff put no agency on Sila", () => {
-    refused("addOrg", { org: "sila", person: "p-mariam" }, [{ kind: "agency", body: "pafn", email: "desk@pafn.example" }]);
+    refused("addOrg", { org: "sila", person: "p-mariam" }, [{ kind: "agency", body: "rsn", email: "desk@rsn.example" }]);
   });
 });
 

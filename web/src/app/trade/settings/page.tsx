@@ -28,7 +28,7 @@ export default function Settings() {
       case "il": return <PaperDetail key="il" me={me} type="IL" value={o.ids.importLicence && <span className="ltr">{o.ids.importLicence}</span>} />;
       case "customs": return <CustomsCodeLine key="customs" me={me} />;
       case "industry": return <IndustryLine key="industry" me={me} />;
-      case "kcci": return <PaperDetail key="kcci" me={me} type="CHAMBERCERT" value={<span className="ltr">{o.ids.chamber}</span>} />;
+      case "chamber": return <PaperDetail key="chamber" me={me} type="CHAMBERCERT" value={<span className="ltr">{o.ids.chamber}</span>} />;
       case "contact": return <ContactLine key="contact" me={me} />;
       default: return r.value && L(r.value);
     }

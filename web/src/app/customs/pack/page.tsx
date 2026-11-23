@@ -44,8 +44,8 @@ const SIDE = new Set(["the key facts", "other documents", "the access log"]);
 
 /**
  * A shared file, for customs, one question per tab: what to do with it and what to look at (review), the documents,
- * the goods and their value against Kuwait's tariff, the checks, the questions to the broker, and its history.
- * Read-only: the decision stays in MicroClear.
+ * the goods and their value against the ТН ВЭД, the checks, the questions to the broker, and its history.
+ * Read-only: the decision stays in the customs system.
  */
 function Inner() {
   const id = useSearchParams().get("id") ?? "";
@@ -143,7 +143,7 @@ function Inner() {
 /**
  * Where the file stands for customs, and the one thing to do: before arrival, the pre-arrival review; then the
  * declaration as the broker's office prepared, approved and filed it, with what the licensed broker approved it past.
- * What customs decides after the filing (an examination, the release) is decided in MicroClear, and the agencies'
+ * What customs decides after the filing (an examination, the release) is decided in the customs system, and the agencies'
  * decisions in their own systems; an officer or the broker may record it on the file (docs/adr/0028).
  */
 function StandsCard({ s, me, block }: { s: Shipment; me: Me; block?: PageBlock }) {

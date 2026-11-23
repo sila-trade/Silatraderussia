@@ -29,7 +29,7 @@ export function useT() {
   // (each the same function while the language stays, so a screen's effect that uses one, or a helper made from one,
   // runs once and not on every render: the account page asked the server for its lists dozens of times a second)
   const t = useCallback((k: DictKey) => inLangOf(DICT[k], lang), [lang]);
-  // a body named by its initials alone (an agency's short name, "PAFN") reads in full, its initials after (spell.ts)
+  // a body named by its initials alone (an agency's short name, "Rospotrebnadzor") reads in full, its initials after (spell.ts)
   // a name ending in a full stop ("Trading Est.") at the end of a sentence built elsewhere doesn't get a second one
   // in Arabic, a Latin company name keeps its full stop at its end (isolateNames)
   // (Russian: the text's own, else its English while it has none)

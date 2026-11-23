@@ -142,13 +142,13 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
   const admin = new Browser(); admin.ip = "10.9.9.9"; admin.enrol = true;
   const signedIn = await admin.login("admin", STAFF_PW);
   if (!signedIn.ok) throw new Error(`the reviewer can't sign in: ${signedIn.error}`);
-  // the shipping agent at Shuwaikh the suppliers name on their bills
-  const agent = (await cmd(admin, "addOrg", [{ kind: "carrier", name: { en: "Stress Marine Agencies", ar: "وكالة الإجهاد البحرية" }, email: `agency@sma${RUN}.example`, country: "KW", city: "Kuwait City", modes: ["sea"] }])).result as string | undefined;
+  // the shipping agent at Saint Petersburg the suppliers name on their bills
+  const agent = (await cmd(admin, "addOrg", [{ kind: "carrier", name: { en: "Stress Marine Agencies", ar: "وكالة الإجهاد البحرية" }, email: `agency@sma${RUN}.example`, country: "RU", city: "Saint Petersburg", modes: ["sea"] }])).result as string | undefined;
 
   // ---------------------------------------------------------------- 1. every company registers in the same moment
   await phase("register", companies, async (c) => {
     const r = await c.b.call("POST", "/api/auth/register", {
-      kind: c.kind, company: { name: c.name, cr: c.cr, city: "Kuwait City", email: c.email, licence: c.kind === "broker" ? `CB-${RUN}-${c.i}` : `IL-${RUN}-${c.i}`, ...(c.kind === "trading" ? { customsCode: `${RUN}${c.i}`.slice(0, 20) } : {}) },
+      kind: c.kind, company: { name: c.name, cr: c.cr, city: "Moscow", email: c.email, licence: c.kind === "broker" ? `CB-${RUN}-${c.i}` : `IL-${RUN}-${c.i}`, ...(c.kind === "trading" ? { customsCode: `${RUN}${c.i}`.slice(0, 20) } : {}) },
       person: { name: c.person, role: "Owner", email: c.personEmail }, password: PW, lang: c.i % 3 ? "en" : "ar",
     });
     if (r.statusCode !== 201) fail(`${c.name} registers → ${r.statusCode} ${r.body.slice(0, 200)}`);
@@ -158,7 +158,7 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
   const dbl = `owner@dbl${RUN}.example`;
   const twice = await Promise.all([dbl, dbl.toUpperCase()].map((email, n) => {
     const b = new Browser(); b.ip = `10.250.0.${n + 1}`;
-    return b.call("POST", "/api/auth/register", { kind: "trading", company: { name: `Stress Double ${RUN}`, cr: `CR-${RUN}-D`, city: "Kuwait City", email: `info@dbl${RUN}.example`, licence: `IL-${RUN}-D`, customsCode: `${RUN}D` },
+    return b.call("POST", "/api/auth/register", { kind: "trading", company: { name: `Stress Double ${RUN}`, cr: `CR-${RUN}-D`, city: "Moscow", email: `info@dbl${RUN}.example`, licence: `IL-${RUN}-D`, customsCode: `${RUN}D` },
       person: { name: "Owner Double", role: "Owner", email }, password: PW, lang: "en" });
   }));
   if (!twice.some((r) => r.statusCode === 201) || twice.some((r) => r.statusCode >= 500)) fail(`a registration sent twice at once → ${twice.map((r) => `${r.statusCode} ${r.body.slice(0, 120)}`).join(" | ")}`);
@@ -193,8 +193,8 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
     if (!c.org) return fail(`${c.name}: no company in its own state`);
     for (const type of papersFor(st.orgs[c.org])) {
       const number = `${type}-${RUN}-${c.i}`;
-      const f = await upload(c.b, await pdf([type === "CR" ? "Ministry of Commerce and Industry" : "Kuwait Chamber of Commerce and Industry", c.name, `No. ${number}`, "Valid until 2027-06-30"]), `${type}.pdf`);
-      if (f) await cmd(c.b, "addPaper", [type, f, { number, issuingBody: type === "CR" || type === "IL" ? "Ministry of Commerce and Industry" : "Kuwait Chamber of Commerce and Industry", validUntil: "2027-06-30T00:00:00.000Z" }, {}]);
+      const f = await upload(c.b, await pdf([type === "CR" ? "Federal Tax Service" : "Chamber of Commerce and Industry of the Russian Federation", c.name, `No. ${number}`, "Valid until 2027-06-30"]), `${type}.pdf`);
+      if (f) await cmd(c.b, "addPaper", [type, f, { number, issuingBody: type === "CR" ? "Federal Tax Service" : type === "IL" ? "Ministry of Industry and Trade of the Russian Federation" : "Chamber of Commerce and Industry of the Russian Federation", validUntil: "2027-06-30T00:00:00.000Z" }, {}]);
     }
   });
   // ---------------------------------------------------------------- 4. Sila's reviewer verifies each, every paper checked by hand
@@ -217,7 +217,7 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
     const shared = c.i < 10, supplierEmail = shared ? SHARED : `export@sup${RUN}${c.i}.example`;
     const supplier = (await cmd(c.b, "inviteOrg", [shared ? `Stress Shared Supplier ${RUN}` : `Stress Supplier ${RUN}-${c.i}`, "CN", supplierEmail, "exporter"])).result as string;
     const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
-    const file = (await cmd(c.b, "createShipment", [{ mode: "sea", country: "CN", locode: "CNNGB", post: "shuwaikh", etd: day(3), eta: day(25), exporter: supplier, broker: broker.org, currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], share: true, payment: "open", billKind: "paper" }])).result as string;
+    const file = (await cmd(c.b, "createShipment", [{ mode: "sea", country: "CN", locode: "CNNGB", post: "spb", etd: day(3), eta: day(25), exporter: supplier, broker: broker.org, currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["940330100000"], share: true, payment: "open", billKind: "paper" }])).result as string;
     if (!file) return;
     files.set(c.org!, { file, supplier, supplierEmail, broker });
     // the brokerage takes the file from its requests: it is on its desk
@@ -238,15 +238,15 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
       if (f) await cmd(s, "submitDocument", [file, it.key, f, "link", extra, entered]);
     };
     const date = new Date().toISOString().slice(0, 10) + "T00:00:00.000Z";
-    await send("PROFORMA", { number: `PI-${RUN}-${c.i}`, date, currency: "USD", incoterm: "CFR Shuwaikh", lines, total: 1000, payBank: "Bank of Ningbo", payBic: "BKNBCN2N" });
+    await send("PROFORMA", { number: `PI-${RUN}-${c.i}`, date, currency: "USD", incoterm: "CFR Saint Petersburg", lines, total: 1000, payBank: "Bank of Ningbo", payBic: "BKNBCN2N" });
     // its shipping documents, sent together on the same file, while the importer moves the dates
     await Promise.all([
-      send("INV", { number: `INV-${RUN}-${c.i}`, date, currency: "USD", incoterm: "CFR Shuwaikh", lines, total: 1000 }),
+      send("INV", { number: `INV-${RUN}-${c.i}`, date, currency: "USD", incoterm: "CFR Saint Petersburg", lines, total: 1000 }),
       send("PL", { number: `PL-${RUN}-${c.i}`, date, lines, packages: 10, grossKg: 1000 }),
       send("COO", { number: `COO-${RUN}-${c.i}`, date, issuedIn: "CN", form: "general", lines: lines.map((l) => ({ ...l })) }),
       cmd(c.b, "updateDates", [file, day(2), day(24)]),
     ]);
-    await send("BL", { number: `BL${RUN}${c.i}`, date, consignee: c.org, packages: 10, grossKg: 1000, vessel: "STRESS STAR", voyage: "001W", pol: "Ningbo", pod: "Shuwaikh", polCode: "CNNGB", podCode: "KWSWK" },
+    await send("BL", { number: `BL${RUN}${c.i}`, date, consignee: c.org, packages: 10, grossKg: 1000, vessel: "STRESS STAR", voyage: "001W", pol: "Ningbo", pod: "Saint Petersburg", polCode: "CNNGB", podCode: "RULED" },
       { dates: { etd: day(2), eta: day(24) }, ...(agent ? { agent } : {}) });
     // the importer sends what came in to its broker and customs; the broker prepares the declaration
     const docs = await until(async () => { const st = await stateOf(c.b); const sh = st.shipments.find((x) => x.id === file); return sh && ["INV", "PL", "COO", "BL"].every((t) => sh.checklist.some((i) => i.type === t && i.doc)) ? sh : undefined; });
@@ -339,7 +339,7 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
   const doubled = mail.filter((m) => !!m.to && m.n > 1 && m.template !== "signCode" && m.template !== "code" && m.to !== dbl);
   if (doubled.length) fail(`${doubled.length} e-mails sent more than once to the same address: ${doubled.slice(0, 5).map((m) => `${m.to} "${m.subject ?? m.template}" ×${m.n}`).join("; ")}`);
   const known = new Set([...companies.flatMap((c) => [c.personEmail, c.email, `ops@${c.domain}`]), ...[...files.values()].map((f) => f.supplierEmail), "reviewer@sila.example", `agency@sma${RUN}.example`, dbl, `info@dbl${RUN}.example`].map((x) => x.toLowerCase()));
-  const strangersMailed = mail.filter((m) => m.to && !known.has(m.to) && !/@(customs|pafn|pai)\b/.test(m.to));
+  const strangersMailed = mail.filter((m) => m.to && !known.has(m.to) && !/@(customs|rsn|rpn)\b/.test(m.to));
   if (strangersMailed.length) fail(`e-mail to addresses nobody in the run has: ${[...new Set(strangersMailed.map((m) => m.to))].slice(0, 5).join(", ")}`);
   const failedMail = mail.reduce((x, m) => x + m.failed, 0);
   if (failedMail) fail(`${failedMail} e-mails failed or unconfirmed`);

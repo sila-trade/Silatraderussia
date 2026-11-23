@@ -74,7 +74,7 @@ describe("a desk read by its posts", () => {
   it("counts each post's open files as customs' desk and each agency's desk count them", async () => {
     const counts = (await postCounts(pool, officer("p-fahad", "spb")))!;
     for (const p of Object.keys(POSTS)) expect(counts[p] ?? 0, `customs at ${p}`).toBe(sharedAt(every, p).filter(isOpenForCustoms).length);
-    for (const [org, person] of [["pafn", "p-dana"], ["pai", "p-sara"]]) {
+    for (const [org, person] of [["rsn", "p-dana"], ["rpn", "p-sara"]]) {
       const v: Viewer = { kind: "seat", ws: "agency", org, person };
       const st = await projection(pool, v), o = st.orgs[org];
       const n = (await postCounts(pool, v))!;

@@ -18,4 +18,4 @@ export function passwordProblem(pw: string, email?: string): string | null {
   if (COMMON.has(pw.toLowerCase())) return "not a common password";
   return null;
 }
-const COMMON = new Set(["password1234", "123456789012", "qwertyuiop12", "letmein12345", "iloveyou1234", "kuwait123456", "password123!", "welcome12345", "admin1234567"]);
+const COMMON = new Set(["password1234", "123456789012", "qwertyuiop12", "letmein12345", "iloveyou1234", "russia123456", "password123!", "welcome12345", "admin1234567"]);

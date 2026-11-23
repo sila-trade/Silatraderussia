@@ -50,7 +50,7 @@ export const WIZARD_UI = {
   giveTheBrokerageSE: b("Give the brokerage's e-mail.", "اذكروا البريد الإلكتروني لمكتب التخليص.", "Укажите адрес электронной почты таможенного представителя."),
   goodToAddNotRequired: b("Good to add, not required.", "يُستحسن إضافته، وليس مطلوباً.", "Желательно, но не обязательно."),
   // (the law's fact alone: the duty is the tariff's and the origin's to set, tariff.ts dutyLine; Egyptian goods out of a
-  // free zone read "Kuwait charges the duty" while the file asked their GAFTA certificate, manual run 2, 15 November)
+  // free zone read "Russia charges the duty" while the file asked their GAFTA certificate, manual run 2, 15 November)
   goodsMadeIn: b("Goods made in", "بلد منشأ البضاعة", "Страна производства"),
   grainCementSteelACharter: b("Grain, cement, steel: a charter party bill of lading, and no containers.", "حبوب أو إسمنت أو حديد: سند شحن بموجب مشارطة إيجار، ولا حاويات.", "Зерно, цемент, сталь: коносамент на условиях чартер-партии и без контейнеров."),
   hide: b("Hide", "إخفاء", "Скрыть"),
@@ -73,12 +73,12 @@ export const WIZARD_UI = {
   notFinanced: b("Not financed", "دون تمويل", "Без финансирования"),
   notOnSilaYet: b(" · not on Sila yet", " · غير مسجّل في صلة بعد", " · еще нет в Sila"),
   onYourEarlierShipments: b(" · on your earlier shipments", " · في شحناتكم السابقة", " · по вашим прежним поставкам"),
-  oneBillFromOriginBy: b("One bill from origin: by sea to a GCC port, then on by truck. Usually a FIATA FBL.", "سند شحن واحد من بلد المنشأ: بحراً إلى ميناء خليجي ثم بالشاحنة. وغالباً سند شحن فياتا FBL.", "Один коносамент от пункта отправления: морем до порта, далее автомобилем. Обычно FIATA FBL."),
+  oneBillFromOriginBy: b("One bill from origin: by sea to a port abroad, then on by truck. Usually a FIATA FBL.", "سند شحن واحد من بلد المنشأ: بحراً إلى ميناء خليجي ثم بالشاحنة. وغالباً سند شحن فياتا FBL.", "Один коносамент от пункта отправления: морем до порта, далее автомобилем. Обычно FIATA FBL."),
   openTheFileAndAsk: b("Open the file and ask your supplier", "افتحوا الملف واطلبوا من مورّدكم", "Открыть досье и запросить поставщика"),
   openingTheFile: b("Opening the file…", "يُفتح الملف…", "Открытие досье…"),
   orAnotherPartyArrangesIt: b("Or another party arranges it", "أو يرتّبه طرف آخر", "Или это организует другая сторона"),
   originalsByCourier: b("Originals by courier", "الأصول بالبريد السريع", "Оригиналы курьером"),
-  pickTheGoodsInKuwait: b("Pick the goods in Kuwait's customs tariff: search, or browse it by category. The approvals and documents they need follow from the lines.", "اختاروا البضاعة في التعرفة الجمركية الكويتية بالبحث أو بالتصفح حسب الفئة، وتتبع البنودَ الموافقاتُ والمستندات التي تحتاجها.", "Выберите товары в ТН ВЭД ЕАЭС: поиском или по разделам. Разрешения и документы следуют из кодов."),
+  pickTheGoodsInTnved: b("Pick the goods in the ТН ВЭД ЕАЭС: search, or browse it by category. The approvals and documents they need follow from the lines.", "اختاروا البضاعة في تعرفة الاتحاد الاقتصادي الأوراسي بالبحث أو بالتصفح حسب الفئة، وتتبع البنودَ الموافقاتُ والمستندات التي تحتاجها.", "Выберите товары в ТН ВЭД ЕАЭС: поиском или по разделам. Разрешения и документы следуют из кодов."),
   registeredYouSignItsAppointment: b("Registered: you sign its appointment as you open the file. The shipment goes to it once it accepts", "سجّل في صلة: توقّعون تفويضه عند فتح الملف، ويصله عند قبوله", "Зарегистрирован: вы подписываете его назначение при открытии досье. Поставка перейдет к нему после принятия"),
   samplesOrGoodsReplacedFree: b("Samples, or goods replaced free of charge: you pay nothing. The supplier's proforma invoice states their value for customs.", "عيّنات، أو بضاعة تُستبدل مجاناً: لا تدفعون شيئاً، وتذكر فاتورة المورد المبدئية قيمتها للجمارك.", "Образцы или товары, заменяемые бесплатно: вы ничего не платите. Стоимость для таможни указывается в проформе-инвойсе поставщика."),
   sendThemOnAutomatically: b("Send them on automatically", "أرسلوها تلقائياً", "Пересылать автоматически"),

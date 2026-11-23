@@ -9,24 +9,27 @@ and approvals, what each agency inspects and tests, what it bars. Nothing on the
 | `trigger.ts` | What brings a requirement in, and the one evaluator every screen and rule uses |
 | `lists.ts` | The tariff codes the triggers read, each list with the text that sets it |
 | `checklist.ts` | The checklist's goods rules, built from the requirements that ask a party for a document |
-| `tests.ts` | What PAFN and PAI test each kind of goods for; every other agency's tests are requirements of kind `sampling` |
+| `tests.ts` | What Rosselkhoznadzor tests each kind of goods for; every other body's tests are requirements of kind `sampling` |
 | `words.ts` | A trigger in words, for the law page and the admin's rules page |
 | `index.ts` | The questions the screens ask: what a file's goods bring in at an agency, which documents an agency reads |
 | `impact.ts` | What a government text touches, by fixed rules: the codes, goods and countries it names, and the requirements and open files under them |
 
 ## How a requirement fires
 
-Kuwait's tariff names, on every 12-digit line, the agencies whose approval the line needs. Each agency's own law says
-what it asks and of which goods. A requirement fires on the lines the tariff names its body on, within the goods its
-law covers, and on what the file says of the goods' origin and the mode. Conditions joined by `all` hold on the same
+Each line of ТН ВЭД ЕАЭС (10 digits) carries the bodies whose lists name its goods (Rosselkhoznadzor,
+Rospotrebnadzor, the conformity bodies under the technical regulations, Roszdravnadzor and the rest; `law-ru.ts`
+numbers them), its prohibition marks and its conformity mark. Each body's own acts say what it asks and of which
+goods. A requirement fires on the lines whose goods come under its body, within the goods its acts cover, and on what
+the file says of the goods' origin and the mode. Conditions joined by `all` hold on the same
 line. Until the codes are known, the type of goods the importer chose stands in.
 
-Besides the tariff's marks and codes (`kgac`, `hs`, `prohibited`, `decree`), a trigger reads the origin group (`origin`:
-GCC, Arab, other), the country of origin (`country`, ISO codes), the mode, a first import, and the Kuwait day the goods
-arrive (`from`: an instrument in force from that day). A prohibition with `maxAge` (MOCI Resolution 59/2010 on
-vehicles) is decided on the invoice's year of manufacture for each line; any other prohibition that reads the goods
-stands on the file as a condition with its instrument, since it turns on what the file can't show (the species, the
-treatment, who imports). A prohibition on a country (the boycott law) fails the origin check.
+Besides the line's bodies, marks and codes (`agency`, `hs`, `prohibited`, `decree`), a trigger reads the origin group
+the EAEU's tariff preferences use (`origin`: a developing country, a least developed one, any other), whether the list
+of preferential goods covers the line (`preference`, Решение Совета ЕЭК № 8), the country of origin (`country`, ISO
+codes), the mode, a first import, and the Moscow day the goods arrive (`from`: an instrument in force from that day).
+A prohibition that reads the goods stands on the file as a condition with its instrument, since it turns on what the
+file can't show (the species, the treatment, who imports). A measure on named countries (Russia's special economic
+measures, Federal Law No. 281-FZ) fails the origin check.
 
 A ban a body puts in a circular (poultry from a country with avian influenza) is not a requirement: Sila's reviewer
 records it with the body's reference (`publishBan`), it shows on every open file with those goods from there, and goes

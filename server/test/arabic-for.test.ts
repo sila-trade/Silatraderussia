@@ -6,7 +6,7 @@ describe("Arabic 'for' before a noun", () => {
   it("drops the article's alif, joins an Arabic word, and keeps a Latin name apart", () => {
     expect(arFor("الاعتماد المستندي")).toBe("للاعتماد المستندي");
     expect(arFor("التحصيل المستندي")).toBe("للتحصيل المستندي");
-    expect(arFor("ميناء الشويخ")).toBe("لميناء الشويخ");
+    expect(arFor("ميناء سانت بطرسبرغ")).toBe("لميناء سانت بطرسبرغ");
     expect(arFor("Warba Bank")).toBe("لـWarba Bank");
   });
 });
@@ -30,7 +30,7 @@ describe("Latin company names in Arabic text", () => {
     expect(isolateNames("كيف تدفعون إلى Ningbo Everbright Lighting Co., Ltd.؟")).toBe("كيف تدفعون إلى \u2068Ningbo Everbright Lighting Co., Ltd.\u2069؟");
     expect(isolateNames("بدأتموها: Ningbo Everbright Lighting Co., Ltd.؛ مصابيح")).toBe("بدأتموها: \u2068Ningbo Everbright Lighting Co., Ltd.\u2069؛ مصابيح");
     // (a closing bracket the same: it is the run's own)
-    expect(isolateNames("كيف تدفعون إلى Gulf Foods (Kuwait)؟")).toBe("كيف تدفعون إلى \u2068Gulf Foods (Kuwait)\u2069؟");
+    expect(isolateNames("كيف تدفعون إلى Gulf Foods (Russia)؟")).toBe("كيف تدفعون إلى \u2068Gulf Foods (Russia)\u2069؟");
     // a sentence's own stop after a Latin word, then Arabic text, is not a name's
     expect(isolateNames("أرسل CFR. ثم")).toBe("أرسل CFR. ثم");
     setLatinNames([]);
@@ -44,23 +44,23 @@ describe("a name mid-sentence", () => {
     expect(lowerFirst("Safety data sheet (SDS)")).toBe("safety data sheet (SDS)");
     expect(lowerFirst("Commercial invoice")).toBe("commercial invoice");
     expect(lowerFirst("Environment Public Authority (EPA) approval")).toBe("Environment Public Authority (EPA) approval");
-    expect(lowerFirst("Ministry of Health (MOH) clearance")).toBe("Ministry of Health (MOH) clearance");
-    expect(lowerFirst("Kuwait Fire Force approval")).toBe("Kuwait Fire Force approval");
+    expect(lowerFirst("Federal Customs Service (FCS) clearance")).toBe("Federal Customs Service (FCS) clearance");
+    expect(lowerFirst("Russia Fire Force approval")).toBe("Russia Fire Force approval");
   });
 });
 
-// the terms of sale with a Kuwaiti place read in Arabic as its Arabic name, every place the list names (D490: "CIP Salmi"
-// stayed in Latin on the Arabic facts card, the list naming Salmi but the replacement leaving it out)
-describe("terms of sale with a Kuwaiti place, in Arabic", () => {
-  it("names every listed Kuwaiti place in Arabic, and leaves a foreign one as written", () => {
-    expect(termsIn("CIP Salmi", "ar")).toBe("CIP السالمي");
-    expect(termsIn("DAP Abdali", "ar")).toBe("DAP العبدلي");
-    expect(termsIn("CFR Shuwaikh", "ar")).toBe("CFR الشويخ");
+// the terms of sale with a Russian place read in Arabic as its Arabic name, every place the list names (D490: "CIP Kani-Kurgan"
+// stayed in Latin on the Arabic facts card, the list naming Kani-Kurgan but the replacement leaving it out)
+describe("terms of sale with a Russian place, in Arabic", () => {
+  it("names every listed Russian place in Arabic, and leaves a foreign one as written", () => {
+    expect(termsIn("CIP Kani-Kurgan", "ar")).toBe("CIP كاني-كورغان");
+    expect(termsIn("DAP Verkhny Lars", "ar")).toBe("DAP فيرخني لارس");
+    expect(termsIn("CFR Saint Petersburg", "ar")).toBe("CFR سانت بطرسبرغ");
     expect(termsIn("FOB Ningbo", "ar")).toBe("FOB Ningbo");
-    expect(termsIn("CIP Salmi", "en")).toBe("CIP Salmi");
+    expect(termsIn("CIP Kani-Kurgan", "en")).toBe("CIP Kani-Kurgan");
   });
-  // (D693, manual run 6 M98: "DAP Al-Rai, Kuwait" read "DAP Al-Rai, الكويت")
+  // (D693, manual run 6 M98: "DAP Kotlyakovo, Russia" read "DAP Kotlyakovo, روسيا")
   it("puts a place into Arabic whole or not at all: its commas Arabic with it, a place partly unknown left as written", () => {
-    expect(termsIn("DAP Al-Rai, Kuwait", "ar")).toBe("DAP Al-Rai, Kuwait");
+    expect(termsIn("DAP Kotlyakovo, Russia", "ar")).toBe("DAP Kotlyakovo, Russia");
   });
 });

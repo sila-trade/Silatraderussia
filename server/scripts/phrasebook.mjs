@@ -15,7 +15,7 @@ const RND = /\b(?:(?:p-)?org-[a-z0-9]{8,20}|p-[a-z0-9]{8,20}|[a-z]+-(?=[a-z0-9]*
 const DATE = { en: /\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{4}\b/g, ar: /\b\d{1,2} (?:يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) \d{4}\b/g };
 const NUM = /(?<![\w‹])\d[\d,]*(?:\.\d+)?(?![\w›])/g;
 const ROLE_AR = { importer: "المستورد", broker: "المخلّص", seller: "المورد", "other supplier": "مورد آخر", forwarder: "وكيل الشحن", "importer's bank": "بنك المستورد", "seller's bank": "بنك المورد", "shipping agent": "الوكيل الملاحي", line: "الناقل", customs: "الجمارك" };
-const FIXED = { sila: ["Sila", "صلة"], kgac: ["Customs", "الجمارك"] };
+const FIXED = { sila: ["Sila", "صلة"], fts: ["Customs", "الجمارك"] };
 
 const records = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith(".jsonl")).sort().map((f) => ({ walk: f.replace(/\.jsonl$/, ""), lines: fs.readFileSync(path.join(dir, f), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) }));
 /** generated ids and references, numbered as they first appear in the walk: the same walk numbers them the same */

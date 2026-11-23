@@ -4,7 +4,7 @@ import { hasRate, toRub } from "./tariff";
 import type { Doc, Shipment, State } from "./types";
 
 // The value customs charges duty on: the price on the supplier's invoice, plus what the price leaves out of the cost of
-// bringing the goods to Kuwait's port or place of import, the freight and the insurance (CIF). Each addition is an
+// bringing the goods to Russia's port or place of import, the freight and the insurance (CIF). Each addition is an
 // actual figure on a document, never a percentage (ТК ЕАЭС ст. 38–40: the
 // freight, and the loading, handling and insurance, to the port or place of import). Which of them the price already
 // includes follows the invoice's Incoterm: C terms the freight, CIF and CIP the insurance too, D terms both. A buyer
@@ -19,19 +19,19 @@ export type CustomsValue = {
   invoice?: { rub: number; amount: number; currency: string; doc: Doc; byCurrency?: { currency: string; amount: number }[] };
   freight: ValuePart;
   insurance: ValuePart;
-  /** the customs value in KWD, at approximate exchange rates */
+  /** the customs value in roubles, at approximate exchange rates */
   rub: number;
   /** every part is known: the invoice is in and, where the price leaves the freight out, its freight invoice */
   complete: boolean;
   /** every amount is in a currency Sila has a rate for */
   rated: boolean;
   /**
-   * The price is delivered duty paid (DDP): it includes Kuwait's duty and the costs after import, which the customs value
-   * leaves out where the invoice shows them apart (WTO Valuation Agreement, note to Art. 1, which the GCC rules follow).
+   * The price is delivered duty paid (DDP): it includes Russia's duty and the costs after import, which the customs value
+   * leaves out where the invoice shows them apart (WTO Valuation Agreement, note to Art. 1, which the EAEU rules follow).
    * Sila takes the price as it stands and says so: it doesn't work the duty out of it.
    */
   dutyInPrice?: true;
-  /** what a D-term price includes after import and the invoice shows apart (Kuwait's duty and taxes, the delivery after
+  /** what a D-term price includes after import and the invoice shows apart (Russia's duty and taxes, the delivery after
    * import): taken off the value (the owner, 8 November) */
   afterImport?: { rub: number; amount: number; currency: string };
 };
@@ -82,8 +82,8 @@ export function customsValue(st: Pick<State, "docs"> & Partial<Pick<State, "pape
   const ins = covers.find((d) => d.premium !== undefined) ?? covers[0];
   const freight = part(sellerCarries(rule), fr, fr?.total, true);
   const insurance = part(insuranceInPrice(rule), ins, ins?.premium, false);
-  // a D-term price that shows apart what it includes after import (Kuwait's duty and taxes, the delivery after import):
-  // customs values the goods without it (WTO Valuation Agreement, note to Art. 1, which the GCC rules follow)
+  // a D-term price that shows apart what it includes after import (Russia's duty and taxes, the delivery after import):
+  // customs values the goods without it (WTO Valuation Agreement, note to Art. 1, which the EAEU rules follow)
   const off = inv?.afterImport;
   const afterImport = inv && /^D/.test(rule) && off !== undefined && off > 0 && off < amount ? { rub: kwdOf(off, cur(inv)), amount: off, currency: cur(inv) } : undefined;
   return { rule, invoice, freight, insurance, rub: round3((invoice?.rub ?? 0) - (afterImport?.rub ?? 0) + freight.rub + insurance.rub), complete: !!invoice && freight.state !== "owed", rated,

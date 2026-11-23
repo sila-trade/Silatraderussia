@@ -25,7 +25,7 @@ let t;
   await col.getByRole("button", { name: /^Advance payment/ }).click();
   await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "shuwaikh");
+  await col.selectOption("#post", "spb");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Open the file/ }).click();
   if (await col.getByLabel("Review and sign").waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);
@@ -77,7 +77,7 @@ let t;
   st = await until(col, (x) => !!x.shipments.find((s) => s.id === fileId)?.advanceReceived);
   ok(!!st.shipments.find((x) => x.id === fileId)?.advanceReceived, "the supplier confirms the payment arrived");
 
-  // ---- the supplier ships: its documents, the bill of lading to the shipper's order, naming the agent at Shuwaikh
+  // ---- the supplier ships: its documents, the bill of lading to the shipper's order, naming the agent at Saint Petersburg
   const docOnLink = async (name, fill) => {
     if (!(await openOnLink(sp, sp.link, name))) return ok(false, `the supplier's link has no ${name.toLowerCase()} to upload: ${(await main(sp)).split("\n").slice(0, 20).join(" / ")}`);
     await fill();
@@ -98,7 +98,7 @@ let t;
   await docOnLink("Bill of lading", async () => {
     for (const [sel, v] of [["#e-number", "OOLU2605261"], ["#e-date", day(-1)], ["#e-vessel", "OOCL GUANGZHOU"], ["#e-voyage", "026W"], ["#e-container", "OOLU2605268"], ["#e-packages", "400"], ["#e-grossKg", "8100"]]) if (await sp.locator(sel).count()) await sp.fill(sel, v);
     if (await sp.locator("#e-pol").count() && !(await sp.locator("#e-pol").inputValue()).trim()) await t.pickPort(sp, "Zhongshan").catch(() => {});
-    if (await sp.locator("#e-pod").count()) await sp.selectOption("#e-pod", "shuwaikh").catch(() => {});
+    if (await sp.locator("#e-pod").count()) await sp.selectOption("#e-pod", "spb").catch(() => {});
     // (to the shipper's order, endorsed to the buyer)
     const order = await sp.locator("#e-consignee option").filter({ hasText: /^To order of the shipper/ }).first().getAttribute("value").catch(() => null);
     if (order) await sp.selectOption("#e-consignee", order);
@@ -110,7 +110,7 @@ let t;
     ok(await send(sp, "Liang Wei", "Insurance certificate"), "the supplier sends the insurance certificate, signed (CIF)");
   }
   st = await until(col, (x) => { const s = x.shipments.find((y) => y.id === fileId); return s?.checklist.find((i) => i.type === "BL")?.state === "checked" && !!s.agent; }, 30000);
-  ok(st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "BL")?.state === "checked", "the bill of lading is in, naming the agent at Shuwaikh");
+  ok(st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "BL")?.state === "checked", "the bill of lading is in, naming the agent at Saint Petersburg");
 
   // ---- the importer's documents go to its broker; the agent waits for an original bill to issue the delivery order
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);

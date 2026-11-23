@@ -35,11 +35,11 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.getByRole("button", { name: "Save the new dates" }).click(); await p.waitForTimeout(400);
     await p.goto(B + "/request/?t=t-0412", { waitUntil: "networkidle" });
     await up("Commercial invoice"); await up("Packing list"); await up("Commercial invoice"); await up("Packing list"); await up("Certificate of origin"); await up("Bill of lading");
-    // the KUCAS inspection report is on the same request: the supplier owes it too
+    // the EAEU conformity inspection report is on the same request: the supplier owes it too
     ok((await st()).requests.find((r) => r.token === "t-0412").keys.includes("KTIR"), "the supplier's request asks for the inspection report with the rest");
     await up("Technical inspection report");
     ok((await item("KTIR")).state === "checked", "inspection report in");
-    // PAI's certificate of conformity follows in its own system after the declaration: not on Sila's checklist
+    // Minpromtorg's certificate of conformity follows in its own system after the declaration: not on Sila's checklist
     ok(!(await item("COC")), "no certificate of conformity on the checklist");
     ok((await item("BL")).state === "checked" && !(await st()).docs[(await item("BL")).doc].ebl, "paper bill of lading in");
     const send = async () => { // what came in reaches the importer first: it sends it on to the parties that use it
@@ -77,10 +77,10 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     { const d = p.getByLabel("Review and sign"); await d.locator("input[type=checkbox]").check(); await d.getByRole("button", { name: "Approve declaration" }).click(); await p.waitForTimeout(3300); }
     await shot("sheet-approved");
     const s = await ship(); ok(s.declaration.state === "approved" && s.declaration.approvedBy === "p-khalid", "approved by the licensed broker");
-    ok(await p.locator("#filed-no").count() === 1 && !(await p.getByRole("button", { name: /Record the (result|release)/ }).count()), "only MicroClear's number is asked after the approval");
+    ok(await p.locator("#filed-no").count() === 1 && !(await p.getByRole("button", { name: /Record the (result|release)/ }).count()), "only the customs system's number is asked after the approval");
     await open("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412");
     c = await card(); console.log("IMPORTER done:", c);
-    // (PAI decides on the lamps in its own system: the card names it instead)
+    // (Minpromtorg decides on the lamps in its own system: the card names it instead)
     ok(/^(Declared|Declaration approved)/.test(c) && /Nothing more is needed from you on Sila|decides (on the declaration )?in its own system/.test(c) && !(await next(/./).count()), "declared: nothing more is asked of the importer");
     await shot("importer-done");
     // the overview drops it: Sila's part is done

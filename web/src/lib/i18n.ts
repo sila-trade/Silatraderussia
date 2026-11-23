@@ -1,4 +1,4 @@
-/** the platform's languages: English, Arabic (the Kuwaiti deployment's) and Russian (the Russian deployment's) */
+/** the platform's languages: English, Arabic (kept by the shared code) and Russian (the language this deployment speaks) */
 export type Lang = "en" | "ar" | "ru";
 /** the public site's languages: the platform's own */
 export type SiteLang = Lang;
@@ -171,21 +171,21 @@ export function tr(lang: Lang, key: DictKey): string {
 /** An English possessive: "Nevsky Shipping Agency'" but "Al-Mirqab's". */
 export const owns = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 
-/** A name inside an English sentence: "Regulated products (KUCAS)" → "regulated products (KUCAS)", acronyms kept. */
-/** a name as it reads inside a sentence: lower case first, but never a proper name (an Arab, Kuwaiti or Islamic
- * certificate keeps its capital, as an abbreviation does) */
-// (a body's name before its initials keeps its capitals: "Ministry of Health (MOH) clearance", "Environment Public
-// Authority (EPA) approval"; "Safety data sheet (SDS)" is no name)
+/** A name inside an English sentence: "Certificate of conformity (EAEU)" → "certificate of conformity (EAEU)", acronyms kept. */
+/** a name as it reads inside a sentence: lower case first, but never a proper name (a Russian or Eurasian certificate
+ * keeps its capital, as an abbreviation and a Russian body's name do) */
+// (a body's name keeps its capitals, before its initials or as the trade writes it alone: "Federal Customs Service
+// (FCS) approval", "Rosselkhoznadzor import permit"; "Safety data sheet (SDS)" is no name)
 const BODY = /^[A-Z][a-z]+(?: (?:of|and|for|the|[A-Z][a-z]+))* [A-Z][a-z]+ \([A-Z][A-Za-z]+\)/;
-// (the article "A" before an abbreviation is a word like any other: "a GCC certificate", never "Not shown: A GCC
+// (the article "A" before an abbreviation is a word like any other: "an EAEU certificate", never "Not shown: An EAEU
 // certificate"; manual run 6, M86)
-export const lowerFirst = (name: string) => ((/^[A-Z][a-z]/.test(name) || /^A\s/.test(name)) && !/^(Arab|Kuwait|Islamic|Gulf|European|Chinese|Indian|Saudi|Emirati|Turkish|Egyptian|Iraqi)\b/.test(name) && !BODY.test(name) ? `${name.charAt(0).toLowerCase()}${name.slice(1)}` : name);
+export const lowerFirst = (name: string) => ((/^[A-Z][a-z]/.test(name) || /^A\s/.test(name)) && !/^(Arab|Russia|Russian|Eurasian|Islamic|Gulf|European|Chinese|Indian|Saudi|Emirati|Turkish|Egyptian|Iraqi|Rosselkhoznadzor|Rospotrebnadzor|Roskomnadzor|Roszdravnadzor|Rosstandart|Rosaccreditation|Rosprirodnadzor|Rosgvardia|Minpromtorg|Minzdrav|Mintsifry)\b/.test(name) && !BODY.test(name) ? `${name.charAt(0).toLowerCase()}${name.slice(1)}` : name);
 export const upperFirst = (s: string) => (s ? `${s.charAt(0).toUpperCase()}${s.slice(1)}` : s);
 /**
  * A Russian common noun inside a sentence: lower case first ("коммерческий инвойс"), but never an abbreviation
  * ("ДТ", "ТН ВЭД"), a word with a capital inside it, or a name the trade writes with its capital ("Россельхознадзор").
  */
-const RU_PROPER = /^(Россельхознадзор|Роспотребнадзор|Росаккредитаци|Росстандарт|Минпромторг|Минздрав|Росздравнадзор|Роскомнадзор|Минцифр|Росгварди|Росприроднадзор|Росфинмониторинг|Росалкогольтабакконтрол|Пробирн|МЧС|Минтранс|Минкультур|Банк России|Евразийск|Таможенн[а-я]* союз|Российск|Правительств|Федеральн[а-я]* таможенн|ФТС|ФНС|ЕАЭС|ЕЭК|Сила|Честный знак|Меркурий|Аргус|Кувейт|Китай|Индия)/;
+const RU_PROPER = /^(Россельхознадзор|Роспотребнадзор|Росаккредитаци|Росстандарт|Минпромторг|Минздрав|Росздравнадзор|Роскомнадзор|Минцифр|Росгварди|Росприроднадзор|Росфинмониторинг|Росалкогольтабакконтрол|Пробирн|МЧС|Минтранс|Минкультур|Банк России|Евразийск|Таможенн[а-я]* союз|Российск|Правительств|Федеральн[а-я]* таможенн|ФТС|ФНС|ЕАЭС|ЕЭК|Сила|Честный знак|Меркурий|Аргус|Россия|Китай|Индия|Турция|Казахстан|Беларусь)/;
 export const lowerFirstRu = (name: string) => (/^[А-ЯЁ][а-яё]/.test(name) && !RU_PROPER.test(name) ? `${name.charAt(0).toLowerCase()}${name.slice(1)}` : name);
 /**
  * A count's noun in Russian as the number takes it: one ("1 документ", also 21, 31…), few ("2 документа", 2–4 and
@@ -225,16 +225,16 @@ export const noStop = (s: string) => s.replace(/\.\s*$/, "");
 /** "for" in Arabic before a noun: "للاعتماد" before the article, "لميناء" before an Arabic word, "لـWafrah" before a Latin name. */
 export const arFor = (x: string) => (x.startsWith("ال") ? `لل${x.slice(2)}` : /^[\u0600-\u06ff]/.test(x) ? `ل${x}` : `لـ${x}`);
 
-const PLACE_AR: Record<string, string> = { Shuwaikh: "الشويخ", Shuaiba: "الشعيبة", Kuwait: "الكويت", Nuwaiseeb: "النويصيب", Abdali: "العبدلي", Salmi: "السالمي" };
-/** Terms of sale with a Kuwaiti place in Arabic ("CFR Shuwaikh" → "CFR الشويخ"); foreign places stay as written. */
+const PLACE_AR: Record<string, string> = { "Saint Petersburg": "سانت بطرسبرغ", Novorossiysk: "نوفوروسيسك", Vladivostok: "فلاديفوستوك", Moscow: "موسكو", Sheremetyevo: "شيريميتيفو", Pogranichny: "بوغرانيتشني", "Kani-Kurgan": "كاني-كورغان", "Verkhny Lars": "فيرخني لارس", Russia: "روسيا" };
+/** Terms of sale with a Russian place in Arabic ("CFR Saint Petersburg" → "CFR سانت بطرسبرغ"); foreign places stay as written. */
 const PLACES_AR: [RegExp, string][] = [
-  [/\bShuwaikh Port\b/g, "ميناء الشويخ"], [/\bShuaiba Port\b/g, "ميناء الشعيبة"], [/\bKuwait (International )?Airport\b/g, "مطار الكويت الدولي"],
-  [/\bNuwaiseeb border\b/gi, "منفذ النويصيب"], [/\bAbdali border\b/gi, "منفذ العبدلي"], [/\bSalmi border\b/gi, "منفذ السالمي"], [/\bDoha Port\b/g, "ميناء الدوحة"],
+  [/\bBig Port of Saint Petersburg\b/g, "ميناء سانت بطرسبرغ الكبير"], [/\bNovorossiysk Port\b/g, "ميناء نوفوروسيسك"], [/\bSheremetyevo( Airport)?\b/g, "مطار شيريميتيفو"],
+  [/\bPogranichny road crossing\b/gi, "منفذ بوغرانيتشني البري"], [/\bKani-Kurgan road crossing\b/gi, "منفذ كاني-كورغان البري"], [/\bVerkhny Lars road crossing\b/gi, "منفذ فيرخني لارس البري"],
 ];
-// (every Kuwaiti place the list names in Arabic, from the list itself: "CIP Salmi" stayed in Latin on the Arabic facts, D490)
-const PLACE_WORD = new RegExp(`\\b(${Object.keys(PLACE_AR).join("|")})\\b`, "g");
+// (every Russian place the list names in Arabic, from the list itself: a place left in Latin on the Arabic facts, D490)
+const PLACE_WORD = new RegExp(`\\b(${Object.keys(PLACE_AR).sort((a, z) => z.length - a.length).join("|")})\\b`, "g");
 // (all or nothing: a place goes into Arabic only when every word of it has its Arabic name, its commas then Arabic too;
-// else it stays as the contract writes it. "DAP Al-Rai, Kuwait" read "DAP Al-Rai, الكويت": manual run 6, M98)
+// else it stays as the contract writes it, manual run 6, M98)
 export const termsIn = (terms: string, lang: Lang) => {
   if (lang !== "ar") return terms;
   const ar = PLACES_AR.reduce((t, [re, x]) => t.replace(re, x), terms).replace(PLACE_WORD, (m) => PLACE_AR[m]);
@@ -311,7 +311,7 @@ export function setLatinNames(names: string[]) {
 export const isolate = (x: string) => `\u2068${x}\u2069`;
 /**
  * A Latin run whose last mark (its full stop, its closing bracket) stands right before Arabic punctuation ("Ningbo
- * Everbright Lighting Co., Ltd.؛", "Gulf Foods (Kuwait)؟"): no sentence ends there, so the mark is the run's own, and
+ * Everbright Lighting Co., Ltd.؛", "Gorizont Trade (Russia)؟"): no sentence ends there, so the mark is the run's own, and
  * drawn by the Arabic around it it lands on the run's far side. Every Arabic text the screens show passes here
  * (isolateNames), so a name typed in a form, not yet a company on Sila, is set apart wherever a sentence puts it: the
  * wizard's new supplier read its stop on the far side (run 1 of the manual runs, 15 November) in the sentences that
@@ -332,14 +332,14 @@ export const isolateNames = (s: string) => {
 export const rtlBeforeNumbers = (s: string) => (s && /[\u0600-\u06FF]/.test(s) ? s.replace(/([A-Za-z0-9.)\u2069])( · )(?=\d)/g, "$1\u200F$2") : s);
 /**
  * One side of a change in Arabic, "from ← to", set apart as one right-to-left unit (Unicode's right-to-left isolate):
- * two Latin values joined by the arrow ("CIF Shuwaikh Port ← CFR Shuwaikh Port") are otherwise laid out left to right,
+ * two Latin values joined by the arrow ("CIF Saint Petersburg ← CFR Saint Petersburg") are otherwise laid out left to right,
  * the arrow then pointing from the new value to the old; and a value that opens in Latin keeps its order inside ("CIF
  * ميناء الشويخ", which a first-strong isolate would lay out as "ميناء الشويخ CIF").
  */
 export const side = (x: string) => `\u2067${x}\u2069`;
 /** Text as it is copied out of Sila (into the customs system, say): without the marks that only set its direction on screen. */
 export const plainText = (s: string) => s.replace(/[\u200E\u200F\u2066-\u2069]/g, "");
-/** A sentence that ends on a name ending in a full stop ("Pvt. Ltd.", "K.S.C.") keeps one full stop, not two. */
+/** A sentence that ends on a name ending in a full stop ("Pvt. Ltd.", "Co., Ltd.") keeps one full stop, not two. */
 // (in Arabic the preposition لـ before the article joins it: "لـالأفق" is written "للأفق")
-// (a stop after an amount that ends in its own, "212.788 د.ك.", with a direction mark between them, is one stop too)
+// (a stop after an amount whose currency ends in its own, "1 250 руб.", with a direction mark between them, is one stop too)
 export const tidy = (s: string) => s.replace(/(?<!\.)\.([\u200e\u200f\u2066-\u2069]*)\.(?!\.)(?=[\s"'”)]|$)/g, ".$1").replace(/([.!?؟])(["'”»])\./g, "$1$2").replace(/لـال/g, "لل").replace(/لـ(?=[\u0621-\u064a])/g, "ل");

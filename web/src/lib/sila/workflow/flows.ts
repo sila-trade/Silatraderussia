@@ -36,7 +36,7 @@ export const ORDERS: Order[] = [
   // ---- the deal (TRADE-FLOWS §2.1): the seller's proforma comes first, whatever the payment
   { id: "proforma-first", step: "S3–S4", does: "asked:seller-docs", after: ["in:PROFORMA"], when: { payment: ALL, drawn: false, late: false },
     why: "The seller issues its proforma on the accepted order: the goods, the price, the Incoterm, the payment term and the bank. Its shipping documents follow the deal, not the other way round.",
-    rule: "TRADE-FLOWS S3; Incoterms 2020; KFH's credit form ties the credit to the proforma" },
+    rule: "TRADE-FLOWS S3; Incoterms 2020; the banks' credit application forms tie the credit to the proforma" },
   { id: "forwarder-after-deal", step: "S5", does: "asked:transport@forwarder", after: ["in:PROFORMA"], when: { payment: ALL, books: ["buyer"], drawn: false, late: false },
     why: "Under E and F terms the buyer's forwarder books the carriage once the deal stands.",
     rule: "TRADE-FLOWS S5; Incoterms 2020 A4/B4" },
@@ -57,7 +57,7 @@ export const ORDERS: Order[] = [
   // ---- letter of credit (P4): applied for with the proforma, issued, then the seller ships and presents under it
   { id: "credit-apply", step: "P4.2", does: "credit:asked", after: ["in:PROFORMA", "in:permits-first"], when: { payment: ["lc"], drawn: false },
     why: "The applicant applies to its bank with the proforma, and with the import permit where the goods need one before they ship.",
-    rule: "TRADE-FLOWS P4.2; Kuwaiti LC forms (Gulf Bank GB92, Burgan, KFH)" },
+    rule: "TRADE-FLOWS P4.2; the banks' credit application forms" },
   { id: "credit-issued", step: "P4.4", does: "credit:in", after: ["credit:asked"], when: { payment: ["lc"], drawn: false },
     why: "The bank issues the credit on the application.", rule: "UCP 600 Art. 7(b); TRADE-FLOWS P4.4" },
   { id: "credit-ship", step: "P4.9", does: "asked:seller-docs", after: ["credit:in"], when: { payment: ["lc"] },

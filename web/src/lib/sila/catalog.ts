@@ -59,12 +59,12 @@ type FileRow = Pick<ChecklistItem, "type" | "rule"> & { label?: Bi; doc?: string
 /**
  * The importer's permits, approvals and undertakings for the goods themselves, which the authorities check before they
  * release them: one list for the file's steps ("Permits and approvals", process.ts) and for what customs uses (gov.ts).
- * (the undertaking not to dispose of chemicals goes with the customs declaration, Customs Instruction 1/2025; run G,
+ * (the undertaking not to dispose of chemicals goes with the customs declaration, the FCS's practice; run G,
  * 10 November: it sat among the supplier's documents and customs' list left it out)
  */
 export const PERMIT_DOCS: DocType[] = ["COC", "TYPE", "IMPPERMIT", "REGCERT", "AGENCY"];
 
-/** A document by its name and its number, "Inspection report KTIR-1102"; by its name alone where it carries no number, never
+/** A document by its name and its number, "Certificate of conformity ЕАЭС RU С-CN.АБ12.В.01102"; by its name alone where it carries no number, never
  * "Inspection report : …" (run G, 10 November). */
 export const docRef = (name: Bi, number?: string): Bi => (number?.trim() ? { en: `${name.en} ${number.trim()}`, ar: `${name.ar} ${number.trim()}`, ru: `${ruOf(name)} ${number.trim()}` } : name);
 
@@ -90,7 +90,7 @@ export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): B
   // declaration (ТК ЕАЭС ст. 142–144; owner, 13 November)
   if (t === "ENTRYDECL" && s?.transit) return { en: "Transit declaration", ar: "بيان العبور", ru: "Транзитная декларация" };
   // a document the file's rules ask for by its own name (a certificate of origin on form A) is named so wherever the file
-  // names its type, the opening form's send-on list included (run D, 10 November: "GCC certificate of origin" in the list
+  // names its type, the opening form's send-on list included (run D, 10 November: "EAEU certificate of origin" in the list
   // of what the shipment needs, "Certificate of origin" in the list of what goes to the broker, on one screen)
   const asked = askedName(s?.checklist, t);
   if (asked) return asked;
@@ -159,7 +159,7 @@ export const billOn = (s: (Pick<Shipment, "mode" | "billKind"> & { bulk?: true; 
 
 /**
  * A company's own papers: kept on its account, never a shipment's documents. Customs registers a company once, in its
- * own system, with its licence, import licence and authenticated signatures (KGAC's company registration), so a
+ * own system, with its licence, import licence and authenticated signatures (the FCS's company registration), so a
  * shipment doesn't carry them; the checks and the declaration sheet read them from the account.
  */
 export const PAPER_TYPES: DocType[] = ["CR", "IL", "SIG", "CHAMBERCERT", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE"];
@@ -174,8 +174,8 @@ export const ORIGINAL_CERTS: DocType[] = ["VET", "PHYTO"];
 export const FROM_ABROAD: DocType[] = ["EXPORTDECL", "HEALTH", "PHYTO", "VET", "HALAL", "DOCONF", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "CITES"];
 /**
  * The papers a company gives to be verified, as its role asks them (parties.ts partyPapers): an importer its commercial
- * registration, import licence (MOCI), authenticated signatory and chamber membership (KCCI); a brokerage its
- * registration, customs broker licence (KGAC), signatory and membership; a carrier, a ship agent and a bank what
+ * registration, import licence (the Ministry of Industry and Trade), authority to sign and chamber membership (the CCI of Russia); a customs representative its
+ * registration, its entry in the register of customs representatives (the FCS), signatory and membership; a carrier, a ship agent and a bank what
  * their role adds. Government bodies and Sila give none.
  */
 export const papersFor = (o: Pick<Org, "kind" | "country" | "profile" | "carrier">): DocType[] => {
@@ -212,7 +212,7 @@ export const STAGE: Record<Stage, { label: Bi; tone: Tone; hint: Bi }> = {
 };
 export const STAGES: Stage[] = ["collecting", "problems", "ready"];
 /** A stage by its name, the declaration's by what has happened: approved by the licensed broker until it is filed in
- * MicroClear, declared once it is. */
+ * the customs system, declared once it is. */
 export const stageName = (s: Pick<Shipment, "declaration">, k: Stage): Bi =>
   k === "declared" && releaseOf(s) ? b("Released", "أُفرج عنها", "Выпущено")
     : k === "declared" && declStage(s) !== "approved" ? b("Declared", "قُدّم البيان", "Задекларировано") : STAGE[k].label;
@@ -234,9 +234,9 @@ export const DECL_STATE: Record<DeclState, { label: Bi; tone: Tone }> = {
 };
 
 export const MODE: Record<Mode, Bi> = { sea: b("Sea", "بحري", "Море"), air: b("Air", "جوي", "Воздух"), land: b("Land", "بري", "Автодорога") };
-/** How the goods travel, as a route says it: by sea to a GCC port and on by truck under one multimodal bill is "Sea and
+/** How the goods travel, as a route says it: by sea to a port abroad and on by truck under one multimodal bill is "Sea and
  * land", never "Land" alone; the mode at the border, as the declaration states it, stays the file's (MODE). Manual run
- * 8, M119: the supplier's order read "Land from China to Salmi border". */
+ * 8, M119: the supplier's order read "Land from China to Zabaikalsk border". */
 export const travelsBy = (s: { mode: Mode; multimodal?: boolean }): Bi => (s.mode === "land" && s.multimodal ? b("Sea and land", "بحري وبري", "Море и автодорога") : MODE[s.mode]);
 /** How the goods travel, as a sentence says it ("by sea"). */
 export const MODE_WAY: Record<Mode, Bi> = { sea: b("by sea", "بحراً", "морем"), air: b("by air", "جواً", "воздухом"), land: b("by road", "براً", "автомобильным транспортом") };
@@ -331,8 +331,8 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
   kani_kurgan: { name: post("Kani-Kurgan road crossing", "МАПП Кани-Курган"), customs: post("Kani-Kurgan road crossing customs post", "Таможенный пост МАПП Кани-Курган"), mode: "land", pilot: false, code: "10703200", parent: post("Khabarovsk Customs", "Хабаровская таможня"), zone: "Asia/Yakutsk", faces: "CN" },
   verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE" },
 };
-/** Customs at a post, as every party, list and sentence names it: "Customs at Nuwaiseeb border", "جمارك منفذ النويصيب".
- *  One name per party (manual run 6, M95: "Customs (Nuwaiseeb border)" in the lead over "Customs at Nuwaiseeb border"
+/** Customs at a post, as every party, list and sentence names it: "Customs at Pogranichny border", "جمارك منفذ النويصيب".
+ *  One name per party (manual run 6, M95: "Customs (Pogranichny border)" in the lead over "Customs at Pogranichny border"
  *  in the switch below it, from three namers). */
 export const customsAt = (at: string): Bi => POSTS[at]?.customs ?? b("Customs", "الجمارك", "Таможня");
 
@@ -439,7 +439,7 @@ export const billHint = (k: BlKind, payment?: Payment): Bi => k !== "swb" ? BILL
 
 /**
  * Goods types, for an importer who doesn't know the codes yet: the chapters that usually fall in them, and a usual line
- * of Kuwait's tariff. Once the codes are known, the tariff's own agencies decide the approvals.
+ * of the ТН ВЭД. Once the codes are known, the tariff's own agencies decide the approvals.
  */
 export const GOODS: Record<Goods, { name: Bi; examples?: Bi; hs: string[]; agency?: Bi; line: string }> = {
   general: { name: b("General goods", "بضائع عامة", "Общие товары"), hs: [], line: "9403301100" },
@@ -475,7 +475,7 @@ export { HALAL_HS, MEAT_HS, onList, VEHICLES } from "./regulation/lists";
 
 
 /**
- * Kuwait's document rules: the source of every checklist (07 §5.2). A baseline for every import, then layers for the
+ * Russia's document rules: the source of every checklist (07 §5.2). A baseline for every import, then layers for the
  * transport mode, the origin and the type of goods. Each is written from the law it cites, the same at every post (ADR 0029).
  */
 /** The day after a day (YYYY-MM-DD): a measure in force until a day is no longer from the next. */
@@ -503,7 +503,7 @@ export const RULES: Rule[] = [
     note: b("The importer's authority for its customs representative, signed once in Sila; it covers each shipment given to that representative (EAEU Customs Code, Arts. 401, 108(1)(3))", "تفويض المستورد لممثله الجمركي، يُوقَّع مرة واحدة في صلة ويغطّي كل شحنة تُسلَّم لذلك الممثل (مدونة الجمارك للاتحاد، المادتان 401 و108(1)(3))", "Доверенность импортера своему таможенному представителю, подписанная один раз в Sila; она распространяется на каждую поставку, переданную этому представителю (ТК ЕАЭС, ст. 401, ст. 108 п. 1 подп. 3)") },
   // origin
   // (customs needs none for goods of other origins: the invoice states each line's origin, its exporter's signature
-  // certifying it, Customs Instruction 43/2024; one names the producer, whose own anti-dumping rate is lower than the rate for the others: on
+  // certifying it, ТК ЕАЭС ст. 108; one names the producer, whose own anti-dumping rate is lower than the rate for the others: on
   // the lines a measure covers, from the countries it names, while it is in force)
   { id: "O-COO", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", active: true, source: S.instr43,
     // (only where the measure names producers for the origin: one rate for all of them makes the producer's name moot)
@@ -556,7 +556,7 @@ export const RULES: Rule[] = [
     note: b("Cover taken out under the terms of sale, from shipment to the destination", "تغطية تُبرم بموجب شرط التسليم، من الشحن حتى الوجهة", "Страхование по условиям продажи от отгрузки до места назначения") },
   // where the terms leave the insurance to the buyer (EXW, FCA, FAS, FOB, CFR, CPT: Incoterms 2020 B5, no obligation
   // either way), a buyer that insured adds its certificate or policy, and customs adds the premium paid to the value; one
-  // that didn't adds nothing (the GCC rules on value set no notional rate). Optional: no law makes cargo insurance
+  // that didn't adds nothing (the EAEU rules on value set no notional rate). Optional: no law makes cargo insurance
   // compulsory for any goods or mode, and under a letter of credit on these terms the importer's bank has it insure, on the
   // credit application (docs/build/TRADE-FLOWS.md S3), not on this file
   { id: "T-INSBUYER", layer: "terms", type: "INSCERT", owner: "importer", due: "before_declaration", when: { incoterms: INCOTERMS.filter((r) => !INCOTERM_RULES[r].insures && INCOTERM_RULES[r].transitRisk === "buyer") }, active: true,
@@ -568,7 +568,7 @@ export const RULES: Rule[] = [
   // the sale's terms first: the bank issues a credit on the applicant's application with the supplier's proforma; paid
   // in advance, the importer pays against it
   // the deal comes first whatever the payment (docs/build/TRADE-FLOWS.md S3): the seller's shipping documents follow it
-  { id: "P-PROFORMA", layer: "payment", type: "PROFORMA", owner: "exporter", due: "before_shipping", when: { payments: ["lc", "advance", "cad", "open"] }, active: true, source: b("The sale's terms (TRADE-FLOWS S3); under a credit, ICC Uniform Customs and Practice for Documentary Credits (UCP 600) and Kuwaiti banks' credit application forms; under a collection, the terms the ICC Uniform Rules for Collections (URC 522) work on", "شروط البيع (TRADE-FLOWS S3)؛ وفي الاعتماد، الأصول والأعراف الموحدة للاعتمادات المستندية (UCP 600) ونماذج طلب فتح الاعتماد لدى البنوك الكويتية؛ وفي التحصيل، الشروط التي تعمل بها القواعد الموحدة للتحصيل (URC 522)", "Условия сделки (TRADE-FLOWS S3); при аккредитиве — Унифицированные правила и обычаи для документарных аккредитивов МТП (UCP 600) и формы заявлений на аккредитив российских банков; при инкассо — условия, на которых работают Унифицированные правила по инкассо МТП (URC 522)"),
+  { id: "P-PROFORMA", layer: "payment", type: "PROFORMA", owner: "exporter", due: "before_shipping", when: { payments: ["lc", "advance", "cad", "open"] }, active: true, source: b("The sale's terms (TRADE-FLOWS S3); under a credit, ICC Uniform Customs and Practice for Documentary Credits (UCP 600) and Russian banks' credit application forms; under a collection, the terms the ICC Uniform Rules for Collections (URC 522) work on", "شروط البيع (TRADE-FLOWS S3)؛ وفي الاعتماد، الأصول والأعراف الموحدة للاعتمادات المستندية (UCP 600) ونماذج طلب فتح الاعتماد لدى البنوك الروسية؛ وفي التحصيل، الشروط التي تعمل بها القواعد الموحدة للتحصيل (URC 522)", "Условия сделки (TRADE-FLOWS S3); при аккредитиве — Унифицированные правила и обычаи для документарных аккредитивов МТП (UCP 600) и формы заявлений на аккредитив российских банков; при инкассо — условия, на которых работают Унифицированные правила по инкассо МТП (URC 522)"),
     note: b("The goods, quantities, prices, the Incoterm and the payment term: the importer applies for its credit, pays in advance, or has its bank collect, against it", "البضاعة وكمياتها وأسعارها وشرط التسليم وشرط الدفع: يطلب المستورد اعتماده، أو يدفع مقدّماً، أو يحصّل بنكه، بموجبها", "Товары, количества, цены, Инкотермс и условия оплаты: под нее импортер подает заявление на аккредитив, платит авансом или поручает банку инкассо") },
   // paid in advance: the importer's bank's confirmation of the transfer it sent against the proforma, which the seller
   // traces the payment with; the seller ships once the money is in its account (an MT103 shows the transfer was sent,
@@ -581,7 +581,7 @@ export const RULES: Rule[] = [
   // collecting bank to take them (URC 522, Art. 7)
   { id: "P-BOE", layer: "payment", type: "BOE", owner: "exporter", due: "before_arrival", when: { payments: ["cad"], collections: ["da"] }, active: true, source: b("ICC Uniform Rules for Collections (URC 522), Art. 2 and 7", "القواعد الموحدة للتحصيل (URC 522) الصادرة عن غرفة التجارة الدولية، المادتان 2 و7", "Унифицированные правила по инкассо МТП (URC 522), ст. 2 и 7"),
     note: b("A draft drawn on the importer, sent with the documents for collection: the bank releases them once the importer accepts it", "كمبيالة مسحوبة على المستورد، تُرسل مع المستندات للتحصيل: يسلّمها البنك بعد قبول المستورد لها", "Тратта, выставленная на импортера и направленная с документами на инкассо: банк выдает их после ее акцепта импортером") },
-  // goods: built from the requirements (regulation/requirements.ts): the agencies Kuwait's tariff names on each line and
+  // goods: built from the requirements (regulation/requirements.ts): the agencies the ТН ВЭД names on each line and
   // the goods each agency's law covers; the type of goods until the codes are known
   ...goodsRules(),
 ];
@@ -615,7 +615,7 @@ export const DOC_GROUPS = {
   air: ["AWB", "HAWB"],
   road: ["CMR", "TIR"],
   certificate: ["HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "SGR", "REGCERT", "COC", "TYPE", "DOCONF", "AGENCY", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "DUALUSE", "CITES"],
-  /** what the goods cost to carry and insure to Kuwait, which customs adds to the price where the price leaves it out */
+  /** what the goods cost to carry and insure to Russia, which customs adds to the price where the price leaves it out */
   charges: ["FREIGHT", "INSCERT", "INSPOL"],
   paper: ["IL", "CR", "CHAMBERCERT", "SIG", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE"],
   /** certificates that cover the consignment's packages, weight and batches */

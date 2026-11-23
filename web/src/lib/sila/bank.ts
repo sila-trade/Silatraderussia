@@ -161,7 +161,7 @@ export const creditCurrency = (st: Pick<State, "docs">, s: Shipment) => creditOf
 /**
  * The documents a credit or a collection may call for: the commercial invoice, the transport and insurance documents
  * (UCP 600 Art. 18–28), and the other documents credits commonly name (origin, packing, weight, inspection, conformity
- * and health certificates, the G-mark certificate and the KUCAS technical inspection report the supplier obtains, the
+ * and health certificates, the EAC mark certificate and the the technical regulations technical inspection report the supplier obtains, the
  * draft). A credit may call for any document (UCP 600 Art. 14(f)): whatever one calls for goes to the bank too
  * (bankSetDocs), these are the ones offered to tick.
  */
@@ -854,7 +854,7 @@ export function bankOpen(s: Parameters<typeof nextActs>[0], set: Parameters<type
 /** A bank set's transport document: the bill of lading or sea waybill in it, if any. */
 /**
  * The goods line on a set's cover: the goods, where they leave from and the post they arrive at; goods made in another
- * country than the one they leave from say where they were made ("Luminaires…, made in China · Dubai to Nuwaiseeb border").
+ * country than the one they leave from say where they were made ("Luminaires…, made in China · Dubai to Pogranichny border").
  */
 export function setGoods(s: Pick<Shipment, "goods" | "origin" | "post">): Bi {
   const from = leavesFrom(s as Shipment), to = POSTS[s.post]?.name ?? { en: s.post, ar: s.post };

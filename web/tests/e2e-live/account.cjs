@@ -8,7 +8,7 @@ const fs = require("fs");
 const { chromium } = require("playwright");
 const { keycloak, totpOf } = require("./lib.cjs");
 const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2026";
-const WHO = "bader@alwafra.com.kw", NEW = "bader.azmi@alwafra.com.kw";
+const WHO = "bader@alwafra.ru", NEW = "bader.azmi@alwafra.ru";
 const PW2 = "dhow-compass-2026-r";
 
 (async () => {

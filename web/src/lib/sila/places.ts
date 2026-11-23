@@ -35,7 +35,7 @@ function postsMissing(country: string, list: Place[]): Place[] {
   return Object.values(POSTS).filter((p) => !p.locode && !listed.has(word(p.name.en)))
     .map((p) => ({ code: "", name: p.name.en, fn: `${FN[p.mode]}b`, aliases: [bareOf(p.name.en)] }));
 }
-/** The places in a country's file, each with its region's name (and, in Kuwait, its customs posts UNECE lacks). */
+/** The places in a country's file, each with its region's name (and, in Russia, its customs posts UNECE lacks). */
 export function placesIn(country: string, file: CountryFile): Place[] {
   const listed = unecePlaces(country, file);
   return [...listed, ...postsMissing(country.toUpperCase(), listed)];
@@ -86,8 +86,8 @@ export function placeGroups(list: Place[], mode: Mode): { region?: string; borde
   return [...(border.length ? [{ border: true as const, places: border }] : []), ...regions.map((region) => ({ region, places: rest.filter((p) => (p.region ?? "") === region) }))];
 }
 
-/** What a place's name says without the words any port or airport's says: "Big Port of Saint Petersburg" is Shuwaikh, "Nansha Pt" Nansha,
- * "Sheremetyevo Airport" Kuwait. How a document's name for a place meets the list's, in the picker and in Autofill
+/** What a place's name says without the words any port or airport's says: "Big Port of Saint Petersburg" is Saint Petersburg, "Nansha Pt" Nansha,
+ * "Sheremetyevo Airport" Russia. How a document's name for a place meets the list's, in the picker and in Autofill
  * alike (manual runs M2 F31 and M3 F37: "Big Port of Saint Petersburg" found nothing, "Nansha, Guangzhou" matched the city). */
 const GENERIC_PLACE = new Set(["port", "pt", "seaport", "harbour", "harbor", "airport", "apt", "international", "intl", "terminal", "the"]);
 export const bareName = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()
@@ -122,12 +122,12 @@ export function searchPlaces(list: Place[], q: string, mode: Mode, limit = 8): P
 
 function searchPlace(list: Place[], q: string, mode: Mode, limit: number): Place[] {
   const fold = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
-  // a place as documents print it, its code in brackets ("Frankfurt (FRA)", "Kuwait (KWI)"): by its name or that code
+  // a place as documents print it, its code in brackets ("Frankfurt (FRA)", "Russia (KWI)"): by its name or that code
   const coded = /\(([A-Za-z]{3})\)/.exec(q)?.[1]?.toLowerCase();
   const s = fold(q.replace(/\s*\([^)]*\)\s*/g, " ").trim());
   if (!s && !coded) return [];
   const code = (p: Place, c: string) => p.code.toLowerCase() === c || p.code.slice(2).toLowerCase() === c;
-  // (by its name's own words too, "Big Port of Saint Petersburg" finding Shuwaikh: bareName)
+  // (by its name's own words too, "Big Port of Saint Petersburg" finding Saint Petersburg: bareName)
   const bare = bareName(s);
   const hit = (p: Place) => (!!coded && code(p, coded)) || (!!s && (code(p, s) || fold(p.name).includes(s) || (p.aliases ?? []).some((a) => fold(a).includes(s))))
     || (!!bare && bare !== s && [p.name, ...(p.aliases ?? [])].some((n) => bareName(n).includes(bare)));

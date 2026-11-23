@@ -26,7 +26,7 @@ export type Sheet = { what: Bi; shows?: Bi[]; who: Bi; where?: Bi; when: Bi; tip
 /** A requirement's explainer with the registry's citation for it, so the law it names is the one the rule applies. */
 const citing = (x: Bi, c: Cite[]): Bi => (c.length ? { en: `${x.en.replace(/\.$/, "")} (${citeText(c).en}).`, ar: `${x.ar.replace(/\.$/, "")} (${citeText(c).ar}).`, ru: `${ruOf(x).replace(/\.$/, "")} (${ruOf(citeText(c))}).` } : x);
 
-const PAAF_GOODS = b("The goods, their quantity and the country they come from", "البضاعة وكميتها وبلد مصدرها", "Товары, их количество и страна, из которой они поступают");
+const PERMIT_GOODS = b("The goods, their quantity and the country they come from", "البضاعة وكميتها وبلد مصدرها", "Товары, их количество и страна, из которой они поступают");
 
 /**
  * A document several requirements ask for different goods, as it reads where one of them asks it (askedHere): the
@@ -35,7 +35,7 @@ const PAAF_GOODS = b("The goods, their quantity and the country they come from",
 const BY_REQUIREMENT: Partial<Record<DocType, Record<string, Partial<Sheet>>>> = {
   IMPPERMIT: {
     "vet-permit": {
-      shows: [PAAF_GOODS, b("The conditions the exporting country's veterinary certificate must meet", "The conditions the exporting country's veterinary certificate must meet", "Условия, которым должен отвечать ветеринарный сертификат страны-экспортера")],
+      shows: [PERMIT_GOODS, b("The conditions the exporting country's veterinary certificate must meet", "The conditions the exporting country's veterinary certificate must meet", "Условия, которым должен отвечать ветеринарный сертификат страны-экспортера")],
     },
   },
 };
@@ -44,7 +44,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
   INV: {
     what: b("The seller's bill for the goods. Customs values the shipment from it, and the broker keys every line into the declaration.", "فاتورة البائع للبضاعة. تحدد الجمارك قيمة الشحنة منها، ويُدخل المخلّص كل بند منها في البيان.", "Счет продавца за товары. По нему таможня определяет стоимость поставки, а таможенный представитель вносит каждую строку в декларацию."),
     shows: [
-      b("Seller and buyer, with the Kuwaiti importer as buyer", "البائع والمشتري، والمستورد الكويتي هو المشتري", "Продавец и покупатель; покупатель — российский импортер"),
+      b("Seller and buyer, with the Russian importer as buyer", "البائع والمشتري، والمستورد الروسي هو المشتري", "Продавец и покупатель; покупатель — российский импортер"),
       b("Each line: description, 10-digit TN VED code, quantity, unit price and value", "كل بند: الوصف ورمز النظام المنسق من 12 رقماً والكمية وسعر الوحدة والقيمة", "Каждая строка: описание, 10-значный код ТН ВЭД ЕАЭС, количество, цена за единицу и стоимость"),
       b("Currency, Incoterm, invoice number and date", "العملة وشرط التسليم ورقم الفاتورة وتاريخها", "Валюта, Инкотермс, номер и дата инвойса"),
       b("The country of origin, with the exporter's certification of it (\"we certify that the goods are of the origin shown\"): then no certificate of origin is needed", "بلد المنشأ مع تصديق المصدِّر عليه (\"نشهد بأن البضاعة من المنشأ المذكور\"): فلا تلزم شهادة منشأ", "Страна происхождения с удостоверением экспортера («удостоверяем, что товары имеют указанное происхождение»): тогда сертификат о происхождении не нужен"),
@@ -74,8 +74,8 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
       b("The goods and their country of origin", "البضاعة وبلد منشئها", "Товары и страна их происхождения"),
       b("The issuing chamber's stamp and signature", "ختم الغرفة المصدِرة وتوقيعها", "Печать и подпись выдавшей палаты"),
     ],
-    who: b("A chamber of commerce in the exporting country issues it. For animals and their products, Kuwait's embassy there attests it too.", "تصدرها غرفة تجارة في بلد التصدير، وتعتمدها سفارة الكويت هناك أيضاً للحيوانات ومنتجاتها.", "Его выдает торговая палата страны-экспортера."),
-    you: b("A chamber of commerce in your country issues it. For animals and their products, Kuwait's embassy in your country attests it too.", "تصدرها غرفة تجارة في بلدكم، وتعتمدها سفارة الكويت لديكم أيضاً للحيوانات ومنتجاتها.", "Его выдает торговая палата вашей страны."),
+    who: b("A chamber of commerce in the exporting country issues it. For animals and their products, Russia's embassy there attests it too.", "تصدرها غرفة تجارة في بلد التصدير، وتعتمدها سفارة روسيا هناك أيضاً للحيوانات ومنتجاتها.", "Его выдает торговая палата страны-экспортера."),
+    you: b("A chamber of commerce in your country issues it. For animals and their products, Russia's embassy in your country attests it too.", "تصدرها غرفة تجارة في بلدكم، وتعتمدها سفارة روسيا لديكم أيضاً للحيوانات ومنتجاتها.", "Его выдает торговая палата вашей страны."),
     when: b("Before the goods ship; it must be in before the declaration.", "قبل الشحن، ويجب أن تكون متاحة قبل البيان.", "До отгрузки товаров; он должен поступить до декларации."),
   },
   BL: {
@@ -136,8 +136,8 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
   },
   DO: {
     what: b("The shipping agent's release to collect the goods from the port. The declaration is made against it.", "إذن الوكيل الملاحي لاستلام البضاعة من الميناء، ويُقدَّم البيان مقابله.", "Распоряжение морского агента о выдаче товаров из порта. Декларация подается на его основании."),
-    who: b("The shipping agent, once the freight and local charges are paid: against the endorsed original bill of lading with a Civil ID copy, or the electronic bill of lading surrendered in Sila; with a sea waybill or a telex release, to the consignee named, with no original.", "الوكيل الملاحي، بعد دفع أجور الشحن والرسوم المحلية: مقابل أصل سند الشحن المظهّر مع صورة البطاقة المدنية، أو سند الشحن الإلكتروني المسلّم في صلة؛ ومع مستند الشحن البحري غير القابل للتداول أو الإفراج البرقي، إلى المرسل إليه المذكور دون أصل.", "Морской агент после оплаты фрахта и местных сборов: по индоссированному оригиналу коносамента с копией гражданского удостоверения личности или по электронному коносаменту, сданному в Sila; при морской накладной или телекс-релизе — названному грузополучателю, без оригинала."),
-    you: b("You issue it once the freight and local charges are paid: against the endorsed original bill of lading with a Civil ID copy, or the electronic bill of lading surrendered in Sila; with a sea waybill or a telex release, to the consignee named, with no original.", "تصدرونه بعد دفع أجور الشحن والرسوم المحلية: مقابل أصل سند الشحن المظهّر مع صورة البطاقة المدنية، أو سند الشحن الإلكتروني المسلّم في صلة؛ ومع مستند الشحن البحري غير القابل للتداول أو الإفراج البرقي، إلى المرسل إليه المذكور دون أصل.", "Вы выдаете его после оплаты фрахта и местных сборов: по индоссированному оригиналу коносамента с копией гражданского удостоверения личности или по электронному коносаменту, сданному в Sila; при морской накладной или телекс-релизе — названному грузополучателю, без оригинала."),
+    who: b("The shipping agent, once the freight and local charges are paid: against the endorsed original bill of lading with the consignee's power of attorney, or the electronic bill of lading surrendered in Sila; with a sea waybill or a telex release, to the consignee named, with no original.", "الوكيل الملاحي، بعد دفع أجور الشحن والرسوم المحلية: مقابل أصل سند الشحن المظهّر مع توكيل المرسل إليه، أو سند الشحن الإلكتروني المسلّم في صلة؛ ومع مستند الشحن البحري غير القابل للتداول أو الإفراج البرقي، إلى المرسل إليه المذكور دون أصل.", "Морской агент после оплаты фрахта и местных сборов: по индоссированному оригиналу коносамента с доверенностью грузополучателя или по электронному коносаменту, сданному в Sila; при морской накладной или телекс-релизе — названному грузополучателю, без оригинала."),
+    you: b("You issue it once the freight and local charges are paid: against the endorsed original bill of lading with the consignee's power of attorney, or the electronic bill of lading surrendered in Sila; with a sea waybill or a telex release, to the consignee named, with no original.", "تصدرونه بعد دفع أجور الشحن والرسوم المحلية: مقابل أصل سند الشحن المظهّر مع توكيل المرسل إليه، أو سند الشحن الإلكتروني المسلّم في صلة؛ ومع مستند الشحن البحري غير القابل للتداول أو الإفراج البرقي، إلى المرسل إليه المذكور دون أصل.", "Вы выдаете его после оплаты фрахта и местных сборов: по индоссированному оригиналу коносамента с доверенностью грузополучателя или по электронному коносаменту, сданному в Sila; при морской накладной или телекс-релизе — названному грузополучателю, без оригинала."),
     when: b("When the goods arrive.", "عند وصول البضاعة.", "По прибытии товаров."),
   },
   INSCERT: {
@@ -148,19 +148,19 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
   },
   IL: {
-    what: b("The importer's licence from the Ministry of Commerce and Industry. Valid one year and covers many shipments.", "رخصة المستورد من وزارة التجارة والصناعة، صالحة سنة وتغطي شحنات كثيرة.", "Лицензия импортера, выданная Министерством торговли и промышленности. Действует один год и охватывает много поставок."),
-    who: b("The Ministry of Commerce and Industry.", "وزارة التجارة والصناعة.", "Министерство торговли и промышленности."),
-    when: b("Kept in your company papers and added to every file.", "محفوظة في أوراق شركتكم وتُضاف إلى كل ملف.", "Хранится в документах вашей компании и добавляется в каждое досье."),
-    tip: b("The licence holder must be named as consignee on the bill of lading.", "يجب ذكر صاحب الرخصة مرسلاً إليه في سند الشحن.", "Владелец лицензии должен быть указан грузополучателем в коносаменте."),
+    what: b("The Ministry of Industry and Trade's licence to import goods the EAEU's single list puts under licensing. Valid for the term and the goods it names.", "ترخيص وزارة الصناعة والتجارة لاستيراد البضائع التي تخضعها القائمة الموحدة للاتحاد للترخيص، صالح للمدة والبضائع المذكورة فيه.", "Лицензия Минпромторга России на ввоз товаров, включенных в единый перечень ЕАЭС как лицензируемые. Действует в течение указанного в ней срока на указанные в ней товары."),
+    who: b("The Ministry of Industry and Trade of the Russian Federation.", "وزارة الصناعة والتجارة في الاتحاد الروسي.", "Минпромторг России."),
+    when: b("Kept in your company papers and added to the files of the goods it covers.", "محفوظة في أوراق شركتكم وتُضاف إلى ملفات البضائع التي تغطيها.", "Хранится в документах вашей компании и добавляется в досье на товары, которые она охватывает."),
+    tip: b("The licence holder is the declarant of the goods: the importer under its foreign trade contract.", "صاحب الترخيص هو المصرّح بالبضاعة: المستورد بموجب عقده التجاري الخارجي.", "Владелец лицензии — декларант товаров: импортер по своему внешнеторговому контракту."),
   },
   CR: {
-    what: b("The company's commercial registration.", "السجل التجاري للشركة.", "Коммерческая регистрация компании."),
-    who: b("The Ministry of Commerce and Industry.", "وزارة التجارة والصناعة.", "Министерство торговли и промышленности."),
+    what: b("The company's extract from the Unified State Register of Legal Entities (USRLE).", "مستخرج الشركة من السجل الحكومي الموحد للكيانات القانونية.", "Выписка из Единого государственного реестра юридических лиц (ЕГРЮЛ)."),
+    who: b("The Federal Tax Service.", "دائرة الضرائب الاتحادية.", "ФНС России."),
     when: b("Kept in your company papers and added to every file.", "محفوظ في أوراق شركتكم ويُضاف إلى كل ملف.", "Хранится в документах вашей компании и добавляется в каждое досье."),
   },
   SIG: {
     what: b("The Chamber of Commerce's record of who may sign for the company. Customs asks for it on every declaration.", "سجل غرفة التجارة لمن يحق له التوقيع عن الشركة، وتطلبه الجمارك في كل بيان.", "Запись торговой палаты о том, кто вправе подписывать от имени компании. Таможня требует ее для каждой декларации."),
-    who: b("The Kuwait Chamber of Commerce and Industry.", "غرفة تجارة وصناعة الكويت.", "Торгово-промышленная палата Российской Федерации."),
+    who: b("The Russia Chamber of Commerce and Industry.", "غرفة تجارة وصناعة روسيا.", "Торгово-промышленная палата Российской Федерации."),
     when: b("Kept in your company papers. Sila warns you before it expires.", "محفوظ في أوراق شركتكم، وتنبّهكم صلة قبل انتهائه.", "Хранится в документах вашей компании. Sila предупредит вас до истечения срока."),
   },
   MANDATE: {
@@ -215,7 +215,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
   },
   IMPPERMIT: {
     what: b("Rosselkhoznadzor's permit to import live animals, their genetic material or feed, applied for in FGIS Argus. It sets the conditions the exporting country's veterinary certificate must meet.", "Rosselkhoznadzor's permit to import live animals, their genetic material or feed, applied for in FGIS Argus. It sets the conditions the exporting country's veterinary certificate must meet.", "Разрешение Россельхознадзора на ввоз живых животных, генетического материала или кормов, оформляемое во ФГИС «Аргус». Оно устанавливает условия, которым должен отвечать ветеринарный сертификат страны-экспортера."),
-    shows: [PAAF_GOODS, b("The conditions the exporting country's veterinary certificate must meet", "The conditions the exporting country's veterinary certificate must meet", "Условия, которым должен отвечать ветеринарный сертификат страны-экспортера")],
+    shows: [PERMIT_GOODS, b("The conditions the exporting country's veterinary certificate must meet", "The conditions the exporting country's veterinary certificate must meet", "Условия, которым должен отвечать ветеринарный сертификат страны-экспортера")],
     who: b("The importer applies to Rosselkhoznadzor in FGIS Argus, and sends the permit to the supplier.", "The importer applies to Rosselkhoznadzor in FGIS Argus, and sends the permit to the supplier.", "Импортер подает заявление в Россельхознадзор во ФГИС «Аргус» и направляет разрешение поставщику."),
     you: b("You apply to Rosselkhoznadzor in FGIS Argus, and send the permit to your supplier.", "You apply to Rosselkhoznadzor in FGIS Argus, and send the permit to your supplier.", "Вы подаете заявление в Россельхознадзор во ФГИС «Аргус» и направляете разрешение поставщику."),
     when: b("Before the goods ship.", "Before the goods ship.", "До отгрузки товаров."),
@@ -302,8 +302,8 @@ const ISSUER: Partial<Record<DocType, Bi>> = {
 };
 /** By sea, how the shipping agent releases the goods, by the bill the file has. */
 const RELEASE: Record<"paper" | "telex" | "swb" | "ebl", { who: Bi; you: Bi }> = {
-  paper: { who: b("The shipping agent, once the freight and local charges are paid: against an original bill of lading, endorsed where it is made out to order, with a Civil ID copy.", "الوكيل الملاحي، بعد دفع أجور الشحن والرسوم المحلية: مقابل أصل سند الشحن، مظهّراً إن كان لأمر، مع صورة البطاقة المدنية.", "Морской агент после оплаты фрахта и местных сборов: по оригиналу коносамента, индоссированному, если он выписан приказу, с копией гражданского удостоверения личности."),
-    you: b("You issue it once the freight and local charges are paid: against an original bill of lading, endorsed where it is made out to order, with a Civil ID copy.", "تصدرونه بعد دفع أجور الشحن والرسوم المحلية: مقابل أصل سند الشحن، مظهّراً إن كان لأمر، مع صورة البطاقة المدنية.", "Вы выдаете его после оплаты фрахта и местных сборов: по оригиналу коносамента, индоссированному, если он выписан приказу, с копией гражданского удостоверения личности.") },
+  paper: { who: b("The shipping agent, once the freight and local charges are paid: against an original bill of lading, endorsed where it is made out to order, with the consignee's power of attorney.", "الوكيل الملاحي، بعد دفع أجور الشحن والرسوم المحلية: مقابل أصل سند الشحن، مظهّراً إن كان لأمر، مع توكيل المرسل إليه.", "Морской агент после оплаты фрахта и местных сборов: по оригиналу коносамента, индоссированному, если он выписан приказу, с доверенностью грузополучателя."),
+    you: b("You issue it once the freight and local charges are paid: against an original bill of lading, endorsed where it is made out to order, with the consignee's power of attorney.", "تصدرونه بعد دفع أجور الشحن والرسوم المحلية: مقابل أصل سند الشحن، مظهّراً إن كان لأمر، مع توكيل المرسل إليه.", "Вы выдаете его после оплаты фрахта и местных сборов: по оригиналу коносамента, индоссированному, если он выписан приказу, с доверенностью грузополучателя.") },
   telex: { who: b("The shipping agent, once the freight and local charges are paid, to the consignee named: the bill was surrendered at origin (telex release), so no original is handed over.", "الوكيل الملاحي، بعد دفع أجور الشحن والرسوم المحلية، إلى المرسل إليه المذكور: سُلّم سند الشحن في بلد الشحن (إفراج برقي)، فلا أصل يُسلَّم.", "Морской агент после оплаты фрахта и местных сборов, названному грузополучателю: коносамент сдан в месте отправления (телекс-релиз), поэтому оригинал не передается."),
     you: b("You issue it once the freight and local charges are paid, to the consignee named: the bill was surrendered at origin (telex release), so no original is handed over.", "تصدرونه بعد دفع أجور الشحن والرسوم المحلية، إلى المرسل إليه المذكور: سُلّم سند الشحن في بلد الشحن (إفراج برقي)، فلا أصل يُسلَّم.", "Вы выдаете его после оплаты фрахта и местных сборов названному грузополучателю: коносамент сдан в месте отправления (телекс-релиз), поэтому оригинал не передается.") },
   swb: { who: b("The shipping agent, once the freight and local charges are paid, to the consignee the sea waybill names, with no original.", "الوكيل الملاحي، بعد دفع أجور الشحن والرسوم المحلية، إلى المرسل إليه المسمّى في مستند الشحن البحري غير القابل للتداول، دون أصل.", "Морской агент после оплаты фрахта и местных сборов, грузополучателю, названному в морской накладной, без оригинала."),

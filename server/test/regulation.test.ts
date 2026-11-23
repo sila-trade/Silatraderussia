@@ -111,7 +111,7 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
   });
 
   it("the registration certificate: medicines and medical devices", () => {
-    expect(hits("G-MOH").every((l) => has(l, 8, 9))).toBe(true);
+    expect(hits("G-REGCERT").every((l) => has(l, 8, 9))).toBe(true);
   });
 
   it("matches the reviewed table of what each rule asks across the tariff", async () => {

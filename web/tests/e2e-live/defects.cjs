@@ -1,6 +1,6 @@
 // A shipment going wrong, and put right, from an empty database, each party on its own screens (docs/build/DEFECTS.md):
 // the supplier's invoice states another Incoterms rule than the file's, and Sila's check sends it back (the correction
-// typed as people do, "CIF Shuwaikh" in the place); its packing list disagrees with the invoice on the packages, and both
+// typed as people do, "CIF Saint Petersburg" in the place); its packing list disagrees with the invoice on the packages, and both
 // are flagged until it sends one that agrees; the importer asks for a certificate of origin the goods don't need (Customs
 // Instruction 43/2024), and the broker sends it back with its reason; on a second file the supplier
 // declines the order, and the importer names another. Every window where it goes wrong and where it is put right is kept
@@ -40,7 +40,7 @@ let t;
     await col.getByRole("button", { name: pay }).click();
     await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
     await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-    await col.selectOption("#post", "shuwaikh").catch(() => {});
+    await col.selectOption("#post", "spb").catch(() => {});
     await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
     await col.getByRole("button", { name: /^Open the file/ }).click();
     if (await col.getByLabel("Review and sign").waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);
@@ -95,10 +95,10 @@ let t;
   await shot("invoice-sent-back-importer", col, `${B}/trade/shipment/?id=${leds}`, colAr);
   await shot("invoice-sent-back-importer-documents", col, `${B}/trade/shipment/?id=${leds}#documents`, colAr);
   // (the rule typed in the place, as people do: it goes to the rule)
-  if (await openOnLink(sp, link, "Commercial invoice")) { await invoice("XL-CI-26-0918-A", "", "CIF Shuwaikh", true); ok(await send(sp, "Lin Wei", "the corrected invoice"), "the supplier sends the invoice corrected, typing \"CIF Shuwaikh\" in the place, and certifying the goods' origin"); }
+  if (await openOnLink(sp, link, "Commercial invoice")) { await invoice("XL-CI-26-0918-A", "", "CIF Saint Petersburg", true); ok(await send(sp, "Lin Wei", "the corrected invoice"), "the supplier sends the invoice corrected, typing \"CIF Saint Petersburg\" in the place, and certifying the goods' origin"); }
   else ok(false, `the link offers no correction: ${(await main(sp)).split("\n").slice(0, 12).join(" / ")}`);
   st = await until(col, (x) => item(x, leds, "INV")?.state === "checked", 20000);
-  ok(item(st, leds, "INV")?.state === "checked" && /^CIF Shuwaikh/.test(st.docs[item(st, leds, "INV")?.doc]?.incoterm ?? ""), `the corrected invoice says CIF Shuwaikh and is checked (${st.docs[item(st, leds, "INV")?.doc]?.incoterm}; ${item(st, leds, "INV")?.state})`);
+  ok(item(st, leds, "INV")?.state === "checked" && /^CIF Saint Petersburg/.test(st.docs[item(st, leds, "INV")?.doc]?.incoterm ?? ""), `the corrected invoice says CIF Saint Petersburg and is checked (${st.docs[item(st, leds, "INV")?.doc]?.incoterm}; ${item(st, leds, "INV")?.state})`);
   ok(!item(st, leds, "COO") && fileOf(st, leds)?.events.some((e) => /^No longer needed: Certificate of origin/.test(e.action.en)), "the corrected invoice gives each line's origin: the certificate of origin comes off, unsent");
 
   // ---- 2. a packing list that disagrees with the invoice on the packages: both flagged, until one agrees

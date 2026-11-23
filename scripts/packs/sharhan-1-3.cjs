@@ -1,7 +1,7 @@
 // Sharhan's first three shipments on Sila (Test), in English, for someone new to the platform: every party is one of his
 // own seats on the one sign-in (Sharhan / his password), so each step says which company to open before what to press.
 // Sharhan Industrial Co., Ltd. (Ningbo) sells to Sharhan General Trading Co. W.L.L., cleared by Sharhan Customs Clearance
-// Co. W.L.L.; Sharhan Shipping Line carries by sea to Shuwaikh and Sharhan Shipping Agency gives the delivery order;
+// Co. W.L.L.; Sharhan Shipping Line carries by sea to Saint Petersburg and Sharhan Shipping Agency gives the delivery order;
 // pack 3 goes through his Sila Test Bank. Three simple shipments, each one step further:
 //  1, plastic food containers, pay later (open account), a sea waybill: nothing to catch, the whole road once;
 //  2, stainless steel cookware, paid in advance: the invoice's line 2 says 16,300 where 2,000 × 6.80 is 13,600 (the
@@ -38,28 +38,28 @@ const SUPPLIER = {
   contact: "Li Wei", role: "Sales manager", color: "#7a3b12", addr: ["No. 88 Jiangnan Road, Beilun District", "Ningbo, Zhejiang 315800, China"], reg: "USCC 91330206MA2H7K3X1Q",
   bank: { name: "Ningbo Harbour Commercial Bank, Beilun Branch", bic: "NHCBCNBN", account: "3301 0400 2117 5508 912" },
 };
-const IMPORTER = { name: K.imp, addr: ["Kuwait City, Block 3, Street 12, Building 7", "Kuwait"], cr: K.cr, licence: K.lic };
+const IMPORTER = { name: K.imp, addr: ["Moscow, Block 3, Street 12, Building 7", "Russia"], cr: K.cr, licence: K.lic };
 const BROKER = K.brk;
-const LINE = { name: K.line, addr: ["Shuwaikh Port, Gate 1", "Kuwait"], color: "#12436b", mark: K.brand.slice(0, 1) + "L" };
-const AGENT = { name: K.agent, addr: ["Shuwaikh Port, Gate 3", "Kuwait"], color: "#0f5c4c" };
-const BANK = { name: "Sila Test Bank", addr: ["Trade Finance Department", "Kuwait City, Kuwait"], color: "#1d3557", bic: "SILTKWKW" };
+const LINE = { name: K.line, addr: ["Saint Petersburg, Gate 1", "Russia"], color: "#12436b", mark: K.brand.slice(0, 1) + "L" };
+const AGENT = { name: K.agent, addr: ["Saint Petersburg, Gate 3", "Russia"], color: "#0f5c4c" };
+const BANK = { name: "Sila Test Bank", addr: ["Trade Finance Department", "Moscow, Russia"], color: "#1d3557", bic: "SILTKWKW" };
 // the address a seat's mail comes to: the cast's own, with the seat's tag where its mailbox takes one
 const MAIL = (tag) => (EMAIL && K.tag ? EMAIL.replace("@", `${CAST === "k1" ? "-" : "+"}${tag}@`) : EMAIL ?? "");
 
 // ------------------------------------------------------------------ the shipments
 
-const ship = (f) => ({ supplier: SUPPLIER, importer: IMPORTER, pol: "Ningbo, China (CNNGB)", pod: "Shuwaikh Port, Kuwait (KWSWK)", place: "Ningbo", currency: "USD", carrier: LINE, ...f });
+const ship = (f) => ({ supplier: SUPPLIER, importer: IMPORTER, pol: "Ningbo, China (CNNGB)", pod: "Big Port of Saint Petersburg, Russia (RULED)", place: "Ningbo", currency: "USD", carrier: LINE, ...f });
 const S1 = ship({
   key: "1-food-containers-sea-pay-later", title: "1. Plastic food containers by sea, pay later (the easiest)", goods: "Plastic food containers",
-  incoterm: "CFR Shuwaikh Port", vessel: `${K.brand} PEARL`, voyage: "2611W", container: container(K.box, "261101"), seal: "HL2611041", bl: `${K.code}26NGB00101`,
-  invoiceNo: "HIC-INV-26-0101", proformaNo: "HIC-PI-26-0101", marks: `${K.brand} / KUWAIT / HIC-0101 / 1-400`,
+  incoterm: "CFR Saint Petersburg", vessel: `${K.brand} PEARL`, voyage: "2611W", container: container(K.box, "261101"), seal: "HL2611041", bl: `${K.code}26NGB00101`,
+  invoiceNo: "HIC-INV-26-0101", proformaNo: "HIC-PI-26-0101", marks: `${K.brand} / RUSSIA / HIC-0101 / 1-400`,
   lines: [{ desc: "Plastic food storage containers, set of 5", hs: "3924100000", unit: "sets", qty: 4000, price: 3.2, origin: "CN", packages: 400, net: 3200, gross: 3600 }],
   dates: { pi: "2026-11-03", inv: "2026-11-07", bl: "2026-11-08", eta: "2026-11-28" }, doNo: "HSA-DO-26-0101",
 });
 const S2 = ship({
   key: "2-cookware-sea-paid-in-advance", title: "2. Stainless steel cookware by sea, paid in advance (one mistake to catch)", goods: "Stainless steel cookware",
-  incoterm: "CFR Shuwaikh Port", vessel: `${K.brand} PEARL`, voyage: "2612W", container: container(K.box, "261202"), seal: "HL2612077", bl: `${K.code}26NGB00102`,
-  invoiceNo: "HIC-INV-26-0102", proformaNo: "HIC-PI-26-0102", marks: `${K.brand} / KUWAIT / HIC-0102 / 1-320`,
+  incoterm: "CFR Saint Petersburg", vessel: `${K.brand} PEARL`, voyage: "2612W", container: container(K.box, "261202"), seal: "HL2612077", bl: `${K.code}26NGB00102`,
+  invoiceNo: "HIC-INV-26-0102", proformaNo: "HIC-PI-26-0102", marks: `${K.brand} / RUSSIA / HIC-0102 / 1-320`,
   lines: [
     { desc: "Stainless steel cooking pot set, 6 pieces", hs: "7323930000", unit: "sets", qty: 1200, price: 14.5, origin: "CN", packages: 200, net: 4800, gross: 5300 },
     { desc: "Stainless steel frying pan, 28 cm", hs: "7323930000", unit: "pcs", qty: 2000, price: 6.8, origin: "CN", packages: 120, net: 2600, gross: 2900 },
@@ -71,8 +71,8 @@ const S2 = ship({
 });
 const S3 = ship({
   key: "3-towels-sea-through-your-bank", title: "3. Cotton towels by sea, documents against payment through your bank", goods: "Cotton towels",
-  incoterm: "CFR Shuwaikh Port", vessel: `${K.brand} PEARL`, voyage: "2613W", container: container(K.box, "261303"), seal: "HL2613102", bl: `${K.code}26NGB00103`,
-  invoiceNo: "HIC-INV-26-0103", proformaNo: "HIC-PI-26-0103", marks: `${K.brand} / KUWAIT / HIC-0103 / 1-500`,
+  incoterm: "CFR Saint Petersburg", vessel: `${K.brand} PEARL`, voyage: "2613W", container: container(K.box, "261303"), seal: "HL2613102", bl: `${K.code}26NGB00103`,
+  invoiceNo: "HIC-INV-26-0103", proformaNo: "HIC-PI-26-0103", marks: `${K.brand} / RUSSIA / HIC-0103 / 1-500`,
   lines: [
     { desc: "Cotton bath towels, 70 x 140 cm", hs: "6302600000", unit: "pcs", qty: 6000, price: 3.9, origin: "CN", packages: 300, net: 3900, gross: 4200 },
     { desc: "Cotton hand towels, 40 x 70 cm", hs: "6302600000", unit: "pcs", qty: 8000, price: 1.45, origin: "CN", packages: 200, net: 1680, gross: 1850 },
@@ -120,7 +120,7 @@ function transport(f, { waybill }) {
   return {
     issuer: { name: LINE.name, lines: LINE.addr, color: LINE.color, mark: LINE.mark },
     title: waybill ? "Sea waybill" : "Bill of lading", subtitle: waybill ? "Non-negotiable · port to port" : "Port to port shipment · ORIGINAL",
-    meta: [[waybill ? "Sea waybill no." : "B/L no.", f.bl], ["Shipped on board", day(f.dates.bl)], ["Freight", "Prepaid"], ["Expected at Shuwaikh", day(f.dates.eta)]],
+    meta: [[waybill ? "Sea waybill no." : "B/L no.", f.bl], ["Shipped on board", day(f.dates.bl)], ["Freight", "Prepaid"], ["Expected at Saint Petersburg", day(f.dates.eta)]],
     meta2: [["Vessel / voyage", `${f.vessel} ${f.voyage}`], ["Port of loading", f.pol], ["Port of discharge", f.pod], ...(waybill ? [] : [["Originals issued", "3 (three)"]])],
     parties: [{ label: "Shipper", lines: party(SUPPLIER) }, { label: "Consignee", lines: waybill ? party(IMPORTER) : ["To the order of the shipper"] }, { label: "Notify party", lines: party(IMPORTER) }],
     table: { cols: [["Container / seal", "l"], ["Marks", "l"], ["Packages", "r"], ["Description of goods", "l"], ["Gross kg", "r"]],
@@ -137,7 +137,7 @@ function deliveryOrder(f) {
     parties: [{ label: "Deliver to", lines: party(IMPORTER) }, { label: "Container / seal", lines: [f.container, `Seal ${f.seal}`] }],
     table: { cols: [["Marks", "l"], ["Packages", "r"], ["Description", "l"], ["Gross kg", "r"]], rows: [[f.marks, num(f.packages, 0), f.goods, num(f.gross, 0)]] },
     cert: "Please deliver the goods above to the party named, against customs release. Freight and local charges settled.",
-    signer: { name: "Operations desk", role: AGENT.name }, stamp: { text: `${AGENT.name.toUpperCase()} · RELEASED`, color: AGENT.color }, place: "Kuwait",
+    signer: { name: "Operations desk", role: AGENT.name }, stamp: { text: `${AGENT.name.toUpperCase()} · RELEASED`, color: AGENT.color }, place: "Russia",
   };
 }
 /** The collecting bank's request for payment to the importer (URC 522 art. 5: presentation), with the documents held. */
@@ -149,7 +149,7 @@ function payRequest(f) {
     parties: [{ label: "Drawee", lines: party(IMPORTER) }, { label: "Drawer", lines: [SUPPLIER.name, ...SUPPLIER.addr] }, { label: "Collecting bank", lines: [BANK.name, `SWIFT ${BANK.bic}`] }],
     blocks: [{ heading: "Documents held for you", text: `Commercial invoice ${f.invoiceNo}; bill of lading ${f.bl}, full set of 3 originals. Released to you against payment of USD ${num(f.total)}.` }],
     cert: "We hold the documents above under the drawer's collection instruction and release them to you against payment.",
-    signer: { name: "Trade finance", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · COLLECTIONS`, color: BANK.color }, place: "Kuwait City", date: f.dates.bl,
+    signer: { name: "Trade finance", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · COLLECTIONS`, color: BANK.color }, place: "Moscow", date: f.dates.bl,
   };
 }
 function transfer(f) {
@@ -159,7 +159,7 @@ function transfer(f) {
     parties: [{ label: "Ordering customer", lines: party(IMPORTER) }, { label: "Beneficiary's bank", lines: [SUPPLIER.bank.name, `SWIFT ${SUPPLIER.bank.bic}`] }, { label: "Beneficiary", lines: [SUPPLIER.name, `Account ${SUPPLIER.bank.account}`] }],
     blocks: [{ heading: "Remittance information", text: `Payment in advance, proforma invoice ${f.proformaNo}` }],
     cert: "We confirm that the transfer above was sent by SWIFT on the value date shown, debiting the ordering customer's account.",
-    signer: { name: "Payments operations", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · PAYMENTS`, color: BANK.color }, place: "Kuwait City", date: f.transfer.date,
+    signer: { name: "Payments operations", role: BANK.name }, stamp: { text: `${BANK.name.toUpperCase()} · PAYMENTS`, color: BANK.color }, place: "Moscow", date: f.transfer.date,
   };
 }
 
@@ -204,7 +204,7 @@ which company to open ("← Choose company" at the top left, then Open beside it
 | ${SUPPLIER.name} | The supplier in China: sends the invoices and the bill of lading |
 | ${BROKER} | Your customs broker: prepares the customs declaration |
 | ${LINE.name} | The shipping line that carries the container |
-| ${AGENT.name} | The shipping agent at Shuwaikh: gives the delivery order |
+| ${AGENT.name} | The shipping agent at Saint Petersburg: gives the delivery order |
 | Sila Test Bank | Your bank (shipment 3 only) |
 
 Each shipment's folder holds "00 What to select.pdf" (the steps, in order) and the documents numbered in the order they

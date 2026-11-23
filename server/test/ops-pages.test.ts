@@ -56,7 +56,7 @@ describe("the monitoring page, every job on", () => {
       ('851712:VN', '851712', 'VN', null, now() - interval '3 days', now() - interval '1 hour', null, null),
       ('020714:BR', '020714', 'BR', null, null, now() - interval '1 hour', 'HTTP 500', now() - interval '2 days')`);
     // the government sources: one read yesterday, one whose read failed; a change waiting for its reviewer
-    const read = SOURCES.find((s) => s.id === "kgac-circulars") ?? SOURCES[0], failed = SOURCES.find((s) => s !== read)!;
+    const read = SOURCES.find((s) => s.id === "fts-news") ?? SOURCES[0], failed = SOURCES.find((s) => s !== read)!;
     await pool.query("insert into reg_sources (id, url, checked_at, error) values ($1, 'https://src.example/a', now() - interval '1 day', null), ($2, 'https://src.example/b', now() - interval '1 day', 'HTTP 404')", [read.id, failed.id]);
     await pool.query("insert into reg_changes (id, data, source, state, at) values ('RC-1', '{}', $1, 'open', now() - interval '5 hours')", [read.id]);
     // due diligence: two parties checked, one of them overdue, and two sources that couldn't be read on its last run

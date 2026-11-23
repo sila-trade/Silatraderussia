@@ -1,7 +1,7 @@
 // Tawfiq's manual runs, packs 20 to 22, all in Arabic, on his companies on the site, each a step harder than the last:
 // Nour test supplier (here a Saudi trading house in Jeddah) sells Saudi-made goods to Nour Trading Co, cleared by his
 // brokerage (also named "Nour test supplier" on the site); his carrier, Nour shipping, reached by its link, is the
-// shipping agent at Shuwaikh (20, 21) and the line that issues the eBL and the agent (22); his bank is Sila's test bank,
+// shipping agent at Saint Petersburg (20, 21) and the line that issues the eBL and the agent (22); his bank is Sila's test bank,
 // which a test run reaches at any e-mail he gives it (21, 22). Every paper, the select sheets and the README are in
 // Arabic, for working Sila in Arabic, and each select sheet speaks the screens' own Arabic words. Each planted defect is
 // one a fixed rule in Sila checks, beside its corrected copy:
@@ -23,8 +23,8 @@ const { SUPPLIER, IMPORTER } = require("./nour-17-19.cjs");
 const BROKER = "Nour test supplier (مكتب التخليص)";
 const SHIPPING = "Nour shipping";
 // his bank on the site: Sila's test bank, reached at an e-mail he gives (a test run only)
-const BANK = { ar: "بنك صلة التجريبي", name: "Sila Test Bank", addr: ["شارع خالد بن الوليد، شرق", "الكويت"], color: "#1d4e89", bic: "SILAKWKW" };
-const AGENT = { ar: "Nour shipping", name: "Nour shipping", addr: ["ميناء الشويخ، البوابة 1", "الكويت"], color: "#0f4c5c" };
+const BANK = { ar: "بنك صلة التجريبي", name: "Sila Test Bank", addr: ["شارع خالد بن الوليد، شرق", "روسيا"], color: "#1d4e89", bic: "SILAKWKW" };
+const AGENT = { ar: "Nour shipping", name: "Nour shipping", addr: ["ميناء سانت بطرسبرغ، البوابة 1", "روسيا"], color: "#0f4c5c" };
 const pty = (o) => [o.ar && o.ar !== o.name ? `${o.ar} (${o.name})` : o.name, ...(o.addr ?? []), o.email ? `البريد: ${o.email}` : ""].filter(Boolean);
 const day = arDay;
 const CUR = { SAR: "ريال سعودي", USD: "دولار أمريكي" };
@@ -35,11 +35,11 @@ const money = (f, v) => `${num(v)} ${CUR[f.currency]}`;
 
 const S20 = {
   key: "20-awani-bahri-hesab-maftouh", title: "20. أوعية حفظ الطعام بحراً، حساب مفتوح (سهلة)", level: "سهلة", goods: "أوعية حفظ الطعام وسلال المهملات",
-  pol: "ميناء جدة الإسلامي (SAJED)", pod: "ميناء الشويخ، الكويت (KWSWK)", place: "جدة", incoterm: "CFR ميناء الشويخ", currency: "SAR",
+  pol: "ميناء جدة الإسلامي (SAJED)", pod: "ميناء سانت بطرسبرغ، روسيا (RULED)", place: "جدة", incoterm: "CFR ميناء سانت بطرسبرغ", currency: "SAR",
   producer: { ar: "مصنع جدة للمنتجات البلاستيكية", name: "Jeddah Plastic Products Factory", addr: ["المدينة الصناعية الأولى، جدة", "المملكة العربية السعودية"] },
   carrier: { ar: "خط البحر الأحمر للحاويات", name: "Red Sea Container Line", addr: ["مكتب 14، ميناء جدة الإسلامي", "جدة، المملكة العربية السعودية"], color: "#8a1c1c" },
   vessel: "RED SEA STAR", voyage: "2647N", container: container("RSCU", "264711"), seal: "RS2647008", bl: "RSCL26JED04417",
-  invoiceNo: "NTS-INV-26-0220", proformaNo: "NTS-PI-26-0220", marks: "NOUR / KUWAIT / NTS-0220 / 1-760",
+  invoiceNo: "NTS-INV-26-0220", proformaNo: "NTS-PI-26-0220", marks: "NOUR / RUSSIA / NTS-0220 / 1-760",
   lines: [
     { desc: "أوعية بلاستيكية لحفظ الطعام، طقم 5 قطع", hs: "3924100000", unit: "طقم", qty: 6000, price: 18.5, origin: "SA", packages: 500, net: 4200, gross: 4650 },
     { desc: "سلال مهملات بلاستيكية، 20 لتراً", hs: "3924900001", unit: "قطعة", qty: 3600, price: 12, origin: "SA", packages: 260, net: 3240, gross: 3560 },
@@ -50,11 +50,11 @@ const S20 = {
 };
 const S21 = {
   key: "21-haleeb-bahri-mustanadat-muqabil-dafa", title: "21. حليب طويل الأجل بحراً، المستندات مقابل الدفع (متوسطة)", level: "متوسطة", goods: "حليب طويل الأجل",
-  pol: "ميناء الملك عبدالعزيز، الدمام (SADMM)", pod: "ميناء الشويخ، الكويت (KWSWK)", place: "جدة", incoterm: "CFR ميناء الشويخ", currency: "SAR",
+  pol: "ميناء الملك عبدالعزيز، الدمام (SADMM)", pod: "ميناء سانت بطرسبرغ، روسيا (RULED)", place: "جدة", incoterm: "CFR ميناء سانت بطرسبرغ", currency: "SAR",
   producer: { ar: "مصنع الخرج للألبان", name: "Al-Kharj Dairy Factory", addr: ["المدينة الصناعية، الخرج", "المملكة العربية السعودية"] },
   carrier: { ar: "خط الخليج العربي للحاويات", name: "Arabian Gulf Container Line", addr: ["مكتب 210، ميناء الملك عبدالعزيز", "الدمام، المملكة العربية السعودية"], color: "#0b5d7a" },
   vessel: "GULF CREST", voyage: "2646S", container: container("AGLU", "264622"), seal: "AG2646551", bl: "AGCL26DMM05219",
-  invoiceNo: "NTS-INV-26-0221", proformaNo: "NTS-PI-26-0221", plNo: "NTS-PL-26-0221", marks: "NOUR / KUWAIT / NTS-0221 / 1-2400",
+  invoiceNo: "NTS-INV-26-0221", proformaNo: "NTS-PI-26-0221", plNo: "NTS-PL-26-0221", marks: "NOUR / RUSSIA / NTS-0221 / 1-2400",
   lines: [
     { desc: "حليب طويل الأجل كامل الدسم، عبوة 1 لتر، كرتون 12 عبوة", hs: "0401201101", unit: "عبوة", qty: 19200, price: 4.25, origin: "SA", packages: 1600, net: 19780, gross: 21120, batch: "KH-2610-01", produced: "2026-10-20", expires: "2027-04-18" },
     { desc: "حليب طويل الأجل خالي الدسم، عبوة 1 لتر، كرتون 12 عبوة", hs: "0401109000", unit: "عبوة", qty: 9600, price: 4.1, origin: "SA", packages: 800, net: 9890, gross: 10560, batch: "KH-2610-02", produced: "2026-10-21", expires: "2027-04-19" },
@@ -65,10 +65,10 @@ const S21 = {
 };
 const S22 = {
   key: "22-matabikh-bahri-itimad-mustanadi", title: "22. دواليب مطبخ وخزائن ملابس بحراً، اعتماد مستندي وسند شحن إلكتروني (صعبة)", level: "صعبة", goods: "دواليب مطبخ وخزائن ملابس",
-  pol: "ميناء الملك عبدالعزيز، الدمام (SADMM)", pod: "ميناء الشويخ، الكويت (KWSWK)", place: "جدة", incoterm: "CIF ميناء الشويخ", currency: "SAR",
+  pol: "ميناء الملك عبدالعزيز، الدمام (SADMM)", pod: "ميناء سانت بطرسبرغ، روسيا (RULED)", place: "جدة", incoterm: "CIF ميناء سانت بطرسبرغ", currency: "SAR",
   producer: { ar: "مصنع الشرقية للأثاث", name: "Eastern Furniture Factory", addr: ["المدينة الصناعية الثانية، الدمام", "المملكة العربية السعودية"] },
   vessel: "NOUR SPIRIT", voyage: "2645E", container: container("NOUU", "264503"), seal: "NS2645119",
-  invoiceNo: "NTS-INV-26-0222", proformaNo: "NTS-PI-26-0222", plNo: "NTS-PL-26-0222", marks: "NOUR / KUWAIT / NTS-0222 / 1-312",
+  invoiceNo: "NTS-INV-26-0222", proformaNo: "NTS-PI-26-0222", plNo: "NTS-PL-26-0222", marks: "NOUR / RUSSIA / NTS-0222 / 1-312",
   lines: [
     { desc: "دولاب مطبخ علوي، خشب MDF مطلي، 80 سم", hs: "9403202001", unit: "قطعة", qty: 240, price: 690, origin: "SA", packages: 240, net: 6480, gross: 7200 },
     { desc: "خزانة ملابس بثلاثة أبواب، خشب MDF", hs: "9403202001", unit: "قطعة", qty: 72, price: 1850, origin: "SA", packages: 72, net: 5760, gross: 6480 },
@@ -135,7 +135,7 @@ function packingList(f, { batches = false, expiries = {} } = {}) {
 function gccOrigin(f, { number, chamber, color = "#3d3f8f" }) {
   return {
     rtl: true, issuer: { name: chamber, lines: ["شهادة منشأ لمنتجات دول مجلس التعاون لدول الخليج العربية", "المملكة العربية السعودية"], color, mark: "و" },
-    title: "شهادة منشأ خليجية", subtitle: "GCC certificate of origin", meta: [["رقم الشهادة", number], ["تاريخ الإصدار", day(f.dates.coo)], ["بلد المنشأ", "المملكة العربية السعودية"], ["الفاتورة", f.invoiceNo]],
+    title: "شهادة منشأ خليجية", subtitle: "CT-1 certificate of origin", meta: [["رقم الشهادة", number], ["تاريخ الإصدار", day(f.dates.coo)], ["بلد المنشأ", "المملكة العربية السعودية"], ["الفاتورة", f.invoiceNo]],
     parties: [{ label: "المصدّر", lines: pty(SUPPLIER) }, { label: "المنتِج", lines: pty(f.producer) }, { label: "المرسل إليه", lines: pty(IMPORTER) }, { label: "النقل", lines: [`${f.vessel} ${f.voyage}`, `${f.pol} إلى ${f.pod}`] }],
     table: { cols: [["العلامات", "l"], ["وصف البضاعة", "l"], ["البند", "l"], ["الكمية", "r"], ["القائم كغ", "r"]],
       rows: f.lines.map((l) => [f.marks, l.desc, l.hs.slice(0, 6), `${num(l.qty, 0)} ${l.unit}`, num(l.gross, 0)]) },
@@ -179,12 +179,12 @@ function billOfLading(f, { toOrder = false, toBank = false, waybill = false, con
 function deliveryOrder(f, { number, ref, against = "سند الشحن", note }) {
   const boxes = f.containers ?? [f.container, f.container2].filter(Boolean);
   return {
-    rtl: true, issuer: { name: AGENT.ar, lines: ["الوكيل الملاحي في ميناء الشويخ", ...AGENT.addr], color: AGENT.color, mark: "إ" },
+    rtl: true, issuer: { name: AGENT.ar, lines: ["الوكيل الملاحي في ميناء سانت بطرسبرغ", ...AGENT.addr], color: AGENT.color, mark: "إ" },
     title: "إذن تسليم", subtitle: "Delivery order", meta: [["رقم الإذن", number], ["التاريخ", day(f.dates.do)], [against, ref], ["السفينة / الرحلة", `${f.vessel} ${f.voyage}`]],
     parties: [{ label: "يُسلَّم إلى", lines: pty(IMPORTER) }],
     table: { cols: [["الحاوية", "l"], ["العلامات", "l"], ["الطرود", "r"], ["الوصف", "l"], ["القائم كغ", "r"]], rows: [[boxes.join("، "), f.marks, num(f.packages, 0), f.goods, num(f.gross, 0)]] },
     cert: `يُرجى تسليم البضاعة أعلاه إلى الطرف المذكور بعد الإفراج الجمركي. سُدّدت أجور الشحن والرسوم المحلية.${note ? ` ${note}` : ""}`,
-    signer: { name: "قسم العمليات", role: AGENT.ar }, place: "الكويت", date: f.dates.do, stamp: { text: `${AGENT.ar} · أُفرج عنها`, color: AGENT.color },
+    signer: { name: "قسم العمليات", role: AGENT.ar }, place: "روسيا", date: f.dates.do, stamp: { text: `${AGENT.ar} · أُفرج عنها`, color: AGENT.color },
   };
 }
 /** The collecting bank's advice to the importer: the documents it holds and what it asks (URC 522 Art. 6). */
@@ -196,10 +196,10 @@ function collectionAdvice(f, { da = false, held } = {}) {
     meta2: [["المبلغ", money(f, f.total)], ["الشروط", da ? `المستندات مقابل القبول (D/A): كمبيالة تستحق بعد ${f.draft.tenor} يوماً من الاطلاع` : "المستندات مقابل الدفع (D/P)"], ["القواعد", "URC 522"]],
     parties: [{ label: "المسحوب عليه", lines: pty(IMPORTER) }, { label: "البنك المحصِّل", lines: [BANK.ar, ...BANK.addr] }],
     table: { cols: [["المستند", "l"], ["الرقم", "l"], ["الأصول", "r"]], rows: held ?? [
-      ["الفاتورة التجارية", f.invoiceNo, "1"], ["قائمة التعبئة", f.plNo, "1"], ["شهادة المنشأ الخليجية", "ECC-GCC-26-40512", "1"], ["الشهادة الصحية", f.health.number, "1"], ["سند الشحن", `${f.bl}`, "3/3"]] },
+      ["الفاتورة التجارية", f.invoiceNo, "1"], ["قائمة التعبئة", f.plNo, "1"], ["شهادة المنشأ الخليجية", "ECC-EAEU-26-40512", "1"], ["الشهادة الصحية", f.health.number, "1"], ["سند الشحن", `${f.bl}`, "3/3"]] },
     cert: da ? `وردتنا المستندات أعلاه للتحصيل لصالح ${SUPPLIER.ar}. نسلّمها إليكم مقابل قبولكم الكمبيالة ${f.draft.number} بمبلغ ${money(f, f.total)}، ولا نسلّمها قبل القبول.`
       : `وردتنا المستندات أعلاه للتحصيل لصالح ${SUPPLIER.ar}. نسلّمها إليكم مقابل سداد ${money(f, f.total)}، ولا نسلّمها قبل السداد.`,
-    signer: { name: "قسم التجارة الدولية", role: BANK.ar }, place: "الكويت", date: f.dates.advice, stamp: { text: `${BANK.ar} · عمليات التجارة`, color: BANK.color },
+    signer: { name: "قسم التجارة الدولية", role: BANK.ar }, place: "روسيا", date: f.dates.advice, stamp: { text: `${BANK.ar} · عمليات التجارة`, color: BANK.color },
   };
 }
 /** The letter of credit as the issuing bank prints its MT700 (UCP 600). */
@@ -208,7 +208,7 @@ function letterOfCredit(f, { rules = "UCP LATEST VERSION", calls, more = [] } = 
   const c = f.credit;
   const rows = [
     ["40A", "نوع الاعتماد", "غير قابل للنقض"], ["20", "رقم الاعتماد", c.number], ["31C", "تاريخ الإصدار", day(f.dates.lc)], ["40E", "القواعد", rules],
-    ["31D", "تاريخ ومكان الانتهاء", `${day(c.expiry)}، الكويت`], ["50", "طالب فتح الاعتماد", IMPORTER.ar], ["59", "المستفيد", SUPPLIER.ar],
+    ["31D", "تاريخ ومكان الانتهاء", `${day(c.expiry)}، روسيا`], ["50", "طالب فتح الاعتماد", IMPORTER.ar], ["59", "المستفيد", SUPPLIER.ar],
     ["32B", "العملة والمبلغ", `${CUR[f.currency]} ${num(f.total)}`], ["41A", "متاح لدى", "أي بنك، بالدفع"], ["43P", "الشحن الجزئي", "غير مسموح"], ["43T", "المسافنة", "غير مسموحة"],
     ["44E", "ميناء الشحن", f.pol], ["44F", "ميناء التفريغ", f.pod], ["44C", "آخر موعد للشحن", day(c.latest)],
     ["45A", "البضاعة", `${f.goods}، ${f.incoterm}، كما في الفاتورة المبدئية ${f.proformaNo}`],
@@ -222,7 +222,7 @@ function letterOfCredit(f, { rules = "UCP LATEST VERSION", calls, more = [] } = 
     parties: [{ label: "طالب فتح الاعتماد", lines: pty(IMPORTER) }, { label: "المستفيد", lines: pty(SUPPLIER) }],
     table: { cols: [["الحقل", "l"], ["البيان", "l"], ["القيمة", "l"]], rows },
     cert: "يخضع هذا الاعتماد للأصول والأعراف الموحدة للاعتمادات المستندية (UCP 600). نتعهد بالدفع مقابل مستندات مطابقة تُقدَّم وفق شروطه.",
-    signer: { name: "قسم الاعتمادات المستندية", role: BANK.ar }, place: "الكويت", date: f.dates.lc, stamp: { text: `${BANK.ar} · الاعتمادات`, color: BANK.color },
+    signer: { name: "قسم الاعتمادات المستندية", role: BANK.ar }, place: "روسيا", date: f.dates.lc, stamp: { text: `${BANK.ar} · الاعتمادات`, color: BANK.color },
   };
 }
 /** The insurance certificate: 110% of the invoice, all risks. `late`: issued the day after loading, with no cover from it. */
@@ -241,7 +241,7 @@ function insurance(f, { late, payee = [`لأمر ${BANK.ar}`, IMPORTER.ar] }) {
 
 // ------------------------------------------------------------------ the select sheets, in Arabic (the screens' Arabic words)
 
-const deal = (f, { pay, how = "بحري", doc, more = [], after = [], books = "يحجز المورد النقل", post = "ميناء الشويخ" }) => [
+const deal = (f, { pay, how = "بحري", doc, more = [], after = [], books = "يحجز المورد النقل", post = "ميناء سانت بطرسبرغ" }) => [
   ["المورد", "من مورّدكم؟", SUPPLIER.name],
   ["المورد", "بلد منشأ البضاعة", COUNTRY[f.lines[0].origin]],
   ["المورد", f.from && f.from !== "SA" ? "من أين تُشحن البضاعة؟" : "من أين تُشحن البضاعة؟ (لا يظهر إلا إن كان بلد المورد في صلة غير السعودية)", COUNTRY[f.from ?? "SA"]],
@@ -265,7 +265,7 @@ const arrivedRow = (n) => [`قبل ${n}`, "يصدر إذن التسليم بعد
 
 const SELECT20 = {
   rtl: true, title: S20.title,
-  sub: `أسهل الثلاث: طرفان يتبادلان المستندات ومخلّص. تبيع ${SUPPLIER.name} أوعية حفظ طعام وسلال مهملات من صنع جدة إلى ${IMPORTER.name}، CFR ميناء الشويخ، ${money(S20, S20.total)}، تُدفع خلال 60 يوماً من تاريخ سند الشحن. منتجات وطنية خليجية: لا رسوم بشهادة منشأ خليجية.`,
+  sub: `أسهل الثلاث: طرفان يتبادلان المستندات ومخلّص. تبيع ${SUPPLIER.name} أوعية حفظ طعام وسلال مهملات من صنع جدة إلى ${IMPORTER.name}، CFR ميناء سانت بطرسبرغ، ${money(S20, S20.total)}، تُدفع خلال 60 يوماً من تاريخ سند الشحن. منتجات وطنية خليجية: لا رسوم بشهادة منشأ خليجية.`,
   sections: [
     { heading: `شحنة جديدة، باسم ${IMPORTER.name}`, rows: deal(S20, { pay: "الحساب المفتوح", doc: "سند شحن ورقي", after: [["الصفقة", "تحت «سند شحن ورقي»", "في حاويات، ثم الأصول بالبريد السريع"]] }) },
     { heading: "ما تسأله صلة لاحقاً", rows: [
@@ -274,7 +274,7 @@ const SELECT20 = {
       ...lineRows(S20),
       ["الفاتورة: مبلغ البند 2 كما هو مطبوع", `في الأصل ${num(S20.badAmount)}، وفي المصحح ${num(S20.lines[1].qty * S20.lines[1].price)}؛ الإجمالي ${num(S20.total)} في الاثنين`],
       ["الفاتورة: علامات الشحن", S20.marks],
-      ["شهادة المنشأ الخليجية", `JCC-GCC-26-11820، وزارة الصناعة والثروة المعدنية، المنتِج ${S20.producer.ar}`],
+      ["شهادة المنشأ الخليجية", `JCC-EAEU-26-11820، وزارة الصناعة والثروة المعدنية، المنتِج ${S20.producer.ar}`],
       ["سند الشحن", `${S20.bl}؛ الحاوية ${S20.container}؛ المرسل إليه ${IMPORTER.name}؛ الشحن ${day(S20.dates.bl)}؛ الوصول ${day(S20.dates.eta)}`],
       agentRow,
       arrivedRow("05"),
@@ -293,7 +293,7 @@ const SELECT20 = {
 };
 const SELECT21 = {
   rtl: true, title: S21.title,
-  sub: `متوسطة: يدخل البنك بين الطرفين. تبيع ${SUPPLIER.name} حليباً طويل الأجل من صنع الخرج إلى ${IMPORTER.name}، CFR ميناء الشويخ، ${money(S21, S21.total)}، المستندات مقابل الدفع: ترسل المورّدة الأصول إلى بنككم، فتدفعون له ويسلّمكم إياها. أغذية: تطلب صلة شهادة صحية تذكر التشغيلات.`,
+  sub: `متوسطة: يدخل البنك بين الطرفين. تبيع ${SUPPLIER.name} حليباً طويل الأجل من صنع الخرج إلى ${IMPORTER.name}، CFR ميناء سانت بطرسبرغ، ${money(S21, S21.total)}، المستندات مقابل الدفع: ترسل المورّدة الأصول إلى بنككم، فتدفعون له ويسلّمكم إياها. أغذية: تطلب صلة شهادة صحية تذكر التشغيلات.`,
   sections: [
     { heading: `شحنة جديدة، باسم ${IMPORTER.name}`, rows: deal(S21, { pay: "التحصيل المستندي", doc: "سند شحن ورقي", after: [["الصفقة", "تحت «سند شحن ورقي»", "في حاويات"]], more: [["الصفقة", "تحت «التحصيل المستندي»", "مقابل الدفع (D/P)"], ["الصفقة", "هل يموّلها بنككم؟", "دون تمويل"]] }) },
     { heading: "ما تسأله صلة لاحقاً", rows: [
@@ -303,7 +303,7 @@ const SELECT21 = {
       bankRow,
       ...lineRows(S21, (l) => `التشغيلة ${l.batch}، إنتاج ${day(l.produced)}، انتهاء ${day(l.expires)}`),
       ["قائمة التعبئة", `${S21.plNo}، البنود كما في الفاتورة مع التشغيلات وتاريخي الإنتاج والانتهاء`],
-      ["شهادة المنشأ الخليجية", `ECC-GCC-26-40512، وزارة الصناعة والثروة المعدنية، المنتِج ${S21.producer.ar}`],
+      ["شهادة المنشأ الخليجية", `ECC-EAEU-26-40512، وزارة الصناعة والثروة المعدنية، المنتِج ${S21.producer.ar}`],
       ["الشهادة الصحية: الرقم، المرجع للتحقق، التاريخ، التشغيلات", `${S21.health.number}، ${S21.health.verify}، ${day(S21.health.date)}؛ في الأصل KH-2610-01 و${S21.health.wrongBatch}، وفي المصحح KH-2610-01 وKH-2610-02`],
       ["سند الشحن", `${S21.bl}؛ لأمر الشاحن؛ الحاوية ${S21.container}؛ الشحن ${day(S21.dates.bl)}؛ الوصول ${day(S21.dates.eta)}`],
       [`${SUPPLIER.name}: تعليمات التحصيل`, `المستندات مقابل الدفع، المبلغ ${money(S21, S21.total)}، الحساب أعلاه؛ ثم «أرسلوا الأصول إلى البنك» بالبريد السريع`],
@@ -327,7 +327,7 @@ const SELECT21 = {
 };
 const SELECT22 = {
   rtl: true, title: S22.title,
-  sub: `أصعب الثلاث: يصدر بنككم اعتماداً مستندياً، ويصدر ${SHIPPING} سند شحن إلكترونياً في صلة يمر عبر البنك إليكم. تبيع ${SUPPLIER.name} دواليب مطبخ وخزائن ملابس من صنع الدمام إلى ${IMPORTER.name}، CIF ميناء الشويخ، ${money(S22, S22.total)}. يرفض البنك المستندات أول مرة: شهادة التأمين مؤرخة بعد الشحن.`,
+  sub: `أصعب الثلاث: يصدر بنككم اعتماداً مستندياً، ويصدر ${SHIPPING} سند شحن إلكترونياً في صلة يمر عبر البنك إليكم. تبيع ${SUPPLIER.name} دواليب مطبخ وخزائن ملابس من صنع الدمام إلى ${IMPORTER.name}، CIF ميناء سانت بطرسبرغ، ${money(S22, S22.total)}. يرفض البنك المستندات أول مرة: شهادة التأمين مؤرخة بعد الشحن.`,
   sections: [
     { heading: `شحنة جديدة، باسم ${IMPORTER.name}`, rows: deal(S22, { pay: "اعتماد مستندي", doc: "سند شحن إلكتروني (eBL)", more: [["الصفقة", "تحت «اعتماد مستندي» (إن ظهر اختيار)", "اعتماد مستندي جديد"], ["الصفقة", "هل يموّلها بنككم؟", "دون تمويل"]] }) },
     { heading: "ما تسأله صلة لاحقاً", rows: [
@@ -339,7 +339,7 @@ const SELECT22 = {
       ...lineRows(S22),
       ["الفاتورة: علامات الشحن والاعتماد", `${S22.marks}؛ الاعتماد ${S22.credit.number}`],
       ["قائمة التعبئة", `${S22.plNo}، البنود كما في الفاتورة`],
-      ["شهادة المنشأ الخليجية", `ECC-GCC-26-40588، وزارة الصناعة والثروة المعدنية، المنتِج ${S22.producer.ar}`],
+      ["شهادة المنشأ الخليجية", `ECC-EAEU-26-40588، وزارة الصناعة والثروة المعدنية، المنتِج ${S22.producer.ar}`],
       ["شهادة التأمين", `${S22.insurance.number}، ${money(S22, S22.insurance.sum)} (110%)؛ في الأصل مؤرخة ${day(S22.dates.insLate)} دون سريان من التحميل، وفي المصحح مؤرخة ${day(S22.dates.ins)} وتسري من التحميل ${day(S22.dates.board)}`],
       [`${SUPPLIER.name}: التقديم إلى البنك`, "تقدّم المستندات مع سند الشحن الإلكتروني في توقيع واحد"],
       [`${BANK.ar}: الفحص أول مرة`, "يجدها غير مطابقة (شهادة التأمين) ويرفضها مع السبب"],
@@ -368,7 +368,7 @@ const README = `# صلة، تجربة يدوية: الحزم 20 إلى 22 (با�
 - المستورد ${IMPORTER.name}
 - المورد ${SUPPLIER.name} (في هذه المستندات مؤسسة تجارية في جدة)
 - المخلّص ${BROKER}
-- ${SHIPPING}: الوكيل الملاحي في الشويخ (20، 21)، والخط الذي يصدر سند الشحن الإلكتروني والوكيل (22)
+- ${SHIPPING}: الوكيل الملاحي في سانت بطرسبرغ (20، 21)، والخط الذي يصدر سند الشحن الإلكتروني والوكيل (22)
 - البنك (21، 22): ${BANK.ar}، بنك صلة للتجربة، يصله رابط على أي بريد تعطونه. سمّوه ببريد تستلمونه أنتم.
 
 في كل مجلد ملف \`00 ما تختارونه\`: إجابات الشحنة الجديدة، وما تسأله صلة لاحقاً، ومن يرفع كل ملف، وما يجب أن تكتشفه صلة. ابدأوا بالحزمة 20.
@@ -380,15 +380,15 @@ const README = `# صلة، تجربة يدوية: الحزم 20 إلى 22 (با�
 ## ${S20.title}
 
 - **الأطراف:** المستورد والمورد والمخلّص، و${SHIPPING} لإذن التسليم.
-- **البضاعة:** 6,000 طقم أوعية لحفظ الطعام (3924100000) و3,600 سلة مهملات (3924900001) من ${S20.producer.ar}. ${money(S20, S20.total)}، CFR ميناء الشويخ.
-- **الشحنة:** ${num(S20.packages, 0)} طرداً، ${num(S20.gross, 0)} كغ؛ سند الشحن ${S20.bl} من جدة إلى الشويخ، الأصول بالبريد السريع.
+- **البضاعة:** 6,000 طقم أوعية لحفظ الطعام (3924100000) و3,600 سلة مهملات (3924900001) من ${S20.producer.ar}. ${money(S20, S20.total)}، CFR ميناء سانت بطرسبرغ.
+- **الشحنة:** ${num(S20.packages, 0)} طرداً، ${num(S20.gross, 0)} كغ؛ سند الشحن ${S20.bl} من جدة إلى سانت بطرسبرغ، الأصول بالبريد السريع.
 - **الدفع:** حساب مفتوح، خلال 60 يوماً من تاريخ سند الشحن. لا شيء يُدفع في صلة.
 - **الخطأ:** في الفاتورة، مبلغ البند 2 مطبوع ${num(S20.badAmount)} والصحيح 43,200 (3,600 × 12). يفشل فحص حساب الفاتورة. أرسلوا \`02 الفاتورة التجارية (مصحح)\`.
 
 ## ${S21.title}
 
 - **الأطراف:** كما في 20، ومعهم البنك: تسمّونه، ويقبل التحصيل من رابطه، ويستلم الأصول، ويسلّمكم المستندات بعد الدفع.
-- **البضاعة:** 19,200 عبوة حليب كامل الدسم (0401201101) و9,600 عبوة خالي الدسم (0401109000) من ${S21.producer.ar}. ${money(S21, S21.total)}، CFR ميناء الشويخ.
+- **البضاعة:** 19,200 عبوة حليب كامل الدسم (0401201101) و9,600 عبوة خالي الدسم (0401109000) من ${S21.producer.ar}. ${money(S21, S21.total)}، CFR ميناء سانت بطرسبرغ.
 - **الشحنة:** ${num(S21.packages, 0)} كرتون، ${num(S21.gross, 0)} كغ؛ سند الشحن ${S21.bl} لأمر الشاحن.
 - **الدفع:** المستندات مقابل الدفع (D/P): تعطي المورّدة تعليمات التحصيل وترسل الأصول إلى البنك، ويرفع البنك إشعاره، فتدفعون ويسلّمكم المستندات.
 - **الخطأ:** الشهادة الصحية تذكر التشغيلة ${S21.health.wrongBatch} (من الشهر الماضي) بدل KH-2610-02. يفشل فحص «الشهادة الصحية لهذه البضاعة». أرسلوا \`05 الشهادة الصحية (مصحح)\`.
@@ -396,7 +396,7 @@ const README = `# صلة، تجربة يدوية: الحزم 20 إلى 22 (با�
 ## ${S22.title}
 
 - **الأطراف:** الجميع: المستورد والمورد والمخلّص والبنك و${SHIPPING} (الخط والوكيل).
-- **البضاعة:** 240 دولاب مطبخ (9403202001) و72 خزانة ملابس (9403202001) من ${S22.producer.ar}. ${money(S22, S22.total)}، CIF ميناء الشويخ.
+- **البضاعة:** 240 دولاب مطبخ (9403202001) و72 خزانة ملابس (9403202001) من ${S22.producer.ar}. ${money(S22, S22.total)}، CIF ميناء سانت بطرسبرغ.
 - **الاعتماد:** ${S22.credit.number} من ${BANK.ar}، يصدره البنك من رابطه بعد أن تسمّوه وتطلبوه. يطلب سند شحن إلكترونياً لأمر البنك وشهادة تأمين 110%.
 - **سند الشحن الإلكتروني:** تسمّي المورّدة ${SHIPPING} ليصدره؛ يعدّه من الملف، وتراجعه المورّدة، ويصدره بعد التحميل. يمر إلى البنك مع التقديم، ثم ينقله البنك إليكم بعد الدفع، فتسلّمونه إلى ${SHIPPING} مقابل إذن التسليم.
 - **الخطأ:** شهادة التأمين مؤرخة بعد الشحن ولا تذكر سرياناً من التحميل. يرفض البنك المستندات، وتصحّح المورّدة الشهادة وتقدّم من جديد. أرسلوا \`06 شهادة التأمين (مصحح)\`.
@@ -413,7 +413,7 @@ const shipments = [
     ["01 الفاتورة المبدئية.pdf", proforma(S20, { payment: OPEN(60, "سند الشحن"), validUntil: "2026-11-28" })],
     ["02 الفاتورة التجارية (خطأ - مبلغ البند 2).pdf", invoice(S20, { payment: OPEN(60, "سند الشحن"), amounts: { 1: S20.badAmount } })],
     ["02 الفاتورة التجارية (مصحح).pdf", invoice(S20, { payment: OPEN(60, "سند الشحن") })],
-    ["03 شهادة المنشأ الخليجية.pdf", gccOrigin(S20, { number: "JCC-GCC-26-11820", chamber: "وزارة الصناعة والثروة المعدنية" })],
+    ["03 شهادة المنشأ الخليجية.pdf", gccOrigin(S20, { number: "JCC-EAEU-26-11820", chamber: "وزارة الصناعة والثروة المعدنية" })],
     ["04 سند الشحن.pdf", billOfLading(S20)],
     ["05 إذن التسليم.pdf", deliveryOrder(S20, { number: "NSH-DO-26-0220", ref: S20.bl })],
   ] },
@@ -421,7 +421,7 @@ const shipments = [
     ["01 الفاتورة المبدئية.pdf", proforma(S21, { payment: DP, validUntil: "2026-11-27" })],
     ["02 الفاتورة التجارية.pdf", invoice(S21, { payment: DP, batches: true })],
     ["03 قائمة التعبئة.pdf", packingList(S21, { batches: true })],
-    ["04 شهادة المنشأ الخليجية.pdf", gccOrigin(S21, { number: "ECC-GCC-26-40512", chamber: "وزارة الصناعة والثروة المعدنية" })],
+    ["04 شهادة المنشأ الخليجية.pdf", gccOrigin(S21, { number: "ECC-EAEU-26-40512", chamber: "وزارة الصناعة والثروة المعدنية" })],
     ["05 الشهادة الصحية (خطأ - تشغيلة الشهر الماضي).pdf", healthCertificate(S21, ["KH-2610-01", S21.health.wrongBatch])],
     ["05 الشهادة الصحية (مصحح).pdf", healthCertificate(S21, S21.lines.map((l) => l.batch))],
     ["06 سند الشحن.pdf", billOfLading(S21, { toOrder: true })],
@@ -433,7 +433,7 @@ const shipments = [
     ["02 الاعتماد المستندي.pdf", letterOfCredit(S22)],
     ["03 الفاتورة التجارية.pdf", invoice(S22, { payment: LC(S22), credit: S22.credit.number })],
     ["04 قائمة التعبئة.pdf", packingList(S22)],
-    ["05 شهادة المنشأ الخليجية.pdf", gccOrigin(S22, { number: "ECC-GCC-26-40588", chamber: "وزارة الصناعة والثروة المعدنية" })],
+    ["05 شهادة المنشأ الخليجية.pdf", gccOrigin(S22, { number: "ECC-EAEU-26-40588", chamber: "وزارة الصناعة والثروة المعدنية" })],
     ["06 شهادة التأمين (خطأ - مؤرخة بعد الشحن).pdf", insurance(S22, { late: true })],
     ["06 شهادة التأمين (مصحح).pdf", insurance(S22, { late: false })],
     ["07 إذن التسليم.pdf", deliveryOrder(S22, { number: "NSH-DO-26-0222", ref: `سند الشحن الإلكتروني لـ${S22.vessel} ${S22.voyage}` })],

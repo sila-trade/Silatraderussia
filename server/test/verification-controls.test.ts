@@ -16,11 +16,11 @@ const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, mariam = { org: "sila", person: "p-mariam" };
 let st: State;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const open = () => COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+const open = () => COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["1006302100"], share: false, broker: "mirqab", payment: "cad", collection: "dp", billKind: "swb" }) as string;
 /** a forwarder at home the importer adds, which then claims its account on its link: its application, to decide */
 const forwarderApplying = (email: string) => {
-  const org = COMMANDS.inviteOrg(st, imp, "Shuwaikh Freight Services", "RU", email, "forwarder") as string;
+  const org = COMMANDS.inviteOrg(st, imp, "Saint Petersburg Freight Services", "RU", email, "forwarder") as string;
   const person = Object.values(st.people).find((p) => p.org === org)!.id;
   COMMANDS.claimAccount(st, { org, person }, org, "Mona Al-Fadhli");
   return { org, person, v: () => st.verifications.find((x) => x.org === org && !x.person && x.state === "pending_review")! };
@@ -37,7 +37,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 describe("verifying a company", () => {
   it("only once its application is complete, and each paper is checked with its issuer, with who and when", () => {
     const { org, person, v } = forwarderApplying("tester@example.com");
-    // nothing uploaded: a Kuwaiti forwarder's registration, signatories and chamber membership are still to come, and the
+    // nothing uploaded: a Russian forwarder's registration, signatories and chamber membership are still to come, and the
     // application isn't the reviewer's yet (it couldn't be verified)
     expect(applicationComplete(st, v())).toBe(false);
     expect(reviewQueue(st).map((x) => x.id)).not.toContain(v().id);
@@ -61,8 +61,8 @@ describe("verifying a company", () => {
     expect(() => COMMANDS.checkByHand(st, mariam, id, "cr")).toThrow(expect.objectContaining({ code: "not_sila" }));
   });
 
-  it("a Kuwaiti shipping agent's application is the reviewer's once its papers are in, as any company's", () => {
-    const org = COMMANDS.addOrg(st, mariam, { kind: "carrier", name: { en: "Gulf Bridge Shipping Agencies", ar: "جسر الخليج للوكالات الملاحية" }, email: "do@gulfbridge-agency.com.kw", country: "KW", modes: ["sea"] }) as string;
+  it("a Russian shipping agent's application is the reviewer's once its papers are in, as any company's", () => {
+    const org = COMMANDS.addOrg(st, mariam, { kind: "carrier", name: { en: "Gulf Bridge Shipping Agencies", ar: "جسر الخليج للوكالات الملاحية" }, email: "do@gulfbridge-agency.ru", country: "RU", modes: ["sea"] }) as string;
     const person = Object.values(st.people).find((p) => p.org === org)!.id;
     COMMANDS.claimAccount(st, { org, person }, org, "Hamad Al-Mutairi");
     const v = st.verifications.find((x) => x.org === org && !x.person && x.state === "pending_review")!;
@@ -87,7 +87,7 @@ describe("verifying a company", () => {
 describe("a bank", () => {
   it("doesn't ask for its account from its link: Sila's team opens it once the bank gets in touch, verified", () => {
     const id = open();
-    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" });
+    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" });
     const bank = st.shipments.find((s) => s.id === id)!.bank!;
     const desk = Object.values(st.people).find((p) => p.org === bank)!.id;
     expect(claimsAccount(st.orgs[bank])).toBe(false);
@@ -114,7 +114,7 @@ describe("a bank", () => {
 
 describe("a shipping line or ship agent", () => {
   it("Sila's team opens its account as it opens a bank's, verified; its desk's own mailbox becomes the seat (owner, 3 Nov)", () => {
-    const line = COMMANDS.addOrg(st, mariam, { kind: "carrier", name: { en: "Test Line", ar: "" }, email: "docs@testline.example", country: "KW" }) as string;
+    const line = COMMANDS.addOrg(st, mariam, { kind: "carrier", name: { en: "Test Line", ar: "" }, email: "docs@testline.example", country: "RU" }) as string;
     expect(st.orgs[line]).toMatchObject({ member: false });
     const desk = Object.values(st.people).find((p) => p.org === line && p.unnamed)!;
     // the mailbox Sila wrote to is named and invited, not doubled
@@ -145,7 +145,7 @@ describe("another seat at a company's own team", () => {
     expect(() => COMMANDS.removePersonAt(st, mariam, "gulf", at)).toThrow(expect.objectContaining({ code: "not_removable" }));
   });
   it("not at a company without an account (one that works from links)", () => {
-    const org = COMMANDS.inviteOrg(st, imp, "Shuwaikh Freight Services", "KW", "tester@example.com", "forwarder") as string;
+    const org = COMMANDS.inviteOrg(st, imp, "Saint Petersburg Freight Services", "RU", "tester@example.com", "forwarder") as string;
     expect(() => COMMANDS.addPersonAt(st, mariam, org, { name: "Hd", email: "hd@example.com" })).toThrow(expect.objectContaining({ code: "not_sila" }));
   });
 });

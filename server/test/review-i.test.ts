@@ -23,7 +23,7 @@ import type { Person, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The by-hand run on Test after batch AI, run I (10 Nov, SF-26-01233: coffee and tea makers by sea from Ningbo, FOB, open
-// account; the forwarder sends the bill of lading and its freight invoice from a link, the file goes to Kuwait Bay's
+// account; the forwarder sends the bill of lading and its freight invoice from a link, the file goes to the Gulf of Finland's
 // broker). What the screens did wrongly, held here.
 
 const AT = "2026-11-10T09:00:00.000Z";
@@ -190,7 +190,7 @@ describe("run I", () => {
     if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     const fwd = { org: "wafra", person: Object.values(st.people).find((p) => p.org === "wafra" && !p.left)!.id };
-    FORM.submitDocument(st, fwd, id, item("AWB")!.key, pdf(`${id}-awb`), "member", { dates: { etd: "2026-11-10", eta: "2026-11-12" }, agent: { name: "Fastlink Kuwait Air Cargo", email: "do@fastlink-kw.example", country: "KW" } } as never,
+    FORM.submitDocument(st, fwd, id, item("AWB")!.key, pdf(`${id}-awb`), "member", { dates: { etd: "2026-11-10", eta: "2026-11-12" }, agent: { name: "Fastlink Moscow Air Cargo", email: "do@fastlink-kw.example", country: "RU" } } as never,
       { number: "HAWB-J", date: "2026-11-10", packages: 40, grossKg: 860 } as never);
     const ag = st.shipments.find((x) => x.id === id)!.agent!;
     const told = JSON.stringify([...st.notices.filter((n) => n.org === ag), ...st.mails.filter((m) => m.to === ag)]);

@@ -17,7 +17,7 @@ const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", perso
 const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["1006302100"], payment: "open" as const, billKind: "paper" as const };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const pafn = () => ({ org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn")!.id });
+const rsn = () => ({ org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn")!.id });
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
@@ -43,12 +43,12 @@ describe("agencies only view", () => {
     const id = sentIn();
     expect(agencyFiles(st, st.orgs.rsn).map((s) => s.id)).toContain(id);
     const acts: [string, () => unknown][] = [
-      ["check", () => COMMANDS.markAgencyChecked(st, pafn(), id)],
-      ["plan", () => COMMANDS.planAgency(st, pafn(), id, "sample")],
-      ["ask for documents", () => COMMANDS.askDocuments(st, pafn(), id, [{ type: "PL", text: { en: "A corrected one", ar: "نسخة مصحّحة" } }])],
-      ["ask a question", () => COMMANDS.askQuestion(st, pafn(), id, { en: "Which cold store?", ar: "أي مخزن مبرد؟" })],
-      ["record its outcome", () => COMMANDS.recordOutcome(st, pafn(), id, "released", "RSN-R-1")],
-      ["set when files reach it", () => COMMANDS.setBackstop(st, { org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn" && st.people[p.id]?.admin)?.id ?? pafn().person }, 10)],
+      ["check", () => COMMANDS.markAgencyChecked(st, rsn(), id)],
+      ["plan", () => COMMANDS.planAgency(st, rsn(), id, "sample")],
+      ["ask for documents", () => COMMANDS.askDocuments(st, rsn(), id, [{ type: "PL", text: { en: "A corrected one", ar: "نسخة مصحّحة" } }])],
+      ["ask a question", () => COMMANDS.askQuestion(st, rsn(), id, { en: "Which cold store?", ar: "أي مخزن مبرد؟" })],
+      ["record its outcome", () => COMMANDS.recordOutcome(st, rsn(), id, "released", "RSN-R-1")],
+      ["set when files reach it", () => COMMANDS.setBackstop(st, { org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn" && st.people[p.id]?.admin)?.id ?? rsn().person }, 10)],
     ];
     for (const [what, act] of acts) expect(act, what).toThrow(expect.objectContaining({ code: "view_only" }));
     // customs still asks
@@ -72,7 +72,7 @@ describe("agencies set aside after a file reached a desk (the files on Sila from
   it("the desk gets no notice and its people no e-mail: none of them can open it", () => {
     const id = sentIn();
     expect(file(id).customs.agencies).toContain("rsn");
-    const officer = pafn().person;
+    const officer = rsn().person;
     // what it had before, unread and addressed to its officer
     st.notices.unshift({ id: "N-RSN-OLD", ws: "agency", org: "rsn", person: officer, at: "2026-10-01T10:00:00.000Z", title: { en: "Your question was answered", ar: "أُجيب عن سؤالكم" }, body: { en: "The certificate follows", ar: "تتبع الشهادة" }, href: `/agency/file/?id=${id}`, read: false });
     setEnv({ agencies: false, afterFiling: false });

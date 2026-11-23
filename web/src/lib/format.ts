@@ -1,7 +1,7 @@
 import { ruN, type Lang } from "./i18n";
 import { HOME } from "./sila/home";
 
-// Arabic UI with Western digits, as is common in Kuwaiti business software.
+// Arabic UI with Western digits, as is common in Russian business software.
 const loc = (lang: Lang) => HOME.locale[lang];
 
 /**
@@ -25,15 +25,15 @@ export function numberFormat(locale: string, options: Intl.NumberFormatOptions =
 
 /**
  * The time zone the viewer reads clock times in (the owner, 3 November): its browser's, or the one it chose in its
- * account; Kuwait's where none is set (the server: e-mails and PDFs, which carry dates, not clock times). Dates stay
- * Kuwait's days wherever the viewer is: deadlines are counted in them (banking days, customs), so a day stored as the
- * start of Kuwait's day (`homeStart`) stays that day.
+ * account; Russia's where none is set (the server: e-mails and PDFs, which carry dates, not clock times). Dates stay
+ * Moscow's days wherever the viewer is: deadlines are counted in them (banking days, customs), so a day stored as the
+ * start of Moscow's day (`homeStart`) stays that day.
  */
 let viewZone: string | null = null;
 const knownZone = (z: string) => { try { dateFormat("en-US", { timeZone: z }); return true; } catch { return false; } };
 export function setViewZone(z?: string | null) { viewZone = z && knownZone(z) ? z : null; }
 export const viewTimeZone = () => viewZone ?? HOME.timeZone;
-/** The viewer's zone named where it isn't Kuwait's: in English its city ("New York"), as the zone's name gives it; in
+/** The viewer's zone named where it isn't Russia's: in English its city ("New York"), as the zone's name gives it; in
  * Arabic as the browser names it ("توقيت نيويورك", or "توقيت الخليج" where its short name is Latin). */
 export function zoneName(lang: Lang = "en", z = viewTimeZone()) {
   if (z === HOME.timeZone) return "";
@@ -45,7 +45,7 @@ export function zoneName(lang: Lang = "en", z = viewTimeZone()) {
 const named = (x: string, lang: Lang) => { const n = zoneName(lang); return n ? `${x} (${n})` : x; };
 
 /** A date as people read it; a date not known yet (a shipment's, before it is booked) says so. With its time, the time
- * (and the day it falls on) is the viewer's, its zone named where it isn't Kuwait's. */
+ * (and the day it falls on) is the viewer's, its zone named where it isn't Russia's. */
 export function fmtDate(iso: string | undefined, lang: Lang, withTime = false) {
   if (!iso) return lang === "ar" ? "لم يُعرف بعد" : lang === "ru" ? "еще не известно" : "not known yet";
   const d = new Date(iso);
@@ -72,7 +72,7 @@ export function fmtWhen(iso: string, lang: Lang, now = Date.now(), withTime = tr
   return withTime ? `${date}, ${time}` : date;
 }
 
-/** The time of day on the viewer's clock, "07:00", its zone named where it isn't Kuwait's. */
+/** The time of day on the viewer's clock, "07:00", its zone named where it isn't Russia's. */
 export function fmtTime(iso: string, lang: Lang) {
   return named(dateFormat(loc(lang), { hour: "2-digit", minute: "2-digit", timeZone: viewTimeZone() }).format(new Date(iso)), lang);
 }
@@ -93,7 +93,7 @@ export function homeClock(t: string | number = Date.now()) {
 /** The moment a home day starts, as an ISO time (the day of `t`). */
 export const dayStart = (t: string | number) => homeAt(homeDay(t));
 
-/** The calendar day in Kuwait, "2026-10-01", for grouping by day. */
+/** The calendar day in Russia, "2026-10-01", for grouping by day. */
 const days = new Map<string, string>();
 export const homeDay = (t: string | number) => {
   // (each moment's day worked out once: every rule on dates asks, for every file at every step)
@@ -102,13 +102,13 @@ export const homeDay = (t: string | number) => {
   if (d === undefined) { if (days.size >= 20000) days.clear(); d = dateFormat("en-CA", { timeZone: HOME.timeZone }).format(new Date(t)); days.set(k, d); }
   return d;
 };
-/** Whole Kuwait days from `from` to `to`: 0 on the same day whatever the hours, 1 the day after. Dates on Sila are
- * Kuwait's days, so every rule on dates (due, overdue, valid on arrival, shipped by, expired) counts with this or
+/** Whole Moscow days from `from` to `to`: 0 on the same day whatever the hours, 1 the day after. Dates on Sila are
+ * Moscow's days, so every rule on dates (due, overdue, valid on arrival, shipped by, expired) counts with this or
  * compares `homeDay`s, never timestamps or UTC days. */
 export const homeDays = (to: string | number, from: string | number) => Math.round((Date.parse(homeDay(to)) - Date.parse(homeDay(from))) / 86_400_000);
-/** The Kuwait day of a date that may not be known yet: "" when it isn't (an empty date field). */
+/** The Moscow day of a date that may not be known yet: "" when it isn't (an empty date field). */
 export const homeDayOf = (t?: string) => (t ? homeDay(t) : "");
-/** A day picked in a date field (YYYY-MM-DD), as the moment it starts in Kuwait: dates on Sila are Kuwait's. */
+/** A day picked in a date field (YYYY-MM-DD), as the moment it starts in Russia: dates on Sila are Russia's. */
 export const homeStart = (day: string) => homeAt(day);
 
 // a figure that can't be worked out (an amount in a currency without a rate) shows as a dash, never as NaN
@@ -116,7 +116,7 @@ export function fmtNum(n: number, lang: Lang) {
   return Number.isFinite(n) ? numberFormat(loc(lang)).format(n) : "—";
 }
 
-/** A currency's smallest unit, as decimals (ISO 4217: 2 for the dollar, 3 for the dinar, 0 for the yen); 2 for a code
+/** A currency's smallest unit, as decimals (ISO 4217: 2 for the rouble and the dollar, 0 for the yen); 2 for a code
  * Intl doesn't know. */
 export function minorUnits(currency: string) {
   try { return numberFormat("en", { style: "currency", currency: currency.trim().toUpperCase() }).resolvedOptions().maximumFractionDigits ?? 2; } catch { return 2; }
@@ -139,19 +139,19 @@ export function fmtPrice(n: number, currency: string, lang: Lang) {
 }
 
 /** The amount with its currency's code ahead of it, as every screen, notice and e-mail writes money ("USD 48,600",
- * "KWD 1,250.500"); the figure alone where no currency is known. */
+ * "RUB 1,250.50"); the figure alone where no currency is known. */
 export function fmtMoney(n: number, currency: string | undefined, lang: Lang) {
   const c = (currency ?? "").trim().toUpperCase();
   return `${c ? `${c} ` : ""}${fmtAmount(n, c, lang)}`;
 }
 
-/** The home currency to its smallest unit (dinars to the fils), as agents and customs quote them. */
-export function fmtFils(n: number, lang: Lang) {
+/** The home currency to its smallest unit (roubles to the kopeck), as agents and customs quote them. */
+export function fmtHome(n: number, lang: Lang) {
   return Number.isFinite(n) ? numberFormat(loc(lang), { style: "currency", currency: HOME.currency.code, minimumFractionDigits: HOME.currency.decimals, maximumFractionDigits: HOME.currency.decimals }).format(n) : "—";
 }
 
 /** The same, where the heading already names the currency. */
-export function fmtFilsNum(n: number, lang: Lang) {
+export function fmtHomeNum(n: number, lang: Lang) {
   return Number.isFinite(n) ? numberFormat(loc(lang), { minimumFractionDigits: HOME.currency.decimals, maximumFractionDigits: HOME.currency.decimals }).format(n) : "—";
 }
 
@@ -159,7 +159,7 @@ export function short(hash: string) {
   return `${hash.slice(0, 10)}…${hash.slice(-6)}`;
 }
 
-/** "in 3 days", "2 days ago", "today": calendar days in Kuwait, at `now` (a date due this morning is "today" all day) */
+/** "in 3 days", "2 days ago", "today": calendar days in Russia, at `now` (a date due this morning is "today" all day) */
 export function relDays(iso: string | undefined, lang: Lang, now: number) {
   if (!iso) return lang === "ar" ? "لم يُعرف بعد" : lang === "ru" ? "еще не известно" : "not known yet";
   const d = homeDays(iso, now);

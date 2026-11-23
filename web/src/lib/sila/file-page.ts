@@ -463,7 +463,7 @@ export const preparedWords: Bi = b("Prepared, waiting for the licensed broker's 
 /**
  * What a party's link page lists as asked of it (party-screen.tsx, its "asked" card): everything it owes on the file,
  * its forwarder's too, in the order they are sent (the proforma, then the commercial invoice, which says whether the
- * packing list and the certificate of origin are still asked under Customs Instruction 43/2024, then the rest as its next
+ * packing list and the certificate of origin are still asked under ТК ЕАЭС ст. 108, then the rest as its next
  * step takes them, process.ts byDue); under a
  * credit the seller's wait on it, all but the proforma; what the list says; each document's line, the day most are due
  * said once above them.

@@ -64,7 +64,7 @@ describe("a sentence that ends on an amount", () => {
     // (a broker read "تقدير صلة للرسوم: 212.788 د.ك.." on the declaration sheet, 7 November)
     const { tidy } = await import("../../web/src/lib/i18n");
     expect(tidy("تقدير صلة للرسوم: ‏212.788 د.ك.‏.")).toBe("تقدير صلة للرسوم: ‏212.788 د.ك.‏");
-    expect(tidy("Paid to Gulf Bank Co..")).toBe("Paid to Gulf Bank Co.");
+    expect(tidy("Paid to Baltic Trade Bank Co..")).toBe("Paid to Baltic Trade Bank Co.");
     expect(tidy("Wait... then go.")).toBe("Wait... then go.");
   });
 });

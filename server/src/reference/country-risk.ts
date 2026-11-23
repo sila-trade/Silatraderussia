@@ -11,8 +11,8 @@ import { get as httpGet, type Getter } from "../lib/get";
 // few days later, in its advisory notice on GOV.UK, which GOV.UK's content API serves as JSON. Read once a day, kept by
 // the day FATF published them in ref_country_risk, and put into the rules on the server and, through each viewer's
 // state, in the browser. A notice Sila can't read whole (a list missing, a name it doesn't know) changes nothing.
-// The lists are FATF's; HM Treasury is only where a program can read them now. Kuwait's Financial Intelligence Unit
-// publishes FATF's statements too but answers only from Kuwait: once Sila is hosted there (gate G1), it becomes the
+// The lists are FATF's; HM Treasury is only where a program can read them now. Russia's Financial Intelligence Unit
+// publishes FATF's statements too but answers only from Russia: once Sila is hosted there (gate G1), it becomes the
 // source, and HM Treasury's copy a cross-check whose disagreement is put to Sila's admin.
 
 export const COUNTRY_RISK_URL = "https://www.gov.uk/api/content/government/publications/money-laundering-advisory-notice-high-risk-third-countries--2/money-laundering-advisory-notice-high-risk-third-countries--2";

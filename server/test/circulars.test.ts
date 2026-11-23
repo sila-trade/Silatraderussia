@@ -75,7 +75,7 @@ describe("a ban the reviewer records from a body's circular", () => {
   beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
   beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
 
-  it("is Sila's reviewer's to record, with the body's reference and codes Kuwait's tariff has", () => {
+  it("is Sila's reviewer's to record, with the body's reference and codes the EAEU tariff has", () => {
     expect(() => COMMANDS.publishBan(st, importer, { body: "fts", ref: "X", issued: AT, product: { en: "p", ar: "p" }, hazard: { en: "h", ar: "h" }, hs: ["0207"], countries: [] })).toThrow();
     expect(() => ban({ ref: " " })).toThrow();
     expect(() => ban({ hs: ["9999"] })).toThrow();
@@ -134,7 +134,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
 
   it("reads its number, its date and what it orders, as circulars print them", () => {
     expect(refsIn("تعميم رقم (31) لسنة 2026 برفع الحظر الوارد بالقرار رقم ٤٤ لسنة ٢٠٢٥")).toEqual(["31/2026", "44/2025"]);
-    expect(refsIn("Circular No. 12/2026; PAFN-PM-26-044")).toEqual(["12/2026", "PAFN-PM-26-044"]);
+    expect(refsIn("Circular No. 12/2026; RPN-PM-26-044")).toEqual(["12/2026", "RPN-PM-26-044"]);
     expect(dateIn("بتاريخ ١٢/١٠/٢٠٢٦")).toBe("2026-10-12");
     expect(dateIn("dated 12 October 2026")).toBe("2026-10-12");
     expect(dateIn("صدر في 5 أكتوبر 2026")).toBe("2026-10-05");
@@ -187,7 +187,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
     const c = found(["تعميم رقم 44 لسنة 2026 بتاريخ 01/05/2026 برفع الحظر المفروض بالتعميم رقم 31 لسنة 2026 على استيراد الدواجن من الصين"]);
     expect(c.proposal).toMatchObject({ action: "lift", body: "fts", ref: "44/2026", issued: "2026-05-01", lifts: ["31/2026"], missing: [] });
     expect(() => COMMANDS.liftBan(st, reviewer, { body: "fts", lifts: ["31/2026"], ref: " ", issued: AT })).toThrow();
-    expect(() => COMMANDS.liftBan(st, { org: "pafn", person: Object.values(st.people).find((p) => p.org === "pafn")!.id }, { body: "fts", lifts: ["31/2026"], ref: "44/2026", issued: AT })).toThrow();
+    expect(() => COMMANDS.liftBan(st, { org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn")!.id }, { body: "fts", lifts: ["31/2026"], ref: "44/2026", issued: AT })).toThrow();
     COMMANDS.liftBan(st, reviewer, { body: "fts", lifts: c.proposal!.lifts!, ref: c.proposal!.ref!, issued: `${c.proposal!.issued}T09:00:00+03:00`, change: c.id });
     expect(st.measures!.find((m) => m.ref === "31/2026")!.lifted).toMatchObject({ circular: { ref: "44/2026", change: c.id } });
     expect(c.state).toBe("measure");

@@ -28,8 +28,8 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith(".jsonl"))) {
 }
 
 // the trade's own abbreviations, which an Arabic text keeps as they are
-const KEEP = new Set(("SF HS GCC KGAC PAFN PAI PAAF MOH MOCI KCCI UCP URC ISBP eUCP SWIFT MT103 BIC IBAN LEI CIF FOB EXW FCA FAS CFR CPT CIP DAP "
-  + "DPU DDP USD EUR KWD GBP AED SAR CNY eBL AWB CMR DCSA UN LOCODE ISO PDF KYB KYC AML CE CB GSO ECAS G-Mark HACCP CITES EPA DHL WAVE").split(" "));
+const KEEP = new Set(("SF HS EAEU FCS TN VED UCP URC ISBP eUCP SWIFT MT103 BIC IBAN LEI CIF FOB EXW FCA FAS CFR CPT CIP DAP "
+  + "DPU DDP USD EUR RUB GBP AED CNY eBL AWB CMR SMGS DCSA UN LOCODE ISO PDF KYB KYC AML HACCP CITES DHL").split(" "));
 const ROLE_NOUN = {
   importer: /\b(the|an?) (importer|buyer|applicant|drawee)\b(?!'s)/i,
   seller: /\b(the|an?) (supplier|seller|exporter|beneficiary|drawer)\b(?!'s)/i,
@@ -51,7 +51,7 @@ const RULES = [
   ["M1", "mechanics", "an unfilled value", (e, a) => /undefined|NaN|\bnull\b|\[object|\$\{/.test(`${e} ${a}`)],
   ["M2", "mechanics", "a doubled space or full stop, or a space before a colon, semicolon or comma", (e) => /\S {2,}\S|(?<!\.)\.\.(?!\.)|\S [:;,](?=\s|$)/.test(e)],
   ["M3", "mechanics", "a sentence that starts lower case", (e) => /[.?!] +[a-z]/.test(e.replace(/\b(e\.g|i\.e|No|Art|Co|Ltd|W\.L\.L)\. /g, ""))],
-  ["M4", "mechanics", "a proper name in lower case", (e) => /\b(arab|gcc|kuwait|kuwaiti|ucp|urc|incoterms|microclear)\b/.test(e)],
+  ["M4", "mechanics", "a proper name in lower case", (e) => /\b(russia|russian|eaeu|ucp|urc|incoterms)\b/.test(e)],
   ["M5", "mechanics", "an abbreviated name", (e) => /\bcert\.|\bdocs\b|\binfo\b|\bqty\b/i.test(e)],
   // Arabic: there, whole, and in Arabic
   ["P1", "arabic", "no Arabic", (e, a) => /[A-Za-z]{3}/.test(e) && !(a ?? "").trim()],

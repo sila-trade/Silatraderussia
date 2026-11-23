@@ -142,7 +142,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
     expect(signalsOf(st, s).some((x) => x.key === `valuation-${line.hs}`)).toBe(false);
     const inLine = valueReview(st, s)!.lines.find((x) => x.line.hs === line.hs)!;
     // where the price stands, in words first, then the two prices
-    expect(inLine.bench).toMatchObject({ state: "ok", text: { en: expect.stringMatching(/^(On par with|Below|Above) the export price to Russia: \d+% of it\. Declared RUB .+; exports to Russia from China: KWD .+ \(UN Comtrade, 20\d\d.*, FOB\)$/) } });
+    expect(inLine.bench).toMatchObject({ state: "ok", text: { en: expect.stringMatching(/^(On par with|Below|Above) the export price to Russia: \d+% of it\. Declared RUB .+; exports to Russia from China: RUB .+ \(UN Comtrade, 20\d\d.*, FOB\)$/) } });
     // what there was nothing to compare with says so, rather than nothing
     expect(valueReview(st, s)!.export).toMatchObject({ state: "none", text: { en: "Not on the file" } });
     // at a sixth of it, the duty at stake is raised, to look at closely
@@ -162,7 +162,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
     expect(over).toMatchObject({ level: "medium", why: { en: "Because the value is more than 3 times the export price to Russia" } });
     expect(over!.stake).toBeUndefined();
     expect(over!.text.en).toMatch(/: far above the export price to Russia, \d+% of it\. RUB .+ a kilo, against RUB .+ on exports of this product to Russia from China \(UN Comtrade, 20\d\d.*, FOB\)\.$/);
-    expect(valueReview(st, s)!.lines.find((x) => x.line.hs === line.hs)!.bench).toMatchObject({ state: "bad", text: { en: expect.stringMatching(/^Far above the export price to Russia: \d+% of it\. Declared RUB [^;]+; exports to Russia from China: KWD .+ \(UN Comtrade, 20\d\d.*, FOB\)$/) } });
+    expect(valueReview(st, s)!.lines.find((x) => x.line.hs === line.hs)!.bench).toMatchObject({ state: "bad", text: { en: expect.stringMatching(/^Far above the export price to Russia: \d+% of it\. Declared RUB [^;]+; exports to Russia from China: RUB .+ \(UN Comtrade, 20\d\d.*, FOB\)$/) } });
     // at twice it, only above: no signal
     price(6.25 * 2);
     expect(signalsOf(st, s).some((x) => x.key.endsWith(line.hs))).toBe(false);

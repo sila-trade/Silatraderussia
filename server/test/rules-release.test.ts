@@ -9,7 +9,7 @@ import { projection } from "../src/core/projection";
 import { Slice } from "../src/core/slice";
 import { freshDb } from "./db";
 
-// Kuwait's document rules as each release carries them, published into a database that already runs: what changed
+// Russia's document rules as each release carries them, published into a database that already runs: what changed
 // reaches new files without a reset, and what Sila's staff decided (a rule off, a rule of their own) stays.
 
 let pool: Pool, close: () => Promise<void>;

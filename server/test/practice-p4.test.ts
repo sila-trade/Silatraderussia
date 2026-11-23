@@ -19,11 +19,11 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["1006302100"], share: true, broker: "mirqab", payment: "lc", billKind: "swb", ...more,
 }) as string;
 const bankOn = (id: string) => {
-  COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [], [item(id, "LC")!.key]);
+  COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC")!.key]);
   const bank = file(id).bank!;
   st.orgs[bank].verified = "verified";
   return { bank, desk: { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id } };
@@ -112,9 +112,9 @@ describe("the post", () => {
 
 describe("past the declaration", () => {
   it("the banks' side still runs: the importer names its bank for a collection on a file declared before arrival", () => {
-    const id = open({ mode: "land", post: "verkhny_lars", country: "SA", billKind: undefined, payment: "cad", collection: "dp", incoterm: "DAP Salmi" });
+    const id = open({ mode: "land", post: "verkhny_lars", country: "SA", billKind: undefined, payment: "cad", collection: "dp", incoterm: "DAP Kani-Kurgan" });
     file(id).declaration.state = "approved";
-    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" });
+    COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" });
     expect(file(id).bank).toBeDefined();
   });
 

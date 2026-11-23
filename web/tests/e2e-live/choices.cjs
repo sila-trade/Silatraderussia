@@ -14,7 +14,7 @@ let t;
   const { B, ok, page, main, signHere, until, day, openOnLink, send } = t;
   const { brk, col } = await parties(t);
 
-  const opening = async ({ name, email, country, codes, terms, pay, bill = /^Paper bill of lading/, mode = /^Sea$/, post = "shuwaikh", later = false }) => {
+  const opening = async ({ name, email, country, codes, terms, pay, bill = /^Paper bill of lading/, mode = /^Sea$/, post = "spb", later = false }) => {
     await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
     await col.getByRole("button", { name: /A new supplier/ }).click();
     await col.fill("#new-name", name); await col.fill("#new-email", email); await col.selectOption("#new-country", country);
@@ -102,7 +102,7 @@ let t;
   if (await openOnLink(sp2, sp2.link, "Bill of lading")) {
     for (const [sel, v] of [["#e-number", "OOLU2610271"], ["#e-date", day(-1)], ["#e-vessel", "OOCL NINGBO"], ["#e-voyage", "027W"], ["#e-container", "OOLU2610278"], ["#e-packages", "400"], ["#e-grossKg", "8100"]]) if (await sp2.locator(sel).count()) await sp2.fill(sel, v);
     if (await sp2.locator("#e-pol").count() && !(await sp2.locator("#e-pol").inputValue()).trim()) await t.pickPort(sp2, "Ningbo").catch(() => {});
-    if (await sp2.locator("#e-pod").count()) await sp2.selectOption("#e-pod", "shuwaikh").catch(() => {});
+    if (await sp2.locator("#e-pod").count()) await sp2.selectOption("#e-pod", "spb").catch(() => {});
     if (await sp2.locator("#sail-containers").count() && !(await sp2.locator("#sail-containers").inputValue())) await sp2.fill("#sail-containers", "OOLU2610278");
     // (the file has no dates yet: the sailing from the bill, the arrival from the carrier's schedule)
     if (await sp2.locator("#sail-etd").count() && !(await sp2.locator("#sail-etd").inputValue())) await sp2.fill("#sail-etd", day(-1));

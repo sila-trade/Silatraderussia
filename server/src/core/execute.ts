@@ -49,11 +49,11 @@ const refusedError = (code: string, reason: Bi) => new HttpError(409, "refused",
  * a command answered again from the log doesn't say) */
 export type Outcome = { result: unknown; changed: boolean; orgs: string[]; shipments: string[]; tables?: string[]; gone?: string[]; mails: string[]; quiet: boolean; replay?: boolean };
 
-const KUWAIT_YEAR = () => Number(dateFormat("en-GB", { year: "2-digit", timeZone: HOME.timeZone }).format(new Date()));
+const HOME_YEAR = () => Number(dateFormat("en-GB", { year: "2-digit", timeZone: HOME.timeZone }).format(new Date()));
 
 async function nextFileRef(q: Q) {
   const { rows } = await q.query<{ n: number }>("select nextval('file_seq') as n");
-  return `SF-${KUWAIT_YEAR()}-${String(rows[0].n).padStart(5, "0")}`;
+  return `SF-${HOME_YEAR()}-${String(rows[0].n).padStart(5, "0")}`;
 }
 
 /** Validate a command's arguments and fill in the ones the server decides. */

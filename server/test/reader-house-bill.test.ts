@@ -11,7 +11,7 @@ const bill = () => readRows("transport", [
   line(698, [["House B/L no.", 46, 130], ["Shipped on board", 200, 290], ["Freight", 340, 380], ["Originals issued", 440, 520]]),
   line(686, [["GLF-NGB-26-0441", 46, 140], ["2026-11-07", 200, 260], ["Collect", 340, 380], ["3 (three)", 440, 490]]),
   line(669, [["Vessel / voyage", 46, 130], ["Place of receipt", 200, 290], ["Port of loading", 340, 410], ["Port of discharge", 450, 530]]),
-  line(658, [["GULF PEARL 118W", 46, 140], ["Ningbo CFS", 200, 260], ["Ningbo, China (CNNGB)", 340, 425], ["Port of Novorossiysk, Kuwait (RUNVS)", 450, 560]]),
+  line(658, [["GULF PEARL 118W", 46, 140], ["Ningbo CFS", 200, 260], ["Ningbo, China (CNNGB)", 340, 425], ["Port of Novorossiysk, Russia (RUNVS)", 450, 560]]),
 ]);
 
 describe("a forwarder's house bill of lading", () => {
@@ -27,15 +27,15 @@ describe("a forwarder's house bill of lading", () => {
   });
 });
 
-// A multimodal bill to a border post through a GCC port (manual run 8, M121): its form asks the place of delivery, the
+// A multimodal bill to a border post through a EAEU port (manual run 8, M121): its form asks the place of delivery, the
 // border post the goods come in at, which the bill prints beside the port its sea leg discharges at.
 describe("a multimodal bill of lading", () => {
   const fbl = (delivery: boolean) => readRows("transport", [
     line(669, [["Port of loading", 46, 130], ["Port of discharge", 200, 290], ["Place of delivery", 380, 470]]),
-    line(658, [["Shekou, China", 46, 120], ["Dammam (King Abdulaziz Port), Saudi Arabia", 200, 370], ["Pogranichny road crossing post, Kuwait", 380, 520]]),
+    line(658, [["Shekou, China", 46, 120], ["Dammam (King Abdulaziz Port), Saudi Arabia", 200, 370], ["Pogranichny road crossing post, Russia", 380, 520]]),
   ], undefined, [], delivery);
   it("is delivered at its place of delivery, not the port its sea leg discharges at", () => {
-    expect(fbl(true).pod?.value).toBe("Pogranichny road crossing post, Kuwait");
+    expect(fbl(true).pod?.value).toBe("Pogranichny road crossing post, Russia");
     expect(fbl(true).pol?.value).toBe("Shekou, China");
   });
   it("a bill whose carriage ends at the port keeps its port of discharge", () => {

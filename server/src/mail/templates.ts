@@ -152,7 +152,7 @@ export function workflowMail(d: { kind: MailKind; subject: Bi; body?: Bi; lines?
     : d.link ? b(`Sila is the platform this shipment's documents are handled on${d.account ? "" : ", and you need no account"}. This link is for ${d.to.en}. Sila carries documents inside the platform only: this e-mail holds the link, never a document.`, `صلة هي المنصة التي تُدار فيها مستندات هذه الشحنة${d.account ? "" : "، ولا تحتاجون إلى حساب"}. هذا الرابط لـ${d.to.ar}. تنقل صلة المستندات داخل المنصة فقط: هذه الرسالة تحمل الرابط ولا تحمل أي مستند.`, `Sila — платформа, на которой ведутся документы этой поставки${d.account ? "" : "; учетная запись вам не нужна"}. Эта ссылка предназначена для ${ruOf(d.to)}. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.`)
     : b("You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.", "تصلكم هذه الرسالة لأنكم تعملون على ذلك في صلة. تنقل صلة المستندات داخل المنصة فقط، ولا ترسلها بالبريد أبداً.", "Вы получили это письмо, потому что работаете над этим в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.");
   // (the box's arrival row is left out when the event's own line gives the arrival date: "New dates", "Arrived 15 Nov",
-  // then "Arrived: Shuwaikh Port · 15 Nov 2026" under it, audit 15 November)
+  // then "Arrived: the Big Port of Saint Petersburg · 15 Nov 2026" under it, audit 15 November)
   const arrivalSaid = !!said && /\barriv(?:es|ed|ing)\b[^.]*\b\d{1,2} [A-Z][a-z]{2}\b/i.test(said.en);
   const facts = (l: Lang): [string, string][] => d.file ? [
     [l === "ar" ? "الملف" : l === "ru" ? "Досье" : "File", d.file.id],

@@ -12,7 +12,7 @@ import { freshDb } from "./db";
 // and nothing answers with an error of the server's own. The routes are read from the server itself, so a route added
 // later is swept too, and has to be named here if it is meant to be public.
 
-/** Public by design: health, Sila Verify and the ledger's proofs, Kuwait's tariff (public data, rate-limited), sign-in's
+/** Public by design: health, Sila Verify and the ledger's proofs, the EAEU tariff (public data, rate-limited), sign-in's
  * own steps, DCSA's endpoints (each request is checked by its signature), the public eBL page and the contact form. */
 const PUBLIC = [
   /^\/api\/ref\/tariff(\/|$)/,

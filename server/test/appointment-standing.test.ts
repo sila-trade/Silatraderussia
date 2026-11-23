@@ -14,7 +14,7 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // A broker's appointment is the importer's, signed once: the owner's authorisation for the customs procedures of every
-// shipment it gives that broker (GCC Common Customs Law Arts. 110–111), until either ends it, with no period of Sila's.
+// shipment it gives that broker (EAEU Common Customs Law Arts. 110–111), until either ends it, with no period of Sila's.
 // No appointment per shipment (the owner, 7 November): an importer works with several brokers, each file with whichever
 // it chooses, and each file the broker takes holds a copy of the appointment in force.
 
@@ -232,7 +232,7 @@ describe("the words around a standing appointment (the runs of 8 November)", () 
 
   it("a seller left the clearance under DDP hears of it with its order, in one e-mail (Y4-a)", () => {
     const before = mailsTo("ningbo").length;
-    const id = COMMANDS.createShipment(st, imp, { ...FILE, incoterm: "DDP Kuwait", clearance: { as: "supplier" } }) as string;
+    const id = COMMANDS.createShipment(st, imp, { ...FILE, incoterm: "DDP Russia", clearance: { as: "supplier" } }) as string;
     const sent = mailsTo("ningbo").slice(0, mailsTo("ningbo").length - before).filter((m) => m.shipment === id);
     const people = new Set(sent.map((m) => m.person));
     expect(sent.length).toBe(people.size);

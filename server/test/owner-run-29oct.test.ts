@@ -97,8 +97,8 @@ describe("the order, before anything the supplier sends (3, 4)", () => {
 
 describe("a flight read as the whole routing (8)", () => {
   it("is read as its flight numbers", () => {
-    expect(flightsIn("SZX–D O H QR 8711 / 2 10-17, D O H–KWI QR 1076 / 2026-10-18")).toBe("QR 8711, QR 1076");
-    expect(flightsIn("RUH–KWI SV 1504 / 2026-10-17")).toBe("SV 1504");
+    expect(flightsIn("SZX–D O H QR 8711 / 2 10-17, D O H–SVO QR 1076 / 2026-10-18")).toBe("QR 8711, QR 1076");
+    expect(flightsIn("RUH–SVO SV 1504 / 2026-10-17")).toBe("SV 1504");
     expect(flightsIn("EK 857")).toBe("EK 857");
     // nothing that names a flight: as read
     expect(flightsIn("by the first available flight")).toBe("by the first available flight");
@@ -107,7 +107,7 @@ describe("a flight read as the whole routing (8)", () => {
   it("the server takes a flight of two legs, as long as the form does", () => {
     expect(ENTERED_MAX.flight).toBeGreaterThanOrEqual(80);
     const args = (flight: string) => ["SF-1", "AWB", { name: "a.pdf", size: 1 }, "link", undefined, { number: "065-44710282", flight }];
-    expect(REGISTRY.submitDocument!.args.safeParse(args("RUH–DOH QR 1153 / 2026-10-17, DOH–KWI QR 1076 / 2026-10-18")).success).toBe(true);
+    expect(REGISTRY.submitDocument!.args.safeParse(args("RUH–DOH QR 1153 / 2026-10-17, DOH–SVO QR 1076 / 2026-10-18")).success).toBe(true);
     expect(REGISTRY.submitDocument!.args.safeParse(args("x".repeat(ENTERED_MAX.flight + 1))).success).toBe(false);
   });
 });

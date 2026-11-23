@@ -15,8 +15,8 @@ import { eblHolderOf, eblStage, isEbl } from "@core/bills";
 // reference lists its documents, for the bank holding it.
 
 type Found = {
-  /** its name on its file, as the file's parties see it (a request for acceptance under a collection D/A, a Murabaha
-   * contract, a proforma invoice for goods of no commercial value) */
+  /** its name on its file, as the file's parties see it (a request for acceptance under a collection D/A, a trust
+   * receipt, a proforma invoice for goods of no commercial value) */
   type: string; name: Bi; number: string; version: number; at: string;
   sender: { name: Bi; verified: boolean };
   signer?: Bi; fingerprint?: string;

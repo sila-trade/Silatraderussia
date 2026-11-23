@@ -59,7 +59,7 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     expect(done.indexOf("order")).toBeGreaterThanOrEqual(0);
   });
 
-  it("the sailing day typed in a date field, kept as Kuwait's midnight, still reads after that day's order and documents (manual run 2)", () => {
+  it("the sailing day typed in a date field, kept as Moscow's midnight, still reads after that day's order and documents (manual run 2)", () => {
     // (run 2, 15 November: the forwarder typed the sailing day, kept as 21:00 the day before in UTC; the broker, without
     // the proforma's step that holds the order above it on the importer's file, read the loading first)
     const id = open({ etd: "2026-09-30T21:00:00.000Z", payment: "open", incoterm: "FOB Jebel Ali" });

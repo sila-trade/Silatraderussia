@@ -48,7 +48,7 @@ export function ImpactOf({ st, text }: { st: State; text: string }) {
   );
 }
 
-/** Requirements by the authority they belong to, the most first: "PAFN (6), KGAC (2)". */
+/** Requirements by the authority they belong to, the most first: "Rospotrebnadzor (6), the FCS (2)". */
 const byBody = (ids: string[]): [BodyId, number][] => {
   const n = new Map<BodyId, number>();
   for (const id of ids) { const a = authorityOf(REQUIREMENT[id].body) as BodyId; n.set(a, (n.get(a) ?? 0) + 1); }

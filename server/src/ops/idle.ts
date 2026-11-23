@@ -2,7 +2,7 @@ import { homeClock } from "../../../web/src/lib/format";
 import { PERIODS } from "@core/periods";
 // The database may sleep while nobody uses Sila (Neon's scale to zero suspends it after a few minutes without queries).
 // With IDLE_AFTER_MINUTES set, the background work runs only while someone has used the app in the last that many
-// minutes, and in a short window every six hours from the daily round's hour (07:00 in Kuwait) so the day's jobs still run:
+// minutes, and in a short window every six hours from the daily round's hour (07:00 in Moscow) so the day's jobs still run:
 // the daily round, screening, exchange rates. A request wakes it again; each job catches up then. Unset (0), it never
 // rests.
 

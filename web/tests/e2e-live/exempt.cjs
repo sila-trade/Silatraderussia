@@ -1,6 +1,6 @@
-// A duty exemption other than PAI's (docs/build/WORKFLOW-GAPS.md §5.2, row 15), from an empty database: test equipment
+// A duty exemption other than Minpromtorg's (docs/build/WORKFLOW-GAPS.md §5.2, row 15), from an empty database: test equipment
 // flown back from China after repair, on open account. The importer records it on the file as goods returned after
-// repair abroad (GCC Common Customs Law Art. 105(3)), with the export declaration's number and day and the value the
+// repair abroad (EAEU Common Customs Law Art. 105(3)), with the export declaration's number and day and the value the
 // repair added: the broker's sheet cites it, and estimates the duty on that value alone.
 // BASE=http://localhost:8080 node tests/e2e-live/exempt.cjs
 const { start } = require("./lib.cjs");
@@ -60,9 +60,9 @@ let t;
   ok(await link.count() > 0, `the file's declaration step offers to record a duty exemption (${(await main(col)).split("\n").filter((l) => /exempt|Declar/i.test(l)).slice(0, 4).join(" / ")})`);
   await link.first().click(); await col.waitForTimeout(400);
   const opts = await col.locator("#de-basis option").allInnerTexts();
-  ok(["Investment exemption (KDIPA)", "Military exemption", "Diplomatic exemption", "Charities' exemption", "Goods returned (exported before)", "Returned after repair abroad"].every((x) => opts.includes(x)), `it offers each basis the law gives (${opts.join(", ")})`);
+  ok(["Investment exemption (the Ministry of Economic Development)", "Military exemption", "Diplomatic exemption", "Charities' exemption", "Goods returned (exported before)", "Returned after repair abroad"].every((x) => opts.includes(x)), `it offers each basis the law gives (${opts.join(", ")})`);
   await col.selectOption("#de-basis", "repaired"); await col.waitForTimeout(200);
-  ok(/Art\. 105\(3\)/.test(await col.getByRole("dialog").innerText()), "the basis is said with its law: GCC Common Customs Law Art. 105(3)");
+  ok(/Art\. 105\(3\)/.test(await col.getByRole("dialog").innerText()), "the basis is said with its law: EAEU Common Customs Law Art. 105(3)");
   await col.fill("#ie-ref", "EXP-26-118807"); await col.fill("#ie-on", day(-40)); await col.fill("#ie-added", "1200");
   await col.getByRole("dialog").getByRole("button", { name: /^Record it$/ }).click();
   st = await until(col, (x) => x.shipments.find((s) => s.id === fileId)?.dutyExempt?.ref === "EXP-26-118807");

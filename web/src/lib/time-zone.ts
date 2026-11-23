@@ -2,7 +2,7 @@ import { setViewZone } from "./format";
 
 /**
  * The time zone this viewer reads clock times in (the owner, 3 November): the one it chose on its account page, kept in
- * this browser, else its device's. A display choice only: dates and deadlines stay Kuwait's days (format.ts).
+ * this browser, else its device's. A display choice only: dates and deadlines stay Moscow's days (format.ts).
  */
 const KEY = "sila.timeZone";
 export function chosenZone(): string | null {

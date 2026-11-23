@@ -15,11 +15,11 @@ import { A_INDUSTRY_UI } from "@/lib/sila/account-ui";
 import { UI } from "@/lib/sila/ui-words";
 
 /**
- * A body's duty exemption for this shipment: the importer applied to the body (PAI under its certificate, KDIPA, the
+ * A body's duty exemption for this shipment: the importer applied to the body (Minpromtorg under its certificate, customs, the
  * ministry, the authority empowered), which sent the exemption to the customs system; for goods returned, customs reads
  * their export declaration. Its reference and day are recorded here; the duty estimate then leaves out the lines it
  * covers (after a repair abroad, it charges only the value the repair added), and the broker claims it on the
- * declaration. `basis` "industry": PAI's, offered where the importer's certificate covers the goods.
+ * declaration. `basis` "industry": Minpromtorg's, offered where the importer's certificate covers the goods.
  */
 export function RecordIndustry({ s, me, open, onClose, basis: fixed }: { s: Shipment; me: Me; open: boolean; onClose: () => void; basis?: DutyBasis }) {
   const say = useSay();

@@ -33,7 +33,7 @@ export type Need = {
    * the shared files arriving soon (for customs officers' arrivals) */
   digests?: boolean;
   /** the requests sent to these companies, with the companies that sent them (claiming an account from its link: a
-   * verified Kuwaiti company that sent it vouches for it) */
+   * verified Russian company that sent it vouches for it) */
   requestsTo?: string[];
   /** unread messages to a company from another */
   messagesTo?: { to: string; from: string };

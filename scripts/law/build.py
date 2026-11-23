@@ -1,7 +1,7 @@
 """Build Sila's regulatory corpus (docs/adr/0025): each instrument's text, article by article, from its source.
 
     python3 scripts/law/build.py            # every instrument in sources.json
-    python3 scripts/law/build.py pafn-res-6-2023 kw-law-43-1964
+    python3 scripts/law/build.py eaeu-customs-code ru-fz-289-2018
 
 Writes web/public/law/<id>.json: the instrument's provisions verbatim, where and when they were read, and the source's
 fingerprint (the regulation watcher compares it to see when the publisher changes the text). Needs Python 3.10+ and

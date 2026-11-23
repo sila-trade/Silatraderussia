@@ -1,4 +1,4 @@
-// Audit 3 walks, the routes other tests don't take: dates by road from Riyadh through Nuwaiseeb (GCC origin, food
+// Audit 3 walks, the routes other tests don't take: dates by road from Riyadh through Pogranichny (CIS free-trade origin, food
 const { pickGoods, setDates, DESKS } = require("./goods.cjs");
 // approvals, the truck's consignment note and pre-clearance); gearbox parts by air with no forwarder; a customs
 // question in words, answered in words by the importer. Logs what each person is told at every step.
@@ -8,7 +8,7 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", 
 const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html"); if (!fs.existsSync(f)) f = path.join(ROOT, "404.html"); r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
 fs.mkdirSync(OUT, { recursive: true });
 let n = 0;
-// opening a file with a broker signs that shipment's appointment (GCC Common Customs Law Art. 111)
+// opening a file with a broker signs that shipment's appointment (EAEU Common Customs Law Art. 111)
 const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Review and sign|المراجعة والتوقيع/ }); if (!(await d.waitFor({ state: "visible", timeout: 2500 }).then(() => true).catch(() => false))) return; await d.locator("input[type=checkbox]").check(); await d.getByRole("button", { name: /Sign appointment|توقيع التفويض/ }).click(); await p.waitForTimeout(3300); };
 (async () => {
   await new Promise((r) => srv.listen(0, r)); const B = `http://127.0.0.1:${srv.address().port}`; const browser = await chromium.launch();
@@ -51,7 +51,7 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
   const newFile = async ({ importer, supplier, origin, payment, codes, mode, place, term, eta, broker, post }) => {
     await as("trade", ...importer); await go("/trade/new/");
     await p.getByRole("button", { name: supplier }).first().click();
-    // a GCC supplier's country isn't assumed as the origin (a duty-free claim): the importer states it
+    // a EAEU supplier's country isn't assumed as the origin (a duty-free claim): the importer states it
     if (origin) await p.locator("#origin").selectOption(origin);
     await p.getByRole("button", { name: "Continue" }).click();
     await pickGoods(p, codes);
@@ -83,34 +83,34 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
     return id;
   };
   try {
-    // ---------------- A. by road from Riyadh, GCC origin, food
-    log("\n=== A. LAND: dates from Najd through Nuwaiseeb");
+    // ---------------- A. by road from Riyadh, CIS free-trade origin, food
+    log("\n=== A. LAND: dates from Najd through Pogranichny");
     const soon = new Date(Date.now() + 4 * 864e5).toISOString().slice(0, 10);
-    const A = await newFile({ importer: ["dhow", "p-saud"], supplier: /Najd Food/, origin: "SA", post: "nuwaiseeb", payment: /^Open account/, codes: ["080410290000"], mode: "Road", place: "Riyadh", term: /DAP/, eta: soon });
+    const A = await newFile({ importer: ["dhow", "p-saud"], supplier: /Najd Food/, origin: "SA", post: "pogranichny", payment: /^Open account/, codes: ["080410290000"], mode: "Road", place: "Riyadh", term: /DAP/, eta: soon });
     let s = await file(A);
-    ok(s.post === "nuwaiseeb" && s.checklist.some((i) => i.type === "CMR") && !s.checklist.some((i) => i.type === "DO" || i.type === "PRE" || i.type === "BL"), "road file: Nuwaiseeb, road note, no delivery order");
+    ok(s.post === "pogranichny" && s.checklist.some((i) => i.type === "CMR") && !s.checklist.some((i) => i.type === "DO" || i.type === "PRE" || i.type === "BL"), "road file: Pogranichny, road note, no delivery order");
     log("IMP 1:", await card()); await shot("A-imp-opened");
     const reqA = (await st()).requests.filter((r) => r.shipment === A);
     log("REQUESTS:", reqA.map((r) => `${r.to}[${r.keys}]`).join(" ; "), "| mails to najd:", await mails("najd"));
     await anon(); await go(`/request/?t=${reqA[0].token}`); await shot("A-sup-link");
     log("SUP LINK:", (await p.locator("main").innerText()).slice(0, 600).replace(/\n+/g, " | "));
-    // dates: Kuwait's tariff also asks the plant resources' release, on the exporter's phytosanitary certificate
+    // dates: the EAEU tariff also asks the plant resources' release, on the exporter's phytosanitary certificate
     for (const l of ["Commercial invoice", "Packing list", "Certificate of origin", "Health certificate", "Phytosanitary certificate", "Road consignment note"]) { try { await upload(l); log("  sup sent", l); } catch (e) { log("  SUP cannot send", l, "-", e.message.split("\n")[0].slice(0, 100)); } }
     s = await file(A); log("AFTER SUPPLIER:", items(s), "| checks fail:", s.checks.filter((c) => c.state === "fail").map((c) => c.key).join(",") || "none");
     await as("trade", "dhow", "p-saud"); await go(`/trade/shipment/?id=${A}`); log("IMP 2:", await card()); await shot("A-imp-2");
     await release();
     await as("broker", "mirqab", "p-khalid"); await go(`/broker/file/?id=${A}`); log("BRK 1:", await card()); await shot("A-brk-1");
     { const t = await p.locator("main").innerText(); ok(/The customs declaration and pre-clearance/.test(t) && !/Pre-clearance before the border/.test(t) && !/empty container goes back/.test(t) && !/shipping agent issues the delivery order/.test(t), "road journey: the pre-clearance is the declaration filed before the border; collection in road terms"); }
-    // the broker waits on the importer's own item: the agriculture permit (PAAF) is the importer's; the pre-clearance is
+    // the broker waits on the importer's own item: the agriculture permit (Rosselkhoznadzor) is the importer's; the pre-clearance is
     // the declaration filed before the border, not a document
-    ok(/^Waiting on Al-Dhow Foodstuff/.test(await card()) && /Import permit \(PAAF\)/.test(await card()), "the broker waits on the importer's import permit");
-    await as("trade", "dhow", "p-saud"); await go(`/trade/shipment/?id=${A}`); log("IMP PAAF:", await card());
+    ok(/^Waiting on Al-Dhow Foodstuff/.test(await card()) && /Import permit \(Rosselkhoznadzor\)/.test(await card()), "the broker waits on the importer's import permit");
+    await as("trade", "dhow", "p-saud"); await go(`/trade/shipment/?id=${A}`); log("IMP Rosselkhoznadzor:", await card());
     await next("Submit the certificate").click(); await p.waitForTimeout(400);
     await p.getByRole("button", { name: /Use an example document/ }).click();
     await p.getByRole("button", { name: /Sign and (send|add)/ }).first().click({ timeout: 5000 }); await sign(/^Sign/);
     await go(`/trade/shipment/?id=${A}`); await release();
     s = await file(A); log("AFTER IMPORTER:", items(s));
-    ok(s.checklist.find((i) => i.type === "PAAF")?.state === "checked", "the importer submits its import permit");
+    ok(s.checklist.find((i) => i.type === "Rosselkhoznadzor")?.state === "checked", "the importer submits its import permit");
     await as("broker", "mirqab", "p-khalid"); await go(`/broker/file/?id=${A}`); { const c = await card(); log("BRK 2:", c); ok(/^Prepare the declaration/.test(c), "everything in: the broker prepares the declaration"); }
     await as("broker", "mirqab", "p-mona"); await go(`/broker/declaration/?id=${A}`); await shot("A-decl-sheet");
     log("SHEET:", (await p.locator("main").innerText()).slice(0, 700).replace(/\n+/g, " | "));
@@ -124,9 +124,9 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
     await as("trade", "dhow", "p-saud"); await go(`/trade/shipment/?id=${A}`); { const c = await card(); ok(!/Approve the duty payment|Pay the duty/.test(c) && /Nothing more is needed from you on Sila|decides (on the declaration )?in its own system/.test(c), "importer: declared, nothing more asked"); } await shot("A-imp-3");
     await as("broker", "mirqab", "p-khalid");
     await go(`/broker/file/?id=${A}`); log("BRK 4:", await card()); await shot("A-brk-4");
-    await as("customs", "kgac", "p-nuwaiseeb"); await go("/customs/arrivals/"); log("NUWAISEEB ARRIVALS:", (await p.locator("main").innerText()).slice(0, 500).replace(/\n+/g, " | "));
-    await go(`/customs/pack/?id=${A}`); await shot("A-customs-pack"); log("NUWAISEEB PACK:", (await p.locator("main").innerText()).slice(0, 500).replace(/\n+/g, " | "));
-    log("NOTICES kgac:", await notices("customs", "kgac"));
+    await as("customs", "fts", "p-pogranichny"); await go("/customs/arrivals/"); log("POGRANICHNY ARRIVALS:", (await p.locator("main").innerText()).slice(0, 500).replace(/\n+/g, " | "));
+    await go(`/customs/pack/?id=${A}`); await shot("A-customs-pack"); log("POGRANICHNY PACK:", (await p.locator("main").innerText()).slice(0, 500).replace(/\n+/g, " | "));
+    log("NOTICES fts:", await notices("customs", "fts"));
 
     // ---------------- B. by air, no forwarder
     log("\n=== B. AIR: gearbox parts from Hansa, no forwarder");
@@ -147,14 +147,14 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
     s = await file(Bid); log("AFTER SUPPLIER:", items(s));
     await as("trade", "sahara", "p-hamad"); await go(`/trade/shipment/?id=${Bid}`); log("IMP 2:", await card()); await shot("B-imp-2");
     await release();
-    await as("broker", "mirqab", "p-khalid"); await go(`/broker/file/?id=${Bid}`); { const c = await card(); ok(/airline's cargo agent/.test(c) && !/bill of lading|Civil ID/.test(c), "air delivery order: from the airline's cargo agent"); } await shot("B-brk-1");
+    await as("broker", "mirqab", "p-khalid"); await go(`/broker/file/?id=${Bid}`); { const c = await card(); ok(/airline's cargo agent/.test(c) && !/bill of lading|power of attorney/.test(c), "air delivery order: from the airline's cargo agent"); } await shot("B-brk-1");
     { for (const b of await p.getByRole("button", { name: /^What happens/ }).all()) await b.click(); const t = await p.locator("main").innerText(); ok(/The flight and the air waybill/.test(t) && /the airline's cargo agent issues the delivery order/.test(t) && !/empty container/.test(t), "air journey in air terms"); }
 
     // ---------------- C. a customs question in words, answered in words in the file's conversation with the officer
     // (a document is asked for where its problem shows, not from a question)
     const C = "SF-26-0418";
-    log("\n=== C. CUSTOMS QUESTION on " + C + " (Shuwaikh)");
-    await as("customs", "kgac", "p-enezi"); await go(`/customs/pack/?id=${C}#questions`);
+    log("\n=== C. CUSTOMS QUESTION on " + C + " (Saint Petersburg)");
+    await as("customs", "fts", "p-enezi"); await go(`/customs/pack/?id=${C}#questions`);
     await p.getByRole("tab", { name: /^Questions/ }).click(); await p.waitForTimeout(300);
     await p.getByPlaceholder(/certificate of origin is missing/i).fill("Who made the desks? The certificate of origin names the distributor.");
     await p.getByRole("button", { name: "Send", exact: true }).click(); await p.waitForTimeout(400);
@@ -165,15 +165,15 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
     await as("broker", "mirqab", "p-khalid"); await go("/broker/questions/"); await shot("C-brk-questions");
     log("BRK QUESTIONS:", (await p.locator("main").innerText()).slice(0, 600).replace(/\n+/g, " | "));
     // the importer answers from its next step, in the file's conversation
-    await as("trade", "gulf", "p-fatima"); await go(`/trade/shipment/?id=${C}`); { const c = await card(); log("IMP:", c); ok(/^Customs \(Shuwaikh Port\) asks a question/.test(c), "the importer's next step is the question"); }
+    await as("trade", "gulf", "p-fatima"); await go(`/trade/shipment/?id=${C}`); { const c = await card(); log("IMP:", c); ok(/^Customs \(Saint Petersburg\) asks a question/.test(c), "the importer's next step is the question"); }
     await p.locator("section[aria-label='Next step']").getByRole("link", { name: "Answer" }).click(); await p.waitForTimeout(500);
     await p.getByRole("textbox", { name: "Reply" }).first().fill("Jebel Ali Distribution buys them from a maker in Dubai; its invoice is on the file.");
     await p.locator("#questions").getByRole("button", { name: "Send", exact: true }).click(); await p.waitForTimeout(400);
     s = await file(C); ok(s.customs.questions.find((x) => x.id === q.id).state === "answered", "customs question answered by the importer");
-    { const n = (await st()).notices.filter((x) => x.ws === "customs"); ok(n.some((x) => /answered/.test(x.title.en) && x.post === "shuwaikh"), "the answer is a notice for Shuwaikh"); }
-    await as("customs", "kgac", "p-enezi"); await go(`/customs/pack/?id=${C}`); await shot("C-customs-after");
+    { const n = (await st()).notices.filter((x) => x.ws === "customs"); ok(n.some((x) => /answered/.test(x.title.en) && x.post === "spb"), "the answer is a notice for Saint Petersburg"); }
+    await as("customs", "fts", "p-enezi"); await go(`/customs/pack/?id=${C}`); await shot("C-customs-after");
     log("NOTICES visible to enezi:", (await p.evaluate(() => { const b = document.querySelector("button[aria-label='Notifications']"); return b ? b.innerText : ""; })));
-    await as("customs", "kgac", "p-airport"); await go("/customs/"); await p.getByRole("button", { name: "Notifications" }).click(); await p.waitForTimeout(300);
+    await as("customs", "fts", "p-airport"); await go("/customs/"); await p.getByRole("button", { name: "Notifications" }).click(); await p.waitForTimeout(300);
     { const t = (await p.locator("main").evaluate(() => document.body.innerText)); ok(t.includes(Bid) && !/SF-26-0416|SF-26-0418|answered/.test(t.split("Notifications")[1] ?? ""), "the airport's head sees the airport's notices only"); }
   } catch (e) { log("ERROR", e.message.split("\n")[0]); await p.screenshot({ path: `${OUT}/error.png`, fullPage: true }); }
   console.log(out.join("\n")); console.log("errors:", errs.slice(0, 3).join(" | ") || "none");

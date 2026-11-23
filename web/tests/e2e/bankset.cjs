@@ -40,7 +40,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await go("/trade/bank-set/?id=SF-26-0415");
     const boxes = p.locator("main input[type=checkbox]");
     const n = await boxes.count(), on = await p.locator("main input[type=checkbox]:checked").count();
-    // the four the credit calls for are picked; the KUCAS inspection report on the file is offered, not picked
+    // the four the credit calls for are picked; the EAEU conformity inspection report on the file is offered, not picked
     ok(n === 5 && on === 4, `${lang} maker: the four documents the credit calls for, all picked, and the inspection report offered (${on}/${n})`);
     ok(new RegExp(t("Issuing bank", "البنك المصدر")).test(await body()), `${lang} maker: the credit and its issuing bank`);
     ok(await flat(), `${lang} maker: no sideways scroll`);

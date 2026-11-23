@@ -14,7 +14,7 @@ import { keyFor } from "../../web/src/lib/live/keys";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The by-hand run on Test after batch AD, run D (10 Nov, SF-26-01229: reservoirs from Saudi Arabia by road through
-// Nuwaiseeb, DAP, open account, a new supplier by its link). What the screens did wrongly, held here; the walks hold the
+// Pogranichny, DAP, open account, a new supplier by its link). What the screens did wrongly, held here; the walks hold the
 // document names on every party's screens at every step.
 
 const AT = "2026-11-09T09:00:00.000Z";
@@ -29,13 +29,13 @@ const pref = (): Shipment => {
 };
 
 describe("run E", () => {
-  it("a file line that isn't one of Kuwait's tariff holds the declaration, and nothing goes back to the supplier (D345)", () => {
+  it("a file line that isn't one of the EAEU tariff holds the declaration, and nothing goes back to the supplier (D345)", () => {
     const s = st.shipments.find((x) => runChecks(st, x).find((c) => c.key === "hs")?.state === "pass")!;
     const bad = { ...s, lines: s.lines.map((l, i) => (i === 0 ? { ...l, hs: "9999999999", estimate: undefined } : l)) };
     const c = runChecks(st, bad).find((x) => x.key === "hs")!;
     expect(c.state).toBe("fail");
     expect(c.docs).toEqual([]);
-    expect(c.detail.en).toMatch(/^9999999999 on the file isn't a line of Kuwait's tariff: correct the file's goods/);
+    expect(c.detail.en).toMatch(/^9999999999 on the file isn't a line of the EAEU tariff: correct the file's goods/);
   });
 
   it("the supplier's invoice isn't sent back for the file's own line: the check names no document, and nothing goes back (D350)", () => {
@@ -55,7 +55,7 @@ describe("run E on batch AD", () => {
     return planFor(v.shipments.find((x) => x.id === s.id)!, { ws: o.kind === "broker" ? "broker" : "trade", org: o, person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as never,
       Date.parse(AT), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
   };
-  it("a file line that isn't one of Kuwait's leads the importer's step to correct the file, and its broker waits on it (D351)", () => {
+  it("a file line that isn't one of Russia's leads the importer's step to correct the file, and its broker waits on it (D351)", () => {
     // (a file with nothing else open, so this alone leads)
     const s = st.shipments.find((x) => !!x.broker && !isDeclared(x) && x.checklist.some((i) => i.type === "INV" && !!i.doc) && !x.checklist.some((i) => i.state === "needs_correction") && runChecks(st, x).every((c) => c.state !== "fail"))!;
     s.lines = s.lines.map((l, i) => (i === 0 ? { ...l, hs: "9403209999", estimate: undefined } : l));
@@ -63,7 +63,7 @@ describe("run E on batch AD", () => {
     const imp = step(s, s.importer);
     expect(imp.tone).toBe("fix");
     expect(imp.title).toBe("Correct the file's details");
-    expect(imp.body).toMatch(/^9403209999 on the file isn't a line of Kuwait's tariff/);
+    expect(imp.body).toMatch(/^9403209999 on the file isn't a line of the EAEU tariff/);
     expect(imp.primary?.kind).toBe("details");
     const brk = step(s, s.broker!);
     expect(brk.tone).toBe("wait");
@@ -98,7 +98,7 @@ describe("the broker gives the goods their codes (the owner, 10 Nov)", () => {
     expect(canReclassify(st, noInvoice, as(s.broker!))).toBe(false);
     expect(canReclassify(st, s, as(s.exporter))).toBe(false);
   });
-  it("a file line outside Kuwait's tariff: the broker's step is to correct the codes, or ask the importer (D354)", () => {
+  it("a file line outside the EAEU tariff: the broker's step is to correct the codes, or ask the importer (D354)", () => {
     const s = clean();
     s.lines = s.lines.map((l, i) => (i === 0 ? { ...l, hs: "9403209999", estimate: undefined } : l));
     recheck(st, s);

@@ -14,7 +14,7 @@ module.exports = ({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, MAIL
       : `Who is your supplier? Press ${SUPPLIER.name} in the list. Press Continue.`],
     ["5", "Importer", `What are you importing? Type "${f.search}" in the search box and pick ${f.code}. Approximate value: ${num(f.total, 0)}, currency USD. Press Continue.`],
     ["6", "Importer", `How do the goods travel? Sea. Delivery terms: CFR. How do you pay? ${pay}. Which transport document? ${doc}. Press Continue.`],
-    ["7", "Importer", "Arriving at: Shuwaikh Port. Press Continue."],
+    ["7", "Importer", "Arriving at: Saint Petersburg. Press Continue."],
     ["8", "Importer", firstTime
       ? `Who arranges the customs clearance? Press "Add my broker" and type its e-mail: ${MAIL("broker").replace(/\+broker@/, "@")}. Sila finds ${BROKER}.`
       : `Who arranges the customs clearance? Press ${BROKER} ("Your broker").`],
@@ -40,7 +40,7 @@ module.exports = ({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, MAIL
 
   const s1 = {
     title: S1.title,
-    sub: `Start here. You play every company yourself from one sign-in (${SIGN_IN.user} / ${SIGN_IN.password}). ${SUPPLIER.name} sells you ${S1.goods.toLowerCase()} from Ningbo, ${num(S1.total)} USD, CFR Shuwaikh. You pay later. Nothing is wrong in this shipment: it shows the whole road once. ${tip}`,
+    sub: `Start here. You play every company yourself from one sign-in (${SIGN_IN.user} / ${SIGN_IN.password}). ${SUPPLIER.name} sells you ${S1.goods.toLowerCase()} from Ningbo, ${num(S1.total)} USD, CFR Saint Petersburg. You pay later. Nothing is wrong in this shipment: it shows the whole road once. ${tip}`,
     sections: [
       { heading: "Step by step", rows: [
         ...start, ...wizard({ ...S1, search: "food containers", code: "3924 10 000 0 Containers for keeping food" }, { pay: "Open account", doc: "Sea waybill", firstTime: true }),
@@ -57,7 +57,7 @@ module.exports = ({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, MAIL
         ["Deal", "How do the goods travel? / Delivery terms", "Sea / CFR"],
         ["Deal", "How do you pay?", "Open account"],
         ["Deal", "Which transport document?", "Sea waybill"],
-        ["Transport", "Arriving at", "Shuwaikh Port"],
+        ["Transport", "Arriving at", "Saint Petersburg"],
         ["Broker", "Who arranges the customs clearance?", `Add my broker: ${BROKER}, by its e-mail (first shipment only)`],
         ["Broker", "When documents come in", "Send them on automatically"],
       ] },
@@ -79,7 +79,7 @@ module.exports = ({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, MAIL
 
   const s2 = {
     title: S2.title,
-    sub: `${SUPPLIER.name} sells you ${S2.goods.toLowerCase()}, ${num(S2.total)} USD, CFR Shuwaikh. You pay before it ships. The first invoice has a mistake on purpose: line 2 says ${num(S2.badAmount)} where 2,000 × 6.80 is 13,600. Watch Sila catch it. ${tip}`,
+    sub: `${SUPPLIER.name} sells you ${S2.goods.toLowerCase()}, ${num(S2.total)} USD, CFR Saint Petersburg. You pay before it ships. The first invoice has a mistake on purpose: line 2 says ${num(S2.badAmount)} where 2,000 × 6.80 is 13,600. Watch Sila catch it. ${tip}`,
     sections: [
       { heading: "Step by step", rows: [
         ...start, ...wizard({ ...S2, search: "stainless steel", code: "7323.93 (household articles of stainless steel)" }, { pay: "Advance payment", doc: "Sea waybill" }),
@@ -97,7 +97,7 @@ module.exports = ({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, MAIL
         ["Goods", "Find the goods", "7323.93, household articles of stainless steel"],
         ["Goods", "Approximate value", `${num(S2.total, 0)} USD`],
         ["Deal", "Sea / Delivery terms / How do you pay? / Transport document", "Sea / CFR / Advance payment / Sea waybill"],
-        ["Transport", "Arriving at", "Shuwaikh Port"],
+        ["Transport", "Arriving at", "Saint Petersburg"],
         ["Broker", "Who arranges the customs clearance?", BROKER],
         ["Broker", "When documents come in", "Send them on automatically"],
       ] },
@@ -124,7 +124,7 @@ module.exports = ({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, MAIL
 
   const s3 = {
     title: S3.title,
-    sub: `${SUPPLIER.name} sells you ${S3.goods.toLowerCase()}, ${num(S3.total)} USD, CFR Shuwaikh. Your bank (Sila Test Bank, also on your sign-in) holds the supplier's documents until you pay, then gives them to you. ${tip}`,
+    sub: `${SUPPLIER.name} sells you ${S3.goods.toLowerCase()}, ${num(S3.total)} USD, CFR Saint Petersburg. Your bank (Sila Test Bank, also on your sign-in) holds the supplier's documents until you pay, then gives them to you. ${tip}`,
     sections: [
       { heading: "Step by step", rows: [
         ...start, ...wizard({ ...S3, search: "towels", code: "6302.60 (toilet linen of terry towelling, of cotton)" }, { pay: "Documentary collection, against payment (D/P)", doc: "Paper bill of lading" }),
@@ -148,7 +148,7 @@ module.exports = ({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, MAIL
         ["Goods", "Find the goods", "6302.60, towels of cotton terry"],
         ["Goods", "Approximate value", `${num(S3.total, 0)} USD`],
         ["Deal", "Sea / Delivery terms / How do you pay? / Transport document", "Sea / CFR / Documentary collection, against payment (D/P) / Paper bill of lading"],
-        ["Transport", "Arriving at", "Shuwaikh Port"],
+        ["Transport", "Arriving at", "Saint Petersburg"],
         ["Broker", "Who arranges the customs clearance?", BROKER],
         ["Broker", "When documents come in", "Send them on automatically"],
       ] },

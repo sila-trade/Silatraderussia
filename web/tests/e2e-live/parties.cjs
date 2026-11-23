@@ -1,9 +1,9 @@
-// Every kind of party on Sila, from an empty database: Sila's staff brings in customs (the head of Shuwaikh Port, who
-// signs the post's document rules and adds an officer; the pre-arrival desk), PAI and PAFN; a brokerage (a licensed broker
+// Every kind of party on Sila, from an empty database: Sila's staff brings in customs (the head of Saint Petersburg, who
+// signs the post's document rules and adds an officer; the pre-arrival desk), Minpromtorg and Rospotrebnadzor; a brokerage (a licensed broker
 // who adds a clerk) and an importer (a manager who adds a colleague) register, upload their papers and are verified;
 // the importer appoints the brokerage. Shared by the runs that take one import from start to end (everyone*.cjs).
 
-const PW = { staff: "harbour-staff-2026-k", head: "harbour-watch-2026-q", officer: "quay-watch-2026-m", desk: "desk-watch-2026-n", pai: "kucas-desk-2026-p", pafn: "food-desk-2026-f",
+const PW = { staff: "harbour-staff-2026-k", head: "harbour-watch-2026-q", officer: "quay-watch-2026-m", desk: "desk-watch-2026-n", rpn: "conformity-desk-2026-p", rsn: "food-desk-2026-f",
   broker: "waha-clearing-2026-t", clerk: "waha-clerk-2026-c", imp: "bayan-imports-2026-r", colleague: "bayan-logistics-2026-l" };
 
 async function parties(t) {
@@ -23,20 +23,20 @@ async function parties(t) {
     if (post !== undefined) await adm.selectOption("#m-post", post);
     await adm.getByRole("button", { name: "Add and invite" }).click(); await adm.waitForTimeout(1500);
   };
-  // customs: the head of Shuwaikh Port customs, and an officer at the pre-arrival desk (every post)
-  await addPerson("General Administration of Customs", "Saad Al-Azmi", "saad.azmi@customs.example", "Head of post", "shuwaikh");
+  // customs: the head of Saint Petersburg customs, and an officer at the pre-arrival desk (every post)
+  await addPerson("General Administration of Customs", "Saad Al-Azmi", "saad.azmi@customs.example", "Head of post", "spb");
   const head = await accept("saad.azmi@customs.example", PW.head, /\/customs\//);
-  ok(/\/customs\//.test(head.url()), "Sila adds the head of Shuwaikh Port customs, who accepts");
+  ok(/\/customs\//.test(head.url()), "Sila adds the head of Saint Petersburg customs, who accepts");
   await addPerson("General Administration of Customs", "Noura Al-Mutairi", "noura.desk@customs.example", "Pre-arrival desk", "");
   const desk = await accept("noura.desk@customs.example", PW.desk, /\/customs\//);
   ok(/\/customs\//.test(desk.url()), "and an officer at the pre-arrival desk, for every post");
   // the head sets the post's notice; the document rules are the law's, shown as they stand, the same at every post
   await head.goto(`${B}/customs/post/`); await head.waitForTimeout(1500);
   await head.fill("#notice", "3"); await head.waitForTimeout(300);
-  const set = await until(head, (st) => st.posts?.shuwaikh?.notice === 3);
+  const set = await until(head, (st) => st.posts?.spb?.notice === 3);
   const shown = await main(head);
-  ok(set.posts?.shuwaikh?.noticeBy && !/Sign the rules|Not signed/.test(shown) && /the same at every post/.test(shown) && (await head.locator('input[type="checkbox"]').count()) === 0,
-    "the head of Shuwaikh Port sets the post's notice (3 days); the document rules show as the law sets them, with nothing to sign or switch");
+  ok(set.posts?.spb?.noticeBy && !/Sign the rules|Not signed/.test(shown) && /the same at every post/.test(shown) && (await head.locator('input[type="checkbox"]').count()) === 0,
+    "the head of Saint Petersburg sets the post's notice (3 days); the document rules show as the law sets them, with nothing to sign or switch");
   // the head adds an officer at the post
   await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
   await head.getByRole("button", { name: /Add an officer/ }).click(); await head.waitForTimeout(300);
@@ -47,7 +47,7 @@ async function parties(t) {
   // (no agency on Sila in the MVP: docs/build/MVP-PLAN.md §1)
 
   // a brokerage: its licensed broker registers it; the broker adds a clerk who prepares declarations
-  const brk = await register(/Customs brokerage/, { name: "Al-Waha Customs Clearance", cr: "CR 518804", city: "Shuwaikh", email: "office@alwaha.example", licence: "CB-2026-0417", person: "Khalid Al-Mutairi", role: "Licensed broker", personEmail: "khalid@alwaha.example", pw: PW.broker });
+  const brk = await register(/Customs brokerage/, { name: "Al-Waha Customs Clearance", cr: "CR 518804", city: "Saint Petersburg", email: "office@alwaha.example", licence: "CB-2026-0417", person: "Khalid Al-Mutairi", role: "Licensed broker", personEmail: "khalid@alwaha.example", pw: PW.broker });
   ok(/\/broker\//.test(brk.url()), "a brokerage registers and confirms its e-mail");
   ok(await papers(brk, PW.broker, "/broker", { cr: "CR 518804", licence: "CB-2026-0417" }) === 4, "it finishes registering with its four papers");
   await brk.goto(`${B}/broker/team/`); await brk.waitForTimeout(1500);
@@ -58,7 +58,7 @@ async function parties(t) {
   ok(/\/broker\//.test(clerk.url()), "the broker adds a clerk, who accepts");
 
   // an importer: its manager registers it; she adds a colleague in logistics
-  const imp = await register(/Trading company/, { name: "Bayan Foods Trading", cr: "CR 412233", city: "Al-Rai", email: "info@bayanfoods.example", licence: "IL-2026-120044", person: "Reem Al-Kandari", role: "General manager", personEmail: "reem@bayanfoods.example", pw: PW.imp });
+  const imp = await register(/Trading company/, { name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044", person: "Reem Al-Kandari", role: "General manager", personEmail: "reem@bayanfoods.example", pw: PW.imp });
   ok(/\/trade\//.test(imp.url()), "an importer registers and confirms its e-mail");
   ok(await papers(imp, PW.imp, "/trade", { cr: "CR 412233", licence: "IL-2026-120044" }) === 4, "it finishes registering with its four papers");
   await imp.goto(`${B}/trade/settings/`); await imp.waitForTimeout(1500);

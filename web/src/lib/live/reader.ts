@@ -1,6 +1,6 @@
 "use client";
 import type { Entered } from "../sila/actions";
-import type { DocType, Line } from "../sila/types";
+import type { DocType } from "../sila/types";
 import { COUNTRY, POSTS } from "../sila/catalog";
 import { CARRIER_PORTS, loadPlaces, placeNamed } from "../sila/places";
 import { api } from "./api";
@@ -16,14 +16,14 @@ export const readForForm = (sha256: string, type: DocType) =>
   api<ReadForForm>("POST", "/api/reader/read", { sha256, type }).then((r): ReadForForm => ({ ...r, type })).catch((): ReadForForm => ({ mode: "prefill", unreadable: true, type }));
 
 const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-// the words that name one Kuwait post apart from the others
-const GENERIC = new Set(["port", "border", "kuwait", "international", "the"]);
+// the words that don't tell one Russian post from the others ("Big Port of Saint Petersburg", "Pogranichny road crossing")
+const GENERIC = new Set(["port", "border", "russia", "international", "the", "big", "of", "road", "crossing", "airport", "seaport"]);
 
 /**
  * A transport document's places as Sila's lists hold them. The loading place by the UN/LOCODE the document prints, else
  * by the town its address names, exactly ("Riyadh, Saudi Arabia (SARUH)", "Second Industrial City, Riyadh": Riyadh,
- * SARUH; a warehouse's street address stays on the document, the code is the town's). The place of discharge or delivery as the Kuwait post it names ("Nuwaiseeb
- * border, Kuwait"). A place it can't tell stays as read, for the sender to pick.
+ * SARUH; a warehouse's street address stays on the document, the code is the town's). The place of discharge or delivery as the Russian post it names ("Pogranichny
+ * road crossing, Russia"). A place it can't tell stays as read, for the sender to pick.
  */
 export async function withPlaces(e: Entered, country: string, air = false): Promise<Entered> {
   const out = { ...e };
@@ -43,7 +43,7 @@ export async function withPlaces(e: Entered, country: string, air = false): Prom
   }
   if (out.pod?.trim() && !out.podCode) {
     const said = norm(out.pod), words = new Set(said.split(" "));
-    // by its name, or by its code as a waybill prints the airport ("KUWAIT (KWI)") or a bill its UN/LOCODE ("KWSWK")
+    // by its name, or by its code as a waybill prints the airport ("MOSCOW (SVO)") or a bill its UN/LOCODE ("RULED")
     const k = Object.keys(POSTS).find((x) => said.includes(norm(POSTS[x].name.en)) || said.includes(norm(POSTS[x].name.ar)))
       ?? Object.keys(POSTS).find((x) => !!POSTS[x].locode && (words.has(POSTS[x].locode!.toLowerCase()) || words.has(POSTS[x].locode!.slice(2).toLowerCase())))
       ?? Object.keys(POSTS).find((x) => norm(POSTS[x].name.en).split(" ").some((w) => !GENERIC.has(w) && words.has(w)));

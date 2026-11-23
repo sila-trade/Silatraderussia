@@ -1,4 +1,4 @@
-// Picking the goods in a new shipment as a user does: each line found in Kuwait's tariff by its code, then added.
+// Picking the goods in a new shipment as a user does: each line found in the EAEU tariff by its code, then added.
 const dotted = (hs) => hs.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/, "$1.$2.$3.$4.$5");
 async function pickGoods(p, codes) {
   for (const c of codes) {
@@ -10,11 +10,11 @@ async function pickGoods(p, codes) {
 }
 /**
  * The new file's deal and transport, chosen as a user does (the form assumes none of it). The deal step: by sea unless
- * asked otherwise, the terms, then how the supplier is paid. Then the transport step: Shuwaikh unless asked otherwise,
+ * asked otherwise, the terms, then how the supplier is paid. Then the transport step: Saint Petersburg unless asked otherwise,
  * and the forwarder. Dates and the port of loading aren't asked when a file opens: the booking gives them (setDates,
  * on the file). It ends on the transport step.
  */
-async function transport(p, _place, { mode = /^Sea$/, post = "shuwaikh", term = /^FOB/, payment = /^Open account/, bill = /^(Paper bill of lading|بوليصة شحن ورقية)/, forwarder } = {}) {
+async function transport(p, _place, { mode = /^Sea$/, post = "spb", term = /^FOB/, payment = /^Open account/, bill = /^(Paper bill of lading|بوليصة شحن ورقية)/, forwarder } = {}) {
   await p.getByRole("button", { name: mode }).click(); await p.waitForTimeout(200);
   if (term) await p.getByRole("button", { name: term }).first().click();
   if (payment) await p.getByRole("button", { name: payment }).click();

@@ -1,6 +1,6 @@
 import { msg, renderBi, fragment } from "./msg";
 import { type Bi, isolate, lowerFirst, upperFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
-import { fmtDate, fmtFils, fmtMoney } from "../format";
+import { fmtDate, fmtHome, fmtMoney } from "../format";
 import { partAr } from "./parties";
 import type { BlKind, Financing, Mode, Payment, Shipment, State } from "./types";
 import { buyerCarries } from "./incoterms";
@@ -36,14 +36,14 @@ export const afterImportField: Bi = b("Duty and delivery after import included i
 export const afterImportWords = (a: { amount: number; currency: string }): { line: Bi; note: Bi } => ({
   line: renderBi(msg("goods.afterImportOff", { amount: { text: { en: fmtMoney(a.amount, a.currency, "en"), ar: fmtMoney(a.amount, a.currency, "ar"), ru: fmtMoney(a.amount, a.currency, "ru") } } })),
   note: b("The duty and the delivery after import that the invoice shows apart are taken off the value. ", "وتُطرح من القيمة الرسوم والتوصيل بعد الاستيراد كما تبيّنها الفاتورة. ", "Пошлина и доставка после ввоза, указанные в инвойсе отдельно, вычитаются из стоимости. ") });
-/** A line's code that isn't Kuwait's twelve digits, and a specific duty estimated at 5%. */
+/** A line's code that isn't the ТН ВЭД's ten digits, and a specific duty estimated at 5%. */
 export const shortCodeWords = (hs: string): Bi => renderBi(msg("goods.goodsWaitingWords.4", { length: { code: `${hs.length}` } }));
 export const specificDutyWords = (note: string): Bi => renderBi(msg("goods.goodsWaitingWords.5", { note: { code: `${note}` } }));
 
 /** The duty a duty-free claim leaves at stake: not met (with why), or none once the certificate of origin backs it. */
 export const claimWords = (unbacked: number, problems?: Bi[]): Bi => problems
-  ? renderBi(msg("goods.claimNotMet", { problems: { list: problems.map((x) => ({ text: x })), join: "semi" }, amount: { text: { en: fmtFils(unbacked, "en"), ar: fmtFils(unbacked, "ar"), ru: fmtFils(unbacked, "ru") } } }))
-  : b(`None once the certificate of origin backs the duty-free claim. About ${fmtFils(unbacked, "en")} otherwise.`, `لا رسوم بعد أن تثبت شهادة المنشأ الإعفاء، ونحو ${fmtFils(unbacked, "ar")} دونها.`, `Нет, когда сертификат о происхождении подтвердит беспошлинный ввоз. Иначе около ${fmtFils(unbacked, "ru")}.`);
+  ? renderBi(msg("goods.claimNotMet", { problems: { list: problems.map((x) => ({ text: x })), join: "semi" }, amount: { text: { en: fmtHome(unbacked, "en"), ar: fmtHome(unbacked, "ar"), ru: fmtHome(unbacked, "ru") } } }))
+  : b(`None once the certificate of origin backs the duty-free claim. About ${fmtHome(unbacked, "en")} otherwise.`, `لا رسوم بعد أن تثبت شهادة المنشأ الإعفاء، ونحو ${fmtHome(unbacked, "ar")} دونها.`, `Нет, когда сертификат о происхождении подтвердит беспошлинный ввоз. Иначе около ${fmtHome(unbacked, "ru")}.`);
 
 /** The customs system's figure against Sila's estimate. `gap`: the share it differs by. */
 export const dutyGapWords = (gap: number): Bi => { const pct = Math.round(Math.abs(gap) * 100); return fragment(msg("goods.dutyGapWords.1", { gap: { key: (gap > 0) ? "yes" : "no" }, pct: { code: `${pct}` } })); };
@@ -55,7 +55,7 @@ export function codesConfirmedWords(st: Pick<State, "people">, s: Shipment): Bi 
   const by = st.people[c.by]?.name ?? b("the broker", "المخلّص", "таможенный представитель");
   return renderBi(msg("goods.codesConfirmedWords.1", { by: { text: by }, at: { date: c.at } }));
 }
-/** The exchange rates the estimate uses: the Central Bank of Kuwait's of a day. */
+/** The exchange rates the estimate uses: the Bank of Russia's of a day. */
 export const ratesWords = (date: string): Bi => renderBi(msg("goods.codesConfirmedWords.2", { date: { date: date } }));
 
 /** The file's checks, counted (checks.tsx): what failed, what to note, what passed, what waits for documents. */
@@ -85,7 +85,7 @@ export function supplierPickWords(total: number) {
 
 /**
  * The opening form's further suppliers (new-shipment.tsx): goods bought from more than one supplier and loaded together,
- * each supplier with its goods picked in Kuwait's tariff, as the first's (the owner, 6 November). Under a credit or a
+ * each supplier with its goods picked in the ТН ВЭД, as the first's (the owner, 6 November). Under a credit or a
  * collection the shipment has one supplier: one beneficiary, one drawer.
  */
 export function otherSuppliersWords(first: string) {
@@ -141,8 +141,8 @@ export function dealMeansWords(d: { incoterm: string; payment?: Payment | ""; co
   const out: Bi[] = [];
   if (d.incoterm) out.push(buyerCarries(d.incoterm)
     ? b("You book and pay the main transport. Name your forwarder on the next step if you have one.", "تحجزون أنتم النقل الرئيسي وتدفعونه. اذكروا وكيل شحنكم في الخطوة التالية إن وُجد.", "Вы бронируете и оплачиваете основную перевозку. Если у вас есть экспедитор, укажите его на следующем шаге.")
-    : d.incoterm === "DDP" ? b(`${upperFirst(sup.en)} books and pays the transport to Kuwait, the duty and the clearance. Your broker still files the declaration, in your name.`, "يحجز المورد النقل حتى الكويت ويدفعه، ويدفع الرسوم والتخليص، ويقدّم مخلّصكم البيان باسمكم.", `${upperFirst(ruOf(sup))} бронирует и оплачивает перевозку до места назначения в России, пошлину и таможенное оформление. Декларацию по-прежнему подает ваш таможенный представитель от вашего имени.`)
-    : b(`${upperFirst(sup.en)} books and pays the transport to Kuwait${d.incoterm === "CIF" || d.incoterm === "CIP" ? " and insures the goods" : ""}.`, `يحجز المورد النقل حتى الكويت ويدفعه${d.incoterm === "CIF" || d.incoterm === "CIP" ? " ويؤمّن البضاعة" : ""}.`, `${upperFirst(ruOf(sup))} бронирует и оплачивает перевозку до места назначения в России${d.incoterm === "CIF" || d.incoterm === "CIP" ? " и страхует товары" : ""}.`));
+    : d.incoterm === "DDP" ? b(`${upperFirst(sup.en)} books and pays the transport to Russia, the duty and the clearance. Your broker still files the declaration, in your name.`, "يحجز المورد النقل حتى روسيا ويدفعه، ويدفع الرسوم والتخليص، ويقدّم مخلّصكم البيان باسمكم.", `${upperFirst(ruOf(sup))} бронирует и оплачивает перевозку до места назначения в России, пошлину и таможенное оформление. Декларацию по-прежнему подает ваш таможенный представитель от вашего имени.`)
+    : b(`${upperFirst(sup.en)} books and pays the transport to Russia${d.incoterm === "CIF" || d.incoterm === "CIP" ? " and insures the goods" : ""}.`, `يحجز المورد النقل حتى روسيا ويدفعه${d.incoterm === "CIF" || d.incoterm === "CIP" ? " ويؤمّن البضاعة" : ""}.`, `${upperFirst(ruOf(sup))} бронирует и оплачивает перевозку до места назначения в России${d.incoterm === "CIF" || d.incoterm === "CIP" ? " и страхует товары" : ""}.`));
   if (d.payment === "lc" && d.drawing) out.push(b(`A further shipment under letter of credit ${d.drawing.ref}: no proforma invoice. ${upperFirst(sup.en)} is asked at once for the documents it ships and presents under the credit, and what your other files drew on it comes off what it has left.`,
     `شحنة أخرى بموجب الاعتماد ${d.drawing.ref}: لا فاتورة مبدئية. ويُطلب من ${sup.ar} فوراً ما يشحن به ويقدّمه بموجب الاعتماد، ويُخصم مما تبقّى منه ما سُحب عليه في ملفاتكم الأخرى.`, `Очередная поставка по аккредитиву ${d.drawing.ref}: без проформы-инвойса. ${upperFirst(ruOf(sup))} сразу получает запрос на документы, которые он отгружает и представляет по аккредитиву, а суммы, использованные по другим вашим досье, вычитаются из остатка.`));
   else if (d.payment === "lc") out.push(b("The supplier accepts the order and sends its proforma invoice. Your bank issues the credit with it. The banks examine the supplier's documents against the credit before paying.", "يقبل المورد الطلب ويرسل فاتورته المبدئية، ويصدر بنككم الاعتماد بموجبها. وتفحص البنوك مستندات المورد مقابل الاعتماد قبل الدفع.", "Поставщик принимает заказ и отправляет проформу-инвойс. Ваш банк открывает по ней аккредитив. Банки проверяют документы поставщика на соответствие аккредитиву перед оплатой."));

@@ -25,7 +25,7 @@ const file = z.object({ name: text(255), size: z.number().int().min(0).max(50 * 
 const line = z.object({
   desc: z.object({ en: text(LINE_MAX.desc), ar: text(LINE_MAX.desc), ru: text(LINE_MAX.desc).optional() }), hs: z.string().regex(/^\d{4,12}$/), qty: money, unit: text(LINE_MAX.unit), unitPrice: money, value: money, netKg: money, grossKg: money, packages: z.number().int().min(0).max(1e9),
   origin: z.string().length(2), batch: text(LINE_MAX.batch).optional(), produced: iso.optional(), expires: iso.optional(), model: text(LINE_MAX.model).optional(), estimate: z.literal(true).optional(),
-  // a vehicle's year of manufacture, as the invoice gives it (the invoice form asks it of a car's line: MOCI Resolution 59/2010)
+  // a vehicle's year of manufacture, as the invoice gives it (the invoice form asks it of a car's line: the vehicle rules)
   year: z.number().int().min(1900).max(2100).optional(),
   // the kind of its packages, a UN/ECE Recommendation 21 code
   kind: z.string().regex(/^[A-Z]{2}$/).optional(),
@@ -50,7 +50,7 @@ const enteredFields = {
   issuingBody: text(M.issuingBody).optional(), form: z.enum(COO_FORMS).optional(), lines: z.array(docLine).max(L.lines).optional(), consignee: id.optional(),
   covers: z.object({ packages: z.number().int().min(0).max(1e9).optional(), netKg: money.optional(), batches: z.array(text(LINE_MAX.batch)).max(L.batches).optional(), models: z.array(text(LINE_MAX.model)).max(L.models).optional(), qty: money.optional() }).strict().optional(),
   legalised: z.boolean().optional(), originCertified: z.boolean().optional(), dutyPaid: z.boolean().optional(), entitlement: text(M.entitlement).optional(), partial: z.boolean().optional(), holder: id.optional(), producer: id.optional(), producerName: text(M.producerName).optional(), verifyRef: text(M.verifyRef).optional(), produced: iso.optional(), body: text(M.body).optional(),
-  inspectedAt: iso.optional(), ter: z.object({ number: text(L.terNumber), tested: iso, cb: z.boolean().optional() }).strict().optional(), gcc: text(M.gcc).optional(), basis: z.enum(["ce", "lab", "mra"]).optional(),
+  inspectedAt: iso.optional(), ter: z.object({ number: text(L.terNumber), tested: iso, cb: z.boolean().optional() }).strict().optional(), basis: z.enum(["ce", "lab", "mra"]).optional(),
   pol: text(M.pol).optional(), pod: text(M.pod).optional(), polCode: locode.optional(), podCode: locode.optional(),
   latestShipment: iso.optional(), creditBy: iso.optional(), freeUntil: iso.optional(), calls: z.array(docType).max(L.calls).optional(), creditRef: text(M.creditRef).optional(), buyerName: text(M.buyerName).optional(), premium: money.optional(), effective: iso.optional(), cover: z.number().min(L.coverMin).max(L.coverMax).optional(), availableWith: text(M.availableWith).optional(), rules: text(M.rules).optional(), presentationDays: z.number().int().min(L.presentationMin).max(L.presentationMax).optional(), tolerance: z.number().min(0).max(L.toleranceMax).optional(), partials: z.enum(["allowed", "not allowed"]).optional(), consigneeAsked: z.enum(["order_issuing_bank", "issuing_bank", "applicant", "order_shipper"]).optional(), charterParty: iso.optional(),
   amendment: text(M.amendment).optional(),
@@ -126,13 +126,13 @@ export const TYPED = {
 
   // ---- the importer's side opens and keeps the file
   createShipment: spec(t(z.object({
-    // the goods are their lines in Kuwait's tariff (codes): the rules name them and decide their kind
+    // the goods are their lines in the ТН ВЭД (codes): the rules name them and decide their kind
     goods: bi.optional(), category: z.enum(GOODS_KINDS).optional(), mode: z.enum(MODES),
     country: z.string().length(2), from: z.string().length(2).optional(), place: bi.optional(), locode: locode.optional(), post: id, etd: iso.optional(), eta: iso.optional(), exporter: id.optional(), forwarder: id.optional(), broker: id.optional(),
     currency: z.string().length(3), incoterm: text(80), termsCode: locode.optional(), invoice: text(80).optional(), lines: z.array(line).max(500).optional(), codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(),
     value: money.optional(), share: z.boolean(), transportRef: text(80).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), telex: z.boolean().optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), freeZone: z.boolean().optional(), credit: id.optional(), financing: z.enum(FINANCING).optional(), importer: id.optional(),
     awaitingBroker: id.optional(), autoRelease: z.boolean().optional(), asked: z.array(id).max(20).optional(),
-    // further suppliers in the same shipment, each with its goods' lines in Kuwait's tariff
+    // further suppliers in the same shipment, each with its goods' lines in the ТН ВЭД
     others: z.array(z.object({ exporter: id, codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200), origin: z.string().regex(/^[A-Z]{2}$/).optional() }).strict()).max(9).optional(),
     // the customs clearance left to the importer's forwarder, the shipping line (on Sila or by its e-mail) or the supplier
     clearance: z.object({ as: z.enum(["forwarder", "line", "supplier"]), org: z.union([id, newParty]).optional() }).strict().optional(),
@@ -234,7 +234,7 @@ export const TYPED = {
   returnGuarantee: spec(t(id), onFile, { link: true }),
   returnGuaranteeToBank: spec(t(id), onFile, { ws: ["trade"] }),
   cancelGuarantee: spec(t(id), onFile, { link: true }),
-  // PAI's industrial exemption for the shipment, under the importer's certificate: its reference and the day
+  // the VAT exemption for process equipment for the shipment, under the importer's certificate: its reference and the day
   recordIndustry: spec(t(id, text(80), iso.optional()), onFile, { ws: ["trade"] }),
   recordDutyExempt: spec(t(id, z.enum(DUTY_BASES), text(80), iso.optional(), z.array(z.string().regex(TARIFF_CODE)).max(200).optional(), z.number().positive().max(1e12).optional()), onFile, { ws: ["trade"] }),
   sendOriginals: spec(t(id, text(80).optional(), text(80).optional()), onFile, { link: true }),
@@ -360,13 +360,13 @@ export const TYPED = {
   declineShipment: spec(t(id, text(500).optional()), onFile, { ws: ["broker"] }),
   setContact: spec(t(email), () => ({}), { ws: ["trade", "broker"] }),
   setCustomsCode: spec(t(text(40)), () => ({}), { ws: ["trade"] }),
-  // the importer's industrial exemption certificate from PAI, with the tariff codes or headings it lists; or none
+  // the importer's industrial exemption certificate from Minpromtorg, with the tariff codes or headings it lists; or none
   setIndustry: spec(t(z.object({ ref: text(80), on: iso, codes: z.array(z.string().regex(/^\d{4,12}$/)).min(1).max(300) }).strict().nullable()), () => ({}), { ws: ["trade"] }),
   setOwnEmail: spec(t(email), () => ({}), { system: true }),
   // the files still being prepared that list the company papers as shipment documents, from before they were the account's
   papersToAccounts: spec(t(), () => ({ filesWhere: [{ where: `decl_state not in ${DECLARED} and not cancelled and data->'checklist' @> '[{"fromPapers": true}]'`, params: [] }] }), { system: true }),
   recheckFiles: spec(t(), () => ({ filesWhere: [{ where: "not cancelled and decl_state <> 'released' and data->'declaration'->'release' is null", params: [] }] }), { system: true }),
-  // a new version of Kuwait's tariff active: the files not yet declared take it (actions.ts retariffFiles)
+  // a new version of the ТН ВЭД active: the files not yet declared take it (actions.ts retariffFiles)
   retariffFiles: spec(t(), () => ({ filesWhere: [{ where: `not cancelled and decl_state not in ${DECLARED}`, params: [] }] }), { system: true }),
   changeEmail: spec(t(id, email), (a) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] }), { ws: ["trade", "broker"] }),
   addMember: spec(t(z.object({ name: text(200), email, title: text(120).optional(), admin: z.boolean().optional(), licence: text(60).optional() }).strict()), () => ({})),

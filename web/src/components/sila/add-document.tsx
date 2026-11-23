@@ -129,7 +129,7 @@ export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: {
             <div>
               <h3 className="text-[15px] font-semibold">{send?.name ?? L(entry.name)}</h3>
               <p className="mt-1 text-[12.5px] text-muted">{replace ? say(replacesWords(replace.number, replace.version)) : send?.about ?? L(entry.desc)}</p>
-              {entry.kuwait && <p className="mt-1 text-[12.5px] text-muted">{L(entry.kuwait)}</p>}
+              {entry.here && <p className="mt-1 text-[12.5px] text-muted">{L(entry.here)}</p>}
             </div>
             {ready && LIVE && entered ? (
               <AutofillForm a={auto} type={entry.type} value={entered} onChange={setEntered} s={s} st={me.st} law={law} by={me.org.id} parties={partiesOf(s).map((id) => ({ id, name: me.st.orgs[id]?.name.en ?? "" }))} />

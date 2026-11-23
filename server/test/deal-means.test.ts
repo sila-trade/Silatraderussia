@@ -11,7 +11,7 @@ const en = (x: ReturnType<typeof dealMeansWords>) => x.map((l) => l.en);
 describe("what the deal means, from the core", () => {
   it("says who books, how the credit runs and how the paper bill travels", () => {
     expect(en(dealMeansWords({ incoterm: "CIF", payment: "lc", mode: "sea", bill: "paper" }, sup))).toEqual([
-      "Ningbo Everbright books and pays the transport to Kuwait and insures the goods.",
+      "Ningbo Everbright books and pays the transport to Russia and insures the goods.",
       "The supplier accepts the order and sends its proforma invoice. Your bank issues the credit with it. The banks examine the supplier's documents against the credit before paying.",
       "The paper originals travel through the banks.",
     ]);
@@ -20,7 +20,7 @@ describe("what the deal means, from the core", () => {
   });
 
   it("names the supplier where it is known, and the generic party where it isn't", () => {
-    expect(dealMeansWords({ incoterm: "DDP" })[0].en).toBe("The supplier books and pays the transport to Kuwait, the duty and the clearance. Your broker still files the declaration, in your name.");
+    expect(dealMeansWords({ incoterm: "DDP" })[0].en).toBe("The supplier books and pays the transport to Russia, the duty and the clearance. Your broker still files the declaration, in your name.");
     const bulk = dealMeansWords({ incoterm: "CFR", payment: "advance", mode: "sea", bill: "paper", bulk: true }, sup).at(-1)!;
     expect(bulk.en).toContain("Ningbo Everbright sends a weight certificate");
     expect(bulk.ar).toContain("ويرسل نينغبو إيفربرايت شهادة وزن");

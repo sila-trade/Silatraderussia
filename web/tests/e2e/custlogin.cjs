@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     ok(/Choose a customs post|اختر المركز الجمركي/.test(txt), `${lang} chooser asks for a post`);
     ok(!/Trading company|شركة تجارية|Customs broker|مخلّص جمركي|Sila admin|إدارة صلة|Register your company|سجّل شركتك/.test(txt), `${lang} no other workspaces or register link`);
     await p.screenshot({ path: `${OUT}/${lang}-chooser.png`, fullPage: true });
-    // pick Shuaiba and open
+    // pick Novorossiysk and open
     const sel = p.locator("main select"); if (await sel.count()) await sel.first().selectOption({ index: 1 });
     await p.locator("main button").filter({ hasText: /^\s*(Open|فتح)/ }).first().click(); await p.waitForURL(/\/customs\//, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(process.env.BASE ? 3500 : 1200);
     ok(/\/customs\/?$/.test(new URL(p.url()).pathname), `${lang} opening goes to /customs/ (${new URL(p.url()).pathname})`);

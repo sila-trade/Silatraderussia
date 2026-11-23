@@ -1,5 +1,5 @@
 // Who arranges the customs clearance (docs/build/WORKFLOW-GAPS.md §1), from an empty database: the importer opens a
-// shipment by sea under CFR and leaves the clearance to its forwarder in Kuwait, new to Sila; the forwarder names the
+// shipment by sea under CFR and leaves the clearance to its forwarder in Russia, new to Sila; the forwarder names the
 // brokerage from its link, the importer's broker already: its appointment in force covers the shipment, which is asked
 // of it at once with nothing for the importer to sign (the owner, 7 November); the broker takes the shipment. BASE=http://localhost:8080 node tests/e2e-live/clearance.cjs
 const { start } = require("./lib.cjs");
@@ -25,19 +25,19 @@ let t;
   await col.getByRole("button", { name: /^Open account/ }).click();
   await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "shuwaikh");
+  await col.selectOption("#post", "spb");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   ok(/Who arranges the customs clearance\?/.test(await main(col)), "the broker step asks who arranges the customs clearance");
   await col.getByRole("button", { name: /^Your forwarder/ }).click();
   await col.selectOption("#clr-org", "__new");
-  await col.fill("#clr-name", "Shuwaikh Clearing & Delivery"); await col.fill("#clr-email", "ops@shuwaikh-cd.example"); await col.selectOption("#clr-country", "KW");
-  ok(/Shuwaikh Clearing & Delivery is asked to name the customs broker/.test(await main(col)), "the summary says the forwarder names the broker");
+  await col.fill("#clr-name", "Saint Petersburg Clearing & Delivery"); await col.fill("#clr-email", "ops@spb-cd.example"); await col.selectOption("#clr-country", "KW");
+  ok(/Saint Petersburg Clearing & Delivery is asked to name the customs broker/.test(await main(col)), "the summary says the forwarder names the broker");
   await col.getByRole("button", { name: /^Open the file/ }).click();
   await col.waitForURL(/trade\/shipment/, { timeout: 15000 }); await col.waitForTimeout(1500);
   const fileId = new URL(col.url()).searchParams.get("id");
   const opened = await until(col, (st) => st.shipments.some((x) => x.id === fileId && x.clearance));
   const s0 = opened.shipments.find((x) => x.id === fileId);
-  const fwd = Object.values(opened.orgs).find((o) => o.name.en === "Shuwaikh Clearing & Delivery");
+  const fwd = Object.values(opened.orgs).find((o) => o.name.en === "Saint Petersburg Clearing & Delivery");
   ok(s0?.clearance?.by === fwd?.id && s0.clearance.as === "forwarder" && !s0.broker && !s0.awaitingBroker, `the file is opened with the clearance left to the forwarder (${JSON.stringify(s0?.clearance ?? null)})`);
 
   // ---- the forwarder names the brokerage from its link

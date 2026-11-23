@@ -39,7 +39,7 @@ export function Guide({ s, me, onOpen }: { s: Shipment; me: Me; onOpen: (key: st
   const [returning, setReturning] = useState(false);
   const [guaranteeing, setGuaranteeing] = useState(false);
   const [asking, setAsking] = useState(false);
-  // (PAI's, where the importer's certificate covers the goods; any other body's, chosen in it)
+  // (Minpromtorg's, where the importer's certificate covers the goods; any other body's, chosen in it)
   const [exempting, setExempting] = useState<"industry" | "any" | null>(null);
   // (the agent where the goods arrive, before the file names it, as the file's bill makes it: the carrier's, or the
   // forwarder's under its house bill; engine.ts agentOf)
@@ -65,17 +65,17 @@ export function Guide({ s, me, onOpen }: { s: Shipment; me: Me; onOpen: (key: st
     const t = said(st), act = exempting_();
     return t && act ? <>{t} {act}</> : t ?? act;
   };
-  // a plant's inputs under PAI's industrial exemption: the importer records the shipment's exemption once PAI has sent
+  // a plant's inputs under the VAT exemption for process equipment: the importer records the shipment's exemption once Minpromtorg has sent
   // it to the customs system, and the broker claims it on the declaration
   function exempting_(): React.ReactNode {
     const ex = s.dutyExempt;
     if (ex && (me.org.id === s.importer || isBroker)) return null;
     if (canRecordIndustry(me.st, s, me.actor)) {
-      return <button onClick={() => setExempting("industry")} className="font-medium text-sea-700 underline-offset-2 hover:underline">{say(L_GUIDE_UI.recordPaiSExemption)}</button>;
+      return <button onClick={() => setExempting("industry")} className="font-medium text-sea-700 underline-offset-2 hover:underline">{say(L_GUIDE_UI.recordIndustryExemption)}</button>;
     }
-    // another body's exemption (KDIPA, the military, a mission, a charity) or goods returned: the importer records it
+    // another body's exemption (customs, the military, a mission, a charity) or goods returned: the importer records it
     if (!canRecordDutyExempt(me.st, s, me.actor)) return null;
-    // (goods with no duty to pay, a GCC origin's say, have nothing to exempt)
+    // (goods with no duty to pay, an EAEU origin's say, have nothing to exempt)
     const est = docOf(me.st, s, "INV")?.lines?.length ? sheetDuty(me.st, s) : undefined;
     if (est?.rated && est.rub === 0) return null;
     return <button onClick={() => setExempting("any")} className="font-medium text-sea-700 underline-offset-2 hover:underline">{say(L_GUIDE_UI.exemptFromDutyRecordThe)}</button>;

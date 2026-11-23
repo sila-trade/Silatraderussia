@@ -22,7 +22,7 @@ export const T_PARTNERS_UI = {
   noBrokerAppointed: b("No broker appointed", "لا مخلّص مفوّض", "Таможенный представитель не назначен"),
   notOnSilaYet: b("Not on Sila yet", "غير مسجّل في صلة بعد", "Еще нет в Sila"),
   nothingFound: b("Nothing found", "لم يُعثر على شيء", "Ничего не найдено"),
-  onlyLicensedKuwaitiBrokersFile: b("Only licensed Kuwaiti brokers file declarations. Sila verifies each brokerage's licence.", "يقدّم البيانات المخلّصون المرخّصون فقط، وتتحقق صلة من رخصة كل مكتب تخليص.", "Декларации подают только таможенные представители из реестра ФТС. Sila проверяет полномочия каждого."),
+  onlyRegisteredRepresentativesFile: b("Only licensed Russian brokers file declarations. Sila verifies each brokerage's licence.", "يقدّم البيانات المخلّصون المرخّصون فقط، وتتحقق صلة من رخصة كل مكتب تخليص.", "Декларации подают только таможенные представители из реестра ФТС. Sila проверяет полномочия каждого."),
   searchByCompanyEMail: b("Search by company, e-mail or country", "ابحثوا بالشركة أو البريد الإلكتروني أو الدولة", "Поиск по компании, адресу электронной почты или стране"),
   sendFilesToCustoms: b("Send files to customs", "إرسال الملفات إلى الجمارك", "Направлять досье в таможню"),
   signAppointment: b("Sign appointment", "توقيع التفويض", "Подписать назначение"),
@@ -61,7 +61,7 @@ export const T_TRADE_UI = {
   newShipment: b("New shipment", "شحنة جديدة", "Новая поставка"),
   yourFiles: b("Your files", "ملفاتكم", "Ваши досье"),
   yourShipments: b("Your shipments", "شحناتكم", "Ваши поставки"),
-  yourShipmentsToKuwait: b("Your shipments to Kuwait", "شحناتكم إلى الكويت", "Ваши поставки в Россию"),
+  yourShipmentsToRussia: b("Your shipments to Russia", "شحناتكم إلى روسيا", "Ваши поставки в Россию"),
 } as const;
 
 export const T_SHIPMENT_UI = {

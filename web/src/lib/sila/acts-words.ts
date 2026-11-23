@@ -80,7 +80,6 @@ export function financingWords(st: Pick<State, "orgs">, s: Shipment, viewer?: st
     fact: !f ? undefined : !a ? kind : financingGranted(s) ? fragment(msg("acts.financingWords.4", { kind: { text: kind }, bank: { text: bank }, ref: { code: `${ref}` } })) : fragment(msg("acts.financingWords.5", { kind: { text: kind }, bank: { text: bank } })),
     decided: renderBi(msg("acts.financingWords.6", { bank: { text: bank } })),
     letterFirst: renderBi(msg("acts.financingWords.7", { bank: { text: bank, owns: true } })),
-    sold: renderBi(msg("acts.financingWords.8", { bank: { text: bank } })),
     letterTitle: b(`${upperFirst(owns(bank.en))} financing approval`, `موافقة ${bank.ar} على التمويل`, `Одобрение финансирования: ${ruOf(bank)}`),
   };
 }

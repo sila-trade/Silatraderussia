@@ -41,12 +41,12 @@ describe("where the goods leave from (pack 6, 19)", () => {
 
 describe("the exchange rate on the declaration sheet (pack 5, 16)", () => {
   it("is the one the customs value is worked with", () => {
-    // the bank's table gives the dinar in dollars (KWD 1 = USD 3.2441): its inverse kept to six figures
-    setRates({ USD: 1 / 3.2441 }, { date: "2026-10-29", source: "Bank of Russia" });
-    expect(toRub(1, "USD")).toBe(0.308252);
-    expect(toRub(46200, "USD")).toBeCloseTo(46200 * 0.308252, 9);
+    // the Bank of Russia's table gives roubles for a dollar, to four decimals: kept to six figures
+    setRates({ USD: 81.23456 }, { date: "2026-10-29", source: "Bank of Russia" });
+    expect(toRub(1, "USD")).toBe(81.2346);
+    expect(toRub(46200, "USD")).toBeCloseTo(46200 * 81.2346, 6);
     const id = open();
-    expect(row(id, "Currency")).toContain("1 USD = 0.308252 RUB");
+    expect(row(id, "Currency")).toContain("1 USD = 81.2346 RUB");
   });
 });
 

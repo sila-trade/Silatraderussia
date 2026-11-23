@@ -22,7 +22,7 @@ const told = (org: string, id: string) => st.notices.filter((n) => n.org === org
 const said = (id: string, what: RegExp) => file(id).events.some((e) => what.test(e.action.en));
 const open = () => {
   const id = COMMANDS.createShipment(st, imp, {
-    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", payment: "open", billKind: "paper",
+    mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "paper",
     share: true, broker: "mirqab", codes: ["9403301100"],
   }) as string;
   if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);

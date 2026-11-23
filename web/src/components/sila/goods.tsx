@@ -1,7 +1,7 @@
 "use client";
 import { agenciesOn } from "@/lib/sila/env";
 import { CircleCheck, TriangleAlert } from "lucide-react";
-import { fmtFils, fmtMoney } from "@/lib/format";
+import { fmtHome, fmtMoney } from "@/lib/format";
 import { DOC } from "@/lib/sila/catalog";
 import { declStage, dutyOf, isClosed } from "@/lib/sila/engine";
 import { ownDuty } from "@/lib/sila/filing";
@@ -19,8 +19,8 @@ import { dutyCard } from "@/lib/sila/goods-card";
 import { GOODS_UI } from "@/lib/sila/broker-ui";
 
 /**
- * The goods as the supplier's invoice lists them, against the GCC tariff: what each code is, its duty rate here, the
- * agency it needs, and an estimate of the duty. The broker confirms the codes; MicroClear makes the final calculation.
+ * The goods as the supplier's invoice lists them, against the EAEU tariff: what each code is, its duty rate here, the
+ * agency it needs, and an estimate of the duty. The broker confirms the codes; the customs system makes the final calculation.
  */
 /**
  * One part of the customs value, as a line: in the price already, its figure and the document it comes from, owed, or
@@ -38,7 +38,7 @@ function PartLine({ name, p, rule, kind, rated }: { name: string; p: ValuePart; 
     <li className="flex items-baseline justify-between gap-3">
       <span className={cx("min-w-0", p.state === "owed" && "text-warn")}>{name} · {what}</span>
       {/* (a premium the document doesn't state is not known, never a zero: D253) */}
-      <span className="shrink-0 tabular-nums">{!rated || p.state === "included" || (kind === "freight" && p.state === "owed") || (p.state === "none" && !!p.doc) ? "—" : fmtFils(p.state === "in" ? p.rub : 0, lang)}</span>
+      <span className="shrink-0 tabular-nums">{!rated || p.state === "included" || (kind === "freight" && p.state === "owed") || (p.state === "none" && !!p.doc) ? "—" : fmtHome(p.state === "in" ? p.rub : 0, lang)}</span>
     </li>
   );
 }
@@ -55,17 +55,17 @@ export function ValueAndDuty({ v, est, trader, said }: { v: ReturnType<typeof cu
   const rates = ratesAsOf();
   return (
     <>
-      <div className="flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.customsValueCif)}</span><span className="tabular-nums text-fg">{v.rated ? fmtFils(v.rub, lang) : "—"}</span></div>
+      <div className="flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.customsValueCif)}</span><span className="tabular-nums text-fg">{v.rated ? fmtHome(v.rub, lang) : "—"}</span></div>
       <ul className="mt-1 space-y-0.5 text-muted">
-        {v.invoice && <li className="flex items-baseline justify-between gap-3"><span className="min-w-0">{say(DOC.INV.short)} · {fmtMoney(v.invoice.amount, v.invoice.currency, lang)}</span><span className="shrink-0 tabular-nums">{v.rated ? fmtFils(v.invoice.rub, lang) : "—"}</span></li>}
-        {v.afterImport && <li className="flex items-baseline justify-between gap-3"><span className="min-w-0">{say(afterImportWords(v.afterImport).line)}</span><span className="shrink-0 tabular-nums">{v.rated ? `−${fmtFils(v.afterImport.rub, lang)}` : "—"}</span></li>}
+        {v.invoice && <li className="flex items-baseline justify-between gap-3"><span className="min-w-0">{say(DOC.INV.short)} · {fmtMoney(v.invoice.amount, v.invoice.currency, lang)}</span><span className="shrink-0 tabular-nums">{v.rated ? fmtHome(v.invoice.rub, lang) : "—"}</span></li>}
+        {v.afterImport && <li className="flex items-baseline justify-between gap-3"><span className="min-w-0">{say(afterImportWords(v.afterImport).line)}</span><span className="shrink-0 tabular-nums">{v.rated ? `−${fmtHome(v.afterImport.rub, lang)}` : "—"}</span></li>}
         <PartLine name={say(GOODS_UI.freight)} p={v.freight} rule={v.rule} kind="freight" rated={v.rated} />
         <PartLine name={say(GOODS_UI.insurance)} p={v.insurance} rule={v.rule} kind="insurance" rated={v.rated} />
       </ul>
-      <div className="mt-2.5 flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.estimatedDuty)}</span><span className="font-semibold tabular-nums text-fg">{est.rated ? fmtFils(est.rub, lang) : "—"}</span></div>
+      <div className="mt-2.5 flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.estimatedDuty)}</span><span className="font-semibold tabular-nums text-fg">{est.rated ? fmtHome(est.rub, lang) : "—"}</span></div>
       {said && <p className="mt-1 text-muted">{said}.</p>}
       <p className="mt-1 leading-relaxed text-faint">{!v.rated || !est.rated ? say(GOODS_UI.noExchangeRateForOne)
-        : <>{!v.complete && say(GOODS_UI.withoutTheFreightStillTo)}{v.afterImport && say(afterImportWords(v.afterImport).note)}{v.dutyInPrice && !v.afterImport && say(GOODS_UI.theDdpPriceIncludesKuwait)}{trader && v.insurance.state === "none" && !v.insurance.doc && say(GOODS_UI.ifTheGoodsAreInsured)}{est.each.some((x) => x.free) && say(GOODS_UI.withTheDutyFreeOrigin)}{rates?.source === FX_CBR ? say(ratesWords(rates.date)) : say(GOODS_UI.atApproximateExchangeRates)}</>} {say(GOODS_UI.theCustomsSystemMakesThe)}</p>
+        : <>{!v.complete && say(GOODS_UI.withoutTheFreightStillTo)}{v.afterImport && say(afterImportWords(v.afterImport).note)}{v.dutyInPrice && !v.afterImport && say(GOODS_UI.theDdpPriceIncludesRussian)}{trader && v.insurance.state === "none" && !v.insurance.doc && say(GOODS_UI.ifTheGoodsAreInsured)}{est.each.some((x) => x.free) && say(GOODS_UI.withTheDutyFreeOrigin)}{rates?.source === FX_CBR ? say(ratesWords(rates.date)) : say(GOODS_UI.atApproximateExchangeRates)}</>} {say(GOODS_UI.theCustomsSystemMakesThe)}</p>
     </>
   );
 }
@@ -100,7 +100,7 @@ export function GoodsCard({ s, me, card }: { s: Shipment; me: Me; card?: unknown
                 <span className="min-w-0 font-medium text-fg"><bdi>{L(l.desc)}</bdi></span>
                 <span className="shrink-0 tabular-nums text-fg">{`${x.rate}%${x.antiDumping ? ` + ${x.antiDumping.rate}%` : ""}${x.pref ? ` · ${say(GOODS_UI.preference)}` : ""}`}</span>
               </div>
-              <div className="mt-0.5 text-muted"><span className={cx("ltr font-mono text-[12px]", (short || (ready && !x.tariff)) && "text-bad")}>{l.hs}</span> · {x.tariff ? L(lineName(x.tariff)) : !ready ? say(GOODS_UI.checkingKuwaitSTariff) : <span className="text-bad">{say(GOODS_UI.notALineInKuwait)}</span>}</div>
+              <div className="mt-0.5 text-muted"><span className={cx("ltr font-mono text-[12px]", (short || (ready && !x.tariff)) && "text-bad")}>{l.hs}</span> · {x.tariff ? L(lineName(x.tariff)) : !ready ? say(GOODS_UI.checkingTnved) : <span className="text-bad">{say(GOODS_UI.notALineInTnved)}</span>}</div>
               {r.short && <div className="mt-0.5 text-bad">{say(r.short)}</div>}
               {r.specific && <div className="mt-0.5 text-warn">{say(r.specific)}</div>}
               {r.postponed && <div className="mt-0.5 text-warn">{L(r.postponed)}</div>}
@@ -117,7 +117,7 @@ export function GoodsCard({ s, me, card }: { s: Shipment; me: Me; card?: unknown
           ? <p className="mt-1.5 flex items-start gap-1.5 text-bad"><TriangleAlert className="mt-0.5 size-3.5 shrink-0" />{say(m.claim.words)}</p>
           : <p className="mt-1.5 text-muted">{say(m.claim.words)}</p>)}
         {dutyOf(s) && (
-          <div className="mt-2 flex items-baseline justify-between gap-3"><span className="text-muted">{say(GOODS_UI.theCustomsSystemSFigure)}</span><span className="tabular-nums text-fg">{fmtFils(dutyOf(s)!.amount, lang)}</span></div>
+          <div className="mt-2 flex items-baseline justify-between gap-3"><span className="text-muted">{say(GOODS_UI.theCustomsSystemSFigure)}</span><span className="tabular-nums text-fg">{fmtHome(dutyOf(s)!.amount, lang)}</span></div>
         )}
         {m.gap && (
           <p className="mt-1.5 flex items-start gap-1.5 text-warn"><TriangleAlert className="mt-0.5 size-3.5 shrink-0" />{say(m.gap)}</p>

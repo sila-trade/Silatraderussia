@@ -9,7 +9,7 @@ import { filesWords } from "@/lib/sila/count-words";
 import { AG_MEASURES_UI } from "@/lib/sila/agency-ui";
 
 /**
- * The measures of the agency's own circulars (a ban on goods from an origin, or every consignment sampled: PAFN
+ * The measures of the agency's own circulars (a ban on goods from an origin, or every consignment sampled: Rospotrebnadzor
  * Resolution 6/2023 Art. 57–58), as Sila's reviewer recorded them with each circular's number: every file they cover
  * shows them, to the agency, the importer and the broker, before the goods ship. A measure comes onto Sila only from
  * the agency's published circular, and goes when a circular lifts it.

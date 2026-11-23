@@ -12,7 +12,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 // title and a row per file (its key the file's number). The desks draw them and decide nothing: which group a file is
 // in, and in what order, is here.
 
-/** The day in Kuwait, as a number of days from today: 0 today, 1 tomorrow. */
+/** The day in Russia, as a number of days from today: 0 today, 1 tomorrow. */
 const rowsOf = (files: Shipment[]): PageBlock["rows"] => files.map((s) => ({ key: s.id, heading: s.goods }));
 
 /** Files by the day they arrive: today, tomorrow, this week, later, not known yet; with those already in first where the

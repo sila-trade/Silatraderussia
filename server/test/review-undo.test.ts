@@ -31,7 +31,7 @@ describe("taking back a review mark", () => {
     expect(file().events.slice(-2).map((e) => e.action.en)).toEqual(["Reviewed by customs before arrival", "Customs took back its review mark"]);
   });
 
-  it("not the next day in Kuwait", () => {
+  it("not the next day in Russia", () => {
     COMMANDS.markReviewed(st, officer, FILE);
     clock += 24 * 3600_000;
     expect(refusal(() => COMMANDS.undoReview(st, officer, FILE))).toBe("not_yours");

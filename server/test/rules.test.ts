@@ -52,10 +52,10 @@ describe("amounts in roubles", () => {
   });
 });
 
-describe("a value against Kuwait's imports of the same product", () => {
+describe("a value against Russia's imports of the same product", () => {
   it("leaves out a country's price far from the world's: a few shipments of another product under the code", () => {
     setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
-    // feed pellets at USD 0.42 a kilo; Kuwait's imports of 2309.90 from Romania average USD 24.65 (a premix's few tonnes)
+    // feed pellets at USD 0.42 a kilo; Russia's imports of 2309.90 from Romania average USD 24.65 (a premix's few tonnes)
     const feed = { hs: "2309909609", desc: { en: "Feed pellets", ar: "" }, qty: 60000, unit: "kg", value: 25200, netKg: 60000, grossKg: 60600, origin: "RO" } as never;
     const table = { "230990-RO": { usdKg: 24.65, years: "2023–2025" }, "230990-WLD": { usdKg: 0.96, years: "2023–2025" } };
     const v = valuationOf(feed, { currency: "USD" }, table)!;

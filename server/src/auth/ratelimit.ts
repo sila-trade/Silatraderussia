@@ -64,7 +64,7 @@ export const LIMITS = {
   dcsa: (ip: string): Limit => ({ key: `dcsa:${ip}`, max: 600, windowSeconds: 300 }),
   /** the verifier's look-ups, per person signed in (`user:`; a customs officer checking documents) or per address */
   proof: (who: string): Limit => ({ key: `proof:${who}`, max: who.startsWith("user:") ? 120 : 300, windowSeconds: 300 }),
-  /** look-ups in Kuwait's tariff (public data), per person signed in or per address */
+  /** look-ups in the ТН ВЭД (public data), per person signed in or per address */
   tariff: (who: string): Limit => ({ key: `tariff:${who}`, max: who.startsWith("user:") ? 300 : 1200, windowSeconds: 300 }),
 };
 

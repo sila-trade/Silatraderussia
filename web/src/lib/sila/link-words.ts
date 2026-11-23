@@ -328,7 +328,7 @@ export function releasedDocWords(st: Pick<State, "orgs">, s: Shipment, d: Doc, f
 }
 
 /** The ship and arrival dates as the file has them, beside the form that moves them (party-screen.tsx DatesUpdate): a
- * day passed reads as done, as the header says it. `today`: the Kuwait day. */
+ * day passed reads as done, as the header says it. `today`: the Moscow day. */
 /** What the dates card says under its title: that the new dates were saved. The dates themselves are in its fields and in
  * the shipment's header above it (the agent's page said "Arrived 11 Nov 2026" three times, run L6 on Test, D453). */
 export const datesNowWords = (saved: boolean): Bi | undefined => saved ? b("Saved. Everyone on the file is told.", "حُفظت، وأُبلغ كل من على الملف.", "Сохранено. Все участники досье уведомлены.") : undefined;

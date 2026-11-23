@@ -13,7 +13,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // Who arranges the customs clearance (docs/build/WORKFLOW-GAPS.md §1): the importer appoints its broker, or leaves the
 // clearance to its forwarder, the shipping line or its agent (door delivery, by sea) or the supplier under D terms. That
-// party names the brokerage; the importer signs its appointment, the authorisation being the goods owner's (GCC Common
+// party names the brokerage; the importer signs its appointment, the authorisation being the goods owner's (EAEU Common
 // Customs Law Arts. 110–111); the broker accepts, as when the importer chose it. Until it is named, the importer may
 // choose one itself.
 
@@ -22,7 +22,7 @@ let st: State;
 const as = (org: string, person: string) => ({ org, person });
 const gulf = as("gulf", "p-fatima");
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
-const opening = (more: Partial<NewShipment> = {}): NewShipment => ({ mode: "sea", billKind: "paper", post: "spb", country: "CN", exporter: "ningbo", incoterm: "CIF Shuwaikh",
+const opening = (more: Partial<NewShipment> = {}): NewShipment => ({ mode: "sea", billKind: "paper", post: "spb", country: "CN", exporter: "ningbo", incoterm: "CIF Saint Petersburg",
   codes: ["9405420039"], currency: "USD", share: false, payment: "open", ...more } as NewShipment);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const personOf = (org: string) => Object.values(st.people).find((p) => p.org === org && !p.left)!.id;
@@ -88,19 +88,19 @@ describe("the importer leaving the clearance to its forwarder", () => {
   });
 
   it("is a new forwarder named by its e-mail, with its own link", () => {
-    const id = COMMANDS.createShipment(st, gulf, opening({ clearance: { as: "forwarder", org: { name: "Shuwaikh Clearing & Delivery", email: "ops@spb-cd.example", country: "KW" } } }));
+    const id = COMMANDS.createShipment(st, gulf, opening({ clearance: { as: "forwarder", org: { name: "Saint Petersburg Clearing & Delivery", email: "ops@spb-cd.example", country: "RU" } } }));
     const by = file(id).clearance!.by;
     expect(st.orgs[by]).toMatchObject({ kind: "trading", profile: "forwarder", member: false });
     expect(st.requests.some((r) => r.shipment === id && r.to === by && !!r.token)).toBe(true);
   });
 
   it("a forwarder named by its e-mail as the file opens is the one asked to arrange it; its page says its documents wait for the proforma (R15)", () => {
-    const fwd = COMMANDS.inviteOrg(st, gulf, "Fahaheel Freight t1", "KW", "ops-t1@fahaheel.example", "forwarder");
+    const fwd = COMMANDS.inviteOrg(st, gulf, "Kolpino Freight t1", "RU", "ops-t1@kolpino.example", "forwarder");
     const id = COMMANDS.createShipment(st, gulf, opening({ incoterm: "FOB Ningbo", forwarder: fwd, billKind: "swb", clearance: { as: "forwarder", org: fwd } }));
     const s = file(id);
     expect(s.forwarder).toBe(fwd);
     expect(s.clearance).toMatchObject({ by: fwd, as: "forwarder" });
-    expect(Object.values(st.orgs).filter((o) => o.email === "ops-t1@fahaheel.example")).toHaveLength(1);
+    expect(Object.values(st.orgs).filter((o) => o.email === "ops-t1@kolpino.example")).toHaveLength(1);
     // nothing asked of it before the supplier's proforma invoice: its list says so, not "All submitted"
     const words = askedWords(st, s, st.orgs[fwd], { items: 0, held: "proforma", left: 0, fixes: 0, now: Date.parse(AT) });
     expect(words.sub?.en).toMatch(/^Nothing yet\. Your documents are asked once the supplier's proforma invoice is in/);
@@ -109,7 +109,7 @@ describe("the importer leaving the clearance to its forwarder", () => {
 
 describe("the shipping line and the supplier", () => {
   it("a line or its agent arranges it by sea only, and names the broker", () => {
-    expect(refusal(() => COMMANDS.createShipment(st, gulf, opening({ mode: "air", billKind: undefined, post: "airport", incoterm: "CPT Kuwait Airport", clearance: { as: "line", org: "gma" } })))).toBe("line_by_sea");
+    expect(refusal(() => COMMANDS.createShipment(st, gulf, opening({ mode: "air", billKind: undefined, post: "airport", incoterm: "CPT Sheremetyevo Airport", clearance: { as: "line", org: "gma" } })))).toBe("line_by_sea");
     const id = COMMANDS.createShipment(st, gulf, opening({ clearance: { as: "line", org: "gma" } }));
     COMMANDS.nameBroker(st, as("gma", personOf("gma")), id, "bahar");
     expect(file(id).awaitingBroker).toBe("bahar");
@@ -131,7 +131,7 @@ describe("the shipping line and the supplier", () => {
 
   it("the supplier arranges it under D terms only", () => {
     expect(refusal(() => COMMANDS.createShipment(st, gulf, opening({ clearance: { as: "supplier" } })))).toBe("supplier_delivers");
-    const id = COMMANDS.createShipment(st, gulf, opening({ incoterm: "DAP Shuwaikh", clearance: { as: "supplier" } }));
+    const id = COMMANDS.createShipment(st, gulf, opening({ incoterm: "DAP Saint Petersburg", clearance: { as: "supplier" } }));
     expect(file(id).clearance).toMatchObject({ by: "ningbo", as: "supplier" });
     COMMANDS.nameBroker(st, as("ningbo", personOf("ningbo")), id, "bahar");
     expect(file(id).awaitingBroker).toBe("bahar");

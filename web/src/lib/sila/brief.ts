@@ -17,7 +17,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 /** The problems the checks catch, as the brief names them. */
 export const PROBLEMS = {
   weights: b("Weights or packages disagree", "عدم تطابق الأوزان أو الطرود", "Вес или места не совпадают"),
-  hs: b("HS code not in Kuwait's tariff, or goods prohibited", "رمز غير موجود في التعرفة الكويتية أو بضاعة ممنوعة", "Кода ТН ВЭД нет в ТН ВЭД ЕАЭС, или товары запрещены"),
+  hs: b("HS code not in the EAEU tariff, or goods prohibited", "رمز غير موجود في تعرفة الاتحاد أو بضاعة ممنوعة", "Кода ТН ВЭД нет в ТН ВЭД ЕАЭС, или товары запрещены"),
   math: b("Invoice doesn't add up", "خطأ في حساب الفاتورة", "Суммы в инвойсе не сходятся"),
   consignee: b("Consignee isn't the licence holder", "المرسل إليه ليس صاحب الرخصة", "Грузополучатель не является владельцем лицензии"),
   duplicate: b("Documents reused from another file", "مستندات مكررة من ملف آخر", "Документы использованы повторно из другого досье"),
@@ -32,7 +32,7 @@ export type Problem = keyof typeof PROBLEMS;
 export const SIGNALS = {
   valuation: b("Value well under the exports of the same goods to Russia", "قيمة دون صادرات السلع نفسها إلى روسيا", "Стоимость значительно ниже экспорта тех же товаров в Россию"),
   overvalue: b("Value far above the exports of the same goods to Russia", "قيمة تفوق كثيراً صادرات السلع نفسها إلى روسيا", "Стоимость значительно выше экспорта тех же товаров в Россию"),
-  antidumping: b("Goods under a GCC anti-dumping duty", "بضاعة يشملها رسم خليجي لمكافحة الإغراق", "Товары под антидемпинговой пошлиной ССАГПЗ"),
+  antidumping: b("Goods under an EAEU anti-dumping duty", "بضاعة يشملها رسم خليجي لمكافحة الإغراق", "Товары под антидемпинговой пошлиной ССАГПЗ"),
   supplier: b("Supplier on a sanctions list or changed in its registry", "مورد في قائمة عقوبات أو تغيّر في سجله التجاري", "Поставщик в санкционном списке или изменен в реестре"),
   approval: b("Approval missing near arrival", "موافقة ناقصة قرب الوصول", "Нет разрешения незадолго до прибытия"),
   notice: b("Sent later than the post asks", "أُرسل متأخراً عمّا يطلبه المركز", "Отправлено позже, чем требует пост"),
@@ -51,7 +51,7 @@ export type BriefFigures = {
   caught: number;
   /** files carrying each signal */
   signals: Record<SignalKind, number>;
-  /** duty at stake in dinars, and on how many files */
+  /** duty at stake in roubles, and on how many files */
   stake: number;
   staked: number;
   /** files by country of origin, most first */
@@ -120,6 +120,6 @@ export const monthBefore = (month: string) => {
 export const monthName = (month: string, lang: Lang = "en") =>
   new Date(`${month}-15T00:00:00Z`).toLocaleDateString(HOME.locale[lang], { month: "long", year: "numeric", timeZone: "UTC" });
 
-/** The files shared with the post during the month, in Kuwait time (not cancelled). */
+/** The files shared with the post during the month, in Russia time (not cancelled). */
 export const sharedIn = (st: State, post: string, month: string) =>
   sharedAt(st, post).filter((s) => !isCancelled(s) && monthOf(reachedCustomsAt(s) ?? customsSide(s).sharedAt ?? s.createdAt) === month);

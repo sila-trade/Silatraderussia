@@ -12,12 +12,12 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
 import { filingPackageWords } from "@core/broker-words";
 
-// Customs and each agency get the documents they use under Kuwait's import procedure, and nothing else: not the credit
+// Customs and each agency get the documents they use under Russia's import procedure, and nothing else: not the credit
 // or the bank's papers, not the agent's charges. They see the rest only when it answers a question they asked.
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" };
-const BANK = { name: "Severny Kapital Bank K.S.C.", email: "tf@qibla.example", country: "KW" };
+const BANK = { name: "Severny Kapital Bank", email: "tf@qibla.example", country: "RU" };
 // rice from India, paid by a letter of credit: plant quarantine control (Rosselkhoznadzor)
 const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB India", codes: ["1006302100"], payment: "lc" as const };
 let st: State;
@@ -124,8 +124,8 @@ describe("what customs and the agencies get from a file", () => {
     const row = file(id).checklist.find((i) => i.question && i.type === "OTHER");
     expect(row).toBeDefined();
     expect(viewFor(st, CUSTOMS).shipments.find((s) => s.id === id)!.checklist.some((i) => i.key === row!.key)).toBe(true);
-    const pafn = viewFor(st, "rsn").shipments.find((s) => s.id === id);
-    if (pafn) expect(pafn.checklist.some((i) => i.key === row!.key)).toBe(false);
+    const rsn = viewFor(st, "rsn").shipments.find((s) => s.id === id);
+    if (rsn) expect(rsn.checklist.some((i) => i.key === row!.key)).toBe(false);
   });
 
   it("an agency's view isn't ready to declare while an item it doesn't see is still to come", () => {
@@ -146,7 +146,7 @@ describe("what customs and the agencies get from a file", () => {
     expect(stage(file(id))).toBe("ready");
   });
 
-  it("the filing package for MicroClear carries customs' documents only", () => {
+  it("the filing package for the customs system carries customs' documents only", () => {
     const { id } = opened();
     const types = filingDocs(st, file(id)).map((d) => d.type);
     expect(types).toEqual(expect.arrayContaining(["INV", "PL"]));

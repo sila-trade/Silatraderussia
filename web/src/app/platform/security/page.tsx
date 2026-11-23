@@ -45,8 +45,8 @@ export default function Security() {
         </div>
         <div className="mt-4">
           <Callout title={tx("Recognised in law", "معترف بها قانوناً", "Признано законом")}>
-            {tx("Electronic documents and signatures are recognised under Kuwait's Law No. 20 of 2014 on electronic transactions.",
-              "تعترف الكويت بالمستندات والتوقيعات الإلكترونية بموجب القانون رقم 20 لسنة 2014 في شأن المعاملات الإلكترونية.", "Электронные документы и подписи признаются Федеральным законом от 06.04.2011 № 63-ФЗ «Об электронной подписи» и статьями 160 и 434 Гражданского кодекса РФ.")}
+            {tx("Electronic documents and signatures are recognised under Federal Law No. 63-FZ of 6 April 2011 on electronic signatures.",
+              "تعترف روسيا بالمستندات والتوقيعات الإلكترونية بموجب القانون الاتحادي رقم 63-FZ الصادر في 6 أبريل 2011 بشأن التوقيع الإلكتروني.", "Электронные документы и подписи признаются Федеральным законом от 06.04.2011 № 63-ФЗ «Об электронной подписи» и статьями 160 и 434 Гражданского кодекса РФ.")}
           </Callout>
         </div>
       </Section>

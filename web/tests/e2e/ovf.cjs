@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   await p.goto(B + "/login/"); await p.evaluate((l) => { localStorage.removeItem("sila_state"); localStorage.setItem("lang", l); }, process.env.LANGX || "en");
   const pages = [["broker", "mirqab", "p-khalid", ["/broker/", "/broker/file/?id=SF-26-0398", "/broker/file/?id=SF-26-0412", "/broker/declaration/?id=SF-26-0398", "/broker/messages/", "/broker/questions/", "/broker/team/", "/broker/clients/?id=gulf"]],
     ["trade", "gulf", "p-fatima", ["/trade/", "/trade/shipments/", "/trade/shipment/?id=SF-26-0412", "/trade/shipment/?id=SF-26-0377", "/trade/new/", "/trade/documents/", "/trade/papers/", "/trade/partners/", "/trade/messages/", "/trade/settings/"]],
-    ["customs", "kgac", "p-fahad", ["/customs/", "/customs/arrivals/", "/customs/lookup/", "/customs/questions/", "/customs/brief/", "/customs/officers/", "/customs/pack/?id=SF-26-0412"]],
+    ["customs", "fts", "p-fahad", ["/customs/", "/customs/arrivals/", "/customs/lookup/", "/customs/questions/", "/customs/brief/", "/customs/officers/", "/customs/pack/?id=SF-26-0412"]],
     ["trade", "gulf", "p-fatima", ["/request/?t=t-0412", "/request/?t=t-0412-a", "/request/?t=t-0409", "/request/?t=izm-7f3k2", "/workspaces/", "/register/"]],
     ["admin", "sila", "p-mariam", ["/admin/", "/admin/verifications/", "/admin/reviews/", "/admin/organisations/", "/admin/rules/", "/admin/audit/"]]];
   for (const [ws, org, person, urls] of pages) {

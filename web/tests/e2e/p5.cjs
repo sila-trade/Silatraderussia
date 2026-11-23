@@ -1,5 +1,5 @@
-// An approval from another agency, uploaded once the importer holds it: no application step in Sila. And the KUCAS
-// goods: the exporter's inspection report is all Sila asks; PAI's certificate follows in its own system after the
+// An approval from another agency, uploaded once the importer holds it: no application step in Sila. And the EAEU conformity
+// goods: the exporter's inspection report is all Sila asks; Minpromtorg's certificate follows in its own system after the
 // declaration.
 const { pickGoods } = require("./goods.cjs");
 const http = require("http"), fs = require("fs"), path = require("path"); const { chromium } = require("playwright");
@@ -18,18 +18,18 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   try {
     await p.goto(B + "/trade/shipment/?id=SF-26-0412", { waitUntil: "networkidle" });
     let c = await card(); console.log("0:", c);
-    ok(/Waiting on Ningbo/.test(c) && /inspection report/.test(c) && !/certificate of conformity/i.test(c) && !(await item("COC")), "KUCAS goods: the exporter's inspection report is asked; PAI's certificate isn't on the checklist");
-    // the importer adds a line of mobile phones: CITRA's type approval, the importer's to apply for before the declaration
+    ok(/Waiting on Ningbo/.test(c) && /inspection report/.test(c) && !/certificate of conformity/i.test(c) && !(await item("COC")), "EAEU conformity goods: the exporter's inspection report is asked; Minpromtorg's certificate isn't on the checklist");
+    // the importer adds a line of mobile phones: Roskomnadzor's type approval, the importer's to apply for before the declaration
     await p.getByRole("button", { name: "Correct the details" }).click();
     await pickGoods(p, ["851713000000"]);
     await p.getByRole("button", { name: "Save the corrections" }).click(); await p.waitForTimeout(600);
-    ok(!!(await item("TYPE")) && (await item("TYPE")).owner === "gulf", "the phones bring CITRA's type approval, the importer's to apply for");
+    ok(!!(await item("TYPE")) && (await item("TYPE")).owner === "gulf", "the phones bring Roskomnadzor's type approval, the importer's to apply for");
     c = await card(); console.log("1:", c);
     // nothing is asked of the supplier for it
     ok(!(await item("DOCONF")), "no declaration of conformity asked of the supplier");
     // the sheet asks for the approval itself: no application to record
     await p.getByRole("tab", { name: /Documents/ }).click(); await p.waitForTimeout(300);
-    await p.locator("li").getByRole("button", { name: "Type approval (CITRA)", exact: true }).first().click(); await p.waitForTimeout(400);
+    await p.locator("li").getByRole("button", { name: "Type approval (Roskomnadzor)", exact: true }).first().click(); await p.waitForTimeout(400);
     const sheet = p.getByRole("dialog");
     ok(await sheet.getByRole("button", { name: "Submit" }).count() > 0 && !/Mark applied|Application reference|The application/.test(await sheet.innerText()), "the sheet: submit the approval, no application step");
     await p.screenshot({ path: `${OUT}/sheet.png` });

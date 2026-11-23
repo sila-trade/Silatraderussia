@@ -7,10 +7,11 @@ rules against the other documents and the goods' requirements, and signed into a
 declaration from the file's declaration sheet; customs and the agencies see the file before the goods arrive; every
 decision stays with the body that owns it, recorded with its reference.
 
-This code is the platform as it runs for Kuwait. What is generic (the file, the parties, the documents, the checks,
-banks under UCP 600 / URC 522 / eUCP, eBLs, the ledger, the reader's engine, the screens) stays. What is Kuwait's (its
-laws, tariff, agencies, customs posts, declaration, language, time and money) has to be replaced. This README lists that
-work: what each piece is, where it lives, and what it changes downstream.
+This code began as the platform as it ran for Kuwait. What is generic (the file, the parties, the documents, the
+checks, banks under UCP 600 / URC 522 / eUCP, eBLs, the ledger, the reader's engine, the screens) stayed. What was
+Kuwait's (its laws, tariff, agencies, customs posts, declaration, language, time and money) has been replaced by
+Russia's and the EAEU's, down to the rules' formulas, the tests' fixtures and the tools; `server/scripts/check-home.mjs`
+keeps it so. This README records that work: what each piece is, where it lives, and what it changed downstream.
 
 Also read: `docs/russia/README.md` (the handover guide: where every Kuwaiti part lives, table by table),
 `brand/deck/Sila-Business-Plan-RU.pdf` (the plan this adaptation serves), `CLAUDE.md` (the product's rules),

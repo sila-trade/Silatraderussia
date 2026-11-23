@@ -60,7 +60,7 @@ export class Missing extends Error {}
 export { Refused } from "./refuse";
 
 /**
- * Kuwait's tariff decides which agencies release the goods. On each file whose codes are all lines of it, add the
+ * the ТН ВЭД decides which agencies release the goods. On each file whose codes are all lines of it, add the
  * approvals they call for and drop the open ones they don't; record it in the file's history and tell whoever owes
  * the new document (adding it to their open request).
  */
@@ -70,7 +70,7 @@ export function applyTariff(st: State, s: Shipment, quiet?: string) {
 }
 
 /**
- * What the invoice stands for follows it (Customs Instruction 43/2024): the packing list, once it gives each line's
+ * What the invoice stands for follows it (ТК ЕАЭС ст. 108): the packing list, once it gives each line's
  * packages and weights (repack), and the certificate of origin, once it gives each line's origin, which its sender's
  * signature certifies (reorigin). Each comes off while unsent, or back where it is owed again; the file's history says why,
  * and its owner is asked for it on its request, as for a document the rules add (applyRules). One the rules have just
@@ -296,7 +296,7 @@ function askUnderCredit(st: State, s: Shipment) {
   askOwner(st, s, s.exporter, owed, s.importer);
   // the importer's forwarder issues the transport document the credit calls for (its freight invoice follows the loading)
   askForwarder(st, s);
-  // what the credit itself calls for, among all the seller owes (Kuwait's own documents are customs' and the agencies')
+  // what the credit itself calls for, among all the seller owes (Russia's own documents are customs' and the agencies')
   const called = owed.map((key) => s.checklist.find((i) => i.key === key)?.type).filter((t) => !!t && (k.calls ?? []).includes(t)).length;
   const of = called ? (called === owed.length ? b(`, called for by letter of credit ${k.ref}`, `، يطلبها الاعتماد ${k.ref}`, `, требуется по аккредитиву ${k.ref}`) : b(`, ${called} of them called for by letter of credit ${k.ref}`, `، يطلب الاعتماد ${k.ref} ${called} منها`, `, из них ${called} требуются по аккредитиву ${k.ref}`)) : b(`, under letter of credit ${k.ref}`, `، بموجب الاعتماد ${k.ref}`, `, по аккредитиву ${k.ref}`);
   addEvent(s, now(), renderBi(msg("history.askUnderCredit.1", { credit: { docType: "LC", short: true }, ref: { code: `${k.ref}` }, exporter: { org: s.exporter }, count: counted("document", owed.length) }), { st, s }), b("Sila", "صلة", "Sila"), "banks");
@@ -371,12 +371,12 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
   else need(canAddInvoice(st, a, s), "not_now", "The importer, its broker or the supplier adds an invoice, before the declaration is approved", "يضيف الفاتورةَ المستوردُ أو مخلّصه أو المورد، قبل اعتماد البيان", "Инвойс добавляет импортер, его таможенный представитель или поставщик — до утверждения декларации");
   const sup = !other ? undefined : typeof from === "string" ? (nameable(st, from, "exporter") || s.suppliers?.includes(from) ? from : undefined)
     : from!.name.trim() && from!.email.trim() ? inviteOrg(st, a, from!.name.trim(), from!.country || s.origin.country, from!.email.trim(), "exporter") : undefined;
-  // (its goods, picked from Kuwait's tariff as the first supplier's were: the owner, 6 November)
+  // (its goods, picked from the ТН ВЭД as the first supplier's were: the owner, 6 November)
   need(!codes?.length || other, "not_now", "The goods are picked for another supplier's invoice", "تُختار البضاعة لفاتورة مورد آخر", "Эти товары выбраны для инвойса другого поставщика");
   const kw = codes?.length ? tariffLines(codes.map((hs) => ({ hs }))) : undefined;
-  need(!codes?.length || !!kw || !tariffReady(), "goods_from_tariff", "Pick the goods from Kuwait's customs tariff, line by line", "اختاروا البضاعة من التعرفة الجمركية الكويتية، سطراً سطراً", "Выберите товары по ТН ВЭД ЕАЭС, позиция за позицией");
+  need(!codes?.length || !!kw || !tariffReady(), "goods_from_tariff", "Pick the goods from the ТН ВЭД ЕАЭС, line by line", "اختاروا البضاعة من تعرفة الاتحاد الاقتصادي الأوراسي، سطراً سطراً", "Выберите товары по ТН ВЭД ЕАЭС, позиция за позицией");
   notProhibited(kw);
-  // (where its goods are made: its own country, unless that is a GCC or Arab one, whose origin is a duty-free claim the
+  // (where its goods are made: its own country, unless that is an EAEU one, whose goods move duty-free within the Union the
   // importer states; checked before anything changes on the file)
   const home = (typeof from === "string" ? st.orgs[from]?.country : from?.country) || s.origin.country;
   need(!codes?.length || !!origin || originGroup(home) === "other", "origin_needed", "Say where its goods are made: an origin in a country using the EAEU's tariff preferences is a claim to them", "اذكروا أين تُصنع بضاعته: فالمنشأ في دولة مستفيدة من الأفضليات التعريفية للاتحاد مطالبة بها", "Укажите, где произведены его товары: происхождение из страны — пользователя тарифных преференций ЕАЭС означает заявление о преференции");
@@ -384,7 +384,7 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
   need(!barredOther, "prohibited", `${barredOther?.what.en} (${barredOther ? citeText(barredOther.cite).en : ""})`, `${barredOther?.what.ar} (${barredOther ? citeText(barredOther.cite).ar : ""})`);
   need(!other || (sup && sup !== s.exporter && !partiesOf({ ...s, suppliers: [] }).includes(sup)), "not_a_supplier", "Pick the supplier from your list, or invite it by its e-mail", "اختاروا المورد من قائمتكم، أو ادعوه ببريده الإلكتروني", "Выберите поставщика из своего списка или пригласите его по электронной почте");
   const first = (type: DocType) => s.checklist.find((i) => i.type === type && !i.part && !i.question);
-  // (the first invoice's packing list, or, where that invoice stood for it, Customs Instruction 43/2024, the rule's: the
+  // (the first invoice's packing list, or, where that invoice stood for it, ТК ЕАЭС ст. 108, the rule's: the
   // next invoice's is owed until that invoice is in, repack)
   const r = rulesAt(st).find((x) => x.type === "PL" && x.layer === "baseline");
   // (a certificate of origin asked because the first invoice doesn't certify the origin is that invoice's, not the next's:
@@ -437,7 +437,7 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
   const askedNow = added.filter((i) => asked(first(i.type) ?? inv!));
   for (const owner of [...new Set(askedNow.map((i) => i.owner))]) requestOf(st, s, owner, s.importer, askedNow.filter((i) => i.owner === owner).map((i) => i.key));
   const withPl = added.some((i) => i.type === "PL");
-  // (the certificate by the name the file's rules ask it by: "its GCC certificate of origin", the walks of 14 November)
+  // (the certificate by the name the file's rules ask it by: "its EAEU certificate of origin", the walks of 14 November)
   const cooName = coo && coo.label.en !== DOC.COO.name.en ? { en: lowerFirst(coo.label.en), ar: coo.label.ar, ru: lowerFirst(ruOf(coo.label)) } : { en: "certificate of origin", ar: "شهادة منشئها", ru: "сертификат о происхождении товара" };
   const what = coo && withPl ? b(`Invoice ${n} added, with its packing list and ${cooName.en}`, `أُضيفت الفاتورة ${n} مع قائمة تعبئتها و${cooName.ar}`, `Добавлен инвойс ${n} с упаковочным листом и ${ruOf(cooName)}`)
     : coo ? renderBi(msg("act.addInvoice.3", { n: { code: `${n}` }, cooName: { text: cooName } }))
@@ -798,7 +798,7 @@ function reachCustoms(st: State, s: Shipment, docs: Bi) {
 }
 
 /**
- * The file reaches an agency with the first documents it uses (PAFN for food, PAI for KUCAS goods), once the invoice
+ * The file reaches an agency with the first documents it uses (Rospotrebnadzor for food, Minpromtorg for goods under a technical regulation), once the invoice
  * confirmed the goods are its own: one notice on its desk, then nothing more per document.
  */
 function reachAgency(st: State, s: Shipment, o: string, docs: Bi) {
@@ -843,7 +843,7 @@ function brokerToBeTold(st: State, s: Shipment) {
   return !!s.broker && !told && s.declaration.state === "not_ready" && stage(s) === "ready" && seesChecklist(st, s, s.broker) && !docsWithBank(st, s);
 }
 
-/** Tell every party on the file (except the one acting); `here`: only those working the goods in Kuwait, not the seller. */
+/** Tell every party on the file (except the one acting); `here`: only those working the goods in Russia, not the seller. */
 function tellParties(st: State, s: Shipment, except: string | string[], title: Words, body: Words, mail?: Exclude<MailKind, "documents_asked">, here = false) {
   const not = [except].flat();
   // a notice with no e-mail is for the workspace: a party on a link sees it on its link, and isn't e-mailed for it
@@ -866,7 +866,7 @@ export type NewShipment = {
   /** where the goods leave from, as its UN/LOCODE (the place's name comes from it), if the importer knows it yet: the
    * transport document's port of loading fills it in */
   locode?: string;
-  /** the goods are their lines in Kuwait's tariff (`codes`, or `lines`): their name and kind come from it; these two
+  /** the goods are their lines in the ТН ВЭД (`codes`, or `lines`): their name and kind come from it; these two
    * only stand in where the tariff isn't loaded (the browser's demo, for a moment) */
   goods?: Bi; category?: Goods; mode: Mode; country: string; from?: string; place?: Bi; post: string;
   /** the goods leave from a free zone in the `from` country (a seller registered in one always ships from it) */
@@ -877,12 +877,12 @@ export type NewShipment = {
   exporter?: string; forwarder?: string; broker?: string; currency: string; incoterm: string; invoice?: string; lines?: Line[];
   /** the Incoterm's named place as a UN/LOCODE, when the importer picked it */
   termsCode?: string;
-  /** the goods' 12-digit lines in Kuwait's tariff, and the approximate value: the goods lines until the supplier's invoice */
+  /** the goods' 10-digit lines in the ТН ВЭД, and the approximate value: the goods lines until the supplier's invoice */
   codes?: string[]; value?: number;
   share: boolean; transportRef?: string; payment?: Payment; collection?: "dp" | "da";
   /** by sea on a paper bill: bulk on a chartered vessel, under a charter party bill of lading, with no containers */
   bulk?: boolean;
-  /** by road: carried from origin under one multimodal bill of lading (by sea to a GCC port, then by truck) */
+  /** by road: carried from origin under one multimodal bill of lading (by sea to a port abroad, then by truck) */
   multimodal?: boolean;
   /** under a letter of credit: a further shipment under the credit already on this other file of the importer's
    * (partial shipments, UCP 600 Art. 31 a), instead of a new one applied for with the supplier's proforma */
@@ -894,7 +894,7 @@ export type NewShipment = {
   telex?: boolean;
   /** the importer: only the importer opens its files, so it is the one opening it when given */
   importer?: string;
-  /** further suppliers whose goods share the shipment, each with its goods' lines in Kuwait's tariff (the owner, 6
+  /** further suppliers whose goods share the shipment, each with its goods' lines in the ТН ВЭД (the owner, 6
    * November): each sends its own invoice, asked at once. Not under a credit or a collection (one beneficiary, one drawer) */
   others?: { exporter: string; codes: string[]; origin?: string }[];
   /** a brokerage the importer invited, not on Sila yet: the file goes to it once the importer signs its appointment */
@@ -943,7 +943,7 @@ export function papersToAccounts(st: State, _a: Actor): number {
 }
 
 /**
- * A new version of Kuwait's tariff is active: each file not yet declared takes it, as on a change of the document rules:
+ * A new version of the ТН ВЭД is active: each file not yet declared takes it, as on a change of the document rules:
  * what its lines now call for is asked of whoever owes it, what they no longer do leaves the file, and the checks read
  * the new version. Returns how many files it changed.
  */
@@ -1022,13 +1022,13 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   need(importer !== a.org || (!!d.exporter && nameable(st, d.exporter, "exporter")), "not_a_supplier", "Pick the supplier from your list, or invite it by its e-mail", "اختاروا المورد من قائمتكم، أو ادعوه ببريده الإلكتروني", "Выберите поставщика из своего списка или пригласите его по электронной почте");
   need(!d.forwarder || nameable(st, d.forwarder, "forwarder"), "not_a_forwarder", "Pick the forwarder from the list, or name it by its e-mail", "اختاروا وكيل الشحن من القائمة، أو اذكروه ببريده الإلكتروني", "Выберите экспедитора из списка или укажите его электронную почту");
   need(datesInOrder(d.etd, d.eta), "dates_order", "The goods arrive after they leave: the arrival date is after the departure", "تصل البضاعة بعد مغادرتها: تاريخ الوصول بعد تاريخ المغادرة", "Товары прибывают после отправки: дата прибытия должна быть позже даты отправки");
-  // what the goods are is what Kuwait's tariff says about their lines: their name, their kind, the approvals they need
+  // what the goods are is what the ТН ВЭД says about their lines: their name, their kind, the approvals they need
   const others = d.others ?? [];
   need(!others.length || ["open", "advance", "ncv"].includes(d.payment ?? ""), "not_now", "Goods from several suppliers go on a file paid on open account, in advance or of no commercial value: under a credit or a collection, one supplier",
     "تكون بضاعة عدة موردين في ملف يُدفع بالحساب المفتوح أو مقدماً أو دون قيمة تجارية: وفي الاعتماد أو التحصيل مورد واحد", "Товары нескольких поставщиков допускаются в досье с оплатой по открытому счету, предоплатой или без коммерческой ценности; по аккредитиву или инкассо — один поставщик");
   need(others.every((o) => o.codes.length && !!o.exporter && o.exporter !== d.exporter && nameable(st, o.exporter, "exporter")) && new Set(others.map((o) => o.exporter)).size === others.length,
     "not_a_supplier", "Name each other supplier once, from your list or invited by its e-mail, with its goods", "سمّوا كل مورد آخر مرة واحدة، من قائمتكم أو بدعوته ببريده، مع بضاعته", "Укажите каждого другого поставщика один раз — из своего списка или по электронной почте — с его товарами");
-  // (where each one's goods are made: its own country, unless it is a GCC or Arab one, whose origin is a duty-free claim
+  // (where each one's goods are made: its own country, unless it is an EAEU one, whose goods move duty-free within the Union
   // the importer states, as for the first supplier)
   const madeIn = (o: { exporter: string; origin?: string }) => o.origin || st.orgs[o.exporter]?.country || d.country;
   need(others.every((o) => !!o.origin || originGroup(st.orgs[o.exporter]?.country ?? "") === "other"), "origin_needed",
@@ -1036,7 +1036,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   const barredOther = others.map((o) => barredOrigin(madeIn(o))).find(Boolean);
   need(!barredOther, "prohibited", `${barredOther?.what.en} (${barredOther ? citeText(barredOther.cite).en : ""})`, `${barredOther?.what.ar} (${barredOther ? citeText(barredOther.cite).ar : ""})`);
   const kw = tariffLines(d.lines ?? [...(d.codes ?? []), ...others.flatMap((o) => o.codes)].map((hs) => ({ hs })));
-  need(!!kw || !tariffReady(), "goods_from_tariff", "Pick the goods from Kuwait's customs tariff, line by line", "اختاروا البضاعة من التعرفة الجمركية الكويتية، بنداً بنداً", "Выберите товары по ТН ВЭД ЕАЭС, позиция за позицией");
+  need(!!kw || !tariffReady(), "goods_from_tariff", "Pick the goods from the ТН ВЭД ЕАЭС, line by line", "اختاروا البضاعة من تعرفة الاتحاد الاقتصادي الأوراسي، بنداً بنداً", "Выберите товары по ТН ВЭД ЕАЭС, позиция за позицией");
   notProhibited(kw);
   // nor goods of an origin the law bars outright (the boycott law): the importer states the origin as it opens the file
   const barred = barredOrigin(d.country);
@@ -1053,14 +1053,14 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   need(!d.termsCode || placeCheck(d.termsCode) !== null, "place_from_list", "Pick the delivery terms' place in UN/LOCODE's list of places", "اختاروا مكان شرط التسليم من قائمة الأماكن الدولية (UN/LOCODE)", "Выберите место условий поставки из перечня UN/LOCODE");
   need(!d.billKind || d.mode === "sea", "not_by_sea", "Only a shipment by sea has a bill of lading", "لا سند شحن إلا للشحن البحري", "Коносамент бывает только при морской перевозке");
   // bulk on a chartered vessel travels under a charter party bill of lading, on paper (UCP 600 Art. 22)
-  // one multimodal bill from origin: by sea to a GCC port, then by road (UCP 600 Art. 19)
-  need(!d.multimodal || d.mode === "land", "multimodal_road", "A multimodal bill of lading carries the goods by sea to a GCC port and on by road: the file arrives by road", "تنقل سند الشحن متعدد الوسائط البضاعة بحراً إلى ميناء خليجي ثم براً: يصل الملف براً", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом: досье прибывает автотранспортом");
+  // one multimodal bill from origin: by sea to a port abroad, then by road (UCP 600 Art. 19)
+  need(!d.multimodal || d.mode === "land", "multimodal_road", "A multimodal bill of lading carries the goods by sea to a port abroad and on by road: the file arrives by road", "تنقل سند الشحن متعدد الوسائط البضاعة بحراً إلى ميناء خليجي ثم براً: يصل الملف براً", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом: досье прибывает автотранспортом");
   need(!d.bulk || (d.mode === "sea" && (d.billKind ?? "paper") === "paper"), "bulk_paper", "Bulk on a chartered vessel goes by sea, under a charter party bill of lading on paper", "تُنقل البضاعة السائبة على سفينة مستأجرة بحراً، بسند شحن ورقي صادر بموجب مشارطة إيجار", "Навалочный груз на зафрахтованном судне идет морем, по бумажному коносаменту на условиях чартер-партии");
   // a telex release surrenders the originals at origin: for a paper bill no bank holds title through
   need(!d.telex || (d.mode === "sea" && (d.billKind ?? "paper") === "paper" && d.payment !== "lc" && d.payment !== "cad"), "telex_banks",
     "A telex release is for a paper bill of lading no bank holds title through: not under a letter of credit or a collection", "الإفراج البرقي لسند شحن ورقي لا يحمله بنك: لا بموجب اعتماد مستندي أو تحصيل", "Телекс-релиз возможен для бумажного коносамента, право на который не держит банк: не по аккредитиву и не по инкассо");
   // the post is one the goods can arrive at: a port by sea, the airport by air, and by land the border facing the
-  // neighbour the truck comes from (Saudi Arabia at Nuwaiseeb and Salmi, Iraq at Abdali)
+  // neighbour the truck comes from (China at Pogranichny and Kani-Kurgan, Georgia at Verkhny Lars)
   const post = POSTS[d.post], from = d.from ?? d.country;
   need(!post || post.mode === d.mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "لا يستقبل هذا المنفذ البضاعة الواصلة بهذه الطريقة: اختاروا منفذاً يناسب وسيلة النقل", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
   need(!post?.faces || !Object.values(POSTS).some((x) => x.faces === from) || post.faces === from, "post_border", "Goods by road from there come in at another border", "تدخل البضاعة براً من هناك من منفذ آخر", "Автомобильные грузы оттуда ввозятся через другой пункт пропуска");
@@ -1271,7 +1271,7 @@ export type Confirmed = {
 export type Entered = Partial<Pick<Doc,
   | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "container"
   | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "dutyPaid" | "entitlement" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
-  | "inspectedAt" | "ter" | "gcc" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
+  | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
   | "payBank" | "payBic" | "payAccount" | "partials" | "consigneeAsked" | "charterParty" | "afterImport">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
   issuingBody?: string;
@@ -1292,9 +1292,9 @@ function sameEntries(x: Doc, y: Doc) {
 /** What any document's entry must be, before the form's own fields: not dated after today, an Incoterm that is one of
  * the rules. Each refused under its own code, from applyEntered and before the form's rule (formStated). */
 function enteredSound(e: Entered) {
-  // a document isn't dated after today (a day's grace for an issuer whose day is ahead of Kuwait's)
+  // a document isn't dated after today (a day's grace for an issuer whose day is ahead of Moscow's)
   // (the demo's made-up papers date themselves from the file's dates, which may be ahead)
-  // (Kuwait's calendar days, as the sender's form counts them: not hours, which refused a document dated tomorrow at night)
+  // (Russia's calendar days, as the sender's form counts them: not hours, which refused a document dated tomorrow at night)
   need(fabricating() || !e.date || homeDay(e.date) <= homeDay(new Date(clock() + DAY).toISOString()), "dated_ahead", "The document is dated after today: correct the date to sign it", "تاريخ المستند بعد اليوم: صحّحوا التاريخ لتوقيعه", "Документ датирован позже сегодняшнего дня: исправьте дату, чтобы подписать его");
   // an incoterm is one of Incoterms 2020's rules with its place
   need(!e.incoterm?.trim() || !!incotermOf(e.incoterm).rule, "incoterm_rule", "Name one of the Incoterms 2020 rules, then its place", "اذكر أحد شروط إنكوترمز 2020 ثم مكانه", "Укажите одно из правил Инкотермс 2020, затем его место");
@@ -1383,7 +1383,7 @@ function moveAgent(st: State, s: Shipment, next: string, from: string, by = from
 
 /** The transport document's port of loading is where the goods leave from, where the file didn't know it yet: the
  * country they leave from is the port's (a seller in one country shipping from another's port). A new country changes
- * what the file needs: foreign goods leaving from another GCC country entered the customs union there (M-ENTRY-GCC). */
+ * what the file needs: foreign goods leaving from another EAEU member state entered the customs union there (M-ENTRY-EAEU). */
 function loadedAt(st: State, s: Shipment, pol?: Bi, code?: string) {
   if (s.origin.place || !pol?.en.trim()) return;
   s.origin.place = pol;
@@ -1524,7 +1524,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
     // the supplier's invoice states the goods: its lines replace the importer's estimates (the demo keeps its own)
     // (and a corrected invoice's lines replace the earlier one's); the importer's own stay kept, for whoever doesn't see the invoice.
     // The classification stays the file's: a line the invoice codes differently (by its six digits) keeps the file's code
-    // from Kuwait's tariff, and the declared check shows the difference for the parties to settle (keepFileCodes)
+    // from the ТН ВЭД, and the declared check shows the difference for the parties to settle (keepFileCodes)
     // (a transport document covering several invoices: their lines together; a further supplier's invoice in before the
     // first supplier's: the goods the importer gave for the first's stay with it until its own invoice states them)
     const stated = inParts(st, s) ? shippedInvoice(st, s)?.lines : docOf(st, s, "INV")?.lines ?? doc.lines;
@@ -1688,7 +1688,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
 
 // ------------------------------------------------------------------ electronic bills of lading (research/08 §2.2)
 
-/** The carrier that issues eBLs on the demo routes, and its agent in Kuwait who issues delivery orders. */
+/** The carrier that issues eBLs on the demo routes, and its agent in Russia who issues delivery orders. */
 export const AGENT = "gma";
 
 function closeRequest(st: State, s: Shipment, org: string) {
@@ -2272,7 +2272,7 @@ export function answerBl(st: State, a: Actor, shipId: string, approve: boolean, 
 
 /** Can this company hold or issue an eBL: verified, having accepted Sila's eBL Rulebook (or accepting it now, by its signature). */
 export { eblReady };
-// a shipped bill is issued once the goods are on board (a day's grace for a port ahead of Kuwait)
+// a shipped bill is issued once the goods are on board (a day's grace for a port ahead of Moscow)
 export const onBoardYet = (bl: { onBoard?: string }) => !bl.onBoard || homeDay(bl.onBoard) <= homeDay(new Date(clock() + 864e5).toISOString());
 
 /**
@@ -2411,7 +2411,7 @@ export function issueBl(st: State, a: Actor, shipId: string, kind: BlKind, accep
   { const was = s.eta; billDates(s, bl); paymentDates(st, s); agenciesOnArrival(st, s, was); }
   // an eBL travels on the register: no originals on paper
   s.originals = undefined;
-  // the delivery order is issued at the port of discharge: a forwarder in Kuwait issues it for its house bill; a
+  // the delivery order is issued at the port of discharge: a forwarder in Russia issues it for its house bill; a
   // forwarder abroad, like the line, through the agent it names there (the demo has its own)
   const ownOrder = bl.house && isHome(st.orgs[a.org]?.country);
   const lineAgent = agent ? named(st, agent, "carrier", s.mode) : fabricating() && !ownOrder ? AGENT : undefined;
@@ -2629,7 +2629,7 @@ function underFileCodes(file: Line[], lines: Line[]): Line[] {
 /** Any document from the library, added to a file outside the checklist (research/08 §2.1). */
 /**
  * Each line is the file's goods line at its place: one the document gives no code for, or the same six-digit code, keeps
- * the file's code from Kuwait's tariff (a supplier's paper seldom prints Kuwait's 12 digits, and the form doesn't ask it
+ * the file's code from the ТН ВЭД (a supplier's paper seldom prints the ТН ВЭД's 10 digits, and the form doesn't ask it
  * again); a different code stays, and the checks show it. A further invoice's documents (another supplier's packing list
  * or certificate: addInvoice) list that invoice's goods, which follow the earlier invoices' lines on the file: placed
  * there once that invoice is in.
@@ -2640,7 +2640,7 @@ function keepFileCodes(st: State, s: Shipment, doc: ReturnType<typeof readDocume
   if (part > 1 && !codes.length && doc.type !== "INV") return;
   // (a line with no goods line of the file at its place, coded under the heading of one the file has: that line's code,
   // where the file codes the heading one way only: a further invoice of the same goods. A supplier's code that isn't one
-  // of Kuwait's lines, shorter or its own country's twelve digits, classifies nothing: the file's code under its heading,
+  // of Russia's lines, shorter or its own country's twelve digits, classifies nothing: the file's code under its heading,
   // never the supplier's on the file's goods; run E, 9403.20.90.00.00 printed by a Chinese supplier for a second kind of
   // shelving, D349. One rule with the form's, engine.ts fileCodeAt)
   const fileCodes = s.lines.map((x) => x.hs);
@@ -2772,7 +2772,7 @@ export function confirmCodes(st: State, a: Actor, shipId: string) {
   need(isFileBroker(s, a), "not_the_broker", "Only the file's broker confirms the codes", "لا يؤكد الرموز إلا مخلّص الملف", "Коды подтверждает только таможенный представитель досье");
   if (s.codes) return;
   s.codes = { by: a.person, at: now() };
-  addEvent(s, now(), b("HS codes confirmed against Kuwait's tariff", "أُكّدت رموز النظام المنسق مقابل التعرفة الكويتية", "Коды сверены с ТН ВЭД ЕАЭС"), nameOf(st, a));
+  addEvent(s, now(), b("HS codes confirmed against the EAEU tariff", "أُكّدت رموز النظام المنسق مقابل تعرفة الاتحاد", "Коды сверены с ТН ВЭД ЕАЭС"), nameOf(st, a));
   tellParties(st, s, a.org, msg("notice.confirmCodes.1", { file: { code: s.id } }), msg("notice.addDocument.1", { org: { org: a.org } }));
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.confirmCodes.1", { id: { code: `${s.id}` } })));
 }
@@ -3181,8 +3181,8 @@ function removeFile(st: State, s: Shipment) {
 }
 
 /**
- * A body lifted a document for these goods by its own decision (PAAF may waive the import permit and the phytosanitary
- * certificate for goods it judges low-risk, GCC Agricultural Quarantine Law Art. 15(3)): the importer's side records the
+ * A body lifted a document for these goods by its own decision (Rosselkhoznadzor may waive the import permit and the phytosanitary
+ * certificate for goods it judges low-risk, Решение КТС № 318): the importer's side records the
  * decision with the body's reference and the day it gave it, and the document is no longer asked of this file. The
  * decision stays the body's; customs and the body see it on the file.
  */
@@ -3249,13 +3249,13 @@ export type Correction = { codes?: string[]; payment?: Payment; collection?: Col
   /** the country the goods originate in, as the supplier's invoice states it and the certificate of origin certifies it */
   origin?: string };
 
-/** The goods a correction names, as lines of Kuwait's tariff: once the supplier's invoice lists them, one per line. */
+/** The goods a correction names, as lines of the ТН ВЭД: once the supplier's invoice lists them, one per line. */
 function codesNamed(st: State, s: Shipment, codes: string[]) {
   const listed = !!docOf(st, s, "INV")?.lines?.length;
   need(!listed || codes.length === s.lines.length, "invoice_lists_goods", "The supplier's invoice lists the goods now: give each of its lines its code",
     "تذكر فاتورة المورد البضاعة الآن: أعطوا كل بند من بنودها رمزه", "Теперь товары перечислены в инвойсе поставщика: укажите код для каждой его строки");
   const kw = tariffLines(codes.map((hs) => ({ hs })));
-  need(!!kw || !tariffReady(), "goods_from_tariff", "Pick the goods from Kuwait's customs tariff, line by line", "اختر البضاعة من التعرفة الجمركية الكويتية، بنداً بنداً", "Выберите товары по ТН ВЭД ЕАЭС, позиция за позицией");
+  need(!!kw || !tariffReady(), "goods_from_tariff", "Pick the goods from the ТН ВЭД ЕАЭС, line by line", "اختر البضاعة من تعرفة الاتحاد الاقتصادي الأوراسي، بنداً بنداً", "Выберите товары по ТН ВЭД ЕАЭС, позиция за позицией");
   notProhibited(kw);
   return { listed, kw };
 }
@@ -3331,7 +3331,7 @@ function orderChanges(st: State, s: Shipment, c: Correction): { c: OrderTerms; l
 }
 
 /**
- * Correcting a file's details after it was opened. The goods are corrected as their lines in Kuwait's tariff (once the
+ * Correcting a file's details after it was opened. The goods are corrected as their lines in the ТН ВЭД (once the
  * supplier's invoice lists them, its lines are the goods, each corrected to its line of the tariff);
  * the approvals follow the new lines, keeping everything already sent. The payment changes freely; a supplier or
  * forwarder can be swapped while they haven't sent anything (the old link stops, the new party gets its own); the
@@ -3415,11 +3415,11 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     notify(st, wsOf(st, to), to, msg("notice.nameForwarder.1", { org: { org: a.org }, count: counted("document", keys.length, "obj") }), fileLine(s), fileHref(wsOf(st, to), s.id), { mail: "documents_asked", asks: keys });
   };
   const codes = c.codes?.map((x) => x.replace(/\D/g, ""));
-  // (the goods as the supplier's invoice lists them, given other lines of Kuwait's tariff: a classification, the importer's
+  // (the goods as the supplier's invoice lists them, given other lines of the ТН ВЭД: a classification, the importer's
   // side's alone; run G, 10 November: the supplier was told its goods were "corrected")
   let classified = false;
   if (codes?.length && codes.join() !== s.lines.map((l) => l.hs).join()) {
-    // once the supplier's invoice lists the goods, its lines stay as listed: each is given its line of Kuwait's tariff
+    // once the supplier's invoice lists the goods, its lines stay as listed: each is given its line of the ТН ВЭД
     // (the declared check shows where that differs from the invoice), and the codes are confirmed again
     const { listed, kw } = codesNamed(st, s, codes);
     const value = s.lines.reduce((n, l) => n + (l.value || 0), 0);
@@ -3503,7 +3503,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     const from = s.origin.from ?? s.origin.country;
     s.origin = { country: c.origin, ...(from !== c.origin ? { from } : {}), ...(from !== c.origin && s.origin.freeZone ? { freeZone: true as const } : {}), ...(s.origin.place ? { place: s.origin.place } : {}), ...(s.origin.locode ? { locode: s.origin.locode } : {}) };
     s.lines = s.lines.map((l) => (l.estimate ? { ...l, origin: c.origin! } : l));
-    // the certificate of origin's form follows (GCC, Arab, other), and the goods' approvals by origin
+    // the certificate of origin's form follows (EAEU, Arab, other), and the goods' approvals by origin
     const moved = recarry(st, s), goods = retariff(st, s);
     moved.added.push(...goods.added); moved.dropped.push(...goods.dropped);
     for (const it of moved.added) addEvent(s, now(), renderBi(msg("history.correctDetails.5", { label: { text: it.label } })), b("Sila", "صلة", "Sila"));
@@ -3544,7 +3544,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
   }
   if (c.forwarder !== undefined && (c.forwarder ?? undefined) !== s.forwarder && (!s.forwarder || untouched(s, s.forwarder))) {
     const next = c.forwarder ?? undefined, was = s.forwarder;
-    // a forwarder in Kuwait acts as the agent at arrival too, as at opening: the new one takes the place of the one it
+    // a forwarder in Russia acts as the agent at arrival too, as at opening: the new one takes the place of the one it
     // replaces there, or the place one that declined left empty (without a forwarder, the line's agent handles arrival)
     const asAgent = hasAgent(s.mode) && (!s.agent || s.agent === was);
     if (was) swap(was, next ?? s.exporter);
@@ -3669,7 +3669,7 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   need(mode === "sea" || !INCOTERM_RULES[rule]?.seaOnly, "terms_by_sea", `Under ${rule} the goods go by sea: correct the delivery terms first`, `بموجب ${rule} تُنقل البضاعة بحراً: صحّحوا شروط التسليم أولاً`, `По ${rule} товары идут морем: сначала исправьте условия поставки`);
   need(mode === "sea" || s.clearance?.as !== "line", "line_by_sea", "A shipping line arranges the clearance of goods by sea", "يرتّب الخطُّ الملاحي تخليصَ البضاعة الواصلة بحراً", "Оформление морских грузов организует судоходная линия");
   const bulk = c.bulk ?? (mode === "sea" && !!s.bulk), multimodal = c.multimodal ?? (mode === "land" && !!s.multimodal);
-  need(!c.multimodal || mode === "land", "multimodal_road", "A multimodal bill of lading carries the goods by sea to a GCC port and on by road: the file arrives by road", "تنقل سند الشحن متعدد الوسائط البضاعة بحراً إلى ميناء خليجي ثم براً: يصل الملف براً", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом: досье прибывает автотранспортом");
+  need(!c.multimodal || mode === "land", "multimodal_road", "A multimodal bill of lading carries the goods by sea to a port abroad and on by road: the file arrives by road", "تنقل سند الشحن متعدد الوسائط البضاعة بحراً إلى ميناء خليجي ثم براً: يصل الملف براً", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом: досье прибывает автотранспортом");
   need(!bulk || (mode === "sea" && (s.billKind ?? "paper") === "paper"), "bulk_paper", "Bulk on a chartered vessel goes by sea, under a charter party bill of lading on paper", "تُنقل البضاعة السائبة على سفينة مستأجرة بحراً، بسند شحن ورقي صادر بموجب مشارطة إيجار", "Навалочный груз на зафрахтованном судне идет морем, по бумажному коносаменту на условиях чартер-партии");
   const was = { mode: s.mode, post: s.post, bulk: !!s.bulk, multimodal: !!s.multimodal, way: carriageName(s) };
   if (mode === was.mode && post === was.post && bulk === was.bulk && multimodal === was.multimodal) return;
@@ -3677,7 +3677,7 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
     s.mode = mode;
     // a bill of lading is the sea's: its kind, a draft eBL, the line asked to issue it and a telex release agreed go
     if (mode !== "sea") { delete s.billKind; if (s.bl) delete s.bl; delete s.line; delete s.originals; }
-    // the agent at arrival is the carrier's: the new carriage has its own (a forwarder in Kuwait stays, where one acts)
+    // the agent at arrival is the carrier's: the new carriage has its own (a forwarder in Russia stays, where one acts)
     if (s.agent && (s.agent !== s.forwarder || !hasAgent(mode))) {
       const old = s.agent;
       delete s.agent;
@@ -3824,7 +3824,7 @@ function sendDocs(st: State, a: Actor, s: Shipment, to: string[], docs: string[]
     const g = groups.get(k) ?? { to: [], docs: xs, ...(until ? { until } : {}) }; g.to.push(o); groups.set(k, g);
   }
   for (const g of groups.values()) s.releases = [...(s.releases ?? []), { id: uid("RL"), at: now(), org: a.org, by: a.person, to: g.to, docs: g.docs, ...(g.until ? { until: g.until } : {}), ...(auto ? { auto: true as const } : {}) }];
-  // (the body a document is named after reads it without its own name: PAAF "Import permit", not "Import permit (PAAF)")
+  // (the body a document is named after reads it without its own name: Rosselkhoznadzor "Import permit", not "Import permit (Rosselkhoznadzor)")
   // (and one Sila doesn't know by its kind, by the name it was asked by)
   const named = (d: string, to?: string) => {
     const n = docNamed(s, st.docs[d]), o = to ? st.orgs[to] : undefined;
@@ -3988,7 +3988,7 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   // only company paper a credit request carries; the bank keeps the rest on its own file)
   const licence = lcAsk ? paperOf(st, s.importer, "IL") : undefined;
   if (licence && !ids.includes(licence.id)) { ids.push(licence.id); if (!s.docs.includes(licence.id)) s.docs.push(licence.id); }
-  // and with the permits the goods need before they ship (PAAF's import permit for animals and plants): the bank opens
+  // and with the permits the goods need before they ship (Rosselkhoznadzor's import permit for animals and plants): the bank opens
   // the credit for goods that may come in; asked before they are in, the file says so (the bank decides)
   const permits = lcAsk ? permitsFirst(s) : [];
   for (const it of permits) if (it.doc && !isOpen(it) && !ids.includes(it.doc)) ids.push(it.doc);
@@ -4022,7 +4022,7 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
 }
 
 /**
- * A bank named for the first time is one Kuwait's central bank licenses (banks.ts), by an e-mail address at that bank;
+ * A bank named for the first time is one the Bank of Russia licenses (banks.ts), by an e-mail address at that bank;
  * the same e-mail is the same bank. In the demo any name will do: its banks are made up.
  */
 function licensedBank(st: State, _a: Actor, bank: string | NewParty) {
@@ -5307,7 +5307,7 @@ function appointmentAsked(st: State, importer: string, broker: string, asked: Sh
  * agent selling door delivery, by sea; or the supplier delivering under D terms. One on Sila, or named by its e-mail.
  */
 function arrangerOf(st: State, a: Actor, arranging: { as: ClearanceBy; org?: string | NewParty }, f: { exporter?: string; incoterm: string; mode: Mode }) {
-  need(arranging.as !== "supplier" || /^D/.test(incotermOf(f.incoterm).rule ?? ""), "supplier_delivers", "The supplier arranges the clearance under D terms, delivering to Kuwait", "يرتّب المورد التخليص بموجب شروط D، حين يسلّم البضاعة في الكويت", "На условиях группы D оформление организует поставщик, доставляющий товар в Россию");
+  need(arranging.as !== "supplier" || /^D/.test(incotermOf(f.incoterm).rule ?? ""), "supplier_delivers", "The supplier arranges the clearance under D terms, delivering to Russia", "يرتّب المورد التخليص بموجب شروط D، حين يسلّم البضاعة في روسيا", "На условиях группы D оформление организует поставщик, доставляющий товар в Россию");
   need(arranging.as !== "line" || f.mode === "sea", "line_by_sea", "A shipping line arranges the clearance of goods by sea", "يرتّب الخطُّ الملاحي تخليصَ البضاعة الواصلة بحراً", "Оформление морских грузов организует судоходная линия");
   const arranger = arranging.as === "supplier" ? f.exporter
     : typeof arranging.org === "string" ? (nameable(st, arranging.org, arranging.as === "line" ? "carrier" : "forwarder") ? arranging.org : undefined)
@@ -5786,7 +5786,7 @@ function attachToVerification(st: State, org: string, type: DocType, doc: string
 }
 
 /**
- * An application is complete (a Kuwaiti company's papers all given, a supplier's checklist): Sila's checks run on it now
+ * An application is complete (a Russian company's papers all given, a supplier's checklist): Sila's checks run on it now
  * (the server screens it and runs its due diligence on the change), and Sila's reviewers hear it is ready to decide
  * once the results are in (checksIn). The demo has no server to run them: its results stand as they are.
  */
@@ -6002,11 +6002,11 @@ export function setContact(st: State, a: Actor, email: string) {
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setContact.1", { e: { code: `${e}` } })));
 }
 
-/** An importer gives its code in Kuwait Customs' system: the one its broker files its declarations under. */
+/** An importer gives its code in the customs system: the one its broker files its declarations under. */
 export function setCustomsCode(st: State, a: Actor, code: string) {
   need(canSetCustomsCode(st, a), "not_yours", "Only the importer's own people give its customs code", "لا يقدّم الكود الجمركي إلا موظفو المستورد", "ИНН импортера указывают только его сотрудники");
   const c = code.trim();
-  need(c.length >= 2, "bad_customs_code", "Give the customs code as Kuwait Customs issued it", "أدخلوا الكود الجمركي كما أصدرته الجمارك", "Укажите ИНН компании");
+  need(c.length >= 2, "bad_customs_code", "Give the customs code as the FCS issued it", "أدخلوا الكود الجمركي كما أصدرته الجمارك", "Укажите ИНН компании");
   const o = st.orgs[a.org];
   if (o.ids.customsCode === c) return;
   o.ids = { ...o.ids, customsCode: c };
@@ -6014,9 +6014,9 @@ export function setCustomsCode(st: State, a: Actor, code: string) {
 }
 
 /**
- * The importer's industrial exemption certificate from the Public Authority for Industry (a licensed plant's inputs,
- * exempt from duty: GCC Unified Industrial Regulation Art. 17(1)): its number, the day issued, and the tariff codes or
- * headings it lists, as the importer gives them; or none. PAI's to grant; Sila keeps it as the importer states it.
+ * The importer's conclusion from the Ministry of Industry and Trade on technological equipment (a licensed plant's inputs,
+ * exempt from duty: НК РФ ст. 150 п. 7): its number, the day issued, and the tariff codes or
+ * headings it lists, as the importer gives them; or none. Minpromtorg's to grant; Sila keeps it as the importer states it.
  */
 export function setIndustry(st: State, a: Actor, cert: { ref: string; on: string; codes: string[] } | null) {
   need(canSetCustomsCode(st, a), "not_yours", "Only the importer's own people give its industrial exemption certificate", "لا يقدّم شهادة الإعفاء الصناعي إلا موظفو المستورد", "Документ об освобождении указывают только сотрудники импортера");
@@ -6029,8 +6029,8 @@ export function setIndustry(st: State, a: Actor, cert: { ref: string; on: string
     return;
   }
   const ref = cert.ref.trim().slice(0, 80), t = now();
-  need(ref, "no_ref", "Give the certificate's number, as PAI issued it", "أدخلوا رقم الشهادة كما أصدرتها الهيئة العامة للصناعة", "Укажите номер документа, как он выдан");
-  need(!Number.isNaN(Date.parse(cert.on)) && homeDay(cert.on) <= homeDay(t), "bad_day", "Give the day PAI issued it, up to today", "أدخلوا يوم إصدار الهيئة لها، حتى اليوم", "Укажите дату выдачи — не позже сегодняшнего дня");
+  need(ref, "no_ref", "Give the certificate's number, as Minpromtorg issued it", "أدخلوا رقم الشهادة كما أصدرتها الهيئة العامة للصناعة", "Укажите номер документа, как он выдан");
+  need(!Number.isNaN(Date.parse(cert.on)) && homeDay(cert.on) <= homeDay(t), "bad_day", "Give the day Minpromtorg issued it, up to today", "أدخلوا يوم إصدار الهيئة لها، حتى اليوم", "Укажите дату выдачи — не позже сегодняшнего дня");
   const codes = [...new Set(cert.codes.map((c) => c.replace(/\D/g, "")).filter(Boolean))];
   need(codes.length > 0 && codes.length <= 300 && codes.every((c) => c.length >= 4 && c.length <= 12), "bad_codes", "Give the tariff codes or headings it lists, each of 4 to 12 digits", "أدخلوا البنود الجمركية أو العناوين المدرجة فيها، كلٌّ من 4 إلى 12 رقماً", "Укажите перечисленные в нем коды или товарные позиции, каждый из 4–10 цифр");
   o.industry = { ref, on: new Date(cert.on).toISOString(), codes, by: a.person, at: t };
@@ -6038,8 +6038,8 @@ export function setIndustry(st: State, a: Actor, cert: { ref: string; on: string
 }
 
 /**
- * A body's duty exemption for this shipment (exemptions.ts): the importer applied to the body (PAI under its certificate,
- * KDIPA, the ministry, the authority empowered), which tells customs, where customs applies it on the declaration; for
+ * A body's duty exemption for this shipment (exemptions.ts): the importer applied to the body (Minpromtorg under its certificate,
+ * customs, the ministry, the authority empowered), which tells customs, where customs applies it on the declaration; for
  * goods returned, customs reads the export declaration. The importer records it here with the body's reference (the
  * export declaration's number for goods returned): the duty estimate then leaves out the lines it covers (for goods
  * returned after repair, it charges only the value the repair added), and the broker claims it on the declaration.
@@ -6049,7 +6049,7 @@ export function recordDutyExempt(st: State, a: Actor, shipId: string, basis: Dut
   stillOpen(s);
   need(DUTY_BASES.includes(basis), "bad_basis", "Choose what the shipment is exempt on", "اختاروا أساس إعفاء الشحنة", "Выберите основание освобождения поставки");
   const x = DUTY_BASIS[basis];
-  need(canRecordDutyExempt(st, s, a, basis), "not_now", basis === "industry" ? "Only the importer records PAI's exemption for a shipment, once, before it is declared, for goods its certificate covers" : "Only the importer records a duty exemption for a shipment, once, before it is declared",
+  need(canRecordDutyExempt(st, s, a, basis), "not_now", basis === "industry" ? "Only the importer records Minpromtorg's exemption for a shipment, once, before it is declared, for goods its certificate covers" : "Only the importer records a duty exemption for a shipment, once, before it is declared",
     basis === "industry" ? "لا يسجّل إعفاء الهيئة للشحنة إلا المستورد، مرة واحدة، قبل التصريح بها، لبضاعة تشملها شهادته" : "لا يسجّل إعفاء الشحنة من الرسوم إلا المستورد، مرة واحدة، قبل التصريح بها");
   const theirs = ref.trim().slice(0, 80), t = now();
   need(theirs, "no_ref", `Give ${lowerFirst(x.ref.en)}`, `أدخلوا ${x.ref.ar}`, `Укажите: ${lowerFirst(ruOf(x.ref))}`);
@@ -6062,7 +6062,7 @@ export function recordDutyExempt(st: State, a: Actor, shipId: string, basis: Dut
   const day = on ? new Date(on).toISOString() : t;
   const may = exemptLines(st, s, basis), codes = basis === "industry" || !lines?.length ? may : [...new Set(lines)];
   need(codes.length > 0 && codes.every((c) => may.includes(c)), "bad_lines", "Choose the file's goods lines it covers", "اختاروا بنود البضاعة في الملف التي يشملها", "Выберите товарные строки досье, на которые оно распространяется");
-  // foreign goods re-exported are exempt only if they come back within a year of it (Art. 105(2)); Kuwaiti goods any time
+  // foreign goods re-exported are exempt only if they come back within a year of it (Art. 105(2)); Russian goods any time
   const foreign = s.lines.some((l) => codes.includes(l.hs) && l.origin !== HOME.country);
   need(basis !== "returned" || !foreign || Date.parse(day) >= Date.parse(t) - 365 * DAY, "over_a_year", "Re-exported foreign goods are exempt only if they come back within a year of their export.",
     "لا تُعفى البضائع الأجنبية المعاد تصديرها إلا إذا عادت خلال سنة من تصديرها.", "Освобождение действует, только если товары ввозятся обратно в установленный срок после вывоза.");
@@ -6081,7 +6081,7 @@ export function recordDutyExempt(st: State, a: Actor, shipId: string, basis: Dut
       : b(`Reference ${theirs}${under.en}. It covers ${n} of the shipment's ${countOf("tariffLine", s.lines.length).en}, which the duty estimate leaves out: claim it on the declaration.`, `المرجع ${theirs}${under.ar}. ويشمل ${n} من بنود الشحنة الـ${s.lines.length}، ولا يحسب تقدير الرسوم عليها شيئاً: اطلبوه في البيان.`, `Номер ${theirs}${ruOf(under)}. Распространяется на ${n} из ${s.lines.length} позиций тарифа поставки, которые расчет пошлин не учитывает: заявите его в декларации.`),
     fileHref("broker", s.id), { mail: "update" });
 }
-/** PAI's industrial exemption for this shipment, under the importer's certificate: the lines it lists. */
+/** the VAT exemption for process equipment for this shipment, under the importer's certificate: the lines it lists. */
 export function recordIndustry(st: State, a: Actor, shipId: string, ref: string, on = "") {
   recordDutyExempt(st, a, shipId, "industry", ref, on);
 }
@@ -6116,7 +6116,7 @@ export function claimAccount(st: State, a: Actor, orgId: string, contactName: st
   if (!st.verifications.some((v) => v.org === orgId && v.state === "pending_review")) {
     // what its role asks it to give (parties.ts partyPapers), each to be uploaded on its papers and checked
     const papers = papersFor(o);
-    // vouched for only by a verified Kuwaiti company that sent it its link (a supplier abroad naming its bank vouches nothing)
+    // vouched for only by a verified Russian company that sent it its link (a supplier abroad naming its bank vouches nothing)
     const by = st.requests.filter((r) => r.to === orgId).map((r) => st.orgs[r.from]).find((x) => isHome(x?.country) && x.verified === "verified");
     st.verifications.unshift({ id: uid("KYB"), org: orgId, at: now(), state: "pending_review", evidence: [
       ...(papers.length ? papers : ["EXTRACT" as DocType]).map((t) => ({ label: DOC[t].name, ok: null, note: fabricating() ? b("Uploaded at sign-up; to be checked", "رُفع عند التسجيل؛ للتحقق", "Загружено при регистрации; подлежит проверке") : b("Not uploaded yet", "لم يُرفع بعد", "Еще не загружено") })),
@@ -6131,7 +6131,7 @@ export function claimAccount(st: State, a: Actor, orgId: string, contactName: st
 /** A company registering itself: a trading company (importer) or a customs brokerage, with its signatory and papers. */
 export type Registration = {
   kind: "trading" | "broker"; name: string; cr: string; city: string; email: string; licence: string;
-  /** a trading company's code in Kuwait Customs' system (MicroClear) */
+  /** a trading company's code in the customs system */
   customsCode?: string;
   person: { name: string; role: string; email: string };
 };
@@ -6392,7 +6392,7 @@ export type NewOrg = { kind: "carrier" | "bank"; name: { en: string; ar: string;
 /**
  * Sila adds a shipping line or agent to the directory files choose from: verified, since Sila adds it itself. The same
  * e-mail for the same kind is the same company. A bank that got in touch is added the same way, once Sila's team has
- * onboarded it (a licensed Kuwaiti bank by the name the Central Bank lists): its account opens with its first person
+ * onboarded it (a bank the Bank of Russia licenses): its account opens with its first person
  * (addPersonAt). Or it puts a body the tariff names for releases on Sila as an agency, answering for the tariff's
  * numbers for it and its departments (law.ts): one agency per body. Its head is added next (addPersonAt), and adds the
  * colleagues.
@@ -6651,7 +6651,7 @@ export function approveDeclaration(st: State, a: Actor, shipId: string) {
   // approved past what only flags (a difference a check found, a reading its sender hasn't confirmed, a document the
   // importer chose to add): the file records it, for customs to read beside the declaration
   goneAhead(st, s, a, "approve", open.filter((x) => !["not_arrived", "no_delivery_order"].includes(x.code)));
-  // Sila's last step on the file: the broker files it in MicroClear from the sheet, and the rest is that system's
+  // Sila's last step on the file: the broker files it in the customs system from the sheet, and the rest is that system's
   const broker = orgName(st, a.org);
   // what follows is recorded on the file as it happens, to the goods free to sell (ending.ts)
   tellDeclarant(st, s, a.org, msg("notice.approveDeclaration.1", { file: { code: s.id } }),
@@ -6661,15 +6661,15 @@ export function approveDeclaration(st: State, a: Actor, shipId: string) {
 }
 
 /**
- * The broker filed the approved declaration in MicroClear and records the number MicroClear gave it: the file is done
- * on Sila, with that reference. What customs decides on it (the duty, an inspection, the release) stays in MicroClear.
+ * The broker filed the approved declaration in the customs system and records the number the customs system gave it: the file is done
+ * on Sila, with that reference. What customs decides on it (the duty, an inspection, the release) stays in the customs system.
  */
 export function recordFiled(st: State, a: Actor, shipId: string, number: string, printout?: DocFile) {
   const s = ship(st, shipId);
   needNone(fileBlockers(st, s, a, number));
   const no = number.trim().toUpperCase();
   s.declaration = { ...s.declaration, state: "filed", tempNo: no, filedAt: now() };
-  // MicroClear's printout, when the broker took the number from it: kept on the file as the declaration
+  // the customs system's printout, when the broker took the number from it: kept on the file as the declaration
   if (printout) {
     const doc = readDocument(s, "DECL", a.org, a.person, now(), { source: "member" });
     applyEntered(doc, { number: no } as Entered);
@@ -6684,7 +6684,7 @@ export function recordFiled(st: State, a: Actor, shipId: string, number: string,
   const next = b(`Declaration ${no}. ${dutyOnFiling(st, s).en} ${agencyDecides(st, s).en}`.trim(), `البيان ${no}. ${dutyOnFiling(st, s).ar} ${agencyDecides(st, s).ar}`.trim(), `ДТ ${no}. ${ruOf(dutyOnFiling(st, s))} ${ruOf(agencyDecides(st, s))}`.trim());
   tellDeclarant(st, s, a.org, msg("notice.recordFiled.1", { broker: { text: broker }, file: { code: s.id } }), next, "update");
   if (atCustoms(s)) notify(st, "customs", CUSTOMS, msg("notice.recordFiled.2", { file: { code: s.id } }), msg("notice.recordFiled.3", { no: { code: `${no}` } }), `/customs/pack/?id=${s.id}`, { post: s.post });
-  // MicroClear routes the declaration to each agency its lines name, which decides on it (S14–S15): the agencies the
+  // the customs system routes the declaration to each agency its lines name, which decides on it (S14–S15): the agencies the
   // file reached hear its number, to find it there
   for (const o of s.customs.agencies ?? []) if (st.orgs[o]) notify(st, "agency", o, msg("notice.recordFiled.2", { file: { code: s.id } }), msg("notice.recordFiled.3", { no: { code: `${no}` } }), `/agency/file/?id=${s.id}`);
   audit(st, a, "broker", renderBi(msg("audit.recordFiled.1", { no: { code: `${no}` }, id: { code: `${s.id}` } })));
@@ -6694,7 +6694,7 @@ export function recordFiled(st: State, a: Actor, shipId: string, number: string,
  * Customs released the goods: the importer marks it, once its broker has approved the declaration (the owner, 1
  * November) and the goods have arrived (the owner, 6 November: customs releases goods that are here), confirming the
  * day and, where it has it, the customs system's reference (nothing waits on that number). The file stays on both
- * desks until then, and its story ends on it. The release is customs' decision, in MicroClear; Sila records who
+ * desks until then, and its story ends on it. The release is customs' decision, in the customs system; Sila records who
  * marked it and when.
  */
 export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: string; ref?: string } = {}) {
@@ -6716,9 +6716,9 @@ export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: str
 }
 
 /**
- * After the filing, what customs decided as MicroClear shows it, recorded on Sila by choice: the goods' physical
- * examination and its result, or their release with MicroClear's reference. An officer or the file's broker records
- * it, and the importer's side and customs read it on the file; the decision stays customs', in MicroClear (docs/adr/0028).
+ * After the filing, what customs decided as the customs system shows it, recorded on Sila by choice: the goods' physical
+ * examination and its result, or their release with the customs system's reference. An officer or the file's broker records
+ * it, and the importer's side and customs read it on the file; the decision stays customs', in the customs system (docs/adr/0028).
  */
 export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "examination" | "release" | "reexport" | "destroy", d: { result?: "matches" | "differs"; note?: string; ref?: string; on?: string }) {
   const s = ship(st, shipId);
@@ -6740,7 +6740,7 @@ export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "ex
     s.declaration.release = { ref: ref!, on, ...who };
     what = renderBi(msg("act.recordAfterFiling.2", { ref: { code: `${ref}` } }));
   } else {
-    // goods an agency refused: what the broker filed in MicroClear for them, the re-export or the destruction
+    // goods an agency refused: what the broker filed in the customs system for them, the re-export or the destruction
     need(Object.values(s.agencies ?? {}).some((x) => !!x.outcome && isRefusal(x.outcome.kind)) || Object.entries(s.after ?? {}).some(([k, x]) => (k.startsWith("decision:") || k.startsWith("hold:")) && x.kind === "refused"), "not_refused", "No agency refused these goods", "لم ترفض أي جهة هذه البضاعة", "Ни один орган не отказал в отношении этих товаров");
     need(/^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref ?? ""), "bad_number", "Give the reference the customs system shows", "أدخلوا المرجع كما يظهر في النظام الجمركي", "Укажите номер из таможенной системы");
     s.declaration.disposal = { how: kind, ref: ref!, on, ...who };
@@ -6819,7 +6819,7 @@ export function recordPackagePdf(st: State, _a: Actor | null, shipId: string, re
   return pdf.sha256;
 }
 
-/** A post's brief for a month, by its post and month: BRF-SHUWAIKH-2026-09. */
+/** A post's brief for a month, by its post and month: BRF-SPB-2026-09. */
 export const briefId = (post: string, month: string) => `BRF-${post.toUpperCase()}-${month}`;
 
 /**
@@ -6978,7 +6978,7 @@ export function viewPack(st: State, a: Actor, shipId: string) {
 }
 
 /**
- * The day's reminders, from Sila's daily round (run by the server once a day, Kuwait morning): whoever owes a document
+ * The day's reminders, from Sila's daily round (run by the server once a day, Moscow morning): whoever owes a document
  * on an open file that is overdue or due within two days hears of it, once a day per document: a supplier, forwarder
  * or agent by e-mail with its request link (the link lists them), anyone else in their workspace. The file records it.
  */
@@ -7267,7 +7267,7 @@ export function askDocuments(st: State, a: Actor, shipId: string, asks: { type: 
     const qid = uid("Q");
     s.customs.questions.push({ id: qid, by: a.person, ...(agency ? { org: agency.id } : {}), at: now(), text, type, ...(answerBy ? { answerBy } : {}), state: "open" });
     // the request is the importer's to answer, as it decides (the supplier's document, or another way: an inspection in
-    // Kuwait): its broker's own document stays the broker's; another party's (the supplier's, or one issued in the
+    // Russia): its broker's own document stays the broker's; another party's (the supplier's, or one issued in the
     // exporting country) waits with the importer to pass on
     const base = s.checklist.find((i) => i.type === type && !i.question);
     const issuer = base?.owner ?? (FROM_ABROAD.includes(type) ? s.exporter : undefined);
@@ -7284,7 +7284,7 @@ export function askDocuments(st: State, a: Actor, shipId: string, asks: { type: 
   });
   // one line per document (the notice and the e-mail end each with a full stop)
   const bare = (x: string) => x.trim().replace(/[.。]+$/, "");
-  // (each document by its name: its row's label adds who asked, which the notice says already; manual run E3, "Kuwait
+  // (each document by its name: its row's label adds who asked, which the notice says already; manual run E3, "Russia
   // General Administration of Customs asks for the sales contract, asked by customs")
   const named = (it: ChecklistItem): Bi => (s.checklist.some((i) => i.type === it.type && !i.question && !!i.doc) ? againName(it.type) : docOn(s, it.type));
   const line = (it: ChecklistItem): Bi => b(`${named(it).en}: ${bare(it.reason!.en)}`, `${named(it).ar}: ${bare(it.reason!.ar)}`, `${named(it).ru ?? named(it).en}: ${bare(it.reason!.ru ?? it.reason!.en)}`);
@@ -7342,7 +7342,7 @@ export function askOptional(st: State, a: Actor, shipId: string, ruleId: string)
   // (asked now: not due before, though the file's other documents may be late)
   owedFrom(it, now());
   s.checklist.push(it);
-  // (with several suppliers, each whose goods call for it sends its own, for its own goods: a KUCAS technical inspection
+  // (with several suppliers, each whose goods call for it sends its own, for its own goods: a the technical regulations technical inspection
   // report is issued for one shipment invoice, after an inspection at the exporter's; goodsSender)
   const each = [it, ...goodsSender(st, s, [it]).filter((x) => x !== it)];
   for (const x of each) owedFrom(x, now());
@@ -7469,7 +7469,7 @@ export function withdrawAsk(st: State, a: Actor, shipId: string, key: string) {
   s.checklist = s.checklist.filter((i) => i !== it);
   for (const r of st.requests) if (r.shipment === s.id && r.keys.includes(key)) { r.keys = r.keys.filter((k) => k !== key); if (!r.keys.length && r.state === "open" && r.to !== s.importer) r.state = "done"; }
   addEvent(s, now(), renderBi(msg("history.withdrawAsk.1", { actor: { org: a.org, role: true }, label: { text: it.label, noun: true } }), { st, s }), nameOf(st, a));
-  // the invoice's own reason may still call for it (Customs Instruction 43/2024: a certificate of origin where the
+  // the invoice's own reason may still call for it (ТК ЕАЭС ст. 108: a certificate of origin where the
   // invoice doesn't give each line's origin, a packing list where it doesn't give each line's packages and weights):
   // asked again for that reason, its sender told why, in place of hearing it is no longer asked
   const again = it.type === "COO" || it.type === "PL" ? applyInvoice(st, s).added.some((x) => x.type === it.type && x.owner === it.owner) : false;
@@ -7573,8 +7573,8 @@ export function recordOutcome(st: State, a: Actor, shipId: string, kind: Outcome
 }
 
 /**
- * A measure a body put in its own circular (KGAC's ban on poultry from countries with avian influenza, PAAF's on live
- * birds from an infected region, PAFN's precautionary measure sampling every consignment of a product, Resolution
+ * A measure a body put in its own circular (the FCS's ban on poultry from countries with avian influenza, Rosselkhoznadzor's on live
+ * birds from an infected region, Rospotrebnadzor's precautionary measure sampling every consignment of a product, Resolution
  * 6/2023 Art. 57–58), which Sila's reviewer records with the circular's reference and date: a measure on each code from
  * each country it names, so every open file with those goods from there shows it, with the reference, to its parties,
  * to customs and to the body. A measure comes onto Sila only from the body's circular, never from one person's say:
@@ -7587,7 +7587,7 @@ export function publishBan(st: State, a: Actor, c: { body: string; ref: string; 
   need(c.ref.trim(), "no_reference", "Give the circular's number", "أدخلوا رقم التعميم", "Укажите номер акта");
   need(c.product.en.trim() && c.hazard.en.trim(), "no_text", "Say what the ban covers and why, as the circular does", "اذكروا ما يشمله الحظر وسببه كما في التعميم", "Укажите, на что распространяется запрет и почему, как в акте");
   const hs = [...new Set(c.hs.map((x) => x.replace(/\D/g, "")))];
-  need(hs.length && hs.every((x) => [2, 4, 6, 8, 10, 12].includes(x.length) && (!tariffReady() || linesUnder(x, 1).length > 0)), "hs_not_in_tariff", "Give the codes the circular covers, each one that Kuwait's tariff has lines under", "أدخلوا الرموز التي يشملها التعميم، وكل منها تندرج تحته بنود في التعرفة الكويتية", "Укажите коды, на которые распространяется акт, — каждый с позициями в ТН ВЭД ЕАЭС");
+  need(hs.length && hs.every((x) => [2, 4, 6, 8, 10, 12].includes(x.length) && (!tariffReady() || linesUnder(x, 1).length > 0)), "hs_not_in_tariff", "Give the codes the circular covers, each one that the ТН ВЭД has lines under", "أدخلوا الرموز التي يشملها التعميم، وكل منها تندرج تحته بنود في تعرفة الاتحاد", "Укажите коды, на которые распространяется акт, — каждый с позициями в ТН ВЭД ЕАЭС");
   const countries = [...new Set(c.countries)];
   need(countries.every((x) => !!COUNTRY[x]), "no_country", "A country the circular names isn't one Sila knows", "دولة ذكرها التعميم ليست من الدول المعروفة", "Страна, указанная в акте, неизвестна Sila");
   const change = c.change ? st.regChanges?.find((x) => x.id === c.change) : undefined;
@@ -7616,7 +7616,7 @@ export function publishBan(st: State, a: Actor, c: { body: string; ref: string; 
 }
 
 /** What a circular's measures are, by the trade's name: a ban on the goods' import, or (sampling every consignment) a
- * precautionary measure (PAFN Resolution 6/2023 Art. 57–58). */
+ * precautionary measure (ТР ТС 021/2011). */
 const measureKind = (ms: Pick<Measure, "action">[]): Bi => ms.some((m) => m.action === "ban") ? b("Import ban", "حظر الاستيراد", "Запрет ввоза") : b("Precautionary measure", "الإجراء الاحترازي", "Мера предосторожности");
 
 /**
@@ -7876,7 +7876,7 @@ export function diligenced(st: State, _a: Actor | null, org: string, r: Diligenc
 /**
  * Before Sila's reviewer decided every application, the checks refused some companies by themselves: each goes back to
  * the reviewer, once, as an application with the checks' results on it (a supplier's refusal lifts from its files; a
- * Kuwaiti company's registration opens again with the papers it gave).
+ * Russian company's registration opens again with the papers it gave).
  */
 function reopenAutoRefusals(st: State, o: Org) {
   // a changed bank account, a new signer or a registry record changed, held and alerted before: Sila watches none now
@@ -8148,7 +8148,7 @@ function kybRound(st: State) {
 
 /**
  * Sila's reviewer decides an application. `activity`, verifying a foreign supplier: what its registry says it does, make
- * goods or trade them (a duty-free GCC or Arab origin needs a producer that makes them).
+ * goods or trade them (a duty-free EAEU origin needs a producer that makes them).
  */
 export function decideVerification(st: State, a: Actor, id: string, approve: boolean, note = "", activity?: "maker" | "trader") {
   need(isSila(st, a), "not_sila", "Only Sila's staff decide a verification", "لا يبتّ في التوثيق إلا موظفو صلة", "Решение по проверке принимают только сотрудники Sila");
@@ -8156,7 +8156,7 @@ export function decideVerification(st: State, a: Actor, id: string, approve: boo
   need(v, "no_verification", "There is no such verification", "لا يوجد هذا التوثيق", "Такой проверки нет");
   need(v.state === "pending_review", "already_decided", "The verification is already decided", "بُتّ في التوثيق بالفعل", "По проверке уже принято решение");
   need(approve || note.trim(), "no_reason", "Say why: the company reads it", "اذكروا السبب: تقرؤه الشركة", "Укажите причину: компания ее увидит");
-  // only a complete application, each paper checked with its issuer by the reviewer (Sila can't ask MOCI, KGAC, the
+  // only a complete application, each paper checked with its issuer by the reviewer (Sila can't ask the Ministry of Industry and Trade, the FCS, the
   // Chamber or a bank's regulator itself)
   need(!approve || applicationComplete(st, v), "incomplete", "The application isn't complete: not every paper is uploaded", "الطلب غير مكتمل: لم تُرفع كل الأوراق", "Заявка неполная: загружены не все документы");
   const unchecked = approve ? handChecks(st, v).filter((c) => !c.done) : [];
@@ -8235,7 +8235,7 @@ function settled(st: State, v: Verification, approve: boolean, note: string) {
     appointmentAsked(st, m.importer, o.id, st.shipments.filter((s) => s.importer === m.importer && s.awaitingBroker === o.id && !s.broker && !s.cancelled));
   for (const s of st.shipments) if (partiesOf(s).includes(v.org)) { recheck(st, s); if (approve && o?.kind === "bank") applyCredit(st, s); }
   if (approve) eblIssuable(st, v.org);
-  if (o) notify(st, wsOf(st, v.org), v.org, approve ? b("Your company is verified", "وُثّقت شركتكم", "Ваша компания проверена") : b("Verification not approved", "لم يُعتمد التوثيق", "Проверка не одобрена"), approve ? (o.profile === "exporter" ? b("Every Kuwaiti buyer now sees your documents as verified", "يرى كل المشترين في الكويت مستنداتكم موثّقة", "Теперь все российские покупатели видят ваши документы как проверенные") : o.profile === "importer" ? b("Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم، ويمكنكم فتح الشحنات وتفويض مخلّصكم الجمركي.", "Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.") : b("Your documents and files now show your company as verified.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم.", "Теперь ваши документы и досье показывают вашу компанию как проверенную.")) : b(note || "See the reviewer's note", note || "راجعوا ملاحظة المراجِع", note || "См. примечание проверяющего"), wsOf(st, v.org) === "broker" ? "/broker/team/" : o?.profile === "importer" ? "/trade/" : "/trade/settings/", { mail: "verification" });
+  if (o) notify(st, wsOf(st, v.org), v.org, approve ? b("Your company is verified", "وُثّقت شركتكم", "Ваша компания проверена") : b("Verification not approved", "لم يُعتمد التوثيق", "Проверка не одобрена"), approve ? (o.profile === "exporter" ? b("Every Russian buyer now sees your documents as verified", "يرى كل المشترين في روسيا مستنداتكم موثّقة", "Теперь все российские покупатели видят ваши документы как проверенные") : o.profile === "importer" ? b("Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم، ويمكنكم فتح الشحنات وتفويض مخلّصكم الجمركي.", "Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.") : b("Your documents and files now show your company as verified.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم.", "Теперь ваши документы и досье показывают вашу компанию как проверенную.")) : b(note || "See the reviewer's note", note || "راجعوا ملاحظة المراجِع", note || "См. примечание проверяющего"), wsOf(st, v.org) === "broker" ? "/broker/team/" : o?.profile === "importer" ? "/trade/" : "/trade/settings/", { mail: "verification" });
 }
 
 /**

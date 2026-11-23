@@ -11,7 +11,7 @@ const C = require("./cast.cjs");
 stage("repeat", async (k) => {
   const { ok, ctx, day, until, signHere, main, go, shot, seen, mail } = k;
   const F = flows(k);
-  const f = { ...C.RICE, vessel: "GULF CRESCENT", voyage: "212W", container: "WCFU7720415", seal: "IN8821177", bl: "WCFF2610214", booking: "WCFF-BK-0214", marks: "AL-SANABEL / KWI / SF2" };
+  const f = { ...C.RICE, vessel: "GULF CRESCENT", voyage: "212W", container: "WCFU7720415", seal: "IN8821177", bl: "WCFF2610214", booking: "WCFF-BK-0214", marks: "AL-SANABEL / SVO / SF2" };
   const col = await k.as(C.SANABEL.colleague.email, /\/trade\//);
   const imp = await k.as(C.SANABEL.personEmail, /\/trade\//);
 
@@ -65,7 +65,7 @@ stage("repeat", async (k) => {
     } else ok(false, `no draft for the supplier to approve: ${await seen(sp, 30)}`);
     await go(fw, `/request/bl/?t=${fwTok}`);
     await fw.locator("label").filter({ hasText: "eBL to order" }).click();
-    // the agent at Shuwaikh, the one it named on the first file: from the list where Sila's directory has it, else by
+    // the agent at Saint Petersburg, the one it named on the first file: from the list where Sila's directory has it, else by
     // its name and e-mail again (the same company: each is on Sila once)
     if (await fw.locator("#bl-agent").count() && !(await fw.locator("#bl-agent").inputValue())) {
       const v = await fw.locator("#bl-agent option").filter({ hasText: /Gulf Bridge/ }).first().getAttribute("value").catch(() => null);
@@ -105,7 +105,7 @@ stage("repeat", async (k) => {
   const askAmend = dlg?.getByRole("button", { name: "Ask for an amendment" });
   if (askAmend && await askAmend.count()) {
     await askAmend.click(); await imp.waitForTimeout(300);
-    await dlg.locator("textarea").last().fill("Notify party: our broker, Ras Salmiya Customs Clearance, please.");
+    await dlg.locator("textarea").last().fill("Notify party: our broker, Ras Mytishchi Customs Clearance, please.");
     await dlg.getByRole("button", { name: "Send to the issuer" }).click(); await imp.waitForTimeout(1200);
     const am = await until(col, (st) => !!F.fileOf(st, id)?.bl?.amend);
     ok(!!F.fileOf(am, id)?.bl?.amend, "Al-Sanabel, holding the eBL, asks the forwarder for an amendment: its broker as notify party");

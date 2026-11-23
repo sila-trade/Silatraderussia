@@ -41,7 +41,7 @@ import { storageFull } from "../ops/storage";
 import { declarationOf } from "@core/engine";
 
 import { ruOf } from "../../../web/src/lib/i18n";
-// The product's API: the viewer's state, every change as a command, live notice of changes, uploads, and Kuwait's
+// The product's API: the viewer's state, every change as a command, live notice of changes, uploads, and Russia's
 // tariff for look-ups.
 
 const MAX_UPLOAD = 25 * 1024 * 1024;
@@ -537,7 +537,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     return servePdf(reply, sha, `${id}.pdf`);
   });
 
-  // the filing package the broker attaches in MicroClear, as one PDF made by Sila (server/src/pdf/filing.ts): for the
+  // the filing package the broker attaches in the customs system, as one PDF made by Sila (server/src/pdf/filing.ts): for the
   // file's broker, built from the documents as the broker holds them, kept for the file's current check report
   route("GET", "/api/files/:id/package", async (req, reply) => {
     const w = await who(pool, config, req);
@@ -578,7 +578,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
 
   // ---------------------------------------------------------------- reference data
 
-  // Kuwait's tariff is public data: anyone may look a line up, as often as a person typing would
+  // the ТН ВЭД is public data: anyone may look a line up, as often as a person typing would
   const looked = async (req: FastifyRequest) => { if (!(await hit(pool, LIMITS.tariff(lookerOf(await sessionOf(pool, req), req.ip))))) throw new HttpError(429, "too_many_attempts"); };
 
   route("GET", "/api/ref/tariff/:code", async (req) => {

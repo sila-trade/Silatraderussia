@@ -20,7 +20,7 @@ stage("exceptions", async (k) => {
   const raw = await k.as(C.RAWABI.personEmail, /\/trade\//);
   const san = await k.as(C.SANABEL.personEmail, /\/trade\//);
   const brk = await k.as(C.BROKER.personEmail, /\/broker\//);
-  const officer = await k.as(C.CUSTOMS.shuwaikhOfficer.email, /\/customs\//);
+  const officer = await k.as(C.CUSTOMS.spbOfficer.email, /\/customs\//);
   const adm = k.admin;
 
   // ---------------------------------------------------------------- an order, its line, a library document, then cancelled
@@ -30,7 +30,7 @@ stage("exceptions", async (k) => {
   ok(!!id && !!o.supTok, `${C.RAWABI.colleague.name} opens ${id} for ${f.goods} from Izmir, the supplier on a link`);
   const sp = await k.page("ege"); sp.link = o.supTok;
   // the supplier is asked for its proforma first (TRADE-FLOWS S3): the goods, the price, the terms and its bank, as it prints them
-  const pf = { ...f, importer: C.RAWABI, incoterm: "CFR Shuwaikh", currency: "USD", pol: "Izmir (Alsancak)", pod: "Shuwaikh Port", lines: [{ desc: "Cotton upholstery fabric, 280 cm, 420 g/m²", hs: "520932000000", qty: 6000, unit: "m", price: 4.9, origin: "TR" }],
+  const pf = { ...f, importer: C.RAWABI, incoterm: "CFR Saint Petersburg", currency: "USD", pol: "Izmir (Alsancak)", pod: "Saint Petersburg", lines: [{ desc: "Cotton upholstery fabric, 280 cm, 420 g/m²", hs: "520932000000", qty: 6000, unit: "m", price: 4.9, origin: "TR" }],
     supplier: { ...f.supplier, contact: "Selin Aydın", role: "Export manager", color: "#5c3a1e", addr: ["Kemalpaşa OSB, 35730 Izmir, Türkiye"], reg: "Izmir TSO 211884",
       bank: { name: "Türkiye İş Bankası, Izmir Alsancak branch", bic: "ISBKTRIS", account: "TR29 0006 4000 0011 2345 6789 01" } } };
   const file = await k.pdf("fabric-proforma.pdf", { ...C.invoice(pf, { number: "EGE-PI-2026-0388", date: day(-6), payment: "30% advance, 70% against copy B/L" }), title: "Proforma invoice" });
@@ -104,7 +104,7 @@ stage("exceptions", async (k) => {
       await row.getByRole("button", { name: /Confirm|Verify/ }).first().click(); await adm.waitForTimeout(300);
       await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
       const lst = await until(brk, (st) => Object.values(st.people).some((p) => p.name.en === C.BROKER.clerk.name && p.licence && !p.checking));
-      ok(Object.values(lst.people).some((p) => p.name.en === C.BROKER.clerk.name && p.licence && !p.checking), "Sila confirms the licence against KGAC's register, signed: the clerk can now approve declarations");
+      ok(Object.values(lst.people).some((p) => p.name.en === C.BROKER.clerk.name && p.licence && !p.checking), "Sila confirms the licence against the FCS's register, signed: the clerk can now approve declarations");
     } else ok(false, `Sila has no licence to check: ${await seen(adm, 30)}`);
   } else ok(false, `no licensed switch for the clerk: ${await seen(brk, 30)}`);
   await shot(brk, "broker-team");
@@ -114,10 +114,10 @@ stage("exceptions", async (k) => {
   const renew = san.locator("li").filter({ hasText: "Import licence" }).getByRole("button", { name: /Upload renewed/ });
   if (await renew.count()) {
     await renew.first().click(); await san.waitForTimeout(400);
-    const spec = C.kuwaitPaper(C.SANABEL, { title: "Import licence (renewed)", titleAr: "رخصة استيراد (مجددة)", number: "IL-2027-310455", date: day(0), validUntil: day(365), issuer: "Ministry of Commerce and Industry", issuerAr: "وزارة التجارة والصناعة", text: "Renewal of import licence IL-2026-310455 for one year.", textAr: "تجديد رخصة الاستيراد لمدة سنة." });
+    const spec = C.russiaPaper(C.SANABEL, { title: "Import licence (renewed)", titleAr: "رخصة استيراد (مجددة)", number: "IL-2027-310455", date: day(0), validUntil: day(365), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerAr: "وزارة التجارة والصناعة", text: "Renewal of import licence IL-2026-310455 for one year.", textAr: "تجديد رخصة الاستيراد لمدة سنة." });
     await san.locator("input[type=file]").first().setInputFiles(await k.pdf("sanabel-il-2027.pdf", spec)); await san.waitForTimeout(1500);
     await san.fill("#e-number", "IL-2027-310455");
-    if (await san.locator("#e-issuingBody").count()) await san.fill("#e-issuingBody", "Ministry of Commerce and Industry");
+    if (await san.locator("#e-issuingBody").count()) await san.fill("#e-issuingBody", "Ministry of Industry and Trade of the Russian Federation");
     if (await san.locator("#e-validUntil").count()) await san.fill("#e-validUntil", day(365));
     await san.getByRole("button", { name: /Sign and replace|Sign and add/ }).click(); await san.waitForTimeout(400);
     await signHere(san, k.PW);
@@ -159,7 +159,7 @@ stage("exceptions", async (k) => {
   const bad = await k.page("bad-registrant");
   await go(bad, "/register/", 800);
   await bad.getByRole("button", { name: /Trading company/ }).click();
-  for (const [sel, v] of [["#r-name", "Gulf Star General Trading"], ["#r-cr", "CR 600112"], ["#r-city", "Fahaheel"], ["#r-email", "info@gulfstartrading.example"], ["#r-licence", "IL-2026-999001"], ["#r-customsCode", "160011"], ["#r-person", "Mubarak Al-Enezi"], ["#r-role", "Partner"], ["#r-personEmail", "mubarak@gulfstartrading.example"], ["#r-pw", k.PW], ["#r-pw2", k.PW]]) if (await bad.locator(sel).count()) await bad.fill(sel, v);
+  for (const [sel, v] of [["#r-name", "Gulf Star General Trading"], ["#r-cr", "CR 600112"], ["#r-city", "Kolpino"], ["#r-email", "info@gulfstartrading.example"], ["#r-licence", "IL-2026-999001"], ["#r-customsCode", "160011"], ["#r-person", "Mubarak Al-Enezi"], ["#r-role", "Partner"], ["#r-personEmail", "mubarak@gulfstartrading.example"], ["#r-pw", k.PW], ["#r-pw2", k.PW]]) if (await bad.locator(sel).count()) await bad.fill(sel, v);
   await bad.getByRole("button", { name: /Register and start/ }).click(); await bad.waitForTimeout(1500);
   const conf = await mail("mubarak@gulfstartrading.example", /confirm/i);
   if (conf?.link) {
@@ -171,20 +171,20 @@ stage("exceptions", async (k) => {
     if (await up.count()) {
       await up.click(); await bad.waitForTimeout(400);
       // the certificate it uploads names another company: what Sila's reviewer catches
-      const spec = C.kuwaitPaper({ ...C.SANABEL, name: "Gulf Star Contracting Co.", nameAr: "شركة نجمة الخليج للمقاولات", cr: "CR 600113", person: "Mubarak Al-Enezi", role: "Partner", city: "Fahaheel" }, { title: "Commercial registration certificate", titleAr: "شهادة قيد في السجل التجاري", number: "CR 600113", date: day(-400), validUntil: day(300), issuer: "Ministry of Commerce and Industry", issuerAr: "وزارة التجارة والصناعة", text: "Gulf Star Contracting Co. is entered in the commercial register under number CR 600113, for contracting.", textAr: "مقاولات." });
+      const spec = C.russiaPaper({ ...C.SANABEL, name: "Gulf Star Contracting Co.", nameAr: "شركة نجمة الخليج للمقاولات", cr: "CR 600113", person: "Mubarak Al-Enezi", role: "Partner", city: "Kolpino" }, { title: "Commercial registration certificate", titleAr: "شهادة قيد في السجل التجاري", number: "CR 600113", date: day(-400), validUntil: day(300), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerAr: "وزارة التجارة والصناعة", text: "Gulf Star Contracting Co. is entered in the commercial register under number CR 600113, for contracting.", textAr: "مقاولات." });
       await bad.locator("input[type=file]").first().setInputFiles(await k.pdf("gulfstar-cr.pdf", spec)); await bad.waitForTimeout(1500);
       await bad.fill("#e-number", "CR 600112"); if (await bad.locator("#e-validUntil").count()) await bad.fill("#e-validUntil", day(300));
       await bad.getByRole("button", { name: /^Sign and add$|^Sign and replace$/ }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW);
     }
     // its other papers, so the application is complete and comes to Sila's reviewer
-    const gs = { ...C.SANABEL, name: "Gulf Star General Trading", nameAr: "نجمة الخليج للتجارة العامة", cr: "CR 600112", person: "Mubarak Al-Enezi", role: "Partner", city: "Fahaheel" };
+    const gs = { ...C.SANABEL, name: "Gulf Star General Trading", nameAr: "نجمة الخليج للتجارة العامة", cr: "CR 600112", person: "Mubarak Al-Enezi", role: "Partner", city: "Kolpino" };
     for (let i = 0; i < 4; i++) {
       await go(bad, "/trade/", 1200);
       const more = bad.locator("main li").getByRole("button", { name: /^Add$/ });
       if (!(await more.count())) break;
       const title = (await more.first().locator("xpath=ancestor::li[1]").innerText()).split("\n")[0];
       await more.first().click(); await bad.waitForTimeout(400);
-      await bad.locator("input[type=file]").first().setInputFiles(await k.pdf(`gulfstar-paper-${i}.pdf`, C.kuwaitPaper(gs, { title, titleAr: title, number: `GS-${i}-600112`, date: day(-200), validUntil: day(300), issuer: "Kuwait Chamber of Commerce and Industry", issuerAr: "غرفة تجارة وصناعة الكويت", text: `${title} of Gulf Star General Trading.` }))); await bad.waitForTimeout(1500);
+      await bad.locator("input[type=file]").first().setInputFiles(await k.pdf(`gulfstar-paper-${i}.pdf`, C.russiaPaper(gs, { title, titleAr: title, number: `GS-${i}-600112`, date: day(-200), validUntil: day(300), issuer: "Chamber of Commerce and Industry of the Russian Federation", issuerAr: "غرفة تجارة وصناعة روسيا", text: `${title} of Gulf Star General Trading.` }))); await bad.waitForTimeout(1500);
       await bad.fill("#e-number", i === 0 && /licence/i.test(title) ? "IL-2026-999001" : `GS-${i}-600112`);
       if (await bad.locator("#e-validUntil").count()) await bad.fill("#e-validUntil", day(300));
       await bad.getByRole("button", { name: /^Sign and add$|^Sign and replace$/ }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW); await bad.waitForTimeout(1000);
@@ -225,7 +225,7 @@ stage("exceptions", async (k) => {
   const rawRow = adm.locator("tr, li").filter({ hasText: C.RAWABI.name }).filter({ has: adm.getByRole("button", { name: "Edit" }) }).first();
   if (await rawRow.count()) {
     await rawRow.getByRole("button", { name: "Edit" }).click(); await adm.waitForTimeout(300);
-    if (await adm.locator("#o-street").count()) await adm.fill("#o-street", "Al-Rai, Block 2, Street 21, Building 9");
+    if (await adm.locator("#o-street").count()) await adm.fill("#o-street", "Kotlyakovo, Block 2, Street 21, Building 9");
     if (await adm.locator("#o-post").count()) await adm.fill("#o-post", "13001");
     await adm.getByRole("dialog").getByRole("button", { name: "Save" }).click(); await adm.waitForTimeout(1200);
     const ed = await until(adm, (st) => Object.values(st.orgs).find((o2) => o2.name.en === C.RAWABI.name)?.address?.postCode === "13001");
@@ -239,7 +239,7 @@ stage("exceptions", async (k) => {
   await adm.selectOption("#ru-layer", "mode").catch(() => {});
   if (await adm.locator("#ru-mode").count()) await adm.selectOption("#ru-mode", "sea");
   await adm.fill("#ru-note", "Marine cargo insurance for CIF and CIP imports, naming the importer as beneficiary");
-  await adm.fill("#ru-source", "KGAC circular 19/2026 on insurance documents (to be confirmed with the post heads)");
+  await adm.fill("#ru-source", "FCS circular 19/2026 on insurance documents (to be confirmed with the post heads)");
   await adm.getByRole("button", { name: "Add the rule" }).click(); await adm.waitForTimeout(1500);
   const rules = await until(adm, (st) => st.rules.some((r) => /naming the importer as beneficiary/.test(r.note?.en ?? "")));
   const added = rules.rules.find((r) => /naming the importer as beneficiary/.test(r.note?.en ?? ""));
@@ -250,10 +250,10 @@ stage("exceptions", async (k) => {
     const offr = await until(adm, (st) => st.rules.some((r) => r.id === added.id && !r.active));
     ok(offr.rules.some((r) => r.id === added.id && !r.active), "and turns it off until the circular is confirmed");
   }
-  // the government sources the rules cite, read from their publishers; then PAFN puts up a new edition of its procedures
+  // the government sources the rules cite, read from their publishers; then Rospotrebnadzor puts up a new edition of its procedures
   // manual with a guide to importing dairy products, the watcher finds it on its next read, and Sila's reviewer says,
   // signed, what it means for the rules
-  const pafnNext = path.join(DIR, "sources", "pafn-procedures.html");
+  const pafnNext = path.join(DIR, "sources", "rsn-procedures.html");
   fs.rmSync(pafnNext, { force: true });
   const readNow = async () => {
     await go(adm, "/admin/rules/", 1500);
@@ -266,9 +266,9 @@ stage("exceptions", async (k) => {
   await shot(adm, "sila-regulation-sources");
   const pafnRow = adm.locator("li").filter({ hasText: "Procedures manual: what imported food needs" }).first();
   ok(/Read every week/.test(await main(adm)) && /changed/.test(first) && !/Couldn't be read/.test(await pafnRow.innerText()),
-    `Sila reads the government sources the rules cite, from their publishers: ${first}${/couldn't be read/.test(first) ? " (customs.gov.kw refuses this network)" : ""}`);
+    `Sila reads the government sources the rules cite, from their publishers: ${first}${/couldn't be read/.test(first) ? " (customs.gov.ru refuses this network)" : ""}`);
   // (the publisher's page as served now; a network that can't reach it leaves nothing to add a guide to)
-  const live = await fetch("http://127.0.0.1:8097/pafn-procedures").then((r) => r.text()).catch(() => "");
+  const live = await fetch("http://127.0.0.1:8097/rsn-procedures").then((r) => r.text()).catch(() => "");
   const at = live.indexOf("</tr>", live.lastIndexOf("Bytes "));
   if (at > 0) {
     const guide = "اشتراطات استيراد الألبان ومنتجاتها";
@@ -282,16 +282,16 @@ stage("exceptions", async (k) => {
                     <td>05/10/2026</td>
                 </tr>${live.slice(at + 5)}`);
     const next = await readNow();
-    const found = await until(adm, (st) => (st.regChanges ?? []).some((c) => c.source === "pafn-procedures" && c.state === "open"), 20000);
-    const change = (found.regChanges ?? []).find((c) => c.source === "pafn-procedures" && c.state === "open");
-    ok(/^\d+ changed/.test(next) && change?.added.some((l) => l.includes(guide)), `PAFN publishes a guide to importing dairy products; the watcher's next read finds it and puts it to Sila's reviewer (${next}; ${change ? `+${change.added.length} −${change.removed.length} lines` : "no change"})`);
+    const found = await until(adm, (st) => (st.regChanges ?? []).some((c) => c.source === "rsn-procedures" && c.state === "open"), 20000);
+    const change = (found.regChanges ?? []).find((c) => c.source === "rsn-procedures" && c.state === "open");
+    ok(/^\d+ changed/.test(next) && change?.added.some((l) => l.includes(guide)), `Rospotrebnadzor publishes a guide to importing dairy products; the watcher's next read finds it and puts it to Sila's reviewer (${next}; ${change ? `+${change.added.length} −${change.removed.length} lines` : "no change"})`);
     await go(adm, "/admin/rules/", 1500);
     const card = adm.locator("li").filter({ hasText: "Procedures manual: what imported food needs" }).filter({ has: adm.getByRole("button", { name: "No change to the rules" }) }).first();
     if (await card.count()) {
       await card.getByText(/lines? changed/).click(); await adm.waitForTimeout(300);
       await shot(adm, "sila-regulation-change");
       await card.getByRole("button", { name: "No change to the rules" }).click(); await adm.waitForTimeout(300);
-      await adm.fill("#reg-note", "PAFN's new guide to importing dairy products asks for the health certificate, the halal certificate and the certificate of origin: what G-FOOD and G-HALAL already ask of dairy. Nothing to change.");
+      await adm.fill("#reg-note", "Rospotrebnadzor's new guide to importing dairy products asks for the health certificate, the halal certificate and the certificate of origin: what G-FOOD and G-HALAL already ask of dairy. Nothing to change.");
       await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
       const dec = await until(adm, (st) => (st.regChanges ?? []).some((c) => c.id === change?.id && c.state !== "open"), 20000);
       const d = (dec.regChanges ?? []).find((c) => c.id === change?.id);
@@ -299,10 +299,10 @@ stage("exceptions", async (k) => {
       ok(d?.state === "no_change" && !!d.decided?.by && /Reviewed/.test(await main(adm)), `Sila's reviewer reads the new guide against the rules that cite it and decides, signed: no change to G-FOOD and G-HALAL (${d?.state ?? "open"})`);
       await shot(adm, "sila-regulation-reviewed");
     } else ok(false, `the change isn't put to the reviewer: ${await seen(adm, 30)}`);
-  } else ok(false, `PAFN's procedures page has no guides to add one after${live ? "" : " (pafn.gov.kw can't be reached from this network)"}`);
+  } else ok(false, `Rospotrebnadzor's procedures page has no guides to add one after${live ? "" : " (rsn.gov.ru can't be reached from this network)"}`);
 
   // ---------------------------------------------------------------- notifications read; customs looks a document up; anyone verifies one
-  for (const [p, who] of [[raw, C.RAWABI.person], [brk, C.BROKER.person], [officer, C.CUSTOMS.shuwaikhOfficer.name]]) {
+  for (const [p, who] of [[raw, C.RAWABI.person], [brk, C.BROKER.person], [officer, C.CUSTOMS.spbOfficer.name]]) {
     await go(p, p.url().replace(/^https?:\/\/[^/]+/, ""), 1500);
     const bell = p.getByRole("button", { name: "Notifications" }).first();
     if (!(await bell.count())) { ok(false, `${who} has no notifications bell: ${await seen(p, 10)}`); continue; }

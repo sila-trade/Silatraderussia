@@ -100,7 +100,7 @@ export function saidTwiceOnPage(items: { where: string; heading?: string; lines:
   })).filter((y) => y.w.length >= 3);
   // (a party's own words, quoted, are one thing: quoted twice on a page they are said twice, whatever each sentence
   // says around them; the seller's link page quoted the importer's reason to cancel in its lead and in the card under
-  // it, "Gulf Bank asks on behalf of …: "…"" over "Bayan Foods Trading asked on 17 Nov 2026: "…"", manual run E5, F41)
+  // it, "the bank asks on behalf of …: "…"" over "Bayan Foods Trading asked on 17 Nov 2026: "…"", manual run E5, F41)
   const quotedBoth = (x: string[][], y: string[][]) => x.some((a) => y.some((b) => sameQuote(a, b)));
   for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++)
     // (rows of one list each say their own facts the same way, "Asked by customs · From you": never one thing twice)
@@ -188,7 +188,7 @@ export function dayRepeated(item: { heading?: string; lines: string[] }): string
   }
   return undefined;
 }
-/** A text with its companies' names kept whole: the stop in "Kuwait Shipping Agencies Co." ends no sentence. */
+/** A text with its companies' names kept whole: the stop in "Russia Shipping Agencies Co." ends no sentence. */
 function shielded(text: string, names: string[], things: string[] = []): { text: string; names: string[]; things: string[] } {
   let t = text;
   // (only a name the text holds is swapped, in the same order: a split on one it doesn't hold changes nothing)
@@ -315,7 +315,7 @@ export const eblCalledBill = (text: string): boolean => {
   return (/\beBL\b/.test(text) || /\belectronic bill\b/i.test(t)) && /\bbill of lading\b/i.test(t);
 };
 
-// (the verb and its own day: "Arrives: Shuwaikh Port · 10 Nov 2026", "ships around 8 Nov"; never past another verb to
+// (the verb and its own day: "Arrives: the Big Port of Saint Petersburg · 10 Nov 2026", "ships around 8 Nov"; never past another verb to
 // its day, as "Left 1 Oct · arrives 31 Oct"; the patterns made once, not for every text)
 const EN_DATE = "(\\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?(?: (\\d{4}))?";
 const EN_SPAN = "(?:(?!\\b(?:arrives|ships|sails|departs|leaves port|arrived|shipped|sailed|departed|left)\\b)[^.;\\n]){0,40}?";

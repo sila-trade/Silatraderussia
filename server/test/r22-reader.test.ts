@@ -22,13 +22,13 @@ describe("an insurance certificate as insurers print it (R22a)", () => {
       ...row(132, [[40, "Certificate no."], [200, "Date"], [300, "Assured"], [430, "Sum insured"]]),
       ...row(143, [[40, "PICC-GZ-MC-26-77215"], [200, "2026-11-05"], [300, "Foshan Coolair Appliances"], [430, "USD 92,400.00"]]),
       ...row(170, [[40, "Cover"], [200, "Voyage"], [330, "Conveyance"], [430, "Claims payable"]]),
-      ...row(181, [[40, "Institute Cargo Clauses (A)"], [200, "Nansha, Guangzhou,"], [330, "Sea"], [430, "In Kuwait, in USD"]]),
-      ...row(192, [[200, "China to Big Port of Saint Petersburg,"]]), ...row(203, [[200, "Kuwait"]]),
+      ...row(181, [[40, "Institute Cargo Clauses (A)"], [200, "Nansha, Guangzhou,"], [330, "Sea"], [430, "In Russia, in USD"]]),
+      ...row(192, [[200, "China to Big Port of Saint Petersburg,"]]), ...row(203, [[200, "Russia"]]),
     ]);
     const { reading: r } = await readWithRules("INSCERT", bytes);
     expect(val(r, "issuingBody")).toBe("PICC Property and Casualty, Guangdong Branch");
     expect(val(r, "pol")).toBe("Nansha, Guangzhou, China");
-    expect(val(r, "pod")).toBe("Big Port of Saint Petersburg, Kuwait");
+    expect(val(r, "pod")).toBe("Big Port of Saint Petersburg, Russia");
   });
 });
 

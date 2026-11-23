@@ -28,7 +28,7 @@ describe("removing a company, by the rules", () => {
 
   it("is Sila's, for a trader, brokerage, line or bank, with a reason", () => {
     expect(() => COMMANDS.removeOrg(st, imp, "ningbo", "a test")).toThrow(/Sila removes companies/);
-    for (const x of ["fts", "pafn", "sila"]) expect(() => COMMANDS.removeOrg(st, sila, x, "a test")).toThrow(/Sila removes companies/);
+    for (const x of ["fts", "rsn", "sila"]) expect(() => COMMANDS.removeOrg(st, sila, x, "a test")).toThrow(/Sila removes companies/);
     expect(() => COMMANDS.removeOrg(st, sila, "ningbo", "  ")).toThrow(/Say why/);
   });
 
@@ -69,11 +69,11 @@ describe("removing someone Sila added at a public body", () => {
   beforeEach(() => { resetEnv(); st = seed(AT); });
 
   it("is Sila's, at customs, an agency, a line or a bank; never a trader's people or Sila's own", () => {
-    expect(() => COMMANDS.removePersonAt(st, imp, "pafn", "p-ahmad")).toThrow(/Sila removes people/);
+    expect(() => COMMANDS.removePersonAt(st, imp, "rsn", "p-ahmad")).toThrow(/Sila removes people/);
     for (const [org, person] of [["gulf", "p-yousef"], ["sila", "p-omar"], ["fts", "p-ahmad"]]) expect(() => COMMANDS.removePersonAt(st, sila, org, person)).toThrow(/Sila removes people/);
-    COMMANDS.removePersonAt(st, sila, "pafn", "p-ahmad");
+    COMMANDS.removePersonAt(st, sila, "rsn", "p-ahmad");
     expect(st.people["p-ahmad"].left).toBeTruthy();
-    expect(() => COMMANDS.removePersonAt(st, sila, "pafn", "p-ahmad")).toThrow(/Sila removes people/);
+    expect(() => COMMANDS.removePersonAt(st, sila, "rsn", "p-ahmad")).toThrow(/Sila removes people/);
     COMMANDS.removePersonAt(st, sila, "fts", "p-enezi");
     expect(st.people["p-enezi"].left).toBeTruthy();
   });
@@ -125,7 +125,7 @@ describe("removing a company, on the server", () => {
 
     // the same address registers a new company
     const again = await new Browser().call("POST", "/api/auth/register", {
-      kind: "trading", company: { name: "Gorizont Trade", cr: "CR-REMOVED-1", city: "Block 3, Street 12, Al-Rai", email: YOUSEF, licence: "IL-9", customsCode: "100009" },
+      kind: "trading", company: { name: "Gorizont Trade", cr: "CR-REMOVED-1", city: "Block 3, Street 12, Kotlyakovo", email: YOUSEF, licence: "IL-9", customsCode: "100009" },
       person: { name: "Dmitry Volkov", role: "", email: YOUSEF }, password: "a-long-new-password-1" });
     expect(again.statusCode, again.body).toBe(201);
     const made = (await pool.query<{ org: string }>("select p.org from people p join users u on u.id = p.user_id where lower(u.email) = $1", [YOUSEF])).rows;
@@ -135,12 +135,12 @@ describe("removing a company, on the server", () => {
 
   it("someone Sila removes at a public body loses their sign-in", async () => {
     const ahmad = new Browser();
-    expect((await ahmad.login("a.alrifai@pafn.gov.kw")).ok).toBe(true);
+    expect((await ahmad.login("p.kuznetsov@rsn.example")).ok).toBe(true);
     const admin = new Browser();
     await admin.login("a.grigorieva@sila.ru");
-    expect((await admin.cmd("removePersonAt", ["pafn", "p-ahmad"])).statusCode).toBe(200);
+    expect((await admin.cmd("removePersonAt", ["rsn", "p-ahmad"])).statusCode).toBe(200);
     expect((await ahmad.call("GET", "/api/state")).statusCode).toBe(401);
-    expect((await pool.query("select 1 from users where lower(email) = 'a.alrifai@pafn.gov.kw'")).rowCount).toBe(0);
-    expect((await ahmad.login("a.alrifai@pafn.gov.kw")).ok).toBe(false);
+    expect((await pool.query("select 1 from users where lower(email) = 'p.kuznetsov@rsn.example'")).rowCount).toBe(0);
+    expect((await ahmad.login("p.kuznetsov@rsn.example")).ok).toBe(false);
   });
 });

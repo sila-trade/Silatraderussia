@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { Entered } from "@core/actions";
 import { DOC, entryKind, issuesOriginals } from "@core/catalog";
 import { docFields, readsOf, shownRows, stillNeeded, STATES_AMOUNT, valueAt, type FieldCtx, type Row } from "@core/doc-fields";
 import { entryMissing, entryProblem } from "@core/entry-rules";
 import type { DocType, Payment, Shipment } from "@core/types";
 import { SCALARS, scalarsOf } from "../src/reader/fields";
+import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // What each document states is one table (web/src/lib/sila/doc-fields.ts): the form draws its rows, signing marks and
 // refuses by them, the reader reads exactly them. Before 18 November six lists kept by hand held it: a bill of
@@ -13,6 +14,9 @@ import { SCALARS, scalarsOf } from "../src/reader/fields";
 // marked as needed and never refused. These hold every type and every row to the one table, whatever a document says.
 
 const TYPES = Object.keys(DOC) as DocType[];
+
+// (the whole tariff: which lines are medicines is the Ministry of Health's list, on the lines)
+beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 const tx = (en: string) => en;
 const PAYMENTS: (Payment | undefined)[] = [undefined, "advance", "open", "lc", "cad", "ncv"];
 
@@ -29,7 +33,7 @@ function filled(r: Row, c: FieldCtx): unknown {
     case "check": return true;
     case "list": return ["X-1"];
     case "calls": return [{ type: "INV" }];
-    case "choice": case "country": return r.options?.(c)[0]?.value ?? "KW";
+    case "choice": case "country": return r.options?.(c)[0]?.value ?? "RU";
     // (as its form shows one where it has a form of its own: a SWIFT code, container numbers)
     default: return r.placeholder ?? "X-1";
   }
@@ -72,7 +76,8 @@ describe("each document type's one table", () => {
     for (const t of TYPES) for (const r of docFields(t)) {
       if (r.confirmed || r.kept || !r.show) { expect(r.confirmed || r.kept || shows({ type: t, value: {} }, r), `${t}.${r.key}`).toBeTruthy(); continue; }
       // (one shown only so: shown for some file, payment and fields of its own)
-      const files = (["sea", "air", "land"] as const).flatMap((mode) => PAYMENTS.map((payment) => ({ mode, payment, bulk: true, incoterm: "DAP Moscow", checklist: [{ type: "INV", rule: "G-RELREQ" }] } as unknown as Shipment)));
+      // (a file of medicines: the invoice names their maker, 61-FZ; 3004 10 000 1 is on the Ministry of Health's list)
+      const files = (["sea", "air", "land"] as const).flatMap((mode) => PAYMENTS.map((payment) => ({ mode, payment, bulk: true, incoterm: "DAP Moscow", checklist: [], lines: [{ hs: "3004100001" }] } as unknown as Shipment)));
       const values: Entered[] = [{}, complete(t), { ...complete(t), basis: "lab" } as Entered, { ...complete(t), amendment: "1" }];
       const st = { orgs: {}, docs: {} };
       const shown = files.some((s) => values.some((value) => shows({ type: t, value, s, st, payment: s.payment }, r)));

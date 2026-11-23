@@ -5,7 +5,7 @@ import { onList } from "./lists";
  * What brings a requirement in. Read on the file's goods lines in ТН ВЭД ЕАЭС (the bodies whose lists name a line's
  * goods, its code, its prohibition and conformity marks) and on what the file itself says (the goods' origin, the mode,
  * the importer's history). Line conditions joined by `all` hold on one and the same line: "agency 2 and a fish code" is
- * a fish line PAFN releases, not a file with some food and some fish.
+ * a fish line Rospotrebnadzor releases, not a file with some food and some fish.
  */
 export type Trigger =
   | { always: true }
@@ -26,7 +26,7 @@ export type Trigger =
   | { preference: true }
   /** the goods' country of origin is one of these (ISO 3166 codes): a ban or a measure on named countries */
   | { country: string[] }
-  /** the instrument is in force, on the day the goods arrive (today while that isn't known), from this Kuwait day (YYYY-MM-DD) */
+  /** the instrument is in force, on the day the goods arrive (today while that isn't known), from this Moscow day (YYYY-MM-DD) */
   | { from: string }
   | { mode: Mode[] }
   /** the importer brings the product in for the first time */
@@ -37,7 +37,7 @@ export type Trigger =
 
 /** A goods line as a trigger reads it (tariff.ts TnvedLine has these). */
 export type TariffLine = { code: string; agencies: number[]; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">> };
-/** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Kuwait day the goods
+/** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Moscow day the goods
  * arrive, or today's. */
 export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mode; firstImport?: boolean; on?: string };
 

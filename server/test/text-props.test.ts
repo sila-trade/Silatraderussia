@@ -31,7 +31,7 @@ describe("nothing said twice", () => {
     for (const [k, t] of Object.entries(MAIL)) for (const x of [t.ask, t.seat?.ask]) if (x) expect(sentencesOf(x.ar).length, k).toBe(sentencesOf(x.en).length);
   });
   it("an e-mail's request leaves out what the event's line says in other words, and keeps what it adds", () => {
-    const m = workflowMail({ kind: "paid", subject: { en: "Salmiya paid against your proforma invoice", ar: "دفع المستورد" },
+    const m = workflowMail({ kind: "paid", subject: { en: "Mytishchi paid against your proforma invoice", ar: "دفع المستورد" },
       body: { en: "Its transfer confirmation is on the file. Confirm in Sila once the money has reached your account.", ar: "تأكيد التحويل في الملف. أكّدوا في صلة بعد أن يصل المبلغ إلى حسابكم." },
       url: "https://sila.example/r", to: { en: "Ningbo Kaida", ar: "Ningbo Kaida" }, link: true }, "en");
     expect(m.text).not.toMatch(/Confirm in Sila once the money reaches your account/);
@@ -75,10 +75,10 @@ describe("a day in its tense, each verb with its own day", () => {
 });
 
 describe("a company's name kept whole", () => {
-  it("reads 'Kuwait Shipping Agencies Co.' as one name, never as the end of a sentence", () => {
-    const names = ["Kuwait Shipping Agencies Co."];
-    expect(repeatedSentence("اعتذر وكيل الشحن لشركة الطيران Kuwait Shipping Agencies Co. عن إذن التسليم · SF-26-0417. لا يمثّل الناقل. اطلبوه من وكيل الشحن لشركة الطيران الذي يمثّل الناقل.", names)).toBeUndefined();
-    expect(repeatedSentence("Kuwait Shipping Agencies Co. declined the delivery order. Kuwait Shipping Agencies Co. declined the delivery order for you.", names)).toBeDefined();
+  it("reads 'Baltic Shipping Agencies Co.' as one name, never as the end of a sentence", () => {
+    const names = ["Baltic Shipping Agencies Co."];
+    expect(repeatedSentence("اعتذر وكيل الشحن لشركة الطيران Baltic Shipping Agencies Co. عن إذن التسليم · SF-26-0417. لا يمثّل الناقل. اطلبوه من وكيل الشحن لشركة الطيران الذي يمثّل الناقل.", names)).toBeUndefined();
+    expect(repeatedSentence("Baltic Shipping Agencies Co. declined the delivery order. Baltic Shipping Agencies Co. declined the delivery order for you.", names)).toBeDefined();
   });
 });
 
@@ -119,8 +119,8 @@ describe("a page says each thing once, measured alike in both languages", () => 
     const lead = "The invoice is made out to Al Rawdah Foods Co., not the applicant Gulf Horizon Trading Co. W.L.L. Correct the documents, and they go to Qibla Bank as corrected.";
     const card = "Correct the document and they go to Qibla Bank as corrected. Or present them as they are: Qibla Bank decides whether to take them up.\nThe invoice is made out to Al Rawdah Foods Co., not the applicant Gulf Horizon Trading Co. W.L.L.";
     expect(leftToSay(lead, card, names)).toBe("");
-    // (a name inside a sentence still ends none: "Kuwait Shipping Agencies Co. issues it" is one sentence)
-    expect(leftToSay("Kuwait Shipping Agencies Co. issues the delivery order once the bill is surrendered.", "It is collected at Shuwaikh.", ["Kuwait Shipping Agencies Co."])).toBe("Kuwait Shipping Agencies Co. issues the delivery order once the bill is surrendered.");
+    // (a name inside a sentence still ends none: "Baltic Shipping Agencies Co. issues it" is one sentence)
+    expect(leftToSay("Baltic Shipping Agencies Co. issues the delivery order once the bill is surrendered.", "It is collected at Saint Petersburg.", ["Baltic Shipping Agencies Co."])).toBe("Baltic Shipping Agencies Co. issues the delivery order once the bill is surrendered.");
   });
   it("a document's name is a word of its own, never the start of a longer one (run 355, D469)", () => {
     // (the importer's step in Arabic: "رفض Severny Kapital Bank المستندات" over "يعيد المستندات", two things; the document named
@@ -135,7 +135,7 @@ describe("a page says each thing once, measured alike in both languages", () => 
     expect(leftToSay("The bank holds the Document.", "The bank holds the Document's copy.", [], ["Document"])).toBe("");
   });
   it("a party's own words, quoted, are one unit: gone whole where said below, kept whole where only part is (manual run E5, F32, F41)", () => {
-    const names = ["Bayan Foods Trading", "Gulf Bank", "PT Sinar Kertas Nusantara"];
+    const names = ["Bayan Foods Trading", "Baltic Trade Bank", "PT Sinar Kertas Nusantara"];
     // (the bank's lead over the amendment asked, the request on the credit's row below it: the quotation goes whole,
     // never its first sentence alone with a stray quotation mark left)
     const lead = "\"Extend the latest shipment date to 10 November. The vessel JAVA MERIDIAN 051W sails on 7 November.\" Send the amended credit with its amendment number, or decline the request with your reason.";
@@ -147,8 +147,8 @@ describe("a page says each thing once, measured alike in both languages", () => 
     const ar = "«مدّدوا آخر موعد للشحن إلى 10 نوفمبر. تبحر السفينة جاوة ميريديان في 7 نوفمبر». أرسلوا الاعتماد المعدّل برقم التعديل، أو اعتذروا عن الطلب مع ذكر السبب.";
     expect(leftToSay(ar, "مدّدوا آخر موعد للشحن إلى 10 نوفمبر. تبحر السفينة جاوة ميريديان في 7 نوفمبر.", names)).toBe("أرسلوا الاعتماد المعدّل برقم التعديل، أو اعتذروا عن الطلب مع ذكر السبب.");
     // (the seller's link page on the credit's cancellation: the importer's reason quoted in the lead and in the card)
-    const why = "Gulf Bank asks on behalf of Bayan Foods Trading: \"Our customer cancelled the order this paper was for.\" If you agree, the credit ends.";
-    const card = "Bayan Foods Trading asked on 17 Nov 2026: \"Our customer cancelled the order this paper was for.\" Gulf Bank sent it to you on 17 Nov 2026.";
+    const why = "Baltic Trade Bank asks on behalf of Bayan Foods Trading: \"Our customer cancelled the order this paper was for.\" If you agree, the credit ends.";
+    const card = "Bayan Foods Trading asked on 17 Nov 2026: \"Our customer cancelled the order this paper was for.\" Baltic Trade Bank sent it to you on 17 Nov 2026.";
     expect(leftToSay(why, card, names)).toBe("If you agree, the credit ends.");
     expect(saidTwiceOnPage([{ where: "the lead", lines: [why] }, { where: "the card", lines: [card] }], names)).toBeDefined();
     // (another reason quoted is another thing; a short value quoted is no one's words)

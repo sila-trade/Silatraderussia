@@ -20,7 +20,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("the goods' name is read whole on the file's own page (owner, 13 November, Q5)", () => {
   it("lists keep the short name; the file's title has it whole", () => {
-    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["9405110011"], share: true, broker: "mirqab", payment: "open", billKind: "swb" } as never) as string;
     const s = file(id);
     expect(s.goods.ru).toMatch(/…$/);
@@ -66,18 +66,18 @@ describe("goods consigned to the collecting bank after the documents went back u
     // only the seller instructs, and names the party
     expect(() => COMMANDS.instructBankOnGoods(st, imp, FILE, "keep")).toThrow(/Only the seller instructs/);
     expect(() => COMMANDS.instructBankOnGoods(st, seller, FILE, "release", " ")).toThrow(/Name the party/);
-    COMMANDS.instructBankOnGoods(st, seller, FILE, "release", "Al Rawdah Foods, Kuwait");
-    expect(planOf("siam")?.body).toMatch(/You instructed the bank on .+ to release the goods consigned to it to Al Rawdah Foods, Kuwait\. It records the release here\.$/);
+    COMMANDS.instructBankOnGoods(st, seller, FILE, "release", "Al Rawdah Foods, Russia");
+    expect(planOf("siam")?.body).toMatch(/You instructed the bank on .+ to release the goods consigned to it to Al Rawdah Foods, Russia\. It records the release here\.$/);
     expect(planOf("siam")?.secondary).toMatchObject({ kind: "goodsInstruction", label: "Change your instruction" });
     // the bank's lead follows the instruction
-    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Release the goods to Al Rawdah Foods, Kuwait" });
-    expect(planOf("qibla")?.body).toMatch(/^Siam Tyre Industry instructed you on .+ to release them to Al Rawdah Foods, Kuwait\. Record it with your reference\.$/);
+    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Release the goods to Al Rawdah Foods, Russia" });
+    expect(planOf("qibla")?.body).toMatch(/^Siam Tyre Industry instructed you on .+ to release them to Al Rawdah Foods, Russia\. Record it with your reference\.$/);
     const w = goodsAtBankWords(st, file(FILE), "qibla", { can: true })!;
-    expect(w.body?.en).toMatch(/^Siam Tyre Industry instructed you on .+ to release the goods to Al Rawdah Foods, Kuwait\. You endorse the bill of lading to it, and record it under your reference\.$/);
-    expect(w.instructedTo).toBe("Al Rawdah Foods, Kuwait");
+    expect(w.body?.en).toMatch(/^Siam Tyre Industry instructed you on .+ to release the goods to Al Rawdah Foods, Russia\. You endorse the bill of lading to it, and record it under your reference\.$/);
+    expect(w.instructedTo).toBe("Al Rawdah Foods, Russia");
     // the bank releases them there; the hold ends
-    COMMANDS.releaseGoods(st, bank, FILE, "QB-REL-9", "Al Rawdah Foods, Kuwait");
-    expect(file(FILE).bankHold?.released).toMatchObject({ ref: "QB-REL-9", to: "Al Rawdah Foods, Kuwait" });
+    COMMANDS.releaseGoods(st, bank, FILE, "QB-REL-9", "Al Rawdah Foods, Russia");
+    expect(file(FILE).bankHold?.released).toMatchObject({ ref: "QB-REL-9", to: "Al Rawdah Foods, Russia" });
     expect(closeOf(st, file(FILE), imp).goods).toBeUndefined();
     expect(() => COMMANDS.instructBankOnGoods(st, seller, FILE, "keep")).toThrow(/Only the seller instructs/);
   });
@@ -88,7 +88,7 @@ describe("a document the importer asked for goes on like its others, where custo
     const { releasePlan, seesDoc } = await import("@core/view");
     const { shareTargets } = await import("@core/policy");
     const imp = { org: "gulf", person: "p-fatima" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", autoRelease: true } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
@@ -120,11 +120,11 @@ describe("samples of no commercial value: the EAEU's tariff sets them no exempti
     setRates({ USD: 0.307, SAR: 0.0818 }, { date: "2026-09-30", source: "Bank of Russia" });
     const W = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
     const samples = (value: number) => {
-      const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Kuwait Airport",
+      const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Sheremetyevo Airport",
         codes: ["9405420039"], share: true, broker: "mirqab", payment: "ncv" } as never) as string;
       const s0 = file(id);
       if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
-      FORM.submitDocument(st, actor(item(id, "INV").owner), id, item(id, "INV").key, pdf(`inv-${value}`), "link", undefined, { number: `PI-${value}`, date: "2026-09-29", currency: "USD", incoterm: "CPT Kuwait Airport",
+      FORM.submitDocument(st, actor(item(id, "INV").owner), id, item(id, "INV").key, pdf(`inv-${value}`), "link", undefined, { number: `PI-${value}`, date: "2026-09-29", currency: "USD", incoterm: "CPT Sheremetyevo Airport",
         lines: [{ desc: { en: "LED panel lights, samples", ar: "ألواح إنارة LED، عينات" }, hs: "9405420039", qty: 4, unit: "pce", unitPrice: value / 4, value, netKg: 8, grossKg: 10, packages: 1, origin: "CN" }] } as never);
       return id;
     };

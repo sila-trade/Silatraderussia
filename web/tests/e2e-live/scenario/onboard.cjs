@@ -52,16 +52,16 @@ function onboard(k) {
     await go(p, `${base}/`, 1500);
     ok(await p.getByRole("heading", { name: "Finish registering" }).count() > 0, `${co.name}: the workspace asks for its papers before anything else`);
     const PAPERS = {
-      "Commercial registration": () => C.kuwaitPaper(co, { title: "Commercial registration certificate", titleAr: "شهادة قيد في السجل التجاري", number: co.cr, date: day(-900), validUntil: day(560), issuer: "Ministry of Commerce and Industry", issuerAr: "وزارة التجارة والصناعة",
-        text: `${co.name} is entered in the commercial register under number ${co.cr}, at ${co.city}, Kuwait.`, textAr: `قيدت ${co.nameAr} في السجل التجاري برقم ${co.cr}.` }),
-      "Import licence": () => C.kuwaitPaper(co, { title: "Import licence", titleAr: "رخصة استيراد", number: co.licence, date: day(-120), validUntil: day(245), issuer: "Ministry of Commerce and Industry", issuerAr: "وزارة التجارة والصناعة",
-        text: `${co.name} is licensed to import goods into the State of Kuwait in its own name for one year.`, textAr: "مرخص للشركة باستيراد البضائع إلى دولة الكويت باسمها لمدة سنة." }),
-      "Signature authentication (KCCI)": () => C.kuwaitPaper(co, { title: "Authentication of authorised signatories", titleAr: "اعتماد المفوضين بالتوقيع", number: `KCCI-SIG-${co.cr.replace(/\D/g, "")}`, date: day(-60), validUntil: day(305), issuer: "Kuwait Chamber of Commerce and Industry", issuerAr: "غرفة تجارة وصناعة الكويت",
+      "Commercial registration": () => C.russiaPaper(co, { title: "Commercial registration certificate", titleAr: "شهادة قيد في السجل التجاري", number: co.cr, date: day(-900), validUntil: day(560), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerAr: "وزارة التجارة والصناعة",
+        text: `${co.name} is entered in the commercial register under number ${co.cr}, at ${co.city}, Russia.`, textAr: `قيدت ${co.nameAr} في السجل التجاري برقم ${co.cr}.` }),
+      "Import licence": () => C.russiaPaper(co, { title: "Import licence", titleAr: "رخصة استيراد", number: co.licence, date: day(-120), validUntil: day(245), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerAr: "وزارة التجارة والصناعة",
+        text: `${co.name} is licensed to import goods into the State of Russia in its own name for one year.`, textAr: "مرخص للشركة باستيراد البضائع إلى دولة روسيا باسمها لمدة سنة." }),
+      "Signature authentication (CCI of Russia)": () => C.russiaPaper(co, { title: "Authentication of authorised signatories", titleAr: "اعتماد المفوضين بالتوقيع", number: `TPP-SIG-${co.cr.replace(/\D/g, "")}`, date: day(-60), validUntil: day(305), issuer: "Chamber of Commerce and Industry of the Russian Federation", issuerAr: "غرفة تجارة وصناعة روسيا",
         text: `The Chamber authenticates the signature of ${co.person}, ${co.role}, as authorised to sign for ${co.name}.`, textAr: `تعتمد الغرفة توقيع ${co.person} مفوضاً بالتوقيع عن الشركة.` }),
-      "Chamber membership (KCCI)": () => C.kuwaitPaper(co, { title: "Chamber membership certificate", titleAr: "شهادة عضوية", number: `KCCI-M-${co.cr.replace(/\D/g, "")}`, date: day(-200), validUntil: day(165), issuer: "Kuwait Chamber of Commerce and Industry", issuerAr: "غرفة تجارة وصناعة الكويت",
-        text: `${co.name} is a member in good standing of the Kuwait Chamber of Commerce and Industry.`, textAr: "الشركة عضو في غرفة تجارة وصناعة الكويت." }),
-      "Customs broker licence": () => C.kuwaitPaper(co, { title: "Customs clearance licence", titleAr: "رخصة تخليص جمركي", number: co.licence, date: day(-150), validUntil: day(215), issuer: "General Administration of Customs", issuerAr: "الإدارة العامة للجمارك",
-        text: `${co.name} is licensed to clear goods through Kuwait's customs posts for others, its licensed broker ${co.person}.`, textAr: "مرخّص للمكتب بتخليص البضائع للغير في المنافذ الجمركية الكويتية." }),
+      "Chamber membership (CCI of Russia)": () => C.russiaPaper(co, { title: "Chamber membership certificate", titleAr: "شهادة عضوية", number: `TPP-M-${co.cr.replace(/\D/g, "")}`, date: day(-200), validUntil: day(165), issuer: "Chamber of Commerce and Industry of the Russian Federation", issuerAr: "غرفة تجارة وصناعة روسيا",
+        text: `${co.name} is a member in good standing of the Chamber of Commerce and Industry of the Russian Federation.`, textAr: "الشركة عضو في غرفة تجارة وصناعة روسيا." }),
+      "Customs broker licence": () => C.russiaPaper(co, { title: "Customs clearance licence", titleAr: "رخصة تخليص جمركي", number: co.licence, date: day(-150), validUntil: day(215), issuer: "General Administration of Customs", issuerAr: "الإدارة العامة للجمارك",
+        text: `${co.name} is licensed to clear goods through Russia's customs posts for others, its licensed broker ${co.person}.`, textAr: "مرخّص للمكتب بتخليص البضائع للغير في المنافذ الجمركية الروسية." }),
     };
     let n = 0;
     for (let i = 0; i < 8; i++) {

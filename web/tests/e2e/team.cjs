@@ -19,15 +19,15 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   ok(await p.getByRole("button", { name: "Add a person" }).isVisible(), "admin sees Add a person");
   // add a member: no switches
   await p.getByRole("button", { name: "Add a person" }).click();
-  await p.fill("#tm-name", "Sara Al-Qattan"); await p.fill("#tm-email", "sara@almirqab.com.kw");
+  await p.fill("#tm-name", "Sara Al-Qattan"); await p.fill("#tm-email", "sara@almirqab.ru");
   ok(!(await p.locator("#tm-admin").isChecked()) && !(await p.locator("#tm-licensed").isChecked()), "no switches on by default");
   await p.getByRole("button", { name: "Send the invitation" }).click(); await p.waitForTimeout(400);
-  ok(await p.getByText("Invitation sent to sara@almirqab.com.kw.").isVisible(), "invitation confirmed");
+  ok(await p.getByText("Invitation sent to sara@almirqab.ru.").isVisible(), "invitation confirmed");
   const sara = p.locator("li", { hasText: "Sara Al-Qattan" });
   ok(await sara.getByText("Invited").isVisible() && await sara.getByText("Member", { exact: true }).isVisible(), "Sara shows as an invited member");
   // add a licensed broker: licence needed, then being checked
   await p.getByRole("button", { name: "Add a person" }).click();
-  await p.fill("#tm-name", "Faisal Al-Saleh"); await p.fill("#tm-email", "faisal@almirqab.com.kw");
+  await p.fill("#tm-name", "Faisal Al-Saleh"); await p.fill("#tm-email", "faisal@almirqab.ru");
   await p.locator("#tm-licensed").check();
   ok(await p.getByRole("button", { name: "Send the invitation" }).isDisabled(), "licence number required for a licensed broker");
   await p.fill("#tm-licence", "CB-2231-07"); await p.getByRole("button", { name: "Send the invitation" }).click(); await p.waitForTimeout(400);
@@ -53,12 +53,12 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   ok(await p.getByRole("button", { name: /Sara Al-Qattan/ }).isVisible() && !(await p.getByRole("button", { name: /Ravi Menon/ }).count()), "account menu lists the team from Sila (Sara in, Ravi out)");
   await p.getByRole("button", { name: /Sara Al-Qattan/ }).click(); await p.waitForTimeout(900);
   s = await st();
-  const sid = Object.keys(s.people).find((k) => s.people[k].email === "sara@almirqab.com.kw");
+  const sid = Object.keys(s.people).find((k) => s.people[k].email === "sara@almirqab.ru");
   ok(!s.people[sid].invited, "Sara signed in: no longer invited");
   await p.goto(base + "/broker/team/"); await p.waitForTimeout(800);
   ok(!(await p.getByRole("button", { name: "Add a person" }).count()) && await p.getByText("An admin adds and removes people.").first().isVisible(), "a member can't manage the team");
   // a licensed broker still being checked can't approve
-  const fid = Object.keys(s.people).find((k) => s.people[k].email === "faisal@almirqab.com.kw");
+  const fid = Object.keys(s.people).find((k) => s.people[k].email === "faisal@almirqab.ru");
   await as("broker", "mirqab", fid, "/broker/declaration/?id=SF-26-0398");
   ok(!(await p.getByRole("button", { name: /Approve/ }).count()), "a licence still being checked can't approve");
   // Sila admin confirms Faisal's licence
@@ -78,30 +78,30 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   await p.getByRole("button", { name: "Add a person" }).click();
   ok(await p.locator("#tm-admin").isVisible() && !(await p.locator("#tm-licensed").count()), "trading company: an Admin switch, no licence");
   await p.screenshot({ path: "team/2-trade-team.png", fullPage: true });
-  // customs: Shuwaikh head sees only Shuwaikh officers; adds one, removes one
-  await as("customs", "kgac", "p-fahad", "/customs/officers/");
+  // customs: Saint Petersburg head sees only Saint Petersburg officers; adds one, removes one
+  await as("customs", "fts", "p-fahad", "/customs/officers/");
   const names = await p.locator("main ul").first().locator("li").allInnerTexts();
-  ok(names.some((t) => t.includes("Abdullah Al-Enezi")) && !names.some((t) => /Noura|Mishari|Hessa|Bandar/.test(t)), `Shuwaikh head sees only the post's officers (${names.length})`);
+  ok(names.some((t) => t.includes("Abdullah Al-Enezi")) && !names.some((t) => /Noura|Mishari|Hessa|Bandar/.test(t)), `Saint Petersburg head sees only the post's officers (${names.length})`);
   await p.getByRole("button", { name: "Add an officer" }).click();
-  await p.fill("#tm-name", "Dana Al-Rifai"); await p.fill("#tm-email", "d.alrifai@customs.gov.kw");
+  await p.fill("#tm-name", "Dana Al-Rifai"); await p.fill("#tm-email", "d.alrifai@customs.gov.ru");
   await p.getByRole("button", { name: "Send the invitation" }).click(); await p.waitForTimeout(400);
   s = await st();
-  const dana = Object.values(s.people).find((x) => x.email === "d.alrifai@customs.gov.kw");
-  ok(dana && dana.post === "shuwaikh" && !dana.admin, "new officer works at Shuwaikh");
+  const dana = Object.values(s.people).find((x) => x.email === "d.alrifai@customs.gov.ru");
+  ok(dana && dana.post === "spb" && !dana.admin, "new officer works at Saint Petersburg");
   await p.locator("li", { hasText: "Abdullah Al-Enezi" }).getByRole("button", { name: "Remove" }).click(); await p.getByRole("dialog").getByRole("button", { name: "Remove" }).click(); await p.waitForTimeout(300);
   ok(!(await p.locator("main ul").first().locator("li", { hasText: "Abdullah Al-Enezi" }).count()), "head removes an officer's access");
   await p.getByRole("tab", { name: /Access log/ }).click(); await p.waitForTimeout(300);
   ok(await p.getByText("Removed Abdullah Al-Enezi's access").isVisible(), "the access log shows it");
   await p.getByRole("tab", { name: /Officers/ }).click(); await p.waitForTimeout(300);
   await p.screenshot({ path: "team/3-customs-officers.png", fullPage: true });
-  await as("customs", "kgac", "p-shuaiba", "/customs/officers/");
-  const shuaibaOfficers = await p.locator("main li", { hasText: "Dana Al-Rifai" }).count();
+  await as("customs", "fts", "p-novorossiysk", "/customs/officers/");
+  const novorossiyskOfficers = await p.locator("main li", { hasText: "Dana Al-Rifai" }).count();
   await p.getByRole("tab", { name: /Access log/ }).click(); await p.waitForTimeout(300);
-  ok(!shuaibaOfficers && !(await p.getByText("Abdullah Al-Enezi").count()), "Shuaiba head sees neither Shuwaikh's officers nor its access log");
+  ok(!novorossiyskOfficers && !(await p.getByText("Abdullah Al-Enezi").count()), "Novorossiysk head sees neither Saint Petersburg's officers nor its access log");
   // phone, Arabic: no sideways overflow
   const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); const q = await ph.newPage(); q.on("pageerror", (e) => errors.push(e.message));
   await q.goto(base + "/login/");
-  for (const [lang, ws, org, person, url] of [["en", "broker", "mirqab", "p-khalid", "/broker/team/"], ["ar", "broker", "mirqab", "p-khalid", "/broker/team/"], ["ar", "trade", "gulf", "p-fatima", "/trade/settings/"], ["en", "customs", "kgac", "p-fahad", "/customs/officers/"]]) {
+  for (const [lang, ws, org, person, url] of [["en", "broker", "mirqab", "p-khalid", "/broker/team/"], ["ar", "broker", "mirqab", "p-khalid", "/broker/team/"], ["ar", "trade", "gulf", "p-fatima", "/trade/settings/"], ["en", "customs", "fts", "p-fahad", "/customs/officers/"]]) {
     await q.evaluate(([lang, ws, org, person]) => { localStorage.setItem("lang", lang); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws, org, person, exp: Date.now() + 36e5 })); }, [lang, ws, org, person]);
     await q.goto(base + url); await q.reload(); await q.waitForTimeout(900);
     const add = q.getByRole("button", { name: /Add a person|أضف شخصاً|Add an officer/ }); if (await add.count()) await add.click();

@@ -8,7 +8,7 @@ import { A4, BAD, type Bytes, day, documentsPdf, type Fonts, fontsOf, M, MUTED, 
 import { finish, type Seal } from "./seal";
 
 // The filing package as one PDF, made by Sila on the server (ADR 0020): what the broker attaches to the declaration
-// in MicroClear. The check report (the file, its cross-checks, the attached documents with their fingerprints), the
+// in the customs system. The check report (the file, its cross-checks, the attached documents with their fingerprints), the
 // declaration's values in the order they are keyed, then each document as its sender uploaded it. Made from the
 // documents as the broker holds them, for the file's current check report; kept with its fingerprint.
 
@@ -65,7 +65,7 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
   w.rule(8);
   w.text(`Each document is signed by the company that sent it and follows here as it was uploaded; any of them can be verified at ${publicUrl}/verify/ by its number or its file. The cross-checks compare the documents with each other; they do not certify compliance.`, { size: 7.5, color: MUTED });
 
-  // 2. the declaration's values, in the order they are keyed into MicroClear
+  // 2. the declaration's values, in the order they are keyed into the customs system
   const v = writer(pdf, f);
   v.text("Declaration values", { size: 15, font: f.b, gap: 2 });
   v.text("Grouped as on the customs declaration, each from the checked document named beside it.", { size: 9, color: MUTED, gap: 6 });

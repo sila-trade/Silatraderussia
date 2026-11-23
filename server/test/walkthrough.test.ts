@@ -15,7 +15,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, bahar = { org: "bahar", person: "p-ali" };
-const BANK = { name: "Severny Kapital Bank K.S.C.", email: "tf@qibla.example", country: "KW" };
+const BANK = { name: "Severny Kapital Bank", email: "tf@qibla.example", country: "RU" };
 // milled rice from India, paid by a letter of credit: the food authority's and the agriculture authority's approvals
 const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB India", codes: ["1006302100"], payment: "lc" as const };
 // live sheep from Australia, which need Rosselkhoznadzor's import permit before they ship

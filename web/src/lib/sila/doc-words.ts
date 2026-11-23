@@ -139,7 +139,7 @@ export function versionChanges(was: Doc, now: Doc, mode?: Mode): Bi | undefined 
   add("flight", "الرحلة", was.flight ?? "", now.flight ?? "");
   add("truck", "الشاحنة", was.plate ?? "", now.plate ?? "");
   add("loaded at", "مكان الشحن", was.pol ?? "", now.pol ?? "");
-  // (and where it brings the goods in, as its form names it: manual run 8, M129, a bill corrected from Nuwaiseeb to Salmi
+  // (and where it brings the goods in, as its form names it: manual run 8, M129, a bill corrected from Pogranichny to Zabaikalsk
   // was told as "a new copy, the same details")
   const [podEn, podAr] = POD_NAME[mode ?? "sea"];
   add(podEn, podAr, was.pod ?? "", now.pod ?? "");
@@ -166,7 +166,7 @@ export function wrongTitleWords(s: (Pick<Shipment, "mode" | "billKind"> & { paym
 
 /**
  * The packing list's note where a file opens: asked only if the invoice that stands in for it doesn't give each line's
- * packages and weights, and the shipping marks (Customs Instruction 43/2024). For goods of no commercial value that
+ * packages and weights, and the shipping marks (ТК ЕАЭС ст. 108). For goods of no commercial value that
  * invoice is the supplier's proforma (Y8, 8 Nov: it said "the commercial invoice", which such a file never has).
  */
 export const packingAskedWords = (s: { payment?: Shipment["payment"] }): Bi => s.payment === "ncv"
@@ -185,7 +185,7 @@ const NOT_THE_SENDERS = ["issuer", "credit", "transfer"];
  * correction is in its hands: every document the check names is its own. The sender decides; nothing is sent back.
  * `fix`: whether it can send a corrected version now (plan.ts correctable); a document presented to a bank is corrected
  * only once the bank refuses or returns it (UCP 600 Art. 16), so the warning says what it is and no more (manual run 16:
- * "send a corrected version" under an air waybill in Gulf Bank's hands, with no way to send one).
+ * "send a corrected version" under an air waybill in the bank's hands, with no way to send one).
  */
 export function ownWarnings(s: Pick<Shipment, "checks" | "checklist">, it: Pick<ChecklistItem, "doc" | "owner" | "state" | "reason">, org: string, fix = true): Bi[] {
   if (!docIn(it) || it.owner !== org) return [];

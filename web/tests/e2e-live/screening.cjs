@@ -35,7 +35,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
 
   // ---- Sila's admin fetches the lists and screens everyone
   const adm = await page();
-  await login(adm, "mariam@sila.kw", /\/admin\/$/);
+  await login(adm, "mariam@sila.ru", /\/admin\/$/);
   await adm.goto(`${B}/admin/monitoring/`); await adm.waitForTimeout(1200);
   await tab(adm, "Sanctions lists");
   await adm.getByRole("button", { name: "Screen now" }).click();
@@ -52,7 +52,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   await adm.screenshot({ path: `${OUT}/screening-1-lists.png`, fullPage: true });
 
   // ---- a company registers; an importer adds a supplier
-  const reg = await fetch(`${B}/api/auth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "trading", company: { name: "Al Rasheed Trust Co.", cr: "CR-901177", city: "Kuwait City", email: "info@rasheed.example", licence: "IL-2026-09", customsCode: "190117" }, person: { name: "Huda Al-Sabah", role: "Owner", email: "owner@rasheed.example" }, password: "a-long-new-password-1" }) });
+  const reg = await fetch(`${B}/api/auth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "trading", company: { name: "Al Rasheed Trust Co.", cr: "CR-901177", city: "Moscow", email: "info@rasheed.example", licence: "IL-2026-09", customsCode: "190117" }, person: { name: "Huda Al-Sabah", role: "Owner", email: "owner@rasheed.example" }, password: "a-long-new-password-1" }) });
   ok(reg.status === 201, "a company registers");
   // it confirms its address and finishes registering with its papers: then its application, checked, is the reviewer's
   const RPW = "a-long-new-password-1";
@@ -76,7 +76,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   }
   ok(given === 4, `the new company gives its four papers (${given})`);
   const imp = await page();
-  await login(imp, "fatima@gulfhorizon.com.kw", /\/trade\//);
+  await login(imp, "fatima@gulfhorizon.ru", /\/trade\//);
   const csrf = (await (await imp.request.get(`${B}/api/auth/me`)).json()).csrf;
   const invited = await imp.request.post(`${B}/api/commands/inviteOrg`, { headers: { "x-sila-csrf": csrf }, data: { args: ["Mahan Air", "IR", "cargo@mahan.example", "exporter"], key: `k-${Date.now()}` } });
   const org = (await invited.json()).result;

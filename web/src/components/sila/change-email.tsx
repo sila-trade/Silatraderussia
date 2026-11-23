@@ -61,7 +61,7 @@ export function PaperDetail({ me, type, value }: { me: Me; type: DocType; value:
   );
 }
 
-/** An importer's code in Kuwait Customs' system, which its broker files declarations under: its own to give. */
+/** An importer's code in the customs system, which its broker files declarations under: its own to give. */
 export function CustomsCodeLine({ me }: { me: Me }) {
   const say = useSay();
   const [v, setV] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function CustomsCodeLine({ me }: { me: Me }) {
 }
 
 /**
- * A licensed plant's industrial exemption certificate from the Public Authority for Industry: its number, the day it
+ * A licensed plant's conclusion from the Ministry of Industry and Trade (technological equipment exempt from import VAT): its number, the day it
  * was issued and the tariff codes or headings of the inputs it lists. Its own to give; each shipment's exemption is
  * recorded on the file, under it.
  */

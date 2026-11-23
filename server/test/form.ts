@@ -93,7 +93,7 @@ export function formFilled(st: State, s: Shipment, _a: Actor, type: DocType, par
   // the consignee the transport document names: under a credit or a collection, the bank's order or the shipper's
   // (a paper bill), else the importer
   if (TRANSPORT.includes(type) && e.consignee === undefined) e.consignee = s.payment === "lc" || s.payment === "cad" ? (s.billKind === "paper" ? s.exporter : s.bank ?? s.importer) : s.importer;
-  // places are picked from the list: the file's own port of loading, and Kuwait's port or airport
+  // places are picked from the list: the file's own port of loading, and Russia's port or airport
   if ((TRANSPORT.includes(type) || type === "INSCERT" || type === "INSPOL") && e.pol?.trim() && !e.polCode) e.polCode = s.origin.locode ?? "CNNGB";
   if ((type === "INSCERT" || type === "INSPOL") && e.pod?.trim() && !e.podCode) e.podCode = POSTS[s.post]?.locode ?? (AIR.includes(type) ? "RUSVO" : "RULED");
   // the seller's bank, where money moves on the document: the account its verification holds, else the walks' own

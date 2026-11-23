@@ -160,7 +160,7 @@ const rules = {
   "file-titles": (src) => src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l) && !/\bconst (fileTitle|fileLine) = /.test(l))
     .map((l) => [...l.matchAll(/ · \$\{s\.id\}`|`\$\{s\.id\} · \$\{s\.goods\.(?:en|ar)\}`/g)].length).reduce((a, b) => a + b, 0),
   // (and documents' names joined with a word from a screen's catalogue, ".join(say(UI.text))": "Commercial invoice,
-  // Packing list, GCC certificate of origin" on the new-file form, manual run 6, M80)
+  // Packing list, certificate of origin" on the new-file form, manual run 6, M80)
   "hand-lists": (src, f) => f === "web/src/lib/i18n.ts" ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).map((l) => [...l.matchAll(/\.join\((", "|"، "|" و")\)/g)].length
     + (/\bdoc(On|As|Named)\(/.test(l) ? [...l.matchAll(/\.join\((say|L|tx)\(/g)].length : 0)
     // (a list joined by "and" or "or" by hand: "The import permit and The type approval isn't in yet", run 6, M80)

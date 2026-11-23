@@ -34,7 +34,7 @@ function QuickLookup() {
   );
 }
 
-/** The day in Kuwait, as a number of days from today: 0 today, 1 tomorrow. */
+/** The day in Russia, as a number of days from today: 0 today, 1 tomorrow. */
 const dayOffset = (iso: string, now: number) => homeDays(iso, now);
 
 type Tab = "todo" | "planned" | "finished";
@@ -71,7 +71,7 @@ function Desk({ me }: { me: Me }) {
   const { tab, go, bar } = useHashTab(["todo", "planned", "finished"] as const);
   const st = me.st;
   const all = agencyFiles(st, me.org);
-  // one account, several views (PAAF: the veterinary and the agricultural quarantine): a view's files are those with a
+  // one account, several views (Rosselkhoznadzor: the veterinary and the agricultural quarantine): a view's files are those with a
   // goods line under its numbers
   const views = regimeOf(me.org)?.views;
   const [view, setView] = useState("all");

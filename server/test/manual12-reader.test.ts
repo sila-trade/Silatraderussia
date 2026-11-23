@@ -138,7 +138,7 @@ describe("a road consignment note (D559, M5 F54, F55)", () => {
 
 describe("a Saudi declaration's customs office (D560, M5 F53, M11 F109)", () => {
   it("a name broken after its comma runs on; the office named under the authority's letterhead", async () => {
-    expect(val(await read("ENTRYDECL", "m5-gcc-entry"), "customsOffice")).toBe("King Abdulaziz Port, Dammam");
+    expect(val(await read("ENTRYDECL", "m5-entry"), "customsOffice")).toBe("King Abdulaziz Port, Dammam");
     expect(val(await read("ENTRYDECL", "m11-sadecl"), "customsOffice")).toBe("King Abdulaziz Port customs, Dammam");
   });
 });
@@ -157,12 +157,12 @@ describe("an insurance certificate's insurer and voyage (D562, M11 F107, M2 F31)
     const r = await read("INSCERT", "m11-insurance");
     expect(val(r, "issuingBody")).toBe("Allianz Global Corporate and Specialty SE");
     expect(val(r, "pol")).toBe("Duisburg");
-    expect(val(r, "pod")).toBe("Nuwaiseeb border, Kuwait");
+    expect(val(r, "pod")).toBe("Pogranichny border, Russia");
   });
-  it("\"Conveyance: PEARL CANTON V.046W, Nansha to Shuwaikh Port\": from Nansha to Shuwaikh Port", async () => {
+  it("\"Conveyance: PEARL CANTON V.046W, Nansha to Saint Petersburg\": from Nansha to Saint Petersburg", async () => {
     const r = await read("INSCERT", "m2-insurance");
     expect(val(r, "pol")).toBe("Nansha");
-    expect(val(r, "pod")).toBe("Shuwaikh Port");
+    expect(val(r, "pod")).toBe("Saint Petersburg");
   });
 });
 
@@ -173,8 +173,8 @@ describe("a place as documents print it, matched to the place list (D563, M2 F31
     expect(placeNamed(country("CN"), "Nansha, Guangzhou", "sea")?.code).toBe("CNNSA");
     expect(placeNamed(country("SA"), "Second Industrial City, Riyadh")?.name).toBe("Riyadh");
   });
-  it("the picker finds \"Shuwaikh Port\" as it finds \"Shuwaikh\"", () => {
-    expect(searchPlaces(country("KW"), "Shuwaikh Port", "sea")[0]?.code).toBe("KWSWK");
+  it("the picker finds \"Saint Petersburg\" as it finds \"Saint Petersburg\"", () => {
+    expect(searchPlaces(country("RU"), "Saint Petersburg", "sea")[0]?.code).toBe("RULED");
   });
 });
 

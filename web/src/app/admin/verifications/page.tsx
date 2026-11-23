@@ -25,7 +25,7 @@ import { UI } from "@/lib/sila/ui-words";
 
 /**
  * Company and broker verification (KYB), decided by Sila's reviewer. An application comes here once it is complete (a
- * Kuwaiti company's papers all given, a supplier's checklist), with Sila's checks on it: what weighs high first, then
+ * Russian company's papers all given, a supplier's checklist), with Sila's checks on it: what weighs high first, then
  * medium, what is still coming in, and what passed on demand. A verified company is what makes a document trustworthy.
  */
 export default function Verifications() {
@@ -36,12 +36,12 @@ export default function Verifications() {
   const [q, setQ] = useState("");
   const [decide, setDecide] = useState<{ id: string; approve: boolean } | null>(null);
   const [note, setNote] = useState("");
-  // a foreign supplier: whether it makes the goods or only trades them (a duty-free GCC origin needs a producer)
+  // a foreign supplier: whether it makes the goods or only trades them (a duty-free EAEU origin needs a producer)
   const [activity, setActivity] = useState<"" | "maker" | "trader">("");
   const [view, setView] = useState<string | null>(null);
   if (!me) return null;
   const st = me.st;
-  // an application Sila's checks run on is the reviewer's once it is complete (a Kuwaiti company's papers all given, a
+  // an application Sila's checks run on is the reviewer's once it is complete (a Russian company's papers all given, a
   // supplier's checklist); a person's licence and a sign-up are at once
   const checkedApp = (v: Verification) => reviewed(st, v) || supplierApplication(st, v);
   const complete = (v: Verification) => applicationComplete(st, v);

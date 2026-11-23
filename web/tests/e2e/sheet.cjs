@@ -33,10 +33,10 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
       ok(E ? /About this document/.test(r.t) && !/What it is|Who provides it/.test(r.t) : /عن هذا المستند/.test(r.t), `${lang} the reference is folded away`);
       await p.keyboard.press("Escape"); await p.waitForTimeout(200);
     } else ok(false, `${lang} B/L on SF-26-0412`);
-    // the KUCAS inspection report: the exporter books it; PAI's certificate follows in KUCAS
+    // the EAEU conformity inspection report: the exporter books it; Minpromtorg's certificate follows in EAEU conformity
     r = await sheet("SF-26-0412", "KTIR", "ktir");
     if (r) {
-      ok(E ? /Nothing for you to do yet|Waiting on Ningbo/.test(r.t) && /Ningbo Everbright Lighting books the inspection with a Public Authority for Industry \(PAI\)-approved body/.test(r.t) && /the Public Authority for Industry's certificate of conformity is applied for with it in Kuwait Conformity Assessment Scheme \(KUCAS\)/.test(r.t) : /يحجز الفحص/.test(r.t), `${lang} inspection report: Ningbo books the inspection; PAI's certificate follows in KUCAS`);
+      ok(E ? /Nothing for you to do yet|Waiting on Ningbo/.test(r.t) && /Ningbo Everbright Lighting books the inspection with a Ministry of Industry and Trade \(Minpromtorg\)-approved body/.test(r.t) && /Minpromtorg's certificate of conformity is applied for with it in EAEU conformity assessment \(EAEU conformity\)/.test(r.t) : /يحجز الفحص/.test(r.t), `${lang} inspection report: Ningbo books the inspection; Minpromtorg's certificate follows in EAEU conformity`);
       await p.keyboard.press("Escape"); await p.waitForTimeout(200);
     } else ok(false, `${lang} KTIR on SF-26-0412`);
     // a checked document

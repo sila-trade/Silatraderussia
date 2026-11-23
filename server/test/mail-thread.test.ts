@@ -59,7 +59,7 @@ describe("a shipment's e-mails to one person, in one conversation", () => {
     const supplier = st.orgs[s.exporter!].short.en;
     const a = await send({ to: "gulf", email: "fatima@gulf-thread.org", subject: "Commercial invoice submitted" });
     const b = await send({ to: "gulf", email: "fatima@gulf-thread.org", subject: "Declaration approved" });
-    // (in the reader's language first: this importer is in Kuwait)
+    // (in the reader's language first: this importer is in Russia)
     expect(a.subject.startsWith(`الشحنة ${s.id} من `)).toBe(true);
     expect(a.subject).toContain(`Shipment ${s.id} from ${supplier}`);
     expect(b.subject).toBe(a.subject);

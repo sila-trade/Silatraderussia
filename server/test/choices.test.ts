@@ -70,9 +70,9 @@ describe("how the goods travel, after opening", () => {
     COMMANDS.setCarriage(st, imp, id, { mode: "air", post: "airport" });
     expect(file(id)).toMatchObject({ incoterm: "CPT Sheremetyevo Airport", termsCode: "RUSVO" });
     expect(file(id).events.some((e) => /Terms: CPT Big Port of Saint Petersburg → CPT Sheremetyevo Airport/.test(e.action.en))).toBe(true);
-    const other = open({ incoterm: "CPT Sulaibiya" });
+    const other = open({ incoterm: "CPT Domodedovo" });
     COMMANDS.setCarriage(st, imp, other, { mode: "air", post: "airport" });
-    expect(file(other).incoterm).toBe("CPT Sulaibiya");
+    expect(file(other).incoterm).toBe("CPT Domodedovo");
   });
 
   it("under F terms the buyer charters: the seller can't say so; nobody changes it once the bill is in", () => {
@@ -116,13 +116,13 @@ describe("how the goods travel, after opening", () => {
     expect(item(id, "DO")).toBeDefined();
     // the post fits the mode; a rule for the sea alone keeps the goods at sea; the supplier doesn't change the mode
     expect(refusal(() => COMMANDS.setCarriage(st, imp, id, { mode: "sea", post: "airport" }))).toBe("post_mode");
-    const cif = open({ incoterm: "CIF Shuwaikh" });
+    const cif = open({ incoterm: "CIF Saint Petersburg" });
     expect(refusal(() => COMMANDS.setCarriage(st, imp, cif, { mode: "air", post: "airport" }))).toBe("terms_by_sea");
     expect(refusal(() => COMMANDS.setCarriage(st, sup, id, { mode: "sea", post: "spb" }))).toBe("not_yours");
   });
 
   it("under a credit already in, the transport document is the credit's: it changes by an amendment", () => {
-    const id = open({ payment: "lc", incoterm: "CIF Shuwaikh" });
+    const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
     COMMANDS.shareWithBank(st, imp, id, "qibla", [], [keyOf(id, "LC")]);
     FORM.submitDocument(st, as(file(id).bank!), id, keyOf(id, "LC"), pdf("lc"), "link", undefined, { number: "ILC-1", currency: "USD", total: 9000, validUntil: "2027-04-30" });
     expect(refusal(() => COMMANDS.setCarriage(st, imp, id, { bulk: true }))).toBe("credit_in");
@@ -169,7 +169,7 @@ describe("the telex release, after opening", () => {
 
 describe("drawing under a credit already issued, after opening", () => {
   const first = () => {
-    const id = open({ payment: "lc", incoterm: "CIF Shuwaikh" });
+    const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
     COMMANDS.shareWithBank(st, imp, id, "qibla", [], [keyOf(id, "LC")]);
     FORM.submitDocument(st, as(file(id).bank!), id, keyOf(id, "LC"), pdf("lc-1"), "link", undefined,
       { number: "ILC-26-9", currency: "USD", total: 30000, latestShipment: "2027-03-31", validUntil: "2027-04-30" });
@@ -177,7 +177,7 @@ describe("drawing under a credit already issued, after opening", () => {
   };
 
   it("the importer draws a file opened under a credit on its credit to the same supplier, while the file's own isn't in", () => {
-    const a = first(), b = open({ payment: "lc", incoterm: "CIF Shuwaikh" });
+    const a = first(), b = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
     expect(item(b, "PROFORMA")).toBeDefined();
     COMMANDS.correctDetails(st, imp, b, { credit: a });
     expect(file(b).drawnUnder).toEqual({ file: a, ref: "ILC-26-9" });
@@ -187,14 +187,14 @@ describe("drawing under a credit already issued, after opening", () => {
     expect(asked(b, "ningbo")).toContain(keyOf(b, "INV"));
     // once the file has its own credit, or another supplier's
     expect(refusal(() => COMMANDS.correctDetails(st, imp, b, { credit: a }))).toBe("no_credit_to_draw");
-    const other = open({ payment: "lc", incoterm: "CIF Shuwaikh", exporter: "mumbai" });
+    const other = open({ payment: "lc", incoterm: "CIF Saint Petersburg", exporter: "mumbai" });
     expect(refusal(() => COMMANDS.correctDetails(st, imp, other, { credit: a }))).toBe("no_credit_to_draw");
   });
 
   it("a file with the client's broker on it: the client draws it under its credit; the broker doesn't", () => {
     const a = first();
     COMMANDS.appointBroker(st, imp, "mirqab", true);
-    const b = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
+    const b = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["9405420039"], share: true, broker: "mirqab", payment: "lc", billKind: "paper" } as NewShipment) as string;
     expect(refusal(() => COMMANDS.correctDetails(st, as("mirqab"), b, { credit: a }))).toBe("not_importer");
     COMMANDS.correctDetails(st, imp, b, { credit: a });
@@ -279,7 +279,7 @@ describe("found walking every configuration against practice (WORKFLOW-GAPS §7)
     expect(asked(id, "wafra")).toEqual(expect.arrayContaining([keyOf(id, "BL"), keyOf(id, "INV")]));
     FORM.submitDocument(st, as("wafra"), id, keyOf(id, "INV"), pdf("inv"), "link", undefined, { number: "INV-1", currency: "USD", total: 9000 });
     expect(st.docs[item(id, "INV")!.doc!]).toMatchObject({ issuer: "ningbo", submittedBy: "wafra" });
-    // and taking it back leaves the forwarder its own: the bill and, as the agent at arrival in Kuwait, the delivery order
+    // and taking it back leaves the forwarder its own: the bill and, as the agent at arrival in Russia, the delivery order
     COMMANDS.takeBack(st, sup, id);
     expect(asked(id, "wafra")).toEqual([keyOf(id, "BL"), keyOf(id, "DO")]);
   });
@@ -312,7 +312,7 @@ describe("documents beyond the law's", () => {
     FORM.submitDocument(st, sup, id, keyOf(id, "INV"), pdf("inv"), "link", undefined, { number: "NB-INV-26-0818", currency: "USD", total: 9000 });
     expect(file(id).refs.invoice).toBe("NB-INV-26-0818");
     // an inspection company asked by its e-mail: on the file by what it is asked, never sent the invoice
-    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Services", email: "ops@gulf-inspection.example", country: "KW" });
+    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Services", email: "ops@gulf-inspection.example", country: "RU" });
     const insp = file(id).checklist.find((i) => i.type === "INSPECTION")!.owner;
     const seen = (org: string) => viewFor(st, org).shipments.find((x) => x.id === id)!;
     expect(seen(insp).refs.invoice).toBeUndefined();
@@ -380,12 +380,12 @@ describe("documents beyond the law's", () => {
     proforma(id);
     const orgs = () => Object.keys(st.orgs).length, before = orgs();
     // what Sila won't take is refused before anything is recorded of the company
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "not an address", country: "KW" }))).toBe("no_company");
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "CR", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "KW" }))).toBe("company_paper");
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "OTHER", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "KW" }))).toBe("no_name");
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Ourselves", email: st.orgs.gulf.email, country: "KW" }))).toBe("not_on_file");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "not an address", country: "RU" }))).toBe("no_company");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "CR", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "RU" }))).toBe("company_paper");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "OTHER", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "RU" }))).toBe("no_name");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Ourselves", email: st.orgs.gulf.email, country: "RU" }))).toBe("not_on_file");
     expect(orgs()).toBe(before);
-    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "KW" });
+    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "RU" });
     const insp = Object.values(st.orgs).find((o) => o.email === "ops@gulf-inspection.example")!;
     // a company of no profile (not a supplier), asked on the file by its link, e-mailed for it
     expect(insp).toMatchObject({ kind: "trading", member: false });
@@ -395,14 +395,14 @@ describe("documents beyond the law's", () => {
     expect(asked(id, insp.id)).toContain(it.key);
     expect(told(insp.id, /Gorizont Trade asks you for a document/)).toBe(true);
     // asked again by the same e-mail: the same company, already asked
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection", email: "OPS@gulf-inspection.example", country: "KW" }))).toBe("already_asked");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection", email: "OPS@gulf-inspection.example", country: "RU" }))).toBe("already_asked");
     expect(orgs()).toBe(before + 1);
     // on the file by what it is asked: not one of its parties, nobody hands it documents, and it asks only who asked it
     expect(fileParties(file(id))).toContain(insp.id);
     expect(namedParties(file(id))).not.toContain(insp.id);
     expect(handTargets(st, file(id), sup)).not.toContain(insp.id);
     expect(askableOf(st, file(id), as(insp.id))).toEqual(["gulf"]);
-    expect(refusal(() => COMMANDS.askDocument(st, as(insp.id), id, "OTHER", { name: "Another Co", email: "ops@another.example", country: "KW" }, "Anything"))).toBe("not_on_file");
+    expect(refusal(() => COMMANDS.askDocument(st, as(insp.id), id, "OTHER", { name: "Another Co", email: "ops@another.example", country: "RU" }, "Anything"))).toBe("not_on_file");
     // it writes to whoever asked it about the file, and whoever asked it writes back; nobody else, either way
     expect(fileContacts(st, file(id), insp.id).map((o) => o.id)).toEqual(["gulf"]);
     expect(fileContacts(st, file(id), "gulf").map((o) => o.id)).toContain(insp.id);
@@ -431,7 +431,7 @@ describe("documents beyond the law's", () => {
     expect(seesDoc(st, file(id), "ningbo", cert)).toBe(false);
     expect(viewFor(st, insp.id).shipments.find((x) => x.id === id)!.docs).toEqual([cert]);
     // the supplier may ask it too, by the same e-mail: then it is asked by the supplier as well
-    COMMANDS.askDocument(st, sup, id, "OTHER", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "KW" }, "Loading supervision report");
+    COMMANDS.askDocument(st, sup, id, "OTHER", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "RU" }, "Loading supervision report");
     expect(file(id).checklist.find((i) => i.label.en === "Loading supervision report")).toMatchObject({ owner: insp.id, asker: "ningbo" });
     expect(askableOf(st, file(id), as(insp.id)).sort()).toEqual(["gulf", "ningbo"]);
     // the steps: what the supplier was asked under its documents; what another company was asked in a step of its own
@@ -543,7 +543,7 @@ describe("documents beyond the law's", () => {
   });
   it("\"Correct the details\" offers what Sila takes: the payment fixed while the bank acts and once goods of no value are sent; sea terms only by sea", () => {
     // under a credit: the payment can change until the bank issues it, then it is fixed, and the form says why
-    const lc = open({ payment: "lc", incoterm: "CIF Shuwaikh" });
+    const lc = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
     expect(paymentFixed(st, file(lc))).toBeUndefined();
     expect(refusal(() => COMMANDS.correctDetails(structuredClone(st), imp, lc, { payment: "open" }))).toBeNull();
     COMMANDS.shareWithBank(st, imp, lc, "qibla", [], [keyOf(lc, "LC")]);
@@ -564,7 +564,7 @@ describe("documents beyond the law's", () => {
   });
 
   it("a credit calling for the beneficiary's certificate and the shipping advice asks the seller for them", () => {
-    const id = open({ payment: "lc", incoterm: "CIF Shuwaikh" });
+    const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
     COMMANDS.shareWithBank(st, imp, id, "qibla", [], [keyOf(id, "LC")]);
     FORM.submitDocument(st, as(file(id).bank!), id, keyOf(id, "LC"), pdf("lc"), "link", undefined,
       { number: "ILC-7", currency: "USD", total: 9000, validUntil: "2027-04-30", calls: ["INV", "PL", "BL", "COO", "INSCERT", "BENCERT", "SHIPADV"] });
@@ -580,7 +580,7 @@ describe("a document asked of an outside company", () => {
   it("shows that company only whoever asked it, works on its own view of the file, and gives the asker its receipt", () => {
     const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra" } as Partial<NewShipment>);
     proforma(id);
-    COMMANDS.askDocument(st, sup, id, "OTHER", { name: "V ltd", email: "ops@v-ltd.example", country: "KW" }, "Test report");
+    COMMANDS.askDocument(st, sup, id, "OTHER", { name: "V ltd", email: "ops@v-ltd.example", country: "RU" }, "Test report");
     const v = Object.values(st.orgs).find((o) => o.email === "ops@v-ltd.example")!;
     const it0 = file(id).checklist.find((i) => i.owner === v.id)!;
     const view = viewFor(st, v.id), f = view.shipments.find((x) => x.id === id)!;
@@ -616,7 +616,7 @@ describe("a document asked of an outside company", () => {
 
   it("asked by the importer, it knows the importer and not the supplier", () => {
     const id = open();
-    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "KW" });
+    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "RU" });
     const insp = Object.values(st.orgs).find((o) => o.email === "ops@gulf-inspection.example")!;
     const f = viewFor(st, insp.id).shipments.find((x) => x.id === id)!;
     expect([f.importer, f.exporter]).toEqual(["gulf", ""]);

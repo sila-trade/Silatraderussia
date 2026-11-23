@@ -45,7 +45,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
   const org = a.org, mine = it.owner === org, isImporter = org === s.importer, brokerIsMe = s.broker === org;
   const ownerName = mine ? b("You", "أنتم", "Вы") : st.orgs[it.owner]?.short ?? b("", "");
   const later = notYet(st, s, it, now), open = isOpen(it), from = availableFrom(it, s);
-  // made from another document that isn't in yet (the KUCAS certificate from the inspection report), or an agency's
+  // made from another document that isn't in yet (the the technical regulations certificate from the inspection report), or an agency's
   // release that follows the declaration
   const after = later && (waitsFor(it, s) || !from || !isLater(it, s, now)) ? laterWords(it, s, st, true) : undefined;
   const doc = rowDoc(st, it);
@@ -131,7 +131,6 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
     PROFORMA: s.payment === "lc" ? b("The bank issues the credit against it", "يصدر البنك الاعتماد بموجبها", "Банк открывает аккредитив на его основании")
       : s.payment === "advance" ? fragment(msg("sheetWords.sheetWords.29", { isImporter: { key: isImporter ? "yes" : "no" }, impName0: { text: impName0 } }))
       : b("The commercial invoice follows it when the goods ship", "تتبعها الفاتورة التجارية عند الشحن", "Коммерческий инвойс следует за ним при отгрузке товаров"),
-    KTIR: fragment(msg("sheetWords.sheetWords.9", { declares: { text: declares } })),
   };
   const use = uses[it.type] ?? declares;
 

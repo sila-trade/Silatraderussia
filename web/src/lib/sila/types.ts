@@ -32,7 +32,7 @@ export type Org = {
   member: boolean; // false: reached only by request links so far
   email: string;
   ids: { cr?: string; importLicence?: string; brokerLicence?: string; vat?: string; chamber?: string;
-    /** an importer's code in Kuwait Customs' system (MicroClear), from registering with customs before its first import */
+    /** an importer's code in the customs system, from registering with customs before its first import */
     customsCode?: string;
     /** a bank's business identifier code (ISO 9362) and any company's legal entity identifier (ISO 17442), given with its papers */
     bic?: string; lei?: string };
@@ -41,8 +41,8 @@ export type Org = {
   /** the eBL Rulebook version the company accepted, by whose signature and when (accepted again on a new version) */
   eblRulebook?: { version: string; by: string; at: string };
   /**
-   * A licensed plant's industrial exemption certificate from the Public Authority for Industry: its number, the day it
-   * was issued, and the tariff codes (or headings) of the inputs it exempts from duty (GCC Unified Industrial
+   * A licensed plant's conclusion from the Ministry of Industry and Trade on technological equipment: its number, the day it
+   * was issued, and the tariff codes (or headings) of the inputs it exempts from duty (EAEU Unified Industrial
    * Regulation, Law 22/2009 Art. 17(1)). The importer's own record; each shipment's exemption is drawn on it.
    */
   industry?: { ref: string; on: string; codes: string[]; by: string; at: string };
@@ -53,7 +53,7 @@ export type Org = {
   /** Removed from Sila by its staff (registered by mistake, a duplicate, a test): out of every list, its people's access
    * ended; the record stays for the audit. */
   removed?: { at: string; reason: string };
-  /** A government agency: the agencies it answers for, by KGAC's numbers in Kuwait's tariff (PAFN 2; PAI 5, 51–53). */
+  /** A government agency: the agencies it answers for, by the FCS's numbers in the ТН ВЭД (Rospotrebnadzor 2; Minpromtorg 5, 51–53). */
   agencies?: number[];
   /** An agency: how many days before arrival its desk gets a file at the latest, as its head set it (periods.ts otherwise). */
   backstop?: { days: number; at: string; by: string };
@@ -75,7 +75,7 @@ export type Org = {
   activity?: "maker" | "trader";
   /** Where it is: the street and postcode beside its city and country (an issuing carrier's address goes on its bills). */
   address?: { street: string; postCode?: string };
-  /** Who its authority to sign (or, in Kuwait, its authenticated signatories) names as signing for it: on a request
+  /** Who its authority to sign (or, in Russia, its authenticated signatories) names as signing for it: on a request
    * link its signer is one of them. */
   signatories?: string[];
   /** A shipping line or NVOCC: its carrier code (SMDG for lines, SCAC from NMFTA for NVOCCs) and its standard terms. */
@@ -222,7 +222,7 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
  */
 export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, container: 500, issuingBody: 200, entitlement: 80,
-  producerName: 200, verifyRef: 80, body: 120, gcc: 80, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
+  producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
   rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60,
 } as const;
 export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120 } as const;
@@ -255,7 +255,7 @@ export const DOC_TYPES = [
 ] as const;
 export type DocType = (typeof DOC_TYPES)[number];
 
-/** Goods types that add documents to the checklist (KGAC configures restrictions per HS code, note 13 §6.2 [K45]). */
+/** Goods types that add documents to the checklist (the FCS configures restrictions per HS code, note 13 §6.2 [K45]). */
 export const GOODS_KINDS = ["general", "food", "meat", "agri", "medical", "regulated", "radio", "chemicals"] as const;
 export type Goods = (typeof GOODS_KINDS)[number];
 export const LAYERS = ["baseline", "mode", "origin", "goods", "terms", "payment"] as const;
@@ -291,7 +291,7 @@ export type OriginGroup = (typeof ORIGIN_GROUPS)[number];
 
 export type Line = {
   desc: Bi;
-  hs: string; // 12-digit GCC tariff code
+  hs: string; // 10-digit ТН ВЭД code
   qty: number;
   unit: string;
   unitPrice: number;
@@ -312,7 +312,7 @@ export type Line = {
   /** a regulated product's model or size, as the inspection report names it */
   model?: string;
   /** a vehicle's year of manufacture, as the invoice gives it: its tariff line and whether it may be imported turn on it
-   * (MOCI Resolution 59/2010, Art. 2) */
+   * (the vehicle rules, Art. 2) */
   year?: number;
   /** a stand-in from the codes the importer gave when opening the file: only its code and origin are firm */
   estimate?: true;
@@ -371,9 +371,9 @@ export type Doc = {
   /** a commercial invoice whose goods ship in parts, each part on a file of its own (partial shipments): the part a file
    * carries is what its own packing list lists, at the invoice's prices (engine: lotOf) */
   partial?: boolean;
-  /** an invoice on a D term (DAP, DPU, DDP): what its price includes after import and it shows apart (Kuwait's duty and
+  /** an invoice on a D term (DAP, DPU, DDP): what its price includes after import and it shows apart (Russia's duty and
    * taxes, the delivery after import), in its currency; customs values the goods without it (WTO Valuation Agreement,
-   * note to Art. 1, which the GCC rules follow) */
+   * note to Art. 1, which the EAEU rules follow) */
   afterImport?: number;
   /** a commercial invoice: the buyer it is made out to, as it prints it (under a credit, the applicant: UCP 600 Art. 18(a)(ii)) */
   buyerName?: string;
@@ -432,24 +432,20 @@ export type Doc = {
   note?: Bi;
   lowConfidence?: { field: string; read: string; confidence: number }; // sent to the review queue
   ebl?: Ebl; // electronic bill of lading: title and its history
-  charges?: number; // arrival notice: the agent's charges, KWD
+  charges?: number; // arrival notice: the agent's charges, in roubles
   freeUntil?: string; // the delivery order (or the carrier's arrival notice): the last day of the carrier's free time, if it says
   returnBy?: string; // arrival notice: return the empty container by
   /** a health certificate: the latest production date it covers, and the reference to verify it with the issuing authority */
   produced?: string;
   verifyRef?: string;
-  /** what a certificate or inspection report covers: packages, net weight, batches; models and quantity for KUCAS goods */
+  /** what a certificate or inspection report covers: packages, net weight, batches; models and quantity for goods under a technical regulation */
   covers?: { packages?: number; netKg?: number; batches?: string[]; models?: string[]; qty?: number };
-  /** a KUCAS technical inspection report: the approved body that inspected, when, and the technical evaluation behind it */
+  /** a the technical regulations technical inspection report: the approved body that inspected, when, and the technical evaluation behind it */
   body?: string;
   inspectedAt?: string;
   ter?: { number: string; tested: string; cb?: boolean };
-  /** a Gulf type-examination certificate: the reference of its entry on GSO's conformity tracking system (GCTS) is
-   * `verifyRef`, the models it lists `covers.models`, its expiry `validUntil` */
-  /** tyres or vehicles holding a GCC conformity certificate (no technical evaluation needed under KUCAS) */
-  gcc?: string;
   /**
-   * a manufacturer's declaration of conformity for radio and telecom equipment: what CITRA takes as the proof behind it
+   * a manufacturer's declaration of conformity for radio and telecom equipment: what Roskomnadzor takes as the proof behind it
    * (Decision 153/2021): the CE marking with the EU declaration (Art. 6), test reports from an ISO/IEC 17025 laboratory
    * that is an ILAC member (Art. 7.2 (b)), or a certificate from an ISO/IEC 17065 body under a mutual recognition
    * agreement (Art. 7.3). The test report or certificate is `ter` (its number and date), the laboratory or body `body`,
@@ -466,12 +462,12 @@ export type Doc = {
   producer?: string;
   producerName?: string;
   /**
-   * the customs declaration at the first GCC point of entry (issued in `issuedIn`, by the office in `issuingBody`):
-   * whether it shows the duty paid there, for Kuwait's account, or the goods moved on in transit, duty suspended
+   * the customs declaration at the first EAEU point of entry (issued in `issuedIn`, by the office in `issuingBody`):
+   * whether it shows the duty paid there, for Russia's account, or the goods moved on in transit, duty suspended
    */
   dutyPaid?: boolean;
   /** the duty's entitlement number on that declaration, from its barcode, which the broker enters in the customs system
-   * (Customs Instruction 104/2017) */
+   * (the FCS's practice) */
   entitlement?: string;
 };
 
@@ -620,7 +616,7 @@ export type ChecklistItem = {
   /** in a party's view only: the document is in, with the importer, and not released to them (docs/adr/0014) */
   held?: true;
   fromPapers?: boolean;
-  agencies?: number[]; // the agencies Kuwait's tariff names for the goods, by KGAC's numbers, when they decided the item
+  agencies?: number[]; // the agencies the ТН ВЭД names for the goods, by the FCS's numbers, when they decided the item
   /** a transport document covering several invoices: the second invoice and on (2, 3, …), each with its packing list of
    * the same part; the first is the file's own (no part) */
   part?: number;
@@ -665,20 +661,20 @@ export type Declaration = {
   outcome?: Bi;
   auditedAt?: string;
   releasedAt?: string;
-  duty?: { amount: number; paidAt?: string }; // the payment request MicroClear raised, in KWD; the importer pays on the customs eServices
+  duty?: { amount: number; paidAt?: string }; // the customs payments the declaration assessed, in roubles; drawn from the importer's single personal account at the FCS
   inspection?: string; // when customs inspects the goods, if the declaration was referred for inspection
-  /** After the filing, what customs decided as MicroClear shows it, recorded on Sila by choice (by an officer or the
-   * file's broker): the goods' physical examination and its result, and their release with MicroClear's reference. The
-   * decision stays customs', in MicroClear (docs/adr/0028). */
+  /** After the filing, what customs decided as the customs system shows it, recorded on Sila by choice (by an officer or the
+   * file's broker): the goods' physical examination and its result, and their release with the customs system's reference. The
+   * decision stays customs', in the customs system (docs/adr/0028). */
   examination?: { result: "matches" | "differs"; note?: string; on: string; by: string; org: string; at: string };
   /**
-   * Customs released the goods, as MicroClear shows it: marked on Sila by the importer or its broker (or an officer),
-   * with the day and MicroClear's reference where the one marking it has it — the broker reads it in MicroClear, the
+   * Customs released the goods, as the customs system shows it: marked on Sila by the importer or its broker (or an officer),
+   * with the day and the customs system's reference where the one marking it has it — the broker reads it in the customs system, the
    * importer may only have its broker's word (the owner, 1 November). The release is customs' decision; the file's story
    * ends on it.
    */
   release?: { ref?: string; on: string; by: string; org: string; at: string };
-  /** goods an agency refused: their re-export declared, or their destruction under customs' supervision, as MicroClear shows it */
+  /** goods an agency refused: their re-export declared, or their destruction under customs' supervision, as the customs system shows it */
   disposal?: { how: "reexport" | "destroy"; ref: string; on: string; by: string; org: string; at: string };
   /** the filing package Sila made on the server for this check report (a later report makes a new one) */
   package?: { report: string; sha256: string; size: number; pages: number; at: string };
@@ -741,7 +737,7 @@ export type CustomsSide = {
 };
 
 /**
- * An agency's side of a file it approves (PAFN for food, PAI for KUCAS goods): who opened it, the certificates checked
+ * An agency's side of a file it approves (Rospotrebnadzor for food, Minpromtorg for goods under a technical regulation): who opened it, the certificates checked
  * before arrival, and the sampling or inspection it plans. Its decisions (the warehouse release, the release itself) are
  * made in its own system; Sila carries the request and records the decision with the agency's reference.
  */
@@ -812,7 +808,7 @@ export type Mail = { id: string; at: string; to: string; email: string; shipment
   /** the person it was sent to, when Sila knows them (someone working in Sila) */
   person?: string };
 
-/** The terms of the order the buyer and the seller agree: the goods (as Kuwait's tariff lines), the delivery terms, the
+/** The terms of the order the buyer and the seller agree: the goods (as the ТН ВЭД lines), the delivery terms, the
  *  payment, and by sea the transport document and how its originals go. */
 export type OrderTerms = { codes?: string[]; payment?: Payment; collection?: Collection; terms?: { rule: string; place?: string; code?: string }; billKind?: BlKind; telex?: boolean };
 
@@ -829,7 +825,7 @@ export type Shipment = {
    * as UN/LOCODE names it (`locode`, its five-character code) */
   /** where the goods leave from: the place once known (the importer may not know it when it opens the file; the
    * transport document's port of loading fills it in) */
-  /** `freeZone`: the goods leave from a free zone in the `from` country, never entered there (GCC customs union: imports from outside) */
+  /** `freeZone`: the goods leave from a free zone in the `from` country, never entered there (EAEU customs union: imports from outside) */
   origin: { country: string; place?: Bi; from?: string; locode?: string; freeZone?: true };
   /** (in a party's view of the file only, view.ts releasedTo) the file's steps in the order the whole file has them,
    * worked out from everything on it: every party reads its steps in that one order, whatever it is not shown */
@@ -886,19 +882,19 @@ export type Shipment = {
   bulk?: true;
   /**
    * By road, carried from origin under one multimodal bill of lading the forwarder issues (FIATA FBL; UCP 600 Art. 19):
-   * by sea to a GCC port, then on by truck to the border. It is the file's transport document in place of the road
+   * by sea to a port abroad, then on by truck to the border. It is the file's transport document in place of the road
    * consignment note, and a document of title: its originals go by courier or through the banks, not with the truck.
    */
   multimodal?: true;
   /**
-   * The declaration from the GCC port where the goods first entered states they passed on in transit, under seal, the
+   * The declaration from the EAEU port where the goods first entered states they passed on in transit, under seal, the
    * duty unpaid there (ТК ЕАЭС ст. 142–144): it is a transit declaration, and every screen names it so
-   * (catalog.ts docOn); Kuwait collects the duty. Kept from its sender's answer as it comes in (actions.ts submitDocument).
+   * (catalog.ts docOn); Russia collects the duty. Kept from its sender's answer as it comes in (actions.ts submitDocument).
    */
   transit?: true;
   /**
    * An invoice on the file doesn't give each line's origin (engine.ts statesOrigin): of
-   * goods from outside the GCC and the Arab states, a certificate of origin stands for it (O-COO-INV). Sila keeps it as
+   * goods from outside the EAEU and the Arab states, a certificate of origin stands for it (O-COO-INV). Sila keeps it as
    * the invoices come in (engine.ts reorigin).
    */
   invoiceUncertified?: true;
@@ -1032,12 +1028,12 @@ export type Shipment = {
   autoRelease?: { by: string; at: string };
   /** The optional documents (their rules' ids) the importer asked for on this file. */
   asked?: string[];
-  /** Documents a body lifted for these goods by its own decision (PAAF's import permit for goods it judges low-risk),
+  /** Documents a body lifted for these goods by its own decision (Rosselkhoznadzor's import permit for goods it judges low-risk),
    * recorded with its reference: their rules no longer ask them of this file. */
   exemptions?: { rule: string; type: DocType; label: Bi; body: string; ref: string; on: string; by: string; at: string }[];
   /** The goods lines the importer gave when it opened the file, kept once the supplier's invoice replaced them. */
   opened?: Line[];
-  /** The goods as Kuwait's tariff named them when the file was opened, kept under the invoice's own name once it is in. */
+  /** The goods as the ТН ВЭД named them when the file was opened, kept under the invoice's own name once it is in. */
   openedGoods?: Bi;
   /** in customs' or an agency's view: items it doesn't see are still to come, so the file isn't ready to declare */
   openElsewhere?: boolean;
@@ -1079,7 +1075,7 @@ export type Shipment = {
   guarantee?: { bank?: string; ref: string; on: string; at: string; by: string; back?: { at: string; by: string }; returned?: { at: string; by: string };
     cancelled?: { at: string; by: string }; delivered?: string };
   /**
-   * PAI's industrial exemption for this shipment, which it sends to the customs system on the importer's application:
+   * the VAT exemption for process equipment for this shipment, which it sends to the customs system on the importer's application:
    * its reference and day, under the plant's certificate `cert`; `codes`, the file's tariff lines it covers, on which
    * Sila's duty estimate charges nothing. Customs applies it on the declaration.
    */
@@ -1087,7 +1083,7 @@ export type Shipment = {
    * The shipment exempt from duty, as the importer records the exempting body's decision for it with that body's
    * reference (the decision is the body's, and customs applies it in its own system): `basis` (exemptions.ts), the lines
    * it covers, and for goods returned after repair abroad the value the repair added, which alone is charged (`added`,
-   * in the invoice's currency). `cert`: under PAI's industrial exemption, the importer's certificate.
+   * in the invoice's currency). `cert`: under the VAT exemption for process equipment, the importer's certificate.
    */
   dutyExempt?: { basis: DutyBasis; ref: string; on: string; cert?: string; codes: string[]; added?: number; by: string; at: string };
   /** under a credit: when it first counted, and the supplier was asked for its documents under it */
@@ -1206,12 +1202,12 @@ export type Verification = {
   /** refused by Sila's automatic checks, not a reviewer, for these reasons (before Sila's reviewer decided every application) */
   auto?: true; reasons?: Bi[];
   /**
-   * The application is complete (a Kuwaiti company's papers all given, a supplier's checklist given) and Sila's checks
+   * The application is complete (a Russian company's papers all given, a supplier's checklist given) and Sila's checks
    * run on it from then; `checked`: their results came in, and Sila's reviewers were told it is ready to decide.
    */
   ready?: string; checked?: string;
   /**
-   * The papers Sila's reviewer checked with their issuers (MOCI, KGAC, the Chamber, the bank's regulator), which Sila
+   * The papers Sila's reviewer checked with their issuers (the Ministry of Industry and Trade, the FCS, the Chamber, the bank's regulator), which Sila
    * can't ask itself: by the line's key, who checked it and when. A company is verified only once each is checked.
    */
   handChecked?: Record<string, { by: string; at: string }>;
@@ -1238,15 +1234,15 @@ export type Rule = {
   id: string;
   layer: Layer;
   type: DocType;
-  label?: Bi; // when the document has a more specific name under this rule (a GCC certificate of origin)
+  label?: Bi; // when the document has a more specific name under this rule (an EAEU certificate of origin)
   /** "freight": the forwarder that bills the freight, else the importer that paid it */
   owner: RuleOwner;
   due: Milestone;
   /**
-   * When the rule applies. The goods conditions read Kuwait's tariff once every goods line is a line of it: `trigger`
+   * When the rule applies. The goods conditions read the ТН ВЭД once every goods line is a line of it: `trigger`
    * (the requirement's own condition, regulation/trigger.ts: the goods rules built from the requirements carry it), or
-   * for a rule Sila's staff added, `agencies` (KGAC's numbers for the agencies whose release a line needs), `hs` (codes
-   * the lines fall under) and `conformity` (a line on PAI's conformity list). Until then, `goods` (the type of goods the
+   * for a rule Sila's staff added, `agencies` (the FCS's numbers for the agencies whose release a line needs), `hs` (codes
+   * the lines fall under) and `conformity` (a line on Minpromtorg's conformity list). Until then, `goods` (the type of goods the
    * importer chose) stands in for them.
    */
   when: { modes?: Mode[]; posts?: string[]; origin?: OriginGroup; goods?: Goods[]; trigger?: Trigger; agencies?: number[]; hs?: string[]; conformity?: boolean; incoterms?: string[]; payments?: Payment[]; collections?: Collection[];
@@ -1258,12 +1254,12 @@ export type Rule = {
     invoiceUncertified?: true };
   /** the requirements (regulation/requirements.ts) a goods rule asks the document for */
   law?: string[];
-  /** the Kuwaiti body (law.ts) that issues a permit or approval the rule asks for */
+  /** the Russian body (law.ts) that issues a permit or approval the rule asks for */
   issuer?: string;
   source: Bi;
   note: Bi;
   /**
-   * A document no rule of Kuwait's requires, that helps the goods through: what having it gets the importer. It goes on
+   * A document no rule of Russia's requires, that helps the goods through: what having it gets the importer. It goes on
    * a file only when the importer asks for it; until then the file shows it as good to add.
    */
   optional?: Bi;
@@ -1340,7 +1336,7 @@ export type State = {
   asked?: Asked[];
   /** each post's integrity brief for each month, kept by Sila (the post's head and Sila's admins see them) */
   briefs?: Brief[];
-  /** the Central Bank of Kuwait's exchange rates in use: dinars per unit of each currency, and the day they are for */
+  /** the Bank of Russia's exchange rates in use: roubles per unit of each currency, and the day they are for */
   fx?: { date: string; source: string; rub: Record<string, number> };
   /** FATF's lists as last read (server/src/reference/country-risk.ts), so the browser weighs countries as the server does */
   countryRisk?: { asOf: string; source: Bi; callForAction: string[]; monitored: string[] };
@@ -1391,7 +1387,7 @@ export type RegSource = {
   changed?: string;
   /** why the last check failed, while it fails */
   error?: string;
-  /** the publisher's site answers only from Kuwait: read once Sila runs there */
+  /** the publisher's site answers only from Russia: read once Sila runs there */
   homeOnly?: true;
 };
 
@@ -1520,7 +1516,7 @@ export type BankAct = {
 };
 
 /**
- * An agency's precautionary measure (PAFN Resolution 6/2023 Art. 57–58): imports of a product suspended, or every
+ * An agency's precautionary measure (ТР ТС 021/2011): imports of a product suspended, or every
  * consignment sampled for a hazard, from one country (or one company, or everywhere), under the agency's reference.
  * `hs`: the 4- or 6-digit code it covers.
  */

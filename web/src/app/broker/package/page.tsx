@@ -32,9 +32,9 @@ function Page({ children, className }: { children: React.ReactNode; className?: 
 }
 
 /**
- * The filing package: what the broker attaches to the declaration in MicroClear, as one PDF. Page 1 is the check
+ * The filing package: what the broker attaches to the declaration in the customs system, as one PDF. Page 1 is the check
  * report, page 2 the declaration values in entry order, then every signed document on the
- * file. Sila isn't connected to MicroClear; this is what the broker takes there.
+ * file. Sila isn't connected to the customs system; this is what the broker takes there.
  */
 function Inner() {
   const id = useSearchParams().get("id") ?? "";

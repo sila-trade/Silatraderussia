@@ -78,33 +78,33 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 type Pay = "lc" | "dp" | "da" | "open" | "advance" | "ncv";
 type Form = "paper" | "swb" | "ebl" | "eblfob" | "air" | "land";
 const PAYS: Record<Pay, Partial<NewShipment>> = { lc: { payment: "lc" }, dp: { payment: "cad", collection: "dp" }, da: { payment: "cad", collection: "da" }, open: { payment: "open" }, advance: { payment: "advance" }, ncv: { payment: "ncv" } };
-// each transport with its own goods, terms and origin: lamps by sea on a bill of lading (KUCAS conformity), rice by sea on
+// each transport with its own goods, terms and origin: lamps by sea on a bill of lading (EAEU conformity conformity), rice by sea on
 // a waybill bought FOB (the buyer's forwarder; food), routers by air (conformity and telecoms), biscuits by road from
-// Saudi Arabia (GCC origin; food)
+// Saudi Arabia (CIS free-trade origin; food)
 const FORMS: Record<Form, Partial<NewShipment> & { label: string }> = {
-  paper: { label: "sea, bill of lading, CIF, lamps from China", mode: "sea", billKind: "paper", post: "spb", country: "CN", incoterm: "CIF Shuwaikh", exporter: "ningbo", codes: ["9405420039"] },
+  paper: { label: "sea, bill of lading, CIF, lamps from China", mode: "sea", billKind: "paper", post: "spb", country: "CN", incoterm: "CIF Saint Petersburg", exporter: "ningbo", codes: ["9405420039"] },
   swb: { label: "sea, sea waybill, FOB (buyer's forwarder named at opening), rice from China", mode: "sea", billKind: "swb", post: "spb", country: "CN", incoterm: "FOB Ningbo", exporter: "ningbo", forwarder: "wafra", codes: ["1006302100"] },
-  ebl: { label: "sea, eBL, CIF (the supplier names the line, which issues it in Sila), lamps from China", mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "CIF Shuwaikh", exporter: "ningbo", codes: ["9405420039"] },
+  ebl: { label: "sea, eBL, CIF (the supplier names the line, which issues it in Sila), lamps from China", mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "CIF Saint Petersburg", exporter: "ningbo", codes: ["9405420039"] },
   eblfob: { label: "sea, eBL, FOB (the buyer's forwarder issues its house eBL in Sila), rice from China", mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "FOB Ningbo", exporter: "ningbo", forwarder: "wafra", codes: ["1006302100"] },
-  air: { label: "air, air waybill, CIP, routers from China", mode: "air", post: "airport", country: "CN", incoterm: "CIP Kuwait", exporter: "ningbo", codes: ["8517620002"] },
-  land: { label: "road, consignment note, DAP, biscuits from Saudi Arabia", mode: "land", post: "pogranichny", country: "SA", incoterm: "DAP Nuwaiseeb", exporter: "najd", codes: ["1905311100"] },
+  air: { label: "air, air waybill, CIP, routers from China", mode: "air", post: "airport", country: "CN", incoterm: "CIP Russia", exporter: "ningbo", codes: ["8517620002"] },
+  land: { label: "road, consignment note, DAP, biscuits from Saudi Arabia", mode: "land", post: "pogranichny", country: "SA", incoterm: "DAP Pogranichny", exporter: "najd", codes: ["1905311100"] },
 };
 // Beside the walks picked above, generated ones (journeys-pairs-<k>.test.ts run them): every choice a file is opened
 // with (docs/build/SCENARIOS.md), and every pair of their values met by some walk (workflow/combos.ts)
 const CARRIAGE: Record<string, Partial<NewShipment>> = {
   "sea-paper": { mode: "sea", billKind: "paper" }, "sea-swb": { mode: "sea", billKind: "swb" }, "sea-ebl": { mode: "sea", billKind: "ebl" }, air: { mode: "air" }, land: { mode: "land" },
 };
-// a maker in China, a maker in Saudi Arabia (GCC origin), a trader in Jebel Ali selling goods of Egyptian origin (Arab), a
-// maker in Iraq new to Sila (Arab, by road through Abdali): `country` the goods' origin, `from` the seller's
+// a maker in China, a maker in Saudi Arabia (CIS free-trade origin), a trader in Jebel Ali selling goods of Egyptian origin (Arab), a
+// maker in Iraq new to Sila (Arab, by road through Verkhny Lars): `country` the goods' origin, `from` the seller's
 const SELLERS: Record<string, { exporter: string; country: string; from: string; city: string; locode: string }> = {
   ningbo: { exporter: "ningbo", country: "CN", from: "CN", city: "Ningbo", locode: "CNNBO" }, najd: { exporter: "najd", country: "SA", from: "SA", city: "Riyadh", locode: "SARUH" },
   jebel: { exporter: "jebel", country: "EG", from: "AE", city: "Jebel Ali", locode: "AEJEA" }, basra: { exporter: "basra", country: "IQ", from: "IQ", city: "Basra", locode: "IQBSR" },
 };
-// lamps (KUCAS), rice (PAFN), tomatoes (PAFN and PAAF's plant quarantine), lipstick (MOH Resolution 340/2025), routers
-// (KUCAS and CITRA), beef (PAFN, halal), biscuits (PAFN); every other requirement in the registry comes with REGULATED
+// lamps (EAEU conformity), rice (Rospotrebnadzor), tomatoes (Rospotrebnadzor and Rosselkhoznadzor's plant quarantine), lipstick (Rospotrebnadzor's state registration), routers
+// (EAEU conformity and Roskomnadzor), beef (Rospotrebnadzor, halal), biscuits (Rospotrebnadzor); every other requirement in the registry comes with REGULATED
 const GOODS: Record<string, string[]> = { lamps: ["9405420039"], rice: ["1006302100"], tomatoes: ["0702000001"], lipstick: ["3304100000"],
   routers: ["8517620002"], beef: ["0201300004"], biscuits: ["1905311100"],
-  // a conformity product, chilled meat and a cosmetic on one file: PAI, PAFN and the Ministry of Health each decide
+  // a conformity product, chilled meat and a cosmetic on one file: Minpromtorg, Rospotrebnadzor and the Ministry of Health each decide
   mixed: ["9405420039", "0201300004", "3304100000"] };
 /** each goods line as the broker corrects its classification, within its heading: the tomatoes are in pieces, preserved
  * (no plant quarantine then), the lamps are glass parts of lamps (no conformity scheme), the beef frozen, the lipstick an
@@ -139,7 +139,7 @@ const UNPAID: Pace[] = ["unpaid-held", "unpaid-lapsed", "unpaid-delivered", "unp
  * customs insisting, the document then asked of its issuer; customs replying to the importer's answer, and the importer
  * answering again; the importer's bank asking the importer for its own documents; the importer and its broker
  * reminding the parties late with theirs. (No agency on Sila and nothing after the filing in the MVP: docs/build/MVP-PLAN.md
- * §1.) PAFN's measure on the goods from their origin taken while the file runs, a test or a
+ * §1.) Rospotrebnadzor's measure on the goods from their origin taken while the file runs, a test or a
  * ban, then lifted; a body's ban Sila records from its circular, lifted, or the file cancelled under it; a document rule
  * Sila's staff add from a change the watcher found, which the post's head signs; a rule Sila turns off, or the post's
  * head turns off at the post, while its document is still to come. The file deleted as it opens (opened by mistake);
@@ -154,7 +154,7 @@ const UNPAID: Pace[] = ["unpaid-held", "unpaid-lapsed", "unpaid-delivered", "unp
  * a set of what it has before the rest (the bank refuses it, and the full set follows); Sila's check holding the
  * presentation (an invoice in another currency than the credit's), the seller presenting as they are or correcting the
  * invoice; the importer closing its bank's space once the bank's part is done; a collecting bank finding a document the
- * collection instruction lists missing from the originals, advising the seller, which sends it. A body's exemption from a document its law lets it lift (PAAF on plants); documents the
+ * collection instruction lists missing from the originals, advising the seller, which sends it. A body's exemption from a document its law lets it lift (Rosselkhoznadzor on plants); documents the
  * parties add beyond the checklist, and a new version of one; the broker confirming the codes. The companies and people:
  * the importer or the broker ending the appointment (the importer appoints another); the importer's consent to send
  * files to customs withdrawn; the supplier or the broker suspended and reinstated; the forwarder or the supplier removed
@@ -168,7 +168,7 @@ const UNPAID: Pace[] = ["unpaid-held", "unpaid-lapsed", "unpaid-delivered", "unp
  * transport document covering two invoices, the importer adding the second as the file opens. The goods in before the
  * original bills, still with the importer's bank: the importer records the bank's shipping guarantee, the delivery order
  * is issued and the declaration filed against it, and an original goes to the agent once the bank releases them. The
- * importer a licensed plant: it gives PAI's industrial exemption certificate on its account and records PAI's exemption
+ * importer a licensed plant: it gives Minpromtorg's industrial exemption certificate on its account and records Minpromtorg's exemption
  * for the shipment, which its broker claims.
  */
 const MORE_TURNS: Pace[] = ["line-declines", "agent-declines", "appointment-declined", "credit-declined", "amendment-declined", "amendment-rejected",
@@ -314,9 +314,9 @@ const buyerBooks = (c: Combo) => BUYER_BOOKS.includes(c.term);
 const VALID: [string[], (c: Combo) => boolean][] = [
   [["term", "carriage"], (c) => !SEA_ONLY.includes(c.term) || c.carriage.startsWith("sea")],
   [["post", "carriage"], (c) => POSTS[c.post].mode === CARRIAGE[c.carriage].mode],
-  // by road from Iraq through Abdali; from Saudi Arabia, or through it from the Gulf, at Nuwaiseeb or Salmi; nothing by road from China
+  // by road from Iraq through Verkhny Lars; from Saudi Arabia, or through it from the Gulf, at Pogranichny or Kani-Kurgan; nothing by road from China
   [["post", "seller", "carriage"], (c) => (c.post === "kani_kurgan") === (c.seller === "basra" && c.carriage === "land")],
-  // (nothing by road from China, but by sea to a GCC port and on by truck under one multimodal bill)
+  // (nothing by road from China, but by sea to a EAEU port and on by truck under one multimodal bill)
   [["carriage", "seller", "pace"], (c) => c.carriage !== "land" || c.seller !== "ningbo" || c.pace === "multimodal" || c.pace === "carriage-stated"],
   // stated after opening by the party contracting the carriage: rice in bulk by sea, or from China under one multimodal bill
   [["pace", "carriage", "goods", "seller"], (c) => c.pace !== "carriage-stated" || (c.carriage === "sea-paper" && c.goods === "rice") || (c.carriage === "land" && c.seller === "ningbo")],
@@ -365,7 +365,7 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   [["pace", "broker"], (c) => c.pace !== "appointment-declined" || ["invited", "in-file", "waits"].includes(c.broker)],
   // customs and the agencies ask only of a file shared with customs
   [["pace", "share"], (c) => !["customs-asks-docs", "answered-in-words", "question-follow-up", "agency-asks-docs", "agency-undertaking", "agency-retest", "agency-refuses", "agency-other-path", "measure-test", "measure-ban"].includes(c.pace) || c.share === "yes"],
-  // PAFN's measures on the food among mixed goods; a post's head at the post (Abdali has none named)
+  // Rospotrebnadzor's measures on the food among mixed goods; a post's head at the post (Verkhny Lars has none named)
   [["pace", "goods"], (c) => !["measure-test", "measure-ban"].includes(c.pace) || c.goods === "mixed"],
   // a file reaches customs only shared with it; an eBL only by sea; a bill's form is changed only by sea, before it is
   // issued (an eBL drafted in Sila switches as its own path walks); the Incoterms rule changed while nobody but the
@@ -442,7 +442,7 @@ const validCombo: Valid = (c: Combo) => VALID.every(([ks, f]) => ks.some((k) => 
 validCombo.ahead = { pace: [...new Set(VALID.filter(([ks]) => ks.includes("pace")).flatMap(([ks]) => ks))].filter((k) => k !== "pace") };
 /** What a generated combination opens the file with, and how. */
 function openingOf(c: Combo): [Partial<NewShipment>, Setup] {
-  const x = SELLERS[c.seller], place = buyerBooks(c) ? x.city : POSTS[c.post].name.en.replace(/ (Port|border)$/, "").replace("Sheremetyevo Airport", "Kuwait");
+  const x = SELLERS[c.seller], place = buyerBooks(c) ? x.city : POSTS[c.post].name.en.replace(/ (Port|border)$/, "").replace("Sheremetyevo Airport", "Russia");
   const named = buyerBooks(c) ? x.locode : POSTS[c.post].locode;
   const full = c.details === "full" ? { locode: x.locode, ...(named ? { termsCode: named } : {}), value: 1000, transportRef: "BK-778120" } : {};
   return [{ ...PAYS[c.pay as Pay], ...CARRIAGE[c.carriage], post: c.post, exporter: x.exporter, country: x.country, from: x.from, incoterm: `${c.term} ${place}`, codes: GOODS[c.goods], ...full },
@@ -532,7 +532,7 @@ const REGULATED: Record<string, string[]> = {
   "lamps, beef and lipstick": ["9405420039", "0201300004", "3304100000"], "biscuits, methanol and buses": ["1905311100", "2905110000", "8702101110"],
   "tomatoes, guts and routers": ["0702000001", "0504000000", "8517620002"],
   // each desk's own goods, walked with every desk on Sila: the Ministry of Health's release to the warehouse and its
-  // permission to circulate, EPA's release on the licence, PAAF's veterinary quarantine
+  // permission to circulate, EPA's release on the licence, Rosselkhoznadzor's veterinary quarantine
   medicines: ["3004100001"], "caustic soda": ["2815110000"], "live sheep": ["0104103000"],
   // a medical device: its registration certificate (Росздравнадзор)
   syringes: ["9018311009"],
@@ -541,13 +541,13 @@ const REG_DIMS = { goods: Object.keys(REGULATED), carriage: Object.keys(CARRIAGE
 // (a credit is issued for a shipment in this walk's months: a 2027 arrival is walked on the other payments)
 const regValid = (c: Combo) => VALID.slice(0, 4).every(([ks, f]) => ks.some((k) => c[k] === undefined) || f({ ...c, post: c.post ?? regPost(c) }))
   && !(c.arrival === "2027" && c.pay === "lc");
-/** the post a regulated walk's goods come in at: by its carriage, and by road from Iraq through Abdali */
+/** the post a regulated walk's goods come in at: by its carriage, and by road from Iraq through Verkhny Lars */
 function regPost(c: Combo) { const m = c.carriage ? CARRIAGE[c.carriage].mode : undefined; return !m ? undefined : m === "sea" ? "spb" : m === "air" ? "airport" : c.seller === "basra" ? "kani_kurgan" : c.seller ? "pogranichny" : undefined; }
 const REG_PAIRS = running === "regulated" && !sampleElsewhere ? pairwise(REG_DIMS, regValid) : [];
 /** a regulated walk's opening: CIF by sea, CIP by air, DAP by road, the goods as they are named */
 function regOpening(c: Combo): [Partial<NewShipment>, Setup] {
   const x = SELLERS[c.seller], post = regPost(c)!, mode = CARRIAGE[c.carriage].mode, term = mode === "sea" ? "CIF" : mode === "air" ? "CIP" : "DAP";
-  const place = POSTS[post].name.en.replace(/ (Port|border)$/, "").replace("Sheremetyevo Airport", "Kuwait");
+  const place = POSTS[post].name.en.replace(/ (Port|border)$/, "").replace("Sheremetyevo Airport", "Russia");
   const dates = c.arrival === "2027" ? { etd: "2027-01-05T09:00:00.000Z", eta: "2027-01-25T09:00:00.000Z" } : {};
   return [{ ...PAYS[c.pay as Pay], ...CARRIAGE[c.carriage], post, exporter: x.exporter, country: x.country, from: x.from, incoterm: `${term} ${place}`, codes: REGULATED[c.goods], ...dates },
     { ...SETUP, agencies: c.agencies as Setup["agencies"] }];
@@ -558,7 +558,7 @@ const factsOfCombo = (c: Combo, codes: string[]) => ({ kw: tariffLines(codes.map
 const on = (part: string) => (part === PART.split(":")[0] ? describe : describe.skip);
 const DAY = 86_400_000, AT = Date.parse("2026-10-01T09:00:00.000Z"), ETD = AT + 10 * DAY, ETA = AT + 30 * DAY;
 const iso = (t: number) => new Date(t).toISOString();
-// (a day typed in a date field, as the field sends it: the start of that Kuwait day, sailing.tsx onDay; manual run 2,
+// (a day typed in a date field, as the field sends it: the start of that Moscow day, sailing.tsx onDay; manual run 2,
 // 15 November: the walks gave the sailing a time of day and never met the form the screens keep it in)
 const field = (t: number) => homeStart(homeDay(t));
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
@@ -609,7 +609,7 @@ function mask(t: string): string {
 /** SILA_CAST=other: the seeded companies and people under other names, words the rules speak in among them */
 const CAST: Record<string, [string, string]> = {
   gulf: ["Payment Exchange Trading", "التبادل والدفع"], dhow: ["Bank Street Foods", "شارع البنك للأغذية"], sahara: ["Arrival Building Supplies", "الوصول لمواد البناء"],
-  kap: ["Loaded Parts Kuwait", "التحميل لقطع الغيار"], ningbo: ["Credit Light Manufacturing", "الاعتماد للإنارة"], mumbai: ["Customs Spice House", "بيت الجمارك للتوابل"],
+  kap: ["Loaded Parts Russia", "التحميل لقطع الغيار"], ningbo: ["Credit Light Manufacturing", "الاعتماد للإنارة"], mumbai: ["Customs Spice House", "بيت الجمارك للتوابل"],
   izmir: ["Order Steel Works", "الطلب للصلب"], najd: ["Line Foods", "الخط للأغذية"], jebel: ["Broker Distribution", "الوسيط للتوزيع"], hansa: ["Change Drives", "التعديل للمحركات"],
   siam: ["Documents Tyre Co.", "المستندات للإطارات"], levante: ["The Supplier Ceramics", "المورد للسيراميك"], wafra: ["Agent Freight", "الوكيل للشحن"],
   pearl: ["Original Sea Line", "الأصل البحري"], gma: ["Guarantee Maritime", "الضمان البحري"], mirqab: ["Declaration Brokerage", "البيان للتخليص"],
@@ -692,7 +692,7 @@ type Pace = "as-told" | "bank-late" | "takes-late" | "pays-late" | "returns-invo
   | "origin-uncertified" | "invoice-undetailed" | "asks-around"
   | "origin-differs" | "price-differs" | "code-differs" | "wrong-slot" | "returned-late"
   | "hands-some" | "forwarder-hands" | "shared-container" | "two-suppliers" | "trust-receipt" | "opened-arrived" | "opened-shipped" | "presents-late" | "says-paid";
-/** Kuwait's tariff changed by a walk, put back before the next */
+/** the EAEU tariff changed by a walk, put back before the next */
 let tariffMoved = false;
 /** the importer a broker opens its file for, where it isn't Gulf Horizon (a client the broker invited to Sila) */
 let client: string | undefined;
@@ -778,8 +778,8 @@ const parties = () => { const s = file(); return [...new Set([s.importer, s.brok
 /** the companies the walks name by their e-mail, not on Sila: the seller's bank, an agent at arrival, another agent the
  * importer asks for the delivery order, a line the supplier books with */
 const SELLER_BANK = { name: "Bank of Ningbo, Trade Finance", email: "tradefinance@bankofningbo.example" };
-const LINK_AGENT = { name: "Kuwait Shipping Agencies Co.", email: "do@kw-shipping-agencies.example", country: "KW" };
-const ASKED_AGENT = { name: "Al-Sanabel Shipping Agency", email: "do@sanabel-shipping.example", country: "KW" };
+const LINK_AGENT = { name: "Baltic Shipping Agencies Co.", email: "do@baltic-shipping-agencies.example", country: "RU" };
+const ASKED_AGENT = { name: "Al-Sanabel Shipping Agency", email: "do@sanabel-shipping.example", country: "RU" };
 const EMAIL_LINE = { name: "Arabian Sea Line", email: "docs@arabian-sea-line.example", country: "AE" };
 /** a party on another eBL platform (DCSA PINT): the buyer's holding company, and the carrier that issues eBLs there */
 const WAVE_PARTY = { name: "Gulf Horizon Holding", platform: "WAVE", code: "GHH-01", codeList: "WAVE" };
@@ -789,8 +789,8 @@ const fromWave = (holder: string, number: string, shipper: string, td: string, l
   carrier: { name: "Ocean Network Express", code: "ONEY" }, carrierParty: { name: "Ocean Network Express", platform: "WAVE", code: "ONEY", codeList: "SMDG" }, shipper,
   vessel: "ONE Harmony", voyage: "042W", containers: ["ONEU1234566"], packages: 10 * lines, grossKg: 110 * lines,
   history: [{ action: "ISSU", by: "Ocean Network Express", to: shipper, on: "WAVE", at: iso(ETD) }, { action: "TRNS", by: shipper, to: nm(holder), on: "WAVE", at: iso(ETD + DAY) }] });
-/** a bank licensed in Kuwait the importer applies to by its e-mail, once the first declined its credit */
-const SECOND_BANK = { name: "Sberbank", email: "tf@sberbank.example", country: "KW" };
+/** a bank licensed in Russia the importer applies to by its e-mail, once the first declined its credit */
+const SECOND_BANK = { name: "Sberbank", email: "tf@sberbank.example", country: "RU" };
 /** the line the supplier names: the walk's own, or (once one declined) the other */
 const lineFor = () => ((how.line === "email") !== declined.has("line") ? EMAIL_LINE : "pearl");
 /** the agent at arrival the transport document names */
@@ -955,7 +955,7 @@ function staleWords(s: Shipment, org: string, text: string): string[] {
  */
 const OFFERED = process.env.SILA_OFFERED === "all" || running === "picked";
 /** what the screens offer and the commands they call, by the rules that show them (policy.ts) */
-const NEW = (k: string) => ({ name: `Offered Test ${k}`, email: `offered-${k}@test.example`, country: k === "fwd" ? "KW" : "CN" });
+const NEW = (k: string) => ({ name: `Offered Test ${k}`, email: `offered-${k}@test.example`, country: k === "fwd" ? "RU" : "CN" });
 function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string; person: string }) => unknown][] {
   const out: [string, string, (c: State, a: { org: string; person: string }) => unknown][] = [];
   for (const org of parties()) {
@@ -986,8 +986,8 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
       for (const o of rules.handTargets(st, s, a)) add(`"Hand them over" to ${nm(o)}`, (c, x) => ACTS.handOver(c, x, id, o));
     }
     // the bank, the way documents go out, another invoice, a telex release, who sends a document
-    // (from the banks licensed in Kuwait, as the picker lists them)
-    if (rules.canNameBank(st, s, a) && !s.bank) add('"Name your bank"', (c, x) => ACTS.nameBank(c, x, id, { name: "Alfa-Bank", email: "tf@alfabank.ru", country: "KW" }));
+    // (from the banks licensed in Russia, as the picker lists them)
+    if (rules.canNameBank(st, s, a) && !s.bank) add('"Name your bank"', (c, x) => ACTS.nameBank(c, x, id, { name: "Alfa-Bank", email: "tf@alfabank.ru", country: "RU" }));
     if (rules.canSetDistribution(st, a, s)) add(`"Send documents automatically" ${s.autoRelease ? "off" : "on"}`, (c, x) => ACTS.setDistribution(c, x, id, !s.autoRelease));
     if (rules.canAddInvoice(st, a, s)) add('"Add an invoice"', (c, x) => ACTS.addInvoice(c, x, id));
     if (rules.canReleaseByTelex(st, s, a)) add('"Released by telex"', (c, x) => ACTS.releaseByTelex(c, x, id, "TLX-OFFERED"));
@@ -1151,8 +1151,8 @@ const RU_AUDIT = process.env.RU_AUDIT, ruAudit = new Set<string>();
 afterAll(() => { if (RU_AUDIT && ruAudit.size) fs.appendFileSync(RU_AUDIT, [...ruAudit].join("\n") + "\n"); });
 function screenProps(where: string, who: string, words: { screen: string; words: { en: string; ar: string; ru?: string } }[], self?: string) {
   const s = file();
-  // a party reads its own acts as "you": its bank set's page said "Hawalli Office Furniture marked the draft accepted"
-  // to Hawalli while its file said "You marked the draft accepted" (the review of 10 November)
+  // a party reads its own acts as "you": its bank set's page said "Khimki Office Furniture marked the draft accepted"
+  // to Khimki while its file said "You marked the draft accepted" (the review of 10 November)
   const own = self ? [st.orgs[self]?.name.en, st.orgs[self]?.short.en].filter((x): x is string => !!x && x.length >= 4) : [];
   const opensWithSelf = (t: string) => t.split(/(?<=[.:!?])\s+/).find((x) => own.some((n) => x.startsWith(`${n} `) && /^[a-z]/.test(x.slice(n.length + 1))));
   const named = [...new Set([...fileParties(s), s.bank, s.agent, s.forwarder].filter((x): x is string => !!x))].map((id) => st.orgs[id]).filter((o) => !!o && /[\u0600-\u06FF]/.test(o.name.ar));
@@ -1200,11 +1200,11 @@ function screenProps(where: string, who: string, words: { screen: string; words:
     // "… issues its bill of lading, Sila sends them to the bank. Then you pass the eBL to the bank", D474)
     if (s.billKind === "ebl" && eblCalledBill(w.words.en))
       problems.push(`${where}: ${at(w)} calls the eBL a bill of lading too: "${w.words.en.slice(0, 220)}"`);
-    // a document the file's rules ask for by its own name is called that on every screen (run D, 10 November: "GCC
+    // a document the file's rules ask for by its own name is called that on every screen (run D, 10 November: "EAEU
     // certificate of origin" and "Certificate of origin" on the opening form), unless a copy sent under the plain name is there
     for (const [t, n] of askedAs) { const bare = w.words.en.replace(new RegExp(n.specific, "gi"), "").match(new RegExp(`\\b${n.plain}\\b`, "i"));
       if (bare && !Object.values(st.docs).some((d) => d.shipment === s.id && d.type === t && docAs(s, d).en !== n.specific)) problems.push(`${where}: ${at(w)} names the ${n.specific} "${bare[0]}": "${w.words.en.slice(0, 200)}"`); }
-    // an agency's approval is called as its row names it ("CITRA type approval"), never by the library's plain name for
+    // an agency's approval is called as its row names it ("Roskomnadzor type approval"), never by the library's plain name for
     // any approval (manual run 4, M55: one approval went by three names on one file)
     for (const plain of agencyRows.length ? [DOC.AGENCY.name.en, DOC.AGENCY.short.en] : []) { const m = new RegExp(`\\b${plain}\\b`, "i").exec(w.words.en);
       if (m) problems.push(`${where}: ${at(w)} names an agency's approval "${m[0]}", not as its row names it (${agencyRows.map((i) => i.label!.en).join(", ")}): "${w.words.en.slice(0, 200)}"`); }
@@ -1583,7 +1583,7 @@ function snapshotOf(where: string) {
     const tf = file(), tp = tf?.termsPlace ?? (tf?.incoterm ? { en: incotermOf(tf.incoterm).place, ar: incotermOf(tf.incoterm).place } : undefined);
     if (tf && tp?.en && termsWords(tf).ar === termsWords(tf).en && !textSeen.has(`typed:${tp.en}`)) { textSeen.add(`typed:${tp.en}`); texts.push(JSON.stringify({ k: "typed", texts: [tp.en] })); }
     // (and a company's address as it registered it: a city it gave in one language only reads the same in both, on the
-    // order the supplier answers too, "Registered address: Kuwait")
+    // order the supplier answers too, "Registered address: Russia")
     for (const o of Object.values(st.orgs)) for (const x of [o.city?.ar === o.city?.en ? o.city?.en : undefined, o.address?.street, o.address?.postCode])
       if (x && !textSeen.has(`typed:${x}`)) { textSeen.add(`typed:${x}`); texts.push(JSON.stringify({ k: "typed", texts: [x] })); }
     for (const o of Object.values(st.orgs)) if (!textSeen.has(`org:${o.id}:${o.short.en}`)) { textSeen.add(`org:${o.id}:${o.short.en}`); texts.push(JSON.stringify({ k: "org", id: o.id, kind: o.kind, short: o.short, name: o.name })); }
@@ -1845,7 +1845,7 @@ function entered(type: string, part?: number): Entered {
     .map((l) => ({ ...l, ...(elsewhere ? { origin: elsewhere } : {}), ...(recoded && SIBLING[l.hs ?? ""] ? { hs: SIBLING[l.hs!] } : {}), ...(cheaper ? { unitPrice: 9, value: l.qty * 9 } : {}) }));
   // (under a credit, the invoice made out to the importer by its legal name; or, the turn, to another buyer until corrected)
   const buyerName = type === "INV" && s.payment === "lc" ? (pace === "invoice-other-buyer" && !once.has("buyer-corrected") ? "Al Rawdah Foods Co." : `${st.orgs[s.importer].name.en} W.L.L.`) : undefined;
-  // (flawed: the first line's amount isn't its quantity times its price, its code is no line of Kuwait's tariff (a code
+  // (flawed: the first line's amount isn't its quantity times its price, its code is no line of the EAEU tariff (a code
   // with the same six digits would take the file's own), and the invoice states another Incoterms rule than the file's)
   if (type === "INV" && flaw) {
     const bad = planted(stated.map((l, i) => (i ? l : { ...l, value: l.value + 50, hs: "9999999999" })));
@@ -1861,7 +1861,7 @@ function entered(type: string, part?: number): Entered {
     : type === "INV" && pace === "origin-uncertified" ? stated.map((l, i) => (i ? l : { ...l, origin: "" })) : stated;
   // (the invoice states the marks on the packages, as a detailed invoice does: with each line's packages and weights, it
   // stands for the packing list; the turn's invoice without its packages and weights doesn't state them either)
-  const marks = type === "INV" && pace !== "invoice-undetailed" ? { marks: `${st.orgs[s.importer]?.short.en.toUpperCase() ?? "IMPORTER"} / KUWAIT / ${s.id}` } : {};
+  const marks = type === "INV" && pace !== "invoice-undetailed" ? { marks: `${st.orgs[s.importer]?.short.en.toUpperCase() ?? "IMPORTER"} / RUSSIA / ${s.id}` } : {};
   if (type === "INV" || type === "PROFORMA") return { ...base, ...marks, currency: euros ? "EUR" : "USD", incoterm: s.incoterm, lines: given, total: given.reduce((x, l) => x + l.value, 0),
     // (the turn: the account the proforma names, which the importer's transfer then misses)
     ...(type === "PROFORMA" && pace === "transfer-account" ? { payAccount: SELLER_ACCT } : {}), ...(buyerName ? { buyerName } : {}) } as Entered;
@@ -1887,7 +1887,7 @@ function entered(type: string, part?: number): Entered {
     if (flaw && !packedIn) once.add("flaw-HEALTH-batch");
     return { ...base, verifyRef: `V-${n}`, validUntil: flaw && packedIn ? ranOut : yearOn, covers: { batches: [flaw ? planted("B-9") : "B-1"] } };
   }
-  // the inspection report names its body and the technical evaluation it rests on, as the entry form asks (KUCAS §1–2)
+  // the inspection report names its body and the technical evaluation it rests on, as the entry form asks (EAEU conformity §1–2)
   // the weight certificate (a draft survey) of goods in bulk: each line's weights, and the cargo's (D507)
   if (type === "WEIGHT") return { ...base, validUntil: yearOn, lines: lines.map((l) => ({ ...l, packages: 0 })),
     netKg: lines.reduce((x, l) => x + (l.netKg ?? 0), 0), grossKg: lines.reduce((x, l) => x + (l.grossKg ?? 0), 0) } as Entered;
@@ -1912,7 +1912,7 @@ function entered(type: string, part?: number): Entered {
   // consignee without its prior agreement, URC 522 Art. 10(a): the shipper's order.)
   const carried = both ? opening.length + 1 : lines.length;
   if (TRANSPORT.includes(type)) return { ...base, consignee: flaw ? planted("al-rawdah") : s.payment === "lc" || s.payment === "cad"
-    ? (s.billKind === "paper" ? (s.payment === "lc" && how.bank === "link" && s.bank ? s.bank : s.exporter) : s.bank ?? s.importer) : s.importer, grossKg: 110 * carried, pol: "Origin", pod: "Kuwait",
+    ? (s.billKind === "paper" ? (s.payment === "lc" && how.bank === "link" && s.bank ? s.bank : s.exporter) : s.bank ?? s.importer) : s.importer, grossKg: 110 * carried, pol: "Origin", pod: "Russia",
     // (bulk has no packages; its charter party bill says it is subject to the charter party)
     ...(s.bulk ? { charterParty: iso(AT - 20 * DAY).slice(0, 10) } : { packages: 10 * carried }),
     // (opened with its full details, the ports are picked from UN/LOCODE's list)
@@ -2164,10 +2164,10 @@ function eblMove(): boolean {
 
 const PDF = (name: string) => ({ name, size: 48_000, sha256: (n++).toString(16).padStart(64, "0"), mime: "application/pdf" });
 /** what a company new to Sila gives with each of its papers */
-const PAPER: Record<string, Entered> = { CR: { number: "CR-445120", validUntil: iso(AT + 400 * DAY) } as Entered, SIG: { number: "SIG-2026-118" } as Entered, CHAMBERCERT: { number: "KCCI-88120", validUntil: iso(AT + 300 * DAY) } as Entered };
+const PAPER: Record<string, Entered> = { CR: { number: "CR-445120", validUntil: iso(AT + 400 * DAY) } as Entered, SIG: { number: "SIG-2026-118" } as Entered, CHAMBERCERT: { number: "TPP-88120", validUntil: iso(AT + 300 * DAY) } as Entered };
 /**
  * Sila's verification, where an eBL passes only between companies Sila has verified: a company new to Sila gives what
- * verifies it when its step says so (a supplier abroad its checklist; one in Kuwait registers from its link and gives its
+ * verifies it when its step says so (a supplier abroad its checklist; one in Russia registers from its link and gives its
  * papers), Sila's checks run on a supplier's application, and Sila's reviewer checks each paper with its issuer and decides.
  */
 function verifyMove(): boolean {
@@ -2373,7 +2373,7 @@ function moveOnce(): boolean {
   // the Incoterms rule changed before the deal stands: who books the carriage changes with it
   if (pace === "corrects-terms" && !turned && before) {
     const rule = sellerCarries(s.incoterm) ? (s.mode === "sea" ? "FOB" : "FCA") : s.mode === "sea" ? "CIF" : s.mode === "air" ? "CIP" : "DAP";
-    const place = sellerCarries(s.incoterm) ? SELLERS[Object.keys(SELLERS).find((k) => SELLERS[k].country === s.origin.country) ?? "ningbo"].city : POSTS[s.post].name.en.replace(/ (Port|border)$/, "").replace("Sheremetyevo Airport", "Kuwait");
+    const place = sellerCarries(s.incoterm) ? SELLERS[Object.keys(SELLERS).find((k) => SELLERS[k].country === s.origin.country) ?? "ningbo"].city : POSTS[s.post].name.en.replace(/ (Port|border)$/, "").replace("Sheremetyevo Airport", "Russia");
     taking(imp, `changes the Incoterms rule to ${rule}`, () => COMMANDS.correctDetails(st, actor(imp), id, { terms: { rule, place } })); return true;
   }
   // the bill's form changed by sea before it is issued
@@ -2417,7 +2417,7 @@ function moveOnce(): boolean {
     // (whoever named it names another: the importer that books, or the supplier)
     const by = sellerCarries(s.incoterm) ? s.exporter : imp;
     doing(by, "names another forwarder in its place", () => (by === imp
-      ? COMMANDS.correctDetails(st, actor(imp), id, { forwarder: COMMANDS.inviteOrg(st, actor(imp), "Second Line Freight", "KW", "ops@second-line.example", "forwarder") as string })
+      ? COMMANDS.correctDetails(st, actor(imp), id, { forwarder: COMMANDS.inviteOrg(st, actor(imp), "Second Line Freight", "RU", "ops@second-line.example", "forwarder") as string })
       : COMMANDS.nameForwarder(st, actor(by), id, { name: "Second Line Freight", email: "ops@second-line.example", country: st.orgs[by].country })));
     return true;
   }
@@ -2527,13 +2527,14 @@ function moveOnce(): boolean {
       return true;
     }
   }
-  // and in another version a line gains an agency's release (PAI's conformity scheme, or PAFN's): what it needs is asked
+  // and in another version a line's goods come under another body (Rospotrebnadzor's state registration, or
+  // Rosselkhoznadzor's veterinary control): what it needs is asked
   if (pace === "tariff-adds" && !turned && started && !isDeclared(s) && s.checklist.some((i) => i.type === "INV" && !!i.doc)) {
     const d = JSON.parse(fs.readFileSync(tariffPath(), "utf8")) as TariffData, code = s.lines[0]?.hs;
     const line = d.lines.find((l) => l[0] === code);
     if (line) {
-      const add = line[5].includes(52) ? 2 : 52, was = s.checklist.map((i) => i.type).join(", ");
-      taking("sila", `Kuwait's tariff in a new version: ${code} also needs ${add === 52 ? "PAI's" : "PAFN's"} release`, () => { line[5] = [...line[5], add]; setTariff(d); tariffMoved = true; COMMANDS.retariffFiles(st, { org: "sila", person: "system" }); });
+      const add = line[5].includes(4) ? 1 : 4, was = s.checklist.map((i) => i.type).join(", ");
+      taking("sila", `the tariff in a new version: ${code} also comes under ${add === 4 ? "Rospotrebnadzor" : "Rosselkhoznadzor"}`, () => { line[5] = [...line[5], add]; setTariff(d); tariffMoved = true; COMMANDS.retariffFiles(st, { org: "sila", person: "system" }); });
       log.push(`  checklist ${was} → ${file().checklist.map((i) => i.type).join(", ")}`);
       return true;
     }
@@ -2546,15 +2547,15 @@ function moveOnce(): boolean {
   // ---- the goods in before the original bills: the importer records its bank's shipping guarantee (offered beside its
   // step), and hands an original to the agent once the bank releases them
   if (pace === "shipping-guarantee" && !turned && rules.canRecordGuarantee(st, s, actor(imp))) { taking(imp, "records its bank's shipping guarantee to the carrier", () => COMMANDS.recordGuarantee(st, actor(imp), id, `SG-${step}`)); return true; }
-  // the importer a licensed plant: PAI's certificate on its account, and PAI's exemption for this shipment on the file
+  // the importer a licensed plant: Minpromtorg's certificate on its account, and Minpromtorg's exemption for this shipment on the file
   if (pace === "industry-exemption" && !turned && st.orgs[imp]?.member && !!s.broker && !isDeclared(s) && s.lines.length) {
-    taking(imp, "gives PAI's industrial exemption certificate and records PAI's exemption for this shipment", () => {
-      COMMANDS.setIndustry(st, actor(imp), { ref: `PAI-IE-${step}`, on: iso(now), codes: [s.lines[0].hs.slice(0, 6)] });
+    taking(imp, "gives Minpromtorg's industrial exemption certificate and records Minpromtorg's exemption for this shipment", () => {
+      COMMANDS.setIndustry(st, actor(imp), { ref: `MPT-IE-${step}`, on: iso(now), codes: [s.lines[0].hs.slice(0, 6)] });
       COMMANDS.recordIndustry(st, actor(imp), id, `B9-${step}`);
     });
     return true;
   }
-  // the importer exempt from duty on another body's decision (a military body, a mission, a charity, KDIPA's licensed
+  // the importer exempt from duty on another body's decision (a military body, a mission, a charity, the Ministry of Economic Development's licensed
   // investment), or the goods returned: it records it with the body's reference (the export declaration's), each walk
   // another basis
   if (pace === "duty-exempt" && !turned && st.orgs[imp]?.member && !!s.broker && !isDeclared(s) && s.lines.length && rules.canRecordDutyExempt(st, s, actor(imp))) {
@@ -2575,10 +2576,10 @@ function moveOnce(): boolean {
     if (gb && st.orgs[gb] && planOf(gb)?.primary?.kind === "guaranteeCancel" && planOf(gb)?.tone === "do") { doing(gb, "records its shipping guarantee cancelled", () => COMMANDS.cancelGuarantee(st, actor(gb), id)); return true; } }
   // ---- a body's exemption, documents added beyond the checklist, the codes confirmed
   const lift = pace === "exemption" ? s.checklist.find((i) => rules.canRecordExemption(st, s, actor(imp), i)) : undefined;
-  if (lift) { taking(imp, `records PAAF's exemption from the ${lift.label.en}`, () => COMMANDS.recordExemption(st, actor(imp), id, lift.key, `PAAF-EX-${step}`, iso(now))); return true; }
+  if (lift) { taking(imp, `records Rosselkhoznadzor's exemption from the ${lift.label.en}`, () => COMMANDS.recordExemption(st, actor(imp), id, lift.key, `RSN-EX-${step}`, iso(now))); return true; }
   if (pace === "adds-document" && started) {
     // (a document whose form lists the goods, a packing list the file doesn't ask: its lines as the file has them)
-    const linesFor = (t: DocType) => kindOf(t) ? { lines: s.lines.map((l) => ({ ...l, packages: l.packages || 1, grossKg: l.grossKg || 1 })), marks: "SILA / KWI" } : {};
+    const linesFor = (t: DocType) => kindOf(t) ? { lines: s.lines.map((l) => ({ ...l, packages: l.packages || 1, grossKg: l.grossKg || 1 })), marks: "SILA / SVO" } : {};
     for (const [org, role] of [[imp, "importer"], [s.exporter, "exporter"]] as const) {
       const x = st.orgs[org]?.member ? extrasFor(s, role, now)[0] : undefined;
       if (!x || once.has(`added ${org}`)) continue;
@@ -2593,8 +2594,8 @@ function moveOnce(): boolean {
   // the brokerage the importer invited registers from Sila's e-mail
   if (s.awaitingBroker && !s.broker && !st.orgs[s.awaitingBroker].member) {
     const b = s.awaitingBroker;
-    doing(b, "registers from Sila's e-mail", () => COMMANDS.registerCompany(st, null, { kind: "broker", name: "Najm Customs Brokerage", cr: "CR-77120", city: "Kuwait", email: "ops@najm-brokerage.example",
-      licence: "KGAC-BL-4410", person: { name: "Hamad Al-Najm", role: "Licensed customs broker", email: "hamad@najm-brokerage.example" } }, b));
+    doing(b, "registers from Sila's e-mail", () => COMMANDS.registerCompany(st, null, { kind: "broker", name: "Najm Customs Brokerage", cr: "CR-77120", city: "Russia", email: "ops@najm-brokerage.example",
+      licence: "FCS-BL-4410", person: { name: "Hamad Al-Najm", role: "Licensed customs broker", email: "hamad@najm-brokerage.example" } }, b));
     return true;
   }
   // the client names the supplier of the file its broker opened for it
@@ -2687,7 +2688,7 @@ function moveOnce(): boolean {
   if (pace === "forwarder-declines" && !turned && s.forwarder && isDo(s.forwarder) && declinableAs(s, s.forwarder) === "forwarder") { const f = s.forwarder; taking(f, "declines the booking", () => COMMANDS.declineRequest(st, actor(f), id, "No space on the sailings in that window")); return true; }
   if (imPlan?.primary?.kind === "details" && /declined the booking/.test(imPlan.title)) {
     doing(imp, "names another forwarder, by its e-mail", () => {
-      const next = COMMANDS.inviteOrg(st, actor(imp), "Second Line Freight", "KW", "ops@second-line.example", "forwarder") as string;
+      const next = COMMANDS.inviteOrg(st, actor(imp), "Second Line Freight", "RU", "ops@second-line.example", "forwarder") as string;
       COMMANDS.correctDetails(st, actor(imp), id, { forwarder: next });
     });
     return true;
@@ -2837,17 +2838,17 @@ function moveOnce(): boolean {
   if (measure && (measure.action === "ban" || now >= arrival())) { ofItsOwn("sila", "records Rosselkhoznadzor's directive lifting its measure", () => COMMANDS.liftBan(st, actor("sila"), { body: measure.org, lifts: [measure.ref], ref: "RSN-M-26-131", issued: iso(now) })); return true; }
   // a body's ban on the goods from their origin, recorded by Sila from its circular: lifted, or the file cancelled under it
   if ((pace === "ban-lifted" || pace === "ban-cancels") && !turned && invoiced && !isDeclared(s)) {
-    taking("sila", "records a customs circular banning the goods from their origin", () => COMMANDS.publishBan(st, actor("sila"), { body: CUSTOMS, ref: "KGAC-C-26-31", issued: iso(now),
+    taking("sila", "records a customs circular banning the goods from their origin", () => COMMANDS.publishBan(st, actor("sila"), { body: CUSTOMS, ref: "FCS-C-26-31", issued: iso(now),
       product: { en: "These goods", ar: "هذه البضاعة" }, hazard: { en: "Pending a safety review of the origin's exports", ar: "إلى حين مراجعة سلامة صادرات بلد المنشأ" }, hs: [s.lines[0].hs!], countries: [s.origin.country] }));
     return true;
   }
-  if (pace === "ban-lifted" && turned && (st.measures ?? []).some((m) => m.ref === "KGAC-C-26-31" && !m.lifted)) { ofItsOwn("sila", "records the ban lifted", () => COMMANDS.liftBan(st, actor("sila"), { body: CUSTOMS, lifts: ["KGAC-C-26-31"], ref: "KGAC-C-26-44", issued: iso(now) })); return true; }
+  if (pace === "ban-lifted" && turned && (st.measures ?? []).some((m) => m.ref === "FCS-C-26-31" && !m.lifted)) { ofItsOwn("sila", "records the ban lifted", () => COMMANDS.liftBan(st, actor("sila"), { body: CUSTOMS, lifts: ["FCS-C-26-31"], ref: "FCS-C-26-44", issued: iso(now) })); return true; }
   // a document rule Sila's staff add for these goods from a change the watcher found; the post's head signs it
   if (pace === "rule-added" && !turned && proformaIn && !isDeclared(s)) {
     taking("sila", "adds a document rule from a change the watcher found", () => {
-      COMMANDS.regulationChanged(st, actor("sila"), { source: "kgac-circulars", publisher: { en: "KGAC", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 32/2026: pre-shipment inspection"], removed: [] });
+      COMMANDS.regulationChanged(st, actor("sila"), { source: "fts-news", publisher: { en: "FCS", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 32/2026: pre-shipment inspection"], removed: [] });
       COMMANDS.addRule(st, actor("sila"), { layer: "goods", type: "INSPECTION", owner: "exporter", due: "before_shipping", when: { hs: [s.lines[0].hs!.slice(0, 4)] },
-        source: { en: "KGAC Circular 32/2026", ar: "تعميم الجمارك 32/2026" }, note: { en: "A pre-shipment inspection certificate", ar: "شهادة فحص قبل الشحن" } });
+        source: { en: "FCS Circular 32/2026", ar: "تعميم الجمارك 32/2026" }, note: { en: "A pre-shipment inspection certificate", ar: "شهادة فحص قبل الشحن" } });
       COMMANDS.decideRegChange(st, actor("sila"), st.regChanges![0].id, "rules_changed", "A pre-shipment inspection is now asked for these goods", [st.rules.at(-1)!.id]);
     });
     return true;
@@ -3026,8 +3027,8 @@ function moveOnce(): boolean {
       const [what, kind, note, terms]: [string, UnpaidInstruction, string, Parameters<typeof COMMANDS.instructCollection>[6]] =
         held ? ["instructs the bank to return the documents after all", "return", "The buyer won't pay after all", {}]
         : pace === "unpaid-held" || pace === "held-returned" || pace === "dishonoured-held" ? [`instructs the bank to hold ${pace === "dishonoured-held" ? "the accepted draft" : "the documents"} while the buyer may still pay`, "hold", "Hold them: the buyer says it pays next week", {}]
-        : pace === "unpaid-delivered" ? ["instructs the bank to release the documents to another buyer, against payment", "deliver", "", { to: "Al Rawdah Foods, Kuwait", against: 800 }]
-        : pace === "unpaid-delivered-free" ? ["instructs the bank to release the documents to another buyer, free of payment", "deliver", "", { to: "Al Rawdah Foods, Kuwait" }]
+        : pace === "unpaid-delivered" ? ["instructs the bank to release the documents to another buyer, against payment", "deliver", "", { to: "Al Rawdah Foods, Russia", against: 800 }]
+        : pace === "unpaid-delivered-free" ? ["instructs the bank to release the documents to another buyer, free of payment", "deliver", "", { to: "Al Rawdah Foods, Russia" }]
         : pace === "unpaid-returned" || second ? ["instructs the bank to return the documents", "return", "", {}]
         : pace === "dishonoured" || pace === "unpaid-protested" ? ["instructs the bank to have the draft protested", "protest", "", {}]
         : ["instructs the bank to present the documents again for less", "amend", "Agreed with the buyer", { amount: 900 }];
@@ -3128,13 +3129,13 @@ function moveOnce(): boolean {
   if (pace === "space-closed" && !turned && s.bank && s.bankSettled && bankSpace(st, s, s.bank) && !bankAtWork(st, s, s.bank)) { const k = s.bank; taking(imp, `closes ${owns(nm(k))} space`, () => COMMANDS.closeBankSpace(st, actor(imp), id, k)); return true; }
   // the documents back unpaid, the goods consigned to the bank: the seller instructs it on them, and the bank releases
   // them where it names (owner, 13 November)
-  if (rules.instructsBankOnGoods(st, s, actor(s.exporter)) && !s.bankHold!.instruction) { doing(s.exporter, "instructs the bank to release the goods to another buyer", () => COMMANDS.instructBankOnGoods(st, actor(s.exporter), id, "release", "Al Rawdah Foods, Kuwait")); return true; }
+  if (rules.instructsBankOnGoods(st, s, actor(s.exporter)) && !s.bankHold!.instruction) { doing(s.exporter, "instructs the bank to release the goods to another buyer", () => COMMANDS.instructBankOnGoods(st, actor(s.exporter), id, "release", "Al Rawdah Foods, Russia")); return true; }
   if (s.bankHold?.instruction?.kind === "release" && !s.bankHold.released && rules.canReleaseGoods(st, s, actor(s.bankHold.bank))) { doing(s.bankHold.bank, "releases the goods where the seller instructed", () => COMMANDS.releaseGoods(st, actor(s.bankHold!.bank), id, `QB-G-${step}`, s.bankHold!.instruction!.to)); return true; }
   // goods consigned to the bank: it releases them once it released the documents
   if (s.bankHold && !s.bankHold.released && set?.acts?.some((x) => x.kind === "released" || x.kind === "accepted")) { doing(s.bankHold.bank, "releases the goods", () => COMMANDS.releaseGoods(st, actor(s.bankHold!.bank), id, `QB-G-${step}`)); return true; }
   // customs and the agencies, each when its desk leads with it
   if (regulate()) return true;
-  // the broker: prepares the declaration, has it approved, files it in MicroClear, each when its step says so
+  // the broker: prepares the declaration, has it approved, files it in the customs system, each when its step says so
   if (s.broker) {
     const d = s.declaration, p = planOf(s.broker), go = !!p && (p.tone === "do" || p.tone === "fix");
     // (a licensed broker's "Approve and sign" prepares and approves in one go, the clerk's sends it to one: each is the
@@ -3145,26 +3146,26 @@ function moveOnce(): boolean {
     const holdForArrival = (pace === "cancel-arrived" || pace === "agent-declines") && !hasArrived(s, now);
     if (go && d.state === "draft" && /approve/i.test(p!.title) && !holdForArrival && !refusals(approveBlockers(st, s, licensed(s.broker))).length) { doing(s.broker, "approves the declaration", () => COMMANDS.approveDeclaration(st, licensed(s.broker!), id)); return true; }
     // (with the filing package Sila made on the server for the file's check report: api.ts)
-    // (where the walk records what MicroClear shows after, the broker keeps MicroClear's printout on the file with the number)
-    const printout = pace === "after-filing" ? { name: "microclear-td.pdf", size: 120_000, sha256: (n++).toString(16).padStart(64, "0") } : undefined;
+    // (where the walk records what the customs system shows after, the broker keeps the customs system's printout on the file with the number)
+    const printout = pace === "after-filing" ? { name: "dt-printout.pdf", size: 120_000, sha256: (n++).toString(16).padStart(64, "0") } : undefined;
     if (go && d.state === "approved") {
-      doing(s.broker, `downloads the filing package and records the MicroClear filing${printout ? ", with its printout" : ""}`, () => { COMMANDS.recordPackagePdf(st, null, id, reportIdOf(file()), { sha256: (n++).toString(16).padStart(64, "0"), size: 240_000, pages: 12 }); COMMANDS.recordFiled(st, actor(s.broker!), id, "TD-26-0001", printout); });
+      doing(s.broker, `downloads the filing package and records the the customs system filing${printout ? ", with its printout" : ""}`, () => { COMMANDS.recordPackagePdf(st, null, id, reportIdOf(file()), { sha256: (n++).toString(16).padStart(64, "0"), size: 240_000, pages: 12 }); COMMANDS.recordFiled(st, actor(s.broker!), id, "TD-26-0001", printout); });
       const decl = printout && file().docs.find((x) => st.docs[x]?.type === "DECL");
-      if (printout && (!decl || !seesDoc(st, file(), imp, decl))) problems.push(`step ${step}: MicroClear's printout isn't on the file for ${nm(imp)}`);
+      if (printout && (!decl || !seesDoc(st, file(), imp, decl))) problems.push(`step ${step}: the customs system's printout isn't on the file for ${nm(imp)}`);
       return true;
     }
-    // what MicroClear shows after filing, recorded on the file: the broker the examination (the goods differed), and
+    // what the customs system shows after filing, recorded on the file: the broker the examination (the goods differed), and
     // customs (or the broker, on a file customs doesn't see) the release
     if (pace === "after-filing" && d.state === "filed" && !d.examination) { const k = s.broker; taking(k, "records the examination: the goods differed", () => COMMANDS.recordAfterFiling(st, actor(k), id, "examination", { result: "differs", note: "Two cartons more than declared", on: iso(now) })); return true; }
     if (pace === "after-filing" && d.state === "filed" && d.examination && !d.release) {
       const by = rules.customsSees(st, actor(CUSTOMS), s) ? CUSTOMS : s.broker;
-      ofItsOwn(by, "records the release MicroClear shows", () => COMMANDS.recordAfterFiling(st, actor(by), id, "release", { ref: "RL-26-0001", on: iso(now) })); return true;
+      ofItsOwn(by, "records the release the customs system shows", () => COMMANDS.recordAfterFiling(st, actor(by), id, "release", { ref: "RL-26-0001", on: iso(now) })); return true;
     }
-    // goods an agency refused: the broker files their re-export (or destruction) in MicroClear, and records its reference
+    // goods an agency refused: the broker files their re-export (or destruction) in the customs system, and records its reference
     const refused = Object.values(s.agencies ?? {}).find((x) => !!x.outcome && isRefusal(x.outcome.kind))?.outcome;
     if (go && d.state === "filed" && refused && !d.disposal && /refused the goods/.test(p!.title)) {
       const how = refused.kind === "destroy" ? "destroy" : "reexport";
-      doing(s.broker, `records the ${how === "destroy" ? "destruction" : "re-export"} filed in MicroClear`, () => COMMANDS.recordAfterFiling(st, actor(s.broker!), id, how, { ref: "RX-26-0001" })); return true;
+      doing(s.broker, `records the ${how === "destroy" ? "destruction" : "re-export"} filed in the customs system`, () => COMMANDS.recordAfterFiling(st, actor(s.broker!), id, how, { ref: "RX-26-0001" })); return true;
     }
   }
   // what follows the filing, to the goods free to sell (ending.ts): the importer and its broker record each step the
@@ -3260,11 +3261,11 @@ function everyBody() {
   const sila = actor("sila");
   for (const b of AGENCY_BODIES) {
     if (Object.values(st.orgs).some((o) => o.kind === "agency" && !o.removed && authority(o) === b.id)) continue;
-    const org = withEnv({ agencies: true }, () => COMMANDS.addOrg(st, sila, { kind: "agency", body: b.id, email: `desk@${b.id}.gov.kw` })) as string;
-    COMMANDS.addPersonAt(st, sila, org, { name: `${b.id.toUpperCase()} officer`, email: `officer@${b.id}.gov.kw` });
+    const org = withEnv({ agencies: true }, () => COMMANDS.addOrg(st, sila, { kind: "agency", body: b.id, email: `desk@${b.id}.gov.ru` })) as string;
+    COMMANDS.addPersonAt(st, sila, org, { name: `${b.id.toUpperCase()} officer`, email: `officer@${b.id}.gov.ru` });
   }
 }
-/** What a clearance system couldn't take from the file's WCO dataset: a goods item per line, each with a code of Kuwait's
+/** What a clearance system couldn't take from the file's WCO dataset: a goods item per line, each with a code of Russia's
  *  tariff, an origin and a value, adding up to the invoice; the importer's licence and customs code; the transport
  *  document; the office. */
 function wcoProblems(s: ReturnType<typeof file>): string[] {
@@ -3410,7 +3411,7 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
     const of: Record<string, string[]> = { INV: ["math", "hs", "terms"], PL: ["weights"], HEALTH: once.has("flaw-HEALTH-batch") ? ["certificate-goods"] : ["certificate-goods", "validity"], "HEALTH-batch": [], COA: once.has("flaw-COA-batch") ? ["analysis-batches"] : ["analysis-batches", "validity"], "COA-batch": [], COO: ["origin"] };
     const keys = [...new Set([...once].filter((x) => x.startsWith("flaw-")).map((x) => x.slice(5)).flatMap((t) => of[t] ?? (TRANSPORT.includes(t) ? ["consignee"] : ["validity"])))];
     for (const k of keys) {
-      // (a supplier's code that isn't a line of Kuwait's tariff is flagged, never sent back: the file declares its own,
+      // (a supplier's code that isn't a line of the EAEU tariff is flagged, never sent back: the file declares its own,
       // the owner, 8 November; run E on Test, 10 November)
       if (k === "hs") { if (!warned.has(k) && !failed.has(k)) problems.push(`the code planted on the invoice was never flagged`); continue; }
       if (!failed.has(k)) problems.push(`the defect planted for "${k}" never failed its check`);
@@ -3427,7 +3428,7 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   }
   // (filed, the file downloads on the WCO Data Model as a clearance system would take it: government page, wco.ts)
   if (!s.cancelled && ["filed", "audited", "released"].includes(s.declaration.state)) for (const x of wcoProblems(s)) problems.push(`the WCO dataset: ${x}`);
-  // (a plant's inputs under PAI's exemption: the estimate charges nothing on the lines it covers; goods of GCC or Arab
+  // (a plant's inputs under Minpromtorg's exemption: the estimate charges nothing on the lines it covers; goods of EAEU or Arab
   // origin owe none anyway)
   if ((pace === "industry-exemption" || pace === "duty-exempt") && turned && !s.cancelled && s.dutyExempt?.basis !== "repaired" && sheetDuty(st, s).each.some((x) => !x.exempt && !x.free && s.dutyExempt?.codes.some((c) => x.tariff?.code.startsWith(c)))) problems.push(`the ${s.dutyExempt?.basis} exemption leaves a line it covers in the duty estimate`);
   if (pace === "duty-exempt" && !turned) problems.push("the walk never recorded the exemption");
@@ -3526,10 +3527,10 @@ on("picked")("every configuration, walked by whoever Sila tells to act", () => {
     walk("advance-paper-says-paid", { ...PAYS.advance, ...d }, "says-paid", { ...SETUP, books: "self" });
   });
 
-  // one multimodal bill from China by sea to a GCC port, then by road: declared at the first GCC port once there
+  // one multimodal bill from China by sea to a EAEU port, then by road: declared at the first EAEU port once there
   pick("advance, multimodal", () => walkCombo({ pay: "advance", pace: "multimodal", ...PICKED.land, term: "CIP", seller: "ningbo", goods: "lamps", books: "forwarder", ...PLAIN } as Combo));
 
-  // live sheep from outside the GCC: the exporting country's veterinary certificate after PAAF's import permit
+  // live sheep from outside the EAEU: the exporting country's veterinary certificate after Rosselkhoznadzor's import permit
   pick("open, paper, live sheep", () => {
     const { label: _l, ...d } = FORMS.paper;
     walk("open-paper-live-sheep", { ...PAYS.open, ...d, exporter: "jebel", country: "EG", from: "AE", codes: ["0104103000"] }, "as-told", { ...SETUP, agencies: "all" });
@@ -3770,7 +3771,7 @@ on("paths")("the paths that go wrong", () => {
     openFile("da", "ebl");
     upTo(() => !!sets()[0]?.to);
     const set = () => sets()[0];
-    // the buyer accepts by signing the draft itself, and Kuwait's electronic transactions law leaves bills of exchange to
+    // the buyer accepts by signing the draft itself, and Russia's electronic transactions law leaves bills of exchange to
     // paper: the seller sends it by courier, and the bank has the presentation in hand once the draft reaches it
     expect(originalsOwed(st, file())).toMatchObject({ how: "bank", to: "qibla", certs: expect.arrayContaining(["BOE"]) });
     expect(set().received).toBeUndefined();
@@ -4059,17 +4060,17 @@ on("paths")("the paths that go wrong", () => {
     COMMANDS.refuseCollection(st, actor("gulf"), id, set.id, "We cancelled the order");
     COMMANDS.recordBankAct(st, actor("qibla"), id, set.id, "unpaid", "QB-U");
     expect(() => COMMANDS.instructCollection(st, actor("ningbo"), id, set.id, "deliver", "", {})).toThrow(expect.objectContaining({ code: "no_party" }));
-    COMMANDS.instructCollection(st, actor("ningbo"), id, set.id, "deliver", "", { to: "Al Rawdah Foods, Kuwait", against: 800 });
-    expect(titleOf("qibla")).toBe("Release the documents to Al Rawdah Foods, Kuwait");
+    COMMANDS.instructCollection(st, actor("ningbo"), id, set.id, "deliver", "", { to: "Al Rawdah Foods, Russia", against: 800 });
+    expect(titleOf("qibla")).toBe("Release the documents to Al Rawdah Foods, Russia");
     expect(nextActs(file(), sets()[0], st.bankSets)).toContain("delivered");
     COMMANDS.recordBankAct(st, actor("qibla"), id, set.id, "delivered", "QB-D");
     // the importer may cancel only once the proceeds are with the seller
     expect(planOf("gulf")).toMatchObject({ tone: "wait", title: as("Severny Kapital Bank released the documents to another party") });
     expect(planOf("gulf")?.offline).toBeUndefined();
     expect(st.mails.some((m) => m.to === "gulf" && /released the documents to another party/.test(m.subject.en))).toBe(true);
-    expect(titleOf("ningbo")).toBe("Released to Al Rawdah Foods, Kuwait");
+    expect(titleOf("ningbo")).toBe("Released to Al Rawdah Foods, Russia");
     expect(titleOf("qibla")).toMatch(/^Remit the proceeds/);
-    expect(bodyOf("qibla")).toMatch(/^Al Rawdah Foods, Kuwait paid/);
+    expect(bodyOf("qibla")).toMatch(/^Al Rawdah Foods, Russia paid/);
     COMMANDS.recordBankAct(st, actor("qibla"), id, set.id, "remitted", "QB-M");
     expect(file().bankSettled).toBeTruthy();
     expect(planOf("gulf")).toMatchObject({ tone: "fix", offline: true, title: as("Severny Kapital Bank released the documents to another party") });
@@ -4167,8 +4168,8 @@ on("paths")("the eBL's paths that go wrong", () => {
   it("an amendment asked by the holder keeps the eBL where it is until the line reissues it", () => {
     openFile("open", "ebl");
     issue();
-    expect(() => COMMANDS.askAmendment(st, actor("gulf"), id, "Port of discharge Shuaiba")).toThrow(expect.objectContaining({ code: "not_holder" }));
-    COMMANDS.askAmendment(st, actor("ningbo"), id, "Port of discharge Shuaiba");
+    expect(() => COMMANDS.askAmendment(st, actor("gulf"), id, "Port of discharge Novorossiysk")).toThrow(expect.objectContaining({ code: "not_holder" }));
+    COMMANDS.askAmendment(st, actor("ningbo"), id, "Port of discharge Novorossiysk");
     expect(planOf("pearl")).toMatchObject({ tone: "do", title: "Amend the eBL" });
     expect(() => COMMANDS.endorseEbl(st, actor("ningbo"), id, ebl()!.id, true)).toThrow(expect.objectContaining({ code: "amendment_open" }));
     // (the reissued bill's containers are what the file's checks read from then on: D163)
@@ -4189,15 +4190,15 @@ on("paths")("the eBL's paths that go wrong", () => {
     openFile("open", "ebl");
     issue();
     const voyage = file().bl!.voyage;
-    COMMANDS.askAmendment(st, actor("ningbo"), id, "Port of discharge Shuaiba");
+    COMMANDS.askAmendment(st, actor("ningbo"), id, "Port of discharge Novorossiysk");
     // the line starts on it, then declines: its reason is required, and its draft change is dropped
     COMMANDS.saveBl(st, actor("pearl"), id, { voyage: "AR250E" });
     expect(() => COMMANDS.endBlAmendment(st, actor("pearl"), id, "")).toThrow(expect.objectContaining({ code: "no_reason" }));
     expect(() => COMMANDS.endBlAmendment(st, actor("gulf"), id)).toThrow(expect.objectContaining({ code: "not_yours" }));
-    COMMANDS.endBlAmendment(st, actor("pearl"), id, "Shuaiba isn't on this service");
+    COMMANDS.endBlAmendment(st, actor("pearl"), id, "Novorossiysk isn't on this service");
     expect(file().bl).toMatchObject({ state: "issued", voyage });
     expect(file().bl!.amend).toBeUndefined();
-    expect(file().events.some((x) => /declined the amendment asked \(Port of discharge Shuaiba\): Shuaiba isn't on this service/.test(x.action.en))).toBe(true);
+    expect(file().events.some((x) => /declined the amendment asked \(Port of discharge Novorossiysk\): Novorossiysk isn't on this service/.test(x.action.en))).toBe(true);
     // asked again, then withdrawn by the holder: the eBL passes on as before
     COMMANDS.askAmendment(st, actor("ningbo"), id, "Notify our broker");
     COMMANDS.endBlAmendment(st, actor("ningbo"), id);

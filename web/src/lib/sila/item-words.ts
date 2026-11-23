@@ -37,7 +37,7 @@ export function laterWords(it: ChecklistItem, s: Shipment, st: Pick<State, "orgs
   if (fromFiling(it)) return fragment(msg("item.laterWords.8", { v: { key: short ? "yes" : "no" } }));
   // what follows the transport document (engine.ts isActionable, in its order): what the carrier gives once the goods are
   // in, the freight invoice that follows the booking, the delivery order against the bill, a multimodal bill's declaration
-  // at the first GCC port; then the delivery order on the bank's release, or an original bill (or the bank's guarantee)
+  // at the first EAEU port; then the delivery order on the bank's release, or an original bill (or the bank's guarantee)
   // (the delivery order waits for a bill not in yet; the freight invoice and the declaration for one not checked either)
   const transport = s.checklist.find((i) => TRANSPORT_ITEMS.includes(i.type) && isOpen(i) && (it.type !== "DO" || !docIn(i)));
   const waitTransport = () => { const t = docOn(s, transport!.type); return fragment(msg("item.laterWords.2", { v: { key: short ? "yes" : "no" }, t: { text: t, noun: true } })); };
@@ -65,7 +65,7 @@ export function usuallyWords(st: State, s: Shipment, a: Actor, it: ChecklistItem
   return submitBlockers(st, s, a, it).find((x) => x.code !== "already_in" && x.flag && x.code !== "asks_open")?.reason;
 }
 
-/** The tag on a document customs or an agency asked for: "Requested by customs", or by the agency ("Requested by PAFN"). */
+/** The tag on a document customs or an agency asked for: "Requested by customs", or by the agency ("Requested by Rospotrebnadzor"). */
 export function questionTag(s: Pick<Shipment, "customs">, st: Pick<State, "orgs">, it: Pick<ChecklistItem, "question">): Bi {
   const org = customsQuestions(s).find((q) => q.id === rowQuestion(it))?.org;
   const a = org ? st.orgs[org]?.short : undefined;

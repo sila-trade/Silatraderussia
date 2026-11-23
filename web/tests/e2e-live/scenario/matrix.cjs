@@ -23,12 +23,12 @@ function matrix(k) {
     const f = R.f, d = f.defects ?? {}, D = R.dates;
     const imp = f.importer, sup = f.supplier, fw = f.forwarder;
     const lines = (v) => f.lines.map((l, i) => {
-      // the tomatoes went on the GCC certificate though they came from Egypt (a defect the importer can't correct by a new copy)
+      // the tomatoes went on the CT-1 certificate though they came from Egypt (a defect the importer can't correct by a new copy)
       const origin = d.tomatoOrigin && /tomatoes/i.test(l.desc) ? d.tomatoOrigin : l.origin;
       // (the first copy's planted line value; the corrected copy states quantity × price, over what the form kept)
       return { ...l, origin, value: i === 0 && d.lineValue ? (v === 1 ? d.lineValue : Math.round(l.qty * l.price * 100) / 100) : undefined };
     });
-    const marks = `${imp.name.split(" ")[0].toUpperCase()} / KUWAIT / ${f.key.toUpperCase()}`;
+    const marks = `${imp.name.split(" ")[0].toUpperCase()} / RUSSIA / ${f.key.toUpperCase()}`;
     const g = { ...f, marks, invoiceNo: `${f.key.toUpperCase()}-INV-${R.n}`, lines: lines(1) };
     const lineFields = (ls, kind, bare = false) => async (p) => {
       for (let i = 0; i < ls.length; i++) {
@@ -73,7 +73,7 @@ function matrix(k) {
     const sailing = async (p) => {
       const ag = p.locator("#sail-agent");
       if (!(await ag.count())) return;
-      if (f.post === "airport") { await ag.selectOption("__new"); await p.fill("#sail-agent-name", "Kuwait Airport Cargo Handling Co."); await p.fill("#sail-agent-email", `do.${f.key}@kach.example`); }
+      if (f.post === "airport") { await ag.selectOption("__new"); await p.fill("#sail-agent-name", "Sheremetyevo Airport Cargo Handling Co."); await p.fill("#sail-agent-email", `do.${f.key}@kach.example`); }
       else if (R.agentOrg) await ag.selectOption(R.agentOrg).catch(() => {});
     };
     const covers = (o) => async (p) => { for (const [key, v] of Object.entries(o)) if (v !== undefined && await p.locator(`#c-${key}`).count()) await p.fill(`#c-${key}`, String(v)); };
@@ -83,13 +83,13 @@ function matrix(k) {
     const batches = f.lines.map((l) => l.batch).filter(Boolean).join(", ");
     const transport = (title, no, extra = {}) => ({
       pdf: () => C.certificate(null, { title, number: no, date: D.etd, issuer: fw?.name ?? sup.name, issuerColor: fw?.color, lines: fw?.addr ?? sup.addr,
-        text: `Shipper: ${sup.name}. Consignee: ${extra.consignee ?? imp.name}, Kuwait. ${f.vessel ? `Vessel ${f.vessel} voyage ${f.voyage}, ` : ""}${f.flight ? `Flight ${f.flight}, ` : ""}${f.truck ? `Truck ${f.truck}, ` : ""}from ${f.pol} to ${{ shuwaikh: "Shuwaikh Port", airport: "Kuwait International Airport", nuwaiseeb: "Nuwaiseeb border" }[f.post]}, Kuwait. ${totalPk} packages, ${totalKg} kg gross${f.container ? `, container ${f.container} seal ${f.seal}` : ""}. Marks: ${marks}.` }),
+        text: `Shipper: ${sup.name}. Consignee: ${extra.consignee ?? imp.name}, Russia. ${f.vessel ? `Vessel ${f.vessel} voyage ${f.voyage}, ` : ""}${f.flight ? `Flight ${f.flight}, ` : ""}${f.truck ? `Truck ${f.truck}, ` : ""}from ${f.pol} to ${{ spb: "Saint Petersburg", airport: "Sheremetyevo Airport", pogranichny: "Pogranichny border" }[f.post]}, Russia. ${totalPk} packages, ${totalKg} kg gross${f.container ? `, container ${f.container} seal ${f.seal}` : ""}. Marks: ${marks}.` }),
       fill: () => all(fields({ number: no, date: D.etd, vessel: f.vessel, voyage: f.voyage, flight: f.flight, plate: f.truck, container: f.container, packages: totalPk, grossKg: totalKg, marks }), port(f.pol), consignee(extra.consignee ?? R.consignee ?? imp.name), sailing),
     });
     // a value a corrected version states differently (a date, a validity): fixed, or by version
     const at = (x, v) => (typeof x === "function" ? x(v) : x);
     const cert = (title, no, issuer, extra = {}) => ({
-      pdf: (v) => C.certificate(R.fx, { title, number: no, date: at(extra.date, v) ?? D.cert, issuer, lines: extra.lines ?? [], text: extra.text ?? `${issuer} certifies the goods described for export to ${imp.name}, Kuwait.${extra.ref ? ` Verify with code ${extra.ref}.` : ""}`,
+      pdf: (v) => C.certificate(R.fx, { title, number: no, date: at(extra.date, v) ?? D.cert, issuer, lines: extra.lines ?? [], text: extra.text ?? `${issuer} certifies the goods described for export to ${imp.name}, Russia.${extra.ref ? ` Verify with code ${extra.ref}.` : ""}`,
         extra: [...(extra.batches ? [["Batches", extra.batches(v)]] : [])] }),
       fill: (v) => all(fields({ number: no, issuingBody: issuer, body: issuer, date: at(extra.date, v) ?? D.cert, validUntil: at(extra.valid, v) ?? day(180), verifyRef: extra.ref }), covers({ batches: extra.batches?.(v), models: extra.models, packages: extra.packages })),
     });
@@ -109,20 +109,20 @@ function matrix(k) {
       fill: (v) => all(fields({ number: `${f.key.toUpperCase()}-PL-${R.n}`, date: D.inv }), lineFields(f.lines.map((l, i) => ({ ...l, packages: pkgs(v)[i] })), "packing")) });
     // (the certificate's form as the file names it, read when it is printed: the file's checklist is known only once it
     // is open, after this set is made)
-    const cooForm = () => /GCC/.test(R.cooLabel ?? "") ? "gcc" : /Arab/.test(R.cooLabel ?? "") ? "arab" : "general";
-    // (a GCC state's certificate for its national products comes from its government, never a chamber: RUN-PLAN D458)
-    const GCC_ISSUER = { SA: "Ministry of Industry and Mineral Resources", AE: "Ministry of Economy", OM: "Ministry of Commerce, Industry and Investment Promotion", QA: "Ministry of Commerce and Industry", BH: "Ministry of Industry and Commerce", KW: "Ministry of Commerce and Industry" };
-    const cooIssuer = () => (cooForm() === "gcc" && GCC_ISSUER[sup.country]) || `${sup.country} Chamber of Commerce`;
+    const cooForm = () => /EAEU/.test(R.cooLabel ?? "") ? "general" : /Arab/.test(R.cooLabel ?? "") ? "arab" : "general";
+    // (a EAEU state's certificate for its national products comes from its government, never a chamber: RUN-PLAN D458)
+    const GCC_ISSUER = { SA: "Ministry of Industry and Mineral Resources", AE: "Ministry of Economy", OM: "Ministry of Commerce, Industry and Investment Promotion", QA: "Ministry of Industry and Trade of the Russian Federation", BH: "Ministry of Industry and Commerce", KW: "Ministry of Industry and Trade of the Russian Federation" };
+    const cooIssuer = () => (cooForm() === "general" && GCC_ISSUER[sup.country]) || `${sup.country} Chamber of Commerce`;
     add(/certificate of origin|Certificate of origin/, { pdf: () => C.origin(g, { number: f.certs?.coo ?? `${f.key.toUpperCase()}-COO-${R.n}`, date: D.cert, chamber: cooIssuer(), issuedIn: sup.country, form: cooForm() }),
       fill: () => all(fields({ number: f.certs?.coo ?? `${f.key.toUpperCase()}-COO-${R.n}`, issuingBody: cooIssuer(), date: D.cert, form: cooForm(), issuedIn: sup.country }),
-        async (p) => { if (cooForm() === "gcc") await p.getByText("as the producer", { exact: false }).click().catch(() => {}); }, lineFields(g.lines, "origin")) });
+        async (p) => { if (cooForm() === "general") await p.getByText("as the producer", { exact: false }).click().catch(() => {}); }, lineFields(g.lines, "origin")) });
     add(/^Bill of lading|^Sea waybill/, transport("Bill of lading", f.bl ?? `${f.key.toUpperCase()}-BL-${R.n}`));
     add(/^Air waybill/, transport("Air waybill", f.awb ?? `${f.key.toUpperCase()}-AWB-${R.n}`));
     add(/consignment note|CMR/, { pdf: (v) => transport("CMR international consignment note", f.cmr, { consignee: d.cmrConsignee && v === 1 ? d.cmrConsignee : imp.name }).pdf(),
       fill: (v) => all(fields({ number: f.cmr, date: D.etd, plate: f.truck, packages: totalPk, grossKg: totalKg }), consignee(d.cmrConsignee && v === 1 ? "__other" : imp.name)) });
-    add(/^Delivery order/, { pdf: () => C.certificate(null, { title: "Delivery order", number: `${f.key.toUpperCase()}-DO-${R.n}`, date: day(0), issuer: R.agentName ?? "Shipping agent", lines: ["Kuwait"], text: `Deliver the goods to ${imp.name} or its broker ${C.BROKER.name}. Charges paid.` }),
+    add(/^Delivery order/, { pdf: () => C.certificate(null, { title: "Delivery order", number: `${f.key.toUpperCase()}-DO-${R.n}`, date: day(0), issuer: R.agentName ?? "Shipping agent", lines: ["Russia"], text: `Deliver the goods to ${imp.name} or its broker ${C.BROKER.name}. Charges paid.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-DO-${R.n}`, date: day(0), issuingBody: R.agentName }) });
-    add(/^Freight invoice/, { pdf: () => C.certificate(null, { title: "Freight invoice", number: `${f.key.toUpperCase()}-FI-${R.n}`, date: D.etd, issuer: fw?.name ?? sup.name, text: `Ocean or air freight ${f.pol} to Kuwait, ${f.currency} ${Math.round(totalKg * 0.12)}.` }),
+    add(/^Freight invoice/, { pdf: () => C.certificate(null, { title: "Freight invoice", number: `${f.key.toUpperCase()}-FI-${R.n}`, date: D.etd, issuer: fw?.name ?? sup.name, text: `Ocean or air freight ${f.pol} to Russia, ${f.currency} ${Math.round(totalKg * 0.12)}.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-FI-${R.n}`, issuingBody: fw?.name ?? sup.name, date: D.etd, currency: f.currency, total: Math.round(totalKg * 0.12) }) });
     add(/^Insurance certificate/, { pdf: () => C.certificate(null, { title: "Marine insurance certificate", number: f.certs?.ins ?? `${f.key.toUpperCase()}-INS`, date: D.etd, issuer: "Mutual Marine Assurance", text: `Institute Cargo Clauses (A), 110% of CIF value.` }),
       fill: () => fields({ number: f.certs?.ins ?? `${f.key.toUpperCase()}-INS`, issuingBody: "Mutual Marine Assurance", date: D.etd, currency: f.currency, total: Math.round(R.value * 1.1), premium: Math.round(R.value * 0.002) }) });
@@ -133,25 +133,25 @@ function matrix(k) {
     add(/^Veterinary certificate/, cert("Veterinary health certificate", f.certs?.vet ?? "VET", `${sup.country} veterinary authority`, { ref: `${f.certs?.vet ?? "VET"}-V` }));
     add(/^Certificate of analysis/, cert("Certificate of analysis", f.certs?.coa ?? "COA", "Accredited laboratory (ISO/IEC 17025)", { batches: () => batches }));
     add(/^Caviar export approval|CITES/, cert("CITES export permit", f.certs?.cites ?? "CITES", `${sup.country} CITES management authority`));
-    // goods entering the GCC by land at another member state's border: that border's customs declaration, duty paid there
+    // goods entering the EAEU by land at another member state's border: that border's customs declaration, duty paid there
     // (the declaration states the duty collected there: its sender says so, nothing is preset)
     add(/first point of entry/, ((c) => ({ ...c, fill: (v) => all(c.fill(v), async (p) => { if (await p.locator("#e-dutyPaid").count()) await p.selectOption("#e-dutyPaid", "paid"); }) }))(
-      cert("Customs declaration at the first point of entry", f.certs?.fpe ?? `${f.key.toUpperCase()}-FPE-${R.n}`, "Zakat, Tax and Customs Authority, Al-Haditha border", { text: `Import declaration at the GCC's first point of entry for goods consigned to ${imp.name}, Kuwait: customs duty collected.` })));
+      cert("Customs declaration at the first point of entry", f.certs?.fpe ?? `${f.key.toUpperCase()}-FPE-${R.n}`, "Zakat, Tax and Customs Authority, Al-Haditha border", { text: `Import declaration at the EAEU's first point of entry for goods consigned to ${imp.name}, Russia: customs duty collected.` })));
     add(/^Safety data sheet/, cert("Safety data sheet", f.certs?.sds ?? "SDS", sup.name));
     add(/G-mark|type-examination/, cert("Gulf type-examination certificate", f.certs?.gmark ?? "GTEC", "GSO notified body", { valid: (v) => (d.gmarkValidDays && v === 1 ? day(d.gmarkValidDays) : day(500)), date: day(-400), models: f.lines.map((l) => l.model).filter(Boolean).join(", ") }));
     add(/^Temperature records/, cert("Reefer temperature records", f.certs?.temp ?? "TEMP", fw?.name ?? "Shipping line"));
     add(/^Master's report/, cert("Master's report on live animals", f.certs?.master ?? "MASTER", `Master, ${f.vessel ?? "vessel"}`));
-    add(/^Import permit \(PAAF\)/, cert("Import permit", f.certs?.permit ?? "PAAF", "Public Authority for Agriculture Affairs and Fish Resources", { lines: ["State of Kuwait"] }));
-    add(/^Import approval \(EPA\)/, cert("Import approval", f.certs?.epa ?? "EPA", "Environment Public Authority", { lines: ["State of Kuwait"] }));
+    add(/^Import permit \(Rosselkhoznadzor\)/, cert("Import permit", f.certs?.permit ?? "Rosselkhoznadzor", "Federal Service for Veterinary and Phytosanitary Surveillance", { lines: ["State of Russia"] }));
+    add(/^Import approval \(EPA\)/, cert("Import approval", f.certs?.epa ?? "EPA", "Environment Public Authority", { lines: ["State of Russia"] }));
     // (camera drones: the civil aviation and security approval the importer obtains before shipping, law.ts moi-security)
-    // (public-health and agricultural pesticides, KGAC agency 37: the Ministry of Health's licence, law.ts moh-rodent)
-    add(/^Approval from the Ministry of Health \(MOH\), Rodent Control Project/, cert("Licence to import pesticides", f.certs?.mohPest ?? `${f.key.toUpperCase()}-MOHP-${R.n}`, "Ministry of Health, Rodent Control Project", { lines: ["State of Kuwait"],
+    // (public-health and agricultural pesticides, FCS agency 37: the Ministry of Health's licence, law.ts minzdrav-rodent)
+    add(/^Approval from the Ministry of Health \(Minzdrav\), Rodent Control Project/, cert("Licence to import pesticides", f.certs?.mohPest ?? `${f.key.toUpperCase()}-MOHP-${R.n}`, "Ministry of Health, Rodent Control Project", { lines: ["State of Russia"],
       text: `The Ministry of Health licenses ${imp.name} to import the pesticides described.` }));
     // (chemicals: the importer's own signed undertaking to hold them until EPA's laboratory results, library.ts NODISPOSE)
     add(/^Undertaking not to dispose/, cert("Undertaking not to dispose", `${f.key.toUpperCase()}-UND-${R.n}`, imp.name, { date: day(0),
       text: `${imp.name} undertakes not to dispose of the chemicals imported under this shipment and to keep them in its warehouse until the Environment Public Authority's laboratories give their results.` }));
-    add(/^Approval from the Directorate General of Civil Aviation/, cert("Approval for the import of unmanned aircraft", f.certs?.dgca ?? "DGCA", "Directorate General of Civil Aviation and the Ministry of Interior, General Department of Security Systems", { lines: ["State of Kuwait"] }));
-    add(/^Type approval \(CITRA\)/, cert("Type approval certificate", f.certs?.citra ?? "CITRA", "Communication and Information Technology Regulatory Authority", { lines: ["State of Kuwait"], models: f.lines.map((l) => l.model).filter(Boolean).join(", ") }));
+    add(/^Approval from the Directorate General of Civil Aviation/, cert("Approval for the import of unmanned aircraft", f.certs?.dgca ?? "DGCA", "Directorate General of Civil Aviation and the Ministry of Interior, General Department of Security Systems", { lines: ["State of Russia"] }));
+    add(/^Type approval \(Roskomnadzor\)/, cert("Type approval certificate", f.certs?.rkn ?? "Roskomnadzor", "Communication and Information Technology Regulatory Authority", { lines: ["State of Russia"], models: f.lines.map((l) => l.model).filter(Boolean).join(", ") }));
     add(/^Bank transfer confirmation/, { pdf: () => C.certificate(null, { title: "MT103 single customer credit transfer", number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), issuer: C.BANKS.gulf.name, text: `Ordering customer ${imp.name}; beneficiary ${sup.name}, ${sup.bank?.account}; ${f.currency} ${R.value}.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), currency: f.currency, total: R.value, issuingBody: C.BANKS.gulf.name }) });
     add(/^Bill of exchange/, { pdf: () => C.certificate(null, { title: "Bill of exchange", number: `${f.key.toUpperCase()}-BOE-${R.n}`, date: D.inv, issuer: sup.name, text: `At ${f.collection?.tenorDays ?? 0} days after sight pay to the order of ${sup.bank?.name} ${f.currency} ${R.value}, drawn on ${imp.name}.` }),
@@ -404,7 +404,7 @@ function matrix(k) {
     if (!(await p.locator("#bl-c0").count())) await p.getByRole("button", { name: "Add a container" }).click().catch(() => {});
     const ids = await p.locator("main input, main select, main textarea").evaluateAll((xs) => xs.map((x) => x.id).filter(Boolean));
     const pk = f.lines.reduce((a, l) => a + l.packages, 0), kg = f.lines.reduce((a, l) => a + l.gross, 0);
-    for (const [sel, v] of [["#bl-number", f.bl ?? `${f.key.toUpperCase()}EBL${R.n}`], ["#bl-booking", f.booking ?? `BK-${R.n}`], ["#bl-vessel", f.vessel], ["#bl-voyage", f.voyage], ["#bl-p0", String(pk)], ["#bl-w0", String(kg)], ["#bl-m0", "58"], ["#bl-c0", f.container], ["#bl-s0", f.seal], ["#bl-marks", `${f.importer.name.split(" ")[0].toUpperCase()} / KUWAIT`]])
+    for (const [sel, v] of [["#bl-number", f.bl ?? `${f.key.toUpperCase()}EBL${R.n}`], ["#bl-booking", f.booking ?? `BK-${R.n}`], ["#bl-vessel", f.vessel], ["#bl-voyage", f.voyage], ["#bl-p0", String(pk)], ["#bl-w0", String(kg)], ["#bl-m0", "58"], ["#bl-c0", f.container], ["#bl-s0", f.seal], ["#bl-marks", `${f.importer.name.split(" ")[0].toUpperCase()} / RUSSIA`]])
       if (v && ids.includes(sel.slice(1))) await p.fill(sel, v);
     await k.blPort(p, f.pol).catch(() => {});
     const toShipper = p.getByRole("button", { name: /^Send to / });
@@ -537,7 +537,7 @@ function matrix(k) {
     const party = { name: who.name, email: who.email, contact: who.signer, addr: who.addr ?? [] };
     const p = await F.claim(who.token, party);
     who.page = p; who.claimed = true;
-    // its company's papers: a Kuwait company adds them on its account's papers page; a foreign one gives its details on
+    // its company's papers: a Russia company adds them on its account's papers page; a foreign one gives its details on
     // the file
     const kw = (who.country ?? R.f[who.key]?.country) === "KW" || /W\.L\.L\.|K\.S\.C/.test(who.name);
     if (kw) await k.papers(p, PW, "/trade/papers").catch(() => 0);
@@ -579,7 +579,7 @@ function matrix(k) {
     R.view(who, text.split("\n").filter(Boolean).slice(0, 18).join(" / "));
     if (/Letter of credit/.test(text) && await p.getByRole("button", { name: /^Upload$/ }).count()) {
       const f = R.f;
-      await k.creditOnLink(p, who.token, who.signer, { number: f.lc.ref, date: day(-1), bank: `${f.lc.bank.name} K.S.C.`, currency: f.currency, amount: R.value, latest: day(f.lc.latestDays), expiry: day(f.lc.expiryDays), calls: R.creditCalls });
+      await k.creditOnLink(p, who.token, who.signer, { number: f.lc.ref, date: day(-1), bank: `${f.lc.bank.name}`, currency: f.currency, amount: R.value, latest: day(f.lc.latestDays), expiry: day(f.lc.expiryDays), calls: R.creditCalls });
       R.log(who, `issues credit ${f.lc.ref} for ${f.currency} ${R.value} and uploads it from its link, signed`);
       return true;
     }
@@ -670,7 +670,7 @@ function matrix(k) {
       if (!(await field.count())) continue;
       await field.fill(day(0)); await p.getByRole("button", { name: /^Update$/ }).click(); await p.waitForTimeout(1500);
       // what a party couldn't send before the goods arrived (the delivery order) it tries again now
-      R.arrived = true; R.skip.clear(); R.log(who, "updates the arrival: the goods are in Kuwait today");
+      R.arrived = true; R.skip.clear(); R.log(who, "updates the arrival: the goods are in Russia today");
       return true;
     }
     return false;
@@ -702,8 +702,8 @@ function matrix(k) {
       parties: {},
       answer: `The price is the one agreed in the proforma ${f.key.toUpperCase()}-PI-${n}; the supplier's price list and the contract will be handed to the inspecting officer.`,
     };
-    // by sea, the agent at Shuwaikh from Sila's directory issues the delivery order
-    R.agentOrg = f.post === "shuwaikh" ? ctx.orgs?.shamiya : undefined;
+    // by sea, the agent at Saint Petersburg from Sila's directory issues the delivery order
+    R.agentOrg = f.post === "spb" ? ctx.orgs?.shamiya : undefined;
     // a paper bill under the banks goes to the shipper's order, endorsed on through them; anything else names the importer
     R.consignee = (f.lc || f.collection) && /Paper/.test(String(f.bill)) ? f.supplier.name : f.importer.name;
     R.docs = docs(R);
@@ -714,7 +714,7 @@ function matrix(k) {
     R.parties.broker = await seat("broker", C.BROKER.name, C.BROKER.personEmail, /\/broker\//, brokerUrl);
     R.parties.clerk = await seat("clerk", `${C.BROKER.name} (clerk)`, C.BROKER.clerk.email, /\/broker\//, brokerUrl);
     // customs at the post (every officer sees every file; one at the post acts); the bodies decide in their own systems
-    const officer = { shuwaikh: C.CUSTOMS.shuwaikhOfficer, airport: C.CUSTOMS.airportOfficer, nuwaiseeb: C.CUSTOMS.borderHead }[f.post] ?? C.CUSTOMS.shuwaikhOfficer;
+    const officer = { spb: C.CUSTOMS.spbOfficer, airport: C.CUSTOMS.airportOfficer, pogranichny: C.CUSTOMS.borderHead }[f.post] ?? C.CUSTOMS.spbOfficer;
     R.gov = [{ key: "customs", kind: "customs", name: `Customs (${officer.name})`, page: await k.as(officer.email, /\/customs\//) }];
 
     // the file, opened by the importer (a broker opens no shipment for its client: the owner, 3 November)

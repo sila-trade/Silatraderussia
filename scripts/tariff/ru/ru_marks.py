@@ -8,13 +8,13 @@ list is an act in the corpus (web/public/law), but the conformity list, which is
 (scripts/tariff/ru/build.sh runs it after build_ru_tariff.py, with the list's text saved from alta.ru/tamdoc/13bn0060.)
 
 A list's row covers every line under its code. A row the act writes "из …" (part of a code) marks the whole code: the
-requirement says which goods it means, and the body decides. The agency numbers are Sila's own (law-ru.ts `kgac`)."""
+requirement says which goods it means, and the body decides. The agency numbers are Sila's own (law-ru.ts `codes`)."""
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import lists_ru as L
 from conformity_rst import groups as rst_groups
 
-# Sila's numbers for the bodies a line's goods come under (web/src/lib/sila/law-ru.ts, Body.kgac)
+# Sila's numbers for the bodies a line's goods come under (web/src/lib/sila/law-ru.ts, Body.codes)
 VET, PHYTO, PHYTO_LOW, SGR, FSB, MINPROMTORG, NATURE, MINZDRAV, RZN, ROSGVARDIA, RKN, CITES = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
 # a line the veterinary or the high-risk phytosanitary list names only in part ("из 7326": the containers for animal
 # products, not every article of iron): the body's control is shown, its certificate isn't asked

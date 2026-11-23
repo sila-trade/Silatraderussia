@@ -17,8 +17,8 @@ fs.mkdirSync(path.join(DIR, "docs"), { recursive: true });
 const load = () => (fs.existsSync(CTX) ? JSON.parse(fs.readFileSync(CTX, "utf8")) : {});
 const save = (ctx) => fs.writeFileSync(CTX, JSON.stringify(ctx, null, 2));
 
-/** a calendar day in Kuwait, n days from today */
-const day = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuwait" }).format(new Date(Date.now() + n * 864e5));
+/** a calendar day in Russia, n days from today */
+const day = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date(Date.now() + n * 864e5));
 
 async function stage(name, run) {
   const t = await start();

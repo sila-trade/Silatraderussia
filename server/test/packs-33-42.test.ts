@@ -165,7 +165,7 @@ describe("packs 33 to 42 through Sila's rules", () => {
     expect(failing(second)).toEqual([]);
   });
 
-  it("39: rebar in bulk to Shuaiba under a credit: the bill doesn't say it is subject to the charter party", () => {
+  it("39: rebar in bulk to Novorossiysk under a credit: the bill doesn't say it is subject to the charter party", () => {
     const f = P.S39;
     const id = open(f, { mode: "sea", post: "novorossiysk", payment: "lc", billKind: "paper", bulk: true });
     COMMANDS.answerOrder(st, sup, id, true);
@@ -214,7 +214,7 @@ describe("packs 33 to 42 through Sila's rules", () => {
     send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f.lines) });
     const tr = file(id).checklist.find((i) => ["FBL", "BL", "CMR"].includes(i.type) && !i.doc)!;
     log(`40 transport row: ${tr?.type} (${tr?.owner})`);
-    send(id, sup, tr.type, { number: f.fbl, date: f.dates.board, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Shanghai", polCode: "CNSHA", pod: "Nuwaiseeb", consignee: bank }, "FBL", { etd: f.dates.board, eta: f.dates.eta });
+    send(id, sup, tr.type, { number: f.fbl, date: f.dates.board, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Shanghai", polCode: "CNSHA", pod: "Pogranichny", consignee: bank }, "FBL", { etd: f.dates.board, eta: f.dates.eta });
     log(`40 bank rows: ${rows(id)}`);
     all(id, "40 at the end");
     log(`40 open: ${asked(id)}`);
@@ -230,7 +230,7 @@ describe("packs 33 to 42 through Sila's rules", () => {
     invoice(id, f);
     log(`41 asked: ${asked(id)}`);
     if (has(id, "PL")) send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f.lines) });
-    // (the pack's flaw, a general certificate where the GCC's was asked, is Kuwait's: in Russia a Saudi certificate is a
+    // (the pack's flaw, a general certificate where the EAEU's was asked, is Russia's: in Russia a Saudi certificate is a
     // general one, asked by the importer and read against the invoice's origin)
     coo(id, f, { tag: "coo-v2" });
     expect(check(id, "origin")[0]).toMatch(/^pass/);

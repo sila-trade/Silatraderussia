@@ -14,7 +14,7 @@ export const HOME: { country: string; language: "en" | "ar" | "ru"; city: Bi; ti
   locale: { en: "en-GB", ar: "ar-KW-u-nu-latn", ru: "ru-RU" },
   /** the days banks and offices close, by the day of the week (0 Sunday … 6 Saturday): Saturday and Sunday */
   weekend: [6, 0],
-  /** how the customs system takes a goods declaration by sea and air: against the line's delivery order (Kuwait's), or
+  /** how the customs system takes a goods declaration by sea and air: against the line's delivery order (Russia's), or
    * without it (`againstOrder` false: the declaration on the goods is filed by the declarant or its representative,
    * ТК ЕАЭС ст. 104), and before the goods arrive (`beforeArrival`: preliminary declaration, ст. 114; the goods are
    * released once they have arrived, ст. 119 п. 2) */

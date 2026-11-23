@@ -58,7 +58,7 @@ describe("the broker's desk", () => {
       const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "mirqab" }) as string;
       const s = file(id);
       if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
-      if (k === "approved" || k === "filed" || k === "released") Object.assign(s.declaration, { state: k === "approved" ? "approved" : "filed", approvedAt: AT, ...(k !== "approved" ? { filedAt: AT, ref: "KWI-26-123" } : {}) });
+      if (k === "approved" || k === "filed" || k === "released") Object.assign(s.declaration, { state: k === "approved" ? "approved" : "filed", approvedAt: AT, ...(k !== "approved" ? { filedAt: AT, ref: "SVO-26-123" } : {}) });
       if (k === "released") s.declaration.release = { ref: "R-1", on: AT.slice(0, 10), by: "p-fatima", org: "gulf", at: AT };
       if (k === "cancelled") s.cancelled = { at: AT, by: "p-fatima", reason: { en: "Opened by mistake", ar: "فُتح خطأً" } };
       return [k, id] as const;
@@ -101,7 +101,7 @@ describe("the Incoterms 2020 rules on the new-shipment form", () => {
   it("knows who books the main transport from the rule, however the document writes it", () => {
     expect(buyerCarries("FOB Shanghai")).toBe(true);
     expect(buyerCarries("exw")).toBe(true);
-    expect(buyerCarries("CIF Shuwaikh")).toBe(false);
+    expect(buyerCarries("CIF Saint Petersburg")).toBe(false);
     expect(buyerCarries("")).toBe(false);
     expect(buyerCarries("Free on board")).toBe(false);
   });
@@ -161,9 +161,9 @@ describe("small names the screens composed", () => {
   it("numbers a further supplier's document, titles a rule's help, and tags what customs or an agency asked for", () => {
     expect(nthOf({ en: "Commercial invoice", ar: "الفاتورة التجارية" }, 2)).toEqual({ en: "Commercial invoice 2", ar: "الفاتورة التجارية 2" });
     expect(incotermTitle("FOB")).toEqual({ en: "FOB (Incoterms 2020)", ar: "FOB (إنكوترمز 2020)" });
-    const pafn = Object.values(st.orgs).find((o) => o.kind === "agency")!;
-    const s = { customs: { questions: [{ id: "q1", org: pafn.id }, { id: "q2" }] } } as never;
-    expect(questionTag(s, st, { question: "q1" })).toEqual({ en: `Requested by ${pafn.short.en}`, ar: `بطلب من ${pafn.short.ar}` });
+    const agency = Object.values(st.orgs).find((o) => o.kind === "agency")!;
+    const s = { customs: { questions: [{ id: "q1", org: agency.id }, { id: "q2" }] } } as never;
+    expect(questionTag(s, st, { question: "q1" })).toEqual({ en: `Requested by ${agency.short.en}`, ar: `بطلب من ${agency.short.ar}` });
     expect(questionTag(s, st, { question: "q2" })).toEqual({ en: "Requested by customs", ar: "بطلب من الجمارك" });
   });
 });

@@ -2,7 +2,7 @@ import type { Bi } from "../i18n";
 import type { Entered } from "./actions";
 import { financedBy } from "./bank";
 import { DOC_GROUPS, incotermOf, issuesOriginals, POSTS } from "./catalog";
-import { amendmentWaiting, asksBank } from "./engine";
+import { amendmentWaiting, asksBank, carriesMedicines } from "./engine";
 import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
 import { formSeller, namesProducerWords, payBankLabels, presentationDaysWords } from "./entry-words";
 import { afterImportField } from "./goods-words";
@@ -60,7 +60,7 @@ export type Row = {
   id?: string;
   /** a choice that says something of its own while nothing is picked ("Not stated"); `none`: one is always picked */
   unpicked?: Bi | "none";
-  /** a place of the voyage that ends in Kuwait (its port, airport or border post) */
+  /** a place of the voyage that ends in Russia (its port, airport or border post) */
   home?: true;
   /** where on the form: its grid of fields (the default), what it covers, or after the goods lines */
   place?: "grid" | "calls" | "covers" | "after";
@@ -131,8 +131,8 @@ export function docFields(type: DocType): Row[] {
     { key: "partial", widget: "check", label: ui(ENTRY_UI.partialShipment), hint: ENTRY_UI.tickIfThisInvoiceCovers, wide: true },
     // (a D-term price: what it includes after import, where the invoice shows it apart; value.ts afterImport)
     { key: "afterImport", widget: "number", label: () => afterImportField, wide: true, show: (c) => /^D/.test(incotermOf(c.value.incoterm || c.s?.incoterm).rule) },
-    // (medical, health and cosmetic products: the Ministry of Health releases them on an invoice naming their maker)
-    text("producerName", ui(ENTRY_UI.makerAsTheInvoiceNames), { show: (c) => !!c.s?.checklist.some((i) => i.rule === "G-RELREQ") }));
+    // (medicines come in on an invoice naming their maker, each batch on its maker's quality certificate: 61-FZ)
+    text("producerName", ui(ENTRY_UI.makerAsTheInvoiceNames), { show: (c) => !!c.s && carriesMedicines(c.s) }));
   if (type === "INV" || type === "PROFORMA") add(
     text("payBank", (c) => payBankLabels(c.s, c.by).bank, { wide: true, show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }),
     text("payBic", ui(ENTRY_UI.swiftCodeBic), { ltr: true, placeholder: "HDFCINBBDEL", show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }),
@@ -145,7 +145,7 @@ export function docFields(type: DocType): Row[] {
     if (AIR.includes(type)) add(text("flight", () => craftField("air"), { ltr: true, start: () => "" }));
     if (ROAD.includes(type)) add(text("plate", ui(ENTRY_UI.truckPlate), { ltr: true, start: () => "" }));
     add({ key: "pol", widget: "port", label: ui(ENTRY_UI.loadedAt), read: "pol", start: () => "" },
-      // (where the goods come in: the ports by sea, the airport by air, the border posts by land; by air Kuwait's one airport)
+      // (where the goods come in: the ports by sea, the airport by air, the border posts by land; by air Russia's one airport)
       { key: "pod", widget: "post", label: (c) => carried(c) === "land" ? BORDER_OF_ENTRY : carried(c) === "air" ? ENTRY_UI.arrivesAt : ENTRY_UI.dischargedAt, read: "pod",
         start: () => { const air = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : []; return air.length === 1 ? air[0].name.en : ""; } });
     if (SEA.includes(type)) add(text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, placeholder: "MSKU1234565, MSKU7654321", start: () => "" }));
@@ -162,7 +162,7 @@ export function docFields(type: DocType): Row[] {
     // (its customs office is the body it was filed with, never the authority heading the page: read as customsOffice)
     text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }),
     text("entitlement", ui(ENTRY_UI.entitlementNumberFromTheBarcode), { ltr: true }),
-    // (paid there, or carried on in transit under seal and paid in Kuwait: the sender picks, nothing preset)
+    // (paid there, or carried on in transit under seal and paid in Russia: the sender picks, nothing preset)
     { key: "dutyPaid", widget: "choice", label: ui(ENTRY_UI.dutyThere), empty: (v) => v === undefined,
       options: () => [{ value: "paid", label: ENTRY_UI.theDutyWasPaidThere }, { value: "transit", label: ENTRY_UI.inTransitThere }],
       get: (e) => (e.dutyPaid === undefined ? "" : e.dutyPaid ? "paid" : "transit"), put: (v) => ({ dutyPaid: v === "" ? undefined : v === "paid" }),
@@ -198,7 +198,7 @@ export function docFields(type: DocType): Row[] {
   if (CHARGES.includes(type)) {
     add(text("issuingBody", ui(type === "FREIGHT" ? ENTRY_UI.issuedByTheForwarderOr : ENTRY_UI.insurer), { start: () => "" }),
       currencyRow(type === "FREIGHT" ? amountNeed : undefined),
-      num("total", ui(type === "FREIGHT" ? ENTRY_UI.freightToKuwait : ENTRY_UI.sumInsured), type === "FREIGHT" ? { need: amountNeed, empty: positive } : {}));
+      num("total", ui(type === "FREIGHT" ? ENTRY_UI.freightToTheBorder : ENTRY_UI.sumInsured), type === "FREIGHT" ? { need: amountNeed, empty: positive } : {}));
     // (the voyage the insurance covers, and the day its cover takes effect: UCP 600 Art. 28(e), (f)(iii))
     if (type !== "FREIGHT") add(num("premium", ui(ENTRY_UI.premiumPaidIfItStates)),
       { key: "pol", widget: "port", label: ui(ENTRY_UI.voyageFrom), read: "pol" },
@@ -241,7 +241,7 @@ export function docFields(type: DocType): Row[] {
   if (type === "TYPE") add({ key: "covers.models", widget: "list", label: ui(ENTRY_UI.modelsItApproves), place: "covers", placeholder: "FW-AX3000, FW-AX3600", ltr: true, start: () => [],
     need: () => b("List the models it approves.", "اذكروا الطرازات التي يعتمدها.", "Перечислите одобренные им модели.") });
   // the marks printed on the packages: with each line's packages and weights the invoice stands for the packing list
-  // (Customs Instruction 43/2024), and they are the declaration's "marks and numbers"
+  // (ТК ЕАЭС ст. 108), and they are the declaration's "marks and numbers"
   if (type === "INV") add(text("marks", ui(ENTRY_UI.shippingMarksAsPrintedOn), { ltr: true, placeholder: "GORIZONT / ST. PETERSBURG / 1-900", place: "after" }));
   return rows;
 }

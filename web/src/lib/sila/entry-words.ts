@@ -30,7 +30,7 @@ export const fileDeclaresWords = (code: string, name?: Bi): Bi => renderBi(msg("
 /** The documents a credit calls for: what the beneficiary presents after shipment, asked of it once the credit is in. */
 export const callsForWords = (seller?: Bi): Bi => b(`What ${seller?.en ?? "the beneficiary"} presents to you after shipment. Sila asks for them once the credit is in.`, `ما يقدّمه ${seller?.ar ?? "المستفيد"} إليكم بعد الشحن. وتطلبها صلة بعد ورود الاعتماد.`, `Что ${seller ? ruOf(seller) : "бенефициар"} представляет вам после отгрузки. Sila запрашивает их после поступления аккредитива.`);
 
-/** Another certificate of origin the file asks (a duty-free origin's, PAAF's, the credit's), or one already sent for the
+/** Another certificate of origin the file asks (a duty-free origin's, Rosselkhoznadzor's, the credit's), or one already sent for the
  * invoice; a party's own ask stands for none (engine.ts isAsk). */
 const packingIn = (s: Shipment) => s.checklist.some((i) => i.type === "PL" && !fromQuestion(i) && docIn(i));
 const otherOrigin = (s: Shipment) => s.checklist.some((i) => i.type === "COO" && !fromQuestion(i) && !isAsk(i) && (i.rule !== "O-COO-INV" || docIn(i)));
@@ -38,7 +38,7 @@ const otherOrigin = (s: Shipment) => s.checklist.some((i) => i.type === "COO" &&
 /**
  * On the commercial invoice: the certificate of origin and the packing list it can stand in for (Customs Instruction
  * 43/2024), one row each, saying whether the file will need it and what would make it unnecessary. The certificate's
- * row only where the invoice decides it (goods from outside the GCC and the Arab states, no other certificate on the
+ * row only where the invoice decides it (goods from outside the EAEU and the Arab states, no other certificate on the
  * file); the packing list's while none is in, whether or not the file asks for one yet: this invoice decides it (the
  * owner, 31 October). The title names the documents its rows show, and its line says the invoice stands in only for
  * those it can: a packing list a credit, a partial shipment or food keeps shows as needed, never as one the invoice

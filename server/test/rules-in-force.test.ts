@@ -11,17 +11,16 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // Sila follows the instrument in force, the newest where several speak to the same thing (the owner, 29 October;
-// docs/build/KUWAIT-SOURCES-REVIEW.md): the signature authentication from the Public Authority for Manpower or the Ministry
-// of Social Affairs (K3, Instruction 11/2024), the undertaking not to dispose of imported chemicals (K2, 1/2025), who may
-// import chemicals (K13, 69/2022), the nicotine lines' postponed 100% (K14, 101/2022), and the anti-dumping duties in force
-// on top of the tariff's (K15, 16/2025 and 25/2025).
+// docs/build/RUSSIA-SOURCES-REVIEW.md): the signatory's authority as the company's own decision appointing its head or
+// a power of attorney (machine-readable where it signs electronically, Federal Law No. 63-FZ), and the EAEU's
+// anti-dumping duties in force on top of the tariff's (the EEC Board's decisions).
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const open = (codes: string[], more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB", incoterm: "CIF Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB", incoterm: "CIF Saint Petersburg",
     codes, share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
@@ -32,13 +31,13 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const invoice = (id: string, hs: string, origin: string, value: number) => {
   const item = file(id).checklist.find((i) => i.type === "INV" && !i.part && !i.question)!;
   FORM.submitDocument(st, seller, id, item.key, pdf(`INV-${id}`), "link", undefined,
-    { number: `INV-${id}`, currency: "RUB", incoterm: "CIF Shuwaikh", total: value, lines: [{ hs, desc: { en: "Goods", ar: "بضاعة" }, unit: "PCE", origin, qty: 10, unitPrice: value / 10, value, netKg: 90, grossKg: 100, packages: 10 }] });
+    { number: `INV-${id}`, currency: "RUB", incoterm: "CIF Saint Petersburg", total: value, lines: [{ hs, desc: { en: "Goods", ar: "بضاعة" }, unit: "PCE", origin, qty: 10, unitPrice: value / 10, value, netKg: 90, grossKg: 100, packages: 10 }] });
 };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
 
-describe("the rules in force (the Kuwait sources review)", () => {
+describe("the rules in force (the Russia sources review)", () => {
   it("the signatory's authority is the decision appointing the company's head, or a power of attorney (МЧД where it signs electronically)", () => {
     const sig = LIBRARY.find((e) => e.type === "SIG")!;
     expect(sig.name.ru).toBe("Документ о полномочиях подписанта");

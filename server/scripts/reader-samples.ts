@@ -37,7 +37,7 @@ function invoice(i: number): Sample {
     stated: { number, date, currency: "USD", incoterm: `FOB ${port}`, total, issuingBody: seller, lines: lines.map((l) => ({ desc: { en: l.desc, ar: "" }, hs: l.hs, qty: l.qty, unit: l.unit, unitPrice: l.unitPrice, value: l.value, origin: l.origin })) },
     draw: (t) => {
       t.text(seller, 50, 14, true); t.text(city, 50, 10); t.gap(); t.title("COMMERCIAL INVOICE");
-      t.text(`Invoice No.: ${number}`, 50, 10, true); t.text(`Date: ${date}`, 50, 10); t.text(`Buyer: ${BUYER}, Kuwait`, 50, 10); t.text(`Terms: FOB ${port}   Currency: USD`, 50, 10); t.gap();
+      t.text(`Invoice No.: ${number}`, 50, 10, true); t.text(`Date: ${date}`, 50, 10); t.text(`Buyer: ${BUYER}, Moscow`, 50, 10); t.text(`Terms: FOB ${port}   Currency: USD`, 50, 10); t.gap();
       const xs = [50, 280, 360, 410, 470];
       t.row(["Description", "HS code", "Qty", "Unit price", "Amount"], xs, true);
       for (const l of lines) t.row([l.desc, l.hs, `${l.qty} ${l.unit}`, money(l.unitPrice), money(l.value)], xs);
@@ -72,12 +72,12 @@ function bill(i: number): Sample {
   const container = `${pick(["MSKU", "TGHU", "CBHU"])}${int(1000000, 9999999)}`, packages = int(20, 900), grossKg = int(2000, 24000);
   return {
     type: "BL",
-    stated: { number, date, vessel, voyage, container, pol: city.split(",")[0], pod: "Shuwaikh", packages, grossKg, issuingBody: "Mediterranean Shipping Company" },
+    stated: { number, date, vessel, voyage, container, pol: city.split(",")[0], pod: "Saint Petersburg", packages, grossKg, issuingBody: "Mediterranean Shipping Company" },
     draw: (t) => {
       t.text("Mediterranean Shipping Company", 50, 13, true); t.title("BILL OF LADING");
       t.text(`B/L No.: ${number}`, 50, 10, true); t.text(`Date of issue: ${date}`, 50, 10); t.gap();
-      t.text(`Shipper: ${seller}`, 50, 10); t.text(`Consignee: ${BUYER}, Kuwait`, 50, 10); t.text("Notify: same as consignee", 50, 10); t.gap();
-      t.text(`Vessel: ${vessel}   Voyage: ${voyage}`, 50, 10); t.text(`Port of loading: ${city.split(",")[0]}   Port of discharge: Shuwaikh`, 50, 10); t.gap();
+      t.text(`Shipper: ${seller}`, 50, 10); t.text(`Consignee: ${BUYER}, Moscow`, 50, 10); t.text("Notify: same as consignee", 50, 10); t.gap();
+      t.text(`Vessel: ${vessel}   Voyage: ${voyage}`, 50, 10); t.text(`Port of loading: ${city.split(",")[0]}   Port of discharge: Saint Petersburg`, 50, 10); t.gap();
       t.text(`Container: ${container}`, 50, 10); t.text(`Number of packages: ${packages}   Gross weight: ${grossKg} kg`, 50, 10);
     },
   };
@@ -92,7 +92,7 @@ function origin(i: number): Sample {
     stated: { number, date, issuingBody: chamber, issuedIn: cc, lines: lines.map((l) => ({ desc: { en: l.desc, ar: "" }, hs: l.hs, origin: l.origin })) },
     draw: (t) => {
       t.text(chamber, 50, 13, true); t.title("CERTIFICATE OF ORIGIN");
-      t.text(`Certificate No.: ${number}`, 50, 10, true); t.text(`Date: ${date}`, 50, 10); t.text(`Exporter: ${seller}`, 50, 10); t.text(`Consignee: ${BUYER}, Kuwait`, 50, 10); t.gap();
+      t.text(`Certificate No.: ${number}`, 50, 10, true); t.text(`Date: ${date}`, 50, 10); t.text(`Exporter: ${seller}`, 50, 10); t.text(`Consignee: ${BUYER}, Moscow`, 50, 10); t.gap();
       const xs = [50, 330, 450];
       t.row(["Description of goods", "HS code", "Origin"], xs, true);
       for (const l of lines) t.row([l.desc, l.hs, l.origin], xs);

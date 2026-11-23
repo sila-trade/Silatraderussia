@@ -62,13 +62,13 @@ beforeAll(async () => {
 // sure (the measurement on the scans themselves, infra/ocr/README.md, is within half a point of it). Since 31 October a
 // proforma's 26 fields its form no longer asks (codes, origin, packages, validity) aren't measured: the other fields
 // read as before (549 of 574 and 563 of 574 then). Since 4 November an Arabic invoice's Incoterm is its rule and the
-// place it prints in Arabic ("CFR الشويخ"), as the form asks, where the rule alone was stated before: read so, 67 and 79
+// place it prints in Arabic ("CFR سانت بطرسبرغ"), as the form asks, where the rule alone was stated before: read so, 67 and 79
 // (the rules of 26 October read 64 and 71 of them, and 3 and 2 rules without their place as sure). Since 7 November the
 // Horizon Gulf invoices' seller is its whole name, "Horizon Gulf General Trading L.L.C." (its column breaks it before
 // "Trading L.L.C."): the digital originals' readings these truths came from had dropped the second line. Since 18
 // November only what each type's table reads is measured (doc-fields.ts): an invoice's issuer, a packing list's totals
 // and the other fields no form of their type has are no longer read (33 English fields and 12 Arabic, 32 and 10 of
-// them read right before, 33 and 12 by photo); every other field reads as before (492, 502, 57, 67: two fields of Kuwait-only documents are no longer measured)
+// them read right before, 33 and 12 by photo); every other field reads as before (492, 502, 57, 67: two fields of Russia-only documents are no longer measured)
 const FLOOR: Record<string, { right: number; of: number; sure: number }> = {
   "en scan": { right: 492, of: 513, sure: 0 }, "en photo": { right: 502, of: 513, sure: 1 },
   "ar scan": { right: 57, of: 84, sure: 0 }, "ar photo": { right: 67, of: 84, sure: 0 },

@@ -72,7 +72,7 @@ export function Questions({ s, me, card }: { s: Shipment; me: Me; card?: Questio
   const person = (id: string) => L(me.st.people[id]?.name ?? { en: "—", ar: "—" });
   const asker = (q: (typeof qs)[number]) => (q.org ? L(me.st.orgs[q.org]?.short ?? { en: "", ar: "" }) : say(QUESTIONS_UI.customs));
   const send = (qid: string) => { const v = reply[qid]?.trim(); if (!v) return; replyQuestion(me.actor, s.id, qid, { en: v, ar: v }, picked(qid) || undefined); setReply({ ...reply, [qid]: "" }); setAttach({ ...attach, [qid]: "" }); if (upload?.qid === qid) setUpload(null); };
-  // a document asked for is the importer's side to give, or to answer another way (an inspection in Kuwait): the answer
+  // a document asked for is the importer's side to give, or to answer another way (an inspection in Russia): the answer
   // settles the request, and the one who asked decides what follows
   const answer = (qid: string) => { const v = reply[qid]?.trim(); if (!v) return; answerQuestion(me.actor, s.id, qid, { en: v, ar: v }); setReply({ ...reply, [qid]: "" }); };
 

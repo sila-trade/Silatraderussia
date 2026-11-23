@@ -1,2 +1,0 @@
-4048-4114	chapter 3002 (cultures and vaccines): left as the source has them, not reviewed
-380110100000, 380110200000, 380110900000, 381519100000, 381519900000, 391400100000, 540269100000, 850511100000, 850519100000	the published line carries no English at all: the app reads its name from the GCC tariff's full text instead (web/src/lib/sila/tariff.ts), so these are left empty

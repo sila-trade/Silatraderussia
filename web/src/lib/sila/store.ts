@@ -167,7 +167,7 @@ function command<N extends CommandName>(name: N, a: Actor | null, ...args: Args<
   return Promise.resolve(local.out);
 }
 
-/** Kuwait's tariff decides which agencies release the goods: applied to every file once the full tariff has loaded. */
+/** the ТН ВЭД decides which agencies release the goods: applied to every file once the full tariff has loaded. */
 let tariffApplied = false;
 function applyTariffEverywhere() {
   if (tariffApplied || typeof window === "undefined") return;

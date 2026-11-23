@@ -44,7 +44,7 @@ const POST_HEADS: { person: string; post?: string }[] = [
 
 /** The agencies, each opened as its head. */
 const AGENCY_HEADS: { person: string; name: Bi }[] = [
-  { person: "p-dana", name: A_WORKSPACES_UI.foodPafn }, { person: "p-sara", name: A_WORKSPACES_UI.kucasConformityPai },
+  { person: "p-dana", name: A_WORKSPACES_UI.vetPlantControl }, { person: "p-sara", name: A_WORKSPACES_UI.sanitaryControl },
 ];
 
 function Workspaces() {

@@ -31,11 +31,11 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
     && st.mandates.some((m) => m.importer === s.importer && m.broker !== s.broker && m.state === "active" && st.orgs[m.broker] && !st.orgs[m.broker].suspended);
   const sent = (...types: string[]) => s.checklist.some((i) => types.includes(i.type) && docIn(i));
   const pay = paymentOf(s), billAgreed = BILL_KINDS.find((k) => k.k === s.billKind);
-  // the duty estimate from the supplier's invoice, on the goods as the file classifies them, until MicroClear's figure is in
-  // (duty-free on a GCC or Arab origin only once its certificate backs the claim: until then, what it would cost without)
+  // the duty estimate from the supplier's invoice, on the goods as the file classifies them, until the customs system's figure is in
+  // (duty-free on an EAEU origin only once its certificate backs the claim: until then, what it would cost without)
   const gov = seesGovSide(st, s, org), lines = docOf(st, s, "INV")?.lines?.length ? goodsLines(st, s) : [];
   const est = lines.length ? sheetDuty(st, s) : undefined;
-  // (no duty, or none worked out yet: why, as the declaration sheet says it (a GCC origin needs no rate), one reason everywhere: "None, as the goods are of GCC origin under
+  // (no duty, or none worked out yet: why, as the declaration sheet says it (an EAEU origin needs no rate), one reason everywhere: "None, as the goods are of EAEU origin under
   // certificate …", never "None, as the goods are duty-free" beside it; manual run 6, M96)
   const said = lines.length ? bi((lang) => (est && !(est.rub > 0) ? dutySaid : ownDuty)(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ar, ru) => lang === "en" ? en : lang === "ru" ? ru ?? en : ar, lang })) : undefined;
   return {

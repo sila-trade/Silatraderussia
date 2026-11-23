@@ -19,7 +19,7 @@ export const { commercial: COMMERCIAL, packing: PACKING, sea: SEA, air: AIR, roa
  * more in a document ("model CA-18W" in an approval's text), which no box of that form shows. */
 export const coversOn = (t: DocType): ("packages" | "netKg" | "batches" | "models")[] => [
   ...(COVERS_GOODS.includes(t) ? ["packages", "netKg", "batches"] as const : t === "COA" ? ["batches"] as const : []),
-  ...(["DOCONF", "TYPE", "GTEC", "KTIR"].includes(t) ? ["models"] as const : []),
+  ...(["DOCONF", "TYPE"].includes(t) ? ["models"] as const : []),
 ];
 export const TRANSPORT = [...SEA, ...AIR, ...ROAD];
 
@@ -54,7 +54,7 @@ export const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * The form's starting point: empty, but for who the uploader is where the document names them (its own company on its
- * papers, the bank issuing a credit; by air, Kuwait's one airport). The file's goods, parties, ports and dates, and other
+ * papers, the bank issuing a credit; by air, Russia's one airport). The file's goods, parties, ports and dates, and other
  * documents' figures, stay out: the sender types or confirms what this document says.
  */
 export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | "orgs">, org?: string, rule?: string): Entered {
@@ -73,11 +73,11 @@ export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | 
   if (k === "packing") Object.assign(e, { marks: "" });
   // a document of origin in the form the file asks for it (a certificate on form A), which its sender can change
   if (k === "origin") Object.assign(e, { issuedIn: "", issuingBody: "", ...(rule === "O-COO-A" ? { form: "a" } : {}) });
-  // the declaration at the goods' first GCC point of entry: where, which office, and whether it shows the duty paid there
-  // (no answer until its sender picks one: goods in transit under seal pay the duty in Kuwait, so a tick left on by
-  // default would let Kuwait's duty fall away unseen)
+  // the declaration at the goods' first EAEU point of entry: where, which office, and whether it shows the duty paid there
+  // (no answer until its sender picks one: goods in transit under seal pay the duty in Russia, so a tick left on by
+  // default would let Russia's duty fall away unseen)
   if (type === "ENTRYDECL") Object.assign(e, { issuedIn: "", issuingBody: "" });
-  // (by air the destination is Kuwait's one airport, whatever the waybill's sender would pick: it is filled in)
+  // (by air the destination is Russia's one airport, whatever the waybill's sender would pick: it is filled in)
   const airport = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : [];
   if (TRANSPORT.includes(type)) Object.assign(e, {
     container: "", pol: "", pod: "", ...(airport.length === 1 ? { pod: airport[0].name.en, podCode: airport[0].locode } : {}),
@@ -112,7 +112,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
   // corrected lines, never carried over from the version it replaces
   const summed = kindOf(prev.type) === "invoice" || kindOf(prev.type) === "packing" ? ["total", "packages", "grossKg", "netKg"] : [];
   for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "container", "issuedIn", "entitlement", "form", "lines",
-    "consignee", "covers", "legalised", "holder", "producer", "producerName", "verifyRef", "body", "gcc", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "rules", "presentationDays", "tolerance", "partials", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount"]) {
+    "consignee", "covers", "legalised", "holder", "producer", "producerName", "verifyRef", "body", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "rules", "presentationDays", "tolerance", "partials", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount"]) {
     if (summed.includes(k)) continue;
     const v = was[k];
     if (v !== undefined && v !== null && v !== "" && !(k === "lines" && !(v as unknown[]).length)) out[k] = JSON.parse(JSON.stringify(v));
@@ -132,7 +132,7 @@ export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MA
   number: ["The number", "الرقم", "Номер"], incoterm: ["The Incoterm", "شرط التسليم", "Условия Инкотермс"], vessel: ["The vessel", "السفينة", "Судно"], voyage: ["The voyage", "الرحلة البحرية", "Рейс судна"],
   flight: ["The flight", "الرحلة الجوية", "Авиарейс"], plate: ["The plate", "رقم اللوحة", "Госномер"], container: ["The containers", "الحاويات", "Контейнеры"], issuingBody: ["The issuing body", "الجهة المصدرة", "Выдавший орган"],
   entitlement: ["The entitlement number", "رقم الاستحقاق", "Номер права"], producerName: ["The producer", "المنتج", "Производитель"], verifyRef: ["The verification code", "رمز التحقق", "Код проверки"], body: ["The body", "الجهة", "Орган"],
-  gcc: ["The GCC certificate", "الشهادة الخليجية", "Сертификат ССАГПЗ"], pol: ["The place of loading", "مكان الشحن", "Место погрузки"], pod: ["The place of discharge", "مكان التفريغ", "Место выгрузки"], creditRef: ["The credit's reference", "مرجع الاعتماد", "Номер аккредитива"],
+  pol: ["The place of loading", "مكان الشحن", "Место погрузки"], pod: ["The place of discharge", "مكان التفريغ", "Место выгрузки"], creditRef: ["The credit's reference", "مرجع الاعتماد", "Номер аккредитива"],
   buyerName: ["The buyer", "المشتري", "Покупатель"], availableWith: ["Available with", "متاح لدى", "Исполняющий банк"], rules: ["The rules", "القواعد", "Правила"], amendment: ["The amendment", "التعديل", "Изменение"],
   marks: ["The shipping marks", "علامات الشحن", "Маркировка"], payBank: ["The bank", "البنك", "Банк"], payAccount: ["The account", "الحساب", "Счет"],
   desc: ["The description", "الوصف", "Описание"], unit: ["The unit", "الوحدة", "Единица"], batch: ["The batch", "التشغيلة", "Партия"], model: ["The model", "الطراز", "Модель"],
@@ -164,20 +164,20 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ar: str
   const needs = stillNeeded({ type, value: e, payment, seller });
   const said = (x?: { say: Bi }) => (x ? tx(x.say.en, x.say.ar, x.say.ru) : null);
   if (needs[0]?.key === "number") return said(needs[0]);
-  // as the server holds it: a document isn't dated after today (a day's grace for an issuer ahead of Kuwait)
+  // as the server holds it: a document isn't dated after today (a day's grace for an issuer ahead of Moscow)
   if (e.date && e.date.slice(0, 10) > homeDay(new Date(clock() + 864e5).toISOString())) return tx("The document is dated after today: correct the date to sign it.", "تاريخ المستند بعد اليوم: صحّحوا التاريخ لتوقيعه.", "Документ датирован будущим числом: исправьте дату, чтобы подписать его.");
   const k = kindOf(type);
   if (k) {
     const lines = e.lines ?? [];
     if (!lines.length) return tx("Add the goods lines the document lists.", "أضيفوا بنود البضاعة الواردة في المستند.", "Добавьте товарные строки, указанные в документе.");
-    // a line of the file's goods has the file's code (picked from Kuwait's tariff): one is checked only where the
+    // a line of the file's goods has the file's code (picked from the ТН ВЭД): one is checked only where the
     // document gives it, and asked only for a line the file doesn't have
     const bad = lines.findIndex((l, i) => !l.desc.en.trim() || (!bareLine(type) && badCode(k, l.hs, codes[i])));
     if (bad >= 0) return bareLine(type) ? tx(`Line ${bad + 1}: a description.`, `البند ${bad + 1}: وصف.`, `Строка ${bad + 1}: описание.`) : codes[bad] || k === "packing"
-      ? tx(`Line ${bad + 1}: a description, and the HS code (6 to 12 digits) where the document gives one.`, `البند ${bad + 1}: وصف، ورمز النظام المنسق (من 6 إلى 12 رقماً) إن ذكره المستند.`, `Строка ${bad + 1}: описание и код ТН ВЭД (от 6 до 12 цифр), если он указан в документе.`)
-      : tx(`Line ${bad + 1}: a description and an HS code of 6 to 12 digits.`, `البند ${bad + 1}: وصف ورمز نظام منسق من 6 إلى 12 رقماً.`, `Строка ${bad + 1}: описание и код ТН ВЭД от 6 до 12 цифр.`);
+      ? tx(`Line ${bad + 1}: a description, and the HS code (6 to 10 digits) where the document gives one.`, `البند ${bad + 1}: وصف، ورمز النظام المنسق (من 6 إلى 12 رقماً) إن ذكره المستند.`, `Строка ${bad + 1}: описание и код ТН ВЭД (от 6 до 12 цифр), если он указан в документе.`)
+      : tx(`Line ${bad + 1}: a description and an HS code of 6 to 10 digits.`, `البند ${bad + 1}: وصف ورمز نظام منسق من 6 إلى 12 رقماً.`, `Строка ${bad + 1}: описание и код ТН ВЭД от 6 до 12 цифр.`);
     // a certificate of origin states where each line's goods come from; the commercial invoice does unless a certificate
-    // of origin states it (Customs Instruction 43/2024: one is then asked of its sender, engine.ts reorigin); a proforma
+    // of origin states it (ТК ЕАЭС ст. 108: one is then asked of its sender, engine.ts reorigin); a proforma
     // isn't asked it
     const noOrigin = k === "packing" || type === "INV" || bareLine(type) ? -1 : lines.findIndex((l) => !l.origin);
     if (noOrigin >= 0) return tx(`Line ${noOrigin + 1}: pick the country of origin.`, `البند ${noOrigin + 1}: اختاروا بلد المنشأ.`, `Строка ${noOrigin + 1}: выберите страну происхождения.`);
@@ -193,7 +193,7 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ar: str
   if (e.incoterm?.trim() && !incotermOf(e.incoterm).rule) return tx("Pick the Incoterm the document names.", "اختاروا شرط التسليم الوارد في المستند.", "Выберите правило Инкотермс, указанное в документе.");
   if (needs.length) return said(needs[0]);
   if (TRANSPORT.includes(type) && e.pol?.trim() && !e.polCode) return tx("Pick the place it was loaded at from the list.", "اختاروا مكان الشحن من القائمة.", "Выберите место погрузки из списка.");
-  if ((type === "INSCERT" || type === "INSPOL") && ((e.pol?.trim() && !e.polCode) || (e.pod?.trim() && !e.podCode && !kuwaitPost(e.pod)))) return tx("Pick the places of the voyage from the list.", "اختاروا أماكن الرحلة من القائمة.", "Выберите пункты рейса из списка.");
+  if ((type === "INSCERT" || type === "INSPOL") && ((e.pol?.trim() && !e.polCode) || (e.pod?.trim() && !e.podCode && !homePost(e.pod)))) return tx("Pick the places of the voyage from the list.", "اختاروا أماكن الرحلة من القائمة.", "Выберите пункты рейса из списка.");
   // an IBAN carries its own check digits: one that fails them has a mistyped character
   if (e.payAccount?.trim() && /^[A-Z]{2}\d{2}/i.test(e.payAccount.trim()) && !validIban(e.payAccount)) return tx("The IBAN's check digits don't match: check each character.", "رقما التحقق في الآيبان لا يطابقان: راجعوا كل حرف ورقم.", "Контрольные цифры IBAN не совпадают: проверьте каждый знак.");
   if (e.payBic?.trim() && !/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(e.payBic.trim().toUpperCase())) return tx("A SWIFT code is 8 or 11 letters and digits: bank, country, place, and an optional branch.", "رمز السويفت من 8 أو 11 حرفاً ورقماً: البنك والبلد والمكان وفرع اختياري.", "Код SWIFT состоит из 8 или 11 букв и цифр: банк, страна, город и необязательный филиал.");
@@ -203,8 +203,8 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ar: str
   if (type === "LC" && e.cover !== undefined && !(Number(e.cover) >= 100 && Number(e.cover) <= 200)) return tx("The insurance cover is a percentage from 100 to 200.", "تغطية التأمين نسبة من 100 إلى 200.", "Страховое покрытие — процент от 100 до 200.");
   return null;
 }
-/** A goods line's code is wrong when given and not 6 to 12 digits, or missing where neither the file nor a packing list has one. */
-export const badCode = (k: Kind, hs: string, file?: string) => (hs ? !/^\d{6,12}$/.test(hs) : k !== "packing" && !file);
+/** A goods line's code is wrong when given and not 6 to 10 digits, or missing where neither the file nor a packing list has one. */
+export const badCode = (k: Kind, hs: string, file?: string) => (hs ? !/^\d{6,10}$/.test(hs) : k !== "packing" && !file);
 /** The codes of the file's goods, line by line: a document's line at the same place is that line. */
 export const fileCodes = (s?: Pick<Shipment, "lines">) => s?.lines.map((l) => l.hs) ?? [];
 
@@ -254,10 +254,10 @@ export function entryOut(e: Entered, type?: DocType, payment?: Payment): Entered
   return JSON.parse(JSON.stringify(out));
 }
 
-/** One of Kuwait's own posts by its name (the land borders have no UN/LOCODE): where a voyage by land ends, picked from
+/** One of Russia's own posts by its name (the land borders have no UN/LOCODE): where a voyage by land ends, picked from
  *  the posts as the transport document's place of delivery is (manual run M11, 13 November: an insurance certificate to
- *  Nuwaiseeb could name only "Kuwait" or a seaport). */
-export const kuwaitPost = (name?: string) => !!name?.trim() && Object.values(POSTS).some((p) => p.name.en === name.trim());
+ *  Pogranichny could name only "Russia" or a seaport). */
+export const homePost = (name?: string) => !!name?.trim() && Object.values(POSTS).some((p) => p.name.en === name.trim());
 
 /** Whether a transport document's consignee can be the shipper's order: a bill of title, never a sea waybill, which
  *  names its consignee and isn't negotiable (manual run M8, 13 November: "To order of the shipper" offered on one). */

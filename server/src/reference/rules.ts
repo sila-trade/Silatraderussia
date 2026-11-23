@@ -6,7 +6,7 @@ import { RULES } from "@core/catalog";
 import type { Rule } from "@core/types";
 import { execute, systemCaller } from "../core/execute";
 
-// Kuwait's document rules as this release carries them (the procedures every checklist is built from), published into
+// Russia's document rules as this release carries them (the procedures every checklist is built from), published into
 // the rules the database holds: a rule new to the release added, a changed one updated, a retired one turned off,
 // through the rules' own action so the change is audited and in the ledger. Run on start, whenever the database
 // doesn't hold the release (a new release, or a database restored from before it).

@@ -86,7 +86,7 @@ export function eblTitleWords(st: Pick<State, "orgs" | "bankSets">, doc: Doc, sh
 
 /**
  * What the eBL's holder can do with it, and through whom (paper.tsx EblTitle): surrender it for delivery (to the carrier's
- * agent in Kuwait, which accepts it and issues the delivery order; with no agent on the file, or one not on Sila, to the
+ * agent in Russia, which accepts it and issues the delivery order; with no agent on the file, or one not on Sila, to the
  * line that issued it; issued into Sila by a connected carrier, to that carrier, which decides in its own system), or ask
  * for paper originals in its place. Issued on another platform, both go through there.
  * `agent`: whom a surrender goes to (parties.ts surrenderee); `reach`: the carrier on another platform Sila reaches.
@@ -102,7 +102,7 @@ export function eblHolderWords(st: Pick<State, "orgs">, doc: Doc, ship: Shipment
       : agent && unregistered ? fragment(msg("ebl.eblHolderWords.5", { agent: { text: name(ship.agent!) }, agent2: { text: name(agent) } }))
       : agent && agent === e.carrier ? renderBi(msg("ebl.eblHolderWords.6", { doc: { docType: "DO" }, agent: { text: name(agent) } }))
       : agent ? fragment(msg("ebl.eblHolderWords.7", { doc: { docType: "DO" }, agent: { text: name(agent) } }))
-      : b("Name the carrier's agent in Kuwait on this file first.", "أضيفوا وكيل الناقل في الكويت إلى هذا الملف أولاً.", "Сначала укажите в этом досье агента перевозчика в России."),
+      : b("Name the carrier's agent in Russia on this file first.", "أضيفوا وكيل الناقل في روسيا إلى هذا الملف أولاً.", "Сначала укажите в этом досье агента перевозчика в России."),
     paper: fragment(msg("ebl.eblHolderWords.8", { carrier: { text: name(e.carrier) } })),
     amendAsked: billAmendAsked(ship) ? renderBi(msg("history.askAmendment.1", { trim: { code: `${billAmendText(ship)}` } })) : undefined,
     signTitle: (act: "surrender" | "paper") => act === "surrender" ? renderBi(msg("ebl.eblHolderWords.10", { id: { code: `${ship.id}` } })) : renderBi(msg("ebl.eblHolderWords.11", { id: { code: `${ship.id}` } })),

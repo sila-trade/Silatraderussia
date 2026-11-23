@@ -147,7 +147,7 @@ export function seesDoc(st: St, s: Shipment, org: string, id: string): boolean {
   // the appointment shares the importer's company papers with its broker
   if (appointedOn(st, s, org) && (d.type === "MANDATE" || (d.source === "papers" && d.submittedBy === s.importer))) return true;
   // an agency's release is its decision on the broker's declaration: the broker who filed it and customs, which releases
-  // the goods after it, see it as MicroClear shows it to them, without waiting for the importer
+  // the goods after it, see it as the customs system shows it to them, without waiting for the importer
   if (RELEASED_BY[d.type] && RELEASED_BY[d.type] === bodyOf(st.orgs[d.issuer ?? ""]) && (appointedOn(st, s, org) || org === CUSTOMS)) return true;
   // the shipping agent's arrival notice and delivery order are addressed to the importer and the broker clearing the
   // goods, who pays the charges and collects the order: the broker has them as the agent sends them
@@ -210,7 +210,7 @@ const SHIPPER_PAPERS: DocType[] = ["INV", "PL", "SI", "BKRQ", "VGM", "DGD"];
 const PACKING_PAPERS: DocType[] = ["PL", "SI", "VGM", "DGD"];
 
 /**
- * Who uses a document of this kind on the file, besides the importer, by Kuwait's procedure (one rule for sending by
+ * Who uses a document of this kind on the file, besides the importer, by Russia's procedure (one rule for sending by
  * hand, sending automatically and sharing with customs):
  * - the broker: what it declares, applies and collects with (BROKER_SKIPS); of what only the letter of credit calls for
  *   (it goes to the bank in the seller's set), only what customs uses too;
@@ -240,8 +240,8 @@ export function usersOf(st: St, s: Shipment, type: DocType, id?: string, known?:
   const sender = id ? st.docs[id]?.submittedBy : s.checklist.find((i) => i.type === type)?.owner;
   // a letter of indemnity is the carrier's: its agent at the arrival port delivers against it
   const carrier = type === "LOI" && s.agent ? [s.agent] : [];
-  // PAAF's import permit, to the supplier: the exporting country's phytosanitary or veterinary certificate is issued to
-  // the conditions it sets (GCC Agricultural Quarantine Law, Art. 15(2))
+  // Rosselkhoznadzor's import permit, to the supplier: the exporting country's phytosanitary or veterinary certificate is issued to
+  // the conditions it sets (Решение КТС № 318)
   const seller = type === "IMPPERMIT" ? [s.exporter] : [];
   // a document a party asked for goes to nobody: its asker sees it as it comes (seesDoc); the importer's own goes to the
   // broker and the bodies that use it, as its other documents do (engine.ts importersAsk)
@@ -310,7 +310,7 @@ export function hadEarlier(st: St, s: Shipment, id: string): string[] {
 export const invoiceIn = (s: Shipment) => { const xs = s.checklist.filter((i) => i.type === "INV" && !i.question); return xs.some((i) => !i.part) && xs.every((i) => !!i.doc || !!i.held); };
 /**
  * The commercial set, as the file asks it: the supplier's invoice, and its packing list where the file asks one (an
- * invoice giving each line's packages and weights stands for it, Customs Instruction 43/2024).
+ * invoice giving each line's packages and weights stands for it, ТК ЕАЭС ст. 108).
  */
 export const commercialSet = (s: Pick<Shipment, "checklist">) => s.checklist.some((i) => i.type === "PL" && !i.question)
   ? { en: "the supplier's invoice and packing list", ar: "فاتورة المورد وقائمة التعبئة", ru: "инвойс и упаковочный лист поставщика", many: true } : { en: "the supplier's invoice", ar: "فاتورة المورد", ru: "инвойс поставщика", many: false };

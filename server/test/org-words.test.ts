@@ -18,7 +18,7 @@ describe("onboarding and team words", () => {
 
   it("say what registering still needs and what the papers open, by kind of company", () => {
     expect(stillNeededWords(["your name", "a password"])).toEqual({ en: "Still needed: your name, a password.", ar: "ما زال مطلوباً: your name، a password." });
-    expect(papersOnceWords("bank", "Gulf Bank").en).toMatch(/an eBL passes only between verified companies\.$/);
+    expect(papersOnceWords("bank", "Baltic Trade Bank").en).toMatch(/an eBL passes only between verified companies\.$/);
     expect(papersOnceWords("broker", "Mirqab").en).toBe("Mirqab's papers, given once. Your clients' appointments and files reach you once they are in.");
     expect(papersOnceWords("trader", "Gulf").en).toMatch(/^Gulf's papers, given once\. Every shipment/);
     expect(closeTitleWords("Gulf").en).toBe("Close Gulf's account on Sila");

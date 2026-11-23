@@ -91,11 +91,11 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     ok(new RegExp(t("Goods consigned to you", "بضاعة مرسلة إليكم")).test(await body()), `${lang} bank: the goods consigned to it, to release`);
     await p.locator("#gr-ref").fill("QB-REL-26-0415");
     // (a bill of lading to order is endorsed to the importer; a waybill takes the bank's release)
-    await p.getByRole("button", { name: t(/^(Endorse the bill to|Give your release for) Kuwait Auto Parts$/, /^(ظهّروا البوليصة إلى|أعطوا إفراجكم لصالح) الكويت لقطع الغيار$/) }).click(); await p.waitForTimeout(500);
+    await p.getByRole("button", { name: t(/^(Endorse the bill to|Give your release for) Russia Auto Parts$/, /^(ظهّروا البوليصة إلى|أعطوا إفراجكم لصالح) روسيا لقطع الغيار$/) }).click(); await p.waitForTimeout(500);
     await sign(t("Sign and release", "وقّع وأفرج"));
     s = await file();
     ok(s.bankHold?.released?.ref === "QB-REL-26-0415", `${lang} released by the bank, with its reference`);
-    ok(new RegExp(t("Released to Kuwait Auto Parts", "أُفرج عنها إلى الكويت لقطع الغيار")).test(await body()), `${lang} bank: the release on its link`);
+    ok(new RegExp(t("Released to Russia Auto Parts", "أُفرج عنها إلى روسيا لقطع الغيار")).test(await body()), `${lang} bank: the release on its link`);
     await p.screenshot({ path: `${OUT}/${lang}-4-bank-release.png`, fullPage: true });
     } catch (e) { out.push(`ERROR ${lang} ${e.message.split("\n")[0]}`); await p.screenshot({ path: `${OUT}/error-${lang}.png`, fullPage: true }).catch(() => {}); }
     await p.close();

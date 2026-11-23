@@ -13,7 +13,7 @@ export type Order = { first: string; then: string; when?: When; step: string; ci
 
 const UCP = (...a: string[]) => r("icc-ucp600", ...a);
 const URC = (...a: string[]) => r("icc-urc522", ...a);
-const CCL = (...a: string[]) => r("gcc-ccl", ...a);
+const TK = (...a: string[]) => r("eaeu-customs-code", ...a);
 const INCO = (...a: string[]) => r("icc-incoterms-2020", ...a);
 
 export const ORDER: Order[] = [
@@ -27,8 +27,8 @@ export const ORDER: Order[] = [
   // at origin
   { first: "the goods loaded", then: "the transport document issued", step: "S8, S9", cite: [INCO("A4", "B4")] },
   { first: "the export clearance", then: "the goods loaded", step: "S7", cite: [INCO("A7", "B7")] },
-  { first: "the import permit of the body that licenses the goods", then: "the exporting country's phytosanitary or veterinary certificate", when: { permit: true }, step: "§6", cite: [r("gcc-agri-quarantine", "15")] },
-  { first: "the multimodal bill issued and the goods sailed", then: "the declaration at the first GCC point of entry", when: { mode: ["land"], multimodal: true }, step: "S9b", cite: [CCL("69", "70", "71", "72", "73")] },
+  { first: "the import permit of the body that licenses the goods", then: "the exporting country's phytosanitary or veterinary certificate", when: { permit: true }, step: "§6", cite: [r("cu-317-2010"), r("cu-318-2010")] },
+  { first: "the multimodal bill issued and the goods sailed", then: "the transit declaration at the first EAEU point of entry", when: { mode: ["land"], multimodal: true }, step: "S9b", cite: [TK("142", "143", "144")] },
   // the documents travel
   { first: "the transport document", then: "the documents to the remitting bank", when: { payment: ["dp", "da"] }, step: "P3.3", cite: [URC("4")] },
   { first: "the documents received by the collecting bank", then: "their presentation to the importer", when: { payment: ["dp", "da"] }, step: "P3.5, P3.6", cite: [URC("5", "6")] },
@@ -38,18 +38,18 @@ export const ORDER: Order[] = [
   { first: "the goods shipped", then: "the presentation under the credit", when: { payment: ["lc"] }, step: "P4.10", cite: [UCP("14")] },
   { first: "the bank's notice of refusal", then: "the applicant's waiver", when: { payment: ["lc"] }, step: "P4.13b, P4.14", cite: [UCP("16")] },
   { first: "the issuing bank honoured (complying, or on the applicant's waiver it accepts)", then: "the documents released to the importer", when: { payment: ["lc"] }, step: "P4.13a, P4.16", cite: [UCP("15", "16")] },
-  { first: "the importer paid the bank, signed its trust receipt or agreed its Murabaha sale", then: "the documents released", when: { payment: ["lc", "dp"], financing: true }, step: "P4.15", cite: [] },
+  { first: "the importer paid the bank or signed its trust receipt", then: "the documents released", when: { payment: ["lc", "dp"], financing: true }, step: "P4.15", cite: [] },
   { first: "a copy of the transport document", then: "the balance paid", when: { payment: ["advance"], deposit: true }, step: "P1.3a", cite: [] },
   { first: "the balance received by the seller", then: "the title let go (the originals sent, the telex release or the eBL's transfer)", when: { payment: ["advance"], deposit: true }, step: "P1.3b", cite: [] },
   // arrival
-  { first: "the goods arrived", then: "the delivery order", when: { mode: ["sea", "air"] }, step: "S12, S13", cite: [r("kw-dl-28-1980", "184", "185")] },
-  { first: "an original bill endorsed to the importer surrendered, or the eBL surrendered, or the telex release recorded, or the consignee identified (a waybill), or a bank's shipping guarantee", then: "the delivery order", when: { mode: ["sea"] }, step: "S13, §5, P4.x", cite: [r("kw-dl-28-1980", "184", "185")] },
+  { first: "the goods arrived", then: "the delivery order", when: { mode: ["sea", "air"] }, step: "S12, S13", cite: [r("ru-ktm", "160")] },
+  { first: "an original bill endorsed to the importer surrendered, or the eBL surrendered, or the telex release recorded, or the consignee identified (a waybill), or a bank's shipping guarantee", then: "the delivery order", when: { mode: ["sea"] }, step: "S13, §5, P4.x", cite: [r("ru-ktm", "160")] },
   { first: "the bank released the documents, or a shipping guarantee given", then: "the delivery order", when: { mode: ["sea"], payment: ["lc", "dp", "da"], bill: ["paper", "ebl"] }, step: "P3.10, P4.17, P4.x", cite: [] },
   { first: "the goods arrived and the original bills still with the bank", then: "a shipping guarantee", when: { payment: ["lc"] }, step: "P4.x", cite: [] },
   { first: "an original bill surrendered", then: "the shipping guarantee returned", when: { payment: ["lc"] }, step: "P4.x", cite: [] },
   // customs
-  { first: "the broker's appointment, the delivery order (sea, air), the invoice, packing list, certificate of origin and the permits the lines need", then: "the declaration", step: "S14", cite: [CCL("47", "48", "110", "111")] },
-  { first: "the audit, the inspection, the payment and every body's approval", then: "customs' release", step: "S17, S18", cite: [CCL("24", "63")] },
+  { first: "the customs representative's contract, the foreign trade contract, the invoice, packing list, certificate of origin and the permits the lines need", then: "the declaration", step: "S14", cite: [TK("108", "405")] },
+  { first: "the audit, the inspection, the payment and every body's approval", then: "customs' release", step: "S17, S18", cite: [TK("7", "118")] },
 ];
 
 /** The parties of the routing matrix. */
@@ -75,4 +75,4 @@ export const NEVER: Record<string, Party[]> = {
 };
 
 /** The source of NEVER. */
-export const NEVER_CITE: Ref[] = [UCP("4"), CCL("27", "58")];
+export const NEVER_CITE: Ref[] = [UCP("4"), TK("108", "325")];

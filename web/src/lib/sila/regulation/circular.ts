@@ -90,7 +90,7 @@ export function dateIn(text: string): string | undefined {
   return found.filter((x) => x.iso).sort((x, y) => x.at - y.at)[0]?.iso;
 }
 
-/** The circular and resolution numbers a text prints, in order: "31/2026" for "تعميم رقم (31) لسنة 2026" or "Circular No. 31/2026"; a body's own code (PAFN-PM-26-044) as it is. */
+/** The circular and resolution numbers a text prints, in order: "31/2026" for "تعميم رقم (31) لسنة 2026" or "Circular No. 31/2026"; a body's own code (Rospotrebnadzor-PM-26-044) as it is. */
 export function refsIn(text: string): string[] {
   const t = westernDigits(text);
   const found: { at: number; ref: string }[] = [];

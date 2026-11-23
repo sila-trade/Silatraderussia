@@ -90,10 +90,10 @@ const Schema = z.object({
    * through Anthropic's API or an in-country gateway) only when set to "claude" with a key */
   READER_PROVIDER: z.enum(["off", "claude"]).default("off"),
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
-  /** the model's endpoint; production points it at the in-country gateway so documents stay in Kuwait */
+  /** the model's endpoint; production points it at the in-country gateway so documents stay in Russia */
   ANTHROPIC_BASE_URL: z.string().url().default("https://api.anthropic.com"),
   READER_MODEL: z.string().min(1).default("claude-sonnet-5-5"),
-  /** staging only: let documents reach the model outside Kuwait */
+  /** staging only: let documents reach the model outside Russia */
   READER_ALLOW_ABROAD: bool.default(false),
   /** a type is read onto the sender's form only once readings agree this often with what senders state, over this many */
   READER_BAR: z.coerce.number().min(0.5).max(1).default(0.98),
@@ -116,7 +116,7 @@ const Schema = z.object({
   REGULATION_WATCH: z.enum(["off", "on"]).default("off"),
   REGULATION_WATCH_EVERY_HOURS: z.coerce.number().min(1).max(24 * 31).default(168),
   REGULATION_MIRROR: z.string().url().optional(),
-  /** where Sila's server runs (ISO country): KGAC's sites answer only from Kuwait, so they are read when this is KW */
+  /** where Sila's server runs (ISO country): the FCS's sites answer only from Russia, so they are read when this is KW */
   HOST_COUNTRY: z.string().length(2).toUpperCase().optional(),
   /** GLEIF's API (the due diligence's look-up), or a stand-in in tests */
   GLEIF_BASE: z.string().url().default("https://api.gleif.org/api/v1"),
@@ -149,7 +149,7 @@ const Schema = z.object({
   BENCHMARKS: z.enum(["off", "on"]).default("off"),
   /** Comtrade's address, or a stand-in in tests */
   COMTRADE_BASE: z.string().url().default("https://comtradeapi.un.org"),
-  // the Central Bank of Kuwait's exchange rates, fetched daily for duty estimates and the valuation checks
+  // the Bank of Russia's exchange rates, fetched daily for duty estimates and the valuation checks
   FX_RATES: z.enum(["off", "on"]).default("off"),
   /** where the bank's daily table is read (Frankfurter's mirror of it), or a stand-in in tests */
   FX_BASE: z.string().url().default("https://www.cbr.ru"),
@@ -226,7 +226,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (c.READER_PROVIDER === "claude" && !c.ANTHROPIC_API_KEY) throw new Error("READER_PROVIDER=claude needs ANTHROPIC_API_KEY");
   // government-grade hosting: in production, documents reach the model only through the in-country endpoint
   if (c.READER_PROVIDER === "claude" && c.NODE_ENV === "production" && c.ANTHROPIC_BASE_URL === "https://api.anthropic.com" && !c.READER_ALLOW_ABROAD)
-    throw new Error("The reader would send documents outside Kuwait: set ANTHROPIC_BASE_URL to the in-country gateway (or READER_ALLOW_ABROAD=true on staging)");
+    throw new Error("The reader would send documents outside Russia: set ANTHROPIC_BASE_URL to the in-country gateway (or READER_ALLOW_ABROAD=true on staging)");
   if (!c.DCSA_PLATFORM !== !c.DCSA_SIGNING_KEY) throw new Error("eBL interop needs DCSA_PLATFORM and DCSA_SIGNING_KEY together");
   const kc = [c.KEYCLOAK_URL, c.KEYCLOAK_CLIENT_SECRET, c.KEYCLOAK_ADMIN_CLIENT_SECRET].filter((x) => x !== undefined).length;
   if (kc !== 0 && kc !== 3) throw new Error("Sign-in needs KEYCLOAK_URL, KEYCLOAK_CLIENT_SECRET and KEYCLOAK_ADMIN_CLIENT_SECRET together");

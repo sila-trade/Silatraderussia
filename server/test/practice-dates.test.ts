@@ -15,7 +15,7 @@ import { scenarioState } from "../src/core/fixtures";
 
 const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;
 const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
-const BASE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", share: true, broker: "mirqab", billKind: "swb" as const };
+const BASE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", share: true, broker: "mirqab", billKind: "swb" as const };
 let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
@@ -103,7 +103,7 @@ describe("days no rule sets", () => {
 });
 
 describe("the value checked against one published level", () => {
-  it("half of Kuwait's import price, the same at every post: targeting isn't a post's to set", () => {
+  it("half of Russia's import price, the same at every post: targeting isn't a post's to set", () => {
     expect(LOOK_CLOSELY).toBe(0.5);
     COMMANDS.setPostConfig(st, { org: "fts", person: "p-fahad" }, "spb", { notice: 3 });
     expect(Object.keys(st.posts.spb).sort()).toEqual(["notice", "noticeBy"]);

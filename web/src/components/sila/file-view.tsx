@@ -336,7 +336,7 @@ const HISTORY = ["history", "details"];
 
 /** Who is on the file, the dates that matter and the references: the facts beside the guide (facts-card.ts). */
 function Facts({ s, me, card }: { s: Shipment; me: Me; card?: FactsCard }) {
-  // the approvals and the duty come from Kuwait's whole tariff: loaded here, and drawn again once it is in
+  // the approvals and the duty come from Russia's whole tariff: loaded here, and drawn again once it is in
   useTariff();
   const { L } = useT();
   const say = useSay();
@@ -461,7 +461,7 @@ function DatesModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => vo
   const say = useSay();
   const [etd, setEtd] = useState(homeDayOf(s.etd));
   const [eta, setEta] = useState(homeDayOf(s.eta));
-  // a date moved keeps its time of day; one set for the first time starts that day in Kuwait
+  // a date moved keeps its time of day; one set for the first time starts that day in Russia
   const shift = (iso: string | undefined, day: string) => (iso ? addDays(iso, Math.round((new Date(day).getTime() - new Date(homeDay(iso)).getTime()) / DAY)) : homeStart(day));
   const ok = !!etd && !!eta && eta >= etd;
   const left = shipped(s);
@@ -610,7 +610,7 @@ function BrokerModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => v
 }
 
 /** Correcting what was entered when the file was opened. A party who already sent something stays. */
-/** One of the invoice's goods lines and the line of Kuwait's tariff it is classified in, changed by picking another. */
+/** One of the invoice's goods lines and the line of the ТН ВЭД it is classified in, changed by picking another. */
 function LineCode({ desc, code, onChange }: { desc: string; code: string; onChange: (code: string) => void }) {
   const say = useSay();
   const [open, setOpen] = useState(false);
@@ -620,7 +620,7 @@ function LineCode({ desc, code, onChange }: { desc: string; code: string; onChan
         <span className="min-w-0 flex-1"><span className="font-medium">{desc}</span> <span className="ltr font-mono text-[12.5px] text-muted">{dotted(code)}</span></span>
         <button type="button" onClick={() => setOpen(!open)} className="text-[12.5px] font-medium text-accent-text hover:underline">{open ? say(FILE_UI.done) : say(FILE_UI.change)}</button>
       </div>
-      {open && <div className="mt-2"><GoodsPicker codes={[code]} onChange={(codes) => { const next = codes.find((x) => x !== code); if (next) { onChange(next); setOpen(false); } }} label={say(FILE_UI.itsLineInKuwaitS)} /></div>}
+      {open && <div className="mt-2"><GoodsPicker codes={[code]} onChange={(codes) => { const next = codes.find((x) => x !== code); if (next) { onChange(next); setOpen(false); } }} label={say(FILE_UI.itsLineInTnved)} /></div>}
     </div>
   );
 }
@@ -638,7 +638,7 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
   const tx = useTx(), say = useSay();
   const st = me.st;
   const [f, setF] = useState({ codes: s.lines.map((l) => l.hs), payment: (s.payment ?? "") as Payment | "", exporter: s.exporter, forwarder: s.forwarder ?? "", broker: s.broker ?? "" });
-  // once the supplier's invoice lists the goods, they are its lines: each keeps its place, under the line of Kuwait's
+  // once the supplier's invoice lists the goods, they are its lines: each keeps its place, under the line of Russia's
   // tariff it is classified in
   const fromInvoice = !!docOf(st, s, "INV")?.lines?.length;
   // (the file's broker, who doesn't correct the file, gives its goods their codes and nothing else: policy.ts canReclassify)
@@ -663,7 +663,7 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
   const agentFixed = !!s.agent && s.checklist.some((i) => i.owner === s.agent && i.type === "DO" && docIn(i));
   const agentChanged = hasAgent(s.mode) && !agentFixed && !!agent && agent !== s.agent;
   // the delivery terms, if the deal changed: the rule, and its place where the contract names one (E and F terms in the
-  // country the goods leave, C and D terms in Kuwait)
+  // country the goods leave, C and D terms in Russia)
   const was = incotermOf(s.incoterm);
   const [terms, setTerms] = useState<{ rule: string; place: PickedPlace | null }>({ rule: was.rule, place: s.termsCode ? { code: s.termsCode, name: was.place } : null });
   const aw = amendWords(st, s, { rule: was.rule, place: was.place && !terms.place && terms.rule === was.rule ? was.place : undefined });
@@ -877,7 +877,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
   const fails = s.checks.filter((c) => c.state === "fail").length;
   const openQs = customsQuestions(s).filter((q) => questionOpen(q)).length;
   const unreadMsgs = unreadFor(me.st, me.org.id, s.id);
-  // invoice lines whose code is short, isn't a line of Kuwait's tariff, or is prohibited
+  // invoice lines whose code is short, isn't a line of the ТН ВЭД, or is prohibited
   const invLines = docOf(me.st, s, "INV")?.lines ?? [];
   const badLines = invLines.filter((l) => { const t = lineOf(l.hs); return !isTariffCode(l.hs) || (tariffReady() && !t) || (t?.prohibited.length ?? 0) > 0; }).length;
   const tabs: { id: TabId; label: React.ReactNode; count?: number; tone?: "warn" | "bad" | "mark" }[] = [
