@@ -444,7 +444,8 @@ const UNIT_COUNT: Record<string, [string, string, string]> = {
   pairs: ["pair", "pairs", "زوج"], packages: ["package", "packages", "طرد"], kg: ["kg", "kg", "كغ"], "m³": ["m³", "m³", "م³"], "m²": ["m²", "m²", "م²"],
   "1,000 kWh": ["thousand kWh", "thousand kWh", "ألف كيلوواط ساعة"], "1,000 pieces": ["thousand pieces", "thousand pieces", "ألف قطعة"],
 };
-export const tariffUnitWord = (qty: number, unit: Bi): Bi => { const w = UNIT_COUNT[unit.en]; return w ? { en: qty === 1 ? w[0] : w[1], ar: w[2] } : unit; };
+// (the ЕТТ's own unit in Russian, "кг", "шт", "л": a unit's abbreviation reads the same for any count)
+export const tariffUnitWord = (qty: number, unit: Bi): Bi => { const w = UNIT_COUNT[unit.en]; return w ? { en: qty === 1 ? w[0] : w[1], ar: w[2], ...(unit.ru ? { ru: unit.ru } : {}) } : unit; };
 
 /** The cross-checks the filing package reports: those that read only documents customs uses (not the credit's terms). */
 export const filingChecks = (st: State, s: Shipment) => s.checks.filter((c) => !BANK_CHECKS.includes(c.key) && !SALE_CHECKS.includes(c.key) && c.docs.every((id) => govNeeds(st, s, CUSTOMS, id)));
