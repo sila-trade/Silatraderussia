@@ -1,5 +1,5 @@
 import { msg, renderBi } from "./msg";
-import { type Bi, listBi, ruOf } from "../i18n";
+import { type Bi, listBi } from "../i18n";
 import { fmtDate, fmtMoney } from "../format";
 import { answersCall, bankCalls, bankSetDocs, creditCurrency, creditOf, eucp, notIn, shortList } from "./bank";
 import { setCard, setPage } from "./bank-card";

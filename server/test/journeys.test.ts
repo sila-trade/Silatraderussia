@@ -1133,14 +1133,23 @@ function customsWords(c: NonNullable<ReturnType<typeof customsSeen>>): { screen:
  * the text properties (screenProps, workflow/text-props.ts), true on the day (staleWords, for `reader`), and in Arabic
  * said in Arabic (`arabic`). One check, every text: the step, the notices and the e-mails had their own copies of these.
  */
-function textFaults(where: string, who: string, texts: { screen: string; words: { en: string; ar: string } }[], o: { self?: string; reader?: string; arabic?: boolean } = {}) {
+function textFaults(where: string, who: string, texts: { screen: string; words: { en: string; ar: string; ru?: string } }[], o: { self?: string; reader?: string; arabic?: boolean } = {}) {
   const s = file(), at = (w: { screen: string }) => [who, w.screen].filter(Boolean).join(" ");
   screenProps(where, who, texts, o.self);
   if (o.reader) for (const w of texts) for (const x of staleWords(s, o.reader, w.words.en)) problems.push(`${where}: ${at(w)} ${x}: "${w.words.en.slice(0, 200)}"`);
   // (Arabic where the deployment speaks it: the Russian deployment shows none, home.ts)
   if (o.arabic && HOME.language === "ar") for (const w of texts) { const left = english(w.words.ar); if (left.length) problems.push(`${where}: ${at(w)} keeps English in Arabic (${[...new Set(left)].join(", ")}): "${w.words.ar.slice(0, 160)}"`); }
+  // (and where it speaks Russian, the Russian holds no English sentence: listed for review where RU_AUDIT names a file,
+  // as the walks' own record of what is left to translate, never failing the walk)
+  if (RU_AUDIT && HOME.language === "ru") for (const w of texts) {
+    const ru = w.words.ru ?? w.words.en, left = ru.match(/(?:[A-Za-z][a-z']*[ ,]+){2,}[a-z][a-z']+/g)?.filter((x) => x.trim().split(/\s+/).length >= 3) ?? [];
+    if (left.length) ruAudit.add(`${at(w).replace(/SF-[\d-]+/g, "SF")}\t${left[0]}\t${ru.slice(0, 220)}`);
+    if (/[\u0600-\u06FF]/.test(ru)) ruAudit.add(`${at(w).replace(/SF-[\d-]+/g, "SF")}\tARABIC\t${ru.slice(0, 220)}`);
+  }
 }
-function screenProps(where: string, who: string, words: { screen: string; words: { en: string; ar: string } }[], self?: string) {
+const RU_AUDIT = process.env.RU_AUDIT, ruAudit = new Set<string>();
+afterAll(() => { if (RU_AUDIT && ruAudit.size) fs.appendFileSync(RU_AUDIT, [...ruAudit].join("\n") + "\n"); });
+function screenProps(where: string, who: string, words: { screen: string; words: { en: string; ar: string; ru?: string } }[], self?: string) {
   const s = file();
   // a party reads its own acts as "you": its bank set's page said "Hawalli Office Furniture marked the draft accepted"
   // to Hawalli while its file said "You marked the draft accepted" (the review of 10 November)
@@ -1517,7 +1526,7 @@ function snapshotOf(where: string) {
   // and holds what every text holds (workflow/text-props.ts), the e-mail as its reader gets it: its line, its facts and
   // the request its kind adds (mail/templates.ts), in each language
   for (const x of notices.filter((y) => y.href.includes(id) || y.title.en.includes(id) || y.body.en.includes(id))) {
-    textFaults(where, `a notice to ${nm(x.org)}`, [{ screen: "its heading and line", words: { en: `${x.title.en}\n${x.body.en}`, ar: `${x.title.ar}\n${x.body.ar}` } }], { self: x.org, reader: x.org, arabic: true });
+    textFaults(where, `a notice to ${nm(x.org)}`, [{ screen: "its heading and line", words: { en: `${x.title.en}\n${x.body.en}`, ar: `${x.title.ar}\n${x.body.ar}`, ru: `${x.title.ru ?? x.title.en}\n${x.body.ru ?? x.body.en}` } }], { self: x.org, reader: x.org, arabic: true });
     { const w = lowerStart(x.body.en); if (w) problems.push(`${where}: a notice to ${nm(x.org)} "${x.title.en}" ${w}`); }
   }
   for (const m of mails.filter((y) => y.shipment === id)) {
@@ -1527,9 +1536,9 @@ function snapshotOf(where: string) {
     // (its subject is a heading over its line, as a step's title is over its body: the line goes on from it, so only the
     // same sentence again counts there; below the subject, every sentence against every other)
     const [en, ...rest] = r.text.split("— — —");
-    textFaults(where, `an e-mail to ${nm(m.to)} (${mailKind(m)})`, [{ screen: "its subject, its heading and line", words: { en: `${m.subject.en}\n${m.body?.en && m.body.en !== m.subject.en ? m.body.en : ""}`, ar: "" } },
-      ...[en.replace(m.subject.en, ""), ...rest].map((block) => ({ screen: "", words: { en: block, ar: "" } })),
-      { screen: "", words: { en: "", ar: `${m.subject.ar}. ${m.body?.ar ?? ""}` } }], { self: m.to, reader: m.to, arabic: true });
+    textFaults(where, `an e-mail to ${nm(m.to)} (${mailKind(m)})`, [{ screen: "its subject, its heading and line", words: { en: `${m.subject.en}\n${m.body?.en && m.body.en !== m.subject.en ? m.body.en : ""}`, ar: "", ru: `${m.subject.ru ?? m.subject.en}\n${m.body ? m.body.ru ?? m.body.en : ""}` } },
+      ...[en.replace(m.subject.en, ""), ...rest].map((block) => ({ screen: "", words: { en: block, ar: "", ru: "" } })),
+      { screen: "", words: { en: "", ar: `${m.subject.ar}. ${m.body?.ar ?? ""}`, ru: "" } }], { self: m.to, reader: m.to, arabic: true });
     { const w = m.body?.en ? lowerStart(m.body.en) : undefined; if (w) problems.push(`${where}: an e-mail to ${nm(m.to)} "${m.subject.en}" ${w}`); }
   }
 

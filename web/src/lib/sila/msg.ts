@@ -156,7 +156,7 @@ function argOf(kind: MsgKind, r: Ref, lang: Lang, ctx: MsgCtx): MsgArg {
     }
     case "org": {
       const x = r as RefOf["org"], o = ctx.st?.orgs[x.org], name = o ? inLangOf(o.short, lang) : "—";
-      const text = lang === "en" ? (x.owns ? owns(name) : name) : x.role ? `${partAr(ctx.s ?? undefined, x.org, o?.kind)} ${name}` : name;
+      const text = lang === "en" ? (x.owns ? owns(name) : name) : lang === "ar" && x.role ? `${partAr(ctx.s ?? undefined, x.org, o?.kind)} ${name}` : name;
       return { text, key: ctx.viewer === x.org ? "you" : "other" };
     }
     case "person": {

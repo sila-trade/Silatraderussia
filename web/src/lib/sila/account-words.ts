@@ -1,5 +1,5 @@
 import { msg, renderBi, fragment } from "./msg";
-import { type Bi, ruOf } from "../i18n";
+import type { Bi } from "../i18n";
 import { fmtDate } from "../format";
 
 // What a person's own account page says (app/account/page.tsx): their company's papers, how they sign in, their API

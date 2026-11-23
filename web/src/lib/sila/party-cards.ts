@@ -1,4 +1,4 @@
-import { type Bi, listBi, ruOf } from "../i18n";
+import { type Bi, listBi } from "../i18n";
 import { fmtMoney } from "../format";
 import { COUNTRY, DOC, orderedAs, paymentOf, termsWords } from "./catalog";
 import { dotted, lineName, lineOf } from "./tariff";
