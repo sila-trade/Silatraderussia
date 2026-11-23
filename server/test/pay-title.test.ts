@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type Confirmed, type Entered, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
-import { nextActs, presentationDue } from "@core/bank";
+import { docsWithBank, nextActs, presentationDue } from "@core/bank";
 import { isActionable, isOpen } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { titleNext, acceptRulebook } from "@core/parties";
@@ -102,8 +102,10 @@ function check(where: string) {
     const p = planOf(org);
     if (!p?.title.trim() || (!p.body.trim() && !p.below)) { fail(where, `${org} has no next step`); continue; }
     // (not what Sila refuses from it yet: the delivery order before the eBL is surrendered to its issuer; nor the delivery
-    // order against an original bill still with the importer's bank)
-    const owes = s.checklist.some((i) => i.owner === org && isOpen(i) && isActionable(i, s, now) && i.type !== "MANDATE" && !refusals(submitBlockers(st, s, actor(org), i)).length && !(i.type === "DO" && billAtBank(st, s).length)) && !(org === s.exporter && s.payment === "lc" && !credit);
+    // order against an original bill still with the importer's bank; nor the importer's contract while a bank stands
+    // between it and the documents: the bank's step leads)
+    const owes = s.checklist.some((i) => i.owner === org && isOpen(i) && isActionable(i, s, now) && i.type !== "MANDATE" && !refusals(submitBlockers(st, s, actor(org), i)).length && !(i.type === "DO" && billAtBank(st, s).length)
+      && !(i.type === "CONTRACT" && docsWithBank(st, s))) && !(org === s.exporter && s.payment === "lc" && !credit);
     if (owes && p.tone !== "do" && p.tone !== "fix") fail(where, `${org} owes a document but its step is "${p.title}"`);
     const decide = org === s.bank && live().some((x) => x.to === org && !x.acts?.length && nextActs(s, x, st.bankSets).length);
     if ((decide || ebl()?.ebl?.holder === org && ebl()!.ebl!.state === "active" && org !== s.importer && st.orgs[org]?.kind !== "bank") && p.tone !== "do") fail(where, `${org} has a step to take but its plan is "${p.title}"`);

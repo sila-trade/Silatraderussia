@@ -927,7 +927,7 @@ export const isActionable = (it: ChecklistItem, s: When, now: number) => {
   // and, outside the banks, on an original bill in the importer's hands (or the bank's shipping guarantee in its place)
   if (it.type === "DO" && billsAwaited(s)) return false;
   // the contract with its specification for the goods shipped: once the supplier's invoice states them (the importer
-  // holds its own contract, whoever holds the shipping documents)
+  // holds its own contract, whoever holds the shipping documents; while a bank stands between, its step leads)
   if (it.type === "CONTRACT" && it.owner === s.importer && s.checklist?.some((i) => i.type === "INV" && isOpen(i))) return false;
   // the freight invoice follows the booking: once the transport document is issued
   if (it.type === "FREIGHT" && s.checklist?.some((i) => TRANSPORT.includes(i.type) && isOpen(i))) return false;

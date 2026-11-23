@@ -3,7 +3,7 @@ import { fragment, msg, countOf, inLang } from "./msg";
 import { agencyDecides, deciders, isRefusal, outcomeName } from "./agency";
 import { endingOf, stepNow } from "./ending";
 import { afterFilingOn } from "./env";
-import { actName, advancePending, adviceDue, adviceLine, adviceTotal, askVsInvoice, bankCalls, bankOpen, collectionDue, creditConfirmed, creditNames, creditOf, DISPOSAL, financedBy, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, instructionWhat, maturityOf, money, nextActs, payByOf, presentationDue, presentBy, proformaPending, refIn, chargesOnImporter, requestName, returnFreeFrom, shortDue, shortList, shortOwed, tenorText, titleNextNow, unpaidCalls, unpaidInstruction, unpaidInstructionKind } from "./bank";
+import { actName, docsWithBank, advancePending, adviceDue, adviceLine, adviceTotal, askVsInvoice, bankCalls, bankOpen, collectionDue, creditConfirmed, creditNames, creditOf, DISPOSAL, financedBy, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, instructionWhat, maturityOf, money, nextActs, payByOf, presentationDue, presentBy, proformaPending, refIn, chargesOnImporter, requestName, returnFreeFrom, shortDue, shortList, shortOwed, tenorText, titleNextNow, unpaidCalls, unpaidInstruction, unpaidInstructionKind } from "./bank";
 import { fmtDate, fmtWhen, kwDay, relDays, sentences } from "../format";
 import { billForm, customsAt, CARRIAGE_TYPES, DOC, docOn, docsNamed, dueWords, hasAgent, incotermOf, readField, sellerCarries, TRANSPORT_ITEMS, isBill, billRow, transportRowType } from "./catalog";
 import { sheetAs, whoTo } from "./guide";
@@ -557,8 +557,9 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   const permits = permitsFirst(s), permitsOut = permits.filter(isOpen);
   // (a company a party handed its documents to sends them for it; the party waits on it meanwhile)
   const handed = (i: ChecklistItem) => rowSender(s, i) !== i.owner;
+  // (the importer's contract waits in its list while a bank stands between it and the documents: the bank's step leads)
   const mineNow = open.filter((i) => rowSender(s, i) === me.org.id && isActionable(i, s, now)
-    && !(i.type === "MANDATE" && ((brokerAwaited(s) && !s.broker) || clearanceOpen(s))) && !underCredit(i) && !((i.type === "LC" || i.type === "SETTLE") && isImporter && permitsOut.length > 0)).sort(byDue);
+    && !(i.type === "MANDATE" && ((brokerAwaited(s) && !s.broker) || clearanceOpen(s))) && !(i.type === "CONTRACT" && docsWithBank(st, s)) && !underCredit(i) && !((i.type === "LC" || i.type === "SETTLE") && isImporter && permitsOut.length > 0)).sort(byDue);
   // what the supplier ships under a credit isn't asked of it until the credit is in: no one waits on it for that yet
   const othersNow = open.filter((i) => i.owner !== me.org.id && isActionable(i, s, now) && !underCredit(i)).sort(byDue);
   const later = open.filter((i) => isLater(i, s, now)).sort(byDue);
@@ -1890,10 +1891,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   // (a bank on Sila holding the eBL's title before the seller presented its documents to it hasn't them yet: the
   // importer settles once they are presented; one not on Sila presents outside it, and the title is what shows)
   const atItsBank = !s.bank || !!atBank || (!!titleBank && !bankJoined(st, s, s.bank));
-  // (the importer waiting on the banks with a document of its own owed now, its contract: that document first, as the
-  // broker's is)
-  const ownFirst = isImporter && mineNow.length > 0;
-  if (withBank && isImporter && !atItsBank && !ownFirst) {
+  if (withBank && isImporter && !atItsBank) {
     // the seller's documents all in, presented outside Sila (through its own bank) to a bank not on it: settled there,
     // and its release recorded here
     if (canRecordBankRelease(st, s, me.actor) && !s.checklist.some((i) => i.owner === s.exporter && isOpen(i))) return outsideBank();
@@ -1913,9 +1911,8 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
         : inLang(tx, msg("lead.planOf.522"))}${againstSg}`,
       primary: message(s.exporter) });
   }
-  const bankNow = withBank && isImporter && atItsBank ? bankPlan() : undefined;
-  if (withBank && ((isImporter && atItsBank && !(bankNow?.tone === "wait" && ownFirst)) || (isBroker && !toPrepare && !mineNow.some((i) => i.type !== "DO")))) {
-    if (bankNow) return bankNow;
+  if (withBank && (isImporter || (isBroker && !toPrepare && !mineNow.some((i) => i.type !== "DO")))) {
+    { const p = isImporter ? bankPlan() : undefined; if (p) return p; }
     const bankId = holdingBank(s) ?? titleBank ?? s.bank;
     const bank = bankId ? name(bankId) : isImporter ? inLang(tx, msg("lead.planOf.88")) : inLang(tx, msg("lead.planOf.89", { owns: { text: { en: owns(name(s.importer)), ar: name(s.importer), ru: name(s.importer) } } }));
     const how = s.payment === "lc" ? inLang(tx, msg("lead.planOf.523"))

@@ -12,7 +12,7 @@ import type { DocType, Doc, KybAlert, KybCheck, KybKey, Line, Mandate, Org, Paym
 // Seed data for the prototype. All companies, people, documents and numbers are fictional. Dates are relative to
 // the moment the demo is (re)seeded, so the story always reads "now".
 
-export const VERSION = 35;
+export const VERSION = 36;
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 const ORGS: Org[] = [
@@ -512,7 +512,10 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
     s.customs.shared = true; s.customs.sharedAt = s.createdAt; s.customs.sharedBy = signer(d.importer);
     addEvent(s, s.createdAt, b(`Sent to ${customsAt(d.post).en}`, `أُرسل إلى ${customsAt(d.post).ar}`, `Направлено: ${ruOf(customsAt(d.post))}`), imp.short);
   }
-  for (const sub of d.submit) {
+  // (and the importer's foreign trade contract, given with the supplier's invoice: ТК ЕАЭС ст. 108)
+  const invIn = d.submit.find((x) => x.type === "INV");
+  const subs: Sub[] = invIn && !d.submit.some((x) => x.type === "CONTRACT") ? [...d.submit, { type: "CONTRACT", at: invIn.at, by: d.importer }] : d.submit;
+  for (const sub of subs) {
     let it = s.checklist.find((i) => i.type === sub.type);
     // a document only the credit calls for (a certificate of origin the goods' origin doesn't need, Customs Instruction
     // 43/2024) is on the seller's list as the credit's, as applyCredit puts it there

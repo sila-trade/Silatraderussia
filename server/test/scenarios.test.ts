@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type Entered, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
-import { advancePending, awaitingOriginals, dueFrom, heldBack } from "@core/bank";
+import { advancePending, awaitingOriginals, docsWithBank, dueFrom, heldBack } from "@core/bank";
 import { POSTS } from "@core/catalog";
 import { fromFiling, gateOf, isActionable, isOpen, waitsFor } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
@@ -164,7 +164,7 @@ function invariants(id: string, where: string) {
     if (!p || !p.title.trim() || (!p.body.trim() && !p.below)) { problems.push(`${org} has no next step`); continue; }
     // (the delivery order against an original bill still with the importer's bank: issued once one is handed in)
     const owes = s.checklist.some((i) => i.owner === org && i.state === "to_submit" && isActionable(i, s, now) && !heldBack(st, s, i) && !waitsFor(i, s) && i.type !== "MANDATE"
-      && gateOf(i) !== "release" && !fromFiling(i) && !(i.type === "DO" && billAtBank(st, s).length));
+      && gateOf(i) !== "release" && !fromFiling(i) && !(i.type === "DO" && billAtBank(st, s).length) && !(i.type === "CONTRACT" && docsWithBank(st, s)));
     if (owes && p.tone !== "do" && p.tone !== "fix") problems.push(`${org} owes a document but its step says "${p.title}"`);
     if (/e-mailed the request|sent the request today/i.test(p.body) && /^Waiting for /.test(p.title)) {
       const on = p.title.replace(/^Waiting for /, "").replace(/('s?)? (documents|to send .*)$/, "").replace(/'$/, "");
