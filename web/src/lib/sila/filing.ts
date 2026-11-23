@@ -12,6 +12,7 @@ import { currentDocs, SALE_CHECKS } from "./view";
 import { clock } from "./env";
 import { kgPer } from "./units";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
+import { customsFee, importVat } from "./payments";
 import { dutyEstimate, FX_CBR, hasRate, lineOf, ratesAsOf, toKwd, type Who, isTariffCode } from "./tariff";
 import { customsValue, type ValuePart, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
@@ -280,6 +281,11 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Insurance", "التأمين", "Страхование"), ...part(v.insurance) },
       { k: tx("Customs value (CIF), approximate", "القيمة الجمركية (CIF)، تقريبية", "Таможенная стоимость (CIF), приблизительно"), v: v.invoice && v.rated ? `${fmtFils(v.kwd, lang)}${v.complete ? "" : tx(" without the freight", " دون أجور الشحن", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `، دون الرسوم والتوصيل بعد الاستيراد كما تبيّنها الفاتورة (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ar")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", "، سعر DDP شاملاً الرسوم الكويتية والتوصيل بعد الاستيراد: يُصرَّح بها دونهما متى فصلتهما الفاتورة", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
       { k: tx("Duty, Sila's estimate", "الرسوم، تقدير صلة", "Пошлина, оценка Sila"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: gcc ? coo : undefined },
+      // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
+      ...(HOME.country === "RU" ? [
+        { k: tx("Import VAT, Sila's estimate", "Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila"), v: v.invoice && v.rated && sheetDuty(st, s).rated ? `${fmtFils(importVat(v.kwd, sheetDuty(st, s).kwd), lang)} (22 %)` : "—" },
+        { k: tx("Customs fee", "Customs fee", "Таможенный сбор"), v: v.invoice && v.rated ? fmtFils(customsFee(v.kwd), lang) : "—" },
+      ] : []),
     ],
     [
       ...papers.map((d) => ({ k: L(docNamed(s, d, "short")), v: d.number ? `${d.number}${d.date ? ` · ${fmtDate(d.date, lang)}` : ""}` : "—", from: d, id: !!d.number })),
