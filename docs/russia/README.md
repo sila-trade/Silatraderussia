@@ -162,7 +162,7 @@ Done on this branch, each with its tests green (`bash scripts/check.sh`):
 
 To confirm with the owner or a specialist before production:
 
-- the customs fee scale (ПП РФ № 342 as last amended) and the import VAT rate (22 % from 2026) in `payments.ts`;
+- the customs fee scale (ПП РФ № 1637 of 28.11.2024, as in force from 1 January 2026; it replaced № 342) and the import VAT rate (22 % from 2026) in `payments.ts`;
 - the banks' e-mail domains in `banks.ts` (an importer's bank contact must write from one of them);
 - the duty exemptions' Russian legal bases (`exemptions.ts`) and the Merchant Shipping Code's articles cited for the
   bill of lading (`parties.ts`);

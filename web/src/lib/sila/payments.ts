@@ -11,11 +11,13 @@ export const IMPORT_VAT_RATE = 0.22;
 export const importVat = (customsValue: number, duty: number) => Math.round((customsValue + duty) * IMPORT_VAT_RATE * 100) / 100;
 
 /**
- * The customs fee for the customs operations of the release of goods, by the total customs value the declaration
- * declares, in roubles (Постановление Правительства РФ от 26.03.2020 № 342, п. 1).
+ * The customs fee for the customs operations of the release of goods imported into Russia, by the total customs value
+ * the declaration declares, in roubles: Постановление Правительства РФ от 28.11.2024 № 1637, п. 1, in the wording of
+ * Постановление от 23.10.2025 № 1638, in force from 1 January 2026 (as officially published, publication.pravo.gov.ru
+ * 0001202510250001). № 1637 replaced Постановление № 342 of 26.03.2020 on 1 January 2025.
  */
 const FEE_SCALE: readonly [upTo: number, fee: number][] = [
-  [200_000, 775], [450_000, 1_550], [1_200_000, 3_100], [2_700_000, 8_530], [4_200_000, 12_000], [5_500_000, 15_500],
-  [7_000_000, 20_000], [8_000_000, 23_000], [9_000_000, 25_000], [10_000_000, 27_000], [Infinity, 30_000],
+  [200_000, 1_231], [450_000, 2_462], [1_200_000, 4_924], [2_700_000, 13_541], [4_200_000, 18_465], [5_500_000, 21_344],
+  [10_000_000, 49_240], [Infinity, 73_860],
 ];
 export const customsFee = (customsValueRub: number) => FEE_SCALE.find(([upTo]) => customsValueRub <= upTo)![1];
