@@ -30,7 +30,7 @@ export const PARTY_UI = {
     sendAgain: b("Send the e-mail again", "أرسلوا البريد مرة أخرى", "Отправить письмо повторно"),
     setUp: b("Your Sila account is set up", "حسابكم في صلة جاهز", "Ваша учетная запись Sila создана"),
     create: b("Create my account", "إنشاء حسابي", "Создать учетную запись"),
-    register: b("Register", "سجّلوا"),
+    register: b("Register", "سجّلوا", "Зарегистрироваться"),
   },
   newVersion: b("New version", "إصدار جديد", "Новая версия"),
   dates: {
@@ -75,7 +75,7 @@ export const HAND_OVER_UI = {
   itSendsThemForYou: b("It sends them for you, as you give them to it. They stay your documents. You can take them back.", "ترسلها عنكم كما تسلّمونها إليها، وتبقى مستنداتكم. ويمكنكم استعادتها.", "Он отправляет их за вас по мере того, как вы их передаете. Документы остаются вашими. Вы можете забрать их обратно."),
   letItSendThem: b("Let it send them", "دعوها ترسلها", "Разрешить ему отправлять"),
   onlySome: b("Only some", "بعضها فقط", "Только некоторые"),
-  takeThemBack: b("Take them back", "استعيدوها"),
+  takeThemBack: b("Take them back", "استعيدوها", "Забрать обратно"),
   to: b("To", "إلى", "Кому"),
   toWhichCompany: b("To which company", "إلى أي شركة", "Какой компании"),
 } as const;

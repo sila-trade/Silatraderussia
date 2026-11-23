@@ -17,7 +17,7 @@ export const SHELL_UI = {
   officePapers: b("Office papers", "أوراق المكتب", "Документы офиса"),
   signOut: b("Sign out", "تسجيل الخروج", "Выйти"),
   silaCouldnTVerifyYour: b("Sila couldn't verify your company", "لم تتمكن صلة من توثيق شركتكم", "Sila не удалось проверить вашу компанию"),
-  silaIsVerifyingYourCompany: b("Sila is verifying your company", "تتحقق صلة من شركتكم"),
+  silaIsVerifyingYourCompany: b("Sila is verifying your company", "تتحقق صلة من شركتكم", "Sila проверяет вашу компанию"),
   silaSReviewerChecksYour: b("Sila's reviewer checks your papers. Your clients' appointments and shipments reach you once your brokerage is verified; Sila e-mails you when it is.", "يراجع مراجع صلة أوراقكم. تصلكم تفويضات عملائكم وشحناتهم بعد توثيق مكتبكم، وتبلغكم صلة بالبريد عند ذلك.", "Проверяющий Sila проверяет ваши документы. Назначения и поставки клиентов поступят к вам после проверки вашей организации; Sila сообщит вам по электронной почте."),
   silaSReviewerChecksYour2: b("Sila's reviewer checks your papers. You open shipments and appoint your broker once your company is verified; Sila e-mails you when it is.", "يراجع مراجع صلة أوراقكم. تفتحون الشحنات وتفوّضون مخلّصكم بعد توثيق شركتكم، وتبلغكم صلة بالبريد عند ذلك.", "Проверяющий Sila проверяет ваши документы. Вы сможете открывать поставки и назначать таможенного представителя после проверки компании; Sila сообщит вам по электронной почте."),
   switchCompany: b("Switch company", "تبديل الشركة", "Сменить компанию"),

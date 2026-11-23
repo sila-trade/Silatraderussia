@@ -25,7 +25,7 @@ export function requestMessage(st: State, s: Shipment, r: Request, url: string) 
   const items = r.keys.map((k) => s.checklist.find((i) => i.key === k)).filter((i): i is ChecklistItem => !!i && isOpen(i));
   const lines = items.map((it, n) => {
     const g = sheetTo(st, s, it.type, r.to), rule = st.rules.find((x) => x.id === it.rule);
-    const when = it.type === "DO" ? tx("when the goods arrive", "عند وصول البضاعة") : CARRIAGE.includes(it.type) ? tx("once the goods are loaded", "بعد تحميل البضاعة") : dueOf(it) ? tx(`due ${fmtDate(dueOf(it), "en")}`, `الموعد ${fmtDate(dueOf(it), "ar")}`, `срок ${fmtDate(dueOf(it), "ru")}`) : tx("before the goods ship", "قبل شحن البضاعة");
+    const when = it.type === "DO" ? tx("when the goods arrive", "عند وصول البضاعة") : CARRIAGE.includes(it.type) ? tx("once the goods are loaded", "بعد تحميل البضاعة") : dueOf(it) ? tx(`due ${fmtDate(dueOf(it), "en")}`, `الموعد ${fmtDate(dueOf(it), "ar")}`, `срок ${fmtDate(dueOf(it), "ru")}`) : tx("before the goods ship", "قبل شحن البضاعة", "до отгрузки товаров");
     const shows = g?.shows?.length ? `${tx("Must show", "يجب أن يتضمن", "Должен содержать")}: ${g.shows.map((x) => x[lang]).join(tx(", ", "، ", ", "))}.` : rule ? ruleNote(rule, s, st)[lang] : "";
     return [`${n + 1}. ${it.label[lang]} (${when})`, shows && `   ${shows}`, g?.who && `   ${g.who[lang]}`].filter(Boolean).join("\n");
   });

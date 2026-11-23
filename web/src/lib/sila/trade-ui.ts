@@ -101,7 +101,7 @@ export const T_NAME_SUPPLIER_UI = {
   itGetsASecureLink: b("It gets a secure link and registers on Sila from it to take part in the electronic bill of lading", "يصله رابط آمن ويسجّل منه في صلة للمشاركة في سند الشحن الإلكتروني", "Он получает защищенную ссылку и регистрируется по ней в Sila, чтобы участвовать в оформлении электронного коносамента"),
   itGetsASecureLink2: b("It gets a secure link. No account needed", "يصله رابط آمن دون حاجة إلى حساب", "Он получает защищенную ссылку. Учетная запись не нужна"),
   nameItAndSendThe: b("Name it and send the request", "سمّوه وأرسلوا الطلب", "Укажите его и отправьте запрос"),
-  nameYourSupplier: b("Name your supplier", "سمّوا مورّدكم"),
+  nameYourSupplier: b("Name your supplier", "سمّوا مورّدكم", "Укажите поставщика"),
   notOnSilaYet: b(" · not on Sila yet", " · غير مسجّل في صلة بعد", " · еще нет в Sila"),
   supplierSCompanyName: b("Supplier's company name", "اسم شركة المورد", "Наименование компании-поставщика"),
   theCompanySellingYouThe: b("The company selling you the goods. It gets one request for exactly the documents this shipment needs.", "الشركة التي تبيعكم البضاعة. يصلها طلب واحد بالمستندات التي تحتاجها هذه الشحنة بالضبط.", "Компания, которая продает вам товары. Она получает один запрос ровно на те документы, которые нужны этой поставке."),
@@ -162,7 +162,7 @@ export const T_NEXT_STEP_UI = {
 } as const;
 
 export const T_OVERVIEW_UI = {
-  answer: b("Answer", "أجيبوا"),
+  answer: b("Answer", "أجيبوا", "Ответить"),
   open: b("Open", "افتحوا", "Открыть"),
 } as const;
 
@@ -357,7 +357,7 @@ export const T_TITLES_UI = {
   issuedBy: b("issued by", "صادرة عن", "выдан"),
   noEblWithYouNow: b("No eBL with you now", "لا سند شحن إلكتروني لديكم الآن", "Сейчас у вас нет электронных коносаментов"),
   open: b("Open", "افتحوا", "Открыть"),
-  openTheEbl: b("Open the eBL", "افتحوا سند الشحن"),
+  openTheEbl: b("Open the eBL", "افتحوا سند الشحن", "Открыть электронный коносамент"),
   openTheFile: b("Open the file", "افتحوا الملف", "Открыть досье"),
   passOn: b("Pass on", "انقلوها", "Передать"),
   passedOn: b("Passed on", "المنقولة", "Переданные"),

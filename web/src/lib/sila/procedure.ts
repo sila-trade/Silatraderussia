@@ -77,7 +77,7 @@ export const billAtBank = (st: St, s: Shipment): Blocker[] => {
   // the collection ended without the importer: the bank sent the documents back to the seller, or released them to the
   // party the seller named, the original bills with them
   if (w.ended) {
-    const seller = short(st, s.exporter, { en: "the seller", ar: "البائع" });
+    const seller = short(st, s.exporter, { en: "the seller", ar: "البائع", ru: "продавец" });
     return [flag("bill_at_bank", w.ended === "returned"
       ? `${bank.en} returned the documents to ${seller.en} unpaid, the original bills of lading with them: the delivery order is issued against one handed in`
       : `${bank.en} released the documents to another party on ${owns(seller.en)} instruction, the original bills of lading with them: the delivery order is issued against one handed in`,
@@ -220,7 +220,7 @@ export const eblHeld = (st: Pick<State, "orgs" | "docs">, s: Shipment, org?: str
   if (to && to === org) return [blocker("ebl_not_surrendered", "The delivery order is issued once you accept the eBL's surrender for delivery",
     "يصدر إذن التسليم بعد أن تقبلوا تسلّم سند الشحن الإلكتروني لاستلام البضاعة")];
   if (to) {
-    const them = short(st, to, { en: "the line", ar: "الخط" });
+    const them = short(st, to, { en: "the line", ar: "الخط", ru: "линия" });
     return [blocker("ebl_not_surrendered", `The delivery order is issued once ${them.en} accepts the eBL's surrender for delivery`,
       `يصدر إذن التسليم بعد أن يقبل ${them.ar} تسلّم سند الشحن الإلكتروني لاستلام البضاعة`)];
   }
@@ -385,7 +385,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
 function docsAtBank(st: St, s: Shipment): Blocker[] {
   const w = docsWithBank(st, s);
   if (!w) return [];
-  const bank = w.bank ? short(st, w.bank, { en: "the bank", ar: "البنك", ru: "банк" }) : { en: `${owns(short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).en)} bank`, ar: `البنك الذي تتعامل معه ${short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).ar}` }, imp = short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }), sel = short(st, s.exporter, { en: "the seller", ar: "البائع" });
+  const bank = w.bank ? short(st, w.bank, { en: "the bank", ar: "البنك", ru: "банк" }) : { en: `${owns(short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).en)} bank`, ar: `البنك الذي تتعامل معه ${short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).ar}` }, imp = short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }), sel = short(st, s.exporter, { en: "the seller", ar: "البائع", ru: "продавец" });
   if (w.ended === "returned") return [blocker("bank_documents", `${bank.en} returned the documents to ${sel.en} unpaid, so ${imp.en} doesn't have them to declare the goods`, `أعاد ${bank.ar} المستندات إلى ${sel.ar} دون سداد، فليست لدى ${imp.ar} للتصريح بالبضاعة`)];
   if (w.ended === "delivered") return [blocker("bank_documents", `${bank.en} released the documents to another party on ${owns(sel.en)} instruction, so ${imp.en} doesn't have them to declare the goods`, `أفرج ${bank.ar} عن المستندات لطرف آخر بتعليمات ${sel.ar}، فليست لدى ${imp.ar} للتصريح بالبضاعة`)];
   // the goods taken against the bank's shipping guarantee: declared on the file's copies, the importer undertaking to
