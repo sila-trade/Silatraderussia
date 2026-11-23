@@ -53,7 +53,7 @@ const S1 = ship({
   key: "1-food-containers-sea-pay-later", title: "1. Plastic food containers by sea, pay later (the easiest)", goods: "Plastic food containers",
   incoterm: "CFR Shuwaikh Port", vessel: `${K.brand} PEARL`, voyage: "2611W", container: container(K.box, "261101"), seal: "HL2611041", bl: `${K.code}26NGB00101`,
   invoiceNo: "HIC-INV-26-0101", proformaNo: "HIC-PI-26-0101", marks: `${K.brand} / KUWAIT / HIC-0101 / 1-400`,
-  lines: [{ desc: "Plastic food storage containers, set of 5", hs: "392410100002", unit: "sets", qty: 4000, price: 3.2, origin: "CN", packages: 400, net: 3200, gross: 3600 }],
+  lines: [{ desc: "Plastic food storage containers, set of 5", hs: "3924100000", unit: "sets", qty: 4000, price: 3.2, origin: "CN", packages: 400, net: 3200, gross: 3600 }],
   dates: { pi: "2026-11-03", inv: "2026-11-07", bl: "2026-11-08", eta: "2026-11-28" }, doNo: "HSA-DO-26-0101",
 });
 const S2 = ship({
@@ -61,8 +61,8 @@ const S2 = ship({
   incoterm: "CFR Shuwaikh Port", vessel: `${K.brand} PEARL`, voyage: "2612W", container: container(K.box, "261202"), seal: "HL2612077", bl: `${K.code}26NGB00102`,
   invoiceNo: "HIC-INV-26-0102", proformaNo: "HIC-PI-26-0102", marks: `${K.brand} / KUWAIT / HIC-0102 / 1-320`,
   lines: [
-    { desc: "Stainless steel cooking pot set, 6 pieces", hs: "732393000000", unit: "sets", qty: 1200, price: 14.5, origin: "CN", packages: 200, net: 4800, gross: 5300 },
-    { desc: "Stainless steel frying pan, 28 cm", hs: "732393000000", unit: "pcs", qty: 2000, price: 6.8, origin: "CN", packages: 120, net: 2600, gross: 2900 },
+    { desc: "Stainless steel cooking pot set, 6 pieces", hs: "7323930000", unit: "sets", qty: 1200, price: 14.5, origin: "CN", packages: 200, net: 4800, gross: 5300 },
+    { desc: "Stainless steel frying pan, 28 cm", hs: "7323930000", unit: "pcs", qty: 2000, price: 6.8, origin: "CN", packages: 120, net: 2600, gross: 2900 },
   ],
   // the mistake: line 2's amount with its digits swapped (13,600 printed as 16,300), the total as it should be
   badAmount: 16300,
@@ -74,8 +74,8 @@ const S3 = ship({
   incoterm: "CFR Shuwaikh Port", vessel: `${K.brand} PEARL`, voyage: "2613W", container: container(K.box, "261303"), seal: "HL2613102", bl: `${K.code}26NGB00103`,
   invoiceNo: "HIC-INV-26-0103", proformaNo: "HIC-PI-26-0103", marks: `${K.brand} / KUWAIT / HIC-0103 / 1-500`,
   lines: [
-    { desc: "Cotton bath towels, 70 x 140 cm", hs: "630260000000", unit: "pcs", qty: 6000, price: 3.9, origin: "CN", packages: 300, net: 3900, gross: 4200 },
-    { desc: "Cotton hand towels, 40 x 70 cm", hs: "630260000000", unit: "pcs", qty: 8000, price: 1.45, origin: "CN", packages: 200, net: 1680, gross: 1850 },
+    { desc: "Cotton bath towels, 70 x 140 cm", hs: "6302600000", unit: "pcs", qty: 6000, price: 3.9, origin: "CN", packages: 300, net: 3900, gross: 4200 },
+    { desc: "Cotton hand towels, 40 x 70 cm", hs: "6302600000", unit: "pcs", qty: 8000, price: 1.45, origin: "CN", packages: 200, net: 1680, gross: 1850 },
   ],
   collection: { ref: "STB-IC-26-0103" },
   dates: { pi: "2026-11-01", inv: "2026-11-06", bl: "2026-11-07", eta: "2026-11-27" }, doNo: "HSA-DO-26-0103",

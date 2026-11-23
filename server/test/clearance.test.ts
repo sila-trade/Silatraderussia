@@ -23,7 +23,7 @@ const as = (org: string, person: string) => ({ org, person });
 const gulf = as("gulf", "p-fatima");
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
 const opening = (more: Partial<NewShipment> = {}): NewShipment => ({ mode: "sea", billKind: "paper", post: "spb", country: "CN", exporter: "ningbo", incoterm: "CIF Shuwaikh",
-  codes: ["940542000000"], currency: "USD", share: false, payment: "open", ...more } as NewShipment);
+  codes: ["9405420039"], currency: "USD", share: false, payment: "open", ...more } as NewShipment);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const personOf = (org: string) => Object.values(st.people).find((p) => p.org === org && !p.left)!.id;
 

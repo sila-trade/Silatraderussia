@@ -3,7 +3,7 @@ import { agenciesOn } from "@/lib/sila/env";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronRight, Plus, Search, X } from "lucide-react";
 import { permitsFor } from "@/lib/sila/engine";
-import { agencyNames, barredBy, conformityOf, dotted, headingsIn, lineName, lineOf, linesUnder, loadTariff, namesOf, searchTariff, subscribeTariff, tariffReady, tariffVersion, type KwLine } from "@/lib/sila/tariff";
+import { agencyNames, barredBy, conformityOf, dotted, headingsIn, lineName, lineOf, linesUnder, loadTariff, namesOf, searchTariff, subscribeTariff, tariffReady, tariffVersion, type KwLine, TARIFF_DIGITS } from "@/lib/sila/tariff";
 import { HS_CHAPTERS, HS_SECTIONS } from "@/lib/sila/hs-chapters";
 import type { Bi } from "@/lib/i18n";
 import { useT } from "../i18n-provider";
@@ -188,8 +188,8 @@ export function TariffNote({ hs }: { hs: string }) {
   const ready = useTariff();
   const facts = useLineFacts();
   const l = lineOf(hs);
-  if (!l) return ready || hs.replace(/\D/g, "").length !== 12
-    ? <span className="block text-[12px] text-bad">{hs.replace(/\D/g, "").length !== 12 ? say(TARIFF_CODES_UI.needsAll12Digits) : say(TARIFF_CODES_UI.notALineOfKuwait)}</span>
+  if (!l) return ready || hs.replace(/\D/g, "").length !== TARIFF_DIGITS
+    ? <span className="block text-[12px] text-bad">{hs.replace(/\D/g, "").length !== TARIFF_DIGITS ? say(TARIFF_CODES_UI.needsAll12Digits) : say(TARIFF_CODES_UI.notALineOfKuwait)}</span>
     : null;
   return (
     <span className="block text-[12px] text-faint">

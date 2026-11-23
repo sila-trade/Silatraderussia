@@ -459,7 +459,7 @@ describe("request links", () => {
     await imp.login("talal@kap.com.kw");
     const first = (await imp.cmd("inviteOrg", ["Chonburi Rubber Ltd", "TH", "sales@chonburi-rubber.example", "exporter"])).json().result as string;
     const next = (await imp.cmd("inviteOrg", ["Rayong Rubber Ltd", "TH", "sales@rayong-rubber.example", "exporter"])).json().result as string;
-    const file = (await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: first, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["401110100000"], share: false, payment: "open" }])).json().result as string;
+    const file = (await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: first, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open" }])).json().result as string;
     const linkOf = async (org: string) => ((await imp.call("GET", "/api/state")).json().state.requests as { shipment: string; to: string; token: string; state: string }[]).find((r) => r.shipment === file && r.to === org && r.state === "open")!.token;
     const s = new Browser();
     s.link = await linkOf(first);
@@ -517,7 +517,7 @@ describe("request links", () => {
     const imp = new Browser();
     await imp.login("talal@kap.com.kw");
     const org = (await imp.cmd("inviteOrg", ["Chiang Mai Teak Co", "TH", "sales@cmteak.example", "exporter"])).json().result as string;
-    const made = await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: org, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["401110100000"], share: false, payment: "open" }]);
+    const made = await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: org, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open" }]);
     expect(made.statusCode, made.body).toBe(200);
     const link = ((await imp.call("GET", "/api/state")).json().state.requests as { shipment: string; to: string; token: string }[]).find((r) => r.shipment === made.json().result && r.to === org)!.token;
     const r = await new Browser().call("POST", "/api/auth/claim", { link, name: "Somchai Teak" });
@@ -544,7 +544,7 @@ describe("request links", () => {
   it("a party the file's eBL passes through registers from its link before it acts on the eBL; its documents it sends meanwhile", async () => {
     const imp = new Browser();
     await imp.login("talal@kap.com.kw");
-    const open = (exporter: string, billKind: string) => imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["401110100000"], share: false, payment: "open", billKind }]);
+    const open = (exporter: string, billKind: string) => imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open", billKind }]);
     const linkOf = async (file: string, org: string) => ((await imp.call("GET", "/api/state")).json().state.requests as { shipment: string; to: string; token: string }[]).find((r) => r.shipment === file && r.to === org)!.token;
     // (its proforma, the first of its documents on any payment: the packing list waits for the commercial invoice, which
     // decides it, Customs Instruction 43/2024)
@@ -582,7 +582,7 @@ describe("request links", () => {
     const org = (await imp.cmd("inviteOrg", ["Laem Chabang Freight", "TH", "sales@bkkrubber.example", "forwarder"])).json().result as string;
     // (sailing after today: a file opened once the goods left asks the forwarder at once)
     const ahead = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
-    const made = await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: ahead(14), eta: ahead(38), exporter: seller, forwarder: org, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["401110100000"], share: false, payment: "open" }]);
+    const made = await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: ahead(14), eta: ahead(38), exporter: seller, forwarder: org, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open" }]);
     const file = made.json().result as string;
     expect(file).toMatch(/^SF-\d{2}-\d{5}$/);
     const tokenOf = async (to: string) => ((await imp.call("GET", "/api/state")).json().state.requests as { shipment: string; to: string; token: string }[]).find((r) => r.shipment === file && r.to === to)?.token;
@@ -618,7 +618,7 @@ describe("request links", () => {
     const imp = new Browser();
     await imp.login("talal@kap.com.kw");
     const seller = (await imp.cmd("inviteOrg", ["Phuket Rubber Co", "TH", "export@phuket-rubber.example", "exporter"])).json().result as string;
-    const file = (await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: seller, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["401110100000"], share: false, payment: "cad", collection: "dp" }])).json().result as string;
+    const file = (await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: seller, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "cad", collection: "dp" }])).json().result as string;
     const named = await imp.cmd("nameBank", [file, { name: "National Bank of Kuwait", email: "tradefinance@nbk.example", country: "KW" }]);
     expect(named.statusCode, named.body).toBe(200);
     const state = (await imp.call("GET", "/api/state")).json().state;

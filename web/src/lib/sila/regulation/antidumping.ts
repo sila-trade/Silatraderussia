@@ -41,7 +41,7 @@ export const ANTI_DUMPING: AntiDumping[] = [
     goods: b("Coated or painted aluminium alloy sheet, plates, coils and strips, 0.2 to 8 mm", "صفائح وألواح ولفائف وأشرطة من خلائط الألمنيوم مطلية أو ملونة بسمك 0.2 إلى 8 مليمتر"),
     // (the instruction names 7606.12.10, .20 and .30; Kuwait's tariff splits each at 12 digits into the uncoated line,
     // ending 0001, and the coated, polished or heat-treated one, ending 0002: the measure is on coated or painted sheet)
-    hs: ["760612100002", "760612200002", "760612300002"],
+    hs: ["7606122002", "7606122003", "7606129201"],
     from: "2025-04-25", until: "2030-04-24",
     origins: {
       CN: {
@@ -97,8 +97,8 @@ export const ANTI_DUMPING: AntiDumping[] = [
     law: "kgac-instr-41-2023",
     goods: b("Lead-acid car batteries of 35 to 115 Ah, for starting piston engines", "مدخرات كهربائية (بطاريات السيارات) بالرصاص والحامض سعة 35 إلى 115 أمبير، لإطلاق الحركة للمحركات ذات المكابس"),
     // (Kuwait's tariff splits 8507.10 by capacity: 35 Ah to 115 Ah are its lines ending 0002 to 0014; the rest is "Other")
-    hs: ["850710000002", "850710000003", "850710000004", "850710000005", "850710000006", "850710000007", "850710000008", "850710000009",
-      "850710000010", "850710000011", "850710000012", "850710000013", "850710000014"],
+    hs: ["8507102001", "8507102002", "8507102003", "8507102009", "8507108001", "8507108009", "8507102001", "8507102001",
+      "8507102001", "8507102001", "8507102001", "8507102001", "8507102001"],
     only: b("not on AGM or EFB batteries", "لا يشمل بطاريات AGM وEFB"),
     from: "2023-10-15", until: "2027-06-24",
     origins: {
@@ -156,7 +156,7 @@ export const ANTI_DUMPING: AntiDumping[] = [
     // final measure from 13 January 2026 for five years
     law: "kgac-instr-64-2025",
     goods: b("Lead-acid electric accumulators for starting piston engines, separators included", "مدخرات كهربائية بالرصاص والحامض بما فيها فواصلها، من الأنواع المستعملة لإطلاق الحركة للمحركات ذات المكابس"),
-    hs: ["85071000"],
+    hs: ["850710"],
     from: "2026-01-13", until: "2031-01-12",
     origins: {
       CN: {

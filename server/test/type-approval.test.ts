@@ -19,7 +19,7 @@ const asked = (id: string, org: string) => st.requests.filter((r) => r.shipment 
 const phones = () => {
   const id = COMMANDS.createShipment(st, imp, {
     mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Kuwait Airport",
-    codes: ["851713000000"], share: true, broker: "mirqab", payment: "open",
+    codes: ["8517130000"], share: true, broker: "mirqab", payment: "open",
   }) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);

@@ -37,8 +37,8 @@ const S12 = {
   awb: awb("877", 4120587), flight: "GF 3614", carrier: { name: "Gulf Falcon Air Cargo", addr: ["Cargo Terminal 2, Shenzhen Bao'an International Airport", "Shenzhen, China"], color: "#7a2e0e", mark: "GF" },
   invoiceNo: "FWZ-INV-26-1140", marks: "VAS & CO / KUWAIT / FWZ-1140 / 1-230",
   lines: [
-    { desc: "Wi-Fi 6 router, dual band", hs: "851762200004", unit: "pcs", qty: 1500, price: 34.2, origin: "CN", model: "FW-AX3000", packages: 150, net: 1050, gross: 1275 },
-    { desc: "Wireless access point, ceiling mount", hs: "851762200005", unit: "pcs", qty: 800, price: 27.5, origin: "CN", model: "FW-AP1800", packages: 80, net: 400, gross: 520 },
+    { desc: "Wi-Fi 6 router, dual band", hs: "8517620003", unit: "pcs", qty: 1500, price: 34.2, origin: "CN", model: "FW-AX3000", packages: 150, net: 1050, gross: 1275 },
+    { desc: "Wireless access point, ceiling mount", hs: "8517620009", unit: "pcs", qty: 800, price: 27.5, origin: "CN", model: "FW-AP1800", packages: 80, net: 400, gross: 520 },
   ],
   citra: { number: "CITRA-TA-26-04712", date: "2026-09-14", until: "2029-09-13" },
   moi: { number: "MOI-ENG-26-3318", date: "2026-10-27" },
@@ -52,8 +52,8 @@ const S13 = {
   producer: { name: "Frigorifico Vale Verde S.A.", addr: ["Rodovia BR-277, km 412", "Cascavel, PR, Brazil"], sif: "SIF 3147" },
   invoiceNo: "FWZ-INV-26-1141", marks: "VAS & CO / KUWAIT / FWZ-1141",
   lines: [
-    { desc: "Frozen chicken breasts, boneless, skinless", hs: "020714000015", unit: "kg", qty: 13000, price: 2.85, origin: "BR", packages: 1300, net: 13000, gross: 13780, batch: "VV-2610-B", produced: "2026-10-06", expires: "2027-10-05" },
-    { desc: "Frozen chicken thighs, bone-in", hs: "020714000016", unit: "kg", qty: 11000, price: 2.1, origin: "BR", packages: 1100, net: 11000, gross: 11660, batch: "VV-2610-T", produced: "2026-10-08", expires: "2027-10-07" },
+    { desc: "Frozen chicken breasts, boneless, skinless", hs: "0207141001", unit: "kg", qty: 13000, price: 2.85, origin: "BR", packages: 1300, net: 13000, gross: 13780, batch: "VV-2610-B", produced: "2026-10-06", expires: "2027-10-05" },
+    { desc: "Frozen chicken thighs, bone-in", hs: "0207142009", unit: "kg", qty: 11000, price: 2.1, origin: "BR", packages: 1100, net: 11000, gross: 11660, batch: "VV-2610-T", produced: "2026-10-08", expires: "2027-10-07" },
   ],
   health: { number: "BR-CSI-26-0914472", date: "2026-11-01", verify: "BR-EC-7Q4K-22TX", fixed: { number: "BR-CSI-26-0914490", verify: "BR-EC-7Q4M-31KD" } },
   halal: { number: "BHCC-26-77301", date: "2026-11-01", body: "Brazil Halal Certification Centre" },
@@ -66,8 +66,8 @@ const S14 = {
   producer: { name: "Al-Yamamah Plastic Industries Factory", addr: ["Second Industrial City, Street 41", "Riyadh, Saudi Arabia"], email: "plant@yamamah-plastic.example" },
   haulier: { name: "Najd Overland Transport Co.", addr: ["Al Sulay Industrial Area, Street 9", "Riyadh, Saudi Arabia"], color: "#4a5a1c", mark: "NO" },
   lines: [
-    { desc: "Plastic food storage containers, set of 3", hs: "392410100002", unit: "sets", qty: 24000, price: 0.62, origin: "SA", packages: 600, net: 3840, gross: 4260 },
-    { desc: "Plastic waste baskets, 12 litre", hs: "392490900005", unit: "pcs", qty: 6000, price: 1.35, origin: "SA", packages: 300, net: 2700, gross: 3000 },
+    { desc: "Plastic food storage containers, set of 3", hs: "3924100000", unit: "sets", qty: 24000, price: 0.62, origin: "SA", packages: 600, net: 3840, gross: 4260 },
+    { desc: "Plastic waste baskets, 12 litre", hs: "3924900001", unit: "pcs", qty: 6000, price: 1.35, origin: "SA", packages: 300, net: 2700, gross: 3000 },
   ],
   inspector: { name: "Riyadh Quality Inspection Co.", report: "RQI-PSI-26-2207", date: "2026-10-30" },
   dates: { pi: "2026-10-24", inv: "2026-10-30", coo: "2026-10-31", cmr: "2026-10-31", eta: "2026-11-03" },
@@ -79,8 +79,8 @@ const S15 = {
   carrier: { name: "Orient Star Container Line Ltd.", addr: ["Room 1806, Poly International Plaza", "Ningbo 315040, China"], color: "#12355b", mark: "OS" },
   invoiceNo: "FWZ-INV-26-1143", marks: "VAS & CO / KUWAIT / FWZ-1143 / 1-1300",
   lines: [
-    { desc: "Split air conditioner, 18,000 BTU, R410A", hs: "841510100001", unit: "sets", qty: 400, price: 245, origin: "CN", model: "FC-18K-T3", packages: 800, net: 16400, gross: 19200 },
-    { desc: "Split air conditioner, 24,000 BTU, R410A", hs: "841510100001", unit: "sets", qty: 250, price: 310, origin: "CN", model: "FC-24K-T3", packages: 500, net: 12750, gross: 14750 },
+    { desc: "Split air conditioner, 18,000 BTU, R410A", hs: "8415101000", unit: "sets", qty: 400, price: 245, origin: "CN", model: "FC-18K-T3", packages: 800, net: 16400, gross: 19200 },
+    { desc: "Split air conditioner, 24,000 BTU, R410A", hs: "8415101000", unit: "sets", qty: 250, price: 310, origin: "CN", model: "FC-24K-T3", packages: 500, net: 12750, gross: 14750 },
   ],
   gmark: { number: "GSO-NB-0017-23-5531", gcts: "GCTS-0017-23-5531", body: "Gulf Conformity Assessment Services (notified body 0017)", date: "2023-10-16", lapsed: "2026-10-15", renewed: { number: "GSO-NB-0017-26-6012", gcts: "GCTS-0017-26-6012", date: "2026-10-28", until: "2029-10-27" } },
   epa: { number: "EPA-OZ-26-1182", date: "2026-10-27" },
@@ -94,8 +94,8 @@ const S16 = {
   carrier: { name: "Anatolian Maritime Lines A.S.", addr: ["Mersin Free Zone, Block C, No. 14", "Mersin, Turkey"], color: "#8a1c1c", mark: "AM" },
   invoiceNo: "FWZ-INV-26-1144", marks: "VAS & CO / KUWAIT / FWZ-1144 / 1-520",
   lines: [
-    { desc: "Stainless steel cookware set, 10 pieces", hs: "732393000000", unit: "sets", qty: 2400, price: 18.5, origin: "TR", packages: 400, net: 9600, gross: 10560 },
-    { desc: "Stainless steel frying pan, 28 cm", hs: "732393000000", unit: "pcs", qty: 3000, price: 7.8, origin: "TR", packages: 120, net: 3300, gross: 3720 },
+    { desc: "Stainless steel cookware set, 10 pieces", hs: "7323930000", unit: "sets", qty: 2400, price: 18.5, origin: "TR", packages: 400, net: 9600, gross: 10560 },
+    { desc: "Stainless steel frying pan, 28 cm", hs: "7323930000", unit: "pcs", qty: 3000, price: 7.8, origin: "TR", packages: 120, net: 3300, gross: 3720 },
   ],
   transfer: { ref: "STB-OUT-26-57431", date: "2026-11-01" },
   dates: { pi: "2026-10-28", inv: "2026-11-02", bl: "2026-11-02", eta: "2026-11-27" },
@@ -449,7 +449,7 @@ Tawfiq & co, Al Sulay Industrial Area, Street 112, Riyadh, Saudi Arabia. Contact
 
 ## ${SELECT12.title}
 
-- **Goods:** 1,500 Wi-Fi 6 routers, model FW-AX3000 (851762200004), and 800 wireless access points, model FW-AP1800 (851762200005). USD ${num(S12.total)}, CPT Kuwait International Airport.
+- **Goods:** 1,500 Wi-Fi 6 routers, model FW-AX3000 (8517620003), and 800 wireless access points, model FW-AP1800 (8517620009). USD ${num(S12.total)}, CPT Kuwait International Airport.
 - **Shipment:** ${num(S12.packages, 0)} pieces, ${num(S12.gross, 0)} kg; air waybill ${S12.awb}, flight ${S12.flight}, Shenzhen to Kuwait.
 - **Opening the file:** by air, made in China and shipped from China, CPT, open account.
 - **Your documents:** CITRA's type approval and the Ministry of Information's approval are the importer's: you upload them.
@@ -457,7 +457,7 @@ Tawfiq & co, Al Sulay Industrial Area, Street 112, Riyadh, Saudi Arabia. Contact
 
 ## ${SELECT13.title}
 
-- **Goods:** 13,000 kg frozen chicken breasts (020714000015) and 11,000 kg thighs (020714000016) from ${S13.producer.name} (${S13.producer.sif}). USD ${num(S13.total)}, CFR Shuwaikh Port.
+- **Goods:** 13,000 kg frozen chicken breasts (0207141001) and 11,000 kg thighs (0207142009) from ${S13.producer.name} (${S13.producer.sif}). USD ${num(S13.total)}, CFR Shuwaikh Port.
 - **Shipment:** ${num(S13.packages, 0)} cartons, ${num(S13.gross, 0)} kg, one 40' reefer ${S13.container}; B/L ${S13.bl}.
 - **Payment:** in full before shipment. Press **I have paid** with the day; upload nothing. Tawfiq & co then presses **Confirm the payment arrived** and **Confirm**, and is asked for its shipping documents.
 - **Defect:** the health certificate names batch VV-2601-T; the packing list's batches are VV-2610-B and VV-2610-T. "Health certificate is for these goods" fails. Send \`04 Health certificate (corrected)\`.
@@ -465,7 +465,7 @@ Tawfiq & co, Al Sulay Industrial Area, Street 112, Riyadh, Saudi Arabia. Contact
 
 ## ${SELECT14.title}
 
-- **Goods:** 24,000 sets of food storage containers (392410100002) and 6,000 waste baskets (392490900005), made by ${S14.producer.name}, Riyadh. USD ${num(S14.total)}, DAP Nuwaiseeb border.
+- **Goods:** 24,000 sets of food storage containers (3924100000) and 6,000 waste baskets (3924900001), made by ${S14.producer.name}, Riyadh. USD ${num(S14.total)}, DAP Nuwaiseeb border.
 - **Shipment:** ${num(S14.packages, 0)} cartons, ${num(S14.gross, 0)} kg; CMR ${S14.cmr}.
 - **Duty:** none, as GCC national products, on the Riyadh Chamber's GCC certificate of origin.
 - **Defect:** the certificate's producer box is empty. "Duty-free origin claim" shows not met: the certificate names no producer. Send \`03 GCC certificate of origin (corrected)\`.
@@ -473,7 +473,7 @@ Tawfiq & co, Al Sulay Industrial Area, Street 112, Riyadh, Saudi Arabia. Contact
 
 ## ${SELECT15.title}
 
-- **Goods:** 400 split air conditioners of 18,000 BTU (model FC-18K-T3) and 250 of 24,000 BTU (FC-24K-T3), both 841510100001. USD ${num(S15.total)}, CFR Shuwaikh Port.
+- **Goods:** 400 split air conditioners of 18,000 BTU (model FC-18K-T3) and 250 of 24,000 BTU (FC-24K-T3), both 8415101000. USD ${num(S15.total)}, CFR Shuwaikh Port.
 - **Shipment:** ${num(S15.packages, 0)} cartons, ${num(S15.gross, 0)} kg; B/L ${S15.bl} to the order of Sila Test Bank.
 - **The collection:** on the file name Sila Test Bank as your bank; as Sila Test Bank, Handle the collection; as Tawfiq & co, Give the instruction with its IBAN; as the bank, Record them received (collection ${S15.collection.ref}) and Upload the request (\`06\`, ${S15.collection.request}); as Vas & co, Mark it paid; as the bank, release under ${S15.collection.release}.
 - **Yours:** the EPA's approval for the refrigerant (R410A), and the delivery order.
@@ -481,7 +481,7 @@ Tawfiq & co, Al Sulay Industrial Area, Street 112, Riyadh, Saudi Arabia. Contact
 
 ## ${SELECT16.title}
 
-- **Goods:** 2,400 cookware sets and 3,000 frying pans, stainless steel (732393000000). USD ${num(S16.total)}, CFR Shuwaikh Port.
+- **Goods:** 2,400 cookware sets and 3,000 frying pans, stainless steel (7323930000). USD ${num(S16.total)}, CFR Shuwaikh Port.
 - **Shipment:** ${num(S16.packages, 0)} cartons, ${num(S16.gross, 0)} kg; B/L ${S16.bl}, Mersin to Shuwaikh.
 - **Defect:** the transfer confirmation shows USD ${num(S16.total)} paid into ${OTHER_ACCOUNT.account} at ${OTHER_ACCOUNT.name}, an account from a forged e-mail. "Transfer went to the proforma's account" flags it. Send \`02 Transfer confirmation (corrected)\`, to the proforma's account.
 

@@ -175,14 +175,14 @@ describe("onboarding: one way for every desk", () => {
 describe("customs: every post against its card", () => {
   part("customs:office-codes", "every post is named in the declaration, by its code where it has one", () => {
     for (const p of POSTS) {
-      const office = wcoDataset(st, file(open(["841810000000"], { post: p.id, mode: p.mode }))).Declaration.DeclarationOffice;
+      const office = wcoDataset(st, file(open(["8418102001"], { post: p.id, mode: p.mode }))).Declaration.DeclarationOffice;
       expect(office.ID, p.id).toBe(p.code);
       expect(office.Name, p.id).toBeTruthy();
     }
   });
 
   it("the file reaches the post with the commercial set", () => {
-    const id = open(["841810000000"]);
+    const id = open(["8418102001"]);
     // (the invoice first: it gives no packages or weights, so the packing list is asked after it, Customs Instruction
     // 43/2024)
     for (const t of CUSTOMS.reachesWith) put(id, t);
@@ -190,7 +190,7 @@ describe("customs: every post against its card", () => {
   });
 
   part("customs:risk-only", "before the goods ship, a document's own errors are the trade's to fix, not a customs signal", () => {
-    const id = open(["841810000000"]);
+    const id = open(["8418102001"]);
     put(id, "INV"); put(id, "PL");
     file(id).checks = [{ key: "math", label: { en: "", ar: "" }, state: "fail", detail: { en: "Lines total 90 but the invoice says 100", ar: "" }, docs: [] }];
     expect(signalsOf(st, file(id)).map((x) => x.key)).not.toContain("check-math");

@@ -37,7 +37,7 @@ const send = (id: string, t: string, fields: Record<string, unknown>) => {
 };
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-    codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
+    codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   return id;
@@ -57,9 +57,9 @@ describe("customs alone sees the file: one body, \"sees\" (D565, M1 F4, M5 F46)"
 
 describe("the duty on filing a file Sila puts none on: Sila's estimate, never customs' assessment (D566, M9 F118)", () => {
   it("Sila's estimate is said as Sila's; the assessment and any request for duty are customs'", () => {
-    const id = open({ country: "IN", codes: ["100630000000"], incoterm: "CFR Shuwaikh", currency: "RUB" });
+    const id = open({ country: "IN", codes: ["8517130000"], incoterm: "CFR Shuwaikh", currency: "RUB" });
     send(id, "INV", { number: "KAE-1", date: "2026-09-30", currency: "RUB", incoterm: "CFR Shuwaikh",
-      lines: [{ desc: { en: "Basmati rice", ar: "أرز بسمتي" }, hs: "100630000000", qty: 40, unit: "TNE", unitPrice: 1000, value: 40_000, netKg: 40_000, grossKg: 40_200, packages: 1600, origin: "IN" }] });
+      lines: [{ desc: { en: "Smartphones", ar: "Smartphones" }, hs: "8517130000", qty: 400, unit: "PCE", unitPrice: 100, value: 40_000, netKg: 200, grossKg: 240, packages: 40, origin: "IN" }] });
     const d = dutyOnFiling(st, file(id));
     expect(d.en).toBe("Sila's estimate puts no duty on these goods. The customs system assesses it; any duty payment request comes to you on Customs eServices.");
     expect(d.en).not.toMatch(/confirms/);
@@ -89,9 +89,9 @@ describe("customs' desk names the tab of files with minor signals or none as its
 describe("the eBL held: its holder reads \"you\", its charges are the line's own (D569, M6 F119, F120)", () => {
   it("the importer holding the eBL reads \"you still hold it\"; the delivery order's row says \"its charges\"", () => {
     setEnv({ fabricate: false, sandbox: true, now: () => Date.parse("2026-10-20T09:00:00.000Z") });
-    const sup = actor("ningbo"), lines = [{ desc: { en: "Water heaters", ar: "سخانات مياه" }, hs: "851610100002", qty: 1200, unit: "PCE", unitPrice: 260, value: 312000, origin: "CN", packages: 1200, grossKg: 24000, netKg: 22000 }];
+    const sup = actor("ningbo"), lines = [{ desc: { en: "Water heaters", ar: "سخانات مياه" }, hs: "8516101100", qty: 1200, unit: "PCE", unitPrice: 260, value: 312000, origin: "CN", packages: 1200, grossKg: 24000, netKg: 22000 }];
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-      codes: ["851610100002"], share: true, broker: "mirqab", payment: "open", billKind: "ebl" } as never) as string;
+      codes: ["8516101100"], share: true, broker: "mirqab", payment: "open", billKind: "ebl" } as never) as string;
     COMMANDS.acceptShipment(st, actor("mirqab"), id);
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
@@ -136,7 +136,7 @@ describe("the walks' page check: a heading naming a company, its line naming it 
 describe("the leads name the company their title names once (D571, M1 F2)", () => {
   it("the importer after opening: the supplier in the title alone", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-      codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
+      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
     const p = planOf("gulf", id);
     expect(p.title).toMatch(/^Waiting for Ningbo Everbright Lighting to accept your order$/);
     expect(p.body).toMatch(/The file moves on once it is accepted\.$/);
@@ -146,9 +146,9 @@ describe("the leads name the company their title names once (D571, M1 F2)", () =
 describe("the broker's delivery order on a paper bill the importer's bank released: the importer named once (D579, M3 F24)", () => {
   it("\"… endorsed by Gorizont Trade, and the delivery order is issued. The importer's bank has released the originals to it.\"", () => {
     const day = (d: string) => setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(`${d}T09:00:00.000Z`) });
-    const lamps = { hs: "940542000000", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
+    const lamps = { hs: "9405420039", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-      codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" } as never) as string;
+      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" } as never) as string;
     COMMANDS.acceptShipment(st, actor("mirqab"), id); COMMANDS.appointBroker(st, imp, "mirqab", true, id);
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 10_000, lines: [lamps] });
     send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 10_000, marks: "GULF / KUWAIT / 1-100", lines: [lamps] });
@@ -203,13 +203,12 @@ describe("a charter party bill's issuer, as its row says (D575, M10 F105)", () =
   });
 });
 
-describe("a goods name: a short list of goods whole, the published Arabic without a doubled comma (D576, M1 F1)", () => {
-  it("7306.30.00.00.02: \"Tubes, pipes and hollow profiles\", never \"Tubes\"; \"أُخر،\" once", () => {
-    const n = goodsName([lineOf("730630000002")!]);
-    expect(n.en).toBe("Tubes, pipes and hollow profiles");
-    expect(n.ar).not.toMatch(/،\s*،/);
+describe("a goods name: a line whose words only qualify reads under its level (D576, M1 F1)", () => {
+  it("7306 30 110 0: the precision tubes its level names, then its wall", () => {
+    const n = goodsName([lineOf("7306301100")!]);
+    expect(n.ru).toBe("Прецизионные трубы с толщиной стенки: не более 2 мм");
     // (a longer list keeps its first item: dates of "Dates, figs, pineapples, …")
-    expect(goodsName([lineOf("080410100000")!]).en).not.toMatch(/figs/);
+    expect(goodsName([lineOf("0804100000")!]).ru).toBe("Финики");
   });
 });
 
@@ -235,7 +234,7 @@ describe("samples of no commercial value: no over-invoicing signal, nothing bein
   it("far above Kuwait's import price is a signal on a sale, never on samples sent free", () => {
     setRates({ USD: 0.307 }, { date: "2026-10-01", source: "Bank of Russia" });
     st.benchmarks = { "940542-CN": { usdKg: 1, years: "2024–2025" } };
-    const lamps = { hs: "940542000000", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
+    const lamps = { hs: "9405420039", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
     const over = (id: string) => signalsOf(st, file(id)).some((x) => x.key.startsWith("overvalue-"));
     const sale = open({ incoterm: "CIF Shuwaikh" });
     send(sale, "INV", { number: "INV-1", currency: "USD", incoterm: "CIF Shuwaikh", total: 10_000, lines: [lamps] });
@@ -248,7 +247,7 @@ describe("samples of no commercial value: no over-invoicing signal, nothing bein
 
 describe("the history names the documents sent inside its sentence, each in lower case (D671, manual run 5 M73)", () => {
   it("\"Sent 3 documents to …: commercial invoice, proforma invoice, sea waybill\", never \"…: Commercial invoice, …\"", () => {
-    const lamps = { hs: "940542000000", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
+    const lamps = { hs: "9405420039", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
     const id = open();
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", incoterm: "CIF Shuwaikh", total: 10_000, lines: [lamps] });
     send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CIF Shuwaikh", total: 10_000, marks: "GULF / KUWAIT / 1-100", lines: [lamps] });
@@ -273,7 +272,7 @@ describe("the history names the documents sent inside its sentence, each in lowe
 describe("the importer's own papers for the goods are its permits' step, never the supplier's documents (D673, manual run 5 M75)", () => {
   it("a cosmetics file: the release request letter to the Ministry of Health is in \"Permits and approvals\"", async () => {
     const { stepsOf } = await import("@core/process");
-    const id = open({ country: "FR", codes: ["330410000000"], currency: "EUR", incoterm: "CIF Shuwaikh", exporter: "ningbo" });
+    const id = open({ country: "FR", codes: ["3304100000"], currency: "EUR", incoterm: "CIF Shuwaikh", exporter: "ningbo" });
     const s = file(id);
     expect(s.checklist.some((i) => i.type === "RELREQ"), "the file asks for the release request letter").toBe(true);
     const steps = stepsOf(s, Date.parse(AT));
@@ -297,7 +296,7 @@ describe("a document's version reads in each language's words, never Latin \"v2\
 
 describe("the history in Arabic names the supplier as \"المورد\" and agrees with it, never \"منها\" for a company (D676, manual run 5 M78)", () => {
   it("the order sent and the proforma in: \"المورد … منه\" both times", () => {
-    const lamps = { hs: "940542000000", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
+    const lamps = { hs: "9405420039", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
     const id = open();
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", incoterm: "CIF Shuwaikh", total: 10_000, lines: [lamps] });
@@ -336,7 +335,7 @@ describe("documents' names listed: each after the first in lower case, and lists
 describe("the packing list's note on a file that keeps it says why, never \"not needed where…\" (D680, manual run 6 M83)", () => {
   it("food: \"Needed: for food it gives each item's batch and expiry date\"; goods the invoice can stand in for: the rule", () => {
     const rule = st.rules.find((r) => r.id === "B-PL")!;
-    const meat = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
+    const meat = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai" });
     const note = ruleNote(rule, file(meat), st);
     expect(note.en).toBe("Packages and weights per line, stamped. Needed: for food it gives each item's batch and expiry date.");
     expect(note.ar).toBe("الطرود والأوزان لكل بند، مختومة. تلزم: تذكر للأغذية تشغيلة كل صنف وتاريخ انتهائه.");
@@ -348,7 +347,7 @@ describe("the packing list's note on a file that keeps it says why, never \"not 
 describe("a supplier's list takes its documents in the order its next step does (D681, manual run 6 M84)", () => {
   it("the road consignment note, due before arrival, after the certificates due before shipping, as the step's \"Then …\"", async () => {
     const { askedList } = await import("@core/file-page");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai" });
     send(id, "PROFORMA", {});
     const s = file(id);
     const types = askedList(st, s, s.exporter, Date.parse(AT)).items.map((i) => i.type);
@@ -361,7 +360,7 @@ describe("a GCC certificate of origin a chamber issued stays to be shown: the ag
   it("\"Qassim Chamber of Commerce\" leaves the form open, with its reason; the ministry's passes", async () => {
     const { originClaim } = await import("@core/engine");
     const form = (issuer: string) => {
-      const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
+      const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai" });
       send(id, "PROFORMA", {});
       send(id, "INV", {});
       send(id, "COO", { number: "GCC-26-1", form: "gcc", issuedIn: "SA", issuingBody: issuer, producerName: "Qassim Valley Meat Processing Co." });
@@ -387,7 +386,7 @@ describe("a sentence's article before an abbreviation is lower case inside a sen
 describe("the originals sent: said as what went and how, and a heading never left over nothing (D684, manual run 6 M92)", () => {
   it("\"The original health certificate and the original halal certificate went with the truck (…) on …\"", async () => {
     const { originalsCardWords } = await import("@core/link-words");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai" });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai" });
     send(id, "PROFORMA", {}); send(id, "INV", {});
     for (const t of ["HEALTH", "HALAL"]) if (file(id).checklist.some((i) => i.type === t)) send(id, t, {});
     const cmr = item(id, "CMR");
@@ -413,7 +412,7 @@ describe("the customs card says what turning the switch on sends only while it i
   it("on once the broker accepts: no \"They see Commercial invoice, …\" beside \"Once the broker accepts\"; off: the documents named in the sentence", async () => {
     const { customsCardWords } = await import("@core/file-words");
     const { govShare } = await import("@core/view");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     send(id, "PROFORMA", {}); send(id, "INV", {});
     send(id, "COO", { number: "GCC-26-1", form: "gcc", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: "Qassim Valley Meat Processing Co." });
     for (const t of ["PL", "HEALTH", "HALAL"]) if (file(id).checklist.some((i) => i.type === t && !i.doc)) send(id, t, {});
@@ -433,7 +432,7 @@ describe("a shipment asked of a broker: its documents listed as one line, and wh
   it("\"Commercial invoice, packing list, …\"; \"You get them as Gulf … sends them on to you\" while the importer sends them on itself", async () => {
     const { askedBrief } = await import("@core/view");
     const { briefCard } = await import("@core/requests-card");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     const s = file(id);
     delete s.autoRelease;
     const card = () => briefCard(st, askedBrief(st, s), Date.parse(AT));
@@ -450,7 +449,7 @@ describe("customs has one name on a page: the lead's parties and the switch belo
   it("\"Pogranichny road crossing customs post\" in both, never \"Customs (Pogranichny road crossing)\"", async () => {
     const { partyLabel, partiesUsingWords } = await import("@core/plan");
     const { CUSTOMS } = await import("@core/gov");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     const s = file(id);
     expect(partyLabel(st, s, CUSTOMS)).toEqual({ en: "Pogranichny road crossing customs post", ar: "Pogranichny road crossing customs post" });
     expect(partiesUsingWords(st, s, [CUSTOMS]).en).toContain("Pogranichny road crossing customs post");
@@ -463,9 +462,9 @@ describe("no duty is said with its reason, as the declaration sheet says it, on 
   it("the file's key facts: \"None, as the goods are of GCC origin under certificate …\", never \"None, as the goods are duty-free\"", async () => {
     const { factsCard } = await import("@core/facts-card");
     const { dutySaid } = await import("@core/filing");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     send(id, "PROFORMA", {});
-    send(id, "INV", { lines: [{ hs: "020230900000", desc: "Frozen boneless beef", qty: 1000, unit: "kg", unitPrice: 30, amount: 30000, origin: "SA" }] });
+    send(id, "INV", { lines: [{ hs: "0202309008", desc: "Frozen boneless beef", qty: 1000, unit: "kg", unitPrice: 30, amount: 30000, origin: "SA" }] });
     send(id, "COO", { number: "MIM-GCC-26-30518", form: "gcc", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: "Qassim Valley Meat Processing Co." });
     const s = file(id);
     const { seesGovSide } = await import("@core/view");
@@ -481,7 +480,7 @@ describe("no duty is said with its reason, as the declaration sheet says it, on 
 describe("the sheet's save buttons name the document in its place in the sentence (D692, manual run 6 M97)", () => {
   it("\"Save the commercial invoice\", never \"Save Commercial invoice\"", async () => {
     const { filingPackageWords } = await import("@core/broker-words");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     send(id, "PROFORMA", {}); send(id, "INV", {});
     const s = file(id), inv = s.checklist.find((i) => i.type === "INV")!.doc!;
     expect(filingPackageWords(st, s, { attached: 1, passed: 1, toNote: 0 }).save({ id: inv }).en).toBe("Save the commercial invoice");
@@ -490,7 +489,7 @@ describe("the sheet's save buttons name the document in its place in the sentenc
 
 describe("the documents that make a file ready reach the broker in one notice, the one that says it is ready (D694, manual run 6 M99)", () => {
   it("sending the last documents on: \"Ready to declare\", naming who sent what, and no \"sent you\" notice beside it", async () => {
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["020230900000"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     const s = file(id);
     delete s.autoRelease;
     send(id, "PROFORMA", {}); send(id, "INV", {});
@@ -520,9 +519,9 @@ describe("the new-file form says who adds the sailing dates when no forwarder is
 });
 
 describe("a duty exemption is offered only where the goods carry duty (D696, manual run 7 M102)", () => {
-  it("rice, free of duty: no \"Record the exemption\"; lamps, dutiable: offered", async () => {
+  it("smartphones, free of duty under the ЕТТ: no \"Record the exemption\"; lamps, dutiable: offered", async () => {
     const { canRecordDutyExempt, exemptLines } = await import("@core/policy");
-    const rice = file(open({ country: "IN", codes: ["100630000000"], incoterm: "FOB", share: false }));
+    const rice = file(open({ country: "IN", codes: ["8517130000"], incoterm: "FOB", share: false }));
     expect(exemptLines(st, rice)).toEqual([]);
     expect(canRecordDutyExempt(st, rice, imp)).toBe(false);
     const lamps = file(open({ share: false }));
@@ -540,7 +539,7 @@ describe("a document's help is titled as its row names it (D697, manual run 7 M1
 
 describe("the importer's own overdue document leads before recording the original bills (D699, manual run 7, M105)", () => {
   it("a permit overdue while the bills are on their way: the permit leads; sent, the bills do", () => {
-    const id = open({ country: "IN", post: "novorossiysk", exporter: "ningbo", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
+    const id = open({ country: "IN", post: "novorossiysk", exporter: "ningbo", incoterm: "FOB Kandla", codes: ["1006302100"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "PROFORMA", { number: "PBE/PI/26-27/0412", date: "2026-09-20" });
     const bl = item(id, "BL");
@@ -576,7 +575,7 @@ describe("a document's note shown alone is closed with its stop (D700, manual ru
 describe("a document's sheet says a passed deadline as passed (D701, manual run 7, M107)", () => {
   it("the importer's overdue permit: \"It was due on …\", never \"submit it by\" a day gone", async () => {
     const { sheetWords } = await import("@core/sheet-words");
-    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
+    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["1006302100"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "PROFORMA", { number: "PBE/PI/26-27/0412", date: "2026-09-20" });
     const s = file(id), permit = s.checklist.find((i) => i.type === "PAAF" && i.owner === s.importer)!;
@@ -594,7 +593,7 @@ describe("a document's sheet says a passed deadline as passed (D701, manual run 
 describe("the originals' sending names what it carried, never a certificate signed since (D703, manual run 7, M109)", () => {
   it("bills and health certificate couriered, the phytosanitary certificate signed after: the card and the receipt name the two", async () => {
     const { originalsCardWords } = await import("@core/link-words");
-    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
+    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["1006302100"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "PROFORMA", { number: "PBE/PI/26-27/0412", date: "2026-09-20" });
     Object.assign(file(id), { etd: "2026-09-29", eta: "2026-10-06" });
@@ -616,7 +615,7 @@ describe("the originals' sending names what it carried, never a certificate sign
 describe("a sheet says who the bill and the freight invoice come from, as the help does (D705, manual run 7, M112)", () => {
   it("bulk on a chartered vessel: the vessel's owners; in containers: the shipping line", async () => {
     const { sheetWords } = await import("@core/sheet-words");
-    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
+    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["1006302100"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     const s = file(id);
     const words = (t: string) => { const it = s.checklist.find((i) => i.type === t)!; return sheetWords(st, s, it, actor(it.owner === s.importer ? "gulf" : it.owner), Date.parse(AT)).now?.en ?? ""; };
@@ -631,7 +630,7 @@ describe("a sheet says who the bill and the freight invoice come from, as the he
 describe("a view made again of a view keeps the whole file's step order (D706, manual run 7, M113)", () => {
   it("shipped before the order was accepted on Sila: the broker reads the order's acceptance first, as the importer does", async () => {
     const { guideSteps } = await import("@core/file-page");
-    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper" });
+    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["1006302100"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     Object.assign(file(id), { etd: "2026-09-25", eta: "2026-10-06" });
     send(id, "PROFORMA", { number: "PBE/PI/26-27/0412", date: "2026-09-20" });
@@ -694,10 +693,10 @@ describe("the importer waits for its broker to collect the delivery order from t
 
 describe("the declaration's marks are the goods' marks a checked document states, bulk included (D710, manual run 7, M117)", () => {
   it("bagged rice on a chartered vessel: the invoice's marks, where the sheet read \"—\"", async () => {
-    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["100630000000"], billKind: "paper", bulk: true });
+    const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["1006302100"], billKind: "paper", bulk: true });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "INV", { number: "PBE/EX/26-27/0412", date: "2026-09-30", currency: "USD", incoterm: "FOB Kandla", marks: "BAYAN / KUWAIT / PBE-0412", packages: 10000, grossKg: 502000,
-      lines: [{ desc: { en: "Basmati rice", ar: "أرز بسمتي" }, hs: "100630000000", qty: 500000, unit: "KGM", unitPrice: 1.15, value: 575000, netKg: 500000, grossKg: 502000, packages: 10000, origin: "IN" }] });
+      lines: [{ desc: { en: "Basmati rice", ar: "أرز بسمتي" }, hs: "1006302100", qty: 500000, unit: "KGM", unitPrice: 1.15, value: 575000, netKg: 500000, grossKg: 502000, packages: 10000, origin: "IN" }] });
     expect(file(id).bulk).toBe(true);
     const rows = sheetRows(st, file(id), st.orgs.mirqab, words as never);
     const marks = rows.find((r) => r.k === "Marks and numbers")!;
@@ -855,7 +854,7 @@ describe("a transfer to another account than the proforma's (manual run 9, M132,
   it("the importer reads what it can do and sends the new transfer's confirmation; the seller's notice names no account", () => {
     const id = open({ billKind: "paper", payment: "advance", incoterm: "CFR Shuwaikh", etd: "2026-10-10", eta: "2026-10-30" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
-    const lines = [{ desc: { en: "Cookware sets", ar: "أطقم أواني طبخ" }, hs: "940542000000", qty: 600, unit: "SET", unitPrice: 24.5, value: 14700 }];
+    const lines = [{ desc: { en: "Cookware sets", ar: "أطقم أواني طبخ" }, hs: "9405420039", qty: 600, unit: "SET", unitPrice: 24.5, value: 14700 }];
     send(id, "PROFORMA", { number: "PI-9", date: "2026-09-26", currency: "USD", incoterm: "CFR", total: 14700, lines, payBank: "Anatolia Trade Bank", payBic: "ANTBTRIS", payAccount: "TR83 0007 1000 0029 3817 4600 12" });
     const before = new Set(st.notices);
     send(id, "SETTLE", { number: "KHB-1", date: "2026-09-29", currency: "USD", total: 14700, payAccount: "TR21 0021 8000 0067 1104 5299 38" });

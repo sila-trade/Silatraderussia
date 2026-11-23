@@ -51,7 +51,7 @@ export const L_CIRCULARS_UI = {
 } as const;
 
 export const L_KB_UI = {
-  aCode8517Or851713000000: b("A code (8517 or 851713000000) or goods (LED lamps, basmati rice)", "رمز (8517 أو 851713000000) أو بضاعة (مصابيح LED، أرز بسمتي)", "Код (8517 или 8517130000) или товары (светодиодные лампы, рис басмати)"),
+  aCode8517Or8517130000: b("A code (8517 or 8517130000) or goods (LED lamps, basmati rice)", "رمز (8517 أو 8517130000) أو بضاعة (مصابيح LED، أرز بسمتي)", "Код (8517 или 8517130000) или товары (светодиодные лампы, рис басмати)"),
   allSubjects: b("All subjects", "كل المواضيع", "Все темы"),
   circularsAndInstructions: b("Circulars and instructions", "التعاميم والتعليمات", "Письма и указания"),
   codeOrGoods: b("Code or goods", "الرمز أو البضاعة", "Код или товары"),

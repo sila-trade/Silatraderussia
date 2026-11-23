@@ -30,16 +30,16 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 describe("a licensing body's approval is a document the importer puts on the file before the goods ship", () => {
   it("drones: the Civil Aviation Authority's permit and the Interior Ministry's approval, whatever the tariff names on the line", () => {
     // (the tariff names only the Directorate General of Civil Aviation on drones without a camera)
-    const s = file(open(["880621900000"])), it = approval(s)!;
+    const s = file(open(["8806210009"])), it = approval(s)!;
     expect(it.label.en).toBe("Approval from the Ministry of Interior (MOI) and the Directorate General of Civil Aviation (DGCA)");
     expect(it.agencies).toEqual([8, 13]);
     expect(it).toMatchObject({ owner: "gulf", due: "before_shipping", rule: "G-AGENCY" });
     // a drone with a camera: the tariff's security systems department stands for the ministry
-    expect(approval(file(open(["880621100000"])))!.agencies).toEqual([13, 83]);
+    expect(approval(file(open(["8806210001"])))!.agencies).toEqual([13, 83]);
   });
 
   it("weapons: the Minister of Interior's import licence, valid a year, and in force when the goods arrive", () => {
-    const id = open(["820810000000"]), it = approval(file(id))!;
+    const id = open(["8208100000"]), it = approval(file(id))!;
     expect(it.agencies).toEqual([85]);
     expect(ruleNote(agencyRule, file(id)).en).toBe("The Minister of Interior's licence to import the weapons or ammunition, valid one year, before the goods ship.");
     // a licence that runs out before the goods arrive is no licence for them
@@ -51,22 +51,22 @@ describe("a licensing body's approval is a document the importer puts on the fil
   });
 
   it("goods no licensing body is named on need no approval on the file", () => {
-    expect(approval(file(open(["841810000000"])))).toBeUndefined();
+    expect(approval(file(open(["8418102001"])))).toBeUndefined();
     // gold is assayed and hallmarked after arrival: nothing for the importer to bring before shipping
-    expect(approval(file(open(["710110000000"])))).toBeUndefined();
+    expect(approval(file(open(["7101100000"])))).toBeUndefined();
   });
 });
 
 describe("CITRA's type approval covers the models it names", () => {
   it("a type approval that leaves out a model on the invoice goes back to the importer", () => {
-    const id = open(["851711000000"]);
+    const id = open(["8517110000"]);
     const s = file(id), type = s.checklist.find((i) => i.type === "TYPE")!;
     FORM.submitDocument(st, imp, id, type.key, { name: "type.pdf", size: 1000 }, "member", undefined, { number: "CITRA-TA-25-3310", validUntil: day(700).slice(0, 10), covers: { models: ["X-100"] } });
     // the invoice's telephone sets are models X-100 and X-200
     const inv = s.checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, inv.key, { name: "inv.pdf", size: 1000 }, "link", undefined, {
       number: "INV-1", date: day(0).slice(0, 10), currency: "USD", incoterm: "CFR Shuwaikh",
-      lines: ["X-100", "X-200"].map((model) => ({ desc: { en: "Cordless telephone sets", ar: "أجهزة هاتف لاسلكية" }, hs: "851711000000", model, qty: 100, unit: "pcs", unitPrice: 50, value: 5000, netKg: 20, grossKg: 25, packages: 5, origin: "CN" })) });
+      lines: ["X-100", "X-200"].map((model) => ({ desc: { en: "Cordless telephone sets", ar: "أجهزة هاتف لاسلكية" }, hs: "8517110000", model, qty: 100, unit: "pcs", unitPrice: 50, value: 5000, netKg: 20, grossKg: 25, packages: 5, origin: "CN" })) });
     recheck(st, file(id));
     const c = file(id).checks.find((x) => x.key === "type-approval")!;
     expect(c.state).toBe("fail");

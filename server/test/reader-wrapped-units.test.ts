@@ -11,10 +11,10 @@ const line = (y: number, words: [string, number, number][]): TextLine =>
   ({ page: 1, y, text: words.map((w) => w[0]).join("\t"), words: words.map(([s, x0, x1]) => ({ s, x: x0, y, w: x1 - x0, h: 9 })) });
 const invoice = () => readRows("invoice", [
   line(512, [["Description", 45, 87], ["HS code", 174, 204], ["Origin", 251, 273], ["Quantity", 289, 320], ["Unit price", 339, 361], ["Amount", 390, 418], ["Packages", 433, 468], ["Net kg", 486, 509], ["Gross kg", 529, 551]]),
-  line(485, [["Glazed porcelain floor tiles", 45, 159], ["690721000000", 174, 239], ["India", 251, 271], ["1,100", 294, 320], ["9.50", 341, 361], ["10,450.00", 372, 418], ["1,100", 442, 468], ["25,300", 477, 509], ["25,850", 519, 551]]),
+  line(485, [["Glazed porcelain floor tiles", 45, 159], ["6907211000", 174, 239], ["India", 251, 271], ["1,100", 294, 320], ["9.50", 341, 361], ["10,450.00", 372, 418], ["1,100", 442, 468], ["25,300", 477, 509], ["25,850", 519, 551]]),
   line(474, [["600 x 600 mm, polished, 4", 45, 161], ["boxes", 294, 320], ["boxes", 442, 468]]),
   line(463, [["tiles (1.44 m2) per box", 45, 140]]),
-  line(444, [["Glazed ceramic wall tiles", 45, 150], ["690722000000", 174, 239], ["India", 251, 271], ["300", 300, 320], ["7.20", 341, 361], ["2,160.00", 376, 418], ["300", 448, 468], ["5,400", 482, 509], ["5,550", 524, 551]]),
+  line(444, [["Glazed ceramic wall tiles", 45, 150], ["6907221000", 174, 239], ["India", 251, 271], ["300", 300, 320], ["7.20", 341, 361], ["2,160.00", 376, 418], ["300", 448, 468], ["5,400", 482, 509], ["5,550", 524, 551]]),
   line(433, [["300 x 600 mm, 8 tiles (1.44", 45, 160], ["boxes", 294, 320], ["boxes", 442, 468]]),
   line(421, [["m2) per box", 45, 95]]),
   line(402, [["Total CIP Big Port of Saint Petersburg", 45, 160], ["12,610.00", 372, 418], ["1,400", 442, 468], ["30,700", 477, 509], ["31,400", 519, 551]]),
@@ -25,8 +25,8 @@ describe("an invoice whose units wrap under its figures", () => {
   it("reads every line, each with its whole description and its unit", () => {
     const lines = (invoice().lines ?? []).map(plain);
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatchObject({ desc: "Glazed porcelain floor tiles 600 x 600 mm, polished, 4 tiles (1.44 m2) per box", hs: "690721000000", qty: 1100, unit: "boxes", value: 10450, packages: 1100 });
-    expect(lines[1]).toMatchObject({ desc: "Glazed ceramic wall tiles 300 x 600 mm, 8 tiles (1.44 m2) per box", hs: "690722000000", qty: 300, unit: "boxes", value: 2160, packages: 300 });
+    expect(lines[0]).toMatchObject({ desc: "Glazed porcelain floor tiles 600 x 600 mm, polished, 4 tiles (1.44 m2) per box", hs: "6907211000", qty: 1100, unit: "boxes", value: 10450, packages: 1100 });
+    expect(lines[1]).toMatchObject({ desc: "Glazed ceramic wall tiles 300 x 600 mm, 8 tiles (1.44 m2) per box", hs: "6907221000", qty: 300, unit: "boxes", value: 2160, packages: 300 });
   });
 });
 

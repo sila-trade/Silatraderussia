@@ -66,7 +66,7 @@ function cellsOf(l: TextLine): Cell[] {
     // ("16   1,920   2,010": packages, net and gross kg)
     const figure = (s?: string) => !!s && /^[(-]?\d[\d.,/-]*%?\)?$/.test(s);
     const before = figure(out[out.length - 1]?.s.split(" ").pop()), after = figure(w.s.trim().split(" ")[0]);
-    // an OCR's boxes are its own phrases: two of them beside a figure are two cells, even close ("020712000002" and
+    // an OCR's boxes are its own phrases: two of them beside a figure are two cells, even close ("0207121001" and
     // "54,000" under narrow headings), and two figures even touching, as a scan's slight tilt sets them ("5,400" "54,000")
     // (a word's own height on a photo is its letters' ("x" stands lower than "2"): the line's type is the taller of the two;
     // a figure and a word beside it part only further than a space, "2 x 6 kg cartons" staying one description: C1 by

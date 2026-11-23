@@ -6,7 +6,7 @@ import type { Bi } from "../i18n";
 import { HOME } from "./home";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { ORIGINALS_BILLS, dueWords, agentName, agentRole, docRef, hasAgent, eblBill, HOUSE_BILLS, approvedBody, APPROVED_BODIES, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GCC, GMARK_LIST2, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agencyName, agencyRef, barredBy, dutyLine, hasRate, type KwLine, lineName, lineOf, nameFileGoods, tariffLines, tariffReady, toKwd } from "./tariff";
+import { agencyName, agencyRef, barredBy, dutyLine, hasRate, type KwLine, lineName, lineOf, nameFileGoods, tariffLines, tariffReady, toKwd, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
 import { listBi, lowerFirst, noStop, listIn, unitIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
 import { dayStart, fmtAmount, fmtDate, fmtPrice, kwDay, kwDays, minorUnits } from "../format";
@@ -1066,9 +1066,9 @@ export function codesAt(st: Pick<State, "docs">, s: Shipment | undefined, type: 
  */
 export function fileCodeAt(fileCodes: string[], codes: string[], i: number, hs: string): string | undefined {
   if (codes[i]) return codes[i];
-  const kuwaits = /^\d{12}$/.test(hs) && (!tariffReady() || !!lineOf(hs));
+  const kuwaits = isTariffCode(hs) && (!tariffReady() || !!lineOf(hs));
   if (!/^\d{6,12}$/.test(hs) || kuwaits) return undefined;
-  const under = [...new Set(fileCodes.filter((x) => /^\d{12}$/.test(x) && x.slice(0, 6) === hs.slice(0, 6)))];
+  const under = [...new Set(fileCodes.filter((x) => isTariffCode(x) && x.slice(0, 6) === hs.slice(0, 6)))];
   return under.length === 1 ? under[0] : undefined;
 }
 
@@ -1480,14 +1480,14 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     if (!inv) checks.push({ key: "hs", label, state: "pending", detail: b("Waiting for the invoice", "بانتظار الفاتورة", "Ожидается инвойс"), docs: [] });
     else {
       const lines = inv.lines ?? [];
-      const short = lines.filter((l) => !/^\d{12}$/.test(l.hs));
-      const unknown = tariffReady() ? lines.filter((l) => /^\d{12}$/.test(l.hs) && !lineOf(l.hs)) : [];
+      const short = lines.filter((l) => !isTariffCode(l.hs));
+      const unknown = tariffReady() ? lines.filter((l) => isTariffCode(l.hs) && !lineOf(l.hs)) : [];
       const banned = tariffReady() ? lines.filter((l) => (lineOf(l.hs)?.prohibited.length ?? 0) > 0) : [];
       // The classification is the importer's and its broker's: a supplier printing its own country's code, or a shorter
       // one, is flagged and nothing goes back for it, while the file declares its own line of Kuwait's tariff (the owner,
       // 8 November; run E on Test, 10 November: 9403.20.90.00.00 printed by a Chinese supplier sent its invoice back). Only
       // a file line that isn't one of Kuwait's holds the declaration, for the importer or its broker to correct.
-      const fileBad = s.lines.filter((l) => !l.estimate && (!/^\d{12}$/.test(l.hs) || (tariffReady() && !lineOf(l.hs))));
+      const fileBad = s.lines.filter((l) => !l.estimate && (!isTariffCode(l.hs) || (tariffReady() && !lineOf(l.hs))));
       const n = lines.length;
       const detail = fileBad.length
         ? renderBi(msg("engine.hs.fileBad", { codes: { list: fileBad.map((l) => (l.hs ? { code: l.hs } : { text: b("No code", "بلا رمز", "Без кода") })), join: "bare" }, one: { key: fileBad.length === 1 ? "yes" : "no" } }))

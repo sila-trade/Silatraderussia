@@ -18,10 +18,10 @@ const S48 = done({
   key: "48-sunglasses-flasks-air-code", title: "48. Sunglasses and vacuum flasks by air: the code on the invoice (easy)", goods: "Sunglasses and vacuum flasks",
   pol: "Shenzhen Bao'an International Airport (CNSZX)", pod: "Kuwait International Airport (KWKWI)", place: "Riyadh", incoterm: "CPT Kuwait International Airport", currency: "USD", from: "CN",
   awb: awb("877", 4180533), flight: "GF 3618", carrier: { name: "Gulf Falcon Air Cargo", addr: ["Cargo Terminal 2, Shenzhen Bao'an International Airport", "Shenzhen, China"], color: "#7a2e0e", mark: "GF" },
-  invoiceNo: "FWZ-INV-26-1248", proformaNo: "PI-FWZ-26-0548", marks: "VAS & CO / KUWAIT / FWZ-1248 / 1-270", badHs: "732393000000",
+  invoiceNo: "FWZ-INV-26-1248", proformaNo: "PI-FWZ-26-0548", marks: "VAS & CO / KUWAIT / FWZ-1248 / 1-270", badHs: "7323930000",
   lines: [
-    { desc: "Sunglasses, polarised, UV400, assorted frames", hs: "900410000000", unit: "pcs", qty: 6000, price: 4.2, origin: "CN", packages: 120, net: 900, gross: 1150 },
-    { desc: "Vacuum flask for tea and coffee, 1 litre, stainless steel", hs: "961700100000", unit: "pcs", qty: 3000, price: 6.5, origin: "CN", packages: 150, net: 1500, gross: 1800 },
+    { desc: "Sunglasses, polarised, UV400, assorted frames", hs: "9004101000", unit: "pcs", qty: 6000, price: 4.2, origin: "CN", packages: 120, net: 900, gross: 1150 },
+    { desc: "Vacuum flask for tea and coffee, 1 litre, stainless steel", hs: "9617000001", unit: "pcs", qty: 3000, price: 6.5, origin: "CN", packages: 150, net: 1500, gross: 1800 },
   ],
   dates: { pi: "2026-11-05", inv: "2026-11-12", awb: "2026-11-13", eta: "2026-11-14", do: "2026-11-15" },
 });
@@ -37,8 +37,8 @@ const S49 = done({
   producer: { name: "Al-Yamamah Plastic Industries Factory", addr: ["Second Industrial City, Street 41", "Riyadh, Saudi Arabia"], email: "plant@yamamah-plastic.example" },
   haulier: { name: "Najd Overland Transport Co.", addr: ["Al Sulay Industrial Area, Street 9", "Riyadh, Saudi Arabia"], color: "#4a5a1c", mark: "NO" },
   lines: [
-    { desc: "Rigid PVC pipe, 110 mm, 6 m lengths", hs: "391723000002", unit: "pcs", qty: 7200, price: 6.8, origin: "SA", packages: 600, net: 21600, gross: 22200 },
-    { desc: "Rigid PVC hose, 25 mm, 50 m coils", hs: "391723000003", unit: "coils", qty: 1500, price: 14.5, origin: "SA", packages: 300, net: 6000, gross: 6300 },
+    { desc: "Rigid PVC pipe, 110 mm, 6 m lengths", hs: "3917231001", unit: "pcs", qty: 7200, price: 6.8, origin: "SA", packages: 600, net: 21600, gross: 22200 },
+    { desc: "Rigid PVC hose, 25 mm, 50 m coils", hs: "3917231009", unit: "coils", qty: 1500, price: 14.5, origin: "SA", packages: 300, net: 6000, gross: 6300 },
   ],
   // the added packing list's first line, in bundles: 50 more than on the consignment note
   badPackages: 650,
@@ -56,8 +56,8 @@ const S50 = done({
   invoiceNo: "FWZ-INV-26-1250", proformaNo: "PI-FWZ-26-0550", marks: "VAS & CO / KUWAIT / FWZ-1250 / 1-760", badOrigin: "PK",
   producer: { name: "Coromandel Cotton Mills Ltd.", addr: ["SIPCOT Industrial Park, Perundurai", "Erode, Tamil Nadu, India"] },
   lines: [
-    { desc: "Bath towel, 100% cotton terry, 70 x 140 cm", hs: "630260000000", unit: "pcs", qty: 24000, price: 2.35, origin: "IN", packages: 480, net: 12000, gross: 12720 },
-    { desc: "Bed sheet set, 100% cotton, queen size", hs: "630231000000", unit: "sets", qty: 5600, price: 7.9, origin: "IN", packages: 280, net: 8400, gross: 8960 },
+    { desc: "Bath towel, 100% cotton terry, 70 x 140 cm", hs: "6302600000", unit: "pcs", qty: 24000, price: 2.35, origin: "IN", packages: 480, net: 12000, gross: 12720 },
+    { desc: "Bed sheet set, 100% cotton, queen size", hs: "6302310001", unit: "sets", qty: 5600, price: 7.9, origin: "IN", packages: 280, net: 8400, gross: 8960 },
   ],
   collection: { ref: "STB-IC-26-0450", request: "STB-RP-26-0450" },
   dates: { pi: "2026-10-18", inv: "2026-10-26", bl: "2026-10-27", advice: "2026-11-06", eta: "2026-11-15", do: "2026-11-16" },
@@ -75,8 +75,8 @@ const S51 = done({
   invoiceNo: "FWZ-INV-26-1251", proformaNo: "PI-FWZ-26-0551", plNo: "FWZ-PL-26-1251", marks: "VAS & CO / KUWAIT / FWZ-1251 / 1-820",
   producer: { name: "Riyadh Ceramics Factory", addr: ["Second Industrial City, Street 18", "Riyadh, Saudi Arabia"] },
   lines: [
-    { desc: "Ceramic tea set, 17 pieces", hs: "691200000001", unit: "sets", qty: 4800, price: 9.6, origin: "SA", packages: 480, net: 9600, gross: 10560 },
-    { desc: "Ceramic serving dish, oval, 36 cm", hs: "691200000004", unit: "pcs", qty: 13600, price: 2.4, origin: "SA", packages: 340, net: 10200, gross: 11050 },
+    { desc: "Ceramic tea set, 17 pieces", hs: "6912002100", unit: "sets", qty: 4800, price: 9.6, origin: "SA", packages: 480, net: 9600, gross: 10560 },
+    { desc: "Ceramic serving dish, oval, 36 cm", hs: "6912002300", unit: "pcs", qty: 13600, price: 2.4, origin: "SA", packages: 340, net: 10200, gross: 11050 },
   ],
   coo: { number: "MIM-GCC-26-30951", date: "2026-11-04" },
   credit: { number: "STB-ILC-26-1251", days: 21, latest: "2026-11-20", expiry: "2026-12-15" },
@@ -96,8 +96,8 @@ const S52 = done({
   invoiceNo: "FWZ-INV-26-1252", proformaNo: "PI-FWZ-26-0552", marks: "VAS & CO / KUWAIT / FWZ-1252 / 1-410",
   producer: { name: "Baiyun Luggage Manufacturing Co., Ltd.", addr: ["Huadu District, Guangzhou", "China"] },
   lines: [
-    { desc: "Hard-shell suitcase, ABS, 24 inch, four wheels", hs: "420212900000", unit: "pcs", qty: 1800, price: 23.5, origin: "CN", packages: 300, net: 6300, gross: 7200 },
-    { desc: "School bag, polyester, with padded straps", hs: "420212300000", unit: "pcs", qty: 5000, price: 5.2, origin: "CN", packages: 110, net: 2750, gross: 3080 },
+    { desc: "Hard-shell suitcase, ABS, 24 inch, four wheels", hs: "4202121100", unit: "pcs", qty: 1800, price: 23.5, origin: "CN", packages: 300, net: 6300, gross: 7200 },
+    { desc: "School bag, polyester, with padded straps", hs: "4202121900", unit: "pcs", qty: 5000, price: 5.2, origin: "CN", packages: 110, net: 2750, gross: 3080 },
   ],
   credit: { number: "STB-ILC-26-1252", days: 15, latest: "2026-11-06", amended: "2026-11-20", expiry: "2026-12-10", amendment: "1" },
   amend: {

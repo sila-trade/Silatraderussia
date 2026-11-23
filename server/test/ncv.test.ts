@@ -22,7 +22,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-  codes: ["940542000000"], share: true, broker: "mirqab", payment: "ncv", ...more,
+  codes: ["9405420039"], share: true, broker: "mirqab", payment: "ncv", ...more,
 }) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -53,7 +53,7 @@ describe("goods of no commercial value", () => {
     const id = open(), s = file(id);
     const inv = s.checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, inv.key, { name: "pi.pdf", size: 1, sha256: "a".repeat(64) }, "link", undefined,
-      { number: "NCV-1", date: "2026-09-30", currency: "USD", total: 1200, lines: [{ desc: { en: "LED panel samples", ar: "عيّنات ألواح إضاءة" }, hs: "940542000000", qty: 12, unit: "pcs", unitPrice: 100, value: 1200, origin: "CN" }] } as never);
+      { number: "NCV-1", date: "2026-09-30", currency: "USD", total: 1200, lines: [{ desc: { en: "LED panel samples", ar: "عيّنات ألواح إضاءة" }, hs: "9405420039", qty: 12, unit: "pcs", unitPrice: 100, value: 1200, origin: "CN" }] } as never);
     const rows = sheetRows(st, s, st.orgs.mirqab, words as never);
     expect(rows.find((r) => r.k === "Terms of payment")?.v).toBe("No commercial value");
     const duty = sheetDuty(st, s);

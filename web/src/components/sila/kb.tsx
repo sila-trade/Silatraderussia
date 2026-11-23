@@ -79,7 +79,7 @@ function Goods() {
         <form onSubmit={(e) => e.preventDefault()} className="relative">
           <Search className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-faint" />
           <input value={q} onChange={(e) => setQ(e.target.value)} aria-label={say(L_KB_UI.codeOrGoods)}
-            placeholder={say(L_KB_UI.aCode8517Or851713000000)}
+            placeholder={say(L_KB_UI.aCode8517Or8517130000)}
             className="w-full rounded-xl border border-line bg-surface-solid/80 py-3 pe-3 ps-10 text-[14px] outline-none focus:border-accent" />
         </form>
         {!ready && <p className="mt-3 text-[12.5px] text-muted">{say(L_KB_UI.loadingKuwaitSTariff)}</p>}

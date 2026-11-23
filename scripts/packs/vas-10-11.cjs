@@ -30,8 +30,8 @@ const CHAMBER = { name: "Riyadh Chamber", color: "#3d3f8f" };
 
 // ------------------------------------------------------------------ the shipments
 
-const HANDLE = { desc: "Door handle, aluminium, lever type", hs: "830241190000", unit: "pcs", price: 1.95, origin: "CN" };
-const HINGE = { desc: "Door hinge, aluminium, 100 mm", hs: "830210900000", unit: "pcs", price: 1.7, origin: "CN" };
+const HANDLE = { desc: "Door handle, aluminium, lever type", hs: "8302419000", unit: "pcs", price: 1.95, origin: "CN" };
+const HINGE = { desc: "Door hinge, aluminium, 100 mm", hs: "8302100000", unit: "pcs", price: 1.7, origin: "CN" };
 const S10 = {
   key: "10-door-hardware-sea-advance-payment", goods: "Door handles and hinges", supplier: SUPPLIER, importer: IMPORTER,
   pol: "Dammam, King Abdulaziz Port (SADMM)", pod: "Shuwaikh Port, Kuwait (KWSWK)", place: "Riyadh", incoterm: "CFR Shuwaikh Port", currency: "USD",
@@ -151,8 +151,8 @@ function origin(f, number, date, country) {
 }
 
 const goodsRows = (f) => [
-  ["Goods", "Find the goods", "830241190000 · Other door handles"],
-  ["Goods", "Add more goods", "830210900000 · Other hinges"],
+  ["Goods", "Find the goods", "8302419000 · Other door handles"],
+  ["Goods", "Add more goods", "8302100000 · Other hinges"],
   ["Goods", "Approximate value", `USD ${num(f.total, 0)}`],
 ];
 const P10 = "PI-FWZ-26-0431";
@@ -255,7 +255,7 @@ It resells door hardware made in China from its stock in Saudi Arabia, so both s
 
 ## 10. Door hardware by sea, paid in advance
 
-- **Goods:** 9,600 door handles (830241190000) and 12,000 door hinges (830210900000). USD ${num(S10.total)}, CFR Shuwaikh Port.
+- **Goods:** 9,600 door handles (8302419000) and 12,000 door hinges (8302100000). USD ${num(S10.total)}, CFR Shuwaikh Port.
 - **Shipment:** ${num(S10.packages, 0)} cartons, ${num(S10.gross, 0)} kg.
 - **Vessel:** ${S10.vessel} ${S10.voyage}, Dammam to Shuwaikh.
 - **Container and B/L:** container ${S10.container}. B/L ${S10.bl}, to Vas & co.
@@ -269,7 +269,7 @@ It resells door hardware made in China from its stock in Saudi Arabia, so both s
 
 ## 11. Door hardware by road, open account
 
-- **Goods:** 4,800 door handles (830241190000) and 7,200 door hinges (830210900000). USD ${num(S11.total)}, DAP Nuwaiseeb border.
+- **Goods:** 4,800 door handles (8302419000) and 7,200 door hinges (8302100000). USD ${num(S11.total)}, DAP Nuwaiseeb border.
 - **Shipment:** ${num(S11.packages, 0)} cartons, ${num(S11.gross, 0)} kg.
 - **Transport:** CMR ${S11.cmr} from Najd Overland Transport, Riyadh to Nuwaiseeb. Expected 2 Nov 2026.
 - **Opening the file:** by road, post Nuwaiseeb border, made in China, shipped from Saudi Arabia, DAP, open account.

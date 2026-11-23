@@ -24,9 +24,9 @@ let n = 0;
 const pdf = (tag: string) => ({ name: `${tag}.pdf`, size: 1000, sha256: (++n).toString(16).padStart(64, "0") });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-  codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
+  codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
-const fans = { hs: "841451100001", desc: { en: "Table fans", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
+const fans = { hs: "8414510000", desc: { en: "Table fans", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
 // (`stated`: each line gives its origin, which its sender's signature certifies; else the line's origin is left out)
 const invoice = (id: string, stated: boolean, origin = "CN") =>
   FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf("inv"), "link", undefined,
@@ -123,7 +123,7 @@ describe("the origin or the carriage changed after the invoice", () => {
   });
 
   it("bulk: the weight certificate, never a packing list; the invoice's origin works as for any goods", () => {
-    const id = open({ bulk: true, codes: ["100630000000"] } as Partial<NewShipment>);
+    const id = open({ bulk: true, codes: ["1006302100"] } as Partial<NewShipment>);
     expect(item(id, "PL")).toBeUndefined();
     expect(item(id, "WEIGHT")).toBeTruthy();
     invoice(id, false);

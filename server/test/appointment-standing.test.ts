@@ -21,7 +21,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-mona" };
 const sahara = { org: "sahara", person: "p-hamad" };
-const FILE = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], payment: "open" as const, billKind: "swb" as const, share: false };
+const FILE = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], payment: "open" as const, billKind: "swb" as const, share: false };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const appointment = (id: string) => file(id).checklist.find((i) => i.type === "MANDATE")!;

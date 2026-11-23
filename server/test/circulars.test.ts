@@ -47,7 +47,7 @@ describe("reading a circular by fixed rules", () => {
 
   it("names the requirements and the open files it touches", () => {
     resetEnv(); installServerEnv(); st = seed(AT);
-    const id = open(["020714000015"], "CN");
+    const id = open(["0207141001"], "CN");
     const x = impactOf(st, "Poultry from China is barred (KGAC circular)");
     expect(x.countries).toEqual(["CN"]);
     expect(x.files).toContain(id);
@@ -68,7 +68,7 @@ describe("a ban the reviewer records from a body's circular", () => {
   });
 
   it("shows on every open file with the goods from a country it names, to its parties and to customs, and goes when the body lifts it", () => {
-    const hit = open(["020714000015"], "CN"), other = open(["020714000015"], "BR");
+    const hit = open(["0207141001"], "CN"), other = open(["0207141001"], "BR");
     ban();
     const c = runChecks(st, file(hit)).find((x) => x.key === "measures")!;
     expect(c.state).toBe("fail");
@@ -90,7 +90,7 @@ describe("a ban the reviewer records from a body's circular", () => {
   });
 
   it("carries an agency's precautionary measure, every consignment sampled, as its circular orders it (PAFN Resolution 6/2023 Art. 57–58)", () => {
-    const id = open(["040630000001"], "AE");
+    const id = open(["0406301000"], "AE");
     ban({ body: "pafn", ref: "PAFN-PM-26-044", hs: ["040630"], countries: ["AE"], action: "test", product: { en: "Processed cheese", ar: "جبن مطبوخ" }, hazard: { en: "Listeria monocytogenes", ar: "الليستيريا المستوحدة" } });
     const m = st.measures!.find((x) => x.ref === "PAFN-PM-26-044")!;
     expect(m).toMatchObject({ org: "pafn", action: "test", country: "AE", circular: {} });
@@ -142,11 +142,11 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
   it("a food authority's circulars on turmeric from India: the subheading by its own name, lead chromate as the reason (R20 on Test, D262)", () => {
     const ban = readCircular(st, "Public Authority for Food and Nutrition. Circular No. PAFN-M-2026-044, issued 6 November 2026. Following laboratory findings of lead chromate in ground turmeric, the import of turmeric (HS 0910.30) originating in India is banned with immediate effect, until further notice.");
     expect(ban).toMatchObject({ action: "ban", body: "pafn", ref: "PAFN-M-2026-044", issued: "2026-11-06", hs: ["091030"], countries: ["IN"], hazard: { en: "lead chromate", ar: "كرومات الرصاص" }, missing: [] });
-    expect(ban.product?.en).toBe("Turmeric (curcuma)");
+    expect(ban.product?.ru).toBe("Турмерик (куркума)");
     const test = readCircular(st, "Public Authority for Food and Nutrition. Circular No. PAFN-M-2026-048, issued 6 November 2026. Every consignment of turmeric (HS 0910.30) originating in India is to be sampled at the port and tested for lead chromate before release.");
     expect(test).toMatchObject({ action: "test", hazard: { en: "lead chromate" }, missing: [] });
     expect(measureText(st, { id: "m", org: "pafn", ref: test.ref!, hs: "091030", country: "IN", product: test.product!, action: "test", hazard: test.hazard!, since: AT, by: "x" }).en)
-      .toBe("Every consignment of turmeric (curcuma) from India is sampled for lead chromate");
+      .toBe("Every consignment of Турмерик (куркума) from India is sampled for lead chromate");
   });
 
   it("what it can't read it says, and a text that orders nothing proposes nothing", () => {
@@ -168,7 +168,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
   });
 
   it("a circular lifting one: Sila reads which measure it lifts, and the lift goes on record with the lifting circular, its files' importers told", () => {
-    const id = open(["020714000015"], "CN");
+    const id = open(["0207141001"], "CN");
     ban({ ref: "31/2026" });
     const c = found(["تعميم رقم 44 لسنة 2026 بتاريخ 01/05/2026 برفع الحظر المفروض بالتعميم رقم 31 لسنة 2026 على استيراد الدواجن من الصين"]);
     expect(c.proposal).toMatchObject({ action: "lift", body: "kgac", ref: "44/2026", issued: "2026-05-01", lifts: ["31/2026"], missing: [] });

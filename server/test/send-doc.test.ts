@@ -17,7 +17,7 @@ const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", perso
 let st: State, n = 0;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const open = () => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "advance", billKind: "paper", share: false, broker: "mirqab", codes: ["940330100000"] }) as string;
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "advance", billKind: "paper", share: false, broker: "mirqab", codes: ["9403301100"] }) as string;
   if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
   return id;
 };

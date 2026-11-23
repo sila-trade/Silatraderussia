@@ -25,9 +25,9 @@ describe("run K", () => {
     // (a forwarder abroad, as Shenzhen Fastlink: its waybill names its agent at the airport)
     st.orgs.wafra.country = "CN";
     const id = COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FCA Ningbo",
-      codes: ["691110009999"], share: true, broker: "mirqab", payment: "open" } as never) as string;
+      codes: ["6911100000"], share: true, broker: "mirqab", payment: "open" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
-    const lines = [{ desc: { en: "Porcelain dinnerware sets", ar: "أطقم مائدة من الخزف" }, hs: "691110009999", qty: 400, unit: "sets", unitPrice: 16, value: 6400, netKg: 760, grossKg: 860, packages: 40, origin: "CN" }];
+    const lines = [{ desc: { en: "Porcelain dinnerware sets", ar: "أطقم مائدة من الخزف" }, hs: "6911100000", qty: 400, unit: "sets", unitPrice: 16, value: 6400, netKg: 760, grossKg: 860, packages: 40, origin: "CN" }];
     const item = (t: string) => st.shipments.find((x) => x.id === id)!.checklist.find((x) => x.type === t);
     if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-K", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-K", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
@@ -44,7 +44,7 @@ describe("run K", () => {
   it("the agent of a line's own bill is still asked about the carrier", () => {
     const imp = { org: "gulf", person: "p-fatima" };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Big Port of Saint Petersburg",
-      codes: ["392410100002"], share: true, broker: "mirqab", payment: "open", billKind: "swb" } as never) as string;
+      codes: ["3924100000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" } as never) as string;
     const s = st.shipments.find((x) => x.id === id)!;
     s.agent = "pearl";
     const w = declineAskedWords(st, s, "pearl");
@@ -70,7 +70,7 @@ describe("run K2", () => {
   it("a new arrival day that has come reads arrived, never arrives", () => {
     const imp = { org: "gulf", person: "p-fatima" };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-      codes: ["732393000000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as never) as string;
+      codes: ["7323930000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as never) as string;
     const told = () => st.notices.filter((x) => x.title.en === `New dates · ${id}`).map((x) => x.body.en);
     COMMANDS.updateDates(st, imp, id, undefined, "2026-11-28T06:00:00.000Z");
     expect(told().join("\n")).toMatch(/^By .+: arrives 28 Nov(, not .+)?$/m);

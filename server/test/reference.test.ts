@@ -67,7 +67,7 @@ beforeAll(async () => {
   await execute(pool, supplier, "submitDocument", ["SF-26-0412", pl, { name: "packing.pdf", size: 60_000 }, null, null, { number: "NB-PL-26-0091", date: "2026-10-01T06:00:00.000Z", packages: 200, grossKg: 2720, netKg: 2400, lines: [{ desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 2400, grossKg: 2720, packages: 200, origin: "" }] }], "ref-pl");
   await execute(pool, supplier, "submitDocument", ["SF-26-0412", "INV", { name: "invoice.pdf", size: 120_000 }, null, null, {
     number: "NB-INV-26-0091", date: "2026-10-01T06:00:00.000Z", currency: "USD", incoterm: "CFR Shuwaikh",
-    lines: [{ desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "940542000000", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" }] }], "ref-inv");
+    lines: [{ desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "9405420039", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" }] }], "ref-inv");
   const inv = (await dbState(pool)).shipments.find((s) => s.id === "SF-26-0412")!.checklist.find((i) => i.type === "INV")!.doc!;
   await execute(pool, { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "test", ws: "trade", actor: { org: "gulf", person: "p-fatima" } }, "releaseDocuments", ["SF-26-0412", ["kgac"], [inv]], "ref-rel");
 });
@@ -171,7 +171,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
     // other than declared (the owner, 30 October); the comparison still says where the price stands
     const hs6 = line.hs.slice(0, 6);
     st.benchmarks = { ...st.benchmarks, "851762-CN": (st.benchmarks?.[`${hs6}-CN`] ?? st.benchmarks?.[`${hs6}-WLD`])! };
-    line.hs = "851762200004";
+    line.hs = "8517620003";
     expect(signalsOf(st, s).some((x) => x.key === `valuation-${line.hs}`)).toBe(false);
     expect(valueReview(st, s)!.lines.find((x) => x.line.hs === line.hs)!.bench.text.en).toMatch(/^Well below Kuwait's import price: .*No duty at stake: the goods are duty-free$/);
     // and far above it, signalled as any goods are, duty or none

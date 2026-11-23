@@ -37,7 +37,7 @@ import { PartyModal } from "./party";
 import { DocIcon, Journey, OrgLine, Parties, RouteLine, StageBadge,  useNow, useSay, useTx } from "./bits";
 import { WentAheadCard } from "./went-ahead";
 import { addDays, customsDeclined, customsQuestions, customsReview, DAY, declarationOf, docOf, hasArrived, houseBillExpected, inParts, isOpen, partDocs, partnersOf, sharedWithCustoms, shipped } from "@/lib/sila/engine";
-import { approvalsOf, lineOf, tariffLines, tariffReady } from "@/lib/sila/tariff";
+import { approvalsOf, lineOf, tariffLines, tariffReady, isTariffCode } from "@/lib/sila/tariff";
 import { dotted, GoodsPicker, useTariff } from "./tariff-codes";
 import { BankSetCard } from "./bank-set";
 import { CreditRequest } from "./credit-request";
@@ -879,7 +879,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
   const unreadMsgs = unreadFor(me.st, me.org.id, s.id);
   // invoice lines whose code is short, isn't a line of Kuwait's tariff, or is prohibited
   const invLines = docOf(me.st, s, "INV")?.lines ?? [];
-  const badLines = invLines.filter((l) => { const t = lineOf(l.hs); return l.hs.length !== 12 || (tariffReady() && !t) || (t?.prohibited.length ?? 0) > 0; }).length;
+  const badLines = invLines.filter((l) => { const t = lineOf(l.hs); return !isTariffCode(l.hs) || (tariffReady() && !t) || (t?.prohibited.length ?? 0) > 0; }).length;
   const tabs: { id: TabId; label: React.ReactNode; count?: number; tone?: "warn" | "bad" | "mark" }[] = [
     { id: "overview", label: say(FILE_UI.overview) },
     { id: "documents", label: say(FILE_UI.documents), count: open.length || undefined, tone: fails ? "bad" : mine ? "warn" : undefined },

@@ -17,7 +17,7 @@ const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, bahar = { org: "bahar", person: "p-ali" };
 const BANK = { name: "Severny Kapital Bank K.S.C.", email: "tf@qibla.example", country: "KW" };
 // milled rice from India, paid by a letter of credit: the food authority's and the agriculture authority's approvals
-const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB India", codes: ["100630000000"], payment: "lc" as const };
+const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB India", codes: ["1006302100"], payment: "lc" as const };
 let st: State;
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };

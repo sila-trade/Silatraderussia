@@ -30,8 +30,8 @@ const S33 = totals({
   carrier: AGC, vessel: "GULF CREST", voyage: "2649S", container: container("AGLU", "264902"), seal: "AG2649013", bl: "AGCL26DMM05433",
   invoiceNo: "NTS-INV-26-0233", proformaNo: "NTS-PI-26-0233", marks: "NOUR / KUWAIT / NTS-0233 / 1-900", badPrice: 12.5,
   lines: [
-    { desc: "طقم مفرش سرير قطني، مقاس مزدوج، 4 قطع", hs: "630231000000", unit: "طقم", qty: 3000, price: 64, origin: "SA", packages: 500, net: 7200, gross: 7700 },
-    { desc: "منشفة حمام قطنية، 70 × 140 سم", hs: "630260000000", unit: "قطعة", qty: 12000, price: 11.5, origin: "SA", packages: 400, net: 6000, gross: 6400 },
+    { desc: "طقم مفرش سرير قطني، مقاس مزدوج، 4 قطع", hs: "6302310001", unit: "طقم", qty: 3000, price: 64, origin: "SA", packages: 500, net: 7200, gross: 7700 },
+    { desc: "منشفة حمام قطنية، 70 × 140 سم", hs: "6302600000", unit: "قطعة", qty: 12000, price: 11.5, origin: "SA", packages: 400, net: 6000, gross: 6400 },
   ],
   coo: { number: "ECC-GCC-26-40912", chamber: "وزارة الصناعة والثروة المعدنية" },
   telex: { ref: "AGCL-TLX-26-05433" },
@@ -47,8 +47,8 @@ const S34 = totals({
   carrier: AIRLINE, awb: awb("614", 2240829), flight: "OA 356",
   invoiceNo: "NTS-INV-26-0234", proformaNo: "NTS-PI-26-0234", marks: "NOUR / KUWAIT / NTS-0234 / 1-105",
   lines: [
-    { desc: "حقيبة يد نسائية، جلد طبيعي", hs: "420221000000", unit: "قطعة", qty: 1500, price: 145, origin: "SA", packages: 75, net: 900, gross: 1050 },
-    { desc: "محفظة جيب رجالية، جلد طبيعي", hs: "420231000000", unit: "قطعة", qty: 6000, price: 22, origin: "SA", packages: 30, net: 540, gross: 620 },
+    { desc: "حقيبة يد نسائية، جلد طبيعي", hs: "4202210000", unit: "قطعة", qty: 1500, price: 145, origin: "SA", packages: 75, net: 900, gross: 1050 },
+    { desc: "محفظة جيب رجالية، جلد طبيعي", hs: "4202310000", unit: "قطعة", qty: 6000, price: 22, origin: "SA", packages: 30, net: 540, gross: 620 },
   ],
   coo: { number: "JCC-GCC-26-12044", chamber: "وزارة الصناعة والثروة المعدنية" },
   insurance: { insurer: INSURER, number: "ACI-AC-26-08812" },
@@ -69,8 +69,8 @@ const S35 = totals({
   haulier: HAULIER, truck: "شاحنة د م ر 5126، مقطورة د س ك 3318 (السعودية)", plate: "5126", cmr: "GLT-CMR-26-03402",
   invoiceNo: "NTS-INV-26-0235", proformaNo: "NTS-PI-26-0235", marks: "NOUR / KUWAIT / NTS-0235 / 1-620", badNo: "NTS-INV-26-0233",
   lines: [
-    { desc: "سجاد آلي من خيوط البولي بروبيلين، 200 × 300 سم", hs: "570339900001", unit: "قطعة", qty: 1200, price: 185, origin: "SA", packages: 400, net: 9600, gross: 10000 },
-    { desc: "سجاد صلاة، 70 × 120 سم", hs: "570339300000", unit: "قطعة", qty: 6000, price: 18, origin: "SA", packages: 220, net: 3300, gross: 3520 },
+    { desc: "سجاد آلي من خيوط البولي بروبيلين، 200 × 300 سم", hs: "5703390001", unit: "قطعة", qty: 1200, price: 185, origin: "SA", packages: 400, net: 9600, gross: 10000 },
+    { desc: "سجاد صلاة، 70 × 120 سم", hs: "5703390002", unit: "قطعة", qty: 6000, price: 18, origin: "SA", packages: 220, net: 3300, gross: 3520 },
   ],
   // what the DDP price includes after import, shown apart on the invoice: the delivery from the border to the warehouse
   afterImport: 4200,
@@ -87,8 +87,8 @@ const S36 = totals({
   carrier: NOUR_LINE, vessel: "NOUR STAR", voyage: "2650N", container: container("NOUU", "265003"), seal: "NS2650044", bl: "NSH-BL-26-0236",
   invoiceNo: "NTS-INV-26-0236", proformaNo: "NTS-PI-26-0236", plNo: "NTS-PL-26-0236", marks: "NOUR / KUWAIT / NTS-0236 / 1-500",
   lines: [
-    { desc: "مكواة بخار كهربائية، 2200 واط، طراز JH-IR22", hs: "851640000000", unit: "قطعة", qty: 3000, price: 48, origin: "SA", packages: 300, net: 4200, gross: 4800, model: "JH-IR22" },
-    { desc: "محمصة خبز كهربائية، شريحتان، 800 واط، طراز JH-TS10", hs: "851672000000", unit: "قطعة", qty: 2000, price: 39, origin: "SA", packages: 200, net: 2400, gross: 2800, model: "JH-TS10" },
+    { desc: "مكواة بخار كهربائية، 2200 واط، طراز JH-IR22", hs: "8516400000", unit: "قطعة", qty: 3000, price: 48, origin: "SA", packages: 300, net: 4200, gross: 4800, model: "JH-IR22" },
+    { desc: "محمصة خبز كهربائية، شريحتان، 800 واط، طراز JH-TS10", hs: "8516720000", unit: "قطعة", qty: 2000, price: 39, origin: "SA", packages: 200, net: 2400, gross: 2800, model: "JH-TS10" },
   ],
   coo: { number: "JCC-GCC-26-12071", chamber: "وزارة الصناعة والثروة المعدنية" },
   gmark: { number: "GCTS-TR-26-341876", gcts: "GCTS-341876", body: "مختبرات الخليج للمطابقة، جهة مقبولة لدى هيئة التقييس الخليجية", date: "2026-11-03", until: "2029-11-02",
@@ -108,8 +108,8 @@ const S37 = totals({
   haulier: HAULIER,
   invoiceNo: "NTS-INV-26-0237", proformaNo: "NTS-PI-26-0237", marks: "NOUR / KUWAIT / NTS-0237",
   lines: [
-    { desc: "ألواح جبس عادية، 12.5 مم، 120 × 240 سم", hs: "680911000000", unit: "م²", qty: 4000, price: 7.8, origin: "SA", packages: 20, net: 36000, gross: 36400 },
-    { desc: "بلاطات جبس مزخرفة للأسقف المعلّقة، 60 × 60 سم", hs: "680990100000", unit: "م²", qty: 1200, price: 10.5, origin: "SA", packages: 6, net: 9600, gross: 9720 },
+    { desc: "ألواح جبس عادية، 12.5 مم، 120 × 240 سم", hs: "6809110000", unit: "م²", qty: 4000, price: 7.8, origin: "SA", packages: 20, net: 36000, gross: 36400 },
+    { desc: "بلاطات جبس مزخرفة للأسقف المعلّقة، 60 × 60 سم", hs: "6809900000", unit: "م²", qty: 1200, price: 10.5, origin: "SA", packages: 6, net: 9600, gross: 9720 },
   ],
   coo: { chamber: "وزارة الصناعة والثروة المعدنية" },
   trucks: [
@@ -131,8 +131,8 @@ const S38 = totals({
   carrier: AIRLINE_CN, awb: awb("622", 5531208), flight: "PX 7718",
   invoiceNo: "NTS-INV-26-0238", proformaNo: "NTS-PI-26-0238", marks: "NOUR / KUWAIT / NTS-0238 / 1-140",
   lines: [
-    { desc: "موجّه شبكة لاسلكي Wi-Fi 6، طراز LX-AX3000", hs: "851762200004", unit: "قطعة", qty: 2000, price: 38.5, origin: "CN", packages: 100, net: 1300, gross: 1560, model: "LX-AX3000" },
-    { desc: "نقطة وصول لاسلكية شبكية، طراز LX-MESH2", hs: "851762200005", unit: "قطعة", qty: 1600, price: 27, origin: "CN", packages: 40, net: 560, gross: 680, model: "LX-MESH2" },
+    { desc: "موجّه شبكة لاسلكي Wi-Fi 6، طراز LX-AX3000", hs: "8517620003", unit: "قطعة", qty: 2000, price: 38.5, origin: "CN", packages: 100, net: 1300, gross: 1560, model: "LX-AX3000" },
+    { desc: "نقطة وصول لاسلكية شبكية، طراز LX-MESH2", hs: "8517620009", unit: "قطعة", qty: 1600, price: 27, origin: "CN", packages: 40, net: 560, gross: 680, model: "LX-MESH2" },
   ],
   type: { number: "CITRA-TA-26-04417", date: "2026-10-22", until: "2029-10-21", models: ["LX-AX3000", "LX-MESH2"] },
   moi: { number: "MOI-ENG-26-2291", date: "2026-11-03" },
@@ -150,8 +150,8 @@ const S39 = totals({
   charter: { date: "2026-10-25", owners: OWNERS.ar },
   invoiceNo: "NTS-INV-26-0239", proformaNo: "NTS-PI-26-0239", marks: "حزم بلا علامات، بطاقة المصنع على كل حزمة",
   lines: [
-    { desc: "حديد تسليح مشكّل، قطر 12 مم، طول 12 م، درجة B500B", hs: "721420400000", unit: "طن", qty: 1600, price: 2450, origin: "SA", packages: 800, net: 1600000, gross: 1600000 },
-    { desc: "حديد تسليح مشكّل، قطر 16 مم، طول 12 م، درجة B500B", hs: "721420400000", unit: "طن", qty: 1400, price: 2420, origin: "SA", packages: 700, net: 1400000, gross: 1400000 },
+    { desc: "حديد تسليح مشكّل، قطر 12 مم، طول 12 م، درجة B500B", hs: "7214200000", unit: "طن", qty: 1600, price: 2450, origin: "SA", packages: 800, net: 1600000, gross: 1600000 },
+    { desc: "حديد تسليح مشكّل، قطر 16 مم، طول 12 م، درجة B500B", hs: "7214200000", unit: "طن", qty: 1400, price: 2420, origin: "SA", packages: 700, net: 1400000, gross: 1400000 },
   ],
   coo: { number: "ECC-GCC-26-41022", chamber: "وزارة الصناعة والثروة المعدنية" },
   weight: { number: "SGS-DW-26-77104", body: "SGS، الجبيل", date: "2026-11-05" },
@@ -169,8 +169,8 @@ const S40 = totals({
   invoiceNo: "NTS-INV-26-0240", proformaNo: "NTS-PI-26-0240", plNo: "NTS-PL-26-0240", marks: "NOUR / KUWAIT / NTS-0240 / 1-880",
   badBuyer: { ar: "مؤسسة نور للتجارة العامة", name: "Nour General Trading Est.", addr: ["حولي، شارع تونس", "الكويت"] },
   lines: [
-    { desc: "طقم قدور طبخ من الصلب المقاوم للصدأ، 10 قطع", hs: "732393000000", unit: "طقم", qty: 2400, price: 26.5, origin: "CN", packages: 600, net: 14400, gross: 15600 },
-    { desc: "صينية تقديم من الصلب المقاوم للصدأ، 45 سم", hs: "732393000000", unit: "قطعة", qty: 6000, price: 3.4, origin: "CN", packages: 280, net: 5400, gross: 5900 },
+    { desc: "طقم قدور طبخ من الصلب المقاوم للصدأ، 10 قطع", hs: "7323930000", unit: "طقم", qty: 2400, price: 26.5, origin: "CN", packages: 600, net: 14400, gross: 15600 },
+    { desc: "صينية تقديم من الصلب المقاوم للصدأ، 45 سم", hs: "7323930000", unit: "قطعة", qty: 6000, price: 3.4, origin: "CN", packages: 280, net: 5400, gross: 5900 },
   ],
   credit: { number: "STB-ILC-26-1140", days: 21, latest: "2026-11-25", expiry: "2026-12-20" },
   // the goods enter the GCC at Dammam in transit, the duty suspended there: Kuwait collects it on arrival
@@ -187,8 +187,8 @@ const S41 = totals({
   carrier: NOUR_LINE, vessel: "NOUR SPIRIT", voyage: "2650E", containers: [container("NOUU", "265011"), container("NOUU", "265029")], seal: "NS2650301", ebl: "NSH-EBL-26-0241",
   invoiceNo: "NTS-INV-26-0241", proformaNo: "NTS-PI-26-0241", plNo: "NTS-PL-26-0241", marks: "NOUR / KUWAIT / NTS-0241 / 1-1200",
   lines: [
-    { desc: "أكياس تسوّق من البولي إيثيلين، مطبوعة", hs: "392321900000", unit: "كغ", qty: 18000, price: 7.2, origin: "SA", packages: 720, net: 18000, gross: 18900 },
-    { desc: "أفلام تغليف من البولي إيثيلين، 23 ميكرون", hs: "392010000000", unit: "كغ", qty: 12000, price: 6.4, origin: "SA", packages: 480, net: 12000, gross: 12700 },
+    { desc: "أكياس تسوّق من البولي إيثيلين، مطبوعة", hs: "3923210000", unit: "كغ", qty: 18000, price: 7.2, origin: "SA", packages: 720, net: 18000, gross: 18900 },
+    { desc: "أفلام تغليف من البولي إيثيلين، 23 ميكرون", hs: "3920102300", unit: "كغ", qty: 12000, price: 6.4, origin: "SA", packages: 480, net: 12000, gross: 12700 },
   ],
   coo: { number: "ECC-GCC-26-41108", chamber: "وزارة الصناعة والثروة المعدنية", general: "ECC-COO-26-88213", generalBy: "غرفة الشرقية" },
   collection: { ref: "STB-OC-26-0741" },
@@ -203,8 +203,8 @@ const S42 = totals({
   producer: { ar: "مصنع الرياض للأبواب الحديدية", name: "Riyadh Steel Doors Factory", addr: ["المدينة الصناعية الثالثة، الرياض", "المملكة العربية السعودية"] },
   carrier: AGC, proformaNo: "NTS-PI-26-0242",
   lines: [
-    { desc: "باب حديد مفرد مع الإطار، 90 × 210 سم", hs: "730830100000", unit: "قطعة", qty: 1600, price: 520, origin: "SA", packages: 1600, net: 72000, gross: 76800 },
-    { desc: "باب حديد مزدوج مع الإطار، 160 × 210 سم", hs: "730830100000", unit: "قطعة", qty: 600, price: 940, origin: "SA", packages: 600, net: 45000, gross: 47400 },
+    { desc: "باب حديد مفرد مع الإطار، 90 × 210 سم", hs: "7308300000", unit: "قطعة", qty: 1600, price: 520, origin: "SA", packages: 1600, net: 72000, gross: 76800 },
+    { desc: "باب حديد مزدوج مع الإطار، 160 × 210 سم", hs: "7308300000", unit: "قطعة", qty: 600, price: 940, origin: "SA", packages: 600, net: 45000, gross: 47400 },
   ],
   credit: { number: "STB-ILC-26-1142", days: 21, latest: "2026-12-10", expiry: "2027-01-05" },
   parts: [

@@ -90,7 +90,7 @@ describe("review after batch AC, run C", () => {
   });
 
   it("packing list lines under one code count against their own invoice line, not the first (#216)", () => {
-    const line = (desc: string, qty: number, unitPrice: number) => ({ hs: "830242000000", desc: { en: desc, ar: desc }, qty, unit: "PCE", unitPrice, value: qty * unitPrice, origin: "CN" }) as unknown as Line;
+    const line = (desc: string, qty: number, unitPrice: number) => ({ hs: "8302420000", desc: { en: desc, ar: desc }, qty, unit: "PCE", unitPrice, value: qty * unitPrice, origin: "CN" }) as unknown as Line;
     const inv = { lines: [line("Steel shelf brackets, adjustable, zinc plated", 2400, 2.1), line("Steel cabinet hinges and drawer runners", 1800, 2.52)] } as unknown as Doc;
     // named by its description
     const pl = { lines: [line("Steel cabinet hinges and drawer runners", 900, 0), line("Steel shelf brackets, adjustable, zinc plated", 1200, 0)] } as unknown as Doc;

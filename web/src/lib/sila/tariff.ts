@@ -1,4 +1,4 @@
-import { type Bi, lowerFirst, arN, noStop, listIn, ruOf } from "../i18n";
+import { type Bi, lowerFirst, arN, noStop, listIn, ruOf, lowerFirstRu, ruN } from "../i18n";
 import { HOME } from "./home";
 import { GAFTA, GCC } from "./catalog";
 import { CORE } from "./tariff-core";
@@ -94,7 +94,7 @@ const subs = new Set<() => void>();
 /** Load the tariff once (browser only). Resolves when it is ready. */
 export function loadTariff(): Promise<void> {
   if (full || typeof (globalThis as { window?: unknown }).window === "undefined") return Promise.resolve();
-  loading ??= fetch("/data/kw-tariff.json")
+  loading ??= fetch(`/data/${HOME.tariff.file}`)
     .then((r) => r.json() as Promise<TariffData>)
     .then((d) => {
       full = indexed(d);
@@ -115,19 +115,28 @@ export const tariffReady = () => !!full;
 export const subscribeTariff = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const tariffVersion = () => version;
 
+/** A name as the tariff gives it: in its one language (ТН ВЭД ЕАЭС is in Russian) the same words in each slot, else [en, ar]. */
+const said = (d: TariffData, x: [string, string] | string[]): Bi => (d.source.lang === "ru" ? { en: x[0], ar: x[0], ru: x[0] } : { en: x[0], ar: x[1] });
 const lineAt = ({ d }: Source, i: number): KwLine => {
   const [code, en, ar, rate, unit, agencies, prohibited, note, decree] = d.lines[i];
   const h = d.headings[code.slice(0, 4)] ?? ["", ""];
   const u = d.units[unit] ?? ["", ""];
   const full = d.names?.[code];
-  return { code, desc: { en, ar }, heading: { en: h[0], ar: h[1] }, sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, unit: { en: u[0], ar: u[1] }, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
-    ...(full ? { full: { en: full[0], ar: full[1] } } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}) };
+  // (a unit of the ЕТТ: [the key the quantity rules read, its Russian name])
+  const unitSaid: Bi = d.source.lang === "ru" ? { en: u[0], ar: u[0], ru: u[1] || u[0] } : { en: u[0], ar: u[1] };
+  return { code, desc: said(d, [en, ar]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
+    ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}) };
 };
+
+/** How many digits a full code of the home tariff has (ТН ВЭД ЕАЭС: 10). */
+export const TARIFF_DIGITS = HOME.tariff.digits;
+/** A full code of the home tariff: all its digits, nothing else (a line of it or not is lineOf's to say). */
+export const isTariffCode = (hs?: string): hs is string => !!hs && hs.length === TARIFF_DIGITS && /^\d+$/.test(hs);
 
 const digits = (hs: string) => hs.replace(/\D/g, "");
 
-/** A code written the way the tariff prints it: 0804.10.29.00.00. */
-export const dotted = (hs: string) => hs.replace(/\D/g, "").replace(/^(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?$/, (_, ...g) => g.slice(0, 5).filter(Boolean).join("."));
+/** A code written the way the tariff prints it: ТН ВЭД ЕАЭС groups its digits 4, 2, 3 and 1 ("0804 10 000 0"). */
+export const dotted = (hs: string) => hs.replace(/\D/g, "").replace(/^(\d{4})(\d{2})?(\d{3})?(\d)?$/, (_, ...g) => g.slice(0, 4).filter(Boolean).join(" "));
 
 /** The exact 12-digit line, if the code is in Kuwait's tariff (or, before it loads, in the core). */
 export function lineOf(hs: string): KwLine | undefined {
@@ -182,6 +191,8 @@ export function codeName(prefix: string): Bi | null | undefined {
   if (!first) return null;
   const h = full.d.headings[p.slice(0, 4)] ?? ["", ""];
   const sub = p.length === 6 ? full.d.subheadings[p] : undefined;
+  // (ТН ВЭД ЕАЭС: its own Russian words, opening on a capital)
+  if (full.d.source.lang === "ru") return ruBi(ruCap(ruBalanced(ruCut(ruClause(sub ?? h[0]), false))));
   return sub ? { en: sub, ar: h[1] } : { en: h[0], ar: h[1] };
 }
 
@@ -190,18 +201,18 @@ export function codeName(prefix: string): Bi | null | undefined {
  * unambiguous (basmati is milled rice, 1006.30; a smartphone is 8517.13).
  */
 // pots and pans: of stainless steel and aluminium first (7323.93, 7615.10), then the other irons and steels
-const COOKWARE = ["732393", "761510900006", "732391", "732392", "732394", "732399", "761510909999"];
+const COOKWARE = ["732393", "7615103000", "732391", "732392", "732394", "732399", "7615108009"];
 // an electric kettle is among the other electro-thermic appliances (8516.79); a stove-top one, a household article
-const KETTLE = ["851679909999", "732393", "761510909999"];
+const KETTLE = ["8516797000", "732393", "7615108009"];
 // (terry towels, the common kind of bath and hand towel, are 6302.60; Kuwait's "ordinary towels and bath towels", 6302.91.20,
 // are the cotton ones of other weaves)
-const TOWELS = ["630260", "630291200000", "63029"];
+const TOWELS = ["630260", "6302910000", "63029"];
 // filing cabinets standing on the floor are office furniture (9403.10 of metal, 9403.30 of wood: the HS notes to 83.04 leave
 // them to 94.03); 8304.00 holds the desk-top ones
-const FILING = ["940310900000", "940310300000", "940330900000", "940330300000", "830400100000"];
+const FILING = ["9403109809", "9403105801", "9403309900", "9403301900", "8304000000"];
 // shelving standing on its own is furniture (9403.20 of metal); large shelving built into shops, workshops and stores is a
 // structure (7308.90.20, the HS notes to 73.08)
-const SHELVING = ["940320909999", "940320900001", "940320900002", "940320500002", "730890200003", "730890200002", "730890200001"];
+const SHELVING = ["9403208009", "9403202009", "9403208001", "9403202001", "7308909801", "7308905900", "7308905100"];
 const FOOTWEAR = ["6402", "6403", "6404"];
 // refined sunflower, soya, palm and corn oil, then the crude
 const COOKING_OIL = ["151219", "150790", "151190", "151529", "1512", "1507", "1511", "1515"];
@@ -269,21 +280,21 @@ const TRADE_PHRASES: Record<string, string[]> = {
   // everyday goods (TRADE_NAMES); a phrase matches at a word's start, its plural too ("frying pans")
   "frying pan": COOKWARE, "cooking pot": COOKWARE, "cooking pan": COOKWARE, "pots and pans": COOKWARE, "non stick": COOKWARE,
   // a stove-top pressure cooker is a household article; an electric one, a cooker of 8516.60
-  "pressure cooker": ["732393", "761510909999", "851660"],
+  "pressure cooker": ["732393", "7615108009", "851660"],
   // an air fryer cooks by hot air, as an oven (8516.60); Kuwait's tariff also has "other fryers" under 8516.79
-  "air fryer": ["851660", "851679900002"], "electric kettle": ["851679909999"],
+  "air fryer": ["851660", "8516792000"], "electric kettle": ["8516797000"],
   "coffee maker": ["851671"], "coffee machine": ["851671"], "espresso machine": ["851671"],
   "electric iron": ["851640"], "steam iron": ["851640"], "clothes iron": ["851640"], "hair straightener": ["851632"],
   "smart tv": ["852872"], "led tv": ["852872"], "computer monitor": ["852852"],
   // a Wi-Fi router or access point is network apparatus of 8517.62 (manual run 4, M37): not the Wi-Fi watches or remotes
-  "wifi router": ["851762200004"], "wireless router": ["851762200004"], "wifi access point": ["851762200005"], "wireless access point": ["851762200005"],
+  "wifi router": ["8517620003"], "wireless router": ["8517620003"], "wifi access point": ["8517620009"], "wireless access point": ["8517620009"],
   // a whole chicken is the bird not cut in pieces (0207.11 fresh or chilled, 0207.12 frozen)
   "whole chicken": ["020711", "020712"], "whole chickens": ["020711", "020712"], "frozen whole chicken": ["020712"], "whole frozen chicken": ["020712"],
   "bed sheet": ["6302"], "bed linen": ["6302"], "duvet cover": ["6302"],
   // copy paper: uncoated, 40 to 150 g/m², in sheets of A4 and smaller (4802.56), and Kuwait's own line for paper for
-  // copying machines (4810.19.00.00.02); "copy" alone reaches neither (manual run E6, F1)
-  "copy paper": ["480256", "481019000002"], "photocopy paper": ["480256", "481019000002"], "photocopier paper": ["480256", "481019000002"],
-  "printer paper": ["480256"], "a4 paper": ["480256", "481019000002"],
+  // copying machines (4810 19 000 1); "copy" alone reaches neither (manual run E6, F1)
+  "copy paper": ["480256", "4810190001"], "photocopy paper": ["480256", "4810190001"], "photocopier paper": ["480256", "4810190001"],
+  "printer paper": ["480256"], "a4 paper": ["480256", "4810190001"],
   "light bulb": ["853952", "8539"], "led bulb": ["853952"], "led lamp": ["853952"], "led light": ["853952", "9405"],
   // a panel light is a ceiling (or wall) lighting fitting: for LED light sources only, 9405.11; other LED fittings 9405.42
   // ("LED panel light" found indicator panels and photovoltaic cells, run 1 of the manual runs, 15 November)
@@ -291,7 +302,7 @@ const TRADE_PHRASES: Record<string, string[]> = {
   "ceiling fan": ["841451"], "table fan": ["841451"], "stand fan": ["841451"], "wall fan": ["841451"], "electric fan": ["841451"],
   "water heater": ["851610"], "baby stroller": ["871500"],
   // wet wipes: with soap or a disinfectant (3401.11), with a cosmetic (3307.90)
-  "wet wipe": ["340111700000", "330790200002"], "baby wipe": ["340111700000", "330790200002"],
+  "wet wipe": ["3401110001", "3307900001"], "baby wipe": ["3401110001", "3307900001"],
   "facial tissue": ["481820"], "paper towel": ["481820"], "kitchen roll": ["481820"],
   "toilet paper": ["481810"], "toilet roll": ["481810"], "toilet tissue": ["481810"],
   "washing powder": ["340250"], "laundry detergent": ["340250"], "dishwashing liquid": ["340250"], "dish soap": ["340250"],
@@ -345,7 +356,7 @@ const AR_PHRASES: Record<string, string[]> = {
   "مناشف حمام": TOWELS, "منشفة حمام": TOWELS, "خزانة ملفات": FILING, "خزائن ملفات": FILING, "دولاب ملفات": FILING,
   "رفوف معدنية": SHELVING, "أرفف معدنية": SHELVING, "رفوف حديد": SHELVING, "رفوف تخزين": SHELVING, "أرفف تخزين": SHELVING,
   "قدر طبخ": COOKWARE, "قدور طبخ": COOKWARE, "أواني طبخ": COOKWARE, "أواني الطبخ": COOKWARE, "أدوات مطبخ": [...COOKWARE, "392410", "8215"], "أدوات المطبخ": [...COOKWARE, "392410", "8215"],
-  "قدر ضغط": ["732393", "761510909999", "851660"], "قلاية هوائية": ["851660", "851679900002"], "غلاية كهربائية": ["851679909999"],
+  "قدر ضغط": ["732393", "7615108009", "851660"], "قلاية هوائية": ["851660", "8516792000"], "غلاية كهربائية": ["8516797000"],
   "ماكينة قهوة": ["851671"], "مكينة قهوة": ["851671"], "صانعة قهوة": ["851671"], "مكواة بخار": ["851640"],
   "هاتف نقال": ["851713"], "هاتف محمول": ["851713"], "هواتف نقالة": ["851713"], "هواتف محمولة": ["851713"], "هاتف ذكي": ["851713"], "هواتف ذكية": ["851713"],
   "حاسوب محمول": ["847130"], "كمبيوتر محمول": ["847130"], "شاشة كمبيوتر": ["852852"], "شاشة تلفزيون": ["852872"],
@@ -358,7 +369,7 @@ const AR_PHRASES: Record<string, string[]> = {
   "ألعاب أطفال": ["9503"], "ألعاب الأطفال": ["9503"], "عربة أطفال": ["871500"], "عربات أطفال": ["871500"], "دراجة نارية": ["8711"], "دراجات نارية": ["8711"],
   "سخان ماء": ["851610"], "سخانات مياه": ["851610"], "سخان مياه": ["851610"], "مروحة سقف": ["841451"], "مراوح سقف": ["841451"],
   "معجون أسنان": ["330610"], "معجون الأسنان": ["330610"], "فرشاة أسنان": ["960321"], "فرش أسنان": ["960321"],
-  "أحذية رياضية": ["640411", "640219"], "حذاء رياضي": ["640411", "640219"], "فوط صحية": ["961900"], "مناديل مبللة": ["340111700000", "330790200002"],
+  "أحذية رياضية": ["640411", "640219"], "حذاء رياضي": ["640411", "640219"], "فوط صحية": ["961900"], "مناديل مبللة": ["3401110001", "3307900001"],
   "ورق تواليت": ["481810"], "ورق حمام": ["481810"], "ورق مطبخ": ["481820"], "مسحوق غسيل": ["340250"], "سائل جلي": ["340250"], "سائل غسيل": ["340250"],
   "أحمر شفاه": ["330410"], "حقائب سفر": ["420211", "420212"], "شنط سفر": ["420211", "420212"], "ساعات يد": ["9102"], "نظارات شمسية": ["900410"],
   "حديد تسليح": ["721420"], "أنابيب بلاستيك": ["39172", "39173", "3917"], "مواسير بلاستيك": ["39172", "39173", "3917"],
@@ -384,10 +395,39 @@ function arKey(w: string): string {
 }
 const tokens = (s: string) => s.toLowerCase().replace(/\bwi[\s-]?fi\b/g, "wifi").split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1).map((w) => (/[\u0600-\u06FF]/.test(w) ? arKey(w) : w));
 const isArabic = (w: string) => /[\u0600-\u06FF]/.test(w);
+/**
+ * Names Russian importers type that the tariff words differently ("смартфон" is 8517 13; "кроссовки", sports footwear),
+ * each the heading or subheading ТН ВЭД ЕАЭС gives the goods; only names whose line is unambiguous.
+ */
+const RU_TRADE_NAMES: Record<string, string[]> = {
+  смартфон: ["851713"], смартфоны: ["851713"], телефон: ["851713", "851711", "851714", "851718"], айфон: ["851713"],
+  ноутбук: ["847130"], ноутбуки: ["847130"], планшет: ["847130"], компьютер: ["8471"], шины: ["4011"], шина: ["4011"], покрышки: ["4011"],
+  холодильник: ["8418"], холодильники: ["8418"], морозильник: ["8418"], кондиционер: ["8415"], кондиционеры: ["8415"],
+  рис: ["1006"], басмати: ["100630"], курица: CHICKEN, курицы: CHICKEN, бройлер: CHICKEN, бройлеры: CHICKEN, телевизор: ["852872"], телевизоры: ["852872"],
+  обувь: FOOTWEAR, кроссовки: ["640411", "640219"], сандалии: ["640220", "640299", "640399", "640419", "6405"], тапочки: ["640419", "640299", "640220", "6405"],
+  плитка: ["6907"], кафель: ["6907"], керамогранит: ["690721"], мебель: ["9403", "9401"], стул: ["9401"], стулья: ["9401"], кресло: ["9401"], диван: ["940161", "940171"],
+  лампа: ["9405", "8539"], лампы: ["9405", "8539"], светильник: ["9405"], светильники: ["9405"], люстра: ["9405"], люстры: ["9405"],
+  игрушки: ["9503"], игрушка: ["9503"], велосипед: ["8712"], велосипеды: ["8712"], коляска: ["871500"], коляски: ["871500"],
+  мыло: ["3401"], помада: ["330410"], футболка: ["6109"], футболки: ["6109"], джинсы: ["620342", "620462"], сумка: ["4202"], сумки: ["4202"],
+  часы: ["9101", "9102"], сахар: ["1701"], сок: ["2009"], соки: ["2009"], цемент: ["2523"], краска: ["3208", "3209"], краски: ["3208", "3209"], арматура: ["721420"],
+  чайник: KETTLE, чайники: KETTLE, кастрюля: COOKWARE, кастрюли: COOKWARE, сковорода: COOKWARE, посуда: TABLEWARE, блендер: ["850940"], блендеры: ["850940"],
+  полотенце: TOWELS, полотенца: TOWELS, подушка: ["940490"], подушки: ["940490"], матрас: ["94042"], матрасы: ["94042"], зеркало: ["70099"], зеркала: ["70099"],
+  аккумулятор: ["8507"], аккумуляторы: ["8507"], батарейка: ["8506"], батарейки: ["8506"], кабель: ["8544"], кабели: ["8544"],
+  вейп: ["240412", "854340"], вейпы: ["240412", "854340"], лекарства: ["3004"], таблетки: ["3004"], антибиотики: ["300420", "300320"],
+  свинина: ["0203", "020630", "020641", "020649", "02101"], бекон: ["021012"], перец: ["0904"], паприка: ["09042"], молоко: ["0401", "0402"],
+  солнечные: ["854143"], мдф: ["44111"], стеллажи: SHELVING, стеллаж: SHELVING,
+};
+const RU_TRADE_PHRASES: Record<string, string[]> = {
+  "солнцезащитные очки": ["900410"], "солнечные панели": ["854143"], "солнечная панель": ["854143"], "керамическая плитка": ["6907"],
+  "напольная плитка": ["6907"], "настенная плитка": ["6907"], "красный перец": ["09042"], "острый перец": ["09042"], "растительное масло": COOKING_OIL,
+};
+/** A Russian word without its ending, so its forms meet ("смартфон", "смартфоны", "смартфонов"); short words stay as written. */
+const RU_ENDINGS = ["иями", "ями", "ами", "ого", "его", "ому", "ему", "ыми", "ими", "ов", "ев", "ей", "ам", "ям", "ах", "ях", "ой", "ый", "ий", "ая", "яя", "ое", "ее", "ые", "ие", "ом", "ем", "ую", "юю", "ых", "их", "ы", "и", "а", "я", "о", "е", "у", "ю", "ь"];
+const ruStem = (w: string) => { if (w.length <= 4 || !/[а-яё]/.test(w)) return w; const e = RU_ENDINGS.find((x) => w.endsWith(x) && w.length - x.length >= 4); return e ? w.slice(0, -e.length) : w; };
 /** The trade names in both languages, each Arabic one as the search compares it (two Arabic names may fold to one). */
-const NAMES: Record<string, string[]> = { ...TRADE_NAMES };
+const NAMES: Record<string, string[]> = { ...TRADE_NAMES, ...RU_TRADE_NAMES };
 for (const [n, codes] of Object.entries(AR_NAMES)) { const k = tokens(n)[0]; NAMES[k] = [...new Set([...(NAMES[k] ?? []), ...codes])]; }
-const PHRASES: Record<string, string[]> = { ...TRADE_PHRASES };
+const PHRASES: Record<string, string[]> = { ...TRADE_PHRASES, ...RU_TRADE_PHRASES };
 for (const [n, codes] of Object.entries(AR_PHRASES)) { const k = tokens(n).join(" "); PHRASES[k] = [...new Set([...(PHRASES[k] ?? []), ...codes])]; }
 /** Within one edit of each other (two for long words): a typing slip, not a different word. */
 function near(a: string, b: string): boolean {
@@ -449,13 +489,15 @@ export function searchTariff(q: string, limit = 8): KwLine[] {
     const exact = new Set<string>(), prefix = new Set<string>(), fuzzy = new Set<string>();
     // a word the tariff has, or has in its plural, is meant as written; only one it hasn't is taken for a slip
     // ("basmatti"): "router", which the tariff has as "routers", is not "outer" mistyped (manual run 4, M37)
-    const real = h.words.includes(w) || h.words.includes(`${w}s`) || h.words.includes(`${w}es`) || (w.endsWith("y") && h.words.includes(`${w.slice(0, -1)}ies`));
+    // (a Russian word, by its stem: "смартфон" is the tariff's "смартфоны")
+    const stem = ruStem(w), russian = /[а-яё]/.test(w);
+    const real = h.words.includes(w) || h.words.includes(`${w}s`) || h.words.includes(`${w}es`) || (w.endsWith("y") && h.words.includes(`${w.slice(0, -1)}ies`)) || (russian && h.words.some((t) => ruStem(t) === stem));
     // (an Arabic word of four letters or fewer is one letter from many others: "مقلاة" is "مقواة", reinforced, and found
     // fire hoses; it is taken only as written)
     const slip = !isArabic(w) || w.length >= 5;
     for (const t of h.words) {
       // the word as written, or its plural ("fungicide", "fungicides")
-      if (t === w || t === `${w}s` || t === `${w}es` || (w.endsWith("y") && t === `${w.slice(0, -1)}ies`)) exact.add(t);
+      if (t === w || t === `${w}s` || t === `${w}es` || (w.endsWith("y") && t === `${w.slice(0, -1)}ies`) || (russian && ruStem(t) === stem)) exact.add(t);
       // a longer word it starts ("fert" for "fertilisers") counts for little beside the word itself: "live" is not "liver"
       else if (w.length >= 3 && t.startsWith(w)) prefix.add(t);
       else if (!real && slip && near(w, t)) fuzzy.add(t);
@@ -601,7 +643,51 @@ export function officialAr(l: KwLine): string {
   return head && own ? `${head} - ${own}` : head || own;
 }
 
+/**
+ * A line of ТН ВЭД ЕАЭС by its name: the tariff's own words (the Commission's, never reworded), its line's where they
+ * name the goods ("смартфоны", "финики"), else the nearest level above that does: "прочие" is its level's goods, and a
+ * line whose words only qualify them ("с рабочим объемом цилиндров…", "массой более 10 кг") reads under that level.
+ * A heading's name is its first clause; a name is cut at a word past 70 characters unless whole.
+ */
+// (Cyrillic words end at a space or a stop: JavaScript's \b knows only Latin letters)
+const RU_END = "(?=[\\s,:;.()]|$)";
+const RU_VAGUE = new RegExp(`^(прочи[еийх]|прочая|прочее|прочего|кроме|частей|части)${RU_END}`, "i");
+const RU_QUALIFIER = new RegExp(`^(с|со|из|в|во|для|без|не|на|по|при|массой|весом|стоимостью|мощностью|объемом|шириной|толщиной|длиной|диаметром|высотой|содержащи[еймх]|более|менее|бывши[ей]|новы[ей]|предназначенны[ей]|используемы[ей]|сорта|свежие|охлажденные|замороженные|сушеные)${RU_END}`, "i");
+/** one word that only qualifies the goods above it: an adjective ("короткозерный", "женская") */
+// (or a list of them, "настольные, настенные, напольные…", "расфасованные в формы…"; or a size, "24 см или более")
+const RU_ADJECTIVE = /^([а-яё-]+(ый|ий|ой|ая|яя|ое|ее|ые|ие)(,|\s+или\s|\s+в\s|\s+для\s|$)|\d)/i;
+const ruWords = (x: string) => x.split(/\s+/).filter((w) => /[а-яёa-z]{3,}/i.test(w)).length;
+const ruClause = (x: string) => x.split(/;\s/)[0].replace(/[:;.,]\s*$/, "").trim();
+const ruCut = (x: string, whole: boolean) => {
+  if (whole || x.length <= 70) return x;
+  const cut = x.slice(0, 70).replace(/[\s,]+\S*$/, "");
+  // never a bracket left open where the cut fell inside it
+  const open = (cut.match(/\(/g) ?? []).length > (cut.match(/\)/g) ?? []).length ? cut.slice(0, cut.lastIndexOf("(")).replace(/[\s,]+$/, "") : cut;
+  return `${open || cut}…`;
+};
+/** Never a bracket left open: a clause cut at a semicolon inside one ends before it. */
+const ruBalanced = (x: string) => {
+  let depth = 0, at = -1;
+  for (let i = 0; i < x.length; i++) { if (x[i] === "(") { if (depth === 0) at = i; depth++; } else if (x[i] === ")" && depth) depth--; }
+  return depth && at > 0 ? `${x.slice(0, at).replace(/[\s,:]+$/, "")}${x.endsWith("…") ? "…" : ""}` : x;
+};
+const ruCap = (x: string) => (x ? x[0].toUpperCase() + x.slice(1) : x);
+function ruLineName(l: KwLine, whole = false): string {
+  const own = ruClause(l.desc.ru ?? l.desc.en);
+  // (a Latin name alone, "Mytilus spp", is the species of the goods above it)
+  const vague = (x: string) => RU_VAGUE.test(x) || RU_QUALIFIER.test(x) || ruWords(x) < 1 || RU_ADJECTIVE.test(x.trim()) || !/[а-яё]/i.test(x);
+  if (!vague(own)) return ruCap(ruBalanced(ruCut(own, whole)));
+  // the levels above, nearest first (the file's whole name: heading – level – … – the line)
+  const chain = (l.full?.ru ?? "").split(" – ").slice(0, -1).map(ruClause).filter(Boolean);
+  const levels = chain.length ? chain.reverse() : [ruClause(l.heading.ru ?? l.heading.en)];
+  const named = levels.find((x) => !vague(x)) ?? levels[levels.length - 1] ?? own;
+  const name = RU_VAGUE.test(own) || !own ? named : `${named}: ${own}`;
+  return ruCap(ruBalanced(ruCut(name, whole)));
+}
+const ruBi = (x: string): Bi => ({ en: x, ar: x, ru: x });
+
 export function lineName(l: KwLine, underHeading = false, uncut = false): Bi {
+  if (l.desc.ru !== undefined) return ruBi(ruLineName(l, uncut));
   const vague = vagueWords;
   const letters = (x: string) => x.toLowerCase().replace(/[^a-z]/g, "").replace(/s/g, ""); // "carcases" and "carcasses" alike
   // (`uncut`: no level cut short, for the goods' whole name, goodsName)
@@ -655,6 +741,17 @@ export function lineName(l: KwLine, underHeading = false, uncut = false): Bi {
  * silico-manganese steel), each takes its subheading's words: "Rods of high-speed steel".
  */
 export function namesOf(ls: KwLine[], underHeading = false): Bi[] {
+  // ТН ВЭД ЕАЭС: two lines that read the same each take the nearest level above that tells them apart, else their code
+  if (ls.length && ls.every((l) => l.desc.ru !== undefined)) {
+    const ns = ls.map((l) => ruLineName(l));
+    return ns.map((n, i) => {
+      const twins = ns.map((m, j) => (m === n ? j : -1)).filter((j) => j >= 0);
+      if (twins.length < 2) return ruBi(n);
+      const levels = (l: KwLine) => (l.full?.ru ?? "").split(" – ").slice(0, -1).map(ruClause).filter(Boolean).reverse();
+      const mine = levels(ls[i]).find((lv) => !n.includes(lv) && twins.some((j) => j !== i && !levels(ls[j]).includes(lv)));
+      return ruBi(mine ? `${n} (${lowerFirstRu(ruCut(mine, false))})` : `${n} (${dotted(ls[i].code)})`);
+    });
+  }
   // (a level's first clause, without the exclusions that only point at other lines: "Salmonidae, excluding edible fish
   // offal of subheadings 0302.91 to 0302.99", "Fish, frozen, excluding fish fillets…")
   const first = (x?: string) => {
@@ -718,6 +815,11 @@ export const LONE_QUALIFIER = new RegExp(`^(${QUALIFIERS})\\.?$`);
  * their halogenated" of "… and their halogenated, sulphonated, nitrated or nitrosated derivatives". */
 export const QUALIFIER_TAIL = new RegExp(` and (their|its) (${QUALIFIERS})$`, "i");
 function nameOf(kw: KwLine[], whole = false): Bi {
+  // ТН ВЭД ЕАЭС: one line by its name, two together, more by the first and how many others
+  if (kw.length && kw.every((l) => l.desc.ru !== undefined)) {
+    const ns = [...new Set(kw.map((l) => ruLineName(l, whole)))];
+    return ruBi(ns.length === 1 ? ns[0] : ns.length === 2 ? `${ns[0]} и ${lowerFirstRu(ns[1])}` : `${ns[0]} и еще ${ns.length - 1} ${ruN(ns.length - 1, ["позиция", "позиции", "позиций"])}`);
+  }
   // a name's first clause ("Long life milk", not its containers and fat content), without a botanical name in
   // brackets or a qualifier that only narrows it; a long clause to its first comma
   // (the Arabic as the English: a clause that excludes or qualifies goes, "(including …)" stays; a list whose first
@@ -983,13 +1085,11 @@ export const currencies = () => { const all = Object.keys(table()); return [...n
  * `exempt`: a plant's input under PAI's industrial exemption for the shipment (GCC Unified Industrial Regulation Art. 17(1)).
  */
 /**
- * Lines whose tariff rate customs has postponed, with the instruction that did: Customs Instruction 101/2022 put off the
- * GCC tariff's 100% on nicotine cartridges and liquids "until further notice", and no later instruction has ended it.
- * Estimated at the general 5%, as a specific duty is, until customs' own tariff gives the rate it charges.
+ * Lines whose tariff rate customs has postponed, with the instrument that did. None under the ЕТТ ЕАЭС: a rate the
+ * Commission suspends or lowers for a time is in the ЕТТ's own notes, which the tariff file applies to the day it was
+ * built (scripts/tariff/ru, notes_ett.py).
  */
-export const POSTPONED: Record<string, string> = {
-  "240412110000": "kgac-instr-101-2022", "240412120000": "kgac-instr-101-2022", "240412210000": "kgac-instr-101-2022", "240412220000": "kgac-instr-101-2022",
-};
+export const POSTPONED: Record<string, string> = {};
 export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false, who?: Who) {
   const t = lineOf(l.hs);
   const gcc = GCC.includes(l.origin), arab = GAFTA.includes(l.origin), free = gcc || arab;

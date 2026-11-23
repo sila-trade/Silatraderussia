@@ -20,13 +20,13 @@ import { rulesCoo } from "./coo";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
-const SALMON = { mode: "sea" as const, country: "ES", from: "SA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", codes: ["030311000000"], payment: "open" as const, billKind: "swb" as const };
+const SALMON = { mode: "sea" as const, country: "ES", from: "SA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", codes: ["0303110000"], payment: "open" as const, billKind: "swb" as const };
 let st: State;
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const seat = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org)!.id });
-const line = { desc: { en: "Sockeye salmon (red salmon), frozen", ar: "سلمون أحمر مجمد" }, hs: "030311000000", qty: 2000, unit: "kg", unitPrice: 10, value: 20000, origin: "ES", packages: 200, netKg: 2000, grossKg: 2160 };
+const line = { desc: { en: "Sockeye salmon (red salmon), frozen", ar: "سلمون أحمر مجمد" }, hs: "0303110000", qty: 2000, unit: "kg", unitPrice: 10, value: 20000, origin: "ES", packages: 200, netKg: 2000, grossKg: 2160 };
 const askCoo = (id: string) => rulesCoo(st, id);
 const send = (id: string, type: string, entered: Record<string, unknown>) => {
   const it = file(id).checklist.find((i) => i.type === type)!;

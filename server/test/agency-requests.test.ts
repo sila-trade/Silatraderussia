@@ -17,7 +17,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, supplier = { org: "ningbo", person: "p-chen" };
-const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["100630000000"], payment: "open" as const, billKind: "paper" as const };
+const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["1006302100"], payment: "open" as const, billKind: "paper" as const };
 let st: State;
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
@@ -129,7 +129,7 @@ describe("documents an agency asks for again", () => {
 describe("what the law asks a document to state", () => {
   it("food on the file: each food line of the packing list needs its batch and expiry, the health certificate its reference", () => {
     const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: true, broker: "mirqab" }) as string);
-    const lines = [{ desc: { en: "Rice", ar: "أرز" }, hs: "100630000000", qty: 1, unit: "kg", unitPrice: 1, value: 1, netKg: 1, grossKg: 1, packages: 1, origin: "IN" }];
+    const lines = [{ desc: { en: "Rice", ar: "أرز" }, hs: "1006302100", qty: 1, unit: "kg", unitPrice: 1, value: 1, netKg: 1, grossKg: 1, packages: 1, origin: "IN" }];
     const pl = lawRequires(st, file(id), "PL", { lines });
     expect(pl.map((f) => f.key)).toEqual(["lines.0.batch", "lines.0.expires"]);
     expect(pl[0].why.en).toMatch(/Resolution 6\/2023 .* Art\. 15/);
@@ -138,25 +138,25 @@ describe("what the law asks a document to state", () => {
     // beyond the file's goods goes by its own code: one that isn't food asks nothing
     expect(lawRequires(st, file(id), "INV", { lines })).toEqual([]);
     expect(lawRequires(st, file(id), "PL", { lines: [{ ...lines[0], hs: "" }] }).map((f) => f.key)).toEqual(["lines.0.batch", "lines.0.expires"]);
-    expect(lawRequires(st, file(id), "PL", { lines: [lines[0], { ...lines[0], hs: "940542000000" }] }).map((f) => f.key)).toEqual(["lines.0.batch", "lines.0.expires"]);
+    expect(lawRequires(st, file(id), "PL", { lines: [lines[0], { ...lines[0], hs: "9405420039" }] }).map((f) => f.key)).toEqual(["lines.0.batch", "lines.0.expires"]);
   });
 
   it("medical, health or cosmetic goods: the invoice gives each line's batch and dates, and their maker, before it is signed (MOH Resolution 340/2025 Art. 3; manual run 5, M62)", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, codes: ["330410000000"], share: true, broker: "mirqab" }) as string);
-    const lines = [{ desc: { en: "Lipstick", ar: "أحمر شفاه" }, hs: "330410000000", qty: 1, unit: "pcs", unitPrice: 1, value: 1, netKg: 1, grossKg: 1, packages: 1, origin: "FR" }];
+    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, codes: ["3304100000"], share: true, broker: "mirqab" }) as string);
+    const lines = [{ desc: { en: "Lipstick", ar: "أحمر شفاه" }, hs: "3304100000", qty: 1, unit: "pcs", unitPrice: 1, value: 1, netKg: 1, grossKg: 1, packages: 1, origin: "FR" }];
     const inv = lawRequires(st, file(id), "INV", { lines });
     expect(inv.map((f) => f.key)).toEqual(["lines.0.batch", "lines.0.produced", "lines.0.expires", "producerName"]);
     expect(inv.at(-1)!.why.en).toMatch(/names their maker \(Resolution 340\/2025, Art\. 3\)/);
   });
 
   it("goods that aren't food: nothing of the food rules", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, codes: ["940542000000"], share: true, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, codes: ["9405420039"], share: true, broker: "mirqab" }) as string);
     expect(lawRequires(st, file(id), "PL", { lines: [] })).toEqual([]);
   });
 });
 
 describe("a document good to add, not required", () => {
-  const LAMPS = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["940542000000"], share: true, broker: "mirqab", payment: "open" as const, billKind: "paper" as const };
+  const LAMPS = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["9405420039"], share: true, broker: "mirqab", payment: "open" as const, billKind: "paper" as const };
 
   it("the inspection report stays off the file unless the importer asks for it", () => {
     const id = take(COMMANDS.createShipment(st, imp, LAMPS) as string);

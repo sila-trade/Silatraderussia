@@ -129,7 +129,7 @@ describe("payment and title, every combination", () => {
     const short = pay === "lc" && form === "land", refuse = pay === "lc" && !short;
     // a waybill under a collection names the bank as consignee, so the bank is named first; a bill to order, after
     const bankFirst = (pay === "dp" || pay === "da") && ["swb", "air", "land"].includes(form);
-    id = COMMANDS.createShipment(st, actor("gulf"), { share: true, broker: "mirqab", exporter: "ningbo", currency: "USD", codes: ["940542000000"], autoRelease: true, etd: iso(AT + 10 * DAY), eta: iso(ETA), ...d } as NewShipment) as string;
+    id = COMMANDS.createShipment(st, actor("gulf"), { share: true, broker: "mirqab", exporter: "ningbo", currency: "USD", codes: ["9405420039"], autoRelease: true, etd: iso(AT + 10 * DAY), eta: iso(ETA), ...d } as NewShipment) as string;
     COMMANDS.appointBroker(st, actor("gulf"), "mirqab", true, id);
     COMMANDS.acceptShipment(st, actor("mirqab"), id);
     check("opened");

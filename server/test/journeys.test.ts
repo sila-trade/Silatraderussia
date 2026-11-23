@@ -82,12 +82,12 @@ const PAYS: Record<Pay, Partial<NewShipment>> = { lc: { payment: "lc" }, dp: { p
 // a waybill bought FOB (the buyer's forwarder; food), routers by air (conformity and telecoms), biscuits by road from
 // Saudi Arabia (GCC origin; food)
 const FORMS: Record<Form, Partial<NewShipment> & { label: string }> = {
-  paper: { label: "sea, bill of lading, CIF, lamps from China", mode: "sea", billKind: "paper", post: "spb", country: "CN", incoterm: "CIF Shuwaikh", exporter: "ningbo", codes: ["940542000000"] },
-  swb: { label: "sea, sea waybill, FOB (buyer's forwarder named at opening), rice from China", mode: "sea", billKind: "swb", post: "spb", country: "CN", incoterm: "FOB Ningbo", exporter: "ningbo", forwarder: "wafra", codes: ["100630000000"] },
-  ebl: { label: "sea, eBL, CIF (the supplier names the line, which issues it in Sila), lamps from China", mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "CIF Shuwaikh", exporter: "ningbo", codes: ["940542000000"] },
-  eblfob: { label: "sea, eBL, FOB (the buyer's forwarder issues its house eBL in Sila), rice from China", mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "FOB Ningbo", exporter: "ningbo", forwarder: "wafra", codes: ["100630000000"] },
-  air: { label: "air, air waybill, CIP, routers from China", mode: "air", post: "airport", country: "CN", incoterm: "CIP Kuwait", exporter: "ningbo", codes: ["851762100000"] },
-  land: { label: "road, consignment note, DAP, biscuits from Saudi Arabia", mode: "land", post: "pogranichny", country: "SA", incoterm: "DAP Nuwaiseeb", exporter: "najd", codes: ["190531000000"] },
+  paper: { label: "sea, bill of lading, CIF, lamps from China", mode: "sea", billKind: "paper", post: "spb", country: "CN", incoterm: "CIF Shuwaikh", exporter: "ningbo", codes: ["9405420039"] },
+  swb: { label: "sea, sea waybill, FOB (buyer's forwarder named at opening), rice from China", mode: "sea", billKind: "swb", post: "spb", country: "CN", incoterm: "FOB Ningbo", exporter: "ningbo", forwarder: "wafra", codes: ["1006302100"] },
+  ebl: { label: "sea, eBL, CIF (the supplier names the line, which issues it in Sila), lamps from China", mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "CIF Shuwaikh", exporter: "ningbo", codes: ["9405420039"] },
+  eblfob: { label: "sea, eBL, FOB (the buyer's forwarder issues its house eBL in Sila), rice from China", mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "FOB Ningbo", exporter: "ningbo", forwarder: "wafra", codes: ["1006302100"] },
+  air: { label: "air, air waybill, CIP, routers from China", mode: "air", post: "airport", country: "CN", incoterm: "CIP Kuwait", exporter: "ningbo", codes: ["8517620002"] },
+  land: { label: "road, consignment note, DAP, biscuits from Saudi Arabia", mode: "land", post: "pogranichny", country: "SA", incoterm: "DAP Nuwaiseeb", exporter: "najd", codes: ["1905311100"] },
 };
 // Beside the walks picked above, generated ones (journeys-pairs-<k>.test.ts run them): every choice a file is opened
 // with (docs/build/SCENARIOS.md), and every pair of their values met by some walk (workflow/combos.ts)
@@ -102,17 +102,17 @@ const SELLERS: Record<string, { exporter: string; country: string; from: string;
 };
 // lamps (KUCAS), rice (PAFN), tomatoes (PAFN and PAAF's plant quarantine), lipstick (MOH Resolution 340/2025), routers
 // (KUCAS and CITRA), beef (PAFN, halal), biscuits (PAFN); every other requirement in the registry comes with REGULATED
-const GOODS: Record<string, string[]> = { lamps: ["940542000000"], rice: ["100630000000"], tomatoes: ["070200000000"], lipstick: ["330410000000"],
-  routers: ["851762100000"], beef: ["020130000000"], biscuits: ["190531000000"],
+const GOODS: Record<string, string[]> = { lamps: ["9405420039"], rice: ["1006302100"], tomatoes: ["0702000001"], lipstick: ["3304100000"],
+  routers: ["8517620002"], beef: ["0201300004"], biscuits: ["1905311100"],
   // a conformity product, chilled meat and a cosmetic on one file: PAI, PAFN and the Ministry of Health each decide
-  mixed: ["940542000000", "020130000000", "330410000000"] };
+  mixed: ["9405420039", "0201300004", "3304100000"] };
 /** each goods line as the broker corrects its classification, within its heading: the tomatoes are in pieces, preserved
  * (no plant quarantine then), the lamps are glass parts of lamps (no conformity scheme), the beef frozen, the lipstick an
  * eye make-up */
-const RECLASS: Record<string, string> = { "070200000000": "200210000000", "940542000000": "940591000000", "020130000000": "020230900000", "330410000000": "330420000000" };
+const RECLASS: Record<string, string> = { "0702000001": "2002101000", "9405420039": "9405911000", "0201300004": "0202309008", "3304100000": "3304200000" };
 /** each goods line as its supplier's invoice may classify it, under the same goods' name: another subheading of the same
  * heading (the code-differs turn; manual run E1, D803: the matt tiles moved from 6907.21 to 6907.22) */
-const SIBLING: Record<string, string> = { "940542000000": "940541000000", "100630000000": "100640000000", "020130000000": "020120000000", "190531000000": "190532000000", "851762100000": "851769100000" };
+const SIBLING: Record<string, string> = { "9405420039": "9405410011", "1006302100": "1006400000", "0201300004": "0201209008", "1905311100": "1905320500", "8517620002": "8517691000" };
 /** the turn's accounts: the one the proforma names, and the one the importer's transfer went to instead */
 // (a Chinese account in its plain form, China using no IBAN; the other one an IBAN whose check digits hold, as a sender
 // can only type one: entry-rules.ts validIban)
@@ -522,22 +522,22 @@ const DEALS = running !== "deals" ? []
 // an arrival before or after 1 January 2027 (the Ministry of Health's nicotine rules apply from then); and files that
 // mix regimes. Goods Kuwait prohibits never open a file; goods of a barred origin open one that can't be declared.
 const REGULATED: Record<string, string[]> = {
-  orangutans: ["010611100001"], "pesticide (Rotterdam)": ["380859000000"], methanol: ["290511000000"], "ivory handles": ["821191200000"], bees: ["010641000000"],
-  tobacco: ["240110100000"], "radioactive compounds": ["284443110000"], fireworks: ["360410100000"], HBFC: ["382712000000"], "radio transmitters": ["851771000001"],
-  "vehicle parts": ["870892100001"], drones: ["880623200000"], antiques: ["970610000000"], locusts: ["010649000001"], trout: ["030211000000"], "animal guts": ["050400110000"],
-  "ground pepper": ["090422000000"], "frankincense seeds": ["120799300000"], turkey: ["160231000000"], caviar: ["160431000000"], oranges: ["200830200000"],
-  "pet food": ["230910000000"], sulphur: ["250300000001"], peat: ["270300100001"], "cinema film": ["370610100000"], "printed cards": ["490110100000"], pearls: ["710110000000"],
-  coins: ["711810000000"], fans: ["841451100001"], printers: ["844331000000"], buses: ["870210000000"], "armoured vehicles": ["871000000001"], "clinical waste": ["382530000000"],
+  orangutans: ["0106110010"], "pesticide (Rotterdam)": ["3808590009"], methanol: ["2905110000"], "ivory handles": ["8211910001"], bees: ["0106410001"],
+  tobacco: ["2401103500"], "radioactive compounds": ["2844430000"], fireworks: ["3604100000"], HBFC: ["3827120000"], "radio transmitters": ["8517711100"],
+  "vehicle parts": ["8708922001"], drones: ["8806230001"], antiques: ["9706100000"], locusts: ["0106490001"], trout: ["0302111000"], "animal guts": ["0504000000"],
+  "ground pepper": ["0904220000"], "frankincense seeds": ["1207992000"], turkey: ["1602311100"], caviar: ["1604310000"], oranges: ["2008301100"],
+  "pet food": ["2309101100"], sulphur: ["2503001000"], peat: ["2703000000"], "cinema film": ["3706102000"], "printed cards": ["4901100000"], pearls: ["7101100000"],
+  coins: ["7118100000"], fans: ["8414510000"], printers: ["8443312000"], buses: ["8702101110"], "armoured vehicles": ["8710000000"], "clinical waste": ["3825300000"],
   // several regimes on one file: a conformity product, chilled meat and a cosmetic; a food, a chemical and a vehicle; a
   // plant, an animal product and telecoms equipment
-  "lamps, beef and lipstick": ["940542000000", "020130000000", "330410000000"], "biscuits, methanol and buses": ["190531000000", "290511000000", "870210000000"],
-  "tomatoes, guts and routers": ["070200000000", "050400110000", "851762100000"],
+  "lamps, beef and lipstick": ["9405420039", "0201300004", "3304100000"], "biscuits, methanol and buses": ["1905311100", "2905110000", "8702101110"],
+  "tomatoes, guts and routers": ["0702000001", "0504000000", "8517620002"],
   // each desk's own goods, walked with every desk on Sila: the Ministry of Health's release to the warehouse and its
   // permission to circulate, EPA's release on the licence, PAAF's veterinary quarantine
-  medicines: ["300410000001"], "caustic soda": ["281511000000"], "live sheep": ["010410900001"],
+  medicines: ["3004100001"], "caustic soda": ["2815110000"], "live sheep": ["0104103000"],
 };
 /** Goods the tariff marks prohibited: live swine, and asbestos (Kuwait's ban on its import) */
-const PROHIBITED: Record<string, string> = { "live swine": "010310000000", asbestos: "252410000000" };
+const PROHIBITED: Record<string, string> = { "live swine": "0103100000", asbestos: "2524100000" };
 const REG_DIMS = { goods: Object.keys(REGULATED), carriage: Object.keys(CARRIAGE), seller: Object.keys(SELLERS), pay: Object.keys(PAYS), agencies: ["seed", "all"], arrival: ["2026", "2027"] };
 // (a credit is issued for a shipment in this walk's months: a 2027 arrival is walked on the other payments)
 const regValid = (c: Combo) => VALID.slice(0, 4).every(([ks, f]) => ks.some((k) => c[k] === undefined) || f({ ...c, post: c.post ?? regPost(c) }))
@@ -1840,7 +1840,7 @@ function entered(type: string, part?: number): Entered {
   // (flawed: the first line's amount isn't its quantity times its price, its code is no line of Kuwait's tariff (a code
   // with the same six digits would take the file's own), and the invoice states another Incoterms rule than the file's)
   if (type === "INV" && flaw) {
-    const bad = planted(stated.map((l, i) => (i ? l : { ...l, value: l.value + 50, hs: "999999999999" })));
+    const bad = planted(stated.map((l, i) => (i ? l : { ...l, value: l.value + 50, hs: "9999999999" })));
     return { ...base, currency: euros ? "EUR" : "USD", incoterm: s.incoterm.replace(/^[A-Z]{3}/, s.incoterm.startsWith("FOB") ? "CFR" : "FOB"), lines: bad, total: bad.reduce((x, l) => x + l.value, 0),
       ...(buyerName ? { buyerName } : {}) };
   }
@@ -2266,7 +2266,7 @@ function moveOnce(): boolean {
   // the goods corrected once the supplier's proforma lists them (another line), before its invoice (with nothing sold, no
   // proforma comes first: before the invoice)
   if (pace === "corrects-goods" && !turned && (!before || s.payment === "ncv") && !s.checklist.some((i) => i.type === "INV" && !!i.doc)) {
-    const extra = s.lines.some((l) => l.hs === "020130000000") ? "940542000000" : "020130000000";
+    const extra = s.lines.some((l) => l.hs === "0201300004") ? "9405420039" : "0201300004";
     taking(imp, "adds a line to the goods", () => COMMANDS.correctDetails(st, actor(imp), id, { codes: [...s.lines.map((l) => l.hs!), extra] })); return true;
   }
   // the transport document covers two invoices: the importer adds the second, with its packing list, once the supplier is
@@ -3267,7 +3267,7 @@ function wcoProblems(s: ReturnType<typeof file>): string[] {
   if (!items.length || d.GoodsItemQuantity !== items.length) out.push(`${d.GoodsItemQuantity} goods items declared, ${items.length} given`);
   for (const [i, x] of items.entries()) {
     const hs = x.Commodity.Classification[0]?.ID ?? "";
-    if (!/^\d{12}$/.test(hs) || !lineOf(hs)) out.push(`item ${i + 1}: ${hs || "no code"} isn't a line of Kuwait's tariff`);
+    if (!/^\d{10}$/.test(hs) || !lineOf(hs)) out.push(`item ${i + 1}: ${hs || "no code"} isn't a line of Kuwait's tariff`);
     if (!/^[A-Z]{2}$/.test(x.Origin.CountryCode ?? "")) out.push(`item ${i + 1}: no country of origin`);
     if (!(x.StatisticalValueAmount.value > 0) || !/^[A-Z]{3}$/.test(x.StatisticalValueAmount.currencyID ?? "")) out.push(`item ${i + 1}: no value in a currency`);
   }
@@ -3527,7 +3527,7 @@ on("picked")("every configuration, walked by whoever Sila tells to act", () => {
   // live sheep from outside the GCC: the exporting country's veterinary certificate after PAAF's import permit
   pick("open, paper, live sheep", () => {
     const { label: _l, ...d } = FORMS.paper;
-    walk("open-paper-live-sheep", { ...PAYS.open, ...d, exporter: "jebel", country: "EG", from: "AE", codes: ["010410900001"] }, "as-told", { ...SETUP, agencies: "all" });
+    walk("open-paper-live-sheep", { ...PAYS.open, ...d, exporter: "jebel", country: "EG", from: "AE", codes: ["0104103000"] }, "as-told", { ...SETUP, agencies: "all" });
   });
 
   // (after every walk above: run alone, with a name filter, it has nothing to go on)
@@ -3613,10 +3613,10 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
     }
   });
   (SHARE === 1 ? it : it.skip)("goods of an origin the law bars open no file; stated so on the supplier's invoice, the file stops there and the importer cancels it", () => {
-    expect(() => COMMANDS.createShipment(st, actor("gulf"), { currency: "USD", share: true, mode: "sea", billKind: "paper", post: "spb", country: "IL", from: "CN", exporter: "ningbo", incoterm: "CIF Shuwaikh", codes: ["940542000000"], broker: "mirqab" } as NewShipment))
+    expect(() => COMMANDS.createShipment(st, actor("gulf"), { currency: "USD", share: true, mode: "sea", billKind: "paper", post: "spb", country: "IL", from: "CN", exporter: "ningbo", incoterm: "CIF Shuwaikh", codes: ["9405420039"], broker: "mirqab" } as NewShipment))
       .toThrow(expect.objectContaining({ code: "prohibited" }));
     lineOrigin = "IL";
-    walk("reg-barred-origin-on-invoice", { ...PAYS.open, mode: "sea", billKind: "paper", post: "spb", exporter: "ningbo", country: "CN", incoterm: "CIF Shuwaikh", codes: ["940542000000"] }, "as-told", SETUP);
+    walk("reg-barred-origin-on-invoice", { ...PAYS.open, mode: "sea", billKind: "paper", post: "spb", exporter: "ningbo", country: "CN", incoterm: "CIF Shuwaikh", codes: ["9405420039"] }, "as-told", SETUP);
     expect(file().cancelled?.reason.en).toBe("Goods of a barred origin");
   });
   const label = (c: Combo) => [c.goods, c.pay, c.carriage, `from ${c.seller}`, c.agencies === "all" ? "every agency" : "", c.arrival === "2027" ? "arrives 2027" : ""].filter(Boolean).join(", ");

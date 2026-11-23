@@ -200,7 +200,7 @@ describe("a notice said as messages", () => {
   it("keeps its message and values, and reads from them for its reader: a word the catalogue corrects reads corrected on notices already sent", () => {
     const imp = { org: "gulf", person: "p-fatima" };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-      codes: ["732393000000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as never) as string;
+      codes: ["7323930000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as never) as string;
     COMMANDS.updateDates(st, imp, id, undefined, "2026-11-28T06:00:00.000Z");
     const n = st.notices.find((x) => x.title.en === `New dates · ${id}`)!;
     expect(n.say?.title?.id).toBe("dates.new.title");

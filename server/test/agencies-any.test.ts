@@ -55,7 +55,7 @@ describe("an agency on Sila", () => {
     expect(uses).toContain("DO");
     expect(uses).toContain("HEALTH");
     expect(uses).not.toContain("KTIR");
-    const id = sentIn(["100630000000"]);
+    const id = sentIn(["1006302100"]);
     // the law asks the food's packing list for batch and expiry, with or without the authority on Sila
     expect(lawRequires(st, file(id), "PL", { lines: file(id).lines }).map((x) => x.key)).toContain("lines.0.batch");
   });
@@ -74,7 +74,7 @@ describe("an agency on Sila", () => {
     const head = COMMANDS.addPersonAt(st, sila, paaf, { name: "Head of quarantine", email: "head@paaf.example" }) as string;
     const officer = { org: paaf, person: head };
     // live plants: the file reaches PAAF once they ship; inspected at the point of entry, sampled where it finds cause
-    const id = sentIn(["060290009999"]);
+    const id = sentIn(["0602909900"]);
     expect(file(id).customs.agencies).toContain(paaf);
     expect(suggestPath(st, file(id), o)).toMatchObject({ path: "inspection", alt: "sample", set: false });
     expect(() => COMMANDS.planAgency(st, officer, id, "documents")).toThrow(expect.objectContaining({ code: "no_plan" }));
@@ -89,7 +89,7 @@ describe("an agency on Sila", () => {
 
 describe("a body the tariff names that isn't on Sila", () => {
   it("is named to the importer as deciding on the declaration in its own system", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...BASE, codes: ["300490919999"] }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...BASE, codes: ["3004900008"] }) as string);
     const named = deciders(st, file(id));
     expect(named.map((d) => d.id)).toContain("moh");
     expect(agencyDecides(st, file(id)).en).toMatch(/Ministry of Health .*decides on the declaration in its own system/);
@@ -98,7 +98,7 @@ describe("a body the tariff names that isn't on Sila", () => {
 
 describe("a valuation query", () => {
   it("reaches the body that asked: the remittance the importer sends customs, and no one else", () => {
-    const id = sentIn(["100630000000"]);
+    const id = sentIn(["1006302100"]);
     const officer = { org: "kgac", person: Object.values(st.people).find((p) => p.org === "kgac")!.id };
     COMMANDS.askDocuments(st, officer, id, [{ type: "REMIT", text: { en: "Proof of the price paid, please.", ar: "إثبات الثمن المدفوع من فضلكم." } }]);
     const it = file(id).checklist.find((i) => i.type === "REMIT" && i.question)!;

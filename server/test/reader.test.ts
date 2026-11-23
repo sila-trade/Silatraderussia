@@ -87,9 +87,9 @@ describe("the reader in Sila", () => {
   beforeAll(async () => { await admin.login("mariam@sila.kw"); });
 
   it("reads each document stated from a file in the background, and is measured against it", async () => {
-    answer = () => ({ number: v("NB-PL-0001"), date: v("2026-10-01"), packages: v(120), grossKg: v(2460), netKg: v(2200, 0.6), lines: [{ desc: v("LED lamps"), hs: v("940542000000"), packages: v(120), grossKg: v(2460), netKg: v(2200, 0.6) }] });
+    answer = () => ({ number: v("NB-PL-0001"), date: v("2026-10-01"), packages: v(120), grossKg: v(2460), netKg: v(2200, 0.6), lines: [{ desc: v("LED lamps"), hs: v("9405420039"), packages: v(120), grossKg: v(2460), netKg: v(2200, 0.6) }] });
     const f = await sup.upload(pdf("pl"));
-    expect((await sup.signed("addDocument", ["SF-26-0412", "PL", { name: "pl.pdf", size: f.size, sha256: f.sha256 }, { number: "NB-PL-0001", date: "2026-10-01T06:00:00.000Z", packages: 120, grossKg: 2460, netKg: 2210, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "940542000000", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 2210, grossKg: 2460, packages: 120, origin: "" }] }])).json().changed).toBe(true);
+    expect((await sup.signed("addDocument", ["SF-26-0412", "PL", { name: "pl.pdf", size: f.size, sha256: f.sha256 }, { number: "NB-PL-0001", date: "2026-10-01T06:00:00.000Z", packages: 120, grossKg: 2460, netKg: 2210, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "9405420039", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 2210, grossKg: 2460, packages: 120, origin: "" }] }])).json().changed).toBe(true);
     expect(await drainReads(pool, reader, quiet)).toBe(1);
     // the model got the file itself and the type's tool, and nothing else
     expect(asked).toHaveLength(1);
@@ -109,29 +109,29 @@ describe("the reader in Sila", () => {
     const f0 = await sup.upload(pdf("pl-0"));
     expect((await sup.call("POST", "/api/reader/read", { sha256: f0.sha256, type: "PL" })).json()).toEqual({ mode: "shadow" });
     // a second document read right: 2 documents, 13 of 14 fields
-    answer = () => ({ number: v("NB-PL-0002"), date: v("2026-10-01"), packages: v(80), grossKg: v(1500), netKg: v(1400), lines: [{ desc: v("LED lamps"), hs: v("940542000000"), packages: v(80), grossKg: v(1500), netKg: v(1400) }] });
+    answer = () => ({ number: v("NB-PL-0002"), date: v("2026-10-01"), packages: v(80), grossKg: v(1500), netKg: v(1400), lines: [{ desc: v("LED lamps"), hs: v("9405420039"), packages: v(80), grossKg: v(1500), netKg: v(1400) }] });
     const f = await sup.upload(pdf("pl-2"));
-    await sup.signed("addDocument", ["SF-26-0412", "PL", { name: "pl2.pdf", size: f.size, sha256: f.sha256 }, { number: "NB-PL-0002", date: "2026-10-01T06:00:00.000Z", packages: 80, grossKg: 1500, netKg: 1400, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "940542000000", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 1400, grossKg: 1500, packages: 80, origin: "" }] }]);
+    await sup.signed("addDocument", ["SF-26-0412", "PL", { name: "pl2.pdf", size: f.size, sha256: f.sha256 }, { number: "NB-PL-0002", date: "2026-10-01T06:00:00.000Z", packages: 80, grossKg: 1500, netKg: 1400, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "9405420039", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 1400, grossKg: 1500, packages: 80, origin: "" }] }]);
     await drainReads(pool, reader, quiet);
     const pl = (await admin.call("GET", "/api/reader/stats")).json().types.find((t: { type: string }) => t.type === "PL");
     expect(pl).toMatchObject({ mode: "shadow", documents: 2, agreed: 13, total: 14, cleared: true });
     // a third, read right, keeps it there
-    answer = () => ({ number: v("NB-PL-0003"), date: v("2026-10-01"), packages: v(60), grossKg: v(900), netKg: v(850), lines: [{ desc: v("LED lamps"), hs: v("940542000000"), packages: v(60), grossKg: v(900), netKg: v(850) }] });
+    answer = () => ({ number: v("NB-PL-0003"), date: v("2026-10-01"), packages: v(60), grossKg: v(900), netKg: v(850), lines: [{ desc: v("LED lamps"), hs: v("9405420039"), packages: v(60), grossKg: v(900), netKg: v(850) }] });
     const f3 = await sup.upload(pdf("pl-3"));
-    await sup.signed("addDocument", ["SF-26-0412", "PL", { name: "pl3.pdf", size: f3.size, sha256: f3.sha256 }, { number: "NB-PL-0003", date: "2026-10-01T06:00:00.000Z", packages: 60, grossKg: 900, netKg: 850, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "940542000000", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 850, grossKg: 900, packages: 60, origin: "" }] }]);
+    await sup.signed("addDocument", ["SF-26-0412", "PL", { name: "pl3.pdf", size: f3.size, sha256: f3.sha256 }, { number: "NB-PL-0003", date: "2026-10-01T06:00:00.000Z", packages: 60, grossKg: 900, netKg: 850, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "9405420039", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 850, grossKg: 900, packages: 60, origin: "" }] }]);
     await drainReads(pool, reader, quiet);
     expect((await stats(pool, reader)).types.find((t) => t.type === "PL")).toMatchObject({ documents: 3, agreed: 20, total: 21, cleared: true });
     // on again: no accuracy bar to clear first
     expect((await turn("prefill")).statusCode).toBe(200);
 
     // (a packing list's totals are its lines': the value read with low confidence is a line's, D880)
-    answer = () => ({ number: v("NB-PL-0004"), date: v("2026-10-01"), lines: [{ desc: v("LED lamps"), hs: v("940542000000"), packages: v(42, 0.62), grossKg: v(700) }] });
+    answer = () => ({ number: v("NB-PL-0004"), date: v("2026-10-01"), lines: [{ desc: v("LED lamps"), hs: v("9405420039"), packages: v(42, 0.62), grossKg: v(700) }] });
     const f4 = await sup.upload(pdf("pl-4"));
     const read = (await sup.call("POST", "/api/reader/read", { sha256: f4.sha256, type: "PL" })).json();
     expect(read).toMatchObject({ mode: "prefill", entered: { number: "NB-PL-0004", lines: [{ packages: 42, grossKg: 700 }] }, doubt: ["lines.0.packages"] });
     // read once: stating the document later compares the same reading, without asking the model again
     const before = asked.length;
-    await sup.signed("addDocument", ["SF-26-0412", "PL", { name: "pl4.pdf", size: f4.size, sha256: f4.sha256 }, { number: "NB-PL-0004", date: "2026-10-01T06:00:00.000Z", packages: 42, grossKg: 700, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "940542000000", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 700, packages: 42, origin: "" }] }]);
+    await sup.signed("addDocument", ["SF-26-0412", "PL", { name: "pl4.pdf", size: f4.size, sha256: f4.sha256 }, { number: "NB-PL-0004", date: "2026-10-01T06:00:00.000Z", packages: 42, grossKg: 700, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "9405420039", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 700, packages: 42, origin: "" }] }]);
     await drainReads(pool, reader, quiet);
     expect(asked.length).toBe(before);
     expect((await pool.query("select outcome from readings where sha256 = $1", [f4.sha256])).rows[0].outcome).toMatchObject({ "lines.0.packages": "agreed", "lines.0.grossKg": "agreed" });

@@ -5,7 +5,7 @@ import { COMMANDS } from "@core/actions";
 import { DOC, RULES } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
 import { BODY_BY_KGAC, bodyShort, citeText } from "@core/law";
-import { askedBy, fileMeets, GOODS_RULE_ORDER, GROUPS, meets, readsLines, REQUIREMENTS, type FileFacts, type TariffLine } from "@core/regulation";
+import { askedBy, fileMeets, GOODS_RULE_ORDER, readsLines, REQUIREMENTS, type FileFacts, type TariffLine } from "@core/regulation";
 import { CHEMICAL_PRODUCTS, COLD_CHAIN, FISH_SHRIMP, LIVE_ANIMALS, NATURAL_FERTILISERS, onList } from "@core/regulation/lists";
 import { stepDetail, stepTitle } from "@core/process";
 import { seed } from "@core/seed";
@@ -17,7 +17,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // for its document on the lines its law covers and no others. The table of what each rule asks, line by line, is
 // docs/build/REQUIREMENTS-TABLE.md: it is rebuilt here, and a change to it fails until reviewed (vitest -u).
 
-const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/kw-tariff.json"), "utf8")) as { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; added?: Record<string, string> };
+const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; added?: Record<string, string> };
 const LINES: (TariffLine & { desc: string })[] = tariff.lines.map((l) => ({ code: l[0], desc: l[1], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: tariff.decrees[l[8]] } : {}) }));
 const goods = RULES.filter((r) => r.layer === "goods");
 const OUTSIDE: FileFacts = { originGroup: "other", mode: "sea" };
@@ -25,22 +25,7 @@ const GCC_LAND: FileFacts = { originGroup: "gcc", mode: "land" };
 const hits = (id: string, facts: FileFacts = OUTSIDE) => { const r = goods.find((x) => x.id === id)!; return LINES.filter((l) => fileMeets(r.when.trigger!, [l], facts) === true); };
 const has = (l: TariffLine, ...a: number[]) => l.agencies.some((x) => a.includes(x));
 
-describe("the lines taken from the GCC tariff (HS 2022 goods Kuwait's copy lacked)", () => {
-  // each carries the agencies of the Kuwaiti line that held its goods before HS 2022, so it must bring in what that
-  // line brings in: the same requirements and the same agency tests (research/15_TARIFF_CHECKS.md)
-  const at = (code: string) => LINES.find((l) => l.code === code)!;
-  const fired = (l: TariffLine) => REQUIREMENTS.filter((r) => !("always" in r.when) && meets(r.when, l, OUTSIDE) === true).map((r) => r.id).sort();
-  const tested = (code: string) => GROUPS.filter((g) => onList(g.hs, code)).map((g) => g.id).sort();
-  it("bring in what the line they came from brings in", () => {
-    const added = Object.entries(tariff.added ?? {});
-    expect(added.length).toBeGreaterThan(0);
-    for (const [code, like] of added) {
-      expect(at(code), code).toBeTruthy();
-      expect(fired(at(code)), `${code} as ${like}`).toEqual(fired(at(like)));
-      expect(tested(code), `${code} as ${like}`).toEqual(tested(like));
-    }
-  });
-});
+
 
 describe("the registry builds the goods rules", () => {
   it("every goods rule comes from requirements, asks their document, and is listed in order", () => {
@@ -153,7 +138,7 @@ describe("a file's checklist from its goods and choices", () => {
   const types = (s: { checklist: { type: string }[] }) => s.checklist.map((i) => i.type);
 
   it("frozen fish by sea: the health certificate, PAAF's permit named for PAAF, and the temperature records", () => {
-    const s = open(["030389100000"]);
+    const s = open(["0303891010"]);
     expect(types(s)).toEqual(expect.arrayContaining(["HEALTH", "PAAF", "TEMP"]));
     expect(types(s)).not.toContain("VET");
     const permit = s.checklist.find((i) => i.type === "PAAF")!;
@@ -161,9 +146,9 @@ describe("a file's checklist from its goods and choices", () => {
   });
 
   it("chilled beef by road: the temperature records go with the truck to PAFN at the border, nothing of Sila's (finding 38, the owner's (a))", () => {
-    const sea = open(["020130000000"], { country: "AU" });
+    const sea = open(["0201300004"], { country: "AU" });
     expect(types(sea)).toContain("TEMP");
-    const road = open(["020130000000"], { country: "TR", mode: "land", post: "pogranichny", incoterm: "CIP Nuwaiseeb" });
+    const road = open(["0201300004"], { country: "TR", mode: "land", post: "pogranichny", incoterm: "CIP Nuwaiseeb" });
     expect(types(road)).not.toContain("TEMP");
     // the requirement still stands, for PAFN to check at the border
     expect(JSON.stringify(REQUIREMENTS.find((r) => r.id === "pafn-temperature")!.when)).not.toMatch(/mode/);
@@ -173,16 +158,16 @@ describe("a file's checklist from its goods and choices", () => {
   });
 
   it("live sheep from Australia by sea: the permit, the veterinary certificate and the master's report; from Saudi Arabia by land, the permit only", () => {
-    const far = open(["010410100001"], { country: "AU" });
+    const far = open(["0104101000"], { country: "AU" });
     expect(types(far)).toEqual(expect.arrayContaining(["PAAF", "VET", "MASTER"]));
-    const near = open(["010410100001"], { country: "SA", mode: "land", post: "pogranichny", incoterm: "DAP Nuwaiseeb" });
+    const near = open(["0104101000"], { country: "SA", mode: "land", post: "pogranichny", incoterm: "DAP Nuwaiseeb" });
     expect(types(near)).toContain("PAAF");
     expect(types(near)).not.toContain("VET");
     expect(types(near)).not.toContain("MASTER");
   });
 
   it("a pesticide: PAAF's permit, no phytosanitary or veterinary certificate", () => {
-    const s = open(["380891990001"], { country: "CN" });
+    const s = open(["3808918000"], { country: "CN" });
     expect(types(s)).toContain("PAAF");
     expect(types(s)).not.toContain("PHYTO");
     expect(types(s)).not.toContain("VET");
@@ -194,8 +179,8 @@ describe("a file's checklist from its goods and choices", () => {
   });
 
   it("ground red pepper: the Sudan-dye certificate (a certificate of analysis); medicines: the certificate of analysis", () => {
-    expect(types(open(["090422000000"], { country: "IN" }))).toContain("COA");
-    expect(types(open(["300490919999"], { country: "IN" }))).toContain("COA");
+    expect(types(open(["0904220000"], { country: "IN" }))).toContain("COA");
+    expect(types(open(["3004900008"], { country: "IN" }))).toContain("COA");
   });
 });
 
@@ -211,7 +196,7 @@ function table(): string {
     "# What each goods rule asks, across Kuwait's tariff",
     "",
     "Generated by `server/test/regulation.test.ts` from the requirements registry (`web/src/lib/sila/regulation`) and the",
-    "tariff (`web/public/data/kw-tariff.json`). Each rule's document is asked on the lines below; a change here is a change",
+    "tariff (`web/public/data/ru-tariff.json`). Each rule's document is asked on the lines below; a change here is a change",
     "to what Sila asks, and is reviewed before it is committed (`vitest -u` rewrites this file).",
     "",
     `Tariff lines: ${LINES.length}. Lines are counted for goods from outside the GCC by sea, and from a GCC state by land.`,

@@ -21,7 +21,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (post: string, country = "TR") => COMMANDS.createShipment(st, imp, {
   mode: "land", country, post, exporter: "ningbo", currency: "USD", incoterm: `DAP ${post === "kani_kurgan" ? "Blagoveshchensk" : "Pogranichny"}`,
-  codes: ["841451100001"], share: true, broker: "mirqab", payment: "open",
+  codes: ["8414510000"], share: true, broker: "mirqab", payment: "open",
 }) as string;
 const entry = (id: string) => file(id).checklist.find((i) => i.type === "ENTRYDECL");
 
@@ -56,13 +56,13 @@ describe("foreign goods by road from another GCC state", () => {
 describe("foreign goods by sea or air from another GCC country", () => {
   const najd = { org: "najd", person: "p-qahtani" };
   const bySea = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "najd", currency: "USD",
-    incoterm: "CFR Shuwaikh", codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "paper", ...more } as never) as string;
+    incoterm: "CFR Shuwaikh", codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", ...more } as never) as string;
   const bill = (id: string) => file(id).checklist.find((i) => i.type === "BL")!;
 
   it("asks the seller for the declaration where the goods leave from its country, by sea and by air; not straight from China nor for GCC goods", () => {
     expect(entry(bySea({ from: "SA" }))).toMatchObject({ owner: "najd", rule: "M-ENTRY-GCC", due: "before_arrival" });
     expect(entry(COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", from: "SA", post: "airport", exporter: "najd", currency: "USD", incoterm: "CPT Kuwait",
-      codes: ["841451100001"], share: true, broker: "mirqab", payment: "open" } as never) as string)).toMatchObject({ owner: "najd" });
+      codes: ["8414510000"], share: true, broker: "mirqab", payment: "open" } as never) as string)).toMatchObject({ owner: "najd" });
     expect(entry(bySea())).toBeUndefined();
     expect(entry(bySea({ country: "SA", from: undefined }))).toBeUndefined();
   });
@@ -91,7 +91,7 @@ describe("foreign goods by sea or air from another GCC country", () => {
     expect(entry(fz)).toBeUndefined();
     // a seller registered in a free zone ships from it, whatever the opening said
     const jafza = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TR", from: "AE", post: "spb", exporter: "jebel", currency: "USD", incoterm: "CFR Shuwaikh",
-      codes: ["841810000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper" } as never) as string;
+      codes: ["8418102001"], share: true, broker: "mirqab", payment: "open", billKind: "paper" } as never) as string;
     expect(file(jafza).origin.freeZone).toBe(true);
     expect(entry(jafza)).toBeUndefined();
     // the seeded file from Jebel Ali's free zone carries none either
@@ -107,10 +107,10 @@ describe("foreign goods by sea or air from another GCC country", () => {
 describe("the duty on a delivered duty paid (DDP) file", () => {
   it("still comes to the importer of record as the payment request, the supplier bearing it (Incoterms 2020 DDP A9)", () => {
     const ddp = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "DDP Kuwait",
-      codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
+      codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
     expect(dutyOnFiling(st, file(ddp)).en).toBe("The duty payment request comes to you on Customs eServices; under DDP the supplier bears the duty.");
     const cif = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-      codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
+      codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
     expect(dutyOnFiling(st, file(cif)).en).not.toMatch(/DDP/);
   });
 });

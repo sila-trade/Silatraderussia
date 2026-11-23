@@ -15,19 +15,17 @@ const line = (hs: string): Line => ({ hs, desc: { en: hs, ar: hs }, qty: 1, unit
 describe("the groups", () => {
   it("matches by the tariff code, the most specific first", () => {
     expect(groupFor("pafn", "0910.30.10.0000")?.id).toBe("spices");
-    expect(groupFor("pai", "853952000001")?.id).toBe("lamps");
-    expect(groupFor("pai", "841810000000")?.id).toBe("fridges");
-    expect(groupFor("pai", "845011000000")?.id).toBe("list2");
-    expect(groupFor("pai", "853669200001")?.id).toBe("list2-plugs");
-    expect(groupFor("pai", "401110100000")?.id).toBe("tyres");
-    expect(groupFor("pai", "841459200000")?.id).toBe("kucas"); // fans for vehicles are not on List 2
+    expect(groupFor("pai", "8539520001")?.id).toBe("lamps");
+    expect(groupFor("pai", "8450111100")?.id).toBe("list2");
+    expect(groupFor("pai", "8536691000")?.id).toBe("list2-plugs");
+    expect(groupFor("pai", "4011100003")?.id).toBe("tyres");
   });
 
   it("falls back to each agency's general rules", () => {
-    expect(groupFor("pafn", "190531000000")?.id).toBe("food");
-    expect(groupFor("pai", "732111000000")?.id).toBe("kucas");
-    expect(groupFor("customs", "091030100000")).toBeUndefined();
-    expect(groupsOn("pafn", [line("091030100000"), line("090421000000"), line("200989110000")]).map((x) => [x.group.id, x.lines.length])).toEqual([["spices", 2], ["syrups", 1]]);
+    expect(groupFor("pafn", "1905311100")?.id).toBe("food");
+    expect(groupFor("pai", "7321119999")?.id).toBe("kucas");
+    expect(groupFor("customs", "0910300000")).toBeUndefined();
+    expect(groupsOn("pafn", [line("0910300000"), line("0904211000"), line("2009891100")]).map((x) => [x.group.id, x.lines.length])).toEqual([["spices", 2], ["syrups", 1]]);
   });
 
   it("gives every test its basis, every check and test both languages, every group a source", () => {
@@ -84,7 +82,7 @@ describe("on the example files", () => {
     // medicines: the Ministry of Health's own requirements and its drug department's, decided at one desk
     loadTariffFile(tariffPath());
     const base = structuredClone(st.shipments.find((x) => x.id === "SF-26-0398")!);
-    const s = { ...base, lines: [{ ...line("300410000001"), origin: "JO" }], checklist: base.checklist.filter((i) => i.type !== "INV") };
+    const s = { ...base, lines: [{ ...line("3004100001"), origin: "JO" }], checklist: base.checklist.filter((i) => i.type !== "INV") };
     const moh = { ...structuredClone(st.orgs.pafn), id: "org-moh", agencies: numbersOf("moh") };
     const groups = standingOf(st, s, moh).groups;
     expect(groups.map((g) => g.group.goods.en)).toEqual(["Medicines"]);

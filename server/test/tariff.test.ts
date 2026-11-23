@@ -47,7 +47,7 @@ describe("the supplier's invoice decides the approvals", () => {
   it("the invoice's codes for dates add the plant releases the importer's line didn't call for", async () => {
     // the importer picked the date molasses line: the health certificate alone (PAFN releases it in its own system)
     const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA",
-      locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["200989110000"], share: false }])).result as string;
+      locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["2009891100"], share: false }])).result as string;
     const before = await fileOf(id);
     expect(types(before)).toEqual(expect.arrayContaining(["HEALTH"]));
     expect(types(before)).not.toContain("FOOD");
@@ -55,11 +55,11 @@ describe("the supplier's invoice decides the approvals", () => {
     const supplier = await supplierOf(id, "najd", "p-qahtani");
     await run(supplier, "submitDocument", [id, before.checklist.find((i) => i.type === "INV")!.key, pdf("inv-dates"), null, null, {
       number: "NFI-INV-26-4410", date: day(0), currency: "SAR", incoterm: "DAP Kuwait",
-      lines: [line("Khalas dates, fresh, 5 kg cartons", "تمر خلاص طازج، كراتين 5 كغ", "080410290000", 12000, "kg", 9.5, 12000, 13200, 2400, "SA"),
-        line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "200989110000", 4000, "kg", 7, 4000, 4900, 400, "SA")] }]);
+      lines: [line("Khalas dates, fresh, 5 kg cartons", "تمر خلاص طازج، كراتين 5 كغ", "0804100000", 12000, "kg", 9.5, 12000, 13200, 2400, "SA"),
+        line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "2009891100", 4000, "kg", 7, 4000, 4900, 400, "SA")] }]);
     const st = await dbState(pool), s = st.shipments.find((x) => x.id === id)!;
     // the invoice's lines are the goods now, and the tariff's agencies follow them
-    expect(s.lines.map((l) => l.hs)).toEqual(["080410290000", "200989110000"]);
+    expect(s.lines.map((l) => l.hs)).toEqual(["0804100000", "2009891100"]);
     expect(s.category).toBe("food");
     expect(types(s)).toEqual(expect.arrayContaining(["HEALTH", "PHYTO", "PAAF"]));
     // (naming no agency in the MVP: env.ts agencies)
@@ -76,7 +76,7 @@ describe("the supplier's invoice decides the approvals", () => {
     // the importer opened the file with the code it had, an oven's, and asked for the inspection report KUCAS clears it on
     const id = (await run(seat("trade", "sahara", "p-hamad"), "createShipment", [{ mode: "sea", country: "TR",
       locode: "TRALI", post: "novorossiysk", etd: day(3), eta: day(17), exporter: "izmir", broker: "mirqab", currency: "USD", incoterm: "CFR Shuaiba", share: false,
-      codes: ["851660000001"], value: 42000, payment: "open", asked: ["G-KTIR"] }])).result as string;
+      codes: ["8516601010"], value: 42000, payment: "open", asked: ["G-KTIR"] }])).result as string;
     const before = await fileOf(id);
     expect(types(before)).toEqual(expect.arrayContaining(["KTIR"]));
     const supplier = await supplierOf(id, "izmir", "p-emre");
@@ -88,21 +88,21 @@ describe("the supplier's invoice decides the approvals", () => {
     // the invoice: pots and pans of stainless steel, no oven among them
     await run(supplier, "submitDocument", [id, before.checklist.find((i) => i.type === "INV")!.key, pdf("inv-kitchen"), null, null, {
       number: "ISP-INV-26-0961", date: day(0), currency: "USD", incoterm: "CFR Shuaiba", payBank: "Ziraat Bankasi", payBic: "TCZBTR2A", payAccount: "TR33 0006 1005 1978 6457 8413 26",
-      lines: [line("Stainless-steel cookware sets, 10 pieces", "أطقم أواني طبخ من الصلب المقاوم للصدأ، 10 قطع", "732393000000", 3000, "set", 14, 21000, 23400, 600, "TR")] }]);
+      lines: [line("Stainless-steel cookware sets, 10 pieces", "أطقم أواني طبخ من الصلب المقاوم للصدأ، 10 قطع", "7323930000", 3000, "set", 14, 21000, 23400, 600, "TR")] }]);
     // the invoice doesn't reclassify the file: its line keeps the file's code, and the declared check shows the difference
     const coded = await fileOf(id);
-    expect(coded.lines.map((l) => l.hs)).toEqual(["851660000001"]);
+    expect(coded.lines.map((l) => l.hs)).toEqual(["8516601010"]);
     expect(coded.lines[0].desc.en).toBe("Stainless-steel cookware sets, 10 pieces");
     // (flagged for the importer and its broker, whose classification it is, and nothing sent back: the owner, 8 November)
     expect(coded.checks.find((c) => c.key === "declared")).toMatchObject({ state: "warn", detail: { en: expect.stringMatching(/HS 851660 on the file, 732393 on/) } });
     expect(coded.checklist.find((i) => i.type === "INV")!.state).toBe("checked");
     expect(types(coded)).toContain("KTIR");
     // a new code for each of the invoice's lines, or none
-    await expect(run(seat("trade", "sahara", "p-hamad"), "correctDetails", [id, { codes: ["732393000000", "851660000001"] }])).rejects.toMatchObject({ status: 409, refused: "invoice_lists_goods" });
+    await expect(run(seat("trade", "sahara", "p-hamad"), "correctDetails", [id, { codes: ["7323930000", "8516601010"] }])).rejects.toMatchObject({ status: 409, refused: "invoice_lists_goods" });
     // the importer gives the line its code: the file follows it
-    await run(seat("trade", "sahara", "p-hamad"), "correctDetails", [id, { codes: ["732393000000"] }]);
+    await run(seat("trade", "sahara", "p-hamad"), "correctDetails", [id, { codes: ["7323930000"] }]);
     const st = await dbState(pool), s = st.shipments.find((x) => x.id === id)!;
-    expect(s.lines.map((l) => l.hs)).toEqual(["732393000000"]);
+    expect(s.lines.map((l) => l.hs)).toEqual(["7323930000"]);
     expect(s.lines[0].desc.en).toBe("Stainless-steel cookware sets, 10 pieces");
     expect(s.checks.find((c) => c.key === "declared")?.state).not.toBe("fail");
     expect(types(s)).not.toContain("KTIR");
@@ -117,11 +117,11 @@ describe("a new version of Kuwait's tariff", () => {
   it("reaches the files not yet declared: what their lines no longer call for leaves them, once per version", async () => {
     const IMP = seat("trade", "dhow", "p-saud");
     const id = (await run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab",
-      currency: "SAR", incoterm: "DAP", codes: ["080410290000"], share: false }])).result as string;
+      currency: "SAR", incoterm: "DAP", codes: ["0804100000"], share: false }])).result as string;
     const phyto = (await fileOf(id)).checklist.find((i) => i.type === "PHYTO")!.key;
     // the dates line no longer calls for any agency's release
     const d = JSON.parse(fs.readFileSync(tariffPath(), "utf8")) as TariffData;
-    d.lines.find((l) => l[0] === "080410290000")![5] = [];
+    d.lines.find((l) => l[0] === "0804100000")![5] = [];
     setTariff(d);
     try {
       const out = await execute(pool, systemCaller("system"), "retariffFiles", [], "retariff-files:test-v2");
@@ -144,49 +144,49 @@ describe("the goods are their lines in Kuwait's tariff", () => {
   it("opens a file only for goods picked from the tariff, and never for prohibited ones", async () => {
     await expect(run(IMP, "createShipment", [base])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
     // twelve digits that aren't a line of it
-    await expect(run(IMP, "createShipment", [{ ...base, codes: ["999999999999"] }])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
+    await expect(run(IMP, "createShipment", [{ ...base, codes: ["9999999999"] }])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
     // fruit preparations containing added spirit: prohibited
-    await expect(run(IMP, "createShipment", [{ ...base, codes: ["200899100000"] }])).rejects.toMatchObject({ status: 409, refused: "prohibited" });
+    await expect(run(IMP, "createShipment", [{ ...base, codes: ["2008991100"] }])).rejects.toMatchObject({ status: 409, refused: "prohibited" });
   });
 
   it("names the goods and decides their kind from the tariff, whatever the browser sends", async () => {
-    const id = (await run(IMP, "createShipment", [{ ...base, goods: { en: "Tyres", ar: "إطارات" }, category: "general", codes: ["040120910000", "080410290000"] }])).result as string;
+    const id = (await run(IMP, "createShipment", [{ ...base, goods: { en: "Tyres", ar: "إطارات" }, category: "general", codes: ["0401201101", "0804100000"] }])).result as string;
     const s = await fileOf(id);
     expect(s.goods.en).toBe("Long-life milk and dried dates");
     expect(s.goods.ar).not.toBe(s.goods.en);
     expect(s.category).toBe("food");
-    expect(s.lines.map((l) => l.hs)).toEqual(["040120910000", "080410290000"]);
+    expect(s.lines.map((l) => l.hs)).toEqual(["0401201101", "0804100000"]);
     // the health certificate for both, and PAAF's for the dates
     expect(types(s)).toEqual(expect.arrayContaining(["HEALTH", "PHYTO"]));
   });
 
   it("corrects the goods as tariff lines, with the approvals following, until the invoice lists them", async () => {
-    const id = (await run(IMP, "createShipment", [{ ...base, codes: ["200989110000"] }])).result as string;
+    const id = (await run(IMP, "createShipment", [{ ...base, codes: ["2009891100"] }])).result as string;
     expect(types(await fileOf(id))).not.toContain("PHYTO");
-    await expect(run(IMP, "correctDetails", [id, { codes: ["200899100000"] }])).rejects.toMatchObject({ refused: "prohibited" });
-    await run(IMP, "correctDetails", [id, { codes: ["200989110000", "080410290000"] }]);
+    await expect(run(IMP, "correctDetails", [id, { codes: ["2008991100"] }])).rejects.toMatchObject({ refused: "prohibited" });
+    await run(IMP, "correctDetails", [id, { codes: ["2009891100", "0804100000"] }]);
     const s = await fileOf(id);
-    expect(s.lines.map((l) => l.hs)).toEqual(["200989110000", "080410290000"]);
+    expect(s.lines.map((l) => l.hs)).toEqual(["2009891100", "0804100000"]);
     expect(types(s)).toContain("PHYTO");
     expect(s.events.map((e) => e.action.en)).toEqual(expect.arrayContaining([expect.stringMatching(/^Details corrected: goods/)]));
     // the parties are told what changed, from what to what
     const told = (await pool.query<{ data: { to: string; subject: { en: string }; lines?: { en: string }[] } }>("select data from mails where data->>'shipment' = $1", [id])).rows.map((r) => r.data).filter((m) => /corrected the shipment.s details · /.test(m.subject.en));
-    expect(told.find((m) => m.to === "najd")?.lines?.map((l) => l.en)).toEqual([`Goods: ${goodsName(tariffLines([{ hs: "200989110000" }])!).en} → ${s.goods.en}`]);
+    expect(told.find((m) => m.to === "najd")?.lines?.map((l) => l.en)).toEqual([`Goods: ${goodsName(tariffLines([{ hs: "2009891100" }])!).en} → ${s.goods.en}`]);
     // the supplier's invoice lists the goods: from then on they are its lines, one code for each
     const supplier = await supplierOf(id, "najd", "p-qahtani");
     await run(supplier, "submitDocument", [id, s.checklist.find((i) => i.type === "INV")!.key, pdf("inv-molasses"), null, null, {
       number: "NFI-INV-26-4471", date: day(0), currency: "SAR", incoterm: "DAP Kuwait",
-      lines: [line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "200989110000", 4000, "kg", 7, 4000, 4900, 400, "SA")] }]);
-    await expect(run(IMP, "correctDetails", [id, { codes: ["200989110000", "080410290000"] }])).rejects.toMatchObject({ refused: "invoice_lists_goods" });
+      lines: [line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "2009891100", 4000, "kg", 7, 4000, 4900, 400, "SA")] }]);
+    await expect(run(IMP, "correctDetails", [id, { codes: ["2009891100", "0804100000"] }])).rejects.toMatchObject({ refused: "invoice_lists_goods" });
     // and the shipment keeps the tariff's name for them: the invoice's own words stay on the invoice
-    expect((await fileOf(id)).goods.en).toBe(goodsName(tariffLines([{ hs: "200989110000" }])!).en);
+    expect((await fileOf(id)).goods.en).toBe(goodsName(tariffLines([{ hs: "2009891100" }])!).en);
     expect((await fileOf(id)).openedGoods).toBeUndefined();
   });
 });
 
 describe("where the goods leave from is a place of UN/LOCODE's", () => {
   const IMP = seat("trade", "dhow", "p-saud");
-  const base = { mode: "land", country: "SA", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["200989110000"], share: false };
+  const base = { mode: "land", country: "SA", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["2009891100"], share: false };
   it("takes the place's name from UN/LOCODE, and only a place in the country the goods leave from", async () => {
     await expect(run(IMP, "createShipment", [{ ...base, locode: "SAZZZ" }])).rejects.toMatchObject({ refused: "place_from_list" });
     await expect(run(IMP, "createShipment", [{ ...base, locode: "AEJEA" }])).rejects.toMatchObject({ refused: "place_country" });
@@ -207,10 +207,10 @@ describe("where the goods leave from is a place of UN/LOCODE's", () => {
 
 describe("an invoice's incoterm is one of Incoterms 2020's rules", () => {
   it("takes the rule and its place, and refuses a term that isn't a rule", async () => {
-    const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP Nuwaiseeb", codes: ["200989110000"], share: false }])).result as string;
+    const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP Nuwaiseeb", codes: ["2009891100"], share: false }])).result as string;
     const inv = (await fileOf(id)).checklist.find((i) => i.type === "INV")!;
     const supplier = await supplierOf(id, "najd", "p-qahtani");
-    const lines = [line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "200989110000", 4000, "kg", 7, 4000, 4900, 400, "SA")];
+    const lines = [line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "2009891100", 4000, "kg", 7, 4000, 4900, 400, "SA")];
     await expect(run(supplier, "submitDocument", [id, inv.key, pdf("inv-cf"), null, null, { number: "NFI-INV-26-4501", date: day(0), currency: "SAR", incoterm: "C&F Kuwait", lines }])).rejects.toMatchObject({ refused: "incoterm_rule" });
     await run(supplier, "submitDocument", [id, inv.key, pdf("inv-dap"), null, null, { number: "NFI-INV-26-4502", date: day(0), currency: "SAR", incoterm: "DAP Nuwaiseeb", lines }]);
     expect(Object.values((await dbState(pool)).docs).find((d) => d.number === "NFI-INV-26-4502")?.incoterm).toBe("DAP Nuwaiseeb");

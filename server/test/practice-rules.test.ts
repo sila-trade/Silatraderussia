@@ -33,7 +33,7 @@ const put = (id: string, type: DocType, fields: Partial<Doc>) => {
 };
 const check = (id: string, key: string) => runChecks(st, file(id)).find((c) => c.key === key);
 const line = (hs: string, batch?: string): Line => ({ desc: { en: "Lipstick", ar: "أحمر شفاه" }, hs, qty: 100, unit: "PCE", unitPrice: 5, value: 500, netKg: 10, grossKg: 12, packages: 2, origin: "FR", ...(batch ? { batch } : {}) });
-const LIPSTICK = "330410000000", TOMATOES = "070200000000", SHEEP = "010410100001";
+const LIPSTICK = "3304100000", TOMATOES = "0702000001", SHEEP = "0104101000";
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
@@ -92,7 +92,7 @@ describe("MOH Resolution 340/2025: a cosmetic is released on the documents of Ar
     Object.assign(inv.lines![0], { batch: "LR-2610", produced: "2026-08-01", expires: "2029-07-31" });
     expect(check(id, "invoice-maker")).toMatchObject({ state: "pass" });
     // goods the Ministry doesn't release are asked no maker
-    const other = open({ codes: ["940330100000"] });
+    const other = open({ codes: ["9403301100"] });
     put(other, "INV", { currency: "USD", total: 500 });
     expect(check(other, "invoice-maker")).toBeUndefined();
   });
@@ -100,7 +100,7 @@ describe("MOH Resolution 340/2025: a cosmetic is released on the documents of Ar
 
 describe("paid in advance: the importer's transfer against the proforma", () => {
   it("flags a transfer to another account than the proforma's, or in another currency; never holds, and says nothing of the amount", () => {
-    const id = open({ codes: ["940330100000"], payment: "advance" });
+    const id = open({ codes: ["9403301100"], payment: "advance" });
     put(id, "PROFORMA", { currency: "USD", total: 10000, payAccount: "DE89 3704 0044 0532 0130 00" });
     // part of the price, which is the sale's own terms: Sila holds no figure and judges none (the owner, 1 November)
     const tf = put(id, "SETTLE", { currency: "USD", total: 3000, payAccount: "DE89370400440532013000" });
@@ -117,7 +117,7 @@ describe("paid in advance: the importer's transfer against the proforma", () => 
   });
 
   it("the importer reads it on its own lead too, while its broker hasn't accepted yet: its money may have gone where a forged e-mail sent it (B4 by hand on Test, 8 November)", () => {
-    const id = open({ codes: ["940330100000"], payment: "advance", broker: "mirqab" });
+    const id = open({ codes: ["9403301100"], payment: "advance", broker: "mirqab" });
     put(id, "PROFORMA", { currency: "USD", total: 12610, payAccount: "50200071234561" });
     put(id, "SETTLE", { currency: "USD", total: 12610, payAccount: "91802004567812" });
     file(id).checks = runChecks(st, file(id));
@@ -147,7 +147,7 @@ describe("PAAF may lift the plant import permit for goods it judges low-risk (Ar
     // the phytosanitary certificate is still asked, until PAAF lifts that too
     expect(s.checklist.some((i) => i.rule === "G-PHYTO")).toBe(true);
     // goods corrected later: the rules don't bring the permit back
-    COMMANDS.correctDetails(st, imp, id, { codes: [TOMATOES, "070310110002"] });
+    COMMANDS.correctDetails(st, imp, id, { codes: [TOMATOES, "0703101100"] });
     expect(file(id).checklist.some((i) => i.rule === "G-PAAF")).toBe(false);
   });
 

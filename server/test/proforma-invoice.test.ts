@@ -22,12 +22,12 @@ const item = (id: string, t: string) => file(id).checklist.find((i) => i.type ==
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000 });
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-    codes: ["830241190000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", ...more } as never) as string;
+    codes: ["8302419000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", ...more } as never) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
   return id;
 };
-const handle = { hs: "830241190000", desc: { en: "Door handle, aluminium", ar: "مقبض باب" }, qty: 9600, unit: "pcs", unitPrice: 1.95, value: 18720, origin: "CN" };
+const handle = { hs: "8302419000", desc: { en: "Door handle, aluminium", ar: "مقبض باب" }, qty: 9600, unit: "pcs", unitPrice: 1.95, value: 18720, origin: "CN" };
 const send = (id: string, t: string, e: Entered) => FORM.submitDocument(st, seller, id, item(id, t)!.key, pdf(`${t}-${id}`), "link", undefined, e);
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -90,7 +90,7 @@ describe("the commercial invoice decides the certificate of origin and the packi
   });
 
   it("food keeps its packing list from the start, for each item's batch and expiry", () => {
-    const id = open({ country: "NO", codes: ["030311000000"] });
+    const id = open({ country: "NO", codes: ["0303110000"] });
     expect(item(id, "PL")).toMatchObject({ owner: "ningbo", state: "to_submit" });
   });
 });
@@ -102,7 +102,7 @@ describe("a credit's documents (P4.2)", () => {
     expect(creditCallsFor(st, file(open({ payment: "lc", incoterm: "CIF Shuwaikh" })))).toEqual(["INV", "BL", "INSCERT"]);
     // a duty-free origin's certificate; food's packing list
     expect(creditCallsFor(st, file(open({ payment: "lc", country: "AE" })))).toEqual(["INV", "COO", "BL"]);
-    expect(creditCallsFor(st, file(open({ payment: "lc", country: "NO", codes: ["030311000000"] })))).toEqual(["INV", "PL", "BL"]);
+    expect(creditCallsFor(st, file(open({ payment: "lc", country: "NO", codes: ["0303110000"] })))).toEqual(["INV", "PL", "BL"]);
   });
 
   it("words the invoice so it gives what stands for them at customs", () => {

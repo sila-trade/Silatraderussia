@@ -8,7 +8,7 @@ import { ownDuty } from "@/lib/sila/filing";
 import { customsValue, type ValuePart } from "@/lib/sila/value";
 import type { Me } from "@/lib/sila/me";
 import { confirmCodes } from "@/lib/sila/store";
-import { conformityOf, dutyEstimate,  FX_CBR, lineName,  ratesAsOf } from "@/lib/sila/tariff";
+import { conformityOf, dutyEstimate, FX_CBR, lineName, ratesAsOf, isTariffCode } from "@/lib/sila/tariff";
 import type { Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { btn, Card, CardHeader, cx, Empty } from "../ui";
@@ -93,7 +93,7 @@ export function GoodsCard({ s, me, card }: { s: Shipment; me: Me; card?: unknown
       <ul className="divide-y divide-line">
         {est.each.map((x, i) => {
           const l = lines[i];
-          const short = l.hs.length !== 12, r = m.rows[i];
+          const short = !isTariffCode(l.hs), r = m.rows[i];
           return (
             <li key={i} className="px-5 py-3 text-[12.5px]">
               <div className="flex items-baseline justify-between gap-3">

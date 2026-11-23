@@ -43,7 +43,7 @@ module.exports = ({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, MAIL
     sub: `Start here. You play every company yourself from one sign-in (${SIGN_IN.user} / ${SIGN_IN.password}). ${SUPPLIER.name} sells you ${S1.goods.toLowerCase()} from Ningbo, ${num(S1.total)} USD, CFR Shuwaikh. You pay later. Nothing is wrong in this shipment: it shows the whole road once. ${tip}`,
     sections: [
       { heading: "Step by step", rows: [
-        ...start, ...wizard({ ...S1, search: "food containers", code: "3924.10.10.00.02 Containers for keeping food" }, { pay: "Open account", doc: "Sea waybill", firstTime: true }),
+        ...start, ...wizard({ ...S1, search: "food containers", code: "3924 10 000 0 Containers for keeping food" }, { pay: "Open account", doc: "Sea waybill", firstTime: true }),
         ...brokerAccepts("10"), ...supplierStarts("11"),
         upload("13", "Supplier", "02 Commercial invoice.pdf"),
         bill("14", S1, "03 Sea waybill.pdf"),
@@ -52,7 +52,7 @@ module.exports = ({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, MAIL
       ] },
       { heading: `New shipment, as ${IMPORTER.name}`, rows: [
         ["Supplier", "Who is your supplier?", `A new supplier: ${SUPPLIER.name}, ${MAIL("supplier")}, China, made in China`],
-        ["Goods", "Find the goods", "3924.10.10.00.02 Containers for keeping food"],
+        ["Goods", "Find the goods", "3924 10 000 0 Containers for keeping food"],
         ["Goods", "Approximate value", `${num(S1.total, 0)} USD`],
         ["Deal", "How do the goods travel? / Delivery terms", "Sea / CFR"],
         ["Deal", "How do you pay?", "Open account"],

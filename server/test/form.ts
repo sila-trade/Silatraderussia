@@ -30,7 +30,7 @@ function linesFor(st: State, s: Shipment, part?: number): Line[] {
   // (a file whose goods aren't itemised yet, one opened without its lines: the goods it names, as one line, under a code
   // no agency's rules turn on, wooden office furniture)
   const lines = mine.length ? mine : s.lines.length ? s.lines
-    : [{ desc: s.goods?.en ? s.goods : { en: "Goods", ar: "بضاعة" }, hs: "940330100000", qty: 1, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: s.origin.country }];
+    : [{ desc: s.goods?.en ? s.goods : { en: "Goods", ar: "بضاعة" }, hs: "9403301100", qty: 1, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: s.origin.country }];
   return lines.map((l) => ({ ...l, origin: l.origin || s.origin.country }));
 }
 /** A document's own total (its packages, weights) spread over the lines a sender types: the whole on one line, else

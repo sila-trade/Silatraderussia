@@ -23,7 +23,7 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 // a file with no broker yet: the importer names one on it
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD",
-  incoterm: "CPT Sheremetyevo Airport", codes: ["851762200004"], share: true, payment: "open", ...more }) as string;
+  incoterm: "CPT Sheremetyevo Airport", codes: ["8517620003"], share: true, payment: "open", ...more }) as string;
 const unsigned = () => st.mandates.filter((m) => m.importer === "gulf" && m.broker === "bahar");
 const planOf = (org: string, id: string) => {
   const v = viewFor(st, org), p = Object.values(v.people).find((x) => x.org === org)!;

@@ -37,12 +37,12 @@ const item = (id: string, type: string) => file(id).checklist.find((i) => i.type
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (o: { country?: string; codes?: string[] } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: o.country ?? "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-    codes: o.codes ?? ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
+    codes: o.codes ?? ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
 };
-const fans = (o: Record<string, unknown> = {}) => ({ hs: "841451100001", desc: { en: "Table fans", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", ...o });
+const fans = (o: Record<string, unknown> = {}) => ({ hs: "8414510000", desc: { en: "Table fans", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", ...o });
 // each line's packages and its gross and net weight, as Instruction 43/2024 asks of the invoice
 const weighed = { packages: 100, grossKg: 2000, netKg: 1800 };
 // the importer's file: its step's title, its line and what it adds under them (plan.ts)
@@ -73,19 +73,19 @@ describe("the certificate of origin under Customs Instruction 43/2024", () => {
   });
 
   it("is asked where an agency asks it: PAAF's, attested by the embassy, for animals and their products", () => {
-    const id = open({ country: "NO", codes: ["030614000000"] });
+    const id = open({ country: "NO", codes: ["0306140500"] });
     expect(item(id, "COO")?.rule).toBe("G-COO-VET");
     expect(st.rules.find((r) => r.id === "G-COO-VET")?.note?.en).toMatch(/^Attested by the Kuwaiti embassy/);
   });
 
   it("is good to add on goods an anti-dumping measure covers from the countries it names, for a named producer's rate", () => {
-    const tiles = (country: string) => goodToAdd(st, file(open({ country, codes: ["690721000000"] }))).map((r) => r.id);
+    const tiles = (country: string) => goodToAdd(st, file(open({ country, codes: ["6907211000"] }))).map((r) => r.id);
     expect(tiles("CN")).toContain("O-COO");
     expect(tiles("IN")).toContain("O-COO");
     // Spanish tiles: no measure on them
     expect(tiles("ES")).not.toContain("O-COO");
     // the measure leaves glazed tiles of 6907.30 out
-    expect(goodToAdd(st, file(open({ codes: ["690730000000"] }))).map((r) => r.id)).not.toContain("O-COO");
+    expect(goodToAdd(st, file(open({ codes: ["6907301000"] }))).map((r) => r.id)).not.toContain("O-COO");
   });
 
   it("isn't needed for the origin check: the invoice states the origin, and the check reads it", () => {
@@ -201,8 +201,8 @@ describe("the packing list under Customs Instruction 43/2024", () => {
   });
 
   it("stays for food, whose batch and expiry it gives, and for an invoice shipped in parts", () => {
-    const fish = open({ country: "NO", codes: ["030311000000"] });
-    invoice(fish, [{ hs: "030311000000", desc: { en: "Sockeye salmon, frozen", ar: "سلمون أحمر مجمد" }, qty: 2000, unit: "kg", unitPrice: 5, value: 10000, origin: "NO", ...weighed }]);
+    const fish = open({ country: "NO", codes: ["0303110000"] });
+    invoice(fish, [{ hs: "0303110000", desc: { en: "Sockeye salmon, frozen", ar: "سلمون أحمر مجمد" }, qty: 2000, unit: "kg", unitPrice: 5, value: 10000, origin: "NO", ...weighed }]);
     expect(item(fish, "PL")?.state).toBe("to_submit");
     const part = open();
     invoice(part, [fans(weighed)], { partial: true });
@@ -390,7 +390,7 @@ describe("a document sent back after its deadline is late on no screen (manual r
 describe("what the file's checks leave open reaches every reader from one list (docs/build/FACTS-PLAN.md step 3, D797, D798)", () => {
   it("a code on the invoice that differs from the file's: under the importer's step, under the broker's signing step, on what it has to do and in its morning e-mail, until the file is put right", () => {
     const id = open();
-    invoice(id, [fans({ ...weighed, hs: "841459200000" })]);
+    invoice(id, [fans({ ...weighed, hs: "8414592000" })]);
     const c = file(id).checks.find((x) => x.key === "declared")!;
     // flagged only: the classification is the importer's and its broker's, nothing goes back to the supplier (the owner, 8 November)
     expect(c.state).toBe("warn");
@@ -410,7 +410,7 @@ describe("what the file's checks leave open reaches every reader from one list (
     const mail = st.mails.slice(0, st.mails.length - n).find((m) => m.to === "gulf" && m.kind === "digest");
     expect((mail?.lines ?? []).map((l) => l.en).join("\n")).toContain("The documents' codes differ from the file's");
     // the importer takes the invoice's code: nothing left open
-    COMMANDS.correctDetails(st, imp, id, { codes: ["841459200000"] });
+    COMMANDS.correctDetails(st, imp, id, { codes: ["8414592000"] });
     expect(flagsOnFile(st, file(id)).some((f) => f.check.key === "declared")).toBe(false);
     expect(lead()).not.toContain("codes on the documents differ");
     expect(signing().some((x) => x.check === "declared")).toBe(false);
@@ -418,11 +418,11 @@ describe("what the file's checks leave open reaches every reader from one list (
 
   it("a difference is decided once the licensed broker approves the declaration: nothing asks to correct the file's codes after (manual run E1 again)", () => {
     const id = open();
-    invoice(id, [fans({ ...weighed, hs: "841459200000" })]);
+    invoice(id, [fans({ ...weighed, hs: "8414592000" })]);
     expect(importerLead(id)).toContain("The codes on the documents differ from the file's: ");
     // the broker approves the declaration with the file's code: it states it, and the file's codes no longer change
     file(id).declaration = { ...file(id).declaration, state: "approved", approvedAt: AT } as never;
-    expect(() => COMMANDS.correctDetails(st, imp, id, { codes: ["841459200000"] })).toThrow();
+    expect(() => COMMANDS.correctDetails(st, imp, id, { codes: ["8414592000"] })).toThrow();
     expect(flagsOnFile(st, file(id)).filter((f) => f.kind === "difference")).toEqual([]);
     expect(importerLead(id)).not.toContain("codes on the documents differ");
     // the check itself still says what the invoice states, on the record
@@ -434,7 +434,7 @@ describe("what the file's checks leave open reaches every reader from one list (
     // importer reads that it waits, not a decision on a document about to be replaced; the corrected one's checks say
     // the difference again if it is still there
     const id = open();
-    invoice(id, [fans({ ...weighed, hs: "841459200000" })]);
+    invoice(id, [fans({ ...weighed, hs: "8414592000" })]);
     const inv = item(id, "INV")!;
     COMMANDS.returnItem(st, imp, id, inv.key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
     expect(flagsOnFile(st, file(id)).filter((f) => !f.holds)).toEqual([]);
@@ -443,7 +443,7 @@ describe("what the file's checks leave open reaches every reader from one list (
     // for a corrected invoice already asked for)
     expect(canReturn(st, imp, file(id), item(id, "INV")!)).toBe(false);
     expect(() => COMMANDS.returnItem(st, imp, id, inv.key, { en: "Wrong origin", ar: "المنشأ خطأ" })).toThrow(/already back with its sender/);
-    invoice(id, [fans({ ...weighed, hs: "841459200000" })]);
+    invoice(id, [fans({ ...weighed, hs: "8414592000" })]);
     expect(flagsOnFile(st, file(id)).map((f) => [f.kind, f.check.key])).toContainEqual(["difference", "declared"]);
     expect(canReturn(st, imp, file(id), item(id, "INV")!)).toBe(true);
   });

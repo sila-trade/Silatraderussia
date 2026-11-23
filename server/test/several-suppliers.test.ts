@@ -29,7 +29,7 @@ const as = (org: string) => ({ org, person: Object.values(st.people).find((p) =>
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code; } };
 const open = (more: Partial<NewShipment> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
-    codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as NewShipment) as string;
+    codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as NewShipment) as string;
   if (file(id).checklist.some((i) => i.type === "PROFORMA")) FORM.submitDocument(st, sup, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
   return id;
 };
@@ -91,18 +91,18 @@ describe("several suppliers in one shipment", () => {
     second(id);
     const b = other(id);
     const inv = (hs: string, desc: string) => ({ currency: "USD", incoterm: "FOB Ningbo", total: 1000, lines: [{ hs, desc: { en: desc, ar: desc }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000 }] as Line[] });
-    FORM.submitDocument(st, sup, id, item(id, "INV").key, pdf("inv1"), "link", undefined, { number: "NE-INV-1", ...inv("940542000000", "LED lamps") });
-    FORM.submitDocument(st, as(b), id, item(id, "INV", 2).key, pdf("inv2"), "link", undefined, { number: "SR-INV-1", ...inv("841451100001", "Table fans") });
-    expect(file(id).lines.map((l) => l.hs)).toEqual(["940542000000", "841451100001"]);
+    FORM.submitDocument(st, sup, id, item(id, "INV").key, pdf("inv1"), "link", undefined, { number: "NE-INV-1", ...inv("9405420039", "LED lamps") });
+    FORM.submitDocument(st, as(b), id, item(id, "INV", 2).key, pdf("inv2"), "link", undefined, { number: "SR-INV-1", ...inv("8414510000", "Table fans") });
+    expect(file(id).lines.map((l) => l.hs)).toEqual(["9405420039", "8414510000"]);
     // the second supplier reads its own goods on the file, never the first's
     const seen = viewFor(st, b).shipments.find((x) => x.id === id)!;
-    expect(seen.lines.map((l) => l.hs)).toEqual(["841451100001"]);
-    expect(seen.goods.en).toMatch(/fan/i);
+    expect(seen.lines.map((l) => l.hs)).toEqual(["8414510000"]);
+    expect(seen.goods.en).toMatch(/вентилятор/i);
     // (packing lists seldom print a code: each line takes its own invoice's)
     const pl = (desc: string, hs?: string) => ({ packages: 10, grossKg: 100, lines: [{ desc: { en: desc, ar: desc }, packages: 10, netKg: 90, grossKg: 100, ...(hs ? { hs } : {}) }] as Line[] });
     FORM.submitDocument(st, sup, id, item(id, "PL").key, pdf("pl1"), "link", undefined, { number: "NE-PL-1", ...pl("LED lamps") });
     FORM.submitDocument(st, as(b), id, item(id, "PL", 2).key, pdf("pl2"), "link", undefined, { number: "SR-PL-1", ...pl("Table fans") });
-    expect(st.docs[item(id, "PL", 2).doc!].lines?.[0].hs).toBe("841451100001");
+    expect(st.docs[item(id, "PL", 2).doc!].lines?.[0].hs).toBe("8414510000");
     expect([item(id, "PL").state, item(id, "PL", 2).state]).toEqual(["checked", "checked"]);
     // one that prints another heading is flagged, naming its own supplier's packing list, and goes back to nobody: the
     // classification is the importer's and its broker's (the owner, 8 November)
@@ -131,7 +131,7 @@ describe("several suppliers in one shipment", () => {
 
   it("the importer says which supplier sends a certificate", () => {
     // biscuits, which need a health certificate from their maker
-    const id = open({ codes: ["190531000000"] });
+    const id = open({ codes: ["1905311100"] });
     second(id);
     const b = other(id);
     const cert = file(id).checklist.find((i) => i.owner === "ningbo" && senderChoosable(file(id), i));
@@ -150,7 +150,7 @@ describe("several suppliers in one shipment", () => {
 
   it("the other supplier sends the original certificates it sent itself, once the goods are shipped; the bills stay the file's", () => {
     // biscuits, whose health certificate travels as an original: the importer has the other supplier send it
-    const id = open({ codes: ["190531000000"] });
+    const id = open({ codes: ["1905311100"] });
     second(id);
     const b = other(id), cert = file(id).checklist.find((i) => i.owner === "ningbo" && i.type === "HEALTH")!;
     COMMANDS.chooseSender(st, imp, id, cert.key, b);
@@ -179,7 +179,7 @@ describe("several suppliers in one shipment", () => {
     setEnv({ now: () => Date.parse(later) });
     expect(isOverdue(item(id, "INV"), Date.parse(later))).toBe(true);
     // ceiling fans, which call for a Gulf type-examination certificate from their supplier
-    COMMANDS.addInvoice(st, imp, id, { name: "Foshan Ever-Breeze Electrical Co., Ltd.", email: "sales@ever-breeze.example", country: "CN" }, ["841451100005"]);
+    COMMANDS.addInvoice(st, imp, id, { name: "Foshan Ever-Breeze Electrical Co., Ltd.", email: "sales@ever-breeze.example", country: "CN" }, ["8414510000"]);
     const b = other(id);
     const asked = file(id).checklist.filter((i) => i.owner === b);
     expect(asked.map((i) => i.type)).toEqual(expect.arrayContaining(["INV", "GTEC"]));
@@ -190,7 +190,7 @@ describe("several suppliers in one shipment", () => {
     expect(isOverdue(item(id, "INV"), Date.parse(later))).toBe(true);
     // a certificate the first supplier was late with, moved to the other: due from the day it is asked of it
     setEnv({ now: () => Date.parse(AT) });
-    const bis = open({ codes: ["190531000000"] });
+    const bis = open({ codes: ["1905311100"] });
     setEnv({ now: () => Date.parse(later) });
     second(bis);
     const late = file(bis).checklist.find((i) => i.owner === "ningbo" && senderChoosable(file(bis), i))!;
@@ -285,8 +285,8 @@ describe("several suppliers in one shipment", () => {
 
   it("each supplier whose goods call for it sends its own KUCAS report: one per shipment invoice (owner, 9 Nov; TÜV KUCAS exporter's guide)", () => {
     // LED lamps from the first supplier, ceiling fans from the second: both under KUCAS
-    const id = open({ codes: ["853952000001"] });
-    COMMANDS.addInvoice(st, imp, id, { name: "Foshan Ever-Breeze Electrical Co., Ltd.", email: "sales@ever-breeze.example", country: "CN" }, ["841451100005"]);
+    const id = open({ codes: ["8539520001"] });
+    COMMANDS.addInvoice(st, imp, id, { name: "Foshan Ever-Breeze Electrical Co., Ltd.", email: "sales@ever-breeze.example", country: "CN" }, ["8414510000"]);
     const b = other(id);
     const kucas = goodToAdd(st, file(id)).find((r) => r.type === "KTIR")!;
     COMMANDS.askOptional(st, imp, id, kucas.id);

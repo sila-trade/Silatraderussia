@@ -10,7 +10,7 @@ import type { Line } from "@core/types";
 
 beforeAll(() => loadTariffFile(tariffPath()));
 
-const line = (qty: number, unit: string, more: Partial<Line> = {}) => ({ desc: "Welded steel pipes", hs: "730630000002", qty, unit, unitPrice: 1350, value: qty * 1350, origin: "TR", ...more }) as Line;
+const line = (qty: number, unit: string, more: Partial<Line> = {}) => ({ desc: "Welded steel pipes", hs: "7306301100", qty, unit, unitPrice: 1350, value: qty * 1350, origin: "TR", ...more }) as Line;
 
 describe("a quantity in a weight unit", () => {
   it("counts as kilos for the price comparison, in every way a document writes the unit", () => {

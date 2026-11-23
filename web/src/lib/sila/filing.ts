@@ -12,7 +12,7 @@ import { currentDocs, SALE_CHECKS } from "./view";
 import { clock } from "./env";
 import { kgPer } from "./units";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
-import { dutyEstimate, FX_CBR, hasRate, lineOf, ratesAsOf, toKwd, type Who } from "./tariff";
+import { dutyEstimate, FX_CBR, hasRate, lineOf, ratesAsOf, toKwd, type Who, isTariffCode } from "./tariff";
 import { customsValue, type ValuePart, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
 import { docIn, fromQuestion, rowDoc, rowDocId } from "./rows";
@@ -372,7 +372,7 @@ export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "p
   const out: DeclarationGap[] = [];
   lines.forEach((l, i) => {
     const line = i + 1, p = packed.lines[i];
-    if (!/^\d{12}$/.test(l.hs ?? "")) out.push({ field: "hs", line });
+    if (!isTariffCode(l.hs ?? "")) out.push({ field: "hs", line });
     if (!(l.desc?.en ?? l.desc?.ar ?? "").trim()) out.push({ field: "desc", line });
     if (!l.origin) out.push({ field: "origin", line });
     if (!(l.qty > 0)) out.push({ field: "qty", line });

@@ -37,7 +37,7 @@ describe("the broker's appointment, signed as the file opens and waiting on the 
     const { sheetWords } = await import("@core/sheet-words");
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv();
     const AT = "2026-10-01T09:00:00.000Z", st = seed(AT), imp = { org: "gulf", person: "p-fatima" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], payment: "open", share: false, broker: "mirqab" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["9403301100"], payment: "open", share: false, broker: "mirqab" }) as string;
     const s = st.shipments.find((x) => x.id === id)!;
     expect(s.awaitingBroker && s.brokerAskedAt && !s.broker).toBeTruthy();
     expect(stepsOf(s, Date.parse(AT)).find((x) => x.key === "papers")?.who).toEqual([s.awaitingBroker]);
@@ -78,7 +78,7 @@ describe("a payment record's own use (B4, 8 Nov: an MT103 read \"the broker decl
     const { sheetWords } = await import("@core/sheet-words");
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv();
     const AT = "2026-10-01T09:00:00.000Z", st = seed(AT), imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], payment: "advance", billKind: "paper", share: false, broker: "mirqab" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["9403301100"], payment: "advance", billKind: "paper", share: false, broker: "mirqab" }) as string;
     const s = st.shipments.find((x) => x.id === id)!;
     const use = (type: string, a: { org: string; person: string }) => sheetWords(st, s, s.checklist.find((i) => i.type === type)!, a, Date.parse(AT)).steps.at(-1)!.text;
     expect(use("SETTLE", imp).en).toMatch(/^.+ traces the payment with it, and ships once the money is in$/);

@@ -14,7 +14,7 @@ let st: State;
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 const form = (x: Partial<WizardForm>): WizardForm => ({ ...emptyForm(), ...x });
-const LAMPS = "853952000001";
+const LAMPS = "8539520001";
 
 describe("the new-file form's steps", () => {
   it("each step is answered only once what it asks is given", () => {
@@ -55,7 +55,7 @@ describe("the new-file form's steps", () => {
 
   it("the preview names who issues the delivery order as the file will ask it (manual run 5, M60)", () => {
     const sup = supplierChoices(st, "gulf").find((o) => o.country === "CN")!;
-    const LIPS = "330410000000";
+    const LIPS = "3304100000";
     const air = (x: Partial<WizardForm>) => wizardModel(st, "gulf", form({ exporter: sup.id, codes: [LIPS], mode: "air", incoterm: "FCA", payment: "open", post: "airport", ...x }), "");
     const order = (m: ReturnType<typeof wizardModel>) => m.checklist.find((i) => i.type === "DO")!;
     // a forwarder at home named at opening issues it: the file asks it, so the preview names no role in its place

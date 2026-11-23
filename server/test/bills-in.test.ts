@@ -28,7 +28,7 @@ const by = (org: string) => ({ org, person: Object.values(st.people).find((p) =>
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, {
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-    codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-06", eta: "2026-10-21", ...more,
+    codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-06", eta: "2026-10-21", ...more,
   }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);

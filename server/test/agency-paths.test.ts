@@ -28,14 +28,14 @@ describe("PAFN: the food's risk (Resolution 6/2023 Art. 1, 6)", () => {
   const SPICES = "SF-26-0398";
   const line = (hs: string, desc: string) => ({ ...file(SPICES).lines[0], hs, desc: { en: desc, ar: desc } }) as Line;
   const KINDS: [string, string, string][] = [
-    ["040120000000", "Pasteurised milk", "medium"], ["020714000000", "Frozen chicken cuts", "high"], ["100630000000", "Rice", "low"],
-    ["070200000000", "Tomatoes", "medium"], ["180632000000", "Chocolate", "medium"], ["150910000000", "Olive oil", "low"],
-    ["170490000000", "Sweets", "low"], ["220210000000", "Soft drink", "low"], ["210690000000", "Food preparation", "unset"],
+    ["0401209999", "Pasteurised milk", "medium"], ["0207149999", "Frozen chicken cuts", "high"], ["1006302100", "Rice", "low"],
+    ["0702000001", "Tomatoes", "medium"], ["1806329999", "Chocolate", "medium"], ["1509109999", "Olive oil", "low"],
+    ["1704909999", "Sweets", "low"], ["2202109999", "Soft drink", "low"], ["2106909999", "Food preparation", "unset"],
   ];
 
   it("high on a first import whatever the food; once imported before, by its kind", () => {
     const s = file(SPICES);
-    expect(lineRisk(st, s, line("100630000000", "Rice"), pafn())).toMatchObject({ risk: "high", reason: { en: expect.stringMatching(/^first import/) } });
+    expect(lineRisk(st, s, line("1006302100", "Rice"), pafn())).toMatchObject({ risk: "high", reason: { en: expect.stringMatching(/^first import/) } });
     st.orgs[s.importer].imported = KINDS.map(([hs]) => hs.slice(0, 6));
     for (const [hs, desc, risk] of KINDS) expect(lineRisk(st, s, line(hs, desc), pafn()).risk, desc).toBe(risk);
   });

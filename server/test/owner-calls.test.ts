@@ -224,10 +224,10 @@ describe("a question from customs is a conversation on the file", () => {
 describe("the file's goods are named by the tariff", () => {
   it("the invoice's own words stay on the invoice: the file keeps the tariff's name, for every party", () => {
     setEnv({ fabricate: false });
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Mundra", codes: ["100630000000"], share: false, broker: "mirqab", forwarder: "wafra", payment: "open" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Mundra", codes: ["1006302100"], share: false, broker: "mirqab", forwarder: "wafra", payment: "open" }) as string;
     const tariffName = file(id).goods;
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
-    const line = { desc: { en: "1121 Basmati rice, golden sella", ar: "1121 Basmati rice, golden sella" }, hs: "100630000000", qty: 1000, unit: "bag", unitPrice: 30, value: 30000, netKg: 25000, grossKg: 25200, packages: 1000, origin: "IN" };
+    const line = { desc: { en: "1121 Basmati rice, golden sella", ar: "1121 Basmati rice, golden sella" }, hs: "1006302100", qty: 1000, unit: "bag", unitPrice: 30, value: 30000, netKg: 25000, grossKg: 25200, packages: 1000, origin: "IN" };
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "b".repeat(64) }, "link", undefined, { number: "INV-77", currency: "USD", total: 30000, lines: [line] });
     expect(file(id).goods).toEqual(tariffName);
     expect(file(id).openedGoods).toBeUndefined();

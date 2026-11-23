@@ -17,7 +17,7 @@ const imp = { org: "gulf", person: "p-fatima" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const open = () => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-  codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-11-05", eta: "2026-11-20" } as NewShipment) as string;
+  codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-11-05", eta: "2026-11-20" } as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });

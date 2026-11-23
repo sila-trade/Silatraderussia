@@ -48,13 +48,13 @@ describe("a bill of lading ready to send or issue", () => {
 describe("Kuwait's tariff, HS 2022", () => {
   beforeAll(() => { loadTariffFile(tariffPath()); });
   it("has the headings HS 2022 added, with the agencies KGAC configures for them", () => {
-    for (const code of ["240411100000", "382759000005", "852411000000", "854911000000", "880621100000", "880730000002"]) expect(lineOf(code), code).toBeDefined();
-    expect(lineOf("880621100000")?.agencies).toEqual([83]);
-    expect(lineOf("880621900000")?.agencies).toEqual([13]);
+    for (const code of ["2404110001", "3827590000", "8524110011", "8549110000", "8806210001", "8807300000"]) expect(lineOf(code), code).toBeDefined();
+    expect(lineOf("8806210001")?.agencies).toEqual([83]);
+    expect(lineOf("8806210009")?.agencies).toEqual([13]);
   });
   it("so a drone with a camera needs the Interior Ministry's security systems approval and the Civil Aviation Authority's permit, from the importer before it ships", () => {
-    const s = { mode: "air", origin: { country: "CN" }, category: "general", etd: "2026-10-10T00:00:00.000Z", eta: "2026-10-11T00:00:00.000Z", lines: [{ hs: "880621100000" }], importer: "imp", exporter: "exp", broker: "brk" } as never;
-    const kw = tariffLines([{ hs: "880621100000" }]);
+    const s = { mode: "air", origin: { country: "CN" }, category: "general", etd: "2026-10-10T00:00:00.000Z", eta: "2026-10-11T00:00:00.000Z", lines: [{ hs: "8806210001" }], importer: "imp", exporter: "exp", broker: "brk" } as never;
+    const kw = tariffLines([{ hs: "8806210001" }]);
     expect(kw!.flatMap((l) => l.agencies)).toContain(83);
     const items = RULES.filter((r) => ruleApplies(r, s, kw)).map((r) => itemFor(r, s, kw));
     // (Decree-Law 89/2026, Art. 12: both, whatever the tariff names on the line)
@@ -69,8 +69,8 @@ describe("amounts in dinars", () => {
     expect(toKwd(1000, "JPY")).toBeCloseTo(2.05, 5);
     expect(hasRate("XYZ")).toBe(false);
     expect(toKwd(1000, "XYZ")).toBeNaN();
-    const line = { hs: "940542000000", desc: { en: "LED panels", ar: "" }, qty: 100, unit: "pcs", value: 1000, netKg: 50, grossKg: 60, origin: "CN" } as never;
-    expect(dutyEstimate([line], { currency: "JPY" })).toMatchObject({ rated: true, kwd: 0.103 });
+    const line = { hs: "9405420039", desc: { en: "LED panels", ar: "" }, qty: 100, unit: "pcs", value: 1000, netKg: 50, grossKg: 60, origin: "CN" } as never;
+    expect(dutyEstimate([line], { currency: "JPY" })).toMatchObject({ rated: true, kwd: 0.205 });
     expect(dutyEstimate([line], { currency: "XYZ" })).toMatchObject({ rated: false });
     const table = { "940542-CN": { usdKg: 6.25, years: "2023–2025" } };
     expect(valuationOf(line, { currency: "USD" }, table)).toBeDefined();
@@ -85,7 +85,7 @@ describe("a value against Kuwait's imports of the same product", () => {
   it("leaves out a country's price far from the world's: a few shipments of another product under the code", () => {
     setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
     // feed pellets at USD 0.42 a kilo; Kuwait's imports of 2309.90 from Romania average USD 24.65 (a premix's few tonnes)
-    const feed = { hs: "230990949999", desc: { en: "Feed pellets", ar: "" }, qty: 60000, unit: "kg", value: 25200, netKg: 60000, grossKg: 60600, origin: "RO" } as never;
+    const feed = { hs: "2309909609", desc: { en: "Feed pellets", ar: "" }, qty: 60000, unit: "kg", value: 25200, netKg: 60000, grossKg: 60600, origin: "RO" } as never;
     const table = { "230990-RO": { usdKg: 24.65, years: "2023–2025" }, "230990-WLD": { usdKg: 0.96, years: "2023–2025" } };
     const v = valuationOf(feed, { currency: "USD" }, table)!;
     expect(v.world).toBe(true);
@@ -96,7 +96,7 @@ describe("a value against Kuwait's imports of the same product", () => {
 
   it("is compared like for like: at its share of the CIF value, once the freight an FOB price leaves out is in", () => {
     setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
-    const line = { hs: "940542000000", desc: { en: "LED panels", ar: "" }, qty: 100, unit: "pcs", value: 800, netKg: 200, grossKg: 220, origin: "CN" } as never;
+    const line = { hs: "9405420039", desc: { en: "LED panels", ar: "" }, qty: 100, unit: "pcs", value: 800, netKg: 200, grossKg: 220, origin: "CN" } as never;
     const table = { "940542-CN": { usdKg: 6.25, years: "2023–2025" } };
     // USD 4 a kilo FOB is 64% of a CIF benchmark; with the freight a quarter on top, USD 5 is 80%
     expect(valuationOf(line, { currency: "USD" }, table)!.ratio).toBeCloseTo(0.64, 2);
@@ -191,7 +191,7 @@ describe("a duty-free origin through a free zone", () => {
   it("a mixed consignment's GCC certificate lists only the GCC goods: matched by goods, the rest flagged, not sent back", () => {
     const { st, s } = desks();
     const inv = st.docs[s.checklist.find((i) => i.type === "INV")!.doc!], coo = st.docs[s.checklist.find((i) => i.type === "COO")!.doc!];
-    const eg = { ...s.lines[0], desc: { en: "Fresh tomatoes, grade 1", ar: "طماطم طازجة" }, hs: "070200000000", origin: "EG" };
+    const eg = { ...s.lines[0], desc: { en: "Fresh tomatoes, grade 1", ar: "طماطم طازجة" }, hs: "0702000001", origin: "EG" };
     s.lines.push(eg);
     inv.lines = [...inv.lines!, eg];
     const pl = st.docs[s.checklist.find((i) => i.type === "PL")?.doc ?? ""];

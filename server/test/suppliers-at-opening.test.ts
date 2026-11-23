@@ -15,7 +15,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, ningbo = { org: "ningbo", person: "p-chen" }, jebel = { org: "jebel", person: "p-rashid" };
-const LAMPS = "940542000000", TRIKES = "950300100001", RICE = "100630000000";
+const LAMPS = "9405420039", TRIKES = "9503001001", RICE = "1006302100";
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string, part?: number) => file(id).checklist.find((i) => i.type === t && (i.part ?? 1) === (part ?? 1) && !i.question)!;

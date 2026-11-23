@@ -7,6 +7,7 @@ import { setEnv } from "@core/env";
 import { setTariff, type TariffData } from "@core/tariff";
 import { type CountryFile, type Place, placesIn, setPlaceLookup } from "@core/places";
 import { installSha256 } from "@ledger/index";
+import { HOME } from "@core/home";
 
 // The server's clock, identifiers and hash for the shared rules (docs/adr/0001), and Kuwait's tariff loaded once.
 
@@ -73,8 +74,9 @@ export function locodeDir(configured = process.env.LOCODE_DIR) {
 export function tariffPath(configured?: string) {
   if (configured) return configured;
   const here = path.dirname(fileURLToPath(import.meta.url));
-  for (const p of [path.resolve(here, "../../../web/public/data/kw-tariff.json"), path.resolve(here, "data/kw-tariff.json"), path.resolve(here, "../data/kw-tariff.json")]) if (fs.existsSync(p)) return p;
-  throw new Error("kw-tariff.json not found: set TARIFF_FILE");
+  const file = HOME.tariff.file;
+  for (const p of [path.resolve(here, `../../../web/public/data/${file}`), path.resolve(here, `data/${file}`), path.resolve(here, `../data/${file}`)]) if (fs.existsSync(p)) return p;
+  throw new Error(`${file} not found: set TARIFF_FILE`);
 }
 
 export function loadTariffFile(file: string): TariffData {

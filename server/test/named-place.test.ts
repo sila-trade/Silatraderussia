@@ -23,7 +23,7 @@ const as = (org: string) => ({ org, person: Object.values(st.people).find((p) =>
 const pdf = (tag: string) => ({ name: `${tag}.pdf`, size: 1000, sha256: (++n).toString(16).padStart(64, "0") });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF",
-  codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30", ...more,
+  codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30", ...more,
 } as NewShipment) as string;
 const premises = () => st.orgs.gulf.city;
 

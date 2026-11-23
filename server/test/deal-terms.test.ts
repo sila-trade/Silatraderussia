@@ -23,7 +23,7 @@ const supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
-const RICE = { desc: { en: "1121 Basmati rice", ar: "1121 Basmati rice" }, hs: "100630000000", qty: 1000, unit: "bag", unitPrice: 30, value: 30000, netKg: 25000, grossKg: 25200, packages: 1000, origin: "IN" };
+const RICE = { desc: { en: "1121 Basmati rice", ar: "1121 Basmati rice" }, hs: "1006302100", qty: 1000, unit: "bag", unitPrice: 30, value: 30000, netKg: 25000, grossKg: 25200, packages: 1000, origin: "IN" };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 // the Central Bank's table, as the server installs it from its feed: the product converts at no other rate
@@ -34,7 +34,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false, agencie
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
 const open = (incoterm: string, termsCode?: string, more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm, ...(termsCode ? { termsCode } : {}),
-  codes: ["100630000000"], share: false, broker: "mirqab", payment: "open", ...more,
+  codes: ["1006302100"], share: false, broker: "mirqab", payment: "open", ...more,
 }) as string);
 const invoice = (id: string, incoterm: string, total = 30000) =>
   FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, { name: "inv.pdf", size: 1000, sha256: "a".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", incoterm, total, lines: [{ ...RICE, value: total }] });

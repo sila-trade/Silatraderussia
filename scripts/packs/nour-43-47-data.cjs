@@ -20,8 +20,8 @@ const S43 = totals({
   carrier: AIRLINE_GZ, awb: awb("781", 3310462), flight: "CR 7714",
   invoiceNo: "NTS-INV-26-0243", proformaNo: "NTS-PI-26-0243", marks: "NOUR / KUWAIT / NTS-0243 / 1-350", badOrigin: "VN",
   lines: [
-    { desc: "أكواب شرب زجاجية، 300 مل، طقم من 6", hs: "701337000000", unit: "طقم", qty: 4000, price: 3.2, origin: "CN", packages: 200, net: 3200, gross: 3700 },
-    { desc: "أطباق تقديم زجاجية، 28 سم", hs: "701349000000", unit: "قطعة", qty: 6000, price: 1.6, origin: "CN", packages: 150, net: 3000, gross: 3450 },
+    { desc: "أكواب شرب زجاجية، 300 مل، طقم من 6", hs: "7013371000", unit: "طقم", qty: 4000, price: 3.2, origin: "CN", packages: 200, net: 3200, gross: 3700 },
+    { desc: "أطباق تقديم زجاجية، 28 سم", hs: "7013491000", unit: "قطعة", qty: 6000, price: 1.6, origin: "CN", packages: 150, net: 3000, gross: 3450 },
   ],
   dates: { pi: "2026-11-06", inv: "2026-11-12", awb: "2026-11-13", eta: "2026-11-14", do: "2026-11-15" },
 });
@@ -36,8 +36,8 @@ const S44 = totals({
   haulier: HAULIER, truck: "شاحنة د ه ص 4417، مقطورة د ر ب 2290 (السعودية)", plate: "4417", cmr: "GLT-CMR-26-04412",
   invoiceNo: "NTS-INV-26-0244", proformaNo: "NTS-PI-26-0244", plNo: "NTS-PL-26-0244", marks: "NOUR / KUWAIT / NTS-0244 / 1-1400",
   lines: [
-    { desc: "رقائق ألومنيوم منزلية، لفة 30 م × 45 سم", hs: "760711100000", unit: "لفة", qty: 48000, price: 4.1, origin: "SA", packages: 1000, net: 9600, gross: 10400 },
-    { desc: "رقائق ألومنيوم مبطّنة بالورق، لفة 50 م", hs: "760719100000", unit: "لفة", qty: 12000, price: 6.5, origin: "SA", packages: 400, net: 4200, gross: 4600 },
+    { desc: "رقائق ألومنيوم منزلية، لفة 30 م × 45 سم", hs: "7607111101", unit: "لفة", qty: 48000, price: 4.1, origin: "SA", packages: 1000, net: 9600, gross: 10400 },
+    { desc: "رقائق ألومنيوم مبطّنة بالورق، لفة 50 م", hs: "7607191000", unit: "لفة", qty: 12000, price: 6.5, origin: "SA", packages: 400, net: 4200, gross: 4600 },
   ],
   // the added packing list's first line, 800 kg under (still over its net weight: a form refuses gross under net)
   badGross: 9600,
@@ -55,10 +55,10 @@ const S45 = totals({
   pol: "ميناء نينغبو، الصين (CNNGB)", pod: "ميناء الشويخ، الكويت (KWSWK)", place: "جدة", incoterm: "CFR ميناء الشويخ", currency: "USD", from: "CN",
   producer: { ar: "شركة تشجيانغ يونغكانغ للأدوات المنزلية", name: "Zhejiang Yongkang Homeware Co., Ltd.", addr: ["Yongkang, Jinhua, Zhejiang", "China"] },
   carrier: POC, vessel: "PACIFIC JADE", voyage: "2645W", container: container("POCU", "264518"), seal: "PO2645077", swb: "POCL26NGB04512",
-  invoiceNo: "NTS-INV-26-0245", proformaNo: "NTS-PI-26-0245", marks: "NOUR / KUWAIT / NTS-0245 / 1-650", badHs: "691200000001",
+  invoiceNo: "NTS-INV-26-0245", proformaNo: "NTS-PI-26-0245", marks: "NOUR / KUWAIT / NTS-0245 / 1-650", badHs: "6912002100",
   lines: [
-    { desc: "طقم أواني طهي من الصلب المقاوم للصدأ، 10 قطع", hs: "732393000000", unit: "طقم", qty: 2400, price: 21.5, origin: "CN", packages: 400, net: 9600, gross: 10560 },
-    { desc: "طقم شاي من البورسلين، 15 قطعة", hs: "691110000001", unit: "طقم", qty: 3000, price: 9.8, origin: "CN", packages: 250, net: 4500, gross: 5100 },
+    { desc: "طقم أواني طهي من الصلب المقاوم للصدأ، 10 قطع", hs: "7323930000", unit: "طقم", qty: 2400, price: 21.5, origin: "CN", packages: 400, net: 9600, gross: 10560 },
+    { desc: "طقم شاي من البورسلين، 15 قطعة", hs: "6911100000", unit: "طقم", qty: 3000, price: 9.8, origin: "CN", packages: 250, net: 4500, gross: 5100 },
   ],
   transfer: { ref: "STB-OUT-26-61845", date: "2026-10-24" },
   dates: { pi: "2026-10-20", inv: "2026-10-28", board: "2026-10-29", bl: "2026-10-29", eta: "2026-11-14", do: "2026-11-15" },
@@ -78,8 +78,8 @@ const S46 = totals({
   carrier: AGC, vessel: "GULF HORIZON", voyage: "2646S", containers: [container("AGLU", "264611"), container("AGLU", "264627")], seal: "AG2646031", bl: "AGCL26DMM05446",
   invoiceNo: "NTS-INV-26-0246", proformaNo: "NTS-PI-26-0246", plNo: "NTS-PL-26-0246", marks: "NOUR / KUWAIT / NTS-0246 / 1-2000",
   lines: [
-    { desc: "مغسلة حمام من البورسلين مع قاعدة", hs: "691010000000", unit: "قطعة", qty: 1200, price: 165, origin: "SA", packages: 1200, net: 21600, gross: 24000 },
-    { desc: "مرحاض أرضي من البورسلين مع خزان", hs: "691010000000", unit: "قطعة", qty: 800, price: 240, origin: "SA", packages: 800, net: 20000, gross: 22400 },
+    { desc: "مغسلة حمام من البورسلين مع قاعدة", hs: "6910100000", unit: "قطعة", qty: 1200, price: 165, origin: "SA", packages: 1200, net: 21600, gross: 24000 },
+    { desc: "مرحاض أرضي من البورسلين مع خزان", hs: "6910100000", unit: "قطعة", qty: 800, price: 240, origin: "SA", packages: 800, net: 20000, gross: 22400 },
   ],
   coo: { number: "ECC-GCC-26-41246", chamber: "وزارة الصناعة والثروة المعدنية" },
   credit: { number: "STB-ILC-26-1146", days: 21, latest: "2026-11-20", expiry: "2026-12-15" },
@@ -98,8 +98,8 @@ const S47 = totals({
   carrier: AGC, vessel: "GULF CREST", voyage: "2647S", containers: [container("AGLU", "264733"), container("AGLU", "264749"), container("AGLU", "264755")], seal: "AG2647052", bl: "AGCL26DMM05447",
   invoiceNo: "NTS-INV-26-0247", proformaNo: "NTS-PI-26-0247", plNo: "NTS-PL-26-0247", marks: "NOUR / KUWAIT / NTS-0247 / 1-1600",
   lines: [
-    { desc: "مكتب حديدي، 160 × 80 سم", hs: "940310100000", unit: "قطعة", qty: 900, price: 620, origin: "SA", packages: 900, net: 40500, gross: 43200 },
-    { desc: "خزانة ملفات حديدية، 4 أدراج", hs: "940310900000", unit: "قطعة", qty: 700, price: 540, origin: "SA", packages: 700, net: 31500, gross: 33600 },
+    { desc: "مكتب حديدي، 160 × 80 سم", hs: "9403105100", unit: "قطعة", qty: 900, price: 620, origin: "SA", packages: 900, net: 40500, gross: 43200 },
+    { desc: "خزانة ملفات حديدية، 4 أدراج", hs: "9403109809", unit: "قطعة", qty: 700, price: 540, origin: "SA", packages: 700, net: 31500, gross: 33600 },
   ],
   coo: { number: "RCC-GCC-26-17447", chamber: "وزارة الصناعة والثروة المعدنية" },
   credit: { number: "STB-ILC-26-1147", days: 21, latest: "2026-11-08", amended: "2026-11-20", expiry: "2026-12-20", amendment: "1" },

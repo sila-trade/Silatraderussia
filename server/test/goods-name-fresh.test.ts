@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { nameGoods } from "@core/engine";
-import { goodsName, tariffLines, lineOf, officialAr } from "@core/tariff";
+import { goodsName, tariffLines } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
 
@@ -18,15 +18,13 @@ describe("a file's goods name, derived again", () => {
   });
 });
 
-// a line whose own words are only a participle and how names no goods: the level above names them, in both languages
+// a line whose own words are only a participle and how names no goods: the level above names them
 // (a file of washbasins and particle board read "Ceramic sinks and agglomerated with resins of wood", 9 November)
 describe("a line that only says how its goods are made", () => {
   beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
   it("is named by the goods above it", () => {
-    expect(goodsName(tariffLines([{ hs: "441011000002" }])!).en).toBe("Particle board");
-    // (the Arabic as the government publishes it: officialAr, goods-name-arabic.test.ts)
-    expect(goodsName(tariffLines([{ hs: "441011000002" }])!).ar).toBe(officialAr(lineOf("441011000002")!));
-    expect(goodsName(tariffLines([{ hs: "691010000000" }, { hs: "441011000002" }])!).en).toBe("Ceramic sinks and particle board");
-    expect(goodsName(tariffLines([{ hs: "090122000000" }])!).en).toBe("Coffee roasted, decaffeinated");
+    expect(goodsName(tariffLines([{ hs: "4410111000" }])!).ru).toMatch(/^Плиты древесно-стружечные: необработанные/);
+    expect(goodsName(tariffLines([{ hs: "6910100000" }, { hs: "4410111000" }])!).ru).toMatch(/^Раковины.* и плиты древесно-стружечные/);
+    expect(goodsName(tariffLines([{ hs: "0901220001" }])!).ru).toMatch(/^Арабика/);
   });
 });

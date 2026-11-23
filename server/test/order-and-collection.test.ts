@@ -36,7 +36,7 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
 const open = (more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-  codes: ["100630000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more,
+  codes: ["1006302100"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more,
 }) as string);
 const eta = new Date(Date.parse(AT) + 20 * 86_400_000).toISOString(), etd = new Date(Date.parse(AT) + 2 * 86_400_000).toISOString();
 /** the supplier sends what the collection lists, each with its number (the transport document with its dates) */
@@ -360,8 +360,8 @@ describe("the seller's verified accounts (owner, 3 Nov)", () => {
   it("the collection's proceeds go to an account Sila verified, the one named for the file; payments are checked against it", () => {
     // the seller verified with one account, and a second it added with its bank's letter
     const o = st.orgs.ningbo;
-    o.kyb!.given = { at: AT, iban: "CN111111111111", bank: "Bank of China, BKCHCNBJ", letter: "DOC-L1" };
-    o.kyb!.checks.bank = { state: "ok", at: AT, source: { en: "", ar: "" }, ref: "CN111111111111" };
+    o.kyb!.given = { at: AT, iban: "CN1111111111", bank: "Bank of China, BKCHCNBJ", letter: "DOC-L1" };
+    o.kyb!.checks.bank = { state: "ok", at: AT, source: { en: "", ar: "" }, ref: "CN1111111111" };
     o.kyb!.accounts = [{ id: "AC-2", iban: "6222021009987654321", bank: "Bank of Hangzhou", letter: "DOC-L2", at: AT, by: "p-chen", check: { state: "ok", at: AT, source: { en: "", ar: "" } } }];
     const id = open({ payment: "cad", collection: "dp" });
     proforma(id);
@@ -372,9 +372,9 @@ describe("the seller's verified accounts (owner, 3 Nov)", () => {
     expect(file(id).sellerAccount).toBe("6222021009987654321");
     // naming another for the file: only among the verified
     expect(() => COMMANDS.pickAccount(st, supplier, id, "SA0380000000608010167519")).toThrow(expect.objectContaining({ code: "not_verified_account" }));
-    expect(() => COMMANDS.pickAccount(st, imp, id, "CN111111111111")).toThrow(expect.objectContaining({ code: "not_seller" }));
-    COMMANDS.pickAccount(st, supplier, id, "CN111111111111");
-    expect(file(id).sellerAccount).toBe("CN111111111111");
+    expect(() => COMMANDS.pickAccount(st, imp, id, "CN1111111111")).toThrow(expect.objectContaining({ code: "not_seller" }));
+    COMMANDS.pickAccount(st, supplier, id, "CN1111111111");
+    expect(file(id).sellerAccount).toBe("CN1111111111");
   });
 });
 

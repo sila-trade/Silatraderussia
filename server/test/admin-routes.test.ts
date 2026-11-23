@@ -96,8 +96,8 @@ describe("Kuwait's tariff, public data", () => {
   it("gives a line by its code to anyone, and says when a code isn't in the tariff", async () => {
     const line = await app.inject({ method: "GET", url: "/api/ref/tariff/9405.42.00.0000" });
     expect(line.statusCode).toBe(200);
-    expect(line.json()).toMatchObject({ code: "940542000000" });
-    const none = await app.inject({ method: "GET", url: "/api/ref/tariff/999999999999" });
+    expect(line.json()).toMatchObject({ code: "9405420039" });
+    const none = await app.inject({ method: "GET", url: "/api/ref/tariff/9999999999" });
     expect(none.statusCode).toBe(404);
     expect(none.json()).toMatchObject({ error: "not_in_the_tariff" });
   });

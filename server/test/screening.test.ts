@@ -270,7 +270,7 @@ describe("screening on Sila", () => {
     const asOf = (days: number) => pool.query("update ref_tariff_versions set source = jsonb_set(source, '{asOf}', to_jsonb($1::text)) where active", [new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)]);
     await asOf(10);
     // (as many lines as the tariff file holds)
-    const lines = (JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/kw-tariff.json"), "utf8")) as { lines: unknown[] }).lines.length;
+    const lines = (JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: unknown[] }).lines.length;
     const fresh = (await admin.call("GET", "/api/ops")).json();
     expect(fresh.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: true, detail: expect.stringMatching(new RegExp(`^version \\d+, ${lines} lines, imported .*hscode-kw\\.com[^:]*: duty, unit[^.]*$`)) });
     await asOf(200);

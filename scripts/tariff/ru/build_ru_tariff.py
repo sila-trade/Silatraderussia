@@ -6,7 +6,8 @@ import json, re, sys, datetime
 items, notes, today, out_path = json.load(open(sys.argv[1])), json.load(open(sys.argv[2])), sys.argv[3], sys.argv[4]
 
 def clean(n): return re.sub(r"\s+", " ", n).strip().rstrip(":").strip()
-GENERIC = re.compile(r"^(прочие|прочий|прочая|прочее|прочих|прочие:)$|^(прочие|прочий|прочая)\b.{0,30}$", re.I)
+# a line whose own words don't name its goods (tariff.ts ruLineName reads it the same way): "прочие", a qualifier, one adjective
+GENERIC = re.compile(r"^(прочи[еийх]|прочая|прочее|прочего|кроме|частей|части|с|со|из|в|во|для|без|не|на|по|при|массой|весом|стоимостью|мощностью|объемом|шириной|толщиной|длиной|диаметром|высотой|содержащи[еймх]|более|менее|бывши[ей]|новы[ей]|предназначенны[ей]|используемы[ей]|сорта|свежие|охлажденные|замороженные|сушеные)(?=[\s,:;.()]|$)|^([а-яё-]+(ый|ий|ой|ая|яя|ое|ее|ые|ие)(,|\s+или\s|\s+в\s|\s+для\s|$)|\d)", re.I)
 
 def base_rate(t):
     t = re.sub(r"\s+", " ", t).strip()
@@ -16,15 +17,18 @@ def base_rate(t):
     if m: return float(m.group(1).replace(",", ".")), m.group(2)
     return None, t
 
-units = [["кг", "кг"]]
+# [the key Sila's quantity rules read (filing.ts tariffQty), the ЕТТ's own name]: "–" (no supplementary unit) is the net
+# weight in kilograms, which every line declares
+EN = {"кг": "kg", "шт": "unit", "л": "litre", "1000 шт": "1,000 pieces", "пар": "pairs", "м": "metre", "м2": "m²", "м²": "m²", "м3": "m³", "м³": "m³", "1000 кВт·ч": "1,000 kWh", "кар": "carat"}
+units = [["kg", "кг"]]
 # the formulas whose subscripts the PDF's text drops
 FORMULA = {"кг P O": "кг P2O5", "кг K O": "кг K2O", "кг H O": "кг H2O2", "кг N": "кг N", "кг U": "кг U", "кг KOH": "кг KOH", "кг NaOH": "кг NaOH"}
 def unit_ix(u):
     u = FORMULA.get(re.sub(r"\s+", " ", u.strip()), re.sub(r"\s+", " ", u.strip()))
     if not u or u == "–": return 0
     for i, x in enumerate(units):
-        if x[0] == u: return i
-    units.append([u, ""]); return len(units) - 1
+        if x[1] == u: return i
+    units.append([EN.get(u, u), u]); return len(units) - 1
 
 headings, subheadings, groups, names, lines, ett, applied = {}, {}, {}, {}, [], {}, {}
 stack = []  # (level, name, code)
@@ -59,6 +63,10 @@ for it in items:
     if GENERIC.match(nm) or len(nm) < 18:
         names[code] = [" – ".join(chain + [nm]), ""]
     lines.append([code, nm, "", rate, unit_ix(it["unit"]), [], [], spec, -1])
+    # a subheading the tariff prints only as its one line ("0910 30 000 0 – турмерик"): named by that line, or the level
+    # above where the line's words only qualify
+    if code[6:] == "0000" and code[:6] not in subheadings:
+        subheadings[code[:6]] = nm if not GENERIC.match(nm) else (chain[-1] if chain else nm)
 
 src = {
     "tariff": "Единая Товарная номенклатура внешнеэкономической деятельности ЕАЭС и Единый таможенный тариф ЕАЭС (Решение Совета ЕЭК от 14.09.2021 № 80), по главам, как их публикует ЕЭК (eec.eaeunion.org/comission/department/catr/ett, главы в редакциях по 01.11.2026)",

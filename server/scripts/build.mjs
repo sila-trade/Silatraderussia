@@ -17,6 +17,7 @@ await build({
   logLevel: "info",
 });
 fs.mkdirSync(path.join(root, "dist/data"), { recursive: true });
-fs.copyFileSync(path.resolve(root, "../web/public/data/kw-tariff.json"), path.join(root, "dist/data/kw-tariff.json"));
+// the home tariff (web/src/lib/sila/home.ts: HOME.tariff.file)
+fs.copyFileSync(path.resolve(root, "../web/public/data/ru-tariff.json"), path.join(root, "dist/data/ru-tariff.json"));
 // UN/LOCODE, for the places goods leave from
 fs.cpSync(path.resolve(root, "../web/public/data/locode"), path.join(root, "dist/data/locode"), { recursive: true });

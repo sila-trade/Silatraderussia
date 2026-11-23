@@ -30,16 +30,16 @@ const gcc = (): Shipment => {
 describe("run E", () => {
   it("a file line that isn't one of Kuwait's tariff holds the declaration, and nothing goes back to the supplier (D345)", () => {
     const s = st.shipments.find((x) => runChecks(st, x).find((c) => c.key === "hs")?.state === "pass")!;
-    const bad = { ...s, lines: s.lines.map((l, i) => (i === 0 ? { ...l, hs: "999999999999", estimate: undefined } : l)) };
+    const bad = { ...s, lines: s.lines.map((l, i) => (i === 0 ? { ...l, hs: "9999999999", estimate: undefined } : l)) };
     const c = runChecks(st, bad).find((x) => x.key === "hs")!;
     expect(c.state).toBe("fail");
     expect(c.docs).toEqual([]);
-    expect(c.detail.en).toMatch(/^999999999999 on the file isn't a line of Kuwait's tariff: correct the file's goods/);
+    expect(c.detail.en).toMatch(/^9999999999 on the file isn't a line of Kuwait's tariff: correct the file's goods/);
   });
 
   it("the supplier's invoice isn't sent back for the file's own line: the check names no document, and nothing goes back (D350)", () => {
     const s = st.shipments.find((x) => runChecks(st, x).find((c) => c.key === "hs")?.state === "pass" && x.checklist.some((i) => i.type === "INV" && !!i.doc))!;
-    s.lines = s.lines.map((l, i) => (i === 0 ? { ...l, hs: "999999999999", estimate: undefined } : l));
+    s.lines = s.lines.map((l, i) => (i === 0 ? { ...l, hs: "9999999999", estimate: undefined } : l));
     recheck(st, s);
     const inv = s.checklist.find((i) => i.type === "INV" && !!i.doc)!;
     expect(s.checks.find((c) => c.key === "hs")!.state).toBe("fail");
@@ -57,12 +57,12 @@ describe("run E on batch AD", () => {
   it("a file line that isn't one of Kuwait's leads the importer's step to correct the file, and its broker waits on it (D351)", () => {
     // (a file with nothing else open, so this alone leads)
     const s = st.shipments.find((x) => !!x.broker && !isDeclared(x) && x.checklist.some((i) => i.type === "INV" && !!i.doc) && !x.checklist.some((i) => i.state === "needs_correction") && runChecks(st, x).every((c) => c.state !== "fail"))!;
-    s.lines = s.lines.map((l, i) => (i === 0 ? { ...l, hs: "940320900000", estimate: undefined } : l));
+    s.lines = s.lines.map((l, i) => (i === 0 ? { ...l, hs: "9403209999", estimate: undefined } : l));
     recheck(st, s);
     const imp = step(s, s.importer);
     expect(imp.tone).toBe("fix");
     expect(imp.title).toBe("Correct the file's details");
-    expect(imp.body).toMatch(/^940320900000 on the file isn't a line of Kuwait's tariff/);
+    expect(imp.body).toMatch(/^9403209999 on the file isn't a line of Kuwait's tariff/);
     expect(imp.primary?.kind).toBe("details");
     const brk = step(s, s.broker!);
     expect(brk.tone).toBe("wait");
@@ -83,7 +83,7 @@ describe("the broker gives the goods their codes (the owner, 10 Nov)", () => {
     const s = clean(), broker = as(s.broker!);
     expect(canReclassify(st, s, broker)).toBe(true);
     const codes = s.lines.map((l) => l.hs);
-    const next = [...codes]; next[0] = codes[0] === "940320909999" ? "940320900001" : "940320909999";
+    const next = [...codes]; next[0] = codes[0] === "9403208009" ? "9403202009" : "9403208009";
     COMMANDS.correctDetails(st, broker, s.id, { codes: next });
     const f = st.shipments.find((x) => x.id === s.id)!;
     expect(f.lines[0].hs).toBe(next[0]);
@@ -99,7 +99,7 @@ describe("the broker gives the goods their codes (the owner, 10 Nov)", () => {
   });
   it("a file line outside Kuwait's tariff: the broker's step is to correct the codes, or ask the importer (D354)", () => {
     const s = clean();
-    s.lines = s.lines.map((l, i) => (i === 0 ? { ...l, hs: "940320900000", estimate: undefined } : l));
+    s.lines = s.lines.map((l, i) => (i === 0 ? { ...l, hs: "9403209999", estimate: undefined } : l));
     recheck(st, s);
     const v = viewFor(st, s.broker!), o = v.orgs[s.broker!], p = Object.values(v.people).find((x) => x.org === s.broker && !x.left)!;
     const plan = planFor(v.shipments.find((x) => x.id === s.id)!, { ws: "broker", org: o, person: p, actor: { org: s.broker!, person: p.id }, admin: true, licensed: true, st: v } as never,
@@ -114,26 +114,26 @@ describe("the broker gives the goods their codes (the owner, 10 Nov)", () => {
 describe("run E, the goods a brokerage reads", () => {
   it("the request a client's brokerage answers names the goods as the file opened, as its file does until the invoice is sent on (D352)", () => {
     const s = st.shipments.find((x) => x.checklist.some((i) => i.type === "INV" && !!i.doc))!;
-    const opened = [{ ...s.lines[0], hs: "940320900001", desc: { en: "Fixed shelves", ar: "رفوف ثابتة" } }];
+    const opened = [{ ...s.lines[0], hs: "9403202009", desc: { en: "Fixed shelves", ar: "رفوف ثابتة" } }];
     Object.assign(s, { opened, goods: { en: "Fixed shelves for shops and metal furniture n.e.s", ar: "x" } });
     const seen = goodsSeen(s, false);
     expect(seen.lines).toEqual(opened);
     expect(seen.goods.en).not.toBe(s.goods.en);
     expect(askedBrief(st, s).goods).toEqual(seen.goods);
-    expect(askedBrief(st, s).lines?.map((l) => l.hs)).toEqual(["940320900001"]);
+    expect(askedBrief(st, s).lines?.map((l) => l.hs)).toEqual(["9403202009"]);
     // whoever sees the invoice reads its goods
     expect(goodsSeen(s, true).goods).toEqual(s.goods);
   });
 
-  it("a goods name drops the tariff's \"n.e.s.\", which only narrows it (D353)", () => {
-    expect(goodsName([lineOf("940320909999")!]).en).toBe("Metal furniture");
-    expect(goodsName([lineOf("940320909999")!, lineOf("940320900001")!]).en).toBe("Metal furniture and fixed shelves for shops");
+  it("a goods name is the Commission's words; two read together (D353)", () => {
+    expect(goodsName([lineOf("9403208009")!]).ru).toBe("Мебель металлическая прочая");
+    expect(goodsName([lineOf("9403208009")!, lineOf("9403202009")!]).ru).toMatch(/^Мебель металлическая прочая и /);
   });
 });
 
 describe("run D", () => {
   it("the same act pressed twice running goes once: the second press carries the first one's key (D336)", () => {
-    const args = [{ mode: "land", codes: ["392510000000"], exporter: "o-1" }];
+    const args = [{ mode: "land", codes: ["3925100000"], exporter: "o-1" }];
     const a = keyFor("createShipment", args, 1_000);
     expect(keyFor("createShipment", args, 2_500)).toBe(a);
     // another act between them, or seconds later: a new act
@@ -142,7 +142,7 @@ describe("run D", () => {
     const b = keyFor("createShipment", args, 4_000);
     expect(keyFor("createShipment", args, 10_000)).not.toBe(b);
     // the same act with other details is another act
-    expect(keyFor("createShipment", [{ ...args[0], codes: ["392590000000"] }], 10_500)).not.toBe(keyFor("createShipment", args, 10_400));
+    expect(keyFor("createShipment", [{ ...args[0], codes: ["3925909999"] }], 10_500)).not.toBe(keyFor("createShipment", args, 10_400));
   });
 
   it("a GCC file names its certificate of origin the GCC's everywhere, until a general one is sent (D337)", () => {

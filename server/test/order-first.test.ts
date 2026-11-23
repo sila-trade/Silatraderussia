@@ -23,7 +23,7 @@ describe("the order leads the supplier's steps", () => {
     const EN = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
     const imp = { org: "gulf", person: "p-fatima" };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-      codes: ["940542000000"], share: true, broker: "mirqab", payment: "ncv", billKind: "ebl" } as never) as string;
+      codes: ["9405420039"], share: true, broker: "mirqab", payment: "ncv", billKind: "ebl" } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
     const step = () => {

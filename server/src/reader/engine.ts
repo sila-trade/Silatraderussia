@@ -6,7 +6,7 @@ import { arabicText, linesOf, readingOrder, rightToLeftPage, wordsOf, type PdfTe
 
 // Sila's own OCR, on the server it runs on (nothing leaves it): Tesseract 5 reads each page image twice, with its
 // Arabic model and with its English one, and each word is taken from the reading that fits it. One model reads its own
-// script well and the other's badly ("080410210000" read as "00" by the Arabic one, "الوجهة" as "deol" by the English
+// script well and the other's badly ("0804100000" read as "00" by the Arabic one, "الوجهة" as "deol" by the English
 // one), so a page that mixes them, an Arabic invoice with its numbers, codes and an English line, reads as printed.
 // Where the PDF carries its own text, that text says which script stands where and is the figures and Latin letters
 // as stored; what the page shows and what the PDF stores agree, or the word is marked for the sender to check. No

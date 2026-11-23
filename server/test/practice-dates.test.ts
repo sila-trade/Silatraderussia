@@ -27,14 +27,14 @@ beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, 
 
 describe("under a letter of credit, the sale sets the credit's day", () => {
   it("the credit is due by the day the goods ship, and the proforma has no due date", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["100630000000"], payment: "lc", etd: day(30) }) as string;
+    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["1006302100"], payment: "lc", etd: day(30) }) as string;
     expect(item(id, "LC").dueAt?.slice(0, 10)).toBe(day(30));
     expect(item(id, "PROFORMA").dueAt).toBeUndefined();
   });
 
   it("the proforma has no due date under any payment, nor once the dates move", () => {
     for (const pay of [{ payment: "open" }, { payment: "cad", collection: "dp" }, { payment: "cad", collection: "da" }, { payment: "advance" }, { payment: "lc" }] as const) {
-      const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["100630000000"], ...pay, etd: day(30), eta: day(50) }) as string;
+      const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["1006302100"], ...pay, etd: day(30), eta: day(50) }) as string;
       expect(item(id, "PROFORMA").dueAt, JSON.stringify(pay)).toBeUndefined();
       COMMANDS.updateDates(st, imp, id, new Date(now + 20 * DAY).toISOString(), new Date(now + 40 * DAY).toISOString());
       expect(item(id, "PROFORMA").dueAt, JSON.stringify(pay)).toBeUndefined();
@@ -42,7 +42,7 @@ describe("under a letter of credit, the sale sets the credit's day", () => {
   });
 
   it("a proforma that states the day to open the credit by sets it", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["100630000000"], payment: "lc", etd: day(30) }) as string;
+    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["1006302100"], payment: "lc", etd: day(30) }) as string;
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", creditBy: new Date(now + 12 * DAY).toISOString() });
     expect(item(id, "LC").dueAt?.slice(0, 10)).toBe(day(12));
   });
@@ -51,7 +51,7 @@ describe("under a letter of credit, the sale sets the credit's day", () => {
 describe("days no rule sets", () => {
   it("no day of Sila's to declare by: the declaration's documents are due by the free time this shipment's delivery order states", () => {
     expect(dueAt("before_declaration", { etd: day(5), eta: day(20), mode: "sea" })).toBeUndefined();
-    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["100630000000"], payment: "open", etd: day(5), eta: day(20) }) as string;
+    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["1006302100"], payment: "open", etd: day(5), eta: day(20) }) as string;
     const declaring = file(id).checklist.filter((i) => i.due === "before_declaration");
     expect(declaring.length).toBeGreaterThan(0);
     expect(declaring.every((i) => !i.dueAt)).toBe(true);
@@ -70,13 +70,13 @@ describe("days no rule sets", () => {
   });
 
   it("the carrier's transport document can be sent whenever it is issued, not from a day Sila picks", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["100630000000"], payment: "open", etd: day(30) }) as string;
+    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["1006302100"], payment: "open", etd: day(30) }) as string;
     const bl = file(id).checklist.find((i) => i.type === "BL" || i.type === "AWB" || i.type === "SWB" || i.type === "EBL");
     if (bl) expect(isActionable(bl, file(id), now)).toBe(true);
   });
 
   it("what customs asks for is due by the day the officer gives, or none", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["100630000000"], payment: "open", incoterm: "FOB", billKind: "paper" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["1006302100"], payment: "open", incoterm: "FOB", billKind: "paper" }) as string;
     // the broker takes the shipment on, and with it the file goes to customs as the importer consented
     COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
     for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-1` });

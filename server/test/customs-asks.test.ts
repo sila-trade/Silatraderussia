@@ -26,7 +26,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 describe("customs asks for several documents at once", () => {
   it("offers the file's documents and those asked in practice, each once", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB",
-      share: true, broker: "mirqab", billKind: "paper", codes: ["100630000000"], payment: "open" }) as string;
+      share: true, broker: "mirqab", billKind: "paper", codes: ["1006302100"], payment: "open" }) as string;
     const offered = askableDocs(file(id));
     expect(new Set(offered).size).toBe(offered.length);
     expect(offered).toEqual(expect.arrayContaining(["INV", ...GOV_ASKS]));
@@ -37,7 +37,7 @@ describe("customs asks for several documents at once", () => {
 
   it("makes a request per document from one question, and tells the importer and its broker once", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB",
-      share: true, broker: "mirqab", billKind: "paper", codes: ["100630000000"], payment: "open" }) as string;
+      share: true, broker: "mirqab", billKind: "paper", codes: ["1006302100"], payment: "open" }) as string;
     COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
     for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-1` });
     COMMANDS.setDistribution(st, imp, id, true);
@@ -55,7 +55,7 @@ describe("customs asks for several documents at once", () => {
 describe("one document asked, answered in words, then followed up (manual run E3)", () => {
   const open = () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB",
-      share: true, broker: "mirqab", billKind: "paper", codes: ["100630000000"], payment: "open" }) as string;
+      share: true, broker: "mirqab", billKind: "paper", codes: ["1006302100"], payment: "open" }) as string;
     COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
     for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-1` });
     COMMANDS.setDistribution(st, imp, id, true);

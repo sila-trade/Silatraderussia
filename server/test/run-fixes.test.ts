@@ -57,7 +57,7 @@ const PI_LAMPS = (qty = 10, price = 10) => ({ number: "PI-1", currency: "USD", t
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-    codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
+    codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   COMMANDS.appointBroker(st, imp, file(id).broker!, true, id);
@@ -69,7 +69,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("what a forwarder, line or agent reads once it declined (D206, D233, D234)", () => {
   it("the forwarder: it declined the booking, and the importer names another", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra", codes: ["100630000000"] });
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra", codes: ["1006302100"] });
     const w = declinedWords(st, file(id), "forwarder");
     expect(w.title.en).toBe("You declined the booking");
     expect(w.sub.en).toMatch(new RegExp(`names another forwarder\\. Nothing more is needed from you on ${id}\\.$`));
@@ -93,7 +93,7 @@ describe("what a forwarder, line or agent reads once it declined (D206, D233, D2
 
 describe("who sends another company's documents (D207)", () => {
   it("the supplier is asked about its forwarder; a forwarder or carrier about its agent", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra", codes: ["100630000000"] });
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra", codes: ["1006302100"] });
     expect(handOverAskWords(file(id), "ningbo").en).toMatch(/such as your forwarder\?$/);
     expect(handOverAskWords(file(id), "wafra").en).toMatch(/such as your agent\?$/);
     expect(handOverAskWords({ ...file(id), suppliers: ["riyadh"] }, "riyadh").en, "a further supplier too (D250)").toMatch(/such as your forwarder\?$/);
@@ -201,7 +201,7 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     // its invoice in and sent to customs, as R19's were: the file reaches the post
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines: [{ desc: b("LED lamps"), hs: "940542000000", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+      { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     COMMANDS.releaseDocuments(st, imp, id, ["kgac", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     COMMANDS.askQuestion(st, actor("kgac"), id, { en: "The export declaration", ar: "بيان التصدير" }, "EXPORTDECL");
     const asked = file(id).checklist.find((i) => i.type === "EXPORTDECL" && !!i.question)!;
@@ -250,7 +250,7 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     const pi = file(id).checklist.find((i) => i.type === "PROFORMA");
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS());
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
-    const lines = [{ desc: b("LED lamps"), hs: "940542000000", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }];
+    const lines = [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }];
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines });
     COMMANDS.releaseDocuments(st, imp, id, ["kgac", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv2.pdf", size: 1000, sha256: "f".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT / 2", lines });
@@ -305,7 +305,7 @@ describe("a busy broker's requests, the first to arrive first (W6)", () => {
   // thirty shipments asked at once read the latest asked first, with no date: one whose goods had arrived came eighth
   it("orders them by arrival, those with none last, and says the arrival under each", () => {
     const ask = (eta?: string) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-      codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...(eta ? { etd: "2026-09-01T00:00:00.000Z", eta } : {}) }) as string;
+      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...(eta ? { etd: "2026-09-01T00:00:00.000Z", eta } : {}) }) as string;
     const far = ask("2026-10-20T00:00:00.000Z"), none = ask(), came = ask("2026-09-28T00:00:00.000Z"), near = ask("2026-10-03T00:00:00.000Z");
     const asked = shipmentsAskedOf(st, "mirqab").filter((x) => [far, none, came, near].includes(x.id));
     expect(asked.map((x) => x.id)).toEqual([came, near, far, none]);
@@ -396,7 +396,7 @@ describe("the same invoice sent twice (W5)", () => {
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS());
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const said = (total: number) => ({ number: "INV-1", currency: "USD", total, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", date: AT,
-      lines: [{ desc: b("LED lamps"), hs: "940542000000", qty: 10, unit: "pcs", unitPrice: total / 10, value: total, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+      lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: total / 10, value: total, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     const send = (sha: string, total: number) => FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: sha.repeat(64) }, "link", undefined, said(total) as never);
     send("d", 100);
     const first = file(id).checklist.find((i) => i.key === inv.key)!.doc!;
@@ -494,7 +494,7 @@ describe("the carrier on the bill offered to issue the delivery order (owner, 7 
 
 describe("the invoice against the proforma (owner, 7 Nov)", () => {
   // W5: an invoice at USD 0.58 a cup for the proforma's 0.85 passed every check, and the broker would have declared it
-  const line = (price: number) => ({ desc: b("Coffee cups"), hs: "940542000000", qty: 24000, unit: "pcs", unitPrice: price, value: 24000 * price, netKg: 5, grossKg: 6, packages: 1, origin: "CN" });
+  const line = (price: number) => ({ desc: b("Coffee cups"), hs: "9405420039", qty: 24000, unit: "pcs", unitPrice: price, value: 24000 * price, netKg: 5, grossKg: 6, packages: 1, origin: "CN" });
   const setUp = () => {
     const id = open();
     const pi = file(id).checklist.find((i) => i.type === "PROFORMA");
@@ -615,7 +615,7 @@ describe("a corrected version, said as one (owner, 7 Nov: small)", () => {
     const pi = file(id).checklist.find((i) => i.type === "PROFORMA");
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS());
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
-    const line = (p: number) => ({ desc: b("LED lamps"), hs: "940542000000", qty: 10, unit: "pcs", unitPrice: p, value: 10 * p, netKg: 5, grossKg: 6, packages: 1, origin: "CN" });
+    const line = (p: number) => ({ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: p, value: 10 * p, netKg: 5, grossKg: 6, packages: 1, origin: "CN" });
     const send = (p: number, sha: string) => FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: sha.repeat(64) }, "link", undefined,
       { number: "INV-1", currency: "USD", total: 10 * p, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", date: AT, lines: [line(p)] } as never);
     send(5.8, "d");
@@ -662,7 +662,7 @@ describe("a code on the invoice that differs from the file's (owner, 8 Nov)", ()
     const id = open();
     // (opened with codes only, the file has no quantity: the invoice states its own)
     const qty = file(id).lines[0].qty || 10;
-    const inv = send(id, "940549900000", qty, "f");
+    const inv = send(id, "9405490039", qty, "f");
     expect(inv.state).toBe("checked");
     expect(declared(id)).toMatchObject({ state: "warn", detail: { en: expect.stringMatching(/HS 940542 on the file, 940549 on the commercial invoice/) } });
     // the supplier is shown it on its own invoice, to send a corrected one if the code is its mistake
@@ -679,9 +679,9 @@ describe("a code on the invoice that differs from the file's (owner, 8 Nov)", ()
 
   it("a quantity that differs still goes back, told its own error and not the code", () => {
     // (the importer stated the quantity on opening: estimates are compared with nothing)
-    const id = open({ codes: undefined, lines: [{ desc: b("LED lamps"), hs: "940542000000", qty: 100, unit: "pcs", unitPrice: 2, value: 200 }] });
+    const id = open({ codes: undefined, lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 2, value: 200 }] });
     expect(file(id).lines[0]).toMatchObject({ qty: 100 });
-    const inv = send(id, "940549900000", 105, "b");
+    const inv = send(id, "9405490039", 105, "b");
     expect(inv.state).toBe("needs_correction");
     expect(inv.reason?.en).toMatch(/on the file, .* on the commercial invoice/);
     expect(inv.reason?.en).not.toMatch(/HS /);
@@ -733,21 +733,14 @@ describe("the sent line agrees with a document's Arabic name (owner, 8 Nov: «أ
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS());
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines: [{ desc: b("LED lamps"), hs: "940542000000", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+      { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     const line = (t: string) => { const i = file(id).checklist.find((x) => x.type === t)!; return askedItemLine(st, file(id), i, st.orgs.ningbo, { open: false, now: Date.parse(AT) }); };
     expect(line("INV")?.ar).toMatch(/^أُرسلت /);
     expect(line("INV")?.en).toMatch(/^Sent /);
   });
 });
 
-describe("the tariff's Arabic spells «أرفف» (owner, 8 Nov)", () => {
-  it("kitchen shelves and the other shelf lines carry the hamza; the meaning and the search are unchanged", async () => {
-    const { lineOf, lineName } = await import("@core/tariff");
-    const l = lineOf("940320500002")!;
-    expect(lineName(l).ar).toContain("أرفف المطبخ");
-    expect(lineName(l).ar).not.toMatch(/(^|\s)ارفف/);
-  });
-});
+
 
 describe("samples of no commercial value: the supplier's proforma in the invoice's place is the right file (Y8, 8 Nov)", () => {
   it("no wrong-file warning for a proforma there; one for a bill of lading still", () => {
@@ -778,7 +771,7 @@ describe("a D-term price's duty and delivery after import come off the customs v
     const id = open({ incoterm: "DDP Hawalli", currency: "EUR" });
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined,
-      { number: "INV-DDP", currency: "EUR", total: 19680, incoterm: "DDP Hawalli", afterImport: 1200, marks: "M", lines: [{ desc: b("LED lamps"), hs: "940542000000", qty: 10, unit: "pcs", unitPrice: 1968, value: 19680, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+      { number: "INV-DDP", currency: "EUR", total: 19680, incoterm: "DDP Hawalli", afterImport: 1200, marks: "M", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 1968, value: 19680, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     const v = customsValue(st, file(id));
     expect(v.afterImport?.amount).toBe(1200);
     expect(v.kwd).toBeCloseTo(v.invoice!.kwd - v.afterImport!.kwd, 3);
@@ -793,7 +786,7 @@ describe("a D-term price's duty and delivery after import come off the customs v
     const id = open({ incoterm: "CIF Shuwaikh" });
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "e".repeat(64) }, "link", undefined,
-      { number: "INV-CIF", currency: "USD", total: 1000, incoterm: "CIF Shuwaikh", afterImport: 100, marks: "M", lines: [{ desc: b("LED lamps"), hs: "940542000000", qty: 10, unit: "pcs", unitPrice: 100, value: 1000, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+      { number: "INV-CIF", currency: "USD", total: 1000, incoterm: "CIF Shuwaikh", afterImport: 100, marks: "M", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 100, value: 1000, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     expect(customsValue(st, file(id)).afterImport).toBeUndefined();
   });
 });
@@ -915,13 +908,13 @@ describe("a document's verb agrees with it in Arabic (manual run E1)", () => {
 
 describe("the file's code a document's line takes, one rule for the form and the server (manual run E1)", () => {
   it("a further line printed under the heading the file codes one way only takes that code; a line of Kuwait's own, or another heading, none", () => {
-    // (manual run E1: the file had one line of tiles, 690721000000; the invoice two, both printed 690721. The form named
+    // (manual run E1: the file had one line of tiles, 6907211000; the invoice two, both printed 690721. The form named
     // the file's code under line 1 and asked line 2 for Kuwait's twelve digits, though the server gave it the file's)
-    expect(fileCodeAt(["690721000000"], ["690721000000"], 1, "690721")).toBe("690721000000");
-    expect(fileCodeAt(["690721000000"], ["690721000000"], 0, "690721")).toBe("690721000000");
-    expect(fileCodeAt(["690721000000"], ["690721000000"], 1, "690722")).toBeUndefined();
+    expect(fileCodeAt(["6907211000"], ["6907211000"], 1, "690721")).toBe("6907211000");
+    expect(fileCodeAt(["6907211000"], ["6907211000"], 0, "690721")).toBe("6907211000");
+    expect(fileCodeAt(["6907211000"], ["6907211000"], 1, "690722")).toBeUndefined();
     // (two codes under the heading: the file doesn't code it one way, so none)
-    expect(fileCodeAt(["690721000000", "690721000010"], ["690721000000"], 1, "690721")).toBeUndefined();
+    expect(fileCodeAt(["6907211000", "6907219999"], ["6907211000"], 1, "690721")).toBeUndefined();
     // the form and the server read it from the one function
     const form = fs.readFileSync(path.join(import.meta.dirname, "../../web/src/components/sila/entry.tsx"), "utf8");
     const server = fs.readFileSync(path.join(import.meta.dirname, "../../web/src/lib/sila/actions.ts"), "utf8");
@@ -976,7 +969,7 @@ describe("an order the supplier declined (manual run E2)", () => {
   beforeEach(() => { resetEnv(); setEnv({ sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
   it("its step stays open with no day of its own: the day is the acceptance's, never the decline's", async () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-      codes: ["841451100001"], share: false, payment: "open", billKind: "swb" }) as string;
+      codes: ["8414510000"], share: false, payment: "open", billKind: "swb" }) as string;
     const order = () => stepsOf(st.shipments.find((x) => x.id === id)!, Date.parse(AT)).find((x) => x.key === "order")!;
     COMMANDS.answerOrder(st, supplier, id, false, "Our line is booked until February");
     expect(order().state).toBe("now");

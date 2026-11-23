@@ -18,11 +18,11 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, key: string) => file(id).checklist.find((i) => i.key === key)!;
 const keyOf = (id: string, type: string, part?: number) => file(id).checklist.find((i) => i.type === type && i.part === part && !i.question)!.key;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const line = (qty: number, unitPrice: number, value = qty * unitPrice) => ({ hs: "841451100001", desc: "Table fans", qty, unit: "PCE", unitPrice, value });
+const line = (qty: number, unitPrice: number, value = qty * unitPrice) => ({ hs: "8414510000", desc: "Table fans", qty, unit: "PCE", unitPrice, value });
 const open = () => {
   const id = COMMANDS.createShipment(st, imp, {
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-    codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", billKind: "swb",
+    codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "swb",
   }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
@@ -100,16 +100,16 @@ describe("a transport document covering several invoices", () => {
     const id = open();
     COMMANDS.addInvoice(st, seller, id);
     // the file's one line is the first invoice's: the second's form asks each line's code, its packing list's none yet
-    expect(codesAt(st, file(id), "INV")).toEqual(["841451100001"]);
+    expect(codesAt(st, file(id), "INV")).toEqual(["8414510000"]);
     expect(codesAt(st, file(id), "INV", 2)).toEqual([]);
     expect(codesAt(st, file(id), "PL", 2)).toEqual([]);
     send(id, keyOf(id, "INV"), { number: "NB-INV-1", currency: "USD", incoterm: "CIF Shuwaikh", total: 4000, lines: [{ ...line(400, 10), desc: { en: "Table fans", ar: "مراوح طاولة" }, hs: "" }] });
     // the supplier gives the heading its paper prints: the file codes it one way, so the line takes Kuwait's twelve digits
     send(id, keyOf(id, "INV", 2), { number: "NB-INV-2", currency: "USD", incoterm: "CIF Shuwaikh", total: 1500, lines: [{ ...line(100, 15), desc: { en: "Table fans", ar: "مراوح طاولة" }, hs: "841451" }] });
-    expect(partDocs(st, file(id), "INV").map((d) => d.lines?.map((l) => l.hs))).toEqual([["841451100001"], ["841451100001"]]);
+    expect(partDocs(st, file(id), "INV").map((d) => d.lines?.map((l) => l.hs))).toEqual([["8414510000"], ["8414510000"]]);
     expect(check(id, "hs").state).toBe("pass");
     // once in, the second invoice's packing list takes its lines' codes
-    expect(codesAt(st, file(id), "PL", 2)).toEqual(["841451100001"]);
+    expect(codesAt(st, file(id), "PL", 2)).toEqual(["8414510000"]);
   });
 
   it("names the invoice that doesn't add up", () => {

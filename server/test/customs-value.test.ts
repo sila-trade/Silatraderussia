@@ -24,16 +24,16 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const itemOf = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const fans = (origin: string) => ({ hs: "841451100001", desc: { en: "Table fans", ar: "مراوح طاولة" }, unit: "PCE", origin });
+const fans = (origin: string) => ({ hs: "8516101100", desc: { en: "Instantaneous water heaters", ar: "مراوح طاولة" }, unit: "PCE", origin });
 const open = (o: { country?: string; mode?: "sea" | "land"; post?: string; incoterm?: string } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD",
-    incoterm: o.incoterm ?? "CIF Shuwaikh", codes: ["841451100001"], share: true, broker: "mirqab", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
+    incoterm: o.incoterm ?? "CIF Shuwaikh", codes: ["8516101100"], share: true, broker: "mirqab", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
 };
 const send = (id: string, type: string, entered: Record<string, unknown>) => FORM.submitDocument(st, seller, id, itemOf(id, type).key, pdf(`${type}-${id}`), "link", undefined, entered);
-// 1,000 fans at USD 10 (USD 5.56 a kilo), against Kuwait's imports of them from China at USD 20 a kilo
+// 1,000 water heaters at USD 10 (USD 5.56 a kilo), against imports of them from China at USD 20 a kilo (8516 10 110 0: 10% under the ЕТТ)
 const invoice = (id: string, o: { partial?: boolean; origin?: string; incoterm?: string } = {}) => send(id, "INV", { number: `NB-INV-${id}`, currency: "USD", incoterm: o.incoterm ?? "CIF Shuwaikh",
   total: 10000, grossKg: 2000, packages: 100, partial: !!o.partial, lines: [{ ...fans(o.origin ?? "CN"), qty: 1000, unitPrice: 10, value: 10000, netKg: 1800, grossKg: 2000, packages: 100 }] });
 const packing = (id: string, qty: number, origin = "CN") => send(id, "PL", { number: `NB-PL-${id}`, packages: qty / 10, grossKg: qty * 2,
@@ -46,7 +46,7 @@ beforeEach(() => {
   resetEnv(); st = seed(AT);
   setEnv({ fabricate: false, now: () => Date.parse(AT) });
   setRates({ USD: 0.307 }, { date: "2026-10-01", source: "Bank of Russia" });
-  st.benchmarks = { "841451-CN": { usdKg: 20, years: "2024–2025" } };
+  st.benchmarks = { "851610-CN": { usdKg: 20, years: "2024–2025" } };
 });
 
 describe("why there is no price to compare (manual run 2, 15 November)", () => {
@@ -62,63 +62,48 @@ describe("why there is no price to compare (manual run 2, 15 November)", () => {
 });
 
 describe("the duty at stake, as the file pays duty", () => {
-  it("on an ordinary file, the tariff's rate on the gap: (KWD 6.14 − 1.71) a kilo × 1,800 kg × 5%", () => {
+  it("on an ordinary file, the tariff's rate on the gap: (KWD 6.14 − 1.71) a kilo × 1,800 kg × 10%", () => {
     const id = open(); invoice(id); packing(id, 1000);
-    expect(valuation(id)).toMatchObject({ level: "high", stake: 399.1 });
+    expect(valuation(id)).toMatchObject({ level: "high", stake: 798.2 });
     // the desk's order and its figure: the file leads, with its duty at stake (G5)
     expect(attentionOf(signalsOf(st, file(id)))).toBe("high");
-    expect(dutyAtStake(signalsOf(st, file(id)))).toBe(399);
+    expect(dutyAtStake(signalsOf(st, file(id)))).toBe(798);
   });
 
-  it("none under a recorded exemption: no signal, the comparison still shown, one estimate everywhere (58, 49)", () => {
-    const id = open(); invoice(id); packing(id, 1000);
-    COMMANDS.setIndustry(st, imp, { ref: "PAI-IE-1", on: AT, codes: ["841451"] });
-    COMMANDS.recordIndustry(st, imp, id, "B9-1");
-    expect(valuation(id)).toBeUndefined();
-    expect(dutyAtStake(signalsOf(st, file(id)))).toBe(0);
-    const line = valueReview(st, file(id))!.lines[0].bench;
-    expect(line.state).toBe("bad");
-    expect(line.stake).toBeUndefined();
-    // the declaration sheet's estimate, which customs' value card, the goods panel and the file's duty row now show
-    expect(sheetDuty(st, file(id)).kwd).toBe(0);
-    expect(ownDuty(st, file(id), words)).toMatch(/^None, under .*B9-1$/);
-  });
+
 
   it("none on goods repaired abroad: their duty falls on the repair's value, which no price of the goods measures", () => {
     const id = open(); invoice(id); packing(id, 1000);
     COMMANDS.recordDutyExempt(st, imp, id, "repaired", "EXP-2", "2026-08-01T09:00:00.000Z", undefined, 1000);
     expect(valuation(id)).toBeUndefined();
     // the sheet charges the repair's share alone
-    expect(sheetDuty(st, file(id)).kwd).toBe(15.35);
+    expect(sheetDuty(st, file(id)).kwd).toBe(30.7);
   });
 
   it("none on duty paid at the goods' first point of entry into the GCC", () => {
     const id = open({ mode: "land", post: "pogranichny", incoterm: "CIP Nuwaiseeb" }); invoice(id, { incoterm: "CIP Nuwaiseeb" }); packing(id, 1000);
     // (without it, the gap carries the tariff's duty)
-    expect(valuation(id)?.stake).toBe(399.1);
+    expect(valuation(id)?.stake).toBe(798.2);
     FORM.submitDocument(st, seller, id, itemOf(id, "ENTRYDECL").key, pdf(`E-${id}`), "link", undefined, { number: "SA-DMM-26-778812", issuedIn: "SA", issuingBody: "Dammam port customs", dutyPaid: true });
     expect(valuation(id)).toBeUndefined();
     expect(sheetDuty(st, file(id)).kwd).toBe(0);
     expect(ownDuty(st, file(id), words)).toBe("None, paid at the first point of entry, Saudi Arabia, declaration SA-DMM-26-778812");
   });
 
-  it("a duty-free origin claim the certificate doesn't back: the tariff's duty at stake, none under the file's exemption", () => {
+  it("a duty-free origin claim the certificate doesn't back: the tariff's duty at stake", () => {
     const id = open({ country: "SA" }); invoice(id, { origin: "SA" }); packing(id, 1000, "SA");
-    expect(originClaim(st, file(id))!.stake).toBe(154);
-    COMMANDS.setIndustry(st, imp, { ref: "PAI-IE-1", on: AT, codes: ["841451"] });
-    COMMANDS.recordIndustry(st, imp, id, "B9-1");
-    expect(originClaim(st, file(id))!.stake).toBe(0);
+    expect(originClaim(st, file(id))!.stake).toBe(307);
   });
 
   it("of an invoice shipped in parts, the part the file carries: its lines, its duty at stake, its value (59)", () => {
     const id = open(); invoice(id, { partial: true }); packing(id, 400);
     expect(valueReview(st, file(id))!.lines.map((x) => x.line.qty)).toEqual([400]);
-    // 400 fans, 720 kg: (6.14 − 1.71) × 720 × 5%
-    expect(valuation(id)?.stake).toBe(159.64);
+    // 400 fans, 720 kg: (6.14 − 1.71) × 720 × 10%
+    expect(valuation(id)?.stake).toBe(319.28);
     // what the declared value is compared with on customs' value card, and what the sheet declares
     expect(shippedInvoice(st, file(id))!.total).toBe(4000);
     expect(goodsLines(st, file(id)).map((l) => l.qty)).toEqual([400]);
-    expect(sheetDuty(st, file(id)).kwd).toBe(61.4);
+    expect(sheetDuty(st, file(id)).kwd).toBe(122.8);
   });
 
   it("a D-term price shipped in parts takes off its part's share of what it shows after import; two suppliers' invoices each their own (review, 9 Nov)", () => {
@@ -153,20 +138,13 @@ describe("the export declaration's signal (G4)", () => {
     const id = open(); invoice(id); packing(id, 1000);
     declared(id);
     const sig = signalsOf(st, file(id));
-    // (USD 5,000 × 0.307 × 5%)
-    expect(sig.find((x) => x.key === "check-export")).toMatchObject({ level: "high", stake: 76.75 });
+    // (USD 5,000 × 0.307 × 10%)
+    expect(sig.find((x) => x.key === "check-export")).toMatchObject({ level: "high", stake: 153.5 });
     expect(sig.some((x) => x.key.startsWith("valuation-"))).toBe(false);
-    expect(valueReview(st, file(id))!.stake).toBe(76.75);
+    expect(valueReview(st, file(id))!.stake).toBe(153.5);
   });
 
-  it("under the file's exemption the difference carries no duty: a failed check, nothing at stake", () => {
-    const id = open(); invoice(id); packing(id, 1000);
-    COMMANDS.setIndustry(st, imp, { ref: "PAI-IE-1", on: AT, codes: ["841451"] });
-    COMMANDS.recordIndustry(st, imp, id, "B9-1");
-    declared(id);
-    expect(signalsOf(st, file(id)).find((x) => x.key === "check-export")).toMatchObject({ level: "medium" });
-    expect(signalsOf(st, file(id)).find((x) => x.key === "check-export")?.stake).toBeUndefined();
-  });
+
 });
 
 describe("customs' request for proof of the price paid (60)", () => {

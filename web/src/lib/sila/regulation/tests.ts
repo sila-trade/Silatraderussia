@@ -138,9 +138,9 @@ export const GROUPS: Group[] = [
     ], inspect: [], sources: [] },
 
   // ------------------------------------------------------------------ the Gulf low-voltage regulation, List (2) (PAI)
-  { id: "fridges", agency: "pai", scheme: "gmark", hs: ["84181000", "84182100", "84182900", "84183000", "84184000"], goods: b("Refrigerators and freezers", "الثلاجات والمجمدات"),
+  { id: "fridges", agency: "pai", scheme: "gmark", hs: ["841810", "841821", "84182900", "841830", "841840"], goods: b("Refrigerators and freezers", "الثلاجات والمجمدات"),
     tests: SAFETY_EMC("IEC 60335-2-24"), inspect: [GCTS, ...ELECTRICAL], sources: [SRC.gsoCustoms, SRC.gsoNb, SRC.kucasSheet] },
-  { id: "list2-plugs", agency: "pai", scheme: "gmark", hs: ["85444221", "85444229", "85366910", "85366920", "85369091", "85044013"], goods: b("Plugs, sockets, adaptors, cord sets and chargers", "القوابس والمقابس والمحوّلات وأسلاك التمديد والشواحن"),
+  { id: "list2-plugs", agency: "pai", scheme: "gmark", hs: ["854442", "854442", "85366910", "853669", "853690", "850440"], goods: b("Plugs, sockets, adaptors, cord sets and chargers", "القوابس والمقابس والمحوّلات وأسلاك التمديد والشواحن"),
     tests: [
       { what: b("Plugs, socket outlets and adaptors to the UK system Kuwait uses", "القوابس والمقابس والمحوّلات وفق النظام البريطاني المعتمد في الكويت"), basis: "BS 1363" },
       { what: b("Chargers: safety of the transformer and the output", "الشواحن: سلامة المحوّل والمخرج"), basis: "IEC 61558 · IEC 62368-1" },

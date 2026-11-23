@@ -220,7 +220,7 @@ describe("the shipping agent's delivery order", () => {
 });
 
 describe("the importer's answer on sending the file to customs before arrival", () => {
-  const NEW = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], payment: "open", broker: "mirqab" } as const;
+  const NEW = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], payment: "open", broker: "mirqab" } as const;
   const open = (share: boolean) => COMMANDS.createShipment(st, imp, { ...NEW, share } as never) as string;
   const customs = (id: string) => st.shipments.find((s) => s.id === id)!.customs;
   it("a no, at opening or since, is kept on the file, and a signature for the file's appointment gives its own", () => {

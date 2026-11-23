@@ -84,15 +84,15 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["supplier submits the invoice on its link, with its lines", link("SF-26-0412", "ningbo", "p-chen"), "submitDocument", ["SF-26-0412", "INV", { name: "invoice.pdf", size: 120_000 }, null, null, {
     number: "NB-INV-26-0091", date: "2026-10-01T06:00:00.000Z", currency: "USD", incoterm: "FOB Ningbo",
     lines: [
-      { desc: { en: "LED lamps 9 W", ar: "مصابيح LED 9 واط" }, hs: "853952000001", qty: 12000, unit: "pcs", unitPrice: 0.62, value: 7440, netKg: 960, grossKg: 1140, packages: 120, origin: "CN", model: "EB-A60-9W" },
-      { desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "940542000000", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" },
+      { desc: { en: "LED lamps 9 W", ar: "مصابيح LED 9 واط" }, hs: "8539520001", qty: 12000, unit: "pcs", unitPrice: 0.62, value: 7440, netKg: 960, grossKg: 1140, packages: 120, origin: "CN", model: "EB-A60-9W" },
+      { desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "9405420039", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" },
     ] }]],
   ["the supplier adds a note to the file", link("SF-26-0412", "ningbo", "p-chen"), "addDocument", ["SF-26-0412", "NOTE", null, { number: "NB-NOTE-26-1" }]],
   ["importer reminds the supplier", seat("trade", "gulf", "p-fatima"), "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]]],
   ["importer moves the dates", seat("trade", "gulf", "p-fatima"), "updateDates", ["SF-26-0412", "2026-10-06T06:00:00.000Z", "2026-10-26T06:00:00.000Z"]],
   ["importer shares a file with customs", seat("trade", "sahara", "p-hamad"), "setShared", ["SF-26-0409", true]],
-  ["importer opens a new file", seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", locode: "CNNBO", post: "spb", etd: "2026-10-10T06:00:00.000Z", eta: "2026-11-02T06:00:00.000Z", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], value: 18000, share: true, payment: "open" }]],
-  ["importer opens a file before the goods are booked: no dates, no port of loading", seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], share: false, payment: "open" }]],
+  ["importer opens a new file", seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", locode: "CNNBO", post: "spb", etd: "2026-10-10T06:00:00.000Z", eta: "2026-11-02T06:00:00.000Z", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], value: 18000, share: true, payment: "open" }]],
+  ["importer opens a file before the goods are booked: no dates, no port of loading", seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["9403301100"], share: false, payment: "open" }]],
   // by sea and not paid in advance the bill is an eBL, issued to the supplier's order: it registers from its link first
   ["supplier submits its bill of lading, naming the line's agent by e-mail", link("SF-26-0405", "izmir", "p-emre"), "submitDocument", ["SF-26-0405", "BL", { name: "bl.pdf", size: 90_000 }, null, { dates: { etd: "2026-10-03T06:00:00.000Z", eta: "2026-10-24T06:00:00.000Z" }, agent: { name: "Gulf Maritime", email: "DO@gulfmaritime.com.kw", country: "KW" }, containers: "TCLU1234568" }, { number: "IZM-BL-26-0042", vessel: "MSC Aurora", voyage: "AR241E", consignee: "izmir" }]],
   ["importer invites a new supplier", seat("trade", "gulf", "p-fatima"), "inviteOrg", ["Tianjin Lamps Co.", "CN", "sales@tianjin-lamps.example", "exporter"]],
@@ -135,7 +135,7 @@ describe("commands on a slice match the whole state", () => {
     expect(() => COMMANDS.deleteShipment(structuredClone(world), { org: "gulf", person: "p-fatima" }, "SF-26-0418")).toThrow(expect.objectContaining({ code: "documents_out" }));
   });
   it("importer deletes a file opened by mistake, with everything on it, while nothing on it went to anyone", async () => {
-    const opened = await both(seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], share: false, payment: "open" }]);
+    const opened = await both(seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["9403301100"], share: false, payment: "open" }]);
     const id = opened.result as string;
     expect(leftFile(world, world.shipments.find((x) => x.id === id)!)).toBe(false);
     await both(seat("trade", "gulf", "p-fatima"), "deleteShipment", [id]);
@@ -143,14 +143,14 @@ describe("commands on a slice match the whole state", () => {
   });
   it("a further shipment under a credit on another file: the server reads that file and what it drew, as the browser does", async () => {
     const imp = seat("trade", "gulf", "p-fatima"), sup = seat("trade", "ningbo", "p-chen");
-    const opening = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], share: false, payment: "lc", billKind: "swb" };
+    const opening = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["9403301100"], share: false, payment: "lc", billKind: "swb" };
     const item = (id: string, t: string) => world.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === t)!;
     const a = (await both(imp, "createShipment", [opening])).result as string;
     await both(imp, "submitDocument", [a, item(a, "LC").key, { name: "lc.pdf", size: 1000 }, null, null, { number: "ILC-26-77", currency: "USD", total: 30000, validUntil: "2027-04-30", calls: ["INV", "SWB"] }]);
-    await both(sup, "submitDocument", [a, item(a, "INV").key, { name: "inv-a.pdf", size: 1000 }, null, null, { number: "NB-INV-26-77", currency: "USD", total: 20000, lines: [{ desc: { en: "Wooden office desks", ar: "مكاتب خشبية" }, hs: "940330100000", qty: 2000, unit: "pcs", unitPrice: 10, value: 20000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
+    await both(sup, "submitDocument", [a, item(a, "INV").key, { name: "inv-a.pdf", size: 1000 }, null, null, { number: "NB-INV-26-77", currency: "USD", total: 20000, lines: [{ desc: { en: "Wooden office desks", ar: "مكاتب خشبية" }, hs: "9403301100", qty: 2000, unit: "pcs", unitPrice: 10, value: 20000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
     const b = (await both(imp, "createShipment", [{ ...opening, credit: a }])).result as string;
     expect(world.shipments.find((x) => x.id === b)?.drawnUnder).toEqual({ file: a, ref: "ILC-26-77" });
-    await both(sup, "submitDocument", [b, item(b, "INV").key, { name: "inv-b.pdf", size: 1000 }, null, null, { number: "NB-INV-26-78", currency: "USD", total: 12000, lines: [{ desc: { en: "Wooden office desks", ar: "مكاتب خشبية" }, hs: "940330100000", qty: 1200, unit: "pcs", unitPrice: 10, value: 12000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
+    await both(sup, "submitDocument", [b, item(b, "INV").key, { name: "inv-b.pdf", size: 1000 }, null, null, { number: "NB-INV-26-78", currency: "USD", total: 12000, lines: [{ desc: { en: "Wooden office desks", ar: "مكاتب خشبية" }, hs: "9403301100", qty: 1200, unit: "pcs", unitPrice: 10, value: 12000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
     expect(world.shipments.find((x) => x.id === b)!.checks.find((c) => c.key === "credit")?.detail.en).toMatch(new RegExp(`USD 20,000 of the credit's USD 30,000 is drawn on ${a}, leaving USD 10,000`));
   });
   it("importer releases what the supplier sent to its broker and customs", async () => {
@@ -216,7 +216,7 @@ describe("commands on a slice match the whole state", () => {
       const suppliers: string[] = [];
       for (let n = 0; n < 30; n++) suppliers.push((await run("inviteOrg", [`Busy Day Supplier ${n}`, "CN", `sales${n}@busy-day.example`, "exporter"], `busy-sup-${n}`)).result as string);
       const out = await Promise.allSettled(suppliers.map((exporter, n) => run("createShipment", [{ mode: "sea", country: "CN", locode: "CNNBO", post: "spb", etd: "2026-10-10T06:00:00.000Z", eta: "2026-11-02T06:00:00.000Z",
-        exporter, broker: "mirqab", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], value: 1000 + n, share: true, payment: "open" }], `busy-file-${n}`)));
+        exporter, broker: "mirqab", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], value: 1000 + n, share: true, payment: "open" }], `busy-file-${n}`)));
       expect(out.filter((x) => x.status === "rejected").map((x) => String((x as PromiseRejectedResult).reason))).toEqual([]);
       const partners = async (id: string) => (await pool.query<{ p: string[] }>("select array(select jsonb_array_elements_text(coalesce(data->'partners', '[]'::jsonb))) as p from orgs where id = $1", [id])).rows[0].p;
       const p = await partners("gulf");
@@ -245,7 +245,7 @@ describe("commands on a slice match the whole state", () => {
     expect(opened!.checklist.filter((i) => i.due === "before_shipping").every((i) => i.dueAt === undefined)).toBe(true);
     const { rows } = await pool.query<{ eta: string | null }>("select eta from shipments where id = $1", [opened!.id]);
     expect(rows[0].eta).toBeNull();
-    await expect(execute(pool, seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "bahar", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], share: false }], "not-appointed"))
+    await expect(execute(pool, seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "bahar", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["9403301100"], share: false }], "not-appointed"))
       .rejects.toMatchObject({ code: "refused", message: expect.stringMatching(/Appoint the broker before giving it a file/) });
   });
   it("a workspace can't send another's commands", () => {

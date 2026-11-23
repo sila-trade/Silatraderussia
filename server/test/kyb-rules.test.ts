@@ -304,7 +304,7 @@ describe("found on a live run", () => {
   it("by sea, a forwarder in Kuwait issues the delivery order; one abroad leaves it to the agent the bill of lading names", () => {
     const open = (forwarder: string) => {
       const id = COMMANDS.createShipment(st, fatima, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder, currency: "USD", incoterm: "FOB Ningbo",
-        codes: ["940330100000"], share: false, payment: "open" } as never);
+        codes: ["9403301100"], share: false, payment: "open" } as never);
       return st.shipments.find((x) => x.id === id)!;
     };
     const abroad = COMMANDS.inviteOrg(st, fatima, "Busan Test Freight Co., Ltd.", "KR", "ops@busan-test-freight.example", "forwarder") as string;
@@ -320,7 +320,7 @@ describe("found on a live run", () => {
   it("the importer names the shipping agent in Kuwait where the file had a forwarder abroad issuing the delivery order", () => {
     const abroad = COMMANDS.inviteOrg(st, fatima, "Busan Agent Test Co., Ltd.", "KR", "ops@busan-agent-test.example", "forwarder") as string;
     const id = COMMANDS.createShipment(st, fatima, { mode: "sea", country: "KR", post: "spb", exporter: "ningbo", forwarder: abroad, currency: "USD", incoterm: "FOB Busan",
-      codes: ["940330100000"], share: false, payment: "open" } as never) as string;
+      codes: ["9403301100"], share: false, payment: "open" } as never) as string;
     const s = st.shipments.find((x) => x.id === id)!;
     // as a file opened before: the forwarder abroad holds the arrival notice and the delivery order
     s.agent = abroad;

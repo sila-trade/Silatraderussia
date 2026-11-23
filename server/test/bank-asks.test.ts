@@ -27,7 +27,7 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt
 const take = (id: string) => { const s = file(id); if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker)!.id }, id); return id; };
 const asked = (payment: "lc" | "cad" = "lc") => {
   const id = take(COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-    codes: ["100630000000"], share: true, broker: "mirqab", payment, ...(payment === "cad" ? { collection: "dp" as const } : {}), billKind: "paper" }) as string);
+    codes: ["1006302100"], share: true, broker: "mirqab", payment, ...(payment === "cad" ? { collection: "dp" as const } : {}), billKind: "paper" }) as string);
   if (payment === "lc") {
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-1", currency: "USD", total: 30000 });
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);

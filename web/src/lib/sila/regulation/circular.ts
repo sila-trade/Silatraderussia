@@ -125,7 +125,7 @@ export function readCircular(st: Pick<State, "orgs" | "shipments"> & Partial<Pic
   const issued = dateIn(text);
   const hazard = HAZARDS.find((h) => h.words.test(text))?.name;
   const names = goods.length ? goods.map((g) => g.name) : x.codes.map((c) => c.name);
-  const product = names.length ? { en: names.map((n) => n.en).join("; "), ar: names.map((n) => n.ar).join("؛ ") } : undefined;
+  const product = names.length ? { en: names.map((n) => n.en).join("; "), ar: names.map((n) => n.ar).join("؛ "), ...(names.every((n) => n.ru) ? { ru: names.map((n) => n.ru).join("; ") } : {}) } : undefined;
   if (action === "lift") {
     // the measures it lifts: by the number it cites, or else the body's in force on the goods and countries it names
     const by = named.length ? named : [...new Set(inForce.filter((m) => hs.some((c) => m.hs.startsWith(c) || c.startsWith(m.hs)) && (!countries.length || !m.country || countries.includes(m.country))).map((m) => m.ref))];

@@ -23,7 +23,7 @@ const title = (id: string, org: string) => {
 };
 const open = (payment: string) => {
   const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", forwarder: "wafra",
-    codes: ["940542000000"], share: true, broker: "mirqab", payment, billKind: "paper", etd: "2026-10-20", eta: "2026-11-10" } as NewShipment) as string;
+    codes: ["9405420039"], share: true, broker: "mirqab", payment, billKind: "paper", etd: "2026-10-20", eta: "2026-11-10" } as NewShipment) as string;
   COMMANDS.answerOrder(st, { org: "ningbo", person: "p-chen" }, id, true);
   return id;
 };

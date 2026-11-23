@@ -17,7 +17,7 @@ const imp = { org: "gulf", person: "p-fatima" }, sila = { org: OPERATOR, person:
 let st: State;
 const rule = (id: string) => st.rules.find((r) => r.id === id)!;
 const drones = () => COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Kuwait Airport",
-  codes: ["880621100000"], share: true, payment: "open", etd: "2026-10-20", eta: "2026-11-10" } as NewShipment) as string;
+  codes: ["8806210001"], share: true, payment: "open", etd: "2026-10-20", eta: "2026-11-10" } as NewShipment) as string;
 const asked = (id: string) => st.shipments.find((s) => s.id === id)!.checklist.some((i) => i.type === "AGENCY");
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });

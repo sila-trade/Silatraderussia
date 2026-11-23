@@ -23,7 +23,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" };
-const OPEN = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["940330100000"], payment: "open" as const };
+const OPEN = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["9403301100"], payment: "open" as const };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const seat = (org: string, ws: Me["ws"], person = Object.values(st.people).find((p) => p.org === org)!) => ({ ws, org: st.orgs[org], person });

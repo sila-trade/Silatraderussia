@@ -22,7 +22,7 @@ export const HIGH_RISK = ["02", "03", "04", "1601", "1602", "1603", "1604", "160
  * The food lines the tariff itself names chilled or frozen, worked out by scripts/regulation/cold_chain.py: meat and
  * fish as their headings put them, the frozen headings, and elsewhere the lines whose own text says chilled or frozen.
  */
-export const COLD_CHAIN = ["0201", "0202", "0203", "0204", "0205", "0206", "0207", "0208", "0302", "0303", "0304", "030611", "030612", "030614", "030615", "030616", "030617", "030619", "030631000004", "030632000004", "030633000004", "030634000004", "030635000004", "030636000004", "030711000002", "030712", "030721000002", "030722", "030732", "030742000002", "030743", "030752", "030760000002", "030760000003", "030772", "030782000002", "030783", "030784", "030791000004", "030792", "030812", "030822", "030830000004", "05040011", "05040012", "05040021", "05040022", "05040031", "05040032", "0710", "0811", "121293000002", "1602390000", "19021120", "19021920", "2004", "200911", "2105"];
+export const COLD_CHAIN = ["0201", "0202", "0203", "0204", "0205", "0206", "0207", "0208", "0302", "0303", "0304", "030611", "030612", "030614", "030615", "030616", "030617", "030619", "0306310000", "0306321000", "0306331000", "0306340000", "0306351000", "0306369000", "0307111000", "030712", "0307210001", "030722", "030732", "0307421100", "030743", "030752", "0307601000", "0307609000", "030772", "0307820000", "030783", "030784", "0307910000", "030792", "030812", "030822", "0308301000", "050400", "050400", "050400", "050400", "050400", "050400", "0710", "0811", "1212930000", "160239", "190211", "190219", "2004", "200911", "2105"];
 /** Fish and shrimp: PAAF's import permit with the food (PAFN arrival list, item 15). */
 export const FISH_SHRIMP = ["0302", "0303", "0304", "0306"];
 /** Ground red pepper: a certificate that it is free of Sudan I and Para red (PAFN arrival list, item 16). */
@@ -57,7 +57,7 @@ export const SOIL = ["2703"];
  * names or that are like them (lions, tigers, leopards, hyenas, bears, wolves, crocodiles); and snakes, barred where
  * venomous or constricting. Endangered species (CITES, IUCN) and the snakes the bar covers are PAAF's to identify.
  */
-export const BARRED_ANIMALS = ["010611", "010619900004", "010619900005", "010619900006", "010619900007", "010619900011", "010619900015", "010620000001", "010620000004"];
+export const BARRED_ANIMALS = ["010611", "0106190091", "0106190092", "0106190093", "0106190094", "0106190099", "0106190010", "0106200010", "0106200090"];
 
 /**
  * Waste that may be hazardous, which Kuwait bars from import outright (Environment Protection Law 42/2014, Art. 27):
@@ -74,13 +74,13 @@ export const HAZARDOUS_WASTE = ["2620", "262110", "271091", "271099", "300692", 
  * they are placed on the market. Domestic fans only (not those for vehicles or machinery).
  */
 export const GMARK_LIST2 = [
-  "841451", "8414591", // domestic electrical fans
-  "84181000", "84182100", "84182900", "84183000", "84184000", // refrigerators and freezers
-  "84211200", "84501100", "84501200", "84501900", // clothes dryers and washing machines
+  "841451", "841459", // domestic electrical fans
+  "841810", "841821", "84182900", "841830", "841840", // refrigerators and freezers
+  "84211200", "845011", "84501200", "84501900", // clothes dryers and washing machines
   "85094000", "85167200", "85163100", "85163200", "85163300", "85162910", // kitchen and hair appliances, toasters, heaters
-  "85165000", "85166000", "85161010", "85164000", // microwaves, ovens and cookers, water heaters, irons
-  "85444221", "85444229", "85366910", "85366920", "85369091", "85044013", // plugs, sockets, adaptors, cord sets, chargers
-  "84151010", "84151020", // air conditioners
+  "85165000", "851660", "851610", "85164000", // microwaves, ovens and cookers, water heaters, irons
+  "854442", "854442", "85366910", "853669", "853690", "850440", // plugs, sockets, adaptors, cord sets, chargers
+  "84151010", "841510", // air conditioners
 ];
 
 /**
@@ -96,7 +96,7 @@ export const ASBESTOS = ["2524", "681140", "68128", "68129", "681320"];
  */
 export const CONVENTION_PESTICIDES = ["380852", "380859"];
 /** Worked ivory and the articles of it the tariff names on a line of their own (raw ivory, 0507.10, the tariff bars). */
-export const IVORY = ["960110", "660200100006", "82119120", "960610000002"];
+export const IVORY = ["960110", "6602000000", "821191", "9606100000"];
 /** Fireworks, signalling flares, rain rockets and the other pyrotechnic articles of heading 36.04. */
 export const FIREWORKS = ["3604"];
 /**

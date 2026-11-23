@@ -6,7 +6,7 @@ import { APPROVED_BODIES } from "@/lib/sila/agency";
 import { BANK_TYPES, creditCallsUsual } from "@/lib/sila/bank";
 import { countriesBy, DOC, INCOTERMS, incotermOf, onList, PACKAGE_KINDS, POSTS, TRANSPORT_ITEMS, VEHICLES } from "@/lib/sila/catalog";
 import { codesAt, fileCodeAt } from "@/lib/sila/engine";
-import { currencies, lineName, lineOf, tariffReady } from "@/lib/sila/tariff";
+import { currencies, lineName, lineOf, tariffReady, isTariffCode, TARIFF_DIGITS } from "@/lib/sila/tariff";
 import { type Bi, listIn } from "@/lib/i18n";
 import { type DocType, type Line, type Mode, type Shipment, type State } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
@@ -268,7 +268,7 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
           // where the document prints a different one; and origin where a document states it (not a packing list)
           // (the file's code the line takes, as the server lays it: engine.ts fileCodeAt)
           const fc = fileCodeAt(fileCodes, codes, i, l.hs), code = fc || l.hs;
-          const kw = /^\d{12}$/.test(code) ? lineOf(code) : undefined;
+          const kw = isTariffCode(code) ? lineOf(code) : undefined;
           const askCode = asksLineCode(type, codes, lines, i), askOrigin = kind !== "packing" && !bareLine(type);
           const span = askCode && askOrigin ? "sm:col-span-2" : askCode || askOrigin ? "sm:col-span-3" : "sm:col-span-4";
           return (
@@ -281,7 +281,7 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
                 <div className={span}><label htmlFor={`l${i}-desc`} className={label}>{say(ENTRY_UI.description)}</label>
                   <input id={`l${i}-desc`} value={l.desc.en} onChange={(e) => put(i, { desc: { en: e.target.value, ar: e.target.value } })} className={cx(field, mark(`lines.${i}.desc`))} /><Check k={`lines.${i}.desc`} /></div>
                 {askCode && <div><label htmlFor={`l${i}-hs`} className={cx(label, "inline-flex items-center gap-1")}>{say(ENTRY_UI.hsCode)}<TermHelp term="hs" /></label>
-                  <input id={`l${i}-hs`} inputMode="numeric" value={l.hs} onChange={(e) => put(i, { hs: e.target.value.replace(/\D/g, "").slice(0, 12) })} className={cx(field, "ltr font-mono", mark(`lines.${i}.hs`))} /><Check k={`lines.${i}.hs`} /></div>}
+                  <input id={`l${i}-hs`} inputMode="numeric" value={l.hs} onChange={(e) => put(i, { hs: e.target.value.replace(/\D/g, "").slice(0, TARIFF_DIGITS) })} className={cx(field, "ltr font-mono", mark(`lines.${i}.hs`))} /><Check k={`lines.${i}.hs`} /></div>}
                 {askOrigin && <div><label htmlFor={`l${i}-origin`} className={label}>{say(ENTRY_UI.origin)}</label>
                   <Select id={`l${i}-origin`} value={l.origin} onChange={(e) => put(i, { origin: e.target.value })} className={cx(field, mark(`lines.${i}.origin`))}>
                     {(!l.origin || type === "INV") && <option value="">—</option>}
@@ -292,7 +292,7 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
               {/* a code that differs from the file's: the sender sees what the file declares before signing */}
               {fc && askCode && l.hs.length >= 6 && <p className="mt-1.5 text-[12px] text-muted">{(() => { const f = lineOf(fc), n = f ? lineName(f) : undefined;
                 return say(fileDeclaresWords(fc, n)); })()}</p>}
-              {!fc && l.hs.length >= 6 && <p className="mt-1.5 text-[12px] text-muted">{kw ? L(lineName(kw)) : l.hs.length === 12 && tariffReady() ? say(ENTRY_UI.notALineOfKuwait) : say(ENTRY_UI.kuwaitSTariffUses12)}</p>}
+              {!fc && l.hs.length >= 6 && <p className="mt-1.5 text-[12px] text-muted">{kw ? L(lineName(kw)) : isTariffCode(l.hs) && tariffReady() ? say(ENTRY_UI.notALineOfKuwait) : say(ENTRY_UI.kuwaitSTariffUses12)}</p>}
               {kind === "invoice" && <div className="mt-3 grid gap-3 sm:grid-cols-4">
                 {numIn(i, "qty", say(ENTRY_UI.quantity))}
                 <div><label htmlFor={`l${i}-unit`} className={label}>{say(ENTRY_UI.unit)}</label><input id={`l${i}-unit`} value={l.unit} onChange={(e) => put(i, { unit: e.target.value })} className={cx(field, "ltr", mark(`lines.${i}.unit`))} /><Check k={`lines.${i}.unit`} /></div>

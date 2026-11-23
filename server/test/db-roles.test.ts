@@ -42,7 +42,7 @@ describe("the app's own database login", () => {
   it("does the app's work: a scenario loaded, a command run, its ledger events batched", async () => {
     await loadScenario(app, "demo");
     const link: Caller = { kind: "link", requestId: "REQ-t", shipment: "SF-26-0412", actor: { org: "ningbo", person: "p-chen" } };
-    const args = parseArgs("submitDocument", ["SF-26-0412", "INV", { name: "inv.pdf", size: 100, sha256: "d".repeat(64) }, "link", null, { number: "NB-INV-ROLE-1", currency: "USD", lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "940542000000", qty: 100, unit: "pcs", unitPrice: 2, value: 200, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }], link).args;
+    const args = parseArgs("submitDocument", ["SF-26-0412", "INV", { name: "inv.pdf", size: 100, sha256: "d".repeat(64) }, "link", null, { number: "NB-INV-ROLE-1", currency: "USD", lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 2, value: 200, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }], link).args;
     await execute(app, link, "submitDocument", args, "role-k1");
     expect((await app.query("select count(*)::int as n from audit")).rows[0].n).toBeGreaterThan(0);
     expect(await buildBatch(app)).toMatchObject({ n: 1 });

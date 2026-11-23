@@ -46,7 +46,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(AT); });
 
 /** A file of this shape, opened by the importer with its broker, for goods no body names (glass parts of lamps). */
-function open(x: Shape, codes = ["940591000000"]): Shipment {
+function open(x: Shape, codes = ["9405911000"]): Shipment {
   const s = SELLER[x.origin], buyer = ["EXW", "FCA", "FAS", "FOB"].includes(x.incoterm);
   const place = buyer ? s.place : x.mode === "land" ? "Nuwaiseeb" : x.mode === "air" ? "Kuwait" : "Shuwaikh";
   const id = COMMANDS.createShipment(st, imp, {

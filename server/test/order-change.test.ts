@@ -21,7 +21,7 @@ const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { ret
 const heard = (org: string, id: string) => [...st.notices.filter((n) => n.org === org).map((n) => n.title.en), ...st.mails.filter((m) => m.to === org).map((m) => m.subject.en)].filter((t) => t.includes(id));
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-  codes: ["940542000000"], share: true, broker: "mirqab", payment: "advance", billKind: "paper", etd: "2026-10-20", eta: "2026-11-10", ...more,
+  codes: ["9405420039"], share: true, broker: "mirqab", payment: "advance", billKind: "paper", etd: "2026-10-20", eta: "2026-11-10", ...more,
 } as NewShipment) as string;
 /** the file with its broker on it, and the order accepted */
 const accepted = (more: Partial<NewShipment> = {}) => { const id = open(more); COMMANDS.acceptShipment(st, broker, id); COMMANDS.answerOrder(st, seller, id, true); return id; };
@@ -103,11 +103,11 @@ describe("a change to the order the supplier accepted", () => {
 
   it("the goods changed: put to the supplier, and its tariff lines follow once it accepts", () => {
     const id = accepted();
-    COMMANDS.correctDetails(st, imp, id, { codes: ["841451100001"] });
-    expect(file(id).lines.map((l) => l.hs)).toEqual(["940542000000"]);
+    COMMANDS.correctDetails(st, imp, id, { codes: ["8414510000"] });
+    expect(file(id).lines.map((l) => l.hs)).toEqual(["9405420039"]);
     expect(orderOf(file(id))?.change?.lines[0].en).toMatch(/^Goods: .+ → .+/);
     COMMANDS.answerOrderChange(st, seller, id, true);
-    expect(file(id).lines.map((l) => l.hs)).toEqual(["841451100001"]);
+    expect(file(id).lines.map((l) => l.hs)).toEqual(["8414510000"]);
   });
 
   it("once the supplier's invoice lists the goods, new codes classify the same goods again: no change to the order, applied at once", () => {
@@ -116,9 +116,9 @@ describe("a change to the order the supplier accepted", () => {
     FORM.submitDocument(st, seller, id, inv.key, { name: "pi.pdf", size: 1000, sha256: "a".repeat(64) }, "link", undefined, { number: "PI-1", currency: "USD", total: 1000 } as never);
     const it2 = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, seller, id, it2.key, { name: "inv.pdf", size: 1000, sha256: "b".repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 1000, lines: [{ hs: "940542000000", desc: { en: "LED panels", ar: "ألواح LED" }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000, origin: "CN", packages: 10, grossKg: 110, netKg: 100 }] } as never);
-    COMMANDS.correctDetails(st, imp, id, { codes: ["940591000000"] });
-    expect(file(id).lines.map((l) => l.hs)).toEqual(["940591000000"]);
+      { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 1000, lines: [{ hs: "9405420039", desc: { en: "LED panels", ar: "ألواح LED" }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000, origin: "CN", packages: 10, grossKg: 110, netKg: 100 }] } as never);
+    COMMANDS.correctDetails(st, imp, id, { codes: ["9405911000"] });
+    expect(file(id).lines.map((l) => l.hs)).toEqual(["9405911000"]);
     expect(orderOf(file(id))?.change).toBeUndefined();
   });
 
@@ -128,9 +128,9 @@ describe("a change to the order the supplier accepted", () => {
     FORM.submitDocument(st, seller, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "a".repeat(64) }, "link", undefined, { number: "PI-1", currency: "USD", total: 1000 } as never);
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, seller, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "b".repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 1000, lines: [{ hs: "940542000000", desc: { en: "LED panels", ar: "ألواح LED" }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000, origin: "CN", packages: 10, grossKg: 110, netKg: 100 }] } as never);
-    COMMANDS.correctDetails(st, imp, id, { payment: "advance", codes: ["940591000000"] });
-    expect(file(id).lines.map((l) => l.hs)).toEqual(["940591000000"]);
+      { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 1000, lines: [{ hs: "9405420039", desc: { en: "LED panels", ar: "ألواح LED" }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000, origin: "CN", packages: 10, grossKg: 110, netKg: 100 }] } as never);
+    COMMANDS.correctDetails(st, imp, id, { payment: "advance", codes: ["9405911000"] });
+    expect(file(id).lines.map((l) => l.hs)).toEqual(["9405911000"]);
     expect(file(id).payment).toBe("open");
     expect(orderOf(file(id))?.change?.c).toEqual({ payment: "advance" });
   });
@@ -163,9 +163,9 @@ describe("a change said only where the value changed (docs/build/FACTS-PLAN.md s
   it("a line added under the same heading says the codes, never the goods' name changed to itself", () => {
     const id = accepted();
     const goods = file(id).goods.en;
-    COMMANDS.correctDetails(st, imp, id, { codes: ["940542000000", "940541000000"] });
+    COMMANDS.correctDetails(st, imp, id, { codes: ["9405420039", "9405410011"] });
     const lines = orderOf(file(id))?.change?.lines.map((l) => l.en) ?? [];
     expect(lines.some((l) => l === `Goods: ${goods} → ${goods}`)).toBe(false);
-    expect(lines.join("\n")).toMatch(/940542000000 → 940542000000, 940541000000|Goods: /);
+    expect(lines.join("\n")).toMatch(/9405420039 → 9405420039, 9405410011|Goods: /);
   });
 });

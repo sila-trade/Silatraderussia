@@ -26,7 +26,7 @@ const AT = Date.parse("2026-10-01T09:00:00.000Z");
 const iso = (t: number) => new Date(t).toISOString();
 const EN = { L: (b: Bi) => b.en, lang: "en" as const, tx: (en: string) => en };
 const AR = { L: (b: Bi) => b.ar, lang: "ar" as const, tx: (_en: string, ar: string) => ar };
-const LAMPS = "940542000000", SALMON = "030312000000";
+const LAMPS = "9405420039", SALMON = "0303120000";
 
 type Config = { mode: Mode; billKind?: BlKind; payment: Payment; collection?: "dp" | "da"; incoterm: string; forwarder?: string };
 const PAYS: { payment: Payment; collection?: "dp" | "da" }[] = [{ payment: "lc" }, { payment: "cad", collection: "dp" }, { payment: "cad", collection: "da" }, { payment: "open" }, { payment: "advance" }];

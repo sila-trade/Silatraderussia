@@ -28,7 +28,7 @@ const send = (id: string, t: string, by = seller, extra: Record<string, unknown>
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, sandbox: true, now: () => now }); st = seed(AT); });
 
-const SHELVES = { hs: "940320900001", desc: { en: "Fixed steel shelving units for shops", ar: "أرفف فولاذية ثابتة للمحلات" }, qty: 400, unit: "PCE", unitPrice: 46, value: 18_400, origin: "CN", packages: 160, grossKg: 9600, netKg: 8960 };
+const SHELVES = { hs: "9403202009", desc: { en: "Fixed steel shelving units for shops", ar: "أرفف فولاذية ثابتة للمحلات" }, qty: 400, unit: "PCE", unitPrice: 46, value: 18_400, origin: "CN", packages: 160, grossKg: 9600, netKg: 8960 };
 /** Run A's file: shipping the day it opens, so the supplier's documents fall due before it accepts the order. */
 function runA() {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",

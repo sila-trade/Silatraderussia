@@ -24,7 +24,7 @@ describe("what Sila says of a document several requirements ask", () => {
   });
 
   it("a pesticide's permit: its own note, and no exporting country's certificate to meet its conditions", () => {
-    const s = file("380891990001");
+    const s = file("3808918000");
     expect(askedHere(rule("G-PAAF"), s).map((q) => q.id)).toEqual(["paaf-pesticides"]);
     expect(ruleNote(rule("G-PAAF"), s).en).toMatch(/pesticide/);
     const g = sheetAs(s, "PAAF")!;
@@ -32,26 +32,26 @@ describe("what Sila says of a document several requirements ask", () => {
   });
 
   it("a plant permit: the conditions the phytosanitary certificate must meet", () => {
-    const s = file("070200000000", "EG");
+    const s = file("0702000001", "EG");
     expect(ruleNote(rule("G-PAAF"), s).en).toMatch(/plants/);
     expect(words(sheetAs(s, "PAAF")!.shows)).toMatch(/phytosanitary certificate must meet/);
   });
 
   it("an animal permit: the conditions the veterinary health certificate must meet", () => {
-    const s = file("010410100001", "AU");
+    const s = file("0104101000", "AU");
     expect(ruleNote(rule("G-PAAF"), s).en).toMatch(/animals/);
     expect(words(sheetAs(s, "PAAF")!.shows)).toMatch(/veterinary health certificate must meet/);
   });
 
   it("a certificate of analysis: the pepper's for ground red pepper, each batch's for a medicine or a cosmetic", () => {
-    const pepper = file("090422000000", "IN"), medicine = file("300490919999", "CH");
+    const pepper = file("0904220000", "IN"), medicine = file("3004900008", "CH");
     expect(ruleNote(rule("G-COA"), pepper).en).toMatch(/Sudan I/);
     expect(ruleNote(rule("G-COA"), pepper).en).not.toMatch(/medic/);
     expect(sheetAs(pepper, "COA")!.what.en).not.toMatch(/medic/i);
     expect(ruleNote(rule("G-COA"), medicine).en).toMatch(/each batch shipped/);
     expect(sheetAs(medicine, "COA")!.what.en).not.toMatch(/pepper/);
     // a cosmetic is released by the same Administration, on the same documents (MOH Resolution 340/2025, Arts. 1, 3)
-    const lipstick = file("330410000000", "FR");
+    const lipstick = file("3304100000", "FR");
     expect(ruleNote(rule("G-COA"), lipstick).en).toMatch(/each batch shipped/);
     expect(ruleNote(rule("G-RELREQ"), lipstick).en).toMatch(/not to sell them until it permits their circulation/);
   });

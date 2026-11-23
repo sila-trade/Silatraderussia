@@ -83,7 +83,7 @@ describe("the corpus", () => {
   });
 
   it("every agency the tariff names is a body Sila knows, with a requirement that brings it in", () => {
-    const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/kw-tariff.json"), "utf8")) as { lines: unknown[][] };
+    const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: unknown[][] };
     const codes = new Set<number>();
     for (const l of tariff.lines) for (const a of (l[5] as number[]) ?? []) codes.add(a);
     expect(codes.size).toBeGreaterThan(20);
@@ -110,7 +110,7 @@ describe("the corpus", () => {
 // Kuwait's tariff, every rule that reads the goods fires on some of them, each rule is whole (its documents, its
 // lists, its languages), the test groups reach the lines their agency releases, the watcher watches rules that exist,
 // and the guide that explains a document names the law the rules apply.
-const TARIFF = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/kw-tariff.json"), "utf8")) as
+const TARIFF = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as
   { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; marked?: Record<string, string[]>; added?: Record<string, string>; corrected?: Record<string, string> };
 const LINES: TariffLine[] = TARIFF.lines.map((l) => ({ code: l[0], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: TARIFF.decrees[l[8]] } : {}) }));
 const under = (p: string) => LINES.filter((l) => l.code.startsWith(p));

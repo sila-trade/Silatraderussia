@@ -26,7 +26,7 @@ const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: st
 const BANK_PAPERS = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKREF"];
 
 type Scenario = { name: string; d: Omit<NewShipment, "share" | "exporter" | "currency" | "post"> & Partial<NewShipment> };
-const RICE = "100630000000", SALMON = "030312000000", LAMPS = "940542000000", TYRES = "401110100000";
+const RICE = "1006302100", SALMON = "0303120000", LAMPS = "9405420039", TYRES = "4011100003";
 const SCENARIOS: Scenario[] = [
   { name: "sea, letter of credit, paper bill, CIF, food", d: { mode: "sea", country: "IN", incoterm: "CIF Shuwaikh", codes: [RICE], payment: "lc", billKind: "paper" } },
   { name: "sea, letter of credit, paper bill, FOB, importer's forwarder", d: { mode: "sea", country: "CN", incoterm: "FOB Ningbo", codes: [LAMPS], payment: "lc", billKind: "paper", forwarder: "wafra" } },

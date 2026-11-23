@@ -35,7 +35,7 @@ describe("a body's duty exemption for a shipment", () => {
     expect(() => COMMANDS.recordDutyExempt(st, broker, FILE, "military", "MOD-1")).toThrow(expect.objectContaining({ code: "not_now" }));
     expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "military", " ")).toThrow(expect.objectContaining({ code: "no_ref" }));
     expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "military", "MOD-1", "2099-01-01")).toThrow(expect.objectContaining({ code: "bad_day" }));
-    expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "military", "MOD-1", "", ["000000000000"])).toThrow(expect.objectContaining({ code: "bad_lines" }));
+    expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "military", "MOD-1", "", ["0000000000"])).toThrow(expect.objectContaining({ code: "bad_lines" }));
     COMMANDS.recordDutyExempt(st, imp, FILE, "military", "MOD-1");
     expect(file().dutyExempt).toMatchObject({ basis: "military", ref: "MOD-1", codes: [...new Set(hs())], by: imp.person });
     expect(file().events.some((e) => /recorded the military exemption MOD-1 for this shipment/.test(e.action.en))).toBe(true);

@@ -12,17 +12,17 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); 
 
 describe("weapons, under the Minister of Interior's licence", () => {
   it("the goods search names the licence beside the duty, while the agencies aren't on Sila", () => {
-    const pistols = lineOf("930200000001")!;
+    const pistols = lineOf("9302000000")!;
     expect(permitsFor(pistols).map((x) => x.en)).toEqual(["Ministry of Interior (MOI) licence before shipping"]);
     expect(permitsFor(pistols).map((x) => x.ar)).toEqual(["ترخيص وزارة الداخلية قبل الشحن"]);
     // goods no body licenses: nothing named
-    expect(permitsFor(lineOf("940542000000")!)).toEqual([]);
+    expect(permitsFor(lineOf("9405420039")!)).toEqual([]);
   });
 
   it("the file asks for the import licence, by the name the law gives it", () => {
     const st = seed("2026-10-01T09:00:00.000Z");
     const s = structuredClone(st.shipments[0]);
-    s.lines = [{ ...s.lines[0], hs: "930200000001" }];
+    s.lines = [{ ...s.lines[0], hs: "9302000000" }];
     const r = st.rules.find((x) => x.id === "G-AGENCY")!;
     const it = itemFor(r, s, tariffLines(s.lines));
     expect(it.label.en).toMatch(/^Import licence from the Ministry of Interior/);

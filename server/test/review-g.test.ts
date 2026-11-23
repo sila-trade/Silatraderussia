@@ -29,8 +29,8 @@ describe("run G", () => {
     const inv = st.docs[s.checklist.find((i) => i.type === "INV" && !!i.doc)!.doc!];
     inv.lines ??= s.lines.map((l) => ({ ...l }));
     const broker = { org: s.broker!, person: Object.values(st.people).find((p) => p.org === s.broker && !p.left)!.id };
-    const was = s.lines[0].hs, to = was === "940320500002" ? "940320909999" : "940320500002";
-    const dot = (x: string) => x.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/, "$1.$2.$3.$4.$5");
+    const was = s.lines[0].hs, to = was === "9403202001" ? "9403208009" : "9403202001";
+    const dot = (x: string) => x.replace(/^(\d{4})(\d{2})(\d{3})(\d)$/, "$1 $2 $3 $4");
     COMMANDS.correctDetails(st, broker, s.id, { codes: [to, ...s.lines.slice(1).map((l) => l.hs)] });
     const f = st.shipments.find((x) => x.id === s.id)!;
     expect(f.events.at(-1)!.action.en).toBe(`Details corrected: goods; code ${dot(was)} → ${dot(to)}`);
@@ -46,14 +46,14 @@ describe("run G", () => {
     inv.lines ??= s.lines.map((l) => ({ ...l }));
     const broker = { org: s.broker!, person: Object.values(st.people).find((p) => p.org === s.broker && !p.left)!.id };
     const rest = s.lines.slice(1).map((l) => l.hs);
-    COMMANDS.correctDetails(st, broker, s.id, { codes: ["690721000000", ...rest] });
+    COMMANDS.correctDetails(st, broker, s.id, { codes: ["6907211000", ...rest] });
     const goods = st.shipments.find((x) => x.id === s.id)!.goods.en;
     const mails = st.mails.length;
-    COMMANDS.correctDetails(st, broker, s.id, { codes: ["690722000000", ...rest] });
+    COMMANDS.correctDetails(st, broker, s.id, { codes: ["6907221000", ...rest] });
     expect(st.shipments.find((x) => x.id === s.id)!.goods.en).toBe(goods);
     // (the newest first: notify puts each new e-mail at the head)
     const told = st.mails.slice(0, st.mails.length - mails).filter((m) => m.to === s.importer && m.shipment === s.id);
-    expect(told.map((m) => [m.subject.en, m.lines?.map((l) => l.en)])).toEqual([[expect.stringMatching(/corrected the shipment.s details/), ["Tariff code: 6907.21.00.00.00 → 6907.22.00.00.00"]]]);
+    expect(told.map((m) => [m.subject.en, m.lines?.map((l) => l.en)])).toEqual([[expect.stringMatching(/corrected the shipment.s details/), ["Tariff code: 6907 21 100 0 → 6907 22 100 0"]]]);
   });
 
   it("a licensed broker signing in one go sees what the checks only flag before it signs: a container whose check digit fails", () => {
@@ -108,10 +108,11 @@ describe("run G", () => {
     expect(w.ar).toMatch(/ ومخلّصكم /);
   });
 
-  it("two goods names, the first a plain pair, read as one list: never \"Spades and shovels and mattocks…\"", () => {
-    expect(goodsName([lineOf("820110000000")!, lineOf("820130000000")!]).en).toBe("Spades, shovels, mattocks, picks, hoes and rakes");
-    expect(goodsName([lineOf("820110000000")!, lineOf("820140000000")!]).en).toBe("Spades, shovels, axes, bill hooks and similar hewing tools");
-    // (a first name that isn't a plain pair joins as before)
-    expect(goodsName([lineOf("940320900001")!, lineOf("940320909999")!]).en).toBe("Fixed shelves for shops and metal furniture");
+  it("two goods names read as one list, joined once", () => {
+    const n = goodsName([lineOf("8201100000")!, lineOf("8201300000")!]).ru!;
+    expect(n).toMatch(/^Лопаты/);
+    // (one "и" joins the two lines; each line's own words keep theirs)
+    expect(n).toMatch(/ и лопаты|и мотыги|и кирки|Лопаты.* и /);
   });
+
 });

@@ -65,12 +65,12 @@ describe("run I", () => {
     const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "ningbo", person: "p-chen" };
     const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FOB Ningbo",
-      codes: ["940320909999"], share: true, broker: "mirqab", payment: "open", billKind: "paper" } as never) as string;
+      codes: ["9403208009"], share: true, broker: "mirqab", payment: "open", billKind: "paper" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     const file = () => st.shipments.find((x) => x.id === id)!;
     const item = (t: string) => file().checklist.find((x) => x.type === t)!;
     const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: [...n].map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-    const lines = [{ desc: { en: "Metal shelving", ar: "رفوف معدنية" }, hs: "940320909999", qty: 500, unit: "pcs", unitPrice: 30, value: 15000, netKg: 2000, grossKg: 2400, packages: 50, origin: "CN" }];
+    const lines = [{ desc: { en: "Metal shelving", ar: "رفوف معدنية" }, hs: "9403208009", qty: 500, unit: "pcs", unitPrice: 30, value: 15000, netKg: 2000, grossKg: 2400, packages: 50, origin: "CN" }];
     const send = (a: { org: string; person: string }, t: string, e: Record<string, unknown>, dates?: { etd?: string; eta: string }) =>
       FORM.submitDocument(st, a, id, item(t).key, pdf(`${id}-${t}`), "member", dates ? { dates } as never : undefined, e as never);
     if (item("PROFORMA")) send(sup, "PROFORMA", { number: "PI-1", date: "2026-11-08", currency: "USD", incoterm: "FOB", total: 15000, lines });
@@ -156,7 +156,7 @@ describe("run I", () => {
   });
 
   it("a tariff quantity's unit agrees with its count: \"700 units\", never \"700 unit\"", () => {
-    const line = { desc: { en: "Electric drip coffee makers", ar: "" }, hs: "851671000000", qty: 700, unit: "pcs", unitPrice: 14, value: 9800, netKg: 1890, grossKg: 2240, packages: 140, origin: "CN" } as never;
+    const line = { desc: { en: "Electric drip coffee makers", ar: "" }, hs: "8516710000", qty: 700, unit: "pcs", unitPrice: 14, value: 9800, netKg: 1890, grossKg: 2240, packages: 140, origin: "CN" } as never;
     const q = tariffQty(line)!;
     expect(q.unit.en).toBe("unit"); // (the tariff's own unit, the code the declaration data carries)
     expect(tariffUnitWord(q.qty, q.unit)).toEqual({ en: "units", ar: "وحدة" });
@@ -164,13 +164,13 @@ describe("run I", () => {
     expect(tariffUnitWord(12.5, { en: "litre", ar: "لتر" }).en).toBe("litres");
     expect(tariffUnitWord(1890, { en: "kg", ar: "الكيلوجرام" })).toEqual({ en: "kg", ar: "كغ" });
     expect(tariffUnitWord(3, { en: "pairs", ar: "وحدتين" }).ar).toBe("زوج");
-    expect(lineOf("851671000000")?.unit.en).toBe("unit");
+    expect(lineOf("8516710000")?.unit.en).toBe("unit");
   });
 
   it("run J: the forwarder sending its own air waybill is asked for its own agent at the airport, not the airline's", () => {
     const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "ningbo", person: "p-chen" };
     const id = COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FCA Ningbo",
-      codes: ["691110009999"], share: true, broker: "mirqab", payment: "open" } as never) as string;
+      codes: ["6911100000"], share: true, broker: "mirqab", payment: "open" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     const s = st.shipments.find((x) => x.id === id)!;
     expect(s.checklist.find((x) => x.type === "AWB")?.owner).toBe("wafra");
@@ -184,7 +184,7 @@ describe("run I", () => {
     s.agent = undefined;
     expect(agentOf(st, s).en).toBe("the forwarder's agent at the airport");
     const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: [...n].map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-    const lines = [{ desc: { en: "Porcelain dinnerware sets", ar: "أطقم مائدة من الخزف" }, hs: "691110009999", qty: 400, unit: "sets", unitPrice: 16, value: 6400, netKg: 760, grossKg: 860, packages: 40, origin: "CN" }];
+    const lines = [{ desc: { en: "Porcelain dinnerware sets", ar: "أطقم مائدة من الخزف" }, hs: "6911100000", qty: 400, unit: "sets", unitPrice: 16, value: 6400, netKg: 760, grossKg: 860, packages: 40, origin: "CN" }];
     const item = (t: string) => st.shipments.find((x) => x.id === id)!.checklist.find((x) => x.type === t);
     if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);

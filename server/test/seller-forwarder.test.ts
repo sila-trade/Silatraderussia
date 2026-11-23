@@ -27,7 +27,7 @@ function planOf(org: string, id: string) {
 }
 const open = (o: { incoterm?: string; forwarder?: string } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: o.incoterm ?? "CIF Shuwaikh", ...(o.forwarder ? { forwarder: o.forwarder } : {}),
-    codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" }) as string;
+    codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" }) as string;
   FORM.submitDocument(st, sup, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
   return id;
 };

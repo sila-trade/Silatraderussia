@@ -29,9 +29,9 @@ const check = (key: string) => runChecks(st, file()).find((c) => c.key === key)!
 
 // the goods as the supplier's documents state them
 const GOODS = [
-  { desc: "LED panel lights 600x600 mm, 40 W", hs: "940542000000", qty: 2400, unit: "pcs", unitPrice: 9.8, netKg: 6240, grossKg: 6860, packages: 240 },
-  { desc: "LED bulbs E27, 12 W", hs: "853952000001", qty: 18000, unit: "pcs", unitPrice: 0.92, netKg: 1980, grossKg: 2340, packages: 150 },
-  { desc: "Aluminium fittings and drivers", hs: "940599009999", qty: 3000, unit: "sets", unitPrice: 2.7, netKg: 1520, grossKg: 1700, packages: 60 },
+  { desc: "LED panel lights 600x600 mm, 40 W", hs: "9405420039", qty: 2400, unit: "pcs", unitPrice: 9.8, netKg: 6240, grossKg: 6860, packages: 240 },
+  { desc: "LED bulbs E27, 12 W", hs: "8539520001", qty: 18000, unit: "pcs", unitPrice: 0.92, netKg: 1980, grossKg: 2340, packages: 150 },
+  { desc: "Aluminium fittings and drivers", hs: "9405990008", qty: 3000, unit: "sets", unitPrice: 2.7, netKg: 1520, grossKg: 1700, packages: 60 },
 ];
 const line = (g: (typeof GOODS)[number], over: object = {}) => ({ desc: { en: g.desc, ar: g.desc }, hs: g.hs, qty: g.qty, unit: g.unit, unitPrice: g.unitPrice,
   value: Math.round(g.qty * g.unitPrice * 100) / 100, netKg: g.netKg, grossKg: g.grossKg, packages: g.packages, origin: "CN", ...over }) as NonNullable<Entered["lines"]>[number];
@@ -65,13 +65,13 @@ describe("the checks on a file's documents", () => {
 
   it("an invoice that codes a line differently keeps the file's code, and the declared check shows the difference", () => {
     // opened from Kuwait's tariff: a fungicide; the supplier's invoice prints an insecticide's code
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["380892900000"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] }) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const inv = s().checklist.find((i) => i.type === "INV")!;
     const fungicide = { desc: { en: "Fungicide, azoxystrobin 250 g/L SC", ar: "Fungicide, azoxystrobin 250 g/L SC" }, qty: 8000, unit: "l", unitPrice: 14.2, value: 113600, netKg: 8800, grossKg: 9520, packages: 400, origin: "DE" };
-    FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-1", currency: "EUR", incoterm: "CIF Saint Petersburg", lines: [{ ...fungicide, hs: "380891990001" }] });
+    FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-1", currency: "EUR", incoterm: "CIF Saint Petersburg", lines: [{ ...fungicide, hs: "3808918000" }] });
     // the classification stays the file's: the supplier's paper doesn't re-classify the goods or change the approvals
-    expect(s().lines[0].hs).toBe("380892900000");
+    expect(s().lines[0].hs).toBe("3808928000");
     expect(s().lines[0].qty).toBe(8000);
     expect(s().checklist.some((i) => i.type === "COA")).toBe(false);
     // (flagged for the importer and its broker, whose classification it is; nothing goes back for it: the owner, 8 November)
@@ -81,9 +81,9 @@ describe("the checks on a file's documents", () => {
     expect(c.detail.en).toContain("380891");
     expect(c.detail.en).toContain("380892");
     // the same invoice on another file too: it goes back for that alone, the code staying a flag
-    const again = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["380892900000"] }) as string;
+    const again = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] }) as string;
     const it2 = st.shipments.find((x) => x.id === again)!.checklist.find((i) => i.type === "INV")!;
-    FORM.submitDocument(st, supplier, again, it2.key, { name: "inv2.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-1", currency: "EUR", incoterm: "CIF Saint Petersburg", lines: [{ ...fungicide, hs: "380891990001" }] });
+    FORM.submitDocument(st, supplier, again, it2.key, { name: "inv2.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-1", currency: "EUR", incoterm: "CIF Saint Petersburg", lines: [{ ...fungicide, hs: "3808918000" }] });
     const reason = st.shipments.find((x) => x.id === again)!.checklist.find((i) => i.type === "INV")!.reason!.en;
     expect(reason).toContain(id);
     expect(reason).not.toContain("380891");
@@ -251,9 +251,9 @@ describe("the checks on a file's documents", () => {
     expect(check("hs").state).toBe("pass");
     // a supplier's own code that isn't a line of Kuwait's tariff (its country's national digits): the file declares its
     // own line, so it is flagged and the invoice isn't sent back (the owner, 8 November; run E on Test, 10 November)
-    resend("INV", { ...INV, lines: [line(GOODS[0], { hs: "999999999999" }), ...INV.lines!.slice(1)] });
+    resend("INV", { ...INV, lines: [line(GOODS[0], { hs: "9999999999" }), ...INV.lines!.slice(1)] });
     expect(check("hs").state).toBe("warn");
-    expect(check("hs").detail.en).toMatch(/^999999999999 on the invoice isn't a line of Kuwait's tariff: the file declares its own/);
+    expect(check("hs").detail.en).toMatch(/^9999999999 on the invoice isn't a line of Kuwait's tariff: the file declares its own/);
     expect(itemOf("INV").state).not.toBe("needs_correction");
     expect(file().lines[0].hs).toBe(code);
   });
@@ -392,7 +392,7 @@ describe("a transport document's references, by their own check digits", () => {
 
   it("an air waybill whose serial fails its check digit is flagged, never held: the next digit to look at is named", () => {
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
-    const id = COMMANDS.createShipment(st, importer, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT", payment: "open", share: true, codes: ["940542000000"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT", payment: "open", share: true, codes: ["9405420039"] }) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const awb = () => s().checklist.find((i) => i.type === "AWB")!;
     const refs = () => runChecks(st, s()).find((c) => c.key === "references");

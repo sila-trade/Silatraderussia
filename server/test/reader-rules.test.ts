@@ -91,8 +91,8 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Invoice no."], [200, "Date"], [320, "Terms"], [460, "Currency"]]),
       ...row(114, [[48, "MLC-INV-26-0117"], [200, "16 November 2026"], [320, "FCA Paris"], [460, "EUR"]]),
       ...row(150, [[30, "Description"], [130, "HS code"], [210, "Batch"], [280, "Produced"], [340, "Expiry"], [400, "Quantity"], [460, "Unit price"], [515, "Amount"]], 8),
-      ...row(166, [[30, "Lipstick, satin, 3.5 g"], [130, "330410000000"], [210, "RS35-2610-A"], [280, "12 Oct 2026"], [340, "11 Oct 2029"], [400, "36,000 pcs"], [460, "0.95"], [515, "34,200.00"]], 8),
-      ...row(180, [[30, "Liquid lip colour, 6 ml"], [130, "330410000000"], [210, "LQ06-2610-B"], [280, "15 Oct 2026"], [340, "14 Oct 2028"], [400, "12,000 pcs"], [460, "1.20"], [515, "14,400.00"]], 8),
+      ...row(166, [[30, "Lipstick, satin, 3.5 g"], [130, "3304100000"], [210, "RS35-2610-A"], [280, "12 Oct 2026"], [340, "11 Oct 2029"], [400, "36,000 pcs"], [460, "0.95"], [515, "34,200.00"]], 8),
+      ...row(180, [[30, "Liquid lip colour, 6 ml"], [130, "3304100000"], [210, "LQ06-2610-B"], [280, "15 Oct 2026"], [340, "14 Oct 2028"], [400, "12,000 pcs"], [460, "1.20"], [515, "14,400.00"]], 8),
       ...row(200, [[48, "Total FCA Paris"], [510, "48,600.00"]]),
     ]);
     const { reading: r } = await readWithRules("INV", bytes);
@@ -567,8 +567,8 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Invoice no."], [200, "Date"], [320, "Currency"]]),
       ...row(114, [[48, "YAT-INV-26-4412"], [200, "9 November 2026"], [320, "USD"]]),
       ...row(160, [[48, "Description"], [330, "HS code"], [410, "Year"], [445, "Qty"], [480, "Unit price"], [540, "Amount"]]),
-      ...row(178, [[48, "Toyota Camry 2.5 sedan, used"], [330, "870323129999"], [410, "2019"], [445, "1 unit"], [480, "14,800.00"], [540, "14,800.00"]]),
-      ...row(196, [[48, "Nissan Altima, used, year of manufacture 2014"], [330, "870323129999"], [445, "1 unit"], [480, "6,200.00"], [540, "6,200.00"]]),
+      ...row(178, [[48, "Toyota Camry 2.5 sedan, used"], [330, "8703239089"], [410, "2019"], [445, "1 unit"], [480, "14,800.00"], [540, "14,800.00"]]),
+      ...row(196, [[48, "Nissan Altima, used, year of manufacture 2014"], [330, "8703239089"], [445, "1 unit"], [480, "6,200.00"], [540, "6,200.00"]]),
       ...row(214, [[48, "Total"], [540, "21,000.00"]]),
     ]);
     const { reading: r } = await readWithRules("INV", bytes);
@@ -586,7 +586,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(160, [[454, "Unit price"]]),
       ...row(170, [[45, "Description"], [288, "HS code"], [356, "Quantity"], [410, "Unit"], [499, "Amount (USD)"]]),
       ...row(180, [[468, "(USD)"]]),
-      ...row(196, [[45, "Amoxicillin and clavulanic acid 875/125 mg tablets,"], [288, "300410000001"], [356, "60,000"], [410, "pack"], [469, "2.15"], [499, "129,000.00"]]),
+      ...row(196, [[45, "Amoxicillin and clavulanic acid 875/125 mg tablets,"], [288, "3004100001"], [356, "60,000"], [410, "pack"], [469, "2.15"], [499, "129,000.00"]]),
       ...row(207, [[45, "packs of 14"]]),
       ...row(228, [[45, "Total CPT Kuwait Airport"], [499, "129,000.00"]]),
     ]);
@@ -602,9 +602,9 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Certificate no."], [160, "Date"], [250, "Country of origin"], [420, "Invoice"]]),
       ...row(114, [[48, "BTSO-26-118207"], [160, "2026-11-09"], [250, "People's Republic of China"], [420, "BK-INV-26-3311"]]),
       ...row(160, [[48, "Description"], [260, "HS code"], [340, "Quantity"], [400, "Gross kg"], [460, "Origin"]]),
-      ...row(178, [[48, "Office swivel chairs, mesh back"], [260, "940139000000"], [340, "420 pcs"], [400, "6,300"], [460, "People's Republic of"]]),
+      ...row(178, [[48, "Office swivel chairs, mesh back"], [260, "9401390000"], [340, "420 pcs"], [400, "6,300"], [460, "People's Republic of"]]),
       ...row(189, [[460, "China"]]),
-      ...row(206, [[48, "Executive swivel chairs, PU leather"], [260, "940139000000"], [340, "80 pcs"], [400, "1,760"], [460, "People's Republic of"]]),
+      ...row(206, [[48, "Executive swivel chairs, PU leather"], [260, "9401390000"], [340, "80 pcs"], [400, "1,760"], [460, "People's Republic of"]]),
       ...row(217, [[460, "China"]]),
       ...row(240, [[40, "The undersigned chamber certifies that the goods described above originate in People's Republic of China."]]),
     ]);
@@ -617,7 +617,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Certificate no."], [250, "Date"]]),
       ...row(114, [[48, "BTSO-26-118214"], [250, "2026-11-09"]]),
       ...row(160, [[48, "Description"], [260, "HS code"], [340, "Quantity"], [460, "Origin"]]),
-      ...row(178, [[48, "Office swivel chairs, mesh back"], [260, "940139000000"], [340, "420 pcs"], [460, "Republic of"]]),
+      ...row(178, [[48, "Office swivel chairs, mesh back"], [260, "9401390000"], [340, "420 pcs"], [460, "Republic of"]]),
       ...row(189, [[460, "Turkiye"]]),
       ...row(212, [[40, "The undersigned chamber certifies that the goods described above originate in Republic of Turkiye."]]),
     ]);
@@ -841,7 +841,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Proforma no."], [250, "Date"], [400, "Currency"]]),
       ...row(114, [[48, "AZL-PI-26-1161"], [250, "2026-11-07"], [400, "EUR"]]),
       ...row(150, [[48, "Description"], [200, "HS code"], [290, "Quantity"], [350, "Unit price"], [420, "Amount"], [480, "Packages"]]),
-      ...row(164, [[48, "Porcelain floor tiles 60 x 60"], [200, "690721000000"], [290, "3,000"], [350, "14.00"], [420, "42,000.00"], [480, "60"]]),
+      ...row(164, [[48, "Porcelain floor tiles 60 x 60"], [200, "6907211000"], [290, "3,000"], [350, "14.00"], [420, "42,000.00"], [480, "60"]]),
       ...row(176, [[48, "cm, glazed, first choice"], [290, "m2"], [480, "pallets"]]),
       ...row(196, [[48, "Total CFR Big Port of Saint Petersburg"], [420, "42,000.00"]]),
     ]);
@@ -1114,7 +1114,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Invoice no."], [250, "Date"]]),
       ...row(114, [[48, "LABAN-INV-26-1"], [250, "2026-10-14"]]),
       ...row(160, [[45, "Description"], [290, "HS code"], [366, "Quantity"], [407, "Unit"], [499, "Amount (SAR)"]]),
-      ...row(180, [[45, "Long-life milk, full cream 3% fat, 1 L cartons, 12 per"], [290, "040120910000"], [366, "24,720"], [407, "kg"], [499, "113,712.00"]]),
+      ...row(180, [[45, "Long-life milk, full cream 3% fat, 1 L cartons, 12 per"], [290, "0401201101"], [366, "24,720"], [407, "kg"], [499, "113,712.00"]]),
       ...row(191, [[45, "case"]]),
       ...row(210, [[45, "Total DAP Nuwaiseeb"], [499, "113,712.00"]]),
     ]);
@@ -1451,7 +1451,7 @@ describe("a scan, read through Sila's OCR", () => {
       [100, 18, 62, "Description"], [100, 268, 280, "HS"], [100, 283, 300, "code"], [100, 333, 356, "Batch"], [100, 498, 526, "Cartons"], [100, 535, 553, "Netkg"], [100, 565, 586, "Gross"], [100, 589, 598, "kg"],
       [120, 18, 43, "Frozen"], [120, 46, 79, "boneless"], [120, 82, 110, "chicken"], [120, 114, 142, "breasts,"], [120, 146, 159, "IQF,"], [120, 162, 181, "halal,"],
       [120, 185, 188, "2"], [120, 192, 196, "x", 4], [120, 199, 203, "6"], [120, 206, 214, "kg"], [120, 217, 245, "cartons"],
-      [120, 268, 322, "020714000015"], [120, 333, 368, "SG-2610-14"], [120, 496, 517, "1,000"], [120, 527, 553, "12,000"], [120, 563, 589, "12,800"],
+      [120, 268, 322, "0207141001"], [120, 333, 368, "SG-2610-14"], [120, 496, 517, "1,000"], [120, 527, 553, "12,000"], [120, 563, 589, "12,800"],
     ];
     const r = readRows("packing", linesOf(1, at.map(([top, x0, x1, s, h]) => ({ s, x: x0, y: 842 - top - (h ?? 6), w: x1 - x0, h: h ?? 6, c: 0.95, word: true }))));
     expect(r.lines?.[0]).toMatchObject({ desc: { value: "Frozen boneless chicken breasts, IQF, halal, 2 x 6 kg cartons" }, packages: { value: 1000 }, netKg: { value: 12000 }, grossKg: { value: 12800 } });

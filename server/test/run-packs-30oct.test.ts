@@ -22,7 +22,7 @@ const item = (id: string, type: string) => file(id).checklist.find((i) => i.type
 const row = (id: string, k: string) => sheetRows(st, file(id), st.orgs.bahar, EN).flat().find((r) => r.k === k)?.v;
 // lamps made in China, bought from a seller the importer knows in Saudi Arabia, by sea
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", from: "SA", post: "spb", exporter: "ningbo",
-  etd: "2026-10-05", eta: "2026-10-20", currency: "USD", incoterm: "CFR Big Port of Saint Petersburg", codes: ["940542000000"], share: true, payment: "open", ...more }) as string;
+  etd: "2026-10-05", eta: "2026-10-20", currency: "USD", incoterm: "CFR Big Port of Saint Petersburg", codes: ["9405420039"], share: true, payment: "open", ...more }) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });

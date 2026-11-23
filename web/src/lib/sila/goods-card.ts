@@ -3,7 +3,7 @@ import { govChecks, sheetDuty } from "./filing";
 import { checksCountWords, claimWords, codesConfirmedWords, dutyGapWords, goodsWaitingWords, moreChecksWords, shortCodeWords, specificDutyWords } from "./goods-words";
 import { antiDumpingSaid } from "./regulation/antidumping";
 import { isFileBroker } from "./policy";
-import { dutyGap, postponedSaid } from "./tariff";
+import { dutyGap, postponedSaid, isTariffCode } from "./tariff";
 import type { Shipment, State } from "./types";
 import { codesConfirmed, rowDoc, rowDocId } from "./rows";
 
@@ -26,7 +26,7 @@ export function dutyCard(st: State, s: Shipment, org: string, ws?: string, ready
     waiting: undefined,
     data: { lines, est },
     rows: est.each.map((x, i) => ({
-      short: lines[i].hs.length !== 12 ? shortCodeWords(lines[i].hs) : undefined,
+      short: !isTariffCode(lines[i].hs) ? shortCodeWords(lines[i].hs) : undefined,
       specific: x.specific ? specificDutyWords(x.tariff?.note ?? "") : undefined,
       postponed: x.postponed ? postponedSaid(x.postponed, x.tariff?.rate) : undefined,
       antiDumping: x.antiDumping ? antiDumpingSaid(x.antiDumping) : undefined,
@@ -37,7 +37,7 @@ export function dutyCard(st: State, s: Shipment, org: string, ws?: string, ready
     // declaration is approved (its codes signed off with it), filed, or the file closed, nothing is left to confirm
     codes: codesConfirmed(s) ? { confirmed: codesConfirmedWords(st, s) }
       : isClosed(s) || declStage(s) === "approved" ? undefined
-      : ws === "broker" && isFileBroker(s, { org, person: "" }) ? { confirm: true, blocked: lines.some((l) => l.hs.length !== 12) || (ready && est.unknown > 0) || est.each.some((x) => x.prohibited.length > 0) }
+      : ws === "broker" && isFileBroker(s, { org, person: "" }) ? { confirm: true, blocked: lines.some((l) => !isTariffCode(l.hs)) || (ready && est.unknown > 0) || est.each.some((x) => x.prohibited.length > 0) }
       : { byBroker: true },
   };
 }

@@ -61,7 +61,7 @@ describe("a broker", () => {
 
 describe("a brokerage invited from a file", () => {
   it("withdrawn before it registers: the file waits for no broker, and the importer chooses another", () => {
-    const later = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["940330100000"], share: false, payment: "open" } as never) as string;
+    const later = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" } as never) as string;
     const najm = COMMANDS.inviteBroker(st, imp, "Najm Customs Brokerage", "ops@najm-brokerage.example", later)!;
     const s = () => st.shipments.find((x) => x.id === later)!;
     expect(s().awaitingBroker).toBe(najm);

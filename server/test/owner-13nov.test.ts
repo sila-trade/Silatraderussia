@@ -23,7 +23,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 describe("the first point of entry's declaration is named by what it states (owner, 13 November, Q6)", () => {
   it("goods that passed on in transit under seal come under a transit declaration; duty paid there, the first entry's", () => {
     const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Nuwaiseeb",
-      codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", multimodal: true } as never) as string;
+      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", multimodal: true } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
     const send = (dutyPaid: boolean, n: string) => {
@@ -41,15 +41,14 @@ describe("the first point of entry's declaration is named by what it states (own
   });
 });
 
-describe("the goods' English name is read whole on the file's own page (owner, 13 November, Q5)", () => {
+describe("the goods' name is read whole on the file's own page (owner, 13 November, Q5)", () => {
   it("lists keep the short name; the file's title has it whole", () => {
     const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-      codes: ["940511000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" } as never) as string;
+      codes: ["9405110011"], share: true, broker: "mirqab", payment: "open", billKind: "swb" } as never) as string;
     const s = file(id);
-    expect(s.goods.en).toMatch(/…$/);
-    expect(s.goodsWhole?.en).toMatch(/^Chandeliers and other electric ceiling or wall lighting fittings/);
-    expect(s.goodsWhole?.en).not.toMatch(/…$/);
-    expect(s.goodsWhole?.ar).toBe(s.goods.ar);
+    expect(s.goods.ru).toMatch(/…$/);
+    expect(s.goodsWhole?.ru).toMatch(/^Люстры и прочее электрическое осветительное оборудование/);
+    expect(s.goodsWhole?.ru).not.toMatch(/…$/);
   });
 });
 
@@ -113,7 +112,7 @@ describe("a document the importer asked for goes on like its others, where custo
     const { shareTargets } = await import("@core/policy");
     const imp = { org: "gulf", person: "p-fatima" };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-      codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", autoRelease: true } as never) as string;
+      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", autoRelease: true } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
     COMMANDS.addInvoice(st, imp, id, { name: "Foshan Gaoming Tiles", email: "export@gaoming.example", country: "CN" });
@@ -146,11 +145,11 @@ describe("commercial samples of no commercial value up to SAR 5,000: the declara
     const W = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
     const samples = (value: number) => {
       const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Kuwait Airport",
-        codes: ["940542000000"], share: true, broker: "mirqab", payment: "ncv" } as never) as string;
+        codes: ["9405420039"], share: true, broker: "mirqab", payment: "ncv" } as never) as string;
       const s0 = file(id);
       if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
       FORM.submitDocument(st, actor(item(id, "INV").owner), id, item(id, "INV").key, pdf(`inv-${value}`), "link", undefined, { number: `PI-${value}`, date: "2026-09-29", currency: "USD", incoterm: "CPT Kuwait Airport",
-        lines: [{ desc: { en: "LED panel lights, samples", ar: "ألواح إنارة LED، عينات" }, hs: "940542000000", qty: 4, unit: "pce", unitPrice: value / 4, value, netKg: 8, grossKg: 10, packages: 1, origin: "CN" }] } as never);
+        lines: [{ desc: { en: "LED panel lights, samples", ar: "ألواح إنارة LED، عينات" }, hs: "9405420039", qty: 4, unit: "pce", unitPrice: value / 4, value, netKg: 8, grossKg: 10, packages: 1, origin: "CN" }] } as never);
       return id;
     };
     const under = samples(300);

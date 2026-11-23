@@ -25,7 +25,7 @@ const asked = (id: string) => st.requests.find((r) => r.shipment === id && r.to 
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-  codes: ["100630000000"], share: true, broker: "mirqab", payment: "lc", billKind: "swb", ...more,
+  codes: ["1006302100"], share: true, broker: "mirqab", payment: "lc", billKind: "swb", ...more,
 }) as string;
 /** the first file: its credit issued by the importer's bank, on its link */
 const first = (credit: Record<string, unknown> = {}) => {

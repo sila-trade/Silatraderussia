@@ -34,7 +34,7 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-  codes: ["940542000000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
+  codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 const proforma = (id: string) => FORM.submitDocument(st, sup, id, keyOf(id, "PROFORMA"), pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
 const told = (org: string, re: RegExp) => [...st.notices.filter((n) => n.org === org).map((n) => `${n.title.en} ${n.body.en}`), ...st.mails.filter((m) => m.to === org).map((m) => m.subject.en)].some((t) => re.test(t));
@@ -195,7 +195,7 @@ describe("drawing under a credit already issued, after opening", () => {
     const a = first();
     COMMANDS.appointBroker(st, imp, "mirqab", true);
     const b = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-      codes: ["940542000000"], share: true, broker: "mirqab", payment: "lc", billKind: "paper" } as NewShipment) as string;
+      codes: ["9405420039"], share: true, broker: "mirqab", payment: "lc", billKind: "paper" } as NewShipment) as string;
     expect(refusal(() => COMMANDS.correctDetails(st, as("mirqab"), b, { credit: a }))).toBe("not_importer");
     COMMANDS.correctDetails(st, imp, b, { credit: a });
     expect(file(b).drawnUnder?.ref).toBe("ILC-26-9");

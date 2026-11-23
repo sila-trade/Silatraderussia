@@ -3,7 +3,7 @@ import type { Bi } from "../../i18n";
 import { COUNTRY } from "../catalog";
 import { ISO_COUNTRIES } from "../countries";
 import { isDeclared } from "../engine";
-import { codeName, dotted, lineOf, linesUnder, type KwLine } from "../tariff";
+import { codeName, dotted, lineOf, linesUnder, type KwLine, TARIFF_DIGITS } from "../tariff";
 import type { Shipment, State } from "../types";
 import { REQUIREMENTS } from "./requirements";
 import { meets } from "./trigger";
@@ -43,7 +43,7 @@ export function codesIn(text: string): string[] {
   const t = digitsOf(text), out = new Set<string>();
   // 0207.14, 0207.14.10.00.00: the tariff's own way of writing them
   for (const m of t.matchAll(/(?<![\d.])(\d{4}(?:\.\d{2}){1,4})(?![\d.])/g)) out.add(m[1].replace(/\./g, ""));
-  // 020714, 020714100000: six digits or more
+  // 020714, 0207149998: six digits or more
   for (const m of t.matchAll(/(?<![\d.])(\d{6}|\d{8}|\d{10}|\d{12})(?![\d.])/g)) out.add(m[1]);
   // chapter 02, heading 0207, البند 0105: a shorter code where a word says what it is
   for (const m of t.matchAll(CUE)) for (const n of m[1].split(/\s*(?:,|،|;|and|or|و|أو|-|–)\s*/u)) out.add(n.replace(/\./g, ""));
@@ -109,8 +109,8 @@ function nameOf(code: string): Bi {
   if (code.length === 2) return renderBi(msg("impact.nameOf.1", { code: { code: `${code}` } }));
   const named = code.length === 6 ? codeName(code) : undefined;
   if (named) return named;
-  const l = lineOf(code.padEnd(12, "0")) ?? linesUnder(code, 1)[0];
-  return code.length === 12 && l ? l.desc : l ? l.heading : b(dotted(code), dotted(code));
+  const l = lineOf(code.padEnd(TARIFF_DIGITS, "0")) ?? linesUnder(code, 1)[0];
+  return code.length === TARIFF_DIGITS && l ? l.desc : l ? l.heading : b(dotted(code), dotted(code));
 }
 
 /** The files a set of codes and countries reaches: open, not yet declared, with a goods line under a code from one of the countries. */

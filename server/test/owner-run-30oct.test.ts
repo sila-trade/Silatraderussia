@@ -14,7 +14,7 @@ const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", perso
 let st: State;
 const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD",
-  incoterm: "CPT Sheremetyevo Airport", codes: ["851762200004"], share: true, payment: "open", ...more }) as string;
+  incoterm: "CPT Sheremetyevo Airport", codes: ["8517620003"], share: true, payment: "open", ...more }) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(AT); });
