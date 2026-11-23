@@ -6,7 +6,7 @@ import type { Bi } from "../i18n";
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 export const WIZARD_UI = {
-  aLicensedCustomsBrokerPrepares: b("A licensed customs broker prepares the declaration from the file and files it in the customs system. You appoint yours once, and the appointment covers every shipment you give it; or leave it to the company that arranges the clearance for you: it names the broker, and one you haven't appointed yet you appoint first.", "يُعدّ مخلّص جمركي مرخّص البيان من الملف ويقدّمه في النظام الجمركي. تفوّضون مخلّصكم مرة واحدة، فيغطّي التفويض كل شحنة تسلّمونها إليه؛ أو اتركوا ذلك لمن يرتّب لكم التخليص: يسمّي المخلّص، ومن لم تفوّضوه بعد تفوّضونه أولاً."),
+  aLicensedCustomsBrokerPrepares: b("A licensed customs broker prepares the declaration from the file and files it in the customs system. You appoint yours once, and the appointment covers every shipment you give it; or leave it to the company that arranges the clearance for you: it names the broker, and one you haven't appointed yet you appoint first.", "يُعدّ مخلّص جمركي مرخّص البيان من الملف ويقدّمه في النظام الجمركي. تفوّضون مخلّصكم مرة واحدة، فيغطّي التفويض كل شحنة تسلّمونها إليه؛ أو اتركوا ذلك لمن يرتّب لكم التخليص: يسمّي المخلّص، ومن لم تفوّضوه بعد تفوّضونه أولاً.", "Таможенный представитель готовит декларацию по досье и подает ее в систему таможни. Вы заключаете с ним договор один раз, и он распространяется на все поставки, которые вы ему передаете; или поручите это компании, которая организует оформление: она назовет представителя, а нового для вас вы сначала назначите."),
   aNewForwarder: b("A new forwarder", "وكيل شحن جديد", "Новый экспедитор"),
   aNewLetterOfCredit: b("A new letter of credit", "اعتماد مستندي جديد", "Новый аккредитив"),
   aNewSupplier: b("A new supplier", "مورد جديد", "Новый поставщик"),
@@ -52,7 +52,7 @@ export const WIZARD_UI = {
   goodToAddNotRequired: b("Good to add, not required.", "يُستحسن إضافته، وليس مطلوباً.", "Желательно, но не обязательно."),
   // (the law's fact alone: the duty is the tariff's and the origin's to set, tariff.ts dutyLine; Egyptian goods out of a
   // free zone read "Kuwait charges the duty" while the file asked their GAFTA certificate, manual run 2, 15 November)
-  goodsFromAFreeZone: b("Goods from a free zone are treated as imported from outside the GCC: no duty was paid there, and Kuwait, their first point of entry, charges what their tariff and origin call for.", "تُعامل البضاعة الخارجة من منطقة حرة معاملة المستوردة من خارج دول المجلس: لم تُدفع عنها رسوم هناك، وتحصّل الكويت، أول منفذ دخول لها، ما تقرره التعرفة ومنشؤها."),
+  goodsFromAFreeZone: b("Goods from a free zone are treated as imported from outside the GCC: no duty was paid there, and Kuwait, their first point of entry, charges what their tariff and origin call for.", "تُعامل البضاعة الخارجة من منطقة حرة معاملة المستوردة من خارج دول المجلس: لم تُدفع عنها رسوم هناك، وتحصّل الكويت، أول منفذ دخول لها، ما تقرره التعرفة ومنشؤها.", "Товары из свободной зоны другой страны ввозятся как иностранные: пошлина там не уплачивалась, и они облагаются по ЕТТ ЕАЭС с учетом их происхождения."),
   goodsMadeIn: b("Goods made in", "بلد منشأ البضاعة", "Страна производства"),
   grainCementSteelACharter: b("Grain, cement, steel: a charter party bill of lading, and no containers.", "حبوب أو إسمنت أو حديد: سند شحن بموجب مشارطة إيجار، ولا حاويات.", "Зерно, цемент, сталь: коносамент на условиях чартер-партии и без контейнеров."),
   hide: b("Hide", "إخفاء", "Скрыть"),
@@ -72,17 +72,17 @@ export const WIZARD_UI = {
   newShipment: b("New shipment", "شحنة جديدة", "Новая поставка"),
   no: b("No", "لا", "Нет"),
   noBrokerYetChooseOne: b("No broker yet: choose one from the file before the goods arrive.", "لا مخلّص بعد: اختاروا مخلّصكم من الملف قبل وصول البضاعة.", "Таможенного представителя пока нет: выберите его в досье до прибытия товаров."),
-  noCertificateOfOriginThe: b("No certificate of origin: the supplier's invoice states the goods' origin and certifies it (Customs Instruction 43/2024). Where it doesn't, one is asked.", "لا شهادة منشأ: تذكر فاتورة المورد منشأ البضاعة وتصدّقه (التعليمات الجمركية 43/2024)، وإلا طُلبت شهادة."),
+  noCertificateOfOriginThe: b("No certificate of origin: the supplier's invoice states the goods' origin and certifies it (Customs Instruction 43/2024). Where it doesn't, one is asked.", "لا شهادة منشأ: تذكر فاتورة المورد منشأ البضاعة وتصدّقه (التعليمات الجمركية 43/2024)، وإلا طُلبت شهادة.", "Без сертификата о происхождении, если тарифная преференция не заявляется: страна происхождения указывается в инвойсе и декларации (ст. 28 ТК ЕАЭС). Для преференции его запросят."),
   noneOrNotYet: b("None, or not yet", "لا يوجد، أو ليس بعد", "Нет или пока нет"),
   notFinanced: b("Not financed", "دون تمويل", "Без финансирования"),
   notOnSilaYet: b(" · not on Sila yet", " · غير مسجّل في صلة بعد", " · еще нет в Sila"),
   onYourEarlierShipments: b(" · on your earlier shipments", " · في شحناتكم السابقة", " · по вашим прежним поставкам"),
-  oneBillFromOriginBy: b("One bill from origin: by sea to a GCC port, then on by truck. Usually a FIATA FBL.", "سند شحن واحد من بلد المنشأ: بحراً إلى ميناء خليجي ثم بالشاحنة. وغالباً سند شحن فياتا FBL."),
+  oneBillFromOriginBy: b("One bill from origin: by sea to a GCC port, then on by truck. Usually a FIATA FBL.", "سند شحن واحد من بلد المنشأ: بحراً إلى ميناء خليجي ثم بالشاحنة. وغالباً سند شحن فياتا FBL.", "Один коносамент от пункта отправления: морем до порта, далее автомобилем. Обычно FIATA FBL."),
   openTheFileAndAsk: b("Open the file and ask your supplier", "افتحوا الملف واطلبوا من مورّدكم", "Открыть досье и запросить поставщика"),
   openingTheFile: b("Opening the file…", "يُفتح الملف…", "Открытие досье…"),
   orAnotherPartyArrangesIt: b("Or another party arranges it", "أو يرتّبه طرف آخر", "Или это организует другая сторона"),
   originalsByCourier: b("Originals by courier", "الأصول بالبريد السريع", "Оригиналы курьером"),
-  pickTheGoodsInKuwait: b("Pick the goods in Kuwait's customs tariff: search, or browse it by category. The approvals and documents they need follow from the lines.", "اختاروا البضاعة في التعرفة الجمركية الكويتية بالبحث أو بالتصفح حسب الفئة، وتتبع البنودَ الموافقاتُ والمستندات التي تحتاجها."),
+  pickTheGoodsInKuwait: b("Pick the goods in Kuwait's customs tariff: search, or browse it by category. The approvals and documents they need follow from the lines.", "اختاروا البضاعة في التعرفة الجمركية الكويتية بالبحث أو بالتصفح حسب الفئة، وتتبع البنودَ الموافقاتُ والمستندات التي تحتاجها.", "Выберите товары в ТН ВЭД ЕАЭС: поиском или по разделам. Разрешения и документы следуют из кодов."),
   registeredYouSignItsAppointment: b("Registered: you sign its appointment as you open the file. The shipment goes to it once it accepts", "سجّل في صلة: توقّعون تفويضه عند فتح الملف، ويصله عند قبوله", "Зарегистрирован: вы подписываете его назначение при открытии досье. Поставка перейдет к нему после принятия"),
   samplesOrGoodsReplacedFree: b("Samples, or goods replaced free of charge: you pay nothing. The supplier's proforma invoice states their value for customs.", "عيّنات، أو بضاعة تُستبدل مجاناً: لا تدفعون شيئاً، وتذكر فاتورة المورد المبدئية قيمتها للجمارك.", "Образцы или товары, заменяемые бесплатно: вы ничего не платите. Стоимость для таможни указывается в проформе-инвойсе поставщика."),
   sendThemOnAutomatically: b("Send them on automatically", "أرسلوها تلقائياً", "Пересылать автоматически"),
@@ -118,7 +118,7 @@ export const WIZARD_UI = {
   whenDocumentsComeIn: b("When documents come in", "عند وصول المستندات", "Когда поступают документы"),
   whereDoTheGoodsShip: b("Where do the goods ship from?", "من أين تُشحن البضاعة؟", "Откуда отгружаются товары?"),
   whereTheGoodsArrive: b("Where the goods arrive", "أين تصل البضاعة", "Где прибывают товары"),
-  whereTheGoodsWereMade: b("Where the goods were made, as the supplier's invoice will state: a GCC or Arab origin is duty-free, on its certificate of origin.", "حيث صُنعت البضاعة كما ستذكر فاتورة المورد: المنشأ الخليجي أو العربي معفى من الرسوم بشهادة منشئه."),
+  whereTheGoodsWereMade: b("Where the goods were made, as the supplier's invoice will state: a GCC or Arab origin is duty-free, on its certificate of origin.", "حيث صُنعت البضاعة كما ستذكر فاتورة المورد: المنشأ الخليجي أو العربي معفى من الرسوم بشهادة منشئه.", "Где произведены товары, как будет указано в инвойсе поставщика: товары государств ЕАЭС пошлиной не облагаются, а развивающихся и наименее развитых стран — по сниженной ставке при сертификате о происхождении."),
   whichTransportDocument: b("Which transport document?", "أي مستند نقل؟", "Какой транспортный документ?"),
   whoArrangesTheCustomsClearance: b("Who arranges the customs clearance?", "من يرتّب التخليص الجمركي؟", "Кто организует таможенное оформление?"),
   whoIsYourSupplier: b("Who is your supplier?", "من مورّدكم؟", "Кто ваш поставщик?"),

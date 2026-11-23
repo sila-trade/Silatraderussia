@@ -287,7 +287,7 @@ export const T_AUTOFILL_UI = {
 export const T_PAPER_UPLOAD_UI = {
   aCarrierWithoutItsOwn: b("A carrier without its own ships (SCAC)", "ناقل لا يملك سفناً (رمز SCAC)", "Перевозчик без собственных судов (SCAC)"),
   aShippingLineSmdgCode: b("A shipping line (SMDG code)", "خط ملاحي (رمز SMDG)", "Судоходная линия (код SMDG)"),
-  asOnTheLicence4: b("As on the licence: 4 letters for the bank, KW, 2 for its city, and 3 more for a branch (SILAKWKW)", "كما في الترخيص: 4 أحرف للبنك ثم KW ثم حرفان للمدينة، و3 أخرى للفرع (SILAKWKW)"),
+  asOnTheLicence4: b("As on the licence: 4 letters for the bank, KW, 2 for its city, and 3 more for a branch (SILAKWKW)", "كما في الترخيص: 4 أحرف للبنك ثم KW ثم حرفان للمدينة، و3 أخرى للفرع (SILAKWKW)", "Как в реквизитах банка: 4 буквы банка, RU, 2 — город и еще 3 — филиал (SABRRUMM)"),
   askedUnder: b("Asked under", "مطلوبة بموجب", "Требуется согласно"),
   authorisedToSign: b("Authorised to sign", "المفوضون بالتوقيع", "Уполномоченные подписывать"),
   bicSwiftCode: b("BIC (SWIFT code)", "رمز BIC (سويفت)", "BIC (код SWIFT)"),

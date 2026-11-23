@@ -217,7 +217,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     const due = g.priced ? Math.round(g.due) : 0;
     const said = antiDumpingSaid(g.ad), amount = due > 0 ? b(`. About ${HOME.currency.code} ${due.toLocaleString("en-GB")}`, `. نحو ${due.toLocaleString("en-GB")} ${HOME.currency.ar}`, `. Около ${HOME.currency.code} ${due.toLocaleString("ru-RU")}`) : b("", "");
     const named = listBi(g.descs, { things: true });
-    out.push({ key: `antidumping-${g.hs}`, level: "medium", why: b("Because a GCC anti-dumping duty in force covers these goods from this origin", "لأن رسماً خليجياً لمكافحة الإغراق سارياً يشمل هذه البضاعة من هذا المنشأ"),
+    out.push({ key: `antidumping-${g.hs}`, level: "medium", why: b("Because a GCC anti-dumping duty in force covers these goods from this origin", "لأن رسماً خليجياً لمكافحة الإغراق سارياً يشمل هذه البضاعة من هذا المنشأ", "Поскольку на эти товары этого происхождения действует антидемпинговая пошлина"),
       text: fragment(msg("signals.signalsOf.4", { named: { text: named }, said: { text: said, noun: true }, amount: { text: amount } })),
       more: measureSaid(g.ad.measure!, fmtDate) });
   }

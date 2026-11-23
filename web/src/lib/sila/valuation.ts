@@ -101,11 +101,11 @@ export function valuationOf(l: Line, s: Pick<Shipment, "currency"> & { uplift?: 
  * are signals; the rest says where it is.
  */
 export function priceStand(ratio: number): { state: "ok" | "bad"; word: Bi } {
-  return ratio < LOOK_CLOSELY ? { state: "bad", word: b("Well below Kuwait's import price", "أقل بكثير من سعر واردات الكويت") }
-    : ratio > FAR_ABOVE ? { state: "bad", word: b("Far above Kuwait's import price", "أعلى بكثير من سعر واردات الكويت") }
-    : ratio < 0.9 ? { state: "ok", word: b("Below Kuwait's import price", "أقل من سعر واردات الكويت") }
-      : ratio <= 1.1 ? { state: "ok", word: b("On par with Kuwait's import price", "مماثل لسعر واردات الكويت") }
-        : { state: "ok", word: b("Above Kuwait's import price", "أعلى من سعر واردات الكويت") };
+  return ratio < LOOK_CLOSELY ? { state: "bad", word: b("Well below Kuwait's import price", "أقل بكثير من سعر واردات الكويت", "Значительно ниже цены импорта в Россию") }
+    : ratio > FAR_ABOVE ? { state: "bad", word: b("Far above Kuwait's import price", "أعلى بكثير من سعر واردات الكويت", "Значительно выше цены импорта в Россию") }
+    : ratio < 0.9 ? { state: "ok", word: b("Below Kuwait's import price", "أقل من سعر واردات الكويت", "Ниже цены импорта в Россию") }
+      : ratio <= 1.1 ? { state: "ok", word: b("On par with Kuwait's import price", "مماثل لسعر واردات الكويت", "На уровне цены импорта в Россию") }
+        : { state: "ok", word: b("Above Kuwait's import price", "أعلى من سعر واردات الكويت", "Выше цены импорта в Россию") };
 }
 
 /** The signal's words: the line, where its price stands, the benchmark, and the duty at stake where there is some. */
