@@ -226,15 +226,15 @@ describe("the payment to and from no commercial value", () => {
 
 describe("the country of origin", () => {
   it("the importer corrects it before the declaration: the certificate of origin's form follows", () => {
-    const id = open({ incoterm: "CPT Kuwait" });
-    // (from China, none: the invoice states the origin, Customs Instruction 43/2024; from the UAE, the GCC certificate for
-    // duty-free entry)
+    const id = open({ incoterm: "CPT Kuwait", codes: ["8414510000"] });
+    // (fans. From China, none: the invoice states the origin; from Bangladesh, a least developed country whose list covers the
+    // goods, the certificate on form A for the tariff preference)
     expect(item(id, "COO")).toBeUndefined();
-    COMMANDS.correctDetails(st, imp, id, { origin: "AE" });
-    expect(file(id).origin.country).toBe("AE");
-    expect(item(id, "COO")?.rule).toBe("O-COO-GCC");
-    expect(file(id).lines.every((l) => l.origin === "AE")).toBe(true);
-    expect(told("ningbo", /Country of origin: China → United Arab Emirates|origin/i)).toBe(true);
+    COMMANDS.correctDetails(st, imp, id, { origin: "BD" });
+    expect(file(id).origin.country).toBe("BD");
+    expect(item(id, "COO")?.rule).toBe("O-COO-A");
+    expect(file(id).lines.every((l) => l.origin === "BD")).toBe(true);
+    expect(told("ningbo", /Country of origin: China → Bangladesh|origin/i)).toBe(true);
   });
 });
 

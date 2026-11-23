@@ -1,6 +1,6 @@
 import { type Bi, lowerFirst, arN, noStop, listIn, ruOf, lowerFirstRu, ruN } from "../i18n";
 import { HOME } from "./home";
-import { GAFTA, GCC } from "./catalog";
+import { originGroup } from "./catalog";
 import { CORE } from "./tariff-core";
 import { fabricating } from "./env";
 import { authorityOf, BODY, BODY_BY_KGAC, type BodyId, bodyName, bodyShort, INSTRUMENT } from "./law";
@@ -32,6 +32,9 @@ export type TariffData = {
   added?: Record<string, string>;
   /** lines Kuwait's law marks where KGAC's copy leaves them unmarked: the instruments behind the marks Sila added (law.ts) */
   marked?: Record<string, string[]>;
+  /** the lines the EAEU's tariff preferences cover (scripts/tariff/ru/preferences.py): "D" on the list for developing
+   * countries, "L" on the one for the least developed, lower case where the list names the line's heading only in part ("из") */
+  pref?: Record<string, string>;
   /** rate: duty in percent, null for a specific duty (in note); decree: index into decrees, or -1 */
   lines: [code: string, en: string, ar: string, rate: number | null, unit: number, agencies: number[], prohibited: number[], note: string, decree: number][];
 };
@@ -49,6 +52,17 @@ export type KwLine = {
   agencies: number[]; prohibited: number[];
   /** set when PAI lists the code under conformity (a KUCAS certificate): the ministerial decree, "" when not given */
   decree?: string;
+  /** the EAEU's tariff preferences on the line, by the group of countries whose list covers it: "whole", or "part" where
+   * the list names the line's heading only in part ("из", the goods' description decides) */
+  pref?: Partial<Record<PrefGroup, "whole" | "part">>;
+};
+/** The two groups of countries the EAEU's system of tariff preferences serves (Договор о ЕАЭС ст. 36). */
+export type PrefGroup = "developing" | "least";
+const prefOf = (m?: string): KwLine["pref"] => {
+  if (!m) return undefined;
+  const at = (c: string) => (m.includes(c) ? "whole" as const : m.includes(c.toLowerCase()) ? "part" as const : undefined);
+  const d = at("D"), l = at("L");
+  return { ...(d ? { developing: d } : {}), ...(l ? { least: l } : {}) };
 };
 
 type Source = { d: TariffData; index: Map<string, number> };
@@ -125,7 +139,7 @@ const lineAt = ({ d }: Source, i: number): KwLine => {
   // (a unit of the ЕТТ: [the key the quantity rules read, its Russian name])
   const unitSaid: Bi = d.source.lang === "ru" ? { en: u[0], ar: u[0], ru: u[1] || u[0] } : { en: u[0], ar: u[1] };
   return { code, desc: said(d, [en, ar]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
-    ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}) };
+    ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}), ...(d.pref?.[code] ? { pref: prefOf(d.pref[code]) } : {}) };
 };
 
 /** How many digits a full code of the home tariff has (ТН ВЭД ЕАЭС: 10). */
@@ -1092,16 +1106,21 @@ export const currencies = () => { const all = Object.keys(table()); return [...n
 export const POSTPONED: Record<string, string> = {};
 export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false, who?: Who) {
   const t = lineOf(l.hs);
-  const gcc = GCC.includes(l.origin), arab = GAFTA.includes(l.origin), free = gcc || arab;
-  // goods of GCC origin are duty-free under the customs union, and of Arab origin under GAFTA with its certificate;
+  // the EAEU's tariff preference (Договор о ЕАЭС ст. 36), on its document of origin: goods of a developing country that
+  // the Commission's list covers pay 75% of the ЕТТ's rate, of a least developed one none. A line the list names only in
+  // part ("из") is estimated at the full rate: whether the goods are the ones it names is customs' to say
+  const group = originGroup(l.origin);
+  const pref = group !== "other" && t?.pref?.[group] === "whole" ? group : undefined, free = pref === "least";
   // a specific duty, or a rate customs has postponed, is estimated at the general 5%
   const postponed = !free && !exempt && l.hs ? POSTPONED[l.hs] : undefined;
-  const rate = free || exempt ? 0 : postponed ? 5 : t?.rate ?? 5;
+  const full = postponed ? 5 : t?.rate ?? 5;
+  const rate = free || exempt ? 0 : pref === "developing" ? Math.round(full * 75) / 100 : full;
   // an anti-dumping duty in force on the line's code and origin, on the same value, on top of the tariff's
-  // (regulation/antidumping.ts): whether an exemption covers it too is customs' to decide, so it stays in the estimate
-  const ad = who && !free ? antiDumping(l.hs, l.origin, who.names, who.day) : undefined;
+  // (regulation/antidumping.ts): a tariff preference doesn't lift it, and whether an exemption covers it too is
+  // customs' to decide, so it stays in the estimate
+  const ad = who ? antiDumping(l.hs, l.origin, who.names, who.day) : undefined;
   return {
-    tariff: t, gcc, arab, free, rate, exempt: exempt && !free, specific: !free && !exempt && !!t && t.rate === null, postponed,
+    tariff: t, pref, free, rate, exempt: exempt && !free, specific: !free && !exempt && !!t && t.rate === null, postponed,
     agencies: agencyNames(t?.agencies ?? []), prohibited: t ? barredBy(t) : [], antiDumping: ad,
     kwd: Math.round(toKwd(l.value, l.currency ?? s.currency) * (rate + (ad?.rate ?? 0)) * 10) / 1000,
   };

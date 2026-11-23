@@ -23,7 +23,10 @@ type A = { org: string; person: string };
 const imp: A = { org: "gulf", person: "p-fatima" }, sup: A = { org: "tawfiq", person: "p-tawfiq" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const item = (id: string, t: string) => { const i = file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${file(id).checklist.map((x) => x.type).join(",")}`); return i; };
+// (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
+// certificate goes on the file once the importer asks for it)
+const askCoo = (id: string, t: string) => { if (t === "COO" && !file(id).checklist.some((x) => x.type === "COO")) COMMANDS.askDocument(st, imp, id, "COO", file(id).exporter); };
+const item = (id: string, t: string) => { askCoo(id, t); const i = file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${file(id).checklist.map((x) => x.type).join(",")}`); return i; };
 const asked = (id: string) => file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ");
 const check = (id: string, k: string) => runChecks(st, file(id)).filter((c) => c.key === k).map((c) => `${c.state}: ${c.label.en} :: ${c.detail?.en ?? ""}`);
 const failing = (id: string) => runChecks(st, file(id)).filter((c) => c.state === "fail" || c.state === "warn").map((c) => `${c.key}: ${c.detail?.en}`);
@@ -44,7 +47,7 @@ const pay = { payBank: P.SUPPLIER.bank.name, payBic: P.SUPPLIER.bank.bic, payAcc
 const proforma = (id: string, f: F, withBank = true) => send(id, sup, "PROFORMA", { number: f.proformaNo, date: f.dates.pi, currency: f.currency, incoterm: f.incoterm.split(" ")[0], total: f.total, lines: lines(f), ...(withBank ? pay : {}) });
 const invoice = (id: string, f: F, { batch = false, amounts = {} as Record<number, number>, tag = "INV" } = {}) =>
   send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: f.incoterm.split(" ")[0], total: f.total, marks: f.marks, lines: lines(f, { batch, amounts }), ...pay }, tag);
-const coo = (id: string, f: F, number: string, body: string) => send(id, sup, "COO", { number, date: f.dates.coo, form: "gcc", issuedIn: "SA", issuingBody: body, producerName: f.producer.ar, lines: lines(f) });
+const coo = (id: string, f: F, number: string, body: string) => send(id, sup, "COO", { number, date: f.dates.coo, form: "general", issuedIn: "SA", issuingBody: body, producerName: f.producer.ar, lines: lines(f) });
 // the carrier on the file (his Nour shipping on the site): the seed's line, its people acting from its link
 const LINE = "pearl";
 

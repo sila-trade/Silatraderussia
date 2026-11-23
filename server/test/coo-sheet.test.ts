@@ -1,3 +1,4 @@
+import { ruOf } from "../../web/src/lib/i18n";
 import { beforeAll, describe, expect, it } from "vitest";
 import { sheetAs } from "@core/guide";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -13,12 +14,13 @@ describe("who issues the certificate of origin, as said to the supplier", () => 
   it("antibiotic tablets: the chamber of commerce, nothing of animals", () => {
     expect(sheet("3004100001", "JO").you?.en).toBe("A chamber of commerce in your country issues it.");
   });
-  it("goods made in a GCC state: its government issues the GCC certificate, never a chamber", () => {
-    const sa = sheet("3924100000", "SA"), om = sheet("3924100000", "OM");
-    expect(sa.you?.en).toBe("The Ministry of Industry and Mineral Resources issues it, for national products.");
-    expect(sa.you?.ar).toBe("تصدرها وزارة الصناعة والثروة المعدنية للمنتجات الوطنية.");
-    expect(om.you?.en).toMatch(/^Your government issues it/);
-    for (const g of [sa, om]) for (const t of [g.who, g.you, ...(g.shows ?? [])]) { expect(t?.en).not.toMatch(/chamber/i); expect(t?.ar).not.toMatch(/غرفة/); }
+  it("goods of a country using the EAEU's tariff preferences, on its list: its authorised body issues the certificate on form A, never a chamber", () => {
+    const eg = sheet("9603401000", "EG"), bd = sheet("8414510000", "BD");
+    expect(ruOf(eg.you!)).toBe("Сертификат формы «А» выдает уполномоченный орган вашей страны на товары, произведенные в ней.");
+    expect(ruOf(bd.who!)).toBe("Сертификат формы «А» выдает уполномоченный орган страны-экспортера на товары, произведенные в ней.");
+    for (const g of [eg, bd]) for (const t of [g.who, g.you, ...(g.shows ?? [])]) expect(t?.en).not.toMatch(/chamber/i);
+    // goods the list leaves out: the chamber, as for any other origin
+    expect(sheet("8414510000", "EG").you?.en).toBe("A chamber of commerce in your country issues it.");
   });
   // Manual run 2 (15 November): Egyptian biscuits sold from a free zone in the UAE; the seller was told "A chamber of
   // commerce in your country issues it". The Arab certificate comes from where the goods were made.

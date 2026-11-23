@@ -1,4 +1,4 @@
-import type { Mode } from "../types";
+import type { Mode, OriginGroup } from "../types";
 import { onList } from "./lists";
 
 /**
@@ -18,8 +18,12 @@ export type Trigger =
   /** a line the technical regulations ask a conformity document for (its mark, ru_marks.py): any, or the document the
    * mark opens on ("сертификат", "декларация") */
   | { decree: true | string }
-  /** the goods' origin: a GCC state, an Arab (GAFTA) state, or neither; non_gcc is any but a GCC state */
-  | { origin: "gcc" | "non_gcc" | "arab" | "other" }
+  /** the goods' origin as the EAEU's tariff preferences group it: a developing country, a least developed one (both
+   * users of the Union's system of preferences), or any other */
+  | { origin: OriginGroup }
+  /** a line the list of preferential goods covers for the goods' origin (Решение Совета ЕЭК от 13.01.2017 № 8): wholly,
+   * or in part where the list names the heading "из" */
+  | { preference: true }
   /** the goods' country of origin is one of these (ISO 3166 codes): a ban or a measure on named countries */
   | { country: string[] }
   /** the instrument is in force, on the day the goods arrive (today while that isn't known), from this Kuwait day (YYYY-MM-DD) */
@@ -32,10 +36,10 @@ export type Trigger =
   | { not: Trigger };
 
 /** A goods line as a trigger reads it (tariff.ts KwLine has these). */
-export type TariffLine = { code: string; agencies: number[]; prohibited?: number[]; decree?: string };
+export type TariffLine = { code: string; agencies: number[]; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">> };
 /** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Kuwait day the goods
  * arrive, or today's. */
-export type FileFacts = { originGroup?: "gcc" | "arab" | "other"; origin?: string; mode?: Mode; firstImport?: boolean; on?: string };
+export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mode; firstImport?: boolean; on?: string };
 
 /**
  * Whether a trigger holds for one line of a file: true, false, or undefined while what it reads isn't known (no tariff
@@ -47,10 +51,11 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
   if ("hs" in t) return line ? onList(t.hs, line.code) : undefined;
   if ("prohibited" in t) return line ? (line.prohibited?.length ?? 0) > 0 : undefined;
   if ("decree" in t) return line ? (t.decree === true ? line.decree !== undefined : !!line.decree?.startsWith(t.decree)) : undefined;
-  if ("origin" in t) {
+  if ("origin" in t) return file.originGroup ? file.originGroup === t.origin : undefined;
+  if ("preference" in t) {
     const g = file.originGroup;
-    if (!g) return undefined;
-    return t.origin === "non_gcc" ? g !== "gcc" : g === t.origin;
+    if (!line || !g) return undefined;
+    return g !== "other" && !!line.pref?.[g];
   }
   if ("country" in t) return file.origin ? t.country.includes(file.origin) : undefined;
   if ("from" in t) return file.on ? file.on >= t.from : undefined;
@@ -70,7 +75,7 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
 
 /** The trigger reads the goods lines (rather than only what the file says). */
 export function readsLines(t: Trigger): boolean {
-  if ("kgac" in t || "hs" in t || "prohibited" in t || "decree" in t) return true;
+  if ("kgac" in t || "hs" in t || "prohibited" in t || "decree" in t || "preference" in t) return true;
   if ("all" in t) return t.all.some(readsLines);
   if ("any" in t) return t.any.some(readsLines);
   if ("not" in t) return readsLines(t.not);

@@ -6,7 +6,7 @@ import type { Circular, Circulars, LineReference } from "./kb";
 import { BODY, bodyName } from "./law";
 import { measureSaid } from "./regulation/antidumping";
 import { triggerText, type Requirement } from "./regulation";
-import { codeName, dotted, lineName, postponedSaid } from "./tariff";
+import { codeName, dotted, type KwLine, lineName, postponedSaid, type PrefGroup } from "./tariff";
 import { specificDutyWords } from "./watch-words";
 
 // The library's pages (components/sila/kb.tsx), as data: one tariff line with everything Sila applies to it, and a
@@ -34,6 +34,13 @@ const requirementRow = (x: Requirement, conditional: boolean) => {
 };
 
 /** A tariff line as the library shows it (kb.tsx Line). */
+/** The EAEU's tariff preference on a line, as its card says it: the list that covers it, wholly or in part ("из"). */
+function prefNote(p: NonNullable<KwLine["pref"]>): Bi {
+  const said = (g: PrefGroup, word: Bi): Bi | undefined => (!p[g] ? undefined : p[g] === "whole" ? word
+    : renderBi(msg("libraryPage.prefPart", { word: { text: word } })));
+  return listBi([said("developing", b("75% of the rate on goods of a developing country using the EAEU's tariff preferences, with their document of origin", "75% من الفئة على بضائع دولة نامية مستفيدة من الأفضليات التعريفية، بوثيقة منشئها", "75% ставки на товары развивающейся страны — пользователя системы тарифных преференций ЕАЭС, при документе о происхождении")),
+    said("least", b("none on goods of a least developed country using them, with their document of origin", "ولا شيء على بضائع دولة أقل نمواً مستفيدة منها، بوثيقة منشئها", "без пошлины на товары наименее развитой страны — пользователя этой системы, при документе о происхождении"))].filter((x): x is Bi => !!x), { and: false });
+}
 export function lineCard(r: LineReference) {
   const { line } = r;
   // the heading, then the subheading where the tariff words it apart (its Arabic is the heading's)
@@ -52,7 +59,7 @@ export function lineCard(r: LineReference) {
       label: b("Customs duty", "الرسوم الجمركية", "Таможенная пошлина"),
       value: line.rate === null ? specificDutyWords(line.note) : fragment(msg("libraryPage.lineCard.1", { rate: { code: `${line.rate}` } })),
       postponed: r.postponed ? postponedSaid(r.postponed, line.rate) : undefined,
-      note: b("None on goods of GCC origin, nor on goods of Arab origin with their certificate (GAFTA).", "لا رسوم على البضائع ذات المنشأ الخليجي، ولا على ذات المنشأ العربي بشهادتها (منطقة التجارة الحرة العربية الكبرى).", "Не взимается с товаров происхождения из ССАГПЗ и с товаров арабского происхождения с сертификатом (GAFTA)."),
+      note: line.pref ? prefNote(line.pref) : undefined,
     },
     released: { label: b("Released by", "تُفرج عنه", "Выпуск разрешает"), value: r.agencies.length ? listBi(r.agencies, { and: false }) : b("Customs alone", "الجمارك وحدها", "Только таможня"), conformity: r.conformity },
     unit: { label: b("Unit", "الوحدة", "Единица"), value: line.unit },

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CommandName } from "@core/actions";
-import { AGENCY_PATHS, BANK_ACTS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, RULE_OWNERS, SHORTS, WORKSPACES, type Ws } from "@core/types";
+import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, RULE_OWNERS, SHORTS, WORKSPACES, type Ws } from "@core/types";
 import { DECLARED } from "./rows";
 import type { Need } from "./slice";
 import { OPERATOR } from "@core/gov";
@@ -47,7 +47,7 @@ const enteredFields = {
   date: iso.optional(), currency: z.string().length(3).optional(), incoterm: text(M.incoterm).optional(), total: money.optional(),
   packages: z.number().int().min(0).max(1e9).optional(), grossKg: money.optional(), netKg: money.optional(), vessel: text(M.vessel).optional(), voyage: text(M.voyage).optional(),
   flight: text(M.flight).optional(), plate: text(M.plate).optional(), container: text(M.container).optional(), validUntil: iso.optional(), issuedIn: z.string().length(2).optional(),
-  issuingBody: text(M.issuingBody).optional(), form: z.enum(["gcc", "arab", "general"]).optional(), lines: z.array(docLine).max(L.lines).optional(), consignee: id.optional(),
+  issuingBody: text(M.issuingBody).optional(), form: z.enum(COO_FORMS).optional(), lines: z.array(docLine).max(L.lines).optional(), consignee: id.optional(),
   covers: z.object({ packages: z.number().int().min(0).max(1e9).optional(), netKg: money.optional(), batches: z.array(text(LINE_MAX.batch)).max(L.batches).optional(), models: z.array(text(LINE_MAX.model)).max(L.models).optional(), qty: money.optional() }).strict().optional(),
   legalised: z.boolean().optional(), originCertified: z.boolean().optional(), dutyPaid: z.boolean().optional(), entitlement: text(M.entitlement).optional(), partial: z.boolean().optional(), holder: id.optional(), producer: id.optional(), producerName: text(M.producerName).optional(), verifyRef: text(M.verifyRef).optional(), produced: iso.optional(), body: text(M.body).optional(),
   inspectedAt: iso.optional(), ter: z.object({ number: text(L.terNumber), tested: iso, cb: z.boolean().optional() }).strict().optional(), gcc: text(M.gcc).optional(), basis: z.enum(["ce", "lab", "mra"]).optional(),
@@ -102,7 +102,8 @@ const trigger: z.ZodType<unknown> = z.lazy(() => z.union([
   z.object({ hs: z.array(z.string().regex(/^\d{2,12}$/)).min(1).max(500) }).strict(),
   z.object({ prohibited: z.literal(true) }).strict(),
   z.object({ decree: z.union([z.literal(true), z.string().min(1)]) }).strict(),
-  z.object({ origin: z.enum(["gcc", "non_gcc", "arab", "other"]) }).strict(),
+  z.object({ origin: z.enum(ORIGIN_GROUPS) }).strict(),
+  z.object({ preference: z.literal(true) }).strict(),
   z.object({ country: z.array(z.string().regex(/^[A-Z]{2}$/)).min(1).max(250) }).strict(),
   z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict(),
   z.object({ mode: z.array(z.enum(MODES)).min(1).max(MODES.length) }).strict(),
@@ -490,7 +491,7 @@ export const TYPED = {
     // each condition a short list: every rule is weighed on every file, so none may be made heavy
     when: z.object({ modes: z.array(z.enum(MODES)).min(1).max(MODES.length).optional(), origin: z.enum(ORIGIN_GROUPS).optional(), goods: z.array(z.enum(GOODS_KINDS)).min(1).max(GOODS_KINDS.length).optional(), agencies: z.array(z.number().int().min(0).max(999)).max(50).optional(), hs: z.array(z.string().regex(/^\d{2,12}$/)).max(500).optional(), conformity: z.boolean().optional(), incoterms: z.array(text(10)).max(11).optional(), payments: z.array(z.enum(PAYMENT_KINDS)).min(1).max(PAYMENT_KINDS.length).optional(), collections: z.array(z.enum(COLLECTIONS)).min(1).max(COLLECTIONS.length).optional(),
       posts: z.array(id).min(1).max(20).optional(), trigger: trigger.refine((x) => JSON.stringify(x).length <= 20_000, "trigger too large").optional(),
-      bulk: z.boolean().optional(), multimodal: z.boolean().optional(), from: z.literal("gcc").optional(), invoiceUncertified: z.literal(true).optional() }).strict(),
+      bulk: z.boolean().optional(), multimodal: z.boolean().optional(), invoiceUncertified: z.literal(true).optional() }).strict(),
     source: bi, note: bi, optional: bi.optional(),
     // a goods rule built from the requirements: the requirements it asks for, and the body that issues its permit
     law: z.array(z.string().regex(/^[a-z0-9-]{2,60}$/)).min(1).max(20).optional(), issuer: z.string().regex(/^[a-z-]{2,30}$/).optional(),

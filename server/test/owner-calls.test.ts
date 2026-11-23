@@ -66,7 +66,7 @@ describe("the importer's bank, named from the banks licensed in Kuwait", () => {
     COMMANDS.setCollectionTerms(st, seller, FILE, { account: "AE07 0331 2345", charges: "drawer", protest: false, onUnpaid: "hold" });
     COMMANDS.answerCollection(st, { org: bank.id, person: `p-${bank.id}` }, FILE, true, "NBK-COL-1");
     const sent = sets().find((x) => x.to === bank.id)!;
-    expect(sent.docs.map((d) => st.docs[d].type).sort()).toEqual(["BL", "COO", "INV", "PL"]);
+    expect(sent.docs.map((d) => st.docs[d].type).sort()).toEqual(["BL", "INV", "PL"]);
     expect(Object.keys(viewFor(st, bank.id).docs).sort()).toEqual([...sent.docs].sort());
   });
 

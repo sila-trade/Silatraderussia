@@ -98,7 +98,7 @@ export function GoodsCard({ s, me, card }: { s: Shipment; me: Me; card?: unknown
             <li key={i} className="px-5 py-3 text-[12.5px]">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 font-medium text-fg"><bdi>{L(l.desc)}</bdi></span>
-                <span className="shrink-0 tabular-nums text-fg">{x.gcc ? say(GOODS_UI.n0GccOrigin) : x.arab ? say(GOODS_UI.n0ArabOrigin) : `${x.rate}%${x.antiDumping ? ` + ${x.antiDumping.rate}%` : ""}`}</span>
+                <span className="shrink-0 tabular-nums text-fg">{`${x.rate}%${x.antiDumping ? ` + ${x.antiDumping.rate}%` : ""}${x.pref ? ` · ${say(GOODS_UI.preference)}` : ""}`}</span>
               </div>
               <div className="mt-0.5 text-muted"><span className={cx("ltr font-mono text-[12px]", (short || (ready && !x.tariff)) && "text-bad")}>{l.hs}</span> · {x.tariff ? L(lineName(x.tariff)) : !ready ? say(GOODS_UI.checkingKuwaitSTariff) : <span className="text-bad">{say(GOODS_UI.notALineInKuwait)}</span>}</div>
               {r.short && <div className="mt-0.5 text-bad">{say(r.short)}</div>}

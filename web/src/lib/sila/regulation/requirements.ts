@@ -99,6 +99,8 @@ const conformity = (...a: string[]) => cite("eec-130-2021", ...a);
 const techLaw = (...a: string[]) => cite("ru-fz-184-2002", ...a);
 /** the Unified list of goods under bans or restrictions (Решение Коллегии ЕЭК № 30): its sections are named in the words */
 const ntm = cite("eec-30-2015");
+/** the rules of origin for the tariff preferences (Решение Совета ЕЭК № 60) */
+const pref = (...a: string[]) => cite("eec-60-2018", ...a);
 const embargo = (...a: string[]) => cite("ru-pp-778-2014", ...a);
 const NOT_ADMITTED = { what: ru("Not admitted", "Не допускается к ввозу"), cite: tk("7") };
 
@@ -109,9 +111,11 @@ export const REQUIREMENTS: Requirement[] = [
   R("invoice", "ru-fts", { always: true }, "document", ru("The documents the declaration is filled in from: the foreign trade contract, the commercial invoice giving each line's goods, quantity, value and country of origin, and the transport documents",
     "Документы, на основании которых заполнена декларация на товары: внешнеторговый договор (контракт), коммерческий инвойс с товарами, количеством, стоимостью и страной происхождения по каждой позиции, транспортные документы"),
     "with-documents", tk("108"), "text", { doc: "INV", by: "exporter" }),
-  // (a certificate of origin only for a tariff preference: the country of origin is otherwise declared, ст. 28–29 ТК ЕАЭС)
-  R("origin-proof", "ru-fts", { any: [{ origin: "gcc" }, { origin: "arab" }] }, "document", ru("A certificate of origin under the rules of origin, for the tariff preference it gives",
-    "Сертификат о происхождении товара по правилам определения происхождения — для тарифной преференции"), "with-documents", tk("28", "29"), "text", { doc: "COO", by: "exporter" }),
+  // (a document of origin only for a tariff preference: the country of origin is otherwise declared, ст. 28–29 ТК ЕАЭС;
+  // goods of a developing or least developed country on the Commission's list, Договор о ЕАЭС ст. 36)
+  R("origin-proof", "ru-fts", { preference: true }, "document", ru("For the tariff preference: a certificate of origin on form A issued by the authorised body of the country the goods are of, or, for a consignment whose customs value is no more than the equivalent of EUR 5,000, a declaration of origin on the commercial documents",
+    "Для тарифной преференции: сертификат о происхождении товара формы «А», выданный уполномоченным органом страны происхождения, либо для партии таможенной стоимостью не более суммы, эквивалентной 5 000 евро, декларация о происхождении товара в коммерческих документах"),
+    "with-documents", [...cite("eaeu-treaty", "36"), ...pref("A1-24", "A1-27", "A1-32", "A1-65")], "text", { doc: "COO", by: "exporter" }),
   R("restricted", "ru-fts", { kgac: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] }, "approval", ru("Goods under bans and restrictions are released only once they are met: the documents that show it, or their particulars, with the declaration",
     "Товары, в отношении которых установлены запреты и ограничения, выпускаются при их соблюдении: документы, подтверждающие соблюдение, или сведения о них — с декларацией"),
     "before-release", tk("7"), "text", { by: "agency" }),

@@ -77,7 +77,7 @@ function Wizard() {
 
   const importer = me.org.id;
   // the form's answers as data (wizard-page.ts): what each step asks, whether it is answered, the documents the file needs
-  const { keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, asksMarket, market, fromZone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found } = wizardModel(st, importer, f, supQuery);
+  const { keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found } = wizardModel(st, importer, f, supQuery);
   const at = keys[step];
   // (the parties by name, in the reader's language)
   const setOther = (k: number, x: Partial<Other>) => set({ others: others.map((o, j) => (j === k ? { ...o, ...x } : o)) });
@@ -108,7 +108,7 @@ function Wizard() {
     // the goods' lines stand in for the invoice's until the supplier sends it; their name and kind come from the tariff
     clearDraft(me.org.id);
     const id = await createShipment(me.actor, {
-      mode: mode!, country, from: leaves || undefined, ...(fromZone ? { freeZone: true } : {}), post, exporter, forwarder, broker: to, ...(!to && waiting ? { awaitingBroker: waiting } : {}),
+      mode: mode!, country, from: leaves || undefined, post, exporter, forwarder, broker: to, ...(!to && waiting ? { awaitingBroker: waiting } : {}),
       // (the rule alone: the place follows from it as the file opens, catalog.ts openingPlace)
       currency: f.currency, incoterm, codes: f.codes, value: Number(f.value) || undefined,
       // with a broker still to accept, the file is shared once they do
@@ -198,24 +198,11 @@ function Wizard() {
       })()}
       {asksFrom && !barred && <div className="mt-3 grid gap-1.5">
         <label className={cx(label, "mb-0")} htmlFor="leaves">{say(WIZARD_UI.whereDoTheGoodsShip)}</label>
-        <Select id="leaves" value={leaves} onChange={(e) => set({ leaves: e.target.value, market: undefined })} className={field}>
+        <Select id="leaves" value={leaves} onChange={(e) => set({ leaves: e.target.value })} className={field}>
           {!leaves && <option value="" disabled>{say(UI.choose)}</option>}
           {countriesBy(L, [HOME.country]).map(([k, n]) => <option key={k} value={k}>{L(n)}</option>)}
         </Select>
         {zone && <p className="text-[12px] text-muted">{say(wizardWords.fromZone(zone))}</p>}
-        {/* foreign goods in a GCC country: in its local market, or in a free zone there */}
-        {asksMarket && <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
-          {([["local", say(WIZARD_UI.localMarket), L(wizardWords.localMarket(COUNTRY[leaves]))],
-            ["fz", say(WIZARD_UI.freeZone), L(wizardWords.freeZone(COUNTRY[leaves]))]] as const).map(([k, n, h]) => (
-            <button key={k} onClick={() => set({ market: k })} aria-pressed={market === k} className={choice(market === k)}>
-              <span className="block font-medium text-fg">{n}</span><span className="mt-0.5 block text-[12px] text-muted">{h}</span>
-            </button>
-          ))}
-        </div>}
-        {/* goods from a free zone never entered the GCC: imports from outside, charged in Kuwait (the GCC customs union, item 4) */}
-        {fromZone && <p className="text-[12px] text-muted">{say(WIZARD_UI.goodsFromAFreeZone)}</p>}
-        {/* goods made outside the GCC that leave from a GCC country entered the customs union there (GCC single point of entry) */}
-        {market === "local" && <p className="text-[12px] text-muted">{say(wizardWords.enteredGcc(COUNTRY[leaves]))}</p>}
       </div>}
     </div>
   );
@@ -254,12 +241,12 @@ function Wizard() {
                   {(supQuery.trim() ? (found.length ? undefined : pw.none) : pw.recent) && <p className="mt-1 text-[12px] text-muted">{say((supQuery.trim() ? pw.none : pw.recent)!)}</p>}
                 </div>}
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  <button onClick={() => set({ exporter: "__new", origin: "", leaves: "", market: undefined })} aria-pressed={f.exporter === "__new"} className={choice(f.exporter === "__new")}>
+                  <button onClick={() => set({ exporter: "__new", origin: "", leaves: "" })} aria-pressed={f.exporter === "__new"} className={choice(f.exporter === "__new")}>
                     <span className="font-medium text-fg">{say(WIZARD_UI.aNewSupplier)}</span>
                     <span className="mt-0.5 block text-[12px] text-muted">{say(WIZARD_UI.itGetsASecureLink)}</span>
                   </button>
                   {suppliers.map((o) => (
-                    <button key={o.id} onClick={() => set({ exporter: o.id, origin: "", leaves: "", market: undefined })} aria-pressed={f.exporter === o.id} className={choice(f.exporter === o.id)}>
+                    <button key={o.id} onClick={() => set({ exporter: o.id, origin: "", leaves: "" })} aria-pressed={f.exporter === o.id} className={choice(f.exporter === o.id)}>
                       <OrgLine org={o} className="font-medium text-fg" />
                       <span className="mt-0.5 block text-[12px] text-muted">{L(COUNTRY[o.country] ?? { en: o.country, ar: o.country })}{usual.has(o.id) ? say(WIZARD_UI.onYourEarlierShipments) : ""}{o.member ? "" : say(WIZARD_UI.notOnSilaYet)}</span>
                       {!o.member && o.email && <span className="ltr mt-0.5 block truncate text-[12px] text-faint">{o.email}</span>}

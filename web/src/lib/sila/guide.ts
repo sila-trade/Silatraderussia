@@ -2,7 +2,7 @@ import { msg, renderBi } from "./msg";
 import { spellOut, spelled } from "./spell";
 import { type Cite, citeText } from "./law";
 import type { Bi } from "../i18n";
-import { billForm, COUNTRY, DOC_GROUPS, GCC, RULES } from "./catalog";
+import { billForm, COUNTRY, DOC_GROUPS, originGroup, RULES } from "./catalog";
 import { askedHere, creditBank, factsOf } from "./engine";
 import { fileMeets } from "./regulation/trigger";
 import { tariffLines } from "./tariff";
@@ -69,7 +69,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     tip: b("Not needed once the invoice gives each line's packages and gross and net weight (Customs Instruction 43/2024), but for food, an invoice shipped in parts or a credit that calls for it. Weights and package counts must agree with the invoice and the bill of lading; Sila compares them as they arrive.", "لا تلزم إذا ذكرت الفاتورة طرود كل بند ووزنه القائم والصافي (التعليمات الجمركية 43/2024)، إلا للأغذية أو لفاتورة تُشحن على أجزاء أو لاعتماد يطلبها. ويجب أن تتطابق الأوزان وعدد الطرود مع الفاتورة وسند الشحن، وتقارنها صلة فور وصولها.", "Не нужен, если в инвойсе указаны места, вес брутто и нетто по каждой строке (Таможенная инструкция 43/2024), кроме продовольствия, инвойса, отгружаемого частями, или аккредитива, который его требует. Вес и количество мест должны совпадать с инвойсом и коносаментом; Sila сравнивает их по мере поступления."),
   },
   COO: {
-    what: b("Proof of where the goods were made, for duty-free entry: the GCC certificate for goods made in the GCC, the Arab certificate for Arab goods. For other goods the invoice states the origin, and a certificate is needed only where the invoice doesn't certify it, or where an agency, a credit or a party asks for one.", "إثبات مكان صنع البضاعة للإعفاء من الرسوم: الشهادة الخليجية للبضاعة المصنوعة في دول الخليج، والشهادة العربية للبضاعة العربية. ولغيرها تذكر الفاتورة المنشأ، ولا تلزم الشهادة إلا إذا لم تصدّقه الفاتورة، أو إذا طلبتها جهة رقابية أو اعتماد أو أحد الأطراف.", "Подтверждение места производства товаров для беспошлинного ввоза: сертификат ССАГПЗ для товаров, произведенных в ССАГПЗ, арабский сертификат для арабских товаров. Для других товаров происхождение указывается в инвойсе, а сертификат нужен, только если инвойс его не удостоверяет или если его требует орган, аккредитив или сторона."),
+    what: b("Proof of where the goods were made. For the EAEU's tariff preference on goods of a developing or least developed country, a certificate on form A from that country's authorised body, or for a consignment of no more than EUR 5,000 the exporter's declaration of origin. For other goods the invoice states the origin, and a certificate is needed only where customs, an agency, a credit or a party asks for one.", "إثبات مكان صنع البضاعة. للأفضلية التعريفية للاتحاد على بضائع دولة نامية أو أقل نمواً، شهادة على النموذج A من الجهة المخولة في تلك الدولة، أو لشحنة لا تتجاوز 5,000 يورو إقرار المصدّر بالمنشأ. ولغيرها تذكر الفاتورة المنشأ، ولا تلزم الشهادة إلا إذا طلبتها الجمارك أو جهة رقابية أو اعتماد أو أحد الأطراف.", "Подтверждение места производства товаров. Для тарифной преференции ЕАЭС на товары развивающейся или наименее развитой страны — сертификат формы «А» уполномоченного органа этой страны, а для партии стоимостью не более 5 000 евро — декларация о происхождении товара экспортера. Для других товаров происхождение указывается в инвойсе, а сертификат нужен, только если его требует таможня, контролирующий орган, аккредитив или сторона."),
     shows: [
       b("Exporter and consignee, matching the invoice", "المصدّر والمرسل إليه، مطابقين للفاتورة", "Экспортер и грузополучатель, как в инвойсе"),
       b("The goods and their country of origin", "البضاعة وبلد منشئها", "Товары и страна их происхождения"),
@@ -359,7 +359,7 @@ export function sheetAs(s: (Pick<Shipment, "mode" | "billKind" | "originals" | "
 
 /**
  * Who issues the certificate of origin on a file, as the supplier reads it ("you") and as everyone else does ("who"):
- * a GCC state's government for its national products, the GCC form, never a chamber (run L9, D458); otherwise a chamber
+ * for the EAEU's tariff preference, the authorised body of the country the goods are of, on form A; otherwise a chamber
  * of commerce, in the country the goods were made in where they ship from another (Egyptian goods sold from a free zone
  * in the UAE: never the seller's country; manual run 2, 15 November), and Kuwait's embassy there attests it too only
  * where the veterinary quarantine asks it (G-COO-VET; antibiotic tablets read only who issues it, F17). Undefined: the
@@ -367,11 +367,12 @@ export function sheetAs(s: (Pick<Shipment, "mode" | "billKind" | "originals" | "
  */
 function cooIssuer(s: Pick<Shipment, "mode"> & Partial<Pick<Shipment, "lines" | "origin">>): { who: Bi; you: Bi; ministry?: true } | undefined {
   const made = s.origin?.country;
-  if (made && GCC.includes(made)) return made === "SA"
-    ? { ministry: true, who: b("Saudi Arabia's Ministry of Industry and Mineral Resources issues it, for national products.", "تصدرها وزارة الصناعة والثروة المعدنية السعودية للمنتجات الوطنية.", "Его выдает Министерство промышленности и минеральных ресурсов Саудовской Аравии для национальной продукции."),
-        you: b("The Ministry of Industry and Mineral Resources issues it, for national products.", "تصدرها وزارة الصناعة والثروة المعدنية للمنتجات الوطنية.", "Его выдает Министерство промышленности и минеральных ресурсов для национальной продукции.") }
-    : { ministry: true, who: b("The exporting state's government issues it, for national products, through its ministry for industry or commerce.", "تصدرها حكومة دولة التصدير للمنتجات الوطنية، عبر الوزارة المختصة بالصناعة أو التجارة.", "Его выдает правительство страны-экспортера для национальной продукции через свое министерство промышленности или торговли."),
-        you: b("Your government issues it, for national products, through its ministry for industry or commerce.", "تصدرها حكومة بلدكم للمنتجات الوطنية، عبر الوزارة المختصة بالصناعة أو التجارة.", "Его выдает ваше правительство для национальной продукции через свое министерство промышленности или торговли.") };
+  // goods of a country using the EAEU's tariff preferences, on its list: the certificate on form A, from that country's
+  // authorised body (Решение Совета ЕЭК № 60, п. 27)
+  const group = made ? originGroup(made) : "other", listed = group !== "other" && !!s.lines && !!tariffLines(s.lines)?.some((l) => l.pref?.[group]);
+  if (listed) return { ministry: true,
+    who: b("The exporting country's authorised body issues the certificate on form A, for goods made there.", "تصدر الجهة المخولة في بلد التصدير الشهادة على النموذج A للبضائع المصنوعة فيه.", "Сертификат формы «А» выдает уполномоченный орган страны-экспортера на товары, произведенные в ней."),
+    you: b("Your country's authorised body issues the certificate on form A, for goods made there.", "تصدر الجهة المخولة في بلدكم الشهادة على النموذج A للبضائع المصنوعة فيه.", "Сертификат формы «А» выдает уполномоченный орган вашей страны на товары, произведенные в ней.") };
   if (!s.lines || !s.origin) return undefined;
   const trigger = RULES.find((r) => r.id === "G-COO-VET")?.when.trigger, kw = tariffLines(s.lines);
   if (!kw) return undefined;

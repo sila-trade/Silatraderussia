@@ -4,7 +4,7 @@ import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
 import { goodsLines, originClaim, recheck, shippedInvoice } from "@core/engine";
 import { customsValue } from "@core/value";
-import { ownDuty, sheetDuty } from "@core/filing";
+import { sheetDuty } from "@core/filing";
 import { seed } from "@core/seed";
 import { attentionOf, dutyAtStake, signalsOf, valueReview } from "@core/signals";
 import { setRates } from "@core/tariff";
@@ -13,13 +13,12 @@ import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // Customs' value and the duty at stake on it, as the file pays duty (findings 58, 59, 60 and 49; coverage G4, G5): a
-// line's price against Kuwait's imports of the product carries the duty a file would pay on the gap, so none under its
-// exemption, on duty paid at the goods' first point of entry into the GCC, or on goods repaired abroad; of an invoice
+// line's price against imports of the product carries the duty a file would pay on the gap, so none under its
+// exemption, or on goods repaired abroad; of an invoice
 // shipped in parts, the part the file carries; the estimate every screen shows is the declaration sheet's.
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "mirqab", person: "p-khalid" };
-const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const itemOf = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question)!;
@@ -80,19 +79,17 @@ describe("the duty at stake, as the file pays duty", () => {
     expect(sheetDuty(st, file(id)).kwd).toBe(30.7);
   });
 
-  it("none on duty paid at the goods' first point of entry into the GCC", () => {
-    const id = open({ mode: "land", post: "pogranichny", incoterm: "CIP Nuwaiseeb" }); invoice(id, { incoterm: "CIP Nuwaiseeb" }); packing(id, 1000);
-    // (without it, the gap carries the tariff's duty)
-    expect(valuation(id)?.stake).toBe(798.2);
-    FORM.submitDocument(st, seller, id, itemOf(id, "ENTRYDECL").key, pdf(`E-${id}`), "link", undefined, { number: "SA-DMM-26-778812", issuedIn: "SA", issuingBody: "Dammam port customs", dutyPaid: true });
-    expect(valuation(id)).toBeUndefined();
-    expect(sheetDuty(st, file(id)).kwd).toBe(0);
-    expect(ownDuty(st, file(id), words)).toBe("None, paid at the first point of entry, Saudi Arabia, declaration SA-DMM-26-778812");
-  });
-
-  it("a duty-free origin claim the certificate doesn't back: the tariff's duty at stake", () => {
-    const id = open({ country: "SA" }); invoice(id, { origin: "SA" }); packing(id, 1000, "SA");
-    expect(originClaim(st, file(id))!.stake).toBe(307);
+  it("a tariff preference: what it takes off the duty is at stake (on a least developed country's goods the whole duty, a developing one's a quarter of it)", () => {
+    const brushes = (origin: string) => ({ hs: "9603401000", desc: { en: "Paint brushes", ar: "فرش طلاء" }, unit: "PCE", origin, qty: 1000, unitPrice: 10, value: 10000, netKg: 1800, grossKg: 2000, packages: 100 });
+    const claim = (country: string) => {
+      const id = COMMANDS.createShipment(st, imp, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["9603401000"],
+        share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
+      send(id, "INV", { number: `NB-INV-${id}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 10000, grossKg: 2000, packages: 100, lines: [brushes(country)] });
+      return originClaim(st, file(id))!;
+    };
+    // (paint brushes, 11% under the ЕТТ, on both lists: USD 10,000 at 0.307)
+    expect(claim("BD").stake).toBe(338);
+    expect(claim("EG").stake).toBe(84);
   });
 
   it("of an invoice shipped in parts, the part the file carries: its lines, its duty at stake, its value (59)", () => {

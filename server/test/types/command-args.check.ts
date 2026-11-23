@@ -35,7 +35,7 @@ type Internal =
   // the server sends the due-diligence result to the rules itself (diligence.ts), not through the command endpoint
   | `diligenced[1].${"checks[].items[].doc" | "checks[].scans" | "accounts"}`
   // the rules page adds a rule by its mode, origin or goods; a rule's trigger and its being off come from the catalog
-  | `addRule[0].when.trigger.${"always" | "kgac" | "hs" | "prohibited" | "decree" | "origin" | "country" | "from" | "mode" | "firstImport" | "all" | "any" | "not"}`
+  | `addRule[0].when.trigger.${"always" | "kgac" | "hs" | "prohibited" | "decree" | "origin" | "preference" | "country" | "from" | "mode" | "firstImport" | "all" | "any" | "not"}`
   | "addRule[0].offByAdmin"
   // an order change the supplier accepts is made by the rules themselves (answerOrderChange), as the party that asked it
   | "correctDetails[2]";

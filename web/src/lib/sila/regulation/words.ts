@@ -19,10 +19,12 @@ export function triggerText(t: Trigger): Bi {
   if ("always" in t) return b("Every import", "كل استيراد", "Каждый ввоз");
   if ("kgac" in t) return renderBi(msg("regulation.triggerText.1", { kgac: { text: agencies(t.kgac) } }));
   if ("prohibited" in t) return b("Lines the tariff marks prohibited", "بنود التعرفة المحظورة", "Позиции, ввоз которых запрещен");
-  if ("decree" in t) return b("Lines on PAI's conformity list", "بنود في قائمة المطابقة لدى هيئة الصناعة");
+  if ("decree" in t) return b("Lines the technical regulations ask a document of conformity for", "Lines the technical regulations ask a document of conformity for", "Позиции, для которых технические регламенты требуют документ об оценке соответствия");
   if ("hs" in t) return codes(t.hs);
-  if ("origin" in t) return t.origin === "gcc" ? b("goods of a GCC State", "بضائع منشؤها دولة خليجية") : t.origin === "non_gcc" ? b("goods from outside the GCC", "بضائع من خارج دول المجلس")
-    : t.origin === "arab" ? b("goods of an Arab State", "بضائع منشؤها دولة عربية") : b("goods of neither a GCC nor an Arab State", "بضائع من غير دول المجلس والدول العربية");
+  if ("origin" in t) return t.origin === "developing" ? b("goods of a developing country using the EAEU's tariff preferences", "goods of a developing country using the EAEU's tariff preferences", "товары, происходящие из развивающейся страны — пользователя системы тарифных преференций ЕАЭС")
+    : t.origin === "least" ? b("goods of a least developed country using the EAEU's tariff preferences", "goods of a least developed country using the EAEU's tariff preferences", "товары, происходящие из наименее развитой страны — пользователя системы тарифных преференций ЕАЭС")
+    : b("goods of a country outside the EAEU's tariff preferences", "goods of a country outside the EAEU's tariff preferences", "товары, происходящие из страны, не являющейся пользователем системы тарифных преференций ЕАЭС");
+  if ("preference" in t) return b("Lines the list of preferential goods covers for the goods' origin", "Lines the list of preferential goods covers for the goods' origin", "Позиции, включенные в перечень преференциальных товаров для страны происхождения");
   if ("country" in t) { const n = t.country.map((c) => COUNTRY[c] ?? b(c, c)); return b(`goods of ${listIn(n.map((x) => x.en), "en", { and: false })}`, `بضائع منشؤها ${listIn(n.map((x) => x.ar), "ar", { and: false })}`); }
   if ("from" in t) return fragment(msg("regulation.triggerText.2", { from: { date: t.from } }));
   if ("mode" in t) return b(`by ${listIn(t.mode.map((m) => MODE[m].en), "en", { or: true })}`, `عن طريق ${t.mode.map((m) => MODE[m].ar).join(" أو ")}`);

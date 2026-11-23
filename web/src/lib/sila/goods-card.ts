@@ -18,8 +18,8 @@ export function dutyCard(st: State, s: Shipment, org: string, ws?: string, ready
   // the goods as the declaration states them: the file's lines (of an invoice shipped in parts, the part it carries)
   const lines = inv && rowDoc(st, inv)?.lines?.length ? goodsLines(st, s) : [];
   if (!lines.length) return { waiting: goodsWaitingWords(st, s) };
-  // the duty as the declaration sheet estimates it; duty-free on a GCC or Arab origin only once its certificate backs it
-  const est = sheetDuty(st, s), claim = est.kwd === 0 ? originClaim(st, s) : undefined;
+  // the duty as the declaration sheet estimates it; under the tariff preference only once the document of origin backs it
+  const est = sheetDuty(st, s), claim = est.each.some((x) => x.pref) ? originClaim(st, s) : undefined;
   const unbacked = claim && claim.state !== "pass" && claim.state !== "warn" && claim.stake > 0 ? claim.stake : 0;
   const gap = dutyOf(s) && est.rated ? dutyGap(dutyOf(s)!.amount, est.kwd) : undefined;
   return {

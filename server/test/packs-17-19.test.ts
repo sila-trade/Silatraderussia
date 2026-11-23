@@ -20,7 +20,10 @@ const NOW = "2026-11-02T08:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "tawfiq", person: "p-tawfiq" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const key = (id: string, t: string) => { const i = file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${file(id).checklist.map((x) => x.type).join(",")}`); return i.key; };
+// (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
+// certificate goes on the file once the importer asks for it)
+const askCoo = (id: string, t: string) => { if (t === "COO" && !file(id).checklist.some((x) => x.type === "COO")) COMMANDS.askDocument(st, imp, id, "COO", file(id).exporter); };
+const key = (id: string, t: string) => { askCoo(id, t); const i = file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${file(id).checklist.map((x) => x.type).join(",")}`); return i.key; };
 const check = (id: string, k: string) => runChecks(st, file(id)).filter((c) => c.key === k).map((c) => `${c.state}: ${c.label.en} :: ${c.detail?.en ?? ""}`);
 const failing = (id: string) => runChecks(st, file(id)).filter((c) => c.state === "fail" || c.state === "warn").map((c) => `${c.key}: ${c.detail?.en}`);
 const all = (id: string, tag: string) => log(`-- ${tag}\n` + runChecks(st, file(id)).map((c) => `   ${c.state} ${c.key}: ${c.label.en} :: ${c.detail?.en ?? ""}`).join("\n"));
@@ -53,7 +56,7 @@ describe("packs 17 to 19 through Sila's rules", () => {
     expect(file(id).advanceReceived).toBeTruthy();
     send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: "CFR", total: f.total, marks: f.marks, lines: lines(f) });
     log(`18 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
-    send(id, sup, "COO", { number: "ECC-GCC-26-40377", date: f.dates.coo, form: "gcc", issuedIn: "SA", issuingBody: "وزارة الصناعة والثروة المعدنية", producerName: f.producer.ar, lines: lines(f) });
+    send(id, sup, "COO", { number: "ECC-GCC-26-40377", date: f.dates.coo, form: "general", issuedIn: "SA", issuingBody: "وزارة الصناعة والثروة المعدنية", producerName: f.producer.ar, lines: lines(f) });
     const bl = (c: string, tag: string) => send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: c, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, tag, { etd: f.dates.bl, eta: f.dates.eta });
     bl(f.badContainer, "bl-v1");
     const v1 = check(id, "references"); log(`18 v1 ${v1}`);

@@ -8,7 +8,8 @@ codes = {c for c in re.findall(r"(?<![\d.])(\d{10})(?![\d.])", seed) if c in L}
 pick = lambda k, n: {c[:n]: d[k][c[:n]] for c in codes if c[:n] in d[k]}
 core = {"source": d["source"], "agencies": d["agencies"], "units": d["units"], "headings": pick("headings", 4), "subheadings": pick("subheadings", 6),
         "groups": pick("groups", 5), "decrees": d["decrees"], "lines": [L[c] for c in sorted(codes)],
-        "names": {c: d["names"][c] for c in codes if c in d["names"]}, "added": {}, "marked": {c: d["marked"][c] for c in codes if c in d.get("marked", {})}}
+        "names": {c: d["names"][c] for c in codes if c in d["names"]}, "added": {}, "marked": {c: d["marked"][c] for c in codes if c in d.get("marked", {})},
+        "pref": {c: d["pref"][c] for c in codes if c in d.get("pref", {})}}
 open("web/src/lib/sila/tariff-core.ts", "w").write('''import type { TariffData } from "./tariff";
 
 // Generated from public/data/ru-tariff.json (scripts/tariff/ru/core.py): the tariff lines the files on Sila use, so they

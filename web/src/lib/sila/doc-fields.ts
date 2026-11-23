@@ -1,7 +1,7 @@
 import type { Bi } from "../i18n";
 import type { Entered } from "./actions";
 import { financedBy } from "./bank";
-import { COUNTRY, DOC_GROUPS, GCC, incotermOf, issuesOriginals, POSTS } from "./catalog";
+import { DOC_GROUPS, incotermOf, issuesOriginals, POSTS } from "./catalog";
 import { amendmentWaiting, asksBank } from "./engine";
 import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
 import { formSeller, namesProducerWords, payBankLabels, presentationDaysWords } from "./entry-words";
@@ -158,8 +158,7 @@ export function docFields(type: DocType): Row[] {
     if (issuesOriginals(type)) add({ key: "originals", widget: "number", label: ui(BILL_UI.originalsIssued), read: "originals", confirmed: "sending" });
   }
   if (type === "ENTRYDECL") add(
-    { key: "issuedIn", widget: "choice", label: ui(ENTRY_UI.countryOfTheFirstPoint), read: "issuedIn", start: () => "",
-      options: () => GCC.filter((c) => c !== "KW").map((c) => ({ value: c, label: COUNTRY[c] })) },
+    { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.countryOfTheFirstPoint), read: "issuedIn", start: () => "" },
     // (its customs office is the body it was filed with, never the authority heading the page: read as customsOffice)
     text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }),
     text("entitlement", ui(ENTRY_UI.entitlementNumberFromTheBarcode), { ltr: true }),
@@ -170,7 +169,7 @@ export function docFields(type: DocType): Row[] {
       need: () => b("Say whether the duty was paid there or the goods passed in transit.", "حدّدوا هل سُدّدت الرسوم هناك أم مرّت البضاعة عبوراً.", "Укажите, была ли там уплачена пошлина или товары следовали транзитом.") });
   if (type === "COO") add(
     { key: "form", widget: "choice", label: ui(ENTRY_UI.form), unpicked: "none", get: (e) => e.form ?? "general", put: (v) => ({ form: v as Entered["form"] }),
-      options: () => [{ value: "general", label: ENTRY_UI.generalCertificateOfOrigin }, { value: "gcc", label: ENTRY_UI.gccCertificateOfOrigin }, { value: "arab", label: ENTRY_UI.arabGaftaCertificateOfOrigin }] },
+      options: () => [{ value: "general", label: ENTRY_UI.generalCertificateOfOrigin }, { value: "a", label: ENTRY_UI.formACertificateOfOrigin }, { value: "declaration", label: ENTRY_UI.declarationOfOrigin }] },
     { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.issuedIn), read: "issuedIn", start: () => "" },
     text("issuingBody", (c) => originIssuerLabel(c.value.form), { start: () => "" }),
     // (the producer the certificate names: the supplier sending it where it made the goods, else its name as printed)

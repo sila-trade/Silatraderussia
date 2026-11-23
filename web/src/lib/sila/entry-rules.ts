@@ -71,8 +71,8 @@ export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | 
   // a delivery order states the carrier's free time: the declaration's documents are due by its last day
   if (type === "DO") Object.assign(e, { freeUntil: "", issuingBody: "" });
   if (k === "packing") Object.assign(e, { marks: "" });
-  // a certificate of origin in the form the file asks for it (the GCC's, the Arab one), which its sender can change
-  if (k === "origin") Object.assign(e, { issuedIn: "", issuingBody: "", ...(rule === "O-COO-GCC" ? { form: "gcc" } : rule === "O-COO-ARAB" ? { form: "arab" } : {}) });
+  // a document of origin in the form the file asks for it (a certificate on form A), which its sender can change
+  if (k === "origin") Object.assign(e, { issuedIn: "", issuingBody: "", ...(rule === "O-COO-A" ? { form: "a" } : {}) });
   // the declaration at the goods' first GCC point of entry: where, which office, and whether it shows the duty paid there
   // (no answer until its sender picks one: goods in transit under seal pay the duty in Kuwait, so a tick left on by
   // default would let Kuwait's duty fall away unseen)

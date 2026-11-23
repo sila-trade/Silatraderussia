@@ -32,7 +32,7 @@ const CORE = new Set(Object.values(TYPE).flat());
 const DUE: Record<string, string[]> = { before_shipping: ["before_shipping"], at_shipment: ["before_arrival"], on_arrival: ["before_declaration"], before_declaration: ["before_declaration"] };
 /** the parts the app's owner may play for the spec's issuer */
 const FROM: Record<string, string[]> = { supplier: ["supplier"], carrier: ["forwarder", "line"], importer: ["importer"], "importer side": ["importer", "broker", "forwarder", "agent"] };
-const SELLER = { other: { exporter: "ningbo", country: "CN", place: "Ningbo" }, gcc: { exporter: "najd", country: "SA", place: "Riyadh" }, arab: { exporter: "jebel", country: "EG", place: "Jebel Ali" } } as const;
+const SELLER = { other: { exporter: "ningbo", country: "CN", place: "Ningbo" }, preference: { exporter: "jebel", country: "EG", place: "Jebel Ali" } } as const;
 const POST = { sea: "spb", air: "airport", land: "pogranichny" } as const;
 const label = (x: Shape) => [x.mode, x.bill, x.origin, x.incoterm, x.payment].filter(Boolean).join(" ");
 
@@ -45,8 +45,9 @@ let st: State;
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(AT); });
 
-/** A file of this shape, opened by the importer with its broker, for goods no body names (glass parts of lamps). */
-function open(x: Shape, codes = ["9405911000"]): Shipment {
+/** A file of this shape, opened by the importer with its broker, for goods no body names (glass parts of lamps; paint
+ * brushes, on the developing countries' list of preferential goods, for goods of such a country). */
+function open(x: Shape, codes = x.origin === "preference" ? ["9603401000"] : ["9405911000"]): Shipment {
   const s = SELLER[x.origin], buyer = ["EXW", "FCA", "FAS", "FOB"].includes(x.incoterm);
   const place = buyer ? s.place : x.mode === "land" ? "Pogranichny" : x.mode === "air" ? "Moscow" : "Saint Petersburg";
   const id = COMMANDS.createShipment(st, imp, {
@@ -90,8 +91,7 @@ describe("who among the broker and customs each document goes to", () => {
       : doc === "bill of exchange" ? { mode: "sea", bill: "paper", origin: "other", incoterm: "CIF", payment: "da" }
       : doc === "sea waybill" ? { mode: "sea", bill: "swb", origin: "other", incoterm: "CIF", payment: "open" }
       : doc === "air waybill" ? { mode: "air", origin: "other", incoterm: "CIF", payment: "open" }
-      : doc === "road consignment note" ? { mode: "land", origin: "gcc", incoterm: "DAP", payment: "open" }
-      : doc === "customs declaration at the first point of entry" ? { mode: "land", origin: "other", incoterm: "DAP", payment: "open" }
+      : doc === "road consignment note" ? { mode: "land", origin: "other", incoterm: "DAP", payment: "open" }
       : { mode: "sea", bill: "paper", origin: "other", incoterm: "CIF", payment: "lc" };
     const out: string[] = [];
     for (const [doc, sees] of Object.entries(SEES)) {
@@ -120,7 +120,7 @@ describe("every check Sila runs on the documents", () => {
   it("says its rule and the law it rests on (or the practice decision it applies)", () => {
     // the checks the engine makes (an origin claim's own proofs aside: they cite their agreement's articles themselves)
     const src = fs.readFileSync(new URL("../../web/src/lib/sila/engine.ts", import.meta.url), "utf8");
-    const proofs = new Set(["form", "issued", "producer", "maker", "zone"]);
+    const proofs = new Set(["listed", "form", "issued", "valid", "direct"]);
     const keys = [...new Set([...src.matchAll(/key: "([a-z][a-z0-9-]*)"/g)].map((m) => m[1]))].filter((k) => !proofs.has(k));
     expect(keys.length).toBeGreaterThan(20);
     expect(keys.filter((k) => !CHECK_LAW[k] || (!CHECK_LAW[k].cite.length && !CHECK_LAW[k].practice))).toEqual([]);
@@ -133,7 +133,7 @@ describe("the declaration sheet", () => {
     const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
     for (const mode of ["sea", "air", "land"] as const) {
       st = seed(AT);
-      const s = open({ mode, ...(mode === "sea" ? { bill: "paper" } : {}), origin: mode === "land" ? "gcc" : "other", incoterm: mode === "land" ? "DAP" : "CIF", payment: "open" } as Shape);
+      const s = open({ mode, ...(mode === "sea" ? { bill: "paper" } : {}), origin: "other", incoterm: mode === "land" ? "DAP" : "CIF", payment: "open" } as Shape);
       const keys = sheetRows(st, s, st.orgs[s.broker!], words as never).map((r) => r.k);
       expect(DECLARATION.filter((f) => !keys.some((k) => f.label.test(k))).map((f) => `${mode}: ${f.field}`)).toEqual([]);
     }

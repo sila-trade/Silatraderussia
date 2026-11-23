@@ -96,8 +96,8 @@ describe("a credit's documents (P4.2)", () => {
     const lamps = file(open({ payment: "lc" }));
     expect(creditCallsFor(st, lamps)).toEqual(["INV", "BL"]);
     expect(creditCallsFor(st, file(open({ payment: "lc", incoterm: "CIF Shuwaikh" })))).toEqual(["INV", "BL", "INSCERT"]);
-    // a duty-free origin's certificate; food asks no packing list of its own
-    expect(creditCallsFor(st, file(open({ payment: "lc", country: "AE" })))).toEqual(["INV", "COO", "BL"]);
+    // the tariff preference's certificate (fans of Bangladesh); food asks no packing list of its own
+    expect(creditCallsFor(st, file(open({ payment: "lc", country: "BD", codes: ["8414510000"] })))).toEqual(["INV", "COO", "BL"]);
     expect(creditCallsFor(st, file(open({ payment: "lc", country: "IS", codes: ["0303110000"] })))).toEqual(["INV", "BL"]);
   });
 

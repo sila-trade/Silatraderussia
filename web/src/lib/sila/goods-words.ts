@@ -100,7 +100,7 @@ export function otherSuppliersWords(first: string) {
     // (the first supplier's goods, once another's are on the form too)
     firstGoods: renderBi(msg("goods.otherSuppliersWords.1", { first: { code: `${first}` } })),
     goods: b("Find its goods", "ابحثوا عن بضاعته", "Найти его товары"),
-    // (its own country unless that is a GCC or Arab one: that origin is a duty-free claim, stated, never assumed)
+    // (its own country unless that uses the EAEU's tariff preferences: that origin is a claim, stated, never assumed)
     madeIn: b("Where its goods are made", "أين تُصنع بضاعته", "Где производятся его товары"),
     madeInOwn: b("Its own country", "بلده", "Его собственная страна"),
     moreGoods: b("Add more of its goods", "أضيفوا بضاعة أخرى له", "Добавить другие его товары"),
@@ -232,10 +232,6 @@ export const wizardWords = {
   madeIn: (country: Bi): Bi => renderBi(msg("goods.dealMeansWords.13", { country: { text: country } })),
   terms: (rule: string): Bi => fragment(msg("goods.dealMeansWords.14", { rule: { code: `${rule}` } })),
   fromZone: (zone: Bi): Bi => renderBi(msg("goods.dealMeansWords.15", { zone: { text: zone } })),
-  /** goods leaving another GCC state: from its local market (duty paid there) or a free zone there */
-  localMarket: (country: Bi): Bi => renderBi(msg("goods.dealMeansWords.16", { country: { text: country } })),
-  freeZone: (country: Bi): Bi => renderBi(msg("goods.dealMeansWords.17", { country: { text: country } })),
-  enteredGcc: (country: Bi): Bi => b(`The goods entered the GCC in ${country.en}: its customs declaration is asked. Where it shows the duty paid there, Kuwait doesn't charge it again.`, `دخلت البضاعة دول المجلس في ${country.ar}: يُطلب بيانها الجمركي هناك. وإذا أثبت سداد الرسوم، لا تُحصّل مرة أخرى في الكويت.`, `Товары ввезены в ССАГПЗ через страну «${ruOf(country)}»: запрашивается ее таможенная декларация. Если в ней указано, что пошлина уплачена там, Кувейт не взимает ее повторно.`),
   /** what the draft picked up already has, so the one meant is recognised: a list of names that hold commas of their
    * own ("Co., Ltd."; "Table, kitchen or other household articles"), so semicolons between them, the goods and the
    * payment in the sentence's own case (the run of 10 November) */

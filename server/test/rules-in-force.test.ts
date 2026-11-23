@@ -2,7 +2,6 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
-import { sheetRows } from "@core/filing";
 import { LIBRARY } from "@core/library";
 import { antiDumping } from "@core/regulation/antidumping";
 import { seed } from "@core/seed";
@@ -81,12 +80,4 @@ describe("the rules in force (the Kuwait sources review)", () => {
     expect(tiles.more!.en).toMatch(/^Ceramic and porcelain flags, paving and wall tiles, from 8 May 2025 until the GCC's expiry review of it ends$/);
   });
 
-  it("the sheet carries the entitlement number of the duty paid at the first point of entry, which the broker enters in the customs system (K8)", () => {
-    const id = open(["9405420039"], { mode: "land", post: "pogranichny", incoterm: "CIP Nuwaiseeb", billKind: undefined });
-    const item = file(id).checklist.find((i) => i.type === "ENTRYDECL")!;
-    FORM.submitDocument(st, { org: item.owner, person: Object.values(st.people).find((p) => p.org === item.owner)!.id }, id, item.key, pdf(`ENTRY-${id}`), "member", undefined,
-      { number: "SA-IMP-2026-118842", issuedIn: "SA", issuingBody: "Batha", dutyPaid: true, entitlement: "4410298813" });
-    const EN = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
-    expect(sheetRows(st, file(id), st.orgs.mirqab, EN as never).find((r) => r.k === "Entitlement number (first point of entry)")?.v).toBe("4410298813");
-  });
 });

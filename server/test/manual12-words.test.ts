@@ -321,29 +321,12 @@ describe("documents' names listed: each after the first in lower case, and lists
 describe("a supplier's list takes its documents in the order its next step does (D681, manual run 6 M84)", () => {
   it("the road consignment note, due before arrival, after the certificates due before shipping, as the step's \"Then …\"", async () => {
     const { askedList } = await import("@core/file-page");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai" });
+    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai" });
     send(id, "PROFORMA", {});
     const s = file(id);
     const types = askedList(st, s, s.exporter, Date.parse(AT)).items.map((i) => i.type);
     expect(types.slice(0, 2)).toEqual(["PROFORMA", "INV"]);
     expect(types.indexOf("CMR")).toBeGreaterThan(Math.max(types.indexOf("HEALTH"), types.indexOf("HALAL"), types.indexOf("COO")));
-  });
-});
-
-describe("a GCC certificate of origin a chamber issued stays to be shown: the agreement asks the State's government agency (D682, manual run 6 M85)", () => {
-  it("\"Qassim Chamber of Commerce\" leaves the form open, with its reason; the ministry's passes", async () => {
-    const { originClaim } = await import("@core/engine");
-    const form = (issuer: string) => {
-      const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai" });
-      send(id, "PROFORMA", {});
-      send(id, "INV", {});
-      send(id, "COO", { number: "GCC-26-1", form: "gcc", issuedIn: "SA", issuingBody: issuer, producerName: "Qassim Valley Meat Processing Co." });
-      return originClaim(st, file(id))!.proofs.find((p) => p.key === "form")!;
-    };
-    const chamber = form("Qassim Chamber of Commerce");
-    expect(chamber.state).toBe("open");
-    expect(chamber.detail!.en).toBe("GCC-26-1, issued by Qassim Chamber of Commerce: a chamber of commerce, not a government agency");
-    expect(form("Ministry of Industry and Mineral Resources").state).toBe("ok");
   });
 });
 
@@ -373,9 +356,9 @@ describe("the customs card says what turning the switch on sends only while it i
   it("on once the broker accepts: no \"They see Commercial invoice, …\" beside \"Once the broker accepts\"; off: the documents named in the sentence", async () => {
     const { customsCardWords } = await import("@core/file-words");
     const { govShare } = await import("@core/view");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     send(id, "PROFORMA", {}); send(id, "INV", {});
-    send(id, "COO", { number: "GCC-26-1", form: "gcc", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: "Qassim Valley Meat Processing Co." });
+    send(id, "COO", { number: "EPB-26-1", form: "a", issuedIn: "BD", issuingBody: "Export Promotion Bureau" });
     for (const t of ["PL", "HEALTH", "HALAL"]) if (file(id).checklist.some((i) => i.type === t && !i.doc)) send(id, t, {});
     const s = file(id);
     const card = () => customsCardWords(st, s, { canShare: true, share: govShare(st, s, s.importer), now: Date.parse(AT) });
@@ -383,7 +366,7 @@ describe("the customs card says what turning the switch on sends only while it i
     expect(card().theySee).toBeUndefined();
     delete s.customs.shareOnAccept;
     const w = card().theySee!;
-    expect(w.en).toMatch(/^Turning it on sends the broker appointment, commercial invoice, GCC certificate of origin\b/);
+    expect(w.en).toMatch(/^Turning it on sends the broker appointment, commercial invoice, certificate of origin, form A\b/);
     expect(w.en).toMatch(/Documents that come in later follow as you send them\.$/);
     expect(w.ar).toMatch(/^بتشغيله تُرسل تفويض المخلّص الجمركي والفاتورة التجارية/);
   });
@@ -393,12 +376,12 @@ describe("a shipment asked of a broker: its documents listed as one line, and wh
   it("\"Commercial invoice, packing list, …\"; \"You get them as Gulf … sends them on to you\" while the importer sends them on itself", async () => {
     const { askedBrief } = await import("@core/view");
     const { briefCard } = await import("@core/requests-card");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     const s = file(id);
     delete s.autoRelease;
     const card = () => briefCard(st, askedBrief(st, s), Date.parse(AT));
     const items = card().docs.map((d) => d.items.en).join(" | ");
-    expect(items).toMatch(/Commercial invoice, (packing list|GCC certificate of origin)/);
+    expect(items).toMatch(/Commercial invoice, (packing list|certificate of origin, form A)/);
     expect(items).not.toMatch(/, [A-Z][a-z]+ (list|certificate|invoice|note)\b/);
     expect(card().docsReach.en).toBe(`You get them as ${st.orgs[s.importer].short!.en} sends them on to you.`);
     s.autoRelease = { by: "p-fatima", at: AT };
@@ -410,7 +393,7 @@ describe("customs has one name on a page: the lead's parties and the switch belo
   it("\"Pogranichny road crossing customs post\" in both, never \"Customs (Pogranichny road crossing)\"", async () => {
     const { partyLabel, partiesUsingWords } = await import("@core/plan");
     const { CUSTOMS } = await import("@core/gov");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     const s = file(id);
     expect(partyLabel(st, s, CUSTOMS)).toEqual({ en: "Pogranichny road crossing customs post", ar: "Pogranichny road crossing customs post" });
     expect(partiesUsingWords(st, s, [CUSTOMS]).en).toContain("Pogranichny road crossing customs post");
@@ -420,20 +403,20 @@ describe("customs has one name on a page: the lead's parties and the switch belo
 });
 
 describe("no duty is said with its reason, as the declaration sheet says it, on every screen (D691, manual run 6 M96)", () => {
-  it("the file's key facts: \"None, as the goods are of GCC origin under certificate …\", never \"None, as the goods are duty-free\"", async () => {
+  it("the file's key facts: \"None, under the tariff preference on document of origin …\", never \"None, as the goods are duty-free\"", async () => {
     const { factsCard } = await import("@core/facts-card");
     const { dutySaid } = await import("@core/filing");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     send(id, "PROFORMA", {});
-    send(id, "INV", { lines: [{ hs: "0202309008", desc: "Frozen boneless beef", qty: 1000, unit: "kg", unitPrice: 30, amount: 30000, origin: "SA" }] });
-    send(id, "COO", { number: "MIM-GCC-26-30518", form: "gcc", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: "Qassim Valley Meat Processing Co." });
+    send(id, "INV", { lines: [{ hs: "0202309008", desc: "Frozen boneless beef", qty: 1000, unit: "kg", unitPrice: 30, amount: 30000, origin: "BD" }] });
+    send(id, "COO", { number: "EPB-26-30518", form: "a", issuedIn: "BD", issuingBody: "Export Promotion Bureau" });
     const s = file(id);
     const { seesGovSide } = await import("@core/view");
     s.customs.shared = true;
     expect(seesGovSide(st, s, s.importer)).toBe(true);
     const duty = factsCard(st, s, s.importer, imp).duty;
     const sheet = dutySaid(st, s, { L: (x) => x.en, tx: (en) => en, lang: "en" });
-    expect(sheet).toMatch(/^None, as the goods are of GCC origin under certificate MIM-GCC-26-30518/);
+    expect(sheet).toMatch(/^None, under the tariff preference on document of origin EPB-26-30518/);
     expect(duty?.en).toBe(sheet);
   });
 });
@@ -441,7 +424,7 @@ describe("no duty is said with its reason, as the declaration sheet says it, on 
 describe("the sheet's save buttons name the document in its place in the sentence (D692, manual run 6 M97)", () => {
   it("\"Save the commercial invoice\", never \"Save Commercial invoice\"", async () => {
     const { filingPackageWords } = await import("@core/broker-words");
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     send(id, "PROFORMA", {}); send(id, "INV", {});
     const s = file(id), inv = s.checklist.find((i) => i.type === "INV")!.doc!;
     expect(filingPackageWords(st, s, { attached: 1, passed: 1, toNote: 0 }).save({ id: inv }).en).toBe("Save the commercial invoice");
@@ -450,11 +433,11 @@ describe("the sheet's save buttons name the document in its place in the sentenc
 
 describe("the documents that make a file ready reach the broker in one notice, the one that says it is ready (D694, manual run 6 M99)", () => {
   it("sending the last documents on: \"Ready to declare\", naming who sent what, and no \"sent you\" notice beside it", async () => {
-    const id = open({ country: "SA", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
+    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Al-Rai", share: false });
     const s = file(id);
     delete s.autoRelease;
     send(id, "PROFORMA", {}); send(id, "INV", {});
-    send(id, "COO", { number: "MIM-GCC-26-30518", form: "gcc", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: "Qassim Valley Meat Processing Co." });
+    send(id, "COO", { number: "EPB-26-30518", form: "a", issuedIn: "BD", issuingBody: "Export Promotion Bureau" });
     for (const i of file(id).checklist.filter((x) => !x.doc && x.owner === s.exporter && x.type !== "CMR")) send(id, i.type, {});
     const cmr = item(id, "CMR");
     FORM.submitDocument(st, actor(cmr.owner), id, cmr.key, pdf(`CMR-${id}`), "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "NCF-CMR-26-07714" });
@@ -681,7 +664,7 @@ describe("a route by sea and on by truck under one multimodal bill says both (D7
 });
 
 describe("the seller waits on the forwarder it named for what that forwarder sends for it (D713, manual run 8, M120)", () => {
-  it("CPT, its own documents in, its multimodal bill asked of its forwarder: a wait on the forwarder, \"2 of 4 not submitted yet\"", async () => {
+  it("CPT, its own documents in, its multimodal bill asked of its forwarder: a wait on the forwarder, \"1 of 3 not submitted yet\"", async () => {
     const { askedList } = await import("@core/file-page");
     const { partDone, sentForSeller } = await import("@core/policy");
     const id = open({ mode: "land", post: "verkhny_lars", incoterm: "CPT Verkhny Lars road crossing", country: "TR", billKind: undefined, multimodal: true });
@@ -690,12 +673,12 @@ describe("the seller waits on the forwarder it named for what that forwarder sen
     for (const i of file(id).checklist) if (i.type === "PL") i.state = "checked";
     COMMANDS.nameForwarder(st, actor("ningbo"), id, { name: "Harbourline Multimodal Logistics Co., Ltd.", email: "ops@harbourline.example", country: "CN" });
     const s = file(id);
-    expect(s.checklist.filter((i) => sentForSeller(s, "ningbo", i)).map((i) => i.type).sort()).toEqual(["ENTRYDECL", "FBL"]);
+    expect(s.checklist.filter((i) => sentForSeller(s, "ningbo", i)).map((i) => i.type).sort()).toEqual(["FBL"]);
     expect(partDone(s, "ningbo")).toBe(false);
     const p = planOf("ningbo", id);
-    expect(p.title).toBe("Waiting for Harbourline Multimodal Logistics Co., Ltd. to send the multimodal bill of lading and the customs declaration at the first point of entry");
+    expect(p.title).toBe("Waiting for Harbourline Multimodal Logistics Co., Ltd. to send the multimodal bill of lading");
     expect(p.title).not.toMatch(/Nothing needed/);
-    expect(askedList(st, s, "ningbo", Date.parse(AT)).words.sub!.en).toMatch(/^2 of \d+ not submitted yet/);
+    expect(askedList(st, s, "ningbo", Date.parse(AT)).words.sub!.en).toMatch(/^1 of \d+ not submitted yet/);
   });
 });
 
@@ -722,19 +705,6 @@ describe("a transport document naming another port of entry than the file's goes
     FORM.submitDocument(st, actor(fwd), id, item(id, "FBL").key, pdf(`FBL-${id}`), "link", undefined, { number: "HMLSZX2611038", date: "2026-09-30", pod: "Pogranichny road crossing" } as never);
     expect(item(id, "FBL").state).toBe("needs_correction");
     expect(forwarderSendsLine(st, file(id), item(id, "FBL"))).toEqual({ en: "Being corrected by Harbourline Multimodal Logistics Co., Ltd.", ar: "قيد التصحيح لدى Harbourline Multimodal Logistics Co., Ltd." });
-  });
-  it("the seller reads its forwarder's declaration at the first point of entry as sent, though it may not open it (M125)", async () => {
-    const { forwarderSendsLine } = await import("@core/link-words");
-    const { viewFor } = await import("@core/view");
-    const id = open({ mode: "land", post: "verkhny_lars", incoterm: "CPT Verkhny Lars road crossing", country: "TR", billKind: undefined, multimodal: true, etd: "2026-10-05", eta: "2026-10-20" });
-    COMMANDS.answerOrder(st, actor("ningbo"), id, true);
-    COMMANDS.nameForwarder(st, actor("ningbo"), id, { name: "Harbourline Multimodal Logistics Co., Ltd.", email: "ops@harbourline.example", country: "CN" });
-    const fwd = file(id).forwarder!;
-    FORM.submitDocument(st, actor(fwd), id, item(id, "FBL").key, pdf(`FBL-${id}`), "link", undefined, { number: "HMLSZX2611038", date: "2026-09-30", pod: "Verkhny Lars road crossing" } as never);
-    FORM.submitDocument(st, actor(fwd), id, item(id, "ENTRYDECL").key, pdf(`ED-${id}`), "link", undefined, { number: "DMM-TR-2026-0918844", date: "2026-09-30", issuedIn: "SA", issuingBody: "Customs, King Abdulaziz Port, Dammam", dutyPaid: false } as never);
-    const v = viewFor(st, "ningbo"), s = v.shipments.find((x) => x.id === id)!, it = s.checklist.find((i) => i.type === "ENTRYDECL")!;
-    expect([it.state, it.doc]).toEqual(["checked", undefined]);
-    expect(forwarderSendsLine(v, s, it).en).toBe("Sent by Harbourline Multimodal Logistics Co., Ltd.");
   });
   it("a sea bill discharging at the file's port by its code passes; a place none of the posts makes no check", () => {
     const id = open({ etd: "2026-09-28", eta: "2026-10-20" });

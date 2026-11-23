@@ -1,7 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { COUNTRY, docNamed, MODE, POSTS } from "@core/catalog";
 import { declarationOf, docOf, goodsLines, shippedInvoice } from "@core/engine";
-import { filingChecks, filingDocs, filingLeftOut, gccClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffQty, tariffUnitWord } from "@core/filing";
+import { filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffQty, tariffUnitWord } from "@core/filing";
 import { HOME } from "@core/home";
 import type { Line, Org, Shipment, State } from "@core/types";
 import { A4, BAD, type Bytes, day, documentsPdf, type Fonts, fontsOf, M, MUTED, OK, shortHash, stamp, startsAfter, WARN, writer } from "./kit";
@@ -90,7 +90,7 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
     { t: `${num(packed.lines[i].packages)}${packed.lines[i].kind ? ` ${packed.lines[i].kind}` : ""}`, x: ic[4].x, w: ic[4].w }, { t: qty(l, i), x: ic[5].x, w: ic[5].w },
     { t: num(packed.lines[i].netKg), x: ic[6].x, w: ic[6].w },
     { t: num(packed.lines[i].grossKg), x: ic[7].x, w: ic[7].w }, { t: num(l.value), x: ic[8].x, w: ic[8].w },
-    { t: est.each[i]?.gcc ? (gccClaimUnmet(st, s) ? "0% GCC: claim not met" : "0% GCC") : `${est.each[i]?.rate ?? 0}%`, x: ic[9].x, w: ic[9].w, ...(est.each[i]?.gcc && gccClaimUnmet(st, s) ? { color: WARN } : {}) }, { t: num(est.each[i]?.kwd ?? 0), x: ic[10].x, w: ic[10].w },
+    { t: `${est.each[i]?.rate ?? 0}%${est.each[i]?.pref ? (prefClaimUnmet(st, s) ? " pref.: not borne out" : " pref.") : ""}`, x: ic[9].x, w: ic[9].w, ...(est.each[i]?.pref && prefClaimUnmet(st, s) ? { color: WARN } : {}) }, { t: num(est.each[i]?.kwd ?? 0), x: ic[10].x, w: ic[10].w },
   ], 8));
   v.row([{ t: "Total", x: ic[0].x, w: 170, font: f.b }, { t: num(packed.total.packages), x: ic[4].x, w: ic[4].w, font: f.b },
     { t: num(packed.total.netKg), x: ic[6].x, w: ic[6].w, font: f.b },

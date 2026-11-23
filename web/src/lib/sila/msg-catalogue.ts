@@ -58,10 +58,66 @@ export const MESSAGES = {
     en: "Packages and weights per line, stamped. {needed}", ar: "الطرود والأوزان لكل بند، مختومة. {needed}", ru: "Места и вес по каждой строке, с печатью. {needed}", p: { needed: "msg" },
     note: "The packing list's note on a file that keeps it: the reason in place of the rule's \"not needed where…\" (manual run 6, M83).",
   },
-  "origin.chamberIssued": {
-    en: "{number}, issued by {issuer}: a chamber of commerce, not a government agency", ar: "{number}، صادرة من {issuer}: غرفة تجارة، لا جهة حكومية", ru: "{number}, выдан {issuer}: торгово-промышленной палатой, а не государственным органом",
-    p: { number: "code", issuer: "text" },
-    note: "A GCC certificate of origin issued by a chamber: the agreement asks the State's government agency (manual run 6, M85).",
+  "origin.listedNeed": {
+    en: "The goods are on the list of goods of {group, select, least {least developed} other {developing}} countries the tariff preference covers",
+    ar: "البضائع مدرجة في قائمة السلع ذات المنشأ من الدول {group, select, least {الأقل نمواً} other {النامية}} التي تشملها الأفضلية التعريفية",
+    ru: "Товары включены в перечень товаров, происходящих из {group, select, least {наименее развитых} other {развивающихся}} стран, в отношении которых предоставляются тарифные преференции",
+    p: { group: "key" }, note: "Решение Совета ЕЭК от 13.01.2017 № 8; Правила, утв. Решением Совета ЕЭК № 60, п. 65 1).",
+  },
+  "origin.listedInPart": {
+    en: "The list names {items}{more, plural, =0 {} one { and # more} other { and # more}} only in part (\"из\"): the goods' description decides",
+    ar: "تذكر القائمة {items}{more, plural, =0 {} zero {} one { وبنداً آخر} two { وبندين آخرين} few { و# بنود أخرى} many { و# بنداً آخر} other { و# بند آخر}} جزئياً فقط: يحسم وصف البضائع الأمر",
+    ru: "Перечень называет {items}{more, plural, =0 {} one { и еще #} few { и еще #} many { и еще #} other { и еще #}} только частично («из»): решает описание товаров",
+    p: { items: "list", more: "n" },
+  },
+  "origin.formNeed": {
+    en: "A form A certificate, or for a consignment of no more than EUR 5,000 the exporter's declaration of origin",
+    ar: "شهادة على النموذج (أ)، أو لشحنة لا تتجاوز قيمتها 5,000 يورو إقرار المصدّر بالمنشأ",
+    ru: "Сертификат о происхождении товара формы «А», а для партии стоимостью не более 5 000 евро — декларация о происхождении товара",
+  },
+  "origin.declarationWithin": {
+    en: "Declaration of origin {number}, on a consignment of no more than EUR 5,000",
+    ar: "إقرار المنشأ {number}، لشحنة لا تتجاوز قيمتها 5,000 يورو",
+    ru: "Декларация о происхождении товара {number} на партию стоимостью не более 5 000 евро",
+    p: { number: "code" },
+  },
+  "origin.declarationOver": {
+    en: "{number} is a declaration of origin, on a consignment worth about EUR {eur}: above EUR 5,000 the preference needs a certificate on form A",
+    ar: "{number} إقرار منشأ لشحنة قيمتها نحو {eur} يورو: فوق 5,000 يورو تحتاج الأفضلية شهادة على النموذج (أ)",
+    ru: "{number} — декларация о происхождении товара на партию стоимостью около {eur} евро: свыше 5 000 евро для преференции нужен сертификат формы «А»",
+    p: { number: "code", eur: "n" },
+  },
+  "origin.generalCertificate": {
+    en: "{number} is a general certificate: the tariff preference needs one on form A",
+    ar: "{number} شهادة منشأ عامة: تحتاج الأفضلية التعريفية شهادة على النموذج (أ)",
+    ru: "{number} — общий сертификат о происхождении: для тарифной преференции нужен сертификат формы «А»",
+    p: { number: "code" },
+  },
+  "origin.validNeed": {
+    en: "Within 12 months of its issue on the day the goods are declared",
+    ar: "خلال 12 شهراً من إصدارها في يوم التصريح عن البضائع",
+    ru: "Не более 12 месяцев с даты выдачи на день декларирования товаров",
+  },
+  "origin.expired": {
+    en: "Issued on {date}: its 12 months ran out on {until}",
+    ar: "صادرة في {date}: انتهت مدتها البالغة 12 شهراً في {until}",
+    ru: "Выдан {date}: срок применения 12 месяцев истек {until}",
+    p: { date: "date", until: "date" },
+  },
+  "origin.validUntil": {
+    en: "Applies until {date}", ar: "سارية حتى {date}", ru: "Действует до {date}", p: { date: "date" },
+  },
+  "origin.directNeed": {
+    en: "Shipped straight from {at}, or through another country under its customs control, as the transport documents show",
+    ar: "مشحونة مباشرة من {at}، أو عبر بلد آخر تحت رقابته الجمركية كما تبيّن مستندات النقل",
+    ru: "Прямая поставка из страны происхождения ({at}) или транзит через третьи страны под таможенным контролем, что подтверждают транспортные документы",
+    p: { at: "text" },
+  },
+  "origin.shippedFrom": {
+    en: "Shipped from {at}: its transport documents must show the goods stayed under customs control there",
+    ar: "مشحونة من {at}: يجب أن تبيّن مستندات النقل أن البضائع بقيت تحت الرقابة الجمركية هناك",
+    ru: "Отгружено из страны «{at}»: транспортные документы должны подтвердить, что товары оставались там под таможенным контролем",
+    p: { at: "text" },
   },
   "doc.versionReplaces": {
     en: "v{n}, replaces v{was}", ar: "الإصدار {n}، يحل محل الإصدار {was}", ru: "v{n}, заменяет v{was}", p: { n: "code", was: "code" },
@@ -249,10 +305,27 @@ export const MESSAGES = {
     ar: "{files, plural, zero {لا ملفات مرسلة} one {ملف مرسل واحد} two {ملفان مرسلان} few {# ملفات مرسلة} many {# ملفاً مرسلاً} other {# ملف مرسل}} · {caught, plural, zero {لا مشكلات اكتُشفت} one {مشكلة واحدة اكتُشفت} two {مشكلتان اكتُشفتا} few {# مشكلات اكتُشفت} many {# مشكلة اكتُشفت} other {# مشكلة اكتُشفت}}{stake} · {post} · أُعدّ {at}", ru: "{files, plural, one {# досье направлено} few {# досье направлено} many {# досье направлено} other {# досье направлено}} · {caught, plural, one {# проблема выявлена} few {# проблемы выявлены} many {# проблем выявлено} other {# проблемы выявлены}}{stake} · {post} · составлено {at}",
     p: { files: "n", caught: "n", stake: "text", post: "text", at: "date" },
   },
-  "filing.gccNone": {
-    en: "None, as the goods are of GCC origin{n, plural, =0 {} one { under certificate {nums}} other { under certificates {nums}}}",
-    ar: "لا رسوم، فالبضاعة من منشأ خليجي{n, plural, =0 {} zero {} one { بموجب الشهادة {nums}} two { بموجب الشهادتين {nums}} few { بموجب الشهادات {nums}} many { بموجب الشهادات {nums}} other { بموجب الشهادات {nums}}}",
-    p: { n: "n", nums: "list" }, note: "Two suppliers' certificates read together carry both numbers: \"under certificates A and B\" (audit of 15 November).",
+  "filing.prefWith": {
+    en: "{duty}, under the tariff preference", ar: "{duty}، بالأفضلية التعريفية", ru: "{duty} с учетом тарифной преференции", p: { duty: "code" },
+  },
+  "filing.prefUnmet": {
+    en: "About {without}: the tariff preference isn't borne out", ar: "نحو {without}: لم تثبت الأفضلية التعريفية", ru: "Около {without}: условия тарифной преференции не подтверждены",
+    p: { without: "code" },
+  },
+  "filing.prefPending": {
+    en: "{with} once the document of origin backs the tariff preference. About {without} otherwise",
+    ar: "{with} بعد أن تثبت وثيقة المنشأ الأفضلية التعريفية، ونحو {without} دونها",
+    ru: "{with}, когда документ о происхождении подтвердит тарифную преференцию. Иначе около {without}",
+    p: { with: "text", without: "code" },
+  },
+  "libraryPage.prefPart": {
+    en: "{word} (the list names this line only in part)", ar: "{word} (تذكر القائمة هذا البند جزئياً)", ru: "{word} (перечень называет позицию частично, «из»)", p: { word: "text" },
+  },
+  "filing.prefNone": {
+    en: "None, under the tariff preference{n, plural, =0 {} one { on document of origin {nums}} other { on documents of origin {nums}}}",
+    ar: "لا رسوم، بالأفضلية التعريفية{n, plural, =0 {} zero {} one { بموجب وثيقة المنشأ {nums}} two { بموجب وثيقتي المنشأ {nums}} few { بموجب وثائق المنشأ {nums}} many { بموجب وثائق المنشأ {nums}} other { بموجب وثائق المنشأ {nums}}}",
+    ru: "Нет, с учетом тарифной преференции{n, plural, =0 {} one { по документу о происхождении {nums}} few { по документам о происхождении {nums}} many { по документам о происхождении {nums}} other { по документам о происхождении {nums}}}",
+    p: { n: "n", nums: "list" }, note: "Two suppliers' documents read together carry both numbers (audit of 15 November).",
   },
 
   "word.batch": {
@@ -2307,14 +2380,10 @@ export const MESSAGES = {
   "engine.creditCheck.3": { en: "invoice within {cur} {total}", ar: "الفاتورة ضمن {cur} {total}", ru: "инвойс в пределах {cur} {total}", p: { cur: "code", total: "code" } },
   "engine.creditCheck.4": { en: "the invoice states credit {creditRef}, not {number}", ar: "تذكر الفاتورة الاعتماد {creditRef} وليس {number}", ru: "в инвойсе указан аккредитив {creditRef}, а не {number}", p: { creditRef: "code", number: "code" } },
   "engine.creditCheck.5": { en: "states credit {number}", ar: "تذكر الاعتماد {number}", ru: "указан аккредитив {number}", p: { number: "code" } },
-  "engine.originClaim.1": { en: "{producer}: registered to make goods", ar: "{producer}: مسجّلة للتصنيع", ru: "{producer}: зарегистрирован как производитель", p: { producer: "text" }, moved: true },
-  "engine.originClaim.2": { en: "{producer} is registered to trade goods", ar: "{producer} مسجّلة للتجارة", ru: "{producer} зарегистрирован как торговая компания", p: { producer: "text" }, moved: true },
-  "engine.originClaim.3": { en: "{exp} sells them from the {freeZone}: they must ship straight from {producer} plant", ar: "تبيعها {exp} من {freeZone}: يجب شحنها مباشرة من مصنع {producer}", ru: "{exp} продает их из {freeZone}: они должны отгружаться напрямую с завода {producer}", p: { exp: "text", freeZone: "text", producer: "text" }, moved: true },
   "engine.originWaitWords.1": { en: "Waiting for the invoice and the {c}", ar: "بانتظار الفاتورة و{c}", ru: "Ожидаются инвойс и {c}", p: { c: "text" } },
   "engine.originWaitWords.2": { en: "Waiting for the {c}", ar: "بانتظار {c}", ru: "Ожидается {c}", p: { c: "text" } },
   "engine.originCheck.1": { en: "{what} ({cite})", ar: "{what} ({cite})", ru: "{what} ({cite})", p: { what: "text", cite: "text" }, moved: true },
   "engine.originCheck.2": { en: "{where} on the file and the invoice", ar: "{where} في الملف والفاتورة", ru: "{where} в досье и в инвойсе", p: { where: "text" }, moved: true },
-  "engine.originCheck.3": { en: ", produced by {producer} and duty-free", ar: "، من إنتاج {producer} ومعفاة من الرسوم", ru: ", производитель {producer}, без пошлины", p: { producer: "text" }, moved: true },
   "engine.originCheck.4": { en: "{where} on the file, the invoice and the {form} ({body}){free}{via}", ar: "{where} في الملف والفاتورة و{form} ({body}){free}{via}", ru: "{where} в досье, в инвойсе и в документе «{form}» ({body}){free}{via}", p: { where: "text", form: "text", body: "text", free: "text", via: "text" }, moved: true },
   "engine.exportCheck.1": { en: "{desc}: {exportQty} {unit} on the {doc}, {invoiceQty} on the invoice", ar: "{desc}: {exportQty} {unit} في {doc} و{invoiceQty} في الفاتورة", ru: "{desc}: {exportQty} {unit} в документе «{doc}», {invoiceQty} в инвойсе", p: { desc: "text", exportQty: "code", unit: "code", invoiceQty: "code", doc: "docType" }, moved: true },
   "engine.exportCheck.2": { en: ", declared at {currency} {export}", ar: "، بقيمة {currency} {export}", ru: ", заявлено на {currency} {export}", p: { currency: "code", export: "code" }, moved: true },
@@ -2483,8 +2552,6 @@ export const MESSAGES = {
   "goods.dealMeansWords.13": { en: "Made in {country}", ar: "صُنع في {country}", ru: "Сделано в {country}", p: { country: "text" }, moved: true },
   "goods.dealMeansWords.14": { en: "{rule} terms", ar: "شرط التسليم {rule}", ru: "Условия {rule}", p: { rule: "code" }, moved: true },
   "goods.dealMeansWords.15": { en: "From the {zone}.", ar: "من {zone}.", ru: "Из {zone}.", p: { zone: "text" }, moved: true },
-  "goods.dealMeansWords.16": { en: "Imported into {country}, the duty paid there.", ar: "مستوردة إلى {country} وسُدّدت رسومها هناك.", ru: "Ввезено в {country}, пошлина там уплачена.", p: { country: "text" }, moved: true },
-  "goods.dealMeansWords.17": { en: "Held in a free zone in {country}, not imported there.", ar: "محفوظة في منطقة حرة في {country} دون استيرادها.", ru: "Хранится в свободной зоне в {country}, не ввезено туда.", p: { country: "text" }, moved: true },
   "goods.dealMeansWords.19": { en: "How do you pay {sup}?", ar: "كيف تدفعون إلى {sup}؟", ru: "Как вы платите {sup}?", p: { sup: "text" }, moved: true },
   "goods.dealMeansWords.20": { en: "Under {doc} {ref}", ar: "بموجب {doc} {ref}", ru: "По документу «{doc}» {ref}", p: { ref: "code", doc: "docType" } },
   "goods.dealMeansWords.21": { en: "Already issued, first drawn on {file}: it allows partial shipments.", ar: "صادر بالفعل، وسُحب أولاً على {file}: ويجيز الشحن الجزئي.", ru: "Уже выпущен, впервые использован в {file}: допускает частичные отгрузки.", p: { file: "code" }, moved: true },
@@ -2842,9 +2909,6 @@ export const MESSAGES = {
   "engine.credit.shipped": { en: "shipped {shipped}, by {latest}", ar: "شُحنت {shipped}، قبل {latest}", ru: "отгружено {shipped}, не позднее {latest}", p: { shipped: "date", latest: "date" } },
   "engine.origin.issuedNeed": { en: "Issued in {at}, the State the goods are of", ar: "صادرة في {at}، الدولة التي منها البضاعة", ru: "Выдан в {at}, государстве происхождения товаров", p: { at: "text" } },
   "engine.origin.issuedIn": { en: "Issued in {at}", ar: "صادرة في {at}", ru: "Выдан в {at}", p: { at: "text" } },
-  "engine.origin.producerNeed": { en: "Names its producer in {at}", ar: "تذكر منتِجها في {at}", ru: "Указывает производителя в {at}", p: { at: "text" } },
-  "engine.origin.producerAbroad": { en: "{producer} is a company in {at}", ar: "{producer} شركة في {at}", ru: "{producer} — компания в {at}", p: { producer: "text", at: "text" } },
-  "engine.origin.freeZone": { en: "{who} is in the {zone}", ar: "{who} في {zone}", ru: "{who} находится в {zone}", p: { who: "text", zone: "text" } },
   // (things said one after another: the list joins them, "; " or ". ", in the reader's language)
   "engine.added.label": { en: "Documents added beyond the checklist agree", ar: "المستندات المضافة خارج القائمة متطابقة", ru: "Документы сверх перечня согласуются" },
   "engine.added.pass": { en: "They agree with the file's own documents.", ar: "تتطابق مع مستندات الملف.", ru: "Они согласуются с собственными документами досье." },

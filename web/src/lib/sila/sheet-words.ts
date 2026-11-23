@@ -66,8 +66,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
   const GETS: Partial<Record<string, { you: Bi; they: Bi }>> = {
     INV: v("issue and sign it", "أصدروها ووقّعوها", "issues and signs it", "يصدرها ويوقّعها"),
     PL: v("issue and stamp it", "أصدروها واختموها", "issues and stamps it", "يصدرها ويختمها"),
-    COO: group === "gcc" ? v("get the GCC certificate from the chamber", "احصلوا على الشهادة الخليجية من الغرفة", "gets the GCC certificate from the chamber", "يحصل على الشهادة الخليجية من الغرفة")
-      : group === "arab" ? v("get the Arab certificate from the chamber", "احصلوا على الشهادة العربية من الغرفة", "gets the Arab certificate from the chamber", "يحصل على الشهادة العربية من الغرفة")
+    COO: group !== "other" && it.rule === "O-COO-A" ? v("get the certificate on form A from the country's authorised body", "احصلوا على الشهادة على النموذج A من الجهة المخولة في البلد", "gets the certificate on form A from the country's authorised body", "يحصل على الشهادة على النموذج A من الجهة المخولة في البلد")
         // (PAAF's veterinary quarantine asks it attested by Kuwait's embassy, for animals and their products)
         : it.rule === "G-COO-VET" ? v("get it from the chamber, attested by Kuwait's embassy", "احصلوا عليها من الغرفة معتمدة من سفارة الكويت", "gets it from the chamber, attested by Kuwait's embassy", "يحصل عليها من الغرفة معتمدة من سفارة الكويت")
           : v("get it from the chamber", "احصلوا عليها من الغرفة", "gets it from the chamber", "يحصل عليها من الغرفة"),

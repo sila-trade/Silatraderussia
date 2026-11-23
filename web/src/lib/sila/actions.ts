@@ -379,7 +379,7 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
   // (where its goods are made: its own country, unless that is a GCC or Arab one, whose origin is a duty-free claim the
   // importer states; checked before anything changes on the file)
   const home = (typeof from === "string" ? st.orgs[from]?.country : from?.country) || s.origin.country;
-  need(!codes?.length || !!origin || originGroup(home) === "other", "origin_needed", "Say where its goods are made: a GCC or Arab origin is a duty-free claim", "اذكروا أين تُصنع بضاعته: فالمنشأ الخليجي أو العربي مطالبة بالإعفاء من الرسوم");
+  need(!codes?.length || !!origin || originGroup(home) === "other", "origin_needed", "Say where its goods are made: an origin in a country using the EAEU's tariff preferences is a claim to them", "اذكروا أين تُصنع بضاعته: فالمنشأ في دولة مستفيدة من الأفضليات التعريفية للاتحاد مطالبة بها");
   const barredOther = origin ? barredOrigin(origin) : undefined;
   need(!barredOther, "prohibited", `${barredOther?.what.en} (${barredOther ? citeText(barredOther.cite).en : ""})`, `${barredOther?.what.ar} (${barredOther ? citeText(barredOther.cite).ar : ""})`);
   need(!other || (sup && sup !== s.exporter && !partiesOf({ ...s, suppliers: [] }).includes(sup)), "not_a_supplier", "Pick the supplier from your list, or invite it by its e-mail", "اختاروا المورد من قائمتكم، أو ادعوه ببريده الإلكتروني");
@@ -1033,7 +1033,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // the importer states, as for the first supplier)
   const madeIn = (o: { exporter: string; origin?: string }) => o.origin || st.orgs[o.exporter]?.country || d.country;
   need(others.every((o) => !!o.origin || originGroup(st.orgs[o.exporter]?.country ?? "") === "other"), "origin_needed",
-    "Say where each other supplier's goods are made: a GCC or Arab origin is a duty-free claim", "اذكروا أين تُصنع بضاعة كل مورد آخر: فالمنشأ الخليجي أو العربي مطالبة بالإعفاء من الرسوم");
+    "Say where each other supplier's goods are made: an origin in a country using the EAEU's tariff preferences is a claim to them", "اذكروا أين تُصنع بضاعة كل مورد آخر: فالمنشأ في دولة مستفيدة من الأفضليات التعريفية للاتحاد مطالبة بها");
   const barredOther = others.map((o) => barredOrigin(madeIn(o))).find(Boolean);
   need(!barredOther, "prohibited", `${barredOther?.what.en} (${barredOther ? citeText(barredOther.cite).en : ""})`, `${barredOther?.what.ar} (${barredOther ? citeText(barredOther.cite).ar : ""})`);
   const kw = tariffLines(d.lines ?? [...(d.codes ?? []), ...others.flatMap((o) => o.codes)].map((hs) => ({ hs })));

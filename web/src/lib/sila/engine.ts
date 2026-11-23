@@ -5,8 +5,8 @@ const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
 import type { Bi } from "../i18n";
 import { HOME } from "./home";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
-import { ORIGINALS_BILLS, dueWords, agentName, agentRole, docRef, hasAgent, eblBill, HOUSE_BILLS, approvedBody, APPROVED_BODIES, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GCC, GMARK_LIST2, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agencyName, agencyRef, barredBy, dutyLine, hasRate, type KwLine, lineName, lineOf, nameFileGoods, tariffLines, tariffReady, toKwd, isTariffCode } from "./tariff";
+import { ORIGINALS_BILLS, docAs, dueWords, agentName, agentRole, docRef, hasAgent, eblBill, HOUSE_BILLS, approvedBody, APPROVED_BODIES, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GMARK_LIST2, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { agencyName, agencyRef, barredBy, dotted, dutyLine, hasRate, type KwLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toKwd, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
 import { listBi, lowerFirst, noStop, listIn, unitIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
 import { dayStart, fmtAmount, fmtDate, fmtPrice, kwDay, kwDays, minorUnits } from "../format";
@@ -129,11 +129,7 @@ export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "cate
   if (r.when.collections && !(s.payment === "cad" && r.when.collections.includes(s.collection ?? "dp"))) return false;
   if (r.when.incoterms && !r.when.incoterms.some((t) => (s.incoterm ?? "").toUpperCase().startsWith(t))) return false;
   if (r.when.modes && !r.when.modes.includes(s.mode)) return false;
-  if (r.when.origin === "gcc" && !GCC.includes(s.origin.country)) return false;
-  if (r.when.origin === "non_gcc" && GCC.includes(s.origin.country)) return false;
-  // (goods from a free zone there never entered the GCC: they are imports from outside, charged in Kuwait)
-  if (r.when.from === "gcc" && (!(s.origin.from && s.origin.from !== s.origin.country && GCC.includes(s.origin.from)) || s.origin.freeZone)) return false;
-  if ((r.when.origin === "arab" || r.when.origin === "other") && originGroup(s.origin.country) !== r.when.origin) return false;
+  if (r.when.origin && originGroup(s.origin.country) !== r.when.origin) return false;
   if (!aboutGoods(r)) return true;
   if (kw) return tariffMatch(r, kw, s).hit;
   // until the codes are known, the type of goods stands in for the lines; what the trigger reads of the file still counts
@@ -1853,12 +1849,13 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         // count that differs every part's)
         const parts = PARTED.includes(d.type) ? partDocs(st, s, d.type) : [d];
         const from = (i: number) => { let n = i; for (const p of parts) { const k = p.lines?.length ?? 0; if (n < k) return p.id; n -= k; } return d.id; };
-        // a GCC or Arab certificate covers only the lines of its own origin: matched by goods, the others aren't its
-        // (the origin check says which goods no certificate covers)
-        const own = d.id === coo?.id && (d.form === "gcc" || d.form === "arab") ? cooLines(d, s.lines) : undefined;
-        const mine = own ? s.lines.filter((l, i) => own[i] || originGroup(l.origin) === d.form).length : s.lines.length;
+        // a document of origin for the tariff preference covers only the goods of the country it was issued in: matched
+        // by goods, the others aren't its (the origin check says which goods no document of origin covers)
+        const own = d.id === coo?.id && (d.form === "a" || d.form === "declaration") ? cooLines(d, s.lines) : undefined;
+        const ofCountry = d.issuedIn || s.origin.country;
+        const mine = own ? s.lines.filter((l, i) => own[i] || l.origin === ofCountry).length : s.lines.length;
         if (own && own.filter(Boolean).length < d.lines!.length) diffs.push({ doc: d.id, text: b(`${on.en.charAt(0).toUpperCase()}${on.en.slice(1)} lists goods the file doesn't declare`, `في ${on.ar} بضائع لا يصرّح بها الملف`, `${upperFirst(ruOf(on))} указывает товары, не заявленные в досье`) });
-        else if (d.lines!.length !== mine) diffs.push({ doc: d.id, also: parts.map((p) => p.id), text: b(`The file declares ${countOf("tariffLine", mine).en}${own ? ` of ${d.form === "gcc" ? "GCC" : "Arab"} origin` : ""}; ${on.en} has ${d.lines!.length}`, `بنود الملف${own ? (d.form === "gcc" ? " من منشأ خليجي" : " من منشأ عربي") : ""} ${mine}، وبنود ${on.ar} ${d.lines!.length}`, `В досье заявлено ${ruOf(countOf("tariffLine", mine))}${own ? (d.form === "gcc" ? " происхождения из ССАГПЗ" : " арабского происхождения") : ""}; в документе «${ruOf(on)}» — ${d.lines!.length}`) });
+        else if (d.lines!.length !== mine) diffs.push({ doc: d.id, also: parts.map((p) => p.id), text: b(`The file declares ${countOf("tariffLine", mine).en}${own ? ` of ${landIn(ofCountry).en}` : ""}; ${on.en} has ${d.lines!.length}`, `بنود الملف${own ? ` من منشأ ${land(ofCountry).ar}` : ""} ${mine}، وبنود ${on.ar} ${d.lines!.length}`, `В досье заявлено ${ruOf(countOf("tariffLine", mine))}${own ? ` (страна происхождения — ${ruOf(land(ofCountry))})` : ""}; в документе «${ruOf(on)}» — ${d.lines!.length}`) });
         s.lines.forEach((l, i) => {
           const x = own ? own[i] : d.lines![i];
           if (!x) return;
@@ -2260,7 +2257,7 @@ export const land = (cc: string): Bi => COUNTRY[cc] ?? b(cc, cc);
 /** Where the goods leave from: the place, or the country they leave until the place is known. */
 export const leavesFrom = (s: Shipment): Bi => s.origin.place ?? land(s.origin.from ?? s.origin.country);
 /** A country inside a sentence: "the United Arab Emirates", "Spain". */
-export const landIn = (cc: string): Bi => (["AE", "GB", "US"].includes(cc) ? b(`the ${land(cc).en}`, land(cc).ar) : land(cc));
+export const landIn = (cc: string): Bi => (["AE", "GB", "US"].includes(cc) ? b(`the ${land(cc).en}`, land(cc).ar, land(cc).ru) : land(cc));
 /** The origins the law bars outright: the requirements that prohibit goods of named countries (the boycott law). */
 const BARRED_ORIGINS = REQUIREMENTS.filter((r) => r.kind === "prohibition" && "country" in r.when).map((r) => ({ r, countries: (r.when as { country: string[] }).country }));
 /** The law barring goods of this origin outright (the boycott law), if it does. */
@@ -2269,23 +2266,9 @@ export const barredOrigin = (cc?: string) => (cc ? BARRED_ORIGINS.find((x) => x.
 export const joinBi = (xs: Bi[]): Bi => listBi(xs);
 
 /**
- * One thing a duty-free origin needs, and where the file stands on it: `ok` shown, `missing` not on the file, `open` not
- * shown either way (worth a check), `fails` the file shows it isn't so. Each with the provision it rests on.
- */
-export type OriginProof = { key: string; need: Bi; state: "ok" | "missing" | "open" | "fails"; detail?: Bi; cite: Cite[] };
-
-/**
- * A duty-free origin, as the rule reads: goods of a GCC state enter free as national products (GCC Unified Economic
- * Agreement, Art. 1–3: produced in the State, a certificate of origin authenticated by its competent government agency;
- * Common Customs Law, Art. 25: origin proved by the rules of the agreements in force), and goods of an Arab state under
- * GAFTA's rules of origin with its own certificate. Each requirement is a proof the file shows, lacks, or contradicts;
- * goods that come out of a free zone count as foreign goods (Common Customs Law, Art. 85 and 88). The duty at stake is
- * what each line would carry at the tariff's rate if the claim failed. Customs decides the claim on the declaration.
- */
-/**
  * Why a foreign supplier must verify its company, when something requires it: it ships under an electronic bill of
- * lading (title passes only between verified companies). Nothing else does: a duty-free origin rests on the certificate
- * of origin, which its issuing chamber vouches for and customs checks with it; under a letter of credit the banks deal
+ * lading (title passes only between verified companies). Nothing else does: a tariff preference rests on the document
+ * of origin, which its issuing body vouches for and customs checks with it; under a letter of credit the banks deal
  * in documents and know their own customers. Sila then asks nothing of it, and screens its name each day.
  */
 export function kybNeed(st: Pick<State, "shipments" | "docs" | "orgs">, org: string): "ebl" | undefined {
@@ -2302,79 +2285,85 @@ export function verifyAsk(st: Pick<State, "shipments" | "docs" | "orgs">, o: Org
   return kybNeed(st, o.id) || o.kyb.given || o.kyb.refused ? "needed" : "offered";
 }
 
+/**
+ * One thing the tariff preference needs, and where the file stands on it: `ok` shown, `missing` not on the file, `open`
+ * not shown either way (worth a check), `fails` the file shows it isn't so. Each with the provision it rests on.
+ */
+export type OriginProof = { key: string; need: Bi; state: "ok" | "missing" | "open" | "fails"; detail?: Bi; cite: Cite[] };
+
+/**
+ * The EAEU's tariff preference, as the rule reads (Договор о ЕАЭС ст. 36; Правила определения происхождения товаров из
+ * развивающихся и наименее развитых стран, Решение Совета ЕЭК № 60): goods of a developing country using the Union's
+ * system pay 75% of the ЕТТ's rate, of a least developed one none, where the Commission's list covers them (п. 65 1)),
+ * their origin is proved by a certificate on form A issued by the country's authorised body, or for a consignment of no
+ * more than EUR 5,000 by the exporter's declaration of origin (пп. 24, 27, 32), within 12 months of its issue (пп. 29,
+ * 35), and they come straight from that country (пп. 65 3), 67, 69). Each condition is a proof the file shows, lacks, or
+ * contradicts. The duty at stake is what the preference takes off each line. Customs decides the claim on the declaration.
+ */
 export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   // (of an invoice shipped in parts, the part this file carries)
   const inv = docOf(st, s, "INV"), coo = docOf(st, s, "COO"), shippedLines = inv?.lines ? shippedInvoice(st, s)?.lines ?? [] : undefined;
-  const free = (shippedLines ?? linesOf(s)).filter((l) => originGroup(l.origin) !== "other");
-  if (!free.length) return undefined;
-  // the claim the certificate makes (a GCC certificate for GCC goods), else the shipment's own origin's: goods of the
-  // other group in a mixed consignment need their own certificate
-  const asked = coo?.form === "gcc" || coo?.form === "arab" ? coo.form : originGroup(s.origin.country);
-  const mine = free.filter((l) => originGroup(l.origin) === asked);
-  const lines = mine.length ? mine : free.filter((l) => originGroup(l.origin) === originGroup(free[0].origin));
-  const country = lines[0].origin, group = originGroup(country) as "gcc" | "arab";
+  // the goods the preference can reach: of a user country, on a line the list covers for its group
+  const listedFor = (l: Line) => { const g = originGroup(l.origin); return g === "other" ? undefined : lineOf(l.hs)?.pref?.[g]; };
+  const claimed = (shippedLines ?? linesOf(s)).filter((l) => !!listedFor(l));
+  if (!claimed.length) return undefined;
+  // one country's goods, the file's own origin first: a document of origin is issued in the country the goods are of
+  // (п. 27), so goods of another country in a mixed consignment need their own
+  const country = (claimed.find((l) => l.origin === s.origin.country) ?? claimed[0]).origin, group = originGroup(country) as PrefGroup;
+  const lines = claimed.filter((l) => l.origin === country);
   const cur = { currency: inv?.lines ? invoiceCurrency(st, s) : s.currency };
-  // each line's duty if the claim failed: its value at the rate the file would pay (none under its exemption or on duty
-  // paid at the first point of entry), the duty
+  // each line's stake: what the preference takes off its duty (the whole of it on a least developed country's goods)
   const rateOf = stakeRate(st, s);
-  const goods = lines.map((l) => { const rate = rateOf({ ...l, origin: "" }), c = l.currency ?? cur.currency; return { l, rate, kwd: Math.round(toKwd(l.value, c) * rate * 10) / 1000, value: Math.round(toKwd(l.value, c) * 1000) / 1000 }; });
+  const goods = lines.map((l) => { const rate = Math.round((rateOf({ ...l, origin: "" }) - rateOf(l)) * 100) / 100, c = l.currency ?? cur.currency;
+    return { l, rate, kwd: Math.round(toKwd(l.value, c) * rate * 10) / 1000, value: Math.round(toKwd(l.value, c) * 1000) / 1000 }; });
   const stake = Math.round(goods.reduce((a, g) => a + g.kwd, 0));
   const producer = coo?.producer ? st.orgs[coo.producer] : undefined;
-  const exp = st.orgs[s.exporter];
-  const zone = producer?.freeZone ?? (exp?.id === producer?.id || !producer ? exp?.freeZone : undefined);
-  const uea = (...a: string[]) => cite("gcc-uea-1981", ...a), ccl = (...a: string[]) => cite("gcc-ccl", ...a), roo = cite("gafta-roo");
-  const rule: Cite[] = group === "gcc" ? [...uea("1", "2", "3"), ...ccl("25")] : [...roo, ...ccl("25")];
+  const pref = (...a: string[]) => cite("eec-60-2018", ...a);
+  const rule: Cite[] = [...cite("eaeu-treaty", "36"), ...pref("A1-65")];
   const at = landIn(country);
   const proofs: OriginProof[] = [];
-  // the certificate, in the agreement's form
-  proofs.push({ key: "form", cite: group === "gcc" ? [...uea("3.2"), ...ccl("25")] : [...roo, ...ccl("25")],
-    need: group === "gcc" ? b("A GCC certificate of origin, authenticated by the producing State's competent government agency", "شهادة منشأ خليجية مصدقة من الجهة الحكومية المختصة في الدولة المنتجة", "Сертификат о происхождении ССАГПЗ, удостоверенный компетентным государственным органом страны-производителя")
-      : b("An Arab certificate of origin under GAFTA's rules of origin", "شهادة منشأ عربية وفق قواعد المنشأ لمنطقة التجارة الحرة العربية الكبرى", "Арабский сертификат о происхождении по правилам происхождения GAFTA"),
+  // the goods are on the Commission's list: wholly, or under a heading it names in part ("из"), where their
+  // description decides
+  const part = lines.filter((l) => listedFor(l) === "part");
+  proofs.push({ key: "listed", cite: pref("A1-65"),
+    need: renderBi(msg("origin.listedNeed", { group: { key: group } })),
+    ...(part.length ? { state: "open" as const, detail: renderBi(msg("origin.listedInPart", { items: { list: part.slice(0, 2).map((l) => ({ code: dotted(l.hs) })) }, more: { n: Math.max(0, part.length - 2) } })) }
+      : { state: "ok" as const }) });
+  // the document of origin: a certificate on form A, or for a consignment of no more than EUR 5,000 the exporter's
+  // declaration of origin (the invoice's value stands in for the customs value until the declaration states it)
+  const eur = inv ? toKwd(inv.total ?? (inv.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0), cur.currency) / toKwd(1, "EUR") : NaN;
+  proofs.push({ key: "form", cite: pref("A1-24", "A1-32"),
+    need: renderBi(msg("origin.formNeed")),
     ...(!coo ? { state: "missing" as const }
-      : coo.form !== group ? { state: "fails" as const, detail: b(`${coo.number} is ${coo.form === "gcc" ? "a GCC certificate" : coo.form === "arab" ? "an Arab certificate" : "a general certificate of origin"}`, `${coo.number} ${coo.form === "gcc" ? "شهادة خليجية" : coo.form === "arab" ? "شهادة عربية" : "شهادة منشأ عامة"}`, `${coo.number} — ${coo.form === "gcc" ? "сертификат ССАГПЗ" : coo.form === "arab" ? "арабский сертификат" : "общий сертификат о происхождении"}`) }
-        // a GCC certificate a chamber of commerce issued: the agreement asks the State's government agency (UEA Art. 3.2;
-        // the sheet says so, guide.ts cooIssuer, D458), so it stays to be shown; customs decides whether it takes it
-        // (manual run 6, M85)
-        : group === "gcc" && coo.issuingBody && CHAMBER_NAME.test(`${coo.issuingBody.en} ${coo.issuingBody.ar}`) ? { state: "open" as const,
-          detail: renderBi(msg("origin.chamberIssued", { number: { code: coo.number ?? "" }, issuer: { text: coo.issuingBody } })) }
-        : { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ar: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }) });
-  // issued in the State the goods are of
-  if (coo) proofs.push({ key: "issued", cite: group === "gcc" ? uea("3.2") : roo,
+      : coo.form === "a" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ar: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }
+      : coo.form === "declaration" ? (Number.isFinite(eur) && eur <= 5000 ? { state: "ok" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) }
+        : Number.isFinite(eur) ? { state: "fails" as const, detail: renderBi(msg("origin.declarationOver", { number: { code: `${coo.number}` }, eur: { n: Math.round(eur) } })) }
+        : { state: "open" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) })
+      : { state: "fails" as const, detail: renderBi(msg("origin.generalCertificate", { number: { code: `${coo.number}` } })) }) });
+  // issued in the country the goods are of (by its authorised body; a declaration, by its producer, seller or sender there)
+  if (coo) proofs.push({ key: "issued", cite: pref("A1-27", "A1-34"),
     need: renderBi(msg("engine.origin.issuedNeed", { at: { text: at } })),
-    ...(!coo.issuedIn ? { state: "open" as const, detail: b("The certificate's place of issue isn't on Sila", "مكان إصدار الشهادة غير مسجل في صلة", "Места выдачи сертификата нет в Sila") }
+    ...(!coo.issuedIn ? { state: "open" as const, detail: b("The document's place of issue isn't on Sila", "The document's place of issue isn't on Sila", "Места выдачи документа нет в Sila") }
       : coo.issuedIn !== country ? { state: "fails" as const, detail: renderBi(msg("engine.origin.issuedIn", { at: { text: landIn(coo.issuedIn) } })) }
         : { state: "ok" as const, detail: land(country) }) });
-  // produced there: the producer it names, a plant in that State
-  if (coo) proofs.push({ key: "producer", cite: group === "gcc" ? uea("3.1") : roo,
-    // (its producer: a plant for goods made there, a farm for produce grown there; manual run 3, Omani tomatoes read "a plant")
-    need: renderBi(msg("engine.origin.producerNeed", { at: { text: at } })),
-    // a producer that isn't a company on Sila rests on the certificate naming it: the issuing chamber vouches for it
-    ...(!producer && coo.producerName?.trim() ? { state: "ok" as const, detail: b(coo.producerName.trim(), coo.producerName.trim()) }
-      : !producer ? { state: "fails" as const, detail: b("The certificate names no producer", "لا تذكر الشهادة المنتِج", "В сертификате не указан производитель") }
-      : producer.country && producer.country !== country ? { state: "fails" as const, detail: renderBi(msg("engine.origin.producerAbroad", { producer: { text: producer.short }, at: { text: landIn(producer.country) } })) }
-        : { state: "ok" as const, detail: producer.short }) });
-  // that the producer makes goods: the chamber that issued the certificate vouches for it, and customs checks with the
-  // chamber; Sila adds only what it already knows of the producer's registration, and asks the producer for nothing
-  if (coo && producer && producer.activity && (!producer.country || producer.country === country)) proofs.push({ key: "maker", cite: group === "gcc" ? uea("3.1") : roo,
-    need: b("The producer is registered to manufacture, not only to trade", "المنتِج مسجّل للتصنيع، لا للتجارة فقط", "Производитель зарегистрирован как изготовитель, а не только как торговая компания"),
-    ...(producer.activity === "maker" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.1", { producer: { text: producer.short } })) }
-      : { state: "fails" as const, detail: fragment(msg("engine.originClaim.2", { producer: { text: producer.short } })) }) });
-  // not out of a free zone
-  if (coo) proofs.push({ key: "zone", cite: ccl("85", "88"),
-    need: b("Not out of a free zone (goods from one count as foreign goods)", "لم تخرج من منطقة حرة (تُعامل البضائع الخارجة منها معاملة الأجنبية)", "Не из свободной зоны (товары из нее считаются иностранными)"),
-    ...(zone ? { state: "fails" as const, detail: renderBi(msg("engine.origin.freeZone", { who: { text: (producer?.freeZone ? producer : exp)?.short ?? b("The seller", "البائع", "Продавец") }, zone: { text: zone } })) }
-      : exp?.freeZone && producer ? { state: "open" as const, detail: fragment(msg("engine.originClaim.3", { exp: { text: exp.short }, freeZone: { text: exp.freeZone }, producer: { text: producer.short, owns: true } })) }
-        : { state: "ok" as const }) });
+  // in time: within 12 months of its issue, on the day the goods are declared (the day they arrive, until then)
+  const by = kwDay(s.eta ?? clock()), expires = coo?.date ? `${Number(coo.date.slice(0, 4)) + 1}${coo.date.slice(4, 10)}` : undefined;
+  if (coo && coo.form !== "general") proofs.push({ key: "valid", cite: pref("A1-29", "A1-35"),
+    need: renderBi(msg("origin.validNeed")),
+    ...(!expires ? { state: "open" as const }
+      : expires < by ? { state: "fails" as const, detail: renderBi(msg("origin.expired", { date: { date: coo.date! }, until: { date: expires } })) }
+        : { state: "ok" as const, detail: renderBi(msg("origin.validUntil", { date: { date: expires } })) }) });
+  // straight from that country: through another country only under its customs control, as the transport documents show
+  const via = s.origin.from && s.origin.from !== country ? s.origin.from : undefined;
+  proofs.push({ key: "direct", cite: pref("A1-65", "A1-67", "A1-69"),
+    need: renderBi(msg("origin.directNeed", { at: { text: at } })),
+    ...(via ? { state: "open" as const, detail: renderBi(msg("origin.shippedFrom", { at: { text: landIn(via) } })) } : { state: "ok" as const }) });
   const bad = proofs.filter((p) => p.state === "fails"), unsure = proofs.filter((p) => p.state === "open" || (p.state === "missing" && p.key !== "form"));
   const said = (p: OriginProof): Bi => (p.detail ? fragment(msg("check.place.same", { doc: { text: p.need, noun: true }, here: { text: p.detail } })) : p.need);
   return { country, group, lines, goods, stake, producer, proofs, rule,
     problems: bad.map(said), cautions: unsure.map(said),
     state: !coo ? ("pending" as const) : bad.length ? ("fail" as const) : unsure.length ? ("warn" as const) : ("pass" as const) };
 }
-
-/** A chamber of commerce by its name ("Qassim Chamber of Commerce", "غرفة الشرقية"): never the government agency a GCC
- * certificate of origin comes from. */
-const CHAMBER_NAME = /\bchambers?\b|غرفة/i;
 
 /**
  * The claim in a line, from its parts: the goods and where they're of, the rule, what isn't shown and why (for a list of
@@ -2385,23 +2374,22 @@ export function originLine(c: NonNullable<ReturnType<typeof originClaim>>): Bi {
   // litres, vertical, tank, 2,000 litres" read as one; run D on Test, 10 November)
   const names = c.lines.slice(0, 2).map((l) => l.desc), more = c.lines.length - names.length;
   const what = fragment(msg("said.itemsMore", { items: { list: names.map((x) => ({ text: x, noun: true as const })), join: "semi" }, more: { code: more ? `${more}` : "" } }));
-  // (the goods of their country, then the agreement they come under: "Arab goods of Iraq under GAFTA", never "under GAFTA
-  // of Iraq"; in Arabic the noun after بوصفها in the accusative, "سلعاً"; manual run 12, M146)
-  const as = c.group === "gcc" ? b("GCC national products", "منتجات وطنية خليجية", "национальные товары ССАГПЗ") : b("Arab goods", "سلعاً عربية", "арабские товары");
-  const under = c.group === "gcc" ? b("", "") : b(" under GAFTA", " ضمن منطقة التجارة الحرة العربية الكبرى", " в рамках GAFTA");
+  // (what the preference gives, the country the goods are of, then the goods; the country named, never declined: "страна
+  // происхождения — Египет")
+  const gives = c.group === "least" ? b("duty-free", "إعفاء من الرسوم", "без пошлины") : b("75% of the rate", "75% من الفئة", "75% ставки");
   const open = c.proofs.filter((p) => p.state !== "ok");
-  const head = b(`Duty-free as ${as.en} of ${landIn(c.country).en}${under.en}: ${what.en}`, `إعفاء من الرسوم بوصفها ${as.ar} منشؤها ${land(c.country).ar}${under.ar}: ${what.ar}`, `Без пошлины как ${ruOf(as)} (страна: ${ruOf(landIn(c.country))})${ruOf(under)}: ${ruOf(what)}`);
+  const head = b(`Tariff preference, ${gives.en}, for goods of ${landIn(c.country).en}: ${what.en}`, `أفضلية تعريفية، ${gives.ar}، لبضائع منشؤها ${land(c.country).ar}: ${what.ar}`, `Тарифная преференция (${ruOf(gives)}), страна происхождения — ${ruOf(land(c.country))}: ${ruOf(what)}`);
   if (!open.length) return head;
   // (a claim not yet borne out is said as claimed, never as granted: "Duty-free as … Not met" read as both; manual run 3)
-  const claimed = b(`Claimed duty-free as ${as.en} of ${landIn(c.country).en}${under.en}: ${what.en}`, `يُطلب الإعفاء من الرسوم بوصفها ${as.ar} منشؤها ${land(c.country).ar}${under.ar}: ${what.ar}`, `Заявлено без пошлины как ${ruOf(as)} (страна: ${ruOf(landIn(c.country))})${ruOf(under)}: ${ruOf(what)}`);
+  const claimed = b(`Tariff preference, ${gives.en}, claimed for goods of ${landIn(c.country).en}: ${what.en}`, `يُطلب تطبيق الأفضلية التعريفية، ${gives.ar}، لبضائع منشؤها ${land(c.country).ar}: ${what.ar}`, `Заявлена тарифная преференция (${ruOf(gives)}), страна происхождения — ${ruOf(land(c.country))}: ${ruOf(what)}`);
   const lead = open.some((p) => p.state === "fails") ? b("not met", "غير مستوفى", "не выполнено") : b("not shown", "غير مُثبت", "не подтверждено");
   // (a detail can open with a company's name: it keeps its capital)
   const parts = open.map((p) => fragment(msg("engine.originLine.1", { need: { text: p.need, noun: true }, detail: { text: p.detail ?? { en: "", ar: "", ru: "" } }, cite: { text: citeText(p.cite) }, detail2: { key: p.detail ? "yes" : "no" } })));
   return b(`${claimed.en}. ${lead.en.charAt(0).toUpperCase()}${lead.en.slice(1)}: ${parts.map((x) => x.en).join("; ")}`, `${claimed.ar}. ${lead.ar}: ${parts.map((x) => x.ar).join("؛ ")}`, `${ruOf(claimed)}. ${upperFirst(ruOf(lead))}: ${parts.map((x) => ruOf(x)).join("; ")}`);
 }
 
-/** What the origin check waits for: the invoice, the certificate of origin by the name the file asks it (the GCC's, the
- * Arab one), or both (the origin card on customs' page says the same, customs-card.ts). */
+/** What the origin check waits for: the invoice, the document of origin by the name the file asks it (the certificate on
+ * form A), or both (the origin card on customs' page says the same, customs-card.ts). */
 export function originWaitWords(s: Parameters<typeof docOn>[0], invoice: boolean, certificate: boolean): Bi {
   const c = docOn(s, "COO");
   return invoice && certificate ? renderBi(msg("engine.originWaitWords.1", { c: { text: c, noun: true } }))
@@ -2514,30 +2502,31 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
     return originOpened(s, inv) ?? { key: "origin", label, state: "pass", docs: [inv.id], detail: fragment(msg("engine.originCheck.2", { where: { text: where } })) };
   }
   const claim = originClaim(st, s);
-  // goods a GCC or Arab certificate leaves out, of another origin: no certificate on the file covers them
-  // (goods of other origins need none: their invoice states it, Customs Instruction 43/2024)
-  const left = coo.form === "gcc" || coo.form === "arab" ? file.filter((l, i) => !onCoo[i] && originGroup(l.origin) !== coo.form && originGroup(l.origin) !== "other") : [];
+  // goods of another country the preference could reach that the document of origin leaves out: no document on the file
+  // covers them (goods of other origins need none: their invoice states it)
+  const reach = (l: Line) => { const g = originGroup(l.origin); return g !== "other" && !!lineOf(l.hs)?.pref?.[g]; };
+  const left = coo.form === "a" || coo.form === "declaration" ? file.filter((l, i) => !onCoo[i] && l.origin !== (coo.issuedIn || s.origin.country) && reach(l)) : [];
   if (left.length) {
-    const form = coo.form === "gcc" ? b("GCC certificate", "الشهادة الخليجية", "Сертификат ССАГПЗ") : b("Arab certificate", "الشهادة العربية", "Арабский сертификат");
+    const form = docAs(s, coo);
     const each = left.slice(0, 2).map((l) => {
-      const arab = originGroup(l.origin) === "arab" && coo.form !== "arab";
-      const duty = Math.round(toKwd(l.value, l.currency ?? invoiceCurrency(st, s)) * stakeRate(st, s)({ ...l, origin: "" }) * 10) / 1000;
-      return b(`${l.desc.en}, of ${landIn(l.origin).en}, isn't on the ${form.en}: no certificate of origin on the file covers it${arab ? " (duty-free under GAFTA needs an Arab certificate of origin)" : ""}${duty ? `; about KWD ${fmt(Math.round(duty))} duty without one` : ""}`,
-        `${l.desc.ar}، منشؤها ${land(l.origin).ar}، ليست في ${form.ar}: لا تغطيها شهادة منشأ في الملف${arab ? " (الإعفاء ضمن منطقة التجارة الحرة العربية يحتاج شهادة منشأ عربية)" : ""}${duty ? `؛ نحو ${fmt(Math.round(duty))} د.ك رسوماً دونها` : ""}`, `${ruOf(l.desc)} (происхождение: ${ruOf(landIn(l.origin))}) не указан в документе «${ruOf(form)}»: ни один сертификат о происхождении в досье его не охватывает${arab ? " (для освобождения от пошлины по GAFTA нужен арабский сертификат о происхождении)" : ""}${duty ? `; без него пошлина около KWD ${fmt(Math.round(duty))}` : ""}`);
+      const rate = stakeRate(st, s), duty = Math.round(toKwd(l.value, l.currency ?? invoiceCurrency(st, s)) * (rate({ ...l, origin: "" }) - rate(l)) * 10) / 1000;
+      const sum = `${HOME.currency.code} ${fmt(Math.round(duty))}`;
+      return b(`${l.desc.en}, of ${landIn(l.origin).en}, isn't on the ${lowerFirst(form.en)}: no document of origin on the file covers it${duty ? `; about ${sum} more duty without one` : ""}`,
+        `${l.desc.ar}، منشؤها ${land(l.origin).ar}، ليست في ${form.ar}: لا تغطيها وثيقة منشأ في الملف${duty ? `؛ نحو ${sum} رسوماً إضافية دونها` : ""}`,
+        `${ruOf(l.desc)} (страна происхождения — ${ruOf(land(l.origin))}) не указан в документе «${ruOf(form)}»: ни один документ о происхождении в досье его не охватывает${duty ? `; без него пошлина больше примерно на ${sum}` : ""}`);
     });
     const more = left.length - each.length;
     return { key: "origin", label, state: "warn", docs: [coo.id],
       detail: fragment(msg("said.itemsMore", { items: { list: each.map((x) => ({ text: x })), join: "semi" }, more: { code: more ? `${more}` : "" } })) };
   }
-  const body = coo.issuingBody ?? b("chamber of commerce", "غرفة التجارة", "торговая палата");
-  // a duty-free claim the certificate doesn't back is customs' to decide: flagged with the duty at stake, the
-  // certificate never sent back for it
-  // what is in question then is the claim, not the certificate's agreement
-  if (claim?.state === "fail" || claim?.state === "warn") return { key: "origin", label: b("Duty-free origin claim", "الإعفاء من الرسوم بالمنشأ", "Освобождение от пошлины по происхождению"), state: "warn", docs: [coo.id], detail: originLine(claim) };
-  const form = claim ? (claim.group === "gcc" ? b("GCC certificate", "الشهادة الخليجية", "Сертификат ССАГПЗ") : b("Arab certificate", "الشهادة العربية", "Арабский сертификат")) : b("certificate", "الشهادة", "сертификат");
-  const via = s.origin.from && s.origin.from !== s.origin.country ? s.origin.freeZone ? b(`, shipped from a free zone in ${landIn(s.origin.from).en}`, `، شُحنت من منطقة حرة في ${land(s.origin.from).ar}`, `, отгружено из свободной зоны (страна: ${ruOf(landIn(s.origin.from))})`)
-    : b(`, shipped from ${landIn(s.origin.from).en}`, `، شُحنت من ${land(s.origin.from).ar}`, `, отгружено из страны «${ruOf(landIn(s.origin.from))}»`) : b("", "");
-  const free = claim?.producer ? renderBi(msg("engine.originCheck.3", { producer: { text: claim.producer.short } })) : b("", "");
+  const body = coo.issuingBody ?? b("the issuing body", "الجهة المصدرة", "орган, выдавший документ");
+  // a preference the document of origin doesn't back is customs' to decide: flagged with the duty at stake, the
+  // document never sent back for it; what is in question then is the claim, not the document's agreement
+  if (claim?.state === "fail" || claim?.state === "warn") return { key: "origin", label: b("Tariff preference", "الأفضلية التعريفية", "Тарифная преференция"), state: "warn", docs: [coo.id], detail: originLine(claim) };
+  // (the document by its form where it backs the preference, "the certificate" where it only states the origin)
+  const named = docAs(s, coo), form = claim ? { ...named, en: lowerFirst(named.en) } : b("certificate", "الشهادة", "сертификат");
+  const via = s.origin.from && s.origin.from !== s.origin.country ? b(`, shipped from ${landIn(s.origin.from).en}`, `، شُحنت من ${land(s.origin.from).ar}`, `, отгружено из страны «${ruOf(land(s.origin.from))}»`) : b("", "");
+  const free = claim ? b(", under the tariff preference", "، بالأفضلية التعريفية", ", с тарифной преференцией") : b("", "");
   const opened = originOpened(s, inv);
   if (opened) return { ...opened, label };
   return { key: "origin", label, state: "pass", docs: [inv.id, coo.id],
@@ -3032,13 +3021,11 @@ export function readDocument(
         produced: covered.map((l) => l.produced!).sort().pop(), covers: { packages, netKg: net, batches: covered.map((l) => l.batch!) }, ...opts.extra };
     }
     case "COO": {
-      // a GCC or Arab certificate, for goods of those origins, names the exporter as the producer
+      // goods of a country using the EAEU's tariff preferences: a certificate on form A from its authorised body
       const where = lines[0]?.origin ?? s.origin.country, group = originGroup(where);
-      // (a GCC certificate from the State's government agency, never a chamber: UEA Art. 3.2, guide.ts cooIssuer)
-      const issuer = group === "gcc" ? (where === "SA" ? b("Ministry of Industry and Mineral Resources", "وزارة الصناعة والثروة المعدنية", "Министерство промышленности и минеральных ресурсов") : b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности"))
-        : CHAMBER[where] ?? b("Chamber of commerce", "غرفة التجارة", "Торговая палата");
+      const issuer = CHAMBER[where] ?? b("Chamber of commerce", "غرفة التجارة", "Торговая палата");
       return { ...base, lines, legalised: !flaws.includes("legalisation"), issuingBody: issuer,
-        form: group === "other" ? "general" : group, issuedIn: where, ...(group !== "other" ? { producer: s.exporter } : {}), ...opts.extra };
+        form: group === "other" ? "general" : "a", issuedIn: where, ...(group !== "other" ? { producer: s.exporter } : {}), ...opts.extra };
     }
     case "EXPORTDECL": {
       // the exporting country's declaration: values usually free on board, so below an invoice that includes freight

@@ -25,7 +25,10 @@ type A = { org: string; person: string };
 const imp: A = { org: "gulf", person: "p-fatima" }, sup: A = { org: "tawfiq", person: "p-tawfiq" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const item = (id: string, t: string) => { const i = [...file(id).checklist].reverse().find((x) => x.type === t && !x.doc) ?? file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${asked(id)}`); return i; };
+// (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
+// certificate goes on the file once the importer asks for it)
+const askCoo = (id: string, t: string) => { if (t === "COO" && !file(id).checklist.some((x) => x.type === "COO")) COMMANDS.askDocument(st, imp, id, "COO", file(id).exporter); };
+const item = (id: string, t: string) => { askCoo(id, t); const i = [...file(id).checklist].reverse().find((x) => x.type === t && !x.doc) ?? file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${asked(id)}`); return i; };
 const asked = (id: string) => file(id).checklist.map((i) => `${i.type}(${i.owner}${i.doc ? "" : ", open"})`).join(", ");
 const check = (id: string, k: string) => runChecks(st, file(id)).filter((c) => c.key === k).map((c) => `${c.state}: ${c.label.en} :: ${c.detail?.en ?? ""}`);
 const failing = (id: string) => runChecks(st, file(id)).filter((c) => c.state === "fail" || c.state === "warn").map((c) => `${c.key}: ${c.detail?.en}`);
@@ -51,7 +54,7 @@ const proforma = (id: string, f: F, withBank = true) => send(id, sup, "PROFORMA"
 const invoice = (id: string, f: F, o: Parameters<typeof lines>[1] & { tag?: string; incoterm?: string; total?: number; credit?: boolean; producer?: boolean } = {}) =>
   send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: o.incoterm ?? rule(f), total: o.total ?? f.total, marks: f.marks, lines: lines(f, o), ...pay,
     ...(o.producer ? { producerName: f.producer.ar } : {}) }, o.tag ?? "INV");
-const coo = (id: string, f: F) => send(id, sup, "COO", { number: f.coo.number, date: f.dates.coo ?? f.dates.inv, form: "gcc", issuedIn: "SA", issuingBody: f.coo.chamber, producerName: f.producer.ar, lines: lines(f) });
+const coo = (id: string, f: F) => send(id, sup, "COO", { number: f.coo.number, date: f.dates.coo ?? f.dates.inv, form: "general", issuedIn: "SA", issuingBody: f.coo.chamber, producerName: f.producer.ar, lines: lines(f) });
 const LINE = "pearl";
 const bankId = () => Object.values(st.orgs).find((o) => o.kind === "bank")!.id;
 
@@ -208,7 +211,6 @@ describe("packs 23 to 32 through Sila's rules", () => {
     send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: rule(f), total: f.total, marks: f.marks, lines: lines(f), ...pay, creditRef: f.credit.number }, "inv-v2");
     expect(ref()?.ok).toBe(true);
     send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f) });
-    send(id, sup, "ENTRYDECL", { number: f.entry.number, date: f.entry.date, issuedIn: "SA", issuingBody: f.entry.office, entitlement: f.entry.entitlement, dutyPaid: true });
     send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Jeddah", polCode: "SAJED", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: bank }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
     COMMANDS.correctDetails(st, imp, id, { agent: LINE });
     COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);

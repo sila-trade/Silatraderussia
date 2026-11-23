@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { COMMANDS, type NewShipment } from "@core/actions";
+import { FORM } from "./form";
+import { seed } from "@core/seed";
+import { ruOf } from "../../web/src/lib/i18n";
 import { approvedBody } from "@core/agency";
 import { againstTerms } from "@core/bank";
 import { sheetRows } from "@core/filing";
 import { blComplete, originClaim, recheck } from "@core/engine";
-import { resetEnv } from "@core/env";
+import { resetEnv, setEnv } from "@core/env";
 import { currencies, dutyEstimate, hasRate, setRates, toKwd } from "@core/tariff";
 import { valuationOf } from "@core/valuation";
 import { cifUplift, signalsOf } from "@core/signals";
@@ -115,84 +119,90 @@ describe("a credit's amount", () => {
   });
 });
 
-describe("a duty-free origin through a free zone", () => {
-  // the demo's desks: made in the UAE, sold and shipped by Jebel Ali Distribution from the Jebel Ali Free Zone, its
-  // certificate naming Jebel Ali as the producer
-  const desks = () => {
-    resetEnv(); installServerEnv(); loadTariffFile(tariffPath());
-    const st = scenarioState("demo");
-    return { st, s: st.shipments.find((x) => x.id === "SF-26-0418")! };
+describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решение Совета ЕЭК № 60)", () => {
+  // paint brushes (9603 40 100 0, 11% under the ЕТТ), on the developing countries' list: of Egypt, 75% of the rate on a
+  // form A certificate from its authorised body, within 12 months of its issue, shipped straight from Egypt
+  const AT = "2026-10-01T09:00:00.000Z";
+  const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" };
+  const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: [...n].map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
+  const brushes = (origin = "EG", value = 10000) => ({ hs: "9603401000", desc: { en: "Paint brushes", ar: "فرش طلاء", ru: "Кисти малярные" }, unit: "PCE", origin, qty: 1000, unitPrice: value / 1000, value, netKg: 1800, grossKg: 2000, packages: 100 });
+  const make = (o: { from?: string; value?: number; coo?: Record<string, unknown> | false; lines?: ReturnType<typeof brushes>[] } = {}) => {
+    resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); installServerEnv(); loadTariffFile(tariffPath());
+    const st = seed(AT);
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "EG", ...(o.from ? { from: o.from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9603401000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", eta: "2026-10-30T09:00:00.000Z" } as NewShipment) as string;
+    const s = st.shipments.find((x) => x.id === id)!;
+    const item = (t: string) => s.checklist.find((i) => i.type === t && !i.part && !i.question)!;
+    const lines = o.lines ?? [brushes("EG", o.value)];
+    const total = lines.reduce((a, l) => a + l.value, 0);
+    FORM.submitDocument(st, seller, id, item("INV").key, pdf(`INV-${id}`), "link", undefined, { number: `INV-${id}`, currency: "USD", incoterm: "CIF Saint Petersburg", total, grossKg: 2000, packages: 100, marks: "GULF / SPB", lines } as never);
+    if (o.coo !== false) FORM.submitDocument(st, seller, id, item("COO").key, pdf(`COO-${id}`), "link", undefined,
+      { number: `A-${id}`, date: "2026-09-20", form: "a", issuedIn: "EG", issuingBody: "General Organization for Export and Import Control", lines: [brushes("EG", o.value)], ...o.coo } as never);
+    return { st, s: st.shipments.find((x) => x.id === id)! };
   };
-  // the claim is read proof by proof, as the rule lists them (GCC Unified Economic Agreement, Art. 3; Common Customs Law,
-  // Art. 25, 85, 88): each proof shown, missing, open or failing, with its provision
   const proof = (c: NonNullable<ReturnType<typeof originClaim>>, key: string) => c.proofs.find((p) => p.key === key)!;
-  it("fails when the producer is registered to trade goods, not make them", () => {
-    const { st, s } = desks();
+
+  it("a certificate on form A from the country the goods are of, in time, the goods straight from it: the preference stands, its stake a quarter of the duty", () => {
+    const { st, s } = make();
     const c = originClaim(st, s)!;
-    expect(c.state).toBe("fail");
-    expect(proof(c, "maker")).toMatchObject({ state: "fails", detail: { en: expect.stringMatching(/registered to trade goods/) }, cite: [{ law: "gcc-uea-1981", art: "3", item: "1" }] });
+    expect([c.state, c.group, c.country]).toEqual(["pass", "developing", "EG"]);
+    expect(c.proofs.map((p) => [p.key, p.state])).toEqual([["listed", "ok"], ["form", "ok"], ["issued", "ok"], ["valid", "ok"], ["direct", "ok"]]);
+    expect(proof(c, "form").cite).toEqual([{ law: "eec-60-2018", art: "A1-24" }, { law: "eec-60-2018", art: "A1-32" }]);
+    expect(c.goods[0].rate).toBe(2.75);
+    expect(c.stake).toBe(Math.round(c.goods.reduce((a, g) => a + g.kwd, 0)));
   });
-  it("a claim the certificate doesn't back is flagged with the duty at stake, from the rule's parts; the certificate isn't sent back", () => {
-    const { st, s } = desks();
+
+  it("a general certificate doesn't back it: flagged with the duty at stake, the certificate never sent back", () => {
+    const { st, s } = make({ coo: { form: "general" } });
     recheck(st, s);
     const c = s.checks.find((x) => x.key === "origin")!;
     expect(c.state).toBe("warn");
-    expect(c.detail.en).toMatch(/^Claimed duty-free as GCC national products of the United Arab Emirates: .+\. Not met: .*GCC Unified Economic Agreement, Art\. 3\(1\)/);
+    expect(c.detail.en).toMatch(/^Tariff preference, 75% of the rate, claimed for goods of Egypt: paint brushes\. Not met: .*general certificate/);
+    expect(ruOf(c.detail)).toMatch(/^Заявлена тарифная преференция \(75% ставки\), страна происхождения — Египет: кисти малярные\. Не выполнено:/);
     expect(s.checklist.find((i) => i.type === "COO")?.state).not.toBe("needs_correction");
     expect(signalsOf(st, s).find((x) => x.key === "check-origin")).toMatchObject({ level: "high", stake: expect.any(Number) });
-    // the duty at stake is each line's duty at the tariff's rate
-    const claim = originClaim(st, s)!;
-    expect(claim.stake).toBe(Math.round(claim.goods.reduce((a, g) => a + g.kwd, 0)));
-  });
-  it("the declaration sheet shows the duty a failing claim leaves, as the file does, not none", () => {
-    const { st, s } = desks();
-    const claim = originClaim(st, s)!;
+    // the declaration sheet says the duty without the preference, as the file does
     const row = sheetRows(st, s, st.orgs[s.broker ?? "mirqab"], { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" }).find((r) => r.k === "Duty, Sila's estimate");
-    expect(row?.v).toMatch(/^About RUB\s.+: the duty-free claim isn't met$/);
-    expect(claim.stake).toBeGreaterThan(0);
+    expect(row?.v).toMatch(/^About RUB\s.+: the tariff preference isn't borne out$/);
   });
-  it("a producer Sila knows nothing of rests on its certificate: the issuing chamber vouches for it, nothing is asked", () => {
-    const { st, s } = desks();
-    for (const verified of ["pending", "verified"] as const) {
-      st.orgs.jebel = { ...st.orgs.jebel, activity: undefined, freeZone: undefined, verified };
-      const c = originClaim(st, s)!;
-      expect(c.problems).toEqual([]);
-      expect(c.proofs.find((p) => p.key === "maker")).toBeUndefined();
-    }
+
+  it("the exporter's declaration of origin will do for a consignment of up to EUR 5,000, not above", () => {
+    const small = make({ value: 4000, coo: { form: "declaration", issuingBody: undefined } });
+    expect(proof(originClaim(small.st, small.s)!, "form")).toMatchObject({ state: "ok" });
+    const big = make({ value: 20000, coo: { form: "declaration", issuingBody: undefined } });
+    expect(proof(originClaim(big.st, big.s)!, "form")).toMatchObject({ state: "fails", detail: { en: expect.stringMatching(/above EUR 5,000 the preference needs a certificate on form A$/) } });
   });
-  it("a producer the certificate names that isn't a company on Sila is shown by its name, not as no producer", () => {
-    const { st, s } = desks();
-    const coo = st.docs[s.checklist.find((i) => i.type === "COO")!.doc!];
-    st.orgs.jebel = { ...st.orgs.jebel, freeZone: undefined };
-    Object.assign(coo, { producer: undefined, producerName: "Al-Kharj Dairy Industries Co." });
-    expect(proof(originClaim(st, s)!, "producer")).toMatchObject({ state: "ok", detail: { en: "Al-Kharj Dairy Industries Co." } });
-    expect(originClaim(st, s)!.problems).toEqual([]);
-    coo.producerName = " ";
-    expect(proof(originClaim(st, s)!, "producer")).toMatchObject({ state: "fails", detail: { en: "The certificate names no producer" } });
+
+  it("a document issued more than 12 months before the goods arrive fails; one issued elsewhere than the goods are of fails", () => {
+    const old = make({ coo: { date: "2025-09-01" } });
+    expect(proof(originClaim(old.st, old.s)!, "valid")).toMatchObject({ state: "fails", cite: [{ law: "eec-60-2018", art: "A1-29" }, { law: "eec-60-2018", art: "A1-35" }] });
+    const abroad = make({ coo: { issuedIn: "AE" } });
+    expect(proof(originClaim(abroad.st, abroad.s)!, "issued")).toMatchObject({ state: "fails" });
   });
-  it("a mixed consignment's GCC certificate lists only the GCC goods: matched by goods, the rest flagged, not sent back", () => {
-    const { st, s } = desks();
-    const inv = st.docs[s.checklist.find((i) => i.type === "INV")!.doc!], coo = st.docs[s.checklist.find((i) => i.type === "COO")!.doc!];
-    const eg = { ...s.lines[0], desc: { en: "Fresh tomatoes, grade 1", ar: "طماطم طازجة" }, hs: "0702000001", origin: "EG" };
-    s.lines.push(eg);
-    inv.lines = [...inv.lines!, eg];
-    const pl = st.docs[s.checklist.find((i) => i.type === "PL")?.doc ?? ""];
-    if (pl?.lines) pl.lines = [...pl.lines, eg];
-    expect(coo.lines!.length).toBe(s.lines.length - 1);
-    recheck(st, s);
-    expect(s.checks.find((x) => x.key === "declared")?.detail.en ?? "").not.toMatch(/declares/);
-    const c = s.checks.find((x) => x.key === "origin")!;
-    expect(c).toMatchObject({ state: "warn", detail: { en: expect.stringMatching(/^Fresh tomatoes, grade 1, of Egypt, isn't on the GCC certificate: no certificate of origin on the file covers it \(duty-free under GAFTA needs an Arab certificate of origin\)/) } });
-    expect(s.checklist.find((i) => i.type === "COO")?.state).not.toBe("needs_correction");
-    // the GCC claim is the GCC goods' only
-    expect(originClaim(st, s)!.lines.map((l) => l.origin)).not.toContain("EG");
-  });
-  it("fails for a factory registered to make goods inside the free zone too: what comes out of one is foreign", () => {
-    const { st, s } = desks();
-    st.orgs.jebel = { ...st.orgs.jebel, activity: "maker" };
+
+  it("goods shipped from another country leave direct consignment to be shown by the transport documents", () => {
+    const { st, s } = make({ from: "AE" });
     const c = originClaim(st, s)!;
-    expect(c.state).toBe("fail");
-    expect(c.proofs.filter((p) => p.state === "fails").map((p) => p.key)).toEqual(["zone"]);
-    expect(proof(c, "zone")).toMatchObject({ detail: { en: expect.stringMatching(/Jebel Ali Free Zone/) }, cite: [{ law: "gcc-ccl", art: "85" }, { law: "gcc-ccl", art: "88" }] });
+    expect(proof(c, "direct")).toMatchObject({ state: "open", detail: { en: expect.stringMatching(/^Shipped from the United Arab Emirates: /) } });
+    expect(c.state).toBe("warn");
+  });
+
+  it("a mixed consignment: goods of another user country the certificate leaves out are flagged, not sent back, and stay out of the claim", () => {
+    const fans = { ...brushes("BD"), hs: "8414510000", desc: { en: "Table fans", ar: "مراوح طاولة", ru: "Вентиляторы настольные" } };
+    const { st, s } = make({ lines: [brushes("EG"), fans] });
+    s.lines.push({ ...s.lines[0], hs: "8414510000", desc: fans.desc, origin: "BD" });
+    recheck(st, s);
+    const c = s.checks.find((x) => x.key === "origin")!;
+    expect(c).toMatchObject({ state: "warn", detail: { en: expect.stringMatching(/^Table fans, of Bangladesh, isn't on the certificate of origin, form A: no document of origin on the file covers it/) } });
+    expect(s.checklist.find((i) => i.type === "COO")?.state).not.toBe("needs_correction");
+    expect(originClaim(st, s)!.lines.map((l) => l.origin)).toEqual(["EG"]);
+  });
+
+  it("no claim at all for goods of a country outside the system, or goods the list leaves out", () => {
+    const cn = make({ coo: false, lines: [brushes("CN")] });
+    expect(originClaim(cn.st, cn.s)).toBeUndefined();
+    const heaters = make({ coo: false, lines: [{ ...brushes("EG"), hs: "8516101100" }] });
+    expect(originClaim(heaters.st, heaters.s)).toBeUndefined();
   });
 });
+

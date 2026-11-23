@@ -19,7 +19,7 @@ export const ENTRY_UI = {
   amountOfTheTrustReceipt: b("Amount of the trust receipt", "مبلغ إيصال الأمانة", "Сумма трастовой расписки"),
   amountSent: b("Amount sent", "المبلغ المحوّل", "Переведенная сумма"),
   applicableRulesField40e: b("Applicable rules (field 40E)", "القواعد المطبّقة (الحقل 40E)", "Применимые правила (поле 40E)"),
-  arabGaftaCertificateOfOrigin: b("Arab (GAFTA) certificate of origin", "شهادة منشأ عربية", "Арабский сертификат о происхождении (GAFTA)"),
+  declarationOfOrigin: b("Declaration of origin (a consignment of up to EUR 5,000)", "إقرار المنشأ (شحنة حتى 5,000 يورو)", "Декларация о происхождении товара (партия до 5 000 евро)"),
   arrivesAt: b("Arrives at", "مطار الوصول", "Прибывает в"),
   availableWithTheBankIt: b("Available with (the bank it names, or any bank)", "متاح لدى (البنك الذي يسمّيه، أو أي بنك)", "Исполняется в (указанный банк или любой банк)"),
   batch: b("Batch", "التشغيلة", "Партия"),
@@ -47,7 +47,7 @@ export const ENTRY_UI = {
   expiry: b("Expiry", "تاريخ الانتهاء", "Срок действия"),
   form: b("Form", "النموذج", "Форма"),
   freightToKuwait: b("Freight to Kuwait", "أجور الشحن حتى الكويت", "Фрахт до границы ЕАЭС"),
-  gccCertificateOfOrigin: b("GCC certificate of origin", "شهادة منشأ خليجية", "Сертификат о происхождении ССАГПЗ"),
+  formACertificateOfOrigin: b("Certificate of origin, form A", "شهادة منشأ على النموذج A", "Сертификат о происхождении товара формы «А»"),
   gctsNumberUnderItsQr: b("GCTS number (under its QR code)", "رقم GCTS (أسفل رمز QR)", "Номер GCTS (под QR-кодом)"),
   generalCertificateOfOrigin: b("General certificate of origin", "شهادة منشأ عامة", "Общий сертификат о происхождении"),
   goodToAddTheBatches: b("Good to add: the batches let the Public Authority for Food and Nutrition match the certificate to the packing list.", "يُستحسن إضافتها: تتيح التشغيلات للهيئة العامة للغذاء والتغذية مطابقة الشهادة بقائمة التعبئة.", "Желательно добавить: по партиям Государственное управление по продовольствию и питанию сопоставляет сертификат с упаковочным листом."),
@@ -64,9 +64,9 @@ export const ENTRY_UI = {
   issuedBy: b("Issued by", "الجهة المصدرة", "Выдан"),
   issuedByTheAirlineOr: b("Issued by (the airline or forwarder)", "الجهة المصدرة (شركة الطيران أو وكيل الشحن)", "Выдана (авиакомпания или экспедитор)"),
   issuedByTheCarrierOr: b("Issued by (the carrier or forwarder)", "الجهة المصدرة (الناقل أو وكيل الشحن)", "Выдан (перевозчик или экспедитор)"),
-  issuedByTheChamber: b("Issued by (the chamber)", "الجهة المصدرة (الغرفة)", "Выдан (палата)"),
   issuedByTheChamberOrAuthority: b("Issued by (the chamber or authority)", "الجهة المصدرة (الغرفة أو الجهة المختصة)", "Выдан (палата или орган)"),
-  issuedByTheAgency: b("Issued by (the government agency)", "الجهة المصدرة (الجهة الحكومية)", "Выдан (государственный орган)"),
+  issuedByTheAuthorisedBody: b("Issued by (the authorised body)", "الجهة المصدرة (الجهة المخولة)", "Выдан (уполномоченный орган)"),
+  madeOutByTheExporter: b("Made out by (the producer, seller or consignor)", "حرّره (المنتج أو البائع أو المرسل)", "Оформлена (производитель, продавец или отправитель)"),
   issuedByTheForwarderOr: b("Issued by (the forwarder or carrier)", "الجهة المصدرة (وكيل الشحن أو الناقل)", "Выдан (экспедитор или перевозчик)"),
   issuedIn: b("Issued in", "صدرت في", "Место выдачи"),
   issuedOn: b("Issued on", "تاريخ الإصدار", "Дата выдачи"),
@@ -159,9 +159,7 @@ export const ENTRY_UI = {
   yourBank: b("Your bank", "بنككم", "Ваш банк"),
 } as const;
 
-/** Who issues a certificate of origin of this form: a GCC one the producing State's competent government agency (GCC
- * Unified Economic Agreement, Art. 3(2)), any other a chamber (manual run 3, 15 November: an Omani ministry's GCC
- * certificate was asked as "the chamber"). */
-// (a GCC certificate is a government agency's, an Arab one (GAFTA) a chamber's; a general certificate either, as its
-// country has it: Indonesia's is the Ministry of Trade's; manual run 14, M156)
-export const originIssuerLabel = (form?: string) => (form === "gcc" ? ENTRY_UI.issuedByTheAgency : form === "arab" ? ENTRY_UI.issuedByTheChamber : ENTRY_UI.issuedByTheChamberOrAuthority);
+/** Who issues a document of origin of this form: a certificate on form A, the authorised body of the country the goods are
+ * of (Решение Совета ЕЭК № 60, п. 27); a declaration of origin, the producer, seller or consignor there (п. 34); a general
+ * certificate, a chamber or authority, as its country has it (Indonesia's is the Ministry of Trade's; manual run 14, M156). */
+export const originIssuerLabel = (form?: string) => (form === "a" ? ENTRY_UI.issuedByTheAuthorisedBody : form === "declaration" ? ENTRY_UI.madeOutByTheExporter : ENTRY_UI.issuedByTheChamberOrAuthority);

@@ -20,8 +20,10 @@ const NOW = "2026-11-02T08:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "tawfiq", person: "p-tawfiq" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const key = (id: string, t: string) => { const i = file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${file(id).checklist.map((x) => x.type).join(",")}`); return i.key; };
-const owner = (id: string, t: string) => file(id).checklist.find((x) => x.type === t)?.owner;
+// (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
+// certificate goes on the file once the importer asks for it)
+const askCoo = (id: string, t: string) => { if (t === "COO" && !file(id).checklist.some((x) => x.type === "COO")) COMMANDS.askDocument(st, imp, id, "COO", file(id).exporter); };
+const key = (id: string, t: string) => { askCoo(id, t); const i = file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${file(id).checklist.map((x) => x.type).join(",")}`); return i.key; };
 const check = (id: string, k: string) => runChecks(st, file(id)).filter((c) => c.key === k).map((c) => `${c.state}: ${c.label.en} :: ${c.detail?.en ?? ""}`);
 const failing = (id: string) => runChecks(st, file(id)).filter((c) => c.state === "fail" || c.state === "warn").map((c) => `${c.key}: ${c.detail?.en}`);
 const all = (id: string, tag: string) => log(`-- ${tag}\n` + runChecks(st, file(id)).map((c) => `   ${c.state} ${c.key}: ${c.label.en} :: ${c.detail?.en ?? ""}`).join("\n"));
@@ -47,20 +49,18 @@ beforeEach(() => {
 });
 
 describe("packs 12 to 16 through Sila's rules", () => {
-  it("14: Saudi-made goods by road: the GCC certificate names no producer", () => {
+  it("14: Saudi-made goods by road: the inspection company's report, asked by e-mail", () => {
     const f = P.S14;
     const id = open(f, { mode: "land", post: "pogranichny", payment: "open" });
     COMMANDS.answerOrder(st, sup, id, true);
-    expect(owner(id, "COO")).toBe("tawfiq");
     proforma(id, f, "PI-FWZ-26-0442", false);
     invoice(id, f, [], true);
     log(`14 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
     expect(file(id).checklist.map((i) => i.type)).not.toContain("PL");
-    send(id, sup, "COO", { number: "RC-GCC-26-31507", date: f.dates.coo, form: "gcc", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", lines: lines(f) }, "coo-v1");
+    // (the pack's flaw, a GCC certificate naming no producer, is Kuwait's: in Russia a Saudi certificate is a general one,
+    // asked by the importer and read against the invoice's origin)
     send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: "RKA 7712", packages: f.packages, grossKg: f.gross, consignee: "gulf" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
-    const v1 = check(id, "origin"); log(`14 v1 ${v1}`);
-    expect(v1[0]).toMatch(/^warn: Duty-free origin claim .*names no producer/);
-    send(id, sup, "COO", { number: "RC-GCC-26-31544", date: f.dates.coo, form: "gcc", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: f.producer.name, lines: lines(f) }, "coo-v2");
+    send(id, sup, "COO", { number: "RC-GCC-26-31544", date: f.dates.coo, form: "general", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: f.producer.name, lines: lines(f) }, "coo-v2");
     const v2 = check(id, "origin"); log(`14 v2 ${v2}`);
     expect(v2[0]).toMatch(/^pass/);
     // the inspection company asked by e-mail: on the file only by what it was asked

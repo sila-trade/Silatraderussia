@@ -48,7 +48,6 @@ against them. Sources: docs/build/TRADE-FLOWS.md.
 | P1.3 | the goods are loaded | the seller confirms the payment reached it | paid in advance | TRADE-FLOWS P1.3 |
 | S12 | the goods arrive | the goods are loaded | always | TRADE-FLOWS S9–S12 |
 | S9 | the transport document is in | the goods are loaded | always | Maritime Law Art. 176–178; UCP 600 Art. 19–25; TRADE-FLOWS S9 |
-| S12 | the declaration at the first GCC port of entry is in | the transport document is in; the goods are loaded | by road, under one multimodal bill from origin | GCC Common Customs Law Arts. 69–73 |
 | S13 | the delivery order is in | the goods arrive | by sea or air | Maritime Law Art. 184; TRADE-FLOWS S12–S13 |
 | S13 | the delivery order is in | the bank releases the documents to the importer, or the bank releases the documents against the accepted draft | paid by credit or by collection, a paper bill or an eBL | Maritime Law Art. 178, 185; URC 522 Art. 7(c); UCP 600; TRADE-FLOWS §5 |
 | P4.x | the importer's bank issues its shipping guarantee to the carrier | the goods arrive; the transport document is in | a paper bill, the goods taken against the bank's shipping guarantee | Maritime Law Art. 185; common bank practice; TRADE-FLOWS P4.x |

@@ -1,5 +1,5 @@
 import { type Bi, lowerFirst } from "../i18n";
-import { COUNTRY, docOn, GCC, originGroup, PAYMENTS, POSTS, transportRowType } from "./catalog";
+import { COUNTRY, docOn, originGroup, PAYMENTS, POSTS, transportRowType } from "./catalog";
 import { creditsToDraw } from "./policy";
 import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT } from "./engine";
 import { buyerCarries } from "./incoterms";
@@ -48,8 +48,6 @@ export type WizardForm = {
   multimodal?: boolean;
   /** where the goods ship from, asked when the supplier's country isn't where they are made: any country */
   leaves?: string;
-  /** foreign goods shipping from a GCC country: from its local market (imported there, the duty paid) or a free zone */
-  market?: "local" | "fz";
   /** paid through a credit or a collection against payment: financed by the importer's bank, or not ("") */
   financing?: Financing | "";
   codes: string[]; value: string; currency: string; mode: Mode | ""; post: string; incoterm: string;
@@ -127,28 +125,24 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const codesOk = !!kw && !kw.some((l) => l.prohibited.length);
   // further suppliers: each named once, besides the first, with its goods from the tariff
   const others = f.others ?? [];
-  // (a GCC or Arab supplier's origin is a duty-free claim: stated, as for the first supplier)
+  // (a supplier in a country using the EAEU's tariff preferences: its goods' origin is a claim, stated as for the first)
   const otherHome = (o: Other) => (o.exporter === "__new" ? o.newCountry : st.orgs[o.exporter]?.country ?? "");
   const othersOk = others.every((o) => o.codes.length > 0 && (!!o.origin || originGroup(otherHome(o)) === "other") && tariffLines(o.codes.map((hs) => ({ hs })))?.every((l) => !l.prohibited.length) !== false
     && (o.exporter === "__new" ? !!o.newName.trim() && isEmail(o.newEmail) && !!o.newCountry : !!o.exporter && o.exporter !== f.exporter && others.filter((x) => x.exporter === o.exporter).length === 1));
   const category: Goods = kw ? goodsOf(kw) : "general";
   const goods: Bi = kw ? goodsName(kw) : { en: "", ar: "", ru: "" };
-  // where the goods are made: the supplier's country unless the importer says otherwise (a trader re-exporting). A GCC
-  // or Arab supplier's country isn't assumed: that origin is a duty-free claim, so the importer states it
+  // where the goods are made: the supplier's country unless the importer says otherwise (a trader re-exporting). A
+  // supplier's country that uses the EAEU's tariff preferences isn't assumed: that origin is a claim, so the importer states it
   const supplierCountry = f.exporter === "__new" ? f.newCountry : st.orgs[f.exporter]?.country ?? "";
   const claims = !!supplierCountry && originGroup(supplierCountry) !== "other";
   const country = f.origin || (claims ? "" : supplierCountry);
   const group = country ? originGroup(country) : undefined;
   // where they ship from: a supplier selling goods made elsewhere ships them from wherever it holds them, any country (the
-  // transport document's port of loading then confirms it). Foreign goods leaving from a GCC country are in its local
-  // market (imported there, the duty paid at the GCC's first point of entry) or in a free zone (never imported: imports
-  // from outside, GCC customs union item 4); a seller registered in a free zone ships from it in its own country.
+  // transport document's port of loading then confirms it; for the tariff preference, the goods' direct consignment is
+  // the claim's to show, Решение Совета ЕЭК № 60, п. 67); a seller registered in a free zone ships from it
   const asksFrom = !!supplierCountry && !!country && supplierCountry !== country;
   const leaves = asksFrom ? (f.leaves ?? "") : supplierCountry || country;
   const zone = f.exporter && f.exporter !== "__new" && st.orgs[f.exporter]?.country === leaves ? st.orgs[f.exporter]?.freeZone : undefined;
-  const asksMarket = asksFrom && !!leaves && leaves !== country && GCC.includes(leaves) && !GCC.includes(country) && !zone;
-  const market = asksMarket ? f.market : undefined;
-  const fromZone = asksFrom && !!leaves && leaves !== country && GCC.includes(leaves) && !GCC.includes(country) && (!!zone || market === "fz");
   // goods of an origin the law bars outright open no file either (the boycott law)
   const barred = barredOrigin(country);
   const mode = f.mode || undefined;
@@ -185,7 +179,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     id: "draft", goods, category, mode: mode ?? "sea", payment: f.payment || undefined, ...(f.payment === "cad" ? { collection: f.collection ?? "dp" } : {}),
     ...(mode === "sea" && f.bill ? { billKind: f.bill } : {}), ...(telex ? { originals: { how: "telex" as const } } : {}),
     // (in bulk, a charter party bill and a weight certificate; by road, one multimodal bill: as the file will ask them)
-    ...(bulk ? { bulk: true } : {}), ...(mode === "land" && f.multimodal ? { multimodal: true } : {}), origin: { country, ...(leaves && leaves !== country ? { from: leaves, ...(fromZone ? { freeZone: true as const } : {}) } : {}) }, post,
+    ...(bulk ? { bulk: true } : {}), ...(mode === "land" && f.multimodal ? { multimodal: true } : {}), origin: { country, ...(leaves && leaves !== country ? { from: leaves } : {}) }, post,
     // a new supplier and a new forwarder each stand in under their own id, so the preview names each one's documents right
     importer: importer || "x", exporter: f.exporter === "__new" ? "__new_supplier" : f.exporter || "x",
     forwarder: fwdPick === "__new" ? "__new_forwarder" : fwdPick || undefined, broker: broker || undefined,
@@ -238,13 +232,13 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const fwdAsk = openingWords.forwarderAsk(forwarderAsks({ ...draft, checklist }).map((i) => i.label), checklist.some((i) => i.type === "FREIGHT" && i.owner === draft.forwarder));
 
   const ok: Record<Step, boolean> = {
-    supplier: !!f.exporter && (f.exporter !== "__new" || (!!f.newName.trim() && isEmail(f.newEmail) && !!f.newCountry)) && !!country && !barred && (!asksFrom || !!leaves) && (!asksMarket || !!market),
+    supplier: !!f.exporter && (f.exporter !== "__new" || (!!f.newName.trim() && isEmail(f.newEmail) && !!f.newCountry)) && !!country && !barred && (!asksFrom || !!leaves),
     goods: codesOk && othersOk,
     deal: !!mode && !!incoterm && !!f.payment && (!others.length || SEVERAL.includes(f.payment)) && (mode !== "sea" || !!f.bill),
     transport: !!post && fwdOk,
     broker: brokerOk,
   };
   const valid = keys.map((k) => ok[k]);
-  return { keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, asksMarket, market, fromZone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found };
+  return { keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found };
 }
 export type WizardModel = ReturnType<typeof wizardModel>;

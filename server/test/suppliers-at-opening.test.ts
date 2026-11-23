@@ -119,7 +119,8 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
     expect(st.notices.slice(before).some((n) => n.org === "ningbo")).toBe(false);
   });
 
-  it("a GCC or Arab supplier's origin is stated, never assumed: it would be a duty-free claim", () => {
+  it("the origin of a supplier in a country using the EAEU's tariff preferences is stated, never assumed: it would be a claim to them", () => {
+    st.orgs.jebel = { ...st.orgs.jebel, country: "EG" };
     expect(code(() => COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "jebel", codes: [TRIKES] }] }))).toBe("origin_needed");
     const id = COMMANDS.createShipment(st, imp, base) as string;
     expect(code(() => COMMANDS.addInvoice(st, imp, id, "jebel", [TRIKES]))).toBe("origin_needed");

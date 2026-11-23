@@ -8,7 +8,7 @@ import { partyPapers, roleOf } from "./parties";
 import { goodsRules } from "./regulation/checklist";
 import { modeTerms } from "./mode-words";
 import { ANTI_DUMPING, namedOrigins } from "./regulation/antidumping";
-import type { BlKind, CheckState, ChecklistItem, DeclState, DocType, Goods, ItemState, Layer, Milestone, Mode, Org, Payment, Profile, Question, Rule, Shipment, Stage } from "./types";
+import type { BlKind, CheckState, ChecklistItem, CooForm, DeclState, DocType, Goods, ItemState, Layer, Milestone, Mode, Org, OriginGroup, Payment, Profile, Question, Rule, Shipment, Stage } from "./types";
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
 const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
@@ -19,24 +19,29 @@ export const nthOf = (label: Bi, n: number): Bi => ({ en: `${label.en} ${n}`, ar
 export const DOC = Object.fromEntries(LIBRARY.map((e) => [e.type, { name: e.name, short: e.short }])) as Record<DocType, { name: Bi; short: Bi }>;
 
 /**
- * A document as it is, where its own copy is shown (a bank's lists, a set's cover sheet): a certificate of origin by the
- * form its sender gave it (the GCC's, the Arab one under GAFTA, or a general one), which needn't be the one the file's
- * checklist asked for (a general certificate sent where the GCC's was asked: the origin check says what that means);
+ * A document as it is, where its own copy is shown (a bank's lists, a set's cover sheet): a document of origin by the
+ * form its sender gave it (a certificate on form A, the exporter's declaration of origin, or a general certificate), which
+ * needn't be the one the file's checklist asked for (a general certificate sent where form A was asked: the origin check
+ * says what that means);
  * any other document as docOn names it. `t`: the type to name when there is no copy yet.
  */
-export function docAs(s: Parameters<typeof docOn>[0], d: { type: DocType; form?: "gcc" | "arab" | "general" } | undefined, t: DocType = "OTHER"): Bi {
-  const rule = d?.type === "COO" ? (d.form === "gcc" ? "O-COO-GCC" : d.form === "arab" ? "O-COO-ARAB" : undefined) : undefined;
-  // (a certificate not stated to be the GCC's or the Arab one is a general one, whatever the file asked for)
-  if (d?.type === "COO") return (rule && RULES.find((r) => r.id === rule)?.label) || DOC.COO.name;
+/** A document of origin's name by its form, where it isn't the general certificate (DOC.COO). */
+export const COO_FORM: Record<Exclude<CooForm, "general">, Bi> = {
+  a: b("Certificate of origin, form A", "Certificate of origin, form A", "Сертификат о происхождении товара формы «А»"),
+  declaration: b("Declaration of origin", "Declaration of origin", "Декларация о происхождении товара"),
+};
+export function docAs(s: Parameters<typeof docOn>[0], d: { type: DocType; form?: CooForm } | undefined, t: DocType = "OTHER"): Bi {
+  // (a certificate not stated to be on form A is a general one, whatever the file asked for)
+  if (d?.type === "COO") return d.form === "a" || d.form === "declaration" ? COO_FORM[d.form] : DOC.COO.name;
   return docOn(s, d?.type ?? t);
 }
 
-/** A checklist item's document by the name its rule gives it (the GCC certificate of origin), else by its kind: what a
- * further supplier's copy of it is numbered from ("GCC certificate of origin 2"). */
+/** A checklist item's document by the name its rule gives it (the certificate of origin on form A), else by its kind: what a
+ * further supplier's copy of it is numbered from ("Certificate of origin, form A 2"). */
 export const ruleName = (i: Pick<ChecklistItem, "type" | "rule">): Bi => (i.rule ? NAMED_RULES.get(i.rule) : undefined) ?? DOC[i.type].name;
 
 /** The name a file's rules give a document of type `t` when every rule asking for one names it the same specific way
- * (the GCC's or the Arab certificate of origin); none when no rule names it, or two rules name it differently. */
+ * (the certificate of origin on form A); none when no rule names it, or two rules name it differently. */
 function askedName(list: FileRow[] | undefined, t: DocType): Bi | undefined {
   // an agency's approval is named by the agency its row names ("Approval from the Ministry of Information, Engineering
   // Affairs Sector"), where the file asks for one; with several, each document by its own row (docNamed)
@@ -83,7 +88,7 @@ export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): B
   // the first point of entry's declaration of goods that passed on under seal, the duty unpaid there, is a transit
   // declaration (GCC Common Customs Law Arts. 69-73; owner, 13 November)
   if (t === "ENTRYDECL" && s?.transit) return { en: "Transit declaration", ar: "بيان العبور", ru: "Транзитная декларация" };
-  // a document the file's rules ask for by its own name (a GCC certificate of origin) is named so wherever the file
+  // a document the file's rules ask for by its own name (a certificate of origin on form A) is named so wherever the file
   // names its type, the opening form's send-on list included (run D, 10 November: "GCC certificate of origin" in the list
   // of what the shipment needs, "Certificate of origin" in the list of what goes to the broker, on one screen)
   const asked = askedName(s?.checklist, t);
@@ -354,7 +359,7 @@ export const termsWords = (s: { incoterm?: string; termsPlace?: Bi }): Bi => {
 
 /** Every country in ISO 3166-1, with the short names Sila uses for the ones it sees most. */
 export const COUNTRY: Record<string, Bi> = {
-  ...Object.fromEntries(Object.entries(ISO_COUNTRIES).map(([k, v]) => [k, b(v[2], v[3])])),
+  ...Object.fromEntries(Object.entries(ISO_COUNTRIES).map(([k, v]) => [k, b(v[2], v[3], v[4])])),
   KW: b("Kuwait", "الكويت", "Кувейт"), CN: b("China", "الصين", "Китай"), IN: b("India", "الهند", "Индия"), TR: b("Türkiye", "تركيا", "Турция"), AE: b("United Arab Emirates", "الإمارات", "Объединенные Арабские Эмираты"),
   SA: b("Saudi Arabia", "السعودية", "Саудовская Аравия"), DE: b("Germany", "ألمانيا", "Германия"), TH: b("Thailand", "تايلاند", "Таиланд"), ES: b("Spain", "إسبانيا", "Испания"),
   OM: b("Oman", "عُمان", "Оман"), QA: b("Qatar", "قطر", "Катар"), BH: b("Bahrain", "البحرين", "Бахрейн"), EG: b("Egypt", "مصر", "Египет"), JO: b("Jordan", "الأردن", "Иордания"),
@@ -364,11 +369,20 @@ export const COUNTRY: Record<string, Bi> = {
 /** The countries for a picker, in the reader's alphabetical order. */
 export const countriesBy = (name: (x: Bi) => string, except: string[] = []) =>
   Object.entries(COUNTRY).filter(([k]) => !except.includes(k)).sort((x, y) => name(x[1]).localeCompare(name(y[1])));
-export const GCC = ["KW", "SA", "AE", "QA", "BH", "OM"];
-/** Greater Arab Free Trade Area members outside the GCC: goods of Arab origin enter Kuwait duty-free with an Arab certificate of origin. */
-export const GAFTA = ["EG", "JO", "LB", "MA", "TN", "DZ", "IQ", "SY", "SD", "LY", "YE", "PS"];
-/** How the goods' origin sets the certificate of origin and the duty: a GCC state, an Arab state under GAFTA, or elsewhere. */
-export const originGroup = (cc: string): "gcc" | "arab" | "other" => (GCC.includes(cc) ? "gcc" : GAFTA.includes(cc) ? "arab" : "other");
+/**
+ * The developing countries using the EAEU's system of tariff preferences: their goods on the Commission's list pay 75%
+ * of the Common Customs Tariff's rate (Договор о ЕАЭС ст. 36 п. 2; the list of user countries, Решение Комиссии
+ * Таможенного союза от 27.11.2009 № 130 as amended by Решение Совета ЕЭК от 28.01.2026 № 8; read by
+ * scripts/tariff/ru/preferences.py).
+ */
+export const PREF_DEVELOPING = ["DZ", "BO", "BT", "VU", "VE", "GH", "HN", "EG", "ZW", "JO", "IR", "CV", "CM", "KE", "CG", "KP", "CI", "CU", "LB", "MA", "FM", "MN", "NA", "NG",
+  "NI", "PK", "PG", "WS", "ST", "TN", "PH", "LK", "SZ"];
+/** The least developed countries using the system: their goods on the Commission's list pay none (ст. 36 п. 3; the same list). */
+export const PREF_LEAST = ["AO", "AF", "BD", "BJ", "BF", "BI", "HT", "GM", "GN", "GW", "DJ", "ZM", "YE", "KH", "KI", "KM", "CD", "LA", "LS", "LR", "MR", "MG", "MW", "ML", "MZ",
+  "MM", "NP", "NE", "PS", "RW", "SN", "SY", "SB", "SO", "SD", "SL", "TZ", "TL", "TG", "TV", "UG", "CF", "TD", "ER", "ET", "SS"];
+/** How the goods' origin sets the document of origin and the duty: a developing country using the EAEU's tariff
+ * preferences, a least developed one, or any other. */
+export const originGroup = (cc: string): OriginGroup => (PREF_DEVELOPING.includes(cc) ? "developing" : PREF_LEAST.includes(cc) ? "least" : "other");
 
 export const LAYER: Record<Layer, Bi> = {
   baseline: b("Baseline", "الأساس", "Базовые"),
@@ -507,10 +521,16 @@ export const RULES: Rule[] = [
   // one is asked once such an invoice is in, and comes off while unsent once a corrected one does, engine.ts reorigin)
   { id: "O-COO-INV", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", when: { origin: "other", invoiceUncertified: true }, active: true, source: S.instr43,
     note: b("The invoice doesn't give each line's origin: a certificate of origin from the chamber of commerce states it. Not needed once a corrected invoice does", "لا تذكر الفاتورة منشأ كل بند: تذكره شهادة منشأ من غرفة التجارة. ولا تلزم إذا ذكرته فاتورة مصحّحة", "В инвойсе не указано происхождение каждой позиции: его указывает сертификат о происхождении торговой палаты. Не нужен, если исправленный инвойс это указывает") },
-  { id: "O-COO-GCC", layer: "origin", type: "COO", label: b("GCC certificate of origin", "شهادة المنشأ الخليجية", "Сертификат о происхождении ССАГПЗ"), owner: "exporter", due: "before_shipping", when: { origin: "gcc" }, active: true, source: b("GCC customs union rules", "قواعد الاتحاد الجمركي الخليجي", "Правила таможенного союза ССАГПЗ"),
-    note: b("National product of a GCC state, for duty-free entry", "منتج وطني لدولة خليجية، للإعفاء من الرسوم", "Национальный продукт государства ССАГПЗ, для беспошлинного ввоза") },
-  { id: "O-COO-ARAB", layer: "origin", type: "COO", label: b("Arab certificate of origin (GAFTA)", "شهادة المنشأ العربية (منطقة التجارة الحرة العربية)", "Арабский сертификат о происхождении (GAFTA)"), owner: "exporter", due: "before_shipping", when: { origin: "arab" }, active: true, source: b("Greater Arab Free Trade Area, rules of origin", "منطقة التجارة الحرة العربية الكبرى، قواعد المنشأ", "Большая арабская зона свободной торговли, правила происхождения"),
-    note: b("Goods of Arab origin, for duty-free entry", "بضائع ذات منشأ عربي، للإعفاء من الرسوم", "Товары арабского происхождения, для беспошлинного ввоза") },
+  // the tariff preference on goods of a developing or least developed country that the Commission's list covers
+  // (Договор о ЕАЭС ст. 36): its proof is a certificate of origin on form A from the country's authorised body, or for a
+  // consignment of no more than EUR 5,000 the exporter's declaration of origin (Решение Совета ЕЭК № 60, пп. 24, 32)
+  { id: "O-COO-A", layer: "origin", type: "COO", label: COO_FORM.a, owner: "exporter", due: "before_shipping",
+    when: { trigger: { preference: true } }, law: ["origin-proof"], active: true,
+    source: b("EAEU Treaty, Art. 36; EEC Council Decision No. 60 of 14 June 2018, rules of origin for goods of developing and least developed countries, paras 24, 32, 65", "EAEU Treaty, Art. 36; EEC Council Decision No. 60 of 14 June 2018, paras 24, 32, 65",
+      "Договор о ЕАЭС, ст. 36; Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 24, 32, 65"),
+    note: b("For the tariff preference: 75% of the Common Customs Tariff's rate on goods of a developing country, none on goods of a least developed one, on the goods the Commission lists. For a consignment of no more than EUR 5,000, the exporter's declaration of origin on the invoice will do",
+      "For the tariff preference: 75% of the Common Customs Tariff's rate on goods of a developing country, none on goods of a least developed one, on the goods the Commission lists. For a consignment of no more than EUR 5,000, the exporter's declaration of origin on the invoice will do",
+      "Для тарифной преференции: 75% ставки ЕТТ ЕАЭС на товары из развивающейся страны, 0% — из наименее развитой, по товарам из перечня Комиссии. Для партии стоимостью не более 5 000 евро достаточно декларации о происхождении товара в инвойсе") },
   // transport mode
   { id: "M-BL", layer: "mode", type: "BL", owner: "forwarder", due: "before_arrival", when: { modes: ["sea"] }, active: true, source: S.bl,
     note: b("Shows the number of originals and the on-board note. The consignee is the Kuwaiti licence holder or, paid through the banks, as the credit or the collection says: to the bank's order, or to order and endorsed", "تبيّن عدد النسخ الأصلية وتأشيرة الشحن. المرسل إليه صاحب الرخصة الكويتي، أو في الدفع عبر البنوك كما يذكر الاعتماد أو التحصيل: لأمر البنك، أو لأمر تُظهَّر", "Указывает число оригиналов и отметку о погрузке на борт. Грузополучатель — российский импортер или, при оплате через банки, как указано в аккредитиве или инкассо: приказу банка либо ордерный с индоссаментом") },
@@ -518,25 +538,11 @@ export const RULES: Rule[] = [
     note: b("Master or house air waybill", "وثيقة الشحن الجوي الرئيسية أو الفرعية", "Мастер- или домашняя авианакладная") },
   { id: "M-CMR", layer: "mode", type: "CMR", owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: false }, active: true, source: b("Land manifest on arrival (Art. 36)", "بيان الحمولة البري عند الوصول (المادة 36)", "Сухопутный манифест по прибытии (ст. 36)"),
     note: b("Truck plate and consignee", "لوحة الشاحنة والمرسل إليه", "Номер грузовика и грузополучатель") },
-  // foreign goods trucked in from another GCC state entered the customs union at that state's port, which cleared them and
-  // collected the duty, a copy of its declaration travelling with them under seal; or they crossed in transit, duty
-  // suspended, and are charged at the Kuwaiti border (GCC customs union; GCC Common Customs Law Arts. 69–73). At Abdali,
-  // facing Iraq, Kuwait is the first point of entry
-  // (by sea to a GCC port, then by truck, under one multimodal bill from origin: the forwarder issues it, the truck's
-  // land manifest is the road carrier's to give at the border)
+  // (by road under one multimodal bill from origin: the forwarder issues it, the truck's documents are the road carrier's
+  // to give at the border)
   { id: "M-FBL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "سند الشحن متعدد الوسائط", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: true }, active: true,
     source: b("UCP 600 Art. 19: a transport document covering at least two modes of transport; the land manifest on arrival is the road carrier's (Art. 36)", "المادة 19 من UCP 600: مستند نقل يغطي وسيلتي نقل على الأقل؛ وبيان الحمولة البري عند الوصول على الناقل البري (المادة 36)", "UCP 600, ст. 19: транспортный документ, охватывающий не менее двух видов транспорта; сухопутный манифест по прибытии составляет автоперевозчик (ст. 36)"),
     note: b("Issued by the forwarder at origin, covering the sea and road legs to the border. The originals go by courier or through the banks", "يصدره وكيل الشحن في بلد المنشأ ويغطي الرحلتين البحرية والبرية حتى المنفذ. وتُرسل الأصول بالبريد السريع أو عبر البنوك", "Выпускается экспедитором в стране отправления и охватывает морское и автомобильное плечо до границы. Оригиналы идут курьером или через банки") },
-  { id: "M-ENTRY", layer: "mode", type: "ENTRYDECL", owner: "forwarder", due: "before_arrival", when: { modes: ["land"], posts: ["pogranichny", "verkhny_lars"], origin: "non_gcc" }, active: true,
-    source: b("GCC customs union: duty is collected once, at the first point of entry, and the goods move on with a copy of its declaration (GCC Common Customs Law Arts. 69–73 for transit)", "الاتحاد الجمركي الخليجي: تُحصّل الرسوم مرة واحدة في منفذ الدخول الأول، وتنتقل البضاعة بنسخة من بيانه (قانون الجمارك الموحد، المواد 69–73 للعبور)", "Таможенный союз ССАГПЗ: пошлина взимается один раз, в первом пункте ввоза, и товары следуют дальше с копией его декларации (Единый таможенный закон ССАГПЗ, ст. 69–73 о транзите)"),
-    note: b("The declaration from the GCC port where the goods first entered. If it shows the duty paid there, Kuwait doesn't charge it again. Goods in transit pay the duty at the Kuwait border", "بيان المنفذ الخليجي الذي دخلت منه البضاعة أولاً. إذا أثبت سداد الرسوم هناك لا تُحصّل مرة أخرى في الكويت. وتُحصّل الرسوم على البضاعة العابرة في منفذ الكويت", "Декларация из порта ССАГПЗ, где товары впервые ввезены. Если она показывает, что пошлина там уплачена, Кувейт ее повторно не взимает. Товары в транзите уплачивают пошлину на границе Кувейта") },
-  // by sea or air from another GCC country, foreign goods there (a seller's stock) entered the customs union at that
-  // country's port; the seller that imported them holds that declaration (by road, M-ENTRY: the truck crosses Saudi Arabia).
-  // Goods from a free zone there never entered: they are imports from outside, charged in Kuwait, and none is asked
-  // (GCC Secretariat, the customs union, item 4; the GCC guide for first points of entry, 0304 item 4)
-  { id: "M-ENTRY-GCC", layer: "mode", type: "ENTRYDECL", owner: "exporter", due: "before_arrival", when: { modes: ["sea", "air"], origin: "non_gcc", from: "gcc" }, active: true,
-    source: b("GCC customs union: duty is collected once, at the first point of entry, and the goods move on with a copy of its declaration (GCC Common Customs Law; GCC Customs Union single point of entry)", "الاتحاد الجمركي الخليجي: تُحصّل الرسوم مرة واحدة في منفذ الدخول الأول، وتنتقل البضاعة بنسخة من بيانه (قانون الجمارك الموحد؛ نقطة الدخول الواحدة في الاتحاد الجمركي الخليجي)", "Таможенный союз ССАГПЗ: пошлина взимается один раз, в первом пункте ввоза, и товары следуют дальше с копией его декларации (Единый таможенный закон ССАГПЗ; единый пункт ввоза Таможенного союза ССАГПЗ)"),
-    note: b("The import declaration of the GCC country the goods leave from, where they first entered: where it shows the duty paid there, Kuwait doesn't charge it again", "بيان الاستيراد في الدولة الخليجية التي تُشحن منها البضاعة، حيث دخلت أولاً: إذا أثبت سداد الرسوم هناك لا تُحصّل مرة أخرى في الكويت", "Импортная декларация страны ССАГПЗ, из которой выходят товары и где они впервые ввезены: если она показывает, что пошлина там уплачена, Кувейт ее повторно не взимает") },
   { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: "before_declaration", when: { modes: ["sea", "air"] }, active: true, source: S.order,
     note: b("The release to collect the goods, issued after arrival; the declaration is made against it", "إذن استلام البضاعة، يصدر بعد الوصول؛ ويُقدَّم البيان مقابله", "Разрешение на получение груза, выдаваемое после прибытия; под него подается декларация") },
   // terms of sale: customs values the goods CIF at the port or place of import, adding to the price the freight and the

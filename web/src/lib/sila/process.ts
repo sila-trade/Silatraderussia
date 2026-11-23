@@ -83,15 +83,13 @@ export function whenOf(r: Rule): Bi {
   const before = w.goods?.length ? { en: w.goods.map((g) => GOODS[g].name.en).join(" / "), ar: w.goods.map((g) => GOODS[g].name.ar).join(" / ") } : undefined;
   const en = [
     w.modes?.map((m) => MODE[m].en).join(" / "),
-    w.origin === "gcc" ? "GCC origin" : w.origin === "non_gcc" ? "Non-GCC origin" : "",
-    w.from === "gcc" ? "Leaving from a GCC country" : "",
+    w.origin === "developing" ? "Goods of a developing country (tariff preferences)" : w.origin === "least" ? "Goods of a least developed country (tariff preferences)" : w.origin === "other" ? "Goods of a country outside the tariff preferences" : "",
     w.incoterms?.join(" / "),
     goodsEn.length ? `Goods ${listIn(goodsEn, "en", { or: true })}${before ? ` (before the codes are known: ${before.en})` : ""}` : before?.en,
   ].filter(Boolean).join(" · ");
   const ar = [
     w.modes?.map((m) => MODE[m].ar).join(" / "),
-    w.origin === "gcc" ? "منشأ خليجي" : w.origin === "non_gcc" ? "منشأ غير خليجي" : "",
-    w.from === "gcc" ? "مشحونة من دولة خليجية" : "",
+    w.origin === "developing" ? "بضائع دولة نامية (أفضليات تعريفية)" : w.origin === "least" ? "بضائع دولة أقل نمواً (أفضليات تعريفية)" : w.origin === "other" ? "بضائع دولة خارج الأفضليات التعريفية" : "",
     w.incoterms?.join(" / "),
     goodsAr.length ? `بضائع ${goodsAr.join(" أو ")}${before ? ` (قبل معرفة الرموز: ${before.ar})` : ""}` : before?.ar,
   ].filter(Boolean).join(" · ");

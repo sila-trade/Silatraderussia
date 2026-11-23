@@ -23,7 +23,10 @@ type A = { org: string; person: string };
 const imp: A = { org: "gulf", person: "p-fatima" }, sup: A = { org: "tawfiq", person: "p-tawfiq" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const item = (id: string, t: string) => { const i = [...file(id).checklist].reverse().find((x) => x.type === t && !x.doc) ?? file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${asked(id)}`); return i; };
+// (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
+// certificate goes on the file once the importer asks for it)
+const askCoo = (id: string, t: string) => { if (t === "COO" && !file(id).checklist.some((x) => x.type === "COO")) COMMANDS.askDocument(st, imp, id, "COO", file(id).exporter); };
+const item = (id: string, t: string) => { askCoo(id, t); const i = [...file(id).checklist].reverse().find((x) => x.type === t && !x.doc) ?? file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${asked(id)}`); return i; };
 const asked = (id: string) => file(id).checklist.map((i) => `${i.type}(${i.owner}${i.doc ? "" : ", open"})`).join(", ");
 const check = (id: string, k: string) => runChecks(st, file(id)).filter((c) => c.key === k).map((c) => `${c.state}: ${c.label.en} :: ${c.detail?.en ?? ""}`);
 const failing = (id: string) => runChecks(st, file(id)).filter((c) => c.state === "fail" || c.state === "warn").map((c) => `${c.key}: ${c.detail?.en}`);
@@ -52,7 +55,7 @@ const invoice = (id: string, f: F, o: { tag?: string; model?: boolean; prices?: 
   return send(id, sup, "INV", { number: o.number ?? f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: rule(f), total: o.total ?? Math.round(ln.reduce((a, l) => a + l.value, 0) * 100) / 100, marks: f.marks, lines: ln, ...pay, ...o.more }, o.tag ?? "INV");
 };
 const coo = (id: string, f: F, o: { number?: string; form?: string; date?: string; tag?: string; ls?: F[] } = {}) =>
-  send(id, sup, "COO", { number: o.number ?? f.coo.number, date: o.date ?? f.dates.coo ?? f.dates.inv, form: o.form ?? "gcc", issuedIn: "SA", issuingBody: f.coo?.chamber ?? "وزارة الصناعة والثروة المعدنية", producerName: f.producer.ar, lines: lines(o.ls ?? f.lines) }, o.tag ?? "COO");
+  send(id, sup, "COO", { number: o.number ?? f.coo.number, date: o.date ?? f.dates.coo ?? f.dates.inv, form: o.form ?? "general", issuedIn: "SA", issuingBody: f.coo?.chamber ?? "وزارة الصناعة والثروة المعدنية", producerName: f.producer.ar, lines: lines(o.ls ?? f.lines) }, o.tag ?? "COO");
 const LINE = "pearl";
 const bankId = () => Object.values(st.orgs).find((o) => o.kind === "bank")!.id;
 const has = (id: string, t: string) => file(id).checklist.some((i) => i.type === t && !i.doc);
@@ -209,8 +212,6 @@ describe("packs 33 to 42 through Sila's rules", () => {
     invoice(id, f, { tag: "inv-v2", more: { creditRef: f.credit.number, buyerName: impName } });
     expect(row(id, "Invoice made out to the applicant")?.ok).toBe(true);
     send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f.lines) });
-    // the goods entered the GCC at Dammam in transit, duty suspended: Kuwait collects it
-    send(id, sup, "ENTRYDECL", { number: f.transit.number, date: f.transit.date, issuedIn: "SA", issuingBody: f.transit.office, dutyPaid: false });
     const tr = file(id).checklist.find((i) => ["FBL", "BL", "CMR"].includes(i.type) && !i.doc)!;
     log(`40 transport row: ${tr?.type} (${tr?.owner})`);
     send(id, sup, tr.type, { number: f.fbl, date: f.dates.board, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Shanghai", polCode: "CNSHA", pod: "Nuwaiseeb", consignee: bank }, "FBL", { etd: f.dates.board, eta: f.dates.eta });
@@ -220,7 +221,7 @@ describe("packs 33 to 42 through Sila's rules", () => {
     expect(failing(id)).toEqual([]);
   });
 
-  it("41: bags by sea, D/P with an eBL: the general certificate of origin, not the GCC one", () => {
+  it("41: bags by sea, D/P with an eBL: the certificate of origin the importer asks, then the eBL", () => {
     const f = P.S41;
     const id = open(f, { mode: "sea", post: "spb", payment: "cad", collection: "dp", billKind: "ebl" });
     COMMANDS.answerOrder(st, sup, id, true);
@@ -229,9 +230,8 @@ describe("packs 33 to 42 through Sila's rules", () => {
     invoice(id, f);
     log(`41 asked: ${asked(id)}`);
     if (has(id, "PL")) send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f.lines) });
-    coo(id, f, { number: f.coo.general, form: "general", tag: "coo-v1" });
-    const v1 = check(id, "origin"); log(`41 v1 ${v1}`);
-    expect(v1[0]).toMatch(/^(warn|fail)/);
+    // (the pack's flaw, a general certificate where the GCC's was asked, is Kuwait's: in Russia a Saudi certificate is a
+    // general one, asked by the importer and read against the invoice's origin)
     coo(id, f, { tag: "coo-v2" });
     expect(check(id, "origin")[0]).toMatch(/^pass/);
     COMMANDS.askLine(st, sup, id, LINE);

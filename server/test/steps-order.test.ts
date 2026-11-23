@@ -5,7 +5,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { stepDetail, stepRank, stepsOf } from "@core/process";
-import { cmpDate, isActionable } from "@core/engine";
+import { cmpDate } from "@core/engine";
 import { planFor } from "@core/plan";
 import { viewFor } from "@core/view";
 import { guideSteps } from "@core/file-page";
@@ -165,20 +165,6 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     expect(stepDetail({ ...file(id), shippedAtOpening: true }, "supplier").en).toMatch(/^The goods have shipped/);
     // paid in advance: whether more is owed later is the sale's own, never a step of Sila's
     expect(stepDetail({ ...file(id), payment: "advance" }, "advance").en).not.toMatch(/balance/);
-  });
-
-  it("by one multimodal bill, the goods are declared at the first GCC port once the bill is in and they have sailed, in the carriage step", () => {
-    const id = open({ mode: "land", post: "pogranichny", incoterm: "FCA Ningbo", forwarder: "wafra", billKind: undefined, payment: "open" });
-    COMMANDS.setCarriage(st, as("wafra"), id, { multimodal: true });
-    const entry = () => file(id).checklist.find((i) => i.type === "ENTRYDECL")!;
-    expect(entry()).toMatchObject({ owner: "wafra" });
-    expect(isActionable(entry(), file(id), now)).toBe(false);
-    later(10);
-    const fbl = item(id, "FBL");
-    FORM.submitDocument(st, as("wafra"), id, fbl.key, pdf("fbl"), "link", undefined, { number: "FBL-1", date: "2026-10-11", consignee: "gulf" });
-    later(1);
-    expect(isActionable(entry(), file(id), now)).toBe(true);
-    expect(steps(id).find((x) => x.key === "shipping")!.items.map((i) => i.type)).toContain("ENTRYDECL");
   });
 
   it("before the goods are loaded, whoever owes the transport document is told to send it once they are", () => {

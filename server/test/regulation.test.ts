@@ -17,11 +17,12 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // for its document on the lines its law covers and no others. The table of what each rule asks, line by line, is
 // docs/build/REQUIREMENTS-TABLE.md: it is rebuilt here, and a change to it fails until reviewed (vitest -u).
 
-const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; added?: Record<string, string> };
-const LINES: (TariffLine & { desc: string })[] = tariff.lines.map((l) => ({ code: l[0], desc: l[1], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: tariff.decrees[l[8]] } : {}) }));
+const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; added?: Record<string, string>; pref?: Record<string, string> };
+const PREF = (m?: string): TariffLine["pref"] => (m ? { ...(/D/i.test(m) ? { developing: /D/.test(m) ? "whole" as const : "part" as const } : {}), ...(/L/i.test(m) ? { least: /L/.test(m) ? "whole" as const : "part" as const } : {}) } : undefined);
+const LINES: (TariffLine & { desc: string })[] = tariff.lines.map((l) => ({ code: l[0], desc: l[1], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: tariff.decrees[l[8]] } : {}), ...(tariff.pref?.[l[0]] ? { pref: PREF(tariff.pref[l[0]]) } : {}) }));
 const goods = RULES.filter((r) => r.layer === "goods");
 const OUTSIDE: FileFacts = { originGroup: "other", mode: "sea" };
-const GCC_LAND: FileFacts = { originGroup: "gcc", mode: "land" };
+const PREF_LAND: FileFacts = { originGroup: "developing", mode: "land" };
 const hits = (id: string, facts: FileFacts = OUTSIDE) => { const r = goods.find((x) => x.id === id)!; return LINES.filter((l) => fileMeets(r.when.trigger!, [l], facts) === true); };
 const has = (l: TariffLine, ...a: number[]) => l.agencies.some((x) => a.includes(x));
 
@@ -180,17 +181,17 @@ function table(): string {
     "tariff (`web/public/data/ru-tariff.json`). Each rule's document is asked on the lines below; a change here is a change",
     "to what Sila asks, and is reviewed before it is committed (`vitest -u` rewrites this file).",
     "",
-    `Tariff lines: ${LINES.length}. Lines are counted for goods from outside the GCC by sea, and from a GCC state by land.`,
+    `Tariff lines: ${LINES.length}. Lines are counted for goods of a country outside the EAEU's tariff preferences by sea, and of a developing country using them by land.`,
     "",
-    "| Rule | Document | From | Due | Lines (outside GCC, sea) | Lines (GCC, land) | Requirements |",
+    "| Rule | Document | From | Due | Lines (other origin, sea) | Lines (developing country, land) | Requirements |",
     "|---|---|---|---|---|---|---|",
   ];
   for (const r of goods) {
-    out.push(`| ${r.id} | ${(r.label ?? DOC[r.type].name).en}${r.optional ? " (optional)" : ""} | ${r.owner} | ${r.due} | ${hits(r.id).length} | ${hits(r.id, GCC_LAND).length} | ${(r.law ?? []).join(", ")} |`);
+    out.push(`| ${r.id} | ${(r.label ?? DOC[r.type].name).en}${r.optional ? " (optional)" : ""} | ${r.owner} | ${r.due} | ${hits(r.id).length} | ${hits(r.id, PREF_LAND).length} | ${(r.law ?? []).join(", ")} |`);
   }
   out.push("", "## The agencies on the lines each rule asks on", "");
   for (const r of goods) out.push(`- **${r.id}**: ${combos(hits(r.id))}`);
-  out.push("", "## The documents asked on each agency's lines (outside GCC, sea)", "", "| Agency | Lines | Documents asked (lines) |", "|---|---|---|");
+  out.push("", "## The documents asked on each agency's lines (other origin, sea)", "", "| Agency | Lines | Documents asked (lines) |", "|---|---|---|");
   const codes = [...new Set(LINES.flatMap((l) => l.agencies))].sort((a, b) => a - b);
   for (const n of codes) {
     const ls = LINES.filter((l) => l.agencies.includes(n));

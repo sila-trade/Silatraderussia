@@ -23,7 +23,7 @@ import { download } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { verifyHost } from "@/components/verify-host";
 import { attachmentOfWords, dutyEstWords, packageIntroWords, packageVerifyWords } from "@/lib/sila/broker-words";
-import { BROKER_PACKAGE_UI } from "@/lib/sila/broker-ui";
+import { BROKER_PACKAGE_UI, GOODS_UI } from "@/lib/sila/broker-ui";
 import { withVersion } from "@/lib/sila/doc-words";
 
 /** One printed page of the package: a white A4 sheet on screen, a page of its own on paper. */
@@ -186,7 +186,7 @@ function Inner() {
                     <td className="py-1.5 pe-2 text-end tabular-nums">{n(packed.lines[i].netKg)}</td>
                     <td className="py-1.5 pe-2 text-end tabular-nums">{n(packed.lines[i].grossKg)}</td>
                     <td className="py-1.5 pe-2 text-end tabular-nums">{n(l.value)}</td>
-                    <td className="py-1.5 pe-2 text-end tabular-nums">{est.each[i]?.gcc ? say(BROKER_PACKAGE_UI.n0Gcc) : `${est.each[i]?.rate ?? 0}%`}</td>
+                    <td className="py-1.5 pe-2 text-end tabular-nums">{`${est.each[i]?.rate ?? 0}%${est.each[i]?.pref ? ` · ${say(GOODS_UI.preference)}` : ""}`}</td>
                     <td className="py-1.5 text-end tabular-nums">{fmtNum(est.each[i]?.kwd ?? 0, lang)}</td>
                   </tr>
                 ))}

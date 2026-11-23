@@ -27,20 +27,18 @@ describe("the new-file form's steps", () => {
     expect(wizardModel(st, "gulf", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open" }), "").ok.deal).toBe(false);
   });
 
-  it("a new supplier is named by its name, e-mail and country; a GCC supplier's origin is stated, never assumed", () => {
+  it("a new supplier is named by its name, e-mail and country; the origin of a supplier in a country using the tariff preferences is stated, never assumed", () => {
     expect(wizardModel(st, "gulf", form({ exporter: "__new", newName: "Acme", newEmail: "not-an-email", newCountry: "CN" }), "").ok.supplier).toBe(false);
     expect(wizardModel(st, "gulf", form({ exporter: "__new", newName: "Acme", newEmail: "sales@acme.cn", newCountry: "CN" }), "").ok.supplier).toBe(true);
-    const sa = wizardModel(st, "gulf", form({ exporter: "__new", newName: "Najd", newEmail: "x@najd.sa", newCountry: "SA" }), "");
-    expect(sa.claims).toBe(true);
-    expect(sa.country).toBe("");
-    expect(sa.ok.supplier).toBe(false);
-    // goods made elsewhere: where they ship from is asked, and from a GCC country whether from its market or a free zone
-    const re = (x: Partial<WizardForm>) => wizardModel(st, "gulf", form({ exporter: "__new", newName: "Najd", newEmail: "x@najd.sa", newCountry: "SA", origin: "CN", ...x }), "");
+    const eg = wizardModel(st, "gulf", form({ exporter: "__new", newName: "Nile", newEmail: "x@nile.eg", newCountry: "EG" }), "");
+    expect(eg.claims).toBe(true);
+    expect(eg.country).toBe("");
+    expect(eg.ok.supplier).toBe(false);
+    // goods made elsewhere: where they ship from is asked
+    const re = (x: Partial<WizardForm>) => wizardModel(st, "gulf", form({ exporter: "__new", newName: "Nile", newEmail: "x@nile.eg", newCountry: "EG", origin: "CN", ...x }), "");
     expect(re({}).asksFrom).toBe(true);
     expect(re({}).ok.supplier).toBe(false);
-    expect(re({ leaves: "SA" }).asksMarket).toBe(true);
-    expect(re({ leaves: "SA" }).ok.supplier).toBe(false);
-    expect(re({ leaves: "SA", market: "fz" })).toMatchObject({ fromZone: true, ok: { supplier: true } });
+    expect(re({ leaves: "EG" }).ok.supplier).toBe(true);
   });
 
   it("goods from several suppliers go only under a payment with one beneficiary each, never a credit or a collection", () => {

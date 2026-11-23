@@ -99,22 +99,22 @@ describe("the certificate of origin a party asked for", () => {
 });
 
 describe("the origin or the carriage changed after the invoice", () => {
-  it("from China to the UAE: the invoice's reason gives way to the GCC certificate", () => {
+  it("from China to Bangladesh: the invoice's reason gives way to the certificate on form A (the least developed countries' list covers the fans)", () => {
     const id = open();
     invoice(id, false);
     expect(coos(id).map((i) => i.rule)).toEqual(["O-COO-INV"]);
-    COMMANDS.correctDetails(st, imp, id, { origin: "AE" });
-    expect(coos(id).map((i) => i.rule)).toEqual(["O-COO-GCC"]);
+    COMMANDS.correctDetails(st, imp, id, { origin: "BD" });
+    expect(coos(id).map((i) => i.rule)).toEqual(["O-COO-A"]);
   });
 
   // (finding 64, fixed; since 1 November the invoice's lines decide)
-  it("from the UAE to China: an invoice that gives each line's origin asks no certificate; one that leaves one out does", () => {
-    const id = open({ country: "AE" });
-    invoice(id, true, "AE");
+  it("from Bangladesh to China: an invoice that gives each line's origin asks no certificate; one that leaves one out does", () => {
+    const id = open({ country: "BD" });
+    invoice(id, true, "BD");
     COMMANDS.correctDetails(st, imp, id, { origin: "CN" });
-    // no longer the GCC certificate, and none for the invoice: it states each line's origin, as its sender signed it
+    // no longer the certificate on form A, and none for the invoice: it states each line's origin, as its sender signed it
     expect(coos(id)).toEqual([]);
-    expect(st.docs[item(id, "INV")!.doc!].lines?.[0].origin).toBe("AE");
+    expect(st.docs[item(id, "INV")!.doc!].lines?.[0].origin).toBe("BD");
     // one that leaves a line's origin out has the certificate asked
     correct(id, false);
     expect(coos(id).map((i) => i.rule)).toEqual(["O-COO-INV"]);

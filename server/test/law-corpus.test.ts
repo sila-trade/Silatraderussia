@@ -53,8 +53,9 @@ describe("the corpus", () => {
     }),
   ];
 
+  // (a floor for the gathering itself: the example files claim no tariff preference, so their origin claims cite nothing)
   it("finds the rules' citations", () => {
-    expect(all.length).toBeGreaterThan(200);
+    expect(all.length).toBeGreaterThan(150);
   });
 
   it("every citation names an instrument Sila lists, and an article its text has", () => {
@@ -111,8 +112,10 @@ describe("the corpus", () => {
 // lists, its languages), the test groups reach the lines their agency releases, the watcher watches rules that exist,
 // and the guide that explains a document names the law the rules apply.
 const TARIFF = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as
-  { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; marked?: Record<string, string[]>; added?: Record<string, string>; corrected?: Record<string, string> };
-const LINES: TariffLine[] = TARIFF.lines.map((l) => ({ code: l[0], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: TARIFF.decrees[l[8]] } : {}) }));
+  { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; marked?: Record<string, string[]>; added?: Record<string, string>; corrected?: Record<string, string>; pref?: Record<string, string> };
+// (the EAEU's tariff preferences on a line: "D" the developing countries' list, "L" the least developed ones', lower case in part)
+const prefOf = (m?: string): TariffLine["pref"] => (m ? { ...(/d/i.test(m) ? { developing: /D/.test(m) ? "whole" as const : "part" as const } : {}), ...(/l/i.test(m) ? { least: /L/.test(m) ? "whole" as const : "part" as const } : {}) } : undefined);
+const LINES: TariffLine[] = TARIFF.lines.map((l) => ({ code: l[0], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: TARIFF.decrees[l[8]] } : {}), ...(TARIFF.pref?.[l[0]] ? { pref: prefOf(TARIFF.pref[l[0]]) } : {}) }));
 const under = (p: string) => LINES.filter((l) => l.code.startsWith(p));
 const codesOf = (t: Trigger): string[] => ("hs" in t ? [...t.hs] : "all" in t ? t.all.flatMap(codesOf) : "any" in t ? t.any.flatMap(codesOf) : "not" in t ? codesOf(t.not) : []);
 /** a text the Russian platform shows: in Russian (Cyrillic), never left in English */
@@ -128,7 +131,7 @@ describe("the registry's connections", () => {
   });
 
   it("every requirement that reads the goods fires on some line, by sea, land or air, from an origin it names before it ends", () => {
-    const files: FileFacts[] = [{ originGroup: "other", mode: "sea", on: "2027-06-01" }, { originGroup: "gcc", mode: "land", on: "2027-06-01" }, { originGroup: "other", mode: "air", firstImport: true, on: "2027-06-01" },
+    const files: FileFacts[] = [{ originGroup: "other", mode: "sea", on: "2027-06-01" }, { originGroup: "developing", mode: "land", on: "2027-06-01" }, { originGroup: "other", mode: "air", firstImport: true, on: "2027-06-01" },
       { originGroup: "other", mode: "sea", origin: "DE", on: "2026-11-01" }];
     const dead = REQUIREMENTS.filter((r) => readsLines(r.when) && !LINES.some((l) => files.some((f) => meets(r.when, l, f) === true))).map((r) => r.id);
     expect(dead).toEqual([]);

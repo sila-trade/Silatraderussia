@@ -21,7 +21,7 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // Customs Instruction 43/2024 (18 August 2024): a certificate of origin goes with an import declaration only for a
-// duty-free origin (a GCC state's, an Arab state's); the invoice states the goods' origin, certified by the exporter,
+// tariff preference (goods of a developing or least developed country on the Commission's list); the invoice states the goods' origin, certified by the exporter,
 // and where it doesn't, a certificate of origin stands for it; and where the invoice gives each line's packages and gross
 // and net weight it stands for the packing list, but for food, an invoice shipped in parts and a credit that calls for
 // one. What an agency, a credit or a party asks for still goes on the file; and the release that carries the change
@@ -66,10 +66,13 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
 
 describe("the certificate of origin under Customs Instruction 43/2024", () => {
-  it("is asked only for a duty-free origin: the GCC certificate, the Arab certificate; none for other goods", () => {
+  it("is asked only for the tariff preference: the certificate on form A where the list covers the goods for their origin; none for other goods", () => {
     expect(item(open(), "COO")).toBeUndefined();
-    expect(item(open({ country: "AE" }), "COO")?.rule).toBe("O-COO-GCC");
-    expect(item(open({ country: "EG" }), "COO")?.rule).toBe("O-COO-ARAB");
+    // turmeric of a developing country, on its list; fans of a least developed one, on theirs
+    expect(item(open({ country: "EG", codes: ["0910300000"] }), "COO")?.rule).toBe("O-COO-A");
+    expect(item(open({ country: "BD" }), "COO")?.rule).toBe("O-COO-A");
+    // fans of a developing country: its list doesn't cover them, so no preference and no certificate
+    expect(item(open({ country: "EG" }), "COO")).toBeUndefined();
   });
 
   it("is good to add on goods an anti-dumping measure covers from the countries it names, for a named producer's rate", () => {
@@ -312,10 +315,10 @@ describe("an invoice that doesn't give each line's origin, under Customs Instruc
     expect(item(id, "COO")?.doc).toBeTruthy();
   });
 
-  it("asks nothing more where the rules ask a certificate already (a duty-free origin's); a party's own ask stands for none", () => {
-    const gcc = open({ country: "AE" });
-    invoice(gcc, [fans({ ...weighed, ...unstated })]);
-    expect(file(gcc).checklist.filter((i) => i.type === "COO").map((i) => i.rule)).toEqual(["O-COO-GCC"]);
+  it("asks nothing more where the rules ask a certificate already (the tariff preference's); a party's own ask stands for none", () => {
+    const pref = open({ country: "BD" });
+    invoice(pref, [fans({ ...weighed, ...unstated })]);
+    expect(file(pref).checklist.filter((i) => i.type === "COO").map((i) => i.rule)).toEqual(["O-COO-A"]);
     const asked = open();
     COMMANDS.askDocument(st, imp, asked, "COO", "ningbo");
     invoice(asked, [fans({ ...weighed, ...unstated })]);

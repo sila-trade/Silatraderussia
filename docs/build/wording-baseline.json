@@ -23,23 +23,23 @@
   }
  },
  "composed": {
-  "total": 577,
+  "total": 572,
   "files": {
    "web/src/lib/sila/actions.ts": 72,
    "web/src/lib/sila/plan.ts": 65,
-   "web/src/lib/sila/engine.ts": 32,
+   "web/src/lib/sila/engine.ts": 30,
    "web/src/lib/sila/bank-words.ts": 25,
    "web/src/lib/sila/file-words.ts": 19,
    "web/src/lib/sila/link-words.ts": 19,
    "web/src/lib/sila/bills.ts": 15,
    "web/src/lib/sila/request-message.ts": 14,
    "web/src/lib/sila/agency-words.ts": 13,
-   "web/src/lib/sila/filing.ts": 13,
    "web/src/lib/sila/law.ts": 12,
    "web/src/lib/sila/seed.ts": 12,
    "web/src/lib/sila/acts-words.ts": 11,
-   "web/src/lib/sila/goods-words.ts": 11,
+   "web/src/lib/sila/filing.ts": 11,
    "web/src/lib/sila/org-words.ts": 11,
+   "web/src/lib/sila/goods-words.ts": 10,
    "web/src/lib/sila/watch-words.ts": 10,
    "web/src/lib/sila/checklist-words.ts": 9,
    "web/src/lib/sila/customs-words.ts": 9,
@@ -107,5 +107,5 @@
   "total": 0,
   "files": {}
  },
- "moved": 2185
+ "moved": 2179
 }

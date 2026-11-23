@@ -121,13 +121,13 @@ describe("when a file reaches customs and the agencies", () => {
     expect(told.map((m) => m.person).sort()).toEqual(["p-ahmad", "p-enezi"]);
   });
 
-  it("re-exported goods from a GCC state are not a GCC origin claim", () => {
+  it("goods re-exported from another country are no claim to the tariff preference", () => {
     const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "mirqab" }) as string);
-    expect(file(id).checklist.some((i) => i.rule === "O-COO-GCC")).toBe(false);
+    expect(file(id).checklist.some((i) => i.rule === "O-COO-A")).toBe(false);
     send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     askCoo(id);
     send(id, "COO", { issuedIn: "SA", issuingBody: "Asharqia Chamber", form: "general", legalised: true, lines: [{ ...line, hs: "030311" }] });
-    expect(file(id).checklist.some((i) => i.rule === "O-COO-GCC")).toBe(false);
+    expect(file(id).checklist.some((i) => i.rule === "O-COO-A")).toBe(false);
     expect(originClaim(st, file(id))).toBeUndefined();
     const origin = file(id).checks.find((c) => c.key === "origin")!;
     expect(origin.state).toBe("pass");

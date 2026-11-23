@@ -11,7 +11,7 @@ import { DOC, GOODS, GOODS_ORDER, LAYER, MILESTONE, MILESTONES, MODE, PROFILE, t
 import { useMe } from "@/lib/sila/me";
 import { whenOf } from "@/lib/sila/process";
 import { addRule, toggleRule } from "@/lib/sila/store";
-import { DOC_TYPES, type DocType, type Goods, type Layer, type Milestone, type Mode, type Rule } from "@/lib/sila/types";
+import { DOC_TYPES, type DocType, type Goods, type Layer, type Milestone, type Mode, type OriginGroup, type Rule } from "@/lib/sila/types";
 import { useT } from "@/components/i18n-provider";
 import { filesWords } from "@/lib/sila/count-words";
 import { AD_RULES_UI } from "@/lib/sila/admin-ui";
@@ -21,7 +21,7 @@ const LAYERS: Layer[] = ["baseline", "origin", "mode", "goods", "terms", "paymen
 /** What each layer adds to a file's checklist. */
 const LAYER_HINT: Record<Layer, { en: string; ar: string; ru?: string }> = {
   baseline: { en: "Every import, whatever the goods or the route.", ar: "جميع عمليات الاستيراد، أياً كانت البضاعة أو الطريق.", ru: "Любой импорт, независимо от товаров и маршрута." },
-  origin: { en: "By where the goods come from: inside the GCC or outside it.", ar: "بحسب منشأ البضاعة: داخل دول الخليج أو خارجها.", ru: "По происхождению товаров: из стран ССАГПЗ или из других стран." },
+  origin: { en: "By where the goods come from: a developing or least developed country using the EAEU's tariff preferences, or another.", ar: "بحسب منشأ البضاعة: دولة نامية أو أقل نمواً مستفيدة من الأفضليات التعريفية للاتحاد، أو غيرها.", ru: "По происхождению товаров: развивающаяся или наименее развитая страна — пользователь системы тарифных преференций ЕАЭС или иная страна." },
   mode: { en: "By how the goods travel: sea, air or road.", ar: "بحسب وسيلة النقل: بحري أو جوي أو بري.", ru: "По виду транспорта: море, воздух или автодорога." },
   goods: { en: "By the agencies Kuwait's tariff names for each line; by the type of goods until the codes are known.", ar: "بحسب الجهات التي تذكرها التعرفة الكويتية لكل بند، وبنوع البضاعة حتى تُعرف الرموز.", ru: "По контролирующим органам, которые тариф отмечает для каждой позиции; по виду товаров, пока коды не известны." },
   terms: { en: "By the terms of sale on the invoice.", ar: "بحسب شروط البيع في الفاتورة.", ru: "По условиям поставки в инвойсе." },
@@ -36,7 +36,7 @@ export default function Rules() {
   const [adding, setAdding] = useState(false);
   const [layer, setLayer] = useState<Layer>("baseline");
   const [view, setView] = useState<"rules" | "sources" | "law">("rules");
-  const blank = { type: "HEALTH" as DocType, layer: "goods" as Layer, mode: "sea" as Mode, origin: "non_gcc" as "gcc" | "non_gcc", goods: "food" as Goods, owner: "exporter" as Rule["owner"], due: "before_arrival" as Milestone, note: "", source: "", hs: "" };
+  const blank = { type: "HEALTH" as DocType, layer: "goods" as Layer, mode: "sea" as Mode, origin: "other" as OriginGroup, goods: "food" as Goods, owner: "exporter" as Rule["owner"], due: "before_arrival" as Milestone, note: "", source: "", hs: "" };
   const [f, setF] = useState(blank);
   if (!me) return null;
   const st = me.st;
@@ -65,7 +65,7 @@ export default function Rules() {
           {sel("ru-type", say(AD_RULES_UI.document), f.type, (v) => setF({ ...f, type: v as DocType }), DOC_TYPES.map((t) => ({ v: t, l: L(DOC[t].name) })))}
           {sel("ru-layer", say(AD_RULES_UI.appliesTo), f.layer, (v) => setF({ ...f, layer: v as Layer }), (["baseline", "origin", "mode", "goods"] as Layer[]).map((x) => ({ v: x, l: L(LAYER[x]) })))}
           {f.layer === "mode" && sel("ru-mode", say(AD_RULES_UI.transport), f.mode, (v) => setF({ ...f, mode: v as Mode }), (["sea", "air", "land"] as Mode[]).map((m) => ({ v: m, l: L(MODE[m]) })))}
-          {f.layer === "origin" && sel("ru-origin", say(AD_RULES_UI.origin), f.origin, (v) => setF({ ...f, origin: v as "gcc" | "non_gcc" }), [{ v: "non_gcc", l: say(AD_RULES_UI.nonGccOrigin) }, { v: "gcc", l: say(AD_RULES_UI.gccOrigin) }])}
+          {f.layer === "origin" && sel("ru-origin", say(AD_RULES_UI.origin), f.origin, (v) => setF({ ...f, origin: v as OriginGroup }), [{ v: "other", l: say(AD_RULES_UI.otherOrigin) }, { v: "developing", l: say(AD_RULES_UI.developingOrigin) }, { v: "least", l: say(AD_RULES_UI.leastOrigin) }])}
           {f.layer === "goods" && sel("ru-goods", say(AD_RULES_UI.goods), f.goods, (v) => setF({ ...f, goods: v as Goods }), GOODS_ORDER.map((g) => ({ v: g, l: L(GOODS[g].name) })))}
           {f.layer === "goods" && <div className="sm:col-span-2"><label className={label} htmlFor="ru-hs">{say(AD_RULES_UI.onlyTheseTariffCodesOptional)}</label><input id="ru-hs" value={f.hs} onChange={(e) => setF({ ...f, hs: e.target.value })} placeholder="2523, 252329" className={cx(field, "ltr")} /></div>}
           {sel("ru-owner", say(AD_RULES_UI.whoProvidesIt), f.owner, (v) => setF({ ...f, owner: v as Rule["owner"] }), owners.map((o) => ({ v: o, l: ownerName(o) })))}

@@ -88,8 +88,8 @@ export function makers(st: State, s: Shipment): (l: Pick<Line, "part">, at?: num
   };
 }
 
-/** The duty-free origin claim fails (the certificate doesn't bear it out): a GCC line says so beside its 0%, as the summary does. */
-export const gccClaimUnmet = (st: State, s: Shipment) => originClaim(st, s)?.state === "fail";
+/** The tariff preference fails (the document of origin doesn't bear it out): a preferential line says so beside its rate, as the summary does. */
+export const prefClaimUnmet = (st: State, s: Shipment) => originClaim(st, s)?.state === "fail";
 
 /** Sila's duty estimate for the file's invoice lines, on the customs value (the same figure on the sheet, its items and the PDF). */
 export function sheetDuty(st: State, s: Shipment) {
@@ -104,8 +104,8 @@ export function sheetDuty(st: State, s: Shipment) {
 }
 
 /**
- * Sila's duty estimate in words, as the sheet, the filing step and the package say it: duty-free as GCC goods only as far
- * as the certificate bears the claim out (as the file and customs see it), the duty otherwise; none when unrated.
+ * Sila's duty estimate in words, as the sheet, the filing step and the package say it: under the tariff preference only as
+ * far as the document of origin bears it out (as the file and customs see it), the duty otherwise; none when unrated.
  */
 
 /**
@@ -149,19 +149,22 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
     if (!est.rated) return undefined;
     return tx(`${fmtFils(est.kwd, "en")}, the lines exempt under ${inSentence(named.en)} ${ex.ref} left out`, `${fmtFils(est.kwd, "ar")}، دون البنود المعفاة بموجب ${named.ar} ${ex.ref}`, `${fmtFils(est.kwd, "ru")} — без строк, освобожденных по основанию «${ruOf(named)}» ${ex.ref}`);
   }
-  // 0% on every line in the tariff (and no origin claim behind it): nothing to convert into dinars
-  if (est.each.every((x) => x.tariff && !x.gcc && !x.arab && !x.specific && x.rate === 0)) return tx("None, as the goods are duty-free", "لا رسوم، فالبضاعة معفاة", "Нет, так как товары беспошлинные");
-  if (!est.each.every((x) => x.gcc)) return !est.rated ? undefined : est.kwd === 0 && !est.each.some((x) => !x.tariff) ? tx("None, as the goods are duty-free", "لا رسوم، فالبضاعة معفاة", "Нет, так как товары беспошлинные") : fmtFils(est.kwd, lang);
-  // GCC goods whose certificate bears the claim out owe none, whatever the invoice's currency: no rate needed to say so
+  // 0% on every line in the tariff (and no preference behind it): nothing to convert
+  if (est.each.every((x) => x.tariff && !x.pref && !x.specific && x.rate === 0)) return tx("None, as the goods are duty-free", "لا رسوم، فالبضاعة معفاة", "Нет, так как товары беспошлинные");
+  if (!est.each.some((x) => x.pref)) return !est.rated ? undefined : est.kwd === 0 && !est.each.some((x) => !x.tariff) ? tx("None, as the goods are duty-free", "لا رسوم، فالبضاعة معفاة", "Нет, так как товары беспошлинные") : fmtFils(est.kwd, lang);
+  // goods under the EAEU's tariff preference: the duty with it as far as the document of origin bears it out (none on a
+  // least developed country's goods, whatever the invoice's currency: no rate needed to say so), without it otherwise
   const coo = docOf(st, s, "COO"), claim = originClaim(st, s), met = !claim || claim.state === "pass" || claim.state === "warn";
-  if (!met && !est.rated) return undefined;
-  const owed = met ? 0 : claim!.stake;
-  // (two suppliers' certificates read together carry both numbers: "under certificates A and B", never "certificate A, B";
+  const free = est.each.every((x) => x.free);
+  if (!est.rated && !(met && free)) return undefined;
+  // (two suppliers' documents read together carry both numbers: "under certificates A and B", never "certificate A, B";
   // audit of 15 November)
   const nums = (coo?.number ?? "").split(/\s*,\s*/).filter(Boolean);
-  if (!owed) return renderBi(msg("filing.gccNone", { n: { n: nums.length }, nums: { list: nums.map((code) => ({ code })) } }))[lang];
-  return claim!.state === "fail" ? tx(`About ${fmtFils(owed, "en")}: the duty-free claim isn't met`, `نحو ${fmtFils(owed, "ar")}: لم يثبت الإعفاء`, `Около ${fmtFils(owed, "ru")}: условия беспошлинного ввоза не выполнены`)
-    : tx(`None once the certificate of origin backs the duty-free claim. About ${fmtFils(owed, "en")} otherwise`, `لا رسوم بعد أن تثبت شهادة المنشأ الإعفاء، ونحو ${fmtFils(owed, "ar")} دونها`, `Нет, когда сертификат о происхождении подтвердит беспошлинный ввоз. Иначе около ${fmtFils(owed, "ru")}`);
+  if (met) return free ? renderBi(msg("filing.prefNone", { n: { n: nums.length }, nums: { list: nums.map((code) => ({ code })) } }))[lang]
+    : inLang(tx, msg("filing.prefWith", { duty: { code: fmtFils(est.kwd, lang) } }));
+  const without = { code: fmtFils(est.kwd + claim!.stake, lang) };
+  return claim!.state === "fail" ? inLang(tx, msg("filing.prefUnmet", { without }))
+    : inLang(tx, msg("filing.prefPending", { with: free ? { text: { en: "None", ar: "لا رسوم", ru: "Нет" } } : { text: { en: fmtFils(est.kwd, lang), ar: fmtFils(est.kwd, lang), ru: fmtFils(est.kwd, lang) } }, without }));
 }
 
 /** What the declaration sheet's certificates and permits never list besides the transport documents (catalog.ts
@@ -206,7 +209,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const means = s.mode === "sea" ? [tr?.vessel, tr?.voyage].filter(Boolean).join(" · ")
     : s.mode === "air" ? tr?.flight ?? "" : tr?.plate ?? "";
   const place = (p?: Bi, code?: string) => (p ? `${L(p)}${code ? ` (${code})` : ""}` : code ?? "—");
-  const gcc = est.each.length > 0 && est.each.every((x) => x.gcc);
+  const pref = est.each.some((x) => x.pref);
   // (the totals the declaration states: its items' as filing.ts packedLines reads them, one reading for the header and the
   // lines; manual run M10: a bulk header of 25,012,400 kg over lines at 0 kg)
   const packedAll = packedLines(st, s, goodsLines(st, s));
@@ -280,7 +283,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Freight", "أجور الشحن", "Фрахт"), ...part(v.freight) },
       { k: tx("Insurance", "التأمين", "Страхование"), ...part(v.insurance) },
       { k: tx("Customs value (CIF), approximate", "القيمة الجمركية (CIF)، تقريبية", "Таможенная стоимость (CIF), приблизительно"), v: v.invoice && v.rated ? `${fmtFils(v.kwd, lang)}${v.complete ? "" : tx(" without the freight", " دون أجور الشحن", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `، دون الرسوم والتوصيل بعد الاستيراد كما تبيّنها الفاتورة (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ar")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", "، سعر DDP شاملاً الرسوم الكويتية والتوصيل بعد الاستيراد: يُصرَّح بها دونهما متى فصلتهما الفاتورة", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
-      { k: tx("Duty, Sila's estimate", "الرسوم، تقدير صلة", "Пошлина, оценка Sila"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: gcc ? coo : undefined },
+      { k: tx("Duty, Sila's estimate", "الرسوم، تقدير صلة", "Пошлина, оценка Sila"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: pref ? coo : undefined },
       // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
       ...(HOME.country === "RU" ? [
         { k: tx("Import VAT, Sila's estimate", "Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila"), v: v.invoice && v.rated && sheetDuty(st, s).rated ? `${fmtFils(importVat(v.kwd, sheetDuty(st, s).kwd), lang)} (22 %)` : "—" },

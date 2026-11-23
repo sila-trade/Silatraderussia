@@ -281,8 +281,13 @@ export type Collection = (typeof COLLECTIONS)[number];
 /** Who owes a rule's document: a party by its role; "freight" is the forwarder that bills the freight, else the importer. */
 export const RULE_OWNERS = [...PROFILES, "broker", "agent", "freight"] as const;
 export type RuleOwner = (typeof RULE_OWNERS)[number];
-/** Where the goods come from, as Kuwait's rules group origins. */
-export const ORIGIN_GROUPS = ["gcc", "non_gcc", "arab", "other"] as const;
+/** A document of origin's form: a certificate on form A, the exporter's declaration of origin on the commercial documents
+ * (both for the EAEU's tariff preference, Решение Совета ЕЭК № 60, пп. 24, 32), or a general certificate of origin. */
+export const COO_FORMS = ["a", "declaration", "general"] as const;
+export type CooForm = (typeof COO_FORMS)[number];
+/** Where the goods come from, as the EAEU's tariff preferences group origins (Договор о ЕАЭС ст. 36): a developing
+ * country, a least developed one, both users of the Union's system of preferences, or any other. */
+export const ORIGIN_GROUPS = ["developing", "least", "other"] as const;
 export type OriginGroup = (typeof ORIGIN_GROUPS)[number];
 
 export type Line = {
@@ -453,11 +458,11 @@ export type Doc = {
    */
   basis?: "ce" | "lab" | "mra";
   /**
-   * a certificate of origin: its form (a GCC or Arab certificate, for duty-free entry, or the general one), the country
-   * whose chamber issued it, and the company it names as the producer: a party on Sila (`producer`), or its name as
-   * the certificate prints it when it isn't one (`producerName`)
+   * a document of origin: its form (a certificate on form A or the exporter's declaration of origin, for the EAEU's tariff
+   * preference, or a general certificate), the country whose body issued it, and the company it names as the producer: a
+   * party on Sila (`producer`), or its name as the certificate prints it when it isn't one (`producerName`)
    */
-  form?: "gcc" | "arab" | "general";
+  form?: CooForm;
   issuedIn?: string;
   producer?: string;
   producerName?: string;
@@ -1253,8 +1258,6 @@ export type Rule = {
     bulk?: boolean;
     /** by road under one multimodal bill from origin (true), or under the road consignment note (false); absent, either */
     multimodal?: boolean;
-    /** "gcc": the goods leave from a GCC country other than the one they were made in (already inside the customs union) */
-    from?: "gcc";
     /** only while an invoice on the file doesn't state the goods' origin with its exporter's certification */
     invoiceUncertified?: true };
   /** the requirements (regulation/requirements.ts) a goods rule asks the document for */

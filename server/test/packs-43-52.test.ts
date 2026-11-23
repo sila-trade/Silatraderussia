@@ -27,7 +27,10 @@ type Ac = { org: string; person: string };
 const imp: Ac = { org: "gulf", person: "p-fatima" }, sup: Ac = { org: "tawfiq", person: "p-tawfiq" }, broker: Ac = { org: "mirqab", person: "p-khalid" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const item = (id: string, t: string) => { const i = [...file(id).checklist].reverse().find((x) => x.type === t && !x.doc) ?? file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${asked(id)}`); return i; };
+// (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
+// certificate goes on the file once the importer asks for it)
+const askCoo = (id: string, t: string) => { if (t === "COO" && !file(id).checklist.some((x) => x.type === "COO")) COMMANDS.askDocument(st, imp, id, "COO", file(id).exporter); };
+const item = (id: string, t: string) => { askCoo(id, t); const i = [...file(id).checklist].reverse().find((x) => x.type === t && !x.doc) ?? file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${asked(id)}`); return i; };
 const asked = (id: string) => file(id).checklist.map((i) => `${i.type}(${i.owner}${i.doc ? "" : ", open"})`).join(", ");
 const check = (id: string, k: string) => runChecks(st, file(id)).filter((c) => c.key === k).map((c) => `${c.state}: ${c.label.en} :: ${c.detail?.en ?? ""}`);
 const failing = (id: string) => runChecks(st, file(id)).filter((c) => c.state === "fail" || c.state === "warn").map((c) => `${c.key}: ${c.detail?.en}`);
@@ -57,7 +60,7 @@ const invoice = (id: string, f: F, o: { tag?: string; hs?: Record<number, string
   return send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: rule(f), total: Math.round(ln.reduce((a, l) => a + l.value, 0) * 100) / 100, marks: f.marks, lines: ln, ...PAY, ...o.more }, o.tag ?? "INV");
 };
 const coo = (id: string, f: F, tag = "COO") =>
-  send(id, sup, "COO", { number: f.coo.number, date: f.coo.date ?? f.dates.coo ?? f.dates.inv, form: "gcc", issuedIn: "SA", issuingBody: f.coo.chamber ?? "Ministry of Industry and Mineral Resources", producerName: f.producer.ar ?? f.producer.name, lines: lines(f.lines) }, tag);
+  send(id, sup, "COO", { number: f.coo.number, date: f.coo.date ?? f.dates.coo ?? f.dates.inv, form: "general", issuedIn: "SA", issuingBody: f.coo.chamber ?? "Ministry of Industry and Mineral Resources", producerName: f.producer.ar ?? f.producer.name, lines: lines(f.lines) }, tag);
 const pl = (id: string, f: F) => { if (has(id, "PL")) send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f.lines) }); };
 const LINE = "pearl";
 const bankId = () => Object.values(st.orgs).find((o) => o.kind === "bank")!.id;

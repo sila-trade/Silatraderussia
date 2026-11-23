@@ -416,13 +416,13 @@ describe("an amount reads as documents write it (manual run 11, M145)", () => {
   });
 });
 
-describe("a duty-free claim names the goods' country before the agreement (manual run 12, M146)", () => {
-  it("Arab goods of Iraq under GAFTA, in Arabic as a حال in the accusative", () => {
-    const c = { group: "arab", country: "IQ", lines: [{ desc: { en: "Washed silica sand", ar: "رمل سيليكا مغسول" } }], proofs: [] } as never;
-    expect(originLine(c).en).toBe("Duty-free as Arab goods of Iraq under GAFTA: washed silica sand");
-    expect(originLine(c).ar).toBe("إعفاء من الرسوم بوصفها سلعاً عربية منشؤها العراق ضمن منطقة التجارة الحرة العربية الكبرى: رمل سيليكا مغسول");
-    const gcc = { group: "gcc", country: "OM", lines: [{ desc: { en: "Tomatoes", ar: "طماطم" } }], proofs: [] } as never;
-    expect(originLine(gcc).en).toBe("Duty-free as GCC national products of Oman: tomatoes");
+describe("a tariff preference names what it gives and the goods' country before the goods (manual run 12, M146)", () => {
+  it("the country named, never declined, in Russian", () => {
+    const c = { group: "developing", country: "EG", lines: [{ desc: { en: "Paint brushes", ar: "فرش طلاء", ru: "Кисти малярные" } }], proofs: [] } as never;
+    expect(originLine(c).en).toBe("Tariff preference, 75% of the rate, for goods of Egypt: paint brushes");
+    expect(originLine(c).ru).toBe("Тарифная преференция (75% ставки), страна происхождения — Египет: кисти малярные");
+    const least = { group: "least", country: "BD", lines: [{ desc: { en: "Table fans", ar: "مراوح طاولة", ru: "Вентиляторы настольные" } }], proofs: [] } as never;
+    expect(originLine(least).en).toBe("Tariff preference, duty-free, for goods of Bangladesh: table fans");
   });
 });
 

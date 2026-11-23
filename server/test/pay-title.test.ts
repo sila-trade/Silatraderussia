@@ -3,7 +3,6 @@ import { COMMANDS, type Confirmed, type Entered, type NewShipment } from "@core/
 import { FORM } from "./form";
 import { nextActs, presentationDue } from "@core/bank";
 import { isActionable, isOpen } from "@core/engine";
-import { originGroup } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
 import { titleNext, acceptRulebook } from "@core/parties";
 import { planFor, type Plan } from "@core/plan";
@@ -196,9 +195,9 @@ describe("payment and title, every combination", () => {
     // under CIF and CIP the seller's insurance certificate is on the file, and goes with the documents to the bank
     const insured = /^(CIF|CIP)\b/.test(file().incoterm ?? "");
     if (insured !== file().checklist.some((i) => i.type === "INSCERT")) fail("opened", `insurance certificate on the file: ${!insured}, terms ${file().incoterm}`);
-    // (no packing list: the invoice gives each line's packages and weights; and a certificate of origin only for goods of a
-    // duty-free origin: Customs Instruction 43/2024)
-    const duty = ["gcc", "arab"].includes(originGroup(file().origin.country));
+    // (no packing list: the invoice gives each line's packages and weights; and a certificate of origin only for goods the
+    // tariff preference reaches: of a user country, on its list)
+    const duty = file().checklist.some((i) => i.rule === "O-COO-A");
     const expected = ["INV", ...(duty ? ["COO"] : []), st.docs[item("BL").doc!].type, ...(insured ? ["INSCERT"] : []), ...(pay === "da" ? ["BOE"] : [])].sort();
     if (short) {
       // Sila's pre-check finds the invoice over the credit: held for the seller to decide, never by anyone else

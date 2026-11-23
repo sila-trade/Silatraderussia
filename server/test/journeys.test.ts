@@ -41,7 +41,7 @@ import { creditCancelWords } from "@core/acts-words";
 import { agencyChecks, agencyFiles, agencyItems, agencyScope, checkSummary, finalFor, forAgency, isRefusal, needsBooking, outcomesOf, suggestPath } from "@core/agency";
 import { applicationComplete, atCustoms, canAnswerPresentation, canDate, canDeclineOrder, canSendAdvice, creditStands, declinableAs } from "@core/policy";
 import * as rules from "@core/policy";
-import { DOC, docAs, docOn, incotermOf, papersFor, paymentOf, POSTS, RULES, termsWords, TRANSPORT_ITEMS } from "@core/catalog";
+import { DOC, docAs, docOn, incotermOf, originGroup, papersFor, paymentOf, POSTS, RULES, termsWords, TRANSPORT_ITEMS } from "@core/catalog";
 import { AGENCY_BODIES, authority } from "@core/law";
 import { handChecks, highOn } from "@core/review";
 import { isLicensed } from "@core/roles";
@@ -554,7 +554,7 @@ function regOpening(c: Combo): [Partial<NewShipment>, Setup] {
 }
 /** what a combination's file reads in the registry's triggers: its goods lines, carriage, origin and arrival day */
 const factsOfCombo = (c: Combo, codes: string[]) => ({ kw: tariffLines(codes.map((hs) => ({ hs }))), facts: { mode: CARRIAGE[c.carriage].mode, origin: SELLERS[c.seller].country,
-  originGroup: SELLERS[c.seller].country === "SA" ? "gcc" as const : ["EG", "IQ"].includes(SELLERS[c.seller].country) ? "arab" as const : "other" as const, on: c.arrival === "2027" ? "2027-01-25" : "2026-10-31" } });
+  originGroup: originGroup(SELLERS[c.seller].country), on: c.arrival === "2027" ? "2027-01-25" : "2026-10-31" } });
 const on = (part: string) => (part === PART.split(":")[0] ? describe : describe.skip);
 const DAY = 86_400_000, AT = Date.parse("2026-10-01T09:00:00.000Z"), ETD = AT + 10 * DAY, ETA = AT + 30 * DAY;
 const iso = (t: number) => new Date(t).toISOString();

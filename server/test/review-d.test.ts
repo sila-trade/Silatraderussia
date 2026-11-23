@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { DOC, docAs, docOn } from "@core/catalog";
+import { ruOf } from "../../web/src/lib/i18n";
 import { canReclassify } from "@core/policy";
 import { isDeclared, originWaitWords, reasonNow, recheck, runChecks } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
@@ -21,9 +22,9 @@ let st: State;
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
 
-const gcc = (): Shipment => {
-  const s = st.shipments.find((x) => x.origin.country === "SA")!;
-  const coo = { id: "c-1", type: "COO", owner: s.exporter, rule: "O-COO-GCC", label: { en: "GCC certificate of origin", ar: "شهادة المنشأ الخليجية" } } as unknown as ChecklistItem;
+const pref = (): Shipment => {
+  const s = st.shipments[0];
+  const coo = { id: "c-1", type: "COO", owner: s.exporter, rule: "O-COO-A" } as unknown as ChecklistItem;
   return { ...s, checklist: [...s.checklist.filter((i) => i.type !== "COO"), coo] };
 };
 
@@ -145,19 +146,20 @@ describe("run D", () => {
     expect(keyFor("createShipment", [{ ...args[0], codes: ["3925909999"] }], 10_500)).not.toBe(keyFor("createShipment", args, 10_400));
   });
 
-  it("a GCC file names its certificate of origin the GCC's everywhere, until a general one is sent (D337)", () => {
-    const s = gcc();
-    expect(docOn(s, "COO").en).toBe("GCC certificate of origin");
-    expect(docAs(s, undefined, "COO").en).toBe("GCC certificate of origin");
-    // the copy as it is: a general certificate sent where the GCC's was asked
+  it("a file claiming the tariff preference names its document of origin the certificate on form A everywhere, until another form is sent (D337)", () => {
+    const s = pref();
+    expect(ruOf(docOn(s, "COO"))).toBe("Сертификат о происхождении товара формы «А»");
+    expect(ruOf(docAs(s, undefined, "COO"))).toBe("Сертификат о происхождении товара формы «А»");
+    // the copy as it is: a general certificate, or the exporter's declaration of origin, sent where form A was asked
     expect(docAs(s, { type: "COO", form: "general" }).en).toBe(DOC.COO.name.en);
     expect(docAs(s, { type: "COO" }).en).toBe(DOC.COO.name.en);
-    expect(docAs(s, { type: "COO", form: "gcc" }).en).toBe("GCC certificate of origin");
+    expect(ruOf(docAs(s, { type: "COO", form: "declaration" }))).toBe("Декларация о происхождении товара");
+    expect(ruOf(docAs(s, { type: "COO", form: "a" }))).toBe("Сертификат о происхождении товара формы «А»");
     // the origin check and customs' origin card wait for it by that name
-    expect(originWaitWords(s, true, true).en).toBe("Waiting for the invoice and the GCC certificate of origin");
-    expect(originWaitWords(s, false, true).ar).toBe("بانتظار شهادة المنشأ الخليجية");
+    expect(ruOf(originWaitWords(s, true, true))).toBe("Ожидаются инвойс и сертификат о происхождении товара формы «А»");
+    expect(ruOf(originWaitWords(s, false, true))).toBe("Ожидается сертификат о происхождении товара формы «А»");
     // two rules asking it in two ways: its plain name
-    const both = { ...s, checklist: [...s.checklist, { id: "c-2", type: "COO", rule: "O-COO-ARAB" } as unknown as ChecklistItem] };
+    const both = { ...s, checklist: [...s.checklist, { id: "c-2", type: "COO", rule: "O-COO-INV" } as unknown as ChecklistItem] };
     expect(docOn(both, "COO").en).toBe(DOC.COO.name.en);
   });
 });
