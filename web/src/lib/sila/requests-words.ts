@@ -60,7 +60,7 @@ export function askedBriefWords(st: Pick<State, "orgs">, x: Asked, today = kwDay
     dates: x.etd || x.eta ? (() => {
       const left = x.etd ? (reached(x.etd, today) ? renderBi(msg("requests.askedBriefWords.3", { etd: { date: x.etd } })) : renderBi(msg("requests.askedBriefWords.4", { etd: { date: x.etd } }))) : undefined;
       const at = x.eta ? arrivalWords(x.eta, today) : undefined;
-      return b([left?.en ?? "", at?.en ?? ""].filter(Boolean).join(" · "), [left?.ar ?? "", at?.ar ?? ""].filter(Boolean).join(" · "));
+      return b([left?.en ?? "", at?.en ?? ""].filter(Boolean).join(" · "), [left?.ar ?? "", at?.ar ?? ""].filter(Boolean).join(" · "), [left ? ruOf(left) : "", at ? ruOf(at) : ""].filter(Boolean).join(" · "));
     })() : b("With the booking", "مع الحجز", "С бронированием"),
     customs: x.customs === undefined ? undefined : x.customs ? (agenciesOn() ? fragment(msg("requests.askedBriefWords.5", { imp: { text: imp } }))
       : fragment(msg("requests.askedBriefWords.6", { imp: { text: imp } }))) : b("Not before arrival", "ليس قبل الوصول", "Не до прибытия") };

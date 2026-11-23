@@ -95,9 +95,9 @@ export function valueReview(st: State, s: Shipment) {
   if (!inv?.lines?.length) return undefined;
   const currency = invoiceCurrency(st, s), uplift = cifUplift(st, s), cv = customsValue(st, s);
   const n = (x: number) => x.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const money = (x: number) => b(`${HOME.currency.code} ${n(x)}`, `${n(x)} ${HOME.currency.ar}`);
+  const money = (x: number) => b(`${HOME.currency.code} ${n(x)}`, `${n(x)} ${HOME.currency.ar}`, `${n(x)} ${HOME.currency.ar}`);
   // (duty at stake in whole dinars, as the card's heading says it: one figure on the screen)
-  const whole = (x: number) => { const v = Math.round(x).toLocaleString("en-GB"); return b(`${HOME.currency.code} ${v}`, `${v} ${HOME.currency.ar}`); };
+  const whole = (x: number) => { const v = Math.round(x).toLocaleString("en-GB"); return b(`${HOME.currency.code} ${v}`, `${v} ${HOME.currency.ar}`, `${v} ${HOME.currency.ar}`); };
   const exported = exportGaps(st, s);
   const priced = new Set(exported?.under.map((g) => g.hs) ?? []);
   const rateOf = stakeRate(st, s);

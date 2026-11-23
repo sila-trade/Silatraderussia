@@ -32,7 +32,6 @@ export const BILL_UI = {
   hsCode: b("HS code", "الرمز", "Код ТН ВЭД"),
   inContainer: b("In container", "في الحاوية", "В контейнере"),
   kind: b("Kind", "النوع", "Вид"),
-  kuwait: b("Kuwait", "الكويت", "Кувейт"),
   marks: b("Marks", "العلامات", "Маркировка"),
   marksAndNumbers: b("Marks and numbers", "العلامات والأرقام", "Маркировка и номера"),
   nonNegotiableGoodsAreDelivered: b("Non-negotiable. Goods are delivered to the named consignee without surrender of an original.", "غير قابلة للتداول، وتُسلَّم البضاعة للمرسل إليه المسمّى دون تسليم أصل.", "Необоротный. Груз выдается названному грузополучателю без сдачи оригинала."),

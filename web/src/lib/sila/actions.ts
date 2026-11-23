@@ -166,7 +166,7 @@ export function applyRules(st: State, s: Shipment, before: Rule[]) {
     if (was.owner !== it.owner) { unask(it, was.owner); ask(it); moved.push(it); }
   }
   for (const { org, it } of withdrawn) notify(st, wsOf(st, org), org, fileTitle(s, renderBi(msg("title.applyRules.notNeeded", { label: { text: it.label }, g: { key: arFem(it.label.ar) ? "f" : "m" } }))),
-    b("This shipment no longer needs it from you: there is nothing to send for it.", arFem(it.label.ar) ? "لم تعد هذه الشحنة تحتاجها منكم: لا شيء لإرساله." : "لم تعد هذه الشحنة تحتاجه منكم: لا شيء لإرساله."), fileHref(wsOf(st, org), s.id), { mail: "update" });
+    b("This shipment no longer needs it from you: there is nothing to send for it.", arFem(it.label.ar) ? "لم تعد هذه الشحنة تحتاجها منكم: لا شيء لإرساله." : "لم تعد هذه الشحنة تحتاجه منكم: لا شيء لإرساله.", "Для этой поставки он от вас больше не нужен: отправлять нечего."), fileHref(wsOf(st, org), s.id), { mail: "update" });
   // the importer and its broker hear only what changes what someone sends: a document now needed, one no longer needed,
   // or one now from another company; nothing where the change asks nothing of anyone
   const more = [...asked, ...packed.added], fewer = [...dropped, ...packed.dropped];
@@ -3109,7 +3109,7 @@ export function answerCreditCancel(st: State, a: Actor, shipId: string, accept: 
     : msg("notice.answerCreditCancel.1", { until: { text: until } }), fileHref(wsOf(st, issuer), s.id), { mail: "decision" });
   notify(st, wsOf(st, s.importer), s.importer, title, accept ? msg("notice.answerCreditCancel.2", { bank: { text: bank } })
     : msg("notice.answerCreditCancel.3", { until: { text: until }, seller: { text: seller } }), `/trade/shipment/?id=${s.id}`, { mail: "decision" });
-  audit(st, a, wsOf(st, a.org), b(accept ? `Agreed to cancel letter of credit ${k.ref} on ${s.id}` : `Kept letter of credit ${k.ref} on ${s.id}`, accept ? `وافق على إلغاء الاعتماد ${k.ref} في ${s.id}` : `أبقى الاعتماد ${k.ref} في ${s.id}`));
+  audit(st, a, wsOf(st, a.org), b(accept ? `Agreed to cancel letter of credit ${k.ref} on ${s.id}` : `Kept letter of credit ${k.ref} on ${s.id}`, accept ? `وافق على إلغاء الاعتماد ${k.ref} في ${s.id}` : `أبقى الاعتماد ${k.ref} في ${s.id}`, accept ? `Согласие на отмену аккредитива ${k.ref} по ${s.id}` : `Аккредитив ${k.ref} по ${s.id} сохранен`));
 }
 
 /**
@@ -3126,7 +3126,7 @@ export function recordCreditCancel(st: State, a: Actor, shipId: string, cancelle
   const k = creditOf(st, s)!, c = s.creditCancel!, bank = orgName(st, a.org), seller = orgName(st, s.exporter);
   c.outcome = { cancelled, at: now(), by: a.person, ...(ref.trim() ? { ref: ref.trim() } : {}) };
   addEvent(s, now(), b(cancelled ? `${bank.en} cancelled letter of credit ${k.ref} with ${seller.en}'s agreement${refIn(ref)}` : `${bank.en} recorded letter of credit ${k.ref} standing${refIn(ref)}`, cancelled ? `ألغى ${bank.ar} الاعتماد ${k.ref} بموافقة ${seller.ar}${refIn(ref)}` : `سجّل ${bank.ar} الاعتماد ${k.ref} قائماً${refIn(ref)}`, cancelled ? `${ruOf(bank)} аннулировал аккредитив ${k.ref} с согласия ${ruOf(seller)}${refIn(ref)}` : `${ruOf(bank)} отметил, что аккредитив ${k.ref} остается в силе${refIn(ref)}`), nameOf(st, a), "banks");
-  audit(st, a, wsOf(st, a.org), b(cancelled ? `Recorded letter of credit ${k.ref} cancelled on ${s.id}` : `Recorded letter of credit ${k.ref} standing on ${s.id}`, cancelled ? `سجّل إلغاء الاعتماد ${k.ref} في ${s.id}` : `سجّل الاعتماد ${k.ref} قائماً في ${s.id}`));
+  audit(st, a, wsOf(st, a.org), b(cancelled ? `Recorded letter of credit ${k.ref} cancelled on ${s.id}` : `Recorded letter of credit ${k.ref} standing on ${s.id}`, cancelled ? `سجّل إلغاء الاعتماد ${k.ref} في ${s.id}` : `سجّل الاعتماد ${k.ref} قائماً في ${s.id}`, cancelled ? `Записана отмена аккредитива ${k.ref} по ${s.id}` : `Записано, что аккредитив ${k.ref} по ${s.id} действует`));
   if (cancelled) { closeFile(st, s, a, c.reason, c.by, b(`${c.reason.en}. ${bank.en} cancelled letter of credit ${k.ref}${refIn(ref)}.`, `${c.reason.ar}. ألغى ${bank.ar} الاعتماد ${k.ref}${refIn(ref)}.`, `${ruOf(c.reason)}. ${ruOf(bank)} отменил(а) аккредитив ${k.ref}${ref ? `, номер ${ref}` : ""}.`)); return; }
   const until = k.expiry ? edged(fragment(msg("lead.planOf.853", { approvedAt: { date: k.expiry } })), " ", "") : b("", "");
   for (const o of [s.importer, s.exporter].filter((x) => !!st.orgs[x]))
@@ -3314,7 +3314,7 @@ function orderChanges(st: State, s: Shipment, c: Correction): { c: OrderTerms; l
     // (a line added under the same heading keeps the goods' name: the codes say the change)
     const was = s.lines.map((l) => l.hs), many = codes.length > 1 || was.length > 1;
     if (!line(b("Goods", "البضاعة", "Товары"), s.goods, kw ? goodsName(kw) : b(listIn(codes, "en", { and: false }), listIn(codes, "ar", { and: false }), listIn(codes, "ru", { and: false }))))
-      line(b(many ? "Tariff codes" : "Tariff code", many ? "رموز التعرفة" : "رمز التعرفة"), b(listIn(was, "en", { and: false }), listIn(was, "ar", { and: false }), listIn(was, "ru", { and: false })), b(listIn(codes, "en", { and: false }), listIn(codes, "ar", { and: false }), listIn(codes, "ru", { and: false })));
+      line(b(many ? "Tariff codes" : "Tariff code", many ? "رموز التعرفة" : "رمز التعرفة", many ? "Коды ТН ВЭД" : "Код ТН ВЭД"), b(listIn(was, "en", { and: false }), listIn(was, "ar", { and: false }), listIn(was, "ru", { and: false })), b(listIn(codes, "en", { and: false }), listIn(codes, "ar", { and: false }), listIn(codes, "ru", { and: false })));
   }
   if ((c.payment && c.payment !== s.payment) || (c.collection && c.collection !== s.collection)) {
     need(!s.bank || !bankAtWork(st, s, s.bank), "bank_at_work", "The bank is acting on this file's credit or collection: the payment stays as it is", "يعمل البنك على اعتماد هذا الملف أو تحصيله: يبقى الدفع كما هو", "Банк ведет аккредитив или инкассо по этому досье: форма оплаты остается прежней");
@@ -3620,7 +3620,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
   const line = changeLine;
   const lines = (which: "shared" | "all") => [
     changed.some((x) => x.en === "goods") && line(b("Goods", "البضاعة", "Товары"), before.goods, s.goods),
-    recoded.length > 0 && line(b(recoded.length > 1 ? "Tariff codes" : "Tariff code", recoded.length > 1 ? "رموز التعرفة" : "رمز التعرفة"), b(codesWas, codesWas), b(codesNow, codesNow)),
+    recoded.length > 0 && line(b(recoded.length > 1 ? "Tariff codes" : "Tariff code", recoded.length > 1 ? "رموز التعرفة" : "رمز التعرفة", recoded.length > 1 ? "Коды ТН ВЭД" : "Код ТН ВЭД"), b(codesWas, codesWas), b(codesNow, codesNow)),
     changed.some((x) => x.en === "payment") && line(b("Payment", "الدفع", "Оплата"), pay(before.payment), pay(s.payment)),
     changed.some((x) => x.en === "transport document") && line(b("Transport document", "مستند النقل", "Транспортный документ"), billName(before.billKind), billName(s.billKind)),
     changed.some((x) => x.en === "originals") && line(b("Original bills of lading", "أصول سند الشحن", "Оригиналы коносаментов"), before.telex ? TELEX : b("by courier", "بالبريد السريع", "курьером"), s.originals?.how === "telex" ? TELEX : b("by courier", "بالبريد السريع", "курьером")),
@@ -5135,7 +5135,7 @@ function answerPresentation(st: State, a: Actor, shipId: string, setId: string, 
   const answer = { pay, at: t, by: a.person, ...(pay ? { on: day, ...(yours ? { ref: yours } : {}) } : { reason: reason.trim() }) };
   if (ask === "maturity") set.atMaturity = answer; else set.drawee = answer;
   const imp = orgName(st, a.org), seller = orgName(st, s.exporter), bank = orgName(st, set.to!), adv = set.advice?.ref ? ` ${set.advice.ref}` : "";
-  const when = b(fmtDate(day, "en"), fmtDate(day, "ar"), fmtDate(day, "ru")), theirs = b(yours ? `, its reference ${yours}` : "", yours ? `، مرجعها ${yours}` : "");
+  const when = b(fmtDate(day, "en"), fmtDate(day, "ar"), fmtDate(day, "ru")), theirs = b(yours ? `, its reference ${yours}` : "", yours ? `، مرجعها ${yours}` : "", yours ? `, номер ${yours}` : "");
   const said = {
     pay: pay ? fragment(msg("act.answerPresentation.1", { imp: { text: imp }, bank: { text: bank, owns: true }, adv: { code: `${adv}` }, when: { text: when }, yours: { code: `${refIn(yours)}` } })) : fragment(msg("act.answerPresentation.2", { imp: { text: imp } })),
     accept: pay ? fragment(msg("act.answerPresentation.3", { imp: { text: imp }, bank: { text: bank }, when: { text: when } })) : fragment(msg("act.answerPresentation.4", { imp: { text: imp } })),
@@ -8223,7 +8223,7 @@ export function decideVerification(st: State, a: Actor, id: string, approve: boo
     // not confirmed: they keep working on files, without approving declarations
     if (!approve) p.licence = undefined;
     const ws = wsOf(st, v.org);
-    notify(st, ws, v.org, approve ? msg("notice.decideVerification.3", { p: { text: p.name, owns: true } }) : msg("notice.decideVerification.4", { p: { text: p.name, owns: true } }), approve ? b("They can now approve declarations.", "يمكنه الآن اعتماد البيانات.", "Теперь они могут утверждать декларации.") : b(note || "See the reviewer's note", note || "راجعوا ملاحظة المراجِع"), "/broker/team/", { mail: "verification" });
+    notify(st, ws, v.org, approve ? msg("notice.decideVerification.3", { p: { text: p.name, owns: true } }) : msg("notice.decideVerification.4", { p: { text: p.name, owns: true } }), approve ? b("They can now approve declarations.", "يمكنه الآن اعتماد البيانات.", "Теперь они могут утверждать декларации.") : b(note || "See the reviewer's note", note || "راجعوا ملاحظة المراجِع", note || "См. примечание проверяющего"), "/broker/team/", { mail: "verification" });
     audit(st, a, "admin", renderBi(msg("audit.decideVerification.licence", { answer: { key: approve ? "yes" : "no" }, person: { text: p.name, owns: true }, org: { org: v.org } }), { st }));
     return;
   }
@@ -8280,7 +8280,7 @@ function settled(st: State, v: Verification, approve: boolean, note: string) {
     appointmentAsked(st, m.importer, o.id, st.shipments.filter((s) => s.importer === m.importer && s.awaitingBroker === o.id && !s.broker && !s.cancelled));
   for (const s of st.shipments) if (partiesOf(s).includes(v.org)) { recheck(st, s); if (approve && o?.kind === "bank") applyCredit(st, s); }
   if (approve) eblIssuable(st, v.org);
-  if (o) notify(st, wsOf(st, v.org), v.org, approve ? b("Your company is verified", "وُثّقت شركتكم", "Ваша компания проверена") : b("Verification not approved", "لم يُعتمد التوثيق", "Проверка не одобрена"), approve ? (o.profile === "exporter" ? b("Every Kuwaiti buyer now sees your documents as verified", "يرى كل المشترين في الكويت مستنداتكم موثّقة", "Теперь все российские покупатели видят ваши документы как проверенные") : o.profile === "importer" ? b("Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم، ويمكنكم فتح الشحنات وتفويض مخلّصكم الجمركي.", "Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.") : b("Your documents and files now show your company as verified.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم.", "Теперь ваши документы и досье показывают вашу компанию как проверенную.")) : b(note || "See the reviewer's note", note || "راجعوا ملاحظة المراجِع"), wsOf(st, v.org) === "broker" ? "/broker/team/" : o?.profile === "importer" ? "/trade/" : "/trade/settings/", { mail: "verification" });
+  if (o) notify(st, wsOf(st, v.org), v.org, approve ? b("Your company is verified", "وُثّقت شركتكم", "Ваша компания проверена") : b("Verification not approved", "لم يُعتمد التوثيق", "Проверка не одобрена"), approve ? (o.profile === "exporter" ? b("Every Kuwaiti buyer now sees your documents as verified", "يرى كل المشترين في الكويت مستنداتكم موثّقة", "Теперь все российские покупатели видят ваши документы как проверенные") : o.profile === "importer" ? b("Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم، ويمكنكم فتح الشحنات وتفويض مخلّصكم الجمركي.", "Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.") : b("Your documents and files now show your company as verified.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم.", "Теперь ваши документы и досье показывают вашу компанию как проверенную.")) : b(note || "See the reviewer's note", note || "راجعوا ملاحظة المراجِع", note || "См. примечание проверяющего"), wsOf(st, v.org) === "broker" ? "/broker/team/" : o?.profile === "importer" ? "/trade/" : "/trade/settings/", { mail: "verification" });
 }
 
 /**

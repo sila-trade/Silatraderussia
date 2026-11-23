@@ -6,7 +6,7 @@ import { askedAgain, DOC } from "@/lib/sila/catalog";
 import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, ruleNote } from "@/lib/sila/engine";
 import type { Me } from "@/lib/sila/me";
 import { addInvoice, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
-import { LIBRARY } from "@/lib/sila/library";
+import { LIBRARY, NOT_HERE } from "@/lib/sila/library";
 import { creditNote } from "@/lib/sila/doc-words";
 import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
@@ -263,10 +263,10 @@ export function RequestDocument({ s, me }: { s: Shipment; me: Me }) {
   const [fresh, setFresh] = useState<NewParty>(newCompany());
   if (!canAskDocument(me.st, s, me.actor)) return null;
   const parties = askableOf(me.st, s, me.actor);
-  const kinds = LIBRARY.filter((e) => e.type !== "OTHER" && e.family !== "company" && e.family !== "customs" && !PAPER_TYPES.includes(e.type)).sort((a, b) => L(a.name).localeCompare(L(b.name)));
-  // the title typed, or one of Sila's documents by its name in either language
+  const kinds = LIBRARY.filter((e) => e.type !== "OTHER" && e.family !== "company" && e.family !== "customs" && !PAPER_TYPES.includes(e.type) && !NOT_HERE.includes(e.type)).sort((a, b) => L(a.name).localeCompare(L(b.name)));
+  // the title typed, or one of Sila's documents by its name in any of its languages
   const typed = title.trim().replace(/\s+/g, " ");
-  const known = kinds.find((k) => [k.name.en, k.name.ar].some((n) => n.toLowerCase() === typed.toLowerCase()));
+  const known = kinds.find((k) => [k.name.en, k.name.ar, k.name.ru].some((n) => !!n && n.toLowerCase() === typed.toLowerCase()));
   const other = from === "__new";
   const freshOk = newCompanyOk(fresh) && /^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"()]+$/.test(fresh.email.trim());
   // (what Sila wouldn't take, said here: a document already asked of them)

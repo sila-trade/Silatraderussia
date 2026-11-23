@@ -401,7 +401,8 @@ export const packagesWeight = (d: Pick<Doc, "packages" | "grossKg">): Bi => b(
   // (the count grouped as the weight beside it, and as the eBL itself prints it: it read "1520 packages · 38,456 kg";
   // audit of 15 November)
   [d.packages !== undefined ? `${d.packages.toLocaleString("en-GB")} packages` : "", d.grossKg !== undefined ? `${d.grossKg.toLocaleString("en-GB")} kg` : ""].filter(Boolean).join(" · "),
-  [d.packages !== undefined ? `${d.packages.toLocaleString("en-GB")} طرد` : "", d.grossKg !== undefined ? `${d.grossKg.toLocaleString("en-GB")} كغ` : ""].filter(Boolean).join(" · "));
+  [d.packages !== undefined ? `${d.packages.toLocaleString("en-GB")} طرد` : "", d.grossKg !== undefined ? `${d.grossKg.toLocaleString("en-GB")} كغ` : ""].filter(Boolean).join(" · "),
+  [d.packages !== undefined ? `${d.packages.toLocaleString("ru-RU")} грузовых мест` : "", d.grossKg !== undefined ? `${d.grossKg.toLocaleString("ru-RU")} кг` : ""].filter(Boolean).join(" · "));
 
 /** A company that claimed its account from a link: where Sila sent the link to set its password. */
 export const claimedWords = (org: Pick<Org, "email">): Bi => renderBi(msg("link.draftCheckWords.2", { email: { code: `${org.email}` } }));

@@ -1532,7 +1532,8 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         // a line whose quantity times price isn't its amount is named first: the total can agree with the wrong amounts
         const said = ok ? renderBi(msg("engine.runChecks.1", { currency: { code: `${d.currency}` }, sum: { code: `${fmt(sum)}` } }))
           : lineBad.length ? b(lineBad.map((l) => `Line ${lines.indexOf(l) + 1}: ${fmt(l.qty)} × ${fmt(l.unitPrice)} is ${fmt(l.qty * l.unitPrice)}, the invoice says ${fmt(l.value)}`).join("; "),
-            lineBad.map((l) => `البند ${lines.indexOf(l) + 1}: ${fmt(l.qty)} × ${fmt(l.unitPrice)} = ${fmt(l.qty * l.unitPrice)}، والفاتورة تذكر ${fmt(l.value)}`).join("؛ "))
+            lineBad.map((l) => `البند ${lines.indexOf(l) + 1}: ${fmt(l.qty)} × ${fmt(l.unitPrice)} = ${fmt(l.qty * l.unitPrice)}، والفاتورة تذكر ${fmt(l.value)}`).join("؛ "),
+            lineBad.map((l) => `Строка ${lines.indexOf(l) + 1}: ${fmt(l.qty)} × ${fmt(l.unitPrice)} = ${fmt(l.qty * l.unitPrice)}, в инвойсе указано ${fmt(l.value)}`).join("; "))
           : renderBi(msg("engine.linesTotal", { sum: { code: fmt(sum) }, total: { code: fmt(d.total ?? 0) } }));
         return { d, ok, said: many ? renderBi(msg("engine.runChecks.2", { number: { code: `${d.number}` }, said: { text: said, noun: true } })) : said };
       });
@@ -2045,7 +2046,7 @@ function termsOfAll(s: Shipment, invs: Doc[]): Check {
   // (the invoice that differs is named in the sentence's own subject, "Invoice JSF-INV-26-0814 doesn't state its delivery
   // terms": prefixed, it read "Invoice …: the invoice doesn't state…", the invoice named twice; audit of 15 November)
   const en = worst.c.detail.en, ar = worst.c.detail.ar;
-  if (/^The invoice /.test(en) && ar.includes("الفاتورة")) return { ...worst.c, detail: b(`Invoice ${worst.d.number} ${en.replace(/^The invoice /, "")}`, ar.replace("الفاتورة", `الفاتورة ${worst.d.number}`)) };
+  if (/^The invoice /.test(en) && ar.includes("الفاتورة")) return { ...worst.c, detail: b(`Invoice ${worst.d.number} ${en.replace(/^The invoice /, "")}`, ar.replace("الفاتورة", `الفاتورة ${worst.d.number}`), `Инвойс ${worst.d.number}: ${lowerFirst(worst.c.detail.ru ?? en)}`) };
   return { ...worst.c, detail: b(`Invoice ${worst.d.number}: ${lowerFirst(en)}`, `الفاتورة ${worst.d.number}: ${ar}`, `Инвойс ${worst.d.number}: ${lowerFirst(worst.c.detail.ru ?? en)}`) };
 }
 
@@ -2951,7 +2952,7 @@ export const issuerOf = (s: Pick<Shipment, "agent">, i: Pick<ChecklistItem, "typ
 /** The file's agent at arrival as a role, as the parties are listed: under a forwarder's house bill the forwarder's agent,
  * else the carrier's ("Airline's cargo agent", "Shipping agent"); run J, 10 November. */
 export const agentRoleOf = (st: Pick<State, "docs" | "orgs">, s: Pick<Shipment, "bl" | "checklist" | "mode"> & Partial<Pick<Shipment, "forwarder">>): Bi =>
-  s.mode !== "land" && houseBillExpected(st, s) ? b("Forwarder's agent", s.mode === "air" ? "وكيل الشحن في مطار الوصول" : "وكيل الشحن في ميناء الوصول") : agentRole(s.mode);
+  s.mode !== "land" && houseBillExpected(st, s) ? b("Forwarder's agent", s.mode === "air" ? "وكيل الشحن في مطار الوصول" : "وكيل الشحن في ميناء الوصول", s.mode === "air" ? "Агент экспедитора в аэропорту прибытия" : "Агент экспедитора в порту прибытия") : agentRole(s.mode);
 
 export const uid = (p: string) => newId(p);
 

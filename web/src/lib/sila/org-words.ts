@@ -113,7 +113,7 @@ export const papersTurnedWords = (note?: string): Bi => {
 };
 /** Errors the server explains in its own words. */
 export const weakPasswordWords = (detail: string, ar?: string): Bi => b(`Choose a stronger password: ${detail}.`, `اختاروا كلمة مرور أقوى: ${ar ?? "لا تقبلها قواعد كلمات المرور"}.`, `Выберите более надежный пароль: ${detail}.`);
-export const domainOnlyWords = (detail: string): Bi => b(`${detail}.`, "لا يقبل هذا الرابط إلا عناوين نطاق الجهة.");
+export const domainOnlyWords = (detail: string): Bi => b(`${detail}.`, "لا يقبل هذا الرابط إلا عناوين نطاق الجهة.", "Эта ссылка принимает только адреса домена организации.");
 /** Naming the broker for a shipment: one appointed already takes it on accepting; one new is appointed first. */
 /** A brokerage in the supplier's list that the importer appointed already (name-broker.tsx). */
 export const appointedByWords = (importer: string): Bi => fragment(msg("orgWords.top.44", { importer: { code: `${importer}` } }));

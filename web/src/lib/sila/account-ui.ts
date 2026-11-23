@@ -40,7 +40,7 @@ export const A_ACCOUNT_UI = {
 export const A_REGISTER_UI = {
   aClientInvitedYouTo: b("A client invited you to Sila as its customs broker. Register your brokerage. Your client then signs your appointment.", "دعاكم أحد العملاء إلى صلة مخلّصاً جمركياً له. سجّلوا مكتبكم، ثم يوقّع عميلكم تفويضكم.", "Клиент пригласил вас в Sila как своего таможенного представителя. Зарегистрируйте свою организацию. Затем клиент подпишет ваше назначение."),
   again: b("Again", "مرة أخرى", "Снова"),
-  block2Street21Building: b("Block 2, Street 21, Building 14, Shuwaikh Industrial", "قطعة 2، شارع 21، مبنى 14، الشويخ الصناعية", "Блок 2, улица 21, здание 14, промзона Шувайх"),
+  block2Street21Building: b("Block 2, Street 21, Building 14, Shuwaikh Industrial", "قطعة 2، شارع 21، مبنى 14، الشويخ الصناعية", "г. Москва, ул. Складочная, д. 1, стр. 4"),
   checkYourEMail: b("Check your e-mail", "تحققوا من بريدكم", "Проверьте почту"),
   commercialRegistrationNumber: b("Primary state registration number (OGRN)", "رقم التسجيل الحكومي الأساسي (OGRN)", "ОГРН (основной государственный регистрационный номер)"),
   companyEMail: b("Company e-mail", "بريد الشركة", "Адрес электронной почты компании"),

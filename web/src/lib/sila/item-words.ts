@@ -41,12 +41,12 @@ export function laterWords(it: ChecklistItem, s: Shipment, st: Pick<State, "orgs
   // (the delivery order waits for a bill not in yet; the freight invoice and the declaration for one not checked either)
   const transport = s.checklist.find((i) => TRANSPORT_ITEMS.includes(i.type) && isOpen(i) && (it.type !== "DO" || !docIn(i)));
   const waitTransport = () => { const t = docOn(s, transport!.type); return fragment(msg("item.laterWords.2", { v: { key: short ? "yes" : "no" }, t: { text: t, noun: true } })); };
-  if (ON_ARRIVAL.includes(it.type) && (!s.eta || !hasArrived(s))) return short || !s.eta ? b(short ? "when the goods arrive" : "When the goods arrive", "عند وصول البضاعة") : renderBi(msg("item.laterWords.3", { eta: { date: s.eta } }));
+  if (ON_ARRIVAL.includes(it.type) && (!s.eta || !hasArrived(s))) return short || !s.eta ? b(short ? "when the goods arrive" : "When the goods arrive", "عند وصول البضاعة", short ? "по прибытии товаров" : "По прибытии товаров") : renderBi(msg("item.laterWords.3", { eta: { date: s.eta } }));
   if (transport && (it.type === "DO" || it.type === "FREIGHT" || it.type === "ENTRYDECL")) return waitTransport();
   if (it.type === "DO" && heldByBank(s)) return fragment(msg("item.laterWords.9", { v: { key: short ? "yes" : "no" } }));
   if (it.type === "DO" && billsAwaited(s)) return b(`${short ? "once" : "Once"} an original bill of lading, or the bank's shipping guarantee, is handed in`, "بعد تسليم أصل سند الشحن أو خطاب الضمان الملاحي من البنك", `${short ? "после" : "После"} предъявления оригинала коносамента или банковской гарантии на выдачу груза`);
   // the transport document itself, and a multimodal bill's declaration before the goods sail: once the goods are loaded
-  return short || !s.etd ? b(short ? "once the goods are loaded" : "Once the goods are loaded", "بعد تحميل البضاعة") : renderBi(msg("item.laterWords.4", { etd: { date: s.etd } }));
+  return short || !s.etd ? b(short ? "once the goods are loaded" : "Once the goods are loaded", "بعد تحميل البضاعة", short ? "после погрузки товаров" : "После погрузки товаров") : renderBi(msg("item.laterWords.4", { etd: { date: s.etd } }));
 }
 
 /**

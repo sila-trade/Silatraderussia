@@ -105,7 +105,7 @@ export function otherSuppliersWords(first: string) {
     madeInOwn: b("Its own country", "بلده", "Его собственная страна"),
     moreGoods: b("Add more of its goods", "أضيفوا بضاعة أخرى له", "Добавить другие его товары"),
     // (the form's preview: each further supplier owes its own invoice, asked as the file opens, on its own link; D248)
-    owner: (name: string) => b(name || "Your other supplier", name || "المورد الآخر"),
+    owner: (name: string) => b(name || "Your other supplier", name || "المورد الآخر", name || "Ваш другой поставщик"),
     asked: (name: string) => (name ? b(`${name} is asked for its commercial invoice now, on its own link.`, `تُطلب من ${name} فاتورته التجارية الآن، عبر رابطه الخاص.`, `У поставщика ${name} сейчас запрашивается коммерческий инвойс по его собственной ссылке.`)
       : b("Your other supplier is asked for its commercial invoice now, on its own link.", "تُطلب من المورد الآخر فاتورته التجارية الآن، عبر رابطه الخاص.", "У вашего другого поставщика сейчас запрашивается коммерческий инвойс по его собственной ссылке.")) };
 }
@@ -125,7 +125,7 @@ export const autoSendWords = (listed: number) => (listed
  * scrambled around the name, 7 November).
  */
 export function orderGoesWords(o: { name: string; email?: string; payment: string; credit?: string; docs: number }): Bi {
-  const who = b(o.name ? `, ${o.name}${o.email ? ` (${o.email})` : ""},` : "", o.name ? ` ${isolate(o.name)}${o.email ? ` (${isolate(o.email)})` : ""}` : "");
+  const who = b(o.name ? `, ${o.name}${o.email ? ` (${o.email})` : ""},` : "", o.name ? ` ${isolate(o.name)}${o.email ? ` (${isolate(o.email)})` : ""}` : "", o.name ? `, ${o.name}${o.email ? ` (${o.email})` : ""},` : "");
   const how = o.payment === "lc" && o.credit ? "credit" : o.payment === "lc" || o.payment === "advance" || o.payment === "cad" ? o.payment : "other";
   return renderBi(msg("order.goes", { who: { text: who }, how: { key: how }, docs: { n: o.docs }, others: { n: o.docs - 1 }, credit: { text: b(o.credit ?? "", o.credit ? isolate(o.credit) : "") }, proforma: { docType: "PROFORMA" }, lc: { docType: "LC" } }));
 }
@@ -189,7 +189,7 @@ export const openingWords = {
     : renderBi(msg("goods.dealMeansWords.3", { first: { text: ask.first } }))),
   /** the importer's forwarder books once the deal stands: after the credit, the payment in advance, or the proforma */
   forwarderAsked: (name: string, ask: { first?: Bi; freight: boolean }, payment?: string): Bi => {
-    const freight = b(ask.first ? ", and for its freight invoice once the goods are loaded" : "", ask.first ? "، وفاتورة الشحن بعد تحميل البضاعة" : "");
+    const freight = b(ask.first ? ", and for its freight invoice once the goods are loaded" : "", ask.first ? "، وفاتورة الشحن بعد تحميل البضاعة" : "", ask.first ? ", а после погрузки товаров — счет за фрахт" : "");
     if (!ask.first) return renderBi(msg("goods.dealMeansWords.4", { doc: { docType: "FREIGHT" }, same: { code: `${name}` } }));
     const what = ask.first, more = ask.freight ? freight : b("", "");
     return payment === "lc"

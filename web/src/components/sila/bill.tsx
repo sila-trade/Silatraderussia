@@ -13,6 +13,7 @@ import { billVersionWords, eblClauseWords, freightByTermsWords, originalsWords, 
 import { PortPicker } from "./place-picker";
 import { onDay } from "./sailing";
 import { BILL_UI } from "@/lib/sila/bill-ui";
+import { HOME } from "@/lib/sila/home";
 import { billIssuedOnce } from "@/lib/sila/bills";
 import { docIn } from "@/lib/sila/rows";
 
@@ -55,7 +56,7 @@ export function BlPaper({ f, st, kind, className }: { f: BlForm; st: State; kind
         {box(say(BILL_UI.shippedOnBoard), f.onBoard ? fmtDate(f.onBoard, lang) : "—")}
         {box(say(BILL_UI.expectedArrival), f.eta ? fmtDate(f.eta, lang) : "—")}
         {box(say(SEA_BILL_FIELDS.portOfLoading), f.pol || "—")}
-        {box(say(SEA_BILL_FIELDS.portOfDischarge), POSTS[f.pod] ? `${L(POSTS[f.pod].name)}, ${say(BILL_UI.kuwait)}` : f.pod)}
+        {box(say(SEA_BILL_FIELDS.portOfDischarge), POSTS[f.pod] ? `${L(POSTS[f.pod].name)}, ${L(COUNTRY[HOME.country])}` : f.pod)}
       </div>
       <div className="border-b border-line-strong px-3 py-2">
         <div className="text-[10.5px] font-medium text-muted">{say(BILL_UI.containersAndSeals)}</div>

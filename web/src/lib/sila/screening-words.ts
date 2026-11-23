@@ -45,7 +45,7 @@ export const extractFromWords = (country: string): Bi => b(`The extract from ${o
 export const registryOfWords = (country: string): Bi => renderBi(msg("screening.registryOfWords.1", { country: { code: `${country}` } }));
 /** A sanctions match, on demand; the words on each side that didn't match. */
 export const showMatchesWords = (n: number): Bi => b(`Show the ${n === 1 ? "match" : `${countOf("match", n).en}`}`, `اعرضوا ${n === 1 ? "التطابق" : `التطابقات (${n})`}`, `Показать ${n === 1 ? "совпадение" : `${ruOf(countOf("match", n))}`}`);
-export const unmatchedWords = (ours: string[], listed: string[]): Bi => b([...ours.map((w) => `${w} (ours)`), ...listed.map((w) => `${w} (listed)`)].join(" · "), [...ours.map((w) => `${w} (لدينا)`), ...listed.map((w) => `${w} (في القائمة)`)].join(" · "));
+export const unmatchedWords = (ours: string[], listed: string[]): Bi => b([...ours.map((w) => `${w} (ours)`), ...listed.map((w) => `${w} (listed)`)].join(" · "), [...ours.map((w) => `${w} (لدينا)`), ...listed.map((w) => `${w} (في القائمة)`)].join(" · "), [...ours.map((w) => `${w} (у нас)`), ...listed.map((w) => `${w} (в перечне)`)].join(" · "));
 /** What a verified supplier changed in what verifies it, when, from where, and whether Sila is checking it. */
 export const changedItsWords = (what: Bi, at: string, fromLink: boolean, checking: boolean): Bi => {
   const from = fromLink ? b("from its request link", "من رابط الطلب", "по ее ссылке-запросу") : b("in its workspace", "من مساحة عملها", "в своем рабочем пространстве");
