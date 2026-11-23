@@ -19,6 +19,7 @@
     "web/src/lib/sila/ending.ts",
     "web/src/lib/sila/bank.ts",
     "web/src/lib/sila/arrival.ts",
+    "web/src/lib/sila/workflow/acts.ts",
     "web/src/lib/sila/stage.ts"
   ],
   "exempt": {
@@ -125,6 +126,7 @@
         "inBankSets": "money",
         "etd": "recorded",
         "eta": "recorded",
+        "actsSeen": "stage",
         "awaitingBroker": "stage",
         "brokerAskedAt": "stage",
         "brokerDeclined": "stage",

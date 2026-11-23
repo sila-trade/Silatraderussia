@@ -327,7 +327,7 @@ describe("documents beyond the law's", () => {
     const it = file(id).checklist.find((i) => i.addedBy === "asked")!;
     expect(it).toMatchObject({ type: "INSPECTION", owner: "ningbo", asker: "gulf" });
     expect(asked(id, "ningbo")).toContain(it.key);
-    expect(told("ningbo", /asks you for a document .*Inspection certificate, for/i)).toBe(true);
+    expect(told("ningbo", /asks you for a document .*Inspection certificate$/i)).toBe(true);
     // everything else in, the file is ready to declare without it
     const s = structuredClone(file(id));
     for (const i of s.checklist) if (i.addedBy !== "asked") i.state = "checked";
@@ -450,8 +450,8 @@ describe("documents beyond the law's", () => {
     const sul = Object.values(st.orgs).find((o) => o.email === "ops@sul-survey.example")!;
     // (a company not on Sila is told by e-mail)
     const said = st.mails.filter((m) => m.to === sul.id).map((m) => m.body).at(-1)!;
-    expect(said.en).toBe("Temperature log, for frozen uncut fowls (broilers) and frozen breasts of fowls of the species Gallus…");
-    expect(said.ar).toBe("Temperature log، لدجاج لاحم غير مقطع مجمد…");
+    // (the document alone: the file and its goods are the e-mail's own box; manual run 1 of round 2, D895)
+    expect(said).toEqual({ en: "Temperature log", ar: "Temperature log" });
     // the importer's broker doesn't learn of a company the importer asked on its own, its request or its e-mail, until
     // the importer shares what it asked with it (audit C1-h; the owner, 1 November: shown to whoever asked and sent it)
     const ask = file(id).checklist.find((i) => i.owner === sul.id)!;

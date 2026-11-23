@@ -9,7 +9,7 @@ import { ALERT_KIND, kybKeysOf, KYB_NAME, kybStatus, kybTone, openAlerts, SANCTI
 import { useMe, type Me } from "@/lib/sila/me";
 import { addAccount, pickAccount } from "@/lib/sila/store";
 import { actsAsSeller, verifiedAsSupplier } from "@/lib/sila/policy";
-import { uploadChosen } from "@/lib/live/state";
+import { uploadChosen, uploadTrouble } from "@/lib/live/state";
 import type { KybAlert, KybCheck, Org, SanctionMatch, Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { Badge, btn, Card, CardHeader, cx, field, label, More, Select } from "../ui";
@@ -140,7 +140,8 @@ export function OwnChecks({ me, onLink, s, card }: { me: Me; onLink?: boolean; s
   const [bank, setBank] = useState("");
   const [iban, setIban] = useState("");
   const [letter, setLetter] = useState<Picked | null>(null);
-  const [failed, setFailed] = useState(false);
+  // (why an upload failed, as every upload says it: state.ts uploadTrouble)
+  const [trouble, setTrouble] = useState<string | null>(null);
   const letterInput = useRef<HTMLInputElement>(null);
   const o = me.org;
   // (the card as the page model has it: party-cards.ts ownChecksCard)
@@ -193,10 +194,10 @@ export function OwnChecks({ me, onLink, s, card }: { me: Me; onLink?: boolean; s
               e.target.value = "";
               if (!xs.length) return;
               if (!LIVE) { setLetter({ name: xs[0].name }); return; }
-              setFailed(false);
-              try { setLetter((await uploadChosen(xs)).up); } catch { setFailed(true); }
+              setTrouble(null);
+              try { setLetter((await uploadChosen(xs)).up); } catch (e) { setTrouble(uploadTrouble(xs, tx, e)); }
             }} />
-            {failed && <p className="text-[12px] text-bad">{say(KYB_UI.theFileDidnTUpload)}</p>}
+            {trouble && <p role="alert" className="text-[12px] text-bad">{trouble}</p>}
             <p className="text-[12px] text-muted">{say(KYB_UI.silaChecksTheLetterThe)}</p>
             <div className="flex flex-wrap gap-2">
               <button disabled={!iban.trim() || !letter} onClick={() => { addAccount(me.actor, iban.trim(), bank.trim(), asDoc(letter!)); setOpen(false); setIban(""); setBank(""); setLetter(null); }} className={btn.primary}>{say(KYB_UI.addTheAccount)}</button>

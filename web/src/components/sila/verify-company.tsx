@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { CircleAlert, FileUp, ScanText, ShieldCheck, Sparkles } from "lucide-react";
 import { homeDay } from "@/lib/format";
 import { LIVE } from "@/lib/mode";
-import { uploadChosen } from "@/lib/live/state";
+import { uploadChosen, uploadTrouble } from "@/lib/live/state";
 import { readForForm, type ReadForForm } from "@/lib/live/reader";
 import { extractFields } from "@/lib/sila/kyb";
 import { T_AUTOFILL_UI } from "@/lib/sila/trade-ui";
@@ -42,7 +42,8 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
   const [sign, setSign] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [letter, setLetter] = useState<File | null>(null);
-  const [failed, setFailed] = useState(false);
+  // (why an upload failed, as every upload says it: state.ts uploadTrouble, a session that ended included)
+  const [trouble, setTrouble] = useState<string | null>(null);
   // the extract read as it uploads, and laid over the form only when the company presses Autofill (as its papers are)
   const [reading, setReading] = useState<Promise<ReadForForm> | null>(null);
   const [fill, setFill] = useState<"idle" | "reading" | "unread" | number>("idle");
@@ -107,14 +108,14 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
                 {!LIVE && <button onClick={() => { setFile({ name: "Registry extract.pdf" }); set({ registryNo: f.registryNo || "1010" + o.id.length + "48821", authority: f.authority || say(registryOfWords(country)), issued: homeDay(Date.now()) }); }} className={btn.secondary}><Sparkles className="size-4" />{ta("Use an example document", "استخدموا مستنداً مثالاً", "استخدموا مستنداً مثالاً", "Использовать пример документа")}</button>}
               </div>
             )}
-            {failed && <p role="alert" className="mb-2 text-[12.5px] text-bad">{ta("That couldn't be uploaded. Use one PDF, or photos of its pages, under 25 MB.", "تعذّر الرفع. استخدموا ملف PDF واحداً أو صور صفحاته، بحجم أقل من 25 ميغابايت.", "تعذّر الرفع. استخدم ملف PDF واحداً أو صور صفحاته، بحجم أقل من 25 ميغابايت.", "Не удалось загрузить. Используйте один PDF или фотографии страниц, до 25 МБ.")}</p>}
+            {trouble && <p role="alert" className="mb-2 text-[12.5px] text-bad">{trouble}</p>}
             <input ref={input} type="file" multiple className="hidden" accept=".pdf,image/*" onChange={async (e) => {
               const xs = Array.from(e.target.files ?? []);
               e.target.value = "";
               if (!xs.length) return;
               if (!LIVE) { setFile({ name: xs.length > 1 ? say(pagesWords(xs.length)) : xs[0].name }); return; }
-              setFailed(false);
-              try { const up = (await uploadChosen(xs)).up; setFile(up); setReading(readForForm(up.sha256, "EXTRACT")); setFill("idle"); } catch { setFailed(true); }
+              setTrouble(null);
+              try { const up = (await uploadChosen(xs)).up; setFile(up); setReading(readForForm(up.sha256, "EXTRACT")); setFill("idle"); } catch (e) { setTrouble(uploadTrouble(xs, tx, e)); }
             }} />
             {LIVE && reading && (fill === "idle" || fill === "reading") && <button disabled={fill === "reading"} onClick={autofill} className={cx(btn.secondary, "mb-3")}><ScanText className="size-4" />{fill === "reading" ? say(T_AUTOFILL_UI.readingTheDocument) : say(T_AUTOFILL_UI.autofillFromTheDocument)}</button>}
             {typeof fill === "number" && <p role="status" className="mb-3 text-[12.5px] text-muted">{say(autofillWords(fill, 0))}</p>}
@@ -150,8 +151,8 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
               e.target.value = "";
               if (!xs.length) return;
               if (!LIVE) { setLetter({ name: xs.length > 1 ? say(pagesWords(xs.length)) : xs[0].name }); return; }
-              setFailed(false);
-              try { setLetter((await uploadChosen(xs)).up); } catch { setFailed(true); }
+              setTrouble(null);
+              try { setLetter((await uploadChosen(xs)).up); } catch (e) { setTrouble(uploadTrouble(xs, tx, e)); }
             }} />
           </fieldset>
         </div>

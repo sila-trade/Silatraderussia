@@ -6,6 +6,7 @@ import { agencyNames, agencyRef } from "./tariff";
 import { GOODS, MODE, PERMIT_DOCS, TRANSPORT_ITEMS } from "./catalog";
 import { modeTerms } from "./mode-words";
 import type { BankSet, ChecklistItem, ClearanceBy, Doc, DocType, Financing, Mode, Rule, Shipment } from "./types";
+import { throughBanks } from "./types";
 import { advancePending, BEFORE_PAYMENT, bankOpen, docsWithBank, proformaPending } from "./bank";
 import { choicesOf, holds, ORDERS } from "./workflow/flows";
 import { telexRelease } from "./bills";
@@ -207,7 +208,7 @@ export function stepsOf(s: Shipment, now: number, creditIn = true, sets: Pick<Ba
   steps.push({ key: "shipping", who: owners(shipping).length ? owners(shipping) : [s.forwarder ?? s.exporter], items: shipping, state: held && docState(shipping) !== "done" ? "upcoming" : docState(shipping), when: s.etd });
   // under a credit or a collection, the money: the supplier presents the documents to the importer's bank once they are
   // in and the goods have shipped, and the bank decides (its own decision, recorded with its reference)
-  if (s.payment === "lc" || s.payment === "cad") {
+  if (throughBanks(s)) {
     const presented = sets.filter((x) => x.shipment === s.id && !!x.to && !!presentedOn(x) && !replacementOf(x)).sort((a, c) => presentedOn(a)!.localeCompare(presentedOn(c)!));
     const last = presented.at(-1);
     const due = docState(supplier) === "done" && docState(shipping) === "done";
@@ -478,7 +479,7 @@ export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & P
  * whether the goods had shipped when the file was opened.
  */
 export function stepDetail(s: Pick<Shipment, "mode" | "billKind" | "originals" | "payment"> & Partial<Pick<Shipment, "financing" | "clearance" | "shippedAtOpening" | "collection" | "multimodal">>, k: StepKey, agent?: Bi): Bi {
-  const banks = s.payment === "lc" || s.payment === "cad";
+  const banks = throughBanks(s);
   const base = (k === "payment" && s.payment === "cad" && ((s.collection && COLLECTION[s.collection]) || COLLECTION.detail)) || (k === "proforma" && s.payment === "advance" && PROFORMA_ADVANCE) || (k === "proforma" && s.payment === "cad" && PROFORMA_COLLECTION) || (k === "proforma" && s.payment === "open" && PROFORMA_DEAL)
     || (k === "papers" && clearanceOf(s) && PAPERS_ARRANGED[clearanceRole(s)!]) || (k === "shipping" && s.multimodal && MULTIMODAL.detail)
     || (k === "supplier" && openedShipped(s) && SUPPLIER_SHIPPED) || (k === "supplier" && s.payment === "lc" && SUPPLIER_CREDIT)

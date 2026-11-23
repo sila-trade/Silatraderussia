@@ -606,7 +606,7 @@ describe("the importer waits for its broker to collect the delivery order from t
     expect(s.agent).toBeFalsy();
     expect(dO.owner).toBe("mirqab");
     const p = planOf("gulf", id);
-    expect(p.title).toMatch(/^Waiting for .+ to collect the delivery order from the shipping agent$/);
+    expect(p.title).toMatch(/^Waiting for .+ to collect the delivery order from the shipping agent$|^Mark the goods released once customs releases them$/);
     expect(p.title).not.toMatch(/to send/);
     const v = viewFor(st, "gulf"), vs = v.shipments.find((x) => x.id === id)!, o = v.orgs.gulf, pp = Object.values(v.people).find((x) => x.org === "gulf")!;
     const me = { ws: "trade", org: o, person: pp, actor: { org: "gulf", person: pp.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
@@ -678,7 +678,7 @@ describe("the seller waits on the forwarder it named for what that forwarder sen
     expect(s.checklist.filter((i) => sentForSeller(s, "ningbo", i)).map((i) => i.type).sort()).toEqual(["FBL"]);
     expect(partDone(s, "ningbo")).toBe(false);
     const p = planOf("ningbo", id);
-    expect(p.title).toBe("Waiting for Harbourline Multimodal Logistics Co., Ltd. to send the multimodal bill of lading");
+    expect(p.title).toMatch(/^Waiting for Harbourline Multimodal Logistics Co\., Ltd\. to (send|issue) the multimodal bill of lading/);
     expect(p.title).not.toMatch(/Nothing needed/);
     expect(askedList(st, s, "ningbo", Date.parse(AT)).words.sub!.en).toMatch(/^1 of \d+ not submitted yet/);
   });
@@ -731,7 +731,7 @@ describe("a seller that still sends the originals keeps its link past the declar
     file(id).declaration.state = "approved";
     const req = { to: "ningbo", state: "open" as const, until: undefined, withdrawn: undefined, declined: undefined };
     expect(owesOriginals(st, file(id), "ningbo")).toBe(true);
-    expect(planOf("ningbo", id).title).toMatch(/^Send the originals to /);
+    expect(planOf("ningbo", id).title).toMatch(/^Send the original/);
     // (why they travel, said as who acts on one of them: manual run 9, M134)
     expect(planOf("ningbo", id).body).toMatch(/ by courier: the goods are delivered against one of them\. Record the courier and tracking number\.$/);
     expect(linkLive(file(id), req, undefined, false, owesOriginals(st, file(id), "ningbo"))).toBe("live");

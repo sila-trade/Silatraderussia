@@ -271,6 +271,12 @@ export const outcomesOf = (o?: Pick<Org, "id" | "agencies">) => Object.keys(regi
 const OUTCOME_WORDS: Record<Outcome, Bi> = { released: b("Released", "أُفرج عنها", "Выпущено"), temporary: b("Released under undertaking", "إفراج مؤقت بتعهد", "Выпущено под обязательство"), retest: b("Further testing", "اختبارات إضافية", "Дополнительные испытания"), reexport: b("Refused: re-export", "مرفوضة: إعادة التصدير", "Отклонено: обратный вывоз"), destroy: b("Refused: destruction", "مرفوضة: الإتلاف", "Отклонено: уничтожение"), refused: b("Refused", "مرفوضة", "Отклонено"),
   quarantine: b("Held in quarantine", "محجوزة في المحجر", "Задержано в карантине"), treat: b("Treatment", "المعالجة", "Обработка"), circulation: b("Permitted to circulate", "صُرّح بتداولها", "Разрешено к обороту") };
 export const outcomeName = (o: Pick<Org, "id" | "agencies"> | undefined, k: Outcome): Bi => regimeOf(o)?.outcomes[k]?.name ?? OUTCOME_WORDS[k];
+/** What follows an outcome's colon in its name ("…: re-export within 30 days"), said beside the badge that names the
+ * outcome; none where its name has no colon. Taken from the name as written, before any screen sets its parts apart. */
+export const outcomeDetail = (o: Pick<Org, "id" | "agencies"> | undefined, k: Outcome): Bi | undefined => {
+  const n = outcomeName(o, k), part = (x: string) => x.split(":").slice(1).join(":").trim(), en = part(n.en), ar = part(n.ar);
+  return en && ar ? { en, ar } : undefined;
+};
 /**
  * The decision ends the desk's part on the goods: by its own law (the Ministry of Health's release to the licensed
  * warehouse leaves the permission to circulate to come), else as the kind reads (a hold or a re-test doesn't).

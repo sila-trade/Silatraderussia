@@ -268,6 +268,14 @@ export type DutyBasis = (typeof DUTY_BASES)[number];
 export const PAYMENT_KINDS = ["advance", "open", "cad", "lc", "ncv"] as const;
 export type Payment = (typeof PAYMENT_KINDS)[number];
 /**
+ * Paid through the banks: a letter of credit (UCP 600) or a documentary collection (URC 522), where the documents, and
+ * with a bill to order the title to the goods, pass from the seller's bank to the buyer's. Advance payment, open account
+ * and goods of no commercial value send them directly. The one test of it: every reader calls this.
+ */
+export const throughBanks = (s: { payment?: string }) => s.payment === "lc" || s.payment === "cad";
+/** A file its bank may finance: paid through a credit, or a collection against payment (FINANCING below). */
+export const financeable = (s: { payment?: string; collection?: string }) => s.payment === "lc" || (s.payment === "cad" && s.collection !== "da");
+/**
  * How the importer's bank finances the goods, where it pays for them through a credit or a collection against payment:
  * an import loan against a trust receipt (the bank pays, and releases the documents against the importer's trust
  * receipt, repaid later).
@@ -1124,6 +1132,12 @@ export type Shipment = {
   inBankSets?: string[];
   /** in the view of the delivery order's issuer, which doesn't see the eBL until it is surrendered to it: who holds it */
   eblHeldBy?: string;
+  /**
+   * In a view (view.ts): the acts on the file as the server works them out on the whole file (workflow/acts.ts actsNow),
+   * with the events seen on it, a company the viewer doesn't know left out: every party's lead and step list are drawn
+   * from the same acts, whatever its view leaves out (a bank's records, another party's requests).
+   */
+  actsSeen?: ActsSeen;
   /** Steps taken while the procedure still had something open, at the discretion of whoever took them (docs/adr/0018). */
   wentAhead?: WentAhead[];
 };
@@ -1545,3 +1559,6 @@ export const finalOutcome = (kind: Outcome) => kind !== "retest" && kind !== "te
 /** `claimSent`: on a request link, Sila e-mailed the party the link that sets its account's password, not used yet
  * (routes/auth.ts claim): its step is that e-mail, never "Register" again (manual runs M6 F66, F70). */
 export type Me = { ws: Ws; org: Org; person: Person; actor: { org: string; person: string }; admin: boolean; licensed: boolean; st: State; via?: string; claimSent?: boolean };
+
+/** The acts on a file as a view carries them: each act by its id, its checklist row, who does it, where it stands and what it waits for. */
+export type ActsSeen = { events: string[]; acts: { id: string; row?: string; org?: string; state: "done" | "open" | "waiting"; on: string[]; offline?: true }[] };

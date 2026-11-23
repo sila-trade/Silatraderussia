@@ -8,6 +8,7 @@ import { amendmentWaiting, collectingOf, isOpen } from "./engine";
 import { eblReady } from "./kyb";
 import { type Actor, bankJoined, billNotHeld, canAskAnotherBank, canActOnSet, canAnswerAmendment, canAnswerCollection, canMakeBankSet, onImporterSide, canAnswerPresentation, canAnswerWaiver, canInstructCollection, canNameBank, canPresentNow, canPresentSet, canReceiveOriginals, canReleaseGoods, canSendAdvice, canSendSetOriginals } from "./policy";
 import type { BankAct, BankActKind, BankSet, Doc, Shipment, State } from "./types";
+import { throughBanks } from "./types";
 import { bankAtWork, bankSpace } from "./view";
 import { BANK_ACTS_UI } from "./bank-ui";
 import { newerIn, previousVersion, requestOpen } from "./rows";
@@ -95,7 +96,7 @@ export function importerBanksCard(st: State, s: Shipment, org: string, a: Actor)
   if (org !== s.importer || isCancelled(s)) return undefined;
   // the importer's own banks: the seller's bank has its link from the seller, never the importer's to manage
   const banks = [...new Set(st.requests.filter((r) => r.shipment === s.id && r.from === s.importer && st.orgs[r.to]?.kind === "bank").map((r) => r.to))];
-  if (!banks.length && s.payment !== "lc" && s.payment !== "cad") return undefined;
+  if (!banks.length && !throughBanks(s)) return undefined;
   // paid through the banks: the bank the credit or the collection goes through, named first
   const unnamed = canNameBank(st, s, a) && !s.bank;
   // the bank's part on the file done (the documents released under the credit, the collection settled): its space
@@ -120,7 +121,7 @@ export function importerBanksCard(st: State, s: Shipment, org: string, a: Actor)
 
 /** The bank the seller presents through, on its card (bank-space.tsx SellerBankLine); undefined where it doesn't show. */
 export function sellerBankCard(st: State, s: Shipment, org: string) {
-  if (org !== s.exporter || (s.payment !== "lc" && s.payment !== "cad")) return undefined;
+  if (org !== s.exporter || !throughBanks(s)) return undefined;
   const named = s.sellerBank ? st.orgs[s.sellerBank] : undefined;
   const link = named && !bankJoined(st, s, named.id) ? st.requests.find((r) => r.shipment === s.id && r.to === named.id && r.from === s.exporter && requestOpen(r)) : undefined;
   return { named, link, words: sellerBankWords(st, s) };

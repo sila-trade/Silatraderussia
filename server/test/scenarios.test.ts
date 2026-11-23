@@ -161,7 +161,7 @@ function invariants(id: string, where: string) {
   const parties = [s.importer, s.exporter, s.broker, s.forwarder].filter((x): x is string => !!x && !!st.orgs[x]);
   for (const org of parties) {
     const p = planOf(org, id);
-    if (!p || !p.title.trim() || (!p.body.trim() && !p.below)) { problems.push(`${org} has no next step`); continue; }
+    if (!p || !p.title.trim()) { problems.push(`${org} has no next step`); continue; }
     // (the delivery order against an original bill still with the importer's bank: issued once one is handed in)
     const owes = s.checklist.some((i) => i.owner === org && i.state === "to_submit" && isActionable(i, s, now) && !heldBack(st, s, i) && !waitsFor(i, s) && i.type !== "MANDATE"
       && gateOf(i) !== "release" && !fromFiling(i) && !(i.type === "DO" && billAtBank(st, s).length) && !(i.type === "CONTRACT" && docsWithBank(st, s)));

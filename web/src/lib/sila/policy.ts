@@ -14,6 +14,7 @@ import { certsToBank, originalsOwed } from "./originals";
 import { billAmendAsked, billIssuer, billShipper, originalsBackFrom, originalsReceived, originalsSentOut, eblActedBy, eblActive, straightEblHeldBy, eblFile, eblHolderOf, eblOnFile, eblParties, guaranteeBank, guaranteeOut, guaranteeStage, holdsActiveEbl, isEbl, issuedBillDoc } from "./bills";
 import { isAdmin, isLicensed } from "./roles";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Org, Person, Shipment, State, Verification } from "./types";
+import { financeable, throughBanks } from "./types";
 import { bankAtWork, bankSpace, CUSTOMS, docsOn, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
 import { addedPoint, amendmentAsked, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
@@ -54,8 +55,6 @@ const person = (st: St, a: Actor) => {
  * A transport document covering several invoices: the importer, its broker or the supplier adds the next invoice (with
  * its packing list) while the declaration isn't approved yet.
  */
-/** A file its bank may finance: paid through a credit, or a collection against payment (types.ts FINANCING). */
-export const financeable = (s: Pick<Shipment, "payment" | "collection">) => s.payment === "lc" || (s.payment === "cad" && s.collection !== "da");
 /** Still with the bank: the documents not released yet. */
 const notReleased = (s: Shipment) => !bankSettledAt(s) && !bankReleaseOf(s) && !holdReleased(s);
 /** The importer asks its bank to finance the goods, or changes or withdraws it, while the bank hasn't granted it. */
@@ -211,7 +210,7 @@ export const partDone = (s: Shipment, org: string) => {
   const order = orderOf(s);
   if ((!order && !openedShipped(s) && !s.checklist.some((i) => i.owner === org && docIn(i))) || !!orderChange(s)) return false;
   if (s.payment === "advance" && advancePending(s)) return false;
-  return !((s.payment === "lc" || s.payment === "cad") && !bankSettledAt(s));
+  return !(throughBanks(s) && !bankSettledAt(s));
 };
 /** The file's broker, acting through a licensed broker (approving a declaration). */
 export const isLicensedOn = (st: St, a: Actor, s: Shipment) => a.org === s.broker && isLicensed(person(st, a));
@@ -334,7 +333,7 @@ export const bankingLive = (s: Shipment) => !isCancelled(s) && !bankSettledAt(s)
 /** The sale's parties and their banks on a file paid through the banks, while its credit or collection runs: they go on
  *  exchanging its documents past the declaration. */
 export const onBanksSide = (s: Shipment, org: string) =>
-  bankingLive(s) && (s.payment === "lc" || s.payment === "cad") && [s.importer, s.exporter, s.bank, s.sellerBank].includes(org);
+  bankingLive(s) && throughBanks(s) && [s.importer, s.exporter, s.bank, s.sellerBank].includes(org);
 
 /** The supplier takes on the order on its file (on its link or in its account), while it hasn't answered it. Not on a
  *  file opened once the goods had shipped: the sale stands, and nothing is left to accept. */
@@ -404,7 +403,7 @@ export const canSetCarriage = (st: St, s: Shipment, a: Actor) => !!person(st, a)
  * place of sending them: by sea, while they are still with it.
  */
 export const canReleaseByTelex = (st: St, s: Shipment, a: Actor) => {
-  if (s.mode !== "sea" || s.payment === "lc" || s.payment === "cad" || isCancelled(s) || isDeclared(s) || !person(st, a) || originalsSentOut(s) || originalsReceived(s)) return false;
+  if (s.mode !== "sea" || throughBanks(s) || isCancelled(s) || isDeclared(s) || !person(st, a) || originalsSentOut(s) || originalsReceived(s)) return false;
   const owed = originalsOwed(st, s);
   return !!owed?.bills && owed.how === "courier" && owed.from === a.org;
 };
@@ -652,7 +651,7 @@ export const canReplyQuestion = (st: St, a: Actor, s: Shipment, q: { org?: strin
   !!person(st, a) && !isCancelled(s) && (onImporterSide(s, a.org) || (q.org ? a.org === q.org && agencyActs(st, a, s) : customsSees(st, a, s)));
 /** Naming the bank a credit or a collection goes through: the importer, on a file paid through the banks. */
 export const canNameBank = (st: St, s: Shipment, a: Actor) =>
-  bankingLive(s) && (s.payment === "lc" || s.payment === "cad") && a.org === s.importer && !!person(st, a)
+  bankingLive(s) && throughBanks(s) && a.org === s.importer && !!person(st, a)
   // a bank that issued the file's credit is bound by it from issue (UCP 600, Art. 7(b)): another bank only once it is cancelled
   && !(s.payment === "lc" && !!s.bank && st.docs[creditOf(st, s)?.doc ?? ""]?.submittedBy === s.bank);
 /**
@@ -674,7 +673,7 @@ export const anotherBankFor = (st: St & Partial<Pick<State, "bankSets">>, s: Shi
   canAskAnotherBank(st, s, a) ? "ask" : canNameBank(st, s, a) ? "name" : undefined;
 /** Naming the seller's own bank on a file paid through the banks: the seller, from the banks verified on Sila. */
 export const canNameSellerBank = (st: St, s: Shipment, a: Actor) =>
-  bankingLive(s) && (s.payment === "lc" || s.payment === "cad") && a.org === s.exporter && !!person(st, a);
+  bankingLive(s) && throughBanks(s) && a.org === s.exporter && !!person(st, a);
 /** Passing an eBL's title on: its holder, by its own people, while it is active on Sila. */
 export const canTransferEbl = (st: St, a: Actor, e?: { state: string; holder: string }) =>
   !!e && e.state === "active" && e.holder === a.org && !!person(st, a);
@@ -682,12 +681,15 @@ export const canTransferEbl = (st: St, a: Actor, e?: { state: string; holder: st
  * people (an agent on its link registers first, as an eBL passes only between companies on Sila). */
 export const canAnswerSurrender = (st: St, a: Actor, doc: { ebl?: { state: string; ask?: { to: string } } }) =>
   doc.ebl?.state === "surrendering" && doc.ebl.ask?.to === a.org && !!person(st, a);
+/** The buyer's bank takes the seller's documents: a credit's issuing bank, or a collecting bank that accepted the
+ * collection (URC 522 Art. 1(c)). */
+const bankTakesDocs = (s: Shipment) => throughBanks(s) && (s.payment === "lc" || collectingAnswer(s) === "accepted");
 /** Presenting a set to the buyer's bank: the seller that made it (the beneficiary, or the drawer), once the buyer named its bank. */
 export const canPresentSet = (st: St, s: Shipment, a: Actor, set: { org: string; to?: string }) =>
-  bankingLive(s) && (s.payment === "lc" || (s.payment === "cad" && collectingAnswer(s) === "accepted")) && a.org === s.exporter && set.org === a.org && !!s.bank && !set.to && !!person(st, a);
+  bankingLive(s) && bankTakesDocs(s) && a.org === s.exporter && set.org === a.org && !!s.bank && !set.to && !!person(st, a);
 /** Presenting the documents as they are, when Sila's pre-check found something in them: the seller, once its bank is named. */
 export const canPresentNow = (st: St, s: Shipment, a: Actor) =>
-  bankingLive(s) && (s.payment === "lc" || (s.payment === "cad" && collectingAnswer(s) === "accepted")) && a.org === s.exporter && !!s.bank && !!person(st, a);
+  bankingLive(s) && bankTakesDocs(s) && a.org === s.exporter && !!s.bank && !!person(st, a);
 /** Recording what was done with a presented set: the bank it was presented to, its own people or its desk on the link. */
 export const canActOnSet = (st: St, a: Actor, set: { to?: string }) => !!set.to && set.to === a.org && kind(st, a) === "bank" && !!person(st, a);
 type OriginalsSet = Pick<BankSet, "to" | "received" | "acts" | "replacedBy" | "declined" | "originalsSent" | "paperIn" | "short"> & { docs?: string[] };
@@ -835,8 +837,16 @@ export const canRecordBankRelease = (st: St & Partial<Pick<State, "bankSets">>, 
  */
 export const canRecordBankReleaseFromNotice = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
   bankReleaseOpen(st, s, a) && (!bankWorksHere(st, s) || (st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === s.bank && !!presentedOn(x) && !replacementOf(x) && !awaitingOriginals(x)));
-const bankReleaseOpen = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) => {
-  if (isCancelled(s) || isClosed(s) || a.org !== s.importer || !person(st, a) || !s.bank || bankReleaseOf(s) || eblActive(st, s)) return false;
+const bankReleaseOpen = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
+  a.org === s.importer && !!person(st, a) && bankReleaseDue(st, s);
+/**
+ * The importer's bank not working on Sila holds the documents: the importer settles with it there and records its
+ * release here, under the bank's reference (the act table's `bank.settle`; the importer's "Settle with …").
+ */
+export const bankSettlesOutside = (st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "bankSets">>, s: Shipment) =>
+  bankReleaseDue(st, s) && !bankWorksHere(st as St & Partial<Pick<State, "bankSets">>, s);
+const bankReleaseDue = (st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment) => {
+  if (isCancelled(s) || isClosed(s) || !s.bank || bankReleaseOf(s) || eblActive(st, s)) return false;
   // an eBL's title passes in Sila, the bank endorsing it to the importer: nothing to record. A bank releases the
   // documents presented to it, the transport document among them: none in yet, nothing is released
   if (s.billKind === "ebl" || !s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && docIn(i))) return false;

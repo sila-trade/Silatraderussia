@@ -55,7 +55,10 @@ describe("a document sent into a file", () => {
     // the importer sees all of it
     const own = viewFor(st, "gulf");
     expect(own.docs[inv]).toBeDefined();
-    expect(file(own)).toBe(file());
+    // (the file as it is, with the acts on it the view carries: view.ts withActs)
+    const { actsSeen, ...whole } = file(own);
+    expect(actsSeen).toBeDefined();
+    expect(whole).toEqual(file());
   });
 
   it("back with its sender for correction before it was sent on: the broker sees it being corrected, the file still collecting for it", () => {

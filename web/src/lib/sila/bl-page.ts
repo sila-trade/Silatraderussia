@@ -8,6 +8,7 @@ import { suggestKind } from "./engine";
 import { eblOn } from "./env";
 import { eblReady } from "./kyb";
 import type { BlKind, Shipment, State } from "./types";
+import { throughBanks } from "./types";
 import { billAmending, billShipper, billStage, draftBill } from "./bills";
 
 import { ruOf } from "../i18n";
@@ -40,7 +41,7 @@ export function blForms(st: Pick<State, "orgs">, s: Shipment & { bl: NonNullable
   const eblOpen = eblOn() && eblReady(st, org) && eblReady(st, billShipper(s)!);
   const kindFor = suggestKind(s, (x) => eblReady(st, x));
   return {
-    suggested: s.billKind ?? (kindFor === "ebl" && !eblOpen ? (s.payment === "cad" || s.payment === "lc" ? "paper" : "swb") : kindFor),
+    suggested: s.billKind ?? (kindFor === "ebl" && !eblOpen ? (throughBanks(s) ? "paper" : "swb") : kindFor),
     offered: s.billKind ? [s.billKind] : (["ebl", "swb", "paper"] as BlKind[]).filter((k) => k !== "ebl" || eblOn()),
   };
 }

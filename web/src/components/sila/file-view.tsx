@@ -27,7 +27,7 @@ import { SignDrawer } from "../sign-drawer";
 import { problemText } from "@/components/live/auth";
 import { paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canClose, canDate as mayDate, canReplace, canShare as mayShare } from "@/lib/sila/policy";
 import { INCOTERM_RULES } from "@/lib/sila/incoterms";
-import { MODES, type BlKind, type Doc, type DocType, type Mode, type Payment, type Shipment } from "@/lib/sila/types";
+import { throughBanks, MODES, type BlKind, type Doc, type DocType, type Mode, type Payment, type Shipment } from "@/lib/sila/types";
 import { LedgerTimeline } from "../ledger";
 import { OnChain } from "./on-chain";
 import { useT } from "../i18n-provider";
@@ -688,7 +688,7 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
   const [origin, setOrigin] = useState(s.origin.country);
   // a paper bill no bank holds title through: its originals by courier, or released by telex at origin, until it is in
   const [telex, setTelex] = useState(telexRelease(s));
-  const telexOpen = way.mode === "sea" && (bill || "paper") === "paper" && !!f.payment && f.payment !== "lc" && f.payment !== "cad" && !billFixed;
+  const telexOpen = way.mode === "sea" && (bill || "paper") === "paper" && !!f.payment && !throughBanks(f) && !billFixed;
   // under a letter of credit, a further shipment under one already issued to this supplier, while this file's own isn't in
   const draws = !s.drawnUnder && !s.checklist.some((i) => i.type === "LC" && docIn(i)) && me.org.id === s.importer ? creditsToDraw(st, s.importer, s.exporter).filter((x) => x.file !== s.id) : [];
   const [credit, setCredit] = useState("");
@@ -852,6 +852,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
   const [details, setDetails] = useState<false | "all" | "forwarder">(false);
   // (the booking's dates, from the step leading the page: the same form the file's facts open)
   const [dating, setDating] = useState(false);
+  const [closing, setClosing] = useState(false);
   // a link to #broker (the home's "Confirm the broker for shipment …") opens the shipment on its broker choice
   const choosable = !s.broker && s.importer === me.org.id;
   useEffect(() => {
@@ -904,7 +905,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
   // (each card as its block draws it: its words from the block, its form and buttons its own)
   const draw = (b: PageBlock): React.ReactNode => {
     switch (b.id) {
-      case "the step leading the page": return <NextStep s={s} me={me} onSubmit={setSubmitKey} onRemind={remind} onMessage={message} onOpen={setSheetKey} onBroker={() => setChoosing(true)} onDetails={(only) => setDetails(only ?? "all")} onDates={() => setDating(true)} />;
+      case "the step leading the page": return <NextStep s={s} me={me} onSubmit={setSubmitKey} onRemind={remind} onMessage={message} onOpen={setSheetKey} onBroker={() => setChoosing(true)} onDetails={(only) => setDetails(only ?? "all")} onDates={() => setDating(true)} onCloseFile={() => setClosing(true)} />;
       // (paid in advance: the importer's "I have paid", where the next step isn't already the payment)
       case "the advance payment": return <AdvancePayment s={s} me={me} card={b.card as AdvanceCard} />;
       case "how this import goes": return <Guide s={s} me={me} onOpen={setSheetKey} />;
@@ -976,6 +977,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
       {choosing && <BrokerModal s={s} me={me} onClose={closeChoosing} />}
       {details && <DetailsModal s={s} me={me} only={details === "forwarder" ? "forwarder" : undefined} onClose={() => setDetails(false)} />}
       {dating && <DatesModal s={s} me={me} onClose={() => setDating(false)} />}
+      {closing && <CloseModal s={s} me={me} onClose={() => setClosing(false)} />}
       <DocModal docId={viewDoc} st={me.st} me={me} onClose={() => setViewDoc(null)} />
       <Modal open={!!asking} onClose={() => setReturnKey(null)} title={<>{asking ? say(asking.title) : ""} · {returning ? L(docOn(s, returning.type)) : ""}</>}
         footer={<>

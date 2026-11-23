@@ -8,6 +8,7 @@ import { creditAsks } from "./bank";
 import { addDays, addEvent, blDraft, buildChecklist, hash, isOpen, readDocument, recheck } from "./engine";
 import { withEnv } from "./env";
 import type { DocType, Doc, KybAlert, KybCheck, KybKey, Line, Mandate, Org, Payment, Person, Shipment, State } from "./types";
+import { throughBanks } from "./types";
 
 // Seed data for the prototype. All companies, people, documents and numbers are fictional. Dates are relative to
 // the moment the demo is (re)seeded, so the story always reads "now".
@@ -507,7 +508,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
     s.docs.push(docId);
   }
   // paid through the banks: the paper originals go through them
-  if (d.payment === "lc" || d.payment === "cad") s.originals = { how: "bank" };
+  if (throughBanks(d)) s.originals = { how: "bank" };
   if (d.shared) {
     s.customs.shared = true; s.customs.sharedAt = s.createdAt; s.customs.sharedBy = signer(d.importer);
     addEvent(s, s.createdAt, b(`Sent to ${customsAt(d.post).en}`, `أُرسل إلى ${customsAt(d.post).ar}`, `Направлено: ${ruOf(customsAt(d.post))}`), imp.short);

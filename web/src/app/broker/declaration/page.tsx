@@ -33,7 +33,7 @@ import { MarkReleasedButton } from "@/components/sila/released-mark";
 import type { Doc, Shipment } from "@/lib/sila/types";
 import { kgIn, plainText, unitIn, listIn } from "@/lib/i18n";
 import { useT } from "@/components/i18n-provider";
-import { uploadChosen, useFileById } from "@/lib/live/state";
+import { uploadChosen, uploadTrouble, useFileById } from "@/lib/live/state";
 import { api } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { TermHelp } from "@/components/sila/explain";
@@ -80,11 +80,15 @@ function Inner() {
   // the customs system's printout, when the broker takes the number from it: read here, kept on the file as the declaration
   const [printout, setPrintout] = useState<{ name: string; size: number; sha256: string; mime: string } | null>(null);
   const [readNote, setReadNote] = useState<"reading" | "read" | "none" | "failed" | null>(null);
+  const [trouble, setTrouble] = useState<string | null>(null);
   const fromPrintout = async (fs: File[]) => {
     if (!fs.length) return;
-    setReadNote("reading");
+    setReadNote("reading"); setTrouble(null);
+    // (why an upload failed, as every upload says it: state.ts uploadTrouble; a printout that uploaded and wasn't read
+    // is the reader's to say)
+    let up: Awaited<ReturnType<typeof uploadChosen>>["up"];
+    try { up = (await uploadChosen(fs)).up; } catch (e) { setReadNote(null); setTrouble(uploadTrouble(fs, tx, e)); return; }
     try {
-      const { up } = await uploadChosen(fs);
       setPrintout(up);
       const r = await api<{ number?: string }>("POST", "/api/reader/declaration", { sha256: up.sha256 });
       if (r.number) { setFiledNo(r.number); setReadNote("read"); } else setReadNote("none");
@@ -154,11 +158,12 @@ function Inner() {
             <FileUp className="size-4" />{printout ? say(printoutWords(printout.name)) : say(DECLARATION_UI.orTakeItFromThe)}
             <input type="file" accept=".pdf,image/*" multiple className="hidden" onChange={(e) => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; void fromPrintout(fs); }} />
           </label>
+          {trouble && <p role="alert" className="text-[12px] text-bad">{trouble}</p>}
           {readNote && <p className={cx("text-[12px]", readNote === "read" ? "text-muted" : readNote === "reading" ? "text-faint" : "text-warn")}>{
             readNote === "reading" ? say(DECLARATION_UI.readingThePrintout)
             : readNote === "read" ? say(DECLARATION_UI.readFromThePrintoutCheck)
             : readNote === "none" ? say(DECLARATION_UI.silaCouldnTFindThe)
-            : say(DECLARATION_UI.thePrintoutCouldnTBe)}</p>}
+            : say(DECLARATION_UI.silaCouldnTReadThePrintout)}</p>}
         </>}
         <button disabled={!noOk} className={cx(btn.primary, "w-full")}><Check className="size-4" />{say(DECLARATION_UI.recordAsFiled)}</button>
       </form>

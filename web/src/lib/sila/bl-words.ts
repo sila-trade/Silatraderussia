@@ -3,7 +3,7 @@ import type { Bi } from "../i18n";
 import { fmtDate } from "../format";
 import { billOn } from "./catalog";
 import { eblReady } from "./kyb";
-import type { BlKind, Shipment, State } from "./types";
+import { throughBanks, type BlKind, type Shipment, type State } from "./types";
 import { billAmendAsked, billAmending, billAmendText, billStage, billVersion, draftBill, eblHolderOf, eblStage, isEbl, issuedBillDoc } from "./bills";
 
 import { ruOf } from "../i18n";
@@ -78,6 +78,13 @@ export const originalsWords = (n: number): Bi => b(`${COUNT.en[n - 1] ?? n} (${n
 export const eblClauseWords = (version: string): Bi => renderBi(msg("blWords.eblClauseWords.1", { version: { code: `${version}` } }));
 /** A bill made out to the shipper's order (its short name). */
 export const shipperOrderWords = (shipper: Bi): Bi => renderBi(msg("blWords.shipperOrderWords.1", { shipper: { text: shipper } }));
+/**
+ * How a bill to the shipper's own order reaches the importer: endorsed by the shipper, through the banks where the file
+ * is paid through them (types.ts throughBanks), else directly (manual run E7, file D: an open-account eBL to the
+ * shipper's order read "through the banks").
+ */
+export const shipperOrderPath = (s: Pick<Shipment, "payment">): Bi =>
+  renderBi(msg(throughBanks(s) ? "blWords.shipperOrderPath.1" : "blWords.shipperOrderPath.2"));
 /** Freight as the terms set it: prepaid where the seller pays the carriage, else as the terms say. */
 export const freightByTermsWords = (incoterm: string, sellerPays: boolean): Bi => sellerPays
   ? renderBi(msg("blWords.freightByTermsWords.1", { incoterm: { code: `${incoterm}` } }))

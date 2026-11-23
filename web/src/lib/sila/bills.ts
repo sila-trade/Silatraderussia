@@ -5,6 +5,7 @@ import { docsWithBank } from "./bank";
 import { agentOf, billsOut, originalsHandedIn, paperBills } from "./engine";
 import { billOn, billRow } from "./catalog";
 import type { BankSet, Doc, Shipment, State } from "./types";
+import { throughBanks } from "./types";
 
 // Where the original bills of lading stand, and where the bank's shipping guarantee in their place stands: one answer
 // each, that every screen, form, notice and check reads. The run of 5 November found the two told seven ways, each from
@@ -25,7 +26,7 @@ export function originalsAt(st: { bankSets?: BankSet[] }, s: Shipment): Original
   // (the delivery order is issued against an original bill handed in to the line's agent: one is there once it is in, the
   // guarantee aside; manual run M9, 13 November: "Through the banks" before, with and after the delivery order)
   if (originalsHandedIn(s)) return "agent";
-  if (s.payment === "lc" || s.payment === "cad") {
+  if (throughBanks(s)) {
     const w = docsWithBank(st, s);
     if (!w) return "importer";
     if (w.ended || !w.bank) return w.ended ? undefined : "viaBank";
@@ -272,7 +273,7 @@ export function eblParties(s: Shipment): string[] {
   const issuer = eblIssuerOf(s);
   // (the shipper it is issued to: a straight eBL's too, which it transfers to the consignee it names, R22b)
   const shipper = s.bl?.shipper ?? s.exporter;
-  const banks = s.payment === "lc" || s.payment === "cad" ? [s.sellerBank, s.bank, s.bankHold?.bank] : [];
+  const banks = throughBanks(s) ? [s.sellerBank, s.bank, s.bankHold?.bank] : [];
   return [...new Set([issuer, shipper, ...banks, s.agent].filter((x): x is string => !!x && x !== s.importer && x !== s.broker))];
 }
 
@@ -305,6 +306,10 @@ export const eblOf = (d: Pick<Doc, "ebl"> | undefined) => d?.ebl;
 export const isActiveEbl = (d: Pick<Doc, "ebl"> | undefined) => d?.ebl?.state === "active";
 /** A document's eBL is being surrendered (to the line or its agent, for the goods or for paper). */
 export const isSurrenderingEbl = (d: Pick<Doc, "ebl"> | undefined) => d?.ebl?.state === "surrendering";
+/** A document's eBL is held on another platform, or on its way there: its surrender is that platform's. */
+export const eblOffSila = (d: Pick<Doc, "ebl"> | undefined) => d?.ebl?.state === "elsewhere" || d?.ebl?.state === "transferring";
+/** A document's eBL was surrendered to its carrier or its agent (for the goods, or for paper in its place). */
+export const isSurrenderedEbl = (d: Pick<Doc, "ebl"> | undefined) => d?.ebl?.state === "surrendered";
 /** A document's eBL was replaced by paper originals from the line. */
 export const eblBackOnPaper = (d: Pick<Doc, "ebl"> | undefined) => d?.ebl?.state === "paper";
 /** The request out on an eBL being surrendered (for the goods, or for paper in its place): who asked whom, when, why. */
@@ -325,6 +330,14 @@ export const eblPassed = (d: Pick<Doc, "ebl"> | undefined, by: string | undefine
 export const lastEblStep = (d: Pick<Doc, "ebl"> | undefined, kind: string) => [...(d?.ebl?.steps ?? [])].reverse().find((x) => x.kind === kind);
 /** The draft bill of lading in Sila, for what it states (its shipper, issuer, notes), and where its drafting stands. */
 export const draftBill = (s: Pick<Shipment, "bl">) => s.bl;
+/** Who issues the file's bill: its draft's issuer, or before the draft is started, the line or forwarder its row was put
+ * to (actions.ts askLine). */
+export const billIssuerOnFile = (s: Pick<Shipment, "bl" | "checklist" | "exporter" | "importer" | "mode" | "billKind">) => {
+  const o = billRow(s as Shipment)?.owner;
+  return billIssuer(s) ?? (o && o !== s.exporter && o !== s.importer ? o : undefined);
+};
+/** The file's bill is an eBL issued in Sila (research/13): never uploaded, drafted, checked and issued here. */
+export const eblInSila = (s: Pick<Shipment, "billKind">) => s.billKind === "ebl";
 export const billStage = (s: Pick<Shipment, "bl">) => s.bl?.state;
 /** The issued bill in Sila is being amended: an amendment asked of it reopened its draft, until it is reissued (or the
  * amendment withdrawn). Its draft may go to the shipper again meanwhile. */

@@ -39,6 +39,14 @@ import path from "node:path";
 //   confirms     a "Confirm" button: each says above it what it confirms and what follows, from the words function
 //                (run K3, 10 November: "Mark it paid" opened a bare "Confirm"; the advance payment's did too, D420,
 //                D427); a new one is added to the baseline by hand, once its question is there
+//   display-surgery  the localizer's output (L(…), say(…)) cut, split or indexed as if it were plain text: in Arabic it
+//                holds the marks that set a Latin name apart (U+2068 … U+2069), so its first letter, its length or a
+//                slice of it is not the name's (manual run 1 of round 2, D897: the Arabic avatar read "E" for
+//                "Ningbo Everbright"); initials come from i18n.ts initialsOf, any other cut from plainText of the text
+//   arabic-agreement an Arabic sentence written in code that makes a verb agree with a company's name: a company's
+//                name doesn't tell its gender ("شركة نور" or "المرقاب"), so a verb before it is masculine with the part
+//                it plays as subject ("يطلب المستورد …"), and none follows it (docs/build/ARABIC-TERMS.md, Agreement;
+//                manual run 1 of round 2, D898); the catalogue's own entries are checked in msg-catalogue.test.ts
 //   first-picked a choice that starts on the first of its list (useState(list[0]…)): the screen chooses for the person,
 //                and one click acts on whatever came first (manual run E5: "Name your bank" opened on the first bank the
 //                importer had worked with); a choice starts unset, the person picks
@@ -49,6 +57,14 @@ import path from "node:path";
 //                the one set of fields every such form uses (components/sila/new-company.tsx: name, e-mail and country,
 //                none assumed; manual run 10, M140: the supplier's "Name the line" form made the line a Thai company with
 //                no field to say where it is)
+//   upload-why   an upload whose failure a screen words itself, outside the one function that says why an upload
+//                failed (lib/live/state.ts uploadTrouble: the server's reason, a session that ended, a connection that
+//                dropped; manual run E7, file D: a supplier signed out read "Use one PDF, or photos of its pages, under
+//                25 MB" over a 200 KB PDF)
+//   through-banks  whether a file is paid through the banks (a credit or a collection), or financeable by its bank,
+//                tested by hand outside the one function each (types.ts throughBanks, financeable): 65 copies, and
+//                the bill form's "Endorsed by the shipper through the banks" on an open-account eBL to the shipper's
+//                order (manual run E7, file D)
 //   hand-money   money written out by hand: decimals set on the spot, or a currency's code beside a figure formatted
 //                as a plain number, outside the formatters every amount and price uses (format.ts fmtMoney, fmtAmount,
 //                fmtPrice: whole, or the currency's own decimals; manual runs 11 and 13, M145, M148: "USD 9.6",
@@ -151,9 +167,17 @@ const rules = {
     : [...src.matchAll(/^export (?:const ([a-z]\w*) = \(|function ([a-z]\w*)\()[^)\n]*\b(Me|Shipment|State|ChecklistItem|BankSet|Org)\b/gm)].filter((m) => !/^use[A-Z]/.test(m[1] ?? m[2])).length,
   "local-facts": (src, f) => f === ENGINE ? 0 : [...src.matchAll(/\bconst (shipped|arrived|landed) = (?![^;\n]*\b(shippedBy|shippedOn|hasArrived|shipped|transportIn)\()/g)].length,
   confirms: (src, f) => !/^web\/src\/(components|app)\//.test(f) ? 0 : [...src.matchAll(/tx\("Confirm", /g)].length,
+  "display-surgery": (src, f) => !/^web\/src\/(components|app)\/.*\.tsx$/.test(f) ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
+    .map((l) => [...l.matchAll(/\b(?:L|say)\((?:[^()\n]|\([^()\n]*\))*\)(?:\.(?:split|slice|substring|substr|charAt|charCodeAt|at)\(|\[\d+\])/g)].length).reduce((a, b) => a + b, 0),
+  "arabic-agreement": (src, f) => !/^web\/src\/.*\.tsx?$/.test(f) || /msg-catalogue\.ts$/.test(f) ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
+    .map((l) => [...l.matchAll(/\$\{(?:orgName\([^)]*\)|[\w.?!]*\.short[\w?!]*)\.ar\} (?!تسلّم)[تي][\u0600-\u06FF\u064B-\u0652]{2,}|[\u0600-\u06FF\u064B-\u0652]{2,}[^ا\s]ت(?:كم|ه|ها)? \$\{(?:orgName\(|[\w.?!]*\.short)/g)].length).reduce((a, b) => a + b, 0),
   "first-picked": (src, f) => !/^web\/src\/(components|app)\/.*\.tsx$/.test(f) ? 0 : [...src.matchAll(/useState(?:<[^>]*>)?\([^)]*\[0\]/g)].length,
   "hand-selects": (src, f) => !/^web\/src\/(components|app)\/.*\.tsx$/.test(f) || f === "web/src/components/ui.tsx" ? 0 : [...src.matchAll(/<select\b/g)].length,
   "new-company": (src, f) => f === "web/src/components/sila/new-company.tsx" ? 0 : [...src.matchAll(/\bname:\s*""\s*,\s*email:\s*""\s*,\s*country\b/g)].length,
+  "upload-why": (src, f) => !/^web\/src\/(components|app)\/.*\.tsx$/.test(f) ? 0 : [...src.matchAll(/uploadChosen\(/g)]
+    .filter((m) => { const c = src.slice(m.index, m.index + 1200).match(/catch\s*(?:\(\w+\))?\s*\{([^}]*)\}/); return !c || !/uploadTrouble\(/.test(c[1]); }).length,
+  "through-banks": (src, f) => f === TYPES ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
+    .map((l) => [...l.matchAll(/payment [!=]== "(?:lc|cad)" (?:\|\||&&) [\w.()?]*payment [!=]== "(?:cad|lc)"|\["(?:lc|cad)", "(?:cad|lc)"\]/g)].length).reduce((a, b) => a + b, 0),
   "hand-money": (src, f) => f === "web/src/lib/format.ts" ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
     .map((l) => [...l.matchAll(/\b(?:minimum|maximum)FractionDigits\b/g)].length
       + [...l.matchAll(/\b(?:currency|cur)\s*\??\)?\s*\}\s*\$?\{\s*(?:fmtNum\(|[\w.!?()]+\.toLocaleString\()/g)].length).reduce((a, b) => a + b, 0),
@@ -181,7 +205,7 @@ const was = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, "utf8
 // (a kind the baseline doesn't hold yet is recorded as it stands by --update, and counts from then on)
 const fresh = (k) => process.argv.includes("--update") && !was?.kinds?.[k];
 const over = Object.entries(now).flatMap(([k, o]) => Object.entries(o).filter(([f, n]) => was && !fresh(k) && n > (was.kinds?.[k]?.files?.[f] ?? 0)).map(([f, n]) => ({ k, f, n, allowed: was.kinds?.[k]?.files?.[f] ?? 0 })));
-const say = { "first-picked": "choices that start on the first of their list: start them unset (\"\"), and let the person pick", "hand-selects": "selects built by hand: use components/ui.tsx Select, which shows a value none of its options carries as unset", "who-inline": "refusals of who may act written in the action: put the rule in policy.ts and have the action and its button read it", "no-policy": "actions reading no rule of the policy: say who may take it in policy.ts", "doc-lists": "lists of transport documents written by hand: use the catalogue's (catalog.ts)", "check-picks": "checks picked by name: read what the check says it means", arrival: "arrival compared from the expected date: use hasArrived", "local-facts": "shipped or arrived worked out on the spot: use shippedBy, shipped or hasArrived", "button-rule": "actions called by a screen that reads none of their rules: show the button by the rule its action checks (policy.ts)", "screen-decides": "functions a screen exports that work something out from the file's state: put them in the rules core (web/src/lib/sila) and have the screen call them", "hand-lists": "lists joined by hand, or documents listed without things: true: build them with listBi (i18n.ts)", "file-titles": "notice titles or lines naming the file by hand: build them with fileTitle or fileLine (titles.ts)", confirms: "Confirm buttons: say above each what it confirms (a question from its words function), then add it to the baseline by hand", "new-company": "companies named by name and e-mail with fields written by hand: use NewCompanyFields and newCompany (components/sila/new-company.tsx)", "hand-money": "money formatted by hand: write amounts with fmtMoney or fmtAmount, unit prices with fmtPrice (format.ts)" };
+const say = { "first-picked": "choices that start on the first of their list: start them unset (\"\"), and let the person pick", "hand-selects": "selects built by hand: use components/ui.tsx Select, which shows a value none of its options carries as unset", "who-inline": "refusals of who may act written in the action: put the rule in policy.ts and have the action and its button read it", "no-policy": "actions reading no rule of the policy: say who may take it in policy.ts", "doc-lists": "lists of transport documents written by hand: use the catalogue's (catalog.ts)", "check-picks": "checks picked by name: read what the check says it means", arrival: "arrival compared from the expected date: use hasArrived", "local-facts": "shipped or arrived worked out on the spot: use shippedBy, shipped or hasArrived", "button-rule": "actions called by a screen that reads none of their rules: show the button by the rule its action checks (policy.ts)", "screen-decides": "functions a screen exports that work something out from the file's state: put them in the rules core (web/src/lib/sila) and have the screen call them", "hand-lists": "lists joined by hand, or documents listed without things: true: build them with listBi (i18n.ts)", "file-titles": "notice titles or lines naming the file by hand: build them with fileTitle or fileLine (titles.ts)", confirms: "Confirm buttons: say above each what it confirms (a question from its words function), then add it to the baseline by hand", "new-company": "companies named by name and e-mail with fields written by hand: use NewCompanyFields and newCompany (components/sila/new-company.tsx)", "hand-money": "money formatted by hand: write amounts with fmtMoney or fmtAmount, unit prices with fmtPrice (format.ts)", "through-banks": "files paid through the banks tested by hand: call types.ts throughBanks(s), or financeable(s)", "upload-why": "uploads whose failure the screen words itself: say it with lib/live/state.ts uploadTrouble(files, tx, error)", "display-surgery": "text from the localizer cut, split or indexed: take initials with initialsOf, cut plainText(...) (i18n.ts)", "arabic-agreement": "Arabic sentences whose verb agrees with a company's name: put a masculine verb first, the part the company plays as its subject (ARABIC-TERMS, Agreement)" };
 
 const sort = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
 if (process.argv.includes("--update")) {

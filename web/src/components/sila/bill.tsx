@@ -9,7 +9,7 @@ import type { BlForm, BlKind, Shipment, State } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { btn, cx, field, label, Select } from "../ui";
 import { useSay } from "./bits";
-import { billVersionWords, eblClauseWords, freightByTermsWords, originalsWords, packagesWords, shipperOrderWords } from "@/lib/sila/bl-words";
+import { billVersionWords, eblClauseWords, freightByTermsWords, originalsWords, packagesWords, shipperOrderPath, shipperOrderWords } from "@/lib/sila/bl-words";
 import { PortPicker } from "./place-picker";
 import { onDay } from "./sailing";
 import { BILL_UI } from "@/lib/sila/bill-ui";
@@ -126,7 +126,7 @@ export function BlFields({ f, set, s, st, readOnly, titleFixed }: { f: BlForm; s
               // (an amendment keeps the consignee as issued: shown fixed, as the shipper is)
               ? <div id="bl-consignee" className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13.5px]">{L(st.orgs[f.consignee]?.name ?? { en: "", ar: "" })}</div>
               : <Select id="bl-consignee" value={f.consignee} onChange={(e) => set({ consignee: e.target.value, ...(e.target.value === s.exporter ? { toOrder: true } : {}) })} className={field}>{consignees.map((id) => <option key={id} value={id}>{id === s.exporter ? say(shipperOrderWords(st.orgs[id].short)) : L(st.orgs[id].name)}{id === bank ? (s.payment === "lc" ? say(BILL_UI.theCreditSBank) : say(BILL_UI.theCollectingBank)) : ""}</option>)}</Select>}
-            {f.consignee === s.exporter ? <p className="mt-2 text-[12.5px] text-muted">{say(BILL_UI.endorsedByTheShipperThrough)}</p>
+            {f.consignee === s.exporter ? <p className="mt-2 text-[12.5px] text-muted">{say(shipperOrderPath(s))}</p>
               : <label className="mt-2 flex items-center gap-2 text-[12.5px] text-muted"><input type="checkbox" disabled={titleFixed} checked={f.toOrder} onChange={(e) => set({ toOrder: e.target.checked })} className="size-4 accent-sea-500" />{say(BILL_UI.toTheOrderOfThe)}</label>}
             {/* (an amendment of an issued bill keeps its consignee and form: title passes as issued) */}
             {titleFixed && <p className="mt-1 text-[12px] text-muted">{say(BILL_UI.asIssuedAnAmendmentKeeps)}</p>}

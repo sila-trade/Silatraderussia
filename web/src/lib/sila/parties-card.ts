@@ -6,6 +6,7 @@ import { partyLinkWords, partyOwesWords, sentCountWords, waitingWords } from "./
 import { partyLabel } from "./plan";
 import { type Actor, byLink, releaseTargets } from "./policy";
 import type { Shipment, State } from "./types";
+import { throughBanks } from "./types";
 import { CUSTOMS, currentDocs, releasePlan, seesDoc, toRelease, usersOf } from "./view";
 import { requestDone, requestOpen, requestOpened, requestReminded } from "./rows";
 import { brokerAwaited, clearanceParty } from "./stage";
@@ -27,7 +28,7 @@ export function roleOn(st: Pick<State, "orgs" | "docs">, s: Shipment, org: strin
   if (org === s.importer) return b("Importer", "المستورد", "Импортер");
   if (org === s.broker || org === brokerAwaited(s)) return b("Customs broker", "المخلّص الجمركي", "Таможенный представитель");
   // the importer's bank, under a credit or a collection
-  if (org === s.bank && (s.payment === "lc" || s.payment === "cad")) return s.payment === "lc" ? b("Issuing bank", "البنك المُصدِر", "Банк-эмитент") : b("Collecting bank", "البنك المحصِّل", "Инкассирующий банк");
+  if (org === s.bank && throughBanks(s)) return s.payment === "lc" ? b("Issuing bank", "البنك المُصدِر", "Банк-эмитент") : b("Collecting bank", "البنك المحصِّل", "Инкассирующий банк");
   // (any of the file's suppliers: manual run M8 F82, "Request a document" listed the second without its part)
   if (org === s.exporter || !!s.suppliers?.includes(org)) return b("Supplier", "المورد", "Поставщик");
   if (org === s.forwarder && org === s.agent) return s.mode === "air" ? b("Forwarder and agent at the airport", "وكيل الشحن والوكيل في المطار", "Экспедитор и агент в аэропорту") : b("Forwarder and agent at the port", "وكيل الشحن والوكيل الملاحي في الميناء", "Экспедитор и агент в порту");
@@ -55,7 +56,7 @@ export function partiesCard(st: State, s: Shipment, org: string, a: Actor, ws: s
   const reqs = st.requests.filter((r) => r.shipment === s.id && (requestOpen(r) || requestDone(r)) && st.orgs[r.to]?.kind !== "bank" && (r.from === org || asker));
   const reqOf = (o: string) => reqs.filter((r) => r.to === o).sort((x, y) => (requestOpen(x) ? 0 : 1) - (requestOpen(y) ? 0 : 1))[0];
   // the importer's bank, under a credit or a collection
-  const bank = s.payment === "lc" || s.payment === "cad" ? s.bank : undefined;
+  const bank = throughBanks(s) ? s.bank : undefined;
   const ids = [...new Set([s.exporter, s.forwarder, s.line, s.agent, s.importer, s.broker, bank, ...targets, ...reqs.map((r) => r.to)])]
     .filter((o): o is string => !!o && (o === CUSTOMS || !!st.orgs[o]));
   // a reminder for what it can send now (not what waits on a credit, a payment or the goods' arrival)

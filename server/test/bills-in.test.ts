@@ -35,6 +35,9 @@ const open = (more: Record<string, unknown> = {}) => {
   COMMANDS.setDistribution(st, imp, id, true);
   // (the shipping agent at Saint Petersburg, on Sila, issues the delivery order)
   const s = file(id); s.agent = "gma"; item(id, "DO").owner = "gma";
+  // (the deal struck and the supplier's documents in, as a file stands once its goods ship: the bill's originals are
+  // what this file is about)
+  for (let n = 0; n < 3; n++) for (const i of file(id).checklist.filter((x) => x.owner === "ningbo" && x.type !== "BL" && !x.doc)) FORM.submitDocument(st, by(i.owner), id, i.key, pdf(`${i.type}-${id}-${n}`), "link");
   return id;
 };
 const shipped = (id: string) => { const bl = item(id, "BL"); FORM.submitDocument(st, by(bl.owner), id, bl.key, pdf(`BL-${id}`), "link", undefined, { number: "BL-1", date: AT.slice(0, 10), consignee: "gulf" }); };
@@ -73,6 +76,8 @@ describe("the original bills outside the banks", () => {
     expect([...observe(st, s, now)]).toContain("bill:in");
     expect(st.notices.some((n) => n.org === "mirqab" && n.title.en === `Original bills of lading received · ${id}`)).toBe(true);
     expect(st.notices.some((n) => n.org === "gma" && n.title.en === `Original bills of lading received · ${id}`)).toBe(true);
+    // (its role named in Arabic, the verb agreeing, as the agent's own page says it: manual run 1, round 2, R1-F5)
+    expect(st.notices.find((n) => n.org === "gma" && n.title.en === `Original bills of lading received · ${id}`)!.body.ar).toMatch(/^يستلم المخلّص .+ إذن التسليم منكم مقابل أحدها مظهّراً من /);
     expect(isActionable(dlv, s, now)).toBe(true);
     expect(() => COMMANDS.receiveBills(st, imp, id)).toThrow(expect.objectContaining({ code: "not_now" }));
   });
@@ -90,7 +95,7 @@ describe("the original bills outside the banks", () => {
     dlv.doc = "doc-do"; dlv.state = "checked";
     // nothing to hand in until the originals reach the importer
     expect(canReturnGuarantee(st, s, imp)).toBe(false);
-    expect(planOf("gulf", id)).toMatchObject({ tone: "wait", title: "Waiting for the original bills of lading", primary: { kind: "billsIn" } });
+    expect(planOf("gulf", id)).toMatchObject({ tone: "wait", title: expect.stringMatching(/^Waiting for (the|.+ to send the) original bills of lading$/), primary: { kind: "billsIn" } });
     COMMANDS.sendOriginals(st, by(s.exporter), id, "DHL", "DHL-2");
     expect(planOf("gulf", id)).toMatchObject({ tone: "do", title: "Record the original bills of lading received", primary: { kind: "billsIn" } });
     expect(planOf("gulf", id).body).toMatch(/shipping guarantee NBK-SG-9\. .* sent the original bills by DHL on .*hand one in to .*, endorsed by you/);

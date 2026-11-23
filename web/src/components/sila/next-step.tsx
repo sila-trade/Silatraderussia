@@ -36,7 +36,7 @@ import { sharedWithCustoms } from "@/lib/sila/engine";
  * nothing to do yet), and who acts next. Worked out from the checklist, the dates and the declaration; it changes as
  * soon as anything in the file does.
  */
-export function NextStep({ s, me, here, onSubmit, onRemind, onMessage, onOpen, onBroker, onDetails, onDates }: {
+export function NextStep({ s, me, here, onSubmit, onRemind, onMessage, onOpen, onBroker, onDetails, onDates, onCloseFile }: {
   s: Shipment; me: Me;
   /** the request link of the page it leads (a party working from its link, or in its account from one): the step's
    * links into that page go to the card on it where the step is taken */
@@ -47,6 +47,8 @@ export function NextStep({ s, me, here, onSubmit, onRemind, onMessage, onOpen, o
   /** the file's details to correct (the shipping agent at the port, when the file doesn't know it) */
   onDetails?: (only?: "forwarder") => void;
   onDates?: () => void;
+  /** the file's close dialog, where the sale is off */
+  onCloseFile?: () => void;
 }) {
   const { L, lang } = useT();
   const tx = useTx(), say = useSay();
@@ -94,6 +96,7 @@ export function NextStep({ s, me, here, onSubmit, onRemind, onMessage, onOpen, o
     else if (a.kind === "share") setSharing(!sharing);
     else if (a.kind === "payment") setPaying(a.act);
     else if (a.kind === "goodsInstruction") setInstructing(true);
+    else if (a.kind === "close") onCloseFile?.();
   };
   // on the party's own page, a step taken there is a card further down, and the eBL it holds is on it too
   const local = (href: string) => !here ? href : href.startsWith(`/request/?t=${here}#`) ? href.slice(href.indexOf("#")) : href === "/trade/#titles" ? "#ebl" : href;

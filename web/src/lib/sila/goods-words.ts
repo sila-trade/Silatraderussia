@@ -3,6 +3,7 @@ import { type Bi, isolate, lowerFirst, upperFirst, listIn, ruOf, lowerFirstRu } 
 import { fmtDate, fmtHome, fmtMoney } from "../format";
 import { partAr } from "./parties";
 import type { BlKind, Financing, Mode, Payment, Shipment, State } from "./types";
+import { financeable, throughBanks } from "./types";
 import { buyerCarries } from "./incoterms";
 import { dueOf } from "./engine";
 import { codesConfirmed, keptByImporter, sentBack } from "./rows";
@@ -154,10 +155,10 @@ export function dealMeansWords(d: { incoterm: string; payment?: Payment | ""; co
   else if (d.payment === "ncv") out.push(b("Nothing is paid: the supplier sends its proforma invoice, stating the goods' value for customs, with its shipping documents. Customs charges duty on that value.", "لا يُدفع شيء: يرسل المورد فاتورته المبدئية التي تذكر قيمة البضاعة للجمارك مع مستندات الشحن، وتُحتسب الرسوم الجمركية على تلك القيمة.", "Оплаты нет: поставщик отправляет проформу-инвойс с указанием стоимости товаров для таможни вместе с отгрузочными документами. Таможня начисляет пошлину на эту стоимость."));
   else if (d.payment) out.push(b("The supplier accepts the order and sends its proforma invoice, then its shipping documents. No bank handles the documents: the supplier sends them to you.", "يقبل المورد الطلب ويرسل فاتورته المبدئية، ثم مستندات الشحن. ولا يتولى أي بنك المستندات: يرسلها المورد إليكم.", "Поставщик принимает заказ и отправляет проформу-инвойс, затем отгрузочные документы. Банки документы не обрабатывают: поставщик отправляет их вам."));
   // financed by the bank, as chosen with the file: what it means in practice, the bank deciding it
-  const financed = d.financing && (d.payment === "lc" || (d.payment === "cad" && d.collection !== "da")) ? d.financing : undefined;
+  const financed = d.financing && financeable(d) ? d.financing : undefined;
   if (financed === "trust_receipt") out.push(b("With the import loan, your bank decides it, then pays for the documents and releases them to you against your trust receipt. You repay the loan later.", "وفي قرض الاستيراد يقرّر بنككم التمويل، ثم يدفع قيمة المستندات ويفرج عنها إليكم مقابل إيصال الأمانة. وتسدّدون القرض لاحقاً.", "При импортном кредите ваш банк принимает решение, затем оплачивает документы и выдает их вам под вашу трастовую расписку. Вы погашаете кредит позже."));
   // by sea, how the bill reaches the importer follows the form agreed
-  const banks = d.payment === "lc" || d.payment === "cad";
+  const banks = throughBanks(d);
   if (d.payment && d.mode === "sea" && d.bill) out.push(d.bill === "ebl"
     ? banks ? b("The eBL passes through the banks in Sila, with nothing to courier.", "يمر سند الشحن الإلكتروني عبر البنوك في صلة دون بريد.", "Электронный коносамент проходит через банки в Sila, без курьера.")
       : b("The eBL passes to you in Sila, with nothing to courier.", "ينتقل سند الشحن الإلكتروني إليكم في صلة دون بريد.", "Электронный коносамент передается вам в Sila, без курьера.")

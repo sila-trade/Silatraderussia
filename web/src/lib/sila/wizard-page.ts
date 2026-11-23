@@ -7,6 +7,7 @@ import { incotermChoices } from "./incoterm-words";
 import { goodsName, tariffLines } from "./tariff";
 import { openingWords, SUPPLIERS_SHOWN, supplierPickWords, wizardWords } from "./goods-words";
 import type { BlKind, ChecklistItem, Financing, Goods, Layer, Mode, Payment, Shipment, State } from "./types";
+import { throughBanks } from "./types";
 import { fromQuestion } from "./rows";
 
 // The new-file form (components/sila/new-shipment.tsx), as data: from the importer's answers so far, what each step
@@ -162,7 +163,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const arrangeOk = !arranging || (arranging === "supplier" ? /^D/.test(incoterm) : arranging === "line" && mode !== "sea" ? false : !!clrPick && (clrPick !== "__new" || clrNew) && (clrPick !== "__fwd" || newFwd));
   const brokerOk = !!mandate || !!awaited || pick === "later" || !!signing || byEmail || (!!arranging && arrangeOk);
   // a telex release, for a paper bill no bank holds title through
-  const telex = mode === "sea" && f.bill === "paper" && !!f.payment && f.payment !== "lc" && f.payment !== "cad" && !!f.telex;
+  const telex = mode === "sea" && f.bill === "paper" && !!f.payment && !throughBanks(f) && !!f.telex;
   const bulk = mode === "sea" && f.bill === "paper" && !!f.bulk;
   // the importer's credits to this supplier a further shipment may be drawn under, and the one picked
   const credits = f.exporter && f.exporter !== "__new" ? creditsToDraw(st, importer, f.exporter) : [];

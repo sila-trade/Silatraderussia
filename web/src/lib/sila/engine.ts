@@ -8,6 +8,7 @@ import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { ORIGINALS_BILLS, docAs, dueWords, agentName, agentRole, docRef, hasAgent, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agencyName, agencyRef, barredBy, dotted, dutyLine, hasRate, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
+import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, unitIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
 import { dayStart, fmtAmount, fmtDate, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
 import { authorityOf, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, isFoodBy, numbersOf } from "./law";
@@ -906,7 +907,7 @@ export function availableFrom(it: ChecklistItem, s: Pick<Shipment, "etd" | "eta"
 // import permit is applied for with it too)
 // (the exporting country's phytosanitary or veterinary certificate is issued to the conditions of Rosselkhoznadzor's import permit,
 // which the goods need before they ship: EAEU Common Agricultural Quarantine Law, Art. 15(2))
-const MADE_FROM: Partial<Record<DocType, DocType>> = { LC: "PROFORMA", SETTLE: "PROFORMA", IMPPERMIT: "PROFORMA", PHYTO: "IMPPERMIT", VET: "IMPPERMIT" };
+export const MADE_FROM: Partial<Record<DocType, DocType>> = { LC: "PROFORMA", SETTLE: "PROFORMA", IMPPERMIT: "PROFORMA", PHYTO: "IMPPERMIT", VET: "IMPPERMIT" };
 /** The item this one is made from, while that one isn't in yet. */
 export function waitsFor(it: ChecklistItem, s: { checklist?: ChecklistItem[] }): ChecklistItem | undefined {
   const t = MADE_FROM[it.type];
@@ -1008,7 +1009,7 @@ export const orderBill = (tr: Pick<Doc, "type" | "ebl">, s: Pick<Shipment, "bill
  * credit. A bill of lading may be made out to its order.
  */
 export const creditBank = (st: Pick<State, "docs" | "orgs">, s: Shipment): string | undefined => {
-  if (s.payment !== "lc" && s.payment !== "cad") return undefined;
+  if (!throughBanks(s)) return undefined;
   if (s.bank && st.orgs[s.bank]?.kind === "bank") return s.bank;
   const by = s.payment === "lc" ? docOf(st, s, "LC")?.submittedBy : undefined;
   return by && st.orgs[by]?.kind === "bank" ? by : undefined;
@@ -1267,7 +1268,7 @@ export function drawnElsewhere(st: Pick<State, "docs"> & Partial<Pick<State, "sh
  * bill's sender states how many were issued, never how they travel.
  */
 export const originalsHow = (s: Pick<Shipment, "payment" | "originals">): Originals["how"] =>
-  s.payment === "lc" || s.payment === "cad" ? "bank" : s.originals?.how === "telex" ? "telex" : "courier";
+  throughBanks(s) ? "bank" : s.originals?.how === "telex" ? "telex" : "courier";
 
 // `you`: read by the agent that gives it ("You issue it against the eBL surrendered to you"; run F, 10 November: the line
 // read "surrendered to it")
@@ -1278,7 +1279,7 @@ export function deliveredAgainst(s: Shipment, st: Pick<State, "docs">, you = fal
     const note = s.mode === "air" ? b("air waybill", "وثيقة الشحن الجوي", "авианакладная") : b("consignment note", "إشعار الشحن", "транспортная накладная");
     // a bank is named only where the goods are paid through one
     if (s.bankHold) return fragment(msg("engine.deliveredAgainst.1", { note: { text: note } }));
-    if (s.payment === "lc" || s.payment === "cad") return fragment(msg("engine.deliveredAgainst.2", { note: { text: note } }));
+    if (throughBanks(s)) return fragment(msg("engine.deliveredAgainst.2", { note: { text: note } }));
     return fragment(msg("engine.deliveredAgainst.3", { note: { text: note } }));
   }
   const bl = SEA_BILLS.map((t) => docOf(st, s, t)).find(Boolean);
@@ -1595,7 +1596,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const negotiable = orderBill(tr, s);
       const toShipper = negotiable && tr.consignee === s.exporter && (tr.ebl ? tr.ebl.form === "to_order" : s.bl?.toOrder !== false);
       const reached = !!tr.ebl && (tr.ebl.holder === s.importer || tr.ebl.steps.some((x) => x.to === s.importer));
-      const viaBanks = toShipper && (s.payment === "lc" || s.payment === "cad");
+      const viaBanks = toShipper && throughBanks(s);
       // (an eBL to order that reached the importer makes it the holder entitled to the goods, whoever it was made out to)
       const held = negotiable && tr.ebl?.form === "to_order" && reached;
       const named = (tr.consignee === s.importer || toBank || toShipper || held) && (reg?.holder ?? s.importer) === s.importer;
@@ -1814,10 +1815,11 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         s.lines.forEach((l, i) => {
           const x = own ? own[i] : d.lines![i];
           if (!x) return;
-          const g = b(noStop(l.desc.en), noStop(l.desc.ar), noStop(ruOf(l.desc)));
+          // (the goods line named where the file has several: one alone is the file's goods, named beside it already)
+          const g = b(noStop(l.desc.en), noStop(l.desc.ar), noStop(ruOf(l.desc))), many = s.lines.length > 1;
           // (a packing list that gives no code for a line has nothing to compare)
-          if (x.hs && six(x.hs) !== six(l.hs)) diffs.push({ code: true, doc: own ? d.id : from(i), text: fragment(msg("engine.runChecks.13", { g: { text: g }, hs: { code: `${six(l.hs)}` }, hs2: { code: `${six(x.hs)}` }, on: { text: on } })) });
-          if (!l.estimate && d.id === inv.id && x.qty !== l.qty) diffs.push({ doc: from(i), text: b(`${g.en}: ${fmt(l.qty)} ${l.unit} on the file, ${fmt(x.qty)} on ${on.en}`, `${g.ar}: ${fmt(l.qty)} ${unitIn(l.unit, "ar")} في الملف و${fmt(x.qty)} في ${on.ar}`, `${ruOf(g)}: ${fmt(l.qty)} ${l.unit} в досье, ${fmt(x.qty)} в документе «${ruOf(on)}»`) });
+          if (x.hs && six(x.hs) !== six(l.hs)) diffs.push({ code: true, doc: own ? d.id : from(i), text: fragment(many ? msg("engine.runChecks.13", { g: { text: g }, hs: { code: `${six(l.hs)}` }, hs2: { code: `${six(x.hs)}` }, on: { text: on } }) : msg("engine.runChecks.13b", { hs: { code: `${six(l.hs)}` }, hs2: { code: `${six(x.hs)}` }, on: { text: on } })) });
+          if (!l.estimate && d.id === inv.id && x.qty !== l.qty) diffs.push({ doc: from(i), text: b(`${many ? `${g.en}: ` : ""}${fmt(l.qty)} ${l.unit} on the file, ${fmt(x.qty)} on ${on.en}`, `${many ? `${g.ar}: ` : ""}${fmt(l.qty)} ${unitIn(l.unit, "ar")} في الملف و${fmt(x.qty)} في ${on.ar}`, `${many ? `${ruOf(g)}: ` : ""}${fmt(l.qty)} ${l.unit} в досье, ${fmt(x.qty)} в документе «${ruOf(on)}»`) });
         });
       }
       // what goes back is only what its sender puts right (a quantity, a line); the codes that differ are said too
@@ -1866,7 +1868,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     // a sender this file needs verified: the importer's side, a company its eBL passes through (kybNeed). Any other
     // sender signs its documents in Sila and isn't asked to verify: a duty-free origin rests on the certificate of origin,
     // which the chamber that issued it vouches for, not on the producer's papers.
-    const chain = s.billKind === "ebl" ? [s.exporter, s.line, s.bl?.issuer, s.agent, ...(s.payment === "lc" || s.payment === "cad" ? [s.bank, s.sellerBank, s.bankHold?.bank] : [])] : [];
+    const chain = s.billKind === "ebl" ? [s.exporter, s.line, s.bl?.issuer, s.agent, ...(throughBanks(s) ? [s.bank, s.sellerBank, s.bankHold?.bank] : [])] : [];
     const needsVerified = (o: string) => o === s.importer || o === s.broker || chain.includes(o);
     const unverified = ds.filter((d) => !d.addedFor && st.orgs[d.submittedBy]?.verified !== "verified" && needsVerified(d.submittedBy));
     // (a sender whose application Sila's reviewer sent back is still being verified, to everyone but itself: view.ts
@@ -2395,7 +2397,8 @@ function originDiffs(file: Line[], inv: Doc, coo: Doc | undefined): { text: Bi; 
     if (ccs.length < 2) return;
     const parts = ccs.map((cc) => ({ cc, on: joinBi(said.filter((x) => x.cc === cc).map((x) => x.on)) }));
     diffs.push({ docs: said.filter((x) => x.doc && x.cc !== l.origin).map((x) => x.doc!),
-      text: b(`${noStop(l.desc.en)}: ${listIn(parts.map((p) => `${land(p.cc).en} on ${p.on.en}`), "en", { and: false })}`, `${noStop(l.desc.ar)}: ${parts.map((p) => `${land(p.cc).ar} في ${p.on.ar}`).join("، و")}`, `${noStop(ruOf(l.desc))}: ${listIn(parts.map((p) => `${ruOf(land(p.cc))} — ${ruOf(p.on)}`), "ru", { and: false })}`) });
+      // (the goods line named where the file has several: one alone is the file's goods, named beside it already)
+      text: b(`${file.length > 1 ? `${noStop(l.desc.en)}: ` : ""}${listIn(parts.map((p) => `${land(p.cc).en} on ${p.on.en}`), "en", { and: false })}`, `${file.length > 1 ? `${noStop(l.desc.ar)}: ` : ""}${parts.map((p) => `${land(p.cc).ar} في ${p.on.ar}`).join("، و")}`, `${file.length > 1 ? `${noStop(ruOf(l.desc))}: ` : ""}${listIn(parts.map((p) => `${ruOf(land(p.cc))} — ${ruOf(p.on)}`), "ru", { and: false })}`) });
   });
   return diffs;
 }
@@ -2719,7 +2722,7 @@ export const bankReleasedAt = (s: Partial<Pick<Shipment, "bankHold" | "bankRelea
  * the importer had no step to record them in). (What the shipment's own fields tell: originalsOwed reads the bill itself.)
  */
 export const billsOut = (s: Pick<Shipment, "mode"> & Partial<Pick<Shipment, "billKind" | "payment" | "originals" | "multimodal" | "guarantee">> & { checklist?: ChecklistItem[] }) =>
-  paperBills(s) && s.payment !== "lc" && s.payment !== "cad"
+  paperBills(s) && !throughBanks(s)
   && !s.originals?.receivedAt && !originalsHandedIn(s) && !!s.checklist?.some((i) => ORIGINALS_BILLS.includes(i.type) && (!!i.doc || !!i.held));
 /** A company handed the sending of its documents on this file to another (handOver): who handed. */
 export const handedBy = (s: Pick<Shipment, "handedTo">, org: string) => !!s.handedTo?.some((h) => h.from === org);
@@ -2774,7 +2777,7 @@ export const suggestKind = (s: Pick<Shipment, "billKind" | "payment" | "bank" | 
   // (paid in advance, or nothing to pay: nobody needs to hold title)
   if (s.payment === "advance" || s.payment === "ncv") return "swb";
   // (where Sila issues no eBLs, as a bill no bank holds title through: a sea waybill)
-  if (s.payment !== "cad" && s.payment !== "lc") return eblOn() ? "ebl" : "swb";
+  if (!throughBanks(s)) return eblOn() ? "ebl" : "swb";
   const banks = [s.bank, s.sellerBank, s.bankHold?.bank].filter((x): x is string => !!x);
   return eblOn() && ready && s.bank && banks.every(ready) ? "ebl" : "paper";
 };

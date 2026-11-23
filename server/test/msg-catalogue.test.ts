@@ -79,6 +79,38 @@ describe("the message catalogue", () => {
   });
 });
 
+// (docs/build/ARABIC-TERMS.md, Agreement: a company's name doesn't tell its gender, "شركة نور" or "المرقاب", so no verb
+// agrees with it: before it, a verb is masculine and its subject the part the company plays ("طلب المستورد {importer}",
+// or `role: true`); after it, no verb at all. Customs and the agencies are feminine by name (الجمارك، الهيئة، الوزارة),
+// and "تسلّم" reads as "received" or as "taking": manual run 1 of 22 November, D898)
+const COMPANY_VALUE = /^(org|name\d*|bank\d*|agent\w*|imp|importer|exporter|seller|buyer|broker|who|line|owner|to|from|by|actor|them|namer|arranger|supplier|carrier|forwarder|issuer|holder|sender|asker|drawee|party|was|first|other|same|said)$/;
+const FEMININE_BY_NAME = new Set(["history.askDocuments.1", "history.askQuestion.1", "lead.planOf.77", "lead.planOf.78", "lead.planOf.83", "lead.planOf.825",
+  "notice.replyQuestion.1", "conformity.testsOwed.1", "conformity.testsOwed.3",
+  // ({from} is what changed in the company's papers, not a company)
+  "act.toldOfKybChange.1"]);
+const NOT_A_VERB = new Set(["تسلّم", "صلاحيته"]);
+const WORDS_AR = new Set(entries.flatMap(([, e]) => literal(e.ar).split(/[\s،.:؛()«»]+/).filter(Boolean)));
+const verbOf = (word: string): "f" | "m" | "" => {
+  const w = word.replace(/^[وف]/, ""), bare = (x: string) => x.replace(/(كم|ه|ها|هم)$/, "");
+  if (NOT_A_VERB.has(w)) return "";
+  if (bare(w).length >= 3 && /[^ا]ت$/.test(bare(w))) return "f";
+  if (/^ت/.test(w) && (WORDS_AR.has("ي" + w.slice(1)) || WORDS_AR.has("ي" + bare(w.slice(1))))) return "f";
+  if (/^ي/.test(w) && (WORDS_AR.has("ت" + w.slice(1)) || WORDS_AR.has("ت" + bare(w.slice(1))))) return "m";
+  return "";
+};
+
+describe("Arabic agreement with a company", () => {
+  it.each(entries.filter(([id]) => !FEMININE_BY_NAME.has(id)))("%s: no verb agrees with a company's name", (id, e) => {
+    const AR = "[\\u0600-\\u06FF\\u064B-\\u0652]+", PREP = "(?: (?:منكم|إليكم|لكم|عليكم|منه|إليه|له|عنكم))?";
+    for (const n of Object.keys(e.p ?? {}).filter((x) => e.p![x] === "org" || COMPANY_VALUE.test(x))) {
+      for (const m of e.ar.matchAll(new RegExp(`(${AR})${PREP} \\{${n}\\}`, "g")))
+        expect(verbOf(m[1]), `${id}: "${m[0]}": a feminine verb before a company's name; say the part it plays ("المستورد {${n}}", or role: true) after a masculine one`).not.toBe("f");
+      for (const m of e.ar.matchAll(new RegExp(`\\{${n}\\} (${AR})`, "g")))
+        expect(/^bank\d*$/.test(n) && verbOf(m[1]) === "m" ? "" : verbOf(m[1]), `${id}: "${m[0]}": a verb after a company's name agrees with a gender the name doesn't tell; put the verb first`).toBe("");
+    }
+  });
+});
+
 describe("the formatter", () => {
   const COUNT = "{n, plural, =0 {لا مستندات} one {مستند واحد} two {مستندان} few {# مستندات} many {# مستنداً} other {# مستند}}";
   it("says an Arabic count in the form its number takes (CLDR)", () => {
@@ -282,7 +314,6 @@ describe("every count from the catalogue", () => {
       ["row.brokerAsk.askSeller", "lead.planOf.brokerAsks.seller"],
       ["row.brokerAsk.answer", "lead.planOf.brokerAsks.answer"],
       ["notice.askFreight.1", "notice.askSupplier.1"],
-      ["notice.askForwarder.1", "notice.nameForwarder.1"],
       ["notice.submitDocument.3", "notice.submitDocument.6"],
       ["notice.submitDocument.8", "notice.addDocument.1", "filePage.guideBy.1"],
       ["notice.sendBlForCheck.2", "bank.callStatus.3", "goods.otherSuppliersWords.1"],
@@ -298,8 +329,12 @@ describe("every count from the catalogue", () => {
       ["lead.asksOf.8", "lead.planOf.792"],
       ["lead.asksOf.11", "lead.planOf.791"],
       ["lead.planOf.16", "link.linkClosedWords.2"],
-      ["lead.planOf.53", "title.answerOrder.2"],
-      ["lead.planOf.57", "act.removeOrg.1"],
+      ["lead.planOf.53", "title.answerOrder.2", "plan.declined"],
+      ["lead.planOf.56", "plan.declinedWait"],
+      ["lead.planOf.59", "plan.removedWait"],
+      ["lead.planOf.60", "plan.suspended"],
+      ["lead.planOf.64", "plan.decides"],
+      ["lead.planOf.57", "act.removeOrg.1", "plan.removed"],
       ["lead.planOf.68", "history.createShipment.2"],
       ["lead.planOf.80", "sheetWords.sheetWords.25"],
       ["lead.planOf.152", "lead.planOf.852"],
@@ -313,11 +348,13 @@ describe("every count from the catalogue", () => {
       ["lead.planOf.358", "bank.sendAdviceWords.4"],
       ["lead.planOf.453", "lead.planOf.809"],
       ["lead.planOf.567", "fileWords.originalsBackWords.1"],
-      ["lead.planOf.592", "lead.planOf.624", "lead.planOf.628"],
+      ["lead.planOf.592", "lead.planOf.624", "lead.planOf.628", "plan.turnedDown"],
+      ["lead.planOf.629", "plan.turnedDownBooking"],
+      ["lead.planOf.288", "plan.unpaid.instructed"],
+      ["lead.planOf.724", "checklist.checklistRowWords.11", "plan.bl.changes"],
       ["lead.planOf.600", "engine.originWaitWords.2"],
       ["lead.planOf.670", "bank.sendAdviceWords.7"],
       ["lead.planOf.692", "blWords.blStartWords.1"],
-      ["lead.planOf.724", "checklist.checklistRowWords.11"],
       ["lead.planOf.785", "sheetWords.sheetWords.19", "lead.planOf.838"],
       ["lead.planOf.802", "sheetWords.sheetWords.24"],
       ["history.instructBankOnGoods.1", "history.instructCollection.1"],

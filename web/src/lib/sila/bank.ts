@@ -2,7 +2,7 @@ import { counted, msg, renderBi, fragment, edged } from "./msg";
 import { type Bi, lowerFirst, listIn, ruOf, upperFirst } from "../i18n";
 import { CARRIAGE_TYPES, DOC_GROUPS, docOn, incotermOf, ORIGINAL_CERTS, PAPER_TYPES, POSTS, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
 import { addDays, asksOf, bankDocsFor, CHECK, creditBank, creditCallsFor, creditDoc, DAY, docOf, drawnElsewhere, insuranceAgainst, insuranceDoc, isDeclared, land, leavesFrom, madeOutTo, meant, orderBill, owedBy, shippedOn } from "./engine";
-import { SHORTS, type Advice, type BankActKind, type BankSet, type ChecklistItem, type Disposal, type Doc, type DocType, type Shipment, type Short, type State, type UnpaidInstruction } from "./types";
+import { financeable, throughBanks, SHORTS, type Advice, type BankActKind, type BankSet, type ChecklistItem, type Disposal, type Doc, type DocType, type Shipment, type Short, type State, type UnpaidInstruction } from "./types";
 import { fmtAmount, fmtDate, fmtMoney, homeDay, homeDays } from "../format";
 import { nowIso } from "./env";
 import { PERIODS } from "./periods";
@@ -601,7 +601,7 @@ export const money = (currency: string, n: number) => fmtMoney(n, currency, "en"
  * importer signs its trust receipt instead of paying.
  */
 export const financedBy = (s: Pick<Shipment, "payment" | "collection"> & Partial<Pick<Shipment, "financing">>) =>
-  (s.payment === "lc" || (s.payment === "cad" && s.collection !== "da")) && s.financing?.answer?.granted ? s.financing.kind : undefined;
+  financeable(s) && s.financing?.answer?.granted ? s.financing.kind : undefined;
 export const requestName = (s: Pick<Shipment, "payment" | "collection"> & Partial<Pick<Shipment, "financing">>): Bi => {
   const fin = financedBy(s);
   return fin === "trust_receipt" ? b("trust receipt", "إيصال الأمانة", "сохранная расписка")
@@ -829,7 +829,7 @@ export function adviceDue(s: Shipment, set: BankSet, all: BankSet[] = []): boole
  */
 export function docsWithBank(st: { bankSets?: Pick<BankSet, "shipment" | "to" | "acts" | "instruction">[] }, s: Pick<Shipment, "id" | "payment" | "collection" | "bank" | "collecting" | "bankSettled" | "bankDocs" | "bankRelease">):
   { bank?: string; ask: "pay" | "accept" | "settle"; ended?: "returned" | "delivered" } | undefined {
-  if (s.payment !== "cad" && s.payment !== "lc") return undefined;
+  if (!throughBanks(s)) return undefined;
   // a bank not on Sila released them in its own system: the importer recorded it under the bank's reference
   if (s.bankRelease) return undefined;
   // (worked out where the bank's records are seen, for a party that doesn't see them)
@@ -929,7 +929,7 @@ export function titleNextNow(st: Pick<State, "orgs" | "bankSets">, s: Shipment, 
   // a bank the documents were presented to puts no step on the eBL forward before its decision on them: honoured it
   // endorses the eBL on, refused it returns it (run L12 on Test, 11 November: it could endorse it to the buyer, title
   // and all, before examining the documents; D477)
-  const banked = (s.payment === "lc" || s.payment === "cad") && st.orgs[e.holder]?.kind === "bank" ? titleBankStep(st, s, e.holder) : undefined;
+  const banked = throughBanks(s) && st.orgs[e.holder]?.kind === "bank" ? titleBankStep(st, s, e.holder) : undefined;
   if (banked?.set && !banked.decided) return [];
   let steps = titleNext(st, s, e, consignee);
   // a bank returns the eBL with the documents presented to it only as it may return them: refused under a credit (UCP
@@ -939,6 +939,6 @@ export function titleNextNow(st: Pick<State, "orgs" | "bankSets">, s: Shipment, 
   // presentation, it hands back to whoever passed it; the rules table, 11 November: D485)
   const next = banked?.set ? nextActs(s, banked.set, st.bankSets) : [];
   if (next.length && !next.includes("returned")) steps = steps.filter((x) => x.kind !== "return");
-  if (e.holder !== s.bank || (s.payment !== "lc" && s.payment !== "cad") || mayRelease(st, s, e.holder)) return steps;
+  if (e.holder !== s.bank || !throughBanks(s) || mayRelease(st, s, e.holder)) return steps;
   return steps.filter((x) => !(x.to === s.importer && x.kind === "endorse"));
 }

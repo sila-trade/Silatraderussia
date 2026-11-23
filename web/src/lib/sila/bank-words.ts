@@ -11,6 +11,7 @@ import { bankJoined, billNotHeld, canPresentNow, mustRegister, unpaidEnded, type
 import { eblReady } from "./kyb";
 import { byHand, partyNamed, surrenderee } from "./parties";
 import type { BankAct, BankActKind, BankSet, ChecklistItem, Doc, DocType, Shipment, State } from "./types";
+import { throughBanks } from "./types";
 import { PERIODS, periodText } from "./periods";
 import { permitsFirst } from "./process";
 import { bankRole, bankSpace, currentDocs, released } from "./view";
@@ -1006,7 +1007,7 @@ export function eblCardWords(st: Pick<State, "orgs"> & Partial<Pick<State, "bank
   const askedMe = ask?.to === org;
   // the surrender to this agent (its acceptance is the next step)
   const given = e.steps.findLast((x) => x.kind === "surrendered" && x.to === org);
-  const banks = s.payment === "lc" || s.payment === "cad";
+  const banks = throughBanks(s);
   // returned to this holder by a bank, with the documents it refused or that went unpaid
   const back = held && !bank ? e.steps.at(-1) : undefined, backFrom = back?.kind === "returned" && back.to === org && st.orgs[back.by]?.kind === "bank" ? back.by : undefined;
   const paperBy = e.steps.findLast((x) => x.kind === "paper" && x.code === "SURR");

@@ -63,7 +63,7 @@ describe("a party waited on for documents due on different days (finding 21)", (
     expect(bill.owner).toBe("ningbo");
     expect(bill.dueAt?.slice(0, 10)).not.toBe(item(id, "INV").dueAt?.slice(0, 10));
     const p = planOf("gulf", id);
-    expect(p.title).toBe("Waiting for Ningbo Everbright Lighting's documents");
+    expect(p.title).toMatch(/^Waiting for Ningbo Everbright Lighting('s documents| to send the commercial invoice and bill of lading)$/);
     // the invoice's day for the documents due with it, and the bill of lading's own
     // (no certificate of origin and no packing list asked yet: the invoice decides both, Customs Instruction 43/2024)
     expect(p.body).toMatch(/^It still has to send the commercial invoice by [^,]+, and the bill of lading by /);

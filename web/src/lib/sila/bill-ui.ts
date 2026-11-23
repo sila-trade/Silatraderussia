@@ -19,7 +19,6 @@ export const BILL_UI = {
   containerYard: b("Container yard", "ساحة الحاويات", "Контейнерный терминал"),
   containersAndSeals: b("Containers and seals", "الحاويات والأختام", "Контейнеры и пломбы"),
   description: b("Description", "الوصف", "Описание"),
-  endorsedByTheShipperThrough: b("Endorsed by the shipper through the banks to the importer.", "يظهّرها الشاحن عبر البنوك إلى المستورد.", "Индоссирован грузоотправителем через банки в пользу импортера."),
   expectedArrival: b("Expected arrival", "الوصول المتوقع", "Ожидаемое прибытие"),
   fillFromTheShipperS: b("Fill from the shipper's invoice and packing list", "املؤوا من فاتورة الشاحن وقائمة التعبئة", "Заполнить по инвойсу и упаковочному листу грузоотправителя"),
   fillFromTheShipperS2: b("Fill from the shipper's invoice", "املؤوا من فاتورة الشاحن", "Заполнить по инвойсу грузоотправителя"),

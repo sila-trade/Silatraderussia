@@ -16,7 +16,7 @@ import { LIVE, SHOWING } from "@/lib/mode";
 import { currentMe, subscribeMe } from "@/lib/live/session";
 import { endPreview, usePreview } from "@/lib/live/preview";
 import { fmtDate } from "@/lib/format";
-import { type Bi, inLangOf } from "@/lib/i18n";
+import { type Bi, inLangOf, initialsOf } from "@/lib/i18n";
 import { POSTS } from "@/lib/sila/catalog";
 import { isHome } from "@/lib/sila/home";
 import { customsQuestions, customsReview, DAY } from "@/lib/sila/engine";
@@ -266,7 +266,7 @@ function Account({ me }: { me: Me }) {
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
   }, []);
   const team = teamOf(me.st, me.person);
-  const initials = L(me.person.name).split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const initials = initialsOf(L(me.person.name));
   const row = "flex w-full items-center gap-2.5 px-4 py-2.5 text-start text-[13px] hover:bg-surface-2";
   return (
     <div className="relative" ref={ref}>

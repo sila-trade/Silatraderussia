@@ -2,20 +2,16 @@ import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import nodemailer from "nodemailer";
 import type { Doc, Mail, Org, Person, Shipment } from "@core/types";
-import { goodsSeenBy } from "@core/view";
 import { worksWithoutAccount } from "@core/policy";
 import { reservedEmail } from "@core/banks";
 import { langOfCountry } from "@core/countries";
-import { POSTS } from "@core/catalog";
-import { hasArrived } from "@core/arrival";
 import { LEADS, mailKind } from "@core/mail";
 import type { Bi } from "../../../web/src/lib/i18n";
 import { arDocs, arN, ruOf, ruN } from "../../../web/src/lib/i18n";
 import type { Config } from "../config";
-import { fmtDate } from "../../../web/src/lib/format";
 import { gmailLink, gmailSender, type Out as GmailOut } from "./gmail";
 import { Later, laterUntil, MaybeSent, sendOnce } from "./once";
-import { fileTopic, TEMPLATES, workflowMail, type Rendered, type Template } from "./templates";
+import { fileFacts, fileTopic, TEMPLATES, workflowMail, type Rendered, type Template } from "./templates";
 import { openRow } from "../core/sealed";
 import { rowDocId } from "@core/rows";
 
@@ -132,9 +128,7 @@ async function renderMails(pool: Pool | PoolClient, c: Config, ms: Mail[]): Prom
     // (a supplier of several reads its own goods, as on its screen: its invoices' lines once sent)
     const own = ship?.suppliers?.length ? ship.checklist.filter((i) => i.type === "INV" && i.owner === m.to && rowDocId(i)).map((i) => rowDocId(i)!) : [];
     const docs = own.length ? Object.fromEntries((await pool.query<{ id: string; data: Doc }>("select id, data from docs where id = any($1)", [own])).rows.map((r) => [r.id, r.data])) : {};
-    const file = ship ? { id: ship.id, goods: goodsSeenBy({ docs }, ship, m.to), arrives: POSTS[ship.post]?.name,
-      // the arrival day as the app shows it, in each language (Arabic months, Western digits)
-      at: ship.eta ? { en: fmtDate(ship.eta, "en"), ar: fmtDate(ship.eta, "ar") } : undefined, arrived: hasArrived(ship) } : undefined;
+    const file = ship ? fileFacts(docs, ship, m.to) : undefined;
     // the shipment's conversation for this person: from the importer's supplier, to the supplier's buyer, else the importer's
     const threaded = !!ship && !ON_ITS_OWN.has(mailKind(m));
     const side = !ship ? "of" : m.to === ship.importer ? "from" : m.to === ship.exporter || ship.suppliers?.includes(m.to) ? "to" : "of";

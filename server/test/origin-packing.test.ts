@@ -267,7 +267,7 @@ describe("an invoice that doesn't give each line's origin (EAEU Customs Code, Ar
     // another country than the goods are made in, by the file: the certificate differs, and goes back
     FORM.submitDocument(st, seller, id, item(id, "COO")!.key, pdf(`CO-${id}`), "link", undefined, { number: `CO-${id}`, issuedIn: "CN", issuingBody: "CCPIT Ningbo", lines: [fans({ qty: 0, unitPrice: 0, value: 0, origin: "VN" })] } as Entered);
     const c = runChecks(st, file(id)).find((x) => x.key === "origin")!;
-    expect([c.state, c.detail?.en]).toEqual(["fail", "Table fans: China on the file, Vietnam on the certificate of origin"]);
+    expect([c.state, c.detail?.en]).toEqual(["fail", "China on the file, Vietnam on the certificate of origin"]);
     // the right one passes, naming the country
     FORM.submitDocument(st, seller, id, item(id, "COO")!.key, pdf(`CO2-${id}`), "link", undefined, { number: `CO2-${id}`, issuedIn: "CN", issuingBody: "CCPIT Ningbo", lines: [fans({ qty: 0, unitPrice: 0, value: 0, origin: "CN" })] } as Entered);
     const ok = runChecks(st, file(id)).find((x) => x.key === "origin")!;

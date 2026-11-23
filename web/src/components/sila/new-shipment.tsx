@@ -21,6 +21,7 @@ import { appointBroker, appointBrokerByEmail, createShipment, inviteOrg } from "
 import { SignDrawer } from "../sign-drawer";
 import { emptyForm, type Other, SEVERAL, STEP_NAME, transportDoc, type WizardForm as Form, wizardModel } from "@/lib/sila/wizard-page";
 import type { Mode, Org, Payment, Shipment, State } from "@/lib/sila/types";
+import { financeable, throughBanks } from "@/lib/sila/types";
 import { autoRoute } from "@/lib/sila/view";
 import { permitsFirst } from "@/lib/sila/process";
 import { partyLabel } from "./release";
@@ -119,7 +120,7 @@ function Wizard() {
       ...(mode === "sea" && f.bill ? { billKind: f.bill } : {}),
       ...(telex ? { telex: true } : {}),
       ...(drawing ? { credit: drawing.file } : {}),
-      ...(f.financing && (f.payment === "lc" || (f.payment === "cad" && f.collection !== "da")) ? { financing: f.financing } : {}),
+      ...(f.financing && financeable(f) ? { financing: f.financing } : {}),
       ...(bulk ? { bulk: true } : {}),
       ...(mode === "land" && f.multimodal ? { multimodal: true } : {}),
       ...(f.auto ? { autoRelease: true } : {}),
@@ -177,7 +178,7 @@ function Wizard() {
   const supplierBi = f.exporter === "__new" ? { en: f.newName.trim(), ar: f.newName.trim() } : st.orgs[f.exporter]?.short;
   const means = dealMeansWords({ incoterm, payment: f.payment as Payment | "", collection: f.collection, drawing, financing: f.financing || undefined, mode, bill: f.bill, telex, multimodal: f.multimodal, bulk }, supplierBi);
   // a bank holds title to the goods through the documents: under a credit or a collection
-  const banks = f.payment === "lc" || f.payment === "cad";
+  const banks = throughBanks(f);
 
   // where the goods were made: from the supplier's country, or (a broker opening the file, with no supplier) stated
   const originField = (
@@ -353,7 +354,7 @@ function Wizard() {
                     ))}
                   </div>}
                   {/* paid through the banks against payment: the importer's bank may finance it (the bank decides) */}
-                  {(f.payment === "lc" || (f.payment === "cad" && (f.collection ?? "dp") === "dp")) && <div className="mt-4">
+                  {financeable(f) && <div className="mt-4">
                     <h3 className="text-[14px] font-semibold">{say(WIZARD_UI.doesYourBankFinanceIt)}</h3>
                     {/* (chosen once, with the file: the owner, 3 November) */}
                     <p className="mt-0.5 text-[12.5px] text-muted">{say(WIZARD_UI.chosenNowWithTheFile)}</p>
@@ -522,7 +523,7 @@ function Wizard() {
                   {/* the importer's forwarder books once the deal stands: after the proforma, the credit, or the payment in advance */}
                   {fwdName && mode && fwdAsk && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.forwarderAsked(fwdName, fwdAsk, f.payment))}</li>}
                   {/* an eBL: who it passes through registers from its link (policy: mustRegister); everyone else works from links */}
-                  {mode === "sea" && f.bill === "ebl" && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{f.payment === "lc" || f.payment === "cad"
+                  {mode === "sea" && f.bill === "ebl" && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{throughBanks(f)
                     ? say(WIZARD_UI.theBillOfLadingIs)
                     : say(WIZARD_UI.theBillOfLadingIs2)}</li>}
                   <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.papers(signing ? "signing" : mandate ? "signed" : undefined))}</li>

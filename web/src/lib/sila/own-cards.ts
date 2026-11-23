@@ -9,8 +9,9 @@ import { endingOf, stepNow } from "./ending";
 import { askedOfImporter, customsQuestions, declarationOf, isOpen, partDocs, partiesOf } from "./engine";
 import { creditTermsCard } from "./file-page";
 import { aboutDocWords, declarationCardWords, heldByWords, nowWords, versionNote } from "./file-words";
-import { type Actor, anotherBankFor, canAnswerFinancing, canAskFinancing, canMarkPaid, financeable } from "./policy";
+import { type Actor, anotherBankFor, canAnswerFinancing, canAskFinancing, canMarkPaid } from "./policy";
 import type { Shipment, State } from "./types";
+import { financeable } from "./types";
 import { newerIn, offChecklist, questionOpen, rowAskedAt, rowDoc } from "./rows";
 import { advanceReceivedOf, advanceSentOf, financingAnswer, financingGranted, financingOf } from "./money";
 

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, CircleAlert, Copy, FileDown, PackageCheck, ShieldCheck, X } from "lucide-react";
 import { fmtDate, fmtNum, short } from "@/lib/format";
-import { type Bi, kgIn } from "@/lib/i18n";
+import { type Bi, initialsOf, kgIn } from "@/lib/i18n";
 import { CARRIAGE_TYPES, COUNTRY, DOC, docOn, POSTS } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import { leavesFrom, statesOrigin } from "@/lib/sila/engine";
@@ -65,7 +65,7 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
   const ship = doc.shipment ? st.shipments.find((s) => s.id === doc.shipment) : undefined;
   const imp = ship ? st.orgs[ship.importer] : undefined;
   const signer = st.people[doc.person];
-  const initials = L(issuer?.short ?? { en: "S", ar: "ص", ru: "S" }).split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const initials = initialsOf(L(issuer?.short ?? { en: "S", ar: "ص", ru: "S" }));
   const lines = doc.lines ?? [];
   const isGoods = doc.type === "INV" || doc.type === "PL" || doc.type === "COO";
   // the countries the invoice's lines state as the goods' origin

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { initialsOf } from "@/lib/i18n";
 import { UserPlus } from "lucide-react";
 import { POSTS } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
@@ -95,7 +96,7 @@ export function TeamCard({ me }: { me: Me }) {
           return (
             <li key={p.id} className="px-5 py-3.5">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-navy-700 text-[12px] font-semibold text-white">{L(p.name).split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-navy-700 text-[12px] font-semibold text-white">{initialsOf(L(p.name))}</span>
                 <span className="min-w-0 flex-1 basis-48">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="truncate text-[13.5px] font-semibold">{L(p.name)}{you && <span className="font-normal text-faint"> · {say(A_TEAM_UI.you)}</span>}</span>

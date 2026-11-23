@@ -6,10 +6,12 @@ import { agentRoleOf, askedOnly, askerOfDoc, askersOf, askOfDoc, CHECK, creditOn
 import { answersFor, CUSTOMS, govNeeds, govSkips, isGov } from "./gov";
 import { valuationUses } from "./value";
 import { clock } from "./env";
+import { actsSeenBy, MONEY_STAGES } from "./workflow/acts";
 import { sellerCarries } from "./incoterms";
 import { advancePending, bankSetDefault, creditConfirmed, creditOf, creditPending, docsWithBank, notForBank, proformaPending } from "./bank";
 import { goodsName, tariffLines } from "./tariff";
 import type { Asked, ChecklistItem, DocType, LedgerEvent, Request, Shipment, State } from "./types";
+import { throughBanks } from "./types";
 import { wentAheadAudience } from "./went-ahead";
 
 import { ruOf } from "../i18n";
@@ -61,7 +63,7 @@ export function linkLive(s: Shipment, r: Pick<Request, "to" | "state" | "until" 
   // still on the file that owes nothing more is told its part is done, not that it is off the file)
   // (and a party that still sends the originals, the seller by courier under open account, until it records them sent:
   // originals.ts owesOriginals; manual run 8, M126, closed the supplier's link with the original bills still to go)
-  if (isDeclared(s)) return holdsTitle || sendsOriginals || s.checklist.some((i) => owedBy(s, r.to, i) && isOpen(i)) || (r.to === s.exporter && (s.payment === "lc" || s.payment === "cad") && !!s.bank && !s.bankSettled) ? "live" : on.includes(r.to) ? "done" : "closed";
+  if (isDeclared(s)) return holdsTitle || sendsOriginals || s.checklist.some((i) => owedBy(s, r.to, i) && isOpen(i)) || (r.to === s.exporter && throughBanks(s) && !!s.bank && !s.bankSettled) ? "live" : on.includes(r.to) ? "done" : "closed";
   return on.includes(r.to) ? "live" : "closed";
 }
 
@@ -73,7 +75,7 @@ export function linkLive(s: Shipment, r: Pick<Request, "to" | "state" | "until" 
  * importer's bank releases the documents.
  */
 export const bankRole = (s: Pick<Shipment, "payment" | "bank" | "sellerBank" | "bankSettled" | "cancelled">, bank: string) =>
-  !s.cancelled && (s.payment === "lc" || s.payment === "cad") && (s.bank === bank || s.sellerBank === bank) && !s.bankSettled;
+  !s.cancelled && throughBanks(s) && (s.bank === bank || s.sellerBank === bank) && !s.bankSettled;
 
 /** The importer's bank is acting on the file's credit, or on documents presented to it: its space isn't the importer's to close (UCP 600, Art. 14–16). */
 export const bankAtWork = (st: Pick<State, "docs" | "bankSets">, s: Shipment, bank: string) =>
@@ -393,7 +395,24 @@ export function viewFor(st: State, org: string): State {
   // runs 389 and 391)
   if (st.viewedFor === org) return st;
   // what the regulation watcher found is Sila's to review (ADR 0016)
-  return { ...releasedTo(withoutRefusals(ownWorkers(st.regChanges || st.regulation ? { ...st, regChanges: undefined, regulation: undefined } : st, org), org), org), viewedFor: org };
+  return { ...withActs(st, releasedTo(withoutRefusals(ownWorkers(st.regChanges || st.regulation ? { ...st, regChanges: undefined, regulation: undefined } : st, org), org), org), org), viewedFor: org };
+}
+
+/**
+ * Each file in a company's view with the acts on it as the server works them out on the whole file (workflow/acts.ts):
+ * what the view leaves out (a bank's records, another party's requests and notices) still moves the file, so every
+ * party's lead and step list are drawn from the same acts. A company the view doesn't name is left out of them.
+ */
+function withActs(full: State, v: State, org: string): State {
+  const byId = new Map(full.shipments.map((s) => [s.id, s]));
+  return { ...v, shipments: v.shipments.map((s) => {
+    const whole = byId.get(s.id);
+    if (!whole) return s;
+    // (the companies its view names, and itself; a bank's dealings with the parties to the sale, only to those who read them)
+    const known = new Set([org, s.importer, s.exporter, s.forwarder, s.agent, s.broker, s.bank, s.sellerBank, s.line, ...(s.suppliers ?? [])].filter((o): o is string => !!o));
+    const money = banking(full, whole, org);
+    return { ...s, actsSeen: actsSeenBy(full, whole, clock(), (o, a) => known.has(o) && (money || !MONEY_STAGES.includes(a.stage))) };
+  }) };
 }
 
 /** Who works a file at another company is that company's own (actions.ts noteWork): each sees its own people on it. */
@@ -537,7 +556,7 @@ function releasedTo(st: State, org: string): State {
     const skipped = (t: DocType, q?: string) => { const k = `${t}:${q ?? ""}`; let x = skips.get(k); if (x === undefined) skips.set(k, (x = govSkips(st, s, org, t, q))); return x; };
     // the banks' rows (the credit, and what only the credit calls for that it doesn't use) and who the banks are
     const bankRow = (i: ChecklistItem) => outside && i.owner !== org && (BANK_PAPERS.includes(i.type) || (i.addedBy === "credit" && !users(i.type).includes(org)));
-    const banks = outside && (s.payment === "lc" || s.payment === "cad" || ((gov || broker) && !!s.bank) || !!s.sellerBank || !!s.collection || (!!s.bankHold && org !== s.agent && !broker) || s.checklist.some(bankRow));
+    const banks = outside && (throughBanks(s) || ((gov || broker) && !!s.bank) || !!s.sellerBank || !!s.collection || (!!s.bankHold && org !== s.agent && !broker) || s.checklist.some(bankRow));
     const asked = s.checklist.some((i) => i.amendAsked && org !== i.owner);
     const away = !seesGovSide(st, s, org);
     // a company on the file only by a document asked of it (an inspection company, an insurer, named by its e-mail):
@@ -710,9 +729,9 @@ function releasedTo(st: State, org: string): State {
         proformaPending: (s.payment === "cad" || s.payment === "open") && !gov ? proformaPending(s) : undefined,
         // (and paid through the banks, whether the documents are still with the importer's bank, and what releases them:
         // not which bank, to the broker, nor what the bank recorded)
-        bankDocs: (s.payment === "cad" || s.payment === "lc") && !gov ? bankDocsOf(st, s) : undefined,
+        bankDocs: throughBanks(s) && !gov ? bankDocsOf(st, s) : undefined,
         // (and which of its documents went to a bank in a set, without the set: what may still be corrected)
-        inBankSets: (s.payment === "cad" || s.payment === "lc") && !gov ? inBankSetsOf(st, s) : undefined,
+        inBankSets: throughBanks(s) && !gov ? inBankSetsOf(st, s) : undefined,
         ...(gov ? { originals: undefined, payment: undefined } : {}) } : {}),
       // (and to a company on it only by what it was asked: not the order's terms, how the goods are paid for, their
       // financing or their exemption; nor who else is on the file, the importer included: only whoever asked it (the

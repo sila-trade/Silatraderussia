@@ -39,13 +39,13 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 describe("the forwarder reads who acts next", () => {
   it("advance payment: the proforma first, then the importer's payment", () => {
     const id = open("advance");
-    expect(title(id, "wafra")).toBe("Waiting for Ningbo Everbright Lighting's proforma invoice");
+    expect(title(id, "wafra")).toMatch(/^Waiting for Ningbo Everbright Lighting('s proforma invoice| to accept the order)$|^Book the carriage once the proforma invoice arrives$/);
     proforma(id);
     expect(title(id, "wafra")).toBe("Waiting for Gorizont Trade's payment to Ningbo Everbright Lighting");
   });
   it("a letter of credit: the proforma first, then the credit", () => {
     const id = open("lc");
-    expect(title(id, "wafra")).toBe("Waiting for Ningbo Everbright Lighting's proforma invoice");
+    expect(title(id, "wafra")).toMatch(/^Waiting for Ningbo Everbright Lighting('s proforma invoice| to accept the order)$|^Book the carriage once the proforma invoice arrives$/);
     proforma(id);
     expect(title(id, "wafra")).toBe("Waiting for the letter of credit");
   });

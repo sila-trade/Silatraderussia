@@ -53,7 +53,7 @@ export const stepDocsWords = (n: number) => ({
  * it where that isn't the step's own party, and when (from its date, after what it waits for, or due). Undefined when the
  * row says nothing more than its name.
  */
-export function guideItemLine(st: State, s: Shipment, it: ChecklistItem, org: string, step: Pick<Step, "who" | "when">, now: number): Bi | undefined {
+export function guideItemLine(st: State, s: Shipment, it: ChecklistItem, org: string, step: Pick<Step, "who" | "when">, now: number, said?: { before: Set<string>; here: Set<string> }): Bi | undefined {
   const wait = notYet(st, s, it, now), from = isLater(it, s, now) ? availableFrom(it, s) : undefined;
   // (the broker appointment the importer's standing one covers: the file takes its copy once the broker accepts the
   // shipment, actions.ts attachAppointment; manual runs M5 and M6 F48, 12 November: the row read "From you" as if owed)
@@ -71,7 +71,13 @@ export function guideItemLine(st: State, s: Shipment, it: ChecklistItem, org: st
   else if (!(step.who.length === 1 && (step.who[0] === it.owner || step.who[0] === UNNAMED_AGENT))) parts.push(it.owner === org ? b("From you", "منكم", "От вас") : short(st, it.owner));
   // (the step's date is the row's unless it has its own)
   if (isOpen(it) && (wait || dueOf(it)) && !(!wait && dueOf(it) === step.when))
-    parts.push(wait && from ? fragment(msg("regulation.triggerText.2", { from: { date: from } })) : wait ? laterWords(it, s, st, true) : fragment(msg("guide.guideItemLine.4", { dueAt: { date: dueOf(it) } })));
+  {
+    const when = wait && from ? fragment(msg("regulation.triggerText.2", { from: { date: from } })) : wait ? laterWords(it, s, st, true) : fragment(msg("guide.guideItemLine.4", { dueAt: { date: dueOf(it) } }));
+    // (what the documents wait for, said under the first step that holds them: a later step's rows don't say it again;
+    // "once the payment is confirmed" under two steps)
+    if (!(wait && !from && said?.before.has(when.en))) parts.push(when);
+    if (wait && !from) said?.here.add(when.en);
+  }
   const shown = parts.filter((x) => x.en);
   return shown.length ? b(shown.map((x) => x.en).join(" · "), shown.map((x) => x.ar).join(" · "), shown.map((x) => ruOf(x)).join(" · ")) : undefined;
 }

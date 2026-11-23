@@ -4,6 +4,7 @@ import { bankCalls, eucp } from "./bank";
 import { billOn, CARRIAGE_TYPES, docOn, ORIGINAL_CERTS, ORIGINALS_BILLS } from "./catalog";
 import { originalsHow } from "./engine";
 import type { DocType, OriginalsSet, Shipment, State } from "./types";
+import { throughBanks } from "./types";
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
@@ -47,7 +48,7 @@ export function originalsOwed(st: Pick<State, "docs"> & Partial<Pick<State, "ban
   const bills = !!bill && (!bill.ebl || !!paper) && s.billKind !== "swb" && !!s.originals && s.originals.how !== "telex" && holder !== s.importer && !correcting;
   // (the original certificates the file's own sender has: another supplier sends its own, above)
   // (the draft only through the banks, where it is presented: under an eUCP credit, sent beside the presentation)
-  const certs = (s.bank && (s.payment === "lc" || s.payment === "cad") ? PAPER_ONLY : ORIGINAL_CERTS).filter((t) => s.checklist.some((i) => i.type === t && !!i.doc && !s.suppliers?.includes(i.owner)));
+  const certs = (s.bank && throughBanks(s) ? PAPER_ONLY : ORIGINAL_CERTS).filter((t) => s.checklist.some((i) => i.type === t && !!i.doc && !s.suppliers?.includes(i.owner)));
   if (!bills && !certs.length) return undefined;
   // they go once the goods are shipped, with the transport document (by road, with the truck)
   if (!s.checklist.some((i) => CARRIAGE_TYPES.includes(i.type) && !!i.doc)) return undefined;
@@ -62,9 +63,9 @@ export function originalsOwed(st: Pick<State, "docs"> & Partial<Pick<State, "ban
   // paid through the banks with no bank named yet: nothing goes anywhere until the importer names it, the originals
   // travelling through it, never to the importer direct (URC 522 Art. 4; B2, 8 Nov: a D/A seller was told to courier
   // the bills to the buyer)
-  if ((s.payment === "lc" || s.payment === "cad") && !s.bank) return undefined;
+  if (throughBanks(s) && !s.bank) return undefined;
   if (s.payment === "lc" && eucp(st, s) && !viaBank) { const direct = certs.filter((t) => t !== "BOE"); return bills || direct.length ? { bills, certs: direct, how: s.mode === "land" && !(bills && s.multimodal) ? "truck" : "courier", to: s.importer, from: bills ? holder! : certFrom(direct) } : undefined; }
-  if ((s.payment === "lc" || s.payment === "cad") && s.bank) {
+  if (throughBanks(s) && s.bank) {
     const calls = bankCalls(st, s), direct = certs.filter((t) => !calls.includes(t) && t !== "BOE"), bill2 = bills && s.originals!.how !== "bank";
     if (!bill2 && !direct.length) return { bills, certs, how: "bank", to: s.bank, from: bills ? holder! : certFrom(certs) };
     return { bills: bill2, certs: direct, how: s.mode === "land" && !(bills && s.multimodal) ? "truck" : "courier", to: s.importer, from: bill2 ? holder! : certFrom(direct) };
@@ -84,6 +85,8 @@ export const originalsSentBy = (s: Shipment, org: string) => (s.suppliers?.inclu
  * set was kept, what is owed now). */
 export const sentSet = (sent: { what?: OriginalsSet } | undefined, owed: OriginalsSet): OriginalsSet => sent?.what ?? { bills: owed.bills, certs: owed.certs };
 
+/** A document that goes only on paper (PAPER_ONLY): with an eBL it still travels to the bank by courier. */
+export const paperOnly = (t: string) => PAPER_ONLY.includes(t as DocType);
 /** What in a set goes only on paper (PAPER_ONLY): with an eBL it still travels to the bank by courier. */
 export const paperCerts = (st: Pick<State, "docs">, docs: string[]) => docs.filter((d) => PAPER_ONLY.includes(st.docs[d]?.type as DocType));
 /** Those the bank waits for on paper: none under an eUCP credit, where they go to the importer direct (originalsOwed). */

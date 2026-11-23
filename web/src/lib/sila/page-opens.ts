@@ -1,7 +1,7 @@
 import { isBill, billRow } from "./catalog";
 import { eblCardWords, eblGoesTo, bankFileLine, bankReleaseWords, titlePassWords, titleStepWords,     recordGuaranteeWords, returnGuaranteeWords, anotherBankWords } from "./bank-words";
 import { sentForSeller, canAnswerSurrender, brokerAsked, canAmend, canShare, onImporterSide,   canRecordBankRelease, canRecordGuarantee,  canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canAskAnotherBank, openFor, type Actor } from "./policy";
-import { creditPending,  titleNextNow } from "./bank";
+import { titleNextNow } from "./bank";
 import { bankRole, CUSTOMS, seesDoc } from "./view";
 import { nowIso } from "./env";
 import { billIssuer, draftBill, eblOf, guaranteeLine, holdsActiveEbl, isEbl, originalsLine } from "./bills";
@@ -23,7 +23,7 @@ import { arrivedWords, brokerWaitsWords, dutyExemptWords, guideItemLine, payment
 import { blIssueWords } from "./bl-words";
 import { advanceWords, creditCancelWords, financingWords, surrenderAnswerWords } from "./acts-words";
 import { dueOn, whereNow } from "./desk-card";
-import { stepsOf } from "./process";
+import { fileSteps } from "./workflow/act-plan";
 import { journeySteps } from "./journey";
 import { opens, type PageBlock } from "./page";
 import type { Shipment, State } from "./types";
@@ -147,7 +147,7 @@ export function pageOpens(st: State, s: Shipment, org: string, a: Actor): PageBl
   if (onImporterSide(s, org)) {
     add("a document's sheet", s.checklist.map((i) => { const w = sheetWords(st, s, i, a, now); return [w.steps.map((x) => [x.text, x.when]), w.now]; }));
     add("the guide", [paymentStepWords(st, s, org, nowIso()), hasArrived(s) ? arrivedWords(st, s, org) : undefined, org === s.broker ? brokerWaitsWords(st, s) : undefined, dutyExemptWords(s)]);
-    add("the guide", stepsOf(s, now, !creditPending(st, s), st.bankSets ?? [], st.docs).flatMap((step) => step.items.map((i) => guideItemLine(st, s, i, org, step, now))));
+    add("the guide", fileSteps(st, s, now).flatMap((step) => step.items.map((i) => guideItemLine(st, s, i, org, step, now))));
   }
   // the bill prepared in Sila, to its issuer (bl-screen.tsx)
   const draft = draftBill(s);

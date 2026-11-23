@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Fingerprint, KeyRound, LoaderCircle, Mail, PenLine, ShieldCheck, Smartphone, TriangleAlert, X } from "lucide-react";
-import type { Bi } from "@/lib/i18n";
+import { type Bi, initialsOf } from "@/lib/i18n";
 import { ApiError } from "@/lib/live/api";
 import { beginSigning, finishSigning, holdSignature, type Begun, type Method } from "@/lib/live/sign";
 import { LIVE } from "@/lib/mode";
@@ -174,7 +174,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
           <p className="mt-3 text-[15px] font-semibold leading-snug text-fg">{title}</p>
           <div className="mt-2.5 flex items-center gap-2.5">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-navy-700 text-[11px] font-semibold text-white">
-              {L(unnamed && !typed ? who.org : who.name).split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+              {initialsOf(L(unnamed && !typed ? who.org : who.name))}
             </span>
             <div className="min-w-0 text-[12.5px] leading-snug">
               <div className="truncate"><span className="text-muted">{say(SIGN_UI.signedBy)} </span><span className="font-semibold text-fg">{L(who.name)}</span>{L(who.role) && <span className="text-muted"> · {L(who.role)}</span>}</div>

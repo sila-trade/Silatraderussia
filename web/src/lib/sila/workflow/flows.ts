@@ -1,6 +1,6 @@
 import { HOME } from "../home";
 import { sellerCarries } from "../incoterms";
-import type { Mode, Payment, Shipment } from "../types";
+import { PAYMENT_KINDS, throughBanks, type Mode, type Payment, type Shipment } from "../types";
 import { guaranteeOf } from "../bills";
 import { openedShipped } from "../stage";
 
@@ -27,12 +27,17 @@ export type When = { payment?: Payment[]; collection?: ("dp" | "da")[]; mode?: M
  */
 export type Order = { id: string; step: string; does: string; after: string[]; when?: When; why: string; rule: string };
 
-const BANKS: Payment[] = ["lc", "cad"];
+/** The payments that go through the banks (types.ts throughBanks). */
+const BANKS: Payment[] = PAYMENT_KINDS.filter((p) => throughBanks({ payment: p }));
 /** The documents released to the importer: by the bank, or under a collection against acceptance, as the draft is accepted (URC 522 Art. 7). */
 const RELEASED = "bank:released|bank:accepted";
 const ALL: Payment[] = ["advance", "open", "cad", "lc"];
 
 export const ORDERS: Order[] = [
+  // ---- the order (TRADE-FLOWS §2): the seller answers the buyer's order before anything else is asked of it
+  { id: "proforma-after-order", step: "S2–S3", does: "in:PROFORMA", after: ["order:accepted"], when: { payment: ALL, drawn: false, late: false },
+    why: "The seller issues its proforma on the order it accepted: until it accepts, there is no deal to quote.",
+    rule: "TRADE-FLOWS S2–S3; Incoterms 2020 (the contract of sale comes first)" },
   // ---- the deal (TRADE-FLOWS §2.1): the seller's proforma comes first, whatever the payment
   { id: "proforma-first", step: "S3–S4", does: "asked:seller-docs", after: ["in:PROFORMA"], when: { payment: ALL, drawn: false, late: false },
     why: "The seller issues its proforma on the accepted order: the goods, the price, the Incoterm, the payment term and the bank. Its shipping documents follow the deal, not the other way round.",
@@ -102,7 +107,7 @@ export const ORDERS: Order[] = [
   { id: "collection-instruction", step: "P3.3", does: "terms:given", after: ["in:PROFORMA", "bank:named"], when: { payment: ["cad"] },
     why: "The seller's collection instruction names the collecting bank the contract agreed, and goes with its documents.",
     rule: "URC 522 Art. 4(a)(i), 4(b); TRADE-FLOWS P3.1, P3.3" },
-  { id: "collection-lodged", step: "P3.3–P3.4", does: "set:sent", after: ["bank:taken", "terms:given", "in:seller-docs", "in:transport"], when: { payment: ["cad"] },
+  { id: "collection-lodged", step: "P3.3–P3.4", does: "set:sent", after: ["bank:taken", "terms:given", "in:bank-docs", "in:transport"], when: { payment: ["cad"] },
     why: "The documents go for collection with the seller's instruction, once the collecting bank has taken it on.",
     rule: "URC 522 Art. 1(c), 4(a); TRADE-FLOWS P3.3–P3.4" },
   { id: "collection-presented", step: "P3.6", does: "bank:presented", after: ["set:sent"], when: { payment: ["cad"] },
@@ -145,6 +150,9 @@ export const ORDERS: Order[] = [
   { id: "guarantee-arrival", step: "P4.x", does: "guarantee", after: ["arrived", "in:transport"], when: { bill: ["paper"], guarantee: true },
     why: "The importer's bank issues its shipping guarantee to the carrier for goods that have arrived, on the transport document's particulars, while the original bills are still with the bank or on their way.",
     rule: "КТМ РФ ст. 147; common bank practice; TRADE-FLOWS P4.x" },
+  // (an eBL is surrendered to the carrier or its agent for the goods: the delivery order is issued against it)
+  { id: "do-surrender", step: "S13", does: "in:DO", after: ["ebl:surrendered|ebl:paper|ebl:outside"], when: { bill: ["ebl"] },
+    why: "The carrier delivers against the eBL surrendered to it, as against an original bill of lading.", rule: "DCSA eBL 3.0 (surrender for delivery); КТМ РФ ст. 146, 160" },
   { id: "do-guarantee", step: "P4.x", does: "in:DO", after: ["guarantee"], when: { bill: ["paper"], guarantee: true },
     why: "Taken against the bank's shipping guarantee, the delivery order is issued against it instead of an original bill of lading.",
     rule: "КТМ РФ ст. 147; common bank practice; TRADE-FLOWS P4.x" },
@@ -172,6 +180,9 @@ export const ORDERS: Order[] = [
     why: "By sea and air the customs system takes the declaration against the delivery order.", rule: "TRADE-FLOWS S13–S14" } as Order] : []),
   { id: "approve-after-mandate", step: "S14", does: "decl:approved", after: ["in:MANDATE"],
     why: "The broker declares in the importer's name, under the importer's appointment of it for the shipment.", rule: "ТК ЕАЭС ст. 401" },
+  // (until the broker accepts, the appointment is the broker's turn: checklist-card.ts brokerTurn)
+  { id: "mandate-after-broker", step: "S2", does: "in:MANDATE", after: ["broker:in"],
+    why: "The importer appoints the broker that accepted the shipment, in the broker's name.", rule: "ТК ЕАЭС ст. 401, 405 (the customs representative declares for the person it represents); TRADE-FLOWS S2" },
   { id: "prepare-after-broker", step: "S14", does: "decl:draft", after: ["broker:in"],
     why: "The declaration is the appointed broker's.", rule: "ТК ЕАЭС ст. 83, 401" },
   // (the broker may prepare its working draft as the documents come in, the sheet flagging what isn't: approved once it has them)
@@ -179,6 +190,9 @@ export const ORDERS: Order[] = [
     why: "The declaration is made from the commercial invoice, the packing list where the invoice doesn't stand for it, the certificates and the transport document.", rule: "ТК ЕАЭС ст. 104, 105, 108; TRADE-FLOWS S14" },
   { id: "file-after-approve", step: "S14", does: "decl:filed", after: ["decl:approved"],
     why: "Filed in the customs system once the licensed broker approves it.", rule: "ТК ЕАЭС ст. 401; TRADE-FLOWS S14" },
+  // (the importer marks the release; customs releases goods that are here, against the declaration: policy.ts canRecordRelease)
+  { id: "release-after-arrival", step: "S15", does: "goods:released", after: ["decl:approved", "arrived"],
+    why: "Customs releases goods that have arrived, against the declaration the broker approved; the importer marks the release once customs gives it.", rule: "ТК ЕАЭС ст. 118 (the goods released once declared and presented); the owner, 6 November" },
 ];
 
 /** Each event the orders are written in, in words (trace.ts says when Sila records it). */
@@ -199,6 +213,7 @@ export const EVENTS: Record<string, string> = {
   "in:transport": "the transport document is in",
   "in:seller-docs": "the seller's shipping documents are in",
   "in:credit-docs": "the documents the credit calls for are in",
+  "in:bank-docs": "the documents that go to the bank are in (a paper the bank doesn't take goes to the importer direct)",
   "set:sent": "the documents go to the importer's bank",
   "bank:complying": "the bank finds the presentation complying",
   "bank:presented": "the bank presents the documents to the importer",
@@ -208,11 +223,70 @@ export const EVENTS: Record<string, string> = {
   "bank:paid": "the accepted draft is paid, at maturity or before",
   "bank:delivered": "the bank releases the documents to the party the seller names, on its instruction",
   "bank:remitted": "the bank remits the proceeds to the seller",
+  "importer:refused": "the importer refuses to pay the collection, or to accept the draft",
+  "draft:refused": "the importer won't pay the accepted draft at maturity (and the seller hasn't asked the bank to hold it)",
+  "draft:held": "the accepted draft, unpaid at maturity, is held on the seller's instruction while the importer may still pay it",
+  "unpaid:advised": "the bank recorded the documents unpaid, the draft not accepted, or the accepted draft unpaid at maturity",
+  "unpaid:instructed": "the seller instructed the bank on its unpaid documents since: present them again, release or return them",
+  "unpaid:to-act": "the bank has an instruction to act on: the seller's, its collection instruction's, or none in 60 days",
+  "unpaid:acted": "the bank acted on it: presented the documents again, returned them, or released them to the party named",
+  "collection:ended": "the collection is over and settled with the seller, the goods consigned to the bank released where it said",
+  "unpaid:held": "the seller asked the bank to hold them while the importer may still pay",
+  "unpaid:paid": "the importer paid after all while the bank held the documents, or the accepted draft",
+  "collection:over": "the collection is over with the documents away from the importer: returned, or released to another party",
+  "ebl:none": "no eBL is live on the file: none was issued, or it ended",
+  "refusal:returning": "the bank refused the credit's documents with notice that it is returning them",
+  "refusal:instructions": "the bank refused the credit's documents and acts on the presenter's earlier instructions",
+  "refusal:acted": "the bank returned the refused documents, or acted on the presenter's instructions",
+  "credit:returned": "the bank returned the credit's documents to the seller, to correct and present again",
+  "customs:reviewed": "customs reviewed the file before the goods arrived",
+  "set:again": "the seller presented the returned documents again, corrected",
+  "refusal:held": "the bank refused the credit's documents and holds them for the applicant's waiver or the presenter's word",
+  "waiver:answered": "the applicant told its bank whether it waives the discrepancies",
+  "originals:back": "no paper bill's originals are owed back to its issuer for a correction",
+  "ebl:paper-asked": "the eBL's holder asked the line for paper originals in its place",
+  "delivered:free": "the bank released the documents to the party the seller named, free of payment",
+  "goods:kept": "the goods consigned to the bank are kept at the seller's disposal, its documents back unpaid",
+  "goods:instructed": "the seller told the bank where the goods consigned to it go",
   "arrived": "the goods arrive",
   "guarantee": "the importer's bank issues its shipping guarantee to the carrier",
   "bill:in": "an original bill of lading is in the importer's hands (or the bill is released by telex)",
   "in:DO": "the delivery order is in",
   "broker:in": "the broker has the file",
+  "financing:asked": "the importer asked its bank for financing",
+  "financing:answered": "the bank decided the financing asked",
+  "financing:granted": "the bank granted the financing",
+  "financing:clear": "nothing of the financing holds the documents",
+  "broker:asked": "the importer asked its broker to take the shipment on, or signed its first appointment",
+  "broker:named": "the broker is the importer's to appoint (named by the party it left the clearance to, where it left it)",
+  "broker:joined": "the brokerage the importer invited by e-mail is on Sila",
+  "order:accepted": "the supplier accepted the order",
+  "docs:ready": "every document but the delivery order is in and checked",
+  "goods:released": "customs released the goods",
+  "maturing": "the accepted draft falls due within a week",
+  "originals:sent": "the seller recorded sending the original bills to the importer",
+  "set:originals": "the seller recorded sending the set's originals to the bank",
+  "bank:advised": "the importer's bank advised it of what it asks on the documents",
+  "bill:checking": "the bill drafted in Sila went to its shipper to check",
+  "bill:amended": "the issuer amended the bill its holder asked to amend, and reissued it",
+  "docs:sent-on": "the importer sent its documents on to the parties that use them",
+  "in:approvals": "every approval the declaration needs is in",
+  "bill:approved": "the shipper approved the draft bill for issue",
+  "bill:issuer": "the line or forwarder that issues the transport document is on the file",
+  "issuer:verified": "Sila verified the company that issues the eBL",
+  "shipper:verified": "Sila verified the eBL's shipper",
+  "bank:verified": "Sila verified the bank the eBL passes to",
+  "ebl:to-seller-bank": "the eBL's title reached the seller's bank, which presents the documents",
+  "ebl:to-bank": "the eBL's title reached the importer's bank",
+  "ebl:with-importer": "the eBL's title is with the importer",
+  "ebl:surrendering": "the eBL is being surrendered for the goods",
+  "ebl:surrendered": "the eBL was surrendered for the goods",
+  "ebl:paper": "the eBL was switched to paper originals",
+  "ebl:outside": "no eBL is held on Sila: attached as a document, or on another platform",
+  "goods:free": "no bank holds the goods: none was consigned them, or it released them",
+  "originals:held": "the importer's bank holds the originals it examines or presents (or none go to it on paper)",
+  "matured": "the accepted draft falls due",
+  "draft:paid": "the drawee says it pays the draft at maturity",
   "in:MANDATE": "the importer signs its broker's appointment for the shipment",
   "in:PHYTO": "the exporting country's phytosanitary certificate is in",
   "in:VET": "the exporting country's veterinary certificate is in",

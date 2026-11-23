@@ -9,6 +9,7 @@ import { type Bi, type Lang, isolateNames, tidy } from "@/lib/i18n";
 import { COUNTRY, ITEM_STATE, OVERDUE, POSTS } from "@/lib/sila/catalog";
 import { gateOf, hasArrived, isAsk, isOverdue, kybNeed, leavesFrom } from "@/lib/sila/engine";
 import type { ChecklistItem, Me, Mode, Org, Shipment, State } from "@/lib/sila/types";
+import { throughBanks } from "@/lib/sila/types";
 import { KYB_STATUS, kybStatus } from "@/lib/sila/kyb";
 import { awaitsVerification, papersWhy } from "@/lib/sila/policy";
 import { fileBadge, fileRow } from "@/lib/sila/list-page";
@@ -300,7 +301,7 @@ export function Parties({ s, st, self, onParty }: { s: Shipment; st: State; self
   // the others who work on it, each once by its role on the file (parties-card.ts roleOn): a forwarder that also
   // handles the arrival, or a line that is its own agent, is one row
   const ids = [...(s.suppliers ?? []).filter((o) => o !== self || !!s.exporter), s.forwarder, s.line, s.agent, s.broker,
-    s.payment === "lc" || s.payment === "cad" ? s.bank : undefined];
+    throughBanks(s) ? s.bank : undefined];
   const shown = [...new Set(ids)].filter((id): id is string => !!id && !!st.orgs[id]).map((id): [string, string] => [L(roleOn(st, s, id)), id]);
   return (
     <div>

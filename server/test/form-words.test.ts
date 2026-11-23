@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { eblClauseWords, freightByTermsWords, originalsWords, shipperOrderWords } from "@core/bl-words";
+import { eblClauseWords, freightByTermsWords, originalsWords, shipperOrderPath, shipperOrderWords } from "@core/bl-words";
+import { PAYMENT_KINDS, throughBanks } from "@core/types";
 import { callsForWords, fileDeclaresWords, presentationDaysWords, toShipperOrderWords } from "@core/entry-words";
 import { EBL_RULEBOOK_VERSION } from "@core/parties";
 import { PERIODS } from "@core/periods";
@@ -15,6 +16,17 @@ describe("the bill's and the forms' words", () => {
     expect(freightByTermsWords("CIF", true).en).toBe("Under CIF the seller pays the carriage: freight prepaid");
     expect(freightByTermsWords("FOB", false).en).toBe("From the terms: FOB");
     expect(shipperOrderWords({ en: "Ningbo", ar: "نينغبو" }).ar).toBe("لأمر الشاحن (نينغبو)");
+  });
+
+  // (manual run E7, file D: an open-account eBL to the shipper's order read "Endorsed by the shipper through the banks
+  // to the importer.")
+  it("says a bill to the shipper's order goes through the banks only on a file paid through them", () => {
+    expect(PAYMENT_KINDS.filter((payment) => throughBanks({ payment }))).toEqual(["cad", "lc"]);
+    for (const payment of PAYMENT_KINDS) {
+      const w = shipperOrderPath({ payment });
+      expect(w.en.includes("through the banks"), payment).toBe(throughBanks({ payment }));
+      expect(w.ar.includes("عبر البنوك"), payment).toBe(throughBanks({ payment }));
+    }
   });
 
   it("says what the forms ask, from the rules and the file", () => {

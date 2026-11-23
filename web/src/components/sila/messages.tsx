@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUp, Check, CheckCheck, FileText, Link2, MessageSquarePlus, Search, X } from "lucide-react";
 import { fmtTime, fmtWhen, homeAt, homeDay } from "@/lib/format";
-import type { Bi, Lang } from "@/lib/i18n";
+import { type Bi, type Lang, initialsOf } from "@/lib/i18n";
 import { docOn } from "@/lib/sila/catalog";
 import { hash, partiesOf, stage } from "@/lib/sila/engine";
 import { messageable } from "@/lib/sila/policy";
@@ -41,8 +41,7 @@ const TINTS = ["bg-ice-100 text-sea-600", "bg-ok-soft text-ok", "bg-mark-soft te
 /** Initials in a soft circle, the same tint for the same person or company everywhere. */
 export function Avatar({ id, name, className }: { id: string; name: Bi; className?: string }) {
   const { L } = useT();
-  const words = L(name).split(/\s+/).map((w) => w.replace(/^(Al-|ال)/, "")).filter(Boolean);
-  const initials = words.slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+  const initials = initialsOf(L(name), true);
   const tint = TINTS[parseInt(hash(id).slice(0, 6), 16) % TINTS.length];
   return <span aria-hidden className={cx("grid shrink-0 place-items-center rounded-full font-semibold", tint, className ?? "size-9 text-[12.5px]")}>{initials}</span>;
 }

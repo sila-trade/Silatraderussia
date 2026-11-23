@@ -27,11 +27,11 @@ import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
 import { sendsFor, addsFor, approveBlockers, fileBlockers, outcomeBlockers, prepareBlockers, submitBlockers } from "./procedure";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, financeable, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl } from "./policy";
+import { bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl } from "./policy";
 import { acceptRulebook, byHand, entitledHolder, NAMES_SIGNERS, rulebookAccepted, namedAs, partAr, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
-import { BANK_PAPERS, bankAtWork, bankSpace, commercialSet, CUSTOMS, docsOn, goodsSeenBy, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
+import { BANK_PAPERS, bankAtWork, bankSpace, commercialSet, CUSTOMS, docsOn, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
 import type { MailKind } from "./mail";
-import { DUTY_BASES, MODES, SHORTS } from "./types";
+import { financeable, throughBanks, DUTY_BASES, MODES, SHORTS } from "./types";
 import { DUTY_BASIS, RETURNED } from "./exemptions";
 import { checkLabel } from "./monitoring";
 import { endingOf, type Recorded, recordable } from "./ending";
@@ -424,7 +424,7 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
       for (const it of its) notify(st, wsOf(st, o), o, msg("notice.applyInvoice.1", { label: { text: it.label }, file: { code: s.id } }), msg("notice.applyGoods.1"), fileHref(wsOf(st, o), s.id), { mail: "documents_asked", asks: [it.key] });
     }
     notify(st, wsOf(st, sup), sup, b(mine.length === 1 ? `${orgName(st, s.importer).en} needs your commercial invoice` : `${orgName(st, s.importer).en} needs ${countOf("document", mine.length).en}`,
-      mine.length === 1 ? `${orgName(st, s.importer).ar} تطلب فاتورتكم التجارية` : `${orgName(st, s.importer).ar} تطلب ${countOf("document", mine.length, "obj").ar}`, mine.length === 1 ? `${ruOf(orgName(st, s.importer))} нужен ваш коммерческий инвойс` : `${ruOf(orgName(st, s.importer))} нужны документы (${mine.length})`),
+      mine.length === 1 ? `يطلب المستورد ${orgName(st, s.importer).ar} فاتورتكم التجارية` : `يطلب المستورد ${orgName(st, s.importer).ar} ${countOf("document", mine.length, "obj").ar}`, mine.length === 1 ? `${ruOf(orgName(st, s.importer))} нужен ваш коммерческий инвойс` : `${ruOf(orgName(st, s.importer))} нужны документы (${mine.length})`),
       fileLine(s), fileHref(wsOf(st, sup), s.id), { mail: "documents_asked", asks: mine.map((i) => i.key) });
     const what = renderBi(msg("act.addInvoice.1", { n: { code: `${n}` }, sup: { org: sup } }), { st });
     addEvent(s, now(), what, nameOf(st, a));
@@ -522,8 +522,7 @@ function askForwarder(st: State, s: Shipment, from = s.importer) {
   const fw = forwarderAsks(s).map((i) => i.key), to = s.forwarder;
   if (!to || !fw.length || !st.orgs[to]) return;
   askOwner(st, s, to, fw, from);
-  const who = orgName(st, from);
-  notify(st, wsOf(st, to), to, (asks) => msg("notice.askForwarder.1", { who: { text: who }, count: counted("document", asks.length, "obj") }),
+  notify(st, wsOf(st, to), to, (asks) => msg("notice.nameForwarder.1", { org: { org: from, role: true }, count: counted("document", asks.length, "obj") }),
     fileLine(s), fileHref(wsOf(st, to), s.id), { mail: "documents_asked", asks: fw });
 }
 
@@ -1057,7 +1056,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   need(!d.multimodal || d.mode === "land", "multimodal_road", "A multimodal bill of lading carries the goods by sea to a port abroad and on by road: the file arrives by road", "تنقل سند الشحن متعدد الوسائط البضاعة بحراً إلى ميناء خليجي ثم براً: يصل الملف براً", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом: досье прибывает автотранспортом");
   need(!d.bulk || (d.mode === "sea" && (d.billKind ?? "paper") === "paper"), "bulk_paper", "Bulk on a chartered vessel goes by sea, under a charter party bill of lading on paper", "تُنقل البضاعة السائبة على سفينة مستأجرة بحراً، بسند شحن ورقي صادر بموجب مشارطة إيجار", "Навалочный груз на зафрахтованном судне идет морем, по бумажному коносаменту на условиях чартер-партии");
   // a telex release surrenders the originals at origin: for a paper bill no bank holds title through
-  need(!d.telex || (d.mode === "sea" && (d.billKind ?? "paper") === "paper" && d.payment !== "lc" && d.payment !== "cad"), "telex_banks",
+  need(!d.telex || (d.mode === "sea" && (d.billKind ?? "paper") === "paper" && !throughBanks(d)), "telex_banks",
     "A telex release is for a paper bill of lading no bank holds title through: not under a letter of credit or a collection", "الإفراج البرقي لسند شحن ورقي لا يحمله بنك: لا بموجب اعتماد مستندي أو تحصيل", "Телекс-релиз возможен для бумажного коносамента, право на который не держит банк: не по аккредитиву и не по инкассо");
   // the post is one the goods can arrive at: a port by sea, the airport by air, and by land the border facing the
   // neighbour the truck comes from (China at Pogranichny and Kani-Kurgan, Georgia at Verkhny Lars)
@@ -1099,7 +1098,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
     ...(d.telex ? { originals: { how: "telex" as const } } : {}),
     // (opened once the goods had left: the deal and its payment are behind it)
     ...((d.etd && homeDay(d.etd) < homeDay(now())) || arrivalCome(d.eta, now()) ? { shippedAtOpening: true as const } : {}),
-    ...(d.financing && HOME.financing.includes(d.financing) && importer === a.org && (d.payment === "lc" || (d.payment === "cad" && d.collection !== "da")) ? { financing: { kind: d.financing, at: now(), by: a.person } } : {}),
+    ...(d.financing && HOME.financing.includes(d.financing) && importer === a.org && financeable(d) ? { financing: { kind: d.financing, at: now(), by: a.person } } : {}),
     ...(d.bulk && d.mode === "sea" ? { bulk: true as const } : {}),
     ...(d.multimodal && d.mode === "land" ? { multimodal: true as const } : {}),
     // only documents that are optional and apply to these goods stay asked for
@@ -1194,7 +1193,7 @@ function askSupplier(st: State, s: Shipment, a: Actor) {
   if (!owed.length) return;
   requestOf(st, s, s.exporter, s.importer, owed);
   if (ordered) { orderSent(st, s); return; }
-  notify(st, "trade", s.exporter, owed.length === 1 && (underCredit || inAdvance || dealFirst) ? msg("notice.askSupplier.1", { importer: { org: s.importer }, proforma: { docType: "PROFORMA" } }) : b(`${orgName(st, s.importer).en} needs ${countOf("document", owed.length).en}`, `${orgName(st, s.importer).ar} تطلب ${countOf("document", owed.length, "obj").ar}`, `${ruOf(orgName(st, s.importer))} ожидает: ${ruOf(countOf("document", owed.length))}`), fileLine(s), `/trade/shipment/?id=${s.id}`, { mail: "documents_asked", asks: owed });
+  notify(st, "trade", s.exporter, owed.length === 1 && (underCredit || inAdvance || dealFirst) ? msg("notice.askSupplier.1", { importer: { org: s.importer }, proforma: { docType: "PROFORMA" } }) : b(`${orgName(st, s.importer).en} needs ${countOf("document", owed.length).en}`, `يطلب المستورد ${orgName(st, s.importer).ar} ${countOf("document", owed.length, "obj").ar}`, `${ruOf(orgName(st, s.importer))} ожидает: ${ruOf(countOf("document", owed.length))}`), fileLine(s), `/trade/shipment/?id=${s.id}`, { mail: "documents_asked", asks: owed });
 }
 
 /**
@@ -1216,7 +1215,7 @@ function askAfterProforma(st: State, s: Shipment) {
   if (owed.length && st.orgs[s.exporter]) {
     askOwner(st, s, s.exporter, owed, s.importer);
     const bank = s.bank ? orgName(st, s.bank) : undefined;
-    notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.askAfterProforma.1", { imp: { text: imp }, file: { code: s.id } }),
+    notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.askAfterProforma.1", { imp: { org: s.importer }, file: { code: s.id } }),
       (asks) => s.payment === "cad" ? bank
         ? msg("notice.askAfterProforma.2", { count: counted("document", asks.length), bank: { text: bank } })
         : msg("notice.askAfterProforma.3", { count: counted("document", asks.length), imp: { text: imp } })
@@ -1337,7 +1336,7 @@ function askAgent(st: State, s: Shipment, from: string, by = from) {
   // once its charges are paid)
   const when = s.eta ? edged(fragment(msg("act.askAgent.1", { eta: { date: s.eta } })), " ", "") : b("", "");
   const as = agentOf(st, s);
-  notify(st, wsOf(st, s.agent), s.agent, msg("notice.askAgent.1", { by: { org: by }, as: { text: as } }),
+  notify(st, wsOf(st, s.agent), s.agent, msg("notice.askAgent.1", { by: { org: by, role: true }, as: { text: as } }),
     // (the transport document consigns the goods to a bank: its release comes first; manual run 26)
     hasArrived(s) && s.bankHold && !s.bankHold.released ? msg("notice.askAgent.3", { order: { docType: "DO" }, bank: { org: s.bankHold.bank } })
       : hasArrived(s) ? b("The goods are in: issue the delivery order into this file once its charges are paid", "وصلت البضاعة: أصدروا إذن التسليم في هذا الملف بعد دفع رسومه", "Товар прибыл: выпустите деливери-ордер в это досье после оплаты сборов")
@@ -1574,7 +1573,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   }
   // a waybill carries no title: one naming the importer as consignee lets the goods go to it whatever the banks hold
   // (URC 522, Art. 10(a)): kept on the file for the sale's parties and banks, like a telex release
-  if (WAYBILLS.includes(type) && (s.payment === "lc" || s.payment === "cad") && !!doc.consignee && doc.consignee === s.importer)
+  if (WAYBILLS.includes(type) && throughBanks(s) && !!doc.consignee && doc.consignee === s.importer)
     goneAhead(st, s, a, "consigned", [flag("consigned_to_buyer", `The ${lowerFirst(docOn(s, type).en)} names ${orgName(st, s.importer).en} as consignee: the goods are delivered to it without the banks`, `يذكر ${docOn(s, type).ar} ${orgName(st, s.importer).ar} مرسلاً إليه: تُسلَّم إليه البضاعة دون البنوك`, `В документе «${ruOf(docOn(s, type))}» грузополучателем указан ${ruOf(orgName(st, s.importer))}: товары выдаются ему без участия банков`)], type);
   if (!s.docs.includes(doc.id)) s.docs.push(doc.id);
   // a bank's paper, or one only the credit calls for, is the sale's and its banks': marked so, and with its kind
@@ -1754,7 +1753,7 @@ function askBack(st: State, s: Shipment, a: Actor, doc: Doc & { ebl: Ebl }, why:
  * and the delivery order is issued against one handed in. */
 function onPaper(s: Shipment, holder: string) {
   s.billKind = "paper";
-  s.originals = { how: (s.payment === "lc" || s.payment === "cad") && holder !== s.importer ? "bank" : "courier" };
+  s.originals = { how: throughBanks(s) && holder !== s.importer ? "bank" : "courier" };
 }
 
 /**
@@ -2110,7 +2109,7 @@ export function handOver(st: State, a: Actor, shipId: string, to: string | NewPa
   // (none asked yet: told what they wait for, never "0 documents to send", manual run E2)
   const wait = heldOn(st, s, id!);
   if (sent.length) askHanded(st, s, a.org, id!, sent);
-  else notify(st, wsOf(st, id!), id!, msg("notice.handOver.1", { from: { text: from }, file: { code: s.id } }),
+  else notify(st, wsOf(st, id!), id!, msg("notice.handOver.1", { from: { org: a.org, role: true }, file: { code: s.id } }),
     msg("notice.handOver.held", { wait: { key: wait ?? "due" }, credit: { docType: "LC" }, proforma: { docType: "PROFORMA" } }), fileHref(wsOf(st, id!), s.id), { mail: "update" });
   addEvent(s, now(), chosen ? renderBi(msg("history.handOver.some", { from: { org: a.org, role: true }, count: { n: chosen.length }, them: { org: id!, role: true } }), { st, s })
     : renderBi(msg("history.handOver.all", { from: { org: a.org, role: true }, them: { org: id!, role: true } }), { st, s }), nameOf(st, a));
@@ -2120,7 +2119,7 @@ export function handOver(st: State, a: Actor, shipId: string, to: string | NewPa
 
 /** A company another handed its documents to is asked for those it sends for it, as it gives them over (handOver). */
 function askHanded(st: State, s: Shipment, from: string, to: string, keys: string[]) {
-  notify(st, wsOf(st, to), to, msg("notice.handOver.1", { from: { text: orgName(st, from) }, file: { code: s.id } }),
+  notify(st, wsOf(st, to), to, msg("notice.handOver.1", { from: { org: from, role: true }, file: { code: s.id } }),
     msg("notice.handOver.2", { part2: { text: countOf("document", keys.length) } }), fileHref(wsOf(st, to), s.id), { mail: "documents_asked", asks: keys });
 }
 
@@ -2164,7 +2163,7 @@ export function nameForwarder(st: State, a: Actor, shipId: string, fwd: string |
   const keys = askedNow(st, s, id).map((i) => i.key);
   if (keys.length) {
     requestOf(st, s, id, a.org, keys);
-    notify(st, wsOf(st, id), id, msg("notice.nameForwarder.1", { org: { org: a.org }, count: counted("document", keys.length, "obj") }), fileLine(s), fileHref(wsOf(st, id), s.id), { mail: "documents_asked", asks: keys });
+    notify(st, wsOf(st, id), id, msg("notice.nameForwarder.1", { org: { org: a.org, role: true }, count: counted("document", keys.length, "obj") }), fileLine(s), fileHref(wsOf(st, id), s.id), { mail: "documents_asked", asks: keys });
   }
   addEvent(s, now(), renderBi(msg("history.nameForwarder.1", { id: { org: id } }), { st }), nameOf(st, a));
   tellParties(st, s, [a.org, id], msg("notice.nameForwarder.2", { file: { org: id }, fileId: { code: s.id } }), msg("notice.askLine.2", { org: { org: a.org } }));
@@ -3364,7 +3363,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
   // the telex release is the buyer's and the seller's to agree, for a paper bill no bank holds title through
   let telexNow = c.telex !== undefined && c.telex !== (s.originals?.how === "telex");
   need(!telexNow || (!bill?.doc && s.bl?.state !== "issued"), "bill_in", `The ${billOn(s).en} is in already: its holder has it released by telex, in place of sending its originals`, `وصلت ${billOn(s).ar} بالفعل: يطلب حاملها الإفراج البرقي عنها بدلاً من إرسال أصولها`, `Документ «${ruOf(billOn(s))}» уже получен: его держатель оформляет телекс-релиз вместо отправки оригиналов`);
-  need(!c.telex || !telexNow || (s.mode === "sea" && (c.billKind ?? s.billKind ?? "paper") === "paper" && !["lc", "cad"].includes(c.payment ?? s.payment ?? "")), "telex_banks",
+  need(!c.telex || !telexNow || (s.mode === "sea" && (c.billKind ?? s.billKind ?? "paper") === "paper" && !throughBanks({ payment: c.payment ?? s.payment })), "telex_banks",
     "A telex release is for a paper bill of lading no bank holds title through: not under a letter of credit or a collection", "الإفراج البرقي لسند شحن ورقي لا يحمله بنك: لا بموجب اعتماد مستندي أو تحصيل", "Телекс-релиз возможен для бумажного коносамента, право на который не держит банк: не по аккредитиву и не по инкассо");
   // goods of no commercial value turned into a sale: the deal's proforma comes first, so only while the supplier has sent
   // nothing (once it has, the sale is a file of its own)
@@ -3412,7 +3411,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     requestOf(st, s, to, a.org, keys);
     // a supplier named in place of another reads the order first, as the first one did: its documents follow its acceptance
     if (to === s.exporter && orderAwaited(s)) { orderSent(st, s); return; }
-    notify(st, wsOf(st, to), to, msg("notice.nameForwarder.1", { org: { org: a.org }, count: counted("document", keys.length, "obj") }), fileLine(s), fileHref(wsOf(st, to), s.id), { mail: "documents_asked", asks: keys });
+    notify(st, wsOf(st, to), to, msg("notice.nameForwarder.1", { org: { org: a.org, role: true }, count: counted("document", keys.length, "obj") }), fileLine(s), fileHref(wsOf(st, to), s.id), { mail: "documents_asked", asks: keys });
   };
   const codes = c.codes?.map((x) => x.replace(/\D/g, ""));
   // (the goods as the supplier's invoice lists them, given other lines of the ТН ВЭД: a classification, the importer's
@@ -3441,7 +3440,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     if (s.bl && !s.bl.doc && (s.bl.state === "checking" || s.bl.state === "approved")) {
       s.bl.state = "changes";
       notify(st, "trade", s.bl.issuer, msg("notice.correctDetails.1", { file: { code: s.id } }),
-        msg("notice.correctDetails.2", { goods: { text: s.goods } }), `/trade/shipment/?id=${s.id}`, { mail: "bill_of_lading" });
+        msg("notice.correctDetails.2"), `/trade/shipment/?id=${s.id}`, { mail: "bill_of_lading" });
       addEvent(s, now(), renderBi(msg("history.correctDetails.1", { issuer: { org: s.bl.issuer } }), { st }), b("Sila", "صلة", "Sila"));
     }
     changed.push(b("goods", "البضاعة", "товары"));
@@ -3496,7 +3495,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     changed.push(b("originals", "الأصول", "оригиналы"));
   }
   // a telex release agreed at opening lapses with a bank holding title through the bill, or with another kind of bill
-  if (s.originals?.how === "telex" && !bill?.doc && (s.payment === "lc" || s.payment === "cad" || (s.billKind ?? "paper") !== "paper")) delete s.originals;
+  if (s.originals?.how === "telex" && !bill?.doc && (throughBanks(s) || (s.billKind ?? "paper") !== "paper")) delete s.originals;
   if (c.origin && c.origin !== s.origin.country) {
     // the importer's own lines take it (the supplier's invoice states each line's own); the goods still leave from where
     // they did
@@ -3993,7 +3992,7 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   const permits = lcAsk ? permitsFirst(s) : [];
   for (const it of permits) if (it.doc && !isOpen(it) && !ids.includes(it.doc)) ids.push(it.doc);
   const id = named(st, bank, "bank");
-  if ((s.payment === "lc" || s.payment === "cad") && !s.bank) s.bank = id;
+  if (throughBanks(s) && !s.bank) s.bank = id;
   // one space per bank on the file, open for SPACE_DAYS from when it opened
   let space = bankSpace(st, s, id);
   if (!space) {
@@ -4015,7 +4014,7 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   const missing = permits.filter(isOpen);
   if (missing.length) goneAhead(st, s, a, "bank:permit", [flag("no_permit", `The credit was asked for before ${listIn(itemsNamed(s, missing).map((x) => `the ${lowerFirst(x.en)}`), "en")} ${missing.length > 1 ? "were" : "was"} in`, `طُلب الاعتماد قبل ورود ${listIn(itemsNamed(s, missing).map((x) => x.ar), "ar")}`, `Аккредитив запрошен до поступления: ${listIn(itemsNamed(s, missing).map((x) => `«${ruOf(x)}»`), "ru")}`)]);
   const against = lcAsk && proforma ? b(`, against proforma invoice ${proforma.number}`, `، مقابل الفاتورة المبدئية ${proforma.number}`, `, по проформе-инвойсу ${proforma.number}`) : b("", "");
-  notify(st, "trade", id, keys.length ? b(`${orgName(st, a.org).en} asks you for ${listIn(items.map((i) => `the ${lowerFirst(i!.label.en)}`), "en")}${against.en}`, `${orgName(st, a.org).ar} تطلب منكم ${asked.ar}${against.ar}`, `${ruOf(orgName(st, a.org))} запрашивает у вас: ${listIn(items.map((i) => lowerFirstRu(ruOf(i!.label))), "ru")}${ruOf(against)}`) : msg("notice.shareWithBank.1", { actor: { org: a.org } }),
+  notify(st, "trade", id, keys.length ? b(`${orgName(st, a.org).en} asks you for ${listIn(items.map((i) => `the ${lowerFirst(i!.label.en)}`), "en")}${against.en}`, `يطلب منكم المستورد ${orgName(st, a.org).ar} ${asked.ar}${against.ar}`, `${ruOf(orgName(st, a.org))} запрашивает у вас: ${listIn(items.map((i) => lowerFirstRu(ruOf(i!.label))), "ru")}${ruOf(against)}`) : msg("notice.shareWithBank.1", { actor: { org: a.org } }),
     ids.length ? shared : asked, `/trade/shipment/?id=${s.id}`, { mail: "bank" });
   audit(st, a, "trade", renderBi(msg("audit.shareWithBank.1", { id: { code: `${s.id}` }, bankName: { text: bankName }, length: { code: `${ids.length}` }, length2: { code: `${keys.length}` } })));
   return space.token;
@@ -4098,7 +4097,7 @@ export function receiveBills(st: State, a: Actor, shipId: string) {
     s.guarantee && !s.guarantee.back ? msg("notice.receiveBills.3", { imp: { text: imp }, agent: { text: agent } })
       : b(`${imp.en} gives you one, endorsed, to collect the delivery order from ${agent.en.replace(/\.$/, "")}.`, `يعطيكم المستورد ${imp.ar} أحدها مظهّراً لاستلام إذن التسليم من ${agent.ar.replace(/\.$/, "")}.`, `${ruOf(imp)} передает вам один экземпляр с индоссаментом, чтобы получить деливери-ордер у ${ruOf(agent).replace(/\.$/, "")}.`), fileHref("broker", s.id), { mail: "update" });
   if (s.agent && st.orgs[s.agent] && s.agent !== a.org && !s.guarantee) notify(st, wsOf(st, s.agent), s.agent, msg("notice.receiveBills.1", { file: { code: s.id } }),
-    msg("notice.receiveBills.2", { order: { docType: "DO" }, who: { org: s.broker ?? a.org }, imp: { org: a.org } }), fileHref(wsOf(st, s.agent), s.id), { mail: "update" });
+    msg("notice.receiveBills.2", { order: { docType: "DO" }, who: { org: s.broker ?? a.org, role: true }, imp: { org: a.org } }), fileHref(wsOf(st, s.agent), s.id), { mail: "update" });
 }
 /**
  * A paper bill sent back for correction once its originals were out: whoever holds the full set sends it back to the
@@ -4142,10 +4141,10 @@ export function nameBank(st: State, a: Actor, shipId: string, bank: string | New
   addEvent(s, now(), renderBi(s.payment === "lc" ? msg("history.nameBank.credit", { bank: { org: id }, credit: { docType: "LC" } }) : msg("history.nameBank.collection", { bank: { org: id } }), { st, s }), nameOf(st, a), s.payment === "lc" ? "applicant" : "banks");
   // under a credit, no e-mail for being named: the bank is e-mailed once it is asked for the credit (shareWithBank); a
   // collecting bank is asked now to take the collection on, or decline it (URC 522, Art. 1(c)): its documents wait for it
-  if (s.payment === "cad") notify(st, "trade", id, msg("notice.nameBank.1", { org: { org: a.org }, file: { code: s.id } }),
+  if (s.payment === "cad") notify(st, "trade", id, msg("notice.nameBank.1", { org: { org: a.org, role: true }, file: { code: s.id } }),
     // (what comes, never what to do: the e-mail's request says that, mail.ts; run K, 10 November, said it twice)
     msg("notice.nameBank.4", { exporter: { org: s.exporter, owns: true } }), `/trade/shipment/?id=${s.id}`, { mail: "collection_asked" });
-  else if (!byLink(st, id)) notify(st, "trade", id, msg("notice.nameBank.2", { org: { org: a.org }, what: { text: b(`${what.en}`, `${arFor(what.ar)}`, `${what.ru ?? what.en}`) } }), fileLine(s), `/trade/shipment/?id=${s.id}`);
+  else if (!byLink(st, id)) notify(st, "trade", id, msg("notice.nameBank.2", { org: { org: a.org, role: true }, what: { text: b(`${what.en}`, `${arFor(what.ar)}`, `${what.ru ?? what.en}`) } }), fileLine(s), `/trade/shipment/?id=${s.id}`);
   // the seller presents to it: it hears which bank that is (under a credit, with the credit itself: askUnderCredit)
   // the seller hears which bank collects: its collection instruction names it, and its documents go to it (URC 522 Art. 4)
   if (s.payment !== "lc") notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.nameBank.3", { who: { org: a.org, owns: true }, file: { org: id }, fileId: { code: s.id } }),
@@ -4199,7 +4198,7 @@ function financingAsked(st: State, s: Shipment, a: Actor) {
   const f = s.financing!, what = FINANCING_NAME[f.kind];
   addEvent(s, now(), renderBi(s.bank ? msg("history.financingAsked.bank", { imp: { org: s.importer }, bank: { org: s.bank }, what: { text: what } }) : msg("history.financingAsked.own", { imp: { org: s.importer }, what: { text: what } }), { st }), nameOf(st, a), "applicant");
   if (s.bank && remindable(st, s, s.bank)) notify(st, wsOf(st, s.bank), s.bank, msg("notice.financingAsked.1", { importer: { org: s.importer }, file: { code: s.id } }),
-    msg("notice.financingAsked.2", { what: { text: what }, goods: { text: s.goods } }), fileHref(wsOf(st, s.bank), s.id), { mail: "update" });
+    msg("notice.financingAsked.2", { what: { text: what } }), fileHref(wsOf(st, s.bank), s.id), { mail: "update" });
 }
 
 /**
@@ -4429,7 +4428,7 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
   const matures = (set.acts ?? []).find((x) => x.kind === "accepted")?.maturity;
   need(kind !== "dishonoured" || !matures || homeDay(now()) >= homeDay(matures), "before_maturity", `The draft matures on ${fmtDate(matures, "en")}: it is dishonoured only if unpaid then`, `تستحق الكمبيالة في ${fmtDate(matures, "ar")}: لا تُعدّ غير مدفوعة إلا إذا لم تُدفع حينها`, `Срок платежа по тратте — ${fmtDate(matures, "ru")}: неоплаченной она считается только после этого`);
   // with an eBL on the file, the bank releases the documents by endorsing it to the importer, never apart from it
-  need((kind !== "released" && kind !== "accepted") || !eblActive(st, s), "endorse_ebl", `With an eBL, endorsing it to ${orgName(st, s.importer).en} releases the documents and the goods`, `مع سند الشحن الإلكتروني، تظهيره إلى ${orgName(st, s.importer).ar} يُفرج عن المستندات والبضاعة`, `При электронном коносаменте индоссамент на ${ruOf(orgName(st, s.importer))} означает выдачу документов и товаров`);
+  need((kind !== "released" && kind !== "accepted") || !eblActive(st, s), "endorse_ebl", `With an eBL, endorsing it to ${orgName(st, s.importer).en} releases the documents and the goods`, `مع سند الشحن الإلكتروني، يُفرج تظهيره إلى ${orgName(st, s.importer).ar} عن المستندات والبضاعة`, `При электронном коносаменте индоссамент на ${ruOf(orgName(st, s.importer))} означает выдачу документов и товаров`);
   // the documents the discrepancies are on: of this set, and still the file's latest version
   const returned = kind === "discrepant" ? [...new Set(docs)].map((id) => s.checklist.find((i) => i.doc === id && set.docs.includes(id))).filter((i): i is ChecklistItem => !!i && !isOpen(i)) : [];
   need(kind === "discrepant" || !docs.length, "not_refused", "Documents go back for correction only with a refusal", "لا تُعاد المستندات للتصحيح إلا مع الرفض", "Документы возвращаются на исправление только вместе с отказом");
@@ -6860,7 +6859,7 @@ export function recordBrief(st: State, _a: Actor | null, post: string, month: st
 export function makeBankSet(st: State, a: Actor, shipId: string, docs: string[], other?: { bank: string; ref: string }): string | undefined {
   const s = ship(st, shipId);
   need(!s.cancelled, "cancelled", "The file was cancelled", "أُلغي الملف", "Досье отменено");
-  need(s.payment === "lc" || s.payment === "cad", "not_through_banks", "A document set is for a file paid through the banks", "مجموعة المستندات لملف يُدفع عبر البنوك", "Комплект документов составляется для досье с расчетами через банки");
+  need(throughBanks(s), "not_through_banks", "A document set is for a file paid through the banks", "مجموعة المستندات لملف يُدفع عبر البنوك", "Комплект документов составляется для досье с расчетами через банки");
   need(s.payment !== "lc" || creditConfirmed(st, s), "no_credit", "The letter of credit isn't in yet: the set follows its terms", "لم يرد الاعتماد المستندي بعد: المجموعة تتبع شروطه", "Аккредитива еще нет: комплект составляется по его условиям");
   need(canMakeBankSet(st, s, a), "not_party", "Only the seller makes the document set it presents to the banks", "لا يُعدّ مجموعة المستندات التي تُقدَّم إلى البنوك إلا البائع", "Комплект документов для банков составляет только продавец");
   const allowed = new Set(bankSetDocs(st, s).map((d) => d.id).filter((d) => seesDoc(st, s, a.org, d)));
@@ -7039,7 +7038,6 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
       owed.set(it.owner, [...(owed.get(it.owner) ?? []), it]);
     }
     for (const [org, items] of owed) {
-      const names = itemsNamed(s, items, "short");
       // the deal's and the banks' papers are the sale's: the reminder for them is kept with the banks' steps
       const sale = items.filter((i) => BANK_DOCS.includes(i.type) || i.type === "PROFORMA" || i.addedBy === "credit");
       const rest = items.filter((i) => !sale.includes(i));
@@ -7049,7 +7047,10 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
         requestOf(st, s, org, s.importer, items.map((i) => i.key)).reminded = now();
       }
       const title = late ? b(`${late} overdue on ${s.id}`, `${countOf("lateDocument", late).ar} في ${s.id}`, `${late} просрочено по ${s.id}`) : renderBi(msg("act.remindDue.1", { id: { code: `${s.id}` } }));
-      notify(st, wsOf(st, org), org, title, msg("notice.remindDue.9", { names: { list: names.map((n, i) => (i ? { text: n, noun: true as const } : { text: n })), join: "bare" }, goods: { text: s.goods } }), fileHref(wsOf(st, org), s.id), { mail: "reminder" });
+      // (by the documents' full names, the goods said once: the e-mail's own lines name the file and its goods; manual run 1,
+      // round 2: R1-F2)
+      const full = itemsNamed(s, items);
+      notify(st, wsOf(st, org), org, title, msg("check.validity.pass", { certs: { list: full.map((n, i) => (i ? { text: n, noun: true as const } : { text: n })), join: "bare" } }), fileHref(wsOf(st, org), s.id), { mail: "reminder" });
       for (const it of items) it.remindedAt = now();
       for (const [its, audience] of [[rest, undefined], [sale, "banks"]] as const) {
         const ns = itemsNamed(s, its, "short");
@@ -7347,7 +7348,7 @@ export function askOptional(st: State, a: Actor, shipId: string, ruleId: string)
   const each = [it, ...goodsSender(st, s, [it]).filter((x) => x !== it)];
   for (const x of each) owedFrom(x, now());
   // (its own document, the importer's insurance certificate: it adds it)
-  for (const x of each) addEvent(s, now(), x.owner === a.org ? renderBi(msg("history.askOptional.1", { actor: { org: a.org }, label: { text: x.label, noun: true } }), { st })
+  for (const x of each) addEvent(s, now(), x.owner === a.org ? renderBi(msg("history.askOptional.1", { actor: { org: a.org, role: true }, label: { text: x.label, noun: true } }), { st, s })
     : renderBi(msg("history.askDocument.asked", { by: { org: a.org, role: true }, them: { org: x.owner }, label: { text: x.label, noun: true } }), { st, s }), nameOf(st, a));
   // (what the seller makes for the shipment waits, like its other documents, for the deal, the credit or the payment
   // in advance: it is asked with them then)
@@ -7392,11 +7393,10 @@ export function askDocument(st: State, a: Actor, shipId: string, type: DocType, 
   // advance: it is asked with them then)
   if (heldBack(st, s, it)) return;
   askOwner(st, s, from, [it.key], a.org);
-  const goods = goodsSeenBy(st, s, from);
+  // (the document by the name its asker gave it, and nothing else: the file and its goods are the e-mail's own box,
+  // each party's own goods as it sees them; manual run 1 of round 2, D895)
   notify(st, wsOf(st, from), from, msg("notice.askDocument.1", { by: { org: a.org, role: true }, file: { code: s.id } }),
-    // (the name as the asker typed it opens the sentence; goods cut short end on their "…", not "….")
-    // (its own goods, to a supplier of several: never another supplier's; manual run M8 F82)
-    renderBi(msg("act.askDocument.1", { goods: { key: /[.…]$/.test(goods.en) ? "yes" : "no" }, goods2: { key: /[.…]$/.test(goods.ar) ? "yes" : "no" }, v: { text: label }, goods3: { text: goods, noun: true } })), fileHref(wsOf(st, from), s.id), { mail: "documents_asked", asks: [it.key] });
+    label, fileHref(wsOf(st, from), s.id), { mail: "documents_asked", asks: [it.key] });
 }
 
 /**
@@ -8580,7 +8580,7 @@ const BEFORE_VERIFIED = new Set<string>(["openedLink", "claimAccount", "register
  * is left as it is: on the server it may be one the command only reads.
  */
 /** A file whose changes a command is followed by: one sending its documents automatically, or paid through a bank. */
-const banked = (s: Shipment) => !!s.bank && (s.payment === "lc" || s.payment === "cad");
+const banked = (s: Shipment) => !!s.bank && throughBanks(s);
 /** The companies that keep each other on their accounts once they share a file (customs, the agencies and Sila aside). */
 const TRADE_KINDS = ["trading", "broker", "bank", "carrier"];
 /**

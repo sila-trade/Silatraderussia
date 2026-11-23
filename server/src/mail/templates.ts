@@ -1,6 +1,11 @@
 import { notSaid, sentencesOf } from "@core/workflow/text-props";
 import { type Bi, type Lang, inLangOf, tidy, ruOf } from "../../../web/src/lib/i18n";
 import { MAIL, type MailKind } from "@core/mail";
+import type { Doc, Shipment } from "@core/types";
+import { goodsSeenBy } from "@core/view";
+import { POSTS } from "@core/catalog";
+import { hasArrived } from "@core/arrival";
+import { fmtDate } from "../../../web/src/lib/format";
 
 // Every e-mail Sila sends, in two languages together (the reader's first when known): Arabic and English, or in the
 // Russian deployment Russian and English (a text not yet in Russian reads in English). Plain and short:
@@ -94,6 +99,16 @@ export type Template = keyof typeof TEMPLATES;
 /** What a workflow e-mail is about: the file, as its parties know it. */
 /** `arrived`: the goods are in, so the arrival line reads "Arrived" (run K, 10 November: "Arrives: … 10 Nov" once they had) */
 export type FileFacts = { id: string; goods: Bi; arrives?: Bi; at?: Bi; arrived?: boolean };
+/**
+ * The box an e-mail about a file carries (File, Goods, Arrives), as its reader sees the file: one source for the outbox
+ * that sends it and the walks that read it, so the walks check the e-mail people get, box and all (manual run 1, round
+ * 2: the walks read the e-mail without its box, and a line repeating the goods above it went unseen, D895).
+ */
+export function fileFacts(docs: Record<string, Doc>, ship: Shipment, to: string): FileFacts {
+  return { id: ship.id, goods: goodsSeenBy({ docs }, ship, to), arrives: POSTS[ship.post]?.name,
+    // the arrival day as the app shows it, in each language (Arabic months, Western digits)
+    at: ship.eta ? { en: fmtDate(ship.eta, "en"), ar: fmtDate(ship.eta, "ar") } : undefined, arrived: hasArrived(ship) };
+}
 
 /**
  * The conversation an e-mail about a shipment belongs to, the same for every e-mail to one person about it (the owner, 7

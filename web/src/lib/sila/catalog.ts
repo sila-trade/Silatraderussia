@@ -10,6 +10,7 @@ import { goodsRules } from "./regulation/checklist";
 import { modeTerms } from "./mode-words";
 import { ANTI_DUMPING, namedOrigins } from "./regulation/antidumping";
 import type { BlKind, CheckState, ChecklistItem, CooForm, DeclState, DocType, Goods, ItemState, Layer, Milestone, Mode, Org, OriginGroup, Payment, Profile, Question, Rule, Shipment, Stage } from "./types";
+import { financeable } from "./types";
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
 const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
@@ -102,7 +103,7 @@ export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): B
   // the bank, having paid under its credit, releases the goods against the importer's trust receipt: that is the document
   // it sends (bank.ts requestName)
   // (as bank.ts financedBy: under a credit, or a collection against payment)
-  const fin = t === "BANKADV" && s && (s.payment === "lc" || (s.payment === "cad" && s.collection !== "da")) && financingGranted(s) ? financingKind(s) : undefined;
+  const fin = t === "BANKADV" && s && financeable(s) && financingGranted(s) ? financingKind(s) : undefined;
   if (fin === "trust_receipt") return { en: "Trust receipt", ar: "إيصال الأمانة", ru: "Сохранная расписка" };
   // the bank's request to the importer is for acceptance of the draft under documents against acceptance
   if (t === "BANKADV" && s?.payment === "cad" && s.collection === "da") return form === "short" ? { en: "Request for acceptance", ar: "طلب القبول", ru: "Требование об акцепте" } : { en: "Bank's request for acceptance", ar: "طلب البنك قبول الكمبيالة", ru: "Требование банка об акцепте" };
@@ -250,7 +251,8 @@ export const hasAgent = (m: Mode): m is "sea" | "air" => m !== "land";
  * the goods from the carrier against the master bill and releases them against the house bill (engine.ts underHouseBill).
  */
 export const agentName = (m: Mode, house = false): Bi => (house
-  ? (m === "air" ? b("the forwarder's agent at the airport", "وكيل الشحن في المطار", "агент экспедитора в аэропорту") : b("the forwarder's agent at the port", "وكيل الشحن في ميناء الوصول", "агент экспедитора в порту"))
+  // (by road, the carrier's agent where the goods cross: no port to name)
+  ? (m === "air" ? b("the forwarder's agent at the airport", "وكيل الشحن في المطار", "агент экспедитора в аэропорту") : m === "land" ? modeTerms(m).theAgent : b("the forwarder's agent at the port", "وكيل الشحن في ميناء الوصول", "агент экспедитора в порту"))
   : AGENT_NAME[m === "air" ? "air" : "sea"]);
 /** The agent's role on a file, as a party list names it: the line's shipping agent at a port, the airline's cargo agent at the airport. */
 /** The carrier's agent where the goods arrive, by mode (mode-words.ts: one vocabulary). */

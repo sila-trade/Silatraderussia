@@ -119,14 +119,16 @@ export function deskPage(me: Me, now: number): PageBlock[] {
     // a line that names its shipment says what it carries and from whom instead
     return { kind: "file", key: s.id, heading: p.title, line: p.title.en.includes(s.id) ? b(`${s.goods.en} from ${st.orgs[s.exporter]?.short.en ?? ""}`, `${s.goods.ar} من ${st.orgs[s.exporter]?.short.ar ?? ""}`, `${ruOf(s.goods)} от ${st.orgs[s.exporter] ? ruOf(st.orgs[s.exporter].short) : ""}`) : s.goods, meta: p.title.en.includes(s.id) ? undefined : { ref: s.id } };
   });
+  const due: Row[] = dueAcross(st, files, org.id, me.actor, now, carrier).map((g) => ({ kind: g.late ? "overdue" : "due", key: `${g.s.id} ${g.data.owner}`, heading: g.who, line: g.names, meta: { ref: g.s.id, status: g.when } }));
+  const owed = new Set(due.map((r) => r.meta?.ref).filter(Boolean));
   const arriving: Row[] = [...files].sort((a, z) => cmpDate(a.eta, z.eta)).map((s) => {
     const { mine, fix, done, p } = plans.get(s.id)!;
     // a step that is the reader's is listed under "Needs you"; here, who else the file waits on (a correction to make,
     // marked). A step with nothing in it for the reader ("Nothing needed from you right now") says nothing the row's
     // status doesn't, and said again what "Needs you" says above it (the walks' desks, 14 November)
-    return { kind: fix ? "to fix" : "file", key: s.id, heading: s.goods, meta: { ref: s.id, status: whereNow(s, now), extra: POSTS[s.post].name, at: s.eta }, more: mine || done ? undefined : [p.title] };
+    // (nor the documents a file waits for that "Documents due" lists below, with who owes them: regulated walk, 23 November)
+    return { kind: fix ? "to fix" : "file", key: s.id, heading: s.goods, meta: { ref: s.id, status: whereNow(s, now), extra: POSTS[s.post].name, at: s.eta }, more: mine || done || owed.has(s.id) ? undefined : [p.title] };
   });
-  const due: Row[] = dueAcross(st, files, org.id, me.actor, now, carrier).map((g) => ({ kind: g.late ? "overdue" : "due", key: `${g.s.id} ${g.data.owner}`, heading: g.who, line: g.names, meta: { ref: g.s.id, status: g.when } }));
   return [
     ...(carrier ? [papersBlock(me)] : []),
     { id: "needs you", shown: true, title: b("Needs you", "بانتظاركم", "Требует вас"), rows: [...asks, ...appoint, ...mine, ...papers],
