@@ -314,7 +314,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       // it, under "Signing doesn't wait for these", D466)
       const held = (code: string, fact: Bi, then: Bi) => out.push(optional ? { ...flag(code, fact.en, fact.ar), fact }
         : { ...blocker(code, `${fact.en}. ${then.en}`, `${fact.ar}. ${then.ar}`), fact });
-      if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) held("not_released", { en: `The ${lower(it.label.en)} is in, and ${short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).en} still has to send it to you`, ar: `${it.label.ar} مقدّمة، وما زال على ${short(st, s.importer, { en: "", ar: "المستورد" }).ar} إرسالها إليكم` },
+      if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) held("not_released", { en: `The ${lower(it.label.en)} is in, and ${short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).en} still has to send it to you`, ar: `${it.label.ar} مقدّمة، وما زال على ${short(st, s.importer, { en: "", ar: "المستورد" }).ar} إرسالها إليكم`, ru: `Документ «${ruOf(it.label)}» получен, и ${ruOf(short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }))} еще должен направить его вам` },
         { en: "Approve the declaration once you have it", ar: "ويُعتمد البيان بعد وصولها", ru: "Утвердите декларацию, когда получите его" });
       else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `${it.label.ar} بانتظار أن يؤكد ${owner.ar} ما قرأته صلة`, `Документ «${ruOf(it.label)}» ждет, пока ${ruOf(owner)} подтвердит прочитанное Sila`));
       else if (!rowChecked(it)) held("missing", { en: `${it.owner === a.org ? "You haven't" : `${upperFirst(owner.en)} hasn't`} sent the ${lower(it.label.en)} yet`, ar: `${it.owner === a.org ? "لم ترسلوا" : `لم يرسل ${owner.ar}`} ${it.label.ar} بعد`, ru: `${it.owner === a.org ? "Вы еще не направили" : `${upperFirst(ruOf(owner))} еще не направила`} документ «${ruOf(it.label)}»` },
@@ -387,7 +387,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
 function docsAtBank(st: St, s: Shipment): Blocker[] {
   const w = docsWithBank(st, s);
   if (!w) return [];
-  const bank = w.bank ? short(st, w.bank, { en: "the bank", ar: "البنك", ru: "банк" }) : { en: `${owns(short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).en)} bank`, ar: `البنك الذي تتعامل معه ${short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).ar}` }, imp = short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }), sel = short(st, s.exporter, { en: "the seller", ar: "البائع", ru: "продавец" });
+  const bank = w.bank ? short(st, w.bank, { en: "the bank", ar: "البنك", ru: "банк" }) : { en: `${owns(short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).en)} bank`, ar: `البنك الذي تتعامل معه ${short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }).ar}`, ru: `банк компании ${ruOf(short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }))}` }, imp = short(st, s.importer, { en: "the importer", ar: "المستورد", ru: "импортер" }), sel = short(st, s.exporter, { en: "the seller", ar: "البائع", ru: "продавец" });
   if (w.ended === "returned") return [blocker("bank_documents", `${bank.en} returned the documents to ${sel.en} unpaid, so ${imp.en} doesn't have them to declare the goods`, `أعاد ${bank.ar} المستندات إلى ${sel.ar} دون سداد، فليست لدى ${imp.ar} للتصريح بالبضاعة`, `${ruOf(bank)} вернул документы компании ${ruOf(sel)} без оплаты, поэтому у ${ruOf(imp)} их нет для декларирования товаров`)];
   if (w.ended === "delivered") return [blocker("bank_documents", `${bank.en} released the documents to another party on ${owns(sel.en)} instruction, so ${imp.en} doesn't have them to declare the goods`, `أفرج ${bank.ar} عن المستندات لطرف آخر بتعليمات ${sel.ar}، فليست لدى ${imp.ar} للتصريح بالبضاعة`, `${ruOf(bank)} выдал документы другой стороне по указанию ${ruOf(sel)}, поэтому у ${ruOf(imp)} их нет для декларирования товаров`)];
   // the goods taken against the bank's shipping guarantee: declared on the file's copies, the importer undertaking to
@@ -438,7 +438,7 @@ function beforeGoods(s: Shipment): Blocker[] {
   const dlv = s.checklist.find((i) => i.type === "DO");
   // (its fact alone where the sheet's line already says to approve once the order is in: D471)
   if (HOME.declaration.againstOrder && dlv && isOpen(dlv)) out.push({ ...blocker("no_delivery_order", "The delivery order isn't in yet. The declaration is filed against it, so approve it once the order is in", "لم يرد إذن التسليم بعد. ويُقدَّم البيان مقابله، فيُعتمد بعد وروده", "Деливери-ордера еще нет. Декларация подается на его основании, поэтому утвердите ее, когда он поступит"),
-    fact: { en: "The delivery order isn't in yet, and the declaration is filed against it", ar: "لم يرد إذن التسليم بعد، ويُقدَّم البيان مقابله" } });
+    fact: { en: "The delivery order isn't in yet, and the declaration is filed against it", ar: "لم يرد إذن التسليم بعد، ويُقدَّم البيان مقابله", ru: "Деливери-ордера еще нет, а декларация подается на его основании" } });
   return out;
 }
 
