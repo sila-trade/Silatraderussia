@@ -23,14 +23,14 @@ export function SolutionPage({ title, sub, scene, items, action, end, compare }:
   compare?: [string, string][];
 }) {
   const tx = useTx();
-  const today = tx("Today", "اليوم", "Сегодня"), withSila = tx("With Sila", "مع صلة", "С Sila");
+  const today = tx("Today", "Сегодня"), withSila = tx("With Sila", "С Sila");
   return (
     <SitePage>
       <PageHero title={title} sub={sub}
-        actions={<Link href={action.href} className={btnLg.primary}>{action.label}<ArrowRight className="size-4 rtl:-scale-x-100" /></Link>}
+        actions={<Link href={action.href} className={btnLg.primary}>{action.label}<ArrowRight className="size-4" /></Link>}
         visual={<ScreenMini scene={scene} />} />
       {compare && (
-        <Section tone="white" title={tx("How it changes", "ما الذي يتغير", "Что меняется")}>
+        <Section tone="white" title={tx("How it changes", "Что меняется")}>
           <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
             <div className="hidden grid-cols-2 border-b border-line bg-ice-50/60 text-small font-semibold md:grid">
               <div className="px-6 py-3 text-muted">{today}</div>
@@ -53,7 +53,7 @@ export function SolutionPage({ title, sub, scene, items, action, end, compare }:
           </div>
         </Section>
       )}
-      <Section tone={compare ? "plain" : "white"} title={tx("What Sila does for you", "ما تقدّمه لكم صلة", "Что Sila делает для вас")}>
+      <Section tone={compare ? "plain" : "white"} title={tx("What Sila does for you", "Что Sila делает для вас")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((it) => <Card key={it.title} icon={it.icon} title={it.title}>{it.line}</Card>)}
         </div>

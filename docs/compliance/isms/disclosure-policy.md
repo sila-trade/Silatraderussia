@@ -7,7 +7,7 @@ owner approves it, with any reward decided then.
 
 If you find a weakness in Sila, tell us at the address in `/.well-known/security.txt`. Say what you found, where, how to
 reproduce it, and what it lets someone do. Screenshots or a short proof help; a working exploit against other people's
-data does not. Write in English or Arabic.
+data does not. Write in Russian or English.
 
 ## What is in scope
 

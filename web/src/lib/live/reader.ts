@@ -44,7 +44,7 @@ export async function withPlaces(e: Entered, country: string, air = false): Prom
   if (out.pod?.trim() && !out.podCode) {
     const said = norm(out.pod), words = new Set(said.split(" "));
     // by its name, or by its code as a waybill prints the airport ("MOSCOW (SVO)") or a bill its UN/LOCODE ("RULED")
-    const k = Object.keys(POSTS).find((x) => said.includes(norm(POSTS[x].name.en)) || said.includes(norm(POSTS[x].name.ar)))
+    const k = Object.keys(POSTS).find((x) => said.includes(norm(POSTS[x].name.en)) || (!!POSTS[x].name.ru && said.includes(norm(POSTS[x].name.ru))))
       ?? Object.keys(POSTS).find((x) => !!POSTS[x].locode && (words.has(POSTS[x].locode!.toLowerCase()) || words.has(POSTS[x].locode!.slice(2).toLowerCase())))
       ?? Object.keys(POSTS).find((x) => norm(POSTS[x].name.en).split(" ").some((w) => !GENERIC.has(w) && words.has(w)));
     if (k) { out.pod = POSTS[k].name.en; out.podCode = POSTS[k].locode; }

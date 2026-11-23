@@ -24,8 +24,8 @@ const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const rsn = () => ({ org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn")!.id });
 const ASKS = [
-  { type: "PL" as const, text: { en: "No batch number or production date for the beef. Please send a corrected one.", ar: "No batch number or production date for the beef. Please send a corrected one.", ru: "Нет номера партии и даты выработки говядины. Пришлите исправленный." } },
-  { type: "VET" as const, text: { en: "Not entered in FGIS Argus. Please send the certificate as issued.", ar: "Not entered in FGIS Argus. Please send the certificate as issued.", ru: "Не внесен во ФГИС «Аргус». Пришлите сертификат в выданном виде." } },
+  { type: "PL" as const, text: { en: "No batch number or production date for the beef. Please send a corrected one.", ru: "Нет номера партии и даты выработки говядины. Пришлите исправленный." } },
+  { type: "VET" as const, text: { en: "Not entered in FGIS Argus. Please send the certificate as issued.", ru: "Не внесен во ФГИС «Аргус». Пришлите сертификат в выданном виде." } },
 ];
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -108,27 +108,27 @@ describe("documents an agency asks for again", () => {
     const id = sentIn();
     COMMANDS.askDocuments(st, rsn(), id, ASKS.slice(0, 1));
     const q = file(id).customs.questions.at(-1)!;
-    COMMANDS.replyQuestion(st, broker, id, q.id, { en: "Checking with the supplier", ar: "نتحقق مع المورد" });
+    COMMANDS.replyQuestion(st, broker, id, q.id, { en: "Checking with the supplier" });
     expect(file(id).customs.questions.at(-1)!.state).toBe("open");
     expect(isOpen(file(id).checklist.find((i) => i.question === q.id)!)).toBe(true);
-    COMMANDS.answerQuestion(st, imp, id, q.id, { en: "We'll have the goods inspected on arrival", ar: "سنعرض البضاعة للفحص عند الوصول" });
+    COMMANDS.answerQuestion(st, imp, id, q.id, { en: "We'll have the goods inspected on arrival" });
     expect(file(id).customs.questions.at(-1)!.state).toBe("answered");
     expect(file(id).checklist.some((i) => i.question === q.id)).toBe(false);
   });
 
   it("a question in words is still answered in words", () => {
     const id = sentIn();
-    COMMANDS.askQuestion(st, rsn(), id, { en: "Which cold store will hold the goods?", ar: "أي مخزن مبرد سيحفظ البضاعة؟" });
+    COMMANDS.askQuestion(st, rsn(), id, { en: "Which cold store will hold the goods?" });
     const q = file(id).customs.questions.at(-1)!;
     expect(file(id).checklist.some((i) => i.question === q.id)).toBe(false);
-    COMMANDS.replyQuestion(st, broker, id, q.id, { en: "Our licensed cold store in Shushary", ar: "Our licensed cold store in Shushary", ru: "Наш холодильный склад в Шушарах" });
+    COMMANDS.replyQuestion(st, broker, id, q.id, { en: "Our licensed cold store in Shushary", ru: "Наш холодильный склад в Шушарах" });
     expect(file(id).customs.questions.at(-1)!.state).toBe("answered");
   });
 });
 
 describe("what the law asks a document to state", () => {
   const CARS = { ...BEEF, country: "DE", codes: ["8703231981"] };
-  const car = { desc: { en: "Passenger car", ar: "Passenger car", ru: "Легковой автомобиль" }, hs: "8703231981", qty: 1, unit: "pcs", unitPrice: 1, value: 1, netKg: 1, grossKg: 1, packages: 1, origin: "DE" };
+  const car = { desc: { en: "Passenger car", ru: "Легковой автомобиль" }, hs: "8703231981", qty: 1, unit: "pcs", unitPrice: 1, value: 1, netKg: 1, grossKg: 1, packages: 1, origin: "DE" };
 
   it("a vehicle on the invoice: its year of manufacture, which decides its line and duty and its type approval", () => {
     const id = take(COMMANDS.createShipment(st, imp, { ...CARS, share: true, broker: "tpartner" }) as string);

@@ -91,7 +91,7 @@ describe("API keys", () => {
 
   it("a key that may act does, with no CSRF header, and the history says which key", async () => {
     const k = await makeKey("Sync", "act");
-    const sent = await withKey(k.key, "POST", "/api/commands/sendMessage", { args: ["dalprodukt", { en: "From our system, by API key", ar: "من نظامنا عبر مفتاح API" }, "SF-26-0398"], key: "key-act-msg-1" });
+    const sent = await withKey(k.key, "POST", "/api/commands/sendMessage", { args: ["dalprodukt", { en: "From our system, by API key" }, "SF-26-0398"], key: "key-act-msg-1" });
     expect(sent.statusCode, sent.body).toBe(200);
     const by = (await pool.query<{ by: { key?: string; person: string } }>("select body->'by' as by from ledger_events where body->>'cmd' = 'sendMessage' order by seq desc limit 1")).rows[0]?.by;
     expect(by).toMatchObject({ person: "p-orlov", key: k.id });
@@ -101,11 +101,10 @@ describe("API keys", () => {
     const k = await makeKey("Office system", "act");
     const done = await withKey(k.key, "POST", "/api/commands/confirmCodes", { args: ["SF-26-0412"], key: "key-act-codes-1" });
     expect(done.statusCode, done.body).toBe(200);
-    const s = (await pool.query<{ data: { events: { actor: { en: string; ar: string }; action: { en: string } }[] } }>("select data from shipments where id = 'SF-26-0412'")).rows[0].data;
+    const s = (await pool.query<{ data: { events: { actor: { en: string; }; action: { en: string } }[] } }>("select data from shipments where id = 'SF-26-0412'")).rows[0].data;
     const e = s.events.at(-1)!;
     expect(e.action.en).toBe("HS codes confirmed against the EAEU tariff");
     expect(e.actor.en).toMatch(/\(API key “Office system”\)$/);
-    expect(e.actor.ar).toMatch(/\(مفتاح API «Office system»\)$/);
   });
 
   it("never signs: a binding act is signed by its person in Sila", async () => {

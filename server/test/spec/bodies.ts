@@ -7,9 +7,9 @@
 
 export type Ref = { law: string; art?: string[] };
 const r = (law: string, ...art: string[]): Ref => ({ law, ...(art.length ? { art } : {}) });
-export type Words = { en: string; ar: string; ru?: string };
+export type Words = { en: string; ru?: string };
 /** a body's own terms as the platform gives them: in English (its source) and Russian */
-const wr = (en: string, ru: string): Words => ({ en, ar: en, ru });
+const wr = (en: string, ru: string): Words => ({ en, ru });
 
 /** A tariff line the card speaks for: an existing 10-digit line of ТН ВЭД ЕАЭС, and what it is. */
 export type Sample = { code: string; goods: string };

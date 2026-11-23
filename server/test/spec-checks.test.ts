@@ -9,7 +9,7 @@ import { CHECKS } from "./spec/checks";
 // the engine runs. `required` is the missing-document rule (procedure.ts), not a check of its own.
 
 const ENGINE = readFileSync(new URL("../../web/src/lib/sila/engine.ts", import.meta.url), "utf8");
-const failed = (key: string, docs: string[] = ["DOC-1"]): Check => ({ key, label: { en: key, ar: key }, state: "fail", detail: { en: "", ar: "" }, docs });
+const failed = (key: string, docs: string[] = ["DOC-1"]): Check => ({ key, label: { en: key }, state: "fail", detail: { en: "" }, docs });
 
 describe("each check holds or flags as its card says", () => {
   for (const c of CHECKS.filter((x) => x.key !== "required")) {

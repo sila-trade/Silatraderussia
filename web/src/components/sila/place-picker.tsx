@@ -44,7 +44,7 @@ export function PlacePicker({ id, country, mode, value, onChange, label, seed, o
   const found: Place[] = list && searching ? searchPlaces(list, q, mode, 20) : [];
   const groups = list && !searching && focused ? placeGroups(list, mode) : [];
   const many = groups.reduce((n, g) => n + g.places.length, 0) > 60;
-  const where = L(COUNTRY[country] ?? { en: country, ar: country });
+  const where = L(COUNTRY[country] ?? { en: country });
   const inWhere = say(placesInWords(where));
   // a place to pick: its name and code, the other names it goes by, its region where the list isn't grouped by it
   const row = (p: Place, region: boolean) => (
@@ -126,7 +126,7 @@ export function PortPicker({ id, label, mode, from, also, code, name, onChange, 
       <PlacePicker id={id} country={country} mode={mode} label={label} seed={code ? undefined : name} value={code ? { code, name: name || code } : null} onChange={onChange} onType={onType} />
       {!code && (
         <Select aria-label={say(countryOfWords(label))} value={country} onChange={(e) => setCountry(e.target.value)} className={cx(field, "mt-1.5")}>
-          {countriesBy((n) => tx(n.en, n.ar, n.ru)).map(([c, n]) => <option key={c} value={c}>{tx(n.en, n.ar, n.ru)}</option>)}
+          {countriesBy((n) => tx(n.en, n.ru)).map(([c, n]) => <option key={c} value={c}>{tx(n.en, n.ru)}</option>)}
         </Select>
       )}
     </div>

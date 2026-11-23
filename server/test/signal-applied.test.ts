@@ -12,7 +12,7 @@ describe("an approval not in yet close to arrival", () => {
     const st = scenarioState("demo");
     const s = st.shipments[0];
     // the agriculture permit, still to come
-    const item: ChecklistItem = { ...s.checklist[0], key: "rsn-t", type: "IMPPERMIT", label: { en: "Agriculture permit (Rosselkhoznadzor)", ar: "تصريح الهيئة العامة للزراعة" }, state: "to_submit", doc: undefined };
+    const item: ChecklistItem = { ...s.checklist[0], key: "rsn-t", type: "IMPPERMIT", label: { en: "Agriculture permit (Rosselkhoznadzor)" }, state: "to_submit", doc: undefined };
     s.checklist.push(item);
     expect(isApproval(item.type) && gateOf(item) === "declaration" && isOpen(item)).toBe(true);
     s.eta = new Date(clock() + 3 * 86_400_000).toISOString().slice(0, 10);

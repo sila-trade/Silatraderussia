@@ -96,7 +96,6 @@ describe("clock times on the viewer's own clock (the owner, 3 November)", () => 
       setViewZone("America/New_York");
       expect(fmtDate(at, "en", true)).toBe("2 Nov 2026, 15:50 (New York)");
       expect(fmtTime(at, "en")).toBe("15:50 (New York)");
-      expect(fmtTime(at, "ar")).toMatch(/\(توقيت نيويورك\)$/);
       // a day (a deadline, a document's date) is Russia's wherever the viewer reads it
       expect(fmtDate("2026-11-02T21:30:00.000Z", "en")).toBe("3 Nov 2026");
       // a zone the browser doesn't know: Russia's

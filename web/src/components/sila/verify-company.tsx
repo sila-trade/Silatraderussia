@@ -35,7 +35,6 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
   const tx = useTx(), say = useSay();
   const now = useNow();
   // a link's party is a company, addressed as one; in its workspace, the person
-  const ta = (en: string, plural: string, one: string, ru?: string) => tx(en, onLink ? plural : one, ru);
   const o = me.org;
   const k = o.kyb;
   const [open, setOpen] = useState(false);
@@ -59,7 +58,7 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
   const needsFile = !file && !given?.extract;
   // the account is optional (the owner, 10 November)
   const ready = !needsFile && f.registryNo.trim() && f.authority.trim() && f.signatory.trim();
-  const country = L(COUNTRY[o.country] ?? { en: o.country, ar: o.country });
+  const country = L(COUNTRY[o.country] ?? { en: o.country });
   const start = () => {
     setF({ registryNo: given?.registryNo ?? "", authority: given?.authority ?? "", issued: given?.issued?.slice(0, 10) ?? "", signatory: given?.signatory ?? "", title: given?.title ?? "", iban: given?.iban ?? "", bank: given?.bank ?? "" });
     setFile(null); setLetter(null); setReading(null); setFill("idle"); setOpen(true);
@@ -94,18 +93,18 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
         {given && (!refused || again) && <div className="py-1.5"><KybChecks o={o} /></div>}
         {footer && <div className="border-t border-line px-5 py-4">{footer}</div>}
       </Card>}
-      <Modal open={open && !sign} onClose={() => setOpen(false)} wide title={ta("Verify your company", "وثّقوا شركتكم", "وثّق شركتكم", "Пройдите проверку компании")}
-        footer={<><button onClick={() => setOpen(false)} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={!ready} onClick={() => setSign(true)} className={btn.primary}>{ta("Review and sign", "راجعوا ووقّعوا", "راجعوا ووقّعوا", "Проверить и подписать")}</button></>}>
+      <Modal open={open && !sign} onClose={() => setOpen(false)} wide title={say(VERIFY_UI.verifyYourCompany)}
+        footer={<><button onClick={() => setOpen(false)} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={!ready} onClick={() => setSign(true)} className={btn.primary}>{say(VERIFY_UI.reviewAndSign)}</button></>}>
         <div className="space-y-5 text-[13px]">
           <fieldset>
             <legend className="mb-2 font-medium">{say(VERIFY_UI.yourRegistryExtract)}</legend>
             <p className="mb-2 text-[12px] text-muted">{say(extractFromWords(country))}</p>
             {file || given?.extract ? (
-              <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 px-4 py-2.5"><span className="font-medium">{file?.name ?? ta("The extract you gave", "المستخرج الذي قدّمتموه", "المستخرج الذي قدّمته", "Предоставленная выписка")}</span><button onClick={() => input.current?.click()} className="text-[12.5px] font-medium text-accent-text">{say(VERIFY_UI.anotherFile)}</button></div>
+              <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 px-4 py-2.5"><span className="font-medium">{file?.name ?? say(VERIFY_UI.theExtractYouGave)}</span><button onClick={() => input.current?.click()} className="text-[12.5px] font-medium text-accent-text">{say(VERIFY_UI.anotherFile)}</button></div>
             ) : (
               <div className="mb-3 flex flex-wrap gap-2">
-                <button onClick={() => input.current?.click()} className={btn.secondary}><FileUp className="size-4" />{ta("Choose the file", "اختاروا الملف", "اختاروا الملف", "Выбрать файл")}</button>
-                {!LIVE && <button onClick={() => { setFile({ name: "Registry extract.pdf" }); set({ registryNo: f.registryNo || "1010" + o.id.length + "48821", authority: f.authority || say(registryOfWords(country)), issued: homeDay(Date.now()) }); }} className={btn.secondary}><Sparkles className="size-4" />{ta("Use an example document", "استخدموا مستنداً مثالاً", "استخدموا مستنداً مثالاً", "Использовать пример документа")}</button>}
+                <button onClick={() => input.current?.click()} className={btn.secondary}><FileUp className="size-4" />{say(VERIFY_UI.chooseTheFile)}</button>
+                {!LIVE && <button onClick={() => { setFile({ name: "Registry extract.pdf" }); set({ registryNo: f.registryNo || "1010" + o.id.length + "48821", authority: f.authority || say(registryOfWords(country)), issued: homeDay(Date.now()) }); }} className={btn.secondary}><Sparkles className="size-4" />{say(VERIFY_UI.useAnExampleDocument)}</button>}
               </div>
             )}
             {trouble && <p role="alert" className="mb-2 text-[12.5px] text-bad">{trouble}</p>}
@@ -126,7 +125,7 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
               <div><label htmlFor="vc-issued" className={label}>{say(VERIFY_UI.issuedOn)}</label><input id="vc-issued" type="date" value={f.issued} onChange={(e) => set({ issued: e.target.value })} className={field} /></div>
             </div>
             {/* older than six months, as Sila's review counts it (183 days): said here, where a recent one can still be given */}
-            {f.issued && now - Date.parse(f.issued) > 183 * 86_400_000 && <p role="status" className="mt-2 text-[12.5px] text-warn">{ta("This extract was issued more than six months ago: give a recent one.", "صدر هذا المستخرج قبل أكثر من ستة أشهر: قدّموا مستخرجاً حديثاً.", "صدر هذا المستخرج قبل أكثر من ستة أشهر: قدّم مستخرجاً حديثاً.", "Выписка выдана более шести месяцев назад: предоставьте свежую.")}</p>}
+            {f.issued && now - Date.parse(f.issued) > 183 * 86_400_000 && <p role="status" className="mt-2 text-[12.5px] text-warn">{say(VERIFY_UI.extractOverSixMonths)}</p>}
           </fieldset>
           <fieldset>
             <legend className="mb-2 font-medium">{say(VERIFY_UI.whoSignsForTheCompany)}</legend>
@@ -136,15 +135,15 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
             </div>
           </fieldset>
           <fieldset>
-            <legend className="mb-2 font-medium">{ta("The account your invoices are paid to (optional)", "الحساب الذي تُدفع إليه فواتيركم (اختياري)", "الحساب الذي تُدفع إليه فواتيركم (اختياري)", "Счет для оплаты ваших инвойсов (необязательно)")}</legend>
+            <legend className="mb-2 font-medium">{say(VERIFY_UI.accountInvoicesPaidTo)}</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               <div><label htmlFor="vc-iban" className={label}>{say(VERIFY_UI.ibanOrAccountNumber)}</label><input id="vc-iban" value={f.iban} onChange={(e) => set({ iban: e.target.value })} className={cx(field, "ltr")} /></div>
               <div><label htmlFor="vc-bank" className={label}>{say(VERIFY_UI.bankAndSwiftCode)}</label><input id="vc-bank" value={f.bank} onChange={(e) => set({ bank: e.target.value })} className={field} /></div>
             </div>
             <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 px-4 py-2.5">
-              <span><span className="font-medium">{letter?.name ?? (given?.letter ? ta("The bank's letter you gave", "خطاب البنك الذي قدّمتموه", "خطاب البنك الذي قدّمته", "Предоставленное письмо банка") : say(VERIFY_UI.letterFromYourBank))}</span>
+              <span><span className="font-medium">{letter?.name ?? (given?.letter ? say(VERIFY_UI.theBanksLetterYouGave) : say(VERIFY_UI.letterFromYourBank))}</span>
                 {!letter && !given?.letter && <span className="block text-[12px] text-muted">{say(VERIFY_UI.confirmingTheAccountIsIn)}</span>}</span>
-              <button onClick={() => letterInput.current?.click()} className="shrink-0 text-[12.5px] font-medium text-accent-text">{letter || given?.letter ? say(VERIFY_UI.anotherFile) : ta("Choose the file", "اختاروا الملف", "اختاروا الملف", "Выбрать файл")}</button>
+              <button onClick={() => letterInput.current?.click()} className="shrink-0 text-[12.5px] font-medium text-accent-text">{letter || given?.letter ? say(VERIFY_UI.anotherFile) : say(VERIFY_UI.chooseTheFile)}</button>
             </div>
             <input ref={letterInput} type="file" multiple className="hidden" accept=".pdf,image/*" onChange={async (e) => {
               const xs = Array.from(e.target.files ?? []);
@@ -157,7 +156,7 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
           </fieldset>
         </div>
       </Modal>
-      <SignDrawer open={sign} onClose={() => setSign(false)} act={{ name: "giveKyb" }} title={ta("Verify your company", "وثّقوا شركتكم", "وثّق شركتكم", "Пройдите проверку компании")}
+      <SignDrawer open={sign} onClose={() => setSign(false)} act={{ name: "giveKyb" }} title={say(VERIFY_UI.verifyYourCompany)}
         fields={[
           { label: say(UI.company), value: L(o.name) },
           { label: say(VERIFY_UI.registry), value: `${f.authority} · ${f.registryNo}` },

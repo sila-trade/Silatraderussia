@@ -143,7 +143,7 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
   const signedIn = await admin.login("admin", STAFF_PW);
   if (!signedIn.ok) throw new Error(`the reviewer can't sign in: ${signedIn.error}`);
   // the shipping agent at Saint Petersburg the suppliers name on their bills
-  const agent = (await cmd(admin, "addOrg", [{ kind: "carrier", name: { en: "Stress Marine Agencies", ar: "وكالة الإجهاد البحرية" }, email: `agency@sma${RUN}.example`, country: "RU", city: "Saint Petersburg", modes: ["sea"] }])).result as string | undefined;
+  const agent = (await cmd(admin, "addOrg", [{ kind: "carrier", name: { en: "Stress Marine Agencies" }, email: `agency@sma${RUN}.example`, country: "RU", city: "Saint Petersburg", modes: ["sea"] }])).result as string | undefined;
 
   // ---------------------------------------------------------------- 1. every company registers in the same moment
   await phase("register", companies, async (c) => {
@@ -230,7 +230,7 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
     await s.me();
     await cmd(s, "answerOrder", [file, true]);
     const fileNow = async () => (await stateOf(s)).shipments.find((x) => x.id === file)!;
-    const lines = (await fileNow()).lines.map((l) => ({ desc: l.desc ?? { en: "Office desks", ar: "مكاتب" }, hs: l.hs, qty: 100, unit: "pcs", unitPrice: 10, value: 1000, netKg: 900, grossKg: 1000, packages: 10, origin: "CN" }));
+    const lines = (await fileNow()).lines.map((l) => ({ desc: l.desc ?? { en: "Office desks" }, hs: l.hs, qty: 100, unit: "pcs", unitPrice: 10, value: 1000, netKg: 900, grossKg: 1000, packages: 10, origin: "CN" }));
     const send = async (type: string, entered: Record<string, unknown>, extra?: unknown) => {
       const it = (await fileNow()).checklist.find((i) => i.type === type);
       if (!it) return fail(`${file}: no ${type} asked`);

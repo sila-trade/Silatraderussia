@@ -2,7 +2,7 @@
 // (GET /api/chain/file/:id): each delivery it sent or received, and each move of the file's eBLs' titles.
 
 /** a company's name in both languages */
-type Bi = { en: string; ar: string; ru?: string };
+type Bi = { en: string; ru?: string };
 
 export type ChainRecord =
   | { kind: "delivery"; from: string; docs: { doc: string; type: string }[]; to: string[]; state: "done" | "waiting"; tx: string | null; block: number | null; at: string }

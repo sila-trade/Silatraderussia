@@ -1,5 +1,5 @@
 import { msg, renderBi } from "./msg";
-import { arFem, type Bi, ruOf } from "../i18n";
+import { type Bi, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 import { advanceWords, financingWords } from "./acts-words";
 import { askedByWords, askedOnWords } from "./bank-words";
@@ -19,14 +19,14 @@ import { advanceReceivedOf, advanceSentOf, financingAnswer, financingGranted, fi
 // words, said where the card says them. The screens lay them out with their forms and decide nothing; the walks read
 // the same with the page (own-page.ts).
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** Paid in advance, the importer's "I have paid" (advance-payment.tsx): only where the file's next step isn't already
  * the payment (`inStep`), and until it has said so. */
 export function advanceCard(st: State, s: Shipment, a: Actor, inStep: boolean) {
   if (s.payment !== "advance" || a.org !== s.importer || advanceReceivedOf(s) || advanceSentOf(s) || !canMarkPaid(st, s, a) || inStep) return undefined;
   const w = advanceWords(st, s);
-  return { title: b("Your payment", "دفعتكم", "Ваш платеж"), line: w.paid, ask: w.askPaid };
+  return { title: b("Your payment", "Ваш платеж"), line: w.paid, ask: w.askPaid };
 }
 export type AdvanceCard = NonNullable<ReturnType<typeof advanceCard>>;
 
@@ -35,8 +35,8 @@ export function declarationCard(st: State, s: Shipment) {
   const d = declarationOf(s), w = declarationCardWords(s), name = (p?: string) => (p ? st.people[p]?.name : undefined);
   return {
     data: { prepared: name(d.preparedBy), approved: name(d.approvedBy) },
-    title: b("Declaration", "البيان الجمركي", "Декларация"),
-    label: w.label, by: b("Filed by the licensed broker in the customs system", "يقدّمه المخلّص المرخّص في النظام الجمركي", "Подано таможенным представителем в таможенной системе"), note: w.note,
+    title: b("Declaration", "Декларация"),
+    label: w.label, by: b("Filed by the licensed broker in the customs system", "Подано таможенным представителем в таможенной системе"), note: w.note,
   };
 }
 export type DeclarationCardModel = ReturnType<typeof declarationCard>;
@@ -48,8 +48,8 @@ export function endingCard(st: State, s: Shipment, now: number) {
   const cur = stepNow(steps), free = steps.find((x) => x.id === "free")?.state === "done", held = steps.filter((x) => x.state === "held");
   return {
     data: { steps, cur: cur?.id },
-    title: b("To the goods free to sell", "حتى تصبح البضاعة حرة للبيع", "До разрешения продавать товары"),
-    status: free ? b("Free to sell", "حرة للبيع", "Можно продавать") : cur ? nowWords(cur.name) : held.length ? heldByWords(held.map((x) => x.name)) : b("After the filing", "بعد التقديم", "После подачи"),
+    title: b("To the goods free to sell", "До разрешения продавать товары"),
+    status: free ? b("Free to sell", "Можно продавать") : cur ? nowWords(cur.name) : held.length ? heldByWords(held.map((x) => x.name)) : b("After the filing", "После подачи"),
     // (each step as it reads: its name done once done, what it waits on, and what a body decided so far)
     steps: steps.map((x) => ({ data: { id: x.id }, name: x.state === "done" ? x.done : x.name, hint: x.hint, held: x.state === "held" ? x.rec?.what : undefined })),
   };
@@ -66,8 +66,8 @@ export function otherDocsCard(st: State, s: Shipment, org: string, ws?: string) 
   const newer = (id: string) => newerIn(s.docs.map((x) => st.docs[x]), id);
   return {
     data: { canAdd },
-    title: b("Other documents", "مستندات أخرى", "Другие документы"), sub: b("Added beyond the checklist, and earlier versions.", "ما أُضيف خارج القائمة، والإصدارات السابقة.", "Добавленные сверх перечня и прежние версии."),
-    empty: docs.length ? undefined : b("None yet. Add any other document the parties need, such as a contract or an inspection report.", "لا شيء بعد. أضيفوا أي مستند آخر تحتاجه الأطراف، مثل عقد أو تقرير فحص.", "Пока нет. Добавьте любой другой документ, нужный сторонам, например договор или отчет об инспекции."),
+    title: b("Other documents", "Другие документы"), sub: b("Added beyond the checklist, and earlier versions.", "Добавленные сверх перечня и прежние версии."),
+    empty: docs.length ? undefined : b("None yet. Add any other document the parties need, such as a contract or an inspection report.", "Пока нет. Добавьте любой другой документ, нужный сторонам, например договор или отчет об инспекции."),
     rows: docs.map((d) => { const n = newer(d.id); return { data: { doc: d.id, versioned: d.version > 1 || !!n }, name: docOn(s, d.type), after: n ? versionNote(n) : undefined }; }),
   };
 }
@@ -81,11 +81,11 @@ export function creditRequestCard(st: State, s: Shipment, org: string) {
   return {
     terms,
     asked: asked.length ? {
-      title: askedByWords(s.bank ? st.orgs[s.bank]?.short ?? b("your bank", "بنككم", "ваш банк") : b("your bank", "بنككم", "ваш банк")),
+      title: askedByWords(s.bank ? st.orgs[s.bank]?.short ?? b("your bank", "ваш банк") : b("your bank", "ваш банк")),
       rows: asked.map((i) => {
         const d = rowDoc(st, i);
         return { data: { key: i.key, open: isOpen(i) }, name: docOn(s, i.type),
-          line: isOpen(i) || !d ? (rowAskedAt(i) ? askedOnWords(rowAskedAt(i)!) : b("Asked", "مطلوب", "Запрошено")) : renderBi(msg("link.askedItemLine.5", { fem: { key: arFem(i.label.ar) ? "yes" : "no" }, at: { date: d.at }, number: { code: d.number ? `${d.number}` : "" } })) };
+          line: isOpen(i) || !d ? (rowAskedAt(i) ? askedOnWords(rowAskedAt(i)!) : b("Asked", "Запрошено")) : renderBi(msg("link.askedItemLine.5", { at: { date: d.at }, number: { code: d.number ? `${d.number}` : "" } })) };
       }),
     } : undefined,
   };
@@ -111,13 +111,13 @@ export function questionsCard(st: State, s: Shipment, org: string, ws?: string) 
   const qs = customsQuestions(s).filter((q) => (ws === "customs" ? !q.org : ws === "agency" ? q.org === org : true)).reverse();
   const open = qs.filter((q) => questionOpen(q)).length;
   return {
-    title: ws === "customs" ? b("Customs questions", "أسئلة الجمارك", "Вопросы таможни") : ws === "agency" ? b("Questions", "الأسئلة", "Вопросы") : b("Government questions", "أسئلة الجهات الحكومية", "Вопросы государственных органов"),
+    title: ws === "customs" ? b("Customs questions", "Вопросы таможни") : ws === "agency" ? b("Questions", "Вопросы") : b("Government questions", "Вопросы государственных органов"),
     count: qs.length ? openOfWords(open, qs.length) : undefined,
     rows: qs.map((q) => ({
       data: { id: q.id },
-      asker: gov ? undefined : q.org ? st.orgs[q.org]?.short : b("Customs", "الجمارك", "Таможня"),
+      asker: gov ? undefined : q.org ? st.orgs[q.org]?.short : b("Customs", "Таможня"),
       about: q.type ? aboutDocWords(docOn(s, q.type)) : undefined,
-      state: questionOpen(q) ? b("Open", "مفتوح", "Открыт") : b("Answered", "تمت الإجابة", "Отвечено"),
+      state: questionOpen(q) ? b("Open", "Открыт") : b("Answered", "Отвечено"),
     })),
   };
 }
@@ -130,8 +130,8 @@ export function invoicesCard(st: State, s: Shipment) {
   return {
     rows: invs.map((inv) => {
       const by = st.people[inv.person]?.name, org = st.orgs[inv.submittedBy ?? s.exporter] ?? st.orgs[s.exporter];
-      return { data: { doc: inv.id, org: org?.id }, title: b("Exporter's invoice", "فاتورة المصدّر", "Инвойс экспортера"),
-        signed: b(`Signed by ${by?.en ?? ""} · ${org?.short.en ?? ""} · ${fmtDate(inv.at, "en")}`, `وقّعها ${by?.ar ?? ""} · ${org?.short.ar ?? ""} · ${fmtDate(inv.at, "ar")}`, `Подписал(а): ${by ? ruOf(by) : ""} · ${org ? ruOf(org.short) : ""} · ${fmtDate(inv.at, "ru")}`) };
+      return { data: { doc: inv.id, org: org?.id }, title: b("Exporter's invoice", "Инвойс экспортера"),
+        signed: b(`Signed by ${by?.en ?? ""} · ${org?.short.en ?? ""} · ${fmtDate(inv.at, "en")}`, `Подписал(а): ${by ? ruOf(by) : ""} · ${org ? ruOf(org.short) : ""} · ${fmtDate(inv.at, "ru")}`) };
     }),
   };
 }

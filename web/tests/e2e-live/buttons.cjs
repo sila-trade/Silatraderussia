@@ -19,7 +19,7 @@ const people = [
 // (what leaves the page or the session, or only switches the view, isn't what this checks)
 // a button already pressed on that kind of page (the same label on another file's page) isn't pressed again, and
 // a party's files are the first eight (each state of a file a run leaves is among them): about ten minutes in all
-const SKIP = /^(Sign out|English|العربية|Русский|Menu|Open menu|Close menu|Back|Next|Previous)$/i;
+const SKIP = /^(Sign out|English|Русский|Menu|Open menu|Close menu|Back|Next|Previous)$/i;
 const GAPS = /undefined|NaN|\[object |\$\{|null\b/;
 
 (async () => {

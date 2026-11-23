@@ -58,7 +58,7 @@ export function AgencyRow({ s, st, inTodo }: { s: Shipment; st: State; inTodo?: 
         <span className="shrink-0 text-[12.5px] font-medium">{fmtDate(s.eta, lang)}</span>
       </div>
       <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[12px] text-muted">
-        <span className="min-w-0 truncate"><Flag cc={exp?.country ?? s.origin.country} /> {L(exp?.short ?? { en: "", ar: "" })} → {L(POSTS[s.post].name)}</span>
+        <span className="min-w-0 truncate"><Flag cc={exp?.country ?? s.origin.country} /> {L(exp?.short ?? { en: "" })} → {L(POSTS[s.post].name)}</span>
         <span className="ltr shrink-0 font-mono text-faint">{s.id}</span>
       </div>
       {marks.length > 0 && <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px]">{marks}</div>}
@@ -526,7 +526,7 @@ export function AgencyViews({ s, me }: { s: Shipment; me: Me }) {
     <Card>
       <CardHeader title={say(AG_SCREEN_UI.accessLog)} count={views.length} action={<FileText className="size-4 text-faint" />} />
       <ul className="divide-y divide-line text-[12.5px]">
-        {[...views].reverse().slice(0, 12).map((v, i) => <li key={i} className="flex justify-between gap-3 px-5 py-2.5"><span>{L(me.st.people[v.by]?.name ?? { en: "", ar: "" })}</span><span className="text-faint">{fmtDate(v.at, lang, true)}</span></li>)}
+        {[...views].reverse().slice(0, 12).map((v, i) => <li key={i} className="flex justify-between gap-3 px-5 py-2.5"><span>{L(me.st.people[v.by]?.name ?? { en: "" })}</span><span className="text-faint">{fmtDate(v.at, lang, true)}</span></li>)}
       </ul>
     </Card>
   );

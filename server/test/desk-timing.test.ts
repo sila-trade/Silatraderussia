@@ -54,8 +54,8 @@ describe("customs gets the file with the commercial set", () => {
   it("before the goods ship it ranks on risk alone: a document's own errors are the trade's, until the goods ship with them", () => {
     const id = open();
     put(id, "INV"); put(id, "PL");
-    const math = { key: "math", label: { en: "", ar: "" }, state: "fail" as const, detail: { en: "Lines total 90 but the invoice says 100", ar: "" }, docs: [] };
-    file(id).checks = [math, { ...math, key: "duplicate", detail: { en: "The same invoice is on another file", ar: "" } }];
+    const math = { key: "math", label: { en: "" }, state: "fail" as const, detail: { en: "Lines total 90 but the invoice says 100" }, docs: [] };
+    file(id).checks = [math, { ...math, key: "duplicate", detail: { en: "The same invoice is on another file" } }];
     expect(signalsOf(st, file(id)).map((x) => x.key)).toEqual(expect.arrayContaining(["check-duplicate"]));
     expect(signalsOf(st, file(id)).map((x) => x.key)).not.toContain("check-math");
     put(id, "BL");

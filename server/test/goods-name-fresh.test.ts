@@ -12,7 +12,7 @@ describe("a file's goods name, derived again", () => {
     const st = scenarioState("demo");
     const s = st.shipments.find((x) => tariffLines(x.lines) && !x.opened)!;
     const now = goodsName(tariffLines(s.lines)!);
-    s.goods = { en: now.en, ar: "تمر وتين وأناناس… لا تحتوي على الكاكاو" };
+    s.goods = { en: now.en };
     nameGoods(st, s);
     expect(s.goods).toEqual(now);
   });

@@ -63,7 +63,8 @@ export function readText(lines: string[], o: Pick<Org, "name" | "kyb">): Extract
   // each word as printed, and an Arabic one without its article too (a name's words are taken without it)
   const tokens = (x: string) => fold(x).split(" ").flatMap((w) => (/^ال\p{L}{2,}/u.test(w) ? [w, w.slice(2)] : [w]));
   const all = new Set(tokens(text));
-  // every word of the name (without its legal form) on the extract, in English or in Arabic
+  // every word of the name (without its legal form) on the extract, in English or in Russian (an extract from the
+  // Unified State Register of Legal Entities prints the Russian name)
   const named = (n: string) => { const ws = words(n); return ws.length > 0 && ws.every((w) => all.has(w)); };
   const no = plainNo(g?.registryNo ?? "");
   // the signatory's name on one line, or across a line and the next (a cell that wraps); a title alone ("Authorised
@@ -71,5 +72,5 @@ export function readText(lines: string[], o: Pick<Org, "name" | "kyb">): Extract
   const sig = words(g?.signatory ?? "").filter((w) => !ROLE.has(w));
   const folded = lines.map((l) => new Set(tokens(latin(l))));
   const signs = sig.length > 0 && folded.some((l, i) => sig.every((w) => l.has(w) || !!folded[i + 1]?.has(w)));
-  return { read: true, number: no.length >= 4 && plainNo(text).includes(no), name: named(o.name.en) || (!!o.name.ar && /\p{Script=Arabic}/u.test(o.name.ar) && named(o.name.ar)), signatory: signs };
+  return { read: true, number: no.length >= 4 && plainNo(text).includes(no), name: named(o.name.en) || (!!o.name.ru && o.name.ru !== o.name.en && named(o.name.ru)), signatory: signs };
 }

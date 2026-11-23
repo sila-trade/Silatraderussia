@@ -8,7 +8,7 @@ The code it describes: `web/src/lib/sila/`. `store.ts` holds every action, `poli
 
 | Area | Where it stands |
 |---|---|
-| **Functions** | Stage 1 (documents) is complete, with the parts of stages 2 and 3 listed in §4: customs desk, agency desk, eBL, bank link. Every action works end to end in the browser, in English and Arabic, on phone and desktop. |
+| **Functions** | Stage 1 (documents) is complete, with the parts of stages 2 and 3 listed in §4: customs desk, agency desk, eBL, bank link. Every action works end to end in the browser, in Russian and English, on phone and desktop. |
 | **Rules** | Fixed and deterministic, about 2,700 lines of TypeScript: 28 checklist rules, 9 file checks, 9 agency checks, customs signals, valuation, origin, export declaration, monitoring. No AI decides anything (21). |
 | **Permissions** | One table (`policy.ts`, §4), now checked inside every action, not only by the screens. |
 | **Data** | Shaped for a database (ids, references, versions, histories), but held in one browser, with some parts simulated (§7). |
@@ -226,8 +226,8 @@ No warnings in advance. What the law requires a document to state is a required 
 | Fingerprints and the file history's hash chain from a short non-cryptographic hash | SHA-256 of each file's bytes; SHA-256 chain on the server; optional anchoring |
 | Ids from time and random digits | Server-issued ids |
 | E-mails listed on the file, never sent | Sent, with signed, expiring request links |
-| Events, notices and audit stored as finished English and Arabic sentences | An event type with its values, rendered in the reader's language |
-| Text typed by a user stored twice (as English and Arabic) | The text and its language |
+| Events, notices and audit stored as finished English and Russian sentences | An event type with its values, rendered in the reader's language |
+| Text typed by a user stored twice (as English and Russian) | The text and its language |
 | The tariff downloaded by each browser | Loaded on the server, versioned, with its source date |
 | The browser's clock | The server's clock, Moscow time |
 | "Start over" and restoring one file | Not in production |

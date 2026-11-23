@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, ChevronRight, Menu, Plane, Send, Truck, Undo2, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import { homeFor, useSession } from "@/lib/auth";
 import { CONTACT_EMAIL, SITE_NAV, type NavMenu } from "@/lib/site";
 import type { Tri } from "@/lib/i18n";
@@ -11,10 +11,10 @@ import { Logo } from "../logo";
 import { btn, btnLg, cx } from "../ui";
 import { SHOWING } from "@/lib/mode";
 
-/** The public site's inline copy in its language: English, Arabic, or Russian where the line gives it. */
+/** The public site's inline copy in its language: Russian where the line gives it, else English. */
 export function useTx() {
   const { site } = useT();
-  return useCallback((en: string, ar: string, ru?: string) => (site === "ar" ? ar : site === "ru" ? ru ?? en : en), [site]);
+  return useCallback((en: string, ru?: string) => (site === "ru" ? ru ?? en : en), [site]);
 }
 
 /** A line of the site's own data (its menus, its questions) in the site's language: Russian where it gives it. */
@@ -82,13 +82,13 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 
   const solid = !overlay || scrolled || open || mobile;
   const cta = s
-    ? <Link href={homeFor(s)} className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}><span className="sm:hidden">{tx("Workspace", "مساحة العمل", "Кабинет")}</span><span className="max-sm:hidden">{tx("Open your workspace", "افتحوا مساحة عملكم", "Перейти в кабинет")}</span><ArrowRight className="size-4 rtl:-scale-x-100" /></Link>
-    : <Link href="/contact/" className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}>{tx("Talk to us", "تواصلوا معنا", "Связаться с нами")}</Link>;
+    ? <Link href={homeFor(s)} className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}><span className="sm:hidden">{tx("Workspace", "Кабинет")}</span><span className="max-sm:hidden">{tx("Open your workspace", "Перейти в кабинет")}</span><ArrowRight className="size-4" /></Link>
+    : <Link href="/contact/" className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}>{tx("Talk to us", "Связаться с нами")}</Link>;
   return (
     <header ref={ref} className={cx("site-header fixed inset-x-0 top-0 z-50 transition-[color,background-color,border-color,opacity,transform] duration-700 ease-out", solid ? "border-b border-line bg-white/90 backdrop-blur-xl" : "bg-transparent")}>
       <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-5 sm:px-8">
-        <Link href="/" aria-label={tx("Sila home", "الصفحة الرئيسية لصلة", "Главная страница Sila")} className="shrink-0"><Logo lang={lang} size="sm" /></Link>
-        <nav aria-label={tx("Main", "القائمة الرئيسية", "Основное меню")} className="hidden items-center gap-0.5 lg:flex">
+        <Link href="/" aria-label={tx("Sila home", "Главная страница Sila")} className="shrink-0"><Logo lang={lang} size="sm" /></Link>
+        <nav aria-label={tx("Main", "Основное меню")} className="hidden items-center gap-0.5 lg:flex">
           {SITE_NAV.map((m) => (
             <div key={m.key} className="relative" onMouseEnter={() => setOpen(m.key)} onMouseLeave={() => setOpen(null)}>
               <button type="button" onClick={() => setOpen(open === m.key ? null : m.key)} aria-expanded={open === m.key}
@@ -107,17 +107,17 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-1">
-          <Link href="/verify/" className="hidden rounded-lg px-3 py-2 text-small font-medium text-navy-800/75 hover:text-fg xl:inline-flex">{tx("Verify a document", "التحقق من مستند", "Проверить документ")}</Link>
-          {!s && <Link href="/login/" className="hidden rounded-lg px-3 py-2 text-small font-medium text-navy-800/75 hover:text-fg sm:inline-flex">{tx("Sign in", "تسجيل الدخول", "Войти")}</Link>}
+          <Link href="/verify/" className="hidden rounded-lg px-3 py-2 text-small font-medium text-navy-800/75 hover:text-fg xl:inline-flex">{tx("Verify a document", "Проверить документ")}</Link>
+          {!s && <Link href="/login/" className="hidden rounded-lg px-3 py-2 text-small font-medium text-navy-800/75 hover:text-fg sm:inline-flex">{tx("Sign in", "Войти")}</Link>}
           <span className="ms-1">{cta}</span>
-          <button type="button" onClick={() => setMobile(!mobile)} className="ms-1 grid size-11 place-items-center rounded-lg text-navy-800 lg:hidden" aria-label={tx("Menu", "القائمة", "Меню")} aria-expanded={mobile}>
+          <button type="button" onClick={() => setMobile(!mobile)} className="ms-1 grid size-11 place-items-center rounded-lg text-navy-800 lg:hidden" aria-label={tx("Menu", "Меню")} aria-expanded={mobile}>
             {mobile ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </div>
       {mobile && (
         <div className="flex h-[calc(100svh-4rem)] flex-col border-t border-line bg-white lg:hidden">
-          <nav aria-label={tx("Main", "القائمة الرئيسية", "Основное меню")} className="flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-2">
+          <nav aria-label={tx("Main", "Основное меню")} className="flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-2">
             {SITE_NAV.map((m) => {
               const expanded = section === m.key;
               return (
@@ -142,15 +142,15 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 </div>
               );
             })}
-            <Link href="/verify/" className="flex min-h-14 items-center text-[16px] font-semibold text-fg">{tx("Verify a document", "التحقق من مستند", "Проверить документ")}</Link>
+            <Link href="/verify/" className="flex min-h-14 items-center text-[16px] font-semibold text-fg">{tx("Verify a document", "Проверить документ")}</Link>
           </nav>
           <div className="grid grid-cols-2 gap-2 border-t border-line bg-white px-5 py-3">
             {s ? (
-              <Link href={homeFor(s)} className={cx(btnLg.primary, "col-span-2")}>{tx("Open your workspace", "افتحوا مساحة عملكم", "Перейти в кабинет")}</Link>
+              <Link href={homeFor(s)} className={cx(btnLg.primary, "col-span-2")}>{tx("Open your workspace", "Перейти в кабинет")}</Link>
             ) : (
               <>
-                <Link href="/contact/" className={btnLg.primary}>{tx("Talk to us", "تواصلوا معنا", "Связаться с нами")}</Link>
-                <Link href="/login/" className={btnLg.secondary}>{tx("Sign in", "تسجيل الدخول", "Войти")}</Link>
+                <Link href="/contact/" className={btnLg.primary}>{tx("Talk to us", "Связаться с нами")}</Link>
+                <Link href="/login/" className={btnLg.secondary}>{tx("Sign in", "Войти")}</Link>
               </>
             )}
           </div>
@@ -169,7 +169,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 gap-y-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))]">
         <div className="col-span-2 max-w-xs lg:col-span-1">
           <Logo lang={lang} size="sm" />
-          <p className="mt-4 text-small text-muted">{tx("Trade and customs on one platform.", "التجارة والجمارك على منصة واحدة.", "Торговля и таможня на одной платформе.")}</p>
+          <p className="mt-4 text-small text-muted">{tx("Trade and customs on one platform.", "Торговля и таможня на одной платформе.")}</p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="ltr mt-4 inline-block text-small font-medium text-accent-text hover:text-navy-800">{CONTACT_EMAIL}</a>
         </div>
         {SITE_NAV.map((m) => (
@@ -184,11 +184,11 @@ export function SiteFooter() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-5 text-caption text-faint sm:px-8">
           <span className="flex flex-wrap gap-x-5 gap-y-1">
-            <span>© 2026 Sila · صلة</span>
-            <Link href="/privacy/" className="hover:text-fg">{tx("Privacy", "الخصوصية", "Конфиденциальность")}</Link>
-            <Link href="/terms/" className="hover:text-fg">{tx("Terms", "الشروط", "Условия")}</Link>
+            <span>© 2026 Sila</span>
+            <Link href="/privacy/" className="hover:text-fg">{tx("Privacy", "Конфиденциальность")}</Link>
+            <Link href="/terms/" className="hover:text-fg">{tx("Terms", "Условия")}</Link>
           </span>
-          <span>{tx("Customs decisions always remain with the customs authority.", "يبقى القرار الجمركي دائماً للجهة الجمركية.", "Решения по таможенным вопросам всегда остаются за таможенным органом.")}</span>
+          <span>{tx("Customs decisions always remain with the customs authority.", "Решения по таможенным вопросам всегда остаются за таможенным органом.")}</span>
           <SignInLink variant="text" className="text-caption font-medium text-muted hover:text-fg" />
         </div>
       </div>
@@ -219,10 +219,10 @@ export function Crumb({ here }: { here?: React.ReactNode }) {
   const menu = SITE_NAV.find((m) => m.items.some((it) => at(path, it.href)));
   const item = menu?.items.find((it) => onPage(path, menu.items, it.href));
   return (
-    <nav aria-label={tx("Breadcrumb", "مسار التنقل", "Навигационная цепочка")} className="mb-8 flex flex-wrap items-center gap-1.5 text-caption text-faint">
-      <Link href="/" className="hover:text-fg">{tx("Sila", "صلة", "Sila")}</Link>
-      {menu && <><ChevronRight className="size-3.5 rtl:-scale-x-100" /><span>{L(menu.title)}</span></>}
-      {(item || here) && <><ChevronRight className="size-3.5 rtl:-scale-x-100" /><span aria-current="page" className="text-muted">{item ? L(item.title) : here}</span></>}
+    <nav aria-label={tx("Breadcrumb", "Навигационная цепочка")} className="mb-8 flex flex-wrap items-center gap-1.5 text-caption text-faint">
+      <Link href="/" className="hover:text-fg">{tx("Sila", "Sila")}</Link>
+      {menu && <><ChevronRight className="size-3.5" /><span>{L(menu.title)}</span></>}
+      {(item || here) && <><ChevronRight className="size-3.5" /><span aria-current="page" className="text-muted">{item ? L(item.title) : here}</span></>}
     </nav>
   );
 }
@@ -282,13 +282,11 @@ export function Split({ title, children, visual, flip = false, as: As = "h3", id
 
 type IconT = React.ComponentType<{ className?: string; strokeWidth?: number }>;
 
-/** Icons that point along the reading direction, mirrored in Arabic. */
-const MIRROR = new Set<IconT>([Plane, Send, Truck, Undo2]);
 
 export function IconTile({ icon: Icon, size = "md" }: { icon: IconT; size?: "md" | "sm" }) {
   return (
     <span className={cx("grid shrink-0 place-items-center bg-accent-soft text-sea-600", size === "md" ? "size-10 rounded-xl" : "size-9 rounded-lg")}>
-      <Icon className={cx(size === "md" ? "size-5" : "size-[18px]", MIRROR.has(Icon) && "rtl:-scale-x-100")} strokeWidth={1.75} />
+      <Icon className={size === "md" ? "size-5" : "size-[18px]"} strokeWidth={1.75} />
     </span>
   );
 }
@@ -312,7 +310,7 @@ export function Card({ icon, title, count, children, href, badge, className }: {
   return (
     <Link href={href} className={cx(cls, "group block transition hover:border-sea-300 hover:shadow-raised")}>
       {body}
-      <ArrowRight className="absolute end-5 top-5 size-4 text-faint transition group-hover:text-accent-text rtl:-scale-x-100 sm:end-6 sm:top-6" />
+      <ArrowRight className="absolute end-5 top-5 size-4 text-faint transition group-hover:text-accent-text sm:end-6 sm:top-6" />
     </Link>
   );
 }
@@ -385,8 +383,8 @@ export function SiteTabs({ items, orientation = "horizontal", label, className }
   const idx = Math.max(0, items.findIndex((it) => it.id === active));
   const go = (i: number) => { const n = (i + items.length) % items.length; setActive(items[n].id); refs.current[n]?.focus(); };
   const onKey = (e: React.KeyboardEvent) => {
-    const fwd = lang === "ar" ? "ArrowLeft" : "ArrowRight";
-    const back = lang === "ar" ? "ArrowRight" : "ArrowLeft";
+    const fwd = "ArrowRight";
+    const back = "ArrowLeft";
     if (e.key === fwd || e.key === "ArrowDown") { e.preventDefault(); go(idx + 1); }
     else if (e.key === back || e.key === "ArrowUp") { e.preventDefault(); go(idx - 1); }
     else if (e.key === "Home") { e.preventDefault(); go(0); }
@@ -417,8 +415,8 @@ export function SiteTabs({ items, orientation = "horizontal", label, className }
     <div role="tablist" aria-label={label} aria-orientation={vertical ? "vertical" : "horizontal"} onKeyDown={onKey}
       className={cx("scroll-row flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface-2 p-1",
         vertical
-          ? "max-lg:[mask-image:linear-gradient(to_right,#000_calc(100%_-_1.25rem),transparent)] max-lg:rtl:[mask-image:linear-gradient(to_left,#000_calc(100%_-_1.25rem),transparent)] lg:flex-col lg:gap-1.5 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0"
-          : "max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%_-_1.25rem),transparent)] max-sm:rtl:[mask-image:linear-gradient(to_left,#000_calc(100%_-_1.25rem),transparent)] sm:inline-flex sm:max-w-full")}>
+          ? "max-lg:[mask-image:linear-gradient(to_right,#000_calc(100%_-_1.25rem),transparent)] lg:flex-col lg:gap-1.5 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0"
+          : "max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%_-_1.25rem),transparent)] sm:inline-flex sm:max-w-full")}>
       {items.map(tab)}
     </div>
   );
@@ -456,7 +454,7 @@ export function Faq({ items }: { items: { q: React.ReactNode; a: React.ReactNode
 
 /** A specific inline link ("More on shipment files"), never a bare "Learn more". */
 export function More({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="inline-flex items-center gap-1.5 text-small font-semibold text-accent-text hover:text-navy-800">{children}<ArrowRight className="size-4 rtl:-scale-x-100" /></Link>;
+  return <Link href={href} className="inline-flex items-center gap-1.5 text-small font-semibold text-accent-text hover:text-navy-800">{children}<ArrowRight className="size-4" /></Link>;
 }
 
 /** "Sign in", or "Open your workspace" when there is a session. */
@@ -465,8 +463,8 @@ export function SignInLink({ className, variant = "button" }: { className?: stri
   const tx = useTx();
   return (
     <Link href={s ? homeFor(s) : "/login/"} className={className}>
-      {s ? tx("Open your workspace", "افتحوا مساحة عملكم", "Перейти в кабинет") : variant === "text" ? tx("Already on Sila? Sign in", "لديكم حساب في صلة؟ سجّلوا الدخول", "Уже работаете в Sila? Войдите") : tx("Sign in", "تسجيل الدخول", "Войти")}
-      {variant === "button" && <ArrowRight className="size-4 rtl:-scale-x-100" />}
+      {s ? tx("Open your workspace", "Перейти в кабинет") : variant === "text" ? tx("Already on Sila? Sign in", "Уже работаете в Sila? Войдите") : tx("Sign in", "Войти")}
+      {variant === "button" && <ArrowRight className="size-4" />}
     </Link>
   );
 }
@@ -476,7 +474,7 @@ type Action = { href: string; label: React.ReactNode };
 /** The closing call to action: its button matches its title; optional audience links beside it. */
 export function CtaBand({ title, sub, primary, secondary, links }: { title: React.ReactNode; sub: React.ReactNode; primary?: Action; secondary?: Action; links?: Action[] }) {
   const tx = useTx();
-  const p = primary ?? { href: "/contact/", label: tx("Talk to us", "تواصلوا معنا", "Связаться с нами") };
+  const p = primary ?? { href: "/contact/", label: tx("Talk to us", "Связаться с нами") };
   return (
     <section className="mx-auto max-w-[1240px] px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
       <div className="overflow-hidden rounded-3xl border border-line bg-[linear-gradient(135deg,#dfe9f7_0%,#eef4fb_55%,#ffffff_100%)] px-6 py-10 sm:px-14 sm:py-14">
@@ -485,7 +483,7 @@ export function CtaBand({ title, sub, primary, secondary, links }: { title: Reac
             <h2 className="hx-2 text-fg">{title}</h2>
             <p className="mt-4 text-body text-muted">{sub}</p>
             <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
-              <Link href={p.href} className={btnLg.primary}>{p.label}<ArrowRight className="size-4 rtl:-scale-x-100" /></Link>
+              <Link href={p.href} className={btnLg.primary}>{p.label}<ArrowRight className="size-4" /></Link>
               {secondary && <Link href={secondary.href} className={btnLg.secondary}>{secondary.label}</Link>}
             </div>
           </div>
@@ -494,7 +492,7 @@ export function CtaBand({ title, sub, primary, secondary, links }: { title: Reac
               {links.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="group flex min-h-12 items-center justify-between gap-4 rounded-xl border border-line bg-white/80 px-5 py-3.5 text-small font-medium text-fg transition hover:border-sea-300 hover:bg-white">
-                    {l.label}<ArrowRight className="size-4 shrink-0 text-faint transition group-hover:text-accent-text rtl:-scale-x-100" />
+                    {l.label}<ArrowRight className="size-4 shrink-0 text-faint transition group-hover:text-accent-text" />
                   </Link>
                 </li>
               ))}
@@ -510,7 +508,7 @@ export function CtaBand({ title, sub, primary, secondary, links }: { title: Reac
 export function ArrowLink({ href, children, className, label }: { href: string; children: React.ReactNode; className?: string; label?: string }) {
   return (
     <Link href={href} aria-label={label} className={cx("group inline-flex items-center gap-1.5 self-start border-b border-fg/25 pb-0.5 text-small font-medium text-fg transition hover:border-fg", className)}>
-      {children}<ArrowRight className="size-3.5 transition group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+      {children}<ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
     </Link>
   );
 }

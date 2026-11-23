@@ -73,8 +73,8 @@ function groupsOf(msgs: Message[], mine: string, oneFile: boolean): Group[] {
 
 /** "Today", "Yesterday", "30 Sept". */
 function dayLabel(day: string, lang: Lang, now: number) {
-  if (day === homeDay(now)) return lang === "ar" ? "اليوم" : lang === "ru" ? "Сегодня" : "Today";
-  if (day === homeDay(now - 864e5)) return lang === "ar" ? "أمس" : lang === "ru" ? "Вчера" : "Yesterday";
+  if (day === homeDay(now)) return lang === "ru" ? "Сегодня" : "Today";
+  if (day === homeDay(now - 864e5)) return lang === "ru" ? "Вчера" : "Yesterday";
   return fmtWhen(homeAt(day, "12:00"), lang, now, false);
 }
 
@@ -174,7 +174,7 @@ export function Thread({ me, other, person: asked, shipment, files, types, class
     .filter((m) => !to || !m.toPerson || (m.by === self && m.toPerson === to.id) || (m.by === to.id && m.toPerson === self));
   const unread = msgs.some((m) => m.to === me.org.id && !m.read);
   const oneFile = !!shipment && !general;
-  const toName = to ? L(to.name) : L(o?.short ?? { en: "", ar: "", ru: "" });
+  const toName = to ? L(to.name) : L(o?.short ?? { en: "", ru: "" });
 
   useEffect(() => { if (unread) readMessages({ org: me.org.id, person: self }, other, shipment, to?.id); }, [unread, me.org.id, self, other, shipment, to?.id]);
   useEffect(() => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; }, [msgs.length, other, shipment]);
@@ -183,7 +183,7 @@ export function Thread({ me, other, person: asked, shipment, files, types, class
   const send = () => {
     const v = text.trim();
     if (!v) return;
-    sendMessage(me.actor, other, { en: v, ar: v }, (general ? undefined : shipment) ?? (file || undefined), type || undefined, to?.id);
+    sendMessage(me.actor, other, { en: v }, (general ? undefined : shipment) ?? (file || undefined), type || undefined, to?.id);
     setText(""); setType("");
   };
   const openFiles = (files ?? []).filter((s) => !["declared", "cancelled"].includes(stage(s)));
@@ -197,7 +197,7 @@ export function Thread({ me, other, person: asked, shipment, files, types, class
   const docTypes = oneFile ? (types ?? []) : linkedFile ? [...new Set(linkedFile.checklist.map((i) => i.type))] : [];
   const groups = groupsOf(msgs, me.org.id, oneFile);
   const lastMine = [...msgs].reverse().find((m) => m.from === me.org.id);
-  const name = (b?: Bi) => L(b ?? { en: "", ar: "", ru: "" });
+  const name = (b?: Bi) => L(b ?? { en: "", ru: "" });
 
   return (
     <div className={cx("flex min-h-0 flex-col", className)}>
@@ -220,7 +220,7 @@ export function Thread({ me, other, person: asked, shipment, files, types, class
             {to ? <Avatar id={to.id} name={to.name} className="size-12 text-[15px]" /> : o && <Avatar id={o.id} name={o.short} className="size-12 text-[15px]" />}
             {shut ? <p className="mt-3 text-[14px] font-medium text-fg">{say(noMessagesWords(toName))}</p> : <>
             <p className="mt-3 text-[14px] font-medium text-fg">{say(startWithWords(toName))}</p>
-            {to && <p className="mt-0.5 text-[12.5px] text-muted">{[to.role && L(to.role), L(o?.short ?? { en: "", ar: "", ru: "" })].filter(Boolean).join(" · ")}</p>}
+            {to && <p className="mt-0.5 text-[12.5px] text-muted">{[to.role && L(to.role), L(o?.short ?? { en: "", ru: "" })].filter(Boolean).join(" · ")}</p>}
             <p className="mt-1 max-w-xs text-[12.5px] text-muted">{say(MESSAGES_UI.documentsGoIntoTheFile)}</p></>}
           </div>
         )}
@@ -231,7 +231,7 @@ export function Thread({ me, other, person: asked, shipment, files, types, class
             <div key={g.msgs[0].id}>
               {g.day && <div className="py-3 text-center text-[12px] font-medium text-faint">{dayLabel(g.day, lang, now)}</div>}
               <div className={cx("mt-2.5 flex items-end gap-2", g.mine && "justify-end")}>
-                {!g.mine && <Avatar id={g.by} name={person?.name ?? o?.short ?? { en: "", ar: "", ru: "" }} className="mb-5 size-7 text-[10.5px]" />}
+                {!g.mine && <Avatar id={g.by} name={person?.name ?? o?.short ?? { en: "", ru: "" }} className="mb-5 size-7 text-[10.5px]" />}
                 <div className={cx("flex min-w-0 max-w-[85%] flex-col sm:max-w-[72%]", g.mine ? "items-end" : "items-start")}>
                   {(!g.mine || teammate) && <div className="mb-1 px-1 text-[12px] text-muted">{name(person?.name ?? me.st.orgs[g.msgs[0].from]?.short)}</div>}
                   {g.ctx && <CtxChip ctx={g.ctx} me={me} />}
@@ -239,7 +239,6 @@ export function Thread({ me, other, person: asked, shipment, files, types, class
                     {g.msgs.map((m, i) => (
                       <div key={m.id} className={cx("whitespace-pre-line break-words rounded-[18px] px-3.5 py-2 text-[14px] leading-[1.45]",
                         g.mine ? cx("bg-sea-600 text-white rounded-ee-md", i > 0 && "rounded-se-md") : cx("bg-ice-100 text-fg rounded-es-md", i > 0 && "rounded-ss-md"))}>
-                        {/* (what a person typed takes its own direction: an English message on an Arabic page read ".Telex release as agreed") */}
                         <span dir="auto" className="block">{L(m.text)}</span>
                       </div>
                     ))}
@@ -307,7 +306,7 @@ function FolderRow({ f, me, active, href }: { f: Folder; me: Me; active: boolean
   const { L, lang } = useT();
   const say = useSay();
   const now = useNow();
-  const who = f.last ? (f.last.from === me.org.id ? say(MESSAGES_UI.you) : L(me.st.orgs[f.last.from]?.short ?? { en: "", ar: "", ru: "" })) : "";
+  const who = f.last ? (f.last.from === me.org.id ? say(MESSAGES_UI.you) : L(me.st.orgs[f.last.from]?.short ?? { en: "", ru: "" })) : "";
   const preview = f.last ? `${who}: ${L(f.last.text)}` : f.parties.map((o) => L(o.short)).join(say(MESSAGES_UI.text));
   return (
     <Link href={href} className={cx("flex items-start gap-3 rounded-xl px-2.5 py-2.5 transition", active ? "bg-ice-100" : "hover:bg-surface-2")}>
@@ -340,7 +339,7 @@ export function Inbox({ me, base, file, other, person }: { me: Me; base: string;
   const [writing, setWriting] = useState(false);
   const folders = foldersOf(me, file === GENERAL ? other : undefined, file);
   const sel = folders.find((f) => f.id === file);
-  const shown = folders.filter((f) => !q.trim() || `${f.id} ${f.s ? `${f.s.goods.en} ${f.s.goods.ar}` : say(MESSAGES_UI.general)} ${f.parties.map((o) => `${o.short.en} ${o.short.ar}`).join(" ")}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = folders.filter((f) => !q.trim() || `${f.id} ${f.s ? `${f.s.goods.en} ${f.s.goods.ru ?? ""}` : say(MESSAGES_UI.general)} ${f.parties.map((o) => `${o.short.en} ${o.short.ru ?? ""}`).join(" ")}`.toLowerCase().includes(q.trim().toLowerCase()));
   const mine = me.org.id;
   const unreadFrom = (f: Folder, org: string) => unreadIn(me.st, mine, f, org);
   // the party open in the folder, and what each party is (inbox.ts partyOpen, roleIn)
@@ -371,10 +370,10 @@ export function Inbox({ me, base, file, other, person }: { me: Me; base: string;
         <section className="flex min-h-0 flex-col">
           <header className="border-b border-line px-3 py-2.5 sm:px-4">
             <div className="flex items-center gap-3">
-              <Link href={base} className="-ms-1 rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-fg lg:hidden" aria-label={say(MESSAGES_UI.allFolders)}><ArrowLeft className="size-5 rtl:-scale-x-100" /></Link>
+              <Link href={base} className="-ms-1 rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-fg lg:hidden" aria-label={say(MESSAGES_UI.allFolders)}><ArrowLeft className="size-5" /></Link>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[14.5px] font-semibold text-fg">{sel.s ? <><span className="ltr font-mono text-[13.5px]">{sel.s.id}</span> · {L(sel.s.goods)}</> : say(MESSAGES_UI.general)}</div>
-                {sel.s && <div className="truncate text-[12px] text-muted">{L(me.st.orgs[sel.s.exporter]?.short ?? { en: "", ar: "", ru: "" })} → {L(me.st.orgs[sel.s.importer]?.short ?? { en: "", ar: "", ru: "" })}</div>}
+                {sel.s && <div className="truncate text-[12px] text-muted">{L(me.st.orgs[sel.s.exporter]?.short ?? { en: "", ru: "" })} → {L(me.st.orgs[sel.s.importer]?.short ?? { en: "", ru: "" })}</div>}
               </div>
               {sel.s && <Link href={hrefOf(me.ws, sel.s.id)} className={cx(btn.ghost, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}>{say(MESSAGES_UI.openTheShipment)}</Link>}
             </div>
@@ -387,7 +386,7 @@ export function Inbox({ me, base, file, other, person }: { me: Me; base: string;
                     className={cx("flex shrink-0 items-center gap-2 rounded-xl py-1.5 pe-3 ps-1.5 transition", o.id === party.id ? "bg-ice-100" : "hover:bg-surface-2")}>
                     <Avatar id={o.id} name={o.short} className="size-7 text-[11px]" />
                     <span className="min-w-0">
-                      <span dir="auto" className={cx("block truncate text-[13px] text-fg rtl:text-right", n ? "font-semibold" : "font-medium")}>{L(o.short)}</span>
+                      <span dir="auto" className={cx("block truncate text-[13px] text-fg", n ? "font-semibold" : "font-medium")}>{L(o.short)}</span>
                       <span className="block text-[12px] text-muted">{role(sel.s, o.id)}</span>
                     </span>
                     {n > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-sea-600 px-1.5 text-[12px] font-semibold tabular-nums text-white">{n}</span>}
@@ -419,7 +418,7 @@ export function Inbox({ me, base, file, other, person }: { me: Me; base: string;
                     <Link href={`${base}?file=${GENERAL}&with=${o.id}&person=${p.id}`} onClick={() => setWriting(false)} className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-surface-2">
                       <Avatar id={p.id} name={p.name} className="size-8 text-[12px]" />
                       <span className="min-w-0">
-                        <span dir="auto" className="block truncate text-[14px] font-medium text-fg rtl:text-right">{L(p.name)}</span>
+                        <span dir="auto" className="block truncate text-[14px] font-medium text-fg">{L(p.name)}</span>
                         {p.role && L(p.role) && <span dir="auto" className="block truncate text-[12px] text-muted">{L(p.role)}</span>}
                       </span>
                     </Link>

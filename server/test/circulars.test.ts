@@ -21,21 +21,21 @@ const reviewer = { org: "sila", person: "p-grigorieva" }, importer = { org: "gor
 let st: State;
 const open = (codes: string[], country: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const ban = (over: object = {}) => COMMANDS.publishBan(st, reviewer, { body: "fts", ref: "Circular 31/2026", issued: "2026-03-31T09:00:00+03:00", product: { en: "Poultry and its products", ar: "الدواجن ومنتجاتها" }, hazard: { en: "avian influenza", ar: "إنفلونزا الطيور" }, hs: ["0207"], countries: ["CN"], ...over });
+const ban = (over: object = {}) => COMMANDS.publishBan(st, reviewer, { body: "fts", ref: "Circular 31/2026", issued: "2026-03-31T09:00:00+03:00", product: { en: "Poultry and its products" }, hazard: { en: "avian influenza" }, hs: ["0207"], countries: ["CN"], ...over });
 
 describe("reading a circular by fixed rules", () => {
   beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 
   it("finds the codes it prints, in the tariff's dots, as digits, or after a word that says they are codes; not years or counts", () => {
     expect(codesIn("Imports under 0207.14 and 020713 are suspended, and items 0105, 0407 too (Circular 12/2008, 30 days).")).toEqual(["0105", "020713", "020714", "0407"]);
-    expect(codesIn("حظر استيراد البنود ٠٢٠٧ و٠٤٠٧ من الفصل 01")).toEqual(["01", "0207", "0407"]);
+    expect(codesIn("Запрет ввоза товаров товарных позиций 0207 и 0407 группы 01")).toEqual(["01", "0207", "0407"]);
     // a year is no code, nor a heading the tariff hasn't
     expect(codesIn("in 2008 and 2026, and 9999.99")).toEqual([]);
   });
 
-  it("finds the countries it names in English and Arabic, a longer name before the one inside it", () => {
+  it("finds the countries it names in English and Russian, a longer name before the one inside it", () => {
     expect(countriesIn("Poultry from China, Viet Nam and Papua New Guinea")).toEqual(["CN", "PG", "VN"]);
-    expect(countriesIn("حظر استيراد الطيور من الصين والهند وللبرازيل")).toEqual(["BR", "CN", "IN"]);
+    expect(countriesIn("Запрет ввоза птицы из Китая, Индии и Бразилии")).toEqual(["BR", "CN", "IN"]);
     expect(countriesIn("Chinese goods")).toEqual([]);
   });
 
@@ -54,7 +54,7 @@ describe("reading a circular by fixed rules", () => {
   });
 
   it("finds the goods it names by the words circulars use, with the codes they stand for", () => {
-    const g = goodsIn("وقف استيراد الطيور والدواجن ومنتجاتها");
+    const g = goodsIn("Приостановить ввоз птицы и инкубационных яиц");
     expect(g.map((x) => x.name.en)).toEqual(["Poultry and birds, their meat and eggs"]);
     expect(g[0].codes).toContain("0207");
   });
@@ -76,7 +76,7 @@ describe("a ban the reviewer records from a body's circular", () => {
   beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
 
   it("is Sila's reviewer's to record, with the body's reference and codes the EAEU tariff has", () => {
-    expect(() => COMMANDS.publishBan(st, importer, { body: "fts", ref: "X", issued: AT, product: { en: "p", ar: "p" }, hazard: { en: "h", ar: "h" }, hs: ["0207"], countries: [] })).toThrow();
+    expect(() => COMMANDS.publishBan(st, importer, { body: "fts", ref: "X", issued: AT, product: { en: "p" }, hazard: { en: "h" }, hs: ["0207"], countries: [] })).toThrow();
     expect(() => ban({ ref: " " })).toThrow();
     expect(() => ban({ hs: ["9999"] })).toThrow();
   });
@@ -105,7 +105,7 @@ describe("a ban the reviewer records from a body's circular", () => {
 
   it("carries a body's measure, every consignment sampled under enhanced laboratory control, as its directive orders it", () => {
     const id = open(["0406301000"], "AE");
-    ban({ body: "rsn", ref: "RSN-PM-26-044", hs: ["040630"], countries: ["AE"], action: "test", product: { en: "Processed cheese", ar: "Processed cheese", ru: "Сыр плавленый" }, hazard: { en: "Listeria monocytogenes", ar: "Listeria monocytogenes", ru: "Listeria monocytogenes" } });
+    ban({ body: "rsn", ref: "RSN-PM-26-044", hs: ["040630"], countries: ["AE"], action: "test", product: { en: "Processed cheese", ru: "Сыр плавленый" }, hazard: { en: "Listeria monocytogenes", ru: "Listeria monocytogenes" } });
     const m = st.measures!.find((x) => x.ref === "RSN-PM-26-044")!;
     expect(m).toMatchObject({ org: "rsn", action: "test", country: "AE", circular: {} });
     // the goods aren't barred: the file goes on, and Rosselkhoznadzor samples them on arrival
@@ -115,7 +115,7 @@ describe("a ban the reviewer records from a body's circular", () => {
   });
 
   it("found in a change at a source, reviews that change", () => {
-    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source: "fts-news", publisher: { en: "Federal Customs Service of Russia", ar: "Federal Customs Service of Russia", ru: "ФТС России" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 31/2026: poultry from China"], removed: [] });
+    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source: "fts-news", publisher: { en: "Federal Customs Service of Russia", ru: "ФТС России" }, title: { en: "Circulars" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 31/2026: poultry from China"], removed: [] });
     const change = st.regChanges![0];
     ban({ change: change.id });
     expect(change.state).toBe("measure");
@@ -126,23 +126,23 @@ describe("a ban the reviewer records from a body's circular", () => {
 describe("Sila reads a circular into the measure it orders, and its reviewer approves it or corrects it", () => {
   beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
   beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
-  const ARABIC = "تعميم رقم (31) لسنة 2026 بتاريخ 31/03/2026 بشأن وقف استيراد الدواجن ومنتجاتها من الصين بسبب ظهور إنفلونزا الطيور";
+  const LETTER = "Письмо ФТС России от 31.03.2026 № 31/2026 о запрете ввоза птицы и инкубационных яиц из Китая в связи с выявлением гриппа птиц";
   const found = (added: string[], source = "fts-news") => {
-    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source, publisher: { en: "Federal Customs Service of Russia", ar: "Federal Customs Service of Russia", ru: "ФТС России" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added, removed: [] });
+    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source, publisher: { en: "Federal Customs Service of Russia", ru: "ФТС России" }, title: { en: "Circulars" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added, removed: [] });
     return st.regChanges![0];
   };
 
   it("reads its number, its date and what it orders, as circulars print them", () => {
-    expect(refsIn("تعميم رقم (31) لسنة 2026 برفع الحظر الوارد بالقرار رقم ٤٤ لسنة ٢٠٢٥")).toEqual(["31/2026", "44/2025"]);
+    expect(refsIn("Письмо ФТС России № 31/2026 об отмене ограничений, введенных письмом № 44/2025")).toEqual(["31/2026", "44/2025"]);
     expect(refsIn("Circular No. 12/2026; RPN-PM-26-044")).toEqual(["12/2026", "RPN-PM-26-044"]);
-    expect(dateIn("بتاريخ ١٢/١٠/٢٠٢٦")).toBe("2026-10-12");
+    expect(dateIn("от 12.10.2026")).toBe("2026-10-12");
     expect(dateIn("dated 12 October 2026")).toBe("2026-10-12");
-    expect(dateIn("صدر في 5 أكتوبر 2026")).toBe("2026-10-05");
+    expect(dateIn("выпущено 5 октября 2026 г.")).toBe("2026-10-05");
     expect(dateIn("31/02/2026")).toBeUndefined();
   });
 
-  it("an Arabic circular suspending imports: the body, its number and date, the goods, the country and why", () => {
-    const r = readCircular(st, ARABIC, "fts-news");
+  it("a Russian letter suspending imports: the body, its number and date, the goods, the country and why", () => {
+    const r = readCircular(st, LETTER, "fts-news");
     expect(r).toMatchObject({ action: "ban", body: "fts", ref: "31/2026", issued: "2026-03-31", countries: ["CN"], hazard: { en: "avian influenza" }, missing: [] });
     expect(r.hs).toContain("0207");
     expect(r.product?.en).toBe("Poultry and birds, their meat and eggs");
@@ -155,7 +155,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
 
   it("a body's circulars on turmeric from India: the subheading by its own name, lead chromate as the reason (R20 on Test, D262)", () => {
     const ban = readCircular(st, "Federal Service for Veterinary and Phytosanitary Surveillance. Circular No. RSN-M-2026-044, issued 6 November 2026. Following laboratory findings of lead chromate in ground turmeric, the import of turmeric (HS 0910.30) originating in India is banned with immediate effect, until further notice.");
-    expect(ban).toMatchObject({ action: "ban", body: "rsn", ref: "RSN-M-2026-044", issued: "2026-11-06", hs: ["091030"], countries: ["IN"], hazard: { en: "lead chromate", ar: "كرومات الرصاص" }, missing: [] });
+    expect(ban).toMatchObject({ action: "ban", body: "rsn", ref: "RSN-M-2026-044", issued: "2026-11-06", hs: ["091030"], countries: ["IN"], hazard: { en: "lead chromate" }, missing: [] });
     expect(ban.product?.ru).toBe("Турмерик (куркума)");
     const test = readCircular(st, "Federal Service for Veterinary and Phytosanitary Surveillance. Circular No. RSN-M-2026-048, issued 6 November 2026. Every consignment of turmeric (HS 0910.30) originating in India is to be sampled at the port and tested for lead chromate before release.");
     expect(test).toMatchObject({ action: "test", hazard: { en: "lead chromate" }, missing: [] });
@@ -164,19 +164,19 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
   });
 
   it("what it can't read it says, and a text that orders nothing proposes nothing", () => {
-    expect(readCircular(st, "وقف استيراد الدواجن من الصين").missing).toEqual(["body", "ref", "issued", "hazard"]);
+    expect(readCircular(st, "Запрет ввоза птицы из Китая").missing).toEqual(["body", "ref", "issued", "hazard"]);
     expect(proposes(readCircular(st, "The Authority held its annual meeting on 3 May 2026."))).toBe(false);
   });
 
   it("found at a source, the change carries Sila's reading; recorded as read, the audit says so, and corrected, that it was", () => {
-    const c = found([ARABIC]);
+    const c = found([LETTER]);
     expect(c.proposal).toMatchObject({ action: "ban", body: "fts", ref: "31/2026" });
     expect(st.notices[0].body.en).toContain("Sila read a measure in it.");
     const r = c.proposal!;
     COMMANDS.publishBan(st, reviewer, { body: r.body!, ref: r.ref!, issued: `${r.issued}T09:00:00+03:00`, product: r.product!, hazard: r.hazard!, hs: r.hs, countries: r.countries, action: "ban", change: c.id });
     expect(c.state).toBe("measure");
     expect(st.audit[0].what.en).toMatch(/^Recorded Customs 31\/2026: a ban on .*, as Sila read it$/);
-    const d = found([ARABIC.replace("31", "32")]), q = d.proposal!;
+    const d = found([LETTER.replace("№ 31/2026", "№ 32/2026")]), q = d.proposal!;
     COMMANDS.publishBan(st, reviewer, { body: q.body!, ref: q.ref!, issued: `${q.issued}T09:00:00+03:00`, product: q.product!, hazard: q.hazard!, hs: ["0207"], countries: q.countries, action: "ban", change: d.id });
     expect(st.audit[0].what.en).toMatch(/, correcting what Sila read$/);
   });
@@ -184,7 +184,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
   it("a circular lifting one: Sila reads which measure it lifts, and the lift goes on record with the lifting circular, its files' importers told", () => {
     const id = open(["0207141001"], "CN");
     ban({ ref: "31/2026" });
-    const c = found(["تعميم رقم 44 لسنة 2026 بتاريخ 01/05/2026 برفع الحظر المفروض بالتعميم رقم 31 لسنة 2026 على استيراد الدواجن من الصين"]);
+    const c = found(["Письмо ФТС России от 01.05.2026 № 44/2026 о снятии ограничений, введенных письмом от 31.03.2026 № 31/2026, на ввоз птицы из Китая"]);
     expect(c.proposal).toMatchObject({ action: "lift", body: "fts", ref: "44/2026", issued: "2026-05-01", lifts: ["31/2026"], missing: [] });
     expect(() => COMMANDS.liftBan(st, reviewer, { body: "fts", lifts: ["31/2026"], ref: " ", issued: AT })).toThrow();
     expect(() => COMMANDS.liftBan(st, { org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn")!.id }, { body: "fts", lifts: ["31/2026"], ref: "44/2026", issued: AT })).toThrow();

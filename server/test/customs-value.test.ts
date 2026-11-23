@@ -23,7 +23,7 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const itemOf = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const fans = (origin: string) => ({ hs: "8516101100", desc: { en: "Instantaneous water heaters", ar: "مراوح طاولة" }, unit: "PCE", origin });
+const fans = (origin: string) => ({ hs: "8516101100", desc: { en: "Instantaneous water heaters" }, unit: "PCE", origin });
 const open = (o: { country?: string; mode?: "sea" | "land"; post?: string; incoterm?: string } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD",
     incoterm: o.incoterm ?? "CIF Saint Petersburg", codes: ["8516101100"], share: true, broker: "tpartner", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
@@ -80,7 +80,7 @@ describe("the duty at stake, as the file pays duty", () => {
   });
 
   it("a tariff preference: what it takes off the duty is at stake (on a least developed country's goods the whole duty, a developing one's a quarter of it)", () => {
-    const brushes = (origin: string) => ({ hs: "9603401000", desc: { en: "Paint brushes", ar: "فرش طلاء" }, unit: "PCE", origin, qty: 1000, unitPrice: 10, value: 10000, netKg: 1800, grossKg: 2000, packages: 100 });
+    const brushes = (origin: string) => ({ hs: "9603401000", desc: { en: "Paint brushes" }, unit: "PCE", origin, qty: 1000, unitPrice: 10, value: 10000, netKg: 1800, grossKg: 2000, packages: 100 });
     const claim = (country: string) => {
       const id = COMMANDS.createShipment(st, imp, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["9603401000"],
         share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
@@ -149,7 +149,7 @@ describe("customs' request for proof of the price paid (60)", () => {
     const id = open(); invoice(id); packing(id, 1000);
     const officer = Object.values(st.people).find((p) => p.org === "fts")!;
     COMMANDS.releaseDocuments(st, imp, id, ["fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
-    COMMANDS.askDocuments(st, { org: "fts", person: officer.id }, id, [{ type: "REMIT", text: { en: "Proof of the price paid", ar: "إثبات الثمن المدفوع" } }]);
+    COMMANDS.askDocuments(st, { org: "fts", person: officer.id }, id, [{ type: "REMIT", text: { en: "Proof of the price paid" } }]);
     // what the value card reads: the request in customs' own questions (the item it opens is the importer's)
     const seen = () => viewFor(st, "fts").shipments.find((x) => x.id === id)!;
     expect(seen().checklist.some((i) => i.type === "REMIT")).toBe(false);

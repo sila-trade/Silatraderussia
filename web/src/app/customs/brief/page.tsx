@@ -37,7 +37,7 @@ export default function Brief() {
   // the brief as its model has it (brief-page.ts briefPage): every figure counted there, the page draws them
   const page = briefPage(st, files, now), { g, weekly, flagged } = page.data;
   const live = g.files, totalCaught = g.caught, stake = g.stake;
-  const labels = weekly.map((_, i) => (i === 7 ? say(BRIEF_UI.thisWeek) : lang === "ar" ? `قبل ${7 - i}` : lang === "ru" ? `−${7 - i} нед.` : `−${7 - i}w`));
+  const labels = weekly.map((_, i) => (i === 7 ? say(BRIEF_UI.thisWeek) : lang === "ru" ? `−${7 - i} нед.` : `−${7 - i}w`));
   // the briefs Sila kept for each month just ended, newest first
   const months = (st.briefs ?? []).filter((x) => !me.person.post || x.post === me.person.post);
 
@@ -58,7 +58,7 @@ export default function Brief() {
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <Stat label={say(BRIEF_UI.filesSentIn8Weeks)} value={page.data.sent} hint={say(page.hints.week)} />
           <Stat label={say(BRIEF_UI.reviewedBeforeArrival)} value={`${page.data.reviewedShare}%`} hint={say(page.hints.reviewed)} />
-          <Stat label={<span className="inline-flex items-center gap-1">{say(BRIEF_UI.dutyAtStake)}<TermHelp term="dutyAtStake" /></span>} value={lang === "ar" ? <>{stake.toLocaleString("en-GB")}<span className="text-[18px] text-muted"> {HOME.currency.ar}</span></> : <><span className="text-[18px] text-muted">{HOME.currency.code} </span>{stake.toLocaleString("en-GB")}</>} hint={say(page.hints.stake)} tone={stake ? "warn" : "ok"} />
+          <Stat label={<span className="inline-flex items-center gap-1">{say(BRIEF_UI.dutyAtStake)}<TermHelp term="dutyAtStake" /></span>} value={<><span className="text-[18px] text-muted">{HOME.currency.code} </span>{stake.toLocaleString("en-GB")}</>} hint={say(page.hints.stake)} tone={stake ? "warn" : "ok"} />
           <Stat label={say(BRIEF_UI.problemsTheChecksFound)} value={totalCaught} hint={say(BRIEF_UI.inTheDocumentsBeforeDeclaration)} tone={totalCaught ? "warn" : "ok"} />
         </div>
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -86,7 +86,7 @@ export default function Brief() {
         </Card>
         <Card>
           <CardHeader title={say(BRIEF_UI.whereTheFilesComeFrom)} />
-          <div className="px-5 py-5"><ShareRows rows={g.origins.map(([cc, n]) => ({ key: cc, lead: <Flag cc={cc} />, label: L(COUNTRY[cc] ?? { en: cc, ar: cc }), share: Math.round((n / Math.max(1, live)) * 100) }))} /></div>
+          <div className="px-5 py-5"><ShareRows rows={g.origins.map(([cc, n]) => ({ key: cc, lead: <Flag cc={cc} />, label: L(COUNTRY[cc] ?? { en: cc }), share: Math.round((n / Math.max(1, live)) * 100) }))} /></div>
         </Card>
       </section>
       <section className={cx("grid gap-6 xl:grid-cols-2", tab !== "problems" && "hidden print:mt-6 print:grid")}>

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, CircleAlert, Copy, FileDown, PackageCheck, ShieldCheck, X } from "lucide-react";
 import { fmtDate, fmtNum, short } from "@/lib/format";
-import { type Bi, initialsOf, kgIn } from "@/lib/i18n";
+import { type Bi, initialsOf, kgIn, listIn } from "@/lib/i18n";
 import { CARRIAGE_TYPES, COUNTRY, DOC, docOn, POSTS } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import { leavesFrom, statesOrigin } from "@/lib/sila/engine";
@@ -65,7 +65,7 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
   const ship = doc.shipment ? st.shipments.find((s) => s.id === doc.shipment) : undefined;
   const imp = ship ? st.orgs[ship.importer] : undefined;
   const signer = st.people[doc.person];
-  const initials = initialsOf(L(issuer?.short ?? { en: "S", ar: "ص", ru: "S" }));
+  const initials = initialsOf(L(issuer?.short ?? { en: "S", ru: "S" }));
   const lines = doc.lines ?? [];
   const isGoods = doc.type === "INV" || doc.type === "PL" || doc.type === "COO";
   // the countries the invoice's lines state as the goods' origin
@@ -85,9 +85,9 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
       <div className="h-1 bg-navy-700" />
       <div className="flex flex-wrap items-start justify-between gap-4 px-4 pb-5 pt-6 @xl:px-7">
         <div className="min-w-0">
-          <div className="text-[15px] font-semibold">{L(issuer?.name ?? { en: "—", ar: "—", ru: "—" })}</div>
-          <div className="mt-0.5 text-[12px] text-muted">{L(issuer?.city ?? { en: "", ar: "", ru: "" })}</div>
-          {doc.issuingBody && L(doc.issuingBody) !== L(issuer?.name ?? { en: "", ar: "", ru: "" }) && <div className="mt-1 text-[11.5px] text-muted">{L(doc.issuingBody)}</div>}
+          <div className="text-[15px] font-semibold">{L(issuer?.name ?? { en: "—", ru: "—" })}</div>
+          <div className="mt-0.5 text-[12px] text-muted">{L(issuer?.city ?? { en: "", ru: "" })}</div>
+          {doc.issuingBody && L(doc.issuingBody) !== L(issuer?.name ?? { en: "", ru: "" }) && <div className="mt-1 text-[11.5px] text-muted">{L(doc.issuingBody)}</div>}
         </div>
         <div className="text-end">
           <div className="title text-[20px] text-navy-800">{L(docOn(ship, doc.type))}</div>
@@ -98,21 +98,21 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
 
       <div className="mx-4 grid grid-cols-1 border-s border-t border-line-strong @md:grid-cols-2 @xl:mx-7">
         {isGoods && <>
-          <Box label={say(PAPER_UI.exporterSeller)}>{L(st.orgs[ship?.exporter ?? doc.issuer]?.name ?? { en: "—", ar: "—", ru: "—" })}</Box>
-          <Box label={say(PAPER_UI.consigneeBuyer)}>{L(imp?.name ?? { en: "—", ar: "—", ru: "—" })}{imp?.ids.importLicence && <div className="text-[11.5px] text-muted">{say(DOC.IL.name)} {imp.ids.importLicence}</div>}</Box>
+          <Box label={say(PAPER_UI.exporterSeller)}>{L(st.orgs[ship?.exporter ?? doc.issuer]?.name ?? { en: "—", ru: "—" })}</Box>
+          <Box label={say(PAPER_UI.consigneeBuyer)}>{L(imp?.name ?? { en: "—", ru: "—" })}{imp?.ids.importLicence && <div className="text-[11.5px] text-muted">{say(DOC.IL.name)} {imp.ids.importLicence}</div>}</Box>
           {/* the origin as the invoice states it: on each line, it stands for the certificate of origin (Customs Instruction
               43/2024) */}
-          {doc.type === "INV" && lines.length > 0 && <Box label={say(PAPER_UI.origin)}>{said.length ? said.map((cc) => L(COUNTRY[cc] ?? { en: cc, ar: cc })).join(lang === "ar" ? "، " : ", ") : say(PAPER_UI.notStated)}{said.length > 0 && !statesOrigin(doc) && <div className="text-[11.5px] text-muted">{say(PAPER_UI.notOnEveryLine)}</div>}</Box>}
-          {doc.type === "INV" && <>{/* (an invoice that states no delivery terms says so: it read "Terms: USD", the currency alone; audit of 15 November) */}<Box label={say(PAPER_UI.terms)}>{[doc.incoterm || say(PAPER_UI.notStated), doc.currency].filter(Boolean).join(" · ")}</Box><Box label={say(PAPER_UI.transport)}>{ship ? <>{L(leavesFrom(ship))} <span className="inline-block rtl:-scale-x-100">→</span> {L(POSTS[ship.post].name)}</> : "—"}</Box></>}
-          {doc.type === "COO" && <><Box label={say(PAPER_UI.countryOfOrigin)}>{ship ? L(COUNTRY[ship.origin.country] ?? { en: ship.origin.country, ar: ship.origin.country }) : "—"}</Box>
+          {doc.type === "INV" && lines.length > 0 && <Box label={say(PAPER_UI.origin)}>{said.length ? listIn(said.map((cc) => L(COUNTRY[cc] ?? { en: cc })), lang, { and: false }) : say(PAPER_UI.notStated)}{said.length > 0 && !statesOrigin(doc) && <div className="text-[11.5px] text-muted">{say(PAPER_UI.notOnEveryLine)}</div>}</Box>}
+          {doc.type === "INV" && <>{/* (an invoice that states no delivery terms says so: it read "Terms: USD", the currency alone; audit of 15 November) */}<Box label={say(PAPER_UI.terms)}>{[doc.incoterm || say(PAPER_UI.notStated), doc.currency].filter(Boolean).join(" · ")}</Box><Box label={say(PAPER_UI.transport)}>{ship ? <>{L(leavesFrom(ship))} <span className="inline-block">→</span> {L(POSTS[ship.post].name)}</> : "—"}</Box></>}
+          {doc.type === "COO" && <><Box label={say(PAPER_UI.countryOfOrigin)}>{ship ? L(COUNTRY[ship.origin.country] ?? { en: ship.origin.country }) : "—"}</Box>
             {doc.legalised !== undefined && <Box label={say(PAPER_UI.legalisation)}>{doc.legalised ? say(PAPER_UI.stampsPresent) : <span className="text-bad">{say(PAPER_UI.legalisationStampMissing)}</span>}</Box>}</>}
           {doc.type === "PL" && <><Box label={say(PAPER_UI.invoiceReference)}><span className="ltr font-mono">{ship?.refs.invoice}</span></Box><Box label={say(PAPER_UI.packagesGross)}>{doc.packages !== undefined ? n(doc.packages) : "—"} · {doc.grossKg !== undefined ? kgIn(n(doc.grossKg), lang) : "—"}</Box></>}
         </>}
         {isTransport && <>
-          <Box label={say(PAPER_UI.shipper)}>{eblOf(doc)?.dcsa?.shipper ?? L(st.orgs[ship?.exporter ?? doc.issuer]?.name ?? { en: "—", ar: "—", ru: "—" })}</Box>
-          <Box label={say(PAPER_UI.consignee)}>{L(consigneeBox(st, doc) ?? { en: "—", ar: "—", ru: "—" })}</Box>
+          <Box label={say(PAPER_UI.shipper)}>{eblOf(doc)?.dcsa?.shipper ?? L(st.orgs[ship?.exporter ?? doc.issuer]?.name ?? { en: "—", ru: "—" })}</Box>
+          <Box label={say(PAPER_UI.consignee)}>{L(consigneeBox(st, doc) ?? { en: "—", ru: "—" })}</Box>
           <Box label={say(craftField(leg))}><span className="ltr">{doc.vessel ?? doc.flight ?? doc.plate ?? "—"}</span></Box>
-          <Box label={say(PAPER_UI.fromTo)}>{L(doc.pol ?? { en: "—", ar: "—", ru: "—" })} <span className="inline-block rtl:-scale-x-100">→</span> {ship ? L(POSTS[ship.post].name) : "—"}</Box>
+          <Box label={say(PAPER_UI.fromTo)}>{L(doc.pol ?? { en: "—", ru: "—" })} <span className="inline-block">→</span> {ship ? L(POSTS[ship.post].name) : "—"}</Box>
           {doc.onBoard && <Box label={say(PAPER_UI.shippedOnBoard)}>{fmtDate(doc.onBoard, lang)}</Box>}
           {doc.container && <Box label={say(PAPER_UI.containers)} className="@md:col-span-2"><span className="ltr font-mono text-[12px]">{doc.container}</span></Box>}
           {/* (what the document doesn't state shows as not stated, never as 0: audit 15 November, N11) */}
@@ -120,15 +120,15 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
           <Box label={say(PAPER_UI.grossWeight)}>{doc.grossKg !== undefined ? kgIn(n(doc.grossKg), lang) : "—"}</Box>
         </>}
         {!isGoods && !isTransport && <>
-          <Box label={say(PAPER_UI.holder)}>{L(st.orgs[doc.holder ?? doc.issuer]?.name ?? issuer?.name ?? { en: "—", ar: "—", ru: "—" })}</Box>
-          <Box label={say(PAPER_UI.issuedBy)}>{L(doc.issuingBody ?? issuer?.name ?? { en: "—", ar: "—", ru: "—" })}</Box>
+          <Box label={say(PAPER_UI.holder)}>{L(st.orgs[doc.holder ?? doc.issuer]?.name ?? issuer?.name ?? { en: "—", ru: "—" })}</Box>
+          <Box label={say(PAPER_UI.issuedBy)}>{L(doc.issuingBody ?? issuer?.name ?? { en: "—", ru: "—" })}</Box>
           <Box label={say(PAPER_UI.number)}><span className="ltr font-mono">{doc.number}</span></Box>
           {doc.type === "INSCERT" || doc.type === "INSPOL"
             ? <Box label={say(PAPER_UI.sumInsured)}>{doc.total !== undefined ? <span className="ltr">{doc.currency} {n(doc.total)}</span> : "—"}</Box>
             : doc.type === "MANDATE" ? <Box label={say(PAPER_UI.for)}>{say(mandateForWords(doc)) || "—"}</Box>
             : <Box label={say(PAPER_UI.validUntil)}>{doc.validUntil ? fmtDate(doc.validUntil, lang) : say(PAPER_UI.noExpiry)}</Box>}
           {/* the voyage an insurance covers, and the day its cover takes effect, where it states them */}
-          {(doc.type === "INSCERT" || doc.type === "INSPOL") && (doc.pol || doc.pod) && <Box label={say(PAPER_UI.voyage)}>{L(doc.pol ?? { en: "—", ar: "—", ru: "—" })} <span className="inline-block rtl:-scale-x-100">→</span> {L(doc.pod ?? { en: "—", ar: "—", ru: "—" })}</Box>}
+          {(doc.type === "INSCERT" || doc.type === "INSPOL") && (doc.pol || doc.pod) && <Box label={say(PAPER_UI.voyage)}>{L(doc.pol ?? { en: "—", ru: "—" })} <span className="inline-block">→</span> {L(doc.pod ?? { en: "—", ru: "—" })}</Box>}
           {(doc.type === "INSCERT" || doc.type === "INSPOL") && doc.effective && <Box label={say(PAPER_UI.coverEffectiveFrom)}>{fmtDate(doc.effective, lang)}</Box>}
         </>}
       </div>
@@ -190,15 +190,15 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
           <div className="text-[11.5px] leading-relaxed">
             {elsewhere
               ? <><div>{say(dw.signature)}</div><div className="text-muted">{say(PAPER_UI.everySignatureOnItsWay)}</div></>
-              : <><div>{say(dw.signature)}</div><div className="text-muted">{L(st.orgs[doc.submittedBy]?.name ?? { en: "", ar: "", ru: "" })}{doc.type === "EBL" ? say(PAPER_UI.asCarrier) : ""} · {fmtDate(doc.at, lang, true)}</div></>}
+              : <><div>{say(dw.signature)}</div><div className="text-muted">{L(st.orgs[doc.submittedBy]?.name ?? { en: "", ru: "" })}{doc.type === "EBL" ? say(PAPER_UI.asCarrier) : ""} · {fmtDate(doc.at, lang, true)}</div></>}
           </div>
         ) : (
           <div className="flex items-end gap-5">
-            <Seal text={L(issuer?.short ?? { en: "Sila", ar: "صلة", ru: "Sila" })} initials={initials} />
+            <Seal text={L(issuer?.short ?? { en: "Sila", ru: "Sila" })} initials={initials} />
             <div>
               <svg viewBox="0 0 200 50" className="h-10 w-40 text-navy-800" aria-hidden><path d="M6 36 C 26 6, 44 50, 58 26 C 66 12, 74 12, 76 28 C 78 42, 90 40, 100 26 C 108 14, 122 10, 130 26 S 150 46, 168 30 S 186 22, 196 26" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-              <div className="border-t border-line-strong pt-1 text-[11.5px]">{L(signer?.name ?? dw.signedFor ?? { en: "—", ar: "—", ru: "—" })}</div>
-              <div className="text-[11px] text-muted">{L(signer?.role ?? { en: "", ar: "", ru: "" })}</div>
+              <div className="border-t border-line-strong pt-1 text-[11.5px]">{L(signer?.name ?? dw.signedFor ?? { en: "—", ru: "—" })}</div>
+              <div className="text-[11px] text-muted">{L(signer?.role ?? { en: "", ru: "" })}</div>
             </div>
           </div>
         )}
@@ -219,7 +219,7 @@ export function EblTitle({ doc, st, me }: { doc: Doc; st: State; me?: Me }) {
   const [act, setAct] = useState<"surrender" | "paper" | null>(null);
   const [amend, setAmend] = useState<string | null>(null);
   const e = eblOf(doc)!;
-  const name = (id: string) => L(st.orgs[id]?.short ?? { en: id, ar: id });
+  const name = (id: string) => L(st.orgs[id]?.short ?? { en: id });
   /** issued on another platform: surrender goes to the carrier there (when Sila is connected to that platform); issued
    * into Sila by a connected carrier: surrender and paper are asked of that carrier, who decides in its own system */
   const elsewhere = !!e.dcsa?.td && !e.dcsa.api && !isSilaBill(st.shipments.find((s) => s.id === doc.shipment), doc.id);
@@ -357,7 +357,7 @@ export function DocModal({ docId, st, onClose, me }: { docId: string | null; st:
   const person = st.people[doc.person];
   const original = LIVE && !!doc.file?.sha256, dd = docDetailsWords(st, doc);
   const rows: [string, React.ReactNode][] = [
-    [say(PAPER_UI.submittedBy), <span key="a" className="inline-flex items-center gap-1.5">{L(from?.short ?? { en: "—", ar: "—", ru: "—" })}{from?.verified !== "verified" && <CircleAlert className="size-3.5 text-warn" />}</span>],
+    [say(PAPER_UI.submittedBy), <span key="a" className="inline-flex items-center gap-1.5">{L(from?.short ?? { en: "—", ru: "—" })}{from?.verified !== "verified" && <CircleAlert className="size-3.5 text-warn" />}</span>],
     [say(PAPER_UI.signedBy), person ? `${L(person.name)} · ${L(person.role)}` : say(dd.signedBy ?? dd.signedFor) || "—"],
     [say(PAPER_UI.when), fmtDate(doc.at, lang, true)],
     [say(PAPER_UI.howItArrived), say(dd.arrived)],

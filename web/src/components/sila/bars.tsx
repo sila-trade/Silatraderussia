@@ -54,7 +54,7 @@ export function DailyBars({ data, labels, tips, height = 168, avg = false, accen
           {avg && (
             <div className="absolute inset-x-0 z-[1] h-px bg-sea-600/70" style={{ bottom: `${(mean / top) * 100}%` }} aria-hidden>
               <span className="absolute -top-5 end-0 rounded bg-white/80 px-1.5 text-[10px] font-medium text-sea-600">
-                {lang === "ar" ? "المتوسط" : lang === "ru" ? "среднее" : "avg"} {fmt(Math.round(mean), lang)}
+                {lang === "ru" ? "среднее" : "avg"} {fmt(Math.round(mean), lang)}
               </span>
             </div>
           )}
@@ -87,7 +87,7 @@ export function DailyBars({ data, labels, tips, height = 168, avg = false, accen
         </div>
       </div>
       {!labels && (
-        <div className="mt-2 flex justify-between text-[12px] text-muted"><span>{lang === "ar" ? `قبل ${data.length} يوماً` : lang === "ru" ? `${data.length} дн. назад` : `${data.length} days ago`}</span><span>{lang === "ar" ? "اليوم" : lang === "ru" ? "Сегодня" : "Today"}</span></div>
+        <div className="mt-2 flex justify-between text-[12px] text-muted"><span>{lang === "ru" ? `${data.length} дн. назад` : `${data.length} days ago`}</span><span>{lang === "ru" ? "Сегодня" : "Today"}</span></div>
       )}
     </div>
   );

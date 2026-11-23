@@ -141,7 +141,6 @@ describe("the accepted draft's maturity against the tenor in the seller's instru
       expect(said).toMatch(/may return the accepted draft\.$/);
       expect(said).not.toMatch(/the documents/);
     }
-    expect(told.ar).toMatch(/فله إعادة الكمبيالة المقبولة\.$/);
   });
 });
 

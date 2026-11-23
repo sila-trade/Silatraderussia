@@ -17,7 +17,6 @@ import { sheetWords } from "@core/sheet-words";
 import { fmtAmount, fmtMoney, fmtPrice } from "../../web/src/lib/format";
 import { creditDetails } from "@core/credit";
 import { versionChanges } from "@core/doc-words";
-import { partAr } from "@core/parties";
 import { consigneeBox } from "@core/ebl-words";
 import { submitBlockers } from "@core/procedure";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -33,7 +32,7 @@ const item = (id: string, t: string) => { const i = file(id).checklist.find((x) 
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: [...n].map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const send = (id: string, a: { org: string; person: string }, t: string, e: Record<string, unknown>, dates?: { etd?: string; eta: string }) =>
   FORM.submitDocument(st, a, id, item(id, t).key, pdf(`${id}-${t}`), "member", dates ? { dates } as never : undefined, e as never);
-const lines = [{ desc: { en: "Combined water heater, 50 l", ar: "سخان مياه مجمع، 50 لتراً" }, hs: "8516101100", qty: 1200, unit: "pcs", unitPrice: 260, value: 312000, netKg: 21600, grossKg: 24000, packages: 1200, origin: "CN", model: "DW-50" }];
+const lines = [{ desc: { en: "Combined water heater, 50 l" }, hs: "8516101100", qty: 1200, unit: "pcs", unitPrice: 260, value: 312000, netKg: 21600, grossKg: 24000, packages: 1200, origin: "CN", model: "DW-50" }];
 
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 /** the supplier's step on its file, as its screen shows it */
@@ -94,7 +93,7 @@ describe("a file whose eBL the line is drafting on a vessel reads booked on it (
     COMMANDS.startBl(st, line, id, "form");
     COMMANDS.saveBl(st, line, id, { number: "EBL-1", booking: "BK-1", vessel: "GULF PEARL", voyage: "1", pol: "Ningbo" } as never);
     expect(file(id).etd).toBeUndefined();
-    expect(whereNow(file(id), Date.parse(AT))).toEqual({ en: "Booked on GULF PEARL", ar: "حُجزت على السفينة GULF PEARL" });
+    expect(whereNow(file(id), Date.parse(AT))).toEqual({ en: "Booked on GULF PEARL" });
     expect(linkHeadWords(st, file(id), st.orgs.ningbo, { now: Date.parse(AT) }).when.en).toBe("Booked on GULF PEARL");
   });
 });
@@ -176,9 +175,7 @@ describe("the eBL to order's line on every path the file's banks give (R22a, eve
     expect(h({ payment: "advance", exporter: "ningbo" }, "ningbo")).toBe("Made out to the shipper's order: paid in advance, the shipper endorses it to the buyer in Sila.");
     expect(h({ payment: "ncv", exporter: "ningbo" }, "gorizont")).toBe("Made out to the buyer's order: the shipper hands it over to the buyer in Sila.");
     for (const payment of ["open", "advance", "ncv"]) expect(h({ payment, exporter: "ningbo" }, "gorizont")).not.toMatch(/until paid/);
-    expect(eblOrderHint({ payment: "open", exporter: "ningbo" } as never, "gorizont").ar).toBe("صادر لأمر المشتري: في الحساب المفتوح يسلّمه الشاحن إلى المشتري في صلة مع مستنداته، ويُدفع له في الموعد المتفق عليه.");
     // and in Arabic, each with its own words
-    expect(eblOrderHint({ payment: "cad", collection: "da", bank: "nbk" } as never, "nbk").ar).toMatch(/^صادر لأمر البنك المحصِّل/);
   });
 });
 
@@ -247,7 +244,6 @@ describe("a holder on its link that hasn't registered is asked to register, not 
       // the importer is told the eBL's number and who holds it, never "eBL" again under the title (manual run 10, M142)
       const told = st.notices.filter((n) => n.org === "gorizont" && /issued/.test(n.title.en)).pop()!;
       expect(told.body.en).toMatch(/^EBL-3, held by Ningbo /);
-      expect(told.body.ar).toMatch(/^EBL-3، لدى /);
       expect(sellerStep(id).title).toBe("Pass the eBL on");
       const next = { kind: toOrder ? "endorse" : "transfer", to: "gorizont" };
       expect(titleStepWords(st, doc, next, "ningbo", file(id)).notRegistered).toBeUndefined();
@@ -272,7 +268,7 @@ describe("a holder on its link that hasn't registered is asked to register, not 
 describe("an eBL to order says so in its consignee box, as the draft the shipper approved did (R22b)", () => {
   it("to the order of the party named; blank to order; a straight bill its consignee", () => {
     const doc = (form: "to_order" | "straight", consignee?: string) => ({ consignee, ebl: { form } }) as never;
-    expect(consigneeBox(st, doc("to_order", "ningbo"))).toEqual({ en: "To the order of Ningbo Everbright Lighting Co., Ltd.", ar: "لأمر نينغبو إيفربرايت للإنارة المحدودة" });
+    expect(consigneeBox(st, doc("to_order", "ningbo"))).toEqual({ en: "To the order of Ningbo Everbright Lighting Co., Ltd." });
     expect(consigneeBox(st, doc("to_order"))?.en).toBe("To order");
     expect(consigneeBox(st, doc("straight", "gorizont"))?.en).toBe("Gorizont Trade LLC");
     expect(consigneeBox(st, doc("straight"))).toBeUndefined();
@@ -317,36 +313,9 @@ describe("the documents the seller is asked for once its proforma is in, by when
     const n = st.notices.filter((x) => x.org === "ningbo" && /has your proforma/.test(x.title.en)).at(-1)!;
     // (then each document by name, as every notice asking for documents names them: manual run 2, D612)
     expect(n.body.en).toMatch(/^\d+ documents to send: \d+ before the goods ship, and \d+ before they arrive\. Commercial invoice\. Bill of lading\./);
-    expect(n.body.ar).toContain("قبل وصولها");
   });
 });
 
-describe("an eBL is a سند: masculine wherever its lines speak of it, and its line named as the line (run L10, D463)", () => {
-  it("passed on, held, surrendered, issued: no feminine verb for the bill", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
-    COMMANDS.answerOrder(st, sup, id, true);
-    send(id, sup, "PROFORMA", { number: "PI-9", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
-    COMMANDS.askLine(st, sup, id, "pearl");
-    const line = actor("pearl");
-    COMMANDS.startBl(st, line, id, "form");
-    COMMANDS.saveBl(st, line, id, { number: "EBL-9", booking: "BK-9", vessel: "GULF PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-10-18T08:00:00.000Z", eta: "2026-11-05T08:00:00.000Z",
-      goods: [{ desc: "Combined water heaters, 50 l", packages: 1200, kind: "cartons", grossKg: 24000, cbm: 60, hs: "851610" }], containers: [{ no: "TCLU1234568", seal: "S1" }] } as never);
-    COMMANDS.sendBlForCheck(st, line, id);
-    COMMANDS.answerBl(st, sup, id, true);
-    COMMANDS.issueBl(st, line, id, "ebl", true, "gma");
-    const doc = st.docs[file(id).bl!.doc!];
-    // (held by its shipper: what to do with it)
-    expect(eblCardWords(st, file(id), doc, "ningbo")!.sub?.ar).toMatch(/^(سلّموه|انقلوه|ظهّروه)/);
-    COMMANDS.transferEbl(st, sup, id, doc.id, "gorizont", "", "", true);
-    // (passed on: the shipper reads where it is now)
-    expect(eblCardWords(st, file(id), doc, "ningbo")!.sub?.ar).toBe(`نُقل، وهو الآن لدى ${st.orgs.gorizont.short.ar}.`);
-    // (the line, its own agent at the port: named as the line, not as a shipping agent)
-    const s = { ...file(id), agent: "pearl", line: "pearl" };
-    expect(partAr(s, "pearl", "carrier")).toBe("الخط الملاحي");
-    for (const o of ["ningbo", "gorizont", "pearl"]) { const w = eblCardWords(st, file(id), doc, o); if (w?.sub) expect(w.sub.ar).not.toMatch(/(نُقلت|وهي|سُلّمت|حُوّلت|انقلوها|سلّموها|ظهّروها|تصلكم عند نقلها|لم تعد سارية)/); }
-  });
-});
 
 describe("Sila's reviewer sending a supplier's application back is between Sila and the supplier (the owner, 6 November)", () => {
   it("the buyer and its broker read only that it is being verified: no reason, no notice, nothing on the file; the supplier reads why", () => {
@@ -418,10 +387,10 @@ describe("an amount reads as documents write it (manual run 11, M145)", () => {
 
 describe("a tariff preference names what it gives and the goods' country before the goods (manual run 12, M146)", () => {
   it("the country named, never declined, in Russian", () => {
-    const c = { group: "developing", country: "EG", lines: [{ desc: { en: "Paint brushes", ar: "فرش طلاء", ru: "Кисти малярные" } }], proofs: [] } as never;
+    const c = { group: "developing", country: "EG", lines: [{ desc: { en: "Paint brushes", ru: "Кисти малярные" } }], proofs: [] } as never;
     expect(originLine(c).en).toBe("Tariff preference, 75% of the rate, for goods of Egypt: paint brushes");
     expect(originLine(c).ru).toBe("Тарифная преференция (75% ставки), страна происхождения — Египет: кисти малярные");
-    const least = { group: "least", country: "BD", lines: [{ desc: { en: "Table fans", ar: "مراوح طاولة", ru: "Вентиляторы настольные" } }], proofs: [] } as never;
+    const least = { group: "least", country: "BD", lines: [{ desc: { en: "Table fans", ru: "Вентиляторы настольные" } }], proofs: [] } as never;
     expect(originLine(least).en).toBe("Tariff preference, duty-free, for goods of Bangladesh: table fans");
   });
 });
@@ -435,7 +404,6 @@ describe("the insurance certificate's first step says each act once (manual run 
     const first = w.steps[0].text;
     expect(first.en).toMatch(/ insures the goods, gets the certificate and submits it$/);
     expect(first.en).not.toMatch(/sends the certificate/);
-    expect(first.ar).toMatch(/يؤمّن البضاعة ويحصل على الشهادة ثم يقدّم المستند$/);
   });
 });
 
@@ -453,12 +421,11 @@ describe("money is written by one formatter, prices to their own decimals (manua
       codes: ["6907211000"], share: true, broker: "tpartner", payment: "lc" } as never) as string;
     const s = file(id), row = s.checklist.find((i) => i.type === "PROFORMA")!;
     const pf = { id: "pf-m148", type: "PROFORMA", number: "PI-2026-0418", currency: "USD", total: 17280, at: AT, submittedBy: "ningbo",
-      lines: [{ desc: { en: "Dried apricots", ar: "مشمش مجفف" }, qty: 1800, unit: "carton", unitPrice: 9.6, value: 17280 }] } as never;
+      lines: [{ desc: { en: "Dried apricots" }, qty: 1800, unit: "carton", unitPrice: 9.6, value: 17280 }] } as never;
     st.docs["pf-m148"] = pf; row.doc = "pf-m148";
     const goods = creditDetails(st, s).find((r) => r.k.en === "Goods")!;
     expect(goods.v.en).toMatch(/ at USD 9\.60( · |$)/);
-    expect(goods.v.ar).toMatch(/بسعر USD 9\.60( · |$)/);
-    const now = { ...(pf as object), lines: [{ desc: { en: "Dried apricots", ar: "مشمش مجفف" }, qty: 1800, unit: "carton", unitPrice: 9.65, value: 17370 }], total: 17370 } as never;
+    const now = { ...(pf as object), lines: [{ desc: { en: "Dried apricots" }, qty: 1800, unit: "carton", unitPrice: 9.65, value: 17370 }], total: 17370 } as never;
     expect(versionChanges(pf, now)?.en).toMatch(/unit price 9\.60 → 9\.65/);
   });
 });

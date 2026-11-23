@@ -16,7 +16,7 @@ export type BrokerChoice = { how: "give" | "sign" | "wait"; id: string; note: Bi
 
 /** What a brokerage that declined this shipment said, on the day it said it. */
 export const declinedThisWords = (d: { at: string; reason?: string }): Bi => d.reason
-  ? renderBi(msg("brokerWindow.declinedWhy", { at: { date: d.at }, why: { code: d.reason.trim().replace(/[.!؟?]+$/, "") } }))
+  ? renderBi(msg("brokerWindow.declinedWhy", { at: { date: d.at }, why: { code: d.reason.trim().replace(/[.!?]+$/, "") } }))
   : renderBi(msg("brokerWindow.declined", { at: { date: d.at } }));
 
 export function brokerChoices(st: Pick<State, "orgs" | "mandates">, s: Shipment) {

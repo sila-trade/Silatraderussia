@@ -15,7 +15,6 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z", FILE = "SF-26-0415";
 const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
-const ar = { L: (x: { ar: string }) => x.ar, tx: (_: string, a: string) => a, lang: "ar" as const };
 let st: State;
 const planOf = (org: string, w: object = words) => {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === FILE)!, o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org && !x.left)!;
@@ -36,12 +35,11 @@ describe("what a party asked for and still waits on", () => {
     expect(p.body).toMatch(/^What to correct: The consignee on the B\/L/);
     expect(p.primary).toMatchObject({ kind: "message", org: "siam" });
     expect(p.also).toEqual(["Waiting for Siam Tyre Industry to present its documents"]);
-    expect(planOf("kap", ar).title).toMatch(/^بانتظار تصحيح سند الشحن من /);
   });
 
   it("a document the importer sends back leads, dated, with what to correct", () => {
     const inv = file().checklist.find((i) => i.type === "INV" && !!i.doc)!;
-    COMMANDS.returnItem(st, imp, FILE, inv.key, { en: "Wrong HS code on line 1", ar: "رمز خاطئ في السطر 1" });
+    COMMANDS.returnItem(st, imp, FILE, inv.key, { en: "Wrong HS code on line 1" });
     expect(file().checklist.find((i) => i.key === inv.key)?.returnedAt).toBe(AT);
     const p = planOf("kap");
     expect(p).toMatchObject({ tone: "wait", title: "Waiting for Siam Tyre Industry to correct the commercial invoice" });
@@ -59,7 +57,7 @@ describe("what a party asked for and still waits on", () => {
 
   it("the credit's amendment, asked of the bank", () => {
     const lc = file().checklist.find((i) => i.type === "LC")!;
-    COMMANDS.returnItem(st, imp, FILE, lc.key, { en: "Extend the latest shipment date to 30 Nov", ar: "تمديد آخر موعد للشحن" });
+    COMMANDS.returnItem(st, imp, FILE, lc.key, { en: "Extend the latest shipment date to 30 Nov" });
     const p = planOf("kap");
     expect(p).toMatchObject({ tone: "wait", title: "Waiting for Severny Kapital Bank to amend the letter of credit" });
     expect(p.body).toMatch(/^You asked for: Extend the latest shipment date to 30 Nov\./);

@@ -41,7 +41,7 @@ beforeAll(async () => {
   }
   // a notice to one person at a desk of several
   const [, second] = seats.filter((s) => s.org === "gorizont");
-  const notice = { id: "NT-kept-1", ws: "trade", org: "gorizont", person: second.person, at: new Date().toISOString(), title: { en: "Yours", ar: "لكم" }, body: { en: "", ar: "" }, href: "/trade/", read: false };
+  const notice = { id: "NT-kept-1", ws: "trade", org: "gorizont", person: second.person, at: new Date().toISOString(), title: { en: "Yours" }, body: { en: "" }, href: "/trade/", read: false };
   await pool.query("insert into notices (id, data, org, ws, person, at, read) values ($1, $2, 'gorizont', 'trade', $3, $4, false)", [notice.id, notice, second.person, notice.at]);
 });
 afterAll(async () => { await app.close(); await close(); });

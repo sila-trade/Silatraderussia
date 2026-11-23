@@ -81,7 +81,7 @@ Every error is JSON: `{ "error": "<code>", "message": "…" }`.
 | 403 | `sign_in_sila` | A signed act: its person signs it in Sila. |
 | 404 | `unknown_command` | No such command. |
 | 403 | `not_for_this_workspace` | The seat's desk doesn't send this command (a customs command from a broker's key). |
-| 409 | `refused` | The rules refused the act now. `refused` names the rule, `reason` says why in English and Arabic. |
+| 409 | `refused` | The rules refused the act now. `refused` names the rule, `reason` says why in English and Russian. |
 | 422 | `invalid`, `invalid_arguments` | The body or the arguments don't fit the command's schema; the message says which. |
 | 429 | `too_many_attempts` | A limit: 600 commands a minute per person, 600 state reads per 5 minutes, 120 uploads and 60 Autofill reads an hour. |
 

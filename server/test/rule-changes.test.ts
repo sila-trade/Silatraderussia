@@ -28,7 +28,7 @@ const open = () => {
   return id;
 };
 const sds = (layer: Rule["layer"]) => ({ layer, type: "SDS" as const, owner: "exporter" as const, due: "before_shipping" as const, when: {},
-  source: { en: "Test", ar: "اختبار" }, note: { en: "Test", ar: "اختبار" } });
+  source: { en: "Test" }, note: { en: "Test" } });
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
@@ -82,7 +82,6 @@ describe("a change to the document rules on running files", () => {
     expect(asked!.keys).not.toContain(coa.key);
     const gone = st.notices.filter((n) => n.org === "ningbo" && n.title.en === `No longer needed: Certificate of analysis · ${id}`);
     expect(gone).toHaveLength(1);
-    expect(gone[0].title.ar).toBe(`لم تعد مطلوبة: شهادة التحليل · ${id}`);
     // (the importer, on the importer's side, hears it in its own notice, not as one asked)
     expect(st.notices.some((n) => n.org === "gorizont" && n.title.en.startsWith("No longer needed"))).toBe(false);
     expect(tariffCodes("2523 25x")).toEqual([]);

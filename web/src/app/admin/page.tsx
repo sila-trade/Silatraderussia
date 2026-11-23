@@ -96,7 +96,7 @@ export default function AdminHome() {
             <div className="px-5 py-5"><DailyBars data={perDay} avg /></div>
           </Card>
           <Card>
-            <CardHeader title={say(AD_ADMIN_UI.organisations)} count={orgs.length} action={<Link href="/admin/organisations/" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent-text">{say(AD_ADMIN_UI.all)}<ArrowUpRight className="size-3.5 rtl:-scale-x-100" /></Link>} />
+            <CardHeader title={say(AD_ADMIN_UI.organisations)} count={orgs.length} action={<Link href="/admin/organisations/" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent-text">{say(AD_ADMIN_UI.all)}<ArrowUpRight className="size-3.5" /></Link>} />
             <div className="px-5 py-5"><ShareRows rows={byKind.map((k) => ({ key: k.key, label: k.label, share: k.n, value: String(k.n) }))} /></div>
           </Card>
         </div>

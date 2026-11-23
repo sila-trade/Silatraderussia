@@ -146,7 +146,7 @@ describe("an e-mail goes once", () => {
         for (const subject of ["Packing list submitted · SF-26-0950", "Commercial invoice submitted · SF-26-0950"]) {
           const id = `ML-ONCE-${ids.length}-${Date.now()}`;
           await q.query("insert into mails (id, data, version, to_org, at) values ($1, $2, 1, 'gorizont', now())", [id,
-            { id, at: new Date().toISOString(), to: "gorizont", email: "sokolova@volgastar.ru", shipment: "SF-26-0950", subject: { en: subject, ar: subject }, body: { en: "", ar: "" }, kind: "received", href: "/trade/" }]);
+            { id, at: new Date().toISOString(), to: "gorizont", email: "sokolova@volgastar.ru", shipment: "SF-26-0950", subject: { en: subject }, body: { en: "" }, kind: "received", href: "/trade/" }]);
           ids.push(id);
         }
         await queueWorkflowMails(q, ids, "link:REQ-once");

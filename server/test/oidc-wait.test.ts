@@ -42,12 +42,12 @@ describe("signing in while Keycloak starts", () => {
     expect(r.statusCode).toBe(503);
     expect(r.headers["content-type"]).toMatch(/text\/html/);
     expect(r.headers["retry-after"]).toBe("5");
-    expect(r.body).toContain("Sign-in is starting");
+    expect(r.body).toContain("Вход запускается");
     expect(r.body).toContain(`<meta http-equiv="refresh" content="5;url=/api/auth/oidc/start?return=%2Ftrade%2F">`);
     expect(r.body).not.toMatch(/statusCode|Internal Server Error/);
-    const ar = await app.inject({ method: "GET", url: "/api/auth/oidc/start", headers: { "accept-language": "ar-KW,ar;q=0.9,en;q=0.5" } });
-    expect(ar.body).toContain(`dir="rtl"`);
-    expect(ar.body).toContain("تسجيل الدخول قيد البدء");
+    const en = await app.inject({ method: "GET", url: "/api/auth/oidc/start?lang=en" });
+    expect(en.body).toContain(`lang="en"`);
+    expect(en.body).toContain("Sign-in is starting");
   });
 
   it("carries on to Keycloak once it answers", async () => {

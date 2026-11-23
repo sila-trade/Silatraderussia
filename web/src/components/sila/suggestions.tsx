@@ -45,7 +45,7 @@ export function Suggestions() {
           ) : (
             <>
               <p className="mt-1 text-[12.5px] text-muted">{say(L_SUGGESTIONS_UI.somethingWrongUnclearOrMissing)}</p>
-              <textarea aria-label={say(L_SUGGESTIONS_UI.yourSuggestion)} rows={4} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} dir={lang === "ar" ? "rtl" : "ltr"} className={cx(field, "mt-3 resize-y")} />
+              <textarea aria-label={say(L_SUGGESTIONS_UI.yourSuggestion)} rows={4} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} dir={"ltr"} className={cx(field, "mt-3 resize-y")} />
               {state === "failed" && <p className="mt-1 text-[12.5px] text-bad">{say(L_SUGGESTIONS_UI.itDidnTGoTry)}</p>}
               <div className="mt-3 flex justify-end">
                 <button disabled={!text.trim() || state === "sending"} onClick={send} className={cx(btn.primary, "px-3 py-1.5")}>{say(L_SUGGESTIONS_UI.send)}</button>

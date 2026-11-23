@@ -174,7 +174,7 @@ describe("signing a consequential act", () => {
     expect((await sup.finish(begun.id, { method: "name", name: "Chen Wei" })).json().error).toBe("code_needed");
     expect((await sup.finish(begun.id, { method: "idp" })).statusCode).toBe(422);
     expect((await sup.finish(begun.id, { method: "code", name: "Chen Wei", code: code.data.code })).json()).toEqual({ signature: begun.id, method: "code" });
-    expect((await sup.send("submitDocument", [file, pl, null, null, null, { number: "BW-PI-26-SIGN", currency: "USD", total: 2000, payBank: "Bank of Ningbo", payBic: "BKNBCN2NXXX", payAccount: "6222 0212 3456 7890", lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "", qty: 1000, unit: "pcs", unitPrice: 2, value: 2000, netKg: 0, grossKg: 0, packages: 0, origin: "" }] }], begun.id)).json().changed).toBe(true);
+    expect((await sup.send("submitDocument", [file, pl, null, null, null, { number: "BW-PI-26-SIGN", currency: "USD", total: 2000, payBank: "Bank of Ningbo", payBic: "BKNBCN2NXXX", payAccount: "6222 0212 3456 7890", lines: [{ desc: { en: "LED lamps" }, hs: "", qty: 1000, unit: "pcs", unitPrice: 2, value: 2000, netKg: 0, grossKg: 0, packages: 0, origin: "" }] }], begun.id)).json().changed).toBe(true);
     expect((await pool.query("select evidence from signatures where id = $1", [begun.id])).rows[0].evidence).toEqual({ name: "Chen Wei", mailbox: "docs@brightway-lighting.example", sitting: expect.stringMatching(/^[0-9a-f]{64}$/) });
     const named = (await pool.query<{ data: { name: { en: string }; unnamed?: boolean } }>("select data from people where id = $1", [contact.id])).rows[0].data;
     expect(named.name.en).toBe("Chen Wei");

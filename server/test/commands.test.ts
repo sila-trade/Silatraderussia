@@ -79,13 +79,13 @@ const CASES: [string, Caller, string, unknown[]][] = [
   // (the packing list before the invoice: an invoice giving each line's packages and weights stands for one still to send,
   // Customs Instruction 43/2024)
   ["supplier submits the packing list", link("SF-26-0412", "ningbo", "p-chen"), "submitDocument", ["SF-26-0412", "PL", { name: "pl.pdf", size: 80_000 }, null, null, { number: "NB-PL-26-0091", packages: 320, grossKg: 3860, netKg: 3360,
-    lines: [{ desc: { en: "LED lamps 9 W", ar: "مصابيح LED 9 واط" }, hs: "", qty: 12000, unit: "pcs", unitPrice: 0, value: 0, packages: 120, grossKg: 1140, netKg: 960, origin: "" },
-      { desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "", qty: 800, unit: "pcs", unitPrice: 0, value: 0, packages: 200, grossKg: 2720, netKg: 2400, origin: "" }] }]],
+    lines: [{ desc: { en: "LED lamps 9 W" }, hs: "", qty: 12000, unit: "pcs", unitPrice: 0, value: 0, packages: 120, grossKg: 1140, netKg: 960, origin: "" },
+      { desc: { en: "LED panel fittings" }, hs: "", qty: 800, unit: "pcs", unitPrice: 0, value: 0, packages: 200, grossKg: 2720, netKg: 2400, origin: "" }] }]],
   ["supplier submits the invoice on its link, with its lines", link("SF-26-0412", "ningbo", "p-chen"), "submitDocument", ["SF-26-0412", "INV", { name: "invoice.pdf", size: 120_000 }, null, null, {
     number: "NB-INV-26-0091", date: "2026-10-01T06:00:00.000Z", currency: "USD", incoterm: "FOB Ningbo",
     lines: [
-      { desc: { en: "LED lamps 9 W", ar: "مصابيح LED 9 واط" }, hs: "8539520001", qty: 12000, unit: "pcs", unitPrice: 0.62, value: 7440, netKg: 960, grossKg: 1140, packages: 120, origin: "CN", model: "EB-A60-9W" },
-      { desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "9405420039", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" },
+      { desc: { en: "LED lamps 9 W" }, hs: "8539520001", qty: 12000, unit: "pcs", unitPrice: 0.62, value: 7440, netKg: 960, grossKg: 1140, packages: 120, origin: "CN", model: "EB-A60-9W" },
+      { desc: { en: "LED panel fittings" }, hs: "9405420039", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" },
     ] }]],
   ["the supplier adds a note to the file", link("SF-26-0412", "ningbo", "p-chen"), "addDocument", ["SF-26-0412", "NOTE", null, { number: "NB-NOTE-26-1" }]],
   ["importer reminds the supplier", seat("trade", "gorizont", "p-sokolova"), "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]]],
@@ -100,23 +100,23 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["licensed broker approves the declaration", seat("broker", "tpartner", "p-orlov"), "approveDeclaration", ["SF-26-0398"]],
   // a file that reached the post: its invoice in and sent to customs
   ["officer opens the pack", seat("customs", "fts", "p-petrov"), "viewPack", ["SF-26-0418"]],
-  ["officer asks a question", seat("customs", "fts", "p-petrov"), "askQuestion", ["SF-26-0418", { en: "Send the mill certificate", ar: "أرسلوا شهادة المصنع" }, "INSPECTION"]],
+  ["officer asks a question", seat("customs", "fts", "p-petrov"), "askQuestion", ["SF-26-0418", { en: "Send the mill certificate" }, "INSPECTION"]],
   ["officer marks a file reviewed", seat("customs", "fts", "p-petrov"), "markReviewed", ["SF-26-0418"]],
   ["agency opens a file", seat("agency", "rsn", "p-belova"), "viewAgencyFile", ["SF-26-0389"]],
-  ["agency plans sampling", seat("agency", "rsn", "p-belova"), "planAgency", ["SF-26-0389", "sample", { on: "2026-10-09T06:00:00.000Z", place: { en: "Pogranichny road crossing post", ar: "Pogranichny road crossing" } }]],
-  ["Sila records an agency's circular", seat("admin", "sila", "p-grigorieva"), "publishBan", [{ body: "rsn", ref: "RPN-M-2026-031", issued: "2026-10-01T09:00:00+03:00", hs: ["0910"], product: { en: "Turmeric", ar: "كركم" }, countries: ["IN"], action: "test", hazard: { en: "Lead chromate", ar: "كرومات الرصاص" } }]],
+  ["agency plans sampling", seat("agency", "rsn", "p-belova"), "planAgency", ["SF-26-0389", "sample", { on: "2026-10-09T06:00:00.000Z", place: { en: "Pogranichny road crossing post" } }]],
+  ["Sila records an agency's circular", seat("admin", "sila", "p-grigorieva"), "publishBan", [{ body: "rsn", ref: "RPN-M-2026-031", issued: "2026-10-01T09:00:00+03:00", hs: ["0910"], product: { en: "Turmeric" }, countries: ["IN"], action: "test", hazard: { en: "Lead chromate" } }]],
   ["supplier confirms what Sila read", seat("trade", "hansa", "p-jonas"), "resolveReview", ["RV-0409-INV", "DE"]],
   ["Sila verifies a supplier", seat("admin", "sila", "p-grigorieva"), "decideVerification", ["KYB-0091", true, "Registry extract matches"]],
   ["supplier adds a bank account with its bank's letter", seat("trade", "siam", "p-somchai"), "addAccount", ["123-4-56789-0", "Kasikornbank, KASITHBK", { name: "letter.pdf", size: 48_000 }]],
-  ["importer messages its broker", seat("trade", "gorizont", "p-sokolova"), "sendMessage", ["tpartner", { en: "The invoice is in", ar: "وصلت الفاتورة" }, "SF-26-0412"]],
+  ["importer messages its broker", seat("trade", "gorizont", "p-sokolova"), "sendMessage", ["tpartner", { en: "The invoice is in" }, "SF-26-0412"]],
   ["broker reads it", seat("broker", "tpartner", "p-orlov"), "readMessages", ["gorizont", "SF-26-0412"]],
   ["importer clears its notices", seat("trade", "gorizont", "p-sokolova"), "markRead", ["trade"]],
   ["admin adds a colleague", seat("trade", "gorizont", "p-sokolova"), "addMember", [{ name: "Nina Rybakova", email: "noor@gorizont.example", title: "Logistics", admin: false }]],
   ["importer appoints a second broker", seat("trade", "kap", "p-kap"), "appointBroker", ["tpartner", true]],
-  ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-grigorieva"), "addOrg", [{ kind: "carrier", name: { en: "Nevsky Shipping Agency", ar: "Nevsky Shipping Agency" }, email: "do@nevsky-agency.ru", country: "RU" }]],
+  ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-grigorieva"), "addOrg", [{ kind: "carrier", name: { en: "Nevsky Shipping Agency" }, email: "do@nevsky-agency.ru", country: "RU" }]],
   ["importer uploads its chamber membership", seat("trade", "gorizont", "p-sokolova"), "addPaper", ["CHAMBERCERT", { name: "chamber.pdf", size: 40_000, sha256: "a".repeat(64) }, { number: "TPP-77120", validUntil: "2027-03-31T06:00:00.000Z" }]],
   ["importer uploads its renewed import licence", seat("trade", "gorizont", "p-sokolova"), "addPaper", ["IL", { name: "il.pdf", size: 40_000, sha256: "b".repeat(64) }, { number: "IL-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }]],
-  ["Sila adds a rule", seat("admin", "sila", "p-grigorieva"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "FCS circular", ar: "تعميم الجمارك" }, note: { en: "Safety data sheet", ar: "صحيفة بيانات السلامة" } }]],
+  ["Sila adds a rule", seat("admin", "sila", "p-grigorieva"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "FCS circular" }, note: { en: "Safety data sheet" } }]],
   ["importer cancels a file", seat("trade", "gorizont", "p-sokolova"), "cancelShipment", ["SF-26-0418", "Order cancelled by the buyer"]],
 ];
 
@@ -147,10 +147,10 @@ describe("commands on a slice match the whole state", () => {
     const item = (id: string, t: string) => world.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === t)!;
     const a = (await both(imp, "createShipment", [opening])).result as string;
     await both(imp, "submitDocument", [a, item(a, "LC").key, { name: "lc.pdf", size: 1000 }, null, null, { number: "ILC-26-77", currency: "USD", total: 30000, validUntil: "2027-04-30", calls: ["INV", "SWB"] }]);
-    await both(sup, "submitDocument", [a, item(a, "INV").key, { name: "inv-a.pdf", size: 1000 }, null, null, { number: "NB-INV-26-77", currency: "USD", total: 20000, lines: [{ desc: { en: "Wooden office desks", ar: "مكاتب خشبية" }, hs: "9403301100", qty: 2000, unit: "pcs", unitPrice: 10, value: 20000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
+    await both(sup, "submitDocument", [a, item(a, "INV").key, { name: "inv-a.pdf", size: 1000 }, null, null, { number: "NB-INV-26-77", currency: "USD", total: 20000, lines: [{ desc: { en: "Wooden office desks" }, hs: "9403301100", qty: 2000, unit: "pcs", unitPrice: 10, value: 20000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
     const b = (await both(imp, "createShipment", [{ ...opening, credit: a }])).result as string;
     expect(world.shipments.find((x) => x.id === b)?.drawnUnder).toEqual({ file: a, ref: "ILC-26-77" });
-    await both(sup, "submitDocument", [b, item(b, "INV").key, { name: "inv-b.pdf", size: 1000 }, null, null, { number: "NB-INV-26-78", currency: "USD", total: 12000, lines: [{ desc: { en: "Wooden office desks", ar: "مكاتب خشبية" }, hs: "9403301100", qty: 1200, unit: "pcs", unitPrice: 10, value: 12000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
+    await both(sup, "submitDocument", [b, item(b, "INV").key, { name: "inv-b.pdf", size: 1000 }, null, null, { number: "NB-INV-26-78", currency: "USD", total: 12000, lines: [{ desc: { en: "Wooden office desks" }, hs: "9403301100", qty: 1200, unit: "pcs", unitPrice: 10, value: 12000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
     expect(world.shipments.find((x) => x.id === b)!.checks.find((c) => c.key === "credit")?.detail.en).toMatch(new RegExp(`USD 20,000 of the credit's USD 30,000 is drawn on ${a}, leaving USD 10,000`));
   });
   it("importer releases what the supplier sent to its broker and customs", async () => {
@@ -176,7 +176,7 @@ describe("commands on a slice match the whole state", () => {
     const a = { org: "gorizont", person: "p-sokolova" };
     const s = world.shipments.find((x) => x.importer === "gorizont" && x.checklist.some((i) => canReturn(world, a, x, i)))!;
     const it = s.checklist.find((i) => canReturn(world, a, s, i))!;
-    await both(seat("trade", "gorizont", "p-sokolova"), "returnItem", [s.id, it.key, { en: "Weights don't match the invoice", ar: "الأوزان لا تطابق الفاتورة" }]);
+    await both(seat("trade", "gorizont", "p-sokolova"), "returnItem", [s.id, it.key, { en: "Weights don't match the invoice" }]);
     expect(world.shipments.find((x) => x.id === s.id)!.checklist.find((i) => i.key === it.key)!.state).toBe("needs_correction");
   });
   it("parties named by e-mail are found, not made twice", async () => {

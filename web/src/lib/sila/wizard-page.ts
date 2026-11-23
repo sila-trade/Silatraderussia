@@ -14,7 +14,7 @@ import { fromQuestion } from "./rows";
 // asks, whether it is answered, who takes the file, and the documents the file will need. The form lays the steps out
 // with their fields and decides nothing; the walks and tests read the same.
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 /** The transport document as the form has it so far: by sea, the bill the importer chose (a sea waybill is not a bill of lading). */
 /** The transport document by name: a sea waybill, a charter party bill in bulk, a multimodal bill by road, as the file
  * will ask it (catalog.ts docOn); else the mode's own. */
@@ -24,10 +24,10 @@ export const transportDoc = (m: Mode, bill?: string, kind: { bulk?: boolean; mul
   const n = docOn({ mode: m, billKind: bill as BlKind | undefined, ...(kind.bulk ? { bulk: true as const } : {}), ...(kind.multimodal ? { multimodal: true as const } : {}) },
     transportRowType({ mode: m, ...(kind.multimodal ? { multimodal: true as const } : {}) }));
   // (a common noun inside the form's sentences: "the road consignment note (CMR) confirms them")
-  return { en: lowerFirst(n.en), ar: n.ar, ru: lowerFirst(ruOf(n)) };
+  return { en: lowerFirst(n.en), ru: lowerFirst(ruOf(n)) };
 };
 export type Step = "supplier" | "goods" | "deal" | "transport" | "broker";
-export const STEP_NAME: Record<Step, Bi> = { supplier: b("Supplier", "المورد", "Поставщик"), goods: b("Goods", "البضاعة", "Товары"), deal: b("Deal", "الصفقة", "Сделка"), transport: b("Transport", "النقل", "Транспорт"), broker: b("Broker", "المخلّص", "Таможенный представитель") };
+export const STEP_NAME: Record<Step, Bi> = { supplier: b("Supplier", "Поставщик"), goods: b("Goods", "Товары"), deal: b("Deal", "Сделка"), transport: b("Transport", "Транспорт"), broker: b("Broker", "Таможенный представитель") };
 /** The payments a shipment from several suppliers goes under: no credit or collection (one beneficiary, one drawer). */
 export const SEVERAL: string[] = ["open", "advance", "ncv"];
 export const isEmail = (x: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim());
@@ -131,7 +131,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const othersOk = others.every((o) => o.codes.length > 0 && (!!o.origin || originGroup(otherHome(o)) === "other") && tariffLines(o.codes.map((hs) => ({ hs })))?.every((l) => !l.prohibited.length) !== false
     && (o.exporter === "__new" ? !!o.newName.trim() && isEmail(o.newEmail) && !!o.newCountry : !!o.exporter && o.exporter !== f.exporter && others.filter((x) => x.exporter === o.exporter).length === 1));
   const category: Goods = kw ? goodsOf(kw) : "general";
-  const goods: Bi = kw ? goodsName(kw) : { en: "", ar: "", ru: "" };
+  const goods: Bi = kw ? goodsName(kw) : { en: "", ru: "" };
   // where the goods are made: the supplier's country unless the importer says otherwise (a trader re-exporting). A
   // supplier's country that uses the EAEU's tariff preferences isn't assumed: that origin is a claim, so the importer states it
   const supplierCountry = f.exporter === "__new" ? f.newCountry : st.orgs[f.exporter]?.country ?? "";
@@ -212,19 +212,19 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // 16 November: the preview said "Airline's cargo agent" where the file opened asking the forwarder)
   const unnamedAgent = (i: ChecklistItem): Bi | undefined => (issuerOf(draft, i) === UNNAMED_AGENT ? agentRoleOf(st, { ...draft, checklist }) : undefined);
   const sections: { key: Layer; title: Bi; empty?: Bi }[] = [
-    { key: "baseline", title: b("Basic documents", "المستندات الأساسية", "Основные документы") },
+    { key: "baseline", title: b("Basic documents", "Основные документы") },
     country
-      ? { key: "origin", title: wizardWords.madeIn(COUNTRY[country] ?? { en: country, ar: country }) }
-      : { key: "origin", title: b("Where the goods are made", "بلد المنشأ", "Где произведены товары"), empty: b("Added when you say where the goods are made.", "تُضاف عند تحديد بلد المنشأ.", "Добавляется, когда вы укажете, где произведены товары.") },
+      ? { key: "origin", title: wizardWords.madeIn(COUNTRY[country] ?? { en: country }) }
+      : { key: "origin", title: b("Where the goods are made", "Где произведены товары"), empty: b("Added when you say where the goods are made.", "Добавляется, когда вы укажете, где произведены товары.") },
     // one heading for what every line needs (permits, certificates, product papers such as the SDS): a shipment's lines
     // can fall to several bodies (laptops and air conditioners)
-    { key: "goods", title: b("For these goods", "لهذه البضاعة", "Для этих товаров"),
-      empty: kindKnown ? b("Nothing more for these goods.", "لا تحتاج هذه البضاعة إلى مستند آخر.", "Для этих товаров больше ничего.") : b("Added when you pick the goods.", "تُضاف عند اختيار البضاعة.", "Добавляется, когда вы выберете товары.") },
+    { key: "goods", title: b("For these goods", "Для этих товаров"),
+      empty: kindKnown ? b("Nothing more for these goods.", "Для этих товаров больше ничего.") : b("Added when you pick the goods.", "Добавляется, когда вы выберете товары.") },
     mode
-      ? { key: "mode", title: mode === "sea" ? b("By sea", "بحراً", "Морем") : mode === "air" ? b("By air", "جواً", "Воздухом") : b("By road", "براً", "Автотранспортом") }
-      : { key: "mode", title: b("Transport documents", "مستندات النقل", "Транспортные документы"), empty: b("Added when you choose how the goods travel.", "تُضاف عند اختيار وسيلة النقل.", "Добавляется, когда вы выберете способ перевозки.") },
+      ? { key: "mode", title: mode === "sea" ? b("By sea", "Морем") : mode === "air" ? b("By air", "Воздухом") : b("By road", "Автотранспортом") }
+      : { key: "mode", title: b("Transport documents", "Транспортные документы"), empty: b("Added when you choose how the goods travel.", "Добавляется, когда вы выберете способ перевозки.") },
     { key: "terms", title: wizardWords.terms(incoterm) },
-    { key: "payment", title: payBi ?? b("Payment", "الدفع", "Оплата") },
+    { key: "payment", title: payBi ?? b("Payment", "Оплата") },
   ];
   // everything the supplier's request asks for, the transport document too when the seller ships it
   const fromSupplier = checklist.filter((i) => i.owner === draft.exporter).length;

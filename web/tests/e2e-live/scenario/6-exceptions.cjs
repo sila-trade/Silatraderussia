@@ -114,7 +114,7 @@ stage("exceptions", async (k) => {
   const renew = san.locator("li").filter({ hasText: "Import licence" }).getByRole("button", { name: /Upload renewed/ });
   if (await renew.count()) {
     await renew.first().click(); await san.waitForTimeout(400);
-    const spec = C.russiaPaper(C.SANABEL, { title: "Import licence (renewed)", titleAr: "رخصة استيراد (مجددة)", number: "IL-2027-310455", date: day(0), validUntil: day(365), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerAr: "وزارة التجارة والصناعة", text: "Renewal of import licence IL-2026-310455 for one year.", textAr: "تجديد رخصة الاستيراد لمدة سنة." });
+    const spec = C.russiaPaper(C.SANABEL, { title: "Import licence (renewed)", titleRu: "Лицензия на импорт (продлена)", number: "IL-2027-310455", date: day(0), validUntil: day(365), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerRu: "Министерство промышленности и торговли Российской Федерации", text: "Renewal of import licence IL-2026-310455 for one year.", textRu: "Лицензия на импорт продлена на один год." });
     await san.locator("input[type=file]").first().setInputFiles(await k.pdf("sanabel-il-2027.pdf", spec)); await san.waitForTimeout(1500);
     await san.fill("#e-number", "IL-2027-310455");
     if (await san.locator("#e-issuingBody").count()) await san.fill("#e-issuingBody", "Ministry of Industry and Trade of the Russian Federation");
@@ -159,7 +159,7 @@ stage("exceptions", async (k) => {
   const bad = await k.page("bad-registrant");
   await go(bad, "/register/", 800);
   await bad.getByRole("button", { name: /Trading company/ }).click();
-  for (const [sel, v] of [["#r-name", "Gulf Star General Trading"], ["#r-cr", "CR 600112"], ["#r-city", "Kolpino"], ["#r-email", "info@volgastartrading.example"], ["#r-licence", "IL-2026-999001"], ["#r-customsCode", "160011"], ["#r-person", "Maxim Vasiliev"], ["#r-role", "Partner"], ["#r-personEmail", "mubarak@volgastartrading.example"], ["#r-pw", k.PW], ["#r-pw2", k.PW]]) if (await bad.locator(sel).count()) await bad.fill(sel, v);
+  for (const [sel, v] of [["#r-name", "Volga Star General Trading"], ["#r-cr", "CR 600112"], ["#r-city", "Kolpino"], ["#r-email", "info@volgastartrading.example"], ["#r-licence", "IL-2026-999001"], ["#r-customsCode", "160011"], ["#r-person", "Maxim Vasiliev"], ["#r-role", "Partner"], ["#r-personEmail", "mubarak@volgastartrading.example"], ["#r-pw", k.PW], ["#r-pw2", k.PW]]) if (await bad.locator(sel).count()) await bad.fill(sel, v);
   await bad.getByRole("button", { name: /Register and start/ }).click(); await bad.waitForTimeout(1500);
   const conf = await mail("mubarak@volgastartrading.example", /confirm/i);
   if (conf?.link) {
@@ -171,34 +171,34 @@ stage("exceptions", async (k) => {
     if (await up.count()) {
       await up.click(); await bad.waitForTimeout(400);
       // the certificate it uploads names another company: what Sila's reviewer catches
-      const spec = C.russiaPaper({ ...C.SANABEL, name: "Gulf Star Contracting Co.", nameAr: "شركة نجمة الخليج للمقاولات", cr: "CR 600113", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" }, { title: "Commercial registration certificate", titleAr: "شهادة قيد في السجل التجاري", number: "CR 600113", date: day(-400), validUntil: day(300), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerAr: "وزارة التجارة والصناعة", text: "Gulf Star Contracting Co. is entered in the commercial register under number CR 600113, for contracting.", textAr: "مقاولات." });
+      const spec = C.russiaPaper({ ...C.SANABEL, name: "Volga Star Contracting LLC", nameRu: "ООО «Волга Стар Строй»", cr: "CR 600113", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" }, { title: "Commercial registration certificate", titleRu: "Лист записи ЕГРЮЛ", number: "CR 600113", date: day(-400), validUntil: day(300), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerRu: "Министерство промышленности и торговли Российской Федерации", text: "Volga Star Contracting LLC is entered in the commercial register under number CR 600113, for contracting.", textRu: "Строительство." });
       await bad.locator("input[type=file]").first().setInputFiles(await k.pdf("volgastar-cr.pdf", spec)); await bad.waitForTimeout(1500);
       await bad.fill("#e-number", "CR 600112"); if (await bad.locator("#e-validUntil").count()) await bad.fill("#e-validUntil", day(300));
       await bad.getByRole("button", { name: /^Sign and add$|^Sign and replace$/ }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW);
     }
     // its other papers, so the application is complete and comes to Sila's reviewer
-    const gs = { ...C.SANABEL, name: "Gulf Star General Trading", nameAr: "نجمة الخليج للتجارة العامة", cr: "CR 600112", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" };
+    const gs = { ...C.SANABEL, name: "Volga Star General Trading", nameRu: "ООО «Волга Стар Трейдинг»", cr: "CR 600112", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" };
     for (let i = 0; i < 4; i++) {
       await go(bad, "/trade/", 1200);
       const more = bad.locator("main li").getByRole("button", { name: /^Add$/ });
       if (!(await more.count())) break;
       const title = (await more.first().locator("xpath=ancestor::li[1]").innerText()).split("\n")[0];
       await more.first().click(); await bad.waitForTimeout(400);
-      await bad.locator("input[type=file]").first().setInputFiles(await k.pdf(`volgastar-paper-${i}.pdf`, C.russiaPaper(gs, { title, titleAr: title, number: `GS-${i}-600112`, date: day(-200), validUntil: day(300), issuer: "Chamber of Commerce and Industry of the Russian Federation", issuerAr: "غرفة تجارة وصناعة روسيا", text: `${title} of Gulf Star General Trading.` }))); await bad.waitForTimeout(1500);
+      await bad.locator("input[type=file]").first().setInputFiles(await k.pdf(`volgastar-paper-${i}.pdf`, C.russiaPaper(gs, { title, titleRu: title, number: `GS-${i}-600112`, date: day(-200), validUntil: day(300), issuer: "Chamber of Commerce and Industry of the Russian Federation", issuerRu: "Торгово-промышленная палата Российской Федерации", text: `${title} of Volga Star General Trading.` }))); await bad.waitForTimeout(1500);
       await bad.fill("#e-number", i === 0 && /licence/i.test(title) ? "IL-2026-999001" : `GS-${i}-600112`);
       if (await bad.locator("#e-validUntil").count()) await bad.fill("#e-validUntil", day(300));
       await bad.getByRole("button", { name: /^Sign and add$|^Sign and replace$/ }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW); await bad.waitForTimeout(1000);
     }
   }
   await go(adm, "/admin/verifications/", 1800);
-  const rowBad = adm.locator("div").filter({ has: adm.getByText("Gulf Star General Trading", { exact: true }) }).filter({ has: adm.getByRole("button", { name: /Reject|Decline/ }) }).last();
+  const rowBad = adm.locator("div").filter({ has: adm.getByText("Volga Star General Trading", { exact: true }) }).filter({ has: adm.getByRole("button", { name: /Reject|Decline/ }) }).last();
   if (await rowBad.count()) {
     await rowBad.getByRole("button", { name: /Reject|Decline/ }).first().click(); await adm.waitForTimeout(300);
     const why = adm.getByRole("dialog").locator("textarea, input[type=text]").first();
-    if (await why.count()) await why.fill("The commercial registration uploaded is CR 600113 for Gulf Star Contracting Co., a contracting company: it doesn't match CR 600112 or an import licence holder.");
+    if (await why.count()) await why.fill("The commercial registration uploaded is CR 600113 for Volga Star Contracting LLC, a contracting company: it doesn't match CR 600112 or an import licence holder.");
     await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
-    const rej = await until(adm, (st) => Object.values(st.orgs).some((o2) => o2.name.en === "Gulf Star General Trading" && o2.verified !== "pending"));
-    ok(Object.values(rej.orgs).some((o2) => o2.name.en === "Gulf Star General Trading" && o2.verified === "unverified"), "Sila's reviewer rejects a registration whose papers name another company, signed, with the reason");
+    const rej = await until(adm, (st) => Object.values(st.orgs).some((o2) => o2.name.en === "Volga Star General Trading" && o2.verified !== "pending"));
+    ok(Object.values(rej.orgs).some((o2) => o2.name.en === "Volga Star General Trading" && o2.verified === "unverified"), "Sila's reviewer rejects a registration whose papers name another company, signed, with the reason");
   } else ok(false, `Sila has no way to reject the registration: ${await seen(adm, 40)}`);
 
   // ---------------------------------------------------------------- Sila suspends the Turkish supplier on a registry notice, then reinstates it
@@ -271,7 +271,7 @@ stage("exceptions", async (k) => {
   const live = await fetch("http://127.0.0.1:8097/rsn-procedures").then((r) => r.text()).catch(() => "");
   const at = live.indexOf("</tr>", live.lastIndexOf("Bytes "));
   if (at > 0) {
-    const guide = "اشتراطات استيراد الألبان ومنتجاتها";
+    const guide = "Требования к ввозу молока и молочной продукции";
     fs.mkdirSync(path.dirname(pafnNext), { recursive: true });
     fs.writeFileSync(pafnNext, `${live.slice(0, at + 5)}
                 <tr>

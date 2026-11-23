@@ -46,7 +46,7 @@ describe("a declared file is closed and archived", () => {
     expect(canAddDocument(s, imp)).toBe(false);
     expect(releaseTargets(st, imp, s)).toEqual([]);
     expect(() => FORM.addDocument(st, imp, DONE, "OTHER", { name: "x.pdf", size: 10 }, { number: "X-1" })).toThrow(/closed and archived/);
-    COMMANDS.sendMessage(st, imp, broker.org, { en: "The duty on this one", ar: "الرسوم على هذه الشحنة" }, DONE);
+    COMMANDS.sendMessage(st, imp, broker.org, { en: "The duty on this one" }, DONE);
     expect(st.messages.at(-1)?.shipment).toBe(DONE);
   });
 });

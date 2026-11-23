@@ -45,7 +45,7 @@ export async function keyHolds(pool: Pool, id: string) {
 
 /** A person's keys, newest first: the ones in use, and those revoked or run out in the last month. */
 export async function listApiKeys(pool: Pool, userId: string) {
-  return (await pool.query<KeyRow & { org_name: { en: string; ar: string; ru?: string } | null }>(
+  return (await pool.query<KeyRow & { org_name: { en: string; ru?: string } | null }>(
     `select k.*, o.data->'short' as org_name from api_keys k left join orgs o on o.id = k.org
       where k.user_id = $1 and coalesce(k.revoked_at, k.expires_at) > now() - interval '30 days' order by k.created_at desc`, [userId])).rows;
 }

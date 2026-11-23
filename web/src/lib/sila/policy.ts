@@ -422,8 +422,8 @@ export const canAskDocument = (st: St, s: Shipment, a: Actor) => !!person(st, a)
  * supplier has sent are a sale of a file of their own.
  */
 export function paymentFixed(st: Pick<State, "docs" | "bankSets">, s: Shipment): Bi | undefined {
-  if (s.bank && bankAtWork(st, s, s.bank)) return { en: "The bank is acting on this file's credit or collection: the payment stays as it is", ar: "يعمل البنك على اعتماد هذا الملف أو تحصيله: يبقى الدفع كما هو", ru: "Банк действует по аккредитиву или инкассо этого досье: платеж остается без изменений" };
-  if (s.payment === "ncv" && s.checklist.some((i) => i.owner === s.exporter && docIn(i))) return { en: "The supplier has sent its documents for goods of no commercial value: a sale of them is a file of its own", ar: "أرسل المورد مستنداته لبضاعة بدون قيمة تجارية: بيعها ملف مستقل", ru: "Поставщик направил документы на товары без коммерческой стоимости: их продажа — отдельное досье" };
+  if (s.bank && bankAtWork(st, s, s.bank)) return { en: "The bank is acting on this file's credit or collection: the payment stays as it is", ru: "Банк действует по аккредитиву или инкассо этого досье: платеж остается без изменений" };
+  if (s.payment === "ncv" && s.checklist.some((i) => i.owner === s.exporter && docIn(i))) return { en: "The supplier has sent its documents for goods of no commercial value: a sale of them is a file of its own", ru: "Поставщик направил документы на товары без коммерческой стоимости: их продажа — отдельное досье" };
   return undefined;
 }
 /** Whom a company on the file asks for a document: any other company on it; one on it only by what it was asked, those who asked it. */
@@ -462,22 +462,22 @@ export const sendTargets = (st: St, s: Shipment, a: Actor, id: string) => sendRe
  * after pressing (the owner, 31 October, from hosted: "It is already asked of them on this file").
  */
 export function askRefusal(st: St, s: Shipment, a: Actor, type: DocType, from: string | undefined, name = "", byEmail = false): (Bi & { code: string }) | undefined {
-  if (!canAskDocument(st, s, a)) return { code: "not_on_file", en: "Only a company on the file asks for a document", ar: "لا يطلب المستندَ إلا شركةٌ في الملف", ru: "Запросить документ может только компания, участвующая в досье" };
-  if (type === "OTHER" && !name.trim()) return { code: "no_name", en: "Name the document", ar: "سمّوا المستند", ru: "Укажите документ" };
-  if (PAPER_TYPES.includes(type)) return { code: "company_paper", en: "A company's papers are on its account, not asked on a file", ar: "أوراق الشركة في حسابها، ولا تُطلب في ملف", ru: "Документы компании хранятся в ее учетной записи и не запрашиваются в досье" };
+  if (!canAskDocument(st, s, a)) return { code: "not_on_file", en: "Only a company on the file asks for a document", ru: "Запросить документ может только компания, участвующая в досье" };
+  if (type === "OTHER" && !name.trim()) return { code: "no_name", en: "Name the document", ru: "Укажите документ" };
+  if (PAPER_TYPES.includes(type)) return { code: "company_paper", en: "A company's papers are on its account, not asked on a file", ru: "Документы компании хранятся в ее учетной записи и не запрашиваются в досье" };
   // (one on the file only by what it was asked asks those who asked it, and brings in nobody)
-  if (byEmail && askedOnly(s, a.org)) return { code: "not_on_file", en: "Ask the company that asked you", ar: "اطلبوه من الشركة التي طلبت منكم", ru: "Запросите у компании, которая запросила у вас" };
+  if (byEmail && askedOnly(s, a.org)) return { code: "not_on_file", en: "Ask the company that asked you", ru: "Запросите у компании, которая запросила у вас" };
   // (`from` undefined: a company named by its e-mail that is new to Sila, nothing asked of it yet)
   if (from === undefined) return undefined;
   // (`byEmail`: a company named by its e-mail, which joins the file by what it is asked; never the asker, nor a public body)
-  if (byEmail ? from === a.org || !st.orgs[from] || gov(st, from) : !askableOf(st, s, a).includes(from)) return { code: "not_on_file", en: "Ask a company on the file", ar: "اطلبوه من شركة في الملف", ru: "Запросите у компании, участвующей в досье" };
+  if (byEmail ? from === a.org || !st.orgs[from] || gov(st, from) : !askableOf(st, s, a).includes(from)) return { code: "not_on_file", en: "Ask a company on the file", ru: "Запросите у компании, участвующей в досье" };
   // (asked already where the asker gets it: its own ask, or a document the file's rules ask that reaches it; another
   // company's ask is that company's, and the asker asks for its own copy)
   const open = s.checklist.find((i) => i.type === type && i.owner === from && isOpen(i) && (type !== "OTHER" || i.label.en === name.trim().slice(0, 80))
     && (isAsk(i) ? i.asker === a.org : a.org === s.importer || usersOf(st, s, type).includes(a.org)));
   if (open) {
-    const them = st.orgs[from]?.short ?? { en: "them", ar: "منهم", ru: "у них" };
-    return { code: "already_asked", en: `Already asked of ${them.en} on this file, as the ${open.label.en.charAt(0).toLowerCase()}${open.label.en.slice(1)}`, ar: `مطلوب بالفعل من ${them.ar} في هذا الملف: ${open.label.ar}`, ru: `Уже запрошено в этом досье (${ruOf(them)}) как документ «${ruOf(open.label)}»` };
+    const them = st.orgs[from]?.short ?? { en: "them", ru: "у них" };
+    return { code: "already_asked", en: `Already asked of ${them.en} on this file, as the ${open.label.en.charAt(0).toLowerCase()}${open.label.en.slice(1)}`, ru: `Уже запрошено в этом досье (${ruOf(them)}) как документ «${ruOf(open.label)}»` };
   }
   return undefined;
 }
@@ -1084,20 +1084,19 @@ export function licenceEndBlock(st: Pick<State, "orgs" | "people"> & { shipments
   const waiting = (st.shipments ?? []).filter((s) => s.broker === p.org && !isCancelled(s) && !isDeclared(s)).map((s) => s.id);
   if (!waiting.length) return null;
   const files = waiting.length > 3 ? `${listIn(waiting.slice(0, 3), "en", { and: false })} and ${waiting.length - 3} more` : listIn(waiting, "en", { and: false });
-  const filesAr = waiting.length > 3 ? `${listIn(waiting.slice(0, 3), "ar", { and: false })} و${waiting.length - 3} غيرها` : listIn(waiting, "ar", { and: false });
   return { code: "licensed_first", reason: who === "own"
-    ? { en: `You are the only licensed broker at ${o.short.en}, and ${files} wait for a declaration you approve: add another licensed broker first`, ar: `أنتم المخلّص المرخّص الوحيد في ${o.short.ar}، و${filesAr} بانتظار بيان تعتمدونه: أضيفوا مخلّصاً مرخّصاً آخر أولاً`, ru: `Вы — единственный уполномоченный специалист в ${ruOf(o.short)}, и декларации, которые вы утверждаете, ждут досье (${files}): сначала добавьте другого уполномоченного специалиста` }
-    : { en: `${p.name.en} is the only licensed broker at ${o.short.en}, and ${files} wait for a declaration they approve: add another licensed broker first`, ar: `${p.name.ar} المخلّص المرخّص الوحيد في ${o.short.ar}، و${filesAr} بانتظار بيان يعتمده: أضيفوا مخلّصاً مرخّصاً آخر أولاً`, ru: `${ruOf(p.name)} — единственный уполномоченный специалист в ${ruOf(o.short)}, и декларации, которые он утверждает, ждут досье (${files}): сначала добавьте другого уполномоченного специалиста` } };
+    ? { en: `You are the only licensed broker at ${o.short.en}, and ${files} wait for a declaration you approve: add another licensed broker first`, ru: `Вы — единственный уполномоченный специалист в ${ruOf(o.short)}, и декларации, которые вы утверждаете, ждут досье (${files}): сначала добавьте другого уполномоченного специалиста` }
+    : { en: `${p.name.en} is the only licensed broker at ${o.short.en}, and ${files} wait for a declaration they approve: add another licensed broker first`, ru: `${ruOf(p.name)} — единственный уполномоченный специалист в ${ruOf(o.short)}, и декларации, которые он утверждает, ждут досье (${files}): сначала добавьте другого уполномоченного специалиста` } };
 }
 
 export function seatEndBlock(st: Pick<State, "orgs" | "people"> & { shipments?: Shipment[] }, p: Person, who: "own" | "theirs"): { code: string; reason: Bi } | null {
   const o = st.orgs[p.org], others = Object.values(st.people).filter((x) => x.org === p.org && !x.left && x.id !== p.id);
   if (!others.length && closesOwnAccount(o)) return { code: "close_company_first", reason: who === "own"
-    ? { en: `You are the only person at ${o.short.en}: close the company's account instead`, ar: `أنتم الشخص الوحيد في ${o.short.ar}: أغلقوا حساب الشركة بدلاً من ذلك`, ru: `Вы — единственный сотрудник компании ${ruOf(o.short)}: вместо этого закройте учетную запись компании` }
-    : { en: `${p.name.en} is the only person at ${o.short.en}: remove the company instead`, ar: `لا أحد غير ${p.name.ar} في ${o.short.ar}: أزيلوا الشركة بدلاً من ذلك`, ru: `${ruOf(p.name)} — единственный сотрудник компании ${ruOf(o.short)}: вместо этого удалите компанию` } };
+    ? { en: `You are the only person at ${o.short.en}: close the company's account instead`, ru: `Вы — единственный сотрудник компании ${ruOf(o.short)}: вместо этого закройте учетную запись компании` }
+    : { en: `${p.name.en} is the only person at ${o.short.en}: remove the company instead`, ru: `${ruOf(p.name)} — единственный сотрудник компании ${ruOf(o.short)}: вместо этого удалите компанию` } };
   if (isAdmin(p) && others.length && !others.some((x) => isAdmin(x))) return { code: "admin_first", reason: who === "own"
-    ? { en: `Make a colleague an admin of ${o.short.en} first`, ar: `اجعلوا أحد الزملاء مسؤولاً في ${o.short.ar} أولاً`, ru: `Сначала назначьте коллегу администратором компании ${ruOf(o.short)}` }
-    : { en: `${p.name.en} is the only admin at ${o.short.en}: a colleague is made admin first`, ar: `لا مسؤول غير ${p.name.ar} في ${o.short.ar}: يُعيَّن زميل مسؤولاً أولاً`, ru: `${ruOf(p.name)} — единственный администратор компании ${ruOf(o.short)}: сначала администратором назначается коллега` } };
+    ? { en: `Make a colleague an admin of ${o.short.en} first`, ru: `Сначала назначьте коллегу администратором компании ${ruOf(o.short)}` }
+    : { en: `${p.name.en} is the only admin at ${o.short.en}: a colleague is made admin first`, ru: `${ruOf(p.name)} — единственный администратор компании ${ruOf(o.short)}: сначала администратором назначается коллега` } };
   return licenceEndBlock(st, p, who);
 }
 export const canRemoveOrg = (st: St, a: Actor, org: string) =>

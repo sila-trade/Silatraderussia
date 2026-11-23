@@ -153,30 +153,29 @@ describe("e-mail through a Gmail account", () => {
 
 describe("the workflow's e-mails", () => {
   it("each says what happened, which file, what to do and the one button, in the reader's language first", () => {
-    const m = workflowMail({ kind: "invite_broker", subject: { en: "Gulf Star Trading invites you to Sila as its customs broker", ar: "تدعوكم نجمة الخليج إلى صلة مخلّصاً جمركياً لها" },
-      url: "https://sila.example/register/?invite=t1", to: { en: "Tamozhenny Partner", ar: "مكتب المرقاب" }, link: false }, "ar");
-    expect(m.subject.startsWith("تدعوكم")).toBe(true);
-    expect(m.text).toContain("Register your brokerage: https://sila.example/register/?invite=t1");
-    expect(m.text.indexOf("مرحباً")).toBeLessThan(m.text.indexOf("Hello"));
-    const r = workflowMail({ kind: "documents_asked", subject: { en: "Gulf Star needs 3 documents · SF-26-00412", ar: "تطلب نجمة الخليج 3 مستندات · SF-26-00412" }, body: { en: "SF-26-00412 · LED luminaires", ar: "SF-26-00412 · مصابيح" },
-      url: "https://sila.example/request/?t=abc", to: { en: "Ningbo Brightway", ar: "Ningbo Brightway" }, link: true,
-      file: { id: "SF-26-00412", goods: { en: "LED luminaires", ar: "مصابيح LED" }, arrives: { en: "Big Port of Saint Petersburg", ar: "Big Port of Saint Petersburg" }, at: { en: "19 Oct 2026", ar: "19 أكتوبر 2026" } } }, "en");
+    const m = workflowMail({ kind: "invite_broker", subject: { en: "Gulf Star Trading invites you to Sila as its customs broker", ru: "Gulf Star Trading приглашает вас в Sila как своего таможенного представителя" },
+      url: "https://sila.example/register/?invite=t1", to: { en: "Tamozhenny Partner" }, link: false }, "ru");
+    expect(m.subject.startsWith("Gulf Star Trading приглашает")).toBe(true);
+    expect(m.text).toContain("Здравствуйте, Tamozhenny Partner!");
+    expect(m.text).toContain("Зарегистрировать компанию: https://sila.example/register/?invite=t1");
+    expect(m.text).not.toContain("Hello");
+    const r = workflowMail({ kind: "documents_asked", subject: { en: "Gulf Star needs 3 documents · SF-26-00412" }, body: { en: "SF-26-00412 · LED luminaires" },
+      url: "https://sila.example/request/?t=abc", to: { en: "Ningbo Brightway" }, link: true,
+      file: { id: "SF-26-00412", goods: { en: "LED luminaires" }, arrives: { en: "Big Port of Saint Petersburg" }, at: { en: "19 Oct 2026" } } }, "en");
     expect(r.text).toContain("File: SF-26-00412");
     expect(r.text).toContain("Arrives: Big Port of Saint Petersburg · 19 Oct 2026");
-    // the Arabic half has its own date, as the app shows it
-    expect(r.text).toContain("الوصول: Big Port of Saint Petersburg · 19 أكتوبر 2026");
     expect(r.text).toContain("Send the documents: https://sila.example/request/?t=abc");
     expect(r.html).toContain("This link is for Ningbo Brightway");
     // the event's own line gives the arrival: the box doesn't say it again (audit 15 November, N9)
-    const dates = workflowMail({ kind: "update", subject: { en: "New dates · SF-26-00412", ar: "مواعيد جديدة · SF-26-00412" }, body: { en: "Arrived 15 Nov", ar: "وصلت في 15 نوفمبر" },
-      url: "https://sila.example/trade/shipment/?id=SF-26-00412", to: { en: "Gulf Star", ar: "Gulf Star" }, link: false,
-      file: { id: "SF-26-00412", goods: { en: "LED luminaires", ar: "مصابيح LED" }, arrives: { en: "Big Port of Saint Petersburg", ar: "Big Port of Saint Petersburg" }, at: { en: "15 Nov 2026", ar: "15 نوفمبر 2026" }, arrived: true } }, "en");
+    const dates = workflowMail({ kind: "update", subject: { en: "New dates · SF-26-00412" }, body: { en: "Arrived 15 Nov" },
+      url: "https://sila.example/trade/shipment/?id=SF-26-00412", to: { en: "Gulf Star" }, link: false,
+      file: { id: "SF-26-00412", goods: { en: "LED luminaires" }, arrives: { en: "Big Port of Saint Petersburg" }, at: { en: "15 Nov 2026" }, arrived: true } }, "en");
     expect(dates.text).toContain("Arrived 15 Nov");
     expect(dates.text).not.toContain("Arrived: Big Port of Saint Petersburg");
     expect(dates.text).not.toContain("الوصول: Big Port of Saint Petersburg");
   });
   it("a bank on its link opens the exchange space; a bank working in Sila opens the file", () => {
-    const d = { kind: "bank" as const, subject: { en: "Documents sent for collection · SF-26-00412", ar: "مستندات مرسلة للتحصيل · SF-26-00412" }, to: { en: "Volga Credit Bank", ar: "بنك فولغا للائتمان" } };
+    const d = { kind: "bank" as const, subject: { en: "Documents sent for collection · SF-26-00412" }, to: { en: "Volga Credit Bank" } };
     const onLink = workflowMail({ ...d, url: "https://sila.example/request/?t=abc", link: true }, "en");
     expect(onLink.text).toContain("Open the exchange space: https://sila.example/request/?t=abc");
     const seat = workflowMail({ ...d, url: "https://sila.example/trade/shipment/?id=SF-26-00412", link: false }, "en");
@@ -192,9 +191,9 @@ describe("the workflow's e-mails", () => {
     expect(start.headers.location).toBe(`/api/auth/oidc/start?return=${encodeURIComponent("/api/admin/gmail/start")}`);
     // back from Google without Sila's session cookie: the state names the admin who asked, and it is one of Sila's admins
     await pool.query("insert into people (id, data, org, email, \"left\") values ('p-gm-admin', $1, 'sila', 'admin@sila.example', false) on conflict (id) do nothing",
-      [{ id: "p-gm-admin", org: "sila", name: { en: "Admin", ar: "Admin" }, role: { en: "Admin", ar: "Admin" }, admin: true, email: "admin@sila.example" }]);
+      [{ id: "p-gm-admin", org: "sila", name: { en: "Admin" }, role: { en: "Admin" }, admin: true, email: "admin@sila.example" }]);
     await pool.query("insert into people (id, data, org, email, \"left\") values ('p-gm-other', $1, 'gorizont', 'x@gorizont.example', false) on conflict (id) do nothing",
-      [{ id: "p-gm-other", org: "gorizont", name: { en: "X", ar: "X" }, role: { en: "X", ar: "X" }, admin: true, email: "x@gorizont.example" }]);
+      [{ id: "p-gm-other", org: "gorizont", name: { en: "X" }, role: { en: "X" }, admin: true, email: "x@gorizont.example" }]);
     const notSila = await app.inject({ method: "GET", url: `/api/admin/gmail/callback?code=c-1&state=${encodeURIComponent(consentState(c, "p-gm-other"))}` });
     expect(notSila.headers.location).toBe("/admin/health/?mail=refused");
     const forged = await app.inject({ method: "GET", url: `/api/admin/gmail/callback?code=c-1&state=${encodeURIComponent(consentState(c, "p-gm-admin").replace(/.$/, "x"))}` });

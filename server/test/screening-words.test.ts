@@ -7,12 +7,11 @@ import type { KybAlert } from "@core/types";
 
 describe("the screening page's words", () => {
   it("names each decision by what it is, with the party", () => {
-    const org = { en: "Ningbo", ar: "نينغبو" };
+    const org = { en: "Ningbo" };
     expect(screeningActWords("clear", org).en).toBe("Clear the alert: Ningbo");
-    expect(screeningActWords("listing", org).ar).toBe("تأكيد الإدراج: نينغبو");
     expect(screeningActWords("suspend").en).toBe("Suspend the company");
     expect(lastScreenedWords(null).en).toBe("Not screened yet");
-    expect(screenedWords(40, 1)).toEqual({ en: "40 companies and signatories screened · 1 possible matches raised", ar: "فُحص 40 من الشركات والمفوضين بالتوقيع · تطابق محتمل واحد" });
+    expect(screenedWords(40, 1)).toEqual({ en: "40 companies and signatories screened · 1 possible matches raised" });
   });
 
   it("says a confirmed US listing stays on the record and suspends nothing", () => {

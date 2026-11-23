@@ -7,7 +7,7 @@ import { reservedEmail } from "@core/banks";
 import { langOfCountry } from "@core/countries";
 import { LEADS, mailKind } from "@core/mail";
 import type { Bi } from "../../../web/src/lib/i18n";
-import { arDocs, arN, ruOf, ruN } from "../../../web/src/lib/i18n";
+import { ruOf, ruN } from "../../../web/src/lib/i18n";
 import type { Config } from "../config";
 import { gmailLink, gmailSender, type Out as GmailOut } from "./gmail";
 import { Later, laterUntil, MaybeSent, sendOnce } from "./once";
@@ -24,7 +24,7 @@ import { rowDocId } from "@core/rows";
 export type Log = { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void; error: (o: object, m?: string) => void };
 
 /** Queue an account e-mail (confirmation, reset, invitation, notices about the account). */
-export async function queueMail(q: { query: PoolClient["query"] } | Pool, to: string, template: Template, data: Record<string, unknown>, lang: "en" | "ar" | "ru" = "en") {
+export async function queueMail(q: { query: PoolClient["query"] } | Pool, to: string, template: Template, data: Record<string, unknown>, lang: "en" | "ru" = "en") {
   await q.query("insert into outbox (kind, ref, payload) values ('account', $1, $2)", [to, { to, template, data, lang }]);
 }
 
@@ -84,8 +84,8 @@ function transport(c: Config, q: Pool | PoolClient): Send | null {
 
 async function renderRow(pool: Pool | PoolClient, c: Config, r: Row): Promise<{ to: string; mail: Rendered; thread?: string } | null> {
   if (r.kind === "account") {
-    const p = r.payload as { to: string; template: Template; data: Record<string, unknown>; lang: "en" | "ar" | "ru" };
-    return { to: p.to, mail: (TEMPLATES[p.template] as (d: unknown, l: "en" | "ar" | "ru") => Rendered)(p.data, p.lang) };
+    const p = r.payload as { to: string; template: Template; data: Record<string, unknown>; lang: "en" | "ru" };
+    return { to: p.to, mail: (TEMPLATES[p.template] as (d: unknown, l: "en" | "ru") => Rendered)(p.data, p.lang) };
   }
   if (r.kind === "mail") {
     const { rows } = await pool.query<{ data: Mail }>("select data from mails where id = $1", [r.ref]);
@@ -119,12 +119,12 @@ async function renderMails(pool: Pool | PoolClient, c: Config, ms: Mail[]): Prom
     // the person it is for, and the language they use Sila in; a party without an account by its company
     const person = m.person ? (await pool.query<{ data: Person; lang: string | null }>("select p.data, u.lang from people p left join users u on u.id = p.user_id where p.id = $1", [m.person])).rows[0] : undefined;
     const ship = m.shipment ? (await pool.query<{ data: Shipment }>("select data from shipments where id = $1", [m.shipment])).rows[0]?.data : undefined;
-    const lang: "en" | "ar" | "ru" = person?.lang === "ar" || person?.lang === "en" || person?.lang === "ru" ? person.lang : langOfCountry(org?.country);
+    const lang: "en" | "ru" = person?.lang === "en" || person?.lang === "ru" ? person.lang : langOfCountry(org?.country);
     const url = m.token ? `${c.PUBLIC_URL}/request/?t=${encodeURIComponent(m.token)}` : `${c.PUBLIC_URL}${m.href ?? "/"}`;
     // (a contact who gave the company's name as their own is greeted as the company, by its own name on Sila)
     const asOrg = !!person && !!org && [org.name.en, org.short.en].some((n) => n.trim().toLowerCase() === person.data.name.en.trim().toLowerCase());
     // (a brokerage invited by its e-mail alone goes by it until it registers: greeted without a name)
-    const to = person && !person.data.unnamed && !asOrg ? person.data.name : org && org.name.en !== org.email ? org.short : { en: "there", ar: "", ru: "" };
+    const to = person && !person.data.unnamed && !asOrg ? person.data.name : org && org.name.en !== org.email ? org.short : { en: "there", ru: "" };
     // (a supplier of several reads its own goods, as on its screen: its invoices' lines once sent)
     const own = ship?.suppliers?.length ? ship.checklist.filter((i) => i.type === "INV" && i.owner === m.to && rowDocId(i)).map((i) => rowDocId(i)!) : [];
     const docs = own.length ? Object.fromEntries((await pool.query<{ id: string; data: Doc }>("select id, data from docs where id = any($1)", [own])).rows.map((r) => [r.id, r.data])) : {};
@@ -147,19 +147,18 @@ async function renderMails(pool: Pool | PoolClient, c: Config, ms: Mail[]): Prom
  */
 export function together(ms: Mail[]): { kind: ReturnType<typeof mailKind>; subject: Bi; body?: Bi; lines: Bi[]; many: true } {
   const id = ms[0].shipment ?? "";
-  const bare = (x: Bi): Bi => ({ en: x.en.replace(` · ${id}`, ""), ar: x.ar.replace(` · ${id}`, "") });
+  const bare = (x: Bi): Bi => ({ en: x.en.replace(` · ${id}`, "") });
   const oldest = [...ms].reverse();
   const kinds = ms.map(mailKind);
   const kind = LEADS.find((k) => kinds.includes(k)) ?? kinds[0];
   // the line each event said under its subject, once when they all said the same ("by Tawfiq & co")
   const said = (x: Mail) => !!x.body?.en.trim() && x.body.en !== x.subject.en && !x.body.en.startsWith(id);
   const shared = ms.every((x) => said(x) && x.body!.en === ms[0].body!.en) ? ms[0].body : undefined;
-  const lines = oldest.map((x) => (shared || !said(x) ? bare(x.subject) : { en: `${bare(x.subject).en} · ${x.body!.en}`, ar: `${bare(x.subject).ar} · ${x.body!.ar}`, ru: `${ruOf(bare(x.subject))} · ${ruOf(x.body!)}` }));
-  const n = ms.length, r = n % 100, head = bare(ms[0].subject), more = n - 1;
+  const lines = oldest.map((x) => (shared || !said(x) ? bare(x.subject) : { en: `${bare(x.subject).en} · ${x.body!.en}`, ru: `${ruOf(bare(x.subject))} · ${ruOf(x.body!)}` }));
+  const n = ms.length, head = bare(ms[0].subject), more = n - 1;
   const subject = ms.every((x) => / submitted$/.test(bare(x.subject).en))
-    ? { en: `${n} documents submitted · ${id}`, ar: `${r >= 3 && r <= 10 ? "قُدّمت" : "قُدّم"} ${arDocs(n)} · ${id}`, ru: `${n} ${ruN(n, ["документ представлен", "документа представлено", "документов представлено"])} · ${id}` }
-    : { en: `${head.en}, and ${more} more ${more === 1 ? "update" : "updates"} · ${id}`,
-      ar: `${head.ar}، و${arN(more, ["تحديث آخر", "تحديثان آخران", "تحديثات أخرى", "تحديثاً آخر"])} · ${id}`, ru: `${ruOf(head)} и еще ${more} ${ruN(more, ["обновление", "обновления", "обновлений"])} · ${id}` };
+    ? { en: `${n} documents submitted · ${id}`, ru: `${n} ${ruN(n, ["документ представлен", "документа представлено", "документов представлено"])} · ${id}` }
+    : { en: `${head.en}, and ${more} more ${more === 1 ? "update" : "updates"} · ${id}`, ru: `${ruOf(head)} и еще ${more} ${ruN(more, ["обновление", "обновления", "обновлений"])} · ${id}` };
   return { kind, subject, ...(shared ? { body: shared } : {}), lines, many: true };
 }
 

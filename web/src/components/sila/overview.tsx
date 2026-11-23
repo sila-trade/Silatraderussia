@@ -59,14 +59,14 @@ export function NeedsYou({ me, block }: { me: Me; block: PageBlock }) {
                   {r.meta?.ref ? <span className="mt-0.5 flex min-w-0 text-[12.5px] text-muted"><span className="truncate">{r.line && say(r.line)}</span><span className="shrink-0">&nbsp;· <span className="ltr font-mono text-[12px] text-sea-600 underline decoration-sea-300 underline-offset-2">{r.meta.ref}</span></span></span>
                     : r.line && <span className="mt-0.5 block truncate text-[12.5px] text-muted">{say(r.line)}</span>}
                 </Link>
-                {r.kind === "answer" ? <Link href={href} className={cx(btn.primary, "px-3 py-1.5")}>{say(T_OVERVIEW_UI.answer)}<ChevronRight className="size-4 rtl:-scale-x-100" /></Link>
-                  : !s || !p ? <Link href={href} className={cx(btn.secondary, "px-3 py-1.5")}>{say(T_OVERVIEW_UI.open)}<ChevronRight className="size-4 rtl:-scale-x-100" /></Link>
+                {r.kind === "answer" ? <Link href={href} className={cx(btn.primary, "px-3 py-1.5")}>{say(T_OVERVIEW_UI.answer)}<ChevronRight className="size-4" /></Link>
+                  : !s || !p ? <Link href={href} className={cx(btn.secondary, "px-3 py-1.5")}>{say(T_OVERVIEW_UI.open)}<ChevronRight className="size-4" /></Link>
                   : p.primary?.kind === "submit" ? <button onClick={() => setSel({ s, key: (p.primary as { key: string }).key })} className={cx(btn.primary, "px-3 py-1.5")}><FileUp className="size-4" />{p.primary.label}</button>
                   // the broker is chosen on the shipment itself
-                  : p.primary?.kind === "broker" ? <Link href={`${href}#broker`} className={cx(btn.primary, "px-3 py-1.5")}>{p.primary.label}<ChevronRight className="size-4 rtl:-scale-x-100" /></Link>
+                  : p.primary?.kind === "broker" ? <Link href={`${href}#broker`} className={cx(btn.primary, "px-3 py-1.5")}>{p.primary.label}<ChevronRight className="size-4" /></Link>
                   // a card on the file's own page (the order to answer): the file, opened at it
-                  : p.primary?.kind === "link" && p.primary.href.startsWith("#") ? <Link href={`${href}${p.primary.href}`} className={cx(btn.primary, "px-3 py-1.5")}>{p.primary.label}<ChevronRight className="size-4 rtl:-scale-x-100" /></Link>
-                  : <Link href={href} className={cx(btn.secondary, "px-3 py-1.5")}>{say(T_OVERVIEW_UI.open)}<ChevronRight className="size-4 rtl:-scale-x-100" /></Link>}
+                  : p.primary?.kind === "link" && p.primary.href.startsWith("#") ? <Link href={`${href}${p.primary.href}`} className={cx(btn.primary, "px-3 py-1.5")}>{p.primary.label}<ChevronRight className="size-4" /></Link>
+                  : <Link href={href} className={cx(btn.secondary, "px-3 py-1.5")}>{say(T_OVERVIEW_UI.open)}<ChevronRight className="size-4" /></Link>}
               </li>
             );
           })}
@@ -101,7 +101,7 @@ export function Arriving({ me, block }: { me: Me; block: PageBlock }) {
                   <span className="min-w-0 flex-1 basis-0">
                     <span className="block truncate text-[14px] font-semibold text-fg"><bdi>{say(r.heading)}</bdi></span>
                     <PartiesLine s={s} st={me.st} self={me.org.id} className="mt-0.5" />
-                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted"><Icon className="size-3.5 shrink-0 text-faint rtl:-scale-x-100" /><span className="truncate"><span className="ltr font-mono text-[12px]">{r.meta?.ref}</span>{r.meta?.status && <> · {say(r.meta.status)}</>}{r.meta?.extra && <> · {say(r.meta.extra)}</>}</span></span>
+                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted"><Icon className="size-3.5 shrink-0 text-faint" /><span className="truncate"><span className="ltr font-mono text-[12px]">{r.meta?.ref}</span>{r.meta?.status && <> · {say(r.meta.status)}</>}{r.meta?.extra && <> · {say(r.meta.extra)}</>}</span></span>
                     {r.more?.map((x, i) => <span key={i} className={cx("mt-0.5 line-clamp-2 text-[12.5px]", r.kind === "to fix" ? "font-medium text-fg" : "text-muted")}>{withRef(say(x), s.id)}</span>)}
                   </span>
                   {/* a narrow list (a phone, the desk's side column) puts the stage under the text, so the names keep their room */}

@@ -18,7 +18,7 @@ let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const lamps = { hs: "6907211000", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
+const lamps = { hs: "6907211000", desc: { en: "LED lamps" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
 const as = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org)!.id });
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 const planOf = (org: string, id: string) => {

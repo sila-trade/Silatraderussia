@@ -19,7 +19,7 @@ import type { Outcome, Shipment, State } from "./types";
 // here decides: the file says where the goods stand.
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
-const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en: spellOut(en), ru });
 
 /** What the broker or the importer may record of a body's decision or hold, from its notice. */
 export type Recorded = "released" | "refused" | "temporary";
@@ -56,7 +56,7 @@ export function workingDaysAfter(iso: string, n: number): string {
 /** The steps the broker or the importer may record (a body's decision as `decision:<body>`, its hold as `hold:<body>`). */
 export const RECORDED = ["gate", "delivered"] as const;
 export const recordable = (step: string) => (RECORDED as readonly string[]).includes(step) || step.startsWith("decision:") || step.startsWith("hold:");
-const REFUSED = { kind: "refused" as const, name: b("Refused", "مرفوضة", "Отклонено") };
+const REFUSED = { kind: "refused" as const, name: b("Refused", "Отклонено") };
 
 /** a release kind: the body lets the goods go (under undertaking, or to the licensed warehouse, they stay held after) */
 const lets = (k?: Outcome) => !!k && ["released", "temporary", "circulation"].includes(k);
@@ -73,9 +73,9 @@ export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipmen
   const out: EndStep[] = [];
   const rec = (r?: StepRecord) => (r ? { ref: r.ref, on: r.on, by: r.by, org: r.org } : undefined);
   /** refused goods: re-exported or destroyed, filed in the customs system, never released or free to sell */
-  const disposal = (): EndStep => ({ id: "disposal", name: b("Re-export or destruction", "إعادة التصدير أو الإتلاف", "Обратный вывоз или уничтожение"), done: d.disposal?.how === "destroy" ? b("Destroyed under customs' supervision", "أُتلفت تحت إشراف الجمارك", "Уничтожено под таможенным контролем") : b("Re-export declared", "قُدّم بيان إعادة التصدير", "Обратный вывоз задекларирован"),
+  const disposal = (): EndStep => ({ id: "disposal", name: b("Re-export or destruction", "Обратный вывоз или уничтожение"), done: d.disposal?.how === "destroy" ? b("Destroyed under customs' supervision", "Уничтожено под таможенным контролем") : b("Re-export declared", "Обратный вывоз задекларирован"),
     who: "broker", state: d.disposal ? "done" : "now", rec: d.disposal ? { ref: d.disposal.ref, on: d.disposal.on, by: d.disposal.by, org: d.disposal.org } : undefined,
-    hint: b("Filed in the customs system, within the time the body gives", "تُقدَّم في النظام الجمركي خلال المهلة التي تحددها الجهة", "Подается в таможенной системе в срок, установленный органом") });
+    hint: b("Filed in the customs system, within the time the body gives", "Подается в таможенной системе в срок, установленный органом") });
 
   // each body's decision, in its own system (decisionOf)
   const bodies = deciders(st, s);
@@ -92,13 +92,13 @@ export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipmen
     const atDesk = agenciesAct() && !!x.org && s.customs.shared && !!s.customs.agencies?.includes(x.org.id);
     const step: EndStep = {
       id: `decision:${x.id}`, body: x.id, org: x.org?.id, who: "broker",
-      name: spelled(fragment(msg("ending.endingOf.1", { v: { text: name } }))), done: b(`${name.en}: ${what?.en ?? ""}`, `${name.ar}: ${what?.ar ?? ""}`, `${name.ru ?? name.en}: ${what?.ru ?? what?.en ?? ""}`),
+      name: spelled(fragment(msg("ending.endingOf.1", { v: { text: name } }))), done: b(`${name.en}: ${what?.en ?? ""}`, `${name.ru ?? name.en}: ${what?.ru ?? what?.en ?? ""}`),
       state: done ? "done" : k ? "held" : filed ? "now" : "later",
       rec: r ? { ref: r.ref, on: r.on, by: r.by, org: r.org, what } : undefined,
       // a release under undertaking where its law has one
       says: [{ kind: "released", name: outcomeAt(x.id, "released") }, ...(DESK[x.id]?.outcomes.temporary ? [{ kind: "temporary" as const, name: outcomeAt(x.id, "temporary") }] : []), REFUSED],
       hint: atDesk ? spelled(renderBi(msg("ending.endingOf.2", { v: { text: name } })))
-        : b("Recorded from its notice, with its reference", "يُسجَّل من إشعارها بمرجعه", "Записано по его уведомлению, с его номером"),
+        : b("Recorded from its notice, with its reference", "Записано по его уведомлению, с его номером"),
     };
     out.push(step);
     if (refusal) refused = step;
@@ -113,15 +113,15 @@ export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipmen
   // customs releases once every body has let the goods go (the duty is paid in the customs system, part of its release)
   const decided = out.filter((x) => x.id.startsWith("decision:")).every((x) => x.state === "done");
   const released = !!d.release;
-  out.push({ id: "release", name: b("Customs release", "إفراج الجمارك", "Таможенный выпуск"), done: b("Released by customs", "أفرجت الجمارك عن البضاعة", "Выпущено таможней"), who: "broker",
+  out.push({ id: "release", name: b("Customs release", "Таможенный выпуск"), done: b("Released by customs", "Выпущено таможней"), who: "broker",
     state: released ? "done" : decided ? "now" : "later", rec: d.release ? { ref: d.release.ref, on: d.release.on, by: d.release.by, org: d.release.org } : undefined,
-    hint: b("In the customs system, once the duty is paid and each authority concerned has released the goods", "في النظام الجمركي، بعد سداد الرسوم وإفراج كل جهة عن البضاعة", "В таможенной системе, после уплаты пошлины и выпуска товаров каждым заинтересованным органом") });
-  out.push({ id: "gate", name: b("Gate pass", "تصريح الخروج", "Пропуск на выезд"), done: b("Gate pass issued", "صدر تصريح الخروج", "Пропуск на выезд выдан"), who: "broker",
+    hint: b("In the customs system, once the duty is paid and each authority concerned has released the goods", "В таможенной системе, после уплаты пошлины и выпуска товаров каждым заинтересованным органом") });
+  out.push({ id: "gate", name: b("Gate pass", "Пропуск на выезд"), done: b("Gate pass issued", "Пропуск на выезд выдан"), who: "broker",
     state: after.gate ? "done" : released ? "now" : "later", rec: rec(after.gate),
-    hint: b("The port lets the goods out on customs' release and the delivery order", "يُخرج الميناء البضاعة على إفراج الجمارك وإذن التسليم", "Порт выпускает товары по таможенному выпуску и распоряжению о выдаче") });
-  out.push({ id: "delivered", name: b("Goods received", "استلام البضاعة", "Получение товаров"), done: b("Goods received", "استُلمت البضاعة", "Товары получены"), who: "importer",
+    hint: b("The port lets the goods out on customs' release and the delivery order", "Порт выпускает товары по таможенному выпуску и распоряжению о выдаче") });
+  out.push({ id: "delivered", name: b("Goods received", "Получение товаров"), done: b("Goods received", "Товары получены"), who: "importer",
     state: after.delivered ? "done" : after.gate ? "now" : "later", rec: rec(after.delivered),
-    hint: b("At the importer's premises or its licensed warehouse", "في مقر المستورد أو مستودعه المرخص", "В помещениях импортера или на его лицензированном складе") });
+    hint: b("At the importer's premises or its licensed warehouse", "В помещениях импортера или на его лицензированном складе") });
 
   // the holds a decision leaves, by the body's law: the Ministry of Health's release to the licensed warehouse until its
   // permission to circulate, a release under undertaking until the results. Lifted as the decision was recorded: from
@@ -134,12 +134,12 @@ export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipmen
     const no = lifted?.kind === "refused";
     const step: EndStep = {
       id: `hold:${x.id}`, body: x.id, org: x.org?.id, who: "broker", state: lifted ? "done" : "held",
-      name: circulate ? b("Permission to circulate", "تصريح التداول", "Разрешение на оборот") : spelled(fragment(msg("ending.endingOf.3", { v: { text: x.name } }))),
-      done: no ? spelled(fragment(msg("ending.endingOf.4", { v: { text: x.name } }))) : circulate ? b("Permitted to circulate", "صُرّح بتداولها", "Разрешено к обороту") : spelled(fragment(msg("ending.endingOf.5", { v: { text: x.name } }))),
+      name: circulate ? b("Permission to circulate", "Разрешение на оборот") : spelled(fragment(msg("ending.endingOf.3", { v: { text: x.name } }))),
+      done: no ? spelled(fragment(msg("ending.endingOf.4", { v: { text: x.name } }))) : circulate ? b("Permitted to circulate", "Разрешено к обороту") : spelled(fragment(msg("ending.endingOf.5", { v: { text: x.name } }))),
       rec: lifted ? { ref: lifted.ref, on: lifted.on, by: lifted.by, org: lifted.org } : undefined,
-      says: [{ kind: "released", name: circulate ? b("Permitted to circulate", "صُرّح بتداولها", "Разрешено к обороту") : b("Released", "أُفرج عنها", "Выпущено") }, REFUSED],
-      hint: circulate ? b("The goods stay in the licensed warehouse, not sold or circulated, until the Ministry permits it", "تبقى البضاعة في المستودع المرخص دون بيع أو تداول حتى تصرّح الوزارة", "Товары остаются на лицензированном складе, не продаются и не поступают в оборот, пока Министерство это не разрешит")
-        : b("Not sold or used until the results are in, under the undertaking", "لا تُباع ولا تُستعمل حتى صدور النتائج، بموجب التعهد", "Не продаются и не используются до получения результатов, по обязательству"),
+      says: [{ kind: "released", name: circulate ? b("Permitted to circulate", "Разрешено к обороту") : b("Released", "Выпущено") }, REFUSED],
+      hint: circulate ? b("The goods stay in the licensed warehouse, not sold or circulated, until the Ministry permits it", "Товары остаются на лицензированном складе, не продаются и не поступают в оборот, пока Министерство это не разрешит")
+        : b("Not sold or used until the results are in, under the undertaking", "Не продаются и не используются до получения результатов, по обязательству"),
     };
     out.push(step);
     // the results refused the goods: re-exported or destroyed, never free to sell
@@ -151,8 +151,8 @@ export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipmen
 
   // free to sell: released, received, and every hold lifted
   const free = out.filter((x) => !x.keep).every((x) => x.state === "done");
-  out.push({ id: "free", name: b("Free to sell", "حرة للبيع", "Можно продавать"), done: b("Free to sell", "حرة للبيع", "Можно продавать"), who: "importer", state: free ? "done" : "later",
-    hint: b("Once released, received, and every hold lifted", "Once released, received, and every hold lifted", "После выпуска, получения и снятия каждого ограничения") });
+  out.push({ id: "free", name: b("Free to sell", "Можно продавать"), done: b("Free to sell", "Можно продавать"), who: "importer", state: free ? "done" : "later",
+    hint: b("Once released, received, and every hold lifted", "После выпуска, получения и снятия каждого ограничения") });
   return out;
 }
 

@@ -8,7 +8,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // counts in that unit. Nothing is guessed when the invoice counts another way.
 
 const line = (hs: string, qty: number, unit: string, more: Partial<Line> = {}): Line => ({
-  desc: { en: "x", ar: "x" }, hs, qty, unit, unitPrice: 1, value: qty, netKg: 0, grossKg: 0, packages: 0, origin: "IN", ...more,
+  desc: { en: "x" }, hs, qty, unit, unitPrice: 1, value: qty, netKg: 0, grossKg: 0, packages: 0, origin: "IN", ...more,
 });
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });

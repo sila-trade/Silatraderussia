@@ -183,7 +183,7 @@ function OtherFile({ s, other, st, me }: { s: Shipment; other: Shipment; st: Sta
   ];
   return (
     <div className="border-b border-line bg-bad-soft/30 px-3.5 py-3">
-      <div className="font-semibold text-fg">{say(CHECKS_UI.alsoOnFile)} <Link href={href} className="ltr inline-flex items-center gap-1 font-mono text-accent-text hover:underline">{other.id}<ArrowUpRight className="size-3.5 rtl:-scale-x-100" /></Link></div>
+      <div className="font-semibold text-fg">{say(CHECKS_UI.alsoOnFile)} <Link href={href} className="ltr inline-flex items-center gap-1 font-mono text-accent-text hover:underline">{other.id}<ArrowUpRight className="size-3.5" /></Link></div>
       <table className="mt-2 w-full table-fixed text-start">
         <thead><tr className="text-faint"><th className="w-[30%] py-1 pe-2 text-start font-medium" /><th className="ltr py-1 pe-2 text-start font-mono font-medium">{s.id}</th><th className="ltr py-1 text-start font-mono font-medium">{other.id}</th></tr></thead>
         <tbody>

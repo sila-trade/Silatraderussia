@@ -73,7 +73,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     COMMANDS.answerOrder(st, supplier, id, true);
     const pi = item(id, "PROFORMA");
     FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined,
-      { number: "PI-1", currency: "USD", total: 100, lines: [{ desc: { en: "Rice", ar: "أرز" }, hs: "", qty: 10, unit: "kg", unitPrice: 10, value: 100, netKg: 0, grossKg: 0, packages: 0, origin: "" }] });
+      { number: "PI-1", currency: "USD", total: 100, lines: [{ desc: { en: "Rice" }, hs: "", qty: 10, unit: "kg", unitPrice: 10, value: 100, netKg: 0, grossKg: 0, packages: 0, origin: "" }] });
     const asked = () => st.requests.filter((r) => r.shipment === id && r.to === "severput" && r.state === "open").flatMap((r) => r.keys.map((k) => file(id).checklist.find((i) => i.key === k)!.type)).sort();
     const first = asked();
     expect(first).not.toContain("FREIGHT");
@@ -108,7 +108,6 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     expect(s.line).toBeUndefined();
     expect(item(id, "BL").owner).toBe("ningbo");
     expect(st.notices.some((x) => x.org === "ningbo" && /declined the sea waybill/.test(x.title.en))).toBe(true);
-    expect(st.notices.find((x) => x.org === "gorizont" && /declined the sea waybill/.test(x.title.en))!.title.ar).toMatch(/^اعتذر الخط الملاحي /);
     // e-mailed at once, as news of the file: nothing was sent to correct (they went as correction e-mails, 9 November)
     const told = st.mails.filter((m) => m.shipment === id && /declined the sea waybill/.test(m.subject.en));
     expect(told.length).toBeGreaterThan(0);
@@ -132,7 +131,6 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     expect(item(id, "DO").owner).toBe("gma");
     COMMANDS.declineRequest(st, actor("gma"), id, "We don't act for this line");
     // named in Arabic by the part it declined, the shipping agent, not "the carrier"
-    expect(st.notices.find((x) => x.org === "gorizont" && /declined the delivery order/.test(x.title.en))!.title.ar).toMatch(/^اعتذر الوكيل الملاحي /);
     expect(file(id).agent).toBeUndefined();
     expect(item(id, "DO").owner).not.toBe("gma");
     for (const org of ["gorizont", "tpartner"]) {
@@ -225,7 +223,6 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     const w = brokerChoices(st, file(id));
     const c = w.choices.find((x) => x.id === "tpartner")!;
     expect(c.note.en).toMatch(/^Declined this shipment on .+: "No capacity this week\."$/);
-    expect(c.note.ar).toMatch(/^اعتذر عن هذه الشحنة في .+: «No capacity this week»\.$/);
     expect(w.choices.at(-1)!.id).toBe("tpartner");
     expect(w.first?.id).not.toBe("tpartner");
   });

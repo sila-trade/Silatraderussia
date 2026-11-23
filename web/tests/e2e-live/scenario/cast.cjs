@@ -29,26 +29,26 @@ const BANKS = {
 
 /** The companies that register themselves, each with its people */
 const SANABEL = {
-  kind: /Trading company/, name: "Kolos Foods LLC", nameAr: "شركة السنابل للمواد الغذائية", cr: "CR 445120", city: "Saint Petersburg Industrial", email: "info@alsanabel.example", licence: "IL-2026-310455",
+  kind: /Trading company/, name: "Kolos Foods LLC", nameRu: "ООО «Колос Фудс»", cr: "CR 445120", city: "Saint Petersburg Industrial", email: "info@alsanabel.example", licence: "IL-2026-310455",
   person: "Anatoly Rumyantsev", role: "General manager", personEmail: "abdulaziz@alsanabel.example",
   colleague: { name: "Sofia Mansurova", email: "shaikha@alsanabel.example", title: "Logistics coordinator" },
   color: "#1f6f43", addr: ["Block 1, Street 15, Plot 42", "Saint Petersburg Industrial Area, Russia"],
 };
 const RAWABI = {
-  kind: /Trading company/, name: "Rawabi Office Systems Co.", nameAr: "شركة روابي لأنظمة المكاتب", cr: "CR 389217", city: "Kotlyakovo", email: "info@rawabioffice.example", licence: "IL-2026-208731",
+  kind: /Trading company/, name: "Rawabi Office Systems Co.", nameRu: "ООО «Рабави Офисные Системы»", cr: "CR 389217", city: "Kotlyakovo", email: "info@rawabioffice.example", licence: "IL-2026-208731",
   person: "Boris Kotov", role: "Managing partner", personEmail: "smirnov@rawabioffice.example",
   colleague: { name: "Anna Savelyeva", email: "hanan@rawabioffice.example", title: "Purchasing manager" },
   color: "#2f4d8c", addr: ["Kotlyakovo, Block 2, Street 21, Building 9", "Russia"],
 };
 const BROKER = {
-  kind: /Customs brokerage/, name: "Ras Mytishchi Customs Clearance", nameAr: "مكتب رأس كاني-كورغانة للتخليص الجمركي", cr: "CR 512944", city: "Saint Petersburg", email: "office@rasmytishchi.example", licence: "CB-2026-0612",
+  kind: /Customs brokerage/, name: "Ras Mytishchi Customs Clearance", nameRu: "ООО «Рас Мытищи Таможенное Оформление»", cr: "CR 512944", city: "Saint Petersburg", email: "office@rasmytishchi.example", licence: "CB-2026-0612",
   person: "Grigory Shatalov", role: "Licensed broker", personEmail: "grigory@rasmytishchi.example",
   clerk: { name: "Alexey Belousov", email: "alexey@rasmytishchi.example", title: "Declarations clerk" },
   color: "#7a4b1c", addr: ["Saint Petersburg Road, Office 14", "Russia"],
 };
 /** A client the broker brings in: it registers from the broker's invitation */
 const FANAR = {
-  name: "Mayak Electrical Trading Co.", nameAr: "شركة الفنار للتجارة الكهربائية", cr: "CR 401388", city: "Kolpino", email: "info@alfanarelec.example", licence: "IL-2026-277640",
+  name: "Mayak Electrical Trading Co.", nameRu: "ООО «Маяк Электро Трейдинг»", cr: "CR 401388", city: "Kolpino", email: "info@alfanarelec.example", licence: "IL-2026-277640",
   person: "Yakov Matveenko", role: "Owner", personEmail: "yaqoub@alfanarelec.example", color: "#8a1f2d", addr: ["Kolpino Industrial, Block 4, Street 3", "Russia"],
 };
 
@@ -122,7 +122,7 @@ const PAPER = {
   vessel: "STRAITS PIONEER", voyage: "118W", container: "SFLU4471022", seal: "SF0928814", bl: "SFLX26JKT00441", booking: "SFL-BK-26-0441",
   hs: "480256", desc: "A4 copy paper, 80 gsm, 500 sheets per ream, 5 reams per box", packages: 1960, gross: 24696,
 };
-const LINE = { name: "Arabian Sea Container Line", ar: "خط بحر العرب للحاويات", email: "edocs@arabiansealine.example", code: "ASCL", country: "AE" };
+const LINE = { name: "Arabian Sea Container Line", ru: "Арабиан Си Контейнер Лайн", email: "edocs@arabiansealine.example", code: "ASCL", country: "AE" };
 const CABLE = {
   goods: "Copper power cable on drums", importer: FANAR, place: "Sohar",
   supplier: { name: "Majan Cables Trading LLC", email: "sales@majancables.example", country: "OM", contact: "Salim Al-Harthy" },
@@ -172,7 +172,7 @@ function origin(f, { number, date, chamber, chamberColor, form = "general", issu
   const s = f.supplier;
   return {
     issuer: { name: chamber, lines: [form === "general" ? "Certificate of origin for national products of the EAEU states" : "Issued under the international convention on customs formalities", issuedIn], color: chamberColor ?? "#36454f", mark: "CO" },
-    title: form === "general" ? "CT-1 certificate of origin" : "Certificate of origin", titleAr: form === "general" ? "شهادة منشأ لمنتجات دول مجلس التعاون" : undefined,
+    title: form === "general" ? "CT-1 certificate of origin" : "Certificate of origin", titleRu: form === "general" ? "Сертификат о происхождении товара формы СТ-1" : undefined,
     meta: [["Certificate no.", number], ["Date of issue", date], ["Country of origin", issuedIn], ["Invoice", f.invoiceNo ?? ""]],
     // a CT-1 certificate names the producer in its own box, beside the exporter (the same company when it made the goods)
     parties: [{ label: "Exporter", lines: party(s) }, ...(form === "general" ? [{ label: "Producer", lines: party(f.producer ?? s) }] : []), { label: "Consignee", lines: party(f.importer) }, { label: "Transport", lines: [f.vessel ? `${f.vessel} ${f.voyage}` : f.flight ?? f.truck ?? "By road", `${f.pol} to ${f.pod}`] }],
@@ -182,22 +182,22 @@ function origin(f, { number, date, chamber, chamberColor, form = "general", issu
     signer: { name: "Certifying officer", role: chamber }, stamp: { text: `${chamber.toUpperCase()} · CERTIFIED`, color: "#3d3f8f" }, place: f.place, date, qr: `Verify ${number}`,
   };
 }
-function certificate(f, { title, titleAr, number, date, issuer, issuerColor, lines, text, signer, extra = [], table }) {
+function certificate(f, { title, titleRu, number, date, issuer, issuerColor, lines, text, signer, extra = [], table }) {
   return {
     issuer: { name: issuer, lines: lines ?? [], color: issuerColor ?? "#2d4a3e", mark: issuer.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("") },
-    title, titleAr, meta: [["Certificate no.", number], ["Date", date], ...extra],
+    title, titleRu, meta: [["Certificate no.", number], ["Date", date], ...extra],
     parties: f ? [{ label: "Exporter", lines: party(f.supplier) }, { label: "Consignee", lines: party(f.importer) }] : [],
     table: table ?? (f ? { cols: [["Product", "l"], ["Quantity", "r"], ["Batch", "l"], ["Net kg", "r"]], rows: f.lines.map((l) => [l.desc, `${num(l.qty, 0)} ${l.unit}`, l.batch ?? "", num(l.net, 0)]) } : undefined),
     cert: text, signer: signer ?? { name: "Authorised officer", role: issuer }, stamp: { text: `${issuer.toUpperCase()} · OFFICIAL`, color: "#7a1f1f" }, place: f?.place ?? "Russia", date, qr: `Verify ${number}`,
   };
 }
-/** A Russian company paper (Ministry of Commerce, the Chamber, FCS), in Arabic and English */
-function russiaPaper(co, { title, titleAr, number, date, validUntil, issuer, issuerAr, text, textAr }) {
+/** A Russian company paper (the Ministry of Industry and Trade, the Chamber, FCS), in English and Russian */
+function russiaPaper(co, { title, titleRu, number, date, validUntil, issuer, issuerRu, text, textRu }) {
   return {
-    issuer: { name: issuer, nameAr: issuerAr, lines: ["State of Russia"], linesAr: ["دولة روسيا"], color: "#14532d", mark: "KW" },
-    title, titleAr, meta: [["Number", number], ["Issued", date], ["Valid until", validUntil], ["Company", co.cr]],
-    parties: [{ label: "Company", lines: [co.name, co.nameAr, co.city ? `${co.city}, Russia` : "Russia"] }, { label: "Responsible person", lines: [co.person, co.role] }],
-    cert: text, certAr: textAr, signer: { name: "Director of licensing", role: issuer }, stamp: { text: `${issuer.toUpperCase()} · STATE OF RUSSIA`, color: "#14532d" }, place: "Moscow", date, qr: `Verify ${number}`,
+    issuer: { name: issuer, nameRu: issuerRu, lines: ["Russian Federation"], linesRu: ["Российская Федерация"], color: "#14532d", mark: "RU" },
+    title, titleRu, meta: [["Number", number], ["Issued", date], ["Valid until", validUntil], ["Company", co.cr]],
+    parties: [{ label: "Company", lines: [co.name, co.nameRu, co.city ? `${co.city}, Russia` : "Russia"] }, { label: "Responsible person", lines: [co.person, co.role] }],
+    cert: text, certRu: textRu, signer: { name: "Director of licensing", role: issuer }, stamp: { text: `${issuer.toUpperCase()} · RUSSIAN FEDERATION`, color: "#14532d" }, place: "Moscow", date, qr: `Verify ${number}`,
   };
 }
 

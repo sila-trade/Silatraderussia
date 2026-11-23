@@ -126,7 +126,7 @@ describe("the walkthrough's file", () => {
     if (file(id).checklist.some((i) => i.type === "PL")) put(id, "PL");
     put(id, "BL");
     COMMANDS.setDistribution(st, imp, id, true);
-    COMMANDS.askQuestion(st, { org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn")!.id }, id, { en: "Not entered in FGIS Argus", ar: "Not entered in FGIS Argus", ru: "Не внесен во ФГИС «Аргус»" }, "PHYTO");
+    COMMANDS.askQuestion(st, { org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn")!.id }, id, { en: "Not entered in FGIS Argus", ru: "Не внесен во ФГИС «Аргус»" }, "PHYTO");
     const q = file(id).checklist.find((i) => i.question && i.type === "PHYTO")!;
     COMMANDS.passOn(st, imp, id, [q.key]);
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, q.key, { name: "pc2.pdf", size: 1000 }, "link", undefined, { number: "PC-2", date: "2026-09-28" });

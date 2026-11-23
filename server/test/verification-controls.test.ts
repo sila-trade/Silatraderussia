@@ -62,7 +62,7 @@ describe("verifying a company", () => {
   });
 
   it("a Russian shipping agent's application is the reviewer's once its papers are in, as any company's", () => {
-    const org = COMMANDS.addOrg(st, grigorieva, { kind: "carrier", name: { en: "Neva Bridge Shipping Agencies", ar: "جسر الخليج للوكالات الملاحية" }, email: "do@nevabridge-agency.ru", country: "RU", modes: ["sea"] }) as string;
+    const org = COMMANDS.addOrg(st, grigorieva, { kind: "carrier", name: { en: "Neva Bridge Shipping Agencies" }, email: "do@nevabridge-agency.ru", country: "RU", modes: ["sea"] }) as string;
     const person = Object.values(st.people).find((p) => p.org === org)!.id;
     COMMANDS.claimAccount(st, { org, person }, org, "Grigory Morozov");
     const v = st.verifications.find((x) => x.org === org && !x.person && x.state === "pending_review")!;
@@ -104,17 +104,17 @@ describe("a bank", () => {
   });
 
   it("Sila adds one that got in touch: a bank the Bank of Russia licenses, by its name on the list", () => {
-    expect(() => COMMANDS.addOrg(st, imp, { kind: "bank", name: { en: "Sberbank", ar: "" }, email: "tf@sberbank.example", country: "RU" })).toThrow(expect.objectContaining({ code: "not_sila" }));
-    const id = COMMANDS.addOrg(st, grigorieva, { kind: "bank", name: { en: "sberbank", ar: "" }, email: "tf@sberbank.example", country: "RU" }) as string;
+    expect(() => COMMANDS.addOrg(st, imp, { kind: "bank", name: { en: "Sberbank" }, email: "tf@sberbank.example", country: "RU" })).toThrow(expect.objectContaining({ code: "not_sila" }));
+    const id = COMMANDS.addOrg(st, grigorieva, { kind: "bank", name: { en: "sberbank" }, email: "tf@sberbank.example", country: "RU" }) as string;
     expect(st.orgs[id]).toMatchObject({ kind: "bank", name: { en: "Sberbank", ru: "ПАО Сбербанк" }, verified: "verified", member: false });
     // the same e-mail is the same bank
-    expect(COMMANDS.addOrg(st, grigorieva, { kind: "bank", name: { en: "Sberbank", ar: "" }, email: "TF@sberbank.example", country: "RU" })).toBe(id);
+    expect(COMMANDS.addOrg(st, grigorieva, { kind: "bank", name: { en: "Sberbank" }, email: "TF@sberbank.example", country: "RU" })).toBe(id);
   });
 });
 
 describe("a shipping line or ship agent", () => {
   it("Sila's team opens its account as it opens a bank's, verified; its desk's own mailbox becomes the seat (owner, 3 Nov)", () => {
-    const line = COMMANDS.addOrg(st, grigorieva, { kind: "carrier", name: { en: "Test Line", ar: "" }, email: "docs@testline.example", country: "RU" }) as string;
+    const line = COMMANDS.addOrg(st, grigorieva, { kind: "carrier", name: { en: "Test Line" }, email: "docs@testline.example", country: "RU" }) as string;
     expect(st.orgs[line]).toMatchObject({ member: false });
     const desk = Object.values(st.people).find((p) => p.org === line && p.unnamed)!;
     // the mailbox Sila wrote to is named and invited, not doubled

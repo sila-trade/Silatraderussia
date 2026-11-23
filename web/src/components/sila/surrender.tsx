@@ -21,7 +21,7 @@ export function SurrenderSign({ s, me, doc, onClose }: { s: Shipment; me: Me; do
   const say = useSay();
   const { L } = useT();
   const d = doc ? me.st.docs[doc] : undefined;
-  const name = (org?: string) => L(me.st.orgs[org ?? ""]?.name ?? { en: "", ar: "" });
+  const name = (org?: string) => L(me.st.orgs[org ?? ""]?.name ?? { en: "" });
   const e = eblOf(d), to = e ? (!s.agent && !LIVE ? AGENT : surrenderee(me.st, s, e)) : undefined;
   return (
     <SignDrawer open={!!e} onClose={onClose} tone="company" act={{ name: "surrenderEbl", subject: s.id }}
@@ -44,7 +44,7 @@ export function SurrenderAnswer({ s, me, doc, bare }: { s: Shipment; me: Me; doc
   const [why, setWhy] = useState("");
   const ask = surrenderAsk(doc);
   if (!ask || !canAnswerSurrender(me.st, me.actor, doc)) return null;
-  const name = (org: string) => L(me.st.orgs[org]?.short ?? { en: "", ar: "" });
+  const name = (org: string) => L(me.st.orgs[org]?.short ?? { en: "" });
   const paper = ask.why === "paper", sw = surrenderAnswerWords(me.st, s, doc)!;
   return (
     <div className="space-y-2">

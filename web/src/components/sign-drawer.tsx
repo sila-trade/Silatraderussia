@@ -37,9 +37,9 @@ type Props = {
 
 /** How a person signs in the live product (server: auth/signing.ts). */
 const LIVE_METHODS: Record<Method, [typeof Fingerprint, Bi, Bi]> = {
-  idp: [KeyRound, { en: "Sign in again", ar: "سجّلوا الدخول مرة أخرى", ru: "Войти снова" }, { en: "Your password or passkey, then not again for 15 minutes", ar: "كلمة المرور أو مفتاح المرور، ثم لا تُطلب مجدداً لمدة 15 دقيقة", ru: "Ваш пароль или ключ доступа — и затем 15 минут без повторного запроса" }],
-  name: [PenLine, { en: "Your full name", ar: "اسمكم الكامل", ru: "Ваше полное имя" }, { en: "Typed on this request link", ar: "يُكتب على رابط الطلب هذا", ru: "Введено по этой ссылке-запросу" }],
-  code: [Mail, { en: "Your full name and the code Sila e-mailed", ar: "اسمكم الكامل والرمز الذي أرسلته صلة", ru: "Ваше полное имя и код, который Sila прислала по почте" }, { en: "Sent to your company's address on record", ar: "أُرسل إلى عنوان شركتكم المسجّل", ru: "Отправлено на зарегистрированный адрес вашей компании" }],
+  idp: [KeyRound, { en: "Sign in again", ru: "Войти снова" }, { en: "Your password or passkey, then not again for 15 minutes", ru: "Ваш пароль или ключ доступа — и затем 15 минут без повторного запроса" }],
+  name: [PenLine, { en: "Your full name", ru: "Ваше полное имя" }, { en: "Typed on this request link", ru: "Введено по этой ссылке-запросу" }],
+  code: [Mail, { en: "Your full name and the code Sila e-mailed", ru: "Ваше полное имя и код, который Sila прислала по почте" }, { en: "Sent to your company's address on record", ru: "Отправлено на зарегистрированный адрес вашей компании" }],
 };
 
 /**
@@ -84,8 +84,8 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
   // (the name once typed, or the signatory once chosen, is the one shown, and stays on the receipt: it read "Signed by
   // The name you type below" on a signature already recorded; audit of 15 November)
   const typed = unnamed && (method === "name" || method === "code") ? secret.trim() : "";
-  const who = { name: again ? { en: again, ar: again } : typed ? { en: typed, ar: typed } : unnamed ? (begun?.signatories?.length ? { en: "the signatory you choose below", ar: "المفوض الذي تختارونه أدناه", ru: "подписант, которого вы выберете ниже" } : { en: "the name you type below", ar: "الاسم الذي تكتبونه أدناه", ru: "имя, которое вы введете ниже" }) : signer?.name ?? me?.person.name ?? { en: "—", ar: "—", ru: "—" },
-    role: unnamed || again ? { en: "", ar: "", ru: "" } : signer?.role ?? me?.person.role ?? { en: "", ar: "", ru: "" }, org: signer?.org ?? me?.org.name ?? { en: "", ar: "", ru: "" } };
+  const who = { name: again ? { en: again } : typed ? { en: typed } : unnamed ? (begun?.signatories?.length ? { en: "the signatory you choose below", ru: "подписант, которого вы выберете ниже" } : { en: "the name you type below", ru: "имя, которое вы введете ниже" }) : signer?.name ?? me?.person.name ?? { en: "—", ru: "—" },
+    role: unnamed || again ? { en: "", ru: "" } : signer?.role ?? me?.person.role ?? { en: "", ru: "" }, org: signer?.org ?? me?.org.name ?? { en: "", ru: "" } };
   const demoDigest = useMemo(() => fakeHash(title + "|" + fields.map((f) => `${f.label}=${f.value}`).join("|")), [title, fields]);
   const digest = LIVE ? begun?.digest ?? "" : demoDigest;
   const code = (parseInt(demoDigest.slice(0, 2), 16) % 90) + 10;
@@ -292,7 +292,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
               </p>
               {!LIVE && <>
                 <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-surface-2">
-                  <div className="h-full origin-[0%_50%] rounded-full bg-sea-500 rtl:origin-[100%_50%]" style={{ animation: `sila-sign ${method === "mobileid" ? 2.6 : 1.5}s linear forwards` }} />
+                  <div className="h-full origin-[0%_50%] rounded-full bg-sea-500" style={{ animation: `sila-sign ${method === "mobileid" ? 2.6 : 1.5}s linear forwards` }} />
                 </div>
                 <style>{"@keyframes sila-sign{from{transform:scaleX(0)}to{transform:scaleX(1)}}"}</style>
               </>}

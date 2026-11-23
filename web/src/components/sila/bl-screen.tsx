@@ -91,7 +91,7 @@ export function BlScreen({ token, seat }: { token: string; seat?: Me }) {
 
   if (!req || !s || !org || !person || !item || item.owner !== org.id && billIssuer(s) !== org.id) return frame(<Card><Empty icon="inbox" title={say(T_BL_SCREEN_UI.thisLinkIsNotValid)} sub={say(T_BL_SCREEN_UI.itMayHaveExpiredOr)} /></Card>);
   return frame(<>
-    <Link href={back.href} className="-mt-2 mb-2 inline-flex items-center gap-1.5 py-2 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-4 rtl:-scale-x-100" />{back.label}</Link>
+    <Link href={back.href} className="-mt-2 mb-2 inline-flex items-center gap-1.5 py-2 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-4" />{back.label}</Link>
     {draftBill(s) && (billIssuedOnce(s) || s.billKind === "ebl") ? <Editor key={`${billStage(s)}-${billVersion(s)}`} s={s} st={st} org={org.id} person={person} />
       : s.billKind === "ebl" ? <Start s={s} st={st} org={org.id} person={person.id} /> : <ToRequest href={back.href} />}
   </>);
@@ -243,7 +243,7 @@ function Editor({ s, st, org, person }: { s: Shipment; st: State; org: string; p
       <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" act={{ name: "issueBl", subject: s.id }}
         signer={{ name: person.name, role: person.role, org: st.orgs[org].name, unnamed: person.unnamed }}
         title={say(bw.signTitle(kind))}
-        fields={[{ label: say(T_BL_SCREEN_UI.number), value: bl.number, mono: true }, { label: say(T_BL_SCREEN_UI.shipment), value: s.id, mono: true }, { label: say(T_BL_SCREEN_UI.issuedAs), value: kindOf(amending ? bl.kind ?? kind : kind).name }, ...(!amending && stage !== "approved" ? [{ label: say(T_BL_SCREEN_UI.draft), value: say(bw.notApproved) }] : []), { label: say(T_BL_SCREEN_UI.to), value: L(st.orgs[bl.shipper]?.name ?? { en: "", ar: "" }) }, { label: say(SEA_BILL_FIELDS.vessel), value: `${f.vessel} · ${f.voyage}` }, ...(!amending && boarded ? [{ label: say(T_BL_SCREEN_UI.shippedOnBoard), value: tx(fmtDate(boarded, "en"), fmtDate(boarded, "ar")) }] : []), ...(kind === "ebl" ? rulebookField : [])]}
+        fields={[{ label: say(T_BL_SCREEN_UI.number), value: bl.number, mono: true }, { label: say(T_BL_SCREEN_UI.shipment), value: s.id, mono: true }, { label: say(T_BL_SCREEN_UI.issuedAs), value: kindOf(amending ? bl.kind ?? kind : kind).name }, ...(!amending && stage !== "approved" ? [{ label: say(T_BL_SCREEN_UI.draft), value: say(bw.notApproved) }] : []), { label: say(T_BL_SCREEN_UI.to), value: L(st.orgs[bl.shipper]?.name ?? { en: "" }) }, { label: say(SEA_BILL_FIELDS.vessel), value: `${f.vessel} · ${f.voyage}` }, ...(!amending && boarded ? [{ label: say(T_BL_SCREEN_UI.shippedOnBoard), value: tx(fmtDate(boarded, "en")) }] : []), ...(kind === "ebl" ? rulebookField : [])]}
         confirmLabel={amending ? say(T_BL_SCREEN_UI.reissue) : say(T_BL_SCREEN_UI.issue)}
         onSigned={() => issueBl(actor, s.id, amending ? bl.kind ?? kind : kind, needsRulebook, asksAgent ? agent : undefined, !amending && boarded !== bl.onBoard ? boarded : undefined)} />
     </>

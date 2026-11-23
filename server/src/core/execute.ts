@@ -142,11 +142,11 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
         for (let pass = 0; ; pass++) {
           work = structuredClone(pristine);
           const signer = typed ? work.people[caller.actor.person] : undefined;
-          if (signer?.unnamed) { signer.name = { en: typed!, ar: typed! }; delete signer.unnamed; }
+          if (signer?.unnamed) { signer.name = { en: typed! }; delete signer.unnamed; }
           // another of the company's signatories signing on its contact's link: the act's history names who signed, and
           // the contact keeps their own name
-          const contact = signer && !signer.unnamed && ![signer.name.en, signer.name.ar].some((n) => n.trim().toLowerCase() === typed!.toLowerCase()) ? signer.name : undefined;
-          if (contact) signer!.name = { en: typed!, ar: typed! };
+          const contact = signer && !signer.unnamed && ![signer.name.en].some((n) => n.trim().toLowerCase() === typed!.toLowerCase()) ? signer.name : undefined;
+          if (contact) signer!.name = { en: typed! };
           beginRun();
           try { result = withFileRef(ref, () => fn(work, caller.actor, ...args)); }
           catch (e) {
@@ -177,7 +177,7 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
         // event's hash is of its time and action, never its actor, so naming the key keeps the chain.
         if (caller.kind === "seat" && caller.key) {
           const had = new Set(pristine.audit.map((x) => x.id)), k = caller.key.name;
-          const viaKey = (w: { en: string; ar: string; ru?: string }) => ({ en: `${w.en} (API key “${k}”)`, ar: `${w.ar} (مفتاح API «${k}»)`, ru: `${ruOf(w)} (API-ключ «${k}»)` });
+          const viaKey = (w: { en: string; ru?: string }) => ({ en: `${w.en} (API key “${k}”)`, ru: `${ruOf(w)} (API-ключ «${k}»)` });
           for (const a of work!.audit) if (!had.has(a.id)) a.who = viaKey(a.who);
           const wrote = new Map(pristine.shipments.map((s) => [s.id, s.events.length]));
           for (const s of work!.shipments) for (const e of s.events.slice(wrote.get(s.id) ?? 0)) if (e.by === caller.actor.org) e.actor = viaKey(e.actor);

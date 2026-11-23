@@ -27,15 +27,15 @@ export function lookupPage(st: State, visible: Shipment[], q: string, agency: bo
   const k = q.trim().toLowerCase();
   if (!k) return undefined;
   const files = visible.filter((s) => carries(st, s, lookupKey(k)));
-  const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+  const b = (en: string, ru?: string): Bi => ({ en, ru });
   return {
     data: { files: files.map((s) => s.id) },
     title: matchesForWords(files.length, q),
-    none: agency ? b("No file sent to you carries this number.", "لا يحمل أي ملف مرسل إليكم هذا الرقم.", "Ни одно направленное вам досье не имеет этого номера.") : b("No file sent to customs carries this number.", "لا يحمل أي ملف مرسل إلى الجمارك هذا الرقم.", "Ни одно направленное в таможню досье не имеет этого номера."),
+    none: agency ? b("No file sent to you carries this number.", "Ни одно направленное вам досье не имеет этого номера.") : b("No file sent to customs carries this number.", "Ни одно направленное в таможню досье не имеет этого номера."),
     docs: registered(st, k).map((d) => ({
       data: { doc: d.id, open: visible.some((x) => x.id === d.shipment) || !d.shipment },
       name: DOC[d.type].name, from: st.orgs[d.submittedBy]?.short,
-      closed: agency ? b("Genuine. File not sent to you", "أصلي، الملف غير مرسل إليكم", "Подлинный. Досье вам не направлялось") : b("Genuine. File not sent to customs", "أصلي، الملف غير مرسل إلى الجمارك", "Подлинный. Досье в таможню не направлялось"),
+      closed: agency ? b("Genuine. File not sent to you", "Подлинный. Досье вам не направлялось") : b("Genuine. File not sent to customs", "Подлинный. Досье в таможню не направлялось"),
     })),
   };
 }

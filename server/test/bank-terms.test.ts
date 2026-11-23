@@ -64,11 +64,11 @@ describe("a credit's own terms", () => {
     const s = file();
     s.shippedAtOpening = true;
     st.reviews = st.reviews.filter((r) => r.shipment !== FILE);
-    s.checklist.push({ key: "credit-BENCERT", type: "BENCERT", label: { en: "Beneficiary's certificate", ar: "شهادة المستفيد" }, owner: s.exporter, due: "before_shipping", state: "to_submit", addedBy: "credit" } as never);
-    const late = (lang: "en" | "ar") => {
+    s.checklist.push({ key: "credit-BENCERT", type: "BENCERT", label: { en: "Beneficiary's certificate" }, owner: s.exporter, due: "before_shipping", state: "to_submit", addedBy: "credit" } as never);
+    const late = (_lang: "en") => {
       const v = viewFor(st, "siam"), p = Object.values(v.people).find((x) => x.org === "siam")!;
       const me = { ws: "trade", org: v.orgs.siam, person: p, actor: seller, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
-      const w = lang === "en" ? words : { L: (x: { ar: string }) => x.ar, lang: "ar" as const, tx: (_en: string, ar: string) => ar };
+      const w = words;
       return planFor(v.shipments.find((x) => x.id === FILE)!, me, Date.parse(presentBy(st, s)!) + 8 * 86_400_000, w as never).body ?? "";
     };
     // a credit available with any bank: presented to the issuing bank
@@ -77,7 +77,6 @@ describe("a credit's own terms", () => {
     credit().availableWith = "Bangkok Commerce Bank, Silom Branch";
     expect(late("en")).toMatch(/the documents were due at Bangkok Commerce Bank, Silom Branch by /);
     expect(late("en")).not.toMatch(/due at Severny/);
-    expect(late("ar")).toMatch(/إلى Bangkok Commerce Bank, Silom Branch /);
   });
 });
 
@@ -97,7 +96,6 @@ describe("the insurance against the credit (UCP 600 Art. 28)", () => {
     const ins = insure(), bl = st.docs[itemOf("BL").doc!];
     expect(row("Insurance")).toMatchObject({ ok: false, docs: [ins.id] });
     expect(row("Insurance")!.detail.en).toMatch(/^The insurance is dated .+, after the goods were shipped on .+, and shows no cover effective by then$/);
-    expect(row("Insurance")!.detail.ar).toMatch(/ولا يبيّن تغطية سارية/);
     // Sila's own check says it too, and holds the presentation on it for the seller to decide
     expect(runChecks(st, file()).find((c) => c.key === "credit")).toMatchObject({ state: "fail" });
     // the cover effective from the day of shipment: it stands
@@ -148,7 +146,7 @@ describe("the insurance against the credit (UCP 600 Art. 28)", () => {
   });
 
   it("reads a company's name as a bank does: case, punctuation and legal form aside, nothing else", () => {
-    const o = { name: { en: "Gorizont Trading Company", ar: "شركة غوريزونت التجارية" }, short: { en: "Gorizont", ar: "أفق الخليج" } };
+    const o = { name: { en: "Gorizont Trading Company" }, short: { en: "Gorizont" } };
     expect(["gorizont trading co. llc", "GORIZONT TRADING CO", "Gorizont Trading Company LLC", "Gorizont"].map((x) => sameCompany(o, x))).toEqual([true, true, true, true]);
     expect(["Gorizont Logistics", "Horizon Trading", "", undefined].map((x) => sameCompany(o, x))).toEqual([false, false, false, false]);
   });

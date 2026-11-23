@@ -34,8 +34,8 @@ function Inner() {
   const s = useSession();
   const { L, lang } = useT();
   const router = useRouter();
-  const tx = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en);
-  const say = (w: { en: string; ar: string; ru?: string }) => tx(w.en, w.ar, w.ru);
+  const tx = (en: string, ru?: string) => (lang === "ru" && ru !== undefined ? ru : en);
+  const say = (w: { en: string; ru?: string }) => tx(w.en, w.ru);
   // an invitation: the company a broker (its client) or an importer (its broker) created, waiting to be completed
   const st = useSila();
   const params = useSearchParams();
@@ -55,7 +55,7 @@ function Inner() {
       })
       .catch(() => setInvState("bad"));
   }, [invite]);
-  const inv = LIVE ? (liveInv ? { id: "", name: liveInv.orgName ?? { en: liveInv.email, ar: liveInv.email }, email: liveInv.email, kind: liveInv.kind === "broker" ? "broker" : "trading" } : undefined)
+  const inv = LIVE ? (liveInv ? { id: "", name: liveInv.orgName ?? { en: liveInv.email }, email: liveInv.email, kind: liveInv.kind === "broker" ? "broker" : "trading" } : undefined)
     : invite && st.orgs[invite] && !st.orgs[invite].member && (st.orgs[invite].kind === "trading" || st.orgs[invite].kind === "broker") ? st.orgs[invite] : undefined;
   // who invited: the broker of an invited client, or the importer of an invited broker
   const by = LIVE || !inv ? undefined : inv.kind === "broker" ? st.orgs[st.mandates.find((m) => m.broker === inv.id && m.state === "pending")?.importer ?? ""]
@@ -87,7 +87,7 @@ function Inner() {
     kind === "broker" && !f.licence.trim() && say(A_REGISTER_UI.theCustomsBrokerLicenceNumber),
     kind === "trading" && !f.customsCode.trim() && say(A_REGISTER_UI.theCustomsCode),
     !f.email.includes("@") && say(A_REGISTER_UI.theCompanyEMail),
-    !f.person.trim() && tx(kind === "broker" ? "the licensed broker's name" : "the signatory's name", kind === "broker" ? "اسم المخلّص المرخّص" : "اسم المفوض بالتوقيع", kind === "broker" ? "имя подписанта таможенного представителя" : "имя подписанта"),
+    !f.person.trim() && tx(kind === "broker" ? "the licensed broker's name" : "the signatory's name", kind === "broker" ? "имя подписанта таможенного представителя" : "имя подписанта"),
     !f.personEmail.includes("@") && say(A_REGISTER_UI.theirEMail),
     LIVE && pw.a.length < 12 && say(passwordShortWords(pw.a.length)),
     LIVE && pw.a.length >= 12 && pw.a !== pw.b && say(A_REGISTER_UI.theSamePasswordAgain),
@@ -130,7 +130,7 @@ function Inner() {
         </div>
       </header>
       <div className="mx-auto max-w-[880px] px-4 pb-16 pt-8 sm:px-8">
-        <Link href={LIVE ? "/login/" : "/workspaces/"} className="-mt-2 mb-2 inline-flex items-center gap-1.5 py-2 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-4 rtl:-scale-x-100" />{LIVE ? say(UI.signIn) : say(A_REGISTER_UI.workspaces)}</Link>
+        <Link href={LIVE ? "/login/" : "/workspaces/"} className="-mt-2 mb-2 inline-flex items-center gap-1.5 py-2 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-4" />{LIVE ? say(UI.signIn) : say(A_REGISTER_UI.workspaces)}</Link>
         <h1 className="title text-[24px] sm:text-[28px]">{fixed === "broker" ? say(A_REGISTER_UI.registerYourBrokerage) : say(A_REGISTER_UI.registerYourCompany)}</h1>
         <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">{fixed === "broker" ? say(A_REGISTER_UI.yourCompanySPapersCome)
           : fixed === "trading" ? say(A_REGISTER_UI.yourCompanySPapersCome2)

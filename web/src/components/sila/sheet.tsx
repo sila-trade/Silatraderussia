@@ -79,8 +79,8 @@ export function RequirementSheet({ s, me, itemKey, onClose, onSubmit, onRemind, 
           <div className="mt-3 flex flex-wrap gap-2">
             {!appoint && mine && open && (why ?? still?.reason) && <p className="w-full text-[12.5px] text-muted">{L((why ?? still?.reason)!)}</p>}
             {appointing && <button onClick={() => { onClose(); onBroker!(); }} className={btn.primary}><Handshake className="size-4" />{appoint === "sign" ? say(SHEET_UI.signTheAppointment) : say(SHEET_UI.chooseTheBroker)}</button>}
-            {canPassOn(s, me.actor, it) && <button onClick={() => { passOn(me.actor, s.id, [it.key]); onClose(); }} className={btn.primary}><Send className="size-4 rtl:-scale-x-100" />{say(askForWords(me.st, toAskOf(it)))}</button>}
-            {askable && !asking && <button onClick={() => setAsking(true)} className={btn.primary}><Send className="size-4 rtl:-scale-x-100" />{say(sw.askAgent!)}</button>}
+            {canPassOn(s, me.actor, it) && <button onClick={() => { passOn(me.actor, s.id, [it.key]); onClose(); }} className={btn.primary}><Send className="size-4" />{say(askForWords(me.st, toAskOf(it)))}</button>}
+            {askable && !asking && <button onClick={() => setAsking(true)} className={btn.primary}><Send className="size-4" />{say(sw.askAgent!)}</button>}
             {!appoint && mine && open && !why && <button onClick={() => { onClose(); onSubmit(it.key); }} className={later || canPassOn(s, me.actor, it) || askable ? btn.secondary : btn.primary}>{sentBack(it) ? <><Wrench className="size-4" />{say(SHEET_UI.sendACorrection)}</> : <><FileUp className="size-4" />{say(SHEET_UI.submit)}</>}</button>}
             {/* its sender corrects a document already in, of its own accord: a new version, the earlier one kept */}
             {!appoint && !open && correctable(me.st, s, me.actor, it) && <button onClick={() => { onClose(); onSubmit(it.key); }} className={btn.secondary}><FileUp className="size-4" />{say(SHEET_UI.sendACorrectedVersion)}</button>}
@@ -91,9 +91,9 @@ export function RequirementSheet({ s, me, itemKey, onClose, onSubmit, onRemind, 
           </div>
           {askable && asking && (
             <div className="mt-3 space-y-3 border-t border-line pt-3">
-              <AgentPicker id="ask-agent" mode={s.mode} s={s} value={agent} onChange={setAgent} st={me.st} title={((f) => tx(f.en, f.ar, f.ru))(agentFieldFor(s.mode, houseBillExpected(me.st, s)))} />
+              <AgentPicker id="ask-agent" mode={s.mode} s={s} value={agent} onChange={setAgent} st={me.st} title={((f) => tx(f.en, f.ru))(agentFieldFor(s.mode, houseBillExpected(me.st, s)))} />
               <div className="flex flex-wrap gap-2">
-                <button disabled={!agent || !partyOk(agent)} onClick={() => { askForOrder(me.actor, s.id, agent!); setAsking(false); onClose(); }} className={btn.primary}><Send className="size-4 rtl:-scale-x-100" />{say(SHEET_UI.askForTheDeliveryOrder)}</button>
+                <button disabled={!agent || !partyOk(agent)} onClick={() => { askForOrder(me.actor, s.id, agent!); setAsking(false); onClose(); }} className={btn.primary}><Send className="size-4" />{say(SHEET_UI.askForTheDeliveryOrder)}</button>
                 <button onClick={() => setAsking(false)} className={btn.ghost}>{say(UI.cancel)}</button>
               </div>
             </div>

@@ -113,16 +113,16 @@ type Subject = { subject: string; org: string; person?: string; signatory?: bool
 const SCREENED_KINDS = ["trading", "broker", "carrier", "bank"];
 
 async function subjects(pool: Pool): Promise<Subject[]> {
-  const two = (en: string | null, ar: string | null) => [...new Set([en, ar].map((x) => (x ?? "").trim()).filter(Boolean))];
-  const orgs = await pool.query<{ id: string; en: string | null; ar: string | null }>("select id, data->'name'->>'en' as en, data->'name'->>'ar' as ar from orgs where kind = any($1)", [SCREENED_KINDS]);
-  const people = await pool.query<{ id: string; org: string; en: string | null; ar: string | null }>(
-    `select p.id, p.org, p.data->'name'->>'en' as en, p.data->'name'->>'ar' as ar from people p join orgs o on o.id = p.org
+  const two = (en: string | null, ru: string | null) => [...new Set([en, ru].map((x) => (x ?? "").trim()).filter(Boolean))];
+  const orgs = await pool.query<{ id: string; en: string | null; ru: string | null }>("select id, data->'name'->>'en' as en, data->'name'->>'ru' as ru from orgs where kind = any($1)", [SCREENED_KINDS]);
+  const people = await pool.query<{ id: string; org: string; en: string | null; ru: string | null }>(
+    `select p.id, p.org, p.data->'name'->>'en' as en, p.data->'name'->>'ru' as ru from people p join orgs o on o.id = p.org
      where o.kind = any($1) and coalesce((p.data->>'admin')::boolean, false) and p.data->>'left' is null`, [SCREENED_KINDS]);
   // the person a supplier named as signing for it, who isn't on Sila
   const sigs = await pool.query<{ id: string; sig: string }>("select id, data->'kyb'->'given'->>'signatory' as sig from orgs where kind = any($1) and data->'kyb'->'given'->>'signatory' is not null", [SCREENED_KINDS]);
   return [
-    ...orgs.rows.map((r) => ({ subject: `org:${r.id}`, org: r.id, kind: "company" as const, names: two(r.en, r.ar) })),
-    ...people.rows.map((r) => ({ subject: `person:${r.id}`, org: r.org, person: r.id, kind: "person" as const, names: two(r.en, r.ar) })),
+    ...orgs.rows.map((r) => ({ subject: `org:${r.id}`, org: r.id, kind: "company" as const, names: two(r.en, r.ru) })),
+    ...people.rows.map((r) => ({ subject: `person:${r.id}`, org: r.org, person: r.id, kind: "person" as const, names: two(r.en, r.ru) })),
     ...sigs.rows.map((r) => ({ subject: `signatory:${r.id}`, org: r.id, signatory: true, kind: "person" as const, names: two(r.sig, null) })),
   ].filter((s) => s.names.length);
 }
@@ -145,7 +145,7 @@ export function releaseIndex(idleMs = 15 * 60_000) {
   if (cached && Date.now() - cached.at > idleMs) cached = null;
 }
 
-/** A subject's possible matches across its names (English and Arabic), each listed person or entity once, closest first. */
+/** A subject's possible matches across its names (English and Russian), each listed person or entity once, closest first. */
 export function matchesOf(index: Index, s: Pick<Subject, "kind" | "names">): Hit[] {
   const best = new Map<string, Hit>();
   for (const name of s.names) for (const h of index.screen({ kind: s.kind, name })) {

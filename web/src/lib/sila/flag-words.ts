@@ -18,7 +18,7 @@ export function flagTitle(f: Flag): Bi {
 /** The sentence under its settler's step: what stands and what to do (the prices have a step of their own, plan.ts),
  * said in the reader's language with the file's names (msg.ts inLang, with the file as its context). */
 export function flagLine(f: Flag): Msg | undefined {
-  const detail = { en: noStop(f.check.detail.en), ar: noStop(f.check.detail.ar), ru: noStop(ruOf(f.check.detail)) };
+  const detail = { en: noStop(f.check.detail.en), ru: noStop(ruOf(f.check.detail)) };
   if (f.kind === "difference") return f.check.key === CHECK.origin
     ? msg("lead.originOpened", { detail: { text: f.check.detail }, inv: { docType: "INV" } })
     : msg("lead.codesDiffer", { detail: { text: detail } });

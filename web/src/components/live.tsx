@@ -20,7 +20,7 @@ export function Loading() {
   const { lang } = useT();
   return (
     <div className="grid min-h-screen place-items-center bg-ice text-muted">
-      <span className="inline-flex items-center gap-2 text-[13px]"><LoaderCircle className="size-4 animate-spin" />{lang === "ar" ? "جارٍ التحميل…" : lang === "ru" ? "Загрузка…" : "Loading…"}</span>
+      <span className="inline-flex items-center gap-2 text-[13px]"><LoaderCircle className="size-4 animate-spin" />{lang === "ru" ? "Загрузка…" : "Loading…"}</span>
     </div>
   );
 }
@@ -40,8 +40,8 @@ export function LiveErrors() {
   return (
     <div role="alert" className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-[560px] items-start gap-3 rounded-xl border border-bad/30 bg-white px-4 py-3 text-[13px] shadow-2xl">
       <CircleAlert className="mt-0.5 size-4 shrink-0 text-bad" />
-      <span className="min-w-0 flex-1">{lang === "ar" ? "لم يتم: " : lang === "ru" ? "Не выполнено: " : "Not done: "}{msg}</span>
-      <button onClick={() => setProblem(null)} aria-label={lang === "ar" ? "إغلاق" : lang === "ru" ? "Закрыть" : "Close"} className="text-faint hover:text-fg"><X className="size-4" /></button>
+      <span className="min-w-0 flex-1">{lang === "ru" ? "Не выполнено: " : "Not done: "}{msg}</span>
+      <button onClick={() => setProblem(null)} aria-label={lang === "ru" ? "Закрыть" : "Close"} className="text-faint hover:text-fg"><X className="size-4" /></button>
     </div>
   );
 }

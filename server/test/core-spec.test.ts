@@ -124,7 +124,6 @@ describe("every check Sila runs on the documents", () => {
     const keys = [...new Set([...src.matchAll(/key: "([a-z][a-z0-9-]*)"/g)].map((m) => m[1]))].filter((k) => !proofs.has(k));
     expect(keys.length).toBeGreaterThan(20);
     expect(keys.filter((k) => !CHECK_LAW[k] || (!CHECK_LAW[k].cite.length && !CHECK_LAW[k].practice))).toEqual([]);
-    for (const [k, x] of Object.entries(CHECK_LAW)) expect(/[\u0600-\u06FF]/.test(x.rule.ar), `${k} in Arabic`).toBe(true);
   });
 });
 

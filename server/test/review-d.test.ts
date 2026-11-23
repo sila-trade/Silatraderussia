@@ -115,8 +115,8 @@ describe("the broker gives the goods their codes (the owner, 10 Nov)", () => {
 describe("run E, the goods a brokerage reads", () => {
   it("the request a client's brokerage answers names the goods as the file opened, as its file does until the invoice is sent on (D352)", () => {
     const s = st.shipments.find((x) => x.checklist.some((i) => i.type === "INV" && !!i.doc))!;
-    const opened = [{ ...s.lines[0], hs: "9403202009", desc: { en: "Fixed shelves", ar: "رفوف ثابتة" } }];
-    Object.assign(s, { opened, goods: { en: "Fixed shelves for shops and metal furniture n.e.s", ar: "x" } });
+    const opened = [{ ...s.lines[0], hs: "9403202009", desc: { en: "Fixed shelves" } }];
+    Object.assign(s, { opened, goods: { en: "Fixed shelves for shops and metal furniture n.e.s" } });
     const seen = goodsSeen(s, false);
     expect(seen.lines).toEqual(opened);
     expect(seen.goods.en).not.toBe(s.goods.en);

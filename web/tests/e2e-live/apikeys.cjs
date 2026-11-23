@@ -49,7 +49,7 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   const file = sj?.state.shipments[0]?.id;
   const broker = file && sj.state.shipments[0].broker;
   if (broker) {
-    const said = await bearer(key, "POST", "/api/commands/sendMessage", { args: [broker, { en: "Sent from our ERP", ar: "أُرسلت من نظامنا" }, file], key: `erp-msg-${Date.now()}` });
+    const said = await bearer(key, "POST", "/api/commands/sendMessage", { args: [broker, { en: "Sent from our ERP", ru: "Отправлено из нашей ERP" }, file], key: `erp-msg-${Date.now()}` });
     ok(said.status === 200, `the key acts: a message to the broker on ${file} (${said.status})`);
   }
   const signed = await bearer(key, "POST", "/api/sign/begin", { title: "x", fields: [], act: { name: "appointBroker", subject: file } });
@@ -60,12 +60,12 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   const text = await p.locator("main").innerText();
   ok(/Our ERP/.test(text) && /Read and act/.test(text) && !text.includes(key), "the list names the key, never shows it again");
 
-  // ---- Arabic, on a phone
-  const ar = await page("ar", { width: 390, height: 844 });
-  await ar.context().addCookies(await p.context().cookies());
-  await ar.goto(`${B}/account/`); await ar.waitForTimeout(1500);
-  ok(/مفاتيح API/.test(await ar.locator("main").innerText()), "the card reads in Arabic");
-  await ar.screenshot({ path: path.join(OUT, "apikeys-4-ar-phone.png"), fullPage: true });
+  // ---- Russian, on a phone
+  const ru = await page("ru", { width: 390, height: 844 });
+  await ru.context().addCookies(await p.context().cookies());
+  await ru.goto(`${B}/account/`); await ru.waitForTimeout(1500);
+  ok(/API-ключи/.test(await ru.locator("main").innerText()), "the card reads in Russian");
+  await ru.screenshot({ path: path.join(OUT, "apikeys-4-ru-phone.png"), fullPage: true });
 
   // ---- revoked, it stops at once
   await p.getByRole("button", { name: "Revoke Our ERP" }).click(); await p.waitForTimeout(1200);

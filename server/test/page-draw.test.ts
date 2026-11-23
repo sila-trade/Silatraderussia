@@ -10,7 +10,7 @@ import { seatsPage } from "@core/seats-page";
 // no rule says once); and the builder's one rule, what the page said above, a block leaves out.
 
 const web = (p: string) => readFileSync(fileURLToPath(new URL(`../../web/src/${p}`, import.meta.url)), "utf8");
-const b = (en: string, ar = en) => ({ en, ar });
+const b = (en: string) => ({ en });
 /** The id a block function lays out: written in the page's own model, or in the module it imports it from
  *  (went-ahead.ts wentAheadBlock, which two pages share). */
 function blockIdOf(model: string, fn: string): string | undefined {
@@ -361,7 +361,7 @@ describe("where a person chooses to work (seats-page.ts)", () => {
     expect(only.companies[0].line.en).toBe("Customs · Big Port of Saint Petersburg · Mona");
   });
   it("a seat's line doesn't say again what its company's name says (D492)", () => {
-    const admin = seatsPage([{ person: "p-admin", ws: "admin" as never, post: null, name: b("Sila admin"), orgName: b("Sila", "صلة") }], null);
+    const admin = seatsPage([{ person: "p-admin", ws: "admin" as never, post: null, name: b("Sila admin"), orgName: b("Sila") }], null);
     expect(admin.companies[0].line).toEqual(b("Sila admin"));
   });
   it("no company and no invitation: register one; an invitation is accepted, not opened", () => {

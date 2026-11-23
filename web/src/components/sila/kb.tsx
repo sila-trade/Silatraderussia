@@ -64,7 +64,7 @@ function Goods() {
     <button type="button" onClick={() => open(l.code)} className="flex w-full items-start gap-2.5 px-3 py-2.5 text-start text-[13px] hover:bg-ice-100/60">
       <span className="min-w-0 flex-1"><span className="ltr font-mono text-[12.5px] text-fg">{dotted(l.code)}</span> <bdi>{L(name)}</bdi>
         <span className="block text-[12px] text-muted">{l.prohibited.length ? say(L_KB_UI.importProhibited) : facts(l)}</span></span>
-      <ChevronRight className="mt-0.5 size-4 shrink-0 text-faint rtl:-scale-x-100" />
+      <ChevronRight className="mt-0.5 size-4 shrink-0 text-faint" />
     </button>
   );
   return (

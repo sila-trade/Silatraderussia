@@ -64,8 +64,8 @@ describe("a bar on the goods is the check's to say: every reader takes it from t
     return planFor(s, me, Date.now(), words as never);
   };
   /** Rosselkhoznadzor's directive suspending beef from Brazil */
-  const ban: Measure = { id: "M-BR", org: "rsn", ref: "RSN-M-26-077", hs: "0201", country: "BR", product: { en: "Beef", ar: "Beef", ru: "Говядина" }, action: "ban",
-    hazard: { en: "Foot-and-mouth disease reported", ar: "Foot-and-mouth disease reported", ru: "Сообщение о ящуре" }, since: AT, by: "p-belova" };
+  const ban: Measure = { id: "M-BR", org: "rsn", ref: "RSN-M-26-077", hs: "0201", country: "BR", product: { en: "Beef", ru: "Говядина" }, action: "ban",
+    hazard: { en: "Foot-and-mouth disease reported", ru: "Сообщение о ящуре" }, since: AT, by: "p-belova" };
 
   it("a body's ban leads the importer's file, with what lifts it: only the body that imposed it", () => {
     st.measures = [ban];

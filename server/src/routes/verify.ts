@@ -50,7 +50,7 @@ export function verifyRoutes(app: FastifyInstance, pool: Pool) {
       const o = os.get(d.submittedBy), n = newer.get(d.id);
       return {
         type: d.type, name: docNamed(files.get(d.shipment ?? ""), d), number: d.number, version: d.version, at: d.at,
-        sender: { name: o?.short ?? { en: "", ar: "" }, verified: o?.verified === "verified" },
+        sender: { name: o?.short ?? { en: "" }, verified: o?.verified === "verified" },
         ...(full ? { signer: people.get(d.person)?.name, fingerprint: d.file?.sha256 ?? d.fingerprint } : {}),
         ...(n ? { newer: { version: n.version, at: n.at } } : {}),
         ...(full && isEbl(d) ? { ebl: { state: eblStage(d)!, holder: os.get(eblHolderOf(d)!)?.short ?? null } } : {}),
@@ -73,7 +73,7 @@ export function verifyRoutes(app: FastifyInstance, pool: Pool) {
     const bySet = async (set: BankSet) => {
       const docs = (await pool.query<{ data: Doc }>("select data from docs where id = any($1)", [set.docs])).rows.map((r) => r.data);
       const maker = (await orgs([set.org])).get(set.org);
-      return { by: "set", set: { id: set.id, at: set.at, maker: { name: maker?.short ?? { en: "", ar: "" }, verified: maker?.verified === "verified" }, ...(set.pdf ? { pdf: { sha256: set.pdf.sha256, pages: set.pdf.pages } } : {}), docs: await describe(docs, true) } };
+      return { by: "set", set: { id: set.id, at: set.at, maker: { name: maker?.short ?? { en: "" }, verified: maker?.verified === "verified" }, ...(set.pdf ? { pdf: { sha256: set.pdf.sha256, pages: set.pdf.pages } } : {}), docs: await describe(docs, true) } };
     };
     if (/^[0-9a-f]{64}$/i.test(q)) {
       const k = q.toLowerCase();

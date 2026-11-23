@@ -16,7 +16,7 @@ import { deliveredWords, eblActWords, nextRoundWords, showAllWords } from "@/lib
 import { T_ON_CHAIN_UI } from "@/lib/sila/trade-ui";
 import { EBL_EVENT_UI } from "@/lib/sila/bill-ui";
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** An eBL's title move on chain, in DCSA's terms as the file names them. */
 const ACTION: Record<string, Bi> = {
@@ -49,7 +49,7 @@ export function OnChain({ s, st }: { s: Shipment; st: State }) {
     return () => { live = false; };
   }, [s.id, steps]);
   if (!r?.on || !r.acts.length) return null;
-  const name = (org: string | null) => (org ? L(st.orgs[org]?.short ?? r.names[org] ?? b(org, org)) : "");
+  const name = (org: string | null) => (org ? L(st.orgs[org]?.short ?? r.names[org] ?? b(org)) : "");
   const docName = (type: string) => L(docOn(s, type as DocType, "short"));
   const ebl = (doc: string) => st.docs[doc]?.number;
   const acts = [...r.acts].reverse();
@@ -58,7 +58,7 @@ export function OnChain({ s, st }: { s: Shipment; st: State }) {
   const row = (a: ChainRecord, i: number) => {
     const title = a.kind === "delivery"
       ? say(deliveredWords(a.docs.map((d) => docName(d.type)), a.to.map(name)))
-      : say(eblActWords(ebl(a.doc), ACTION[a.action] ?? b(a.action, a.action), a.to && a.action === "TRANSFER_POSSESSION" ? name(a.to) : undefined));
+      : say(eblActWords(ebl(a.doc), ACTION[a.action] ?? b(a.action), a.to && a.action === "TRANSFER_POSSESSION" ? name(a.to) : undefined));
     const by = a.kind === "delivery" ? name(a.from) : name(a.by);
     const href = a.tx ? link(a.tx) : null;
     return (

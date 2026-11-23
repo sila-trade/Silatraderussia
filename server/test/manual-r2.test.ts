@@ -7,7 +7,7 @@ import { planFor } from "@core/plan";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { FORM } from "./form";
-import { initialsOf, isolateNames, setLatinNames } from "../../web/src/lib/i18n";
+import { initialsOf } from "../../web/src/lib/i18n";
 
 // The fixes from the second round of by-hand runs on the local copy (22 November on): each finding held here
 // (runs2 logs; docs/build/MANUAL-RUNS-LOG.md, round 2).
@@ -29,7 +29,7 @@ const send = (id: string, t: string, fields: Record<string, unknown>) => {
   const it = file(id).checklist.find((i) => i.type === t)!;
   FORM.submitDocument(st, actor(it.owner), id, it.key, pdf(`${t}-${id}`), "link", undefined, fields as never);
 };
-const lamps = { hs: "9405420039", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
+const lamps = { hs: "9405420039", desc: { en: "LED lamps" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 const planOf = (org: string, id: string) => {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org)!;
@@ -64,7 +64,6 @@ describe("run 1: the supplier's overdue reminder names the documents in full, th
     const told = st.notices.filter((n) => n.org === "ningbo" && /overdue on/.test(n.title.en));
     expect(told.length).toBe(1);
     expect(told[0].body.en).toBe("Commercial invoice, bill of lading");
-    expect(told[0].body.ar).not.toContain(file(id).goods.ar);
   });
 });
 
@@ -77,17 +76,12 @@ describe("run 1: the line's request names who asks what (R1-F3)", () => {
     expect(told.length).toBe(1);
     expect(told[0].title.en).toMatch(/asks you to send the bill of lading; you also issue the delivery order once the goods arrive$/);
     expect(told[0].title.en).not.toMatch(/asks you to .*and to issue the delivery order/);
-    expect(told[0].title.ar).toMatch(/، وتُصدرون أيضاً إذن التسليم عند وصول البضاعة$/);
   });
 });
 
-describe("run 1: an avatar's letters on an Arabic screen (R1-F4)", () => {
-  it("a Latin name set apart in an Arabic sentence is \"NE\", never \"E\"", () => {
+describe("run 1: an avatar's letters (R1-F4)", () => {
+  it("a name set apart by direction marks is \"NE\", never \"E\"", () => {
     expect(initialsOf("\u2068Ningbo Everbright Lighting Co., Ltd.\u2069")).toBe("NE");
     expect(initialsOf("Oazis Customs Clearance", true)).toBe("OC");
-    expect(initialsOf("خالد المطيري", true)).toBe("خم");
-    setLatinNames(["Ningbo Everbright Lighting Co., Ltd."]);
-    expect(initialsOf(isolateNames("Ningbo Everbright Lighting Co., Ltd."))).toBe("NE");
-    setLatinNames([]);
   });
 });

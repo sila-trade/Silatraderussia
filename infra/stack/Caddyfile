@@ -28,7 +28,7 @@ http://:9180 {
 	handle_errors 502 503 504 {
 		header Content-Type "text/html; charset=utf-8"
 		header Retry-After 15
-		respond `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="15"><title>Sila</title><style>body{font:16px/1.5 Inter,system-ui,sans-serif;background:#f4f8fb;color:#0f2233;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}main{max-width:28rem}p{margin:.4rem 0}</style></head><body><main><p><b>Sila is starting again.</b> This page tries again by itself in a moment.</p><p dir="rtl" lang="ar"><b>صلة قيد إعادة التشغيل.</b> تعيد هذه الصفحة المحاولة تلقائياً بعد لحظات.</p></main></body></html>` 503
+		respond `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="15"><title>Sila</title><style>body{font:16px/1.5 Inter,system-ui,sans-serif;background:#f4f8fb;color:#0f2233;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}main{max-width:28rem}p{margin:.4rem 0}</style></head><body><main><p><b>Sila перезапускается.</b> Страница сама повторит попытку через несколько секунд.</p><p lang="en"><b>Sila is starting again.</b> This page tries again by itself in a moment.</p></main></body></html>` 503
 	}
 }
 
@@ -40,6 +40,6 @@ http://:9180 {
 	handle_errors 502 503 504 {
 		header Content-Type "text/html; charset=utf-8"
 		header Retry-After 15
-		respond `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="15"><title>Sila</title><style>body{font:16px/1.5 Inter,system-ui,sans-serif;background:#f4f8fb;color:#0f2233;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}main{max-width:28rem}p{margin:.4rem 0}</style></head><body><main><p><b>Sign-in is starting again.</b> This page tries again by itself in a moment.</p><p dir="rtl" lang="ar"><b>تسجيل الدخول قيد إعادة التشغيل.</b> تعيد هذه الصفحة المحاولة تلقائياً بعد لحظات.</p></main></body></html>` 503
+		respond `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="15"><title>Sila</title><style>body{font:16px/1.5 Inter,system-ui,sans-serif;background:#f4f8fb;color:#0f2233;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}main{max-width:28rem}p{margin:.4rem 0}</style></head><body><main><p><b>Вход перезапускается.</b> Страница сама повторит попытку через несколько секунд.</p><p lang="en"><b>Sign-in is starting again.</b> This page tries again by itself in a moment.</p></main></body></html>` 503
 	}
 }

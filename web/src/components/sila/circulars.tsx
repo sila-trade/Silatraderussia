@@ -27,7 +27,7 @@ import { UI } from "@/lib/sila/ui-words";
 // ban, or every consignment sampled); and the measures in force, lifted the same way, from the circular that lifts them.
 // A measure comes onto Sila only this way: from the body's circular, never from one person's say.
 
-const country = (cc: string) => COUNTRY[cc] ?? { en: cc, ar: cc };
+const country = (cc: string) => COUNTRY[cc] ?? { en: cc };
 
 /** What a text touches, as the fixed rules read it. */
 export function ImpactOf({ st, text }: { st: State; text: string }) {
@@ -56,14 +56,14 @@ const byBody = (ids: string[]): [BodyId, number][] => {
 };
 
 /** What Sila couldn't read in a circular, as the reviewer is asked for it. */
-const MISSING: Record<CircularReading["missing"][number], { en: string; ar: string; ru?: string }> = {
-  action: { en: "what it orders", ar: "ما يقرّره", ru: "что он предписывает" }, body: { en: "the body that issued it", ar: "الجهة التي أصدرته", ru: "орган, который его выдал" }, ref: { en: "its number", ar: "رقمه", ru: "его номер" },
-  issued: { en: "its date", ar: "تاريخه", ru: "его дата" }, product: { en: "the goods", ar: "البضاعة", ru: "товары" }, hazard: { en: "why", ar: "السبب", ru: "причина" }, hs: { en: "the tariff codes", ar: "رموز التعرفة", ru: "коды тарифа" },
-  lifts: { en: "the measure it lifts", ar: "الإجراء الذي يرفعه", ru: "мера, которую он отменяет" },
+const MISSING: Record<CircularReading["missing"][number], { en: string; ru?: string }> = {
+  action: { en: "what it orders", ru: "что он предписывает" }, body: { en: "the body that issued it", ru: "орган, который его выдал" }, ref: { en: "its number", ru: "его номер" },
+  issued: { en: "its date", ru: "его дата" }, product: { en: "the goods", ru: "товары" }, hazard: { en: "why", ru: "причина" }, hs: { en: "the tariff codes", ru: "коды тарифа" },
+  lifts: { en: "the measure it lifts", ru: "мера, которую он отменяет" },
 };
 
 /** For a sampling measure the reason it gives is what each consignment is tested for. */
-const missingOf = (r: CircularReading, m: CircularReading["missing"][number]) => (m === "hazard" && r.action === "test" ? { en: "what it is tested for", ar: "الفحص المطلوب", ru: "на что проводятся испытания" } : MISSING[m]);
+const missingOf = (r: CircularReading, m: CircularReading["missing"][number]) => (m === "hazard" && r.action === "test" ? { en: "what it is tested for", ru: "на что проводятся испытания" } : MISSING[m]);
 
 /** What Sila read in a circular, in one line, and what it couldn't read. */
 export function ReadingOf({ st, r }: { st: State; r: CircularReading }) {
@@ -99,14 +99,14 @@ export function BanForm({ st, open, onClose, text, change }: { st: State; open: 
   const r = useMemo(() => change?.proposal ?? readCircular(st, text, change?.source), [st, text, change]);
   const bodies = Object.values(st.orgs).filter((o) => isGov(st, o.id));
   const [f, setF] = useState(() => ({ body: r.body ?? "fts", ref: r.ref ?? "", issued: r.issued ?? homeDay(clock()), url: change?.url ?? "", action: (r.action === "test" ? "test" : "ban") as Measure["action"],
-    productEn: r.product?.en ?? "", productAr: r.product?.ar ?? "", hazardEn: r.hazard?.en ?? "", hazardAr: r.hazard?.ar ?? "", hs: listIn(r.hs, "en", { and: false }), countries: r.countries }));
-  const hs = f.hs.split(/[\s,،;]+/).map((c) => c.replace(/\D/g, "")).filter(Boolean);
+    productEn: r.product?.en ?? "", productRu: r.product?.ru ?? "", hazardEn: r.hazard?.en ?? "", hazardRu: r.hazard?.ru ?? "", hs: listIn(r.hs, "en", { and: false }), countries: r.countries }));
+  const hs = f.hs.split(/[\s,;]+/).map((c) => c.replace(/\D/g, "")).filter(Boolean);
   const reaches = filesUnder(st, hs, f.countries).length;
   const ok = !!f.ref.trim() && !!f.productEn.trim() && !!f.hazardEn.trim() && hs.length > 0;
   const save = () => {
     if (!me) return;
     publishBan(me.actor, { body: f.body, ref: f.ref.trim(), issued: `${f.issued}T09:00:00+03:00`, ...(f.url.trim() ? { url: f.url.trim() } : {}), ...(change ? { change: change.id } : {}),
-      product: { en: f.productEn.trim(), ar: f.productAr.trim() || f.productEn.trim() }, hazard: { en: f.hazardEn.trim(), ar: f.hazardAr.trim() || f.hazardEn.trim() }, hs, countries: f.countries, action: f.action });
+      product: { en: f.productEn.trim(), ...(f.productRu.trim() ? { ru: f.productRu.trim() } : {}) }, hazard: { en: f.hazardEn.trim(), ...(f.hazardRu.trim() ? { ru: f.hazardRu.trim() } : {}) }, hs, countries: f.countries, action: f.action });
     onClose();
   };
   const input = (id: string, lab: string, k: keyof typeof f, ltr = false) => (
@@ -133,10 +133,10 @@ export function BanForm({ st, open, onClose, text, change }: { st: State; open: 
           </div>
         </fieldset>
         {input("ban-product", say(L_CIRCULARS_UI.goodsItCoversInEnglish), "productEn")}
-        {input("ban-product-ar", say(L_CIRCULARS_UI.goodsItCoversInArabic), "productAr")}
+        {input("ban-product-ru", say(L_CIRCULARS_UI.goodsItCoversInRussian), "productRu")}
         {/* a sampling measure names what each consignment is tested for ("sampled for aflatoxins"); a suspension, why */}
         {input("ban-hazard", f.action === "test" ? say(L_CIRCULARS_UI.testedForInEnglish) : say(L_CIRCULARS_UI.whyInEnglish), "hazardEn")}
-        {input("ban-hazard-ar", f.action === "test" ? say(L_CIRCULARS_UI.testedForInArabic) : say(L_CIRCULARS_UI.whyInArabic), "hazardAr")}
+        {input("ban-hazard-ru", f.action === "test" ? say(L_CIRCULARS_UI.testedForInRussian) : say(L_CIRCULARS_UI.whyInRussian), "hazardRu")}
         <div className="sm:col-span-2">{input("ban-hs", say(L_CIRCULARS_UI.tariffCodesItCovers), "hs", true)}</div>
       </div>
       <fieldset className="mt-3">

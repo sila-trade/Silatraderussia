@@ -25,9 +25,9 @@ describe("a file waiting for its broker to take it", () => {
     const s = st.shipments.find((x) => x.id === id)!;
     expect(s.awaitingBroker).toBe("tpartner");
     expect(s.broker).toBeUndefined();
-    const hi = { en: "Can you take this one?", ar: "هل تستلمون هذه؟" };
+    const hi = { en: "Can you take this one?" };
     COMMANDS.sendMessage(st, imp, "tpartner", hi, id);
-    COMMANDS.sendMessage(st, actor("tpartner"), "gorizont", { en: "Yes, today", ar: "نعم، اليوم" }, id);
+    COMMANDS.sendMessage(st, actor("tpartner"), "gorizont", { en: "Yes, today" }, id);
     expect(st.messages.filter((m) => m.shipment === id).map((m) => [m.from, m.to])).toEqual([["gorizont", "tpartner"], ["tpartner", "gorizont"]]);
     expect(() => COMMANDS.sendMessage(st, seller, "tpartner", hi, id)).toThrow(expect.objectContaining({ code: "not_related" }));
   });
@@ -35,7 +35,7 @@ describe("a file waiting for its broker to take it", () => {
 
 describe("a message to a person", () => {
   const orlov = { org: "tpartner", person: "p-orlov" }, volkov = { org: "gorizont", person: "p-volkov" };
-  const hi = { en: "Khalid, a word about the next shipment", ar: "خالد، كلمة عن الشحنة القادمة" };
+  const hi = { en: "Khalid, a word about the next shipment" };
 
   it("is written to them, and e-mailed to them alone", () => {
     COMMANDS.sendMessage(st, imp, "tpartner", hi, undefined, undefined, "p-orlov");
@@ -49,7 +49,7 @@ describe("a message to a person", () => {
   });
 
   it("is marked read by the person it was written to, not a colleague", () => {
-    COMMANDS.sendMessage(st, orlov, "gorizont", { en: "Fatima, the invoice is fine", ar: "فاطمة، الفاتورة سليمة" }, undefined, undefined, "p-sokolova");
+    COMMANDS.sendMessage(st, orlov, "gorizont", { en: "Fatima, the invoice is fine" }, undefined, undefined, "p-sokolova");
     const m = st.messages[st.messages.length - 1];
     COMMANDS.readMessages(st, volkov, "tpartner");
     expect(m.read).toBe(false);
@@ -61,12 +61,12 @@ describe("a message to a person", () => {
     const org = COMMANDS.inviteOrg(st, imp, "Shenzhen Brightway Lighting", "CN", "tester@example.com") as string;
     const contact = Object.values(st.people).find((p) => p.org === org)!.id;
     const id = open({ exporter: org });
-    COMMANDS.sendMessage(st, imp, org, { en: "Your bill of lading, please", ar: "سند الشحن من فضلكم" }, id);
+    COMMANDS.sendMessage(st, imp, org, { en: "Your bill of lading, please" }, id);
     // (routed, not written to a person: the writer's colleagues read it too; manual run M8 F112, D536)
     expect(st.messages[st.messages.length - 1].toPerson).toBeUndefined();
     expect(st.mails.some((m) => m.to === org && m.shipment === id)).toBe(true);
     void contact;
-    COMMANDS.sendMessage(st, { org, person: contact }, "gorizont", { en: "Tomorrow", ar: "غداً" }, id);
+    COMMANDS.sendMessage(st, { org, person: contact }, "gorizont", { en: "Tomorrow" }, id);
     expect(st.messages[st.messages.length - 1].toPerson).toBeUndefined();
     expect(st.mails.find((m) => m.to === "gorizont" && m.kind === "message")).toMatchObject({ person: "p-sokolova" });
   });

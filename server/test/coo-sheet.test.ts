@@ -28,7 +28,6 @@ describe("who issues the certificate of origin, as said to the supplier", () => 
     const g = sheetAs({ mode: "sea", lines: [{ hs: "1905311100" } as never], origin: { country: "EG", from: "AE", freeZone: true } as never } as never, "COO")!;
     expect(g.you?.en).toBe("A chamber of commerce in Egypt, where the goods were made, issues it.");
     expect(g.who?.en).toBe("A chamber of commerce in Egypt, where the goods were made, issues it.");
-    expect(g.you?.ar).toMatch(/^تصدرها غرفة تجارة في مصر، حيث صُنعت البضاعة\.$/);
     expect(sheet("1905311100", "EG").you?.en).toBe("A chamber of commerce in your country issues it.");
   });
 });

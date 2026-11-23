@@ -7,6 +7,7 @@ import { ContactLine, PaperDetail } from "@/components/sila/change-email";
 import { useMe } from "@/lib/sila/me";
 import { brokerTeamPage } from "@/lib/sila/team-page";
 import { useT } from "@/components/i18n-provider";
+import { listIn } from "@/lib/i18n";
 import { DOC } from "@/lib/sila/catalog";
 import { BROKER_TEAM_UI } from "@/lib/sila/broker-ui";
 
@@ -43,7 +44,7 @@ export default function Team() {
             {team.map((p) => (
                 <li key={p.data.person} className="px-5 py-3.5">
                   <div className="flex items-center justify-between gap-3"><span className="text-[13.5px] font-semibold">{L(p.name)}</span><span className="text-[12px] text-muted">{say(p.line)}</span></div>
-                  {p.clients.length > 0 && <div className="mt-0.5 text-[12.5px] text-muted">{say(BROKER_TEAM_UI.clients)}: {p.clients.map(L).join(lang === "ar" ? "، " : ", ")}</div>}
+                  {p.clients.length > 0 && <div className="mt-0.5 text-[12.5px] text-muted">{say(BROKER_TEAM_UI.clients)}: {listIn(p.clients.map(L), lang, { and: false })}</div>}
                 </li>
             ))}
           </ul>

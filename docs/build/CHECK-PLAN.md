@@ -170,7 +170,7 @@ collection's amount, the maturity date.
 ## 3. Runs with real PDFs, every party on its own screens
 
 Each run prints real PDFs for its companies, sends each planted defect, and then sends its correction. Every window is
-saved, in English on a laptop and in Arabic on a phone, and reviewed against §4.
+saved, in English on a laptop and in Russian on a phone, and reviewed against §4.
 
 | # | Run | Covers |
 |---|---|---|
@@ -198,10 +198,10 @@ PDF, and no window fails §4.
 1. It leads with where things stand and the one thing to do now.
 2. Every action a person would look for is there, where they would look.
 3. A status shows once; finished work is one line; no row repeats its heading.
-4. The words are the trade's own, in English and Arabic, and match the documents.
+4. The words are the trade's own, in Russian and English, and match the documents.
 5. Every figure, date and party is right against the PDFs and the file.
 6. The party sees only what it should, and nothing it is owed is missing.
-7. On a phone in Arabic nothing is clipped or overlapping, numbers read left to right, and every dialog is usable.
+7. On a phone in Russian nothing is clipped or overlapping, and every dialog is usable.
 8. Every button does what it says; every link lands where it says.
 9. Empty, waiting and error states are said plainly.
 10. Nothing decorative; badges only for real status.

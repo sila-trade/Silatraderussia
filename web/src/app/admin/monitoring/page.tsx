@@ -53,7 +53,7 @@ export default function MonitoringPage() {
   const open = alerts.filter((x) => x.a.state === "open").length + findings.length;
   const decided = alerts.filter((x) => x.a.state !== "open");
   // (a party found by its name in either language, its e-mail or its country)
-  const parties = orgs.filter((o) => found(q, o.name.en, o.name.ar, o.short.en, o.short.ar, o.email, COUNTRY[o.country]?.en, COUNTRY[o.country]?.ar));
+  const parties = orgs.filter((o) => found(q, o.name.en, o.short.en, o.email, COUNTRY[o.country]?.en));
   const target = decide ? alerts.find((x) => x.a.id === decide.alert) : undefined;
   // confirming a match on a US export-control list records it; it suspends nothing
   const listing = !!decide && !decide.clear && !!target && usListsOnly(target.a);
@@ -101,7 +101,7 @@ export default function MonitoringPage() {
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted"><span className="text-[13px] font-semibold text-fg"><OrgLine org={o} /></span><span>· {L(ALERT_KIND[a.kind])} · {fmtDate(a.at, lang, true)}</span></div>
                     <p className="mt-1 text-[13px]">{L(a.text)}</p>
                     <Matches a={a} />
-                    {a.decided && <p className="mt-1 text-[12px] text-muted">{a.state === "cleared" ? say(AD_MONITORING_UI.cleared) : say(AD_MONITORING_UI.confirmedCompanySuspended)} · {L(st.people[a.decided.by]?.name ?? { en: "", ar: "", ru: "" })} · {fmtDate(a.decided.at, lang)}{a.decided.note ? ` · ${a.decided.note}` : ""}</p>}
+                    {a.decided && <p className="mt-1 text-[12px] text-muted">{a.state === "cleared" ? say(AD_MONITORING_UI.cleared) : say(AD_MONITORING_UI.confirmedCompanySuspended)} · {L(st.people[a.decided.by]?.name ?? { en: "", ru: "" })} · {fmtDate(a.decided.at, lang)}{a.decided.note ? ` · ${a.decided.note}` : ""}</p>}
                   </div>
                   {a.state === "open" && (
                     <div className="flex gap-2">
@@ -125,7 +125,7 @@ export default function MonitoringPage() {
             const status = kybStatus(o);
             return (
               <div key={o.id} data-row className="grid"><Card>
-                <CardHeader title={<OrgLine org={o} />} sub={`${L(COUNTRY[o.country] ?? { en: o.country, ar: o.country })}${o.kyb?.since ? ` · ${say(AD_MONITORING_UI.verifiedSince)} ${fmtDate(o.kyb.since, lang)}` : ""}`} action={<Badge tone={kybTone(status)}>{L(KYB_STATUS[status])}</Badge>} />
+                <CardHeader title={<OrgLine org={o} />} sub={`${L(COUNTRY[o.country] ?? { en: o.country })}${o.kyb?.since ? ` · ${say(AD_MONITORING_UI.verifiedSince)} ${fmtDate(o.kyb.since, lang)}` : ""}`} action={<Badge tone={kybTone(status)}>{L(KYB_STATUS[status])}</Badge>} />
                 {/* why Sila's reviewer rejected it, and what it was asked for */}
                 {o.kyb?.refused ? (
                   <div className="border-b border-line bg-bad-soft/60 px-5 py-3 text-[12.5px] text-bad">
@@ -163,9 +163,9 @@ export default function MonitoringPage() {
           })}</Paged>
         <Card className="mt-6">
         <CardHeader title={say(AD_MONITORING_UI.theRulesTheChecksApply)} sub={say(AD_MONITORING_UI.fixedRulesOnWhatEach)} />
-        {([["High: can't be right as given", "عالية: لا يصح كما قُدّم", "Высокий: не может быть верным в таком виде", RULES.refuse], ["Passes a check", "تجتاز فحصاً", "Проходит проверку", RULES.confirm], ["Medium: needs a look", "متوسطة: تحتاج نظرة", "Средний: требует внимания", RULES.review]] as const).map(([en, ar, ru, list]) => (
+        {([["High: can't be right as given", "Высокий: не может быть верным в таком виде", RULES.refuse], ["Passes a check", "Проходит проверку", RULES.confirm], ["Medium: needs a look", "Средний: требует внимания", RULES.review]] as const).map(([en, ru, list]) => (
           <div key={en} className="border-b border-line last:border-b-0">
-            <h3 className="bg-surface-2 px-5 py-2 text-[12.5px] font-semibold text-muted">{tx(en, ar, ru)}</h3>
+            <h3 className="bg-surface-2 px-5 py-2 text-[12.5px] font-semibold text-muted">{tx(en, ru)}</h3>
             <ul className="divide-y divide-line">{list.map((r) => <li key={r.en} className="px-5 py-2.5 text-[13px]">{L(r)}</li>)}</ul>
           </div>
         ))}

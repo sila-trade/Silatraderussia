@@ -14,7 +14,7 @@ export async function emailChangeAfterReauth(pool: Pool, config: Config, userId:
   if (!taken) {
     const u = (await pool.query<{ name: string; lang: string }>("select name, lang from users where id = $1", [userId])).rows[0];
     const token = await createAuthToken(pool, "email", { userId, email: t.email });
-    await queueMail(pool, t.email, "emailChange", { url: `${config.PUBLIC_URL}/verify-email/?change=${encodeURIComponent(token)}`, name: u.name }, u.lang as "en" | "ar");
+    await queueMail(pool, t.email, "emailChange", { url: `${config.PUBLIC_URL}/verify-email/?change=${encodeURIComponent(token)}`, name: u.name }, u.lang as "en");
   }
   return "sent";
 }

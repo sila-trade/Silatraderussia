@@ -82,10 +82,10 @@ function Wizard() {
   const at = keys[step];
   // (the parties by name, in the reader's language)
   const setOther = (k: number, x: Partial<Other>) => set({ others: others.map((o, j) => (j === k ? { ...o, ...x } : o)) });
-  const ow = otherSuppliersWords(L(st.orgs[f.exporter]?.short ?? { en: f.newName.trim(), ar: f.newName.trim() }));
-  const supplierName = f.exporter === "__new" ? f.newName.trim() : L(st.orgs[f.exporter]?.short ?? { en: "", ar: "", ru: "" });
-  const otherName = (k: number) => { const o = others[k]; return !o ? "" : o.exporter === "__new" ? o.newName.trim() : L(st.orgs[o.exporter]?.short ?? { en: "", ar: "", ru: "" }); };
-  const fwdName = fwdPick === "__new" ? f.fwdName.trim() : fwdPick ? L(st.orgs[fwdPick]?.short ?? { en: "", ar: "", ru: "" }) : "";
+  const ow = otherSuppliersWords(L(st.orgs[f.exporter]?.short ?? { en: f.newName.trim() }));
+  const supplierName = f.exporter === "__new" ? f.newName.trim() : L(st.orgs[f.exporter]?.short ?? { en: "", ru: "" });
+  const otherName = (k: number) => { const o = others[k]; return !o ? "" : o.exporter === "__new" ? o.newName.trim() : L(st.orgs[o.exporter]?.short ?? { en: "", ru: "" }); };
+  const fwdName = fwdPick === "__new" ? f.fwdName.trim() : fwdPick ? L(st.orgs[fwdPick]?.short ?? { en: "", ru: "" }) : "";
 
   // `appointing`: the brokerage whose appointment was just signed, given the file as it opens (or the
   // file waits for its answer)
@@ -146,20 +146,20 @@ function Wizard() {
       <span className="ltr block font-medium text-fg">{t.k}</span><span className="mt-0.5 block text-[12px] text-muted">{L(t.hint)}</span>
     </button>
   );
-  const sub = tx(knownLaterWords(mode).en, knownLaterWords(mode).ar, knownLaterWords(mode).ru);
+  const sub = tx(knownLaterWords(mode).en, knownLaterWords(mode).ru);
   // where documents would go if they were sent on automatically: each party, with what it uses (the parties the file
   // will name stand in under their own ids, so a new supplier or forwarder, or a broker still to accept, shows by name)
   const willShare = f.share && (mandate ? !!mandate.shareWithCustoms : mailedYours ? !!brokers.find((m) => m.broker === onSila)?.shareWithCustoms : signing || byEmail ? f.shareNew : false);
-  const stand = (id: string, en: string, ar: string, kind: Org["kind"]) => ({ [id]: { ...(st.orgs[id] ?? {}), id, kind, short: { en, ar }, name: { en, ar } } as Org });
+  const stand = (id: string, en: string, kind: Org["kind"]) => ({ [id]: { ...(st.orgs[id] ?? {}), id, kind, short: { en }, name: { en } } as Org });
   const pst = { ...st, orgs: { ...st.orgs,
-    ...stand("__broker", broker ? L(st.orgs[broker].short) : say(WIZARD_UI.yourBroker), broker ? L(st.orgs[broker].short) : "مخلّصكم", "broker"),
-    ...(f.exporter === "__new" ? stand("__new_supplier", f.newName.trim() || WIZARD_UI.yourSupplier.en, f.newName.trim() || WIZARD_UI.yourSupplier.ar, "trading") : {}),
-    ...(fwdPick === "__new" ? stand("__new_forwarder", f.fwdName.trim() || say(WIZARD_UI.yourForwarder), f.fwdName.trim() || "وكيل الشحن", "trading") : {}),
+    ...stand("__broker", broker ? L(st.orgs[broker].short) : say(WIZARD_UI.yourBroker), "broker"),
+    ...(f.exporter === "__new" ? stand("__new_supplier", f.newName.trim() || WIZARD_UI.yourSupplier.en, "trading") : {}),
+    ...(fwdPick === "__new" ? stand("__new_forwarder", f.fwdName.trim() || say(WIZARD_UI.yourForwarder), "trading") : {}),
   } } as State;
   const pv: Shipment = { ...draft, broker: pick && pick !== "later" ? "__broker" : undefined, checklist, customs: { ...customsSide(draft), shared: willShare } };
   // customs and the agencies are decided once, by letting customs see the file: they get what they use either way
   const sendsTo = autoRoute(pst, pv, [pv.broker, pv.exporter, pv.forwarder].filter((o): o is string => !!o));
-  const brokerName = signing ? L(st.orgs[signing]?.short ?? { en: "", ar: "", ru: "" }) : byEmail ? mail : broker || awaited ? L(st.orgs[broker || awaited]?.short ?? { en: "", ar: "", ru: "" }) : "";
+  const brokerName = signing ? L(st.orgs[signing]?.short ?? { en: "", ru: "" }) : byEmail ? mail : broker || awaited ? L(st.orgs[broker || awaited]?.short ?? { en: "", ru: "" }) : "";
 
   // each way of paying on this deal: when the supplier is paid and how the original documents reach the importer. Under
   // EXW the importer's own forwarder issues the transport document, so a bank can't take it from the supplier.
@@ -175,7 +175,7 @@ function Wizard() {
   };
 
   // what this deal means for the file: who books the transport, whether a bank is in it, how the originals travel (goods-words.ts)
-  const supplierBi = f.exporter === "__new" ? { en: f.newName.trim(), ar: f.newName.trim() } : st.orgs[f.exporter]?.short;
+  const supplierBi = f.exporter === "__new" ? { en: f.newName.trim() } : st.orgs[f.exporter]?.short;
   const means = dealMeansWords({ incoterm, payment: f.payment as Payment | "", collection: f.collection, drawing, financing: f.financing || undefined, mode, bill: f.bill, telex, multimodal: f.multimodal, bulk }, supplierBi);
   // a bank holds title to the goods through the documents: under a credit or a collection
   const banks = throughBanks(f);
@@ -249,7 +249,7 @@ function Wizard() {
                   {suppliers.map((o) => (
                     <button key={o.id} onClick={() => set({ exporter: o.id, origin: "", leaves: "" })} aria-pressed={f.exporter === o.id} className={choice(f.exporter === o.id)}>
                       <OrgLine org={o} className="font-medium text-fg" />
-                      <span className="mt-0.5 block text-[12px] text-muted">{L(COUNTRY[o.country] ?? { en: o.country, ar: o.country })}{usual.has(o.id) ? say(WIZARD_UI.onYourEarlierShipments) : ""}{o.member ? "" : say(WIZARD_UI.notOnSilaYet)}</span>
+                      <span className="mt-0.5 block text-[12px] text-muted">{L(COUNTRY[o.country] ?? { en: o.country })}{usual.has(o.id) ? say(WIZARD_UI.onYourEarlierShipments) : ""}{o.member ? "" : say(WIZARD_UI.notOnSilaYet)}</span>
                       {!o.member && o.email && <span className="ltr mt-0.5 block truncate text-[12px] text-faint">{o.email}</span>}
                     </button>
                   ))}
@@ -530,7 +530,7 @@ function Wizard() {
                   <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{signing ? say(openingWords.signing(brokerName))
                     : byEmail ? say(openingWords.byEmail(brokerName))
                     : arranging ? say(openingWords.arranging(arranging === "supplier" ? "supplier" : arranging === "line" ? "line" : "forwarder",
-                        arranging === "supplier" ? supplierName : clrPick === "__fwd" ? f.fwdName.trim() : clrPick === "__new" && f.clrName?.trim() ? f.clrName.trim() : clrPick && !clrPick.startsWith("__") ? L(st.orgs[clrPick]?.short ?? { en: "", ar: "", ru: "" }) : undefined))
+                        arranging === "supplier" ? supplierName : clrPick === "__fwd" ? f.fwdName.trim() : clrPick === "__new" && f.clrName?.trim() ? f.clrName.trim() : clrPick && !clrPick.startsWith("__") ? L(st.orgs[clrPick]?.short ?? { en: "", ru: "" }) : undefined))
                     : pick === "invite" ? say(WIZARD_UI.giveTheBrokerageSE)
                     : awaited ? say(openingWords.awaited(brokerName))
                     : broker ? say(openingWords.appointed(brokerName))
@@ -572,9 +572,9 @@ function Wizard() {
           </div>}
 
           <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">
-            {step > 0 ? <button onClick={() => setStep(step - 1)} className={btn.ghost}><ArrowLeft className="size-4 rtl:-scale-x-100" />{say(WIZARD_UI.back)}</button> : <span />}
+            {step > 0 ? <button onClick={() => setStep(step - 1)} className={btn.ghost}><ArrowLeft className="size-4" />{say(WIZARD_UI.back)}</button> : <span />}
             {step < last
-              ? <button disabled={!valid[step]} onClick={() => setStep(step + 1)} className={btn.primary}>{say(WIZARD_UI.continue)}<ArrowRight className="size-4 rtl:-scale-x-100" /></button>
+              ? <button disabled={!valid[step]} onClick={() => setStep(step + 1)} className={btn.primary}>{say(WIZARD_UI.continue)}<ArrowRight className="size-4" /></button>
               : <button disabled={!valid.every(Boolean) || busy} onClick={submit} className={btn.primary}><FilePlus2 className="size-4" />{busy ? say(WIZARD_UI.openingTheFile) : say(WIZARD_UI.openTheFileAndAsk)}</button>}
           </div>
         </Card>
@@ -621,7 +621,7 @@ function Wizard() {
         </div>
       </div>
       <SignDrawer open={sign} onClose={() => setSign(false)} act={byEmail ? { name: "appointBrokerByEmail", subject: mail } : { name: "appointBroker", subject: signs }} title={say(WIZARD_UI.customsBrokerAppointment)}
-        fields={[{ label: say(WIZARD_UI.customsBroker), value: signing || signs ? L(st.orgs[signing || signs]?.name ?? { en: "", ar: "", ru: "" }) : mail },
+        fields={[{ label: say(WIZARD_UI.customsBroker), value: signing || signs ? L(st.orgs[signing || signs]?.name ?? { en: "", ru: "" }) : mail },
           { label: say(WIZARD_UI.licence), value: st.orgs[signing || signs]?.ids.brokerLicence ?? (byEmail ? say(WIZARD_UI.checkedBySilaAsIt) : "") },
           { label: say(APPOINTMENT.covers), value: say(APPOINTMENT.everyShipment) }, { label: say(WIZARD_UI.thisShipment), value: `${L(draft.goods)}${supplierName ? ` · ${supplierName}` : ""}` }, { label: say(WIZARD_UI.sendToCustomsBeforeArrival), value: (signing || byEmail ? f.shareNew : willShare) ? say(WIZARD_UI.yes) : say(WIZARD_UI.no) }]}
         confirmLabel={say(WIZARD_UI.signAppointment)} onSigned={() => open(byEmail ? { email: mail, share: f.shareNew } : { broker: signs, share: (signing ? f.shareNew : willShare) })} />

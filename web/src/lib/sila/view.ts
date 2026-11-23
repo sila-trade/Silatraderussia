@@ -315,7 +315,7 @@ export const invoiceIn = (s: Shipment) => { const xs = s.checklist.filter((i) =>
  * invoice giving each line's packages and weights stands for it, ТК ЕАЭС ст. 108).
  */
 export const commercialSet = (s: Pick<Shipment, "checklist">) => s.checklist.some((i) => i.type === "PL" && !i.question)
-  ? { en: "the supplier's invoice and packing list", ar: "فاتورة المورد وقائمة التعبئة", ru: "инвойс и упаковочный лист поставщика", many: true } : { en: "the supplier's invoice", ar: "فاتورة المورد", ru: "инвойс поставщика", many: false };
+  ? { en: "the supplier's invoice and packing list", ru: "инвойс и упаковочный лист поставщика", many: true } : { en: "the supplier's invoice", ru: "инвойс поставщика", many: false };
 /** The commercial set is in: the supplier's invoice, and its packing list where the file asks one. */
 export const commercialIn = (s: Shipment) => invoiceIn(s) && s.checklist.filter((i) => i.type === "PL" && !i.question).every((i) => !!i.doc || !!i.held);
 
@@ -613,8 +613,8 @@ function releasedTo(st: State, org: string): State {
       .map((i) => (outside && bankReturned(st, i) ? (i.owner === org
         ? { ...i, reason: i.doc && st.docs[i.doc]?.ebl
           // (an eBL: amended in place, asked of its issuer by whoever holds it)
-          ? { en: `${st.orgs[s.exporter]?.short.en ?? "The shipper"} asks for an amendment, which its holder asks of you`, ar: `يطلب ${st.orgs[s.exporter]?.short.ar ?? "الشاحن"} تعديلها، ويطلبه منكم حاملها`, ru: `${st.orgs[s.exporter] ? ruOf(st.orgs[s.exporter].short) : "Грузоотправитель"} просит изменение, которое у вас запрашивает его держатель` }
-          : { en: `${st.orgs[s.exporter]?.short.en ?? "The shipper"} asks for an amended copy`, ar: `يطلب ${st.orgs[s.exporter]?.short.ar ?? "الشاحن"} نسخة معدّلة`, ru: `${st.orgs[s.exporter] ? ruOf(st.orgs[s.exporter].short) : "Грузоотправитель"} просит исправленную копию` }, returnedBy: undefined, bankReturn: undefined }
+          ? { en: `${st.orgs[s.exporter]?.short.en ?? "The shipper"} asks for an amendment, which its holder asks of you`, ru: `${st.orgs[s.exporter] ? ruOf(st.orgs[s.exporter].short) : "Грузоотправитель"} просит изменение, которое у вас запрашивает его держатель` }
+          : { en: `${st.orgs[s.exporter]?.short.en ?? "The shipper"} asks for an amended copy`, ru: `${st.orgs[s.exporter] ? ruOf(st.orgs[s.exporter].short) : "Грузоотправитель"} просит исправленную копию` }, returnedBy: undefined, bankReturn: undefined }
         : { ...i, state: "checked" as const, reason: undefined, returnedBy: undefined, bankReturn: undefined }) : i))
       // what the importer asks its bank to amend is between them until the bank sends the amendment
       .map((i) => (i.amendAsked && org !== i.owner ? { ...i, amendAsked: undefined } : i))
@@ -623,7 +623,7 @@ function releasedTo(st: State, org: string): State {
       .map((i) => (i.brokerAsk && org !== s.importer && org !== s.broker ? { ...i, brokerAsk: undefined } : i))
       .map((i) => (i.alsoAsked && org !== s.importer && org !== i.owner ? { ...i, alsoAsked: undefined } : i))
       .map((i) => (i.doc && hide.has(i.doc) ? heldItem(i) : i))
-      .map((i) => (ownOne(i) ? { ...i, label: { en: i.label.en.replace(new RegExp(` ${i.part}$`), ""), ar: i.label.ar.replace(new RegExp(` ${i.part}$`), ""), ru: ruOf(i.label).replace(new RegExp(` ${i.part}$`), "") } } : i));
+      .map((i) => (ownOne(i) ? { ...i, label: { en: i.label.en.replace(new RegExp(` ${i.part}$`), ""), ru: ruOf(i.label).replace(new RegExp(` ${i.part}$`), "") } } : i));
     // a step written by another body than the viewer
     // (a step written before the company was kept on it: by the name it was written under)
     const otherBody = (x: LedgerEvent) => x.by ? x.by !== org && isGov(st, x.by)

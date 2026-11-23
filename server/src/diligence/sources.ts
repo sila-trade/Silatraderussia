@@ -27,7 +27,7 @@ export const PEP_YEARS = 5;
  * how well their name or an alias matches (the same rule as sanctions screening for people). Only positions held now or
  * within the last PEP_YEARS count.
  */
-export async function peps(src: Sources, name: string, lang: "en" | "ar", now = Date.now()): Promise<PepHit[]> {
+export async function peps(src: Sources, name: string, lang: "en" | "ru", now = Date.now()): Promise<PepHit[]> {
   const ours = words(name);
   if (ours.length < 2) return [];
   const q = `SELECT ?item ?name ?position ?positionLabel ?start ?end WHERE {
@@ -36,8 +36,8 @@ export async function peps(src: Sources, name: string, lang: "en" | "ar", now = 
   ?item p:P39 ?st . ?st ps:P39 ?position .
   OPTIONAL { ?st pq:P580 ?start } OPTIONAL { ?st pq:P582 ?end }
   { ?item rdfs:label ?name } UNION { ?item skos:altLabel ?name }
-  FILTER(LANG(?name) IN ("en", "ar"))
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,ar" . ?position rdfs:label ?positionLabel . }
+  FILTER(LANG(?name) IN ("en", "ru"))
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,ru" . ?position rdfs:label ?positionLabel . }
 } LIMIT 500`;
   const r = await json(src.get, `${src.wikidata}?format=json&query=${encodeURIComponent(q)}`, "application/sparql-results+json");
   if (r.status !== 200) throw new Error(`Wikidata answered ${r.status}`);

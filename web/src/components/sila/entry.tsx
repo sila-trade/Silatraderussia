@@ -62,7 +62,7 @@ export const lawMissing = (e: Entered, law: LawField[]) => law.filter(({ key }) 
 }).map((f) => f.key);
 export function RequiredNote({ why }: { why?: Bi }) {
   const tx = useTx(), say = useSay();
-  return <p className="mt-1 text-[12px] text-bad">{why ? tx(why.en, why.ar, why.ru) : say(ENTRY_UI.required)}</p>;
+  return <p className="mt-1 text-[12px] text-bad">{why ? tx(why.en, why.ru) : say(ENTRY_UI.required)}</p>;
 }
 /**
  * A field's marks: required, or read with low confidence. Every field the reader can fill carries one, naming its key
@@ -158,7 +158,7 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
         return <label key={r.key} className="flex items-center gap-2 self-end pb-2 text-[13px] sm:col-span-2"><input type="checkbox" checked={value.producer === seller} onChange={(e) => set({ producer: e.target.checked ? seller : undefined, ...(e.target.checked ? { producerName: "" } : {}) })} />{say(r.label(ctx))}</label>;
       }
       case "choice": case "country": {
-        const opts = r.widget === "country" ? countriesBy((n) => tx(n.en, n.ar, n.ru)).map(([code, n]) => ({ value: code, label: n })) : r.options!(ctx);
+        const opts = r.widget === "country" ? countriesBy((n) => tx(n.en, n.ru)).map(([code, n]) => ({ value: code, label: n })) : r.options!(ctx);
         return wrap(r, <>{head(r, id)}
           <Select id={id} value={String(v ?? "")} onChange={(e) => put(r, e.target.value)} className={cx(field, r.ltr && "ltr", d(r.key))}>
             {r.unpicked !== "none" && <option value="">{r.unpicked ? say(r.unpicked) : "—"}</option>}
@@ -170,7 +170,7 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
         <Select id={id} value={Object.keys(POSTS).find((p) => (value.podCode && POSTS[p].locode === value.podCode) || POSTS[p].name.en === value.pod) ?? ""}
           onChange={(e) => { const p = POSTS[e.target.value]; set({ pod: p?.name.en ?? "", podCode: p?.locode }); }} className={cx(field, d(r.key))}>
           <option value="">—</option>
-          {Object.entries(POSTS).filter(([, p]) => p.mode === carriedBy).map(([pk, p]) => <option key={pk} value={pk}>{tx(p.name.en, p.name.ar, p.name.ru)}</option>)}
+          {Object.entries(POSTS).filter(([, p]) => p.mode === carriedBy).map(([pk, p]) => <option key={pk} value={pk}>{tx(p.name.en, p.name.ru)}</option>)}
         </Select></>);
       case "port": {
         const pol = r.key === "pol";
@@ -179,7 +179,7 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
           <Select id={id} value={Object.keys(POSTS).find((p) => POSTS[p].name.en === value.pod) ?? ""}
             onChange={(e) => { const p = POSTS[e.target.value]; set({ pod: p?.name.en ?? "", podCode: p?.locode }); }} className={cx(field, d(r.key))}>
             <option value="">—</option>
-            {Object.entries(POSTS).filter(([, p]) => p.mode === "land").map(([pk, p]) => <option key={pk} value={pk}>{tx(p.name.en, p.name.ar, p.name.ru)}</option>)}
+            {Object.entries(POSTS).filter(([, p]) => p.mode === "land").map(([pk, p]) => <option key={pk} value={pk}>{tx(p.name.en, p.name.ru)}</option>)}
           </Select></>);
         return wrap(r, <PortPicker id={id} label={say(r.label(ctx))} mode={carriedBy} from={r.home ? HOME.country : s?.origin.from ?? s?.origin.country ?? ""} also={r.home ? undefined : s?.origin.country}
           code={pol ? value.polCode : value.podCode} name={pol ? value.pol : value.pod}
@@ -189,7 +189,7 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
         <Select id={id} value={value.consignee === undefined ? "" : value.consignee || "__other"} onChange={(e) => set({ consignee: e.target.value === "__other" ? "" : e.target.value || undefined })} className={cx(field, d(r.key))}>
           <option value="">—</option>
           {/* a bill made out "to order" is to the shipper's order, endorsed on (URC 522, UCP 600 Art. 20) */}
-          {parties.map((p) => <option key={p} value={p}>{p === s?.exporter && toOrderOffered(type, s) ? say(toShipperOrderWords(st.orgs[p]?.name ?? { en: p, ar: p })) : tx(st.orgs[p]?.name.en ?? p, st.orgs[p]?.name.ar ?? p, st.orgs[p]?.name.ru ?? st.orgs[p]?.name.en ?? p)}</option>)}
+          {parties.map((p) => <option key={p} value={p}>{p === s?.exporter && toOrderOffered(type, s) ? say(toShipperOrderWords(st.orgs[p]?.name ?? { en: p })) : tx(st.orgs[p]?.name.en ?? p, st.orgs[p]?.name.ru ?? st.orgs[p]?.name.en ?? p)}</option>)}
           <option value="__other">{say(ENTRY_UI.someoneElse)}</option>
         </Select></>);
       case "calls": {
@@ -275,13 +275,13 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
               </div>
               <div className="grid gap-3 sm:grid-cols-4">
                 <div className={span}><label htmlFor={`l${i}-desc`} className={label}>{say(ENTRY_UI.description)}</label>
-                  <input id={`l${i}-desc`} value={l.desc.en} onChange={(e) => put(i, { desc: { en: e.target.value, ar: e.target.value } })} className={cx(field, mark(`lines.${i}.desc`))} /><Check k={`lines.${i}.desc`} /></div>
+                  <input id={`l${i}-desc`} value={l.desc.en} onChange={(e) => put(i, { desc: { en: e.target.value } })} className={cx(field, mark(`lines.${i}.desc`))} /><Check k={`lines.${i}.desc`} /></div>
                 {askCode && <div><label htmlFor={`l${i}-hs`} className={cx(label, "inline-flex items-center gap-1")}>{say(ENTRY_UI.hsCode)}<TermHelp term="hs" /></label>
                   <input id={`l${i}-hs`} inputMode="numeric" value={l.hs} onChange={(e) => put(i, { hs: e.target.value.replace(/\D/g, "").slice(0, TARIFF_DIGITS) })} className={cx(field, "ltr font-mono", mark(`lines.${i}.hs`))} /><Check k={`lines.${i}.hs`} /></div>}
                 {askOrigin && <div><label htmlFor={`l${i}-origin`} className={label}>{say(ENTRY_UI.origin)}</label>
                   <Select id={`l${i}-origin`} value={l.origin} onChange={(e) => put(i, { origin: e.target.value })} className={cx(field, mark(`lines.${i}.origin`))}>
                     {(!l.origin || type === "INV") && <option value="">—</option>}
-                    {countriesBy((n) => tx(n.en, n.ar, n.ru)).map(([code, n]) => <option key={code} value={code}>{tx(n.en, n.ar, n.ru)}</option>)}
+                    {countriesBy((n) => tx(n.en, n.ru)).map(([code, n]) => <option key={code} value={code}>{tx(n.en, n.ru)}</option>)}
                   </Select><Check k={`lines.${i}.origin`} />
                   {type === "INV" && !l.origin && <p className="mt-1 text-[12px] text-muted">{say(ENTRY_UI.requiredUnlessYouSendA)}</p>}</div>}
               </div>

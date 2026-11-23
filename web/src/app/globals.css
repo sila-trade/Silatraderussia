@@ -2,8 +2,7 @@
 
 /* Sila design tokens. One light "ice" theme; semantic colours are CSS variables. */
 @theme {
-  --font-sans: "Inter Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-arabic: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* palette */
@@ -73,9 +72,6 @@ html {
 body {
   color: var(--color-fg);
   font-feature-settings: "cv11", "ss01";
-}
-html[lang="ar"] body {
-  font-family: var(--font-arabic);
 }
 /* iOS Safari draws a date field at its own width, past the edge of the form, and centres its date: there it takes the
    field's width and height and starts its text where every other field does */
@@ -233,29 +229,10 @@ html[lang="ar"] main p {
     radial-gradient(1200px 600px at 85% -10%, rgb(197 217 241 / 0.5), transparent 60%),
     linear-gradient(180deg, #f5f8fc 0%, #edf2f9 100%);
 }
-/* A line cut short keeps its own text's start, whatever the page's direction: an English name or description on an
-   Arabic page is cut at its end, never at its start ("…per carton 190531"); Arabic text stays right to left (manual
-   run 2, 15 November, customs' goods card on a phone). Every truncated element, from this one rule. */
-@layer base {
-  .truncate {
-    unicode-bidi: plaintext;
-  }
-  /* (aligned by the page's direction, not the text's: a short English name stays at the start of an Arabic page's line;
-     an alignment utility on the element still wins, being a later layer) */
-  [dir="rtl"] .truncate {
-    text-align: right;
-  }
-  [dir="ltr"] .truncate {
-    text-align: left;
-  }
-}
-/* Hash values and ids stay left-to-right inside Arabic text */
+/* Hash values and ids read left to right as one unit inside a sentence */
 .ltr {
   direction: ltr;
   unicode-bidi: isolate;
-}
-[dir="rtl"] .ltr {
-  text-align: right;
 }
 .font-mono {
   letter-spacing: -0.01em;

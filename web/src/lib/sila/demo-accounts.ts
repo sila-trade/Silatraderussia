@@ -5,7 +5,7 @@ import type { Doc, Mandate, Org, Person, State } from "./types";
 // has, each verified and empty, so a run starts from a new file. One set is the owner's, one Claude's (the review
 // runs). They exist on the demo site only (store.ts): the test world (seed.ts) stays as the walks know it.
 
-const b = (en: string, ru: string): Bi => ({ en, ar: en, ru });
+const b = (en: string, ru: string): Bi => ({ en, ru });
 
 type Set = { key: string; person: Bi; names: Record<"imp" | "tp" | "sup" | "fwd", { name: Bi; short: Bi }>; ogrn: [string, string, string]; inn: string; register: string };
 

@@ -51,7 +51,7 @@ export function ShipmentTable({ rows, st, href, me }: { rows: Shipment[]; st: St
   const [tab, setTab] = useState<ListTab>(() => list.first);
   const filtered = useMemo(() => {
     const k = q.trim().toLowerCase();
-    return list.inTab(tab, !!k).filter((s) => !k || [s.id, s.refs.invoice, s.refs.bl, s.refs.awb, s.refs.cmr, s.goods.en, s.goods.ar, st.orgs[s.exporter]?.short.en, st.orgs[s.importer]?.short.en].some((x) => x?.toLowerCase().includes(k)));
+    return list.inTab(tab, !!k).filter((s) => !k || [s.id, s.refs.invoice, s.refs.bl, s.refs.awb, s.refs.cmr, s.goods.en, st.orgs[s.exporter]?.short.en, st.orgs[s.importer]?.short.en].some((x) => x?.toLowerCase().includes(k)));
   }, [list, q, tab, st]);
   const { shown, top, pager } = usePages(filtered, `${tab}|${q}`);
   return (

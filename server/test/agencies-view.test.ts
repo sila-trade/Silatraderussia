@@ -45,15 +45,15 @@ describe("agencies only view", () => {
     const acts: [string, () => unknown][] = [
       ["check", () => COMMANDS.markAgencyChecked(st, rsn(), id)],
       ["plan", () => COMMANDS.planAgency(st, rsn(), id, "sample")],
-      ["ask for documents", () => COMMANDS.askDocuments(st, rsn(), id, [{ type: "PL", text: { en: "A corrected one", ar: "نسخة مصحّحة" } }])],
-      ["ask a question", () => COMMANDS.askQuestion(st, rsn(), id, { en: "Which cold store?", ar: "أي مخزن مبرد؟" })],
+      ["ask for documents", () => COMMANDS.askDocuments(st, rsn(), id, [{ type: "PL", text: { en: "A corrected one" } }])],
+      ["ask a question", () => COMMANDS.askQuestion(st, rsn(), id, { en: "Which cold store?" })],
       ["record its outcome", () => COMMANDS.recordOutcome(st, rsn(), id, "released", "RSN-R-1")],
       ["set when files reach it", () => COMMANDS.setBackstop(st, { org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn" && st.people[p.id]?.admin)?.id ?? rsn().person }, 10)],
     ];
     for (const [what, act] of acts) expect(act, what).toThrow(expect.objectContaining({ code: "view_only" }));
     // customs still asks
     const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
-    expect(() => COMMANDS.askQuestion(st, officer, id, { en: "Which vessel?", ar: "ما السفينة؟" })).not.toThrow();
+    expect(() => COMMANDS.askQuestion(st, officer, id, { en: "Which vessel?" })).not.toThrow();
   });
 
   it("the agency sees its own decision as the broker recorded it, and nothing else of what follows the declaration", () => {
@@ -74,7 +74,7 @@ describe("agencies set aside after a file reached a desk (the files on Sila from
     expect(file(id).customs.agencies).toContain("rsn");
     const officer = rsn().person;
     // what it had before, unread and addressed to its officer
-    st.notices.unshift({ id: "N-RSN-OLD", ws: "agency", org: "rsn", person: officer, at: "2026-10-01T10:00:00.000Z", title: { en: "Your question was answered", ar: "أُجيب عن سؤالكم" }, body: { en: "The certificate follows", ar: "تتبع الشهادة" }, href: `/agency/file/?id=${id}`, read: false });
+    st.notices.unshift({ id: "N-RSN-OLD", ws: "agency", org: "rsn", person: officer, at: "2026-10-01T10:00:00.000Z", title: { en: "Your question was answered" }, body: { en: "The certificate follows" }, href: `/agency/file/?id=${id}`, read: false });
     setEnv({ agencies: false, afterFiling: false });
     const notices = st.notices.filter((n) => n.org === "rsn").length, mails = st.mails.length;
     COMMANDS.cancelShipment(st, imp, id, "Order cancelled by the buyer");

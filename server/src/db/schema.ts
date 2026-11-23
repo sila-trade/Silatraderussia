@@ -385,7 +385,6 @@ export const tariffLines = pgTable("ref_tariff_lines", {
   version: integer("version").notNull(),
   code: text("code").notNull(),
   en: text("en").notNull(),
-  ar: text("ar").notNull(),
   rate: doublePrecision("rate"),
   unit: integer("unit").notNull(),
   agencies: integer("agencies").array().notNull(),

@@ -29,7 +29,7 @@ describe("a document out for correction, at the broker's approval", () => {
     const s = file(ID);
     expect(s.declaration.state).toBe("draft");
     expect(invoice(s).state).toBe("checked");
-    COMMANDS.returnItem(st, actorOf(s.broker!), ID, invoice(s).key, { en: "The unit price of line 2 is wrong", ar: "سعر الوحدة في البند 2 غير صحيح" });
+    COMMANDS.returnItem(st, actorOf(s.broker!), ID, invoice(s).key, { en: "The unit price of line 2 is wrong" });
     const f = file(ID);
     expect(invoice(f).state).toBe("needs_correction");
     const held = refusals(approveBlockers(st, f, actorOf(f.broker!)));
@@ -42,7 +42,7 @@ describe("a document out for correction, at the broker's approval", () => {
     const f = file(ID);
     const it_ = invoice(f);
     it_.state = "needs_correction";
-    it_.reason = { en: "The weights differ from the packing list", ar: "الأوزان تختلف عن قائمة التعبئة" };
+    it_.reason = { en: "The weights differ from the packing list" };
     expect(it_.returnedBy).toBeUndefined();
     const all = approveBlockers(st, f, actorOf(f.broker!));
     expect(all.map((b) => b.code)).not.toContain("correction_open");

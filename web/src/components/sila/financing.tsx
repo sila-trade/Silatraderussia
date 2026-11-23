@@ -33,7 +33,7 @@ export function FinancingCard({ s, me, className, card }: { s: Shipment; me: Me;
   const [due, setDue] = useState("");
   const [why, setWhy] = useState("");
   const f = financingOf(s), bankOrg = s.bank ? me.st.orgs[s.bank] : undefined, fw = (card as ReturnType<typeof financingWords> | undefined) ?? financingWords(me.st, s, me.org.id);
-  const bank = L(bankOrg?.short ?? { en: "your bank", ar: "بنككم", ru: "ваш банк" });
+  const bank = L(bankOrg?.short ?? { en: "your bank", ru: "ваш банк" });
   const isBank = me.org.id === s.bank;
   const other = anotherBankFor(me.st, s, me.actor);
   if (!financeable(s) || (!f && !canAskFinancing(me.st, s, me.actor))) return null;

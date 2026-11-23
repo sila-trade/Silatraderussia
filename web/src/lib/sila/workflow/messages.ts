@@ -23,16 +23,16 @@ export function partOf(st: Pick<State, "orgs" | "docs">, s: Shipment, org: strin
 }
 
 /**
- * The texts that name their own reader, in English or Arabic: its name standing as itself, not inside a longer name
+ * The texts that name their own reader, in English or Russian: its name standing as itself, not inside a longer name
  * ("Customs" in "Najm Customs Brokerage"). Sila's own staff read Sila's name: that is the product's.
  */
-function selfNamed(st: Pick<State, "orgs">, org: string, texts: { en: string; ar: string; ru?: string }[]): string[] {
+function selfNamed(st: Pick<State, "orgs">, org: string, texts: { en: string; ru?: string }[]): string[] {
   const o = st.orgs[org];
   if (!o || o.kind === "operator") return [];
   // (a longer name holding it is another's: a company's, or a document's, as "Customs declaration at the first point of
   // entry" holds "Customs")
-  const all = [...Object.values(st.orgs).flatMap((x) => [x.name.en, x.short.en, x.name.ar, x.short.ar, x.name.ru, x.short.ru]),
-    ...Object.values(DOC).flatMap((d) => [d.name.en, d.short.en, d.name.ar, d.short.ar, d.name.ru, d.short.ru])].filter((x): x is string => !!x);
+  const all = [...Object.values(st.orgs).flatMap((x) => [x.name.en, x.short.en, x.name.ru, x.short.ru]),
+    ...Object.values(DOC).flatMap((d) => [d.name.en, d.short.en, d.name.ru, d.short.ru])].filter((x): x is string => !!x);
   const stands = (text: string, nm: string) => {
     const longer = all.filter((x) => x !== nm && x.includes(nm));
     for (let i = text.indexOf(nm); i >= 0; i = text.indexOf(nm, i + 1)) {
@@ -43,9 +43,9 @@ function selfNamed(st: Pick<State, "orgs">, org: string, texts: { en: string; ar
     return false;
   };
   const names = (xs: (string | undefined)[]) => [...new Set(xs)].filter((x): x is string => !!x && x.length > 2);
-  const mine = { en: names([o.name.en, o.short.en]), ar: names([o.name.ar, o.short.ar]), ru: names([o.name.ru, o.short.ru]) };
+  const mine = { en: names([o.name.en, o.short.en]), ru: names([o.name.ru, o.short.ru]) };
   // (each text once: a name the languages write alike is found in each of them, and said once)
-  return [...new Set(texts.flatMap((t) => [mine.en.some((x) => stands(t.en, x)) ? t.en : "", mine.ar.some((x) => stands(t.ar, x)) ? t.ar : "",
+  return [...new Set(texts.flatMap((t) => [mine.en.some((x) => stands(t.en, x)) ? t.en : "",
     t.ru && mine.ru.some((x) => stands(t.ru!, x)) ? t.ru : ""]).filter(Boolean).map((x) => x.slice(0, 140)))];
 }
 
@@ -69,7 +69,7 @@ export function messageProblems(st: State, s: Shipment, notices: Notice[], mails
   for (const m of sent) if (m.to === CUSTOMS || st.orgs[m.to]?.kind === "agency") out.push(`${name(m.to)} is e-mailed "${m.subject.en}" for one file`);
   // each is written for its reader: "you" to the company it tells, never its own name (TEXT-AUDIT.md, address)
   for (const n of mine) for (const where of selfNamed(st, n.org, [n.title, n.body])) out.push(`${name(n.org)} is named in a notice to it: "${where}"`);
-  for (const m of sent) for (const where of selfNamed(st, m.to, [m.subject, m.body ?? { en: "", ar: "" }, ...(m.lines ?? [])])) out.push(`${name(m.to)} is named in an e-mail to it: "${where}"`);
+  for (const m of sent) for (const where of selfNamed(st, m.to, [m.subject, m.body ?? { en: "" }, ...(m.lines ?? [])])) out.push(`${name(m.to)} is named in an e-mail to it: "${where}"`);
   // "X sent you the Y" (or "the corrected Y"): the one told sees a Y on the file
   for (const n of mine) {
     const said = /sent you the (?:corrected )?(.+?) · /.exec(n.title.en)?.[1];

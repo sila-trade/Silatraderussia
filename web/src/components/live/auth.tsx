@@ -19,32 +19,32 @@ import { UI } from "@/lib/sila/ui-words";
 export function useTx() {
   const { lang } = useT();
   // (the same function while the language stays: the account page's effects that use it run once)
-  return useCallback((en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en), [lang]);
+  return useCallback((en: string, ru?: string) => (lang === "ru" && ru !== undefined ? ru : en), [lang]);
 }
 /** A sentence the rules core says (its words functions), in the reader's language. */
 export function useSay() {
   const tx = useTx();
-  return useCallback((w: Bi) => tx(w.en, w.ar, w.ru), [tx]);
+  return useCallback((w: Bi) => tx(w.en, w.ru), [tx]);
 }
 
-/** The server's password rules (server/src/auth/passwords.ts), in Arabic. */
-const WEAK_AR: Record<string, string> = {
-  "at least 12 characters": "12 حرفاً على الأقل",
-  "at most 200 characters": "200 حرف على الأكثر",
-  "not one character repeated": "لا حرفاً واحداً مكرّراً",
-  "not your e-mail name": "لا تتضمن اسم بريدكم الإلكتروني",
-  "not a common password": "لا كلمة مرور شائعة",
+/** The server's password rules (server/src/auth/passwords.ts), in Russian. */
+const WEAK_RU: Record<string, string> = {
+  "at least 12 characters": "не менее 12 символов",
+  "at most 200 characters": "не более 200 символов",
+  "not one character repeated": "не один и тот же повторяющийся символ",
+  "not your e-mail name": "без имени из вашего адреса электронной почты",
+  "not a common password": "не распространенный пароль",
 };
 /** What the server's refusal means, in words. */
-export function problemText(e: unknown, tx: (en: string, ar: string, ru?: string) => string): string {
-  const say = (w: { en: string; ar: string; ru?: string }) => tx(w.en, w.ar, w.ru);
+export function problemText(e: unknown, tx: (en: string, ru?: string) => string): string {
+  const say = (w: { en: string; ru?: string }) => tx(w.en, w.ru);
   const code = e instanceof ApiError ? e.code : "network";
   const detail = e instanceof ApiError ? e.message : "";
   switch (code) {
     case "email_not_verified": return say(A_AUTH_UI.confirmYourEMailAddress);
     case "too_many_attempts": return say(A_AUTH_UI.tooManyAttemptsWaitA);
     case "disabled": return say(A_AUTH_UI.thisAccountIsSwitchedOff);
-    case "weak_password": return tx(weakPasswordWords(detail, WEAK_AR[detail]).en, weakPasswordWords(detail, WEAK_AR[detail]).ar, weakPasswordWords(detail, WEAK_AR[detail]).ru);
+    case "weak_password": return tx(weakPasswordWords(detail, WEAK_RU[detail]).en, weakPasswordWords(detail, WEAK_RU[detail]).ru);
     case "email_taken": return say(A_AUTH_UI.anAccountWithThisE);
     case "link_expired": case "invitation_expired": return say(A_AUTH_UI.thisLinkHasExpiredOr);
     case "licence_needed": return say(A_AUTH_UI.giveTheLicenceNumberThe);
@@ -56,7 +56,7 @@ export function problemText(e: unknown, tx: (en: string, ar: string, ru?: string
     case "link_not_found": return say(A_AUTH_UI.thisLinkIsnTRight);
     case "join_closed": return say(A_AUTH_UI.thisLinkNoLongerOpens);
     case "join_expired": return say(A_AUTH_UI.thisLinkHasExpiredOr2);
-    case "join_domain_only": return tx(domainOnlyWords(detail).en, domainOnlyWords(detail).ar, domainOnlyWords(detail).ru);
+    case "join_domain_only": return tx(domainOnlyWords(detail).en, domainOnlyWords(detail).ru);
     case "already_on_team": return say(A_AUTH_UI.someoneThereAlreadyHasThis);
     case "join_waiting": return say(A_AUTH_UI.youHaveAlreadyAskedThe);
     case "join_full": return say(A_AUTH_UI.tooManyAreWaitingOn);
@@ -96,8 +96,8 @@ export function PasswordField({ id, name, auto, value, onChange }: { id: string;
 }
 
 /** Why Keycloak's sign-in came back without a session (routes/oidc.ts sends the reason). */
-function signInProblem(code: string, tx: (en: string, ar: string, ru?: string) => string) {
-  const say = (w: { en: string; ar: string; ru?: string }) => tx(w.en, w.ar, w.ru);
+function signInProblem(code: string, tx: (en: string, ru?: string) => string) {
+  const say = (w: { en: string; ru?: string }) => tx(w.en, w.ru);
   switch (code) {
     case "email_not_verified": return say(A_AUTH_UI.confirmYourEMailAddress);
     case "no_account": return say(A_AUTH_UI.thereSNoSilaAccount);
@@ -143,7 +143,7 @@ export function LiveLoginForm() {
             <button type="submit" className={btn.secondary}>{say(A_AUTH_UI.sendTheLinkAgain)}</button>
           </form>)}
       <a href={signInUrl({ lang })} className={cx(btn.primary, "group w-full py-2.5")}>
-        {say(UI.signIn)}<ArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100" />
+        {say(UI.signIn)}<ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
       </a>
       <Link href="/forgot-password/" className="block text-[12.5px] font-medium text-accent-text">{say(A_AUTH_UI.forgotYourPassword)}</Link>
     </div>
@@ -156,7 +156,7 @@ export function SignInNext({ href, label: text }: { href: string; label?: string
   const { lang } = useT();
   return (
     <a href={withLang(href, lang)} className={cx(btn.primary, "group w-full py-2.5")}>
-      {text ?? say(UI.signIn)}<ArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100" />
+      {text ?? say(UI.signIn)}<ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
     </a>
   );
 }

@@ -2,7 +2,7 @@ import { countOf, msg, renderBi, fragment, counted } from "./msg";
 import { spellOut, spelled } from "./spell";
 import { fmtDate, homeDay, homeDays } from "../format";
 import { agenciesAct, agenciesOn, clock } from "./env";
-import { type Bi, arFem, lowerFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
+import { type Bi, lowerFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
 import { docOf, hasArrived, isOpen, landIn, measuresOn, RELEASED_BY, shipped } from "./engine";
 import { PERIODS } from "./periods";
 import { DESK, type Desk, type DeskCheck, GERMPLASM, type Step, VET_POSTS } from "./desk";
@@ -16,11 +16,11 @@ import { dotted, lineOf } from "./tariff";
 import { finalOutcome, type AgencyPath, type AgencySide, type ChecklistItem, type DocType, type Line, type Measure, type Org, type Outcome, type Shipment, type State } from "./types";
 
 /** an agency as a sentence names it: in full, with the abbreviation it goes by (the Federal Service for Surveillance on Consumer Rights Protection and Human Wellbeing (Rospotrebnadzor)) */
-const called = (o: { name?: Bi; short: Bi }) => (!o.name || o.short.en === o.name.en || o.short.en.includes("(") ? o.short : { en: `${o.name.en} (${o.short.en})`, ar: o.name.ar, ru: `${ruOf(o.name)} (${ruOf(o.short)})` });
+const called = (o: { name?: Bi; short: Bi }) => (!o.name || o.short.en === o.name.en || o.short.en.includes("(") ? o.short : { en: `${o.name.en} (${o.short.en})`, ru: `${ruOf(o.name)} (${ruOf(o.short)})` });
 
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
-const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en: spellOut(en), ru });
 
 // The bodies that control the goods at the border besides customs see what is coming to them before it arrives: the
 // files whose goods the EAEU's and Russia's lists send to them, with their documents checked against the body's own
@@ -37,10 +37,10 @@ export { bodyOf } from "./law";
  */
 type Regime = Omit<Desk, "scheme"> & { scheme: Desk["scheme"] | "own" };
 const OWN: Regime = {
-  scheme: "own", desk: b("Release", "الإفراج", "Открытие документа"), uses: ["AGENCY"], certificates: [], bookOnDocuments: true, measures: false, decreeLines: false, paths: {}, plan: [], checks: [],
-  onDocuments: b("Decided in its own system.", "يُبتّ فيها في نظامها.", "Решается в его собственной системе."),
-  outcomes: { released: { name: b("Released", "أُفرج عنها", "Выпущено"), final: true }, refused: { name: b("Refused", "مرفوضة", "Отклонено"), final: true } },
-  decides: (o) => ({ en: `${called(o).en} decides on the declaration in its own system.`, ar: `تبتّ ${called(o).ar} في البيان في نظامها.`, ru: `${ruOf(called(o))} принимает решение по декларации в своей системе.` }),
+  scheme: "own", desk: b("Release", "Открытие документа"), uses: ["AGENCY"], certificates: [], bookOnDocuments: true, measures: false, decreeLines: false, paths: {}, plan: [], checks: [],
+  onDocuments: b("Decided in its own system.", "Решается в его собственной системе."),
+  outcomes: { released: { name: b("Released", "Выпущено"), final: true }, refused: { name: b("Refused", "Отклонено"), final: true } },
+  decides: (o) => ({ en: `${called(o).en} decides on the declaration in its own system.`, ru: `${ruOf(called(o))} принимает решение по декларации в своей системе.` }),
 };
 /** An agency's desk: by the authority it is, whatever its record's id; OWN for an agency without one. */
 export const regimeOf = (o?: Pick<Org, "id" | "agencies">): Regime | undefined => (o?.agencies?.length ? DESK[authority(o)] ?? OWN : undefined);
@@ -69,15 +69,15 @@ function scopeOf(o: Pick<Org, "id" | "agencies">) {
 }
 
 /** The plan for the goods on arrival, in the agency's own terms. */
-export const pathName = (o: Pick<Org, "id" | "agencies">, p: AgencyPath) => regimeOf(o)?.paths[p] ?? b(p, p);
+export const pathName = (o: Pick<Org, "id" | "agencies">, p: AgencyPath) => regimeOf(o)?.paths[p] ?? b(p);
 /** A day and place to expect: always for food (the visual inspection is at the port too); for goods under a technical regulation unless cleared on documents. */
 export const needsBooking = (o: Pick<Org, "id" | "agencies">, p: AgencyPath) => p !== "documents" || (regimeOf(o)?.bookOnDocuments ?? true);
 export const bookingKind = (p: AgencyPath): "sample" | "inspection" => (p === "sample" ? "sample" : "inspection");
 
-export const BOOKING: Record<"sample" | "inspection", Bi> = { sample: b("Sampling", "أخذ العينات", "Отбор проб"), inspection: b("Inspection", "المعاينة", "Досмотр") };
+export const BOOKING: Record<"sample" | "inspection", Bi> = { sample: b("Sampling", "Отбор проб"), inspection: b("Inspection", "Досмотр") };
 
 /** Where the agency checks the goods: the importer's warehouse is the other choice, for goods released under undertaking. */
-export const PLACES: Bi[] = [b("Port inspection yard", "ساحة المعاينة في الميناء", "Площадка досмотра в порту"), b("Importer's warehouse", "مستودع المستورد", "Склад импортера")];
+export const PLACES: Bi[] = [b("Port inspection yard", "Площадка досмотра в порту"), b("Importer's warehouse", "Склад импортера")];
 
 
 /** The goods lines as the invoice gives them, or the file's own until it arrives. */
@@ -116,11 +116,11 @@ export function deciders(st: Pick<State, "docs" | "orgs">, s: Shipment): { id: s
 
 /** What a decision that doesn't end the desk's part means for the goods meanwhile. */
 const HELD: Partial<Record<Outcome, Bi>> = {
-  temporary: b("Under the undertaking the goods may not be sold or used until the results are in.", "وبموجب التعهد لا يجوز بيع البضاعة أو استعمالها حتى صدور النتائج.", "По обязательству товары нельзя продавать или использовать до получения результатов."),
-  released: b("The goods stay in the licensed warehouse, not sold or circulated, until the permission to circulate.", "وتبقى البضاعة في المستودع المرخص دون بيع أو تداول حتى تصريح التداول.", "Товары остаются на лицензированном складе, не продаются и не поступают в оборот до разрешения на оборот."),
-  quarantine: b("The animals stay in the veterinary quarantine for the incubation period, for the tests.", "وتبقى الحيوانات في المحجر البيطري طوال فترة الحضانة لإجراء الفحوص.", "Животные остаются в ветеринарном карантине на инкубационный период для испытаний."),
-  treat: b("The goods stay held until they are treated, within a week of the written notice.", "وتبقى البضاعة محتجزة حتى معالجتها خلال أسبوع من الإخطار الكتابي.", "Товары задерживаются до обработки в течение недели с письменного уведомления."),
-  retest: b("The goods stay held until the results.", "وتبقى البضاعة محتجزة حتى صدور النتائج.", "Товары задерживаются до получения результатов."),
+  temporary: b("Under the undertaking the goods may not be sold or used until the results are in.", "По обязательству товары нельзя продавать или использовать до получения результатов."),
+  released: b("The goods stay in the licensed warehouse, not sold or circulated, until the permission to circulate.", "Товары остаются на лицензированном складе, не продаются и не поступают в оборот до разрешения на оборот."),
+  quarantine: b("The animals stay in the veterinary quarantine for the incubation period, for the tests.", "Животные остаются в ветеринарном карантине на инкубационный период для испытаний."),
+  treat: b("The goods stay held until they are treated, within a week of the written notice.", "Товары задерживаются до обработки в течение недели с письменного уведомления."),
+  retest: b("The goods stay held until the results.", "Товары задерживаются до получения результатов."),
 };
 
 /** A body's decision on the goods as the file holds it, and who put it there. */
@@ -150,9 +150,9 @@ export function agencyDecides(st: Pick<State, "docs" | "orgs">, s: Shipment): Bi
     if (!out) return (d.org ? regimeOf(d.org) ?? OWN : OWN).decides({ short: d.name, name: d.org?.name }, s);
     const what = outcomeName(d.org, out.kind);
     const then = finalFor(d.org, out.kind) ? undefined : HELD[out.kind] ?? HELD.retest!;
-    return { en: `${called({ short: d.name, name: d.org?.name }).en} decided: ${lowerFirstBi(what).en} (${out.ref}).${then ? ` ${then.en}` : ""}`, ar: `قرّرت ${d.name.ar}: ${what.ar} (${out.ref}).${then ? ` ${then.ar}` : ""}`, ru: `${ruOf(called({ short: d.name, name: d.org?.name }))} решил(а): ${lowerFirstRu(ruOf(what))} (${out.ref}).${then ? ` ${ruOf(then)}` : ""}` };
+    return { en: `${called({ short: d.name, name: d.org?.name }).en} decided: ${lowerFirstBi(what).en} (${out.ref}).${then ? ` ${then.en}` : ""}`, ru: `${ruOf(called({ short: d.name, name: d.org?.name }))} решил(а): ${lowerFirstRu(ruOf(what))} (${out.ref}).${then ? ` ${ruOf(then)}` : ""}` };
   });
-  return { en: lines.map((x) => x.en).join(" "), ar: lines.map((x) => x.ar).join(" "), ru: lines.map((x) => ruOf(x)).join(" ") };
+  return { en: lines.map((x) => x.en).join(" "), ru: lines.map((x) => ruOf(x)).join(" ") };
 }
 
 /** The files an agency sees: ones that reached it before arrival (policy: atAgency), not cancelled, with goods it approves. */
@@ -243,14 +243,14 @@ export function sidesFor(st: Pick<State, "orgs">, s: Shipment, it: ChecklistItem
  * body's risk management system sets the control on the consignment.
  */
 export type Risk = "high" | "medium" | "low" | "unset";
-export const RISK: Record<Risk, Bi> = { high: b("Enhanced laboratory control", "Enhanced laboratory control", "Усиленный лабораторный контроль"), medium: b("Medium risk", "Medium risk", "Средний риск"), low: b("Low risk", "Low risk", "Низкий риск"), unset: b("Risk set in the body's risk management system", "Risk set in the body's risk management system", "Риск определяет система управления рисками органа") };
+export const RISK: Record<Risk, Bi> = { high: b("Enhanced laboratory control", "Усиленный лабораторный контроль"), medium: b("Medium risk", "Средний риск"), low: b("Low risk", "Низкий риск"), unset: b("Risk set in the body's risk management system", "Риск определяет система управления рисками органа") };
 
 /** A line's risk at the body: enhanced laboratory control where it refused the supplier's goods before; else its system's. */
 export function lineRisk(st: Pick<State, "orgs" | "shipments" | "docs">, s: Shipment, _l: Line, o: Pick<Org, "id">): { risk: Risk; reason: Bi } {
   const exp = st.orgs[s.exporter];
   const failed = refusals(st, s.exporter, o.id);
   return failed.length
-    ? { risk: "high", reason: b(`${countOf("shipment", failed.length).en} from ${exp?.short.en ?? "the supplier"} refused, the last on ${de(failed[0].at)}`, `${failed.length} consignments from ${exp?.short.en ?? "the supplier"} refused`, `Отклонено партий от ${exp ? ruOf(exp.short) : "поставщика"}: ${failed.length}, последняя — ${dr(failed[0].at)}`) }
+    ? { risk: "high", reason: b(`${countOf("shipment", failed.length).en} from ${exp?.short.en ?? "the supplier"} refused, the last on ${de(failed[0].at)}`, `Отклонено партий от ${exp ? ruOf(exp.short) : "поставщика"}: ${failed.length}, последняя — ${dr(failed[0].at)}`) }
     : { risk: "unset", reason: RISK.unset };
 }
 
@@ -268,14 +268,14 @@ export const takesMeasures = (o?: Pick<Org, "id" | "agencies">) => !!regimeOf(o)
 
 /** The outcomes an agency decides in its own system, recorded on the file. */
 export const outcomesOf = (o?: Pick<Org, "id" | "agencies">) => Object.keys(regimeOf(o)?.outcomes ?? {}) as Outcome[];
-const OUTCOME_WORDS: Record<Outcome, Bi> = { released: b("Released", "أُفرج عنها", "Выпущено"), temporary: b("Released under undertaking", "إفراج مؤقت بتعهد", "Выпущено под обязательство"), retest: b("Further testing", "اختبارات إضافية", "Дополнительные испытания"), reexport: b("Refused: re-export", "مرفوضة: إعادة التصدير", "Отклонено: обратный вывоз"), destroy: b("Refused: destruction", "مرفوضة: الإتلاف", "Отклонено: уничтожение"), refused: b("Refused", "مرفوضة", "Отклонено"),
-  quarantine: b("Held in quarantine", "محجوزة في المحجر", "Задержано в карантине"), treat: b("Treatment", "المعالجة", "Обработка"), circulation: b("Permitted to circulate", "صُرّح بتداولها", "Разрешено к обороту") };
+const OUTCOME_WORDS: Record<Outcome, Bi> = { released: b("Released", "Выпущено"), temporary: b("Released under undertaking", "Выпущено под обязательство"), retest: b("Further testing", "Дополнительные испытания"), reexport: b("Refused: re-export", "Отклонено: обратный вывоз"), destroy: b("Refused: destruction", "Отклонено: уничтожение"), refused: b("Refused", "Отклонено"),
+  quarantine: b("Held in quarantine", "Задержано в карантине"), treat: b("Treatment", "Обработка"), circulation: b("Permitted to circulate", "Разрешено к обороту") };
 export const outcomeName = (o: Pick<Org, "id" | "agencies"> | undefined, k: Outcome): Bi => regimeOf(o)?.outcomes[k]?.name ?? OUTCOME_WORDS[k];
 /** What follows an outcome's colon in its name ("…: re-export within 30 days"), said beside the badge that names the
  * outcome; none where its name has no colon. Taken from the name as written, before any screen sets its parts apart. */
 export const outcomeDetail = (o: Pick<Org, "id" | "agencies"> | undefined, k: Outcome): Bi | undefined => {
-  const n = outcomeName(o, k), part = (x: string) => x.split(":").slice(1).join(":").trim(), en = part(n.en), ar = part(n.ar);
-  return en && ar ? { en, ar } : undefined;
+  const n = outcomeName(o, k), part = (x: string) => x.split(":").slice(1).join(":").trim(), en = part(n.en), ru = part(n.ru ?? n.en);
+  return en ? { en, ...(ru ? { ru } : {}) } : undefined;
 };
 /**
  * The decision ends the desk's part on the goods: by its own law (the Ministry of Health's release to the licensed
@@ -287,12 +287,12 @@ export const outcomeAt = (body: string, k: Outcome): Bi => DESK[body]?.outcomes[
 export const finalAt = (body: string, k: Outcome) => DESK[body]?.outcomes[k]?.final ?? finalOutcome(k);
 export const isRefusal = (k: Outcome) => k === "reexport" || k === "destroy" || k === "refused";
 
-const lowerFirstBi = (x: Bi): Bi => ({ en: lowerFirst(x.en), ar: x.ar, ru: lowerFirst(ruOf(x)) });
-const lower = (x: Bi): Bi => ({ en: lowerFirst(x.en), ar: x.ar, ru: lowerFirst(ruOf(x)) });
+const lowerFirstBi = (x: Bi): Bi => ({ en: lowerFirst(x.en), ru: lowerFirst(ruOf(x)) });
+const lower = (x: Bi): Bi => ({ en: lowerFirst(x.en), ru: lowerFirst(ruOf(x)) });
 /** A measure in words: "Every consignment of dried chillies from India is sampled for aflatoxins". */
 export function measureText(st: Pick<State, "orgs">, m: Measure): Bi {
   const exp = m.exporter ? st.orgs[m.exporter]?.short : undefined;
-  const where = exp ?? (m.country ? landIn(m.country) : b("any country", "أي بلد", "любая страна"));
+  const where = exp ?? (m.country ? landIn(m.country) : b("any country", "любая страна"));
   const p = lower(m.product);
   return m.action === "ban"
     ? spelled(renderBi(msg("agencyRules.measureText.1", { p: { text: p }, where: { text: where }, hazard: { text: m.hazard } })))
@@ -310,7 +310,7 @@ export type AgencyCheck = { key: string; label: Bi; state: "pass" | "warn" | "fa
 const de = (iso?: string) => (iso ? fmtDate(iso, "en") : ""), dr = (iso?: string) => (iso ? fmtDate(iso, "ru") : "");
 /** a check's legal basis: the citations, and the same in words */
 const by = (cs: Cite[]) => ({ cite: cs, rule: citeText(cs) });
-const waiting = (d: Bi): Bi => b(`Waiting for the ${d.en.toLowerCase()}`, `بانتظار ${d.ar}`, `Ожидается: ${lowerFirstRu(ruOf(d))}`);
+const waiting = (d: Bi): Bi => b(`Waiting for the ${d.en.toLowerCase()}`, `Ожидается: ${lowerFirstRu(ruOf(d))}`);
 
 /** The agency's checks on a file's documents, before arrival: the ones its desk names, each built from its kind. */
 export function agencyChecks(st: State, s: Shipment, o: Org): AgencyCheck[] {
@@ -331,16 +331,16 @@ const CHECKS: Record<DeskCheck["kind"], (st: State, s: Shipment, o: Org, c: Desk
     if (!asked(s, c.doc)) return [];
     const d = docOf(st, s, c.doc!), name = DOC[c.doc!].name;
     return [check(c, !d ? { state: "pending", detail: waiting(name) }
-      : !d.validUntil ? { state: "warn", detail: b("Gives no date it runs to, so it can't be checked against the arrival", "لا تذكر تاريخ انتهاء، فلا يمكن مطابقتها بموعد الوصول", "Не указан срок действия, поэтому его нельзя сверить с прибытием") }
-        : homeDay(d.validUntil) < homeDay(arrival(s)) ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.runsOut", { fem: { key: arFem(name.ar) ? "yes" : "no" }, number: { code: `${d.number}` }, until: { date: d.validUntil } }))) }
-          : { state: "pass", detail: spelled(renderBi(msg("agencyRules.validTo", { fem: { key: arFem(name.ar) ? "yes" : "no" }, number: { code: `${d.number}` }, until: { date: d.validUntil } }))) })];
+      : !d.validUntil ? { state: "warn", detail: b("Gives no date it runs to, so it can't be checked against the arrival", "Не указан срок действия, поэтому его нельзя сверить с прибытием") }
+        : homeDay(d.validUntil) < homeDay(arrival(s)) ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.runsOut", { number: { code: `${d.number}` }, until: { date: d.validUntil } }))) }
+          : { state: "pass", detail: spelled(renderBi(msg("agencyRules.validTo", { number: { code: `${d.number}` }, until: { date: d.validUntil } }))) })];
   },
   // a certificate issued before the goods shipped
   "before-shipping": (st, s, _o, c) => {
     if (!asked(s, c.doc)) return [];
     const d = docOf(st, s, c.doc!), name = DOC[c.doc!].name;
     return [check(c, !d ? { state: "pending", detail: waiting(name) }
-      : !d.date ? { state: "warn", detail: b("Gives no date of issue", "لا تذكر تاريخ الإصدار", "Не указана дата выдачи") }
+      : !d.date ? { state: "warn", detail: b("Gives no date of issue", "Не указана дата выдачи") }
         : !s.etd ? { state: "pending", detail: spelled(renderBi(msg("agencyRules.issuedNoEtd", { at: { date: d.date } }))) }
           : homeDay(d.date) > homeDay(s.etd) ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.issuedAfterShipped", { at: { date: d.date }, etd: { date: s.etd } }))) }
             : { state: "pass", detail: spelled(renderBi(msg("agencyRules.issuedShipped", { number: { code: `${d.number}` }, at: { date: d.date }, etd: { date: s.etd } }))) })];
@@ -349,7 +349,7 @@ const CHECKS: Record<DeskCheck["kind"], (st: State, s: Shipment, o: Org, c: Desk
   "lines-give": (st, s, o, c) => {
     const inv = docOf(st, s, "INV"), lines = invLines(st, s, o);
     const missing = lines.filter((l) => !l.batch || !l.produced || !l.expires);
-    return [check(c, !inv ? { state: "pending", detail: waiting(b("Invoice", "الفاتورة", "Инвойс")) }
+    return [check(c, !inv ? { state: "pending", detail: waiting(b("Invoice", "Инвойс")) }
       : missing.length ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.noBatchDates", { items: { list: missing.map((l) => ({ text: l.desc })) } }))) }
         : { state: "pass", detail: spelled(renderBi(msg("agencyRules.itemsBatches", { count: counted("item", lines.length), batches: { list: lines.map((l) => l.batch ?? "").map((x) => ({ code: x })), join: "bare" } }))) })];
   },
@@ -360,7 +360,7 @@ const CHECKS: Record<DeskCheck["kind"], (st: State, s: Shipment, o: Org, c: Desk
     const batches = invLines(st, s, o).map((l) => l.batch).filter(Boolean) as string[];
     const uncovered = d?.covers?.batches ? batches.filter((x) => !d.covers!.batches!.includes(x)) : [];
     return [check(c, !d ? { state: "pending", detail: waiting(name) }
-      : batches.length && !d.covers?.batches?.length ? { state: "warn", detail: b("Lists no batch numbers, so it can't be matched to the goods on the invoice", "لا تذكر أرقام التشغيلات، فلا يمكن مطابقتها بالبضاعة في الفاتورة", "Номера партий не указаны, поэтому его нельзя сопоставить с товарами в инвойсе") }
+      : batches.length && !d.covers?.batches?.length ? { state: "warn", detail: b("Lists no batch numbers, so it can't be matched to the goods on the invoice", "Номера партий не указаны, поэтому его нельзя сопоставить с товарами в инвойсе") }
         : uncovered.length ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.batchesNotCovered", { batches: { list: uncovered.map((x) => ({ code: x })), join: "bare" } }))) }
           : { state: "pass", detail: spelled(renderBi(msg("agencyRules.numberWith", { number: { code: `${d.number}` }, has: { key: batches.length ? "yes" : "no" }, items: { list: batches.map((x) => ({ code: x })), join: "bare" } }))) })];
   },
@@ -371,23 +371,23 @@ const CHECKS: Record<DeskCheck["kind"], (st: State, s: Shipment, o: Org, c: Desk
     const models = [...new Set((invLines(st, s, o).length ? invLines(st, s, o) : agencyLines(st, s, o)).map((l) => l.model).filter(Boolean) as string[])];
     const notCovered = d?.covers?.models?.length ? models.filter((m) => !d.covers!.models!.includes(m)) : [];
     return [check(c, !d ? { state: "pending", detail: waiting(name) }
-      : models.length && !d.covers?.models?.length ? { state: "warn", detail: b("Lists no models, so it can't be matched to the invoice", "لا تذكر طرازات، فلا يمكن مطابقتها بالفاتورة", "Модели не указаны, поэтому его нельзя сопоставить с инвойсом") }
-        : notCovered.length ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.modelsNotCovered", { fem: { key: arFem(name.ar) ? "yes" : "no" }, models: { list: notCovered.map((x) => ({ code: x })), join: "bare" } }))) }
+      : models.length && !d.covers?.models?.length ? { state: "warn", detail: b("Lists no models, so it can't be matched to the invoice", "Модели не указаны, поэтому его нельзя сопоставить с инвойсом") }
+        : notCovered.length ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.modelsNotCovered", { models: { list: notCovered.map((x) => ({ code: x })), join: "bare" } }))) }
           : { state: "pass", detail: spelled(renderBi(msg("agencyRules.numberWith", { number: { code: `${d.number}` }, has: { key: models.length ? "yes" : "no" }, items: { list: models.map((x) => ({ code: x })), join: "bare" } }))) })];
   },
   // a document its law asks is on the file
   "on-file": (st, s, _o, c) => {
     if (!asked(s, c.doc)) return [];
     const d = docOf(st, s, c.doc!);
-    return [check(c, d ? { state: "pass", detail: b(d.number, d.number) } : { state: "pending", detail: waiting(DOC[c.doc!].name) })];
+    return [check(c, d ? { state: "pass", detail: b(d.number) } : { state: "pending", detail: waiting(DOC[c.doc!].name) })];
   },
   // live animals come in only at a post with a veterinary quarantine (the file's post: not a document to correct)
   entry: (st, s, o, c) => {
     const live = agencyLines(st, s, o).filter((l) => onList(LIVE_ANIMALS, l.hs));
     if (!live.length) return [];
-    const post = POSTS[s.post]?.name ?? b(s.post, s.post);
+    const post = POSTS[s.post]?.name ?? b(s.post);
     return [check(c, VET_POSTS.includes(s.post) ? { state: "pass", detail: spelled(renderBi(msg("agencyRules.CHECKS.1", { post: { text: post } }))) }
-      : { state: "fail", fixed: false, detail: b(`${post.en} has no veterinary quarantine: live animals enter only at ${listIn(VET_POSTS.map((p) => POSTS[p].name.en), "en")}`, `لا محجر بيطري في ${post.ar}: لا تدخل الحيوانات الحية إلا من ${listIn(VET_POSTS.map((p) => POSTS[p].name.ar), "ar")}`, `На посту ${ruOf(post)} нет ветеринарного карантина: живые животные ввозятся только через ${listIn(VET_POSTS.map((p) => ruOf(POSTS[p].name)), "ru")}`) })];
+      : { state: "fail", fixed: false, detail: b(`${post.en} has no veterinary quarantine: live animals enter only at ${listIn(VET_POSTS.map((p) => POSTS[p].name.en), "en")}`, `На посту ${ruOf(post)} нет ветеринарного карантина: живые животные ввозятся только через ${listIn(VET_POSTS.map((p) => ruOf(POSTS[p].name)), "ru")}`) })];
   },
 };
 
@@ -408,7 +408,7 @@ export function lawRequires(st: Pick<State, "docs" | "orgs">, s: Shipment, type:
   // a vehicle's year of manufacture, on the invoice: by the file's code for its line, or the invoice's own
   if (type === "INV") {
     const goods = linesOf(st, s);
-    const why = b("Required for vehicles: the year of manufacture decides the line of the EAEU tariff (TN VED) and the duty (the Common Customs Tariff, Chapter 87), and the type approval or the vehicle's safety certificate (ТР ТС 018/2011)", "Required for vehicles: the year of manufacture decides the line of ТН ВЭД ЕАЭС and the duty (the Common Customs Tariff, Chapter 87), and the type approval or the vehicle's safety certificate (ТР ТС 018/2011)", "Требуется для транспортных средств: год выпуска определяет подсубпозицию ТН ВЭД ЕАЭС и ставку пошлины (Единый таможенный тариф, группа 87), а также ОТТС или СБКТС (ТР ТС 018/2011)");
+    const why = b("Required for vehicles: the year of manufacture decides the line of the EAEU tariff (TN VED) and the duty (the Common Customs Tariff, Chapter 87), and the type approval or the vehicle's safety certificate (ТР ТС 018/2011)", "Требуется для транспортных средств: год выпуска определяет подсубпозицию ТН ВЭД ЕАЭС и ставку пошлины (Единый таможенный тариф, группа 87), а также ОТТС или СБКТС (ТР ТС 018/2011)");
     (e.lines ?? []).forEach((l, i) => { const code = goods[i]?.hs || l.hs; if (code && onList(VEHICLES, code)) out.push({ key: `lines.${i}.year`, why }); });
   }
   return out;
@@ -467,9 +467,9 @@ const STEPS: Record<string, (x: Ctx, step: Step) => PlanCall | undefined> = {
 
 /** For the importer and broker: what the agency's plan means for them. */
 export function planMeaning(o: Pick<Org, "id" | "agencies">, p: AgencyPath): Bi {
-  if (p === "sample") return b("Samples go to the lab and the goods wait for the results, at the point of entry or in your own licensed warehouse if the agency agrees.", "تذهب العينات إلى المختبر وتنتظر البضاعة النتائج، في المنفذ أو في مستودعكم المرخّص إن وافقت الجهة.", "Пробы направляются в лабораторию, а товары ждут результатов в пункте ввоза или на вашем лицензированном складе, если орган согласится.");
-  if (p === "inspection") return b("The goods are inspected at the point of entry before release.", "تُفحص البضاعة في المنفذ قبل الإفراج.", "Товары досматриваются в пункте ввоза до выпуска.");
-  if (p === "quarantine") return b("The animals are held in the veterinary quarantine for the period on the import permit, for observation and tests; you provide their care and feed until they are released.", "تُحجز الحيوانات في المحجر البيطري طوال المدة المحددة في إذن الاستيراد للمراقبة والفحوص، وتتولون رعايتها وإطعامها حتى الإفراج عنها.", "Животные содержатся в ветеринарном карантине в течение срока, указанного в разрешении на ввоз, для наблюдения и испытаний; уход и корм до выпуска обеспечиваете вы.");
-  return regimeOf(o)?.onDocuments ?? b("Released on documents.", "يُفرج عنها على المستندات.", "Выпускаются по документам.");
+  if (p === "sample") return b("Samples go to the lab and the goods wait for the results, at the point of entry or in your own licensed warehouse if the agency agrees.", "Пробы направляются в лабораторию, а товары ждут результатов в пункте ввоза или на вашем лицензированном складе, если орган согласится.");
+  if (p === "inspection") return b("The goods are inspected at the point of entry before release.", "Товары досматриваются в пункте ввоза до выпуска.");
+  if (p === "quarantine") return b("The animals are held in the veterinary quarantine for the period on the import permit, for observation and tests; you provide their care and feed until they are released.", "Животные содержатся в ветеринарном карантине в течение срока, указанного в разрешении на ввоз, для наблюдения и испытаний; уход и корм до выпуска обеспечиваете вы.");
+  return regimeOf(o)?.onDocuments ?? b("Released on documents.", "Выпускаются по документам.");
 }
 

@@ -27,23 +27,23 @@ export const sheetSource = (s: Pick<Shipment, "checklist">, r: Pick<SheetRow, "k
   // (several suppliers' documents read together: all of them, never the first one's version)
   const many = (r.from.parts ?? 1) > 1 ? SOURCES[r.from.type] : undefined;
   const name = many ?? docOn(s as Shipment, r.from.type, "short");
-  // (its version as each language says it: "Invoice v2", "الفاتورة (الإصدار 2)", M76)
+  // (its version as each language says it: "Invoice v2", "Инвойс (версия 2)", M76)
   return L(name).toLowerCase() === r.k.toLowerCase() ? undefined : L(many ? name : withVersion(name, r.from.version));
 };
-const SOURCES: Partial<Record<DocType, Bi>> = { INV: { en: "Invoices", ar: "الفواتير", ru: "Инвойсы" }, PL: { en: "Packing lists", ar: "قوائم التعبئة", ru: "Упаковочные листы" } };
+const SOURCES: Partial<Record<DocType, Bi>> = { INV: { en: "Invoices", ru: "Инвойсы" }, PL: { en: "Packing lists", ru: "Упаковочные листы" } };
 
 /** The declaration's parts, as the customs declaration groups them. */
 export type SheetGroup = "declaration" | "parties" | "transport" | "goods" | "value" | "documents";
 export const SHEET_GROUPS: Record<SheetGroup, Bi> = {
-  declaration: { en: "Declaration", ar: "البيان", ru: "Декларация" },
-  parties: { en: "Parties", ar: "الأطراف", ru: "Стороны" },
-  transport: { en: "Transport", ar: "النقل", ru: "Транспорт" },
-  goods: { en: "Goods and packages", ar: "البضاعة والطرود", ru: "Товары и места" },
-  value: { en: "Value and duty", ar: "القيمة والرسوم", ru: "Стоимость и пошлина" },
-  documents: { en: "Certificates and permits", ar: "الشهادات والتصاريح", ru: "Сертификаты и разрешения" },
+  declaration: { en: "Declaration", ru: "Декларация" },
+  parties: { en: "Parties", ru: "Стороны" },
+  transport: { en: "Transport", ru: "Транспорт" },
+  goods: { en: "Goods and packages", ru: "Товары и места" },
+  value: { en: "Value and duty", ru: "Стоимость и пошлина" },
+  documents: { en: "Certificates and permits", ru: "Сертификаты и разрешения" },
 };
 
-type Words = { L: (b: Bi) => string; tx: (en: string, ar: string, ru?: string) => string; lang: Lang };
+type Words = { L: (b: Bi) => string; tx: (en: string, ru?: string) => string; lang: Lang };
 
 /** The check report's number: the file and the last step of its history, so any later change gives a new number. */
 export const reportIdOf = (s: Shipment) =>
@@ -51,16 +51,16 @@ export const reportIdOf = (s: Shipment) =>
 
 /** What the importer reads about the duty once the declaration is filed: none to pay where Sila's estimate puts none on the goods. */
 export function dutyOnFiling(st: State, s: Shipment): Bi {
-  if (paidAtEntry(st, s)) return { en: "The duty was paid at the goods' first point of entry into the EAEU; the customs system doesn't charge it again.", ar: "سُدّدت الرسوم في منفذ دخول البضاعة الأول إلى دول المجلس، ولا يحصّلها النظام الجمركي مرة أخرى.", ru: "Таможенные платежи уплачены при ввозе на таможенную территорию ЕАЭС в другом государстве-члене; повторно они не взимаются." };
+  if (paidAtEntry(st, s)) return { en: "The duty was paid at the goods' first point of entry into the EAEU; the customs system doesn't charge it again.", ru: "Таможенные платежи уплачены при ввозе на таможенную территорию ЕАЭС в другом государстве-члене; повторно они не взимаются." };
   const est = sheetDuty(st, s);
   return est.rated && est.each.length && !est.unknown && est.rub === 0
     // (Sila's estimate, never customs' assessment, which is customs' own and comes after filing: manual run M9 F118)
-    ? { en: "Sila's estimate puts no import duty on these goods; import VAT and the customs fee are still due. Customs assesses the payments and draws them from your single personal account at the FCS before release.", ar: "لا رسوم استيراد على هذه البضائع في تقدير صلة، وتبقى ضريبة القيمة المضافة على الاستيراد والرسم الجمركي مستحقة. وتحسب الجمارك المدفوعات وتخصمها من حسابكم الشخصي الموحد لدى الجمارك الروسية قبل الإفراج.", ru: "По оценке Sila ввозной пошлины на эти товары нет; НДС при ввозе и таможенный сбор уплачиваются. Платежи исчисляет таможенный орган и списывает с вашего единого лицевого счета в ФТС России до выпуска товаров." }
+    ? { en: "Sila's estimate puts no import duty on these goods; import VAT and the customs fee are still due. Customs assesses the payments and draws them from your single personal account at the FCS before release.", ru: "По оценке Sila ввозной пошлины на эти товары нет; НДС при ввозе и таможенный сбор уплачиваются. Платежи исчисляет таможенный орган и списывает с вашего единого лицевого счета в ФТС России до выпуска товаров." }
     // (delivered duty paid: the request still comes to the importer of record, and the supplier bears the duty: Incoterms
     // 2020 DDP A9)
     : termsOf(s.incoterm)?.sellerClears
-      ? { en: "Customs payments are drawn from your single personal account at the FCS before release; under DDP the supplier bears them.", ar: "تُخصم المدفوعات الجمركية من حسابكم الشخصي الموحد لدى الجمارك الروسية قبل الإفراج، ويتحمّلها المورد بموجب شرط DDP.", ru: "Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; при DDP их несет поставщик." }
-      : { en: "Customs payments are drawn from your single personal account at the FCS before release: fund it in advance.", ar: "تُخصم المدفوعات الجمركية من حسابكم الشخصي الموحد لدى الجمارك الروسية قبل الإفراج: موّلوه مسبقاً.", ru: "Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; пополните его заранее." };
+      ? { en: "Customs payments are drawn from your single personal account at the FCS before release; under DDP the supplier bears them.", ru: "Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; при DDP их несет поставщик." }
+      : { en: "Customs payments are drawn from your single personal account at the FCS before release: fund it in advance.", ru: "Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; пополните его заранее." };
 }
 
 /**
@@ -117,22 +117,22 @@ export const ownDuty = (st: State, s: Shipment, w: Words): string | undefined =>
 export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | undefined {
   const entry = paidAtEntry(st, s);
   if (entry) { const at = entry.issuedIn ? COUNTRY[entry.issuedIn] : undefined;
-    return inLang(tx, msg("filing.dutySaid.1", { at: { text: at ?? { en: "", ar: "", ru: "" } }, number: { code: `${entry.number}` }, at2: { key: at ? "yes" : "no" } })); }
+    return inLang(tx, msg("filing.dutySaid.1", { at: { text: at ?? { en: "", ru: "" } }, number: { code: `${entry.number}` }, at2: { key: at ? "yes" : "no" } })); }
   const est = sheetDuty(st, s);
   if (!est.each.length) return undefined;
   // a body's duty exemption for the shipment: none on the lines it covers (customs applies it on the declaration); goods
   // returned after repair, the duty on the value the repair added
   const ex = s.dutyExempt, named = ex ? DUTY_BASIS[ex.basis].name : undefined;
-  if (ex?.basis === "repaired") return est.rated ? tx(`${fmtHome(est.rub, "en")}, on the value the repair added (${inSentence(named!.en)} ${ex.ref})`, `${fmtHome(est.rub, "ar")}، على ما أضافه الإصلاح من قيمة (${named!.ar} ${ex.ref})`, `${fmtHome(est.rub, "ru")} — на стоимость, добавленную ремонтом (${ruOf(named!)} ${ex.ref})`)
+  if (ex?.basis === "repaired") return est.rated ? tx(`${fmtHome(est.rub, "en")}, on the value the repair added (${inSentence(named!.en)} ${ex.ref})`, `${fmtHome(est.rub, "ru")} — на стоимость, добавленную ремонтом (${ruOf(named!)} ${ex.ref})`)
     : inLang(tx, msg("filing.dutySaid.2", { named: { text: named!, noun: true }, ref: { code: `${ex.ref}` } }));
   if (ex && named && est.each.some((x) => x.exempt)) {
     if (est.each.every((x) => x.exempt || x.free)) return inLang(tx, msg("filing.dutySaid.3", { named: { text: named, noun: true }, ref: { code: `${ex.ref}` } }));
     if (!est.rated) return undefined;
-    return tx(`${fmtHome(est.rub, "en")}, the lines exempt under ${inSentence(named.en)} ${ex.ref} left out`, `${fmtHome(est.rub, "ar")}، دون البنود المعفاة بموجب ${named.ar} ${ex.ref}`, `${fmtHome(est.rub, "ru")} — без строк, освобожденных по основанию «${ruOf(named)}» ${ex.ref}`);
+    return tx(`${fmtHome(est.rub, "en")}, the lines exempt under ${inSentence(named.en)} ${ex.ref} left out`, `${fmtHome(est.rub, "ru")} — без строк, освобожденных по основанию «${ruOf(named)}» ${ex.ref}`);
   }
   // 0% on every line in the tariff (and no preference behind it): nothing to convert
-  if (est.each.every((x) => x.tariff && !x.pref && !x.specific && x.rate === 0)) return tx("None, as the goods are duty-free", "لا رسوم، فالبضاعة معفاة", "Нет, так как товары беспошлинные");
-  if (!est.each.some((x) => x.pref)) return !est.rated ? undefined : est.rub === 0 && !est.each.some((x) => !x.tariff) ? tx("None, as the goods are duty-free", "لا رسوم، فالبضاعة معفاة", "Нет, так как товары беспошлинные") : fmtHome(est.rub, lang);
+  if (est.each.every((x) => x.tariff && !x.pref && !x.specific && x.rate === 0)) return tx("None, as the goods are duty-free", "Нет, так как товары беспошлинные");
+  if (!est.each.some((x) => x.pref)) return !est.rated ? undefined : est.rub === 0 && !est.each.some((x) => !x.tariff) ? tx("None, as the goods are duty-free", "Нет, так как товары беспошлинные") : fmtHome(est.rub, lang);
   // goods under the EAEU's tariff preference: the duty with it as far as the document of origin bears it out (none on a
   // least developed country's goods, whatever the invoice's currency: no rate needed to say so), without it otherwise
   const coo = docOf(st, s, "COO"), claim = originClaim(st, s), met = !claim || claim.state === "pass" || claim.state === "warn";
@@ -145,7 +145,7 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
     : inLang(tx, msg("filing.prefWith", { duty: { code: fmtHome(est.rub, lang) } }));
   const without = { code: fmtHome(est.rub + claim!.stake, lang) };
   return claim!.state === "fail" ? inLang(tx, msg("filing.prefUnmet", { without }))
-    : inLang(tx, msg("filing.prefPending", { with: free ? { text: { en: "None", ar: "لا رسوم", ru: "Нет" } } : { text: { en: fmtHome(est.rub, lang), ar: fmtHome(est.rub, lang), ru: fmtHome(est.rub, lang) } }, without }));
+    : inLang(tx, msg("filing.prefPending", { with: free ? { text: { en: "None", ru: "Нет" } } : { text: { en: fmtHome(est.rub, lang), ru: fmtHome(est.rub, lang) } }, without }));
 }
 
 /** What the declaration sheet's certificates and permits never list besides the transport documents (catalog.ts
@@ -178,15 +178,15 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const marked = marksDoc(st, s);
   const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE"), entry = paidAtEntry(st, s);
   const n = (x: number) => fmtNum(x, lang);
-  const country = (c?: string) => (c ? L(COUNTRY[c] ?? { en: c, ar: c }) : "—");
+  const country = (c?: string) => (c ? L(COUNTRY[c] ?? { en: c }) : "—");
   // the value customs charges duty on: the invoice, with the freight and insurance its terms leave out (value.ts)
   const v = customsValue(st, s);
   const est = sheetDuty(st, s);
   const cur = inv?.currency?.trim().toUpperCase() || s.currency;
   const rate = cur && cur !== HOME.currency.code && hasRate(cur) ? toRub(1, cur) : undefined, fx = ratesAsOf();
   const part = (p: ValuePart) => p.state === "in" ? { v: `${p.currency} ${fmtAmount(p.amount ?? 0, p.currency ?? "", lang)}`, from: p.doc }
-    : { v: p.state === "included" ? inLang(tx, msg("filing.sheetRows.1", { rule: { code: `${v.rule}` } })) : p.state === "owed" ? tx("Waiting for the freight invoice", "بانتظار فاتورة الشحن", "Ожидается инвойс за фрахт")
-      : p.doc ? tx("Not stated on the insurance document", "غير مذكور في مستند التأمين", "Не указано в страховом документе") : tx("None on the file", "لا يوجد في الملف", "В досье нет"), from: p.doc };
+    : { v: p.state === "included" ? inLang(tx, msg("filing.sheetRows.1", { rule: { code: `${v.rule}` } })) : p.state === "owed" ? tx("Waiting for the freight invoice", "Ожидается инвойс за фрахт")
+      : p.doc ? tx("Not stated on the insurance document", "Не указано в страховом документе") : tx("None on the file", "В досье нет"), from: p.doc };
   const means = s.mode === "sea" ? [tr?.vessel, tr?.voyage].filter(Boolean).join(" · ")
     : s.mode === "air" ? tr?.flight ?? "" : tr?.plate ?? "";
   const place = (p?: Bi, code?: string) => (p ? `${L(p)}${code ? ` (${code})` : ""}` : code ?? "—");
@@ -204,72 +204,72 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
     .filter((d) => !CARRIAGE_TYPES.includes(d.type) && !NOT_PAPERS.includes(d.type));
   const rows: Omit<SheetRow, "group">[][] = [
     [
-      { k: tx("Declaration type", "نوع البيان", "Тип декларации (гр. 1)"), v: tx("Import for home use", "استيراد للاستهلاك المحلي", "Выпуск для внутреннего потребления") },
-      { k: tx("Customs post", "المركز الجمركي", "Таможенный пост"), v: L(POSTS[s.post].name) },
+      { k: tx("Declaration type", "Тип декларации (гр. 1)"), v: tx("Import for home use", "Выпуск для внутреннего потребления") },
+      { k: tx("Customs post", "Таможенный пост"), v: L(POSTS[s.post].name) },
       // in the declaration's remarks: any officer gets from the declaration back to the file and its checked documents
-      { k: tx("Sila reference (remarks)", "مرجع صلة (الملاحظات)", "Номер Sila (примечания)"), v: s.id, id: true },
+      { k: tx("Sila reference (remarks)", "Номер Sila (примечания)"), v: s.id, id: true },
     ],
     [
-      { k: tx("Importer", "المستورد", "Получатель, импортер (гр. 8)"), v: L(imp.name) },
-      { k: tx("Commercial registration", "السجل التجاري", "ОГРН (гр. 8, 14)"), v: imp.ids.cr ?? "—", id: true },
+      { k: tx("Importer", "Получатель, импортер (гр. 8)"), v: L(imp.name) },
+      { k: tx("Commercial registration", "ОГРН (гр. 8, 14)"), v: imp.ids.cr ?? "—", id: true },
       // (an import licence only where the importer holds one: Russia licenses no importer as such)
-      ...(il || imp.ids.importLicence ? [{ k: tx("Import licence", "رخصة الاستيراد", "Лицензия на импорт"), v: il?.number ?? imp.ids.importLicence ?? "—", from: il, id: true }] : []),
+      ...(il || imp.ids.importLicence ? [{ k: tx("Import licence", "Лицензия на импорт"), v: il?.number ?? imp.ids.importLicence ?? "—", from: il, id: true }] : []),
       // the number the declaration names the importer by (its ИНН, ДТ graph 8 and 14), from its account
-      { k: tx("Importer's customs code", "الكود الجمركي للمستورد", "ИНН (гр. 8, 14)"), v: imp.ids.customsCode ?? "—", id: true },
+      { k: tx("Importer's customs code", "ИНН (гр. 8, 14)"), v: imp.ids.customsCode ?? "—", id: true },
       // (each invoice's seller: a file with two suppliers has two exporters)
-      { k: tx("Exporter", "المصدّر", "Отправитель, экспортер (гр. 2)"), v: sellers.length ? sellers.map((o) => `${L(o.name)} · ${country(o.country)}`).join("; ") : "—", from: inv },
-      { k: tx("Customs broker", "المخلّص الجمركي", "Таможенный представитель (гр. 54)"), v: L(broker.name) },
-      { k: tx("Broker licence", "رخصة المخلّص", "Номер в реестре таможенных представителей (гр. 54)"), v: broker.ids.brokerLicence ?? "—", id: true },
-      ...(s.agent && st.orgs[s.agent] ? [{ k: tx(agentRoleOf(st, s).en, agentRoleOf(st, s).ar, ruOf(agentRoleOf(st, s))), v: L(st.orgs[s.agent].name) }] : []),
-      ...(s.mode === "land" && tr?.issuingBody?.en ? [{ k: tx("Carrier", "الناقل", "Перевозчик"), v: L(tr.issuingBody), from: tr }] : []),
+      { k: tx("Exporter", "Отправитель, экспортер (гр. 2)"), v: sellers.length ? sellers.map((o) => `${L(o.name)} · ${country(o.country)}`).join("; ") : "—", from: inv },
+      { k: tx("Customs broker", "Таможенный представитель (гр. 54)"), v: L(broker.name) },
+      { k: tx("Broker licence", "Номер в реестре таможенных представителей (гр. 54)"), v: broker.ids.brokerLicence ?? "—", id: true },
+      ...(s.agent && st.orgs[s.agent] ? [{ k: tx(agentRoleOf(st, s).en, ruOf(agentRoleOf(st, s))), v: L(st.orgs[s.agent].name) }] : []),
+      ...(s.mode === "land" && tr?.issuingBody?.en ? [{ k: tx("Carrier", "Перевозчик"), v: L(tr.issuingBody), from: tr }] : []),
     ],
     [
-      { k: tx("Mode of transport", "وسيلة النقل", "Вид транспорта на границе (гр. 25)"), v: L(MODE[s.mode]) },
-      { k: s.mode === "sea" ? tx("Vessel · voyage", "السفينة · الرحلة", "Судно · рейс") : s.mode === "air" ? tx("Flight", "الرحلة الجوية", "Рейс") : tx("Truck plate", "لوحة الشاحنة", "Госномер грузовика"), v: means || "—", from: tr, id: !!means },
-      { k: `${tx("Transport document", "مستند النقل", "Транспортный документ")} (${L(MODE[s.mode])})`, v: tr?.number ?? "—", from: tr, id: true },
-      { k: s.mode === "sea" ? tx("Port of loading", "ميناء الشحن", "Порт погрузки") : s.mode === "air" ? tx("Airport of departure", "مطار المغادرة", "Аэропорт отправления") : tx("Place of loading", "مكان التحميل", "Место погрузки"), v: place(tr?.pol ?? (tr && isSilaBill(s, tr.id) && draftBill(s)!.pol.trim() ? { en: draftBill(s)!.pol.trim(), ar: draftBill(s)!.pol.trim() } : undefined), tr?.polCode ?? (tr && isSilaBill(s, tr.id) ? draftBill(s)!.polCode : undefined)), from: tr },
-      { k: tx("Country of export", "بلد التصدير", "Страна отправления (гр. 15)"), v: country(s.origin.from ?? s.origin.country) },
-      { k: tx("Departure", "المغادرة", "Отправление"), v: s.etd ? fmtDate(s.etd, lang) : tx("Not known yet", "غير معروف بعد", "Пока неизвестно"), from: tr },
-      { k: tx("Arrival", "الوصول", "Прибытие"), v: s.eta ? fmtDate(s.eta, lang) : tx("Not known yet", "غير معروف بعد", "Пока неизвестно") },
-      ...(s.mode === "sea" ? [{ k: tx("Containers", "الحاويات", "Контейнеры (гр. 19, 31)"), v: tr?.container ?? "—", from: tr, id: true }] : []),
+      { k: tx("Mode of transport", "Вид транспорта на границе (гр. 25)"), v: L(MODE[s.mode]) },
+      { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: tr, id: !!means },
+      { k: `${tx("Transport document", "Транспортный документ")} (${L(MODE[s.mode])})`, v: tr?.number ?? "—", from: tr, id: true },
+      { k: s.mode === "sea" ? tx("Port of loading", "Порт погрузки") : s.mode === "air" ? tx("Airport of departure", "Аэропорт отправления") : tx("Place of loading", "Место погрузки"), v: place(tr?.pol ?? (tr && isSilaBill(s, tr.id) && draftBill(s)!.pol.trim() ? { en: draftBill(s)!.pol.trim() } : undefined), tr?.polCode ?? (tr && isSilaBill(s, tr.id) ? draftBill(s)!.polCode : undefined)), from: tr },
+      { k: tx("Country of export", "Страна отправления (гр. 15)"), v: country(s.origin.from ?? s.origin.country) },
+      { k: tx("Departure", "Отправление"), v: s.etd ? fmtDate(s.etd, lang) : tx("Not known yet", "Пока неизвестно"), from: tr },
+      { k: tx("Arrival", "Прибытие"), v: s.eta ? fmtDate(s.eta, lang) : tx("Not known yet", "Пока неизвестно") },
+      ...(s.mode === "sea" ? [{ k: tx("Containers", "Контейнеры (гр. 19, 31)"), v: tr?.container ?? "—", from: tr, id: true }] : []),
       s.mode === "land"
-        ? { k: tx("Pre-clearance reference", "مرجع التخليص المسبق", "Предварительная информация (гр. 44)"), v: pre?.number ?? tx("The declaration's own number", "رقم البيان نفسه", "Номер самой декларации"), from: pre, id: !!pre }
-        : { k: tx("Delivery order", "إذن التسليم", "Деливери-ордер (гр. 44)"), v: dO?.number ?? "—", from: dO, id: true },
+        ? { k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: pre?.number ?? tx("The declaration's own number", "Номер самой декларации"), from: pre, id: !!pre }
+        : { k: tx("Delivery order", "Деливери-ордер (гр. 44)"), v: dO?.number ?? "—", from: dO, id: true },
       // the duty paid at the goods' first point of entry: its entitlement number, which the broker enters in the customs
       // system from the declaration's barcode (the FCS's practice)
-      ...(entry ? [{ k: tx("Entitlement number (first point of entry)", "رقم الاستحقاق (منفذ الدخول الأول)", "Номер подтверждения права (первый пункт ввоза)"), v: entry.entitlement || "—", from: entry, id: !!entry.entitlement }] : []),
+      ...(entry ? [{ k: tx("Entitlement number (first point of entry)", "Номер подтверждения права (первый пункт ввоза)"), v: entry.entitlement || "—", from: entry, id: !!entry.entitlement }] : []),
     ],
     [
       // (goods of more than one origin: each item's is on its line)
-      { k: tx("Country of origin", "بلد المنشأ", "Страна происхождения (гр. 16, 34)"), v: (() => { const cs = [...new Set(s.lines.map((l) => l.origin).filter(Boolean))]; return cs.length > 1 ? tx(`By item: ${listIn(cs.map(country), "en", { and: false })}`, `حسب البند: ${listIn(cs.map(country), "ar", { and: false })}`, `По позициям: ${listIn(cs.map(country), "ru", { and: false })}`) : country(cs[0] ?? s.origin.country); })(), from: coo ?? inv },
-      { k: tx("Packages · gross · net", "الطرود · القائم · الصافي", "Места · брутто · нетто (гр. 6, 35, 38)"), v: s.bulk && packedAll.total.grossKg ? `${tx("In bulk", "سائبة", "Навалом")} · ${n(packedAll.total.grossKg)} ${unitIn("kg", lang)} · ${packedAll.total.netKg ? `${n(packedAll.total.netKg)} ${unitIn("kg", lang)}` : "—"}`
+      { k: tx("Country of origin", "Страна происхождения (гр. 16, 34)"), v: (() => { const cs = [...new Set(s.lines.map((l) => l.origin).filter(Boolean))]; return cs.length > 1 ? tx(`By item: ${listIn(cs.map(country), "en", { and: false })}`, `По позициям: ${listIn(cs.map(country), "ru", { and: false })}`) : country(cs[0] ?? s.origin.country); })(), from: coo ?? inv },
+      { k: tx("Packages · gross · net", "Места · брутто · нетто (гр. 6, 35, 38)"), v: s.bulk && packedAll.total.grossKg ? `${tx("In bulk", "Навалом")} · ${n(packedAll.total.grossKg)} ${unitIn("kg", lang)} · ${packedAll.total.netKg ? `${n(packedAll.total.netKg)} ${unitIn("kg", lang)}` : "—"}`
         : packedAll.total.packages || packedAll.total.grossKg ? `${packagesIn(packedAll.total.packages ?? 0, kind, lang)} · ${n(packedAll.total.grossKg ?? 0)} ${unitIn("kg", lang)} · ${n(packedAll.total.netKg ?? 0)} ${unitIn("kg", lang)}` : "—", from: packed ?? bulkWeight?.doc },
-      { k: tx("Marks and numbers", "العلامات والأرقام", "Маркировка и номера (гр. 31)"), v: marked?.marks || "—", from: marked, id: !!marked },
-      { k: tx("Lines", "البنود", "Товары (гр. 5, 32)"), v: String((shippedInvoice(st, s) ?? inv)?.lines?.length ?? 0), from: inv },
+      { k: tx("Marks and numbers", "Маркировка и номера (гр. 31)"), v: marked?.marks || "—", from: marked, id: !!marked },
+      { k: tx("Lines", "Товары (гр. 5, 32)"), v: String((shippedInvoice(st, s) ?? inv)?.lines?.length ?? 0), from: inv },
     ],
     [
-      { k: tx("Invoice number", "رقم الفاتورة", "Номер инвойса (гр. 44)"), v: inv?.number ?? "—", from: inv, id: true },
-      { k: tx("Invoice date", "تاريخ الفاتورة", "Дата инвойса (гр. 44)"), v: inv ? fmtDate(inv.date, lang) : "—", from: inv },
+      { k: tx("Invoice number", "Номер инвойса (гр. 44)"), v: inv?.number ?? "—", from: inv, id: true },
+      { k: tx("Invoice date", "Дата инвойса (гр. 44)"), v: inv ? fmtDate(inv.date, lang) : "—", from: inv },
       // (the invoice that doesn't state its terms isn't their source: the file's apply, and the check says so)
-      { k: tx("Terms of delivery", "شروط التسليم", "Условия поставки (гр. 20)"), v: termsIn(inv?.incoterm ?? s.incoterm ?? "—", lang), from: inv?.incoterm ? inv : undefined },
+      { k: tx("Terms of delivery", "Условия поставки (гр. 20)"), v: termsIn(inv?.incoterm ?? s.incoterm ?? "—", lang), from: inv?.incoterm ? inv : undefined },
       // how the importer pays the supplier, by the term's name alone: the credit and the banks are the sale's, not customs'
-      ...(s.payment ? [{ k: tx("Terms of payment", "شروط الدفع", "Условия оплаты"), v: L(paymentOf(s)!.name) }] : []),
+      ...(s.payment ? [{ k: tx("Terms of payment", "Условия оплаты"), v: L(paymentOf(s)!.name) }] : []),
       // (invoices in more than one currency: each with its own rate)
-      ...(v.invoice?.byCurrency ? [{ k: tx("Currencies", "العملات", "Валюты (гр. 22)"), v: v.invoice.byCurrency.map((x) => { const r = x.currency !== HOME.currency.code && hasRate(x.currency) ? toRub(1, x.currency) : undefined; return `${x.currency}${r ? ` · 1 ${x.currency} = ${String(+r.toPrecision(6))} ${tx(HOME.currency.code, HOME.currency.ar, HOME.currency.code)}` : ""}`; }).join(tx("; ", "؛ ", "; ")) + (fx ? (" " + inLang(tx, msg("filing.sheetRows.2", { source: { code: `${fx.source}` }, date: { date: fx.date } }))) : "") }] : [
-      { k: tx("Currency", "العملة", "Валюта (гр. 22)"), v: cur ? `${cur}${rate ? tx(` · 1 ${cur} = ${String(+rate.toPrecision(6))} ${HOME.currency.code}${fx ? ` (${fx.source}, ${fmtDate(fx.date, "en")})` : " (indicative)"}`, ` · 1 ${cur} = ${String(+rate.toPrecision(6))} ${HOME.currency.ar}${fx ? ` (${fx.source === FX_CBR ? "بنك روسيا" : fx.source}، ${fmtDate(fx.date, "ar")})` : " (تقريبي)"}`, ` · 1 ${cur} = ${String(+rate.toPrecision(6))} ${HOME.currency.code}${fx ? ` (${fx.source === FX_CBR ? "Банк России" : fx.source}, ${fmtDate(fx.date, "ru")})` : " (ориентировочно)"}`) : cur !== HOME.currency.code ? tx(" · no exchange rate loaded", " · لم يُحمَّل سعر الصرف", " · курс не загружен") : ""}` : "—", from: inv }]),
+      ...(v.invoice?.byCurrency ? [{ k: tx("Currencies", "Валюты (гр. 22)"), v: v.invoice.byCurrency.map((x) => { const r = x.currency !== HOME.currency.code && hasRate(x.currency) ? toRub(1, x.currency) : undefined; return `${x.currency}${r ? ` · 1 ${x.currency} = ${String(+r.toPrecision(6))} ${tx(HOME.currency.code, HOME.currency.code)}` : ""}`; }).join(tx("; ", "; ")) + (fx ? (" " + inLang(tx, msg("filing.sheetRows.2", { source: { code: `${fx.source}` }, date: { date: fx.date } }))) : "") }] : [
+      { k: tx("Currency", "Валюта (гр. 22)"), v: cur ? `${cur}${rate ? tx(` · 1 ${cur} = ${String(+rate.toPrecision(6))} ${HOME.currency.code}${fx ? ` (${fx.source}, ${fmtDate(fx.date, "en")})` : " (indicative)"}`, ` · 1 ${cur} = ${String(+rate.toPrecision(6))} ${HOME.currency.code}${fx ? ` (${fx.source === FX_CBR ? "Банк России" : fx.source}, ${fmtDate(fx.date, "ru")})` : " (ориентировочно)"}`) : cur !== HOME.currency.code ? tx(" · no exchange rate loaded", " · курс не загружен") : ""}` : "—", from: inv }]),
       // a partial shipment declares the part it carries, at the invoice's prices
-      { k: tx("Invoice value", "قيمة الفاتورة", "Стоимость по инвойсу (гр. 22, 42)"), v: !v.invoice ? (inParts(st, s) ? tx("Waiting for the packing list", "بانتظار قائمة التعبئة", "Ожидается упаковочный лист") : "—")
-        : inParts(st, s) && inv?.total !== undefined ? tx(`${v.invoice.currency} ${n(v.invoice.amount)}, this partial shipment's part of ${inv.currency?.trim().toUpperCase() || s.currency} ${n(inv.total)}`, `${v.invoice.currency} ${n(v.invoice.amount)}، جزء هذه الشحنة الجزئية من ${inv.currency?.trim().toUpperCase() || s.currency} ${n(inv.total)}`, `${v.invoice.currency} ${n(v.invoice.amount)} — часть этой частичной отгрузки из ${inv.currency?.trim().toUpperCase() || s.currency} ${n(inv.total)}`)
+      { k: tx("Invoice value", "Стоимость по инвойсу (гр. 22, 42)"), v: !v.invoice ? (inParts(st, s) ? tx("Waiting for the packing list", "Ожидается упаковочный лист") : "—")
+        : inParts(st, s) && inv?.total !== undefined ? tx(`${v.invoice.currency} ${n(v.invoice.amount)}, this partial shipment's part of ${inv.currency?.trim().toUpperCase() || s.currency} ${n(inv.total)}`, `${v.invoice.currency} ${n(v.invoice.amount)} — часть этой частичной отгрузки из ${inv.currency?.trim().toUpperCase() || s.currency} ${n(inv.total)}`)
         : v.invoice.byCurrency ? v.invoice.byCurrency.map((x) => `${x.currency} ${fmtAmount(x.amount, x.currency, lang)}`).join(" + ")
         : `${v.invoice.currency} ${fmtAmount(v.invoice.amount, v.invoice.currency, lang)}`, from: inv },
-      { k: tx("Freight", "أجور الشحن", "Фрахт (ДТС-1)"), ...part(v.freight) },
-      { k: tx("Insurance", "التأمين", "Страхование (ДТС-1)"), ...part(v.insurance) },
-      { k: tx("Customs value (CIF), approximate", "القيمة الجمركية (CIF)، تقريبية", "Таможенная стоимость (гр. 45), приблизительно"), v: v.invoice && v.rated ? `${fmtHome(v.rub, lang)}${v.complete ? "" : tx(" without the freight", " دون أجور الشحن", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `، دون الرسوم والتوصيل بعد الاستيراد كما تبيّنها الفاتورة (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ar")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", "، سعر DDP شاملاً الرسوم الروسية والتوصيل بعد الاستيراد: يُصرَّح بها دونهما متى فصلتهما الفاتورة", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
-      { k: tx("Duty, Sila's estimate", "الرسوم، تقدير صلة", "Пошлина, оценка Sila (гр. 47)"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: pref ? coo : undefined },
+      { k: tx("Freight", "Фрахт (ДТС-1)"), ...part(v.freight) },
+      { k: tx("Insurance", "Страхование (ДТС-1)"), ...part(v.insurance) },
+      { k: tx("Customs value (CIF), approximate", "Таможенная стоимость (гр. 45), приблизительно"), v: v.invoice && v.rated ? `${fmtHome(v.rub, lang)}${v.complete ? "" : tx(" without the freight", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
+      { k: tx("Duty, Sila's estimate", "Пошлина, оценка Sila (гр. 47)"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: pref ? coo : undefined },
       // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
       ...(HOME.country === "RU" ? [
-        { k: tx("Import VAT, Sila's estimate", "Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetDuty(st, s).rated ? `${fmtHome(importVat(v.rub, sheetDuty(st, s).rub), lang)} (22 %)` : "—" },
-        { k: tx("Customs fee", "Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub), lang) : "—" },
+        { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetDuty(st, s).rated ? `${fmtHome(importVat(v.rub, sheetDuty(st, s).rub), lang)} (22 %)` : "—" },
+        { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub), lang) : "—" },
       ] : []),
     ],
     [
@@ -277,7 +277,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // a body's duty exemption, which it sent to the customs system (goods returned: their export declaration): the
       // declaration claims it under its reference
       ...(s.dutyExempt ? [{ k: L(DUTY_BASIS[s.dutyExempt.basis].row), v: [s.dutyExempt.ref, fmtDate(s.dutyExempt.on, lang), ...(s.dutyExempt.cert ? [inLang(tx, msg("filing.sheetRows.3", { cert: { code: `${s.dutyExempt.cert}` } }))] : []),
-        ...(s.dutyExempt.added !== undefined ? [tx(`value added ${fmtMoney(s.dutyExempt.added, invoiceCurrency(st, s), "en")}`, `القيمة المضافة ${fmtMoney(s.dutyExempt.added, invoiceCurrency(st, s), "en")}`, `добавленная стоимость ${fmtMoney(s.dutyExempt.added, invoiceCurrency(st, s), "ru")}`)] : [])].join(" · "), id: true }] : []),
+        ...(s.dutyExempt.added !== undefined ? [tx(`value added ${fmtMoney(s.dutyExempt.added, invoiceCurrency(st, s), "en")}`, `добавленная стоимость ${fmtMoney(s.dutyExempt.added, invoiceCurrency(st, s), "ru")}`)] : [])].join(" · "), id: true }] : []),
     ],
   ];
   const groups: SheetGroup[] = ["declaration", "parties", "transport", "goods", "value", "documents"];
@@ -307,13 +307,13 @@ const COUNTED: Record<string, RegExp> = {
  */
 /**
  * A number of packages and, where the packing list gives it, their kind: the count as the catalogue says it ("1 package",
- * "طرد واحد"), the kind named after it ("(cartons)"); the number alone where no kind is given. Manual run 29: the kind's
- * plural name after any number read "1 cartons", "1 كراتين".
+ * "1 место"), the kind named after it ("(cartons)"); the number alone where no kind is given. Manual run 29: the kind's
+ * plural name after any number read "1 cartons".
  */
 export const packagesIn = (count: number, kind: string | undefined, lang: Lang): string => {
   const k = kind ? PACKAGE_KINDS[kind] : undefined;
   if (!k) return fmtNum(count, lang);
-  return inLangOf(renderBi(msg("filing.packagesOfKind", { count: counted("package", count), kind: { text: { en: k.name.en.toLowerCase(), ar: k.name.ar, ru: k.name.ru?.toLowerCase() } } })), lang);
+  return inLangOf(renderBi(msg("filing.packagesOfKind", { count: counted("package", count), kind: { text: { en: k.name.en.toLowerCase(), ru: k.name.ru?.toLowerCase() } } })), lang);
 };
 
 export type Packed = Pick<Line, "packages" | "netKg" | "grossKg" | "kind">;
@@ -346,10 +346,10 @@ export function packedLines(st: Pick<State, "docs"> & Partial<Pick<State, "paper
  */
 export type DeclarationGap = { field: "hs" | "desc" | "origin" | "qty" | "value" | "packages" | "grossKg" | "netKg" | "invoiceNo" | "transportNo"; line?: number };
 const GAP_WORDS: Record<DeclarationGap["field"], Bi> = {
-  hs: { en: "10-digit TN VED code", ar: "رمز التعريفة من 10 أرقام", ru: "10-значный код ТН ВЭД ЕАЭС" }, desc: { en: "description", ar: "الوصف", ru: "описание" }, origin: { en: "origin", ar: "بلد المنشأ", ru: "происхождение" },
-  qty: { en: "quantity", ar: "الكمية", ru: "количество" }, value: { en: "value", ar: "القيمة", ru: "стоимость" }, packages: { en: "number of packages", ar: "عدد الطرود", ru: "количество мест" },
-  grossKg: { en: "gross weight", ar: "الوزن القائم", ru: "вес брутто" }, netKg: { en: "net weight", ar: "الوزن الصافي", ru: "вес нетто" },
-  invoiceNo: { en: "the invoice number", ar: "رقم الفاتورة", ru: "номер инвойса" }, transportNo: { en: "the transport document's number", ar: "رقم مستند النقل", ru: "номер транспортного документа" },
+  hs: { en: "10-digit TN VED code", ru: "10-значный код ТН ВЭД ЕАЭС" }, desc: { en: "description", ru: "описание" }, origin: { en: "origin", ru: "происхождение" },
+  qty: { en: "quantity", ru: "количество" }, value: { en: "value", ru: "стоимость" }, packages: { en: "number of packages", ru: "количество мест" },
+  grossKg: { en: "gross weight", ru: "вес брутто" }, netKg: { en: "net weight", ru: "вес нетто" },
+  invoiceNo: { en: "the invoice number", ru: "номер инвойса" }, transportNo: { en: "the transport document's number", ru: "номер транспортного документа" },
 };
 export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): DeclarationGap[] {
   const inv = docOf(st, s, "INV");
@@ -362,7 +362,7 @@ export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "p
   lines.forEach((l, i) => {
     const line = i + 1, p = packed.lines[i];
     if (!isTariffCode(l.hs ?? "")) out.push({ field: "hs", line });
-    if (!(l.desc?.en ?? l.desc?.ar ?? "").trim()) out.push({ field: "desc", line });
+    if (!(l.desc?.en ?? "").trim()) out.push({ field: "desc", line });
     if (!l.origin) out.push({ field: "origin", line });
     if (!(l.qty > 0)) out.push({ field: "qty", line });
     if (!(l.value > 0)) out.push({ field: "value", line });
@@ -389,14 +389,14 @@ export function gapsSaid(gaps: DeclarationGap[], items: number): Bi {
   }
   const said = [...groups.values()].map(({ at, fields }): Bi => {
     const both = fields.includes("grossKg") && fields.includes("netKg");
-    const words = listBi(fields.filter((f) => !(both && f === "netKg")).map((f) => (both && f === "grossKg" ? { en: "gross and net weight", ar: "الوزن القائم والصافي", ru: "вес брутто и нетто" } : GAP_WORDS[f])));
+    const words = listBi(fields.filter((f) => !(both && f === "netKg")).map((f) => (both && f === "grossKg" ? { en: "gross and net weight", ru: "вес брутто и нетто" } : GAP_WORDS[f])));
     if (!at.length) return words;
-    if (at.length === items && items > 1) return { en: `every item's ${words.en}`, ar: `${words.ar} لكل البنود`, ru: `${ruOf(words)} по всем позициям` };
-    const nums = listBi(at.map((n) => ({ en: String(n), ar: String(n) })));
-    return at.length > 1 ? { en: `the ${words.en} of items ${nums.en}`, ar: `${words.ar} للبنود ${nums.ar}`, ru: `${ruOf(words)} по позициям ${ruOf(nums)}` } : { en: `item ${at[0]}'s ${words.en}`, ar: `${words.ar} للبند ${at[0]}`, ru: `${ruOf(words)} по позиции ${at[0]}` };
+    if (at.length === items && items > 1) return { en: `every item's ${words.en}`, ru: `${ruOf(words)} по всем позициям` };
+    const nums = listBi(at.map((n) => ({ en: String(n) })));
+    return at.length > 1 ? { en: `the ${words.en} of items ${nums.en}`, ru: `${ruOf(words)} по позициям ${ruOf(nums)}` } : { en: `item ${at[0]}'s ${words.en}`, ru: `${ruOf(words)} по позиции ${at[0]}` };
   });
   // (", and" between the groups once one of them is itself a list, so the reader sees where each ends)
-  if (said.length > 1 && said.some((x) => / and /.test(x.en))) return { en: `${listBi(said.slice(0, -1), { and: false }).en}, and ${said[said.length - 1].en}`, ar: listBi(said).ar, ru: ruOf(listBi(said)) };
+  if (said.length > 1 && said.some((x) => / and /.test(x.en))) return { en: `${listBi(said.slice(0, -1), { and: false }).en}, and ${said[said.length - 1].en}`, ru: ruOf(listBi(said)) };
   return listBi(said);
 }
 
@@ -422,13 +422,13 @@ export function tariffQty(l: Line, packed?: Packed): { qty: number; unit: Bi } |
 
 /** A tariff unit as a count says it: "700 units", "1 pair", "2.5 thousand pieces"; the unit itself stays the tariff's
  * name, the code the declaration data carries (run I, 10 November: "700 unit" on the broker's sheet). */
-const UNIT_COUNT: Record<string, [string, string, string]> = {
-  unit: ["unit", "units", "وحدة"], litre: ["litre", "litres", "لتر"], metre: ["metre", "metres", "متر"], carat: ["carat", "carats", "قيراط"],
-  pairs: ["pair", "pairs", "زوج"], packages: ["package", "packages", "طرد"], kg: ["kg", "kg", "كغ"], "m³": ["m³", "m³", "م³"], "m²": ["m²", "m²", "م²"],
-  "1,000 kWh": ["thousand kWh", "thousand kWh", "ألف كيلوواط ساعة"], "1,000 pieces": ["thousand pieces", "thousand pieces", "ألف قطعة"],
+const UNIT_COUNT: Record<string, [string, string]> = {
+  unit: ["unit", "units"], litre: ["litre", "litres"], metre: ["metre", "metres"], carat: ["carat", "carats"],
+  pairs: ["pair", "pairs"], packages: ["package", "packages"], kg: ["kg", "kg"], "m³": ["m³", "m³"], "m²": ["m²", "m²"],
+  "1,000 kWh": ["thousand kWh", "thousand kWh"], "1,000 pieces": ["thousand pieces", "thousand pieces"],
 };
 // (the ЕТТ's own unit in Russian, "кг", "шт", "л": a unit's abbreviation reads the same for any count)
-export const tariffUnitWord = (qty: number, unit: Bi): Bi => { const w = UNIT_COUNT[unit.en]; return w ? { en: qty === 1 ? w[0] : w[1], ar: w[2], ...(unit.ru ? { ru: unit.ru } : {}) } : unit; };
+export const tariffUnitWord = (qty: number, unit: Bi): Bi => { const w = UNIT_COUNT[unit.en]; return w ? { en: qty === 1 ? w[0] : w[1], ...(unit.ru ? { ru: unit.ru } : {}) } : unit; };
 
 /** The cross-checks the filing package reports: those that read only documents customs uses (not the credit's terms). */
 export const filingChecks = (st: State, s: Shipment) => s.checks.filter((c) => !BANK_CHECKS.includes(c.key) && !SALE_CHECKS.includes(c.key) && c.docs.every((id) => govNeeds(st, s, CUSTOMS, id)));
@@ -441,7 +441,7 @@ export function filingLeftOut(st: State, s: Shipment): { label: Bi; state: Shipm
   const shown = new Set(filingChecks(st, s).map((c) => c.key));
   return govChecks(s).filter((c) => c.state !== "pass" && !shown.has(c.key)).map((c) => {
     const out = [...new Set(c.docs.filter((id) => !govNeeds(st, s, CUSTOMS, id)).map((id) => st.docs[id]?.type).filter((t): t is NonNullable<typeof t> => !!t))].map((t) => docOn(s, t));
-    return { label: c.label, state: c.state, docs: { en: listIn(out.map((x, i) => (i ? x.en.charAt(0).toLowerCase() + x.en.slice(1) : x.en)), "en", { and: false }), ar: listIn(out.map((x) => x.ar), "ar", { and: false }), ru: listIn(out.map((x, i) => (i ? ruOf(x).charAt(0).toLowerCase() + ruOf(x).slice(1) : ruOf(x))), "ru", { and: false }) } };
+    return { label: c.label, state: c.state, docs: { en: listIn(out.map((x, i) => (i ? x.en.charAt(0).toLowerCase() + x.en.slice(1) : x.en)), "en", { and: false }), ru: listIn(out.map((x, i) => (i ? ruOf(x).charAt(0).toLowerCase() + ruOf(x).slice(1) : ruOf(x))), "ru", { and: false }) } };
   });
 }
 /** Checks that are the parties' and their banks' business, not customs': Sila's comparison with the credit. */

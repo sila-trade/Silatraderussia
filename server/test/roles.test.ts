@@ -8,20 +8,17 @@ describe("the page of the companies a trading company works with", () => {
     const { partnersName } = await import("@core/roles");
     expect(partnersName({ kind: "trading", profile: "importer" }).en).toBe("Partners and broker");
     expect(partnersName({ kind: "trading", profile: "exporter" }).en).toBe("Buyers and partners");
-    expect(partnersName({ kind: "carrier" })).toEqual({ en: "Customers and partners", ar: "العملاء والشركاء" });
+    expect(partnersName({ kind: "carrier" })).toEqual({ en: "Customers and partners" });
     // (a forwarder's page lists the importers and exporters it carries for: its customers)
-    expect(partnersName({ kind: "trading", profile: "forwarder" })).toEqual({ en: "Customers and partners", ar: "العملاء والشركاء" });
+    expect(partnersName({ kind: "trading", profile: "forwarder" })).toEqual({ en: "Customers and partners" });
   });
 });
 
 describe("the opening form's line on the order going to the supplier", () => {
-  it("sets the supplier's name and e-mail apart from the Arabic sentence's direction", async () => {
-    // (a phone in Arabic showed the e-mail scrambled around the name, 7 November)
+  it("names the supplier with its e-mail", async () => {
     const { orderGoesWords } = await import("@core/goods-words");
     const w = orderGoesWords({ name: "Ningbo Brightway Housewares Co., Ltd.", email: "sales@nbbw.example", payment: "open", docs: 4 });
-    expect(w.ar).toContain("⁨Ningbo Brightway Housewares Co., Ltd.⁩ (⁨sales@nbbw.example⁩)");
     expect(w.en).toBe("Your supplier, Ningbo Brightway Housewares Co., Ltd. (sales@nbbw.example), is sent the order now. Once it accepts, it is asked for its proforma invoice, and for its 3 other documents once that is in.");
-    expect(orderGoesWords({ name: "Ningbo", payment: "lc", credit: "GB-ILC-26-1", docs: 5 }).ar).toContain("⁨GB-ILC-26-1⁩");
     expect(orderGoesWords({ name: "", payment: "advance", docs: 4 }).en).toMatch(/^Your supplier is sent the order now\./);
   });
 });
@@ -61,9 +58,9 @@ describe("the sea waybill's note", () => {
 
 describe("a sentence that ends on an amount", () => {
   it("has one full stop after a currency that ends in its own, a direction mark between them or not", async () => {
-    // (a broker read "تقدير صلة للرسوم: 212.788 د.ك.." on the declaration sheet, 7 November)
+    // (a broker read a doubled stop after the duty estimate on the declaration sheet, 7 November)
     const { tidy } = await import("../../web/src/lib/i18n");
-    expect(tidy("تقدير صلة للرسوم: ‏212.788 د.ك.‏.")).toBe("تقدير صلة للرسوم: ‏212.788 د.ك.‏");
+    expect(tidy("Оценка пошлин Sila: ‏212 788 руб.‏.")).toBe("Оценка пошлин Sila: ‏212 788 руб.‏");
     expect(tidy("Paid to Baltic Trade Bank Co..")).toBe("Paid to Baltic Trade Bank Co.");
     expect(tidy("Wait... then go.")).toBe("Wait... then go.");
   });

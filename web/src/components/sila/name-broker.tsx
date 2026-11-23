@@ -22,7 +22,7 @@ export function NameBroker({ s, me, open, onClose }: { s: Shipment; me: Me; open
   const { L } = useT();
   const say = useSay();
   const st = me.st;
-  const importer = L(st.orgs[s.importer]?.short ?? { en: "", ar: "" });
+  const importer = L(st.orgs[s.importer]?.short ?? { en: "" });
   // (the importer's own appointed brokers first, marked: the rules core's list, engine.ts brokersToName)
   const onSila = brokersToName(st, s);
   const [pick, setPick] = useState("");

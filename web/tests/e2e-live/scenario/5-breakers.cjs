@@ -208,7 +208,7 @@ stage("breakers", async (k) => {
   await go(fw, `/request/?t=${o.fwdTok}`);
   await fw.getByLabel("New arrival date").fill(day(0));
   await fw.getByRole("button", { name: /^Update$/ }).click(); await fw.waitForTimeout(1500);
-  await F.onFile(brk, "/broker/file/", id, "Delivery order", await k.pdf("breakers-do.pdf", C.russiaPaper(C.FANAR, { title: "Delivery order", titleAr: "إذن تسليم", number: "KAC-DO-26-88214", date: day(0), validUntil: day(5), issuer: "Sheremetyevo Airport, cargo terminal", issuerAr: "مطار شيريميتيفو، مبنى الشحن", text: `Release 70 pieces under HAWB HAF-FRA-26-118204 / MAWB ${f.awb} to ${C.BROKER.name}.`, textAr: "يسلم إلى المخلّص." })),
+  await F.onFile(brk, "/broker/file/", id, "Delivery order", await k.pdf("breakers-do.pdf", C.russiaPaper(C.FANAR, { title: "Delivery order", titleRu: "Распоряжение на выдачу груза", number: "KAC-DO-26-88214", date: day(0), validUntil: day(5), issuer: "Sheremetyevo Airport, cargo terminal", issuerRu: "Аэропорт Шереметьево, грузовой терминал", text: `Release 70 pieces under HAWB HAF-FRA-26-118204 / MAWB ${f.awb} to ${C.BROKER.name}.`, textRu: "Выдать таможенному представителю." })),
     F.certFields("KAC-DO-26-88214", "Russia airport cargo terminal", day(5), day(0)), "the broker");
   await F.release(fan, id, [/^Customs/]);
   const ready = await until(brk, (st) => F.fileOf(st, id)?.checklist.every((i) => i.state === "checked"), 20000);

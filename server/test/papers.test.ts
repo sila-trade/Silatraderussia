@@ -109,7 +109,7 @@ describe("files opened while the papers were a shipment's", () => {
     const open = st.shipments.find((s) => s.importer === "gorizont" && s.declaration.state === "not_ready" && !s.cancelled)!;
     const filed = st.shipments.find((s) => s.declaration.state === "approved")!;
     const paper = st.papers.find((p) => p.org === "gorizont" && p.type === "IL")!;
-    const old = (id: string, type: string) => ({ key: type, type, label: { en: type, ar: type }, owner: "gorizont", due: "before_declaration", state: "checked", rule: `B-${type}`, layer: "baseline", addedBy: "rules", fromPapers: true, doc: paper.doc });
+    const old = (id: string, type: string) => ({ key: type, type, label: { en: type }, owner: "gorizont", due: "before_declaration", state: "checked", rule: `B-${type}`, layer: "baseline", addedBy: "rules", fromPapers: true, doc: paper.doc });
     for (const s of [open, filed]) {
       await pool.query("update shipments set data = jsonb_set(data, '{checklist}', (data->'checklist') || $2::jsonb) where id = $1", [s.id, JSON.stringify([old(s.id, "IL"), old(s.id, "CR")])]);
     }

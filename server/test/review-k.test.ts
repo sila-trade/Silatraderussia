@@ -27,7 +27,7 @@ describe("run K", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FCA Ningbo",
       codes: ["6911100000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
-    const lines = [{ desc: { en: "Porcelain dinnerware sets", ar: "أطقم مائدة من الخزف" }, hs: "6911100000", qty: 400, unit: "sets", unitPrice: 16, value: 6400, netKg: 760, grossKg: 860, packages: 40, origin: "CN" }];
+    const lines = [{ desc: { en: "Porcelain dinnerware sets" }, hs: "6911100000", qty: 400, unit: "sets", unitPrice: 16, value: 6400, netKg: 760, grossKg: 860, packages: 40, origin: "CN" }];
     const item = (t: string) => st.shipments.find((x) => x.id === id)!.checklist.find((x) => x.type === t);
     if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-K", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-K", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
@@ -38,7 +38,6 @@ describe("run K", () => {
     expect(s.agent).not.toBe("severput");
     const w = declineAskedWords(st, s, s.agent!)!;
     expect(w.body.en).toContain(`If you don't act for ${st.orgs.severput.short.en} on these goods`);
-    expect(w.body.ar).toContain(`وكلاء ${st.orgs.severput.short.ar}`);
     expect(w.body.en).not.toContain("the carrier");
   });
   it("the agent of a line's own bill is still asked about the carrier", () => {
@@ -56,8 +55,8 @@ describe("run K", () => {
     expect(openingWords.papers().en).toBe("Your company papers come from your account. Nothing to send for them.");
   });
   it("an e-mail about goods already in says \"Arrived\", one about goods on their way \"Arrives\"", () => {
-    const mail = (arrived: boolean) => workflowMail({ kind: "documents_asked" as never, subject: { en: "S", ar: "S" }, url: "https://x", to: { en: "Karim", ar: "كريم" }, link: false,
-      file: { id: "SF-26-01235", goods: { en: "Containers for keeping food", ar: "أوعية لحفظ الطعام" }, arrives: { en: "Big Port of Saint Petersburg", ar: "Big Port of Saint Petersburg" }, at: { en: "10 Nov 2026", ar: "10 نوفمبر 2026" }, arrived } }, "en");
+    const mail = (arrived: boolean) => workflowMail({ kind: "documents_asked" as never, subject: { en: "S" }, url: "https://x", to: { en: "Karim" }, link: false,
+      file: { id: "SF-26-01235", goods: { en: "Containers for keeping food" }, arrives: { en: "Big Port of Saint Petersburg" }, at: { en: "10 Nov 2026" }, arrived } }, "en");
     expect(mail(true).text).toContain("Arrived: Big Port of Saint Petersburg · 10 Nov 2026");
     expect(mail(true).text).not.toContain("Arrives:");
     expect(mail(false).text).toContain("Arrives: Big Port of Saint Petersburg · 10 Nov 2026");

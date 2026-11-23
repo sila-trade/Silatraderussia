@@ -27,13 +27,13 @@ beforeEach(() => {
   resetEnv(); st = seed(AT);
   // the buyer's bank and the seller's bank, both verified on Sila, with the eBL terms accepted
   st.orgs.severny = { ...st.orgs.severny, verified: "verified", member: true }; acceptRulebook(st.orgs.severny, "test", AT);
-  st.orgs.krung = { ...st.orgs.severny, id: "krung", name: { en: "Krung Siam Bank PCL", ar: "بنك كرونغ سيام" }, short: { en: "Krung Siam Bank", ar: "بنك كرونغ سيام" }, country: "TH" };
-  st.people["p-krung"] = { id: "p-krung", org: "krung", name: { en: "Nok", ar: "نوك" }, role: { en: "Trade finance", ar: "تمويل التجارة" }, admin: true, email: "tf@krungsiam.example" };
+  st.orgs.krung = { ...st.orgs.severny, id: "krung", name: { en: "Krung Siam Bank PCL" }, short: { en: "Krung Siam Bank" }, country: "TH" };
+  st.people["p-krung"] = { id: "p-krung", org: "krung", name: { en: "Nok" }, role: { en: "Trade finance" }, admin: true, email: "tf@krungsiam.example" };
   for (const o of ["kap", "siam", "pearl"]) acceptRulebook(st.orgs[o], "test", AT);
   const f = file();
   f.payment = "lc"; f.bank = "severny";
   doc = { ...st.docs[f.checklist.find((i) => i.type === "BL")!.doc!], id: "d-ebl-0415", type: "EBL", number: "PGL-EBL-0415" };
-  doc.ebl = { carrier: "pearl", form: "to_order", state: "active", holder: "siam", platform: { en: "Sila", ar: "صلة" }, steps: [{ at: AT, kind: "issued", by: "pearl", to: "siam" }] };
+  doc.ebl = { carrier: "pearl", form: "to_order", state: "active", holder: "siam", platform: { en: "Sila" }, steps: [{ at: AT, kind: "issued", by: "pearl", to: "siam" }] };
   st.docs[doc.id] = doc;
   f.docs.push(doc.id);
 });

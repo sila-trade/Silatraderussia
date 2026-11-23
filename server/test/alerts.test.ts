@@ -31,7 +31,7 @@ afterAll(async () => { await close(); });
 
 describe("the admin told when a monitoring check goes red or comes back", () => {
   it("tells a change only: red when first seen, back to normal, and nothing while it stays as it was", () => {
-    const check = (ok: boolean): Check => ({ name: "reference:fx", ok, detail: "", ar: "" });
+    const check = (ok: boolean): Check => ({ name: "reference:fx", ok, detail: "" });
     expect(changes([check(false)], {}, "t1").tell.map((c) => c.ok)).toEqual([false]);
     expect(changes([check(true)], {}, "t1").tell).toEqual([]);
     const red = changes([check(false)], {}, "t1").seen;

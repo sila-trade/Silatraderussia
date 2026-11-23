@@ -29,7 +29,7 @@ const open = (incoterm: string, country = "CN") => COMMANDS.createShipment(st, i
 } as NewShipment) as string;
 const invoice = (id: string, incoterm: string, origin = "CN") => FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(), "link", undefined,
   { number: `INV-${n}`, currency: "USD", incoterm, total: 10000,
-    lines: [{ hs: "8516101100", desc: { en: "Instantaneous water heaters", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin, packages: 100, grossKg: 2000, netKg: 1800 }] } as Entered);
+    lines: [{ hs: "8516101100", desc: { en: "Instantaneous water heaters" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin, packages: 100, grossKg: 2000, netKg: 1800 }] } as Entered);
 const freight = (id: string, usd: number) => {
   const it = item(id, "FREIGHT")!;
   FORM.submitDocument(st, as(it.owner), id, it.key, pdf(), "link", undefined, { number: `FR-${n}`, currency: "USD", total: usd, issuingBody: "Volga Logistics" } as Entered);
@@ -82,7 +82,7 @@ describe("the customs value and the duty, worked out by hand", () => {
     const second = file(id).checklist.find((i) => i.type === "INV" && i.part === 2)!;
     FORM.submitDocument(st, seller, id, second.key, pdf(), "link", undefined,
       { number: `INV-${n}`, currency: "EUR", incoterm: "CIF Saint Petersburg", total: 5000,
-        lines: [{ hs: "8516101100", desc: { en: "Instantaneous water heaters", ar: "مراوح مكتب" }, qty: 500, unit: "PCE", unitPrice: 10, value: 5000, origin: "CN", packages: 50, grossKg: 1000, netKg: 900 }] } as Entered);
+        lines: [{ hs: "8516101100", desc: { en: "Instantaneous water heaters" }, qty: 500, unit: "PCE", unitPrice: 10, value: 5000, origin: "CN", packages: 50, grossKg: 1000, netKg: 900 }] } as Entered);
     expect(sheet(id)["Invoice value"]).toMatch(/^USD\s10,000(\.00)? \+ EUR\s5,000/);
     expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s1,260,000\.00/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s126,000\.00/);

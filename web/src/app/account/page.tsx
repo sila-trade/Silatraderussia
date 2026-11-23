@@ -55,7 +55,7 @@ export default function Account() {
         </div>
       </header>
       <div className="mx-auto max-w-[880px] space-y-5 px-4 pb-16 pt-8 sm:px-8">
-        {seat && <Link href={HOME[seat.ws]} className="inline-flex items-center gap-1 text-[13px] font-medium text-accent-text"><ArrowLeft className="size-3.5 rtl:-scale-x-100" />{L(seat.orgName)}</Link>}
+        {seat && <Link href={HOME[seat.ws]} className="inline-flex items-center gap-1 text-[13px] font-medium text-accent-text"><ArrowLeft className="size-3.5" />{L(seat.orgName)}</Link>}
         <div>
           <h1 className="title text-[24px]">{say(page.title)}</h1>
           <p className="mt-1 text-[13.5px] text-muted"><span className="font-medium text-fg">{me.user.name}</span> · <span className="ltr">{me.user.email}</span></p>

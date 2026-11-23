@@ -32,7 +32,7 @@ describe("customs asks for several documents at once", () => {
     expect(offered).toEqual(expect.arrayContaining(["INV", ...GOV_ASKS]));
     expect(offered).not.toContain("OTHER");
     expect(askSendWords(0).en).toBe("Send");
-    expect(askSendWords(3)).toEqual({ en: "Ask for these 3 documents", ar: "اطلبوا هذه المستندات (3)" });
+    expect(askSendWords(3)).toEqual({ en: "Ask for these 3 documents" });
   });
 
   it("makes a request per document from one question, and tells the importer and its broker once", () => {
@@ -42,7 +42,7 @@ describe("customs asks for several documents at once", () => {
     for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-1` });
     COMMANDS.setDistribution(st, imp, id, true);
     const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
-    const why = { en: "The declared value is low for these goods", ar: "القيمة المصرّح بها منخفضة لهذه البضاعة" };
+    const why = { en: "The declared value is low for these goods" };
     COMMANDS.askDocuments(st, officer, id, ["CONTRACT", "REMIT", "INSCERT"].map((type) => ({ type: type as "CONTRACT", text: why })));
     const asked = file(id).checklist.filter((i) => i.question);
     expect(asked.map((i) => i.type).sort()).toEqual(["CONTRACT", "INSCERT", "REMIT"]);
@@ -62,7 +62,7 @@ describe("one document asked, answered in words, then followed up (manual run E3
     return id;
   };
   const officer = () => ({ org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id });
-  const why = { en: "Does the price include the pallets?", ar: "هل يشمل السعر المنصات؟" };
+  const why = { en: "Does the price include the pallets?" };
 
   it("the notice names the document once, by its name: who asked is in the sentence", () => {
     const id = open();
@@ -82,16 +82,16 @@ describe("one document asked, answered in words, then followed up (manual run E3
     const id = open();
     COMMANDS.askDocuments(st, officer(), id, [{ type: "CONTRACT", text: why }]);
     const q = () => file(id).customs.questions[0];
-    COMMANDS.answerQuestion(st, imp, id, q().id, { en: "Yes, the pallets are included.", ar: "نعم، المنصات مشمولة." });
-    COMMANDS.replyQuestion(st, officer(), id, q().id, { en: "Then state the pallet count.", ar: "اذكروا عدد المنصات إذن." });
+    COMMANDS.answerQuestion(st, imp, id, q().id, { en: "Yes, the pallets are included." });
+    COMMANDS.replyQuestion(st, officer(), id, q().id, { en: "Then state the pallet count." });
     // (the answer went from the conversation once the officer replied)
     expect(questionMessages(q()).map((m) => [m.text.en, m.asker])).toEqual([
       ["Does the price include the pallets?", true], ["Yes, the pallets are included.", false], ["Then state the pallet count.", true]]);
     // (answered again in words: it replaced the first answer)
-    COMMANDS.answerQuestion(st, imp, id, q().id, { en: "40 pallets.", ar: "40 منصة." });
+    COMMANDS.answerQuestion(st, imp, id, q().id, { en: "40 pallets." });
     expect(questionMessages(q()).map((m) => m.text.en)).toEqual(["Does the price include the pallets?", "Yes, the pallets are included.", "Then state the pallet count.", "40 pallets."]);
-    COMMANDS.replyQuestion(st, officer(), id, q().id, { en: "And the seller's name on the pallets?", ar: "واسم البائع على المنصات؟" });
-    COMMANDS.replyQuestion(st, imp, id, q().id, { en: "Cerámica Azahar.", ar: "Cerámica Azahar." });
+    COMMANDS.replyQuestion(st, officer(), id, q().id, { en: "And the seller's name on the pallets?" });
+    COMMANDS.replyQuestion(st, imp, id, q().id, { en: "Cerámica Azahar." });
     expect(questionMessages(q()).map((m) => m.text.en).slice(-2)).toEqual(["And the seller's name on the pallets?", "Cerámica Azahar."]);
   });
 });

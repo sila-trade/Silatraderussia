@@ -11,7 +11,6 @@ import type { Notice, State, Ws } from "./types";
 import type { Actor } from "./policy";
 import { LIVE, SHOWING } from "../mode";
 import { setEnv } from "./env";
-import { setLatinNames } from "../i18n";
 import { preview } from "../live/preview";
 
 // The browser's side of the state. In the demo it is the whole world, kept in this browser. In live mode it is the
@@ -79,15 +78,7 @@ function subscribe(cb: () => void) {
 const SERVER: State | null = null;
 export function useSila(): State {
   const st = useSyncExternalStore(subscribe, load, () => (LIVE ? EMPTY : SERVER ?? (seedCache ??= seed("2026-10-01T09:00:00.000Z"))));
-  namesOf(st);
   return st;
-}
-/** The companies' names the Arabic screens set apart (i18n.ts isolateNames), each time the companies change. */
-let namesFor: State["orgs"] | null = null;
-function namesOf(st: State) {
-  if (st.orgs === namesFor) return;
-  namesFor = st.orgs;
-  setLatinNames(Object.values(st.orgs).flatMap((o) => [o.name?.ar ?? "", o.short?.ar ?? ""]));
 }
 let seedCache: State | null = null;
 
@@ -152,7 +143,7 @@ function command<N extends CommandName>(name: N, a: Actor | null, ...args: Args<
   if (LIVE && !transport) return Promise.resolve(undefined);
   // Sila's admin viewing a customs or agency desk: nothing is done from it (what only marks a read is let go quietly)
   if (LIVE && preview()) {
-    if (!QUIET.has(name)) reportProblem({ en: "You're viewing this desk as its officer: acting stays with them.", ar: "تطّلع على هذا المكتب كما يراه موظفه، والتصرّف يبقى له.", ru: "Вы просматриваете это рабочее место как его должностное лицо: действовать остается за ним." });
+    if (!QUIET.has(name)) reportProblem({ en: "You're viewing this desk as its officer: acting stays with them.", ru: "Вы просматриваете это рабочее место как его должностное лицо: действовать остается за ним." });
     return Promise.resolve(undefined);
   }
   const run = (st: State) => (COMMANDS[name] as (st: State, a: Actor | null, ...args: unknown[]) => Out<N>)(st, a, ...args);

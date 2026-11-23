@@ -3,14 +3,15 @@ import { findingOf, paperNote, paperText } from "@core/diligence";
 import type { Bi } from "../../web/src/lib/i18n";
 import type { DdCheck, Org } from "@core/types";
 
-// What Sila's reviewer reads for each thing a due diligence check can find, in English and Arabic: every kind has its
+// What Sila's reviewer reads for each thing a due diligence check can find, in English and Russian: every kind has its
 // own title, what was found and what it would mean, and no gap in the words (the gap audit of 7 November: the walks
 // never meet most of them, as no party there is flagged).
 
 const org = { email: "ops@harbour-trading.example" } as Org;
-const base = { at: "2026-11-07T09:00:00.000Z", source: { en: "The source", ar: "المصدر" }, note: { en: "What it said", ar: "ما قاله" } };
+const base = { at: "2026-11-07T09:00:00.000Z", source: { en: "The source" }, note: { en: "What it said" } };
 const check = (c: Partial<DdCheck> & Pick<DdCheck, "key" | "state">): DdCheck => ({ ...base, ...c });
-const words = (x: Bi | undefined) => [x?.en ?? "", x?.ar ?? ""];
+// (each in English and in Russian, a text not yet in Russian read in English)
+const words = (x: Bi | undefined) => [x?.en ?? "", x?.ru ?? x?.en ?? ""];
 const clean = (s: string) => !!s.trim() && !/undefined|NaN|\[object|\$\{/.test(s);
 
 describe("each finding, in the reviewer's words", () => {

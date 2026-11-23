@@ -29,7 +29,7 @@ export function EndingCard({ s, me, className, card }: { s: Shipment; me: Me; cl
   if (!c) return null;
   const steps = c.data.steps, cur = c.data.cur;
   const can = canRecordStep(me.st, me.actor, s);
-  const who = (p?: string, org?: string) => L(me.st.people[p ?? ""]?.name ?? me.st.orgs[org ?? ""]?.short ?? { en: "", ar: "" });
+  const who = (p?: string, org?: string) => L(me.st.people[p ?? ""]?.name ?? me.st.orgs[org ?? ""]?.short ?? { en: "" });
   return (
     <StepList className={className} title={say(c.title)} status={say(c.status)}
       steps={steps.map((x, i) => ({

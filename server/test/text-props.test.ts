@@ -16,24 +16,24 @@ describe("nothing said twice", () => {
   });
   it("the bank named for a collection reads that its documents come once it agrees once, whatever the line says", () => {
     // (the line as it was, saying what the request says too: run K, 10 November)
-    const m = workflowMail({ kind: "collection_asked", subject: { en: "Qurain names you as its bank for the collection · SF-1", ar: "تسمّيكم · SF-1" },
-      body: { en: "Handle it, or decline it. Qurain Industrial's documents come to you once you agree to handle it.", ar: "اقبلوه أو اعتذروا عنه. تصلكم مستندات Qurain Industrial بعد قبولكم." },
-      url: "https://sila.example/r", to: { en: "Sila Test Bank", ar: "بنك صلة التجريبي" }, link: true }, "en");
+    const m = workflowMail({ kind: "collection_asked", subject: { en: "Qurain names you as its bank for the collection · SF-1" },
+      body: { en: "Handle it, or decline it. Qurain Industrial's documents come to you once you agree to handle it." },
+      url: "https://sila.example/r", to: { en: "Sila Test Bank" }, link: true }, "en");
     expect(m.text.match(/documents come to you once you agree/g)).toHaveLength(1);
     // (and with the line as it is now, what comes, never what to do: actions.ts nameBank)
-    const now = workflowMail({ kind: "collection_asked", subject: { en: "Qurain names you as its bank for the collection · SF-1", ar: "تسمّيكم · SF-1" },
-      body: { en: "Qurain Industrial's documents come to you for collection once you agree to handle it.", ar: "تصلكم مستندات Qurain Industrial للتحصيل بعد قبولكم." },
-      url: "https://sila.example/r", to: { en: "Sila Test Bank", ar: "بنك صلة التجريبي" }, link: true }, "en");
+    const now = workflowMail({ kind: "collection_asked", subject: { en: "Qurain names you as its bank for the collection · SF-1" },
+      body: { en: "Qurain Industrial's documents come to you for collection once you agree to handle it." },
+      url: "https://sila.example/r", to: { en: "Sila Test Bank" }, link: true }, "en");
     for (const block of now.text.split("— — —")) expect(repeatedSentence(block, ["Qurain Industrial", "Qurain"])).toBeUndefined();
     expect(m.text).toMatch(/Agree to handle the collection under your reference, or decline it with your reason\./);
   });
-  it("every e-mail's request has as many sentences in Arabic as in English, so both are cut alike", () => {
-    for (const [k, t] of Object.entries(MAIL)) for (const x of [t.ask, t.seat?.ask]) if (x) expect(sentencesOf(x.ar).length, k).toBe(sentencesOf(x.en).length);
+  it("every e-mail's request has as many sentences in Russian as in English, so both are cut alike", () => {
+    for (const [k, t] of Object.entries(MAIL)) for (const x of [t.ask, t.seat?.ask]) if (x?.ru) expect(sentencesOf(x.ru).length, k).toBe(sentencesOf(x.en).length);
   });
   it("an e-mail's request leaves out what the event's line says in other words, and keeps what it adds", () => {
-    const m = workflowMail({ kind: "paid", subject: { en: "Mytishchi paid against your proforma invoice", ar: "دفع المستورد" },
-      body: { en: "Its transfer confirmation is on the file. Confirm in Sila once the money has reached your account.", ar: "تأكيد التحويل في الملف. أكّدوا في صلة بعد أن يصل المبلغ إلى حسابكم." },
-      url: "https://sila.example/r", to: { en: "Ningbo Kaida", ar: "Ningbo Kaida" }, link: true }, "en");
+    const m = workflowMail({ kind: "paid", subject: { en: "Mytishchi paid against your proforma invoice" },
+      body: { en: "Its transfer confirmation is on the file. Confirm in Sila once the money has reached your account." },
+      url: "https://sila.example/r", to: { en: "Ningbo Kaida" }, link: true }, "en");
     expect(m.text).not.toMatch(/Confirm in Sila once the money reaches your account/);
     expect(m.text).toMatch(/You are then asked for your shipping documents\./);
   });
@@ -46,17 +46,17 @@ describe("a day in its tense", () => {
     expect(tenseSlips("New dates · arrives 9 Nov", now)).toHaveLength(1);
     expect(tenseSlips("arrived 28 Nov 2026", now)).toHaveLength(1);
     expect(tenseSlips("Arrives 28 Nov 2026 · arrived 10 Nov · shipped 8 Nov", now)).toEqual([]);
-    expect(tenseSlips("تصل في 9 نوفمبر 2026", now)).toHaveLength(1);
-    expect(tenseSlips("وصلت في 28 نوفمبر 2026", now)).toHaveLength(1);
-    expect(tenseSlips("تصل في 28 نوفمبر 2026 · وصلت في 9 نوفمبر", now)).toEqual([]);
+    expect(tenseSlips("Прибывает 9 ноября 2026", now)).toHaveLength(1);
+    expect(tenseSlips("Прибыл 28 ноября 2026", now)).toHaveLength(1);
+    expect(tenseSlips("Прибывает 28 ноября 2026 · прибыл 9 ноября", now)).toEqual([]);
   });
 });
 
 describe("no stranger named", () => {
   it("finds a company that has never had a part in the file, not one inside a longer name", () => {
     const orgs = {
-      a: { id: "a", kind: "carrier", name: { en: "Shatura Shipping Agency", ar: "وكالة شرهان" }, short: { en: "Shatura Shipping Agency", ar: "وكالة شرهان" } },
-      b: { id: "b", kind: "carrier", name: { en: "Qurain Shipping Agency k1", ar: "وكالة القرين" }, short: { en: "Qurain Shipping Agency k1", ar: "وكالة القرين" } },
+      a: { id: "a", kind: "carrier", name: { en: "Shatura Shipping Agency" }, short: { en: "Shatura Shipping Agency" } },
+      b: { id: "b", kind: "carrier", name: { en: "Qurain Shipping Agency k1" }, short: { en: "Qurain Shipping Agency k1" } },
     } as never;
     const s = { id: "SF-1", importer: "i", exporter: "e", agent: "b", checklist: [], docs: [] } as never;
     expect(strangersNamed({ orgs, docs: {} }, s, "Shatura Shipping Agency issues the delivery order", new Set())).toEqual(["Shatura Shipping Agency"]);
@@ -68,7 +68,7 @@ describe("no stranger named", () => {
 describe("a day in its tense, each verb with its own day", () => {
   it("reads 'left' and 'arrives' each with the day after it, never the next one's", () => {
     const now = Date.parse("2026-10-05T10:00:00Z");
-    expect(tenseSlips("غادرت 1 أكتوبر 2026 · تصل 31 أكتوبر 2026", now)).toEqual([]);
+    expect(tenseSlips("Отправлен 1 октября 2026 · прибывает 31 октября 2026", now)).toEqual([]);
     expect(tenseSlips("Left 1 Oct 2026 · arrives 31 Oct 2026", now)).toEqual([]);
     expect(tenseSlips("Left 9 Oct 2026 · arrives 31 Oct 2026", now)).toHaveLength(1);
   });
@@ -77,20 +77,20 @@ describe("a day in its tense, each verb with its own day", () => {
 describe("a company's name kept whole", () => {
   it("reads 'Baltic Shipping Agencies Co.' as one name, never as the end of a sentence", () => {
     const names = ["Baltic Shipping Agencies Co."];
-    expect(repeatedSentence("اعتذر وكيل الشحن لشركة الطيران Baltic Shipping Agencies Co. عن إذن التسليم · SF-26-0417. لا يمثّل الناقل. اطلبوه من وكيل الشحن لشركة الطيران الذي يمثّل الناقل.", names)).toBeUndefined();
+    expect(repeatedSentence("Baltic Shipping Agencies Co. отказалась от распоряжения на выдачу груза · SF-26-0417. Она не представляет перевозчика. Запросите его у агента, который представляет перевозчика.", names)).toBeUndefined();
     expect(repeatedSentence("Baltic Shipping Agencies Co. declined the delivery order. Baltic Shipping Agencies Co. declined the delivery order for you.", names)).toBeDefined();
   });
 });
 
-// A page read the same way in both languages (RUN-PLAN D429): an Arabic word keeps its marks (the shadda, the vowels)
-// whole, and a month is light in Arabic as in English; two rows of one list each say their own facts.
+// A page read the same way in both languages (RUN-PLAN D429): a month is light in Russian as in English; two rows of one
+// list each say their own facts.
 describe("a page says each thing once, measured alike in both languages", () => {
-  it("an Arabic word with its marks is one word, and a date says nothing twice", () => {
-    expect(saidTwiceOnPage([{ where: "lead", lines: ["قُدّمت في 12 أكتوبر 2026."] }, { where: "card", heading: "قُدّمت كلها", lines: [] }])).toBeUndefined();
-    expect(saidTwiceOnPage([{ where: "lead", lines: ["الموعد 29 أكتوبر 2026، خلال 28 يوماً."] }, { where: "row", lines: ["قبل الشحن · 29 أكتوبر 2026 (خلال 28 يوماً)"] }])).toBeUndefined();
+  it("a word is one word, and a date says nothing twice", () => {
+    expect(saidTwiceOnPage([{ where: "lead", lines: ["Представлен 12 октября 2026."] }, { where: "card", heading: "Все представлены", lines: [] }])).toBeUndefined();
+    expect(saidTwiceOnPage([{ where: "lead", lines: ["Срок 29 октября 2026, через 28 дней."] }, { where: "row", lines: ["До отгрузки · 29 октября 2026 (через 28 дней)"] }])).toBeUndefined();
     expect(saidTwiceOnPage([{ where: "lead", lines: ["Due 29 Oct 2026, in 28 days."] }, { where: "row", lines: ["Before shipping · 29 Oct 2026 (in 28 days)"] }])).toBeUndefined();
     // (the same status in both places is still found, marks and all)
-    expect(saidTwiceOnPage([{ where: "lead", heading: "حُوّلت الحصيلة إلى البائع نينغبو", lines: [] }, { where: "list", heading: "حُوّلت الحصيلة إلى البائع نينغبو", lines: [] }])).toBeDefined();
+    expect(saidTwiceOnPage([{ where: "lead", heading: "Выручка переведена продавцу Нинбо", lines: [] }, { where: "list", heading: "Выручка переведена продавцу Нинбо", lines: [] }])).toBeDefined();
   });
   it("rows of one list say their own facts the same way; a row and the step above it don't", () => {
     const row = (i: number, line: string) => ({ where: `asked: ${i}`, heading: "Commercial invoice", lines: [line], named: true, group: "asked" });
@@ -114,7 +114,7 @@ describe("a page says each thing once, measured alike in both languages", () => 
     expect(leftToSay(credit, "Each goes to the bank as it comes in. Last day: 12 Oct 2026.", ["Severny Kapital Bank"])).toBe(credit);
     expect(leftToSay("Bayan Foods Trading marked it unpaid.", lead, names)).toBe("Bayan Foods Trading marked it unpaid.");
   });
-  it("a company's name ending a sentence ends it: what the card under a lead says is left out in English as in Arabic (D467)", () => {
+  it("a company's name ending a sentence ends it: what the card under a lead says is left out (D467)", () => {
     const names = ["Gorizont Trading Co.", "Severny Kapital Bank"];
     const lead = "The invoice is made out to Kolos Foods Co., not the applicant Gorizont Trading Co. Correct the documents, and they go to Severny Kapital Bank as corrected.";
     const card = "Correct the document and they go to Severny Kapital Bank as corrected. Or present them as they are: Severny Kapital Bank decides whether to take them up.\nThe invoice is made out to Kolos Foods Co., not the applicant Gorizont Trading Co.";
@@ -123,15 +123,15 @@ describe("a page says each thing once, measured alike in both languages", () => 
     expect(leftToSay("Baltic Shipping Agencies Co. issues the delivery order once the bill is surrendered.", "It is collected at Saint Petersburg.", ["Baltic Shipping Agencies Co."])).toBe("Baltic Shipping Agencies Co. issues the delivery order once the bill is surrendered.");
   });
   it("a document's name is a word of its own, never the start of a longer one (run 355, D469)", () => {
-    // (the importer's step in Arabic: "رفض Severny Kapital Bank المستندات" over "يعيد المستندات", two things; the document named
-    // "مستند" read inside "المستندات" made the two one sentence)
-    const names = ["Severny Kapital Bank", "نينغبو إيفربرايت"], things = ["مستند", "الفاتورة التجارية"];
-    const lead = { where: "the step leading the page", heading: "رفض Severny Kapital Bank المستندات", lines: ["وأوجه عدم المطابقة في الفاتورة التجارية. يعيد المستندات. يمكن لـنينغبو إيفربرايت تقديم مستندات مصحّحة بحلول 22 أكتوبر 2026."] };
+    // (the importer's step: "Severny Kapital Bank отклонил документы" over "Возвращает документы", two things; a document
+    // named "документ" read inside "документы" would make the two one sentence)
+    const names = ["Severny Kapital Bank", "Нинбо Эвербрайт"], things = ["документ", "коммерческий инвойс"];
+    const lead = { where: "the step leading the page", heading: "Severny Kapital Bank отклонил документы", lines: ["Расхождения в коммерческом инвойсе. Возвращает документы. Нинбо Эвербрайт может представить исправленные документы до 22 октября 2026."] };
     expect(saidTwiceOnPage([lead], names, things)).toBeUndefined();
     // (in English too: "Document" is no word inside "Documents")
     expect(saidTwiceOnPage([{ where: "a", lines: ["Documents returned to the bank today."] }, { where: "b", lines: ["Document returned to the bank today."] }], [], ["Document"])).toBeDefined();
     expect(saidTwiceOnPage([{ where: "a", lines: ["Documents held by the bank today."] }, { where: "b", lines: ["Document sent by the bank today."] }], [], ["Document"])).toBeUndefined();
-    // (and still a word where it stands alone or ends at a stop, "مستند." and "Document's")
+    // (and still a word where it stands alone or ends at a stop, "Document." and "Document's")
     expect(leftToSay("The bank holds the Document.", "The bank holds the Document's copy.", [], ["Document"])).toBe("");
   });
   it("a party's own words, quoted, are one unit: gone whole where said below, kept whole where only part is (manual run E5, F32, F41)", () => {
@@ -143,9 +143,9 @@ describe("a page says each thing once, measured alike in both languages", () => 
     expect(leftToSay(lead, row, names)).toBe("Send the amended credit with its amendment number, or decline the request with your reason.");
     // (only its first sentence below: the quotation stays whole)
     expect(leftToSay(lead, "Extend the latest shipment date to 10 November.", names)).toBe(lead);
-    // (in Arabic, the quotation marks the pages use)
-    const ar = "«مدّدوا آخر موعد للشحن إلى 10 نوفمبر. تبحر السفينة جاوة ميريديان في 7 نوفمبر». أرسلوا الاعتماد المعدّل برقم التعديل، أو اعتذروا عن الطلب مع ذكر السبب.";
-    expect(leftToSay(ar, "مدّدوا آخر موعد للشحن إلى 10 نوفمبر. تبحر السفينة جاوة ميريديان في 7 نوفمبر.", names)).toBe("أرسلوا الاعتماد المعدّل برقم التعديل، أو اعتذروا عن الطلب مع ذكر السبب.");
+    // (in Russian, the quotation marks the pages use)
+    const ru = "«Продлите последний срок отгрузки до 10 ноября. Судно JAVA MERIDIAN выходит 7 ноября». Направьте измененный аккредитив с номером изменения или отклоните запрос с указанием причины.";
+    expect(leftToSay(ru, "Продлите последний срок отгрузки до 10 ноября. Судно JAVA MERIDIAN выходит 7 ноября.", names)).toBe("Направьте измененный аккредитив с номером изменения или отклоните запрос с указанием причины.");
     // (the seller's link page on the credit's cancellation: the importer's reason quoted in the lead and in the card)
     const why = "Baltic Trade Bank asks on behalf of Bayan Foods Trading: \"Our customer cancelled the order this paper was for.\" If you agree, the credit ends.";
     const card = "Bayan Foods Trading asked on 17 Nov 2026: \"Our customer cancelled the order this paper was for.\" Baltic Trade Bank sent it to you on 17 Nov 2026.";
@@ -181,7 +181,7 @@ describe("a change said only where the value changed (docs/build/FACTS-PLAN.md s
     expect(changedToItself("Payment: Letter of credit → Open account.")).toBeUndefined();
     expect(changedToItself("Code: 690721 → 690722")).toBeUndefined();
     expect(changedToItself("Changed from Open account → Open account")).toBe("Open account → Open account");
-    expect(changedToItself("البضاعة: بلاط → بلاط")).toBe("بلاط → بلاط");
+    expect(changedToItself("Товары: плитка → плитка")).toBe("плитка → плитка");
     expect(changedToItself("No arrow here.")).toBeUndefined();
   });
 });

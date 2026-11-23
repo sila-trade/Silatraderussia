@@ -26,7 +26,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={HOME.language} dir={HOME.language === "ar" ? "rtl" : "ltr"} className="h-full antialiased" suppressHydrationWarning>
+    <html lang={HOME.language} dir={"ltr"} className="h-full antialiased" suppressHydrationWarning>
       <body className="min-h-full">
         <I18nProvider>{children}<LiveErrors /></I18nProvider>
       </body>

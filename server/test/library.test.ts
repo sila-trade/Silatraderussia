@@ -42,6 +42,6 @@ describe("the library's pages as data (library-page.ts)", () => {
     const chem = lineCard(lineReference("2903140000")!);
     expect(chem.requirements.count).toBe(chem.requirements.rows.length);
     expect(chem.requirements.empty).toBeUndefined();
-    expect(chem.requirements.rows.some((x) => / · otherwise: /.test(x.line.en) && / · وإلا: /.test(x.line.ar))).toBe(true);
+    expect(chem.requirements.rows.some((x) => / · otherwise: /.test(x.line.en))).toBe(true);
   });
 });

@@ -12,31 +12,31 @@ import { isCancelled } from "./stage";
 // files themselves. The head's page counts the post's current files; each month Sila keeps the month's brief, counted
 // from the files shared during it (`server/src/ops/briefs.ts`).
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** The problems the checks catch, as the brief names them. */
 export const PROBLEMS = {
-  weights: b("Weights or packages disagree", "عدم تطابق الأوزان أو الطرود", "Вес или места не совпадают"),
-  hs: b("HS code not in the EAEU tariff, or goods prohibited", "رمز غير موجود في تعرفة الاتحاد أو بضاعة ممنوعة", "Кода ТН ВЭД нет в ТН ВЭД ЕАЭС, или товары запрещены"),
-  math: b("Invoice doesn't add up", "خطأ في حساب الفاتورة", "Суммы в инвойсе не сходятся"),
-  consignee: b("Consignee isn't the licence holder", "المرسل إليه ليس صاحب الرخصة", "Грузополучатель не является владельцем лицензии"),
-  duplicate: b("Documents reused from another file", "مستندات مكررة من ملف آخر", "Документы использованы повторно из другого досье"),
-  declared: b("Documents differ from what the file declares", "مستندات تخالف ما يصرّح به الملف", "Документы отличаются от заявленного в досье"),
-  origin: b("Origin disagrees, or a duty-free origin isn't backed", "منشأ غير متطابق أو منشأ معفى غير مُثبت", "Происхождение не совпадает, или беспошлинное происхождение не подтверждено"),
-  export: b("Invoice under the export declaration", "فاتورة دون بيان التصدير", "Инвойс ниже экспортной декларации"),
-  issuer: b("Sender not yet verified", "مرسل غير موثّق بعد", "Отправитель еще не проверен"),
+  weights: b("Weights or packages disagree", "Вес или места не совпадают"),
+  hs: b("HS code not in the EAEU tariff, or goods prohibited", "Кода ТН ВЭД нет в ТН ВЭД ЕАЭС, или товары запрещены"),
+  math: b("Invoice doesn't add up", "Суммы в инвойсе не сходятся"),
+  consignee: b("Consignee isn't the licence holder", "Грузополучатель не является владельцем лицензии"),
+  duplicate: b("Documents reused from another file", "Документы использованы повторно из другого досье"),
+  declared: b("Documents differ from what the file declares", "Документы отличаются от заявленного в досье"),
+  origin: b("Origin disagrees, or a duty-free origin isn't backed", "Происхождение не совпадает, или беспошлинное происхождение не подтверждено"),
+  export: b("Invoice under the export declaration", "Инвойс ниже экспортной декларации"),
+  issuer: b("Sender not yet verified", "Отправитель еще не проверен"),
 } satisfies Record<string, Bi>;
 export type Problem = keyof typeof PROBLEMS;
 
 /** The signals on shared files, as the brief names them. */
 export const SIGNALS = {
-  valuation: b("Value well under the exports of the same goods to Russia", "قيمة دون صادرات السلع نفسها إلى روسيا", "Стоимость значительно ниже экспорта тех же товаров в Россию"),
-  overvalue: b("Value far above the exports of the same goods to Russia", "قيمة تفوق كثيراً صادرات السلع نفسها إلى روسيا", "Стоимость значительно выше экспорта тех же товаров в Россию"),
-  antidumping: b("Goods under an EAEU anti-dumping duty", "بضاعة يشملها رسم خليجي لمكافحة الإغراق", "Товары под антидемпинговой пошлиной ССАГПЗ"),
-  supplier: b("Supplier on a sanctions list or changed in its registry", "مورد في قائمة عقوبات أو تغيّر في سجله التجاري", "Поставщик в санкционном списке или изменен в реестре"),
-  approval: b("Approval missing near arrival", "موافقة ناقصة قرب الوصول", "Нет разрешения незадолго до прибытия"),
-  notice: b("Sent later than the post asks", "أُرسل متأخراً عمّا يطلبه المركز", "Отправлено позже, чем требует пост"),
-  check: b("A check failed", "فحص لم ينجح", "Проверка не пройдена"),
+  valuation: b("Value well under the exports of the same goods to Russia", "Стоимость значительно ниже экспорта тех же товаров в Россию"),
+  overvalue: b("Value far above the exports of the same goods to Russia", "Стоимость значительно выше экспорта тех же товаров в Россию"),
+  antidumping: b("Goods under an EAEU anti-dumping duty", "Товары под антидемпинговой пошлиной ССАГПЗ"),
+  supplier: b("Supplier on a sanctions list or changed in its registry", "Поставщик в санкционном списке или изменен в реестре"),
+  approval: b("Approval missing near arrival", "Нет разрешения незадолго до прибытия"),
+  notice: b("Sent later than the post asks", "Отправлено позже, чем требует пост"),
+  check: b("A check failed", "Проверка не пройдена"),
 } satisfies Record<string, Bi>;
 export type SignalKind = keyof typeof SIGNALS;
 

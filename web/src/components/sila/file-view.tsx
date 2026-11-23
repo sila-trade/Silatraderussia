@@ -83,7 +83,7 @@ export function FileHeader({ s, me, back, actions }: { s: Shipment; me?: Me; bac
   return (
     <div className="rise mb-5">
       {/* on a phone the tab bar carries the way back: one arrow, not two */}
-      {back && <><HasOwnBack /><Link href={back.href} className="-mt-2 mb-1 hidden items-center gap-1.5 py-2 text-[13px] font-medium text-muted hover:text-fg lg:inline-flex"><ArrowLeft className="size-4 rtl:-scale-x-100" />{back.label}</Link></>}
+      {back && <><HasOwnBack /><Link href={back.href} className="-mt-2 mb-1 hidden items-center gap-1.5 py-2 text-[13px] font-medium text-muted hover:text-fg lg:inline-flex"><ArrowLeft className="size-4" />{back.label}</Link></>}
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <div className="mb-1 text-[13px] text-muted">{say(FILE_UI.shipmentFile)} <span className="ltr font-mono text-[12.5px]">{s.id}</span></div>
@@ -147,7 +147,7 @@ export function CustomsCard({ s, me, card }: { s: Shipment; me: Me; card?: unkno
       <CardHeader title={say(FILE_UI.customs)} sub={<>{w.status && <>{say(w.status)} · </>}{say(w.post)}</>} action={atCustoms(s) ? <ShieldCheck className="size-5 text-sea-500" /> : <ShieldOff className="size-5 text-faint" />} />
       <div className="space-y-2.5 px-5 py-4 text-[12.5px] empty:hidden">
         {customsReview(s) ? (
-          <div className="flex items-start gap-2 rounded-xl bg-ok-soft px-3 py-2 text-ok"><Check className="mt-0.5 size-4 shrink-0" /><span>{say(FILE_UI.reviewedBeforeArrivalBy)} {L(me.st.people[customsReview(s)!.by]?.name ?? { en: "", ar: "" })} · {fmtDate(customsReview(s)!.at, lang)}</span></div>
+          <div className="flex items-start gap-2 rounded-xl bg-ok-soft px-3 py-2 text-ok"><Check className="mt-0.5 size-4 shrink-0" /><span>{say(FILE_UI.reviewedBeforeArrivalBy)} {L(me.st.people[customsReview(s)!.by]?.name ?? { en: "" })} · {fmtDate(customsReview(s)!.at, lang)}</span></div>
         ) : canShare ? null : atCustoms(s) ? (
           <p className="text-muted">{hasArrived(s) ? (agenciesOn() ? say(FILE_UI.customsAndTheAgenciesThat)
             : say(FILE_UI.customsSeesThisFileWith))
@@ -262,7 +262,7 @@ export function PartiesCard({ s, me, card: model }: { s: Shipment; me: Me; card?
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-faint">
                     {/* only what Sila itself sent: an e-mail from the importer's own mailbox, Sila can't see */}
                     <span>{say(row.link.emailed)}</span>
-                    <Link href={`/request/?t=${r!.token}`} className="inline-flex items-center gap-1 font-medium text-accent-text">{say(row.link.seesWhat)}<ArrowUpRight className="size-3.5 rtl:-scale-x-100" /></Link>
+                    <Link href={`/request/?t=${r!.token}`} className="inline-flex items-center gap-1 font-medium text-accent-text">{say(row.link.seesWhat)}<ArrowUpRight className="size-3.5" /></Link>
                   </div>
                   {/* the same link, sent however the party already talks */}
                   {(() => {
@@ -557,7 +557,7 @@ function BrokerModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => v
         </div>
       ) : (
       <div className="space-y-2">
-        <p className="mb-3 text-[12.5px] text-muted">{L(s.goods)} {say(FILE_UI.from)} {L(st.orgs[s.exporter]?.short ?? { en: "", ar: "" })}</p>
+        <p className="mb-3 text-[12.5px] text-muted">{L(s.goods)} {say(FILE_UI.from)} {L(st.orgs[s.exporter]?.short ?? { en: "" })}</p>
         {choices.map((c) => card({ how: c.how, id: c.id }, say(c.note)))}
         {!changing && (
         <div className={choice(on({ how: "invite" }))}>
@@ -759,7 +759,7 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
         </div>
         {hasAgent(s.mode) && (agentFixed
           ? <p className="text-[13px] text-muted">{say(aw.agentStays)}</p>
-          : <AgentPicker id="cd-agent" mode={s.mode} s={s} value={agent} onChange={setAgent} st={st} title={((f) => tx(f.en, f.ar, f.ru))(agentFieldFor(s.mode, houseBillExpected(st, s)))} />)}
+          : <AgentPicker id="cd-agent" mode={s.mode} s={s} value={agent} onChange={setAgent} st={st} title={((f) => tx(f.en, f.ru))(agentFieldFor(s.mode, houseBillExpected(st, s)))} />)}
         <p className="text-[13px] leading-relaxed text-muted">{say(FILE_UI.aNewSupplierOrForwarder)}</p>
         </>}
       </div>
@@ -982,7 +982,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
       <Modal open={!!asking} onClose={() => setReturnKey(null)} title={<>{asking ? say(asking.title) : ""} · {returning ? L(docOn(s, returning.type)) : ""}</>}
         footer={<>
           <button onClick={() => setReturnKey(null)} className={btn.ghost}>{say(UI.cancel)}</button>
-          <button disabled={!reason.trim()} onClick={() => { const v = reason.trim(); (asking?.kind === "importer" ? askImporter : returnItem)(me.actor, s.id, returnKey!, { en: v, ar: v }); setReturnKey(null); setReason(""); }} className={btn.danger}>{asking ? say(asking.button) : ""}</button>
+          <button disabled={!reason.trim()} onClick={() => { const v = reason.trim(); (asking?.kind === "importer" ? askImporter : returnItem)(me.actor, s.id, returnKey!, { en: v }); setReturnKey(null); setReason(""); }} className={btn.danger}>{asking ? say(asking.button) : ""}</button>
         </>}>
         <p className="mb-3 text-[12.5px] text-muted">{asking ? say(asking.hint) : ""}</p>
         <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className={field} aria-label={asking ? say(asking.field) : ""} placeholder={asking ? say(asking.field) : ""} />

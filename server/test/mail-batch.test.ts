@@ -27,8 +27,8 @@ const queue = (ms: M[]) => tx(pool, async (q) => {
   for (const m of ms) {
     const id = `ML-BATCH-${k++}`;
     await q.query("insert into mails (id, data, version, to_org, at) values ($1, $2, 1, $3, now())",
-      [id, { id, at: new Date().toISOString(), to: m.to ?? "gorizont", email: m.email ?? "sokolova@batch.example.org", shipment: m.shipment, subject: { en: m.subject, ar: m.subject },
-        body: { en: m.body ?? "", ar: m.body ?? "" }, kind: m.kind ?? "received", href: m.shipment ? `/trade/shipment/?id=${m.shipment}` : "/trade/", ...(m.notice ? { notice: m.notice } : {}), ...(m.token ? { token: m.token } : {}) }, m.to ?? "gorizont"]);
+      [id, { id, at: new Date().toISOString(), to: m.to ?? "gorizont", email: m.email ?? "sokolova@batch.example.org", shipment: m.shipment, subject: { en: m.subject },
+        body: { en: m.body ?? "" }, kind: m.kind ?? "received", href: m.shipment ? `/trade/shipment/?id=${m.shipment}` : "/trade/", ...(m.notice ? { notice: m.notice } : {}), ...(m.token ? { token: m.token } : {}) }, m.to ?? "gorizont"]);
     ids.push(id);
   }
   await queueWorkflowMails(q, ids, "link:REQ-batch");
@@ -130,7 +130,7 @@ describe("a file's e-mails to one address, as one", () => {
     const seen = `N-BATCH-${k}`, unseen = `N-BATCH-${k + 1}`;
     for (const [id, read] of [[seen, true], [unseen, false]] as const)
       await pool.query("insert into notices (id, data, version, org, ws, at, read) values ($1, $2, 1, 'gorizont', 'trade', now(), $3)",
-        [id, { id, ws: "trade", org: "gorizont", at: new Date().toISOString(), title: { en: "x", ar: "x" }, body: { en: "", ar: "" }, href: "/trade/", read }, read]);
+        [id, { id, ws: "trade", org: "gorizont", at: new Date().toISOString(), title: { en: "x" }, body: { en: "" }, href: "/trade/", read }, read]);
     const ids = await queue([
       { shipment: "SF-26-0905", subject: "Packing list submitted · SF-26-0905", body: "by Tawfiq & co", notice: seen },
       { shipment: "SF-26-0905", subject: "Health certificate submitted · SF-26-0905", body: "by Tawfiq & co", notice: unseen },

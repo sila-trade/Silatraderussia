@@ -60,7 +60,7 @@ describe("the broker's desk", () => {
       if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
       if (k === "approved" || k === "filed" || k === "released") Object.assign(s.declaration, { state: k === "approved" ? "approved" : "filed", approvedAt: AT, ...(k !== "approved" ? { filedAt: AT, ref: "SVO-26-123" } : {}) });
       if (k === "released") s.declaration.release = { ref: "R-1", on: AT.slice(0, 10), by: "p-sokolova", org: "gorizont", at: AT };
-      if (k === "cancelled") s.cancelled = { at: AT, by: "p-sokolova", reason: { en: "Opened by mistake", ar: "فُتح خطأً" } };
+      if (k === "cancelled") s.cancelled = { at: AT, by: "p-sokolova", reason: { en: "Opened by mistake" } };
       return [k, id] as const;
     });
     const want = (k: string) => k !== "released" && k !== "cancelled";
@@ -81,9 +81,9 @@ describe("the broker's desk", () => {
     const s = file(id);
     const inv = s.checklist.find((i) => i.type === "INV")!;
     const wrong = { ...s, checklist: s.checklist.map((i) => i.key === inv.key ? { ...i, state: "needs_correction" as const } : i), checks: [] };
-    expect(brokerNextStep(wrong, st, "tpartner")).toEqual({ text: { en: `Invoice to fix · ${st.orgs[inv.owner].short.en}`, ar: `الفاتورة للتصحيح · ${st.orgs[inv.owner].short.ar}` }, tone: "bad" });
-    const banned = { ...s, checks: [{ key: "measures", state: "fail", label: { en: "", ar: "" }, detail: { en: "", ar: "" } }] } as unknown as typeof s;
-    expect(brokerNextStep(banned, st, "tpartner")).toEqual({ text: { en: "Held: a body's ban covers the goods", ar: "موقوفة: يشمل حظرُ جهةٍ البضاعة" }, tone: "bad" });
+    expect(brokerNextStep(wrong, st, "tpartner")).toEqual({ text: { en: `Invoice to fix · ${st.orgs[inv.owner].short.en}` }, tone: "bad" });
+    const banned = { ...s, checks: [{ key: "measures", state: "fail", label: { en: "" }, detail: { en: "" } }] } as unknown as typeof s;
+    expect(brokerNextStep(banned, st, "tpartner")).toEqual({ text: { en: "Held: a body's ban covers the goods" }, tone: "bad" });
   });
 });
 
@@ -94,7 +94,7 @@ describe("the Incoterms 2020 rules on the new-shipment form", () => {
     expect(air.FOB.en).toBe("The supplier loads the goods on the transport you book. A sea rule: FCA fits air transport");
     expect(air.CIF.en).toBe("The supplier pays the air freight and the insurance to Russia. A sea rule: CIP fits air transport");
     const sea = Object.fromEntries(incotermChoices("sea").map((x) => [x.k, x.hint]));
-    expect(sea.CFR).toEqual({ en: "The supplier pays the sea freight to Russia, and you insure the goods", ar: "يدفع المورد الشحن البحري حتى روسيا، وتؤمّنون أنتم البضاعة", ru: "Поставщик оплачивает морскую перевозку до страны ввоза, а вы страхуете товары" });
+    expect(sea.CFR).toEqual({ en: "The supplier pays the sea freight to Russia, and you insure the goods", ru: "Поставщик оплачивает морскую перевозку до страны ввоза, а вы страхуете товары" });
     expect(sea.DDP.en).toBe("The supplier delivers to Russia, cleared and with the duty paid");
   });
 
@@ -109,10 +109,10 @@ describe("the Incoterms 2020 rules on the new-shipment form", () => {
 
 describe("a seat under its company's name", () => {
   it("names an importer and whether it is verified, a brokerage by its licence, an officer by their post", () => {
-    expect(seatWords(seat("gorizont", "trade"))).toEqual({ en: "Importer · verified", ar: "مستورد · موثّق" });
+    expect(seatWords(seat("gorizont", "trade"))).toEqual({ en: "Importer · verified" });
     st.orgs.gorizont.verified = "pending" as never;
     expect(seatWords(seat("gorizont", "trade")).en).toBe("Importer");
-    expect(seatWords(seat("tpartner", "broker"))).toEqual({ en: "Broker licence 0384/00", ar: "رخصة تخليص 0384/00" });
+    expect(seatWords(seat("tpartner", "broker"))).toEqual({ en: "Broker licence 0384/00" });
     const officer = Object.values(st.people).find((p) => p.org === "fts")!;
     expect(seatWords(seat("fts", "customs", { ...officer, post: "spb" })).en).toBe("Big Port of Saint Petersburg customs");
     expect(seatWords(seat("fts", "customs", { ...officer, post: undefined })).en).toBe("Pre-arrival desk · all posts");
@@ -140,7 +140,7 @@ describe("who a document goes to as it is signed into the file", () => {
     if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     const mine = sharedWithWords(st, imp, file(id), "INV");
     expect(mine).toHaveLength(1);
-    expect(mine[0].label).toEqual({ en: "Then seen by", ar: "ثم يطّلع عليه" });
+    expect(mine[0].label).toEqual({ en: "Then seen by" });
     expect(mine[0].value.en).toContain(st.orgs.tpartner.short.en);
     expect(sharedWithWords(st, { org: "tpartner", person: "p-orlov" }, file(id), "INV")).toEqual([]);
     // a document nobody has yet is seen by nobody else
@@ -152,18 +152,18 @@ describe("how a paper bill's originals travel, as the file has it", () => {
   it("through the banks under a credit or a collection, else by courier or surrendered at origin as agreed", () => {
     expect(originalsRoute({ payment: "lc" }).en).toBe("Sent through the banks, under the file's payment terms");
     expect(originalsRoute({ payment: "cad", originals: { how: "telex" } as never }).en).toBe("Sent through the banks, under the file's payment terms");
-    expect(originalsRoute({ payment: "open" })).toEqual({ en: "Sent by courier, as agreed on the file", ar: "تُرسل بالبريد السريع، كما اتُّفق في الملف" });
+    expect(originalsRoute({ payment: "open" })).toEqual({ en: "Sent by courier, as agreed on the file" });
     expect(originalsRoute({ payment: "advance", originals: { how: "telex" } as never }).en).toBe("Surrendered at origin (telex release), as agreed on the file");
   });
 });
 
 describe("small names the screens composed", () => {
   it("numbers a further supplier's document, titles a rule's help, and tags what customs or an agency asked for", () => {
-    expect(nthOf({ en: "Commercial invoice", ar: "الفاتورة التجارية" }, 2)).toEqual({ en: "Commercial invoice 2", ar: "الفاتورة التجارية 2" });
-    expect(incotermTitle("FOB")).toEqual({ en: "FOB (Incoterms 2020)", ar: "FOB (إنكوترمز 2020)" });
+    expect(nthOf({ en: "Commercial invoice" }, 2)).toEqual({ en: "Commercial invoice 2" });
+    expect(incotermTitle("FOB")).toEqual({ en: "FOB (Incoterms 2020)" });
     const agency = Object.values(st.orgs).find((o) => o.kind === "agency")!;
     const s = { customs: { questions: [{ id: "q1", org: agency.id }, { id: "q2" }] } } as never;
-    expect(questionTag(s, st, { question: "q1" })).toEqual({ en: `Requested by ${agency.short.en}`, ar: `بطلب من ${agency.short.ar}` });
-    expect(questionTag(s, st, { question: "q2" })).toEqual({ en: "Requested by customs", ar: "بطلب من الجمارك" });
+    expect(questionTag(s, st, { question: "q1" })).toEqual({ en: `Requested by ${agency.short.en}` });
+    expect(questionTag(s, st, { question: "q2" })).toEqual({ en: "Requested by customs" });
   });
 });

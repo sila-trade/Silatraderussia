@@ -80,9 +80,8 @@ describe("run G", () => {
   });
 
   it("a document is named with its number, or by its name alone where it carries none: never \"Inspection report : …\"", () => {
-    const name = { en: "Inspection report", ar: "تقرير الفحص" };
+    const name = { en: "Inspection report" };
     expect(docRef(name, "").en).toBe("Inspection report");
-    expect(docRef(name, undefined).ar).toBe("تقرير الفحص");
     expect(docRef(name, " KTIR-1102 ").en).toBe("Inspection report KTIR-1102");
   });
 
@@ -92,7 +91,6 @@ describe("run G", () => {
     // (customs by its one name, "Baltic customs post (electronic declaration centre)": D690)
     expect(w.en).toBe(`${customsAt(s.post).en} and your broker ${st.orgs[s.broker!].short.en}`);
     expect(w.en).not.toMatch(/your broker,/);
-    expect(w.ar).toMatch(/ ومخلّصكم /);
   });
 
   it("two goods names read as one list, joined once", () => {

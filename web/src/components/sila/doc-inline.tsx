@@ -31,7 +31,7 @@ export function DocInline({ id, st, onClose }: { id: string; st: State; onClose?
   return (
     <div className="mt-2.5 overflow-hidden rounded-xl border border-line bg-[linear-gradient(180deg,#f3f7fc,#e8eff8)]">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-white/80 px-3.5 py-2 text-[12px]">
-        <span className="min-w-0 flex-1 text-muted"><span className="font-medium text-fg">{L(docOn(s, doc.type))}</span> · {L(st.orgs[doc.submittedBy]?.short ?? { en: "", ar: "" })} · {fmtDate(doc.at, lang)}{doc.version > 1 ? ` · ${L(versionWords(doc.version))}` : ""}</span>
+        <span className="min-w-0 flex-1 text-muted"><span className="font-medium text-fg">{L(docOn(s, doc.type))}</span> · {L(st.orgs[doc.submittedBy]?.short ?? { en: "" })} · {fmtDate(doc.at, lang)}{doc.version > 1 ? ` · ${L(versionWords(doc.version))}` : ""}</span>
         <button onClick={() => (original ? void download(`/api/blobs/${doc.file!.sha256}`, doc.file!.name || `${doc.number}.pdf`).catch(() => {}) : setPrinting((n) => n + 1))} className="inline-flex items-center gap-1 font-medium text-fg hover:text-accent-text"><FileDown className="size-3.5" />{say(T_DOC_INLINE_UI.download)}</button>
         <Link href={`/verify/?fp=${doc.fingerprint}`} className="inline-flex items-center gap-1 font-medium text-fg hover:text-accent-text"><ShieldCheck className="size-3.5" />{say(T_DOC_INLINE_UI.verify)}</Link>
         {onClose && <button onClick={onClose} className="rounded p-0.5 text-faint hover:text-fg" aria-label={say(T_DOC_INLINE_UI.close)}><X className="size-4" /></button>}

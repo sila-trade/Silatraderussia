@@ -42,7 +42,7 @@ describe("a paper bill corrected once its originals were out", () => {
     const id = open();
     issue(id, "BL-1");
     file(id).originalsSent = { by: sender(id).person, at: AT, courier: "DHL", ref: "D-1" };
-    COMMANDS.returnItem(st, imp, id, bill(id).key, { en: "The notify party is not ours", ar: "طرف الإشعار ليس لنا" });
+    COMMANDS.returnItem(st, imp, id, bill(id).key, { en: "The notify party is not ours" });
     expect(file(id).originalsBack).toMatchObject({ from: "gorizont", to: bill(id).owner });
     // the importer is told to send the set back, not to record it received for the delivery order (B5 by hand on Test,
     // 8 November: the set still on its way when the bill went back)
@@ -63,7 +63,7 @@ describe("a paper bill corrected once its originals were out", () => {
   it("before its originals left, the sender corrects it with nothing to send back", () => {
     const id = open();
     issue(id, "BL-1");
-    COMMANDS.returnItem(st, imp, id, bill(id).key, { en: "The notify party is not ours", ar: "طرف الإشعار ليس لنا" });
+    COMMANDS.returnItem(st, imp, id, bill(id).key, { en: "The notify party is not ours" });
     expect(file(id).originalsBack).toBeUndefined();
     issue(id, "BL-2");
     expect(st.docs[bill(id).doc!]).toMatchObject({ number: "BL-2", version: 2 });
@@ -73,7 +73,7 @@ describe("a paper bill corrected once its originals were out", () => {
     const id = open();
     issue(id, "BL-1");
     Object.assign(file(id), { payment: "lc", bank: "severny", originals: { how: "bank", issued: 3 }, originalsSent: { by: sender(id).person, at: AT } });
-    expect(() => COMMANDS.returnItem(st, imp, id, bill(id).key, { en: "The notify party is not ours", ar: "طرف الإشعار ليس لنا" }))
+    expect(() => COMMANDS.returnItem(st, imp, id, bill(id).key, { en: "The notify party is not ours" }))
       .toThrow(expect.objectContaining({ code: "originals_at_bank" }));
     expect(bill(id).returnedBy).toBeUndefined();
     expect(file(id).originalsBack).toBeUndefined();

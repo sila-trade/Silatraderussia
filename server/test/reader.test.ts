@@ -71,7 +71,7 @@ describe("what a reader reads", () => {
   });
   it("is compared field by field with what the sender stated, and marks what to check", () => {
     const r: Reading = { number: v("NB-PL-1"), packages: v(120, 0.7), grossKg: v(2460.5), lines: [{ desc: v("LED panels"), packages: v(120), grossKg: v(2400) }] };
-    const o = compare("PL", r, { number: "nb pl 1", packages: 118, grossKg: 2460.5, lines: [{ desc: { en: "LED panels", ar: "" }, hs: "940540", qty: 5, unit: "pcs", unitPrice: 3, value: 15, netKg: 0, grossKg: 2460.5, packages: 118, origin: "CN" }] });
+    const o = compare("PL", r, { number: "nb pl 1", packages: 118, grossKg: 2460.5, lines: [{ desc: { en: "LED panels" }, hs: "940540", qty: 5, unit: "pcs", unitPrice: 3, value: 15, netKg: 0, grossKg: 2460.5, packages: 118, origin: "CN" }] });
     expect(o.fields).toMatchObject({ number: "agreed", "lines.0.desc": "agreed", "lines.0.packages": "corrected", "lines.0.grossKg": "corrected", "lines.0.hs": "missed" });
     // the invoice's quantity and value on the line aren't a packing list reader's to read; nor the list's totals, which
     // are its lines' added up on signing (doc-fields.ts: its table reads none)

@@ -5,13 +5,13 @@ import { TEMPLATES, type Template } from "../src/mail/templates";
 // langOfCountry): its subject, the one link where it has one, no other language beside it, and nothing left unfilled
 // (the gap audit of 7 November: six of them no test had rendered).
 
-const org = { en: "Gorizont Trade LLC", ar: "Gorizont Trade LLC" };
-const by = { en: "Elena Sokolova", ar: "Elena Sokolova" };
+const org = { en: "Gorizont Trade LLC" };
+const by = { en: "Elena Sokolova" };
 const URL = "https://sila-trading.com/x/?t=abc123";
 const SAMPLE: Record<Template, Record<string, unknown>> = {
   verify: { url: URL, name: "Reem" }, reset: { url: URL }, invite: { url: URL, org, by }, claim: { url: URL, org },
   joinConfirm: { url: URL, org }, joinInvite: { url: URL, org, by }, joinRefused: { org },
-  signCode: { code: "481 205", what: { en: "the invoice NB-INV-1", ar: "الفاتورة NB-INV-1" }, org },
+  signCode: { code: "481 205", what: { en: "the invoice NB-INV-1" }, org },
   emailChange: { url: URL, name: "Reem" }, emailChanged: { to: "new@gorizont.example", url: URL },
   registerExisting: { signIn: URL }, passwordChanged: {}, mfaChanged: { on: true },
 };
@@ -63,7 +63,7 @@ describe("a workflow e-mail's greeting", () => {
   it("greets a company Sila knows only by its e-mail without a blank name", async () => {
     // (the broker invited by e-mail on a first-time run read "مرحباً ،", 7 November; outbox.ts names it { en: "there" })
     const { workflowMail } = await import("../src/mail/templates");
-    const mail = (lang: "ru" | "en") => workflowMail({ kind: "invite_broker", subject: { en: "Mytishchi Home Supplies has appointed you", ar: "فوّضتكم Mytishchi Home Supplies" }, url: "https://sila-trading.com/register/?t=x", to: { en: "there", ar: "", ru: "" }, link: false }, lang);
+    const mail = (lang: "ru" | "en") => workflowMail({ kind: "invite_broker", subject: { en: "Mytishchi Home Supplies has appointed you" }, url: "https://sila-trading.com/register/?t=x", to: { en: "there", ru: "" }, link: false }, lang);
     expect(mail("ru").text).toContain("Здравствуйте!");
     expect(mail("ru").text).not.toMatch(/Здравствуйте,\s*[!,]|there/);
     expect(mail("en").text).toContain("Hello there,");
@@ -73,7 +73,7 @@ describe("a workflow e-mail's greeting", () => {
 describe("the signing code e-mail", () => {
   it("speaks to whoever signs on a link, not only a bank", () => {
     // (a supplier read "If no one at your bank is signing", 7 November)
-    const m = TEMPLATES.signCode({ code: "123456", org: { en: "Ningbo Brightway Housewares Co., Ltd.", ar: "Ningbo Brightway Housewares Co., Ltd." } }, "en");
+    const m = TEMPLATES.signCode({ code: "123456", org: { en: "Ningbo Brightway Housewares Co., Ltd." } }, "en");
     expect(JSON.stringify(m)).not.toMatch(/your bank|بنككم/);
     expect(JSON.stringify(m)).toMatch(/at your company/);
   });
@@ -83,15 +83,15 @@ describe("an e-mail with a link", () => {
   it("says what Sila is and that no account is needed, to a party that may never have heard of it", async () => {
     // (a supplier abroad's first e-mail was a link from an unknown platform, 7 November)
     const { workflowMail } = await import("../src/mail/templates");
-    const m = workflowMail({ kind: "order", subject: { en: "Mytishchi Home Supplies sends you an order", ar: "ترسل إليكم سالمية طلباً" }, url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd.", ar: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "en");
+    const m = workflowMail({ kind: "order", subject: { en: "Mytishchi Home Supplies sends you an order" }, url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "en");
     expect(m.text).toMatch(/Sila is the platform this shipment's documents are handled on, and you need no account/);
-    const ru = workflowMail({ kind: "order", subject: { en: "Mytishchi Home Supplies sends you an order", ar: "ترسل إليكم سالمية طلباً" }, url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd.", ar: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "ru");
+    const ru = workflowMail({ kind: "order", subject: { en: "Mytishchi Home Supplies sends you an order" }, url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "ru");
     expect(ru.text).toMatch(/Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна/);
   });
   it("to a party that has an account, or that an eBL passes through, never says no account is needed (run F, 10 November)", async () => {
     const { workflowMail } = await import("../src/mail/templates");
     const { worksWithoutAccount } = await import("@core/policy");
-    const m = workflowMail({ kind: "order", subject: { en: "Your company is verified on Sila", ar: "وُثّقت شركتكم في صلة" }, url: "https://sila-trading.com/request/?t=x", to: { en: "Ningbo Kaida Kitchenware Co., Ltd.", ar: "Ningbo Kaida Kitchenware Co., Ltd." }, link: true, account: true }, "en");
+    const m = workflowMail({ kind: "order", subject: { en: "Your company is verified on Sila" }, url: "https://sila-trading.com/request/?t=x", to: { en: "Ningbo Kaida Kitchenware Co., Ltd." }, link: true, account: true }, "en");
     expect(m.text).toMatch(/Sila is the platform this shipment's documents are handled on\. This link is for Ningbo Kaida/);
     expect(m.text).not.toMatch(/no account|لا تحتاجون إلى حساب/);
     // who needs one: a company with an account; a party the file's eBL passes through; not a supplier on a paper bill
@@ -107,13 +107,12 @@ describe("what the reader is asked, said once", () => {
     // (the supplier's "paid against your proforma invoice" said "Confirm in Sila once the money reaches your account"
     // in its line and again as its ask, 7 November)
     const { workflowMail } = await import("../src/mail/templates");
-    const at = (body?: { en: string; ar: string }) => workflowMail({ kind: "paid", subject: { en: "Mytishchi Home Supplies paid against your proforma invoice", ar: "دفع المستورد بموجب فاتورتكم المبدئية" }, body,
-      url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd.", ar: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "en");
-    const said = at({ en: "Its bank's transfer confirmation STB-MT103-26-1160 is on the file. Confirm in Sila once the money reaches your account: you are then asked for your shipping documents.",
-      ar: "تأكيد التحويل في الملف. أكّدوا في صلة بعد وصول المبلغ إلى حسابكم، ثم تُطلب منكم مستندات الشحن." });
+    const at = (body?: { en: string; }) => workflowMail({ kind: "paid", subject: { en: "Mytishchi Home Supplies paid against your proforma invoice" }, body,
+      url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "en");
+    const said = at({ en: "Its bank's transfer confirmation STB-MT103-26-1160 is on the file. Confirm in Sila once the money reaches your account: you are then asked for your shipping documents." });
     for (const x of [said.text, said.html]) expect(x.match(/Confirm in Sila once the money reaches your account/g)).toHaveLength(1);
     // a line that says only what happened keeps the ask beside it
-    const bare = at({ en: "Its bank's transfer confirmation STB-MT103-26-1160 is on the file.", ar: "تأكيد التحويل في الملف." });
+    const bare = at({ en: "Its bank's transfer confirmation STB-MT103-26-1160 is on the file." });
     expect(bare.text.match(/Confirm in Sila once the money reaches your account/g)).toHaveLength(1);
     expect(bare.text).toMatch(/Confirm the payment: https:/);
   });
@@ -123,9 +122,9 @@ describe("what the reader is asked, said once", () => {
 describe("an e-mail about a file says the file's reference once (manual run 3, D624)", () => {
   it("the heading line leaves out the reference the box under it opens with", async () => {
     const { workflowMail } = await import("../src/mail/templates");
-    const m = workflowMail({ kind: "order", subject: { en: "Bayan Foods Trading sends you an order · SF-26-01002", ar: "يرسل إليكم المستورد Bayan Foods Trading طلباً · SF-26-01002" },
-      url: "https://sila-trading.com/request/?t=x", to: { en: "Al Batinah Fresh Produce LLC", ar: "Al Batinah Fresh Produce LLC" }, link: true,
-      file: { id: "SF-26-01002", goods: { en: "Tomatoes, fresh or chilled", ar: "طماطم، طازجة أو مبردة" } } }, "en");
+    const m = workflowMail({ kind: "order", subject: { en: "Bayan Foods Trading sends you an order · SF-26-01002" },
+      url: "https://sila-trading.com/request/?t=x", to: { en: "Al Batinah Fresh Produce LLC" }, link: true,
+      file: { id: "SF-26-01002", goods: { en: "Tomatoes, fresh or chilled" } } }, "en");
     expect(m.text.match(/SF-26-01002/g)?.length).toBe(1);
     expect(m.text).toContain("Bayan Foods Trading sends you an order\nFile: SF-26-01002");
     expect(m.news).toBe("Bayan Foods Trading sends you an order");
@@ -137,10 +136,10 @@ describe("an e-mail about a file says the file's reference once (manual run 3, D
 describe("a workflow e-mail lists no line that repeats its file", () => {
   it("drops a line opening on the box's file and keeps the others", async () => {
     const { workflowMail } = await import("../src/mail/templates");
-    const file = { id: "SF-26-01003", goods: { en: "Routers", ar: "راوترز" } } as never;
-    const r = workflowMail({ kind: "appointment_asked", subject: { en: "Bayan Foods Trading asks you to clear shipment SF-26-01003", ar: "يطلب المستورد أن تخلّصوا الشحنة SF-26-01003" },
-      lines: [{ en: "Shipment SF-26-01003: Routers from Hsinchu NetLink", ar: "الشحنة SF-26-01003: راوترز" }, { en: "Commercial invoice", ar: "الفاتورة التجارية" }],
-      url: "https://sila-trading.com/x", to: { en: "Yousef", ar: "Yousef" }, link: false, file }, "en");
+    const file = { id: "SF-26-01003", goods: { en: "Routers" } } as never;
+    const r = workflowMail({ kind: "appointment_asked", subject: { en: "Bayan Foods Trading asks you to clear shipment SF-26-01003" },
+      lines: [{ en: "Shipment SF-26-01003: Routers from Hsinchu NetLink" }, { en: "Commercial invoice" }],
+      url: "https://sila-trading.com/x", to: { en: "Yousef" }, link: false, file }, "en");
     expect(r.text).not.toMatch(/- Shipment SF-26-01003/);
     expect(r.text).toMatch(/- Commercial invoice/);
     expect(r.text.match(/SF-26-01003/g)!.length).toBeLessThanOrEqual(4);

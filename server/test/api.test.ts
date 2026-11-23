@@ -24,9 +24,9 @@ const quiet = { info: () => {}, warn: () => {}, error: () => {} };
 const Browser = browsers(() => app, { password: PW, code: () => lastSignCode(pool) });
 
 /** A packing list's one line, as its form takes it: the goods, their packages and gross weight (form.ts, D591). */
-const packed = (packages: number, grossKg: number) => [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg, packages, origin: "" }];
+const packed = (packages: number, grossKg: number) => [{ desc: { en: "LED lamps" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg, packages, origin: "" }];
 /** A proforma's one line for the tyres: quantity, price and value, as its form takes them. */
-const tyres = (qty: number, unitPrice: number) => [{ desc: { en: "Car tyres", ar: "إطارات سيارات" }, hs: "", qty, unit: "pcs", unitPrice, value: qty * unitPrice, netKg: 0, grossKg: 0, packages: 0, origin: "" }];
+const tyres = (qty: number, unitPrice: number) => [{ desc: { en: "Car tyres" }, hs: "", qty, unit: "pcs", unitPrice, value: qty * unitPrice, netKg: 0, grossKg: 0, packages: 0, origin: "" }];
 
 beforeAll(async () => {
   resetEnv();
@@ -115,7 +115,7 @@ describe("signing in", () => {
     await b.login("a.orlov@tampartner.ru");
     const csrf = b.csrf;
     b.csrf = "";
-    const say = ["dalprodukt", { en: "Filing today", ar: "نقدّم اليوم" }, "SF-26-0398"];
+    const say = ["dalprodukt", { en: "Filing today" }, "SF-26-0398"];
     expect((await b.cmd("sendMessage", say)).json().error).toBe("csrf");
     b.csrf = csrf;
     expect((await b.cmd("sendMessage", say)).json().changed).toBe(true);
@@ -128,7 +128,7 @@ describe("signing in", () => {
     const sokolova = new Browser(), orlov = new Browser(), kozlova = new Browser(), volkov = new Browser();
     await sokolova.login("e.sokolova@gorizont-trade.ru"); await orlov.login("a.orlov@tampartner.ru");
     await kozlova.login("m.kozlova@tampartner.ru"); await volkov.login("d.volkov@gorizont-trade.ru");
-    const say = { en: "Khalid, a word about the next shipment", ar: "خالد، كلمة عن الشحنة القادمة" };
+    const say = { en: "Khalid, a word about the next shipment" };
     expect((await sokolova.cmd("sendMessage", ["tpartner", say, null, null, "p-orlov"])).json().changed).toBe(true);
     const sees = async (b: InstanceType<typeof Browser>) => ((await b.call("GET", "/api/state")).json().state.messages as { text: { en: string }; toPerson?: string }[])
       .some((m) => m.text.en === say.en);
@@ -560,7 +560,7 @@ describe("request links", () => {
     const refused = await s.cmd("endorseEbl", [file, "kap"]);
     expect([refused.statusCode, refused.json().error]).toEqual([403, "register_first"]);
     // it writes to the buyer meanwhile, and registers: its contact sets the password from the e-mail
-    expect((await s.cmd("sendMessage", [(await imp.call("GET", "/api/state")).json().me.org, { en: "Registering now", ar: "نسجّل الآن" }, file])).statusCode).toBe(200);
+    expect((await s.cmd("sendMessage", [(await imp.call("GET", "/api/state")).json().me.org, { en: "Registering now" }, file])).statusCode).toBe(200);
     // from its own address: account requests are limited per address, and the tests below make theirs from the default one
     const office = new Browser(); office.ip = "203.0.113.31";
     expect((await office.call("POST", "/api/auth/claim", { link: s.link, name: "Somchai Rattana" })).statusCode).toBe(200);
@@ -710,7 +710,6 @@ describe("uploads", () => {
     const onward = await broker.cmd("releaseDocuments", ["SF-26-0412", ["ningbo"], [doc.id]]);
     expect(onward.statusCode).toBe(409);
     expect(["not_releaser", "not_a_party"]).toContain(onward.json().refused);
-    expect(onward.json().reason.ar).toMatch(/[\u0600-\u06FF]/);
     // customs still doesn't have it
     const officer = new Browser();
     await officer.login("m.petrov@customs.gov.ru");
@@ -816,7 +815,7 @@ describe("public verification", () => {
     const was = (await pool.query("select data from shipments where id = 'SF-26-0412'")).rows[0].data;
     await pool.query("update shipments set data = data || '{\"payment\":\"cad\",\"collection\":\"da\"}' where id = 'SF-26-0412'");
     await pool.query("update docs set type = 'BANKADV', data = jsonb_set(data, '{type}', '\"BANKADV\"') where number = 'NB-VERIFY-0001'");
-    expect((await anyone.call("GET", "/api/verify?q=NB-VERIFY-0001")).json().docs[0].name).toEqual({ en: "Bank's request for acceptance", ar: "طلب البنك قبول الكمبيالة" });
+    expect((await anyone.call("GET", "/api/verify?q=NB-VERIFY-0001")).json().docs[0].name).toEqual({ en: "Bank's request for acceptance" });
     await pool.query("update shipments set data = $1 where id = 'SF-26-0412'", [was]);
     await pool.query("update docs set type = 'NOTE', data = jsonb_set(data, '{type}', '\"NOTE\"') where number = 'NB-VERIFY-0001'");
     const chain = (await anyone.call("GET", "/api/ledger/chain")).json();

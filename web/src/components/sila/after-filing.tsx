@@ -22,7 +22,7 @@ import { declStage, disposalOf, examinationOf, releaseOf } from "@/lib/sila/engi
 export function AfterFiling({ s, me }: { s: Shipment; me: Me }) {
   const { L, lang } = useT();
   const say = useSay();
-  const who = (p: string, org: string) => `${L(me.st.people[p]?.name ?? me.st.orgs[org]?.short ?? { en: "", ar: "" })}`;
+  const who = (p: string, org: string) => `${L(me.st.people[p]?.name ?? me.st.orgs[org]?.short ?? { en: "" })}`;
   const rows: [string, string][] = [];
   if (examinationOf(s)) rows.push([say(AFTER_FILING_UI.physicalExamination), `${examinationOf(s)!.result === "matches" ? say(AFTER_FILING_UI.matchesTheDeclaration) : examinationOf(s)!.note ?? ""} · ${fmtDate(examinationOf(s)!.on, lang)} · ${who(examinationOf(s)!.by, examinationOf(s)!.org)}`]);
   if (releaseOf(s)) rows.push([say(AFTER_FILING_UI.released), `${releaseOf(s)!.ref ? `${releaseOf(s)!.ref} · ` : ""}${fmtDate(releaseOf(s)!.on, lang)} · ${who(releaseOf(s)!.by, releaseOf(s)!.org)}`]);
@@ -56,7 +56,7 @@ function RecordForm({ s, me }: { s: Shipment; me: Me }) {
         {kinds.map((k) => (
           <label key={k} className={cx("flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5", kind === k ? "border-sea-400 bg-accent-soft" : "border-line")}>
             <input type="radio" name="after" checked={kind === k} onChange={() => setKind(k)} className="size-4" />
-            {{ examination: say(AFTER_FILING_UI.physicalExamination), release: tx(DOC.RELEASE.short.en, DOC.RELEASE.short.ar, DOC.RELEASE.short.ru), reexport: say(AFTER_FILING_UI.reExportDeclared), destroy: say(AFTER_FILING_UI.destruction) }[k]}
+            {{ examination: say(AFTER_FILING_UI.physicalExamination), release: tx(DOC.RELEASE.short.en, DOC.RELEASE.short.ru), reexport: say(AFTER_FILING_UI.reExportDeclared), destroy: say(AFTER_FILING_UI.destruction) }[k]}
           </label>
         ))}
       </fieldset>

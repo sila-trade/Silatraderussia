@@ -37,10 +37,10 @@ export default function Requests() {
   // the page as its model lays it out (requests-card.ts requestsPage): each thing said once there
   const page = me ? requestsPage(me.st, me.org.id) : [], shipments = page.find((b) => b.id === "shipments asked")?.rows ?? [];
   // (a shipment found by its file number, its goods, or its client's or supplier's name)
-  const called = (id: string) => [me?.st.orgs[id]?.name.en, me?.st.orgs[id]?.name.ar];
+  const called = (id: string) => [me?.st.orgs[id]?.name.en];
   // (each shipment asked, by its number: the brief opens on it)
   const all = me ? askedOf(me.st, me.org.id) : [], byId = (id?: string) => all.find((x) => x.id === id);
-  const asked = shipments.map((r) => ({ r, x: byId(r.key) })).filter((v): v is { r: (typeof v)["r"]; x: Asked } => !!v.x && found(q, v.x.id, v.x.goods.en, v.x.goods.ar, ...called(v.x.importer), ...called(v.x.exporter)));
+  const asked = shipments.map((r) => ({ r, x: byId(r.key) })).filter((v): v is { r: (typeof v)["r"]; x: Asked } => !!v.x && found(q, v.x.id, v.x.goods.en, ...called(v.x.importer), ...called(v.x.exporter)));
   const { shown, top, pager } = usePages(asked, `${shipments.length}|${q}`);
   if (!me) return null;
   const st = me.st;
@@ -56,7 +56,7 @@ export default function Requests() {
               const Icon = MODE_ICON[x.mode];
               return (
                 <li key={x.id} data-row className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
-                  <Icon className="size-4 shrink-0 text-faint rtl:-scale-x-100" />
+                  <Icon className="size-4 shrink-0 text-faint" />
                   <span className="min-w-0 flex-1 basis-60 text-[13px]">
                     <button onClick={() => setBrief({ x })} className="block text-start font-medium text-accent-text hover:underline">{say(r.heading)}</button>
                     {r.line && <span className="block text-[12.5px] text-muted">{say(r.line)}</span>}
@@ -80,7 +80,7 @@ export default function Requests() {
               {b.rows!.map((r) => { const x = byId(r.key); if (!x) return null; const Icon = MODE_ICON[x.mode];
                 return (
                   <li key={x.id} className="flex items-start gap-3 px-5 py-3">
-                    <Icon className="mt-0.5 size-4 shrink-0 text-faint rtl:-scale-x-100" />
+                    <Icon className="mt-0.5 size-4 shrink-0 text-faint" />
                     <span className="min-w-0 text-[13px]">
                       <button onClick={() => setBrief({ x, appointment: true })} className="block text-start font-medium text-accent-text hover:underline">{say(r.heading)}</button>
                       {r.line && <span className="block text-[12.5px] text-muted">{say(r.line)}</span>}

@@ -75,8 +75,8 @@ describe("removing test companies for good", () => {
   });
 
   it("Sila renames an officer it added; nobody else does", async () => {
-    await run(seat("admin", "sila", "p-grigorieva"), "renamePersonAt", ["fts", "p-petrov", { en: "Customs officer 1", ar: "موظف الجمارك 1" }]);
-    expect((await dbState(pool)).people["p-petrov"].name).toEqual({ en: "Customs officer 1", ar: "موظف الجمارك 1" });
-    await expect(run(gorizont, "renamePersonAt", ["fts", "p-petrov", { en: "X", ar: "X" }])).rejects.toThrow();
+    await run(seat("admin", "sila", "p-grigorieva"), "renamePersonAt", ["fts", "p-petrov", { en: "Customs officer 1" }]);
+    expect((await dbState(pool)).people["p-petrov"].name).toEqual({ en: "Customs officer 1" });
+    await expect(run(gorizont, "renamePersonAt", ["fts", "p-petrov", { en: "X" }])).rejects.toThrow();
   });
 });

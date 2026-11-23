@@ -191,7 +191,7 @@ describe("customs: every post against its card", () => {
   part("customs:risk-only", "before the goods ship, a document's own errors are the trade's to fix, not a customs signal", () => {
     const id = open(["8418102001"]);
     put(id, "INV"); put(id, "PL");
-    file(id).checks = [{ key: "math", label: { en: "", ar: "" }, state: "fail", detail: { en: "Lines total 90 but the invoice says 100", ar: "" }, docs: [] }];
+    file(id).checks = [{ key: "math", label: { en: "" }, state: "fail", detail: { en: "Lines total 90 but the invoice says 100" }, docs: [] }];
     expect(signalsOf(st, file(id)).map((x) => x.key)).not.toContain("check-math");
   });
 

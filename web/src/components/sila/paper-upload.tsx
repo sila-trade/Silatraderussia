@@ -22,12 +22,12 @@ import { UI } from "@/lib/sila/ui-words";
 import { listIn } from "@/lib/i18n";
 
 /** Who issues each of a company's papers in Russia, and how long it runs. */
-export const ISSUER: Partial<Record<DocType, { en: string; ar: string; ru?: string; years?: number }>> = {
-  CR: { en: "Federal Tax Service", ar: "دائرة الضرائب الاتحادية الروسية", ru: "Федеральная налоговая служба" },
-  IL: { en: "Ministry of Industry and Trade of the Russian Federation", ar: "وزارة الصناعة والتجارة في الاتحاد الروسي", ru: "Министерство промышленности и торговли Российской Федерации", years: 1 },
-  SIG: { en: "General meeting of participants", ar: "الجمعية العامة للشركاء", ru: "Общее собрание участников" },
-  CHAMBERCERT: { en: "Chamber of Commerce and Industry of the Russian Federation", ar: "غرفة التجارة والصناعة في الاتحاد الروسي", ru: "Торгово-промышленная палата Российской Федерации", years: 1 },
-  CBL: { en: "Federal Customs Service", ar: "دائرة الجمارك الاتحادية الروسية", ru: "Федеральная таможенная служба" },
+export const ISSUER: Partial<Record<DocType, { en: string; ru?: string; years?: number }>> = {
+  CR: { en: "Federal Tax Service", ru: "Федеральная налоговая служба" },
+  IL: { en: "Ministry of Industry and Trade of the Russian Federation", ru: "Министерство промышленности и торговли Российской Федерации", years: 1 },
+  SIG: { en: "General meeting of participants", ru: "Общее собрание участников" },
+  CHAMBERCERT: { en: "Chamber of Commerce and Industry of the Russian Federation", ru: "Торгово-промышленная палата Российской Федерации", years: 1 },
+  CBL: { en: "Federal Customs Service", ru: "Федеральная таможенная служба" },
 };
 
 /** The paper as the demo's example states it: the number the company registered with, its issuer and a year's validity. */

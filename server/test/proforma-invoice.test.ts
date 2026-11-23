@@ -27,7 +27,7 @@ const open = (more: Record<string, unknown> = {}) => {
   COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   return id;
 };
-const handle = { hs: "8302419000", desc: { en: "Door handle, aluminium", ar: "مقبض باب" }, qty: 9600, unit: "pcs", unitPrice: 1.95, value: 18720, origin: "CN" };
+const handle = { hs: "8302419000", desc: { en: "Door handle, aluminium" }, qty: 9600, unit: "pcs", unitPrice: 1.95, value: 18720, origin: "CN" };
 const send = (id: string, t: string, e: Entered) => FORM.submitDocument(st, seller, id, item(id, t)!.key, pdf(`${t}-${id}`), "link", undefined, e);
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -111,7 +111,7 @@ describe("a credit's documents (P4.2)", () => {
 describe("the seller's bank account is not Sila's to check (the owner, 6 November)", () => {
   it("an invoice naming another account than the one the seller verified makes no check: the importer and its bank judge it", () => {
     const o = st.orgs.ningbo;
-    o.kyb = { checks: { registry: { state: "ok", source: { en: "", ar: "" } }, signatory: { state: "ok", source: { en: "", ar: "" } }, bank: { state: "ok", source: { en: "", ar: "" } } },
+    o.kyb = { checks: { registry: { state: "ok", source: { en: "" } }, signatory: { state: "ok", source: { en: "" } }, bank: { state: "ok", source: { en: "" } } },
       alerts: [], given: { at: AT, iban: "CN12 3456 7890", bank: "Bank of Ningbo" } } as never;
     const id = open();
     send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6222 9999 9999 9999", lines: [handle as never] } as Entered);

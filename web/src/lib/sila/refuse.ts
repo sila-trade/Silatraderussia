@@ -11,8 +11,8 @@ export class Refused extends Error {
 }
 
 /** Go on only if `ok`; otherwise refuse with the reason. */
-export function need(ok: unknown, code: string, en: string, ar: string, ru?: string): asserts ok {
-  if (!ok) throw new Refused(code, { en, ar, ...(ru ? { ru } : {}) });
+export function need(ok: unknown, code: string, en: string, ru?: string): asserts ok {
+  if (!ok) throw new Refused(code, { en, ...(ru ? { ru } : {}) });
 }
 
 /**
@@ -31,11 +31,11 @@ export type Blocker = { code: string; reason: Bi; flag?: true; on?: string;
   /** what the file keeps of it once someone went past it, for anyone who reads the file: said of the parties by name,
    * never to the one taking the step ("you"). Its reason where that is already so (went-ahead.test.ts holds it). */
   record?: Bi };
-export const blocker = (code: string, en: string, ar: string, ru?: string): Blocker => ({ code, reason: { en, ar, ...(ru ? { ru } : {}) } });
+export const blocker = (code: string, en: string, ru?: string): Blocker => ({ code, reason: { en, ...(ru ? { ru } : {}) } });
 /** A step taken anyway, said and recorded; `record` the line the file's history keeps (a string there is the Russian). */
-export const flag = (code: string, en: string, ar: string, record?: Bi | string, ru?: string): Blocker => {
+export const flag = (code: string, en: string, record?: Bi | string, ru?: string): Blocker => {
   const said = typeof record === "string" ? record : ru, kept = typeof record === "string" ? undefined : record;
-  return { code, reason: { en, ar, ...(said ? { ru: said } : {}) }, flag: true, ...(kept ? { record: kept } : {}) };
+  return { code, reason: { en, ...(said ? { ru: said } : {}) }, flag: true, ...(kept ? { record: kept } : {}) };
 };
 
 /** The ones that stop the step. */

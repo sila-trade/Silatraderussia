@@ -37,7 +37,7 @@ export function JoinCards({ me }: { me: Me }) {
   const link = me.org.joins?.links.find((l) => l.by === me.person.id && joinLinkOpen(l));
   const linkId = link?.id;
   const asks = joinAsksFor(me.st, me.actor);
-  const inviter = (id: string) => { const by = me.org.joins?.links.find((l) => l.id === id)?.by; return by ? (by === me.person.id ? say(A_JOIN_LINK_UI.you) : L(me.st.people[by]?.name ?? { en: "", ar: "", ru: "" })) : ""; };
+  const inviter = (id: string) => { const by = me.org.joins?.links.find((l) => l.id === id)?.by; return by ? (by === me.person.id ? say(A_JOIN_LINK_UI.you) : L(me.st.people[by]?.name ?? { en: "", ru: "" })) : ""; };
   // the link's address, made again by the server whenever it's asked for (never stored); in the demo, its id
   useEffect(() => {
     let on = true;

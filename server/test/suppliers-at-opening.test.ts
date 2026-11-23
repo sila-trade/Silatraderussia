@@ -23,7 +23,7 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code; } };
 const base: NewShipment = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
   codes: [LAMPS], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment;
-const line = (hs: string, desc: string) => ({ desc: { en: desc, ar: desc }, hs, qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" });
+const line = (hs: string, desc: string) => ({ desc: { en: desc }, hs, qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" });
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
@@ -43,7 +43,7 @@ describe("several suppliers at opening", () => {
     // its own invoice is "the commercial invoice", on the importer's side too: who sends each tells the two apart (it
     // was numbered there, D251; a coined name, manual run M8 F76, D539)
     const inv = (org: string) => viewFor(st, org).shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === "INV" && i.part === 2)!.label;
-    expect(inv("jebel")).toEqual({ en: "Commercial invoice", ar: item(id, "INV").label.ar });
+    expect(inv("jebel")).toEqual({ en: "Commercial invoice" });
     expect(inv("gorizont")).toEqual(inv("jebel"));
     // its e-mails name its own goods, as its screen does; the importer's the file's
     expect(goodsSeenBy(st, s, "jebel")).toEqual(viewFor(st, "jebel").shipments.find((x) => x.id === id)!.goods);

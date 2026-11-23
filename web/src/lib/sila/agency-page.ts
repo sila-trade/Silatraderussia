@@ -13,15 +13,15 @@ import { agencyDecides, flags, outcomeBlockers, refusals } from "./procedure";
 import type { Org, Shipment, State } from "./types";
 import { seesDoc } from "./view";
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 // The agency's file (agency/file/page.tsx) as data (page.ts): its steps on the goods, who is on the file, and the tabs
 // after. The page draws it; the walks read it at every step of every generated file, in both languages, with the page
 // checks (text-props.ts saidTwiceOnPage, dayTwice), and onePage says each thing once.
 
-const CHECK = { name: b("Check the documents", "مراجعة المستندات", "Проверить документы"), done: b("Documents checked", "رُوجعت المستندات", "Документы проверены") };
-const PLAN = { name: b("Plan on arrival", "الخطة عند الوصول", "План на прибытие"), done: b("Planned", "خُطّط لها", "Запланировано") };
-const OUTCOME = b("Outcome", "النتيجة", "Результат");
+const CHECK = { name: b("Check the documents", "Проверить документы"), done: b("Documents checked", "Документы проверены") };
+const PLAN = { name: b("Plan on arrival", "План на прибытие"), done: b("Planned", "Запланировано") };
+const OUTCOME = b("Outcome", "Результат");
 
 /**
  * The agency's work on a shared file, as steps (agency.tsx AgencySteps): check the documents against its rules before the
@@ -51,29 +51,29 @@ export function agencyStepList(st: State, s: Shipment, org: Org, now: number, pl
     : before ? { key: "check", ...CHECK, state: "current", form: true,
       text: [checks.length ? undefined
         // a body whose rules Sila doesn't check: the documents it has on the file, to check in its own terms
-        : yours.length ? yoursToCheckWords(yours) : b("Nothing to check on the documents for these goods.", "لا شيء يُفحص في مستندات هذه البضاعة.", "По документам на эти товары проверять нечего."),
-        sum.fail ? b("You mark them checked once they're put right.", "تعلّمونها مراجَعةً بعد تصحيحها.", "Вы отмечаете их проверенными после исправления.") : sum.pending ? b("You mark them checked once they're all in.", "تعلّمونها مراجَعةً بعد وصولها كلها.", "Вы отмечаете их проверенными, когда все поступят.") : undefined].filter((t): t is Bi => !!t) }
-    : { key: "check", ...CHECK, state: "skipped", meta: { status: released ? b("Not checked here before your certificate was issued", "لم تُراجع هنا قبل إصدار شهادتكم", "Здесь не проверялось до выдачи вашего сертификата") : b("Not checked before the declaration", "لم تُراجع قبل تقديم البيان", "Не проверено до декларации"), extra: checked } };
+        : yours.length ? yoursToCheckWords(yours) : b("Nothing to check on the documents for these goods.", "По документам на эти товары проверять нечего."),
+        sum.fail ? b("You mark them checked once they're put right.", "Вы отмечаете их проверенными после исправления.") : sum.pending ? b("You mark them checked once they're all in.", "Вы отмечаете их проверенными, когда все поступят.") : undefined].filter((t): t is Bi => !!t) }
+    : { key: "check", ...CHECK, state: "skipped", meta: { status: released ? b("Not checked here before your certificate was issued", "Здесь не проверялось до выдачи вашего сертификата") : b("Not checked before the declaration", "Не проверено до декларации"), extra: checked } };
   const booked = side?.booked;
   const plan: PageStep | undefined = !plans ? undefined
     : side?.plan && !planning ? { key: "plan", ...PLAN, state: "done", form: before ? true : undefined,
       meta: { status: pathName(org, side.plan.path), who: who(side.plan.by),
-        extra: listBi([...(booked ? [b(`${BOOKING[booked.kind].en} on ${fmtDate(booked.on, "en")} · ${booked.place.en}`, `${BOOKING[booked.kind].ar} في ${fmtDate(booked.on, "ar")} · ${booked.place.ar}`, `${ruOf(BOOKING[booked.kind])} ${fmtDate(booked.on, "ru")} · ${ruOf(booked.place)}`)] : []), b("the importer and broker see it", "يراه المستورد والمخلّص", "это видят импортер и таможенный представитель")], { and: false }) },
+        extra: listBi([...(booked ? [b(`${BOOKING[booked.kind].en} on ${fmtDate(booked.on, "en")} · ${booked.place.en}`, `${ruOf(BOOKING[booked.kind])} ${fmtDate(booked.on, "ru")} · ${ruOf(booked.place)}`)] : []), b("the importer and broker see it", "это видят импортер и таможенный представитель")], { and: false }) },
       // the arrival moved past the day planned: the goods aren't there on it
       warn: before && booked && s.eta && homeDayOf(booked.on) < homeDayOf(s.eta) ? arrivesAfterWords(s.eta) : undefined }
     : before && (side?.checked || planning || !ahead) ? { key: "plan", ...PLAN, state: "current", form: true }
     // one step at a time: the plan follows the documents, unless the agency plans ahead of them
-    : before ? { key: "plan", ...PLAN, state: "later", hint: b("Once the documents are checked.", "بعد مراجعة المستندات.", "После проверки документов."), form: true }
-    : { key: "plan", ...PLAN, state: "skipped", meta: { status: released ? b("Your certificate was issued: nothing to plan", "صدرت شهادتكم: لا شيء للتخطيط", "Ваш сертификат выдан: планировать нечего") : b("Not planned before the declaration", "لم يُخطط قبل تقديم البيان", "Не запланировано до декларации") } };
+    : before ? { key: "plan", ...PLAN, state: "later", hint: b("Once the documents are checked.", "После проверки документов."), form: true }
+    : { key: "plan", ...PLAN, state: "skipped", meta: { status: released ? b("Your certificate was issued: nothing to plan", "Ваш сертификат выдан: планировать нечего") : b("Not planned before the declaration", "Не запланировано до декларации") } };
   // an outcome recorded that isn't final yet (a re-test): what it was, on its own line
   const earlier = o && !final ? fragment(msg("agencyPage.agencyStepList.1", { kind: { text: outcomeName(org, o.kind) }, ref: { code: `${o.ref}` }, at: { date: o.at } })) : undefined;
   const outcome: PageStep = final ? { key: "outcome", name: OUTCOME, done: outcomeName(org, final.kind), state: "done",
-      meta: { status: b("decided in your system", "صدر في نظامكم", "решено в вашей системе"), ref: final.ref, who: who(final.by), at: final.at,
-        extra: final.note || (relDoc && relDoc.number !== final.ref) ? listBi([...(final.note ? [b(final.note, final.note)] : []), ...(relDoc && relDoc.number !== final.ref ? [fragment(msg("agencyPage.agencyStepList.2", { label: { text: released!.label }, number: { code: `${relDoc.number}` } }))] : [])], { and: false }) : undefined } }
+      meta: { status: b("decided in your system", "решено в вашей системе"), ref: final.ref, who: who(final.by), at: final.at,
+        extra: final.note || (relDoc && relDoc.number !== final.ref) ? listBi([...(final.note ? [b(final.note)] : []), ...(relDoc && relDoc.number !== final.ref ? [fragment(msg("agencyPage.agencyStepList.2", { label: { text: released!.label }, number: { code: `${relDoc.number}` } }))] : [])], { and: false }) : undefined } }
     : !toDecide.length ? { key: "outcome", name: OUTCOME, done: OUTCOME, state: "current", form: true, text: earlier ? [earlier] : [] }
     // (the goods not here yet: the agency may record its decision before, and the file records what was open)
     : !refusals(toDecide).length ? { key: "outcome", name: OUTCOME, done: OUTCOME, state: "later", form: true,
-      hint: earlier ? b(`${earlier.en}. ${flags(toDecide)[0].reason.en}`, `${earlier.ar}. ${flags(toDecide)[0].reason.ar}`, `${earlier.ru ?? earlier.en}. ${flags(toDecide)[0].reason.ru ?? flags(toDecide)[0].reason.en}`) : flags(toDecide)[0].reason }
+      hint: earlier ? b(`${earlier.en}. ${flags(toDecide)[0].reason.en}`, `${earlier.ru ?? earlier.en}. ${flags(toDecide)[0].reason.ru ?? flags(toDecide)[0].reason.en}`) : flags(toDecide)[0].reason }
     : { key: "outcome", name: OUTCOME, done: OUTCOME, state: "later", hint: toDecide[0].reason };
   return [check, ...(plan ? [plan] : []), outcome];
 }
@@ -85,14 +85,14 @@ export function agencyFilePage(st: State, s: Shipment, org: Org, now: number, pl
     review: one([
       // its steps where agencies act on Sila (env.ts); else the decision as the broker recorded it, the documents and the
       // plan the rules give (agency.tsx AgencyReview)
-      acts ? { id: "the steps", shown: true, title: b("Steps", "الخطوات", "Шаги"), line: agencyStatusWords(st, s, org, now), steps: agencyStepList(st, s, org, now, planning), act: true }
+      acts ? { id: "the steps", shown: true, title: b("Steps", "Шаги"), line: agencyStatusWords(st, s, org, now), steps: agencyStepList(st, s, org, now, planning), act: true }
         : { id: "the review", shown: true },
-      { id: "who's on the file", shown: true, title: b("Who's on the file", "أطراف الملف", "Кто участвует в досье"), line: termsOfSaleWords(termsWords(s)) },
+      { id: "who's on the file", shown: true, title: b("Who's on the file", "Кто участвует в досье"), line: termsOfSaleWords(termsWords(s)) },
     ]),
     documents: one([{ id: "the checklist", shown: true }]),
     goods: one([{ id: "its conformity", shown: true }, { id: "the goods", shown: true }]),
     questions: one([{ id: "the questions", shown: acts }]),
-    history: one([{ id: "the timeline", shown: true, title: b("Timeline", "السجل الزمني", "Хронология") }, { id: "on the chain", shown: true }, { id: "who viewed it", shown: true }]),
+    history: one([{ id: "the timeline", shown: true, title: b("Timeline", "Хронология") }, { id: "on the chain", shown: true }, { id: "who viewed it", shown: true }]),
   };
 }
 

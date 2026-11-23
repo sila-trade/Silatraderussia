@@ -105,7 +105,7 @@ describe("the documents a letter of credit calls for", () => {
 
 describe("goods consigned to the bank", () => {
   const consignToBank = () => {
-    COMMANDS.returnItem(st, imp, FILE, itemOf("BL").key, { en: "Made out to the bank's order, as the credit says", ar: "لأمر البنك كما ينص الاعتماد" });
+    COMMANDS.returnItem(st, imp, FILE, itemOf("BL").key, { en: "Made out to the bank's order, as the credit says" });
     FORM.submitDocument(st, seller, FILE, itemOf("BL").key, pdf("BL"), "link", undefined, { number: "BL-0415-2", consignee: "severny" });
   };
 
@@ -130,7 +130,6 @@ describe("goods consigned to the bank", () => {
     // (an agent not on Sila hears it by its link's e-mail)
     const told = st.mails.filter((m) => m.to === file().agent && m.body).at(-1)!;
     expect(told.body!.en).toMatch(/^The goods are in: issue the delivery order into this file on the release of Severny Kapital Bank, the consignee, once its charges are paid/);
-    expect(told.body!.ar).toMatch(/بعد إفراج/);
   });
   it("by a paper bill to its order, are released by the bank's endorsement only once it holds the originals presented to it", () => {
     consignToBank();

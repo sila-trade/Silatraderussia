@@ -53,7 +53,7 @@ export function TitlePass({ s, doc, me }: { s: Shipment; doc: Doc; me: Me }) {
   if (next.length && w.amendAsked) return <p className="text-[12.5px] text-muted">{say(w.amendAsked)}</p>;
   // (no step yet: where the eBL goes with the documents, or, a bank, its decision on them first: D477)
   if (!next.length) { const t = w.withDocs ?? w.first; return t ? <p className="text-[12.5px] text-muted">{say(t)}</p> : null; }
-  const name = (id: string) => L(me.st.orgs[id]?.short ?? { en: id, ar: id });
+  const name = (id: string) => L(me.st.orgs[id]?.short ?? { en: id });
   const ready = (id: string) => eblReady(me.st, id);
   // against acceptance, endorsing the eBL to the buyer records its acceptance of the draft, with the day it falls due
   const accepting = !!pick && pick.kind !== "return" && pick.to === s.importer && me.org.kind === "bank" && s.payment === "cad" && s.collection === "da";
@@ -112,7 +112,7 @@ export function TitlePass({ s, doc, me }: { s: Shipment; doc: Doc; me: Me }) {
           signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed }}
           title={say(titleStepWords(me.st, doc, pick).signTitle)}
           fields={[{ label: say(TITLE_PASS_UI.ebl), value: doc.number, mono: true }, { label: say(TITLE_PASS_UI.issuedBy), value: name(e.carrier) },
-            { label: pick.kind === "return" ? say(TITLE_PASS_UI.returnTo) : straight ? say(TITLE_PASS_UI.transferTo) : hand ? say(TITLE_PASS_UI.handOverTo) : say(TITLE_PASS_UI.endorseTo), value: L(me.st.orgs[pick.to]?.name ?? { en: pick.to, ar: pick.to }) },
+            { label: pick.kind === "return" ? say(TITLE_PASS_UI.returnTo) : straight ? say(TITLE_PASS_UI.transferTo) : hand ? say(TITLE_PASS_UI.handOverTo) : say(TITLE_PASS_UI.endorseTo), value: L(me.st.orgs[pick.to]?.name ?? { en: pick.to }) },
             ...(ref.trim() ? [{ label: say(TITLE_PASS_UI.reference), value: ref.trim(), mono: true }] : []), ...(accepting && maturity ? [{ label: say(TITLE_PASS_UI.draftAcceptedMaturing), value: fmtDate(maturity, lang) }] : []), { label: say(TITLE_PASS_UI.shipment), value: s.id, mono: true }, ...rulebookField]}
           confirmLabel={pick.kind === "return" ? say(TITLE_PASS_UI.return) : straight ? say(TITLE_PASS_UI.transfer) : hand ? say(TITLE_PASS_UI.handOver) : say(TITLE_PASS_UI.endorse)}
           onSigned={() => { transferEbl(me.actor, s.id, doc.id, pick.to, ref.trim(), note.trim(), needsRulebook, accepting && maturity ? new Date(`${maturity}T12:00:00Z`).toISOString() : undefined); close(); setMaturity(""); }} />

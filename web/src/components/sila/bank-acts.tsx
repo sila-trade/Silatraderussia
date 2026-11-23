@@ -182,7 +182,7 @@ function SendAdvice({ s, me, set, bare }: { s: Shipment; me: Me; set: BankSet; b
   const { L } = useT();
   const say = useSay();
   const [open, setOpen] = useState(false);
-  const buyer = L(me.st.orgs[s.importer]?.short ?? { en: "", ar: "" });
+  const buyer = L(me.st.orgs[s.importer]?.short ?? { en: "" });
   const presenting = s.payment === "cad" && nextActs(s, set, me.st.bankSets).includes("presented");
   const w = sendAdviceWords(me.st, s, set);
   return (
@@ -284,13 +284,13 @@ function InstructBank({ s, me, set }: { s: Shipment; me: Me; set: BankSet }) {
   const [toBuyer, setToBuyer] = useState<boolean | undefined>(undefined);
   const [against, setAgainst] = useState("");
   const [signing, setSigning] = useState(false);
-  const bank = L(st.orgs[set.to ?? ""]?.short ?? { en: "", ar: "" }), w = instructBankWords(st, s, set);
+  const bank = L(st.orgs[set.to ?? ""]?.short ?? { en: "" }), w = instructBankWords(st, s, set);
   const full = dueFrom(st, set);
   const n = (x: string) => (x.trim() ? Number(x) : undefined);
   const amt = n(amount), pay = n(against);
   const ok = !kind ? false : kind === "amend" ? (amt !== undefined ? amt > 0 && (full?.total === undefined || amt <= full.total) : waive)
     : kind === "deliver" ? (toBuyer === true || (toBuyer === false && !!to.trim())) && (pay === undefined || pay > 0) : true;
-  const buyer = L(st.orgs[s.importer]?.name ?? { en: "", ar: "" });
+  const buyer = L(st.orgs[s.importer]?.name ?? { en: "" });
   const terms = { ...(kind === "amend" && amt !== undefined ? { amount: amt } : {}), ...(kind === "amend" && waive ? { waiveCharges: true } : {}),
     ...(kind === "deliver" ? { ...(toBuyer ? { drawee: true as const, to: buyer } : { to: to.trim() }), ...(pay !== undefined ? { against: pay } : {}) } : {}) };
   const what = kind ? say(instructionLine(st, s, set, { kind, at: "", by: "", ...terms })) : undefined;
@@ -450,7 +450,7 @@ function WaiverAnswer({ s, me, set }: { s: Shipment; me: Me; set: BankSet }) {
   const { L } = useT();
   const say = useSay();
   const [waive, setWaive] = useState<boolean | null>(null);
-  const bank = L(me.st.orgs[set.to ?? ""]?.short ?? { en: "", ar: "" }), w = waiverAnswerWords(me.st, set);
+  const bank = L(me.st.orgs[set.to ?? ""]?.short ?? { en: "" }), w = waiverAnswerWords(me.st, set);
   return (
     <div className="border-t border-line px-5 py-4">
       <h3 className="text-[13.5px] font-semibold">{say(w.title)}</h3>
@@ -482,7 +482,7 @@ function PresentButton({ s, me, set }: { s: Shipment; me: Me; set: BankSet }) {
   const [open, setOpen] = useState(false);
   const [signing, setSigning] = useState(false);
   const [through, setThrough] = useState(set.bank ?? "");
-  const bank = L(me.st.orgs[s.bank ?? ""]?.short ?? { en: "", ar: "" }), w = presentSetWords(me.st, s, set);
+  const bank = L(me.st.orgs[s.bank ?? ""]?.short ?? { en: "" }), w = presentSetWords(me.st, s, set);
   return (
     <>
       <button onClick={() => setOpen(true)} className={cx(btn.primary, "shrink-0 px-3 py-1.5 text-[12.5px]")}><Send className="size-4" />{say(w.button)}</button>
@@ -505,7 +505,7 @@ function PresentButton({ s, me, set }: { s: Shipment; me: Me; set: BankSet }) {
           { label: say(BANK_ACTS_UI.set), value: set.id, mono: true },
           { label: say(BANK_ACTS_UI.documents), value: say(w.docs) },
           { label: say(toBankLabel(s)), value: bank },
-          ...(s.sellerBank ? [{ label: say(BANK_ACTS_UI.through), value: L(me.st.orgs[s.sellerBank]?.name ?? { en: "", ar: "" }) }] : through.trim() ? [{ label: say(BANK_ACTS_UI.through), value: through.trim() }] : []),
+          ...(s.sellerBank ? [{ label: say(BANK_ACTS_UI.through), value: L(me.st.orgs[s.sellerBank]?.name ?? { en: "" }) }] : through.trim() ? [{ label: say(BANK_ACTS_UI.through), value: through.trim() }] : []),
           { label: say(BANK_ACTS_UI.under), value: say(paymentOf(s)?.name ?? BANK_ACTS_UI.documentaryCollection) },
         ]}
         confirmLabel={say(BANK_ACTS_UI.signAndPresent)}
@@ -586,8 +586,8 @@ function RecordAct({ s, me, set, acts, bare }: { s: Shipment; me: Me; set: BankS
             {returnable.map((id) => (
               <label key={id} className="flex cursor-pointer items-center gap-2.5 text-[13px]">
                 <input type="checkbox" checked={back.includes(id)} onChange={() => setBack(back.includes(id) ? back.filter((x) => x !== id) : [...back, id])} className="size-4 accent-sea-500" />
-                <span>{L(docAs(s, st.docs[id]) ?? { en: id, ar: id })}</span>
-                <span className="text-[12px] text-muted">{L(st.orgs[st.docs[id]?.submittedBy ?? ""]?.short ?? { en: "", ar: "" })}</span>
+                <span>{L(docAs(s, st.docs[id]) ?? { en: id })}</span>
+                <span className="text-[12px] text-muted">{L(st.orgs[st.docs[id]?.submittedBy ?? ""]?.short ?? { en: "" })}</span>
               </label>
             ))}
           </div>
@@ -604,7 +604,7 @@ function RecordAct({ s, me, set, acts, bare }: { s: Shipment; me: Me; set: BankS
           ...(said ? [{ label: pick === "discrepant" ? say(BANK_ACTS_UI.discrepancies) : say(BANK_ACTS_UI.note), value: said }] : []),
           ...(pick === "discrepant" && disposal ? [{ label: say(BANK_ACTS_UI.theDocuments), value: L(DISPOSAL[disposal]) }] : []),
           ...(pick === "accepted" && maturity ? [{ label: say(BANK_ACTS_UI.maturesOn), value: fmtDate(maturity, lang) }] : []),
-          ...(sent.length ? [{ label: say(BANK_ACTS_UI.returnedForCorrection), value: L(listBi(sent.map((id) => docAs(s, st.docs[id]) ?? { en: id, ar: id }), { things: true, and: false })) }] : []),
+          ...(sent.length ? [{ label: say(BANK_ACTS_UI.returnedForCorrection), value: L(listBi(sent.map((id) => docAs(s, st.docs[id]) ?? { en: id }), { things: true, and: false })) }] : []),
         ]}
         confirmLabel={say(BANK_ACTS_UI.signAndRecord)}
         onSigned={() => { recordBankAct(me.actor, s.id, set.id, pick, ref, said, sent, { ...(pick === "discrepant" && disposal ? { disposal } : {}), ...(pick === "accepted" && maturity ? { maturity: new Date(`${maturity}T12:00:00Z`).toISOString() } : {}) }); setSigning(false); setRef(""); setNote(""); setBack([]); setMaturity(""); setDisposal(null); }} />
@@ -713,7 +713,7 @@ export function AmendmentAnswer({ s, me, block }: { s: Shipment; me: Me; block?:
   const m = (block?.card as ReturnType<typeof amendmentCard> | undefined) ?? amendmentCard(st, s, me.actor);
   if (!m) return null;
   const { doc: d, words: w, changes } = m;
-  const bank = L(st.orgs[d.submittedBy]?.short ?? { en: "", ar: "" });
+  const bank = L(st.orgs[d.submittedBy]?.short ?? { en: "" });
   return (
     <Card className="mt-6 px-5 py-4">
       {/* (its title and line as its page's model has them, said once: page.ts onePage) */}

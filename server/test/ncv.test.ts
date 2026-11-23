@@ -35,7 +35,6 @@ describe("goods of no commercial value", () => {
     expect(proformaPending(s)).toBe(false);
     const inv = s.checklist.find((i) => i.type === "INV")!;
     expect(inv.label.en).toBe("Proforma invoice (no commercial value)");
-    expect(inv.label.ar).toBe("فاتورة مبدئية (بدون قيمة تجارية)");
     const asked = st.requests.filter((r) => r.shipment === id && r.to === "ningbo").flatMap((r) => r.keys).map((k) => s.checklist.find((i) => i.key === k)?.type);
     expect(asked).toContain("INV");
     // nobody holds title: a sea waybill is what Sila suggests
@@ -53,7 +52,7 @@ describe("goods of no commercial value", () => {
     const id = open(), s = file(id);
     const inv = s.checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, inv.key, { name: "pi.pdf", size: 1, sha256: "a".repeat(64) }, "link", undefined,
-      { number: "NCV-1", date: "2026-09-30", currency: "USD", total: 1200, lines: [{ desc: { en: "LED panel samples", ar: "عيّنات ألواح إضاءة" }, hs: "9405420039", qty: 12, unit: "pcs", unitPrice: 100, value: 1200, origin: "CN" }] } as never);
+      { number: "NCV-1", date: "2026-09-30", currency: "USD", total: 1200, lines: [{ desc: { en: "LED panel samples" }, hs: "9405420039", qty: 12, unit: "pcs", unitPrice: 100, value: 1200, origin: "CN" }] } as never);
     const rows = sheetRows(st, s, st.orgs.tpartner, words as never);
     expect(rows.find((r) => r.k === "Terms of payment")?.v).toBe("No commercial value");
     const duty = sheetDuty(st, s);

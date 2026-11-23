@@ -10,7 +10,7 @@ import { sendError, who } from "../http/caller";
 // wrong, unclear or missing from the corner of the screen, with the page it was on; Sila's admin reads them under
 // Suggestions and marks each handled. A link's token never goes with the page.
 
-const sent = z.object({ text: z.string().trim().min(1).max(2000), page: z.string().max(500), lang: z.enum(["en", "ar"]) }).strict();
+const sent = z.object({ text: z.string().trim().min(1).max(2000), page: z.string().max(500), lang: z.enum(["en", "ru"]) }).strict();
 
 /** The page as a path in Sila, without a request link's token. */
 export function pageOf(page: string) {

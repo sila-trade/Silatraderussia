@@ -154,7 +154,7 @@ Decision record: [ADR 0015](../adr/0015-keycloak.md) (replaces 0004).
 - **Signing in is Keycloak's.** The realm `sila` (`infra/keycloak/realm-sila.json`, imported on start) holds each
   person's sign-in: the e-mail address or a staff username, the password (its policy: 12 to 200 characters, not the
   address, not one character repeated, not a common password), the authenticator code with recovery codes, passkeys,
-  and brute-force protection. Its pages wear Sila's look in English and Arabic (`infra/keycloak/themes/sila`). Sila's
+  and brute-force protection. Its pages wear Sila's look in Russian and English (`infra/keycloak/themes/sila`). Sila's
   database maps each Keycloak user (`kc_id`) to a Sila user and keeps everything else: companies, people, seats, switches.
 - **The app server is the OpenID Connect client** (`server/src/auth/oidc.ts`, `routes/oidc.ts`): the authorization code
   flow with PKCE, the flow bound to the browser by a cookie, the ID token checked (issuer, audience, nonce, expiry, the
@@ -323,7 +323,7 @@ Decision record: [ADR 0013](../adr/0013-reference-data-and-screening.md).
 | Tariff refresh | `scripts/tariff/ru/build.sh` (`npm run ref:tariff`) | The ТН ВЭД ЕАЭС tariff from the EEC's chapter files, with the measure marks, the conformity lists and the preferences, compiled into the file the rules read |
 | Document rules | `server/src/reference/rules.ts`, `publishRules` in the core | The release's rules published into the database on start whenever it doesn't hold them (added, updated, retired; Sila admin's on/off and own rules kept), audited and in the ledger; posts whose head signed hear of new rules to sign |
 | Exchange rates | `server/src/reference/fx.ts`, table `ref_fx_rates`, `State.fx` | The Bank of Russia's daily table (cbr.ru), kept by day; installed in the rules (`setRates`) on the server and in each browser. An amount in a currency without a rate has no value in roubles: no estimate, no comparison |
-| Countries | `web/src/lib/sila/countries.ts`, `server/scripts/countries.mjs` | ISO 3166-1, English and Arabic names from CLDR |
+| Countries | `web/src/lib/sila/countries.ts`, `server/scripts/countries.mjs` | ISO 3166-1, English and Russian names from CLDR |
 | Schedule | `server/src/main.ts` | Lists checked every 2 minutes for being due (daily), screening right after; benchmarks every 10 minutes, a few at a time; exchange rates hourly for a day not yet fetched |
 | Keeping up | `server/src/ops/status.ts`, `GET /api/health/jobs`, `GET /api/ops`, Admin › Monitoring › System | Outbox items overdue, ledger events waiting for a batch and batches for their anchor, lists not checked, rates older than four days, no active tariff version or one read more than four months ago, rules that differ from the release; 503 for an uptime monitor (Render's own health check stays `/api/health`) |
 

@@ -145,7 +145,7 @@ describe("the request for a credit", () => {
   it("lists the goods the pro-forma offers, with the file's codes and origin, and says an eBL is presented electronically", () => {
     const id = open();
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-2", currency: "USD", total: 30000,
-      lines: [{ desc: { en: "Basmati rice, 1121 steam", ar: "أرز بسمتي 1121" }, hs: "", qty: 500, unit: "bag", unitPrice: 60, value: 30000, origin: "", packages: 0, netKg: 0, grossKg: 0 }] } as never);
+      lines: [{ desc: { en: "Basmati rice, 1121 steam" }, hs: "", qty: 500, unit: "bag", unitPrice: 60, value: 30000, origin: "", packages: 0, netKg: 0, grossKg: 0 }] } as never);
     // the pro-forma gives neither the code nor the origin: the file's stand in (TRADE-FLOWS S3)
     const goods = creditDetails(st, file(id)).filter((r) => r.k.en === "Goods").map((r) => r.v.en);
     expect(goods).toHaveLength(1);

@@ -98,7 +98,7 @@ export function PackRow({ s, st, ranked }: { s: Shipment; st: State; ranked?: bo
         <span className="shrink-0 text-[12.5px] font-medium">{s.eta ? fmtDate(s.eta, lang) : <span className="font-normal text-muted">{say(CUSTOMS_UI.arrivalNotKnown)}</span>}</span>
       </div>
       <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[12px] text-muted">
-        <span className="min-w-0 truncate"><Flag cc={exp?.country ?? s.origin.country} /> {L(exp?.short ?? { en: "", ar: "", ru: "" })} → {L(imp?.short ?? { en: "", ar: "", ru: "" })} · {L(POSTS[s.post].name)}</span>
+        <span className="min-w-0 truncate"><Flag cc={exp?.country ?? s.origin.country} /> {L(exp?.short ?? { en: "", ru: "" })} → {L(imp?.short ?? { en: "", ru: "" })} · {L(POSTS[s.post].name)}</span>
         {s.eta && <span className="shrink-0">{rel(s.eta, lang, now)}</span>}
       </div>
       <div className="mt-1.5 flex min-w-0 items-center gap-2 text-[12px]">
@@ -165,7 +165,7 @@ export function ValueCard({ s, st, me, card }: { s: Shipment; st: State; me?: Me
         // customs' own request, as its questions hold it (the item it opens is the importer's, on a list customs doesn't get)
         const asked = m.remit.asked;
         return <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-3 text-[12.5px]">{asked ? <span className="text-muted">{say(asked)}</span>
-          : <><button onClick={() => askDocuments(me.actor, s.id, [{ type: "REMIT", text: { en: "Proof of the price paid for this invoice: the remittance or the bank's payment advice", ar: "إثبات الثمن المدفوع عن هذه الفاتورة: الحوالة أو إشعار الدفع من البنك", ru: "Подтверждение цены, уплаченной по этому инвойсу: платежное поручение или уведомление банка о платеже" } }], byOf(by))} className="font-medium text-accent-text hover:underline">{say(CUSTOMS_UI.askForProofOfThe)}</button>
+          : <><button onClick={() => askDocuments(me.actor, s.id, [{ type: "REMIT", text: { en: "Proof of the price paid for this invoice: the remittance or the bank's payment advice", ru: "Подтверждение цены, уплаченной по этому инвойсу: платежное поручение или уведомление банка о платеже" } }], byOf(by))} className="font-medium text-accent-text hover:underline">{say(CUSTOMS_UI.askForProofOfThe)}</button>
             <AnswerBy id="remit-by" value={by} onChange={setBy} /></>}</div>;
       })()}
       {/* what the duty comes to on the documents' figures, for the officer to set against the declaration */}
@@ -281,7 +281,7 @@ export function OriginCard({ s, st, card }: { s: Shipment; st: State; card?: unk
       <dl className="divide-y divide-line border-t border-line text-[12.5px]">
         {/* (an invoice that doesn't give each line's origin is why a certificate is asked) */}
         {m.noLineOrigin && <Fact k={say(DOC.INV.short)}>{say(CUSTOMS_UI.doesnTGiveEachLine)}</Fact>}
-        {coo && <Fact k={say(CUSTOMS_UI.certificate)}>{say(m.form)} · <span className="ltr whitespace-nowrap">{coo.number}</span><span className="block text-[12px] text-faint">{L(coo.issuingBody ?? { en: "", ar: "", ru: "" })}</span></Fact>}
+        {coo && <Fact k={say(CUSTOMS_UI.certificate)}>{say(m.form)} · <span className="ltr whitespace-nowrap">{coo.number}</span><span className="block text-[12px] text-faint">{L(coo.issuingBody ?? { en: "", ru: "" })}</span></Fact>}
         {m.producer && <Fact k={say(CUSTOMS_UI.producerNamed)}>{L(m.producer.org.short)}<span className="block text-[12px] text-faint">{say(m.producer.activity)}{m.producer.freeZone ? say(m.producer.freeZone) : ""}{m.producer.org.kyb?.checks.registry.ref ? <> · <span className="ltr whitespace-nowrap">{m.producer.org.kyb.checks.registry.ref}</span></> : ""}</span></Fact>}
         {m.shippedFrom && <Fact k={say(CUSTOMS_UI.shippedFrom)}>{L(m.shippedFrom)}{s.origin.place && <> · {L(s.origin.place)}</>}</Fact>}
       </dl>
@@ -332,7 +332,7 @@ export function ExportCard({ s, st, me, card }: { s: Shipment; st: State; me?: M
   const money = (v: number, cur?: string) => fmtMoney(Math.round(v), cur ?? s.currency, lang);
   return (
     <Card>
-      <CardHeader title={<>{say(DOC.EXPORTDECL.name)} · <span className="ltr whitespace-nowrap">{g.doc.number}</span></>} sub={<>{L(g.doc.issuingBody ?? { en: "", ar: "", ru: "" })} · {fmtDate(g.doc.date, lang)}</>}
+      <CardHeader title={<>{say(DOC.EXPORTDECL.name)} · <span className="ltr whitespace-nowrap">{g.doc.number}</span></>} sub={<>{L(g.doc.issuingBody ?? { en: "", ru: "" })} · {fmtDate(g.doc.date, lang)}</>}
         action={m.badge ? <Badge tone={m.badge.tone}>{say(m.badge.words)}</Badge> : undefined} />
       <ul className="divide-y divide-line border-t border-line text-[12.5px]">
         {m.lines.map(({ data: { x }, under, stake }) => {

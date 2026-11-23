@@ -31,8 +31,7 @@ import { decisionWords, recordActWords } from "@core/bank-words";
 import { linesFor } from "@core/parties";
 import { planFor } from "@core/plan";
 import { seed } from "@core/seed";
-import type { ChecklistItem, DocType, Line, Org, State } from "@core/types";
-import { msg, renderBi } from "@core/msg";
+import type { ChecklistItem, Line, Org, State } from "@core/types";
 import { viewFor } from "@core/view";
 import { checklistCard } from "@core/checklist-card";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -50,7 +49,7 @@ const actor = (org: string) => ({ org, person: Object.values(st.people).find((p)
 /** a company's reader at its seat, as its desk reads the file (desk-page.ts) */
 const meOf = (org: string) => { const v = viewFor(st, org), p = Object.values(v.people).find((x) => x.org === org && !x.left)!;
   return { ws: v.orgs[org].kind === "broker" ? "broker" : "trade", org: v.orgs[org], person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof deskPage>[0]; };
-const b = (en: string) => ({ en, ar: en });
+const b = (en: string) => ({ en });
 /** The supplier's proforma for the lamps, as its form takes it: each line's quantity, price and value (form.ts). */
 const PI_LAMPS = (qty = 10, price = 10) => ({ number: "PI-1", currency: "USD", total: qty * price,
   lines: [{ desc: b("LED lamps"), hs: "", qty, unit: "pcs", unitPrice: price, value: qty * price, netKg: 0, grossKg: 0, packages: 0, origin: "" }] });
@@ -186,7 +185,6 @@ describe("a finished file's documents and goods (D201 to D203)", () => {
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     delete inv.dueAt;
     expect(goodsWaitingWords(st, file(id)).sub.en).not.toMatch(/due/);
-    expect(goodsWaitingWords(st, file(id)).sub.ar).not.toMatch(/الموعد|يُستحق|موعد/);
     inv.dueAt = "2026-10-20T09:00:00.000Z";
     expect(goodsWaitingWords(st, file(id)).sub.en).toMatch(/, due 20 Oct 2026\.$/);
   });
@@ -206,18 +204,17 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     const contract = file(id).checklist.find((i) => i.type === "CONTRACT");
     if (contract) FORM.submitDocument(st, imp, id, contract.key, { name: "contract.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined, { number: "RU-77/2026" } as never);
     COMMANDS.releaseDocuments(st, imp, id, ["fts", "tpartner"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
-    COMMANDS.askQuestion(st, actor("fts"), id, { en: "The export declaration", ar: "بيان التصدير" }, "EXPORTDECL");
+    COMMANDS.askQuestion(st, actor("fts"), id, { en: "The export declaration" }, "EXPORTDECL");
     const asked = file(id).checklist.find((i) => i.type === "EXPORTDECL" && !!i.question)!;
     if (asked.owner !== "ningbo") COMMANDS.passOn(st, imp, id, [asked.key]);
-    const body = (lang: "en" | "ar") => {
+    const body = (_lang: "en") => {
       const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!;
       const me = { ws: "trade", org: v.orgs.gorizont, person: v.people["p-sokolova"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
-      return planFor(s, me, Date.parse(AT), (lang === "en" ? words : { L: (x: { ar: string }) => x.ar, lang: "ar", tx: (_e: string, a: string) => a }) as never).body ?? "";
+      return planFor(s, me, Date.parse(AT), words as never).body ?? "";
     };
     const en = body("en");
     expect(en).toMatch(/export declaration \(asked by [^)]+\)/);
     expect(en).not.toMatch(/asked by [^.()]* and /);
-    expect(body("ar")).toMatch(/بيان التصدير \(بطلب من [^)]+\)/);
     // the supplier sends it: the importer's step is to send it to customs, which answers the request (D258), not a
     // question to answer in words
     FORM.submitDocument(st, supplier, id, asked.key, { name: "ed.pdf", size: 1000, sha256: "e".repeat(64) }, "link", undefined, { number: "ED-1", date: AT });
@@ -238,8 +235,6 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     const s = st.shipments[0];
     expect(filingPackageWords(st, s, { attached: 1, passed: 1, toNote: 0 }).sub.en).toBe("One PDF to attach in the customs system: the check report, the values and the signed document.");
     expect(filingPackageWords(st, s, { attached: 3, passed: 3, toNote: 0 }).sub.en).toBe("One PDF to attach in the customs system: the check report, the values and the 3 signed documents.");
-    expect(filingPackageWords(st, s, { attached: 1, passed: 1, toNote: 0 }).sub.ar).toBe("ملف PDF واحد يُرفق في النظام الجمركي: تقرير الفحص والقيم والمستند الموقّع.");
-    expect(filingPackageWords(st, s, { attached: 3, passed: 3, toNote: 0 }).sub.ar).toBe("ملف PDF واحد يُرفق في النظام الجمركي: تقرير الفحص والقيم والمستندات الموقّعة (3).");
   });
 
   it("the history of a file sent to customs before arrival says it goes starting with the supplier's invoice, not as if it were in (R20 on Test)", () => {
@@ -266,7 +261,7 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
   });
 
   it("a corrected document sent again of the sender's own accord: the old reason it was returned for no longer shows (R21 on Test, D268)", () => {
-    const why = { en: "The commercial invoice states 4,860 kg and the CMR states 4,980 kg.", ar: "x" };
+    const why = { en: "The commercial invoice states 4,860 kg and the CMR states 4,980 kg." };
     expect(reasonNow({ key: "k", type: "CMR", state: "needs_correction", reason: why } as never)).toEqual(why);
     expect(reasonNow({ key: "k", type: "CMR", state: "checked", reason: why } as never)).toBeUndefined();
     expect(reasonNow({ key: "k", type: "EXPORTDECL", state: "to_submit", addedBy: "customs", reason: why } as never)).toEqual(why);
@@ -294,7 +289,6 @@ describe("a shipment asked of a broker after it sailed or arrived (W4)", () => {
   const x = { id: "SF-1", importer: "gorizont", exporter: "ningbo", goods: b("Tiles"), mode: "sea" as const, post: "spb", etd: "2026-09-20T00:00:00.000Z", eta: "2026-10-01T00:00:00.000Z" };
   it("reads the arrival as done from its day, in both languages", () => {
     expect(askedLine(st, x, true).en).toContain("arrived 1 Oct 2026");
-    expect(askedLine(st, x, true).ar).toContain("وصلت");
     expect(askedBriefWords(st, x).dates.en).toBe("Left 20 Sept 2026 · arrived 1 Oct 2026");
   });
   it("and as to come before it", () => {
@@ -315,7 +309,6 @@ describe("a busy broker's requests, the first to arrive first (W6)", () => {
     expect(askedDeskLine(asked[0], "2026-10-01").en).toBe("Desk lamps · arrived 28 Sept 2026".replace("Desk lamps", asked[0].goods.en));
     expect(askedDeskLine(asked[1], "2026-10-01").en).toMatch(/ · arrives 3 Oct 2026$/);
     expect(askedDeskLine(asked[3], "2026-10-01").en).toMatch(/ · arrival not known yet$/);
-    expect(askedDeskLine(asked[3], "2026-10-01").ar).toMatch(/موعد الوصول غير معروف بعد$/);
     // the desk says it under each request, in that order (desk-page.ts deskPage, what the broker's desk draws)
     const rows = deskPage(meOf("tpartner"), Date.parse(AT)).find((b) => b.id === "needs you")!.rows!.filter((r) => [far, none, came, near].includes(r.key!));
     expect(rows.map((r) => r.key)).toEqual([came, near, far, none]);
@@ -452,7 +445,7 @@ describe("the seller's instruction once its collection went unpaid starts with n
 
 describe("refusing its bank's request, the importer reads only the reason box (manual run E6, F16)", () => {
   it("what it is asked over its answer, the question when it marks it done, nothing when it refuses", () => {
-    const w = { what: { en: "Pay USD 45,585 by 25 Nov 2026 ... Then mark it paid", ar: "x" }, confirm: { en: "Have you paid?", ar: "y" } };
+    const w = { what: { en: "Pay USD 45,585 by 25 Nov 2026 ... Then mark it paid" }, confirm: { en: "Have you paid?" } };
     expect(answerLine(w, "")).toBe(w.what);
     expect(answerLine(w, "done")).toBe(w.confirm);
     expect(answerLine(w, "refuse")).toBeUndefined();
@@ -588,10 +581,9 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     // one it can't correct now (presented to the bank, which alone sends it back): the warning, never "send a corrected
     // version" with no way to send one (manual run 16, M163)
     expect(ownWarnings(s, inv, "ningbo", false).map((w) => w.en)).toEqual(["Differs from your proforma: unit price USD 0.58 on the invoice, USD 0.85 on the proforma"]);
-    expect(ownWarnings(s, inv, "ningbo", false)[0].ar).not.toMatch(/نسخة مصححة/);
     // any other warning on its own document, said the same way; none on another's, none on who signed
-    const terms = { key: "terms", label: { en: "x", ar: "x" }, state: "warn" as const, docs: [inv.doc!], detail: { en: "The invoice doesn't state its delivery terms, so the file's CIF Saint Petersburg applies", ar: "لا تذكر الفاتورة شرط التسليم" } };
-    const signed = { ...terms, key: "issuer", detail: { en: "Verification still pending", ar: "لم يكتمل" } };
+    const terms = { key: "terms", label: { en: "x" }, state: "warn" as const, docs: [inv.doc!], detail: { en: "The invoice doesn't state its delivery terms, so the file's CIF Saint Petersburg applies" } };
+    const signed = { ...terms, key: "issuer", detail: { en: "Verification still pending" } };
     const other = s.checklist.find((i) => i.doc && i.owner !== "ningbo");
     const mixed = { ...terms, key: "account", docs: [inv.doc!, ...(other ? [other.doc!] : ["DOC-X"])] };
     const words = ownWarnings({ ...s, checks: [...s.checks, terms, signed, mixed] }, inv, "ningbo").map((w) => w.en);
@@ -599,8 +591,6 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     expect(words).toHaveLength(2);
     // what to do is said once, after the last of them (manual run E1: under each, it read twice on the invoice's row)
     expect(words[0]).toBe("Differs from your proforma: unit price USD 0.58 on the invoice, USD 0.85 on the proforma");
-    const ar = ownWarnings({ ...s, checks: [...s.checks, terms] }, inv, "ningbo").map((w) => w.ar);
-    expect(ar.filter((w) => /نسخة مصححة/.test(w))).toHaveLength(1);
     // nothing for another company reading the same row
     expect(ownWarnings(s, inv, "gorizont")).toEqual([]);
     // the supplier's page (by link and in its account) says them on the row: its asked row's card carries them
@@ -633,7 +623,7 @@ describe("a corrected version, said as one (owner, 7 Nov: small)", () => {
     // (run K, 10 November: a line's amount corrected on its own, 2,000 × 6.80 printed 16,300, is named as such, never as
     // the sum of the lines, "total 33,700 → 31,000", which the paper never printed)
     const two = (v: number) => ({ ...first, total: 17400 + v, lines: [{ ...line(14.5), qty: 1200, value: 17400 }, { ...line(6.8), qty: 2000, unitPrice: 6.8, value: v }] }) as typeof first;
-    expect(versionChanges(two(16300), two(13600))).toEqual({ en: "line 2 amount 16,300 → 13,600", ar: "البند 2: القيمة من 16,300 إلى 13,600" });
+    expect(versionChanges(two(16300), two(13600))).toEqual({ en: "line 2 amount 16,300 → 13,600" });
     const told = st.notices.filter((x) => x.org === "gorizont" && /corrected/.test(x.title.en));
     expect(told.at(-1)?.title.en).toMatch(/^Commercial invoice corrected · /);
     expect(told.at(-1)?.body.en).toMatch(/: unit price 5\.80 → 8\.50, total 58 → 85$/);
@@ -708,12 +698,11 @@ describe("a file whose title names another document (owner, 7 Nov)", () => {
 });
 
 describe("a collection set's cover names where the goods leave from, not where they were made (Y7, 8 Nov)", () => {
-  const goods = { en: "Luminaires and lighting fittings", ar: "وحدات إنارة" };
+  const goods = { en: "Luminaires and lighting fittings" };
   it("Chinese goods from a Dubai stock, by road: from Dubai, made in China", () => {
-    const w = setGoods({ goods, post: "pogranichny", origin: { country: "CN", from: "AE", place: { en: "Dubai", ar: "دبي" } } } as never);
+    const w = setGoods({ goods, post: "pogranichny", origin: { country: "CN", from: "AE", place: { en: "Dubai" } } } as never);
     expect(w.en).toBe("Luminaires and lighting fittings, made in China · Dubai to Pogranichny road crossing");
     expect(w.en).not.toMatch(/China to/);
-    expect(w.ar).toContain("منشؤها الصين");
   });
   it("goods leaving from the country they were made in: that country, nothing more", () => {
     const w = setGoods({ goods, post: "spb", origin: { country: "CN" } } as never);
@@ -742,7 +731,6 @@ describe("the sent line agrees with a document's Arabic name (owner, 8 Nov: «أ
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined,
       { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     const line = (t: string) => { const i = file(id).checklist.find((x) => x.type === t)!; return askedItemLine(st, file(id), i, st.orgs.ningbo, { open: false, now: Date.parse(AT) }); };
-    expect(line("INV")?.ar).toMatch(/^أُرسلت /);
     expect(line("INV")?.en).toMatch(/^Sent /);
   });
 });
@@ -833,10 +821,9 @@ describe("a collection asking another amount than the invoice is noted for the i
     expect(chargesOnImporter({ collectionTerms: { charges: "drawer" } } as never)).toBe(false);
   });
   it("the importer is told to settle the difference with its seller before accepting; the seller, what its buyer is asked", () => {
-    const d = { asked: "USD 29,600", invoiced: "USD 29,800" }, req = { en: "request for acceptance", ar: "طلب القبول" };
+    const d = { asked: "USD 29,600", invoiced: "USD 29,800" }, req = { en: "request for acceptance" };
     expect(askVsInvoiceWords(d, req, "Delta Lighting", "importer", true)).toEqual({
-      en: "The invoice is for USD 29,800, the request for acceptance for USD 29,600: check the difference with Delta Lighting before you accept.",
-      ar: "الفاتورة بمبلغ USD 29,800، وطلب القبول بمبلغ USD 29,600: تحقّقوا من الفرق مع Delta Lighting قبل القبول." });
+      en: "The invoice is for USD 29,800, the request for acceptance for USD 29,600: check the difference with Delta Lighting before you accept." });
     expect(askVsInvoiceWords(d, req, "Sila Test Bank", "seller", true).en).toBe("Sila Test Bank's request for acceptance is for USD 29,600, your invoice for USD 29,800.");
   });
 });
@@ -868,7 +855,6 @@ describe("a bank releasing the documents signs to the goods consigned to it too 
     const title = (x: typeof s, pick: Parameters<typeof recordActWords>[3]) => recordActWords(st, x, set, pick).signTitle;
     const held = { ...s, bankHold: { bank: "severny" } };
     expect(title(held, "released").en).toMatch(/^.+, with the goods consigned to you: set BDS-T$/);
-    expect(title(held, "released").ar).toMatch(/ومعها البضاعة المرسلة إليكم/);
     // (released already, held for another bank, nothing held, or another act: the act alone)
     expect(title({ ...held, bankHold: { bank: "severny", released: { at: AT, ref: "R1", by: "p-x" } } }, "released").en).not.toMatch(/goods/);
     expect(title({ ...s, bankHold: { bank: "other" } }, "released").en).not.toMatch(/goods/);
@@ -883,35 +869,18 @@ describe("a package count in a weight mismatch, as a count (manual run 29)", () 
     const said = weightMismatch({ mode: "air", billKind: undefined } as never, [doc("PROFORMA", 2), doc("PL", 1)]);
     expect(said.en).toMatch(/states 1 package\./);
     expect(said.en).not.toMatch(/\b1 packages/);
-    expect(said.ar).toMatch(/طرد واحد/);
-    expect(said.ar).not.toMatch(/1 طرداً/);
   });
 });
 
 describe("packages and their kind, as a count (manual run 29)", () => {
-  it("says one carton as one package, the kind named after the count, in English and in Arabic", () => {
+  it("says one carton as one package, the kind named after the count", () => {
     expect(packagesIn(1, "CT", "en")).toBe("1 package (cartons)");
     expect(packagesIn(2, "CT", "en")).toBe("2 packages (cartons)");
-    expect(packagesIn(1, "CT", "ar")).toBe("طرد واحد (كراتين)");
-    expect(packagesIn(2, "CT", "ar")).not.toMatch(/^2 /);
     // (no kind on the packing list: the number alone, under its column's heading)
     expect(packagesIn(2, undefined, "en")).toBe("2");
   });
 });
 
-describe("a document's verb agrees with it in Arabic (manual run E1)", () => {
-  it("\"added\" for a packing list or proforma, feminine; for a bill of lading, masculine; \"shows\" for an air waybill, feminine", () => {
-    const s = st.shipments[0];
-    const added = (t: DocType) => renderBi(msg("title.addDocument.2", { type: { docType: t } }), { st, s }).ar;
-    // (manual run E1: "أُضيف قائمة التعبئة", the verb masculine before a feminine document)
-    expect(added("PL")).toBe("أُضيفت قائمة التعبئة");
-    expect(added("PROFORMA")).toBe("أُضيفت الفاتورة المبدئية");
-    expect(added("BL")).toMatch(/^أُضيف سند الشحن/);
-    const shows = (t: DocType) => renderBi(msg("bankRules.shipped.latest", { type: { docType: t }, shipped: { date: "2026-10-28" }, latest: { date: "2026-10-31" } }), { st, s }).ar;
-    expect(shows("AWB")).toMatch(/^تُظهر وثيقة الشحن الجوي/);
-    expect(shows("BL")).toMatch(/^يُظهر سند الشحن/);
-  });
-});
 
 describe("the file's code a document's line takes, one rule for the form and the server (manual run E1)", () => {
   it("a further line printed under the heading the file codes one way only takes that code; a line of Russia's own, or another heading, none", () => {
@@ -948,8 +917,8 @@ describe("a document sent back for correction after its deadline isn't late on t
   it("a warning its document was sent back for is said once, as the reason (manual run E1)", () => {
     // (the supplier's row read "Italy on the invoice, Spain when the file was opened" and, under it, "Oazis Customs
     // Clearance asked for the correction: Italy on the invoice, Spain when the file was opened")
-    const detail = { en: "Italy on the invoice, Spain when the file was opened", ar: "إيطاليا في الفاتورة، وإسبانيا عند فتح الملف" };
-    const checks = [{ key: "origin", label: { en: "Origin agrees", ar: "المنشأ متطابق" }, state: "warn" as const, docs: ["D1"], detail }];
+    const detail = { en: "Italy on the invoice, Spain when the file was opened" };
+    const checks = [{ key: "origin", label: { en: "Origin agrees" }, state: "warn" as const, docs: ["D1"], detail }];
     const checklist = [{ key: "INV", type: "INV", owner: "ningbo", doc: "D1" }] as never as ChecklistItem[];
     const sent = { doc: "D1", owner: "ningbo", state: "checked" as const, reason: undefined };
     expect(ownWarnings({ checks, checklist }, sent, "ningbo").map((w) => w.en)).toEqual(["Italy on the invoice, Spain when the file was opened. If it's a mistake, send a corrected version"]);
@@ -963,7 +932,7 @@ describe("declining a shipment says whom it tells (manual run E2)", () => {
   it("under a title that names only the file, the line names the importer; under an appointment's, which names it, \"it\"", () => {
     const shipment = { importer: "gorizont", file: "SF-26-01025" }, appointment = { importer: "gorizont" };
     const gorizont = st.orgs.gorizont.short;
-    for (const lang of ["en", "ar"] as const) {
+    for (const lang of ["en"] as const) {
       expect(brokerDeclineTitle(st, shipment)[lang]).not.toContain(gorizont[lang]);
       expect(brokerDeclineLine(st, shipment)[lang]).toContain(gorizont[lang]);
       expect(brokerDeclineTitle(st, appointment)[lang]).toContain(gorizont[lang]);

@@ -47,8 +47,6 @@ const savedName = (s: Shipment, d: Doc) => {
   return `${s.id} ${docOn(s, d.type).en} ${d.number}`.replace(/[\\/:*?"<>|]+/g, "-").trim() + ext;
 };
 
-/** A reference with an Arabic date after it ("IHK-K-26-0418821 · 23 أكتوبر 2026"): only the reference reads left to right. */
-const mixed = (v: string) => /[\u0600-\u06FF]/.test(v) && v.includes(" · ");
 
 function CopyBtn({ value }: { value: string }) {
   const [done, setDone] = useState(false);
@@ -187,7 +185,7 @@ function Inner() {
             <div className="mt-1.5 text-[14px]">{L(s.goods)} · <OrgLine org={imp} /></div>
             <div className="mt-1"><RouteLine s={s} /></div>
           </div>
-          <HasOwnBack /><Link href={`/broker/file/?id=${s.id}`} className={btn.ghost}><ArrowLeft className="size-4 rtl:-scale-x-100" />{say(DECLARATION_UI.backToTheFile)}</Link>
+          <HasOwnBack /><Link href={`/broker/file/?id=${s.id}`} className={btn.ghost}><ArrowLeft className="size-4" />{say(DECLARATION_UI.backToTheFile)}</Link>
         </div>
       </div>
 
@@ -220,7 +218,7 @@ function Inner() {
                 {h.group !== header[i - 1]?.group && <div className="bg-surface-2/60 px-5 py-1.5 text-[12px] font-semibold text-muted">{L(SHEET_GROUPS[h.group])}</div>}
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-5 py-2.5 sm:grid-cols-[13rem_minmax(0,1fr)_auto]">
                   <dt className="col-span-2 text-[12px] text-muted sm:col-span-1 sm:text-[13px]">{h.k}</dt>
-                  <dd className={cx("min-w-0 break-words font-medium", h.id && h.v !== "—" && !mixed(h.v) && "ltr text-start font-mono text-[12.5px]")}>{h.id && mixed(h.v) ? <><span className="ltr font-mono text-[12.5px]">{h.v.slice(0, h.v.indexOf(" · "))}</span>{h.v.slice(h.v.indexOf(" · "))}</> : h.v}</dd>
+                  <dd className={cx("min-w-0 break-words font-medium", h.id && h.v !== "—" && "ltr text-start font-mono text-[12.5px]")}>{h.v}</dd>
                   <div className="flex items-center gap-1.5">{src(h)}<CopyBtn value={h.v} /></div>
                 </div>
               </div>))}
@@ -270,7 +268,7 @@ function Inner() {
                 <li key={i} className="space-y-1.5 px-5 py-3">
                   <div className="flex items-start justify-between gap-2"><span className="font-medium"><span className="text-faint">{i + 1}. </span>{L(l.desc)}</span><CopyBtn value={L(l.desc)} /></div>
                   {kw && <div className="text-[12px] text-muted">{say(DECLARATION_UI.tariff)}: {L(lineName(kw))}</div>}
-                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.hsCode)} · {L(COUNTRY[l.origin] ?? { en: l.origin, ar: l.origin })}</span><span className="flex items-center gap-1"><span className={cx("ltr font-mono", !isTariffCode(l.hs) && "text-bad")}>{l.hs}</span><CopyBtn value={l.hs} /></span></div>
+                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.hsCode)} · {L(COUNTRY[l.origin] ?? { en: l.origin })}</span><span className="flex items-center gap-1"><span className={cx("ltr font-mono", !isTariffCode(l.hs) && "text-bad")}>{l.hs}</span><CopyBtn value={l.hs} /></span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.packagesTariffQuantity)}</span><span className="flex items-center gap-1 tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)} · {tq ? `${n(tq.qty)} ${L(tariffUnitWord(tq.qty, tq.unit))}` : "—"}{tq && <CopyBtn value={String(tq.qty)} />}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.quantityNetGross)}</span><span className="tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)} · {n(plLine.netKg)} · {kgIn(n(plLine.grossKg), lang)}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.value)} ({inv?.currency})</span><span className="flex items-center gap-1 tabular-nums">{n(l.value)}<CopyBtn value={String(l.value)} /></span></div>
@@ -298,7 +296,7 @@ function Inner() {
                       <td className="px-3 py-3 text-faint">{i + 1}</td>
                       <td className="min-w-[200px] px-3 py-3"><div className="flex items-center gap-1.5"><span className="min-w-0">{L(l.desc)}</span><CopyBtn value={L(l.desc)} /></div>{kw && <div className="mt-0.5 text-[12px] text-muted">{say(DECLARATION_UI.tariff)}: {L(lineName(kw))}</div>}</td>
                       <td className="px-3 py-3"><div className="flex items-center gap-1"><span className={cx("ltr font-mono", !isTariffCode(l.hs) && "text-bad")}>{l.hs}</span><CopyBtn value={l.hs} /></div>{used > 0 && <div className="text-[12px] text-ok">{say(usedBeforeWords(used))}</div>}</td>
-                      <td className="px-3 py-3">{L(COUNTRY[l.origin] ?? { en: l.origin, ar: l.origin })}</td>
+                      <td className="px-3 py-3">{L(COUNTRY[l.origin] ?? { en: l.origin })}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{tq ? <div className="flex items-center justify-end gap-1">{n(tq.qty)} {L(tariffUnitWord(tq.qty, tq.unit))}<CopyBtn value={String(tq.qty)} /></div> : "—"}</td>

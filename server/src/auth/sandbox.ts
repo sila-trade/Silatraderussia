@@ -27,6 +27,5 @@ export async function ownSeat(pool: Pool, userId: string, person: string): Promi
 
 /** "Elena Sokolova (Gorizont) · opened by Anna Grigorieva (Sila) in the sandbox": who did it, and who was at the keys */
 export const openedBy = (who: Bi, admin: { name: Bi; org: Bi }): Bi => ({
-  en: `${who.en} · opened by ${admin.name.en} (${admin.org.en}) in the sandbox`,
-  ar: `${who.ar} · فتحه ${admin.name.ar} (${admin.org.ar}) في بيئة الاختبار`, ru: `${ruOf(who)} · открыто ${ruOf(admin.name)} (${ruOf(admin.org)}) в песочнице`,
+  en: `${who.en} · opened by ${admin.name.en} (${admin.org.en}) in the sandbox`, ru: `${ruOf(who)} · открыто ${ruOf(admin.name)} (${ruOf(admin.org)}) в песочнице`,
 });

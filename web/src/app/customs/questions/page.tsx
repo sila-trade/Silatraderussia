@@ -48,7 +48,7 @@ export default function CustomsQuestions() {
                     <span className="ltr font-mono text-[12px]">{s.id}</span>
                     <span>· {L(s.goods)}</span>
                     {row.about && <span className="text-faint">· {L(row.about)}</span>}
-                    <span>· {L(st.people[q.by]?.name ?? { en: "", ar: "" })} · {fmtDate(q.at, lang, true)}</span>
+                    <span>· {L(st.people[q.by]?.name ?? { en: "" })} · {fmtDate(q.at, lang, true)}</span>
                   </div>
                   <p className="mt-1.5 text-[13.5px] text-fg">{L(q.text)}</p>
                   <QuestionReplies q={q} st={st} s={s} />

@@ -97,7 +97,7 @@ describe("a valuation query", () => {
   it("reaches the body that asked: the remittance the importer sends customs, and no one else", () => {
     const id = sentIn(["1006302100"]);
     const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
-    COMMANDS.askDocuments(st, officer, id, [{ type: "REMIT", text: { en: "Proof of the price paid, please.", ar: "إثبات الثمن المدفوع من فضلكم." } }]);
+    COMMANDS.askDocuments(st, officer, id, [{ type: "REMIT", text: { en: "Proof of the price paid, please." } }]);
     const it = file(id).checklist.find((i) => i.type === "REMIT" && i.question)!;
     expect(it.owner).toBe("gorizont");
     FORM.submitDocument(st, imp, id, it.key, { name: "remit.pdf", size: 1000 }, "member", undefined, { number: "TT-881" });

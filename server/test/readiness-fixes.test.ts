@@ -25,7 +25,7 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const itemOf = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const lamps = { hs: "9405420039", desc: { en: "LED lamps", ar: "مصابيح" }, unit: "PCE", origin: "CN" };
+const lamps = { hs: "9405420039", desc: { en: "LED lamps" }, unit: "PCE", origin: "CN" };
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
     codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
@@ -61,16 +61,16 @@ describe("the readiness sweep's fixes", () => {
 
   it("a file a body's ban holds, and nothing else, reads as held, not as problems to fix (41)", () => {
     const s = file(open());
-    s.checks = [{ key: "measures", label: { en: "", ar: "" }, state: "fail", docs: [], detail: { en: "", ar: "" } }];
+    s.checks = [{ key: "measures", label: { en: "" }, state: "fail", docs: [], detail: { en: "" } }];
     expect(stage(s)).toBe("held");
-    s.checks.push({ key: "math", label: { en: "", ar: "" }, state: "fail", docs: [], detail: { en: "", ar: "" } });
+    s.checks.push({ key: "math", label: { en: "" }, state: "fail", docs: [], detail: { en: "" } });
     expect(stage(s)).toBe("problems");
   });
 
   it("the broker is told of a document customs asked the importer for as that request, and customs that it is in (45, 46)", () => {
     const id = open(); invoice(id);
     COMMANDS.releaseDocuments(st, imp, id, ["fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
-    COMMANDS.askDocuments(st, officer(), id, [{ type: "CONTRACT", text: { en: "The contract of sale, for the price agreed", ar: "عقد البيع" } }]);
+    COMMANDS.askDocuments(st, officer(), id, [{ type: "CONTRACT", text: { en: "The contract of sale, for the price agreed" } }]);
     const p = planOf("tpartner", id)!;
     expect(p.title).toMatch(/ asks Gorizont Trade for the /);
     expect(p).toMatchObject({ tone: "wait", primary: { label: "Answer in words" } });

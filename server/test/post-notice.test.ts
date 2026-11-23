@@ -30,10 +30,8 @@ describe("the post's notice on the importer's Customs card", () => {
     st.posts.spb = { notice: 5, noticeBy: { at: AT, by: "p-head" } };
     expect(customsSwitchWords(st, file(id), "gorizont").notice).toEqual({
       en: "Baltic customs post (electronic declaration centre) asks to see the file at least 5 days before the goods arrive.",
-      ar: "تطلب Baltic customs post (electronic declaration centre) الاطّلاع على الملف قبل وصول البضاعة بـ5 أيام على الأقل.",
     });
     st.posts.spb = { notice: 1, noticeBy: { at: AT, by: "p-head" } };
-    expect(customsSwitchWords(st, file(id), "gorizont").notice?.ar).toContain("بيوم واحد");
     // a file kept from customs, or goods already in, have no notice to give
     const kept = open({ share: false });
     expect(customsSwitchWords(st, file(kept), "gorizont").notice).toBeUndefined();

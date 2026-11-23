@@ -22,7 +22,7 @@ const G = DOC_GROUPS as Record<string, DocType[]>;
 export const COMMERCIAL = G.commercial, PACKING = G.packing, SEA = G.sea, AIR = G.air, ROAD = G.road, CERTIFICATE = G.certificate,
   PAPER = G.paper, COVERS_GOODS = G.coversGoods, CHARGES = G.charges;
 export const TRANSPORT = [...SEA, ...AIR, ...ROAD];
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** What a row's rules read: the document's type, what is on its form, and, where the form is open, its file. */
 export type FieldCtx = { type: DocType; value: Entered; payment?: Payment;
@@ -80,18 +80,18 @@ const carried = (c: FieldCtx): Mode => c.s?.mode ?? (SEA.includes(c.type) ? "sea
  * (MT700 field 32B), the freight's, a bank's request's (what it asks), a bill of exchange's (a sum certain in money:
  * Geneva Uniform Law on Bills of Exchange, Art. 1(2)), which a collection's amount is taken from (manual run E6, F12). */
 export const STATES_AMOUNT: Partial<Record<DocType, Bi>> = {
-  LC: b("Enter the credit's currency and amount.", "أدخلوا عملة الاعتماد ومبلغه.", "Введите валюту и сумму аккредитива."),
-  FREIGHT: b("Enter the freight's currency and amount.", "أدخلوا عملة أجور الشحن ومبلغها.", "Введите валюту и сумму фрахта."),
-  BANKADV: b("Enter the amount the request asks, and its currency.", "أدخلوا المبلغ المطلوب في الطلب وعملته.", "Введите запрашиваемую сумму и ее валюту."),
-  BOE: b("Enter the bill of exchange's currency and amount.", "أدخلوا عملة الكمبيالة ومبلغها.", "Введите валюту и сумму переводного векселя."),
+  LC: b("Enter the credit's currency and amount.", "Введите валюту и сумму аккредитива."),
+  FREIGHT: b("Enter the freight's currency and amount.", "Введите валюту и сумму фрахта."),
+  BANKADV: b("Enter the amount the request asks, and its currency.", "Введите запрашиваемую сумму и ее валюту."),
+  BOE: b("Enter the bill of exchange's currency and amount.", "Введите валюту и сумму переводного векселя."),
 };
 const ofInvoice = (t: DocType) => COMMERCIAL.includes(t) || t === "EXPORTDECL";
 /** the seller's bank where money moves on the document (engine.ts asksBank): what its sender is told while it is missing */
 const bankNeed = (c: FieldCtx): Bi | undefined => !asksBank(c.type, c.payment) ? undefined : c.type === "INV"
-  ? c.seller ? b("Enter your bank, its SWIFT code and your account, as your invoice states them.", "أدخلوا بنككم ورمز السويفت وحسابكم كما تذكرها فاتورتكم.", "Укажите ваш банк, его код SWIFT и ваш счет так, как они указаны в вашем инвойсе.")
-    : b("Enter the seller's bank, its SWIFT code and the account, as the invoice states them.", "أدخلوا بنك البائع ورمز السويفت والحساب كما تذكرها الفاتورة.", "Укажите банк продавца, его код SWIFT и счет так, как они указаны в инвойсе.")
-  : c.seller ? b("Enter your bank, its SWIFT code and your account, as your proforma states them.", "أدخلوا بنككم ورمز السويفت وحسابكم كما تذكرها فاتورتكم المبدئية.", "Укажите ваш банк, его код SWIFT и ваш счет так, как они указаны в вашем проформе-инвойсе.")
-    : b("Enter the seller's bank, its SWIFT code and the account, as the proforma states them.", "أدخلوا بنك البائع ورمز السويفت والحساب كما تذكرها الفاتورة المبدئية.", "Укажите банк продавца, его код SWIFT и счет так, как они указаны в проформе-инвойсе.");
+  ? c.seller ? b("Enter your bank, its SWIFT code and your account, as your invoice states them.", "Укажите ваш банк, его код SWIFT и ваш счет так, как они указаны в вашем инвойсе.")
+    : b("Enter the seller's bank, its SWIFT code and the account, as the invoice states them.", "Укажите банк продавца, его код SWIFT и счет так, как они указаны в инвойсе.")
+  : c.seller ? b("Enter your bank, its SWIFT code and your account, as your proforma states them.", "Укажите ваш банк, его код SWIFT и ваш счет так, как они указаны в вашем проформе-инвойсе.")
+    : b("Enter the seller's bank, its SWIFT code and the account, as the proforma states them.", "Укажите банк продавца, его код SWIFT и счет так, как они указаны в проформе-инвойсе.");
 const currencyRow = (need?: (c: FieldCtx) => Bi | undefined): Row => ({ key: "currency", widget: "currency", label: ui(ENTRY_UI.currency), read: "currency", start: () => "", ...(need ? { need } : {}) });
 const amountNeed = (c: FieldCtx) => STATES_AMOUNT[c.type];
 const positive = (v: unknown) => !(Number(v) > 0);
@@ -109,9 +109,9 @@ export function docFields(type: DocType): Row[] {
   const rows: Row[] = [];
   const add = (...r: Row[]) => rows.push(...r);
   const inv = ofInvoice(type);
-  add(text("number", ui(ENTRY_UI.numberOnTheDocument), { ltr: true, need: () => b("Enter the number on the document.", "أدخلوا الرقم الوارد في المستند.", "Укажите номер документа."), start: () => "" }));
+  add(text("number", ui(ENTRY_UI.numberOnTheDocument), { ltr: true, need: () => b("Enter the number on the document.", "Укажите номер документа."), start: () => "" }));
   add(day("date", ui(ENTRY_UI.dateOnTheDocument)));
-  if (COMMERCIAL.includes(type)) add(currencyRow(() => b("Pick the currency the document is in.", "اختاروا عملة المستند.", "Выберите валюту документа.")),
+  if (COMMERCIAL.includes(type)) add(currencyRow(() => b("Pick the currency the document is in.", "Выберите валюту документа.")),
     { key: "incoterm", widget: "incoterm", label: ui(ENTRY_UI.incotermAndPlace), read: "incoterm", start: () => "" });
   // the total the document prints, which its lines are checked against (engine.ts "Invoice adds up"): shown for its sender
   // to confirm, never kept unseen (manual run 29)
@@ -119,7 +119,7 @@ export function docFields(type: DocType): Row[] {
   if (type === "DO") add(day("freeUntil", ui(ENTRY_UI.lastDayOfFreeTime), { start: () => "" }),
     // (uploaded by the importer's side as received, it names who issued it, the agent or the cargo terminal)
     text("issuingBody", (c) => orderIssuerField(carried(c)), { wide: true, start: () => "", show: (c) => c.st?.orgs[c.by ?? ""]?.kind !== "carrier" }));
-  if (type === "EXPORTDECL") add(currencyRow(() => b("Pick the currency the document is in.", "اختاروا عملة المستند.", "Выберите валюту документа.")));
+  if (type === "EXPORTDECL") add(currencyRow(() => b("Pick the currency the document is in.", "Выберите валюту документа.")));
   // the marks printed on the packages: the declaration's "marks and numbers"
   if (PACKING.includes(type) && type !== "WEIGHT") add(text("marks", ui(ENTRY_UI.shippingMarksAsPrintedOn), { ltr: true, wide: true, placeholder: "GORIZONT / ST. PETERSBURG / 1-900", start: () => "" }));
   if (type === "WEIGHT") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
@@ -151,7 +151,7 @@ export function docFields(type: DocType): Row[] {
     if (SEA.includes(type)) add(text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, placeholder: "MSKU1234565, MSKU7654321", start: () => "" }));
     add(num("packages", ui(ENTRY_UI.packages)), num("grossKg", ui(ENTRY_UI.grossWeightKg)),
       { key: "consignee", widget: "consignee", label: ui(ENTRY_UI.consigneeNamedOnIt), read: "consigneeName", wide: true, empty: (v) => v === undefined,
-        need: () => b("Pick the consignee the document names.", "اختاروا المرسل إليه المذكور في المستند.", "Выберите грузополучателя, указанного в документе.") },
+        need: () => b("Pick the consignee the document names.", "Выберите грузополучателя, указанного в документе.") },
       // (the expected arrival, from the carrier's schedule, is confirmed in the sending step: sailing.tsx)
       { key: "eta", widget: "date", label: ui(BILL_UI.expectedArrival), read: "eta", confirmed: "sending" });
     // (a paper bill states how many originals were issued, UCP 600 Art. 20(a)(iv): confirmed in the sending step)
@@ -166,7 +166,7 @@ export function docFields(type: DocType): Row[] {
     { key: "dutyPaid", widget: "choice", label: ui(ENTRY_UI.dutyThere), empty: (v) => v === undefined,
       options: () => [{ value: "paid", label: ENTRY_UI.theDutyWasPaidThere }, { value: "transit", label: ENTRY_UI.inTransitThere }],
       get: (e) => (e.dutyPaid === undefined ? "" : e.dutyPaid ? "paid" : "transit"), put: (v) => ({ dutyPaid: v === "" ? undefined : v === "paid" }),
-      need: () => b("Say whether the duty was paid there or the goods passed in transit.", "حدّدوا هل سُدّدت الرسوم هناك أم مرّت البضاعة عبوراً.", "Укажите, была ли там уплачена пошлина или товары следовали транзитом.") });
+      need: () => b("Say whether the duty was paid there or the goods passed in transit.", "Укажите, была ли там уплачена пошлина или товары следовали транзитом.") });
   if (type === "COO") add(
     { key: "form", widget: "choice", label: ui(ENTRY_UI.form), unpicked: "none", get: (e) => e.form ?? "general", put: (v) => ({ form: v as Entered["form"] }),
       options: () => [{ value: "general", label: ENTRY_UI.generalCertificateOfOrigin }, { value: "a", label: ENTRY_UI.formACertificateOfOrigin }, { value: "declaration", label: ENTRY_UI.declarationOfOrigin }] },
@@ -182,15 +182,15 @@ export function docFields(type: DocType): Row[] {
   if (type === "DOCONF") add(
     { key: "basis", widget: "choice", label: ui(ENTRY_UI.whatItRestsOn), put: (v) => ({ basis: (v || undefined) as Entered["basis"] }),
       options: () => [{ value: "ce", label: ENTRY_UI.ceMarkingTheEuDeclaration }, { value: "lab", label: ENTRY_UI.testReportsFromAnIso }, { value: "mra", label: ENTRY_UI.certificateFromAnIsoIec }],
-      need: () => b("Pick what the declaration rests on.", "اختاروا ما يستند إليه الإعلان.", "Выберите, на чем основана декларация.") },
+      need: () => b("Pick what the declaration rests on.", "Выберите, на чем основана декларация.") },
     { key: "body", widget: "text", label: (c) => c.value.basis === "lab" ? ENTRY_UI.laboratory : ENTRY_UI.certificationBody, start: () => "",
       show: (c) => !!c.value.basis && c.value.basis !== "ce",
-      need: (c) => !c.value.basis || c.value.basis === "ce" ? undefined : c.value.basis === "lab" ? b("Name the laboratory that tested the equipment.", "اذكروا المختبر الذي فحص الجهاز.", "Укажите лабораторию, испытавшую оборудование.") : b("Name the certification body.", "اذكروا جهة الاعتماد.", "Укажите орган по сертификации.") },
+      need: (c) => !c.value.basis || c.value.basis === "ce" ? undefined : c.value.basis === "lab" ? b("Name the laboratory that tested the equipment.", "Укажите лабораторию, испытавшую оборудование.") : b("Name the certification body.", "Укажите орган по сертификации.") },
     { key: "ter.number", widget: "text", ltr: true, label: (c) => c.value.basis === "mra" ? ENTRY_UI.certificateNumber : c.value.basis === "lab" ? ENTRY_UI.testReportNumber : ENTRY_UI.testReportNumberIfIt,
       show: (c) => !!c.value.basis,
-      need: (c) => !c.value.basis || c.value.basis === "ce" ? undefined : c.value.basis === "lab" ? b("Enter the test report's number.", "أدخلوا رقم تقرير الفحص.", "Укажите номер протокола испытаний.") : b("Enter the certificate's number.", "أدخلوا رقم الشهادة.", "Укажите номер сертификата.") },
+      need: (c) => !c.value.basis || c.value.basis === "ce" ? undefined : c.value.basis === "lab" ? b("Enter the test report's number.", "Укажите номер протокола испытаний.") : b("Enter the certificate's number.", "Укажите номер сертификата.") },
     { key: "ter.tested", widget: "date", label: (c) => c.value.basis === "mra" ? ENTRY_UI.issuedOn : ENTRY_UI.reportDate, show: (c) => !!c.value.ter?.number?.trim(),
-      need: (c) => !c.value.ter?.number?.trim() ? undefined : c.value.basis === "mra" ? b("Enter the date the certificate was issued.", "أدخلوا تاريخ إصدار الشهادة.", "Укажите дату выдачи сертификата.") : b("Enter the date of the test report.", "أدخلوا تاريخ تقرير الفحص.", "Укажите дату протокола испытаний.") });
+      need: (c) => !c.value.ter?.number?.trim() ? undefined : c.value.basis === "mra" ? b("Enter the date the certificate was issued.", "Укажите дату выдачи сертификата.") : b("Enter the date of the test report.", "Укажите дату протокола испытаний.") });
   if (type === "HEALTH") add(text("verifyRef", ui(ENTRY_UI.referenceToVerifyItWith), { ltr: true, start: () => "" }), day("produced", ui(ENTRY_UI.latestProductionDateItCovers), { start: () => "" }));
   if (PAPER.includes(type)) add(text("issuingBody", ui(ENTRY_UI.issuedBy), { start: () => "" }), day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }),
     // (a bank's licence names its BIC, confirmed with the company's identifiers on its papers page)
@@ -219,9 +219,9 @@ export function docFields(type: DocType): Row[] {
     num("total", ui(ENTRY_UI.amount), { need: amountNeed, empty: positive }),
     text("availableWith", ui(ENTRY_UI.availableWithTheBankIt), { start: () => "" }),
     { key: "rules", widget: "choice", label: ui(ENTRY_UI.applicableRulesField40e), read: "rules", ltr: true, put: (v) => ({ rules: v || undefined }),
-      options: () => [{ value: "UCP LATEST VERSION", label: b("UCP LATEST VERSION", "UCP LATEST VERSION") }, { value: "EUCP LATEST VERSION", label: b("EUCP LATEST VERSION", "EUCP LATEST VERSION") }, { value: "OTHR", label: ENTRY_UI.other }] },
+      options: () => [{ value: "UCP LATEST VERSION", label: b("UCP LATEST VERSION") }, { value: "EUCP LATEST VERSION", label: b("EUCP LATEST VERSION") }, { value: "OTHR", label: ENTRY_UI.other }] },
     day("latestShipment", ui(ENTRY_UI.latestShipmentDate), { start: () => "" }),
-    day("validUntil", ui(ENTRY_UI.expiry), { start: () => "", need: () => b("Enter the credit's expiry date.", "أدخلوا تاريخ انتهاء الاعتماد.", "Укажите дату истечения аккредитива.") }),
+    day("validUntil", ui(ENTRY_UI.expiry), { start: () => "", need: () => b("Enter the credit's expiry date.", "Укажите дату истечения аккредитива.") }),
     num("tolerance", ui(ENTRY_UI.toleranceOnTheAmountEither)),
     { key: "partials", widget: "choice", label: ui(ENTRY_UI.partialShipmentsField43p), read: "partials", unpicked: ENTRY_UI.notStatedAllowed, put: (v) => ({ partials: (v || undefined) as Entered["partials"] }),
       options: () => [{ value: "allowed", label: ENTRY_UI.allowed }, { value: "not allowed", label: ENTRY_UI.notAllowed }] },
@@ -229,7 +229,7 @@ export function docFields(type: DocType): Row[] {
       options: () => [{ value: "order_issuing_bank", label: ENTRY_UI.toTheOrderOfThe }, { value: "issuing_bank", label: ENTRY_UI.theIssuingBank }, { value: "applicant", label: ENTRY_UI.theApplicantTheImporter }, { value: "order_shipper", label: ENTRY_UI.toTheShipperSOrder }] },
     num("presentationDays", () => presentationDaysWords()),
     num("cover", ui(ENTRY_UI.insuranceCoverItCallsFor)),
-    { key: "calls", widget: "calls", label: ui(ENTRY_UI.other), read: "calls", place: "calls", start: () => [], need: () => b("Tick the documents the credit calls for.", "حدّدوا المستندات التي يطلبها الاعتماد.", "Отметьте документы, которые требует аккредитив.") });
+    { key: "calls", widget: "calls", label: ui(ENTRY_UI.other), read: "calls", place: "calls", start: () => [], need: () => b("Tick the documents the credit calls for.", "Отметьте документы, которые требует аккредитив.") });
   // what it covers: a certificate on the consignment its packages, weight and batches; one on equipment its models
   if (COVERS_GOODS.includes(type)) add(
     { key: "covers.packages", widget: "number", label: ui(ENTRY_UI.packages), place: "covers" },
@@ -239,7 +239,7 @@ export function docFields(type: DocType): Row[] {
   if (type === "DOCONF") add({ key: "covers.models", widget: "list", label: ui(ENTRY_UI.modelsItCovers), place: "covers", placeholder: "FW-AX3000, FW-AX3600", ltr: true, start: () => [] });
   // (a type approval covers every unit of the types it names: the goods' models are checked against them, 5j)
   if (type === "TYPE") add({ key: "covers.models", widget: "list", label: ui(ENTRY_UI.modelsItApproves), place: "covers", placeholder: "FW-AX3000, FW-AX3600", ltr: true, start: () => [],
-    need: () => b("List the models it approves.", "اذكروا الطرازات التي يعتمدها.", "Перечислите одобренные им модели.") });
+    need: () => b("List the models it approves.", "Перечислите одобренные им модели.") });
   // the marks printed on the packages: with each line's packages and weights the invoice stands for the packing list
   // (ТК ЕАЭС ст. 108), and they are the declaration's "marks and numbers"
   if (type === "INV") add(text("marks", ui(ENTRY_UI.shippingMarksAsPrintedOn), { ltr: true, placeholder: "GORIZONT / ST. PETERSBURG / 1-900", place: "after" }));

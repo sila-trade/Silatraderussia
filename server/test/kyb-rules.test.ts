@@ -25,7 +25,7 @@ const given = { registryNo: "91330212MA2H000006", authority: "Ningbo Administrat
 let st: State;
 const nb = () => st.orgs.ningbo;
 /** what the papers check found: each paper the company's own, these read with their number printed */
-const papers = (read: string[], items: DdCheck["items"] = []): DdCheck => ({ key: "papers", state: items.length ? "found" : "clear", at: AT, source: { en: "", ar: "" }, note: { en: "", ar: "" }, read, ...(items.length ? { items } : {}) });
+const papers = (read: string[], items: DdCheck["items"] = []): DdCheck => ({ key: "papers", state: items.length ? "found" : "clear", at: AT, source: { en: "" }, note: { en: "" }, read, ...(items.length ? { items } : {}) });
 const ran = (r: Partial<Diligenced>) => COMMANDS.diligenced(st, null, "ningbo", { checks: [papers([])], ...r });
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -38,7 +38,7 @@ beforeEach(() => {
 describe("the rules on a document's own text", () => {
   const lines = ["Zhejiang Administration for Market Regulation", "Business licence", "Unified social credit code\t91330000733796106P", "Name\tHangzhou Hikvision Digital",
     "Technology Co., Ltd.", "Legal representative\tHu", "Yangzhong", "Authorised officer"];
-  const as = (name: string, registryNo: string, signatory: string) => readText(lines, { name: { en: name, ar: "" }, kyb: { checks: UNCHECKED(), alerts: [], given: { at: AT, registryNo, signatory } } });
+  const as = (name: string, registryNo: string, signatory: string) => readText(lines, { name: { en: name }, kyb: { checks: UNCHECKED(), alerts: [], given: { at: AT, registryNo, signatory } } });
   it("the number given, the company's name (without its legal form) and the signatory, across a wrapped cell", () => {
     expect(as("Hangzhou Hikvision Digital Technology Co., Ltd.", "9133 0000 7337 9610 6P", "Hu Yangzhong")).toEqual({ read: true, number: true, name: true, signatory: true });
   });
@@ -46,9 +46,13 @@ describe("the rules on a document's own text", () => {
     expect(as("Zhejiang Dahua Technology Co., Ltd.", "91330000727215176K", "Fu Liquan")).toEqual({ read: true, number: false, name: false, signatory: false });
     expect(as("Hangzhou Hikvision Digital Technology Co., Ltd.", "91330000733796106P", "Authorised officer").signatory).toBe(false);
   });
-  it("an Arabic name with its article, and Arabic-Indic digits, as printed", () => {
-    const ar = readText(["شركة السنابل للمواد الغذائية", "رقم السجل ١٠١٠٤٤٥٥٦٦"], { name: { en: "Sanabel Foodstuff", ar: "شركة السنابل" }, kyb: { checks: UNCHECKED(), alerts: [], given: { at: AT, registryNo: "1010445566" } } });
-    expect(ar).toMatchObject({ number: true, name: true });
+  it("a Russian name on an extract from the register, as printed", () => {
+    const ru = readText(["ООО «Колос Фудс»", "ОГРН 1027700000000"], { name: { en: "Kolos Foods", ru: "ООО «Колос Фудс»" }, kyb: { checks: UNCHECKED(), alerts: [], given: { at: AT, registryNo: "1027700000000" } } });
+    expect(ru).toMatchObject({ number: true, name: true });
+  });
+  it("a foreign registry's Arabic-Indic digits, as printed", () => {
+    const ar = readText(["رقم السجل ١٠١٠٤٤٥٥٦٦"], { name: { en: "Najd Palm Foods" }, kyb: { checks: UNCHECKED(), alerts: [], given: { at: AT, registryNo: "1010445566" } } });
+    expect(ar).toMatchObject({ number: true });
   });
 });
 
@@ -200,7 +204,7 @@ describe("a supplier's three checks, made by the rules", () => {
   it("a refusal the checks made by themselves, before the reviewer decided every application, goes back to the reviewer", () => {
     COMMANDS.giveKyb(st, chen, given, pdf("extract.pdf"), pdf("letter.pdf"));
     for (const v of st.verifications.filter((x) => x.org === "ningbo")) v.state = "rejected";
-    nb().kyb!.refused = { at: AT, reasons: [{ en: "The account number given isn't a valid IBAN", ar: "" }] };
+    nb().kyb!.refused = { at: AT, reasons: [{ en: "The account number given isn't a valid IBAN" }] };
     expect(kybStatus(nb())).toBe("review");
     ran({ extract: { read: true, number: true, name: true, signatory: true } });
     expect(nb().kyb!.refused).toBeUndefined();
@@ -239,7 +243,7 @@ describe("a supplier's three checks, made by the rules", () => {
     const k = nb().kyb!;
     expect(kybStatus(nb())).toBe("verified");
     expect(k.checks.registry).toMatchObject({ state: "ok", source: { en: "Ningbo Administration for Market Regulation, no. 91330212MA2H000006: checked with the registry by Sila's reviewer" } });
-    expect(k.checks.signatory).toMatchObject({ state: "ok", source: { en: "Chen Wei, Legal representative: checked against the registry extract by Sila's reviewer", ar: "Chen Wei، Legal representative: تحقّق منه مراجع صلة مقابل مستخرج السجل" } });
+    expect(k.checks.signatory).toMatchObject({ state: "ok", source: { en: "Chen Wei, Legal representative: checked against the registry extract by Sila's reviewer" } });
     expect(k.checks.bank).toMatchObject({ state: "ok", source: { en: expect.stringMatching(/on its bank's letter$/) } });
   });
 
@@ -345,7 +349,7 @@ describe("found on a live run", () => {
 });
 
 describe("a possible sanctions match by name", () => {
-  const match = { id: "KA-1", at: AT, kind: "sanctions" as const, state: "open" as const, text: { en: "Possible match with Baltic Trade Bank Company Limited on the UK Sanctions List", ar: "" } };
+  const match = { id: "KA-1", at: AT, kind: "sanctions" as const, state: "open" as const, text: { en: "Possible match with Baltic Trade Bank Company Limited on the UK Sanctions List" } };
   it("holds nobody: it is for Sila's reviewer; only Sila suspending a company holds it, and then no eBL passes to it (owner, 3 Nov)", () => {
     const trader = Object.values(st.orgs).find((o) => o.kind === "trading" && !o.kyb && o.verified === "verified")!;
     trader.alerts = [match];

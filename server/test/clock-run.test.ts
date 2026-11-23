@@ -40,7 +40,7 @@ describe("the clock run", () => {
       if (fresh.some((x) => /^Commercial invoice\b/.test(x.body.en))) days.push(d);
       expect(fresh.length).toBeLessThanOrEqual(1);
       if (d === sentOn) FORM.submitDocument(st, seller, id, item(id, "INV").key, pdf("inv"), "link", undefined,
-        { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 1000, lines: [{ hs: "9405420039", desc: { en: "LED panels", ar: "LED" }, qty: 100, unit: "pcs", unitPrice: 10, value: 1000, origin: "CN", packages: 10, grossKg: 110, netKg: 100 }] } as Entered);
+        { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 1000, lines: [{ hs: "9405420039", desc: { en: "LED panels" }, qty: 100, unit: "pcs", unitPrice: 10, value: 1000, origin: "CN", packages: 10, grossKg: 110, netKg: 100 }] } as Entered);
     }
     // the days the invoice was reminded: from two days before its day, every day until it was sent, none after
     expect(days).toEqual(Array.from({ length: sentOn - (dueDay - 2) + 1 }, (_, k) => dueDay - 2 + k));

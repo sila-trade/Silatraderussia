@@ -42,7 +42,7 @@ const open = (o: { country?: string; codes?: string[] } = {}) => {
   COMMANDS.acceptShipment(st, broker, id);
   return id;
 };
-const fans = (o: Record<string, unknown> = {}) => ({ hs: "8414510000", desc: { en: "Table fans", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", ...o });
+const fans = (o: Record<string, unknown> = {}) => ({ hs: "8414510000", desc: { en: "Table fans" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", ...o });
 // each line's packages and its gross and net weight, as Instruction 43/2024 asks of the invoice
 const weighed = { packages: 100, grossKg: 2000, netKg: 1800 };
 // the importer's file: its step's title, its line and what it adds under them (plan.ts)
@@ -57,7 +57,7 @@ const invoice = (id: string, lines: Record<string, unknown>[], more: Record<stri
 // a line that doesn't give its origin
 const unstated = { origin: "" };
 const correct = (id: string, lines: Record<string, unknown>[], more: Record<string, unknown> = {}) => {
-  COMMANDS.returnItem(st, imp, id, item(id, "INV")!.key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
+  COMMANDS.returnItem(st, imp, id, item(id, "INV")!.key, { en: "Wrong consignee" });
   invoice(id, lines, more);
 };
 const supplierTold = (id: string) => st.notices.filter((x) => x.org === "ningbo" && x.title.en.endsWith(id));
@@ -100,7 +100,7 @@ describe("the certificate of origin under the EAEU Customs Code, Art. 108", () =
     const id = open();
     invoice(id, [fans({ ...weighed, origin: "VN" })]);
     const c = runChecks(st, file(id)).find((x) => x.key === "origin")!;
-    expect([c.state, c.detail?.en, c.detail?.ar]).toEqual(["warn", "Vietnam on the invoice, China when the file was opened", "فيتنام في الفاتورة، والصين عند فتح الملف"]);
+    expect([c.state, c.detail?.en]).toEqual(["warn", "Vietnam on the invoice, China when the file was opened"]);
     expect(item(id, "INV")!.state).toBe("checked");
     // the importer or its broker may ask for a corrected invoice from the flag (checks.tsx)
     expect(asksCorrected(st, c)).toBe(true);
@@ -118,7 +118,7 @@ describe("the certificate of origin under the EAEU Customs Code, Art. 108", () =
     expect(runChecks(st, file(id)).find((x) => x.key === "origin")).toMatchObject({ state: "pass", detail: { en: "Vietnam on the file and the invoice" } });
     // goods of several origins on one invoice weren't one country's to say at opening: nothing flagged for it
     const mixed = open();
-    invoice(mixed, [fans({ ...weighed }), fans({ ...weighed, desc: { en: "Desk fans", ar: "مراوح مكتب" }, origin: "VN" })]);
+    invoice(mixed, [fans({ ...weighed }), fans({ ...weighed, desc: { en: "Desk fans" }, origin: "VN" })]);
     expect(runChecks(st, file(mixed)).find((x) => x.key === "origin")?.state).toBe("pass");
   });
 });
@@ -373,7 +373,7 @@ describe("a document sent back after its deadline is late on no screen (manual r
     invoice(id, [fans(weighed)]);
     const inv = item(id, "INV")!;
     inv.dueAt = "2026-09-20T20:59:00.000Z";
-    COMMANDS.returnItem(st, imp, id, inv.key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
+    COMMANDS.returnItem(st, imp, id, inv.key, { en: "Wrong consignee" });
     const old = /20 Sept|20 Sep |overdue/i, said = (x: { en: string } | undefined) => x?.en ?? "";
     expect(said(guideItemLine(st, file(id), item(id, "INV")!, "gorizont", { who: ["ningbo"], when: undefined }, Date.parse(AT)))).not.toMatch(old);
     const w = sheetWords(st, file(id), item(id, "INV")!, broker, Date.parse(AT));
@@ -431,13 +431,13 @@ describe("what the file's checks leave open reaches every reader from one list (
     const id = open();
     invoice(id, [fans({ ...weighed, hs: "8414592000" })]);
     const inv = item(id, "INV")!;
-    COMMANDS.returnItem(st, imp, id, inv.key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
+    COMMANDS.returnItem(st, imp, id, inv.key, { en: "Wrong consignee" });
     expect(flagsOnFile(st, file(id)).filter((f) => !f.holds)).toEqual([]);
     expect(importerLead(id)).not.toContain("codes on the documents differ");
     // and it isn't sent back again while it is back: no button offers it, and the command refuses (the checks card asked
     // for a corrected invoice already asked for)
     expect(canReturn(st, imp, file(id), item(id, "INV")!)).toBe(false);
-    expect(() => COMMANDS.returnItem(st, imp, id, inv.key, { en: "Wrong origin", ar: "المنشأ خطأ" })).toThrow(/already back with its sender/);
+    expect(() => COMMANDS.returnItem(st, imp, id, inv.key, { en: "Wrong origin" })).toThrow(/already back with its sender/);
     invoice(id, [fans({ ...weighed, hs: "8414592000" })]);
     expect(flagsOnFile(st, file(id)).map((f) => [f.kind, f.check.key])).toContainEqual(["difference", "declared"]);
     expect(canReturn(st, imp, file(id), item(id, "INV")!)).toBe(true);

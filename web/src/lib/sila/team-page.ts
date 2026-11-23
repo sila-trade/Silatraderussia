@@ -13,7 +13,7 @@ import { customsQuestions, customsReview, customsSide, declarationOf } from "./e
 // access log; a brokerage's team (broker/team), the declarations each person prepared and approved and for which clients.
 // The pages lay them out and count nothing.
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** A customs post's officers and access, for its head. */
 export function officersPage(me: Me) {
@@ -21,7 +21,7 @@ export function officersPage(me: Me) {
   const people = teamShown(me);
   const log = st.audit.filter((a) => a.ws === "customs" && a.post === post);
   return {
-    sub: b(postLogWords(POSTS[post].name.en).en, postLogWords(POSTS[post].name.ar).ar, ruOf(postLogWords(ruOf(POSTS[post].name)))),
+    sub: b(postLogWords(POSTS[post].name.en).en, ruOf(postLogWords(ruOf(POSTS[post].name)))),
     people: people.length,
     activity: people.map((p) => {
       const views = files.reduce((n, s) => n + customsSide(s).views.filter((v) => v.by === p.id).length, 0);

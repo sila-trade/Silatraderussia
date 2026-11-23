@@ -40,7 +40,7 @@ describe("amounts in roubles", () => {
     expect(toRub(1000, "JPY")).toBeCloseTo(2.05, 5);
     expect(hasRate("XYZ")).toBe(false);
     expect(toRub(1000, "XYZ")).toBeNaN();
-    const line = { hs: "9405420039", desc: { en: "LED panels", ar: "" }, qty: 100, unit: "pcs", value: 1000, netKg: 50, grossKg: 60, origin: "CN" } as never;
+    const line = { hs: "9405420039", desc: { en: "LED panels" }, qty: 100, unit: "pcs", value: 1000, netKg: 50, grossKg: 60, origin: "CN" } as never;
     expect(dutyEstimate([line], { currency: "JPY" })).toMatchObject({ rated: true, rub: 0.205 });
     expect(dutyEstimate([line], { currency: "XYZ" })).toMatchObject({ rated: false });
     const table = { "940542-CN": { usdKg: 6.25, years: "2023–2025" } };
@@ -56,7 +56,7 @@ describe("a value against Russia's imports of the same product", () => {
   it("leaves out a country's price far from the world's: a few shipments of another product under the code", () => {
     setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
     // feed pellets at USD 0.42 a kilo; Russia's imports of 2309.90 from Romania average USD 24.65 (a premix's few tonnes)
-    const feed = { hs: "2309909609", desc: { en: "Feed pellets", ar: "" }, qty: 60000, unit: "kg", value: 25200, netKg: 60000, grossKg: 60600, origin: "RO" } as never;
+    const feed = { hs: "2309909609", desc: { en: "Feed pellets" }, qty: 60000, unit: "kg", value: 25200, netKg: 60000, grossKg: 60600, origin: "RO" } as never;
     const table = { "230990-RO": { usdKg: 24.65, years: "2023–2025" }, "230990-WLD": { usdKg: 0.96, years: "2023–2025" } };
     const v = valuationOf(feed, { currency: "USD" }, table)!;
     expect(v.world).toBe(true);
@@ -67,7 +67,7 @@ describe("a value against Russia's imports of the same product", () => {
 
   it("is compared like for like: at its share of the CIF value, once the freight an FOB price leaves out is in", () => {
     setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
-    const line = { hs: "9405420039", desc: { en: "LED panels", ar: "" }, qty: 100, unit: "pcs", value: 800, netKg: 200, grossKg: 220, origin: "CN" } as never;
+    const line = { hs: "9405420039", desc: { en: "LED panels" }, qty: 100, unit: "pcs", value: 800, netKg: 200, grossKg: 220, origin: "CN" } as never;
     const table = { "940542-CN": { usdKg: 6.25, years: "2023–2025" } };
     // USD 4 a kilo FOB is 64% of a CIF benchmark; with the freight a quarter on top, USD 5 is 80%
     expect(valuationOf(line, { currency: "USD" }, table)!.ratio).toBeCloseTo(0.64, 2);
@@ -110,7 +110,7 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
   const AT = "2026-10-01T09:00:00.000Z";
   const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" };
   const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: [...n].map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-  const brushes = (origin = "EG", value = 10000) => ({ hs: "9603401000", desc: { en: "Paint brushes", ar: "فرش طلاء", ru: "Кисти малярные" }, unit: "PCE", origin, qty: 1000, unitPrice: value / 1000, value, netKg: 1800, grossKg: 2000, packages: 100 });
+  const brushes = (origin = "EG", value = 10000) => ({ hs: "9603401000", desc: { en: "Paint brushes", ru: "Кисти малярные" }, unit: "PCE", origin, qty: 1000, unitPrice: value / 1000, value, netKg: 1800, grossKg: 2000, packages: 100 });
   const make = (o: { from?: string; value?: number; coo?: Record<string, unknown> | false; lines?: ReturnType<typeof brushes>[] } = {}) => {
     resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); installServerEnv(); loadTariffFile(tariffPath());
     const st = seed(AT);
@@ -173,7 +173,7 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
   });
 
   it("a mixed consignment: goods of another user country the certificate leaves out are flagged, not sent back, and stay out of the claim", () => {
-    const fans = { ...brushes("BD"), hs: "8414510000", desc: { en: "Table fans", ar: "مراوح طاولة", ru: "Вентиляторы настольные" } };
+    const fans = { ...brushes("BD"), hs: "8414510000", desc: { en: "Table fans", ru: "Вентиляторы настольные" } };
     const { st, s } = make({ lines: [brushes("EG"), fans] });
     s.lines.push({ ...s.lines[0], hs: "8414510000", desc: fans.desc, origin: "BD" });
     recheck(st, s);

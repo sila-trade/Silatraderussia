@@ -8,8 +8,6 @@ describe("a link closed once the declaration is approved", () => {
   it("says approved, never declared or filed, in both languages", () => {
     const w = linkDoneWords();
     expect(w.sub.en).toBe("The declaration for this shipment is approved and your part in it is finished, so this link has closed.");
-    expect(w.sub.ar).toContain("اعتُمد البيان");
     expect(`${w.title.en} ${w.sub.en}`).not.toMatch(/declared|filed/i);
-    expect(w.sub.ar).not.toMatch(/قُدّم/);
   });
 });

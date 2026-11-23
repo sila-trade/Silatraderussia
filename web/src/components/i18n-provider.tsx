@@ -1,7 +1,7 @@
 "use client";
 import { SPELLED } from "@/lib/sila/spell";
 import { createContext, useCallback, useContext, useEffect, useMemo } from "react";
-import { DICT, inLangOf, isolateNames, tidy, type Bi, type DictKey, type Lang, type SiteLang } from "@/lib/i18n";
+import { DICT, inLangOf, tidy, type Bi, type DictKey, type Lang, type SiteLang } from "@/lib/i18n";
 import { applyZone } from "@/lib/time-zone";
 import { HOME } from "@/lib/sila/home";
 
@@ -18,12 +18,12 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const setLang = useCallback(() => {}, []);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir = "ltr";
   }, [lang]);
   return <Ctx.Provider value={{ lang, site, setLang }}>{children}</Ctx.Provider>;
 }
 
-/** t("key") for UI strings, L({en, ar}) for bilingual data. */
+/** t("key") for UI strings, L({en, ru}) for bilingual data. */
 export function useT() {
   const { lang, site, setLang } = useContext(Ctx);
   // (each the same function while the language stays, so a screen's effect that uses one, or a helper made from one,
@@ -31,9 +31,8 @@ export function useT() {
   const t = useCallback((k: DictKey) => inLangOf(DICT[k], lang), [lang]);
   // a body named by its initials alone (an agency's short name, "Rospotrebnadzor") reads in full, its initials after (spell.ts)
   // a name ending in a full stop ("Trading Est.") at the end of a sentence built elsewhere doesn't get a second one
-  // in Arabic, a Latin company name keeps its full stop at its end (isolateNames)
   // (Russian: the text's own, else its English while it has none)
-  const L = useCallback((b: Bi) => (lang === "en" && SPELLED[b.en] ? `${SPELLED[b.en]} (${b.en})` : lang === "ar" ? isolateNames(tidy(b.ar ?? "")) : lang === "ru" ? tidy(b.ru ?? b.en ?? "") : tidy(b.en ?? "")), [lang]);
+  const L = useCallback((b: Bi) => (lang === "en" && SPELLED[b.en] ? `${SPELLED[b.en]} (${b.en})` : lang === "ru" ? tidy(b.ru ?? b.en ?? "") : tidy(b.en ?? "")), [lang]);
   // (`site`: the language the public site's own pages show, Russian among them)
   return useMemo(() => ({ t, L, lang, site, setLang }), [t, L, lang, site, setLang]);
 }

@@ -78,7 +78,7 @@ stage("parties", async (k) => {
   // ---------------------------------------------------------------- the directory: a shipping agent
   await go(adm, "/admin/organisations/", 1200);
   await adm.getByRole("button", { name: "Add a carrier or agent" }).click(); await adm.waitForTimeout(300); await adm.getByLabel("Sea", { exact: true }).check();
-  await adm.fill("#n-en", C.DESKS.agent.name); await adm.fill("#n-ar", "وكالة الشامية البحرية"); await adm.fill("#n-email", C.DESKS.agent.email); await adm.fill("#n-city", "Moscow");
+  await adm.fill("#n-en", C.DESKS.agent.name); await adm.fill("#n-ru", "Нева Бридж Шиппинг Эйдженсиз"); await adm.fill("#n-email", C.DESKS.agent.email); await adm.fill("#n-city", "Moscow");
   await adm.getByRole("button", { name: /^Add$/ }).click(); await adm.waitForTimeout(1200);
   const dir = await until(adm, (st) => Object.values(st.orgs).some((o) => o.name.en === C.DESKS.agent.name));
   ok(Object.values(dir.orgs).some((o) => o.name.en === C.DESKS.agent.name && o.kind === "carrier"), "Sila adds a shipping agent to the directory");

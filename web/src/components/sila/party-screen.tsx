@@ -248,7 +248,7 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
               <div className="min-w-0 flex-1 basis-64">
                 <div className="flex items-center gap-1 text-[14px] font-semibold">{L(r.name)}<DocHelp type={r.data.type} s={s} /></div>
                 {/* sent: when; still to send: when it's due, once the dates that set it are known */}
-                <div className="mt-0.5 text-[12px] text-muted">{L(r.line ?? { en: "", ar: "" })}</div>
+                <div className="mt-0.5 text-[12px] text-muted">{L(r.line ?? { en: "" })}</div>
                 {/* what the document must show and how to get it, on demand */}
                 {r.needs && (
                   <>
@@ -333,7 +333,7 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
       <div className="rise">
         {elsewhere && (session?.ws === "trade" || session?.ws === "broker") && (
           <Link href={`${HOME[session.ws!]}${session.ws === "trade" ? "shipment" : "file"}/?id=${s.id}`} className="mb-4 flex items-center gap-2 rounded-lg border border-line bg-surface-solid px-3 py-2 text-[13px] text-muted hover:text-fg">
-            <ArrowLeft className="size-4 rtl:-scale-x-100" />{say(preview ? head.preview : head.acting)}
+            <ArrowLeft className="size-4" />{say(preview ? head.preview : head.acting)}
           </Link>
         )}
         {!seat && <div className="mb-1 flex items-center gap-1.5 text-[13px] text-muted"><Lock className="size-3.5" />{say(head.secure)}</div>}
@@ -983,7 +983,7 @@ function EblHeld({ s, me, block }: { s: Shipment; me: Me; block?: PageBlock }) {
   const card = (block?.card as ReturnType<typeof eblHeldCard> | undefined) ?? eblHeldCard(me.st, s, me.org.id, me.actor);
   if (!card) return null;
   const { doc, words: w } = card, org = me.org.id;
-  const name = (id: string) => L(me.st.orgs[id]?.short ?? { en: "", ar: "" });
+  const name = (id: string) => L(me.st.orgs[id]?.short ?? { en: "" });
   const held = holdsActiveEbl(doc, org);
   // the holder asked this agent or line to take it back: for delivery, or for paper originals in its place
   const ask = surrenderAsk(doc);
@@ -1002,7 +1002,7 @@ function EblHeld({ s, me, block }: { s: Shipment; me: Me; block?: PageBlock }) {
             [say(PARTY_UI.ebl.vessel), [doc.vessel, doc.voyage].filter(Boolean).join(" · "), true],
             [say(PARTY_UI.ebl.containers), doc.container ?? "", true],
             [say(PARTY_UI.ebl.packages), say(packagesWeight(doc)), false],
-            [say(PARTY_UI.ebl.consignee), L(consigneeBox(me.st, doc) ?? { en: "", ar: "" }), false],
+            [say(PARTY_UI.ebl.consignee), L(consigneeBox(me.st, doc) ?? { en: "" }), false],
             [say(PARTY_UI.ebl.deliverTo), name(s.importer), false],
           ] as [string, string, boolean][]).filter(([, v]) => !!v).map(([k, v, mono]) => (
             <div key={k}><dt className="text-muted">{k}</dt><dd className={cx("font-medium", mono && "ltr font-mono")}>{v}</dd></div>

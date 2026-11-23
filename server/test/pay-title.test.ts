@@ -61,7 +61,7 @@ const plan = (org: string, where: string, title: RegExp, tone?: Plan["tone"]) =>
 /** What each document's sender states on it. The transport document names the consignee as the payment has it. */
 function entered(type: string): Entered {
   const s = file(), day = iso(now).slice(0, 10), base = { number: `${type}-${n}`, date: day } as Entered;
-  const lines = s.lines.map((l) => ({ ...l, desc: l.desc ?? { en: "Lamps", ar: "مصابيح" }, qty: 100, unit: "pcs", unitPrice: 10, value: 1000, netKg: 100, grossKg: 110, packages: 10, origin: s.origin.country }));
+  const lines = s.lines.map((l) => ({ ...l, desc: l.desc ?? { en: "Lamps" }, qty: 100, unit: "pcs", unitPrice: 10, value: 1000, netKg: 100, grossKg: 110, packages: 10, origin: s.origin.country }));
   // (the invoice states the goods' origin, certified by the exporter: Customs Instruction 43/2024)
   // (and the shipping marks, with each line's packages and weights: then no packing list either)
   if (type === "INV") return { ...base, currency: "USD", incoterm: s.incoterm, lines, marks: "LAMPS / RUSSIA / 1-10" };

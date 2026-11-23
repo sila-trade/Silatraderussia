@@ -38,7 +38,7 @@ export function useLineFacts() {
 }
 
 /**
- * The goods, as lines of the ТН ВЭД ЕАЭС: found by their name (English or Arabic) or their code, and added one
+ * The goods, as lines of the ТН ВЭД ЕАЭС: found by their name or their code, and added one
  * by one. Each line shows its duty and the authorities that release it, so what the file needs follows from what is
  * picked; a line Russia prohibits can't be picked.
  */
@@ -125,7 +125,7 @@ export function TariffCrumbs({ at, onAt, line }: { at: TariffAt; onAt: (at: Tari
   const say = useSay();
   const step = (here: boolean, label: React.ReactNode, to: TariffAt) => here ? <span className="font-medium text-fg">{label}</span>
     : <button type="button" onClick={() => onAt(to)} className="text-accent-text hover:underline">{label}</button>;
-  const sep = <ChevronRight className="size-3.5 text-faint rtl:-scale-x-100" />;
+  const sep = <ChevronRight className="size-3.5 text-faint" />;
   return (
     <nav aria-label={say(TARIFF_CODES_UI.whereYouAreInThe)} className="flex flex-wrap items-center gap-1 px-3 py-2 text-[12.5px]">
       {step(!at.ch, say(TARIFF_CODES_UI.allCategories), {})}
@@ -156,7 +156,7 @@ export function TariffBrowser({ at, onAt, row, tall, className }: { at: TariffAt
             <ul className="divide-y divide-line">
               {sec.chapters.map((ch) => (
                 <li key={ch}><button type="button" onClick={() => onAt({ ch })} className="flex w-full items-center gap-2.5 px-3 py-2 text-start text-[13px] hover:bg-ice-100/60">
-                  <span className="ltr w-6 shrink-0 font-mono text-[12.5px] text-faint">{ch}</span><span className="min-w-0 flex-1">{L(HS_CHAPTERS[ch])}</span><ChevronRight className="size-4 shrink-0 text-faint rtl:-scale-x-100" />
+                  <span className="ltr w-6 shrink-0 font-mono text-[12.5px] text-faint">{ch}</span><span className="min-w-0 flex-1">{L(HS_CHAPTERS[ch])}</span><ChevronRight className="size-4 shrink-0 text-faint" />
                 </button></li>
               ))}
             </ul>
@@ -166,7 +166,7 @@ export function TariffBrowser({ at, onAt, row, tall, className }: { at: TariffAt
           <ul className="divide-y divide-line">
             {headingsIn(at.ch).map((h) => (
               <li key={h.code}><button type="button" onClick={() => onAt({ ch: at.ch, h: h.code })} className="flex w-full items-start gap-2.5 px-3 py-2 text-start text-[13px] hover:bg-ice-100/60">
-                <span className="ltr shrink-0 font-mono text-[12.5px] text-faint">{dotted(h.code)}</span><span className="min-w-0 flex-1">{L(h.name)}</span><span className="shrink-0 text-[12px] text-faint">{h.lines}</span><ChevronRight className="mt-0.5 size-4 shrink-0 text-faint rtl:-scale-x-100" />
+                <span className="ltr shrink-0 font-mono text-[12.5px] text-faint">{dotted(h.code)}</span><span className="min-w-0 flex-1">{L(h.name)}</span><span className="shrink-0 text-[12px] text-faint">{h.lines}</span><ChevronRight className="mt-0.5 size-4 shrink-0 text-faint" />
               </button></li>
             ))}
           </ul>

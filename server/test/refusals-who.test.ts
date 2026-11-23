@@ -19,7 +19,7 @@ const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, im
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
   codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
-const text = { en: "Hello", ar: "مرحبا" };
+const text = { en: "Hello" };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
@@ -108,8 +108,8 @@ describe("who may act: the refusals no test provoked", () => {
 describe("Sila's monitoring", () => {
   it("a check gone red tells Sila's admin, and so does its return; nobody else hears", () => {
     const before = st.notices.length;
-    COMMANDS.opsAlert(st, null, "rates", false, { en: "No rates since yesterday", ar: "لا أسعار منذ أمس" });
-    COMMANDS.opsAlert(st, null, "rates", true, { en: "Rates for today", ar: "أسعار اليوم" });
+    COMMANDS.opsAlert(st, null, "rates", false, { en: "No rates since yesterday" });
+    COMMANDS.opsAlert(st, null, "rates", true, { en: "Rates for today" });
     const fresh = st.notices.slice(0, st.notices.length - before);
     expect(fresh.map((n) => [n.ws, n.title.en.split(":")[0]])).toEqual([["admin", "Back to normal"], ["admin", "Needs attention"]]);
     expect(fresh.every((n) => n.href === "/admin/monitoring/")).toBe(true);

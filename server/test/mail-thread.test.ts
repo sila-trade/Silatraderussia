@@ -45,7 +45,7 @@ const send = async (m: { to: string; email: string; subject: string; kind?: stri
   const id = `ML-THREAD-${k++}`;
   await tx(pool, async (q) => {
     await q.query("insert into mails (id, data, version, to_org, at) values ($1, $2, 1, $3, now())",
-      [id, { id, at: new Date().toISOString(), to: m.to, email: m.email, shipment: m.shipment ?? s.id, subject: { en: m.subject, ar: m.subject }, body: { en: "", ar: "" }, kind: m.kind ?? "received", href: "/trade/" }, m.to]);
+      [id, { id, at: new Date().toISOString(), to: m.to, email: m.email, shipment: m.shipment ?? s.id, subject: { en: m.subject }, body: { en: "" }, kind: m.kind ?? "received", href: "/trade/" }, m.to]);
     await queueWorkflowMails(q, [id], null);
   });
   await pool.query("update outbox set next_at = now() - interval '1 second' where kind = 'mail' and ref = $1", [id]);
@@ -59,9 +59,9 @@ describe("a shipment's e-mails to one person, in one conversation", () => {
     const supplier = st.orgs[s.exporter!].short.en;
     const a = await send({ to: "gorizont", email: "sokolova@gorizont-thread.org", subject: "Commercial invoice submitted" });
     const b = await send({ to: "gorizont", email: "sokolova@gorizont-thread.org", subject: "Declaration approved" });
-    // (in the reader's language first: this importer is in Russia)
-    expect(a.subject.startsWith(`الشحنة ${s.id} من `)).toBe(true);
-    expect(a.subject).toContain(`Shipment ${s.id} from ${supplier}`);
+    // (in the reader's language: this importer is in Russia)
+    expect(a.subject.startsWith(`Поставка ${s.id} от `)).toBe(true);
+    expect(a.subject).toContain(supplier);
     expect(b.subject).toBe(a.subject);
     // the news leads the e-mail, under the greeting
     expect(a.textContent.split("\n").slice(0, 3).join("\n")).toContain("Commercial invoice submitted");
@@ -83,7 +83,7 @@ describe("a shipment's e-mails to one person, in one conversation", () => {
     expect(other.headers?.["In-Reply-To"]).not.toBe(one.headers?.["In-Reply-To"]);
     const buyer = st.orgs.gorizont.short.en;
     const sup = await send({ to: s.exporter!, email: "sales@supplier-thread.org", subject: "Documents asked" });
-    expect(sup.subject.startsWith(`Shipment ${s.id} to ${buyer} · `)).toBe(true);
+    expect(sup.subject.startsWith(`Shipment ${s.id} to ${buyer}`)).toBe(true);
   });
 
   it("leaves an invitation and an e-mail about no shipment on their own, under their news", async () => {

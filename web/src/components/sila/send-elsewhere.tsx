@@ -17,9 +17,9 @@ import { UI } from "@/lib/sila/ui-words";
 type Platform = { platform: string; name: string };
 /** How the receiving party is named: the other platform's own code, or a code every platform knows. */
 const LISTS = [
-  { value: "own", en: "Party code on that platform", ar: "رمز الطرف على تلك المنصة", ru: "Код участника на той платформе" },
-  { value: "lei", en: "LEI", ar: "معرّف LEI", ru: "LEI" },
-  { value: "duns", en: "D-U-N-S number", ar: "رقم D-U-N-S", ru: "Номер D-U-N-S" },
+  { value: "own", en: "Party code on that platform", ru: "Код участника на той платформе" },
+  { value: "lei", en: "LEI", ru: "LEI" },
+  { value: "duns", en: "D-U-N-S number", ru: "Номер D-U-N-S" },
 ] as const;
 const listOf = (v: string, platform: string) => (v === "lei" ? { codeList: "GLEIF", codeListName: "LEI" } : v === "duns" ? { codeList: "DNB", codeListName: "DUNS" } : { codeList: platform });
 
@@ -107,7 +107,7 @@ export function SendElsewhere({ doc, ship, me }: { doc: Doc; ship: Shipment; me:
                 <div className="space-y-2">
                   <label className="block text-[12px] text-muted">{say(T_SEND_ELSEWHERE_UI.codeType)}
                     <Select value={list} onChange={(e) => { setList(e.target.value); setFound(null); }} className={cx(field, "mt-1")}>
-                      {LISTS.map((l) => <option key={l.value} value={l.value}>{tx(l.en, l.ar, l.ru)}</option>)}
+                      {LISTS.map((l) => <option key={l.value} value={l.value}>{tx(l.en, l.ru)}</option>)}
                     </Select>
                   </label>
                   <label className="block text-[12px] text-muted">{say(T_SEND_ELSEWHERE_UI.receivingPartySCode)}

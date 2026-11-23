@@ -1,7 +1,7 @@
 import type { Bi } from "../i18n";
 import { inSandbox } from "./env";
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /**
  * The banks licensed by the Bank of Russia that issue documentary credits and handle collections for importers (the
@@ -9,7 +9,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
  * An importer names its bank on a file (the bank that issues its credit, or collects against documents) from this list,
  * with the bank's own e-mail: an address at one of the bank's domains, so that what Sila sends the bank reaches the bank.
  */
-const n = (en: string, ru: string) => b(en, en, ru);
+const n = (en: string, ru: string) => b(en, ru);
 export const KW_BANKS: { id: string; name: Bi; domains: string[] }[] = [
   { id: "sber", name: n("Sberbank", "ПАО Сбербанк"), domains: ["sberbank.ru", "sber.ru"] },
   { id: "vtb", name: n("VTB Bank", "Банк ВТБ (ПАО)"), domains: ["vtb.ru"] },
@@ -30,14 +30,14 @@ export const KW_BANKS: { id: string; name: Bi; domains: string[] }[] = [
 ];
 
 /** Sila's test bank: in a sandbox only, reached at any e-mail, so a bank's part can be played through in a test run. */
-export const TEST_BANK = { id: "sila-test", name: b("Sila Test Bank", "بنك صلة التجريبي", "Тестовый банк Sila"), domains: [] as string[] };
+export const TEST_BANK = { id: "sila-test", name: b("Sila Test Bank", "Тестовый банк Sila"), domains: [] as string[] };
 /** The banks an importer picks from here: the licensed ones, and in a sandbox Sila's test bank. */
 export const banksHere = () => (inSandbox() ? [...KW_BANKS, TEST_BANK] : KW_BANKS);
 
 const norm = (x: string) => x.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /** The licensed bank a name refers to, in English or Russian. */
-export const homeBank = (name: string) => banksHere().find((x) => norm(x.name.en) === norm(name) || norm(x.name.ar) === norm(name) || (!!x.name.ru && norm(x.name.ru) === norm(name)) || x.id === name.trim());
+export const homeBank = (name: string) => banksHere().find((x) => norm(x.name.en) === norm(name) || (!!x.name.ru && norm(x.name.ru) === norm(name)) || x.id === name.trim());
 
 /** Whether an e-mail address is at one of the bank's own domains (or a subdomain of one). */
 export const atBank = (bank: { domains: string[] }, email: string) => {

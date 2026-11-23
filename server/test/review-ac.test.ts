@@ -28,7 +28,7 @@ const send = (id: string, t: string, by = seller, extra: Record<string, unknown>
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, sandbox: true, now: () => now }); st = seed(AT); });
 
-const SHELVES = { hs: "9403202009", desc: { en: "Fixed steel shelving units for shops", ar: "أرفف فولاذية ثابتة للمحلات" }, qty: 400, unit: "PCE", unitPrice: 46, value: 18_400, origin: "CN", packages: 160, grossKg: 9600, netKg: 8960 };
+const SHELVES = { hs: "9403202009", desc: { en: "Fixed steel shelving units for shops" }, qty: 400, unit: "PCE", unitPrice: 46, value: 18_400, origin: "CN", packages: 160, grossKg: 9600, netKg: 8960 };
 /** Run A's file: shipping the day it opens, so the supplier's documents fall due before it accepts the order. */
 function runA() {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
@@ -101,12 +101,12 @@ describe("review after batch AC, run A", () => {
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC").key]);
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
-    st.orgs[bank].name = { en: "Sila Test Bank", ar: "بنك صلة التجريبي" };
+    st.orgs[bank].name = { en: "Sila Test Bank" };
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
     FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc-b"), "link", undefined, { number: "STB-ILC-26-1226", currency: "USD", total: 26_400, issuingBody: "Sila Test Bank" });
-    expect(creditOf(st, file(id))?.bank).toEqual({ en: "Sila Test Bank", ar: "بنك صلة التجريبي" });
+    expect(creditOf(st, file(id))?.bank).toEqual({ en: "Sila Test Bank" });
     // (a credit the importer uploaded, its bank not on Sila: as the credit prints it)
-    expect(creditOf({ docs: st.docs, orgs: st.orgs }, { ...file(id), bank: undefined })?.bank).toEqual({ en: "Sila Test Bank", ar: "Sila Test Bank" });
+    expect(creditOf({ docs: st.docs, orgs: st.orgs }, { ...file(id), bank: undefined })?.bank).toEqual({ en: "Sila Test Bank" });
   });
 
   it("a file closed by its declaration still opens its folder from its own page's Messages (run B, D320)", () => {

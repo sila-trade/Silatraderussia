@@ -49,7 +49,7 @@ export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
     app.route({ method, url, handler: async (req, reply) => { try { return await handler(req, reply); } catch (e) { return sendError(reply, e); } } });
   const on = () => { if (!keycloakOn(config)) throw new HttpError(503, "sign_in_unavailable", "Keycloak is not configured"); };
 
-  async function start(reply: FastifyReply, f: { purpose: Purpose; returnTo: string; signature?: string; userId?: string; loginHint?: string; lang?: string; prompt?: "login"; action?: string; nonce?: string; again: string; arabic: boolean }) {
+  async function start(reply: FastifyReply, f: { purpose: Purpose; returnTo: string; signature?: string; userId?: string; loginHint?: string; lang?: string; prompt?: "login"; action?: string; nonce?: string; again: string; english: boolean }) {
     let idp;
     try { idp = await idpOf(config); } catch (e) {
       // Keycloak still waking up (or down): a page that says so and tries again by itself, not an error
@@ -58,7 +58,7 @@ export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
       const wake = wakeUrlOf(config);
       return reply.code(503).header("retry-after", "5").header("cache-control", "no-store")
         .header("content-security-policy", `default-src 'none'; style-src 'unsafe-inline'; img-src ${wake ? new URL(wake).origin : "'none'"}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`)
-        .type("text/html; charset=utf-8").send(startingPage(f.arabic ? "ar" : "en", f.again, wake));
+        .type("text/html; charset=utf-8").send(startingPage(f.english ? "en" : "ru", f.again, wake));
     }
     const state = randomValue(), verifier = randomValue(), nonce = f.nonce ?? randomValue();
     await pool.query("delete from oidc_flows where expires_at < now()");
@@ -69,9 +69,7 @@ export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
     return reply.redirect(signInUrl(idp, { redirect: callback, state, nonce, verifier, loginHint: f.loginHint, uiLocales: f.lang, prompt: f.prompt, maxAge: f.prompt ? 0 : undefined, action: f.action }));
   }
 
-  const langOf = (q: { lang?: string }) => (q.lang === "ar" ? "ar" : q.lang === "en" ? "en" : undefined);
-  /** the waiting page's language without ?lang: the browser's first language when it is Arabic */
-  const langFrom = (req: FastifyRequest) => (/^ar\b/i.test(String(req.headers["accept-language"] ?? "")) ? "ar" : undefined);
+  const langOf = (q: { lang?: string }) => (q.lang === "en" ? "en" : undefined);
 
   /** Where the browser wakes Keycloak from (wakeUrlOf): asked by Sila's pages as soon as they open. */
   route("GET", "/api/auth/oidc/wake", async (_req, reply) => {
@@ -85,7 +83,7 @@ export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
     // each start keeps a flow for ten minutes: a whole office signing in at once from one address stays well inside this
     if (!(await hit(pool, LIMITS.oidc(req.ip)))) throw new HttpError(429, "too_many_attempts");
     const q = req.query as { return?: string; hint?: string; lang?: string };
-    return start(reply, { purpose: "login", returnTo: safeReturn(q.return), loginHint: q.hint?.slice(0, 254), lang: langOf(q), again: req.url, arabic: (langOf(q) ?? langFrom(req)) === "ar" });
+    return start(reply, { purpose: "login", returnTo: safeReturn(q.return), loginHint: q.hint?.slice(0, 254), lang: langOf(q), again: req.url, english: langOf(q) === "en" });
   });
 
   /** One of Keycloak's own steps, for the signed-in person: a new password, the authenticator code, recovery codes, a passkey. */
@@ -107,7 +105,7 @@ export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
       if (c.type === "otp") told = "code-off";
     }
     if (!action) throw new HttpError(422, "invalid", "do: password, code, recovery, passkey or remove");
-    return start(reply, { purpose: "action", returnTo: "/account/", userId: s.userId, loginHint: u?.username ?? u?.email, lang: langOf(q), action, signature: told, again: req.url, arabic: (langOf(q) ?? langFrom(req)) === "ar" });
+    return start(reply, { purpose: "action", returnTo: "/account/", userId: s.userId, loginHint: u?.username ?? u?.email, lang: langOf(q), action, signature: told, again: req.url, english: langOf(q) === "en" });
   });
 
   /**
@@ -124,7 +122,7 @@ export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
     const t = await peekAuthToken(pool, forKey ? "apikey-pending" : forDelete ? "delete-pending" : "email-pending", q.t ?? "");
     if (!t || t.user_id !== s.userId || t.data?.session !== s.id) return reply.redirect(forKey ? "/account/?apikey=expired" : forDelete ? "/account/?delete=expired" : "/account/?email=expired");
     const u = (await pool.query<{ email: string; username: string | null }>("select email, username from users where id = $1", [s.userId])).rows[0];
-    return start(reply, { purpose: "reauth", returnTo: forKey ? KEY_RETURN : forDelete ? DELETE_RETURN : "/account/", signature: q.t, userId: s.userId, loginHint: u?.username ?? u?.email, lang: langOf(q), prompt: "login", again: req.url, arabic: (langOf(q) ?? langFrom(req)) === "ar" });
+    return start(reply, { purpose: "reauth", returnTo: forKey ? KEY_RETURN : forDelete ? DELETE_RETURN : "/account/", signature: q.t, userId: s.userId, loginHint: u?.username ?? u?.email, lang: langOf(q), prompt: "login", again: req.url, english: langOf(q) === "en" });
   });
 
   route("GET", "/api/auth/oidc/callback", async (req, reply) => {
@@ -185,7 +183,7 @@ export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
       // authenticator turned on or off, is told to the person by e-mail (as a reset is, routes/auth.ts); a new password
       // also ends their other sessions, as the e-mail says
       if (q.kc_action_status === "success" && user && flow.user_id === user.id && isTold(flow.signature)) {
-        const lang = (await pool.query<{ lang: string }>("select lang from users where id = $1", [user.id])).rows[0]?.lang === "ar" ? "ar" : "en";
+        const lang = "en";
         if (flow.signature === "password") {
           const here = await readSession(pool, req.cookies[COOKIE]);
           await pool.query("delete from sessions where user_id = $1 and id <> $2", [user.id, here?.id ?? ""]);
@@ -210,7 +208,7 @@ export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
       const recent = typeof claims.auth_time === "number" && Date.now() - claims.auth_time * 1000 <= idleFor(true) * 1000;
       if (!recent) {
         if (tokens.refresh_token) await endAtIdp(idp, tokens.refresh_token).catch(() => undefined);
-        return start(reply, { purpose: "login", returnTo: flow.return_to ?? "/workspaces/", prompt: "login", again: "/api/auth/oidc/start", arabic: false });
+        return start(reply, { purpose: "login", returnTo: flow.return_to ?? "/workspaces/", prompt: "login", again: "/api/auth/oidc/start", english: false });
       }
     }
 
@@ -251,7 +249,7 @@ export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
       "select id, digest, nonce, state, created_at from signatures where id = $1 and user_id = $2 and session_id = $3", [q.id ?? "", s.userId, s.id])).rows[0];
     if (!sig || sig.state !== "pending" || Date.now() - Date.parse(sig.created_at) > TEN_MINUTES) return reply.redirect("/api/sign/idp/done?error=no_signature");
     const u = (await pool.query<{ email: string; username: string | null }>("select email, username from users where id = $1", [s.userId])).rows[0];
-    return start(reply, { purpose: "sign", returnTo: "/", signature: sig.id, userId: s.userId, loginHint: u?.username ?? u?.email, lang: langOf(q), prompt: "login", nonce: signingNonce(sig.digest, sig.nonce), again: req.url, arabic: (langOf(q) ?? langFrom(req)) === "ar" });
+    return start(reply, { purpose: "sign", returnTo: "/", signature: sig.id, userId: s.userId, loginHint: u?.username ?? u?.email, lang: langOf(q), prompt: "login", nonce: signingNonce(sig.digest, sig.nonce), again: req.url, english: langOf(q) === "en" });
   });
 
   /**
@@ -284,14 +282,13 @@ const DONE_HASH = `sha256-${createHash("sha256").update(DONE_SCRIPT).digest("bas
  * few seconds, so the person carries on to Keycloak as soon as it answers. The browser asks Keycloak itself too (the
  * hidden image): on a host that sleeps when idle, that is the request that starts it (wakeUrlOf).
  */
-export function startingPage(lang: "en" | "ar", again: string, wake?: string) {
-  const ar = lang === "ar";
-  const t = ar
-    ? { title: "تسجيل الدخول إلى صلة", head: "تسجيل الدخول قيد البدء", body: "تتابع هذه الصفحة تلقائياً خلال ثوانٍ، ولا حاجة إلى فعل أي شيء.", back: "العودة إلى صلة", busy: "جارٍ الانتظار" }
+export function startingPage(lang: "en" | "ru", again: string, wake?: string) {
+  const t = lang === "ru"
+    ? { title: "Вход в Sila", head: "Вход запускается", body: "Эта страница продолжит сама через несколько секунд; ничего делать не нужно.", back: "Вернуться в Sila", busy: "Ожидание" }
     : { title: "Signing in to Sila", head: "Sign-in is starting", body: "This page carries on by itself in a few seconds; there is nothing you need to do.", back: "Back to Sila", busy: "Waiting" };
-  return `<!doctype html><html lang="${lang}" dir="${ar ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="5;url=${esc(again)}"><title>${t.title}</title>
-<style>:root{color-scheme:light}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f9fc;color:#0f172a;font-family:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
+<style>:root{color-scheme:light}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f9fc;color:#0f172a;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 main{box-sizing:border-box;width:calc(100% - 32px);max-width:28rem;padding:32px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 8px 30px rgb(15 23 42/.06)}
 .wait{width:20px;height:20px;border:2px solid #dbe4ef;border-top-color:#1e4f8a;border-radius:50%;animation:turn 1s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}
 h1{margin:20px 0 8px;font-size:20px;font-weight:600}p{margin:0;font-size:15px;line-height:1.6;color:#475569}a{display:inline-block;margin-top:20px;font-size:14px;font-weight:500;color:#1e4f8a}</style></head>

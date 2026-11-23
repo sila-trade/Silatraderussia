@@ -55,7 +55,7 @@ describe("the importer's bank, named from the banks licensed in Russia", () => {
     expect(() => COMMANDS.nameBank(st, broker, FILE, NBK)).toThrow(expect.objectContaining({ code: "not_importer" }));
     COMMANDS.nameBank(st, imp, FILE, NBK);
     const bank = bankOf();
-    expect(bank.name).toEqual({ en: "VTB Bank", ar: "VTB Bank", ru: "Банк ВТБ (ПАО)" });
+    expect(bank.name).toEqual({ en: "VTB Bank", ru: "Банк ВТБ (ПАО)" });
     expect(file().bank).toBe(bank.id);
     expect(bankSpace(st, file(), bank.id)).toBeTruthy();
     // a supplier on a link hears it by e-mail
@@ -203,20 +203,20 @@ describe("the transport document reaches its shipper as the carrier issued it", 
 describe("a question from customs is a conversation on the file", () => {
   it("a question in words adds nothing to the checklist; the importer's side answers, the officer replies", () => {
     const before = file().checklist.length;
-    COMMANDS.askQuestion(st, officer, FILE, { en: "Who loaded the container?", ar: "من حمّل الحاوية؟" });
+    COMMANDS.askQuestion(st, officer, FILE, { en: "Who loaded the container?" });
     expect(file().checklist.length).toBe(before);
     const q = file().customs.questions.at(-1)!;
     expect(q.state).toBe("open");
-    expect(() => COMMANDS.replyQuestion(st, seller, FILE, q.id, { en: "Us", ar: "نحن" })).toThrow(expect.objectContaining({ code: "not_in_conversation" }));
+    expect(() => COMMANDS.replyQuestion(st, seller, FILE, q.id, { en: "Us" })).toThrow(expect.objectContaining({ code: "not_in_conversation" }));
     // (an agency only views on Sila: it has no say in customs' conversation, nor any other)
-    expect(() => COMMANDS.replyQuestion(st, { org: "rsn", person: "p-belova" }, FILE, q.id, { en: "?", ar: "?" })).toThrow(expect.objectContaining({ code: "view_only" }));
-    COMMANDS.replyQuestion(st, broker, FILE, q.id, { en: "The supplier's warehouse in Jebel Ali", ar: "مستودع المورد في جبل علي" });
+    expect(() => COMMANDS.replyQuestion(st, { org: "rsn", person: "p-belova" }, FILE, q.id, { en: "?" })).toThrow(expect.objectContaining({ code: "view_only" }));
+    COMMANDS.replyQuestion(st, broker, FILE, q.id, { en: "The supplier's warehouse in Jebel Ali" });
     expect(file().customs.questions.at(-1)).toMatchObject({ state: "answered" });
-    COMMANDS.replyQuestion(st, officer, FILE, q.id, { en: "Send the stuffing report", ar: "أرسلوا تقرير التعبئة" });
+    COMMANDS.replyQuestion(st, officer, FILE, q.id, { en: "Send the stuffing report" });
     expect(file().customs.questions.at(-1)!.state).toBe("open");
     expect(file().customs.questions.at(-1)!.thread!.map((x) => x.org)).toEqual(["tpartner", "fts"]);
     // one asking for a document still puts it on the checklist of whoever owes it
-    COMMANDS.askQuestion(st, officer, FILE, { en: "The export declaration", ar: "بيان التصدير" }, "EXPORTDECL");
+    COMMANDS.askQuestion(st, officer, FILE, { en: "The export declaration" }, "EXPORTDECL");
     expect(file().checklist.length).toBe(before + 1);
   });
 });
@@ -227,7 +227,7 @@ describe("the file's goods are named by the tariff", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Mundra", codes: ["1006302100"], share: false, broker: "tpartner", forwarder: "severput", payment: "open" }) as string;
     const tariffName = file(id).goods;
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
-    const line = { desc: { en: "1121 Basmati rice, golden sella", ar: "1121 Basmati rice, golden sella" }, hs: "1006302100", qty: 1000, unit: "bag", unitPrice: 30, value: 30000, netKg: 25000, grossKg: 25200, packages: 1000, origin: "IN" };
+    const line = { desc: { en: "1121 Basmati rice, golden sella" }, hs: "1006302100", qty: 1000, unit: "bag", unitPrice: 30, value: 30000, netKg: 25000, grossKg: 25200, packages: 1000, origin: "IN" };
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "b".repeat(64) }, "link", undefined, { number: "INV-77", currency: "USD", total: 30000, lines: [line] });
     expect(file(id).goods).toEqual(tariffName);
     expect(file(id).openedGoods).toBeUndefined();

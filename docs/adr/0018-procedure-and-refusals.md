@@ -12,7 +12,7 @@ system has already made). Sila guides; the people doing the work decide.
 
 **Decision.**
 - **One procedure.** `web/src/lib/sila/procedure.ts` holds what each step waits for, as a list of blockers, each with a
-  code and its reason in English and Arabic: submitting a document, preparing, approving and filing the declaration,
+  code and its reason in English and Russian: submitting a document, preparing, approving and filing the declaration,
   customs' check and release, an agency's outcome, and each port step (the charges, the originals, the delivery order,
   collection, the container's return). The actions, the server and every screen ask it; nothing else decides the order.
 - **Two kinds of blocker (`refuse.ts`).** A *refusal* stops the step: who may act (the supplier sends its own documents,

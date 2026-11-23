@@ -15,7 +15,7 @@ import { newerIn, previousVersion, requestOpen } from "./rows";
 import { isCancelled } from "./stage";
 import { actsOf, lastAct, shortOf, adviceOf, amendmentOf, amendmentState, bankHoldOf, bankSettledAt, collectingAnswer, holdingBank, holdReleased, instructionOf, maturityAnswer, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "./money";
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 // The bank's cards on a file (bank-acts.tsx, bank-present.tsx, bank-space.tsx), each as one reader sees it: whether it shows, which of
 // its lines and forms show, and what each says. The screen lays it out and decides nothing; the walks read the same
@@ -155,14 +155,14 @@ export function presentedCard(st: State, s: Shipment, org: string) {
   if (!sets.length) return undefined;
   const through = sets.every((x) => x.via === org);
   return {
-    title: through ? s.payment === "lc" ? b("Presented through you", "مقدّمة عبركم", "Представлено через вас") : b("Sent for collection through you", "مرسلة للتحصيل عبركم", "Отправлено на инкассо через вас") : s.payment === "lc" ? b("Presented under the credit", "مقدّمة بموجب الاعتماد", "Представлено по аккредитиву") : b("For collection", "للتحصيل", "На инкассо"),
+    title: through ? s.payment === "lc" ? b("Presented through you", "Представлено через вас") : b("Sent for collection through you", "Отправлено на инкассо через вас") : s.payment === "lc" ? b("Presented under the credit", "Представлено по аккредитиву") : b("For collection", "На инкассо"),
     sets: sets.map((x) => {
       const todo = x.to === org && bankOpen(s, x, st.bankSets), next = todo ? nextActs(s, x, st.bankSets) : [];
       const deciding = next.includes("complying") || next.includes("discrepant"), waiting = !next.length && awaitingOriginals(x);
       // the examination's deadline while the decision is to make; after it, the set to open (what to do next is the
       // bank's banner's: an act's name is its record, never an order to act)
       const todoLabel = !todo ? undefined
-        : !deciding && next.length ? b("Open", "افتحوا", "Открыть") : awaitingOriginals(x) ? (x.docs.some((id) => isEbl(st.docs[id])) ? b("Waiting for the eBL", "بانتظار سند الشحن الإلكتروني", "Ожидается eBL") : b("Waiting for the originals", "بانتظار الأصول", "Ожидаются оригиналы")) : b("Record your decision", "سجّلوا قراركم", "Записать решение");
+        : !deciding && next.length ? b("Open", "Открыть") : awaitingOriginals(x) ? (x.docs.some((id) => isEbl(st.docs[id])) ? b("Waiting for the eBL", "Ожидается eBL") : b("Waiting for the originals", "Ожидаются оригиналы")) : b("Record your decision", "Записать решение");
       // (its status beside it says what it waits for: the line says where the documents are, D476)
       return { set: x, count: docsCount(x.docs.length), standing: setStandingWords(st, s, x, org, !!todoLabel && awaitingOriginals(x)), todo: todoLabel, waiting };
     }),
@@ -221,7 +221,7 @@ export function collectionCard(st: State, s: Shipment, org: string, a: Actor) {
  * instructions as the seller wrote them. */
 export const collectionTermsRows = (s: Shipment): { heading: Bi; line?: Bi }[] => !s.collectionTerms ? [] : [
   { heading: BANK_ACTS_UI.collectionInstruction, line: collectionTermsLine(s, true) },
-  ...(s.collectionTerms.other ? [{ heading: BANK_ACTS_UI.otherInstructions, line: b(s.collectionTerms.other, s.collectionTerms.other) }] : []),
+  ...(s.collectionTerms.other ? [{ heading: BANK_ACTS_UI.otherInstructions, line: b(s.collectionTerms.other) }] : []),
 ];
 
 /** The bank's own record of a set's originals received, as its finished step shows it: its reference, and its day where
@@ -242,7 +242,7 @@ export function collectionStepList(st: State, s: Shipment, org: string, a: Actor
   if (!m) return undefined;
   const { words: w, set, take, ended } = m, answer = collectingOf(s);
   const act = (k: BankActKind) => lastAct(set, k);
-  const meta = (x?: BankAct, extra?: Bi): Meta | undefined => x ? { ref: x.ref, at: x.at, extra: extra ?? (x.note || actMatures(x) ? b(`${actMatures(x)?.en ?? ""}${x.note ? ` · ${x.note}` : ""}`.replace(/^ · /, ""), `${actMatures(x)?.ar ?? ""}${x.note ? ` · ${x.note}` : ""}`.replace(/^ · /, ""), `${actMatures(x) ? ruOf(actMatures(x)!) : ""}${x.note ? ` · ${x.note}` : ""}`.replace(/^ · /, "")) : undefined) } : undefined;
+  const meta = (x?: BankAct, extra?: Bi): Meta | undefined => x ? { ref: x.ref, at: x.at, extra: extra ?? (x.note || actMatures(x) ? b(`${actMatures(x)?.en ?? ""}${x.note ? ` · ${x.note}` : ""}`.replace(/^ · /, ""), `${actMatures(x) ? ruOf(actMatures(x)!) : ""}${x.note ? ` · ${x.note}` : ""}`.replace(/^ · /, "")) : undefined) } : undefined;
   const docNames = set ? listBi(set.docs.map((id) => docAs(s, st.docs[id])), { things: true, and: false }) : undefined;
   // (and what it advised of them, as the set's page has it: a short set otherwise vanishes from its own step; E6 file D)
   const setInfo = set ? [docNames!, ...(shortOf(set) ? [shortList(st, s, set)] : []), ...(w.sentBy ? [w.sentBy] : []), ...(w.noHold ? [w.noHold] : [])] : [];

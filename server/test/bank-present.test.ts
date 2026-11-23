@@ -57,11 +57,9 @@ describe("the documents under a credit", () => {
     const sf = seen.shipments.find((x) => x.id === FILE)!;
     expect(correctable(seen, sf, line, sf.checklist.find((i) => i.type === "BL")!)).toBe(false);
     // (said in Arabic as the bill's name agrees: "سند الشحن مقدّم", masculine; the invoice's "مقدّمة")
-    const refusal = (f: () => void) => { try { f(); } catch (e) { return e as { code: string; reason: { en: string; ar: string } }; } throw new Error("not refused"); };
+    const refusal = (f: () => void) => { try { f(); } catch (e) { return e as { code: string; reason: { en: string; } }; } throw new Error("not refused"); };
     const bill = refusal(() => FORM.submitDocument(st, line, FILE, itemOf("BL").key, pdf("bl2"), "link"));
     expect(bill).toMatchObject({ code: "already_in", reason: { en: "The bill of lading is already in" } });
-    expect(bill.reason.ar).toMatch(/^سند الشحن مقدّم بالفعل$/);
-    expect(refusal(() => FORM.submitDocument(st, seller, FILE, itemOf("INV").key, pdf("inv2"), "link")).reason.ar).toMatch(/مقدّمة بالفعل$/);
   });
 
   it("reach the bank as they come in, and are presented with the last of them", () => {
@@ -205,7 +203,7 @@ describe("the documents under a credit", () => {
     expect(canReturn(st, broker, file(), itemOf("INV"))).toBe(false);
     expect(canAskImporter(b0.v, broker, b0.s, b0.it)).toBe(true);
     expect(canAskImporter(st, broker, file(), itemOf("INV"))).toBe(true);
-    COMMANDS.askImporter(st, broker, FILE, itemOf("INV").key, { en: "The tariff code on the invoice differs from the declaration", ar: "البند الجمركي في الفاتورة يختلف عن البيان" });
+    COMMANDS.askImporter(st, broker, FILE, itemOf("INV").key, { en: "The tariff code on the invoice differs from the declaration" });
     // between the importer and its broker: the seller and the bank never read it
     expect(rowIn("siam").it.brokerAsk).toBeUndefined();
     expect(rowIn("severny").it.brokerAsk).toBeUndefined();
@@ -229,7 +227,7 @@ describe("the documents under a credit", () => {
     const broker = actorOf(s0.broker!), importer = actorOf(s0.importer);
     const b = viewFor(st, broker.org), bs = b.shipments.find((x) => x.id === FILE)!, bit = bs.checklist.find((i) => i.type === "INV")!;
     expect([canReturn(b, broker, bs, bit), canAskImporter(b, broker, bs, bit)]).toEqual([false, true]);
-    COMMANDS.askImporter(st, broker, FILE, itemOf("INV").key, { en: "The marks differ from the packing list", ar: "العلامات تختلف عن قائمة التعبئة" });
+    COMMANDS.askImporter(st, broker, FILE, itemOf("INV").key, { en: "The marks differ from the packing list" });
     // the request waits on the importer: its turn on top of its list, never folded under what is done (release run 391,
     // the importer found no way to answer: the row sat under "Done")
     { const v = viewFor(st, importer.org), card = checklistCard(v, v.shipments.find((x) => x.id === FILE)!, importer.org, Date.now());

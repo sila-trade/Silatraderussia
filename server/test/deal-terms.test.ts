@@ -23,7 +23,7 @@ const supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
-const RICE = { desc: { en: "1121 Basmati rice", ar: "1121 Basmati rice" }, hs: "1006302100", qty: 1000, unit: "bag", unitPrice: 30, value: 30000, netKg: 25000, grossKg: 25200, packages: 1000, origin: "IN" };
+const RICE = { desc: { en: "1121 Basmati rice" }, hs: "1006302100", qty: 1000, unit: "bag", unitPrice: 30, value: 30000, netKg: 25000, grossKg: 25200, packages: 1000, origin: "IN" };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 // the Central Bank's table, as the server installs it from its feed: the product converts at no other rate
@@ -230,7 +230,7 @@ describe("an agency's question", () => {
     COMMANDS.releaseDocuments(st, imp, id, sent.to, sent.docs, sent.plan);
     const rsn = Object.values(st.orgs).find((o) => o.kind === "agency" && o.short.en === "Rosselkhoznadzor")!.id;
     const officer = { org: rsn, person: Object.values(st.people).find((p) => p.org === rsn)!.id };
-    COMMANDS.askQuestion(st, officer, id, { en: "Send the phytosanitary certificate", ar: "Send the phytosanitary certificate", ru: "Пришлите фитосанитарный сертификат" }, "PHYTO");
+    COMMANDS.askQuestion(st, officer, id, { en: "Send the phytosanitary certificate", ru: "Пришлите фитосанитарный сертификат" }, "PHYTO");
     const q = file(id).checklist.find((i) => i.question)!;
     // the importer passes the request on to the supplier, who issues it
     COMMANDS.passOn(st, imp, id, [q.key]);
@@ -239,10 +239,10 @@ describe("an agency's question", () => {
     expect(releasePlan(st, file(id))!.plan.find((x) => x.doc === doc)!.to).toContain(rsn);
     file(id).declaration.state = "approved";
     // the body decides on the goods, and may ask for what it needs to
-    COMMANDS.askQuestion(st, officer, id, { en: "Send the certificate of origin", ar: "Send the certificate of origin", ru: "Пришлите сертификат о происхождении" }, "COO");
+    COMMANDS.askQuestion(st, officer, id, { en: "Send the certificate of origin", ru: "Пришлите сертификат о происхождении" }, "COO");
     expect(file(id).checklist.filter((i) => i.question).length).toBe(2);
-    file(id).cancelled = { at: new Date().toISOString(), by: imp.person, reason: { en: "Order cancelled", ar: "أُلغي الطلب" } };
-    expect(() => COMMANDS.askQuestion(st, officer, id, { en: "Send the analysis", ar: "أرسلوا التحليل" }, "COA")).toThrow();
+    file(id).cancelled = { at: new Date().toISOString(), by: imp.person, reason: { en: "Order cancelled" } };
+    expect(() => COMMANDS.askQuestion(st, officer, id, { en: "Send the analysis" }, "COA")).toThrow();
   });
 });
 

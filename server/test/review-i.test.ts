@@ -2,7 +2,6 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { agentOf, agentRoleOf, houseBillExpected, isOpen, underHouseBill } from "@core/engine";
-import { roleOn } from "@core/parties-card";
 import { stepDetail } from "@core/process";
 import { readdirSync, readFileSync, statSync } from "fs";
 import { join } from "path";
@@ -10,7 +9,6 @@ import { declarationCard } from "@core/declaration-card";
 import { originalsCardWords } from "@core/link-words";
 import { planFor } from "@core/plan";
 import { tariffQty, tariffUnitWord } from "@core/filing";
-import { overviewWords } from "@core/file-words";
 import { lineOf } from "@core/tariff";
 import { ENTRY_UI } from "@core/entry-ui";
 import { BORDER_OF_ENTRY, agentFieldFor, forwarderArrangesWords, modeTerms, OTHER_MODES_WORDS, orderIssuerField } from "@core/mode-words";
@@ -31,15 +29,15 @@ let st: State;
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
 
-const person = (x: Partial<Person>) => ({ id: "p", org: "o", name: { en: "Bader", ar: "بدر" }, role: { en: "", ar: "" }, email: "", ...x }) as Person;
+const person = (x: Partial<Person>) => ({ id: "p", org: "o", name: { en: "Bader" }, role: { en: "" }, email: "", ...x }) as Person;
 
 describe("run I", () => {
   it("a person's title line says each thing once: never \"Licensed customs broker · Admin · Licensed broker\"", () => {
-    const smirnov = person({ role: { en: "Licensed customs broker", ar: "مخلّص جمركي مرخّص" }, admin: true, licence: "CB-2291" });
-    expect(titleOf("broker", smirnov)).toEqual({ en: "Licensed customs broker · Admin", ar: "مخلّص جمركي مرخّص · مسؤول" });
+    const smirnov = person({ role: { en: "Licensed customs broker" }, admin: true, licence: "CB-2291" });
+    expect(titleOf("broker", smirnov)).toEqual({ en: "Licensed customs broker · Admin" });
     // (an access the title doesn't already say stays, and a plain repeat goes as before)
-    expect(titleOf("broker", person({ role: { en: "Declarations", ar: "البيانات" }, licence: "CB-1" })).en).toBe("Declarations · Licensed broker");
-    expect(titleOf("trade", person({ role: { en: "Admin", ar: "مسؤول" }, admin: true })).en).toBe("Admin");
+    expect(titleOf("broker", person({ role: { en: "Declarations" }, licence: "CB-1" })).en).toBe("Declarations · Licensed broker");
+    expect(titleOf("trade", person({ role: { en: "Admin" }, admin: true })).en).toBe("Admin");
   });
 
   it("a licensed broker's sheet says once what is still to come to it, and never \"you can sign it now\" while that holds the signing", () => {
@@ -71,7 +69,7 @@ describe("run I", () => {
     const file = () => st.shipments.find((x) => x.id === id)!;
     const item = (t: string) => file().checklist.find((x) => x.type === t)!;
     const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: [...n].map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-    const lines = [{ desc: { en: "Metal shelving", ar: "رفوف معدنية" }, hs: "9403208009", qty: 500, unit: "pcs", unitPrice: 30, value: 15000, netKg: 2000, grossKg: 2400, packages: 50, origin: "CN" }];
+    const lines = [{ desc: { en: "Metal shelving" }, hs: "9403208009", qty: 500, unit: "pcs", unitPrice: 30, value: 15000, netKg: 2000, grossKg: 2400, packages: 50, origin: "CN" }];
     const send = (a: { org: string; person: string }, t: string, e: Record<string, unknown>, dates?: { etd?: string; eta: string }) =>
       FORM.submitDocument(st, a, id, item(t).key, pdf(`${id}-${t}`), "member", dates ? { dates } as never : undefined, e as never);
     if (item("PROFORMA")) send(sup, "PROFORMA", { number: "PI-1", date: "2026-11-08", currency: "USD", incoterm: "FOB", total: 15000, lines });
@@ -83,7 +81,6 @@ describe("run I", () => {
     file().agent = undefined;
     // (the parties list the agent by the role the bill gives it: the forwarder's, never "Shipping agent"; run J)
     expect(agentRoleOf(st, file()).en).toBe("Forwarder's agent");
-    expect(roleOn(st, { ...file(), agent: "x-agent" }, "x-agent").ar).toBe("وكيل الشحن في ميناء الوصول");
     const v = viewFor(st, "ningbo"), s = v.shipments.find((x) => x.id === id)!;
     const me = { ws: "trade", org: v.orgs.ningbo, person: v.people["p-chen"], actor: sup, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
     const step = planFor(s, me, Date.parse(AT), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
@@ -91,7 +88,6 @@ describe("run I", () => {
     expect(String(step.body)).toContain("by courier: the forwarder's agent at the port issues the delivery order against one of them");
     // (and the step list's "what happens" says the same agent: never "the shipping agent" under a house bill; D388)
     expect(stepDetail(file(), "arrival", agentOf(st, file())).en).toMatch(/^When the goods arrive, the forwarder's agent at the port issues the delivery order/);
-    expect(stepDetail(file(), "arrival", agentOf(st, file())).ar).toContain("وكيل الشحن في ميناء الوصول");
     // (once the goods are in, the broker collects the delivery order from that agent: never "from the carrier's agent")
     if (file().awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     // (the supplier couriers the original bills, and the importer has them: one is handed in for the order)
@@ -115,7 +111,6 @@ describe("run I", () => {
     expect(file().refs.do).toBe("SFL-DO-26-1233");
     // (released, the Arabic overview says the goods were: "أُفرج عن البضاعة", never "أُفرج عنها" under the declaration's row)
     file().declaration = { ...file().declaration, release: { on: "2026-11-10", at: AT, by: "p-sokolova" } } as never;
-    expect(overviewWords(st, file()).declaration?.ar).toBe("أُفرج عن البضاعة في 10 نوفمبر 2026");
     // (and the bill's "What it needs" says whom it is presented to)
     const sw = JSON.stringify(sheetWords(st, file(), file().checklist.find((x) => x.type === "BL")!, imp, Date.parse(AT)));
     expect(sw).toContain("presents it to the forwarder's agent at the port for the delivery order");
@@ -142,7 +137,6 @@ describe("run I", () => {
 
   it("the importer's forwarder arranging the clearance collects a delivery order by sea and air only (manual run 27)", () => {
     expect(forwarderArrangesWords("land").en).not.toMatch(/delivery order/);
-    expect(forwarderArrangesWords("land").ar).not.toMatch(/إذن التسليم/);
     for (const m of ["sea", "air"] as const) expect(forwarderArrangesWords(m).en).toMatch(/collects the delivery order/);
   });
 
@@ -151,20 +145,18 @@ describe("run I", () => {
       const f = orderIssuerField(m);
       expect(f.en).not.toMatch(OTHER_MODES_WORDS[m]);
       expect(f.en).toMatch(/forwarder's agent/);
-      expect(f.ar).toMatch(/وكيل الشحن بموجب/);
     }
     expect(orderIssuerField("sea").en).toBe("Issued by (the shipping agent, or the forwarder's agent under its house bill)");
   });
 
   it("a tariff quantity's unit agrees with its count: \"700 units\", never \"700 unit\"", () => {
-    const line = { desc: { en: "Electric drip coffee makers", ar: "" }, hs: "8516710000", qty: 700, unit: "pcs", unitPrice: 14, value: 9800, netKg: 1890, grossKg: 2240, packages: 140, origin: "CN" } as never;
+    const line = { desc: { en: "Electric drip coffee makers" }, hs: "8516710000", qty: 700, unit: "pcs", unitPrice: 14, value: 9800, netKg: 1890, grossKg: 2240, packages: 140, origin: "CN" } as never;
     const q = tariffQty(line)!;
     expect(q.unit.en).toBe("unit"); // (the tariff's own unit, the code the declaration data carries)
-    expect(tariffUnitWord(q.qty, q.unit)).toEqual({ en: "units", ar: "وحدة" });
+    expect(tariffUnitWord(q.qty, q.unit)).toEqual({ en: "units" });
     expect(tariffUnitWord(1, q.unit).en).toBe("unit");
-    expect(tariffUnitWord(12.5, { en: "litre", ar: "لتر" }).en).toBe("litres");
-    expect(tariffUnitWord(1890, { en: "kg", ar: "الكيلوجرام" })).toEqual({ en: "kg", ar: "كغ" });
-    expect(tariffUnitWord(3, { en: "pairs", ar: "وحدتين" }).ar).toBe("زوج");
+    expect(tariffUnitWord(12.5, { en: "litre" }).en).toBe("litres");
+    expect(tariffUnitWord(1890, { en: "kg" })).toEqual({ en: "kg" });
     expect(lineOf("8516710000")?.unit.en).toBe("unit");
   });
 
@@ -185,7 +177,7 @@ describe("run I", () => {
     s.agent = undefined;
     expect(agentOf(st, s).en).toBe("the forwarder's agent at the airport");
     const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: [...n].map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-    const lines = [{ desc: { en: "Porcelain dinnerware sets", ar: "أطقم مائدة من الخزف" }, hs: "6911100000", qty: 400, unit: "sets", unitPrice: 16, value: 6400, netKg: 760, grossKg: 860, packages: 40, origin: "CN" }];
+    const lines = [{ desc: { en: "Porcelain dinnerware sets" }, hs: "6911100000", qty: 400, unit: "sets", unitPrice: 16, value: 6400, netKg: 760, grossKg: 860, packages: 40, origin: "CN" }];
     const item = (t: string) => st.shipments.find((x) => x.id === id)!.checklist.find((x) => x.type === t);
     if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);

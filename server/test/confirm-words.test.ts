@@ -20,9 +20,7 @@ describe("each confirm asks its question", () => {
     const s = st.shipments.find((x) => x.id === id)!, w = advanceWords(st, s);
     const seller = st.orgs.ningbo.short, imp = st.orgs.gorizont.short;
     expect(w.askPaid.en).toMatch(new RegExp(`^Have you paid ${seller.en}\\? .*confirms once the money is in its account\\.$`));
-    expect(w.askPaid.ar).toContain(`هل دفعتم إلى المورد ${seller.ar}؟`);
     expect(w.askReceived.en).toMatch(/^Is .* payment in your account\? .*shipping documents\.$/);
     expect(w.askReceived.en).toContain(imp.en);
-    expect(w.askReceived.ar).toContain("؟");
   });
 });

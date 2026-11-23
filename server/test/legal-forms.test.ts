@@ -6,7 +6,7 @@ import { nameKey } from "@core/review";
 // One list of company legal forms behind every reader of a company's name. Four lists kept apart each missed forms the
 // others had: the reader cut "Maison Lumière Cosmétiques SAS" to "Maison Lumière" (manual run 5, M65).
 
-const org = (en: string) => ({ name: { en, ar: en }, short: { en, ar: en } });
+const org = (en: string) => ({ name: { en }, short: { en } });
 
 describe("company legal forms", () => {
   it("a name ends in its form however it is written", () => {

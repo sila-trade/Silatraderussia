@@ -43,7 +43,6 @@ describe("where the original bills are", () => {
     expect(originalsLine(st, file(), "deklarant")?.en).toMatch(/^the original bills of lading are on their way to Severny Kapital Bank$/);
     set.received = { at: AT, by: "p-x" } as never;
     expect(originalsAt(st, file())).toBe("bank");
-    expect(originalsLine(st, file(), "kap")?.ar).toBe("أصول سند الشحن لدى بنككم");
     COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1");
     expect(originalsAt(st, file())).toBe("importer");
     expect(originalsLine(st, file(), "kap")?.en).toBe("you have the original bills of lading");

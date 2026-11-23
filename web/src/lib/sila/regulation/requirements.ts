@@ -84,7 +84,7 @@ export type Requirement = {
 const R = (id: string, body: BodyId, when: Trigger, kind: Requirement["kind"], what: Bi, stage: Requirement["stage"], citeTo: Cite[], basis: Requirement["basis"], x: Partial<Requirement> = {}): Requirement =>
   ({ id, body, when, kind, what, stage, cite: citeTo, basis, ...x });
 // (the product speaks Russian: a requirement's words are Russian, its English the same words for Sila's own logs)
-const ru = (en: string, rus: string): Bi => ({ en: spellOut(en), ar: en, ru: rus });
+const ru = (en: string, rus: string): Bi => ({ en: spellOut(en), ru: rus });
 
 const tk = (...a: string[]) => cite("eaeu-customs-code", ...a);
 /** the veterinary list and the Regulation on veterinary control (Решение КТС № 317): its points are named in the words */

@@ -20,7 +20,7 @@ export function Mark({ className, tone = "crystal", id = "sila" }: { className?:
   );
 }
 
-export function Logo({ lang, className, light = false, size = "md", arabic = false }: { lang: Lang; className?: string; light?: boolean; size?: "sm" | "md" | "lg"; arabic?: boolean }) {
+export function Logo({ lang, className, light = false, size = "md" }: { lang: Lang; className?: string; light?: boolean; size?: "sm" | "md" | "lg" }) {
   const h = size === "lg" ? "h-12" : size === "sm" ? "h-7" : "h-9";
   const t = size === "lg" ? "text-[28px]" : size === "sm" ? "text-[18px]" : "text-[22px]";
   return (
@@ -28,7 +28,6 @@ export function Logo({ lang, className, light = false, size = "md", arabic = fal
       <Mark className={h} />
       <div className={cx("flex items-baseline gap-2 font-semibold leading-none tracking-[-0.01em]", t, light ? "text-white" : "text-navy-800")}>
         <span>Sila</span>
-        {(arabic || lang === "ar") && <span className={cx("font-semibold", light ? "text-white" : "text-navy-800")} style={{ fontFamily: "var(--font-arabic)" }}>صلة</span>}
       </div>
     </div>
   );

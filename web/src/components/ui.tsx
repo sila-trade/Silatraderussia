@@ -63,7 +63,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
       className={cx("relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition disabled:opacity-50", checked ? "bg-accent" : "bg-line-strong")}>
-      <span className={cx("inline-block size-4 rounded-full bg-white shadow-sm transition-transform", checked ? "translate-x-[18px] rtl:-translate-x-[18px]" : "translate-x-0.5 rtl:-translate-x-0.5")} />
+      <span className={cx("inline-block size-4 rounded-full bg-white shadow-sm transition-transform", checked ? "translate-x-[18px]" : "translate-x-0.5")} />
     </button>
   );
 }
@@ -73,8 +73,6 @@ export function CardHeader({ title, action, sub, count }: { title: React.ReactNo
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-line px-5 py-3.5">
       {/* (on a phone an action beside a long line drops below it, instead of squeezing it into a column) */}
       <div className="min-w-0 flex-1 basis-40">
-        {/* (the count kept apart: after a name in Latin letters on an Arabic page it would join the name; the gap on a span
-            that keeps the page's direction, as a bare number's own runs left to right and would put it on the far side) */}
         <h2 className="text-[15px] font-semibold text-fg">{title}{count !== undefined && <span className="ms-2"><bdi className="font-normal tabular-nums text-faint">{count}</bdi></span>}</h2>
         {sub && <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">{sub}</p>}
       </div>
@@ -212,7 +210,7 @@ export function TabBar<T extends string>({ label, value, onChange, items, barRef
   const row = useRef<HTMLDivElement>(null);
   const { lang } = useT();
   // the row scrolls sideways on phones: bring the chosen tab into view when it changes (or a link opened it), and again
-  // when the tabs change width (the Arabic font arriving, a count appearing)
+  // when the tabs change width (a font arriving, a count appearing)
   useEffect(() => {
     const el = row.current;
     if (!el) return;
@@ -230,7 +228,7 @@ export function TabBar<T extends string>({ label, value, onChange, items, barRef
   }, [value, lang]);
   return (
     <div ref={barRef} className="sticky top-[61px] z-10 -mx-4 mb-6 flex items-stretch border-b border-line bg-bg/92 px-4 backdrop-blur-xl sm:-mx-8 sm:px-8 print:hidden">
-      {back && <Link href={back.href} aria-label={back.label} title={back.label} className="-ms-2 me-1 flex shrink-0 items-center rounded-lg px-2 text-muted hover:text-fg lg:hidden"><ArrowLeft className="size-5 rtl:-scale-x-100" /></Link>}
+      {back && <Link href={back.href} aria-label={back.label} title={back.label} className="-ms-2 me-1 flex shrink-0 items-center rounded-lg px-2 text-muted hover:text-fg lg:hidden"><ArrowLeft className="size-5" /></Link>}
       <div ref={row} role="tablist" aria-label={label} className="scroll-row -mb-px flex min-w-0 flex-1 gap-1 overflow-x-auto">
         {items.map((t) => (
           <button key={t.value} role="tab" aria-selected={value === t.value} onClick={() => onChange(t.value)}
@@ -299,7 +297,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal aria-labelledby={id} className={cx("rise relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-xl bg-surface-solid text-fg shadow-2xl outline-none sm:rounded-xl", wide === "page" ? "sm:max-w-4xl lg:max-w-6xl" : wide ? "sm:max-w-4xl" : "sm:max-w-lg")}>
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <h2 id={id} className="text-[15px] font-semibold">{title}</h2>
-          <button onClick={onClose} className="-me-2 rounded-lg p-2 text-muted hover:bg-surface-2 hover:text-fg" aria-label={lang === "ar" ? "إغلاق" : lang === "ru" ? "Закрыть" : "Close"}><X className="size-4" /></button>
+          <button onClick={onClose} className="-me-2 rounded-lg p-2 text-muted hover:bg-surface-2 hover:text-fg" aria-label={lang === "ru" ? "Закрыть" : "Close"}><X className="size-4" /></button>
         </div>
         <div className="overflow-y-auto px-6 py-5">{children}</div>
         {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-6 py-4">{footer}</div>}
@@ -316,7 +314,7 @@ export function useConfirm() {
   const { lang } = useT();
   const node = (
     <Modal open={!!q} onClose={() => setQ(null)} title={q?.title ?? ""}
-      footer={<><button onClick={() => setQ(null)} className={btn.ghost}>{lang === "ar" ? "إلغاء" : lang === "ru" ? "Отмена" : "Cancel"}</button><button onClick={() => { q?.run(); setQ(null); }} className={q?.danger ? btn.danger : btn.primary}>{q?.confirm}</button></>}>
+      footer={<><button onClick={() => setQ(null)} className={btn.ghost}>{lang === "ru" ? "Отмена" : "Cancel"}</button><button onClick={() => { q?.run(); setQ(null); }} className={q?.danger ? btn.danger : btn.primary}>{q?.confirm}</button></>}>
       {q?.body && <p className="text-[13.5px] leading-relaxed text-muted">{q.body}</p>}
     </Modal>
   );

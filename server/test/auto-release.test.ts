@@ -78,7 +78,7 @@ describe("a file set to send automatically", () => {
     send("COO");
     const { key, doc: first } = itemOf("COO");
     expect(seesDoc(st, file(), "tpartner", first!)).toBe(true);
-    COMMANDS.returnItem(st, imp, FILE, key, { en: "The consignee isn't us", ar: "المرسل إليه ليس نحن" });
+    COMMANDS.returnItem(st, imp, FILE, key, { en: "The consignee isn't us" });
     expect(itemOf("COO").state).toBe("needs_correction");
     send("COO");
     const again = itemOf("COO").doc!;

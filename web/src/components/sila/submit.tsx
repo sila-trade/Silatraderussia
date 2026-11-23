@@ -112,15 +112,15 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
   // what the law asks this document to state on this file: the form stars it, and won't sign while it's empty
   const law = LIVE && entered ? lawRequires(me.st, s, it.type, entered) : [];
   const entryWrong = (LIVE ? (entered ? entryProblem(it.type, entered, tx, codesAt(me.st, s, it.type, it.part), me.org.id === s.exporter, s.payment) ?? (lawMissing(entered, law).length ? say(SUBMIT_UI.fillTheFieldsMarkedRed) : null) : say(SUBMIT_UI.chooseTheFileFirst)) : null)
-    ?? (sailOk ? null : !sail.etd ? tx(departureDateAsk(s.mode).en, departureDateAsk(s.mode).ar, departureDateAsk(s.mode).ru)
+    ?? (sailOk ? null : !sail.etd ? tx(departureDateAsk(s.mode).en, departureDateAsk(s.mode).ru)
       : !sail.eta ? say(SUBMIT_UI.giveTheExpectedArrivalFrom)
-      : sail.eta < sail.etd ? say(SUBMIT_UI.theArrivalCanTBe) : tx(agentAsk(s.mode).en, agentAsk(s.mode).ar, agentAsk(s.mode).ru));
+      : sail.eta < sail.etd ? say(SUBMIT_UI.theArrivalCanTBe) : tx(agentAsk(s.mode).en, agentAsk(s.mode).ru));
   const rows: [string, string][] = [
     [say(SUBMIT_UI.number), preview.number],
     ...(preview.total !== undefined ? [[say(SUBMIT_UI.total), `${preview.currency} ${n(preview.total)}`] as [string, string]] : []),
     ...(preview.lines?.length ? [[say(SUBMIT_UI.linesHsCodes), `${preview.lines.length} · ${listIn(preview.lines.map((l) => l.hs), "en", { and: false })}`] as [string, string]] : []),
     ...(preview.packages !== undefined ? [[say(SUBMIT_UI.packagesGross), `${n(preview.packages)} · ${kgIn(n(preview.grossKg ?? 0), lang)}`] as [string, string]] : []),
-    ...(preview.consignee ? [[say(SUBMIT_UI.consignee), L(me.st.orgs[preview.consignee]?.short ?? { en: "—", ar: "—" })] as [string, string]] : []),
+    ...(preview.consignee ? [[say(SUBMIT_UI.consignee), L(me.st.orgs[preview.consignee]?.short ?? { en: "—" })] as [string, string]] : []),
     ...(preview.legalised !== undefined && it.type === "COO" ? [[say(SUBMIT_UI.legalisation), preview.legalised ? say(SUBMIT_UI.stampsPresent) : say(SUBMIT_UI.missing)] as [string, string]] : []),
   ];
 
@@ -205,7 +205,7 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
               </dl></>}
               {transport && (
                 <div className="mt-4">
-                  <div className="mb-2 text-[13px] font-semibold">{tx(modeTerms(s.mode).journey.en, modeTerms(s.mode).journey.ar, modeTerms(s.mode).journey.ru)}</div>
+                  <div className="mb-2 text-[13px] font-semibold">{tx(modeTerms(s.mode).journey.en, modeTerms(s.mode).journey.ru)}</div>
                   <SailingFields s={s} me={me} value={sail} onChange={setSail} containers={entryContainers === undefined} issuer={entered?.issuingBody} />
                   {paperBill && <div className="mt-3 grid gap-3 sm:grid-cols-2"><OriginalsCount id="sub-count" value={issued} onChange={setIssued} />
                     <div><div className={label}>{say(SUBMIT_UI.theOriginalBills)}</div><p className="py-2 text-[13px] text-fg">{L(originalsRoute(s))}</p></div></div>}
@@ -221,7 +221,7 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
       </Modal>
       <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" act={{ name: "submitDocument", subject: s.id }} certify
         title={say(docForFileWords(it.label, s.id))}
-        fields={[{ label: say(SUBMIT_UI.document), value: L(it.label) }, { label: say(SUBMIT_UI.number), value: (LIVE ? entered?.number : undefined) || preview.number, mono: true }, { label: say(SUBMIT_UI.shipment), value: s.id, mono: true }, { label: say(SUBMIT_UI.intoTheFileOf), value: L((me.st.orgs[s.importer] ?? me.st.orgs[it.asker ?? ""])?.short ?? { en: "", ar: "" }) }, ...sharedWithWords(me.st, me.actor, s, it.type).map((x) => ({ label: L(x.label), value: L(x.value) }))]}
+        fields={[{ label: say(SUBMIT_UI.document), value: L(it.label) }, { label: say(SUBMIT_UI.number), value: (LIVE ? entered?.number : undefined) || preview.number, mono: true }, { label: say(SUBMIT_UI.shipment), value: s.id, mono: true }, { label: say(SUBMIT_UI.intoTheFileOf), value: L((me.st.orgs[s.importer] ?? me.st.orgs[it.asker ?? ""])?.short ?? { en: "" }) }, ...sharedWithWords(me.st, me.actor, s, it.type).map((x) => ({ label: L(x.label), value: L(x.value) }))]}
         confirmLabel={say(SUBMIT_UI.signAndSend)} signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed }}
         onSigned={() => { if (shareTo.length) shareAsk(me.actor, s.id, it.key, shareTo); submitDocument(me.actor, s.id, it.key, file ?? undefined, via, confirmed, LIVE && entered ? entryOut(entered, it.type, s.payment) : undefined); onClose(); }} />
     </>

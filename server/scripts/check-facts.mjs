@@ -29,7 +29,7 @@ import path from "node:path";
 //   button-rule  a screen calling an action (store.ts) while reading none of the rules that action checks: its button
 //                shows to whoever the rule refuses, and only the refusal tells them (the rules reached through the core's
 //                own functions count; the workspace's guard stands for isSila on Sila's own pages, app/admin)
-//   hand-lists   a list joined by hand (", ", "، ", " و"), outside the shared list builders (i18n.ts listBi for both
+//   hand-lists   a list joined by hand (", "), outside the shared list builders (i18n.ts listBi for both
 //                languages, listIn for one), which lower-case the things after the first and put "and" (or "or")
 //                before the last, in both languages (run K3's e-mails, 10 November: "Commercial invoice, Bill of
 //                lading"); a value's parts (container numbers, codes) are listed by them too, with and: false
@@ -39,13 +39,10 @@ import path from "node:path";
 //   confirms     a "Confirm" button: each says above it what it confirms and what follows, from the words function
 //                (run K3, 10 November: "Mark it paid" opened a bare "Confirm"; the advance payment's did too, D420,
 //                D427); a new one is added to the baseline by hand, once its question is there
-//   display-surgery  the localizer's output (L(…), say(…)) cut, split or indexed as if it were plain text: in Arabic it
-//                holds the marks that set a Latin name apart (U+2068 … U+2069), so its first letter, its length or a
-//                slice of it is not the name's (manual run 1 of round 2, D897: the Arabic avatar read "E" for
-//                "Ningbo Everbright"); initials come from i18n.ts initialsOf, any other cut from plainText of the text
-//   arabic-agreement an Arabic sentence written in code that makes a verb agree with a company's name: a company's
-//                name doesn't tell its gender ("شركة نور" or "المرقاب"), so a verb before it is masculine with the part
-//                it plays as subject ("يطلب المستورد …"), and none follows it (//                manual run 1 of round 2, D898); the catalogue's own entries are checked in msg-catalogue.test.ts
+//   display-surgery  the localizer's output (L(…), say(…)) cut, split or indexed as if it were plain text: it may hold
+//                direction marks, so its first letter, its length or a slice of it is not the name's (manual run 1 of
+//                round 2, D897: an avatar read "E" for "Ningbo Everbright"); initials come from i18n.ts initialsOf, any
+//                other cut from plainText of the text
 //   first-picked a choice that starts on the first of its list (useState(list[0]…)): the screen chooses for the person,
 //                and one click acts on whatever came first (manual run E5: "Name your bank" opened on the first bank the
 //                importer had worked with); a choice starts unset, the person picks
@@ -168,8 +165,6 @@ const rules = {
   confirms: (src, f) => !/^web\/src\/(components|app)\//.test(f) ? 0 : [...src.matchAll(/tx\("Confirm", /g)].length,
   "display-surgery": (src, f) => !/^web\/src\/(components|app)\/.*\.tsx$/.test(f) ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
     .map((l) => [...l.matchAll(/\b(?:L|say)\((?:[^()\n]|\([^()\n]*\))*\)(?:\.(?:split|slice|substring|substr|charAt|charCodeAt|at)\(|\[\d+\])/g)].length).reduce((a, b) => a + b, 0),
-  "arabic-agreement": (src, f) => !/^web\/src\/.*\.tsx?$/.test(f) || /msg-catalogue\.ts$/.test(f) ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
-    .map((l) => [...l.matchAll(/\$\{(?:orgName\([^)]*\)|[\w.?!]*\.short[\w?!]*)\.ar\} (?!تسلّم)[تي][\u0600-\u06FF\u064B-\u0652]{2,}|[\u0600-\u06FF\u064B-\u0652]{2,}[^ا\s]ت(?:كم|ه|ها)? \$\{(?:orgName\(|[\w.?!]*\.short)/g)].length).reduce((a, b) => a + b, 0),
   "first-picked": (src, f) => !/^web\/src\/(components|app)\/.*\.tsx$/.test(f) ? 0 : [...src.matchAll(/useState(?:<[^>]*>)?\([^)]*\[0\]/g)].length,
   "hand-selects": (src, f) => !/^web\/src\/(components|app)\/.*\.tsx$/.test(f) || f === "web/src/components/ui.tsx" ? 0 : [...src.matchAll(/<select\b/g)].length,
   "new-company": (src, f) => f === "web/src/components/sila/new-company.tsx" ? 0 : [...src.matchAll(/\bname:\s*""\s*,\s*email:\s*""\s*,\s*country\b/g)].length,
@@ -181,15 +176,15 @@ const rules = {
     .map((l) => [...l.matchAll(/\b(?:minimum|maximum)FractionDigits\b/g)].length
       + [...l.matchAll(/\b(?:currency|cur)\s*\??\)?\s*\}\s*\$?\{\s*(?:fmtNum\(|[\w.!?()]+\.toLocaleString\()/g)].length).reduce((a, b) => a + b, 0),
   "file-titles": (src) => src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l) && !/\bconst (fileTitle|fileLine) = /.test(l))
-    .map((l) => [...l.matchAll(/ · \$\{s\.id\}`|`\$\{s\.id\} · \$\{s\.goods\.(?:en|ar)\}`/g)].length).reduce((a, b) => a + b, 0),
+    .map((l) => [...l.matchAll(/ · \$\{s\.id\}`|`\$\{s\.id\} · \$\{s\.goods\.(?:en|ru)\}`/g)].length).reduce((a, b) => a + b, 0),
   // (and documents' names joined with a word from a screen's catalogue, ".join(say(UI.text))": "Commercial invoice,
   // Packing list, certificate of origin" on the new-file form, manual run 6, M80)
-  "hand-lists": (src, f) => f === "web/src/lib/i18n.ts" ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).map((l) => [...l.matchAll(/\.join\((", "|"، "|" و")\)/g)].length
+  "hand-lists": (src, f) => f === "web/src/lib/i18n.ts" ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).map((l) => [...l.matchAll(/\.join\((", ")\)/g)].length
     + (/\bdoc(On|As|Named)\(/.test(l) ? [...l.matchAll(/\.join\((say|L|tx)\(/g)].length : 0)
     // (a list joined by "and" or "or" by hand: "The import permit and The type approval isn't in yet", run 6, M80)
     + [...l.matchAll(/\.join\((" and "|" or ")\)/g)].length
     // (and documents' names listed without their common-noun case: each after the first in lower case, `things`;
-    // weighed call by call, as a line holds the English and the Arabic together: "…: Commercial invoice, Packing list"
+    // weighed call by call, as a line holds the English and the Russian together: "…: Commercial invoice, Packing list"
     // in the broker's request and a bank's notice, manual run 6, M94)
     + docCase(l)).reduce((a, b) => a + b, 0),
 };
@@ -204,7 +199,7 @@ const was = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, "utf8
 // (a kind the baseline doesn't hold yet is recorded as it stands by --update, and counts from then on)
 const fresh = (k) => process.argv.includes("--update") && !was?.kinds?.[k];
 const over = Object.entries(now).flatMap(([k, o]) => Object.entries(o).filter(([f, n]) => was && !fresh(k) && n > (was.kinds?.[k]?.files?.[f] ?? 0)).map(([f, n]) => ({ k, f, n, allowed: was.kinds?.[k]?.files?.[f] ?? 0 })));
-const say = { "first-picked": "choices that start on the first of their list: start them unset (\"\"), and let the person pick", "hand-selects": "selects built by hand: use components/ui.tsx Select, which shows a value none of its options carries as unset", "who-inline": "refusals of who may act written in the action: put the rule in policy.ts and have the action and its button read it", "no-policy": "actions reading no rule of the policy: say who may take it in policy.ts", "doc-lists": "lists of transport documents written by hand: use the catalogue's (catalog.ts)", "check-picks": "checks picked by name: read what the check says it means", arrival: "arrival compared from the expected date: use hasArrived", "local-facts": "shipped or arrived worked out on the spot: use shippedBy, shipped or hasArrived", "button-rule": "actions called by a screen that reads none of their rules: show the button by the rule its action checks (policy.ts)", "screen-decides": "functions a screen exports that work something out from the file's state: put them in the rules core (web/src/lib/sila) and have the screen call them", "hand-lists": "lists joined by hand, or documents listed without things: true: build them with listBi (i18n.ts)", "file-titles": "notice titles or lines naming the file by hand: build them with fileTitle or fileLine (titles.ts)", confirms: "Confirm buttons: say above each what it confirms (a question from its words function), then add it to the baseline by hand", "new-company": "companies named by name and e-mail with fields written by hand: use NewCompanyFields and newCompany (components/sila/new-company.tsx)", "hand-money": "money formatted by hand: write amounts with fmtMoney or fmtAmount, unit prices with fmtPrice (format.ts)", "through-banks": "files paid through the banks tested by hand: call types.ts throughBanks(s), or financeable(s)", "upload-why": "uploads whose failure the screen words itself: say it with lib/live/state.ts uploadTrouble(files, tx, error)", "display-surgery": "text from the localizer cut, split or indexed: take initials with initialsOf, cut plainText(...) (i18n.ts)", "arabic-agreement": "Arabic sentences whose verb agrees with a company's name: put a masculine verb first, the part the company plays as its subject" };
+const say = { "first-picked": "choices that start on the first of their list: start them unset (\"\"), and let the person pick", "hand-selects": "selects built by hand: use components/ui.tsx Select, which shows a value none of its options carries as unset", "who-inline": "refusals of who may act written in the action: put the rule in policy.ts and have the action and its button read it", "no-policy": "actions reading no rule of the policy: say who may take it in policy.ts", "doc-lists": "lists of transport documents written by hand: use the catalogue's (catalog.ts)", "check-picks": "checks picked by name: read what the check says it means", arrival: "arrival compared from the expected date: use hasArrived", "local-facts": "shipped or arrived worked out on the spot: use shippedBy, shipped or hasArrived", "button-rule": "actions called by a screen that reads none of their rules: show the button by the rule its action checks (policy.ts)", "screen-decides": "functions a screen exports that work something out from the file's state: put them in the rules core (web/src/lib/sila) and have the screen call them", "hand-lists": "lists joined by hand, or documents listed without things: true: build them with listBi (i18n.ts)", "file-titles": "notice titles or lines naming the file by hand: build them with fileTitle or fileLine (titles.ts)", confirms: "Confirm buttons: say above each what it confirms (a question from its words function), then add it to the baseline by hand", "new-company": "companies named by name and e-mail with fields written by hand: use NewCompanyFields and newCompany (components/sila/new-company.tsx)", "hand-money": "money formatted by hand: write amounts with fmtMoney or fmtAmount, unit prices with fmtPrice (format.ts)", "through-banks": "files paid through the banks tested by hand: call types.ts throughBanks(s), or financeable(s)", "upload-why": "uploads whose failure the screen words itself: say it with lib/live/state.ts uploadTrouble(files, tx, error)", "display-surgery": "text from the localizer cut, split or indexed: take initials with initialsOf, cut plainText(...) (i18n.ts)" };
 
 const sort = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
 if (process.argv.includes("--update")) {

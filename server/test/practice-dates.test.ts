@@ -82,12 +82,12 @@ describe("days no rule sets", () => {
     for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-1` });
     COMMANDS.setDistribution(st, imp, id, true);
     const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
-    COMMANDS.askDocuments(st, officer, id, [{ type: "REMIT", text: { en: "Proof of the price paid.", ar: "إثبات الثمن المدفوع." } }]);
+    COMMANDS.askDocuments(st, officer, id, [{ type: "REMIT", text: { en: "Proof of the price paid." } }]);
     expect(file(id).checklist.find((i) => i.type === "REMIT" && i.question)!.dueAt).toBeUndefined();
     const by = new Date(now + 4 * DAY).toISOString();
-    COMMANDS.askDocuments(st, officer, id, [{ type: "EXPORTDECL", text: { en: "The export declaration.", ar: "بيان التصدير." } }], by);
+    COMMANDS.askDocuments(st, officer, id, [{ type: "EXPORTDECL", text: { en: "The export declaration." } }], by);
     expect(file(id).checklist.find((i) => i.type === "EXPORTDECL" && i.question)!.dueAt).toBe(by);
-    expect(() => COMMANDS.askDocuments(st, officer, id, [{ type: "COO", text: { en: "x", ar: "x" } }], new Date(now - 2 * DAY).toISOString())).toThrow(expect.objectContaining({ code: "bad_day" }));
+    expect(() => COMMANDS.askDocuments(st, officer, id, [{ type: "COO", text: { en: "x" } }], new Date(now - 2 * DAY).toISOString())).toThrow(expect.objectContaining({ code: "bad_day" }));
   });
 
   it("a post has no notice until its head sets one, and a new database carries none", () => {

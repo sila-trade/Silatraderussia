@@ -63,7 +63,7 @@ describe("a document sent into a file", () => {
 
   it("back with its sender for correction before it was sent on: the broker sees it being corrected, the file still collecting for it", () => {
     send("INV");
-    COMMANDS.returnItem(st, imp, FILE, itemOf("INV").key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
+    COMMANDS.returnItem(st, imp, FILE, itemOf("INV").key, { en: "Wrong consignee" });
     const seen = viewFor(st, "tpartner");
     expect(itemOf("INV", seen)).toMatchObject({ held: true, state: "needs_correction" });
     // what the importer wrote stays between it and the supplier
@@ -115,7 +115,7 @@ describe("a document sent into a file", () => {
     send("PL"); send("INV");
     const v1 = itemOf("INV").doc!;
     COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner", CUSTOMS], [v1]);
-    COMMANDS.returnItem(st, imp, FILE, itemOf("INV").key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
+    COMMANDS.returnItem(st, imp, FILE, itemOf("INV").key, { en: "Wrong consignee" });
     expect(itemOf("INV").state).toBe("needs_correction");
     send("INV");
     const v2 = itemOf("INV").doc!;
@@ -131,7 +131,7 @@ describe("a document sent into a file", () => {
     const v1 = itemOf("INV").doc!;
     COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner", CUSTOMS], [v1]);
     COMMANDS.setDistribution(st, imp, FILE, true);
-    COMMANDS.returnItem(st, imp, FILE, itemOf("INV").key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
+    COMMANDS.returnItem(st, imp, FILE, itemOf("INV").key, { en: "Wrong consignee" });
     send("INV");
     const v2 = itemOf("INV").doc!;
     expect(seesDoc(st, file(), "tpartner", v2)).toBe(true);
@@ -185,7 +185,7 @@ describe("what the rules of a step give a party without a release", () => {
   });
   it("a customs question the importer answers with a document reaches customs as it is sent", () => {
     reach();
-    COMMANDS.askQuestion(st, { org: CUSTOMS, person: "p-petrov" }, FILE, { en: "Send the inspection report", ar: "أرسلوا تقرير الفحص" }, "INSPECTION");
+    COMMANDS.askQuestion(st, { org: CUSTOMS, person: "p-petrov" }, FILE, { en: "Send the inspection report" }, "INSPECTION");
     const it = file().checklist.find((i) => i.question)!;
     it.owner = "gorizont";
     FORM.submitDocument(st, imp, FILE, it.key, { name: "insp.pdf", size: 1 });
@@ -195,7 +195,7 @@ describe("what the rules of a step give a party without a release", () => {
   });
   it("the supplier's answer waits for the importer, and the question is answered on release", () => {
     reach();
-    COMMANDS.askQuestion(st, { org: CUSTOMS, person: "p-petrov" }, FILE, { en: "Send the export declaration", ar: "أرسلوا بيان التصدير" }, "EXPORTDECL");
+    COMMANDS.askQuestion(st, { org: CUSTOMS, person: "p-petrov" }, FILE, { en: "Send the export declaration" }, "EXPORTDECL");
     const it = file().checklist.find((i) => i.question)!;
     // with the importer to decide, who passes it on to the supplier
     expect([it.owner, it.from]).toEqual(["gorizont", "ningbo"]);

@@ -32,9 +32,9 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); });
 
 describe("the named place by the rule", () => {
   it("is the seller's to give under E and F rules, the port or airport of arrival under C and D rules, the importer's premises by road and under DDP", () => {
-    const at = { city: { en: "Kotlyakovo, Russia", ar: "الري، روسيا" } };
+    const at = { city: { en: "Kotlyakovo, Russia" } };
     for (const rule of ["EXW", "FCA", "FAS", "FOB"]) expect(openingPlace(rule, "sea", "spb", at)).toBeUndefined();
-    expect(openingPlace("CIF", "sea", "spb", at)).toEqual({ place: { en: "Big Port of Saint Petersburg", ar: "Big Port of Saint Petersburg" }, locode: "RULED" });
+    expect(openingPlace("CIF", "sea", "spb", at)).toEqual({ place: { en: "Big Port of Saint Petersburg" }, locode: "RULED" });
     expect(openingPlace("CPT", "air", "airport", at)?.locode).toBe("RUSVO");
     expect(openingPlace("DPU", "sea", "novorossiysk", at)?.place.en).toBe("Port of Novorossiysk");
     // by road: the importer's premises, never the border post
@@ -51,10 +51,9 @@ describe("the named place by the rule", () => {
     const road = open({ mode: "land", country: "SA", exporter: "najd", post: "verkhny_lars", incoterm: "DPU", billKind: undefined });
     expect(file(road)).toMatchObject({ incoterm: `DPU ${premises().en}`, termsFrom: "opening", termsPlace: premises() });
     expect(file(road).termsCode).toBeUndefined();
-    expect(termsWords(file(road))).toEqual({ en: `DPU ${premises().en}`, ar: `DPU ${premises().ar}` });
+    expect(termsWords(file(road))).toEqual({ en: `DPU ${premises().en}` });
     const sea = open();
     expect(file(sea)).toMatchObject({ incoterm: "CIF Big Port of Saint Petersburg", termsCode: "RULED", termsFrom: "opening" });
-    expect(termsWords(file(sea)).ar).toBe("CIF Big Port of Saint Petersburg");
     const named = open({ incoterm: "CIF Port of Novorossiysk" });
     expect(file(named)).toMatchObject({ incoterm: "CIF Port of Novorossiysk" });
     expect(file(named).termsFrom).toBeUndefined();
@@ -69,7 +68,7 @@ describe("the named place by the rule", () => {
       { number: "INV-1", currency: "USD", incoterm: "DDP Khimki, Block 4", total: 10000 } as Entered);
     expect(file(id)).toMatchObject({ incoterm: "DDP Khimki, Block 4", termsFrom: "invoice" });
     expect(file(id).termsPlace).toBeUndefined();
-    expect(termsWords(file(id))).toEqual({ en: "DDP Khimki, Block 4", ar: "DDP Khimki, Block 4" });
+    expect(termsWords(file(id))).toEqual({ en: "DDP Khimki, Block 4" });
   });
 
   it("follows a change of carriage while it is Sila's, from the port to the importer's premises", () => {

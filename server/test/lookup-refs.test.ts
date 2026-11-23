@@ -23,7 +23,7 @@ describe("a transport document sent into a file", () => {
     if (it.doc) { it.doc = undefined; it.state = "to_submit"; }
     FORM.submitDocument(st, by(it.owner), s.id, it.key, { name: "cmr.pdf", size: 1000 }, "link", undefined, { number: "CMR-26-7781", plate: "KSA 4410 TRD" });
     expect([file(s.id).refs.cmr, file(s.id).refs.plate]).toEqual(["CMR-26-7781", "KSA 4410 TRD"]);
-    COMMANDS.returnItem(st, by(s.importer), s.id, it.key, { en: "Wrong number", ar: "الرقم خطأ" });
+    COMMANDS.returnItem(st, by(s.importer), s.id, it.key, { en: "Wrong number" });
     FORM.submitDocument(st, by(it.owner), s.id, it.key, { name: "cmr2.pdf", size: 1000 }, "link", undefined, { number: "CMR-26-7782", plate: "KSA 4410 TRD" });
     expect(file(s.id).refs.cmr).toBe("CMR-26-7782");
   });

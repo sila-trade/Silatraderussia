@@ -62,7 +62,7 @@ export function BankSetCard({ s, me, token, className, card }: { s: Shipment; me
               <FileStack className="size-4 shrink-0 text-faint" />
               <span className="min-w-0 flex-1">
                 <span className="ltr block truncate text-start font-mono text-[12.5px] font-medium">{x.id}</span>
-                <span className="block truncate text-[12px] text-muted">{say(count)} · {L(me.st.orgs[x.org]?.short ?? { en: "", ar: "" })} · {standing ? say(standing) : fmtDate(x.at, lang)}</span>
+                <span className="block truncate text-[12px] text-muted">{say(count)} · {L(me.st.orgs[x.org]?.short ?? { en: "" })} · {standing ? say(standing) : fmtDate(x.at, lang)}</span>
                 {/* the bank's own words with its latest decision: what was found, so the seller knows what to correct */}
                 {actsOf(x)?.at(-1)?.note && <span className="mt-0.5 block text-[12px] text-fg">{actsOf(x)!.at(-1)!.note}</span>}
               </span>
@@ -108,7 +108,7 @@ export function BankSetMaker({ s, me, token, back }: { s: Shipment; me: Me; toke
             {b.title && <h1 className="title text-[22px] text-fg sm:text-[26px]">{say(b.title)}</h1>}
             {b.line && <p className="mt-1.5 text-[13.5px] text-muted">{say(b.line)}</p>}
           </div>
-          <HasOwnBack /><Link href={back.href} className={btn.ghost}><ArrowLeft className="size-4 rtl:-scale-x-100" />{back.label}</Link>
+          <HasOwnBack /><Link href={back.href} className={btn.ghost}><ArrowLeft className="size-4" />{back.label}</Link>
         </div>
       );
       case "the documents": return (
@@ -187,7 +187,7 @@ export function BankSetPrint({ s, me, set, token, back }: { s: Shipment; me: Me;
   const newer = (id: string) => newerIn(all, id);
   const maker = st.orgs[set.org];
   const inv = docs.find((d) => d.type === "INV") ?? docOf(st, s, "INV");
-  const short = (org?: string) => L(st.orgs[org ?? ""]?.short ?? { en: "—", ar: "—" });
+  const short = (org?: string) => L(st.orgs[org ?? ""]?.short ?? { en: "—" });
   const transport = setTransport(docs);
   const to = set.to ?? (set.org === s.exporter ? s.bank : undefined);
   const [saving, setSaving] = useState(false);
@@ -204,7 +204,7 @@ export function BankSetPrint({ s, me, set, token, back }: { s: Shipment; me: Me;
     [lc ? say(DOC.LC.name) : say(BANK_SET_UI.collectionReference), (k?.ref ?? (set.ref || colRef)) ? <span key="r" className="ltr font-mono">{k?.ref ?? (set.ref || colRef)}</span> : "—"],
     ...(k?.bank ? [[say(BANK_SET_UI.issuingBank), L(k.bank)] as [string, React.ReactNode]] : []),
     // the seller's set goes to the buyer's bank on the file, through the seller's own bank (named when it made the set)
-    [say(toBankLabel(s)), to ? L(st.orgs[to]?.name ?? { en: "—", ar: "—" }) : set.bank ?? "—"],
+    [say(toBankLabel(s)), to ? L(st.orgs[to]?.name ?? { en: "—" }) : set.bank ?? "—"],
     ...(to && (set.through ?? set.bank) ? [[say(BANK_SET_UI.through), set.through ?? set.bank] as [string, React.ReactNode]] : []),
     [lc ? say(BANK_SET_UI.applicant) : say(BANK_SET_UI.drawee), <OrgLine key="a" org={st.orgs[s.importer]} />],
     [lc ? say(BANK_SET_UI.beneficiary) : say(BANK_SET_UI.drawer), <OrgLine key="b" org={st.orgs[s.exporter]} />],
@@ -214,7 +214,7 @@ export function BankSetPrint({ s, me, set, token, back }: { s: Shipment; me: Me;
     ...(k?.latestShipment ? [[say(BANK_SET_UI.latestShipment), fmtDate(k.latestShipment, lang)] as [string, React.ReactNode]] : []),
     ...(k?.expiry ? [[say(BANK_SET_UI.expiry), fmtDate(k.expiry, lang)] as [string, React.ReactNode]] : []),
     [say(BANK_SET_UI.goods), L(setGoods(s))],
-    [say(BANK_SET_UI.madeBy), <>{L(st.people[set.by]?.name ?? { en: "—", ar: "—" })}, {L(maker?.short ?? { en: "", ar: "" })}<span className="text-muted"> · {fmtDate(set.at, lang, true)}</span></>],
+    [say(BANK_SET_UI.madeBy), <>{L(st.people[set.by]?.name ?? { en: "—" })}, {L(maker?.short ?? { en: "" })}<span className="text-muted"> · {fmtDate(set.at, lang, true)}</span></>],
   ];
   const draw = (b: PageBlock) => {
     switch (b.id) {
@@ -228,7 +228,7 @@ export function BankSetPrint({ s, me, set, token, back }: { s: Shipment; me: Me;
           {failed && <p role="alert" className="mt-1 text-[13px] text-bad">{say(BANK_SET_UI.thePdfCouldnTBe)}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <HasOwnBack /><Link href={back.href} className={btn.ghost}><ArrowLeft className="size-4 rtl:-scale-x-100" />{back.label}</Link>
+          <HasOwnBack /><Link href={back.href} className={btn.ghost}><ArrowLeft className="size-4" />{back.label}</Link>
           {canMakeBankSet(st, s, me.actor) && <Link href={bankSetHref(me, s, undefined, token)} className={btn.secondary}><Plus className="size-4" />{say(BANK_SET_UI.makeAnother)}</Link>}
           {/* the product: Sila's own PDF of the set, made on the server from the documents' files and kept with its
               fingerprint; the demo prints the page */}

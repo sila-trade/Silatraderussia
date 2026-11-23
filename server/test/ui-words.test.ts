@@ -20,11 +20,11 @@ import * as uiWords from "@core/ui-words";
 import * as wizardUi from "@core/wizard-ui";
 
 // The screens' fixed words live in word modules in the core (the owner's plan, step 2). A document is named by the
-// catalog's name for it, never written again in a word module: written again, its Arabic drifted (D493, the road
+// catalog's name for it, never written again in a word module: written again, its words drifted (D493, the road
 // consignment note).
 
-type Bi = { en: string; ar: string };
-const isBi = (x: unknown): x is Bi => !!x && typeof x === "object" && typeof (x as Bi).en === "string" && typeof (x as Bi).ar === "string";
+type Bi = { en: string; ru?: string };
+const isBi = (x: unknown): x is Bi => !!x && typeof x === "object" && typeof (x as Bi).en === "string" && Object.keys(x).every((k) => k === "en" || k === "ru");
 const words = Object.entries({ accountUi, adminUi, agencyUi, bankUi, billUi, brokerUi, customsUi, docUi, entryUi, fileUi, kybUi, libraryUi, messagesUi, partyWords, shellUi, tradeUi, uiWords, wizardUi }).flatMap(([mod, m]) =>
   Object.entries(m).flatMap(([name, c]) => (c && typeof c === "object" && !isBi(c) ? Object.entries(c as Record<string, unknown>).filter(([, w]) => isBi(w)).map(([k, w]) => ({ at: `${mod}.${name}.${k}`, w: w as Bi })) : [])));
 

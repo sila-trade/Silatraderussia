@@ -28,12 +28,12 @@ const sentences = (src: string) => [...src.matchAll(/\b(?:b|tx)\(\s*(`(?:[^`\\]|
 describe("a company is it, never they (D374)", () => {
   it("the supplier's button names whom it asks for the transport document (D379)", async () => {
     const { issuerWords } = await import("@core/link-words");
-    expect(issuerWords({}).ask("line", false)).toEqual({ en: "Ask the shipping line to send it", ar: "اطلبوا من الخط الملاحي إرساله" });
+    expect(issuerWords({}).ask("line", false)).toEqual({ en: "Ask the shipping line to send it" });
     expect(issuerWords({}).ask("forwarder", true).en).toBe("Ask your forwarder to issue it in Sila");
     expect(issuerWords({ bulk: true }).ask("line", false).en).toBe("Ask the owners or their agent to send it");
     // (and whoever the importer asks to arrange the clearance: D384)
     const { openingWords } = await import("@core/goods-words");
-    expect(openingWords.askArrange("forwarder")).toEqual({ en: "Ask your forwarder to arrange it", ar: "اطلبوا من وكيل شحنكم ترتيبه" });
+    expect(openingWords.askArrange("forwarder")).toEqual({ en: "Ask your forwarder to arrange it" });
     expect(openingWords.askArrange("line").en).toBe("Ask the shipping line to arrange it");
   });
 

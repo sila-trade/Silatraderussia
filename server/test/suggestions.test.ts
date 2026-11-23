@@ -50,7 +50,7 @@ describe("suggestions", () => {
     const one = await send(as(trader), { text: "The invoice form asks packages twice", page: "/trade/shipment/?id=SF-26-0412#documents", lang: "en" });
     expect(one.statusCode).toBe(200);
     // the supplier on its link (signed in nowhere): its company, the link's file, the page without the token
-    const two = await send({ "x-sila-link": "t-0412" }, { text: "لا أجد زر الرفع", page: "/request/?t=t-0412", lang: "ar" });
+    const two = await send({ "x-sila-link": "t-0412" }, { text: "Не могу найти кнопку загрузки", page: "/request/?t=t-0412", lang: "ru" });
     expect(two.statusCode).toBe(200);
     // a write from a seat needs its CSRF header, and nothing empty is taken
     expect((await send({ cookie: trader.cookie }, { text: "x", page: "/", lang: "en" })).statusCode).toBe(403);
@@ -63,7 +63,7 @@ describe("suggestions", () => {
     const rows = (await list(admin)).json() as { id: number; text: string; page: string; org: string; viaLink: boolean; file: string | null; handledAt: string | null; personName: { en: string } | null }[];
     expect(rows).toHaveLength(2);
     const [link, seat] = rows;
-    expect(link).toMatchObject({ text: "لا أجد زر الرفع", page: "/request/", viaLink: true, file: "SF-26-0412", handledAt: null, personName: null });
+    expect(link).toMatchObject({ text: "Не могу найти кнопку загрузки", page: "/request/", viaLink: true, file: "SF-26-0412", handledAt: null, personName: null });
     expect(seat).toMatchObject({ page: "/trade/shipment/?id=SF-26-0412#documents", org: "gorizont", viaLink: false, file: "SF-26-0412" });
     expect(seat.personName?.en).toBeTruthy();
     expect(JSON.stringify(rows)).not.toContain("t-0412");

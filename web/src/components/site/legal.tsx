@@ -43,17 +43,15 @@ function Blocks({ n, blocks, clauses }: { n: number; blocks: LegalBlock[]; claus
 
 /** A legal page (privacy policy, terms): its effective date, a list of contents, then the numbered sections. */
 export function LegalPage({ doc }: { doc: LegalDoc }) {
-  const { L, site } = useT();
+  const { L } = useT();
   const tx = useTx();
-  // (the legal texts are published in English and Arabic: in Russian the page says so, and gives the English text)
   return (
     <SitePage>
-      <PageHero title={<span lang="en">{L(doc.title)}</span>} crumb={L(doc.title)}
-        sub={<><span lang="en">{L(doc.effective)}</span>{site === "ru" && <span className="mt-2 block">Документ опубликован на английском и арабском языках; ниже приведён английский текст.</span>}</>} />
-      <div lang={site === "ru" ? "en" : undefined}><Section tone="white">
+      <PageHero title={L(doc.title)} crumb={L(doc.title)} sub={L(doc.effective)} />
+      <div><Section tone="white">
         <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
-          <nav aria-label={tx("Contents", "المحتويات", "Содержание")} className="lg:sticky lg:top-24 lg:self-start">
-            <div className="text-small font-semibold text-fg">{tx("Contents", "المحتويات", "Содержание")}</div>
+          <nav aria-label={tx("Contents", "Содержание")} className="lg:sticky lg:top-24 lg:self-start">
+            <div className="text-small font-semibold text-fg">{tx("Contents", "Содержание")}</div>
             <ol className="mt-3 space-y-1.5 text-small">
               {doc.sections.map((s, i) => <li key={i} className="flex gap-2"><span className="w-5 shrink-0 tabular-nums text-faint">{i + 1}.</span><a href={`#s${i + 1}`} className="text-muted hover:text-fg">{L(s.title)}</a></li>)}
             </ol>

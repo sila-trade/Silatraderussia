@@ -16,7 +16,7 @@ import { brokerAwaited, clearanceParty } from "./stage";
 // parties they are sent on to have. The screen lays it out and decides nothing; the walks read the same
 // with the page that draws it (page.ts), so the same scenario reads the same, for every company (the owner, 5 November).
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /**
  * A party's role on the file: the one name for it on every page that lists the file's parties (Who's on this file, the
@@ -24,23 +24,23 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
  * built its own, "Forwarder and forwarder's agent", where the parties card read "Forwarder and agent at the port".
  */
 export function roleOn(st: Pick<State, "orgs" | "docs">, s: Shipment, org: string): Bi {
-  if (org === CUSTOMS) return b("", "");
-  if (org === s.importer) return b("Importer", "المستورد", "Импортер");
-  if (org === s.broker || org === brokerAwaited(s)) return b("Customs broker", "المخلّص الجمركي", "Таможенный представитель");
+  if (org === CUSTOMS) return b("");
+  if (org === s.importer) return b("Importer", "Импортер");
+  if (org === s.broker || org === brokerAwaited(s)) return b("Customs broker", "Таможенный представитель");
   // the importer's bank, under a credit or a collection
-  if (org === s.bank && throughBanks(s)) return s.payment === "lc" ? b("Issuing bank", "البنك المُصدِر", "Банк-эмитент") : b("Collecting bank", "البنك المحصِّل", "Инкассирующий банк");
+  if (org === s.bank && throughBanks(s)) return s.payment === "lc" ? b("Issuing bank", "Банк-эмитент") : b("Collecting bank", "Инкассирующий банк");
   // (any of the file's suppliers: manual run M8 F82, "Request a document" listed the second without its part)
-  if (org === s.exporter || !!s.suppliers?.includes(org)) return b("Supplier", "المورد", "Поставщик");
-  if (org === s.forwarder && org === s.agent) return s.mode === "air" ? b("Forwarder and agent at the airport", "وكيل الشحن والوكيل في المطار", "Экспедитор и агент в аэропорту") : b("Forwarder and agent at the port", "وكيل الشحن والوكيل الملاحي في الميناء", "Экспедитор и агент в порту");
-  if (org === s.forwarder) return b("Forwarder", "وكيل الشحن", "Экспедитор");
+  if (org === s.exporter || !!s.suppliers?.includes(org)) return b("Supplier", "Поставщик");
+  if (org === s.forwarder && org === s.agent) return s.mode === "air" ? b("Forwarder and agent at the airport", "Экспедитор и агент в аэропорту") : b("Forwarder and agent at the port", "Экспедитор и агент в порту");
+  if (org === s.forwarder) return b("Forwarder", "Экспедитор");
   // the file's line is its line, also while it is asked for the delivery order until its agent at the port is named
   // (actions.ts askLine): a line in Oman read "Shipping agent" at Doha Port (manual run 3, 15 November)
-  if (org === s.line) return b("Shipping line", "الخط الملاحي", "Судоходная линия");
+  if (org === s.line) return b("Shipping line", "Судоходная линия");
   if (org === s.agent) return agentRoleOf(st, s);
   // the party the importer left the customs clearance to (only that, where it has no other part on the file)
-  if (org === clearanceParty(s)) return b("Arranges the customs clearance", "يرتّب التخليص الجمركي", "Организует таможенное оформление");
-  if (st.orgs[org]?.kind === "agency") return b("Approves the goods", "تعتمد البضاعة", "Разрешает товары");
-  return b("", "");
+  if (org === clearanceParty(s)) return b("Arranges the customs clearance", "Организует таможенное оформление");
+  if (st.orgs[org]?.kind === "agency") return b("Approves the goods", "Разрешает товары");
+  return b("");
 }
 
 /** The parties card for one reader (`org`, working as `ws`: "broker" or the trade). `now`: the moment it is read. */
@@ -75,15 +75,15 @@ export function partiesCard(st: State, s: Shipment, org: string, a: Actor, ws: s
         label: o !== org && (o === CUSTOMS || !st.orgs[o]) ? partyLabel(st, s, o) : undefined,
         role: roleOn(st, s, o),
         // where it stands: its link opened or not, on Sila, or how many of its documents it has
-        status: link ? { words: lw!.opened, opened: !!requestOpened(r!) } : r ? { words: b("On Sila", "في صلة", "В Sila") } : sent && sent.of > 0 ? { words: sentCountWords(sent.n, sent.of) } : undefined,
+        status: link ? { words: lw!.opened, opened: !!requestOpened(r!) } : r ? { words: b("On Sila", "В Sila") } : sent && sent.of > 0 ? { words: sentCountWords(sent.n, sent.of) } : undefined,
         // the e-mail its link went to, which the importer's side may correct
         email: link && asker && !!st.orgs[o],
         // the supplier's documents wait on its answer to the order until it gives it
-        unanswered: !!r && o === s.exporter && !orderOf(s) ? b("Hasn't answered the order yet", "لم يُجب على الطلب بعد", "Еще не ответил на заказ") : undefined,
+        unanswered: !!r && o === s.exporter && !orderOf(s) ? b("Hasn't answered the order yet", "Еще не ответил на заказ") : undefined,
         owes: r ? partyOwesWords(st, s, o) : undefined,
         link: link && requestOpen(r!) ? { emailed: lw!.emailed, seesWhat: lw!.seesWhat } : undefined,
         // (as the documents' list: a party asked or reminded today isn't reminded again that day)
-        remind: !keys.length ? undefined : today(requestReminded(r!)) ? b("Reminded today", "ذُكّر اليوم", "Напоминание отправлено сегодня") : today(r!.at) ? b("Asked today", "طُلب اليوم", "Запрошено сегодня") : undefined,
+        remind: !keys.length ? undefined : today(requestReminded(r!)) ? b("Reminded today", "Напоминание отправлено сегодня") : today(r!.at) ? b("Asked today", "Запрошено сегодня") : undefined,
         canRemind: keys.length > 0 && !today(requestReminded(r!)) && !today(r!.at),
       };
     }),

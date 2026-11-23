@@ -63,7 +63,7 @@ Sources:
 
 1. **The act table**, `web/src/lib/sila/workflow/acts.ts`: the CMMN plan, with DMN tables for the variants. One row per act on a file, with:
    - its id;
-   - its name in practice, in English, Arabic and Russian, with the source of the name;
+   - its name in practice, in English and Russian, with the source of the name;
    - the role that does it (performer);
    - the role that asks for it (requester; D896: the consignee's side asks for the delivery order);
    - the document it produces, if any;
@@ -193,7 +193,7 @@ Ported on 23 November from the build at the end of the entries above, on the own
 logic applied for Russia"). The table, the engine, the words and the rules are the same; what the acts name and cite is
 Russia's and the EAEU's:
 
-- every act has its Russian name beside the English and Arabic ones, and every `plan.*` sentence its Russian forms
+- every act has its Russian name beside the English one, and every `plan.*` sentence its Russian forms
   (done: «{org} приняла …»; do: the imperative; as another waits for it: a noun phrase, «Ожидается: …»);
 - the broker's acts cite ТК ЕАЭС ст. 401 and 405 (the customs representative), the declaration's ст. 104–108, customs'
   review ст. 114 and 378, the release ст. 118–119; the made-from rows ст. 142–144 (the preliminary decision on origin);

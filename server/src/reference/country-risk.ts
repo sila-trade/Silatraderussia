@@ -60,8 +60,8 @@ export function readNotice(json: { details?: { body?: string }; public_updated_a
 
 const sourceOf = (asOf: string): Bi => {
   const [y, m, d] = asOf.split("-").map(Number), en = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  const ar = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("ar-KW-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  return { en: `FATF's lists of ${en}, as HM Treasury republishes them`, ar: `قوائم مجموعة العمل المالي في ${ar}، كما تعيد وزارة الخزانة البريطانية نشرها`, ru: `Списки ФАТФ: ${en}, в публикации Казначейства Великобритании` };
+  const ru = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return { en: `FATF's lists of ${en}, as HM Treasury republishes them`, ru: `Списки ФАТФ от ${ru}, в публикации Казначейства Великобритании` };
 };
 
 /** Read the notice and keep its lists under the day FATF published them; the lists, and whether they are new. */

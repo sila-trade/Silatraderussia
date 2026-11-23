@@ -30,7 +30,7 @@ describe("a file is done once cancelled or released", () => {
     expect(isDone({ ...s, declaration: { ...s.declaration, state: "filed", release: { on: AT, by: "p-sokolova", org: "gorizont", at: AT } } })).toBe(true);
     expect(isDone({ ...s, declaration: { ...s.declaration, state: "filed", release: { ref: "REL-1", on: AT, by: "p-sokolova", org: "gorizont" } as never } })).toBe(true);
     expect(isReleased({ declaration: { ...s.declaration, state: "released" } })).toBe(true);
-    expect(isDone({ ...s, cancelled: { at: AT, by: "p-sokolova", reason: { en: "x", ar: "x" } } as never })).toBe(true);
+    expect(isDone({ ...s, cancelled: { at: AT, by: "p-sokolova", reason: { en: "x" } } as never })).toBe(true);
     // filed and not released: not done, on the importer's and the broker's desks until it is
     expect(isDone({ ...s, declaration: { ...s.declaration, state: "filed" } })).toBe(false);
   });

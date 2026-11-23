@@ -8,7 +8,7 @@
  *   {x, select, you {…} other {…}}                 a choice by a value's key
  *
  * An apostrophe quotes as ICU's does: `'{'` is a brace, `''` an apostrophe, and one before a letter ("isn't") is
- * itself. A count's forms are the language's own (CLDR, through Intl.PluralRules): Arabic has six, English two; an
+ * itself. A count's forms are the language's own (CLDR, through Intl.PluralRules): Russian has four, English two; an
  * exact `=n` is taken before them. The catalogue's contract test (server/test/msg-catalogue.test.ts) holds every
  * message to this subset, so the catalogue moves unchanged to formatjs or ICU4J.
  */
@@ -129,7 +129,7 @@ class Parser {
 }
 
 const rules = new Map<string, Intl.PluralRules>();
-/** The count's form in the language (CLDR): Arabic zero, one, two, few, many, other; English one, other. */
+/** The count's form in the language (CLDR): Russian one, few, many, other; English one, other. */
 export function pluralForm(lang: string, n: number): Intl.LDMLPluralRule {
   let r = rules.get(lang);
   if (!r) rules.set(lang, (r = new Intl.PluralRules(lang)));
@@ -149,7 +149,7 @@ const textOf = (a: MsgArg, start: boolean) => (typeof a === "object" ? (typeof a
 /** where a sentence starts: nothing before it, or a full stop, a question or an exclamation and a space; and where a
  * line's field starts, after " · " ("SF-26-0412 · Commercial invoice") */
 // (a value marked for render, \uE000…\uE001, reads as its text)
-const atStart = (raw: string) => { const before = raw.replace(/[\uE000\uE001]/g, ""); return !before.trim() || /[.!?؟·]\s+$/.test(before); };
+const atStart = (raw: string) => { const before = raw.replace(/[\uE000\uE001]/g, ""); return !before.trim() || /[.!?·]\s+$/.test(before); };
 
 function formatNodes(nodes: MsgNode[], lang: string, args: Record<string, MsgArg>, count: { n: number; text: string } | undefined, before: string): string {
   let out = "";

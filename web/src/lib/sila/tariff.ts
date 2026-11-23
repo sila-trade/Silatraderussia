@@ -1,4 +1,4 @@
-import { type Bi, lowerFirst, arN, noStop, listIn, ruOf, lowerFirstRu, ruN } from "../i18n";
+import { type Bi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, ruN } from "../i18n";
 import { HOME } from "./home";
 import { originGroup } from "./catalog";
 import { CORE } from "./tariff-core";
@@ -26,7 +26,7 @@ export type TariffData = {
   subheadings: Record<string, string>;
   groups: Record<string, string>;
   decrees: string[];
-  /** the EAEU Integrated Customs Tariff's whole description of a line whose own name says little ("Other"), [en, ar] */
+  /** the EAEU Integrated Customs Tariff's whole description of a line whose own name says little ("Other"), [name, second name] */
   names?: Record<string, [string, string]>;
   /** lines of HS 2022 Russia's copy lacked, taken from the EAEU tariff: the Russian line whose agencies and marks each carries */
   added?: Record<string, string>;
@@ -36,7 +36,7 @@ export type TariffData = {
    * countries, "L" on the one for the least developed, lower case where the list names the line's heading only in part ("из") */
   pref?: Record<string, string>;
   /** rate: duty in percent, null for a specific duty (in note); decree: index into decrees, or -1 */
-  lines: [code: string, en: string, ar: string, rate: number | null, unit: number, agencies: number[], prohibited: number[], note: string, decree: number][];
+  lines: [code: string, en: string, alt: string, rate: number | null, unit: number, agencies: number[], prohibited: number[], note: string, decree: number][];
 };
 
 /** One line of the ТН ВЭД. `rate` is the duty in percent (null when the tariff gives a specific duty, in `note`). */
@@ -73,28 +73,11 @@ type Source = { d: TariffData; index: Map<string, number> };
 const unbalanced = (x: string) => ((x.match(/\)/g)?.length ?? 0) > (x.match(/\(/g)?.length ?? 0) ? x.replace(/\)(?=[^)]*$)/, "").trim() : x);
 /** "Nuclear-grade Artificial Graphite" → "Nuclear-grade artificial graphite": the first letter kept, words in capitals (an acronym) kept. */
 const sentenceCase = (x: string) => x.replace(/\b([A-Z])([a-z]+)\b/g, (w, a: string, rest: string, at: number) => (at === 0 ? w : a.toLowerCase() + rest));
-/** The published Arabic's typing slips in its own commas: one typed twice ("أُخر،،", manual run M1, F1), one set after a
- * space or with none after it ("طماطم ، طازجة", "مجففة ،غير"; manual run 3, 15 November). Arabic writes its comma against
- * the word before, a space after. Typography only: no word of the law's text changes, and a Latin comma stays as
- * published. Read here once, for every reader of the tariff. */
-const arStops = (x: string) => x
-  // (a word the copy runs into the next, "أجزاءأجهزة إنارة" for "أجزاء أجهزة إنارة": "أجزاء" never takes a word opening
-  // on a hamza after it, only its pronoun, "أجزاؤها"; four lines of the copy, D811)
-  .replace(/أجزاء(?=[أآإ])/g, "أجزاء ")
-  .replace(/،(\s*،)+/g, "،")
-  .replace(/\s*([،؛])\s*/g, "$1 ")
-  // and its brackets: a space before one that follows a word, none inside one against a word ("راوترز(موجه مسارات)",
-  // "هوبز ( موزع)"; manual run 4, M59). Its "و" stays apart where the tariff prints it so (the owner, 10 November).
-  // (letters only: the Arabic comma shares their block)
-  .replace(/([\u0621-\u064A])\(/g, "$1 (")
-  .replace(/\(\s+(?=[\u0621-\u064A\w])/g, "(").replace(/([\u0621-\u064A\w])\s+\)/g, "$1)")
-  .trimEnd();
 const tidy = (d: TariffData) => {
-  for (const h of Object.values(d.headings)) { h[0] = h[0].replace(/\b((?:sub)?headings?), (?=\d)/g, "$1 "); h[1] = arStops(h[1]); }
-  for (const nm of Object.values(d.names ?? {})) if (typeof nm[1] === "string") nm[1] = arStops(nm[1]);
-  // (and without the level dashes some lines open on, "ـ ـ ـ Other": the line's own words)
-  for (const l of d.lines) { l[1] = unbalanced(l[1]).replace(/^[ـ\-–\s]+/, ""); l[2] = arStops(l[2].replace(/^[ـ\-–\s]+/, "")); }
-  // (a line the FCS's copy names in Arabic only: its English from the tariff's full name, in sentence case)
+  for (const h of Object.values(d.headings)) h[0] = h[0].replace(/\b((?:sub)?headings?), (?=\d)/g, "$1 ");
+  // (and without the level dashes some lines open on, "- - - Other": the line's own words)
+  for (const l of d.lines) l[1] = unbalanced(l[1]).replace(/^[\-–\s]+/, "");
+  // (a line with no words of its own: its name from the tariff's full name, in sentence case)
   for (const l of d.lines) if (!l[1].trim() && d.names?.[l[0]]?.[0]) l[1] = sentenceCase(d.names[l[0]][0]);
   return d;
 };
@@ -129,16 +112,16 @@ export const tariffReady = () => !!full;
 export const subscribeTariff = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const tariffVersion = () => version;
 
-/** A name as the tariff gives it: in its one language (ТН ВЭД ЕАЭС is in Russian) the same words in each slot, else [en, ar]. */
-const said = (d: TariffData, x: [string, string] | string[]): Bi => (d.source.lang === "ru" ? { en: x[0], ar: x[0], ru: x[0] } : { en: x[0], ar: x[1] });
+/** A name as the tariff gives it: in its one language (ТН ВЭД ЕАЭС is in Russian) the same words in each slot. */
+const said = (d: TariffData, x: [string, string] | string[]): Bi => (d.source.lang === "ru" ? { en: x[0], ru: x[0] } : { en: x[0] });
 const lineAt = ({ d }: Source, i: number): TnvedLine => {
-  const [code, en, ar, rate, unit, agencies, prohibited, note, decree] = d.lines[i];
+  const [code, en, , rate, unit, agencies, prohibited, note, decree] = d.lines[i];
   const h = d.headings[code.slice(0, 4)] ?? ["", ""];
   const u = d.units[unit] ?? ["", ""];
   const full = d.names?.[code];
   // (a unit of the ЕТТ: [the key the quantity rules read, its Russian name])
-  const unitSaid: Bi = d.source.lang === "ru" ? { en: u[0], ar: u[0], ru: u[1] || u[0] } : { en: u[0], ar: u[1] };
-  return { code, desc: said(d, [en, ar]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
+  const unitSaid: Bi = d.source.lang === "ru" ? { en: u[0], ru: u[1] || u[0] } : { en: u[0] };
+  return { code, desc: said(d, [en]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
     ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}), ...(d.pref?.[code] ? { pref: prefOf(d.pref[code]) } : {}) };
 };
 
@@ -207,7 +190,7 @@ export function codeName(prefix: string): Bi | null | undefined {
   const sub = p.length === 6 ? full.d.subheadings[p] : undefined;
   // (ТН ВЭД ЕАЭС: its own Russian words, opening on a capital)
   if (full.d.source.lang === "ru") return ruBi(ruCap(ruBalanced(ruCut(ruClause(sub ?? h[0]), false))));
-  return sub ? { en: sub, ar: h[1] } : { en: h[0], ar: h[1] };
+  return sub ? { en: sub } : { en: h[0] };
 }
 
 /**
@@ -336,78 +319,7 @@ const TRADE_PHRASES: Record<string, string[]> = {
   "steel shelves": SHELVING, "metal shelves": SHELVING, "storage rack": SHELVING, "steel rack": SHELVING, "metal rack": SHELVING, "pallet rack": SHELVING, "warehouse rack": SHELVING,
 };
 
-/**
- * The same in Arabic, as an importer types them (a first-time run in Arabic on a phone, 7 November: "مقلاة" found fire
- * hoses, "سخان ماء" fish livers and "هاتف نقال" telephone poles). Each word is compared as the search compares an Arabic
- * word (arKey), so "مقلاة" finds what "المقلاة" does.
- */
-const AR_NAMES: Record<string, string[]> = {
-  مقلاة: COOKWARE, مقالي: COOKWARE, قدر: COOKWARE, قدور: COOKWARE, طنجرة: COOKWARE, طناجر: COOKWARE, غلاية: KETTLE, غلايات: KETTLE,
-  منشفة: TOWELS, مناشف: TOWELS, فوطة: TOWELS, فوط: TOWELS, حذاء: FOOTWEAR, أحذية: FOOTWEAR, جزم: FOOTWEAR, نعال: ["640220", "640299", "640419", "6405"],
-  صنادل: ["640220", "640299", "640399", "640419", "6405"], شبشب: ["640419", "640299", "640220", "6405"],
-  صحن: TABLEWARE, صحون: TABLEWARE, أطباق: TABLEWARE, كوب: ["691110", "6912", "7013", "392410"], أكواب: ["691110", "6912", "7013", "392410"],
-  فنجان: ["691110", "6912"], فناجين: ["691110", "6912"], ملاعق: ["8215", "392410"], ملعقة: ["8215", "392410"], سكاكين: ["8211", "8215"],
-  شراشف: ["6302", "940440"], شرشف: ["6302", "940440"], ملاءات: ["6302"], ثلاجة: ["8418"], ثلاجات: ["8418"], براد: ["8418"],
-  مكيف: ["8415"], مكيفات: ["8415"], جوال: ["851713"], جوالات: ["851713"], موبايل: ["851713"], لابتوب: ["847130"],
-  رز: ["100630"], أرز: ["100630"], بسمتي: ["100630"], سكر: ["170199"], تمر: ["080410"], تمور: ["080410"], دجاج: CHICKEN,
-  تيشيرت: ["6109"], تيشرت: ["6109"], جينز: ["620342", "620462"], بنطلون: ["6203", "6204"], بناطيل: ["6203", "6204"],
-  أثاث: ["9403", "9401"], كرسي: ["9401"], كراسي: ["9401"], كنب: ["940161", "940171"], كنبة: ["940161", "940171"], أريكة: ["940161", "940171"],
-  طاولة: ["9403"], طاولات: ["9403"], بطارية: ["8506", "8507"], بطاريات: ["8506", "8507"], لمبة: ["853952", "8539"], لمبات: ["853952", "8539"],
-  مصباح: ["9405", "8539"], مصابيح: ["9405", "8539"], ثريا: ["9405"], ثريات: ["9405"], ألعاب: ["9503"], لعب: ["9503"],
-  سخان: ["851610"], سخانات: ["851610"], مروحة: ["841451"], مراوح: ["841451"], مكواة: ["851640"], مكاوي: ["851640"],
-  خلاط: ["850940"], خلاطات: ["850940"], عصارة: ["850940"], تلفزيون: ["852872"], تلفزيونات: ["852872"], تلفاز: ["852872"],
-  ستارة: ["6303"], ستائر: ["6303"], برادي: ["6303"], وسادة: ["940490"], وسائد: ["940490"], مخدة: ["940490"], مخدات: ["940490"],
-  مرتبة: ["94042"], مراتب: ["94042"], مرآة: ["70099"], مرايا: ["70099"], كابلات: ["8544"], كيبلات: ["8544"], دراجة: ["8712"], دراجات: ["8712"], سيكل: ["8712"],
-  صابون: ["3401"], منظفات: ["340250"], حقائب: ["42022", "4202"], شنط: ["42022", "4202"], شنطة: ["42022", "4202"], نظارات: ["900410", "9004"],
-  بلاط: ["6907"], سيراميك: ["6907"], بورسلان: ["690721"], أسمنت: ["252329", "252321"], إسمنت: ["252329", "252321"], اسمنت: ["252329", "252321"],
-  دهانات: ["3208", "3209"], أصباغ: ["3208", "3209"], بوية: ["3208", "3209"], عصير: ["2009"], عصائر: ["2009"],
-  مناديل: ["481820"], محارم: ["481820"], تونة: ["160414"], تونا: ["160414"], سمن: ["040590"], غسالة: ["8450"], غسالات: ["8450"],
-  ستانلس: ["732393", "732410"], ميكروويف: ["851650"], قماش: ["5208", "5209", "5407", "5512", "5513", "5515", "6006"], طباخ: ["732111", "851660"], طباخات: ["732111", "851660"], فيب: ["240412", "854340"],
-};
-/** Arabic phrases of two words or more that mean one line or heading together. */
-const AR_PHRASES: Record<string, string[]> = {
-  "مناشف حمام": TOWELS, "منشفة حمام": TOWELS, "خزانة ملفات": FILING, "خزائن ملفات": FILING, "دولاب ملفات": FILING,
-  "رفوف معدنية": SHELVING, "أرفف معدنية": SHELVING, "رفوف حديد": SHELVING, "رفوف تخزين": SHELVING, "أرفف تخزين": SHELVING,
-  "قدر طبخ": COOKWARE, "قدور طبخ": COOKWARE, "أواني طبخ": COOKWARE, "أواني الطبخ": COOKWARE, "أدوات مطبخ": [...COOKWARE, "392410", "8215"], "أدوات المطبخ": [...COOKWARE, "392410", "8215"],
-  "قدر ضغط": ["732393", "7615108009", "851660"], "قلاية هوائية": ["851660", "8516792000"], "غلاية كهربائية": ["8516797000"],
-  "ماكينة قهوة": ["851671"], "مكينة قهوة": ["851671"], "صانعة قهوة": ["851671"], "مكواة بخار": ["851640"],
-  "هاتف نقال": ["851713"], "هاتف محمول": ["851713"], "هواتف نقالة": ["851713"], "هواتف محمولة": ["851713"], "هاتف ذكي": ["851713"], "هواتف ذكية": ["851713"],
-  "حاسوب محمول": ["847130"], "كمبيوتر محمول": ["847130"], "شاشة كمبيوتر": ["852852"], "شاشة تلفزيون": ["852872"],
-  "زيت طبخ": COOKING_OIL, "زيت الطبخ": COOKING_OIL, "زيت نباتي": COOKING_OIL, "زيوت نباتية": COOKING_OIL, "زيت قلي": COOKING_OIL,
-  "زيت دوار الشمس": ["151219", "151211"], "زيت عباد الشمس": ["151219", "151211"], "زيت الذرة": ["151529", "151521"], "زيت ذرة": ["151529", "151521"],
-  "زيت النخيل": ["151190", "151110"], "زيت نخيل": ["151190", "151110"], "زيت الصويا": ["150790", "150710"], "زيت زيتون": ["1509"], "زيت الزيتون": ["1509"],
-  "حليب بودرة": ["040210", "040221"], "حليب مجفف": ["040210", "040221"], "حليب مسحوق": ["040210", "040221"],
-  "ملابس أطفال": ["6111", "6209"], "ملابس اطفال": ["6111", "6209"], "تي شيرت": ["6109"], "أثاث مكتبي": ["940330", "940310", "94013"], "كرسي مكتب": ["94013"], "كراسي مكتب": ["94013"],
-  "طاولة طعام": ["940360", "940320"], "مصابيح ليد": ["853952"], "لمبات ليد": ["853952"], "لمبة ليد": ["853952"], "إضاءة ليد": ["853952", "9405"],
-  "ألعاب أطفال": ["9503"], "ألعاب الأطفال": ["9503"], "عربة أطفال": ["871500"], "عربات أطفال": ["871500"], "دراجة نارية": ["8711"], "دراجات نارية": ["8711"],
-  "سخان ماء": ["851610"], "سخانات مياه": ["851610"], "سخان مياه": ["851610"], "مروحة سقف": ["841451"], "مراوح سقف": ["841451"],
-  "معجون أسنان": ["330610"], "معجون الأسنان": ["330610"], "فرشاة أسنان": ["960321"], "فرش أسنان": ["960321"],
-  "أحذية رياضية": ["640411", "640219"], "حذاء رياضي": ["640411", "640219"], "فوط صحية": ["961900"], "مناديل مبللة": ["3401110001", "3307900001"],
-  "ورق تواليت": ["481810"], "ورق حمام": ["481810"], "ورق مطبخ": ["481820"], "مسحوق غسيل": ["340250"], "سائل جلي": ["340250"], "سائل غسيل": ["340250"],
-  "أحمر شفاه": ["330410"], "حقائب سفر": ["420211", "420212"], "شنط سفر": ["420211", "420212"], "ساعات يد": ["9102"], "نظارات شمسية": ["900410"],
-  "حديد تسليح": ["721420"], "أنابيب بلاستيك": ["39172", "39173", "3917"], "مواسير بلاستيك": ["39172", "39173", "3917"],
-  "قطع غيار": ["8708"], "قطع غيار سيارات": ["8708"], "علب بلاستيك": ["392410", "392310"], "حافظات طعام": ["392410"],
-  "مكنسة كهربائية": ["8508"], "غسالة صحون": ["842211"], "غسالات صحون": ["842211"], "نشافة ملابس": ["845121"],
-  "ألواح شمسية": ["854143"], "سجائر إلكترونية": ["240412", "854340"], "سجائر الكترونية": ["240412", "854340"], "مضادات حيوية": ["300420", "300320"],
-  "مضخة ماء": ["841370", "841381"], "مضخة مياه": ["841370", "841381"], "مضخات مياه": ["841370", "841381"], "فلفل أحمر": ["09042"], "سكاكين مطبخ": ["821192", "821490"], "دجاج مجمد": ["020712", "020714"], "دجاج كامل": ["020711", "020712"],
-};
-
-/**
- * An Arabic word as the search compares it: without its marks, its hamza and taa marbuta forms folded, its article or
- * "و" before it, and the feminine plural's "ات" or the taa marbuta after it, so "ثلاجة" finds "الثلاجات" and "ومجمدات"
- * "مجمدة", and "قطنية" "من قطن". (A broken plural, "مصابيح" for "مصباح", is left unmatched.)
- */
-function arKey(w: string): string {
-  let x = w.replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
-  for (const pre of ["وال", "بال", "كال", "فال", "لل", "ال", "و"]) if (x.startsWith(pre) && x.length - pre.length >= 3) { x = x.slice(pre.length); break; }
-  if (x.endsWith("ات") && x.length >= 5) x = x.slice(0, -2);
-  else if (x.endsWith("ه") && x.length >= 4) x = x.slice(0, -1);
-  // (and an adjective of material or kind to its noun: "قطنية" to "قطن", as the tariff says "من قطن")
-  if (x.endsWith("ي") && x.length >= 4) x = x.slice(0, -1);
-  return x;
-}
-const tokens = (s: string) => s.toLowerCase().replace(/\bwi[\s-]?fi\b/g, "wifi").split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1).map((w) => (/[\u0600-\u06FF]/.test(w) ? arKey(w) : w));
-const isArabic = (w: string) => /[\u0600-\u06FF]/.test(w);
+const tokens = (s: string) => s.toLowerCase().replace(/\bwi[\s-]?fi\b/g, "wifi").split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1);
 /**
  * Names Russian importers type that the tariff words differently ("смартфон" is 8517 13; "кроссовки", sports footwear),
  * each the heading or subheading ТН ВЭД ЕАЭС gives the goods; only names whose line is unambiguous.
@@ -437,11 +349,9 @@ const RU_TRADE_PHRASES: Record<string, string[]> = {
 /** A Russian word without its ending, so its forms meet ("смартфон", "смартфоны", "смартфонов"); short words stay as written. */
 const RU_ENDINGS = ["иями", "ями", "ами", "ого", "его", "ому", "ему", "ыми", "ими", "ов", "ев", "ей", "ам", "ям", "ах", "ях", "ой", "ый", "ий", "ая", "яя", "ое", "ее", "ые", "ие", "ом", "ем", "ую", "юю", "ых", "их", "ы", "и", "а", "я", "о", "е", "у", "ю", "ь"];
 const ruStem = (w: string) => { if (w.length <= 4 || !/[а-яё]/.test(w)) return w; const e = RU_ENDINGS.find((x) => w.endsWith(x) && w.length - x.length >= 4); return e ? w.slice(0, -e.length) : w; };
-/** The trade names in both languages, each Arabic one as the search compares it (two Arabic names may fold to one). */
+/** The trade names in both languages. */
 const NAMES: Record<string, string[]> = { ...TRADE_NAMES, ...RU_TRADE_NAMES };
-for (const [n, codes] of Object.entries(AR_NAMES)) { const k = tokens(n)[0]; NAMES[k] = [...new Set([...(NAMES[k] ?? []), ...codes])]; }
 const PHRASES: Record<string, string[]> = { ...TRADE_PHRASES, ...RU_TRADE_PHRASES };
-for (const [n, codes] of Object.entries(AR_PHRASES)) { const k = tokens(n).join(" "); PHRASES[k] = [...new Set([...(PHRASES[k] ?? []), ...codes])]; }
 /** Within one edit of each other (two for long words): a typing slip, not a different word. */
 function near(a: string, b: string): boolean {
   const max = Math.min(a.length, b.length) >= 8 ? 2 : 1;
@@ -466,9 +376,9 @@ let hay: { of: Source; lines: Hay[]; words: string[] } | null = null;
 function hays(src: Source) {
   if (hay?.of === src) return hay;
   const all = new Set<string>();
-  const lines = src.d.lines.map(([code, en, ar]) => {
+  const lines = src.d.lines.map(([code, en, alt]) => {
     const h = src.d.headings[code.slice(0, 4)] ?? ["", ""];
-    const own = new Set(tokens(`${en} ${ar}`));
+    const own = new Set(tokens(`${en} ${alt}`));
     // the subheading, group and the EAEU tariff's whole description name the line's own kind ("Fungicides" over
     // "Other"); the heading, its family
     const full = src.d.names?.[code] ?? ["", ""];
@@ -484,7 +394,7 @@ function hays(src: Source) {
 }
 
 /**
- * Search by code (any number of digits) or by words in English or Arabic. The lines whose own words match come first,
+ * Search by code (any number of digits) or by words in Russian or English. The lines whose own words match come first,
  * then those whose heading does; a typing slip ("basmatti") still finds the word, and a trade name the tariff words
  * differently finds its line. Most words matched first.
  */
@@ -505,18 +415,15 @@ export function searchTariff(q: string, limit = 8): TnvedLine[] {
     // (a Russian word, by its stem: "смартфон" is the tariff's "смартфоны")
     const stem = ruStem(w), russian = /[а-яё]/.test(w);
     const real = h.words.includes(w) || h.words.includes(`${w}s`) || h.words.includes(`${w}es`) || (w.endsWith("y") && h.words.includes(`${w.slice(0, -1)}ies`)) || (russian && h.words.some((t) => ruStem(t) === stem));
-    // (an Arabic word of four letters or fewer is one letter from many others: "مقلاة" is "مقواة", reinforced, and found
-    // fire hoses; it is taken only as written)
-    const slip = !isArabic(w) || w.length >= 5;
     for (const t of h.words) {
       // the word as written, or its plural ("fungicide", "fungicides")
       if (t === w || t === `${w}s` || t === `${w}es` || (w.endsWith("y") && t === `${w.slice(0, -1)}ies`) || (russian && ruStem(t) === stem)) exact.add(t);
       // a longer word it starts ("fert" for "fertilisers") counts for little beside the word itself: "live" is not "liver"
       else if (w.length >= 3 && t.startsWith(w)) prefix.add(t);
-      else if (!real && slip && near(w, t)) fuzzy.add(t);
+      else if (!real && near(w, t)) fuzzy.add(t);
     }
     // a trade name a slip away only for a word the tariff hasn't ("tiles" is the tariff's own word, not "tires" mistyped)
-    const named = Object.entries(NAMES).filter(([n]) => n === w || (!real && slip && near(n, w))).flatMap(([, codes]) => codes);
+    const named = Object.entries(NAMES).filter(([n]) => n === w || (!real && near(n, w))).flatMap(([, codes]) => codes);
     return { exact, prefix, fuzzy, named };
   });
   // a word that means nothing in the tariff (no word like it, no trade name) doesn't count against a line
@@ -561,7 +468,7 @@ export function headingsIn(chapter: string): { code: string; name: Bi; lines: nu
   for (const l of full.d.lines) if (l[0].startsWith(chapter)) count.set(l[0].slice(0, 4), (count.get(l[0].slice(0, 4)) ?? 0) + 1);
   return [...count.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([code, lines]) => {
     const h = full!.d.headings[code] ?? ["", ""];
-    return { code, name: { en: h[0].replace(/[.:;]\s*$/, ""), ar: h[1].replace(/[.:؛]\s*$/, "") }, lines };
+    return { code, name: { en: h[0].replace(/[.:;]\s*$/, "") }, lines };
   });
 }
 
@@ -593,7 +500,7 @@ const participial = (x: string) => /^(non-)?[a-z]{4,}ed(\s+(with|by|in|on)\s.*)?
 /**
  * The EAEU tariff's whole description in English, written as its levels ("Coal, other than anthracite… - coal powder"):
  * the first level's first clause, then the line's own words. (lineName names a line by it where its own words say too
- * little. The Arabic is never built this way: officialAr gives the EAEU tariff's own words whole.)
+ * little.)
  */
 export function wholeDescription(x: string): string {
   const clip = (t: string, n: number) => (t.length > n ? `${t.slice(0, n).replace(/[\s,]+\S*$/, "")}…` : t);
@@ -617,45 +524,13 @@ const lowerFragment = (x: string) => /^[(\d]/.test(x) || /^[a-z][a-z-]*(?:ed|ous
 /**
  * A line's English words that say little alone: "Other", a state ("Fresh", "Crushed or ground"), a fragment that
  * continues its parent ("of a kind used for…", "In shell"), or words that point back at it ("Their parts", "Its
- * parts": a radiator's parts read "Their parts", run K). The goods are named from the level above; the Arabic too
+ * parts": a radiator's parts read "Their parts", run K). The goods are named from the level above
  * (nameOf), whatever its own words.
  */
 // (a use without the goods, "Seed" of 1003.10 under "Barley": every cereal's seed line read "Seed" alone, manual run 18)
 const onlyUse = (x: string) => /^seeds?(\s+for\s+sowing)?$/i.test(x.trim());
 const vagueWords = (x?: string) => !x || /^others?\b/i.test(x) || onlyUse(x) || lowerFragment(x) || /^(of|in|for|with|not|neither|containing|weighing|measuring|exceeding|having|put up)\b/i.test(x) || /^(their|its)\s/i.test(x) || /^\S+-type\b/i.test(x) || onlyState(x) || fittedOnly(x)
   || participial(x);
-// in Arabic, words that only qualify the level above ("غيرها", "من قطن", "بنسج تويل", "يزن…") or give a state
-// ("مجففة"، "طازجة أو مبردة"، "مجروشه أو مسحوقة", as the tariff spells it): they don't say what the goods are
-const arQualifier = (x: string) => x.length < 3 || /^(غيرها|غيره|غير ذلك|غير |أخرى|أخر$|الأخرى|من |لل|ل(?!ا\s)\S|دون |بنسج|ذات |تزيد|لا تزيد|يزن|يزيد|يحتوي|تحتوي|مقاسها|مقطعها|بشكل|بعرض|بطول|بوزن|بسعة|مصبوغ|مبيض|مطبوع|معامل|تعمل|بالضغط|مزود|مجهز|معد|مصمم)/.test(x);
-const arStateOnly = (x: string) => x.replace(/[،,.]/g, " ").split(/\s+/).filter(Boolean)
-  .every((w) => /^(و?لا|أو|و|غير|وغير)$/.test(w) || /^و?(طازج|مبرد|مجمد|مجفف|مجروش|مسحوق|مطحون|مقشور|مقشر|مملح|مدخن|مطبوخ|كامل|جامد|سائل|مكلس|مائي|لامائي|مفرد|مزدوج)(ة|ه|ات)?$/.test(w)
-    || /^و?بقشر(ه|ها|ته|تها|ة)?$/.test(w));
-/** Whether a line's own published Arabic says what its goods are: "غيرها من أجهزة تكييف الهواء…" does; "غيرها", "من قطن" and "مجففة" don't. */
-function ownArNames(l: TnvedLine, own: string): boolean {
-  if (/^(غيرها|غيره)\s+من\s+\S{2,}\s+\S{2,}/.test(own)) return true;
-  const en = noStop(l.desc.en.trim());
-  if (vagueWords(en) && !othersNamed(en)) return false;
-  return !arQualifier(own) && !arStateOnly(own) && !arStateOnly(own.split(/\s*[،,]\s*/)[0]);
-}
-/**
- * A line's goods in Arabic as the government publishes them, word for word (the owner, 10 November: the Arabic comes
- * from the government's own tariff, so Sila never rewords, cuts, joins or respells it). The EAEU tariff's whole
- * description of the line where Sila has one (it is kept for the lines whose own words say little, and names the goods
- * through their levels); else the line's own words where they say what the goods are; else its heading's words and
- * then its own, joined as the EAEU tariff joins its levels (" - "). Only spaces run together and a closing full stop are
- * left out, and the level dashes a line opens on (tidy).
- */
-export function officialAr(l: TnvedLine): string {
-  // (the published copy's comma slips are read away as the tariff loads: tidy, arStops)
-  const clean = (x?: string) => (x ?? "").replace(/\s+/g, " ").trim().replace(/\s*\.$/, "");
-  const own = clean(l.desc.ar), full = clean(l.full?.ar);
-  // (where the EAEU copy's whole description says no more than "غيرها", the line's own and its heading's words)
-  if (full && (!arQualifier(full) || /^(غيرها|غيره)\s+من\s+\S{2,}\s+\S{2,}/.test(full))) return full;
-  if (own && ownArNames(l, own)) return own;
-  const head = clean(l.heading.ar);
-  return head && own ? `${head} - ${own}` : head || own;
-}
-
 /**
  * A line of ТН ВЭД ЕАЭС by its name: the tariff's own words (the Commission's, never reworded), its line's where they
  * name the goods ("смартфоны", "финики"), else the nearest level above that does: "прочие" is its level's goods, and a
@@ -697,14 +572,14 @@ function ruLineName(l: TnvedLine, whole = false): string {
   const name = RU_VAGUE.test(own) || !own ? named : `${named}: ${own}`;
   return ruCap(ruBalanced(ruCut(name, whole)));
 }
-const ruBi = (x: string): Bi => ({ en: x, ar: x, ru: x });
+const ruBi = (x: string): Bi => ({ en: x, ru: x });
 
 export function lineName(l: TnvedLine, underHeading = false, uncut = false): Bi {
   if (l.desc.ru !== undefined) return ruBi(ruLineName(l, uncut));
   const vague = vagueWords;
   const letters = (x: string) => x.toLowerCase().replace(/[^a-z]/g, "").replace(/s/g, ""); // "carcases" and "carcasses" alike
   // (`uncut`: no level cut short, for the goods' whole name, goodsName)
-  const clip = (x: string, n: number) => (x.length > n && !uncut ? `${x.slice(0, n).replace(/[\s,،]+\S*$/, "")}…` : x);
+  const clip = (x: string, n: number) => (x.length > n && !uncut ? `${x.slice(0, n).replace(/[\s,]+\S*$/, "")}…` : x);
   // a level's first clause, without the exclusions that only point at other subheadings ("other than those of 6907.30")
   const first = (x: string) => clip(x.split(";")[0].replace(/,\s*other than those\b[^:]*$/i, "").replace(/[.;:,]\s*$/, "").trim(), 70);
   const lower = lowerFirst;
@@ -745,8 +620,7 @@ export function lineName(l: TnvedLine, underHeading = false, uncut = false): Bi 
   }
   // (a name opens on a capital, "Potassium silicate" of the EAEU copy's "potassium silicate"; "n-Heptene" as written)
   if (/^[a-z]{2}/.test(en)) en = `${en[0].toUpperCase()}${en.slice(1)}`;
-  // the Arabic: the government's own words for the line, never reworded (officialAr)
-  return { en, ar: officialAr(l) };
+  return { en };
 }
 
 /**
@@ -835,22 +709,17 @@ function nameOf(kw: TnvedLine[], whole = false): Bi {
   }
   // a name's first clause ("Long life milk", not its containers and fat content), without a botanical name in
   // brackets or a qualifier that only narrows it; a long clause to its first comma
-  // (the Arabic as the English: a clause that excludes or qualifies goes, "(including …)" stays; a list whose first
-  // item is the English name keeps that item, "تمر" of "تمر وتين وأناناس…" as "Dates" of "Dates, figs, pineapples…")
   // (`heading`: a heading's name, which nothing above it can stand in for: one opening on a word that only qualifies its
   // goods keeps its clause, "Thermionic, cold cathode or photo-cathode…", never "Thermionic"; D809)
   const short = (x: string, first = 0, heading = false) => {
-    // (an Arabic "و" written apart from its word, "اسفنجات و وسيدات" as the tariff spells it, joined to it)
-    x = x.replace(/(^|\s)و\s+(?=[\u0621-\u064A])/g, "$1و");
     // ("n.e.s." / "n.e.c.", the tariff's "not elsewhere specified", only narrows the name: "Metal furniture", never
     // "Metal furniture n.e.s"; run E, D353)
     x = x.replace(/\s+n\.\s?e\.\s?[sc]\.?(?=[\s,;:]|$)/gi, "");
-    let t = x.split(/[;؛]\s?|:\s/)[0].replace(/\s*\(([A-Z][a-z]+ [a-z]+|other than|excluding|for example|e\.g\.|عدا|باستثناء|مثل|مثلاً)[^)]*\)?/g, "")
+    let t = x.split(/;\s?|:\s/)[0].replace(/\s*\(([A-Z][a-z]+ [a-z]+|other than|excluding|for example|e\.g\.)[^)]*\)?/g, "")
       .replace(/,\s*(other than|whether or not|not |excluding|except|including|of a kind|in containers|in packings|in immediate)[^,]*.*$/i, "")
-      .replace(/،\s*(عدا|باستثناء|بخلاف|سواء|وإن|لا |بما في)[^،]*.*$/, "")
-      .replace(/\s+including\b.*$/i, "").replace(/(?<!\()\s+بما (فيها|فيه|في ذلك)\s.*$/, "").replace(/ (Pieces|Powder|Bulk|Packages|Containers|Bags|Cans|Bottles)\b/g, (w) => w.toLowerCase());
+      .replace(/\s+including\b.*$/i, "").replace(/ (Pieces|Powder|Bulk|Packages|Containers|Bags|Cans|Bottles)\b/g, (w) => w.toLowerCase());
     // (at a comma that separates, followed by a space: never inside a chemical name's numbering, "1,1,1-trichloroethane",
-    // "1،2 ثنائي", "N, N-dialkyl"; nor where the first item alone names nothing, "Parts" of "Parts, trimmings and…")
+    // "N, N-dialkyl"; nor where the first item alone names nothing, "Parts" of "Parts, trimmings and…")
     // (nor in a list of words that qualify one noun at its end, "Electric table, desk, bedside or floor-standing
     // luminaires": whole, where it is short enough)
     const qualifiers = /^[A-Z][\w-]*( [\w-]+)?(, [\w-]+)+,? or [\w-]+ [\w-]+$/.test(t) && t.length <= 60;
@@ -862,44 +731,28 @@ function nameOf(kw: TnvedLine[], whole = false): Bi {
     const andList = /^([A-Z][a-z]+(?:, [a-z]+){1,2},? (?:and|&) [a-z]+(?: [a-z]+)?)(?=,|$)/.exec(t);
     if (t.length > 48 && !qualifiers && ofNoun) t = ofNoun[1];
     else if (t.length > 48 && !qualifiers && andList && andList[1].length <= 40) t = andList[1].replace(/ & /g, " and ");
-    else if (t.length > 48 && !qualifiers) { const first = t.split(/(?<!\d)،(?!\d)\s?|,\s/)[0]; if ((first.match(/[A-Za-z\u0621-\u064A]/g) ?? []).length >= 3 && !/^(parts?|أجزاء)$/i.test(first.trim()) && !(heading && LONE_QUALIFIER.test(first.trim()))) t = first.replace(QUALIFIER_TAIL, ""); }
-    if (first && t.length > 48 && /[\u0600-\u06ff]/.test(t)) t = firstItem(t, first);
-    t = t.replace(/[.:،؛,;]\s*$/, "").trim() || x.trim();
+    else if (t.length > 48 && !qualifiers) { const first = t.split(/,\s/)[0]; if ((first.match(/[A-Za-z]/g) ?? []).length >= 3 && !/^parts?$/i.test(first.trim()) && !(heading && LONE_QUALIFIER.test(first.trim()))) t = first.replace(QUALIFIER_TAIL, ""); }
+    t = t.replace(/[.:,;]\s*$/, "").trim() || x.trim();
     if (whole) return t;
-    const cut = t.length > 48 && !qualifiers ? t.slice(0, 48).replace(/[\s,،]+\S*$/, "") : t;
+    const cut = t.length > 48 && !qualifiers ? t.slice(0, 48).replace(/[\s,]+\S*$/, "") : t;
     // never a bracket left open ("Fruits waste (shells", where a comma or the cut fell inside it)
-    const open = (cut.match(/\(/g) ?? []).length > (cut.match(/\)/g) ?? []).length ? cut.slice(0, cut.lastIndexOf("(")).replace(/[\s,،]+$/, "") : cut;
+    const open = (cut.match(/\(/g) ?? []).length > (cut.match(/\)/g) ?? []).length ? cut.slice(0, cut.lastIndexOf("(")).replace(/[\s,]+$/, "") : cut;
     return `${open || cut}${t.length > 48 && !qualifiers ? "…" : ""}`;
   };
-  // an Arabic list's first item: up to the first word joined by "و" ("and"), outside brackets; a word that only starts
-  // with the letter ("وزناً", "ورق", "وحدات") is no "and"
-  // (`items`: as many as the English name joins with "and", "ألبان وقشدة" for "Milk and cream")
-  const firstItem = (t: string, items: number) => {
-    const words = t.split(" ");
-    let depth = 0;
-    for (let i = 1; i < words.length; i++) {
-      depth += (words[i - 1].match(/\(/g) ?? []).length - (words[i - 1].match(/\)/g) ?? []).length;
-      if (depth <= 0 && /^و\S{2,}/.test(words[i]) && !/^و(زن|رق|بر|سائ|سيل|حد|قود|صل|ثائ|ساد|عاء|جه|سط|قت|ضع|ظيف|ظائ|فق|لاد|ريد|راث)/.test(words[i]) && --items === 0)
-        return words.slice(0, i).join(" ");
-    }
-    return t;
-  };  // a line the tariff writes in title case ("Blood Pressure Monitors") reads as a name in a sentence: "Blood pressure
+  // a line the tariff writes in title case ("Blood Pressure Monitors") reads as a name in a sentence: "Blood pressure
   // monitors"; acronyms and single words stay as written
   const sentence = (x: string) => {
     const w = x.split(" ");
     return w.length > 1 && w.filter((v) => /^[A-Za-z]{3,}/.test(v)).every((v) => /^[A-Z][a-z]/.test(v))
       ? w.map((v, i) => (i && /^[A-Z][a-z]+$/.test(v.replace(/[^A-Za-z]/g, "")) ? v.toLowerCase() : v)).join(" ") : x;
   };
-  const bare = (x: string) => x.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z]/g, "").replace(/s/g, "");
-  // ("Parts" alone, its heading's parts: "أجزاء عنفات (توربينات) هيدروليكية…"; a heading of parts by its own words, "Parts
+  // ("Parts" alone, its heading's parts; a heading of parts by its own words, "Parts
   // suitable for use solely…", never "Parts of parts suitable…")
   // ("Parts and accessories" alone too: "Parts and accessories of drawing, marking-out or mathematical…")
   const partsOf = (l: TnvedLine, words = "Parts") => { const h = sentence(short(l.heading.en, 0, true)); return /^parts?\b/i.test(h) ? h : `${words} of ${lowerFirst(h)}`; };
   // a line's English name: lineName's, without what is only about the lines beside it ("Other", "other than …")
   const named = (l: TnvedLine): string => {
     const n = lineName(l, false, whole);
-    // (the Arabic's "غيرها من …" tells a line that names its own goods after its "Other")
-    const a = l.desc.ar.trim().replace(/ـ/g, "").replace(/^من\s+(?=\S{3,})/, "");
     const said = sentence(short(n.en));
     // "Other" and "other than …" are about the lines beside it, not the goods: "Other dried dates other than pressed or
     // fresh" is "Dried dates"; a state it may or may not be in goes too ("Ginger weither crushed or ground", the EAEU
@@ -912,20 +765,6 @@ function nameOf(kw: TnvedLine[], whole = false): Bi {
     // (nor does a word that only qualifies the goods: "Photovoltaic" of "Photovoltaic, designed for use solely with LED
     // light sources" names no goods, its heading does; the facts plan's exceptions in the walks, D809)
     const en = /^(others?|solid|liquid|in aqueous solution.*)\.?$/i.test(own) || LONE_QUALIFIER.test(own) ? sentence(short(l.heading.en, 0, true)) : parts ? partsOf(l) : own;
-    const d = noStop(l.desc.en.trim());
-    // a line naming its own goods under a heading that lists different ones ("Other electric heating appliances", under 8516's water heaters; lineName's listHead): those goods, not the
-    // heading's first item
-    // (under any heading: "Other beverages with milk…" of 2202.99 is those beverages, "مشروبات أساسها الحليب…", never
-    // the heading's first goods, "Waters", "مياه"; run K, 10 November)
-    // (only goods the name above doesn't name already, "Single yarn" under "Synthetic filament yarn", "Bovine animals"
-    // under "Live bovine animals"; nor a word that points back, "Other similar cars", a list that opens on "and",
-    // "Other machinery and apparatus", or a word for any goods, "Other articles for refrigeration industry" of cork)
-    const othersAr = /^(غيرها|غيره)\s+من\s+(\S+\s+\S+.*)$/.exec(a);
-    const ownEn = othersAr && othersNamed(d) && !/^others?\s+(similar|such|same|kinds?)\b/i.test(d) && !/^others?\s+\S+\s+(and|or)\b/i.test(d)
-      ? sentence(short(d.replace(/^others?\s+(\p{L})/iu, (_, c: string) => c.toUpperCase()))) : undefined;
-    const noun = (ownEn?.split(/\s+(?:of|for|with|containing|in|not|used|whether|weighing|having|exceeding)\b|[,(:…]/i)[0].trim().split(/\s+/).pop() ?? "").toLowerCase();
-    if (ownEn && othersAr && noun && !/^(products?|articles?|goods|items?|materials?|things?|substances?|preparations?|others?)$/.test(noun) && (/^others?\b/i.test(said) || !bare(said).includes(bare(noun))))
-      return ownEn;
     return en;
   };
   const name = (l: TnvedLine): Bi => {
@@ -935,8 +774,7 @@ function nameOf(kw: TnvedLine[], whole = false): Bi {
     const back = /^(their|its)\s+(\S.*)$/i.exec(noStop(l.desc.en.trim()));
     if (back && !/\bparts?\b/i.test(en)) en = `${back[2][0].toUpperCase()}${back[2].slice(1)} of ${lowerFirst(en.replace(/…$/, ""))}`;
     const pa = /^(parts?)( and accessories)?$/i.exec(en);
-    // (the Arabic: the government's own words for the line, never reworded: officialAr)
-    return { en: pa ? partsOf(l, en) : (en.match(/[A-Za-z]/g) ?? []).length >= 3 ? en : sentence(short(l.heading.en, 0, true)), ar: officialAr(l), ru: pa ? partsOf(l, en) : (en.match(/[A-Za-z]/g) ?? []).length >= 3 ? en : sentence(short(ruOf(l.heading), 0, true)) };
+    return { en: pa ? partsOf(l, en) : (en.match(/[A-Za-z]/g) ?? []).length >= 3 ? en : sentence(short(l.heading.en, 0, true)), ru: pa ? partsOf(l, en) : (en.match(/[A-Za-z]/g) ?? []).length >= 3 ? en : sentence(short(ruOf(l.heading), 0, true)) };
   };
 
   // one name for lines one of whose names takes in the other's ("Cinnamon" in "Cinnamon and cinnamon-tree flowers")
@@ -957,49 +795,47 @@ function nameOf(kw: TnvedLine[], whole = false): Bi {
   // picks, hoes and rakes", never "Spades and shovels and mattocks, picks, hoes and rakes"; run G, 10 November)
   const pair = /^([^,]+?) and ([A-Za-z-]+)$/.exec(names[0].en);
   const listed = (y: string) => (pair ? `${pair[1]}, ${pair[2]}${/,| and /.test(y) ? ", " : " and "}${y}` : undefined);
-  // (a name with an "and" of its own, "Flags and paving, hearth or wall tiles", is set apart from the other as the Arabic
-  // sets them, never run on with another "and": "Ceramic sinks; flags and paving, hearth or wall tiles"; manual run M8
+  // (a name with an "and" of its own, "Flags and paving, hearth or wall tiles", is set apart from the other with a semicolon,
+  // never run on with another "and": "Ceramic sinks; flags and paving, hearth or wall tiles"; manual run M8
   // F81. A list of words before one noun, "Table, kitchen or other household articles", is one name: it takes "and")
   const own = (x: string) => / and /.test(x);
   if (names.length === 2) return {
     en: alike(names[0].en, names[1].en) ? `${names[0].en} and 1 more` : both(names[0].en, lowerFirst(names[1].en), /^(.*?)\s(of\s[^,]+)$/, " and ") ?? listed(lowerFirst(names[1].en))
       ?? (own(names[0].en) || own(names[1].en) ? `${names[0].en}; ${lowerFirst(names[1].en)}` : `${names[0].en} and ${lowerFirst(names[1].en)}`),
-    // (the Arabic: each line's published words whole, set apart as the tariff sets its parts apart)
-    ar: names[0].ar === names[1].ar ? `${names[0].ar}؛ وصنف آخر` : `${names[0].ar}؛ ${names[1].ar}`,
   };
-  return { en: `${names[0].en} and ${names.length - 1} more`, ar: `${names[0].ar}؛ و${arN(names.length - 1, ["صنف آخر", "صنفان آخران", "أصناف أخرى", "صنفاً آخر"])}`, ru: `${ruOf(names[0])} и еще ${names.length - 1}` };
+  return { en: `${names[0].en} and ${names.length - 1} more`, ru: `${ruOf(names[0])} и еще ${names.length - 1}` };
 }
 
 /**
- * A name as the tariff's text gives it, made whole: without the level dashes some lines open on ("ـ ـ"), a closing
- * bracket with nothing open, or a bracket left open where the text or a cut runs out ("خامات كوبريت (( اوكسيد"): cut
+ * A name as the tariff's text gives it, made whole: without the level dashes some lines open on ("- -"), a closing
+ * bracket with nothing open, or a bracket left open where the text or a cut runs out ("руды (( оксида"): cut
  * before it, or the bracket dropped where nothing comes before it.
  */
 function madeWhole(x: string): string {
   let out = "", depth = 0, open = -1;
-  for (const c of x.replace(/^[ـ\-–\s]+/, "").trim()) {
+  for (const c of x.replace(/^[\-–\s]+/, "").trim()) {
     if (c === ")") { if (!depth) continue; depth--; if (!depth) open = -1; }
     if (c === "(") { if (!depth) open = out.length; depth++; }
     out += c;
   }
   if (!depth) return out.trim();
-  const before = out.slice(0, open).replace(/[\s,،:;-]+$/, "").trim();
+  const before = out.slice(0, open).replace(/[\s,:;-]+$/, "").trim();
   return before ? `${before}${out.endsWith("…") ? "…" : ""}` : out.replace(/[()]/g, "").trim();
 }
 
 /** Minpromtorg's conformity listing for a line, in words. */
 export function conformityOf(l: TnvedLine): Bi | undefined {
   if (l.decree === undefined) return undefined;
-  const d = /^[\d/ ,orو،]+$/.test(l.decree) && l.decree ? l.decree.replace(" or ", ", ") : "";
-  // the decrees as the tariff lists them, joined with an Arabic comma; English takes its own
-  return d ? { en: `the technical regulations conformity, decree ${d.replace(/\s*[،,]\s*/g, ", ")}`, ar: `مطابقة the technical regulations، القرار ${d.replace(/\s*[،,]\s*/g, "، ")}`, ru: `Оценка соответствия, решение ${d.replace(/\s*[،,]\s*/g, ", ")}` } : { en: "the technical regulations conformity", ar: "مطابقة the technical regulations", ru: "Оценка соответствия" };
+  const d = /^[\d/ ,or]+$/.test(l.decree) && l.decree ? l.decree.replace(" or ", ", ") : "";
+  // the decrees as the tariff lists them
+  return d ? { en: `the technical regulations conformity, decree ${d.replace(/\s*,\s*/g, ", ")}`, ru: `Оценка соответствия, решение ${d.replace(/\s*,\s*/g, ", ")}` } : { en: "the technical regulations conformity", ru: "Оценка соответствия" };
 }
 
 /** An agency named in a sentence: "the Ministry of Health", "Russia Petroleum Corporation", "another government agency". */
 export function agencyRef(id: number): Bi {
   const n = agencyName(id);
   const en = /^another\b/i.test(n.en) ? "another government agency" : `the ${n.en}`;
-  return { en, ar: n.ar, ...(n.ru ? { ru: n.ru } : {}) };
+  return { en, ...(n.ru ? { ru: n.ru } : {}) };
 }
 
 /** The short name an agency goes by on a file: its body's short name (Россельхознадзор, Роспотребнадзор). */
@@ -1007,7 +843,7 @@ function agencyShort(id: number): Bi {
   const body = BODY_BY_CODE[id];
   if (body && BODY[body]?.short) return bodyShort(body);
   const n = agencyName(id);
-  return { en: n.en, ar: n.ar.split(/\s+[–-]\s+/)[0], ru: ruOf(n) };
+  return { en: n.en, ru: ruOf(n) };
 }
 
 /**
@@ -1027,7 +863,7 @@ export function approvalsOf(codes: string[]): Bi[] | undefined {
       const g = groups.get(auth) ?? { head: bodyName(auth as BodyId), parts: [] };
       g.head = bodyName(auth as BodyId);
       const full = bodyName(body);
-      const part = { en: listIn(full.en.split(", ").slice(1), "en", { and: false }), ar: full.ar.split(/\s+[–-]\s+/).slice(1).join(" – ") || full.ar, ru: listIn(ruOf(full).split(", ").slice(1), "ru", { and: false }) };
+      const part = { en: listIn(full.en.split(", ").slice(1), "en", { and: false }), ru: listIn(ruOf(full).split(", ").slice(1), "ru", { and: false }) };
       if (!g.parts.some((x) => x.en === part.en)) g.parts.push(part);
       groups.set(auth, g);
     } else {
@@ -1036,7 +872,7 @@ export function approvalsOf(codes: string[]): Bi[] | undefined {
     }
   }
   return [...groups.values()].map(({ head, parts }) => parts.length
-    ? { en: `${head.en}, ${listIn(parts.map((x) => x.en), "en")}`, ar: `${head.ar} – ${listIn(parts.map((x) => x.ar), "ar")}`, ru: `${ruOf(head)}, ${listIn(parts.map((x) => ruOf(x)), "ru")}` }
+    ? { en: `${head.en}, ${listIn(parts.map((x) => x.en), "en")}`, ru: `${ruOf(head)}, ${listIn(parts.map((x) => ruOf(x)), "ru")}` }
     : head);
 }
 
@@ -1050,17 +886,17 @@ export function agencyNames(ids: number[]): Bi[] {
 
 /** An agency by the FCS's number, in both languages. */
 export function agencyName(id: number): Bi {
-  // named in full, initials in brackets (the corpus's registry of bodies); Arabic as the tariff names it
+  // named in full, initials in brackets (the corpus's registry of bodies)
   const body = BODY_BY_CODE[id];
   const a = (full?.d ?? CORE).agencies[String(id)];
-  if (body && body !== "other") return { en: bodyName(body).en, ar: a?.[1] || bodyName(body).ar, ru: ruOf(bodyName(body)) };
-  return a ? { en: a[0] || a[1], ar: a[1] || a[0] } : { en: `Agency ${id}`, ar: `جهة ${id}`, ru: `Орган ${id}` };
+  if (body && body !== "other") return { en: bodyName(body).en, ru: ruOf(bodyName(body)) };
+  return a ? { en: a[0] || a[1] } : { en: `Agency ${id}`, ru: `Орган ${id}` };
 }
 
 /** Who bars a line: the instruments behind a prohibition the law sets and the FCS's copy lacks (Ministerial Decree
  * 26/1995 on asbestos), else the agencies the FCS's own mark names. Empty for a line nothing bars. */
 export const barredBy = (l: Pick<TnvedLine, "prohibited" | "law">): Bi[] =>
-  !l.prohibited.length ? [] : l.law?.length ? l.law.map((id) => INSTRUMENT[id]?.short ?? { en: id, ar: id }) : agencyNames(l.prohibited);
+  !l.prohibited.length ? [] : l.law?.length ? l.law.map((id) => INSTRUMENT[id]?.short ?? { en: id }) : agencyNames(l.prohibited);
 
 /**
  * Roubles per unit of each invoice currency, for estimates: the Bank of Russia's latest official table once the server
@@ -1124,9 +960,8 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
 }
 /** A postponed rate, in words: what the tariff says, that customs put it off, and what Sila estimates meanwhile. */
 export function postponedSaid(law: string, rate?: number | null): Bi {
-  const by = INSTRUMENT[law]?.short ?? { en: law, ar: law };
-  return { en: `The tariff's ${rate ?? 100}% is postponed until further notice (${by.en}): estimated at 5% until customs' tariff gives the rate it charges.`,
-    ar: `نسبة التعرفة ${rate ?? 100}% مؤجلة حتى إشعار آخر (${by.ar}): التقدير على 5% إلى أن تبيّن تعرفة الجمارك النسبة المطبقة.` };
+  const by = INSTRUMENT[law]?.short ?? { en: law };
+  return { en: `The tariff's ${rate ?? 100}% is postponed until further notice (${by.en}): estimated at 5% until customs' tariff gives the rate it charges.` };
 }
 /** Who made or sold the goods (the certificate of origin's producer, then the exporter) and the day, for the anti-dumping duties. */
 export type Who = { names: string[]; day: string };

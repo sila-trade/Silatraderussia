@@ -75,7 +75,7 @@ export function DeleteAccountCard() {
   const ask = async () => {
     setProblem(null);
     try { const r = await api<{ reauth: string }>("POST", "/api/auth/delete"); window.location.assign(withLang(r.reauth, lang)); }
-    catch (e) { setProblem(e instanceof ApiError && e.reason ? tx(e.reason.en, e.reason.ar, e.reason.ru) : problemText(e, tx)); }
+    catch (e) { setProblem(e instanceof ApiError && e.reason ? tx(e.reason.en, e.reason.ru) : problemText(e, tx)); }
   };
   return (
     <Card className="p-5">

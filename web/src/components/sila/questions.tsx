@@ -69,12 +69,12 @@ export function Questions({ s, me, card }: { s: Shipment; me: Me; card?: Questio
   const c = card ?? questionsCard(me.st, s, me.org.id, me.ws);
   const byId = new Map(customsQuestions(s).map((q) => [q.id, q]));
   const qs = c.rows.map((r) => byId.get(r.data.id)!);
-  const person = (id: string) => L(me.st.people[id]?.name ?? { en: "—", ar: "—" });
-  const asker = (q: (typeof qs)[number]) => (q.org ? L(me.st.orgs[q.org]?.short ?? { en: "", ar: "" }) : say(QUESTIONS_UI.customs));
-  const send = (qid: string) => { const v = reply[qid]?.trim(); if (!v) return; replyQuestion(me.actor, s.id, qid, { en: v, ar: v }, picked(qid) || undefined); setReply({ ...reply, [qid]: "" }); setAttach({ ...attach, [qid]: "" }); if (upload?.qid === qid) setUpload(null); };
+  const person = (id: string) => L(me.st.people[id]?.name ?? { en: "—" });
+  const asker = (q: (typeof qs)[number]) => (q.org ? L(me.st.orgs[q.org]?.short ?? { en: "" }) : say(QUESTIONS_UI.customs));
+  const send = (qid: string) => { const v = reply[qid]?.trim(); if (!v) return; replyQuestion(me.actor, s.id, qid, { en: v }, picked(qid) || undefined); setReply({ ...reply, [qid]: "" }); setAttach({ ...attach, [qid]: "" }); if (upload?.qid === qid) setUpload(null); };
   // a document asked for is the importer's side to give, or to answer another way (an inspection in Russia): the answer
   // settles the request, and the one who asked decides what follows
-  const answer = (qid: string) => { const v = reply[qid]?.trim(); if (!v) return; answerQuestion(me.actor, s.id, qid, { en: v, ar: v }); setReply({ ...reply, [qid]: "" }); };
+  const answer = (qid: string) => { const v = reply[qid]?.trim(); if (!v) return; answerQuestion(me.actor, s.id, qid, { en: v }); setReply({ ...reply, [qid]: "" }); };
 
   return (
     <Card id="questions">
@@ -111,7 +111,7 @@ export function Questions({ s, me, card }: { s: Shipment; me: Me; card?: Questio
                     placeholder={gov ? say(QUESTIONS_UI.reply) : q.type ? say(QUESTIONS_UI.replyOrSendTheDocument) : say(QUESTIONS_UI.yourAnswer)} className={cx(field, "py-2")} />
                   {!gov && <AttachDoc s={s} st={me.st} org={me.org.id} value={picked(q.id)} onChange={(id) => { setAttach({ ...attach, [q.id]: id }); if (upload?.qid === q.id) setUpload(null); }} />}
                   {!gov && <button type="button" onClick={() => setUpload({ qid: q.id, had: seen, open: true })} title={L(uploadForAnswerWords.hint)} className={cx(btn.secondary, "shrink-0 py-2")}><Paperclip className="size-4" />{L(uploadForAnswerWords.button)}</button>}
-                  <button disabled={!reply[q.id]?.trim()} className={cx(btn.primary, "py-2")}><Send className="size-4 rtl:-scale-x-100" />{say(QUESTIONS_UI.send)}</button>
+                  <button disabled={!reply[q.id]?.trim()} className={cx(btn.primary, "py-2")}><Send className="size-4" />{say(QUESTIONS_UI.send)}</button>
                   {!gov && questionOpen(q) && s.checklist.some((i) => rowQuestion(i) === q.id && isOpen(i)) && (
                     <button type="button" disabled={!reply[q.id]?.trim()} onClick={() => answer(q.id)} className={cx(btn.secondary, "shrink-0 py-2")}>{say(QUESTIONS_UI.answerWithoutIt)}</button>
                   )}
@@ -138,11 +138,11 @@ export function Questions({ s, me, card }: { s: Shipment; me: Me; card?: Questio
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
             {asking.length > 0 && <AnswerBy id="ask-by" value={by} onChange={setBy} />}
             <button disabled={!text.trim()} onClick={() => {
-              const v = { en: text.trim(), ar: text.trim() };
+              const v = { en: text.trim() };
               if (asking.length) askDocuments(me.actor, s.id, asking.map((type) => ({ type, text: v })), byOf(by)); else askQuestion(me.actor, s.id, v);
               setText(""); setAsking([]); setBy("");
             }} className={btn.primary}>
-              <Send className="size-4 rtl:-scale-x-100" />{say(askSendWords(asking.length))}
+              <Send className="size-4" />{say(askSendWords(asking.length))}
             </button>
           </div>
         </div>
@@ -152,11 +152,11 @@ export function Questions({ s, me, card }: { s: Shipment; me: Me; card?: Questio
 }
 
 /** The replies to a question, in order, as the question lists show them under it (rows.ts questionMessages). */
-export function QuestionReplies({ q, st, s }: { q: Parameters<typeof questionMessages>[0]; st: { people: Record<string, { name: { en: string; ar: string; ru?: string } }>; docs: Record<string, { type: DocType; number?: string }> }; s: Shipment }) {
+export function QuestionReplies({ q, st, s }: { q: Parameters<typeof questionMessages>[0]; st: { people: Record<string, { name: { en: string; ru?: string } }>; docs: Record<string, { type: DocType; number?: string }> }; s: Shipment }) {
   const { L } = useT();
   return (<>{questionMessages(q).slice(1).map((m, i) => (
     <p key={i} className={cx("mt-1.5 rounded-xl px-3 py-2 text-[12.5px]", m.asker ? "bg-mark-soft/60" : "bg-ok-soft")}>
-      <span className={cx("font-medium", m.asker ? "text-fg" : "text-ok")}>{L(st.people[m.by]?.name ?? { en: "", ar: "" })}:</span> {L(m.text)}
+      <span className={cx("font-medium", m.asker ? "text-fg" : "text-ok")}>{L(st.people[m.by]?.name ?? { en: "" })}:</span> {L(m.text)}
       {m.doc && st.docs[m.doc] && <span className="text-muted"> · {L(docOn(s, st.docs[m.doc].type))} <span className="ltr font-mono">{st.docs[m.doc].number}</span></span>}
     </p>))}</>);
 }

@@ -20,7 +20,7 @@ export const LEGAL_FORMS: ReadonlySet<string> = new Set([
   // Turkey, China, Japan, South-East Asia
   "anonim", "sirketi", "sti", "youxian", "gongsi", "gufen", "kabushiki", "kaisha", "kk", "pte", "pty", "sdn", "bhd", "berhad",
   "tbk", "pt",
-  // Arabic: ذ.م.م (limited liability), ش.م.ك (Russian shareholding), ش.م.ك.ع, ش.م.ك.م, ش.ذ.م.م
+  // Arabic, as the reader finds it on a supplier's documents: ذ.م.م (limited liability), ش.م.ك (shareholding), ش.م.ك.ع, ش.م.ك.م, ش.ذ.م.م
   "ذ", "م", "ش", "ك", "ع", "ذم", "ذمم", "شمك", "شمكع", "شمكم",
 ]);
 

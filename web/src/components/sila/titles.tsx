@@ -70,7 +70,7 @@ export function TitlesDesk({ me }: { me: Me }) {
   const [open, setOpen] = useState<string | null>(null);
   const [past, setPast] = useState(false);
   const st = me.st, org = me.org.id;
-  const name = (id: string) => L(st.orgs[id]?.short ?? { en: id, ar: id });
+  const name = (id: string) => L(st.orgs[id]?.short ?? { en: id });
   const rows = st.shipments.flatMap((s) => docsOn(s).map((id) => st.docs[id]).filter((d): d is Doc => isEbl(d)).map((d) => ({ s, d })))
     .filter(({ d }) => eblConcerns(d, org));
   const held = rows.filter(({ d }) => holdsActiveEbl(d, org));

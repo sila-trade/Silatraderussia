@@ -16,7 +16,7 @@ describe("a form's field names", () => {
     const before = { number: "", covers: { packages: 12 } }, after = { number: "LCL-COA-26-4417", covers: { packages: 12, batches: ["RS35-2610-A", "LQ06-2610-B"] } };
     expect(changedFields(before, after).sort()).toEqual(["covers.batches", "number"]);
     expect(changedFields({ ter: { number: "", tested: "" } }, { ter: { number: "TER-1", tested: "" } })).toEqual(["ter.number"]);
-    expect(changedFields({ lines: [{ desc: { en: "a", ar: "a" }, batch: "" }] } as never, { lines: [{ desc: { en: "a", ar: "a" }, batch: "B1" }] } as never)).toEqual(["lines.0.batch"]);
+    expect(changedFields({ lines: [{ desc: { en: "a" }, batch: "" }] } as never, { lines: [{ desc: { en: "a" }, batch: "B1" }] } as never)).toEqual(["lines.0.batch"]);
   });
 
   it("a value read with low confidence where the form shows no mark is dropped by the same name", () => {
@@ -66,8 +66,8 @@ describe("a place read anew over a corrected version's form", () => {
 // manual run 29: a packing list's "1 of 2" was read as its total of 1 package and kept over its two lines of one package
 // each; its form shows no totals, so the sender couldn't see or correct it, and the proforma's 2 packages read as a mismatch
 describe("a packing list read onto its form", () => {
-  const lines = [{ desc: { en: "Dark chocolate bars", ar: "" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 12, grossKg: 14, packages: 1, origin: "" },
-    { desc: { en: "Milk chocolate pralines", ar: "" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 10, grossKg: 12, packages: 1, origin: "" }];
+  const lines = [{ desc: { en: "Dark chocolate bars" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 12, grossKg: 14, packages: 1, origin: "" },
+    { desc: { en: "Milk chocolate pralines" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 10, grossKg: 12, packages: 1, origin: "" }];
   it("keeps no total read apart from its lines: their sum is the list's", () => {
     const r = withReading({}, { mode: "prefill", type: "PL", entered: { number: "VD-PL-26-0144", packages: 1, grossKg: 26, netKg: 22, lines } as never }, [])!;
     expect(r.entered.number).toBe("VD-PL-26-0144");

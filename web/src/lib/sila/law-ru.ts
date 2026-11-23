@@ -6,10 +6,9 @@ import type { Body, Instrument } from "./law";
 // (the authentic text) and in English. The texts, article by article, are in web/public/law/<id>.json, built by
 // scripts/law/build.py from the entries scripts/law/ru_sources.py writes. Nothing here is a summary of what an act says.
 //
-// The Russian deployment reads these in English: an Arabic name for a Russian act would be a translation nobody uses.
 
-/** a name in English and in Russian (the Arabic slot repeats the English) */
-const r = (en: string, ru: string): Bi => ({ en, ar: en, ru });
+/** a name in English and in Russian */
+const r = (en: string, ru: string): Bi => ({ en, ru });
 
 export type RuBodyId =
   | "eaeu" | "eec" | "cu-commission" | "ru" | "ru-gov" | "ru-fts" | "ru-cbr" | "ru-fns" | "ru-rpn" | "ru-rsn" | "ru-rsa" | "ru-rst"

@@ -144,7 +144,7 @@ describe("the rules", () => {
     // read every day from HM Treasury's notice: Sila's health page says when the lists fall behind a FATF plenary
     // (about four months apart), or the read stops working
     const lists = fatfLists(), day = (n: number) => Date.parse(`${lists.asOf}T12:00:00Z`) + n * 86_400_000, at = (n: number) => new Date(day(n)).toISOString();
-    expect(countryRiskCheck(lists, at(9), true, day(10))).toMatchObject({ ok: true, detail: expect.stringMatching(/^FATF plenary of .*: 10 days old; read 24 h ago$/), ar: expect.stringMatching(/[\u0600-\u06FF]/) });
+    expect(countryRiskCheck(lists, at(9), true, day(10))).toMatchObject({ ok: true, detail: expect.stringMatching(/^FATF plenary of .*: 10 days old; read 24 h ago$/) });
     expect(countryRiskCheck(lists, at(139), true, day(140)).ok).toBe(true);
     expect(countryRiskCheck(lists, at(140), true, day(141))).toMatchObject({ ok: false, detail: expect.stringMatching(/141 days old; read 24 h ago\. FATF has met since and HM Treasury's notice hasn't followed/) });
     expect(countryRiskCheck(lists, at(10), true, day(14))).toMatchObject({ ok: false, detail: expect.stringMatching(/The daily read has failed for three days/) });
@@ -152,7 +152,7 @@ describe("the rules", () => {
     expect(countryRiskCheck(lists, undefined, true, day(10), 7200)).toMatchObject({ ok: false, detail: expect.stringMatching(/not read yet$/) });
   });
   it("a party with nothing against it is low risk; a government body isn't checked", () => {
-    const o = { id: "x", kind: "trading", country: "DE", email: "a@b.de", name: { en: "X", ar: "X" } } as Org;
+    const o = { id: "x", kind: "trading", country: "DE", email: "a@b.de", name: { en: "X" } } as Org;
     expect(riskOf(o)).toEqual({ risk: "low", level: "standard", factors: [] });
     expect(riskOf({ ...o, kind: "customs" })).toBeUndefined();
   });

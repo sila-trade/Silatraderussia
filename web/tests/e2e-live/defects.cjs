@@ -4,7 +4,7 @@
 // are flagged until it sends one that agrees; the importer asks for a certificate of origin the goods don't need (Customs
 // Instruction 43/2024), and the broker sends it back with its reason; on a second file the supplier
 // declines the order, and the importer names another. Every window where it goes wrong and where it is put right is kept
-// in English on a laptop and in Arabic on a phone (out/defects-*.png), to be read.
+// in English on a laptop and in Russian on a phone (out/defects-*.png), to be read.
 // BASE=http://localhost:8080 node tests/e2e-live/defects.cjs
 const { start } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
@@ -15,12 +15,12 @@ let t;
   const { B, ok, page, main, signHere, until, day, openOnLink, send, release, signIn } = t;
   const { brk, col } = await parties(t);
   const PHONE = { width: 390, height: 844 };
-  // the importer's colleague and the broker in Arabic on a phone, for the same windows
-  const colAr = await page("importer, Arabic", { lang: "ar", viewport: PHONE });
+  // the importer's colleague and the broker in Russian on a phone, for the same windows
+  const colAr = await page("importer, Russian", { lang: "ru", viewport: PHONE });
   await signIn(colAr, "ilebedev@bayanfoods.example", PW.colleague, /\/trade\//);
-  const supAr = await page("supplier, Arabic", { lang: "ar", viewport: PHONE });
+  const supAr = await page("supplier, Russian", { lang: "ru", viewport: PHONE });
   let n = 0;
-  // a window, as the party sees it in English on its laptop, and in Arabic on a phone
+  // a window, as the party sees it in English on its laptop, and in Russian on a phone
   const shot = async (name, p, url, ar) => {
     n += 1; const tag = `${String(n).padStart(2, "0")}-${name}`;
     await p.goto("about:blank"); await p.goto(url); await p.waitForTimeout(1800);

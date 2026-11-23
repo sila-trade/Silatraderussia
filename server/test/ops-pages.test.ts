@@ -79,7 +79,6 @@ describe("the monitoring page, every job on", () => {
     expect(by["regulation:review"].detail).toBe("1 change waiting for a reviewer, the oldest found 5 h ago");
     expect(by.diligence.ok).toBe(false);
     expect(by.diligence.detail).toMatch(/^\d+ of \d+ parties checked .*; last run 2 days ago; \d+ waiting for their first check; \d+ overdue; couldn't read last time: media, pep$/);
-    expect(by.diligence.ar).toMatch(/تعذّرت قراءتها آخر مرة/);
     expect(s.ok).toBe(false);
   });
 });

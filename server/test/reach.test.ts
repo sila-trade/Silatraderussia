@@ -26,7 +26,7 @@ let st: State;
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const seat = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org)!.id });
-const line = { desc: { en: "Sockeye salmon (red salmon), frozen", ar: "سلمون أحمر مجمد" }, hs: "0303110000", qty: 2000, unit: "kg", unitPrice: 10, value: 20000, origin: "ES", packages: 200, netKg: 2000, grossKg: 2160 };
+const line = { desc: { en: "Sockeye salmon (red salmon), frozen" }, hs: "0303110000", qty: 2000, unit: "kg", unitPrice: 10, value: 20000, origin: "ES", packages: 200, netKg: 2000, grossKg: 2160 };
 const askCoo = (id: string) => rulesCoo(st, id);
 const send = (id: string, type: string, entered: Record<string, unknown>) => {
   const it = file(id).checklist.find((i) => i.type === type)!;
@@ -114,9 +114,9 @@ describe("when a file reaches customs and the agencies", () => {
     expect(gov().some((m) => m.person === "p-petrov" && (m.lines ?? []).some((l) => /arriving at Big Port of Saint Petersburg/.test(l.en)))).toBe(true);
     // the question's answer goes to the one officer who asked, at customs and at the food authority
     const before = st.mails.length;
-    COMMANDS.askQuestion(st, { org: "fts", person: "p-vasiliev" }, id, { en: "Which vessel carries it?", ar: "ما السفينة التي تنقلها؟" });
-    COMMANDS.askQuestion(st, { org: "rsn", person: "p-pkuznetsov" }, id, { en: "Which plant packed it?", ar: "أي مصنع عبّأها؟" });
-    for (const q of file(id).customs.questions) COMMANDS.answerQuestion(st, imp, id, q.id, { en: "Answered", ar: "أُجيب" });
+    COMMANDS.askQuestion(st, { org: "fts", person: "p-vasiliev" }, id, { en: "Which vessel carries it?" });
+    COMMANDS.askQuestion(st, { org: "rsn", person: "p-pkuznetsov" }, id, { en: "Which plant packed it?" });
+    for (const q of file(id).customs.questions) COMMANDS.answerQuestion(st, imp, id, q.id, { en: "Answered" });
     const told = st.mails.slice(0, st.mails.length - before).filter((m) => m.to === "fts" || m.to === "rsn");
     expect(told.map((m) => m.person).sort()).toEqual(["p-pkuznetsov", "p-vasiliev"]);
   });

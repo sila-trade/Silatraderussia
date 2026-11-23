@@ -51,7 +51,7 @@ function Profile() {
   return (
     <>
       <div className="rise mb-6">
-        <HasOwnBack /><Link href="/broker/" className={cx(btn.ghost, "-ms-3 mb-2")}><ArrowLeft className="size-4 rtl:-scale-x-100" />{say(BROKER_CLIENTS_UI.clientFiles)}</Link>
+        <HasOwnBack /><Link href="/broker/" className={cx(btn.ghost, "-ms-3 mb-2")}><ArrowLeft className="size-4" />{say(BROKER_CLIENTS_UI.clientFiles)}</Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="title min-w-0 max-w-full text-[22px] text-fg sm:text-[26px]"><OrgLine org={org} /></h1>
           {page.appointed && <Badge tone={page.appointed.tone}>{say(page.appointed.label)}</Badge>}
@@ -63,7 +63,7 @@ function Profile() {
           </div>
         )}
         <div className="mt-1.5 text-[13px] text-muted">
-          {[org.ids.cr && (/^CR\b/i.test(org.ids.cr) ? org.ids.cr : `${say(BROKER_CLIENTS_UI.cr)} ${org.ids.cr}`), org.ids.importLicence && `${say(DOC.IL.name)} ${org.ids.importLicence}`, L(org.city ?? { en: "", ar: "" })].filter(Boolean).join(" · ")}
+          {[org.ids.cr && (/^CR\b/i.test(org.ids.cr) ? org.ids.cr : `${say(BROKER_CLIENTS_UI.cr)} ${org.ids.cr}`), org.ids.importLicence && `${say(DOC.IL.name)} ${org.ids.importLicence}`, L(org.city ?? { en: "" })].filter(Boolean).join(" · ")}
         </div>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[13.5px] text-muted">
           <span>{say(page.open)}{page.needed && <> · {say(page.needed)}</>}</span>

@@ -101,14 +101,14 @@ describe("the EAEU tariff, public data", () => {
     expect(none.statusCode).toBe(404);
     expect(none.json()).toMatchObject({ error: "not_in_the_tariff" });
   });
-  it("finds lines by the start of their code or by words of their description, in English or Arabic, from the active version", async () => {
+  it("finds lines by the start of their code or by words of their description, in the tariff's own words, from the active version", async () => {
     await importTariff(pool, tariffPath());
-    const find = async (q: string) => (await app.inject({ method: "GET", url: `/api/ref/tariff?q=${encodeURIComponent(q)}` })).json().lines as { code: string; en: string; ar: string }[];
+    const find = async (q: string) => (await app.inject({ method: "GET", url: `/api/ref/tariff?q=${encodeURIComponent(q)}` })).json().lines as { code: string; en: string; }[];
     const byCode = await find("9405.42");
     expect(byCode.length).toBeGreaterThan(0);
     expect(byCode.every((l) => l.code.startsWith("940542"))).toBe(true);
     expect((await find("lamp")).some((l) => l.code.startsWith("9405"))).toBe(true);
-    expect((await find("مصابيح")).length).toBeGreaterThan(0);
+    expect((await find("светильник")).length).toBeGreaterThan(0);
     expect(await find("9")).toEqual([]);
   });
 });

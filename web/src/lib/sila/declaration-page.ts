@@ -7,7 +7,7 @@ import { canRecordRelease, type Actor } from "./policy";
 import type { Shipment, State } from "./types";
 import { declarationOf, declStage, releaseOf } from "./engine";
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 // The broker's declaration sheet (broker/declaration/page.tsx) as data (page.ts): its three steps with where the
 // declaration stands above them, what is still open, and the filing package. The sheet draws it; the walks read it at
@@ -15,9 +15,9 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** The duty line in both languages (filing.ts dutySaid speaks one). */
 const dutyBi = (st: State, s: Shipment): Bi | undefined => {
-  const one = (lang: "en" | "ar" | "ru") => dutySaid(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ar, ru) => (lang === "en" ? en : lang === "ru" ? ru ?? en : ar), lang });
-  const en = one("en"), ar = one("ar"), ru = one("ru");
-  return en && ar ? { en, ar, ...(ru ? { ru } : {}) } : undefined;
+  const one = (lang: "en" | "ru") => dutySaid(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ru) => (lang === "en" ? en : ru ?? en), lang });
+  const en = one("en"), ru = one("ru");
+  return en ? { en, ...(ru ? { ru } : {}) } : undefined;
 };
 
 /** The sheet's steps: approve and sign, file in the customs system, the release; each as the step list lays it out. */
@@ -31,22 +31,20 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
   const duty = dutyBi(st, s);
   const who = (p?: string) => (p ? st.people[p]?.name : undefined);
   return [
-    { key: "sign", name: b("Approve and sign", "الاعتماد والتوقيع", "Утверждение и подпись"), done: b("Approved and signed", "اعتُمد ووُقّع", "Утверждено и подписано"), state: state(0),
-      hint: b("Sila fills it in from the checked documents. A licensed broker checks it and signs.", "تملؤه صلة من المستندات المفحوصة، ويراجعه مخلّص مرخّص ويوقّع.", "Sila заполняет ее по проверенным документам. Таможенный представитель проверяет и подписывает."),
+    { key: "sign", name: b("Approve and sign", "Утверждение и подпись"), done: b("Approved and signed", "Утверждено и подписано"), state: state(0),
+      hint: b("Sila fills it in from the checked documents. A licensed broker checks it and signs.", "Sila заполняет ее по проверенным документам. Таможенный представитель проверяет и подписывает."),
       meta: d.approvedBy ? { who: who(d.approvedBy), at: d.approvedAt } : undefined,
       // (to a licensed broker, what holds the signing and what only flags; to a colleague without the licence, who signs)
       text: c.sign ? [c.sign.lead, ...c.sign.held, ...c.sign.flagged, ...(c.sign.orderFirst ? [c.sign.orderFirst] : [])] : c.unlicensed ? [c.unlicensed] : [] },
-    { key: "file", name: b("File in the customs system", "التقديم في النظام الجمركي", "Подать в таможенной системе"), done: b("Filed in the customs system", "قُدّم في النظام الجمركي", "Подано в таможенной системе"), state: state(1),
-      hint: b("Key the values below into the customs system and attach the filing package or each document on its own. Recording the temporary declaration number here is optional.",
-        "أدخلوا القيم أدناه في النظام الجمركي وأرفقوا ملف التقديم أو كل مستند على حدة. وتسجيل رقم البيان المؤقت هنا اختياري.", "Введите значения ниже в таможенную систему и приложите пакет для подачи или каждый документ отдельно. Регистрационный номер ДТ можно записать здесь, но это необязательно."),
+    { key: "file", name: b("File in the customs system", "Подать в таможенной системе"), done: b("Filed in the customs system", "Подано в таможенной системе"), state: state(1),
+      hint: b("Key the values below into the customs system and attach the filing package or each document on its own. Recording the temporary declaration number here is optional.", "Введите значения ниже в таможенную систему и приложите пакет для подачи или каждый документ отдельно. Регистрационный номер ДТ можно записать здесь, но это необязательно."),
       meta: d.tempNo ? { ref: d.tempNo, at: d.filedAt } : undefined,
       text: [
-        b(`In the customs system, key the values below and attach the filing package.${duty ? tidy(` Sila's duty estimate: ${lowerFirst(duty.en)}.`) : ""}`,
-          `في النظام الجمركي، أدخلوا القيم أدناه وأرفقوا ملف التقديم.${duty ? tidy(` تقدير صلة للرسوم: ${duty.ar}.`) : ""}`, `В таможенной системе введите значения ниже и приложите пакет для подачи.${duty ? tidy(` Оценка пошлины Sila: ${lowerFirstRu(ruOf(duty))}.`) : ""}`),
+        b(`In the customs system, key the values below and attach the filing package.${duty ? tidy(` Sila's duty estimate: ${lowerFirst(duty.en)}.`) : ""}`, `В таможенной системе введите значения ниже и приложите пакет для подачи.${duty ? tidy(` Оценка пошлины Sila: ${lowerFirstRu(ruOf(duty))}.`) : ""}`),
       ] },
     // (the file stays open until the importer marks its goods released: the owner, 6 November; the day customs released
     // them, as recorded, a day, never a time)
-    { key: "release", name: b("Released by customs", "إفراج الجمارك", "Выпущено таможней"), done: b("Released by customs", "أفرجت الجمارك عن البضاعة", "Выпущено таможней"), state: state(2),
+    { key: "release", name: b("Released by customs", "Выпущено таможней"), done: b("Released by customs", "Выпущено таможней"), state: state(2),
       hint: releaseByImporterWords(),
       // (finished work in one line, who, when and the customs reference: manual run E1 again, the broker's sheet left
       // the reference out)
@@ -62,9 +60,9 @@ export function declarationSheetPage(st: State, s: Shipment, a: Actor): PageBloc
   // (the sheet draws these blocks' lines as they come from here, said once: page.ts onePage)
   return onePage([
     // (the declaration's card rides on its steps: the sheet draws the card the model carries, the walks read it with the page)
-    { id: "the declaration's steps", shown: true, title: b("Steps", "الخطوات", "Шаги"), line: c.status, steps: declarationSteps(st, s, a), card: c },
-    { id: "still open", shown: open.length > 0, title: b("Still open", "لم يكتمل بعد", "Еще не завершено"), line: c.open?.sub, rows: open.map((x) => ({ heading: x.reason, sentence: true as const })) },
-    { id: "the filing package", shown: true, act: true, title: b("Filing package", "ملف التقديم", "Пакет для подачи"), line: c.package.sub,
+    { id: "the declaration's steps", shown: true, title: b("Steps", "Шаги"), line: c.status, steps: declarationSteps(st, s, a), card: c },
+    { id: "still open", shown: open.length > 0, title: b("Still open", "Еще не завершено"), line: c.open?.sub, rows: open.map((x) => ({ heading: x.reason, sentence: true as const })) },
+    { id: "the filing package", shown: true, act: true, title: b("Filing package", "Пакет для подачи"), line: c.package.sub,
       rows: c.notes.map((n) => ({ heading: n.label, line: n.found?.en ? n.found : undefined })) },
   ], pageNames(st, s), pageThings(s));
 }

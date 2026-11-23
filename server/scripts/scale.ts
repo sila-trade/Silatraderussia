@@ -61,7 +61,7 @@ function grow(st: State, files: number, people: number): State {
   const first = Object.values(st.people).find((p) => p.org === ORG && !p.left)!;
   for (let n = Object.values(st.people).filter((p) => p.org === ORG).length; n < people; n++) {
     const id = `${first.id}-L${n}`;
-    st.people[id] = { ...first, id, email: `broker${n}@tpartner.load.test`, admin: false, name: { en: `Broker ${n}`, ar: `مخلص ${n}` } };
+    st.people[id] = { ...first, id, email: `broker${n}@tpartner.load.test`, admin: false, name: { en: `Broker ${n}` } };
   }
   // what a state carries at most of the company's notices, messages, e-mails and history (projection.ts, RECENT)
   const pad = <K extends "notices" | "messages" | "mails" | "audit">(k: K, mine: (x: State[K][number]) => boolean, to: number) => {
@@ -139,9 +139,9 @@ if (what === "prepare") {
       console.log(`  ${label}: ${median(xs).toFixed(0)} ms (median of 5, slowest ${Math.max(...xs).toFixed(0)} ms)`);
     };
     console.log("a command:");
-    await runs(`a message on one file to its importer`, [one.importer, { en: "Scale test", ar: "اختبار" }, one.id]);
+    await runs(`a message on one file to its importer`, [one.importer, { en: "Scale test" }, one.id]);
     const shared = (await pool.query<{ n: string }>("select count(*) as n from shipments where parties @> $1::text[]", [[ORG, one.importer]])).rows[0].n;
-    await runs(`a message to that importer, not on a file (${shared} files shared)`, [one.importer, { en: "Scale test", ar: "اختبار" }]);
+    await runs(`a message to that importer, not on a file (${shared} files shared)`, [one.importer, { en: "Scale test" }]);
     const t = performance.now();
     const r = await remindInPages(pool, `scale-${Date.now()}`, PUBLIC);
     console.log(`the day's reminders: ${r.files} files in ${r.pages} pages, ${r.shipments.length} files reminded, in ${ms(t)}`);

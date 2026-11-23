@@ -61,7 +61,7 @@ export function PresentToBank({ s, me, token, className, block }: { s: Shipment;
   const { set, due, can, ebl, eblGoes, words: w } = m;
   // (its title, line and what holds it, as its page's model has them, said once: page.ts onePage)
   const said = wordsOf(block, { title: w.title, line: w.sub, text: w.heldWhat ? [w.heldWhat] : undefined });
-  const bank = s.bank ? L(st.orgs[s.bank]?.short ?? { en: "", ar: "" }) : "";
+  const bank = s.bank ? L(st.orgs[s.bank]?.short ?? { en: "" }) : "";
   const ref = creditOf(st, s)?.ref;
   const eblDoc = ebl ? st.docs[ebl.doc] : undefined;
   // the signature accepts Sila's eBL Rulebook for the company too, once a version (eBL Rulebook, 2.2)
@@ -87,12 +87,12 @@ export function PresentToBank({ s, me, token, className, block }: { s: Shipment;
           </ul>
           {said.text?.[0] && <p className="mt-2.5 text-muted">{say(said.text[0])}</p>}
           {can && termsLine}
-          {can && <button onClick={() => setSigning(true)} className={cx(btn.secondary, "mt-3")}><Send className="size-4 rtl:-scale-x-100" />{say(w.button)}</button>}
+          {can && <button onClick={() => setSigning(true)} className={cx(btn.secondary, "mt-3")}><Send className="size-4" />{say(w.button)}</button>}
         </div>
       ) : due ? (
         <div className="border-t border-line px-5 py-3.5">
           {can && termsLine}
-          {can && <button onClick={() => setSigning(true)} className={cx(btn.primary, termsLine ? "mt-3" : "")}><Send className="size-4 rtl:-scale-x-100" />{say(w.button)}</button>}
+          {can && <button onClick={() => setSigning(true)} className={cx(btn.primary, termsLine ? "mt-3" : "")}><Send className="size-4" />{say(w.button)}</button>}
         </div>
       ) : m.calls ? <Calls s={s} calls={m.calls} /> : null}
       {due && (

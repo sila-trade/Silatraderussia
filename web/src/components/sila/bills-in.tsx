@@ -27,7 +27,7 @@ export function ReceiveBills({ s, me, open, onClose }: { s: Shipment; me: Me; op
         <button onClick={onClose} className={btn.secondary}>{say(UI.cancel)}</button>
         <button onClick={() => { receiveBills(me.actor, s.id); onClose(); }} className={btn.primary}>{say(BILLS_IN_UI.recordThemReceived)}</button>
       </>}>
-      <p className="text-[13px] text-muted">{say(billsReachedWords(what, L(me.st.orgs[owed.from]?.short ?? { en: "", ar: "" }), sent))}</p>
+      <p className="text-[13px] text-muted">{say(billsReachedWords(what, L(me.st.orgs[owed.from]?.short ?? { en: "" }), sent))}</p>
     </Modal>
   );
 }

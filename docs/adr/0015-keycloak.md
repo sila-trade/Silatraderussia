@@ -10,7 +10,7 @@ mature, audited server that runs in Russia beside Sila and can later broker Gosu
   Sila's database keeps the companies, the people at them, their seats and switches (admin, licensed broker), and maps
   each Keycloak user (`sub`) to its Sila user. Nothing about a company or a seat is kept in Keycloak.
 - **OpenID Connect, with the app server as the client.** Signing in is the authorization code flow with PKCE: the app
-  server sends the browser to Keycloak's sign-in page (in Sila's look, Arabic or English as the person chose), takes
+  server sends the browser to Keycloak's sign-in page (in Sila's look, Russian or English as the person chose), takes
   the code back, checks the ID token (issuer, audience, nonce, expiry, Keycloak's keys), and opens a Sila session in an
   `HttpOnly` cookie as before, holding Keycloak's refresh token sealed. The session is checked against Keycloak every
   few minutes, and Keycloak tells Sila when a session ends there (back-channel logout); signing out of Sila ends the

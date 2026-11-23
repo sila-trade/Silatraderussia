@@ -35,11 +35,11 @@ function splitLine(l: string, quoted = true): string[] {
   for (let i = 0, q = 0; i < l.length; i++) {
     if (q < spans.length && i === spans[q][0]) {
       i = spans[q++][1];
-      if (!depth && /[.!?؟]/.test(l[i - 1]) && /\s/.test(l[i + 1] ?? "")) { out.push(l.slice(from, i + 1)); from = i + 1; }
+      if (!depth && /[.!?]/.test(l[i - 1]) && /\s/.test(l[i + 1] ?? "")) { out.push(l.slice(from, i + 1)); from = i + 1; }
       continue;
     }
     const c = l[i]; depth += c === "(" ? 1 : c === ")" && depth > 0 ? -1 : 0;
-    if (!depth && /[.!?؟]/.test(c) && /\s/.test(l[i + 1] ?? "")) { out.push(l.slice(from, i + 1)); from = i + 1; }
+    if (!depth && /[.!?]/.test(c) && /\s/.test(l[i + 1] ?? "")) { out.push(l.slice(from, i + 1)); from = i + 1; }
   }
   return [...out, l.slice(from)].map((x) => x.trim()).filter(Boolean);
 }
@@ -55,8 +55,8 @@ function sentences(text: string): string[] {
 // (words that carry nothing alone: a sentence is the same as another by what it says, not by its names, dates and stops)
 const LIGHT = new Set(["co", "a", "an", "to", "of", "on", "in", "at", "for", "by", "and", "or", "it", "its", "is", "was", "are", "be", "you", "your", "once", "with", "from", "this", "that", "has", "have", "then",
   "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
-  // (the months in Arabic too: a date is light in both languages)
-  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", "في", "من", "إلى", "على", "عن", "أو", "و", "ثم", "بعد", "قبل"]);
+  // (the months in Russian too, as its dates write them: a date is light in both languages)
+  "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]);
 
 /**
  * A sentence a text says twice, word for word or nearly (the bank's e-mail on a collection said "Agree to handle it,
@@ -174,11 +174,10 @@ export function dayTwice(item: { heading?: string; lines: string[] }, day?: stri
 /**
  * A block that gives one deadline twice: "Due 16 Dec 2026, in 35 days. … present the documents by 16 Dec 2026" in the
  * supplier's lead under a credit (run L1 on Test, 11 November). A day as the pages write it (its number, its month, its
- * year, in either language), counted only where it is a deadline ("due", "by", "until", "before"; "بحلول", "قبل",
- * "حتى", "موعد", "تستحق"): two things that happened on one day each say it ("sent the originals on 1 Oct 2026 …
+ * year), counted only where it is a deadline ("due", "by", "until", "before"; "до", "не позднее", "срок"): two things that happened on one day each say it ("sent the originals on 1 Oct 2026 …
  * presented to you on 1 Oct 2026"), which the full walks, all on one day, showed the first count to forbid (D454).
  */
-const DEADLINE = /(?:\b(?:due|by|until|before|expires?|expiry|latest|deadline)\b|بحلول|قبل|حتى|موعد\S*|\S*ستحق\S*|انتهاء\S*)[^.\d،؛:|]{0,12}$/i;
+const DEADLINE = /(?:\b(?:due|by|until|before|expires?|expiry|latest|deadline)\b|(?<![\p{L}])(?:до|не позднее|срок\S*|истека\S*)(?![\p{L}]))[^.\d:|]{0,12}$/iu;
 export function dayRepeated(item: { heading?: string; lines: string[] }): string | undefined {
   const text = [item.heading ?? "", ...item.lines].join("\n"), seen = new Set<string>();
   for (const m of text.matchAll(/(?<!\d)\d{1,2} [^\s\d,.;:()·]+ \d{4}(?!\d)/g)) {
@@ -261,12 +260,11 @@ function wordsOf(x: string, names: string[] = [], things: string[] = []): string
 }
 function wordsOfNow(x: string, names: string[], things: string[]): string[] {
   let t = x;
-  // (each name swapped once, the longest first, for a mark no shorter name can match inside: "الاعتماد" never inside
-  // "الاعتماد المستندي"; a document by its own number, the same in each of its spellings)
+  // (each name swapped once, the longest first, for a mark no shorter name can match inside: "credit" never inside
+  // "letter of credit"; a document by its own number, the same in each of its spellings)
   // (each thing's number from the whole list, so a thing is the same word in every sentence; only the names the
   // sentence holds swapped, in the list's order: D465)
-  // (a name only where it ends a word: the document "مستند" is never inside "المستندات", the documents in general, nor
-  // "Document" inside "Documents"; run 355, D469)
+  // (a name only where it ends a word: "Document" is never inside "Documents", the documents in general; run 355, D469)
   for (const [n, id, re] of once(things, "marks", () => {
     const ids = new Map<string, number>(), key = (n: string) => n.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
     return [...new Set(things.filter((y) => y.length >= 3))].sort((a, b) => b.length - a.length).map((n): [string, number, RegExp] => {
@@ -277,7 +275,7 @@ function wordsOfNow(x: string, names: string[], things: string[]): string[] {
   for (const [n, re] of once(names, "longest", () => [...new Set(names.filter((y) => y.length >= 3))].sort((a, b) => b.length - a.length).map((n): [string, RegExp] => [n, wordEnd(n)])))
     if (t.includes(n)) t = t.replace(re, "\u0002");
   t = t.replace(/\u0001(\d+)\u0001/g, " thing$1 ").replace(/\u0002/g, " co ");
-  // (Arabic marks, the shadda and the vowels, belong to their word: "قُدّمت" is one word, never three)
+  // (combining marks belong to their word: an accented letter is one word, never two)
   const all = t.toLowerCase().replace(/\p{M}/gu, "").replace(/['’]s\b/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean)
     .map((w) => (w === "the" || w === "seller" || w === "buyer" || w === "importer" || w === "supplier" ? "co" : w));
   // (what the sentence says: its words that carry something, each once; numbers and dates aside)
@@ -321,12 +319,12 @@ const EN_DATE = "(\\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|De
 const EN_SPAN = "(?:(?!\\b(?:arrives|ships|sails|departs|leaves port|arrived|shipped|sailed|departed|left)\\b)[^.;\\n]){0,40}?";
 const EN_COMING = new RegExp(`\\b(arrives|ships|sails|departs|leaves port)\\b${EN_SPAN}\\b${EN_DATE}`, "gi");
 const EN_DONE = new RegExp(`\\b(arrived|shipped|sailed|departed|left)\\b${EN_SPAN}\\b${EN_DATE}`, "gi");
-// (and in Arabic: "تصل في 10 نوفمبر" once it has come, "وصلت في 28 نوفمبر" before it)
-const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-const AR_DATE = `(\\d{1,2}) (${AR_MONTHS.join("|")})(?: (\\d{4}))?`;
-const AR_SPAN = "(?:\\s(?:(?!(?:^|\\s)(?:تصل|يصل|تُشحن|يُشحن|تبحر|تغادر|وصلت|وصل|شُحنت|شُحن|أبحرت|غادرت)(?:\\s|$))[^.؛\\n]){0,40}?)??";
-const AR_COMING = new RegExp(`(?:^|\\s)(تصل|يصل|تُشحن|يُشحن|تبحر|تغادر)${AR_SPAN}\\s${AR_DATE}`, "g");
-const AR_DONE = new RegExp(`(?:^|\\s)(وصلت|وصل|شُحنت|شُحن|أبحرت|غادرت)${AR_SPAN}\\s${AR_DATE}`, "g");
+// (and in Russian: "прибывает 10 ноября" once it has come, "прибыл 28 ноября" before it)
+const RU_MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+const RU_DATE = `(\\d{1,2}) (${RU_MONTHS.join("|")})(?: (\\d{4}))?`;
+const RU_SPAN = "(?:(?!(?<![\\p{L}])(?:прибывает|отгружается|отправляется|прибыл[аио]?|отгружен[аоы]?|отправлен[аоы]?)(?![\\p{L}]))[^.;\\n]){0,40}?";
+const RU_COMING = new RegExp(`(?<![\\p{L}])(прибывает|отгружается|отправляется)(?![\\p{L}])${RU_SPAN}${RU_DATE}`, "giu");
+const RU_DONE = new RegExp(`(?<![\\p{L}])(прибыл[аио]?|отгружен[аоы]?|отправлен[аоы]?)(?![\\p{L}])${RU_SPAN}${RU_DATE}`, "giu");
 /**
  * A day said in the wrong tense for today: "arrives 10 Nov" once the tenth has come, "arrived 28 Nov" before it
  * (the dates card and the e-mail's arrival line read "Arrives" on the day the goods came in, run K, 10 November).
@@ -338,7 +336,7 @@ const AR_DONE = new RegExp(`(?:^|\\s)(وصلت|وصل|شُحنت|شُحن|أبح
  */
 export function changedToItself(text: string): string | undefined {
   // (a value runs to the end of its sentence or line: goods are listed with semicolons, "A → A; meat of bovine animals")
-  for (const m of text.matchAll(/([^:;.\n(؛]+?)\s*→\s*([^.\n)→]+)/g)) {
+  for (const m of text.matchAll(/([^:;.\n(]+?)\s*→\s*([^.\n)→]+)/g)) {
     const was = m[1].trim(), is = m[2].trim();
     if (!was || !is) continue;
     // (the value before the arrow closes the phrase before it: "from A → A")
@@ -355,11 +353,11 @@ export function tenseSlips(text: string, now: number): string[] {
   // (a text with no day in it says no day too early or too late)
   if (!/\d/.test(text)) return out;
   const day = (d: string, m: string, y?: string) => `${y ?? year}-${String(MONTHS.indexOf(m.slice(0, 3).toLowerCase()) + 1).padStart(2, "0")}-${d.padStart(2, "0")}`;
-  const arDay = (d: string, m: string, y?: string) => `${y ?? year}-${String(AR_MONTHS.indexOf(m) + 1).padStart(2, "0")}-${d.padStart(2, "0")}`;
+  const ruDay = (d: string, m: string, y?: string) => `${y ?? year}-${String(RU_MONTHS.indexOf(m.toLowerCase()) + 1).padStart(2, "0")}-${d.padStart(2, "0")}`;
   for (const m of text.matchAll(EN_COMING)) if (day(m[2], m[3], m[4]) < today) out.push(`says "${m[0]}" after that day`);
   for (const m of text.matchAll(EN_DONE)) if (day(m[2], m[3], m[4]) > today) out.push(`says "${m[0]}" before that day`);
-  for (const m of text.matchAll(AR_COMING)) if (arDay(m[2], m[3], m[4]) < today) out.push(`says "${m[0].trim()}" after that day`);
-  for (const m of text.matchAll(AR_DONE)) if (arDay(m[2], m[3], m[4]) > today) out.push(`says "${m[0].trim()}" before that day`);
+  for (const m of text.matchAll(RU_COMING)) if (ruDay(m[2], m[3], m[4]) < today) out.push(`says "${m[0].trim()}" after that day`);
+  for (const m of text.matchAll(RU_DONE)) if (ruDay(m[2], m[3], m[4]) > today) out.push(`says "${m[0].trim()}" before that day`);
   return out;
 }
 
@@ -374,13 +372,13 @@ export function strangersNamed(st: Pick<State, "orgs" | "docs">, s: Shipment, te
     if (o.kind === "operator" || o.kind === "customs" || o.kind === "agency" || ever.has(o.id)) continue;
     // (whether it is on the file, asked only of a company the text names: the cheap look first)
     let part: boolean | undefined;
-    for (const n of [o.name.en, o.short.en, o.name.ar, o.short.ar]) {
+    for (const n of [o.name.en, o.short.en]) {
       if (!n || n.length < 8) continue;
       const i = text.indexOf(n);
       if (i < 0 || /[\p{L}\d]$/u.test(text.slice(0, i)) || /^[\p{L}\d]/u.test(text.slice(i + n.length))) continue;
       if ((part ??= partOf(st, s, o.id))) break;
       // (a longer name that holds it is another company's: its own)
-      if (all.some((x) => x.id !== o.id && [x.name.en, x.short.en, x.name.ar, x.short.ar].some((y) => y && y.length > n.length && y.includes(n) && text.includes(y)))) continue;
+      if (all.some((x) => x.id !== o.id && [x.name.en, x.short.en].some((y) => y && y.length > n.length && y.includes(n) && text.includes(y)))) continue;
       out.push(o.name.en);
       break;
     }

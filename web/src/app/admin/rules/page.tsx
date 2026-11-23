@@ -19,13 +19,13 @@ import { UI } from "@/lib/sila/ui-words";
 
 const LAYERS: Layer[] = ["baseline", "origin", "mode", "goods", "terms", "payment"];
 /** What each layer adds to a file's checklist. */
-const LAYER_HINT: Record<Layer, { en: string; ar: string; ru?: string }> = {
-  baseline: { en: "Every import, whatever the goods or the route.", ar: "جميع عمليات الاستيراد، أياً كانت البضاعة أو الطريق.", ru: "Любой импорт, независимо от товаров и маршрута." },
-  origin: { en: "By where the goods come from: a developing or least developed country using the EAEU's tariff preferences, or another.", ar: "بحسب منشأ البضاعة: دولة نامية أو أقل نمواً مستفيدة من الأفضليات التعريفية للاتحاد، أو غيرها.", ru: "По происхождению товаров: развивающаяся или наименее развитая страна — пользователь системы тарифных преференций ЕАЭС или иная страна." },
-  mode: { en: "By how the goods travel: sea, air or road.", ar: "بحسب وسيلة النقل: بحري أو جوي أو بري.", ru: "По виду транспорта: море, воздух или автодорога." },
-  goods: { en: "By the agencies the ТН ВЭД names for each line; by the type of goods until the codes are known.", ar: "بحسب الجهات التي تذكرها تعرفة الاتحاد لكل بند، وبنوع البضاعة حتى تُعرف الرموز.", ru: "По контролирующим органам, которые тариф отмечает для каждой позиции; по виду товаров, пока коды не известны." },
-  terms: { en: "By the terms of sale on the invoice.", ar: "بحسب شروط البيع في الفاتورة.", ru: "По условиям поставки в инвойсе." },
-  payment: { en: "By how the importer pays: the parties' own documents, which no customs post turns off.", ar: "بحسب طريقة دفع المستورد: مستندات الطرفين، ولا يوقفها أي مركز جمركي.", ru: "По форме оплаты импортером: документы самих сторон, которые не отключает ни один таможенный пост." },
+const LAYER_HINT: Record<Layer, { en: string; ru?: string }> = {
+  baseline: { en: "Every import, whatever the goods or the route.", ru: "Любой импорт, независимо от товаров и маршрута." },
+  origin: { en: "By where the goods come from: a developing or least developed country using the EAEU's tariff preferences, or another.", ru: "По происхождению товаров: развивающаяся или наименее развитая страна — пользователь системы тарифных преференций ЕАЭС или иная страна." },
+  mode: { en: "By how the goods travel: sea, air or road.", ru: "По виду транспорта: море, воздух или автодорога." },
+  goods: { en: "By the agencies the ТН ВЭД names for each line; by the type of goods until the codes are known.", ru: "По контролирующим органам, которые тариф отмечает для каждой позиции; по виду товаров, пока коды не известны." },
+  terms: { en: "By the terms of sale on the invoice.", ru: "По условиям поставки в инвойсе." },
+  payment: { en: "By how the importer pays: the parties' own documents, which no customs post turns off.", ru: "По форме оплаты импортером: документы самих сторон, которые не отключает ни один таможенный пост." },
 };
 
 /** Russia's document rules: the source of every checklist (07 §5.2). In the pilot, the FCS approves them for its lane. */
@@ -44,7 +44,7 @@ export default function Rules() {
     // a goods rule limited to tariff codes (headings or lines) is weighed on those codes alone, else on the kind of goods
     const codes = tariffCodes(f.hs);
     const when: Rule["when"] = f.layer === "mode" ? { modes: [f.mode] } : f.layer === "origin" ? { origin: f.origin } : f.layer === "goods" ? (codes.length ? { hs: codes } : { goods: [f.goods] }) : {};
-    addRule(me.actor, { layer: f.layer, type: f.type, owner: f.owner, due: f.due, when, note: { en: f.note.trim(), ar: f.note.trim() }, source: { en: f.source.trim(), ar: f.source.trim() } });
+    addRule(me.actor, { layer: f.layer, type: f.type, owner: f.owner, due: f.due, when, note: { en: f.note.trim() }, source: { en: f.source.trim() } });
     setLayer(f.layer); setF(blank); setAdding(false);
   };
   const sel = (id: string, lab: string, value: string, on: (v: string) => void, opts: { v: string; l: string }[]) => (

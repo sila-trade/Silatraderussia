@@ -137,7 +137,7 @@ function ClientCard({ me, c }: { me: Me; c: Client }) {
             {cw.outstanding && <> · {say(cw.outstanding)}</>}
           </div>
         </div>
-        <ChevronRight className="mt-1 size-5 shrink-0 text-faint transition group-hover:text-accent-text rtl:-scale-x-100" />
+        <ChevronRight className="mt-1 size-5 shrink-0 text-faint transition group-hover:text-accent-text" />
       </div>
       {(needs.some(([n]) => n > 0) || (c.mandate && c.mandate.state !== "active")) && (
         <div className="flex flex-wrap gap-x-4 gap-y-1 px-5 pb-3 text-[12.5px] text-muted">
@@ -167,7 +167,7 @@ function ClientCard({ me, c }: { me: Me; c: Client }) {
 function ClientCards({ me, clients }: { me: Me; clients: Client[] }) {
   const say = useSay();
   const [q, setQ] = useState("");
-  const listed = clients.filter((c) => { const o = me.st.orgs[c.id]; return found(q, o?.name.en, o?.name.ar, o?.short.en, o?.short.ar, o?.email, ...Object.values(o?.ids ?? {})); });
+  const listed = clients.filter((c) => { const o = me.st.orgs[c.id]; return found(q, o?.name.en, o?.short.en, o?.email, ...Object.values(o?.ids ?? {})); });
   const { shown, top, pager } = usePages(listed, `${clients.length}|${q}`, true, 2);
   return (
     <>

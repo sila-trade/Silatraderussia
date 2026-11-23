@@ -1,4 +1,4 @@
-// Write web/src/lib/sila/countries.ts: every country in ISO 3166-1 with its codes and its English, Arabic and Russian names.
+// Write web/src/lib/sila/countries.ts: every country in ISO 3166-1 with its codes and its English and Russian names.
 // The codes come from datasets/country-codes (the ISO list as published); the names from the Unicode CLDR that ships
 // with Node (short names, as people say them). Usage: node scripts/countries.mjs [country-codes.csv]
 import fs from "node:fs";
@@ -24,26 +24,26 @@ function parse(text) {
   return rows;
 }
 const rows = parse(csv), head = rows[0], col = (n) => head.indexOf(n);
-const en = new Intl.DisplayNames(["en"], { type: "region" }), ar = new Intl.DisplayNames(["ar"], { type: "region" }), ru = new Intl.DisplayNames(["ru"], { type: "region" });
+const en = new Intl.DisplayNames(["en"], { type: "region" }), ru = new Intl.DisplayNames(["ru"], { type: "region" });
 // CLDR's names that read as disambiguation rather than as names
-const plain = { CD: ["DR Congo", "جمهورية الكونغو الديمقراطية", "ДР Конго"], CG: ["Republic of the Congo", "جمهورية الكونغو", "Республика Конго"], PS: ["Palestine", "فلسطين", "Палестина"],
-  HK: ["Hong Kong", "هونغ كونغ", "Гонконг"], MO: ["Macao", "ماكاو", "Макао"], MM: ["Myanmar", "ميانمار", "Мьянма"] };
+const plain = { CD: ["DR Congo", "ДР Конго"], CG: ["Republic of the Congo", "Республика Конго"], PS: ["Palestine", "Палестина"],
+  HK: ["Hong Kong", "Гонконг"], MO: ["Macao", "Макао"], MM: ["Myanmar", "Мьянма"] };
 const list = rows.slice(1).filter((r) => /^[A-Z]{2}$/.test(r[col("ISO3166-1-Alpha-2")])).map((r) => {
   const a2 = r[col("ISO3166-1-Alpha-2")];
-  const [e, a, u] = plain[a2] ?? [en.of(a2), ar.of(a2), ru.of(a2)];
-  if (!e || !a || !u || e === a2 || a === a2 || u === a2) throw new Error(`no name for ${a2}`);
-  return [a2, r[col("ISO3166-1-Alpha-3")], r[col("ISO3166-1-numeric")].padStart(3, "0"), e, a, u];
+  const [e, u] = plain[a2] ?? [en.of(a2), ru.of(a2)];
+  if (!e || !u || e === a2 || u === a2) throw new Error(`no name for ${a2}`);
+  return [a2, r[col("ISO3166-1-Alpha-3")], r[col("ISO3166-1-numeric")].padStart(3, "0"), e, u];
 }).sort((x, y) => x[0].localeCompare(y[0]));
 if (list.length < 240) throw new Error(`only ${list.length} countries: is this the ISO list?`);
-const body = list.map(([a2, a3, n, e, a, u]) => `  ${a2}: ["${a3}", "${n}", ${JSON.stringify(e)}, ${JSON.stringify(a)}, ${JSON.stringify(u)}],`).join("\n");
+const body = list.map(([a2, a3, n, e, u]) => `  ${a2}: ["${a3}", "${n}", ${JSON.stringify(e)}, ${JSON.stringify(u)}],`).join("\n");
 const out = path.resolve(here, "../../web/src/lib/sila/countries.ts");
-fs.writeFileSync(out, `// Every country and territory in ISO 3166-1: its alpha-3 and numeric codes, and its name in English, Arabic and Russian.
+fs.writeFileSync(out, `// Every country and territory in ISO 3166-1: its alpha-3 and numeric codes, and its name in English and Russian.
 // Codes from the ISO 3166-1 list as published in datasets/country-codes (github.com/datasets/country-codes, retrieved
 // ${new Date().toISOString().slice(0, 10)}); names from the Unicode CLDR ${process.versions.cldr} (short names, as they are said, not the formal
 // UN style), with DR Congo, the Republic of the Congo, Palestine, Hong Kong, Macao and Myanmar named plainly in each.
 // Regenerate with server/scripts/countries.mjs when ISO changes the list.
 
-export const ISO_COUNTRIES: Record<string, readonly [alpha3: string, numeric: string, en: string, ar: string, ru: string]> = {
+export const ISO_COUNTRIES: Record<string, readonly [alpha3: string, numeric: string, en: string, ru: string]> = {
 ${body}
 };
 `);

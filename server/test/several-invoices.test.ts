@@ -103,9 +103,9 @@ describe("a transport document covering several invoices", () => {
     expect(codesAt(st, file(id), "INV")).toEqual(["8414510000"]);
     expect(codesAt(st, file(id), "INV", 2)).toEqual([]);
     expect(codesAt(st, file(id), "PL", 2)).toEqual([]);
-    send(id, keyOf(id, "INV"), { number: "NB-INV-1", currency: "USD", incoterm: "CIF Saint Petersburg", total: 4000, lines: [{ ...line(400, 10), desc: { en: "Table fans", ar: "مراوح طاولة" }, hs: "" }] });
+    send(id, keyOf(id, "INV"), { number: "NB-INV-1", currency: "USD", incoterm: "CIF Saint Petersburg", total: 4000, lines: [{ ...line(400, 10), desc: { en: "Table fans" }, hs: "" }] });
     // the supplier gives the heading its paper prints: the file codes it one way, so the line takes Russia's twelve digits
-    send(id, keyOf(id, "INV", 2), { number: "NB-INV-2", currency: "USD", incoterm: "CIF Saint Petersburg", total: 1500, lines: [{ ...line(100, 15), desc: { en: "Table fans", ar: "مراوح طاولة" }, hs: "841451" }] });
+    send(id, keyOf(id, "INV", 2), { number: "NB-INV-2", currency: "USD", incoterm: "CIF Saint Petersburg", total: 1500, lines: [{ ...line(100, 15), desc: { en: "Table fans" }, hs: "841451" }] });
     expect(partDocs(st, file(id), "INV").map((d) => d.lines?.map((l) => l.hs))).toEqual([["8414510000"], ["8414510000"]]);
     expect(check(id, "hs").state).toBe("pass");
     // once in, the second invoice's packing list takes its lines' codes

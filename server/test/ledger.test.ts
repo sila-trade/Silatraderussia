@@ -89,7 +89,7 @@ describe("the ledger in the database", () => {
   });
 
   it("records a change as the next event in the file's history, with the document's file", async () => {
-    const args = parseArgs("submitDocument", ["SF-26-0412", "INV", { name: "inv.pdf", size: pdf.length, sha256: sha }, "link", null, { number: "NB-INV-LEDGER-1", currency: "USD", lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 2, value: 200, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }], link).args;
+    const args = parseArgs("submitDocument", ["SF-26-0412", "INV", { name: "inv.pdf", size: pdf.length, sha256: sha }, "link", null, { number: "NB-INV-LEDGER-1", currency: "USD", lines: [{ desc: { en: "LED lamps" }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 2, value: 200, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }], link).args;
     await execute(pool, link, "submitDocument", args, "ledger-k1");
     const evs = (await pool.query<{ hash: string; body: EventBody }>("select hash, body from ledger_events where chain = 'file:SF-26-0412' order by n")).rows;
     expect(evs.length).toBe(2);

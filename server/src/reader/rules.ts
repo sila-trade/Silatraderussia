@@ -4,6 +4,7 @@ import type { DocType } from "@core/types";
 import { coversOn } from "@core/entry-rules";
 import { endsInForm } from "@core/legal-forms";
 import { GENERAL, LIBRARY } from "@core/library";
+import { AR_TITLES } from "./titles-ar";
 import { Unreadable } from "./claude";
 import { flightsIn, LINE_FIELDS, ONLY, SCALARS, scalarsOf, type ReadLine, type ReadValue, type Reading } from "./fields";
 import { engineText } from "./engine";
@@ -482,7 +483,7 @@ export function containerOk(c: string) {
 }
 /** IATA: an air waybill's serial number, its eighth digit the first seven's remainder by seven. */
 export const awbOk = (serial: string) => /^\d{8}$/.test(serial) && Number(serial.slice(0, 7)) % 7 === +serial[7];
-const COUNTRY_BY_NAME = new Map<string, string>([...Object.entries(COUNTRY).flatMap(([code, n]) => [[n.en.toLowerCase(), code], [n.ar, code]] as [string, string][]),
+const COUNTRY_BY_NAME = new Map<string, string>([...Object.entries(COUNTRY).flatMap(([code, n]) => [[n.en.toLowerCase(), code], ...(n.ru ? [[n.ru.toLowerCase(), code]] : [])] as [string, string][]),
   ["turkey", "TR"], ["türkiye", "TR"], ["turkiye", "TR"], ["usa", "US"], ["united states of america", "US"], ["uk", "GB"], ["great britain", "GB"], ["uae", "AE"], ["prc", "CN"],
   ["people's republic of china", "CN"], ["korea", "KR"], ["south korea", "KR"], ["republic of korea", "KR"], ["viet nam", "VN"], ["holland", "NL"]]);
 /** A country, as a name or its code. */
@@ -876,8 +877,10 @@ const VARIANTS: [string, DocType][] = [["pro forma invoice", "PROFORMA"], ["pro-
   ["invoice", "INV"], ["بوليصة الشحن", "BL"], ["بوليصة شحن", "BL"], ["سند شحن", "BL"], ["insurance policy", "INSCERT"], ["marine insurance certificate", "INSCERT"],
   ["marine cargo insurance certificate", "INSCERT"], ["قائمة تعبئة", "PL"], ["شهادة منشأ", "COO"], ["إذن تسليم", "DO"], ["وثيقة تأمين", "INSCERT"]];
 const TITLES: [string, DocType][] = [...new Map<string, DocType>([
-  // (an Arabic name as a title often writes it without the article: "فاتورة مبدئية" for "الفاتورة المبدئية")
-  ...LIBRARY.filter((e) => !GENERAL.includes(e.type)).flatMap((e) => [e.name.en, e.short.en, e.name.ar, e.short.ar, bare(e.name.ar), bare(e.short.ar)].map((n) => [titleText(n), e.type] as [string, DocType])),
+  // (each document's English and Russian names, as a title prints them; an Arabic one's too, as its issuer prints it,
+  // often without the article: "فاتورة مبدئية" for "الفاتورة المبدئية")
+  ...LIBRARY.filter((e) => !GENERAL.includes(e.type)).flatMap((e) => [e.name.en, e.short.en, e.name.ru ?? "", e.short.ru ?? ""].map((n) => [titleText(n), e.type] as [string, DocType])),
+  ...AR_TITLES.filter(([, t]) => !GENERAL.includes(t)).flatMap(([n, t]) => [n, bare(n)].map((x) => [titleText(x), t] as [string, DocType])),
   ...VARIANTS.map(([n, t]) => [titleText(n), t] as [string, DocType]),
 ].filter(([n]) => n.length > 2)).entries()].sort((a, b) => b[0].length - a[0].length);
 export function titleOf(lines: (Pick<TextLine, "text" | "page"> & { words?: Pick<TextLine["words"][number], "h">[] })[]): DocType | undefined {

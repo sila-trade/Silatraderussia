@@ -39,7 +39,7 @@ describe("Rosselkhoznadzor: the plan for the goods", () => {
   it("a supplier it refused before: enhanced laboratory control, every consignment sampled, the latest refusal named", () => {
     const s = file(SPICES);
     st.measures = [];
-    const refused = (at: string, ref: string) => ({ org: "rsn", at, ref, outcome: "reexport" as const, goods: { en: "Spices", ar: "Spices", ru: "Пряности" } });
+    const refused = (at: string, ref: string) => ({ org: "rsn", at, ref, outcome: "reexport" as const, goods: { en: "Spices", ru: "Пряности" } });
     st.orgs[s.exporter].refused = [refused("2026-06-01T09:00:00.000Z", "R-1"), refused("2026-08-01T09:00:00.000Z", "R-2"), { ...refused("2026-09-01T09:00:00.000Z", "R-3"), org: "rpn" }];
     expect(refusals(st, s.exporter, "rsn").map((r) => r.ref)).toEqual(["R-2", "R-1"]);
     expect(lineRisk(st, s, s.lines[0], rsn())).toMatchObject({ risk: "high", reason: { en: expect.stringMatching(/2 shipments from .* refused, the last on/) } });
@@ -50,7 +50,7 @@ describe("Rosselkhoznadzor: the plan for the goods", () => {
 
   it("a measure on the goods decides the plan: a ban has them taken out, a test samples every consignment", () => {
     const s = file(SPICES);
-    const m: Measure = { id: "M-1", org: "rsn", ref: "RSN-M-26-001", hs: "0910", product: { en: "Turmeric", ar: "Turmeric", ru: "Куркума" }, action: "ban", hazard: { en: "Quarantine pest", ar: "Quarantine pest", ru: "Карантинный объект" }, since: AT, by: "p-belova" };
+    const m: Measure = { id: "M-1", org: "rsn", ref: "RSN-M-26-001", hs: "0910", product: { en: "Turmeric", ru: "Куркума" }, action: "ban", hazard: { en: "Quarantine pest", ru: "Карантинный объект" }, since: AT, by: "p-belova" };
     st.measures = [m];
     expect(suggestPath(st, s, rsn())).toMatchObject({ set: true, why: { en: expect.stringMatching(/^RSN-M-26-001: /) }, required: { en: expect.stringMatching(/taken out by their owner/) } });
     st.measures = [{ ...m, action: "test" }];

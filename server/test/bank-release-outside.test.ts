@@ -137,7 +137,7 @@ describe("the release by a bank not on Sila", () => {
 
   it("isn't offered while a document of the seller's is still owed", () => {
     const coo = file().checklist.find((i) => i.type === "COO")!;
-    COMMANDS.returnItem(st, imp, FILE, coo.key, { en: "The consignee isn't the one on the credit", ar: "المرسل إليه ليس المذكور في الاعتماد" });
+    COMMANDS.returnItem(st, imp, FILE, coo.key, { en: "The consignee isn't the one on the credit" });
     const v = viewFor(st, "kap"), p = planFor(v.shipments.find((s) => s.id === FILE)!, meFor("kap", v), Date.parse(AT), EN as never);
     expect(p.primary?.kind).not.toBe("bankRelease");
   });

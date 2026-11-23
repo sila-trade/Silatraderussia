@@ -13,7 +13,7 @@ import { partnersName } from "./roles";
 // can be done with it, and the companies its files share with it. The page lays them out with the signing and the
 // invitations, and decides nothing.
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 export function partnersPage(me: Me) {
   const st = me.st, importer = me.org.profile === "importer";
@@ -24,8 +24,8 @@ export function partnersPage(me: Me) {
   const others = [...new Set(files.flatMap((s) => partiesOf(s).filter((x) => x !== me.org.id && x !== s.broker)))].map((id) => st.orgs[id]).filter((o) => o && !o.removed);
   return {
     title: partnersName(me.org),
-    sub: importer ? b("Appointing a broker sends your company papers to it. You sign its appointment once, and it covers every shipment you give that broker.", "يرسل تفويضُ المخلّص أوراق شركتكم إليه، وتوقّعون تفويضه مرة واحدة، فيغطّي كل شحنة تسلّمونها إليه.", "При назначении таможенного представителя ему направляются документы вашей компании. Вы подписываете назначение один раз, и оно охватывает каждую поставку, которую вы ему поручаете.")
-      : b("The Russian companies you send documents to.", "الشركات الروسية التي ترسلون إليها المستندات.", "Российские компании, которым вы направляете документы."),
+    sub: importer ? b("Appointing a broker sends your company papers to it. You sign its appointment once, and it covers every shipment you give that broker.", "При назначении таможенного представителя ему направляются документы вашей компании. Вы подписываете назначение один раз, и оно охватывает каждую поставку, которую вы ему поручаете.")
+      : b("The Russian companies you send documents to.", "Российские компании, которым вы направляете документы."),
     brokers: importer ? mandates.map((m) => {
       const o = st.orgs[m.broker];
       return {
@@ -36,14 +36,14 @@ export function partnersPage(me: Me) {
         licence: o.member ? renderBi(msg("partnersPage.partnersPage.1", { brokerLicence: { code: `${o.ids.brokerLicence ?? ""}` }, from: { text: sinceWords(m.from) } })) : undefined,
         open: m.state === "active" ? openFilesWords(files.filter((s) => s.broker === m.broker && stage(s) !== "declared" && stage(s) !== "cancelled").length) : undefined,
         badge: o.member ? { tone: (m.state === "active" ? "ok" : m.state === "ended" ? "neutral" : "warn") as "ok" | "neutral" | "warn",
-          label: m.state === "active" ? b("Active", "فعّال", "Действует") : m.state === "requested" ? b("Waiting for its answer", "بانتظار ردّه", "Ожидается ответ") : m.state === "pending" ? b("Pending", "قيد الانتظار", "Ожидается") : m.declined ? b("Declined", "اعتذر", "Отказался") : b("Ended", "منتهٍ", "Прекращено") } : undefined,
+          label: m.state === "active" ? b("Active", "Действует") : m.state === "requested" ? b("Waiting for its answer", "Ожидается ответ") : m.state === "pending" ? b("Pending", "Ожидается") : m.declined ? b("Declined", "Отказался") : b("Ended", "Прекращено") } : undefined,
         invited: !o.member && m.state === "pending" ? invitedOnWords(m.from) : !o.member && m.state === "requested" ? appointmentSignedOnWords(m.from) : undefined,
       };
     }) : undefined,
     partners: others.map((o) => ({
       data: { org: o.id, member: !!o.member },
       kind: o.kind === "broker" ? PARTY.broker.name : o.profile ? PROFILE[o.profile] : o.kind === "carrier" ? (files.some((s) => s.agent === o.id) ? PARTY.agent.name : PARTY.line.name) : o.kind === "bank" ? PARTY.bank.name : undefined,
-      country: COUNTRY[o.country] ?? b(o.country, o.country),
+      country: COUNTRY[o.country] ?? b(o.country),
       files: filesWords(files.filter((s) => partiesOf(s).includes(o.id)).length),
     })),
   };

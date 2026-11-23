@@ -1,7 +1,7 @@
 import { ruN, type Lang } from "./i18n";
 import { HOME } from "./sila/home";
 
-// Arabic UI with Western digits, as is common in Russian business software.
+// each language's own locale (home.ts): Russian formats numbers and dates as Russian business software does
 const loc = (lang: Lang) => HOME.locale[lang];
 
 /**
@@ -33,21 +33,17 @@ let viewZone: string | null = null;
 const knownZone = (z: string) => { try { dateFormat("en-US", { timeZone: z }); return true; } catch { return false; } };
 export function setViewZone(z?: string | null) { viewZone = z && knownZone(z) ? z : null; }
 export const viewTimeZone = () => viewZone ?? HOME.timeZone;
-/** The viewer's zone named where it isn't Russia's: in English its city ("New York"), as the zone's name gives it; in
- * Arabic as the browser names it ("توقيت نيويورك", or "توقيت الخليج" where its short name is Latin). */
-export function zoneName(lang: Lang = "en", z = viewTimeZone()) {
+/** The viewer's zone named where it isn't Russia's: its city ("New York"), as the zone's name gives it. */
+export function zoneName(_lang: Lang = "en", z = viewTimeZone()) {
   if (z === HOME.timeZone) return "";
-  if (lang !== "ar") return (z.split("/").pop() ?? z).replace(/_/g, " ");
-  const part = (o: Intl.DateTimeFormatOptions["timeZoneName"]) => dateFormat("ar", { timeZone: z, timeZoneName: o }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value ?? "";
-  const short = part("shortGeneric");
-  return /[\u0600-\u06FF]/.test(short) ? short : part("longGeneric") || z;
+  return (z.split("/").pop() ?? z).replace(/_/g, " ");
 }
 const named = (x: string, lang: Lang) => { const n = zoneName(lang); return n ? `${x} (${n})` : x; };
 
 /** A date as people read it; a date not known yet (a shipment's, before it is booked) says so. With its time, the time
  * (and the day it falls on) is the viewer's, its zone named where it isn't Russia's. */
 export function fmtDate(iso: string | undefined, lang: Lang, withTime = false) {
-  if (!iso) return lang === "ar" ? "لم يُعرف بعد" : lang === "ru" ? "еще не известно" : "not known yet";
+  if (!iso) return lang === "ru" ? "еще не известно" : "not known yet";
   const d = new Date(iso);
   const out = dateFormat(loc(lang), {
     day: "numeric",
@@ -161,21 +157,18 @@ export function short(hash: string) {
 
 /** "in 3 days", "2 days ago", "today": calendar days in Russia, at `now` (a date due this morning is "today" all day) */
 export function relDays(iso: string | undefined, lang: Lang, now: number) {
-  if (!iso) return lang === "ar" ? "لم يُعرف بعد" : lang === "ru" ? "еще не известно" : "not known yet";
+  if (!iso) return lang === "ru" ? "еще не известно" : "not known yet";
   const d = homeDays(iso, now);
   if (lang === "ru") {
     const n = Math.abs(d), unit = `${n} ${ruN(n, ["день", "дня", "дней"])}`;
     return d === 0 ? "сегодня" : d === 1 ? "завтра" : d === -1 ? "вчера" : d > 0 ? `через ${unit}` : `${unit} назад`;
   }
-  if (lang === "ar") {
-    const n = Math.abs(d), unit = n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يوماً`;
-    return d === 0 ? "اليوم" : d === 1 ? "غداً" : d === -1 ? "أمس" : d > 0 ? `خلال ${unit}` : `قبل ${unit}`;
-  }
+  
   return d === 0 ? "today" : d === 1 ? "tomorrow" : d === -1 ? "yesterday" : d > 0 ? `in ${d} days` : `${-d} days ago`;
 }
 
 /** lines run on as sentences, each ended once: a line that ends a sentence of its own (a reason someone typed, "…week.")
  * takes no second stop */
 export function sentences(lines: string[]): string {
-  return lines.map((x) => x.trim()).filter(Boolean).map((x) => (/[.!?؟。]$/.test(x) ? x : `${x}.`)).join(" ");
+  return lines.map((x) => x.trim()).filter(Boolean).map((x) => (/[.!?。]$/.test(x) ? x : `${x}.`)).join(" ");
 }

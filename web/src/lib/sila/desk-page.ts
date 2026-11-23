@@ -22,7 +22,7 @@ import { isCancelled } from "./stage";
 import { actsOf, holdingBank, replacementOf } from "./money";
 
 import { ruOf } from "../i18n";
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 // A company's desk (app/trade/page.tsx) as data (page.ts): its cards in order, each with its rows as the reader reads
 // them. The desk draws it and decides nothing; the walks read it at every step of every generated file, with the page
@@ -46,9 +46,9 @@ function papersBlock(me: Me): PageBlock {
 
 /** What a bank is on a file: by how the goods are paid for and to whom they are consigned. */
 export function bankRoleWords(s: Shipment, org: string): Bi | undefined {
-  if (holdingBank(s) === org) return b("The goods are consigned to you", "البضاعة مرسلة إليكم", "Товары отгружены на ваше имя");
-  if (s.sellerBank === org) return s.payment === "lc" ? b("Nominated bank", "البنك المسمّى", "Исполняющий банк") : b("Remitting bank", "البنك المرسِل", "Банк-ремитент");
-  if (s.bank === org) return s.payment === "lc" ? b("Issuing bank", "البنك المُصدِر", "Банк-эмитент") : s.payment === "cad" ? b("Collecting bank", "البنك المحصِّل", "Инкассирующий банк") : b("Buyer's bank", "بنك المشتري", "Банк покупателя");
+  if (holdingBank(s) === org) return b("The goods are consigned to you", "Товары отгружены на ваше имя");
+  if (s.sellerBank === org) return s.payment === "lc" ? b("Nominated bank", "Исполняющий банк") : b("Remitting bank", "Банк-ремитент");
+  if (s.bank === org) return s.payment === "lc" ? b("Issuing bank", "Банк-эмитент") : s.payment === "cad" ? b("Collecting bank", "Инкассирующий банк") : b("Buyer's bank", "Банк покупателя");
   return undefined;
 }
 
@@ -65,7 +65,7 @@ function bankBlocks(me: Me, now: number): PageBlock[] {
   const clients = [...new Set(files.map((f) => clientOf(f.s, org)))]
     .map((c) => ({ c, files: files.filter((f) => clientOf(f.s, org) === c) }))
     .sort((a, z) => z.files.filter((f) => f.step).length - a.files.filter((f) => f.step).length || (st.orgs[a.c]?.short.en ?? "").localeCompare(st.orgs[z.c]?.short.en ?? ""));
-  if (!files.length) return [{ id: "no files", shown: true, title: b("Your files", "ملفاتكم", "Ваши досье"), line: b("No file names you yet", "لم يُسمّكم أي ملف بعد", "Пока ни одно досье вас не называет") }];
+  if (!files.length) return [{ id: "no files", shown: true, title: b("Your files", "Ваши досье"), line: b("No file names you yet", "Пока ни одно досье вас не называет") }];
   return clients.map(({ c, files }) => {
     const n = files.filter((f) => f.step).length;
     return { id: "a client's files", key: c, shown: true, title: st.orgs[c]?.short, line: n ? toActOn(n) : undefined,
@@ -74,10 +74,10 @@ function bankBlocks(me: Me, now: number): PageBlock[] {
         const sets = (st.bankSets ?? []).filter((x) => x.shipment === s.id && (x.to === org || x.via === org) && !replacementOf(x));
         return { kind: step ? "to act on" : "file", key: s.id, heading: s.goods, line: bankRoleWords(s, org)!, meta: { ref: s.id },
           more: [step,
-            k ? b(`Credit ${k.ref ?? ""}${k.amount !== undefined ? ` · ${fmtMoney(k.amount, k.currency, "en")}` : ""}${line.expires?.en ?? ""}`, `الاعتماد ${k.ref ?? ""}${k.amount !== undefined ? ` · ${fmtMoney(k.amount, k.currency, "en")}` : ""}${line.expires?.ar ?? ""}`, `Аккредитив ${k.ref ?? ""}${k.amount !== undefined ? ` · ${fmtMoney(k.amount, k.currency, "ru")}` : ""}${line.expires ? ruOf(line.expires) : ""}`) : undefined,
-            ...sets.map((x) => { const how = s.payment === "lc" ? (x.to === org ? b("Presented to you", "مقدّمة إليكم", "Представлено вам") : b("Presented through you", "مقدّمة عبركم", "Представлено через вас")) : x.to === org ? b("Sent to you for collection", "مرسلة إليكم للتحصيل", "Отправлено вам на инкассо") : b("Sent for collection through you", "مرسلة للتحصيل عبركم", "Отправлено на инкассо через вас");
+            k ? b(`Credit ${k.ref ?? ""}${k.amount !== undefined ? ` · ${fmtMoney(k.amount, k.currency, "en")}` : ""}${line.expires?.en ?? ""}`, `Аккредитив ${k.ref ?? ""}${k.amount !== undefined ? ` · ${fmtMoney(k.amount, k.currency, "ru")}` : ""}${line.expires ? ruOf(line.expires) : ""}`) : undefined,
+            ...sets.map((x) => { const how = s.payment === "lc" ? (x.to === org ? b("Presented to you", "Представлено вам") : b("Presented through you", "Представлено через вас")) : x.to === org ? b("Sent to you for collection", "Отправлено вам на инкассо") : b("Sent for collection through you", "Отправлено на инкассо через вас");
               const standing = actsOf(x)?.length ? setStandingWords(st, s, x, org) : undefined;
-              return fragment(msg("deskPage.bankBlocks.1", { how: { text: how }, id: { code: `${x.id}` }, standing: { text: standing ?? { en: "", ar: "", ru: "" } }, standing2: { key: standing ? "yes" : "no" } })); }),
+              return fragment(msg("deskPage.bankBlocks.1", { how: { text: how }, id: { code: `${x.id}` }, standing: { text: standing ?? { en: "", ru: "" } }, standing2: { key: standing ? "yes" : "no" } })); }),
             line.released].filter((t): t is Bi => !!t) };
       }) };
   });
@@ -108,8 +108,8 @@ export function deskPage(me: Me, now: number): PageBlock[] {
     ...shipmentsAskedOf(st, org.id).map((x): Row => ({ kind: "answer", key: x.id, heading: clearAskWords(st, x), line: askedDeskLine(x) }))];
   const appoint: Row[] = carrier || broker ? [] : toAppointAlone(me).map((m) => {
     const pending = st.mandates.find((x) => x.importer === org.id && x.broker === m.broker && x.state === "pending"), name = st.orgs[m.broker].short;
-    return { kind: "appoint", key: m.broker, heading: b(signAppointmentWords(name.en).en, signAppointmentWords(name.ar).ar, ruOf(signAppointmentWords(ruOf(name)))),
-      line: pending?.invitedBy === m.broker ? b("It invited you to Sila.", "دعاكم إلى صلة.", "Он пригласил вас в Sila.") : b("It registered on Sila.", "سجّل في صلة.", "Он зарегистрировался в Sila.") };
+    return { kind: "appoint", key: m.broker, heading: b(signAppointmentWords(name.en).en, ruOf(signAppointmentWords(ruOf(name)))),
+      line: pending?.invitedBy === m.broker ? b("It invited you to Sila.", "Он пригласил вас в Sila.") : b("It registered on Sila.", "Он зарегистрировался в Sila.") };
   });
   // company papers about to expire also need the importer
   const papers: Row[] = carrier || broker ? [] : st.papers.filter((p) => p.org === org.id && p.validUntil && new Date(p.validUntil).getTime() - now < PERIODS.paperExpiryWarnDays * DAY)
@@ -117,7 +117,7 @@ export function deskPage(me: Me, now: number): PageBlock[] {
   const mine: Row[] = files.filter((s) => plans.get(s.id)!.mine).sort((a, z) => cmpDate(a.eta, z.eta)).map((s) => {
     const p = plans.get(s.id)!.p;
     // a line that names its shipment says what it carries and from whom instead
-    return { kind: "file", key: s.id, heading: p.title, line: p.title.en.includes(s.id) ? b(`${s.goods.en} from ${st.orgs[s.exporter]?.short.en ?? ""}`, `${s.goods.ar} من ${st.orgs[s.exporter]?.short.ar ?? ""}`, `${ruOf(s.goods)} от ${st.orgs[s.exporter] ? ruOf(st.orgs[s.exporter].short) : ""}`) : s.goods, meta: p.title.en.includes(s.id) ? undefined : { ref: s.id } };
+    return { kind: "file", key: s.id, heading: p.title, line: p.title.en.includes(s.id) ? b(`${s.goods.en} from ${st.orgs[s.exporter]?.short.en ?? ""}`, `${ruOf(s.goods)} от ${st.orgs[s.exporter] ? ruOf(st.orgs[s.exporter].short) : ""}`) : s.goods, meta: p.title.en.includes(s.id) ? undefined : { ref: s.id } };
   });
   const due: Row[] = dueAcross(st, files, org.id, me.actor, now, carrier).map((g) => ({ kind: g.late ? "overdue" : "due", key: `${g.s.id} ${g.data.owner}`, heading: g.who, line: g.names, meta: { ref: g.s.id, status: g.when } }));
   const owed = new Set(due.map((r) => r.meta?.ref).filter(Boolean));
@@ -131,13 +131,13 @@ export function deskPage(me: Me, now: number): PageBlock[] {
   });
   return [
     ...(carrier ? [papersBlock(me)] : []),
-    { id: "needs you", shown: true, title: b("Needs you", "بانتظاركم", "Требует вас"), rows: [...asks, ...appoint, ...mine, ...papers],
-      line: asks.length + appoint.length + mine.length + papers.length ? undefined : b("Nothing needs you right now. It shows here the moment something does.", "لا شيء بانتظاركم الآن، وسيظهر هنا فور حدوثه.", "Сейчас ничего не требует вашего участия. Как только потребуется, это появится здесь.") },
+    { id: "needs you", shown: true, title: b("Needs you", "Требует вас"), rows: [...asks, ...appoint, ...mine, ...papers],
+      line: asks.length + appoint.length + mine.length + papers.length ? undefined : b("Nothing needs you right now. It shows here the moment something does.", "Сейчас ничего не требует вашего участия. Как только потребуется, это появится здесь.") },
     titles,
     // a broker's clients, one card each, the ones that need it first (broker/page.tsx ClientCards)
     { id: "clients", shown: broker },
-    { id: "arriving", shown: true, title: broker ? b("Arriving, all clients", "الوصول، لكل العملاء", "Прибытия, все клиенты") : carrier ? b("Your files, by arrival", "ملفاتكم حسب الوصول", "Ваши досье по прибытию") : importer ? b("Arriving", "الوصول", "Прибытие") : b("Your shipments, by arrival", "شحناتكم حسب الوصول", "Ваши поставки по прибытию"),
-      rows: arriving, line: arriving.length ? undefined : b("Nothing on the way.", "لا شحنات في الطريق.", "В пути ничего нет.") },
-    { id: "documents due", shown: true, title: b("Documents due", "المستندات المستحقة", "Ожидаемые документы"), rows: due, line: due.length ? undefined : b("No documents due.", "لا مستندات مستحقة.", "Ожидаемых документов нет.") },
+    { id: "arriving", shown: true, title: broker ? b("Arriving, all clients", "Прибытия, все клиенты") : carrier ? b("Your files, by arrival", "Ваши досье по прибытию") : importer ? b("Arriving", "Прибытие") : b("Your shipments, by arrival", "Ваши поставки по прибытию"),
+      rows: arriving, line: arriving.length ? undefined : b("Nothing on the way.", "В пути ничего нет.") },
+    { id: "documents due", shown: true, title: b("Documents due", "Ожидаемые документы"), rows: due, line: due.length ? undefined : b("No documents due.", "Ожидаемых документов нет.") },
   ];
 }

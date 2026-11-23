@@ -49,7 +49,7 @@ export const bareLine = (type: DocType) => type === "PROFORMA";
  */
 export const asksLineCode = (type: DocType, codes: string[], lines: { hs: string }[], i: number) =>
   !bareLine(type) && (!codes[i] || lines.length > codes.length || (!!lines[i]?.hs && lines[i].hs.slice(0, 6) !== codes[i].slice(0, 6)));
-export const blank = (origin: string): Line => ({ desc: { en: "", ar: "", ru: "" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin });
+export const blank = (origin: string): Line => ({ desc: { en: "", ru: "" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin });
 export const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
@@ -128,14 +128,14 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
 
 /** What has to be there before the sender can sign: the number, and for goods documents, goods lines that hold up. */
 /** The fields as the form names them, for one longer than Sila takes (ENTERED_MAX, LINE_MAX). */
-export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MAX, [string, string, string]> = {
-  number: ["The number", "الرقم", "Номер"], incoterm: ["The Incoterm", "شرط التسليم", "Условия Инкотермс"], vessel: ["The vessel", "السفينة", "Судно"], voyage: ["The voyage", "الرحلة البحرية", "Рейс судна"],
-  flight: ["The flight", "الرحلة الجوية", "Авиарейс"], plate: ["The plate", "رقم اللوحة", "Госномер"], container: ["The containers", "الحاويات", "Контейнеры"], issuingBody: ["The issuing body", "الجهة المصدرة", "Выдавший орган"],
-  entitlement: ["The entitlement number", "رقم الاستحقاق", "Номер права"], producerName: ["The producer", "المنتج", "Производитель"], verifyRef: ["The verification code", "رمز التحقق", "Код проверки"], body: ["The body", "الجهة", "Орган"],
-  pol: ["The place of loading", "مكان الشحن", "Место погрузки"], pod: ["The place of discharge", "مكان التفريغ", "Место выгрузки"], creditRef: ["The credit's reference", "مرجع الاعتماد", "Номер аккредитива"],
-  buyerName: ["The buyer", "المشتري", "Покупатель"], availableWith: ["Available with", "متاح لدى", "Исполняющий банк"], rules: ["The rules", "القواعد", "Правила"], amendment: ["The amendment", "التعديل", "Изменение"],
-  marks: ["The shipping marks", "علامات الشحن", "Маркировка"], payBank: ["The bank", "البنك", "Банк"], payAccount: ["The account", "الحساب", "Счет"],
-  desc: ["The description", "الوصف", "Описание"], unit: ["The unit", "الوحدة", "Единица"], batch: ["The batch", "التشغيلة", "Партия"], model: ["The model", "الطراز", "Модель"],
+export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MAX, [string, string]> = {
+  number: ["The number", "Номер"], incoterm: ["The Incoterm", "Условия Инкотермс"], vessel: ["The vessel", "Судно"], voyage: ["The voyage", "Рейс судна"],
+  flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], container: ["The containers", "Контейнеры"], issuingBody: ["The issuing body", "Выдавший орган"],
+  entitlement: ["The entitlement number", "Номер права"], producerName: ["The producer", "Производитель"], verifyRef: ["The verification code", "Код проверки"], body: ["The body", "Орган"],
+  pol: ["The place of loading", "Место погрузки"], pod: ["The place of discharge", "Место выгрузки"], creditRef: ["The credit's reference", "Номер аккредитива"],
+  buyerName: ["The buyer", "Покупатель"], availableWith: ["Available with", "Исполняющий банк"], rules: ["The rules", "Правила"], amendment: ["The amendment", "Изменение"],
+  marks: ["The shipping marks", "Маркировка"], payBank: ["The bank", "Банк"], payAccount: ["The account", "Счет"],
+  desc: ["The description", "Описание"], unit: ["The unit", "Единица"], batch: ["The batch", "Партия"], model: ["The model", "Модель"],
 };
 /** The first field longer than Sila takes, with its line where it is a line's. */
 export function tooLong(e: Entered): { key: keyof typeof FIELD_NAMES; max: number; line?: number } | undefined {
@@ -149,58 +149,57 @@ export function tooLong(e: Entered): { key: keyof typeof FIELD_NAMES; max: numbe
   }
 }
 
-export function entryProblem(type: DocType, e: Entered, tx: (en: string, ar: string, ru?: string) => string, codes: string[] = [], seller = false, payment?: Payment): string | null {
+export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: string) => string, codes: string[] = [], seller = false, payment?: Payment): string | null {
   // as the server holds them: a field that ran on (a reading of a whole routing as its flight) is shortened before signing
   const long = tooLong(e);
   if (long) {
-    const [en, ar, ru] = FIELD_NAMES[long.key];
+    const [en, ru] = FIELD_NAMES[long.key];
     return tx(`${long.line !== undefined ? `Line ${long.line + 1}: ` : ""}${long.line !== undefined ? lowerFirst(en) : en} is longer than Sila takes (${countOf("character", long.max).en}): shorten it.`,
-      `${long.line !== undefined ? `البند ${long.line + 1}: ` : ""}النص في حقل «${ar}» أطول مما تقبله صلة (${countOf("character", long.max).ar}): اختصروه.`,
       `${long.line !== undefined ? `Строка ${long.line + 1}: ` : ""}поле «${ru}» длиннее, чем принимает Sila (${ruOf(countOf("character", long.max))}): сократите его.`);
   }
   const over = overLimit(e, tx);
   if (over) return over;
   // what signing needs and is empty, field by field, as the document's table has it (doc-fields.ts): its number first
   const needs = stillNeeded({ type, value: e, payment, seller });
-  const said = (x?: { say: Bi }) => (x ? tx(x.say.en, x.say.ar, x.say.ru) : null);
+  const said = (x?: { say: Bi }) => (x ? tx(x.say.en, x.say.ru) : null);
   if (needs[0]?.key === "number") return said(needs[0]);
   // as the server holds it: a document isn't dated after today (a day's grace for an issuer ahead of Moscow)
-  if (e.date && e.date.slice(0, 10) > homeDay(new Date(clock() + 864e5).toISOString())) return tx("The document is dated after today: correct the date to sign it.", "تاريخ المستند بعد اليوم: صحّحوا التاريخ لتوقيعه.", "Документ датирован будущим числом: исправьте дату, чтобы подписать его.");
+  if (e.date && e.date.slice(0, 10) > homeDay(new Date(clock() + 864e5).toISOString())) return tx("The document is dated after today: correct the date to sign it.", "Документ датирован будущим числом: исправьте дату, чтобы подписать его.");
   const k = kindOf(type);
   if (k) {
     const lines = e.lines ?? [];
-    if (!lines.length) return tx("Add the goods lines the document lists.", "أضيفوا بنود البضاعة الواردة في المستند.", "Добавьте товарные строки, указанные в документе.");
+    if (!lines.length) return tx("Add the goods lines the document lists.", "Добавьте товарные строки, указанные в документе.");
     // a line of the file's goods has the file's code (picked from the ТН ВЭД): one is checked only where the
     // document gives it, and asked only for a line the file doesn't have
     const bad = lines.findIndex((l, i) => !l.desc.en.trim() || (!bareLine(type) && badCode(k, l.hs, codes[i])));
-    if (bad >= 0) return bareLine(type) ? tx(`Line ${bad + 1}: a description.`, `البند ${bad + 1}: وصف.`, `Строка ${bad + 1}: описание.`) : codes[bad] || k === "packing"
-      ? tx(`Line ${bad + 1}: a description, and the HS code (6 to 10 digits) where the document gives one.`, `البند ${bad + 1}: وصف، ورمز النظام المنسق (من 6 إلى 12 رقماً) إن ذكره المستند.`, `Строка ${bad + 1}: описание и код ТН ВЭД (от 6 до 12 цифр), если он указан в документе.`)
-      : tx(`Line ${bad + 1}: a description and an HS code of 6 to 10 digits.`, `البند ${bad + 1}: وصف ورمز نظام منسق من 6 إلى 12 رقماً.`, `Строка ${bad + 1}: описание и код ТН ВЭД от 6 до 12 цифр.`);
+    if (bad >= 0) return bareLine(type) ? tx(`Line ${bad + 1}: a description.`, `Строка ${bad + 1}: описание.`) : codes[bad] || k === "packing"
+      ? tx(`Line ${bad + 1}: a description, and the HS code (6 to 10 digits) where the document gives one.`, `Строка ${bad + 1}: описание и код ТН ВЭД (от 6 до 12 цифр), если он указан в документе.`)
+      : tx(`Line ${bad + 1}: a description and an HS code of 6 to 10 digits.`, `Строка ${bad + 1}: описание и код ТН ВЭД от 6 до 12 цифр.`);
     // a certificate of origin states where each line's goods come from; the commercial invoice does unless a certificate
     // of origin states it (ТК ЕАЭС ст. 108: one is then asked of its sender, engine.ts reorigin); a proforma
     // isn't asked it
     const noOrigin = k === "packing" || type === "INV" || bareLine(type) ? -1 : lines.findIndex((l) => !l.origin);
-    if (noOrigin >= 0) return tx(`Line ${noOrigin + 1}: pick the country of origin.`, `البند ${noOrigin + 1}: اختاروا بلد المنشأ.`, `Строка ${noOrigin + 1}: выберите страну происхождения.`);
-    if (k === "invoice" && lines.some((l) => !(l.qty > 0) || !(l.value > 0))) return tx("Each line needs its quantity and value.", "يحتاج كل بند إلى الكمية والقيمة.", "В каждой строке нужны количество и стоимость.");
+    if (noOrigin >= 0) return tx(`Line ${noOrigin + 1}: pick the country of origin.`, `Строка ${noOrigin + 1}: выберите страну происхождения.`);
+    if (k === "invoice" && lines.some((l) => !(l.qty > 0) || !(l.value > 0))) return tx("Each line needs its quantity and value.", "В каждой строке нужны количество и стоимость.");
     // (a weight certificate weighs goods in bulk, which come in no packages: its weight, net as a draft survey gives it or gross)
-    if (weighsOnly(type) && lines.some((l) => !(l.grossKg > 0) && !(l.netKg > 0))) return tx("Each line needs its weight.", "يحتاج كل بند إلى وزنه.", "В каждой строке нужен вес.");
-    if (k === "packing" && !weighsOnly(type) && lines.some((l) => !(l.packages > 0) || !(l.grossKg > 0))) return tx("Each line needs its packages and gross weight.", "يحتاج كل بند إلى عدد الطرود والوزن القائم.", "В каждой строке нужны места и вес брутто.");
+    if (weighsOnly(type) && lines.some((l) => !(l.grossKg > 0) && !(l.netKg > 0))) return tx("Each line needs its weight.", "В каждой строке нужен вес.");
+    if (k === "packing" && !weighsOnly(type) && lines.some((l) => !(l.packages > 0) || !(l.grossKg > 0))) return tx("Each line needs its packages and gross weight.", "В каждой строке нужны места и вес брутто.");
     // the gross weight is the goods and their packing: never less than the net (manual run E1 again: a packing list read
     // as printed, 13,976 kg gross against 14,400 net on one line, was signed into the file)
     const light = lines.findIndex((l) => l.grossKg > 0 && l.netKg > 0 && l.grossKg < l.netKg);
-    if (light >= 0) { const m = renderBi(msg("entry.grossBelowNet", { n: { code: `${light + 1}` } })); return tx(m.en, m.ar, ruOf(m)); }
+    if (light >= 0) { const m = renderBi(msg("entry.grossBelowNet", { n: { code: `${light + 1}` } })); return tx(m.en, ruOf(m)); }
   }
-  if (e.incoterm?.trim() && !incotermOf(e.incoterm).rule) return tx("Pick the Incoterm the document names.", "اختاروا شرط التسليم الوارد في المستند.", "Выберите правило Инкотермс, указанное в документе.");
+  if (e.incoterm?.trim() && !incotermOf(e.incoterm).rule) return tx("Pick the Incoterm the document names.", "Выберите правило Инкотермс, указанное в документе.");
   if (needs.length) return said(needs[0]);
-  if (TRANSPORT.includes(type) && e.pol?.trim() && !e.polCode) return tx("Pick the place it was loaded at from the list.", "اختاروا مكان الشحن من القائمة.", "Выберите место погрузки из списка.");
-  if ((type === "INSCERT" || type === "INSPOL") && ((e.pol?.trim() && !e.polCode) || (e.pod?.trim() && !e.podCode && !homePost(e.pod)))) return tx("Pick the places of the voyage from the list.", "اختاروا أماكن الرحلة من القائمة.", "Выберите пункты рейса из списка.");
+  if (TRANSPORT.includes(type) && e.pol?.trim() && !e.polCode) return tx("Pick the place it was loaded at from the list.", "Выберите место погрузки из списка.");
+  if ((type === "INSCERT" || type === "INSPOL") && ((e.pol?.trim() && !e.polCode) || (e.pod?.trim() && !e.podCode && !homePost(e.pod)))) return tx("Pick the places of the voyage from the list.", "Выберите пункты рейса из списка.");
   // an IBAN carries its own check digits: one that fails them has a mistyped character
-  if (e.payAccount?.trim() && /^[A-Z]{2}\d{2}/i.test(e.payAccount.trim()) && !validIban(e.payAccount)) return tx("The IBAN's check digits don't match: check each character.", "رقما التحقق في الآيبان لا يطابقان: راجعوا كل حرف ورقم.", "Контрольные цифры IBAN не совпадают: проверьте каждый знак.");
-  if (e.payBic?.trim() && !/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(e.payBic.trim().toUpperCase())) return tx("A SWIFT code is 8 or 11 letters and digits: bank, country, place, and an optional branch.", "رمز السويفت من 8 أو 11 حرفاً ورقماً: البنك والبلد والمكان وفرع اختياري.", "Код SWIFT состоит из 8 или 11 букв и цифр: банк, страна, город и необязательный филиал.");
-  if ((type === "INSCERT" || type === "INSPOL") && (e.total !== undefined || e.premium !== undefined) && !e.currency) return tx("Enter the currency of the amounts.", "أدخلوا عملة المبالغ.", "Укажите валюту сумм.");
-  if ((type === "INSCERT" || type === "INSPOL") && e.premium !== undefined && !(Number(e.premium) >= 0)) return tx("Enter the premium's amount.", "أدخلوا مبلغ قسط التأمين.", "Укажите сумму страховой премии.");
-  if (type === "LC" && e.latestShipment && e.latestShipment > e.validUntil!) return tx("The latest shipment date is after the expiry.", "آخر موعد للشحن بعد تاريخ الانتهاء.", "Последняя дата отгрузки позже даты истечения.");
-  if (type === "LC" && e.cover !== undefined && !(Number(e.cover) >= 100 && Number(e.cover) <= 200)) return tx("The insurance cover is a percentage from 100 to 200.", "تغطية التأمين نسبة من 100 إلى 200.", "Страховое покрытие — процент от 100 до 200.");
+  if (e.payAccount?.trim() && /^[A-Z]{2}\d{2}/i.test(e.payAccount.trim()) && !validIban(e.payAccount)) return tx("The IBAN's check digits don't match: check each character.", "Контрольные цифры IBAN не совпадают: проверьте каждый знак.");
+  if (e.payBic?.trim() && !/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(e.payBic.trim().toUpperCase())) return tx("A SWIFT code is 8 or 11 letters and digits: bank, country, place, and an optional branch.", "Код SWIFT состоит из 8 или 11 букв и цифр: банк, страна, город и необязательный филиал.");
+  if ((type === "INSCERT" || type === "INSPOL") && (e.total !== undefined || e.premium !== undefined) && !e.currency) return tx("Enter the currency of the amounts.", "Укажите валюту сумм.");
+  if ((type === "INSCERT" || type === "INSPOL") && e.premium !== undefined && !(Number(e.premium) >= 0)) return tx("Enter the premium's amount.", "Укажите сумму страховой премии.");
+  if (type === "LC" && e.latestShipment && e.latestShipment > e.validUntil!) return tx("The latest shipment date is after the expiry.", "Последняя дата отгрузки позже даты истечения.");
+  if (type === "LC" && e.cover !== undefined && !(Number(e.cover) >= 100 && Number(e.cover) <= 200)) return tx("The insurance cover is a percentage from 100 to 200.", "Страховое покрытие — процент от 100 до 200.");
   return null;
 }
 /** A goods line's code is wrong when given and not 6 to 10 digits, or missing where neither the file nor a packing list has one. */
@@ -239,7 +238,7 @@ export function entryOut(e: Entered, type?: DocType, payment?: Payment): Entered
     if (k === "date" || k === "validUntil" || k === "produced" || k === "inspectedAt" || k === "latestShipment" || k === "creditBy" || k === "freeUntil") (out as Record<string, unknown>)[k] = iso(String(v));
     else if (k === "calls") { if ((v as string[]).length) out.calls = v as Entered["calls"]; }
     else if (k === "lines") out.lines = (v as Line[]).map((l) => ({
-      ...l, desc: { en: l.desc.en.trim(), ar: l.desc.ar.trim() || l.desc.en.trim(), ru: ruOf(l.desc).trim() }, hs: l.hs.replace(/\D/g, ""),
+      ...l, desc: { en: l.desc.en.trim(), ru: ruOf(l.desc).trim() }, hs: l.hs.replace(/\D/g, ""),
       ...(l.produced ? { produced: iso(l.produced) } : {}), ...(l.expires ? { expires: iso(l.expires) } : {}),
       ...(l.batch ? {} : { batch: undefined }), ...(l.model ? {} : { model: undefined }), ...(l.kind ? {} : { kind: undefined }), ...(l.year ? {} : { year: undefined }),
     }));

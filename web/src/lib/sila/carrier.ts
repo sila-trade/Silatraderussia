@@ -31,9 +31,9 @@ export function carrierNamed(st: Pick<State, "orgs">, named?: string): Org | und
 }
 
 /** The carrier as the agent list offers it: its name, and that it is the carrier the transport document names. */
-export const carrierOptionWords = (o: Org): Bi => ({ en: `${o.short.en} (the carrier)`, ar: `${o.short.ar} (الناقل)`, ru: `${ruOf(o.short)} (перевозчик)` });
+export const carrierOptionWords = (o: Org): Bi => ({ en: `${o.short.en} (the carrier)`, ru: `${ruOf(o.short)} (перевозчик)` });
 /** The forwarder on the file as the agent list offers it under its own house bill. */
-export const forwarderOptionWords = (o: Org): Bi => ({ en: `${o.short.en} (issued the house bill)`, ar: `${o.short.ar} (أصدر سند الشحن الفرعي)`, ru: `${ruOf(o.short)} (выпустил домашний коносамент)` });
+export const forwarderOptionWords = (o: Org): Bi => ({ en: `${o.short.en} (issued the house bill)`, ru: `${ruOf(o.short)} (выпустил домашний коносамент)` });
 
 /**
  * The agents at arrival the delivery order can be asked of, the likeliest first: under a forwarder's house bill the

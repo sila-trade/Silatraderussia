@@ -53,7 +53,7 @@ step (`server/test/journeys*.test.ts`).
 | The model | `types.ts`, `catalog.ts`, `doc-fields.ts` | The file, its parties, its checklist; the document types and what each states (one table per type: the form, the reader and the checks read it). |
 | Facts | `engine.ts`, `bills.ts`, `bank.ts`, `open.ts`, `money.ts` … | One function per fact (where the originals are, what is open, who acts next). Nothing else reads the raw state: `server/scripts/check-facts.mjs` fails the build if it does. |
 | Rules and acts | `policy.ts`, `actions.ts`, `procedure.ts` | Every change is an action that checks its rule in `policy.ts` first; every button reads the same rule. |
-| What each party is told | `plan.ts`, `*-words.ts`, `msg-catalogue.ts` | Every sentence is one entry in the message catalogue (English and Arabic, ICU format), filled from facts at read time. Screens hold no text of their own (`check-wording.mjs`). |
+| What each party is told | `plan.ts`, `*-words.ts`, `msg-catalogue.ts` | Every sentence is one entry in the message catalogue (Russian and English, ICU format), filled from facts at read time. Screens hold no text of their own (`check-wording.mjs`). |
 | Requirements of the goods | `regulation/` (see its README) | Which documents, permits and tests the goods need, from the tariff's marks and each agency's law. |
 | Screens | `web/src/app`, `web/src/components` | Next.js, static export; the live build is served by the app server. Pages are drawn from page models in the core. |
 | Server | `server/src` | Fastify, PostgreSQL (Drizzle), Keycloak sign-in, commands through the core, uploads, e-mail, the reader (`reader/`), reference data (`reference/`), screening, the ledger, eBL interop. |

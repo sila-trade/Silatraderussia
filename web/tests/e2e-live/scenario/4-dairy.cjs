@@ -43,8 +43,8 @@ stage("dairy", async (k) => {
     await adm.selectOption("#ban-body", pafnOrg.id);
     await adm.fill("#ban-ref", "RPN-PM-26-044");
     await adm.locator("label").filter({ hasText: "Every consignment sampled" }).click();
-    await adm.fill("#ban-product", "Processed cheese"); await adm.fill("#ban-product-ar", "جبن مطبوخ");
-    await adm.fill("#ban-hazard", "Listeria monocytogenes: EAEU rapid alert 2026/118"); await adm.fill("#ban-hazard-ar", "الليستيريا المستوحدة: الإنذار الخليجي السريع 2026/118");
+    await adm.fill("#ban-product", "Processed cheese"); await adm.fill("#ban-product-ru", "Плавленый сыр");
+    await adm.fill("#ban-hazard", "Listeria monocytogenes: EAEU rapid alert 2026/118"); await adm.fill("#ban-hazard-ru", "Listeria monocytogenes: оперативное оповещение ЕАЭС 2026/118");
     await adm.fill("#ban-hs", "0406");
   });
   const measured = await until(adm, (st) => (st.measures ?? []).some((m) => m.ref === "RPN-PM-26-044"));

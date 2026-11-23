@@ -177,12 +177,15 @@ a rule.
 - **Needs:** the profile (1).
 
 ### 12. Language
-- **What:** Russian in every sentence, e-mail, PDF and sign-in page (decision 1).
-- **Where:** `web/src/lib/sila/msg-catalogue.ts` (about 3,000 sentences, ICU format), about 8,000 `b(en, ar)` pairs in
-  the core, `bidi.ts` (right-to-left), Keycloak's `supportedLocales` in `infra/keycloak/realm-sila.json`. The public site
-  already has Russian copy (`site.ts`).
+- **What:** Russian in every sentence, e-mail, PDF and sign-in page, English beside it (decision 1: the second slot is
+  Russian). Arabic, the first market's language, is gone from the product: its slot in every text (`Bi = { en, ru }`),
+  its helpers (counts, gender, right-to-left marks), its font, the sign-in theme's Arabic messages and the walks' Arabic
+  checks. The reader still reads Arabic-script supplier documents and the screening still matches Arabic names on the
+  sanctions lists: those are the documents and lists, not the interface.
+- **Where:** `web/src/lib/i18n.ts`, `web/src/lib/sila/msg-catalogue.ts` (about 3,000 sentences, ICU format), Keycloak's
+  `supportedLocales` (`["ru", "en"]`, default `ru`) in `infra/keycloak/realm-sila.json` and the theme's
+  `messages_ru.properties`. The public site's copy is in `site.ts`.
 - **What it changes:** everything each party reads.
-- **Needs:** decision 1.
 
 ### 13. Reference data and feeds
 - **What:** the Bank of Russia's daily rates; the FCS's, the EEC's and the agencies' pages for the regulation watcher;

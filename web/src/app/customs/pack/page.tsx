@@ -210,7 +210,7 @@ function AccessLog({ s, me }: { s: Shipment; me: Me }) {
     <Card>
       <CardHeader title={say(PACK_UI.accessLog)} count={customsSide(s).views.length} sub={say(PACK_UI.visibleToTheTrader)} action={<Eye className="size-4 text-faint" />} />
       <ul className="divide-y divide-line text-[12.5px]">
-        {[...customsSide(s).views].reverse().slice(0, 12).map((v, i) => <li key={i} className="flex justify-between gap-3 px-5 py-2.5"><span>{L(me.st.people[v.by]?.name ?? { en: "", ar: "" })}</span><span className="text-faint">{fmtDate(v.at, lang, true)}</span></li>)}
+        {[...customsSide(s).views].reverse().slice(0, 12).map((v, i) => <li key={i} className="flex justify-between gap-3 px-5 py-2.5"><span>{L(me.st.people[v.by]?.name ?? { en: "" })}</span><span className="text-faint">{fmtDate(v.at, lang, true)}</span></li>)}
       </ul>
     </Card>
   );
@@ -231,7 +231,7 @@ function SignalsCard({ s, me, onGo, block }: { s: Shipment; me: Me; onGo: (t: Ta
             <li key={x.data.key} className="flex items-start gap-3 px-5 py-3 text-[13px]">
               <Badge tone={x.tone}>{say(x.level)}</Badge>
               {/* the line, then what is behind it; the duty at stake is the card's, and a signal's own only beside others' */}
-              <span className="min-w-0 flex-1"><WithRefs text={say(x.text)} />{x.stake ? say(x.stake) : ""}{x.more && <span className="mt-0.5 block text-[12.5px] text-muted">{say(x.more)}</span>}{x.go && <button onClick={() => onGo(x.go!.tab)} className="ms-1.5 inline-flex items-center gap-0.5 whitespace-nowrap text-[12.5px] font-medium text-accent-text hover:underline">{say(x.go.words)}<ChevronRight className="size-3.5 rtl:-scale-x-100" /></button>}<span className="mt-0.5 block text-[12.5px] text-faint">{say(x.why)}</span></span>
+              <span className="min-w-0 flex-1"><WithRefs text={say(x.text)} />{x.stake ? say(x.stake) : ""}{x.more && <span className="mt-0.5 block text-[12.5px] text-muted">{say(x.more)}</span>}{x.go && <button onClick={() => onGo(x.go!.tab)} className="ms-1.5 inline-flex items-center gap-0.5 whitespace-nowrap text-[12.5px] font-medium text-accent-text hover:underline">{say(x.go.words)}<ChevronRight className="size-3.5" /></button>}<span className="mt-0.5 block text-[12.5px] text-faint">{say(x.why)}</span></span>
             </li>
           ))}
         </ul>

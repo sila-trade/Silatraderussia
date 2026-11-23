@@ -33,7 +33,7 @@ const GOODS = [
   { desc: "LED bulbs E27, 12 W", hs: "8539520001", qty: 18000, unit: "pcs", unitPrice: 0.92, netKg: 1980, grossKg: 2340, packages: 150 },
   { desc: "Aluminium fittings and drivers", hs: "9405990008", qty: 3000, unit: "sets", unitPrice: 2.7, netKg: 1520, grossKg: 1700, packages: 60 },
 ];
-const line = (g: (typeof GOODS)[number], over: object = {}) => ({ desc: { en: g.desc, ar: g.desc }, hs: g.hs, qty: g.qty, unit: g.unit, unitPrice: g.unitPrice,
+const line = (g: (typeof GOODS)[number], over: object = {}) => ({ desc: { en: g.desc }, hs: g.hs, qty: g.qty, unit: g.unit, unitPrice: g.unitPrice,
   value: Math.round(g.qty * g.unitPrice * 100) / 100, netKg: g.netKg, grossKg: g.grossKg, packages: g.packages, origin: "CN", ...over }) as NonNullable<Entered["lines"]>[number];
 // (the invoice states the goods' origin, certified by the exporter: Customs Instruction 43/2024)
 const INV: Entered = { number: "NB-INV-26-0091", currency: "USD", incoterm: "CFR Saint Petersburg", lines: GOODS.map((g) => line(g)) };
@@ -42,7 +42,7 @@ const COO: Entered = { number: "CCPIT-NB-26-44120", issuedIn: "CN", issuingBody:
 const send = (type: string, e: Entered) => FORM.submitDocument(st, supplier, FILE, itemOf(type).key, { name: `${type}.pdf`, size: 1000 }, "link", undefined, structuredClone(e));
 // a correction, as in the product: the importer sends the document back and its sender sends a new version (one the
 // checks sent back already is only sent again: it isn't sent back twice, policy.ts canReturn)
-const resend = (type: string, e: Entered) => { if (!sentBack(itemOf(type))) COMMANDS.returnItem(st, importer, FILE, itemOf(type).key, { en: "Check it", ar: "راجعها" }); send(type, e); };
+const resend = (type: string, e: Entered) => { if (!sentBack(itemOf(type))) COMMANDS.returnItem(st, importer, FILE, itemOf(type).key, { en: "Check it" }); send(type, e); };
 const copy = (d: Doc) => JSON.parse(JSON.stringify(d));
 const askCoo = () => rulesCoo(st, FILE);
 
@@ -68,7 +68,7 @@ describe("the checks on a file's documents", () => {
     const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] }) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const inv = s().checklist.find((i) => i.type === "INV")!;
-    const fungicide = { desc: { en: "Fungicide, azoxystrobin 250 g/L SC", ar: "Fungicide, azoxystrobin 250 g/L SC" }, qty: 8000, unit: "l", unitPrice: 14.2, value: 113600, netKg: 8800, grossKg: 9520, packages: 400, origin: "DE" };
+    const fungicide = { desc: { en: "Fungicide, azoxystrobin 250 g/L SC" }, qty: 8000, unit: "l", unitPrice: 14.2, value: 113600, netKg: 8800, grossKg: 9520, packages: 400, origin: "DE" };
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-1", currency: "EUR", incoterm: "CIF Saint Petersburg", lines: [{ ...fungicide, hs: "3808918000" }] });
     // the classification stays the file's: the supplier's paper doesn't re-classify the goods or change the approvals
     expect(s().lines[0].hs).toBe("3808928000");
@@ -123,7 +123,6 @@ describe("the checks on a file's documents", () => {
     // each sender reads what the other document states
     expect(itemOf("PL").reason?.en).toBe(check("weights").detail.en);
     // the Arabic names what each document states without a verb that would have to agree with the document's name
-    expect(check("weights").detail.ar).toMatch(/^الوارد في الفاتورة التجارية .+، والوارد في قائمة التعبئة /);
     // the invoice corrected to the packing list's figures: both pass
     resend("INV", INV);
     expect([itemOf("INV").state, itemOf("PL").state, check("weights").state]).toEqual(["checked", "checked", "pass"]);
@@ -186,7 +185,7 @@ describe("the checks on a file's documents", () => {
     expect([check("math").state, itemOf("INV").state]).toEqual(["fail", "needs_correction"]);
     expect(correctionsOpen(st, file(), broker)).toEqual([]);
     askCoo(); send("COO", COO);
-    COMMANDS.returnItem(st, importer, FILE, itemOf("COO").key, { en: "Check it", ar: "راجعها" });
+    COMMANDS.returnItem(st, importer, FILE, itemOf("COO").key, { en: "Check it" });
     expect(correctionsOpen(st, file(), broker).map((i) => i.type)).toEqual(["COO"]);
   });
 
@@ -264,7 +263,7 @@ describe("the checks on a file's documents", () => {
     const own = `${GOODS[0].hs.slice(0, 6)}999999`;
     // (the importer's lines, as it gave them opening the file: estimates the invoice's lines replace)
     file().lines = file().lines.map((l) => ({ ...l, estimate: true as const }));
-    send("INV", { ...INV, lines: [...INV.lines!, line(GOODS[0], { desc: { en: "LED panel lights 300x1200 mm, 36 W", ar: "LED panel lights 300x1200 mm, 36 W" }, hs: own, qty: 100, unitPrice: 10, value: 1000 })] });
+    send("INV", { ...INV, lines: [...INV.lines!, line(GOODS[0], { desc: { en: "LED panel lights 300x1200 mm, 36 W" }, hs: own, qty: 100, unitPrice: 10, value: 1000 })] });
     expect(file().lines.map((l) => l.hs)).toEqual([...GOODS.map((g) => g.hs), GOODS[0].hs]);
     // as a shorter code of the same goods: the invoice's line reads the file's code, nothing goes back, nothing is held
     expect(docOf("INV").lines!.at(-1)!.hs).toBe(GOODS[0].hs);
@@ -319,7 +318,6 @@ describe("the checks on a file's documents", () => {
     expect(c.state).toBe("fail");
     for (const x of ["Invoice NB-INV-26-0091", "packing list NB-PL-26-0091", "certificate of origin CCPIT-NB-26-44120"]) expect(c.detail.en).toContain(x);
     expect(c.detail.en).toMatch(new RegExp(`are also on file ${FILE}$`));
-    expect(c.detail.ar).toMatch(new RegExp(`^يحمل الملف ${FILE} أيضاً `));
     // each row is sent back with its own paper, not the whole list
     later.checks = c ? [c] : [];
     recheck(st, later);
@@ -342,13 +340,13 @@ describe("the checks on a file's documents", () => {
     expect(dup().docs.map((id) => st.docs[id].type)).toEqual(["COO"]);
     // another chamber's certificate that happens to carry the same number is not
     const coo = later.checklist.find((i) => i.type === "COO")!;
-    const other = { ...copy(st.docs[coo.doc!]), id: "DOC-OTHER-CHAMBER", issuingBody: { en: "CCPIT Shanghai", ar: "CCPIT Shanghai" } };
+    const other = { ...copy(st.docs[coo.doc!]), id: "DOC-OTHER-CHAMBER", issuingBody: { en: "CCPIT Shanghai" } };
     st.docs[other.id] = other; coo.doc = other.id;
     expect(dup().state).toBe("pass");
     // papers on a cancelled file were never used
     later.exporter = file().exporter;
     expect(dup().state).toBe("fail");
-    file().cancelled = { at: AT, by: "p-sokolova", reason: { en: "Opened twice", ar: "فُتح مرتين" } };
+    file().cancelled = { at: AT, by: "p-sokolova", reason: { en: "Opened twice" } };
     expect(dup().state).toBe("pass");
   });
 
@@ -357,7 +355,7 @@ describe("the checks on a file's documents", () => {
     const by = { org: bl.owner, person: Object.values(st.people).find((x) => x.org === bl.owner && !x.left)!.id };
     FORM.submitDocument(st, by, FILE, bl.key, { name: "BL.pdf", size: 1000 }, by.org === "gorizont" ? "member" : "link", undefined, { number: "PGLU6284410350", consignee: "gorizont" });
     expect(check("consignee").state).toBe("pass");
-    COMMANDS.returnItem(st, importer, FILE, bl.key, { en: "Check it", ar: "راجعها" });
+    COMMANDS.returnItem(st, importer, FILE, bl.key, { en: "Check it" });
     FORM.submitDocument(st, by, FILE, bl.key, { name: "BL.pdf", size: 1000 }, by.org === "gorizont" ? "member" : "link", undefined, { number: "PGLU6284410350", consignee: "" });
     const c = check("consignee");
     expect(c.state).toBe("fail");
@@ -400,7 +398,7 @@ describe("a transport document's references, by their own check digits", () => {
     FORM.submitDocument(st, supplier, id, awb().key, { name: "AWB.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "512-33018842" });
     expect(refs()).toMatchObject({ state: "warn" });
     expect(refs()!.detail.en).toContain("should be 5");
-    COMMANDS.returnItem(st, importer, id, awb().key, { en: "Check it", ar: "راجعها" });
+    COMMANDS.returnItem(st, importer, id, awb().key, { en: "Check it" });
     FORM.submitDocument(st, supplier, id, awb().key, { name: "AWB.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "512-33018845" });
     expect(refs()).toMatchObject({ state: "pass" });
   });

@@ -114,7 +114,6 @@ describe("the collecting bank named before the supplier answered the order (manu
     const told = st.notices.filter((n) => n.org === "ningbo" && /bank/.test(n.title.en)).at(-1)!;
     expect(told.body.en).toMatch(/^Once you accept the order, your proforma invoice comes first/);
     expect(told.body.en).not.toMatch(/Send your proforma/);
-    expect(told.body.ar).toMatch(/^بعد قبولكم الطلب/);
   });
   it("its documents for the bank read as not asked yet until its proforma is in, then as to send", () => {
     const id = open({ payment: "cad", collection: "da" });
@@ -165,7 +164,7 @@ describe("the collecting bank", () => {
     expect(mine("ningbo").some((x) => /^Your documents are sent for collection to Sila Test Bank · /.test(x))).toBe(true);
     expect(mine(desk.org).some((x) => /^Documents sent for collection · /.test(x))).toBe(true);
     expect([...mine("ningbo"), ...mine(desk.org), ...file(id).events.map((e) => e.action.en)].some((x) => /presented to Sila Test Bank|Documents presented for collection/.test(x))).toBe(false);
-    expect(presentToBankWords(st, file(id), "ningbo", undefined, false).title).toEqual({ en: "Sent for collection to Sila Test Bank", ar: expect.stringMatching(/^أُرسلت للتحصيل إلى /) });
+    expect(presentToBankWords(st, file(id), "ningbo", undefined, false).title).toEqual({ en: "Sent for collection to Sila Test Bank" });
     expect(setStandingWords(st, file(id), set, desk.org).en).toMatch(/^Sent to you for collection on /);
     // working on the file from its link, it has joined it: Sila e-mails it the documents presented
     expect(st.mails.some((m) => m.to === desk.org && m.shipment === id)).toBe(true);
@@ -362,8 +361,8 @@ describe("the seller's verified accounts (owner, 3 Nov)", () => {
     // the seller verified with one account, and a second it added with its bank's letter
     const o = st.orgs.ningbo;
     o.kyb!.given = { at: AT, iban: "CN1111111111", bank: "Bank of China, BKCHCNBJ", letter: "DOC-L1" };
-    o.kyb!.checks.bank = { state: "ok", at: AT, source: { en: "", ar: "" }, ref: "CN1111111111" };
-    o.kyb!.accounts = [{ id: "AC-2", iban: "6222021009987654321", bank: "Bank of Hangzhou", letter: "DOC-L2", at: AT, by: "p-chen", check: { state: "ok", at: AT, source: { en: "", ar: "" } } }];
+    o.kyb!.checks.bank = { state: "ok", at: AT, source: { en: "" }, ref: "CN1111111111" };
+    o.kyb!.accounts = [{ id: "AC-2", iban: "6222021009987654321", bank: "Bank of Hangzhou", letter: "DOC-L2", at: AT, by: "p-chen", check: { state: "ok", at: AT, source: { en: "" } } }];
     const id = open({ payment: "cad", collection: "dp" });
     proforma(id);
     bankFor(id);

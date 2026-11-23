@@ -61,7 +61,7 @@ function FileRow({ me, s, onSubmit }: { me: Me; s: Shipment; onSubmit: (file: st
           <div className="text-[14px] font-semibold leading-snug text-fg group-hover:underline">{L(s.goods)}</div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted">
             <span className="ltr font-mono text-[12px]">{s.id}</span><span className="text-faint">·</span>
-            <Icon className="size-3.5 text-faint" /><span>{L(leavesFrom(s))} <span className="inline-block text-faint rtl:-scale-x-100">→</span> {L(POSTS[s.post].name)}</span>
+            <Icon className="size-3.5 text-faint" /><span>{L(leavesFrom(s))} <span className="inline-block text-faint">→</span> {L(POSTS[s.post].name)}</span>
             <span className="text-faint max-sm:hidden">·</span><span className="max-sm:basis-full">{!s.eta ? say(T_CLIENT_UI.arrivalUnknown) : <>{say(hasArrived(s) ? T_CLIENT_UI.arrived : T_CLIENT_UI.arrives)} {rel(s.eta, lang)}</>}</span>
           </div>
         </Link>
@@ -74,7 +74,7 @@ function FileRow({ me, s, onSubmit }: { me: Me; s: Shipment; onSubmit: (file: st
             const mine = owner === me.org.id;
             return (
               <div key={owner} className="contents">
-                <dt className={cx("pt-0.5 font-semibold", mine && groups.get(owner)!.some((it) => !notYet(st, s, it, now)) ? "text-warn" : "text-fg")}>{mine ? say(T_CLIENT_UI.fromYou) : <>{say(T_CLIENT_UI.from)} {L(st.orgs[owner]?.short ?? { en: owner, ar: owner })}</>}</dt>
+                <dt className={cx("pt-0.5 font-semibold", mine && groups.get(owner)!.some((it) => !notYet(st, s, it, now)) ? "text-warn" : "text-fg")}>{mine ? say(T_CLIENT_UI.fromYou) : <>{say(T_CLIENT_UI.from)} {L(st.orgs[owner]?.short ?? { en: owner })}</>}</dt>
                 <dd className="min-w-0">
                   <ul className="space-y-1.5">
                     {groups.get(owner)!.map((it) => {
@@ -83,7 +83,7 @@ function FileRow({ me, s, onSubmit }: { me: Me; s: Shipment; onSubmit: (file: st
                         <li key={it.key} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                           <span className="min-w-0 text-fg">{L(it.label)}{toAskOf(it) && st.orgs[toAskOf(it)!] && <span className="text-muted"> · {say(issuedByWords(st.orgs[toAskOf(it)!].short))}</span>}</span>
                           {fix && <span className="inline-flex items-center gap-1 rounded-md bg-bad-soft px-1.5 py-0.5 text-[12px] font-medium text-bad"><Wrench className="size-3" />{say(T_CLIENT_UI.toCorrect)}</span>}
-                          {(wait || late || dueOf(it)) && <span className={cx(late ? "font-medium text-warn" : "text-faint")}>{wait ? laterWords(it, s, st, true)[lang] : late ? say(T_CLIENT_UI.overdue) : say(dueWords({ en: rel(dueOf(it), "en"), ar: rel(dueOf(it), "ar"), ru: rel(dueOf(it), "ru") }))}</span>}
+                          {(wait || late || dueOf(it)) && <span className={cx(late ? "font-medium text-warn" : "text-faint")}>{wait ? laterWords(it, s, st, true)[lang] : late ? say(T_CLIENT_UI.overdue) : say(dueWords({ en: rel(dueOf(it), "en"), ru: rel(dueOf(it), "ru") }))}</span>}
                           {mine && !wait && !submitWhy(st, s, me.actor, it) && <button onClick={() => onSubmit(s.id, it.key)} className={cx(btn.primary, "ms-auto px-2.5 py-1 text-[12px]")}><FileUp className="size-3.5" />{fix ? say(T_CLIENT_UI.sendACorrection) : say(T_CLIENT_UI.submit)}</button>}
                           {fix && rowReason(it) && <span className="basis-full text-[12px] text-bad">{L(rowReason(it)!)}</span>}
                         </li>

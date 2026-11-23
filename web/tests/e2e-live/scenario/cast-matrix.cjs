@@ -16,11 +16,11 @@ const AGENCIES = {
 
 /** two importers that register for the matrix: an agricultural and livestock trader, and a medical supplies company */
 const RIMAL = {
-  kind: /Trading company/, name: "Barkhan Livestock and Agro Supplies LLC", nameAr: "شركة الرمال للمواشي والمستلزمات الزراعية", cr: "CR 467302", city: "Volga", email: "info@alrimalagro.example", licence: "IL-2026-338190",
+  kind: /Trading company/, name: "Barkhan Livestock and Agro Supplies LLC", nameRu: "ООО «Бархан Агро»", cr: "CR 467302", city: "Volga", email: "info@alrimalagro.example", licence: "IL-2026-338190",
   person: "Maxim Antonov", role: "Managing director", personEmail: "mubarak@alrimalagro.example", color: "#6b4f1d", addr: ["Volga Agricultural Area, Plot 118", "Russia"],
 };
 const SHIFA = {
-  kind: /Trading company/, name: "Zdorovye Medical Supplies LLC", nameAr: "شركة دار الشفاء للمستلزمات الطبية", cr: "CR 471855", city: "Saint Petersburg Medical Area", email: "info@daralshifa.example", licence: "IL-2026-341207",
+  kind: /Trading company/, name: "Zdorovye Medical Supplies LLC", nameRu: "ООО «Здоровье Медицинские Поставки»", cr: "CR 471855", city: "Saint Petersburg Medical Area", email: "info@daralshifa.example", licence: "IL-2026-341207",
   person: "Dr. Galina Matveeva", role: "General manager", personEmail: "huda@daralshifa.example", color: "#1c5d7a", addr: ["Saint Petersburg Medical Area, Block 3, Building 22", "Russia"],
 };
 

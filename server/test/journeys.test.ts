@@ -572,12 +572,13 @@ const iso = (t: number) => new Date(t).toISOString();
 // 15 November: the walks gave the sailing a time of day and never met the form the screens keep it in)
 const field = (t: number) => homeStart(homeDay(t));
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
-const arabic = { L: (b: { ar: string }) => b.ar, lang: "ar" as const, tx: (_en: string, ar: string) => ar };
+/** the same, as the Russian screens read it (the text audit's Russian: server/scripts/text-audit.mjs) */
+const russian = { L: (b: { en: string; ru?: string }) => b.ru ?? b.en, lang: "ru" as const, tx: (en: string, ru?: string) => ru ?? en };
 const TRANSPORT = ["BL", "SWB", "EBL", "AWB", "CMR", "HAWB", "HBL", "FBL"];
 /** an order the file records someone went past on purpose, Sila's flag on it (the step of the file's `wentAhead`) */
 const WENT: Record<string, string[]> = { "set:sent": ["bank:present"] };
 const OUT = process.env.JOURNEY_OUT;
-// TEXT_OUT=<dir>: every text each party is told, once per walk, in English and Arabic with whom it is for (its step, its
+// TEXT_OUT=<dir>: every text each party is told, once per walk, in English and Russian with whom it is for (its step, its
 // notices and e-mails, the file's checks, customs' signals), one JSON line each, for auditing what each reader is told:
 // each text once, with the first walk that shows it, and every walk taken (without the screens' checks, unless full)
 const TEXT = process.env.TEXT_OUT;
@@ -607,23 +608,22 @@ function mask(t: string): string {
   const n = Object.keys(st.orgs).length + Object.keys(st.people).length;
   if (masks.n !== n) {
     const pairs: [string, string][] = [];
-    // (an Arabic name with the article takes the preposition li- as lil-: للأفق for لـ + الأفق)
     // (customs, the agencies and Sila keep their names whichever companies take part: "Customs broker" is a word, not a name)
-    for (const o of Object.values(st.orgs).filter((x) => !["customs", "agency", "operator"].includes(x.kind))) for (const x of [o.short.en, o.short.ar, o.name.en, o.name.ar]) if (x && x.length > 2) pairs.push([x, `{${o.id}}`], ...(x.startsWith("ال") ? [[`لل${x.slice(2)}`, `لـ{${o.id}}`] as [string, string]] : []));
-    for (const p of Object.values(st.people)) for (const x of [p.name.en, p.name.ar]) if (x && x.length > 2) pairs.push([x, `{${p.id}}`]);
+    for (const o of Object.values(st.orgs).filter((x) => !["customs", "agency", "operator"].includes(x.kind))) for (const x of [o.short.en, o.name.en]) if (x && x.length > 2) pairs.push([x, `{${o.id}}`]);
+    for (const p of Object.values(st.people)) for (const x of [p.name.en]) if (x && x.length > 2) pairs.push([x, `{${p.id}}`]);
     masks = { n, pairs: pairs.sort((a, b) => b[0].length - a[0].length) };
   }
   for (const [x, k] of masks.pairs) t = t.split(x).join(k);
   return t.replace(/\}'s?/g, "}'s").replace(/\}\./g, "}");
 }
 /** SILA_CAST=other: the seeded companies and people under other names, words the rules speak in among them */
-const CAST: Record<string, [string, string]> = {
-  gorizont: ["Payment Exchange Trading", "التبادل والدفع"], dalprodukt: ["Bank Street Foods", "شارع البنك للأغذية"], yugstroy: ["Arrival Building Supplies", "الوصول لمواد البناء"],
-  kap: ["Loaded Parts Russia", "التحميل لقطع الغيار"], ningbo: ["Credit Light Manufacturing", "الاعتماد للإنارة"], mumbai: ["Customs Spice House", "بيت الجمارك للتوابل"],
-  izmir: ["Order Steel Works", "الطلب للصلب"], najd: ["Line Foods", "الخط للأغذية"], jebel: ["Broker Distribution", "الوسيط للتوزيع"], hansa: ["Change Drives", "التعديل للمحركات"],
-  siam: ["Documents Tyre Co.", "المستندات للإطارات"], levante: ["The Supplier Ceramics", "المورد للسيراميك"], severput: ["Agent Freight", "الوكيل للشحن"],
-  pearl: ["Original Sea Line", "الأصل البحري"], gma: ["Guarantee Maritime", "الضمان البحري"], tpartner: ["Declaration Brokerage", "البيان للتخليص"],
-  deklarant: ["Release Clearing", "الإفراج للتخليص"], yugbroker: ["Delivery Clearance", "التسليم للتخليص"], severny: ["Collection Finance Bank", "بنك التحصيل والتمويل"],
+const CAST: Record<string, string> = {
+  gorizont: "Payment Exchange Trading", dalprodukt: "Bank Street Foods", yugstroy: "Arrival Building Supplies",
+  kap: "Loaded Parts Russia", ningbo: "Credit Light Manufacturing", mumbai: "Customs Spice House",
+  izmir: "Order Steel Works", najd: "Line Foods", jebel: "Broker Distribution", hansa: "Change Drives",
+  siam: "Documents Tyre Co.", levante: "The Supplier Ceramics", severput: "Agent Freight",
+  pearl: "Original Sea Line", gma: "Guarantee Maritime", tpartner: "Declaration Brokerage",
+  deklarant: "Release Clearing", yugbroker: "Delivery Clearance", severny: "Collection Finance Bank",
 };
 /** the seeded companies' names, and whose they are: a path's expectation is said in the names of whoever plays each part,
  * so the same scenario holds whichever companies take part (SILA_CAST=other) */
@@ -636,12 +636,12 @@ const recastIn = (x: string, esc = false) => [...SEEDED].sort((a, b) => b[0].len
 const as = (x: string) => recastIn(x);
 /** an expected pattern, in the current cast's names */
 const asRe = (re: RegExp) => new RegExp(recastIn(re.source, true), re.flags);
-const FIRST = [["Nora", "نورة"], ["Omar", "عمر"], ["Dana", "دانة"], ["Tariq", "طارق"], ["Huda", "هدى"], ["Ziad", "زياد"], ["Reem", "ريم"], ["Fahad", "فهد"]];
-const LAST = [["Payment", "الدفع"], ["Arrival", "الوصول"], ["Banker", "المصرفي"], ["Loader", "المحمّل"], ["Shipper", "الشاحن"], ["Clearer", "المخلّص"]];
+const FIRST = ["Nora", "Omar", "Dana", "Tariq", "Huda", "Ziad", "Reem", "Fahad"];
+const LAST = ["Payment", "Arrival", "Banker", "Loader", "Shipper", "Clearer"];
 function recast(st: State) {
-  for (const [k, [en, ar]] of Object.entries(CAST)) { const o = st.orgs[k]; if (o) { SEEDED.set(o.name.en, [k, "name"]); SEEDED.set(o.short.en, [k, "short"]); o.short = { en, ar }; o.name = { en: `${en} Company`, ar: `شركة ${ar}` }; } }
+  for (const [k, en] of Object.entries(CAST)) { const o = st.orgs[k]; if (o) { SEEDED.set(o.name.en, [k, "name"]); SEEDED.set(o.short.en, [k, "short"]); o.short = { en }; o.name = { en: `${en} Company` }; } }
   let i = 0;
-  for (const p of Object.values(st.people)) if (!p.unnamed) { const f = FIRST[i % FIRST.length], l = LAST[Math.floor(i / FIRST.length) % LAST.length]; p.name = { en: `${f[0]} ${l[0]}`, ar: `${f[1]} ${l[1]}` }; i++; }
+  for (const p of Object.values(st.people)) if (!p.unnamed) { const f = FIRST[i % FIRST.length], l = LAST[Math.floor(i / FIRST.length) % LAST.length]; p.name = { en: `${f} ${l}` }; i++; }
 }
 // JOURNEY_STATES=<dir>: the whole state at every step, one file each, for walking each party's screens through it
 const STATES = process.env.JOURNEY_STATES;
@@ -763,14 +763,14 @@ const nm = (org?: string) => (org ? st.orgs[org]?.short.en ?? org : "");
 // (the sets presented to the importer's bank: one the seller made for its own bank outside Sila isn't among them)
 const sets = () => (st.bankSets ?? []).filter((x) => x.shipment === id && !x.replacedBy && !!x.to);
 
-function planOf(org: string, w: typeof words | typeof arabic = words, at = now): Plan | undefined {
+function planOf(org: string, w: typeof words | typeof russian = words, at = now): Plan | undefined {
   if (!stepping) return planAt(org, w, at);
   fresh();
   const k = `${org}|${w.lang}|${at}`;
   if (!plans.has(k)) plans.set(k, planAt(org, w, at));
   return plans.get(k);
 }
-function planAt(org: string, w: typeof words | typeof arabic, at: number): Plan | undefined {
+function planAt(org: string, w: typeof words | typeof russian, at: number): Plan | undefined {
   const v = view(org), s = v.shipments.find((x) => x.id === id), o = v.orgs[org];
   if (!s || !o) return undefined;
   // (at its seat, whoever is there to act: the brokerage's licensed broker where it has one)
@@ -850,21 +850,9 @@ const TYPED = ["No capacity this month", "The notify party differs from the decl
   "Its customs broker licence was revoked", "Its commercial registration was cancelled", "The buyer won't pay after all", "Packing list does not show the credit number",
   "Applicant waived the discrepancies", "Bill of lading does not show the credit number", "eBL does not show the credit number", "Sea waybill does not show the credit number", "Show the credit number",
   "Legal representative"];
-/** the English words left in a text meant in Arabic, once the names it carries (companies, people, documents' numbers) and the parties' own words are taken out */
-function english(text: string): string[] {
-  let t = ` ${text} `;
-  for (const x of TYPED) t = t.split(x).join(" ");
-  // (and the name an asker gave a document Sila doesn't know: its own words, in the language it wrote them)
-  for (const i of file()?.checklist.filter((y) => y.type === "OTHER" && y.addedBy === "asked") ?? []) t = t.split(i.label.en).join(" ");
-  const names = [...Object.values(st.orgs).flatMap((o) => [o.name.en, o.short.en]), ...Object.values(st.people).map((p) => p.name.en)].filter((x) => x && /[a-z]/.test(x)).sort((x, y) => y.length - x.length);
-  for (const x of names) t = t.split(x).join(" ");
-  t = t.replace(/\S+@\S+/g, " ").replace(/https?:\/\/\S+/g, " ").replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/\S*)?/g, " ").replace(/\/[a-z/?=#.-]+/g, " ");
-  return [...t.matchAll(/(?<![A-Za-z])[a-z]{3,}(?![A-Za-z])/g)].map((m) => m[0]);
-}
 /**
  * Each party's screen at this step: its lead action fits its step (a step that waits or is done leads with nothing to
- * act on, and the two actions differ); what its own view of the file lets it do is what Sila lets it do, rule by rule;
- * and its step in Arabic says it in Arabic, as do the notices and e-mails that went out.
+ * act on, and the two actions differ); what its own view of the file lets it do is what Sila lets it do, rule by rule.
  */
 /**
  * What is wrong with the order of the importer's steps on the file (process.ts stepsOf): a step above one the trade runs
@@ -902,14 +890,14 @@ function stepOrderProblems(s: Shipment): string[] {
 function staleWords(s: Shipment, org: string, text: string): string[] {
   const out: string[] = [], arrived = hasArrived(s, now);
   const kw = (t: number) => new Date(t + 3 * 3_600_000).toISOString().slice(0, 10);
-  if (arrived && /(when|once) the goods arrive|عند وصول البضاعة|بعد وصول البضاعة/.test(text)) out.push("speaks of the goods arriving after they arrived");
-  if (s.etd && kw(now) > kw(Date.parse(s.etd)) && /(when|once) the goods are loaded|عند تحميل البضاعة|بعد تحميل البضاعة/.test(text)) out.push("speaks of the goods being loaded a day after they were");
+  if (arrived && /(when|once) the goods arrive/.test(text)) out.push("speaks of the goods arriving after they arrived");
+  if (s.etd && kw(now) > kw(Date.parse(s.etd)) && /(when|once) the goods are loaded/.test(text)) out.push("speaks of the goods being loaded a day after they were");
   // (a review done before arrival is a record, as is the day the file was sent to customs; a client's consent on its
   // appointment speaks of its files in general)
   if (arrived && /before (the goods )?arriv|before the truck reaches/i.test(text) && !/reviewed[^.]*before arrival|\b(their|its) files\b[^.]*before arrival|\bsent to customs \d+ days? before arrival/i.test(text)) out.push("speaks of before arrival after it");
-  if (org !== s.importer && /your broker|مخلّصكم/.test(text)) out.push(`says "your broker" to a party whose broker it isn't`);
+  if (org !== s.importer && /your broker/.test(text)) out.push(`says "your broker" to a party whose broker it isn't`);
   // how long a bank takes to examine is its own to answer for under its credit, not Sila's to time (the owner, 6 November)
-  if (/\b(examines?|examined|Examine|Decide|decision,?) (them |the documents |presented [^,.]*)?by \d|بحلول[^.،]*(يُفحص|يفحص|تفحص)|(يفحصها|تفحصونها|يُفحص|قرّروا) بحلول/.test(text)) out.push("prints a day for the bank to examine by");
+  if (/\b(examines?|examined|Examine|Decide|decision,?) (them |the documents |presented [^,.]*)?by \d/.test(text)) out.push("prints a day for the bank to examine by");
   // a bank's refusal answered by the applicant's waiver, or the documents returned: they aren't held any more; and, taken
   // up on the waiver, they stay discrepant (UCP 600 Art. 16(b); findings 43, 44)
   const refused = (st.bankSets ?? []).filter((x) => x.shipment === s.id && !x.replacedBy && x.acts?.some((a) => a.kind === "discrepant"));
@@ -935,7 +923,7 @@ function staleWords(s: Shipment, org: string, text: string): string[] {
   if (switched && /(endorsing|endorses|endorse|transfers?|transferring) the eBL to/.test(text)) out.push("speaks of passing the eBL on after it was switched to paper");
   // (a bank's one act releases the goods consigned to it with the documents: endorsing the eBL, or recording the release;
   // never a second act after it; D299, R22a)
-  if (/, and release the goods consigned to you|وأفرجوا عن البضاعة المرسلة إليكم/.test(text)) out.push("asks the bank for the goods' release as an act apart from the one that releases them");
+  if (/, and release the goods consigned to you/.test(text)) out.push("asks the bank for the goods' release as an act apart from the one that releases them");
   // (under a credit the seller is paid on the bank's honour: the documents' release to the applicant is the bank's and the
   // applicant's, never the seller's last word on its payment; D300)
   // (the set's history may list the release; the seller's step never makes its payment follow it)
@@ -949,8 +937,8 @@ function staleWords(s: Shipment, org: string, text: string): string[] {
   // (the goods released: nothing waits on their release; D189)
   if (isReleased(s) && /until the goods are released/.test(text)) out.push("speaks of the goods' release after it");
   // (the declaration filed: nothing is confirmed or added before it, and a finished file sends nothing on; S pass, 5 Nov)
-  if ((isDeclared(s) || s.declaration.state === "approved") && /before declaring|قبل البيان|If the goods are insured, add/.test(text)) out.push("speaks of what comes before the declaration after it was approved");
-  if ((isDeclared(s) || s.cancelled) && /Not sent on yet|لم يُرسل بعد/.test(text)) out.push(`says a document isn't sent on yet on a ${s.cancelled ? "cancelled" : "declared"} file`);
+  if ((isDeclared(s) || s.declaration.state === "approved") && /before declaring|If the goods are insured, add/.test(text)) out.push("speaks of what comes before the declaration after it was approved");
+  if ((isDeclared(s) || s.cancelled) && /Not sent on yet/.test(text)) out.push(`says a document isn't sent on yet on a ${s.cancelled ? "cancelled" : "declared"} file`);
   // (documents returned under a collection with the draft protested: the seller and the importer are told so; D184)
   const back = (st.bankSets ?? []).filter((x) => x.shipment === s.id && x.to === s.bank).flatMap((x) => x.acts ?? []).find((a) => a.kind === "returned");
   if (back?.protested && (org === s.exporter || org === s.importer) && /returned the documents[^.]*unpaid/.test(text) && !/protest/.test(text)) out.push("says the documents went back unpaid without the protest the bank recorded");
@@ -1007,8 +995,8 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
     // on the checklist: passed on, sent back, an ask withdrawn
     for (const it of s.checklist) {
       if (rules.canPassOn(s, a, it)) add(`"Ask ${nm(it.from)} for it" (${it.label.en})`, (c, x) => ACTS.passOn(c, x, id, [it.key]));
-      if (rules.canReturn(st, a, s, it)) add(`"Send back" (${it.label.en})`, (c, x) => ACTS.returnItem(c, x, id, it.key, { en: "Offered test", ar: "اختبار" }));
-      if (rules.canAskImporter(st, a, s, it)) add(`"Ask the importer for a correction" (${it.label.en})`, (c, x) => ACTS.askImporter(c, x, id, it.key, { en: "Offered test", ar: "اختبار" }));
+      if (rules.canReturn(st, a, s, it)) add(`"Send back" (${it.label.en})`, (c, x) => ACTS.returnItem(c, x, id, it.key, { en: "Offered test" }));
+      if (rules.canAskImporter(st, a, s, it)) add(`"Ask the importer for a correction" (${it.label.en})`, (c, x) => ACTS.askImporter(c, x, id, it.key, { en: "Offered test" }));
       if (rules.canAnswerBrokerAsk(st, a, s, it)) add(`"Answer the broker" (${it.label.en})`, (c, x) => ACTS.answerBrokerAsk(c, x, id, it.key, { text: "Offered test" }));
       if (rules.canAskSellerFor(st, a, s, it)) add(`"Ask the seller for the correction" (${it.label.en})`, (c, x) => ACTS.answerBrokerAsk(c, x, id, it.key, { seller: true }));
       if (it.addedBy === "asked" && it.asker === org && !it.doc && isOpen(it)) add(`"Withdraw" (${it.label.en})`, (c, x) => ACTS.withdrawAsk(c, x, id, it.key));
@@ -1021,7 +1009,7 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
     // a document it asked for, in: it opens it from its step or its "Requested by you" row
     for (const it of s.checklist.filter((i) => rules.canOpenAsked(st, s, a, i.key))) add(`"Open it" (${it.label.en})`, (c, x) => ACTS.openAsked(c, x, id, it.key));
     // the file's messages (messages.tsx, as fileContacts lists whom it writes to), on a live file
-    if (!s.cancelled) for (const o of fileContacts(st, s, org)) add(`"Message" ${nm(o.id)}`, (c, x) => ACTS.sendMessage(c, x, o.id, { en: "Offered test", ar: "اختبار" }, id));
+    if (!s.cancelled) for (const o of fileContacts(st, s, org)) add(`"Message" ${nm(o.id)}`, (c, x) => ACTS.sendMessage(c, x, o.id, { en: "Offered test" }, id));
     // the file's own controls (file-view.tsx): closing it, deleted while nobody else has worked on it, else cancelled
     // (where its dialog lets it be sent); customs seeing it turned on (sending what customs and the agencies use, as the
     // switch does) or off
@@ -1088,8 +1076,6 @@ function footprint(c: State): string {
  * What holds on any screen, whatever the file and whatever its state, held to every sentence a party's screens say (not
  * a list of wrong phrases found before: those catch only what was seen, and the reviews kept finding new ones of the same
  * kinds; the review of 10 November):
- * - a company with an Arabic name is named in Arabic on an Arabic screen (the credit's bank read in English beside its
- *   Arabic name on one sheet, D318);
  * - nothing is listed twice running (a tariff code once per invoice line under it, D313);
  * - a file travelling one way never reads in another's words (an air waybill's form asked for "the agent at the arrival
  *   port"; the review of 10 November): mode-words.ts holds each mode's.
@@ -1099,10 +1085,10 @@ function footprint(c: State): string {
  * own file, tab by tab (own-page.ts), every other party's page (file-page.ts partyFilePage); page.ts pageWords. What the
  * walks hold to what every text must hold,, what it draws and what it opens (page-opens.ts): no list of a screen's words kept apart.
  */
-function ownWords(org: string): { screen: string; words: { en: string; ar: string } }[] {
-  const v = view(org), seen = v.shipments.find((x) => x.id === file().id), p = planOf(org), pa = planOf(org, arabic);
+function ownWords(org: string): { screen: string; words: { en: string; ru?: string } }[] {
+  const v = view(org), seen = v.shipments.find((x) => x.id === file().id), p = planOf(org);
   if (!seen) return [];
-  const lead = p && pa ? { title: { en: p.title, ar: pa.title }, body: { en: typeof p.body === "string" ? p.body : "", ar: typeof pa.body === "string" ? pa.body : "" }, step: p.step, links: [p.primary, p.secondary].flatMap((x) => x?.kind === "link" ? [x.href] : []),
+  const lead = p ? { title: { en: p.title }, body: { en: typeof p.body === "string" ? p.body : "" }, step: p.step, links: [p.primary, p.secondary].flatMap((x) => x?.kind === "link" ? [x.href] : []),
     pays: [p.primary, p.secondary].some((x) => x?.kind === "payment") } : undefined;
   // (its cards, and the originals sent back: what the list of the screen's words held; the step leading the page and the
   // guide's steps are held to the page's own checks, saidTwiceOnPage, and to the file, staleWords, as they were)
@@ -1115,7 +1101,7 @@ function ownWords(org: string): { screen: string; words: { en: string; ar: strin
 }
 /** The cards a page's blocks carry, each card's words (page.ts cardWords), and the words of the blocks named: what the
  * list of the screen's words held, read where the page has it. */
-function carriedWords(blocks: PageBlock[], page: string, whole: string[] = []): { screen: string; words: { en: string; ar: string } }[] {
+function carriedWords(blocks: PageBlock[], page: string, whole: string[] = []): { screen: string; words: { en: string; ru?: string } }[] {
   const names = new Set(Object.values(st.orgs).flatMap((o) => [o.name.en, o.short.en]));
   // (and what the page opens, the dialogs and sheets, its head: page-opens.ts)
   return [...blocks.filter((b) => (b.shown || b.opens) && b.card !== undefined).flatMap((b) => cardWords(b.opens ? b.id : `${page}, ${b.id}`, b.card, names)), ...pageWords(blocks.filter((b) => whole.includes(b.id)), page, names)];
@@ -1126,7 +1112,7 @@ function pageFaults(where: string, whose: string, blocks: PageBlock[] | undefine
   if (!blocks) return;
   // (a company's name, and a document's, each one word, as the page measures it: file-page.ts pageNames)
   const names = seen ? pageNames(st, seen) : [], things = seen ? pageThings(seen) : [];
-  for (const lang of ["en", "ar"] as const) {
+  for (const lang of ["en"] as const) {
     const items = pageSeen(blocks, lang), again = saidTwiceOnPage(items, names, things);
     if (again) problems.push(`${where}: ${whose} says one thing twice (${lang}): ${again}`);
     const twice = namedAgain(items, companies());
@@ -1136,20 +1122,17 @@ function pageFaults(where: string, whose: string, blocks: PageBlock[] | undefine
 }
 /** Every sentence of the cards the file as customs reads it carries in its model (customs-page.ts), tab by tab, with where
  * it stands: what the walks hold to what every text must hold, as they do a party's (ownWords). */
-function customsWords(c: NonNullable<ReturnType<typeof customsSeen>>): { screen: string; words: { en: string; ar: string } }[] {
+function customsWords(c: NonNullable<ReturnType<typeof customsSeen>>): { screen: string; words: { en: string; ru?: string } }[] {
   return Object.entries(pageOf("customs", () => customsFilePage(c.v, c.seen, c.a))).flatMap(([tab, bs]) => carriedWords(bs, `its file's ${tab} tab`, ["where it stands"]));
 }
 /**
  * What every text a party reads must hold, wherever it reads it (its pages and desks, its step, its notices and e-mails):
- * the text properties (screenProps, workflow/text-props.ts), true on the day (staleWords, for `reader`), and in Arabic
- * said in Arabic (`arabic`). One check, every text: the step, the notices and the e-mails had their own copies of these.
+ * the text properties (screenProps, workflow/text-props.ts) and true on the day (staleWords, for `reader`). One check, every text: the step, the notices and the e-mails had their own copies of these.
  */
-function textFaults(where: string, who: string, texts: { screen: string; words: { en: string; ar: string; ru?: string } }[], o: { self?: string; reader?: string; arabic?: boolean } = {}) {
+function textFaults(where: string, who: string, texts: { screen: string; words: { en: string; ru?: string } }[], o: { self?: string; reader?: string } = {}) {
   const s = file(), at = (w: { screen: string }) => [who, w.screen].filter(Boolean).join(" ");
   screenProps(where, who, texts, o.self);
   if (o.reader) for (const w of texts) for (const x of staleWords(s, o.reader, w.words.en)) problems.push(`${where}: ${at(w)} ${x}: "${w.words.en.slice(0, 200)}"`);
-  // (Arabic where the deployment speaks it: the Russian deployment shows none, home.ts)
-  if (o.arabic && HOME.language === "ar") for (const w of texts) { const left = english(w.words.ar); if (left.length) problems.push(`${where}: ${at(w)} keeps English in Arabic (${[...new Set(left)].join(", ")}): "${w.words.ar.slice(0, 160)}"`); }
   // (and where it speaks Russian, the Russian holds no English sentence: listed for review where RU_AUDIT names a file,
   // as the walks' own record of what is left to translate, never failing the walk)
   if (RU_AUDIT && HOME.language === "ru") for (const w of texts) {
@@ -1160,17 +1143,16 @@ function textFaults(where: string, who: string, texts: { screen: string; words: 
 }
 const RU_AUDIT = process.env.RU_AUDIT, ruAudit = new Set<string>();
 afterAll(() => { if (RU_AUDIT && ruAudit.size) fs.appendFileSync(RU_AUDIT, [...ruAudit].join("\n") + "\n"); });
-function screenProps(where: string, who: string, words: { screen: string; words: { en: string; ar: string; ru?: string } }[], self?: string) {
+function screenProps(where: string, who: string, words: { screen: string; words: { en: string; ru?: string } }[], self?: string) {
   const s = file();
   // a party reads its own acts as "you": its bank set's page said "Khimki Office Furniture marked the draft accepted"
   // to Khimki while its file said "You marked the draft accepted" (the review of 10 November)
   const own = self ? [st.orgs[self]?.name.en, st.orgs[self]?.short.en].filter((x): x is string => !!x && x.length >= 4) : [];
   const opensWithSelf = (t: string) => t.split(/(?<=[.:!?])\s+/).find((x) => own.some((n) => x.startsWith(`${n} `) && /^[a-z]/.test(x.slice(n.length + 1))));
-  const named = [...new Set([...fileParties(s), s.bank, s.agent, s.forwarder].filter((x): x is string => !!x))].map((id) => st.orgs[id]).filter((o) => !!o && /[\u0600-\u06FF]/.test(o.name.ar));
   const askedAs = [...new Set(s.checklist.map((i) => i.type))].map((t) => [t, { specific: docOn(s, t).en, plain: DOC[t]?.name.en ?? "" }] as const)
     .filter(([, n]) => n.plain && n.specific !== n.plain && n.specific.toLowerCase().endsWith(n.plain.toLowerCase()));
   const agencyRows = s.checklist.filter((i) => i.type === "AGENCY" && i.label);
-  const twice = (t: string) => { const parts = t.split(/[,;·،]\s*|\s+and\s+/).map((x) => x.trim()).filter((x) => x.length >= 4); return parts.find((x, i) => i > 0 && x === parts[i - 1]); };
+  const twice = (t: string) => { const parts = t.split(/[,;·]\s*|\s+and\s+/).map((x) => x.trim()).filter((x) => x.length >= 4); return parts.find((x, i) => i > 0 && x === parts[i - 1]); };
   const names = Object.values(st.orgs).filter((o) => o.kind !== "operator").flatMap((o) => [o.name.en, o.short.en]);
   // (who reads it and where, as one phrase: "customs' its file's overview tab", "a notice to Rawabi")
   const at = (w: { screen: string }) => [who, w.screen].filter(Boolean).join(" ");
@@ -1199,14 +1181,12 @@ function screenProps(where: string, who: string, words: { screen: string; words:
     // (a company's name and a document's each one word, as the page checks count them: page.ts pageThings)
     const again = repeatedSentence(w.words.en, [...names, ...pageThings(s)], w.screen.endsWith(", its heading and line"));
     if (again) problems.push(`${where}: ${at(w)} says one thing twice: ${again}`);
-    for (const x of [...tenseSlips(w.words.en, now), ...tenseSlips(w.words.ar, now)]) problems.push(`${where}: ${at(w)} ${x}: "${w.words.en.slice(0, 200)}"`);
-    for (const x of strangersNamed(st, s, `${w.words.en}\n${w.words.ar}`, everParties)) problems.push(`${where}: ${at(w)} names ${x}, which has no part in the file: "${w.words.en.slice(0, 200)}"`);
-    for (const o of named) for (const n of [o.name.en, o.short.en].filter((x) => x.length >= 6 && !/[\u0600-\u06FF]/.test(x)))
-      if (w.words.ar.includes(n) && !w.words.ar.includes(o.name.ar) && !w.words.ar.includes(o.short.ar)) problems.push(`${where}: ${at(w)} names ${n} in English on its Arabic screen, where it has an Arabic name: "${w.words.ar.slice(0, 200)}"`);
-    for (const lang of ["en", "ar"] as const) { const d = twice(w.words[lang]); if (d) problems.push(`${where}: ${at(w)} lists "${d}" twice running: "${w.words[lang].slice(0, 200)}"`); }
+    for (const x of [...tenseSlips(w.words.en, now), ...tenseSlips(w.words.ru ?? "", now)]) problems.push(`${where}: ${at(w)} ${x}: "${w.words.en.slice(0, 200)}"`);
+    for (const x of strangersNamed(st, s, `${w.words.en}\n${w.words.ru ?? ""}`, everParties)) problems.push(`${where}: ${at(w)} names ${x}, which has no part in the file: "${w.words.en.slice(0, 200)}"`);
+    for (const lang of ["en"] as const) { const d = twice(w.words[lang]); if (d) problems.push(`${where}: ${at(w)} lists "${d}" twice running: "${w.words[lang].slice(0, 200)}"`); }
     // a change is said only where the value changed (docs/build/FACTS-PLAN.md step 4: "Goods: tiles → tiles" in the
     // importer's e-mail above a code's change, manual run E1, D803)
-    for (const lang of ["en", "ar"] as const) { const same = changedToItself(w.words[lang]); if (same) problems.push(`${where}: ${at(w)} says a change where nothing changed, "${same}": "${w.words[lang].slice(0, 200)}"`); }
+    for (const lang of ["en"] as const) { const same = changedToItself(w.words[lang]); if (same) problems.push(`${where}: ${at(w)} says a change where nothing changed, "${same}": "${w.words[lang].slice(0, 200)}"`); }
     // an eBL file's bill is the eBL in any one text, never a bill of lading as well (run L12, 11 November: the supplier read
     // "… issues its bill of lading, Sila sends them to the bank. Then you pass the eBL to the bank", D474)
     if (s.billKind === "ebl" && eblCalledBill(w.words.en))
@@ -1238,16 +1218,16 @@ function screenProps(where: string, who: string, words: { screen: string; words:
  * page checks (pageFaults) and the text checks (screenProps) as its own page is. Read on a view holding this file alone:
  * what its row says is its own, whatever else the desk holds.
  */
-function deskPages(org: string): { whose: string; blocks: PageBlock[]; part?: { tone: string; text: { en: string; ar: string } } }[] {
+function deskPages(org: string): { whose: string; blocks: PageBlock[]; part?: { tone: string; text: { en: string; } } }[] {
   const v0 = view(org), o = v0.orgs[org];
   if (!o || !v0.shipments.some((x) => x.id === id)) return [];
   const v = { ...v0, shipments: v0.shipments.filter((x) => x.id === id) }, whose = owns(nm(org));
   const asCard = (name: string, card: unknown): PageBlock => ({ id: name, shown: true, card });
   // (a list of questions as its screen lays each out: what it is about or who asked, then where it stands, what it waits
   // on and by when; list-page.ts questionRow)
-  type QRow = { about?: { en: string; ar: string }; asker?: { en: string; ar: string }; state?: { en: string; ar: string }; waiting?: { en: string; ar: string }; due?: { en: string; ar: string } };
+  type QRow = { about?: { en: string; }; asker?: { en: string; }; state?: { en: string; }; waiting?: { en: string; }; due?: { en: string; } };
   const asked = (name: string, rows: QRow[]): PageBlock => ({ id: name, shown: true,
-    rows: rows.map((r) => ({ heading: r.about ?? r.asker ?? { en: "", ar: "" }, line: r.waiting, more: [r.state, r.due].filter((x): x is { en: string; ar: string } => !!x) })) });
+    rows: rows.map((r) => ({ heading: r.about ?? r.asker ?? { en: "" }, line: r.waiting, more: [r.state, r.due].filter((x): x is { en: string; } => !!x) })) });
   if (org === CUSTOMS) {
     const files = sharedAt(v, ALL_POSTS).filter(isOpenForCustoms), desk = customsDesk(v, files, now), q = customsQuestions(v, files);
     return [{ whose: "customs' desk", blocks: [...desk.groups("all"), ...files.map((s) => asCard("a file's row", packRowCard(v, s, now)))] },
@@ -1308,7 +1288,7 @@ function deskFaults(where: string) {
 }
 // the companies a page may name, in both languages: a heading that names one says "it" under it (namedAgain)
 // (customs by the word the trade uses for it, "customs releases the goods" under "Customs release": a common noun, no name)
-const companies = () => Object.values(st.orgs).filter((o) => o.kind !== "operator" && o.kind !== "customs").flatMap((o) => [o.name.en, o.short.en, o.name.ar, o.short.ar]);
+const companies = () => Object.values(st.orgs).filter((o) => o.kind !== "operator" && o.kind !== "customs").flatMap((o) => [o.name.en, o.short.en]);
 /**
  * What the file's checks leave the importer to settle (open.ts flagsOnFile) is in its step and in the licensed broker's
  * signing step, whatever the finding (docs/build/FACTS-PLAN.md step 4: the invoice's origin reached the checks alone in
@@ -1356,7 +1336,7 @@ function screens(where: string, notices: State["notices"], mails: State["mails"]
       new: { tone: n.tone, act: n.tone === "done" ? undefined : actOf(n.act), on: n.tone === "wait" ? (n.on && "time" in n.on ? n.on.time : actOf(n.on as ActNow | undefined)) : undefined,
         need: n.tone === "wait" ? (n.need && "time" in n.need ? n.need.time : actOf(n.need as ActNow | undefined)) : undefined, ...(n.tone === "wait" ? { pending: n.act.on } : {}) },
       seen: (() => { const v = view(org), vs = v.shipments.find((x) => x.id === id); if (!vs) return undefined; const l = leadAct(v, vs, now, org), w = leadWords(v, vs, now, org); return { tone: l.tone, act: l.tone === "done" ? undefined : actOf(l.act), on: l.tone === "wait" && l.on && !("time" in l.on) ? actOf(l.on) : undefined, title: renderMsg(w.title, "en", { st: v, s: vs, viewer: org }), ...(l.tone === "wait" ? { pending: l.act.on } : {}) }; })(),
-      words: (() => { const w = leadWords(st, file(), now, org), ctx = { st, s: file(), viewer: org }; return { title: renderMsg(w.title, "en", ctx), ...(w.body ? { body: renderMsg(w.body, "en", ctx) } : {}), ar: renderMsg(w.title, "ar", ctx) }; })() }) + "\n");
+      words: (() => { const w = leadWords(st, file(), now, org), ctx = { st, s: file(), viewer: org }; return { title: renderMsg(w.title, "en", ctx), ...(w.body ? { body: renderMsg(w.body, "en", ctx) } : {}) }; })() }) + "\n");
   }
   // (the notices this step sent, beside those the act table sends for it: workflow/act-words.ts actNotices)
   if (process.env.ACTS_OUT) {
@@ -1392,7 +1372,7 @@ function screens(where: string, notices: State["notices"], mails: State["mails"]
     if (!s.checks.some((c) => c.state === "fail" && c.docs.some((id) => id === it.doc || s.checklist.find((i) => i.doc === id)?.type === it.type || st.docs[id]?.type === it.type))) problems.push(`${where}: the ${it.type} is sent back to its sender ("${it.reason?.en.slice(0, 160) ?? ""}"), and no failing check names it`);
   }
   // customs' own cards on a file shared with it (customs-card.ts), held to the file as every party's are
-  { const c = customsSeen(); if (c) textFaults(where, "customs'", customsWords(c), { reader: CUSTOMS, arabic: true }); }
+  { const c = customsSeen(); if (c) textFaults(where, "customs'", customsWords(c), { reader: CUSTOMS }); }
   // every desk and list each party reads the file on (deskPages)
   deskFaults(where);
   // the file as customs reads it, tab by tab (customs-page.ts), as the page draws it: nothing said twice on a tab
@@ -1411,8 +1391,8 @@ function screens(where: string, notices: State["notices"], mails: State["mails"]
     // and every other sentence its screens say about the file, its page draws and opens (page.ts, page-opens.ts)
     { const v = view(org), seen = v.shipments.find((x) => x.id === s.id);
       // (its step too, in both languages, as the page leads with it: D474's eBL named a bill of lading in a step)
-      if (seen) { const pa = planOf(org, arabic), step = p ? [{ screen: "step, its heading and line", words: { en: `${p.title}\n${typeof p.body === "string" ? p.body : ""}`, ar: pa ? `${pa.title}\n${typeof pa.body === "string" ? pa.body : ""}` : "" } }] : [];
-        textFaults(where, owns(nm(org)), [...step, ...ownWords(org)], { self: org, reader: org, arabic: true }); } }
+      if (seen) { const step = p ? [{ screen: "step, its heading and line", words: { en: `${p.title}\n${typeof p.body === "string" ? p.body : ""}` } }] : [];
+        textFaults(where, owns(nm(org)), [...step, ...ownWords(org)], { self: org, reader: org }); } }
     // its steps in the one order the whole file has them, whatever it is not shown (manual runs 1 and 2, 15 November:
     // the broker, shown neither the proforma nor when the documents came in, read the loading above the order's acceptance)
     { const v = view(org), seen = v.shipments.find((x) => x.id === s.id);
@@ -1423,9 +1403,9 @@ function screens(where: string, notices: State["notices"], mails: State["mails"]
       } }
     // its file's page as data (file-page.ts), as it reads it in each language: nothing said twice on the page, no row
     // saying its day in its heading and again on its line (run K3 on Test, 10 November)
-    { const pa = planOf(org, arabic), v = view(org), seen = v.shipments.find((x) => x.id === s.id);
-      if (seen && p && pa) {
-        const lead = { title: { en: p.title, ar: pa.title }, body: { en: typeof p.body === "string" ? p.body : "", ar: typeof pa.body === "string" ? pa.body : "" }, step: p.step,
+    { const v = view(org), seen = v.shipments.find((x) => x.id === s.id);
+      if (seen && p) {
+        const lead = { title: { en: p.title }, body: { en: typeof p.body === "string" ? p.body : "" }, step: p.step,
           links: [p.primary, p.secondary].flatMap((x) => x?.kind === "link" ? [x.href] : []), pays: [p.primary, p.secondary].some((x) => x?.kind === "payment") };
         // (the importer's and its broker's own file, tab by tab, as file-view.tsx draws it: own-page.ts; every other
         // party's page as party-screen.tsx draws it: file-page.ts)
@@ -1525,14 +1505,6 @@ function screens(where: string, notices: State["notices"], mails: State["mails"]
         differ("canAnswerSurrender", safe(() => R.canAnswerSurrender(v, a, d)), safe(() => R.canAnswerSurrender(st, a, e)));
       }
     }
-    // its step in Arabic
-    const q = planOf(org, arabic);
-    if (q) for (const [part, text] of [["title", q.title], ["body", q.body], ["action", q.primary?.label ?? ""]] as const) {
-      // (an empty body is a step whose card under it says all, in both languages alike: file-page.ts underLead; empty in
-      // one language only, the two say different things, as D467's did)
-      if (part === "body" && !text.trim()) { const en = planOf(org)?.body; if (typeof en === "string" && en.trim()) problems.push(`${where}: ${owns(nm(org))} step says nothing in Arabic under its title, and in English: "${en.slice(0, 160)}"`); continue; }
-      if (part !== "action" && !/[\u0600-\u06FF]/.test(text)) problems.push(`${where}: ${owns(nm(org))} step in Arabic has no Arabic ${part}: "${text.slice(0, 120)}"`);
-    }
   }
   // customs and each agency at its desk: the file is on the desk exactly while Sila lets that body see it, and what the
   // desk's own view of the file holds each act for is what Sila holds it for (its signals, its plan, its outcome)
@@ -1570,9 +1542,9 @@ function snapshotOf(where: string) {
   record(trace, observe(st, s, now), step);
   // nobody sees a document the trade's routing says it never should (TRADE-FLOWS §7, §8; workflow/sees.ts)
   for (const l of leaks(st, s)) problems.push(`${where}: ${nm(l.org)} (${l.role}) sees the ${st.docs[l.doc].type} ${st.docs[l.doc].number}: ${l.rule.why} (${l.rule.ref})`);
-  // (with each party's step, in English and Arabic, as its screen should lead with it: the app works it out for today's
+  // (with each party's step, as its screen should lead with it: the app works it out for today's
   // date, so that one too)
-  const today = Date.now(), stepOf = (o: string, at: number) => { const e = planOf(o, words, at), a = planOf(o, arabic, at); return { en: e?.title, ar: a?.title, act: e?.primary?.label, actAr: a?.primary?.label }; };
+  const today = Date.now(), stepOf = (o: string, at: number) => { const e = planOf(o, words, at); return { en: e?.title, act: e?.primary?.label }; };
   if (STATES) fs.writeFileSync(`${STATES}/${config}-${String(step).padStart(2, "0")}.json`, JSON.stringify({ where, now, id, parties: parties(),
     plans: Object.fromEntries(parties().map((o) => [o, { ...stepOf(o, now), today: stepOf(o, today) }])), st }));
   const notices = st.notices.slice(0, st.notices.length - seenNotices).reverse(), mails = st.mails.slice(0, st.mails.length - seenMails).reverse();
@@ -1583,29 +1555,29 @@ function snapshotOf(where: string) {
   // and holds what every text holds (workflow/text-props.ts), the e-mail as its reader gets it: its line, its facts and
   // the request its kind adds (mail/templates.ts), in each language
   for (const x of notices.filter((y) => y.href.includes(id) || y.title.en.includes(id) || y.body.en.includes(id))) {
-    textFaults(where, `a notice to ${nm(x.org)}`, [{ screen: "its heading and line", words: { en: `${x.title.en}\n${x.body.en}`, ar: `${x.title.ar}\n${x.body.ar}`, ru: `${x.title.ru ?? x.title.en}\n${x.body.ru ?? x.body.en}` } }], { self: x.org, reader: x.org, arabic: true });
+    textFaults(where, `a notice to ${nm(x.org)}`, [{ screen: "its heading and line", words: { en: `${x.title.en}\n${x.body.en}`, ru: `${x.title.ru ?? x.title.en}\n${x.body.ru ?? x.body.en}` } }], { self: x.org, reader: x.org });
     { const w = lowerStart(x.body.en); if (w) problems.push(`${where}: a notice to ${nm(x.org)} "${x.title.en}" ${w}`); }
   }
   for (const m of mails.filter((y) => y.shipment === id)) {
-    const to = st.orgs[m.to]?.name ?? { en: "", ar: "" };
+    const to = st.orgs[m.to]?.name ?? { en: "" };
     // (rendered as the outbox sends it, its box of the file's facts and all: fileFacts, manual run 1 of round 2, D895)
     const box = fileFacts(st.docs, file(), m.to);
     const r = workflowMail({ kind: mailKind(m), subject: m.subject, body: m.body, lines: m.lines, url: "https://sila.example/x", to, link: !!m.token, file: box }, "en");
     // the box names the file's goods: nothing above or below it in the same language names them again (in either case;
     // a line saying what changed, "before → after", says them as the change)
-    for (const [i, block] of r.text.split("— — —").entries()) {
-      const l = i === 0 ? "en" : "ar", key = plainText(box.goods[l]).replace(/…$/, "").slice(0, 30).toLowerCase();
+    for (const block of r.text.split("— — —")) {
+      const l = "en" as const, key = plainText(box.goods[l]).replace(/…$/, "").slice(0, 30).toLowerCase();
       const said = plainText(block).split("\n").filter((x) => !/[→←]/.test(x)).join("\n").toLowerCase();
-      if (key.length >= 12 && said.split(key).length - 1 > 1) problems.push(`${where}: an e-mail to ${nm(m.to)} (${mailKind(m)}) names the goods again beside its box, in ${l === "en" ? "English" : "Arabic"}: "${m.subject[l].slice(0, 120)}" / "${(m.body?.[l] ?? "").slice(0, 160)}"`);
+      if (key.length >= 12 && said.split(key).length - 1 > 1) problems.push(`${where}: an e-mail to ${nm(m.to)} (${mailKind(m)}) names the goods again beside its box, in English: "${m.subject[l].slice(0, 120)}" / "${(m.body?.[l] ?? "").slice(0, 160)}"`);
     }
-    // (as its reader gets it, each block of it on its own; and its Arabic subject and body)
+    // (as its reader gets it, each block of it on its own)
     // (its subject is a heading over its line, as a step's title is over its body: the line goes on from it, so only the
     // same sentence again counts there; below the subject, every sentence against every other)
     const [en, ...rest] = r.text.split("— — —");
-    textFaults(where, `an e-mail to ${nm(m.to)} (${mailKind(m)})`, [{ screen: "its subject, its heading and line", words: { en: `${m.subject.en}\n${m.body?.en && m.body.en !== m.subject.en ? m.body.en : ""}`, ar: "", ru: `${m.subject.ru ?? m.subject.en}\n${m.body ? m.body.ru ?? m.body.en : ""}` } },
+    textFaults(where, `an e-mail to ${nm(m.to)} (${mailKind(m)})`, [{ screen: "its subject, its heading and line", words: { en: `${m.subject.en}\n${m.body?.en && m.body.en !== m.subject.en ? m.body.en : ""}`, ru: `${m.subject.ru ?? m.subject.en}\n${m.body ? m.body.ru ?? m.body.en : ""}` } },
       // (with its box, the heading drops the file's number the subject carries: the heading is the subject either way)
-      ...[en.replace(m.subject.en, "").replace(m.subject.en.replace(` · ${id}`, ""), ""), ...rest].map((block) => ({ screen: "", words: { en: block, ar: "", ru: "" } })),
-      { screen: "", words: { en: "", ar: `${m.subject.ar}. ${m.body?.ar ?? ""}`, ru: "" } }], { self: m.to, reader: m.to, arabic: true });
+      ...[en.replace(m.subject.en, "").replace(m.subject.en.replace(` · ${id}`, ""), ""), ...rest].map((block) => ({ screen: "", words: { en: block, ru: "" } })),
+      { screen: "", words: { en: "", ru: "" } }], { self: m.to, reader: m.to });
     { const w = m.body?.en ? lowerStart(m.body.en) : undefined; if (w) problems.push(`${where}: an e-mail to ${nm(m.to)} "${m.subject.en}" ${w}`); }
   }
 
@@ -1644,25 +1616,25 @@ function snapshotOf(where: string) {
     // (and the name an asker gave a document Sila doesn't know: its own words, shown as it wrote them)
     for (const i of file()?.checklist.filter((y) => y.type === "OTHER" && y.addedBy === "asked") ?? [])
       if (!textSeen.has(`typed:${i.label.en}`)) { textSeen.add(`typed:${i.label.en}`); texts.push(JSON.stringify({ k: "typed", texts: [i.label.en, i.label.en[0].toLowerCase() + i.label.en.slice(1)] })); }
-    // (and the named place of the file's terms as the party picked it: a place the list has no Arabic name for reads the
-    // same in both languages, "FOB Ningbo" on the Arabic facts card too, as the owner settled)
+    // (and the named place of the file's terms as the party picked it: a place the list has no Russian name for reads the
+    // same in both languages, "FOB Ningbo" on the Russian facts card too, as the owner settled)
     // (and a foreign place the party wrote into the terms itself, "FOB Ningbo": kept as written, termsIn)
-    const tf = file(), tp = tf?.termsPlace ?? (tf?.incoterm ? { en: incotermOf(tf.incoterm).place, ar: incotermOf(tf.incoterm).place } : undefined);
-    if (tf && tp?.en && termsWords(tf).ar === termsWords(tf).en && !textSeen.has(`typed:${tp.en}`)) { textSeen.add(`typed:${tp.en}`); texts.push(JSON.stringify({ k: "typed", texts: [tp.en] })); }
+    const tf = file(), tp = tf?.termsPlace ?? (tf?.incoterm ? { en: incotermOf(tf.incoterm).place } : undefined);
+    if (tf && tp?.en && (termsWords(tf).ru ?? termsWords(tf).en) === termsWords(tf).en && !textSeen.has(`typed:${tp.en}`)) { textSeen.add(`typed:${tp.en}`); texts.push(JSON.stringify({ k: "typed", texts: [tp.en] })); }
     // (and a company's address as it registered it: a city it gave in one language only reads the same in both, on the
     // order the supplier answers too, "Registered address: Russia")
-    for (const o of Object.values(st.orgs)) for (const x of [o.city?.ar === o.city?.en ? o.city?.en : undefined, o.address?.street, o.address?.postCode])
+    for (const o of Object.values(st.orgs)) for (const x of [(o.city?.ru ?? o.city?.en) === o.city?.en ? o.city?.en : undefined, o.address?.street, o.address?.postCode])
       if (x && !textSeen.has(`typed:${x}`)) { textSeen.add(`typed:${x}`); texts.push(JSON.stringify({ k: "typed", texts: [x] })); }
     for (const o of Object.values(st.orgs)) if (!textSeen.has(`org:${o.id}:${o.short.en}`)) { textSeen.add(`org:${o.id}:${o.short.en}`); texts.push(JSON.stringify({ k: "org", id: o.id, kind: o.kind, short: o.short, name: o.name })); }
     const put = (r: object) => { const k = JSON.stringify(r); if (!textSeen.has(k)) { textSeen.add(k); texts.push(JSON.stringify({ step, ...r })); } };
-    for (const org of parties()) { const e = planOf(org), a = planOf(org, arabic); if (e) put({ k: "plan", role: roleOf(org), who: nm(org), tone: e.tone, en: [e.title, e.body, e.primary?.label, e.secondary?.label], ar: [a?.title, a?.body, a?.primary?.label, a?.secondary?.label] }); }
+    for (const org of parties()) { const e = planOf(org), r = planOf(org, russian); if (e) put({ k: "plan", role: roleOf(org), who: nm(org), tone: e.tone, en: [e.title, e.body, e.primary?.label, e.secondary?.label], ru: [r?.title, r?.body, r?.primary?.label, r?.secondary?.label] }); }
     // (and every other sentence the party's screens say about the file, its page draws and opens: page.ts, page-opens.ts)
-    for (const org of parties()) { const v = view(org), seen = v.shipments.find((x) => x.id === id); if (seen) for (const w of ownWords(org)) put({ k: "screen", role: roleOf(org), who: nm(org), screen: w.screen.replace(/ set \S+ /, " set "), en: [w.words.en], ar: [w.words.ar] }); }
-    { const c = customsSeen(); if (c) for (const w of customsWords(c)) put({ k: "screen", role: "customs", who: nm(CUSTOMS), screen: w.screen, en: [w.words.en], ar: [w.words.ar] }); }
-    for (const x of notices) put({ k: "notice", role: roleOf(x.org), who: nm(x.org), en: [x.title.en, x.body.en], ar: [x.title.ar, x.body.ar] });
-    for (const m of mails) put({ k: "mail", role: roleOf(m.to), who: nm(m.to), en: [m.subject.en, m.body?.en], ar: [m.subject.ar, m.body?.ar] });
-    for (const c of s.checks) put({ k: "check", state: c.state, en: [c.label.en, c.detail.en, ...Object.values(c.why ?? {}).map((w) => w.en)], ar: [c.label.ar, c.detail.ar, ...Object.values(c.why ?? {}).map((w) => w.ar)] });
-    for (const g of signalsOf(st, s, now)) put({ k: "signal", role: "customs", level: g.level, en: [g.text.en, g.why.en, g.more?.en], ar: [g.text.ar, g.why.ar, g.more?.ar] });
+    for (const org of parties()) { const v = view(org), seen = v.shipments.find((x) => x.id === id); if (seen) for (const w of ownWords(org)) put({ k: "screen", role: roleOf(org), who: nm(org), screen: w.screen.replace(/ set \S+ /, " set "), en: [w.words.en], ru: [w.words.ru] }); }
+    { const c = customsSeen(); if (c) for (const w of customsWords(c)) put({ k: "screen", role: "customs", who: nm(CUSTOMS), screen: w.screen, en: [w.words.en], ru: [w.words.ru] }); }
+    for (const x of notices) put({ k: "notice", role: roleOf(x.org), who: nm(x.org), en: [x.title.en, x.body.en], ru: [x.title.ru, x.body.ru] });
+    for (const m of mails) put({ k: "mail", role: roleOf(m.to), who: nm(m.to), en: [m.subject.en, m.body?.en], ru: [m.subject.ru, m.body?.ru] });
+    for (const c of s.checks) put({ k: "check", state: c.state, en: [c.label.en, c.detail.en, ...Object.values(c.why ?? {}).map((w) => w.en)], ru: [c.label.ru, c.detail.ru, ...Object.values(c.why ?? {}).map((w) => w.ru)] });
+    for (const g of signalsOf(st, s, now)) put({ k: "signal", role: "customs", level: g.level, en: [g.text.en, g.why.en, g.more?.en], ru: [g.text.ru, g.why.ru, g.more?.ru] });
   }
   if (SAME) {
     // (each party's step and every sentence its screens say, its notices and e-mails, the names masked by whose they are:
@@ -1672,19 +1644,19 @@ function snapshotOf(where: string) {
     const cast = mask(JSON.stringify(Object.fromEntries(parties().map((o) => [`{${o}}`, roleOf(o)]))));
     if (sameLast.get("cast") !== cast) { sameLast.set("cast", cast); same.push(JSON.stringify({ step, role: "", part: "cast", text: cast })); }
     for (const org of parties()) {
-      const role = roleOf(org), e = planOf(org), a = planOf(org, arabic), v = view(org), seen = v.shipments.find((x) => x.id === id);
-      const parts: Record<string, string[][]> = { plan: [[e?.title, e?.body, e?.primary?.label, e?.secondary?.label, a?.title, a?.body, a?.primary?.label, a?.secondary?.label].map((x) => (typeof x === "string" ? x : ""))] };
-      if (seen) for (const w of ownWords(org)) (parts[`screen:${w.screen.replace(/ set \S+ /, " set ")}`] ??= []).push([w.words.en, w.words.ar]);
+      const role = roleOf(org), e = planOf(org), r = planOf(org, russian), v = view(org), seen = v.shipments.find((x) => x.id === id);
+      const parts: Record<string, string[][]> = { plan: [[e?.title, e?.body, e?.primary?.label, e?.secondary?.label, r?.title, r?.body, r?.primary?.label, r?.secondary?.label].map((x) => (typeof x === "string" ? x : ""))] };
+      if (seen) for (const w of ownWords(org)) (parts[`screen:${w.screen.replace(/ set \S+ /, " set ")}`] ??= []).push([w.words.en]);
       for (const [part, xs] of Object.entries(parts)) {
         const text = mask(JSON.stringify(xs)), key = `${role}|${part}`;
         if (sameLast.get(key) !== text) { sameLast.set(key, text); same.push(JSON.stringify({ step, role, part, text })); }
       }
     }
     { const c = customsSeen(); if (c) { const parts: Record<string, string[][]> = {};
-      for (const w of customsWords(c)) (parts[`screen:${w.screen}`] ??= []).push([w.words.en, w.words.ar]);
+      for (const w of customsWords(c)) (parts[`screen:${w.screen}`] ??= []).push([w.words.en]);
       for (const [part, xs] of Object.entries(parts)) { const text = mask(JSON.stringify(xs)), key = `customs|${part}`; if (sameLast.get(key) !== text) { sameLast.set(key, text); same.push(JSON.stringify({ step, role: "customs", part, text })); } } } }
-    for (const x of notices) if (x.href.includes(id) || x.title.en.includes(id) || x.body.en.includes(id)) same.push(JSON.stringify({ step, role: roleOf(x.org), part: "notice", text: mask(JSON.stringify([x.title.en, x.body.en, x.title.ar, x.body.ar])) }));
-    for (const m of mails) if (m.shipment === id) same.push(JSON.stringify({ step, role: roleOf(m.to), part: "mail", text: mask(JSON.stringify([m.subject.en, m.body?.en ?? "", m.subject.ar, m.body?.ar ?? ""])) }));
+    for (const x of notices) if (x.href.includes(id) || x.title.en.includes(id) || x.body.en.includes(id)) same.push(JSON.stringify({ step, role: roleOf(x.org), part: "notice", text: mask(JSON.stringify([x.title.en, x.body.en, x.title.ru ?? "", x.body.ru ?? ""])) }));
+    for (const m of mails) if (m.shipment === id) same.push(JSON.stringify({ step, role: roleOf(m.to), part: "mail", text: mask(JSON.stringify([m.subject.en, m.body?.en ?? "", m.subject.ru ?? "", m.body?.ru ?? ""])) }));
   }
   for (const org of parties()) {
     const p = planOf(org), l = line(p);
@@ -1730,14 +1702,14 @@ function regulate(): boolean {
     if (!agenciesAct() || !agencyDecides(vs, org, v) || releasedBy(vs, org)) continue;
     const side = vs.agencies?.[org], c = checkSummary(agencyChecks(v, vs, v.orgs[org])), paths = agencyScope(st.orgs[org])?.paths ?? [];
     // an agency asks for a document before it checks the file: the certificate of conformity
-    if (pace === "agency-asks-docs" && !turned && !side?.checked) { turned = true; return at("asks for the certificate of conformity", () => COMMANDS.askDocuments(st, a, id, [{ type: "COC", text: { en: "The certificate of conformity for the model shipped", ar: "شهادة المطابقة للطراز المشحون" } }], iso(now + 10 * DAY))); }
+    if (pace === "agency-asks-docs" && !turned && !side?.checked) { turned = true; return at("asks for the certificate of conformity", () => COMMANDS.askDocuments(st, a, id, [{ type: "COC", text: { en: "The certificate of conformity for the model shipped" } }], iso(now + 10 * DAY))); }
     if (!side?.checked && !c.fail && !c.pending) return at("checks the documents before arrival", () => COMMANDS.markAgencyChecked(st, a, id));
     if (paths.length && !side?.plan && (side?.checked || hasArrived(vs, now))) {
       // (or another way than the one Sila suggests: the agency's to choose)
       const usual = suggestPath(v, vs, v.orgs[org])?.path ?? paths[0], other = pace === "agency-other-path" ? paths.find((x) => x !== usual) : undefined;
       if (other) turned = true;
       const path = other ?? usual, on = vs.eta ?? iso(arrival());
-      return at(`plans the goods' check on arrival (${path})`, () => COMMANDS.planAgency(st, a, id, path, needsBooking(st.orgs[org], path) ? { on, place: { en: "Inspection yard", ar: "ساحة المعاينة" } } : undefined));
+      return at(`plans the goods' check on arrival (${path})`, () => COMMANDS.planAgency(st, a, id, path, needsBooking(st.orgs[org], path) ? { on, place: { en: "Inspection yard" } } : undefined));
     }
     const o = side?.outcome, kinds = outcomesOf(st.orgs[org]);
     if ((!o || !finalFor(st.orgs[org], o.kind)) && !outcomeBlockers(v, vs, org, "-").length) {
@@ -1768,7 +1740,6 @@ function dailyRound(where: string) {
   COMMANDS.sendDigests(st, null as never);
   for (const m of st.mails.slice(0, st.mails.length - mails).filter((x) => x.kind === "digest")) {
     if (m.to === imp && m.lines?.some((l) => /·/.test(l.en) && st.notices.some((n) => n.org === imp && n.read && l.en.startsWith(n.title.en)))) problems.push(`${where}: ${nm(imp)}'s digest repeats what it has read`);
-    for (const l of HOME.language === "ar" ? [m.subject, ...(m.lines ?? [])] : []) { const left = english(l.ar); if (left.length) problems.push(`${where}: the digest to ${nm(m.to)} keeps English in Arabic (${[...new Set(left)].join(", ")}): "${l.ar.slice(0, 160)}"`); }
   }
 }
 /** the party about to act was told to (Sila's own acts aside) */
@@ -1786,7 +1757,7 @@ function doing(org: string, what: string, f: () => void) {
  * A party's act leaves its entry: in the file's History (an act on the file), or in the company's audit (an act on a
  * company or a person); a message is its own record, in its thread, and Sila's scheduled jobs keep theirs (a screening's
  * alert, a tariff's version), writing to a file's History only what they change on it. Each entry is in English and
- * Arabic with who acted, and one act never writes the same entry twice.
+ * Russian with who acted, and one act never writes the same entry twice.
  */
 function recorded(org: string, what: string, f: () => void) {
   const was = st.shipments.find((s) => s.id === id), open = !!was && !was.cancelled;
@@ -1797,7 +1768,7 @@ function recorded(org: string, what: string, f: () => void) {
   if (!s) return; // (deleted: nothing of it is kept)
   const added = s.events.slice(before);
   if (!added.length && st.audit.length === audits && st.messages.length === messages && org !== "sila") problems.push(`${what}: leaves no entry in the file's History or the company's audit`);
-  for (const e of added) if (!e.action.en.trim() || !e.action.ar.trim() || !e.actor.en.trim() || !e.actor.ar.trim()) problems.push(`${what}: a History entry without its words or who acted: "${e.action.en}"`);
+  for (const e of added) if (!e.action.en.trim() || !e.actor.en.trim()) problems.push(`${what}: a History entry without its words or who acted: "${e.action.en}"`);
   for (let i = 1; i < added.length; i++) if (added[i - 1].action.en === added[i].action.en && added[i - 1].actor.en === added[i].actor.en) problems.push(`${what}: the History says it twice: "${added[i].action.en}"`);
 }
 /**
@@ -1882,7 +1853,7 @@ function entered(type: string, part?: number): Entered {
   const both = pace === "two-suppliers" && !!s.suppliers?.length, opening = s.opened ?? s.lines;
   const second = opening.find((l) => /^(0[1-9]|1\d|2[0-4])/.test(l.hs ?? "")) ?? opening[0];
   const own = both && ["INV", "PL", "COO"].includes(type) ? (part ? [second] : opening) : undefined;
-  const lines = (two ? opening : own ?? s.lines).map((l) => ({ ...l, desc: l.desc ?? { en: "Goods", ar: "بضاعة" }, qty: 100 / half, unit: "pcs", unitPrice: 10, value: 1000 / half, netKg: 100 / half, grossKg: 110 / half, packages: 10 / half, origin: lineOrigin ?? s.origin.country,
+  const lines = (two ? opening : own ?? s.lines).map((l) => ({ ...l, desc: l.desc ?? { en: "Goods" }, qty: 100 / half, unit: "pcs", unitPrice: 10, value: 1000 / half, netKg: 100 / half, grossKg: 110 / half, packages: 10 / half, origin: lineOrigin ?? s.origin.country,
     // (a vehicle's year of manufacture, which the law asks on its invoice: made last year)
     year: new Date(now).getUTCFullYear() - 1 }));
   const total = lines.reduce((x, l) => x + l.value, 0);
@@ -2280,7 +2251,7 @@ function verifyMove(): boolean {
   if (!v) return false;
   const o = st.orgs[v.org], sila = actor("sila");
   if (o.kyb?.given && o.kyb.checks.registry.state !== "ok") {
-    COMMANDS.diligenced(st, null, o.id, { checks: [{ key: "papers", state: "clear", at: iso(now), source: { en: "", ar: "" }, note: { en: "", ar: "" }, read: [] }], extract: { read: true, number: true, name: true, signatory: true }, letter: { read: true, account: true, name: true } } as never);
+    COMMANDS.diligenced(st, null, o.id, { checks: [{ key: "papers", state: "clear", at: iso(now), source: { en: "" }, note: { en: "" }, read: [] }], extract: { read: true, number: true, name: true, signatory: true }, letter: { read: true, account: true, name: true } } as never);
     snapshot(`Sila's checks run on ${owns(nm(o.id))} application`);
     return true;
   }
@@ -2453,10 +2424,10 @@ function moveOnce(): boolean {
   }
   // the parties write to each other about the file: the importer to its supplier, which answers; then to its broker
   if (pace === "messages" && st.orgs[s.exporter]) {
-    const say = (en: string, ar: string) => ({ en, ar });
-    if (!once.has("m1")) { once.add("m1"); taking(imp, "writes to its supplier", () => COMMANDS.sendMessage(st, actor(imp), s.exporter, say("Please confirm the packing", "يرجى تأكيد التعبئة"), id)); return true; }
-    if (!once.has("m2")) { once.add("m2"); ofItsOwn(s.exporter, "answers, and the importer reads it", () => { COMMANDS.sendMessage(st, actor(s.exporter), imp, say("Confirmed: 10 cartons", "مؤكد: 10 كراتين"), id); COMMANDS.readMessages(st, actor(imp), s.exporter, id); }); return true; }
-    if (s.broker && !once.has("m3")) { once.add("m3"); ofItsOwn(imp, "writes to its broker, who reads it", () => { COMMANDS.sendMessage(st, actor(imp), s.broker!, say("Please confirm the packing", "يرجى تأكيد التعبئة"), id); COMMANDS.readMessages(st, actor(s.broker!), imp, id); }); return true; }
+    const say = (en: string) => ({ en });
+    if (!once.has("m1")) { once.add("m1"); taking(imp, "writes to its supplier", () => COMMANDS.sendMessage(st, actor(imp), s.exporter, say("Please confirm the packing"), id)); return true; }
+    if (!once.has("m2")) { once.add("m2"); ofItsOwn(s.exporter, "answers, and the importer reads it", () => { COMMANDS.sendMessage(st, actor(s.exporter), imp, say("Confirmed: 10 cartons"), id); COMMANDS.readMessages(st, actor(imp), s.exporter, id); }); return true; }
+    if (s.broker && !once.has("m3")) { once.add("m3"); ofItsOwn(imp, "writes to its broker, who reads it", () => { COMMANDS.sendMessage(st, actor(imp), s.broker!, say("Please confirm the packing"), id); COMMANDS.readMessages(st, actor(s.broker!), imp, id); }); return true; }
   }
   // ---- the companies and people on the file change while it runs: the appointment ended, by the importer or its
   // broker; the importer's consent to send files to customs withdrawn; the supplier or the broker suspended, then
@@ -2553,7 +2524,7 @@ function moveOnce(): boolean {
     taking("sila", `Sila's daily screening finds a possible sanctions match for ${nm(watch)}, and its due diligence a news report`, () => {
       COMMANDS.screened(st, null, watch, { name: o.name.en, matches: [{ list: "un", ref: "QDe.161", listed: o.name.en.toUpperCase(),
       words: o.name.en.split(/\s+/).slice(0, 20).map((w) => ({ ours: w.slice(0, 80), listed: w.toUpperCase().slice(0, 80), how: "same" as const })), unmatched: { ours: [], listed: [] } }] });
-      COMMANDS.diligenced(st, null, watch, { checks: [{ key: "media", state: "found", at: iso(now), source: { en: "News search", ar: "بحث الأخبار" }, note: { en: "A report names a company of this name", ar: "تقرير يذكر شركة بهذا الاسم" }, read: [] }] } as never);
+      COMMANDS.diligenced(st, null, watch, { checks: [{ key: "media", state: "found", at: iso(now), source: { en: "News search" }, note: { en: "A report names a company of this name" }, read: [] }] } as never);
     });
     return true;
   }
@@ -2575,7 +2546,7 @@ function moveOnce(): boolean {
       taking("sila", `adds a person at ${nm(k)}, who joins; corrects their name, and removes ${owns(was.name.en)} access`, () => {
         const p = COMMANDS.addPersonAt(st, actor("sila"), k, { name: "Trade Finance Desk", email: `tfdesk@${k}.example` })!;
         COMMANDS.joined(st, { org: k, person: p });
-        COMMANDS.renamePersonAt(st, actor("sila"), k, p, { en: "Trade finance operations", ar: "عمليات تمويل التجارة" });
+        COMMANDS.renamePersonAt(st, actor("sila"), k, p, { en: "Trade finance operations" });
         COMMANDS.removePersonAt(st, actor("sila"), k, was.id);
       });
       return true;
@@ -2823,7 +2794,7 @@ function moveOnce(): boolean {
   // the supplier's packing list sent in the invoice's place (the form warned of its title, and the supplier signed it):
   // the importer, opening it, sends it back
   if (pace === "wrong-slot" && !turned && inv?.doc && inv.state !== "needs_correction" && rules.canReturn(st, actor(imp), s, inv)) {
-    taking(imp, "sends back the packing list sent as the commercial invoice", () => COMMANDS.returnItem(st, actor(imp), id, inv.key, { en: "The file sent is the packing list, not the commercial invoice", ar: "الملف المرسل قائمة التعبئة لا الفاتورة التجارية" })); return true;
+    taking(imp, "sends back the packing list sent as the commercial invoice", () => COMMANDS.returnItem(st, actor(imp), id, inv.key, { en: "The file sent is the packing list, not the commercial invoice" })); return true;
   }
   // a document sent back once its deadline had passed: its deadline no longer applies (D800)
   // (where every document came in on its last day and could be filed at once, the importer reads one the day after its
@@ -2835,15 +2806,15 @@ function moveOnce(): boolean {
     if (first) { now = Math.max(now, Date.parse(first.dueAt!) + DAY); dailyRound(`the day after the ${first.label.en.toLowerCase()} was due`); }
   }
   const lateBack = pace === "returned-late" && !turned ? s.checklist.find((i) => lateable(i) && homeDay(now) > homeDay(Date.parse(i.dueAt!))) : undefined;
-  if (lateBack) { taking(imp, `sends the ${lateBack.label.en} back for correction after its deadline`, () => COMMANDS.returnItem(st, actor(imp), id, lateBack.key, { en: "The marks and numbers differ from the packing list", ar: "العلامات والأرقام تختلف عن قائمة التعبئة" })); return true; }
-  if (pace === "returns-invoice" && !turned && inv?.doc && inv.state === "checked") { taking(imp, "sends the commercial invoice back for correction", () => COMMANDS.returnItem(st, actor(imp), id, inv.key, { en: "The unit price differs from the proforma", ar: "سعر الوحدة يختلف عن الفاتورة المبدئية" })); return true; }
+  if (lateBack) { taking(imp, `sends the ${lateBack.label.en} back for correction after its deadline`, () => COMMANDS.returnItem(st, actor(imp), id, lateBack.key, { en: "The marks and numbers differ from the packing list" })); return true; }
+  if (pace === "returns-invoice" && !turned && inv?.doc && inv.state === "checked") { taking(imp, "sends the commercial invoice back for correction", () => COMMANDS.returnItem(st, actor(imp), id, inv.key, { en: "The unit price differs from the proforma" })); return true; }
   // customs asks a question on the file sent to it before arrival
-  if (pace === "customs-asks" && !turned && atCustoms(s) && s.declaration.state === "not_ready") { taking(CUSTOMS, "asks the importer a question", () => COMMANDS.askQuestion(st, actor(CUSTOMS), id, { en: "What is the unit price before the discount?", ar: "ما سعر الوحدة قبل الخصم؟" })); return true; }
+  if (pace === "customs-asks" && !turned && atCustoms(s) && s.declaration.state === "not_ready") { taking(CUSTOMS, "asks the importer a question", () => COMMANDS.askQuestion(st, actor(CUSTOMS), id, { en: "What is the unit price before the discount?" })); return true; }
   // and, once its bank issues the credit, asks the bank to amend it where it reads something to change (its own reading:
   // Sila compares nothing), by sending it back with its reason, once
   const credit = s.checklist.find((i) => i.type === "LC"), issued = credit?.doc ? st.docs[credit.doc] : undefined;
   if (["amended", "amendment-declined", "amendment-rejected"].includes(pace) && !turned && credit && issued && st.orgs[issued.submittedBy]?.kind === "bank" && issued.version === 1 && !credit.amendAsked && issued.amendment?.state !== "pending" && rules.canReturn(st, actor(imp), s, credit)) {
-    taking(imp, "asks its bank to amend the credit", () => COMMANDS.returnItem(st, actor(imp), id, credit.key, { en: "Extend the latest shipment date by two weeks", ar: "مدّدوا آخر موعد للشحن أسبوعين" })); return true;
+    taking(imp, "asks its bank to amend the credit", () => COMMANDS.returnItem(st, actor(imp), id, credit.key, { en: "Extend the latest shipment date by two weeks" })); return true;
   }
   // the importer cancels the file once its credit is issued and taken: the cancellation goes to the credit's bank, and
   // the credit is cancelled only with its beneficiary's agreement (UCP 600 Art. 10(a)); the seller agrees, or keeps it
@@ -2898,7 +2869,7 @@ function moveOnce(): boolean {
   const food = s.lines.find((l) => l.hs?.startsWith("0201"));
   if ((pace === "measure-test" || pace === "measure-ban") && !turned && rsn && food && invoiced && !isDeclared(s)) {
     taking("sila", `records Rosselkhoznadzor's directive on the goods from their origin (${pace === "measure-ban" ? "a ban" : "every consignment sampled"})`, () => COMMANDS.publishBan(st, actor("sila"), { body: rsn.id, ref: "RSN-M-26-114", issued: iso(now), hs: [food.hs!.slice(0, 6)],
-      product: { en: "Chilled beef", ar: "Chilled beef", ru: "Говядина охлажденная" }, countries: [s.origin.country], action: pace === "measure-ban" ? "ban" : "test", hazard: { en: "Foot-and-mouth disease reported", ar: "Foot-and-mouth disease reported", ru: "Сообщение о ящуре" } }));
+      product: { en: "Chilled beef", ru: "Говядина охлажденная" }, countries: [s.origin.country], action: pace === "measure-ban" ? "ban" : "test", hazard: { en: "Foot-and-mouth disease reported", ru: "Сообщение о ящуре" } }));
     return true;
   }
   const measure = (st.measures ?? []).find((m) => m.ref === "RSN-M-26-114" && !m.lifted);
@@ -2906,16 +2877,16 @@ function moveOnce(): boolean {
   // a body's ban on the goods from their origin, recorded by Sila from its circular: lifted, or the file cancelled under it
   if ((pace === "ban-lifted" || pace === "ban-cancels") && !turned && invoiced && !isDeclared(s)) {
     taking("sila", "records a customs circular banning the goods from their origin", () => COMMANDS.publishBan(st, actor("sila"), { body: CUSTOMS, ref: "FCS-C-26-31", issued: iso(now),
-      product: { en: "These goods", ar: "هذه البضاعة" }, hazard: { en: "Pending a safety review of the origin's exports", ar: "إلى حين مراجعة سلامة صادرات بلد المنشأ" }, hs: [s.lines[0].hs!], countries: [s.origin.country] }));
+      product: { en: "These goods" }, hazard: { en: "Pending a safety review of the origin's exports" }, hs: [s.lines[0].hs!], countries: [s.origin.country] }));
     return true;
   }
   if (pace === "ban-lifted" && turned && (st.measures ?? []).some((m) => m.ref === "FCS-C-26-31" && !m.lifted)) { ofItsOwn("sila", "records the ban lifted", () => COMMANDS.liftBan(st, actor("sila"), { body: CUSTOMS, lifts: ["FCS-C-26-31"], ref: "FCS-C-26-44", issued: iso(now) })); return true; }
   // a document rule Sila's staff add for these goods from a change the watcher found; the post's head signs it
   if (pace === "rule-added" && !turned && proformaIn && !isDeclared(s)) {
     taking("sila", "adds a document rule from a change the watcher found", () => {
-      COMMANDS.regulationChanged(st, actor("sila"), { source: "fts-news", publisher: { en: "FCS", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 32/2026: pre-shipment inspection"], removed: [] });
+      COMMANDS.regulationChanged(st, actor("sila"), { source: "fts-news", publisher: { en: "FCS" }, title: { en: "Circulars" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 32/2026: pre-shipment inspection"], removed: [] });
       COMMANDS.addRule(st, actor("sila"), { layer: "goods", type: "INSPECTION", owner: "exporter", due: "before_shipping", when: { hs: [s.lines[0].hs!.slice(0, 4)] },
-        source: { en: "FCS Circular 32/2026", ar: "تعميم الجمارك 32/2026" }, note: { en: "A pre-shipment inspection certificate", ar: "شهادة فحص قبل الشحن" } });
+        source: { en: "FCS Circular 32/2026" }, note: { en: "A pre-shipment inspection certificate" } });
       COMMANDS.decideRegChange(st, actor("sila"), st.regChanges![0].id, "rules_changed", "A pre-shipment inspection is now asked for these goods", [st.rules.at(-1)!.id]);
     });
     return true;
@@ -2943,36 +2914,36 @@ function moveOnce(): boolean {
   // the corrected bill is issued against it (its own originals then travel again)
   const billIn = s.checklist.find((i) => i.type === "BL" && !!i.doc && i.state !== "needs_correction");
   if (pace === "paper-amended" && !turned && billIn && s.originalsSent && !isDeclared(s) && rules.canReturn(st, actor(imp), s, billIn)) {
-    taking(imp, `sends the ${billIn.label.en} back for correction once its originals reached it`, () => COMMANDS.returnItem(st, actor(imp), id, billIn.key, { en: "The notify party is not ours", ar: "طرف الإشعار ليس لنا" }));
+    taking(imp, `sends the ${billIn.label.en} back for correction once its originals reached it`, () => COMMANDS.returnItem(st, actor(imp), id, billIn.key, { en: "The notify party is not ours" }));
     return true;
   }
   // every document from another party sent back once for correction as it comes in: by the importer, or its broker
   const returner = pace === "returns-every" ? imp : pace === "broker-returns" ? s.broker : undefined;
   const back = returner && s.checklist.find((i) => !!i.doc && !once.has(i.key) && i.state !== "needs_correction" && !["MANDATE", "LC"].includes(i.type) && st.orgs[i.owner]?.kind !== "bank"
     && rules.canReturn(st, actor(returner), s, i));
-  if (returner && back) { once.add(back.key); taking(returner, `sends the ${back.label.en} back for correction`, () => COMMANDS.returnItem(st, actor(returner), id, back.key, { en: "The marks and numbers differ from the packing list", ar: "العلامات والأرقام تختلف عن قائمة التعبئة" })); return true; }
+  if (returner && back) { once.add(back.key); taking(returner, `sends the ${back.label.en} back for correction`, () => COMMANDS.returnItem(st, actor(returner), id, back.key, { en: "The marks and numbers differ from the packing list" })); return true; }
   // customs asks for documents on the file sent to it: the invoice again, and one not on the file
   const invIn = s.checklist.some((i) => i.type === "INV" && !!i.doc);
   if (pace === "customs-asks-docs" && !turned && atCustoms(s) && !isDeclared(s) && invIn) {
-    taking(CUSTOMS, "asks for the invoice again and the contract of sale", () => COMMANDS.askDocuments(st, actor(CUSTOMS), id, [{ type: "INV", text: { en: "Show the discount line by line", ar: "بيّنوا الخصم بنداً بنداً" } }, { type: "CONTRACT", text: { en: "The contract of sale, for the price agreed", ar: "عقد البيع، للسعر المتفق عليه" } }], iso(now + 7 * DAY))); return true;
+    taking(CUSTOMS, "asks for the invoice again and the contract of sale", () => COMMANDS.askDocuments(st, actor(CUSTOMS), id, [{ type: "INV", text: { en: "Show the discount line by line" } }, { type: "CONTRACT", text: { en: "The contract of sale, for the price agreed" } }], iso(now + 7 * DAY))); return true;
   }
   // customs asks for the invoice again; the importer answers in words, customs insists, and the invoice is asked of its issuer
   if (pace === "answered-in-words" && !turned && atCustoms(s) && !isDeclared(s) && invIn) {
-    taking(CUSTOMS, "asks for the invoice again", () => COMMANDS.askDocuments(st, actor(CUSTOMS), id, [{ type: "INV", text: { en: "Show the discount line by line", ar: "بيّنوا الخصم بنداً بنداً" } }])); return true;
+    taking(CUSTOMS, "asks for the invoice again", () => COMMANDS.askDocuments(st, actor(CUSTOMS), id, [{ type: "INV", text: { en: "Show the discount line by line" } }])); return true;
   }
   const askedQ = s.customs.questions.find((q) => !!q.type && q.state === "open" && !q.thread?.length);
   if (pace === "answered-in-words" && askedQ && !once.has("words") && isDo(imp)) {
-    once.add("words"); doing(imp, "answers in words instead of the document", () => COMMANDS.replyQuestion(st, actor(imp), id, askedQ.id, { en: "The invoice in the file already shows the discount", ar: "الفاتورة في الملف تبيّن الخصم" })); return true;
+    once.add("words"); doing(imp, "answers in words instead of the document", () => COMMANDS.replyQuestion(st, actor(imp), id, askedQ.id, { en: "The invoice in the file already shows the discount" })); return true;
   }
   const worded = s.customs.questions.find((q) => !!q.type && q.state === "answered" && q.thread?.length === 1);
   if (pace === "answered-in-words" && worded && !once.has("insists")) {
-    once.add("insists"); ofItsOwn(CUSTOMS, "insists on the document", () => COMMANDS.replyQuestion(st, actor(CUSTOMS), id, worded.id, { en: "We need the corrected invoice itself", ar: "نحتاج الفاتورة المصحّحة نفسها" })); return true;
+    once.add("insists"); ofItsOwn(CUSTOMS, "insists on the document", () => COMMANDS.replyQuestion(st, actor(CUSTOMS), id, worded.id, { en: "We need the corrected invoice itself" })); return true;
   }
   // customs asks a question, the importer answers, customs replies, and the importer answers again
-  if (pace === "question-follow-up" && !turned && atCustoms(s) && !isDeclared(s)) { taking(CUSTOMS, "asks the importer a question", () => COMMANDS.askQuestion(st, actor(CUSTOMS), id, { en: "What is the unit price before the discount?", ar: "ما سعر الوحدة قبل الخصم؟" })); return true; }
+  if (pace === "question-follow-up" && !turned && atCustoms(s) && !isDeclared(s)) { taking(CUSTOMS, "asks the importer a question", () => COMMANDS.askQuestion(st, actor(CUSTOMS), id, { en: "What is the unit price before the discount?" })); return true; }
   const answered = s.customs.questions.find((q) => !q.type && q.state === "answered" && !q.thread?.length);
   if (pace === "question-follow-up" && answered && !once.has("follow-up")) {
-    once.add("follow-up"); ofItsOwn(CUSTOMS, "replies to the importer's answer", () => COMMANDS.replyQuestion(st, actor(CUSTOMS), id, answered.id, { en: "Then what list price is the discount taken from?", ar: "فمن أي سعر قائمة يُحسم الخصم؟" })); return true;
+    once.add("follow-up"); ofItsOwn(CUSTOMS, "replies to the importer's answer", () => COMMANDS.replyQuestion(st, actor(CUSTOMS), id, answered.id, { en: "Then what list price is the discount taken from?" })); return true;
   }
   // the importer's bank asks the importer for a document of the deal, as every party asks ("Request a document")
   if (pace === "bank-asks" && !turned && s.bank && bankSpace(st, s, s.bank) && !rules.askRefusal(st, s, actor(s.bank), "CONTRACT", s.importer)) {
@@ -3001,7 +2972,7 @@ function moveOnce(): boolean {
   // correction to it (its own send back isn't offered there), and the importer asks the seller (manual run E5, D854)
   const billRefused = pace === "named-bill" && s.broker && s.broker !== imp && !once.has("broker-asks")
     ? s.checklist.find((i) => TRANSPORT.includes(i.type) && i.state === "needs_correction" && !!i.bankReturn && rules.canAskImporter(st, actor(s.broker!), s, i)) : undefined;
-  if (billRefused) { once.add("broker-asks"); taking(s.broker!, `asks ${nm(imp)} for a correction to the ${billRefused.label.en}`, () => COMMANDS.askImporter(st, actor(s.broker!), id, billRefused.key, { en: "The notify party differs from the declaration", ar: "طرف الإشعار يختلف عن البيان" })); return true; }
+  if (billRefused) { once.add("broker-asks"); taking(s.broker!, `asks ${nm(imp)} for a correction to the ${billRefused.label.en}`, () => COMMANDS.askImporter(st, actor(s.broker!), id, billRefused.key, { en: "The notify party differs from the declaration" })); return true; }
   { const p = planOf(imp);
     if (p?.tone === "do" && p.primary?.kind === "askSeller") { const key = (p.primary as { key: string }).key; doing(imp, `asks ${nm(s.checklist.find((i) => i.key === key)?.owner)} for the correction its broker asked`, () => COMMANDS.answerBrokerAsk(st, actor(imp), id, key, { seller: true })); return true; } }
   // the seller makes a set for its own bank, to present outside Sila (Sila makes its PDF); or presents a set of what it
@@ -3086,7 +3057,7 @@ function moveOnce(): boolean {
     // a question from customs: answered in words, in the file
     if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href.endsWith("#questions")) {
       const q = file().customs.questions.find((x) => x.state === "open")!, again = !!q.answer || !!q.thread?.length;
-      doing(org, again ? "replies in the question's conversation" : "answers customs' question", () => (again ? COMMANDS.replyQuestion : COMMANDS.answerQuestion)(st, actor(org), id, q.id, again ? { en: "The list price is USD 12; the discount is 2 a piece for the volume", ar: "سعر القائمة 12 دولاراً؛ والخصم 2 للقطعة للكمية" } : { en: "USD 10 a piece; there is no discount", ar: "10 دولارات للقطعة؛ لا يوجد خصم" }));
+      doing(org, again ? "replies in the question's conversation" : "answers customs' question", () => (again ? COMMANDS.replyQuestion : COMMANDS.answerQuestion)(st, actor(org), id, q.id, again ? { en: "The list price is USD 12; the discount is 2 a piece for the volume" } : { en: "USD 10 a piece; there is no discount" }));
       return true;
     }
     // the collection unpaid: the seller instructs its bank, as the turn has it: hold the documents while the buyer may
@@ -3951,7 +3922,7 @@ on("paths")("the paths that go wrong", () => {
     // (no card setting the credit against the application: the importer reads its credit, as with any document)
     expect(titleOf("gorizont")).not.toMatch(/against your application/);
     // it asks the bank to amend it, sending the credit back with its reason
-    COMMANDS.returnItem(st, actor("gorizont"), id, lc.key, { en: "Amount: USD 1,000. Latest shipment after the sailing.", ar: "المبلغ 1,000 دولار." });
+    COMMANDS.returnItem(st, actor("gorizont"), id, lc.key, { en: "Amount: USD 1,000. Latest shipment after the sailing." });
     expect(titleOf("severny")).toMatch(/asks for an amendment to the credit|^Issue the amendment to the letter of credit/);
   });
 
@@ -4561,7 +4532,7 @@ on("paths")("the eBL's paths that go wrong", () => {
   });
 
   it("the seller's own bank in the chain: title passes through it, and the credit's bank examines once the eBL reaches it", () => {
-    st.orgs.sino = { ...st.orgs.severny, id: "sino", name: { en: "Sino Trade Bank", ar: "Sino Trade Bank" }, short: { en: "Sino Bank", ar: "Sino Bank" }, country: "CN", email: "tf@sino.example", member: true };
+    st.orgs.sino = { ...st.orgs.severny, id: "sino", name: { en: "Sino Trade Bank" }, short: { en: "Sino Bank" }, country: "CN", email: "tf@sino.example", member: true };
     st.people["p-sino"] = { ...Object.values(st.people).find((p) => p.org === "severny")!, id: "p-sino", org: "sino", email: "tf@sino.example" };
     openFile("lc", "ebl");
     COMMANDS.nameSellerBank(st, actor("ningbo"), id, "sino");

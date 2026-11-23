@@ -102,25 +102,25 @@ export function pageSeen(blocks: PageBlock[], lang: Lang): { where: string; head
  * saidTwiceOnPage, leftToSay): the companies' (one word, the same for each), and the documents' (pageThings).
  */
 export function pageNames(st: Pick<State, "orgs">, s: Pick<Shipment, "checklist" | "lines">): string[] {
-  const orgs = Object.values(st.orgs).filter((o) => o.kind !== "operator").flatMap((o) => [o.name.en, o.short.en, o.name.ar, o.short.ar]);
+  const orgs = Object.values(st.orgs).filter((o) => o.kind !== "operator").flatMap((o) => [o.name.en, o.short.en]);
   return kept(`${orgs.join("\u0000")}\u0001${thingsKey(s)}`, () => [...orgs, ...pageThings(s)]);
 }
 /** The documents a page may name, and the goods the file declares, each one word of its own as the page measures it
  * (text-props.ts wordsOf): two sentences naming two documents say two things, and two sentences about the same goods
- * (its code on the invoice, its duty-free claim) say two things about them. (Release run 389: the Arabic name of
- * lamps, the tariff's description of 300 characters, made the two read as one.) */
+ * (its code on the invoice, its duty-free claim) say two things about them. (Release run 389: the tariff's name of
+ * lamps, a description of 300 characters, made the two read as one.) */
 export function pageThings(s: Pick<Shipment, "checklist" | "lines">): string[] {
   return kept(`\u0002${thingsKey(s)}`, () => [...catalogThings(), ...spellings(s.checklist.map((i) => i.label)), ...goodsNames(s)]);
 }
 /** The goods' names as a page writes them, with or without the full stop a description may end on. */
-const goodsNames = (s: Pick<Shipment, "lines">) => [...new Set((s.lines ?? []).flatMap((l) => [l.desc.en, l.desc.ar])
+const goodsNames = (s: Pick<Shipment, "lines">) => [...new Set((s.lines ?? []).flatMap((l) => [l.desc.en])
   .flatMap((x) => [x.trim(), x.trim().replace(/[.\s]+$/, "")]).filter((x) => x.length > 3))];
-const spellings = (xs: Bi[]) => xs.flatMap((x) => [x.en, x.en.charAt(0).toLowerCase() + x.en.slice(1), x.ar]);
+const spellings = (xs: Bi[]) => xs.flatMap((x) => [x.en, x.en.charAt(0).toLowerCase() + x.en.slice(1)]);
 let catalog: string[] | undefined;
 // (a document's name and a post's, each one thing however many words it has: "Big Port of Saint Petersburg")
 const catalogThings = () => (catalog ??= spellings([...Object.values(DOC).flatMap((d) => [d.name, d.short]), ...Object.values(POSTS).flatMap((p) => [p.name, p.customs])]));
 const thingsKey = (s: Pick<Shipment, "checklist" | "lines">) =>
-  [...s.checklist.map((i) => `${i.label.en}\u0003${i.label.ar}`), ...(s.lines ?? []).map((l) => `${l.desc.en}\u0003${l.desc.ar}`)].join("\u0000");
+  [...s.checklist.map((i) => `${i.label.en}\u0003${i.label.ru ?? ""}`), ...(s.lines ?? []).map((l) => `${l.desc.en}\u0003${l.desc.ru ?? ""}`)].join("\u0000");
 /**
  * The same list for the same names, made once: every page and every plan asks for them, and the page's measure keeps
  * what it works out by the list (text-props.ts), so a new list each time worked it all out again (the walks, 11
@@ -143,17 +143,17 @@ function kept(k: string, make: () => string[]): string[] {
  * them against the page); a block with no words in the model yet keeps what it is given.
  */
 export function onePage(blocks: PageBlock[], names: string[], things: string[]): PageBlock[] {
-  const said = { en: [] as string[], ar: [] as string[], ru: [] as string[] };
-  const norm = (t: string) => t.trim().replace(/[.:،؟?!]+$/u, "").toLowerCase();
-  const heard = (t: Bi) => (["en", "ar"] as const).some((l) => said[l].some((x) => norm(x) === norm(t[l])));
+  const said = { en: [] as string[], ru: [] as string[] };
+  const norm = (t: string) => t.trim().replace(/[.:?!]+$/u, "").toLowerCase();
+  const heard = (t: Bi) => (["en"] as const).some((l) => said[l].some((x) => norm(x) === norm(t[l])));
   // (the Russian goes as the English does: whole where the English is, else what is left of it to say, else whole)
   const left = (t?: Bi): Bi | undefined => {
     if (!t) return undefined;
-    const en = leftToSay(t.en, said.en.join("\n"), names, things), ar = leftToSay(t.ar, said.ar.join("\n"), names, things);
+    const en = leftToSay(t.en, said.en.join("\n"), names, things);
     const ru = t.ru === undefined ? undefined : en === t.en ? t.ru : leftToSay(t.ru, said.ru.join("\n"), names, things) || t.ru;
-    return en && ar ? { en, ar, ...(ru !== undefined ? { ru } : {}) } : undefined;
+    return en ? { en, ...(ru !== undefined ? { ru } : {}) } : undefined;
   };
-  const hear = (t?: Bi) => { if (t) { said.en.push(t.en); said.ar.push(t.ar); said.ru.push(t.ru ?? t.en); } };
+  const hear = (t?: Bi) => { if (t) { said.en.push(t.en); said.ru.push(t.ru ?? t.en); } };
   return blocks.map((b) => {
     if (!b.shown) return b;
     const words = !!(b.title || b.line || b.text?.length);
@@ -183,7 +183,7 @@ export function pageWords(blocks: PageBlock[], page: string, names: Set<string> 
   const out: { screen: string; words: Bi }[] = [];
   for (const b of blocks.filter((x) => x.shown && x.card !== undefined)) out.push(...cardWords(`${page}, ${b.id}`, b.card, names));
   const say = (where: string, ...ts: (Bi | undefined)[]) => { for (const t of ts) if (t?.en) out.push({ screen: `${page}, ${where}`, words: t }); };
-  const pair = (where: string, h?: Bi, l?: Bi) => { if (h?.en && l?.en) out.push({ screen: `${page}, ${where}, its heading and line`, words: { en: `${h.en}\n${l.en}`, ar: `${h.ar}\n${l.ar}`, ru: `${ruOf(h)}\n${ruOf(l)}` } }); };
+  const pair = (where: string, h?: Bi, l?: Bi) => { if (h?.en && l?.en) out.push({ screen: `${page}, ${where}, its heading and line`, words: { en: `${h.en}\n${l.en}`, ru: `${ruOf(h)}\n${ruOf(l)}` } }); };
   for (const b of blocks.filter((x) => x.shown)) {
     say(b.id, b.title, b.line, ...(b.text ?? []));
     pair(b.id, b.title, b.line);
@@ -203,7 +203,7 @@ export function pageWords(blocks: PageBlock[], page: string, names: Set<string> 
 /** What a page shows outside its block list (page-opens.ts), with the model that draws it: read with the page, never drawn
  * as a block. */
 export const opens = (id: string, model: unknown): PageBlock => ({ id, shown: false, opens: true, card: model });
-const isBi = (v: unknown): v is Bi => !!v && typeof v === "object" && "en" in v && "ar" in v;
+const isBi = (v: unknown): v is Bi => !!v && typeof v === "object" && typeof (v as Bi).en === "string" && Object.keys(v).every((k) => k === "en" || k === "ru");
 /**
  * Every sentence in a card's model, however nested (its steps, its lists), as the screen lays it out: a heading and the
  * line under it read together too (a line that says its heading again is said twice: the seller's "Sent for collection
@@ -215,11 +215,11 @@ export function cardWords(screen: string, card: unknown, names: Set<string> = ne
   const out: { screen: string; words: Bi }[] = [];
   const add = (w: unknown): void => {
     // (as the screens lay it out: useTx tidies a name's own full stop at a sentence's end, "Co.. There")
-    if (isBi(w)) { if (w.en && !(w.en === w.ar && names.has(w.en))) out.push({ screen, words: { en: tidy(w.en), ar: tidy(w.ar), ru: tidy(ruOf(w)) } }); }
+    if (isBi(w)) { if (w.en && !names.has(w.en)) out.push({ screen, words: { en: tidy(w.en), ru: tidy(ruOf(w)) } }); }
     else if (Array.isArray(w)) for (const x of w) add(x);
     else if (w && typeof w === "object" && !("id" in w)) {
       const o = w as Record<string, unknown>, line = [o.sub, o.body, o.line, o.detail].find(isBi);
-      if (isBi(o.title) && line && o.title.en && line.en) out.push({ screen: `${screen}, its heading and line`, words: { en: tidy(`${o.title.en}\n${line.en}`), ar: tidy(`${o.title.ar}\n${line.ar}`), ru: tidy(`${ruOf(o.title)}\n${ruOf(line)}`) } });
+      if (isBi(o.title) && line && o.title.en && line.en) out.push({ screen: `${screen}, its heading and line`, words: { en: tidy(`${o.title.en}\n${line.en}`), ru: tidy(`${ruOf(o.title)}\n${ruOf(line)}`) } });
       for (const [k, x] of Object.entries(w)) if (k !== "data") add(x);
     }
   };

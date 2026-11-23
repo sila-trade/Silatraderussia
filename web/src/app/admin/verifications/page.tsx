@@ -50,7 +50,7 @@ export default function Verifications() {
   const queued = (v: Verification) => v.state === "pending_review" && complete(v);
   const registering = st.verifications.filter((v) => v.state === "pending_review" && !complete(v));
   // (an application found by its company's name in either language, its e-mail or an identifier, or the person checked)
-  const named = (v: Verification) => { const o = st.orgs[v.org], p = v.person ? st.people[v.person] : undefined; return found(q, o?.name.en, o?.name.ar, o?.short.en, o?.short.ar, o?.email, ...Object.values(o?.ids ?? {}), p?.name.en, p?.name.ar, p?.email); };
+  const named = (v: Verification) => { const o = st.orgs[v.org], p = v.person ? st.people[v.person] : undefined; return found(q, o?.name.en, o?.short.en, o?.email, ...Object.values(o?.ids ?? {}), p?.name.en, p?.email); };
   const list = st.verifications.filter((v) => (tab === "pending" ? queued(v) : v.state !== "pending_review") && named(v));
   const target = decide ? st.verifications.find((v) => v.id === decide.id) : undefined;
   // verifying what weighs high takes the reviewer's reason, on the record
@@ -80,9 +80,9 @@ export default function Verifications() {
             const inviter = st.requests.find((r) => r.to === v.org);
             return (
               <div key={v.id} data-row className="grid"><Card>
-                <CardHeader title={<OrgLine org={o} />} sub={[v.person && say(brokerLicenceWords(st.people[v.person]?.name ?? { en: "", ar: "" })), v.id, fmtDate(v.at, lang),
+                <CardHeader title={<OrgLine org={o} />} sub={[v.person && say(brokerLicenceWords(st.people[v.person]?.name ?? { en: "" })), v.id, fmtDate(v.at, lang),
                   o.kind === "broker" ? say(AD_VERIFICATIONS_UI.customsBrokerage) : o.profile ? L(PROFILE[o.profile]) : o.kind === "carrier" ? (o.carrier?.provider === "SMDG" ? say(PARTY.line.name) : say(AD_VERIFICATIONS_UI.carrierOrAgent)) : o.kind === "bank" ? say(PARTY.bank.name) : "",
-                  L(COUNTRY[o.country] ?? { en: o.country, ar: o.country }), o.email].filter(Boolean).join(" · ")} action={v.state !== "pending_review" && <Badge tone={v.state === "verified" ? "ok" : "bad"}>{v.state === "verified" ? say(AD_VERIFICATIONS_UI.verified) : say(AD_VERIFICATIONS_UI.rejected)}</Badge>} />
+                  L(COUNTRY[o.country] ?? { en: o.country }), o.email].filter(Boolean).join(" · ")} action={v.state !== "pending_review" && <Badge tone={v.state === "verified" ? "ok" : "bad"}>{v.state === "verified" ? say(AD_VERIFICATIONS_UI.verified) : say(AD_VERIFICATIONS_UI.rejected)}</Badge>} />
                 {checkedApp(v) ? <Review st={st} checks={reviewOf(st, v)} done={v.state !== "pending_review"} running={LIVE && !!v.ready && !v.checked && v.state === "pending_review"} onView={setView} onCheck={canCheckByHand(st, me.actor, v) ? (key) => checkByHand(me.actor, v.id, key) : undefined} /> : <ul className="divide-y divide-line">
                   {/* another company on Sila by the same name: the same one twice, or one passing as another */}
                   {!v.person && sameNameOn(st, o) && <li className="flex items-start gap-3 px-5 py-3"><CircleX className="mt-0.5 size-4 shrink-0 text-bad" /><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-x-2 text-[13px] font-medium">{say(AD_VERIFICATIONS_UI.notOnSilaAlready)}<Badge tone="bad">{say(AD_VERIFICATIONS_UI.high)}</Badge></div><div className="text-[12px] text-muted">{say(sameNameWords(sameNameOn(st, o)!.name))}</div></div></li>}
@@ -104,7 +104,7 @@ export default function Verifications() {
                     );
                   })}
                 </ul>}
-                {inviter && <div className="border-t border-line px-5 py-3 text-[12px] text-muted">{say(AD_VERIFICATIONS_UI.invitedBy)} {L(st.orgs[inviter.from]?.short ?? { en: "", ar: "" })} · <span className="ltr font-mono">{inviter.shipment}</span></div>}
+                {inviter && <div className="border-t border-line px-5 py-3 text-[12px] text-muted">{say(AD_VERIFICATIONS_UI.invitedBy)} {L(st.orgs[inviter.from]?.short ?? { en: "" })} · <span className="ltr font-mono">{inviter.shipment}</span></div>}
                 {v.state === "pending_review" ? (() => {
                   const unchecked = handChecks(st, v).filter((c) => !c.done);
                   return (
@@ -116,7 +116,7 @@ export default function Verifications() {
                       </div>
                     </div>
                   );
-                })() : v.decidedAt && <div className="border-t border-line px-5 py-3 text-[12px] text-muted">{v.decidedBy ? L(st.people[v.decidedBy]?.name ?? { en: "", ar: "" }) : say(AD_VERIFICATIONS_UI.silaSAutomaticChecks)} · {fmtDate(v.decidedAt, lang)}{v.note ? ` · ${v.note}` : ""}</div>}
+                })() : v.decidedAt && <div className="border-t border-line px-5 py-3 text-[12px] text-muted">{v.decidedBy ? L(st.people[v.decidedBy]?.name ?? { en: "" }) : say(AD_VERIFICATIONS_UI.silaSAutomaticChecks)} · {fmtDate(v.decidedAt, lang)}{v.note ? ` · ${v.note}` : ""}</div>}
               </Card></div>
             );
           })}</Paged>

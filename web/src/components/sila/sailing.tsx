@@ -74,7 +74,7 @@ export function SailingFields({ s, me, value, onChange, containers = true, issue
       )}
       {hasAgent(s.mode) && !s.agent && (
         <div className="sm:col-span-2">
-          <AgentPicker id="sail-agent" mode={s.mode} s={s} issuer={issuer} value={value.agent} onChange={(agent) => onChange({ ...value, agent })} st={me.st} title={((f) => tx(f.en, f.ar, f.ru))(agentFieldFor(s.mode, houseBillExpected(me.st, s)))} />
+          <AgentPicker id="sail-agent" mode={s.mode} s={s} issuer={issuer} value={value.agent} onChange={(agent) => onChange({ ...value, agent })} st={me.st} title={((f) => tx(f.en, f.ru))(agentFieldFor(s.mode, houseBillExpected(me.st, s)))} />
         </div>
       )}
     </div>

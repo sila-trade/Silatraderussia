@@ -1,8 +1,7 @@
 import { dateFormat, fmtDate, numberFormat } from "../format";
-import { type Bi, type Lang, arFem, inLangOf, listIn, lowerFirst, lowerFirstRu, owns, tidy } from "../i18n";
+import { type Bi, type Lang, inLangOf, listIn, lowerFirst, lowerFirstRu, owns, tidy } from "../i18n";
 import { docNamed, docOn, type OnFile } from "./catalog";
 import { HOME } from "./home";
-import { partAr } from "./parties";
 import { formatMessage, type MsgArg } from "./msg-format";
 import { type CountNoun, MESSAGES, type MsgEntry, type MsgId, type MsgKind } from "./msg-catalogue";
 import type { DocType, State } from "./types";
@@ -22,8 +21,8 @@ export type RefOf = {
   /** a kind of document on the file: named as the file names it */
   docType: { docType: DocType; short?: true };
   /** a company: its name; "you" to the company reading (`{x, select, you {…} other {…}}`). `owns`: as the one whose
-   * thing it is ("Sinotrans'", "Gulf Line's"); `role`: an Arabic sentence's subject, the part it plays on the file
-   * before its name ("المورد …"; English is its name alone) */
+   * thing it is ("Sinotrans'", "Gulf Line's"); `role`: the part it plays on the file (kept for
+   * the catalogue's older entries; a name reads alone) */
   org: { org: string; owns?: true; role?: true };
   person: { person: string };
   /** a day (`year: false`: without its year, for a date this season); none yet (`date` unset) chooses `none` */
@@ -96,7 +95,7 @@ export function render(m: Msg, lang: Lang, ctx: MsgCtx = {}, start = true): stri
   const inside: string[] = [];
   const masked = formatted(m, lang, ctx, start, true).replace(/\uE000([^\uE000\uE001]*)\uE001/g, (_, v: string) =>
     v.length <= 2 ? v : `${v[0]}\uE002${inside.push(v.slice(1, -1)) - 1}\uE003${v[v.length - 1]}`);
-  const out = masked.replace(/ {2,}/g, " ").replace(/ ([,;:.،؛])(?![\d.])/g, "$1").trim().replace(/\uE002(\d+)\uE003/g, (_, i: string) => inside[Number(i)]);
+  const out = masked.replace(/ {2,}/g, " ").replace(/ ([,;:.])(?![\d.])/g, "$1").trim().replace(/\uE002(\d+)\uE003/g, (_, i: string) => inside[Number(i)]);
   // (a value that ends on a stop before the message's own reads one stop, in either language: "before the goods ship.")
   return lang === "en" || lang === "ru" ? (start ? capital(tidy(out)) : tidy(out)) : tidy(out);
 }
@@ -105,23 +104,22 @@ export function render(m: Msg, lang: Lang, ctx: MsgCtx = {}, start = true): stri
  * catalogue writes them, nothing trimmed or put in capitals (the module joins and tidies its own sentence). The bridge
  * for modules that build each language apart (plan.ts, `{ L, lang, tx }`) while their sentences move into the catalogue.
  */
-export const inLang = (tx: (en: string, ar: string, ru?: string) => string, m: Msg, ctx: MsgCtx = {}): string => formatted(m, tx("en", "ar", "ru") as Lang, ctx, false);
+export const inLang = (tx: (en: string, ru?: string) => string, m: Msg, ctx: MsgCtx = {}): string => formatted(m, tx("en", "ru") as Lang, ctx, false);
 /** A message in every language. */
-export const renderBi = (m: Msg, ctx: MsgCtx = {}): Bi => ({ en: render(m, "en", ctx), ar: render(m, "ar", ctx), ru: render(m, "ru", ctx) });
+export const renderBi = (m: Msg, ctx: MsgCtx = {}): Bi => ({ en: render(m, "en", ctx), ru: render(m, "ru", ctx) });
 /** A message with the space (or stop) that joins it to the words around it, kept by the code that joins them: the
  * catalogue's messages hold none at their ends ("Paid" + edged(… "by 5 Oct", " ") reads "Paid by 5 Oct"). */
 export const edged = (m: Bi, before: string | Bi = "", after: string | Bi = ""): Bi => {
   const side = (v: string | Bi, l: Lang) => (typeof v === "string" ? v : inLangOf(v, l));
-  return { en: `${side(before, "en")}${m.en}${side(after, "en")}`, ar: `${side(before, "ar")}${m.ar}${side(after, "ar")}`, ru: `${side(before, "ru")}${m.ru ?? m.en}${side(after, "ru")}` };
+  return { en: `${side(before, "en")}${m.en}${side(after, "en")}`, ru: `${side(before, "ru")}${m.ru ?? m.en}${side(after, "ru")}` };
 };
 /** A message that is part of a sentence, not its start ("the corrected original" inside "Send Severny Kapital Bank …"): no
  * sentence capital. */
-export const fragment = (m: Msg, ctx: MsgCtx = {}): Bi => ({ en: render(m, "en", ctx, false), ar: render(m, "ar", ctx, false), ru: render(m, "ru", ctx, false) });
+export const fragment = (m: Msg, ctx: MsgCtx = {}): Bi => ({ en: render(m, "en", ctx, false), ru: render(m, "ru", ctx, false) });
 
 /**
- * A count of a thing in both languages, from the catalogue's count message for its noun: "3 documents", "3 مستندات",
- * "11 مستنداً", "مستندان". `kase`: where Arabic's one and two take another case, after a preposition ("of": "بانتظار
- * مستندين") or as a verb's object ("obj": "تطلب مستنداً واحداً"). Every count Sila says comes from here or from a
+ * A count of a thing in both languages, from the catalogue's count message for its noun: "3 documents", "3 документа".
+ * `kase`: the catalogue's variant after a preposition ("of") or as a verb's object ("obj"). Every count Sila says comes from here or from a
  * catalogue message's own count (check-wording.mjs counts the ones built by hand, which may only fall).
  */
 export const countOf = (noun: CountNoun, n: number, kase?: "of" | "obj"): Bi => renderBi(counted(noun, n, kase).msg);
@@ -138,7 +136,6 @@ const capital = (s: string) => s.replace(/^(\s*)([a-zа-яё])(?=[a-zа-яё]*(?
 const docName = (name: Bi, lang: Lang, number?: string): MsgArg => ({
   // (a document's name is a common noun: lower case inside an English sentence, its capital where it opens one)
   text: (start) => `${lang === "en" && !start ? lowerFirst(name.en) : lang === "ru" ? (start ? name.ru ?? name.en : name.ru ? lowerFirstRu(name.ru) : lowerFirst(name.en)) : name[lang]}${number?.trim() ? ` ${number.trim()}` : ""}`,
-  key: arFem(name.ar) ? "f" : "m",
 });
 const dayOf = (iso: string, lang: Lang) => dateFormat(HOME.locale[lang], { day: "numeric", month: "short", timeZone: HOME.timeZone }).format(new Date(iso));
 
@@ -156,7 +153,7 @@ function argOf(kind: MsgKind, r: Ref, lang: Lang, ctx: MsgCtx): MsgArg {
     }
     case "org": {
       const x = r as RefOf["org"], o = ctx.st?.orgs[x.org], name = o ? inLangOf(o.short, lang) : "—";
-      const text = lang === "en" ? (x.owns ? owns(name) : name) : lang === "ar" && x.role ? `${partAr(ctx.s ?? undefined, x.org, o?.kind)} ${name}` : name;
+      const text = lang === "en" ? (x.owns ? owns(name) : name) : name;
       return { text, key: ctx.viewer === x.org ? "you" : "other" };
     }
     case "person": {
@@ -185,10 +182,9 @@ function argOf(kind: MsgKind, r: Ref, lang: Lang, ctx: MsgCtx): MsgArg {
       const x = r as RefOf["list"];
       const args = x.list.map((item) => argOf(kindOf(item), item, lang, ctx));
       const items = (start: boolean) => args.map((a, i) => textOf(a, start && i === 0));
-      // (documents agree as Arabic agrees with things: one by its own gender, several as a feminine singular)
-      const things = x.list.every((item) => "doc" in item || "docType" in item);
+          const things = x.list.every((item) => "doc" in item || "docType" in item);
       return {
-        text: (start) => (x.join === "stop" ? items(start).join(". ") : x.join === "semi" ? items(start).join(lang === "ar" ? "؛ " : "; ") : listIn(items(start), lang, x.join === "or" ? { or: true } : x.join === "bare" ? { and: false } : {})),
+        text: (start) => (x.join === "stop" ? items(start).join(". ") : x.join === "semi" ? items(start).join("; ") : listIn(items(start), lang, x.join === "or" ? { or: true } : x.join === "bare" ? { and: false } : {})),
         n: x.list.length,
         key: !things ? "other" : args.length === 1 && typeof args[0] === "object" ? args[0].key ?? "other" : "f",
       };

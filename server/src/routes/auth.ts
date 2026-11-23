@@ -36,9 +36,9 @@ type User = { id: string; email: string; username: string | null; name: string; 
 
 const email = z.string().trim().toLowerCase().email().max(254);
 /** the kinds of company that work from request links, and so may ask for an account from one */
-/** where the contact writes Arabic: Sila's e-mail to them leads with it */
+/** the language the contact reads: Sila's e-mails to them are in it */
 const password = z.string().min(1).max(200);
-const lang = z.enum(["en", "ar"]).optional();
+const lang = z.enum(["en", "ru"]).optional();
 
 export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus?: Bus) {
   // what an account's step changed is heard by the reads kept (http/kept.ts); the screens are told nothing new
@@ -101,7 +101,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     // the same answer whether the address has an account or not: its owner hears of it, nothing else happens
     const existing = await userByEmail(b.person.email);
     if (existing?.email_verified_at) {
-      if (await hit(pool, LIMITS.mail(b.person.email))) await queueMail(pool, existing.email, "registerExisting", { signIn: `${config.PUBLIC_URL}/login/` }, (existing.lang as "en" | "ar") ?? "en");
+      if (await hit(pool, LIMITS.mail(b.person.email))) await queueMail(pool, existing.email, "registerExisting", { signIn: `${config.PUBLIC_URL}/login/` }, (existing.lang as "en") ?? "en");
       reply.code(201);
       return { verify: true };
     }
@@ -160,7 +160,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     const u = await userByEmail(b.email);
     if (u && !u.email_verified_at) {
       const token = await createAuthToken(pool, "verify", { userId: u.id, email: u.email });
-      await queueMail(pool, u.email, "verify", { url: `${config.PUBLIC_URL}/verify-email/?token=${encodeURIComponent(token)}`, name: u.name }, u.lang as "en" | "ar");
+      await queueMail(pool, u.email, "verify", { url: `${config.PUBLIC_URL}/verify-email/?token=${encodeURIComponent(token)}`, name: u.name }, u.lang as "en");
     }
     return { ok: true };
   });
@@ -333,7 +333,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     await ownEmailEverywhere(u.id, t.email, `own-email:${t.id}`);
     // the old address hears of it, with a week to take the account back if it wasn't them
     const back = await createAuthToken(pool, "email-revert", { userId: u.id, email: u.email });
-    await queueMail(pool, u.email, "emailChanged", { to: t.email, url: `${config.PUBLIC_URL}/verify-email/?revert=${encodeURIComponent(back)}` }, u.lang as "en" | "ar");
+    await queueMail(pool, u.email, "emailChanged", { to: t.email, url: `${config.PUBLIC_URL}/verify-email/?revert=${encodeURIComponent(back)}` }, u.lang as "en");
     return { ok: true, email: t.email };
   });
 
@@ -355,7 +355,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     if (u.kc_id && keycloakOn(config)) await signOutKcUser(config, u.kc_id).catch((e) => req.log.warn({ err: (e as Error).message }, "keycloak sign-out skipped"));
     await ownEmailEverywhere(u.id, t.email, `own-email-back:${t.id}`);
     const reset = await createAuthToken(pool, "reset", { userId: u.id, email: t.email });
-    await queueMail(pool, t.email, "reset", { url: `${config.PUBLIC_URL}/reset-password/?token=${encodeURIComponent(reset)}`, back: true }, u.lang as "en" | "ar");
+    await queueMail(pool, t.email, "reset", { url: `${config.PUBLIC_URL}/reset-password/?token=${encodeURIComponent(reset)}`, back: true }, u.lang as "en");
     return { ok: true, email: t.email };
   });
 
@@ -370,12 +370,12 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
   const ownSeatOf = async (userId: string, person: string) => (await pool.query<{ person: Person; org: Org }>(
     "select p.data as person, o.data as org from people p join orgs o on o.id = p.org where p.id = $1 and p.user_id = $2 and not p.\"left\"", [person, userId])).rows[0];
   /** what happened to a key, on the company's history */
-  const keyAudit = async (seat: { person: Person; org: Org }, what: { en: string; ar: string; ru?: string }) => {
+  const keyAudit = async (seat: { person: Person; org: Org }, what: { en: string; ru?: string }) => {
     const id = `AU-${randomUUID()}`, at = new Date().toISOString();
-    const entry = { id, at, who: { en: seat.person.name.en, ar: seat.person.name.ar }, what, ws: wsOfKind(seat.org.kind), org: seat.org.id };
+    const entry = { id, at, who: { en: seat.person.name.en }, what, ws: wsOfKind(seat.org.kind), org: seat.org.id };
     await pool.query("insert into audit (id, at, org, ws, post, data) values ($1, $2, $3, $4, null, $5)", [id, at, seat.org.id, entry.ws, entry]);
   };
-  const accessText = (a: string) => (a === "act" ? { en: "can act", ar: "يمكنه التصرف", ru: "может действовать" } : { en: "read only", ar: "للقراءة فقط", ru: "только чтение" });
+  const accessText = (a: string) => (a === "act" ? { en: "can act", ru: "может действовать" } : { en: "read only", ru: "только чтение" });
 
   /** The person's API keys: the ones in use, and those revoked or run out lately. */
   route("GET", "/api/auth/api-keys", async (req) => {
@@ -413,7 +413,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     const d = t.data as { name: string; access: "read" | "act"; days: number };
     const { row, key } = await createApiKey(pool, { userId: s.userId, person: seat.person.id, org: seat.org.id, name: d.name, access: d.access, days: d.days });
     const until = row.expires_at.slice(0, 10), a = accessText(d.access);
-    await keyAudit(seat, { en: `Made API key “${d.name}” (${a.en}), until ${until}`, ar: `أنشأ مفتاح API «${d.name}» (${a.ar})، حتى ${until}`, ru: `Создан API-ключ «${d.name}» (${ruOf(a)}), до ${until}` });
+    await keyAudit(seat, { en: `Made API key “${d.name}” (${a.en}), until ${until}`, ru: `Создан API-ключ «${d.name}» (${ruOf(a)}), до ${until}` });
     return { key, ...keyView({ ...row, org_name: seat.org.short }) };
   });
 
@@ -425,7 +425,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     const r = await revokeApiKey(pool, s.userId, id);
     if (!r) throw new HttpError(404, "not_found");
     const seat = (await pool.query<{ person: Person; org: Org }>("select p.data as person, o.data as org from people p join orgs o on o.id = p.org where p.id = $1", [r.person])).rows[0];
-    if (seat) await keyAudit(seat, { en: `Revoked API key “${r.name}”`, ar: `ألغى مفتاح API «${r.name}»`, ru: `Отозван API-ключ «${r.name}»` });
+    if (seat) await keyAudit(seat, { en: `Revoked API key “${r.name}”`, ru: `Отозван API-ключ «${r.name}»` });
     return { ok: true };
   });
 
@@ -438,7 +438,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     const u = await userByEmail(b.email);
     if (u && !u.disabled_at) {
       const token = await createAuthToken(pool, "reset", { userId: u.id, email: u.email });
-      await queueMail(pool, u.email, "reset", { url: `${config.PUBLIC_URL}/reset-password/?token=${encodeURIComponent(token)}` }, u.lang as "en" | "ar");
+      await queueMail(pool, u.email, "reset", { url: `${config.PUBLIC_URL}/reset-password/?token=${encodeURIComponent(token)}` }, u.lang as "en");
     }
     return { ok: true };
   });
@@ -456,7 +456,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     // at Keycloak, which signs the person out everywhere; the link proves the address
     await setPassword(pool as never, config, u.id, b.password);
     await confirmEmail(pool as never, config, u.id);
-    await queueMail(pool, u.email, "passwordChanged", {}, u.lang as "en" | "ar");
+    await queueMail(pool, u.email, "passwordChanged", {}, u.lang as "en");
     return { ok: true, ...signInNext(u) };
   });
 
@@ -549,7 +549,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     if (open.link.domain && !b.email.endsWith(`@${open.link.domain}`)) throw new HttpError(422, "join_domain_only", `This link takes addresses at ${open.link.domain} only`);
     await limited(LIMITS.join(link));
     await limited(LIMITS.mail(b.email));
-    const writeIn = b.lang ?? "ar";
+    const writeIn = b.lang ?? "ru";
     const token = await createAuthToken(pool, "join", { email: b.email, data: { link, name: b.name, email: b.email, lang: writeIn, ...(b.title ? { title: b.title } : {}) } });
     await queueMail(pool, b.email, "joinConfirm", { url: `${config.PUBLIC_URL}/join/?confirm=${encodeURIComponent(token)}`, org: open.org.short }, writeIn);
     bus?.wakeMailer();
@@ -572,7 +572,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     const t = await peekAuthToken(pool, "join-invite", b.token);
     if (!t?.data) throw new HttpError(410, "join_expired");
     const d = t.data as { link: string; email: string };
-    heard(await execute(pool, systemCaller("join"), "askToJoin", [d.link, { name: b.name, email: d.email, lang: b.lang ?? "ar", ...(b.title ? { title: b.title } : {}) }], `join:${t.id}`, { publicUrl: config.PUBLIC_URL }));
+    heard(await execute(pool, systemCaller("join"), "askToJoin", [d.link, { name: b.name, email: d.email, lang: b.lang ?? "ru", ...(b.title ? { title: b.title } : {}) }], `join:${t.id}`, { publicUrl: config.PUBLIC_URL }));
     await useAuthToken(pool, "join-invite", b.token);
     return { ok: true };
   });
@@ -582,7 +582,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     const b = body(z.object({ token: z.string().max(100) }), req);
     const t = await peekAuthToken(pool, "join", b.token);
     if (!t?.data) throw new HttpError(410, "join_expired");
-    const d = t.data as { link: string; name: string; email: string; title?: string; lang?: "en" | "ar" };
+    const d = t.data as { link: string; name: string; email: string; title?: string; lang?: "en" };
     heard(await execute(pool, systemCaller("join"), "askToJoin", [d.link, { name: d.name, email: d.email, ...(d.lang ? { lang: d.lang } : {}), ...(d.title ? { title: d.title } : {}) }], `join:${t.id}`, { publicUrl: config.PUBLIC_URL }));
     await useAuthToken(pool, "join", b.token);
     return { ok: true };

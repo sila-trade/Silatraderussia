@@ -32,11 +32,9 @@ describe("run F", () => {
     expect(eblRegisterWords(s, "line-x").en).toMatch(/ Register before you issue the eBL\.$/);
     expect(eblRegisterWords(s, "sup-x").en).toMatch(/ Register before the eBL is issued to you\.$/);
     expect(eblRegisterWords(s, "agent-x").en).toMatch(/ Register before the eBL reaches you\.$/);
-    expect(eblRegisterWords(s, "sup-x").ar).toMatch(/وسجّلوا قبل أن يصدر سند الشحن إليكم\.$/);
     for (const org of ["sup-x", "agent-x"]) expect(eblRegisterWords(s, org).en).not.toMatch(/you issue/);
     // (its issuer has nothing to send before it registers: the eBL is its document; manual run 10, M138)
     expect(eblRegisterWords(s, "line-x").en).not.toMatch(/Send your documents/);
-    expect(eblRegisterWords(s, "line-x").ar).toMatch(/صلة\. سجّلوا قبل أن تصدروا سند الشحن\.$/);
     expect(eblRegisterWords(s, "sup-x").en).toMatch(/Send your documents now\. Register before/);
   });
 
@@ -44,22 +42,21 @@ describe("run F", () => {
     const s = st.shipments.find((x) => x.exporter && !x.shippedAtOpening)!;
     const order = stepsOf(s, Date.parse(AT)).find((x) => x.key === "order")!;
     expect(order.who).toEqual([s.exporter]);
-    expect(STEP.order.title).toEqual({ en: "Order acceptance", ar: "قبول الطلب" });
+    expect(STEP.order.title).toEqual({ en: "Order acceptance" });
     // the broker's step isn't named as its one row, the appointment (D377)
     expect(STEP.papers.title.en).not.toBe(DOC.MANDATE.name.en);
-    expect(STEP.papers.title).toEqual({ en: "The customs broker", ar: "المخلّص الجمركي" });
+    expect(STEP.papers.title).toEqual({ en: "The customs broker" });
   });
 
   it("under a credit, a document it calls for is due by the credit's last day to present, said so: never 'Before shipping' beside a day after the goods ship", () => {
     const s = st.shipments.find((x) => x.payment === "lc" && presentBy(st, x))!;
     const by = presentBy(st, s)!, now = Date.parse(AT);
-    const ins = { key: "x-ins", type: "INSCERT", label: { en: "Insurance certificate", ar: "شهادة التأمين" }, owner: s.exporter, due: "before_shipping", dueAt: by, state: "to_submit" } as const;
+    const ins = { key: "x-ins", type: "INSCERT", label: { en: "Insurance certificate" }, owner: s.exporter, due: "before_shipping", dueAt: by, state: "to_submit" } as const;
     const w = askedDueWords(st, s, ins as never, now)!;
     expect(w.en).toMatch(/^Present by \d{1,2} \w{3} \d{4} \(/);
     expect(w.en).not.toMatch(/Before shipping/);
-    expect(w.ar).toMatch(/^تُقدَّم بحلول /);
     // a line issuing the bill for the seller: needed by then, never "Before arrival" beside a day after the goods arrive
-    const bl = { ...ins, key: "x-bl", type: "BL", label: { en: "Bill of lading", ar: "سند الشحن" }, owner: "line-x", due: "before_arrival" };
+    const bl = { ...ins, key: "x-bl", type: "BL", label: { en: "Bill of lading" }, owner: "line-x", due: "before_arrival" };
     expect(askedDueWords(st, s, bl as never, now)!.en).toMatch(/^Needed by \d{1,2} \w{3} \d{4} \(/);
     // a day that isn't the credit's: its milestone beside it only when the day isn't after the milestone's own (M153: the
     // invoice under a credit read "Before shipping · 13 Nov" for goods shipped on 30 October, due by customs' day)
@@ -68,7 +65,6 @@ describe("run F", () => {
     expect(homeDay(shipped) < homeDay(before) && homeDay(before) < homeDay(by)).toBe(true);
     expect(at(shipped).en).toMatch(/^Before shipping · /);
     expect(at(before).en).toMatch(/^Before arrival · /);
-    expect(at(before).ar).toMatch(/^قبل الوصول · /);
     const late = at(new Date(Date.parse(by) - 2 * 86_400_000).toISOString());
     expect(late.en).toMatch(/^\d{1,2} \w{3} \d{4} \(/);
     expect(late.en).not.toMatch(/Before/);
@@ -116,7 +112,6 @@ describe("run F", () => {
   it("the line issuing the delivery order reads the eBL surrendered to it as surrendered to you; everyone else, to it", () => {
     const s = { ...st.shipments[0], mode: "sea", billKind: "ebl", docs: [], bankHold: undefined } as Shipment;
     expect(issueDeliveryWords(st, s).en).toBe("You issue it against the eBL surrendered to you, once your charges are paid.");
-    expect(issueDeliveryWords(st, s).ar).toMatch(/إليكم/);
     expect(deliveredAgainst(s, st).en).toBe("the eBL surrendered to it");
   });
 

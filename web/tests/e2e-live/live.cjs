@@ -220,7 +220,7 @@ const photo = (shade) => {
   // works through the link an importer sends it)
   await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1200);
   await adm.getByRole("button", { name: "Add a carrier or agent" }).click(); await adm.waitForTimeout(300); await adm.getByLabel("Sea", { exact: true }).check();
-  await adm.fill("#n-en", "Vesy Shipping Agency"); await adm.fill("#n-ar", "الوزان للوكالات الملاحية"); await adm.fill("#n-email", "do@alwazzan.example");
+  await adm.fill("#n-en", "Vesy Shipping Agency"); await adm.fill("#n-ru", "Весы Шиппинг Эйдженси"); await adm.fill("#n-email", "do@alwazzan.example");
   await adm.getByRole("button", { name: /^Add$/ }).click();
   const st5 = await until(reg, (st) => Object.values(st.orgs).some((o) => o.name.en === "Vesy Shipping Agency"));
   ok(Object.values(st5.orgs).some((o) => o.name.en === "Vesy Shipping Agency" && o.kind === "carrier" && o.verified === "verified"), "a shipping agent Sila adds is in every importer's directory, verified");

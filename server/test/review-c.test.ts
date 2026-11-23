@@ -3,7 +3,6 @@ import { draweeSaidWords } from "@core/bank-words";
 import { packFactsCard } from "@core/customs-card";
 import { lotOf, noticeDays } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
-import { stepDocsWords } from "@core/guide-words";
 import { handOverAskWords, linkClosedWords } from "@core/link-words";
 import { MAIL } from "@core/mail";
 import { modeTerms, OTHER_MODES_WORDS } from "@core/mode-words";
@@ -60,7 +59,6 @@ describe("review after batch AC, run C", () => {
     const s = air(), set = { id: "set-1", shipment: s.id, docs: [], drawee: { pay: true, at: AT, on: AT, by: "p-sokolova" } } as unknown as BankSet;
     // (the day it marked it is on the row's line under it, with who: not said again in its heading, run K3 on Test)
     expect(draweeSaidWords(st, s, set, false, s.importer)!.en).toBe("You marked the draft accepted");
-    expect(draweeSaidWords(st, s, set, false, s.importer)!.ar).toBe("علّمتم الكمبيالة مقبولة");
     // the bank reads the importer by name
     expect(draweeSaidWords(st, s, set, false, "severny")!.en).toMatch(/marked the draft accepted$/);
     expect(draweeSaidWords(st, s, set, false, "severny")!.en).not.toMatch(/^You/);
@@ -90,7 +88,7 @@ describe("review after batch AC, run C", () => {
   });
 
   it("packing list lines under one code count against their own invoice line, not the first (#216)", () => {
-    const line = (desc: string, qty: number, unitPrice: number) => ({ hs: "8302420000", desc: { en: desc, ar: desc }, qty, unit: "PCE", unitPrice, value: qty * unitPrice, origin: "CN" }) as unknown as Line;
+    const line = (desc: string, qty: number, unitPrice: number) => ({ hs: "8302420000", desc: { en: desc }, qty, unit: "PCE", unitPrice, value: qty * unitPrice, origin: "CN" }) as unknown as Line;
     const inv = { lines: [line("Steel shelf brackets, adjustable, zinc plated", 2400, 2.1), line("Steel cabinet hinges and drawer runners", 1800, 2.52)] } as unknown as Doc;
     // named by its description
     const pl = { lines: [line("Steel cabinet hinges and drawer runners", 900, 0), line("Steel shelf brackets, adjustable, zinc plated", 1200, 0)] } as unknown as Doc;
@@ -102,10 +100,5 @@ describe("review after batch AC, run C", () => {
 
   it("the e-mail asking for documents says what to upload (D329)", () => {
     expect(MAIL.documents_asked.ask?.en).toMatch(/^Upload what is asked above to the file in Sila\./);
-  });
-
-  it("two documents all in agree in Arabic (D331)", () => {
-    expect(stepDocsWords(2).allIn.ar).toBe("مستندان، كلاهما مقدّم");
-    expect(stepDocsWords(1).allIn.ar).toBe("مستند واحد، مقدّم");
   });
 });

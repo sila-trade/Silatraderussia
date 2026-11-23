@@ -31,7 +31,7 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const invoice = (id: string, hs: string, origin: string, value: number) => {
   const item = file(id).checklist.find((i) => i.type === "INV" && !i.part && !i.question)!;
   FORM.submitDocument(st, seller, id, item.key, pdf(`INV-${id}`), "link", undefined,
-    { number: `INV-${id}`, currency: "RUB", incoterm: "CIF Saint Petersburg", total: value, lines: [{ hs, desc: { en: "Goods", ar: "بضاعة" }, unit: "PCE", origin, qty: 10, unitPrice: value / 10, value, netKg: 90, grossKg: 100, packages: 10 }] });
+    { number: `INV-${id}`, currency: "RUB", incoterm: "CIF Saint Petersburg", total: value, lines: [{ hs, desc: { en: "Goods" }, unit: "PCE", origin, qty: 10, unitPrice: value / 10, value, netKg: 90, grossKg: 100, packages: 10 }] });
 };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });

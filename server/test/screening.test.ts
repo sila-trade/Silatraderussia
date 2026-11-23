@@ -259,8 +259,6 @@ describe("screening on Sila", () => {
     expect(h.statusCode).toBe(503);
     expect(stuck(h.json())).toEqual({ ok: false, stuck: ["sanctions:ofac"] });
     const ops = (await admin.call("GET", "/api/ops")).json();
-    // each check in Arabic too, as the admin reads it in either language
-    expect(ops.checks.filter((c: { ar?: string }) => !/[\u0600-\u06FF]/.test(c.ar ?? "")).map((c: { name: string }) => c.name)).toEqual([]);
     expect(ops.checks.find((c: { name: string }) => c.name === "sanctions:ofac")).toMatchObject({ ok: false, detail: expect.stringMatching(/last fetch failed: only 1 listed/) });
     // e-mail waiting in the outbox (the registrations' confirmations), due just now
     const box = ops.checks.filter((c: { name: string }) => c.name.startsWith("outbox:"));

@@ -63,7 +63,7 @@ under UCP 600, URC 522 and eUCP, eBLs, places on UN/LOCODE, the page models, acc
   (temporary rates, tariff quotas) are kept with the instrument they come from, as Kuwait's `marked` keeps its marks.
 - **What the line no longer carries:** agency numbers and prohibitions. These come from the lists (section 4) and are
   written onto the lines at build time, each mark citing its list.
-- **Descriptions are Russian.** The goods search (`tariff.ts`: trade names, phrases, an Arabic stemmer) needs Russian
+- **Descriptions are Russian.** The goods search (`tariff.ts`: trade names, phrases, a Russian stemmer) needs Russian
   tokens and trade names; the HS names in English stay available for foreign parties.
 - **Refresh:** a builder on the pattern of `server/scripts/refresh-tariff.ts`, reading the EEC's group files and keeping
   the date each was issued (the file names carry it, for example `ru.11_2022_08.03.2026.pdf`). The FCS's own classifier

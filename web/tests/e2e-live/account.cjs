@@ -2,7 +2,7 @@
 // suite): a new password at Keycloak, the other sessions ended and an e-mail saying so; the authenticator on, recovery
 // codes, the authenticator off, each with its e-mail; a passkey added and removed; what Sila holds downloaded; the
 // daily e-mail and the time zone kept; a new e-mail address confirmed from the link, and the old address taking the
-// account back. Then Keycloak's sign-in page in Arabic. On the demo scenario.
+// account back. Then Keycloak's sign-in page in Russian. On the demo scenario.
 //   BASE=http://localhost:8080 node tests/e2e-live/account.cjs
 const fs = require("fs");
 const { chromium } = require("playwright");
@@ -181,17 +181,16 @@ const PW2 = "dalprodukt-compass-2026-r";
   const resetLink = await mailOf(WHO, "reset", n);
   ok(/\/reset-password\/\?token=/.test(resetLink?.data?.url ?? ""), "a link to set a new password goes to the address taken back");
 
-  // ---- Keycloak's sign-in page in Arabic
-  const ar = await page("ar");
-  await ar.goto(`${B}/login/`);
-  await ar.locator("#kc-form-login").waitFor({ timeout: 20000 });
-  const words = await ar.locator("body").innerText();
-  const dir = await ar.evaluate(() => document.documentElement.dir);
+  // ---- Keycloak's sign-in page in Russian, the realm's own language
+  const ru = await page("ru");
+  await ru.goto(`${B}/login/`);
+  await ru.locator("#kc-form-login").waitFor({ timeout: 20000 });
+  const words = await ru.locator("body").innerText();
   // (a message Keycloak has no words for shows as its key, in camelCase)
   const keys = words.match(/\b[a-z]+[A-Z][A-Za-z]+\b/g) ?? [];
-  ok(dir === "rtl" && /[؀-ۿ]/.test(words) && !keys.length, `Keycloak's sign-in page in Arabic, right to left, with no missing words${keys.length ? ` (${keys.slice(0, 4).join(", ")})` : ""}`);
+  ok(/[А-Яа-яЁё]/.test(words) && !keys.length, `Keycloak's sign-in page in Russian, with no missing words${keys.length ? ` (${keys.slice(0, 4).join(", ")})` : ""}`);
 
-  const errs = [...p.errs, ...other.errs, ...back.errs, ...ar.errs];
+  const errs = [...p.errs, ...other.errs, ...back.errs, ...ru.errs];
   ok(!errs.length, `no page errors ${errs.slice(0, 3).join(" | ")}`);
   console.log(out.join("\n"));
   await browser.close();

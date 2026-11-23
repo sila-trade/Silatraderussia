@@ -48,7 +48,7 @@ function Performance() {
               <li key={t.type} className="flex flex-wrap items-center gap-4 px-5 py-3.5">
                 <ScanText className="size-5 shrink-0 text-sea-500" strokeWidth={1.5} />
                 <div className="min-w-0 flex-1 basis-56">
-                  <div className="text-[13.5px] font-semibold">{L(DOC[t.type]?.name ?? { en: t.type, ar: t.type })}</div>
+                  <div className="text-[13.5px] font-semibold">{L(DOC[t.type]?.name ?? { en: t.type })}</div>
                   <div className="mt-0.5 text-[12px] text-muted">{say(readAgreedWords(t.documents, t.agreed, t.total))}</div>
                 </div>
                 {t.rate !== null && <span className="ltr text-[13px] font-semibold tabular-nums">{pct(t.rate)}</span>}

@@ -33,7 +33,7 @@ describe("deleting a file, in the rules", () => {
   it("takes the file with its documents, links, messages, e-mails and notices; the company's papers stay", () => {
     const id = "SF-26-0412";
     FORM.submitDocument(st, supplier, id, item(st, id, "INV").key, pdf("a"), "link", undefined, { number: "NB-INV-26-0091", currency: "USD" });
-    COMMANDS.sendMessage(st, imp, "tpartner", { en: "The invoice is in", ar: "وصلت الفاتورة" }, id);
+    COMMANDS.sendMessage(st, imp, "tpartner", { en: "The invoice is in" }, id);
     const papers = st.papers.filter((p) => p.org === "gorizont").map((p) => p.doc).filter(Boolean);
     const docs = file(st, id).docs.filter((d) => st.docs[d]?.source !== "papers");
     expect(docs.length).toBeGreaterThan(0);
@@ -207,10 +207,10 @@ describe("deleting a file, on the server", () => {
     await pool.query("insert into blob_chunks (sha256, seq, bytes) values ($1, 0, $2)", [sha, Buffer.from("pdf")]);
     await pool.query("insert into blob_uploads (sha256, by) values ($1, 'ningbo')", [sha]);
     const key = (await pool.query<{ data: { checklist: { type: string; key: string }[] } }>("select data from shipments where id = $1", [id])).rows[0].data.checklist.find((i) => i.type === "INV")!.key;
-    await execute(pool, link(id, "ningbo", "p-chen"), "submitDocument", [id, key, { name: "inv.pdf", size: 3, sha256: sha }, "link", undefined, { number: "NB-INV-26-0091", currency: "USD", lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 2, value: 200, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }], "d1");
+    await execute(pool, link(id, "ningbo", "p-chen"), "submitDocument", [id, key, { name: "inv.pdf", size: 3, sha256: sha }, "link", undefined, { number: "NB-INV-26-0091", currency: "USD", lines: [{ desc: { en: "LED lamps" }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 2, value: 200, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }], "d1");
     const doc = (await pool.query<{ id: string }>("select id from docs where shipment = $1 and type = 'INV'", [id])).rows[0].id;
     await pool.query("insert into readings (id, sha256, type, reader, doc) values (gen_random_uuid(), $1, 'INV', 'rules', $2)", [sha, doc]);
-    await execute(pool, seat("gorizont", "p-sokolova"), "sendMessage", ["tpartner", { en: "The invoice is in", ar: "وصلت الفاتورة" }, id], "d2");
+    await execute(pool, seat("gorizont", "p-sokolova"), "sendMessage", ["tpartner", { en: "The invoice is in" }, id], "d2");
     const ledgerBefore = Number((await pool.query("select count(*) from ledger_events")).rows[0].count);
 
     // the supplier can't, the importer can

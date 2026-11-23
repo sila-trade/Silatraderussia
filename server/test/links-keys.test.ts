@@ -102,9 +102,9 @@ describe("what passes between the sale and its banks", () => {
   it("is read by the importer, the supplier and the banks; the broker, customs and the agencies don't see the step, and their history still checks", () => {
     const s = st.shipments.find((x) => x.id === "SF-26-0415")!;
     s.customs.shared = true;
-    addEvent(s, AT, { en: "Severny: refused (QB-REF-1). Late shipment", ar: "رفض" }, { en: "Severny", ar: "قبلة" }, "banks");
+    addEvent(s, AT, { en: "Severny: refused (QB-REF-1). Late shipment" }, { en: "Severny" }, "banks");
     const step = s.events.at(-1)!;
-    addEvent(s, AT, { en: "Delivery order requested", ar: "طُلب إذن التسليم" }, { en: "Kap", ar: "كاب" });
+    addEvent(s, AT, { en: "Delivery order requested" }, { en: "Kap" });
     const next = s.events.at(-1)!;
     const history = (org: string) => viewFor(st, org).shipments.find((x) => x.id === s.id)!.events;
     for (const org of ["kap", "siam", "severny"]) expect(history(org).find((e) => e.seq === step.seq)?.action.en).toContain("QB-REF-1");

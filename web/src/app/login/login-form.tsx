@@ -59,7 +59,7 @@ export function LoginForm() {
         <button type="submit" disabled={pending || !ready} className={cx(btn.primary, "group w-full py-2.5")}>
           {pending ? <Loader2 className="size-4 animate-spin" /> : null}
           {t("signIn")}
-          {!pending && <ArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100" />}
+          {!pending && <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />}
         </button>
       </form>
 

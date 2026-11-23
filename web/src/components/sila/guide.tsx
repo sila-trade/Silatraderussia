@@ -157,7 +157,7 @@ export function Guide({ s, me, onOpen }: { s: Shipment; me: Me; onOpen: (key: st
                                 {line && <span className="block text-[12px] text-muted">{say(line)}</span>}
                               </span>
                               {wait ? <span className="shrink-0 text-[12px] text-faint">{say(L_GUIDE_UI.later)}</span> : correcting ? <span className="shrink-0 text-[12px] text-muted">{L(askedAgain(it.type))}</span> : <ItemBadge it={it} quiet />}
-                              <ChevronRight className="size-4 shrink-0 text-faint rtl:-scale-x-100" />
+                              <ChevronRight className="size-4 shrink-0 text-faint" />
                             </button>
                             {/* the delivery order with no agent named yet: who changes the file names the line's agent, sent its own link */}
                             {it.type === "DO" && isOpen(it) && !docIn(it) && !s.agent && hasAgent(s.mode) && canAmend(me.st, s, me.actor) && <div className="px-3.5 pb-3"><NameAgent s={s} me={me} /></div>}

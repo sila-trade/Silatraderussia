@@ -4,7 +4,7 @@ import path from "node:path";
 // The working app's screens hold no text of their own (the owner's consolidation plan, 11 November, step 2's finish
 // line): every word a screen shows is a function or a word module in the rules core (web/src/lib/sila), which the walks
 // read at every step of every file, and the screen lays it out. A screen file that writes a text itself, a `tx(` or a
-// `b(` with its English and Arabic, fails here. The public website's pages say the product's copy and are not drawn
+// `b(` with its English and Russian, fails here. The public website's pages say the product's copy and are not drawn
 // from a file's state; they are left out (SITE).
 //
 // The place words stay held in the core: where the goods leave and arrive, the journey and its date are named by the
@@ -13,7 +13,7 @@ import path from "node:path";
 //
 // And a sentence is a message in the catalogue (docs/build/WORDING-ARCHITECTURE.md): web/src/lib/sila/msg-catalogue.ts
 // holds it once per language, with typed values that read one way everywhere (msg.ts). A sentence the core still
-// composes by hand, a template splicing values into its English and its Arabic apart (`b(\`Save ${…}\`, …)`, an
+// composes by hand, a template splicing values into its English and its Russian apart (`b(\`Save ${…}\`, …)`, an
 // `en: \`…${…}\`` beside its `ar`), is held to a count per file that may only fall, as each class of sentence moves
 // into the catalogue.
 //   node server/scripts/check-wording.mjs            fail on a screen's own text, or more place words or composed
@@ -27,7 +27,7 @@ const SITE = /^web\/src\/(components\/site\/|app\/(page\.tsx|not-found\.tsx|abou
 const CORE = "web/src/lib/sila";
 
 const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? files(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []);
-/** a text written out with its English and its Arabic, as a `tx(` or a `b(` call */
+/** a text written out with its English and its Russian, as a `tx(` or a `b(` call */
 const TEXT = /\b(?:tx|b)\(\s*(?:"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`)\s*,/g;
 const texts = (src) => [...src.matchAll(TEXT)].map((m) => m[1] ?? m[2]);
 // (a post's own name, "Sheremetyevo Airport", is a name, not a mode word: customs at it is named after it)
@@ -36,13 +36,13 @@ const PLACE = /\b(arrival port|port of (loading|discharge)|the port\b|at the por
 // the screens: none of their own
 const own = SCREENS.flatMap((d) => files(path.join(root, d))).map((f) => path.relative(root, f)).filter((f) => !SITE.test(f))
   .map((f) => [f, texts(fs.readFileSync(path.join(root, f), "utf8"))]).filter(([, t]) => t.length);
-// the screens: no unit written out by hand ("14,300 kg" on an Arabic page, manual run M36): i18n.ts kgIn / unitIn say it
+// the screens: no unit written out by hand ("14,300 kg" on a Russian page, manual run M36): i18n.ts kgIn / unitIn say it
 // in the reader's language (a comparison with a unit's code, `.en !== "kg"`, is not a word on the screen)
 const UNIT = /(?:\}|\d|`|")\s?kg\b(?!["'`]\s*\))/;
 const units = SCREENS.flatMap((d) => files(path.join(root, d))).map((f) => path.relative(root, f)).filter((f) => !SITE.test(f))
   .filter((f) => fs.readFileSync(path.join(root, f), "utf8").split("\n").some((l) => UNIT.test(l) && !/!==\s*"kg"|===\s*"kg"/.test(l)));
 for (const f of units) console.error(`${f}: writes a unit ("kg") itself: say it with kgIn or unitIn from web/src/lib/i18n.ts, in the reader's language`);
-// (nor a line's own unit as its document typed it, "36,000 pcs" on an Arabic page: manual run 5, M77; a document's page
+// (nor a line's own unit as its document typed it, "36,000 pcs" on a Russian page: manual run 5, M77; a document's page
 // shows the document as its sender wrote it, paper.tsx, and a field holds what is typed, `value={l.unit}`)
 const RAW_UNIT = /(?<![=\w])\{\s*[\w.?]+\.unit\s*\}/;
 const rawUnits = SCREENS.flatMap((d) => files(path.join(root, d))).map((f) => path.relative(root, f)).filter((f) => !SITE.test(f) && !/components\/sila\/paper\.tsx$/.test(f))
@@ -83,22 +83,17 @@ const composedIn = (src) => [...src.matchAll(TEXT)].filter((m) => m[2]?.includes
 const nowComposed = Object.fromEntries(files(path.join(root, CORE)).filter((f) => !/msg(-format|-catalogue)?\.ts$|\.test\.ts$/.test(f))
   .map((f) => [path.relative(root, f), composedIn(fs.readFileSync(f, "utf8"))]).filter(([, n]) => n));
 const totalComposed = Object.values(nowComposed).reduce((a, b) => a + b, 0);
-// the core: counts built by hand, a plural's ending picked by the number ("document${n > 1 ? "s" : ""}"), an Arabic
-// count's word picked or written after the number ("${n} مستندات", "n === 1 ? "مستند واحد" : …"), where the catalogue's
-// count message says it in every form (msg.ts countOf): "11 مستندات" and "2 مرات" were said this way
-const AR_PLURALS = "مستندات|مستنداً|ملفات|ملفاً|أيام|يوماً|سنوات|شهادات|بنود|بنداً|أسطر|طلبات|حاويات|طرود|نسخ|أصول|مشكلات|خطوات|شركات|أشخاص|مقاعد|رسائل|ساعات|أسابيع|أشهر|مهام|تغييرات|حقول|أوراق|مصادر|نتائج|مرات|أصناف|طرازات|فحوص|شحنات|سنة|مرة|شركة|حرفاً|أحرف|حروف|رقماً|أرقام";
+// the core: counts built by hand, a plural's ending picked by the number ("document${n > 1 ? "s" : ""}"), or a Russian
+// count's word picked by hand ("${n} документов"), where the catalogue's count message says it in every form (msg.ts
+// countOf)
 const HAND_COUNT = [
   /(?:===?|!==?|>=?|<=?)\s*[0-9]\s*\?\s*"(?:s|es|ies|y)?"\s*:\s*"(?:s|es|ies|y)?"/g,
-  /===?\s*1\s*\?\s*"[^"]*\s(?:واحد|واحدة|واحداً)"/g,
   // (a number, then its noun picked by the same number: "${n} ${n === 1 ? "paper" : "papers"}", "${n} more ${n === 1 ?
   // "file" : "files"}"; a verb or a pronoun agreeing with it, "is" or "are", is another matter)
   /\$\{\s*([\w.]+)\s*\}\s(?:[a-z]+\s)?\$\{\s*\1\s*(?:===?|>|!==?)\s*1\s*\?\s*"(?!(?:is|are|was|were|has|have)")/g,
-  /\$\{\s*([\w.]+)\s*\}\s\$\{\s*\1\s*(?:===?|>|!==?)\s*1\s*\?\s*"[\u0621-\u064A ]+"/g,
   // (an English plural after a bare number, "${n} steps", which reads "1 steps")
   /\$\{\s*[\w.]*(?:\.length|\b(?:n|k|m|days|max|min|total|count|num|done|fixing|calls|files|caught|dflt|left|more|others|years))\s*\}\s(?:[a-z]+\s)?(?:documents|files|steps|days|years|lines|companies|problems|items|checks|fields|papers|sources|codes|packages|originals|certificates|messages|characters|digits|people|shipments|batches|containers|times|matches|changes|views|reviews|questions|findings|results)\b/g,
   /\$\{\s*([\w.]+)\s*\}\s(?:[a-z]+\s)?(?:document|file|field|code|step|check|source|paper)\$\{\s*\1\s*(?:===?|>|!==?)\s*1\s*\?/g,
-  // (a number: a count's name, or a length; a company's or a person's name before "أصول" is no count)
-  new RegExp(`\\$\\{\\s*[\\w.]*(?:\\.length|\\b(?:n|k|m|days|max|min|total|count|num|done|fixing|calls|files|caught|dflt|left|more|others|years)|Days|Count|Max|Min)\\s*\\} ?(?:${AR_PLURALS})(?![\\u0621-\\u064A])`, "g"),
 ];
 const countsIn = (src) => src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).reduce((n, l) => n + HAND_COUNT.reduce((k, re) => k + [...l.matchAll(re)].length, 0), 0);
 const nowCounts = Object.fromEntries(files(path.join(root, CORE)).filter((f) => !/msg(-format|-catalogue)?\.ts$|\.test\.ts$/.test(f))

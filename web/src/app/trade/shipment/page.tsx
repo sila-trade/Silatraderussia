@@ -33,7 +33,7 @@ function Inner() {
   const req = asked.find((r) => requestOpen(r)) ?? asked.at(-1);
   if (req) return (
     <>
-      <Link href="/trade/" className="-mt-2 mb-2 inline-flex items-center gap-1.5 py-2 text-[13px] font-medium text-muted hover:text-fg"><ArrowLeft className="size-4 rtl:-scale-x-100" />{say(T_SHIPMENT_UI.allShipments)}</Link>
+      <Link href="/trade/" className="-mt-2 mb-2 inline-flex items-center gap-1.5 py-2 text-[13px] font-medium text-muted hover:text-fg"><ArrowLeft className="size-4" />{say(T_SHIPMENT_UI.allShipments)}</Link>
       <PartyScreen token={req.token} seat={me} onDeclined={setDeclined} />
     </>
   );

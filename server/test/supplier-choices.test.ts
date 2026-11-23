@@ -31,7 +31,7 @@ describe("an importer's suppliers to pick from", () => {
   it("are found by name in either language, by e-mail or by country; another importer's aren't", () => {
     const o = supplierChoices(st, "gorizont")[0];
     expect(supplierChoices(st, "gorizont", o.short.en.slice(0, 5).toUpperCase()).map((x) => x.id)).toContain(o.id);
-    expect(supplierChoices(st, "gorizont", o.name.ar.slice(0, 4)).map((x) => x.id)).toContain(o.id);
+    if (o.name.ru) expect(supplierChoices(st, "gorizont", o.name.ru.slice(0, 4)).map((x) => x.id)).toContain(o.id);
     if (o.email) expect(supplierChoices(st, "gorizont", o.email.split("@")[1]).map((x) => x.id)).toContain(o.id);
     expect(supplierChoices(st, "gorizont", "zzzz-nobody")).toEqual([]);
     // a supplier gorizont has never shipped with doesn't show, whatever is typed

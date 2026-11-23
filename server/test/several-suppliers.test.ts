@@ -90,7 +90,7 @@ describe("several suppliers in one shipment", () => {
     const id = open();
     second(id);
     const b = other(id);
-    const inv = (hs: string, desc: string) => ({ currency: "USD", incoterm: "FOB Ningbo", total: 1000, lines: [{ hs, desc: { en: desc, ar: desc }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000 }] as Line[] });
+    const inv = (hs: string, desc: string) => ({ currency: "USD", incoterm: "FOB Ningbo", total: 1000, lines: [{ hs, desc: { en: desc }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000 }] as Line[] });
     FORM.submitDocument(st, sup, id, item(id, "INV").key, pdf("inv1"), "link", undefined, { number: "NE-INV-1", ...inv("9405420039", "LED lamps") });
     FORM.submitDocument(st, as(b), id, item(id, "INV", 2).key, pdf("inv2"), "link", undefined, { number: "SR-INV-1", ...inv("8414510000", "Table fans") });
     expect(file(id).lines.map((l) => l.hs)).toEqual(["9405420039", "8414510000"]);
@@ -99,7 +99,7 @@ describe("several suppliers in one shipment", () => {
     expect(seen.lines.map((l) => l.hs)).toEqual(["8414510000"]);
     expect(seen.goods.en).toMatch(/вентилятор/i);
     // (packing lists seldom print a code: each line takes its own invoice's)
-    const pl = (desc: string, hs?: string) => ({ packages: 10, grossKg: 100, lines: [{ desc: { en: desc, ar: desc }, packages: 10, netKg: 90, grossKg: 100, ...(hs ? { hs } : {}) }] as Line[] });
+    const pl = (desc: string, hs?: string) => ({ packages: 10, grossKg: 100, lines: [{ desc: { en: desc }, packages: 10, netKg: 90, grossKg: 100, ...(hs ? { hs } : {}) }] as Line[] });
     FORM.submitDocument(st, sup, id, item(id, "PL").key, pdf("pl1"), "link", undefined, { number: "NE-PL-1", ...pl("LED lamps") });
     FORM.submitDocument(st, as(b), id, item(id, "PL", 2).key, pdf("pl2"), "link", undefined, { number: "SR-PL-1", ...pl("Table fans") });
     expect(st.docs[item(id, "PL", 2).doc!].lines?.[0].hs).toBe("8414510000");

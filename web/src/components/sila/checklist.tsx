@@ -266,7 +266,7 @@ export function RequestDocument({ s, me }: { s: Shipment; me: Me }) {
   const kinds = LIBRARY.filter((e) => e.type !== "OTHER" && e.family !== "company" && e.family !== "customs" && !PAPER_TYPES.includes(e.type)).sort((a, b) => L(a.name).localeCompare(L(b.name)));
   // the title typed, or one of Sila's documents by its name in any of its languages
   const typed = title.trim().replace(/\s+/g, " ");
-  const known = kinds.find((k) => [k.name.en, k.name.ar, k.name.ru].some((n) => !!n && n.toLowerCase() === typed.toLowerCase()));
+  const known = kinds.find((k) => [k.name.en, k.name.ru].some((n) => !!n && n.toLowerCase() === typed.toLowerCase()));
   const other = from === "__new";
   const freshOk = newCompanyOk(fresh) && /^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"()]+$/.test(fresh.email.trim());
   // (what Sila wouldn't take, said here: a document already asked of them)
@@ -278,7 +278,7 @@ export function RequestDocument({ s, me }: { s: Shipment; me: Me }) {
     <>
       <button onClick={() => setOpen(true)} className={cx(btn.secondary, "px-3 py-1.5 text-[13px]")}><FilePlus className="size-4" />{say(CHECKLIST_UI.requestADocument)}</button>
       <Modal open={open} onClose={close} title={say(CHECKLIST_UI.requestADocument)}
-        footer={<><button onClick={close} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!ok} onClick={send} className={btn.primary}><Send className="size-4 rtl:-scale-x-100" />{say(CHECKLIST_UI.requestIt)}</button></>}>
+        footer={<><button onClick={close} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!ok} onClick={send} className={btn.primary}><Send className="size-4" />{say(CHECKLIST_UI.requestIt)}</button></>}>
         <div className="space-y-3">
           <div>
             <label className={label} htmlFor="ask-title">{say(CHECKLIST_UI.document)}</label>
@@ -383,14 +383,14 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
               : <span className="text-[13.5px] font-semibold text-fg">{L(it.label)}</span>}
             {customsAsked(it) && <Badge tone="mark">{L(questionTag(s, me.st, it))}</Badge>}
             {/* what the document is, and the rule that asks for it on this file */}
-            <Explain title={it.label} body={[...(docHelp(it.type, s)?.body ?? []), ...(rule ? [ruleNote(rule, s, me.st)] : []), ...(creditCalls(it) ? [{ en: "The letter of credit calls for it: the supplier presents it to the bank to be paid.", ar: "يطلبه الاعتماد المستندي: يقدّمه المورد إلى البنك ليُدفع له.", ru: "Этого требует аккредитив: поставщик представляет документ в банк для получения оплаты." }] : [])]} className="-ms-1" />
+            <Explain title={it.label} body={[...(docHelp(it.type, s)?.body ?? []), ...(rule ? [ruleNote(rule, s, me.st)] : []), ...(creditCalls(it) ? [{ en: "The letter of credit calls for it: the supplier presents it to the bank to be paid.", ru: "Этого требует аккредитив: поставщик представляет документ в банк для получения оплаты." }] : [])]} className="-ms-1" />
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
             {(owner || choosing) && (choosing
               // several suppliers on the file: which of them sends it, the importer's to say (also under a supplier's
               // heading, which names the sender but can't change it)
               ? <Select aria-label={say(CHECKLIST_UI.whoSendsIt)} value={it.owner} onChange={(e) => chooseSender(me.actor, s.id, it.key, e.target.value)} className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-[12px]">
-                  {suppliersOf(s).map((o) => <option key={o} value={o}>{L(me.st.orgs[o]?.short ?? { en: o, ar: o })}</option>)}
+                  {suppliersOf(s).map((o) => <option key={o} value={o}>{L(me.st.orgs[o]?.short ?? { en: o })}</option>)}
                 </Select>
               : <span className="inline-flex items-center gap-1">{mine ? <span className="font-medium text-navy-800">{say(CHECKLIST_UI.you)}</span> : <OrgLine org={me.st.orgs[it.owner]} />}</span>)}
             {creditCalls(it) && <span>{say(CHECKLIST_UI.forTheLetterOfCredit)}</span>}
@@ -452,7 +452,7 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
       {askAgent && <NameAgent s={s} me={me} />}
       {!readOnly && isOpen(it) && it.type !== "MANDATE" && ((surrender && !later) || (mine && onSubmit) || forThem || passable) && (
         <div className="mt-2 flex flex-wrap gap-2">
-          {passable && <button onClick={() => passOn(me.actor, s.id, [it.key])} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4 rtl:-scale-x-100" />{say(askForWords(me.st, toAskOf(it)))}</button>}
+          {passable && <button onClick={() => passOn(me.actor, s.id, [it.key])} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4" />{say(askForWords(me.st, toAskOf(it)))}</button>}
           {forThem && (why ? !whySaid && <span className="text-[12.5px] text-muted">{L(why)}</span> : <button onClick={() => onSubmit!(it.key)} className={cx(btn.ghost, "px-2.5 py-1 text-[12.5px] text-muted")}><FileUp className="size-3.5" />{say(CHECKLIST_UI.uploadAsReceivedOutsideSila)}</button>)}
           {surrender && !later && <button onClick={() => setSigning(surrender)} className={cx(btn.primary, "px-3 py-1.5")}><ArrowRightLeft className="size-4" />{say(CHECKLIST_UI.surrenderTheEbl)}</button>}
           {mine && onSubmit && (why
@@ -490,7 +490,7 @@ function BrokerAsk({ it, s, me, readOnly }: { it: ChecklistItem; s: Shipment; me
       {w.also && <div className="mt-2 flex items-start gap-2 rounded-lg bg-bad-soft px-3 py-2 text-[12.5px] text-bad"><Wrench className="mt-px size-3.5 shrink-0" /><span>{L(w.also)}</span></div>}
       {answers && !answering && (
         <div className="mt-2 flex flex-wrap gap-2">
-          {canAskSellerFor(me.st, me.actor, s, it) && <button onClick={() => answerBrokerAsk(me.actor, s.id, it.key, { seller: true })} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4 rtl:-scale-x-100" />{L(w.askSeller)}</button>}
+          {canAskSellerFor(me.st, me.actor, s, it) && <button onClick={() => answerBrokerAsk(me.actor, s.id, it.key, { seller: true })} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4" />{L(w.askSeller)}</button>}
           <button onClick={() => setAnswering(true)} className={cx(btn.secondary, "px-3 py-1.5")}><MessageSquareText className="size-4" />{L(w.answer)}</button>
         </div>
       )}
@@ -585,7 +585,7 @@ export function NameAgent({ s, me }: { s: Shipment; me: Me }) {
   const [agent, setAgent] = useState<string | NewParty | undefined>(undefined);
   if (!open) return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
-      <button onClick={() => setOpen(true)} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4 rtl:-scale-x-100" />{say(nameAgentWords(me.st, s))}</button>
+      <button onClick={() => setOpen(true)} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4" />{say(nameAgentWords(me.st, s))}</button>
       <span className="text-[12.5px] text-muted">{say(CHECKLIST_UI.itIssuesTheDeliveryOrder)}</span>
     </div>
   );
@@ -593,7 +593,7 @@ export function NameAgent({ s, me }: { s: Shipment; me: Me }) {
     <div className="mt-2 max-w-md space-y-2 rounded-xl border border-line bg-surface-solid/70 p-3">
       <AgentPicker id={`agent-${s.id}`} mode={s.mode} s={s} value={agent} onChange={setAgent} st={me.st} title={say(agentPickerWords(me.st, s))} />
       <div className="flex gap-2">
-        <button disabled={!agent || !partyOk(agent)} onClick={() => { correctDetails(me.actor, s.id, { agent: agent! }); setOpen(false); }} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4 rtl:-scale-x-100" />{say(CHECKLIST_UI.sendItsLink)}</button>
+        <button disabled={!agent || !partyOk(agent)} onClick={() => { correctDetails(me.actor, s.id, { agent: agent! }); setOpen(false); }} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4" />{say(CHECKLIST_UI.sendItsLink)}</button>
         <button onClick={() => setOpen(false)} className={cx(btn.ghost, "px-3 py-1.5")}>{say(UI.cancel)}</button>
       </div>
     </div>

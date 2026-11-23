@@ -57,7 +57,7 @@ export function NameSupplier({ s, me, open, onClose }: { s: Shipment; me: Me; op
           {known.map((o) => (
             <button key={o.id} onClick={() => setPick(o.id)} aria-pressed={pick === o.id} className={choice(pick === o.id)}>
               <OrgLine org={o} className="font-medium text-fg" />
-              <span className="mt-0.5 block text-[12px] text-muted">{L(COUNTRY[o.country] ?? { en: o.country, ar: o.country })}{o.member ? "" : say(T_NAME_SUPPLIER_UI.notOnSilaYet)}</span>
+              <span className="mt-0.5 block text-[12px] text-muted">{L(COUNTRY[o.country] ?? { en: o.country })}{o.member ? "" : say(T_NAME_SUPPLIER_UI.notOnSilaYet)}</span>
             </button>
           ))}
         </div>

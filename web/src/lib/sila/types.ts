@@ -205,7 +205,7 @@ export type Brief = { id: string; post: string; month: string; at: string; figur
 export type JoinLink = { id: string; post?: string; by: string; at: string; until: string; domain?: string; off?: { at: string; by: string } };
 /** Someone asking to join from a link, their address confirmed, until a head approves (then invited) or refuses; the
  * language they asked in, which Sila writes to them in. */
-export type JoinAsk = { id: string; link: string; post?: string; name: string; email: string; title?: string; lang?: "en" | "ar" | "ru"; at: string;
+export type JoinAsk = { id: string; link: string; post?: string; name: string; email: string; title?: string; lang?: "en" | "ru"; at: string;
   decided?: { ok: boolean; by: string; at: string; person?: string } };
 
 /**

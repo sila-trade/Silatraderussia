@@ -74,7 +74,7 @@ export function Diligence({ o, onReview }: { o: Org; onReview: (key: DdKey, rele
         </ul>
       )}
       {r.level === "enhanced" && (
-        <p className="mt-2 text-[12px] text-muted">{say(A_DILIGENCE_UI.enhancedDiligence)}{LEVEL_ASKS.enhanced.map((x) => L(x)).join(lang === "ar" ? "؛ " : "; ")}</p>
+        <p className="mt-2 text-[12px] text-muted">{say(A_DILIGENCE_UI.enhancedDiligence)}{LEVEL_ASKS.enhanced.map((x) => L(x)).join("; ")}</p>
       )}
       {attention.length > 0 && (
         <ul className="mt-2 divide-y divide-line">

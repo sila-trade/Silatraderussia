@@ -33,7 +33,7 @@ const send = (id: string, t: string, fields: Record<string, unknown>) => {
 };
 const doc = (id: string, t: string) => (item(id, t)?.doc ? st.docs[item(id, t).doc!] : undefined);
 const held = (id: string) => approveBlockers(st, file(id), actor(file(id).broker!)).find((b) => b.code === "incomplete")?.reason.en;
-const cement = (l: Record<string, unknown>) => ({ desc: { en: "Ordinary Portland cement CEM I 42.5 N, in bulk", ar: "أسمنت بورتلاند عادي" }, hs: "2523290000", qty: 0, unit: "tne", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "IR", ...l });
+const cement = (l: Record<string, unknown>) => ({ desc: { en: "Ordinary Portland cement CEM I 42.5 N, in bulk" }, hs: "2523290000", qty: 0, unit: "tne", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "IR", ...l });
 const bulkFile = (l: Record<string, unknown> = { qty: 25000, unitPrice: 46, value: 1_150_000 }) => {
   const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "IR", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
     codes: ["2523290000"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
@@ -60,7 +60,7 @@ describe("signing waits for a declaration that states what customs requires", ()
     weigh(1, { netKg: 0 });
     expect(held(ID)).toBe("The declaration doesn't state item 1's gross weight and every item's net weight yet, which customs requires. Approve it once the file gives them");
     expect(gapsSaid([{ field: "grossKg", line: 1 }, { field: "netKg", line: 1 }, { field: "origin", line: 2 }], 2).en).toBe("item 1's gross and net weight, and item 2's origin");
-    expect(gapsSaid([{ field: "grossKg", line: 1 }, { field: "netKg", line: 1 }, { field: "grossKg", line: 2 }, { field: "netKg", line: 2 }], 2)).toEqual({ en: "every item's gross and net weight", ar: "الوزن القائم والصافي لكل البنود" });
+    expect(gapsSaid([{ field: "grossKg", line: 1 }, { field: "netKg", line: 1 }, { field: "grossKg", line: 2 }, { field: "netKg", line: 2 }], 2)).toEqual({ en: "every item's gross and net weight" });
   });
 
   it("the invoice's number is required as the file's own", () => {

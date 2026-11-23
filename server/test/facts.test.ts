@@ -38,7 +38,7 @@ describe("what a kind of check means, said where the checks are made", () => {
     expect(checkOf(file(id), CHECK.duplicate)?.key).toBe("duplicate");
   });
   it("a check stored before its kind's meaning was said means the same, read when it is read", () => {
-    const old = { key: "duplicate", label: { en: "", ar: "" }, state: "fail" as const, detail: { en: "", ar: "" }, docs: [] };
+    const old = { key: "duplicate", label: { en: "" }, state: "fail" as const, detail: { en: "" }, docs: [] };
     expect(meant(old)).toMatchObject({ early: true, weighs: { level: "high" } });
   });
   it("customs' signals read the meaning, not a list of names", () => {

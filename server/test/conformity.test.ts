@@ -10,7 +10,7 @@ import type { Line, State } from "@core/types";
 // feed and plants: what Решения КТС № 317, 318 ask), and the file's documents are read against it: what is on the file,
 // what is missing, and whether testing is the way to conformity or only what a sample would be checked for.
 
-const line = (hs: string): Line => ({ hs, desc: { en: hs, ar: hs }, qty: 1, unit: "pcs", unitPrice: 1, netKg: 1, grossKg: 1, packages: 1 } as Line);
+const line = (hs: string): Line => ({ hs, desc: { en: hs }, qty: 1, unit: "pcs", unitPrice: 1, netKg: 1, grossKg: 1, packages: 1 } as Line);
 
 describe("the groups", () => {
   it("matches by the tariff code, the most specific first", () => {
@@ -75,8 +75,8 @@ describe("on the files", () => {
     st.measures = [];
     const s = beef(st);
     // a supplier whose company name ends in a full stop, with a consignment the body refused before
-    st.orgs[s.exporter] = { ...st.orgs[s.exporter], short: { en: "Frigorifico S.A.", ar: "Frigorifico S.A.", ru: "Frigorifico S.A." },
-      refused: [{ org: "rsn", at: "2026-08-01T09:00:00.000Z", ref: "R-1", outcome: "reexport", goods: { en: "Beef", ar: "Beef", ru: "Говядина" } }] } as never;
+    st.orgs[s.exporter] = { ...st.orgs[s.exporter], short: { en: "Frigorifico S.A.", ru: "Frigorifico S.A." },
+      refused: [{ org: "rsn", at: "2026-08-01T09:00:00.000Z", ref: "R-1", outcome: "reexport", goods: { en: "Beef", ru: "Говядина" } }] } as never;
     const [g] = standingOf(st, s, st.orgs.rsn).groups;
     expect(g.held).toBe(true);
     expect(g.testing.en).toMatch(/^Enhanced laboratory control: samples for the lab; the goods held until the results\. [0-9A-Z]/);

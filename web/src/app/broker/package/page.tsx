@@ -75,7 +75,7 @@ function Inner() {
           {failed && <p role="alert" className="mt-1 text-[13px] text-bad">{say(BROKER_PACKAGE_UI.thePdfCouldnTBe)}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <HasOwnBack /><Link href={`/broker/declaration/?id=${s.id}`} className={btn.ghost}><ArrowLeft className="size-4 rtl:-scale-x-100" />{say(BROKER_PACKAGE_UI.backToTheSheet)}</Link>
+          <HasOwnBack /><Link href={`/broker/declaration/?id=${s.id}`} className={btn.ghost}><ArrowLeft className="size-4" />{say(BROKER_PACKAGE_UI.backToTheSheet)}</Link>
           {/* the product: Sila's own PDF of the package, made on the server from the documents' files and kept with its
               fingerprint; the demo prints the page */}
           <button disabled={saving} onClick={() => {
@@ -142,7 +142,7 @@ function Inner() {
                     <td className="py-1 pe-3 tabular-nums text-muted">{i + 1}</td>
                     <td className="py-1 pe-3">{L(withVersion(docOn(s, doc.type), doc.version))}</td>
                     <td className="ltr py-1 pe-3 text-start font-mono">{doc.number}</td>
-                    <td className="py-1 pe-3">{doc.issuingBody?.en ? L(doc.issuingBody) : L(st.orgs[doc.issuer]?.short ?? { en: "—", ar: "—" })}</td>
+                    <td className="py-1 pe-3">{doc.issuingBody?.en ? L(doc.issuingBody) : L(st.orgs[doc.issuer]?.short ?? { en: "—" })}</td>
                     <td className="ltr py-1 text-start font-mono text-muted">{short(doc.fingerprint)}</td>
                   </tr>
                 ))}

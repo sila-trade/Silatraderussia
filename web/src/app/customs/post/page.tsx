@@ -55,7 +55,7 @@ export default function PostSettings() {
                 <li key={l.data.layer}><button onClick={() => go(l.data.layer)} className="flex w-full items-center gap-3 px-5 py-3 text-start hover:bg-surface-2">
                   <span className="min-w-0 flex-1 text-[13.5px] font-semibold">{L(l.title)}</span>
                   <span className="text-[12.5px] tabular-nums text-muted">{l.count}</span>
-                  <ChevronRight className="size-4 text-faint rtl:-scale-x-100" />
+                  <ChevronRight className="size-4 text-faint" />
                 </button></li>
               ))}
             </ul>

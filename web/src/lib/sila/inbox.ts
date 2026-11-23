@@ -52,7 +52,7 @@ export function foldersOf(me: Pick<Me, "st" | "org">, other?: string, file?: str
     .sort((a, b) => (b.last?.at ?? "").localeCompare(a.last?.at ?? "") || (b.s?.createdAt ?? "").localeCompare(a.s?.createdAt ?? ""));
 }
 
-const bi = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const bi = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** Unread messages to this organisation from `org` in a folder. */
 export const unreadIn = (st: Pick<State, "messages">, mine: string, f: Folder, org: string) =>
@@ -70,11 +70,11 @@ export function partyOpen(me: Pick<Me, "st" | "org" | "ws">, f: Folder, other?: 
  * client, or what the company is. */
 export function roleIn(st: State, mine: string, s: Shipment | undefined, id: string): Bi {
   // (its part on the file as every page names it, parties-card.ts roleOn)
-  if (s) { const r = roleOn(st, s, id); return r.en ? r : st.orgs[id]?.kind === "bank" ? bi("Bank", "البنك", "Банк") : bi("Customs broker", "المخلّص الجمركي", "Таможенный представитель"); }
-  if (id === OPERATOR) return bi("Sila's team", "فريق صلة", "Команда Sila");
-  if (st.mandates.some((m) => m.state !== "ended" && m.broker === mine && m.importer === id)) return bi("Client", "العميل", "Клиент");
+  if (s) { const r = roleOn(st, s, id); return r.en ? r : st.orgs[id]?.kind === "bank" ? bi("Bank", "Банк") : bi("Customs broker", "Таможенный представитель"); }
+  if (id === OPERATOR) return bi("Sila's team", "Команда Sila");
+  if (st.mandates.some((m) => m.state !== "ended" && m.broker === mine && m.importer === id)) return bi("Client", "Клиент");
   const o = st.orgs[id];
-  return o?.kind === "broker" ? bi("Customs broker", "المخلّص الجمركي", "Таможенный представитель") : o?.kind === "bank" ? bi("Bank", "البنك", "Банк")
-    : o?.kind === "customs" ? bi("Customs", "الجمارك", "Таможня") : o?.kind === "agency" ? bi("Government agency", "جهة حكومية", "Государственный орган") : o?.kind === "carrier" ? bi("Shipping line or agent", "خط ملاحي أو وكيل", "Судоходная линия или агент")
-    : o?.profile ? PROFILE[o.profile] : bi("Trading company", "شركة تجارية", "Торговая компания");
+  return o?.kind === "broker" ? bi("Customs broker", "Таможенный представитель") : o?.kind === "bank" ? bi("Bank", "Банк")
+    : o?.kind === "customs" ? bi("Customs", "Таможня") : o?.kind === "agency" ? bi("Government agency", "Государственный орган") : o?.kind === "carrier" ? bi("Shipping line or agent", "Судоходная линия или агент")
+    : o?.profile ? PROFILE[o.profile] : bi("Trading company", "Торговая компания");
 }

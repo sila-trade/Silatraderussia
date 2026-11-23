@@ -70,7 +70,7 @@ describe("a food import by land, step by step", () => {
       etd: day(3), eta: day(1), exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP", codes: ["0401201101"], share: true }])).rejects.toMatchObject({ status: 409, refused: "dates_order" });
     FILE = (await run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny",
       etd: day(1), eta: day(3), exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP", share: true,
-      lines: [{ desc: { en: "UHT milk 1 L, full cream", ar: "حليب طويل الأجل 1 لتر كامل الدسم" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "SA" }] }])).result as string;
+      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "SA" }] }])).result as string;
     // the importer signs its broker's appointment for this shipment
     await run(IMP, "appointBroker", ["tpartner", true, FILE]);
     // and the broker takes the shipment on
@@ -100,11 +100,11 @@ describe("a food import by land, step by step", () => {
     const send = async (type: string, entered: Record<string, unknown>) => run(supplier, "submitDocument", [FILE, (await item(type)).key, pdf(type.toLowerCase()), null, null, entered]);
     await refused(supplier, "submitDocument", [FILE, (await item("INV")).key, pdf("inv"), null, null, {}], "no_number");
     await send("INV", { number: "NFI-INV-26-3301", date: day(0), currency: "SAR", incoterm: "DAP Moscow", total: 76800,
-      lines: [{ desc: { en: "UHT milk 1 L, full cream", ar: "حليب طويل الأجل 1 لتر كامل الدسم" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "SA" }] });
+      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "SA" }] });
     await send("PL", { number: "NFI-PL-26-3301", packages: 2000, grossKg: 26400, netKg: 24720,
-      lines: [{ desc: { en: "UHT milk 1 L, full cream", ar: "حليب طويل الأجل 1 لتر كامل الدسم" }, hs: "", qty: 24000, unit: "L", unitPrice: 0, value: 0, netKg: 24720, grossKg: 26400, packages: 2000, origin: "", batch: "NFI-B-3301", expires: day(180) }] });
+      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "", qty: 24000, unit: "L", unitPrice: 0, value: 0, netKg: 24720, grossKg: 26400, packages: 2000, origin: "", batch: "NFI-B-3301", expires: day(180) }] });
     await send("COO", { number: "COO-SA-26-118830", form: "general", issuedIn: "SA", producer: "najd", issuingBody: "Ministry of Industry and Mineral Resources",
-      lines: [{ desc: { en: "UHT milk 1 L, full cream", ar: "حليب طويل الأجل 1 لتر كامل الدسم" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "SA" }] });
+      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "SA" }] });
     await send("HEALTH", { number: "SFDA-HC-26-77120", issuingBody: "Saudi Food and Drug Authority", date: day(0), verifyRef: "SFDA-77120-QK" });
     if ((await file()).checklist.some((i) => i.type === "CMR" && i.owner === "najd")) await send("CMR", { number: "CMR-SA-26-4410", plate: "RUH 7731", date: day(1), consignee: "dalprodukt", packages: 2000, grossKg: 26400 });
     // the importer's papers, uploaded as files
@@ -158,9 +158,9 @@ describe("a food import by land, step by step", () => {
   });
 
   it("every refusal is in the command log with its reason", async () => {
-    const { rows } = await pool.query<{ name: string; result: { code: string; reason: { en: string; ar: string } } }>("select name, result from commands where status = 'refused' order by created_at");
+    const { rows } = await pool.query<{ name: string; result: { code: string; reason: { en: string; } } }>("select name, result from commands where status = 'refused' order by created_at");
     expect(rows.length).toBeGreaterThan(8);
-    expect(rows.find((r) => r.result.code === "not_licensed")).toMatchObject({ name: "approveDeclaration", result: { reason: { en: expect.stringMatching(/licensed broker/), ar: expect.any(String) } } });
+    expect(rows.find((r) => r.result.code === "not_licensed")).toMatchObject({ name: "approveDeclaration", result: { reason: { en: expect.stringMatching(/licensed broker/) } } });
     // the same command sent again (its key) is refused again, without running
     const again = await pool.query<{ id: string; result: { code: string } }>("select id, result from commands where status = 'refused' and name = 'approveDeclaration' limit 1");
     const key = again.rows[0].id.split(":").slice(1).join(":");
@@ -178,7 +178,7 @@ describe("going ahead past what is still open", () => {
   it("the broker prepares while the supplier's documents aren't in: the step is taken, and the file says what was open", async () => {
     AHEAD = (await run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny",
       etd: day(2), eta: day(4), exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP", share: true,
-      lines: [{ desc: { en: "Date paste, 1 kg", ar: "عجينة تمر، 1 كغ" }, hs: "2008999800", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 800, origin: "SA" }] }])).result as string;
+      lines: [{ desc: { en: "Date paste, 1 kg" }, hs: "2008999800", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 800, origin: "SA" }] }])).result as string;
     await run(IMP, "appointBroker", ["tpartner", true, AHEAD]);
     await run(LICENSED, "acceptShipment", [AHEAD]);
     const before = open(prepareBlockers(await dbState(pool), await ahead(), CLERK.actor));
@@ -196,7 +196,7 @@ describe("going ahead past what is still open", () => {
     const req = (await dbState(pool)).requests.find((r) => r.shipment === AHEAD && r.to === "najd")!;
     const sup = { kind: "link" as const, requestId: req.id, shipment: AHEAD, actor: { org: "najd", person: "p-qahtani" } };
     await run(sup, "submitDocument", [AHEAD, (await ahead()).checklist.find((i) => i.type === "INV")!.key, pdf("inv-ahead"), null, null, { number: "NFI-INV-26-3302", date: day(0), currency: "SAR", incoterm: "DAP Moscow", total: 32000,
-      lines: [{ desc: { en: "Date paste, 1 kg", ar: "عجينة تمر، 1 كغ" }, hs: "2008999800", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 800, origin: "SA" }] }]);
+      lines: [{ desc: { en: "Date paste, 1 kg" }, hs: "2008999800", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 800, origin: "SA" }] }]);
     await run(IMP, "releaseDocuments", [AHEAD, ["rsn"], [(await ahead()).checklist.find((i) => i.type === "INV")!.doc!]]);
     await run(Rospotrebnadzor, "recordOutcome", [AHEAD, "released", "RPN-REL-26-0077"]);
     const s = await ahead();
@@ -255,7 +255,7 @@ describe("the rest of the procedure, from the rules", () => {
     expect(agencyDecides(s, "rsn")).toBe(false);
   });
 
-  it("every refusal has its reason in English and Arabic", () => {
+  it("every refusal has its reason in English and Russian", () => {
     const s = structuredClone(st.shipments.find((x) => x.id === FILE)!);
     s.declaration = { state: "not_ready" };
     s.eta = new Date(Date.now() + 3 * 86_400_000).toISOString();
@@ -263,7 +263,7 @@ describe("the rest of the procedure, from the rules", () => {
     const inv = s.checklist.find((i) => i.type === "INV")!;
     for (const b of [...prepareBlockers(st, s, CLERK.actor), ...approveBlockers(st, s, CLERK.actor), ...outcomeBlockers(st, s, "rsn", " "), ...submitBlockers(st, s, CLERK.actor, inv)]) {
       expect(b.reason.en.trim().length, b.code).toBeGreaterThan(5);
-      expect(b.reason.ar, b.code).toMatch(/[؀-ۿ]/);
+      expect(b.reason.ru ?? "", b.code).toMatch(/[А-Яа-яЁё]/);
     }
   });
 });

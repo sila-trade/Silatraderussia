@@ -42,7 +42,7 @@ export function FinishRegistering({ me }: { me: Me }) {
               <li key={t} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
                 <span className="min-w-0 flex-1 basis-56">
                   <span className="block text-[14px] font-semibold text-fg">{L(DOC[t].name)}</span>
-                  <span className="mt-0.5 block text-[12.5px] text-muted">{given && p ? <span className="ltr">{p.number}</span> : by ? tx(by.en, by.ar, by.ru) : PAPER_BASIS[t] ? <>{say(A_FINISH_REGISTERING_UI.askedUnder)} <Cites cs={PAPER_BASIS[t]!} /></> : ""}</span>
+                  <span className="mt-0.5 block text-[12.5px] text-muted">{given && p ? <span className="ltr">{p.number}</span> : by ? tx(by.en, by.ru) : PAPER_BASIS[t] ? <>{say(A_FINISH_REGISTERING_UI.askedUnder)} <Cites cs={PAPER_BASIS[t]!} /></> : ""}</span>
                 </span>
                 {given
                   ? <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ok"><Check className="size-4" />{say(A_FINISH_REGISTERING_UI.added)}</span>

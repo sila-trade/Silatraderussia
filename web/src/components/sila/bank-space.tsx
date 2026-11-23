@@ -61,7 +61,7 @@ export function BankSpaceCard({ s, me, card }: { s: Shipment; me: Me; card?: unk
             return (
               <li key={bank} className="space-y-1 px-5 py-3 text-[12.5px]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-2 font-medium"><Landmark className="size-4 shrink-0 text-faint" /><span dir="auto" className="truncate">{L(st.orgs[bank]?.short ?? { en: "", ar: "", ru: "" })}</span></span>
+                  <span className="flex min-w-0 items-center gap-2 font-medium"><Landmark className="size-4 shrink-0 text-faint" /><span dir="auto" className="truncate">{L(st.orgs[bank]?.short ?? { en: "", ru: "" })}</span></span>
                   <span className="shrink-0 text-muted">{say(row.state)}</span>
                 </div>
                 <div className="text-muted">
@@ -69,7 +69,7 @@ export function BankSpaceCard({ s, me, card }: { s: Shipment; me: Me; card?: unk
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   {sendMore && <button onClick={() => setSharing(bank)} className="font-medium text-accent-text">{say(BANK_SPACE_UI.sendMore)}</button>}
-                  {last && <Link href={`/request/?t=${last.token}`} className="inline-flex items-center gap-1 font-medium text-accent-text">{say(BANK_SPACE_UI.seeWhatTheBankSees)}<ArrowUpRight className="size-3.5 rtl:-scale-x-100" /></Link>}
+                  {last && <Link href={`/request/?t=${last.token}`} className="inline-flex items-center gap-1 font-medium text-accent-text">{say(BANK_SPACE_UI.seeWhatTheBankSees)}<ArrowUpRight className="size-3.5" /></Link>}
                   {another && <button onClick={() => setAsking(true)} className="font-medium text-accent-text">{say(anotherBankWords(st, s).title)}</button>}
                   {close && <button onClick={() => closeBankSpace(me.actor, s.id, bank)} className="font-medium text-muted hover:text-fg">{say(BANK_SPACE_UI.closeTheSpace)}</button>}
                 </div>
@@ -123,7 +123,7 @@ function ShareWithBank({ s, me, bank: given, onClose }: { s: Shipment; me: Me; b
           {known.length > 0 && !given && (
             <div className="sm:col-span-2"><label className={label} htmlFor="bs-which">{say(BANK_SPACE_UI.bank)}</label>
               <Select id="bs-which" value={bank} onChange={(e) => setBank(e.target.value)} className={field}>
-                {known.map((o) => <option key={o} value={o}>{L(st.orgs[o]?.short ?? { en: o, ar: o })}</option>)}
+                {known.map((o) => <option key={o} value={o}>{L(st.orgs[o]?.short ?? { en: o })}</option>)}
                 <option value="__new">{say(BANK_SPACE_UI.anotherBank)}</option>
               </Select></div>
           )}
@@ -238,8 +238,8 @@ function BankChoice({ id, known, me, bank, setBank, name, setName, email, setEma
           <option value="" disabled>{say(UI.choose)}</option>
           {known.map((o) => {
             // (two banks known by the same name: each by its contact's address too)
-            const nm = L(me.st.orgs[o]?.short ?? { en: o, ar: o });
-            const twin = known.some((x) => x !== o && L(me.st.orgs[x]?.short ?? { en: x, ar: x }) === nm);
+            const nm = L(me.st.orgs[o]?.short ?? { en: o });
+            const twin = known.some((x) => x !== o && L(me.st.orgs[x]?.short ?? { en: x }) === nm);
             return <option key={o} value={o}>{twin && me.st.orgs[o]?.email ? `${nm} · ${me.st.orgs[o].email}` : nm}</option>;
           })}
           <option value="__new">{say(BANK_SPACE_UI.anotherBank)}</option>
@@ -287,7 +287,7 @@ export function RecordBankRelease({ s, me, open, onClose }: { s: Shipment; me: M
   const [ref, setRef] = useState("");
   const [on, setOn] = useState(today);
   const [signing, setSigning] = useState(false);
-  const bank = L(me.st.orgs[s.bank ?? ""]?.short ?? { en: "", ar: "", ru: "" }), w = bankReleaseWords(me.st, s);
+  const bank = L(me.st.orgs[s.bank ?? ""]?.short ?? { en: "", ru: "" }), w = bankReleaseWords(me.st, s);
   const ok = !!ref.trim() && !!on && on <= today && on >= from;
   return (<>
     <Modal open={open && !signing} onClose={onClose} title={say(w.title)}
@@ -328,7 +328,7 @@ export function RecordGuarantee({ s, me, open, onClose }: { s: Shipment; me: Me;
   const [ref, setRef] = useState("");
   const [on, setOn] = useState(today);
   const [signing, setSigning] = useState(false);
-  const bank = L(me.st.orgs[s.bank ?? ""]?.short ?? { en: "your bank", ar: "بنككم", ru: "ваш банк" }), w = recordGuaranteeWords(me.st, s);
+  const bank = L(me.st.orgs[s.bank ?? ""]?.short ?? { en: "your bank", ru: "ваш банк" }), w = recordGuaranteeWords(me.st, s);
   const ok = !!ref.trim() && !!on && on <= today && on >= from;
   return (<>
     <Modal open={open && !signing} onClose={onClose} title={say(BANK_SPACE_UI.recordAShippingGuarantee)}

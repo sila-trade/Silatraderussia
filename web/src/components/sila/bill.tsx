@@ -44,11 +44,11 @@ export function BlPaper({ f, st, kind, className }: { f: BlForm; st: State; kind
         <div>
           <div className="text-[15px] font-semibold">{title}</div>
           {/* the bill names its carrier and is signed as carrier: the line's own, or a forwarder's house bill issued as carrier (UCP 600 Art. 14(l), 20(a)(i)) */}
-          <div className="text-[12px] text-muted">{L(org(f.issuer)?.name ?? { en: "", ar: "" })}{say(BILL_UI.asCarrier)}</div>
+          <div className="text-[12px] text-muted">{L(org(f.issuer)?.name ?? { en: "" })}{say(BILL_UI.asCarrier)}</div>
         </div>
         <div className="text-end"><div className="text-[10.5px] text-muted">{say(BILL_UI.number)}</div><div className="ltr font-mono text-[12.5px] font-semibold">{f.number}</div>{f.version > 1 && <div className="text-[10.5px] text-muted">{say(billVersionWords(f.version))}</div>}</div>
       </div>
-      <div className="grid grid-cols-2 divide-x divide-y divide-line-strong border-b border-line-strong rtl:divide-x-reverse [&>*]:border-line-strong">
+      <div className="grid grid-cols-2 divide-x divide-y divide-line-strong border-b border-line-strong [&>*]:border-line-strong">
         {box(say(BILL_UI.shipper), party(f.shipper), true)}
         {box(say(BILL_UI.consignee), party(f.consignee, f.toOrder && k !== "swb"), true)}
         {box(say(BILL_UI.notifyParty), party(f.notify), true)}
@@ -79,7 +79,7 @@ export function BlPaper({ f, st, kind, className }: { f: BlForm; st: State; kind
           <tfoot className="border-t border-line-strong font-semibold"><tr><td className="px-3 py-1.5" /><td className="px-3 py-1.5">{say(packagesWords(pkgs))}</td><td className="px-3 py-1.5 text-end tabular-nums">{n(gross)}</td><td /></tr></tfoot>
         </table>
       </div>
-      <div className="grid grid-cols-2 divide-x divide-line-strong border-t border-line-strong rtl:divide-x-reverse">
+      <div className="grid grid-cols-2 divide-x divide-line-strong border-t border-line-strong">
         {box(say(BILL_UI.freight), f.freight === "prepaid" ? say(BILL_UI.prepaid) : say(BILL_UI.collect))}
         {box(say(BILL_UI.originals), k === "ebl" ? say(BILL_UI.oneElectronicOriginalHeldIn) : k === "swb" ? say(BILL_UI.noneNonNegotiable) : f.originals ? say(originalsWords(f.originals)) : "—")}
       </div>
@@ -120,11 +120,11 @@ export function BlFields({ f, set, s, st, readOnly, titleFixed }: { f: BlForm; s
     <fieldset disabled={readOnly} className="space-y-5">
       {sec(say(BILL_UI.parties), (
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="sm:col-span-2"><span className={label}>{say(BILL_UI.shipper)}</span><div className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13.5px]">{L(st.orgs[f.shipper]?.name ?? { en: "", ar: "" })}</div></div>
+          <div className="sm:col-span-2"><span className={label}>{say(BILL_UI.shipper)}</span><div className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13.5px]">{L(st.orgs[f.shipper]?.name ?? { en: "" })}</div></div>
           <div><label className={label} htmlFor="bl-consignee">{say(BILL_UI.consignee)}</label>
             {titleFixed
               // (an amendment keeps the consignee as issued: shown fixed, as the shipper is)
-              ? <div id="bl-consignee" className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13.5px]">{L(st.orgs[f.consignee]?.name ?? { en: "", ar: "" })}</div>
+              ? <div id="bl-consignee" className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13.5px]">{L(st.orgs[f.consignee]?.name ?? { en: "" })}</div>
               : <Select id="bl-consignee" value={f.consignee} onChange={(e) => set({ consignee: e.target.value, ...(e.target.value === s.exporter ? { toOrder: true } : {}) })} className={field}>{consignees.map((id) => <option key={id} value={id}>{id === s.exporter ? say(shipperOrderWords(st.orgs[id].short)) : L(st.orgs[id].name)}{id === bank ? (s.payment === "lc" ? say(BILL_UI.theCreditSBank) : say(BILL_UI.theCollectingBank)) : ""}</option>)}</Select>}
             {f.consignee === s.exporter ? <p className="mt-2 text-[12.5px] text-muted">{say(shipperOrderPath(s))}</p>
               : <label className="mt-2 flex items-center gap-2 text-[12.5px] text-muted"><input type="checkbox" disabled={titleFixed} checked={f.toOrder} onChange={(e) => set({ toOrder: e.target.checked })} className="size-4 accent-sea-500" />{say(BILL_UI.toTheOrderOfThe)}</label>}

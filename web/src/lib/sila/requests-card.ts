@@ -17,7 +17,7 @@ import { brokerAskedOn, brokerAwaited, isCancelled } from "./stage";
 // and sign next. The screen lays them out and decides nothing; the walks read the same with the page that draws it (page.ts), so the same
 // scenario reads the same, for every brokerage (the owner, 5 November). Records are under `data`.
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** The shipments asked of a brokerage that aren't its own yet (the real product hands them over as `asked`). */
 export const askedOf = (st: State, broker: string): Asked[] => st.asked ?? st.shipments.filter((s) => brokerAwaited(s) === broker && s.broker !== broker && !isCancelled(s) && (!!brokerAskedOn(s) || !s.broker)).map((s) => askedBrief(st, s));
@@ -47,10 +47,10 @@ export function requestsCard(st: State, broker: string) {
     appointments: requestsOf(st, broker).map(({ m, files }) => ({
       data: { m }, sub: appointmentAskedWords(m.from),
       files: files.map((x) => row(x, false)),
-      none: files.length ? undefined : b("No shipment yet. Its shipments reach you once you accept.", "لا شحنة بعد، وتصلكم شحناته عند قبولكم.", "Поставок пока нет. Поставки клиента поступят к вам после принятия."),
-      consent: m.shareWithCustoms ? b("It consents to sending its files to customs before arrival.", "يوافق على إرسال ملفاته إلى الجمارك قبل الوصول.", "Клиент согласен направлять свои досье в таможню до прибытия.") : b("Its files aren't sent to customs before arrival.", "لا تُرسل ملفاته إلى الجمارك قبل الوصول.", "Досье клиента не направляются в таможню до прибытия."),
+      none: files.length ? undefined : b("No shipment yet. Its shipments reach you once you accept.", "Поставок пока нет. Поставки клиента поступят к вам после принятия."),
+      consent: m.shareWithCustoms ? b("It consents to sending its files to customs before arrival.", "Клиент согласен направлять свои досье в таможню до прибытия.") : b("Its files aren't sent to customs before arrival.", "Досье клиента не направляются в таможню до прибытия."),
     })),
-    invites: invitationsOf(st, broker).map((m) => ({ data: { m }, line: b("It invited you as its customs broker and signs your appointment next. You accept or decline it once it has.", "دعاكم مخلّصاً جمركياً له، ويوقّع تفويضكم تالياً، وتقبلونه أو تعتذرون عنه بعد توقيعه.", "Клиент пригласил вас как своего таможенного представителя и подпишет ваше назначение. После этого вы его примете или отклоните.") })),
+    invites: invitationsOf(st, broker).map((m) => ({ data: { m }, line: b("It invited you as its customs broker and signs your appointment next. You accept or decline it once it has.", "Клиент пригласил вас как своего таможенного представителя и подпишет ваше назначение. После этого вы его примете или отклоните.") })),
   };
 }
 
@@ -61,19 +61,19 @@ export function briefCard(st: State, x: Asked, now: number) {
   const w = askedBriefWords(st, x, homeDay(now));
   const codes = [...new Set((x.lines ?? []).map((l) => l.hs))];
   const approvals = codes.length ? approvalsOf(codes) : undefined;
-  const name = (id: string) => st.orgs[id]?.short ?? b(id, id);
+  const name = (id: string) => st.orgs[id]?.short ?? b(id);
   return {
     title: w.title,
     // (the terms of sale as the contract gives them, a foreign place as written: data, as a name is)
     rows: ([
-      { label: b("Client", "العميل", "Клиент"), value: name(x.importer) },
-      { label: b("Supplier", "المورد", "Поставщик"), value: w.supplier },
-      { label: b("Route", "المسار", "Маршрут"), value: w.route },
-      { label: b("Dates", "المواعيد", "Даты"), value: w.dates },
-      { label: b("Terms", "الشروط", "Условия"), data: { terms: x.incoterm ? termsWords(x) : undefined } },
-      { label: b("Approvals", "الموافقات", "Разрешения"), value: approvals && agenciesOn() ? (approvals.length ? b(approvals.map((a) => a.en).join(" · "), approvals.map((a) => a.ar).join(" · "), approvals.map((a) => ruOf(a)).join(" · ")) : b("None needed", "لا تحتاج إلى موافقات", "Не требуются")) : undefined },
+      { label: b("Client", "Клиент"), value: name(x.importer) },
+      { label: b("Supplier", "Поставщик"), value: w.supplier },
+      { label: b("Route", "Маршрут"), value: w.route },
+      { label: b("Dates", "Даты"), value: w.dates },
+      { label: b("Terms", "Условия"), data: { terms: x.incoterm ? termsWords(x) : undefined } },
+      { label: b("Approvals", "Разрешения"), value: approvals && agenciesOn() ? (approvals.length ? b(approvals.map((a) => a.en).join(" · "), approvals.map((a) => ruOf(a)).join(" · ")) : b("None needed", "Не требуются")) : undefined },
       // (once the goods are in, the review before arrival is past: nothing to say of it)
-      { label: b("Customs before arrival", "الجمارك قبل الوصول", "Таможня до прибытия"), value: arrivalCome(x.eta, now) ? undefined : w.customs },
+      { label: b("Customs before arrival", "Таможня до прибытия"), value: arrivalCome(x.eta, now) ? undefined : w.customs },
     ] as { label: Bi; value?: Bi; data?: { terms?: Bi } }[]).filter((r) => !!(r.value?.en || r.data?.terms?.en)),
     goods: (x.lines ?? []).map((l) => { const kw = lineOf(l.hs); return { data: { hs: l.hs }, name: kw ? lineName(kw) : l.desc }; }),
     docs: (x.docs ?? []).map((d) => ({ data: { owner: d.owner }, who: d.who ?? name(d.owner), items: listBi(d.items, { and: false, things: true }) })),
@@ -102,9 +102,9 @@ export function requestsPage(st: State, broker: string): PageBlock[] {
   const c = requestsCard(st, broker);
   const row = (r: (typeof c.shipments)[number]): NonNullable<PageBlock["rows"]>[number] => ({ kind: r.data.x.mode, key: r.data.x.id, heading: r.title, line: r.line });
   return [
-    { id: "shipments asked", shown: c.shipments.length > 0, title: b("Shipments from your clients", "شحنات من عملائكم", "Поставки ваших клиентов"), rows: c.shipments.map(row), act: true },
+    { id: "shipments asked", shown: c.shipments.length > 0, title: b("Shipments from your clients", "Поставки ваших клиентов"), rows: c.shipments.map(row), act: true },
     ...c.appointments.map(({ data: { m }, sub, files, none, consent }): PageBlock => ({ id: "an appointment", key: m.importer, shown: true, title: st.orgs[m.importer]?.name, line: sub, rows: files.map(row), text: [...(none ? [none] : []), consent], act: true })),
-    { id: "no requests", shown: !c.appointments.length && !c.invites.length && !c.shipments.length, title: b("No requests", "لا طلبات", "Запросов нет"), line: b("A client's shipment or an importer's appointment shows here for your answer.", "تظهر هنا شحنة العميل أو تفويض المستورد لتجيبوا عنه.", "Здесь для вашего ответа появляются поставка клиента или назначение от импортера.") },
-    { id: "invites", shown: c.invites.length > 0, title: b("Waiting for the client's signature", "بانتظار توقيع العميل", "Ожидает подписи клиента"), rows: c.invites.map(({ data: { m }, line }) => ({ key: m.importer, heading: st.orgs[m.importer]?.name ?? b("", ""), line })) },
+    { id: "no requests", shown: !c.appointments.length && !c.invites.length && !c.shipments.length, title: b("No requests", "Запросов нет"), line: b("A client's shipment or an importer's appointment shows here for your answer.", "Здесь для вашего ответа появляются поставка клиента или назначение от импортера.") },
+    { id: "invites", shown: c.invites.length > 0, title: b("Waiting for the client's signature", "Ожидает подписи клиента"), rows: c.invites.map(({ data: { m }, line }) => ({ key: m.importer, heading: st.orgs[m.importer]?.name ?? b(""), line })) },
   ];
 }

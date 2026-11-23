@@ -1,11 +1,10 @@
 "use client";
 import { BANK_DOCS } from "@/lib/sila/bank";
 import { spellOut } from "@/lib/sila/spell";
-import { refParts } from "@/lib/sila/bidi";
 import Link from "next/link";
 import { useCallback, useSyncExternalStore } from "react";
 import { CircleAlert, FileText, Plane, Ship, Truck, type LucideIcon } from "lucide-react";
-import { type Bi, type Lang, isolateNames, tidy } from "@/lib/i18n";
+import { type Bi, type Lang, tidy } from "@/lib/i18n";
 import { COUNTRY, ITEM_STATE, OVERDUE, POSTS } from "@/lib/sila/catalog";
 import { gateOf, hasArrived, isAsk, isOverdue, kybNeed, leavesFrom } from "@/lib/sila/engine";
 import type { ChecklistItem, Me, Mode, Org, Shipment, State } from "@/lib/sila/types";
@@ -31,14 +30,9 @@ function subscribeNow(cb: () => void) {
   const t = setInterval(() => { nowCache = minute(); cb(); }, 30_000);
   return () => clearInterval(t);
 }
-/**
- * A sentence with references in it ("CL-2026-0871", "EUR", an e-mail address): in Arabic each reference keeps its own left-to-right order
- * and stays on one line, and a phrase of several Latin words keeps its words in order and may wrap (lib/sila/bidi.ts).
- */
-export function WithRefs({ text, numbered }: { text: string; numbered?: boolean }) {
-  const { lang } = useT();
-  if (lang !== "ar") return <>{text}</>;
-  return <>{refParts(text, numbered).map((x, i) => (x.ltr ? <bdi key={i} dir="ltr" className={x.ltr === "ref" ? "whitespace-nowrap" : undefined}>{x.text}</bdi> : x.text))}</>;
+/** A sentence with references in it ("CL-2026-0871", "EUR", an e-mail address), as written. */
+export function WithRefs({ text }: { text: string; numbered?: boolean }) {
+  return <>{text}</>;
 }
 
 export function useNow() {
@@ -79,14 +73,12 @@ export function useTx() {
   // initials are spelled out the first time a text uses them (spell.ts). The same function while the language stays,
   // so a screen's effect that uses it runs once, not on every render (the account page asked the server for its lists
   // dozens of times a second: the gap audit of 7 November)
-  // (in Arabic a Latin company name keeps its full stop at its end, as L() keeps it: i18n.ts isolateNames; a broker's
-  // request line read ".Brightway Housewares Co., Ltd" on a phone, 7 November)
-  return useCallback((en: string, ar: string, ru?: string) => (lang === "ar" ? isolateNames(tidy(ar)) : lang === "ru" && ru !== undefined ? tidy(ru) : tidy(spellOut(en))), [lang]);
+  return useCallback((en: string, ru?: string) => (lang === "ru" && ru !== undefined ? tidy(ru) : tidy(spellOut(en))), [lang]);
 }
 /** A sentence the rules core says about a file (its words functions), laid out as useTx lays out its own. */
 export function useSay() {
   const tx = useTx();
-  return useCallback((w: Bi | undefined) => (w ? tx(w.en, w.ar, w.ru) : ""), [tx]);
+  return useCallback((w: Bi | undefined) => (w ? tx(w.en, w.ru) : ""), [tx]);
 }
 
 /**
@@ -128,12 +120,12 @@ export function Journey({ s }: { s: Shipment }) {
   const now = useNow();
   const st = useSila();
   const day = (iso?: string) => (iso ? dateFormat(HOME.locale[lang], { day: "numeric", month: "short", timeZone: HOME.timeZone }).format(new Date(iso)) : "");
-  const t = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en);
+  const t = (en: string, ru?: string) => (lang === "ru" && ru !== undefined ? ru : en);
   // (the stages and their names from the rules core, the walks' reading too: journey.ts)
   const steps = journeySteps(st, s, now).map((x) => ({ label: x.label[lang], when: day(x.at), done: x.done, late: x.late }));
   const cur = steps.findIndex((x) => !x.done);
   return (
-    <ol className="grid grid-cols-4 gap-1.5 sm:gap-2" aria-label={t("Journey", "مسار الشحنة", "Маршрут поставки")}>
+    <ol className="grid grid-cols-4 gap-1.5 sm:gap-2" aria-label={t("Journey", "Маршрут поставки")}>
       {steps.map((x, i) => (
         <li key={i} className="min-w-0">
           <div className={cx("h-1 rounded-full", x.done ? "bg-sea-500" : i === cur ? (x.late ? "bg-warn" : "bg-sea-300") : "bg-line-strong")} />
@@ -166,10 +158,10 @@ export function RouteLine({ s, compact }: { s: Shipment; compact?: boolean }) {
     <div className={cx("flex min-w-0 max-w-full flex-wrap items-center gap-x-1.5 gap-y-1 text-muted", compact ? "text-[12.5px]" : "text-[13.5px]")}>
       <Icon className="size-4 shrink-0 text-faint" strokeWidth={1.75} />
       <span className="min-w-0 max-w-full truncate">{L(leavesFrom(s))}</span>
-      <span className="inline-block text-faint rtl:-scale-x-100">→</span>
+      <span className="inline-block text-faint">→</span>
       {/* the arrival runs on after a comma, so a line that wraps never starts with a separator (the icon says the mode) */}
-      <span className="min-w-0 max-w-full truncate">{L(POSTS[s.post].name)}{!compact && s.eta ? (lang === "ar" ? "،" : ",") : ""}</span>
-      {!compact && s.eta && <span className="text-faint">{lang === "ar" ? "الوصول" : lang === "ru" ? (hasArrived(s) ? "прибыло" : "прибывает") : hasArrived(s) ? "arrived" : "arrives"} {fmtDate(s.eta, lang)} ({rel(s.eta, lang)})</span>}
+      <span className="min-w-0 max-w-full truncate">{L(POSTS[s.post].name)}{!compact && s.eta ? (",") : ""}</span>
+      {!compact && s.eta && <span className="text-faint">{lang === "ru" ? (hasArrived(s) ? "прибыло" : "прибывает") : hasArrived(s) ? "arrived" : "arrives"} {fmtDate(s.eta, lang)} ({rel(s.eta, lang)})</span>}
     </div>
   );
 }
@@ -221,7 +213,7 @@ export function TrustMark({ org, className }: { org?: Org; className?: string })
 
 /** A party by name, or "You" for the company looking; its verification mark when it isn't verified. */
 function partyName(o: Org | undefined, self: string | undefined, L: (b: Bi) => string, lang: Lang) {
-  return o && o.id === self ? (lang === "ar" ? "أنتم" : lang === "ru" ? "Вы" : "You") : L(o?.short ?? { en: "—", ar: "—", ru: "—" });
+  return o && o.id === self ? (lang === "ru" ? "Вы" : "You") : L(o?.short ?? { en: "—", ru: "—" });
 }
 /** A party by name that opens its profile (`onParty`), where one is shown. */
 function PartyName({ o, self, onParty }: { o?: Org; self?: string; onParty?: (id: string) => void }) {
@@ -258,7 +250,7 @@ export function FromTo({ s, st, self, extra, onParty }: { s: Shipment; st: Pick<
   return (
     <div className="mt-1.5 grid max-w-[32rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-x-3">
       <ShipSide s={s} st={st} side="from" self={self} onParty={onParty} />
-      <span aria-hidden className="inline-block pt-px text-[12px] text-faint rtl:-scale-x-100">→</span>
+      <span aria-hidden className="inline-block pt-px text-[12px] text-faint">→</span>
       <ShipSide s={s} st={st} side="to" self={self} extra={extra} onParty={onParty} />
     </div>
   );
@@ -272,7 +264,7 @@ export function PartiesLine({ s, st, self, className }: { s: Pick<Shipment, "exp
     <span className={cx("flex min-w-0 flex-wrap items-center gap-x-1.5 text-[12.5px] leading-snug text-muted", className)}>
       <span className="inline-flex items-center gap-1">{partyName(exp, self, L, lang)}{exp?.id !== self && <TrustMark org={exp} />}</span>
       {/* the arrow travels with the receiver, so a wrapped line starts "→ …" */}
-      <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block text-faint rtl:-scale-x-100">→</span>{partyName(imp, self, L, lang)}</span>
+      <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block text-faint">→</span>{partyName(imp, self, L, lang)}</span>
     </span>
   );
 }
@@ -285,8 +277,7 @@ export function OrgLine({ org, className, flag = true }: { org?: Org; className?
     // (max-w-full: a long name is cut short to the space it has, never widens a phone's page, 7 November)
     <span className={cx("inline-flex min-w-0 max-w-full items-center gap-1.5", className)}>
       {flag && <Flag cc={org.country} />}
-      {/* (its own direction: an English name cut short loses its end, not its start, on an Arabic page) */}
-      <span dir="auto" className="truncate">{L(org.short)}</span>
+      <span className="truncate">{L(org.short)}</span>
       <TrustMark org={org} />
     </span>
   );

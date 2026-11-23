@@ -9,12 +9,12 @@ import type { State } from "./types";
 // functions of the application (the owner, 5 November: every sentence a screen shows from data is a function in the
 // core, the screens lay it out).
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** Applications still being completed, folded to one line. */
 export const stillCompletingWords = (n: number): Bi => renderBi(msg("review.stillCompleting", { n: { n } }));
 /** What an application still being completed lacks: a supplier its checklist, a Russian company its papers. */
-export const stillToGiveWords = (supplier: boolean, papersLeft: number): Bi => supplier ? b("hasn't given its checklist yet", "لم تقدّم قائمتها بعد", "еще не представил свой перечень")
+export const stillToGiveWords = (supplier: boolean, papersLeft: number): Bi => supplier ? b("hasn't given its checklist yet", "еще не представил свой перечень")
   : fragment(msg("reviewWords.stillToGiveWords.1", { count: counted("paper", papersLeft) }));
 /** A broker's own licence, confirmed for the person. */
 export const brokerLicenceWords = (person: Bi): Bi => fragment(msg("reviewWords.brokerLicenceWords.1", { person: { text: person, owns: true } }));
@@ -23,10 +23,10 @@ export const sameNameWords = (other: Bi): Bi => fragment(msg("review.sameNameLin
 /** A paper Sila can't check with its issuer, checked by the reviewer: who, and when. */
 export const checkedWithIssuerWords = (st: Pick<State, "people">, done: { by: string; at: string }): Bi => {
   const who = st.people[done.by]?.name;
-  return b(`Checked with its issuer by ${who?.en ?? "Sila's reviewer"}, ${fmtDate(done.at, "en")}`, `تحقّق منه ${who?.ar ?? "مراجع صلة"} لدى الجهة المصدرة، ${fmtDate(done.at, "ar")}`, `Сверено с эмитентом: ${who ? ruOf(who) : "проверяющий Sila"}, ${fmtDate(done.at, "ru")}`);
+  return b(`Checked with its issuer by ${who?.en ?? "Sila's reviewer"}, ${fmtDate(done.at, "en")}`, `Сверено с эмитентом: ${who ? ruOf(who) : "проверяющий Sila"}, ${fmtDate(done.at, "ru")}`);
 };
 /** The papers still to check with their issuers before the company can be verified. */
-export const checkPapersWords = (papers: Bi[]): Bi => b(`Check each paper with its issuer to verify: ${listIn(papers.map((p) => p.en), "en", { and: false })}.`, `تحقّقوا من كل ورقة لدى الجهة المصدرة للتوثيق: ${listIn(papers.map((p) => p.ar), "ar", { and: false })}.`, `Для проверки сверьте каждый документ с его эмитентом: ${listIn(papers.map((p) => ruOf(p)), "ru", { and: false })}.`);
+export const checkPapersWords = (papers: Bi[]): Bi => b(`Check each paper with its issuer to verify: ${listIn(papers.map((p) => p.en), "en", { and: false })}.`, `Для проверки сверьте каждый документ с его эмитентом: ${listIn(papers.map((p) => ruOf(p)), "ru", { and: false })}.`);
 /** Verifying over a high finding: the reviewer says why, on the record with their name. */
 export const highFindingsWords = (n: number): Bi => renderBi(msg("review.highFindings", { n: { n } }));
 
@@ -38,7 +38,7 @@ export function reviewLineWords(n: ReturnType<typeof reviewSummary>): Bi {
   if (n.manual) parts.push(fragment(msg("reviewWords.reviewLineWords.3", { manual: { code: `${n.manual}` } })));
   if (n.waiting) parts.push(fragment(msg("reviewWords.reviewLineWords.4", { waiting: { code: `${n.waiting}` } })));
   if (n.pass) parts.push(passedWords(n.pass));
-  return b(`Sila's checks: ${parts.map((p) => p.en).join(" · ")}`, `فحوص صلة: ${parts.map((p) => p.ar).join(" · ")}`, `Проверки Sila: ${parts.map((p) => ruOf(p)).join(" · ")}`);
+  return b(`Sila's checks: ${parts.map((p) => p.en).join(" · ")}`, `Проверки Sila: ${parts.map((p) => ruOf(p)).join(" · ")}`);
 }
 /** The checks that passed, on demand. */
 export const passedWords = (n: number): Bi => fragment(msg("goods.checksCountWords.3", { passed: { code: `${n}` } }));

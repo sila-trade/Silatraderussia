@@ -28,7 +28,7 @@ import { HOME } from "./home";
 // and the decision, are the body's, in its own system.
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
-const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en: spellOut(en), ru });
 
 // the groups and their tests live with the requirements (regulation/tests.ts)
 export { GROUPS, type Group, type Scheme, type Source, type TestItem } from "./regulation";
@@ -42,9 +42,9 @@ const digits = (hs: string) => hs.replace(/\D/g, "");
 export function acceptedFor(group: Group, _lines: Line[]): Bi[] {
   switch (group.scheme) {
     case "food": return [
-      b("Veterinary certificate from the exporting country", "Veterinary certificate from the exporting country", "Ветеринарный сертификат страны-экспортера"),
-      b("Rosselkhoznadzor's import permit, where the goods need one", "Rosselkhoznadzor's import permit, where the goods need one", "Разрешение Россельхознадзора на ввоз, если оно требуется"),
-      b("Test reports: they help, but Rosselkhoznadzor may still sample", "Test reports: they help, but Rosselkhoznadzor may still sample", "Протоколы испытаний: помогают, но Россельхознадзор все равно может отобрать пробы"),
+      b("Veterinary certificate from the exporting country", "Ветеринарный сертификат страны-экспортера"),
+      b("Rosselkhoznadzor's import permit, where the goods need one", "Разрешение Россельхознадзора на ввоз, если оно требуется"),
+      b("Test reports: they help, but Rosselkhoznadzor may still sample", "Протоколы испытаний: помогают, но Россельхознадзор все равно может отобрать пробы"),
     ];
     case "law": return group.accepts ?? [];
   }
@@ -140,7 +140,7 @@ export function standingOf(st: State, s: Shipment, o: Org): Conformity {
     if (group.scheme === "law") {
       const asked = askedProofs(st, s, auth, lines);
       return { group, lines, ...asked, tests: "if-sampled" as const,
-        testing: group.tests.length ? b("Tested before release as its law sets; decided in its own system.", "Tested before release as its law sets; decided in its own system.", "Испытывается до выпуска, как установлено его законом; решение — в его собственной системе.") : b("Decided in its own system.", "Decided in its own system.", "Решается в его собственной системе.") };
+        testing: group.tests.length ? b("Tested before release as its law sets; decided in its own system.", "Испытывается до выпуска, как установлено его законом; решение — в его собственной системе.") : b("Decided in its own system.", "Решается в его собственной системе.") };
     }
     // food of animal origin: the exporting country's veterinary certificate is the proof; sampling by risk
     const vet = docOf(st, s, "VET");
@@ -156,10 +156,10 @@ export function standingOf(st: State, s: Shipment, o: Org): Conformity {
     const every = measuresFor(st, s, o.id).find((m) => m.action !== "ban");
     // as the plan's rules read (desk.ts): a measure, or enhanced laboratory control on the supplier, has the goods sampled
     // and held; otherwise documentary and physical control, with samples as the body's risk management system calls for
-    const either = b("documentary and physical control at the point of entry, with samples for the laboratory as the risk calls for.", "documentary and physical control at the point of entry, with samples for the laboratory as the risk calls for.", "документарный и физический контроль в пункте пропуска, пробы в лабораторию — по риску.");
+    const either = b("documentary and physical control at the point of entry, with samples for the laboratory as the risk calls for.", "документарный и физический контроль в пункте пропуска, пробы в лабораторию — по риску.");
     const who = o.short;
-    const testing = every ? b(`Samples from every shipment (a measure of ${who.en} on these goods); the goods held until the results.`, `Samples from every shipment (a measure of ${who.en} on these goods); the goods held until the results.`, `Пробы от каждой поставки (мера ${ruOf(who)} в отношении этих товаров); товары задерживаются до получения результатов.`)
-      : top.risk === "high" ? b(`Enhanced laboratory control: samples for the lab; the goods held until the results. ${sentence(top.reason.en)}`, `Enhanced laboratory control: samples for the lab; the goods held until the results. ${sentence(top.reason.en)}`, `Усиленный лабораторный контроль: пробы в лабораторию; товары задерживаются до получения результатов. ${sentence(ruOf(top.reason))}`)
+    const testing = every ? b(`Samples from every shipment (a measure of ${who.en} on these goods); the goods held until the results.`, `Пробы от каждой поставки (мера ${ruOf(who)} в отношении этих товаров); товары задерживаются до получения результатов.`)
+      : top.risk === "high" ? b(`Enhanced laboratory control: samples for the lab; the goods held until the results. ${sentence(top.reason.en)}`, `Усиленный лабораторный контроль: пробы в лабораторию; товары задерживаются до получения результатов. ${sentence(ruOf(top.reason))}`)
         : spelled(renderBi(msg("conformity.standingOf.9", { who: { text: who }, either: { text: either } })));
     return { group, lines, missing, onFile, testing, tests: "if-sampled" as const, ...(every || top.risk === "high" ? { held: true as const } : {}) };
   });
@@ -179,7 +179,7 @@ export function testsOwed(st: State, s: Shipment): Bi[] {
     const body = id as BodyId, who = bodyShort(body);
     // (the body's company on Sila where it has one, whose measures are on record by its id; else the body itself)
     const o = Object.values(st.orgs).find((x) => x.kind === "agency" && !x.removed && authority(x) === id)
-      ?? { id, kind: "agency", name: bodyName(body), short: who, agencies: numbers, country: HOME.country, city: { en: "", ar: "", ru: "" } } as unknown as Org;
+      ?? { id, kind: "agency", name: bodyName(body), short: who, agencies: numbers, country: HOME.country, city: { en: "", ru: "" } } as unknown as Org;
     if (!agencyLines(st, s, o).length) continue;
     for (const g of standingOf(st, s, o).groups) {
       if (g.group.scheme === "food") out.push(g.held ? spelled(fragment(msg("conformity.testsOwed.2", { who: { text: who } })))

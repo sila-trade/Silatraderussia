@@ -14,7 +14,7 @@ const AT = "2026-10-01T09:00:00.000Z";
 let st: State;
 const as = (org: string, person: string) => ({ org, person });
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
-const text = (en: string) => ({ en, ar: en });
+const text = (en: string) => ({ en });
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ help: true }); st = seed(AT); });

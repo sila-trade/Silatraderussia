@@ -23,7 +23,7 @@ async function sha256(file: File) {
 export function VerifyBox({ initial = "" }: { initial?: string }) {
   const st = useSila();
   const { L, lang } = useT();
-  const tx = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en), say = (w: { en: string; ar: string; ru?: string }) => tx(w.en, w.ar, w.ru);
+  const tx = (en: string, ru?: string) => (lang === "ru" && ru !== undefined ? ru : en), say = (w: { en: string; ru?: string }) => tx(w.en, w.ru);
   const [q, setQ] = useState(initial);
   const [phase, setPhase] = useState<"idle" | "checking" | "done">(initial ? "checking" : "idle");
   const [hit, setHit] = useState<Doc | null>(null);
@@ -105,11 +105,11 @@ export function VerifyBox({ initial = "" }: { initial?: string }) {
             <div className="title mt-3 text-[20px] text-fg">{L(DOC[hit.type].name)}</div>
             <div className="mt-1 text-[12px] text-muted"><span className="ltr font-mono">{hit.number}</span>{hit.version > 1 ? ` · ${say(versionWords(hit.version))}` : ""}</div>
             <dl className="mt-5 divide-y divide-line rounded-xl border border-line bg-white text-[12.5px]">
-              <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.sentBy)}</dt><dd className="inline-flex items-center gap-1.5 font-medium">{L(issuer?.short ?? { en: "—", ar: "—" })}{issuer?.verified === "verified" ? <BadgeCheck className="size-3.5 text-sea-500" /> : <CircleAlert className="size-3.5 text-warn" />}</dd></div>
+              <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.sentBy)}</dt><dd className="inline-flex items-center gap-1.5 font-medium">{L(issuer?.short ?? { en: "—" })}{issuer?.verified === "verified" ? <BadgeCheck className="size-3.5 text-sea-500" /> : <CircleAlert className="size-3.5 text-warn" />}</dd></div>
               <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.companyCheckedBySila)}</dt><dd>{issuer?.verified === "verified" ? say(L_VERIFY_BOX_UI.yes) : say(L_VERIFY_BOX_UI.notYet)}</dd></div>
-              <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.signedBy)}</dt><dd>{L(st.people[hit.person]?.name ?? { en: "—", ar: "—" })}</dd></div>
+              <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.signedBy)}</dt><dd>{L(st.people[hit.person]?.name ?? { en: "—" })}</dd></div>
               <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.when)}</dt><dd>{fmtDate(hit.at, lang, true)}</dd></div>
-              {isEbl(hit) && <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.billOfLadingHeldBy)}</dt><dd className="text-end">{eblStage(hit) === "active" ? L(st.orgs[eblHolderOf(hit)!]?.short ?? { en: "", ar: "" }) : eblStage(hit) === "surrendered" ? say(eblHandedWords(st.orgs[eblHolderOf(hit)!]?.short ?? null)) : eblStage(hit) === "transferring" || eblStage(hit) === "elsewhere" ? say(onPlatformWords(eblOf(hit)?.dcsa?.to?.platform)) : say(L_VERIFY_BOX_UI.switchedToPaper)}</dd></div>}
+              {isEbl(hit) && <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.billOfLadingHeldBy)}</dt><dd className="text-end">{eblStage(hit) === "active" ? L(st.orgs[eblHolderOf(hit)!]?.short ?? { en: "" }) : eblStage(hit) === "surrendered" ? say(eblHandedWords(st.orgs[eblHolderOf(hit)!]?.short ?? null)) : eblStage(hit) === "transferring" || eblStage(hit) === "elsewhere" ? say(onPlatformWords(eblOf(hit)?.dcsa?.to?.platform)) : say(L_VERIFY_BOX_UI.switchedToPaper)}</dd></div>}
               {newer && <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.newestVersion)}</dt><dd>{say(versionWords(newer.version))} · {fmtDate(newer.at, lang)}</dd></div>}
             </dl>
             <div className="mt-5">
@@ -130,7 +130,7 @@ export function VerifyBox({ initial = "" }: { initial?: string }) {
 function SetResult({ set }: { set: BankSet }) {
   const st = useSila();
   const { L, lang } = useT();
-  const tx = (en: string, ar: string, ru?: string) => (lang === "ar" ? ar : lang === "ru" && ru !== undefined ? ru : en), say = (w: { en: string; ar: string; ru?: string }) => tx(w.en, w.ar, w.ru);
+  const tx = (en: string, ru?: string) => (lang === "ru" && ru !== undefined ? ru : en), say = (w: { en: string; ru?: string }) => tx(w.en, w.ru);
   const all = Object.values(st.docs);
   const docs = set.docs.map((id) => st.docs[id]).filter(Boolean);
   const replaced = docs.filter((d) => replacedIn(all, d.id)).length;
@@ -141,7 +141,7 @@ function SetResult({ set }: { set: BankSet }) {
         {replaced ? say(setReplacedWords(replaced)) : say(L_VERIFY_BOX_UI.foundOnSila2)}
       </div>
       <div className="title mt-3 text-[20px] text-fg">{say(L_VERIFY_BOX_UI.documentSetForABank)}</div>
-      <div className="mt-1 text-[12px] text-muted"><span className="ltr font-mono">{set.id}</span> · {say(setMadeByWords(L(st.orgs[set.org]?.short ?? { en: "—", ar: "—" })))} · {fmtDate(set.at, lang, true)}</div>
+      <div className="mt-1 text-[12px] text-muted"><span className="ltr font-mono">{set.id}</span> · {say(setMadeByWords(L(st.orgs[set.org]?.short ?? { en: "—" })))} · {fmtDate(set.at, lang, true)}</div>
       <ul className="mt-5 divide-y divide-line rounded-xl border border-line bg-white text-[12.5px]">
         {docs.map((d) => {
           const newer = newerIn(all, d.id);
@@ -150,7 +150,7 @@ function SetResult({ set }: { set: BankSet }) {
             <li key={d.id} className="px-4 py-2.5">
               <div className="flex items-baseline justify-between gap-3"><span className="font-medium">{L(withVersion(DOC[d.type].name, d.version))}</span><span className="ltr shrink-0 font-mono text-[11.5px] text-muted">{short(d.fingerprint)}</span></div>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted">
-                <span className="ltr font-mono">{d.number}</span> · <span className="inline-flex items-center gap-1">{L(by?.short ?? { en: "—", ar: "—" })}{by?.verified === "verified" && <BadgeCheck className="size-3.5 text-sea-500" />}</span> · {fmtDate(d.at, lang)}
+                <span className="ltr font-mono">{d.number}</span> · <span className="inline-flex items-center gap-1">{L(by?.short ?? { en: "—" })}{by?.verified === "verified" && <BadgeCheck className="size-3.5 text-sea-500" />}</span> · {fmtDate(d.at, lang)}
                 {newer && <span className="text-warn"> · {say(replacedByWords(newer))}</span>}
               </div>
             </li>

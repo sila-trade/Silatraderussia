@@ -132,7 +132,7 @@ describe("an eBL with no shipping agent on the file", () => {
     for (const o of ["kap", "siam", "pearl"]) acceptRulebook(st.orgs[o], "test", AT);
     const base = st.docs[f.checklist.find((i) => i.type === "BL")!.doc!];
     const doc: Doc = { ...base, id: "d-ebl-x", type: "EBL", number: "PGL-EBL-X" };
-    doc.ebl = { carrier: "pearl", form: "to_order", state: "active", holder: "kap", platform: { en: "Sila", ar: "صلة" }, steps: [{ at: AT, kind: "issued", by: "pearl", to: "kap" }] };
+    doc.ebl = { carrier: "pearl", form: "to_order", state: "active", holder: "kap", platform: { en: "Sila" }, steps: [{ at: AT, kind: "issued", by: "pearl", to: "kap" }] };
     st.docs[doc.id] = doc; f.docs.push(doc.id);
     f.agent = undefined;
     // the real product, where no demo agent stands in
@@ -149,7 +149,7 @@ describe("an eBL with no shipping agent on the file", () => {
     for (const o of ["kap", "siam", "pearl"]) acceptRulebook(st.orgs[o], "test", AT);
     const base = st.docs[f.checklist.find((i) => i.type === "BL")!.doc!];
     const doc: Doc = { ...base, id: "d-ebl-y", type: "EBL", number: "PGL-EBL-Y" };
-    doc.ebl = { carrier: "pearl", form: "to_order", state: "active", holder: "kap", platform: { en: "Sila", ar: "صلة" }, steps: [{ at: AT, kind: "issued", by: "pearl", to: "kap" }] };
+    doc.ebl = { carrier: "pearl", form: "to_order", state: "active", holder: "kap", platform: { en: "Sila" }, steps: [{ at: AT, kind: "issued", by: "pearl", to: "kap" }] };
     st.docs[doc.id] = doc; f.docs.push(doc.id);
     // an agent named by e-mail, working from its link: not on Sila yet
     st.orgs["gga"] = { ...st.orgs.gma, id: "gga", member: false };

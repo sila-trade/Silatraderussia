@@ -37,7 +37,7 @@ function issued({ pay, bill }: Ctx): State {
   if (bill === "ebl") {
     const bl = st.docs[f.checklist.find((i) => i.type === "BL")!.doc!];
     st.docs[EBL] = { ...bl, id: EBL, type: "EBL", number: "PGL-EBL-T", consignee: "siam",
-      ebl: { carrier: "pearl", form: "to_order", state: "active", holder: "siam", platform: { en: "Sila", ar: "صلة" }, steps: [{ at: iso(AT), kind: "issued", by: "pearl", to: "siam" }] } };
+      ebl: { carrier: "pearl", form: "to_order", state: "active", holder: "siam", platform: { en: "Sila" }, steps: [{ at: iso(AT), kind: "issued", by: "pearl", to: "siam" }] } };
     f.docs.push(EBL);
   }
   return st;

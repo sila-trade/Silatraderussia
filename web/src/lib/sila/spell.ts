@@ -38,4 +38,4 @@ export function spellOut(en: string): string {
 }
 
 /** A message (or any wording) with the bodies' initials spelled out in its English, as spellOut does a text. */
-export const spelled = (x: Bi): Bi => ({ en: spellOut(x.en), ar: x.ar, ru: spellOut(ruOf(x)), ...(x.ru !== undefined ? { ru: x.ru } : {}) });
+export const spelled = (x: Bi): Bi => ({ en: spellOut(x.en), ru: spellOut(ruOf(x)), ...(x.ru !== undefined ? { ru: x.ru } : {}) });

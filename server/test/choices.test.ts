@@ -406,10 +406,10 @@ describe("documents beyond the law's", () => {
     expect(fileContacts(st, file(id), insp.id).map((o) => o.id)).toEqual(["gorizont"]);
     expect(fileContacts(st, file(id), "gorizont").map((o) => o.id)).toContain(insp.id);
     expect(fileContacts(st, file(id), "ningbo").map((o) => o.id)).not.toContain(insp.id);
-    COMMANDS.sendMessage(st, as(insp.id), "gorizont", { en: "The inspection is booked for Monday", ar: "الفحص يوم الاثنين" }, id);
-    COMMANDS.sendMessage(st, imp, insp.id, { en: "Thank you", ar: "شكراً" }, id);
-    expect(refusal(() => COMMANDS.sendMessage(st, as(insp.id), "tpartner", { en: "Hello", ar: "مرحباً" }, id))).toBe("not_related");
-    expect(refusal(() => COMMANDS.sendMessage(st, as(insp.id), "ningbo", { en: "Hello", ar: "مرحباً" }, id))).toBe("not_related");
+    COMMANDS.sendMessage(st, as(insp.id), "gorizont", { en: "The inspection is booked for Monday" }, id);
+    COMMANDS.sendMessage(st, imp, insp.id, { en: "Thank you" }, id);
+    expect(refusal(() => COMMANDS.sendMessage(st, as(insp.id), "tpartner", { en: "Hello" }, id))).toBe("not_related");
+    expect(refusal(() => COMMANDS.sendMessage(st, as(insp.id), "ningbo", { en: "Hello" }, id))).toBe("not_related");
     // nothing is sent to it: each party is sent only what it uses (view.ts needsDoc)
     expect(releaseTargets(st, imp, file(id))).not.toContain(insp.id);
     const pi = file(id).checklist.find((i) => i.type === "PROFORMA")!.doc!;
@@ -444,13 +444,13 @@ describe("documents beyond the law's", () => {
     expect(seen.length).toBeGreaterThan(2);
     // a document asked by the name the asker types opens its sentence with a capital, and goods cut short end on their
     // "…" alone (C1 by hand on Test, 8 November: "inspection, for frozen ... Gallus….")
-    file(id).goods = { en: "Frozen uncut fowls (broilers) and frozen breasts of fowls of the species Gallus…", ar: "دجاج لاحم غير مقطع مجمد…" };
+    file(id).goods = { en: "Frozen uncut fowls (broilers) and frozen breasts of fowls of the species Gallus…" };
     COMMANDS.askDocument(st, imp, id, "OTHER", { name: "Sul Survey Co", email: "ops@sul-survey.example", country: "BR" }, "temperature log");
     const sul = Object.values(st.orgs).find((o) => o.email === "ops@sul-survey.example")!;
     // (a company not on Sila is told by e-mail)
     const said = st.mails.filter((m) => m.to === sul.id).map((m) => m.body).at(-1)!;
     // (the document alone: the file and its goods are the e-mail's own box; manual run 1 of round 2, D895)
-    expect(said).toEqual({ en: "Temperature log", ar: "Temperature log" });
+    expect(said).toEqual({ en: "Temperature log" });
     // the importer's broker doesn't learn of a company the importer asked on its own, its request or its e-mail, until
     // the importer shares what it asked with it (audit C1-h; the owner, 1 November: shown to whoever asked and sent it)
     const ask = file(id).checklist.find((i) => i.owner === sul.id)!;
@@ -591,7 +591,7 @@ describe("a document asked of an outside company", () => {
     // its own acts, run on its own view of the file as its browser runs them, go through
     const mine = structuredClone(view) as State;
     FORM.submitDocument(mine, as(v.id), id, it0.key, pdf("rep-local"), "link", undefined, { number: "REP-1", date: "2026-09-30" });
-    COMMANDS.sendMessage(mine, as(v.id), "ningbo", { en: "Sent", ar: "أُرسل" }, id);
+    COMMANDS.sendMessage(mine, as(v.id), "ningbo", { en: "Sent" }, id);
     // and on the file itself: the supplier hears it is in, as news, not as the importer's "review and send it on"
     FORM.submitDocument(st, as(v.id), id, it0.key, pdf("rep"), "link", undefined, { number: "REP-1", date: "2026-09-30" });
     const n = st.notices.find((x) => x.org === "ningbo" && /V ltd sent the test report you asked for/.test(x.title.en))!;

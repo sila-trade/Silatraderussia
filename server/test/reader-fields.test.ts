@@ -46,7 +46,7 @@ const set = (e: Entered, key: string, v: unknown): Entered => {
 };
 /** Every row of a type filled, and a goods line where its form has them. */
 function complete(type: DocType, payment?: Payment, seller = false): Entered {
-  let e: Entered = { lines: [{ desc: { en: "LED panels", ar: "" }, hs: "9405420039", qty: 1, unit: "pcs", unitPrice: 1, value: 1, netKg: 1, grossKg: 2, packages: 1, origin: "CN" }] };
+  let e: Entered = { lines: [{ desc: { en: "LED panels" }, hs: "9405420039", qty: 1, unit: "pcs", unitPrice: 1, value: 1, netKg: 1, grossKg: 2, packages: 1, origin: "CN" }] };
   // (a row's need may turn on another's value: filled in the form's order, then again)
   for (let pass = 0; pass < 2; pass++) for (const r of docFields(type)) {
     const c = { type, value: e, payment, seller };

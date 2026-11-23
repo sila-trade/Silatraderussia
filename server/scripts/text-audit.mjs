@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // What each party is told, read against the house rules for text (docs/build/TEXT-AUDIT.md). Reads the corpus the walks
-// write with TEXT_OUT (every step, notice, e-mail, check and signal, in English and Arabic, with whom it is for):
+// write with TEXT_OUT (every step, notice, e-mail, check and signal, in English and Russian, with whom it is for):
 //   TEXT_OUT=/tmp/text SILA_WALKS=quick npx vitest run test/journeys-*.test.ts
 //   node scripts/text-audit.mjs /tmp/text            the findings by rule, each text once
 //   node scripts/text-audit.mjs /tmp/text --all      every finding, not only the first few of each rule
@@ -12,7 +12,8 @@ import { readdirSync, readFileSync } from "node:fs";
 const dir = process.argv[2] ?? "/tmp/text";
 const all = process.argv.includes("--all");
 const gate = process.argv.includes("--gate");
-const GATE = new Set(["M1", "M2", "M5", "P1", "P2", "P4", "P5", "D1", "A4", "R1", "R3"]);
+// (the Russian rules, P1–P3, report what is left to translate: a text not yet in Russian reads in English, never a defect)
+const GATE = new Set(["M1", "M2", "M5", "D1", "A4", "R1", "R3"]);
 const records = [], orgs = new Map(), seen = new Set(), typed = new Set();
 for (const f of readdirSync(dir).filter((x) => x.endsWith(".jsonl"))) {
   for (const line of readFileSync(`${dir}/${f}`, "utf8").split("\n")) {
@@ -20,14 +21,14 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith(".jsonl"))) {
     const r = JSON.parse(line);
     if (r.k === "org") { orgs.set(r.short.en, r); continue; }
     if (r.k === "typed") { for (const x of r.texts) typed.add(x); continue; }
-    const key = JSON.stringify([r.k, r.role, r.en, r.ar]);
+    const key = JSON.stringify([r.k, r.role, r.en, r.ru]);
     if (seen.has(key)) continue;
     seen.add(key);
     records.push({ ...r, walk: f.replace(/\.jsonl$/, "") });
   }
 }
 
-// the trade's own abbreviations, which an Arabic text keeps as they are
+// the trade's own abbreviations, which a Russian text keeps as they are
 const KEEP = new Set(("SF HS EAEU FCS TN VED UCP URC ISBP eUCP SWIFT MT103 BIC IBAN LEI CIF FOB EXW FCA FAS CFR CPT CIP DAP "
   + "DPU DDP USD EUR RUB GBP AED CNY eBL AWB CMR SMGS DCSA UN LOCODE ISO PDF KYB KYC AML HACCP CITES DHL").split(" "));
 const ROLE_NOUN = {
@@ -53,15 +54,10 @@ const RULES = [
   ["M3", "mechanics", "a sentence that starts lower case", (e) => /[.?!] +[a-z]/.test(e.replace(/\b(e\.g|i\.e|No|Art|Co|Ltd|W\.L\.L)\. /g, ""))],
   ["M4", "mechanics", "a proper name in lower case", (e) => /\b(russia|russian|eaeu|ucp|urc|incoterms)\b/.test(e)],
   ["M5", "mechanics", "an abbreviated name", (e) => /\bcert\.|\bdocs\b|\binfo\b|\bqty\b/i.test(e)],
-  // Arabic: there, whole, and in Arabic
-  ["P1", "arabic", "no Arabic", (e, a) => /[A-Za-z]{3}/.test(e) && !(a ?? "").trim()],
-  ["P2", "arabic", "the Arabic is the English", (e, a) => /[a-z]{3}/.test(e) && (a ?? "").trim() === e.trim()],
-  ["P3", "arabic", "English left in the Arabic", (e, a) => (a ?? "").replace(/https?:\/\/\S+|\S+@\S+/g, "").match(/[A-Za-z][A-Za-z.\/-]*[A-Za-z0-9]/g)?.some((w) => !KEEP.has(w) && !/^[A-Z0-9-]+\d/.test(w) && !/^[A-Z]{1,3}$/.test(w) && ![...orgs.values()].some((o) => o.short.ar.includes(w) || o.name.ar.includes(w))) ?? false],
-  ["P4", "arabic", "a masculine verb on a feminine document", (e, a) => /(شهادة|قائمة|فاتورة|بوليصة|رخصة)[^،.]{0,30} يحتاج/.test(a ?? "")],
-  // (Sila addresses every reader in the plural of respect, on screen as in a notice or an e-mail: "you" singular is a
-  // defect wherever it shows, as a pronoun, as أنت, or as an imperative only the singular spells: سمِّ، أعطِ، ألغِ)
-  ["P5", "arabic", "the reader addressed in the singular", (e, a) => /(?<![\u0621-\u0652])([وف]?أنت|لك|إليك|عليك|منك|لديك|دورك|بمرجعك|مستنداتك|شركتك|حسابك|بنكك|فاتورتك|طلبك)(?![\u0621-\u0652])/.test(a ?? "")
-    || /(?<![\u0621-\u0652])(سمِّ|سمِّه|سمِّها|أعطِ|ألغِ|أبقِ|أبقِه|أبقِها|أجرِ|أجرِه|ادعُ|ادعُهم|أخفِ|أنهِ|امضِ)(?![\u0621-\u0652])/.test(a ?? "")],
+  // Russian: there, whole, and in Russian
+  ["P1", "russian", "no Russian", (e, a) => /[A-Za-z]{3}/.test(e) && !(a ?? "").trim()],
+  ["P2", "russian", "the Russian is the English", (e, a) => /[a-z]{3}/.test(e) && (a ?? "").trim() === e.trim()],
+  ["P3", "russian", "English left in the Russian", (e, a) => (a ?? "").replace(/https?:\/\/\S+|\S+@\S+/g, "").match(/[A-Za-z][A-Za-z.\/-]*[A-Za-z0-9]/g)?.some((w) => !KEEP.has(w) && !/^[A-Z0-9-]+\d/.test(w) && !/^[A-Z]{1,3}$/.test(w) && ![...orgs.values()].some((o) => o.short.en.includes(w) || o.name.en.includes(w))) ?? false],
   // decisions stay with whoever owns them
   ["D1", "decisions", "Sila deciding", (e) => /\bSila (approv|releas|clear|accept|reject|refus|decid|grant|permit)\w*/.test(e) || /\b(approved|cleared|released) by Sila\b/.test(e)],
   // register
@@ -76,16 +72,16 @@ const around = (t) => own.reduce((x, w) => x.split(w).join("§"), t ?? "");
 const found = new Map();
 for (const r of records) for (const [i, typedEn] of (r.en ?? []).entries()) {
   if (!typedEn) continue;
-  const en = around(typedEn), ar = around(r.ar?.[i]);
-  for (const [id, lens, what, test] of RULES) if (test(en, ar, r)) {
+  const en = around(typedEn), ru = around(r.ru?.[i]);
+  for (const [id, lens, what, test] of RULES) if (test(en, ru, r)) {
     if (!found.has(id)) found.set(id, { lens, what, hits: [] });
-    found.get(id).hits.push({ to: r.role ?? r.k, kind: r.k, walk: r.walk, en, ar });
+    found.get(id).hits.push({ to: r.role ?? r.k, kind: r.k, walk: r.walk, en, ru });
   }
 }
 console.log(`${records.length} texts read, from ${new Set(records.map((r) => r.walk)).size} walks\n`);
 for (const [id, { lens, what, hits }] of [...found.entries()].sort()) {
   console.log(`## ${id} (${lens}) ${what}: ${hits.length}`);
-  for (const h of hits.slice(0, all ? hits.length : 8)) console.log(`- ${h.kind} to ${h.to}: ${h.en.slice(0, 240)}${h.ar && id.startsWith("P") ? `\n  ${h.ar.slice(0, 200)}` : ""}`);
+  for (const h of hits.slice(0, all ? hits.length : 8)) console.log(`- ${h.kind} to ${h.to}: ${h.en.slice(0, 240)}${h.ru && id.startsWith("P") ? `\n  ${h.ru.slice(0, 200)}` : ""}`);
   console.log("");
 }
 if (gate) {

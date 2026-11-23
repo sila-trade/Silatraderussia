@@ -51,7 +51,7 @@ export default function Organisations() {
   const [adding, setAdding] = useState(false);
   // a bank Sila's team onboarded once it got in touch
   const [addingBank, setAddingBank] = useState(false);
-  const [n, setN] = useState({ en: "", ar: "", email: "", country: HOME.country, city: "", modes: [] as Mode[] });
+  const [n, setN] = useState({ en: "", ru: "", email: "", country: HOME.country, city: "", modes: [] as Mode[] });
   const [body, setBody] = useState<{ id: string; email: string } | null>(null);
   const [at, setAt] = useState<Org | null>(null);
   const [m, setM] = useState({ name: "", email: "", title: "", post: "" });
@@ -60,7 +60,7 @@ export default function Organisations() {
   const orgs = me ? listedOrgs(me.st.orgs) : [];
   // (found by its name in either language, its e-mail or an identifier)
   const k = q.trim().toLowerCase();
-  const all = orgs.filter((o) => (tab === "all" || o.kind === tab) && (!k || [o.name.en, o.name.ar, o.short.en, o.short.ar, o.email, ...Object.values(o.ids)].some((x) => typeof x === "string" && x.toLowerCase().includes(k))));
+  const all = orgs.filter((o) => (tab === "all" || o.kind === tab) && (!k || [o.name.en, o.short.en, o.email, ...Object.values(o.ids)].some((x) => typeof x === "string" && x.toLowerCase().includes(k))));
   // in pages that fit the screen
   const { shown: list, top, pager } = usePages(all, `${tab}|${q}`);
   if (!me) return null;
@@ -81,8 +81,8 @@ export default function Organisations() {
         sub={say(AD_ORGANISATIONS_UI.oneAccountPerOrganisation)}
         actions={<>
           {offBodies.length > 0 && <button onClick={() => setBody({ id: offBodies[0].id, email: "" })} className={btn.secondary}>{say(AD_ORGANISATIONS_UI.addAGovernmentAgency)}</button>}
-          <button onClick={() => { setN({ en: banksHere()[0].id, ar: "", email: "", country: HOME.country, city: "", modes: [] }); setAddingBank(true); }} className={btn.secondary}>{say(AD_ORGANISATIONS_UI.addABank)}</button>
-          <button onClick={() => { setN({ en: "", ar: "", email: "", country: HOME.country, city: "", modes: [] }); setAdding(true); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.addACarrierOrAgent)}</button>
+          <button onClick={() => { setN({ en: banksHere()[0].id, ru: "", email: "", country: HOME.country, city: "", modes: [] }); setAddingBank(true); }} className={btn.secondary}>{say(AD_ORGANISATIONS_UI.addABank)}</button>
+          <button onClick={() => { setN({ en: "", ru: "", email: "", country: HOME.country, city: "", modes: [] }); setAdding(true); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.addACarrierOrAgent)}</button>
         </>} />
       <div className="mb-4 space-y-3">
         <div className="relative max-w-xl">
@@ -131,7 +131,7 @@ export default function Organisations() {
                 <tr key={o.id} data-row className="hover:bg-surface-2">
                   <Td><OrgLine org={o} className="font-medium" /><div className="ltr text-start text-[12px] text-faint">{o.email}</div></Td>
                   <Td className="text-[12.5px] text-muted">{kind(o.kind)}{o.profile ? ` · ${L(PROFILE[o.profile])}` : ""}</Td>
-                  <Td className="text-[12.5px]">{L(COUNTRY[o.country] ?? { en: o.country, ar: o.country })}</Td>
+                  <Td className="text-[12.5px]">{L(COUNTRY[o.country] ?? { en: o.country })}</Td>
                   <Td className="ltr text-start font-mono text-[12px] text-muted">{[o.ids.cr, o.ids.importLicence, o.ids.customsCode, o.ids.brokerLicence, o.ids.chamber].filter(Boolean).join(" · ") || "—"}</Td>
                   <Td className="tabular-nums">{onFiles(o) ? files(o.id) : "—"}</Td>
                   <Td><div className="flex flex-wrap gap-1.5"><Badge tone={o.verified === "verified" ? "ok" : o.verified === "pending" ? "warn" : "neutral"}>{o.verified === "verified" ? say(AD_ORGANISATIONS_UI.verified) : o.verified === "pending" ? say(AD_ORGANISATIONS_UI.pending) : say(AD_ORGANISATIONS_UI.notVerified)}</Badge>{!o.member && <Badge tone="neutral">{say(AD_ORGANISATIONS_UI.requestLinkOnly2)}</Badge>}{o.suspended && <Badge tone="bad">{say(AD_ORGANISATIONS_UI.suspended)}</Badge>}</div>{o.suspended && <div className="mt-1 text-[12px] text-muted">{o.suspended.reason}</div>}</Td>
@@ -172,10 +172,10 @@ export default function Organisations() {
         <p className="mt-3 text-[12.5px] text-muted">{say(AD_ORGANISATIONS_UI.forFixingAMistakeOr)}</p>
       </Modal>
       <Modal open={adding} onClose={() => setAdding(false)} title={say(AD_ORGANISATIONS_UI.addACarrierOrAgent)}
-        footer={<><button onClick={() => setAdding(false)} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!n.en.trim() || !emailOk(n.email)} onClick={() => { addOrg(me.actor, { kind: "carrier", name: { en: n.en, ar: n.ar || n.en, ru: n.ar || n.en }, email: n.email.trim(), country: n.country, city: n.city || undefined, modes: n.modes }); setAdding(false); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.add)}</button></>}>
+        footer={<><button onClick={() => setAdding(false)} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!n.en.trim() || !emailOk(n.email)} onClick={() => { addOrg(me.actor, { kind: "carrier", name: { en: n.en, ru: n.ru || n.en }, email: n.email.trim(), country: n.country, city: n.city || undefined, modes: n.modes }); setAdding(false); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.add)}</button></>}>
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={label} htmlFor="n-en">{say(AD_ORGANISATIONS_UI.nameInEnglish)}</label><input id="n-en" value={n.en} onChange={(e) => setN({ ...n, en: e.target.value })} className={cx(field, "ltr")} /></div>
-          <div><label className={label} htmlFor="n-ar">{say(AD_ORGANISATIONS_UI.nameInArabic)}</label><input id="n-ar" value={n.ar} onChange={(e) => setN({ ...n, ar: e.target.value })} className={field} /></div>
+          <div><label className={label} htmlFor="n-ru">{say(AD_ORGANISATIONS_UI.nameInRussian)}</label><input id="n-ru" value={n.ru} onChange={(e) => setN({ ...n, ru: e.target.value })} className={field} /></div>
           <div className="sm:col-span-2"><label className={label} htmlFor="n-email">{say(AD_ORGANISATIONS_UI.eMailForDeliveryOrders)}</label><input id="n-email" type="email" value={n.email} onChange={(e) => setN({ ...n, email: e.target.value })} className={cx(field, "ltr")} /></div>
           <div><label className={label} htmlFor="n-country">{say(AD_ORGANISATIONS_UI.country)}</label>
             <Select id="n-country" value={n.country} onChange={(e) => setN({ ...n, country: e.target.value })} className={field}>{countriesBy(L).map(([c, x]) => <option key={c} value={c}>{L(x)}</option>)}</Select></div>
@@ -184,17 +184,17 @@ export default function Organisations() {
         </div>
       </Modal>
       <Modal open={addingBank} onClose={() => setAddingBank(false)} title={say(AD_ORGANISATIONS_UI.addABank)}
-        footer={<><button onClick={() => setAddingBank(false)} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!n.en.trim() || !emailOk(n.email)} onClick={() => { const k = isHome(n.country) ? homeBank(n.en) : undefined; addOrg(me.actor, { kind: "bank", name: k ? { ...k.name } : { en: n.en, ar: n.ar || n.en, ru: n.ar || n.en }, email: n.email.trim(), country: n.country, city: n.city || undefined }); setAddingBank(false); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.add)}</button></>}>
+        footer={<><button onClick={() => setAddingBank(false)} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!n.en.trim() || !emailOk(n.email)} onClick={() => { const k = isHome(n.country) ? homeBank(n.en) : undefined; addOrg(me.actor, { kind: "bank", name: k ? { ...k.name } : { en: n.en, ru: n.ru || n.en }, email: n.email.trim(), country: n.country, city: n.city || undefined }); setAddingBank(false); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.add)}</button></>}>
         <p className="mb-3 text-[13px] text-muted">{say(AD_ORGANISATIONS_UI.onceItsOnboardingIsDone)}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={label} htmlFor="k-country">{say(AD_ORGANISATIONS_UI.country)}</label>
-            <Select id="k-country" value={n.country} onChange={(e) => setN({ ...n, country: e.target.value, en: isHome(e.target.value) ? banksHere()[0].id : "", ar: "" })} className={field}>{countriesBy(L).map(([c, x]) => <option key={c} value={c}>{L(x)}</option>)}</Select></div>
+            <Select id="k-country" value={n.country} onChange={(e) => setN({ ...n, country: e.target.value, en: isHome(e.target.value) ? banksHere()[0].id : "" })} className={field}>{countriesBy(L).map(([c, x]) => <option key={c} value={c}>{L(x)}</option>)}</Select></div>
           {isHome(n.country)
             ? <div><label className={label} htmlFor="k-bank">{say(AD_ORGANISATIONS_UI.bank)}</label>
               <Select id="k-bank" value={n.en} onChange={(e) => setN({ ...n, en: e.target.value })} className={field}>{banksHere().map((x) => <option key={x.id} value={x.id}>{L(x.name)}</option>)}</Select></div>
             : <>
               <div><label className={label} htmlFor="k-en">{say(AD_ORGANISATIONS_UI.nameInEnglish)}</label><input id="k-en" value={n.en} onChange={(e) => setN({ ...n, en: e.target.value })} className={cx(field, "ltr")} /></div>
-              <div><label className={label} htmlFor="k-ar">{say(AD_ORGANISATIONS_UI.nameInArabic)}</label><input id="k-ar" dir="rtl" value={n.ar} onChange={(e) => setN({ ...n, ar: e.target.value })} className={field} /></div>
+              <div><label className={label} htmlFor="k-ru">{say(AD_ORGANISATIONS_UI.nameInRussian)}</label><input id="k-ru" value={n.ru} onChange={(e) => setN({ ...n, ru: e.target.value })} className={field} /></div>
             </>}
           <div className="sm:col-span-2"><label className={label} htmlFor="k-email">{say(AD_ORGANISATIONS_UI.tradeFinanceEMail)}</label><input id="k-email" type="email" value={n.email} onChange={(e) => setN({ ...n, email: e.target.value })} className={cx(field, "ltr")} /></div>
         </div>

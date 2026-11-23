@@ -12,8 +12,8 @@ import { messageProblems } from "@core/workflow/messages";
 const AT = "2026-10-01T09:00:00.000Z";
 let st: State, s: Shipment;
 const notice = (org: string, title: string, x: Partial<Notice> = {}): Notice =>
-  ({ id: `N-${Math.random()}`, ws: "trade", org, at: AT, title: { en: title, ar: title }, body: { en: "", ar: "" }, href: `/shipment?id=${s.id}`, read: false, ...x });
-const mail = (to: string, subject: string): Mail => ({ id: `M-${Math.random()}`, at: AT, to, email: `${to}@example.com`, shipment: s.id, subject: { en: subject, ar: subject } });
+  ({ id: `N-${Math.random()}`, ws: "trade", org, at: AT, title: { en: title }, body: { en: "" }, href: `/shipment?id=${s.id}`, read: false, ...x });
+const mail = (to: string, subject: string): Mail => ({ id: `M-${Math.random()}`, at: AT, to, email: `${to}@example.com`, shipment: s.id, subject: { en: subject } });
 
 beforeEach(() => {
   resetEnv(); setEnv({ fabricate: false });
@@ -60,7 +60,7 @@ describe("the message guard (workflow/messages.ts)", () => {
     const found = messageProblems(st, s, [notice("ningbo", `Supplier: ${sup} · ${s.id}`)], [mail("gorizont", `Documents released to ${imp} · ${s.id}`)]);
     expect(found).toEqual([expect.stringMatching(/is named in a notice to it: "Supplier: /), expect.stringMatching(/is named in an e-mail to it: "Documents released to /)]);
     // (customs reads "Najm Customs Brokerage", a broker's name, not its own)
-    st.orgs.najm = { ...st.orgs.tpartner, id: "najm", name: { en: "Najm Customs Brokerage", ar: "نجم للتخليص الجمركي" }, short: { en: "Najm Customs Brokerage", ar: "نجم للتخليص الجمركي" } };
-    expect(messageProblems(st, s, [notice("fts", `Declaration approved · ${s.id}`, { body: { en: "Najm Customs Brokerage files it in the customs system", ar: "" } })], [])).toEqual([]);
+    st.orgs.najm = { ...st.orgs.tpartner, id: "najm", name: { en: "Najm Customs Brokerage" }, short: { en: "Najm Customs Brokerage" } };
+    expect(messageProblems(st, s, [notice("fts", `Declaration approved · ${s.id}`, { body: { en: "Najm Customs Brokerage files it in the customs system" } })], [])).toEqual([]);
   });
 });

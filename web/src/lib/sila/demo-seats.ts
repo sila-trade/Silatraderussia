@@ -18,7 +18,7 @@ export function demoSeats(st: Pick<State, "orgs" | "people">, ws: "trade" | "bro
       const team = Object.values(st.people).filter((p) => p.org === o.id && !p.left);
       const p = team.find((x) => x.admin) ?? team[0];
       if (!p) return [];
-      const both = (l: "en" | "ar" | "ru") => `${o.short[l] ?? o.short.en} · ${p.name[l] ?? p.name.en}`;
-      return [{ org: o.id, person: p.id, label: { en: both("en"), ar: both("ar"), ru: both("ru") } }];
+      const both = (l: "en" | "ru") => `${o.short[l] ?? o.short.en} · ${p.name[l] ?? p.name.en}`;
+      return [{ org: o.id, person: p.id, label: { en: both("en"), ru: both("ru") } }];
     });
 }

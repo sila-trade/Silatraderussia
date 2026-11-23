@@ -14,21 +14,21 @@ import { ruOf } from "../i18n";
 // against the file's, as functions of the file (the owner, 5 November: every sentence a screen shows from data is a
 // function in the core, the screens lay it out).
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** A transport document made out to the order of the shipper (its name). */
 export const toShipperOrderWords = (shipper: Bi): Bi => renderBi(msg("entry.toShipperOrderWords.1", { shipper: { text: shipper } }));
 /** A certificate of origin naming the supplier as the producer. */
-export const namesProducerWords = (supplier?: Bi): Bi => b(`It names ${supplier?.en ?? "the supplier"} as the producer`, `تذكر ${supplier?.ar ?? "المورد"} منتِجاً`, `В нем производителем указан ${supplier ? ruOf(supplier) : "поставщик"}`);
+export const namesProducerWords = (supplier?: Bi): Bi => b(`It names ${supplier?.en ?? "the supplier"} as the producer`, `В нем производителем указан ${supplier ? ruOf(supplier) : "поставщик"}`);
 /** The days a credit gives to present the documents, and UCP 600's when it doesn't say (Art. 14(c)). */
 export const presentationDaysWords = (): Bi => renderBi(msg("entry.presentationDaysWords.1", { presentationDays: { code: `${PERIODS.presentationDays}` } }));
 /** A line of the document, by its place, and removing it. */
 export const lineNoWords = (n: number): Bi => renderBi(msg("entry.lineNoWords.1", { n: { code: `${n}` } }));
 export const removeLineWords = (n: number): Bi => renderBi(msg("entry.removeLineWords.1", { n: { code: `${n}` } }));
 /** The code the file declares for a line, before its sender signs another: a different one is flagged on the file. */
-export const fileDeclaresWords = (code: string, name?: Bi): Bi => renderBi(msg("entry.fileDeclaresWords.1", { code: { code: `${code}` }, v: { text: name ?? { en: "", ar: "", ru: "" } }, v2: { key: name ? "yes" : "no" } }));
+export const fileDeclaresWords = (code: string, name?: Bi): Bi => renderBi(msg("entry.fileDeclaresWords.1", { code: { code: `${code}` }, v: { text: name ?? { en: "", ru: "" } }, v2: { key: name ? "yes" : "no" } }));
 /** The documents a credit calls for: what the beneficiary presents after shipment, asked of it once the credit is in. */
-export const callsForWords = (seller?: Bi): Bi => b(`What ${seller?.en ?? "the beneficiary"} presents to you after shipment. Sila asks for them once the credit is in.`, `ما يقدّمه ${seller?.ar ?? "المستفيد"} إليكم بعد الشحن. وتطلبها صلة بعد ورود الاعتماد.`, `Что ${seller ? ruOf(seller) : "бенефициар"} представляет вам после отгрузки. Sila запрашивает их после поступления аккредитива.`);
+export const callsForWords = (seller?: Bi): Bi => b(`What ${seller?.en ?? "the beneficiary"} presents to you after shipment. Sila asks for them once the credit is in.`, `Что ${seller ? ruOf(seller) : "бенефициар"} представляет вам после отгрузки. Sila запрашивает их после поступления аккредитива.`);
 
 /** Another certificate of origin the file asks (a duty-free origin's, Rosselkhoznadzor's, the credit's), or one already sent for the
  * invoice; a party's own ask stands for none (engine.ts isAsk). */
@@ -67,7 +67,7 @@ export function standsInBlock(st: Pick<State, "docs">, s: Shipment, value: Enter
   const title = rows.length > 1 ? ENTRY_UI.certificateOfOriginAndPacking : rows[0].name;
   const line = !can.length ? undefined
     : can.length === rows.length ? (rows.length > 1 ? ENTRY_UI.theInvoiceCanStandIn : ENTRY_UI.theInvoiceCanStandInForIt)
-    : b(`The invoice can stand in for the ${can[0].name.en.toLowerCase()} (EAEU Customs Code, Art. 108).`, `يمكن أن تقوم الفاتورة مقام ${can[0].name.ar} (مدونة الجمارك للاتحاد، المادة 108).`, `Инвойс может заменить документ «${ruOf(can[0].name)}» (ТК ЕАЭС, ст. 108).`);
+    : b(`The invoice can stand in for the ${can[0].name.en.toLowerCase()} (EAEU Customs Code, Art. 108).`, `Инвойс может заменить документ «${ruOf(can[0].name)}» (ТК ЕАЭС, ст. 108).`);
   return { title, line, rows: rows.map(({ name, needless, says }) => ({ name, needless, says })) };
 }
 

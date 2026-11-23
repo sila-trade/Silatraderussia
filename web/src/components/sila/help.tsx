@@ -38,7 +38,7 @@ export function HelpButton({ me }: { me: Me }) {
   const send = () => {
     const t = text.trim();
     if (!t) return;
-    sendMessage(me.actor, OPERATOR, { en: t, ar: t });
+    sendMessage(me.actor, OPERATOR, { en: t });
     setSent(true);
   };
   if (!inbox || !helpOn()) return null;
@@ -53,7 +53,7 @@ export function HelpButton({ me }: { me: Me }) {
           ? <p className="text-[13.5px]">{say(L_HELP_UI.sentSilaSTeamAnswers)}<Link href={inbox} onClick={() => setOpen(false)} className="font-medium text-accent-text">{say(L_HELP_UI.openTheConversation)}</Link></p>
           : <>
               <label className={label} htmlFor="help-text">{say(L_HELP_UI.yourQuestion)}</label>
-              <textarea id="help-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} className={cx(field, "resize-y")} dir={lang === "ar" ? "rtl" : "ltr"} />
+              <textarea id="help-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} className={cx(field, "resize-y")} dir={"ltr"} />
               <p className="mt-2 text-[12.5px]"><Link href="/faq/" target="_blank" className="font-medium text-accent-text">{say(L_HELP_UI.commonQuestions)}</Link></p>
             </>}
       </Modal>

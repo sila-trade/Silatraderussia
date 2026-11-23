@@ -92,9 +92,9 @@ describe("a step taken with something still open", () => {
   });
 
   it("keeps what was open said of the parties by name, never to the one who took the step", () => {
-    // (a flag whose words speak to the one taking the step carries its record: refuse.ts flag's fourth value)
+    // (a flag whose words speak to the one taking the step carries its record: refuse.ts flag's third value)
     const second = /\b(you|your|you're|yours)\b/i;
-    const missing = ["procedure.ts", "actions.ts"].flatMap((f) => callsOf(src(f), "flag").filter((a) => a.length < 4 && second.test(a[1] ?? "")).map((a) => `${f}: flag(${a[0]}, …)`));
+    const missing = ["procedure.ts", "actions.ts"].flatMap((f) => callsOf(src(f), "flag").filter((a) => a.length < 3 && second.test(a[1] ?? "")).map((a) => `${f}: flag(${a[0]}, …)`));
     expect(missing).toEqual([]);
   });
 

@@ -58,7 +58,5 @@ export function MetaLine({ m }: { m?: Meta }) {
   const say = useSay();
   if (!m) return null;
   const parts: React.ReactNode[] = [m.who && say(m.who), m.status && say(m.status), m.ref && <span className="ltr font-mono">{m.ref}</span>, m.at && fmtDate(m.at, lang), m.extra && say(m.extra)].filter(Boolean);
-  // (each part set apart: in Arabic a Latin name runs on with the day after it, "15 · Kirill Morozov نوفمبر 2026",
-  // audit 15 November, N10)
   return parts.length ? <>{parts.map((x, i) => <span key={i}>{i > 0 && " · "}<bdi>{x}</bdi></span>)}</> : null;
 }

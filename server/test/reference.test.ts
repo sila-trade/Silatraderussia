@@ -64,10 +64,10 @@ beforeAll(async () => {
   // (customs gets the file with the commercial set: the packing list as well, sent first, as the invoice giving each line's
   // packages and weights would stand for one still to send, Customs Instruction 43/2024)
   const pl = (await dbState(pool)).shipments.find((s) => s.id === "SF-26-0412")!.checklist.find((i) => i.type === "PL")!.key;
-  await execute(pool, supplier, "submitDocument", ["SF-26-0412", pl, { name: "packing.pdf", size: 60_000 }, null, null, { number: "NB-PL-26-0091", date: "2026-10-01T06:00:00.000Z", packages: 200, grossKg: 2720, netKg: 2400, lines: [{ desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 2400, grossKg: 2720, packages: 200, origin: "" }] }], "ref-pl");
+  await execute(pool, supplier, "submitDocument", ["SF-26-0412", pl, { name: "packing.pdf", size: 60_000 }, null, null, { number: "NB-PL-26-0091", date: "2026-10-01T06:00:00.000Z", packages: 200, grossKg: 2720, netKg: 2400, lines: [{ desc: { en: "LED panel fittings" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 2400, grossKg: 2720, packages: 200, origin: "" }] }], "ref-pl");
   await execute(pool, supplier, "submitDocument", ["SF-26-0412", "INV", { name: "invoice.pdf", size: 120_000 }, null, null, {
     number: "NB-INV-26-0091", date: "2026-10-01T06:00:00.000Z", currency: "USD", incoterm: "CFR Saint Petersburg",
-    lines: [{ desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "9405420039", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" }] }], "ref-inv");
+    lines: [{ desc: { en: "LED panel fittings" }, hs: "9405420039", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" }] }], "ref-inv");
   const inv = (await dbState(pool)).shipments.find((s) => s.id === "SF-26-0412")!.checklist.find((i) => i.type === "INV")!.doc!;
   await execute(pool, { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "test", ws: "trade", actor: { org: "gorizont", person: "p-sokolova" } }, "releaseDocuments", ["SF-26-0412", ["fts"], [inv]], "ref-rel");
 });
@@ -77,8 +77,8 @@ describe("valuation benchmarks from UN Comtrade", () => {
   it("per kilo, from the years the exporter reported its weights, the lower of the two most recent", async () => {
     // (2024's weight is estimated: the years used are 2023 and 2025, not a span)
     expect(await fetchBenchmark(ctx, "940542", "CN", 2026)).toEqual({ usdKg: 6.25, years: "2023, 2025" });
-    expect(yearsSaid("2023, 2025")).toEqual({ en: "2023 and 2025", ar: "2023 و2025" });
-    expect(yearsSaid("2024–2025")).toEqual({ en: "2024–2025", ar: "2024–2025" });
+    expect(yearsSaid("2023, 2025")).toEqual({ en: "2023 and 2025" });
+    expect(yearsSaid("2024–2025")).toEqual({ en: "2024–2025" });
     expect(asked.filter((u) => u.includes("cmdCode=940542"))).toHaveLength(3);
     // and per item where the exporter counts them
     expect(await fetchBenchmark(ctx, "841821", "TR", 2026)).toEqual({ usdKg: 4.64, usdUnit: 317.07, unit: "item", years: "2024–2025" });

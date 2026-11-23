@@ -111,7 +111,7 @@ stage("platforms", async (k) => {
       await go(adm, "/admin/organisations/", 1200);
       const tab = adm.getByRole("tab", { name: /Shipping agents|Agents|Carriers/ }); if (await tab.count()) { await tab.first().click(); await adm.waitForTimeout(400); }
       await adm.getByRole("button", { name: "Add a carrier or agent" }).click(); await adm.waitForTimeout(300); await adm.getByLabel("Sea", { exact: true }).check();
-      await adm.fill("#n-en", L.name); await adm.fill("#n-ar", L.ar); await adm.fill("#n-email", L.email); await adm.fill("#n-city", "Moscow");
+      await adm.fill("#n-en", L.name); await adm.fill("#n-ru", L.ru); await adm.fill("#n-email", L.email); await adm.fill("#n-city", "Moscow");
       await adm.getByRole("button", { name: /^Add$/ }).click(); await adm.waitForTimeout(1200);
       st = await until(adm, (s) => Object.values(s.orgs).some((o) => o.name.en === L.name));
     }

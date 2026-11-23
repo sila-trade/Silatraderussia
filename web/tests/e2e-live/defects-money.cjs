@@ -1,5 +1,5 @@
 // Things going wrong with the money, run by hand in the browser by each party they reach (READY-PLAN step 6), from an
-// empty database, each window saved as the party sees it in English on a laptop and in Arabic on a phone
+// empty database, each window saved as the party sees it in English on a laptop and in Russian on a phone
 // (out/money-NN-*.png). A file under a letter of credit: the issuing bank refuses the presentation for a discrepancy
 // Sila can't see on a scan (the certificate of origin unsigned) and holds the documents for the applicant's waiver; the
 // importer waives; the bank honours on the waiver and releases the documents. A file paid in advance: the importer's
@@ -15,12 +15,12 @@ let t;
   const { B, ok, page, main, signHere, until, day, openOnLink, send, signIn } = t;
   const { brk, col } = await parties(t);
   const PHONE = { width: 390, height: 844 };
-  const colAr = await page("importer, Arabic", { lang: "ar", viewport: PHONE });
+  const colAr = await page("importer, Russian", { lang: "ru", viewport: PHONE });
   await signIn(colAr, "ilebedev@bayanfoods.example", PW.colleague, /\/trade\//);
-  const supAr = await page("supplier, Arabic", { lang: "ar", viewport: PHONE });
-  const bkAr = await page("bank, Arabic", { lang: "ar", viewport: PHONE });
+  const supAr = await page("supplier, Russian", { lang: "ru", viewport: PHONE });
+  const bkAr = await page("bank, Russian", { lang: "ru", viewport: PHONE });
   let n = 0;
-  // a window, as the party sees it in English on its laptop, and in Arabic on a phone
+  // a window, as the party sees it in English on its laptop, and in Russian on a phone
   const shot = async (name, p, url, ar) => {
     n += 1; const tag = `${String(n).padStart(2, "0")}-${name}`;
     await p.goto("about:blank"); await p.goto(url); await p.waitForTimeout(1800);

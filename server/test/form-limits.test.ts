@@ -7,7 +7,7 @@ import { REGISTRY } from "../src/core/registry";
 // says before signing, naming the field; at the limit, both take it. One value over each, then the limit itself.
 
 const tx = (en: string) => en;
-const fans = { hs: "8414510000", desc: { en: "Table fans", ar: "مراوح" }, qty: 1, unit: "PCE", unitPrice: 1, value: 1, origin: "CN", packages: 1, grossKg: 1, netKg: 1 };
+const fans = { hs: "8414510000", desc: { en: "Table fans" }, qty: 1, unit: "PCE", unitPrice: 1, value: 1, origin: "CN", packages: 1, grossKg: 1, netKg: 1 };
 const server = (e: Partial<Entered>) => REGISTRY.submitDocument!.args.safeParse(["SF-26-0001", "k", { name: "d.pdf", size: 1000 }, "member", undefined, { number: "D-1", ...e }]).success;
 
 const cases: [string, Partial<Entered>, Partial<Entered>, RegExp][] = [

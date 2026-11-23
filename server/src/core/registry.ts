@@ -14,8 +14,8 @@ const TARIFF_CODE = new RegExp(`^\\d{${TARIFF_DIGITS}}$`);
 
 const id = z.string().min(1).max(120);
 const text = (max = 2000) => z.string().max(max);
-// (Russian beside English and Arabic, for the Russian deployment: optional, read as English where missing)
-const bi = z.object({ en: text(), ar: text(), ru: text().optional() });
+// (Russian beside English: optional, read as English where missing)
+const bi = z.object({ en: text(), ru: text().optional() });
 const iso = z.string().max(40).refine((v) => !Number.isNaN(Date.parse(v)), "a date");
 const docType = z.enum(DOC_TYPES);
 const email = z.string().email().max(254);
@@ -23,7 +23,7 @@ const money = z.number().finite().min(0).max(1e12);
 /** an uploaded file, by the SHA-256 the upload returned */
 const file = z.object({ name: text(255), size: z.number().int().min(0).max(50 * 1024 * 1024), sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(), mime: text(100).optional() }).strict();
 const line = z.object({
-  desc: z.object({ en: text(LINE_MAX.desc), ar: text(LINE_MAX.desc), ru: text(LINE_MAX.desc).optional() }), hs: z.string().regex(/^\d{4,12}$/), qty: money, unit: text(LINE_MAX.unit), unitPrice: money, value: money, netKg: money, grossKg: money, packages: z.number().int().min(0).max(1e9),
+  desc: z.object({ en: text(LINE_MAX.desc), ru: text(LINE_MAX.desc).optional() }), hs: z.string().regex(/^\d{4,12}$/), qty: money, unit: text(LINE_MAX.unit), unitPrice: money, value: money, netKg: money, grossKg: money, packages: z.number().int().min(0).max(1e9),
   origin: z.string().length(2), batch: text(LINE_MAX.batch).optional(), produced: iso.optional(), expires: iso.optional(), model: text(LINE_MAX.model).optional(), estimate: z.literal(true).optional(),
   // a vehicle's year of manufacture, as the invoice gives it (the invoice form asks it of a car's line: the vehicle rules)
   year: z.number().int().min(1900).max(2100).optional(),
@@ -371,8 +371,8 @@ export const TYPED = {
   changeEmail: spec(t(id, email), (a) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] }), { ws: ["trade", "broker"] }),
   addMember: spec(t(z.object({ name: text(200), email, title: text(120).optional(), admin: z.boolean().optional(), licence: text(60).optional() }).strict()), () => ({})),
   addOrg: spec(t(z.union([
-    z.object({ kind: z.literal("carrier"), name: z.object({ en: text(200), ar: text(200), ru: text(200).optional() }).strict(), email, country: z.string().length(2), city: text(120).optional(), modes: z.array(z.enum(MODES)).max(3).optional() }).strict(),
-    z.object({ kind: z.literal("bank"), name: z.object({ en: text(200), ar: text(200), ru: text(200).optional() }).strict(), email, country: z.string().length(2), city: text(120).optional() }).strict(),
+    z.object({ kind: z.literal("carrier"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country: z.string().length(2), city: text(120).optional(), modes: z.array(z.enum(MODES)).max(3).optional() }).strict(),
+    z.object({ kind: z.literal("bank"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country: z.string().length(2), city: text(120).optional() }).strict(),
     z.object({ kind: z.literal("agency"), body: text(40), email }).strict(),
   ])), (a) => { const d = a[0] as { kind: string; email: string }; return d.kind === "carrier" || d.kind === "bank" ? { partyEmails: [{ email: d.email, kind: d.kind }] } : {}; }, { ws: ["admin"] }),
   addPersonAt: spec(t(id, z.object({ name: text(200), email, title: text(120).optional(), post: id.optional() }).strict()), (a) => ({ orgs: [a[0] as string] }), { ws: ["admin"] }),
@@ -392,7 +392,7 @@ export const TYPED = {
   // confirmed
   openJoinLink: spec(t(z.object({ days: z.number().int().min(1).max(30).optional(), domain: text(253).optional() }).strict()), () => ({}), { ws: ["customs"] }),
   closeJoinLink: spec(t(id), () => ({}), { ws: ["customs"] }),
-  askToJoin: spec(t(id, z.object({ name: z.string().trim().min(2).max(200), email, title: text(120).optional(), lang: z.enum(["en", "ar", "ru"]).optional() }).strict()), () => ({}), { system: true }),
+  askToJoin: spec(t(id, z.object({ name: z.string().trim().min(2).max(200), email, title: text(120).optional(), lang: z.enum(["en", "ru"]).optional() }).strict()), () => ({}), { system: true }),
   decideJoin: spec(t(id, z.boolean()), () => ({}), { ws: ["customs"] }),
   // in its workspace only, never from a link: whoever holds a link must not add where a buyer's payments go
   addAccount: spec(t(text(64), text(200), file), (_a, actor) => ({ orgs: [actor.org], filesWhere: [{ where: "$1 = any(parties)", params: [actor.org] }] }), { ws: ["trade"] }),

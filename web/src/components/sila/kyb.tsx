@@ -12,6 +12,7 @@ import { actsAsSeller, verifiedAsSupplier } from "@/lib/sila/policy";
 import { uploadChosen, uploadTrouble } from "@/lib/live/state";
 import type { KybAlert, KybCheck, Org, SanctionMatch, Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
+import { listIn } from "@/lib/i18n";
 import { Badge, btn, Card, CardHeader, cx, field, label, More, Select } from "../ui";
 import { useNow, useSay, useTx } from "./bits";
 import { changedItsWords, showMatchesWords, unmatchedWords } from "@/lib/sila/screening-words";
@@ -107,9 +108,9 @@ function Changed({ o }: { o: Org }) {
   const say = useSay();
   const c = o.kyb?.changed;
   if (!c) return null;
-  const what = (l: "en" | "ar" | "ru") => c.what.map((k) => (l === "en" ? KYB_NAME[k].en.toLowerCase() : l === "ru" ? (KYB_NAME[k].ru ?? KYB_NAME[k].en).toLowerCase() : KYB_NAME[k].ar)).join(l === "ar" ? "، " : ", ");
+  const what = (l: "en" | "ru") => listIn(c.what.map((k) => (l === "en" ? KYB_NAME[k].en : KYB_NAME[k].ru ?? KYB_NAME[k].en).toLowerCase()), l, { and: false });
   const checking = c.what.some((k) => o.kyb!.checks[k].state !== "ok");
-  return <p className="mt-1 text-[12px] text-muted">{say(changedItsWords({ en: what("en"), ar: what("ar"), ru: what("ru") }, c.at, c.from === "link", checking))}</p>;
+  return <p className="mt-1 text-[12px] text-muted">{say(changedItsWords({ en: what("en"), ru: what("ru") }, c.at, c.from === "link", checking))}</p>;
 }
 
 /** For a buyer: where its supplier stands, in one line, with a warning when the bank account on its invoices changed. */
@@ -135,7 +136,6 @@ type Picked = { name: string; size?: number; sha256?: string; mime?: string };
 export function OwnChecks({ me, onLink, s, card }: { me: Me; onLink?: boolean; s?: Shipment; card?: unknown }) {
   const { L } = useT();
   const tx = useTx(), say = useSay();
-  const ta = (en: string, plural: string, one: string, ru?: string) => tx(en, onLink ? plural : one, ru);
   const [open, setOpen] = useState(false);
   const [bank, setBank] = useState("");
   const [iban, setIban] = useState("");
@@ -204,7 +204,7 @@ export function OwnChecks({ me, onLink, s, card }: { me: Me; onLink?: boolean; s
               <button onClick={() => setOpen(false)} className={btn.ghost}>{say(UI.cancel)}</button>
             </div>
           </div>
-        ) : onLink && LIVE ? <p className="text-[12.5px] text-muted">{ta("To add a bank account for your invoices, ", "لإضافة حساب مصرفي لفواتيركم، ", "لإضافة حساب مصرفي لفواتيرك، ", "Чтобы добавить банковский счет для инвойсов, ")}<Link href="/login/" className="font-medium text-accent-text">{ta("sign in to your account", "سجّلوا الدخول إلى حسابكم", "سجّل الدخول إلى حسابك", "войдите в свою учетную запись")}</Link>.</p>
+        ) : onLink && LIVE ? <p className="text-[12.5px] text-muted">{say(KYB_UI.toAddABankAccount)}<Link href="/login/" className="font-medium text-accent-text">{say(KYB_UI.signInToYourAccount)}</Link>.</p>
           : <button onClick={() => setOpen(true)} className={btn.secondary}>{say(KYB_UI.addABankAccount)}</button>}
       </div>}
     </Card>

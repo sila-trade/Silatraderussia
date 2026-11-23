@@ -60,7 +60,7 @@ const planOf = (org: string, id: string): Plan | undefined => {
 
 /** What a document's sender states on it, as little as the product takes. */
 function entered(s: Shipment, type: string, n: number): Entered {
-  const lines = s.lines.map((l) => ({ ...l, desc: l.desc ?? { en: "Goods", ar: "بضاعة" }, qty: l.qty || 100, unit: l.unit || "kg", unitPrice: l.unitPrice || 10, value: (l.qty || 100) * (l.unitPrice || 10), netKg: l.netKg || 100, grossKg: l.grossKg || 110, packages: l.packages || 10, origin: l.origin || s.origin.country }));
+  const lines = s.lines.map((l) => ({ ...l, desc: l.desc ?? { en: "Goods" }, qty: l.qty || 100, unit: l.unit || "kg", unitPrice: l.unitPrice || 10, value: (l.qty || 100) * (l.unitPrice || 10), netKg: l.netKg || 100, grossKg: l.grossKg || 110, packages: l.packages || 10, origin: l.origin || s.origin.country }));
   const base: Entered = { number: `${type}-${n}`, date: iso(now).slice(0, 10) } as Entered;
   if (type === "INV" || type === "PROFORMA") return { ...base, currency: "USD", incoterm: s.incoterm, lines } as Entered;
   // food's batch and expiry on the list, and the health certificate's reference to verify it: the law asks both

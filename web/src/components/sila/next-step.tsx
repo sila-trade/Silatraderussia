@@ -103,7 +103,7 @@ export function NextStep({ s, me, here, onSubmit, onRemind, onMessage, onOpen, o
   const button = (a: Action, primary: boolean) => {
     const cls = cx(primary ? btn.primary : btn.secondary, "w-full justify-center sm:w-auto");
     if (a.kind === "link") a = { ...a, href: local(a.href) };
-    const icon = a.kind === "submit" ? <FileUp className="size-4" /> : a.kind === "surrender" ? <ArrowRightLeft className="size-4" /> : a.kind === "confirm" ? <Check className="size-4" /> : a.kind === "remind" ? <BellRing className="size-4" /> : a.kind === "passOn" ? <Send className="size-4 rtl:-scale-x-100" /> : a.kind === "message" ? <MessagesSquare className="size-4" /> : a.kind === "share" ? <Share2 className="size-4" /> : a.kind === "link" && a.external ? <ArrowUpRight className="size-4 rtl:-scale-x-100" /> : null;
+    const icon = a.kind === "submit" ? <FileUp className="size-4" /> : a.kind === "surrender" ? <ArrowRightLeft className="size-4" /> : a.kind === "confirm" ? <Check className="size-4" /> : a.kind === "remind" ? <BellRing className="size-4" /> : a.kind === "passOn" ? <Send className="size-4" /> : a.kind === "message" ? <MessagesSquare className="size-4" /> : a.kind === "share" ? <Share2 className="size-4" /> : a.kind === "link" && a.external ? <ArrowUpRight className="size-4" /> : null;
     // a tab of this file (#customs, #documents) is a plain anchor: the router's link changes the address without the
     // hashchange the file's tabs follow
     if (a.kind === "link") return a.external
@@ -194,7 +194,7 @@ function AutoSend({ s, me }: { s: Shipment; me: Me }) {
         <div className="min-w-0">
           <div className="font-medium text-fg">{label}</div>
           {/* one sentence, so a name ending in a full stop ("W.L.L.") doesn't get a second one */}
-          {who.length > 0 && <div className="text-muted">{say(sentOnToWords(who, gov, agenciesOn() ? { en: "Customs and the agencies", ar: "الجمارك والجهات", ru: "Таможня и контролирующие органы" } : { en: "Customs", ar: "الجمارك", ru: "Таможня" }))}</div>}
+          {who.length > 0 && <div className="text-muted">{say(sentOnToWords(who, gov, agenciesOn() ? { en: "Customs and the agencies", ru: "Таможня и контролирующие органы" } : { en: "Customs", ru: "Таможня" }))}</div>}
           {route.length > 0 && (
             <details className="mt-1">
               <summary className="cursor-pointer text-accent-text">{say(T_NEXT_STEP_UI.whatEachGets)}</summary>

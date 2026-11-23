@@ -104,14 +104,14 @@ describe("what customs and the agencies get from a file", () => {
     COMMANDS.setShared(st, imp, id, true);
     COMMANDS.releaseDocuments(st, imp, id, [CUSTOMS], [doc("INV")]);
     const officer = { org: CUSTOMS, person: Object.values(st.people).find((p) => p.org === CUSTOMS)!.id };
-    COMMANDS.askQuestion(st, officer, id, { en: "The sales contract, please", ar: "عقد البيع من فضلكم" });
+    COMMANDS.askQuestion(st, officer, id, { en: "The sales contract, please" });
     const q = file(id).customs.questions.at(-1)!;
     const before = docsOn(file(id));
     FORM.addDocument(st, imp, id, "OTHER", { name: "sales-contract.pdf", size: 1000 });
     const added = docsOn(file(id)).find((d) => !before.includes(d))!;
     expect(added).toBeDefined();
     expect(seesDoc(st, file(id), CUSTOMS, added)).toBe(false);
-    COMMANDS.replyQuestion(st, imp, id, q.id, { en: "Attached", ar: "مرفق" }, added);
+    COMMANDS.replyQuestion(st, imp, id, q.id, { en: "Attached" }, added);
     expect(seesDoc(st, file(id), CUSTOMS, added)).toBe(true);
     expect(file(id).customs.questions.find((x) => x.id === q.id)!.state).toBe("answered");
   });
@@ -120,7 +120,7 @@ describe("what customs and the agencies get from a file", () => {
     const { id, doc } = opened();
     COMMANDS.setShared(st, imp, id, true);
     COMMANDS.releaseDocuments(st, imp, id, [CUSTOMS], [doc("INV")]);
-    COMMANDS.askQuestion(st, { org: CUSTOMS, person: Object.values(st.people).find((p) => p.org === CUSTOMS)!.id }, id, { en: "The freight invoice, please", ar: "فاتورة الشحن من فضلك" }, "OTHER");
+    COMMANDS.askQuestion(st, { org: CUSTOMS, person: Object.values(st.people).find((p) => p.org === CUSTOMS)!.id }, id, { en: "The freight invoice, please" }, "OTHER");
     const row = file(id).checklist.find((i) => i.question && i.type === "OTHER");
     expect(row).toBeDefined();
     expect(viewFor(st, CUSTOMS).shipments.find((s) => s.id === id)!.checklist.some((i) => i.key === row!.key)).toBe(true);

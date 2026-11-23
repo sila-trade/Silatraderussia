@@ -19,8 +19,8 @@ import { ruOf } from "../i18n";
 // put to the supplier, the broker this file waits for, and the key facts that say where it stands. The screen lays them
 // out with the references and decides nothing; the walks read the same with the page (own-page.ts).
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-const bi = (f: (lang: "en" | "ar" | "ru") => string | undefined): Bi | undefined => { const en = f("en"), ar = f("ar"), ru = f("ru"); return en === undefined || ar === undefined ? undefined : b(en, ar, ru); };
+const b = (en: string, ru?: string): Bi => ({ en, ru });
+const bi = (f: (lang: "en" | "ru") => string | undefined): Bi | undefined => { const en = f("en"), ru = f("ru"); return en === undefined ? undefined : b(en, ru); };
 
 /** The facts card for one reader (`org`, acting as `a`). */
 export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
@@ -37,7 +37,7 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
   const est = lines.length ? sheetDuty(st, s) : undefined;
   // (no duty, or none worked out yet: why, as the declaration sheet says it (an EAEU origin needs no rate), one reason everywhere: "None, as the goods are of EAEU origin under
   // certificate …", never "None, as the goods are duty-free" beside it; manual run 6, M96)
-  const said = lines.length ? bi((lang) => (est && !(est.rub > 0) ? dutySaid : ownDuty)(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ar, ru) => lang === "en" ? en : lang === "ru" ? ru ?? en : ar, lang })) : undefined;
+  const said = lines.length ? bi((lang) => (est && !(est.rub > 0) ? dutySaid : ownDuty)(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ru) => lang === "en" ? en : ru ?? en, lang })) : undefined;
   return {
     data: { importerSide, amend, estimate: gov && !!est?.rated },
     // the supplier's answer to the order, and a change put to it: the order stands as accepted until it answers
@@ -46,10 +46,10 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
     // the broker this file waits for: invited, registered (its appointment to sign) or asked (its answer to come)
     broker: !s.broker && org === s.importer && amend ? {
       line: brokerLineWords(st, s, asked), invite: !!awaited && !awaited.member && !asked,
-      act: asked ? b("Change the broker", "غيّروا المخلّص", "Сменить таможенного представителя") : awaited?.member ? b("Confirm the broker", "أكّدوا المخلّص", "Подтвердите таможенного представителя") : b("Choose the broker", "اختاروا المخلّص", "Выбрать таможенного представителя"),
+      act: asked ? b("Change the broker", "Сменить таможенного представителя") : awaited?.member ? b("Confirm the broker", "Подтвердите таможенного представителя") : b("Choose the broker", "Выбрать таможенного представителя"),
     } : undefined,
     changeBroker: change ? { moving: brokerAskedOn(s) && awaited ? brokerMovingWords(awaited.short) : undefined } : undefined,
-    arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "الوصول", "Прибыло") : b("Arrives", "الوصول", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "With the booking"} · ${POSTS[s.post].name.en}`, `${s.eta ? fmtDate(s.eta, "ar") : "مع الحجز"} · ${POSTS[s.post].name.ar}`, `${s.eta ? fmtDate(s.eta, "ru") : "С бронированием"} · ${ruOf(POSTS[s.post].name)}`) },
+    arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "Прибыло") : b("Arrives", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "With the booking"} · ${POSTS[s.post].name.en}`, `${s.eta ? fmtDate(s.eta, "ru") : "С бронированием"} · ${ruOf(POSTS[s.post].name)}`) },
     freeUntil: s.freeUntil ? bi((lang) => fmtDate(s.freeUntil, lang)) : undefined,
     terms: termsWords(s),
     payment: pay?.name,

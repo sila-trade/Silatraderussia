@@ -30,7 +30,7 @@ export async function alertOps(pool: Pool, config: Config, jobs: Jobs, publish: 
   const at = new Date(now).toISOString();
   const { tell, seen } = changes(checks, was, at);
   for (const c of tell) {
-    const out = await execute(pool, SYSTEM, "opsAlert", [c.name, c.ok, { en: c.detail, ar: c.ar }], `ops-alert:${c.name}:${c.ok ? "ok" : "red"}:${at}`, { publicUrl: config.PUBLIC_URL });
+    const out = await execute(pool, SYSTEM, "opsAlert", [c.name, c.ok, { en: c.detail }], `ops-alert:${c.name}:${c.ok ? "ok" : "red"}:${at}`, { publicUrl: config.PUBLIC_URL });
     if (out.changed && !out.quiet) publish(changeOf(out));
   }
   await pool.query("insert into settings (key, value, updated_at) values ($1, $2, now()) on conflict (key) do update set value = excluded.value, updated_at = now()", [KEY, seen]);

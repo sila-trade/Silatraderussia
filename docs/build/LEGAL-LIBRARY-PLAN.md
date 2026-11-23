@@ -25,7 +25,7 @@ same record Sila's own rules read from.
 - **Where Sila applies it**: the rules and tariff lines that rest on the instrument. A circular that changes a rate or
   imposes a ban shows the lines it touches.
 - **The library screen**, for every party that has it:
-  - search in Arabic and English;
+  - search in Russian and English;
   - filters: subject (documents and the declaration; duty, exemptions and anti-dumping; bans and lifts by origin; the
     agencies' controls; brokers and procedures; free zones), issuer, year, and in force or not;
   - "Changed recently", at the top.
@@ -38,7 +38,7 @@ same record Sila's own rules read from.
 
 - **Nothing summarised as if it were the law.** The text is the publisher's. Sila's own words are limited to the
   subject, the status and the links, each traceable to the instrument that set it.
-- **Arabic is the authentic text.** The English beside it is the official or aligned translation where one exists,
+- **Russian is the authentic text.** The English beside it is the official or aligned translation where one exists,
   and otherwise Sila's, marked as translated.
 - **AI only reads the uploaded PDF into text.** A person proofreads it before it is published, the same as any upload.
 
@@ -66,7 +66,7 @@ same record Sila's own rules read from.
   corpus view Sila already had (`LawCorpus`).
 - **Customs circulars.** Customs' list since January 2022: 262 circulars and instructions. Each has:
   - its number, date and subject;
-  - customs' Arabic title, and the English marked as Sila's translation;
+  - its Russian title as published, and the English marked as Sila's translation;
   - the link to customs' PDF;
   - where Sila applies it, the instrument it rests on (11 so far).
   The list can be searched in either language, by number and year, and filtered by subject. It is shown in pages.

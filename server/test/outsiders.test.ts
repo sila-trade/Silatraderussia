@@ -159,7 +159,7 @@ describe("a command on a file, from a company with no part in it", () => {
   });
 
   it("writing to a party about the file", () => {
-    check("sendMessage", (s) => [s.importer, s.broker, s.exporter].filter(Boolean).map((to) => [to, { en: "Please confirm", ar: "يرجى التأكيد" }, s.id]), 2);
+    check("sendMessage", (s) => [s.importer, s.broker, s.exporter].filter(Boolean).map((to) => [to, { en: "Please confirm" }, s.id]), 2);
   });
 });
 
@@ -173,8 +173,8 @@ describe("what is set aside in the MVP answers no one (docs/build/MVP-PLAN.md §
     for (const a of desks) {
       refused("setBackstop", a, [5]);
       for (const id of files()) {
-        for (const [name, args] of [["viewAgencyFile", [id]], ["markAgencyChecked", [id]], ["planAgency", [id, "inspection", { on: AT, place: { en: "Saint Petersburg", ar: "سانت بطرسبرغ" } }]],
-          ["recordOutcome", [id, "released", "REL-1"]], ["askQuestion", [id, { en: "Which lab?", ar: "أي مختبر؟" }]], ["askDocuments", [id, [{ type: "COO", text: { en: "Unsigned", ar: "غير موقّعة" } }]]]] as const)
+        for (const [name, args] of [["viewAgencyFile", [id]], ["markAgencyChecked", [id]], ["planAgency", [id, "inspection", { on: AT, place: { en: "Saint Petersburg" } }]],
+          ["recordOutcome", [id, "released", "REL-1"]], ["askQuestion", [id, { en: "Which lab?" }]], ["askDocuments", [id, [{ type: "COO", text: { en: "Unsigned" } }]]]] as const)
           refused(name, a, [...args]);
       }
     }

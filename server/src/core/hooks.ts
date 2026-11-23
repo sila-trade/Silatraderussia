@@ -54,7 +54,7 @@ async function brokerInvite(c: HookCtx) {
 async function emailChanged({ q, args }: HookCtx) {
   await q.query("update outbox set status = 'expired' where status = 'pending' and kind = 'mail' and ref in (select id from mails where to_org = $1 and lower(data->>'email') <> lower($2))", [args[0], String(args[1]).trim()]);
 }
-async function invitePerson({ q, st, caller, result, publicUrl }: HookCtx, asked?: "en" | "ar" | "ru") {
+async function invitePerson({ q, st, caller, result, publicUrl }: HookCtx, asked?: "en" | "ru") {
   const id = result as string | undefined;
   const p = id ? st.people[id] : undefined;
   if (!p?.email) return;
@@ -66,10 +66,10 @@ async function invitePerson({ q, st, caller, result, publicUrl }: HookCtx, asked
     if ((await bump(q, `invite:${p.org}`, 86_400)) > max) throw new HttpError(429, "too_many_invitations", "the company's invitations for today are used up; try again tomorrow");
   }
   const token = await createAuthToken(q, "invite", { email: p.email, person: p.id });
-  const by = st.people[caller.actor.person]?.name ?? st.orgs[caller.actor.org]?.short ?? { en: "Sila", ar: "صلة", ru: "Sila" };
+  const by = st.people[caller.actor.person]?.name ?? st.orgs[caller.actor.org]?.short ?? { en: "Sila", ru: "Sila" };
   // (in the language they asked in, else their company's, as every other e-mail to someone without an account)
   const lang = asked ?? langOfCountry(st.orgs[p.org]?.country);
-  await queueMail(q as never, p.email, "invite", { url: `${publicUrl}/accept/?token=${encodeURIComponent(token)}`, org: st.orgs[p.org]?.short ?? { en: "", ar: "", ru: "" }, by }, lang);
+  await queueMail(q as never, p.email, "invite", { url: `${publicUrl}/accept/?token=${encodeURIComponent(token)}`, org: st.orgs[p.org]?.short ?? { en: "", ru: "" }, by }, lang);
 }
 
 /**
@@ -158,12 +158,12 @@ async function deletedFile({ q, result }: HookCtx) {
 
 /**
  * An ask to join customs decided: approved, the new officer's invitation, as for anyone a head adds; refused, a word to
- * the address that asked. Either in the language they asked in (Arabic where it isn't known: customs).
+ * the address that asked. Either in the language they asked in (Russian where it isn't known).
  */
 async function joinDecided(c: HookCtx) {
   const org = c.st.orgs[c.caller.actor.org];
   const x = org?.joins?.asks.find((y) => y.id === c.args[0]);
-  const lang = x?.lang ?? "ar";
+  const lang = x?.lang ?? "ru";
   if (c.result) return invitePerson(c, lang);
   if (!x || x.decided?.ok !== false) return;
   await queueMail(c.q as never, x.email, "joinRefused", { org: org.short }, lang);

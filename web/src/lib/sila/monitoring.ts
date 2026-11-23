@@ -7,13 +7,13 @@ import type { SanctionList } from "./types";
 export function checkLabel(n: string): Bi {
   const [kind, what] = n.split(":");
   if (kind === "sanctions" && what in SANCTION_LIST) return SANCTION_LIST[what as SanctionList];
-  if (kind === "regulation") return what === "review" ? { en: "Regulation changes to review", ar: "تغييرات نظامية للمراجعة", ru: "Изменения нормативных актов на рассмотрение" } : { en: "Regulation watcher", ar: "مراقب الأنظمة", ru: "Мониторинг нормативных актов" };
-  const known: Record<string, [string, string, string]> = {
-    "outbox:mail": ["E-mail", "البريد الإلكتروني", "Электронная почта"], "outbox:read": ["Reading uploads", "قراءة الملفات المرفوعة", "Чтение загрузок"], "outbox:ebl": ["eBL transfers", "نقل سندات الشحن الإلكترونية", "Передачи электронных коносаментов"], "outbox:account": ["Account e-mails", "رسائل الحسابات", "Письма учетных записей"],
-    "ledger:batches": ["Ledger batches", "دفعات السجل", "Пакеты реестра"], "ledger:anchors": ["Anchoring on the chain", "التثبيت على السلسلة", "Закрепление в блокчейне"],
-    benchmarks: ["Valuation benchmarks (UN Comtrade)", "مراجع القيمة (كومتريد)", "Ценовые ориентиры (UN Comtrade)"], "reference:tariff": ["The EAEU's tariff (TN VED)", "التعريفة الجمركية للاتحاد", "Тариф ТН ВЭД ЕАЭС"], "reference:country-risk": ["Country risk (FATF lists)", "مخاطر الدول (قوائم مجموعة العمل المالي)", "Страновой риск (списки ФАТФ)"], "reference:fx": ["Exchange rates (Bank of Russia)", "أسعار الصرف (بنك روسيا)", "Курсы валют (Банк России)"], "reference:rules": ["Document rules", "قواعد المستندات", "Правила документов"],
-    "registry:lei": ["LEI register watch", "مراقبة سجل LEI", "Мониторинг реестра LEI"], diligence: ["Due diligence", "العناية الواجبة", "Проверка контрагентов"], verification: ["Company verification", "توثيق الشركات", "Проверка компаний"], storage: ["Storage", "التخزين", "Хранилище"],
+  if (kind === "regulation") return what === "review" ? { en: "Regulation changes to review", ru: "Изменения нормативных актов на рассмотрение" } : { en: "Regulation watcher", ru: "Мониторинг нормативных актов" };
+  const known: Record<string, [string, string]> = {
+    "outbox:mail": ["E-mail", "Электронная почта"], "outbox:read": ["Reading uploads", "Чтение загрузок"], "outbox:ebl": ["eBL transfers", "Передачи электронных коносаментов"], "outbox:account": ["Account e-mails", "Письма учетных записей"],
+    "ledger:batches": ["Ledger batches", "Пакеты реестра"], "ledger:anchors": ["Anchoring on the chain", "Закрепление в блокчейне"],
+    benchmarks: ["Valuation benchmarks (UN Comtrade)", "Ценовые ориентиры (UN Comtrade)"], "reference:tariff": ["The EAEU's tariff (TN VED)", "Тариф ТН ВЭД ЕАЭС"], "reference:country-risk": ["Country risk (FATF lists)", "Страновой риск (списки ФАТФ)"], "reference:fx": ["Exchange rates (Bank of Russia)", "Курсы валют (Банк России)"], "reference:rules": ["Document rules", "Правила документов"],
+    "registry:lei": ["LEI register watch", "Мониторинг реестра LEI"], diligence: ["Due diligence", "Проверка контрагентов"], verification: ["Company verification", "Проверка компаний"], storage: ["Storage", "Хранилище"],
   };
   const k = known[n];
-  return k ? { en: k[0], ar: k[1], ru: k[2] } : { en: n, ar: n };
+  return k ? { en: k[0], ru: k[1] } : { en: n };
 }

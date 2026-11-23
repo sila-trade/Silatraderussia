@@ -48,15 +48,15 @@ describe("e-mail without bursts", () => {
 
   it("e-mails a conversation once until it is read, however many messages", async () => {
     const chen = link("SF-26-0412", "ningbo", "p-chen");
-    const one = await run(chen, "sendMessage", ["gorizont", { en: "The invoice is ready", ar: "The invoice is ready" }, "SF-26-0412"]);
-    const two = await run(chen, "sendMessage", ["gorizont", { en: "And the packing list", ar: "And the packing list" }, "SF-26-0412"]);
-    const three = await run(chen, "sendMessage", ["gorizont", { en: "Both are uploaded", ar: "Both are uploaded" }, "SF-26-0412"]);
+    const one = await run(chen, "sendMessage", ["gorizont", { en: "The invoice is ready" }, "SF-26-0412"]);
+    const two = await run(chen, "sendMessage", ["gorizont", { en: "And the packing list" }, "SF-26-0412"]);
+    const three = await run(chen, "sendMessage", ["gorizont", { en: "Both are uploaded" }, "SF-26-0412"]);
     expect(one.mails.length).toBeGreaterThan(0);
     expect(two.mails).toEqual([]);
     expect(three.mails).toEqual([]);
     // read, the next message e-mails again
     await run(seat("trade", "gorizont", "p-sokolova"), "readMessages", ["ningbo", "SF-26-0412"]);
-    const four = await run(chen, "sendMessage", ["gorizont", { en: "One more thing", ar: "One more thing" }, "SF-26-0412"]);
+    const four = await run(chen, "sendMessage", ["gorizont", { en: "One more thing" }, "SF-26-0412"]);
     expect(four.mails.length).toBeGreaterThan(0);
   });
 
@@ -66,7 +66,7 @@ describe("e-mail without bursts", () => {
       for (let i = 0; i < n; i++) {
         const id = `ML-BURST-${k}-${i}`;
         await q.query("insert into mails (id, data, version, to_org, at) values ($1, $2, 1, 'gorizont', now())",
-          [id, { id, at: new Date().toISOString(), to: "gorizont", email: email(i), subject: { en: `Update ${k}-${i}`, ar: `Update ${k}-${i}` }, body: { en: "", ar: "" }, kind: "update", ...(token ? { token: token(i) } : {}) }]);
+          [id, { id, at: new Date().toISOString(), to: "gorizont", email: email(i), subject: { en: `Update ${k}-${i}` }, body: { en: "" }, kind: "update", ...(token ? { token: token(i) } : {}) }]);
         ids.push(id);
       }
       k++;

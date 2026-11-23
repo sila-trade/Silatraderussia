@@ -50,7 +50,7 @@ publishers' own data, current, and never present anything it did not fetch or a 
   once a day from cbr.ru and kept by day in `ref_fx_rates`. The latest day's is what duty
   estimates and the valuation checks convert with, on the server and, through each viewer's state, in the browser;
   until the first fetch they use round figures. The customs system computes the duty that is paid; Sila's is an estimate.
-- **Countries.** Every country in ISO 3166-1 (249), with English and Arabic names from the Unicode CLDR, generated
+- **Countries.** Every country in ISO 3166-1 (249), with English and Russian names from the Unicode CLDR, generated
   from the published list by `server/scripts/countries.mjs`.
 - What the screens say comes from this data: when a company was screened and against which lists, when each list was
   published and checked, when a company's LEI record was last read again. The real product makes no claim the demo

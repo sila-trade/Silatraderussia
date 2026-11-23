@@ -17,7 +17,7 @@ let st: State, day = 0;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const keyOf = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question)!.key;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const fans = { hs: "8414510000", desc: { en: "Table fans", ar: "مراوح طاولة" }, unit: "PCE", origin: "CN" };
+const fans = { hs: "8414510000", desc: { en: "Table fans" }, unit: "PCE", origin: "CN" };
 const open = () => {
   // each part's file opened a day after the last
   setEnv({ fabricate: false, now: () => Date.parse("2026-10-01T09:00:00.000Z") + day++ * 86_400_000 });

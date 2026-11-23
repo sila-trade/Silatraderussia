@@ -37,7 +37,7 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
   };
 
   // ---- every public page, each language, laptop and phone
-  for (const [lang, viewport] of [["en", { width: 1360, height: 900 }], ["ar", { width: 390, height: 844 }], ["ru", { width: 390, height: 844 }], ["ar", { width: 1360, height: 900 }]]) {
+  for (const [lang, viewport] of [["en", { width: 1360, height: 900 }], ["ru", { width: 390, height: 844 }], ["ru", { width: 1360, height: 900 }]]) {
     const p = await page(lang, viewport);
     const bad = [];
     for (const path of PUBLIC) {
@@ -46,7 +46,7 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
       const heading = (await p.locator("h1").first().innerText().catch(() => "")).trim();
       const layout = await layoutProblems(p);
       const dir = await p.evaluate(() => document.documentElement.dir);
-      if (r?.status() !== 200 || !heading || p.errs.length || layout.length || (lang === "ar") !== (dir === "rtl")) bad.push(`${path}: ${r?.status()} ${heading ? "" : "no heading "}${dir} ${[...p.errs, ...layout].slice(0, 2).join("; ")}`);
+      if (r?.status() !== 200 || !heading || p.errs.length || layout.length || dir === "rtl") bad.push(`${path}: ${r?.status()} ${heading ? "" : "no heading "}${dir} ${[...p.errs, ...layout].slice(0, 2).join("; ")}`);
     }
     ok(!bad.length, `the public site in ${lang} on a ${viewport.width < 500 ? "phone" : "laptop"}: every page loads with its heading, no error, nothing past the edge${bad.length ? ` (${bad.slice(0, 4).join(" | ")})` : ""}`);
     await p.context().close();

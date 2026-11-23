@@ -47,7 +47,7 @@ function Questions({ me }: { me: Me }) {
                 <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
                   <ShieldQuestion className="size-4 text-mark" />
                   <Link href={`/agency/file/?id=${s.id}#questions`} className="ltr font-mono text-[12px] text-accent-text hover:underline">{s.id}</Link>
-                  <span>· {L(s.goods)} · {L(st.people[q.by]?.name ?? { en: "", ar: "" })} · {fmtDate(q.at, lang, true)}</span>
+                  <span>· {L(s.goods)} · {L(st.people[q.by]?.name ?? { en: "" })} · {fmtDate(q.at, lang, true)}</span>
                   {q.type && <span className="text-faint">· {L(docOn(s, q.type, "short"))}</span>}
                   <Badge tone={q.state === "open" ? "warn" : "ok"} className="ms-auto">{q.state === "open" ? say(AG_QUESTIONS_UI.open) : say(AG_QUESTIONS_UI.answered)}</Badge>
                 </div>

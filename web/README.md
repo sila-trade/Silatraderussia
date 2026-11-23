@@ -1,32 +1,20 @@
-# Sanad — platform front end (prototype)
+# Sila — web
 
-Next.js 16 (App Router) + React 19 + Tailwind CSS 4. Arabic/English with full RTL. Sample data only — no backend yet.
-
-## Workspaces
-
-| Path | Who | What |
-|---|---|---|
-| `/login` | everyone | one sign-in for companies, government and operator staff (password today; Gosuslugi (ESIA) and passkeys planned) |
-| `/workspaces` | demo account | picks a workspace; in production the account type decides |
-| `/company/*` | exporters, importers, forwarders, carriers, banks | dashboard, envelopes (inbox/drafts/sent/archive), envelope detail + signing, new envelope wizard, eBLs (transfer/endorse/surrender), customs filings, contacts, users & security, billing, API |
-| `/gov/*` | customs and other agencies | overview, risk-sorted review queue, filing review with signed decisions (accept / request information / reject), registered companies, trade statistics |
-| `/admin/*` | platform operator | system health & integrations, company verification reviews, tenants |
-| `/verify` | public | check a document by file fingerprint or reference |
-
-## Configuration
-
-Built as a **static site** (`output: "export"`): plain files served from a CDN, always on, no server.
-
-| Variable (build time) | Purpose |
-|---|---|
-| `NEXT_PUBLIC_DEMO_HASH` | SHA-256 hex of `username:password` for the demo account; the login screen compares against it in the browser |
-
-Local development: put the variable in `web/.env.local` (git-ignored), then `npm install && npm run dev`. `npm run build` writes the site to `web/out/`.
+Next.js 16 (App Router), React 19, Tailwind CSS 4, built as a static site (`output: "export"`). Russian first, English
+beside it; one light theme.
 
 ## Structure
 
-- `src/lib/auth.ts` — demo login, session and workspace choice (browser storage)
-- `src/components/guard.tsx` — sends visitors to login or the workspace chooser
-- `src/lib/i18n.ts` — English/Arabic dictionary; `src/lib/mock.ts` — sample data
-- `src/components/shell.tsx` — per-workspace navigation and chrome
-- `src/components/sign-drawer.tsx` — the human-readable signing step used by every signed action
+- `src/app/` — the pages: the public site, the workspaces (`/trade`, `/broker`, `/customs`, `/agency`, `/admin`), the
+  links sent to parties without an account (`/request`), sign-in and registration, `/verify`.
+- `src/components/` — the screens' parts; `components/sila/` the file's cards and steps.
+- `src/lib/sila/` — the rules core: facts, rules, plans, words, page models (see the root `CLAUDE.md`). Every sentence
+  is an entry in `msg-catalogue.ts`; every action's rule is in `policy.ts`.
+- `src/lib/i18n.ts` — the languages (`Bi = { en, ru }`: a text reads in English where it has no Russian yet), lists,
+  units, initials.
+- `src/lib/format.ts` — dates (Moscow's days), numbers and money.
+
+## Commands
+
+`npm install && npm run dev` for local development; `npm run build` writes the site to `out/`. Types and lint run in
+`scripts/check.sh` at the repository's root.

@@ -109,7 +109,7 @@ export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: {
                           <span className="block text-[13px] font-medium">{L(e.name)}</span>
                           <span className="line-clamp-1 block text-[12px] text-muted">{L(e.desc)}</span>
                         </span>
-                        <ChevronRight className="size-4 shrink-0 text-faint rtl:-scale-x-100" />
+                        <ChevronRight className="size-4 shrink-0 text-faint" />
                       </button>
                     </li>
                   ))}
@@ -125,7 +125,7 @@ export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: {
           </div>
         ) : (
           <div className="space-y-4">
-            {!replace && !send && <button onClick={back} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent-text"><ArrowLeft className="size-3.5 rtl:-scale-x-100" />{say(ADD_DOC_UI.allDocuments)}</button>}
+            {!replace && !send && <button onClick={back} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent-text"><ArrowLeft className="size-3.5" />{say(ADD_DOC_UI.allDocuments)}</button>}
             <div>
               <h3 className="text-[15px] font-semibold">{send?.name ?? L(entry.name)}</h3>
               <p className="mt-1 text-[12.5px] text-muted">{replace ? say(replacesWords(replace.number, replace.version)) : send?.about ?? L(entry.desc)}</p>

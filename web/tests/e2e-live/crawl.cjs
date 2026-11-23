@@ -1,9 +1,9 @@
 // Every page of every workspace, as each party an A–Z run leaves behind (run it after everyone*.cjs, on that database):
 // no page error, no console error, no failed call to the API, no error screen, and nobody sent elsewhere; in English on
-// a laptop, and in Arabic on a phone, where no page scrolls sideways, not even with a long company name in every place
+// a laptop, and in Russian on a phone, where no page scrolls sideways, not even with a long company name in every place
 // that cuts one short; on both, nothing fixed to the screen is placed by a
 // card, no text is cut, and nothing lies past the screen's edge.
-const { start, layoutProblems, longNameWidth, strandedStops } = require("./lib.cjs");
+const { start, layoutProblems, longNameWidth } = require("./lib.cjs");
 const { PW } = require("./parties.cjs");
 
 (async () => {
@@ -23,7 +23,7 @@ const { PW } = require("./parties.cjs");
   // ALL=1: each language on both screens (docs/build/MVP-PLAN.md Step 7); SHOTS=<dir>: a screenshot of every page, by
   // language and screen, then party
   const laptop = { width: 1360, height: 900 }, phone = { width: 390, height: 844 };
-  const combos = process.env.ALL ? [["en", laptop], ["ar", laptop], ["en", phone], ["ar", phone]] : [["en", laptop], ["ar", phone]];
+  const combos = process.env.ALL ? [["en", laptop], ["ru", laptop], ["en", phone], ["ru", phone]] : [["en", laptop], ["ru", phone]];
   const slug = (s) => s.replace(/^\//, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "home";
   for (const [lang, viewport] of combos) for (const x of people) {
     const p = await page(x.who, { lang, viewport });
@@ -48,7 +48,6 @@ const { PW } = require("./parties.cjs");
       const wide = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (wide > 1) seen.push(`scrolls sideways by ${wide}px`);
       for (const x of await layoutProblems(p)) seen.push(x);
-      if (lang === "ar") for (const x of await strandedStops(p)) seen.push(x);
       if (viewport === phone) { const long = await longNameWidth(p); if (long.px > 1) seen.push(`a long company name makes it scroll sideways by ${long.px}px (${long.where})`); }
       if (process.env.SHOTS) {
         const dir = require("path").join(process.env.SHOTS, `${lang}-${viewport === phone ? "phone" : "laptop"}`, slug(x.who));
@@ -57,7 +56,7 @@ const { PW } = require("./parties.cjs");
       }
       for (const e of new Set(seen)) bad.push(`${r}: ${e}`);
     }
-    ok(!bad.length, `${x.who} opens every page of the workspace and each file they see (${routes.length} pages, ${lang === "ar" ? "Arabic" : "English"} on a ${viewport === phone ? "phone" : "laptop"})${bad.length ? `: ${bad.slice(0, 4).join(" | ")}` : ""}`);
+    ok(!bad.length, `${x.who} opens every page of the workspace and each file they see (${routes.length} pages, ${lang === "ru" ? "Russian" : "English"} on a ${viewport === phone ? "phone" : "laptop"})${bad.length ? `: ${bad.slice(0, 4).join(" | ")}` : ""}`);
     await p.context().close();
   }
   // the parties who work from a link (the supplier, the forwarder, the shipping agent, a bank not on Sila): each link the
@@ -89,7 +88,6 @@ const { PW } = require("./parties.cjs");
     const wide = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (wide > 1) seen.push(`scrolls sideways by ${wide}px`);
     for (const x of await layoutProblems(p)) seen.push(x);
-    if (lang === "ar") for (const x of await strandedStops(p)) seen.push(x);
     if (viewport === phone) { const long = await longNameWidth(p); if (long.px > 1) seen.push(`a long company name makes it scroll sideways by ${long.px}px (${long.where})`); }
     if (process.env.SHOTS) {
       const dir = require("path").join(process.env.SHOTS, `${lang}-${viewport === phone ? "phone" : "laptop"}`, "links");
@@ -98,9 +96,9 @@ const { PW } = require("./parties.cjs");
     }
     // a link that closed (its party owes nothing more after the declaration: view.ts linkLive) says so; the calls it
     // no longer answers are expected there
-    const closed = /This link no longer works|لم يعد هذا الرابط يعمل|Nothing more is needed from you|لا شيء مطلوب منكم بعد الآن/.test(text);
+    const closed = /This link no longer works|Эта ссылка больше не работает|Nothing more is needed from you|Больше от вас ничего не требуется/.test(text);
     const bad = closed ? seen.filter((x) => !/status of (401|410)|^(401|410) /.test(x)) : seen;
-    ok(!bad.length, `${l.who} opens its link${closed ? ", closed now and saying so" : ""} (${lang === "ar" ? "Arabic" : "English"} on a ${viewport === phone ? "phone" : "laptop"})${bad.length ? `: ${[...new Set(bad)].slice(0, 4).join(" | ")}` : ""}`);
+    ok(!bad.length, `${l.who} opens its link${closed ? ", closed now and saying so" : ""} (${lang === "ru" ? "Russian" : "English"} on a ${viewport === phone ? "phone" : "laptop"})${bad.length ? `: ${[...new Set(bad)].slice(0, 4).join(" | ")}` : ""}`);
     await p.context().close();
   }
   await t.finish();

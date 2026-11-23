@@ -45,7 +45,7 @@ function bankPage(id: string, bank: string) {
   const lead = planBi(s, me, Date.parse(AT));
   const page = partyFilePage(v, s, bank, me.actor, lead);
   const names = pageNames(st, s);
-  return { lead, led: stepsLead(v, s, bank, me.actor, lead.step), page, twice: (["en", "ar"] as const).map((l) => saidTwiceOnPage(pageSeen(page, l), names, pageThings(s))).filter(Boolean) };
+  return { lead, led: stepsLead(v, s, bank, me.actor, lead.step), page, twice: (["en"] as const).map((l) => saidTwiceOnPage(pageSeen(page, l), names, pageThings(s))).filter(Boolean) };
 }
 
 describe("the collecting bank's page says its step once", () => {
@@ -213,7 +213,7 @@ describe("the delivery order on a paper bill, the documents released through the
 
 describe("what a page's checks read", () => {
   it("who does a step names parties: never compared with the page's sentences (the full walk, 11 November)", () => {
-    const b = (en: string) => ({ en, ar: en });
+    const b = (en: string) => ({ en });
     const seen = pageSeen([
       { id: "lead", shown: true, title: b("Add the delivery order from the airline's cargo agent"), line: b("It releases the goods to you.") },
       { id: "guide", shown: true, steps: [{ key: "arrival", name: b("Arrival"), done: b("Arrived"), state: "current", by: b("By the airline's cargo agent"), text: [], always: true }] },
@@ -226,9 +226,8 @@ describe("what a page's checks read", () => {
 describe("a finished step's line", () => {
   it("what it ended as, its reference, its day, then what goes with it, one way everywhere (page.ts metaLine)", () => {
     const day = (iso: string) => iso.slice(0, 10);
-    expect(metaLine({ status: { en: "Returned unpaid", ar: "أُعيدت دون سداد" }, ref: "QB-R-1", at: "2026-11-11T09:00:00.000Z", extra: { en: "matures 10 Jan 2027", ar: "تستحق 10 يناير 2027" } }, "en", day))
+    expect(metaLine({ status: { en: "Returned unpaid" }, ref: "QB-R-1", at: "2026-11-11T09:00:00.000Z", extra: { en: "matures 10 Jan 2027" } }, "en", day))
       .toBe("Returned unpaid · QB-R-1 · 2026-11-11 · matures 10 Jan 2027");
-    expect(metaLine({ at: "2026-11-11T09:00:00.000Z" }, "ar", day)).toBe("2026-11-11");
   });
 });
 
@@ -246,7 +245,7 @@ describe("the broker's declaration sheet as data", () => {
     expect(steps[1].text!.map((x) => x.en)).toEqual([expect.stringMatching(/^In the customs system, key the values below and attach the filing package\./)]);
     expect(stepSeen(steps[2]).line).toEqual([steps[2].hint]);
     const names = pageNames(st, s);
-    for (const lang of ["en", "ar"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), names, pageThings(s))).toBeUndefined();
+    for (const lang of ["en"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), names, pageThings(s))).toBeUndefined();
   });
 });
 
@@ -268,11 +267,11 @@ describe("a failing check on the declaration sheet", () => {
     const s = st.shipments.find((x) => !!x.broker && x.declaration.state === "not_ready" && Object.values(st.people).some((p) => p.org === x.broker && isLicensed(p)))!;
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;
     s.checklist = s.checklist.map((i) => ({ ...i, state: "checked", reason: undefined, held: undefined }));
-    const bar = { en: "Goods of Israeli origin may not be imported into Russia (Boycott Law 21/1964)", ar: "لا يجوز استيراد بضائع منشؤها إسرائيل إلى روسيا (قانون المقاطعة 21/1964)" };
-    s.checks = [...s.checks.filter((c) => c.key !== "origin"), { key: "origin", label: { en: "Origin", ar: "المنشأ" }, state: "fail", detail: bar, docs: [] }];
+    const bar = { en: "Goods of Israeli origin may not be imported into Russia (Boycott Law 21/1964)" };
+    s.checks = [...s.checks.filter((c) => c.key !== "origin"), { key: "origin", label: { en: "Origin" }, state: "fail", detail: bar, docs: [] }];
     expect(plainError(s.checks[s.checks.length - 1])).toBe(true);
     const page = declarationSheetPage(st, s, { org: s.broker!, person: who.id });
-    for (const lang of ["en", "ar"] as const) {
+    for (const lang of ["en"] as const) {
       const said = pageSeen(page, lang).flatMap((x) => [x.heading ?? "", ...x.lines]).filter((x) => x.includes(bar[lang]));
       expect(said).toHaveLength(1);
       expect(saidTwiceOnPage(pageSeen(page, lang), pageNames(st, s), pageThings(s))).toBeUndefined();
@@ -284,10 +283,10 @@ describe("a failing check on the declaration sheet", () => {
 describe("what holds the signing, on the declaration sheet (D466, release run 353's walks)", () => {
   it("several documents still to come: each one's fact, and what to do said once", () => {
     const one = (doc: string, ar: string) => ({ ...blocker("missing", `Ningbo Everbright Lighting hasn't sent the ${doc} yet. Approve the declaration once it is in`, `لم يرسل نينغبو ${ar} بعد. ويُعتمد البيان بعد ورودها`),
-      fact: { en: `Ningbo Everbright Lighting hasn't sent the ${doc} yet`, ar: `لم يرسل نينغبو ${ar} بعد` } });
+      fact: { en: `Ningbo Everbright Lighting hasn't sent the ${doc} yet` } });
     const two = heldWords([one("certificate of conformity", "شهادة المطابقة"), one("commercial invoice", "الفاتورة التجارية")]);
     expect(two.map((x) => x.en)).toEqual(["Ningbo Everbright Lighting hasn't sent the certificate of conformity yet", "Ningbo Everbright Lighting hasn't sent the commercial invoice yet", "Approve the declaration once these are in"]);
-    for (const lang of ["en", "ar"] as const) expect(two.filter((x) => /once it is in|بعد ورودها$/.test(x[lang]))).toHaveLength(0);
+    for (const lang of ["en"] as const) expect(two.filter((x) => /once it is in|بعد ورودها$/.test(x[lang]))).toHaveLength(0);
     // (one alone keeps its reason, what to do with it)
     expect(heldWords([one("commercial invoice", "الفاتورة التجارية")]).map((x) => x.en)).toEqual(["Ningbo Everbright Lighting hasn't sent the commercial invoice yet. Approve the declaration once it is in"]);
   });
@@ -300,7 +299,7 @@ describe("what holds the signing, on the declaration sheet (D466, release run 35
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;
     const mine = approveBlockers(st, f, { org: s.broker!, person: who.id }).filter((x) => x.on === it.key);
     expect(mine.length).toBeGreaterThan(0);
-    for (const x of mine) { expect(x.flag).toBe(true); expect(x.reason.en).not.toMatch(/Approve the declaration/); expect(x.reason.ar).not.toMatch(/يُعتمد البيان/); }
+    for (const x of mine) { expect(x.flag).toBe(true); expect(x.reason.en).not.toMatch(/Approve the declaration/); }
   });
 });
 
@@ -360,21 +359,20 @@ describe("the seller's page while an amendment to its credit waits", () => {
     expect(lead.title.en).toMatch(/^Accept or reject amendment 1 to credit STB-ILC-9/);
     const page = partyFilePage(v, s, "ningbo", supplier, lead);
     expect(page.find((x) => x.id === "the amendment to answer")?.shown).toBe(true);
-    for (const lang of ["en", "ar"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), pageNames(st, s), pageThings(s))).toBeUndefined();
+    for (const lang of ["en"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), pageNames(st, s), pageThings(s))).toBeUndefined();
   });
   it("the row names who sent the document back, the lead leaving the reason to it (D457, the live suite \"defects\")", () => {
     setEnv({ sandbox: true, fabricate: false });
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["7323930000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" } as never) as string;
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pi"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30900 } as never);
-    COMMANDS.returnItem(st, imp, id, item(id, "PROFORMA")!.key, { en: "The proforma invoice doesn't give the terms of payment we agreed on the order.", ar: "لا تذكر الفاتورة المبدئية شروط الدفع التي اتفقنا عليها في الطلب." });
+    COMMANDS.returnItem(st, imp, id, item(id, "PROFORMA")!.key, { en: "The proforma invoice doesn't give the terms of payment we agreed on the order." });
     const v = viewFor(st, "ningbo"), s = v.shipments.find((x) => x.id === id)!;
     const me = { ws: "trade", org: v.orgs.ningbo, person: v.people["p-chen"], actor: supplier, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planBi>[1];
     const lead = planBi(s, me, Date.parse(AT)), page = partyFilePage(v, s, "ningbo", supplier, lead, Date.parse(AT));
-    const said = (lang: "en" | "ar") => pageSeen(page, lang).flatMap((x) => [x.heading ?? "", ...x.lines]).join(" | ");
+    const said = (lang: "en") => pageSeen(page, lang).flatMap((x) => [x.heading ?? "", ...x.lines]).join(" | ");
     expect(said("en")).toMatch(/Gorizont Trade asked for the correction: The proforma invoice doesn't give the terms of payment we agreed on the order\./);
-    expect(said("ar")).toMatch(/طلب .+ التصحيح: لا تذكر الفاتورة المبدئية شروط الدفع التي اتفقنا عليها في الطلب\./);
-    for (const lang of ["en", "ar"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), pageNames(st, s), pageThings(s))).toBeUndefined();
+    for (const lang of ["en"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), pageNames(st, s), pageThings(s))).toBeUndefined();
   });
 });
 
@@ -396,18 +394,18 @@ describe("a day said once in a block", () => {
     const lead = planBi(s, me, Date.parse(AT));
     expect(lead.body.en).toMatch(/ship by 15 Oct 2026\. It expires on 20 Nov 2026\./);
     const page = partyFilePage(v, s, "ningbo", supplier, lead);
-    for (const lang of ["en", "ar"] as const) for (const it of pageSeen(page, lang)) expect(dayRepeated(it)).toBeUndefined();
+    for (const lang of ["en"] as const) for (const it of pageSeen(page, lang)) expect(dayRepeated(it)).toBeUndefined();
   });
   it("one day given twice in a block is caught, in either language; two days, or one, are not", () => {
     expect(dayRepeated({ lines: ["Due 16 Dec 2026, in 35 days. Present the documents by 16 Dec 2026."] })).toMatch(/16 Dec 2026 twice/);
     expect(dayRepeated({ heading: "Ship by 25 Nov 2026", lines: ["Present the documents by 16 Dec 2026."] })).toBeUndefined();
-    expect(dayRepeated({ lines: ["المستحق 16 ديسمبر 2026.", "قدّموا المستندات بحلول 16 ديسمبر 2026."] })).toMatch(/twice/);
+    expect(dayRepeated({ lines: ["Срок 16 декабря 2026.", "Представьте документы до 16 декабря 2026."] })).toMatch(/twice/);
   });
   it("two things that happened on one day each say it: only a deadline said twice is caught (D454, the full walks)", () => {
     expect(dayRepeated({ heading: "Record the originals received", lines: ["Ningbo sent the originals by DHL on 1 Oct 2026. Record them here.", "Sila sent them on 1 Oct 2026, when the last listed document came in."] })).toBeUndefined();
     expect(dayRepeated({ lines: ["Gorizont Trade applied for it and needs it by 11 Oct 2026, for the goods to ship on 11 Oct 2026."] })).toBeUndefined();
     expect(dayRepeated({ lines: ["3 documents · Presented to you on 1 Oct 2026. Originals sent by DHL on 1 Oct 2026"] })).toBeUndefined();
-    expect(dayRepeated({ lines: ["أرسل المورد الأصول في 1 أكتوبر 2026.", "قُدّمت إليكم 1 أكتوبر 2026"] })).toBeUndefined();
+    expect(dayRepeated({ lines: ["Поставщик отправил оригиналы 1 октября 2026.", "Представлены вам 1 октября 2026"] })).toBeUndefined();
     expect(dayRepeated({ lines: ["It must ship by 15 Oct 2026. Ship by 15 Oct 2026."] })).toMatch(/15 Oct 2026 twice/);
   });
 });
@@ -424,7 +422,7 @@ describe("the seller's page with its documents held before presenting", () => {
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
     FORM.submitDocument(st, desk, id, item(id, "LC")!.key, pdf("lc"), "link", undefined, { number: "STB-ILC-11", currency: "USD", total: 30000, calls: ["INV", "BL"] } as never);
     // (the invoice made out to another buyer than the credit's applicant: held by Sila's check before presenting)
-    const line = { desc: { en: "Cotton towels", ar: "مناشف قطنية" }, hs: "6302600000", origin: "IN", qty: 1000, unit: "pcs", unitPrice: 30, value: 30000, packages: 100, netKg: 900, grossKg: 1000 };
+    const line = { desc: { en: "Cotton towels" }, hs: "6302600000", origin: "IN", qty: 1000, unit: "pcs", unitPrice: 30, value: 30000, packages: 100, netKg: 900, grossKg: 1000 };
     FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, pdf("inv"), "link", undefined, { number: "INV-1", date: AT.slice(0, 10), currency: "USD", total: 30000, incoterm: "CFR Saint Petersburg",
       buyerName: "Someone Else Trading Co.", marks: "GULF / RUSSIA / 1-100", lines: [line] } as never);
     for (const i of file(id).checklist.filter((x) => isOpen(x) && x.owner === "ningbo" && !x.doc))
@@ -437,7 +435,7 @@ describe("the seller's page with its documents held before presenting", () => {
     const card = page.find((x) => x.id === "the documents for the bank")!;
     expect(card.shown).toBe(true);
     expect(card.rows?.length).toBeGreaterThan(0);
-    for (const lang of ["en", "ar"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), pageNames(st, s), pageThings(s))).toBeUndefined();
+    for (const lang of ["en"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), pageNames(st, s), pageThings(s))).toBeUndefined();
     // (what Sila found said by the lead, never again as the card's line: "Held: Sila found problems …", run L12, D475)
     expect(card.line).toBeUndefined();
     expect(pageSeen(page, "en").flatMap((x) => [x.heading ?? "", ...x.lines]).join("\n").match(/Sila found/g)).toHaveLength(1);
@@ -463,7 +461,7 @@ describe("a set presented to the bank while the eBL is still to reach it (D476, 
     st.bankSets = [...(st.bankSets ?? []).filter((x) => x.shipment !== s.id), set];
     const row = presentedCard(st, s, bank)!.sets[0];
     expect(row.todo?.en).toBe("Waiting for the eBL");
-    for (const l of ["en", "ar"] as const) expect(row.standing[l]).not.toMatch(/Received once|reaches it|تُعدّ مستلمة/);
+    for (const l of ["en"] as const) expect(row.standing[l]).not.toMatch(/Received once|reaches it|تُعدّ مستلمة/);
     expect(setStandingWords(st, s, set, s.exporter).en).toMatch(/\. Received once the eBL reaches it$/);
   });
 });
@@ -507,7 +505,7 @@ describe("the draft eBL against the shipper's own documents (D478, every eBL wal
     const w = draftCheckWords(st, s, s.exporter)!;
     expect(w.differs).toHaveLength(1);
     expect(w.differs[0].en).toMatch(/^The draft states 20 packages and 220 kg gross, where your /);
-    for (const l of ["en", "ar"] as const) expect(w.differs[0][l].match(/draft states|تذكر المسودة/g)).toHaveLength(1);
+    for (const l of ["en"] as const) expect(w.differs[0][l].match(/draft states|تذكر المسودة/g)).toHaveLength(1);
   });
 });
 
@@ -521,8 +519,8 @@ describe("the shipper's page with the draft eBL to check (D473, run L12 on Test)
     expect(lead.title.en).toMatch(/^Check the draft eBL from /);
     const card = page.find((x) => x.id === "the draft eBL to check");
     expect(card?.shown).toBe(true);
-    expect([card!.title!.en, card!.title!.ar]).toEqual(["The draft eBL", "مسودة سند الشحن الإلكتروني"]);
-    for (const l of ["en", "ar"] as const) { expect(card!.title![l]).not.toMatch(/bill of lading$|^Check|^راجعوا/); expect(card!.line![l]).not.toContain(st.orgs[line].short[l]); }
+    expect([card!.title!.en]).toEqual(["The draft eBL"]);
+    for (const l of ["en"] as const) { expect(card!.title![l]).not.toMatch(/bill of lading$|^Check|^راجعوا/); expect(card!.line![l]).not.toContain(st.orgs[line].short[l]); }
     expect(twice).toEqual([]);
   });
 });
@@ -543,7 +541,6 @@ describe("the credit's bank before anything is presented to it (D472, run L12 on
     expect(card?.shown).toBe(true);
     expect(card!.line!.en).toMatch(/^0 of 2 in\. .+ documents reach you as each comes in\. With the last, they are presented to you/);
     expect(lead.body?.en ?? "").not.toMatch(/presented|as each comes in/);
-    expect(lead.body?.ar ?? "").not.toMatch(/تُقدَّم|تباعاً/);
     expect(twice).toEqual([]);
   });
 });
@@ -559,7 +556,7 @@ describe("the credit's bank's page, each stage", () => {
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
     FORM.submitDocument(st, desk, id, item(id, "LC")!.key, pdf("lc"), "link", undefined, { number: "STB-ILC-12", currency: "USD", total: 30000, calls: ["INV", "BL"] } as never);
-    const line = { desc: { en: "Cotton towels", ar: "مناشف قطنية" }, hs: "6302600000", origin: "IN", qty: 1000, unit: "pcs", unitPrice: 30, value: 30000, packages: 100, netKg: 900, grossKg: 1000 };
+    const line = { desc: { en: "Cotton towels" }, hs: "6302600000", origin: "IN", qty: 1000, unit: "pcs", unitPrice: 30, value: 30000, packages: 100, netKg: 900, grossKg: 1000 };
     FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, pdf("inv"), "link", undefined, { number: "INV-1", date: AT.slice(0, 10), currency: "USD", total: 30000, incoterm: "CFR Saint Petersburg",
       marks: "GULF / RUSSIA / 1-100", lines: [line] } as never);
     for (const i of file(id).checklist.filter((x) => isOpen(x) && x.owner === "ningbo" && !x.doc))
@@ -602,7 +599,7 @@ describe("the credit's bank's page once it refused and returned the documents (r
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
     FORM.submitDocument(st, desk, id, item(id, "LC")!.key, pdf("lc"), "link", undefined, { number: "STB-ILC-13", currency: "USD", total: 30000, calls: ["INV", "BL"] } as never);
-    const line = { desc: { en: "Cotton towels", ar: "مناشف قطنية" }, hs: "6302600000", origin: "IN", qty: 1000, unit: "pcs", unitPrice: 30, value: 30000, packages: 100, netKg: 900, grossKg: 1000 };
+    const line = { desc: { en: "Cotton towels" }, hs: "6302600000", origin: "IN", qty: 1000, unit: "pcs", unitPrice: 30, value: 30000, packages: 100, netKg: 900, grossKg: 1000 };
     FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, pdf("inv"), "link", undefined, { number: "INV-1", date: AT.slice(0, 10), currency: "USD", total: 30000, incoterm: "CFR Saint Petersburg",
       marks: "GULF / RUSSIA / 1-100", lines: [line] } as never);
     for (const i of file(id).checklist.filter((x) => isOpen(x) && x.owner === "ningbo" && !x.doc))
@@ -616,7 +613,7 @@ describe("the credit's bank's page once it refused and returned the documents (r
     const vi = viewFor(st, "gorizont"), si = vi.shipments.find((x) => x.id === id)!;
     const mi = { ws: "trade", org: vi.orgs.gorizont, person: vi.people["p-sokolova"], actor: imp, admin: true, licensed: true, st: vi } as unknown as Parameters<typeof planBi>[1];
     const li = planBi(si, mi, Date.parse(AT)), pi = partyFilePage(vi, si, "gorizont", imp, li, Date.parse(AT));
-    for (const lang of ["en", "ar"] as const) expect(saidTwiceOnPage(pageSeen(pi, lang), pageNames(st, si), pageThings(si)), lang).toBeUndefined();
+    for (const lang of ["en"] as const) expect(saidTwiceOnPage(pageSeen(pi, lang), pageNames(st, si), pageThings(si)), lang).toBeUndefined();
     COMMANDS.recordBankAct(st, desk, id, set, "returned", "STB-R-1");
     const { lead, page, twice } = bankPage(id, bank);
     expect(pageSeen(page, "en").find((x) => x.where === "the sets at the bank: 1")?.lines[0]).toMatch(/Documents returned to the presenter · STB-R-1/);
@@ -632,8 +629,8 @@ describe("the supplier's page with a document to correct", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["7323930000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" } as never) as string;
     if (item(id, "PROFORMA")) FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pi"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30900 } as never);
-    const lines = [{ desc: { en: "Cooking pot set", ar: "طقم قدور" }, hs: "7323930000", origin: "CN", qty: 1200, unit: "sets", unitPrice: 14.5, value: 17400, packages: 200, netKg: 4800, grossKg: 5300 },
-      { desc: { en: "Frying pan", ar: "مقلاة" }, hs: "7323930000", origin: "CN", qty: 2000, unit: "pcs", unitPrice: 6.8, value: 16300, packages: 120, netKg: 2600, grossKg: 2900 }];
+    const lines = [{ desc: { en: "Cooking pot set" }, hs: "7323930000", origin: "CN", qty: 1200, unit: "sets", unitPrice: 14.5, value: 17400, packages: 200, netKg: 4800, grossKg: 5300 },
+      { desc: { en: "Frying pan" }, hs: "7323930000", origin: "CN", qty: 2000, unit: "pcs", unitPrice: 6.8, value: 16300, packages: 120, netKg: 2600, grossKg: 2900 }];
     FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, pdf("inv"), "link", undefined, { number: "INV-1", date: AT.slice(0, 10), currency: "USD", total: 33700, incoterm: "CFR Saint Petersburg",
       marks: "GULF / RUSSIA / 1-320", lines } as never);
     expect(item(id, "INV")!.state).toBe("needs_correction");
@@ -649,7 +646,7 @@ describe("the supplier's page with a document to correct", () => {
     const vi = viewFor(st, "gorizont"), si = vi.shipments.find((x) => x.id === id)!;
     const mi = { ws: "trade", org: vi.orgs.gorizont, person: vi.people["p-sokolova"], actor: imp, admin: true, licensed: true, st: vi } as unknown as Parameters<typeof planBi>[1];
     const li = planBi(si, mi, Date.parse(AT)), pi = partyFilePage(vi, si, "gorizont", imp, li, Date.parse(AT));
-    for (const lang of ["en", "ar"] as const) expect(saidTwiceOnPage(pageSeen(pi, lang), pageNames(st, si), pageThings(si))).toBeUndefined();
-    for (const lang of ["en", "ar"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), pageNames(st, s), pageThings(s))).toBeUndefined();
+    for (const lang of ["en"] as const) expect(saidTwiceOnPage(pageSeen(pi, lang), pageNames(st, si), pageThings(si))).toBeUndefined();
+    for (const lang of ["en"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), pageNames(st, s), pageThings(s))).toBeUndefined();
   });
 });

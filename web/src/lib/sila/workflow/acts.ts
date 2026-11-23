@@ -92,7 +92,7 @@ export type Act = {
   if?: (st: Pick<State, "docs"> & Partial<Pick<State, "orgs" | "mandates" | "bankSets" | "requests">>, s: Shipment) => boolean;
 };
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ...(ru ? { ru } : {}) });
+const b = (en: string, ru?: string): Bi => ({ en, ...(ru ? { ru } : {}) });
 /** The payments that go through the banks (types.ts throughBanks). */
 const BANKS: Payment[] = PAYMENT_KINDS.filter((p) => throughBanks({ payment: p }));
 /** A collection's documents at the importer's bank: the latest set presented to it. */
@@ -126,7 +126,7 @@ const standingReturn = (st: Partial<Pick<State, "bankSets">>, s: Shipment) => { 
  * Names as the trade and its rules name them: UCP 600, URC 522, Incoterms 2020, the carriers' and the EAEU Customs Code's own.
  */
 export const ACTS: Act[] = [
-  { id: "order.accept", tells: ["broker"], name: b("Accept the purchase order", "قبول أمر الشراء", "Принять заказ на покупку"), source: "TRADE-FLOWS S2–S3", by: "supplier", asks: "importer",
+  { id: "order.accept", tells: ["broker"], name: b("Accept the purchase order", "Принять заказ на покупку"), source: "TRADE-FLOWS S2–S3", by: "supplier", asks: "importer",
     // (a file drawn under an earlier credit is still an order its supplier accepts: policy.ts canAcceptOrder)
     stage: "order", done: "order:accepted", when: { late: false } },
   // (exceptions the importer's side asks for, each an act only once asked: the credit amended, the credit cancelled with
@@ -144,125 +144,125 @@ export const ACTS: Act[] = [
   // (the customs representative's appointment: the importer's to sign, with the representative it chooses or the one
   // the party it left the clearance to names; the representative answers it, and takes the shipment. ТК ЕАЭС ст. 405
   // (the customs representative acts under its contract with the declarant); TRADE-FLOWS S1-S2)
-  { id: "broker.name", name: b("Name the customs broker", "تسمية المخلّص الجمركي", "Указать таможенного представителя"), source: "ТК ЕАЭС ст. 405 (the contract with the customs representative); TRADE-FLOWS S1 (clearance left to another party)",
+  { id: "broker.name", name: b("Name the customs broker", "Указать таможенного представителя"), source: "ТК ЕАЭС ст. 405 (the contract with the customs representative); TRADE-FLOWS S1 (clearance left to another party)",
     by: "arranger", asks: "importer", stage: "papers", done: "broker:named", if: (_st, s) => !!clearanceOf(s) },
-  { id: "broker.join", name: b("Register on Sila", "التسجيل في صلة", "Зарегистрироваться в Sila"), source: "TRADE-FLOWS S1 (a brokerage invited by e-mail)",
+  { id: "broker.join", name: b("Register on Sila", "Зарегистрироваться в Sila"), source: "TRADE-FLOWS S1 (a brokerage invited by e-mail)",
     by: "broker", asks: "importer", stage: "papers", done: "broker:joined", if: (_st, s) => !!brokerAwaited(s) && !s.broker },
-  { id: "broker.appoint", name: b("Appoint the customs broker", "تفويض المخلّص الجمركي", "Назначить таможенного представителя"), source: "ТК ЕАЭС ст. 405 (the declarant's contract with its customs representative); TRADE-FLOWS S1",
+  { id: "broker.appoint", name: b("Appoint the customs broker", "Назначить таможенного представителя"), source: "ТК ЕАЭС ст. 405 (the declarant's contract with its customs representative); TRADE-FLOWS S1",
     by: "importer", doc: "MANDATE", stage: "papers", done: "broker:asked|broker:in", due: ["broker:named", "broker:joined"], if: (_st, s) => s.checklist.some((i) => i.type === "MANDATE") },
-  { id: "broker.accept", name: b("Accept or decline the shipment", "قبول الشحنة أو الاعتذار عنها", "Принять поставку или отказаться от нее"), source: "ТК ЕАЭС ст. 405; TRADE-FLOWS S2",
+  { id: "broker.accept", name: b("Accept or decline the shipment", "Принять поставку или отказаться от нее"), source: "ТК ЕАЭС ст. 405; TRADE-FLOWS S2",
     by: "awaited", asks: "importer", stage: "papers", done: "broker:in", due: ["broker:asked"] },
-  { id: "credit.apply", name: b("Apply for the letter of credit", "طلب فتح الاعتماد المستندي", "Подать заявление на открытие аккредитива"), source: "UCP 600 Art. 2 (applicant); TRADE-FLOWS P4.2",
+  { id: "credit.apply", name: b("Apply for the letter of credit", "Подать заявление на открытие аккредитива"), source: "UCP 600 Art. 2 (applicant); TRADE-FLOWS P4.2",
     by: "importer", stage: "credit", done: "credit:asked", when: { payment: ["lc"], drawn: false } },
-  { id: "credit.issue", name: b("Issue the letter of credit", "إصدار الاعتماد المستندي", "Открыть аккредитив"), source: "UCP 600 Art. 2, 7 (issuing bank); TRADE-FLOWS P4.4",
+  { id: "credit.issue", name: b("Issue the letter of credit", "Открыть аккредитив"), source: "UCP 600 Art. 2, 7 (issuing bank); TRADE-FLOWS P4.4",
     by: "bank", asks: "importer", doc: "LC", stage: "credit", done: "credit:in", when: { payment: ["lc"], drawn: false } },
-  { id: "advance.pay", name: b("Pay the advance against the proforma invoice", "سداد الدفعة المقدمة مقابل الفاتورة المبدئية", "Оплатить аванс по проформе-инвойсу"), source: "TRADE-FLOWS P1.1",
+  { id: "advance.pay", name: b("Pay the advance against the proforma invoice", "Оплатить аванс по проформе-инвойсу"), source: "TRADE-FLOWS P1.1",
     by: "importer", asks: "supplier", stage: "advance", doc: "SETTLE", done: "advance:said|in:SETTLE", when: { payment: ["advance"], late: false } },
-  { id: "advance.confirm", name: b("Confirm the payment reached your account", "تأكيد وصول الدفعة إلى حسابكم", "Подтвердить поступление платежа на счет"), source: "TRADE-FLOWS P1.2–P1.3",
+  { id: "advance.confirm", name: b("Confirm the payment reached your account", "Подтвердить поступление платежа на счет"), source: "TRADE-FLOWS P1.2–P1.3",
     by: "supplier", asks: "importer", stage: "advance", done: "advance:received", when: { payment: ["advance"], late: false } },
-  { id: "collection.bank", name: b("Name your bank for the collection", "تسمية بنككم للتحصيل", "Указать свой банк по инкассо"), source: "URC 522 Art. 3 (collecting bank)",
+  { id: "collection.bank", name: b("Name your bank for the collection", "Указать свой банк по инкассо"), source: "URC 522 Art. 3 (collecting bank)",
     by: "importer", stage: "proforma", done: "bank:named", when: { payment: ["cad"] } },
-  { id: "collection.take", name: b("Take on the collection", "قبول التحصيل", "Принять инкассо"), source: "URC 522 Art. 1(c), 3",
+  { id: "collection.take", name: b("Take on the collection", "Принять инкассо"), source: "URC 522 Art. 1(c), 3",
     by: "bank", asks: "supplier", stage: "proforma", done: "bank:taken", when: { payment: ["cad"] } },
-  { id: "collection.instruct", name: b("Give the collection instruction", "إعطاء تعليمات التحصيل", "Дать инкассовое поручение"), source: "URC 522 Art. 4",
+  { id: "collection.instruct", name: b("Give the collection instruction", "Дать инкассовое поручение"), source: "URC 522 Art. 4",
     by: "supplier", stage: "payment", done: "terms:given", due: ["bank:named"], when: { payment: ["cad"] }, inner: true },
-  { id: "set.present", name: b("Present the documents to the bank", "تقديم المستندات إلى البنك", "Представить документы в банк"), source: "UCP 600 Art. 2 (presentation); URC 522 Art. 2",
+  { id: "set.present", name: b("Present the documents to the bank", "Представить документы в банк"), source: "UCP 600 Art. 2 (presentation); URC 522 Art. 2",
     by: "supplier", receipt: true, stage: "payment", done: "set:sent", when: { payment: BANKS } },
-  { id: "set.originals", name: b("Send the originals to the bank", "إرسال الأصول إلى البنك", "Направить оригиналы в банк"), source: "UCP 600 Art. 14(b); URC 522 Art. 6 (the bank examines or presents the originals it holds)",
+  { id: "set.originals", name: b("Send the originals to the bank", "Направить оригиналы в банк"), source: "UCP 600 Art. 14(b); URC 522 Art. 6 (the bank examines or presents the originals it holds)",
     by: "supplier", asks: "bank", stage: "payment", done: "set:originals|bank:received", due: ["set:sent"], when: { payment: BANKS }, if: (st, s) => paperToBank(st, s) },
-  { id: "set.receive", tells: ["supplier"], name: b("Record the originals received", "تسجيل استلام الأصول", "Отметить получение оригиналов"), source: "UCP 600 Art. 14(b); URC 522 Art. 6",
+  { id: "set.receive", tells: ["supplier"], name: b("Record the originals received", "Отметить получение оригиналов"), source: "UCP 600 Art. 14(b); URC 522 Art. 6",
     by: "bank", stage: "payment", done: "bank:received|bank:paper|originals:held", due: ["set:originals"], when: { payment: BANKS }, if: (st, s) => paperToBank(st, s) },
-  { id: "credit.examine", name: b("Examine the documents presented", "فحص المستندات المقدمة", "Проверить представленные документы"), source: "UCP 600 Art. 14",
+  { id: "credit.examine", name: b("Examine the documents presented", "Проверить представленные документы"), source: "UCP 600 Art. 14",
     by: "bank", asks: "supplier", stage: "payment", done: "bank:complying", due: ["originals:held"], exit: ["refusal:returning", "refusal:instructions", "refusal:held", "credit:returned"], when: { payment: ["lc"] } },
   // (refused and held for the applicant's waiver, or the presenter's word: the applicant may waive the discrepancies, and
   // the bank decides on it, taking the documents up or returning them; UCP 600 Art. 16(b), (c)(iii)(a)-(b))
-  { id: "waiver.answer", name: b("Answer the bank's refusal", "الرد على رفض البنك", "Ответить на отказ банка"), source: "UCP 600 Art. 16(b), (c)(iii)(a)-(b)",
+  { id: "waiver.answer", name: b("Answer the bank's refusal", "Ответить на отказ банка"), source: "UCP 600 Art. 16(b), (c)(iii)(a)-(b)",
     by: "importer", asks: "bank", stage: "payment", done: "waiver:answered", entry: [], due: ["refusal:held"], fix: true, exit: ["bank:complying", "credit:returned", "set:again"], when: { payment: ["lc"] },
     if: (st, s) => creditHeld(st, s) },
-  { id: "credit.decide", name: b("Decide on the refused documents", "البتّ في المستندات المرفوضة", "Принять решение по отклоненным документам"), source: "UCP 600 Art. 16(b), (c)(iii)",
+  { id: "credit.decide", name: b("Decide on the refused documents", "Принять решение по отклоненным документам"), source: "UCP 600 Art. 16(b), (c)(iii)",
     by: "bank", asks: "importer", stage: "payment", done: "bank:complying|credit:returned", entry: [], due: ["waiver:answered"], exit: ["set:again"], when: { payment: ["lc"] },
     if: (st, s) => creditHeld(st, s) },
   // (refused with notice that it returns them, or that it acts on the presenter's earlier instructions: it does so;
   // UCP 600 Art. 16(c)(iii)(b), (c))
-  { id: "credit.return", name: b("Return the refused documents", "إعادة المستندات المرفوضة", "Вернуть отклоненные документы"), source: "UCP 600 Art. 16(c)(iii)(b), (c)",
+  { id: "credit.return", name: b("Return the refused documents", "Вернуть отклоненные документы"), source: "UCP 600 Art. 16(c)(iii)(b), (c)",
     by: "bank", asks: "supplier", stage: "payment", done: "refusal:acted", entry: [], due: ["refusal:returning|refusal:instructions"], when: { payment: ["lc"] },
     if: (st, s) => creditRefused(st, s) },
   // (returned: the seller corrects what was refused and presents them again while the credit allows; UCP 600 Art. 16, 14(c))
-  { id: "set.again", name: b("Correct the refused documents and present them again", "تصحيح المستندات المرفوضة وتقديمها مجدداً", "Исправить отклоненные документы и представить их повторно"), source: "UCP 600 Art. 14(c), 16(c)(iii)(b)",
+  { id: "set.again", name: b("Correct the refused documents and present them again", "Исправить отклоненные документы и представить их повторно"), source: "UCP 600 Art. 14(c), 16(c)(iii)(b)",
     by: "supplier", asks: "bank", stage: "payment", done: "set:again", entry: [], fix: true, exit: ["bank:complying"], when: { payment: ["lc"] },
     // (held, and not waived: the seller may cure them meanwhile, presenting corrected ones; UCP 600 Art. 16(c)(iii)(a)-(b))
     if: (st, s) => creditReturned(st, s) || (creditHeld(st, s) && !waivedLive(st, s)) },
-  { id: "credit.advise", name: b("Advise the applicant of the documents and the amount", "إشعار طالب الاعتماد بالمستندات والمبلغ", "Известить приказодателя о документах и сумме"), source: "UCP 600 Art. 7(c), 13; the bank's credit application (reimbursement by the applicant)",
+  { id: "credit.advise", name: b("Advise the applicant of the documents and the amount", "Известить приказодателя о документах и сумме"), source: "UCP 600 Art. 7(c), 13; the bank's credit application (reimbursement by the applicant)",
     by: "bank", asks: "importer", stage: "payment", done: "bank:advised", due: ["bank:complying"], exit: ["credit:returned"], when: { payment: ["lc"] } },
-  { id: "collection.present", tells: ["supplier"], name: b("Present the documents to the drawee", "تقديم المستندات إلى المسحوب عليه", "Представить документы плательщику"), source: "URC 522 Art. 5",
+  { id: "collection.present", tells: ["supplier"], name: b("Present the documents to the drawee", "Представить документы плательщику"), source: "URC 522 Art. 5",
     // (presenting a collection is sending the drawee the bank's request: done once the request is in, URC 522 Art. 5)
     by: "bank", stage: "payment", done: "bank:advised", due: ["originals:held"], when: { payment: ["cad"] } },
   // (the importer's bank not working on Sila holds the documents: settled with in its own system, its release recorded
   // here under the bank's reference; complement the incumbent's system: policy.ts canRecordBankRelease)
-  { id: "bank.settle", name: b("Settle with the bank to receive the documents", "التسوية مع البنك لاستلام المستندات", "Произвести расчет с банком для получения документов"), source: "UCP 600 Art. 7, 14; URC 522 Art. 10–11 (in the bank's own system)",
+  { id: "bank.settle", name: b("Settle with the bank to receive the documents", "Произвести расчет с банком для получения документов"), source: "UCP 600 Art. 7, 14; URC 522 Art. 10–11 (in the bank's own system)",
     by: "importer", stage: "payment", done: "bank:released|bank:accepted|importer:honoured", entry: [], when: { payment: BANKS },
     // (once the seller's own documents are all in: the bank releases what was presented to it, nothing still owed)
     if: (st, s) => !!st.orgs && !s.checklist.some((i) => i.owner === s.exporter && isOpen(i)) && bankSettlesOutside({ docs: st.docs, orgs: st.orgs, bankSets: st.bankSets }, s) },
-  { id: "importer.honour", name: b("Pay or accept against the documents", "السداد أو القبول مقابل المستندات", "Оплатить или акцептовать документы"), source: "UCP 600 Art. 7, 16; URC 522 Art. 10–11",
+  { id: "importer.honour", name: b("Pay or accept against the documents", "Оплатить или акцептовать документы"), source: "UCP 600 Art. 7, 16; URC 522 Art. 10–11",
     by: "importer", asks: "bank", stage: "payment", done: "importer:honoured", due: ["bank:advised"], exit: ["importer:refused", "bank:returned", "bank:delivered"], when: { payment: BANKS } },
   // (the importer's financing from its bank, asked with the file or later: the bank decides it under its own reference,
   // and releases the documents against the importer's trust receipt)
-  { id: "financing.answer", name: b("Decide the financing asked", "البتّ في التمويل المطلوب", "Принять решение по запрошенному финансированию"), source: "The bank's credit decision (its import loan against a trust receipt)",
+  { id: "financing.answer", name: b("Decide the financing asked", "Принять решение по запрошенному финансированию"), source: "The bank's credit decision (its import loan against a trust receipt)",
     by: "bank", asks: "importer", stage: "payment", done: "financing:answered", due: ["financing:asked"], when: { payment: BANKS }, if: (_st, s) => !!financingOf(s) },
   // (the importer that holds the documents to send itself: each goes on to the parties that use it, its broker first;
   // there while any waits for it: view.ts releasePlan)
-  { id: "documents.sendOn", name: b("Send the documents on", "إرسال المستندات", "Передать документы дальше"), source: "The importer's choice to send its documents on itself (view.ts toRelease)",
+  { id: "documents.sendOn", name: b("Send the documents on", "Передать документы дальше"), source: "The importer's choice to send its documents on itself (view.ts toRelease)",
     by: "importer", stage: "papers", done: "docs:sent-on", entry: [], if: (st, s) => !!st.orgs && !!releasePlan({ docs: st.docs, orgs: st.orgs, mandates: st.mandates ?? [] }, s)?.plan.length },
-  { id: "documents.release", name: b("Release the documents", "الإفراج عن المستندات", "Выдать документы"), source: "UCP 600 Art. 16; URC 522 Art. 7",
+  { id: "documents.release", name: b("Release the documents", "Выдать документы"), source: "UCP 600 Art. 16; URC 522 Art. 7",
     by: "bank", asks: "importer", tells: ["supplier"], stage: "payment", done: "bank:released|bank:accepted", due: ["financing:clear"], exit: ["importer:refused", "bank:returned", "bank:delivered"], when: { payment: BANKS }, if: (st, s) => !eblOnFile(st, s) && !eblInSila(s) },
   // (refused: the documents unpaid, the draft not accepted, or the accepted draft unpaid at maturity, the bank records it
   // and the seller is told; it holds them for the seller's instruction, or acts on the one its collection instruction gave,
   // and without one in 60 days may return them; the collection over with the documents elsewhere, the sale is off and its
   // importer closes the file: URC 522 Art. 26(c))
-  { id: "collection.unpaid", name: b("Record the documents unpaid", "تسجيل المستندات غير مسددة", "Отметить неоплату документов"), source: "URC 522 Art. 26(c)(ii) (advice of non-payment or non-acceptance)",
+  { id: "collection.unpaid", name: b("Record the documents unpaid", "Отметить неоплату документов"), source: "URC 522 Art. 26(c)(ii) (advice of non-payment or non-acceptance)",
     by: "bank", asks: "supplier", stage: "payment", done: "unpaid:advised", entry: [], due: ["importer:refused|draft:refused"], exit: ["unpaid:paid"], when: { payment: ["cad"] }, if: (st, s) => unpaidOn(st, s) },
-  { id: "unpaid.instruct", name: b("Instruct the bank on the unpaid documents", "إعطاء البنك التعليمات بشأن المستندات غير المسددة", "Дать банку указания по неоплаченным документам"), source: "URC 522 Art. 26(c)(iii)",
+  { id: "unpaid.instruct", name: b("Instruct the bank on the unpaid documents", "Дать банку указания по неоплаченным документам"), source: "URC 522 Art. 26(c)(iii)",
     by: "supplier", asks: "bank", stage: "payment", done: "unpaid:instructed|unpaid:held|unpaid:acted", entry: [], due: ["unpaid:advised"], exit: ["bank:returned", "bank:delivered", "unpaid:paid"], when: { payment: ["cad"] },
     if: (st, s) => unpaidOn(st, s) && !standingReturn(st, s) },
-  { id: "unpaid.act", name: b("Act on the seller's instructions", "التصرف وفق تعليمات البائع", "Исполнить указания продавца"), source: "URC 522 Art. 26(c)(iii)",
+  { id: "unpaid.act", name: b("Act on the seller's instructions", "Исполнить указания продавца"), source: "URC 522 Art. 26(c)(iii)",
     by: "bank", stage: "payment", done: "unpaid:acted", entry: [], due: ["unpaid:to-act|unpaid:instructed"], exit: ["unpaid:paid"], when: { payment: ["cad"] }, if: (st, s) => unpaidOn(st, s) },
   // (the goods consigned to the bank, the documents back with the seller: the seller says where they go, the bank
   // releases them there; URC 522 Art. 10, owner, 13 November)
   // (the goods consigned to a bank that hasn't agreed to them: it declined the collection, or isn't collecting it; the
   // seller has the carrier name another consignee, URC 522 Art. 10(a). Outside Sila: the carrier amends its bill)
-  { id: "consignee.change", name: b("Have the carrier name another consignee", "الطلب من الناقل تسمية مرسل إليه آخر", "Попросить перевозчика указать другого грузополучателя"), source: "URC 522 Art. 10(a)",
+  { id: "consignee.change", name: b("Have the carrier name another consignee", "Попросить перевозчика указать другого грузополучателя"), source: "URC 522 Art. 10(a)",
     by: "supplier", stage: "shipping", done: "goods:free", entry: [], fix: true, outside: true, when: { payment: ["cad"] }, if: (_st, s) => !!strayHold(s) },
-  { id: "goods.instruct", name: b("Instruct the bank on the goods consigned to it", "إعطاء البنك التعليمات بشأن البضاعة المرسلة إليه", "Дать банку указания по товарам, отгруженным в его адрес"), source: "URC 522 Art. 10",
+  { id: "goods.instruct", name: b("Instruct the bank on the goods consigned to it", "Дать банку указания по товарам, отгруженным в его адрес"), source: "URC 522 Art. 10",
     by: "supplier", asks: "bank", stage: "payment", done: "goods:instructed|goods:free", entry: [], due: ["goods:kept"], when: { payment: ["cad"] }, if: (st, s) => !!bankHoldOf(s) && overOn(st, s) },
-  { id: "ebl.issuePaper", name: b("Issue paper originals in place of the eBL", "إصدار أصول ورقية بدلاً من سند الشحن الإلكتروني", "Выпустить бумажные оригиналы вместо электронного коносамента"), source: "DCSA eBL 3.0 (switch to paper); Sila's eBL rulebook",
+  { id: "ebl.issuePaper", name: b("Issue paper originals in place of the eBL", "Выпустить бумажные оригиналы вместо электронного коносамента"), source: "DCSA eBL 3.0 (switch to paper); Sila's eBL rulebook",
     by: "line", who: (st, s) => eblDocsOf(st, s).map((d) => surrenderAsk(d)).find((x) => x?.why === "paper")?.to, askedBy: (st, s) => eblDocsOf(st, s).map((d) => surrenderAsk(d)).find((x) => x?.why === "paper")?.by,
     stage: "shipping", done: "ebl:paper|ebl:none", entry: [], due: ["ebl:paper-asked"],
     if: (st, s) => eblDocsOf(st, s).some((d) => surrenderAsk(d)?.why === "paper") },
   // (a paper bill sent back for correction once its originals were out: whoever holds the full set sends it back to the
   // issuer, which issues the corrected bill against it; the carrier's practice, Hague-Visby Art. III(3))
-  { id: "originals.return", name: b("Send the original bills of lading back for the corrected bill", "إعادة أصول سند الشحن لإصدار السند المصحح", "Вернуть оригиналы коносаментов для исправленного коносамента"), source: "Hague-Visby Art. III(3); the carrier's practice: a corrected bill against the full set returned",
+  { id: "originals.return", name: b("Send the original bills of lading back for the corrected bill", "Вернуть оригиналы коносаментов для исправленного коносамента"), source: "Hague-Visby Art. III(3); the carrier's practice: a corrected bill against the full set returned",
     by: "importer", who: (_st, s) => originalsBackFrom(s), stage: "shipping", done: "originals:back", entry: [], if: (_st, s) => !!originalsToReturn(s) },
-  { id: "file.close", name: b("Close the file", "إغلاق الملف", "Закрыть досье"), source: "URC 522 Art. 26 (the collection ended unpaid); the sale off between its parties",
+  { id: "file.close", name: b("Close the file", "Закрыть досье"), source: "URC 522 Art. 26 (the collection ended unpaid); the sale off between its parties",
     by: "importer", stage: "payment", done: "cancelled", entry: [], due: ["collection:ended", "ebl:none"], when: { payment: ["cad"] }, if: (st, s) => overOn(st, s) },
   // (the collection over with an eBL still live: its holder ends it, the seller with its documents back, or the bank that
   // released them to a party not on Sila, asking the line for paper originals in its place; policy.ts eblLive)
-  { id: "ebl.toPaper", name: b("Ask the line for paper originals in place of the eBL", "طلب أصول ورقية من الخط بدلاً من سند الشحن الإلكتروني", "Попросить линию выпустить бумажные оригиналы вместо электронного коносамента"), source: "DCSA eBL 3.0 (switch to paper); Sila's eBL rulebook",
+  { id: "ebl.toPaper", name: b("Ask the line for paper originals in place of the eBL", "Попросить линию выпустить бумажные оригиналы вместо электронного коносамента"), source: "DCSA eBL 3.0 (switch to paper); Sila's eBL rulebook",
     by: "supplier", who: (st, s) => eblHolderOf(eblLive(st, s)), stage: "payment", done: "ebl:none", entry: [], due: ["collection:over"], when: { payment: ["cad"] }, if: (st, s) => overOn(st, s) && !!eblLive(st, s) },
-  { id: "draft.pay", name: b("Pay the accepted draft at maturity", "سداد الكمبيالة المقبولة عند الاستحقاق", "Оплатить акцептованную тратту в срок"), source: "URC 522 Art. 6, 11",
+  { id: "draft.pay", name: b("Pay the accepted draft at maturity", "Оплатить акцептованную тратту в срок"), source: "URC 522 Art. 6, 11",
     by: "importer", asks: "bank", stage: "payment", done: "draft:paid|bank:paid", due: ["bank:accepted", "maturing"], exit: ["draft:refused", "bank:returned"], when: { payment: ["cad"], collection: ["da"] } },
-  { id: "draft.record", tells: ["supplier"], name: b("Record the draft's payment", "تسجيل سداد الكمبيالة", "Отметить оплату тратты"), source: "URC 522 Art. 16",
+  { id: "draft.record", tells: ["supplier"], name: b("Record the draft's payment", "Отметить оплату тратты"), source: "URC 522 Art. 16",
     by: "bank", stage: "payment", done: "bank:paid", due: ["matured"], exit: ["draft:refused", "draft:held", "bank:returned"], when: { payment: ["cad"], collection: ["da"] } },
-  { id: "proceeds.remit", name: b("Remit the proceeds", "تحويل حصيلة التحصيل", "Перевести выручку"), source: "URC 522 Art. 16",
+  { id: "proceeds.remit", name: b("Remit the proceeds", "Перевести выручку"), source: "URC 522 Art. 16",
     by: "bank", asks: "supplier", stage: "payment", done: "bank:remitted", exit: ["bank:returned", "delivered:free"], when: { payment: ["cad"] } },
   // (the originals that go to the importer direct, by courier or with the truck: the bills, and the certificates on paper)
   // the goods taken against the importer's bank's shipping guarantee: once the bank releases the original bills, one is
   // handed to the carrier's agent, which gives the guarantee back; the importer returns it to its bank, which cancels it
   // there and its liability under it ends (bills.ts guaranteeStage; policy.ts canReturnGuarantee, canCancelGuarantee)
-  { id: "guarantee.handIn", tells: ["bank"], name: b("Hand an original bill of lading to the agent for the guarantee", "تسليم أصل سند الشحن إلى الوكيل مقابل الضمان", "Передать агенту оригинал коносамента взамен гарантии"), source: "The carriers' practice: a shipping guarantee (letter of indemnity) stands until an original bill is handed in",
+  { id: "guarantee.handIn", tells: ["bank"], name: b("Hand an original bill of lading to the agent for the guarantee", "Передать агенту оригинал коносамента взамен гарантии"), source: "The carriers' practice: a shipping guarantee (letter of indemnity) stands until an original bill is handed in",
     by: "importer", asks: "agent", stage: "arrival", done: "guarantee:handedIn", entry: [], due: ["guarantee:free"], outside: true, if: (_st, s) => !!guaranteeOf(s) },
-  { id: "guarantee.toBank", name: b("Return the shipping guarantee to the bank", "إعادة الضمان الملاحي إلى البنك", "Вернуть гарантию на выдачу груза в банк"), source: "The banks' practice: the guarantee returned to its issuer, cancelled",
+  { id: "guarantee.toBank", name: b("Return the shipping guarantee to the bank", "Вернуть гарантию на выдачу груза в банк"), source: "The banks' practice: the guarantee returned to its issuer, cancelled",
     by: "importer", stage: "arrival", done: "guarantee:returned", entry: [], due: ["guarantee:handedIn"], outside: true, if: (_st, s) => !!guaranteeOf(s) },
-  { id: "guarantee.cancel", name: b("Record the shipping guarantee cancelled", "تسجيل إلغاء الضمان الملاحي", "Отметить аннулирование гарантии на выдачу груза"), source: "The banks' practice: its liability under the guarantee ends once it is back",
+  { id: "guarantee.cancel", name: b("Record the shipping guarantee cancelled", "Отметить аннулирование гарантии на выдачу груза"), source: "The banks' practice: its liability under the guarantee ends once it is back",
     by: "bank", who: (_st, s) => guaranteeBank(s), stage: "arrival", done: "guarantee:cancelled", entry: [], due: ["guarantee:returned"],
     if: (st, s) => !!guaranteeOf(s) && !!guaranteeBank(s) && !!st.orgs && bankJoined({ orgs: st.orgs, requests: st.requests ?? [], bankSets: st.bankSets, docs: st.docs }, s, guaranteeBank(s)!) },
   { id: "originals.send", source: "Hague-Visby Art. III(3); TRADE-FLOWS P1.4; originals.ts originalsOwed",
@@ -324,19 +324,19 @@ export const ACTS: Act[] = [
   // (goods consigned to the importer's bank, by air or road: released by it once the documents are, URC 522 Art. 10)
   { id: "goods.release", source: "URC 522 Art. 10 (goods consigned to the bank); the bank's release to the importer",
     by: "bank", asks: "importer", tells: ["agent"], stage: "arrival", done: "goods:free", due: ["bank:released|bank:accepted|goods:instructed"], if: (_st, s) => !!bankHoldOf(s) },
-  { id: "do.collect", name: b("Collect the delivery order", "استلام إذن التسليم", "Получить деливери-ордер"), source: "the carrier's agent's counter: the consignee's side settles the charges and, against a bill of lading, hands in an original; TRADE-FLOWS S13",
+  { id: "do.collect", name: b("Collect the delivery order", "Получить деливери-ордер"), source: "the carrier's agent's counter: the consignee's side settles the charges and, against a bill of lading, hands in an original; TRADE-FLOWS S13",
     by: "clearing", stage: "arrival", done: "in:DO", when: { mode: ["sea", "air"] }, outside: true, onSila: "agent" },
-  { id: "declaration.prepare", name: b("Prepare the customs declaration", "إعداد البيان الجمركي", "Подготовить декларацию на товары"), source: "ТК ЕАЭС ст. 104–106 (the goods declaration and its particulars); TRADE-FLOWS S14",
+  { id: "declaration.prepare", name: b("Prepare the customs declaration", "Подготовить декларацию на товары"), source: "ТК ЕАЭС ст. 104–106 (the goods declaration and its particulars); TRADE-FLOWS S14",
     by: "broker", asks: "importer", stage: "declaration", done: "decl:draft", due: ["docs:ready"], optional: true, inner: true },
   // (customs reviews the file it was sent before the goods arrive, at its own choice: the importer and its broker are told)
-  { id: "customs.review", tells: ["importer", "broker"], name: b("Review the file before arrival", "مراجعة الملف قبل الوصول", "Проверить досье до прибытия"), source: "ТК ЕАЭС ст. 114 (the declaration before arrival), 378 (risk management); WCO SAFE Framework (advance information)",
+  { id: "customs.review", tells: ["importer", "broker"], name: b("Review the file before arrival", "Проверить досье до прибытия"), source: "ТК ЕАЭС ст. 114 (the declaration before arrival), 378 (risk management); WCO SAFE Framework (advance information)",
     by: "customs", stage: "arrival", done: "customs:reviewed", optional: true, announce: true, if: (_st, s) => atCustoms(s) },
-  { id: "declaration.approve", tells: ["customs"], name: b("Approve and sign the customs declaration", "اعتماد البيان الجمركي وتوقيعه", "Подписать декларацию на товары"), source: "ТК ЕАЭС ст. 104, 105 (the declaration, signed with the declarant's electronic signature), 108 (the documents confirming it); TRADE-FLOWS S14",
+  { id: "declaration.approve", tells: ["customs"], name: b("Approve and sign the customs declaration", "Подписать декларацию на товары"), source: "ТК ЕАЭС ст. 104, 105 (the declaration, signed with the declarant's electronic signature), 108 (the documents confirming it); TRADE-FLOWS S14",
     by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals", "goods:free"] },
-  { id: "release.record", tells: ["broker", "customs"], name: b("Record the goods released by customs", "تسجيل إفراج الجمارك عن البضاعة", "Отметить выпуск товаров таможней"), source: "ТК ЕАЭС ст. 118–119 (the release, recorded in the customs system)",
+  { id: "release.record", tells: ["broker", "customs"], name: b("Record the goods released by customs", "Отметить выпуск товаров таможней"), source: "ТК ЕАЭС ст. 118–119 (the release, recorded in the customs system)",
     // (marked from the declaration's approval on: never before it is in customs' hands; filed.test, manual run 7 M116)
     by: "importer", stage: "declaration", done: "goods:released", due: ["decl:approved"] },
-  { id: "declaration.file", tells: ["customs"], name: b("File the declaration in the customs system", "تقديم البيان في النظام الجمركي", "Подать декларацию в информационную систему таможни"), source: "ТК ЕАЭС ст. 104, 105 (the declaration filed electronically); TRADE-FLOWS S14",
+  { id: "declaration.file", tells: ["customs"], name: b("File the declaration in the customs system", "Подать декларацию в информационную систему таможни"), source: "ТК ЕАЭС ст. 104, 105 (the declaration filed electronically); TRADE-FLOWS S14",
     by: "broker", stage: "declaration", done: "decl:filed" },
 ];
 

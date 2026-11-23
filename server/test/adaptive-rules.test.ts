@@ -26,12 +26,12 @@ const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, im
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
-const fans = { hs: "8414510000", desc: { en: "Table fans", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
+const fans = { hs: "8414510000", desc: { en: "Table fans" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
 // (`stated`: each line gives its origin, which its sender's signature certifies; else the line's origin is left out)
 const invoice = (id: string, stated: boolean, origin = "CN") =>
   FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf("inv"), "link", undefined,
     { number: `INV-${n}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 10000, marks: "GULF / RUSSIA / 1-100", lines: [{ ...fans, origin: stated ? origin : "" }] } as Entered);
-const correct = (id: string, stated: boolean) => { COMMANDS.returnItem(st, imp, id, item(id, "INV")!.key, { en: "Check it", ar: "راجعها" }); invoice(id, stated); };
+const correct = (id: string, stated: boolean) => { COMMANDS.returnItem(st, imp, id, item(id, "INV")!.key, { en: "Check it" }); invoice(id, stated); };
 /** the issuing bank's credit, calling for these documents */
 const credit = (id: string, calls: string[], amendment?: string) => {
   const key = item(id, "LC")!.key;

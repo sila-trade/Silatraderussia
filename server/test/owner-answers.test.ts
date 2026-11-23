@@ -38,7 +38,7 @@ const bankOn = (id: string) => {
   const bank = file(id).bank!;
   return { bank, desk: { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id } };
 };
-const lamp = { hs: "6907211000", desc: { en: "LED lamps", ar: "مصابيح" }, qty: 1000, unit: "pcs", unitPrice: 9, value: 9000, origin: "CN", packages: 50, netKg: 500, grossKg: 560 };
+const lamp = { hs: "6907211000", desc: { en: "LED lamps" }, qty: 1000, unit: "pcs", unitPrice: 9, value: 9000, origin: "CN", packages: 50, netKg: 500, grossKg: 560 };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, now: () => now }); st = seed(AT); });
@@ -107,7 +107,7 @@ describe("10. the filing package says what its report leaves out", () => {
     const id = open();
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", lines: [{ ...lamp } as never] } as never);
     const pf = item(id, "PROFORMA").doc!;
-    file(id).checks.push({ key: "x-proforma", label: { en: "Something on the proforma", ar: "" }, state: "fail", detail: { en: "", ar: "" }, docs: [pf] });
+    file(id).checks.push({ key: "x-proforma", label: { en: "Something on the proforma" }, state: "fail", detail: { en: "" }, docs: [pf] });
     expect(filingLeftOut(st, file(id))).toEqual([expect.objectContaining({ label: expect.objectContaining({ en: "Something on the proforma" }), state: "fail", docs: expect.objectContaining({ en: "Proforma invoice" }) })]);
     // a passed one left out misleads no one
     file(id).checks.at(-1)!.state = "pass";

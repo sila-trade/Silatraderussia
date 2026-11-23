@@ -48,7 +48,7 @@ export default function Partners() {
       <PageHeader title={L(page.title)} sub={say(page.sub)} />
       {importer && draft && (
         <Link href="/trade/new/" className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-sea-300 bg-white px-4 py-3 text-[13.5px] font-medium text-fg hover:border-sea-400">
-          {say(T_PARTNERS_UI.carryOnWithTheNew)}<ArrowRight className="size-4 shrink-0 text-sea-600 rtl:-scale-x-100" />
+          {say(T_PARTNERS_UI.carryOnWithTheNew)}<ArrowRight className="size-4 shrink-0 text-sea-600" />
         </Link>
       )}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -97,7 +97,7 @@ export default function Partners() {
                   </div>
                 ) : sent ? (
                   <div className="space-y-2.5">
-                    <p className="text-[13px] text-muted">{say(invitationEmailedWords(L(me.st.orgs[sent]?.short ?? { en: "", ar: "" })))}</p>
+                    <p className="text-[13px] text-muted">{say(invitationEmailedWords(L(me.st.orgs[sent]?.short ?? { en: "" })))}</p>
                     <div className="flex flex-wrap items-center gap-2"><InvitationLink st={me.st} from={me.org.id} org={sent} /><button onClick={() => setSent("")} className={cx(btn.ghost, "px-3 py-1.5 text-[12.5px]")}>{say(T_PARTNERS_UI.done)}</button></div>
                   </div>
                 ) : invite !== null ? (
@@ -138,7 +138,7 @@ function TradingPartners({ me, rows }: { me: Me; rows: PartnersPage["partners"] 
   const say = useSay();
   const [q, setQ] = useState("");
   const others = rows.map((r) => ({ ...r, o: me.st.orgs[r.data.org] as Org }));
-  const listed = others.filter(({ o, country }) => found(q, o.name.en, o.name.ar, o.short.en, o.short.ar, o.email, country.en, country.ar));
+  const listed = others.filter(({ o, country }) => found(q, o.name.en, o.short.en, o.email, country.en));
   const { shown, top, pager } = usePages(listed, `${others.length}|${q}`);
   return (
     <Card>

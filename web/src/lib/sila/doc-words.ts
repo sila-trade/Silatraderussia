@@ -12,12 +12,11 @@ import { amendmentOf, amendmentState, cancelAccepted, cancelAnswer, cancelOutcom
 // what Sila waits for its sender to confirm, and its figures, as functions of the document (the owner, 5 November: every
 // sentence about a file is a function in the core, the screens lay it out).
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en, ru });
 
-/** A document's version as the trade says it: "v2" in English, "الإصدار 2" in Arabic, never Latin "v2" inside Arabic
- * (manual run 5, M76: the declaration sheet's Arabic named its source "الفاتورة v2"). */
+/** A document's version as the trade says it: "v2" in English, "версия 2" in Russian (manual run 5, M76). */
 export const versionWords = (n: number): Bi => fragment(msg("doc.version", { n: { code: String(n) } }));
-/** A document's name with its version, where it has had more than one: "Invoice v2", "الفاتورة (الإصدار 2)". */
+/** A document's name with its version, where it has had more than one: "Invoice v2", "Инвойс (версия 2)". */
 export const withVersion = (name: Bi, n: number): Bi => (n > 1 ? renderBi(msg("doc.withVersion", { name: { text: name }, n: { code: String(n) } })) : name);
 
 /** Who sent a document, beside its number in a list of them: nothing where the one reading sent it, as its own name never
@@ -29,17 +28,17 @@ export const sentByWords = (st: Pick<State, "orgs">, d: Pick<Doc, "submittedBy">
 /** A document's details beside it (paper.tsx DocModal), and its signature at the foot of the page. `elsewhere`: an eBL that
  * came from another platform, its issuer signed there. */
 export function docDetailsWords(st: Pick<State, "orgs" | "docs" | "people">, doc: Doc, elsewhere = false) {
-  const from = st.orgs[doc.submittedBy]?.short ?? b("", ""), issuer = (doc.addedFor && st.orgs[doc.addedFor]?.short) || b("its issuer", "مُصدره", "его эмитент");
+  const from = st.orgs[doc.submittedBy]?.short ?? b(""), issuer = (doc.addedFor && st.orgs[doc.addedFor]?.short) || b("its issuer", "его эмитент");
   const prev = previousVersion(st, doc), low = doc.lowConfidence, person = st.people[doc.person];
   // (a contact known only by its e-mail is named by the name it signs with: until then, its company)
-  const signer = person && !person.unnamed ? person.name : st.orgs[doc.submittedBy]?.name ?? person?.name ?? b("—", "—");
+  const signer = person && !person.unnamed ? person.name : st.orgs[doc.submittedBy]?.name ?? person?.name ?? b("—");
   return {
     signedBy: isEbl(doc) ? renderBi(msg("docWords.docDetailsWords.1", { platform: { text: eblOf(doc)!.platform } })) : undefined,
     // a file's copy of a broker's appointment signed before Sila recorded who signed it (8 November): the importer signed it
     signedFor: doc.type === "MANDATE" && !person ? st.orgs[doc.issuer]?.name : undefined,
     arrived: doc.addedFor ? renderBi(msg("docWords.docDetailsWords.2", { issuer: { text: issuer }, from: { text: from } }))
-      : isEbl(doc) ? (eblOf(doc)!.steps[0]?.kind === "issued" ? b("Issued in Sila by the carrier, as an eBL", "أصدره الناقل في صلة سندَ شحن إلكترونياً", "Выдан в Sila перевозчиком как электронный коносамент") : renderBi(msg("docWords.docDetailsWords.3", { platform: { text: eblOf(doc)!.platform } })))
-      : doc.source === "papers" ? b("From company papers", "من أوراق الشركة", "Из документов компании") : doc.source === "link" ? b("Request link (sender not yet a member)", "رابط طلب (المرسل ليس عضواً بعد)", "Ссылка-запрос (отправитель еще не участник)") : b("Inside Sila, from a verified account", "داخل صلة من حساب موثّق", "Внутри Sila, с проверенной учетной записи"),
+      : isEbl(doc) ? (eblOf(doc)!.steps[0]?.kind === "issued" ? b("Issued in Sila by the carrier, as an eBL", "Выдан в Sila перевозчиком как электронный коносамент") : renderBi(msg("docWords.docDetailsWords.3", { platform: { text: eblOf(doc)!.platform } })))
+      : doc.source === "papers" ? b("From company papers", "Из документов компании") : doc.source === "link" ? b("Request link (sender not yet a member)", "Ссылка-запрос (отправитель еще не участник)") : b("Inside Sila, from a verified account", "Внутри Sila, с проверенной учетной записи"),
     version: prev ? renderBi(msg("doc.versionReplaces", { n: { code: String(doc.version) }, was: { code: String(prev.version) } })) : versionWords(doc.version),
     // only the sender confirms or corrects what Sila read with low confidence (research/21_AI_SCOPE.md)
     waiting: low ? renderBi(msg("docWords.docDetailsWords.4", { from: { text: from }, field: { text: readField(low.field) }, read: { code: `${low.read}` }, confidence: { code: `${low.confidence}` } })) : undefined,
@@ -49,7 +48,7 @@ export function docDetailsWords(st: Pick<State, "orgs" | "docs" | "people">, doc
 
 /** A packing list's figures, each kept whole on a line: packages, net and gross weight. */
 export const weightsWords = (pk: number, net: number, gross: number): Bi[] => [
-  b(`${fmtNum(pk, "en")} packages`, `الطرود ${fmtNum(pk, "ar")}`, `мест: ${fmtNum(pk, "ru")}`), b(`net ${fmtNum(net, "en")} kg`, `الصافي ${fmtNum(net, "ar")} كغ`, `нетто ${fmtNum(net, "ru")} кг`), b(`gross ${fmtNum(gross, "en")} kg`, `القائم ${fmtNum(gross, "ar")} كغ`, `брутто ${fmtNum(gross, "ru")} кг`)];
+  b(`${fmtNum(pk, "en")} packages`, `мест: ${fmtNum(pk, "ru")}`), b(`net ${fmtNum(net, "en")} kg`, `нетто ${fmtNum(net, "ru")} кг`), b(`gross ${fmtNum(gross, "en")} kg`, `брутто ${fmtNum(gross, "ru")} кг`)];
 /** What an appointment of a broker is for: one shipment, or every shipment until a day. */
 export const mandateForWords = (doc: Pick<Doc, "shipment" | "validUntil">): Bi | undefined => (doc.shipment ? renderBi(msg("docWords.mandateForWords.1", { shipment: { code: `${doc.shipment}` } })) : doc.validUntil ? renderBi(msg("docWords.mandateForWords.2", { validUntil: { date: doc.validUntil } })) : undefined);
 /** A certificate of origin's line: the origin it certifies. */
@@ -96,7 +95,7 @@ const CHANGE_RU: Record<string, string> = { number: "номер", date: "дат�
   quantity: "количество", "unit price": "цена за единицу", amount: "стоимость", total: "итого", packages: "места", "gross weight": "вес брутто", vessel: "судно",
   flight: "рейс", truck: "грузовик", "loaded at": "место погрузки", containers: "контейнеры", "discharged at": "место выгрузки", "arrives at": "аэропорт прибытия",
   "place of delivery": "место доставки" };
-const POD_NAME: Record<Mode, [string, string]> = { sea: ["discharged at", "مكان التفريغ"], air: ["arrives at", "مطار الوصول"], land: ["place of delivery", "مكان التسليم"] };
+const POD_NAME: Record<Mode, string> = { sea: "discharged at", air: "arrives at", land: "place of delivery" };
 export function versionChanges(was: Doc, now: Doc, mode?: Mode): Bi | undefined {
   const out: Bi[] = [];
   // (counts as counted, money as the documents write it in their currency: "unit price USD 9.60 → USD 9.65")
@@ -104,18 +103,18 @@ export function versionChanges(was: Doc, now: Doc, mode?: Mode): Bi | undefined 
   const n = (x?: number) => (x === undefined || x === null ? "" : fmtNum(x, "en"));
   const price = (x?: number) => (x === undefined || x === null ? "" : fmtPrice(x, cur, "en")), amount = (x?: number) => (x === undefined || x === null ? "" : fmtAmount(x, cur, "en"));
   const day = (x?: string) => (x ? fmtDate(x, "en") : "");
-  // (a value each language may name in its own words, a place: "منفذ السالمي", never the English name in an Arabic line)
-  const add = (en: string, ar: string, a: string | Bi, z: string | Bi) => {
-    const x = typeof a === "string" ? b(a, a) : a, y = typeof z === "string" ? b(z, z) : z;
+  // (a value each language may name in its own words, a place: "Забайкальск", never the English name in a Russian line)
+  const add = (en: string, a: string | Bi, z: string | Bi) => {
+    const x = typeof a === "string" ? b(a) : a, y = typeof z === "string" ? b(z) : z;
     // (the label in Russian: "строка 2: цена за единицу")
     const ru = en.replace(/^line (\d+) /, "строка $1: ").replace(/[a-zA-Z][a-zA-Z ]*$/, (w) => CHANGE_RU[w] ?? w);
-    if (x.en !== y.en && (x.en || y.en)) out.push(b(`${en} ${x.en || "none"} → ${y.en || "none"}`, `${ar} من ${x.ar || x.en || "لا شيء"} إلى ${y.ar || y.en || "لا شيء"}`,
+    if (x.en !== y.en && (x.en || y.en)) out.push(b(`${en} ${x.en || "none"} → ${y.en || "none"}`,
       `${ru}: ${x.ru || x.en || "нет"} → ${y.ru || y.en || "нет"}`));
   };
-  add("number", "الرقم", was.number ?? "", now.number ?? "");
-  add("date", "التاريخ", day(was.date), day(now.date));
-  add("currency", "العملة", (was.currency ?? "").toUpperCase(), (now.currency ?? "").toUpperCase());
-  add("delivery terms", "شرط التسليم", was.incoterm ?? "", now.incoterm ?? "");
+  add("number", was.number ?? "", now.number ?? "");
+  add("date", day(was.date), day(now.date));
+  add("currency", (was.currency ?? "").toUpperCase(), (now.currency ?? "").toUpperCase());
+  add("delivery terms", was.incoterm ?? "", now.incoterm ?? "");
   const wl = was.lines ?? [], nl = now.lines ?? [], many = Math.max(wl.length, nl.length) > 1;
   // (a line's amount where it changed on its own, not as its quantity times its price: "line 2 amount 16,300 →
   // 13,600", the figure the supplier corrected; and then no total that only sums the lines, "total 33,700 → 31,000",
@@ -125,25 +124,24 @@ export function versionChanges(was: Doc, now: Doc, mode?: Mode): Bi | undefined 
   let amounts = false;
   if (wl.length !== nl.length) out.push(fragment(msg("docWords.versionChanges.1", { length: { code: `${wl.length}` }, length2: { code: `${nl.length}` } })));
   else wl.forEach((l, i) => {
-    const p = many ? `line ${i + 1} ` : "", pa = many ? `البند ${i + 1}: ` : "";
-    add(`${p}HS code`, `${pa}البند الجمركي`, l.hs ?? "", nl[i].hs ?? "");
-    add(`${p}quantity`, `${pa}الكمية`, n(l.qty), n(nl[i].qty));
-    add(`${p}unit price`, `${pa}سعر الوحدة`, price(l.unitPrice), price(nl[i].unitPrice));
-    if (amount(l.value) !== amount(nl[i].value) && (off(l) || off(nl[i]))) { add(`${p}amount`, `${pa}القيمة`, amount(l.value), amount(nl[i].value)); amounts = true; }
+    const p = many ? `line ${i + 1} ` : "";
+    add(`${p}HS code`, l.hs ?? "", nl[i].hs ?? "");
+    add(`${p}quantity`, n(l.qty), n(nl[i].qty));
+    add(`${p}unit price`, price(l.unitPrice), price(nl[i].unitPrice));
+    if (amount(l.value) !== amount(nl[i].value) && (off(l) || off(nl[i]))) { add(`${p}amount`, amount(l.value), amount(nl[i].value)); amounts = true; }
   });
-  if (!(amounts && sums(was, wl) && sums(now, nl))) add("total", "الإجمالي", amount(was.total), amount(now.total));
-  add("packages", "الطرود", n(was.packages), n(now.packages));
-  add("gross weight", "الوزن القائم", n(was.grossKg), n(now.grossKg));
-  add("vessel", "السفينة", [was.vessel, was.voyage].filter(Boolean).join(" "), [now.vessel, now.voyage].filter(Boolean).join(" "));
+  if (!(amounts && sums(was, wl) && sums(now, nl))) add("total", amount(was.total), amount(now.total));
+  add("packages", n(was.packages), n(now.packages));
+  add("gross weight", n(was.grossKg), n(now.grossKg));
+  add("vessel", [was.vessel, was.voyage].filter(Boolean).join(" "), [now.vessel, now.voyage].filter(Boolean).join(" "));
   // (the flight or the truck the goods travel on: a truck changed on the way is a new version of its CMR)
-  add("flight", "الرحلة", was.flight ?? "", now.flight ?? "");
-  add("truck", "الشاحنة", was.plate ?? "", now.plate ?? "");
-  add("loaded at", "مكان الشحن", was.pol ?? "", now.pol ?? "");
+  add("flight", was.flight ?? "", now.flight ?? "");
+  add("truck", was.plate ?? "", now.plate ?? "");
+  add("loaded at", was.pol ?? "", now.pol ?? "");
   // (and where it brings the goods in, as its form names it: manual run 8, M129, a bill corrected from Pogranichny to Zabaikalsk
   // was told as "a new copy, the same details")
-  const [podEn, podAr] = POD_NAME[mode ?? "sea"];
-  add(podEn, podAr, was.pod ?? "", now.pod ?? "");
-  add("containers", "الحاويات", was.container ?? "", now.container ?? "");
+  add(POD_NAME[mode ?? "sea"], was.pod ?? "", now.pod ?? "");
+  add("containers", was.container ?? "", now.container ?? "");
   if (!out.length) return undefined;
   const more = out.length - 4;
   return fragment(msg("said.bareMore", { items: { list: out.slice(0, 4).map((x) => ({ text: x })), join: "bare" }, more: { code: more > 0 ? `${more}` : "" } }));
@@ -170,8 +168,8 @@ export function wrongTitleWords(s: (Pick<Shipment, "mode" | "billKind"> & { paym
  * invoice is the supplier's proforma (Y8, 8 Nov: it said "the commercial invoice", which such a file never has).
  */
 export const packingAskedWords = (s: { payment?: Shipment["payment"] }): Bi => s.payment === "ncv"
-  ? b("Asked only if the proforma invoice doesn't give each line's packages and weights, and the shipping marks", "تُطلب فقط إذا لم تذكر الفاتورة المبدئية طرود كل بند ووزنه، وعلامات الشحن", "Запрашивается, только если в проформе-инвойсе не указаны места и вес по каждой строке и маркировка")
-  : b("Asked only if the commercial invoice doesn't give each line's packages and weights, and the shipping marks", "تُطلب فقط إذا لم تذكر الفاتورة التجارية طرود كل بند ووزنه، وعلامات الشحن", "Запрашивается, только если в коммерческом инвойсе не указаны места и вес по каждой строке и маркировка");
+  ? b("Asked only if the proforma invoice doesn't give each line's packages and weights, and the shipping marks", "Запрашивается, только если в проформе-инвойсе не указаны места и вес по каждой строке и маркировка")
+  : b("Asked only if the commercial invoice doesn't give each line's packages and weights, and the shipping marks", "Запрашивается, только если в коммерческом инвойсе не указаны места и вес по каждой строке и маркировка");
 
 /** An invoice's prices that differ from its proforma's (engine.ts proformaCheck), said to the supplier that sent both. */
 export const proformaDiffWords = (c: Check, fix = true): Bi => renderBi(msg("docWords.proformaDiffWords.1", { detail: { text: c.detail, noun: true }, fix: { key: fix ? "yes" : "no" } }));
@@ -198,8 +196,8 @@ export function ownWarnings(s: Pick<Shipment, "checks" | "checklist">, it: Pick<
   // (what to do if one is a mistake is said once, after the last: under each it read twice on one row; manual run E1)
   return found.map((c, i) => ({ c, fix: fix && i === found.length - 1 }))
     .map(({ c, fix }) => c.key === CHECK.proforma ? proformaDiffWords(c, fix)
-      : fix ? b(`${upperFirst(c.detail.en.trim().replace(/\.$/, ""))}. If it's a mistake, send a corrected version`, `${c.detail.ar.trim().replace(/\.$/, "")}. إن كان ذلك خطأ، أرسلوا نسخة مصححة`, `${upperFirst(ruOf(c.detail).trim().replace(/\.$/, ""))}. Если это ошибка, отправьте исправленную версию`)
-      : b(upperFirst(c.detail.en.trim().replace(/\.$/, "")), c.detail.ar.trim().replace(/\.$/, ""), upperFirst(ruOf(c.detail).trim().replace(/\.$/, ""))));
+      : fix ? b(`${upperFirst(c.detail.en.trim().replace(/\.$/, ""))}. If it's a mistake, send a corrected version`, `${upperFirst(ruOf(c.detail).trim().replace(/\.$/, ""))}. Если это ошибка, отправьте исправленную версию`)
+      : b(upperFirst(c.detail.en.trim().replace(/\.$/, "")), upperFirst(ruOf(c.detail).trim().replace(/\.$/, ""))));
 }
 
 /**
@@ -207,6 +205,6 @@ export function ownWarnings(s: Pick<Shipment, "checks" | "checklist">, it: Pick<
  * party sends any document): the answer uploads it, adds it to the file, and sends it with the answer.
  */
 export const uploadForAnswerWords = {
-  button: b("Upload a document", "ارفعوا مستنداً", "Загрузить документ"),
-  hint: b("It is added to the file and sent with your answer.", "يُضاف إلى الملف ويُرسل مع إجابتكم.", "Он добавляется в досье и отправляется вместе с вашим ответом."),
+  button: b("Upload a document", "Загрузить документ"),
+  hint: b("It is added to the file and sent with your answer.", "Он добавляется в досье и отправляется вместе с вашим ответом."),
 };

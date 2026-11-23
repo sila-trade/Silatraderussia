@@ -25,7 +25,6 @@ const DAY = 86_400_000;
 const AT = Date.parse("2026-10-01T09:00:00.000Z");
 const iso = (t: number) => new Date(t).toISOString();
 const EN = { L: (b: Bi) => b.en, lang: "en" as const, tx: (en: string) => en };
-const AR = { L: (b: Bi) => b.ar, lang: "ar" as const, tx: (_en: string, ar: string) => ar };
 const LAMPS = "9405420039", SALMON = "0303120000";
 
 type Config = { mode: Mode; billKind?: BlKind; payment: Payment; collection?: "dp" | "da"; incoterm: string; forwarder?: string };
@@ -87,7 +86,7 @@ const meFor = (org: string, v: State) => {
 
 /** What a document's sender states on it. */
 function entered(s: Shipment, type: string, n: number): Entered {
-  const lines = s.lines.map((l) => ({ ...l, desc: l.desc ?? { en: "Goods", ar: "بضاعة" }, qty: l.qty || 100, unit: l.unit || "kg", unitPrice: l.unitPrice || 10, value: (l.qty || 100) * (l.unitPrice || 10), netKg: l.netKg || 100, grossKg: l.grossKg || 110, packages: l.packages || 10, origin: l.origin || s.origin.country }));
+  const lines = s.lines.map((l) => ({ ...l, desc: l.desc ?? { en: "Goods" }, qty: l.qty || 100, unit: l.unit || "kg", unitPrice: l.unitPrice || 10, value: (l.qty || 100) * (l.unitPrice || 10), netKg: l.netKg || 100, grossKg: l.grossKg || 110, packages: l.packages || 10, origin: l.origin || s.origin.country }));
   const base: Entered = { number: `${type}-${n}`, date: iso(now).slice(0, 10) } as Entered;
   if (type === "INV" || type === "PROFORMA") return { ...base, currency: "USD", incoterm: s.incoterm, lines } as Entered;
   if (type === "PL") return { ...base, lines } as Entered;
@@ -147,19 +146,19 @@ function send(id: string, key: string, n: number) {
 }
 
 /** Every text the file shows each of its parties now, with where it is shown. */
-function texts(id: string, where: string): { where: string; en: string; ar: string }[] {
-  const s = file(id), out: { where: string; en: string; ar: string }[] = [];
-  const add = (w: string, b?: Bi) => { if (b && (b.en || b.ar)) out.push({ where: `${where} · ${w}`, en: b.en, ar: b.ar }); };
+function texts(id: string, where: string): { where: string; en: string; }[] {
+  const s = file(id), out: { where: string; en: string; }[] = [];
+  const add = (w: string, b?: Bi) => { if (b && b.en) out.push({ where: `${where} · ${w}`, en: b.en }); };
   const parties = [s.importer, s.exporter, s.broker, s.forwarder, s.agent, s.line, s.bank, "fts"].filter((x): x is string => !!x && !!st.orgs[x]);
   for (const org of new Set(parties)) {
     const v = viewFor(st, org), x = v.shipments.find((y) => y.id === id);
     if (!x) continue;
     const me = meFor(org, v);
     if (st.orgs[org].kind !== "customs") {
-      const pe = planFor(x, me, now, EN as never), pa = planFor(x, me, now, AR as never);
-      add(`${org} plan title`, { en: pe.title, ar: pa.title });
-      add(`${org} plan body`, { en: pe.body, ar: pa.body });
-      for (const k of ["primary", "secondary"] as const) if (pe[k] && "label" in pe[k]! && pa[k] && "label" in pa[k]!) add(`${org} plan ${k}`, { en: (pe[k] as { label: string }).label, ar: (pa[k] as { label: string }).label });
+      const pe = planFor(x, me, now, EN as never);
+      add(`${org} plan title`, { en: pe.title });
+      add(`${org} plan body`, { en: pe.body });
+      for (const k of ["primary", "secondary"] as const) if (pe[k] && "label" in pe[k]!) add(`${org} plan ${k}`, { en: (pe[k] as { label: string }).label });
     }
     for (const i of x.checklist) { add(`${org} row`, i.label); add(`${org} row reason`, i.reason); }
     for (const e of x.events) add(`${org} event`, e.action);
@@ -183,7 +182,7 @@ describe("every text on a file follows what the file is", () => {
     const id = COMMANDS.createShipment(st, imp, { share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", country: c.mode === "land" ? "SA" : "CN",
       codes: [c.mode === "air" ? SALMON : LAMPS], post: c.mode === "air" ? "airport" : c.mode === "land" ? "pogranichny" : "spb", ...c,
       etd: iso(AT + 10 * DAY), eta: iso(AT + (c.mode === "sea" ? 30 : c.mode === "air" ? 12 : 14) * DAY) } as NewShipment) as string;
-    const seen: { where: string; en: string; ar: string }[] = [...texts(id, "opened")];
+    const seen: { where: string; en: string; }[] = [...texts(id, "opened")];
     // a collection goes through the importer's bank, which the importer names; by sea the shipping agent at Saint Petersburg is
     // named when no forwarder delivers (by air and road, the forwarder or the carrier itself)
     if (c.payment === "cad") { COMMANDS.nameBank(st, imp, id, "severny"); seen.push(...texts(id, "bank named")); }
@@ -220,7 +219,7 @@ describe("every text on a file follows what the file is", () => {
     const insured = file(id).checklist.some((i) => i.type === "INSCERT");
     if (insured !== /^(CIF|CIP)\b/.test(c.incoterm)) problems.add(`insurance certificate ${insured ? "asked" : "not asked"} under ${c.incoterm.split(" ")[0]}`);
     for (const f of forbidden(c)) for (const t of seen) {
-      const shown = f.re.test(t.en) ? t.en : f.re.test(t.ar) ? t.ar : undefined;
+      const shown = f.re.test(t.en) ? t.en : undefined;
       if (shown) problems.add(`${f.why}: ${t.where.replace(/^[^·]*· /, "")}: "${shown}"`);
     }
     hits.push(...[...problems].map((p) => `${nameOf(c)} | ${p}`));

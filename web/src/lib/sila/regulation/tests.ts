@@ -10,9 +10,9 @@ import { type Cite, cite, citeText, INSTRUMENT } from "../law";
 // requirements.ts, read for each file by regulation/index.ts.
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
-const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
+const b = (en: string, ru?: string): Bi => ({ en: spellOut(en), ru });
 /** a text in English and Russian: the platform speaks Russian, and English stays the source of the wording */
-const r = (en: string, ru: string): Bi => b(en, en, ru);
+const r = (en: string, ru: string): Bi => b(en, ru);
 
 /** the acts the groups rest on, by their provisions */
 const vet = (...a: string[]) => cite("cu-317-2010", ...a);

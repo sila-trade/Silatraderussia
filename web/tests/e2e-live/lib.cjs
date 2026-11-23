@@ -585,25 +585,6 @@ async function longNameWidth(p) {
   });
 }
 
-/**
- * In Arabic, a Latin company name whose full stop the line moved to its far side (".Brightway Housewares Co., Ltd" on a
- * broker's request, 7 November): a name ending in a stop, followed in the same text by a middle dot or an Arabic comma, and not
- * set apart as one unit (i18n.ts isolateNames ends it with an isolate, so the stop stays at its end).
- */
-async function strandedStops(p) {
-  return p.evaluate(() => {
-    const out = [], w = document.createTreeWalker(document.querySelector("main") ?? document.body, NodeFilter.SHOW_TEXT);
-    for (let n = w.nextNode(); n; n = w.nextNode()) {
-      const el = n.parentElement;
-      if (!el || getComputedStyle(el).direction !== "rtl" || !el.getClientRects().length) continue;
-      // (before a middle dot or an Arabic comma, where no sentence ends: a sentence's own stop after a name is placed right)
-      const m = /([A-Za-z][\w&'(),\- ]{0,40}[A-Za-z]\.)\s*(?=[·،])/.exec(n.textContent || "");
-      if (m) out.push(`a Latin name's full stop is moved to its far side: "${m[1].slice(-40)}"`);
-    }
-    return [...new Set(out)];
-  });
-}
-
 async function layoutProblemsImpl(p) {
   return p.evaluate(() => {
     const out = [];
@@ -649,4 +630,4 @@ async function layoutProblemsImpl(p) {
   });
 }
 
-module.exports = { start, layoutProblems: layoutProblemsImpl, longNameWidth, strandedStops, B, OUT, onPages: onPagesImpl, addBroker: addBrokerImpl, keycloak: keycloakImpl, signHere: signHereImpl, signIn: signInImpl, enrol: enrolImpl, totpOf, pickGoods: pickGoodsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, setDates: setDatesImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, dotted, useMailedCode };
+module.exports = { start, layoutProblems: layoutProblemsImpl, longNameWidth, B, OUT, onPages: onPagesImpl, addBroker: addBrokerImpl, keycloak: keycloakImpl, signHere: signHereImpl, signIn: signInImpl, enrol: enrolImpl, totpOf, pickGoods: pickGoodsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, setDates: setDatesImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, dotted, useMailedCode };

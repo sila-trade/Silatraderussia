@@ -22,12 +22,12 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 
 describe("an answer with a document", () => {
   it("goes with the answer, and to customs", () => {
-    COMMANDS.askQuestion(st, officer, FILE, { en: "Send proof of the price paid", ar: "أرسلوا إثبات الثمن المدفوع" });
+    COMMANDS.askQuestion(st, officer, FILE, { en: "Send proof of the price paid" });
     const q = file().customs.questions.at(-1)!;
     FORM.addDocument(st, imp, FILE, "REMIT", { name: "tt.pdf", size: 1000, sha256: "a".repeat(64) }, { number: "TT-2026-0091" });
     const doc = file().docs.find((d) => st.docs[d]?.type === "REMIT")!;
-    expect(refusal(() => COMMANDS.replyQuestion(st, imp, FILE, q.id, { en: "Attached", ar: "مرفق" }, "DOC-NOT-THERE"))).toBe("not_your_document");
-    COMMANDS.replyQuestion(st, imp, FILE, q.id, { en: "The transfer is attached", ar: "الحوالة مرفقة" }, doc);
+    expect(refusal(() => COMMANDS.replyQuestion(st, imp, FILE, q.id, { en: "Attached" }, "DOC-NOT-THERE"))).toBe("not_your_document");
+    COMMANDS.replyQuestion(st, imp, FILE, q.id, { en: "The transfer is attached" }, doc);
     const after = file().customs.questions.find((x) => x.id === q.id)!;
     expect(after.state).toBe("answered");
     expect(after.thread?.at(-1)?.doc).toBe(doc);
