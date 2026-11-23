@@ -8,7 +8,7 @@ import { setRates } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// The verification plan's stage 2 (VERIFY-PLAN §11): files whose customs value and duty were worked out by hand first,
+// The verification plan's stage 2: files whose customs value and duty were worked out by hand first,
 // from the law, then compared with the declaration sheet. The customs value is the transaction value carried to Russia's
 // border (ТК ЕАЭС ст. 38–40 on customs value: the price with the carriage to the place of arrival): the price, and the freight and
 // insurance where the price doesn't carry them; the importing country's own duty left out where the invoice shows it apart

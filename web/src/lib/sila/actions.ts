@@ -202,7 +202,7 @@ function changingRules<T>(st: State, change: () => T): T {
  * calls for, and not sent yet, comes off it. The seller hears what was added, on its request.
  */
 /**
- * Under a credit the sale sets the day, not Sila (docs/build/PRACTICE-REVIEW.md A1): the importer opens its credit by
+ * Under a credit the sale sets the day, not Sila: the importer opens its credit by
  * the date the proforma states for it, and where it states none, by the day the goods are due to ship (a seller ships
  * against a credit it holds); the proforma itself has no due date. Once the credit is in, what it calls for from the
  * seller is due by its last day to present, or before arrival where customs needs it sooner (UCP 600 Art. 14(c), 6(d)).

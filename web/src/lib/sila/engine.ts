@@ -788,7 +788,7 @@ export const canonRule = (r: Omit<Rule, "active">) =>
   JSON.stringify(r, (_, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([p], [q]) => (p < q ? -1 : p > q ? 1 : 0))) : v));
 
 /**
- * The rules changed (docs/build/PRACTICE-REVIEW.md, "Open files when a rule changes"): a running file takes the change
+ * The rules changed: a running file takes the change
  * where nothing happened yet on the step it changes. A document the rules now ask for and didn't is added, unless the
  * declaration is approved; one they no longer ask for leaves while nothing was sent for it; one whose rule changed
  * takes its new name, owner and due while its document isn't in. `before` is the rules as the file's post had them.
@@ -2502,7 +2502,7 @@ const COSTS_IN: Record<string, number> = { EXW: 0, FCA: 1, FAS: 2, FOB: 3, CFR: 
 
 /**
  * The export declaration against the invoice, product by product (6-digit HS), on the same basis
- * (docs/build/PRACTICE-REVIEW.md, B3). The values in one currency only (Sila has no exchange rate both documents
+ *. The values in one currency only (Sila has no exchange rate both documents
  * used), each on its own Incoterms rule: the declaration's, else FOB (an export value is FOB-type: UN IMTS 2010, ch. 4).
  * On rules with the same costs in them the two agree to rounding; a price on a rule that includes more (CIF on the
  * invoice against FOB for export) can't be lower, and one that includes less can't be higher. Quantities in the same
@@ -2605,8 +2605,7 @@ function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
 /**
  * A document out for correction holds the declaration's approval when a person sent it back. A check that fails asks
  * the sender for a corrected document too, and holds the approval only when it is a plain error (plainError): any other
- * difference flags, and whether it matters is the licensed broker's call, and customs' (docs/build/PRACTICE-REVIEW.md,
- * decisions of 18 October).
+ * difference flags, and whether it matters is the licensed broker's call, and customs' (* decisions of 18 October).
  */
 export const holdsApproval = (it: ChecklistItem) => it.state === "needs_correction" && !!it.returnedBy;
 

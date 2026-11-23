@@ -1,6 +1,6 @@
 # 0022: Every delivery of a document, and every eBL's title, on a public chain as CargoX records them
 
-Date: 6 October 2026. Status: accepted. Supersedes in part 0009 (per-document tokens rejected) and research/23 §8.3.
+Date: 6 October 2026. Status: accepted. Supersedes in part 0009 (per-document tokens rejected).
 
 ## Context
 
@@ -68,7 +68,7 @@ and the cost of each chain, is research/24.
 - Measured (contracts/test/documents.ts): 64,000 gas per delivery when an act carries several, about 67,000 when acts of
   one document each share a transaction, 120,000 for a lone one; an eBL costs 145,000 to issue and 57,000 to 110,000
   per move. At 6 October 2026 prices that is about $0.0017 a delivery on Polygon PoS and $0.001 on Base, against the
-  $0.60 a call CargoX pays in CXO. Kuwait's whole brokered import volume (490,000 files, about 25 deliveries each) would
+  $0.60 a call CargoX pays in CXO. A whole country's brokered import volume (490,000 files, about 25 deliveries each) would
   cost about $13,000 to $21,000 a year (research/24).
 - The relayer's balance, the companies' keys and the contracts' admin are operational duties (runbook, HSM, a Safe for
   the admin role), and both contracts go through the external audit before mainnet (gate G4).

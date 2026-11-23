@@ -1533,21 +1533,6 @@ Verification by third parties: anyone with the file and the on-chain record can 
 
 ---
 
-## 8. Implications for an equivalent Kuwait platform (design notes derived from the above)
-
-These are recommendations, not CargoX facts.
-
-1. **Keep the proven object model**: Company → Inbox (on-chain address) → Envelope (outgoing/incoming pair) → Attachment → DocumentToken (UUID = on-chain token id) → Document (file + metadata) → DocumentType (blockchain class `full/partial/none`, hop limit, price, retention, accomplisher rules). Add EBLDocument (title vs possession, parties, 15 states) as an extension of DocumentToken.
-2. **Offer the same three custody models** (integrator key, remote signing page with a short-lived signer+envelope-bound token, platform system user) and the same two-phase "get hash → submit signature" contract for every on-chain action; but prefer **EIP-712 typed data** over opaque personal_sign hashes so signers can see what they sign (CargoX's digest is not reproducible by clients, §7.3).
-3. **Consent-based third-party access** exactly like registration app-tokens + per-company permission grants (6 booleans + delete-users), revocable in the UI; seamless-login tokens (single-use, short TTL, requires `can_authenticate_as_users`).
-4. **Webhooks**: reuse rule(event)→actions(type,data,headers), but add what CargoX does not document: HMAC-SHA256 signature header over the body, event id + timestamp for idempotency/replay protection, retry with exponential back-off, delivery log. Keep `third_party_customer_id` in payloads.
-5. **DCSA 3.0 interop** from day one (issuance request/response, surrender request/response, PINT platform connections; party codes with `eblPlatform` and `codeListProvider`; transaction-chain audit log with `auditReference` linkage); register a platform code analogous to `CARX`.
-6. **Customs corridors** are modelled as envelope *specialisations* (`acid`, `acid_number_request`) with a fixed government recipient inbox, third-party validation objects (`NAFEZA`, `TRADETRUST`) and filing APIs (ADC, MPCI with CUSCAR/EDIFACT input and state machines). A Kuwait corridor (e.g. KGAC customs / pre-arrival) would be one more specialization + validation provider + filing API following these patterns.
-7. **Units** as integer credits with millicent prices, promotional vs regular units, reserved/pending balances, pay-to-collect (recipient pays), 407-style "not enough credits" error (use 402 instead).
-8. **API hygiene**: one versioned surface (CargoX has five overlapping ones), consistent pagination, standard status codes (no 407/470–472/509), idempotency keys on all create/blockchain POSTs (CargoX has them only in BDT), published webhook schemas.
-
----
-
 ## Open questions / gaps
 
 1. **Relay hash construction** — how `hash` is derived (contract address, chain id, reward fields, EIP-712 domain?) is unknown; the 2020–21 examples use contract `0xc8e04f36…E851` (network unknown — Ethereum mainnet era) while production is Polygon 137. Needed only if we wanted client-side verification; we will define our own scheme.

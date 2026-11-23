@@ -19,7 +19,7 @@ actions.ts never ran.
 |---|---|
 | Payment | letter of credit, documents against payment, documents against acceptance, open account, paid in advance |
 | Incoterms rule | EXW, FCA, FAS, FOB, CFR, CIF, CPT, CIP, DAP, DPU, DDP (FAS, FOB, CFR, CIF by sea only) |
-| Carriage and post | sea to Shuwaikh, Shuaiba or Doha; air to Kuwait International Airport; road through Nuwaiseeb, Salmi (from Saudi Arabia) or Abdali (from Iraq) |
+| Carriage and post | sea to Saint Petersburg, Novorossiysk or Vladivostok; air to Sheremetyevo; road through Pogranichny or Kani-Kurgan (from China) or Verkhny Lars (from Georgia and Türkiye) |
 | Bill, by sea | paper bill of lading (to order, released by telex at origin), sea waybill, eBL (to order, straight to the importer) |
 | Who books the carriage | the importer's forwarder named at opening; one named later; the importer itself, no forwarder; the supplier itself; the supplier's forwarder; the supplier's shipping line |
 | Goods | one file per set of regulatory requirements (section 5), a file mixing regimes, prohibited goods (refused at opening) |
@@ -69,7 +69,7 @@ documents, once the credit is issued, after loading, after arrival) or deleting 
 dates moved; a party's e-mail changed; messages; a company suspended, refused verification or losing a licence; the
 broker's appointment ended, also while the file waits for that broker's answer; the importer's consent to customs
 withdrawn before its broker accepts, and a withdrawn file sent in again; the broker preparing the declaration before
-the documents are in (the approval waits for them) and filing with MicroClear's printout; the supplier's invoice
+the documents are in (the approval waits for them) and filing with the customs system's printout; the supplier's invoice
 stating other quantities or fewer lines than the file declares; under advance payment, the transfer in another currency
 or short of what the proforma asks; under D/A, the bank recording a maturity other than the tenor, on paper and as it
 endorses the eBL; under a credit, the insurance certificate issued after loading without cover from shipment, and the

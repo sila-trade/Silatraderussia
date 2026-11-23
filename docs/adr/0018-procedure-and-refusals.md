@@ -2,9 +2,9 @@
 
 **Context.** The order of an import's steps was spread across the rules core, the screens and the guide: a check here,
 a hidden button there, a sentence in the next step. Where they disagreed, the scenario scripts arranged the steps to
-suit whichever rule held, instead of failing. One rule was wrong outright: PAFN's food release and PAI's certificate of
-conformity were treated as documents the declaration waits for, while MicroClear sends a declaration to the agencies
-only once the broker files it (research/20), and the agencies decide on the goods after that. Commands taken out of
+suit whichever rule held, instead of failing. One rule was wrong outright: a controlling body's decision on the goods was
+treated as a document the declaration waits for, while the body decides on the goods in its own system, at the
+checkpoint and after the declaration is filed (Decision 317, 318). Commands taken out of
 turn were dropped without a word, so nothing showed that the order had been broken. A first version of this decision
 then refused every step taken before its time; that forced users through a fixed sequence, while traders, brokers and
 agents often have good reason to go ahead (a correction on its way, goods already at the border, a decision another
@@ -17,7 +17,7 @@ system has already made). Sila guides; the people doing the work decide.
   collection, the container's return). The actions, the server and every screen ask it; nothing else decides the order.
 - **Two kinds of blocker (`refuse.ts`).** A *refusal* stops the step: who may act (the supplier sends its own documents,
   only a licensed broker approves a declaration, only the agency records its decision, only the file's broker records
-  MicroClear's results) and what the record needs (MicroClear's number on a filing, the declaration number on customs'
+  the customs system's results) and what the record needs (the registration number on a filing, the declaration number on customs'
   check, the agency's reference on its decision, something there to act on: a prepared declaration to approve, an
   approved one to file, a filed one to check and release, a paper bill to hand in, a container to return; a step not
   taken twice; nothing on a cancelled file). A *flag* is what the procedure still has open: a document missing, out for
@@ -33,13 +33,13 @@ system has already made). Sila guides; the people doing the work decide.
   ahead (`components/sila/go-ahead.tsx`); a signed step names it in what is signed. The guide still leads with the step
   that is due.
 - **The agencies decide after the declaration.** An item whose release belongs to an agency (`RELEASED_BY` in
-  `engine.ts`: PAFN's food release, PAI's certificate of conformity) is applied for before the declaration, with what it
-  is made from (PAI's with the inspection report), and is due before release, not before the declaration. The agency's
+  `engine.ts`: a veterinary or plant quarantine decision) is applied for before the declaration, with what it is made
+  from, and is due before release, not before the declaration. The agency's
   outcome is expected once the declaration is filed and the goods are here; recorded earlier, it is the agency's call
   and recorded as such. A re-test is not final; a release fills the item with the agency's reference, which the broker
   who filed and customs see without waiting for the importer (ADR 0014); an agreed warehouse request (temporary
   release) lets customs release the goods into that warehouse, where the agency still decides on them.
-- **Customs' decisions are recorded as made.** Customs decides in MicroClear; the broker records its release even where
+- **Customs' decisions are recorded as made.** Customs decides in the customs system; the broker records its release even where
   Sila's record still has something open (an agency's release, the duty, the arrival date), and the file shows what was
   open.
 - **The port in its order.** The charges are paid on the arrival notice; the originals reach the importer (from the
@@ -54,7 +54,7 @@ system has already made). Sila guides; the people doing the work decide.
   on the file that someone went ahead: data written around the actions. The demo seed and the fixtures have nothing out
   of order (server tests); `npm run check-order` checks a database and runs on the record the live suite leaves and at
   the end of the A–Z.
-- **Tests prove it.** `server/test/procedure.test.ts` walks a food import through the server in Kuwait's order, checking
+- **Tests prove it.** `server/test/procedure.test.ts` walks a food import through the server in Russia's order, checking
   before each step what is refused and what is only open, then has a second file go ahead past what is open and checks
   the record. The scenario and end-to-end scripts follow the order users would, check that the screens say what is open
   and ask before going ahead, and take the steps users would take; a script that has to rearrange steps or write data

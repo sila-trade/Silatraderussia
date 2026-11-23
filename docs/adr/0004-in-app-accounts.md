@@ -4,7 +4,7 @@
 
 **Context.** Plan 23 defaulted to Keycloak. Staging runs on Render with Neon; a Java identity server there is a second
 service to run, patch and secure, and it does not remove Sila's own model of organisations, people and seats. PACI
-Mobile ID (the eventual sign-in for people in Kuwait) is an OIDC-style integration either way.
+Gosuslugi (ESIA, the eventual sign-in for people in Russia) is an OIDC-style integration either way.
 
 **Decision.** The app server owns accounts: e-mail and password (argon2id), e-mail confirmation, password reset, TOTP
 second factor with recovery codes, server-side sessions in an `HttpOnly` cookie with a CSRF header, invitations, and

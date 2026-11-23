@@ -1,4 +1,4 @@
-// One letter of credit over several shipments (docs/build/WORKFLOW-GAPS.md §5.2, row 11), from an empty database: LED
+// One letter of credit over several shipments, from an empty database: LED
 // panels from China by sea, CIF, under a credit Volga Credit Bank issues from its link that allows partial shipments (UCP
 // 600 Art. 31 a). The supplier ships a first part under it; the importer opens the next shipment under the same credit:
 // no proforma and no new credit, the supplier asked at once for its documents, and the checks show what the first file

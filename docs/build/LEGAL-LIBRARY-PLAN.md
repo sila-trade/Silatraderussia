@@ -6,8 +6,9 @@ same record Sila's own rules read from.
 
 ## What Sila already has
 
-- **The corpus** (ADR 0025): 43 instruments held article by article in `web/public/law/` (Kuwait's laws and decrees,
-  the GCC laws in force in Kuwait, the agencies' regulations), verbatim, with where and when each was read.
+- **The corpus** (ADR 0025): 43 instruments held article by article in `web/public/law/` (Russia's laws, codes and
+  decrees, the EAEU's treaty, Customs Code and the Commission's decisions, the technical regulations), verbatim, from
+  their official sources, with where and when each was read.
 - **The registry** (`law.ts`): the bodies, every instrument a rule cites, and how a rule cites an article. A test fails
   when a rule cites something the corpus doesn't hold.
 - **A reader for one article** (`LawView`), opened from a rule's citation.
@@ -31,7 +32,7 @@ same record Sila's own rules read from.
   An instrument's page leads with its status and what it changes, then the text, then the published PDF.
 - **Upkeep in one place.** Sila's admin uploads a new circular's PDF. Sila reads it into text, and the reviewer
   proofreads it, sets its status and links, and publishes. The rules that rest on it are reviewed in the same step.
-  Customs' site answers only from inside Kuwait, so automatic watching waits for Kuwait hosting.
+  The Russian government's sites answer only from inside Russia, so watching them waits for hosting in Russia.
 
 ## Within the principles
 
@@ -47,12 +48,12 @@ same record Sila's own rules read from.
   (each line's duty, agencies, bans, measures, requirements and certificates), the requirements by body, the
   certifications and conformity schemes, the bodies, and the laws, regulations, customs instructions and circulars,
   with their status.
-- **Who sees it.** Brokers, Kuwaiti importers and customs. Not suppliers, for now.
-- **Bilingual.** The original Arabic, and English marked as translated where the source gives none.
+- **Who sees it.** Customs representatives, Russian importers and customs. Not suppliers, for now.
+- **In Russian.** The official Russian text, as its source publishes it.
 
 ## Built (29 October, night): the first cut
 
-"Library" in the menu of brokers, customs and Kuwaiti importers (`/broker/library`, `/customs/library`,
+"Library" in the menu of customs representatives, customs and Russian importers (`/broker/library`, `/customs/library`,
 `/trade/library`), in three tabs. Each reads what Sila already applies; nothing in it is a rule of its own.
 - **Goods codes.** Search the tariff by code or goods. A line's page gives:
   - the duty, and the postponed rate where customs postponed it (101/2022);

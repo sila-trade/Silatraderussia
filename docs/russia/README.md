@@ -87,7 +87,7 @@ and carry no country.
 | The reader | `server/src/reader/` (`rules.ts` labels, `engine.ts` Tesseract `ara` + `eng`) | Reads English and Arabic documents | Add Tesseract's `rus` model and the Russian labels ("Инвойс", "Грузополучатель", "Коносамент" …) to the rules' label lists. |
 | Evidence ledger | `server/src/ledger`, `contracts/` (anchoring on a public chain, ADR 0009) | Anchoring optional, off until set | Decide whether a public chain is acceptable; the ledger works without anchoring. |
 | Hosting and data | `Dockerfile`, `infra/stack/`, `render.yaml`, ADR 0006 | EU hosting for Test; Kuwait hosting for production data | Personal data of Russian citizens stored in Russia (152-ФЗ, art. 18(5)): a Russian host for the database, uploads, Keycloak and e-mail. |
-| Demo and examples | `web/src/lib/sila/seed.ts`, `scripts/packs/` | Kuwaiti importers, banks, brokers; document packs | Russian companies and packs for the demo and the walks. |
+| Demo and examples | `web/src/lib/sila/seed.ts` | Kuwaiti importers, banks, brokers; document packs | Russian companies for the demo and the walks; the packs for manual runs are made for each market as it needs them, not kept in the repo. |
 | Fees | none | Free for brokers; no billing | The plan's fees: 3,000 ₽ per shipment checked, 12,000 ₽ per declaration, paid by the importer in roubles. A billing module. |
 
 ## 6. Decisions to take with the owner first

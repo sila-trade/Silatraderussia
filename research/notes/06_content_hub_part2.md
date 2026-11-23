@@ -12,50 +12,6 @@ Scope: the 108 content-hub pages listed in `research/corpus/groups/hubB.txt` (ne
 
 ---
 
-## 0. Executive summary: what hub-B adds that matters for a Kuwait build
-
-1. **Government-gateway playbook.** The company's value comes from being named the mandatory gateway by a customs or single-window operator. Egypt did this through MTS/NAFEZA: authorised March/April 2021, ACI mandatory for sea cargo 1 Oct 2021, air cargo from 1 Jan 2026. The template was then reused for the UAE MPCI program (first certified provider, Mar 2025), Abu Dhabi Customs "TradeChain" and a China–UAE corridor MoU (Dec 2025), and Uganda TradeXchange (MoU Aug 2023) [B050, B069, B061, B062, B103, B099, B104, B078].
-2. **Claimed Egypt outcomes:**
-   - cargo release time cut from 29 days to under 9 days;
-   - shipper compliance cost cut from more than USD 600 to USD 165 or less;
-   - 26 (later ">35") agencies integrated;
-   - 6 documents digitised and 11 eliminated;
-   - 75,000 to 95,000+ verified foreign exporters;
-   - more than 95% of import declarations go through CargoX+NAFEZA;
-   - 12,000 transactions a day [B061, B062, B069, B078].
-3. **Exporter-pays, KYC-first model.** Foreign exporters open a free account, pay a USD 15 "validation" fee from a bank account (this also verifies name and address), pass a second KYC check against a commercial data provider, and then file ACI "envelopes" tagged with the importer's ACID. Filing can be delegated to forwarders or brokers [B063, B103]. Hub-B presents ACI-type filing fees (USD 15–40 in the US, Canada, Japan and Brazil) as a new revenue stream for governments [B058].
-4. **Technology as stated:**
-   - Ethereum public chain;
-   - each document is an ERC-721 NFT carrying the document hash;
-   - encrypted files stored on IPFS;
-   - per-user private keys, optionally on hardware wallets;
-   - CargoX pays the gas.
-   - Document transactions moved to the Matic (Polygon) sidechain in Nov 2020, "#poweredbyPolygon" from May 2021.
-
-   KYC data and the mapping of keys to companies are kept off-chain. CargoX servers proxy IPFS access. The API mirrors the UI [B029, B044, B046, B051, B056, B063, B075].
-5. **Legal wrapper.** A contractual "club" rulebook, the **Special Terms & Conditions (ST&C)**, governed by English law. It covers novation on transfer, e-signature equivalence and a switch-to-paper clause. It was approved by the IG P&I on 20 Feb 2020 as the first public-blockchain provider. Later layers: ETDA 2023/MLETR mapping (Aug 2024), a DGC "DIGITAL TRUST: VERIFIED" MLETR self-assessment certificate (Mar 2025), and ISO/IEC 27001:2022 (Jan 2024) [B036, B046, B094, B100, B086].
-6. **Interoperability.** Steps in order:
-   - DCSA PoC phase 2 (Jul 2022);
-   - first cross-platform eBL with edoxOnline (25 Oct 2022, a DCSA "transfer block" JSON with a signed eblEnvelope chain and SHA-256 hashes);
-   - Enigio/Lloyds switching of originals under the ETDA (Sep 2023; award Apr 2024);
-   - first production DCSA-standard interop (PINT API + multilateral legal framework + Control Tracking Registry) with HMM/Suzano/EdoxOnline (15 May 2025) [B064, B070, B076, B091, B101].
-7. **Channels:**
-   - forwarder networks and software partners (OceanX, Freightalia, Globalink/GVN, Pangea/Connecta, CocoonFMS, Youredi);
-   - carriers (G2 Ocean pilot 2019, HMM live 8 Jul 2024);
-   - bank/trade-finance platforms (CryptoBLK Atlas Elite 2020, Surecomp RIVO 2023, Finastra Trade Innovation 2026, STANDAGE stablecoin DvP 2023);
-   - above all, governments [B013, B016, B017, B020, B045, B054, B027, B092, B043, B081, B105, B079].
-8. **Growth claims** (self-reported): 75k companies (Apr 2022), 115k/5.3M documents (Oct 2023), 125k/7M (Jul 2024), 143k/9.2M (Mar 2025), 150k/10M in 190 countries (Dec 2025), 160k/12M (Mar 2026), and "180k+ companies, 230k+ users, 14M+ documents" on the current eBL landing page [B062, B077, B093, B100, B104, B106, B108].
-9. **Funding.** A public ICO raised US$7 million in early 2018. CargoX also got a share of a USD 100,000 equity prize at the IRU startup competition (Nov 2018). No later rounds are mentioned in hub-B [B003, B021].
-10. **Watch-outs:**
-    - Founding date is inconsistent (2017, "January 2018", "March 2018").
-    - Titles and roles churn; in Mar 2026 Čekrlić is bylined "VP (Technology)" while the company page lists Kukman as CEO.
-    - Metrics are sometimes inconsistent within one article.
-    - One corpus file has the wrong body.
-
-   See section 7.
-
----
-
 ## 1. Dated timeline of CargoX history (from hub-B)
 
 Dates are event dates from article datelines. Where only the CMS date exists it is marked "(CMS)".
@@ -644,19 +600,6 @@ Cross-check (outside hub-B): the current price list `research/corpus/pdf/CargoX-
 | 20 | **Uganda status** | MoU only (2023). Hub-B has no go-live evidence for TradeXchange. | B078, B085 |
 | 21 | **Validation-fee vs "free"** | "Creating an account is quick and free of charge" and the "USD 15 validation fee" appear together. So free registration, but paid verification for filing (Egypt model). | B063 |
 | 22 | **"KYC data provider on 75,000 companies"** | The WCO article describes the second verifier as providing "commercial data on more than 75,000 companies worldwide". That is implausibly small for a commercial-data firm; probably an error (e.g. for 75 million), or a confusion with the Egypt exporter count (inferred). | B063 |
-
----
-
-## 8. Implications for a Kuwait platform (inferred from hub-B; not CargoX statements)
-
-1. **The anchor customer is a government mandate, not a shipper.** Replicate the MTS model: a Kuwaiti single-window or customs operator (e.g. the customs single window / KGAC) mandates pre-arrival data with an ACID-like reference, and the platform becomes the certified gateway for foreign exporters and forwarders. MPCI shows the certified-provider variant.
-2. **KYC of foreign counterparties is the product.** CargoX's moat in Egypt is "the Government knows every single exporter". Build a strong exporter-verification flow (bank-transfer micro-fee plus a commercial-registry check) and expose verification to customs via API (step 3 of the WCO model).
-3. **The ACI envelope data model to copy:** ACID + parties' IDs + B/L copy + invoice (PDF + structured) + packing list + CoO + other agency documents, signed by the exporter and co-signed by the importer. Plan for structured data from day one.
-4. **Status vocabulary.** The MPCI's ACT/DNL/RFI is a good minimal response model for pre-loading risk assessment. Egypt's green/yellow/red lanes are the post-arrival equivalent.
-5. **Legal track.** Until Kuwait has MLETR-style law, use a contractual rulebook (ST&C-style: novation, e-signature equivalence, switch to paper, English-law option) and seek IG P&I approval if eBL title transfer is in scope. Also track the UAE and Bahrain MLETR adoption, since both appear in CargoX's MLETR adopter list.
-6. **Interoperability.** Implement DCSA eBL 3.x + PINT + CTR early. CargoX gets marketing value from being "first" at each interop milestone. GCC corridor potential (UAE, Saudi Arabia) is the "digital trade corridor" pitch (B104, B107).
-7. **Chain choice.** CargoX's history (Ethereum mainnet fee volatility → Matic/Polygon; ERC-721 per document; IPFS + off-chain KYC) shows two things. Fees must be abstracted from users, which CargoX does by paying gas and charging credits. Personal data must stay off-chain.
-8. **Embed, don't only sell.** Carrier portals (HMM), TMS, trade-finance hubs (Finastra, Surecomp) and integrators (Youredi) are the scaling channels after the government anchor.
 
 ---
 

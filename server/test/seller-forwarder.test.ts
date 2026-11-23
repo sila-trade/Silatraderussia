@@ -8,7 +8,7 @@ import type { State } from "@core/types";
 import { linkLive, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Another company sending a party's documents for it (docs/build/WORKFLOW-GAPS.md §5.2, row 17; READY-PLAN step 3): the
+// Another company sending a party's documents for it (READY-PLAN step 3): the
 // supplier hands its documents to its forwarder at origin, all of them or some, the importer its own to its broker; the
 // company sends them as received, and they stay the party's (it issued them); the party takes them back any time.
 

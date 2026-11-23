@@ -10,7 +10,7 @@ import { LOOK_CLOSELY } from "@core/valuation";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
 
-// The owner's decisions on the practice review (docs/build/PRACTICE-REVIEW.md): where a rule or the parties set a day
+// The owner's decisions on the practice review: where a rule or the parties set a day
 // or a level, Sila takes theirs; where none does, Sila sets none of its own.
 
 const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;

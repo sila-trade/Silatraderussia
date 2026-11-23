@@ -20,16 +20,16 @@ The code it describes: `web/src/lib/sila/`. `store.ts` holds every action, `poli
 |---|---|---|---|
 | Importer | trading (importer) | Trade workspace | Opens files, keeps company papers, appoints brokers, shares with customs |
 | Exporter or forwarder on Sila | trading (exporter, forwarder) | Trade workspace, or its request link | Sees the files it is on and what it owes |
-| Supplier not on Sila, shipping line, shipping agent | trading, carrier | Request link per file, e-mailed | Works from its links, or finishes a pre-filled sign-up from one and works from an account (its files in one place). Where the file's bill is an eBL (by sea, when the importer recorded that the buyer and seller agreed on one; paper or a sea waybill needs nobody on Sila) and the eBL passes through it (the shipper, the bill's issuer, the banks, the ship agent), it registers from its link before it does anything on the file (research/26 §2) |
+| Supplier not on Sila, shipping line, shipping agent | trading, carrier | Request link per file, e-mailed | Works from its links, or finishes a pre-filled sign-up from one and works from an account (its files in one place). Where the file's bill is an eBL (by sea, when the importer recorded that the buyer and seller agreed on one; paper or a sea waybill needs nobody on Sila) and the eBL passes through it (the shipper, the bill's issuer, the banks, the ship agent), it registers from its link before it does anything on the file |
 | Importer's bank | bank | Request link per file | Letters of credit and collections |
 | Customs broker | broker | Broker workspace | Clients by appointment; a licensed broker approves declarations |
 | Customs | customs (one administration) | Customs workspace | Officers belong to a post; the head of a post is its admin; the pre-arrival desk has no post and sees every post |
-| Agencies | agency (PAFN, PAI) | Agency workspace | See the files that reached them, whose goods they approve |
+| Agencies | agency (Rosselkhoznadzor, Rospotrebnadzor) | Agency workspace | See the files that reached them, whose goods they approve |
 | Sila | operator | Admin workspace | Verification, monitoring, rules, organisations, audit |
 
 Two switches on a person: **admin** (adds and removes people; at customs, the head of the post) and **licensed** (a broker's own licence, checked by Sila, needed to approve a declaration).
 
-Verification has two forms. Kuwaiti companies are checked once on registration, from the papers they give in its second step: an importer its commercial registration, import licence (Ministry of Commerce and Industry), signature authentication and chamber membership (KCCI); a brokerage its commercial registration, customs broker licence (General Administration of Customs), signature authentication and chamber membership. Until they are on the account, and then until Sila has verified it, the company acts on no shipment: it adds its papers and its team and keeps its own details, and every other command is refused. Foreign suppliers carry four checks (registry, signatory, bank account, chamber of commerce), each with where it was made, and are monitored all the time: sanctions screening every morning, registry watched daily, a new bank account or signer holds that check, and patterns across files go to Sila's reviewers (20 §2).
+Verification has two forms. Russian companies are checked once on registration, from the papers they give in its second step: an importer its state registration (the ЕГРЮЛ extract) and its signatory's authority; a customs representative the same, and its entry in the FCS register of customs representatives. Until they are on the account, and then until Sila has verified it, the company acts on no shipment: it adds its papers and its team and keeps its own details, and every other command is refused. Foreign suppliers carry four checks (registry, signatory, bank account, chamber of commerce), each with where it was made, and are monitored all the time: sanctions screening every morning, registry watched daily, a new bank account or signer holds that check, and patterns across files go to Sila's reviewers.
 
 **Screens.** Trade: home (next steps), shipments, a file (overview, documents, goods and duty, checks, messages, customs, history), a document set for a bank, new shipment, messages, sent and received, company papers, partners and broker, company and team. Broker: desk, client files and the declaration sheet with its filing package, a document set for a bank, clients, messages, government questions, team. Customs: overview, a shared file (review, documents, goods and value, checks, questions, history), arrivals, look up and verify, questions to brokers, the integrity brief, officers, post settings. Agency: overview, a file (before arrival, documents, goods, questions, history), look up and verify, measures, questions. Sila: overview, verifications, monitoring, uncertain reads, organisations, document rules, audit log. Request link: one file's items for a supplier, forwarder, shipping agent, line or bank, with the bill of lading editor for the issuer and the supplier's document set for its bank. Public: verify a document by its number (or a document set by its reference), the eBL page, and the website.
 
@@ -46,11 +46,11 @@ Verification has two forms. Kuwaiti companies are checked once on registration, 
 | Document | A submitted, signed document with what was read from it; corrections make new versions | version chain; fingerprint |
 | Request | A link to a party for the items it owes on one file, e-mailed when it isn't on Sila | open, done; sent, opened |
 | Check | The result of one file check (§6.2), with the documents it read | pass, warn, fail, pending |
-| Declaration | The broker's declaration, prepared and approved in Sila, then filed in MicroClear from the sheet (ADR 0024) | not ready, draft, approved (declared; Sila's last step) |
+| Declaration | The broker's declaration, prepared and approved in Sila, then filed in the customs system from the sheet (ADR 0024) | not ready, draft, approved (declared; Sila's last step) |
 | Duty estimate | Worked out by Sila from the tariff and the CIF value in the checked documents | amount |
 | Originals | Where the paper bills of lading are | courier, bank, telex; received |
 | Bank case | A letter of credit or documentary collection at the importer's bank | waiting, examining, discrepant, payable, released; waiver |
-| Document set for a bank | The documents picked for a bank, each at its version then, with Sila's pre-check against the terms (16 §5.1) | reference; documents; pre-check; maker; a bank outside the case and its reference |
+| Document set for a bank | The documents picked for a bank, each at its version then, with Sila's pre-check against the terms | reference; documents; pre-check; maker; a bank outside the case and its reference |
 | Bill of lading | Prepared, checked by the shipper and issued in Sila | draft, checking, changes, approved, issued; amendment |
 | eBL | Title record of an electronic bill of lading | active, surrendered, paper; holder; endorsement chain |
 | Customs side | The importer's consent, when the file reached the post and each agency, review before arrival, questions, views | consented; reached; reviewed |
@@ -97,7 +97,7 @@ Every action below checks its rule before it changes anything (`policy.ts` and t
 | Name its forwarder | The supplier, under C and D terms (it books the transport) | No forwarder yet; transport document still to send | The forwarder gets its own link and owes the transport document; the importer is told. Under E and F terms the importer names its forwarder when opening the file |
 | Remind a party | Importer's side | Items open | One open request per party, added to; e-mail or notice |
 | Pass on what customs or an agency asked for | Importer's side | A request still with it, naming who issues the document | The issuer owes it (its open request added to); one e-mail with what was asked, by whom in full, and why; the history says who asked whom |
-| Answer a request without the document | Importer's side | Request open | Answered with its words (an inspection in Kuwait instead); the item leaves the checklist; the asker told, and decides in its own system |
+| Answer a request without the document | Importer's side | Request open | Answered with its words (an inspection in Russia instead); the item leaves the checklist; the asker told, and decides in its own system |
 | Ask for a document good to add | Importer's side | It applies to the goods; not asked yet | On the checklist and the issuer's request, with what it is for |
 | Send back a document | The importer, or the broker once it is released to it | Document submitted | Needs correction with the reason; owner told |
 | Move dates | Anyone on the file | Until released | Due dates move; everyone told |
@@ -126,7 +126,7 @@ Every action below checks its rule before it changes anything (`policy.ts` and t
 | Action | Who | When | What it changes |
 |---|---|---|---|
 | Prepare the declaration sheet | The file's broker | Every item checked | Draft |
-| Approve and sign | A licensed broker at the file's brokerage | Draft | Approved: the file is declared and archived; the broker files it in MicroClear from the sheet (ADR 0024) |
+| Approve and sign | A licensed broker at the file's brokerage | Draft | Approved: the file is declared and archived; the broker files it in the customs system from the sheet (ADR 0024) |
 | Download the declaration data (WCO) | The broker; customs | | Nothing: a file to take into a customs system |
 
 ### Bank
@@ -162,7 +162,7 @@ Every action below checks its rule before it changes anything (`policy.ts` and t
 | Ask the warehouse release (importer) | The importer | Agency plans samples | Request to the agency |
 | Record the warehouse decision | The agency | Request open | Agreed or declined, with the agency's reference |
 | Record the outcome | The agency | Goods arrived; once | Released, re-test, re-export or destruction, with reference; a refusal goes on the supplier's record |
-| Add or lift a precautionary measure | The agency (PAFN) | Reference given | Files it covers show it; a suspension raises a customs signal |
+| Add or lift a precautionary measure | The agency (Rosselkhoznadzor) | Reference given | Files it covers show it; a suspension raises a customs signal |
 
 ### Sila
 
@@ -189,47 +189,47 @@ Every action below checks its rule before it changes anything (`policy.ts` and t
 
 ### 6.1 Checklist (27 rules)
 
-Built per file from the post's approved rules, in layers: baseline (invoice, packing list, broker appointment; the importer's papers are its account's), transport (bill of lading, air waybill, road note, land pre-clearance, arrival notice, delivery order), origin (general, GCC or Arab certificate of origin), terms (insurance), and goods. Goods rules read Kuwait's 12-digit tariff once every line is a tariff line: the agencies whose release each line needs, prohibitions, PAI's conformity list; until then the type of goods the importer chose stands in (15).
+Built per file from the post's approved rules, in layers: baseline (invoice, packing list, broker appointment; the importer's papers are its account's), transport (bill of lading, air waybill, road or rail waybill, arrival notice, delivery order), origin (the certificate of origin for a tariff preference), terms (insurance), and goods. Goods rules read the 10-digit ТН ВЭД ЕАЭС tariff once every line is a tariff line: the controlling bodies each line names, bans and restrictions, the technical regulations' conformity lists; until then the type of goods the importer chose stands in.
 
 ### 6.2 File checks (each party sees those on the documents released to it; the importer sees all)
 
 | Check | Compares | A failure goes back to |
 |---|---|---|
 | Weights and packages agree | Invoice, packing list, transport document | The document that disagrees |
-| HS codes are in Kuwait's tariff | Each invoice line: 12 digits, a tariff line, not prohibited | Invoice |
+| Codes are in the ТН ВЭД ЕАЭС tariff | Each invoice line: 10 digits, a tariff line, not banned | Invoice |
 | Invoice adds up | Lines and total | Invoice |
 | Licence holder is the consignee | Transport document, the importer's import licence (from its account) and its validity | Transport document |
 | Invoice not used on another file | Invoice number across files | Invoice |
 | Documents match what the file declares | Each line's code and quantity on invoice, packing list, certificate | The documents that differ |
-| Origin agrees and is certified | Country on file, invoice, certificate; a duty-free GCC or Arab origin backed (form, issuing country, producer registered to make goods, chamber confirmed, not out of a free zone); boycott | The documents that differ, or the certificate |
+| Origin agrees and is certified | Country on file, invoice, certificate; a tariff preference backed (its certificate's form and issuing country, the goods and the country on the Commission's lists) | The documents that differ, or the certificate |
 | Invoice matches the export declaration | Quantity and value per product, when there is one | Invoice |
 | Senders verified, documents signed | Each document's sender | Warning only |
 
 ### 6.3 Customs signals (customs only, advisory)
 
-Failed checks; the supplier's verification (suspended, on hold, pending); value under Kuwait's imports of the same product from the same country (UN Comtrade benchmark, CIF; the line counts at its share of the file's CIF value, so an FOB or EXW price is compared once its freight invoice is in); value per kilo far under other files at the same post; the invoice under the export declaration; a duty-free origin not backed; an approval missing near arrival; notice shorter than the post asks; an agency's suspension. Each carries the duty at stake where there is one (18 §7–9).
+Failed checks; the supplier's verification (suspended, on hold, pending); value under the exporters' declared exports of the same product to Russia (UN Comtrade benchmark; the line counts at its share of the file's CIF value, so an FOB or EXW price is compared once its freight invoice is in); value per kilo far under other files at the same post; the invoice under the export declaration; a duty-free origin not backed; an approval missing near arrival; notice shorter than the post asks; an agency's suspension. Each carries the duty at stake where there is one.
 
 ### 6.4 Agency rules
 
-PAFN (Resolution 6/2023): batches and expiry on the packing list, the health certificate covering them and verifiable, issued after production and before shipping, halal where needed, shelf life on arrival, precautionary measures; the risk by type, first import and the supplier's record. PAI (KUCAS): inspection report from an approved body, covering this consignment, technical evaluation valid, inspected before shipping; the product class (20).
+Veterinary control (Decision 317): the exporting country's veterinary certificate on the agreed form, the import permit where the goods need one, the establishment admitted to the EAEU. Plant quarantine (Decision 318): the exporting country's phytosanitary certificate. Conformity (Decision 130/2021): the certificate or declaration in the unified register, in force on the day the declaration is registered.
 
-No warnings in advance. What the law requires a document to state is a required field on its form, starred, and red with the reason and the article while it is empty; the form doesn't sign without it (food on the file: each food line's batch and expiry on the packing list, Art. 15; the health certificate's reference to verify it, Art. 19). What helps without being required is marked "good to add" with what it is for (the batches a health certificate covers). A document no rule requires is never on the checklist unless the importer asks for it: KUCAS takes regulated goods either on an approved inspection report or through PAI's own inspection at the port, so the inspection report shows as good to add (at opening, and on the Documents tab) with what it gets the importer, and without it PAI's plan is the local route.
+No warnings in advance. What the law requires a document to state is a required field on its form, starred, and red with the reason and the article while it is empty; the form doesn't sign without it (goods under veterinary control: the veterinary certificate's number and date, Decision 317). What helps without being required is marked "good to add" with what it is for (the batches a certificate covers). A document no rule requires is never on the checklist unless the importer asks for it.
 
 ## 7. What the prototype simulates
 
 | In the prototype | In the back end |
 |---|---|
 | All data in one browser (`localStorage`), one shared state for every workspace | A database; each workspace reads only what its organisation may see |
-| Sign-in by choosing a workspace and person | Accounts with real sign-in (decision: national ID for Kuwaiti users, §9.4) |
+| Sign-in by choosing a workspace and person | Accounts with real sign-in (decision: Gosuslugi (ESIA) for people in Russia, §9.4) |
 | Documents generated from the file's goods lines, carrying demo flaws until corrected | Uploads stored in object storage; AI reads them into fields (21); the sender confirms low-confidence fields |
 | A shipment's goods lines double as the source for generated documents | Goods lines are what the importer declares, or what the invoice says |
-| Fingerprints and the file history's hash chain from a short non-cryptographic hash | SHA-256 of each file's bytes; SHA-256 chain on the server; optional anchoring (03 §2) |
+| Fingerprints and the file history's hash chain from a short non-cryptographic hash | SHA-256 of each file's bytes; SHA-256 chain on the server; optional anchoring |
 | Ids from time and random digits | Server-issued ids |
 | E-mails listed on the file, never sent | Sent, with signed, expiring request links |
 | Events, notices and audit stored as finished English and Arabic sentences | An event type with its values, rendered in the reader's language |
 | Text typed by a user stored twice (as English and Arabic) | The text and its language |
 | The tariff downloaded by each browser | Loaded on the server, versioned, with its source date |
-| The browser's clock | The server's clock, Kuwait time |
+| The browser's clock | The server's clock, Moscow time |
 | "Start over" and restoring one file | Not in production |
 | Customs as one organisation (`kgac`) named in code | Customs posts and the pre-arrival desk as configured units |
 
@@ -246,7 +246,7 @@ No warnings in advance. What the law requires a document to state is a required 
 - Consent and delivery are two things: the importer's consent at opening tells nobody; the file reaches the post and each agency with the first documents sent to it, from the supplier's invoice on, with one notice (FIXES #4).
 - The audit log now records the audit result and the release.
 - A missing file makes an action do nothing instead of failing.
-- The GCC and Arab certificates of origin are forms of the certificate of origin, not separate documents in the library (they could be added but nothing read them).
+- The preference certificates (form A, СТ-1) are forms of the certificate of origin, not separate documents in the library (they could be added but nothing read them).
 - Unused code removed.
 
 **Open, for the back end or a decision:**
@@ -286,8 +286,8 @@ The seed data in `seed.ts` doubles as the first fixtures and the test suite's sc
 | Decision | Options |
 |---|---|
 | Server language | TypeScript on Node (recommended, §9.2) or Python |
-| Sign-in | National ID (PACI Mobile ID) for people in Kuwait; e-mail and a second factor for suppliers abroad |
-| Hosting | In Kuwait from day one (05) |
+| Sign-in | Gosuslugi (ESIA) for people in Russia; e-mail and a second factor for suppliers abroad |
+| Hosting | In Russia from day one (152-ФЗ) |
 | E-mail | A sender that can show Sila's domain and keep delivery records |
 | Sanctions and registry data | Which screening provider and which registries |
 | Ending an appointment | Leave files with the broker, or move undeclared files back to the importer (§8) |

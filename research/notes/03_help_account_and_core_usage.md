@@ -2,7 +2,7 @@
 
 Research date: 2026-09-30. Scope: I read all 90 help-centre articles in `groups/help_1_start_profile.txt` (45) and `groups/help_2_using_ebl.txt` (45) in full. The assigned articles left gaps on delegations, statistics, key loss, verification failure, unit purchase, DPA and merge rejection. For those I also read 29 help articles from other groups in full; they are tagged `[h+:…]`. The public help centre does not describe how eBLs work in detail (endorsement, switch to paper, telex, DCSA). For that I pulled enums and UI strings from the public client bundle of the main app. Everything taken from the bundle is marked **(bundle-derived)**. Everything I concluded rather than read is marked **(inferred)**.
 
-The goal is a user-level functional specification of the CargoX Platform (https://cargox.digital) complete enough to design a Kuwaiti equivalent from.
+The goal is a user-level functional specification of the CargoX Platform (https://cargox.digital) complete enough to design an equivalent from.
 
 ---
 
@@ -1193,28 +1193,13 @@ The public help does not document any of this; the relevant articles are gated. 
 
 ---
 
-## 11. Takeaways for the Kuwait platform design (inferred)
-
-- CargoX's trust model rests on **three independent gates**:
-  1. a **private, invite-only contact graph** (no directory);
-  2. **company KYB**: a bank-payment match plus a D&B registry match, with a manual-document fallback;
-  3. **per-user blockchain keys that admins approve**.
-
-  A Kuwait build would substitute a MOCI/PACI or Kuwait-registry check for D&B (**inferred**).
-- **Monetisation** stacks three models: prepaid units per document with a single charge in the document's life, per-envelope government-filing fees, and per-user SaaS subscriptions that gate security and admin features.
-- **Separation of duties** is built into permissions: *create/seal* is separate from *transfer*, and key approval is separate from administration.
-- The **carrier-eBL model** works as an integration. The carrier portal issues into CargoX, holders act in CargoX, and some actions (HMM amendment, switch to paper) hand back to the carrier website.
-- Interoperability (DCSA PINT, TradeTrust) appears to have shipped in code before the help documents it.
-
----
-
 ## Open questions / gaps
 
 1. **Gated eBL articles** (398363 transfer possession, 398365 surrender for delivery, 398366 surrender for amendment, 398367 switch to paper, 398368, 398369 eBL bulk actions) returned 401. The exact screens, who signs each step, what the counterparty sees, and the fee point of each eBL action are only partly reconstructable from bundle strings.
 2. **Endorsement flows** (to order, blank, named; `ENDORSE`, `SIGN_ENDORSEMENT`, `TRANSFER_TITLE`) are undocumented in public help. It is unclear which carriers issue negotiable (to-order) eBLs on CargoX today, since the public diagram is "non-negotiable".
 3. **Prices:** per-document-type fees, eBL volume tiers, the switch-to-paper ("environmental") fee, ACI envelope fee and Standard subscription price per user are not in these articles. They are in the price-list PDF or in-app pages (see note 01).
 4. **Which permission** starts company verification and VAT verification. Whether an **eBL-specific permission** exists ("Issue eBL" appears only as a dropdown action in the bundle).
-5. **KYB for non-EU and non-Egypt-export countries** (for example GCC, Kuwait): what D&B does where registry data is thin; whether any country needs documents upfront; how UAE CRN / Abu Dhabi Customs connection relates to verification.
+5. **KYB for non-EU and non-Egypt-export countries** (for example Russia): what D&B does where registry data is thin; whether any country needs documents upfront; how UAE CRN / Abu Dhabi Customs connection relates to verification.
 6. Whether **accepting a pay-to-collect envelope** requires the recipient's blockchain signature, and whether a **plain receive** needs any key.
 7. The **full list of rule triggers and actions** in Rules & filters, and the webhook payload format and security (signing, retries).
 8. **Blockchain network in use today:** "Ethereum network or subnetworks". Which chain or L2, the gas model, and whether the company ETH address is a smart-contract identity.

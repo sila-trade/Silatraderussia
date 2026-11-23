@@ -36,7 +36,7 @@ the controls in place; reassessed yearly and on any significant change.
 | R8 | A chain key misused (relayer, company or person keys) | 2 | 4 | 8 | Reduce: keys derived from a seed held only in the provider environment, HSM in production; per-person keys disabled on leaving; contract roles split, admin by multisig before mainnet; contracts audited (8.24) | ISO |
 | R9 | Database lost or corrupted | 2 | 5 | 10 | Reduce: provider's point-in-time restore, daily export kept apart, restore drill (8.13, continuity.md) | ISO |
 | R10 | Provider outage (Render, Neon, Keycloak host) | 3 | 3 | 9 | Accept for the sandbox; for production, a paid plan with redundancy and a documented failover (8.14, 5.30) | Owner |
-| R11 | Personal data breach not reported in time | 2 | 4 | 8 | Reduce: incident procedure with CITRA's 24-hour and the GDPR's 72-hour clocks (5.24 to 5.26) | DPC |
+| R11 | Personal data breach not reported in time | 2 | 4 | 8 | Reduce: incident procedure with Roskomnadzor's 24-hour and the GDPR's 72-hour clocks (5.24 to 5.26) | DPC |
 | R12 | Supplier mishandles data | 2 | 4 | 8 | Transfer and reduce: certified suppliers, data processing terms, yearly review (5.19 to 5.23) | ISO |
 | R13 | The reader (AI) sends documents abroad or invents fields | 2 | 4 | 8 | Reduce: AI only reads uploads into fields the sender confirms (research/21); in production only through an in-country gateway (`config.ts` refuses otherwise) | Owner |
 | R14 | Denial of service exhausts the free plan | 3 | 3 | 9 | Reduce: rate limits per address and user, body limits; provider edge protection (8.6) | Engineering |

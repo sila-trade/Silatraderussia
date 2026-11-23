@@ -8,7 +8,7 @@ Sila screened every company against the UN, EU and US Treasury (SDN) lists each 
 records at the Global LEI register, and had Sila's reviewer check a foreign supplier's registry, signatory, bank account
 and chamber of commerce from its papers. The owner asked for automatic AML/KYC checks on every supplier, as one method
 for every party that comes into play. What was missing against a standard customer due diligence method (FATF
-Recommendations 10, 12 and 22; Kuwait's Law 106 of 2013 and its executive regulations, which follow them):
+Recommendations 10, 12 and 22; Federal Law 115-ФЗ and its regulations, which follow them):
 
 - lists beyond the three: the UK's, and the US export-control and restricted-party lists;
 - politically exposed persons among the people who act for a company;
@@ -19,9 +19,8 @@ Recommendations 10, 12 and 22; Kuwait's Law 106 of 2013 and its executive regula
   another country);
 - one risk rating and diligence level per party, from fixed rules.
 
-The screens also said companies were screened against "UN, Kuwait, US and EU lists". Kuwait's national list is
-announced by the committee implementing the Security Council's resolutions; it isn't published in a form a system can
-read, so Sila doesn't screen against it. The line now names the lists Sila actually reads.
+The screens also said companies were screened against lists Sila doesn't read. Russia's national list
+(Rosfinmonitoring's) isn't among those Sila reads yet. The line now names the lists Sila actually reads.
 
 ## Decision
 
@@ -46,7 +45,7 @@ and Sila itself are not checked. Everything below uses free, public sources; not
 - **High**: an open or confirmed sanctions alert; a country under an FATF call for action or a comprehensive embargo
   (the company's, its bank account's or a parent's); a possible PEP not yet reviewed, or one the reviewer confirmed;
   adverse media the reviewer found relevant.
-- **Medium**: a country under FATF increased monitoring (other than Kuwait, Sila's home jurisdiction, which Sila's own
+- **Medium**: a country under FATF increased monitoring (other than Russia, Sila's home jurisdiction, which Sila's own
   risk assessment covers); adverse media not yet reviewed; a registry record that is lapsed or inactive; a free mail
   service or a new domain; an invalid IBAN or one in another country.
 - **Low**: none of these.
@@ -59,7 +58,7 @@ risk factor.
 not, relevant or not, and signs it; the risk follows from what is left. Counterparties see the party's verification
 status (verified, on hold, not verified), never its risk rating or findings.
 
-**Applications.** A party's application reaches Sila's reviewer once it is complete (a Kuwaiti company's papers all
+**Applications.** A party's application reaches Sila's reviewer once it is complete (a Russian company's papers all
 given, a foreign supplier's checklist), and the checks run on it then: the reviewers hear it is ready once the results
 are in. Each finding is weighed high (it can't be right as given: another company's file, a number other than the one
 registered, an account failing its own digits, a possible sanctions match) or medium (it needs a look: a scan Sila
@@ -74,5 +73,3 @@ a high finding takes the reviewer's reason, on the record.
   checks of the papers stay.
 - FATF's lists change three times a year and FATF's site blocks automated reads, so they are reference data with a
   date, updated after each plenary (the regulation watcher lists the page).
-- Kuwait is under FATF increased monitoring since February 2026. Sila's records (verified parties, signed documents,
-  a record no one can rewrite) are part of what a jurisdiction leaving that list has to show.

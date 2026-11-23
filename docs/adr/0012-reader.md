@@ -1,7 +1,7 @@
 # 0012 · The reader is measured on every document before it fills a form, and the sender confirms every field
 
 **Context.** Typing a document's fields is the slowest part of sending it. AI can read an upload into those fields
-(research/21), but a reader that is wrong in a way nobody notices is worse than typing, documents must stay in Kuwait in
+(research/21), but a reader that is wrong in a way nobody notices is worse than typing, documents must stay in Russia in
 production, and what a document says is for its sender to state.
 
 **Decision.**

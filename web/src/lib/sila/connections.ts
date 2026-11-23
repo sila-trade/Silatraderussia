@@ -5,7 +5,6 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 // The sources Sila should be fed by that it can't read yet, each with what it would give and what connecting it takes
 // (an agreement with the body that keeps it, or a subscription). What it already reads is on the server's status
 // (ops/status.ts); this is the list worked down to make Sila industrial.
-// The full list, with who to ask, cost and status: docs/build/DATA-NEEDS.md.
 
 export type Pending = { name: Bi; gives: Bi; needs: Bi };
 

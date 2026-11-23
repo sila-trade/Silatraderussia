@@ -11,7 +11,7 @@ The group pages were not enough on their own, so I also read:
 
 Every non-obvious claim carries a source tag. **(inferred)** marks my own inference.
 
-Why this file exists: we are building a comparable platform for Kuwait. It records how CargoX is set up as a company, how it argues that its eBLs are legally valid, and what its contracts, privacy and security set-up look like, so that we can copy, improve or avoid each part.
+Why this file exists: we are building a comparable platform. It records how CargoX is set up as a company, how it argues that its eBLs are legally valid, and what its contracts, privacy and security set-up look like, so that we can copy, improve or avoid each part.
 
 ---
 
@@ -994,24 +994,6 @@ Observations:
 20. **Subprocessor completeness:** the website trackers (GTM, Facebook, LinkedIn, Wistia, Algolia, DatoCMS, reCAPTCHA, Matomo, Sentry) and UAE NAIC are absent from the list.
 21. **Security policy page** is undated and unversioned. The GT&C are "4.0" but the footer says "© CargoX (May 2025)" with an effective date of 6 July 2025.
 22. **Egypt ACI prominence versus eBL marketing:** the site leads with eBL and trade finance, but the ARs show that revenue is overwhelmingly Egypt ACI customs filings, with about 81% of sales passed through as Egyptian commission and payment costs.
-
----
-
-## 14. Implications for a Kuwait platform (analyst notes; inferred)
-
-- **Revenue engine:** CargoX's economics come from a **government-mandated filing** (Egypt ACI), with a **per-filing fee shared with the Ministry of Finance**. In 2024 about €58M out of €72M sales was paid out as commission and payment costs; net profit was €1.9M in 2024 and €9.2M in 2025. A Kuwait B2G concession should model the revenue share, a collection model on prepaid units, FX exposure (USD units, EUR books), and foreign-exporter registration at scale (China, Türkiye, India).
-- **Legal pack to replicate:**
-  1. GT&C (platform, commercial);
-  2. a separate **eBL rulebook** (ST&C) under **English law** with attornment and novation by agency, a single-original rule, switch-to-paper, accomplishment, a pledgee carve-out, and a liability cap plus insurance;
-  3. SCCs/DPA;
-  4. a subprocessor list;
-  5. a bug bounty;
-  6. ISO 27001 plus a third-party pentest;
-  7. an **IG P&I approval** application (the 10 IG requirements);
-  8. the **DGC/ICC DSI MLETR self-assessment**;
-  9. adoption of the **DCSA Interoperability Standard Annex v2**.
-  - Kuwait-specific: decide the governing law for the rulebook (English law for marketability versus Kuwaiti law), confirm whether Kuwait has MLETR-based legislation, and settle data-residency rules. CargoX's EU-hosting default would likely have to change.
-- **Improve on CargoX:** publish the Annexes and SCC module actually used; an SLA and uptime commitment; a positive bug-bounty scope including smart contracts; a precise key-recovery and governance model that matches the terms; a complete subprocessor list including trackers and government systems; and versioned, dated policies.
 
 ---
 

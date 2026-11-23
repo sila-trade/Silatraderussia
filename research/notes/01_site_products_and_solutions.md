@@ -2,7 +2,7 @@
 
 Research date: 2026-09-30. Scope: every product, solution and feature page on cargox.io (groups `site_1_products.txt` and `site_2_gov_filings.txt`, 22 pages, all read in full). I cross-checked them against the live pages' Nuxt/DatoCMS payloads (`https://cargox.io/<page>/_payload.json`), which exposed tab and accordion content that the markdown corpus had dropped. Where the site was silent or vague, I added targeted evidence from the public price-list PDF, the help centre, the OpenAPI spec, the developer docs and the platform JS bundle. Every item says where it came from.
 
-Why this exists: we are building a comparable platform for Kuwait. So this file records what exists and how CargoX presents it: roles, flows, fees, statuses, enums and numbers. It is not a marketing summary.
+Why this exists: we are building a comparable platform. So this file records what exists and how CargoX presents it: roles, flows, fees, statuses, enums and numbers. It is not a marketing summary.
 
 ---
 
@@ -44,33 +44,6 @@ Paths are relative to `/home/user/CargoX/research/corpus/`.
 | [bundle] | `bundles/documents-app/app.d1a54b45.js.pretty` (cargox.digital Vue app v1.288.0) |
 
 Encoding note: the corpus markdown renders CargoX's currency glyph "𝕌" (mathematical double-struck U) as mojibake "ð". Every "units (ð)" on [egypt] means **units (𝕌)**, and 1 𝕌 = 1 USD [h:398320][pricelist].
-
----
-
-## 1. Executive summary (for the Kuwait team)
-
-1. **One core engine, many front-ends.** Everything runs on one "CargoX Platform for Blockchain Document Transfer (BDT)" [home][api-page]. Users create or upload documents, put them in **envelopes**, **seal** them (sign with a per-user blockchain private key), and **transfer** them to a connected company. Transfers register on public Ethereum/Polygon. Title documents are tokenised as ERC-721 NFTs, and files are encrypted on IPFS [tech]. The eBL, filings, trade finance and government "products" are specialisations of this model: envelope types (`standard`, `acid`, `acid_number_request` [openapi]), per-document blockchain classes, and a UI or API.
-2. **Three document classes drive both product behaviour and pricing** [doctypes-blog][pricelist]:
-   - (a) *transfer of ownership on blockchain*: eBL, FIATA BL, waybills, bill of exchange, promissory note, warehouse receipt, guarantee of origin;
-   - (b) *record of authenticity only*: about 52 types such as invoice, CoO, LC and packing list;
-   - (c) *off-chain*: no blockchain record, free.
-3. **eBL lifecycle.** The UI and API show a full DCSA-style state machine: DRAFT, ISSUED, surrender for delivery/telex/amendment (requested or accepted), switch to paper, VOIDED. Endorsement types are TO, TO_ORDER and TO_BEARER, and possession and title are tracked separately [openapi][bundle][dev-ebl]. The marketing pages expose only a small part of this (issue, transfer, surrender, return, destroy, switch BL, amend).
-4. **Carrier programmes (HMM, Evergreen)** are the eBL growth channel:
-   - the carrier's own portal issues the eBL into CargoX;
-   - the shipper transfers it to the consignee;
-   - the consignee surrenders it for delivery.
-   Transfers are free until the end of 2026 [hmm][evergreen].
-5. **Government/customs offering is the strategic core.** Egypt's NAFEZA uses CargoX as the "blockchain document transfer gateway" for mandatory Advance Cargo Information (ACI): sea from 1 Oct 2021, air from 1 Jan 2026 [egypt][n:blockchain-blockbuster-egyptian-government-cargox]. The foreign exporter pays per filing: 160 𝕌 per ACID plus 3 𝕌 per document, capped at 15 𝕌 [egypt][h:398409]. In the UAE, CargoX is the first NAIC-certified MPCI filing provider (live 31 Jul 2025) [mpci][n:cargox-goes-live-with-uae-mpci-program]. A "digital trade corridor" MoU links Abu Dhabi Customs and Shanghai E&P (3 Dec 2025) [dtc]. Uganda (TradeXchange/NTFP-E) is at MoU stage [aci][n:uganda-ta-cargox].
-6. **Business model = pay-per-use prepaid "units" (1 𝕌 = $1).** Registration is free [h:398321]. Headline prices [pricelist]:
-   - eBL: 15 𝕌 first transfer, then free (temporarily free until end-2026);
-   - waybills: 3 𝕌;
-   - bill of exchange / guarantee of origin: 60 𝕌;
-   - authenticity-only documents: 3 𝕌;
-   - Egypt ACI envelope: 160 𝕌;
-   - company verification: 15 𝕌;
-   - UAE MPCI: about USD 2 per filing, or monthly bundles of $159.95–$199.95 [h:712853].
-   Free and Standard per-user subscription plans also exist [h:398321].
-7. **Headline claims** (site, Sep 2026): 180k+ companies, 230k+ users, 14M+ documents, 190+ countries, 26+ government entities, 30 air and sea ports [home][ebl][gov]. CargoX's own press releases give lower figures (160k and 12M in June 2026), so treat the site numbers as rounded up (§3).
 
 ---
 
@@ -360,7 +333,7 @@ Both pages share one template: hero → free-until-2026 promo → 5-step flow �
   1. **Custom HBL templates** (brand and regulatory requirements).
   2. **Workflow automation** (data input, transfer of ownership, tracking).
   3. **Seamless API integration**.
-- **"Three regimes" legal model** (useful for Kuwait legal design):
+- **"Three regimes" legal model** (useful for Sila's legal design):
   1. General terms of carriage, "governed by law specified in BL's governing law clause".
   2. "Electronic features of the BL with the CargoX Platform being subject to **English law and the Electronic Trade Documents Act (ETDA 2023)**".
   3. Customs clearance, "governed by local regulations, which typically use copies of the BL".
@@ -1096,22 +1069,6 @@ Related posts likely in other categories: "See how CargoX writes history…" (sm
 
 ---
 
-## 19. Implications for the Kuwait build (inference, not source claims)
-
-- **Replicate the envelope/document/seal/transfer core first.** Every product (eBL, ACI filing, MPCI-style pre-loading manifest, corridor) is a configuration of it. The key configuration axes are: document classes (title-transfer / authenticity / off-chain), envelope specialisations (standard / customs filing / filing-number request), a predefined government recipient, and payer rules.
-- **A Kuwait customs ACI product** can copy the Egypt flow:
-  - the importer obtains a filing number from Kuwait's single window/customs;
-  - the verified foreign exporter files a document set (BL/AWB copy, invoice PDF plus structured invoice, packing list, CoO) against that number;
-  - the fee is paid by the exporter;
-  - "green line" clearance is the incentive.
-  Both of CargoX's "typical implementations" (exporter-sourced vs importer-sourced) and the fee-payer choice are configurable options to offer the regulator.
-- **Trust layer.** CargoX's moat is a **global verified-company registry** (bank micro-payment plus D&B, 15 𝕌) and a per-user signing key. A Kuwait platform needs an equivalent KYB, possibly tied to Kuwait MOCI commercial registration for domestic parties and a D&B-like check for foreign ones.
-- **Commercial template.** Prepaid units (1 unit = 1 USD/KWD), per-document pricing by class, per-filing government fees, per-user subscriptions, and professional-service fees.
-- **Legal template.** Use CargoX's "three regimes" framing. The relevant laws are MLETR-based law where available, plus a rulebook or terms of use for freedom-of-contract validity. Whether Kuwait's e-transactions law recognises transferable records is an open question.
-- **Corridor play.** CargoX already works with Abu Dhabi Customs and the UAE NAIC in the GCC. A Kuwait platform could position as an interoperable corridor peer (DCSA interop standard, C2C data exchange) rather than a competitor.
-
----
-
 ## Open questions / gaps
 
 1. **Exact video list** on `/videos`. It is client-side rendered from DatoCMS/Algolia; my list in §16 is reconstructed from the corpus. The exact list would need a CMS/Algolia query or a headless browser (the direct query was blocked in this session).
@@ -1134,4 +1091,4 @@ Related posts likely in other categories: "See how CargoX writes history…" (sm
 18. **Statistics methodology:** what counts as a "company" (registered vs verified) and a "document"; the breakdown of the 14M between Egypt ACI and eBL.
 19. **CWR logo** in the footer "Observer at" block: which organisation this is.
 20. **Legal jurisdiction per product:** English law/ETDA for platform features [hbl]; whether that applies to government filings, and how CargoX handles countries without MLETR (relevant for Kuwait).
-21. **Data residency:** where off-chain data and IPFS nodes are hosted. There is no statement on the pages (important for Kuwait/GCC data-localisation rules).
+21. **Data residency:** where off-chain data and IPFS nodes are hosted. There is no statement on the pages (important for data-localisation rules such as Russia's).

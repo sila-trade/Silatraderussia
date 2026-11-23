@@ -57,7 +57,7 @@ Base adds a small fee for the data it posts to Ethereum, a fraction of a tenth o
 |---|---|---|---|
 | Design partners (500 files) | 12,500 | $21 | $13 |
 | Early adoption (5,000 files) | 125,000 | $210 | $130 |
-| Kuwait's brokered imports, all of them (490,000 files, research/09) | 12.25m | $20,600 | $12,700 |
+| A country's brokered imports, all of them (490,000 files) | 12.25m | $20,600 | $12,700 |
 | CargoX's volume (83,000 documents a week) | 4.3m | $7,200 | $4,500 |
 
 What makes the difference with CargoX is the CXO reward, not the chain: the same work at gas only costs about 1/350 of
@@ -70,7 +70,7 @@ what CargoX pays.
    retired Mumbai in 2024).
 2. **Sponsored gas on Base.** Coinbase's developer platform pays gas for transactions sent through its paymaster: $600
    of credits on sign-up, and up to $15,000 more on application. At $0.001 a delivery that is 600,000 deliveries (about
-   24,000 files), and up to 15 million (a year of Kuwait's whole volume). It sponsors ERC-4337 user operations, so the
+   24,000 files), and up to 15 million (a year of such a country's whole volume). It sponsors ERC-4337 user operations, so the
    relayer becomes a smart account sending through Coinbase's bundler: a change in how the worker sends, not in the
    contracts (the smart account takes the relayer and registrar roles).
 3. **Not a way:** a private chain of Sila's own. It costs nothing in gas, but nobody outside Sila can check it, which

@@ -1,4 +1,4 @@
-// Goods of no commercial value (docs/build/WORKFLOW-GAPS.md §5.2, row 16), from an empty database: LED panel samples
+// Goods of no commercial value, from an empty database: LED panel samples
 // flown from China, CIP, sent free of charge. No deal comes first and nothing is paid: the supplier's link asks at once
 // for its proforma invoice stating their value for customs, with its packing list; the broker's sheet says nothing is
 // paid, and estimates the duty on that value. BASE=http://localhost:8080 node tests/e2e-live/samples.cjs

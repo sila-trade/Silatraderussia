@@ -968,15 +968,15 @@ describe("a document's fields and goods, read where they are printed", () => {
 
   it("a box headed \"Buyer / consignee\": two labels joined, the buyer's name under them", async () => {
     const bytes = await pdf([
-      { x: 48, y: 50, s: "Horizon Gulf General Trading L.L.C.", size: 14 },
+      { x: 48, y: 50, s: "Emirates Hardware Trading L.L.C.", size: 14 },
       ...row(100, [[48, "Invoice no."], [250, "Date"]]),
-      ...row(114, [[48, "HGT-INV-26-1101"], [250, "2026-09-17"]]),
+      ...row(114, [[48, "EHT-INV-26-1101"], [250, "2026-09-17"]]),
       ...row(140, [[48, "Seller / exporter"], [250, "Buyer / consignee"]]),
-      ...row(154, [[48, "Horizon Gulf General Trading L.L.C."], [250, "Nour Trading Co"]]),
+      ...row(154, [[48, "Emirates Hardware Trading L.L.C."], [250, "Gorizont Trade LLC"]]),
       ...row(166, [[48, "Dubai, United Arab Emirates"], [250, "Moscow, Russia"]]),
     ]);
     const { reading: r } = await readWithRules("INV", bytes);
-    expect(r.buyerName?.value).toBe("Nour Trading Co");
+    expect(r.buyerName?.value).toBe("Gorizont Trade LLC");
   });
 
   it("a buyer's name the box broke over two lines: its legal form joined, any other short line left for the sender to confirm", async () => {
@@ -994,14 +994,14 @@ describe("a document's fields and goods, read where they are printed", () => {
     // the run's invoice: "Khimki Test Imports" over "p102923"; Sila can't tell, so the sender checks it
     expect(await read("p102923")).toMatchObject({ value: "Khimki General Trading", confidence: 0.6 });
     // an address under the name is no part of it
-    expect((await read("Block 4, Street 12"))?.confidence).toBeGreaterThan(0.6);
+    expect((await read("ul. Tverskaya, 12"))?.confidence).toBeGreaterThan(0.6);
   });
 
   it("an invoice's number beside its title with its date after it, and the unit its quantity's heading names", async () => {
     const bytes = await pdf([
       ...row(50, [[40, "COMMERCIAL INVOICE"], [400, "No. NTS-INV-2026-0001 · 22 Oct 2026"]], 12),
       ...row(90, [[45, "SELLER / EXPORTER"], [303, "BUYER / CONSIGNEE"]]),
-      ...row(103, [[45, "Nour Test Supplier LLC"], [303, "Nour Trading Co"]]),
+      ...row(103, [[45, "Foshan Test Supplier Co., Ltd."], [303, "Gorizont Trade LLC"]]),
       ...row(160, [[46, "#"], [64, "Description of goods"], [307, "HS code"], [359, "Qty (pcs)"], [411, "Unit price (USD)"], [498, "Amount (USD)"]]),
       ...row(180, [[46, "1"], [64, "Aluminium extruded profiles, hollow, alloyed"], [306, "7604.21"], [371, "1,200"], [448, "18.50"], [511, "22,200.00"]]),
       ...row(200, [[64, "Total"], [371, "1,200"], [511, "22,200.00"]]),
@@ -1013,13 +1013,13 @@ describe("a document's fields and goods, read where they are printed", () => {
 
   it("a certificate of origin in numbered boxes: its goods, their origin, and the chamber and date of its certification box", async () => {
     const bytes = await pdf([
-      ...row(50, [[40, "CERTIFICATE OF ORIGIN"], [295, "No. GAFTA-LB-2026-0001 · Greater Arab Free Trade Area"]], 12),
+      ...row(50, [[40, "CERTIFICATE OF ORIGIN"], [295, "No. BCCIAML-2026-0001 · Ordinary Certificate of Origin"]], 12),
       ...row(100, [[45, "1. EXPORTER"], [303, "2. CONSIGNEE"]]),
-      ...row(113, [[45, "Nour test supplier"], [303, "Nour Trading Co"]]),
+      ...row(113, [[45, "Cedar Test Supplier SAL"], [303, "Gorizont Trade LLC"]]),
       ...row(180, [[45, "5. COUNTRY OF ORIGIN"], [303, "6. COUNTRY OF DESTINATION"]]),
-      ...row(193, [[45, "Lebanon"], [303, "State of Russia"]]),
+      ...row(193, [[45, "Lebanon"], [303, "Russian Federation"]]),
       ...row(240, [[46, "7. Marks"], [116, "8. Packages and description"], [261, "9. HS code"], [320, "10. Origin criterion"], [420, "11. Gross weight"]]),
-      ...row(260, [[46, "NTC / SVO"], [116, "40 cartons: Hat-forms, hat bodies"], [261, "6501.00"], [320, "Wholly produced"], [440, "380 kg"]]),
+      ...row(260, [[46, "GTL / SVO"], [116, "40 cartons: Hat-forms, hat bodies"], [261, "6501.00"], [320, "Wholly produced"], [440, "380 kg"]]),
       ...row(270, [[46, "C/No. 1-40"], [116, "and hoods of felt, 2,000 pcs"]]),
       ...row(295, [[116, "Total: 40 cartons, 2,000 pieces"], [440, "380 kg"]]),
       ...row(330, [[45, "13. DECLARATION BY THE EXPORTER"], [303, "14. CERTIFICATION"]]),
@@ -1029,7 +1029,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(394, [[45, "Zouk Mosbeh, 25 Oct 2026"], [303, "Beirut, Lebanon, 26 Oct 2026"]]),
     ]);
     const { reading: r } = await readWithRules("COO", bytes);
-    expect(r.number?.value).toBe("GAFTA-LB-2026-0001");
+    expect(r.number?.value).toBe("BCCIAML-2026-0001");
     expect(r.issuingBody?.value).toBe("Beirut Chamber of Commerce");
     expect(r.date?.value).toBe("2026-10-26");
     expect(r.lines).toHaveLength(1);

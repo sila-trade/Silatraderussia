@@ -10,7 +10,7 @@ edited away.
 | [0003](0003-commands-through-the-core.md) | Every change is a command run through the shared actions on a loaded slice | Accepted |
 | [0004](0004-in-app-accounts.md) | Accounts, sessions and MFA in the app server (not Keycloak) | Replaced by 0015 |
 | [0005](0005-same-origin-app-server.md) | One app server serves the API and the live web build from one origin | Accepted |
-| [0006](0006-neon-for-staging.md) | Neon for development and staging; real data only in Kuwait | Accepted |
+| [0006](0006-neon-for-staging.md) | Neon for development and staging; real data only in Russia | Accepted |
 | [0007](0007-uploads-and-structured-entry.md) | Uploads hashed on the server; fields by structured entry until a reader clears the bar | Accepted |
 | [0008](0008-repository-layout.md) | `web/` and `server/` as separate npm packages; the core stays in `web/src/lib/sila` behind an import boundary | Accepted |
 | [0009](0009-evidence-ledger-and-anchoring.md) | An evidence ledger in PostgreSQL, batched into Merkle trees, with only roots anchored on a public chain | Accepted; per-document tokens superseded by 0022 |
@@ -32,5 +32,5 @@ edited away.
 | [0025](0025-regulatory-corpus.md) | Sila holds the law it applies, article by article, and every rule cites the articles it rests on | Accepted |
 | [0026](0026-ebl-parties.md) | Every party to an eBL is a verified company with a role in law, and title moves only along the path the bill and the payment set | Accepted |
 | [0027](0027-api-keys.md) | A person's own systems use Sila through API keys that act as that person in one seat, and never sign | Accepted |
-| [0028](0028-optional-records-after-filing.md) | After the filing, customs or the broker may record the examination and the release as MicroClear shows them, by choice; the decision stays customs' | Accepted |
+| [0028](0028-optional-records-after-filing.md) | After the filing, customs or the broker may record the examination and the release as the customs system shows them, by choice; the decision stays customs' | Accepted |
 | [0029](0029-rules-from-law-every-post.md) | The document rules are the law's, written and checked by Sila, the same at every post; a post sets only its own way of working (its notice) | Accepted |

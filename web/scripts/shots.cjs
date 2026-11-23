@@ -1,6 +1,6 @@
 // Screenshots of the static export for design review, on a laptop and a phone.
 // Usage (after `npx next build`): NODE_PATH=$(npm root -g) node scripts/shots.cjs <outdir> <ws>:<route> [<ws>:<route> …]
-//   ws = trade | broker | customs | admin | none, optionally ws@org/person (e.g. trade@ningbo/p-chen, customs@kgac/p-fahad)
+//   ws = trade | broker | customs | admin | none, optionally ws@org/person (e.g. trade@ningbo/p-chen, customs@fts/p-petrov)
 //   optional env: LANG=ar (Arabic, right-to-left), SIZES=desk,phone, RESET=1 (fresh demo data)
 // Serves ./out on a local port, so no dev server is needed.
 const http = require("http");
@@ -36,7 +36,7 @@ function serve() {
   const VIEW = { desk: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
   for (const t of targets) {
     const [who, route] = t.includes(":") ? t.split(/:(.*)/s) : ["none", t];
-    const DEF = { trade: ["gulf", "p-fatima"], broker: ["mirqab", "p-khalid"], customs: ["kgac", "p-noura"], admin: ["sila", "p-mariam"] };
+    const DEF = { trade: ["gorizont", "p-sokolova"], broker: ["tpartner", "p-orlov"], customs: ["fts", "p-ivanova"], admin: ["sila", "p-grigorieva"] };
     const [ws, rest] = who.split("@");
     const [org, person] = rest ? rest.split("/") : DEF[ws] || [];
     for (const size of sizes) {

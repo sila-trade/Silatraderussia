@@ -1,4 +1,4 @@
-// Two transport documents beyond the liner bill and the road consignment note (docs/build/WORKFLOW-GAPS.md §5.2, rows 13
+// Two transport documents beyond the liner bill and the road consignment note (rows 13
 // and 14), from an empty database: rice from India in bulk on a chartered vessel, under a charter party bill of lading
 // (UCP 600 Art. 22) with the seller's weight certificate in place of a packing list; and LED panels from China by sea to
 // Dammam and on by truck to Pogranichny, under one multimodal bill of lading from origin (UCP 600 Art. 19).

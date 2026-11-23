@@ -6,27 +6,6 @@ Conventions: **(verified on-chain)** = I queried the chain myself (Polygon/Ether
 
 ---
 
-## 0. Executive summary (what matters for a Kuwait build)
-
-1. **CargoX is a hybrid system: a conventional centralized SaaS (web app + REST API + database + private IPFS cluster + EDI gateways) that notarizes document "tokens" on a public chain.** Every document sent through the platform becomes an ERC-721 NFT minted on **Polygon PoS** (since Sept 2020; Ethereum mainnet 2018 to 2020). The document itself is encrypted and stored off-chain (IPFS); only a token id (the document UUID), a 32-byte digest and addressing data go on-chain. (verified on-chain + CargoX/IPFS Foundation sources)
-2. **Users never pay gas.** Users sign a hash with their "blockchain key" (secp256k1, same as Ethereum). CargoX backend packages this as a **meta-transaction**. An open network of third-party **relayers** (official MIT-licensed `cxo-relay` Node/Electron app, npm since 2022-09-06) picks it up and submits `relayCall(...)` to CargoX's **CXORelay** contract `0xe957a692…2B2E`. The contract checks the user signature and a CargoX-signed reward voucher, executes the call against the document NFT contract, then pays the relayer in **CXO** and **burns an equal CXO amount**. (verified on-chain + official relayer source code)
-3. **CXO (ERC-20, 2018 ICO) is still used on-chain for every relayed transaction in 2026.** The customer pays CargoX in fiat. CargoX tops up the relay contract with CXO (one ≈31k CXO deposit seen on 2026-09-29). Per relayed call the relay pays ≈US$0.30 in CXO to the relayer and burns about the same. On 2026-09-29: **36,398 CXO burned + 31,920 CXO paid to 369 relayer reward wallets**, about US$10.9k/day at US$0.16/CXO. That day's Polygon gas cost was ≈US$0.01 per call. (verified on-chain)
-4. **Two document contract families.** The "record of authenticity" contract `0xdC3a1D0D…` is mint-only: one NFT per recipient, no transfers, and it carries ~99% of volume. The "title/possession" (eBL) contract `0x768B67f1…`, deployed 2024-06-05, emits action-coded events whose codes are `keccak256("TRANSFER_POSSESSION")`, `keccak256("REQUEST_SURRENDER_FOR_DELIVERY")` and `keccak256("ACCEPT_SURRENDER_FOR_DELIVERY")`, and burns the token on accepted surrender. This matches the two tiers in CargoX's price list. (verified on-chain; mapping to price list inferred)
-5. **Measured scale (Polygon, 2026-09-21 → 27):** **83,374 document NFTs minted in one week**. Weekdays run 16k–20k/day, Fri ≈8.8k, Sat/Sun ≈3.5–4k. The week was 60.6k in Sept 2025, 60.0k in Sept 2024, 53.9k in Sept 2023 and 53.6k in Sept 2022. That is ≈4.3 M documents/yr at the current run-rate (≈3.1 M/yr in 2024–25). The peak hour was 1,843 mints (07–08 UTC), the peak minute 69 and the peak block 22. The cumulative total is consistent with CargoX's "14 million documents / 180,000 companies" claim of Sept 2026. (verified on-chain; annualization inferred)
-6. **Egypt is the volume engine.** CargoX is the authorized "blockchain document transfer gateway" of Egypt's NAFEZA single window (built and run by MTS) for ACI. Seaborne ACI has been mandatory since Oct 2021 and air-freight ACI since Jan 2026. Nafeza issues the 19-digit ACID. Carriers verify ACIDs via MTS's public `VerifyACIDsRequest` REST service and put ACIDs into CUSCAR D95B manifests (`RFF+AFM`). (MTS guide v1.5, 9 Apr 2021; GTAI 2025)
-7. **UAE:** CargoX is one of several accredited Technology Service Providers for NAIC's **MPCI**. It went live 31 Jul 2025 and enforcement started 1 Apr 2026. The NAIC interface is **UN/EDIFACT CUSCAR in → CONTRL (validation) + CUSRES (assessment: AC/ACW/RFI/DNL/PSF/EXP)**. CargoX offers JSON/REST, EDIFACT and SFTP to its users and runs a dedicated `naic-edi` service. (NAIC MPCI Business Spec v1.0, 15 Mar 2025; CargoX; CT logs)
-8. **Interoperability:** DCSA **PINT** is live in production. The first live cross-platform eBL was CargoX ↔ edoxOnline with HMM/Suzano on 15 May 2025. The IG P&I list now shows CargoX **ST&C v1 (10 Feb 2020) and v2 (May 2025) + DCSA Standard Annex for eBL Platform Interoperability v.2**. (IG P&I, DCSA)
-9. **Operations footprint, inferred from DNS and CT logs:**
-   - Hosting: AWS **eu-central-1 (Frankfurt)** behind Cloudflare, with Kubernetes-style ELB hostnames.
-   - Tooling: self-hosted GitLab with per-branch review apps, HashiCorp Vault, a self-hosted IPFS Cluster (plus backup cluster), RabbitMQ, Redis, Postgres operator, Elasticsearch/Kibana, Prometheus/Grafana/Alertmanager, Sentry, Metabase, SonarQube, Deepfence, and Eramba (GRC).
-   - Environments: separate DR/recovery staging environments.
-   - Dedicated services per government integration: `naic-edi`, `adc`, `ghana-aci`, `pint`, `aci-simulator`/`acid-mock`.
-10. **Company:** CargoX d.o.o., Ameriška ulica 2, Ljubljana. Reg. no. 8160309000, VAT SI32431503, registered 7 Mar 2018, share capital €7,500. AJPES classifies it as "non-financial company under foreign control", size class "large", with 50–99 employees.
-    - People: founder Štefan Kukman; CEO **Bojan Čekrlić** since 12 Jan 2024 (ex-CTO 2019–21, then COO).
-    - Certifications: ISO/IEC 27001:2022 cert **SIQ I-153**, valid 2023-12-29 → 2026-12-29. DGC MLETR "Digital Trust: Verified" (Mar 2025).
-
----
-
 ## 1. Company basics
 
 ### 1.1 Legal entity and registry data
@@ -463,17 +442,6 @@ CargoX infrastructure: `naic` (sandbox 2024-06) and `naic-edi` (sandbox/staging 
 - The "12 M in Mar 2026" figure conflicts with 10 M in Feb 2026. The on-chain run-rate (≈330k mints/month in 2026) supports ~11 M in Mar 2026 and ~13–14 M by Sep 2026.
 - "Companies" probably counts every registered account, including one-off Egypt-ACI exporters (inferred).
 
-### 8.2 Measured load profile (from §3), useful for sizing a Kuwait clone
-- **Volume**: ≈83k document-token mints per week in Sept 2026 (≈4.3 M/yr). Weekday peaks are ~20k/day, with ~2,300–2,800 distinct receiving addresses per weekday (≈500 on Sundays).
-- **Peaks**: 1,843/hour, 69/minute, 22 per 1.5-second block. Chain throughput is not a constraint: CargoX consumes <0.4% of Polygon's ~5 M tx/day.
-- **Title documents (eBL)** are a tiny share: ~40–70 issuances and ~150–200 lifecycle events per weekday.
-- **Per-document variable cost on-chain**: ~US$0.01 Polygon gas + ~US$0.60 CXO (relayer reward + burn, a CargoX business choice).
-- **Seasonality**: weekday/weekend ratio ≈5:1; Friday is ~50% of a weekday. The working-day peak is 05:00–15:00 UTC.
-- **Growth**: flat ~54–61k/week in 2022–2025, then +38% in 2026 when new mandates arrived (air ACI Egypt, UAE MPCI). **Regulatory mandates, not organic eBL adoption, drive volume** (inferred).
-- Rough Kuwait sizing (inferred, for orientation only). Kuwait's inbound container trade is roughly an order of magnitude below Egypt's (Egypt ~6.5 M TEU/yr per CargoX). A Kuwaiti ACI-type mandate might generate low-hundreds-of-thousands to ~1 M documents/yr, i.e. peak ≈ tens of documents per minute. That is trivially within any L2/permissioned chain and a modest Kubernetes deployment.
-
----
-
 ## 9. Pricing footnote (brief)
 - Published price list (cargox.io, fetched 2026-09-30, corpus copy):
   - **Title/ownership-transfer documents** (EBL, FIATA BL, promissory note, warehouse receipt): **US$15** first transfer, consecutive transfers free, up to 50 "hops", 10-year retention.
@@ -483,16 +451,6 @@ CargoX infrastructure: `naic` (sandbox 2024-06) and `naic-edi` (sandbox/staging 
 - **Egypt ACI**, effective 1 Apr 2024 per AHK Egypt: base filing **US$160** + US$3 per document, capped at US$15 → **max US$175 per ACID**.
 - **Evergreen eBL**: transfers free until end-2026.
 - MPCI filing fees were not found publicly (gap; corpus shows "MPCI_PREPAID_FILINGS" in the app bundle).
-
----
-
-## 10. Design lessons for a Kuwait platform (inferred from the evidence above)
-1. **Split the architecture the way CargoX does.** Put document storage, identity/KYC, workflow and government EDI in a normal cloud stack (Kubernetes, Postgres, RabbitMQ/Celery-style workers, Vault, object/IPFS-like storage with a backup cluster). Use the chain only as a thin notarization/possession ledger: ERC-721 per document, UUID tokenId, digest, action-coded events, burn on surrender.
-2. **Meta-transactions with user-held keys** are essential: customers never hold gas tokens. The relay layer could be a simple in-house relayer (as CargoX did in 2018–2022). A token-incentivised relayer network is optional and costly (~US$0.60/doc for CargoX).
-3. **Keep signed meta-transactions in the database** so the ledger can be replayed or migrated (CargoX moved Ethereum → Polygon in Sept–Nov 2020 using the same user keys).
-4. **The government integration must be EDI-native.** Egypt (CUSCAR D95B, `RFF+AFM`, REST verification service for carriers) and the UAE (CUSCAR/CONTRL/CUSRES with 24 h / 6 h cut-offs, accredited TSP model) both show that ports and customs speak UN/EDIFACT. A Kuwaiti design should provide both an ACID-style verification API for carriers and EDIFACT/JSON channels.
-5. **Build simulators and mocks of the customs side from day one** (CargoX's `acid-mock` / `aci-simulator`), and keep separate DR environments.
-6. **Plan for interoperability**: DCSA PINT v3 (JWS-signed envelope chain + CTR), the IG P&I listing (ST&C + DCSA Standard Annex v.2), MLETR/ETDA-type legal recognition, and ISO 27001 from the start.
 
 ---
 

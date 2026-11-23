@@ -1,6 +1,6 @@
 # 0001 · The rules run unchanged in the browser and on the server
 
-**Context.** About 6,000 lines of TypeScript decide Sila's behaviour: the checklist from Kuwait's rules, the checks,
+**Context.** About 6,000 lines of TypeScript decide Sila's behaviour: the checklist from Russia's and the EAEU's rules, the checks,
 who may do what, agencies, bank terms, valuation and signals. The demo runs them in the browser. A server that
 re-implemented them would drift from the screens within weeks.
 

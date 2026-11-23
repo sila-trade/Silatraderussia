@@ -1,7 +1,7 @@
 # 0020 · The PDFs Sila makes are made on the server from the documents' own files, and kept
 
 **Context.** Sila hands parties PDFs it puts together: the document set for the bank, the filing package the broker
-attaches in MicroClear. Until now the browser printed them: each document redrawn from its fields, the bytes
+attaches in the customs system. Until now the browser printed them: each document redrawn from its fields, the bytes
 different on every print, nothing kept by Sila, nothing to check a copy against, and no way to put Sila's seal on
 them.
 
@@ -18,7 +18,7 @@ them.
 - **Who gets it.** Whoever sees the set in their own state (`/api/bank-sets/:id/pdf`); anyone else is told it isn't
   there.
 - **The filing package** (`/api/files/:id/package`, `server/src/pdf/filing.ts`) follows the same path: the check
-  report, the declaration's values in the order they are keyed into MicroClear, then each document as its sender
+  report, the declaration's values in the order they are keyed into the customs system, then each document as its sender
   uploaded it. It is the broker's alone and is made from the documents as the broker holds them (so nothing the
   importer hasn't released reaches it). It is kept for the file's current check report (`recordPackagePdf`); a change
   on the file gives a new report and a new package, and the ledger keeps each.

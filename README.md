@@ -208,9 +208,9 @@ a rule.
 - **Needs:** the pre-arrival check (6) and the declaration (7).
 
 ### 16. Demo data, walks and the public site
-- **What:** Russian companies, banks and brokers for the demo and the tests; document packs for manual runs; walks for
-  the Russian configurations; the public site's examples.
-- **Where:** `web/src/lib/sila/seed.ts`, `scripts/packs/` (made with `kit.cjs`), `server/test/journeys*.test.ts` (every
+- **What:** Russian companies, banks and brokers for the demo and the tests; walks for the Russian configurations; the
+  public site's examples. The document packs for manual runs are made for each market as it needs them, not kept here.
+- **Where:** `web/src/lib/sila/seed.ts`, `server/test/journeys*.test.ts` (every
   configuration, every step, every party's screens), `web/src/app` (public pages).
 - **What it changes:** what the tests prove; what a prospect sees.
 - **Needs:** each piece above as it lands: every step comes with its walk.

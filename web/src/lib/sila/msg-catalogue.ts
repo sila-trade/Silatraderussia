@@ -5,7 +5,7 @@
  *
  * The syntax is ICU MessageFormat's: `{x}` a value, `{n, plural, …}` a count (Arabic: zero or =0, one, two, few, many,
  * other; `#` the number), `{x, select, …}` a choice.
- * The Arabic is the glossary's (docs/build/ARABIC-TERMS.md). server/test/msg-catalogue.test.ts holds every entry to
+ * The Arabic is the glossary's. server/test/msg-catalogue.test.ts holds every entry to
  * the subset, to the same values in both languages, and to every form a count needs.
  *
  * Kinds: doc (a document on the file; chooses `f` where its Arabic name is feminine), docType (the same), org (a

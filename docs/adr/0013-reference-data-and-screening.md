@@ -1,7 +1,7 @@
 # 0013 · Public reference data is fetched from its publisher, kept, and used only by fixed rules
 
 **Context.** Three checks need data Sila doesn't make: sanctions screening of the companies and signatories that trade
-on Sila (research/18 §6), the registry check on a foreign company, and the valuation benchmark that points customs at
+on Sila, the registry check on a foreign company, and the valuation benchmark that points customs at
 a value worth a look (research/22). The demo carries small tables for its own scenario; the real product must use the
 publishers' own data, current, and never present anything it did not fetch or a person did not record.
 
@@ -29,26 +29,27 @@ publishers' own data, current, and never present anything it did not fetch or a 
   a reviewer clears it or suspends the company. A read that fails keeps the last good record, is noted, shows on the
   job monitor and is tried again after six hours. A registry check made on another source (a national registry's
   extract the reviewer read) isn't watched: no public register answers for it.
-- **Valuation benchmarks.** For each product (HS 6) and origin on Sila's goods lines, Kuwait's imports from UN
-  Comtrade's public data (reporter Kuwait, imports, CIF): per kilo, and per item or square metre where Kuwait counts
-  them, from years whose quantities Kuwait reported rather than estimated, the lower of the two most recent. Fetched a
+- **Valuation benchmarks.** For each product (HS 6) and origin on Sila's goods lines, the exporting countries'
+  exports to Russia from UN Comtrade's public data (each reporting its own, FOB): per kilo, and per item or square
+  metre where the reporter counts them, from years whose quantities it reported rather than estimated, the lower of the
+  two most recent. Fetched a
   few at a time within Comtrade's public rate limit and refreshed twice a year. Screens get the benchmarks for the
   goods lines in view; the valuation rule compares with them only. The demo keeps its own table.
-- **Kuwait's tariff.** The file the rules read (`web/public/data/kw-tariff.json`, from hscode-kw.com and PAI's
-  conformity list, each with its retrieval date) is also the active version in `ref_tariff_versions`, by its SHA-256:
+- **The ТН ВЭД ЕАЭС tariff.** The file the rules read (`web/public/data/ru-tariff.json`, from the EEC's tariff files
+  and the conformity lists, each with its retrieval date) is also the active version in `ref_tariff_versions`, by its SHA-256:
   the server imports it when it starts, so the look-ups, the version Sila's staff see and the rules always agree. A new
   file is a new version; the old ones stay. `npm run ref:tariff` refreshes the file from its publishers and says what
-  changed (research/15).
-- **Document rules.** Kuwait's import procedures as the checklists apply them (`RULES` in `web/src/lib/sila/catalog.ts`,
+  changed (`scripts/tariff/ru`).
+- **Document rules.** Russia's and the EAEU's import procedures as the checklists apply them (`RULES` in `web/src/lib/sila/catalog.ts`,
   each with its source) are published into the database by the server when it starts, whenever the database doesn't
   hold this release's: a new rule is added, a changed one takes the release's conditions and wording, a retired one is
   turned off, through the rules' own action (`publishRules`), so the change is audited as Sila and in the ledger.
   Whether a rule is on stays Sila admin's choice, and the rules Sila's staff added stay. A new rule waits at a post
   whose head signed before it for the next signature; production starts with no post's rules signed.
-- **Exchange rates.** The Central Bank of Kuwait's daily table (dinars per unit of 131 currencies), read once a day
-  from Frankfurter's mirror of it (provider CBKKW) and kept by day in `ref_fx_rates`. The latest day's is what duty
+- **Exchange rates.** The Bank of Russia's daily table (roubles per unit of each currency it sets a rate for), read
+  once a day from cbr.ru and kept by day in `ref_fx_rates`. The latest day's is what duty
   estimates and the valuation checks convert with, on the server and, through each viewer's state, in the browser;
-  until the first fetch they use round figures. MicroClear computes the duty that is paid; Sila's is an estimate.
+  until the first fetch they use round figures. The customs system computes the duty that is paid; Sila's is an estimate.
 - **Countries.** Every country in ISO 3166-1 (249), with English and Arabic names from the Unicode CLDR, generated
   from the published list by `server/scripts/countries.mjs`.
 - What the screens say comes from this data: when a company was screened and against which lists, when each list was

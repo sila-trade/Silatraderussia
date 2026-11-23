@@ -4,7 +4,7 @@ import type { Measure, State } from "../types";
 import { codesIn, countriesIn, goodsIn, impactOf } from "./impact";
 import { authority } from "../law";
 
-// A body's circular read into the measure it orders (docs/build/GOVERNMENT-WORKFLOWS.md §8), by fixed rules, never for
+// A body's circular read into the measure it orders, by fixed rules, never for
 // meaning: the words that say what it orders (imports suspended, every consignment sampled, an earlier measure lifted),
 // its number and date as circulars print them, the issuing body by the source it was found at or the name it gives, the
 // goods, codes and countries (impact.ts), and the hazard from the list of the ones circulars name. What it can't read it

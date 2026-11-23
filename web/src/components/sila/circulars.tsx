@@ -21,7 +21,7 @@ import { measureReachesWords } from "@/lib/sila/watch-words";
 import { L_CIRCULARS_UI } from "@/lib/sila/library-ui";
 import { UI } from "@/lib/sila/ui-words";
 
-// A body's circulars on Sila's rules page (docs/build/REGULATORY-GAPS.md): what a text touches, read by fixed rules
+// A body's circulars on Sila's rules page: what a text touches, read by fixed rules
 // (the codes and goods it names, the countries, the requirements and the open files); the measure it orders, which Sila
 // reads from it (regulation/circular.ts) and Sila's reviewer approves as read or corrects, with the body's reference (a
 // ban, or every consignment sampled); and the measures in force, lifted the same way, from the circular that lifts them.

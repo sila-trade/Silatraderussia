@@ -1,4 +1,4 @@
-// A duty exemption other than Minpromtorg's (docs/build/WORKFLOW-GAPS.md §5.2, row 15), from an empty database: test equipment
+// A duty exemption other than Minpromtorg's, from an empty database: test equipment
 // flown back from China after repair, on open account. The importer records it on the file as goods returned after
 // repair abroad (ТК ЕАЭС, гл. 23, processing outside the customs territory), with the export declaration's number and day and the value the
 // repair added: the broker's sheet cites it, and estimates the duty on that value alone.

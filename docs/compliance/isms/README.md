@@ -2,7 +2,7 @@
 
 The management system ISO/IEC 27001:2022 asks for, the standard CargoX is certified to. Written 6 October 2026, from
 what the code, the tests and the hosting do today; each control names where it lives and what holds it. The
-certification audit itself is by an accredited body. Everything up to it is here. Data residency (hosting in Kuwait)
+certification audit itself is by an accredited body. Everything up to it is here. Data residency (hosting in Russia)
 is out of this set by the owner's decision of 6 October and stays in `../SECURITY.md`.
 
 | Document | What it answers (clause of ISO/IEC 27001:2022) |
@@ -29,9 +29,9 @@ Interested parties and what they need from Sila's security:
 | Party | Requirement |
 |---|---|
 | Trading companies, brokers, forwarders, carriers | Their documents seen only by the parties they release them to; nothing changed without trace |
-| Customs (KGAC), PAFN, PAI and other agencies | Shared files only as shared; officers' views logged; decisions stay theirs |
+| Customs (the FCS), Rosselkhoznadzor, Rospotrebnadzor and the other controlling bodies | Shared files only as shared; officers' views logged; decisions stay theirs |
 | Banks | Documents examined as presented, each signed and verifiable |
-| Regulators | CITRA (data privacy, breach notice within 24 hours), the NCSC's national controls, the e-transactions law, AML/CFT law, the GDPR for EU people |
+| Regulators | Roskomnadzor (152-ФЗ: personal data, breach notice within 24 hours), FSTEC (the protection of information systems), the electronic signature law (63-ФЗ), AML/CFT law (115-ФЗ), the GDPR for EU people |
 | Sila's owner | A record that holds as evidence; certification as CargoX has |
 
 ## Scope (4.3)
@@ -61,7 +61,7 @@ policies in `policies.md` and reports any weakness or event at once. This system
 | Information security officer | The owner, until appointed | Runs this system; risk register; incidents; supplier reviews; internal audit plan |
 | Engineering | Whoever changes the code | Secure development (policies.md §5); fixes from vulnerability findings within the deadlines |
 | Sila administrators | Named in the product (Sila's own seats) | Users and organisations; the sandbox; never production keys |
-| Data protection contact | The owner, until appointed | Data subjects' requests; breach notices to CITRA and data protection authorities |
+| Data protection contact | The owner, until appointed | Data subjects' requests; breach notices to Roskomnadzor and data protection authorities |
 
 No one approves their own change to production alone where a second person exists (A.5.3); while the team is one
 person, every change passes CI and is kept in the history.
@@ -74,7 +74,7 @@ person, every change passes CI and is kept in the history.
 | Every route refuses the unauthenticated | `server/test/unauthenticated.test.ts` | 100% pass |
 | No known high vulnerability in what ships | `npm audit` in CI | 0 high or critical |
 | Recover from loss | Restore drill (continuity.md) | RPO ≤ 24 h, RTO ≤ 8 h; drilled every 6 months |
-| Incidents handled on time | Incident log | CITRA notice within 24 h of a personal data breach |
+| Incidents handled on time | Incident log | Roskomnadzor notice within 24 h of a personal data breach |
 | Findings closed | Vulnerability log | Critical 7 days, high 30 days, medium 90 days |
 
 ## Support (7)

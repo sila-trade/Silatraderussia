@@ -57,7 +57,7 @@ The issuer can always choose otherwise. Paper means Sila prints the bill for the
 **Hand-overs** (eBL to order):
 1. The issuer signs and the eBL is issued to the shipper.
 2. The shipper transfers it to the buyer once paid, with an endorsement.
-3. The buyer surrenders it to the line's agent in Kuwait once the agent's charges are paid.
+3. The buyer surrenders it to the line's agent in Russia once the agent's charges are paid.
 4. The agent issues the delivery order into the file.
 
 At any point, the holder can ask for an amendment (the issuer amends and reissues as a new version, and the old one is void) or switch it to paper (the line prints the originals).
@@ -67,11 +67,11 @@ At any point, the holder can ask for an amendment (the issuer amends and reissue
 ## 3. What production needs on top
 
 - **Legal.**
-  - Sila's eBL terms (a rulebook every user accepts). Title-carrying eBLs are governed by English law (Electronic Trade Documents Act 2023), because Kuwait's Maritime Law (Arts 176–178) still assumes paper for possession and endorsement (notes/13).
-  - Sea waybills and delivery orders under Kuwaiti law. The 2025 e-transactions decree (DL 148/2025) already covers them.
+  - Sila's eBL terms (a rulebook every user accepts). Title-carrying eBLs are governed by English law (Electronic Trade Documents Act 2023), because the Merchant Shipping Code (КТМ РФ ст. 142–148) still assumes paper for the bill and its endorsement.
+  - Sea waybills and delivery orders under Russian law: electronic documents with legal effect under 63-ФЗ.
   - A switch-to-paper fallback.
   - Push for an MLETR-type decree-law, with Sila as the designated register.
-- **Signatures.** PACI Mobile ID for Kuwaiti signatories; for foreign parties, the platform's signature tied to the verified company. Sila must not issue its own certificates without a Law 20/2014 Art. 24 licence.
+- **Signatures.** A qualified electronic signature (63-ФЗ) for Russian signatories; for foreign parties, the platform's signature tied to the verified company. Sila must not issue qualified certificates without accreditation as a certification centre (63-ФЗ ст. 16).
 - **Approval.** An independent audit, then P&I "deemed approval": since February 2025 that is available for eBLs governed by an MLETR-type law such as English law. Then ISO 27001.
 - **Interoperability (stage 2).** DCSA PINT 3.0 with the Control Tracking Registry and the DCSA Standard Annex v2, so an eBL issued on CargoX, WaveBL, edoxOnline and the like can move into Sila and back.
 - **Banks (stage 3).** Electronic presentation under letters of credit and cash against documents.

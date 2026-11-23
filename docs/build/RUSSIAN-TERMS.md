@@ -28,7 +28,7 @@ the trade's own usage. A term marked "to confirm" has no source in the corpus ye
 | Consignee · shipper (consignor) · notify party | грузополучатель · грузоотправитель · уведомляемая сторона | КТМ РФ; practice |
 | Freight forwarder | экспедитор | ГК РФ гл. 41 (транспортная экспедиция) |
 | Carrier · shipping line · shipping agent | перевозчик · судоходная линия · морской агент | КТМ РФ гл. VIII, XV |
-| Customs broker | таможенный представитель | ТК ЕАЭС ст. 401–405 (in Kuwait's own context, "таможенный брокер") |
+| Customs broker | таможенный представитель | ТК ЕАЭС ст. 401–405 |
 | Customs · customs officer · customs post | таможня (таможенный орган) · должностное лицо таможни · таможенный пост | ТК ЕАЭС |
 | Agency (a body that controls goods) | контролирующий орган | ТК ЕАЭС ст. 318 |
 | Bank · issuing bank · advising bank · confirming bank | банк · банк-эмитент · авизующий банк · подтверждающий банк | UCP 600 (рус. изд.); ГК РФ ст. 867–873 |
@@ -73,7 +73,6 @@ the trade's own usage. A term marked "to confirm" has no source in the corpus ye
 | Advance payment · open account | предоплата · открытый счет | Practice |
 | Discrepancy · waiver | расхождение · отказ от возражений | UCP 600 ст. 16 |
 | Shipping guarantee · trust receipt | банковская гарантия на выдачу груза · сохранная расписка | Practice |
-| Murabaha | мурабаха | Kuwaiti banks' Islamic financing (no Russian counterpart) |
 
 ## Style
 
@@ -84,7 +83,5 @@ the trade's own usage. A term marked "to confirm" has no source in the corpus ye
   sentences are built so a name a value fills in stays in the nominative ("Отправлено: коммерческий инвойс"), since
   values are not declined.
 - **Agreement:** a past participle that would agree with a value's gender is avoided (the impersonal "получено",
-  "Документ «…» получен"), since a value's gender in Russian differs from Arabic's.
+  "Документ «…» получен"), since the value it would agree with isn't known when the sentence is written.
 - **Numbers and dates:** as ru-RU writes them (1 234,5; 15 нояб. 2026 г.).
-- **Kuwait:** places, bodies and laws of Kuwait keep their names in transliteration where the platform still names them
-  ("Шувайх", "PAFN — Государственное управление по продовольствию и питанию").

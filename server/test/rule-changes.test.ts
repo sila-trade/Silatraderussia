@@ -8,8 +8,7 @@ import { seed } from "@core/seed";
 import type { Rule, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// A change to the document rules reaches the files running where it applies (docs/build/PRACTICE-REVIEW.md, "Open
-// files when a rule changes"): a document now asked is added unless the declaration is approved, one no longer asked
+// A change to the document rules reaches the files running where it applies: a document now asked is added unless the declaration is approved, one no longer asked
 // leaves while nothing was sent for it, and one whose rule changed takes the change while its document isn't in. The
 // file's history says so, and the importer and its broker hear it.
 

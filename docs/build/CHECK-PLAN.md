@@ -107,7 +107,7 @@ period, the daily e-mail.
 
 ### 2.10 Figures
 
-Invoice sums, an invoice in another currency than the file, the Central Bank of Kuwait's rate, the CIF value (freight
+Invoice sums, an invoice in another currency than the file, the Bank of Russia's rate, the CIF value (freight
 and insurance), duty per line, exemptions, the credit's tolerance, partial drawings, deposit and balance, the
 collection's amount, the maturity date.
 
@@ -174,20 +174,20 @@ saved, in English on a laptop and in Arabic on a phone, and reviewed against §4
 
 | # | Run | Covers |
 |---|---|---|
-| 1 | Routers by air, open account, CPT | Air waybill pieces wrong then right; CITRA type approval; the handling agent's delivery order; a requested document |
+| 1 | Routers by air, open account, CPT | Air waybill pieces wrong then right; the FSB's encryption notification; the handling agent's delivery order; a requested document |
 | 2 | LED lamps by sea, credit amended before shipment, CIF | Credit short, amendment asked and accepted; container check digit wrong then right; the bank's request for payment |
-| 3 | Basmati rice by sea, collection against acceptance, CFR | PAAF permit, phytosanitary and health certificates; invoice total, health certificate's batch and bill of lading's weight wrong, then right; the draft accepted with its maturity |
+| 3 | Basmati rice by sea, collection against acceptance, CFR | Phytosanitary certificate and Rosselkhoznadzor's control; invoice total, health certificate's batch and bill of lading's weight wrong, then right; the draft accepted with its maturity |
 | 4 | Credit refused at the bank, FOB, the importer's forwarder | Discrepancies waived, then refused and corrected, presented again |
 | 5 | eBL by sea, open account | Endorsed, surrendered, amended, switched to paper |
 | 6 | Shared container, two suppliers, deposit and balance | House bill; a second supplier's invoice; the balance against a copy of the bill |
-| 7 | Frozen meat by road through Nuwaiseeb, DAP | GCC origin, health certificate wanting twice, CMR |
-| 8 | Collection against payment, financed, goods consigned to the bank | Trust receipt, then Murabaha; the bank's release for the goods |
-| 9 | The brokerage opens the file for a new client | Client invited, registers, signs; a forwarder in Kuwait arranges the clearance |
+| 7 | Frozen meat by road through Verkhny Lars, DAP | A veterinary certificate wanting twice, Rosselkhoznadzor's permit, CMR |
+| 8 | Collection against payment, financed, goods consigned to the bank | Trust receipt; the bank's release for the goods |
+| 9 | The brokerage opens the file for a new client | Client invited, registers, signs; a forwarder in Russia arranges the clearance |
 | 10 | Opened after arrival, originals not in | Shipping guarantee; telex release on a second file |
 | 11 | Every exit | Order declined, broker declines, appointment withdrawn, cancelled at three stages, deleted; every home checked after |
-| 12 | Arabic throughout | Importer and broker in Arabic on phones; Arabic PDFs |
+| 12 | Russian throughout | Importer and broker in Russian on phones; Russian PDFs |
 | 13 | Documents as people send them | Scans, photos, a 40-line invoice, a password-protected PDF, an image, the wrong document on a row |
-| 14 | Goods outside a sale | Samples; PAI exemption; goods returned after repair |
+| 14 | Goods outside a sale | Samples; an exemption from the conformity document; goods returned after repair |
 
 Runs 1 to 3 are written. A run passes when the file reaches its declaration (and the bank's part ends), each defect is
 flagged on the right documents for the right parties and cleared by its correction, the reader's fields match the

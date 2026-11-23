@@ -12,19 +12,6 @@
 
 ---
 
-## 0. Key takeaways (for the Kuwait build)
-
-1. The help center has three "government filing" product lines:
-   - **Egypt ACI**, built on *envelopes*: a special "Egypt ACI envelope" whose only possible recipient is NAFEZA.
-   - **Abu Dhabi Customs (ADC) declaration filing**, in the separate **Filings** app. It covers import/export declarations and a 4-step state machine that ends in customs-duty payment from the trader's **ADC Facility account**.
-   - **UAE MPCI**, also in the **Filings** app. It is pre-load maritime cargo security data for NAIC/ICP, an EDIFACT-style B/L data set with statuses such as *Load / Load with warning / Do not load*.
-2. **Egypt ACI is the mature, revenue-proven model.** The Egyptian importer registers the shipment in NAFEZA and gets a 19-digit **ACID**. NAFEZA pushes an "ACI notification" into the exporter's CargoX inbox. The exporter, who must be **verified** (bank wire plus a Dun & Bradstreet 3rd-party check), composes an ACI envelope, uploads typed documents (BLC/AWBC, PL, INV as PDF and as structured Excel/XML, COO, and others), seals it, signs with a **blockchain key**, and transfers it to NAFEZA. The importer co-signs the documents in NAFEZA with an e-Token and files the import declaration (form 46) [h:398426].
-3. **Egypt ACI fees are paid by the foreign exporter in prepaid units (1 𝕌 = US$1):** 160 𝕌 per ACID, plus 3 𝕌 per document capped at 15 𝕌 per ACID, so at most **175 𝕌**. There is also a one-time **15 𝕌** verification fee. Optional add-ons: **Document pre-check** at 15 𝕌 per envelope, and **AI auto document classification** (Standard subscription) [h:398409][h:398461][h:494320][h:398330].
-4. **MPCI pricing:** **US$2.00 per filing**, or monthly add-ons: Standard 200 filings for $159.95, Professional 300 for $184.95, Premium unlimited for $199.95 (credit card only, VAT excluded). NAIC's mandatory date is **1 Oct 2026**. CargoX does not bill 1–14 Oct 2026 and starts billing on **15 Oct 2026** [h:712853][h:398397].
-5. The help center is thin on MPCI data fields ("complete all required fields"). The Filings bundle has the full **zod schema**, with EDIFACT segment and tag references (BGM, DTM, RFF, NAD, TDT, LOC, EQD, SEL, TMP, GID, MEA, SGP, DGS, PCI, CST) and business rules. I summarise it in §2.4.7.
-
----
-
 ## 1. Help-center home page structure
 
 The help center runs on Intercom at `https://cargox.help/en/`. Legacy links to `cargox.help/hc/en-us/articles/<zendesk-id>` and `intercom-help.eu/cargox/en/articles/<id>` still appear inside articles, which suggests a migration from Zendesk to Intercom around Sept 2025 (inferred: dozens of articles carry "September 2, 19, 22 or 29, 2025" stamps, and every news article is stamped 29–30 Sept 2025 whatever its headline date) [h:home][h:398404][h:422522].
@@ -139,7 +126,7 @@ The Filings app routes are `/[country]/[authority]`, `/[country]/[authority]/new
    - c. *CRN exists and the VAT numbers match*: the matching company is displayed. Click **Confirm connection**. The success message reads "Successfully connected with CRN number XXXXX."
 3. **Buy units**: "pre-paid service", 1 𝕌 = $1, paid by bank wire or credit card.
 
-The matching key is **CRN plus VAT number** between the ADC record and the CargoX company profile. This is a useful identity-binding pattern for Kuwait (for example, a KGAC importer code plus CR number) (inferred).
+The matching key is **CRN plus VAT number** between the ADC record and the CargoX company profile. This is a useful identity-binding pattern for Sila (a company's state registration and taxpayer numbers). (inferred).
 
 #### 2.3.2 Filing flow: 4 guided steps [h:398391] (27 Feb 2026)
 
@@ -934,35 +921,6 @@ Related cargox.io news milestones (not in the help center):
 | 18 | Stale links | Many articles still point to legacy Zendesk URLs (`cargox.help/hc/en-us/articles/…`) and `intercom-help.eu`. In 398408 the "Completed company verification" link is broken (`https://Completed%20company%20verification.`). News 422526 links to a web.archive.org copy of bizdocconvert. | [h:418312][h:398408][h:422526] |
 | 19 | Home-page and corpus drift | The FAQ collection counts 93, but 2 of its articles (852433, 852263) are not in the corpus (added or updated on 30 Sep 2026) | [hc:faq] |
 | 20 | Wire minimum | $400 minimum → $15 (Nov 2021); the current article says 15 𝕌 (consistent). The +$6 SWIFT fee is described as "to the new bank account" (since the Nov 2024 bank change). | [h:422536][h:398461][h:422594] |
-
----
-
-## 7. Implications for a Kuwait platform (inferred)
-
-- **Replicable "gateway" pattern.** CargoX is not the customs system. It is the *authorised document gateway* in front of a national single window: NAFEZA (Egypt), the ADC system (Abu Dhabi), NAIC (UAE). A Kuwait equivalent would sit in front of the KGAC customs system or the Kuwait single window (the specific integration targets are not in these sources).
-- **Identity binding** is the core onboarding problem:
-  - Egypt uses bank-wire payee matching plus a D&B registry check, and ECA whitelists sanctioned-country exporters.
-  - ADC matches CRN plus VAT against the authority's record.
-  - NAIC validates the MPCI ID and its delegation.
-  - Plan for an equivalent (Kuwait CR number, importer code, civil ID for signatories).
-- **Must-have mechanics seen here:**
-  - an authority-originated "notification" envelope carrying the reference number (ACID);
-  - a locked recipient;
-  - typed documents with per-type mandatory fields;
-  - one document per file;
-  - real-time authority validation of structured invoices;
-  - re-file under the same reference without recall, with idempotent fees;
-  - delegation (principal/representative, payer choice, no sub-delegation);
-  - audit logs and filing threads;
-  - statuses mirrored from authority assessments (Load / DNL / RFI);
-  - customs-duty payment through the authority's facility account;
-  - Arabic labels;
-  - a bulk seal and transfer.
-- **Monetisation benchmarks:**
-  - per-reference fees paid by the foreign party (Egypt: $160 plus up to $15);
-  - micro-fees for high-volume security filings (MPCI: $2, or about $0.6–0.8 in bundles);
-  - paid add-ons (pre-check $15, AI classification in the Standard subscription);
-  - prepaid units with a wire-first rule for KYC.
 
 ---
 

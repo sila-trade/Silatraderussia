@@ -6,7 +6,7 @@ Next.js 16 (App Router) + React 19 + Tailwind CSS 4. Arabic/English with full RT
 
 | Path | Who | What |
 |---|---|---|
-| `/login` | everyone | one sign-in for companies, government and operator staff (password today; Kuwait Mobile ID and passkeys planned) |
+| `/login` | everyone | one sign-in for companies, government and operator staff (password today; Gosuslugi (ESIA) and passkeys planned) |
 | `/workspaces` | demo account | picks a workspace; in production the account type decides |
 | `/company/*` | exporters, importers, forwarders, carriers, banks | dashboard, envelopes (inbox/drafts/sent/archive), envelope detail + signing, new envelope wizard, eBLs (transfer/endorse/surrender), customs filings, contacts, users & security, billing, API |
 | `/gov/*` | customs and other agencies | overview, risk-sorted review queue, filing review with signed decisions (accept / request information / reject), registered companies, trade statistics |

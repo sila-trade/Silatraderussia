@@ -20,12 +20,12 @@ domain, or the owner directly). Outsiders report through `/.well-known/security.
    disabled on chain by removing them from the team), block the route if needed, preserve logs.
 2. **Assess**: what, whose data, since when; from the audit log, request logs, the ledger and the chain.
 3. **Notify**:
-   - **CITRA**: a personal data breach within **24 hours** of becoming aware (Data Privacy Protection Regulation No. 26 of 2024).
+   - **Roskomnadzor**: a personal data breach within **24 hours** of becoming aware, and its findings within 72 hours (152-ФЗ, ст. 21 п. 3.1).
    - **EU or UK data protection authority**: within **72 hours** where EU or UK people's data is affected (GDPR Art. 33).
    - **The people affected**, without undue delay when the risk to them is high (GDPR Art. 34), and the companies whose
      files were affected.
-   - **KGAC and the agencies** when their shared files are affected.
-   - **The police's cybercrime unit** for criminal acts (Law No. 63 of 2015).
+   - **Customs and the controlling bodies** when their shared files are affected.
+   - **The police** for criminal acts (Criminal Code, Art. 272–274).
 4. **Eradicate and recover**: fix the cause, rotate the secrets involved, restore from backup if needed
    (`continuity.md`), verify the ledger (`/api/ledger/check`).
 5. **Learn**: a written review within 10 working days: timeline, cause, what stops it recurring; actions tracked to

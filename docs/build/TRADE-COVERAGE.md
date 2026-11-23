@@ -2,7 +2,7 @@
 
 27 October 2026, night (`READY-PLAN.md` step 2). Each line of each reference, with its status on Sila:
 **Guided** (built, with a rules test and a walk), **By hand** (possible on Sila without guidance), **Missing**, or
-**Out** (out of the MVP by decision). "How common" is a judgement for Kuwaiti imports, not a measure. The CargoX column
+**Out** (out of the MVP by decision). "How common" is a judgement for Russian imports, not a measure. The CargoX column
 is the yardstick: whether a CargoX customer can do it.
 
 ## 1. Parties (UN/CEFACT Buy-Ship-Pay: customer, supplier, intermediaries, authorities)
@@ -21,7 +21,7 @@ is the yardstick: whether a CargoX customer can do it.
 | Certification bodies, chamber of commerce, inspection companies | Their certificates come through the seller, as the trade has it | Guided |
 | Customs, other government agencies | Customs and the seeded agency desks | Guided |
 | A party acting for another | The supplier, a forwarder or the line hands all its documents, or some, to another company on the file or a new one, per shipment, and takes them back (the importer's side: its broker acts for it) | Guided |
-| Financing bank | The importer's bank on a credit or a collection against payment, financing by an import loan against a trust receipt or by Murabaha | Guided |
+| Financing bank | The importer's bank on a credit or a collection against payment, financing by an import loan against a trust receipt | Guided |
 | Consolidator of several suppliers (buying agent) | Several suppliers on one file, each with its own invoice and link; the consolidating forwarder issues the house bill | Guided; a buying agent buying in the importer's name: later |
 | Warehouse, terminal, haulier at destination | After the goods are released | Out |
 
@@ -39,14 +39,14 @@ is the yardstick: whether a CargoX customer can do it.
 | Import formalities | Licences and approvals from the tariff, the declaration prepared and filed in the customs system | Guided |
 | Provide credit rating | The supplier's verification and screening | Guided |
 | Provide insurance | Insurance certificate or policy by the terms | Guided |
-| Provide credit (financing) | The importer asks beside the payment; the bank grants or declines under its reference (or the importer records it from the bank's letter); under Murabaha the bank's sale to the importer comes before the release | Guided; financing outside a credit or a collection (open account, advance): later |
+| Provide credit (financing) | The importer asks beside the payment; the bank grants or declines under its reference (or the importer records it from the bank's letter) | Guided; financing outside a credit or a collection (open account, advance): later |
 | Execute payment | Transfer confirmations; the banks' acts under credits and collections | Guided |
 | Issue statements | The bank's debit or credit advice can be added | By hand |
 
 ## 3. The 36 key trade documents (UN/CEFACT KTDDE)
 
-All 36 are in Sila's library except the organic-products certificate, the advance ruling, the excise documents (Kuwait
-levies no excise) and the transit document (transit is out). What matters is whether each can be asked of the party that
+All 36 are in Sila's library except the organic-products certificate, the advance ruling, the excise documents and the
+transit document (transit is out). What matters is whether each can be asked of the party that
 has it, which the "Ask for a document" exit (step 3) gives for every one.
 
 | Area | Documents | Status |
@@ -121,7 +121,7 @@ transfer to and from other platforms: guided. The eBL for bulk under a charter p
 
 Done on the work branch: asking any party for a document beyond the law's; handing documents to another company per
 shipment; the beneficiary's certificate and the shipping advice; shared containers walked end to end; several suppliers
-in one shipment; financing by the importer's bank (trust receipt, Murabaha).
+in one shipment; financing by the importer's bank (trust receipt).
 
 1. **Later, by decision**: goods sold at sea; transferable, back-to-back, revolving, standby and instalment credits; a
    deposit with the balance under a credit or collection; FCA's on-board option; the eBL for bulk; collections' case of

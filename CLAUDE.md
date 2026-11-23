@@ -40,11 +40,11 @@ first market's bodies, laws, places or money anywhere in code, tests or tools (`
 - `server/`: the API, the database, sign-in (Keycloak), the reader, e-mail, PDFs, the evidence ledger.
 - `contracts/`: the evidence ledger's contracts.
 - `infra/`: Keycloak realm, the production stack (Docker Compose), ClamAV.
-- `research/`: the platform's design (`07_PLATFORM.md`, `21_AI_SCOPE.md`, `22_FUNCTIONAL_SPEC.md`), Kuwait's
-  regulatory corpus and the Russian market notes (`notes/15_ext_russia_market.md`).
+- `research/`: the CargoX study, the platform's functions (`21_AI_SCOPE.md`, `22_FUNCTIONAL_SPEC.md`) and the Russian
+  market notes (`notes/15_ext_russia_market.md`).
 - `docs/`: architecture (`architecture/`), decisions (`adr/`), the Russian handover guide (`russia/README.md`), the
   build rules (`build/`).
-- `scripts/`: `check.sh`, the law and tariff compilers (`law/`, `tariff/`), the document packs (`packs/`).
+- `scripts/`: `check.sh`, the law and tariff compilers (`law/`, `tariff/`).
 - `brand/`: logo, films, and the Russian business plan (`deck/Sila-Business-Plan-RU.pdf`, source `deck/build_plan_ru.py`).
 
 ## Design

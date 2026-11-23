@@ -1,7 +1,6 @@
 """Бизнес-план Sila для России: the business plan rebuilt for the Russian market, written in Russian.
 
-Not a translation of build_plan.py, but the same argument in the same order of ideas: the problem, what the state gets,
-what the trade gets, then the plan. The plan starts from the mandate, as CargoX's did in Egypt (owner, 10 Nov): Russia has
+The argument in its order of ideas: the problem, what the state gets, what the trade gets, then the plan. The plan starts from the mandate, as CargoX's did in Egypt (owner, 10 Nov): Russia has
 no channel for the trade documents themselves before arrival (preliminary information, the new checkpoint technology,
 the delivery notice to FNS and automatic release all run on declared data; research/notes/15_ext_russia_market.md §9), so a Government decision
 makes every import's documents go through Sila before the goods arrive, mandatory from the start, 2027 (owner, 10 Nov:
@@ -15,7 +14,7 @@ Words: Russian practice in plain terms (партия, декларация, пр
 представитель), no abbreviations a reader outside customs wouldn't know, titles one clear claim in one line, no lists of
 parties where "all parties" says it (owner, 9 Nov).
 
-The design is build_plan.py's: its helpers, styles and slide frame, imported; the helpers that hold English words are
+The design is plan_kit.py's: its helpers, styles and slide frame, imported; the helpers that hold English words are
 given their Russian here. Figures and sources: research/notes/15_ext_russia_market.md; the revenue:
 research/models/russia-financials/plan.py.
 
@@ -23,8 +22,8 @@ research/models/russia-financials/plan.py.
 """
 import os
 import re
-import build_plan as P
-from build_plan import (at, title, bubble, item, tick, svg, stat, tile, ic, mix, journey_col, journey_band, comp_card, tl_point,
+import plan_kit as P
+from plan_kit import (at, title, bubble, item, tick, svg, stat, tile, ic, mix, journey_col, journey_band, comp_card, tl_point,
                         NAVY, INK, BODY, MUTED, FAINT, SEA, SEA_SOFT, LINE, OK, OK_SOFT, BAD, BAD_SOFT, PALE, CARD_LINE, RULE_DARK, IMG)
 
 HERE = os.path.dirname(os.path.abspath(__file__))

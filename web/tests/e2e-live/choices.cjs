@@ -1,4 +1,4 @@
-// Choices made, or corrected, after a file opens (docs/build/WORKFLOW-GAPS.md §6), from an empty database, each by the
+// Choices made, or corrected, after a file opens, from an empty database, each by the
 // party that makes it in practice: under CFR the supplier, contracting the carriage, says from its link that the rice goes
 // in bulk on a chartered vessel; the importer corrects the country of origin and agrees a telex release with it; on open
 // account, a supplier holding the original bills has the bill released by telex at origin in place of a courier; the

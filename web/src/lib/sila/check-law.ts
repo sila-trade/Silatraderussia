@@ -6,7 +6,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 /**
  * The rule each of Sila's document checks applies, in one line, and the law it rests on (docs/build/MVP-PLAN.md Step 3):
  * shown with the check, so whoever reads it sees where it comes from. A check that applies a decision of practice rather
- * than a text (the transfer against the proforma, decided 20 October: PRACTICE-REVIEW.md) says so in `practice`. A
+ * than a text (the transfer against the proforma, decided 20 October) says so in `practice`. A
  * check whose law varies with the goods (a body's ban, a certificate's own regime) cites the general rule here and each
  * text in its own detail.
  */

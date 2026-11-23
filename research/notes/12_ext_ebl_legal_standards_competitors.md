@@ -1,32 +1,13 @@
 # 12 — External research: the global eBL / electronic trade document landscape (law, standards, P&I approval, competitors, architectures, market data)
 
 Research date: **2026-09-30**. This is independent web research. The local CargoX corpus (`/home/user/CargoX/research/corpus`) was used only to cross-check CargoX's own claims.
-Purpose: map the legal, standards and competitive environment that a **Kuwait-based, CargoX-like electronic trade document platform** has to fit into.
+Purpose: map the legal, standards and competitive environment that a **CargoX-like electronic trade document platform** has to fit into.
 
 Conventions:
 - `[S#]` points to the numbered **Sources** list at the end. Every entry there has a URL and a date: the publication date where known, otherwise the date it was accessed.
 - **(inferred)** marks my own analysis or extrapolation rather than something a source states.
 - **(unverified)** marks something from memory or a secondary summary that I could not confirm against a primary source in this session.
 - **CONFLICT** marks sources that disagree. **STALE** marks information that may be out of date.
-
----
-
-## 0. Executive summary: what matters for a Kuwait platform
-
-1. **Legal basis is the gating factor, and Kuwait does not have one yet for transferable records.** Kuwait's Electronic Transactions Law No. 20 of 2014, Art. 2, excluded "promissory notes and negotiable bills of exchange", and also anything another law requires to be in writing [S14]. The Kuwaiti Maritime Commercial Law No. 28 of 1980 requires a *written* bill of lading (Art. 176) drawn up in *two originals* (Art. 177) [S18]. **Decree-Law No. 148 of 2025**, published in the Official Gazette on 23 Oct 2025 and in force the same day, widened Law 20/2014 to cover personal status, real estate and **commercial papers (الأوراق التجارية)**. It also gave electronic registers the same effect as paper registration [S15][S16][S17]. None of the available summaries mention an MLETR-style "control/singularity" regime for transferable records, or any amendment to the Maritime Law's writing and two-original rules. So **Kuwait is not an MLETR jurisdiction** (it is absent from UNCITRAL's list [S1]), and a Kuwait-law eBL cannot yet be shown to be "legally recognised as equivalent to paper" (inferred).
-2. **Across the GCC:** Bahrain (Law 55/2018, the world's first MLETR adopter [S1][S26]) and the ADGM free zone in Abu Dhabi (2021 [S1]) are MLETR jurisdictions. Onshore UAE recognises eBLs through **Art. 163 of the Maritime Law (Federal Decree-Law 43/2023, in force 29 Mar 2024)**. That article requires the method to identify the legitimate holder, guarantee safety and allow the possessor to establish possession [S27][S28]. Qatar finished a **first draft MLETR-aligned law in July 2025**, which puts it at stage 6 on the ICC DSI tracker [S23]. Saudi Arabia (Electronic Transactions Law M/18 of 2007) and Oman (a new Electronic Transactions Law, RD 39/2025) have general e-transaction laws but no transferable-record provisions I could find [S20][S24].
-3. **P&I cover works differently since 20 Feb 2025.** The International Group of P&I Clubs (IG) now "deems approved" any system that (a) permits only e-bills whose governing law recognises them as equivalent to paper, and (b) shows reliability through an independent audit, a supervisory, accreditation or voluntary-scheme declaration, or industry standards [S5]. The IG list currently shows **15 approved + 6 deemed-approved systems**, CargoX included [S4]. For Kuwait this means a new platform can get P&I-compatible status quickly, but *only* for e-bills governed by an MLETR-type law such as English (ETDA), Singapore, Bahrain, ADGM or French law, until Kuwait legislates (inferred).
-4. **Interoperability is now contractual as well as technical.** On 4 Jun 2026, five IG-approved platforms (CargoX, edoxOnline, TradeGo, WaveBL, eTEU) adopted the **DCSA Standard Annex for eBL Platform Interoperability v2**, each with IG approval [S53]. It sits on top of the **DCSA PINT 3.0 API** and a **Control Tracking Registry (CTR)** [S52][S57]. A separate ICE–GSBN–IQAX interoperability route uses GSBN as the CTR [S85]. A new Kuwait platform should implement PINT 3.0, CTR support and the Standard Annex from the start (inferred).
-5. **Adoption is still early but accelerating.** eBLs were about 1.2% of bills in 2021 [S54], about 11% by Aug 2025 [S61], and **12.8% per DCSA in Nov 2025** [S55]. Nine (now ten) DCSA carriers committed to **50% within five years and 100% by 2030** [S54]. In the Dec 2024 FIT survey, 49.2% of firms used eBLs in some form, but **only 21% of banks** had adopted them [S62].
-6. **Two new multilateral instruments.** The **UN Convention on Negotiable Cargo Documents** ("Accra Convention") was adopted by the UNGA on 15 Dec 2025 (res. 80/162) [S42]. It enters into force 180 days after the 10th ratification [S45], and the signing ceremony is planned for Accra on 26 Oct 2026 [S46]. It creates a multimodal negotiable document and its eNCD rules were drafted with reference to MLETR [S42]. Separately, **ISO 5909** (DLT-based eBL business processes and data) was published in January 2026 [S70].
-7. **Competitive field.** Serious competitors now have P&I approval, a published legal framework, DCSA v3.0 / PINT, and bank connectivity. Scale leaders include IQAX (**1 million+ eBL transactions** by May 2026 [S84]), GSBN (300,000+ eBLs by Aug 2024 [S86]), WaveBL (500,000+ issuances; website counter, undated), ICE CargoDocs (10,000+ companies, 60 banking groups, 83 countries [S74]) and CargoX (160,000+ companies, 12 million documents since 2018 [S53]). Free or near-free eBL is now a competitive weapon: **CargoX offers free eBL issuance and transfer until the end of 2026** [S98].
-8. **Failed networks show what not to build.** TradeLens (closed Q1 2023), we.trade (June 2022), Marco Polo (Feb 2023) and Contour (Nov 2023) were consortium-owned, permissioned networks that failed on neutrality, network effects and revenue, not on technology [S95][S96][S97]. A state-backed Kuwaiti platform has to avoid being seen as a single-owner "digital island" (inferred).
-9. **The Middle East corridor context favours a Kuwait platform built for interoperability.** Relevant initiatives include:
-   - a UAE–Kuwait virtual trade corridor MoU on AD Ports / Maqta ATLP (Apr 2022) [S101];
-   - Kuwait's GCC customs-link phase 1 (2 Jan 2026) [S102];
-   - a Saudi–Kuwait customs technical link at Al-Khafji / Al-Ruqai (Aug 2026) [S103];
-   - about 70% of Kuwait's port imports originating from Dubai [S104];
-   - Abu Dhabi Customs working with GSBN (Jan 2026) [S88] and with CargoX / Shanghai E&P (Dec 2025) [S99].
 
 ---
 
@@ -88,38 +69,6 @@ UNCITRAL lists **13 jurisdictions**. The page is "updated whenever the UNCITRAL 
 - **Stage definitions** (ICC DSI tracker legend) [S48]: 1 MLETR socialisation → 2 political support (public statements, G20/G7 declarations, trade agreements) → 3 domestic analysis (gaps identified) → 4 readiness assessment (laws requiring amendment assessed) → 5 stakeholder consultation → 6 legislative drafting → 7 passage of legislation → 8 entry into force. The tracker PDF I could access is **undated and STALE (c. 2022)**. In it, Kuwait, Saudi Arabia, Oman and the UAE appear in the long "additional jurisdictions / in progress" list with no stage clearly legible [S48].
 - The same article reports a *new* DSI tracker for the **NCD Convention**, with six stages: 28 economies engaged and 10 signatures needed [S47].
 
-### 1.4 GCC status table (as of 2026-09-30)
-
-| State | General e-transactions law | Transferable-record / eBL provision | MLETR status | Transport conventions | Evidence |
-|---|---|---|---|---|---|
-| **Bahrain** | Legislative Decree 54/2018 on Electronic Communications and Transactions (unverified) | **Law No. 55 of 2018 on Electronic Transferable Records** | **Adopted (2018), first in the world** | – | [S1][S26][S117]. First ICE CargoDocs eBL import into Bahrain: Anglo American → Bahrain Steel, HSBC Bahrain as issuing bank, 23 Jul 2024 [S76] |
-| **UAE – ADGM** | ADGM regulations | ADGM ETR regime (2021) | **Adopted (2021)** | – | [S1]. Singapore–ADGM TradeTrust eBL/trade-finance pilot (MAS, IMDA, FSRA, DBS, Emirates NBD, Standard Chartered), Nov 2021 [S29] |
-| **UAE – onshore** | Federal Decree-Law 46/2021 on Electronic Transactions and Trust Services (eIDAS-like; repealed Federal Law 1/2006) | **Maritime Law (Federal Decree-Law 43/2023) Art. 163** (in force 29 Mar 2024): a BL "may be issued in any electronic means" with the same effect and tradability. Validity requires a method that (a) can define the legitimate holder, (b) guarantees safety, (c) lets the possessor establish possession. Commercial Transactions Law 50/2022 also cited | Not on the UNCITRAL list (**CONFLICT** with the DSAA's claim) | – | [S27][S28] |
-| **Saudi Arabia** | Electronic Transactions Law, Royal Decree M/18 (27 Mar 2007). Art. 3 excludes only (1) personal status and (2) real-property deeds, unless the competent authority approves | None found. The Commercial Maritime Law (2018/2019) eBL article is unverified | No | Not party to Hague-Visby, Hamburg or Rotterdam (per Chambers 2026) | [S20][S21]. ZATCA runs a **free "Transfer of Goods Ownership (Endorsement of Bills of Lading)" e-service**, released 10 Feb 2022, for importer-to-importer or importer-to-agent transfers [S22] |
-| **Qatar** | Electronic Commerce and Transactions Law (Decree-Law 16/2010, number unverified), which excludes negotiable instruments | **Draft MLETR-aligned law completed** (ICC Qatar MLETR Taskforce) | In progress, **stage 6** (drafting) since Jul 2025 | – | [S23][S116] |
-| **Oman** | **New Electronic Transactions Law, Royal Decree 39/2025** (signed 9 Apr 2025; Official Gazette no. 1591, 13 Apr 2025; in force the next day). Replaces RD 69/2008. Removes the old exclusions (personal status, court procedures, notarisation) but preserves Central Bank of Oman autonomy (Art. 3). Art. 10 treats an electronic document as an "original" if a technically reliable method verifies integrity | No control or transferability provisions found in the text read | No | – | [S24][S25] |
-| **Kuwait** | Law 20/2014, amended by **Decree-Law 148/2025** (published in the Official Gazette 23 Oct 2025) | None identified. Maritime Commercial Law 28/1980 Arts 176–177 still require a written BL in two originals | **No** (not on the UNCITRAL list) | **Party to the Hague Rules 1924** (accession 25 Jul 1969) | [S14][S15][S16][S17][S18][S19] |
-
-### 1.5 Kuwait in detail
-
-- **Law No. 20 of 2014 on Electronic Transactions**, official English translation hosted by KDIPA [S14]:
-  - **Art. 2** applies the law to electronic records, messages, transactions, documents and signatures in civil, commercial and administrative matters. It excluded: (A) personal status, endowment and wills; (B) real estate title deeds; **(C) "Promissory notes and negotiable bills of exchange"**; **(D) "Any event that the law requires to be expressed in a written document or to be documented or the making of which is subject to a specific provision in another law."**
-  - **Art. 3** gives electronic records the same legal effect as writing "whenever carried out pursuant to the provisions of this law".
-  - **Art. 4** makes use voluntary, but requires *explicit* consent from government bodies.
-  - Arts 19–22: protected signatures and certification services. Arts 26–27: government use. Art. 28: electronic money transfer.
-- **Decree-Law No. 148 of 2025** amending Law 20/2014:
-  - Al-Jarida (30 Sep 2025) reports the scope now covers "all records, documents, messages, transactions and electronic signatures related to all civil, commercial and administrative dispositions, **including personal status, real estate and commercial papers (الأوراق التجارية)**". It also gives electronic documents equal effect "including **registration and publicity** once the competent authority establishes an electronic register", and states that legal effect may not be denied [S15].
-  - GLA & Company cite amended **Art. 9** (conditions for legal effect of electronic documents) and **Art. 19** (protected signatures). They report publication in the Official Gazette on **23 Oct 2025**, in force on publication [S16].
-  - Al Tamimi (10 Nov 2025) describe it as amending "selected provisions" [S17].
-  - **Gap:** none of these summaries says whether exclusion (D) survived. That matters because it is what keeps the Maritime Law's written-BL requirement outside e-law. None mentions a transferable-record "control" regime either.
-  - **Inference:** DL 148/2025 is a strong enabling step for electronic negotiable instruments and state electronic registries. Without MLETR-type Art. 10–11 provisions and a Maritime Law amendment, however, a Kuwait-law negotiable eBL remains legally uncertain.
-- **Maritime Commercial Law (Decree-Law No. 28 of 1980)** [S18]:
-  - **Art. 176**: the contract of carriage "shall be made in a form of bill of lading and must be written".
-  - **Art. 177**: the BL "shall be drawn on two originals, one … handed over to the shipper and the other to the carrier", the latter stamped "non-negotiable".
-  - Dr. Tariq Alawneh (Kuwait International Law School), writing in the Kuwait University Journal of Law (June 2024), recommends that Kuwait adopt MLETR, "following the path of Bahrain, Singapore and Abu Dhabi Global Market". He suggests either expanding Law 20/2014 or passing a stand-alone ETR law, and proposes a **GCC-level unified platform** [S18].
-- **International conventions:** Kuwait acceded to the **Hague Rules (1924)** on 25 Jul 1969 [S19]. The Hague Rules are silent on electronic records, so equivalence must come from domestic law or contract (inferred).
-- **Other recent Kuwaiti digital law (context):** Decree-Law No. 10 of 2026 on digital commerce was reported in Feb 2026 [S118]. I could not access the text, so it is **unverified**.
-
 ### 1.6 United Kingdom: Electronic Trade Documents Act 2023 (ETDA)
 
 - Royal Assent 20 Jul 2023 (unverified); **in force 20 Sep 2023** [S30][S6].
@@ -169,7 +118,6 @@ UNCITRAL lists **13 jurisdictions**. The page is "updated whenever the UNCITRAL 
   - **Entry into force 180 days after the 10th ratification** [S45].
   - Signing: **CONFLICT on timing.** Ghana's Shippers' Authority says **26 Oct 2026, Accra** [S46]; Hill Dickinson (Feb 2026) said "summer 2026" [S44]. Treat 26 Oct 2026 as the latest planned date (inferred).
   - The **FIATA eFBL** is marketed as NCD-compatible [S66].
-  - For Kuwait, signing and ratifying the NCD Convention would be a fast, treaty-level route to recognising electronic negotiable cargo documents, particularly for the land corridors to Saudi Arabia, Iraq and the GCC. It is complementary to MLETR, not a substitute (inferred).
 
 ### 1.11 ICC rules and how banks accept eBLs
 
@@ -314,7 +262,6 @@ The Future International Trade Alliance consists of BIMCO, DCSA, FIATA, ICC and 
   - **GLEIF approved TradeGo as a Qualified vLEI Issuer** (9 Jul 2025) to embed vLEI credentials across eBL, e-contracts, digital payments and e-bunkering. TradeGo claims up to 90% lower payment-compliance cost [S72].
   - GLEIF and WaveBL partnered on vLEI in trade shipping (11 Jul 2024) [S72].
   - The French decree requires **eIDAS "substantial" eID** for signatories and holders, which is a regulatory benchmark for identity assurance [S33].
-  - For Kuwait: tie party identity to the LEI/vLEI plus a national eID / PACI Mobile ID and the commercial registry. This is inferred; Kuwait's LEI issuing situation was not researched.
 
 ---
 
@@ -377,23 +324,6 @@ The Future International Trade Alliance consists of BIMCO, DCSA, FIATA, ICC and 
   - Planned "digital envelope" product (GTR). Patents in the US and Singapore [S92].
 - **Secro / Covantis.** Commodity trade workflow (agri), tokenised documents, Interoperability Annex on file with the IG [S4][S93].
 - **Komgo.** Commodity trade finance workflow rather than an eBL title system. Supplies the verification engine for the FIATA eFBL [S67][S94].
-
-### 3.3 Closed platforms: why they failed (lessons for a Kuwait platform)
-
-- **TradeLens** (Maersk/IBM; launched 2018; shutdown announced 29–30 Nov 2022; offline by end Q1 2023). Maersk: "while we successfully developed a viable platform, **the need for full global industry collaboration has not been achieved**" [S95]. It failed to reach commercial viability as an independent business, and competitors were reluctant to join a Maersk-controlled platform (widely reported; inferred from [S95]).
-- **we.trade** (bank consortium; insolvent June 2022) [S96].
-- **Marco Polo** (TradeIX/R3 Corda; insolvent 22 Feb 2023). A US$12m Bank of America deal fell through. Debts were €5.2m, with liabilities exceeding assets by €2.5m. The 2021 loss was about US$29m, with cumulative losses of US$85m. Production was repeatedly delayed [S97].
-- **Contour** (R3 Corda LC network; announced 27 Oct 2023; closed 30 Nov 2023). Bank shareholders stopped funding amid a "challenging investment climate", with only 60–70 transactions a month [S96]. Its rulebook had been acquired from we.trade [S96].
-- **Common failure modes (inferred):**
-  1. Consortium or incumbent ownership deterred competitors (neutrality problem).
-  2. Closed "digital islands" with no interoperability.
-  3. Low transaction density against high fixed cost.
-  4. Permissioned blockchain added little beyond a central database.
-  5. Dependence on a few sponsors' funding.
-  - Survivors combine neutrality, IG approval, carrier anchors, pay-per-use or single-payer pricing, and (from 2025–26) standard interoperability.
-- **Kuwait implication (inferred):** a state-linked platform should be **legally neutral** (open to any IG-approved platform through PINT/CTR), **avoid lock-in**, and anchor volume through government use cases such as customs pre-arrival data, KGAC clearance, port delivery orders and Kuwait-linked GCC corridors, as CargoX does with Egypt ACI and UAE MPCI.
-
----
 
 ## 4. Architecture patterns for title transfer
 
@@ -459,16 +389,6 @@ Almost all platforms anchor hashes (of documents and transfer events) on some le
 
 **Legal interoperability problem.** Platforms' bylaws and governing laws differ, which is "friction" per DCSA [S55]. The Annex v2 is designed to work "even in jurisdictions" without ETR legislation [S53]. For a Kuwaiti platform, **Annex v2 is the practical bridge** until Kuwait enacts MLETR (inferred).
 
-### 4.8 Design recommendations for Kuwait (inferred; for discussion)
-
-- **Core:** a registry-grade control layer (Pattern A or E) with public or permissioned hash anchoring for audit (Pattern C/D technique). Alternatively, a TradeTrust-compatible token model if Kuwait is willing to rely on public chains. Either way, build to **ISO 5909 / DCSA eBL 3.0 data**, **PINT 3.0**, and **CTR** support.
-- **Legal wrapper:** platform T&C with **selectable governing law** (English / ETDA, Singapore, Bahrain, ADGM, French) plus the **DCSA Standard Annex v2**. Seek IG listing (deemed approval) with an **independent audit** (e.g. ISO 27001 plus a France-style reliability certification) [S5][S33].
-- **National layer:** once Kuwait's law is amended, a KGAC or MOCI-designated **electronic register / CTR** under DL 148/2025's electronic-register provision [S15]. Kuwait could also consider hosting a GCC CTR (Alawneh's GCC platform idea [S18]).
-- **Identity:** LEI/vLEI plus Kuwaiti national eID (PACI Mobile ID) and commercial registry number. Map these to DCSA `identifyingCodes` (GLEIF/LEI, W3C/DID) [S57].
-- **Finance:** eUCP 2.1 presentation flows; bank pledge and holder roles; anti-double-financing check against the CTR (DCSA: CTR prevents "double financing") [S53]. UAE Trade Connect / Haifin (13 participants, AED 120bn in 2023) is a precedent for invoice-duplication checking [S106].
-
----
-
 ## 5. Market data
 
 ### 5.1 eBL adoption rate (share of bills issued electronically)
@@ -519,64 +439,20 @@ Economics: DCSA/McKinsey estimate **US$6.5bn** direct savings and **US$30–40bn
   - **ONE:** US$30 BL courier fee (search).
 - **Customs filings as a revenue analogue** (from the CargoX corpus): ACI fees in the US, Canada, Japan and Brazil range from US$15 to US$40, averaging about US$25 per filing. CargoX's Egypt ACI charge is US$150 per ACID plus US$3/doc capped at US$15. UAE MPCI overage is US$2 per filing (corpus: `help/…422528…`, `help/…712853…`, `site/…what-advance-cargo-information…`).
 
-### 5.5 Middle East digital trade corridors and initiatives relevant to Kuwait
-
-| Initiative | Date | Parties | Relevance | Source |
-|---|---|---|---|---|
-| **UAE–Kuwait Virtual Trade Corridor** MoU | 4 Apr 2022 | AD Ports Group / **Maqta Gateway (ATLP)**, **Kuwait General Administration of Customs**, ADDED | Pre-arrival data sharing, cross-validation, pre-clearance, fast lanes for perishables | [S101] |
-| **Kuwait – GCC customs link (phase 1)** | 2 Jan 2026 | KGAC + GCC Customs Union Authority | Secure exchange of declaration data and supporting documents among all GCC states | [S102] |
-| **Saudi–Kuwait land customs technical link** | reported 3 Aug 2026 | Saudi and Kuwaiti customs | Pre-arrival data before Al-Khafji / Al-Ruqai crossings; railway cooperation to finish by end-2026 | [S103] |
-| **Dubai Customs – Kuwait Customs integration** | from Jan 2017 | Dubai Customs, Kuwait Customs | Risk-engine-based auto-clearance; **~70% of Kuwait port imports originate from Dubai** | [S104] (STALE, 2016/17) |
-| **Abu Dhabi Customs – GSBN** | 30 Jan 2026 | AD Customs, GSBN | Uses eBL data from GSBN for customs clearance | [S88] |
-| **CargoX – Abu Dhabi Customs – Shanghai E&P digital trade corridor** | 3 Dec 2025 (at CIIE) | CargoX, AD Customs (TradeChain uses CargoX tech), Shanghai E&P (Easipass) | China–UAE eDocument corridor | [S99] |
-| **Singapore–ADGM MLETR pilot** | Nov 2021 | MAS, IMDA, FSRA-ADGM, DBS, Emirates NBD, StanChart | First MLETR-to-MLETR cross-border eBL/finance pilot (TradeTrust) | [S29] |
-| **India–UAE Virtual Trade Corridor (MAITRI)** | announced Sep 2024; PoC scaling | India/UAE; Nhava Sheva, Deendayal, **Jebel Ali** | Paperless customs/logistics under CEPA; digital backbone for **IMEC** | [S105] |
-| **UAE Trade Connect → Haifin** | live Apr 2021 | e&, Avanza, UAE Central Bank steering committee + 7 banks (FAB, ENBD, Mashreq …) | Blockchain invoice-duplication check; 13 participants; AED 120bn (2023) | [S106] |
-| **Bahrain first ICE CargoDocs eBL import** | 23 Jul 2024 | Anglo American, Bahrain Steel, DBS, HSBC Bahrain | MLETR-country import with LC | [S76] |
-| **Qatar MLETR taskforce** | Jul 2025 | ICC Qatar, Qatar Chamber | Draft law, stage 6 | [S23] |
-| **Saudi ZATCA BL endorsement e-service** | 10 Feb 2022 | ZATCA (FASAH ecosystem) | State-run electronic transfer of cargo ownership at import | [S22] |
-| **Egypt ACI (Nafeza)** and **UAE MPCI** via CargoX | 2021– / 2025– | Egyptian Customs / UAE | Mandatory pre-arrival filing of BL data: a government-driven volume anchor | corpus |
-| Regional risk | Q1 2026 | – | Force-majeure declarations across Qatar, Iraq, UAE, **Kuwait**, Bahrain after Iranian strikes on infrastructure and shipping routes: a resilience argument for paperless documents | [S41 Q1-2026] |
-
----
-
-## 6. Implications for a Kuwait CargoX-like platform (inferred synthesis)
-
-1. **Legal roadmap.**
-   - (a) Amend Law 20/2014 (as amended by DL 148/2025) or pass a stand-alone ETR law implementing **MLETR Arts 10–12, 16–19**.
-   - (b) Amend Maritime Commercial Law 28/1980 Arts 176–177, which require a written BL in two originals.
-   - (c) Issue France-style **implementing regulations**: unicité, exclusive control, eID assurance level, integrity report, and **independent certification every ≤5 years** [S33].
-   - (d) Recognise foreign ETRs (MLETR Art. 19).
-   - (e) Consider signing and ratifying the **NCD Convention** (signing 26 Oct 2026, Accra).
-   - Qatar's July 2025 draft [S23] and Bahrain's 2018 law [S26] are the nearest GCC templates.
-2. **Until then:** offer English/ETDA-law, Singapore-law or Bahrain-law e-bills (as Credore and ICE Local Law do [S4][S73]), and join the **DCSA Standard Annex v2** to reach IG-compatible, interoperable status [S53].
-3. **IG approval** under the 2025 deemed-approval route needs "compliant e-bills only" plus reliability evidence (independent audit or certification, or industry standards). Plan ISO 27001, SOC 2 (inferred), and a formal MLETR/ETDA reliability audit [S5].
-4. **Standards stack:** DCSA eBL 3.0 (SI/TD, Issuance, Surrender), **PINT 3.0**, CTR, BIMCO eBL v2.0 (bulk, especially oil and petrochemicals, key for Kuwait), FIATA eFBL (multimodal to Iraq and Saudi Arabia), WCO DM 4.3 (customs reuse), ISO 5909, LEI/vLEI, UN/CEFACT MMT RDM [S57][S58][S65][S66][S68][S70].
-5. **Volume anchors:** as with CargoX in Egypt and the UAE, integrate with KGAC pre-arrival, the GCC customs link, the UAE–Kuwait corridor, KPA delivery orders, and KPC / petrochemical exporters' BLs (inferred).
-6. **Competitive posture:** incumbents are already free or cheap and interoperable. Differentiation should come from **Kuwait-law certainty** (once enacted), **Arabic and government integration**, and **bank connectivity (eUCP 2.1)** with NBK, KFH and others (inferred).
-
----
-
 ## Open questions / gaps
 
-1. **Kuwait DL 148/2025 full text:** does amended Art. 2 still keep exclusion (D), "any event that the law requires … in writing … or subject to a specific provision in another law"? Does it introduce any control or transferable-record concept? I could not obtain the official text (Kuwait Al-Youm) or the Tamimi full article (JS wall). Summaries: [S15][S16][S17].
-2. **Kuwait Maritime Commercial Law 28/1980:** any amendment since 1980 affecting Arts 176–177? Is a Maritime Law revision planned?
-3. **Kuwait's policy stance on MLETR:** any MOCI, CBK or KGAC statement? Its stage on the current ICC DSI tracker (the accessible version is STALE, c. 2022 [S48])?
 4. **Saudi Commercial Maritime Law (2018/19):** does it contain an electronic BL article? Not verified; the Saudi–Egyptian comparative article was inaccessible (503).
 5. **UAE onshore:** does Federal Decree-Law 46/2021 cover transferable records or exclude negotiable instruments? The DSAA says it "aligns with MLETR", but UNCITRAL lists only ADGM (**CONFLICT**). The primary text was not downloadable (TLS certificate expired on government.ae; uaelegislation.gov.ae blocked).
 6. **Qatar:** status of the draft MLETR law after July 2025; the exact law number of the current e-commerce law.
 7. **India:** does the Bills of Lading Act 2025 recognise eBLs? **CONFLICT** between DCSA [S55] and Fox Mandal [S39].
-8. **DCSA CTR:** who operates the DCSA Control Tracking Registry, what its API is, and whether third parties (e.g. a Kuwaiti national registry) can operate a CTR.
+8. **DCSA CTR:** who operates the DCSA Control Tracking Registry, what its API is, and whether third parties (e.g. a national registry) can operate a CTR.
 9. **Pricing** for ICE CargoDocs, Bolero, IQAX, edoxOnline, Secro, Enigio and TradeGo is not public. Carrier eBL fee levels in GCC ports are unknown.
-10. **Middle East presence** of Bolero, ICE, IQAX, edoxOnline, Secro and Enigio (offices, Gulf carriers such as Milaha, Asyad, KOTC and Kuwait's shipping companies, Gulf banks). Not researched in depth.
+10. **Middle East presence** of Bolero, ICE, IQAX, edoxOnline, Secro and Enigio (offices). Not researched in depth.
 11. **eBL adoption in GCC ports** (share of eBLs at Shuwaikh, Shuaiba and Mubarak Al-Kabeer ports; Jebel Ali; King Abdulaziz): no data found.
 12. **NCD Convention:** confirm the signing ceremony date and place (26 Oct 2026, Accra, per Ghana; "summer 2026" per Hill Dickinson) and list the signatories. Also the UNGA adoption date (15 vs 16 Dec 2025).
 13. **UK ETDA s.1 list and s.2(5) reliability factors:** quoted from memory; verify against legislation.gov.uk.
 14. **UCC 2022 amendments to §7-106**: details not verified.
-15. **Kuwait LEI issuance / GLEIF LOU coverage**, and PACI Mobile ID's eIDAS-equivalent assurance level: not researched.
-16. **Whether Kuwait participates in the WTO E-commerce JSI**, and any Kuwaiti digital economy agreements with MLETR clauses: not verified.
 17. **Maqta ATLP metrics:** a search summary mentioned "AED 125 million digital revenues in Q1 2025" and "100+ entities", but I could not confirm the primary source, so these figures were excluded.
-18. **Decree-Law No. 10 of 2026 (Kuwait digital commerce):** content not accessed (403).
 
 ---
 
@@ -597,11 +473,7 @@ Economics: DCSA/McKinsey estimate **US$6.5bn** direct savings and **US$30–40bn
 - **[S11]** West P&I, *Notice No. 2 2024-25: Enigio trace:original* (Apr 2024). https://www.westpandi.com/News-and-Resources/Notice-To-Members/2024-2025/No-2-2024-25-Electronic-(Paperless)-Trading-Enigio
 - **[S12]** West P&I, *No. 15 2023/24: Approval of eTEU eBL Platform* (Dec 2023). https://westpandi.com/News-and-Resources/Notice-To-Members/2023-2024/No-15-2023-24-Electronic-(Paperless)-Trading-Appro
 - **[S13]** London P&I, *Approval of the BRITC eBL system* (2 Apr 2024). https://www.londonpandi.com/insights-resources/electronic-paperless-trading-approval-of-the-britc-ebl-system-provided-by-britc-etrade-solution-co-ltd-5645/
-- **[S14]** State of Kuwait, *Law No. 20 of 2014 Concerning Electronic Transactions* (English translation, KDIPA; uploaded Aug 2022). https://kdipa.gov.kw/wp-content/uploads/2022/08/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D9%85%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%A7%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9-20-%D9%84%D8%B3%D9%86%D8%A9-2014-%D9%85%D8%AA%D8%B1%D8%AC%D9%85-%D8%A8%D8%A7%D9%84%D9%84%D8%BA%D8%A9-%D8%A7%D9%84%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A%D8%A9.pdf
 - **[S15]** Al-Jarida, *مرسومان بتعديل قانوني «المعاملات الإلكترونية» و«التوثيق»* (30 Sep 2025). https://www.aljarida.com/article/110608
-- **[S16]** GLA & Company (Legal500), *Kuwait Enacts Decree-Law No. 148 of 2025 Amending the Electronic Transactions Law* (late 2025). https://www.legal500.com/firms/238128-gla-company/c-kuwait/news-and-developments/kuwait-enacts-decree-law-no-148-of-2025-amending-the-electronic-transactions-law
-- **[S17]** Al Tamimi & Co. (Mondaq), *Updates To Kuwait's Electronic Transactions Law* (10 Nov 2025). https://webiis08.mondaq.com/contracts-and-commercial-law/1702722/updates-to-kuwaits-electronic-transactions-law ; original https://www.tamimi.com/news/updates-to-kuwaits-electronic-transactions-law/
-- **[S18]** T. S. Alawneh, "The Application of UNCITRAL MLETR in Kuwait: A Comparative Study", *Journal of Law*, Kuwait University, Vol. 48 No. 2 (June 2024). https://journals.ku.edu.kw/jol/index.php/jol/article/download/3039/2869
 - **[S19]** Hague Rules parties: Wikipedia *Hague Rules* (Kuwait accession 25 Jul 1969). https://en.wikipedia.org/wiki/Hague_Rules ; Mondaq *Demurrage payments in Kuwait* (Hague Rules applicable in Kuwait; date unverified). https://www.mondaq.com/marine-shipping/643646/demurrage-payments-in-kuwait
 - **[S20]** Saudi Arabia, *Electronic Transactions Law*, Royal Decree M/18 (27 Mar 2007), MISA translation (uploaded Aug 2025). https://misa.gov.sa/app/uploads/2025/08/Electronic-Transactions-Law.pdf
 - **[S21]** Chambers, *Shipping 2026: Saudi Arabia* (Daudpota International, 2026). https://gpg-pdf.chambers.com/shipping-2026/527/
@@ -684,10 +556,7 @@ Economics: DCSA/McKinsey estimate **US$6.5bn** direct savings and **US$30–40bn
 - **[S98]** CargoX Help Center, *Security and tracking of eBL on the CargoX Platform* (13 Jul 2026; "FREE issuance and transfer of eBLs until the end of 2026"). https://cargox.help/en/articles/398362-security-and-tracking-of-ebl-on-the-cargox-platform (corpus copy: `corpus/help/cargox.help__en__articles__398362-…md`)
 - **[S99]** CargoX, *CargoX, Abu Dhabi Customs and Shanghai E&P International sign MoU…* (3 Dec 2025). https://cargox.io/content-hub/cargox-abu-dhabi-customs-and-shanghai-ep-digital-trade-corridor
 - **[S100]** CargoX, *HMM and CargoX partner to introduce electronic BL* (25 Jun 2024). https://cargox.io/content-hub/hmm-and-cargox-partner-to-introduce-electronic-bl
-- **[S101]** Abu Dhabi Media Office, *New economic collaboration between UAE and Kuwait establishes virtual trade corridor* (4 Apr 2022). https://www.mediaoffice.abudhabi/en/economy/new-economic-collaboration-between-uae-and-kuwait-establishes-virtual-trade-corridor-to-enable-smoother-procedures-and-accelerate-trade/
 - **[S102]** LexisNexis ME, *KWT: Government launches GCC customs-link system* (8 Jan 2026). https://www.lexis.ae/2026/01/08/kwt-government-launches-gcc-customs-link-system/
-- **[S103]** Food Business MEA, *Saudi Arabia, Kuwait modernize cross-border logistics…* (3 Aug 2026). https://www.foodbusinessmea.com/?p=2162015
-- **[S104]** Dubai Customs, *Dubai–Kuwait customs electronic integration* (2016/17; STALE). https://www.dubaicustoms.gov.ae/en/mobile/Pages/newsdetails.aspx?itemid=914
 - **[S105]** Atlantic Council, *IMEC must be more than a trade route…* (2025). https://www.atlanticcouncil.org/blogs/new-atlanticist/imec-must-be-more-than-a-trade-route-digital-integration-should-be-a-priority/ ; IndBiz, *India-UAE deepen ties…* https://indbiz.gov.in/india-uae-deepen-ties-focus-on-energy-trade-connectivity/
 - **[S106]** GTR, *UAE Trade Connect rebrands as Haifin* (2023/24). https://www.gtreview.com/news/mena/uae-trade-connect-rebrands-as-haifin-eyes-international-expansion/ ; Gulf News (Apr 2021). https://gulfnews.com/business/markets/uae-goes-live-with-trade-connect-a-blockchain-based-trade-finance-platform-to-counter-fraud-risks-1.1618817132293
 - **[S107]** (reserved; Maqta ATLP metrics were not verified and are excluded)
@@ -701,5 +570,4 @@ Economics: DCSA/McKinsey estimate **US$6.5bn** direct savings and **US$30–40bn
 - **[S115]** World Ports (IAPH), *IG approves trace:original as 12th eBL provider* (Apr 2024). https://www.worldports.org/?p=451204
 - **[S116]** Qatar University QSpace record (Qatar e-commerce law does not apply to negotiable instruments). https://qspace.qu.edu.qa/handle/10576/24816?show=full
 - **[S117]** UNCITRAL News, *Bahrain enacts the UNCITRAL Model Law on Electronic Transferable Records* (2018/19). https://uncitral.un.org/zh/news/bahrain-enacts-uncitral-model-law-electronic-transferable-records
-- **[S118]** MEA Tech Watch, *Kuwait issues Decree Law No. 10/2026 to regulate digital commerce sector* (25 Feb 2026; page returned 403, title only). https://meatechwatch.com/2026/02/25/kuwait-issues-decree-law-no-10-2026-to-regulate-digital-commerce-sector/
 - **[S119]** UNCITRAL webinar, A. von Ziegler, *Rotterdam Rules and electronic transport records* (presentation). https://uncitral.un.org/sites/uncitral.un.org/files/media-documents/uncitral/en/Webinardematerializationnegotiabletransportdocuments/presentations/alexander_von_ziegler.pdf

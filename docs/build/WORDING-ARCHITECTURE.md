@@ -73,7 +73,7 @@ written beside it. The causes are structural:
    - Screenshot comparison of key pages in English, Arabic and phone width (#249), after the migration.
 7. **The migration goes by defect class**, each class moved whole so its ratchet falls: document and party names;
    counts; dates; next-step leads; notices and e-mails; the rest. The Arabic of each class is checked against
-   `ARABIC-TERMS.md` (the glossary) and goes to the owner for review as it lands.
+   `RUSSIAN-TERMS.md` (the glossary) and goes to the owner for review as it lands.
 
 ## Not changing
 
@@ -140,7 +140,7 @@ they are; the catalogue changes where the words come from, not what the rules de
   regulation/antidumping.ts stays as written, as law.ts does (it loads before the catalogue). 2,247 messages are marked
   `moved`; 793 hand-composed sentences remain.
 - 16 November: the files whose English spells out a body's initials (D755): agency.ts, conformity.ts, guide.ts and
-  ending.ts run their sentences through spellOut ("PAI" reads "Public Authority for Industry (PAI)" the first time);
+  ending.ts run their sentences through spellOut ("FCS" reads "Federal Customs Service (FCS)" the first time);
   their 36 catalogue messages go through it too (`spelled`), so they read as before. 2,281 messages are marked
   `moved`; 756 hand-composed sentences remain.
 - 16 November: the sentences built in a step's language (D756): limits.ts whole, filing.ts and plan.ts in part, with

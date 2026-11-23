@@ -12,7 +12,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// A body's circular in Sila (docs/build/REGULATORY-GAPS.md): fixed rules read the codes, goods and countries it names
+// A body's circular in Sila: fixed rules read the codes, goods and countries it names
 // and what in Sila they touch; Sila's reviewer records the body's ban with its reference, every open file with those
 // goods from there shows it to its parties and to customs, and it goes when the body lifts it.
 

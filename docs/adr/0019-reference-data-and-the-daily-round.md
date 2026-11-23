@@ -8,9 +8,9 @@ work in Sila heard of nothing unless they were signed in. A working platform dec
 every time, and keeps files moving without anyone at Sila stepping in.
 
 **Decision.**
-- **The goods are their lines in Kuwait's tariff.** The importer (or its broker) finds them by name or code in the
+- **The goods are their lines in the ТН ВЭД ЕАЭС tariff.** The importer (or its broker) finds them by name or code in the
   tariff and picks the 12-digit lines (`components/sila/tariff-codes.tsx` GoodsPicker); each shows its duty and the
-  authorities that release it, and a line Kuwait prohibits can't be picked. The rules core takes the codes and decides
+  authorities that release it, and a line the EAEU or Russia bans can't be picked. The rules core takes the codes and decides
   the rest on the server, whatever a caller sends: the goods' name in both languages from the tariff's own words
   (`goodsName`), their kind (`goodsOf`), the approvals and documents (`retariff`). A file isn't opened without goods
   from the tariff (`goods_from_tariff`) nor for prohibited ones (`prohibited`). Correcting the goods is picking other
@@ -29,7 +29,7 @@ every time, and keeps files moving without anyone at Sila stepping in.
   (`incoterm_rule` otherwise).
 - **An agency's measure names a heading or subheading of the tariff** (4 or 6 digits that some line falls under,
   `hs_not_in_tariff` otherwise), shown with the tariff's name for it as the officer types.
-- **Sila's daily round.** From 07:00 in Kuwait, once a day (each step's command key carries the date, so a restart
+- **Sila's daily round.** From 07:00 Moscow time, once a day (each step's command key carries the date, so a restart
   doesn't repeat it and a server asleep through the morning runs it on waking), the server runs two system commands:
   `remindDue`, which tells whoever owes a document overdue or due within two days (a supplier, forwarder or agent by
   e-mail with its link, which lists them; anyone else in their workspace), once a day per document and recorded on the

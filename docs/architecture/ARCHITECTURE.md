@@ -24,7 +24,7 @@ that shows it, and what keeps it safe. Decisions and their reasons are in `docs/
                    ▼                               ▼
            PostgreSQL (Neon in               object storage
            development and staging;          (Postgres chunks first,
-           Kuwait for production data)        S3-compatible later)
+           Russia for production data)        S3-compatible later)
 
    Keycloak 26 (realm `sila`): people's sign-in, second factor and passkeys; the browser signs in on its pages and the
    app server is its OpenID Connect client (section 6)
@@ -188,13 +188,13 @@ Decision record: [ADR 0015](../adr/0015-keycloak.md) (replaces 0004).
 
 Uploads go to `POST /api/blobs`: size and type checked against the bytes, SHA-256 computed while streaming, stored once
 per hash. The document's fingerprint is that hash. Until a reader clears the bar for a document type (`research/21`,
-gate G2 in `research/23`), live mode takes the document's fields by structured entry from the sender, prefilled from
+gate G2), live mode takes the document's fields by structured entry from the sender, prefilled from
 the file, and the sender confirms them; nothing is invented. Documents Sila produces (the declaration sheet, bank sets,
 the WCO dataset) are generated from confirmed fields.
 
 ## 8. Reference data
 
-Kuwait's tariff (`web/public/data/kw-tariff.json`: headings, lines, duty, agencies, decrees) is imported into
+The ТН ВЭД ЕАЭС tariff (`web/public/data/ru-tariff.json`: headings, lines, duty, measures, decrees) is imported into
 `ref_tariff_*` tables with a version and its source; the API serves lookups and the browser keeps using the same
 file for instant checks. Document rules, posts and agency measures are rows the admin, the heads of posts and the
 agencies change through commands, each change in the audit log.
@@ -216,7 +216,7 @@ admin and not sent again (`server/src/mail/once.ts`). Open screens hear `changed
 | CI | GitHub Actions, Keycloak in a container with the realm from `infra/keycloak` | PostgreSQL service container | Fixtures |
 | Staging | Render (app server) | Neon, Frankfurt | Synthetic and demo scenarios only |
 | Rehearsal | This container, from `infra/stack` (section 19) | PostgreSQL in the stack, Sila and Keycloak apart | Fixtures |
-| Production | Kuwait (gate G1), from `infra/stack` | PostgreSQL in Kuwait, two sites | Real |
+| Production | Russia (gate G1; 152-ФЗ), from `infra/stack` | PostgreSQL in Russia, two sites | Real |
 
 Configuration is environment variables only (`server/.env.example`); secrets never enter git.
 
@@ -225,7 +225,7 @@ Configuration is environment variables only (`server/.env.example`); secrets nev
 TLS everywhere; secure headers; strict content security policy on the live build; sign-in, passwords and the second
 factor at Keycloak (brute-force protection, password policy); hashed session and link tokens; optional MFA for everyone; CSRF header; rate limits; parameterised SQL only; JSON size limits; upload type and
 size checks; append-only audit; least-privilege database role for the app (it owns nothing: section 19); secrets from the environment; dependency and
-secret scanning in CI. No real customer data before gate G1 (Kuwait hosting, penetration test, DPIA).
+secret scanning in CI. No real customer data before gate G1 (hosting in Russia, penetration test, the personal-data assessment).
 
 ## 12. Scaling
 
@@ -318,11 +318,11 @@ Decision record: [ADR 0013](../adr/0013-reference-data-and-screening.md).
 | Screening | `server/src/screening/screening.ts`, tables `screened`, `sanction_hits`, command `screened` | Who is due (new, renamed, or lists changed); a possible match raised once, to the verification's evidence or as an alert |
 | For Sila | `GET /api/screening`, `POST /api/screening/run`, Admin › Monitoring › Sanctions lists | Each list's state and errors; screening now |
 | Registry check | `server/src/registries/gleif.ts`, `GET /api/registries/lei` | The Global LEI register's record for a company, with its registration authority named |
-| Benchmarks | `server/src/reference/comtrade.ts`, table `ref_benchmarks`, `State.benchmarks` | Kuwait's imports per product and origin from UN Comtrade, for the goods lines on files; read by `valuationOf` |
+| Benchmarks | `server/src/reference/comtrade.ts`, table `ref_benchmarks`, `State.benchmarks` | The exporters' exports to Russia per product and origin from UN Comtrade, for the goods lines on files; read by `valuationOf` |
 | Tariff | `server/src/reference/tariff.ts`, tables `ref_tariff_versions`, `ref_tariff_lines` | The tariff file the rules read, imported as the active version when the server starts (by its SHA-256); `GET /api/ref/tariff`, `/api/ref/tariff-version` |
-| Tariff refresh | `server/scripts/refresh-tariff.ts` (`npm run ref:tariff`), `server/scripts/tariff/hs2022-headings.txt` | Kuwait's tariff from hscode-kw.com by HS 2022 heading group and PAI's conformity list, compiled into the file the rules read, with what changed against the one before |
+| Tariff refresh | `scripts/tariff/ru/build.sh` (`npm run ref:tariff`) | The ТН ВЭД ЕАЭС tariff from the EEC's chapter files, with the measure marks, the conformity lists and the preferences, compiled into the file the rules read |
 | Document rules | `server/src/reference/rules.ts`, `publishRules` in the core | The release's rules published into the database on start whenever it doesn't hold them (added, updated, retired; Sila admin's on/off and own rules kept), audited and in the ledger; posts whose head signed hear of new rules to sign |
-| Exchange rates | `server/src/reference/fx.ts`, table `ref_fx_rates`, `State.fx` | The Central Bank of Kuwait's daily table, kept by day; installed in the rules (`setRates`) on the server and in each browser. An amount in a currency without a rate has no value in dinars: no estimate, no comparison |
+| Exchange rates | `server/src/reference/fx.ts`, table `ref_fx_rates`, `State.fx` | The Bank of Russia's daily table (cbr.ru), kept by day; installed in the rules (`setRates`) on the server and in each browser. An amount in a currency without a rate has no value in roubles: no estimate, no comparison |
 | Countries | `web/src/lib/sila/countries.ts`, `server/scripts/countries.mjs` | ISO 3166-1, English and Arabic names from CLDR |
 | Schedule | `server/src/main.ts` | Lists checked every 2 minutes for being due (daily), screening right after; benchmarks every 10 minutes, a few at a time; exchange rates hourly for a day not yet fetched |
 | Keeping up | `server/src/ops/status.ts`, `GET /api/health/jobs`, `GET /api/ops`, Admin › Monitoring › System | Outbox items overdue, ledger events waiting for a batch and batches for their anchor, lists not checked, rates older than four days, no active tariff version or one read more than four months ago, rules that differ from the release; 503 for an uptime monitor (Render's own health check stays `/api/health`) |
@@ -333,7 +333,7 @@ Decision record: [ADR 0016](../adr/0016-regulation-watcher.md).
 
 | Part | Where | What it does |
 |---|---|---|
-| Sources | `server/src/regulation/sources.ts` | The government sources the document rules cite: KGAC's circulars and instructions, KPA's shipping-agent process and fees, PAFN's procedures manual, the US ITA guide to Kuwait's import documents; for each, the rules that cite it and the markers where its content runs |
+| Sources | `server/src/regulation/sources.ts` | The government sources the document rules cite: the wordings in force on pravo.gov.ru, the EAEU's acts and their amendments on its legal portal, the FCS's and Rosselkhoznadzor's pages; for each, the rules that cite it and the markers where its content runs |
 | Reading | `server/src/regulation/watch.ts`, table `reg_sources` | A page read into lines (a table row a line; menus, scripts and counters out), cut to its content, compared with the last read line by line; a document by its bytes; the first read a baseline; a failure keeps the last good read, with why |
 | A change | command `regulationChanged`, table `reg_changes`, `State.regChanges` | The lines the source says now and no longer says, to Sila's admin; seen by Sila only (`viewFor`) |
 | The decision | command `decideRegChange` (signed), `canReviewRegulation` in `policy.ts` | Sila's reviewer: no change to the rules, or the rules changed for it, and why; audited and in the ledger |
@@ -344,7 +344,7 @@ Decision record: [ADR 0016](../adr/0016-regulation-watcher.md).
 ## 19. Production
 
 The production setup (`infra/stack/compose.yaml`): one definition that runs on any host with Docker, rehearsed on 25
-October 2026 (`docs/build/PREPARATION.md`, A1–A12). Staging stays on Render until the host in Kuwait is chosen.
+October 2026 (`docs/build/PREPARATION.md`, A1–A12). Staging stays on Render until the host in Russia is chosen.
 
 ```
                           browser

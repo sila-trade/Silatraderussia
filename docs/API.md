@@ -38,7 +38,7 @@ public look-ups such as `GET /api/health` and the tariff.
 | `POST /api/reader/read` | Autofill: what Sila reads from a file you uploaded, for its form. `{ "sha256": "…", "type": "INV" }`. Each field comes with its confidence; you confirm or correct it before submitting. |
 | `GET /api/bank-sets/<id>/pdf` | A bank document set as one PDF. |
 | `GET /api/files/<id>/package` | The broker's filing package as one PDF. |
-| `GET /api/ref/tariff?q=milk` · `GET /api/ref/tariff/<code>` | Kuwait's tariff lines. |
+| `GET /api/ref/tariff?q=milk` · `GET /api/ref/tariff/<code>` | The ТН ВЭД ЕАЭС tariff's lines. |
 
 ## 4. Commands
 

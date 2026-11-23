@@ -100,7 +100,6 @@ In addition, the vue-gettext catalogue at `app:80146` was parsed: 2,422 msgids i
     - `est` = Egypt Smart Trade (NAFEZA SSO, "eBL envelope" naming).
     - `demo` = a generic "customs authority" demo: ACI allowed everywhere, stricter required documents, and 18 hard-coded demo accounts for a Somalia pilot.
     - A company can also be flagged `is_authority`, i.e. a customs authority account, which hides commercial menus.
-    - **This is the direct template for a Kuwait deployment (inferred).**
 12. **i18n:** the catalogue has 12 locales (`en_GB, ar_EG, zh_Hans, es_ES, pt_PT, fr_FR, sl_SI, hr_HR, hu_HU, nl_NL, sr_RS, ko_KR`), of which **9 are user-selectable**; hr/hu/sr are partial and hidden. Arabic and Chinese are fully translated (2,421 of 2,422 msgids), and Arabic switches the layout to RTL (§7.5).
 
 ---
@@ -1741,26 +1740,6 @@ Each card has "Visit website" and "Get in touch" (mailto) buttons. Empty state: 
   - `click` (closes host dropdowns).
 
   Evidence: chunk 9629:92-134.
-
----
-
-## 8. Rebuild notes for a Kuwait platform (inferred recommendations)
-
-1. **Keep the dual-ledger model.**
-   - Pay-per-use units in integer millicents, with regular / promotional / reserved buckets, an append-only ledger (`credits_history` with balance-before/after and department) and reservations tied to pending on-chain transactions.
-   - Add a subscription layer keyed by entitlements, not by plan names. The client should only ever ask `hasAccessTo(KEY)`.
-   - Prices must be server-driven (document types, envelopes, volume tiers, promotions); CargoX still hard-codes some of them in the SPA (`PRICING`).
-2. **Payments:**
-   - bank transfer against a pro-forma with a payment reference; the payer's bank details double as KYB;
-   - card through a hosted-checkout redirect (Adyen sessions) with server-side result polling;
-   - a freight-payment aggregator;
-   - VAT logic parameterised by seller country; for Kuwait, VAT is not yet in force, so keep the tax engine configurable **(inferred)**.
-3. **KYB:** reproduce the two-signal model (bank-payer match + registry/credit-bureau lookup, e.g. Kuwait MOCI commercial registration) with a manual review queue, duplicate detection at signup and a merge workflow. Put all company-detail changes behind a staff review.
-4. **Admin console:**
-   - change-request review, KYB queue, duplicate merge, manual unit adjustments (with "performed by staff" attribution), subscription and license overrides, postpay configs per service, OCR/AI job overrides;
-   - banner, popup and changelog CMS; feature flags with percentage and company allow-lists.
-5. **Tenancy:** the `cargox | est | demo` whitelabel strategy + `is_authority` accounts + a `Cargox-Whitelabel-Strategy` header is the pattern for a national single window (e.g. a "KW" tenant with Arabic RTL as default and the customs authority as an `is_authority` company).
-6. **Security baseline to match:** 2FA for all, per-company IP ranges, approved domains, Google/Microsoft workspace SSO with home-realm discovery, strong-password policy with forced reset, idle timeout shared across sub-apps via a parent-domain cookie, and force-logout via WebSocket. Every change should be written to a categorised company audit log with CSV/PDF export.
 
 ---
 

@@ -2,17 +2,15 @@
 # The gate before a commit, cheapest first, each stage in parallel where it can be, and only what changed:
 #   scripts/check.sh                     typecheck both packages, lint the changed web files, the server core tests
 #   scripts/check.sh --db                and the database tests (Postgres and Keycloak running)
-#   scripts/check.sh --e2e "bank decl"   and those browser suites, side by side (the web build first, if web/src
-#                                        changed since the last one)
 #   scripts/check.sh --full              core and database tests and the build, every walk with its checks on every
 #                                        party's screen at every step, and CI's own gates on them: the text audit and
 #                                        the coverage floor (what CI's release run does, on this machine, when wanted:
-#                                        no release waits on it; browser suites only as named)
+#                                        no release waits on it; the live browser suites run in CI's release run)
 set -u
 cd "$(dirname "$0")/.."
-db=0; e2e=""; full=0
+db=0; full=0
 while [ $# -gt 0 ]; do case "$1" in
-  --db) db=1 ;; --full) full=1; db=1; export SILA_WALKS=full ;; --e2e) shift; e2e="$1" ;; *) echo "unknown option $1"; exit 2 ;;
+  --db) db=1 ;; --full) full=1; db=1; export SILA_WALKS=full ;; *) echo "unknown option $1"; exit 2 ;;
 esac; shift; done
 log=$(mktemp -d); fail=0
 # (--full keeps what each party is told, for the text audit after: CI does the same)
@@ -51,12 +49,10 @@ build() {
   if [ -f web/out/index.html ] && [ -z "$(find web/src web/public -newer web/out/index.html -print -quit)" ]; then echo "   web/out is current"; return 0; fi
   (cd web && npm run build > "$log/build" 2>&1) || { tail -30 "$log/build"; return 1; }
 }
-browser() { NODE_PATH="$(npm root -g):$PWD/web/node_modules" bash web/tests/e2e/run.sh $e2e; }
 
 stage "types and lint" types
 stage "server tests" tests
 [ $full -eq 1 ] && { stage "text audit" audit; stage "coverage floor" floor; }
-# (browser suites only as named: never all of them)
-if [ -n "$e2e" ]; then stage "web build" build && stage "browser suites" browser; elif [ $full -eq 1 ]; then stage "web build" build; fi
+if [ $full -eq 1 ]; then stage "web build" build; fi
 rm -rf "$log"
 exit $fail

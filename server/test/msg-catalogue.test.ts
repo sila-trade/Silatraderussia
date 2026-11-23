@@ -79,7 +79,7 @@ describe("the message catalogue", () => {
   });
 });
 
-// (docs/build/ARABIC-TERMS.md, Agreement: a company's name doesn't tell its gender, "شركة نور" or "المرقاب", so no verb
+// (Agreement: a company's name doesn't tell its gender, "شركة نور" or "المرقاب", so no verb
 // agrees with it: before it, a verb is masculine and its subject the part the company plays ("طلب المستورد {importer}",
 // or `role: true`); after it, no verb at all. Customs and the agencies are feminine by name (الجمارك، الهيئة، الوزارة),
 // and "تسلّم" reads as "received" or as "taking": manual run 1 of 22 November, D898)

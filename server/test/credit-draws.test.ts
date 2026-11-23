@@ -10,7 +10,7 @@ import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// One letter of credit over several shipments (docs/build/WORKFLOW-GAPS.md §5.2, row 11): a credit allows partial
+// One letter of credit over several shipments: a credit allows partial
 // shipments unless it says otherwise (field 43P; UCP 600 Art. 31 a). A further shipment under a credit already on
 // another of the importer's files, to the same supplier, opens with the importer's copy of that credit and no proforma
 // of its own; the supplier is asked at once for what it ships and presents. Each file's invoice draws on the credit:

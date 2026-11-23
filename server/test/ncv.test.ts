@@ -13,7 +13,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // Goods of no commercial value (samples, or goods replaced free of charge under a warranty), as the importer opens the
 // file: nothing is paid, so no deal comes first and no bank is in it. The supplier sends its proforma invoice stating the
 // goods' value for customs with its shipping documents, and customs charges duty on that value: Sila assumes no
-// exemption (docs/build/WORKFLOW-GAPS.md §5.2, row 16).
+// exemption.
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gorizont", person: "p-sokolova" };

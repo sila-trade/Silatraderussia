@@ -2,7 +2,7 @@
 // from the law, the trade's rules and the owner's decisions, apart from the app's code. Stage 2's tests compare the
 // app's checks with it; a difference means the app or the card is wrong, and each one is decided.
 //
-// The owner's decision of 18 October (PRACTICE-REVIEW.md, "Checks"): missing documents and plain errors HOLD the licensed
+// The owner's decision of 18 October: missing documents and plain errors HOLD the licensed
 // broker's approval until put right; every other difference FLAGS, and the broker may approve past it, the approval
 // recording what it went past (customs reads it where the file stands). A document a person sent back still holds the
 // approval. Preparing the declaration is never held. Decisions stay with whoever owns them: where an agency, customs or a

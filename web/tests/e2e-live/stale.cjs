@@ -1,4 +1,4 @@
-// A window that hasn't heard of a change acts on what it last saw (VERIFY-PLAN §10). Two people at the importer have
+// A window that hasn't heard of a change acts on what it last saw. Two people at the importer have
 // the same file open; one closes it (the supplier has sent documents into it, so it is cancelled); the other's window, its live updates cut, turns the file's sending to customs
 // off: Sila refuses, says why on that screen, and the screen catches up with the file as it now stands, nothing changed.
 //   BASE=http://localhost:8080 node tests/e2e-live/stale.cjs

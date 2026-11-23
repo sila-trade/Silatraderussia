@@ -9,7 +9,7 @@ import { REQUIREMENTS } from "./requirements";
 import { meets } from "./trigger";
 import { isCancelled } from "../stage";
 
-// What a government text touches in Sila (docs/build/REGULATORY-GAPS.md): a circular the watcher found changed at its
+// What a government text touches in Sila: a circular the watcher found changed at its
 // source, or one Sila's reviewer pastes. Fixed rules only, no reading for meaning: the tariff codes the text prints, the
 // goods it names from a fixed list of the words circulars use, and the countries it names; then the tariff lines under
 // those codes, the requirements that fire on them, and the open files whose goods fall under them (from those

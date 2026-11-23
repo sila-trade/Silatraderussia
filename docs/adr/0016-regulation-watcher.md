@@ -1,9 +1,9 @@
 # 0016 · A regulation watcher reads the government sources Sila's rules rest on; a reviewer decides what a change means
 
 **Context.** Sila's document rules (which documents a file needs, from whom, by when) cite the regulations they come
-from: KGAC's circulars and instructions, the Kuwait Ports Authority's process for delivery orders, PAFN's procedures for
-imported food, the US International Trade Administration's guide to Kuwait's import documents, and Kuwait's tariff with
-PAI's conformity list. Those change without notice. Rules that no longer match them make Sila ask for the wrong
+from: the EAEU's and Russia's acts on the official portals (the wordings in force on pravo.gov.ru, the acts and their
+amendments on the EAEU's legal portal), the FCS's and Rosselkhoznadzor's own pages, and the ТН ВЭД ЕАЭС tariff with the
+conformity lists. Those change without notice. Rules that no longer match them make Sila ask for the wrong
 documents. The owner asked for the current rules now and a watcher, weekly for now, easily made daily.
 
 **Decision.**
@@ -22,9 +22,10 @@ documents. The owner asked for the current rules now and a watcher, weekly for n
   itself: the watcher only notices; the publisher decides its regulation, and Sila's reviewer decides Sila's rules
   (CLAUDE.md: AI reads uploads only; every rule is a fixed rule).
 - **Only Sila sees it.** What the watcher found is Sila's to review; no other company's view carries it.
-- **Kuwait's tariff is data, not a page.** The tariff and PAI's conformity list are refreshed by `npm run ref:tariff`
+- **The tariff is data, not a page.** The tariff and the conformity lists are refreshed by `npm run ref:tariff`
   and imported as a new tariff version (the job monitoring says when the copy in use is more than four months old).
 
-**Costs.** Each source is a page Sila doesn't control: a redesign needs its markers updated. KGAC's sites answer only
-from Kuwait, so its circulars are read once Sila runs there (gate G1); until then the watcher shows them unreachable.
+**Costs.** Each source is a page Sila doesn't control: a redesign needs its markers updated. The Russian
+government's own sites answer only from Russia, so they are read once Sila runs there (gate G1); until then the
+watcher shows them unreachable.
 A change at a source is only as useful as the reviewer who reads it.

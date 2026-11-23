@@ -16,7 +16,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // courier from whoever holds them; the shipping agent issues the delivery order against one handed in, endorsed by the
 // importer (КТМ РФ ст. 148, 158). The importer records them received. The goods in before they are, its
 // bank's shipping guarantee to the carrier stands in, as it does under a credit or a collection; once they reach it, one
-// goes to the agent, which returns the guarantee (docs/build/WORKFLOW-GAPS.md §5.2, row 12).
+// goes to the agent, which returns the guarantee.
 
 const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;
 const imp = { org: "gorizont", person: "p-sokolova" };

@@ -773,13 +773,6 @@ Header: sidebar toggle, home, CargoX logo + app name ("Document Creator"/"Filing
 
 ---
 
-## 6. Rebuild implications for a Kuwait platform (short, derived from the above)
-* Split exactly like CargoX: a core "envelopes"/documents hub + separate micro-frontends for **document authoring** (DCSA 3.0 eBL JSON as canonical model + JSON-schema/zod-driven section forms + client-side PDF rendering), **filings** (country/authority routed modules; each authority = typed schema with EDIFACT-element metadata + async gateway responses over WebSocket), and **settings/billing** (entitlement-based plans, add-ons with volume/overage, card processor drop-in, PostPay).
-* Keep document *content* as opaque JSON per template version (`form_strategy_id`, `schema_type/version`) so new templates (e.g. Kuwait customs forms, invoice/packing list) can be added without backend schema changes; keep issuance operations as **server-prepared hash → client wallet signature → server submits** (never ship private keys to the server).
-* For Kuwait customs (KGAC) filings, the MPCI implementation is the best template: zod schema annotated with message-segment metadata, business-rule refinements, code lists with helper texts, AI pre-fill with per-field uncertainty flags, `convert` + `submit` + acknowledgement/assessment state machine.
-
----
-
 ## Open questions / gaps
 1. **Backend contracts** are inferred from client usage only; response shapes for `/api/subscriptions/plans/`, `/api/filings/adc/filings/{id}/`, `/api/filings/ae/mpci/filings/{id}/` (e.g. `isFormEditable`, `isFormSubmitable`, next `action`) are partial — all return 401 without login.
 2. **Actual plan/add-on prices and entitlement matrix per plan** come from the API; only help-center numbers are known (MPCI add-on $159.95/$184.95/$199.95; per-filing USD 2.00; Standard vs Basic features). Per-user subscription prices not visible.

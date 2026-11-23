@@ -1,4 +1,4 @@
-// A plant's import, from an empty database (docs/build/WORKFLOW-GAPS.md §1.1–1.2): a carton plant in Russia imports
+// A plant's import, from an empty database: a carton plant in Russia imports
 // unbleached kraftliner from China by sea, CIF, against a documentary collection through Volga Credit Bank, not on Sila. Its
 // colleague gives Minpromtorg's industrial exemption certificate on the company page, and records Minpromtorg's exemption for the
 // shipment on the file: the broker's sheet charges no duty on the line and cites it. The goods arrive before the

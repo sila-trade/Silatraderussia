@@ -8,7 +8,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Bulk on a chartered vessel (docs/build/WORKFLOW-GAPS.md §5.2, row 13): grain, cement or steel carried in bulk, under
+// Bulk on a chartered vessel: grain, cement or steel carried in bulk, under
 // a charter party bill of lading (UCP 600 Art. 22) on paper, with no containers. The seller's weight certificate (draft
 // survey or weighbridge) stands in for a packing list. Under a credit, the bill says it is subject to a charter party;
 // the banks don't examine the charter party itself.

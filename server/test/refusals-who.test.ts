@@ -105,7 +105,7 @@ describe("who may act: the refusals no test provoked", () => {
   });
 });
 
-describe("Sila's monitoring (VERIFY-PLAN J5)", () => {
+describe("Sila's monitoring", () => {
   it("a check gone red tells Sila's admin, and so does its return; nobody else hears", () => {
     const before = st.notices.length;
     COMMANDS.opsAlert(st, null, "rates", false, { en: "No rates since yesterday", ar: "لا أسعار منذ أمس" });

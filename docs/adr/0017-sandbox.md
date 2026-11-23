@@ -27,7 +27,7 @@ so the invitations, confirmations and request links Sila sends them can't be rea
   each party's link can be followed as its recipient would.
 - **The workflow simulation.** `npm run simulation -- start` puts in imaginary parties, one person each, for every
   workspace a party works in (a trading company, a customs brokerage, the heads of customs' four posts and the
-  pre-arrival desk, PAFN and PAI) through the commands production uses, and nothing else: no files, documents or
+  pre-arrival desk, Rosselkhoznadzor and Rospotrebnadzor) through the commands production uses, and nothing else: no files, documents or
   papers. Suppliers, forwarders, lines, agents and banks come in through the files' request links. That state is saved
   as the simulation's start (a copy of Sila's tables in a schema of the same database). The admin page is the workflow
   simulation: open any seat (an imaginary person has no sign-in of their own), read the mail, and one button resets

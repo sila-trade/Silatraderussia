@@ -31,7 +31,7 @@ AI has one job in Sila: reading an uploaded document into fields. Everything els
 
 ## 2. What AI does not do
 
-- **Classify goods.** HS codes come from the trader and the broker, and are checked by rule against Kuwait's tariff.
+- **Classify goods.** HS codes come from the trader and the broker, and are checked by rule against the ТН ВЭД ЕАЭС tariff.
 - **Check compliance.** Every check is a rule (section 3). There's no AI review of documents.
 - **Score risk or raise signals.** Customs' signals, an agency's suggested plan and duty at stake are all rules.
 - **Decide or approve anything**, or file anything on anyone's behalf.
@@ -42,15 +42,15 @@ AI has one job in Sila: reading an uploaded document into fields. Everything els
 
 Each rule runs on confirmed fields and codes, cites its source and gives the same answer for the same file.
 
-- **Complete:** the documents Kuwait requires for the route, origin, goods, mode and terms (the checklist rules).
+- **Complete:** the documents Russia and the EAEU require for the route, origin, goods, mode and terms (the checklist rules).
 - **Consistent:**
   - the documents agree with each other (weights, packages, values, origin, parties);
   - the documents agree with what the file declares (goods, HS codes, quantities, value).
 - **Tariff:** valid codes; prohibited goods; which agencies approve; duty.
-- **Origin:** the same country on the file, the invoice and the certificate; a duty-free GCC or Arab origin backed by its certificate and a registered producer, and not out of a free zone; the boycott list.
+- **Origin:** the same country on the file, the invoice and the certificate; a tariff preference backed by its certificate (form A, СТ-1 or the free trade agreement's), for goods and a country on the Commission's lists.
 - **Valuation:** value per unit against benchmarks, the invoice against the exporting country's export declaration, and the duty at stake.
 - **Reuse:** an invoice or an inspection report already used on another file.
-- **Agency rules:** PAFN Resolution 6/2023 (with PAFN's precautionary measures and the supplier's record of refusals); the KUCAS guidelines.
+- **Controlling bodies' rules:** the EAEU's veterinary, plant quarantine and sanitary requirements (Decisions 317, 318, 299) and the conformity rules (Decision 130/2021).
 - **The exporter:** registry and signatory checks (repeated every 30 days); daily sanctions screening. (The chamber check and the registry watch were removed on 8 Oct 2026, commit 8e8c954.)
 
 ## 4. Keeping it safe
@@ -58,7 +58,7 @@ Each rule runs on confirmed fields and codes, cites its source and gives the sam
 - **Fallback:** if the reader is down or unsure, the sender types the fields. Nothing downstream changes.
 - **Traceable:** each reading is logged with the document's fingerprint and the reader's version.
 - **On for every document type, and kept good:** Autofill is on from the first document of every type. The sender checks each field before signing and corrects what is wrong; that check is theirs. Sila measures every type (fields confirmed against fields corrected) and improves the reader where it falls short, rather than switching a type off.
-- **Hosting:** in Kuwait in production; documents are never used to train a model.
+- **Hosting:** in Russia in production; documents are never used to train a model.
 
 ## 5. Decided
 

@@ -321,7 +321,7 @@ export function surrenderee(st: Pick<State, "orgs">, s: Pick<Shipment, "agent">,
 }
 
 /**
- * A company as the subject of an Arabic sentence (docs/build/ARABIC-TERMS.md, Agreement): a verb before a company's name
+ * A company as the subject of an Arabic sentence: a verb before a company's name
  * can't know its gender ("شركة نور" or "المرقاب"), so the sentence names the part it plays on the file first, a masculine
  * noun the verb agrees with ("أرسل المورد Levant Pharma"), and its name beside it.
  */

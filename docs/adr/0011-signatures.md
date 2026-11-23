@@ -3,7 +3,7 @@
 **Context.** Every consequential act in Sila (submitting a document, issuing or surrendering an eBL, approving a
 declaration, a bank's decision, a reviewer's sign-off) is taken by a named person for their organisation, and has to
 be provable afterwards: who, what they saw, how they proved it was them. The signing step in the screens was a
-simulation; the live product needs real evidence, from the methods people actually have, without Kuwait Mobile ID
+simulation; the live product needs real evidence, from the methods people actually have, without Gosuslugi (ESIA) or a qualified electronic signature
 (PACI) until Sila is connected to it.
 
 **Decision.**
@@ -23,5 +23,5 @@ simulation; the live product needs real evidence, from the methods people actual
 - People add and remove passkeys on their account page.
 
 **Costs.** Passwords and typed names are simple electronic signatures; passkeys are stronger (possession and a
-biometric or PIN on the device). A qualified signature (PACI's Mobile ID, or a qualified certificate) is a later step
+biometric or PIN on the device). A qualified signature (a qualified certificate under 63-ФЗ, or Gosuslugi's) is a later step
 behind the same interface, as is Sila's own seal (PAdES) on the documents it produces.

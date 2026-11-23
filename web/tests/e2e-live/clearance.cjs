@@ -1,4 +1,4 @@
-// Who arranges the customs clearance (docs/build/WORKFLOW-GAPS.md §1), from an empty database: the importer opens a
+// Who arranges the customs clearance, from an empty database: the importer opens a
 // shipment by sea under CFR and leaves the clearance to its forwarder in Russia, new to Sila; the forwarder names the
 // brokerage from its link, the importer's broker already: its appointment in force covers the shipment, which is asked
 // of it at once with nothing for the importer to sign (the owner, 7 November); the broker takes the shipment. BASE=http://localhost:8080 node tests/e2e-live/clearance.cjs

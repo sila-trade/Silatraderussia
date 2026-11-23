@@ -134,7 +134,7 @@ let t;
   st = await until(col, (x) => !!x.shipments.find((s) => s.id === fileId)?.originalsSent);
   ok(st.shipments.find((x) => x.id === fileId)?.originalsSent?.courier === "DHL Express", "the supplier sends the original bills of lading by courier");
 
-  // ---- the goods are in before the originals (WORKFLOW-GAPS §5.2 row 12): the importer's bank's shipping guarantee
+  // ---- the goods are in before the originals: the importer's bank's shipping guarantee
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel("Next step").innerText().catch(() => "");
     ok(/Record the original bills of lading received/.test(step) && /sent them by DHL Express/.test(step), `the importer's step: record the original bills received once they come (${step.split("\n").slice(0, 3).join(" / ")})`); }

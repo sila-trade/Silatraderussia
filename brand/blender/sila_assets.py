@@ -1644,7 +1644,7 @@ if WHAT == "hero-plate":
 if WHAT == "onepager":
     # <outdir> onepager <width> <samples> <right|left> <height>: the film's SILA-on-sea scene for the printed one-pager.
     # The word sits in one third and clear sky fills the rest for the headline: "right" leaves the left for English,
-    # "left" mirrors the whole scene (light, sky, camera) about the word so Arabic reads from the right.
+    # "left" mirrors the whole scene (light, sky, camera) about the word.
     side = argv[4] if len(argv) > 4 else "right"
     s, sea = build_hero_v1(0.85, -127, 20, 0.24, 0.08, "landscape")
     sea.modifiers["Ocean"].time = 6.0

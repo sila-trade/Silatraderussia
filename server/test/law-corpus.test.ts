@@ -119,7 +119,7 @@ describe("the corpus", () => {
   });
 });
 
-// The registry's connections (docs/build/REGULATORY-GAPS.md, the corpus audit): every code a rule reads is a code of
+// The registry's connections: every code a rule reads is a code of
 // ТН ВЭД ЕАЭС, every rule that reads the goods fires on some of them, each rule is whole (its documents, its
 // lists, its languages), the test groups reach the lines their agency releases, the watcher watches rules that exist,
 // and the guide that explains a document names the law the rules apply.

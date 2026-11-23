@@ -13,7 +13,7 @@ done), or **not applicable** (with the reason). Paths are in this repository. Re
 | 5.2 | Information security roles and responsibilities | Yes | `README.md`, Roles | In place |
 | 5.3 | Segregation of duties | Yes | Every change passes CI before deploy; Sila admins hold no production keys; officers and agencies see only what is shared with them (`web/src/lib/sila/policy.ts`) | Partly: one-person team, so a second reviewer for changes waits on hiring |
 | 5.4 | Management responsibilities | Yes | `README.md`, Leadership; policies acknowledged yearly | In place |
-| 5.5 | Contact with authorities | Yes | `incident-response.md`: CITRA (24-hour breach notice), NCSC, the police's cybercrime unit, EU data protection authorities | In place |
+| 5.5 | Contact with authorities | Yes | `incident-response.md`: Roskomnadzor (24-hour breach notice), FSTEC, the police, EU data protection authorities | In place |
 | 5.6 | Contact with special interest groups | Yes | DCSA (eBL standards), GSO and the agencies' published sources (the regulation watcher), npm and GitHub advisories | In place |
 | 5.7 | Threat intelligence | Yes | Dependency advisories in CI (`npm audit`); sanctions lists daily; the regulation watcher; vendor security bulletins (Keycloak, Next.js, Node) followed | Partly: no paid feed |
 | 5.8 | Information security in project management | Yes | Every feature names its security effect in its ADR (`docs/adr/`); new routes are swept by `unauthenticated.test.ts` automatically | In place |

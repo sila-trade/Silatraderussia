@@ -2,8 +2,8 @@
 
 Sila is the controller of the personal data of the people who use it (accounts, seats, sign-in, signatures, messages)
 and of its own screening of parties. For the documents a company sends through Sila, the company decides what goes in
-them and who receives them; Sila holds and carries them on its instructions (a processor for that content). Laws: CITRA's
-Data Privacy Protection Regulation No. 26 of 2024, and the EU and UK GDPR for people there.
+them and who receives them; Sila holds and carries them on its instructions (a processor for that content). Laws: Federal Law
+152-ФЗ on personal data, and the EU and UK GDPR for people there.
 
 ## Records of processing (GDPR Art. 30)
 
@@ -33,7 +33,7 @@ period customs and AML law ask of the parties for their records, unless a compan
 | Erasure (Art. 17) | Self-service: Account → Delete your account, after signing in again. Every seat the account holds ends, its sign-in, sessions and API keys go, and the e-mail address is erased; the name stays on the files' records, kept for their period (Art. 17(3)(b), (e)). A company's admin closes the company's account once no file it is on is in progress. On request, Sila's admin does the same (Organisations → People → Delete account), with the reason on Sila's log. Past audit entries keep the text they were written with. The chain holds no personal data |
 | Objection and restriction (Art. 18, 21) | On request, to screening and due diligence included; weighed against the users' legal obligations |
 | Automated decisions (Art. 22) | None. A screening match goes to a Sila reviewer; decisions on a file stay with customs, the agencies and the banks in their own systems |
-| Complaint | To CITRA, or the person's data protection authority in the EU or UK |
+| Complaint | To Roskomnadzor, or the person's data protection authority in the EU or UK |
 
 Requests go to the data protection contact (`README.md`, Roles) through the contact page or e-mail. Identity is
 confirmed from the account (signed in) or by a link to the account's address. Answered within one month; extended
@@ -55,11 +55,11 @@ chain, once connected, receives only hashes and addresses.
 
 A new sub-processor is added here before it receives any data, and the users told 30 days ahead.
 
-## Transfers out of Kuwait, the EU and the UK
+## Transfers out of Russia, the EU and the UK
 
-The sandbox runs in Frankfurt. Production is to be hosted in Kuwait (CITRA's cloud framework for government data); the
-transfers above are then to Google for e-mail only, under its standard contractual clauses, and data leaves Kuwait
-only as CITRA's regulation allows.
+The sandbox runs in Frankfurt. Production is to be hosted in Russia (152-ФЗ, ст. 18 п. 5: Russian citizens' data collected into databases in Russia); the
+transfers above are then to Google for e-mail only, under its standard contractual clauses, and data leaves Russia
+only as 152-ФЗ ст. 12 allows (cross-border transfers, notified to Roskomnadzor).
 
 ## Assessment: sanctions screening and due diligence (DPIA, Art. 35)
 
@@ -75,5 +75,5 @@ only as CITRA's regulation allows.
 
 ## Breaches
 
-As `incident-response.md`: CITRA within 24 hours, an EU or UK authority within 72 hours, people affected without undue
+As `incident-response.md`: Roskomnadzor within 24 hours, an EU or UK authority within 72 hours, people affected without undue
 delay when the risk to them is high.

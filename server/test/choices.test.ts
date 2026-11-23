@@ -16,8 +16,7 @@ import { DOC_TYPES, type DocType, type State } from "@core/types";
 import { seesDoc, usersOf, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Every choice on a file, made by the party that makes it in practice and corrected after opening
-// (docs/build/WORKFLOW-GAPS.md §6): how the goods travel (the mode and post, bulk on a chartered vessel, one multimodal
+// Every choice on a file, made by the party that makes it in practice and corrected after opening: how the goods travel (the mode and post, bulk on a chartered vessel, one multimodal
 // bill by road), the telex release, drawing under a credit already issued, the payment to and from no commercial value,
 // the country of origin, and leaving the clearance to another party.
 
@@ -251,7 +250,7 @@ describe("leaving the clearance to another party, after opening", () => {
   });
 });
 
-describe("found walking every configuration against practice (WORKFLOW-GAPS §7)", () => {
+describe("found walking every configuration against practice", () => {
   it("under EXW the buyer's own carrier issues the transport document to the buyer; under FOB the seller, as shipper, has it", () => {
     const exw = open({ incoterm: "EXW Ningbo" });
     expect(item(exw, "BL")?.owner).toBe("gorizont");

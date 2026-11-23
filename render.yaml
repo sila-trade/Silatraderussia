@@ -68,11 +68,11 @@ services:
       # valuation benchmarks from UN Comtrade's public data, for the products and origins on files
       - key: BENCHMARKS
         value: "on"
-      # the Central Bank of Kuwait's exchange rates, daily, for duty estimates and the valuation checks
+      # the Bank of Russia's official exchange rates, daily, for duty estimates and the valuation checks
       - key: FX_RATES
         value: "on"
       # the regulation watcher: the government sources the document rules rest on, read weekly (REGULATION_WATCH_EVERY_HOURS
-      # 24 reads them daily); KGAC's own sites answer only from Kuwait. Off on the free plan.
+      # 24 reads them daily); the Russian government's own sites answer only from Russia. Off on the free plan.
       - key: REGULATION_WATCH
         value: "off"
       # the public chain (ADR 0009, 0022), as a plug-in: every delivery and eBL title move is recorded from now on with

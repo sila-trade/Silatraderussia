@@ -7,7 +7,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// The verification plan's stage 2 (docs/build/VERIFY-PLAN.md §5): the documents a file asks as the documents say more,
+// The verification plan's stage 2: the documents a file asks as the documents say more,
 // case by case, where one rule meets another: the credit's own calls, the importer's own ask, the origin or the
 // carriage changed after the invoice. Each expectation is written from its source first: Customs Instruction 43/2024
 // (the invoice stands for the certificate of origin and the packing list), UCP 600 Art. 14 (the documents a credit

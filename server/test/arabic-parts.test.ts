@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { partAr } from "@core/parties";
 
-// A company as the subject of an Arabic sentence (docs/build/ARABIC-TERMS.md, Agreement): the part it plays on the file,
+// A company as the subject of an Arabic sentence: the part it plays on the file,
 // a masculine noun the verb agrees with, comes before its name. Each part, by mode where the trade names it differently.
 describe("a company's part on the file, in Arabic", () => {
   const file = {

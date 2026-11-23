@@ -6,7 +6,6 @@ F = "../node_modules/@fontsource"
 FONTS = f"""
 @font-face{{font-family:'Cormorant';src:url('{F}/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2');font-weight:500}}
 @font-face{{font-family:'Cormorant';src:url('{F}/cormorant-garamond/files/cormorant-garamond-latin-600-italic.woff2');font-weight:600;font-style:italic}}
-@font-face{{font-family:'Amiri';src:url('{F}/amiri/files/amiri-arabic-700-normal.woff2');font-weight:700}}
 @font-face{{font-family:'Inter';src:url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');font-weight:100 900}}
 """
 
@@ -24,7 +23,7 @@ def tile(name, theme, uid):
       <div class="meta"><span>SILA / IDENTITY</span><span class="dots">●<i>·</i><i>·</i><i>·</i><i>·</i></span></div>
       <div class="lockup">
         <div class="mk">{mark(name, theme, uid)}</div>
-        <div class="words"><div class="en">SILA</div><div class="ar">صلة</div></div>
+        <div class="words"><div class="en">SILA</div></div>
       </div>
       <div class="coord">29.3759° N · 47.9774° E</div>
     </div>"""
@@ -64,8 +63,7 @@ header p{{font-size:13px;color:#8fa6c4;margin-top:6px;line-height:1.5;height:40p
 .words{{display:flex;flex-direction:column;align-items:flex-start;border-left:1px solid;padding-left:26px}}
 .dark .words{{border-color:#ffffff26}} .light .words{{border-color:#0e2a4f26}}
 .en{{font-family:Cormorant;font-weight:500;font-size:64px;letter-spacing:.22em;line-height:1}}
-.ar{{font-family:Amiri;font-weight:700;font-size:34px;line-height:1.1;margin-top:6px}}
-.dark .en{{color:#eaf2fc}} .dark .ar{{color:#9dbde6}} .light .en{{color:#0e2a4f}} .light .ar{{color:#3c6fb0}}
+.dark .en{{color:#eaf2fc}} .light .en{{color:#0e2a4f}}
 .small{{display:flex;gap:16px;align-items:center}}
 .app{{width:96px;height:96px;border-radius:24px;display:flex;align-items:center;justify-content:center}}
 .app.dark{{background:linear-gradient(145deg,#1d3d69,#07142a)}} .app.light{{background:linear-gradient(145deg,#ffffff,#d3e2f4);border:1px solid #ffffff30}}

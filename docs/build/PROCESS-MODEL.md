@@ -164,7 +164,7 @@ Until the switch-over: no new features, no runs, no new hand-written leads or se
   On the engine's lead all 85 picked walks pass every check of the flow (the six typical files with every page check too).
 - 22 November, later still: the turn walks (each exception a file can take) on the engine's lead, and the step list from the engine on every page.
   - A party's step list on its page is the engine's (`act-plan.ts` stepsFromActs), and the walks hold it to the file's list from the same source.
-  - The broker's appointment, as acts: the party the importer left the clearance to names the brokerage; the importer appoints it (signs the appointment, or gives the shipment to a brokerage it already appointed); a brokerage invited by e-mail registers first; the brokerage the file waits for answers, the new one where the importer changes broker. Kuwait Customs Law 10/2003 Art. 129: brokers act under the owner's authorisation.
+  - The broker's appointment, as acts: the party the importer left the clearance to names the brokerage; the importer appoints it (signs the appointment, or gives the shipment to a brokerage it already appointed); a brokerage invited by e-mail registers first; the brokerage the file waits for answers, the new one where the importer changes broker. ТК ЕАЭС ст. 401, 405: the customs representative acts on its contract with the declarant.
   - The issuer's and the shipper's verification before an eBL is drafted or issued (an eBL passes only between verified companies); a company whose papers are all in waits for Sila's reviewer.
   - An importer or brokerage still being verified is led to its papers before any act of its own: a condition on the company, not an act of the file (every command refuses it until then).
   - What customs or an agency asks for: passed on to the document's issuer, or sent by the party itself, worded with who asked and the officer's reason.
@@ -201,7 +201,7 @@ Russia's and the EAEU's:
 - the importer's own documents under EAEU technical regulations (certificate or declaration of conformity, state
   registration) are checklist rows like any other, open from the start: on a file that needs one, it leads the
   broker's wait before the supplier's answer to the order, since nothing holds it back;
-- no Murabaha act: financing is the bank's import loan against a trust receipt, answered by the bank;
+- financing is the bank's import loan against a trust receipt, answered by the bank;
 - the walks still lead from the old code by default (`workflow/source.ts`); `SILA_LEAD=acts` runs them on the engine.
 
 What Russia's rules added to the engine:

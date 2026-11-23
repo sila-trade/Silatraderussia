@@ -3,7 +3,7 @@ name: A–Z scenario
 # The whole working week through the live product, from an empty database (web/tests/e2e-live/scenario, README.md
 # "The A–Z scenario"): every party set up through Sila's admin or its own sign-up, six files through every function, eBLs
 # with another platform and a line's own system, the exceptions, the government sources and the sandbox. Real outside
-# data (the sanctions lists, UN Comtrade, the Central Bank of Kuwait's rates, the government pages through the sources
+# data (the sanctions lists, UN Comtrade, the Bank of Russia's rates, the government pages through the sources
 # mirror); everything else made for the run (keys, passwords, the chain). Screenshots, documents and logs are kept as
 # the run's artifact.
 
@@ -12,7 +12,7 @@ name: A–Z scenario
 # offers the button from the default branch's copy of this file.
 on:
   schedule:
-    # Sundays, 04:17 in Kuwait, before the working week
+    # Sundays, 04:17 in Moscow, before the working week
     - cron: "17 1 * * 0"
   workflow_dispatch:
 

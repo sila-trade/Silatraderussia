@@ -12,7 +12,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// One multimodal transport document (docs/build/WORKFLOW-GAPS.md §5.2, row 14): goods from China by sea to Dammam, then
+// One multimodal transport document: goods from China by sea to Dammam, then
 // by truck to Russia's border at Pogranichny, under one multimodal bill of lading the forwarder issues at origin (FIATA
 // FBL; UCP 600 Art. 19). It is the road file's transport document in place of the road consignment note, and a document
 // of title: its originals go by courier or through the banks, not with the truck.

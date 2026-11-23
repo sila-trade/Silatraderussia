@@ -2,7 +2,7 @@
 
 **Context.** ADR 0004 put accounts in the app server: passwords, the second factor and sessions in Sila's own code.
 Plan 23 chose Keycloak, and the owner decided to move to it: identity is security-critical code better left to a
-mature, audited server that runs in Kuwait beside Sila and can later broker PACI's Mobile ID.
+mature, audited server that runs in Russia beside Sila and can later broker Gosuslugi (ESIA).
 
 **Decision.**
 - **Keycloak authenticates people; Sila decides what they may do.** A realm `sila` holds each person's sign-in: the
@@ -37,7 +37,7 @@ mature, audited server that runs in Kuwait beside Sila and can later broker PACI
   carried over, so nobody has to reset anything. Passkeys made for Sila's own address don't move (a passkey belongs to
   the address it was made for): people add them again at Keycloak.
 - **Where it runs.** Locally and in CI, Keycloak 26 beside the app server on its own port with its own database in
-  the same PostgreSQL; in production, a second service in Kuwait (gate G1), behind the same TLS.
+  the same PostgreSQL; in production, a second service in Russia (gate G1), behind the same TLS.
 
 **Costs.** A second service to run, patch and back up. Signing a statement is now a sign-in at Keycloak, in a window
 of its own. The server's tests and every live run sign in through a running Keycloak.

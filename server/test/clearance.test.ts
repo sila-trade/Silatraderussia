@@ -11,7 +11,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Who arranges the customs clearance (docs/build/WORKFLOW-GAPS.md §1): the importer appoints its broker, or leaves the
+// Who arranges the customs clearance: the importer appoints its broker, or leaves the
 // clearance to its forwarder, the shipping line or its agent (door delivery, by sea) or the supplier under D terms. That
 // party names the brokerage; the importer signs its appointment, the authorisation being the goods owner's (EAEU Common
 // Customs Law Arts. 110–111); the broker accepts, as when the importer chose it. Until it is named, the importer may
