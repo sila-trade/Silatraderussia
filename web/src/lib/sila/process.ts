@@ -59,7 +59,7 @@ export function agencyOf(it: Pick<ChecklistItem, "type" | "agencies">): Bi | und
     }
     const and = (xs: string[]) => listIn(xs, "en");
     // a body named once stays as the tariff names it ("the Public Authority for Food and Nutrition (PAFN)")
-    const names = [...groups.values()].map((g) => (g.all.length === 1 ? g.all[0] : g.en.length ? { en: `${g.base.en} (${and(g.en)})`, ar: `${g.base.ar} (${listIn(g.ar, "ar", { and: false })})` } : g.base));
+    const names = [...groups.values()].map((g) => (g.all.length === 1 ? g.all[0] : g.en.length ? { en: `${g.base.en} (${and(g.en)})`, ar: `${g.base.ar} (${listIn(g.ar, "ar", { and: false })})`, ru: `${ruOf(g.base)} (${and(g.en)})` } : g.base));
     return { en: listIn(names.map((n) => n.en), "en"), ar: listIn(names.map((n) => n.ar), "ar"), ru: listIn(names.map((n) => ruOf(n)), "ru") };
   }
   return AGENCY[it.type];

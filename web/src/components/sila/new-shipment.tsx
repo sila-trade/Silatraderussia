@@ -145,7 +145,7 @@ function Wizard() {
       <span className="ltr block font-medium text-fg">{t.k}</span><span className="mt-0.5 block text-[12px] text-muted">{L(t.hint)}</span>
     </button>
   );
-  const sub = tx(knownLaterWords(mode).en, knownLaterWords(mode).ar);
+  const sub = tx(knownLaterWords(mode).en, knownLaterWords(mode).ar, knownLaterWords(mode).ru);
   // where documents would go if they were sent on automatically: each party, with what it uses (the parties the file
   // will name stand in under their own ids, so a new supplier or forwarder, or a broker still to accept, shows by name)
   const willShare = f.share && (mandate ? !!mandate.shareWithCustoms : mailedYours ? !!brokers.find((m) => m.broker === onSila)?.shareWithCustoms : signing || byEmail ? f.shareNew : false);

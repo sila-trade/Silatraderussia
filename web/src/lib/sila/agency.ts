@@ -16,7 +16,7 @@ import { dotted, lineOf } from "./tariff";
 import { finalOutcome, type AgencyPath, type AgencySide, type ChecklistItem, type DocType, type Line, type Measure, type Org, type Outcome, type Shipment, type State } from "./types";
 
 /** an agency as a sentence names it: in full, with the abbreviation it goes by (the Public Authority for Food and Nutrition (PAFN)) */
-const called = (o: { name?: Bi; short: Bi }) => (!o.name || o.short.en === o.name.en || o.short.en.includes("(") ? o.short : { en: `${o.name.en} (${o.short.en})`, ar: o.name.ar });
+const called = (o: { name?: Bi; short: Bi }) => (!o.name || o.short.en === o.name.en || o.short.en.includes("(") ? o.short : { en: `${o.name.en} (${o.short.en})`, ar: o.name.ar, ru: `${ruOf(o.name)} (${ruOf(o.short)})` });
 
 
 // initials of a body spelled out the first time a text uses them (spell.ts)

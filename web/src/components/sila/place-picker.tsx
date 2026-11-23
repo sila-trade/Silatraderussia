@@ -126,7 +126,7 @@ export function PortPicker({ id, label, mode, from, also, code, name, onChange, 
       <PlacePicker id={id} country={country} mode={mode} label={label} seed={code ? undefined : name} value={code ? { code, name: name || code } : null} onChange={onChange} onType={onType} />
       {!code && (
         <Select aria-label={say(countryOfWords(label))} value={country} onChange={(e) => setCountry(e.target.value)} className={cx(field, "mt-1.5")}>
-          {countriesBy((n) => tx(n.en, n.ar)).map(([c, n]) => <option key={c} value={c}>{tx(n.en, n.ar)}</option>)}
+          {countriesBy((n) => tx(n.en, n.ar, n.ru)).map(([c, n]) => <option key={c} value={c}>{tx(n.en, n.ar, n.ru)}</option>)}
         </Select>
       )}
     </div>

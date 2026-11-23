@@ -219,7 +219,7 @@ export function cardWords(screen: string, card: unknown, names: Set<string> = ne
     else if (Array.isArray(w)) for (const x of w) add(x);
     else if (w && typeof w === "object" && !("id" in w)) {
       const o = w as Record<string, unknown>, line = [o.sub, o.body, o.line, o.detail].find(isBi);
-      if (isBi(o.title) && line && o.title.en && line.en) out.push({ screen: `${screen}, its heading and line`, words: { en: tidy(`${o.title.en}\n${line.en}`), ar: tidy(`${o.title.ar}\n${line.ar}`) } });
+      if (isBi(o.title) && line && o.title.en && line.en) out.push({ screen: `${screen}, its heading and line`, words: { en: tidy(`${o.title.en}\n${line.en}`), ar: tidy(`${o.title.ar}\n${line.ar}`), ru: tidy(`${ruOf(o.title)}\n${ruOf(line)}`) } });
       for (const [k, x] of Object.entries(w)) if (k !== "data") add(x);
     }
   };

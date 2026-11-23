@@ -759,7 +759,7 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
         </div>
         {hasAgent(s.mode) && (agentFixed
           ? <p className="text-[13px] text-muted">{say(aw.agentStays)}</p>
-          : <AgentPicker id="cd-agent" mode={s.mode} s={s} value={agent} onChange={setAgent} st={st} title={((f) => tx(f.en, f.ar))(agentFieldFor(s.mode, houseBillExpected(st, s)))} />)}
+          : <AgentPicker id="cd-agent" mode={s.mode} s={s} value={agent} onChange={setAgent} st={st} title={((f) => tx(f.en, f.ar, f.ru))(agentFieldFor(s.mode, houseBillExpected(st, s)))} />)}
         <p className="text-[13px] leading-relaxed text-muted">{say(FILE_UI.aNewSupplierOrForwarder)}</p>
         </>}
       </div>

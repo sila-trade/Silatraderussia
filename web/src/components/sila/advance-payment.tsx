@@ -38,7 +38,7 @@ export function AdvancePayment({ s, me, card }: { s: Shipment; me: Me; card?: un
       {open ? <>
         <button onClick={() => { done(); setOpen(false); }} className={btn.primary}>{say(ADVANCE_UI.confirm)}</button>
         <button onClick={() => setOpen(false)} className={btn.ghost}>{say(UI.cancel)}</button>
-      </> : <button onClick={() => setOpen(true)} className={btn.primary}>{tx(cta.en, cta.ar)}</button>}
+      </> : <button onClick={() => setOpen(true)} className={btn.primary}>{tx(cta.en, cta.ar, cta.ru)}</button>}
     </div>
   </>);
   if (s.payment !== "advance") return null;

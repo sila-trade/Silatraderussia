@@ -56,7 +56,7 @@ function RecordForm({ s, me }: { s: Shipment; me: Me }) {
         {kinds.map((k) => (
           <label key={k} className={cx("flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5", kind === k ? "border-sea-400 bg-accent-soft" : "border-line")}>
             <input type="radio" name="after" checked={kind === k} onChange={() => setKind(k)} className="size-4" />
-            {{ examination: say(AFTER_FILING_UI.physicalExamination), release: tx(DOC.RELEASE.short.en, DOC.RELEASE.short.ar), reexport: say(AFTER_FILING_UI.reExportDeclared), destroy: say(AFTER_FILING_UI.destruction) }[k]}
+            {{ examination: say(AFTER_FILING_UI.physicalExamination), release: tx(DOC.RELEASE.short.en, DOC.RELEASE.short.ar, DOC.RELEASE.short.ru), reexport: say(AFTER_FILING_UI.reExportDeclared), destroy: say(AFTER_FILING_UI.destruction) }[k]}
           </label>
         ))}
       </fieldset>

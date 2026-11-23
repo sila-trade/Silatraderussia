@@ -80,7 +80,7 @@ export function goodsAtBankWords(st: Pick<State, "orgs" | "docs"> & Partial<Pick
 }
 
 type Readable = Pick<State, "orgs" | "docs" | "people">;
-const both = (f: (l: "en" | "ar") => string): Bi => ({ en: f("en"), ar: f("ar") });
+const both = (f: (l: "en" | "ar" | "ru") => string): Bi => ({ en: f("en"), ar: f("ar"), ru: f("ru") });
 
 /** Where a set's originals are before the bank holds them, to follow a line ("…. Originals not sent yet"); nothing once it does. */
 function originalsWords(st: Pick<State, "docs">, s: Shipment, set: BankSet, you: boolean, waitSaid: boolean): Bi {
@@ -165,7 +165,7 @@ export function setAtBankWords(st: Readable, s: Shipment, set: BankSet, org: str
     shortSent: shortSent(set) ? renderBi(msg("bank.setAtBankWords.5", { courier: { code: `${shortSent(set)!.courier}` } })) : undefined,
     replaced: replacementOf(set) ? renderBi(msg("bank.setAtBankWords.6", { replacedBy: { code: `${replacementOf(set)}` } })) : undefined,
     instructionBy: instructionOf(set) ? renderBi(msg("bank.setAtBankWords.7", { seller: { text: seller, owns: true } })) : undefined,
-    instruction: instructionOf(set) ? both((l) => `${upperFirst(instructionWhat(st, s, set, instructionOf(set)!)[l])}${instructionOf(set)!.note ? ` · ${instructionOf(set)!.note}` : ""}`) : undefined,
+    instruction: instructionOf(set) ? both((l) => `${upperFirst(instructionWhat(st, s, set, instructionOf(set)!)[l] ?? instructionWhat(st, s, set, instructionOf(set)!).en)}${instructionOf(set)!.note ? ` · ${instructionOf(set)!.note}` : ""}`) : undefined,
     // (with an eBL on the file the documents are released by endorsing it to the importer)
     toEndorse: renderBi(msg("bank.setAtBankWords.8", { imp: { text: imp } })),
     standing: setStandingWords(st, s, set, org),

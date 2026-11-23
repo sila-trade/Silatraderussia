@@ -91,7 +91,7 @@ export function RequirementSheet({ s, me, itemKey, onClose, onSubmit, onRemind, 
           </div>
           {askable && asking && (
             <div className="mt-3 space-y-3 border-t border-line pt-3">
-              <AgentPicker id="ask-agent" mode={s.mode} s={s} value={agent} onChange={setAgent} st={me.st} title={((f) => tx(f.en, f.ar))(agentFieldFor(s.mode, houseBillExpected(me.st, s)))} />
+              <AgentPicker id="ask-agent" mode={s.mode} s={s} value={agent} onChange={setAgent} st={me.st} title={((f) => tx(f.en, f.ar, f.ru))(agentFieldFor(s.mode, houseBillExpected(me.st, s)))} />
               <div className="flex flex-wrap gap-2">
                 <button disabled={!agent || !partyOk(agent)} onClick={() => { askForOrder(me.actor, s.id, agent!); setAsking(false); onClose(); }} className={btn.primary}><Send className="size-4 rtl:-scale-x-100" />{say(SHEET_UI.askForTheDeliveryOrder)}</button>
                 <button onClick={() => setAsking(false)} className={btn.ghost}>{say(UI.cancel)}</button>

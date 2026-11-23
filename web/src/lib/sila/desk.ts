@@ -63,7 +63,7 @@ export type Desk = {
 
 const rule = (when: Bi, then: Bi, cs: Cite[]): PlanRule => ({ when, then, cite: cs, basis: citeText(cs) });
 /** an agency as a sentence names it: in full, with the abbreviation it goes by */
-const called = (o: { name?: Bi; short: Bi }) => (!o.name || o.short.en === o.name.en || o.short.en.includes("(") ? o.short : { en: `${o.name.en} (${o.short.en})`, ar: o.name.ar });
+const called = (o: { name?: Bi; short: Bi }) => (!o.name || o.short.en === o.name.en || o.short.en.includes("(") ? o.short : { en: `${o.name.en} (${o.short.en})`, ar: o.name.ar, ru: `${ruOf(o.name)} (${ruOf(o.short)})` });
 
 const SAMPLED = b("Samples for the lab; goods held until the results", "عينات للمختبر، وتُحجز البضاعة حتى ظهور النتائج", "Пробы в лабораторию; товары задерживаются до получения результатов");
 

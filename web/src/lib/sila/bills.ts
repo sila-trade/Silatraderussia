@@ -150,8 +150,8 @@ export function guaranteeLine(st: Pick<State, "orgs" | "docs">, s: Shipment, org
   const r = readerOf(s, org), imp = nameOf(st, s.importer, b("the importer", "المستورد", "импортер"));
   const bank = r === "importer" ? (g.bank ? nameOf(st, g.bank, b("your bank", "بنككم", "ваш банк")) : b("your bank", "بنككم", "ваш банк")) : nameOf(st, g.bank, fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } })));
   const agent = nameOf(st, s.agent, agentOf(st, s));
-  const on = { en: fmtDate(g.on, "en"), ar: fmtDate(g.on, "ar") };
-  const dated = (at: string) => ({ en: fmtDate(at, "en"), ar: fmtDate(at, "ar") });
+  const on = { en: fmtDate(g.on, "en"), ar: fmtDate(g.on, "ar"), ru: fmtDate(g.on, "ru") };
+  const dated = (at: string) => ({ en: fmtDate(at, "en"), ar: fmtDate(at, "ar"), ru: fmtDate(at, "ru") });
   // (the agent's part ends with the original in its hands and the guarantee given back: what the bank does after is not its)
   if (g.back && r === "agent") {
     const d = dated(g.back.at);

@@ -604,7 +604,7 @@ function releasedTo(st: State, org: string): State {
       .map((i) => (i.brokerAsk && org !== s.importer && org !== s.broker ? { ...i, brokerAsk: undefined } : i))
       .map((i) => (i.alsoAsked && org !== s.importer && org !== i.owner ? { ...i, alsoAsked: undefined } : i))
       .map((i) => (i.doc && hide.has(i.doc) ? heldItem(i) : i))
-      .map((i) => (ownOne(i) ? { ...i, label: { en: i.label.en.replace(new RegExp(` ${i.part}$`), ""), ar: i.label.ar.replace(new RegExp(` ${i.part}$`), "") } } : i));
+      .map((i) => (ownOne(i) ? { ...i, label: { en: i.label.en.replace(new RegExp(` ${i.part}$`), ""), ar: i.label.ar.replace(new RegExp(` ${i.part}$`), ""), ru: ruOf(i.label).replace(new RegExp(` ${i.part}$`), "") } } : i));
     // a step written by another body than the viewer
     // (a step written before the company was kept on it: by the name it was written under)
     const otherBody = (x: LedgerEvent) => x.by ? x.by !== org && isGov(st, x.by)

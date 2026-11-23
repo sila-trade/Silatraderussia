@@ -34,7 +34,7 @@ export const inPriceWords = (rule: string): Bi => fragment(msg("goods.goodsWaiti
 export const afterImportField: Bi = b("Duty and delivery after import included in the price, if the invoice shows them apart", "الرسوم والتوصيل بعد الاستيراد المشمولة في السعر، إن فصلتها الفاتورة", "Пошлина и доставка после ввоза включены в цену, если инвойс указывает их отдельно");
 /** A D-term price's costs after import, shown apart on the invoice and taken off the customs value (value.ts afterImport). */
 export const afterImportWords = (a: { amount: number; currency: string }): { line: Bi; note: Bi } => ({
-  line: renderBi(msg("goods.afterImportOff", { amount: { text: { en: fmtMoney(a.amount, a.currency, "en"), ar: fmtMoney(a.amount, a.currency, "ar") } } })),
+  line: renderBi(msg("goods.afterImportOff", { amount: { text: { en: fmtMoney(a.amount, a.currency, "en"), ar: fmtMoney(a.amount, a.currency, "ar"), ru: fmtMoney(a.amount, a.currency, "ru") } } })),
   note: b("The duty and the delivery after import that the invoice shows apart are taken off the value. ", "وتُطرح من القيمة الرسوم والتوصيل بعد الاستيراد كما تبيّنها الفاتورة. ", "Пошлина и доставка после ввоза, указанные в инвойсе отдельно, вычитаются из стоимости. ") });
 /** A line's code that isn't Kuwait's twelve digits, and a specific duty estimated at 5%. */
 export const shortCodeWords = (hs: string): Bi => renderBi(msg("goods.goodsWaitingWords.4", { length: { code: `${hs.length}` } }));
@@ -42,7 +42,7 @@ export const specificDutyWords = (note: string): Bi => renderBi(msg("goods.goods
 
 /** The duty a duty-free claim leaves at stake: not met (with why), or none once the certificate of origin backs it. */
 export const claimWords = (unbacked: number, problems?: Bi[]): Bi => problems
-  ? renderBi(msg("goods.claimNotMet", { problems: { list: problems.map((x) => ({ text: x })), join: "semi" }, amount: { text: { en: fmtFils(unbacked, "en"), ar: fmtFils(unbacked, "ar") } } }))
+  ? renderBi(msg("goods.claimNotMet", { problems: { list: problems.map((x) => ({ text: x })), join: "semi" }, amount: { text: { en: fmtFils(unbacked, "en"), ar: fmtFils(unbacked, "ar"), ru: fmtFils(unbacked, "ru") } } }))
   : b(`None once the certificate of origin backs the duty-free claim. About ${fmtFils(unbacked, "en")} otherwise.`, `لا رسوم بعد أن تثبت شهادة المنشأ الإعفاء، ونحو ${fmtFils(unbacked, "ar")} دونها.`, `Нет, когда сертификат о происхождении подтвердит беспошлинный ввоз. Иначе около ${fmtFils(unbacked, "ru")}.`);
 
 /** The customs system's figure against Sila's estimate. `gap`: the share it differs by. */

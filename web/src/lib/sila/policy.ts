@@ -1108,8 +1108,8 @@ export function licenceEndBlock(st: Pick<State, "orgs" | "people"> & { shipments
   const files = waiting.length > 3 ? `${listIn(waiting.slice(0, 3), "en", { and: false })} and ${waiting.length - 3} more` : listIn(waiting, "en", { and: false });
   const filesAr = waiting.length > 3 ? `${listIn(waiting.slice(0, 3), "ar", { and: false })} و${waiting.length - 3} غيرها` : listIn(waiting, "ar", { and: false });
   return { code: "licensed_first", reason: who === "own"
-    ? { en: `You are the only licensed broker at ${o.short.en}, and ${files} wait for a declaration you approve: add another licensed broker first`, ar: `أنتم المخلّص المرخّص الوحيد في ${o.short.ar}، و${filesAr} بانتظار بيان تعتمدونه: أضيفوا مخلّصاً مرخّصاً آخر أولاً` }
-    : { en: `${p.name.en} is the only licensed broker at ${o.short.en}, and ${files} wait for a declaration they approve: add another licensed broker first`, ar: `${p.name.ar} المخلّص المرخّص الوحيد في ${o.short.ar}، و${filesAr} بانتظار بيان يعتمده: أضيفوا مخلّصاً مرخّصاً آخر أولاً` } };
+    ? { en: `You are the only licensed broker at ${o.short.en}, and ${files} wait for a declaration you approve: add another licensed broker first`, ar: `أنتم المخلّص المرخّص الوحيد في ${o.short.ar}، و${filesAr} بانتظار بيان تعتمدونه: أضيفوا مخلّصاً مرخّصاً آخر أولاً`, ru: `Вы — единственный уполномоченный специалист в ${ruOf(o.short)}, и декларации, которые вы утверждаете, ждут досье (${files}): сначала добавьте другого уполномоченного специалиста` }
+    : { en: `${p.name.en} is the only licensed broker at ${o.short.en}, and ${files} wait for a declaration they approve: add another licensed broker first`, ar: `${p.name.ar} المخلّص المرخّص الوحيد في ${o.short.ar}، و${filesAr} بانتظار بيان يعتمده: أضيفوا مخلّصاً مرخّصاً آخر أولاً`, ru: `${ruOf(p.name)} — единственный уполномоченный специалист в ${ruOf(o.short)}, и декларации, которые он утверждает, ждут досье (${files}): сначала добавьте другого уполномоченного специалиста` } };
 }
 
 export function seatEndBlock(st: Pick<State, "orgs" | "people"> & { shipments?: Shipment[] }, p: Person, who: "own" | "theirs"): { code: string; reason: Bi } | null {

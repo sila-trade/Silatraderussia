@@ -97,7 +97,7 @@ function Desk({ me }: { me: Me }) {
           {views && (
             <Select value={view} onChange={(e) => setView(e.target.value)} aria-label={say(AG_AGENCY_UI.view)} className={cx(field, "w-auto min-w-0 py-2 text-fg")}>
               <option value="all">{say(AG_AGENCY_UI.allFiles)}</option>
-              {views.map((v) => <option key={v.id} value={v.id}>{tx(v.name.en, v.name.ar)}</option>)}
+              {views.map((v) => <option key={v.id} value={v.id}>{tx(v.name.en, v.name.ar, v.name.ru)}</option>)}
             </Select>
           )}
           <LocationPicker st={st} value={post} onChange={setPost} count={(posts) => at(posts).filter(live).length} />

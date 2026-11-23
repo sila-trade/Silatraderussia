@@ -24,7 +24,7 @@ export function useTx() {
 /** A sentence the rules core says (its words functions), in the reader's language. */
 export function useSay() {
   const tx = useTx();
-  return useCallback((w: Bi) => tx(w.en, w.ar), [tx]);
+  return useCallback((w: Bi) => tx(w.en, w.ar, w.ru), [tx]);
 }
 
 /** The server's password rules (server/src/auth/passwords.ts), in Arabic. */
@@ -44,7 +44,7 @@ export function problemText(e: unknown, tx: (en: string, ar: string, ru?: string
     case "email_not_verified": return say(A_AUTH_UI.confirmYourEMailAddress);
     case "too_many_attempts": return say(A_AUTH_UI.tooManyAttemptsWaitA);
     case "disabled": return say(A_AUTH_UI.thisAccountIsSwitchedOff);
-    case "weak_password": return tx(weakPasswordWords(detail, WEAK_AR[detail]).en, weakPasswordWords(detail, WEAK_AR[detail]).ar);
+    case "weak_password": return tx(weakPasswordWords(detail, WEAK_AR[detail]).en, weakPasswordWords(detail, WEAK_AR[detail]).ar, weakPasswordWords(detail, WEAK_AR[detail]).ru);
     case "email_taken": return say(A_AUTH_UI.anAccountWithThisE);
     case "link_expired": case "invitation_expired": return say(A_AUTH_UI.thisLinkHasExpiredOr);
     case "licence_needed": return say(A_AUTH_UI.giveTheLicenceNumberThe);
@@ -56,7 +56,7 @@ export function problemText(e: unknown, tx: (en: string, ar: string, ru?: string
     case "link_not_found": return say(A_AUTH_UI.thisLinkIsnTRight);
     case "join_closed": return say(A_AUTH_UI.thisLinkNoLongerOpens);
     case "join_expired": return say(A_AUTH_UI.thisLinkHasExpiredOr2);
-    case "join_domain_only": return tx(domainOnlyWords(detail).en, domainOnlyWords(detail).ar);
+    case "join_domain_only": return tx(domainOnlyWords(detail).en, domainOnlyWords(detail).ar, domainOnlyWords(detail).ru);
     case "already_on_team": return say(A_AUTH_UI.someoneThereAlreadyHasThis);
     case "join_waiting": return say(A_AUTH_UI.youHaveAlreadyAskedThe);
     case "join_full": return say(A_AUTH_UI.tooManyAreWaitingOn);

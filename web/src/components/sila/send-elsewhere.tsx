@@ -107,7 +107,7 @@ export function SendElsewhere({ doc, ship, me }: { doc: Doc; ship: Shipment; me:
                 <div className="space-y-2">
                   <label className="block text-[12px] text-muted">{say(T_SEND_ELSEWHERE_UI.codeType)}
                     <Select value={list} onChange={(e) => { setList(e.target.value); setFound(null); }} className={cx(field, "mt-1")}>
-                      {LISTS.map((l) => <option key={l.value} value={l.value}>{tx(l.en, l.ar)}</option>)}
+                      {LISTS.map((l) => <option key={l.value} value={l.value}>{tx(l.en, l.ar, l.ru)}</option>)}
                     </Select>
                   </label>
                   <label className="block text-[12px] text-muted">{say(T_SEND_ELSEWHERE_UI.receivingPartySCode)}

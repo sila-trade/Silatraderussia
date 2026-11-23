@@ -937,7 +937,7 @@ function nameOf(kw: KwLine[], whole = false): Bi {
     if (back && !/\bparts?\b/i.test(en)) en = `${back[2][0].toUpperCase()}${back[2].slice(1)} of ${lowerFirst(en.replace(/…$/, ""))}`;
     const pa = /^(parts?)( and accessories)?$/i.exec(en);
     // (the Arabic: the government's own words for the line, never reworded: officialAr)
-    return { en: pa ? partsOf(l, en) : (en.match(/[A-Za-z]/g) ?? []).length >= 3 ? en : sentence(short(l.heading.en, 0, true)), ar: officialAr(l) };
+    return { en: pa ? partsOf(l, en) : (en.match(/[A-Za-z]/g) ?? []).length >= 3 ? en : sentence(short(l.heading.en, 0, true)), ar: officialAr(l), ru: pa ? partsOf(l, en) : (en.match(/[A-Za-z]/g) ?? []).length >= 3 ? en : sentence(short(ruOf(l.heading), 0, true)) };
   };
 
   // one name for lines one of whose names takes in the other's ("Cinnamon" in "Cinnamon and cinnamon-tree flowers")
@@ -1030,7 +1030,7 @@ export function approvalsOf(codes: string[]): Bi[] | undefined {
       const g = groups.get(auth) ?? { head: bodyName(auth as BodyId), parts: [] };
       g.head = bodyName(auth as BodyId);
       const full = bodyName(body);
-      const part = { en: listIn(full.en.split(", ").slice(1), "en", { and: false }), ar: full.ar.split(/\s+[–-]\s+/).slice(1).join(" – ") || full.ar };
+      const part = { en: listIn(full.en.split(", ").slice(1), "en", { and: false }), ar: full.ar.split(/\s+[–-]\s+/).slice(1).join(" – ") || full.ar, ru: listIn(ruOf(full).split(", ").slice(1), "ru", { and: false }) };
       if (!g.parts.some((x) => x.en === part.en)) g.parts.push(part);
       groups.set(auth, g);
     } else {

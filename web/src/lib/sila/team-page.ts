@@ -21,7 +21,7 @@ export function officersPage(me: Me) {
   const people = teamShown(me);
   const log = st.audit.filter((a) => a.ws === "customs" && a.post === post);
   return {
-    sub: b(postLogWords(POSTS[post].name.en).en, postLogWords(POSTS[post].name.ar).ar, ruOf(postLogWords(POSTS[post].name.en))),
+    sub: b(postLogWords(POSTS[post].name.en).en, postLogWords(POSTS[post].name.ar).ar, ruOf(postLogWords(ruOf(POSTS[post].name)))),
     people: people.length,
     activity: people.map((p) => {
       const views = files.reduce((n, s) => n + customsSide(s).views.filter((v) => v.by === p.id).length, 0);

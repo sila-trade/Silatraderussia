@@ -371,7 +371,7 @@ const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the good
 // or to order and endorsed" with none; manual run 7, M106. A sentence that goes on after it drops it: plan.ts sentence)
 export function ruleNote(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: Pick<Shipment, "lines" | "mode" | "origin"> & Partial<Pick<Shipment, "payment" | "billKind">>, st?: Pick<State, "docs">): Bi {
   const n = noteOf(r, s, st), stop = (x: string) => (/[.!?؟]$/.test(x.trim()) ? x.trim() : `${x.trim()}.`);
-  return { en: stop(n.en), ar: stop(n.ar), ...(n.ru ? { ru: stop(n.ru) } : {}) };
+  return { en: stop(n.en), ar: stop(n.ar), ru: stop(ruOf(n)), ...(n.ru ? { ru: stop(n.ru) } : {}) };
 }
 function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: Pick<Shipment, "lines" | "mode" | "origin"> & Partial<Pick<Shipment, "payment" | "billKind">>, st?: Pick<State, "docs">): Bi {
   if (r.id === "P-PROFORMA" && s?.payment && PROFORMA_NOTE[s.payment]) return PROFORMA_NOTE[s.payment]!;
@@ -1331,6 +1331,7 @@ export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[
   const says = (d: Doc) => ({
     en: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} kg` : "", pkOff && pkOf(d) ? countOf("package", pkOf(d)).en : ""].filter(Boolean), "en"),
     ar: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} كغ` : "", pkOff && pkOf(d) ? countOf("package", pkOf(d)).ar : ""].filter(Boolean), "ar"),
+    ru: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} кг` : "", pkOff && pkOf(d) ? `мест: ${pkOf(d)}` : ""].filter(Boolean), "ru"),
   });
   const name = (d: Doc) => ({ en: docOn(s, d.type).en.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()), ar: docOn(s, d.type).ar, ru: ruOf(docOn(s, d.type)).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()) });
   // the odd one out: matches none of the others, while the others all match each other
@@ -1340,6 +1341,7 @@ export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[
       en: listIn(ds.map((d) => `the ${name(d).en} states ${says(d).en}`), "en").replace(/^t/, "T") + ".",
       // "stated in": a document's name is masculine or feminine, the verb would have to agree
       ar: ds.map((d) => `الوارد في ${name(d).ar} ${says(d).ar}`).join("، و") + ".",
+      ru: ds.map((d) => `в документе «${name(d).ru}» — ${says(d).ru}`).join("; ").replace(/^в/, "В") + ".",
     };
   }
   const rest = ds.filter((d) => d !== odd), ref = rest[0];
@@ -1349,6 +1351,7 @@ export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[
   return {
     en: `The ${name(odd).en} states ${says(odd).en}, while the ${listIn(rest.map((d) => name(d).en), "en")} state ${says(ref).en}. That is ${diffEn}.`,
     ar: `الوارد في ${name(odd).ar} ${says(odd).ar}، بينما الوارد في ${listIn(rest.map((d) => name(d).ar), "ar")} ${says(ref).ar}، أي ${diffAr}.`,
+    ru: `В документе «${name(odd).ru}» указано ${says(odd).ru}, а в документах ${listIn(rest.map((d) => `«${name(d).ru}»`), "ru")} — ${says(ref).ru}. Разница: ${listIn([dkg ? `${fmt(Math.abs(dkg))} кг ${dkg > 0 ? "больше" : "меньше"}` : "", dpk ? `мест на ${Math.abs(dpk)} ${dpk > 0 ? "больше" : "меньше"}` : ""].filter(Boolean), "ru")}.`,
   };
 }
 
@@ -2120,7 +2123,7 @@ const paperNamed = (item: ChecklistItem, doc: Doc, first: boolean): Bi => {
 };
 const listOf = (xs: Bi[]): Bi => ({
   en: listIn(xs.map((x) => x.en), "en"),
-  ar: listIn(xs.map((x) => x.ar), "ar", { serial: true }),
+  ar: listIn(xs.map((x) => x.ar), "ar", { serial: true }), ru: listIn(xs.map((x) => ruOf(x)), "ru"),
 });
 /** Where else a paper is: the file by its number when it is the same importer's; another importer's file is not named. */
 const onOther = (s: Shipment, other: Shipment, what: Bi, many: boolean): Bi => other.importer === s.importer

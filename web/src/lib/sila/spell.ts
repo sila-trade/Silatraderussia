@@ -1,3 +1,4 @@
+import { ruOf } from "../i18n";
 import type { Bi } from "../i18n";
 
 // Initials of the bodies a trader or an officer meets, spelled out where a text uses them alone: "PAFN Resolution
@@ -58,4 +59,4 @@ export function spellOut(en: string): string {
 }
 
 /** A message (or any wording) with the bodies' initials spelled out in its English, as spellOut does a text. */
-export const spelled = (x: Bi): Bi => ({ en: spellOut(x.en), ar: x.ar, ...(x.ru !== undefined ? { ru: x.ru } : {}) });
+export const spelled = (x: Bi): Bi => ({ en: spellOut(x.en), ar: x.ar, ru: spellOut(ruOf(x)), ...(x.ru !== undefined ? { ru: x.ru } : {}) });

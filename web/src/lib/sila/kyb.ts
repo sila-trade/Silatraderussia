@@ -93,7 +93,7 @@ export function usListsOf(a: KybAlert): Bi {
   const codes = [...new Set((a.matches ?? []).filter((m) => m.list === "us").map((m) => m.programs?.[0] ?? /^US-([A-Z-]+?)-/.exec(m.ref)?.[1] ?? ""))].filter(Boolean);
   const names = codes.map((c) => US_LIST[c] ?? b(c, c));
   const join = (xs: string[], and: string) => (xs.length < 2 ? xs[0] ?? "" : `${xs.slice(0, -1).join(and === " و" ? "، " : ", ")}${and}${xs[xs.length - 1]}`);
-  return names.length ? { en: `the US ${join(names.map((n) => n.en), " and the ")}`, ar: join(names.map((n) => `${n.ar} الأمريكية`), " و") } : SANCTION_LIST.us;
+  return names.length ? { en: `the US ${join(names.map((n) => n.en), " and the ")}`, ar: join(names.map((n) => `${n.ar} الأمريكية`), " و"), ru: `американские списки: ${join(names.map((n) => ruOf(n)), " и ")}` } : SANCTION_LIST.us;
 }
 
 /**

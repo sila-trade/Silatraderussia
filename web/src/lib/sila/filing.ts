@@ -396,7 +396,7 @@ export function gapsSaid(gaps: DeclarationGap[], items: number): Bi {
     return at.length > 1 ? { en: `the ${words.en} of items ${nums.en}`, ar: `${words.ar} للبنود ${nums.ar}`, ru: `${ruOf(words)} по позициям ${ruOf(nums)}` } : { en: `item ${at[0]}'s ${words.en}`, ar: `${words.ar} للبند ${at[0]}`, ru: `${ruOf(words)} по позиции ${at[0]}` };
   });
   // (", and" between the groups once one of them is itself a list, so the reader sees where each ends)
-  if (said.length > 1 && said.some((x) => / and /.test(x.en))) return { en: `${listBi(said.slice(0, -1), { and: false }).en}, and ${said[said.length - 1].en}`, ar: listBi(said).ar };
+  if (said.length > 1 && said.some((x) => / and /.test(x.en))) return { en: `${listBi(said.slice(0, -1), { and: false }).en}, and ${said[said.length - 1].en}`, ar: listBi(said).ar, ru: ruOf(listBi(said)) };
   return listBi(said);
 }
 
@@ -441,7 +441,7 @@ export function filingLeftOut(st: State, s: Shipment): { label: Bi; state: Shipm
   const shown = new Set(filingChecks(st, s).map((c) => c.key));
   return govChecks(s).filter((c) => c.state !== "pass" && !shown.has(c.key)).map((c) => {
     const out = [...new Set(c.docs.filter((id) => !govNeeds(st, s, CUSTOMS, id)).map((id) => st.docs[id]?.type).filter((t): t is NonNullable<typeof t> => !!t))].map((t) => docOn(s, t));
-    return { label: c.label, state: c.state, docs: { en: listIn(out.map((x, i) => (i ? x.en.charAt(0).toLowerCase() + x.en.slice(1) : x.en)), "en", { and: false }), ar: listIn(out.map((x) => x.ar), "ar", { and: false }) } };
+    return { label: c.label, state: c.state, docs: { en: listIn(out.map((x, i) => (i ? x.en.charAt(0).toLowerCase() + x.en.slice(1) : x.en)), "en", { and: false }), ar: listIn(out.map((x) => x.ar), "ar", { and: false }), ru: listIn(out.map((x, i) => (i ? ruOf(x).charAt(0).toLowerCase() + ruOf(x).slice(1) : ruOf(x))), "ru", { and: false }) } };
   });
 }
 /** Checks that are the parties' and their banks' business, not customs': Sila's comparison with the credit. */
