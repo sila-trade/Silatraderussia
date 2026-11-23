@@ -22,7 +22,7 @@ export const gaveExtractOnWords = (at: string): Bi => renderBi(msg("screening.ga
 /** The reviewer's decision, by what it is: a due-diligence finding, clearing an alert, confirming a US listing, suspending. */
 export type ScreeningAct = { review: DdKey } | "clear" | "listing" | "suspend";
 export function screeningActWords(act: ScreeningAct, org?: Bi): Bi {
-  if (typeof act === "object") return b(`${DD_NAME[act.review].en}: ${org?.en ?? ""}`, `${DD_NAME[act.review].ar}: ${org?.ar ?? ""}`);
+  if (typeof act === "object") return b(`${DD_NAME[act.review].en}: ${org?.en ?? ""}`, `${DD_NAME[act.review].ar}: ${org?.ar ?? ""}`, `${DD_NAME[act.review].ru ?? DD_NAME[act.review].en}: ${org?.ru ?? org?.en ?? ""}`);
   if (act === "clear") return b(`Clear the alert: ${org?.en ?? ""}`, `إغلاق التنبيه: ${org?.ar ?? ""}`, `Снять предупреждение: ${org ? ruOf(org) : ""}`);
   if (act === "listing") return b(`Confirm the listing: ${org?.en ?? ""}`, `تأكيد الإدراج: ${org?.ar ?? ""}`, `Подтвердить включение в список: ${org ? ruOf(org) : ""}`);
   return b(`Suspend ${org?.en ?? "the company"}`, `تعليق ${org?.ar ?? "الشركة"}`, `Приостановить: ${org ? ruOf(org) : "компания"}`);

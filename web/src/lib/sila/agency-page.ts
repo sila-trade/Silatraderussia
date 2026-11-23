@@ -73,7 +73,7 @@ export function agencyStepList(st: State, s: Shipment, org: Org, now: number, pl
     : !toDecide.length ? { key: "outcome", name: OUTCOME, done: OUTCOME, state: "current", form: true, text: earlier ? [earlier] : [] }
     // (the goods not here yet: the agency may record its decision before, and the file records what was open)
     : !refusals(toDecide).length ? { key: "outcome", name: OUTCOME, done: OUTCOME, state: "later", form: true,
-      hint: earlier ? b(`${earlier.en}. ${flags(toDecide)[0].reason.en}`, `${earlier.ar}. ${flags(toDecide)[0].reason.ar}`) : flags(toDecide)[0].reason }
+      hint: earlier ? b(`${earlier.en}. ${flags(toDecide)[0].reason.en}`, `${earlier.ar}. ${flags(toDecide)[0].reason.ar}`, `${earlier.ru ?? earlier.en}. ${flags(toDecide)[0].reason.ru ?? flags(toDecide)[0].reason.en}`) : flags(toDecide)[0].reason }
     : { key: "outcome", name: OUTCOME, done: OUTCOME, state: "later", hint: toDecide[0].reason };
   return [check, ...(plan ? [plan] : []), outcome];
 }

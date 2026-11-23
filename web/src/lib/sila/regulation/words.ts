@@ -12,7 +12,7 @@ const MODE: Record<string, Bi> = { sea: b("sea", "البحر", "море"), air:
 
 /** The agencies a list of KGAC numbers names, by their short names. */
 const agencies = (ns: number[]): Bi => join([...new Map(ns.map((n) => { const id = BODY_BY_KGAC[n]; return [id ?? `${n}`, id ? bodyShort(id) : fragment(msg("regulation.agencies.1", { n: { code: `${n}` } }))] as const; })).values()], ", ", "، ");
-const codes = (hs: readonly string[]): Bi => b(`codes ${listIn(hs.slice(0, 6), "en", { and: false })}${hs.length > 6 ? "…" : ""}`, `الرموز ${listIn(hs.slice(0, 6), "ar", { and: false })}${hs.length > 6 ? "…" : ""}`);
+const codes = (hs: readonly string[]): Bi => b(`codes ${listIn(hs.slice(0, 6), "en", { and: false })}${hs.length > 6 ? "…" : ""}`, `الرموز ${listIn(hs.slice(0, 6), "ar", { and: false })}${hs.length > 6 ? "…" : ""}`, `коды ${listIn(hs.slice(0, 6), "ru", { and: false })}${hs.length > 6 ? "…" : ""}`);
 
 /** A trigger in words: what on a file brings the requirement in. */
 export function triggerText(t: Trigger): Bi {
@@ -25,9 +25,9 @@ export function triggerText(t: Trigger): Bi {
     : t.origin === "least" ? b("goods of a least developed country using the EAEU's tariff preferences", "goods of a least developed country using the EAEU's tariff preferences", "товары, происходящие из наименее развитой страны — пользователя системы тарифных преференций ЕАЭС")
     : b("goods of a country outside the EAEU's tariff preferences", "goods of a country outside the EAEU's tariff preferences", "товары, происходящие из страны, не являющейся пользователем системы тарифных преференций ЕАЭС");
   if ("preference" in t) return b("Lines the list of preferential goods covers for the goods' origin", "Lines the list of preferential goods covers for the goods' origin", "Позиции, включенные в перечень преференциальных товаров для страны происхождения");
-  if ("country" in t) { const n = t.country.map((c) => COUNTRY[c] ?? b(c, c)); return b(`goods of ${listIn(n.map((x) => x.en), "en", { and: false })}`, `بضائع منشؤها ${listIn(n.map((x) => x.ar), "ar", { and: false })}`); }
+  if ("country" in t) { const n = t.country.map((c) => COUNTRY[c] ?? b(c, c)); return b(`goods of ${listIn(n.map((x) => x.en), "en", { and: false })}`, `بضائع منشؤها ${listIn(n.map((x) => x.ar), "ar", { and: false })}`, `товары из: ${listIn(n.map((x) => x.ru ?? x.en), "ru", { and: false })}`); }
   if ("from" in t) return fragment(msg("regulation.triggerText.2", { from: { date: t.from } }));
-  if ("mode" in t) return b(`by ${listIn(t.mode.map((m) => MODE[m].en), "en", { or: true })}`, `عن طريق ${t.mode.map((m) => MODE[m].ar).join(" أو ")}`);
+  if ("mode" in t) return b(`by ${listIn(t.mode.map((m) => MODE[m].en), "en", { or: true })}`, `عن طريق ${t.mode.map((m) => MODE[m].ar).join(" أو ")}`, `транспорт: ${listIn(t.mode.map((m) => MODE[m].ru ?? MODE[m].en), "ru", { or: true })}`);
   if ("firstImport" in t) return b("the product's first import", "أول استيراد للمنتج", "первый ввоз продукции");
   if ("not" in t) return fragment(msg("regulation.triggerText.3", { not: { text: triggerText(t.not) } }));
   const parts = ("all" in t ? t.all : t.any).map(triggerText);

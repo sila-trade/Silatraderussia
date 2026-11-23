@@ -50,58 +50,59 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
   // release that follows the declaration
   const after = later && (waitsFor(it, s) || !from || !isLater(it, s, now)) ? laterWords(it, s, st, true) : undefined;
   const doc = rowDoc(st, it);
-  const day = (iso: string | undefined) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"));
+  const day = (iso: string | undefined) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"), fmtDate(iso, "ru"));
   const brokerName = st.orgs[s.broker ?? ""]?.short ?? b("the broker", "المخلّص", "таможенный представитель");
   const sup = st.orgs[s.exporter]?.short ?? b("the supplier", "المورد", "поставщик"), impName0 = st.orgs[s.importer]?.short ?? b("the importer", "المستورد", "импортер");
 
   // how whoever owes it gets it, before it reaches the file: as "you" (the reader owes it) and as a third person
   const group = originGroup(s.origin.country);
-  const v = (youEn: string, youAr: string, theyEn: string, theyAr: string) => ({ you: b(youEn, youAr), they: b(theyEn, theyAr) });
+  // (in Russian the reader's own step reads as a task, in the infinitive: "выпустить и подписать")
+  const v = (youEn: string, youAr: string, theyEn: string, theyAr: string, youRu?: string, theyRu?: string) => ({ you: b(youEn, youAr, youRu), they: b(theyEn, theyAr, theyRu) });
   const against = deliveredAgainst(s, st), againstYou = deliveredAgainst(s, st, true);
   const agentName = agentOf(st, s);
   const issuer = it.owner === s.agent;
   // the goods on board a day or more ago (the file's ship date): what follows their loading is no longer to come
   const loaded = departurePassed(s.etd, now);
-  const bodies = { en: listIn(APPROVED_BODIES, "en", { or: true }), ar: listIn(APPROVED_BODIES, "ar", { or: true }) };
+  const bodies = { en: listIn(APPROVED_BODIES, "en", { or: true }), ar: listIn(APPROVED_BODIES, "ar", { or: true }), ru: listIn(APPROVED_BODIES, "ru", { or: true }) };
   const GETS: Partial<Record<string, { you: Bi; they: Bi }>> = {
-    INV: v("issue and sign it", "أصدروها ووقّعوها", "issues and signs it", "يصدرها ويوقّعها"),
-    PL: v("issue and stamp it", "أصدروها واختموها", "issues and stamps it", "يصدرها ويختمها"),
-    COO: group !== "other" && it.rule === "O-COO-A" ? v("get the certificate on form A from the country's authorised body", "احصلوا على الشهادة على النموذج A من الجهة المخولة في البلد", "gets the certificate on form A from the country's authorised body", "يحصل على الشهادة على النموذج A من الجهة المخولة في البلد")
+    INV: v("issue and sign it", "أصدروها ووقّعوها", "issues and signs it", "يصدرها ويوقّعها", "выпустить и подписать", "выпускает и подписывает"),
+    PL: v("issue and stamp it", "أصدروها واختموها", "issues and stamps it", "يصدرها ويختمها", "выпустить и заверить печатью", "выпускает и заверяет печатью"),
+    COO: group !== "other" && it.rule === "O-COO-A" ? v("get the certificate on form A from the country's authorised body", "احصلوا على الشهادة على النموذج A من الجهة المخولة في البلد", "gets the certificate on form A from the country's authorised body", "يحصل على الشهادة على النموذج A من الجهة المخولة في البلد", "получить сертификат по форме A в уполномоченном органе страны", "получает сертификат по форме A в уполномоченном органе страны")
         // (PAAF's veterinary quarantine asks it attested by Kuwait's embassy, for animals and their products)
-        : it.rule === "G-COO-VET" ? v("get it from the chamber, attested by Kuwait's embassy", "احصلوا عليها من الغرفة معتمدة من سفارة الكويت", "gets it from the chamber, attested by Kuwait's embassy", "يحصل عليها من الغرفة معتمدة من سفارة الكويت")
-          : v("get it from the chamber", "احصلوا عليها من الغرفة", "gets it from the chamber", "يحصل عليها من الغرفة"),
+        : it.rule === "G-COO-VET" ? v("get it from the chamber, attested by Kuwait's embassy", "احصلوا عليها من الغرفة معتمدة من سفارة الكويت", "gets it from the chamber, attested by Kuwait's embassy", "يحصل عليها من الغرفة معتمدة من سفارة الكويت", "получить в торговой палате", "получает в торговой палате")
+          : v("get it from the chamber", "احصلوا عليها من الغرفة", "gets it from the chamber", "يحصل عليها من الغرفة", "получить в торговой палате", "получает в торговой палате"),
     // (the line that carries the goods issues it; anyone else gets it from the line; once loaded, no more "once")
     // (in bulk on a chartered vessel, the vessel's owners or their agent for the master, as its help says: guide.ts,
     // CHARTER_BILL_ISSUER; manual run 7, M112)
     BL: s.bulk && s.mode === "sea" && it.owner !== s.line
-      ? v("get it from the vessel's owners or their agent", "احصلوا عليه من ملاك السفينة أو وكيلهم", "gets it from the vessel's owners or their agent", "يحصل عليه من ملاك السفينة أو وكيلهم")
+      ? v("get it from the vessel's owners or their agent", "احصلوا عليه من ملاك السفينة أو وكيلهم", "gets it from the vessel's owners or their agent", "يحصل عليه من ملاك السفينة أو وكيلهم", "получить у судовладельцев или их агента", "получает у судовладельцев или их агента")
       : it.owner === s.line
-      ? loaded ? v("issue it", "أصدروها", "issues it", "يصدرها") : v("issue it once the goods are loaded", "أصدروها بعد تحميل البضاعة", "issues it once the goods are loaded", "يصدرها بعد تحميل البضاعة")
-      : loaded ? v("get it from the shipping line", "احصلوا عليها من الخط الملاحي", "gets it from the shipping line", "يحصل عليها من الخط الملاحي")
-      : v("get it from the shipping line once the goods are loaded", "احصلوا عليها من الخط الملاحي بعد تحميل البضاعة", "gets it from the shipping line once the goods are loaded", "يحصل عليها من الخط الملاحي بعد تحميل البضاعة"),
-    EBL: v("pass the eBL on in Sila", "انقلوا سند الشحن الإلكتروني في صلة", "passes the eBL on in Sila", "ينقل سند الشحن الإلكتروني في صلة"),
-    AWB: v("get it from the airline when the goods fly", "احصلوا عليها من شركة الطيران عند الإقلاع", "gets it from the airline when the goods fly", "يحصل عليها من شركة الطيران عند الإقلاع"),
-    CMR: v("fill it in with the road carrier as the truck leaves", "عبّئوه مع الناقل البري عند انطلاق الشاحنة", "fills it in with the road carrier as the truck leaves", "يعبّئه مع الناقل البري عند انطلاق الشاحنة"),
+      ? loaded ? v("issue it", "أصدروها", "issues it", "يصدرها", "выпустить", "выпускает") : v("issue it once the goods are loaded", "أصدروها بعد تحميل البضاعة", "issues it once the goods are loaded", "يصدرها بعد تحميل البضاعة", "выпустить после погрузки товаров", "выпускает после погрузки товаров")
+      : loaded ? v("get it from the shipping line", "احصلوا عليها من الخط الملاحي", "gets it from the shipping line", "يحصل عليها من الخط الملاحي", "получить у судоходной линии", "получает у судоходной линии")
+      : v("get it from the shipping line once the goods are loaded", "احصلوا عليها من الخط الملاحي بعد تحميل البضاعة", "gets it from the shipping line once the goods are loaded", "يحصل عليها من الخط الملاحي بعد تحميل البضاعة", "получить у судоходной линии после погрузки товаров", "получает у судоходной линии после погрузки товаров"),
+    EBL: v("pass the eBL on in Sila", "انقلوا سند الشحن الإلكتروني في صلة", "passes the eBL on in Sila", "ينقل سند الشحن الإلكتروني في صلة", "передать электронный коносамент в Sila", "передает электронный коносамент в Sila"),
+    AWB: v("get it from the airline when the goods fly", "احصلوا عليها من شركة الطيران عند الإقلاع", "gets it from the airline when the goods fly", "يحصل عليها من شركة الطيران عند الإقلاع", "получить у авиакомпании при отправке груза", "получает у авиакомпании при отправке груза"),
+    CMR: v("fill it in with the road carrier as the truck leaves", "عبّئوه مع الناقل البري عند انطلاق الشاحنة", "fills it in with the road carrier as the truck leaves", "يعبّئه مع الناقل البري عند انطلاق الشاحنة", "заполнить с автоперевозчиком при отправке грузовика", "заполняет с автоперевозчиком при отправке грузовика"),
     // against what the file's transport document calls for: the bill surrendered, a waybill's named consignee, the
     // origin office's telex release, the air waybill's consignee, or the bank's release; the agent issues it, and the
     // broker or the importer, with no agent asked for it, collects it from the agent
-    DO: issuer ? v(`issue it against ${againstYou.en}, once the charges are paid`, `أصدروه مقابل ${againstYou.ar} بعد دفع الرسوم`, `issues it against ${against.en}, once the charges are paid`, `يصدره مقابل ${against.ar} بعد دفع الرسوم`)
+    DO: issuer ? v(`issue it against ${againstYou.en}, once the charges are paid`, `أصدروه مقابل ${againstYou.ar} بعد دفع الرسوم`, `issues it against ${against.en}, once the charges are paid`, `يصدره مقابل ${against.ar} بعد دفع الرسوم`, `выпустить по документу: ${againstYou.ru ?? againstYou.en}, после оплаты сборов`, `выпускает по документу: ${against.ru ?? against.en}, после оплаты сборов`)
       : v(`collect it from ${agentName.en}, which issues it against ${against.en} once the charges are paid,`, `استلموه من ${agentName.ar} الذي يصدره مقابل ${against.ar} بعد دفع الرسوم،`,
-        `collects it from ${agentName.en}, which issues it against ${against.en} once the charges are paid,`, `يستلمه من ${agentName.ar} الذي يصدره مقابل ${against.ar} بعد دفع الرسوم،`),
+        `collects it from ${agentName.en}, which issues it against ${against.en} once the charges are paid,`, `يستلمه من ${agentName.ar} الذي يصدره مقابل ${against.ar} بعد دفع الرسوم،`, `получить у ${agentName.ru ?? agentName.en}, который выпускает его по документу: ${against.ru ?? against.en}, после оплаты сборов,`, `получает у ${agentName.ru ?? agentName.en}, который выпускает его по документу: ${against.ru ?? against.en}, после оплаты сборов,`),
     // the freight invoice from whoever carries the goods, or books their carriage (manual run 7, M112: "get it")
-    FREIGHT: it.owner === s.forwarder ? v("issue it", "أصدروها", "issues it", "يصدرها")
-      : s.bulk && s.mode === "sea" ? v("get it from the vessel's owners", "احصلوا عليها من ملاك السفينة", "gets it from the vessel's owners", "يحصل عليها من ملاك السفينة")
-      : s.forwarder ? v("get it from your forwarder", "احصلوا عليها من وكيل الشحن", "gets it from its forwarder", "يحصل عليها من وكيل الشحن")
-      : s.mode === "air" ? v("get it from the airline", "احصلوا عليها من شركة الطيران", "gets it from the airline", "يحصل عليها من شركة الطيران")
-      : s.mode === "land" ? v("get it from the road carrier", "احصلوا عليها من الناقل البري", "gets it from the road carrier", "يحصل عليها من الناقل البري")
-      : v("get it from the shipping line", "احصلوا عليها من الخط الملاحي", "gets it from the shipping line", "يحصل عليها من الخط الملاحي"),
+    FREIGHT: it.owner === s.forwarder ? v("issue it", "أصدروها", "issues it", "يصدرها", "выпустить", "выпускает")
+      : s.bulk && s.mode === "sea" ? v("get it from the vessel's owners", "احصلوا عليها من ملاك السفينة", "gets it from the vessel's owners", "يحصل عليها من ملاك السفينة", "получить у судовладельцев", "получает у судовладельцев")
+      : s.forwarder ? v("get it from your forwarder", "احصلوا عليها من وكيل الشحن", "gets it from its forwarder", "يحصل عليها من وكيل الشحن", "получить у экспедитора", "получает у экспедитора")
+      : s.mode === "air" ? v("get it from the airline", "احصلوا عليها من شركة الطيران", "gets it from the airline", "يحصل عليها من شركة الطيران", "получить у авиакомпании", "получает у авиакомпании")
+      : s.mode === "land" ? v("get it from the road carrier", "احصلوا عليها من الناقل البري", "gets it from the road carrier", "يحصل عليها من الناقل البري", "получить у автоперевозчика", "получает у автоперевозчика")
+      : v("get it from the shipping line", "احصلوا عليها من الخط الملاحي", "gets it from the shipping line", "يحصل عليها من الخط الملاحي", "получить у судоходной линии", "получает у судоходной линии"),
     // (one list with "and submit it" after it: "insures the goods, gets the certificate and submits it", never
     // "… and sends the certificate and submits it"; manual run 13, M147)
-    INSCERT: v("insure the goods, get the certificate", "أمّنوا البضاعة واحصلوا على الشهادة", "insures the goods, gets the certificate", "يؤمّن البضاعة ويحصل على الشهادة"),
-    KTIR: v(`book the inspection with a PAI-approved body (${bodies.en})`, `احجزوا الفحص لدى جهة معتمدة من الهيئة (${bodies.ar})`, `books the inspection with a PAI-approved body (${bodies.en})`, `يحجز الفحص لدى جهة معتمدة من الهيئة (${bodies.ar})`),
-    COC: v("apply to the Public Authority for Industry with the exporter's inspection report", "تقدّموا إلى الهيئة العامة للصناعة بتقرير الفحص من المصدّر", "applies to the Public Authority for Industry with the exporter's inspection report", "يتقدّم إلى الهيئة العامة للصناعة بتقرير الفحص من المصدّر"),
-    PRE: v("file the pre-clearance in the customs system", "قدّموا التخليص المسبق في النظام الجمركي", "files the pre-clearance in the customs system", "يقدّم التخليص المسبق في النظام الجمركي"),
-    LC: v("have your bank issue it (the bank can upload it through its own link)", "اطلبوا من بنككم إصداره (ويمكن للبنك رفعه عبر رابطه الخاص)", "has its bank issue it", "يطلب من بنكه إصداره"),
+    INSCERT: v("insure the goods, get the certificate", "أمّنوا البضاعة واحصلوا على الشهادة", "insures the goods, gets the certificate", "يؤمّن البضاعة ويحصل على الشهادة", "застраховать товары, получить сертификат", "страхует товары, получает сертификат"),
+    KTIR: v(`book the inspection with a PAI-approved body (${bodies.en})`, `احجزوا الفحص لدى جهة معتمدة من الهيئة (${bodies.ar})`, `books the inspection with a PAI-approved body (${bodies.en})`, `يحجز الفحص لدى جهة معتمدة من الهيئة (${bodies.ar})`, `заказать инспекцию в аккредитованном органе (${bodies.ru})`, `заказывает инспекцию в аккредитованном органе (${bodies.ru})`),
+    COC: v("apply to the Public Authority for Industry with the exporter's inspection report", "تقدّموا إلى الهيئة العامة للصناعة بتقرير الفحص من المصدّر", "applies to the Public Authority for Industry with the exporter's inspection report", "يتقدّم إلى الهيئة العامة للصناعة بتقرير الفحص من المصدّر", "подать заявление с отчетом об инспекции экспортера", "подает заявление с отчетом об инспекции экспортера"),
+    PRE: v("file the pre-clearance in the customs system", "قدّموا التخليص المسبق في النظام الجمركي", "files the pre-clearance in the customs system", "يقدّم التخليص المسبق في النظام الجمركي", "подать предварительную информацию в таможенную систему", "подает предварительную информацию в таможенную систему"),
+    LC: v("have your bank issue it (the bank can upload it through its own link)", "اطلبوا من بنككم إصداره (ويمكن للبنك رفعه عبر رابطه الخاص)", "has its bank issue it", "يطلب من بنكه إصداره", "поручить банку выпустить его (банк может загрузить его по своей ссылке)", "поручает своему банку выпустить его"),
   };
   // an approval is the agency's to issue: the file takes the one issued, nothing about the application
   const agency = agencyOf(it) ?? b("the agency", "الجهة", "орган");
@@ -109,11 +110,11 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
   // the item); its holder surrenders it for the delivery order
   const eblHere = eblBill(s, it.type);
   if (eblHere) GETS.BL = it.owner === s.line
-    ? v("issue the eBL in Sila once the goods are on board", "أصدروا سند الشحن الإلكتروني في صلة بعد شحن البضاعة على متن السفينة", "issues the eBL in Sila once the goods are on board", "يصدر سند الشحن الإلكتروني في صلة بعد شحن البضاعة على متن السفينة")
-    : v("name the shipping line, which issues the eBL in Sila once the goods are on board", "سمّوا الخط الملاحي الذي يصدر سند الشحن الإلكتروني في صلة بعد شحن البضاعة على متن السفينة", "names the shipping line, which issues the eBL in Sila once the goods are on board", "يسمّي الخط الملاحي الذي يصدر سند الشحن الإلكتروني في صلة بعد شحن البضاعة على متن السفينة");
+    ? v("issue the eBL in Sila once the goods are on board", "أصدروا سند الشحن الإلكتروني في صلة بعد شحن البضاعة على متن السفينة", "issues the eBL in Sila once the goods are on board", "يصدر سند الشحن الإلكتروني في صلة بعد شحن البضاعة على متن السفينة", "выпустить электронный коносамент в Sila после погрузки товаров на борт", "выпускает электронный коносамент в Sila после погрузки товаров на борт")
+    : v("name the shipping line, which issues the eBL in Sila once the goods are on board", "سمّوا الخط الملاحي الذي يصدر سند الشحن الإلكتروني في صلة بعد شحن البضاعة على متن السفينة", "names the shipping line, which issues the eBL in Sila once the goods are on board", "يسمّي الخط الملاحي الذي يصدر سند الشحن الإلكتروني في صلة بعد شحن البضاعة على متن السفينة", "указать судоходную линию, которая выпускает электронный коносамент в Sila после погрузки на борт", "указывает судоходную линию, которая выпускает электронный коносамент в Sila после погрузки на борт");
   // (what follows getting it: submitting it, except an eBL, issued in Sila)
-  const submit = eblHere ? { you: "", youAr: "", they: "", theyAr: "" } : { you: " and submit it", youAr: " ثم قدّموا المستند", they: " and submits it", theyAr: " ثم يقدّم المستند" };
-  const how = GETS[it.type] ?? (isApproval(it.type) ? v(`get it from ${agency.en}`, `احصلوا عليه من ${agency.ar}`, `gets it from ${agency.en}`, `يحصل عليه من ${agency.ar}`) : v("get it", "احصلوا عليه", "provides it", "يقدّمه"));
+  const submit = eblHere ? { you: "", youAr: "", youRu: "", they: "", theyAr: "", theyRu: "" } : { you: " and submit it", youAr: " ثم قدّموا المستند", youRu: " и загрузить", they: " and submits it", theyAr: " ثم يقدّم المستند", theyRu: " и загружает" };
+  const how = GETS[it.type] ?? (isApproval(it.type) ? v(`get it from ${agency.en}`, `احصلوا عليه من ${agency.ar}`, `gets it from ${agency.en}`, `يحصل عليه من ${agency.ar}`, `получить: ${agency.ru ?? agency.en}`, `получает: ${agency.ru ?? agency.en}`) : v("get it", "احصلوا عليه", "provides it", "يقدّمه", "получить", "предоставляет"));
   // who uses it next, and for what
   const declares = brokerIsMe ? b("You declare with it in the customs system", "تقدّمون البيان بموجبه في النظام الجمركي", "Вы декларируете с ним в таможенной системе") : fragment(msg("sheetWords.sheetWords.1", { brokerName: { text: brokerName } }));
   const agentIs = (s.agent && st.orgs[s.agent]?.short) || agentOf(st, s);
@@ -172,7 +173,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
     : b("You receive it and share it where it is needed", "تتسلّمونه وتشاركونه حيث يلزم", "Вы получаете его и пересылаете туда, где он нужен");
   const steps: { text: Bi; when?: Bi; state: SheetStepState }[] = appoint ? appointSteps : [
     {
-      text: it.fromPapers ? b("Attached from company papers", "أُرفقت من أوراق الشركة", "Приложено из документов компании") : mine ? b(`You ${how.you.en}${submit.you}`, `${how.you.ar}${submit.youAr}`) : b(`${ownerName.en} ${how.they.en}${submit.they}`, `${ownerName.ar} ${how.they.ar}${submit.theyAr}`),
+      text: it.fromPapers ? b("Attached from company papers", "أُرفقت من أوراق الشركة", "Приложено из документов компании") : mine ? b(`You ${how.you.en}${submit.you}`, `${how.you.ar}${submit.youAr}`, `Ваш шаг: ${how.you.ru ?? how.you.en}${submit.youRu}`) : b(`${ownerName.en} ${how.they.en}${submit.they}`, `${ownerName.ar} ${how.they.ar}${submit.theyAr}`, `${ruOf(ownerName)} ${how.they.ru ?? how.they.en}${submit.theyRu}`),
       when: doc ? day(doc.at) : later && after ? after : later && from ? fragment(msg("bank.collectionStepsWords.9", { owner: { text: day(from) } }))
         : dueOf(it) && isOverdue(it, now) ? fragment(msg("sheet.wasDue", { dueAt: { date: dueOf(it) } })) : dueOf(it) ? fragment(msg("sheetWords.sheetWords.19", { dueAt: { text: day(dueOf(it)) } })) : undefined,
       state: doc ? "done" : later ? "next" : "now",
@@ -186,7 +187,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
 
   // the deadline, once the file's dates give it one
   const by = dueOf(it) ? { en: ` by ${day(dueOf(it)).en}`, ar: ` بحلول ${day(dueOf(it)).ar}`, ru: ` до ${ruOf(day(dueOf(it)))}` } : { en: "", ar: "", ru: "" };
-  const youDo = { en: `${how.you.en}${submit.you.replace(" here", "")}`, ar: `${how.you.ar}${submit.youAr.replace(" هنا", "")}` };
+  const youDo = { en: `${how.you.en}${submit.you.replace(" here", "")}`, ar: `${how.you.ar}${submit.youAr.replace(" هنا", "")}`, ru: `${how.you.ru ?? how.you.en}${submit.youRu}` };
   // what happens now, for the person reading; closed, only when it came (or what's left to confirm)
   const fem = arFem(it.label.ar), sent = fem ? "أُرسلت" : "أُرسل";
   const nowText: Bi | undefined = appoint ? appointNow : !open
@@ -195,11 +196,11 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
     : mine
       ? sentBack(it) ? reusedHere(s, it) ? b("Returned to you: it is on another file. Send the one issued for this shipment.", "أُعيد إليكم لأنه في ملف آخر. أرسلوا المستند الصادر لهذه الشحنة.", "Возвращено вам: он есть в другом досье. Отправьте документ, выданный для этой поставки.") : b("Returned to you. Send a corrected version.", "أُعيد إليكم. أرسلوا نسخة مصحّحة.", "Возвращено вам. Отправьте исправленную версию.")
         : later && after ? renderBi(msg("sheetWords.sheetWords.20", { after: { text: after }, youDo: { text: youDo }, by: { text: by } }))
-        : later ? b(`Your step, from ${from ? day(from).en : day(dueOf(it)).en}: ${youDo.en}.`, `خطوتكم، من ${from ? day(from).ar : day(dueOf(it)).ar}: ${youDo.ar}.`)
+        : later ? b(`Your step, from ${from ? day(from).en : day(dueOf(it)).en}: ${youDo.en}.`, `خطوتكم، من ${from ? day(from).ar : day(dueOf(it)).ar}: ${youDo.ar}.`, `Ваш шаг с ${from ? day(from).ru : day(dueOf(it)).ru}: ${youDo.ru}.`)
           : dueOf(it) && isOverdue(it, now) ? renderBi(msg("sheet.yourStepDue", { act: { text: youDo }, dueAt: { date: dueOf(it) } }))
           : renderBi(msg("sheetWords.sheetWords.21", { youDo: { text: youDo }, by: { text: by } }))
       : sentBack(it) ? renderBi(msg("sheetWords.sheetWords.22", { ownerName: { text: ownerName } }))
-        : later ? b(`${ownerName.en} submits it ${after?.en ?? (from ? `from ${day(from).en}` : by.en.trim() || "once the dates are known")}. There is nothing for you to do until then.`, `يقدّم ${ownerName.ar} المستند ${after?.ar ?? (from ? `من ${day(from).ar}` : by.ar.trim() || "عند تحديد المواعيد")}. لا شيء مطلوب منكم حتى ذلك الحين.`)
+        : later ? b(`${ownerName.en} submits it ${after?.en ?? (from ? `from ${day(from).en}` : by.en.trim() || "once the dates are known")}. There is nothing for you to do until then.`, `يقدّم ${ownerName.ar} المستند ${after?.ar ?? (from ? `من ${day(from).ar}` : by.ar.trim() || "عند تحديد المواعيد")}. لا شيء مطلوب منكم حتى ذلك الحين.`, `${ruOf(ownerName)} загружает документ ${after?.ru ?? after?.en ?? (from ? `с ${ruOf(day(from))}` : (by.ru ?? "").trim() || "когда станут известны даты")}. До тех пор от вас ничего не требуется.`)
           : isOverdue(it, now) ? renderBi(msg("sheetWords.sheetWords.23", { ownerName: { text: ownerName }, dueAt: { text: day(dueOf(it)) } }))
             : renderBi(msg("sheetWords.sheetWords.28", { ownerName: { text: ownerName }, dueAt: { text: day(dueOf(it)) }, dueAt2: { key: dueOf(it) ? "yes" : "no" } }));
   // the appointment's line to the importer: signed once it is, waiting on the broker's acceptance as much as after it

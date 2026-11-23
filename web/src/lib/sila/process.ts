@@ -468,7 +468,7 @@ const PAPERS_ARRANGED: Record<ClearanceBy, Bi> = {
 /** The importer's bank financing the payment, as asked: decided by the bank under its own reference. */
 const FINANCED: Record<Financing, Bi> = {
   trust_receipt: b("The importer asked its bank for an import loan against a trust receipt: the bank decides it under its own reference, and releases the documents against the trust receipt.", "طلب المستورد من بنكه قرض استيراد مقابل إيصال أمانة: يقرّره البنك بمرجعه، ويفرج عن المستندات مقابل إيصال الأمانة.", "Импортер попросил свой банк о кредите на импорт под трастовую расписку: банк принимает решение под своим номером и выдает документы под трастовую расписку."),
-  murabaha: b("The importer asked its bank to finance it by Murabaha: the bank decides it under its own reference, and sells the goods to the importer before it releases the documents.", "طلب المستورد من بنكه تمويلها بالمرابحة: يقرّره البنك بمرجعه، ويبيع البضاعة للمستورد قبل الإفراج عن المستندات."),
+  murabaha: b("The importer asked its bank to finance it by Murabaha: the bank decides it under its own reference, and sells the goods to the importer before it releases the documents.", "طلب المستورد من بنكه تمويلها بالمرابحة: يقرّره البنك بمرجعه، ويبيع البضاعة للمستورد قبل الإفراج عن المستندات.", "Импортер попросил банк о финансировании по мурабахе: банк принимает решение под своим номером и продает товары импортеру до выдачи документов."),
 };
 /** A step's name on a file, by its mode (a sea waybill named as one) and how it is paid for. */
 export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & Partial<Pick<Shipment, "multimodal">>, k: StepKey) => (k === "payment" && s.payment === "cad" && COLLECTION.title)

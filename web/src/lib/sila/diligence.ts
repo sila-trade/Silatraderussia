@@ -373,7 +373,7 @@ export function riskOf(o?: Org): { risk: Risk; level: DdLevel; factors: Factor[]
   }
   // the company's own country
   const cr = countryRisk(o.country);
-  if (cr) f.push({ risk: cr === "monitored" ? "medium" : "high", on: "country", text: b(`${countryName(o.country).en} is ${RISK_TEXT[cr].en}`, `${countryName(o.country).ar} ${RISK_TEXT[cr].ar}`) });
+  if (cr) f.push({ risk: cr === "monitored" ? "medium" : "high", on: "country", text: b(`${countryName(o.country).en} is ${RISK_TEXT[cr].en}`, `${countryName(o.country).ar} ${RISK_TEXT[cr].ar}`, `${countryName(o.country).ru ?? countryName(o.country).en}: ${RISK_TEXT[cr].ru ?? RISK_TEXT[cr].en}`) });
   // the bank account on its record
   const acct = o.kyb && o.kyb.checks.bank.state !== "missing" ? iban(o.kyb.checks.bank.source.en) : undefined;
   if (acct && !acct.valid) f.push({ risk: "medium", on: "bank", text: renderBi(msg("diligence.riskOf.3", { iban: { code: `${acct.iban}` } })) });

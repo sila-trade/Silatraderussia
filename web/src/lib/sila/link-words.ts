@@ -325,7 +325,7 @@ export function releasedDocWords(st: Pick<State, "orgs">, s: Shipment, d: Doc, f
     // sent back to its sender for correction: this copy is the one being put right
     returned: s.checklist.some((i) => rowDocId(i) === d.id && sentBack(i)) ? renderBi(msg("link.releasedDocWords.1", { submittedBy: { text: short(st, d.submittedBy) } })) : undefined,
     // the credit, to its beneficiary: a copy for reference; the operative one is what its own bank advised (UCP 600, Art. 9)
-    creditCopy: d.type === "LC" ? b(`Copy from ${short(st, d.submittedBy, b("the issuing bank", "البنك المصدر", "банк-эмитент")).en} for reference. The credit your bank advised is the operative one.`, `نسخة من ${short(st, d.submittedBy, b("", "البنك المصدر")).ar} للاطلاع، والاعتماد الذي أبلغكم به بنككم هو المعتمد.`) : undefined,
+    creditCopy: d.type === "LC" ? b(`Copy from ${short(st, d.submittedBy, b("the issuing bank", "البنك المصدر", "банк-эмитент")).en} for reference. The credit your bank advised is the operative one.`, `نسخة من ${short(st, d.submittedBy, b("", "البنك المصدر")).ar} للاطلاع، والاعتماد الذي أبلغكم به بنككم هو المعتمد.`, `Копия от: ${short(st, d.submittedBy, b("the issuing bank", "البنك المصدر", "банк-эмитент")).ru ?? short(st, d.submittedBy, b("the issuing bank", "البنك المصدر", "банк-эмитент")).en} — для сведения. Действует аккредитив, авизованный вашим банком.`) : undefined,
   };
 }
 

@@ -10,7 +10,7 @@ import type { Brief, State } from "./types";
 // sentence a screen shows from data is a function in the core, the screens lay it out).
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-const money = (n: number) => b(`${HOME.currency.code} ${n.toLocaleString("en-GB")}`, `${n.toLocaleString("en-GB")} ${HOME.currency.ar}`);
+const money = (n: number) => b(`${HOME.currency.code} ${n.toLocaleString("en-GB")}`, `${n.toLocaleString("en-GB")} ${HOME.currency.ar}`, `${HOME.currency.code} ${n.toLocaleString("ru-RU")}`);
 const files = (n: number) => countOf("file", n, "of");
 
 /** The files sent in this week, under the eight weeks' count. */

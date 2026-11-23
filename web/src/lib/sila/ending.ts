@@ -92,7 +92,7 @@ export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipmen
     const atDesk = agenciesAct() && !!x.org && s.customs.shared && !!s.customs.agencies?.includes(x.org.id);
     const step: EndStep = {
       id: `decision:${x.id}`, body: x.id, org: x.org?.id, who: "broker",
-      name: spelled(fragment(msg("ending.endingOf.1", { v: { text: name } }))), done: b(`${name.en}: ${what?.en ?? ""}`, `${name.ar}: ${what?.ar ?? ""}`),
+      name: spelled(fragment(msg("ending.endingOf.1", { v: { text: name } }))), done: b(`${name.en}: ${what?.en ?? ""}`, `${name.ar}: ${what?.ar ?? ""}`, `${name.ru ?? name.en}: ${what?.ru ?? what?.en ?? ""}`),
       state: done ? "done" : k ? "held" : filed ? "now" : "later",
       rec: r ? { ref: r.ref, on: r.on, by: r.by, org: r.org, what } : undefined,
       // a release under undertaking where its law has one

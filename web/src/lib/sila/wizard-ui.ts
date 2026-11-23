@@ -92,7 +92,7 @@ export const WIZARD_UI = {
   steps: b("Steps", "الخطوات", "Шаги"),
   supplierSCompanyName: b("Supplier's company name", "اسم شركة المورد", "Наименование компании-поставщика"),
   text: b(", ", "، ", ", "),
-  theBankBuysTheGoods: b("The bank buys the goods and sells them to you, payable later.", "يشتري البنك البضاعة ويبيعها لكم بثمن مؤجل."),
+  theBankBuysTheGoods: b("The bank buys the goods and sells them to you, payable later.", "يشتري البنك البضاعة ويبيعها لكم بثمن مؤجل.", "Банк покупает товары и продает их вам с отсрочкой платежа."),
   theBankPaysReleasesThe: b("The bank pays, releases the documents against your trust receipt, and you repay later.", "يدفع البنك، ويفرج عن المستندات مقابل إيصال الأمانة، وتسدّدون لاحقاً.", "Банк платит, выдает документы под вашу трастовую расписку, а вы погашаете позже."),
   theBillOfLadingIs: b("The bill of lading is electronic: the supplier, whoever issues the bill, both banks and the shipping agent register on Sila from their links before they take part.", "سند الشحن إلكتروني: يسجّل المورد ومُصدِر سند الشحن والبنكان والوكيل الملاحي في صلة من روابطهم قبل أن يشاركوا.", "Коносамент электронный: поставщик, тот, кто выдает коносамент, оба банка и морской агент регистрируются в Sila по своим ссылкам, прежде чем участвовать."),
   theBillOfLadingIs2: b("The bill of lading is electronic: the supplier, whoever issues the bill and the shipping agent register on Sila from their links before they take part.", "سند الشحن إلكتروني: يسجّل المورد ومُصدِر سند الشحن والوكيل الملاحي في صلة من روابطهم قبل أن يشاركوا.", "Коносамент электронный: поставщик, тот, кто выдает коносамент, и морской агент регистрируются в Sila по своим ссылкам, прежде чем участвовать."),

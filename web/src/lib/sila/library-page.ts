@@ -22,7 +22,7 @@ const bodyOf = (body: string): Bi => (BODY[body as keyof typeof BODY] ? bodyName
 
 /** One requirement on the line: what, who, when, where it applies, what follows if unmet, and its document. */
 const requirementRow = (x: Requirement, conditional: boolean) => {
-  const body = bodyOf(x.body), by = b(`${body.en} · ${STAGE[x.stage].en}`, `${body.ar} · ${STAGE[x.stage].ar}`);
+  const body = bodyOf(x.body), by = b(`${body.en} · ${STAGE[x.stage].en}`, `${body.ar} · ${STAGE[x.stage].ar}`, `${body.ru ?? body.en} · ${STAGE[x.stage].ru ?? STAGE[x.stage].en}`);
   const where = conditional ? triggerText(x.when) : undefined, unmet = x.unmet?.what;
   return {
     data: { id: x.id, cite: x.cite },

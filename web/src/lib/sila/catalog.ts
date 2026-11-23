@@ -547,7 +547,7 @@ export const RULES: Rule[] = [
   // (the line's release of the goods: the declaration is made against it where the customs system asks it, else it
   // collects the goods from the terminal once customs releases them; home.ts)
   { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: HOME.declaration.againstOrder ? "before_declaration" : "before_release", when: { modes: ["sea", "air"] }, active: true, source: S.order,
-    note: HOME.declaration.againstOrder ? b("The release to collect the goods, issued after arrival; the declaration is made against it", "إذن استلام البضاعة، يصدر بعد الوصول؛ ويُقدَّم البيان مقابله")
+    note: HOME.declaration.againstOrder ? b("The release to collect the goods, issued after arrival; the declaration is made against it", "إذن استلام البضاعة، يصدر بعد الوصول؛ ويُقدَّم البيان مقابله", "Разрешение на получение груза, выдаваемое после прибытия; декларация подается на его основании")
       : b("The line's release to collect the goods from the terminal, issued after arrival against the bill of lading", "إذن الخط باستلام البضاعة من المحطة، يصدر بعد الوصول مقابل سند الشحن", "Распоряжение линии о выдаче груза с терминала, выдается после прибытия по коносаменту") },
   // terms of sale: customs values the goods CIF at the port or place of import, adding to the price the freight and the
   // insurance it leaves out, from actual figures (GCC Common Customs Law, implementing rules on customs value). Under E

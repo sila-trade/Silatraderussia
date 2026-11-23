@@ -49,7 +49,7 @@ export function creditCancelWords(st: Pick<State, "orgs" | "docs">, s: Shipment,
   if (cancelSent(s)) parts.push(viewer && viewer === issuer ? renderBi(msg("acts.creditCancelWords.1", { seller: { text: seller }, at: { date: cancelSent(s)!.at }, sentRef: { code: `${sentRef}` } }))
     : viewer === s.exporter ? fragment(msg("acts.creditCancelWords.2", { bank: { text: bank }, at: { date: cancelSent(s)!.at }, sentRef: { code: `${sentRef}` } }))
     : fragment(msg("acts.creditCancelWords.3", { bank: { text: bank }, seller: { text: seller }, at: { date: cancelSent(s)!.at }, sentRef: { code: `${sentRef}` } })));
-  const said = cancelAnswer(s)?.why, why = said ? b(`: "${trim(said.en)}"`, `: «${trim(said.ar)}»`) : b("", "");
+  const said = cancelAnswer(s)?.why, why = said ? b(`: "${trim(said.en)}"`, `: «${trim(said.ar)}»`, `: «${trim(said.ru ?? said.en)}»`) : b("", "");
   if (cancelAnswer(s)) parts.push(viewer === s.exporter ? (cancelAccepted(s) ? renderBi(msg("acts.creditCancelWords.4", { at: { date: cancelAnswer(s)!.at } })) : renderBi(msg("acts.creditCancelWords.5", { why: { text: why } })))
     // (the sentence before names the seller it was sent to: "It agreed", not its name again; audit of 15 November)
     : cancelAccepted(s) ? b(`${cancelSent(s) ? "It" : seller.en} agreed on ${fmtDate(cancelAnswer(s)!.at, "en")}.`, cancelSent(s) ? `ووافق في ${fmtDate(cancelAnswer(s)!.at, "ar")}.` : `وافق المورد ${seller.ar} في ${fmtDate(cancelAnswer(s)!.at, "ar")}.`)

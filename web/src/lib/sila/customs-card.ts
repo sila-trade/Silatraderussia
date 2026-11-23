@@ -35,7 +35,7 @@ export function agencyNotes(st: State, s: Shipment): Bi[] {
       : side?.checked ? b("documents checked", "دقّقت المستندات", "документы проверены") : b("documents not checked yet", "لم تُدقّق المستندات بعد", "документы еще не проверены");
     const first = (x: string) => x.split(/[;:]/)[0];
     const name = govName(o);
-    return b(`${name.en}: ${lowerFirst(first(what.en))}`, `${name.ar}: ${first(what.ar)}`);
+    return b(`${name.en}: ${lowerFirst(first(what.en))}`, `${name.ar}: ${first(what.ar)}`, `${name.ru ?? name.en}: ${lowerFirst(first(what.ru ?? what.en))}`);
   });
 }
 
@@ -156,7 +156,7 @@ export function packFactsCard(st: State, s: Shipment, now: number) {
   const when = s.eta ? b(fmtDate(s.eta, "en"), fmtDate(s.eta, "ar")) : b("", "");
   return {
     arrival: arrived ? { label: b("Arrived", "وصلت", "Прибыли"), value: when }
-      : { label: b("Arrives", "الوصول", "Прибытие"), value: s.eta ? b(`${when.en} · ${relDays(s.eta, "en", now)}`, `${when.ar} · ${relDays(s.eta, "ar", now)}`) : when },
+      : { label: b("Arrives", "الوصول", "Прибытие"), value: s.eta ? b(`${when.en} · ${relDays(s.eta, "en", now)}`, `${when.ar} · ${relDays(s.eta, "ar", now)}`, `${when.ru ?? when.en} · ${relDays(s.eta, "ru", now)}`) : when },
     docsIn: docsInWords(done, total),
     notice: notice === undefined ? b("Arrival date not known yet", "لم يُعرف موعد الوصول بعد", "Дата прибытия еще не известна")
       // (none: said once, with the day it reached the post, rather than "None: sent on or after arrival · sent 10 Nov")

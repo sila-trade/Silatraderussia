@@ -91,6 +91,11 @@ export function creditNote(st: Pick<State, "orgs" | "docs">, s: Pick<Shipment, "
  */
 /** Where a transport document brings the goods in, as its form names it by the file's mode (entry.tsx): discharged at a
  *  port, arriving at an airport, delivered at a border post. */
+/** The change lines' labels in Russian. */
+const CHANGE_RU: Record<string, string> = { number: "номер", date: "дата", currency: "валюта", "delivery terms": "условия поставки", "HS code": "код ТН ВЭД",
+  quantity: "количество", "unit price": "цена за единицу", amount: "стоимость", total: "итого", packages: "места", "gross weight": "вес брутто", vessel: "судно",
+  flight: "рейс", truck: "грузовик", "loaded at": "место погрузки", containers: "контейнеры", "discharged at": "место выгрузки", "arrives at": "аэропорт прибытия",
+  "place of delivery": "место доставки" };
 const POD_NAME: Record<Mode, [string, string]> = { sea: ["discharged at", "مكان التفريغ"], air: ["arrives at", "مطار الوصول"], land: ["place of delivery", "مكان التسليم"] };
 export function versionChanges(was: Doc, now: Doc, mode?: Mode): Bi | undefined {
   const out: Bi[] = [];
@@ -102,7 +107,10 @@ export function versionChanges(was: Doc, now: Doc, mode?: Mode): Bi | undefined 
   // (a value each language may name in its own words, a place: "منفذ السالمي", never the English name in an Arabic line)
   const add = (en: string, ar: string, a: string | Bi, z: string | Bi) => {
     const x = typeof a === "string" ? b(a, a) : a, y = typeof z === "string" ? b(z, z) : z;
-    if (x.en !== y.en && (x.en || y.en)) out.push(b(`${en} ${x.en || "none"} → ${y.en || "none"}`, `${ar} من ${x.ar || x.en || "لا شيء"} إلى ${y.ar || y.en || "لا شيء"}`));
+    // (the label in Russian: "строка 2: цена за единицу")
+    const ru = en.replace(/^line (\d+) /, "строка $1: ").replace(/[a-zA-Z][a-zA-Z ]*$/, (w) => CHANGE_RU[w] ?? w);
+    if (x.en !== y.en && (x.en || y.en)) out.push(b(`${en} ${x.en || "none"} → ${y.en || "none"}`, `${ar} من ${x.ar || x.en || "لا شيء"} إلى ${y.ar || y.en || "لا شيء"}`,
+      `${ru}: ${x.ru || x.en || "нет"} → ${y.ru || y.en || "нет"}`));
   };
   add("number", "الرقم", was.number ?? "", now.number ?? "");
   add("date", "التاريخ", day(was.date), day(now.date));

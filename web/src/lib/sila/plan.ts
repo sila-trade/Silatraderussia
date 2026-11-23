@@ -1959,7 +1959,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     // a sea waybill, like a telex release, needs no original
     // (an eBL switched to paper is a paper bill from then on: an original is handed in for the delivery order, R22b)
     const paper = !!bl && (!isEbl(bl) || eblBackOnPaper(bl)) && bl.type !== "SWB" && s.billKind !== "swb" && !telexRelease(s);
-    const prepared = isBroker && declStage(s) === "draft" && HOME.declaration.againstOrder ? tx(" The declaration is prepared, and is approved and filed against the delivery order.", " البيان مُعدّ، ويُعتمد ويُقدَّم مقابل إذن التسليم.") : "";
+    const prepared = isBroker && declStage(s) === "draft" && HOME.declaration.againstOrder ? tx(" The declaration is prepared, and is approved and filed against the delivery order.", " البيان مُعدّ، ويُعتمد ويُقدَّم مقابل إذن التسليم.", " Декларация подготовлена; ее утверждают и подают на основании деливери-ордера.") : "";
     // the delivery order is collected at the agent's counter: whoever clears the goods (the broker, else the importer)
     // settles the agent's charges and, against a bill of lading, hands in an original endorsed by the importer
     const collector = s.broker ?? s.importer, mine = me.org.id === collector;
@@ -2602,7 +2602,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     const what = originalsWhat(s, { bills: false, certs });
     return s.mode === "land"
       ? loaded ? tx(`Your documents are in. ${upperFirst(what.en)} ${certs.length === 1 ? "travels" : "travel"} with the truck.`, `مستنداتكم مقدّمة، و${what.ar} ترافق الشاحنة.`, `Ваши документы получены. ${upperFirst(ruOf(what))} ${certs.length === 1 ? "следует" : "следуют"} с грузовиком.`)
-        : tx(`Your documents are in. ${upperFirst(what.en)} ${certs.length === 1 ? "travels" : "travel"} with the truck when the goods are loaded${when}.`, `مستنداتكم مقدّمة، و${what.ar} ترافق الشاحنة عند تحميل البضاعة${when}.`)
+        : tx(`Your documents are in. ${upperFirst(what.en)} ${certs.length === 1 ? "travels" : "travel"} with the truck when the goods are loaded${when}.`, `مستنداتكم مقدّمة، و${what.ar} ترافق الشاحنة عند تحميل البضاعة${when}.`, `Ваши документы получены. ${upperFirst(ruOf(what))} ${certs.length === 1 ? "следует" : "следуют"} с грузовиком при погрузке товаров${when}.`)
       : inLang(tx, msg("lead.planOf.874", { length: { key: (certs.length === 1) ? "yes" : "no" }, when: { code: `${when}` }, importer: { code: `${name(s.importer)}` }, what: { text: what } }));
   }
   // the originals on paper, by courier or with the truck, once the scans are in (through the banks, presenting them is

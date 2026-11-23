@@ -7,7 +7,7 @@ import { DOC_GROUPS, incotermOf, isBill, POSTS, TRANSPORT_ITEMS } from "./catalo
 import { asksBank } from "./engine";
 import { clock } from "./env";
 import { validIban } from "./parties";
-import { type Bi, lowerFirst } from "../i18n";
+import { type Bi, lowerFirst, ruOf } from "../i18n";
 import { STATES_AMOUNT, stillNeeded } from "./doc-fields";
 import { overLimit } from "./limits";
 import { ENTERED_MAX, LINE_MAX, type Doc, type DocType, type Line, type Payment, type Shipment, type State } from "./types";
@@ -130,14 +130,14 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
 
 /** What has to be there before the sender can sign: the number, and for goods documents, goods lines that hold up. */
 /** The fields as the form names them, for one longer than Sila takes (ENTERED_MAX, LINE_MAX). */
-export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MAX, [string, string]> = {
-  number: ["The number", "الرقم"], incoterm: ["The Incoterm", "شرط التسليم"], vessel: ["The vessel", "السفينة"], voyage: ["The voyage", "الرحلة البحرية"],
-  flight: ["The flight", "الرحلة الجوية"], plate: ["The plate", "رقم اللوحة"], container: ["The containers", "الحاويات"], issuingBody: ["The issuing body", "الجهة المصدرة"],
-  entitlement: ["The entitlement number", "رقم الاستحقاق"], producerName: ["The producer", "المنتج"], verifyRef: ["The verification code", "رمز التحقق"], body: ["The body", "الجهة"],
-  gcc: ["The GCC certificate", "الشهادة الخليجية"], pol: ["The place of loading", "مكان الشحن"], pod: ["The place of discharge", "مكان التفريغ"], creditRef: ["The credit's reference", "مرجع الاعتماد"],
-  buyerName: ["The buyer", "المشتري"], availableWith: ["Available with", "متاح لدى"], rules: ["The rules", "القواعد"], amendment: ["The amendment", "التعديل"],
-  marks: ["The shipping marks", "علامات الشحن"], payBank: ["The bank", "البنك"], payAccount: ["The account", "الحساب"],
-  desc: ["The description", "الوصف"], unit: ["The unit", "الوحدة"], batch: ["The batch", "التشغيلة"], model: ["The model", "الطراز"],
+export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MAX, [string, string, string]> = {
+  number: ["The number", "الرقم", "Номер"], incoterm: ["The Incoterm", "شرط التسليم", "Условия Инкотермс"], vessel: ["The vessel", "السفينة", "Судно"], voyage: ["The voyage", "الرحلة البحرية", "Рейс судна"],
+  flight: ["The flight", "الرحلة الجوية", "Авиарейс"], plate: ["The plate", "رقم اللوحة", "Госномер"], container: ["The containers", "الحاويات", "Контейнеры"], issuingBody: ["The issuing body", "الجهة المصدرة", "Выдавший орган"],
+  entitlement: ["The entitlement number", "رقم الاستحقاق", "Номер права"], producerName: ["The producer", "المنتج", "Производитель"], verifyRef: ["The verification code", "رمز التحقق", "Код проверки"], body: ["The body", "الجهة", "Орган"],
+  gcc: ["The GCC certificate", "الشهادة الخليجية", "Сертификат ССАГПЗ"], pol: ["The place of loading", "مكان الشحن", "Место погрузки"], pod: ["The place of discharge", "مكان التفريغ", "Место выгрузки"], creditRef: ["The credit's reference", "مرجع الاعتماد", "Номер аккредитива"],
+  buyerName: ["The buyer", "المشتري", "Покупатель"], availableWith: ["Available with", "متاح لدى", "Исполняющий банк"], rules: ["The rules", "القواعد", "Правила"], amendment: ["The amendment", "التعديل", "Изменение"],
+  marks: ["The shipping marks", "علامات الشحن", "Маркировка"], payBank: ["The bank", "البنك", "Банк"], payAccount: ["The account", "الحساب", "Счет"],
+  desc: ["The description", "الوصف", "Описание"], unit: ["The unit", "الوحدة", "Единица"], batch: ["The batch", "التشغيلة", "Партия"], model: ["The model", "الطراز", "Модель"],
 };
 /** The first field longer than Sila takes, with its line where it is a line's. */
 export function tooLong(e: Entered): { key: keyof typeof FIELD_NAMES; max: number; line?: number } | undefined {
@@ -155,15 +155,16 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ar: str
   // as the server holds them: a field that ran on (a reading of a whole routing as its flight) is shortened before signing
   const long = tooLong(e);
   if (long) {
-    const [en, ar] = FIELD_NAMES[long.key];
+    const [en, ar, ru] = FIELD_NAMES[long.key];
     return tx(`${long.line !== undefined ? `Line ${long.line + 1}: ` : ""}${long.line !== undefined ? lowerFirst(en) : en} is longer than Sila takes (${countOf("character", long.max).en}): shorten it.`,
-      `${long.line !== undefined ? `البند ${long.line + 1}: ` : ""}النص في حقل «${ar}» أطول مما تقبله صلة (${countOf("character", long.max).ar}): اختصروه.`);
+      `${long.line !== undefined ? `البند ${long.line + 1}: ` : ""}النص في حقل «${ar}» أطول مما تقبله صلة (${countOf("character", long.max).ar}): اختصروه.`,
+      `${long.line !== undefined ? `Строка ${long.line + 1}: ` : ""}поле «${ru}» длиннее, чем принимает Sila (${ruOf(countOf("character", long.max))}): сократите его.`);
   }
   const over = overLimit(e, tx);
   if (over) return over;
   // what signing needs and is empty, field by field, as the document's table has it (doc-fields.ts): its number first
   const needs = stillNeeded({ type, value: e, payment, seller });
-  const said = (x?: { say: Bi }) => (x ? tx(x.say.en, x.say.ar) : null);
+  const said = (x?: { say: Bi }) => (x ? tx(x.say.en, x.say.ar, x.say.ru) : null);
   if (needs[0]?.key === "number") return said(needs[0]);
   // as the server holds it: a document isn't dated after today (a day's grace for an issuer ahead of Kuwait)
   if (e.date && e.date.slice(0, 10) > kwDay(new Date(clock() + 864e5).toISOString())) return tx("The document is dated after today: correct the date to sign it.", "تاريخ المستند بعد اليوم: صحّحوا التاريخ لتوقيعه.", "Документ датирован будущим числом: исправьте дату, чтобы подписать его.");

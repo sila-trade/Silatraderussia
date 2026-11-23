@@ -2040,7 +2040,7 @@ function termsOfAll(s: Shipment, invs: Doc[]): Check {
   // terms": prefixed, it read "Invoice …: the invoice doesn't state…", the invoice named twice; audit of 15 November)
   const en = worst.c.detail.en, ar = worst.c.detail.ar;
   if (/^The invoice /.test(en) && ar.includes("الفاتورة")) return { ...worst.c, detail: b(`Invoice ${worst.d.number} ${en.replace(/^The invoice /, "")}`, ar.replace("الفاتورة", `الفاتورة ${worst.d.number}`)) };
-  return { ...worst.c, detail: b(`Invoice ${worst.d.number}: ${lowerFirst(en)}`, `الفاتورة ${worst.d.number}: ${ar}`) };
+  return { ...worst.c, detail: b(`Invoice ${worst.d.number}: ${lowerFirst(en)}`, `الفاتورة ${worst.d.number}: ${ar}`, `Инвойс ${worst.d.number}: ${lowerFirst(worst.c.detail.ru ?? en)}`) };
 }
 
 function termsCheck(s: Shipment, inv?: Doc): Check {
