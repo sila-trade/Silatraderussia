@@ -2033,7 +2033,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     // who asked for the correction, where a person did (a bank's return names the bank in its reason; Sila's own checks
     // say what failed)
     const backBy = (i: ChecklistItem) => { const o = sentBackBy(i) && !refusingBank(i) ? st.people[sentBackBy(i)!]?.org : undefined;
-      return !o ? "" : o === me.org.id ? tx("You asked for the correction: ", "طلبتم التصحيح: ") : tx(`${name(o)} asked for the correction: `, `طلب ${whoAr(o)} التصحيح: `, `${name(o)} запросила исправление: `); };
+      return !o ? "" : o === me.org.id ? tx("You asked for the correction: ", "طلبتم التصحيح: ", "Вы запросили исправление: ") : tx(`${name(o)} asked for the correction: `, `طلب ${whoAr(o)} التصحيح: `, `${name(o)} запросила исправление: `); };
     // the bank refused them: the importer decides with its bank whether to take the documents as they are or wait
     if (lastAct?.kind === "discrepant") { const p = bankPlan(); if (p) return p; }
     // the bank that refused the presentation sent it back: the seller, its presenter, reads the refusal first (the
@@ -2412,7 +2412,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     const fromCarrier = !fromQuestion(i) && (isBroker || isImporter) && st.rules.find((r) => r.id === i.rule)?.owner === "agent";
     // (who gives it at arrival: the delivery order from the agent the file's bill makes it, the forwarder's under its
     // house bill, run I; what the carrier itself gives, the master's report or the journey's records, from its agent)
-    const givenBy = (x: ChecklistItem): Bi => (x.type === "DO" ? agentOf(me.st, s) : { en: "the carrier's agent", ar: "وكيل الناقل" });
+    const givenBy = (x: ChecklistItem): Bi => (x.type === "DO" ? agentOf(me.st, s) : { en: "the carrier's agent", ar: "وكيل الناقل", ru: "агент перевозчика" });
     // the importer's forwarder under E and F terms books the carriage first: the seller delivers the goods to the vessel
     // or the terminal it books, so the booking reaches the seller before the goods are loaded. The carrier issues the
     // transport document when it has the goods, and Sila takes it whenever it comes (its own date moves the departure)

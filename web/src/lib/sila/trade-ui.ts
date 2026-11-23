@@ -91,7 +91,7 @@ export const T_NAME_BROKER_UI = {
   brokerageSName: b("Brokerage's name", "اسم مكتب التخليص", "Наименование таможенного представителя"),
   customsBrokerage: b("Customs brokerage", "مكتب التخليص الجمركي", "Таможенный представитель"),
   itsEMail: b("Its e-mail", "بريده الإلكتروني", "Его адрес электронной почты"),
-  nameTheBroker: b("Name the broker", "سمّوا المخلّص"),
+  nameTheBroker: b("Name the broker", "سمّوا المخلّص", "Указать таможенного представителя"),
   notOnSilaYetSila: b("Not on Sila yet: Sila invites it to register, and its appointment waits for it.", "إن لم يكن في صلة بعد، تدعوه صلة إلى التسجيل، وينتظره التفويض.", "Еще нет в Sila: Sila приглашает его зарегистрироваться, и назначение его ждет."),
 } as const;
 
@@ -145,7 +145,7 @@ export const T_PARTY_UI = {
   importer: b("Importer", "المستورد", "Импортер"),
   onSila: b("On Sila", "في صلة", "В Sila"),
   onThisShipment: b("On this shipment", "في هذه الشحنة", "По этой поставке"),
-  shippingLine: b("Shipping line", "الخط الملاحي"),
+  shippingLine: b("Shipping line", "الخط الملاحي", "Судоходная линия"),
   supplier: b("Supplier", "المورد", "Поставщик"),
   text: b(", ", "، ", ", "),
   where: b("Where", "المكان", "Где"),
@@ -252,7 +252,7 @@ export const T_GO_AHEAD_UI = {
 export const T_DOC_INLINE_UI = {
   close: b("Close", "إغلاق", "Закрыть"),
   download: b("Download", "تنزيل", "Скачать"),
-  verify: b("Verify", "تحققوا"),
+  verify: b("Verify", "تحققوا", "Проверить"),
 } as const;
 
 export const T_SAILING_UI = {
@@ -347,7 +347,7 @@ export const T_BL_SCREEN_UI = {
 
 export const T_TITLES_UI = {
   aStraightBillItsConsignee: b("A straight bill: its consignee surrenders it", "سند شحن اسمي: يسلّمه المرسل إليه", "Именной коносамент: его сдает грузополучатель"),
-  askedOfYou: b("Asked of you", "المطلوب منكم"),
+  askedOfYou: b("Asked of you", "المطلوب منكم", "Запрошено у вас"),
   billsOfLading: b("Bills of lading", "سندات الشحن", "Коносаменты"),
   close: b("Close", "إغلاق", "Закрыть"),
   credit: b("Credit", "الاعتماد", "Аккредитив"),

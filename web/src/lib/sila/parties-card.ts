@@ -34,7 +34,7 @@ export function roleOn(st: Pick<State, "orgs" | "docs">, s: Shipment, org: strin
   if (org === s.forwarder) return b("Forwarder", "وكيل الشحن", "Экспедитор");
   // the file's line is its line, also while it is asked for the delivery order until its agent at the port is named
   // (actions.ts askLine): a line in Oman read "Shipping agent" at Doha Port (manual run 3, 15 November)
-  if (org === s.line) return b("Shipping line", "الخط الملاحي");
+  if (org === s.line) return b("Shipping line", "الخط الملاحي", "Судоходная линия");
   if (org === s.agent) return agentRoleOf(st, s);
   // the party the importer left the customs clearance to (only that, where it has no other part on the file)
   if (org === clearanceParty(s)) return b("Arranges the customs clearance", "يرتّب التخليص الجمركي", "Организует таможенное оформление");

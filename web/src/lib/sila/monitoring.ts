@@ -7,7 +7,7 @@ import type { SanctionList } from "./types";
 export function checkLabel(n: string): Bi {
   const [kind, what] = n.split(":");
   if (kind === "sanctions" && what in SANCTION_LIST) return SANCTION_LIST[what as SanctionList];
-  if (kind === "regulation") return what === "review" ? { en: "Regulation changes to review", ar: "تغييرات نظامية للمراجعة" } : { en: "Regulation watcher", ar: "مراقب الأنظمة" };
+  if (kind === "regulation") return what === "review" ? { en: "Regulation changes to review", ar: "تغييرات نظامية للمراجعة", ru: "Изменения нормативных актов на рассмотрение" } : { en: "Regulation watcher", ar: "مراقب الأنظمة", ru: "Мониторинг нормативных актов" };
   const known: Record<string, [string, string]> = {
     "outbox:mail": ["E-mail", "البريد الإلكتروني"], "outbox:read": ["Reading uploads", "قراءة الملفات المرفوعة"], "outbox:ebl": ["eBL transfers", "نقل سندات الشحن الإلكترونية"], "outbox:account": ["Account e-mails", "رسائل الحسابات"],
     "ledger:batches": ["Ledger batches", "دفعات السجل"], "ledger:anchors": ["Anchoring on the chain", "التثبيت على السلسلة"],

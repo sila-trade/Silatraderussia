@@ -11,7 +11,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const list = (xs: Bi[]) => b(listIn(xs.map((x) => x.en), "en", { and: false }), listIn(xs.map((x) => x.ar), "ar", { and: false }));
 
 /** How many lines of a source changed, and how many more are left at the source. */
-export const linesChangedWords = (n: number): Bi => n === 1 ? b("1 line changed", "تغيّر سطر واحد") : b(`${countOf("tariffLine", n).en} changed`, `تغيّر ${arN(n, ["سطر واحد", "سطران", "أسطر", "سطراً"])}`, `Изменено: ${ruOf(countOf("tariffLine", n))}`);
+export const linesChangedWords = (n: number): Bi => n === 1 ? b("1 line changed", "تغيّر سطر واحد", "Изменена 1 строка") : b(`${countOf("tariffLine", n).en} changed`, `تغيّر ${arN(n, ["سطر واحد", "سطران", "أسطر", "سطراً"])}`, `Изменено: ${ruOf(countOf("tariffLine", n))}`);
 export const moreAtSourceWords = (n: number): Bi => fragment(msg("watch.moreAtSourceWords.1", { n: { code: `${n}` } }));
 /** How often the watcher reads its sources (every N hours, or days, or a day, or a week). */
 export function readEveryWords(hours: number): Bi {

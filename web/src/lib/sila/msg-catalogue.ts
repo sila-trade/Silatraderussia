@@ -19,81 +19,81 @@ export type MsgEntry = { en: string; ar: string; /** the Russian deployment's */
 export const MESSAGES = {
   // ---------------------------------------------------------------- a file's dates, moved by a party
   "dates.new.title": {
-    en: "New dates · {file}", ar: "مواعيد جديدة · {file}", p: { file: "code" },
+    en: "New dates · {file}", ar: "مواعيد جديدة · {file}", ru: "Новые даты · {file}", p: { file: "code" },
   },
   "dates.new.body": {
-    en: "{by, select, you {By you} other {By {by}}}: {changes}", ar: "{by, select, you {منكم} other {من {by}}}: {changes}",
+    en: "{by, select, you {By you} other {By {by}}}: {changes}", ar: "{by, select, you {منكم} other {من {by}}}: {changes}", ru: "{by, select, you {Вами} other {{by}}}: {changes}",
     p: { by: "org", changes: "list" },
     note: "Who moved the dates, then each date moved (dates.moved), listed without \"and\".",
   },
   "dates.history": {
-    en: "{first, select, yes {Dates set} other {Dates changed}}: {changes}", ar: "{first, select, yes {حُدّدت المواعيد} other {تغيّرت المواعيد}}: {changes}",
+    en: "{first, select, yes {Dates set} other {Dates changed}}: {changes}", ar: "{first, select, yes {حُدّدت المواعيد} other {تغيّرت المواعيد}}: {changes}", ru: "{first, select, yes {Даты установлены} other {Даты изменены}}: {changes}",
     p: { first: "key", changes: "list" },
   },
   "dates.moved": {
     en: "{which, select, ship {{tense, select, past {shipped} other {ships}}} other {{tense, select, past {arrived} other {arrives}}}} {to}{from, select, none {} other {, not {from}}}",
-    ar: "{which, select, ship {الشحن} other {الوصول}} {to}{from, select, none {} other { بدل {from}}}",
+    ar: "{which, select, ship {الشحن} other {الوصول}} {to}{from, select, none {} other { بدل {from}}}", ru: "{which, select, ship {{tense, select, past {отгружено} other {отгружается}}} other {{tense, select, past {прибыло} other {прибывает}}}} {to}{from, select, none {} other {, а не {from}}}",
     p: { which: "key", tense: "key", to: "date", from: "date" },
     note: "A day that has come reads in the past (run K, 10 November); a moved date says what it was (manual run 4, M56). `from` keys `none` when the date is set for the first time.",
   },
   "dates.audit": {
-    en: "Changed the dates on {file}", ar: "غيّر المواعيد في {file}", p: { file: "code" },
+    en: "Changed the dates on {file}", ar: "غيّر المواعيد في {file}", ru: "Изменены даты в {file}", p: { file: "code" },
   },
 
   // ---------------------------------------------------------------- a document's version
   "doc.version": {
-    en: "v{n}", ar: "الإصدار {n}", p: { n: "code" },
+    en: "v{n}", ar: "الإصدار {n}", ru: "v{n}", p: { n: "code" },
     note: "Never Latin \"v2\" inside Arabic (manual run 5, M76).",
   },
   "doc.withVersion": {
-    en: "{name} v{n}", ar: "{name} (الإصدار {n})", p: { name: "text", n: "code" },
+    en: "{name} v{n}", ar: "{name} (الإصدار {n})", ru: "{name} v{n}", p: { name: "text", n: "code" },
   },
   "pl.needed": {
     en: "Needed: {why, select, food {for food it gives each item's batch and expiry date} credit {the {credit} calls for it} other {in a partial shipment it shows which of the invoice's goods this shipment carries}}",
-    ar: "تلزم: {why, select, food {تذكر للأغذية تشغيلة كل صنف وتاريخ انتهائه} credit {يطلبها {credit}} other {في الشحنة الجزئية تبيّن أيّ بضاعة الفاتورة تحملها هذه الشحنة}}",
+    ar: "تلزم: {why, select, food {تذكر للأغذية تشغيلة كل صنف وتاريخ انتهائه} credit {يطلبها {credit}} other {في الشحنة الجزئية تبيّن أيّ بضاعة الفاتورة تحملها هذه الشحنة}}", ru: "Требуется: {why, select, food {для пищевой продукции в нем указаны партия и срок годности каждой позиции} credit {его требует документ «{credit}»} other {при частичной отгрузке он показывает, какие товары из инвойса входят в эту поставку}}",
     p: { why: "key", credit: "docType" },
     note: "Why a file keeps its packing list whatever the invoice gives (engine.ts packingKept; why: food, credit, partial).",
   },
   "pl.noteKept": {
-    en: "Packages and weights per line, stamped. {needed}", ar: "الطرود والأوزان لكل بند، مختومة. {needed}", p: { needed: "msg" },
+    en: "Packages and weights per line, stamped. {needed}", ar: "الطرود والأوزان لكل بند، مختومة. {needed}", ru: "Места и вес по каждой строке, с печатью. {needed}", p: { needed: "msg" },
     note: "The packing list's note on a file that keeps it: the reason in place of the rule's \"not needed where…\" (manual run 6, M83).",
   },
   "origin.chamberIssued": {
-    en: "{number}, issued by {issuer}: a chamber of commerce, not a government agency", ar: "{number}، صادرة من {issuer}: غرفة تجارة، لا جهة حكومية",
+    en: "{number}, issued by {issuer}: a chamber of commerce, not a government agency", ar: "{number}، صادرة من {issuer}: غرفة تجارة، لا جهة حكومية", ru: "{number}, выдан {issuer}: торгово-промышленной палатой, а не государственным органом",
     p: { number: "code", issuer: "text" },
     note: "A GCC certificate of origin issued by a chamber: the agreement asks the State's government agency (manual run 6, M85).",
   },
   "doc.versionReplaces": {
-    en: "v{n}, replaces v{was}", ar: "الإصدار {n}، يحل محل الإصدار {was}", p: { n: "code", was: "code" },
+    en: "v{n}, replaces v{was}", ar: "الإصدار {n}، يحل محل الإصدار {was}", ru: "v{n}, заменяет v{was}", p: { n: "code", was: "code" },
   },
 
   // ---------------------------------------------------------------- a file's history: documents sent on
   "history.sent": {
     en: "{auto, select, yes {Sent automatically} other {Sent}} {count} to {to}: {docs}",
-    ar: "{auto, select, yes {أُرسل تلقائياً} other {أرسل}} {count} إلى {to}: {docs}",
+    ar: "{auto, select, yes {أُرسل تلقائياً} other {أرسل}} {count} إلى {to}: {docs}", ru: "{auto, select, yes {Направлено автоматически} other {Направлено}} {count} в адрес {to}: {docs}",
     p: { auto: "key", count: "msg", to: "text", docs: "list" },
     note: "The documents after the colon are a list inside the sentence, each in lower case (manual run 5, M73: \"…: Certificate of analysis, commercial invoice\").",
   },
   "history.sentEach": {
     en: "{auto, select, yes {Sent automatically} other {Sent}} {count}. {groups}",
-    ar: "{auto, select, yes {أُرسل تلقائياً} other {أرسل}} {count}. {groups}",
+    ar: "{auto, select, yes {أُرسل تلقائياً} other {أرسل}} {count}. {groups}", ru: "{auto, select, yes {Направлено автоматически} other {Направлено}} {count}. {groups}",
     p: { auto: "key", count: "msg", groups: "list" },
     note: "Several sets, each to its own parties (history.sentTo), each a clause.",
   },
   "history.sentTo": {
-    en: "{to}: {docs}", ar: "{to}: {docs}", p: { to: "text", docs: "list" },
+    en: "{to}: {docs}", ar: "{to}: {docs}", ru: "{to}: {docs}", p: { to: "text", docs: "list" },
   },
 
   // ---------------------------------------------------------------- a company's registration
   "register.papersMissing": {
-    en: "{org} hasn't finished registering: {docs} still to add", ar: "لم يكتمل تسجيل {org}: ما زال مطلوباً {docs}",
+    en: "{org} hasn't finished registering: {docs} still to add", ar: "لم يكتمل تسجيل {org}: ما زال مطلوباً {docs}", ru: "{org} еще не завершила регистрацию: осталось добавить {docs}",
     p: { org: "text", docs: "list" },
     note: "Each paper still to add, inside the sentence in lower case (M73).",
   },
 
   // ---------------------------------------------------------------- a file's checks
   "check.issuers.pass": {
-    en: "Each signed in Sila by its sender and unchanged since", ar: "كل منها موقّع في صلة من مرسله ولم يتغير",
+    en: "Each signed in Sila by its sender and unchanged since", ar: "كل منها موقّع في صلة من مرسله ولم يتغير", ru: "Каждый подписан в Sila отправителем и с тех пор не изменялся",
     note: "No count: the check is the file's, and each viewer's list names only the documents released to it (M54).",
   },
   "check.issuers.pending": {
@@ -735,7 +735,7 @@ export const MESSAGES = {
   "lead.planOf.72": { en: "Name another brokerage. One {name} appointed already takes the shipment once it accepts; one new to the importer is appointed by it first.", ar: "سمّوا مكتب تخليص آخر. يتسلّم الشحنة عند قبوله مكتبُ تخليص فوّضه المستورد {name} من قبل، ومكتب جديد عليه يفوّضه أولاً.", ru: "Укажите другого таможенного представителя. Уже назначенный компанией {name} примет поставку после принятия; нового для импортера сначала назначает импортер.", p: { name: "code" }, moved: true },
   "lead.planOf.73": { en: "{name} asked you to arrange the customs clearance. Name the brokerage: one the importer appointed already takes the shipment once it accepts; one new to it is appointed by it first.", ar: "طلب المستورد {name} أن ترتّبوا التخليص الجمركي. سمّوا مكتب التخليص: يتسلّم الشحنة عند قبوله مكتبٌ فوّضه المستورد من قبل، ومكتب جديد عليه يفوّضه أولاً.", ru: "{name} попросила вас организовать таможенное оформление. Укажите таможенного представителя: уже назначенный импортером примет поставку после принятия; нового для него сначала назначает импортер.", p: { name: "code" }, moved: true },
   "lead.planOf.74": { en: "Name another broker", ar: "سمّوا مخلّصاً آخر", ru: "Указать другого таможенного представителя", moved: true },
-  "lead.planOf.75": { en: "Name the broker", ar: "سمّوا المخلّص", moved: true },
+  "lead.planOf.75": { en: "Name the broker", ar: "سمّوا المخلّص", ru: "Указать таможенного представителя", moved: true },
   "lead.planOf.76": { en: "\"{part2}.\"", ar: "«{part2}».", ru: "«{part2}».", p: { part2: "code" }, moved: true },
   "lead.planOf.77": { en: "{by} asks for {countOf}", ar: "{by} تطلب {countOf}", ru: "{by} просит: {countOf}", p: { by: "code", countOf: "text" }, moved: true },
   "lead.planOf.78": { en: "{by} asks for {askedDoc}", ar: "{by} تطلب {askedDoc}", ru: "{by} просит: {askedDoc}", p: { by: "code", askedDoc: "code" }, moved: true },
@@ -800,7 +800,7 @@ export const MESSAGES = {
   "lead.planOf.135": { en: "You marked the accepted draft paid on {day}. The bank records the payment here.", ar: "علّمتم الكمبيالة المقبولة مسدّدة في {day}. ويسجّل البنك السداد هنا.", ru: "Вы отметили акцептованную тратту оплаченной {day}. Банк записывает оплату здесь.", p: { day: "text" }, moved: true },
   "lead.planOf.136": { en: "Pay the accepted draft at {bankName}", ar: "سدّدوا الكمبيالة المقبولة لدى {bankName}", ru: "Оплатите акцептованную тратту в {bankName}", p: { bankName: "code" }, moved: true },
   "lead.planOf.137": { en: "It went unpaid at maturity{refIn}, and {name} asked the bank to hold it while you can still pay. Pay it through the bank, then mark it paid.", ar: "لم تُسدَّد عند استحقاقها{refIn}، وطلب المورد {name} من البنك الاحتفاظ بها ما دام السداد ممكناً. سدّدوها عبر البنك ثم علّموها مسدّدة.", ru: "Она не была оплачена в срок{refIn}, и {name} попросила банк придержать ее, пока вы еще можете заплатить. Оплатите ее через банк, затем отметьте оплату.", p: { refIn: "code", name: "code" }, moved: true },
-  "lead.planOf.138": { en: "Open the documents", ar: "افتحوا المستندات", moved: true },
+  "lead.planOf.138": { en: "Open the documents", ar: "افتحوا المستندات", ru: "Открыть документы", moved: true },
   "lead.planOf.139": { en: "The accepted draft went back to {name} unpaid", ar: "أُعيدت الكمبيالة المقبولة إلى {name} دون سداد", ru: "Акцептованная тратта возвращена компании {name} неоплаченной", p: { name: "code" }, moved: true },
   "lead.planOf.140": { en: "{bankName} returned it on {day}{part2}{ref, select, none {} other {, reference {ref}}}. You took the documents on your acceptance, so the seller pursues the draft with you outside Sila.", ar: "أعاده {bankName} في {day}{part2}{ref, select, none {} other {، المرجع {ref}}}. تسلّمتم المستندات بقبولكم، فيطالبكم المورد بالكمبيالة خارج صلة.", ru: "{bankName} вернул ее {day}{part2}{ref, select, none {} other {, номер {ref}}}. Вы получили документы против акцепта, поэтому продавец взыскивает по тратте с вас вне Sila.", p: { bankName: "code", day: "text", part2: "text", ref: "code" }, moved: true },
   "lead.planOf.141": { en: "The draft went unpaid at maturity", ar: "لم تُسدَّد الكمبيالة عند استحقاقها", ru: "Тратта не оплачена в срок", moved: true },
@@ -1106,7 +1106,7 @@ export const MESSAGES = {
   "lead.planOf.453": { en: "Waiting for {anOriginal}", ar: "بانتظار {anOriginal}", ru: "Ожидается {anOriginal}", p: { anOriginal: "text" }, moved: true },
   "lead.planOf.454": { en: "The bank has released the original bills: when {imp} hands in the endorsed original, give the guarantee back to it and record it.", ar: "وقد أفرج البنك عن أصول سند الشحن: حين يسلّمكم المستورد {imp} الأصل المظهّر، أعيدوا إليه الضمان وسجّلوا ذلك.", ru: "Банк выдал оригиналы коносаментов: когда {imp} передаст индоссированный оригинал, верните ей гарантию и запишите это.", p: { imp: "code" }, moved: true },
   "lead.planOf.455": { en: "Once the bank releases the original bills, {imp} hands one in, endorsed, and you give the guarantee back to it.", ar: "بعد أن يفرج البنك عن أصول سند الشحن، يسلّمكم المستورد {imp} أحدها مظهّراً، فتعيدون إليه الضمان.", ru: "Когда банк выдаст оригиналы коносаментов, {imp} передаст один из них, индоссированный, а вы вернете ей гарантию.", p: { imp: "code" }, moved: true },
-  "lead.planOf.456": { en: "Record the original taken", ar: "سجّلوا تسلّم الأصل", moved: true },
+  "lead.planOf.456": { en: "Record the original taken", ar: "سجّلوا تسلّم الأصل", ru: "Записать изъятый оригинал", moved: true },
   "lead.planOf.457": { en: "{part2} was handed in", ar: "سُلّم {part2}", ru: "{part2}: передан", p: { part2: "text" }, moved: true },
   "lead.planOf.458": { en: "{ag} refused the goods", ar: "رفضت {ag} البضاعة", ru: "{ag} отказал в выпуске товаров", p: { ag: "code" }, moved: true },
   "lead.planOf.459": { en: "{what}, reference {ref}.", ar: "{what}، المرجع {ref}.", ru: "{what}, номер {ref}.", p: { what: "code", ref: "code" }, moved: true },
@@ -1129,7 +1129,7 @@ export const MESSAGES = {
   "lead.planOf.476": { en: "Released by customs", ar: "أفرجت الجمارك عن البضاعة", ru: "Выпущено таможней", moved: true },
   "lead.planOf.477": { en: "You marked it released on {day}{relRef}.", ar: "سجّلتم الإفراج في {day}{relRef}.", ru: "Вы отметили выпуск {day}{relRef}.", p: { day: "text", relRef: "text" }, moved: true },
   "lead.planOf.478": { en: "{part2} marked it released on {day}{relRef}.", ar: "سجّل {part2} الإفراج في {day}{relRef}.", ru: "{part2} отметила выпуск {day}{relRef}.", p: { part2: "text", day: "text", relRef: "text" }, moved: true },
-  "lead.planOf.479": { en: "Open the declaration sheet", ar: "افتحوا ورقة البيان", moved: true },
+  "lead.planOf.479": { en: "Open the declaration sheet", ar: "افتحوا ورقة البيان", ru: "Открыть лист декларации", moved: true },
   "lead.planOf.480": { en: "Waiting for the goods to arrive", ar: "بانتظار وصول البضاعة", ru: "Ожидается прибытие товаров", moved: true },
   "lead.planOf.481": { en: "{broker} filed it in the customs system{at}{part2}.", ar: "قدّمه {broker} في النظام الجمركي{at}{part2}.", ru: "{broker} подал ее в таможенной системе{at}{part2}.", p: { broker: "code", at: "code", part2: "text" }, moved: true },
   "lead.planOf.482": { en: "Mark the goods released once customs releases them", ar: "سجّلوا الإفراج حين تفرج الجمارك عن البضاعة", ru: "Отметьте выпуск товаров, когда таможня их выпустит", moved: true },
@@ -1299,10 +1299,10 @@ export const MESSAGES = {
   "lead.planOf.647": { en: "That is {part2}, the cut-off and where to deliver the goods, for loading around {day}. The carrier issues {doc} once it has the goods, and you submit it.", ar: "أي {part2} وموعد الإقفال ومكان تسليم البضاعة، للتحميل في حدود {day}. ويصدر الناقل {doc} بعد استلام البضاعة، فتقدّمون المستند.", ru: "Это {part2}, время окончания приема груза и место доставки товаров для погрузки около {day}. Перевозчик выдаст документ «{doc}» после получения товаров, и вы его представите.", p: { part2: "text", day: "text", doc: "code" }, moved: true },
   "lead.planOf.648": { en: "Accept or decline {owns} change to the order", ar: "اقبلوا تغيير {owns} في الطلب أو اعتذروا عنه", ru: "Примите или отклоните изменение заказа компании {owns}", p: { owns: "text" }, moved: true },
   "lead.planOf.649": { en: "It changed the order you accepted. The order stands as you accepted it until you answer.", ar: "غيّر الطلب الذي قبلتموه، ويبقى كما قبلتموه حتى تجيبوا.", ru: "Компания изменила принятый вами заказ. Заказ остается в принятом виде до вашего ответа.", moved: true },
-  "lead.planOf.650": { en: "Read the change", ar: "اقرؤوا التغيير", moved: true },
+  "lead.planOf.650": { en: "Read the change", ar: "اقرؤوا التغيير", ru: "Прочитать изменение", moved: true },
   "lead.planOf.651": { en: "Accept or decline {owns} order", ar: "اقبلوا طلب {owns} أو اعتذروا عنه", ru: "Примите или отклоните заказ компании {owns}", p: { owns: "text" }, moved: true },
   "lead.planOf.652": { en: "It has ordered {part2} from you. Review the order, and once you accept it, Sila asks you for the shipping documents.", ar: "طلب منكم {part2}. راجعوا الطلب، وبعد قبوله تطلب منكم صلة مستندات الشحن.", ru: "Компания заказала у вас: {part2}. Изучите заказ, и после его принятия Sila запросит у вас отгрузочные документы.", p: { part2: "text" }, moved: true },
-  "lead.planOf.653": { en: "Read the order", ar: "اقرؤوا الطلب", moved: true },
+  "lead.planOf.653": { en: "Read the order", ar: "اقرؤوا الطلب", ru: "Прочитать заказ", moved: true },
   "lead.planOf.654": { en: "Send {name} the link to this file", ar: "أرسلوا إلى {name} رابط هذا الملف", ru: "Направить компании {name} ссылку на это досье", p: { name: "code" }, moved: true },
   "lead.planOf.655": { en: "It isn't on Sila and Sila doesn't e-mail it, so send it the link the way you usually reach it.", ar: "هو غير مسجّل في صلة ولا ترسل إليه صلة بريداً، فأرسلوا إليه الرابط بالطريقة التي تتواصلون بها عادة.", ru: "Ее нет в Sila, и Sila не отправляет ей писем, поэтому направьте ей ссылку обычным для вас способом.", moved: true },
   "lead.planOf.656": { en: "It agrees to handle the collection there, and {owns} documents go to it for collection.", ar: "فيقبل التحصيل منه، وتُرسل إليه مستندات {owns} للتحصيل.", ru: "Там банк соглашается принять инкассо, и документы компании {owns} направляются ему на инкассо.", p: { owns: "text" }, moved: true },

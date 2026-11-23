@@ -398,7 +398,7 @@ function seedWorld(nowIso: string): State {
         { label: b("Signature authentication", "اعتماد التوقيع"), ok: false, note: b("Expired last month; renewal requested", "منتهٍ منذ شهر؛ طُلب التجديد") },
       ] },
     { id: "KYB-0087", org: "siam", at: at(-40), state: "verified", decidedAt: at(-39), decidedBy: "p-mariam",
-      evidence: [{ label: b("Registry extract", "مستخرج السجل"), ok: true, note: b("Matches", "مطابق", "Совпадает") }] },
+      evidence: [{ label: b("Registry extract", "مستخرج السجل", "Выписка из реестра"), ok: true, note: b("Matches", "مطابق", "Совпадает") }] },
   ];
 
   st.notices = [

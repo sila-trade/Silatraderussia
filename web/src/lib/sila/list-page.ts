@@ -34,7 +34,7 @@ export function fileList(st: State, rows: Shipment[], me?: Me, now = clock()) {
   const kept = rows.filter(archived).length;
   const stages = [...STAGES, ...(rows.some((s) => stage(s) === "held") ? ["held" as const] : [])];
   const tabs: { value: ListTab; label: Bi; count: number }[] = [
-    { value: "all", label: b("Open", "المفتوحة"), count: rows.length - kept },
+    { value: "all", label: b("Open", "المفتوحة", "Открыть"), count: rows.length - kept },
     ...(rows.some((s) => !away(s)) ? stages.map((k) => ({ value: k as ListTab, label: STAGE[k].label, count: rows.filter((s) => !away(s) && stage(s) === k).length })) : []),
     ...(kept ? [{ value: "archive" as const, label: b("Archive", "الأرشيف", "Архив"), count: kept }] : []),
   ];
@@ -49,7 +49,7 @@ export function fileList(st: State, rows: Shipment[], me?: Me, now = clock()) {
       const xs = rows.filter(inIt);
       return tab === "archive" ? xs : byArrival(xs);
     },
-    empty: b("No shipments here", "لا شحنات هنا"),
+    empty: b("No shipments here", "لا شحنات هنا", "Здесь нет поставок"),
     /** a file's row as the list lays it out (fileRow), off the importer's side by the reader's own part */
     row: (s: Shipment) => fileRow(st, s, me, away(s), now),
   };
@@ -120,7 +120,7 @@ export function brokerQuestions(st: State, org: string) {
     .sort((x, y) => Number(questionOpen(y.q)) - Number(questionOpen(x.q)) || y.q.at.localeCompare(x.q.at));
   return {
     data: { all },
-    title: agenciesOn() ? b("Government questions", "أسئلة الجهات الحكومية") : b("Customs questions", "أسئلة الجمارك"),
+    title: agenciesOn() ? b("Government questions", "أسئلة الجهات الحكومية", "Вопросы государственных органов") : b("Customs questions", "أسئلة الجمارك", "Вопросы таможни"),
     rows: all.map((x) => questionRow(st, x, org, false)),
     empty: b("No questions", "لا أسئلة", "Вопросов нет"),
   };
@@ -134,11 +134,11 @@ export function customsQuestions(st: State, files: Shipment[]) {
     data: { all, first: (waiting.length || !all.length ? "open" : "answered") as "open" | "answered" },
     title: b("Questions", "الأسئلة", "Вопросы"),
     tabs: [
-      { value: "open" as const, label: b("Waiting on the importer's side", "بانتظار المستورد ومخلّصه"), count: waiting.length, warn: waiting.length > 0 },
+      { value: "open" as const, label: b("Waiting on the importer's side", "بانتظار المستورد ومخلّصه", "Ожидается на стороне импортера"), count: waiting.length, warn: waiting.length > 0 },
       { value: "answered" as const, label: b("Answered", "تمت الإجابة", "Отвечено"), count: all.length - waiting.length, warn: false },
     ],
     rows: (tab: "open" | "answered") => all.filter(({ q }) => (questionOpen(q)) === (tab === "open")).map((x) => questionRow(st, x, "", true)),
-    empty: (tab: "open" | "answered") => tab === "open" ? b("Nothing waiting on a broker", "لا شيء بانتظار المخلّصين") : b("No answers yet", "لا إجابات بعد"),
+    empty: (tab: "open" | "answered") => tab === "open" ? b("Nothing waiting on a broker", "لا شيء بانتظار المخلّصين", "Ничего не ожидает таможенного представителя") : b("No answers yet", "لا إجابات بعد", "Ответов пока нет"),
     hint: b("Ask from a file's Questions tab.", "اسألوا من تبويب الأسئلة في الملف.", "Задайте вопрос на вкладке «Вопросы» досье."),
   };
 }
@@ -156,17 +156,17 @@ export function documentsPage(st: State, org: string) {
   const sent = all.filter(({ d }) => d.submittedBy === org).map(row("sent")), received = all.filter(({ d }) => d.submittedBy !== org).map(row("received"));
   const loose = Object.values(st.docs).filter((d) => d.type === "EBL" && !d.shipment && eblHolderOf(d) === org);
   return {
-    title: b("Sent and received", "المرسلة والمستلمة"), sub: b("Every document across your shipment files.", "كل المستندات في ملفات شحناتكم."),
-    tabs: [{ value: "received" as const, label: b("Received", "المستلمة"), count: received.length }, { value: "sent" as const, label: b("Sent", "المرسلة"), count: sent.length }],
+    title: b("Sent and received", "المرسلة والمستلمة", "Направленные и полученные"), sub: b("Every document across your shipment files.", "كل المستندات في ملفات شحناتكم.", "Все документы по вашим досье поставок."),
+    tabs: [{ value: "received" as const, label: b("Received", "المستلمة", "Полученные"), count: received.length }, { value: "sent" as const, label: b("Sent", "المرسلة", "Направленные"), count: sent.length }],
     rows: { sent, received },
     loose: loose.length ? {
-      title: b("eBLs to attach", "سندات شحن إلكترونية بانتظار الإرفاق"),
+      title: b("eBLs to attach", "سندات شحن إلكترونية بانتظار الإرفاق", "Электронные коносаменты к прикреплению"),
       rows: loose.map((d) => ({ data: { doc: d.id },
         // its carrier issued it into Sila from its own system, or it came from another platform
         line: eblOf(d)!.dcsa?.api ? biOf((l) => issuedByVesselWords((st.orgs[eblOf(d)!.carrier]?.name ?? eblOf(d)!.platform)[l], d.vessel)) : biOf((l) => fromPlatformVesselWords(eblOf(d)!.platform[l], d.vessel)) })),
       files: files.filter((s) => !isCancelled(s) && s.mode === "sea").map((s) => s.id),
     } : undefined,
-    empty: b("Nothing here yet", "لا شيء بعد"),
+    empty: b("Nothing here yet", "لا شيء بعد", "Здесь пока ничего нет"),
   };
 }
 export type DocumentsPage = ReturnType<typeof documentsPage>;

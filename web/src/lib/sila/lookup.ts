@@ -31,11 +31,11 @@ export function lookupPage(st: State, visible: Shipment[], q: string, agency: bo
   return {
     data: { files: files.map((s) => s.id) },
     title: matchesForWords(files.length, q),
-    none: agency ? b("No file sent to you carries this number.", "لا يحمل أي ملف مرسل إليكم هذا الرقم.") : b("No file sent to customs carries this number.", "لا يحمل أي ملف مرسل إلى الجمارك هذا الرقم."),
+    none: agency ? b("No file sent to you carries this number.", "لا يحمل أي ملف مرسل إليكم هذا الرقم.", "Ни одно направленное вам досье не имеет этого номера.") : b("No file sent to customs carries this number.", "لا يحمل أي ملف مرسل إلى الجمارك هذا الرقم.", "Ни одно направленное в таможню досье не имеет этого номера."),
     docs: registered(st, k).map((d) => ({
       data: { doc: d.id, open: visible.some((x) => x.id === d.shipment) || !d.shipment },
       name: DOC[d.type].name, from: st.orgs[d.submittedBy]?.short,
-      closed: agency ? b("Genuine. File not sent to you", "أصلي، الملف غير مرسل إليكم") : b("Genuine. File not sent to customs", "أصلي، الملف غير مرسل إلى الجمارك"),
+      closed: agency ? b("Genuine. File not sent to you", "أصلي، الملف غير مرسل إليكم", "Подлинный. Досье вам не направлялось") : b("Genuine. File not sent to customs", "أصلي، الملف غير مرسل إلى الجمارك", "Подлинный. Досье в таможню не направлялось"),
     })),
   };
 }

@@ -110,7 +110,7 @@ export function questionsCard(st: State, s: Shipment, org: string, ws?: string) 
   const qs = customsQuestions(s).filter((q) => (ws === "customs" ? !q.org : ws === "agency" ? q.org === org : true)).reverse();
   const open = qs.filter((q) => questionOpen(q)).length;
   return {
-    title: ws === "customs" ? b("Customs questions", "أسئلة الجمارك") : ws === "agency" ? b("Questions", "الأسئلة", "Вопросы") : b("Government questions", "أسئلة الجهات الحكومية"),
+    title: ws === "customs" ? b("Customs questions", "أسئلة الجمارك", "Вопросы таможни") : ws === "agency" ? b("Questions", "الأسئلة", "Вопросы") : b("Government questions", "أسئلة الجهات الحكومية", "Вопросы государственных органов"),
     count: qs.length ? openOfWords(open, qs.length) : undefined,
     rows: qs.map((q) => ({
       data: { id: q.id },
