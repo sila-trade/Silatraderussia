@@ -19,7 +19,7 @@ export const ACCESS: Record<Ws, Access> = {
   broker: {
     member: { name: b("Everyone", "الجميع", "Все"), can: b("Works every client file: checks documents, prepares declaration sheets and records the customs system's number.", "يعمل على كل ملفات العملاء: يراجع المستندات ويعدّ أوراق البيان ويسجّل رقم النظام الجمركي.", "Ведет все досье клиентов: проверяет документы, готовит листы деклараций и записывает номер из таможенной системы.") },
     admin: { name: b("Admin", "مسؤول", "Администратор"), can: b("Also adds and removes people.", "ويضيف الأشخاص ويزيلهم أيضاً.", "Также добавляет и удаляет сотрудников.") },
-    licensed: { name: b("Licensed broker", "مخلّص مرخّص", "Лицензированный брокер"), can: b("Also approves declarations. Needs their own customs broker licence, which Sila checks.", "ويعتمد البيانات أيضاً، ويلزمه رخصة تخليص جمركي باسمه تتحقق منها صلة.", "Также утверждает декларации. Нужны собственные полномочия, которые проверяет Sila.") },
+    licensed: { name: b("Licensed broker", "مخلّص مرخّص", "Уполномоченный сотрудник"), can: b("Also approves declarations. Needs their own customs broker licence, which Sila checks.", "ويعتمد البيانات أيضاً، ويلزمه رخصة تخليص جمركي باسمه تتحقق منها صلة.", "Также утверждает декларации. Нужны собственные полномочия, которые проверяет Sila.") },
   },
   customs: {
     member: { name: b("Officer", "موظف جمركي", "Должностное лицо"), can: b("Looks up and verifies, reviews the files shared for the post, asks brokers.", "يبحث ويتحقق ويراجع الملفات المرسلة إلى المركز ويسأل المخلّصين.", "Проверяет и сверяет, рассматривает досье, направленные на пост, задает вопросы таможенным представителям.") },
