@@ -286,6 +286,7 @@ export const A_INDUSTRY_UI = {
 } as const;
 
 export const A_WORKSPACES_UI = {
+  company: b("Company", "الشركة", "Компания"),
   customs: b("Customs", "الجمارك", "Таможня"),
   eachAgencyThatApprovesGoods: b("Each agency that approves goods on the tariff: the shipments it approves, before arrival, with the certificates checked and its sampling or inspection planned ahead.", "كل جهة تعتمد البضاعة وفق التعرفة: الشحنات التي تعتمدها قبل وصولها، مع الشهادات مراجَعة وخطة العينات أو المعاينة مسبقاً.", "Каждый орган, разрешающий ввоз товаров по тарифу: поставки, которые он разрешает, до прибытия, с проверенными сертификатами и заранее запланированными отбором проб или досмотром."),
   filesSentBeforeArrivalQuestions: b("Files sent before arrival, questions to the importer's side and the post's numbers, post by post.", "الملفات المرسلة قبل الوصول والأسئلة للمستورد ومخلّصه وأرقام المركز، مركزاً بمركز.", "Досье, отправленные до прибытия, вопросы стороне импортера и показатели поста — по постам."),

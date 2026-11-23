@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BriefcaseBusiness, Building2, ChevronDown, ClipboardCheck, Folder, Landmark, LogOut, type LucideIcon, ShieldCheck } from "lucide-react";
-import { chooseWorkspace, HOME, logout, useSession } from "@/lib/auth";
+import { chooseWorkspace, enterAs, HOME, logout, useSession } from "@/lib/auth";
 import type { Bi } from "@/lib/i18n";
 import type { Ws } from "@/lib/sila/types";
 import { useT } from "@/components/i18n-provider";
@@ -18,6 +18,8 @@ import { type SeatCard, seatsPage } from "@/lib/sila/seats-page";
 import { resetLiveState } from "@/lib/live/state";
 import { useSyncExternalStore } from "react";
 import { A_WORKSPACES_UI } from "@/lib/sila/account-ui";
+import { demoSeats } from "@/lib/sila/demo-seats";
+import { useSila } from "@/lib/sila/store";
 
 
 type Option = { ws: Ws; title: Bi; desc: Bi; icon: LucideIcon };
@@ -49,6 +51,10 @@ function Workspaces() {
   const s = useSession();
   const [post, setPost] = useState(POST_HEADS[0].person);
   const [agency, setAgency] = useState(AGENCY_HEADS[0].person);
+  // the company a trading or a brokerage workspace opens as (demo-seats.ts)
+  const st = useSila();
+  const seats = { trade: demoSeats(st, "trade"), broker: demoSeats(st, "broker") };
+  const [seat, setSeat] = useState<Record<"trade" | "broker", string>>({ trade: "", broker: "" });
   const { L, lang } = useT();
   const router = useRouter();
   useEffect(() => {
@@ -62,7 +68,9 @@ function Workspaces() {
   const options = (s.scope ? OPTIONS.filter((o) => o.ws === s.scope) : OPTIONS).filter((o) => o.ws !== "agency" || agenciesOn());
   const customsOnly = s.scope === "customs";
   const open = (ws: Ws) => {
-    chooseWorkspace(ws, undefined, ws === "customs" ? post : ws === "agency" ? agency : undefined);
+    const picked = ws === "trade" || ws === "broker" ? seats[ws].find((x) => x.person === (seat[ws] || seats[ws][0]?.person)) : undefined;
+    if (picked) enterAs(ws, picked.org, picked.person);
+    else chooseWorkspace(ws, undefined, ws === "customs" ? post : ws === "agency" ? agency : undefined);
     router.push(HOME[ws]);
   };
 
@@ -102,6 +110,14 @@ function Workspaces() {
                   <label htmlFor="ws-post" className={label}>{lang === "ar" ? "المركز الجمركي" : lang === "ru" ? "Пост" : "Post"}</label>
                   <Select id="ws-post" value={post} onChange={(e) => setPost(e.target.value)} className={field}>
                     {POST_HEADS.map((h) => <option key={h.person} value={h.person}>{h.post ? L(POSTS[h.post].name) : lang === "ar" ? "كل المنافذ (مكتب ما قبل الوصول)" : lang === "ru" ? "Все посты (проверка до прибытия)" : "Every post (pre-arrival desk)"}</option>)}
+                  </Select>
+                </div>
+              )}
+              {(o.ws === "trade" || o.ws === "broker") && seats[o.ws].length > 1 && (
+                <div className="-mt-2 mb-3">
+                  <label htmlFor={`ws-seat-${o.ws}`} className={label}>{L(A_WORKSPACES_UI.company)}</label>
+                  <Select id={`ws-seat-${o.ws}`} value={seat[o.ws] || seats[o.ws][0].person} onChange={(e) => setSeat({ ...seat, [o.ws]: e.target.value })} className={field}>
+                    {seats[o.ws].map((x) => <option key={x.person} value={x.person}>{L(x.label)}</option>)}
                   </Select>
                 </div>
               )}

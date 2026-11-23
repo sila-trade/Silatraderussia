@@ -1,4 +1,5 @@
 "use client";
+import { withAccounts } from "./demo-accounts";
 import { useSyncExternalStore } from "react";
 import { applyTariff, COMMANDS, type CommandName, Missing, type NewShipment, Refused, type Registration } from "./actions";
 import { reportProblem } from "../problems";
@@ -51,10 +52,10 @@ function load(): State {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw) as State;
-      if (s.v === VERSION) return (state = s);
+      if (s.v === VERSION) return (state = withAccounts(s));
     }
   } catch { /* storage blocked or corrupt: reseed */ }
-  state = seed();
+  state = withAccounts(seed());
   persist();
   return state;
 }
@@ -188,7 +189,7 @@ export async function showScene(prep?: (st: State) => void) {
 
 export function resetDemo() {
   if (transport) return;
-  state = seed();
+  state = withAccounts(seed());
   persist();
   emit();
 }
