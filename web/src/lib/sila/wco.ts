@@ -51,7 +51,8 @@ export function wcoDataset(st: State, s: Shipment) {
       Declarant: party(s.broker),
       Agent: s.broker ? { ...party(s.broker), FunctionCode: "2" } : undefined,
       Exporter: party(s.exporter),
-      Importer: { ...party(s.importer), ImportLicenceID: st.orgs[s.importer]?.ids.importLicence, CustomsCodeID: st.orgs[s.importer]?.ids.customsCode },
+      // (the importer by its taxpayer number and its state registration number, as graph 8 of the ДТ gives them)
+      Importer: { ...party(s.importer), ID: st.orgs[s.importer]?.ids.customsCode, RegistrationID: st.orgs[s.importer]?.ids.cr },
       BorderTransportMeans: { ModeCode: MODE[s.mode], ID: s.refs.vessel ?? s.refs.flight ?? s.refs.plate, JourneyID: s.refs.voyage },
       GoodsShipment: {
         ExportCountry: { ID: s.origin.from ?? s.origin.country },

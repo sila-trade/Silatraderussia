@@ -3269,13 +3269,13 @@ function wcoProblems(s: ReturnType<typeof file>): string[] {
   if (!items.length || d.GoodsItemQuantity !== items.length) out.push(`${d.GoodsItemQuantity} goods items declared, ${items.length} given`);
   for (const [i, x] of items.entries()) {
     const hs = x.Commodity.Classification[0]?.ID ?? "";
-    if (!/^\d{10}$/.test(hs) || !lineOf(hs)) out.push(`item ${i + 1}: ${hs || "no code"} isn't a line of Kuwait's tariff`);
+    if (!/^\d{10}$/.test(hs) || !lineOf(hs)) out.push(`item ${i + 1}: ${hs || "no code"} isn't a line of ТН ВЭД ЕАЭС`);
     if (!/^[A-Z]{2}$/.test(x.Origin.CountryCode ?? "")) out.push(`item ${i + 1}: no country of origin`);
     if (!(x.StatisticalValueAmount.value > 0) || !/^[A-Z]{3}$/.test(x.StatisticalValueAmount.currencyID ?? "")) out.push(`item ${i + 1}: no value in a currency`);
   }
   const sum = items.reduce((a, x) => a + x.StatisticalValueAmount.value, 0);
   if (!(d.InvoiceAmount.value > 0) || Math.abs(sum - d.InvoiceAmount.value) > 0.01 * Math.max(1, items.length)) out.push(`the items add up to ${sum}, the invoice to ${d.InvoiceAmount.value}`);
-  if (!d.Importer?.ImportLicenceID || !d.Importer.CustomsCodeID) out.push("the importer's licence or customs code is missing");
+  if (!d.Importer?.ID || !d.Importer.RegistrationID) out.push("the importer's INN or OGRN is missing");
   if (!d.Exporter?.Name) out.push("no exporter");
   if (s.checklist.some((i) => TRANSPORT.includes(i.type) && !!i.doc) && !d.GoodsShipment.Consignment.TransportContractDocument?.ID) out.push("no transport document");
   if (!d.DeclarationOffice.Name) out.push("no office");
@@ -3628,7 +3628,7 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
 on("paths")("the paths that go wrong", () => {
   it("a client its broker invites to Sila registers, gives its papers, is verified, signs the appointment, and opens its first file with that broker", () => {
     const k = COMMANDS.inviteClient(st, actor("mirqab"), "Wafra Trading", "ops@wafra-trading.example")!;
-    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Wafra Trading", cr: "CR-55120", city: "Kuwait", email: "ops@wafra-trading.example", licence: "IL-2026-55120", customsCode: "155120",
+    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Wafra Trading", cr: "1027700055120", city: "Moscow", email: "ops@wafra-trading.example", licence: "", customsCode: "7701055120",
       person: { name: "Noura Al-Wafra", role: "Director", email: "noura@wafra-trading.example" } }, k);
     const me = { org: k, person: reg.person };
     for (const t of rules.papersMissing(st, k)) COMMANDS.addPaper(st, me, t, PDF(`${t}.pdf`), { number: `${t}-55120`, validUntil: iso(AT + 400 * DAY) } as Entered, t === "SIG" ? { signatories: ["Noura Al-Wafra"] } : undefined);

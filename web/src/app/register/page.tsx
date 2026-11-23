@@ -73,10 +73,11 @@ function Inner() {
   useEffect(() => { if (!LIVE && s === null) router.replace("/login/"); }, [s, router]);
   if (!LIVE && !s) return <main className="min-h-screen bg-ice" />;
 
-  // the papers the next step asks for, as Kuwait issues them (catalog: papersFor)
+  // the papers the next step asks for (parties.ts partyPapers): the state register's extract, the signatory's authority, and
+  // for a customs representative its entry in the register
   const needs = kind === "broker"
-    ? [tx(DOC.CR.name.en, DOC.CR.name.ar), say(A_REGISTER_UI.customsBrokerLicenceGeneralAdministration), say(A_REGISTER_UI.signatureAuthenticationPublicAuthorityFor), tx(DOC.KCCI.name.en, DOC.KCCI.name.ar)]
-    : [tx(DOC.CR.name.en, DOC.CR.name.ar), say(A_REGISTER_UI.importLicenceMinistryOfCommerce), say(A_REGISTER_UI.signatureAuthenticationPublicAuthorityFor), tx(DOC.KCCI.name.en, DOC.KCCI.name.ar)];
+    ? [say(DOC.CR.name), say(A_REGISTER_UI.customsBrokerLicenceGeneralAdministration), say(DOC.SIG.name)]
+    : [say(DOC.CR.name), say(DOC.SIG.name)];
   // what's still missing, said beside the button rather than a button that does nothing
   const missing = [
     !kind && say(A_REGISTER_UI.theKindOfCompany),
@@ -84,7 +85,6 @@ function Inner() {
     !f.cr.trim() && say(A_REGISTER_UI.theCommercialRegistrationNumber),
     f.city.trim().length < 2 && say(A_REGISTER_UI.theRegisteredAddress),
     kind === "broker" && !f.licence.trim() && say(A_REGISTER_UI.theCustomsBrokerLicenceNumber),
-    kind === "trading" && !f.licence.trim() && say(A_REGISTER_UI.theImportLicenceNumber),
     kind === "trading" && !f.customsCode.trim() && say(A_REGISTER_UI.theCustomsCode),
     !f.email.includes("@") && say(A_REGISTER_UI.theCompanyEMail),
     !f.person.trim() && tx(kind === "broker" ? "the licensed broker's name" : "the signatory's name", kind === "broker" ? "اسم المخلّص المرخّص" : "اسم المفوض بالتوقيع"),
@@ -166,8 +166,9 @@ function Inner() {
               <h2 className="text-[16px] font-semibold">{say(A_REGISTER_UI.theCompany)}</h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">{input("name", say(A_REGISTER_UI.legalNameAsOnThe))}</div>
-                {input("cr", say(A_REGISTER_UI.commercialRegistrationNumber), { ltr: true, placeholder: "CR 000000" })}
-                {input("licence", kind === "broker" ? say(A_REGISTER_UI.customsBrokerLicenceNumber) : say(A_REGISTER_UI.importLicenceNumber), { ltr: true })}
+                {input("cr", say(A_REGISTER_UI.commercialRegistrationNumber), { ltr: true, placeholder: "1027700000000" })}
+                {/* (a customs representative's number in the register; an importer needs no licence to import) */}
+                {kind === "broker" && input("licence", say(A_REGISTER_UI.customsBrokerLicenceNumber), { ltr: true })}
                 {kind === "trading" && input("customsCode", say(A_REGISTER_UI.customsCodeFromRegisteringWith), { ltr: true })}
                 {input("email", say(A_REGISTER_UI.companyEMail), { ltr: true })}
                 <div className="sm:col-span-2">{input("city", say(A_REGISTER_UI.registeredAddressAsOnThe), { placeholder: say(A_REGISTER_UI.block2Street21Building) })}</div>

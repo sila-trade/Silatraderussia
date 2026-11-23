@@ -15,13 +15,13 @@ let st: State;
 beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
 describe("updating the company's details", () => {
-  it("a renewed import licence with a new number: the number follows it, and Sila checks it", () => {
+  it("a state register extract with a new number: the number follows it, and Sila checks it", () => {
     expect(st.orgs.gulf.verified).toBe("verified");
-    COMMANDS.addPaper(st, gulf, "IL", file("il2"), { number: "IL-2027-000777", validUntil: "2027-10-01T00:00:00.000Z" });
-    expect(st.orgs.gulf.ids.importLicence).toBe("IL-2027-000777");
+    COMMANDS.addPaper(st, gulf, "CR", file("cr7"), { number: "1027700000777", validUntil: "2027-10-01T00:00:00.000Z" });
+    expect(st.orgs.gulf.ids.cr).toBe("1027700000777");
     const v = st.verifications.find((x) => x.org === "gulf" && x.state === "pending_review")!;
     expect(v).toBeTruthy();
-    expect(v.evidence.find((e) => e.label.en === "Import licence number")?.note?.en).toMatch(/→ IL-2027-000777/);
+    expect(v.evidence.find((e) => e.label.en === "State registration (USRLE extract) number")?.note?.en).toMatch(/→ 1027700000777/);
     // the company keeps working while Sila checks
     expect(st.orgs.gulf.verified).toBe("verified");
     expect(st.notices.some((n) => n.org === "sila" && n.title.en.includes("updated its company details"))).toBe(true);
@@ -33,25 +33,25 @@ describe("updating the company's details", () => {
     const v = st.verifications.find((x) => x.org === "gulf" && x.state === "pending_review")!;
     expect(v.evidence.map((e) => e.label.en)).toEqual(expect.arrayContaining(["Legal name", "Registered address"]));
     // the same number isn't a change
-    expect(v.evidence.some((e) => e.label.en === "Commercial registration number")).toBe(false);
+    expect(v.evidence.some((e) => e.label.en === "State registration (USRLE extract) number")).toBe(false);
   });
   it("Sila's reviewer rejects the change: the company is no longer verified", () => {
-    COMMANDS.addPaper(st, gulf, "IL", file("il3"), { number: "IL-2027-000778" });
+    COMMANDS.addPaper(st, gulf, "CR", file("cr3"), { number: "1027700000778" });
     const v = st.verifications.find((x) => x.org === "gulf" && x.state === "pending_review")!;
-    COMMANDS.decideVerification(st, { org: "sila", person: "p-mariam" }, v.id, false, "The licence isn't on the ministry's register");
+    COMMANDS.decideVerification(st, { org: "sila", person: "p-mariam" }, v.id, false, "The OGRN isn't in the state register");
     expect(st.orgs.gulf.verified).toBe("unverified");
   });
   it("turned down, every page says so with the reason, until a paper is given again (audit A6, 9 Nov)", () => {
-    COMMANDS.addPaper(st, gulf, "IL", file("il4"), { number: "IL-2027-000779" });
+    COMMANDS.addPaper(st, gulf, "CR", file("cr4"), { number: "1027700000779" });
     const v = st.verifications.find((x) => x.org === "gulf" && x.state === "pending_review")!;
     expect(verifyingWords(st, st.orgs.gulf).title.en).toBe("Verification pending");
-    COMMANDS.decideVerification(st, { org: "sila", person: "p-mariam" }, v.id, false, "The licence isn't on the ministry's register");
+    COMMANDS.decideVerification(st, { org: "sila", person: "p-mariam" }, v.id, false, "The OGRN isn't in the state register");
     const w = verifyingWords(st, st.orgs.gulf);
     expect(w.title.en).toBe("Sila couldn't verify your company");
     expect(w.banner.en).toMatch(/^Sila couldn't verify your company\. Upload the corrected paper/);
-    expect(w.why?.map((x) => x.en)).toEqual(["The licence isn't on the ministry's register"]);
+    expect(w.why?.map((x) => x.en)).toEqual(["The OGRN isn't in the state register"]);
     // the corrected paper opens a new review: being checked again
-    COMMANDS.addPaper(st, gulf, "IL", file("il5"), { number: "IL-2027-000780" });
+    COMMANDS.addPaper(st, gulf, "CR", file("cr5"), { number: "1027700000780" });
     expect(st.orgs.gulf.verified).toBe("pending");
     expect(verifyingWords(st, st.orgs.gulf).title.en).toBe("Verification pending");
   });

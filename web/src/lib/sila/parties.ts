@@ -22,7 +22,6 @@ import { financingGranted, financingOf, holdingBank } from "./money";
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const mar = (...a: string[]) => cite("kw-dl-28-1980", ...a);
 const etl = (...a: string[]) => cite("kw-law-20-2014", ...a);
-const aml = (...a: string[]) => cite("kw-law-106-2013", ...a);
 const ucp = (...a: string[]) => cite("icc-ucp600", ...a);
 const urc = (...a: string[]) => cite("icc-urc522", ...a);
 
@@ -74,21 +73,24 @@ export const PARTY: Record<PartyRole, Party> = {
  * The papers a company gives Sila to be verified, by its role and where it is. Every eBL record on Sila must show who
  * made it and who received it (Law 20/2014, Art. 9(c)) and binds the company only when its own people, or someone it
  * authorised, made it (Art. 11), signing as themselves (Art. 19): so each company shows who it is and who signs for it.
- * Then what its role needs: an importer's licence to import, a broker's licence, a carrier's terms of carriage, a ship
- * agent's entry in the register and the carrier's appointment, a bank's licence. A foreign supplier gives its registry
+ * Then what its role needs: a customs representative's entry in the register, a carrier's terms of carriage, a ship
+ * agent's appointment by the carrier, a bank's licence. A foreign supplier gives its registry
  * extract here, and its signatory and bank account on its supplier checklist (kyb.ts).
  */
 export function partyPapers(role: PartyRole, country: string = HOME.country): DocType[] {
   const kw = isHome(country);
-  // who it is and who signs for it: a Kuwaiti company's registration, authenticated signatories and chamber membership;
-  // a foreign company's registry extract and the resolution or power of attorney naming its signatories
-  const company: DocType[] = kw ? ["CR", "SIG", "KCCI"] : ["EXTRACT", "AUTH"];
+  // who it is and who signs for it: a Russian company's record in the state register (its ОГРН and ИНН) and the
+  // authority of whoever signs for it (the decision appointing its head, or a power of attorney); a foreign company's
+  // registry extract and the resolution or power of attorney naming its signatories. No licence to import is asked:
+  // Russia has none for goods free of bans and restrictions; a customs representative is entered in the register
+  // (ТК ЕАЭС ст. 402)
+  const company: DocType[] = kw ? ["CR", "SIG"] : ["EXTRACT", "AUTH"];
   switch (role) {
-    case "importer": return ["CR", "IL", "SIG", "KCCI"];
-    case "broker": return ["CR", "CBL", "SIG", "KCCI"];
+    case "importer": return ["CR", "SIG"];
+    case "broker": return ["CR", "CBL", "SIG"];
     case "exporter": case "forwarder": return kw ? company : ["EXTRACT"];
     case "line": case "nvocc": return [...company, "CARRIAGE"];
-    case "agent": return ["CR", "SIG", "KCCI", "KPALIC", "AGENTAPPT"];
+    case "agent": return ["CR", "SIG", "AGENTAPPT"];
     case "bank": return ["BANKLIC", "AUTH"];
   }
 }
@@ -126,16 +128,18 @@ export const NAMES_SIGNERS: DocType[] = ["AUTH", "SIG"];
 
 /** Why Sila asks for each paper: the provision it rests on. */
 export const PAPER_BASIS: Partial<Record<DocType, Cite[]>> = {
-  CR: etl("9"), EXTRACT: etl("9"), KCCI: etl("9"),
-  SIG: [...etl("11", "19"), ...cite("kw-law-1-2016")], AUTH: etl("11", "19"),
-  IL: cite("kw-law-43-1964", "1", "2"),
-  // Kuwait licenses no shell bank, and its banks deal with none (Law 106/2013, Art. 8); its banks are CBK's to license
-  BANKLIC: [...aml("8"), ...cite("kw-law-32-1968")],
-  // only a Kuwaiti in the Ministry of Communications' register of ship agents acts as one (Maritime Law, Art. 139)
-  KPALIC: [...mar("139"), ...cite("kpa-shipping-agents")],
-  AGENTAPPT: mar("136", "138"),
-  // the bill is signed by the carrier or for it (Art. 176(3)); what it adds to or waives of its liability is on the bill (Art. 196)
-  CARRIAGE: [...mar("176", "196"), ...cite("hague-1924")],
+  // a Russian company's record in the state register, and who acts for it without a power of attorney (ФЗ № 129-ФЗ,
+  // ст. 5, 6); a document signed electronically binds as one signed by hand (ФЗ № 63-ФЗ, ст. 6)
+  CR: cite("ru-fz-129-2001", "5", "6"), EXTRACT: cite("ru-fz-63-2011", "6"),
+  SIG: [...cite("ru-fz-129-2001", "5"), ...cite("ru-fz-63-2011", "6")], AUTH: cite("ru-fz-63-2011", "6"),
+  // a customs representative acts once in the register (ТК ЕАЭС ст. 401, 402)
+  CBL: cite("eaeu-customs-code", "401", "402"),
+  // banks are the Bank of Russia's to license, and deal with no shell bank (ФЗ № 86-ФЗ ст. 4; ФЗ № 115-ФЗ ст. 7)
+  BANKLIC: [...cite("ru-fz-86-2002", "4"), ...cite("ru-fz-115-2001", "7")],
+  // the ship agent acts for the shipowner at the port under their agency contract (КТМ РФ ст. 236, 237)
+  AGENTAPPT: cite("ru-ktm", "236", "237"),
+  // the bill is issued by the carrier once it has the goods, with what it states (КТМ РФ ст. 142, 144)
+  CARRIAGE: [...cite("ru-ktm", "142", "144"), ...cite("hague-1924")],
 };
 
 // ------------------------------------------------------------------ the numbers each registers with

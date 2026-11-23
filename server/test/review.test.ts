@@ -66,9 +66,8 @@ describe("Sila's review of a brokerage's registration", () => {
     const a = { org, person };
     addPaper(st, a, "CR", pdf("jcr"), { number: "CR 880011", validUntil: "2027-09-30T00:00:00.000Z" });
     addPaper(st, a, "CBL", pdf("jcbl"), { number: "CB-2026-881", validUntil: "2027-09-30T00:00:00.000Z" });
-    addPaper(st, a, "SIG", pdf("jsig"), { number: "SIG-1" });
     expect(v().ready).toBeUndefined();
-    addPaper(st, a, "KCCI", pdf("jkcci"), { number: "KCCI-1" });
+    addPaper(st, a, "SIG", pdf("jsig"), { number: "SIG-1" });
     // complete: Sila's checks run on it now; the reviewers hear once they are in (the server's due diligence)
     expect(v()).toMatchObject({ state: "pending_review", ready: expect.any(String) });
     expect(v().checked).toBeUndefined();

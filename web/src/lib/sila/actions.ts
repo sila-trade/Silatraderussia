@@ -6198,16 +6198,15 @@ export function registerCompany(st: State, _a: Actor | null, r: Registration, in
     st.orgs[org] = {
       id: org, kind: r.kind, profile: r.kind === "trading" ? "importer" : undefined, name, short: name, country: HOME.country, city: { en: r.city.trim() || HOME.city.en, ar: r.city.trim() || HOME.city.ar },
       verified: "pending", member: true, email: r.email.trim(),
-      ids: r.kind === "trading" ? { cr: r.cr.trim(), importLicence: r.licence.trim() || undefined, customsCode: r.customsCode?.trim() || undefined } : { cr: r.cr.trim(), brokerLicence: r.licence.trim() } };
+      ids: r.kind === "trading" ? { cr: r.cr.trim(), customsCode: r.customsCode?.trim() || undefined } : { cr: r.cr.trim(), brokerLicence: r.licence.trim() } };
     st.people[person] = { id: person, org, name: { en: r.person.name.trim(), ar: r.person.name.trim() }, role: { en: r.person.role.trim() || "Signatory", ar: r.person.role.trim() || "مفوض بالتوقيع" }, admin: true, licence: r.kind === "broker" ? r.licence.trim() : undefined, email: r.person.email.trim() };
     // the numbers it registers with; the papers themselves are the registration's next step (addPaper), before it
     // opens a file or takes an appointment (papersMissing)
     st.verifications.unshift({ id: uid("KYB"), org, at: t, state: "pending_review", evidence: [
-      { label: b("Commercial registration", "السجل التجاري", "Государственная регистрация"), ok: null, note: fragment(msg("act.registerCompany.1", { trim: { code: `${r.cr.trim()}` } })) },
-      r.kind === "broker"
-        ? { label: b("Customs broker licence", "رخصة التخليص الجمركي", "Лицензия таможенного брокера"), ok: null, note: fragment(msg("act.registerCompany.2", { trim: { code: `${r.licence.trim()}` } })) }
-        : { label: b("Import licence", "رخصة الاستيراد", "Лицензия на импорт"), ok: r.licence.trim() ? null : false, note: r.licence.trim() ? fragment(msg("act.registerCompany.3", { trim: { code: `${r.licence.trim()}` } })) : b("Not given yet", "لم تُقدَّم بعد", "Еще не представлено") },
-      ...(r.kind === "trading" ? [{ label: b("Customs code", "الكود الجمركي", "Таможенный код"), ok: r.customsCode?.trim() ? null : false, note: r.customsCode?.trim() ? fragment(msg("act.registerCompany.2", { trim: { code: `${r.customsCode.trim()}` } })) : b("Not given yet", "لم يُقدَّم بعد", "Еще не указано") }] : []),
+      { label: b("State registration (OGRN)", "التسجيل الحكومي (OGRN)", "ОГРН (ЕГРЮЛ)"), ok: null, note: fragment(msg("act.registerCompany.1", { trim: { code: `${r.cr.trim()}` } })) },
+      // (a customs representative's entry in the register; an importer needs no licence to import, ТК ЕАЭС ст. 402)
+      ...(r.kind === "broker" ? [{ label: b("Register of customs representatives", "سجل الممثلين الجمركيين", "Реестр таможенных представителей"), ok: null, note: fragment(msg("act.registerCompany.2", { trim: { code: `${r.licence.trim()}` } })) }] : []),
+      ...(r.kind === "trading" ? [{ label: b("Taxpayer number (INN)", "الرقم الضريبي (INN)", "ИНН"), ok: r.customsCode?.trim() ? null : false, note: r.customsCode?.trim() ? fragment(msg("act.registerCompany.2", { trim: { code: `${r.customsCode.trim()}` } })) : b("Not given yet", "لم يُقدَّم بعد", "Еще не указан") }] : []),
       { label: b("Authorised signatory", "المفوض بالتوقيع", "Уполномоченный подписант"), ok: null, note: fragment(msg("act.registerCompany.5", { trim: { code: `${r.person.name.trim()}` }, trim2: { code: `${r.person.email.trim()}` } })) },
       NOT_SCREENED(),
     ] });

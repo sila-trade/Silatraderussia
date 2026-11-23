@@ -19,7 +19,7 @@ describe("the importer's customs code", () => {
       person: { name: "Noura Al-Wafra", role: "Director", email: "noura@wafra.example" } });
     expect(st.orgs[reg.org].ids.customsCode).toBe("104900");
     // Sila's reviewer checks it with the rest of the registration
-    expect(st.verifications.find((v) => v.org === reg.org)?.evidence.map((e) => e.label.en)).toContain("Customs code");
+    expect(st.verifications.find((v) => v.org === reg.org)?.evidence.map((e) => e.label.en)).toContain("Taxpayer number (INN)");
     const s = st.shipments.find((x) => x.importer === "gulf" && x.broker)!;
     const row = sheetRows(st, s, st.orgs[s.broker!], words).find((r) => r.k === "Importer's customs code");
     expect(row).toMatchObject({ v: st.orgs.gulf.ids.customsCode, group: "parties" });

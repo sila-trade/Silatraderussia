@@ -39,11 +39,10 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
 
 describe("the rules in force (the Kuwait sources review)", () => {
-  it("the signature authentication comes from the Public Authority for Manpower or the Ministry of Social Affairs, not the Chamber (K3)", () => {
+  it("the signatory's authority is the decision appointing the company's head, or a power of attorney (МЧД where it signs electronically)", () => {
     const sig = LIBRARY.find((e) => e.type === "SIG")!;
-    expect(sig.name.en).toBe("Signature authentication");
-    expect(sig.desc.en).toMatch(/Public Authority for Manpower or the Ministry of Social Affairs/);
-    expect(sig.desc.en).not.toMatch(/^Kuwait Chamber/);
+    expect(sig.name.ru).toBe("Документ о полномочиях подписанта");
+    expect(sig.desc.ru).toMatch(/машиночитаемая доверенность \(МЧД\)/);
   });
 
   it("the anti-dumping duty in force: the named producer's rate, the rate for the others, only on its lines, origins and dates", () => {

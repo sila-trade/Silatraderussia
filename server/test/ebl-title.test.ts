@@ -322,11 +322,11 @@ describe("the parties", () => {
     expect(roleOf(st.orgs.pearl)).toBe("line");
     expect(roleOf(st.orgs.gma)).toBe("agent");
     expect(partyPapers("exporter", "TH")).toEqual(["EXTRACT"]);
-    expect(partyPapers("agent")).toEqual(["CR", "SIG", "KCCI", "KPALIC", "AGENTAPPT"]);
+    expect(partyPapers("agent")).toEqual(["CR", "SIG", "AGENTAPPT"]);
     expect(partyPapers("line", "AE")).toEqual(["EXTRACT", "AUTH", "CARRIAGE"]);
     // each paper says what it is asked under, and the article is in the text Sila holds
-    for (const t of ["CR", "EXTRACT", "SIG", "AUTH", "BANKLIC", "KPALIC", "AGENTAPPT", "CARRIAGE"] as const) expect(PAPER_BASIS[t]?.length, t).toBeGreaterThan(0);
-    expect(PAPER_BASIS.KPALIC!.map((c) => `${c.law} ${c.art ?? ""}`)).toContain("kw-dl-28-1980 139");
+    for (const t of ["CR", "EXTRACT", "SIG", "AUTH", "CBL", "BANKLIC", "AGENTAPPT", "CARRIAGE"] as const) expect(PAPER_BASIS[t]?.length, t).toBeGreaterThan(0);
+    expect(PAPER_BASIS.AGENTAPPT!.map((c) => `${c.law} ${c.art ?? ""}`)).toContain("ru-ktm 237");
   });
 
   it("a bank keeps its licence with its BIC (and LEI), a carrier its terms with its code, in the form their standards set", () => {
