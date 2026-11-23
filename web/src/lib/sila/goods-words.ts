@@ -62,7 +62,7 @@ export const ratesWords = (date: string): Bi => renderBi(msg("goods.codesConfirm
 export function checksCountWords({ fails, warns, passed, waiting }: { fails: number; warns: number; passed: number; waiting: number }): Bi {
   const head = fails ? fragment(msg("goods.checksCountWords.1", { fails: { code: `${fails}` } })) : warns ? fragment(msg("goods.checksCountWords.2", { warns: { code: `${warns}` } })) : waiting ? fragment(msg("goods.checksCountWords.3", { passed: { code: `${passed}` } })) : b("All passed", "اجتازت كلها", "Все пройдены");
   const parts = [head, fails > 0 && warns > 0 ? fragment(msg("goods.checksCountWords.2", { warns: { code: `${warns}` } })) : undefined, waiting > 0 ? fragment(msg("goods.checksCountWords.5", { waiting: { code: `${waiting}` } })) : undefined].filter((x): x is Bi => !!x);
-  return b(parts.map((x) => x.en).join(" · "), parts.map((x) => x.ar).join(" · "));
+  return b(parts.map((x) => x.en).join(" · "), parts.map((x) => x.ar).join(" · "), parts.map((x) => ruOf(x)).join(" · "));
 }
 /** The checks folded away: the others, with how many. */
 export const moreChecksWords = (rest: number, issues: boolean): Bi => (issues ? renderBi(msg("goods.checksCountWords.6", { rest: { code: `${rest}` } })) : renderBi(msg("goods.checksCountWords.7", { rest: { code: `${rest}` } })));
@@ -182,7 +182,7 @@ export const openingWords = {
    * Nothing to say where it owes nothing.
    */
   forwarderAsk: (docs: Bi[], freight: boolean): { first?: Bi; freight: boolean } | undefined =>
-    docs.length || freight ? { first: docs.length ? b(listIn(docs.map((d) => `the ${lowerFirst(d.en)}`), "en"), listIn(docs.map((d) => d.ar), "ar")) : undefined, freight } : undefined,
+    docs.length || freight ? { first: docs.length ? b(listIn(docs.map((d) => `the ${lowerFirst(d.en)}`), "en"), listIn(docs.map((d) => d.ar), "ar"), listIn(docs.map((d) => `«${ruOf(d)}»`), "ru")) : undefined, freight } : undefined,
   ownRequest: (ask: { first?: Bi; freight: boolean }): Bi => (!ask.first
     ? b("It gets its own request for its freight invoice once the goods are loaded.", "يصله طلب خاص بفاتورة الشحن بعد تحميل البضاعة.", "Он получает собственный запрос на инвойс за фрахт после погрузки товаров.")
     : ask.freight ? renderBi(msg("goods.dealMeansWords.2", { doc: { docType: "FREIGHT" }, first: { text: ask.first } }))
@@ -236,7 +236,7 @@ export const wizardWords = {
    * own ("Co., Ltd."; "Table, kitchen or other household articles"), so semicolons between them, the goods and the
    * payment in the sentence's own case (the run of 10 November) */
   carryingOn: (x: { supplier?: Bi; goods?: Bi; way?: Bi; terms?: string; payment?: Bi }): Bi => {
-    const chosen = [x.supplier, x.goods && b(lowerFirst(x.goods.en), x.goods.ar), x.way, x.terms ? b(x.terms, x.terms) : undefined, x.payment && b(lowerFirst(x.payment.en), x.payment.ar)].filter((y): y is Bi => !!y?.en.trim());
+    const chosen = [x.supplier, x.goods && b(lowerFirst(x.goods.en), x.goods.ar, lowerFirst(ruOf(x.goods))), x.way, x.terms ? b(x.terms, x.terms) : undefined, x.payment && b(lowerFirst(x.payment.en), x.payment.ar, lowerFirst(ruOf(x.payment)))].filter((y): y is Bi => !!y?.en.trim());
     return chosen.length ? renderBi(msg("goods.carryingOn", { chosen: { list: chosen.map((y) => ({ text: y })), join: "semi" } })) : b("Carrying on with the shipment you started.", "متابعة الشحنة التي بدأتموها.", "Продолжение начатой вами поставки.");
   },
   howPay: (supplier?: Bi): Bi => { const sup = supplier?.en.trim() ? supplier : b("the supplier", "المورد", "поставщик"); return renderBi(msg("goods.dealMeansWords.19", { sup: { text: sup } })); },

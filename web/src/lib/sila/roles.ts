@@ -49,7 +49,7 @@ export function accessOf(ws: Ws, p: Person): Bi {
   const a = ACCESS[ws];
   const parts = [p.admin ? a.admin.name : undefined, ws === "broker" && p.licence ? a.licensed?.name : undefined].filter(Boolean) as Bi[];
   if (!parts.length) return ws === "customs" ? a.member.name : b("Member", "عضو", "Сотрудник");
-  return { en: parts.map((x) => x.en).join(" · "), ar: parts.map((x) => x.ar).join(" · ") };
+  return { en: parts.map((x) => x.en).join(" · "), ar: parts.map((x) => x.ar).join(" · "), ru: parts.map((x) => ruOf(x)).join(" · ") };
 }
 
 /** Job title and access in one line, each word once: "Declarations · Admin", "Licensed broker · Admin", "Member". */

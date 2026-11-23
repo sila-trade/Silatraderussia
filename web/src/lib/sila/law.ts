@@ -151,8 +151,8 @@ export const bodyShort = (id: BodyId): Bi => { const x = BODY[id]; return x.shor
 export const bodyName = (id: BodyId): Bi => {
   const x = BODY[id];
   const p = x.parent ? BODY[x.parent] : undefined;
-  if (p?.abbr && x.name.en.startsWith(`${p.abbr}, `)) return b(`${p.name.en} (${p.abbr}), ${x.name.en.slice(p.abbr.length + 2)}`, x.name.ar);
-  return x.abbr ? b(`${x.name.en} (${x.abbr})`, x.name.ar) : x.name;
+  if (p?.abbr && x.name.en.startsWith(`${p.abbr}, `)) return b(`${p.name.en} (${p.abbr}), ${x.name.en.slice(p.abbr.length + 2)}`, x.name.ar, `${ruOf(p.name)} (${p.abbr}), ${ruOf(x.name).slice(p.abbr.length + 2)}`);
+  return x.abbr ? b(`${x.name.en} (${x.abbr})`, x.name.ar, `${ruOf(x.name)} (${x.abbr})`) : x.name;
 };
 
 // ------------------------------------------------------------------ the instruments
@@ -475,7 +475,7 @@ export function citeText(cs: Cite[]): Bi {
     const u = unitOf(law);
     const plain = arts.every((a) => /^\d+(\(\d+\))?$/.test(a));
     const list = u === "item" ? b(`item ${listIn(arts, "en", { and: false })}`, `البند ${listIn(arts, "ar", { and: false })}`, `п. ${listIn(arts, "ru", { and: false })}`)
-      : u === "sec" ? b(listIn(arts.map((a) => `§${a}`), "en", { and: false }), listIn(arts.map((a) => `القسم ${a}`), "ar", { and: false }))
+      : u === "sec" ? b(listIn(arts.map((a) => `§${a}`), "en", { and: false }), listIn(arts.map((a) => `القسم ${a}`), "ar", { and: false }), listIn(arts.map((a) => `§${a}`), "ru", { and: false }))
         : plain ? b(`Art. ${listIn(arts, "en", { and: false })}`, `المادة ${listIn(arts, "ar", { and: false })}`, `ст. ${listIn(arts, "ru", { and: false })}`)
           : { en: listIn(arts.map((a) => articleName(a, law).en), "en", { and: false }), ar: listIn(arts.map((a) => articleName(a, law).ar), "ar", { and: false }), ru: listIn(arts.map((a) => ruOf(articleName(a, law))), "ru", { and: false }) };
     return b(`${s.en}, ${list.en}`, `${s.ar}، ${list.ar}`, `${ruOf(s)}, ${ruOf(list)}`);

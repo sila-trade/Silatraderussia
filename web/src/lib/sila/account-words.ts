@@ -1,5 +1,5 @@
 import { msg, renderBi, fragment } from "./msg";
-import { type Bi } from "../i18n";
+import { type Bi, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 
 // What a person's own account page says (app/account/page.tsx): their company's papers, how they sign in, their API
@@ -8,7 +8,7 @@ import { fmtDate } from "../format";
 // language shows them.
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-const on = (iso: string) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"));
+const on = (iso: string) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"), fmtDate(iso, "ru"));
 
 /** The company's papers Sila holds: a brokerage's licence, a trader's import licence and chamber membership. */
 export const companyPapersWords = (broker: boolean, org: string): Bi => broker

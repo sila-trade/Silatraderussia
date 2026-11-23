@@ -199,7 +199,7 @@ export function ownWarnings(s: Pick<Shipment, "checks" | "checklist">, it: Pick<
   return found.map((c, i) => ({ c, fix: fix && i === found.length - 1 }))
     .map(({ c, fix }) => c.key === CHECK.proforma ? proformaDiffWords(c, fix)
       : fix ? b(`${upperFirst(c.detail.en.trim().replace(/\.$/, ""))}. If it's a mistake, send a corrected version`, `${c.detail.ar.trim().replace(/\.$/, "")}. إن كان ذلك خطأ، أرسلوا نسخة مصححة`, `${upperFirst(ruOf(c.detail).trim().replace(/\.$/, ""))}. Если это ошибка, отправьте исправленную версию`)
-      : b(upperFirst(c.detail.en.trim().replace(/\.$/, "")), c.detail.ar.trim().replace(/\.$/, "")));
+      : b(upperFirst(c.detail.en.trim().replace(/\.$/, "")), c.detail.ar.trim().replace(/\.$/, ""), upperFirst(ruOf(c.detail).trim().replace(/\.$/, ""))));
 }
 
 /**

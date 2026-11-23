@@ -13,18 +13,18 @@ import type { AgencyPath, AgencySide, DocType, Measure, Org, Outcome, Shipment, 
 // owner, 5 November: every sentence about a file is a function in the core, the screens lay it out).
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-const on = (iso: string) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"));
+const on = (iso: string) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"), fmtDate(iso, "ru"));
 const NO_NAME = b("", "");
 
 /** A plan's short name, the part before its conditions ("Release; sample if…" → "Release"). */
 export const pathShort = (o: Pick<Org, "id" | "agencies">, p: AgencyPath): Bi => {
   const n = pathName(o, p);
-  return b(n.en.split(/[;؛،]/)[0], n.ar.split(/[;؛،]/)[0]);
+  return b(n.en.split(/[;؛،]/)[0], n.ar.split(/[;؛،]/)[0], ruOf(n).split(/[;؛،]/)[0]);
 };
 /** An outcome's short name, the part before what follows it ("Re-export: within 30 days" → "Re-export"). */
 export const outcomeShort = (o: Pick<Org, "id" | "agencies"> | undefined, k: Outcome): Bi => {
   const n = outcomeName(o, k);
-  return b(n.en.split(":")[0], n.ar.split(":")[0]);
+  return b(n.en.split(":")[0], n.ar.split(":")[0], ruOf(n).split(":")[0]);
 };
 
 /** Where the agency checks the goods: the arrival post's inspection yard, or the importer's warehouse. */
@@ -157,7 +157,7 @@ export function agencyNoteWords(o: Pick<Org, "id" | "agencies" | "short">, side:
   if (side.plan) { const p = pathShort(o, side.plan.path); parts.push(fragment(msg("check.place.same", { doc: { text: o.short }, here: { text: p } }))); }
   if (side.booked) parts.push(b(`${BOOKING[side.booked.kind].en} expected ${fmtDate(side.booked.on, "en")}, ${side.booked.place.en}`, `${BOOKING[side.booked.kind].ar} متوقعة ${fmtDate(side.booked.on, "ar")}، ${side.booked.place.ar}`, `${ruOf(BOOKING[side.booked.kind])} ожидается ${fmtDate(side.booked.on, "ru")}, ${ruOf(side.booked.place)}`));
   if (side.checked) parts.push(fragment(msg("title.markAgencyChecked.1", { o: { text: o.short } })));
-  return parts.length ? b(parts.map((x) => x.en).join(" · "), parts.map((x) => x.ar).join(" · ")) : undefined;
+  return parts.length ? b(parts.map((x) => x.en).join(" · "), parts.map((x) => x.ar).join(" · "), parts.map((x) => ruOf(x)).join(" · ")) : undefined;
 }
 
 /** What a refusal does to the supplier: it goes on its record; at a desk that controls the goods at the border, its next consignments come under enhanced laboratory control (agency.ts lineRisk). */

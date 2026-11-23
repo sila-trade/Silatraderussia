@@ -1,3 +1,4 @@
+import { ruOf } from "../i18n";
 import type { Entered } from "./actions";
 import { docFields, formKey, laidOver } from "./doc-fields";
 import type { DocType, Line } from "./types";
@@ -39,7 +40,7 @@ export function withReading(start: Entered, r: ReadForForm, parties: { id: strin
   const stated = (l: Line) => Object.fromEntries(Object.entries(l).filter(([, v]) => v !== undefined && v !== "" && v !== 0)) as Partial<Line>;
   // a line the file doesn't have yet (the document lists more goods) starts empty, as a line the sender adds does
   const blank = { hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "" };
-  if (lines?.length) entered.lines = lines.map((l: Line, i) => ({ ...blank, ...(start.lines?.[i] ?? {}), ...stated(l), desc: { en: l.desc.en, ar: l.desc.ar || l.desc.en }, origin: l.origin || start.lines?.[i]?.origin || "" }) as Line);
+  if (lines?.length) entered.lines = lines.map((l: Line, i) => ({ ...blank, ...(start.lines?.[i] ?? {}), ...stated(l), desc: { en: l.desc.en, ar: l.desc.ar || l.desc.en, ru: ruOf(l.desc) }, origin: l.origin || start.lines?.[i]?.origin || "" }) as Line);
   const party = (name: string) => {
     // (a bill "to the order of" a bank names that bank)
     const n = name.toLowerCase().replace(/^\s*to (the )?order of\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();

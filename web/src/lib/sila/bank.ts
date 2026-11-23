@@ -414,14 +414,14 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   }
   // the invoice made out to the applicant, where it names its buyer (UCP 600 Art. 18(a)(ii))
   const buyer = lc && k ? madeOutTo(st, s, inv) : undefined;
-  if (buyer && inv) rows.push({ label: b("Invoice made out to the applicant", "الفاتورة باسم طالب فتح الاعتماد", "Инвойс выписан на приказодателя"), ok: buyer.ok, detail: b(buyer.m.en.charAt(0).toUpperCase() + buyer.m.en.slice(1), buyer.m.ar), docs: [inv.id] });
+  if (buyer && inv) rows.push({ label: b("Invoice made out to the applicant", "الفاتورة باسم طالب فتح الاعتماد", "Инвойс выписан на приказодателя"), ok: buyer.ok, detail: b(buyer.m.en.charAt(0).toUpperCase() + buyer.m.en.slice(1), buyer.m.ar, ruOf(buyer.m).charAt(0).toUpperCase() + ruOf(buyer.m).slice(1)), docs: [inv.id] });
   // the insurance against the credit: its currency, cover, date and voyage (UCP 600 Art. 28)
   const ins = set ? set.docs.map((id) => st.docs[id]).find((d) => d?.type === "INSCERT" || d?.type === "INSPOL") : insuranceDoc(st, s);
   if (lc && k && ins) {
     const parts = insuranceAgainst(s, ins, inv, tr, { currency: k.currency, cover: k.cover }), bad = parts.filter((x) => !x.ok), said = bad.length ? bad : parts;
     const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
     rows.push({ label: b("Insurance", "التأمين", "Страхование"), ok: parts.length ? !bad.length : null,
-      detail: parts.length ? b(cap(said.map((x) => x.m.en).join("; ")), said.map((x) => x.m.ar).join("؛ "))
+      detail: parts.length ? b(cap(said.map((x) => x.m.en).join("; ")), said.map((x) => x.m.ar).join("؛ "), cap(said.map((x) => ruOf(x.m)).join("; ")))
         : !inv?.total ? b("Waiting for the invoice", "بانتظار الفاتورة", "Ожидается инвойс") : b("The sum insured isn't given", "مبلغ التأمين غير مذكور", "Страховая сумма не указана"), docs: [ins.id] });
   }
   // the buyer must be the consignee (or notify party) on the transport document
@@ -458,7 +458,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   const fails = s.checks.filter((c) => c.state === "fail" && c.key !== CHECK.consignee && !meant(c).parties && touches(c.docs));
   const pending = s.checks.some((c) => c.state === "pending");
   rows.push({ label: b("Documents agree with each other", "اتساق المستندات فيما بينها", "Документы согласуются между собой"), ok: fails.length ? false : pending ? null : true,
-    detail: fails.length ? { en: fails.map((c) => c.detail.en).join("; "), ar: fails.map((c) => c.detail.ar).join("؛ ") } : pending ? b("Some checks wait for documents", "بعض الفحوصات بانتظار مستندات", "Некоторые проверки ждут документов") : b("Weights, packages, codes and arithmetic agree", "الأوزان والطرود والرموز والحسابات متطابقة", "Вес, места, коды и расчеты сходятся"),
+    detail: fails.length ? { en: fails.map((c) => c.detail.en).join("; "), ar: fails.map((c) => c.detail.ar).join("؛ "), ru: fails.map((c) => ruOf(c.detail)).join("; ") } : pending ? b("Some checks wait for documents", "بعض الفحوصات بانتظار مستندات", "Некоторые проверки ждут документов") : b("Weights, packages, codes and arithmetic agree", "الأوزان والطرود والرموز والحسابات متطابقة", "Вес, места, коды и расчеты сходятся"),
     docs: [...new Set((fails.length ? fails : s.checks.filter((c) => c.key === CHECK.weights || c.key === CHECK.math)).flatMap((c) => c.docs))] });
   return rows;
 }
@@ -535,7 +535,7 @@ export function shortList(st: Pick<State, "docs">, s: Shipment, set: Pick<BankSe
   // (with how it differs, in the bank's words: "bill of lading BL-1 (other than listed: 2 of the 3 original bills)")
   const each = (set.short?.docs ?? []).map((x) => ({ d: st.docs[x.doc], how: SHORT[x.how], note: x.note?.trim() ? `: ${x.note.trim()}` : "" }));
   return b(listIn(each.map(({ d, how, note }, i) => `${i ? lowerFirst(docOn(s, d?.type ?? "OTHER").en) : docOn(s, d?.type ?? "OTHER").en}${d?.number ? ` ${d.number}` : ""}${said ? ` (${lowerFirst(how.en)}${note})` : ""}`), "en", { and: false }),
-    listIn(each.map(({ d, how, note }) => `${docOn(s, d?.type ?? "OTHER").ar}${d?.number ? ` ${d.number}` : ""}${said ? ` (${how.ar}${note})` : ""}`), "ar", { and: false }));
+    listIn(each.map(({ d, how, note }) => `${docOn(s, d?.type ?? "OTHER").ar}${d?.number ? ` ${d.number}` : ""}${said ? ` (${how.ar}${note})` : ""}`), "ar", { and: false }), listIn(each.map(({ d, how, note }, i) => `${i ? lowerFirst(ruOf(docOn(s, d?.type ?? "OTHER"))) : ruOf(docOn(s, d?.type ?? "OTHER"))}${d?.number ? ` ${d.number}` : ""}${said ? ` (${lowerFirst(ruOf(how))}${note})` : ""}`), "ru", { and: false }));
 }
 /**
  * What the importer is asked to answer on the documents its bank holds for it: under a collection, to pay (or accept the
@@ -892,7 +892,7 @@ export function setFooter(s: NonNullable<Parameters<typeof docOn>[0]> & Pick<Shi
   else if (transport && (transport.type === "SWB" || s.billKind === "swb")) parts.push({ en: "The sea waybill is not a document of title: the carrier delivers the goods to the consignee it names, without it being presented.", ar: "مستند الشحن البحري غير القابل للتداول ليس سند ملكية: يسلّم الناقل البضاعة إلى المرسل إليه المسمّى فيه دون تقديمه.", ru: "Морская накладная не является товарораспорядительным документом: перевозчик выдает груз названному в ней грузополучателю без ее предъявления." });
   else if (bill && s.originals?.how === "telex") parts.push({ en: `The ${lowerFirst(bill.en)} was surrendered at origin (telex release): no originals follow.`, ar: `سُلّم ${bill.ar} في بلد الشحن (إفراج برقي): لا أصول تتبعه.`, ru: `${upperFirst(ruOf(bill))} сдан в стране отправления (телекс-релиз): оригиналы не последуют.` });
   else if (bill) parts.push({ en: `The ${lowerFirst(bill.en)} here is a copy: present the originals on paper${s.originals?.issued ? ` (the full set of ${s.originals.issued})` : ""} where the ${lc ? "credit calls" : "collection calls"} for them.`, ar: `${bill.ar} هنا نسخة: قدّموا الأصول الورقية${s.originals?.issued ? ` (المجموعة الكاملة: ${s.originals.issued})` : ""} حيث ${lc ? "يطلبها الاعتماد" : "يطلبها التحصيل"}.`, ru: `${upperFirst(ruOf(bill))} здесь — копия: представьте оригиналы на бумаге${s.originals?.issued ? ` (полный комплект из ${s.originals.issued})` : ""}, если их требует ${lc ? "аккредитив" : "инкассо"}.` });
-  return { en: parts.map((p) => p.en).join(" "), ar: parts.map((p) => p.ar).join(" ") };
+  return { en: parts.map((p) => p.en).join(" "), ar: parts.map((p) => p.ar).join(" "), ru: parts.map((p) => ruOf(p)).join(" ") };
 }
 
 /**

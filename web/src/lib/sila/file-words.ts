@@ -98,7 +98,7 @@ export function customsSwitchWords(st: Pick<State, "orgs" | "docs" | "posts">, s
 export const waitingWords = (n: number): Bi | undefined => (n ? fragment(msg("fileWords.customsSwitchWords.2", { count: counted("document", n) })) : undefined);
 export function partyOwesWords(st: Pick<State, "orgs">, s: Shipment, o: string): Bi {
   const owed = s.checklist.filter((i) => rowSender(s, i) === o && isOpen(i));
-  if (owed.length) { const names = itemsNamed(s, owed); return b(names.map((x) => x.en).join(" · "), names.map((x) => x.ar).join(" · ")); }
+  if (owed.length) { const names = itemsNamed(s, owed); return b(names.map((x) => x.en).join(" · "), names.map((x) => x.ar).join(" · "), names.map((x) => ruOf(x)).join(" · ")); }
   // (the party arranging the clearance owes the broker's name, not a document)
   if (o === clearanceParty(s)) {
     if (clearanceNaming(s)) { const n = short(st, namedBroker(s)); return renderBi(msg("fileWords.partyOwesWords.1", { n: { text: n } })); }
@@ -156,7 +156,7 @@ export function overviewWords(st: Pick<State, "orgs" | "docs">, s: Shipment, org
 /** The duty as the file's estimate has it, where there is some: paid by the supplier under DDP, or the figure. None is
  * said as the declaration sheet says it, with its reason (filing.ts dutySaid). */
 export function dutyAboutWords({ kwd, inPrice }: { kwd: number; inPrice: boolean }): Bi {
-  const f = b(fmtFils(kwd, "en"), fmtFils(kwd, "ar"));
+  const f = b(fmtFils(kwd, "en"), fmtFils(kwd, "ar"), fmtFils(kwd, "ru"));
   return inPrice ? fragment(msg("fileWords.dutyAboutWords.1", { f: { text: f } })) : fragment(msg("fileWords.dutyAboutWords.2", { f: { text: f } }));
 }
 

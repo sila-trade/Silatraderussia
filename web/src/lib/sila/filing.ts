@@ -220,7 +220,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Exporter", "المصدّر", "Экспортер"), v: sellers.length ? sellers.map((o) => `${L(o.name)} · ${country(o.country)}`).join("; ") : "—", from: inv },
       { k: tx("Customs broker", "المخلّص الجمركي", "Таможенный представитель"), v: L(broker.name) },
       { k: tx("Broker licence", "رخصة المخلّص", "Лицензия таможенного представителя"), v: broker.ids.brokerLicence ?? "—", id: true },
-      ...(s.agent && st.orgs[s.agent] ? [{ k: tx(agentRoleOf(st, s).en, agentRoleOf(st, s).ar), v: L(st.orgs[s.agent].name) }] : []),
+      ...(s.agent && st.orgs[s.agent] ? [{ k: tx(agentRoleOf(st, s).en, agentRoleOf(st, s).ar, ruOf(agentRoleOf(st, s))), v: L(st.orgs[s.agent].name) }] : []),
       ...(s.mode === "land" && tr?.issuingBody?.en ? [{ k: tx("Carrier", "الناقل", "Перевозчик"), v: L(tr.issuingBody), from: tr }] : []),
     ],
     [

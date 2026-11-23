@@ -1,3 +1,4 @@
+import { ruOf } from "../i18n";
 import type { Bi } from "../i18n";
 import { POSTS } from "./catalog";
 import { PARTY, type PartyRole } from "./parties";
@@ -25,7 +26,7 @@ const seatCard = (x: SeatIn, current: string | null, invited: boolean) => {
     title: x.orgName,
     // what the company is, the post, and who the person is there (what the company is goes where its name says it
     // already: Sila's own seat is "Sila", D492)
-    line: b([kind.en === x.orgName.en ? undefined : kind.en, post?.en, x.name.en].filter(Boolean).join(" · "), [kind.ar === x.orgName.ar ? undefined : kind.ar, post?.ar, x.name.ar].filter(Boolean).join(" · ")),
+    line: b([kind.en === x.orgName.en ? undefined : kind.en, post?.en, x.name.en].filter(Boolean).join(" · "), [kind.ar === x.orgName.ar ? undefined : kind.ar, post?.ar, x.name.ar].filter(Boolean).join(" · "), [ruOf(kind) === ruOf(x.orgName) ? undefined : ruOf(kind), post?.en, ruOf(x.name)].filter(Boolean).join(" · ")),
     act: invited ? b("Accept the invitation and open", "قبول الدعوة والفتح", "Принять приглашение и открыть") : b("Open", "فتح", "Открыть"),
     failed: invited ? b("This invitation is no longer valid. Ask for a new one.", "لم تعد هذه الدعوة صالحة. اطلب دعوة جديدة.", "Это приглашение больше недействительно. Запросите новое.") : b("It didn't open. Try again.", "تعذّر الفتح. حاول مرة أخرى.", "Не удалось открыть. Попробуйте снова."),
   };

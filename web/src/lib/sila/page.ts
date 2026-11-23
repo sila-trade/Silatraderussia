@@ -143,15 +143,17 @@ function kept(k: string, make: () => string[]): string[] {
  * them against the page); a block with no words in the model yet keeps what it is given.
  */
 export function onePage(blocks: PageBlock[], names: string[], things: string[]): PageBlock[] {
-  const said = { en: [] as string[], ar: [] as string[] };
+  const said = { en: [] as string[], ar: [] as string[], ru: [] as string[] };
   const norm = (t: string) => t.trim().replace(/[.:،؟?!]+$/u, "").toLowerCase();
   const heard = (t: Bi) => (["en", "ar"] as const).some((l) => said[l].some((x) => norm(x) === norm(t[l])));
+  // (the Russian goes as the English does: whole where the English is, else what is left of it to say, else whole)
   const left = (t?: Bi): Bi | undefined => {
     if (!t) return undefined;
     const en = leftToSay(t.en, said.en.join("\n"), names, things), ar = leftToSay(t.ar, said.ar.join("\n"), names, things);
-    return en && ar ? { en, ar } : undefined;
+    const ru = t.ru === undefined ? undefined : en === t.en ? t.ru : leftToSay(t.ru, said.ru.join("\n"), names, things) || t.ru;
+    return en && ar ? { en, ar, ...(ru !== undefined ? { ru } : {}) } : undefined;
   };
-  const hear = (t?: Bi) => { if (t) { said.en.push(t.en); said.ar.push(t.ar); } };
+  const hear = (t?: Bi) => { if (t) { said.en.push(t.en); said.ar.push(t.ar); said.ru.push(t.ru ?? t.en); } };
   return blocks.map((b) => {
     if (!b.shown) return b;
     const words = !!(b.title || b.line || b.text?.length);
@@ -213,7 +215,7 @@ export function cardWords(screen: string, card: unknown, names: Set<string> = ne
   const out: { screen: string; words: Bi }[] = [];
   const add = (w: unknown): void => {
     // (as the screens lay it out: useTx tidies a name's own full stop at a sentence's end, "Co.. There")
-    if (isBi(w)) { if (w.en && !(w.en === w.ar && names.has(w.en))) out.push({ screen, words: { en: tidy(w.en), ar: tidy(w.ar) } }); }
+    if (isBi(w)) { if (w.en && !(w.en === w.ar && names.has(w.en))) out.push({ screen, words: { en: tidy(w.en), ar: tidy(w.ar), ru: tidy(ruOf(w)) } }); }
     else if (Array.isArray(w)) for (const x of w) add(x);
     else if (w && typeof w === "object" && !("id" in w)) {
       const o = w as Record<string, unknown>, line = [o.sub, o.body, o.line, o.detail].find(isBi);

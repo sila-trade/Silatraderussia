@@ -396,7 +396,7 @@ export function sendAdviceWords(st: Pick<State, "orgs" | "bankSets">, s: Shipmen
     button: anew ? (fin ? renderBi(msg("bank.sendAdviceWords.6", { what: { text: what } })) : b("Upload a new request", "ارفعوا طلباً جديداً", "Загрузить новое требование")) : fin ? renderBi(msg("bank.sendAdviceWords.7", { what: { text: what } })) : b("Upload the request", "ارفعوا الطلب", "Загрузить требование"),
     sheetTitle: renderBi(msg("bank.sendAdviceWords.8", { what: { text: what }, buyer: { text: buyer } })),
     // (named as what it is: a request for payment or for acceptance, the trust receipt, the Murabaha contract)
-    sheetName: b(upperFirst(what.en), what.ar),
+    sheetName: b(upperFirst(what.en), what.ar, upperFirst(ruOf(what))),
     about: fin === "trust_receipt" ? renderBi(msg("bank.sendAdviceWords.9", { lc: { key: lc ? "yes" : "no" }, buyer: { text: buyer } }))
       : fin ? b(`The bank's Murabaha contract for the goods it bought ${lc ? "under the credit" : "on the seller's documents"}. ${buyer.en} agrees it, and the bank sells it the goods on deferred payment.`, `عقد المرابحة من البنك على البضاعة التي اشتراها ${lc ? "بموجب الاعتماد" : "بمستندات البائع"}. يوافق عليه المستورد ${buyer.ar}، فيبيعه البنك البضاعة بثمن مؤجل.`, `Договор мурабахи банка на товары, купленные им ${lc ? "по аккредитиву" : "по документам продавца"}. ${ruOf(buyer)} согласовывает его, и банк продает ему товары с отсрочкой платежа.`)
       : da ? b("The bank's request to accept the draft, as its system issues it. It goes to the importer with the documents.", "طلب البنك قبول الكمبيالة كما يصدره نظامه. يصل إلى المستورد مع المستندات.", "Требование банка об акцепте тратты в том виде, в каком его выпускает его система. Оно направляется импортеру вместе с документами.") : undefined,
@@ -535,7 +535,7 @@ export function instructBankWords(st: Pick<State, "orgs" | "docs">, s: Shipment,
 /** An instruction to the collecting bank as it reads, opening its sentence (the form's line and its signature's field). */
 export const instructionLine = (st: Pick<State, "docs">, s: Shipment, set: BankSet, ins: NonNullable<BankSet["instruction"]>): Bi => {
   const w = instructionWhat(st, s, set, ins);
-  return b(upperFirst(w.en), upperFirst(w.ar));
+  return b(upperFirst(w.en), upperFirst(w.ar), upperFirst(ruOf(w)));
 };
 
 /** The applicant answers its bank's refusal (bank-acts.tsx WaiverAnswer, UCP 600 Art. 16(b)). */
@@ -610,8 +610,8 @@ const CONSIGNEE_ASKED = { order_issuing_bank: b("To the order of the issuing ban
 export function creditChanges(was: Doc, now: Doc): { label: Bi; was: Bi; now: Bi }[] {
   const same = (x: string) => b(x, x), none = b("—", "—");
   const amount = (x: Doc) => (x.total === undefined ? none : same(fmtMoney(x.total, x.currency, "en")));
-  const day = (v?: string) => (v ? b(fmtDate(v, "en"), fmtDate(v, "ar")) : none);
-  const calls = (x: Doc) => (x.calls?.length ? b(listIn(x.calls.map((t) => docOn(null, t).en), "en", { things: true, and: false }), listIn(x.calls.map((t) => docOn(null, t).ar), "ar", { and: false })) : none);
+  const day = (v?: string) => (v ? b(fmtDate(v, "en"), fmtDate(v, "ar"), fmtDate(v, "ru")) : none);
+  const calls = (x: Doc) => (x.calls?.length ? b(listIn(x.calls.map((t) => docOn(null, t).en), "en", { things: true, and: false }), listIn(x.calls.map((t) => docOn(null, t).ar), "ar", { and: false }), listIn(x.calls.map((t) => ruOf(docOn(null, t))), "ru", { things: true, and: false })) : none);
   const rows: [Bi, (x: Doc) => Bi, (x: Doc) => string][] = [
     [b("Amount", "المبلغ", "Сумма"), amount, (x) => `${x.currency ?? ""}${x.total ?? ""}`],
     [b("Tolerance on the amount", "التفاوت في المبلغ", "Допуск по сумме"), (x) => (x.tolerance ? same(`±${x.tolerance}%`) : none), (x) => String(x.tolerance ?? "")],
@@ -819,7 +819,7 @@ export function importerBankRow(st: Pick<State, "orgs" | "docs" | "requests">, s
   return {
     state: finished ? renderBi(msg("bank.importerBankRow.2", { bankSettled: { date: bankSettledAt(s) } })) : !space ? b("Closed", "مغلقة", "Закрыто")
       : requestUntil(space) && !bankRole(s, space.to) ? renderBi(msg("bank.importerBankRow.3", { until: { date: requestUntil(space) } })) : b("Open", "مفتوحة", "Открыто"),
-    what: parts.length ? b(parts.map((x) => x.en).join(" · "), parts.map((x) => x.ar).join(" · ")) : b("Nothing waiting", "لا شيء بالانتظار", "Ничего не ожидает"),
+    what: parts.length ? b(parts.map((x) => x.en).join(" · "), parts.map((x) => x.ar).join(" · "), parts.map((x) => ruOf(x)).join(" · ")) : b("Nothing waiting", "لا شيء بالانتظار", "Ничего не ожидает"),
     closed: !space && requestUntil(last) ? both((l) => (l === "en" ? `Closed ${fmtDate(requestUntil(last), "en")}` : `أُغلقت ${fmtDate(requestUntil(last), "ar")}`)) : undefined,
   };
 }
@@ -1070,7 +1070,7 @@ export function askVsInvoiceWords(d: { asked: string; invoiced: string }, req: B
 
 /** The credit the importer asks for, to its bank; and what the bank asked the importer for, and when. */
 /** (to the importer itself, with no name: the credit it asks for) */
-export const creditAskedByWords = (importer?: Bi): Bi => b(`The credit ${importer ? `${importer.en} asks` : "you ask"} for`, importer ? `الاعتماد الذي يطلبه المستورد ${importer.ar}` : "الاعتماد الذي تطلبونه");
+export const creditAskedByWords = (importer?: Bi): Bi => b(`The credit ${importer ? `${importer.en} asks` : "you ask"} for`, importer ? `الاعتماد الذي يطلبه المستورد ${importer.ar}` : "الاعتماد الذي تطلبونه", `Аккредитив, который ${importer ? `запрашивает ${ruOf(importer)}` : "запрашиваете вы"}, предусматривает`);
 export const askedByWords = (bank: Bi): Bi => renderBi(msg("bank.askVsInvoiceWords.1", { bank: { text: bank } }));
 export const askedOnWords = (at: string): Bi => renderBi(msg("bank.askVsInvoiceWords.2", { at: { date: at } }));
 
@@ -1080,5 +1080,5 @@ export const askedOnWords = (at: string): Bi => renderBi(msg("bank.askVsInvoiceW
  */
 export const heldFound = (held: Pick<TermRow, "detail">[]): Bi => {
   const stop = (x: string) => (/[.!?؟]$/.test(x.trim()) ? x.trim() : `${x.trim()}.`);
-  return { en: held.map((r) => stop(r.detail.en)).join(" "), ar: held.map((r) => stop(r.detail.ar)).join(" ") };
+  return { en: held.map((r) => stop(r.detail.en)).join(" "), ar: held.map((r) => stop(r.detail.ar)).join(" "), ru: held.map((r) => stop(ruOf(r.detail))).join(" ") };
 };

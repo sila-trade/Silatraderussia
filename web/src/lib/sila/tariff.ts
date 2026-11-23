@@ -1010,7 +1010,7 @@ function agencyShort(id: number): Bi {
   if (body && authorityOf(body) === "pai") { const s = bodyShort("pai"); return { en: `${s.en} (KUCAS)`, ar: `${s.ar} (KUCAS)` }; }
   if (body === "pafn" || body === "paaf") return bodyShort(body);
   const n = agencyName(id);
-  return { en: n.en, ar: n.ar.split(/\s+[–-]\s+/)[0] };
+  return { en: n.en, ar: n.ar.split(/\s+[–-]\s+/)[0], ru: ruOf(n) };
 }
 
 /**
@@ -1056,7 +1056,7 @@ export function agencyName(id: number): Bi {
   // named in full, initials in brackets (the corpus's registry of bodies); Arabic as the tariff names it
   const body = BODY_BY_KGAC[id];
   const a = (full?.d ?? CORE).agencies[String(id)];
-  if (body && body !== "other") return { en: bodyName(body).en, ar: a?.[1] || bodyName(body).ar };
+  if (body && body !== "other") return { en: bodyName(body).en, ar: a?.[1] || bodyName(body).ar, ru: ruOf(bodyName(body)) };
   return a ? { en: a[0] || a[1], ar: a[1] || a[0] } : { en: `Agency ${id}`, ar: `جهة ${id}`, ru: `Орган ${id}` };
 }
 

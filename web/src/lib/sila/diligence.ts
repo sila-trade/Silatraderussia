@@ -237,7 +237,7 @@ const lower = lowerFirst;
 export function paperText(paper: keyof typeof DOC, finding: PaperFinding, detail = ""): Bi {
   // read by the company itself, its buyers and Sila's reviewer alike: about the paper given, not "its"
   const bare = (x: string) => x.replace(/\s*\([^)]*\)/g, "");
-  const n = DOC[paper]?.name ? b(bare(DOC[paper].name.en), bare(DOC[paper].name.ar)) : b(paper, paper);
+  const n = DOC[paper]?.name ? b(bare(DOC[paper].name.en), bare(DOC[paper].name.ar), bare(ruOf(DOC[paper].name))) : b(paper, paper);
   switch (finding) {
     case "made": return b(`The ${lower(n.en)} given is a file Sila made, not one its issuer issued`, `${n.ar}: الملف المقدَّم أنشأته صلة، لا جهة إصداره`, `Представленный документ «${ruOf(n)}» — файл, созданный Sila, а не выданный его эмитентом`);
     case "copied": return b(`The ${lower(n.en)} given is the same file another company gave Sila first`, `${n.ar}: الملف المقدَّم هو الملف نفسه الذي قدّمته شركة أخرى إلى صلة قبلها`, `Представленный документ «${ruOf(n)}» — тот же файл, который раньше представила Sila другая компания`);

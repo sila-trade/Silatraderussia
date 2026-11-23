@@ -60,7 +60,7 @@ export function agencyOf(it: Pick<ChecklistItem, "type" | "agencies">): Bi | und
     const and = (xs: string[]) => listIn(xs, "en");
     // a body named once stays as the tariff names it ("the Public Authority for Food and Nutrition (PAFN)")
     const names = [...groups.values()].map((g) => (g.all.length === 1 ? g.all[0] : g.en.length ? { en: `${g.base.en} (${and(g.en)})`, ar: `${g.base.ar} (${listIn(g.ar, "ar", { and: false })})` } : g.base));
-    return { en: listIn(names.map((n) => n.en), "en"), ar: listIn(names.map((n) => n.ar), "ar") };
+    return { en: listIn(names.map((n) => n.en), "en"), ar: listIn(names.map((n) => n.ar), "ar"), ru: listIn(names.map((n) => ruOf(n)), "ru") };
   }
   return AGENCY[it.type];
 }
@@ -80,7 +80,7 @@ export function whenOf(r: Rule): Bi {
     w.conformity ? "في قائمة المطابقة لدى الهيئة العامة للصناعة" : "",
     w.trigger ? triggerText(w.trigger).ar : "",
   ].filter(Boolean);
-  const before = w.goods?.length ? { en: w.goods.map((g) => GOODS[g].name.en).join(" / "), ar: w.goods.map((g) => GOODS[g].name.ar).join(" / ") } : undefined;
+  const before = w.goods?.length ? { en: w.goods.map((g) => GOODS[g].name.en).join(" / "), ar: w.goods.map((g) => GOODS[g].name.ar).join(" / "), ru: w.goods.map((g) => ruOf(GOODS[g].name)).join(" / ") } : undefined;
   const en = [
     w.modes?.map((m) => MODE[m].en).join(" / "),
     w.origin === "developing" ? "Goods of a developing country (tariff preferences)" : w.origin === "least" ? "Goods of a least developed country (tariff preferences)" : w.origin === "other" ? "Goods of a country outside the tariff preferences" : "",
@@ -489,6 +489,6 @@ export function stepDetail(s: Pick<Shipment, "mode" | "billKind" | "originals" |
   const financed = k === "payment" && financingOf(s) ? FINANCED[financingKind(s)!] : undefined;
   // (the agent that issues the delivery order as the file's bill makes it, where it isn't the carrier's: under a
   // forwarder's house bill, the forwarder's agent at the port; run I, D388)
-  const by = modeTerms(s.mode).theAgent, said = agent && agent.en !== by.en ? { en: base.en.split(by.en).join(agent.en), ar: base.ar.split(by.ar).join(agent.ar) } : base;
+  const by = modeTerms(s.mode).theAgent, said = agent && agent.en !== by.en ? { en: base.en.split(by.en).join(agent.en), ar: base.ar.split(by.ar).join(agent.ar), ru: ruOf(base).split(ruOf(by)).join(ruOf(agent)) } : base;
   return financed ? { en: `${said.en} ${financed.en}`, ar: `${said.ar} ${financed.ar}`, ru: `${ruOf(said)} ${ruOf(financed)}` } : said;
 }

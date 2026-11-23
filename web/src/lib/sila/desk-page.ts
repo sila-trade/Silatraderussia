@@ -108,7 +108,7 @@ export function deskPage(me: Me, now: number): PageBlock[] {
     ...shipmentsAskedOf(st, org.id).map((x): Row => ({ kind: "answer", key: x.id, heading: clearAskWords(st, x), line: askedDeskLine(x) }))];
   const appoint: Row[] = carrier || broker ? [] : toAppointAlone(me).map((m) => {
     const pending = st.mandates.find((x) => x.importer === org.id && x.broker === m.broker && x.state === "pending"), name = st.orgs[m.broker].short;
-    return { kind: "appoint", key: m.broker, heading: b(signAppointmentWords(name.en).en, signAppointmentWords(name.ar).ar),
+    return { kind: "appoint", key: m.broker, heading: b(signAppointmentWords(name.en).en, signAppointmentWords(name.ar).ar, ruOf(signAppointmentWords(name.en))),
       line: pending?.invitedBy === m.broker ? b("It invited you to Sila.", "دعاكم إلى صلة.", "Он пригласил вас в Sila.") : b("It registered on Sila.", "سجّل في صلة.", "Он зарегистрировался в Sila.") };
   });
   // company papers about to expire also need the importer

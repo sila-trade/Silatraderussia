@@ -1,3 +1,4 @@
+import { ruOf } from "../i18n";
 import type { Bi } from "../i18n";
 import { waitingOnWords } from "./broker-words";
 import { docOn, POSTS, STAGE, STAGES, stageName } from "./catalog";
@@ -108,7 +109,7 @@ function questionRow(st: State, { s, q }: Asked, org: string, gov: boolean) {
     about: q.type ? docOn(s, q.type, "short") : undefined,
     asker: gov ? undefined : q.org ? st.orgs[q.org]?.short : b("Customs", "الجمارك", "Таможня"),
     state: gov ? undefined : questionOpen(q) ? b("Open", "مفتوح", "Открыт") : b("Answered", "تمت الإجابة", "Отвечено"),
-    waiting: gov || !owed ? undefined : item!.owner === org ? b("From you", "منكم", "От вас") : b(waitingOnWords(st.orgs[item!.owner]?.short.en ?? "").en, waitingOnWords(st.orgs[item!.owner]?.short.ar ?? "").ar),
+    waiting: gov || !owed ? undefined : item!.owner === org ? b("From you", "منكم", "От вас") : b(waitingOnWords(st.orgs[item!.owner]?.short.en ?? "").en, waitingOnWords(st.orgs[item!.owner]?.short.ar ?? "").ar, ruOf(waitingOnWords(st.orgs[item!.owner]?.short.en ?? ""))),
     due: gov || !owed || !dueOf(item!) ? undefined : dueOnWords(dueOf(item!)!),
   };
 }
@@ -163,7 +164,7 @@ export function documentsPage(st: State, org: string) {
       title: b("eBLs to attach", "سندات شحن إلكترونية بانتظار الإرفاق", "Электронные коносаменты к прикреплению"),
       rows: loose.map((d) => ({ data: { doc: d.id },
         // its carrier issued it into Sila from its own system, or it came from another platform
-        line: eblOf(d)!.dcsa?.api ? biOf((l) => issuedByVesselWords((st.orgs[eblOf(d)!.carrier]?.name ?? eblOf(d)!.platform)[l], d.vessel)) : biOf((l) => fromPlatformVesselWords(eblOf(d)!.platform[l], d.vessel)) })),
+        line: eblOf(d)!.dcsa?.api ? biOf((l) => issuedByVesselWords((st.orgs[eblOf(d)!.carrier]?.name ?? eblOf(d)!.platform)[l] ?? (st.orgs[eblOf(d)!.carrier]?.name ?? eblOf(d)!.platform).en, d.vessel)) : biOf((l) => fromPlatformVesselWords(eblOf(d)!.platform[l] ?? eblOf(d)!.platform.en, d.vessel)) })),
       files: files.filter((s) => !isCancelled(s) && s.mode === "sea").map((s) => s.id),
     } : undefined,
     empty: b("Nothing here yet", "لا شيء بعد", "Здесь пока ничего нет"),
@@ -171,4 +172,4 @@ export function documentsPage(st: State, org: string) {
 }
 export type DocumentsPage = ReturnType<typeof documentsPage>;
 /** a sentence made in each language from that language's names */
-const biOf = (f: (l: "en" | "ar") => Bi): Bi => b(f("en").en, f("ar").ar);
+const biOf = (f: (l: "en" | "ar" | "ru") => Bi): Bi => b(f("en").en, f("ar").ar, ruOf(f("ru")));

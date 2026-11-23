@@ -1,4 +1,4 @@
-import { type Bi, listBi } from "../i18n";
+import { type Bi, listBi, ruOf } from "../i18n";
 import { fmtMoney } from "../format";
 import { COUNTRY, DOC, orderedAs, paymentOf, termsWords } from "./catalog";
 import { dotted, lineName, lineOf } from "./tariff";
@@ -161,7 +161,7 @@ export function orderAnswerCard(st: State, s: Shipment) {
     { label: b("Terms", "الشروط", "Условия"), value: termsWords(s) },
     { label: b("Payment", "الدفع", "Оплата"), value: pay?.name },
     { label: b("Route", "المسار", "Маршрут"), value: w.route },
-    { label: b("Approximate value", "القيمة التقريبية", "Приблизительная стоимость"), value: estimate > 0 ? b(fmtMoney(estimate, s.currency, "en"), fmtMoney(estimate, s.currency, "ar")) : undefined, ltr: true },
+    { label: b("Approximate value", "القيمة التقريبية", "Приблизительная стоимость"), value: estimate > 0 ? b(fmtMoney(estimate, s.currency, "en"), fmtMoney(estimate, s.currency, "ar"), fmtMoney(estimate, s.currency, "ru")) : undefined, ltr: true },
   ];
   return {
     ...w,

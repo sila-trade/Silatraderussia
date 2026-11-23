@@ -1,5 +1,5 @@
 import { msg, renderBi, fragment } from "./msg";
-import { listBi, type Bi } from "../i18n";
+import { listBi, type Bi, ruOf } from "../i18n";
 import { pageOpens } from "./page-opens";
 import { accountLineCard, carriageCard, collectionInstructionCard, eblAccountCard, messagesCard, orderAnswerCard, orderChangeCard, ownChecksCard, partyAdvanceCard, verifyCard } from "./party-cards";
 import { creditConfirmed, creditOf, creditPending, heldBack, heldOn } from "./bank";
@@ -211,7 +211,7 @@ export function handOverCard(st: State, s: Shipment, org: string, a: Actor, back
   if (mine) {
     if (!back) return undefined;
     const them = st.orgs[mine.to]?.short ?? b("", "");
-    return { handed: true, line: sendsForYouWords(b(them.en, `${partAr(s, mine.to, st.orgs[mine.to]?.kind)} ${them.ar}`), mine.at, mine.keys?.length) };
+    return { handed: true, line: sendsForYouWords(b(them.en, `${partAr(s, mine.to, st.orgs[mine.to]?.kind)} ${them.ar}`, ruOf(them)), mine.at, mine.keys?.length) };
   }
   return canHandOver(st, s, a) ? { handed: false, line: handOverAskWords(s, org) } : undefined;
 }

@@ -52,11 +52,11 @@ export function creditCancelWords(st: Pick<State, "orgs" | "docs">, s: Shipment,
   const said = cancelAnswer(s)?.why, why = said ? b(`: "${trim(said.en)}"`, `: «${trim(said.ar)}»`, `: «${trim(said.ru ?? said.en)}»`) : b("", "");
   if (cancelAnswer(s)) parts.push(viewer === s.exporter ? (cancelAccepted(s) ? renderBi(msg("acts.creditCancelWords.4", { at: { date: cancelAnswer(s)!.at } })) : renderBi(msg("acts.creditCancelWords.5", { why: { text: why } })))
     // (the sentence before names the seller it was sent to: "It agreed", not its name again; audit of 15 November)
-    : cancelAccepted(s) ? b(`${cancelSent(s) ? "It" : seller.en} agreed on ${fmtDate(cancelAnswer(s)!.at, "en")}.`, cancelSent(s) ? `ووافق في ${fmtDate(cancelAnswer(s)!.at, "ar")}.` : `وافق المورد ${seller.ar} في ${fmtDate(cancelAnswer(s)!.at, "ar")}.`)
-    : b(`${cancelSent(s) ? "It" : seller.en} keeps the credit${why.en}.`, cancelSent(s) ? `ويُبقي الاعتماد${why.ar}.` : `يُبقي المورد ${seller.ar} الاعتماد${why.ar}.`));
+    : cancelAccepted(s) ? b(`${cancelSent(s) ? "It" : seller.en} agreed on ${fmtDate(cancelAnswer(s)!.at, "en")}.`, cancelSent(s) ? `ووافق في ${fmtDate(cancelAnswer(s)!.at, "ar")}.` : `وافق المورد ${seller.ar} في ${fmtDate(cancelAnswer(s)!.at, "ar")}.`, `${cancelSent(s) ? "Он" : ruOf(seller)} согласился ${fmtDate(cancelAnswer(s)!.at, "ru")}.`)
+    : b(`${cancelSent(s) ? "It" : seller.en} keeps the credit${why.en}.`, cancelSent(s) ? `ويُبقي الاعتماد${why.ar}.` : `يُبقي المورد ${seller.ar} الاعتماد${why.ar}.`, `${cancelSent(s) ? "Он" : ruOf(seller)} сохраняет аккредитив${ruOf(why)}.`));
   return {
     title: renderBi(msg("acts.creditCancelWords.6", { doc: { docType: "LC", short: true }, ref: { code: `${k.ref}` } })),
-    where: b(parts.map((x) => x.en).join(" "), parts.map((x) => x.ar).join(" ")),
+    where: b(parts.map((x) => x.en).join(" "), parts.map((x) => x.ar).join(" "), parts.map((x) => ruOf(x)).join(" ")),
     act: (a: { kind: "send" } | { kind: "answer"; accept: boolean } | { kind: "record"; cancelled: boolean }) => a.kind === "send" ? renderBi(msg("acts.creditCancelWords.7", { ref: { code: `${k.ref}` } }))
       : a.kind === "answer" ? (a.accept ? renderBi(msg("acts.creditCancelWords.8", { ref: { code: `${k.ref}` } })) : renderBi(msg("acts.creditCancelWords.9", { ref: { code: `${k.ref}` } })))
       : a.cancelled ? renderBi(msg("acts.creditCancelWords.10", { ref: { code: `${k.ref}` } })) : renderBi(msg("acts.creditCancelWords.11", { ref: { code: `${k.ref}` } })),

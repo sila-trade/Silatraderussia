@@ -356,7 +356,7 @@ const UPLOAD_REFUSED: Record<string, Bi> = {
 export function uploadTrouble(files: File[], tx: (en: string, ar: string, ru?: string) => string, e?: unknown) {
   if (e instanceof ApiError) {
     const why = UPLOAD_REFUSED[e.code] ?? SAID[e.code];
-    if (why) return tx(why.en, why.ar);
+    if (why) return tx(why.en, why.ar, ruOf(why));
   } else if (e instanceof TypeError) return tx("The upload didn't reach Sila. Check the connection and try again.", "لم يصل الملف إلى صلة. تحققوا من الاتصال وحاولوا مجدداً.", "Загрузка не дошла до Sila. Проверьте подключение и попробуйте снова.");
   if (files.length > 1 && !files.every((f) => f.type.startsWith("image/"))) return tx("Choose one PDF, or several photos of the pages (one photo a page).", "اختاروا ملف PDF واحداً، أو عدة صور للصفحات (صورة لكل صفحة).", "Выберите один PDF или несколько фотографий страниц (по одной на страницу).");
   return tx("That couldn't be uploaded. Use a PDF or photos (PNG, JPEG, TIFF, WebP) under 25 MB.", "تعذّر الرفع. استخدموا ملف PDF أو صوراً (PNG أو JPEG أو TIFF أو WebP) بحجم أقل من 25 ميغابايت.", "Не удалось загрузить. Используйте PDF или фотографии (PNG, JPEG, TIFF, WebP) до 25 МБ.");

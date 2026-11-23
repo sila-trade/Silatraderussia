@@ -224,7 +224,7 @@ function supplierLines(st: State, o: Org, now: number, v?: Verification): Review
   // its papers (the extract and the bank's letter) against the files Sila holds
   const papers = o.dd?.checks.find((c) => c.key === "papers");
   if (papers && !(papers.review && !papers.review.relevant)) for (const it of papers.items ?? []) if (it.finding && it.paper) {
-    const bare = (x: string) => x.replace(/\s*\([^)]*\)/g, ""), n = DOC[it.paper]?.name ?? b(it.paper, it.paper), name = b(bare(n.en), bare(n.ar));
+    const bare = (x: string) => x.replace(/\s*\([^)]*\)/g, ""), n = DOC[it.paper]?.name ?? b(it.paper, it.paper), name = b(bare(n.en), bare(n.ar), bare(ruOf(n)));
     out.push(issue(`paper-${it.paper}-${it.finding}`, b("Company papers", "أوراق الشركة", "Документы компании"), it.finding === "old" ? "medium" : "high",
       fragment(msg("check.place.same", { doc: { text: name }, here: { text: paperNote(it.finding), noun: true } })), it.paper === "EXTRACT" ? k.given?.extract : it.paper === "BANKREF" ? k.given?.letter : undefined));
   }

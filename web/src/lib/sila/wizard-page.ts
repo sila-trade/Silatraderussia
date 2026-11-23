@@ -1,4 +1,4 @@
-import { type Bi, lowerFirst } from "../i18n";
+import { type Bi, lowerFirst, ruOf } from "../i18n";
 import { COUNTRY, docOn, originGroup, PAYMENTS, POSTS, transportRowType } from "./catalog";
 import { creditsToDraw } from "./policy";
 import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT } from "./engine";
@@ -23,7 +23,7 @@ export const transportDoc = (m: Mode, bill?: string, kind: { bulk?: boolean; mul
   const n = docOn({ mode: m, billKind: bill as BlKind | undefined, ...(kind.bulk ? { bulk: true as const } : {}), ...(kind.multimodal ? { multimodal: true as const } : {}) },
     transportRowType({ mode: m, ...(kind.multimodal ? { multimodal: true as const } : {}) }));
   // (a common noun inside the form's sentences: "the road consignment note (CMR) confirms them")
-  return { en: lowerFirst(n.en), ar: n.ar };
+  return { en: lowerFirst(n.en), ar: n.ar, ru: lowerFirst(ruOf(n)) };
 };
 export type Step = "supplier" | "goods" | "deal" | "transport" | "broker";
 export const STEP_NAME: Record<Step, Bi> = { supplier: b("Supplier", "المورد", "Поставщик"), goods: b("Goods", "البضاعة", "Товары"), deal: b("Deal", "الصفقة", "Сделка"), transport: b("Transport", "النقل", "Транспорт"), broker: b("Broker", "المخلّص", "Таможенный представитель") };

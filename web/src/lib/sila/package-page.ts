@@ -1,3 +1,4 @@
+import { ruOf } from "../i18n";
 import { msg, fragment, edged } from "./msg";
 import type { Bi } from "../i18n";
 import { fmtDate } from "../format";
@@ -20,7 +21,7 @@ export function packagePage(st: State, s: Shipment, broker: Org) {
   const d = declarationOf(s), imp = st.orgs[s.importer];
   const who = (p?: string) => (p ? st.people[p]?.name ?? b("—", "—") : b("—", "—"));
   const at = (iso?: string) => (iso ? b(` · ${fmtDate(iso, "en", true)}`, ` · ${fmtDate(iso, "ar", true)}`, ` · ${fmtDate(iso, "ru", true)}`) : b("", ""));
-  const join = (...xs: Bi[]): Bi => b(xs.map((x) => x.en).join(""), xs.map((x) => x.ar).join(""));
+  const join = (...xs: Bi[]): Bi => b(xs.map((x) => x.en).join(""), xs.map((x) => x.ar).join(""), xs.map((x) => ruOf(x)).join(""));
   const cr = imp.ids.cr ? (/^CR\b/i.test(imp.ids.cr) ? imp.ids.cr : `CR ${imp.ids.cr}`) : "";
   return {
     data: { reportId: reportIdOf(s), docs: filingDocs(st, s), approved: !!d.approvedBy },

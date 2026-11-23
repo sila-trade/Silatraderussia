@@ -100,8 +100,8 @@ export function originalsLine(st: Pick<State, "orgs" | "docs"> & { bankSets?: Ba
     case "viaBank": return b(`the original ${bills.en} come through ${bank.en}`, `تأتي أصول ${bill.ar} عبر ${bank.ar}`, `оригиналы (${ruOf(bills)}) идут через ${ruOf(bank)}`);
     // (on their way once whoever holds them records sending them; before that they are to come: the agent and the
     // importer read "on their way" while the supplier's own page still said "Send the originals", audit of 15 November)
-    case "toImporter": return s.originalsSent ? b(`the original ${bills.en} are on their way to ${to.en}`, r === "importer" ? `أصول ${bill.ar} في طريقها إليكم` : `أصول ${bill.ar} في طريقها إلى ${imp.ar}`)
-      : b(`the original ${bills.en} come to ${to.en} by courier`, r === "importer" ? `تصلكم أصول ${bill.ar} بالبريد السريع` : `تصل أصول ${bill.ar} إلى ${imp.ar} بالبريد السريع`);
+    case "toImporter": return s.originalsSent ? b(`the original ${bills.en} are on their way to ${to.en}`, r === "importer" ? `أصول ${bill.ar} في طريقها إليكم` : `أصول ${bill.ar} في طريقها إلى ${imp.ar}`, `оригиналы (${ruOf(bills)}) в пути к ${ruOf(to)}`)
+      : b(`the original ${bills.en} come to ${to.en} by courier`, r === "importer" ? `تصلكم أصول ${bill.ar} بالبريد السريع` : `تصل أصول ${bill.ar} إلى ${imp.ar} بالبريد السريع`, `оригиналы (${ruOf(bills)}) приходят к ${ruOf(to)} курьером`);
     case "importer": return r === "importer" ? b(`you have the original ${bills.en}`, `أصول ${bill.ar} لديكم`, `у вас оригиналы (${ruOf(bills)})`) : b(`${imp.en} has the original ${bills.en}`, `أصول ${bill.ar} لدى ${imp.ar}`, `оригиналы (${ruOf(bills)}) у ${ruOf(imp)}`);
     case "agent": return r === "agent" ? fragment(msg("bills.originalsLine.2", { bill: { text: bill } })) : fragment(msg("bills.originalsLine.3", { bill: { text: bill }, agent: { text: agent } }));
   }

@@ -1,3 +1,4 @@
+import { ruOf } from "../i18n";
 import type { Bi } from "../i18n";
 import { fmtDate } from "../format";
 import { clientsOf, stillNeededDocsWords, youOweWords } from "./broker-words";
@@ -28,7 +29,7 @@ export function clientPage(me: Me, id: string, now: number, minute: number) {
     data: { c, org, mandate: m },
     appointed: m ? { tone: (m.state === "active" ? "ok" : m.state === "pending" ? "warn" : "neutral") as "ok" | "warn" | "neutral",
       label: m.state === "active" ? b("Appointed", "مفوَّض", "Назначен") : m.state === "pending" ? (org.member ? b("Waiting for the client's signature", "بانتظار توقيع العميل", "Ожидает подписи клиента") : b("Invited", "مدعوّ", "Приглашен")) : b("Appointment ended", "انتهى التفويض", "Назначение прекращено"),
-      since: b(fmtDate(m.from, "en"), fmtDate(m.from, "ar")) } : undefined,
+      since: b(fmtDate(m.from, "en"), fmtDate(m.from, "ar"), fmtDate(m.from, "ru")) } : undefined,
     invite: m?.state === "pending" && !org.member ? b("Not registered yet. Send it its invitation link:", "لم يسجّل بعد. أرسلوا إليه رابط دعوته:", "Еще не зарегистрирован. Отправьте ему ссылку-приглашение:") : undefined,
     open: c.open.length === 0 ? b("No open files", "لا ملفات مفتوحة", "Открытых досье нет") : openFilesWords(c.open.length),
     needed: outstanding > 0 ? stillNeededDocsWords(outstanding) : undefined,
@@ -39,7 +40,7 @@ export function clientPage(me: Me, id: string, now: number, minute: number) {
     papers: st.papers.filter((p) => p.org === id).map((p) => {
       const left = p.validUntil ? new Date(p.validUntil).getTime() - now : Infinity;
       return { data: { doc: p.doc, soon: left < PERIODS.paperExpiryWarnDays * DAY }, name: DOC[p.type].short,
-        until: p.validUntil ? b(fmtDate(p.validUntil, "en"), fmtDate(p.validUntil, "ar")) : b("no expiry", "دون انتهاء", "бессрочно") };
+        until: p.validUntil ? b(fmtDate(p.validUntil, "en"), fmtDate(p.validUntil, "ar"), fmtDate(p.validUntil, "ru")) : b("no expiry", "دون انتهاء", "бессрочно") };
     }),
     suppliers: [...new Set(c.files.map((s) => s.exporter))].filter((x) => !!st.orgs[x]),
     codes: [...hs].map(([code, n]) => ({ data: { code }, name: lineOf(code) ? lineName(lineOf(code)!) : HS_NAME[code.slice(0, 4)] ?? b("", ""), files: filesWords(n) })),

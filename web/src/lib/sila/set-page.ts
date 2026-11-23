@@ -1,5 +1,5 @@
 import { msg, renderBi } from "./msg";
-import { type Bi, listBi } from "../i18n";
+import { type Bi, listBi, ruOf } from "../i18n";
 import { fmtDate, fmtMoney } from "../format";
 import { answersCall, bankCalls, bankSetDocs, creditCurrency, creditOf, eucp, notIn, shortList } from "./bank";
 import { setCard, setPage } from "./bank-card";
@@ -21,7 +21,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 type Row = NonNullable<PageBlock["rows"]>[number];
 
 /** A finished line in both languages, as the page lays out every other (page.ts metaLine). */
-const lineOf = (m: Meta): Bi => b(metaLine(m, "en", (x) => fmtDate(x, "en")), metaLine(m, "ar", (x) => fmtDate(x, "ar")));
+const lineOf = (m: Meta): Bi => b(metaLine(m, "en", (x) => fmtDate(x, "en")), metaLine(m, "ar", (x) => fmtDate(x, "ar")), metaLine(m, "ru", (x) => fmtDate(x, "ru")));
 /** Where the set stands at the bank, row by row as the card lists it: presented, the originals sent and received, what the
  * collecting bank advised it lacks, each act the bank recorded (its advice, the applicant's waiver and the drawee's answer
  * after the act they follow), and the set that replaced it; then the seller's instruction to its bank. */
@@ -124,7 +124,7 @@ export function setMakerPage(st: State, s: Shipment, org: string): PageBlock[] {
         ...(k ? [{ kind: "fact", heading: b("Number", "الرقم", "Номер"), line: b(k.ref ?? "", k.ref ?? "") }] : []),
         ...(k?.bank ? [{ kind: "fact", heading: b("Issuing bank", "البنك المصدر", "Банк-эмитент"), line: k.bank }] : []),
         ...(k?.amount !== undefined ? [{ kind: "fact", heading: b("Amount", "المبلغ", "Сумма"), line: b(money(k.amount), money(k.amount)) }] : []),
-        ...(k?.expiry ? [{ kind: "fact", heading: b("Expiry", "انتهاء الصلاحية", "Срок действия"), line: b(fmtDate(k.expiry, "en"), fmtDate(k.expiry, "ar")) }] : []),
+        ...(k?.expiry ? [{ kind: "fact", heading: b("Expiry", "انتهاء الصلاحية", "Срок действия"), line: b(fmtDate(k.expiry, "en"), fmtDate(k.expiry, "ar"), fmtDate(k.expiry, "ru")) }] : []),
         ...(k?.availableWith ? [{ kind: "fact", heading: b("Available with", "متاح لدى", "Исполняется в"), line: b(k.availableWith, k.availableWith) }] : []),
         ...(s.bank && org === s.exporter ? [{ kind: "fact", heading: toBankLabel(s), line: st.orgs[s.bank]?.short }] : []),
         // the seller's own bank, if it presents through one, is asked once, when it presents the set

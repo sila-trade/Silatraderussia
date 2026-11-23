@@ -8,7 +8,7 @@ import { type Bi, arFor, arN, upperFirst, listIn, ruOf } from "../i18n";
 // Names come in as the reader's language shows them.
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-const list = (xs: Bi[]) => b(listIn(xs.map((x) => x.en), "en", { and: false }), listIn(xs.map((x) => x.ar), "ar", { and: false }));
+const list = (xs: Bi[]) => b(listIn(xs.map((x) => x.en), "en", { and: false }), listIn(xs.map((x) => x.ar), "ar", { and: false }), listIn(xs.map((x) => ruOf(x)), "ru", { and: false }));
 
 /** How many lines of a source changed, and how many more are left at the source. */
 export const linesChangedWords = (n: number): Bi => n === 1 ? b("1 line changed", "تغيّر سطر واحد", "Изменена 1 строка") : b(`${countOf("tariffLine", n).en} changed`, `تغيّر ${arN(n, ["سطر واحد", "سطران", "أسطر", "سطراً"])}`, `Изменено: ${ruOf(countOf("tariffLine", n))}`);
@@ -57,7 +57,7 @@ export const measureReachesWords = (n: number): Bi => b(`${countOf("openFile", n
 /** A tariff line's ad valorem duty; removing a code; how many codes. */
 export const rateDutyWords = (rate: number): Bi => fragment(msg("watch.rateDutyWords.1", { rate: { code: `${rate}` } }));
 export const removeCodeWords = (code: string): Bi => renderBi(msg("watch.removeCodeWords.1", { code: { code: `${code}` } }));
-export const tariffCodesWords = (n: number): Bi => b(countOf("tariffCode", n).en, `${n} من البنود الجمركية`);
+export const tariffCodesWords = (n: number): Bi => b(countOf("tariffCode", n).en, `${n} من البنود الجمركية`, ruOf(countOf("tariffCode", n)));
 /** A duty exemption: the industrial certificate's lines, or the body that decides it, sending it to the customs system. */
 export const certCoversWords = (cert: string, n: number, total: number): Bi => b(`Your certificate ${cert} covers ${n} of the shipment's ${countOf("tariffLine", total).en}. Apply to PAI with the shipment's documents. It sends the exemption to the customs system. Give its reference: your broker claims it on the declaration.`,
   `تشمل شهادتكم ${cert} ${n} من بنود الشحنة الـ${total}. تقدّموا إلى الهيئة بمستندات الشحنة، فترسل الإعفاء إلى النظام الجمركي. أدخلوا مرجعه: ويطلبه مخلّصكم في البيان.`, `Ваш документ ${cert} распространяется на ${n} из ${total} товарных позиций поставки. Подайте заявление с документами поставки; решение направляется в таможенную систему. Укажите его номер: таможенный представитель заявит освобождение в декларации.`);

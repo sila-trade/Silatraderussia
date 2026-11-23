@@ -190,7 +190,7 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ar: str
     // the gross weight is the goods and their packing: never less than the net (manual run E1 again: a packing list read
     // as printed, 13,976 kg gross against 14,400 net on one line, was signed into the file)
     const light = lines.findIndex((l) => l.grossKg > 0 && l.netKg > 0 && l.grossKg < l.netKg);
-    if (light >= 0) { const m = renderBi(msg("entry.grossBelowNet", { n: { code: `${light + 1}` } })); return tx(m.en, m.ar); }
+    if (light >= 0) { const m = renderBi(msg("entry.grossBelowNet", { n: { code: `${light + 1}` } })); return tx(m.en, m.ar, ruOf(m)); }
   }
   if (e.incoterm?.trim() && !incotermOf(e.incoterm).rule) return tx("Pick the Incoterm the document names.", "اختاروا شرط التسليم الوارد في المستند.", "Выберите правило Инкотермс, указанное в документе.");
   if (needs.length) return said(needs[0]);
@@ -241,7 +241,7 @@ export function entryOut(e: Entered, type?: DocType, payment?: Payment): Entered
     if (k === "date" || k === "validUntil" || k === "produced" || k === "inspectedAt" || k === "latestShipment" || k === "creditBy" || k === "freeUntil") (out as Record<string, unknown>)[k] = iso(String(v));
     else if (k === "calls") { if ((v as string[]).length) out.calls = v as Entered["calls"]; }
     else if (k === "lines") out.lines = (v as Line[]).map((l) => ({
-      ...l, desc: { en: l.desc.en.trim(), ar: l.desc.ar.trim() || l.desc.en.trim() }, hs: l.hs.replace(/\D/g, ""),
+      ...l, desc: { en: l.desc.en.trim(), ar: l.desc.ar.trim() || l.desc.en.trim(), ru: ruOf(l.desc).trim() }, hs: l.hs.replace(/\D/g, ""),
       ...(l.produced ? { produced: iso(l.produced) } : {}), ...(l.expires ? { expires: iso(l.expires) } : {}),
       ...(l.batch ? {} : { batch: undefined }), ...(l.model ? {} : { model: undefined }), ...(l.kind ? {} : { kind: undefined }), ...(l.year ? {} : { year: undefined }),
     }));

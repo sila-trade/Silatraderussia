@@ -1332,7 +1332,7 @@ export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[
     en: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} kg` : "", pkOff && pkOf(d) ? countOf("package", pkOf(d)).en : ""].filter(Boolean), "en"),
     ar: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} كغ` : "", pkOff && pkOf(d) ? countOf("package", pkOf(d)).ar : ""].filter(Boolean), "ar"),
   });
-  const name = (d: Doc) => ({ en: docOn(s, d.type).en.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()), ar: docOn(s, d.type).ar });
+  const name = (d: Doc) => ({ en: docOn(s, d.type).en.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()), ar: docOn(s, d.type).ar, ru: ruOf(docOn(s, d.type)).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()) });
   // the odd one out: matches none of the others, while the others all match each other
   const odd = oddWeights(ds);
   if (!odd) {
@@ -1532,7 +1532,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       });
       const bad = each.filter((x) => !x.ok);
       checks.push({ key: "math", label, state: bad.length ? "fail" : "pass",
-        detail: bad.length ? b(bad.map((x) => x.said.en).join("; "), bad.map((x) => x.said.ar).join("؛ ")) : b(each.map((x) => x.said.en).join("; "), each.map((x) => x.said.ar).join("؛ ")),
+        detail: bad.length ? b(bad.map((x) => x.said.en).join("; "), bad.map((x) => x.said.ar).join("؛ "), bad.map((x) => ruOf(x.said)).join("; ")) : b(each.map((x) => x.said.en).join("; "), each.map((x) => x.said.ar).join("؛ "), each.map((x) => ruOf(x.said)).join("; ")),
         docs: (bad.length ? bad : each).map((x) => x.d.id) });
     }
   }
@@ -1552,9 +1552,9 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       checks.push({ key: "references", label: b("Transport references are well formed", "مراجع النقل سليمة", "Транспортные номера имеют правильный формат"), state: bad.length ? "warn" : "pass",
         // (one sentence: each note after the first starts in lower case, "…should be 2; container BCLU4012246…", manual
         // run M1 F23)
-        detail: bad.length ? b(bad.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), bad.map((x) => x.ar).join("؛ "))
+        detail: bad.length ? b(bad.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), bad.map((x) => x.ar).join("؛ "), bad.map((x, i) => (i ? lowerFirst(ruOf(x)) : ruOf(x))).join("; "))
           : b(listIn([serial ? `Air waybill ${tr.number}` : "", boxes.length ? `${fragment(msg("word.container", { n: { n: boxes.length } })).en} ${listIn(boxes, "en", { and: false })}` : ""].filter(Boolean), "en", { and: false }) + ": check digits hold",
-            listIn([serial ? `وثيقة الشحن الجوي ${tr.number}` : "", boxes.length ? `الحاويات ${listIn(boxes, "ar", { and: false })}` : ""].filter(Boolean), "ar", { and: false }) + ": أرقام التحقق سليمة"),
+            listIn([serial ? `وثيقة الشحن الجوي ${tr.number}` : "", boxes.length ? `الحاويات ${listIn(boxes, "ar", { and: false })}` : ""].filter(Boolean), "ar", { and: false }) + ": أرقام التحقق سليمة", listIn([serial ? `Авианакладная ${tr.number}` : "", boxes.length ? `${ruOf(fragment(msg("word.container", { n: { n: boxes.length } })))} ${listIn(boxes, "ru", { and: false })}` : ""].filter(Boolean), "ru", { and: false }) + ": контрольные цифры верны"),
         docs: [tr.id] });
     }
   }
@@ -1749,7 +1749,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const by = kwDay(s.eta ?? clock());
       const gone = food.filter((l) => kwDay(l.expires!) <= by);
       const soonest = [...food].sort((a, c) => a.expires!.localeCompare(c.expires!))[0];
-      const lapsed = gone.length ? b(gone.map((l) => `${l.desc.en} runs out on ${fmtDate(l.expires!, "en")}`).join("; ") + (s.eta ? `, by the time it arrives (${fmtDate(s.eta, "en")})` : ""), gone.map((l) => `${l.desc.ar} تنتهي صلاحيته في ${fmtDate(l.expires!, "ar")}`).join("؛ ") + (s.eta ? `، عند وصوله (${fmtDate(s.eta, "ar")})` : "")) : undefined;
+      const lapsed = gone.length ? b(gone.map((l) => `${l.desc.en} runs out on ${fmtDate(l.expires!, "en")}`).join("; ") + (s.eta ? `, by the time it arrives (${fmtDate(s.eta, "en")})` : ""), gone.map((l) => `${l.desc.ar} تنتهي صلاحيته في ${fmtDate(l.expires!, "ar")}`).join("؛ ") + (s.eta ? `، عند وصوله (${fmtDate(s.eta, "ar")})` : ""), gone.map((l) => `срок годности «${ruOf(l.desc)}» истекает ${fmtDate(l.expires!, "ru")}`).join("; ") + (s.eta ? `, к моменту прибытия (${fmtDate(s.eta, "ru")})` : "")) : undefined;
       const art15 = citeText(cite("pafn-res-6-2023", "15"));
       const missing = undated.length ? b(`The packing list gives no expiry date for ${listIn(undated.map((l) => l.desc.en), "en")}: it gives every food item's (${art15.en})`,
         `لا تذكر قائمة التعبئة تاريخ انتهاء الصلاحية لـ${listIn(undated.map((l) => l.desc.ar), "ar", { and: false })}، وعليها أن تذكره لكل صنف غذائي (${art15.ar})`, `Упаковочный лист не указывает срок годности для: ${listIn(undated.map((l) => ruOf(l.desc)), "ru")}; он указывается для каждой позиции продовольствия (${ruOf(art15)})`) : undefined;
@@ -1849,7 +1849,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       // classification is theirs, so it is flagged and nothing is sent back for it, the owner, 8 November)
       const diffs: { text: Bi; doc: string; also?: string[]; code?: true }[] = [];
       for (const d of ds) {
-        const on = b(`the ${lowerFirst(docOn(s, d.type).en)}`, docOn(s, d.type).ar);
+        const on = b(`the ${lowerFirst(docOn(s, d.type).en)}`, docOn(s, d.type).ar, `«${ruOf(docOn(s, d.type))}»`);
         // (several invoices or packing lists read as one: a line's difference is the part's that lists it, a
         // count that differs every part's)
         const parts = PARTED.includes(d.type) ? partDocs(st, s, d.type) : [d];
@@ -1864,7 +1864,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         s.lines.forEach((l, i) => {
           const x = own ? own[i] : d.lines![i];
           if (!x) return;
-          const g = b(noStop(l.desc.en), noStop(l.desc.ar));
+          const g = b(noStop(l.desc.en), noStop(l.desc.ar), noStop(ruOf(l.desc)));
           // (a packing list that gives no code for a line has nothing to compare)
           if (x.hs && six(x.hs) !== six(l.hs)) diffs.push({ code: true, doc: own ? d.id : from(i), text: fragment(msg("engine.runChecks.13", { g: { text: g }, hs: { code: `${six(l.hs)}` }, hs2: { code: `${six(x.hs)}` }, on: { text: on } })) });
           if (!l.estimate && d.id === inv.id && x.qty !== l.qty) diffs.push({ doc: from(i), text: b(`${g.en}: ${fmt(l.qty)} ${l.unit} on the file, ${fmt(x.qty)} on ${on.en}`, `${g.ar}: ${fmt(l.qty)} ${unitIn(l.unit, "ar")} في الملف و${fmt(x.qty)} في ${on.ar}`, `${ruOf(g)}: ${fmt(l.qty)} ${l.unit} в досье, ${fmt(x.qty)} в документе «${ruOf(on)}»`) });
@@ -1876,7 +1876,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const sent = [...new Set(errs.flatMap((x) => [x.doc, ...(x.also ?? [])]))];
       checks.push({ key: "declared", label, state: errs.length ? "fail" : diffs.length ? "warn" : "pass",
         detail: diffs.length ? said(ordered)
-          : b(`Codes and quantities agree on ${joinBi(ds.map((d) => b(`the ${lowerFirst(docOn(s, d.type).en)}`, docOn(s, d.type).ar))).en}`, `الرموز والكميات متطابقة في ${ds.map((d) => docOn(s, d.type).ar).join("، و")}`, `Коды и количества совпадают в документах: ${listIn(ds.map((d) => ruOf(docOn(s, d.type))), "ru")}`),
+          : b(`Codes and quantities agree on ${joinBi(ds.map((d) => b(`the ${lowerFirst(docOn(s, d.type).en)}`, docOn(s, d.type).ar, `«${ruOf(docOn(s, d.type))}»`))).en}`, `الرموز والكميات متطابقة في ${ds.map((d) => docOn(s, d.type).ar).join("، و")}`, `Коды и количества совпадают в документах: ${listIn(ds.map((d) => ruOf(docOn(s, d.type))), "ru")}`),
         docs: errs.length ? sent : diffs.length ? [...new Set(diffs.flatMap((x) => [x.doc, ...(x.also ?? [])]))] : ds.map((d) => d.id),
         // (each document sent back is told its own errors, not the codes)
         ...(errs.length && errs.length < diffs.length ? { why: Object.fromEntries(sent.map((id) => [id, said(errs.filter((x) => x.doc === id || x.also?.includes(id)))])) } : {}) });
@@ -1932,7 +1932,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const notes = [...(unverified.length ? [pending] : []), ...(added.length ? [outside] : [])];
     checks.push({ key: "issuer", label: b("Documents signed by their senders", "المستندات موقّعة من مرسليها", "Документы подписаны их отправителями"), state: !ds.length ? "pending" : notes.length ? "warn" : "pass",
       detail: !ds.length ? b("No documents yet", "لا مستندات بعد", "Документов пока нет")
-        : notes.length ? b(notes.map((x) => x.en).join(". "), notes.map((x) => x.ar).join(". "))
+        : notes.length ? b(notes.map((x) => x.en).join(". "), notes.map((x) => x.ar).join(". "), notes.map((x) => ruOf(x)).join(". "))
           // (no count: the check is the file's, each viewer's list names only the documents released to it)
           : renderBi(msg("check.issuers.pass")), docs: ds.map((d) => d.id) });
   }
@@ -2116,7 +2116,7 @@ export function lotsOver(st: Pick<State, "docs" | "shipments">, s: Shipment): { 
 /** A paper by the name its row has ("Sea waybill" for a waybill on the bill of lading's row), and its number. */
 const paperNamed = (item: ChecklistItem, doc: Doc, first: boolean): Bi => {
   const n = item.type === "INV" ? DOC.INV.short : item.label ?? DOC[item.type].name;
-  return docRef(first ? n : b(lowerFirst(n.en), n.ar), doc.number);
+  return docRef(first ? n : b(lowerFirst(n.en), n.ar, lowerFirst(ruOf(n))), doc.number);
 };
 const listOf = (xs: Bi[]): Bi => ({
   en: listIn(xs.map((x) => x.en), "en"),
@@ -2143,7 +2143,7 @@ function reuseCheck(st: Pick<State, "docs" | "shipments">, s: Shipment): Check {
       : renderBi(msg("engine.reuse.none", { n: { n: rest.length } }))];
     const said = [...lots, ...alone];
     return { key: "duplicate", label, state: "pass", docs: mine.map((d) => d.id),
-      detail: b(said.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), said.map((x) => x.ar).join("؛ ")) };
+      detail: b(said.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), said.map((x) => x.ar).join("؛ "), said.map((x, i) => (i ? lowerFirst(ruOf(x)) : ruOf(x))).join("; ")) };
   }
   // each paper's row says only its own; the check says them all, by the file they are on
   const why: Record<string, Bi> = {};
@@ -2152,7 +2152,7 @@ function reuseCheck(st: Pick<State, "docs" | "shipments">, s: Shipment): Check {
   const parts = groups.map((g) => onOther(s, g[0].other, listOf(g.map((f, i) => paperNamed(f.item, f.doc, i === 0))), g.length > 1));
   // a partial shipment that takes more of a line than the invoice has: back to its packing list, which lists this part
   for (const o of over) {
-    const g = b(noStop(o.line.desc.en), noStop(o.line.desc.ar)), k = o.earlier.length, u = o.line.unit;
+    const g = b(noStop(o.line.desc.en), noStop(o.line.desc.ar), noStop(ruOf(o.line.desc))), k = o.earlier.length, u = o.line.unit;
     const x = b(`${g.en}: ${fmt(o.shipped)} ${u} in this partial shipment${k ? ` and the ${k === 1 ? "one" : k} before it` : ""}; invoice ${o.inv.number} lists ${fmt(o.line.qty)}`,
       `${g.ar}: ${fmt(o.shipped)} ${u} في هذه الشحنة الجزئية${k ? ` والشحنات السابقة (${k})` : ""}؛ والفاتورة ${o.inv.number} تذكر ${fmt(o.line.qty)}`, `${ruOf(g)}: ${fmt(o.shipped)} ${u} в этой частичной поставке${k ? (k === 1 ? " и предыдущей" : ` и ${k} предыдущих`) : ""}; в инвойсе ${o.inv.number} — ${fmt(o.line.qty)}`);
     const at = (o.pl ?? o.inv).id;
@@ -2160,7 +2160,7 @@ function reuseCheck(st: Pick<State, "docs" | "shipments">, s: Shipment): Check {
     parts.push(x);
   }
   return { key: "duplicate", label, state: "fail", docs: [...new Set([...found.map((f) => f.doc.id), ...over.map((o) => (o.pl ?? o.inv).id)])], why, ...(found.length ? { reused: [...new Set(found.map((f) => f.doc.id))] } : {}),
-    detail: b(parts.map((x) => x.en).join("; "), parts.map((x) => x.ar).join("؛ ")) };
+    detail: b(parts.map((x) => x.en).join("; "), parts.map((x) => x.ar).join("؛ "), parts.map((x) => ruOf(x)).join("; ")) };
 }
 
 /**
@@ -2196,7 +2196,7 @@ export function insuranceAgainst(s: Shipment, ins: Doc | undefined, inv: Doc | u
     else out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.3", { nc: { code: `${nc}` }, total: { code: `${fmt(ins.total)}` } })) });
   }
   if (tr?.date && ins.date && kwDay(ins.date) > kwDay(shippedOn(tr))) {
-    const shipped = b(fmtDate(shippedOn(tr), "en"), fmtDate(shippedOn(tr), "ar"));
+    const shipped = b(fmtDate(shippedOn(tr), "en"), fmtDate(shippedOn(tr), "ar"), fmtDate(shippedOn(tr), "ru"));
     if (ins.effective && kwDay(ins.effective) <= kwDay(shippedOn(tr))) out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.4", { effective: { date: ins.effective } })) });
     else out.push({ ok: false, m: fragment(msg("engine.insuranceAgainst.5", { date: { date: ins.date }, shipped: { text: shipped } })) });
   }
@@ -2600,7 +2600,7 @@ function exportCheck(st: Pick<State, "docs">, s: Shipment, inv?: Doc): Check | u
       return fragment(msg("engine.exportCheck.5", { lower: { key: lower ? "yes" : "no" }, desc: { text: x.desc }, from: { text: from }, currency: { code: `${money(x.exportValue, g.doc.currency)}` }, export: { code: `${g.rules.export}` }, currency2: { code: `${money(x.invoiceValue, g.inv.currency)}` }, invoice: { code: `${g.rules.invoice}` }, pct: { code: `${pct}` } }));
     }),
   ];
-  if (diffs.length) return { key: "export", label, state: "fail", detail: b(diffs.map((d) => d.en).join(". "), diffs.map((d) => d.ar).join(". ")), docs: [g.doc.id, inv.id] };
+  if (diffs.length) return { key: "export", label, state: "fail", detail: b(diffs.map((d) => d.en).join(". "), diffs.map((d) => d.ar).join(". "), diffs.map((d) => ruOf(d)).join(". ")), docs: [g.doc.id, inv.id] };
   const total = g.groups.reduce((a, x) => a + x.exportValue, 0);
   // in two currencies, or on terms the invoice doesn't state, only the goods and their quantities are compared
   const [ec, ic] = [g.doc.currency ?? s.currency, g.inv.currency ?? s.currency];
@@ -3166,5 +3166,5 @@ export function docNumber(s: Shipment, type: DocType) {
 /** Events are hash-chained, as in the existing ledger component. */
 export function addEvent(s: Shipment, at: string, action: Bi, actor: Bi & { org?: string }, audience?: LedgerEvent["audience"], docType?: DocType) {
   const prev = s.events[s.events.length - 1]?.hash ?? "0".repeat(64);
-  s.events.push({ seq: s.events.length + 1, at, action, actor: { en: actor.en, ar: actor.ar }, ...(actor.org ? { by: actor.org } : {}), hash: digest(prev + at + action.en), anchored: false, ...(audience ? { audience } : {}), ...(docType ? { docType } : {}) });
+  s.events.push({ seq: s.events.length + 1, at, action, actor: { en: actor.en, ar: actor.ar, ru: ruOf(actor) }, ...(actor.org ? { by: actor.org } : {}), hash: digest(prev + at + action.en), anchored: false, ...(audience ? { audience } : {}), ...(docType ? { docType } : {}) });
 }

@@ -153,7 +153,7 @@ export function agencyDecides(st: Pick<State, "docs" | "orgs">, s: Shipment): Bi
     const then = finalFor(d.org, out.kind) ? undefined : HELD[out.kind] ?? HELD.retest!;
     return { en: `${called({ short: d.name, name: d.org?.name }).en} decided: ${lowerFirstBi(what).en} (${out.ref}).${then ? ` ${then.en}` : ""}`, ar: `قرّرت ${d.name.ar}: ${what.ar} (${out.ref}).${then ? ` ${then.ar}` : ""}`, ru: `${ruOf(called({ short: d.name, name: d.org?.name }))} решил(а): ${lowerFirstRu(ruOf(what))} (${out.ref}).${then ? ` ${ruOf(then)}` : ""}` };
   });
-  return { en: lines.map((x) => x.en).join(" "), ar: lines.map((x) => x.ar).join(" ") };
+  return { en: lines.map((x) => x.en).join(" "), ar: lines.map((x) => x.ar).join(" "), ru: lines.map((x) => ruOf(x)).join(" ") };
 }
 
 /** The files an agency sees: ones that reached it before arrival (policy: atAgency), not cancelled, with goods it approves. */
@@ -282,8 +282,8 @@ export const outcomeAt = (body: string, k: Outcome): Bi => DESK[body]?.outcomes[
 export const finalAt = (body: string, k: Outcome) => DESK[body]?.outcomes[k]?.final ?? finalOutcome(k);
 export const isRefusal = (k: Outcome) => k === "reexport" || k === "destroy" || k === "refused";
 
-const lowerFirstBi = (x: Bi): Bi => ({ en: lowerFirst(x.en), ar: x.ar });
-const lower = (x: Bi): Bi => ({ en: lowerFirst(x.en), ar: x.ar });
+const lowerFirstBi = (x: Bi): Bi => ({ en: lowerFirst(x.en), ar: x.ar, ru: lowerFirst(ruOf(x)) });
+const lower = (x: Bi): Bi => ({ en: lowerFirst(x.en), ar: x.ar, ru: lowerFirst(ruOf(x)) });
 /** A measure in words: "Every consignment of dried chillies from India is sampled for aflatoxins". */
 export function measureText(st: Pick<State, "orgs">, m: Measure): Bi {
   const exp = m.exporter ? st.orgs[m.exporter]?.short : undefined;

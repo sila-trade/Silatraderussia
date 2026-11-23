@@ -1,5 +1,5 @@
 import { msg, renderBi } from "./msg";
-import { type Bi, lowerFirst, listIn } from "../i18n";
+import { type Bi, lowerFirst, listIn, ruOf } from "../i18n";
 import { kwDay, relDays } from "../format";
 import { heldBack } from "./bank";
 import { itemsNamed } from "./catalog";
@@ -48,8 +48,8 @@ export function dueOn(st: State, s: Shipment, org: string, a: Actor, now: number
     return {
       data: { owner: g.owner, items: g.items, at: dueOf(g.items[0]) },
       who: g.owner === org ? b("You", "أنتم", "Вы") : st.orgs[g.owner]?.short ?? b("", ""),
-      names: b(listIn(named.map((x, n) => (n > 0 ? lowerFirst(x.en) : x.en)), "en", { and: false }), listIn(named.map((x) => x.ar), "ar", { and: false })),
-      late, when: late ? b("overdue", "متأخر", "просрочено") : b(relDays(dueOf(g.items[0]), "en", now), relDays(dueOf(g.items[0]), "ar", now)),
+      names: b(listIn(named.map((x, n) => (n > 0 ? lowerFirst(x.en) : x.en)), "en", { and: false }), listIn(named.map((x) => x.ar), "ar", { and: false }), listIn(named.map((x, n) => (n > 0 ? lowerFirst(ruOf(x)) : ruOf(x))), "ru", { and: false })),
+      late, when: late ? b("overdue", "متأخر", "просрочено") : b(relDays(dueOf(g.items[0]), "en", now), relDays(dueOf(g.items[0]), "ar", now), relDays(dueOf(g.items[0]), "ru", now)),
     };
   });
 }

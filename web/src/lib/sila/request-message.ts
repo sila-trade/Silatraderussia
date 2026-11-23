@@ -29,7 +29,7 @@ export function requestMessage(st: State, s: Shipment, r: Request, url: string) 
     const shows = g?.shows?.length ? `${tx("Must show", "يجب أن يتضمن", "Должен содержать")}: ${g.shows.map((x) => x[lang]).join(tx(", ", "، ", ", "))}.` : rule ? ruleNote(rule, s, st)[lang] : "";
     return [`${n + 1}. ${it.label[lang]} (${when})`, shows && `   ${shows}`, g?.who && `   ${g.who[lang]}`].filter(Boolean).join("\n");
   });
-  const titled = (x: { en: string; ar: string; ru?: string }) => { const t = fileTitle(s, x); return tx(t.en, t.ar); };
+  const titled = (x: { en: string; ar: string; ru?: string }) => { const t = fileTitle(s, x); return tx(t.en, t.ar, ruOf(t)); };
   const subject = titled({ en: `Documents for ${s.goods.en}`, ar: `مستندات ${s.goods.ar}`, ru: `Документы: ${ruOf(s.goods)}` });
   // a bank: the credit to issue against what is shared with it, or the documents shared, at the link (never customs'
   // checklist, nor Sila's checks)

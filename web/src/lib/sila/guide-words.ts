@@ -73,7 +73,7 @@ export function guideItemLine(st: State, s: Shipment, it: ChecklistItem, org: st
   if (isOpen(it) && (wait || dueOf(it)) && !(!wait && dueOf(it) === step.when))
     parts.push(wait && from ? fragment(msg("regulation.triggerText.2", { from: { date: from } })) : wait ? laterWords(it, s, st, true) : fragment(msg("guide.guideItemLine.4", { dueAt: { date: dueOf(it) } })));
   const shown = parts.filter((x) => x.en);
-  return shown.length ? b(shown.map((x) => x.en).join(" · "), shown.map((x) => x.ar).join(" · ")) : undefined;
+  return shown.length ? b(shown.map((x) => x.en).join(" · "), shown.map((x) => x.ar).join(" · "), shown.map((x) => ruOf(x)).join(" · ")) : undefined;
 }
 
 /**

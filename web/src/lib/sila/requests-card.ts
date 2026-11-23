@@ -8,7 +8,7 @@ import { approvalsOf, lineName, lineOf } from "./tariff";
 import type { Asked, Mandate, Me, State } from "./types";
 import { askedBrief } from "./view";
 import type { PageBlock } from "./page";
-import { listBi } from "../i18n";
+import { listBi, ruOf } from "../i18n";
 import { msg, renderBi, fragment } from "./msg";
 import { brokerAskedOn, brokerAwaited, isCancelled } from "./stage";
 
@@ -71,7 +71,7 @@ export function briefCard(st: State, x: Asked, now: number) {
       { label: b("Route", "المسار", "Маршрут"), value: w.route },
       { label: b("Dates", "المواعيد", "Даты"), value: w.dates },
       { label: b("Terms", "الشروط", "Условия"), data: { terms: x.incoterm ? termsWords(x) : undefined } },
-      { label: b("Approvals", "الموافقات", "Разрешения"), value: approvals && agenciesOn() ? (approvals.length ? b(approvals.map((a) => a.en).join(" · "), approvals.map((a) => a.ar).join(" · ")) : b("None needed", "لا تحتاج إلى موافقات", "Не требуются")) : undefined },
+      { label: b("Approvals", "الموافقات", "Разрешения"), value: approvals && agenciesOn() ? (approvals.length ? b(approvals.map((a) => a.en).join(" · "), approvals.map((a) => a.ar).join(" · "), approvals.map((a) => ruOf(a)).join(" · ")) : b("None needed", "لا تحتاج إلى موافقات", "Не требуются")) : undefined },
       // (once the goods are in, the review before arrival is past: nothing to say of it)
       { label: b("Customs before arrival", "الجمارك قبل الوصول", "Таможня до прибытия"), value: arrivalCome(x.eta, now) ? undefined : w.customs },
     ] as { label: Bi; value?: Bi; data?: { terms?: Bi } }[]).filter((r) => !!(r.value?.en || r.data?.terms?.en)),

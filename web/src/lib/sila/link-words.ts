@@ -187,8 +187,8 @@ export function askedDueWords(st: Pick<State, "docs">, s: Shipment, it: Checklis
   // the goods shipped (manual run 14, M153); a day after both is said alone
   const own = ruleDueAt(it, s), before = dueAt("before_arrival", s);
   const m = !at || !own || kwDay(at) <= kwDay(own) ? rowDueWords(s, it, now) : before && kwDay(at) <= kwDay(before) ? MILESTONE.before_arrival.label : undefined;
-  const parts = (l: "en" | "ar") => [m?.[l] ?? "", day(l)].filter(Boolean).join(" · ");
-  return m || at ? b(parts("en"), parts("ar")) : undefined;
+  const parts = (l: "en" | "ar" | "ru") => [m?.[l] ?? "", day(l)].filter(Boolean).join(" · ");
+  return m || at ? b(parts("en"), parts("ar"), parts("ru")) : undefined;
 }
 
 /** A forwarder, line or agent asked on a file declines what it was asked, saying why (party-screen.tsx DeclineAsked):
@@ -313,7 +313,7 @@ export const youAskedLine = (it: ChecklistItem): Bi => (rowAskedAt(it) ? renderB
 export function releasedDocWords(st: Pick<State, "orgs">, s: Shipment, d: Doc, from: string, at: string) {
   // issued by another company than the one that sent it here (a supplier's pro-forma the importer sent on)
   const by = d.issuer && d.issuer !== from && st.orgs[d.issuer] ? short(st, d.issuer) : undefined;
-  const when = b(fmtDate(at, "en"), fmtDate(at, "ar"));
+  const when = b(fmtDate(at, "en"), fmtDate(at, "ar"), fmtDate(at, "ru"));
   return {
     // (a transport document is the carrier's: the company it was sent for is its shipper, never its issuer)
     line: by && TRANSPORT_ITEMS.includes(d.type) ? b(`${d.number ? "for" : "For"} ${by.en} · sent ${when.en}`, `عن ${partAr(s, d.issuer, st.orgs[d.issuer!]?.kind)} ${by.ar} · تاريخ الإرسال ${when.ar}`, `${d.number ? "для" : "Для"} ${ruOf(by)} · направлено ${ruOf(when)}`)
@@ -431,7 +431,7 @@ export function issuerWords(s: Pick<Shipment, "bulk">) {
     : { who: b("The shipping line", "الخط الملاحي", "Судоходная линия"), list: b("Shipping line", "الخط الملاحي", "Судоходная линия"), other: b("Another line", "خط آخر", "Другая линия"), name: b("Line's name", "اسم الخط", "Название линии") };
   // (the button names whom it asks, the issuer or the supplier's forwarder: a company is never "them", run H, D379)
   const ask = (by: "line" | "forwarder", ebl: boolean): Bi => {
-    const to = by === "line" ? b(lowerFirst(words.who.en), words.who.ar) : b("your forwarder", "وكيل شحنكم", "ваш экспедитор");
+    const to = by === "line" ? b(lowerFirst(words.who.en), words.who.ar, lowerFirst(ruOf(words.who))) : b("your forwarder", "وكيل شحنكم", "ваш экспедитор");
     return ebl ? renderBi(msg("link.issuerWords.1", { to: { text: to } })) : renderBi(msg("link.issuerWords.2", { to: { text: to } }));
   };
   return { ...words, ask };

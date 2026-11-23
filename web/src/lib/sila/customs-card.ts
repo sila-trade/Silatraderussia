@@ -121,7 +121,7 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
   const open = s.checklist.filter((i) => isOpen(i) && gateOf(i) !== "release" && !fromFiling(i)).length;
   const pw = packWords(st, s, { arrived, reviewed: !!r, open });
   // who and when, in one line: a name, then the day and time
-  const byOn = (who: Bi, at?: string): Bi => b(`${who.en}${at ? ` · ${fmtDate(at, "en", true)}` : ""}`, `${who.ar}${at ? ` · ${fmtDate(at, "ar", true)}` : ""}`);
+  const byOn = (who: Bi, at?: string): Bi => b(`${who.en}${at ? ` · ${fmtDate(at, "en", true)}` : ""}`, `${who.ar}${at ? ` · ${fmtDate(at, "ar", true)}` : ""}`, `${ruOf(who)}${at ? ` · ${fmtDate(at, "ru", true)}` : ""}`);
   const rows: { label: Bi; value: Bi }[] = [];
   if (d.tempNo) rows.push({ label: b("Filed", "قُدّم", "Подано"), value: byOn(broker, d.filedAt) });
   if (declared) rows.push({ label: b("Approved", "اعتُمد", "Утверждено"), value: byOn(person(d.approvedBy), d.approvedAt) });
@@ -153,7 +153,7 @@ export function packFactsCard(st: State, s: Shipment, now: number) {
   const at = reachedCustomsAt(s) ?? customsSide(s).sharedAt ?? s.createdAt;
   const notice = noticeDays(s);
   const arrived = hasArrived(s, now);
-  const when = s.eta ? b(fmtDate(s.eta, "en"), fmtDate(s.eta, "ar")) : b("", "");
+  const when = s.eta ? b(fmtDate(s.eta, "en"), fmtDate(s.eta, "ar"), fmtDate(s.eta, "ru")) : b("", "");
   return {
     arrival: arrived ? { label: b("Arrived", "وصلت", "Прибыли"), value: when }
       : { label: b("Arrives", "الوصول", "Прибытие"), value: s.eta ? b(`${when.en} · ${relDays(s.eta, "en", now)}`, `${when.ar} · ${relDays(s.eta, "ar", now)}`, `${when.ru ?? when.en} · ${relDays(s.eta, "ru", now)}`) : when },

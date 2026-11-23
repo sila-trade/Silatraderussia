@@ -48,7 +48,7 @@ export function lineCard(r: LineReference) {
   // (the heading's first clause: its exclusions and the goods of its other subheadings are the tariff's, not this line's)
   const clause = (x: string) => x.split(/[;؛]/)[0].replace(/[.,،:]\s*$/, "").trim();
   const h = heading ? `${dotted(line.code.slice(0, 4))} ` : "";
-  const where = b([heading && `${h}${clause(heading.en)}`, sub && sub.en !== heading?.en ? `${dotted(line.code.slice(0, 6))} ${sub.en}` : ""].filter(Boolean).join(" · "), heading ? `${h}${clause(heading.ar)}` : "");
+  const where = b([heading && `${h}${clause(heading.en)}`, sub && sub.en !== heading?.en ? `${dotted(line.code.slice(0, 6))} ${sub.en}` : ""].filter(Boolean).join(" · "), heading ? `${h}${clause(heading.ar)}` : "", [heading && `${h}${clause(ruOf(heading))}`, sub && ruOf(sub) !== heading?.en ? `${dotted(line.code.slice(0, 6))} ${ruOf(sub)}` : ""].filter(Boolean).join(" · "));
   const country = (c: string) => COUNTRY[c] ?? b(c, c);
   const reqs = [...r.always.map((x) => requirementRow(x, false)), ...r.depends.map((x) => requirementRow(x, true))];
   return {

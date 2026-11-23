@@ -13,8 +13,8 @@ import { CONTACT } from "./home";
 // screens lay it out). Names come in as the reader's language shows them.
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-const day = (iso: string) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"));
-const list = (xs: string[]) => b(listIn(xs, "en", { and: false }), listIn(xs, "ar", { and: false }));
+const day = (iso: string) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"), fmtDate(iso, "ru"));
+const list = (xs: string[]) => b(listIn(xs, "en", { and: false }), listIn(xs, "ar", { and: false }), listIn(xs, "ru", { and: false }));
 
 // registering
 /** The password still too short, as typed. */
@@ -76,7 +76,7 @@ export const removeFromSilaWords = (org: string): Bi => renderBi(msg("orgWords.t
 export const whyDeletedWords = (person: string): Bi => renderBi(msg("orgWords.top.29", { person: { code: `${person}` } }));
 /** A company in the admin's list: the files it is on and its people. */
 export const orgCountsWords = (files?: number, people?: number): Bi => b(`${files !== undefined ? ` · ${countOf("file", files).en}` : ""}${people !== undefined ? ` · ${countOf("person", people).en}` : ""}`,
-  `${files !== undefined ? ` · ${countOf("file", files).ar}` : ""}${people !== undefined ? ` · ${countOf("person", people).ar}` : ""}`);
+  `${files !== undefined ? ` · ${countOf("file", files).ar}` : ""}${people !== undefined ? ` · ${countOf("person", people).ar}` : ""}`, `${files !== undefined ? ` · ${ruOf(countOf("file", files))}` : ""}${people !== undefined ? ` · ${ruOf(countOf("person", people))}` : ""}`);
 /** Closing a company's account: everyone loses access; its declared and cancelled files stay. */
 export const closeAccountWords = (org: string): Bi => renderBi(msg("orgWords.top.30", { same: { code: `${org}` } }));
 export const closeTitleWords = (org: string): Bi => renderBi(msg("orgWords.top.31", { same: { code: `${org}` } }));

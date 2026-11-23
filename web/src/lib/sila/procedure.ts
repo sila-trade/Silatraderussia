@@ -366,7 +366,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   // (a transport document not in yet is said once, as missing)
   if (!s.eta && !(tr && !docIn(tr) && out.some((x) => x.code === "missing" && x.reason.en.includes(lower(tr.label.en))))) {
     const who = short(st, tr?.owner, { en: "its sender", ar: "مرسله", ru: "его отправитель" });
-    const doc = tr ? { en: lower(tr.label.en), ar: tr.label.ar } : { en: "transport document", ar: "مستند النقل", ru: "транспортный документ" };
+    const doc = tr ? { en: lower(tr.label.en), ar: tr.label.ar, ru: lower(ruOf(tr.label)) } : { en: "transport document", ar: "مستند النقل", ru: "транспортный документ" };
     out.push(blocker("no_arrival", rowDocId(tr)
       ? `The arrival date isn't on the file, because ${who.en} sent the ${doc.en} without it. The customs system files a declaration against the arrival`
       : `The arrival date comes with the ${doc.en}, which ${who.en} hasn't sent yet. The customs system files a declaration against the arrival`,
