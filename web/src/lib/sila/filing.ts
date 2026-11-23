@@ -51,16 +51,16 @@ export const reportIdOf = (s: Shipment) =>
 
 /** What the importer reads about the duty once the declaration is filed: none to pay where Sila's estimate puts none on the goods. */
 export function dutyOnFiling(st: State, s: Shipment): Bi {
-  if (paidAtEntry(st, s)) return { en: "The duty was paid at the goods' first point of entry into the GCC; the customs system doesn't charge it again.", ar: "سُدّدت الرسوم في منفذ دخول البضاعة الأول إلى دول المجلس، ولا يحصّلها النظام الجمركي مرة أخرى.", ru: "Пошлина уплачена в первом пункте ввоза в ССАГПЗ; таможенная система не взимает ее повторно." };
+  if (paidAtEntry(st, s)) return { en: "The duty was paid at the goods' first point of entry into the GCC; the customs system doesn't charge it again.", ar: "سُدّدت الرسوم في منفذ دخول البضاعة الأول إلى دول المجلس، ولا يحصّلها النظام الجمركي مرة أخرى.", ru: "Таможенные платежи уплачены при ввозе на таможенную территорию ЕАЭС в другом государстве-члене; повторно они не взимаются." };
   const est = sheetDuty(st, s);
   return est.rated && est.each.length && !est.unknown && est.kwd === 0
     // (Sila's estimate, never customs' assessment, which is customs' own and comes after filing: manual run M9 F118)
-    ? { en: "Sila's estimate puts no duty on these goods. The customs system assesses it; any duty payment request comes to you on Customs eServices.", ar: "لا رسوم على هذه البضائع في تقدير صلة. ويقدّرها النظام الجمركي، وأي طلب لدفع الرسوم يصلكم على الخدمات الإلكترونية للجمارك.", ru: "По оценке Sila пошлины на эти товары нет. Ее начисляет таможенная система; запрос на уплату пошлины, если он будет, придет вам в Customs eServices." }
+    ? { en: "Sila's estimate puts no duty on these goods. The customs system assesses it; any duty payment request comes to you on Customs eServices.", ar: "لا رسوم على هذه البضائع في تقدير صلة. ويقدّرها النظام الجمركي، وأي طلب لدفع الرسوم يصلكم على الخدمات الإلكترونية للجمارك.", ru: "По оценке Sila ввозной пошлины на эти товары нет; НДС при ввозе и таможенный сбор уплачиваются. Платежи исчисляет таможенный орган и списывает с вашего единого лицевого счета в ФТС России до выпуска товаров." }
     // (delivered duty paid: the request still comes to the importer of record, and the supplier bears the duty: Incoterms
     // 2020 DDP A9)
     : termsOf(s.incoterm)?.sellerClears
-      ? { en: "The duty payment request comes to you on Customs eServices; under DDP the supplier bears the duty.", ar: "يصلكم طلب دفع الرسوم على الخدمات الإلكترونية للجمارك، ويتحمّل المورد الرسوم بموجب شرط DDP.", ru: "Запрос на уплату пошлины придет вам в Customs eServices; при DDP пошлину несет поставщик." }
-      : { en: "The duty payment request comes to you on Customs eServices.", ar: "يصلكم طلب دفع الرسوم على الخدمات الإلكترونية للجمارك.", ru: "Запрос на уплату пошлины придет вам в Customs eServices." };
+      ? { en: "The duty payment request comes to you on Customs eServices; under DDP the supplier bears the duty.", ar: "يصلكم طلب دفع الرسوم على الخدمات الإلكترونية للجمارك، ويتحمّل المورد الرسوم بموجب شرط DDP.", ru: "Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; при DDP их несет поставщик." }
+      : { en: "The duty payment request comes to you on Customs eServices.", ar: "يصلكم طلب دفع الرسوم على الخدمات الإلكترونية للجمارك.", ru: "Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; пополните его заранее." };
 }
 
 /**
@@ -255,7 +255,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // how the importer pays the supplier, by the term's name alone: the credit and the banks are the sale's, not customs'
       ...(s.payment ? [{ k: tx("Terms of payment", "شروط الدفع", "Условия оплаты"), v: L(paymentOf(s)!.name) }] : []),
       // (invoices in more than one currency: each with its own rate)
-      ...(v.invoice?.byCurrency ? [{ k: tx("Currencies", "العملات", "Валюты (гр. 22)"), v: v.invoice.byCurrency.map((x) => { const r = x.currency !== HOME.currency.code && hasRate(x.currency) ? toKwd(1, x.currency) : undefined; return `${x.currency}${r ? ` · 1 ${x.currency} = ${String(+r.toPrecision(6))} ${tx(HOME.currency.code, HOME.currency.ar)}` : ""}`; }).join(tx("; ", "؛ ", "; ")) + (fx ? (" " + inLang(tx, msg("filing.sheetRows.2", { source: { code: `${fx.source}` }, date: { date: fx.date } }))) : "") }] : [
+      ...(v.invoice?.byCurrency ? [{ k: tx("Currencies", "العملات", "Валюты (гр. 22)"), v: v.invoice.byCurrency.map((x) => { const r = x.currency !== HOME.currency.code && hasRate(x.currency) ? toKwd(1, x.currency) : undefined; return `${x.currency}${r ? ` · 1 ${x.currency} = ${String(+r.toPrecision(6))} ${tx(HOME.currency.code, HOME.currency.ar, HOME.currency.code)}` : ""}`; }).join(tx("; ", "؛ ", "; ")) + (fx ? (" " + inLang(tx, msg("filing.sheetRows.2", { source: { code: `${fx.source}` }, date: { date: fx.date } }))) : "") }] : [
       { k: tx("Currency", "العملة", "Валюта (гр. 22)"), v: cur ? `${cur}${rate ? tx(` · 1 ${cur} = ${String(+rate.toPrecision(6))} ${HOME.currency.code}${fx ? ` (${fx.source}, ${fmtDate(fx.date, "en")})` : " (indicative)"}`, ` · 1 ${cur} = ${String(+rate.toPrecision(6))} ${HOME.currency.ar}${fx ? ` (${fx.source === FX_CBR ? "بنك روسيا" : fx.source}، ${fmtDate(fx.date, "ar")})` : " (تقريبي)"}`, ` · 1 ${cur} = ${String(+rate.toPrecision(6))} ${HOME.currency.code}${fx ? ` (${fx.source === FX_CBR ? "Банк России" : fx.source}, ${fmtDate(fx.date, "ru")})` : " (ориентировочно)"}`) : cur !== HOME.currency.code ? tx(" · no exchange rate loaded", " · لم يُحمَّل سعر الصرف", " · курс не загружен") : ""}` : "—", from: inv }]),
       // a partial shipment declares the part it carries, at the invoice's prices
       { k: tx("Invoice value", "قيمة الفاتورة", "Стоимость по инвойсу (гр. 22, 42)"), v: !v.invoice ? (inParts(st, s) ? tx("Waiting for the packing list", "بانتظار قائمة التعبئة", "Ожидается упаковочный лист") : "—")

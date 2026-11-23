@@ -7,7 +7,7 @@ import { useMe } from "@/lib/sila/me";
 function Inner() {
   const me = useMe();
   if (!me) return null;
-  return <Lookup files={sharedAt(me.st, ALL_POSTS)} Row={PackRow} examples={["TD-26-0884731", "PGLU6284410350", "CMAU 301877-2", "CL-2026-0871"]} />;
+  return <Lookup files={sharedAt(me.st, ALL_POSTS)} Row={PackRow} examples={["10216170/231126/3012345", "PGLU6284410350", "CMAU 301877-2", "CL-2026-0871"]} />;
 }
 
 export default function Page() {

@@ -505,7 +505,13 @@ export const RULES: Rule[] = [
   // (bulk has no packages: the seller's weight certificate, from the draft survey or the shore scale, gives its weight)
   { id: "B-WEIGHT", layer: "baseline", type: "WEIGHT", owner: "exporter", due: "before_shipping", when: { bulk: true }, active: true, source: S.docs,
     note: b("The weight shipped in bulk, by draft survey or weighbridge, signed by whoever weighed it", "الوزن المشحون سائباً، بمسح الغاطس أو الميزان، موقّعة ممن وزنه", "Вес навалочного груза по драфт-сюрвею или на весах, подписанный тем, кто взвешивал") },
-  // the importer's commercial registration, import licence and signatory are its account's, given when it registered
+  // the foreign trade contract the goods are bought under, with its specification: the declaration states its number and
+  // date and rests on it (ТК ЕАЭС ст. 108 п. 1 пп. 1); a contract of 3 million roubles or more is registered with the
+  // importer's bank, which gives it its unique number (Инструкция Банка России № 181-И), stated on the declaration too.
+  // Goods sent free of charge (no commercial value) come under no contract of sale
+  { id: "B-CONTRACT", layer: "baseline", type: "CONTRACT", owner: "importer", due: "before_declaration", when: { payments: ["lc", "advance", "cad", "open"] }, active: true, source: S.invoice,
+    note: b("The foreign trade contract and its specification for these goods; at 3 million roubles or more, with its unique contract number (UNK, Instruction 181-I)", "عقد التجارة الخارجية ومواصفته لهذه البضاعة؛ وإن بلغ 3 ملايين روبل أو أكثر، فمع رقمه الفريد", "Внешнеторговый контракт и спецификация к нему на эти товары; при сумме от 3 млн руб. — с уникальным номером контракта (УНК, Инструкция Банка России № 181-И)") },
+  // the importer's state registration and signatory are its account's, given when it registered
   { id: "B-MANDATE", layer: "baseline", type: "MANDATE", owner: "importer", due: "before_declaration", when: {}, active: true, source: S.mandate,
     note: b("The importer's authority for its customs representative, signed once in Sila; it covers each shipment given to that representative (EAEU Customs Code, Arts. 401, 108(1)(3))", "تفويض المستورد لممثله الجمركي، يُوقَّع مرة واحدة في صلة ويغطّي كل شحنة تُسلَّم لذلك الممثل (مدونة الجمارك للاتحاد، المادتان 401 و108(1)(3))", "Доверенность импортера своему таможенному представителю, подписанная один раз в Sila; она распространяется на каждую поставку, переданную этому представителю (ТК ЕАЭС, ст. 401, ст. 108 п. 1 подп. 3)") },
   // origin

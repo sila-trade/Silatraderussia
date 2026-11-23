@@ -27,7 +27,8 @@ export type Step = { key: StepKey; who: string[]; items: ChecklistItem[]; state:
 export { UNNAMED_AGENT } from "./engine";
 
 /** the broker's appointment (the company's own papers are its account's, not a file's) */
-const PAPERS: DocType[] = ["MANDATE"];
+// (the importer's for the declaration: its representative's appointment, and the contract the goods are bought under)
+const PAPERS: DocType[] = ["MANDATE", "CONTRACT"];
 const TRANSPORT = TRANSPORT_ITEMS;
 const APPROVALS: DocType[] = PERMIT_DOCS;
 /** the payment's own documents: a letter of credit */
@@ -359,7 +360,7 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; s
     // (the step is the broker's, "By" it, and its one row is the appointment: named for the party, never the row's own
     // name, which read twice on the importer's file, run H, 10 November)
     title: b("The customs broker", "المخلّص الجمركي", "Таможенный представитель"),
-    detail: b("Your appointment of your broker, signed once in Sila, covers this shipment; the broker accepts the shipment. Your company's own papers are on your account; customs and your broker use them from there.", "تفويضكم لمخلّصكم، يُوقَّع مرة واحدة في صلة ويغطّي هذه الشحنة، ويقبل المخلّص الشحنة. أوراق شركتكم في حسابكم، وتستخدمها الجمارك ومخلّصكم من هناك.", "Ваше назначение таможенного представителя, подписанное в Sila один раз, охватывает эту поставку; таможенный представитель принимает поставку. Документы вашей компании хранятся в вашей учетной записи; таможня и ваш таможенный представитель используют их оттуда."),
+    detail: b("Your appointment of your broker, signed once in Sila, covers this shipment; the broker accepts the shipment. Your company's own papers are on your account; customs and your broker use them from there.", "تفويضكم لمخلّصكم، يُوقَّع مرة واحدة في صلة ويغطّي هذه الشحنة، ويقبل المخلّص الشحنة. أوراق شركتكم في حسابكم، وتستخدمها الجمارك ومخلّصكم من هناك.", "Ваш договор с таможенным представителем, подписанный в Sila один раз, охватывает эту поставку; таможенный представитель принимает поставку. К декларации вы даете внешнеторговый контракт со спецификацией на эти товары (при сумме от 3 млн руб. — с УНК). Документы вашей компании хранятся в вашей учетной записи; таможня и ваш таможенный представитель используют их оттуда."),
   },
   proforma: {
     title: b("The proforma invoice", "الفاتورة المبدئية", "Проформа-инвойс"),

@@ -107,9 +107,9 @@ function Changed({ o }: { o: Org }) {
   const say = useSay();
   const c = o.kyb?.changed;
   if (!c) return null;
-  const what = (l: "en" | "ar") => c.what.map((k) => (l === "en" ? KYB_NAME[k].en.toLowerCase() : KYB_NAME[k].ar)).join(l === "ar" ? "، " : ", ");
+  const what = (l: "en" | "ar" | "ru") => c.what.map((k) => (l === "en" ? KYB_NAME[k].en.toLowerCase() : l === "ru" ? (KYB_NAME[k].ru ?? KYB_NAME[k].en).toLowerCase() : KYB_NAME[k].ar)).join(l === "ar" ? "، " : ", ");
   const checking = c.what.some((k) => o.kyb!.checks[k].state !== "ok");
-  return <p className="mt-1 text-[12px] text-muted">{say(changedItsWords({ en: what("en"), ar: what("ar") }, c.at, c.from === "link", checking))}</p>;
+  return <p className="mt-1 text-[12px] text-muted">{say(changedItsWords({ en: what("en"), ar: what("ar"), ru: what("ru") }, c.at, c.from === "link", checking))}</p>;
 }
 
 /** For a buyer: where its supplier stands, in one line, with a warning when the bank account on its invoices changed. */

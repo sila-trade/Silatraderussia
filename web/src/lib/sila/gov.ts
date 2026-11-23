@@ -9,7 +9,8 @@ import { askerOfDoc, creditOnly, customsQuestions, importersAsk } from "./engine
 import { agenciesOn } from "./env";
 import { fromQuestion, offChecklist, questionThread, rowDocId, rowQuestion } from "./rows";
 
-// What customs and each agency use from a file, by Kuwait's import procedure. Customs clears the goods on the
+// What customs and each agency use from a file, by the import procedure (the platform's first, Kuwait's, kept where Russia's
+// is the same; the contract is the declaration's under the EAEU Customs Code, ст. 108). Customs clears the goods on the
 // commercial invoice, the packing list, the certificate of origin, the transport document and the shipping agent's
 // delivery order, under the importer's licence, with the Kuwaiti approvals the goods need (PAI's certificate of
 // conformity, PAFN's food release, the Ministry of Health's clearance, PAAF's permit, CITRA's type approval, a chemical
@@ -34,7 +35,8 @@ export const CARRIAGE: DocType[] = [...CARRIAGE_TYPES, "TELEX"];
 const APPROVALS: DocType[] = [...PERMIT_DOCS, "DUALUSE", "DGD"];
 
 const CUSTOMS_USES: DocType[] = [
-  "INV", "PL", "WEIGHT", "COO", ...CARRIAGE, "MANIFEST", "DO",
+  // the transaction the goods are declared under: the contract and the invoice (ТК ЕАЭС ст. 108 п. 1 пп. 1)
+  "CONTRACT", "INV", "PL", "WEIGHT", "COO", ...CARRIAGE, "MANIFEST", "DO",
   ...APPROVALS,
   // valuation on CIF: the freight and the insurance the price leaves out (valuationUses)
   "FREIGHT", "INSCERT", "INSPOL",

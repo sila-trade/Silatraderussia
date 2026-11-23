@@ -87,7 +87,7 @@ function Inner() {
     kind === "broker" && !f.licence.trim() && say(A_REGISTER_UI.theCustomsBrokerLicenceNumber),
     kind === "trading" && !f.customsCode.trim() && say(A_REGISTER_UI.theCustomsCode),
     !f.email.includes("@") && say(A_REGISTER_UI.theCompanyEMail),
-    !f.person.trim() && tx(kind === "broker" ? "the licensed broker's name" : "the signatory's name", kind === "broker" ? "اسم المخلّص المرخّص" : "اسم المفوض بالتوقيع"),
+    !f.person.trim() && tx(kind === "broker" ? "the licensed broker's name" : "the signatory's name", kind === "broker" ? "اسم المخلّص المرخّص" : "اسم المفوض بالتوقيع", kind === "broker" ? "имя подписанта таможенного представителя" : "имя подписанта"),
     !f.personEmail.includes("@") && say(A_REGISTER_UI.theirEMail),
     LIVE && pw.a.length < 12 && say(passwordShortWords(pw.a.length)),
     LIVE && pw.a.length >= 12 && pw.a !== pw.b && say(A_REGISTER_UI.theSamePasswordAgain),

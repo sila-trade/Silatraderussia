@@ -13,7 +13,7 @@ const on = (iso: string) => b(fmtDate(iso, "en"), fmtDate(iso, "ar"), fmtDate(is
 /** The company's papers Sila holds: a brokerage's licence, a trader's import licence and chamber membership. */
 export const companyPapersWords = (broker: boolean, org: string): Bi => broker
   ? fragment(msg("account.companyPapersWords.1", { same: { code: `${org}` } }))
-  : b(`${org}'s registration, import licence, signatories and chamber membership, as Sila holds them.`, `سجل ${org} ورخصة الاستيراد والمفوّضون بالتوقيع وعضوية الغرفة، كما تحفظها صلة.`, `Регистрация, лицензия на импорт, подписанты и членство в торговой палате компании ${org} по данным Sila.`);
+  : b(`${org}'s registration, import licence, signatories and chamber membership, as Sila holds them.`, `سجل ${org} ورخصة الاستيراد والمفوّضون بالتوقيع وعضوية الغرفة، كما تحفظها صلة.`, `Выписка из ЕГРЮЛ и полномочия подписантов компании ${org}, как их хранит Sila.`);
 
 /** When an authenticator app was set up, or a passkey added. */
 export const setUpOnWords = (at: string): Bi => renderBi(msg("account.setUpOnWords.1", { at: { text: on(at) } }));

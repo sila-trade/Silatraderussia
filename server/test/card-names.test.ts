@@ -43,6 +43,8 @@ function shipped() {
   at("2026-10-11");
   const bl = item(id, "BL");
   FORM.submitDocument(st, as(bl.owner), id, bl.key, pdf("bl"), "link", undefined, { number: "BL-1", date: "2026-10-10", consignee: "gulf" } as never);
+  // (and the importer's foreign trade contract, which it declares under)
+  FORM.submitDocument(st, imp, id, item(id, "CONTRACT").key, pdf("contract"), "link", undefined, { number: "RU-77/2026" } as never);
   return id;
 }
 /** and sent on, the goods in on 31 October */

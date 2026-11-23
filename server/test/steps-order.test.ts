@@ -104,14 +104,18 @@ describe("the file's steps, in the order the trade runs its choices", () => {
   });
 
   it("signed as the file opens, it is the file's first step; signed later, it stands where it was signed", () => {
+    // (the importer's papers for the declaration: its broker's appointment and the contract the goods are bought under)
+    const contract = (id: string) => FORM.submitDocument(st, imp, id, item(id, "CONTRACT").key, pdf(`c${id}`), "link", undefined, { number: "RU-77/2026" });
     const first = open();
     sign(first);
+    contract(first);
     expect(keys(first)[0]).toBe("papers");
     const second = open();
     later(2);
     FORM.submitDocument(st, sup, second, item(second, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
     later(2);
     sign(second);
+    contract(second);
     before(second, "proforma", "papers");
     // and the finished steps are dated by when they finished, so the dates run forward
     const done = steps(second).filter((x) => x.state === "done").map((x) => Date.parse(x.when!));

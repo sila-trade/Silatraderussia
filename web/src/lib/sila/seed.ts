@@ -33,9 +33,9 @@ const ORGS: Org[] = [
   { id: "wafra", kind: "trading", profile: "forwarder", name: b("Severny Put Logistics LLC", "Severny Put Logistics LLC", "ООО «Северный путь Логистик»"), short: b("Severny Put Logistics", "Severny Put Logistics", "Северный путь Логистик"), country: "RU", city: b("Saint Petersburg", "Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "air@sevput-logistics.ru", ids: { cr: "1157847301125" } },
   // the carrier and its agent in Russia (eBLs are issued by the carrier and surrendered to its agent for the delivery order)
   { id: "pearl", kind: "carrier", name: b("Pearl Gulf Line", "خط اللؤلؤ الخليجي", "Pearl Gulf Line"), short: b("Pearl Gulf Line", "خط اللؤلؤ الخليجي", "Pearl Gulf Line"), country: "AE", city: b("Dubai, UAE", "دبي، الإمارات", "Дубай, ОАЭ"), verified: "verified", member: true, email: "ebl@pearlgulfline.ae", ids: {} },
-  { id: "gma", kind: "carrier", name: b("Nevsky Shipping Agency LLC", "Nevsky Shipping Agency LLC", "ООО «Невское морское агентство»"), short: b("Nevsky Shipping Agency", "Nevsky Shipping Agency", "Невское морское агентство"), country: "RU", city: b("Saint Petersburg", "Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "do@nevsky-agency.ru", ids: { cr: "1127847455030" } },
+  { id: "gma", kind: "carrier", name: b("Nevsky Shipping Agency LLC", "Nevsky Shipping Agency LLC", "ООО «Нева Шиппинг Эйдженси»"), short: b("Nevsky Shipping Agency", "Nevsky Shipping Agency", "Нева Шиппинг"), country: "RU", city: b("Saint Petersburg", "Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "do@nevsky-agency.ru", ids: { cr: "1127847455030" } },
   // brokers
-  { id: "mirqab", kind: "broker", name: b("Tamozhenny Partner LLC", "Tamozhenny Partner LLC", "ООО «Таможенный партнер»"), short: b("Tamozhenny Partner", "Tamozhenny Partner", "Таможенный партнер"), country: "RU", city: b("Saint Petersburg", "Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "desk@tampartner.ru", ids: { cr: "1147847268119", brokerLicence: "0384/00" } },
+  { id: "mirqab", kind: "broker", name: b("Tamozhenny Partner LLC", "Tamozhenny Partner LLC", "ООО «ВЭД Партнер»"), short: b("Tamozhenny Partner", "Tamozhenny Partner", "ВЭД Партнер"), country: "RU", city: b("Saint Petersburg", "Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "desk@tampartner.ru", ids: { cr: "1147847268119", brokerLicence: "0384/00" } },
   { id: "bahar", kind: "broker", name: b("Deklarant Servis LLC", "Deklarant Servis LLC", "ООО «Декларант Сервис»"), short: b("Deklarant Servis", "Deklarant Servis", "Декларант Сервис"), country: "RU", city: b("Saint Petersburg", "Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "ops@deklarant-servis.ru", ids: { brokerLicence: "0217/01" } },
   { id: "fanar", kind: "broker", name: b("Yug-Broker LLC", "Yug-Broker LLC", "ООО «Юг-Брокер»"), short: b("Yug-Broker", "Yug-Broker", "Юг-Брокер"), country: "RU", city: b("Novorossiysk", "Novorossiysk", "Новороссийск"), verified: "pending", member: true, email: "info@yug-broker.ru", ids: { brokerLicence: "0451/00" } },
   // customs and the operator
@@ -45,7 +45,7 @@ const ORGS: Org[] = [
   { id: "rsn", kind: "agency", name: b("Federal Service for Veterinary and Phytosanitary Surveillance", "Federal Service for Veterinary and Phytosanitary Surveillance", "Федеральная служба по ветеринарному и фитосанитарному надзору"), short: b("Rosselkhoznadzor", "Rosselkhoznadzor", "Россельхознадзор"), country: "RU", city: b("Moscow", "Moscow", "Москва"), verified: "verified", member: true, email: "border@rsn.example", ids: {}, agencies: [1, 2, 3, 13, 14] },
   { id: "rpn", kind: "agency", name: b("Federal Service for Surveillance on Consumer Rights Protection and Human Wellbeing", "Federal Service for Surveillance on Consumer Rights Protection and Human Wellbeing", "Федеральная служба по надзору в сфере защиты прав потребителей и благополучия человека"), short: b("Rospotrebnadzor", "Rospotrebnadzor", "Роспотребнадзор"), country: "RU", city: b("Moscow", "Moscow", "Москва"), verified: "verified", member: true, email: "border@rpn.example", ids: {}, agencies: [4] },
   // a bank works through the link the importer sends it, like a supplier: it has no workspace
-  { id: "qibla", kind: "bank", name: b("Severny Kapital Bank JSC", "Severny Kapital Bank JSC", "АО «Банк Северный капитал»"), short: b("Severny Kapital Bank", "Severny Kapital Bank", "Банк «Северный капитал»"), country: "RU", city: b("Moscow", "Moscow", "Москва"), verified: "verified", member: false, email: "s.romanova@sevkapbank.ru", ids: {} },
+  { id: "qibla", kind: "bank", name: b("Severny Kapital Bank JSC", "Severny Kapital Bank JSC", "АО АКБ «Северный капитал»"), short: b("Severny Kapital Bank", "Severny Kapital Bank", "АКБ «Северный капитал»"), country: "RU", city: b("Moscow", "Moscow", "Москва"), verified: "verified", member: false, email: "s.romanova@sevkapbank.ru", ids: {} },
   { id: "sila", kind: "operator", name: b("Sila Operations", "عمليات صلة", "Операционная служба Sila"), short: b("Sila", "صلة", "Sila"), country: "RU", city: b("Moscow", "Moscow", "Москва"), verified: "verified", member: true, email: "ops@sila.ru", ids: {} },
 ];
 
@@ -374,9 +374,9 @@ function seedWorld(nowIso: string): State {
   const asked = (id: string) => st.requests.find((r) => r.id === id)!.keys.length;
   mail("ML-01", "ningbo", "chen.wei@everbright-light.cn", -1, 11, b(`Gorizont Trade is waiting for ${asked("REQ-0412")} documents · SF-26-0412`, `Gorizont Trade is waiting for ${asked("REQ-0412")} documents · SF-26-0412`, `«Горизонт Трейд» ждет документы (${asked("REQ-0412")}) · SF-26-0412`), "SF-26-0412", "t-0412");
   mail("ML-02", "gma", "do@nevsky-agency.ru", -1, 11, b("Gorizont Trade is waiting for the delivery order · SF-26-0412", "Gorizont Trade is waiting for the delivery order · SF-26-0412", "«Горизонт Трейд» ждет деливери-ордер · SF-26-0412"), "SF-26-0412", "t-0412-a");
-  mail("ML-03", "izmir", "export@izmirsteel.com.tr", -6, 10, b(`Tamozhenny Partner is waiting for ${asked("REQ-0405")} documents · SF-26-0405`, `Tamozhenny Partner is waiting for ${asked("REQ-0405")} documents · SF-26-0405`, `«Таможенный партнер» ждет документы (${asked("REQ-0405")}) · SF-26-0405`), "SF-26-0405", "izm-7f3k2");
+  mail("ML-03", "izmir", "export@izmirsteel.com.tr", -6, 10, b(`Tamozhenny Partner is waiting for ${asked("REQ-0405")} documents · SF-26-0405`, `Tamozhenny Partner is waiting for ${asked("REQ-0405")} documents · SF-26-0405`, `«ВЭД Партнер» ждет документы (${asked("REQ-0405")}) · SF-26-0405`), "SF-26-0405", "izm-7f3k2");
   mail("ML-05", "qibla", "s.romanova@sevkapbank.ru", -16, 12, b("Avtodetal Import asks you for the letter of credit · SF-26-0415", "Avtodetal Import asks you for the letter of credit · SF-26-0415", "«Автодеталь Импорт» просит вас открыть аккредитив · SF-26-0415"), "SF-26-0415", "t-0415-bank");
-  mail("ML-04", "wafra", "i.smirnov@sevput-logistics.ru", -2, 15, b("Tamozhenny Partner is waiting for the air waybill · SF-26-0409", "Tamozhenny Partner is waiting for the air waybill · SF-26-0409", "«Таможенный партнер» ждет авиагрузовую накладную · SF-26-0409"), "SF-26-0409", "t-0409");
+  mail("ML-04", "wafra", "i.smirnov@sevput-logistics.ru", -2, 15, b("Tamozhenny Partner is waiting for the air waybill · SF-26-0409", "Tamozhenny Partner is waiting for the air waybill · SF-26-0409", "«ВЭД Партнер» ждет авиагрузовую накладную · SF-26-0409"), "SF-26-0409", "t-0409");
   st.mails.sort((x, y) => y.at.localeCompare(x.at));
 
   st.verifications = [
@@ -422,7 +422,7 @@ function seedWorld(nowIso: string): State {
   msg("M-09", "wafra", "p-bader", "mirqab", -1, 9, b("Booking confirmed. The air waybill goes in as soon as the cargo is accepted at Hamburg.", "تأكد الحجز، وستُقدَّم وثيقة الشحن الجوي فور قبول البضاعة في هامبورغ.", "Бронирование подтверждено. Накладную загрузим, как только груз примут в Гамбурге."), "SF-26-0409", "AWB");
 
   st.audit = [
-    { at: at(0, 8), who: b("Marina Kozlova (Tamozhenny Partner)", "Marina Kozlova (Tamozhenny Partner)", "Марина Козлова («Таможенный партнер»)"), what: b("Prepared the declaration for SF-26-0398", "أعدّت البيان للملف SF-26-0398", "Подготовила ДТ по досье SF-26-0398"), ws: "broker" },
+    { at: at(0, 8), who: b("Marina Kozlova (Tamozhenny Partner)", "Marina Kozlova (Tamozhenny Partner)", "Марина Козлова («ВЭД Партнер»)"), what: b("Prepared the declaration for SF-26-0398", "أعدّت البيان للملف SF-26-0398", "Подготовила ДТ по досье SF-26-0398"), ws: "broker" },
     { at: at(-1, 11), who: b("Elena Sokolova (Gorizont Trade)", "Elena Sokolova (Gorizont Trade)", "Елена Соколова («Горизонт Трейд»)"), what: b("Opened SF-26-0412 and shared it with customs", "فتحت الملف SF-26-0412 وشاركته مع الجمارك", "Открыла досье SF-26-0412 и направила его в таможню"), ws: "trade" },
     { at: at(-39), who: b("Anna Grigorieva (Sila)", "Anna Grigorieva (Sila)", "Анна Григорьева (Sila)"), what: b("Verified Siam Tyre Industry", "وثّقت سيام للإطارات", "Проверила Siam Tyre Industry"), ws: "admin" },
   ];
@@ -538,7 +538,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
         const t = at(sub.ebl.surrendered, 9);
         doc.ebl.steps.push({ at: t, kind: "surrendered", by: d.importer, to: "gma" });
         doc.ebl.state = "surrendered"; doc.ebl.holder = "gma";
-        addEvent(s, t, b("eBL surrendered for delivery to Nevsky Shipping Agency", "eBL surrendered for delivery to Nevsky Shipping Agency", "Электронный коносамент сдан для выдачи груза ООО «Невское морское агентство»"), imp.short);
+        addEvent(s, t, b("eBL surrendered for delivery to Nevsky Shipping Agency", "eBL surrendered for delivery to Nevsky Shipping Agency", "Электронный коносамент сдан для выдачи груза ООО «Нева Шиппинг Эйдженси»"), imp.short);
       }
     }
     if (flaws.includes("cmr-weight")) doc = { ...doc, grossKg: (doc.grossKg ?? 0) + 1240 };

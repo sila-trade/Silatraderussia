@@ -202,6 +202,9 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined,
       { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines: [{ desc: b("Ceramic tiles"), hs: "6907211000", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+    // (and the importer's foreign trade contract)
+    const contract = file(id).checklist.find((i) => i.type === "CONTRACT");
+    if (contract) FORM.submitDocument(st, imp, id, contract.key, { name: "contract.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined, { number: "RU-77/2026" } as never);
     COMMANDS.releaseDocuments(st, imp, id, ["kgac", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     COMMANDS.askQuestion(st, actor("kgac"), id, { en: "The export declaration", ar: "بيان التصدير" }, "EXPORTDECL");
     const asked = file(id).checklist.find((i) => i.type === "EXPORTDECL" && !!i.question)!;
@@ -503,6 +506,9 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const send = (price: number, sha: string, currency = "USD") => FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: sha.repeat(64) }, "link", undefined,
       { number: "INV-1", currency, total: 24000 * price, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", date: AT, lines: [line(price)] } as never);
+    // (and its foreign trade contract in)
+    const contract = file(id).checklist.find((i) => i.type === "CONTRACT");
+    if (contract) FORM.submitDocument(st, imp, id, contract.key, { name: "contract.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined, { number: "RU-77/2026" } as never);
     return { id, send };
   };
   const check = (id: string) => file(id).checks.find((c) => c.key === "proforma");

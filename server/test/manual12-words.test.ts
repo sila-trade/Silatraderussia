@@ -441,6 +441,8 @@ describe("the documents that make a file ready reach the broker in one notice, t
     for (const i of file(id).checklist.filter((x) => !x.doc && x.owner === s.exporter && x.type !== "CMR")) send(id, i.type, {});
     const cmr = item(id, "CMR");
     FORM.submitDocument(st, actor(cmr.owner), id, cmr.key, pdf(`CMR-${id}`), "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "NCF-CMR-26-07714" });
+    // (the importer's foreign trade contract, which it declares under)
+    send(id, "CONTRACT", { number: "RU-77/2026" });
     const before = new Set(st.notices);
     const plan = releasePlan(st, file(id))!;
     COMMANDS.releaseDocuments(st, imp, id, plan.to, plan.docs);

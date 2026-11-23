@@ -35,5 +35,5 @@ export const PERIODS = {
 export const periodText = (days: number): Bi => {
   if (days % 365) return { en: countOf("day", days).en, ar: countOf("day", days).ar, ru: ruOf(countOf("day", days)) };
   const m = (days / 365) * 12;
-  return { en: `${m} months`, ar: arN(m, ["شهر واحد", "شهران", "أشهر", "شهراً"]) };
+  return { en: `${m} months`, ar: arN(m, ["شهر واحد", "شهران", "أشهر", "شهراً"]), ru: `${m} мес.` };
 };

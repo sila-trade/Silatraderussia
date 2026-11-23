@@ -913,7 +913,7 @@ export function waitsFor(it: ChecklistItem, s: { checklist?: ChecklistItem[] }):
   const pre = t ? s.checklist?.find((i) => i.type === t) : undefined;
   return pre && isOpen(pre) ? pre : undefined;
 }
-type When = Pick<Shipment, "etd" | "eta" | "mode"> & Partial<Pick<Shipment, "bankRelease" | "originals" | "guarantee" | "billKind" | "payment" | "multimodal">> & { checklist?: ChecklistItem[]; declaration?: Shipment["declaration"]; bankHold?: Shipment["bankHold"] };
+type When = Pick<Shipment, "etd" | "eta" | "mode"> & Partial<Pick<Shipment, "bankRelease" | "originals" | "guarantee" | "billKind" | "payment" | "multimodal" | "importer">> & { checklist?: ChecklistItem[]; declaration?: Shipment["declaration"]; bankHold?: Shipment["bankHold"] };
 /** Open, and something can be done about it now (a correction always can). */
 export const isActionable = (it: ChecklistItem, s: When, now: number) => {
   if (!isOpen(it)) return false;
@@ -926,6 +926,9 @@ export const isActionable = (it: ChecklistItem, s: When, now: number) => {
   if (it.type === "DO" && heldByBank(s)) return false;
   // and, outside the banks, on an original bill in the importer's hands (or the bank's shipping guarantee in its place)
   if (it.type === "DO" && billsAwaited(s)) return false;
+  // the contract with its specification for the goods shipped: once the supplier's invoice states them (the importer
+  // holds its own contract, whoever holds the shipping documents)
+  if (it.type === "CONTRACT" && it.owner === s.importer && s.checklist?.some((i) => i.type === "INV" && isOpen(i))) return false;
   // the freight invoice follows the booking: once the transport document is issued
   if (it.type === "FREIGHT" && s.checklist?.some((i) => TRANSPORT.includes(i.type) && isOpen(i))) return false;
   // under one multimodal bill from outside the GCC, the declaration at the first GCC port the goods enter follows them

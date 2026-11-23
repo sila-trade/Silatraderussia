@@ -404,7 +404,10 @@ function docsAtBank(st: St, s: Shipment): Blocker[] {
     : `The documents reach ${imp.en} once it ${w.ask === "accept" ? "accepts the draft at" : "pays"} ${w.bank ? bank.en : "its bank"}. Approve the declaration once the bank releases them`,
   w.ask === "settle"
     ? `تصل المستندات إلى المستورد ${imp.ar} بعد أن يُفرج عنها ${w.bank ? bank.ar : "بنكه"} بموجب الاعتماد. ويُعتمد البيان بعد ذلك`
-    : `تصل المستندات إلى المستورد ${imp.ar} بعد أن ${w.ask === "accept" ? "يقبل الكمبيالة لدى" : "يسدّد قيمتها إلى"} ${w.bank ? bank.ar : "بنكه"}. ويُعتمد البيان بعد أن يُفرج عنها البنك`)];
+    : `تصل المستندات إلى المستورد ${imp.ar} بعد أن ${w.ask === "accept" ? "يقبل الكمبيالة لدى" : "يسدّد قيمتها إلى"} ${w.bank ? bank.ar : "بنكه"}. ويُعتمد البيان بعد أن يُفرج عنها البنك`,
+  w.ask === "settle"
+    ? `Документы поступят к ${ruOf(imp)} после того, как ${w.bank ? ruOf(bank) : "банк"} выдаст их по аккредитиву. Утвердите декларацию после этого`
+    : `Документы поступят к ${ruOf(imp)} после того, как компания ${w.ask === "accept" ? "акцептует тратту в банке" : "оплатит их в банке"}${w.bank ? ` ${ruOf(bank)}` : ""}. Утвердите декларацию после их выдачи банком`)];
 }
 
 /**

@@ -1,5 +1,5 @@
 import { msg, renderBi, fragment } from "./msg";
-import { type Bi, owns, ruOf } from "../i18n";
+import { type Bi, lowerFirstRu, owns, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 import { docsWithBank } from "./bank";
 import { agentOf, billsOut, originalsHandedIn, paperBills } from "./engine";
@@ -93,16 +93,20 @@ export function originalsLine(st: Pick<State, "orgs" | "docs"> & { bankSets?: Ba
   const bank = r === "importer" ? b("your bank", "بنككم", "ваш банк") : nameOf(st, s.bank, fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } })));
   const to = r === "importer" ? b("you", "إليكم", "вам") : imp;
   const agent = nameOf(st, s.agent, agentOf(st, s));
+  // (in Russian the bill by its name in quotes, the bank where they lie, and who they come to, each in a form that reads
+  // whatever the name)
+  const billRu = lowerFirstRu(ruOf(bill)), bankAt = r === "importer" ? "в вашем банке" : ruOf(bank).startsWith("банк ") ? `в банке ${ruOf(bank).slice(5)}` : `в ${ruOf(bank)}`;
+  const toRu = r === "importer" ? "вы" : ruOf(imp);
   switch (at) {
-    case "seller": return r === "bank" ? b(`the original ${bills.en} haven't been sent to you yet`, `لم تُرسل إليكم أصول ${bill.ar} بعد`, `оригиналы (${ruOf(bills)}) вам еще не отправлены`) : b(`the original ${bills.en} haven't been sent to ${bank.en} yet`, `لم تُرسل أصول ${bill.ar} إلى ${bank.ar} بعد`, `оригиналы (${ruOf(bills)}) еще не отправлены в ${ruOf(bank)}`);
-    case "toBank": return r === "bank" ? b(`the original ${bills.en} are on their way to you`, `أصول ${bill.ar} في طريقها إليكم`, `оригиналы (${ruOf(bills)}) направляются к вам`) : b(`the original ${bills.en} are on their way to ${bank.en}`, `أصول ${bill.ar} في طريقها إلى ${bank.ar}`, `оригиналы (${ruOf(bills)}) направляются в ${ruOf(bank)}`);
-    case "bank": return r === "bank" ? b(`the original ${bills.en} are with you`, `أصول ${bill.ar} لديكم`, `оригиналы (${ruOf(bills)}) у вас`) : b(`the original ${bills.en} are with ${bank.en}`, `أصول ${bill.ar} لدى ${bank.ar}`, `оригиналы (${ruOf(bills)}) в ${ruOf(bank)}`);
-    case "viaBank": return b(`the original ${bills.en} come through ${bank.en}`, `تأتي أصول ${bill.ar} عبر ${bank.ar}`, `оригиналы (${ruOf(bills)}) идут через ${ruOf(bank)}`);
+    case "seller": return r === "bank" ? b(`the original ${bills.en} haven't been sent to you yet`, `لم تُرسل إليكم أصول ${bill.ar} بعد`, `оригиналы документа «${billRu}» вам еще не отправлены`) : b(`the original ${bills.en} haven't been sent to ${bank.en} yet`, `لم تُرسل أصول ${bill.ar} إلى ${bank.ar} بعد`, `оригиналы документа «${billRu}» еще не отправлены в ${ruOf(bank)}`);
+    case "toBank": return r === "bank" ? b(`the original ${bills.en} are on their way to you`, `أصول ${bill.ar} في طريقها إليكم`, `оригиналы документа «${billRu}» направляются к вам`) : b(`the original ${bills.en} are on their way to ${bank.en}`, `أصول ${bill.ar} في طريقها إلى ${bank.ar}`, `оригиналы документа «${billRu}» направляются в ${ruOf(bank)}`);
+    case "bank": return r === "bank" ? b(`the original ${bills.en} are with you`, `أصول ${bill.ar} لديكم`, `оригиналы документа «${billRu}» у вас`) : b(`the original ${bills.en} are with ${bank.en}`, `أصول ${bill.ar} لدى ${bank.ar}`, `оригиналы документа «${billRu}» ${bankAt}`);
+    case "viaBank": return b(`the original ${bills.en} come through ${bank.en}`, `تأتي أصول ${bill.ar} عبر ${bank.ar}`, `оригиналы документа «${billRu}» идут через ${ruOf(bank)}`);
     // (on their way once whoever holds them records sending them; before that they are to come: the agent and the
     // importer read "on their way" while the supplier's own page still said "Send the originals", audit of 15 November)
-    case "toImporter": return s.originalsSent ? b(`the original ${bills.en} are on their way to ${to.en}`, r === "importer" ? `أصول ${bill.ar} في طريقها إليكم` : `أصول ${bill.ar} في طريقها إلى ${imp.ar}`, `оригиналы (${ruOf(bills)}) в пути к ${ruOf(to)}`)
-      : b(`the original ${bills.en} come to ${to.en} by courier`, r === "importer" ? `تصلكم أصول ${bill.ar} بالبريد السريع` : `تصل أصول ${bill.ar} إلى ${imp.ar} بالبريد السريع`, `оригиналы (${ruOf(bills)}) приходят к ${ruOf(to)} курьером`);
-    case "importer": return r === "importer" ? b(`you have the original ${bills.en}`, `أصول ${bill.ar} لديكم`, `у вас оригиналы (${ruOf(bills)})`) : b(`${imp.en} has the original ${bills.en}`, `أصول ${bill.ar} لدى ${imp.ar}`, `оригиналы (${ruOf(bills)}) у ${ruOf(imp)}`);
+    case "toImporter": return s.originalsSent ? b(`the original ${bills.en} are on their way to ${to.en}`, r === "importer" ? `أصول ${bill.ar} في طريقها إليكم` : `أصول ${bill.ar} في طريقها إلى ${imp.ar}`, `оригиналы документа «${billRu}» в пути: получатель — ${toRu}`)
+      : b(`the original ${bills.en} come to ${to.en} by courier`, r === "importer" ? `تصلكم أصول ${bill.ar} بالبريد السريع` : `تصل أصول ${bill.ar} إلى ${imp.ar} بالبريد السريع`, `оригиналы документа «${billRu}» направляются курьером: получатель — ${toRu}`);
+    case "importer": return r === "importer" ? b(`you have the original ${bills.en}`, `أصول ${bill.ar} لديكم`, `у вас оригиналы документа «${billRu}»`) : b(`${imp.en} has the original ${bills.en}`, `أصول ${bill.ar} لدى ${imp.ar}`, `оригиналы документа «${billRu}» у компании ${ruOf(imp)}`);
     case "agent": return r === "agent" ? fragment(msg("bills.originalsLine.2", { bill: { text: bill } })) : fragment(msg("bills.originalsLine.3", { bill: { text: bill }, agent: { text: agent } }));
   }
 }

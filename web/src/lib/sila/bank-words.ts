@@ -477,7 +477,10 @@ export function collectionTermsLine(s: Shipment, bare?: boolean): Bi | undefined
   // protested"; and the Arabic condition is a noun as under D/P, "عند عدم قبول الكمبيالة": audit of 15 November)
   const again = da && k.onUnpaid === "protest";
   const en = `proceeds to ${k.account}${k.remitting ? `, ${k.remitting}` : ""}. Charges for the ${k.charges === "drawee" ? "importer" : "seller"}.${k.tenor ? ` Draft at ${tenorText(k.tenor).en}.` : ""} If ${da ? "the draft isn't accepted" : "unpaid"}, ${again ? "have it protested and return the documents" : lowerFirst(UNPAID_DO[k.onUnpaid].en)}.${da ? k.protest ? " The draft is protested if unpaid at maturity." : " No protest at maturity." : ""}`;
-  return b(bare ? upperFirst(en) : en, `الحصيلة إلى ${k.account}${k.remitting ? `، ${k.remitting}` : ""}. الرسوم على ${k.charges === "drawee" ? "المستورد" : "البائع"}.${k.tenor ? ` الكمبيالة لأجل ${tenorText(k.tenor).ar}.` : ""} و${da ? "عند عدم قبول الكمبيالة" : "عند عدم السداد"} ${again ? "الاحتجاج عليها وإعادة المستندات" : UNPAID_DO[k.onUnpaid].ar}.${da ? k.protest ? " ويُحتجّ على الكمبيالة إن لم تُسدَّد عند استحقاقها." : " دون احتجاج عند الاستحقاق." : ""}`);
+  return b(bare ? upperFirst(en) : en, `الحصيلة إلى ${k.account}${k.remitting ? `، ${k.remitting}` : ""}. الرسوم على ${k.charges === "drawee" ? "المستورد" : "البائع"}.${k.tenor ? ` الكمبيالة لأجل ${tenorText(k.tenor).ar}.` : ""} و${da ? "عند عدم قبول الكمبيالة" : "عند عدم السداد"} ${again ? "الاحتجاج عليها وإعادة المستندات" : UNPAID_DO[k.onUnpaid].ar}.${da ? k.protest ? " ويُحتجّ على الكمبيالة إن لم تُسدَّد عند استحقاقها." : " دون احتجاج عند الاستحقاق." : ""}`,
+    // (URC 522: the proceeds' account, who bears the charges, the draft's tenor, what the bank does if unpaid or not
+    // accepted, and the protest)
+    (() => { const ru = `выручка на счет ${k.account}${k.remitting ? `, ${k.remitting}` : ""}. Расходы несет ${k.charges === "drawee" ? "импортер" : "продавец"}.${k.tenor ? ` Тратта сроком ${ruOf(tenorText(k.tenor))}.` : ""} ${da ? "При неакцепте тратты" : "При неплатеже"} — ${again ? "опротестовать ее и вернуть документы" : lowerFirstRu(ruOf(UNPAID_DO[k.onUnpaid]))}.${da ? k.protest ? " При неплатеже в срок тратта опротестовывается." : " Без протеста при наступлении срока." : ""}`; return bare ? upperFirst(ru) : ru; })());
 }
 
 /** The seller's collection instruction, its form and its line (bank-acts.tsx CollectionTerms). `can`: it may still give
@@ -836,7 +839,7 @@ export function creditRequestGoes(s: Shipment): Bi {
   const sale = s.checklist.find((i) => (i.type === "PROFORMA" || i.type === "CONTRACT") && docIn(i));
   const permitsIn = permitsFirst(s).filter((i) => !isOpen(i));
   return b(`Sila sends it ${listIn([...(sale ? [`the ${lowerFirst(docOn(s, sale.type).en)}`] : []), "your import licence", ...(permitsIn.length ? [permitsNamed(s, permitsIn, "en")] : [])], "en", { and: false }).replace(/, ([^,]*)$/, " and $1")} with your request for the credit. It asks you here for anything else it needs.`,
-    `ترسل صلة إليه ${sale ? `${docOn(s, sale.type).ar} و` : ""}رخصة استيرادكم${permitsIn.length ? ` و${permitsNamed(s, permitsIn, "ar")}` : ""} مع طلبكم فتح الاعتماد، ويطلب منكم هنا أي مستند آخر يحتاجه.`, `Sila отправляет ему ${listIn([...(sale ? [lowerFirstRu(ruOf(docOn(s, sale.type)))] : []), "вашу лицензию на импорт", ...(permitsIn.length ? [permitsNamed(s, permitsIn, "ru")] : [])], "ru")} вместе с вашим заявлением на аккредитив. Все остальное, что ему нужно, он запросит у вас здесь.`);
+    `ترسل صلة إليه ${sale ? `${docOn(s, sale.type).ar} و` : ""}رخصة استيرادكم${permitsIn.length ? ` و${permitsNamed(s, permitsIn, "ar")}` : ""} مع طلبكم فتح الاعتماد، ويطلب منكم هنا أي مستند آخر يحتاجه.`, `Sila отправляет ему ${listIn([...(sale ? [lowerFirstRu(ruOf(docOn(s, sale.type)))] : []), ...(permitsIn.length ? [permitsNamed(s, permitsIn, "ru")] : [])], "ru")} вместе с вашим заявлением на аккредитив. Все остальное, что ему нужно, он запросит у вас здесь.`);
 }
 
 /** Naming the importer's bank (bank-space.tsx NameBank): under a credit, what goes to the bank with the request, and a
