@@ -34,8 +34,8 @@ export const VALUE_CASES: { given: string; then: string; cite: Ref[] }[] = [
   { given: "a line at 5% of a KWD 3,000.000 customs value", then: "duty KWD 150.000", cite: [r("kw-tariff")] },
   { given: "a line the tariff rates free (0%)", then: "no duty on it", cite: [r("kw-tariff")] },
   { given: "a line at 100% (tobacco and the like)", then: "duty equal to its customs value", cite: [r("kw-tariff")] },
-  { given: "GCC origin on the GCC certificate of national origin", then: "no duty", cite: [r("gcc-uea-1981", "3"), r("gcc-ccl", "25")] },
-  { given: "Arab origin on a certificate of origin under the Greater Arab Free Trade Area", then: "no duty", cite: [] },
+  { given: "goods of a least developed country on the Commission's list, on their certificate of origin on form A", then: "no duty", cite: [r("eaeu-treaty", "36"), r("eec-60-2018", "A1-24", "A1-65")] },
+  { given: "goods of a developing country on the Commission's list, on their certificate of origin on form A", then: "75% of the ЕТТ's rate", cite: [r("eaeu-treaty", "36"), r("eec-60-2018", "A1-24", "A1-65")] },
   { given: "a duty exemption recorded on the file with its certificate (industry, investment, military, diplomatic, charity, returned or repaired goods)", then: "no duty on the lines it covers, the exemption's reference shown", cite: [] },
   { given: "DDP", then: "the duty shown as paid by the supplier, not the importer", cite: [r("icc-incoterms-2020", "A9")] },
   { given: "goods trucked in through a Saudi-facing border with the first point of entry's declaration showing duty paid there", then: "no duty in Kuwait again; goods that came in transit are charged at the border", cite: [r("gcc-ccl", "69", "72")] },
@@ -56,6 +56,6 @@ export const SIGNALS: { key: string; level: "high" | "medium" | "low"; when: str
   // is, medium otherwise; to confirm)
   // (the owner, 30 October: over-invoicing, whatever the duty; its level, three times, is the owner's, from no published rule)
   { key: "overvalue", level: "medium", when: "a line's price is more than three times Kuwait's import price of the same goods (UN Comtrade, by six-digit code, per kilo), whatever the duty", cite: [] },
-  { key: "antidumping", level: "medium", when: "a GCC anti-dumping duty in force covers the goods from their origin, from the file's codes and origin; none where the duty was paid at the first point of entry", cite: [r("kgac-instr-16-2025"), r("kgac-instr-25-2025"), r("kgac-instr-41-2023"), r("kgac-instr-22-2025"), r("kgac-instr-64-2025")] },
+  { key: "antidumping", level: "medium", when: "an EAEU anti-dumping duty in force covers the goods from their origin, from the file's codes and origin; a tariff preference doesn't lift it", cite: [r("eaeu-treaty", "48", "49"), r("eec-board-12-2021"), r("eec-board-115-2020"), r("eec-board-97-2025")] },
   { key: "check", level: "medium", when: "a risk check fails (the origin claim, the export declaration, a document used on another file) before the goods ship, any check once they have; high where duty is at stake on it, where the document is on another file, or where its own figures don't add up", cite: [] },
 ];

@@ -3500,7 +3500,7 @@ export const MESSAGES = {
   "libraryPage.requirementRow.1": { en: "{by}{where2, select, yes { · where {where}} other {}}{unmet2, select, yes { · otherwise: {unmet}} other {}}", ar: "{by}{where2, select, yes { · حيث {where}} other {}}{unmet2, select, yes { · وإلا: {unmet}} other {}}", ru: "{by}{where2, select, yes { · где: {where}} other {}}{unmet2, select, yes { · иначе: {unmet}} other {}}", p: { by: "text", where: "text", unmet: "text", where2: "key", unmet2: "key" }, moved: true },
   "libraryPage.requirementRow.2": { en: "Document: {d}", ar: "المستند: {d}", ru: "Документ: {d}", p: { d: "text" }, moved: true },
   "libraryPage.requirementRow.3": { en: "Applies where it is on {onList}", ar: "ينطبق حيث يرد في {onList}", ru: "Применяется, если включено в {onList}", p: { onList: "text" }, moved: true },
-  "libraryPage.lineCard.1": { en: "{rate}% of the CIF value", ar: "{rate}% من القيمة (CIF)", ru: "{rate}% стоимости CIF", p: { rate: "code" }, moved: true },
+  "libraryPage.lineCard.1": { en: "{rate}% of the customs value", ar: "{rate}% من القيمة الجمركية", ru: "{rate}% таможенной стоимости", p: { rate: "code" }, moved: true },
   "libraryPage.lineCard.2": { en: "{fmtDate}; {only}", ar: "{fmtDate}، {only}", ru: "{fmtDate}; {only}", p: { fmtDate: "text", only: "text" }, moved: true },
   "libraryPage.circularRow.1": { en: "{kind} {n} · {date}{subject2, select, yes { · {subject}} other {}}", ar: "{kind} {n} · {date}{subject2, select, yes { · {subject}} other {}}", ru: "{kind} {n} · {date}{subject2, select, yes { · {subject}} other {}}", p: { kind: "text", n: "code", date: "date", subject: "text", subject2: "key" }, moved: true },
 

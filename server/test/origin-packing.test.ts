@@ -76,13 +76,14 @@ describe("the certificate of origin under Customs Instruction 43/2024", () => {
   });
 
   it("is good to add on goods an anti-dumping measure covers from the countries it names, for a named producer's rate", () => {
-    const tiles = (country: string) => goodToAdd(st, file(open({ country, codes: ["6907211000"] }))).map((r) => r.id);
-    expect(tiles("CN")).toContain("O-COO");
-    expect(tiles("IN")).toContain("O-COO");
-    // Spanish tiles: no measure on them
-    expect(tiles("ES")).not.toContain("O-COO");
-    // the measure leaves glazed tiles of 6907.30 out
-    expect(goodToAdd(st, file(open({ codes: ["6907301000"] }))).map((r) => r.id)).not.toContain("O-COO");
+    const of = (country: string, code: string) => goodToAdd(st, file(open({ country, codes: [code] }))).map((r) => r.id);
+    // welded stainless pipes from China: Foshan Vinmay's own rate turns on the producer the certificate names
+    expect(of("CN", "7306402009")).toContain("O-COO");
+    // Turkish pipes: no measure on them; Azerbaijani strip: one rate whoever made it, nothing to name
+    expect(of("TR", "7306402009")).not.toContain("O-COO");
+    expect(of("AZ", "7606122008")).not.toContain("O-COO");
+    // a line the measure doesn't name
+    expect(of("CN", "7306402001")).not.toContain("O-COO");
   });
 
   it("isn't needed for the origin check: the invoice states the origin, and the check reads it", () => {

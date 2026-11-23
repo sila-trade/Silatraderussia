@@ -4,7 +4,7 @@ import { fmtDate } from "../format";
 import { HOME } from "./home";
 import { atCustoms } from "./policy";
 import { clock } from "./env";
-import { docOf, noticeDays, exportGaps, gateOf, goodsLines, invoiceCurrency, isOpen, land, originClaim, paidAtEntry, postNotice, shipped, shippedInvoice, stakeRate, withOrigin, CHECK, meant } from "./engine";
+import { docOf, noticeDays, exportGaps, gateOf, goodsLines, invoiceCurrency, isOpen, land, originClaim, postNotice, shipped, shippedInvoice, stakeRate, withOrigin, CHECK, meant } from "./engine";
 import { isApproval } from "./process";
 import { dutyLine, hasRate, lineOf } from "./tariff";
 import type { Line, Shipment, State } from "./types";
@@ -196,19 +196,19 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
       : b("Because the supplier's registry record changed and nobody has cleared the change", "لأن سجل المورد التجاري تغيّر ولم يُراجع التغيير أحد", "Потому что запись поставщика в реестре изменилась, и никто не одобрил это изменение");
     out.push({ key: `supplier-${a.id}`, level: "high", why, text: fragment(msg("signals.signalsOf.3", { exp: { text: exp!.short }, text: { text: a.text, noun: true }, sure: { text: sure } })) });
   }
-  // a GCC anti-dumping duty in force on the goods, from the file's codes and origin as soon as it opens, well before the
-  // declaration: its rate, whose rate it is and the instruction, and its amount once the invoice gives the value
-  // (regulation/antidumping.ts; none where the duty was paid at the goods' first point of entry)
+  // an EAEU anti-dumping duty in force on the goods, from the file's codes and origin as soon as it opens, well before the
+  // declaration: its rate, whose rate it is and the decision, and its amount once the invoice gives the value
+  // (regulation/antidumping.ts)
   // (one signal per code and rate, every line under it named and its duty counted: manual run M8, 13 November, two lines
   // under one code each counted only the first, KWD 2,458 where the measure took about 3,686)
-  const lines = paidAtEntry(st, s) ? [] : goodsLines(st, s), est = sheetDuty(st, s), who = makers(st, s);
+  const lines = goodsLines(st, s), est = sheetDuty(st, s), who = makers(st, s);
   const groups = new Map<string, { hs: string; ad: NonNullable<ReturnType<typeof dutyLine>["antiDumping"]>; descs: Bi[]; due: number; priced: boolean }>();
   for (const [i, l] of lines.entries()) {
     const x = est.each.length === lines.length ? est.each[i] : dutyLine(l, { currency: invoiceCurrency(st, s) }, false, who(l, i));
     const ad = x.antiDumping, m = ad?.measure;
     if (!ad || !m) continue;
     const key = `${l.hs}|${ad.rate}`, g = groups.get(key) ?? { hs: l.hs, ad, descs: [], due: 0, priced: true };
-    if (!g.descs.some((d) => d.en === noStop(l.desc.en))) g.descs.push({ en: noStop(l.desc.en), ar: noStop(l.desc.ar) });
+    if (!g.descs.some((d) => d.en === noStop(l.desc.en))) g.descs.push({ en: noStop(l.desc.en), ar: noStop(l.desc.ar), ru: noStop(ruOf(l.desc)) });
     // (its share of the line's estimate, the tariff's duty and it being charged on the same value)
     if (est.each.length === lines.length && est.rated && x.kwd > 0) g.due += (x.kwd * ad.rate) / (x.rate + ad.rate); else g.priced = false;
     groups.set(key, g);
@@ -217,7 +217,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     const due = g.priced ? Math.round(g.due) : 0;
     const said = antiDumpingSaid(g.ad), amount = due > 0 ? b(`. About ${HOME.currency.code} ${due.toLocaleString("en-GB")}`, `. نحو ${due.toLocaleString("en-GB")} ${HOME.currency.ar}`, `. Около ${HOME.currency.code} ${due.toLocaleString("ru-RU")}`) : b("", "");
     const named = listBi(g.descs, { things: true });
-    out.push({ key: `antidumping-${g.hs}`, level: "medium", why: b("Because a GCC anti-dumping duty in force covers these goods from this origin", "لأن رسماً خليجياً لمكافحة الإغراق سارياً يشمل هذه البضاعة من هذا المنشأ", "Поскольку на эти товары этого происхождения действует антидемпинговая пошлина"),
+    out.push({ key: `antidumping-${g.hs}`, level: "medium", why: b("Because an EAEU anti-dumping duty in force covers these goods from this origin", "لأن رسماً سارياً لمكافحة الإغراق في الاتحاد يشمل هذه البضاعة من هذا المنشأ", "Поскольку на эти товары из этой страны действует антидемпинговая пошлина ЕАЭС"),
       text: fragment(msg("signals.signalsOf.4", { named: { text: named }, said: { text: said, noun: true }, amount: { text: amount } })),
       more: measureSaid(g.ad.measure!, fmtDate) });
   }

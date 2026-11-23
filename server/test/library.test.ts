@@ -66,9 +66,9 @@ describe("customs' circulars", () => {
 
 describe("the library's pages as data (library-page.ts)", () => {
   it("a line's card says its duty, who releases it, its measures and what the bodies require, each once", () => {
-    const m = lineCard(lineReference("6910100000", "2026-10-29")!);
-    expect(m.duty.value.en).toMatch(/% of the CIF value$/);
-    expect(m.antiDumping.map((a) => a.data.law)).toEqual(["kgac-instr-25-2025"]);
+    const m = lineCard(lineReference("7306402009", "2026-10-29")!);
+    expect(m.duty.value.en).toMatch(/% of the customs value$/);
+    expect(m.antiDumping.map((a) => a.data.law)).toEqual(["eec-board-12-2021"]);
     expect(m.antiDumping[0].origins.every((o) => o.others.rate > 0)).toBe(true);
     // a line with requirements lists them with who asks and when, and what follows where one is unmet
     const chem = lineCard(lineReference("2903140000")!);

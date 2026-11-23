@@ -104,15 +104,16 @@ describe("goods in bulk are weighed on the declaration and in its check (D507, M
 
 describe("customs' anti-dumping signal counts every line the measure covers (D508, M8 F90)", () => {
   it("two lines under one code: both named, the duty on both", () => {
-    const id = open({ codes: ["6910100000", "6910100000"], currency: "RUB" });
-    const sink = (desc: string, value: number) => ({ desc: { en: desc, ar: desc }, hs: "6910100000", qty: 10, unit: "pce", unitPrice: value / 10, value, netKg: 100, grossKg: 110, packages: 1, origin: "CN" });
-    send(id, "INV", { number: "CZ-1", date: "2026-09-30", currency: "RUB", incoterm: "CIF Shuwaikh", lines: [sink("Vitreous china wash basins", 1000), sink("Close-coupled water closets", 500)] });
+    const id = open({ codes: ["7607119000", "7607119000"], currency: "RUB" });
+    const foil = (desc: string, value: number) => ({ desc: { en: desc, ar: desc }, hs: "7607119000", qty: 10, unit: "kg", unitPrice: value / 10, value, netKg: 100, grossKg: 110, packages: 1, origin: "CN" });
+    send(id, "INV", { number: "CZ-1", date: "2026-09-30", currency: "RUB", incoterm: "CIF Saint Petersburg", lines: [foil("Household aluminium foil", 1000), foil("Container foil", 500)] });
     const sig = signalsOf(st, file(id)).filter((x) => x.key.startsWith("antidumping-"));
     expect(sig).toHaveLength(1);
-    expect(sig[0].text.en).toMatch(/^Vitreous china wash basins and close-coupled water closets: anti-dumping duty: 51% /);
-    // 51% of the CIF value of both lines, RUB 1,500
-    expect(sig[0].text.en).toMatch(/\. About RUB 765$/);
+    expect(sig[0].text.en).toMatch(/^Household aluminium foil and container foil: anti-dumping duty: 20\.24% /);
+    // 20.24% of the customs value of both lines, RUB 1,500
+    expect(sig[0].text.en).toMatch(/\. About RUB 304$/);
   });
+;
 });
 
 describe("the declaration sheet names every supplier's invoice (D509, M8 F117)", () => {
@@ -156,17 +157,18 @@ describe("the officer's review mark is taken back only before the declaration is
   });
 });
 
-describe("a measure that names no producer for an origin says one rate, and asks no certificate to name one (D512, M10 F102)", () => {
-  it("Iranian cement: one rate, no certificate of origin; Chinese tiles: the named producers' rates, the certificate asked", () => {
-    expect(antiDumpingSaid(antiDumping("2523290000", "IR", [], "2026-10-01")!).en).toMatch(/67\.5% of the CIF value on top of the duty, the one rate for every producer from this origin \(/);
-    const cement = open({ country: "IR", post: "novorossiysk", incoterm: "CFR Shuaiba", codes: ["2523290000"], payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" });
+describe("a measure that sets one rate for an origin says so, and asks no certificate to name the producer (D512, M10 F102)", () => {
+  it("Azerbaijani aluminium strip: one rate, no certificate of origin; Chinese welded pipes: the named producers' rates, the certificate asked", () => {
+    expect(antiDumpingSaid(antiDumping("7606122008", "AZ", ["Азералюминиум"], "2026-10-01")!).en).toMatch(/16\.18% of the customs value on top of the import duty, the one rate for every producer from this origin, but for the kinds of alloys 5182 and 3104 its annex 2 leaves out \(EEC Board Decision 115\/2020\)$/);
+    const strip = open({ country: "AZ", codes: ["7606122008"] });
     // (the certificate is "good to add" where naming the producer can lower the rate)
-    expect(goodToAdd(st, file(cement)).some((x) => x.type === "COO")).toBe(false);
-    const tiles = open({ codes: ["6907221000"] });
-    expect(goodToAdd(st, file(tiles)).some((x) => x.type === "COO")).toBe(true);
-    expect(antiDumpingSaid(antiDumping("6907221000", "CN", [], "2026-10-01")!).en).toMatch(/the rate for producers the instruction doesn't name/);
+    expect(goodToAdd(st, file(strip)).some((x) => x.type === "COO")).toBe(false);
+    const pipes = open({ codes: ["7306402009"] });
+    expect(goodToAdd(st, file(pipes)).some((x) => x.type === "COO")).toBe(true);
+    expect(antiDumpingSaid(antiDumping("7306402009", "CN", [], "2026-10-01")!).en).toMatch(/the rate for producers the decision doesn't name/);
   });
 });
+
 
 describe("a sea waybill's consignee is never offered as the shipper's order (D513, M8 F89)", () => {
   it("a bill of lading can be to order, a sea waybill names its consignee", () => {
@@ -567,37 +569,37 @@ describe("a second supplier's invoice form calls the bank its own, as the first'
 });
 
 describe("each supplier adds its own certificate of origin, and each line's anti-dumping rate turns on its own supplier's certificate (D541, M8 F78, F79, F83)", () => {
-  it("the second supplier adds a certificate naming its producer; its tiles take the named producer's rate, the first supplier's goods their own", () => {
-    const id = open({ codes: ["9405420039"], others: [{ exporter: "jebel", codes: ["6907221000"], origin: "CN" }] });
+  it("the second supplier adds a certificate naming its producer; its pipes take the named producer's rate, the first supplier's goods their own", () => {
+    const id = open({ codes: ["9405420039"], others: [{ exporter: "jebel", codes: ["7306402009"], origin: "CN" }] });
     // the second supplier adds documents as a supplier, the certificate of origin among them
     expect(fileRoleOf(file(id), "jebel")).toBe("exporter");
     expect(extrasFor(file(id), "exporter", Date.parse(AT)).some((e) => e.type === "COO")).toBe(true);
     const inv2 = file(id).checklist.find((i) => i.type === "INV" && i.owner === "jebel")!;
     FORM.submitDocument(st, actor("jebel"), id, inv2.key, pdf("INV-jebel"), "link", undefined, { number: "JB-1", date: "2026-09-30", currency: "USD", incoterm: "FOB Ningbo",
-      lines: [line({ hs: "6907221000", desc: { en: "Glazed ceramic floor tiles", ar: "بلاط" }, qty: 1000, unit: "m2", unitPrice: 8, value: 8000, origin: "CN" })] } as never);
-    const at = () => goodsLines(st, file(id)).findIndex((l) => l.hs.startsWith("6907")), tiles = () => goodsLines(st, file(id))[at()];
+      lines: [line({ hs: "7306402009", desc: { en: "Welded stainless steel tubes", ar: "أنابيب" }, qty: 1000, unit: "kg", unitPrice: 8, value: 8000, origin: "CN" })] } as never);
+    const at = () => goodsLines(st, file(id)).findIndex((l) => l.hs.startsWith("7306")), tiles = () => goodsLines(st, file(id))[at()];
     // before its certificate: its own name, never the first supplier's
     expect(makers(st, file(id))(tiles(), at()).names).toEqual(["Jebel Ali Distribution FZE"]);
-    FORM.addDocument(st, actor("jebel"), id, "COO", pdf("COO-jebel"), { number: "CCPIT-26-1", date: "2026-09-30", form: "general", issuedIn: "CN", producerName: "Guangdong Winto Ceramics Co. Ltd." } as never);
+    FORM.addDocument(st, actor("jebel"), id, "COO", pdf("COO-jebel"), { number: "CCPIT-26-1", date: "2026-09-30", form: "general", issuedIn: "CN", producerName: "Foshan Vinmay Stainless Steel Co., Ltd." } as never);
     const who = makers(st, file(id))(tiles(), at());
-    expect(who.names[0]).toBe("Guangdong Winto Ceramics Co. Ltd.");
-    expect(antiDumping(tiles().hs, "CN", who.names, who.day)!.rate).toBe(23.5);
+    expect(who.names[0]).toBe("Foshan Vinmay Stainless Steel Co., Ltd.");
+    expect(antiDumping(tiles().hs, "CN", who.names, who.day)!.rate).toBe(14.62);
     // the first supplier's lines keep the first supplier, its certificate being none of theirs
     const k = goodsLines(st, file(id)).findIndex((l) => l.hs.startsWith("9405"));
     expect(makers(st, file(id))(goodsLines(st, file(id))[k], k).names).toEqual([st.orgs.ningbo.name.en]);
-    // and, both invoices in, the duty estimate charges the tiles the named producer's rate
+    // and, both invoices in, the duty estimate charges the pipes the named producer's rate
     send(id, "INV", { number: "NB-1", date: "2026-09-30", currency: "USD", incoterm: "FOB Ningbo", lines: [line({ hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, origin: "CN" })] });
-    expect(sheetDuty(st, file(id)).each[at()].antiDumping?.rate).toBe(23.5);
+    expect(sheetDuty(st, file(id)).each[at()].antiDumping?.rate).toBe(14.62);
   });
 });
 
 describe("a document good to add is asked of each supplier whose goods call for it, until each has sent one (D542, M8 F85)", () => {
   it("the certificate of origin names both suppliers; one drops off once it sends its certificate", () => {
-    const id = open({ codes: ["6910100000"], others: [{ exporter: "jebel", codes: ["6907221000"], origin: "CN" }] });
+    const id = open({ codes: ["7607119000"], others: [{ exporter: "jebel", codes: ["7306402009"], origin: "CN" }] });
     const asks = () => { const c = checklistCard(st, file(id), "gulf", Date.parse(AT)); return Object.fromEntries(c.data.extra.map((r, k) => [r.type, c.asks[k]?.en])); };
     const both = `Ask ${st.orgs.ningbo.short.en} and ${st.orgs.jebel.short.en} for it, each for its own goods`;
     expect(asks()).toMatchObject({ COO: both });
-    FORM.addDocument(st, actor("jebel"), id, "COO", pdf("COO-jebel"), { number: "CCPIT-26-1", date: "2026-09-30", form: "general", issuedIn: "CN", producerName: "Guangdong Winto Ceramics Co. Ltd." } as never);
+    FORM.addDocument(st, actor("jebel"), id, "COO", pdf("COO-jebel"), { number: "CCPIT-26-1", date: "2026-09-30", form: "general", issuedIn: "CN", producerName: "Foshan Vinmay Stainless Steel Co., Ltd." } as never);
     expect(asks().COO).toBe(`Ask ${st.orgs.ningbo.short.en} for it`);
     FORM.addDocument(st, actor("ningbo"), id, "COO", pdf("COO-ningbo"), { number: "CCPIT-26-2", date: "2026-09-30", form: "general", issuedIn: "CN" } as never);
     expect(goodToAdd(st, file(id)).some((r) => r.type === "COO")).toBe(false);

@@ -1,3 +1,4 @@
+import { ruOf } from "../../web/src/lib/i18n";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
@@ -45,39 +46,39 @@ describe("the rules in force (the Kuwait sources review)", () => {
     expect(sig.desc.en).not.toMatch(/^Kuwait Chamber/);
   });
 
-  it("the anti-dumping duty in force: the named producer's margin, the rate for the others, only on its lines, origins and dates (K15)", () => {
+  it("the anti-dumping duty in force: the named producer's rate, the rate for the others, only on its lines, origins and dates", () => {
     const day = "2026-10-01";
-    expect(antiDumping("6910100000", "CN", ["Huida Sanitary Ware Co., Ltd"], day)).toMatchObject({ rate: 38.7, named: "Huida Sanitary Ware Co. Ltd." });
-    expect(antiDumping("6910900000", "CN", ["Some Other Ceramics Co"], day)).toMatchObject({ rate: 51, named: undefined });
-    // the annex's cooperating companies, written with "Limited" where the instruction writes "Ltd"
-    expect(antiDumping("6910100000", "IN", ["SOMANY CERAMICS LTD"], day)).toMatchObject({ rate: 36.2 });
-    expect(antiDumping("6910100000", "IN", [], day)).toMatchObject({ rate: 83.4 });
-    // coated aluminium sheet only: the uncoated line under the same code carries none
-    expect(antiDumping("7606129201", "CN", [], day)).toMatchObject({ rate: 20 });
-    expect(antiDumping("7606122008", "CN", [], day)).toBeUndefined();
-    // another origin, or before the measure applies
-    expect(antiDumping("6910100000", "TR", [], day)).toBeUndefined();
-    expect(antiDumping("6910100000", "CN", [], "2025-07-07")).toBeUndefined();
+    // welded stainless pipes from China (Решение Коллегии ЕЭК № 12): Foshan Vinmay's own rate, any other producer's
+    expect(antiDumping("7306402009", "CN", ["Foshan Vinmay Stainless Steel Co., Ltd"], day)).toMatchObject({ rate: 14.62, named: "Foshan Vinmay Stainless Steel Co., Ltd." });
+    expect(antiDumping("7306611009", "CN", ["Some Other Steel Co"], day)).toMatchObject({ rate: 17.28, named: undefined });
+    // aluminium strip (№ 115): Azerbaijan's one rate, China's; the foil line under the strip measure for Azerbaijan only
+    expect(antiDumping("7606122008", "AZ", [], day)).toMatchObject({ rate: 16.18, one: true });
+    expect(antiDumping("7606122008", "CN", [], day)).toMatchObject({ rate: 13.14 });
+    expect(antiDumping("7607119000", "AZ", [], day)).toMatchObject({ rate: 16.18 });
+    // aluminium foil from China (№ 97), a producer of the Dingsheng group named "Limited" where the decision writes "Ltd."
+    expect(antiDumping("7607119000", "CN", ["Xiamen Xiashun Aluminium Foil Co., Limited"], day)).toMatchObject({ rate: 19.52 });
+    expect(antiDumping("7607119000", "CN", [], day)).toMatchObject({ rate: 20.24 });
+    // another origin, another line, or before the measure applies
+    expect(antiDumping("7306402009", "TR", [], day)).toBeUndefined();
+    expect(antiDumping("7306409000", "CN", [], day)).toBeUndefined();
+    expect(antiDumping("7607119000", "CN", [], "2025-11-01")).toBeUndefined();
   });
 
   it("customs sees the anti-dumping duty on the goods from the file's codes and origin, before any document; its amount once the invoice gives the value (the owner, 30 October)", () => {
-    const id = open(["6910100000"]);
-    const sig = () => signalsOf(st, file(id)).find((x) => x.key === "antidumping-6910100000");
-    // from the file as it opens: the rate for the producers the instruction doesn't name, the exporter not being one
-    expect(sig()).toMatchObject({ level: "medium", why: { en: "Because a GCC anti-dumping duty in force covers these goods from this origin" } });
+    const id = open(["7306402009"]);
+    const sig = () => signalsOf(st, file(id)).find((x) => x.key === "antidumping-7306402009");
+    // from the file as it opens: the rate for the producers the decision doesn't name, the exporter not being one
+    expect(sig()).toMatchObject({ level: "medium", why: { en: "Because an EAEU anti-dumping duty in force covers these goods from this origin" } });
     expect(sig()!.stake).toBeUndefined();
-    expect(sig()!.text.en).toMatch(/: anti-dumping duty: 51% of the CIF value on top of the duty, the rate for producers the instruction doesn't name \(.+\)$/);
-    expect(sig()!.more!.en).toMatch(/^Ceramic sinks, .+, from 8 Jul 2025 to 7 Jul 2030$/);
-    // with the invoice, its amount: 51% of 1,000, beside the tariff's 5% on the same value
-    invoice(id, "6910100000", "CN", 1000);
-    expect(sig()!.text.en).toMatch(/\. About RUB 510$/);
+    expect(sig()!.text.en).toMatch(/: anti-dumping duty: 17\.28% of the customs value on top of the import duty, the rate for producers the decision doesn't name, for walls of 0\.4 to 6 mm: .+ \(EEC Board Decision 12\/2021\)$/);
+    expect(sig()!.more!.en).toMatch(/^Welded pipes, tubes and hollow profiles of stainless steel, from 14 Mar 2021 to 7 Sept? 2031$/);
+    expect(ruOf(sig()!.why)).toBe("Поскольку на эти товары из этой страны действует антидемпинговая пошлина ЕАЭС");
+    // with the invoice, its amount: 17.28% of 1,000, beside the tariff's own duty on the same value
+    invoice(id, "7306402009", "CN", 1000);
+    expect(sig()!.text.en).toMatch(/\. About RUB 173$/);
     // the same goods from another origin, or another line from the same: none
-    expect(signalsOf(st, file(open(["6910100000"], { country: "TR" }))).some((x) => x.key.startsWith("antidumping-"))).toBe(false);
+    expect(signalsOf(st, file(open(["7306402009"], { country: "TR" }))).some((x) => x.key.startsWith("antidumping-"))).toBe(false);
     expect(signalsOf(st, file(open(["9405420039"]))).some((x) => x.key.startsWith("antidumping-"))).toBe(false);
-    // tiles from China: the instruction's two measures, each signalled with its own goods; with no end, until the review
-    const tiles = signalsOf(st, file(open(["6907211000"]))).find((x) => x.key === "antidumping-6907211000")!;
-    expect(tiles.text.en).toMatch(/: anti-dumping duty: 76% of the CIF value on top of the duty, the rate for producers the instruction doesn't name; 23\.5% for the cooperating companies its annex lists \(Customs Instruction 22\/2025\)$/);
-    expect(tiles.more!.en).toMatch(/^Ceramic and porcelain flags, paving and wall tiles, from 8 May 2025 until the GCC's expiry review of it ends$/);
   });
 
 });
