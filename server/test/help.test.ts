@@ -22,24 +22,24 @@ beforeEach(() => { resetEnv(); setEnv({ help: true }); st = seed(AT); });
 describe("asking Sila's team", () => {
   it("is off until the owner decides to deploy it", () => {
     setEnv({ help: false });
-    expect(refusal(() => COMMANDS.sendMessage(st, as("gulf", "p-yousef"), "sila", text("A question")))).toBe("not_related");
+    expect(refusal(() => COMMANDS.sendMessage(st, as("gorizont", "p-volkov"), "sila", text("A question")))).toBe("not_related");
   });
 
   it("goes from a company or a brokerage to Sila, and Sila's answer comes back in the same conversation, by e-mail too", () => {
-    COMMANDS.sendMessage(st, as("gulf", "p-yousef"), "sila", text("How do I add a second invoice?"));
-    COMMANDS.sendMessage(st, as("mirqab", "p-khalid"), "sila", text("Where is the declaration sheet?"));
-    expect(st.mails.some((m) => m.to === "sila" && m.href === "/admin/help/?file=general&with=gulf")).toBe(true);
-    COMMANDS.sendMessage(st, as("sila", "p-mariam"), "gulf", text("From the file's Documents, Add an invoice."));
-    expect(messagesBetween(st, "gulf", "sila", GENERAL).map((m) => m.from)).toEqual(["gulf", "sila"]);
-    expect(st.mails.some((m) => m.to === "gulf" && m.href === "/trade/messages/?file=general&with=sila")).toBe(true);
+    COMMANDS.sendMessage(st, as("gorizont", "p-volkov"), "sila", text("How do I add a second invoice?"));
+    COMMANDS.sendMessage(st, as("tpartner", "p-orlov"), "sila", text("Where is the declaration sheet?"));
+    expect(st.mails.some((m) => m.to === "sila" && m.href === "/admin/help/?file=general&with=gorizont")).toBe(true);
+    COMMANDS.sendMessage(st, as("sila", "p-grigorieva"), "gorizont", text("From the file's Documents, Add an invoice."));
+    expect(messagesBetween(st, "gorizont", "sila", GENERAL).map((m) => m.from)).toEqual(["gorizont", "sila"]);
+    expect(st.mails.some((m) => m.to === "gorizont" && m.href === "/trade/messages/?file=general&with=sila")).toBe(true);
   });
 
   it("is about no file, and only between Sila and a company or a brokerage", () => {
-    const file = st.shipments.find((s) => s.importer === "gulf" && !s.cancelled)!.id;
-    expect(refusal(() => COMMANDS.sendMessage(st, as("gulf", "p-yousef"), "sila", text("About this file"), file))).toBe("not_related");
-    expect(refusal(() => COMMANDS.sendMessage(st, as("fts", "p-noura"), "sila", text("A question")))).toBe("not_related");
-    expect(refusal(() => COMMANDS.sendMessage(st, as("sila", "p-mariam"), "fts", text("An answer")))).toBe("not_related");
+    const file = st.shipments.find((s) => s.importer === "gorizont" && !s.cancelled)!.id;
+    expect(refusal(() => COMMANDS.sendMessage(st, as("gorizont", "p-volkov"), "sila", text("About this file"), file))).toBe("not_related");
+    expect(refusal(() => COMMANDS.sendMessage(st, as("fts", "p-ivanova"), "sila", text("A question")))).toBe("not_related");
+    expect(refusal(() => COMMANDS.sendMessage(st, as("sila", "p-grigorieva"), "fts", text("An answer")))).toBe("not_related");
     // companies that don't work together still can't write to each other
-    expect(refusal(() => COMMANDS.sendMessage(st, as("wafra", "p-bader"), "levante", text("Hello")))).toBe("not_related");
+    expect(refusal(() => COMMANDS.sendMessage(st, as("severput", "p-smirnov"), "levante", text("Hello")))).toBe("not_related");
   });
 });

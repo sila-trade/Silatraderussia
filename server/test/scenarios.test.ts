@@ -29,21 +29,21 @@ type Scenario = { name: string; d: Omit<NewShipment, "share" | "exporter" | "cur
 const RICE = "1006302100", SALMON = "0303120000", LAMPS = "9405420039", TYRES = "4011100003";
 const SCENARIOS: Scenario[] = [
   { name: "sea, letter of credit, paper bill, CIF, food", d: { mode: "sea", country: "IN", incoterm: "CIF Saint Petersburg", codes: [RICE], payment: "lc", billKind: "paper" } },
-  { name: "sea, letter of credit, paper bill, FOB, importer's forwarder", d: { mode: "sea", country: "CN", incoterm: "FOB Ningbo", codes: [LAMPS], payment: "lc", billKind: "paper", forwarder: "wafra" } },
+  { name: "sea, letter of credit, paper bill, FOB, importer's forwarder", d: { mode: "sea", country: "CN", incoterm: "FOB Ningbo", codes: [LAMPS], payment: "lc", billKind: "paper", forwarder: "severput" } },
   { name: "sea, letter of credit, sea waybill, CFR", d: { mode: "sea", country: "CN", incoterm: "CFR Saint Petersburg", codes: [LAMPS], payment: "lc", billKind: "swb" } },
-  { name: "sea, documents against payment, paper bill, FOB, importer's forwarder", d: { mode: "sea", country: "IN", incoterm: "FOB Mundra", codes: [TYRES], payment: "cad", collection: "dp", billKind: "paper", forwarder: "wafra" } },
+  { name: "sea, documents against payment, paper bill, FOB, importer's forwarder", d: { mode: "sea", country: "IN", incoterm: "FOB Mundra", codes: [TYRES], payment: "cad", collection: "dp", billKind: "paper", forwarder: "severput" } },
   { name: "sea, documents against acceptance, sea waybill, CIF", d: { mode: "sea", country: "CN", incoterm: "CIF Saint Petersburg", codes: [LAMPS], payment: "cad", collection: "da", billKind: "swb" } },
   { name: "sea, open account, eBL, CIF", d: { mode: "sea", country: "CN", incoterm: "CIF Saint Petersburg", codes: [LAMPS], payment: "open", billKind: "ebl" } },
-  { name: "sea, advance, paper bill, EXW, importer's forwarder, food", d: { mode: "sea", country: "IN", incoterm: "EXW Mundra", codes: [RICE], payment: "advance", billKind: "paper", forwarder: "wafra" } },
+  { name: "sea, advance, paper bill, EXW, importer's forwarder, food", d: { mode: "sea", country: "IN", incoterm: "EXW Mundra", codes: [RICE], payment: "advance", billKind: "paper", forwarder: "severput" } },
   { name: "air, open account, CPT, conformity goods", d: { mode: "air", country: "CN", incoterm: "CPT Moscow", codes: [LAMPS], payment: "open" } },
-  { name: "air, letter of credit, FCA, importer's forwarder, food", d: { mode: "air", country: "NO", incoterm: "FCA Oslo", codes: [SALMON], payment: "lc", forwarder: "wafra" } },
+  { name: "air, letter of credit, FCA, importer's forwarder, food", d: { mode: "air", country: "NO", incoterm: "FCA Oslo", codes: [SALMON], payment: "lc", forwarder: "severput" } },
   { name: "land, documents against payment, DAP, CIS free-trade origin food", d: { mode: "land", country: "SA", incoterm: "DAP Pogranichny", codes: [RICE], payment: "cad", collection: "dp", post: "pogranichny" } },
-  { name: "land, advance, EXW, CIS free-trade origin", d: { mode: "land", country: "SA", incoterm: "EXW Riyadh", codes: [TYRES], payment: "advance", post: "pogranichny", forwarder: "wafra" } },
+  { name: "land, advance, EXW, CIS free-trade origin", d: { mode: "land", country: "SA", incoterm: "EXW Riyadh", codes: [TYRES], payment: "advance", post: "pogranichny", forwarder: "severput" } },
 ];
 
 let st: State;
 let now = AT;
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const personOf = (org: string) => Object.values(st.people).find((p) => p.org === org && !p.left)!;
 const actor = (org: string) => ({ org, person: personOf(org).id });
@@ -202,15 +202,15 @@ function bankActs(id: string, n: number): boolean {
 }
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
-beforeEach(() => { resetEnv(); now = AT; setEnv({ fabricate: false, now: () => now }); st = seed(iso(AT)); st.orgs.qibla.verified = "verified"; });
+beforeEach(() => { resetEnv(); now = AT; setEnv({ fabricate: false, now: () => now }); st = seed(iso(AT)); st.orgs.severny.verified = "verified"; });
 
 describe("every kind of import, walked through", () => {
   for (const sc of SCENARIOS) it(sc.name, () => {
-    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "mirqab", exporter: "ningbo", currency: "USD", post: sc.d.mode === "air" ? "airport" : "spb", ...sc.d,
+    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", post: sc.d.mode === "air" ? "airport" : "spb", ...sc.d,
       etd: iso(AT + 10 * DAY), eta: iso(AT + (sc.d.mode === "sea" ? 30 : sc.d.mode === "air" ? 12 : 14) * DAY) } as NewShipment) as string;
     // the broker's appointment for this shipment, signed as the file opens
-    COMMANDS.appointBroker(st, imp, "mirqab", true, id);
-    COMMANDS.acceptShipment(st, actor("mirqab"), id);
+    COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+    COMMANDS.acceptShipment(st, actor("tpartner"), id);
     const problems: string[] = [...invariants(id, "opened")];
     let n = 1;
     for (let round = 0; round < 60; round++) {
@@ -219,15 +219,15 @@ describe("every kind of import, walked through", () => {
       const lc = s.checklist.find((i) => i.type === "LC" && isOpen(i));
       const pf = s.checklist.find((i) => i.type === "PROFORMA");
       if (lc && (!pf || pf.doc)) {
-        if (!s.bank) COMMANDS.shareWithBank(st, imp, id, "qibla", pf?.doc ? [pf.doc] : [], [lc.key]);
+        if (!s.bank) COMMANDS.shareWithBank(st, imp, id, "severny", pf?.doc ? [pf.doc] : [], [lc.key]);
         const it = file(id).checklist.find((i) => i.type === "LC")!;
-        FORM.submitDocument(st, actor("qibla"), id, it.key, { name: "lc.pdf", size: 1000, sha256: "ab".repeat(32) }, "link", undefined, entered(file(id), "LC", n++));
+        FORM.submitDocument(st, actor("severny"), id, it.key, { name: "lc.pdf", size: 1000, sha256: "ab".repeat(32) }, "link", undefined, entered(file(id), "LC", n++));
         problems.push(...invariants(id, "credit issued"));
         continue;
       }
       // a collection, once the deal stands: the importer names its bank, which takes the collection on, and the seller
       // gives its collection instruction, which its documents go with (URC 522 Art. 1(c), 4)
-      if (s.payment === "cad" && pf?.doc && !s.bank) { COMMANDS.nameBank(st, imp, id, "qibla"); COMMANDS.answerCollection(st, actor("qibla"), id, true, `COL-${n++}`); problems.push(...invariants(id, "collecting bank")); continue; }
+      if (s.payment === "cad" && pf?.doc && !s.bank) { COMMANDS.nameBank(st, imp, id, "severny"); COMMANDS.answerCollection(st, actor("severny"), id, true, `COL-${n++}`); problems.push(...invariants(id, "collecting bank")); continue; }
       if (s.payment === "cad" && s.bank && !s.collectionTerms) { COMMANDS.setCollectionTerms(st, actor("ningbo"), id, { account: "CN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", ...(s.collection === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) }); problems.push(...invariants(id, "collection instruction")); continue; }
       const t = walkTitle(id, n++);
       if (t) { problems.push(...invariants(id, t)); continue; }
@@ -254,16 +254,16 @@ describe("every kind of import, walked through", () => {
     // the declaration: the importer sends its broker what it declares from, the broker prepares it, and the licensed
     // broker approves it once it has every document
     try {
-      const unseen = file(id).checklist.filter((i) => i.doc && !seesDoc(st, file(id), "mirqab", i.doc) && needsDoc(st, file(id), "mirqab", i.doc)).map((i) => i.doc!);
-      if (unseen.length) COMMANDS.releaseDocuments(st, imp, id, ["mirqab"], unseen);
-      COMMANDS.prepareDeclaration(st, { org: "mirqab", person: "p-khalid" }, id);
+      const unseen = file(id).checklist.filter((i) => i.doc && !seesDoc(st, file(id), "tpartner", i.doc) && needsDoc(st, file(id), "tpartner", i.doc)).map((i) => i.doc!);
+      if (unseen.length) COMMANDS.releaseDocuments(st, imp, id, ["tpartner"], unseen);
+      COMMANDS.prepareDeclaration(st, { org: "tpartner", person: "p-orlov" }, id);
       problems.push(...invariants(id, "prepared"));
-      COMMANDS.approveDeclaration(st, { org: "mirqab", person: "p-khalid" }, id);
+      COMMANDS.approveDeclaration(st, { org: "tpartner", person: "p-orlov" }, id);
       problems.push(...invariants(id, "approved"));
     } catch (e) { problems.push(`declaring: ${(e as Error).message}`); }
     if (!["approved", "filed"].includes(file(id).declaration.state)) problems.push(`not declared: ${file(id).declaration.state}`);
     // what the declaration went ahead with, as the broker and customs read it: never the sale's money
-    for (const org of ["mirqab", "fts"]) {
+    for (const org of ["tpartner", "fts"]) {
       const x = viewFor(st, org).shipments.find((y) => y.id === id);
       // (the bank a waybill consigns the goods to, and its release, are the transport document's, which they read)
       const said = JSON.stringify((x?.wentAhead ?? []).map((w) => w.open.filter((o) => o.code !== "bank_release"))).match(/[^"]*(credit|collection|bank)[^"]*/i);

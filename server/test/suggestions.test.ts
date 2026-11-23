@@ -30,8 +30,8 @@ beforeAll(async () => {
     const s = await createSession(pool, user, { mfaDone: true, person });
     return { cookie: `sila_session=${s.token}`, csrf: csrfFor(config.APP_SECRET, s.id) };
   };
-  admin = await seat("mariam@suggest.example", "p-mariam");
-  trader = await seat("fatima@suggest.example", "p-fatima");
+  admin = await seat("mariam@suggest.example", "p-grigorieva");
+  trader = await seat("fatima@suggest.example", "p-sokolova");
   app = await buildApp(config, pool);
 });
 afterAll(async () => { await app?.close(); await close(); });
@@ -64,7 +64,7 @@ describe("suggestions", () => {
     expect(rows).toHaveLength(2);
     const [link, seat] = rows;
     expect(link).toMatchObject({ text: "لا أجد زر الرفع", page: "/request/", viaLink: true, file: "SF-26-0412", handledAt: null, personName: null });
-    expect(seat).toMatchObject({ page: "/trade/shipment/?id=SF-26-0412#documents", org: "gulf", viaLink: false, file: "SF-26-0412" });
+    expect(seat).toMatchObject({ page: "/trade/shipment/?id=SF-26-0412#documents", org: "gorizont", viaLink: false, file: "SF-26-0412" });
     expect(seat.personName?.en).toBeTruthy();
     expect(JSON.stringify(rows)).not.toContain("t-0412");
 

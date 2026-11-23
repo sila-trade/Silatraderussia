@@ -15,16 +15,16 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // commercial invoice decides the certificate of origin and the packing list (Customs Instruction 43/2024).
 
 const AT = "2026-10-20T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000 });
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes: ["8302419000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", ...more } as never) as string;
-  COMMANDS.appointBroker(st, imp, "mirqab", true, id);
-  COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+    codes: ["8302419000"], share: true, broker: "tpartner", payment: "open", billKind: "paper", ...more } as never) as string;
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+  COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   return id;
 };
 const handle = { hs: "8302419000", desc: { en: "Door handle, aluminium", ar: "مقبض باب" }, qty: 9600, unit: "pcs", unitPrice: 1.95, value: 18720, origin: "CN" };

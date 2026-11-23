@@ -11,7 +11,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // it is due, once a day, until it is in; nothing after; nothing on a file cancelled.
 
 const DAY = 86_400_000, START = Date.parse("2026-10-01T04:00:00.000Z"); // 07:00 in Russia
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" }, round = { org: "sila", person: "system" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" }, round = { org: "sila", person: "system" };
 let st: State, now = START;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.question)!;
@@ -26,7 +26,7 @@ beforeEach(() => { resetEnv(); now = START; setEnv({ fabricate: false, now: () =
 describe("the clock run", () => {
   it("a supplier owing a document hears from two days before it's due, once a day while it's overdue, and nothing once it's in", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: day(10), eta: day(30) } as NewShipment) as string;
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: day(10), eta: day(30) } as NewShipment) as string;
     // (the deal first: its proforma, then the supplier is asked for its shipping documents)
     FORM.submitDocument(st, seller, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 1000 } as Entered);
     const dueDay = Math.round((Date.parse(item(id, "INV").dueAt!) - START) / DAY), sentOn = dueDay + 3;
@@ -48,7 +48,7 @@ describe("the clock run", () => {
 
   it("a file cancelled hears nothing more", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: day(5), eta: day(25) } as NewShipment) as string;
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: day(5), eta: day(25) } as NewShipment) as string;
     COMMANDS.cancelShipment(st, imp, id, "test");
     for (let d = 0; d <= 20; d++) { now = START + d * DAY; COMMANDS.remindDue(st, round); }
     expect(reminders("ningbo", id)).toEqual([]);

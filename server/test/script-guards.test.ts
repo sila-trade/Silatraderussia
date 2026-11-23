@@ -21,12 +21,12 @@ describe("the scripts' guards", () => {
     expect(r.said).toMatch(/db-reset is refused in production/);
   });
   it("create-admin: no password rules skipped in production, and a password the rules refuse is refused", () => {
-    const skip = run("create-admin", ["layla@sila.example", "Layla Al-Sabah"], { ...PROD, ADMIN_PASSWORD: "short-but-ok-2026", ALLOW_ANY_PASSWORD: "1" });
+    const skip = run("create-admin", ["layla@sila.example", "Lyudmila Sokolova"], { ...PROD, ADMIN_PASSWORD: "short-but-ok-2026", ALLOW_ANY_PASSWORD: "1" });
     expect(skip.code).not.toBe(0);
     expect(skip.said).toMatch(/ALLOW_ANY_PASSWORD is refused in production/);
-    const short = run("create-admin", ["layla@sila.example", "Layla Al-Sabah"], { ...PROD, ADMIN_PASSWORD: "short" });
+    const short = run("create-admin", ["layla@sila.example", "Lyudmila Sokolova"], { ...PROD, ADMIN_PASSWORD: "short" });
     expect(short.said).toMatch(/ADMIN_PASSWORD: at least 8 characters/);
-    const named = run("create-admin", ["layla@sila.example", "Layla Al-Sabah"], { ...PROD, ADMIN_PASSWORD: "layla@sila.example-2026" });
+    const named = run("create-admin", ["layla@sila.example", "Lyudmila Sokolova"], { ...PROD, ADMIN_PASSWORD: "layla@sila.example-2026" });
     expect(named.code).not.toBe(0);
     expect(named.said).toMatch(/ADMIN_PASSWORD: not your e-mail name/);
     expect(run("create-admin", [], PROD).said).toMatch(/usage: admin:create/);

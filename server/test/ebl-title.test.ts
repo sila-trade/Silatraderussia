@@ -17,7 +17,7 @@ import type { BankAct, BankSet, Doc, State } from "@core/types";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0415";
-const imp = { org: "kap", person: "p-kap" }, seller = { org: "siam", person: "p-somchai" }, bank = { org: "qibla", person: "p-dalal" };
+const imp = { org: "kap", person: "p-kap" }, seller = { org: "siam", person: "p-somchai" }, bank = { org: "severny", person: "p-romanova" };
 const sb = { org: "krung", person: "p-krung" };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
@@ -26,12 +26,12 @@ let doc: Doc;
 beforeEach(() => {
   resetEnv(); st = seed(AT);
   // the buyer's bank and the seller's bank, both verified on Sila, with the eBL terms accepted
-  st.orgs.qibla = { ...st.orgs.qibla, verified: "verified", member: true }; acceptRulebook(st.orgs.qibla, "test", AT);
-  st.orgs.krung = { ...st.orgs.qibla, id: "krung", name: { en: "Krung Siam Bank PCL", ar: "بنك كرونغ سيام" }, short: { en: "Krung Siam Bank", ar: "بنك كرونغ سيام" }, country: "TH" };
+  st.orgs.severny = { ...st.orgs.severny, verified: "verified", member: true }; acceptRulebook(st.orgs.severny, "test", AT);
+  st.orgs.krung = { ...st.orgs.severny, id: "krung", name: { en: "Krung Siam Bank PCL", ar: "بنك كرونغ سيام" }, short: { en: "Krung Siam Bank", ar: "بنك كرونغ سيام" }, country: "TH" };
   st.people["p-krung"] = { id: "p-krung", org: "krung", name: { en: "Nok", ar: "نوك" }, role: { en: "Trade finance", ar: "تمويل التجارة" }, admin: true, email: "tf@krungsiam.example" };
   for (const o of ["kap", "siam", "pearl"]) acceptRulebook(st.orgs[o], "test", AT);
   const f = file();
-  f.payment = "lc"; f.bank = "qibla";
+  f.payment = "lc"; f.bank = "severny";
   doc = { ...st.docs[f.checklist.find((i) => i.type === "BL")!.doc!], id: "d-ebl-0415", type: "EBL", number: "PGL-EBL-0415" };
   doc.ebl = { carrier: "pearl", form: "to_order", state: "active", holder: "siam", platform: { en: "Sila", ar: "صلة" }, steps: [{ at: AT, kind: "issued", by: "pearl", to: "siam" }] };
   st.docs[doc.id] = doc;
@@ -42,8 +42,8 @@ const next = () => titleNext(st, file(), st.docs[doc.id].ebl!);
 const pass = (a: { org: string; person: string }, to: string, ref = "", note = "") => COMMANDS.transferEbl(st, a, FILE, doc.id, to, ref, note);
 // the documents presented to the issuing bank, and what it did with them: endorsing the eBL to the applicant releases them
 const presented = (...acts: BankAct["kind"][]) => {
-  st.bankSets = [...(st.bankSets ?? []), { id: "BS-0415", shipment: FILE, org: "siam", by: "p-somchai", at: AT, docs: [doc.id], terms: [], to: "qibla", presentedAt: AT,
-    received: { at: AT, by: "p-dalal" }, acts: acts.map((kind, i) => ({ kind, ref: `QB-${i}`, at: AT, by: "p-dalal" })) } as BankSet];
+  st.bankSets = [...(st.bankSets ?? []), { id: "BS-0415", shipment: FILE, org: "siam", by: "p-somchai", at: AT, docs: [doc.id], terms: [], to: "severny", presentedAt: AT,
+    received: { at: AT, by: "p-romanova" }, acts: acts.map((kind, i) => ({ kind, ref: `QB-${i}`, at: AT, by: "p-romanova" })) } as BankSet];
 };
 
 
@@ -54,26 +54,26 @@ describe("under a letter of credit", () => {
     expect(next()[0]).toMatchObject({ to: "krung", kind: "endorse", expected: true, ref: false });
     pass(seller, "krung");
     expect(st.docs[doc.id].ebl!.holder).toBe("krung");
-    expect(next()[0]).toMatchObject({ to: "qibla", expected: true, ref: true });
+    expect(next()[0]).toMatchObject({ to: "severny", expected: true, ref: true });
     // a bank's step offers its reference (optional)
-    pass(sb, "qibla", "KSB-NEG-118");
+    pass(sb, "severny", "KSB-NEG-118");
     presented("complying");
     pass(bank, "kap", "QB-REL-9");
     const e = st.docs[doc.id].ebl!;
     expect(e.holder).toBe("kap");
     expect(e.steps.map((x) => [x.kind, x.by, x.to, x.ref])).toEqual([
-      ["issued", "pearl", "siam", undefined], ["endorsed", "siam", "krung", undefined], ["endorsed", "krung", "qibla", "KSB-NEG-118"], ["endorsed", "qibla", "kap", "QB-REL-9"]]);
+      ["issued", "pearl", "siam", undefined], ["endorsed", "siam", "krung", undefined], ["endorsed", "krung", "severny", "KSB-NEG-118"], ["endorsed", "severny", "kap", "QB-REL-9"]]);
     // the applicant holds title last: nothing further to endorse, it surrenders the bill
     expect(next()).toEqual([]);
   });
 
   it("reaches the applicant from the issuing bank only as it releases the documents, never refused ones it holds", () => {
-    pass(seller, "qibla");
+    pass(seller, "severny");
     // presented and refused: endorsing it to the applicant would release them; the bank returns it, or honours first
     presented("discrepant");
     expect(titleNextNow(st, file(), st.docs[doc.id].ebl!).map((x) => `${x.kind}:${x.to}`)).toEqual(["return:siam"]);
     expect(() => pass(bank, "kap", "QB-REL-9")).toThrow(expect.objectContaining({ code: "not_released" }));
-    st.bankSets![0].acts!.push({ kind: "complying", ref: "QB-HON", at: AT, by: "p-dalal" });
+    st.bankSets![0].acts!.push({ kind: "complying", ref: "QB-HON", at: AT, by: "p-romanova" });
     pass(bank, "kap", "QB-REL-9");
     expect(st.docs[doc.id].ebl!.holder).toBe("kap");
   });
@@ -87,7 +87,7 @@ describe("under a letter of credit", () => {
   it("a bank that refuses the documents returns the bill to whoever presented them, saying why", () => {
     COMMANDS.nameSellerBank(st, seller, FILE, "krung");
     pass(seller, "krung");
-    pass(sb, "qibla", "KSB-NEG-118");
+    pass(sb, "severny", "KSB-NEG-118");
     const back = next().find((x) => x.kind === "return");
     expect(back).toMatchObject({ to: "krung", ref: true });
     expect(back!.cite.map((c) => `${c.law} ${c.art}`)).toContain("icc-ucp600 16");
@@ -95,9 +95,9 @@ describe("under a letter of credit", () => {
     pass(bank, "krung", "QB-REF-1", "Late presentation; invoice amount exceeds the credit");
     const e = st.docs[doc.id].ebl!;
     expect(e.holder).toBe("krung");
-    expect(e.steps.at(-1)).toMatchObject({ kind: "returned", by: "qibla", to: "krung", ref: "QB-REF-1" });
+    expect(e.steps.at(-1)).toMatchObject({ kind: "returned", by: "severny", to: "krung", ref: "QB-REF-1" });
     // the nominated bank can present again, or return the bill to the shipper that endorsed it to it
-    expect(next().map((x) => `${x.kind}:${x.to}`)).toEqual(["endorse:qibla", "endorse:kap", "return:siam"]);
+    expect(next().map((x) => `${x.kind}:${x.to}`)).toEqual(["endorse:severny", "endorse:kap", "return:siam"]);
     pass(sb, "siam", "KSB-RET-2", "Returned to the beneficiary as refused");
     expect(st.docs[doc.id].ebl!.holder).toBe("siam");
   });
@@ -110,7 +110,7 @@ describe("the documents under the credit", () => {
     const id = COMMANDS.makeBankSet(st, seller, FILE, docs)!;
     COMMANDS.presentBankSet(st, seller, FILE, id, "");
     const set = st.bankSets!.find((x) => x.id === id)!;
-    expect(set).toMatchObject({ to: "qibla", via: "krung" });
+    expect(set).toMatchObject({ to: "severny", via: "krung" });
     expect(set.docs.length).toBeGreaterThan(0);
     expect(set.docs.every((d) => seesDoc(st, file(), "krung", d))).toBe(true);
     expect(() => COMMANDS.recordBankAct(st, sb, FILE, id, "complying", "KSB-1")).toThrow(expect.objectContaining({ code: "not_the_bank" }));
@@ -131,14 +131,14 @@ describe("under a collection", () => {
   it("passes through the remitting and the collecting bank to the drawee", () => {
     file().payment = "cad";
     COMMANDS.nameSellerBank(st, seller, FILE, "krung");
-    expect(next().map((x) => x.to)).toEqual(["krung", "qibla", "kap"]);
+    expect(next().map((x) => x.to)).toEqual(["krung", "severny", "kap"]);
     expect(next()[0].cite.map((c) => c.law)).toContain("icc-urc522");
   });
   it("a bank on a collection returns the bill when the collection is unpaid, under URC 522, not a credit's refusal", () => {
     file().payment = "cad";
     COMMANDS.nameSellerBank(st, seller, FILE, "krung");
     pass(seller, "krung");
-    pass(sb, "qibla", "KSB-COL-7");
+    pass(sb, "severny", "KSB-COL-7");
     const back = next().find((x) => x.kind === "return");
     expect(back).toMatchObject({ to: "krung", ref: true });
     expect(back!.why.en).toMatch(/unpaid/);
@@ -146,7 +146,7 @@ describe("under a collection", () => {
   });
   it("returning the bill unpaid returns the documents presented with it: one act, under the bank's one reference", () => {
     file().payment = "cad"; file().collection = "dp";
-    pass(seller, "qibla");
+    pass(seller, "severny");
     presented("presented", "unpaid");
     st.bankSets![0].instruction = { kind: "return", at: AT, by: "p-somchai" } as never;
     expect(nextActs(file(), st.bankSets![0], st.bankSets)).toContain("returned");
@@ -195,18 +195,18 @@ describe("paid on open account", () => {
 describe("a bill to the order of a bank", () => {
   it("never reaches the buyer ahead of that bank, which releases the goods by endorsing it", () => {
     file().payment = "open";
-    file().bankHold = { bank: "qibla" };
-    expect(next().map((x) => x.to)).toEqual(["qibla"]);
-    pass(seller, "qibla");
+    file().bankHold = { bank: "severny" };
+    expect(next().map((x) => x.to)).toEqual(["severny"]);
+    pass(seller, "severny");
     pass(bank, "kap", "QB-REL-4");
     expect(file().bankHold?.released?.ref).toBe("QB-REL-4");
   });
 
   it("under a credit, one endorsement releases the documents presented and the goods, under the bank's one reference", () => {
-    file().bankHold = { bank: "qibla" };
-    st.bankSets = [{ id: "BDS-26-0415-T1", shipment: FILE, org: "siam", by: "p-somchai", at: AT, docs: [], to: "qibla", presentedAt: AT,
-      acts: [{ kind: "complying", ref: "QB-HON-1", at: AT, by: "p-dalal" }] } as never];
-    pass(seller, "qibla");
+    file().bankHold = { bank: "severny" };
+    st.bankSets = [{ id: "BDS-26-0415-T1", shipment: FILE, org: "siam", by: "p-somchai", at: AT, docs: [], to: "severny", presentedAt: AT,
+      acts: [{ kind: "complying", ref: "QB-HON-1", at: AT, by: "p-romanova" }] } as never];
+    pass(seller, "severny");
     // with the eBL on the file, neither the documents nor the goods are released apart from it
     expect(() => COMMANDS.recordBankAct(st, bank, FILE, "BDS-26-0415-T1", "released", "QB-REL-0")).toThrow(expect.objectContaining({ code: "endorse_ebl" }));
     expect(() => COMMANDS.releaseGoods(st, bank, FILE, "QB-REL-0")).toThrow(/Only the bank/);
@@ -216,20 +216,20 @@ describe("a bill to the order of a bank", () => {
   });
 
   it("refused and returned with the eBL, then presented again and honoured, the goods are released to the importer, never left given up with the return", () => {
-    file().bankHold = { bank: "qibla" };
-    st.bankSets = [{ id: "BDS-26-0415-T1", shipment: FILE, org: "siam", by: "p-somchai", at: AT, docs: [doc.id], terms: [], to: "qibla", presentedAt: AT,
-      received: { at: AT, by: "p-dalal" }, acts: [{ kind: "discrepant", ref: "QB-REF-1", at: AT, by: "p-dalal", disposal: "return" }] } as never];
-    pass(seller, "qibla");
+    file().bankHold = { bank: "severny" };
+    st.bankSets = [{ id: "BDS-26-0415-T1", shipment: FILE, org: "siam", by: "p-somchai", at: AT, docs: [doc.id], terms: [], to: "severny", presentedAt: AT,
+      received: { at: AT, by: "p-romanova" }, acts: [{ kind: "discrepant", ref: "QB-REF-1", at: AT, by: "p-romanova", disposal: "return" }] } as never];
+    pass(seller, "severny");
     // the refused documents go back with the eBL (UCP 600 Art. 16(c)(iii)(b)): its holder, the seller, controls the goods
     COMMANDS.recordBankAct(st, bank, FILE, "BDS-26-0415-T1", "returned", "QB-RET-1");
     expect(st.docs[doc.id].ebl!.holder).toBe("siam");
     expect(file().bankHold?.released).toMatchObject({ ref: "QB-RET-1", to: expect.any(String) });
     // corrected and presented again: the eBL back with the bank, it holds the goods again
     st.bankSets![0].replacedBy = "BDS-26-0415-T2";
-    st.bankSets!.push({ id: "BDS-26-0415-T2", shipment: FILE, org: "siam", by: "p-somchai", at: AT, docs: [doc.id], terms: [], to: "qibla", presentedAt: AT } as never);
-    pass(seller, "qibla");
+    st.bankSets!.push({ id: "BDS-26-0415-T2", shipment: FILE, org: "siam", by: "p-somchai", at: AT, docs: [doc.id], terms: [], to: "severny", presentedAt: AT } as never);
+    pass(seller, "severny");
     expect(file().bankHold?.released).toBeUndefined();
-    st.bankSets![1].acts = [{ kind: "complying", ref: "QB-HON-2", at: AT, by: "p-dalal" }];
+    st.bankSets![1].acts = [{ kind: "complying", ref: "QB-HON-2", at: AT, by: "p-romanova" }];
     // honoured, the bill goes on to the importer: returning it to the presenter is for refused documents only (Art. 15, 16)
     expect(titleNextNow(st, file(), st.docs[doc.id].ebl!).map((x) => `${x.kind}:${x.to}`)).toEqual(["endorse:kap"]);
     pass(bank, "kap", "QB-REL-7");
@@ -238,10 +238,10 @@ describe("a bill to the order of a bank", () => {
   });
 
   it("goes to that bank by hand, unendorsed: the bank, named on it, endorses it on (byHand)", () => {
-    doc.consignee = "qibla";
+    doc.consignee = "severny";
     // the shipper isn't named on a bill to the bank's order: it hands the bill over, it doesn't endorse it
     expect(byHand(doc.ebl!, doc.consignee)).toBe(true);
-    pass(seller, "qibla");
+    pass(seller, "severny");
     expect(file().events.some((e) => /^eBL handed over by .* to Severny Kapital Bank, which now holds it/.test(e.action.en))).toBe(true);
     expect(file().events.some((e) => /^eBL endorsed by/.test(e.action.en))).toBe(false);
     // from the bank named on it, each holder endorses it
@@ -260,8 +260,8 @@ describe("a straight bill", () => {
     st.docs[doc.id].consignee = "kap";
     const straight = () => titleNext(st, file(), st.docs[doc.id].ebl!, "kap");
     // under the credit, through the issuing bank first, never straight to the buyer ahead of it
-    expect(straight().find((x) => x.expected)?.to).toBe("qibla");
-    pass(seller, "qibla");
+    expect(straight().find((x) => x.expected)?.to).toBe("severny");
+    pass(seller, "severny");
     expect(file().events.at(-1)?.action.en).toMatch(/^Straight eBL passed by/);
     presented("complying");
     pass(bank, "kap", "QB-REL-9");
@@ -273,7 +273,7 @@ describe("a straight bill", () => {
 
 describe("the seller's bank", () => {
   it("is a bank, not the buyer's bank, and changes only before it takes the bill", () => {
-    expect(() => COMMANDS.nameSellerBank(st, seller, FILE, "qibla")).toThrow(/buyer's bank/);
+    expect(() => COMMANDS.nameSellerBank(st, seller, FILE, "severny")).toThrow(/buyer's bank/);
     expect(() => COMMANDS.nameSellerBank(st, seller, FILE, "pearl")).toThrow(/Pick a bank/);
     expect(() => COMMANDS.nameSellerBank(st, imp, FILE, "krung")).toThrow(/Only the seller/);
     COMMANDS.nameSellerBank(st, seller, FILE, "krung");
@@ -303,9 +303,9 @@ describe("the seller's bank", () => {
 
 describe("the parties", () => {
   it("each has its role and the papers the law asks of it", () => {
-    expect(roleOf(st.orgs.qibla)).toBe("bank");
+    expect(roleOf(st.orgs.severny)).toBe("bank");
     expect(roleOf(st.orgs.siam)).toBe("exporter");
-    expect(roleOf(st.orgs.wafra)).toBe("forwarder");
+    expect(roleOf(st.orgs.severput)).toBe("forwarder");
     expect(roleOf(st.orgs.kap)).toBe("importer");
     expect(partyPapers("bank")).toEqual(["BANKLIC", "AUTH"]);
     expect(roleOf(st.orgs.pearl)).toBe("line");

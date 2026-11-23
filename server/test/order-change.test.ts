@@ -13,7 +13,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // withdraw it. Its other corrections (the parties, the origin) apply at once, as before.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "mirqab", person: "p-khalid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "tpartner", person: "p-orlov" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code ?? String(e); } };
@@ -21,7 +21,7 @@ const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { ret
 const heard = (org: string, id: string) => [...st.notices.filter((n) => n.org === org).map((n) => n.title.en), ...st.mails.filter((m) => m.to === org).map((m) => m.subject.en)].filter((t) => t.includes(id));
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-  codes: ["9405420039"], share: true, broker: "mirqab", payment: "advance", billKind: "paper", etd: "2026-10-20", eta: "2026-11-10", ...more,
+  codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-10-20", eta: "2026-11-10", ...more,
 } as NewShipment) as string;
 /** the file with its broker on it, and the order accepted */
 const accepted = (more: Partial<NewShipment> = {}) => { const id = open(more); COMMANDS.acceptShipment(st, broker, id); COMMANDS.answerOrder(st, seller, id, true); return id; };
@@ -54,9 +54,9 @@ describe("a change to the order the supplier accepted", () => {
     expect(file(id).payment).toBe("open");
     expect(orderOf(file(id))?.change).toBeUndefined();
     expect(orderOf(file(id))?.answer).toBe("accepted");
-    expect(heard("gulf", id)).toContain(`Ningbo Everbright Lighting accepted the change to the order · ${id}`);
+    expect(heard("gorizont", id)).toContain(`Ningbo Everbright Lighting accepted the change to the order · ${id}`);
     // (the change is the importer's, made once the supplier accepted it)
-    expect(heard("mirqab", id)).toContain(`Gorizont Trade corrected the shipment's details · ${id}`);
+    expect(heard("tpartner", id)).toContain(`Gorizont Trade corrected the shipment's details · ${id}`);
     expect(heard("ningbo", id).slice(0, heard("ningbo", id).length - before).filter((t) => /corrected the shipment's details/.test(t))).toEqual([]);
     // the file's history: the supplier's answer, then what it made (seen on hosted, SF-26-01054: the other way round)
     const said = file(id).events.map((e) => e.action.en);
@@ -70,8 +70,8 @@ describe("a change to the order the supplier accepted", () => {
     COMMANDS.answerOrderChange(st, seller, id, false, "We sell to new buyers only against advance payment");
     expect(file(id).payment).toBe("advance");
     expect(orderOf(file(id))?.change).toBeUndefined();
-    expect(heard("gulf", id)).toContain(`Ningbo Everbright Lighting declined the change to the order · ${id}`);
-    expect(st.notices.find((n) => n.org === "gulf" && /declined the change/.test(n.title.en))?.body.en).toMatch(/^We sell to new buyers only against advance payment\. The order stands as it accepted it\./);
+    expect(heard("gorizont", id)).toContain(`Ningbo Everbright Lighting declined the change to the order · ${id}`);
+    expect(st.notices.find((n) => n.org === "gorizont" && /declined the change/.test(n.title.en))?.body.en).toMatch(/^We sell to new buyers only against advance payment\. The order stands as it accepted it\./);
   });
 
   it("withdrawn by the importer before the supplier answers: the order stands, and the supplier hears it", () => {

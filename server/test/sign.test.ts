@@ -218,16 +218,16 @@ describe("signing a consequential act", () => {
     expect(sent.to).toBe("tradefinance@volgacredit.com");
     expect(sent.data.code).toMatch(/^\d{6}$/);
     // a typed name alone signs nothing for a bank, nor does a guess at the code
-    expect((await holder.finish(begun.id, { method: "name", name: "Fatima Al-Rashed" })).json().error).toBe("code_needed");
+    expect((await holder.finish(begun.id, { method: "name", name: "Elena Rybakova" })).json().error).toBe("code_needed");
     const wrong = String((Number(sent.data.code) + 1) % 1_000_000).padStart(6, "0");
-    expect((await holder.finish(begun.id, { method: "code", name: "Fatima Al-Rashed", code: wrong })).json().error).toBe("wrong_code");
+    expect((await holder.finish(begun.id, { method: "code", name: "Elena Rybakova", code: wrong })).json().error).toBe("wrong_code");
     // whoever reads the bank's mailbox signs, and the evidence says where the code went
-    const signed = await holder.finish(begun.id, { method: "code", name: "Yousef Al-Mutawa", code: sent.data.code });
+    const signed = await holder.finish(begun.id, { method: "code", name: "Yuri Matveev", code: sent.data.code });
     expect(signed.json()).toEqual({ signature: begun.id, method: "code" });
     // the browser it was typed in keeps a cookie for the window, out of the page's reach
     expect(String(signed.headers["set-cookie"])).toMatch(/^sila_sitting=[\w-]{43}; Max-Age=900; Path=\/api\/sign\/; HttpOnly; SameSite=Strict/);
     const first = (await pool.query("select evidence from signatures where id = $1", [begun.id])).rows[0].evidence;
-    expect(first).toEqual({ name: "Yousef Al-Mutawa", mailbox: "tradefinance@volgacredit.com", sitting: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(first).toEqual({ name: "Yuri Matveev", mailbox: "tradefinance@volgacredit.com", sitting: expect.stringMatching(/^[0-9a-f]{64}$/) });
     // the code isn't in the bank's e-mails on the file, where the link shows them
     const mails = (await pool.query<{ data: unknown }>("select m.data from mails m join orgs o on o.id = m.to_org where o.email = 'tradefinance@volgacredit.com'")).rows;
     expect(JSON.stringify(mails)).not.toContain(sent.data.code);
@@ -235,10 +235,10 @@ describe("signing a consequential act", () => {
     // the same browser's next statement on this link signs on that code, by the same person, without a new one
     const mailed = (await pool.query("select count(*)::int as n from outbox where payload->>'template' = 'signCode'")).rows[0].n;
     const next = await holder.begin("Record: the documents comply", [{ label: "Set", value: "BS-2" }], { name: "recordBankAct", subject: "SF-26-0412" });
-    expect(next).toMatchObject({ methods: ["code"], name: "Yousef Al-Mutawa", confirmed: { at: expect.any(String), until: expect.any(String) } });
+    expect(next).toMatchObject({ methods: ["code"], name: "Yuri Matveev", confirmed: { at: expect.any(String), until: expect.any(String) } });
     expect(next.to).toBeUndefined();
     expect((await holder.finish(next.id, { method: "code", name: "", code: "" })).json()).toEqual({ signature: next.id, method: "code" });
-    expect((await pool.query("select evidence from signatures where id = $1", [next.id])).rows[0].evidence).toEqual({ name: "Yousef Al-Mutawa", mailbox: "tradefinance@volgacredit.com", codeOf: begun.id });
+    expect((await pool.query("select evidence from signatures where id = $1", [next.id])).rows[0].evidence).toEqual({ name: "Yuri Matveev", mailbox: "tradefinance@volgacredit.com", codeOf: begun.id });
     expect((await pool.query("select count(*)::int as n from outbox where payload->>'template' = 'signCode'")).rows[0].n).toBe(mailed);
     // an act on an eBL's title takes its own code
     const title = await holder.begin("Endorse the bill", [{ label: "Bill", value: "B-1" }], { name: "endorseEbl", subject: "SF-26-0412" });
@@ -253,13 +253,13 @@ describe("signing a consequential act", () => {
     const theirs = await importer.begin("Record: the documents comply", [{ label: "Set", value: "BS-4" }], { name: "recordBankAct", subject: "SF-26-0412" });
     expect(theirs.confirmed).toBeUndefined();
     expect(theirs.methods).toEqual(["code"]);
-    expect((await importer.finish(theirs.id, { method: "code", name: "Yousef Al-Mutawa", code: "" })).json().error).toBe("wrong_code");
+    expect((await importer.finish(theirs.id, { method: "code", name: "Yuri Matveev", code: "" })).json().error).toBe("wrong_code");
 
     // five wrong codes and that signing is over: a new one starts with a new code
     const again = await importer.begin("Record: the documents comply", [{ label: "Set", value: "BS-1" }], { name: "recordBankAct", subject: "SF-26-0412" });
     const fresh = (await codeOf()).data.code;
     const off = (n: number) => String((Number(fresh) + n) % 1_000_000).padStart(6, "0");
-    for (let i = 1; i <= 5; i++) expect((await importer.finish(again.id, { method: "code", name: "Yousef Al-Mutawa", code: off(i) })).json().error).toBe("wrong_code");
-    expect((await importer.finish(again.id, { method: "code", name: "Yousef Al-Mutawa", code: fresh })).statusCode).toBe(429);
+    for (let i = 1; i <= 5; i++) expect((await importer.finish(again.id, { method: "code", name: "Yuri Matveev", code: off(i) })).json().error).toBe("wrong_code");
+    expect((await importer.finish(again.id, { method: "code", name: "Yuri Matveev", code: fresh })).statusCode).toBe(429);
   });
 });

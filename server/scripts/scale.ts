@@ -17,7 +17,7 @@ import { appendEvents } from "../src/ledger/events";
 import { OPERATOR } from "@core/gov";
 
 // How Sila fares for a brokerage with many files (docs/build/PREPARATION.md, A9 and T4): the demo's scenario, with its
-// brokerage Al-Mirqab grown to FILES open files (its own files copied, each with its documents, requests, notices,
+// brokerage Tamozhenny Partner grown to FILES open files (its own files copied, each with its documents, requests, notices,
 // messages and history) and PEOPLE people, its notices, messages, e-mails and history at what a state carries of them.
 // Then, for one of its people: the size of their state and the time to build it, a command on one file and on every
 // file shared with a client, and the day's reminders over every file in pages. For a test database only: refused in
@@ -28,7 +28,7 @@ import { OPERATOR } from "@core/gov";
 
 const [what, ...rest] = process.argv.slice(2);
 const opt = (k: string, d: string) => { const i = rest.indexOf(`--${k}`); return i >= 0 ? rest[i + 1] : d; };
-const ORG = "mirqab";
+const ORG = "tpartner";
 const PUBLIC = { publicUrl: "http://localhost:8080" };
 
 /** a copy of `x` with every id in `ids` (as a whole JSON string) renamed */
@@ -61,7 +61,7 @@ function grow(st: State, files: number, people: number): State {
   const first = Object.values(st.people).find((p) => p.org === ORG && !p.left)!;
   for (let n = Object.values(st.people).filter((p) => p.org === ORG).length; n < people; n++) {
     const id = `${first.id}-L${n}`;
-    st.people[id] = { ...first, id, email: `broker${n}@mirqab.load.test`, admin: false, name: { en: `Broker ${n}`, ar: `مخلص ${n}` } };
+    st.people[id] = { ...first, id, email: `broker${n}@tpartner.load.test`, admin: false, name: { en: `Broker ${n}`, ar: `مخلص ${n}` } };
   }
   // what a state carries at most of the company's notices, messages, e-mails and history (projection.ts, RECENT)
   const pad = <K extends "notices" | "messages" | "mails" | "audit">(k: K, mine: (x: State[K][number]) => boolean, to: number) => {
@@ -129,7 +129,7 @@ if (what === "prepare") {
     // the person's account, as signing in would have made it
     let user = (await pool.query<{ user_id: string | null }>("select user_id from people where id = $1", [person])).rows[0].user_id;
     if (!user) {
-      user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ($1, $2, now()) returning id", [`${person.toLowerCase()}@mirqab.load.test`, person])).rows[0].id;
+      user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ($1, $2, now()) returning id", [`${person.toLowerCase()}@tpartner.load.test`, person])).rows[0].id;
       await pool.query("update people set user_id = $1 where id = $2", [user, person]);
     }
     const caller: Caller = { kind: "seat", userId: user, sessionId: "", ws: "broker", actor: { org: ORG, person } };

@@ -22,7 +22,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     const present = async () => {
       await as("trade", "siam", "p-somchai"); await go("/trade/bank-set/?id=SF-26-0415");
       await p.getByRole("button", { name: t("Make the set", "أعدّ المجموعة") }).click(); await p.waitForURL(/set=BDS-/); await p.waitForTimeout(600);
-      await p.getByRole("button", { name: t("Present to Qibla Bank", "قدّمها إلى بنك القبلة") }).click(); await p.waitForTimeout(400);
+      await p.getByRole("button", { name: t("Present to Severny Kapital Bank", "قدّمها إلى بنك القبلة") }).click(); await p.waitForTimeout(400);
       const through = p.getByRole("dialog").locator("#ps-through");
       if (await through.count()) await through.fill("Bangkok Commercial Bank");
       await p.getByRole("button", { name: t("Review and sign", "راجع ووقّع") }).click(); await p.waitForTimeout(500);
@@ -58,7 +58,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await sign(t("Sign and record", "وقّع وسجّل"));
     let s = await file();
     const inv = s.checklist.find((i) => i.type === "INV");
-    ok(inv.state === "needs_correction" && inv.returnedBy === "p-dalal" && /exceeds|يتجاوز/.test(inv.reason.en), `${lang} the invoice is returned for correction, in the bank's words`);
+    ok(inv.state === "needs_correction" && inv.returnedBy === "p-romanova" && /exceeds|يتجاوز/.test(inv.reason.en), `${lang} the invoice is returned for correction, in the bank's words`);
 
     // the seller sees it returned, with what to correct; the importer hears what was returned and what it may do
     await as("trade", "siam", "p-somchai"); await go("/trade/shipment/?id=SF-26-0415#documents");
@@ -85,7 +85,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     ok(new RegExp(t(`Replaced by ${z.id}`, `حلّت محلها ${z.id}`)).test(await body()), `${lang} the refused set says what replaced it`);
 
     // goods consigned to the bank (the bill of lading names it): the bank releases them to the importer, with its reference
-    await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("sila_state")); const f = x.shipments.find((s) => s.id === "SF-26-0415"); const bl = f.checklist.find((i) => i.type === "BL"); x.docs[bl.doc].consignee = "qibla"; f.bankHold = { bank: "qibla" }; localStorage.setItem("sila_state", JSON.stringify(x)); });
+    await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("sila_state")); const f = x.shipments.find((s) => s.id === "SF-26-0415"); const bl = f.checklist.find((i) => i.type === "BL"); x.docs[bl.doc].consignee = "severny"; f.bankHold = { bank: "severny" }; localStorage.setItem("sila_state", JSON.stringify(x)); });
     await p.evaluate(() => localStorage.removeItem("sila_session"));
     await go("/request/?t=t-0415-bank");
     ok(new RegExp(t("Goods consigned to you", "بضاعة مرسلة إليكم")).test(await body()), `${lang} bank: the goods consigned to it, to release`);

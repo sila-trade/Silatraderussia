@@ -13,7 +13,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // permit, Roskomnadzor's document). Sila admin's off is now recorded on the rule; a release's comes back with the release.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, sila = { org: OPERATOR, person: "p-omar" };
+const imp = { org: "gorizont", person: "p-sokolova" }, sila = { org: OPERATOR, person: "p-tarasov" };
 let st: State;
 const rule = (id: string) => st.rules.find((r) => r.id === id)!;
 // LED lamps, whose certificate of conformity the importer brings (ТР ТС 004/2011, 020/2011)

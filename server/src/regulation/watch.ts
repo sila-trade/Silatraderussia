@@ -73,6 +73,21 @@ export function contentOf(lines: string[], s: Pick<Source, "from" | "until" | "i
   return lines.slice(a, b).filter((l) => !s.ignore?.some((re) => re.test(l)));
 }
 
+/**
+ * What an official source says of an act, a line each, for comparing with the last read: on pravo.gov.ru, its wordings
+ * (each with the day it takes effect and whether it is the one in force); on the EAEU's legal portal, its files (a new
+ * wording is a new file) and the acts the portal lists as amending it.
+ */
+export function officialLines(kind: "pravo" | "eaeu", body: string): string[] {
+  if (kind === "pravo") {
+    const reds = (JSON.parse(body) as { redactions?: { redid: number; redcaption?: string; actual?: boolean }[] }).redactions ?? [];
+    return reds.map((r) => `${(r.redcaption ?? "").trim()} [${r.redid}]${r.actual ? " · in force" : ""}`);
+  }
+  const files = [...body.matchAll(/href="(\/upload\/[^"]+)"/g)].map((m) => m[1].split("/").pop()!);
+  const amended = /имеются изменения и дополнения:([^)]{0,4000})\)/.exec(decode(body.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " "));
+  return [...new Set(files)].sort().map((f) => `file ${f}`).concat(amended ? [`amended by: ${amended[1].trim()}`] : []);
+}
+
 /** What the new text says that the old didn't, and the old said that the new doesn't, line by line, each once. */
 export function lineDiff(before: string[], after: string[]) {
   const count = (ls: string[]) => { const m = new Map<string, number>(); for (const l of ls) m.set(l, (m.get(l) ?? 0) + 1); return m; };
@@ -109,11 +124,16 @@ export async function checkSources(pool: Pool, ctx: RegulationCtx, log: Log, for
     if (ctx.waiting?.has(s.id) || (!force && !due(was, ctx.everyHours))) continue;
     const url = ctx.urlOf(s);
     try {
-      const got = await ctx.get(url, { maxBytes: 32 * 1024 * 1024, timeoutMs: 90_000, accept: s.kind === "file" ? "*/*" : "text/html, application/xhtml+xml" });
+      const read = s.kind === "pravo" && s.api && url === s.url ? s.api : url;
+      const got = await ctx.get(read, { maxBytes: 32 * 1024 * 1024, timeoutMs: 90_000, accept: s.kind === "file" ? "*/*" : s.kind === "pravo" ? "application/json" : "text/html, application/xhtml+xml" });
       if (got.status !== 200) throw new Error(`${got.status} from ${new URL(got.url).host}`);
       let text: string, digest: string;
       if (s.kind === "file") { text = ""; digest = sha(got.body); }
-      else {
+      else if (s.kind === "pravo" || s.kind === "eaeu") {
+        const lines = officialLines(s.kind, got.body.toString("utf8"));
+        if (!lines.length) throw new Error(s.kind === "pravo" ? "pravo.gov.ru listed no wording of the act" : "the EAEU's legal portal listed no file of the act");
+        text = lines.join("\n"); digest = sha(text);
+      } else {
         const content = contentOf(pageLines(got.body.toString("utf8")), s);
         if (!content) throw new Error("the page's layout changed: where its content starts or ends wasn't found");
         if (!content.length) throw new Error("the page's content was empty");

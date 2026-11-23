@@ -36,7 +36,7 @@ describe("what the server lets go of", () => {
   });
 
   it("a signature started and not signed within the hour; a signed one is evidence, kept", async () => {
-    const sig = (id: string, state: string, at: string) => pool.query(`insert into signatures (id, state, created_at, org, title, fields, digest, nonce) values ($1, $2, ${at}, 'gulf', 'An invoice', '{}', $3, 'n')`, [id, state, "e".repeat(64)]);
+    const sig = (id: string, state: string, at: string) => pool.query(`insert into signatures (id, state, created_at, org, title, fields, digest, nonce) values ($1, $2, ${at}, 'gorizont', 'An invoice', '{}', $3, 'n')`, [id, state, "e".repeat(64)]);
     await sig("SIG-old-pending", "pending", "now() - interval '2 hours'");
     await sig("SIG-new-pending", "pending", "now() - interval '10 minutes'");
     await sig("SIG-old-signed", "signed", "now() - interval '2 hours'");

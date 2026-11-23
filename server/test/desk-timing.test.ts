@@ -14,7 +14,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const day = (n: number) => new Date(Date.parse(AT) + n * 86_400_000).toISOString();
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 const system = { org: "system", person: "system" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -22,7 +22,7 @@ const person = (org: string) => Object.values(st.people).find((p) => p.org === o
 /** Frozen chickens to Saint Petersburg, cleared by the importer's broker, documents going out as they come in. */
 const open = (x: { etd?: number; eta?: number; auto?: boolean } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes: ["0207121001"], payment: "open", billKind: "paper", etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "mirqab" }) as string;
+    codes: ["0207121001"], payment: "open", billKind: "paper", etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "tpartner" }) as string;
   const s = file(id);
   if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: person(s.awaitingBroker) }, id);
   if (x.auto !== false) COMMANDS.setDistribution(st, imp, id, true);

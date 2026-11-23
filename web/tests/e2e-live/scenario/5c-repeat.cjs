@@ -1,9 +1,9 @@
-// Stage 5c, a repeat order: Al-Sanabel orders more basmati from Shree Annapurna, shipped again with Westcoast. Both
+// Stage 5c, a repeat order: Kolos orders more basmati from Shree Annapurna, shipped again with Westcoast. Both
 // signed up on the first order, so the file names them as they are on Sila (no new records), and each is e-mailed the
 // link to its part of this file. The forwarder drafts the bill of lading in Sila, the supplier approves the draft, the
-// forwarder issues it as an eBL to order; paid, the supplier transfers it to Al-Sanabel, which asks for an amendment
-// (its broker as notify party) that the forwarder reissues. Al-Sanabel's bank, financing this order against the
-// documents, wants paper originals: Al-Sanabel asks for paper instead of the eBL.
+// forwarder issues it as an eBL to order; paid, the supplier transfers it to Kolos, which asks for an amendment
+// (its broker as notify party) that the forwarder reissues. Kolos's bank, financing this order against the
+// documents, wants paper originals: Kolos asks for paper instead of the eBL.
 const { stage } = require("./kit.cjs");
 const { flows } = require("./flows.cjs");
 const C = require("./cast.cjs");
@@ -11,7 +11,7 @@ const C = require("./cast.cjs");
 stage("repeat", async (k) => {
   const { ok, ctx, day, until, signHere, main, go, shot, seen, mail } = k;
   const F = flows(k);
-  const f = { ...C.RICE, vessel: "GULF CRESCENT", voyage: "212W", container: "WCFU7720415", seal: "IN8821177", bl: "WCFF2610214", booking: "WCFF-BK-0214", marks: "AL-SANABEL / SVO / SF2" };
+  const f = { ...C.RICE, vessel: "NEVA CRESCENT", voyage: "212W", container: "WCFU7720415", seal: "IN8821177", bl: "WCFF2610214", booking: "WCFF-BK-0214", marks: "KOLOS / SVO / SF2" };
   const col = await k.as(C.SANABEL.colleague.email, /\/trade\//);
   const imp = await k.as(C.SANABEL.personEmail, /\/trade\//);
 
@@ -68,7 +68,7 @@ stage("repeat", async (k) => {
     // the agent at Saint Petersburg, the one it named on the first file: from the list where Sila's directory has it, else by
     // its name and e-mail again (the same company: each is on Sila once)
     if (await fw.locator("#bl-agent").count() && !(await fw.locator("#bl-agent").inputValue())) {
-      const v = await fw.locator("#bl-agent option").filter({ hasText: /Gulf Bridge/ }).first().getAttribute("value").catch(() => null);
+      const v = await fw.locator("#bl-agent option").filter({ hasText: /Neva Bridge/ }).first().getAttribute("value").catch(() => null);
       if (v) await fw.selectOption("#bl-agent", v);
       else { await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", f.agent.name); await fw.fill("#bl-agent-email", f.agent.email); }
     }
@@ -81,14 +81,14 @@ stage("repeat", async (k) => {
     ok(ebl?.ebl?.state === "active" && ebl.ebl.holder === ctx.rice?.sup, `the forwarder issues the eBL ${f.bl} to order, signed; the supplier holds title`);
   } else ok(false, `the forwarder's link has no way to issue the bill of lading: ${await seen(fw, 30)}`);
 
-  // ---------------------------------------------------------------- paid: the supplier transfers it to Al-Sanabel
+  // ---------------------------------------------------------------- paid: the supplier transfers it to Kolos
   await open(sp, supTok);
-  const transfer = sp.getByRole("button", { name: /^(Endorse|Hand over) to Al-Sanabel/ });
+  const transfer = sp.getByRole("button", { name: /^(Endorse|Hand over) to Kolos/ });
   if (await transfer.count() && await transfer.isEnabled()) {
     await transfer.click(); await sp.waitForTimeout(400);
     await F.sign(sp, f.supplier.contact);
     const moved = await until(col, (st) => Object.values(st.docs).find((d) => d.number === f.bl)?.ebl?.holder === ctx.orgs?.sanabel, 20000);
-    ok(Object.values(moved.docs).find((d) => d.number === f.bl)?.ebl?.holder === ctx.orgs?.sanabel, "paid, the supplier endorses the eBL to Al-Sanabel, signed: title passes");
+    ok(Object.values(moved.docs).find((d) => d.number === f.bl)?.ebl?.holder === ctx.orgs?.sanabel, "paid, the supplier endorses the eBL to Kolos, signed: title passes");
   } else ok(false, `the supplier can't transfer the eBL: ${await seen(sp, 30)}`);
 
   // ---------------------------------------------------------------- the holder asks for an amendment: its broker as notify party
@@ -108,7 +108,7 @@ stage("repeat", async (k) => {
     await dlg.locator("textarea").last().fill("Notify party: our broker, Ras Mytishchi Customs Clearance, please.");
     await dlg.getByRole("button", { name: "Send to the issuer" }).click(); await imp.waitForTimeout(1200);
     const am = await until(col, (st) => !!F.fileOf(st, id)?.bl?.amend);
-    ok(!!F.fileOf(am, id)?.bl?.amend, "Al-Sanabel, holding the eBL, asks the forwarder for an amendment: its broker as notify party");
+    ok(!!F.fileOf(am, id)?.bl?.amend, "Kolos, holding the eBL, asks the forwarder for an amendment: its broker as notify party");
     await go(fw, `/request/bl/?t=${fwTok}`);
     ok(/asked for this change: "Notify party: our broker/.test(await main(fw)), "the forwarder's link shows the amendment asked");
     const notify = fw.locator("#bl-notify");
@@ -120,11 +120,11 @@ stage("repeat", async (k) => {
       const re = await until(col, (st) => F.fileOf(st, id)?.bl?.state === "issued" && F.fileOf(st, id)?.bl?.version > 1, 20000);
       const d = Object.values(re.docs).find((x) => x.number === f.bl);
       ok(F.fileOf(re, id)?.bl?.notify === ctx.orgs?.broker && d?.version > 1 && d.ebl?.holder === ctx.orgs?.sanabel && d.ebl.state === "active",
-        `the forwarder reissues the eBL as version ${d?.version}, signed: the same eBL, still held by Al-Sanabel, the broker its notify party`);
+        `the forwarder reissues the eBL as version ${d?.version}, signed: the same eBL, still held by Kolos, the broker its notify party`);
     } else ok(false, `the forwarder can't reissue the amended eBL: ${await seen(fw, 30)}`);
-  } else ok(false, `Al-Sanabel has no way to ask for an amendment: ${dlg ? (await dlg.innerText()).split("\n").slice(0, 25).join(" / ") : await seen(imp, 30)}`);
+  } else ok(false, `Kolos has no way to ask for an amendment: ${dlg ? (await dlg.innerText()).split("\n").slice(0, 25).join(" / ") : await seen(imp, 30)}`);
 
-  // ---------------------------------------------------------------- Al-Sanabel's bank wants paper: the eBL is switched to paper
+  // ---------------------------------------------------------------- Kolos's bank wants paper: the eBL is switched to paper
   dlg = await openBl();
   if (dlg) {
     const paper = dlg.getByRole("button", { name: "Ask for paper originals instead" });
@@ -135,7 +135,7 @@ stage("repeat", async (k) => {
       // (as DCSA's surrender for a switch to paper: the request goes to the eBL's issuer, which issues the originals)
       const asked = await until(imp, (st) => Object.values(st.docs).find((d) => d.number === f.bl)?.ebl?.state === "surrendering", 20000);
       const a = Object.values(asked.docs).find((x) => x.number === f.bl);
-      ok(a?.ebl?.state === "surrendering" && a.ebl.steps.some((x) => x.kind === "paper"), `Al-Sanabel asks ${f.forwarder.name} for paper originals instead, signed (${a?.ebl?.state})`);
+      ok(a?.ebl?.state === "surrendering" && a.ebl.steps.some((x) => x.kind === "paper"), `Kolos asks ${f.forwarder.name} for paper originals instead, signed (${a?.ebl?.state})`);
       await go(fw, `/request/?t=${fwTok}`, 2000);
       const issue = fw.getByRole("button", { name: /^Issue paper originals$/ });
       if (await issue.count()) {
@@ -152,5 +152,5 @@ stage("repeat", async (k) => {
       ok(/took the eBL back (and issues paper originals|; paper originals follow)/.test(ht), `the file's history records the change of medium: the line took the eBL back and issues paper originals (${ht.split("\n").filter((l) => /eBL/.test(l)).join(" / ")})`);
       await shot(imp, "repeat-history");
     } else ok(false, `no way to ask for paper originals: ${(await dlg.innerText()).split("\n").slice(0, 25).join(" / ")}`);
-  } else ok(false, `Al-Sanabel can't open the eBL on the file: ${await seen(imp, 30)}`);
+  } else ok(false, `Kolos can't open the eBL on the file: ${await seen(imp, 30)}`);
 });

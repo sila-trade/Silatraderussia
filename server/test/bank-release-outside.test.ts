@@ -20,7 +20,7 @@ import { observe } from "@core/workflow/trace";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0415";
-const imp = { org: "kap", person: "p-kap" }, broker = { org: "bahar", person: "p-ali" };
+const imp = { org: "kap", person: "p-kap" }, broker = { org: "deklarant", person: "p-belov" };
 const EN = { L: (b: Bi) => b.en, lang: "en" as const, tx: (en: string) => en };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
@@ -73,10 +73,10 @@ describe("the release by a bank not on Sila", () => {
     expect(canRecordBankRelease(st, file(), imp)).toBe(false);
     expect(() => COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-2")).toThrow(expect.objectContaining({ code: "not_now" }));
     // the broker reads that the documents are out of the bank, not the bank's reference
-    const b = viewFor(st, "bahar").shipments.find((s) => s.id === FILE)!;
+    const b = viewFor(st, "deklarant").shipments.find((s) => s.id === FILE)!;
     expect(b.bankRelease).toBeUndefined();
     expect(b.bankDocs).toBe(false);
-    expect(docsWithBank(viewFor(st, "bahar"), b)).toBeUndefined();
+    expect(docsWithBank(viewFor(st, "deklarant"), b)).toBeUndefined();
   });
 
   it("where the bank is on Sila it records the release itself, and the importer may still record it from the bank's notice", () => {

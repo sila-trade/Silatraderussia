@@ -25,7 +25,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // Fixes from the by-hand eBL runs of 6 November (docs/build/RUN-PLAN.md, R22), each held here.
 
 const AT = "2026-11-06T08:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
@@ -50,7 +50,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 describe("a credit's documents go to the bank, whatever it calls for (R22a)", () => {
   it("a credit calling for the G-mark certificate is presented once that certificate is in with the rest", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "lc", billKind: "paper" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "lc", billKind: "paper" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-11-01", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
     const bank = Object.values(st.orgs).find((o) => o.kind === "bank")!.id;
@@ -73,7 +73,7 @@ describe("a credit's documents go to the bank, whatever it calls for (R22a)", ()
 describe("a place prints as documents write it, not UN/LOCODE's abbreviation (R22a)", () => {
   it("a file leaving Nansha reads Nansha Port, and the abbreviation still finds it", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", locode: "CNNSA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "advance" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance" } as never) as string;
     expect(file(id).origin.place?.en).toBe("Nansha Port");
     expect(placeOf("KRICN")?.name).toBe("Incheon International Airport, Seoul");
     // (the town UNECE puts after a slash, after a comma: manual run 5, M74)
@@ -86,7 +86,7 @@ describe("a place prints as documents write it, not UN/LOCODE's abbreviation (R2
 describe("a file whose eBL the line is drafting on a vessel reads booked on it (R22a)", () => {
   it("the desk and the seller's page say Booked on the vessel, not Not booked yet", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "advance", billKind: "ebl" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "ebl" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     expect(whereNow(file(id), Date.parse(AT)).en).toBe("Not booked yet");
     COMMANDS.askLine(st, sup, id, "pearl");
@@ -103,7 +103,7 @@ describe("the eBL draft keeps the port of loading picked from the list, with its
   it("the draft's save sends the place's code with its name, and the bill keeps both", () => {
     // (the line picked Ningbo, CNNBO, from the list; the draft saved the name alone, and the issued eBL carried no code, 8 November)
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "advance", billKind: "ebl" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "ebl" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     COMMANDS.askLine(st, sup, id, "pearl");
     const line = actor("pearl");
@@ -117,12 +117,12 @@ describe("the eBL issue form says how title passes on this file, along its banks
   it("with no seller's bank, the bill to the issuing bank's order is handed to that bank, never between the banks", () => {
     const k = { payment: "lc" as const, bank: "nbk" };
     expect(eblOrderHint(k, "nbk").en).toMatch(/^Made out to the order of the issuing bank: the shipper hands it over to the bank/);
-    expect(eblOrderHint(k, "gulf").en).toMatch(/^Title passes by endorsement in Sila: the shipper to the issuing bank/);
-    for (const c of ["nbk", "gulf"]) expect(eblOrderHint(k, c).en).not.toMatch(/between the banks|its bank/);
+    expect(eblOrderHint(k, "gorizont").en).toMatch(/^Title passes by endorsement in Sila: the shipper to the issuing bank/);
+    for (const c of ["nbk", "gorizont"]) expect(eblOrderHint(k, c).en).not.toMatch(/between the banks|its bank/);
     // a seller's bank in Sila keeps the path through it
     expect(eblOrderHint({ ...k, sellerBank: "boc" }, "nbk").en).toMatch(/between the banks/);
     // a direct collection goes to the collecting bank, on acceptance under D/A
-    expect(eblOrderHint({ payment: "cad", collection: "da", bank: "nbk" }, "gulf").en).toBe("Title passes by endorsement in Sila: the shipper to the collecting bank with the documents for collection, which endorses it to the buyer on acceptance of the draft.");
+    expect(eblOrderHint({ payment: "cad", collection: "da", bank: "nbk" }, "gorizont").en).toBe("Title passes by endorsement in Sila: the shipper to the collecting bank with the documents for collection, which endorses it to the buyer on acceptance of the draft.");
   });
 });
 
@@ -130,16 +130,16 @@ describe("the eBL's holder not verified sees why it can't pass it on (R22e)", ()
   it("its own verification is named before the next holder's", () => {
     const doc = { id: "d1", type: "EBL", number: "EBL-1", ebl: { form: "straight", holder: "ningbo", steps: [] } } as never;
     st.orgs.ningbo = { ...st.orgs.ningbo, verified: "unverified" } as typeof st.orgs.ningbo;
-    expect(titleStepWords(st, doc, { kind: "transfer", to: "gulf" }, "ningbo").notVerified?.en).toBe("Your company isn't verified on Sila yet: you pass the eBL on once it is.");
+    expect(titleStepWords(st, doc, { kind: "transfer", to: "gorizont" }, "ningbo").notVerified?.en).toBe("Your company isn't verified on Sila yet: you pass the eBL on once it is.");
     st.orgs.ningbo = { ...st.orgs.ningbo, verified: "verified" } as typeof st.orgs.ningbo;
-    expect(titleStepWords(st, doc, { kind: "transfer", to: "gulf" }, "ningbo").notVerified).toBeUndefined();
+    expect(titleStepWords(st, doc, { kind: "transfer", to: "gorizont" }, "ningbo").notVerified).toBeUndefined();
   });
 });
 
 describe("a holder not verified is asked for its verification, not to pass the eBL on (R22e)", () => {
   it("the supplier holding an eBL whose verification is on hold: its step is its verification", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "ebl" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-11-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
     send(id, sup, "INV", { number: "INV-1", date: "2026-11-04", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
@@ -166,17 +166,17 @@ describe("the eBL to order's line on every path the file's banks give (R22a, eve
     expect(h({ payment: "cad", collection: "dp", bank: "nbk", sellerBank: "boc" })).toMatch(/to its bank for collection, then to the collecting bank, which endorses it to the buyer on payment/);
     expect(h({ payment: "cad", collection: "da", bank: "nbk" }, "nbk")).toMatch(/^Made out to the order of the collecting bank: .* on acceptance of the draft\.$/);
     expect(h({ payment: "cad", collection: "dp", bank: "nbk" }, "nbk")).toMatch(/^Made out to the order of the collecting bank: .* on payment\.$/);
-    expect(h({ payment: "cad", collection: "dp", bank: "nbk" }, "gulf")).toMatch(/^Title passes by endorsement in Sila: the shipper to the collecting bank .* on payment\.$/);
+    expect(h({ payment: "cad", collection: "dp", bank: "nbk" }, "gorizont")).toMatch(/^Title passes by endorsement in Sila: the shipper to the collecting bank .* on payment\.$/);
     expect(h({ payment: "lc", bank: "nbk" })).toMatch(/the shipper to the issuing bank/);
     // with no bank, as the shipper's step says: on open account it doesn't wait to be paid (Y12, 8 Nov); a bill to the
     // buyer's order is handed over, one to the shipper's own order endorsed (the hand-over wording)
-    expect(h({ payment: "open", exporter: "ningbo" }, "gulf")).toBe("Made out to the buyer's order: on open account, the shipper hands it over to the buyer in Sila with its documents, and is paid on the date agreed.");
+    expect(h({ payment: "open", exporter: "ningbo" }, "gorizont")).toBe("Made out to the buyer's order: on open account, the shipper hands it over to the buyer in Sila with its documents, and is paid on the date agreed.");
     expect(h({ payment: "open", exporter: "ningbo" }, "ningbo")).toBe("Made out to the shipper's order: on open account, the shipper endorses it to the buyer in Sila with its documents, and is paid on the date agreed.");
-    expect(h({ payment: "advance", exporter: "ningbo" }, "gulf")).toBe("Made out to the buyer's order: paid in advance, the shipper hands it over to the buyer in Sila.");
+    expect(h({ payment: "advance", exporter: "ningbo" }, "gorizont")).toBe("Made out to the buyer's order: paid in advance, the shipper hands it over to the buyer in Sila.");
     expect(h({ payment: "advance", exporter: "ningbo" }, "ningbo")).toBe("Made out to the shipper's order: paid in advance, the shipper endorses it to the buyer in Sila.");
-    expect(h({ payment: "ncv", exporter: "ningbo" }, "gulf")).toBe("Made out to the buyer's order: the shipper hands it over to the buyer in Sila.");
-    for (const payment of ["open", "advance", "ncv"]) expect(h({ payment, exporter: "ningbo" }, "gulf")).not.toMatch(/until paid/);
-    expect(eblOrderHint({ payment: "open", exporter: "ningbo" } as never, "gulf").ar).toBe("صادر لأمر المشتري: في الحساب المفتوح يسلّمه الشاحن إلى المشتري في صلة مع مستنداته، ويُدفع له في الموعد المتفق عليه.");
+    expect(h({ payment: "ncv", exporter: "ningbo" }, "gorizont")).toBe("Made out to the buyer's order: the shipper hands it over to the buyer in Sila.");
+    for (const payment of ["open", "advance", "ncv"]) expect(h({ payment, exporter: "ningbo" }, "gorizont")).not.toMatch(/until paid/);
+    expect(eblOrderHint({ payment: "open", exporter: "ningbo" } as never, "gorizont").ar).toBe("صادر لأمر المشتري: في الحساب المفتوح يسلّمه الشاحن إلى المشتري في صلة مع مستنداته، ويُدفع له في الموعد المتفق عليه.");
     // and in Arabic, each with its own words
     expect(eblOrderHint({ payment: "cad", collection: "da", bank: "nbk" } as never, "nbk").ar).toMatch(/^صادر لأمر البنك المحصِّل/);
   });
@@ -185,7 +185,7 @@ describe("the eBL to order's line on every path the file's banks give (R22a, eve
 describe("a refused surrender: the holder reads who refused it and why, and surrenders again (R22e)", () => {
   it("the line refuses with its reason; the importer's step says so; surrendered again, it is accepted", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "ebl" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
     send(id, sup, "INV", { number: "INV-1", date: "2026-10-15", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
@@ -199,11 +199,11 @@ describe("a refused surrender: the holder reads who refused it and why, and surr
     COMMANDS.answerBl(st, sup, id, true);
     COMMANDS.issueBl(st, line, id, "ebl", true, "gma");
     const e = st.docs[file(id).bl!.doc!];
-    COMMANDS.transferEbl(st, sup, id, e.id, "gulf", "", "", true);
-    expect(e.ebl!.holder).toBe("gulf");
+    COMMANDS.transferEbl(st, sup, id, e.id, "gorizont", "", "", true);
+    expect(e.ebl!.holder).toBe("gorizont");
     const impStep = () => {
-      const v = viewFor(st, "gulf"), s = v.shipments.find((x) => x.id === id)!;
-      const me = { ws: "trade", org: v.orgs.gulf, person: v.people["p-fatima"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
+      const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!;
+      const me = { ws: "trade", org: v.orgs.gorizont, person: v.people["p-sokolova"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
       const p = planFor(s, me, Date.parse(AT), words as never);
       return { title: String(p.title ?? ""), body: String(p.body ?? ""), primary: (p.primary as { label?: string } | undefined)?.label };
     };
@@ -219,7 +219,7 @@ describe("a refused surrender: the holder reads who refused it and why, and surr
     // (the delivery order's row: to the agent accepting the surrender, its own act; to the importer, the agent's)
     const doRow = (org: string) => submitBlockers(st, file(id), actor(org), item(id, "DO")).find((x) => x.code === "ebl_not_surrendered")?.reason.en;
     expect(doRow(agent)).toBe("The delivery order is issued once you accept the eBL's surrender for delivery");
-    expect(doRow("gulf")).toBe(`The delivery order is issued once ${who} accepts the eBL's surrender for delivery`);
+    expect(doRow("gorizont")).toBe(`The delivery order is issued once ${who} accepts the eBL's surrender for delivery`);
     COMMANDS.answerSurrender(st, actor(agent), id, e.id, true);
     expect(e.ebl!.state).toBe("surrendered");
   });
@@ -230,7 +230,7 @@ describe("a holder on its link that hasn't registered is asked to register, not 
     for (const toOrder of [true, false]) {
       st = seed(AT);
       const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-        codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "ebl" } as never) as string;
+        codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
       COMMANDS.answerOrder(st, sup, id, true);
       send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
       send(id, sup, "INV", { number: "INV-1", date: "2026-10-15", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
@@ -245,11 +245,11 @@ describe("a holder on its link that hasn't registered is asked to register, not 
       COMMANDS.issueBl(st, line, id, "ebl", true, "gma");
       const doc = st.docs[file(id).bl!.doc!];
       // the importer is told the eBL's number and who holds it, never "eBL" again under the title (manual run 10, M142)
-      const told = st.notices.filter((n) => n.org === "gulf" && /issued/.test(n.title.en)).pop()!;
+      const told = st.notices.filter((n) => n.org === "gorizont" && /issued/.test(n.title.en)).pop()!;
       expect(told.body.en).toMatch(/^EBL-3, held by Ningbo /);
       expect(told.body.ar).toMatch(/^EBL-3، لدى /);
       expect(sellerStep(id).title).toBe("Pass the eBL on");
-      const next = { kind: toOrder ? "endorse" : "transfer", to: "gulf" };
+      const next = { kind: toOrder ? "endorse" : "transfer", to: "gorizont" };
       expect(titleStepWords(st, doc, next, "ningbo", file(id)).notRegistered).toBeUndefined();
       // the supplier working from its link, no account on Sila
       st.orgs.ningbo = { ...st.orgs.ningbo, member: false } as typeof st.orgs.ningbo;
@@ -263,8 +263,8 @@ describe("a holder on its link that hasn't registered is asked to register, not 
       st.orgs.ningbo = { ...st.orgs.ningbo, verified: "unverified" } as typeof st.orgs.ningbo;
       expect(sellerStep(id).body).toMatch(/once you have and Sila has verified your company\.$/);
       // a bank holding it without its account: Sila's team opens it (a bank doesn't register from its link)
-      st.orgs.qibla = { ...st.orgs.qibla, member: false } as typeof st.orgs.qibla;
-      expect(titleStepWords(st, doc, next, "qibla", { ...file(id), payment: "lc", bank: "qibla" }).notRegistered?.en).toBe("Sila's team opens your bank's account on Sila: you pass the eBL on once it has.");
+      st.orgs.severny = { ...st.orgs.severny, member: false } as typeof st.orgs.severny;
+      expect(titleStepWords(st, doc, next, "severny", { ...file(id), payment: "lc", bank: "severny" }).notRegistered?.en).toBe("Sila's team opens your bank's account on Sila: you pass the eBL on once it has.");
     }
   });
 });
@@ -274,7 +274,7 @@ describe("an eBL to order says so in its consignee box, as the draft the shipper
     const doc = (form: "to_order" | "straight", consignee?: string) => ({ consignee, ebl: { form } }) as never;
     expect(consigneeBox(st, doc("to_order", "ningbo"))).toEqual({ en: "To the order of Ningbo Everbright Lighting Co., Ltd.", ar: "لأمر نينغبو إيفربرايت للإنارة المحدودة" });
     expect(consigneeBox(st, doc("to_order"))?.en).toBe("To order");
-    expect(consigneeBox(st, doc("straight", "gulf"))?.en).toBe("Gorizont Trade LLC");
+    expect(consigneeBox(st, doc("straight", "gorizont"))?.en).toBe("Gorizont Trade LLC");
     expect(consigneeBox(st, doc("straight"))).toBeUndefined();
   });
 });
@@ -282,7 +282,7 @@ describe("an eBL to order says so in its consignee box, as the draft the shipper
 describe("an eBL switched to paper says who issued the originals, and to whom (R22b)", () => {
   it("the holder that asked reads they come to it; the others, to whom", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "ebl" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
     send(id, sup, "INV", { number: "INV-1", date: "2026-10-15", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
@@ -303,15 +303,15 @@ describe("an eBL switched to paper says who issued the originals, and to whom (R
     expect(eblCardWords(st, file(id), doc, "ningbo")!.sub?.en).toBe(`Switched to paper on 6 Nov 2026: ${who} issued the paper originals to you.`);
     expect(eblCardWords(st, file(id), doc, by)!.sub?.en).toBe("Switched to paper on 6 Nov 2026: you issued the paper originals to Ningbo Everbright Lighting.");
     // (a party named on the file that took no step on it: the seller's bank, were there one)
-    file(id).sellerBank = "qibla";
-    expect(eblCardWords(st, file(id), doc, "qibla")!.sub?.en).toBe(`Switched to paper on 6 Nov 2026: ${who} issued the paper originals to Ningbo Everbright Lighting.`);
+    file(id).sellerBank = "severny";
+    expect(eblCardWords(st, file(id), doc, "severny")!.sub?.en).toBe(`Switched to paper on 6 Nov 2026: ${who} issued the paper originals to Ningbo Everbright Lighting.`);
   });
 });
 
 describe("the documents the seller is asked for once its proforma is in, by when they are due (run L9, D464)", () => {
   it("the bill, issued at loading, is due before arrival: not counted as due before the goods ship", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "paper" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "paper" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-8", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
     const n = st.notices.filter((x) => x.org === "ningbo" && /has your proforma/.test(x.title.en)).at(-1)!;
@@ -324,7 +324,7 @@ describe("the documents the seller is asked for once its proforma is in, by when
 describe("an eBL is a سند: masculine wherever its lines speak of it, and its line named as the line (run L10, D463)", () => {
   it("passed on, held, surrendered, issued: no feminine verb for the bill", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "ebl" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-9", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
     COMMANDS.askLine(st, sup, id, "pearl");
@@ -338,22 +338,22 @@ describe("an eBL is a سند: masculine wherever its lines speak of it, and its 
     const doc = st.docs[file(id).bl!.doc!];
     // (held by its shipper: what to do with it)
     expect(eblCardWords(st, file(id), doc, "ningbo")!.sub?.ar).toMatch(/^(سلّموه|انقلوه|ظهّروه)/);
-    COMMANDS.transferEbl(st, sup, id, doc.id, "gulf", "", "", true);
+    COMMANDS.transferEbl(st, sup, id, doc.id, "gorizont", "", "", true);
     // (passed on: the shipper reads where it is now)
-    expect(eblCardWords(st, file(id), doc, "ningbo")!.sub?.ar).toBe(`نُقل، وهو الآن لدى ${st.orgs.gulf.short.ar}.`);
+    expect(eblCardWords(st, file(id), doc, "ningbo")!.sub?.ar).toBe(`نُقل، وهو الآن لدى ${st.orgs.gorizont.short.ar}.`);
     // (the line, its own agent at the port: named as the line, not as a shipping agent)
     const s = { ...file(id), agent: "pearl", line: "pearl" };
     expect(partAr(s, "pearl", "carrier")).toBe("الخط الملاحي");
-    for (const o of ["ningbo", "gulf", "pearl"]) { const w = eblCardWords(st, file(id), doc, o); if (w?.sub) expect(w.sub.ar).not.toMatch(/(نُقلت|وهي|سُلّمت|حُوّلت|انقلوها|سلّموها|ظهّروها|تصلكم عند نقلها|لم تعد سارية)/); }
+    for (const o of ["ningbo", "gorizont", "pearl"]) { const w = eblCardWords(st, file(id), doc, o); if (w?.sub) expect(w.sub.ar).not.toMatch(/(نُقلت|وهي|سُلّمت|حُوّلت|انقلوها|سلّموها|ظهّروها|تصلكم عند نقلها|لم تعد سارية)/); }
   });
 });
 
 describe("Sila's reviewer sending a supplier's application back is between Sila and the supplier (the owner, 6 November)", () => {
   it("the buyer and its broker read only that it is being verified: no reason, no notice, nothing on the file; the supplier reads why", () => {
     const note = "The registration number on the extract doesn't match the one given";
-    COMMANDS.decideVerification(st, { org: "sila", person: "p-mariam" }, "KYB-0091", false, note);
+    COMMANDS.decideVerification(st, { org: "sila", person: "p-grigorieva" }, "KYB-0091", false, note);
     expect(st.orgs.izmir.kyb!.refused!.reasons[0].en).toBe(note);
-    for (const org of ["sahara", "mirqab"]) {
+    for (const org of ["yugstroy", "tpartner"]) {
       const v = viewFor(st, org);
       expect(v.orgs.izmir.kyb?.refused, org).toBeUndefined();
       // (the verifications, e-mails and audit are the server's to keep to their own company: core/projection.ts)
@@ -386,11 +386,11 @@ describe("a supplier's address mistyped when the file was opened: the importer t
 describe("the importer booking its own carriage is offered the booking's dates (manual run 11, M143)", () => {
   it("EXW by air, no forwarder: its step adds the dates, and names a forwarder on its own", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "EXW Ningbo",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "open" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "EXW", total: 312000, lines });
-    const v = viewFor(st, "gulf"), s = v.shipments.find((x) => x.id === id)!;
-    const me = { ws: "trade", org: v.orgs.gulf, person: v.people["p-fatima"], actor: imp, admin: true, licensed: true, st: v };
+    const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!;
+    const me = { ws: "trade", org: v.orgs.gorizont, person: v.people["p-sokolova"], actor: imp, admin: true, licensed: true, st: v };
     const p = planFor(s, me as never, Date.parse(AT), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
     expect(p.title).toBe("Book the carriage");
     expect(p.body).toMatch(/Add the dates once booked/);
@@ -402,8 +402,8 @@ describe("the importer booking its own carriage is offered the booking's dates (
 
 describe("a list of documents names who sent each, never the reader itself (manual run 11, M144)", () => {
   it("its own air waybill reads without its own name; another's, with that company's", () => {
-    expect(sentByWords(st, { submittedBy: "gulf" }, "gulf")).toBeUndefined();
-    expect(sentByWords(st, { submittedBy: "ningbo" }, "gulf")).toEqual(st.orgs.ningbo.short);
+    expect(sentByWords(st, { submittedBy: "gorizont" }, "gorizont")).toBeUndefined();
+    expect(sentByWords(st, { submittedBy: "ningbo" }, "gorizont")).toEqual(st.orgs.ningbo.short);
   });
 });
 
@@ -429,7 +429,7 @@ describe("a tariff preference names what it gives and the goods' country before 
 describe("the insurance certificate's first step says each act once (manual run 13, M147)", () => {
   it("the supplier insures the goods, gets the certificate and submits it", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "open" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
     const it = file(id).checklist.find((i) => i.type === "INSCERT")!;
     const w = sheetWords(st, file(id), it, imp, Date.parse(AT));
     const first = w.steps[0].text;
@@ -450,7 +450,7 @@ describe("money is written by one formatter, prices to their own decimals (manua
   });
   it("the credit application and a corrected version write the proforma's money that way", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "lc" } as never) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "lc" } as never) as string;
     const s = file(id), row = s.checklist.find((i) => i.type === "PROFORMA")!;
     const pf = { id: "pf-m148", type: "PROFORMA", number: "PI-2026-0418", currency: "USD", total: 17280, at: AT, submittedBy: "ningbo",
       lines: [{ desc: { en: "Dried apricots", ar: "مشمش مجفف" }, qty: 1800, unit: "carton", unitPrice: 9.6, value: 17280 }] } as never;

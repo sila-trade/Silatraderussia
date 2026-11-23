@@ -52,7 +52,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   await adm.screenshot({ path: `${OUT}/screening-1-lists.png`, fullPage: true });
 
   // ---- a company registers; an importer adds a supplier
-  const reg = await fetch(`${B}/api/auth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "trading", company: { name: "Al Rasheed Trust Co.", cr: "CR-901177", city: "Moscow", email: "info@rasheed.example", licence: "IL-2026-09", customsCode: "190117" }, person: { name: "Huda Al-Sabah", role: "Owner", email: "owner@rasheed.example" }, password: "a-long-new-password-1" }) });
+  const reg = await fetch(`${B}/api/auth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "trading", company: { name: "Al Rasheed Trust Co.", cr: "CR-901177", city: "Moscow", email: "info@rasheed.example", licence: "IL-2026-09", customsCode: "190117" }, person: { name: "Galina Sokolova", role: "Owner", email: "owner@rasheed.example" }, password: "a-long-new-password-1" }) });
   ok(reg.status === 201, "a company registers");
   // it confirms its address and finishes registering with its papers: then its application, checked, is the reviewer's
   const RPW = "a-long-new-password-1";
@@ -76,7 +76,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   }
   ok(given === 4, `the new company gives its four papers (${given})`);
   const imp = await page();
-  await login(imp, "fatima@gulfhorizon.ru", /\/trade\//);
+  await login(imp, "fatima@gorizonttrade.ru", /\/trade\//);
   const csrf = (await (await imp.request.get(`${B}/api/auth/me`)).json()).csrf;
   const invited = await imp.request.post(`${B}/api/commands/inviteOrg`, { headers: { "x-sila-csrf": csrf }, data: { args: ["Mahan Air", "IR", "cargo@mahan.example", "exporter"], key: `k-${Date.now()}` } });
   const org = (await invited.json()).result;
@@ -113,7 +113,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   // (decided, it is with the decided ones)
   await tab(adm, "Decided");
   const cleared = adm.locator("li").filter({ hasText: "Mahan Air" }).filter({ hasText: "Sanctions screening" }).first();
-  ok(/Cleared · Mariam Al-Ali/.test(await cleared.innerText()), "the reviewer cleared it, by name");
+  ok(/Cleared · Maria Alekseeva/.test(await cleared.innerText()), "the reviewer cleared it, by name");
   await adm.screenshot({ path: `${OUT}/screening-3-cleared.png`, fullPage: true });
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);

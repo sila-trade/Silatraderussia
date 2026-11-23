@@ -14,18 +14,18 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // the banks don't examine the charter party itself.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
-  codes: ["1006302100"], share: true, broker: "mirqab", payment: "open", billKind: "paper", bulk: true, etd: "2026-10-10", eta: "2026-10-30", ...more,
+  codes: ["1006302100"], share: true, broker: "tpartner", payment: "open", billKind: "paper", bulk: true, etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
-beforeEach(() => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); st.orgs.qibla = { ...st.orgs.qibla, member: true }; });
+beforeEach(() => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); st.orgs.severny = { ...st.orgs.severny, member: true }; });
 
 describe("bulk on a chartered vessel", () => {
   it("travels under a charter party bill of lading, with the seller's weight certificate instead of a packing list", () => {
@@ -57,12 +57,12 @@ describe("bulk on a chartered vessel", () => {
     const bl = item(id, "BL")!;
     // (issued by the master or the owners' agent, uploaded as issued: no containers)
     FORM.submitDocument(st, { org: bl.owner, person: Object.values(st.people).find((x) => x.org === bl.owner)!.id }, id, bl.key, pdf("cpbl"), "link", undefined,
-      { number: "CP-26-0412", date: "2026-10-12", vessel: "MV Gulf Harvest", voyage: "12", consignee: "gulf", grossKg: 24_800_000 });
+      { number: "CP-26-0412", date: "2026-10-12", vessel: "MV Gulf Harvest", voyage: "12", consignee: "gorizont", grossKg: 24_800_000 });
     const row = () => againstTerms(st, file(id)).find((r) => r.label.en === "Charter party");
     expect(row()).toMatchObject({ ok: false });
     expect(row()?.detail.en).toMatch(/subject to a charter party, as a charter party bill of lading must/);
     FORM.submitDocument(st, { org: bl.owner, person: Object.values(st.people).find((x) => x.org === bl.owner)!.id }, id, bl.key, pdf("cpbl-2"), "link", undefined,
-      { number: "CP-26-0412", date: "2026-10-12", vessel: "MV Gulf Harvest", voyage: "12", consignee: "gulf", grossKg: 24_800_000, charterParty: "2026-09-02" });
+      { number: "CP-26-0412", date: "2026-10-12", vessel: "MV Gulf Harvest", voyage: "12", consignee: "gorizont", grossKg: 24_800_000, charterParty: "2026-09-02" });
     expect(row()).toMatchObject({ ok: true });
     expect(row()?.detail.en).toBe("The bill is subject to the charter party dated 2 Sept 2026");
   });

@@ -25,7 +25,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // (docs/build/RUN-PLAN.md, D565 on).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
@@ -37,7 +37,7 @@ const send = (id: string, t: string, fields: Record<string, unknown>) => {
 };
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   return id;
@@ -49,7 +49,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 describe("customs alone sees the file: one body, \"sees\" (D565, M1 F4, M5 F46)", () => {
   it("\"Baltic customs post (electronic declaration centre) sees it … with the documents it uses\"; with an agency, they see it", () => {
     const id = open();
-    const one = customsSwitchWords(st, file(id), "gulf").state.en;
+    const one = customsSwitchWords(st, file(id), "gorizont").state.en;
     expect(one).toMatch(/^Baltic customs post \(electronic declaration centre\) sees it\b/);
     expect(one).toMatch(/the documents it uses\b/);
   });
@@ -69,7 +69,7 @@ describe("the duty on filing a file Sila puts none on: Sila's estimate, never cu
 describe("the containers' check: one sentence, each note after the first in lower case (D567, M1 F23)", () => {
   it("\"…its check digit should be 2; container BCLU4012246…\"", () => {
     const id = open({ billKind: "paper", payment: "advance", etd: "2026-09-28", eta: "2026-10-20" });
-    send(id, "BL", { number: "BCLN-1", date: "2026-09-30", vessel: "MARMARA STAR", voyage: "2646E", consignee: "gulf", container: "BCLU4012231, BCLU4012246" });
+    send(id, "BL", { number: "BCLN-1", date: "2026-09-30", vessel: "MARMARA STAR", voyage: "2646E", consignee: "gorizont", container: "BCLU4012231, BCLU4012246" });
     const c = file(id).checks.find((x) => x.key === "references");
     expect(c?.state).toBe("warn");
     expect(c!.detail.en).toMatch(/^Container BCLU4012231 on the B\/L: its check digit should be \d; container BCLU4012246 on the B\/L: /);
@@ -91,8 +91,8 @@ describe("the eBL held: its holder reads \"you\", its charges are the line's own
     setEnv({ fabricate: false, sandbox: true, now: () => Date.parse("2026-10-20T09:00:00.000Z") });
     const sup = actor("ningbo"), lines = [{ desc: { en: "Water heaters", ar: "سخانات مياه" }, hs: "8516101100", qty: 1200, unit: "PCE", unitPrice: 260, value: 312000, origin: "CN", packages: 1200, grossKg: 24000, netKg: 22000 }];
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["8516101100"], share: true, broker: "mirqab", payment: "open", billKind: "ebl" } as never) as string;
-    COMMANDS.acceptShipment(st, actor("mirqab"), id);
+      codes: ["8516101100"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
+    COMMANDS.acceptShipment(st, actor("tpartner"), id);
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
     send(id, "INV", { number: "INV-1", date: "2026-10-15", currency: "USD", incoterm: "CFR", total: 312000, lines });
@@ -106,9 +106,9 @@ describe("the eBL held: its holder reads \"you\", its charges are the line's own
     COMMANDS.answerBl(st, sup, id, true);
     COMMANDS.issueBl(st, line, id, "ebl", true, "gma");
     const e = st.docs[file(id).bl!.doc!];
-    COMMANDS.transferEbl(st, sup, id, e.id, "gulf", "", "", true);
+    COMMANDS.transferEbl(st, sup, id, e.id, "gorizont", "", "", true);
     const held = (org: string) => submitBlockers(st, file(id), actor(org), item(id, "DO")).find((x) => x.code === "ebl_not_surrendered")?.reason.en;
-    expect(held("gulf")).toBe("The delivery order is issued against the eBL's surrender for delivery, and you still hold it");
+    expect(held("gorizont")).toBe("The delivery order is issued against the eBL's surrender for delivery, and you still hold it");
     expect(checklistRowWords(st, file(id), item(id, "DO"), imp, { surrender: e.id }).surrender?.en).toMatch(/once you surrender the eBL and its charges are paid\.$/);
   });
 });
@@ -136,8 +136,8 @@ describe("the walks' page check: a heading naming a company, its line naming it 
 describe("the leads name the company their title names once (D571, M1 F2)", () => {
   it("the importer after opening: the supplier in the title alone", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
-    const p = planOf("gulf", id);
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+    const p = planOf("gorizont", id);
     expect(p.title).toMatch(/^Waiting for Ningbo Everbright Lighting to accept your order$/);
     expect(p.body).toMatch(/The file moves on once it is accepted\.$/);
   });
@@ -148,20 +148,20 @@ describe("the broker's delivery order on a paper bill the importer's bank releas
     const day = (d: string) => setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(`${d}T09:00:00.000Z`) });
     const lamps = { hs: "9405420039", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" } as never) as string;
-    COMMANDS.acceptShipment(st, actor("mirqab"), id); COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" } as never) as string;
+    COMMANDS.acceptShipment(st, actor("tpartner"), id); COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, lines: [lamps] });
     send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, marks: "GULF / RUSSIA / 1-100", lines: [lamps] });
     day("2026-10-11");
-    send(id, "BL", { number: "BL-1", date: "2026-10-10", consignee: "gulf" });
+    send(id, "BL", { number: "BL-1", date: "2026-10-10", consignee: "gorizont" });
     const first = releasePlan(st, file(id))!;
     COMMANDS.releaseDocuments(st, imp, id, first.to, first.docs);
     day("2026-10-31");
-    COMMANDS.askForOrder(st, actor("mirqab"), id, "gma");
+    COMMANDS.askForOrder(st, actor("tpartner"), id, "gma");
     // (the originals came through the importer's bank, which the broker's view doesn't name)
     file(id).originals = { ...(file(id).originals ?? {}), how: "bank", receivedAt: "2026-10-29T09:00:00.000Z" } as never;
-    const v = viewFor(st, "mirqab"), seen = v.shipments.find((x) => x.id === id)!, o = v.orgs.mirqab, pp = Object.values(v.people).find((x) => x.org === "mirqab")!;
-    const p = planFor(seen, { ws: "broker", org: o, person: pp, actor: { org: "mirqab", person: pp.id }, admin: true, licensed: true, st: v } as never, Date.parse("2026-10-31T09:00:00.000Z"), words as never)!;
+    const v = viewFor(st, "tpartner"), seen = v.shipments.find((x) => x.id === id)!, o = v.orgs.tpartner, pp = Object.values(v.people).find((x) => x.org === "tpartner")!;
+    const p = planFor(seen, { ws: "broker", org: o, person: pp, actor: { org: "tpartner", person: pp.id }, admin: true, licensed: true, st: v } as never, Date.parse("2026-10-31T09:00:00.000Z"), words as never)!;
     expect(p.title).toBe("Collect the delivery order from Nevsky Shipping Agency");
     expect(times(p.body, "Gorizont Trade")).toBe(1);
     expect(p.body).toMatch(/The importer's bank has released the originals to it\./);
@@ -174,8 +174,8 @@ describe("the credit's documents and their rows name the beneficiary once (D572,
   });
   it("a row from the company its block names already reads \"Not in yet\"; from another, \"From\" it", () => {
     const it0 = { owner: "ningbo", state: "to_submit" } as never;
-    expect(callStatus(st, { item: it0, in: false }, "qibla", "ningbo").en).toBe("Not in yet");
-    expect(callStatus(st, { item: it0, in: false }, "qibla").en).toMatch(/^From /);
+    expect(callStatus(st, { item: it0, in: false }, "severny", "ningbo").en).toBe("Not in yet");
+    expect(callStatus(st, { item: it0, in: false }, "severny").en).toMatch(/^From /);
   });
 });
 
@@ -188,11 +188,11 @@ describe("the proforma's line under a collection says whose terms (D573, M2 F28)
 
 describe("the importer's refusal, a done row, in the past (D574, M3 F38)", () => {
   it("\"You refused to accept the draft\"; by name to others, \"… refused the documents\"", () => {
-    const id = open({ payment: "cad", collection: "da", bank: "qibla" });
-    const set = { id: "SET-1", shipment: id, org: "ningbo", to: "qibla", docs: [], at: AT, drawee: { pay: false, at: AT, by: "p-fatima", reason: "Cash flow" } } as unknown as BankSet;
-    expect(draweeSaidWords(st, file(id), set, false, "gulf")!.en).toBe("You refused to accept the draft");
+    const id = open({ payment: "cad", collection: "da", bank: "severny" });
+    const set = { id: "SET-1", shipment: id, org: "ningbo", to: "severny", docs: [], at: AT, drawee: { pay: false, at: AT, by: "p-sokolova", reason: "Cash flow" } } as unknown as BankSet;
+    expect(draweeSaidWords(st, file(id), set, false, "gorizont")!.en).toBe("You refused to accept the draft");
     file(id).collection = "dp";
-    expect(draweeSaidWords(st, file(id), set, false, "qibla")!.en).toBe("Gorizont Trade refused the documents");
+    expect(draweeSaidWords(st, file(id), set, false, "severny")!.en).toBe("Gorizont Trade refused the documents");
   });
 });
 
@@ -384,7 +384,7 @@ describe("a shipment asked of a broker: its documents listed as one line, and wh
     expect(items).toMatch(/Commercial invoice, (packing list|certificate of origin, form A)/);
     expect(items).not.toMatch(/, [A-Z][a-z]+ (list|certificate|invoice|note)\b/);
     expect(card().docsReach.en).toBe(`You get them as ${st.orgs[s.importer].short!.en} sends them on to you.`);
-    s.autoRelease = { by: "p-fatima", at: AT };
+    s.autoRelease = { by: "p-sokolova", at: AT };
     expect(card().docsReach.en).toBe("You get them once you accept.");
   });
 });
@@ -498,11 +498,11 @@ describe("the importer's own overdue document leads before recording the origina
     expect(s.originalsSent).toBeTruthy();
     const held = releasePlan(st, s);
     if (held) COMMANDS.releaseDocuments(st, imp, id, held.to, held.docs);
-    expect(planOf("gulf", id).title).toMatch(/import permit/i);
+    expect(planOf("gorizont", id).title).toMatch(/import permit/i);
     send(id, "IMPPERMIT", { number: "RSN-IMP-26-44718", date: "2026-09-27" });
     const plan = releasePlan(st, file(id));
     if (plan) COMMANDS.releaseDocuments(st, imp, id, plan.to, plan.docs);
-    expect(planOf("gulf", id).title).toMatch(/Record the original bills of lading received/);
+    expect(planOf("gorizont", id).title).toMatch(/Record the original bills of lading received/);
   });
 });
 
@@ -542,7 +542,7 @@ describe("a sheet says who the bill and the freight invoice come from, as the he
     const id = open({ country: "AU", post: "novorossiysk", incoterm: "FOB Fremantle", codes: ["0104101000"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     const s = file(id);
-    const words = (t: string) => { const it = s.checklist.find((i) => i.type === t)!; return sheetWords(st, s, it, actor(it.owner === s.importer ? "gulf" : it.owner), Date.parse(AT)).now?.en ?? ""; };
+    const words = (t: string) => { const it = s.checklist.find((i) => i.type === t)!; return sheetWords(st, s, it, actor(it.owner === s.importer ? "gorizont" : it.owner), Date.parse(AT)).now?.en ?? ""; };
     expect(words("FREIGHT")).toMatch(/get it from the shipping line/);
     s.bulk = true;
     expect(words("FREIGHT")).toMatch(/get it from the vessel's owners/);
@@ -604,12 +604,12 @@ describe("the importer waits for its broker to collect the delivery order from t
     for (const i of s.checklist) if (i.type !== "DO" && i.state === "to_submit") i.state = "checked";
     const dO = item(id, "DO");
     expect(s.agent).toBeFalsy();
-    expect(dO.owner).toBe("mirqab");
-    const p = planOf("gulf", id);
+    expect(dO.owner).toBe("tpartner");
+    const p = planOf("gorizont", id);
     expect(p.title).toMatch(/^Waiting for .+ to collect the delivery order from the shipping agent$|^Mark the goods released once customs releases them$/);
     expect(p.title).not.toMatch(/to send/);
-    const v = viewFor(st, "gulf"), vs = v.shipments.find((x) => x.id === id)!, o = v.orgs.gulf, pp = Object.values(v.people).find((x) => x.org === "gulf")!;
-    const me = { ws: "trade", org: o, person: pp, actor: { org: "gulf", person: pp.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
+    const v = viewFor(st, "gorizont"), vs = v.shipments.find((x) => x.id === id)!, o = v.orgs.gorizont, pp = Object.values(v.people).find((x) => x.org === "gorizont")!;
+    const me = { ws: "trade", org: o, person: pp, actor: { org: "gorizont", person: pp.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
     const ar = planFor(vs, me, Date.parse(AT), { L: (x: { ar: string }) => x.ar, lang: "ar", tx: (_en: string, a: string) => a } as never)!;
     expect(ar.title).toMatch(/^بانتظار أن يستلم .+ إذن التسليم من الوكيل الملاحي$/);
   });
@@ -622,7 +622,7 @@ describe("the declaration's marks are the goods' marks a checked document states
     send(id, "INV", { number: "PBE/EX/26-27/0412", date: "2026-09-30", currency: "USD", incoterm: "FOB Kandla", marks: "BAYAN / RUSSIA / PBE-0412", packages: 10000, grossKg: 502000,
       lines: [{ desc: { en: "Basmati rice", ar: "أرز بسمتي" }, hs: "1006302100", qty: 500000, unit: "KGM", unitPrice: 1.15, value: 575000, netKg: 500000, grossKg: 502000, packages: 10000, origin: "IN" }] });
     expect(file(id).bulk).toBe(true);
-    const rows = sheetRows(st, file(id), st.orgs.mirqab, words as never);
+    const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
     const marks = rows.find((r) => r.k === "Marks and numbers")!;
     expect(marks.v).toBe("BAYAN / RUSSIA / PBE-0412");
     expect(marks.from?.type).toBe("INV");
@@ -742,7 +742,7 @@ describe("a seller that still sends the originals keeps its link past the declar
     const { canReceiveBills } = await import("@core/policy");
     expect(canReceiveBills(st, file(id), imp)).toBe(true);
     // (its step while the goods are on their way, beside the release once they are here)
-    expect(planOf("gulf", id).primary).toMatchObject({ kind: "billsIn", label: "Record the originals received" });
+    expect(planOf("gorizont", id).primary).toMatchObject({ kind: "billsIn", label: "Record the originals received" });
     const { originalsAt } = await import("@core/bills");
     expect(originalsAt(st, file(id))).toBe("toImporter");
     COMMANDS.receiveBills(st, imp, id);
@@ -776,7 +776,7 @@ describe("a transfer to another account than the proforma's (manual run 9, M132,
     expect(toSeller.map((n) => n.body.en).join(" ")).toMatch(/it differs from your proforma invoice: see how in Sila\./);
     expect(toSeller.map((n) => `${n.body.en} ${n.body.ar}`).join(" ")).not.toMatch(/TR\d\d/);
     // the importer: what it can do, and the new transfer's confirmation one click away
-    const p = planOf("gulf", id);
+    const p = planOf("gorizont", id);
     expect(p.tone).toBe("wait");
     expect(p.body).toMatch(/It went to account TR21 .*, not the proforma's TR83 .*\. If the money didn't reach your supplier, ask your bank to recall the transfer, pay as the proforma invoice asks, and send that transfer's confirmation\./);
     expect(p.secondary).toMatchObject({ kind: "submit", key: item(id, "SETTLE").key, label: "Send the new transfer's confirmation" });
@@ -787,14 +787,14 @@ describe("a transfer to another account than the proforma's (manual run 9, M132,
     // the seller hears of the new transfer as of the first: it traces the payment by its reference
     const again = st.notices.filter((n) => !before2.has(n) && n.org === "ningbo");
     expect(again.map((n) => n.body.en).join(" ")).toMatch(/Its bank's transfer confirmation KHB-2 is on the file\. Confirm in Sila once the money reaches your account/);
-    const q = planOf("gulf", id);
+    const q = planOf("gorizont", id);
     expect(q.body).not.toMatch(/recall/);
     expect(q.secondary).toBeUndefined();
     // the money in, the seller ships: its originals go by courier, the agent issuing the delivery order against one (M134)
     COMMANDS.confirmPayment(st, actor("ningbo"), id);
     send(id, "INV", { number: "INV-9", date: "2026-09-30", currency: "USD", incoterm: "CFR", total: 14700, lines: lines.map((l) => ({ ...l, origin: "CN", packages: 150, netKg: 3600, grossKg: 4050 })) });
     for (const i of file(id).checklist.filter((x) => !x.doc && x.owner === "ningbo" && x.type !== "BL")) send(id, i.type, {});
-    send(id, "BL", { number: "LCCL-9", date: "2026-09-30", vessel: "LEVANT STAR", voyage: "1", consignee: "gulf", originals: 3 });
+    send(id, "BL", { number: "LCCL-9", date: "2026-09-30", vessel: "LEVANT STAR", voyage: "1", consignee: "gorizont", originals: 3 });
     expect(planOf("ningbo", id).body).toMatch(/^Send the original bills of lading by courier: .+ issues the delivery order against one of them\. Record the courier and tracking number\.$/);
   });
 });

@@ -10,7 +10,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // first, as the first supplier did.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const adminOf = (org: string) => Object.values(st.people).find((p) => p.org === org && p.admin && !p.left)!;
@@ -58,12 +58,12 @@ describe("a supplier declines, and the importer names another (R16)", () => {
   it("Sila suspends the supplier mid-file: the importer and its broker are told, and again when it is reinstated", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "mumbai", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["9405420039"], share: false, payment: "open", billKind: "swb" }) as string;
-    COMMANDS.appointBroker(st, imp, "mirqab", false, id);
-    COMMANDS.suspendOrg(st, { org: "sila", person: "p-mariam" }, "mumbai", "Its commercial registration expired.");
+    COMMANDS.appointBroker(st, imp, "tpartner", false, id);
+    COMMANDS.suspendOrg(st, { org: "sila", person: "p-grigorieva" }, "mumbai", "Its commercial registration expired.");
     const told = (org: string, re: RegExp) => st.notices.some((n) => n.org === org && re.test(n.title.en) && n.title.en.includes(id));
-    expect(told("gulf", /Mumbai Spice Exports is suspended on Sila/)).toBe(true);
-    expect(st.notices.find((n) => n.org === "gulf" && n.title.en.includes(id))?.body.en).toMatch(/^Its commercial registration expired\. It can't act on this file/);
-    COMMANDS.suspendOrg(st, { org: "sila", person: "p-mariam" }, "mumbai", null);
-    expect(told("gulf", /active on Sila again/)).toBe(true);
+    expect(told("gorizont", /Mumbai Spice Exports is suspended on Sila/)).toBe(true);
+    expect(st.notices.find((n) => n.org === "gorizont" && n.title.en.includes(id))?.body.en).toMatch(/^Its commercial registration expired\. It can't act on this file/);
+    COMMANDS.suspendOrg(st, { org: "sila", person: "p-grigorieva" }, "mumbai", null);
+    expect(told("gorizont", /active on Sila again/)).toBe(true);
   });
 });

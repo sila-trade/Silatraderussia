@@ -11,8 +11,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // line issues one, none comes in from another platform or a carrier's system, and a bill is on paper or a sea waybill.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
-const OPEN = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], payment: "open" as const, share: false, broker: "mirqab" };
+const imp = { org: "gorizont", person: "p-sokolova" };
+const OPEN = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], payment: "open" as const, share: false, broker: "tpartner" };
 let st: State;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -39,7 +39,7 @@ describe("the eBL switch", () => {
 
   it("off: an eBL from another platform or a carrier's own system is not taken in", () => {
     setEnv({ ebl: false });
-    const r = { td: "TD-1", number: "EBL-1", holder: "gulf", shipper: "ningbo", carrier: "msc", platform: "WAVE", history: [] };
+    const r = { td: "TD-1", number: "EBL-1", holder: "gorizont", shipper: "ningbo", carrier: "msc", platform: "WAVE", history: [] };
     expect(COMMANDS.receiveEbl(st, null, r as never)).toBeUndefined();
     expect(COMMANDS.eblIssuedByCarrier(st, null, "msc", r as never)).toBeUndefined();
   });

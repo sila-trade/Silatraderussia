@@ -20,13 +20,13 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // amendment (12), a bank's request with a past day kept and flagged (15).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
-  incoterm: "CFR Saint Petersburg", codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as never) as string;
+  incoterm: "CFR Saint Petersburg", codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as never) as string;
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 const planOf = (org: string, id: string) => {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org)!;
@@ -46,19 +46,19 @@ beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, 
 describe("2. the purchase order comes first: the supplier accepts it, then sends its proforma (TRADE-FLOWS S2–S3)", () => {
   it("is the file's first step, under way until the supplier accepts it, and the importer waits for that", () => {
     const id = open();
-    COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
-    COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+    COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
+    COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     // (the broker's appointment, signed as the file opened, is done before it: finished steps lead)
     const steps = stepsOf(file(id), now, true, st.bankSets ?? [], st.docs), keys = steps.map((x) => x.key);
     expect(steps.find((x) => x.state !== "done")).toMatchObject({ key: "order", who: ["ningbo"], state: "now" });
     expect(keys.indexOf("order")).toBeLessThan(keys.indexOf("proforma"));
     expect(stepsOf(file(open()), now, true, st.bankSets ?? [], st.docs)[0].key).toBe("order");
-    const p = planOf("gulf", id);
+    const p = planOf("gorizont", id);
     expect(p.title).toMatch(/^Waiting for .+ to accept your order$/);
     expect(p.body).toMatch(/^Once it accepts, it sends the proforma invoice\. /);
     COMMANDS.answerOrder(st, supplier, id, true);
     expect(stepsOf(file(id), now, true, st.bankSets ?? [], st.docs).find((x) => x.key === "order")?.state).toBe("done");
-    expect(planOf("gulf", id).title).toMatch(/^Waiting for /);
+    expect(planOf("gorizont", id).title).toMatch(/^Waiting for /);
   });
 
   it("taken as accepted with the supplier's first document", () => {

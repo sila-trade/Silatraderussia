@@ -91,7 +91,7 @@ describe("a bank set's PDF, made by Sila", () => {
   });
 
   it("goes only to those who see the set", async () => {
-    const other = await sessionOf("p-saud"); // a company with no part in this file
+    const other = await sessionOf("p-slebedev"); // a company with no part in this file
     expect((await get(`/api/bank-sets/${setId}/pdf`, other)).statusCode).toBe(404);
     expect((await get(`/api/bank-sets/${setId}/pdf`)).statusCode).toBe(401);
   });
@@ -104,14 +104,14 @@ describe("a bank set's PDF, made by Sila", () => {
 
 describe("the filing package's PDF, made by Sila", () => {
   it("goes to the file's broker, made from the documents as the broker holds them, the same bytes after", async () => {
-    const broker = await sessionOf("p-khalid");
+    const broker = await sessionOf("p-orlov");
     const r = await get("/api/files/SF-26-0412/package", broker);
     expect(r.statusCode).toBe(200);
     const sha = createHash("sha256").update(r.rawPayload).digest("hex");
     expect(r.headers["x-sila-sha256"]).toBe(sha);
     const pdf = await PDFDocument.load(r.rawPayload);
     if (process.env.PDF_OUT) (await import("node:fs")).writeFileSync(`${process.env.PDF_OUT}.package.pdf`, r.rawPayload);
-    const held = await projection(pool, { kind: "seat", ws: "broker", org: "mirqab", person: "p-khalid" }, { files: ["SF-26-0412"] });
+    const held = await projection(pool, { kind: "seat", ws: "broker", org: "tpartner", person: "p-orlov" }, { files: ["SF-26-0412"] });
     const s = held.shipments.find((x) => x.id === "SF-26-0412")!;
     // the check report and the declaration values, then a page or more for each document the broker holds
     expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2 + filingDocs(held, s).length);
@@ -122,7 +122,7 @@ describe("the filing package's PDF, made by Sila", () => {
   });
 
   it("is the broker's alone", async () => {
-    expect((await get("/api/files/SF-26-0412/package", await sessionOf("p-fatima"))).statusCode).toBe(404);
-    expect((await get("/api/files/SF-26-0412/package", await sessionOf("p-noura"))).statusCode).toBe(404);
+    expect((await get("/api/files/SF-26-0412/package", await sessionOf("p-sokolova"))).statusCode).toBe(404);
+    expect((await get("/api/files/SF-26-0412/package", await sessionOf("p-ivanova"))).statusCode).toBe(404);
   });
 });

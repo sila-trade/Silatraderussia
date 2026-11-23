@@ -19,7 +19,7 @@ import { rulesCoo } from "./coo";
 // importer asks for one where these tests send it.)
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 const SALMON = { mode: "sea" as const, country: "ES", from: "SA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", codes: ["0303110000"], payment: "open" as const, billKind: "swb" as const };
 let st: State;
 // the broker takes on the shipment its client asked it to clear
@@ -40,7 +40,7 @@ beforeEach(() => { resetEnv(); setEnv({ agenciesAct: true }); st = seed(AT); });
 describe("when a file reaches customs and the agencies", () => {
   it("consent at opening tells nobody: no desk lists the file, no officer or agency is notified", () => {
     const notices = st.notices.length, mails = st.mails.length;
-    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "tpartner" }) as string);
     expect(file(id).customs.shared).toBe(true);
     expect(atCustoms(file(id))).toBe(false);
     expect(customsSees(st, seat("fts"), file(id))).toBe(false);
@@ -51,7 +51,7 @@ describe("when a file reaches customs and the agencies", () => {
   });
 
   it("before the supplier's invoice and packing list, nothing goes to customs or the agencies, by hand or automatically", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "tpartner" }) as string);
     askCoo(id);
     send(id, "COO", { issuedIn: "SA", issuingBody: "Asharqia Chamber", form: "general", lines: [{ ...line, hs: "030311" }] });
     expect(invoiceIn(file(id))).toBe(false);
@@ -68,7 +68,7 @@ describe("when a file reaches customs and the agencies", () => {
   it("the invoice and packing list sent on reach the post, the shipped goods the food agency, with one notice each; later documents add none", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
-    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "tpartner" }) as string);
     send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     send(id, "PL", { lines: [{ ...line, batch: "ES-VGO-2609-041", produced: "2026-09-18", expires: "2028-09-17" }] });
     expect(invoiceIn(file(id))).toBe(true);
@@ -96,9 +96,9 @@ describe("when a file reaches customs and the agencies", () => {
   it("customs and the agencies are never e-mailed about a file: it is on their desk; only the officer who asked hears the answer", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
-    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "mirqab", eta: new Date(Date.parse(nowIso()) + 2 * 864e5).toISOString().slice(0, 10) }) as string);
-    for (const p of ["p-noura", "p-enezi", "p-fahad", "p-dana", "p-ahmad"]) COMMANDS.setDigest(st, { org: st.people[p].org, person: p }, true);
-    COMMANDS.setPostConfig(st, { org: "fts", person: "p-fahad" }, "spb", { notice: 5 });
+    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "tpartner", eta: new Date(Date.parse(nowIso()) + 2 * 864e5).toISOString().slice(0, 10) }) as string);
+    for (const p of ["p-ivanova", "p-vasiliev", "p-petrov", "p-belova", "p-pkuznetsov"]) COMMANDS.setDigest(st, { org: st.people[p].org, person: p }, true);
+    COMMANDS.setPostConfig(st, { org: "fts", person: "p-petrov" }, "spb", { notice: 5 });
     const mails = st.mails.length;
     send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     send(id, "PL", { lines: [{ ...line, batch: "ES-VGO-2609-041", produced: "2026-09-18", expires: "2028-09-17" }] });
@@ -109,20 +109,20 @@ describe("when a file reaches customs and the agencies", () => {
     expect(gov()).toHaveLength(0);
     expect(st.notices.filter((n) => (n.org === "fts" || n.org === "rsn") && n.href.includes(id)).every((n) => n.desk)).toBe(true);
     // the day's e-mail: the head's count of files arriving within the post's notice, never the file itself
-    COMMANDS.sendDigests(st, { org: "sila", person: "p-mariam" });
+    COMMANDS.sendDigests(st, { org: "sila", person: "p-grigorieva" });
     expect(gov().flatMap((m) => [m.subject.en, ...(m.lines ?? []).map((l) => l.en)]).join(" | ")).not.toContain(id);
-    expect(gov().some((m) => m.person === "p-fahad" && (m.lines ?? []).some((l) => /arriving at Big Port of Saint Petersburg/.test(l.en)))).toBe(true);
+    expect(gov().some((m) => m.person === "p-petrov" && (m.lines ?? []).some((l) => /arriving at Big Port of Saint Petersburg/.test(l.en)))).toBe(true);
     // the question's answer goes to the one officer who asked, at customs and at the food authority
     const before = st.mails.length;
-    COMMANDS.askQuestion(st, { org: "fts", person: "p-enezi" }, id, { en: "Which vessel carries it?", ar: "ما السفينة التي تنقلها؟" });
-    COMMANDS.askQuestion(st, { org: "rsn", person: "p-ahmad" }, id, { en: "Which plant packed it?", ar: "أي مصنع عبّأها؟" });
+    COMMANDS.askQuestion(st, { org: "fts", person: "p-vasiliev" }, id, { en: "Which vessel carries it?", ar: "ما السفينة التي تنقلها؟" });
+    COMMANDS.askQuestion(st, { org: "rsn", person: "p-pkuznetsov" }, id, { en: "Which plant packed it?", ar: "أي مصنع عبّأها؟" });
     for (const q of file(id).customs.questions) COMMANDS.answerQuestion(st, imp, id, q.id, { en: "Answered", ar: "أُجيب" });
     const told = st.mails.slice(0, st.mails.length - before).filter((m) => m.to === "fts" || m.to === "rsn");
-    expect(told.map((m) => m.person).sort()).toEqual(["p-ahmad", "p-enezi"]);
+    expect(told.map((m) => m.person).sort()).toEqual(["p-pkuznetsov", "p-vasiliev"]);
   });
 
   it("goods re-exported from another country are no claim to the tariff preference", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "tpartner" }) as string);
     expect(file(id).checklist.some((i) => i.rule === "O-COO-A")).toBe(false);
     send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     askCoo(id);

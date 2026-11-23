@@ -17,7 +17,13 @@ const NAMES = new RegExp([
   "Hawall[iy]", "Gulf Bank", "Burgan", "\\bKFH\\b", "\\bKWD\\b", "K\\.S\\.C\\.", "Customs eServices", "الكويت", "Кувейт",
   "Public Authority for", "Civil ID", "Decree-Law", "(?<!India, )Ministry of Commerce and Industry(?!, Government of India)", "\\bMOH\\b", "\\bCBK\\b",
   "Law No\\. 20 of 2014", "البطاقة المدنية", "\\bPACI\\b", "Mobile ID", "Murabaha",
+  // the Kuwaiti companies, families, places and ids the demo and the tests were first written with (the owner, 23 November)
+  "\\bAl-(?:Sabah|Mutairi|Enezi|Ajmi|Azmi|Kandari|Rashidi|Shammari|Hajri|Fadhli|Mutawa|Ghanim|Qattan|Otaibi|Mirqab|Wafra|Sanabel|Dhow|Waha|Sour|Rayan|Bahar|Wazzan|Nakheel|Rawabi|Fanar|Rimal|Roumi|Bloushi|Shatti|Qurain|Najm|Rifai)\\b",
+  "\\b(?:Salmiyah?|Jahra|Ahmadi|Fahaheel|Shamiya|Farwaniya|Jabriya|Rumaithiya|Mangaf|Fintas|Mahboula|Khaitan|Kaifan)\\b", "\\bWafrah?\\b", "\\bQibla\\b", "\\bMirqab\\b", "Sharhan", "Pearl Gulf", "Gulf Horizon", "\\bAgility\\b", "\\bArdiya\\b", "\\bMishref\\b",
+  "p-(?:fatima|noura|khalid|yousef|enezi|dalal|mariam|faisal|bader|hamad|saud)\\b",
 ].join("|"), "i");
+// (the ids, as the code writes them: lower case, where the names above are matched in any case)
+const IDS = /(?<![\w-])(?:gulf|mirqab|qibla|wafra|dhow|bahar|fanar)(?![\w])/;
 // (file, and what the line must also hold to stand: the world's country and currency lists)
 const WORLD = [
   ["web/src/lib/sila/countries.ts", /KW: \["KWT"/],
@@ -36,7 +42,7 @@ const walk = (rel) => {
   if (fs.statSync(at).isDirectory()) { for (const f of fs.readdirSync(at)) walk(path.join(rel, f)); return; }
   if (!EXT.test(rel)) return;
   fs.readFileSync(at, "utf8").split("\n").forEach((line, i) => {
-    if (!NAMES.test(line)) return;
+    if (!NAMES.test(line) && !IDS.test(line)) return;
     if (WORLD.some(([f, re]) => f === rel && re.test(line))) return;
     found.push(`${rel}:${i + 1}: ${line.trim().slice(0, 160)}`);
   });

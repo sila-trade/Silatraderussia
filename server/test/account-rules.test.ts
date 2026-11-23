@@ -21,8 +21,8 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("deleting one's own account", () => {
   it("ends the seat: the name stays on the history, the address goes", () => {
-    COMMANDS.closeAccount(st, as("gulf", "p-yousef"));
-    const p = st.people["p-yousef"];
+    COMMANDS.closeAccount(st, as("gorizont", "p-volkov"));
+    const p = st.people["p-volkov"];
     expect(p.left).toBeTruthy();
     expect(p.email).toBe("");
     expect(p.name.en).not.toBe("");
@@ -30,33 +30,33 @@ describe("deleting one's own account", () => {
   });
 
   it("leaves no company without an admin while others work there, nor without anyone", () => {
-    expect(refusal(() => COMMANDS.closeAccount(st, as("gulf", "p-fatima")))).toBe("admin_first");
-    expect(refusal(() => COMMANDS.closeAccount(st, as("dhow", "p-saud")))).toBe("close_company_first");
+    expect(refusal(() => COMMANDS.closeAccount(st, as("gorizont", "p-sokolova")))).toBe("admin_first");
+    expect(refusal(() => COMMANDS.closeAccount(st, as("dalprodukt", "p-slebedev")))).toBe("close_company_first");
     expect(refusal(() => COMMANDS.closeAccount(st, as("pearl", "p-pearl")))).toBe("close_company_first");
     // once a colleague is an admin too, the admin may go
-    COMMANDS.setAccess(st, as("gulf", "p-fatima"), "p-yousef", { admin: true });
-    COMMANDS.closeAccount(st, as("gulf", "p-fatima"));
-    expect(st.people["p-fatima"].left).toBeTruthy();
+    COMMANDS.setAccess(st, as("gorizont", "p-sokolova"), "p-volkov", { admin: true });
+    COMMANDS.closeAccount(st, as("gorizont", "p-sokolova"));
+    expect(st.people["p-sokolova"].left).toBeTruthy();
   });
 
   it("takes a customs officer off the post like any colleague", () => {
-    COMMANDS.closeAccount(st, as("fts", "p-noura"));
-    expect(st.people["p-noura"]).toMatchObject({ email: "" });
+    COMMANDS.closeAccount(st, as("fts", "p-ivanova"));
+    expect(st.people["p-ivanova"]).toMatchObject({ email: "" });
   });
 });
 
 describe("Sila deleting someone's account at their request", () => {
   it("ends the seat on the same terms, with the reason on Sila's log", () => {
-    COMMANDS.deleteAccountOf(st, as("sila", "p-mariam"), "p-yousef", "Asked by e-mail");
-    expect(st.people["p-yousef"]).toMatchObject({ email: "" });
+    COMMANDS.deleteAccountOf(st, as("sila", "p-grigorieva"), "p-volkov", "Asked by e-mail");
+    expect(st.people["p-volkov"]).toMatchObject({ email: "" });
     expect(st.audit.some((x) => /^Deleted Dmitry.* account at .*: Asked by e-mail$/.test(x.what.en))).toBe(true);
-    expect(refusal(() => COMMANDS.deleteAccountOf(st, as("sila", "p-mariam"), "p-fatima", "Asked by e-mail"))).toBe("close_company_first");
+    expect(refusal(() => COMMANDS.deleteAccountOf(st, as("sila", "p-grigorieva"), "p-sokolova", "Asked by e-mail"))).toBe("close_company_first");
   });
 
   it("is Sila's alone, and takes a reason", () => {
-    expect(refusal(() => COMMANDS.deleteAccountOf(st, as("gulf", "p-fatima"), "p-yousef", "Asked"))).toBe("not_sila");
-    expect(refusal(() => COMMANDS.deleteAccountOf(st, as("sila", "p-mariam"), "p-yousef", " "))).toBe("no_reason");
-    expect(refusal(() => COMMANDS.deleteAccountOf(st, as("sila", "p-mariam"), "p-khalid", "Asked"))).toBe("admin_first");
+    expect(refusal(() => COMMANDS.deleteAccountOf(st, as("gorizont", "p-sokolova"), "p-volkov", "Asked"))).toBe("not_sila");
+    expect(refusal(() => COMMANDS.deleteAccountOf(st, as("sila", "p-grigorieva"), "p-volkov", " "))).toBe("no_reason");
+    expect(refusal(() => COMMANDS.deleteAccountOf(st, as("sila", "p-grigorieva"), "p-orlov", "Asked"))).toBe("admin_first");
   });
 });
 
@@ -69,28 +69,28 @@ describe("a company's admin closing its account", () => {
   });
 
   it("waits until no file it is on is in progress, and says which", () => {
-    const code = refusal(() => COMMANDS.closeCompany(st, as("gulf", "p-fatima")));
+    const code = refusal(() => COMMANDS.closeCompany(st, as("gorizont", "p-sokolova")));
     expect(code).toBe("files_in_progress");
-    expect(() => COMMANDS.closeCompany(st, as("gulf", "p-fatima"))).toThrow(/Finish or cancel these files first: SF-/);
+    expect(() => COMMANDS.closeCompany(st, as("gorizont", "p-sokolova"))).toThrow(/Finish or cancel these files first: SF-/);
   });
 
   it("is its admin's, and a company's: not customs, an agency or Sila", () => {
-    expect(refusal(() => COMMANDS.closeCompany(st, as("gulf", "p-yousef")))).toBe("not_admin");
-    expect(refusal(() => COMMANDS.closeCompany(st, as("fts", "p-fahad")))).toBe("not_closable");
-    expect(refusal(() => COMMANDS.closeCompany(st, as("sila", "p-mariam")))).toBe("not_closable");
+    expect(refusal(() => COMMANDS.closeCompany(st, as("gorizont", "p-volkov")))).toBe("not_admin");
+    expect(refusal(() => COMMANDS.closeCompany(st, as("fts", "p-petrov")))).toBe("not_closable");
+    expect(refusal(() => COMMANDS.closeCompany(st, as("sila", "p-grigorieva")))).toBe("not_closable");
   });
 });
 
 describe("every seat that ends", () => {
   it("loses its address, whoever ends it, and the address may be invited again", () => {
-    const email = st.people["p-yousef"].email;
-    COMMANDS.removeMember(st, as("gulf", "p-fatima"), "p-yousef");
-    expect(st.people["p-yousef"]).toMatchObject({ email: "" });
-    COMMANDS.addMember(st, as("gulf", "p-fatima"), { name: "Yousef Al-Rashid", email });
-    expect(Object.values(st.people).filter((p) => p.org === "gulf" && !p.left && p.email === email)).toHaveLength(1);
-    COMMANDS.removePersonAt(st, as("sila", "p-mariam"), "fts", "p-enezi");
-    expect(st.people["p-enezi"]).toMatchObject({ email: "" });
-    COMMANDS.removeOrg(st, as("sila", "p-mariam"), "mirqab", "Registered by mistake");
-    expect(["p-khalid", "p-mona", "p-ravi"].map((id) => st.people[id].email)).toEqual(["", "", ""]);
+    const email = st.people["p-volkov"].email;
+    COMMANDS.removeMember(st, as("gorizont", "p-sokolova"), "p-volkov");
+    expect(st.people["p-volkov"]).toMatchObject({ email: "" });
+    COMMANDS.addMember(st, as("gorizont", "p-sokolova"), { name: "Yuri Rudakov", email });
+    expect(Object.values(st.people).filter((p) => p.org === "gorizont" && !p.left && p.email === email)).toHaveLength(1);
+    COMMANDS.removePersonAt(st, as("sila", "p-grigorieva"), "fts", "p-vasiliev");
+    expect(st.people["p-vasiliev"]).toMatchObject({ email: "" });
+    COMMANDS.removeOrg(st, as("sila", "p-grigorieva"), "tpartner", "Registered by mistake");
+    expect(["p-orlov", "p-kozlova", "p-popov"].map((id) => st.people[id].email)).toEqual(["", "", ""]);
   });
 });

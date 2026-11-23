@@ -26,7 +26,7 @@ const advise = (a: Parameters<typeof COMMANDS.sendAdvice>[1], file: string, setI
 
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0415";
-const seller = { org: "siam", person: "p-somchai" }, bank = { org: "qibla", person: "p-dalal" };
+const seller = { org: "siam", person: "p-somchai" }, bank = { org: "severny", person: "p-romanova" };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
 const itemOf = (type: string) => file().checklist.find((i) => i.type === type)!;
@@ -49,7 +49,7 @@ describe("the documents under a credit", () => {
     confirmCoo();
     expect(sets()).toHaveLength(0);
     FORM.submitDocument(st, line, FILE, bl.key, pdf("bl"), "link", undefined,
-      { number: was.number, date: was.date, issuingBody: "Pearl Gulf Line", vessel: was.vessel, voyage: was.voyage, consignee: was.consignee, packages: was.packages, grossKg: was.grossKg, container: was.container });
+      { number: was.number, date: was.date, issuingBody: "Pearl Eurasia Line", vessel: was.vessel, voyage: was.voyage, consignee: was.consignee, packages: was.packages, grossKg: was.grossKg, container: was.container });
     expect(sets()[0]?.docs).toContain(itemOf("BL").doc);
     // the line's view, as the projection gives it: no set it isn't on
     const seen = viewFor(st, "pearl");
@@ -66,15 +66,15 @@ describe("the documents under a credit", () => {
 
   it("reach the bank as they come in, and are presented with the last of them", () => {
     // in already: the bank sees it; not yet confirmed by its sender, nothing is presented
-    expect(seesDoc(st, file(), "qibla", itemOf("INV").doc!)).toBe(true);
-    expect(seesDoc(st, file(), "qibla", itemOf("COO").doc!)).toBe(true);
+    expect(seesDoc(st, file(), "severny", itemOf("INV").doc!)).toBe(true);
+    expect(seesDoc(st, file(), "severny", itemOf("COO").doc!)).toBe(true);
     expect(sets()).toHaveLength(0);
     // the importer's own papers stay its own
     const lic = file().checklist.find((i) => i.type === "IL")?.doc;
-    if (lic) expect(seesDoc(st, file(), "qibla", lic)).toBe(false);
+    if (lic) expect(seesDoc(st, file(), "severny", lic)).toBe(false);
     confirmCoo();
     const set = sets()[0];
-    expect(set).toMatchObject({ org: "siam", to: "qibla" });
+    expect(set).toMatchObject({ org: "siam", to: "severny" });
     expect(set.docs.map((d) => st.docs[d].type).sort()).toEqual(["BL", "COO", "INV", "PL"]);
     // the scans are in; the five banking days run once the originals reach the bank (UCP 600 Art. 14(b))
     expect(examineBy(set)).toBeUndefined();
@@ -106,7 +106,7 @@ describe("the documents under a credit", () => {
     expect([...st.mails.slice(mails).map((m) => m.subject.en), ...st.notices.slice(notices).map((n) => n.title.en)].some((t) => /present|sent for collection/i.test(t))).toBe(false);
     // presenting is the seller's step, on its card
     COMMANDS.presentAsTheyAre(st, seller, FILE);
-    expect(sets()[0]).toMatchObject({ org: "siam", to: "qibla" });
+    expect(sets()[0]).toMatchObject({ org: "siam", to: "severny" });
   });
 
   it("are held when Sila's pre-check finds something, and the seller decides to present them as they are, signed", () => {
@@ -126,7 +126,7 @@ describe("the documents under a credit", () => {
     expect(found).not.toContain(due.held.map((r) => r.label.en).join(", "));
     expect(() => COMMANDS.presentAsTheyAre(st, bank, FILE)).toThrow(expect.objectContaining({ code: "not_seller" }));
     COMMANDS.presentAsTheyAre(st, seller, FILE);
-    expect(sets()[0]).toMatchObject({ to: "qibla" });
+    expect(sets()[0]).toMatchObject({ to: "severny" });
     // the seller's call, kept on the file with what Sila had found
     expect(file().wentAhead?.some((w) => w.step === "bank:present" && w.open.some((o) => /Amount/.test(o.reason.en)))).toBe(true);
   });
@@ -161,7 +161,7 @@ describe("the documents under a credit", () => {
     // the corrected invoice, stating the credit's number
     FORM.submitDocument(st, seller, FILE, itemOf("INV").key, pdf("INV-2"), "link", undefined, { number: "INV-0415-2", creditRef: st.docs[itemOf("LC").doc!].number });
     const again = sets().find((x) => x.id !== first.id)!;
-    expect(again).toMatchObject({ to: "qibla" });
+    expect(again).toMatchObject({ to: "severny" });
     expect(again.docs).toContain(itemOf("INV").doc!);
     expect(sets().find((x) => x.id === first.id)!.replacedBy).toBe(again.id);
   });
@@ -179,7 +179,7 @@ describe("the documents under a credit", () => {
     // (the seller read "Correct the commercial invoice", the whole notice as what to correct; the bank "Waiting for … to
     // correct the commercial invoice", though it holds the documents for the applicant's waiver or the presenter's word)
     expect(planOf("siam").title).toMatch(/^Severny Kapital Bank refused the documents/);
-    const b = planOf("qibla");
+    const b = planOf("severny");
     expect(b.title).not.toMatch(/^Waiting for .* to correct/);
     expect(b.body).toContain("You sent the commercial invoice back to Siam Tyre Industry for correction.");
     // the applicant declines to waive: refused documents not honoured are returned, never released (UCP 600 Art. 16;
@@ -208,14 +208,14 @@ describe("the documents under a credit", () => {
     COMMANDS.askImporter(st, broker, FILE, itemOf("INV").key, { en: "The tariff code on the invoice differs from the declaration", ar: "البند الجمركي في الفاتورة يختلف عن البيان" });
     // between the importer and its broker: the seller and the bank never read it
     expect(rowIn("siam").it.brokerAsk).toBeUndefined();
-    expect(rowIn("qibla").it.brokerAsk).toBeUndefined();
+    expect(rowIn("severny").it.brokerAsk).toBeUndefined();
     expect(canAskImporter(st, broker, file(), itemOf("INV"))).toBe(false);
     // the importer asks the seller: the point goes with the seller's correction for the bank
     expect(canAskSellerFor(st, importer, file(), itemOf("INV"))).toBe(true);
     COMMANDS.answerBrokerAsk(st, importer, FILE, itemOf("INV").key, { seller: true });
     expect(rowIn("siam").it.alsoAsked?.reason.en).toMatch(/tariff code/);
     expect(rowIn(broker.org).it.alsoAsked).toBeUndefined();
-    expect(rowIn("qibla").it.alsoAsked).toBeUndefined();
+    expect(rowIn("severny").it.alsoAsked).toBeUndefined();
     // the broker reads that its client asked the seller, and nothing of the bank
     const b1 = rowIn(broker.org), said = brokerAskWords(b1.v, b1.s, b1.it, broker.org).note!.en;
     expect(said).toMatch(/asked Siam Tyre Industry for the correction/);

@@ -13,7 +13,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // one. A body's decision reaches the file as the broker records it from the body's notice, and the agency sees its own.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" }, supplier = { org: "ningbo", person: "p-chen" };
 const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["1006302100"], payment: "open" as const, billKind: "paper" as const };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -26,7 +26,7 @@ beforeEach(() => { setEnv({ agencies: true, afterFiling: true }); });
 
 /** Rice, its documents in and the goods shipped, sent on as they come: the file reaches Rosselkhoznadzor's desk. */
 function sentIn() {
-  const id = COMMANDS.createShipment(st, imp, { ...RICE, share: true, broker: "mirqab" }) as string;
+  const id = COMMANDS.createShipment(st, imp, { ...RICE, share: true, broker: "tpartner" }) as string;
   const s = file(id);
   if (s.awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
   for (const t of ["INV", "PL", "PHYTO", "BL"]) {
@@ -59,7 +59,7 @@ describe("agencies only view", () => {
   it("the agency sees its own decision as the broker recorded it, and nothing else of what follows the declaration", () => {
     const id = sentIn();
     const s = file(id);
-    s.declaration = { ...s.declaration, state: "filed", approvedAt: AT, approvedBy: "p-khalid", tempNo: "T-26-0001", filedAt: AT, duty: { amount: 120 } };
+    s.declaration = { ...s.declaration, state: "filed", approvedAt: AT, approvedBy: "p-orlov", tempNo: "T-26-0001", filedAt: AT, duty: { amount: 120 } };
     COMMANDS.recordStep(st, broker, id, "decision:ru-rsn", { ref: "RSN-R-26-1", kind: "released" });
     const seen = viewFor(st, "rsn").shipments.find((x) => x.id === id)!;
     expect(Object.keys(seen.after ?? {})).toEqual(["decision:ru-rsn"]);
@@ -79,9 +79,9 @@ describe("agencies set aside after a file reached a desk (the files on Sila from
     const notices = st.notices.filter((n) => n.org === "rsn").length, mails = st.mails.length;
     COMMANDS.cancelShipment(st, imp, id, "Order cancelled by the buyer");
     expect(st.notices.filter((n) => n.org === "rsn").length).toBe(notices);
-    COMMANDS.sendDigests(st, { org: "sila", person: "p-mariam" });
+    COMMANDS.sendDigests(st, { org: "sila", person: "p-grigorieva" });
     expect(st.mails.slice(0, st.mails.length - mails).filter((m) => m.to === "rsn")).toEqual([]);
     // the broker still hears of it
-    expect(st.notices.some((n) => n.org === "mirqab" && n.title.en.includes(id))).toBe(true);
+    expect(st.notices.some((n) => n.org === "tpartner" && n.title.en.includes(id))).toBe(true);
   });
 });

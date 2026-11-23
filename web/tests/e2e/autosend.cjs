@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.goto(B + "/login/"); await p.evaluate((lang) => { localStorage.clear(); localStorage.setItem("lang", lang); }, lang);
 
     // three tabs; History beside Messages in the header
-    await as("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412");
+    await as("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412");
     const tabs = (await p.getByRole("tab").allInnerTexts()).map((x) => x.split("\n")[0].trim());
     ok(tabs.length === 3 && tabs[0] === t("Overview", "نظرة عامة") && tabs[1] === t("Documents", "المستندات") && tabs[2] === t("Customs", "الجمارك"), `${lang}: three tabs (${tabs.join(" · ")})`);
     await p.screenshot({ path: `${OUT}/${lang}-1-overview.png` });
@@ -54,11 +54,11 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     const f = await file();
     const ktir = f.checklist.find((i) => i.type === "KTIR");
     const sent = (f.releases ?? []).find((r) => r.auto && r.docs.includes(ktir.doc));
-    ok(!!sent && sent.to.includes("mirqab"), `${lang}: the report went to the broker as it came in (${sent ? sent.to.join(", ") : "not sent"})`);
-    await as("broker", "mirqab", "p-khalid", "/broker/file/?id=SF-26-0412#documents");
+    ok(!!sent && sent.to.includes("tpartner"), `${lang}: the report went to the broker as it came in (${sent ? sent.to.join(", ") : "not sent"})`);
+    await as("broker", "tpartner", "p-orlov", "/broker/file/?id=SF-26-0412#documents");
     const k = (await st()).shipments.find((s) => s.id === "SF-26-0412").checklist.find((i) => i.type === "KTIR");
     ok(!!k.doc && !k.held, `${lang}: the broker has it, nothing to wait for`);
-    await as("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412");
+    await as("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412");
     ok(!/Send the technical inspection report/.test(await p.locator("section[aria-label='Next step']").innerText().catch(() => "")), `${lang}: no release step for the importer`);
     await p.getByRole("button", { name: t("History", "السجل"), exact: true }).click(); await p.waitForTimeout(300);
     ok(new RegExp(t("Sent automatically 1 document to", "أُرسل تلقائياً مستنداً واحداً إلى")).test(await p.getByRole("dialog").innerText()), `${lang}: the history says it was sent automatically`);

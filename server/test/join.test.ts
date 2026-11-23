@@ -14,7 +14,7 @@ import { installServerEnv } from "../src/core/env";
 // Nobody joins from the link alone.
 
 const AT = "2026-11-01T09:00:00.000Z";
-const head = { org: "fts", person: "p-fahad" }, officer = { org: "fts", person: "p-enezi" }, other = { org: "fts", person: "p-novorossiysk" };
+const head = { org: "fts", person: "p-petrov" }, officer = { org: "fts", person: "p-vasiliev" }, other = { org: "fts", person: "p-novorossiysk" };
 const system = { org: "sila", person: "" };
 let st: State;
 let clock = Date.parse(AT);
@@ -26,11 +26,11 @@ beforeEach(() => { resetEnv(); clock = Date.parse(AT); setEnv({ fabricate: false
 
 describe("asking to join customs from a head's link", () => {
   it("anyone at customs makes a link, a trader can't; one open link a person, at no post", () => {
-    expect(refusal(() => COMMANDS.openJoinLink(st, { org: "gulf", person: "p-fatima" }, {}))).toBe("not_customs");
+    expect(refusal(() => COMMANDS.openJoinLink(st, { org: "gorizont", person: "p-sokolova" }, {}))).toBe("not_customs");
     expect(refusal(() => COMMANDS.openJoinLink(st, head, { days: 31 }))).toBe("join_days");
     expect(refusal(() => COMMANDS.openJoinLink(st, head, { domain: "not a domain" }))).toBe("join_domain");
     const id = COMMANDS.openJoinLink(st, head, { days: 7, domain: "@Customs.gov.ru" }) as string;
-    expect(joins().links[0]).toMatchObject({ id, by: "p-fahad", domain: "customs.gov.ru", until: "2026-11-08T09:00:00.000Z" });
+    expect(joins().links[0]).toMatchObject({ id, by: "p-petrov", domain: "customs.gov.ru", until: "2026-11-08T09:00:00.000Z" });
     expect(joins().links[0].post).toBeUndefined();
     expect(st.audit.some((a) => a.ws === "customs" && /Made a link for colleagues to ask to join/.test(a.what.en))).toBe(true);
     // an officer who isn't a head invites too, with a link of its own; a person's next link switches its last one off
@@ -39,7 +39,7 @@ describe("asking to join customs from a head's link", () => {
     expect(joins().links.find((l) => l.id === id)?.off).toBeTruthy();
     expect([mine, again].map((x) => joins().links.find((l) => l.id === x)?.off)).toEqual([undefined, undefined]);
     // its maker or a head switches it off, nobody else
-    expect(refusal(() => COMMANDS.closeJoinLink(st, { org: "fts", person: "p-noura" }, mine))).toBe("not_yours");
+    expect(refusal(() => COMMANDS.closeJoinLink(st, { org: "fts", person: "p-ivanova" }, mine))).toBe("not_yours");
     COMMANDS.closeJoinLink(st, other, mine);
     expect(joins().links.find((l) => l.id === mine)?.off).toBeTruthy();
   });
@@ -47,13 +47,13 @@ describe("asking to join customs from a head's link", () => {
   it("an ask from an officer's link waits for any head, who approves it: the person is an officer, at no post, invited", () => {
     const link = COMMANDS.openJoinLink(st, officer, { domain: "customs.gov.ru" }) as string;
     // the address must be at the link's domain, and nobody already there
-    expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Salem Al-Ajmi", email: "salem@gmail.com" }))).toBe("join_domain_only");
+    expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Semyon Antonov", email: "salem@gmail.com" }))).toBe("join_domain_only");
     expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Abdullah", email: "A.Vasiliev@customs.gov.ru" }))).toBe("already_on_team");
-    const ask = COMMANDS.askToJoin(st, system, link, { name: "Salem Al-Ajmi", email: "s.alajmi@customs.gov.ru", title: "Customs inspector, HQ", lang: "ar" }) as string;
+    const ask = COMMANDS.askToJoin(st, system, link, { name: "Semyon Antonov", email: "s.alajmi@customs.gov.ru", title: "Customs inspector, HQ", lang: "ar" }) as string;
     expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Salem", email: "S.ALAJMI@customs.gov.ru" }))).toBe("join_waiting");
     // every head hears of it, whatever its post; the officer who sent the link doesn't decide
-    for (const h of ["p-fahad", "p-novorossiysk", "p-airport"]) expect(st.notices.some((x) => x.person === h && /Salem Al-Ajmi asks to join customs/.test(x.title.en))).toBe(true);
-    expect(st.notices.find((x) => x.person === "p-fahad" && /asks to join/.test(x.title.en))?.body.en).toMatch(/from Artem Vasiliev's link/);
+    for (const h of ["p-petrov", "p-novorossiysk", "p-airport"]) expect(st.notices.some((x) => x.person === h && /Semyon Antonov asks to join customs/.test(x.title.en))).toBe(true);
+    expect(st.notices.find((x) => x.person === "p-petrov" && /asks to join/.test(x.title.en))?.body.en).toMatch(/from Artem Vasiliev's link/);
     expect(joinAsksFor(st, head).map((x) => x.id)).toEqual([ask]);
     expect(joinAsksFor(st, other).map((x) => x.id)).toEqual([ask]);
     expect(joinAsksFor(st, officer)).toEqual([]);

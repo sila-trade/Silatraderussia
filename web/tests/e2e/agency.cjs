@@ -30,7 +30,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   await page.getByRole("button", { name: "Sign and send into the file" }).click({ timeout: 5000 });
   { const d = page.getByLabel("Review and sign"); await d.locator("input[type=checkbox]").check(); await d.getByRole("button", { name: "Sign and send" }).click(); await page.waitForTimeout(3300); }
   // the example invoice is back for a correction, so it waits; the importer sends it on by hand all the same
-  await as("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412#documents");
+  await as("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412#documents");
   await page.getByRole("button", { name: "Send documents" }).first().click(); await page.waitForTimeout(400);
   if (await page.getByRole("dialog").getByRole("button", { name: "Choose documents" }).count()) await page.getByRole("dialog").getByRole("button", { name: "Choose documents" }).click();
   await page.getByRole("dialog").getByRole("checkbox", { name: "Commercial invoice" }).check(); await page.waitForTimeout(300);
@@ -70,7 +70,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   await page.getByRole("button", { name: "Save the plan" }).click(); await page.waitForTimeout(600);
   let s = await ship("SF-26-0412");
   ok(s.agencies?.rpn?.plan?.path === "inspection" && s.agencies.rpn.booked?.on.startsWith("2026-10-23") && s.agencies.rpn.booked.kind === "inspection", `planned, expected 23 Oct (${s.agencies?.rpn?.booked?.on})`);
-  ok(s.agencies.rpn.views.some((v) => v.by === "p-sara"), "the agency's view is logged on the file");
+  ok(s.agencies.rpn.views.some((v) => v.by === "p-smirnova"), "the agency's view is logged on the file");
   ok(s.events.some((e) => /Minpromtorg plans: Technical inspection at the port, expected 23 Oct 2026/.test(e.action.en)), "the plan is on the file's history");
   ok((await page.getByText("the importer and broker see it").count()) === 1, "the plan shows with who sees it");
 
@@ -84,7 +84,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   await page.getByRole("button", { name: "Ask for a replacement technical inspection report (EAEU conformity)" }).click(); await page.waitForTimeout(500);
   s = await ship("SF-26-0416");
   const corr = s.customs.questions.find((q) => q.org === "rpn" && q.type === "KTIR" && q.state === "open");
-  ok(corr && s.checklist.some((i) => i.question === corr.id && i.owner === "sahara" && i.from === "levante"), "the request goes to the importer, naming the supplier that issues it");
+  ok(corr && s.checklist.some((i) => i.question === corr.id && i.owner === "yugstroy" && i.from === "levante"), "the request goes to the importer, naming the supplier that issues it");
   ok(/Technical inspection report \(EAEU conformity\)\s+Requested \d+ \w+ 20\d\d/.test(await text()), "the check shows when the replacement was asked for");
 
   // ask the broker a question on the LED lamps
@@ -98,7 +98,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   ok(q && q.state === "open" && !qi, "Minpromtorg's question is on the file, to answer in words (nothing added to the checklist)");
 
   // Rospotrebnadzor sees the food files and not the LED lamps
-  await as("agency", "rsn", "p-dana", "/agency/");
+  await as("agency", "rsn", "p-belova", "/agency/");
   t = await text();
   await page.locator("main button", { hasText: /^Planned/ }).first().click(); await page.waitForTimeout(400);
   const planned = await text();
@@ -114,7 +114,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   // (Rospotrebnadzor decides on the filed declaration: until it is filed in the customs system, an outcome its system gave early is recorded on demand)
   ok(/Samples for the lab; goods held until the results\s+Sampling on \d+ Oct 2026/.test(t) && /Arrived on \d+ Oct 2026/.test(t) && /Not filed in the customs system yet: the decision is on the filed declaration/.test(t) && /Record it now/.test(t) && !/Save the plan/.test(t), "turmeric file: samples planned; the goods are here, the outcome follows the filed declaration");
   await page.goto(base + "/agency/file/?id=SF-26-0398#goods"); await page.waitForTimeout(600);
-  ok(/High risk/.test(await text()) && /[Ff]irst import by Al-Dhow Foodstuff/.test(await text()), "turmeric goods: the chillies are a first import, high risk");
+  ok(/High risk/.test(await text()) && /[Ff]irst import by Dalprodukt/.test(await text()), "turmeric goods: the chillies are a first import, high risk");
 
   // the dates and molasses: medium risk, the molasses short-dated; samples for the lab, visual inspection the alternative
   await page.goto(base + "/agency/file/?id=SF-26-0389"); await page.waitForTimeout(800);
@@ -135,14 +135,14 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   ok(s.agencies?.rsn?.plan?.path === "sample" && s.agencies.rsn.booked?.kind === "sample", "Rospotrebnadzor plans samples for the lab and books them");
 
   // the importer sees Rospotrebnadzor's plan and what it means
-  await as("trade", "dhow", "p-saud", "/trade/shipment/?id=SF-26-0389#customs");
+  await as("trade", "dalprodukt", "p-slebedev", "/trade/shipment/?id=SF-26-0389#customs");
   t = await page.locator("body").innerText();
   ok(/Samples for the lab; goods held until the results/.test(t), "importer: sees Rospotrebnadzor's plan and what it means");
 
   // the broker sees the agency's question, named, and answers it
-  await as("broker", "mirqab", "p-khalid", "/broker/questions/");
+  await as("broker", "tpartner", "p-orlov", "/broker/questions/");
   t = await text();
-  ok(/Government questions/.test(await page.locator("h1").innerText()) && /Sara Al-Qattan, Ministry of Industry and Trade \(Minpromtorg\)/.test(t), "broker: Government questions, with Minpromtorg named in full");
+  ok(/Government questions/.test(await page.locator("h1").innerText()) && /Svetlana Kotova, Ministry of Industry and Trade \(Minpromtorg\)/.test(t), "broker: Government questions, with Minpromtorg named in full");
   const li = page.locator("li", { hasText: "18 W panel lights" });
   await li.locator("input").fill("Yes, the report lists both models.");
   await li.getByRole("button", { name: "Answer" }).click(); await page.waitForTimeout(500);
@@ -151,20 +151,20 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   ok(s.customs.questions.find((x) => x.org === "rpn").state === "answered" && st1.notices.some((n) => n.ws === "agency" && n.org === "rpn" && /answered/.test(n.title.en)), "answered; Minpromtorg is told");
 
   // customs doesn't see the agency's question; the importer sees the booking on its approval
-  await as("customs", "fts", "p-fahad", "/customs/pack/?id=SF-26-0412#questions");
+  await as("customs", "fts", "p-petrov", "/customs/pack/?id=SF-26-0412#questions");
   t = await text();
   ok(!/18 W panel lights/.test(t), "customs' questions don't include Minpromtorg's");
-  await as("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412#documents");
+  await as("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412#documents");
   t = await text();
   ok(/Ministry of Industry and Trade \(Minpromtorg\): Technical inspection at the port · Inspection expected 23 Oct 2026, Inspection yard, Saint Petersburg/.test(t), "importer: the plan and its expected day show on the inspection report");
   await page.goto(base + "/trade/shipment/?id=SF-26-0412#customs"); await page.waitForTimeout(800);
   ok(/Customs at Saint Petersburg and Ministry of Industry and Trade \(Minpromtorg\) see it and the documents they use\. Turn off to stop/.test(await page.locator("body").innerText()), "importer: told Minpromtorg also sees the file it was sent, where it can turn that off");
 
   // monitoring: no signal on Levante's account at customs; Sila's reviewers see what screening found
-  await as("customs", "fts", "p-fahad", "/customs/pack/?id=SF-26-0416");
+  await as("customs", "fts", "p-petrov", "/customs/pack/?id=SF-26-0416");
   t = await text();
   ok(!/changed the bank account/.test(t), "customs: no bank-account signal on Levante");
-  await as("admin", "sila", "p-mariam", "/admin/monitoring/");
+  await as("admin", "sila", "p-grigorieva", "/admin/monitoring/");
   t = await text();
   ok(/Possible match with a name on a sanctions list/.test(t) && /A different company: registration, address and directors don't match/.test(t), "admin: the cleared screening alert listed, with the reviewer's note");
 
@@ -176,9 +176,9 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   await page.getByRole("button", { name: "Change the account" }).click(); await page.waitForTimeout(600);
   const nb = (await state()).orgs.ningbo;
   ok(nb.kyb.checks.bank.state === "ok" && nb.kyb.given.iban === "6222021001123456789" && !nb.kyb.alerts.some((x) => x.state === "open"), "the account is changed: nothing held, no alert");
-  await as("trade", "gulf", "p-fatima", "/trade/partners/");
+  await as("trade", "gorizont", "p-sokolova", "/trade/partners/");
   ok(!/Don't pay the new account/.test(await text()), "importer: no warning");
-  await as("admin", "sila", "p-mariam", "/admin/monitoring/");
+  await as("admin", "sila", "p-grigorieva", "/admin/monitoring/");
   const badgeCount = await page.locator("nav a", { hasText: "Monitoring" }).innerText();
   // what waits for a reviewer: open alerts (on a foreign company's checks or on the company) and due diligence's findings
   const waiting = Object.values((await state()).orgs).reduce((n, o) => n + [...(o.kyb?.alerts ?? []), ...(o.alerts ?? [])].filter((a) => a.state === "open").length + (o.dd?.checks ?? []).filter((c) => c.state === "found" && !c.review).length, 0);
@@ -200,7 +200,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   ok(!(await page.getByRole("button", { name: "Mark checked" }).count()), "admin: no checks to mark by hand");
 
   // a supplier's application: Sila's reviewer verifies it and records what its extract shows it does
-  await as("admin", "sila", "p-mariam", "/admin/verifications/");
+  await as("admin", "sila", "p-grigorieva", "/admin/verifications/");
   { const card = page.getByText("Izmir Steel Profiles", { exact: true }).first().locator("xpath=ancestor::*[.//button[normalize-space()='Verify']][1]"); for (let i = 0; i < 12 && await card.getByRole("button", { name: "Checked with the issuer" }).count(); i++) { await card.getByRole("button", { name: "Checked with the issuer" }).first().click(); await page.waitForTimeout(400); } await card.getByRole("button", { name: "Verify", exact: true }).click(); await page.waitForTimeout(300); }
   await page.selectOption("#v-activity", "maker");
   await page.getByRole("dialog").locator("textarea").fill("Extract: steel profile mill, Izmir Chamber of Commerce record");
@@ -210,21 +210,21 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
 
   // Arabic and the phone
   await page.evaluate(() => localStorage.setItem("lang", "ar"));
-  await as("agency", "rpn", "p-sara", "/agency/");
+  await as("agency", "rpn", "p-smirnova", "/agency/");
   ok(/^الملفات$/.test((await page.locator("h1").innerText()).trim()), "Arabic: the agency overview");
   await page.evaluate(() => localStorage.setItem("lang", "en"));
   await page.setViewportSize({ width: 390, height: 844 });
-  await as("agency", "rpn", "p-sara", "/agency/file/?id=SF-26-0415");
+  await as("agency", "rpn", "p-smirnova", "/agency/file/?id=SF-26-0415");
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   ok(!wide, "phone: no sideways scroll on the agency file");
 
   // proof of conformity: what Russia accepts for the goods, what is on the file, and the one thing missing asked for once
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await as("agency", "rpn", "p-sara", "/agency/file/?id=SF-26-0377#goods");
+  await as("agency", "rpn", "p-smirnova", "/agency/file/?id=SF-26-0377#goods");
   const fridges = await page.locator("[data-show=agency-tests]").innerText();
   ok(/Certificates and tests/.test(fridges) && /G-mark certificate GTEC/.test(fridges) && /Inspection report KTIR/.test(fridges) && !/Missing/.test(fridges), "proof: the fridges' G-mark certificate and inspection report on file, nothing missing");
   ok(/No test needed/.test(fridges), "proof: with the certificate, no test needed");
-  await as("agency", "rpn", "p-sara", "/agency/file/?id=SF-26-0412#goods");
+  await as("agency", "rpn", "p-smirnova", "/agency/file/?id=SF-26-0412#goods");
   const proof = page.locator("[data-show=agency-tests]");
   ok(/This shipment/.test(await proof.innerText()) && /Test needed/.test(await proof.innerText()) && await proof.getByRole("button", { name: "Ask the broker" }).count() === 1, "proof: the missing inspection report is the shipment's, asked for once; a test is needed");
   const before = (await ship("SF-26-0412")).customs.questions.length;
@@ -236,7 +236,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   const acc = await proof.innerText();
   ok(/IEC 62560/.test(acc) && /CISPR 15/.test(acc), "proof: the tests open on demand, each with its standard");
   ok(/Russia Quality Mark/.test(acc) && /CB certificate/.test(acc) && /ISO\/IEC 17025/.test(acc), "proof: EAEU conformity goods list the Quality Mark, CB certificates and accredited labs as accepted");
-  await as("agency", "rpn", "p-sara", "/agency/file/?id=SF-26-0377#goods");
+  await as("agency", "rpn", "p-smirnova", "/agency/file/?id=SF-26-0377#goods");
   await page.locator("[data-show=agency-tests]").getByRole("button", { name: /^Details/ }).first().click(); await page.waitForTimeout(200);
   ok(/notified body/.test(await page.locator("[data-show=agency-tests]").innerText()), "proof: G-mark goods accept the notified body's certificate");
   } catch (e) { out.push("ERROR " + e.message.split("\n")[0]); await page.screenshot({ path: "agency-error.png", fullPage: true }); }

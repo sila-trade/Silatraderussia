@@ -19,7 +19,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // importer, so a file under a credit or a collection keeps its one supplier.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string, part?: number) => file(id).checklist.find((i) => i.type === t && (i.part ?? 1) === (part ?? 1) && !i.question)!;
@@ -29,7 +29,7 @@ const as = (org: string) => ({ org, person: Object.values(st.people).find((p) =>
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code; } };
 const open = (more: Partial<NewShipment> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
-    codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as NewShipment) as string;
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as NewShipment) as string;
   if (file(id).checklist.some((i) => i.type === "PROFORMA")) FORM.submitDocument(st, sup, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
   return id;
 };
@@ -80,7 +80,7 @@ describe("several suppliers in one shipment", () => {
     // (each fabricated invoice carries all the file's lines, so the two together fail the line count: the checks are
     // the engine's tests, this one reads the card)
     for (const i of file(id).checklist.filter((x) => x.type === "INV")) { i.state = "checked"; i.reason = undefined; }
-    const p = planOf(id, "gulf");
+    const p = planOf(id, "gorizont");
     expect(p.title).toMatch(/^Send the commercial invoices to /);
     expect(p.body).toMatch(/^The commercial invoices from Ningbo Everbright Lighting and Yiwu Sunrise Toys Co\., Ltd\. are in\./);
     expect(p.title + p.body).not.toMatch(/invoice and commercial invoice/);
@@ -120,7 +120,7 @@ describe("several suppliers in one shipment", () => {
     expect(code(() => second(dp))).toBe("not_now");
     // nor does the supplier add another supplier
     const id = open();
-    expect(code(() => COMMANDS.addInvoice(st, sup, id, "gulf"))).toBe("not_now");
+    expect(code(() => COMMANDS.addInvoice(st, sup, id, "gorizont"))).toBe("not_now");
   });
 
   it("paid in advance, the other supplier is asked at once: its payment is between it and the importer", () => {
@@ -160,7 +160,7 @@ describe("several suppliers in one shipment", () => {
     // its certificate is in, but the goods haven't shipped: it waits for the transport document
     expect(originalsOwed(st, file(id), b)).toBeUndefined();
     FORM.submitDocument(st, sup, id, item(id, "BL").key, pdf("bl"), "link", undefined, { number: "BL-1" });
-    expect(originalsOwed(st, file(id), b)).toEqual({ bills: false, certs: ["VET"], how: "courier", to: "gulf", from: b });
+    expect(originalsOwed(st, file(id), b)).toEqual({ bills: false, certs: ["VET"], how: "courier", to: "gorizont", from: b });
     expect(originalsFor(st, file(id), b)?.certs).toEqual(["VET"]);
     // the file's own sender keeps the bills, without the other supplier's certificate
     expect(originalsOwed(st, file(id))?.certs ?? []).not.toContain("VET");
@@ -222,10 +222,10 @@ describe("several suppliers in one shipment", () => {
     expect([va.checklist.filter((i) => i.owner === b), va.suppliers]).toEqual([[], undefined]);
     expect(va.events.filter((e) => names(b).some((n) => e.action.en.includes(n)))).toEqual([]);
     // the importer's side sees both
-    expect(seenBy("gulf").suppliers).toEqual([b]);
+    expect(seenBy("gorizont").suppliers).toEqual([b]);
     // and the two never become each other's partners
     expect([st.orgs.ningbo.partners ?? [], st.orgs[b].partners ?? []].map((x) => x.includes(b) || x.includes("ningbo"))).toEqual([false, false]);
-    expect(st.orgs[b].partners ?? []).toContain("gulf");
+    expect(st.orgs[b].partners ?? []).toContain("gorizont");
   });
 
   it("strangers stay strangers on the server too: no check names the other, and nothing is sent, shared, handed, asked or written across (review, 9 Nov)", () => {
@@ -244,7 +244,7 @@ describe("several suppliers in one shipment", () => {
     const vb = viewFor(st, b).shipments.find((x) => x.id === id)!;
     expect(vb.checks.filter((c) => names.some((n) => c.detail.en.includes(n))).map((c) => c.key)).toEqual([]);
     // the importer's side still reads it whole
-    expect(viewFor(st, "gulf").shipments.find((x) => x.id === id)!.checks.find((c) => c.key === "issuer")?.detail.en).toContain(st.orgs[fwd].short.en);
+    expect(viewFor(st, "gorizont").shipments.find((x) => x.id === id)!.checks.find((c) => c.key === "issuer")?.detail.en).toContain(st.orgs[fwd].short.en);
     // nothing across, whatever a request names
     const s = file(id), mine = item(id, "INV", 2).doc!, apart = ["ningbo", fwd];
     expect(sendRecipients(st, s, as(b), mine).filter((o) => apart.includes(o))).toEqual([]);
@@ -253,10 +253,10 @@ describe("several suppliers in one shipment", () => {
     expect(askableOf(st, s, as(b)).filter((o) => apart.includes(o))).toEqual([]);
     expect(askableOf(st, s, sup)).not.toContain(b);
     expect([messageable(st, b, "ningbo", s), messageable(st, b, fwd, s), messageable(st, "ningbo", b)]).toEqual([false, false, false]);
-    expect(shareTargets(st, s, sup, { addedBy: "asked", asker: "gulf", owner: "ningbo", doc: "x" })).not.toContain(b);
+    expect(shareTargets(st, s, sup, { addedBy: "asked", asker: "gorizont", owner: "ningbo", doc: "x" })).not.toContain(b);
     // and everyone else on the file as before
-    expect(sendRecipients(st, s, as(b), mine)).toContain("gulf");
-    expect(messageable(st, b, "gulf", s)).toBe(true);
+    expect(sendRecipients(st, s, as(b), mine)).toContain("gorizont");
+    expect(messageable(st, b, "gorizont", s)).toBe(true);
   });
 
   it("the first supplier can't take the other supplier's invoice off; the importer's side can (audit C2)", () => {
@@ -292,7 +292,7 @@ describe("several suppliers in one shipment", () => {
     const id = open();
     FORM.submitDocument(st, sup, id, item(id, "BL").key, pdf("bl1"), "link", undefined, { number: "NBO-BL-1" });
     const d = { ...st.docs[item(id, "BL").doc!], issuer: "ningbo" };
-    const w = releasedDocWords(st, file(id), d, "gulf", AT);
+    const w = releasedDocWords(st, file(id), d, "gorizont", AT);
     expect(w.line.en).toMatch(/^for Ningbo/);
     expect(w.line.en).not.toMatch(/issued by/);
   });
@@ -319,6 +319,6 @@ describe("suppliers on one file are strangers in the messages too", () => {
     expect(names("ningbo")).not.toContain(b2);
     expect(names(b2)).not.toContain("ningbo");
     expect(messageable(st, "ningbo", b2)).toBe(false);
-    expect(names("gulf")).toEqual(expect.arrayContaining(["ningbo", b2]));
+    expect(names("gorizont")).toEqual(expect.arrayContaining(["ningbo", b2]));
   });
 });

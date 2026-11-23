@@ -70,7 +70,7 @@ const S50 = done({
 const S51 = done({
   key: "51-tableware-sea-credit-broker", title: "51. Ceramic tableware by sea under a credit: another credit's number on the invoice, and the broker's request (hard)", goods: "Ceramic tea sets and serving dishes",
   pol: "King Abdulaziz Port, Dammam (SADMM)", pod: "Big Port of Saint Petersburg, Russia (RULED)", place: "Riyadh", incoterm: "CFR Saint Petersburg", currency: "USD",
-  vessel: "GULF HORIZON", voyage: "2648S", container: container("AGLU", "264817"), seal: "AG2648140", bl: "AGCL26DMM05451", booking: "AGCL-BK-26-05451",
+  vessel: "GORIZONT", voyage: "2648S", container: container("AGLU", "264817"), seal: "AG2648140", bl: "AGCL26DMM05451", booking: "AGCL-BK-26-05451",
   carrier: { name: "Arabian Gulf Container Line", addr: ["Office 210, King Abdulaziz Port", "Dammam, Saudi Arabia"], color: "#0b5d7a", mark: "AG" },
   invoiceNo: "FWZ-INV-26-1251", proformaNo: "PI-FWZ-26-0551", plNo: "FWZ-PL-26-1251", marks: "VAS & CO / RUSSIA / FWZ-1251 / 1-820",
   producer: { name: "Riyadh Ceramics Factory", addr: ["Second Industrial City, Street 18", "Riyadh, Saudi Arabia"] },

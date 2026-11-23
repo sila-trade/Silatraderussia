@@ -7,7 +7,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   const out = []; const ok = (c, m) => out.push((c ? "PASS " : "FAIL ") + m); const errs = [];
   for (const lang of ["en", "ar"]) {
     const p = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage(); p.on("pageerror", (e) => errs.push(e.message));
-    await p.goto(B + "/login/"); await p.evaluate((lang) => { localStorage.removeItem("sila_state"); localStorage.setItem("lang", lang); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "customs", org: "fts", person: "p-fahad", exp: Date.now() + 36e5 })); }, lang);
+    await p.goto(B + "/login/"); await p.evaluate((lang) => { localStorage.removeItem("sila_state"); localStorage.setItem("lang", lang); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "customs", org: "fts", person: "p-petrov", exp: Date.now() + 36e5 })); }, lang);
     for (const t of ["documents", "goods", "checks", "questions", "history"]) {
       await p.goto(B + `/customs/pack/?id=SF-26-0377#${t}`, { waitUntil: "networkidle" }); await p.waitForTimeout(700);
       const sel = await p.locator('[role=tab][aria-selected=true]').innerText();
@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.getByRole("button", { name: lang === "ar" ? /اعرض الفحص/ : /See the check/ }).first().click(); await p.waitForTimeout(500);
     ok(/Checks|الفحوصات/.test(await p.locator('[role=tab][aria-selected=true]').innerText()), `${lang} signal link opens the checks tab`);
     // the trader's goods tab
-    await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "gulf", person: "p-fatima", exp: Date.now() + 36e5 })));
+    await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "gorizont", person: "p-sokolova", exp: Date.now() + 36e5 })));
     await p.goto(B + `/trade/shipment/?id=SF-26-0377#goods`, { waitUntil: "networkidle" }); await p.waitForTimeout(700);
     ok(/Estimated duty|الرسوم التقديرية/.test(await p.locator("main").innerText()), `${lang} trader goods tab shows the duty estimate`);
     await p.screenshot({ path: `${OUT}/${lang}-trade-goods.png`, fullPage: true });

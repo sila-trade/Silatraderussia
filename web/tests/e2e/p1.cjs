@@ -14,15 +14,15 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     const card = async () => (await p.locator('section[aria-label="Next step"], section[aria-label="الخطوة التالية"]').innerText()).replace(/\n/g, " | ");
     const L = lang || "en";
     const shots = [
-      ["trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412", "imp-0412"],
-      ["trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0377", "imp-0377"],
-      ["trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0361", "imp-0361"],
-      ["broker", "mirqab", "p-mona", "/broker/file/?id=SF-26-0412", "brk-0412"],
-      ["broker", "mirqab", "p-mona", "/broker/file/?id=SF-26-0398", "brk-0398-clerk"],
-      ["broker", "mirqab", "p-khalid", "/broker/file/?id=SF-26-0398", "brk-0398-licensed"],
-      ["broker", "mirqab", "p-khalid", "/broker/file/?id=SF-26-0389", "brk-0389"],
-      ["broker", "mirqab", "p-khalid", "/broker/file/?id=SF-26-0405", "brk-0405"],
-      ["broker", "mirqab", "p-khalid", "/broker/file/?id=SF-26-0409", "brk-0409"],
+      ["trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412", "imp-0412"],
+      ["trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0377", "imp-0377"],
+      ["trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0361", "imp-0361"],
+      ["broker", "tpartner", "p-kozlova", "/broker/file/?id=SF-26-0412", "brk-0412"],
+      ["broker", "tpartner", "p-kozlova", "/broker/file/?id=SF-26-0398", "brk-0398-clerk"],
+      ["broker", "tpartner", "p-orlov", "/broker/file/?id=SF-26-0398", "brk-0398-licensed"],
+      ["broker", "tpartner", "p-orlov", "/broker/file/?id=SF-26-0389", "brk-0389"],
+      ["broker", "tpartner", "p-orlov", "/broker/file/?id=SF-26-0405", "brk-0405"],
+      ["broker", "tpartner", "p-orlov", "/broker/file/?id=SF-26-0409", "brk-0409"],
     ];
     for (const [ws, org, person, url, name] of shots) {
       await as(ws, org, person); await p.goto(B + url, { waitUntil: "networkidle" }); await p.waitForTimeout(700);
@@ -32,18 +32,18 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     }
     if (L === "en") {
       // a remind from the card turns into "Reminded today"; a message opens the conversation
-      await as("broker", "mirqab", "p-khalid"); await p.goto(B + "/broker/file/?id=SF-26-0405", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+      await as("broker", "tpartner", "p-orlov"); await p.goto(B + "/broker/file/?id=SF-26-0405", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
       const btn = p.locator('section[aria-label="Next step"] button', { hasText: "Remind" });
       const label = await btn.first().innerText();
       await btn.first().click(); await p.waitForTimeout(500);
       const after = await card();
       ok(/Remind/.test(label) && /Reminded today/.test(after), `remind from the card (${label.trim()} → ${/Reminded today/.test(after) ? "reminded today" : after})`);
-      await as("broker", "mirqab", "p-khalid"); await p.goto(B + "/broker/file/?id=SF-26-0389", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+      await as("broker", "tpartner", "p-orlov"); await p.goto(B + "/broker/file/?id=SF-26-0389", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
       await p.locator('section[aria-label="Next step"] button', { hasText: "Message" }).click(); await p.waitForTimeout(800);
       ok(/\/broker\/messages\/\?file=SF-26-0389&with=/.test(p.url()), `message from the card opens the shipment's conversation in Messages (${p.url()})`);
       // waiting on a party that works from a link (Izmir has no account; a supplier with one works in it, with no link
       // to share): the link, shared however it already talks
-      await as("broker", "mirqab", "p-khalid"); await p.goto(B + "/broker/file/?id=SF-26-0405", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+      await as("broker", "tpartner", "p-orlov"); await p.goto(B + "/broker/file/?id=SF-26-0405", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
       await p.locator('section[aria-label="Next step"] button', { hasText: "Share the link" }).click(); await p.waitForTimeout(300);
       { const sec = p.locator('section[aria-label="Next step"]');
         const wa = await sec.getByRole("link", { name: "WhatsApp" }).getAttribute("href"), mail = await sec.getByRole("link", { name: "E-mail" }).getAttribute("href");
@@ -51,19 +51,19 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
           && /^mailto:/.test(mail) && decodeURIComponent(mail).includes("/request/?t=izm-7f3k2") && await sec.getByRole("button", { name: "Copy link" }).count() === 1,
           "waiting on the supplier: its link goes by copy, WhatsApp or e-mail, from the next step"); }
       // the supplier with an account works in it: the importer waiting on it has no link to share
-      await as("trade", "gulf", "p-fatima"); await p.goto(B + "/trade/shipment/?id=SF-26-0412", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+      await as("trade", "gorizont", "p-sokolova"); await p.goto(B + "/trade/shipment/?id=SF-26-0412", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
       ok(/^Waiting on Ningbo Everbright Lighting/.test(await card()) && await p.locator('section[aria-label="Next step"] button', { hasText: "Share the link" }).count() === 0,
         `waiting on a supplier with an account: no link to share (${(await card()).slice(0, 60)})`);
-      await as("broker", "mirqab", "p-khalid"); await p.goto(B + "/broker/file/?id=SF-26-0405#documents", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+      await as("broker", "tpartner", "p-orlov"); await p.goto(B + "/broker/file/?id=SF-26-0405#documents", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
       ok(await p.locator("main").getByRole("link", { name: "WhatsApp" }).count() >= 1, "the request on the Documents tab has the same choices, in view");
       // a declared file: Sila's part is done, nothing more is asked
-      await as("trade", "gulf", "p-fatima"); await p.goto(B + "/trade/shipment/?id=SF-26-0377", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+      await as("trade", "gorizont", "p-sokolova"); await p.goto(B + "/trade/shipment/?id=SF-26-0377", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
       // (where agencies decide on the goods, each does so in its own system: the card names them instead)
       ok(/^Declaration approved/.test(await card()) && /Nothing more is needed from you on Sila|decides (on the declaration )?in its own system/.test(await card()), `declared file: nothing more asked of the importer (${(await card()).slice(0, 80)})`);
       // counts: the broker no longer owes delivery orders weeks before arrival
-      await as("broker", "mirqab", "p-khalid"); await p.goto(B + "/broker/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+      await as("broker", "tpartner", "p-orlov"); await p.goto(B + "/broker/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
       out.push("DESK " + (await p.locator("main").innerText()).split("\n").slice(0, 8).join(" | "));
-      await as("trade", "gulf", "p-fatima"); await p.goto(B + "/trade/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+      await as("trade", "gorizont", "p-sokolova"); await p.goto(B + "/trade/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
       await p.screenshot({ path: `${OUT}/imp-home-en.png`, fullPage: true });
     }
     await ctx.close();

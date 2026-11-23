@@ -64,7 +64,7 @@ describe("e-mail through Brevo", () => {
 
   it("keeps a message Brevo refuses, with why, to try again later", async () => {
     answer = 401;
-    await queueMail(pool, "hamad@rassalmiya.ru", "verify", { url: "https://sila.example/verify-email/?t=def", name: "Hamad" });
+    await queueMail(pool, "grigory@rasmytishchi.ru", "verify", { url: "https://sila.example/verify-email/?t=def", name: "Hamad" });
     expect(await drainOutbox(pool, config(), quiet)).toBe(0);
     const row = (await pool.query<{ status: string; attempts: number; last_error: string }>("select status, attempts, last_error from outbox order by id desc limit 1")).rows[0];
     expect(row).toMatchObject({ status: "pending", attempts: 1 });

@@ -65,7 +65,7 @@ async function main() {
   // a buyer invites each as its supplier, as it would on a shipment
   const ids: string[] = [];
   for (const c of companies) {
-    const out = await execute(pool, { kind: "system", actor: { org: "gulf", person: "p-fatima" } }, "inviteOrg", [c.name, c.country, c.email, "exporter"], `real-check:${c.email}`);
+    const out = await execute(pool, { kind: "system", actor: { org: "gorizont", person: "p-sokolova" } }, "inviteOrg", [c.name, c.country, c.email, "exporter"], `real-check:${c.email}`);
     const id = out.result as string;
     ids.push(id);
     if (!c.registryNo) continue;

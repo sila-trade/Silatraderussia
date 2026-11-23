@@ -19,7 +19,7 @@ import { sheetRows } from "@core/filing";
 // until decided: the app fixed, or the card.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" };
 /** the app's document types for the spec's documents (this test's knowledge of the app's names) */
 const TYPE: Record<string, DocType[]> = {
   "commercial invoice": ["INV"], "packing list": ["PL"], "certificate of origin": ["COO"], "broker's appointment": ["MANDATE"], "proforma invoice": ["PROFORMA"],
@@ -53,7 +53,7 @@ function open(x: Shape, codes = x.origin === "preference" ? ["9603401000"] : ["9
   const id = COMMANDS.createShipment(st, imp, {
     mode: x.mode, ...(x.bill ? { billKind: x.bill } : {}), post: POST[x.mode], country: s.country, exporter: s.exporter, currency: "USD", incoterm: `${x.incoterm} ${place}`,
     codes, payment: x.payment === "dp" || x.payment === "da" ? "cad" : x.payment, ...(x.payment === "dp" || x.payment === "da" ? { collection: x.payment } : {}),
-    ...(buyer ? { forwarder: "wafra" } : {}), share: true, broker: "mirqab", etd: "2026-10-10T09:00:00.000Z", eta: "2026-10-30T09:00:00.000Z",
+    ...(buyer ? { forwarder: "severput" } : {}), share: true, broker: "tpartner", etd: "2026-10-10T09:00:00.000Z", eta: "2026-10-30T09:00:00.000Z",
   } as NewShipment) as string;
   const f = st.shipments.find((y) => y.id === id)!;
   if (f.awaitingBroker) COMMANDS.acceptShipment(st, broker, id);

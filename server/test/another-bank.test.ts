@@ -17,7 +17,7 @@ import { withdrawnWords } from "@core/link-words";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0418";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 const FIRST = { name: "Sberbank", email: "tf@sberbank.example", country: "RU" };
 const OTHER = { name: "ICBC Bank (Moscow)", email: "lc@icbcmoscow.ru", country: "RU" };
 let st: State;
@@ -40,7 +40,7 @@ describe("asking another bank for the credit", () => {
     const first = bankBy(FIRST.email).id;
     expect(credit().owner).toBe(first);
     expect(canAskAnotherBank(st, file(), imp)).toBe(true);
-    expect(importerBanksCard(st, file(), "gulf", imp)!.banks.find((x) => x.bank === first)?.another).toBe(true);
+    expect(importerBanksCard(st, file(), "gorizont", imp)!.banks.find((x) => x.bank === first)?.another).toBe(true);
     // and beside the letter of credit step, under way, in "How this import goes" (guide.tsx; the owner, 8 November)
     expect(stepsOf(file(), Date.parse(AT), !creditPending(st, file()), st.bankSets ?? [], st.docs).find((x) => x.key === "credit")?.state).toBe("now");
     // the same bank again is no move
@@ -56,7 +56,7 @@ describe("asking another bank for the credit", () => {
     expect(bankSpace(st, file(), first)).toBeUndefined();
     expect((file().releases ?? []).filter((r) => r.to.includes(first)).every((r) => r.closed)).toBe(true);
     expect(file().events.some((e) => /withdrew its request for the letter of credit from Sberbank/.test(e.action.en))).toBe(true);
-    expect(importerBanksCard(st, file(), "gulf", imp)!.banks.find((x) => x.bank === first)?.another).toBeFalsy();
+    expect(importerBanksCard(st, file(), "gorizont", imp)!.banks.find((x) => x.bank === first)?.another).toBeFalsy();
     // its link says the request was withdrawn, not only that the link no longer works (D244); the other's opens
     const reqOf = (bank: string) => st.requests.filter((r) => r.shipment === FILE && r.to === bank).at(-1)!;
     expect(linkLive(file(), reqOf(first), Date.parse(AT))).toBe("withdrawn");

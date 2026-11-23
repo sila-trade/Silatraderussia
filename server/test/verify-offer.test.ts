@@ -24,7 +24,7 @@ describe("a foreign supplier verifying of its own accord", () => {
   it("is offered verification where nothing requires it, asked where a file does, and nothing once verified", () => {
     expect(verifyAsk(st, st.orgs.ningbo)).toBe("offered");
     // a company not verified this way (a Russian importer) is offered nothing
-    expect(verifyAsk(st, st.orgs.gulf)).toBeUndefined();
+    expect(verifyAsk(st, st.orgs.gorizont)).toBeUndefined();
     st.shipments.push({ ...st.shipments.find((s) => s.exporter === "ningbo")!, id: "SF-26-EBL1", billKind: "ebl", cancelled: undefined });
     expect(verifyAsk(st, st.orgs.ningbo)).toBe("needed");
     st.orgs.ningbo.kyb!.since = AT;

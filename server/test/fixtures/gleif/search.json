@@ -20,12 +20,12 @@
     "lei": "549300C16Q6C2NMAI063",
     "entity": {
      "legalName": {
-      "name": "AGILITY PUBLIC WAREHOUSING COMPANY KPSC",
+      "name": "SEVERNY SKLAD WAREHOUSING COMPANY PJSC",
       "language": "en"
      },
      "otherNames": [
       {
-       "name": "AGILITY PUBLIC WAREHOUSING COMPANY KSCP",
+       "name": "SEVERNY SKLAD WAREHOUSING COMPANY PJSC",
        "language": "en",
        "type": "PREVIOUS_LEGAL_NAME"
       }
@@ -39,9 +39,9 @@
       "addressNumber": null,
       "addressNumberWithinBuilding": null,
       "mailRouting": null,
-      "city": "AL JAHRA",
+      "city": "SAINT PETERSBURG",
       "region": "KW-JA",
-      "country": "KW",
+      "country": "RU",
       "postalCode": "00020"
      },
      "headquartersAddress": {
@@ -52,9 +52,9 @@
       "addressNumber": null,
       "addressNumberWithinBuilding": null,
       "mailRouting": null,
-      "city": "AL JAHRA",
+      "city": "SAINT PETERSBURG",
       "region": "KW-JA",
-      "country": "KW",
+      "country": "RU",
       "postalCode": "00020"
      },
      "registeredAt": {
@@ -62,7 +62,7 @@
       "other": null
      },
      "registeredAs": "28925",
-     "jurisdiction": "KW",
+     "jurisdiction": "RU",
      "category": "GENERAL",
      "legalForm": {
       "id": "8888",

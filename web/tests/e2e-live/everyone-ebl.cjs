@@ -161,7 +161,7 @@ let t;
   ok(!(await fw.locator("input[name=bl-kind]").first().isDisabled()), "with both companies verified, the eBL the file asks for can be issued");
   await fw.locator("label").filter({ hasText: "eBL to order" }).click();
   // a forwarder abroad names its agent at Saint Petersburg, who issues the delivery order there
-  await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", "Gulf Gateway Shipping Agencies"); await fw.fill("#bl-agent-email", "do@gulfgateway-kw.example");
+  await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", "Gulf Gateway Shipping Agencies"); await fw.fill("#bl-agent-email", "do@nevagateway-kw.example");
   const terms = fw.getByText("We accept Sila's eBL terms", { exact: false });
   if (await terms.count()) await terms.first().click();
   await fw.getByRole("button", { name: /Sign and issue/ }).click(); await fw.waitForTimeout(400);
@@ -211,12 +211,12 @@ let t;
 
   // ================================================================ arrival: the notice, the charges, the eBL surrendered, the delivery order
   // the agent the forwarder named at Saint Petersburg sends the arrival notice and the delivery order, from its own link
-  const named = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@gulfgateway-kw.example"));
-  const agentReq = named.requests.find((r) => r.shipment === fileId && named.orgs[r.to]?.email === "do@gulfgateway-kw.example");
+  const named = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@nevagateway-kw.example"));
+  const agentReq = named.requests.find((r) => r.shipment === fileId && named.orgs[r.to]?.email === "do@nevagateway-kw.example");
   ok(named.shipments.find((x) => x.id === fileId)?.agent === agentReq?.to, "the forwarder's agent at Saint Petersburg is the file's shipping agent, with its own request link");
   const ag = await page("agent");
   // the eBL is surrendered to it for the delivery order: it registers from its link first
-  await registerOnLink(ag, agentReq?.token, "Khaled Al-Enezi", "gulf-gateway-2026-q", "do@gulfgateway-kw.example", "the shipping agent");
+  await registerOnLink(ag, agentReq?.token, "Konstantin Vasiliev", "gorizont-gateway-2026-q", "do@nevagateway-kw.example", "the shipping agent");
   const fwdDoc = async (name, number, extra) => {
     await ag.goto("about:blank"); await ag.goto(`${B}/request/?t=${agentReq?.token}`); await ag.waitForTimeout(1800);
     const row = ag.locator("li").filter({ hasText: name }).getByRole("button", { name: /^(Upload|Send a correction)$/ });
@@ -227,7 +227,7 @@ let t;
     if (extra) await extra();
     const b = ag.getByRole("button", { name: /Sign and (send into the file|add)/ });
     if (await b.isDisabled()) return ok(false, `${name}: can't be signed: ${(await ag.locator("[role=dialog]").innerText()).split("\n").slice(-4).join(" / ")}`);
-    await b.click(); await ag.waitForTimeout(400); await signHere(ag, "gulf-gateway-2026-q");
+    await b.click(); await ag.waitForTimeout(400); await signHere(ag, "gorizont-gateway-2026-q");
     return ok(true, `the agent sends the ${name.toLowerCase()}, signed`);
   };
   // the vessel berths: the forwarder updates the arrival date on its link, and everyone on the file is told (the
@@ -247,7 +247,7 @@ let t;
   const gone = await until(col, (st) => Object.values(st.docs).find((d) => d.number === "NSCM2609881")?.ebl?.state !== "active", 20000);
   const e3 = Object.values(gone.docs).find((d) => d.number === "NSCM2609881");
   ok(e3?.ebl?.state !== "active" && e3?.ebl?.steps.some((x) => x.kind === "surrendered"), `the importer surrenders the eBL to the agent (${e3?.ebl?.state})`);
-  ok(await t.acceptSurrender(ag, agentReq?.token, "gulf-gateway-2026-q"), "the agent accepts the surrender once its charges are settled, signed");
+  ok(await t.acceptSurrender(ag, agentReq?.token, "gorizont-gateway-2026-q"), "the agent accepts the surrender once its charges are settled, signed");
   const taken = await until(col, (st) => Object.values(st.docs).find((d) => d.number === "NSCM2609881")?.ebl?.state === "surrendered", 20000);
   ok(Object.values(taken.docs).find((d) => d.number === "NSCM2609881")?.ebl?.state === "surrendered", "the eBL is surrendered: title ends with the agent");
   await fwdDoc("Delivery order", "NSCM-DO-26-9881");

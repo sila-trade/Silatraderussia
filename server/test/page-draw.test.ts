@@ -279,7 +279,7 @@ describe("the builder says the page once (page.ts onePage)", () => {
     expect(card.shown).toBe(true);
   });
   it("a block left with nothing to say and no form is not shown; one with its form stays", () => {
-    const step: PageBlock = { id: "lead", shown: true, title: b("Send the originals to Gulf Horizon"), line: b("The original health certificate travels with the truck. Record it here once it is on board.") };
+    const step: PageBlock = { id: "lead", shown: true, title: b("Send the originals to Gorizont"), line: b("The original health certificate travels with the truck. Record it here once it is on board.") };
     const said = { id: "said", shown: true, line: b("The original health certificate travels with the truck.") };
     const [, gone, kept] = onePage([step, { ...said, id: "gone" }, { ...said, id: "kept", act: true as const }], [], []);
     expect(gone.shown).toBe(false);
@@ -292,7 +292,7 @@ describe("the builder says the page once (page.ts onePage)", () => {
     expect(list.rows?.[0].line?.en).toBe("The transport document names you as consignee.");
   });
   it("what is said first keeps it, whichever block it is", () => {
-    const one = { id: "one", shown: true, line: b("Send the originals to Gulf Horizon by courier with the tracking number.") };
+    const one = { id: "one", shown: true, line: b("Send the originals to Gorizont by courier with the tracking number.") };
     const [, a, z] = onePage([lead, one, { ...one, id: "two" }], [], []);
     expect(a.line).toBeDefined();
     expect(z.shown).toBe(false);

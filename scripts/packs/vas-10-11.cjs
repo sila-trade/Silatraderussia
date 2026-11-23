@@ -15,7 +15,7 @@ const OUT = path.resolve(process.argv[2] ?? "Sila-run-pack-Vas-10-11");
 // ------------------------------------------------------------------ the parties (the owner's, on the site)
 
 const SUPPLIER = {
-  name: "Tawfiq & co", email: "export@tawfiq-co.example", country: "SA", contact: "Tawfiq Al-Otaibi", role: "General manager", color: "#1f5130",
+  name: "Tawfiq & co", email: "export@tawfiq-co.example", country: "SA", contact: "Tawfiq Orekhov", role: "General manager", color: "#1f5130",
   addr: ["Al Sulay Industrial Area, Street 112", "Riyadh 14322, Saudi Arabia"], reg: "CR 1010784452",
   bank: { name: "Najd Commercial Bank, Riyadh Main Branch", bic: "NJCBSARI", account: spaced(iban("SA", "45000000608124370019")) },
 };
@@ -125,7 +125,7 @@ function consignmentNote(f) {
     table: { cols: [["Marks", "l"], ["Packages", "r"], ["Description of goods", "l"], ["HS code", "l"], ["Gross kg", "r"]],
       rows: f.lines.map((l) => [f.marks, `${num(l.packages, 0)} cartons`, l.desc, l.hs.slice(0, 6), num(l.gross, 0)]), foot: [{ text: "Total" }, `${num(f.packages, 0)} cartons`, "", "", num(f.gross, 0)] },
     cert: "Goods received in apparent good order and condition for carriage under this consignment note, subject to the CMR Convention.",
-    signer: { name: "Saad Al-Mutairi, driver", role: `For the carrier, ${HAULIER.name}` }, stamp: { text: `${HAULIER.name.toUpperCase()} · LOADED`, color: HAULIER.color }, place: "Riyadh", date: f.dates.cmr,
+    signer: { name: "Stepan Morozov, driver", role: `For the carrier, ${HAULIER.name}` }, stamp: { text: `${HAULIER.name.toUpperCase()} · LOADED`, color: HAULIER.color }, place: "Riyadh", date: f.dates.cmr,
   };
 }
 /** The import declaration at the EAEU's first point of entry (Dammam): the duty paid there, its entitlement number (Customs Instruction 104/2017). */
@@ -249,7 +249,7 @@ None of the numbers repeat earlier packs or your friend's pack (1 to 3). Each fo
 
 ## The supplier
 
-Tawfiq & co, Al Sulay Industrial Area, Street 112, Riyadh, Saudi Arabia. Contact Tawfiq Al-Otaibi, General manager. Bank: Najd Commercial Bank, SWIFT NJCBSARI, IBAN ${SUPPLIER.bank.account}.
+Tawfiq & co, Al Sulay Industrial Area, Street 112, Riyadh, Saudi Arabia. Contact Tawfiq Orekhov, General manager. Bank: Najd Commercial Bank, SWIFT NJCBSARI, IBAN ${SUPPLIER.bank.account}.
 
 It resells door hardware made in China from its stock in Saudi Arabia, so both shipments are of Chinese origin and leave from Saudi Arabia. The duty was paid when the goods entered Saudi Arabia at Dammam (the EAEU's first point of entry), so Russia doesn't charge it again, and no CT-1 certificate applies.
 

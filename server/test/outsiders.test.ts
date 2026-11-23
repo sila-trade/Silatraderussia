@@ -65,8 +65,8 @@ const check = (name: string, argsOf: (s: State["shipments"][number]) => unknown[
   onlyItsParty(name, c.by, c.args, c.args[fileAt] as string);
 };
 
-const imp = { org: "gulf", person: "p-fatima" };
-const LAMPS = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF", codes: ["6907211000"], share: true, broker: "mirqab", payment: "open" as const, billKind: "paper" as const };
+const imp = { org: "gorizont", person: "p-sokolova" };
+const LAMPS = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF", codes: ["6907211000"], share: true, broker: "tpartner", payment: "open" as const, billKind: "paper" as const };
 
 /** A new file of the importer's, its broker's answer given unless `waiting`. */
 function open(d: Record<string, unknown> = {}, waiting = false) {
@@ -119,7 +119,7 @@ describe("a command on a file, from a company with no part in it", () => {
   });
 
   it("customs opening and reviewing a file: only once it is sent, by any officer", () => {
-    const officer = { org: "fts", person: "p-enezi" };
+    const officer = { org: "fts", person: "p-vasiliev" };
     for (const name of ["viewPack", "markReviewed"]) {
       expect(() => run(name)(structuredClone(st), officer, "SF-26-0398")).not.toThrow();
       // (every officer sees a file sent to customs, at whichever post it arrives: one not sent yet is no officer's)
@@ -135,18 +135,18 @@ describe("a command on a file, from a company with no part in it", () => {
 
   it("the broker declining a shipment it is asked to take", () => {
     const id = open({}, true);
-    expect(file(id).awaitingBroker).toBe("mirqab");
-    onlyItsParty("declineShipment", actor("mirqab"), [id, "No capacity this month"]);
+    expect(file(id).awaitingBroker).toBe("tpartner");
+    onlyItsParty("declineShipment", actor("tpartner"), [id, "No capacity this month"]);
   });
 
   it("the bank the goods are consigned to releasing them", () => {
     // the air waybill names the bank as consignee: the goods are its to release (URC 522 Art. 10)
     const awb = file("SF-26-0409").checklist.find((i) => i.type === "AWB")!;
-    FORM.submitDocument(st, actor("wafra"), "SF-26-0409", awb.key, { name: "awb.pdf", size: 1000, sha256: "a".repeat(64) }, "link", undefined, { number: "176-12345675", consignee: "qibla" });
-    expect(file("SF-26-0409").bankHold?.bank).toBe("qibla");
-    onlyItsParty("releaseGoods", actor("qibla"), ["SF-26-0409", "REL-26-001"]);
+    FORM.submitDocument(st, actor("severput"), "SF-26-0409", awb.key, { name: "awb.pdf", size: 1000, sha256: "a".repeat(64) }, "link", undefined, { number: "176-12345675", consignee: "severny" });
+    expect(file("SF-26-0409").bankHold?.bank).toBe("severny");
+    onlyItsParty("releaseGoods", actor("severny"), ["SF-26-0409", "REL-26-001"]);
     // nor the file's own parties: the goods are the bank's until it releases them
-    for (const org of ["sahara", "mirqab", "hansa", "wafra"]) refused("releaseGoods", actor(org), ["SF-26-0409", "REL-26-001"]);
+    for (const org of ["yugstroy", "tpartner", "hansa", "severput"]) refused("releaseGoods", actor(org), ["SF-26-0409", "REL-26-001"]);
   });
 
   it("confirming what Sila read on a document: its sender only", () => {
@@ -188,7 +188,7 @@ describe("what is set aside in the MVP answers no one (docs/build/MVP-PLAN.md §
   });
 
   it("Sila's staff put no agency on Sila", () => {
-    refused("addOrg", { org: "sila", person: "p-mariam" }, [{ kind: "agency", body: "rsn", email: "desk@rsn.example" }]);
+    refused("addOrg", { org: "sila", person: "p-grigorieva" }, [{ kind: "agency", body: "rsn", email: "desk@rsn.example" }]);
   });
 });
 

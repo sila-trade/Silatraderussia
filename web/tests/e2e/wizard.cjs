@@ -9,7 +9,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   const out = []; const ok = (c, m) => out.push((c ? "PASS " : "FAIL ") + m); const errs = [];
   for (const [vpn, vp, lang] of [["desk", { width: 1440, height: 900 }, "en"], ["phone", { width: 390, height: 844 }, "en"]]) {
     const p = await (await browser.newContext({ viewport: vp, isMobile: vpn === "phone" })).newPage(); p.on("pageerror", (e) => errs.push(e.message));
-    await p.goto(B + "/verify/"); await p.evaluate((lang) => { localStorage.clear(); localStorage.setItem("lang", lang); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "sahara", person: "p-hamad", exp: Date.now() + 36e5 })); }, lang);
+    await p.goto(B + "/verify/"); await p.evaluate((lang) => { localStorage.clear(); localStorage.setItem("lang", lang); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "yugstroy", person: "p-akuznetsov", exp: Date.now() + 36e5 })); }, lang);
     await p.goto(B + "/trade/new/", { waitUntil: "networkidle" }); await p.waitForTimeout(700);
     const card = p.getByRole("heading", { name: /What this shipment will need/ }).locator("xpath=ancestor::div[contains(@class,'glass')][1]");
     if (vpn === "phone") await p.getByRole("button", { name: /^Show/ }).click().catch(() => {});
@@ -76,7 +76,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   }
   // a file opened for goods made in Egypt carries the Arab certificate and no duty on the estimate
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on("pageerror", (e) => errs.push(e.message));
-  await p.goto(B + "/verify/"); await p.evaluate(() => { localStorage.clear(); localStorage.setItem("lang", "en"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "sahara", person: "p-hamad", exp: Date.now() + 36e5 })); });
+  await p.goto(B + "/verify/"); await p.evaluate(() => { localStorage.clear(); localStorage.setItem("lang", "en"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "yugstroy", person: "p-akuznetsov", exp: Date.now() + 36e5 })); });
   await p.goto(B + "/trade/new/", { waitUntil: "networkidle" }); await p.waitForTimeout(700);
   await p.getByRole("button", { name: /Cerámica Levante/ }).click(); await p.locator("#origin").selectOption("EG");
   await p.getByRole("button", { name: /^Continue/ }).click(); await p.waitForTimeout(300);

@@ -28,8 +28,8 @@ describe("a consignment note listing several goods", () => {
     line(710.1, 7.5, [["CMR no.", 46, 80], ["Date", 174, 190]]),
     line(699.0, 9.1, [["BRK-CMR-26-1407", 46, 130], ["2026-10-10", 174, 228]]),
     line(604.5, 7.5, [["Marks", 45, 70], ["Goods", 160, 185], ["Packages", 380, 416], ["Gross kg", 460, 495]]),
-    line(581.7, 9.1, [["WAFRAH / RUSSIA", 45, 130], ["Dates, Khalas, pitted, 1 kg boxes", 160, 300], ["900", 400, 416], ["11,700", 470, 495]]),
-    line(566.2, 9.1, [["WAFRAH / RUSSIA", 45, 130], ["Omani halwa with saffron, 500 g tubs", 160, 310], ["250", 400, 416], ["3,350", 474, 495]]),
+    line(581.7, 9.1, [["VOLGA / RUSSIA", 45, 130], ["Dates, Khalas, pitted, 1 kg boxes", 160, 300], ["900", 400, 416], ["11,700", 470, 495]]),
+    line(566.2, 9.1, [["VOLGA / RUSSIA", 45, 130], ["Omani halwa with saffron, 500 g tubs", 160, 310], ["250", 400, 416], ["3,350", 474, 495]]),
   ];
   it("states their sum, not the first row's", () => {
     const r = readRows("transport", CMR);
@@ -38,14 +38,14 @@ describe("a consignment note listing several goods", () => {
   });
   it("with a line of prose under the rows that reads as two cells", () => {
     const r = readRows("transport", [...CMR,
-      line(536.9, 9.1, [["Sender: Al Batinah Date Factory LLC, Barka.", 48, 230], ["Consignee: Wafrah Fine Foods Co. W.L.L., Russia. Goods taken over in", 236, 537]]),
+      line(536.9, 9.1, [["Sender: Al Batinah Date Factory LLC, Barka.", 48, 230], ["Consignee: Volga Fine Foods LLC, Russia. Goods taken over in", 236, 537]]),
       line(523.6, 9.1, [["apparent good order for carriage under the CMR Convention to Pogranichny road crossing, Russia. Invoice ABDF/26/1407.", 48, 531]])]);
     expect([r.packages?.value, r.grossKg?.value]).toEqual([1150, 15050]);
   });
   it("a wrapped description's line is no goods row of its own", () => {
     const r = readRows("transport", [CMR[0], CMR[1], CMR[2], CMR[3],
       line(572.6, 9.1, [["in cartons of 12", 160, 240]]),
-      line(563.5, 9.1, [["WAFRAH / RUSSIA", 45, 130], ["Omani halwa with saffron, 500 g tubs", 160, 310], ["250", 400, 416], ["3,350", 474, 495]])]);
+      line(563.5, 9.1, [["VOLGA / RUSSIA", 45, 130], ["Omani halwa with saffron, 500 g tubs", 160, 310], ["250", 400, 416], ["3,350", 474, 495]])]);
     expect([r.packages?.value, r.grossKg?.value]).toEqual([1150, 15050]);
   });
 });

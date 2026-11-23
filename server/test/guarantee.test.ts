@@ -21,7 +21,7 @@ import { observe } from "@core/workflow/trace";
 
 const AT = "2026-10-01T09:00:00.000Z", ARRIVED = Date.parse("2026-10-08T09:00:00.000Z");
 const FILE = "SF-26-0415";
-const imp = { org: "kap", person: "p-kap" }, broker = { org: "bahar", person: "p-ali" };
+const imp = { org: "kap", person: "p-kap" }, broker = { org: "deklarant", person: "p-belov" };
 const EN = { L: (b: Bi) => b.en, lang: "en" as const, tx: (en: string) => en };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
@@ -37,7 +37,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 describe("the bank's shipping guarantee", () => {
   it("is offered to the importer once the goods are in and the original bills are still with its bank", () => {
     // a credit with Severny Kapital Bank, not on Sila: the original bills come to the importer once it settles there
-    expect(docsWithBank(st, file())).toMatchObject({ bank: "qibla", ask: "settle" });
+    expect(docsWithBank(st, file())).toMatchObject({ bank: "severny", ask: "settle" });
     // (not before the goods are in)
     setEnv({ now: () => Date.parse(AT) });
     expect(canRecordGuarantee(st, file(), imp)).toBe(false);
@@ -56,7 +56,7 @@ describe("the bank's shipping guarantee", () => {
     expect(() => COMMANDS.recordGuarantee(st, imp, FILE, " ")).toThrow(expect.objectContaining({ code: "no_ref" }));
     expect(() => COMMANDS.recordGuarantee(st, imp, FILE, "QB-SG-77", "2099-01-01")).toThrow(expect.objectContaining({ code: "bad_day" }));
     COMMANDS.recordGuarantee(st, imp, FILE, "QB-SG-77", "2026-10-07T12:00:00.000Z");
-    expect(file().guarantee).toMatchObject({ bank: "qibla", ref: "QB-SG-77", by: imp.person, on: "2026-10-07T12:00:00.000Z" });
+    expect(file().guarantee).toMatchObject({ bank: "severny", ref: "QB-SG-77", by: imp.person, on: "2026-10-07T12:00:00.000Z" });
     expect(file().events.some((e) => /recorded Severny Kapital Bank's shipping guarantee to the carrier.*QB-SG-77/.test(e.action.en))).toBe(true);
     // the delivery order no longer waits for an original bill
     expect(billAtBank(st, file())).toEqual([]);
@@ -66,13 +66,13 @@ describe("the bank's shipping guarantee", () => {
     // the workflow reads it as what the delivery order and the approval may follow
     expect([...observe(st, file(), ARRIVED)]).toContain("guarantee");
     // the broker is told, without the bank's name, and sees the guarantee without it
-    const told = st.notices.find((n) => n.org === "bahar" && n.title.en.endsWith(`bank issued a shipping guarantee · ${FILE}`));
+    const told = st.notices.find((n) => n.org === "deklarant" && n.title.en.endsWith(`bank issued a shipping guarantee · ${FILE}`));
     expect(told?.body.en).toMatch(/QB-SG-77/);
-    expect(told?.body.en).not.toMatch(/Qibla/);
-    const seen = viewFor(st, "bahar").shipments.find((s) => s.id === FILE)!;
+    expect(told?.body.en).not.toMatch(/Severny/);
+    const seen = viewFor(st, "deklarant").shipments.find((s) => s.id === FILE)!;
     expect(seen.guarantee).toMatchObject({ ref: "QB-SG-77" });
     expect(seen.guarantee?.bank).toBeUndefined();
-    expect(codes(broker)).toEqual(approveBlockers(viewFor(st, "bahar"), seen, broker).map((b) => b.code));
+    expect(codes(broker)).toEqual(approveBlockers(viewFor(st, "deklarant"), seen, broker).map((b) => b.code));
     // customs doesn't see it
     expect(viewFor(st, "fts").shipments.find((s) => s.id === FILE)?.guarantee).toBeUndefined();
     // once
@@ -101,7 +101,7 @@ describe("the bank's shipping guarantee", () => {
     expect(file().events.some((e) => /An original bill of lading was handed to .*, which gave Severny Kapital Bank's shipping guarantee \(QB-SG-77\) back to /.test(e.action.en))).toBe(true);
     // once; the bank isn't on Sila, so Sila tells it nothing
     expect(() => COMMANDS.returnGuarantee(st, imp, FILE)).toThrow(expect.objectContaining({ code: "not_now" }));
-    expect(st.notices.some((n) => n.org === "qibla")).toBe(false);
+    expect(st.notices.some((n) => n.org === "severny")).toBe(false);
     expect(planOf("kap").primary?.kind).not.toBe("guaranteeBack");
     // the guarantee back in its hands, the importer returns it to its bank (the owner, 6 November)
     expect(planOf("kap").primary?.kind).toBe("guaranteeToBank");
@@ -109,10 +109,10 @@ describe("the bank's shipping guarantee", () => {
     expect(file().guarantee?.returned?.by).toBe(imp.person);
     // the bank, working on the file through its link (the credit is its), records it cancelled there, once
     expect(() => COMMANDS.cancelGuarantee(st, imp, FILE)).toThrow(expect.objectContaining({ code: "not_now" }));
-    COMMANDS.cancelGuarantee(st, { org: "qibla", person: "p-dalal" }, FILE);
-    expect(file().guarantee?.cancelled?.by).toBe("p-dalal");
+    COMMANDS.cancelGuarantee(st, { org: "severny", person: "p-romanova" }, FILE);
+    expect(file().guarantee?.cancelled?.by).toBe("p-romanova");
     expect(st.notices.some((n) => n.org === "kap" && n.title.en === `Severny Kapital Bank cancelled its shipping guarantee · ${FILE}`)).toBe(true);
-    expect(() => COMMANDS.cancelGuarantee(st, { org: "qibla", person: "p-dalal" }, FILE)).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(() => COMMANDS.cancelGuarantee(st, { org: "severny", person: "p-romanova" }, FILE)).toThrow(expect.objectContaining({ code: "not_now" }));
   });
 
   it("stands on the issuing bank's own screen until it comes back, whatever else the bank has done on the file", () => {
@@ -123,14 +123,14 @@ describe("the bank's shipping guarantee", () => {
     COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1");
     // (its part isn't done while the guarantee is out: it waits for it to come back; manual run E7 read "Your part on this
     // file is done" over it)
-    expect(planOf("qibla")).toMatchObject({ tone: "wait", title: "Waiting for shipping guarantee QB-SG-77 to come back" });
-    expect(planOf("qibla").body).toMatch(/against your shipping guarantee QB-SG-77 of .*\. It stands until an original bill of lading is handed in in its place\. Once it is back with you, cancel it and record it\.$/);
+    expect(planOf("severny")).toMatchObject({ tone: "wait", title: "Waiting for shipping guarantee QB-SG-77 to come back" });
+    expect(planOf("severny").body).toMatch(/against your shipping guarantee QB-SG-77 of .*\. It stands until an original bill of lading is handed in in its place\. Once it is back with you, cancel it and record it\.$/);
     COMMANDS.returnGuarantee(st, imp, FILE);
     // (an original handed in: the agent gives it back to the importer, which returns it to the bank; the owner, 6 November)
-    expect(planOf("qibla").body).not.toMatch(/stands until/);
-    expect(planOf("qibla").body).toMatch(/An original bill of lading was handed to .* on .*, which gave your shipping guarantee QB-SG-77 back to .* to return to you\. Once it is back with you, cancel it and record it\.$/);
+    expect(planOf("severny").body).not.toMatch(/stands until/);
+    expect(planOf("severny").body).toMatch(/An original bill of lading was handed to .* on .*, which gave your shipping guarantee QB-SG-77 back to .* to return to you\. Once it is back with you, cancel it and record it\.$/);
     // (working on the file through its link, it records the cancellation there)
-    expect(planOf("qibla")).toMatchObject({ tone: "wait", primary: { kind: "guaranteeCancel" } });
+    expect(planOf("severny")).toMatchObject({ tone: "wait", primary: { kind: "guaranteeCancel" } });
   });
 
   it("keeps the file before the issuing bank after its space closes, until the guarantee comes back", () => {
@@ -143,17 +143,17 @@ describe("the bank's shipping guarantee", () => {
     // its guarantee
     // (as a bank on Sila records its own release: its part on the credit ends, and its space with its month)
     file().bankSettled = new Date(ARRIVED).toISOString();
-    st.requests.find((r) => r.shipment === FILE && r.to === "qibla")!.until = new Date(ARRIVED - 86_400_000).toISOString();
-    expect(bankSpace(st, file(), "qibla")).toBeUndefined();
-    expect(bankKeeps(st, file(), "qibla")).toBe(true);
+    st.requests.find((r) => r.shipment === FILE && r.to === "severny")!.until = new Date(ARRIVED - 86_400_000).toISOString();
+    expect(bankSpace(st, file(), "severny")).toBeUndefined();
+    expect(bankKeeps(st, file(), "severny")).toBe(true);
     COMMANDS.returnGuarantee(st, imp, FILE);
     // (still the bank's until it is back with it: a bank outside Sila cancels it in its own system once it is)
-    expect(bankKeeps(st, file(), "qibla")).toBe(true);
+    expect(bankKeeps(st, file(), "severny")).toBe(true);
     COMMANDS.returnGuaranteeToBank(st, imp, FILE);
     // a bank working on the file from its link keeps it before it until it records it cancelled there
-    expect(bankKeeps(st, file(), "qibla")).toBe(true);
-    COMMANDS.cancelGuarantee(st, { org: "qibla", person: "p-dalal" }, FILE);
-    expect(bankKeeps(st, file(), "qibla")).toBe(false);
+    expect(bankKeeps(st, file(), "severny")).toBe(true);
+    COMMANDS.cancelGuarantee(st, { org: "severny", person: "p-romanova" }, FILE);
+    expect(bankKeeps(st, file(), "severny")).toBe(false);
   });
 
   it("the shipping agent on Sila issues the delivery order against it, and may record the original it took", () => {
@@ -190,7 +190,7 @@ describe("the bank's shipping guarantee", () => {
 
   it("stands in for the release of goods consigned to the bank: the bill to its order, as a credit's often is", () => {
     setEnv({ now: () => ARRIVED });
-    file().bankHold = { bank: "qibla" };
+    file().bankHold = { bank: "severny" };
     const dlv = file().checklist.find((i) => i.type === "DO")!;
     expect(heldByBank(file())).toBe(true);
     expect(isActionable(dlv, file(), ARRIVED)).toBe(false);

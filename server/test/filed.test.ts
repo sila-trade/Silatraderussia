@@ -15,7 +15,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const OPEN = "SF-26-0398"; // prepared, waiting for the licensed broker's approval
-const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === OPEN)!;
 
@@ -56,8 +56,8 @@ describe("recording the filing in the customs system", () => {
     COMMANDS.recordAfterFiling(st, broker, OPEN, "examination", { result: "differs", note: "12 cartons more than declared" });
     COMMANDS.recordAfterFiling(st, broker, OPEN, "release", { ref: "rel-2026-1" });
     const d = file().declaration;
-    expect(d.examination).toMatchObject({ result: "differs", note: "12 cartons more than declared", org: "mirqab" });
-    expect(d.release).toMatchObject({ ref: "REL-2026-1", org: "mirqab" });
+    expect(d.examination).toMatchObject({ result: "differs", note: "12 cartons more than declared", org: "tpartner" });
+    expect(d.release).toMatchObject({ ref: "REL-2026-1", org: "tpartner" });
     // the decision stays customs': the file stays filed, and the history says who recorded what
     expect(d.state).toBe("filed");
     expect(file().events.at(-1)?.action.en).toBe("Released by customs · REL-2026-1");
@@ -69,7 +69,7 @@ describe("recording the filing in the customs system", () => {
 // the broker's to record if it wants, and nothing waits on it (the owner, 6 November).
 describe("marking the goods released", () => {
   // (this file's importer)
-  const owner = { org: "dhow", person: "p-saud" };
+  const owner = { org: "dalprodukt", person: "p-slebedev" };
   const approved = () => COMMANDS.approveDeclaration(st, broker, OPEN);
   const filed = () => { approved(); COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204"); };
 
@@ -91,11 +91,11 @@ describe("marking the goods released", () => {
     filed();
     COMMANDS.recordRelease(st, owner, OPEN);
     const d = file().declaration;
-    expect(d.release).toMatchObject({ org: "dhow", by: "p-saud" });
+    expect(d.release).toMatchObject({ org: "dalprodukt", by: "p-slebedev" });
     expect(d.state).toBe("filed");
     expect(awaitingRelease(file())).toBe(false);
     expect(file().events.at(-1)?.action.en).toBe("Released by customs");
-    expect(st.notices.some((n) => n.org === "mirqab" && /marked the goods released by customs · /.test(n.title.en) && n.title.en.endsWith(OPEN))).toBe(true);
+    expect(st.notices.some((n) => n.org === "tpartner" && /marked the goods released by customs · /.test(n.title.en) && n.title.en.endsWith(OPEN))).toBe(true);
     expect(canRecordRelease(st, owner, file())).toBe(false);
     expect(() => COMMANDS.recordRelease(st, owner, OPEN)).toThrow(expect.objectContaining({ code: "not_now" }));
   });
@@ -106,22 +106,22 @@ describe("marking the goods released", () => {
       return planFor(s, { ws: o.kind === "broker" ? "broker" : "trade", org: o, person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as never, Date.parse(AT), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
     };
     approved();
-    expect(step("dhow")).toMatchObject({ tone: "do", title: "Mark the goods released once customs releases them", primary: { kind: "released", label: "Mark as released" } });
-    expect(step("mirqab")).toMatchObject({ tone: "do", title: "File the declaration in the customs system" });
-    expect(step("mirqab").body).toMatch(/marks the goods released once customs releases them\.$/);
+    expect(step("dalprodukt")).toMatchObject({ tone: "do", title: "Mark the goods released once customs releases them", primary: { kind: "released", label: "Mark as released" } });
+    expect(step("tpartner")).toMatchObject({ tone: "do", title: "File the declaration in the customs system" });
+    expect(step("tpartner").body).toMatch(/marks the goods released once customs releases them\.$/);
     COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204");
-    expect(step("dhow")).toMatchObject({ tone: "do", primary: { kind: "released" } });
-    expect(step("mirqab")).toMatchObject({ tone: "done", title: "Filed in the customs system" });
-    expect(step("mirqab").primary?.kind).not.toBe("released");
+    expect(step("dalprodukt")).toMatchObject({ tone: "do", primary: { kind: "released" } });
+    expect(step("tpartner")).toMatchObject({ tone: "done", title: "Filed in the customs system" });
+    expect(step("tpartner").primary?.kind).not.toBe("released");
     COMMANDS.recordRelease(st, owner, OPEN);
-    expect(step("mirqab")).toMatchObject({ tone: "done", title: "Released by customs" });
-    expect(step("dhow")).toMatchObject({ tone: "done", title: "Released by customs" });
+    expect(step("tpartner")).toMatchObject({ tone: "done", title: "Released by customs" });
+    expect(step("dalprodukt")).toMatchObject({ tone: "done", title: "Released by customs" });
   });
 
   it("marked released straight after the approval, with no number recorded, the file reads released all the same", () => {
     approved();
     COMMANDS.recordRelease(st, owner, OPEN);
-    expect(file().declaration).toMatchObject({ state: "approved", release: { org: "dhow" } });
+    expect(file().declaration).toMatchObject({ state: "approved", release: { org: "dalprodukt" } });
     expect(awaitingRelease(file())).toBe(false);
   });
 });

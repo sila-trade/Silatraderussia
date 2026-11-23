@@ -25,9 +25,9 @@ const rpc = async <T>(method: string, params: unknown[] = []) =>
 describe.skipIf(!RPC)("anchoring on a chain", () => {
   let pool: Pool, close: () => Promise<void>, a: Anchoring;
   // a real change, so a new batch has real events in it
-  const seat: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "trade", actor: { org: "gulf", person: "p-fatima" } };
+  const seat: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "trade", actor: { org: "gorizont", person: "p-sokolova" } };
   let k = 0;
-  const change = async () => { await execute(pool, seat, "sendMessage", parseArgs("sendMessage", ["mirqab", { en: `note ${k}`, ar: `note ${k}` }], seat).args, `anchor-${k++}`); };
+  const change = async () => { await execute(pool, seat, "sendMessage", parseArgs("sendMessage", ["tpartner", { en: `note ${k}`, ar: `note ${k}` }], seat).args, `anchor-${k++}`); };
   beforeAll(async () => {
     ({ pool, close } = await freshDb());
     installServerEnv();

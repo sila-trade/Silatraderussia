@@ -1,5 +1,5 @@
 // Stage 4, food from a EAEU country by road: Rospotrebnadzor's circular puts a precautionary measure on processed cheese from the UAE
-// (every consignment sampled), which Sila's reviewer records. Al-Sanabel's coordinator opens a file for UHT milk and processed cheese from Al Ain,
+// (every consignment sampled), which Sila's reviewer records. Kolos's coordinator opens a file for UHT milk and processed cheese from Al Ain,
 // paid in advance, trucked by an overland carrier through the Pogranichny border, and corrects the goods' description.
 // The CT-1 certificate of origin, issued by the producer's chamber, makes the goods duty-free; the producer is asked for nothing. The
 // supplier sends its documents (the health certificate covering both batches), the carrier its CMR; Rospotrebnadzor's sampling,
@@ -15,7 +15,7 @@ stage("dairy", async (k) => {
   const F = flows(k);
   const f = { ...C.DAIRY };
   for (const l of f.lines) { l.produced = day(l.producedDays); l.expires = day(l.expiresDays); }
-  f.invoiceNo = "RDI/EX/2026/1187"; f.marks = "AL-SANABEL RUSSIA";
+  f.invoiceNo = "RDI/EX/2026/1187"; f.marks = "KOLOS RUSSIA";
   const D = { inv: day(-1), etd: day(0), eta: day(2) };
 
   const col = await k.as(C.SANABEL.colleague.email, /\/trade\//);

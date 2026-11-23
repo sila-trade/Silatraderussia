@@ -11,7 +11,7 @@ import { CUSTOMS, seesDoc, toRelease, viewFor } from "@core/view";
 // Documents reach the importer first; the importer releases them to the parties it tags (docs/adr/0014).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" }, supplier = { org: "ningbo", person: "p-chen" };
 const FILE = "SF-26-0412";
 let st: State;
 const file = (x = st) => x.shipments.find((s) => s.id === FILE)!;
@@ -26,24 +26,24 @@ describe("a document sent into a file", () => {
   it("reaches the importer, not the broker, the forwarder or customs, until the importer releases it", () => {
     send("INV");
     const inv = itemOf("INV").doc!;
-    expect(seesDoc(st, file(), "gulf", inv)).toBe(true);
+    expect(seesDoc(st, file(), "gorizont", inv)).toBe(true);
     expect(seesDoc(st, file(), "ningbo", inv)).toBe(true);
-    for (const o of ["mirqab", CUSTOMS, "gma"]) expect(seesDoc(st, file(), o, inv), o).toBe(false);
+    for (const o of ["tpartner", CUSTOMS, "gma"]) expect(seesDoc(st, file(), o, inv), o).toBe(false);
     // the supplier's submission is the importer's news alone
     const about = (org: string) => st.notices.filter((n) => n.org === org && n.title.en.includes(FILE) && /invoice/i.test(n.title.en));
-    expect(about("mirqab")).toEqual([]);
-    expect(about("gulf").length).toBe(1);
-    COMMANDS.releaseDocuments(st, imp, FILE, ["mirqab"], [inv]);
-    expect(seesDoc(st, file(), "mirqab", inv)).toBe(true);
+    expect(about("tpartner")).toEqual([]);
+    expect(about("gorizont").length).toBe(1);
+    COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner"], [inv]);
+    expect(seesDoc(st, file(), "tpartner", inv)).toBe(true);
     expect(seesDoc(st, file(), CUSTOMS, inv)).toBe(false);
-    expect(st.notices.find((n) => n.org === "mirqab" && n.title.en.includes("sent you"))).toBeDefined();
+    expect(st.notices.find((n) => n.org === "tpartner" && n.title.en.includes("sent you"))).toBeDefined();
     expect(file().events.at(-1)?.action.en).toMatch(/^Sent 1 document to Tamozhenny Partner/);
   });
 
   it("is left out of what the others are sent: the document, the checks that read it, its goods lines", () => {
     send("INV");
     const inv = itemOf("INV").doc!;
-    const seen = viewFor(st, "mirqab");
+    const seen = viewFor(st, "tpartner");
     expect(seen.docs[inv]).toBeUndefined();
     // in, or back with the supplier where a check caught something (this invoice's codes are 10 digits)
     expect(itemOf("INV", seen)).toMatchObject({ held: true, state: itemOf("INV").state === "needs_correction" ? "needs_correction" : "checked" });
@@ -53,7 +53,7 @@ describe("a document sent into a file", () => {
     // waiting on the importer is not ready to declare
     expect(stage(file(seen))).not.toBe("ready");
     // the importer sees all of it
-    const own = viewFor(st, "gulf");
+    const own = viewFor(st, "gorizont");
     expect(own.docs[inv]).toBeDefined();
     // (the file as it is, with the acts on it the view carries: view.ts withActs)
     const { actsSeen, ...whole } = file(own);
@@ -64,7 +64,7 @@ describe("a document sent into a file", () => {
   it("back with its sender for correction before it was sent on: the broker sees it being corrected, the file still collecting for it", () => {
     send("INV");
     COMMANDS.returnItem(st, imp, FILE, itemOf("INV").key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
-    const seen = viewFor(st, "mirqab");
+    const seen = viewFor(st, "tpartner");
     expect(itemOf("INV", seen)).toMatchObject({ held: true, state: "needs_correction" });
     // what the importer wrote stays between it and the supplier
     expect(itemOf("INV", seen).reason).toBeUndefined();
@@ -97,16 +97,16 @@ describe("a document sent into a file", () => {
     expect(canPrepare(st, file(), broker)).toBe(true);
     const pending = toRelease(st, file());
     expect(pending.length).toBeGreaterThan(0);
-    expect(pending.every((p) => p.to.includes("mirqab") || seesDoc(st, file(), "mirqab", p.doc)), JSON.stringify(pending.map((p) => [st.docs[p.doc].type, p.to]))).toBe(true);
-    COMMANDS.releaseDocuments(st, imp, FILE, ["mirqab"], pending.map((p) => p.doc));
+    expect(pending.every((p) => p.to.includes("tpartner") || seesDoc(st, file(), "tpartner", p.doc)), JSON.stringify(pending.map((p) => [st.docs[p.doc].type, p.to]))).toBe(true);
+    COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner"], pending.map((p) => p.doc));
     // listed as one sentence lists them: "Commercial invoice, bill of lading", never "…, Bill of lading" (run K3's e-mails)
     // (sent with the last of them, they are named in the notice that says the file is ready: one e-mail, D694)
-    const sent = st.notices.find((n) => n.org === "mirqab" && (/sent you \d+ documents/.test(n.title.en) || /sent you \d+ documents: /.test(n.body.en)))!;
+    const sent = st.notices.find((n) => n.org === "tpartner" && (/sent you \d+ documents/.test(n.title.en) || /sent you \d+ documents: /.test(n.body.en)))!;
     const listed = sent.body.en.replace(/^.*sent you \d+ documents: /, "").replace(/\. Every document is in and checked\.$/, "");
     expect(listed.split(", ").slice(1).filter((x) => /^[A-Z][a-z]/.test(x)), sent.body.en).toEqual([]);
     expect(prepareBlockers(st, file(), broker)).toEqual([]);
     expect(stage(file())).toBe("ready");
-    expect(st.notices.find((n) => n.org === "mirqab" && n.title.en.startsWith("Ready to declare"))).toBeDefined();
+    expect(st.notices.find((n) => n.org === "tpartner" && n.title.en.startsWith("Ready to declare"))).toBeDefined();
   });
 
   it("in a new version goes to the importer first again, suggested to whoever had the one before", () => {
@@ -114,30 +114,30 @@ describe("a document sent into a file", () => {
     setEnv({ agencies: true, afterFiling: true });
     send("PL"); send("INV");
     const v1 = itemOf("INV").doc!;
-    COMMANDS.releaseDocuments(st, imp, FILE, ["mirqab", CUSTOMS], [v1]);
+    COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner", CUSTOMS], [v1]);
     COMMANDS.returnItem(st, imp, FILE, itemOf("INV").key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
     expect(itemOf("INV").state).toBe("needs_correction");
     send("INV");
     const v2 = itemOf("INV").doc!;
     expect(v2).not.toBe(v1);
-    expect(seesDoc(st, file(), "mirqab", v2)).toBe(false);
+    expect(seesDoc(st, file(), "tpartner", v2)).toBe(false);
     // and, the file shared with customs, customs too (no body controls these lamps at the border: their certificate of
     // conformity is customs' to check)
-    expect(toRelease(st, file()).find((p) => p.doc === v2)?.to.sort()).toEqual(["fts", "mirqab"]);
+    expect(toRelease(st, file()).find((p) => p.doc === v2)?.to.sort()).toEqual(["fts", "tpartner"]);
   });
 
   it("in a new version reaches whoever had the one before, by itself on a file that sends automatically", () => {
     send("PL"); send("INV");
     const v1 = itemOf("INV").doc!;
-    COMMANDS.releaseDocuments(st, imp, FILE, ["mirqab", CUSTOMS], [v1]);
+    COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner", CUSTOMS], [v1]);
     COMMANDS.setDistribution(st, imp, FILE, true);
     COMMANDS.returnItem(st, imp, FILE, itemOf("INV").key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
     send("INV");
     const v2 = itemOf("INV").doc!;
-    expect(seesDoc(st, file(), "mirqab", v2)).toBe(true);
+    expect(seesDoc(st, file(), "tpartner", v2)).toBe(true);
     expect(seesDoc(st, file(), CUSTOMS, v2)).toBe(true);
     // nothing left for the importer to send by hand
-    expect(toRelease(st, file()).some((p) => p.doc === v2 && p.to.some((o) => o === "mirqab" || o === CUSTOMS))).toBe(false);
+    expect(toRelease(st, file()).some((p) => p.doc === v2 && p.to.some((o) => o === "tpartner" || o === CUSTOMS))).toBe(false);
   });
 });
 
@@ -150,8 +150,8 @@ describe("who may release, and to whom", () => {
     expect(file().customs.shared).toBe(true);
     expect(seesDoc(st, file(), CUSTOMS, inv)).toBe(true);
     // the broker, sent it after customs, reads that customs has it (it needn't send it again), though the importer sent it
-    COMMANDS.releaseDocuments(st, imp, FILE, ["mirqab"], [inv]);
-    const bv = viewFor(st, "mirqab");
+    COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner"], [inv]);
+    const bv = viewFor(st, "tpartner");
     expect(seesDoc(bv, file(bv), CUSTOMS, inv)).toBe(true);
     // a company not on the file can't be tagged: refused, and nothing changes
     const before = JSON.stringify(file());
@@ -161,13 +161,13 @@ describe("who may release, and to whom", () => {
   it("not the supplier; the broker only to customs and the agencies, what was released to it", () => {
     send("PL"); send("INV");
     const inv = itemOf("INV").doc!;
-    expect(() => COMMANDS.releaseDocuments(st, supplier, FILE, ["mirqab"], [inv])).toThrow(expect.objectContaining({ code: "not_releaser" }));
-    expect(seesDoc(st, file(), "mirqab", inv)).toBe(false);
+    expect(() => COMMANDS.releaseDocuments(st, supplier, FILE, ["tpartner"], [inv])).toThrow(expect.objectContaining({ code: "not_releaser" }));
+    expect(seesDoc(st, file(), "tpartner", inv)).toBe(false);
     expect(() => COMMANDS.releaseDocuments(st, broker, FILE, [CUSTOMS], [inv])).toThrow(expect.objectContaining({ code: "not_your_document" }));
     expect(seesDoc(st, file(), CUSTOMS, inv)).toBe(false);
-    COMMANDS.releaseDocuments(st, imp, FILE, ["mirqab"], [inv]);
+    COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner"], [inv]);
     expect(() => COMMANDS.releaseDocuments(st, broker, FILE, ["ningbo"], [inv])).toThrow(expect.objectContaining({ code: "not_a_party" }));
-    expect(file().releases?.at(-1)?.to).toEqual(["mirqab"]);
+    expect(file().releases?.at(-1)?.to).toEqual(["tpartner"]);
     COMMANDS.releaseDocuments(st, broker, FILE, [CUSTOMS], [inv]);
     expect(seesDoc(st, file(), CUSTOMS, inv)).toBe(true);
   });
@@ -180,14 +180,14 @@ describe("what the rules of a step give a party without a release", () => {
     const papers = s.checklist.filter((i) => i.doc && (st.docs[i.doc].source === "papers" || st.docs[i.doc].type === "MANDATE")).map((i) => i.doc!);
     expect(papers.length).toBeGreaterThan(0);
     s.releases = [];
-    for (const d of papers) expect(seesDoc(st, s, "mirqab", d), d).toBe(true);
+    for (const d of papers) expect(seesDoc(st, s, "tpartner", d), d).toBe(true);
     for (const d of papers) expect(seesDoc(st, s, "ningbo", d), d).toBe(false);
   });
   it("a customs question the importer answers with a document reaches customs as it is sent", () => {
     reach();
-    COMMANDS.askQuestion(st, { org: CUSTOMS, person: "p-fahad" }, FILE, { en: "Send the inspection report", ar: "أرسلوا تقرير الفحص" }, "INSPECTION");
+    COMMANDS.askQuestion(st, { org: CUSTOMS, person: "p-petrov" }, FILE, { en: "Send the inspection report", ar: "أرسلوا تقرير الفحص" }, "INSPECTION");
     const it = file().checklist.find((i) => i.question)!;
-    it.owner = "gulf";
+    it.owner = "gorizont";
     FORM.submitDocument(st, imp, FILE, it.key, { name: "insp.pdf", size: 1 });
     const q = file().customs.questions.find((x) => x.id === it.question)!;
     expect(seesDoc(st, file(), CUSTOMS, it.doc!)).toBe(true);
@@ -195,10 +195,10 @@ describe("what the rules of a step give a party without a release", () => {
   });
   it("the supplier's answer waits for the importer, and the question is answered on release", () => {
     reach();
-    COMMANDS.askQuestion(st, { org: CUSTOMS, person: "p-fahad" }, FILE, { en: "Send the export declaration", ar: "أرسلوا بيان التصدير" }, "EXPORTDECL");
+    COMMANDS.askQuestion(st, { org: CUSTOMS, person: "p-petrov" }, FILE, { en: "Send the export declaration", ar: "أرسلوا بيان التصدير" }, "EXPORTDECL");
     const it = file().checklist.find((i) => i.question)!;
     // with the importer to decide, who passes it on to the supplier
-    expect([it.owner, it.from]).toEqual(["gulf", "ningbo"]);
+    expect([it.owner, it.from]).toEqual(["gorizont", "ningbo"]);
     COMMANDS.passOn(st, imp, FILE, [it.key]);
     FORM.submitDocument(st, supplier, FILE, it.key, { name: "ex.pdf", size: 1 }, "link");
     const q = () => file().customs.questions.find((x) => x.id === it.question)!;
@@ -218,13 +218,13 @@ describe("the shipping agent's delivery order", () => {
     if (!bl.doc) FORM.submitDocument(st, { org: bl.owner, person: Object.values(st.people).find((p) => p.org === bl.owner)!.id }, FILE, bl.key, { name: "bl.pdf", size: 1000 }, "link");
     FORM.submitDocument(st, agent, FILE, itemOf("DO").key, { name: "do.pdf", size: 1000 }, "link", undefined, { number: "GMA-DO-1" });
     const order = itemOf("DO").doc!;
-    expect(seesDoc(st, file(), "mirqab", order)).toBe(true);
-    expect(toRelease(st, file()).find((r) => r.doc === order)?.to ?? []).not.toContain("mirqab");
+    expect(seesDoc(st, file(), "tpartner", order)).toBe(true);
+    expect(toRelease(st, file()).find((r) => r.doc === order)?.to ?? []).not.toContain("tpartner");
   });
 });
 
 describe("the importer's answer on sending the file to customs before arrival", () => {
-  const NEW = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], payment: "open", broker: "mirqab" } as const;
+  const NEW = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], payment: "open", broker: "tpartner" } as const;
   const open = (share: boolean) => COMMANDS.createShipment(st, imp, { ...NEW, share } as never) as string;
   const customs = (id: string) => st.shipments.find((s) => s.id === id)!.customs;
   it("a no, at opening or since, is kept on the file, and a signature for the file's appointment gives its own", () => {
@@ -241,7 +241,7 @@ describe("the importer's answer on sending the file to customs before arrival", 
     COMMANDS.acceptShipment(st, broker, later);
     expect(customs(later).shared).toBe(false);
     // the appointment for the file, signed consenting after all: the file goes as the importer now says
-    COMMANDS.appointBroker(st, imp, "mirqab", true, later);
+    COMMANDS.appointBroker(st, imp, "tpartner", true, later);
     expect(customs(later)).toMatchObject({ shared: true });
     expect(customs(later).declined).toBeUndefined();
     // and sent, then withdrawn: a no again

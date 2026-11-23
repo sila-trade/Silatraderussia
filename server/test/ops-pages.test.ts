@@ -60,7 +60,7 @@ describe("the monitoring page, every job on", () => {
     await pool.query("insert into reg_sources (id, url, checked_at, error) values ($1, 'https://src.example/a', now() - interval '1 day', null), ($2, 'https://src.example/b', now() - interval '1 day', 'HTTP 404')", [read.id, failed.id]);
     await pool.query("insert into reg_changes (id, data, source, state, at) values ('RC-1', '{}', $1, 'open', now() - interval '5 hours')", [read.id]);
     // due diligence: two parties checked, one of them overdue, and two sources that couldn't be read on its last run
-    await pool.query(`insert into diligence_runs (org, input, at, failed) values ('ningbo', 'x', now() - interval '2 days', null), ('gulf', 'y', now() - interval '70 days', 'media,pep')`);
+    await pool.query(`insert into diligence_runs (org, input, at, failed) values ('ningbo', 'x', now() - interval '2 days', null), ('gorizont', 'y', now() - interval '70 days', 'media,pep')`);
 
     const s = await opsStatus(pool, config, ALL);
     const by = Object.fromEntries(s.checks.map((c) => [c.name, c]));
@@ -86,11 +86,11 @@ describe("the monitoring page, every job on", () => {
 
 describe("Sila's admin's pages on e-mail and the chain", () => {
   it("are Sila's admin's alone", async () => {
-    const fatima = await seat("fatima@ops.example", "p-fatima");
+    const fatima = await seat("fatima@ops.example", "p-sokolova");
     for (const url of ["/api/ops", "/api/admin/mail", "/api/admin/chain"]) expect((await fatima(url)).statusCode, url).toBe(403);
   });
   it("say how e-mail goes out, what waits and the last error; and what the chain holds, with no network connected", async () => {
-    const mariam = await seat("mariam@ops.example", "p-mariam");
+    const mariam = await seat("mariam@ops.example", "p-grigorieva");
     await pool.query("insert into outbox (kind, payload, status, last_error) values ('account', $1, 'failed', 'SMTP 550 mailbox unavailable'), ('account', $1, 'pending', null)", [{ to: "a@ops.example", template: "verify", data: {} }]);
     const mail = (await mariam("/api/admin/mail")).json();
     expect(mail).toMatchObject({ transport: config.MAIL_TRANSPORT, lastError: "SMTP 550 mailbox unavailable" });
@@ -101,7 +101,7 @@ describe("Sila's admin's pages on e-mail and the chain", () => {
     expect(ops.checks.map((c: { name: string }) => c.name)).toContain("storage");
   });
   it("read the government sources or the sanctions lists again on the admin's word, and say so when that job is off here", async () => {
-    const fatima = await seat("fatima2@ops.example", "p-fatima"), mariam = await seat("mariam2@ops.example", "p-mariam");
+    const fatima = await seat("fatima2@ops.example", "p-sokolova"), mariam = await seat("mariam2@ops.example", "p-grigorieva");
     for (const url of ["/api/regulation/check", "/api/screening/run"]) expect((await fatima.post(url)).statusCode, url).toBe(403);
     expect((await fatima("/api/regulation")).statusCode).toBe(403);
     expect((await mariam("/api/regulation")).json()).toMatchObject({ on: false });

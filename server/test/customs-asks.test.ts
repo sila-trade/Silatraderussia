@@ -14,7 +14,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // request per document, the importer and its broker hearing once with all of them.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.question)!;
@@ -26,7 +26,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 describe("customs asks for several documents at once", () => {
   it("offers the file's documents and those asked in practice, each once", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB",
-      share: true, broker: "mirqab", billKind: "paper", codes: ["1006302100"], payment: "open" }) as string;
+      share: true, broker: "tpartner", billKind: "paper", codes: ["1006302100"], payment: "open" }) as string;
     const offered = askableDocs(file(id));
     expect(new Set(offered).size).toBe(offered.length);
     expect(offered).toEqual(expect.arrayContaining(["INV", ...GOV_ASKS]));
@@ -37,8 +37,8 @@ describe("customs asks for several documents at once", () => {
 
   it("makes a request per document from one question, and tells the importer and its broker once", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB",
-      share: true, broker: "mirqab", billKind: "paper", codes: ["1006302100"], payment: "open" }) as string;
-    COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+      share: true, broker: "tpartner", billKind: "paper", codes: ["1006302100"], payment: "open" }) as string;
+    COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-1` });
     COMMANDS.setDistribution(st, imp, id, true);
     const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
@@ -48,15 +48,15 @@ describe("customs asks for several documents at once", () => {
     expect(asked.map((i) => i.type).sort()).toEqual(["CONTRACT", "INSCERT", "REMIT"]);
     expect(asked.every((i) => i.reason?.en === why.en && i.addedBy === "customs")).toBe(true);
     const told = st.notices.filter((n) => n.title.en.endsWith("asks for 3 documents"));
-    expect(told.map((n) => n.org).sort()).toEqual(["gulf", "mirqab"]);
+    expect(told.map((n) => n.org).sort()).toEqual(["gorizont", "tpartner"]);
   });
 });
 
 describe("one document asked, answered in words, then followed up (manual run E3)", () => {
   const open = () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB",
-      share: true, broker: "mirqab", billKind: "paper", codes: ["1006302100"], payment: "open" }) as string;
-    COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+      share: true, broker: "tpartner", billKind: "paper", codes: ["1006302100"], payment: "open" }) as string;
+    COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-1` });
     COMMANDS.setDistribution(st, imp, id, true);
     return id;
@@ -68,7 +68,7 @@ describe("one document asked, answered in words, then followed up (manual run E3
     const id = open();
     st.mails.length = 0;
     COMMANDS.askDocuments(st, officer(), id, [{ type: "CONTRACT", text: why }]);
-    const mails = st.mails.filter((m) => m.shipment === id && m.to === "gulf");
+    const mails = st.mails.filter((m) => m.shipment === id && m.to === "gorizont");
     expect(mails.length).toBeGreaterThan(0);
     // (it read "... asks for the sales contract, asked by customs", the line "Sales contract, asked by customs: ...")
     for (const m of mails) {

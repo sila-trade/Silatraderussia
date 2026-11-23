@@ -43,7 +43,7 @@ describe("an importer registering", () => {
 
   it("gives its papers before it opens a file", async () => {
     const reg = (await run(system, "registerCompany", [{ kind: "trading", name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044",
-      person: { name: "Reem Al-Kandari", role: "General manager", email: "reem@bayanfoods.example" } }])).result as { org: string; person: string };
+      person: { name: "Raisa Kondratieva", role: "General manager", email: "reem@bayanfoods.example" } }])).result as { org: string; person: string };
     imp = seat("trade", reg.org, reg.person);
     let st = await dbState(pool);
     expect(papersMissing(st, reg.org)).toEqual(["CR", "IL", "SIG", "CHAMBERCERT"]);
@@ -61,8 +61,8 @@ describe("an importer registering", () => {
     expect(v.evidence.find((e) => e.label.en === "Import licence")?.doc).toBeTruthy();
     // and until Sila has verified the company, it opens no file
     await expect(open()).rejects.toMatchObject({ refused: "not_verified" });
-    for (const c of handChecks(await dbState(pool), v)) await run(seat("admin", "sila", "p-mariam"), "checkByHand", [v.id, c.key]);
-    await run(seat("admin", "sila", "p-mariam"), "decideVerification", [v.id, true, "Papers match their issuers"]);
+    for (const c of handChecks(await dbState(pool), v)) await run(seat("admin", "sila", "p-grigorieva"), "checkByHand", [v.id, c.key]);
+    await run(seat("admin", "sila", "p-grigorieva"), "decideVerification", [v.id, true, "Papers match their issuers"]);
   });
 
   it("opens files that list no company papers: they are read from its account", async () => {
@@ -84,32 +84,32 @@ describe("an importer registering", () => {
 
 describe("a brokerage registering", () => {
   it("gives its registration, customs' licence, signatory and membership before it takes an appointment", async () => {
-    const reg = (await run(system, "registerCompany", [{ kind: "broker", name: "Podolsk Clearing", cr: "CR 610044", city: "Podolsk", email: "ops@jahra-clearing.example", licence: "CB-2026-0711",
-      person: { name: "Fahad Al-Enezi", role: "Licensed broker", email: "fahad@jahra-clearing.example" } }])).result as { org: string; person: string };
+    const reg = (await run(system, "registerCompany", [{ kind: "broker", name: "Podolsk Clearing", cr: "CR 610044", city: "Podolsk", email: "ops@podolsk-clearing.example", licence: "CB-2026-0711",
+      person: { name: "Filipp Vasiliev", role: "Licensed broker", email: "fahad@podolsk-clearing.example" } }])).result as { org: string; person: string };
     const broker = seat("broker", reg.org, reg.person);
     expect(papersMissing(await dbState(pool), reg.org)).toEqual(["CR", "CBL", "SIG", "CHAMBERCERT"]);
     // an importer asks it; it answers once its papers are in
-    await run(seat("trade", "gulf", "p-fatima"), "appointBroker", [reg.org, true]);
-    await expect(run(broker, "acceptAppointment", ["gulf"])).rejects.toMatchObject({ refused: "papers_missing" });
+    await run(seat("trade", "gorizont", "p-sokolova"), "appointBroker", [reg.org, true]);
+    await expect(run(broker, "acceptAppointment", ["gorizont"])).rejects.toMatchObject({ refused: "papers_missing" });
     for (const [t, n] of [["CR", "CR 610044"], ["CBL", "CB-2026-0711"], ["SIG", "TPP-SA-2026-61004"], ["CHAMBERCERT", "TPP-M-610044"]])
-      await run(broker, "addPaper", [t, pdf(`jahra-${t.toLowerCase()}`), { number: n, validUntil: day(300) }]);
+      await run(broker, "addPaper", [t, pdf(`podolsk-${t.toLowerCase()}`), { number: n, validUntil: day(300) }]);
     // then Sila verifies it, and it answers
-    await expect(run(broker, "acceptAppointment", ["gulf"])).rejects.toMatchObject({ refused: "not_verified" });
+    await expect(run(broker, "acceptAppointment", ["gorizont"])).rejects.toMatchObject({ refused: "not_verified" });
     const v = (await dbState(pool)).verifications.find((x) => x.org === reg.org && !x.person && x.state === "pending_review")!;
-    for (const c of handChecks(await dbState(pool), v)) await run(seat("admin", "sila", "p-mariam"), "checkByHand", [v.id, c.key]);
-    await run(seat("admin", "sila", "p-mariam"), "decideVerification", [v.id, true, "Papers match their issuers"]);
-    await run(broker, "acceptAppointment", ["gulf"]);
-    expect((await dbState(pool)).mandates.find((m) => m.importer === "gulf" && m.broker === reg.org)?.state).toBe("active");
+    for (const c of handChecks(await dbState(pool), v)) await run(seat("admin", "sila", "p-grigorieva"), "checkByHand", [v.id, c.key]);
+    await run(seat("admin", "sila", "p-grigorieva"), "decideVerification", [v.id, true, "Papers match their issuers"]);
+    await run(broker, "acceptAppointment", ["gorizont"]);
+    expect((await dbState(pool)).mandates.find((m) => m.importer === "gorizont" && m.broker === reg.org)?.state).toBe("active");
   });
 });
 
 describe("files opened while the papers were a shipment's", () => {
   it("lose them while still being prepared; a declared file keeps what it was declared with", async () => {
     const st = await dbState(pool);
-    const open = st.shipments.find((s) => s.importer === "gulf" && s.declaration.state === "not_ready" && !s.cancelled)!;
+    const open = st.shipments.find((s) => s.importer === "gorizont" && s.declaration.state === "not_ready" && !s.cancelled)!;
     const filed = st.shipments.find((s) => s.declaration.state === "approved")!;
-    const paper = st.papers.find((p) => p.org === "gulf" && p.type === "IL")!;
-    const old = (id: string, type: string) => ({ key: type, type, label: { en: type, ar: type }, owner: "gulf", due: "before_declaration", state: "checked", rule: `B-${type}`, layer: "baseline", addedBy: "rules", fromPapers: true, doc: paper.doc });
+    const paper = st.papers.find((p) => p.org === "gorizont" && p.type === "IL")!;
+    const old = (id: string, type: string) => ({ key: type, type, label: { en: type, ar: type }, owner: "gorizont", due: "before_declaration", state: "checked", rule: `B-${type}`, layer: "baseline", addedBy: "rules", fromPapers: true, doc: paper.doc });
     for (const s of [open, filed]) {
       await pool.query("update shipments set data = jsonb_set(data, '{checklist}', (data->'checklist') || $2::jsonb) where id = $1", [s.id, JSON.stringify([old(s.id, "IL"), old(s.id, "CR")])]);
     }

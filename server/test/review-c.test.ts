@@ -19,7 +19,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-11-09T09:00:00.000Z";
 let st: State;
-const air = (extra: Partial<Shipment> = {}): Shipment => ({ ...st.shipments[0], mode: "air", payment: "cad", collection: "da", bank: "qibla", ...extra });
+const air = (extra: Partial<Shipment> = {}): Shipment => ({ ...st.shipments[0], mode: "air", payment: "cad", collection: "da", bank: "severny", ...extra });
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
@@ -40,13 +40,13 @@ describe("review after batch AC, run C", () => {
   });
 
   it("the agent issues the delivery order on the consignee bank's release it recorded, by air (D328)", () => {
-    const released = air({ bankHold: { bank: "qibla", released: { at: "2026-11-09T23:30:00.000Z", ref: "STB-ACC-26-1227", by: "p-x" } } });
+    const released = air({ bankHold: { bank: "severny", released: { at: "2026-11-09T23:30:00.000Z", ref: "STB-ACC-26-1227", by: "p-x" } } });
     const w = issueDeliveryWords(st, released).en;
     expect(w).toContain("released the goods to");
     expect(w).toContain("STB-ACC-26-1227");
     expect(w).not.toMatch(/air waybill is presented/);
     // before the release: what the air waybill calls for, its bank's release named
-    expect(issueDeliveryWords(st, air({ bankHold: { bank: "qibla" } })).en).toMatch(/release of the bank the air waybill names as consignee/);
+    expect(issueDeliveryWords(st, air({ bankHold: { bank: "severny" } })).en).toMatch(/release of the bank the air waybill names as consignee/);
   });
 
   it("the airline's cargo agent is never asked whether its agent sends its documents (D348)", () => {
@@ -57,13 +57,13 @@ describe("review after batch AC, run C", () => {
   });
 
   it("the importer reads its own acts at the bank as its own (D325)", () => {
-    const s = air(), set = { id: "set-1", shipment: s.id, docs: [], drawee: { pay: true, at: AT, on: AT, by: "p-fatima" } } as unknown as BankSet;
+    const s = air(), set = { id: "set-1", shipment: s.id, docs: [], drawee: { pay: true, at: AT, on: AT, by: "p-sokolova" } } as unknown as BankSet;
     // (the day it marked it is on the row's line under it, with who: not said again in its heading, run K3 on Test)
     expect(draweeSaidWords(st, s, set, false, s.importer)!.en).toBe("You marked the draft accepted");
     expect(draweeSaidWords(st, s, set, false, s.importer)!.ar).toBe("علّمتم الكمبيالة مقبولة");
     // the bank reads the importer by name
-    expect(draweeSaidWords(st, s, set, false, "qibla")!.en).toMatch(/marked the draft accepted$/);
-    expect(draweeSaidWords(st, s, set, false, "qibla")!.en).not.toMatch(/^You/);
+    expect(draweeSaidWords(st, s, set, false, "severny")!.en).toMatch(/marked the draft accepted$/);
+    expect(draweeSaidWords(st, s, set, false, "severny")!.en).not.toMatch(/^You/);
     // a day it says it did it, other than the day it marked it: said
     const earlier = { ...set, drawee: { ...set.drawee!, on: "2026-09-01T09:00:00.000Z" } } as BankSet;
     expect(draweeSaidWords(st, s, earlier, false, s.importer)!.en).toMatch(/^You marked the draft accepted on 1 Sept? 2026$/);

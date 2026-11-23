@@ -33,14 +33,14 @@ describe("where the original bills are", () => {
   it("follows them from the seller to the bank, and the bank's release, as each party reads it", () => {
     // (Severny Kapital Bank, the issuing bank, works outside Sila: where they are is its to know)
     expect(originalsAt(st, file())).toBe("viaBank");
-    const set = { id: "BDS-T", shipment: FILE, to: "qibla", docs: [], presentedAt: AT, by: "p-somchai" } as never as NonNullable<State["bankSets"]>[number];
+    const set = { id: "BDS-T", shipment: FILE, to: "severny", docs: [], presentedAt: AT, by: "p-somchai" } as never as NonNullable<State["bankSets"]>[number];
     st.bankSets = [set];
     expect(originalsAt(st, file())).toBe("seller");
     expect(originalsLine(st, file(), "kap")?.en).toBe("the original bills of lading haven't been sent to your bank yet");
-    expect(originalsLine(st, file(), "qibla")?.en).toBe("the original bills of lading haven't been sent to you yet");
+    expect(originalsLine(st, file(), "severny")?.en).toBe("the original bills of lading haven't been sent to you yet");
     set.originalsSent = { at: AT, by: "p-somchai", courier: "DHL", tracking: "1" } as never;
     expect(originalsAt(st, file())).toBe("toBank");
-    expect(originalsLine(st, file(), "bahar")?.en).toMatch(/^the original bills of lading are on their way to Severny Kapital Bank$/);
+    expect(originalsLine(st, file(), "deklarant")?.en).toMatch(/^the original bills of lading are on their way to Severny Kapital Bank$/);
     set.received = { at: AT, by: "p-x" } as never;
     expect(originalsAt(st, file())).toBe("bank");
     expect(originalsLine(st, file(), "kap")?.ar).toBe("أصول سند الشحن لدى بنككم");
@@ -79,43 +79,43 @@ describe("where the bank's shipping guarantee stands", () => {
     COMMANDS.recordGuarantee(st, imp, FILE, "QB-SG-77", "2026-10-07T12:00:00.000Z");
     expect(guaranteeStage(file())).toBe("recorded");
     expect(en("kap")).toMatch(/issues the delivery order against Severny Kapital Bank's shipping guarantee QB-SG-77 of 7 Oct 2026, until an original bill of lading is handed in\.$/);
-    expect(en("qibla")).toMatch(/^Your shipping guarantee QB-SG-77 of 7 Oct 2026 stands in for an original bill of lading/);
+    expect(en("severny")).toMatch(/^Your shipping guarantee QB-SG-77 of 7 Oct 2026 stands in for an original bill of lading/);
     // the delivery order in against it
     const dlv = file().checklist.find((i) => i.type === "DO")!;
     dlv.doc = "doc-do-test"; dlv.state = "checked"; file().guarantee!.delivered = AT;
     expect(guaranteeStage(file())).toBe("delivered");
     expect(en("kap")).toMatch(/issued the delivery order against Severny Kapital Bank's shipping guarantee QB-SG-77/);
-    expect(en("qibla")).toMatch(/issued the delivery order against your shipping guarantee QB-SG-77 of 7 Oct 2026\. It stands until an original bill of lading is handed in in its place\.$/);
+    expect(en("severny")).toMatch(/issued the delivery order against your shipping guarantee QB-SG-77 of 7 Oct 2026\. It stands until an original bill of lading is handed in in its place\.$/);
     expect(en("gma")).toMatch(/^You issued the delivery order against Severny Kapital Bank's shipping guarantee QB-SG-77/);
     // (the broker's view doesn't carry the bank: the importer's bank, unnamed)
-    const v = viewFor(st, "bahar"), seen = v.shipments.find((x) => x.id === FILE)!;
-    expect(guaranteeLine(v, seen, "bahar")?.en).not.toMatch(/Qibla/);
+    const v = viewFor(st, "deklarant"), seen = v.shipments.find((x) => x.id === FILE)!;
+    expect(guaranteeLine(v, seen, "deklarant")?.en).not.toMatch(/Severny/);
     // an original handed in once the bank released them
     COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1");
     COMMANDS.returnGuarantee(st, imp, FILE);
     expect(guaranteeStage(file())).toBe("handedIn");
     // (as practice runs it: the agent gives the guarantee back to the importer, which returns it to its bank)
-    expect(en("qibla")).toMatch(/An original bill of lading was handed to .* on .*, which gave your shipping guarantee QB-SG-77 back to .* to return to you\.$/);
+    expect(en("severny")).toMatch(/An original bill of lading was handed to .* on .*, which gave your shipping guarantee QB-SG-77 back to .* to return to you\.$/);
     expect(en("gma")).toMatch(/An original bill of lading was handed in to you on .*, and you gave Severny Kapital Bank's shipping guarantee QB-SG-77 back to .*\.$/);
     expect(en("kap")).toMatch(/^You handed an original bill of lading to .* on .*, and it gave shipping guarantee QB-SG-77 back to you\.$/);
-    expect(en("bahar")).toMatch(/and shipping guarantee QB-SG-77 went back to .*\.$/);
+    expect(en("deklarant")).toMatch(/and shipping guarantee QB-SG-77 went back to .*\.$/);
     expect(originalsAt(st, file())).toBe("agent");
     // (no stage says what another stage holds)
-    for (const org of ["kap", "qibla", "gma", "bahar"]) expect(en(org)).not.toMatch(/stands (in for|until)|issues the delivery order|returns? (the|your) (shipping )?guarantee to the bank|cancelled/);
+    for (const org of ["kap", "severny", "gma", "deklarant"]) expect(en(org)).not.toMatch(/stands (in for|until)|issues the delivery order|returns? (the|your) (shipping )?guarantee to the bank|cancelled/);
     // the importer returns it to its bank
     COMMANDS.returnGuaranteeToBank(st, imp, FILE);
     expect(guaranteeStage(file())).toBe("returned");
-    expect(en("qibla")).toMatch(/^.* returned your shipping guarantee QB-SG-77 to you on .*: an original bill of lading was handed to .* in its place\.$/);
+    expect(en("severny")).toMatch(/^.* returned your shipping guarantee QB-SG-77 to you on .*: an original bill of lading was handed to .* in its place\.$/);
     expect(en("kap")).toMatch(/^You returned shipping guarantee QB-SG-77 to Severny Kapital Bank on /);
     expect(en("gma")).toMatch(/you gave Severny Kapital Bank's shipping guarantee QB-SG-77 back to/);
     expect(() => COMMANDS.returnGuaranteeToBank(st, imp, FILE)).toThrow();
     // and the bank, on Sila, records it cancelled: its liability ends there
-    st.orgs.qibla.member = true;
-    const bank = { org: "qibla", person: "p-dalal" };
+    st.orgs.severny.member = true;
+    const bank = { org: "severny", person: "p-romanova" };
     expect(() => COMMANDS.cancelGuarantee(st, imp, FILE)).toThrow();
     COMMANDS.cancelGuarantee(st, bank, FILE);
     expect(guaranteeStage(file())).toBe("cancelled");
-    expect(en("qibla")).toMatch(/^You cancelled your shipping guarantee QB-SG-77 on /);
+    expect(en("severny")).toMatch(/^You cancelled your shipping guarantee QB-SG-77 on /);
     expect(en("kap")).toMatch(/^Severny Kapital Bank cancelled shipping guarantee QB-SG-77 on /);
     expect(() => COMMANDS.cancelGuarantee(st, bank, FILE)).toThrow();
   });
@@ -135,7 +135,7 @@ describe("where the bank's shipping guarantee stands", () => {
     expect(planOf("gma").body).toMatch(/give the guarantee back to it/);
     COMMANDS.returnGuarantee(st, { org: "gma", person: "p-gma" }, FILE);
     // (the bank on Sila from here: it records its own cancellation)
-    st.orgs.qibla.member = true;
+    st.orgs.severny.member = true;
     // the agent's part ends with the original in its hands
     expect(planOf("gma")).toMatchObject({ tone: "done" });
     expect(planOf("gma").body).toMatch(/you gave Severny Kapital Bank's shipping guarantee QB-SG-77 back to/);
@@ -144,12 +144,12 @@ describe("where the bank's shipping guarantee stands", () => {
     const k = planOf("kap");
     expect(k).toMatchObject({ tone: "do", offline: true, title: "Return shipping guarantee QB-SG-77 to Severny Kapital Bank", primary: { kind: "guaranteeToBank" } });
     // the bank waits for it, and may record it cancelled once it is back
-    expect(planOf("qibla")).toMatchObject({ tone: "wait", primary: { kind: "guaranteeCancel" } });
+    expect(planOf("severny")).toMatchObject({ tone: "wait", primary: { kind: "guaranteeCancel" } });
     COMMANDS.returnGuaranteeToBank(st, imp, FILE);
     expect(planOf("kap").primary?.kind).not.toBe("guaranteeToBank");
-    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Record shipping guarantee QB-SG-77 cancelled", primary: { kind: "guaranteeCancel" } });
-    COMMANDS.cancelGuarantee(st, { org: "qibla", person: "p-dalal" }, FILE);
-    expect(planOf("qibla").primary?.kind).not.toBe("guaranteeCancel");
+    expect(planOf("severny")).toMatchObject({ tone: "do", title: "Record shipping guarantee QB-SG-77 cancelled", primary: { kind: "guaranteeCancel" } });
+    COMMANDS.cancelGuarantee(st, { org: "severny", person: "p-romanova" }, FILE);
+    expect(planOf("severny").primary?.kind).not.toBe("guaranteeCancel");
     expect(st.notices.some((n) => n.org === "kap" && /cancelled its shipping guarantee · /.test(n.title.en))).toBe(true);
   });
 

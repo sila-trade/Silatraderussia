@@ -16,7 +16,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // in words doesn't settle it, and the importer's answer without the document does.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" }, supplier = { org: "ningbo", person: "p-chen" };
 const BEEF = { mode: "sea" as const, country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["0201300004"], payment: "open" as const, billKind: "paper" as const };
 let st: State;
 // the broker takes on the shipment its client asked it to clear
@@ -37,7 +37,7 @@ beforeEach(() => { setEnv({ agencies: true, afterFiling: true }); });
 // the supplier's invoice, packing list and veterinary certificate in and the goods shipped (the bill of lading), sent on
 // as they come: the file reaches Rosselkhoznadzor with them
 function sentIn() {
-  const id = take(COMMANDS.createShipment(st, imp, { ...BEEF, share: true, broker: "mirqab" }) as string);
+  const id = take(COMMANDS.createShipment(st, imp, { ...BEEF, share: true, broker: "tpartner" }) as string);
   for (const t of ["INV", "PL", "VET", "BL"]) {
     const it = file(id).checklist.find((i) => i.type === t)!;
     const by = it.owner === supplier.org ? supplier : { org: it.owner, person: Object.values(st.people).find((p) => p.org === it.owner && !p.left)!.id };
@@ -53,9 +53,9 @@ describe("documents an agency asks for again", () => {
     const notices = st.notices.length, mails = st.mails.length;
     COMMANDS.askDocuments(st, rsn(), id, ASKS);
     const asked = file(id).checklist.filter((i) => i.question);
-    expect(asked.map((i) => [i.type, i.owner, i.from, i.label.en])).toEqual([["PL", "gulf", "ningbo", "Amended packing list"], ["VET", "gulf", "ningbo", "Replacement veterinary certificate"]]);
+    expect(asked.map((i) => [i.type, i.owner, i.from, i.label.en])).toEqual([["PL", "gorizont", "ningbo", "Amended packing list"], ["VET", "gorizont", "ningbo", "Replacement veterinary certificate"]]);
     const fresh = st.notices.slice(0, st.notices.length - notices);
-    for (const org of ["gulf", "mirqab"]) {
+    for (const org of ["gorizont", "tpartner"]) {
       const theirs = fresh.filter((n) => n.org === org);
       expect(theirs).toHaveLength(1);
       expect(theirs[0].title.en).toBe("Federal Service for Veterinary and Phytosanitary Surveillance asks for 2 documents");
@@ -131,7 +131,7 @@ describe("what the law asks a document to state", () => {
   const car = { desc: { en: "Passenger car", ar: "Passenger car", ru: "Легковой автомобиль" }, hs: "8703231981", qty: 1, unit: "pcs", unitPrice: 1, value: 1, netKg: 1, grossKg: 1, packages: 1, origin: "DE" };
 
   it("a vehicle on the invoice: its year of manufacture, which decides its line and duty and its type approval", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...CARS, share: true, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...CARS, share: true, broker: "tpartner" }) as string);
     const inv = lawRequires(st, file(id), "INV", { lines: [car] });
     expect(inv.map((f) => f.key)).toEqual(["lines.0.year"]);
     expect(inv[0].why.ru).toMatch(/год выпуска определяет подсубпозицию ТН ВЭД ЕАЭС/);
@@ -141,14 +141,14 @@ describe("what the law asks a document to state", () => {
   });
 
   it("goods that aren't vehicles: nothing", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...BEEF, share: true, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...BEEF, share: true, broker: "tpartner" }) as string);
     expect(lawRequires(st, file(id), "INV", { lines: [{ ...car, hs: "0201300004" }] })).toEqual([]);
     expect(lawRequires(st, file(id), "PL", { lines: [] })).toEqual([]);
   });
 });
 
 describe("a document good to add, not required", () => {
-  const LAMPS = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["9405420039"], share: true, broker: "mirqab", payment: "open" as const, billKind: "paper" as const };
+  const LAMPS = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", codes: ["9405420039"], share: true, broker: "tpartner", payment: "open" as const, billKind: "paper" as const };
 
   it("the importer's own insurance certificate, on terms that leave the insurance to it, stays off the file unless it asks for it", () => {
     const id = take(COMMANDS.createShipment(st, imp, LAMPS) as string);
@@ -161,7 +161,7 @@ describe("a document good to add, not required", () => {
     const id = take(COMMANDS.createShipment(st, imp, LAMPS) as string);
     expect(() => COMMANDS.askOptional(st, supplier, id, "T-INSBUYER")).toThrow();
     COMMANDS.askOptional(st, imp, id, "T-INSBUYER");
-    expect(file(id).checklist.find((i) => i.type === "INSCERT")?.owner).toBe("gulf");
+    expect(file(id).checklist.find((i) => i.type === "INSCERT")?.owner).toBe("gorizont");
     expect(goodToAdd(st, file(id))).toEqual([]);
     expect(() => COMMANDS.askOptional(st, imp, id, "T-INSBUYER")).toThrow();
   });

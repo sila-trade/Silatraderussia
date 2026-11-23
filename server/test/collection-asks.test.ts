@@ -11,7 +11,7 @@ import { viewFor } from "@core/view";
 // answer is among what the importer waits on.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "kap", person: "p-kap" }, bank = { org: "qibla", person: "p-dalal" };
+const imp = { org: "kap", person: "p-kap" }, bank = { org: "severny", person: "p-romanova" };
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 let st: State, id = "";
 const planOf = (org: string) => {
@@ -23,7 +23,7 @@ beforeEach(() => {
   resetEnv(); st = seed(AT); setEnv({ fabricate: false });
   id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TH", post: "novorossiysk", exporter: "siam", currency: "USD", incoterm: "CFR Novorossiysk",
     codes: ["8418102001"], share: false, billKind: "paper", payment: "cad", collection: "dp" } as NewShipment) as string;
-  COMMANDS.nameBank(st, imp, id, "qibla");
+  COMMANDS.nameBank(st, imp, id, "severny");
 });
 
 describe("a collection opened, its order and its bank's answer pending", () => {

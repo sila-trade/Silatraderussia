@@ -27,7 +27,7 @@ const advise = (a: Parameters<typeof COMMANDS.sendAdvice>[1], file: string, setI
 // part ends once it remits the proceeds to the seller (URC 522, Art. 16).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
@@ -36,7 +36,7 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
 const open = (more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-  codes: ["1006302100"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more,
+  codes: ["1006302100"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more,
 }) as string);
 const eta = new Date(Date.parse(AT) + 20 * 86_400_000).toISOString(), etd = new Date(Date.parse(AT) + 2 * 86_400_000).toISOString();
 /** the supplier sends what the collection lists, each with its number (the transport document with its dates) */
@@ -44,7 +44,7 @@ const sendListed = (id: string) => {
   const calls = bankCalls(st, file(id));
   // (twice: a packing list is asked once the invoice is in, where it gives no packages or weights)
   for (let pass = 0; pass < 2; pass++) for (const i of file(id).checklist.filter((x) => (bankCalls(st, file(id)).some((t) => answersCall(t, x.type)) || x.type === "BOE") && isOpen(x) && !x.doc && x.owner === "ningbo"))
-    FORM.submitDocument(st, supplier, id, i.key, pdf(i.type), "link", { dates: { etd, eta } }, { number: `${i.type}-1`, currency: "USD", total: 30000, ...(i.type === "BL" ? { consignee: "gulf" } : {}), ...(i.type === "HEALTH" ? { verifyRef: "V-1" } : {}) });
+    FORM.submitDocument(st, supplier, id, i.key, pdf(i.type), "link", { dates: { etd, eta } }, { number: `${i.type}-1`, currency: "USD", total: 30000, ...(i.type === "BL" ? { consignee: "gorizont" } : {}), ...(i.type === "HEALTH" ? { verifyRef: "V-1" } : {}) });
   // (stand-in documents carry no goods lines for Sila's checks to agree on: taken as checked, as real ones would be)
   for (const i of file(id).checklist.filter((x) => calls.some((t) => answersCall(t, x.type)) && x.state === "needs_correction")) { i.state = "checked"; delete i.reason; }
   file(id).checks = file(id).checks.filter((c) => c.state !== "fail");
@@ -79,8 +79,8 @@ describe("the supplier's answer to the order", () => {
     expect(() => COMMANDS.answerOrder(st, imp, id, true)).toThrow(expect.objectContaining({ code: "not_supplier" }));
     COMMANDS.answerOrder(st, supplier, id, true);
     expect(orderOf(file(id))).toMatchObject({ org: "ningbo", answer: "accepted", by: "p-chen" });
-    expect(st.notices.some((n) => n.org === "gulf" && /accepted the order/.test(n.title.en))).toBe(true);
-    expect(st.notices.some((n) => n.org === "mirqab" && /accepted the order/.test(n.title.en))).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && /accepted the order/.test(n.title.en))).toBe(true);
+    expect(st.notices.some((n) => n.org === "tpartner" && /accepted the order/.test(n.title.en))).toBe(true);
     expect(() => COMMANDS.answerOrder(st, supplier, id, true)).toThrow(expect.objectContaining({ code: "answered" }));
   });
 
@@ -98,7 +98,7 @@ describe("the supplier's answer to the order", () => {
     expect(orderOf(file(id))).toMatchObject({ answer: "declined", reason: "We can't ship this rice before December" });
     expect(st.requests.filter((r) => r.shipment === id && r.to === "ningbo").every((r) => r.state === "done")).toBe(true);
     expect(submitBlockers(st, file(id), supplier, item(id, "INV")!).map((b) => b.code)).toContain("order_declined");
-    expect(st.notices.some((n) => n.org === "gulf" && /declined the order/.test(n.title.en) && /Name another supplier/.test(n.body.en))).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && /declined the order/.test(n.title.en) && /Name another supplier/.test(n.body.en))).toBe(true);
     // another supplier on the file starts over: its own answer to come
     const other = Object.values(st.orgs).find((o) => o.kind === "trading" && o.profile === "exporter" && o.id !== "ningbo" && !o.removed)!.id;
     COMMANDS.correctDetails(st, imp, id, { exporter: other });
@@ -156,7 +156,7 @@ describe("the collecting bank", () => {
     // taken on with everything in: presented to it at once, in the seller's name, marked as Sila's
     const set = sets(id)[0];
     expect(set).toMatchObject({ to: desk.org, auto: true });
-    expect(st.notices.some((n) => n.org === "gulf" && /agreed to handle the collection/.test(n.title.en))).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && /agreed to handle the collection/.test(n.title.en))).toBe(true);
     expect(canAnswerCollection(st, file(id), desk)).toBe(false);
     // in the trade's words (URC 522): the seller's documents are sent for collection to the bank, and only the bank
     // presents them, to the importer; "presented to" the bank is a credit's (the owner, 8 November)
@@ -186,25 +186,25 @@ describe("the collecting bank", () => {
     proforma(id);
     // (the importer has signed its broker's appointment for the shipment, and its own documents, the import permit among
     // them, are in)
-    if (isOpen(item(id, "MANDATE") ?? { state: "checked" } as never)) COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+    if (isOpen(item(id, "MANDATE") ?? { state: "checked" } as never)) COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     for (const i of file(id).checklist) if (i.owner === imp.org && isOpen(i)) i.state = "checked";
     const desk = bankFor(id);
     // a bank not on Sila isn't e-mailed by Sila: the importer's step is to send it the link, where it takes the collection on
     expect(st.mails.some((m) => m.to === desk.org)).toBe(false);
     const link = bankSpace(st, file(id), desk.org)!;
-    expect(planOf(id, "gulf")).toMatchObject({ tone: "do", title: "Send Sila Test Bank the link to this file", primary: { kind: "share", request: link.id } });
+    expect(planOf(id, "gorizont")).toMatchObject({ tone: "do", title: "Send Sila Test Bank the link to this file", primary: { kind: "share", request: link.id } });
     sendListed(id);
     // (and sent what came in on to the parties that use it)
-    COMMANDS.releaseDocuments(st, imp, id, ["mirqab", "fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.releaseDocuments(st, imp, id, ["tpartner", "fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     for (const i of file(id).checklist) if (i.owner === imp.org && isOpen(i)) i.state = "checked";
     // not answered yet: it may take the collection on in Sila, or handle it in its own system, whose release the importer
     // records; the link stays beside it
     expect(canRecordBankRelease(st, file(id), imp)).toBe(true);
-    expect(planOf(id, "gulf")).toMatchObject({ primary: { kind: "bankRelease" }, secondary: { kind: "share" }, body: expect.stringMatching(/^The bank can agree to handle the collection from the link to this file you send it, or handle it in its own system\./) });
+    expect(planOf(id, "gorizont")).toMatchObject({ primary: { kind: "bankRelease" }, secondary: { kind: "share" }, body: expect.stringMatching(/^The bank can agree to handle the collection from the link to this file you send it, or handle it in its own system\./) });
     // the bank opens the link: it has joined the file, and Sila e-mails it from now on
     COMMANDS.openedLink(st, desk, link.token);
     expect(bankJoined(st, file(id), desk.org)).toBe(true);
-    expect(planOf(id, "gulf").secondary?.kind).not.toBe("share");
+    expect(planOf(id, "gorizont").secondary?.kind).not.toBe("share");
     COMMANDS.answerCollection(st, desk, id, true, "STB-COL-3");
     // taken on, everything in, no instruction: nothing goes to it, and both read that the seller's instruction is what is
     // missing; the bank works on the file in Sila, and records its own release
@@ -212,12 +212,12 @@ describe("the collecting bank", () => {
     expect(canRecordBankRelease(st, file(id), imp)).toBe(false);
     expect(() => COMMANDS.recordBankRelease(st, imp, id, "STB-REL-1")).toThrow(expect.objectContaining({ code: "not_now" }));
     expect(planOf(id, desk.org).body).toMatch(/documents come to you for collection once it gives its collection instruction\.$/);
-    expect(planOf(id, "gulf").body).toMatch(/The documents go to Sila Test Bank with it, and the bank then presents them to you\./);
+    expect(planOf(id, "gorizont").body).toMatch(/The documents go to Sila Test Bank with it, and the bank then presents them to you\./);
     terms(id);
     expect(sets(id)[0]?.to).toBe(desk.org);
     // presented to it in Sila, before it has recorded anything: still the bank's to release
-    expect(planOf(id, "gulf").primary?.kind).not.toBe("bankRelease");
-    expect(planOf(id, "gulf").body).not.toMatch(/isn't on Sila|hasn't taken on/);
+    expect(planOf(id, "gorizont").primary?.kind).not.toBe("bankRelease");
+    expect(planOf(id, "gorizont").body).not.toMatch(/isn't on Sila|hasn't taken on/);
   });
 
   it("the link to send its bank leads before the importer's own documents still to send (D515, M6 F60)", () => {
@@ -226,29 +226,29 @@ describe("the collecting bank", () => {
     // (an import approval or any document of its own still open: it hid the link, and the bank never heard of the file)
     expect(file(id).checklist.some((i) => i.owner === imp.org && isOpen(i) && i.type !== "LC")).toBe(true);
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
-    expect(planOf(id, "gulf")).toMatchObject({ tone: "do", title: "Send Sila Test Bank the link to this file", primary: { kind: "share" } });
+    expect(planOf(id, "gorizont")).toMatchObject({ tone: "do", title: "Send Sila Test Bank the link to this file", primary: { kind: "share" } });
   });
 
   it("under a credit too, the importer sends its bank the link: Sila doesn't e-mail a bank that isn't on Sila", () => {
     const id = open({ payment: "lc" });
     proforma(id);
-    if (isOpen(item(id, "MANDATE") ?? { state: "checked" } as never)) COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+    if (isOpen(item(id, "MANDATE") ?? { state: "checked" } as never)) COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     for (const i of file(id).checklist) if (i.owner === imp.org && isOpen(i) && i.type !== "LC") i.state = "checked";
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
     const bank = file(id).bank!;
     expect(st.mails.some((m) => m.to === bank)).toBe(false);
     // ahead of waiting on the supplier: until then the bank knows nothing of the file
     const space = bankSpace(st, file(id), bank)!;
-    expect(planOf(id, "gulf")).toMatchObject({ tone: "do", title: "Send Sila Test Bank the link to this file", primary: { kind: "share", request: space.id }, body: expect.stringMatching(/It sends the letter of credit there\.$/) });
+    expect(planOf(id, "gorizont")).toMatchObject({ tone: "do", title: "Send Sila Test Bank the link to this file", primary: { kind: "share", request: space.id }, body: expect.stringMatching(/It sends the letter of credit there\.$/) });
     // the broker reads that the importer sends it; no reminder goes to a bank Sila doesn't e-mail
     expect(() => COMMANDS.requestItems(st, imp, id, bank, [item(id, "LC")!.key])).toThrow(expect.objectContaining({ code: "send_the_link" }));
     // its card says so too: it works from the link the importer sends it, and Sila doesn't write to it (B7, 8 Nov)
-    expect(onSilaWords(st, file(id), bank, "gulf")).toMatchObject({ on: { en: "Not yet: works from the link you send it" }, email: { en: "Its e-mail" } });
+    expect(onSilaWords(st, file(id), bank, "gorizont")).toMatchObject({ on: { en: "Not yet: works from the link you send it" }, email: { en: "Its e-mail" } });
     expect(onSilaWords(st, file(id), bank, "ningbo").on.en).toBe("Not yet: works from the link Gorizont Trade sends it");
     // the bank opens it: Sila e-mails it from now on, and the importer waits on its credit
     COMMANDS.openedLink(st, { org: bank, person: "" }, space.token);
-    expect(onSilaWords(st, file(id), bank, "gulf")).toMatchObject({ on: { en: "Not yet: works from the links Sila e-mails" }, email: { en: "Sila e-mails" } });
-    expect(planOf(id, "gulf").title).not.toMatch(/the link to this file/);
+    expect(onSilaWords(st, file(id), bank, "gorizont")).toMatchObject({ on: { en: "Not yet: works from the links Sila e-mails" }, email: { en: "Sila e-mails" } });
+    expect(planOf(id, "gorizont").title).not.toMatch(/the link to this file/);
     COMMANDS.requestItems(st, imp, id, bank, [item(id, "LC")!.key]);
     expect(st.mails.some((m) => m.to === bank && m.token === space.token)).toBe(true);
   });
@@ -285,7 +285,7 @@ describe("the collecting bank", () => {
     expect(file(id).bank).toBeUndefined();
     expect(file(id).collecting).toMatchObject({ org: desk.org, answer: "declined", reason: "We don't handle collections from this country" });
     expect(st.requests.filter((r) => r.shipment === id && r.to === desk.org).every((r) => r.state === "done")).toBe(true);
-    expect(st.notices.some((n) => n.org === "gulf" && /declined the collection/.test(n.title.en) && /Name another bank/.test(n.body.en))).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && /declined the collection/.test(n.title.en) && /Name another bank/.test(n.body.en))).toBe(true);
     // the next bank the importer names answers afresh
     COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester2@example.com", country: "RU" });
     expect(collectingOf(file(id))).toBeUndefined();
@@ -322,7 +322,7 @@ describe("the collecting bank", () => {
     const mails = st.mails.length;
     advise(desk, id, set.id, "STB-P-4");
     // the importer is asked at once, with what it pays, for which documents, and where to open them
-    const asked = st.mails.slice(0, st.mails.length - mails).filter((m) => m.to === "gulf");
+    const asked = st.mails.slice(0, st.mails.length - mails).filter((m) => m.to === "gorizont");
     expect(asked.length).toBeGreaterThan(0);
     expect(asked.every((m) => m.kind === "presented" && /asks you to pay USD 30,000/.test(m.subject.en) && /presented .* \d+ documents with its request for payment/.test(m.body?.en ?? "") && m.href === `/trade/bank-set/?id=${id}&set=${set.id}`)).toBe(true);
     // only the importer answers, and only while the documents are with it
@@ -331,14 +331,14 @@ describe("the collecting bank", () => {
     expect(() => COMMANDS.refuseCollection(st, imp, id, set.id, " ")).toThrow(expect.objectContaining({ code: "no_reason" }));
     // it doesn't pay, and says why: the bank hears it at once, records it unpaid with those reasons, and the seller hears them
     COMMANDS.refuseCollection(st, imp, id, set.id, "The goods arrived short; we pay once the supplier settles the shortage");
-    expect(sets(id)[0].drawee).toMatchObject({ pay: false, by: "p-fatima", reason: "The goods arrived short; we pay once the supplier settles the shortage" });
+    expect(sets(id)[0].drawee).toMatchObject({ pay: false, by: "p-sokolova", reason: "The goods arrived short; we pay once the supplier settles the shortage" });
     expect(st.mails.some((m) => m.to === desk.org && m.kind === "bank_act" && /refuses the documents/.test(m.subject.en) && /arrived short/.test(m.body?.en ?? ""))).toBe(true);
     COMMANDS.recordBankAct(st, desk, id, set.id, "unpaid", "STB-U-4", "The goods arrived short; we pay once the supplier settles the shortage");
     const heard = [...st.notices.map((n) => ({ to: n.org, title: n.title.en, body: n.body.en })), ...st.mails.map((m) => ({ to: m.to, title: m.subject.en, body: m.body?.en ?? "" }))];
     expect(heard.some((n) => n.to === "ningbo" && /not paid by the importer/i.test(n.title) && /arrived short/.test(n.body))).toBe(true);
     // the importer's file says where the collection stands: the bank holds the documents for the seller, which hasn't
     // instructed it yet (its collection instruction says to hold them). Its file said nothing of it: the owner, 15 November
-    { const p = planOf(id, "gulf")!;
+    { const p = planOf(id, "gorizont")!;
       expect([p.title, ...(p.also ?? [])].some((l) => /^Sila Test Bank holds the documents for Ningbo/.test(l)), `${p.title} | ${(p.also ?? []).join(" | ")}`).toBe(true); }
     // it may still pay at the bank while the bank holds the documents, and records it: the bank confirms and releases them
     expect(canAnswerPresentation(st, file(id), imp, sets(id)[0])).toBe(true);
@@ -347,7 +347,7 @@ describe("the collecting bank", () => {
     // asked before the mark goes: what it says it did, never a bare "Confirm" under the instruction (run K3 on Test, 10 November)
     expect(presentationAnswerWords(st, file(id), sets(id)[0])!.confirm.en).toMatch(/^Have you paid [A-Z]{3} [\d,.]+ through .+\? The bank releases the documents to you once it has the funds\.$/);
     COMMANDS.honourCollection(st, imp, id, set.id);
-    expect(sets(id)[0].drawee).toMatchObject({ pay: true, by: "p-fatima" });
+    expect(sets(id)[0].drawee).toMatchObject({ pay: true, by: "p-sokolova" });
     expect(st.mails.some((m) => m.to === desk.org && m.kind === "bank_act" && /marked your request STB-P-4 as paid/.test(m.subject.en))).toBe(true);
     // once it has recorded paying, that stands: the bank records the payment and the release
     expect(canAnswerPresentation(st, file(id), imp, sets(id)[0])).toBe(false);
@@ -380,8 +380,8 @@ describe("the seller's verified accounts (owner, 3 Nov)", () => {
 });
 
 describe("the declaration, paid through the banks", () => {
-  const broker = { org: "mirqab", person: "p-khalid" };
-  const ready = () => st.notices.filter((n) => n.org === "mirqab" && n.title.en.startsWith("Ready to declare"));
+  const broker = { org: "tpartner", person: "p-orlov" };
+  const ready = () => st.notices.filter((n) => n.org === "tpartner" && n.title.en.startsWith("Ready to declare"));
 
   it("the broker hears the file is ready, and approves it, once the collecting bank has released the documents", () => {
     const id = open({ payment: "cad", collection: "dp" });
@@ -394,8 +394,8 @@ describe("the declaration, paid through the banks", () => {
     expect(docsWithBank(st, file(id))).toMatchObject({ bank: desk.org, ask: "pay" });
     // everything else the declaration is made from is in, and the documents are with the broker as copies
     for (const i of file(id).checklist) if (isOpen(i)) i.state = "checked";
-    const unseen = file(id).checklist.filter((i) => i.doc && !seesDoc(st, file(id), "mirqab", i.doc)).map((i) => i.doc!);
-    if (unseen.length) COMMANDS.releaseDocuments(st, imp, id, ["mirqab"], unseen);
+    const unseen = file(id).checklist.filter((i) => i.doc && !seesDoc(st, file(id), "tpartner", i.doc)).map((i) => i.doc!);
+    if (unseen.length) COMMANDS.releaseDocuments(st, imp, id, ["tpartner"], unseen);
     // all in, but the importer hasn't paid at its bank: not ready to declare, and the approval waits for the bank
     expect(ready()).toEqual([]);
     expect(approveBlockers(st, file(id), broker).map((b) => b.code)).toContain("bank_documents");

@@ -12,7 +12,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // supplier marks the invoice a partial shipment, the part a file carries is what its own packing list lists at the
 // invoice's prices, and the same invoice on the earlier parts' files is no reuse while the parts stay within it.
 
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "mirqab", person: "p-khalid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "tpartner", person: "p-orlov" };
 let st: State, day = 0;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const keyOf = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question)!.key;
@@ -23,9 +23,9 @@ const open = () => {
   setEnv({ fabricate: false, now: () => Date.parse("2026-10-01T09:00:00.000Z") + day++ * 86_400_000 });
   const id = COMMANDS.createShipment(st, imp, {
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "swb",
+    codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "swb",
   }) as string;
-  COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
 };

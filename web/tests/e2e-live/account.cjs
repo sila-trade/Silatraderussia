@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
 const { keycloak, totpOf } = require("./lib.cjs");
 const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2026";
 const WHO = "bader@alwafra.ru", NEW = "bader.azmi@alwafra.ru";
-const PW2 = "dhow-compass-2026-r";
+const PW2 = "dalprodukt-compass-2026-r";
 
 (async () => {
   const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); return c; };

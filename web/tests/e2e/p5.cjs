@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   await new Promise((r) => srv.listen(0, r)); const B = `http://127.0.0.1:${srv.address().port}`; const browser = await chromium.launch();
   const out = []; const ok = (c, m) => out.push((c ? "PASS " : "FAIL ") + m); const errs = [];
   const p = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true })).newPage(); p.on("pageerror", (e) => errs.push(e.message));
-  await p.goto(B + "/login/"); await p.evaluate(() => { localStorage.removeItem("sila_state"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "gulf", person: "p-fatima", exp: Date.now() + 36e5 })); });
+  await p.goto(B + "/login/"); await p.evaluate(() => { localStorage.removeItem("sila_state"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "gorizont", person: "p-sokolova", exp: Date.now() + 36e5 })); });
   const st = () => p.evaluate(() => JSON.parse(localStorage.getItem("sila_state")));
   const item = async (type) => (await st()).shipments.find((s) => s.id === "SF-26-0412").checklist.find((i) => i.type === type);
   const card = async () => (await p.locator("section[aria-label='Next step']").innerText()).replace(/\n+/g, " | ");
@@ -23,7 +23,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.getByRole("button", { name: "Correct the details" }).click();
     await pickGoods(p, ["851713000000"]);
     await p.getByRole("button", { name: "Save the corrections" }).click(); await p.waitForTimeout(600);
-    ok(!!(await item("TYPE")) && (await item("TYPE")).owner === "gulf", "the phones bring Roskomnadzor's type approval, the importer's to apply for");
+    ok(!!(await item("TYPE")) && (await item("TYPE")).owner === "gorizont", "the phones bring Roskomnadzor's type approval, the importer's to apply for");
     c = await card(); console.log("1:", c);
     // nothing is asked of the supplier for it
     ok(!(await item("DOCONF")), "no declaration of conformity asked of the supplier");

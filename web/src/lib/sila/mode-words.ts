@@ -94,7 +94,7 @@ export const forwarderArrangesWords = (m?: Mode): Bi => m === "land"
   : b("It collects the delivery order and has the goods cleared and delivered: it names the broker", "يستلم إذن التسليم ويتولى تخليص البضاعة وتوصيلها: يسمّي المخلّص", "Она получает деливери-ордер и организует таможенное оформление и доставку товаров: назначает таможенного представителя");
 
 /** The road consignment note's arrival field: the border post the truck enters Russia at. A CMR's "place of delivery"
- * (box 3) is the consignee's premises (manual run 27 read Al-Rai there and found it nowhere in the list). */
+ * (box 3) is the consignee's premises (manual run 27 read Kolpino there and found it nowhere in the list). */
 export const BORDER_OF_ENTRY = b("Border post of entry", "منفذ الوصول", "Пункт пропуска при ввозе");
 
 export const VESSEL_VOYAGE = b("Vessel and voyage", "السفينة والرحلة", "Судно и рейс");

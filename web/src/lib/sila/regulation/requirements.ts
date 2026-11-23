@@ -114,7 +114,7 @@ export const REQUIREMENTS: Requirement[] = [
   // goods of a developing or least developed country on the Commission's list, Договор о ЕАЭС ст. 36)
   R("origin-proof", "ru-fts", { preference: true }, "document", ru("For the tariff preference: a certificate of origin on form A issued by the authorised body of the country the goods are of, or, for a consignment whose customs value is no more than the equivalent of EUR 5,000, a declaration of origin on the commercial documents",
     "Для тарифной преференции: сертификат о происхождении товара формы «А», выданный уполномоченным органом страны происхождения, либо для партии таможенной стоимостью не более суммы, эквивалентной 5 000 евро, декларация о происхождении товара в коммерческих документах"),
-    "with-documents", [...cite("eaeu-treaty", "36"), ...pref("A1-24", "A1-27", "A1-32", "A1-65")], "text", { doc: "COO", by: "exporter" }),
+    "with-documents", [...cite("eaeu-treaty", "36"), ...pref("A1-30", "A1-41", "A1-42")], "text", { doc: "COO", by: "exporter" }),
   R("restricted", "ru-fts", { agency: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] }, "approval", ru("Goods under bans and restrictions are released only once they are met: the documents that show it, or their particulars, with the declaration",
     "Товары, в отношении которых установлены запреты и ограничения, выпускаются при их соблюдении: документы, подтверждающие соблюдение, или сведения о них — с декларацией"),
     "before-release", tk("7"), "text", { by: "agency" }),

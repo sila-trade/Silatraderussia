@@ -361,7 +361,7 @@ A command on no step, or whose step names no source, is a gap.
 | /trade/messages/ | trade | buttons, crawl, empty | §8's working points |
 | /trade/new/ | trade | advance-paper, broker-quits, choices, clearance, consolidation, crawl | §8's working points |
 | /trade/papers/ | trade | buttons, crawl, everyone-ebl-credit, everyone-ebl, scenario/6-exceptions, scenario/flows | §8's working points |
-| /trade/partners/ | trade | buttons, crawl, everyone-exceptions, lib, scenario/1-parties, scenario/1b-fanar | §8's working points |
+| /trade/partners/ | trade | buttons, crawl, everyone-exceptions, lib, scenario/1-parties, scenario/1b-yugbroker | §8's working points |
 | /trade/settings/ | trade | buttons, crawl, live, parties, plant, scenario/5b-platforms | §8's working points |
 | /trade/shipment/ | trade | advance-paper, broker-quits, buttons, choices, clearance, consolidation | §8's working points |
 | /trade/shipments/ | trade | crawl | §8's working points |

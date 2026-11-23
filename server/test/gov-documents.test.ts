@@ -16,8 +16,8 @@ import { filingPackageWords } from "@core/broker-words";
 // or the bank's papers, not the agent's charges. They see the rest only when it answers a question they asked.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
-const BANK = { name: "Severny Kapital Bank", email: "tf@qibla.example", country: "RU" };
+const imp = { org: "gorizont", person: "p-sokolova" };
+const BANK = { name: "Severny Kapital Bank", email: "tf@severny.example", country: "RU" };
 // rice from India, paid by a letter of credit: plant quarantine control (Rosselkhoznadzor)
 const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB India", codes: ["1006302100"], payment: "lc" as const };
 let st: State;
@@ -30,7 +30,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 
 function opened(types = ["INV", "PL", "PHYTO"]) {
-  const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: false, broker: "mirqab", forwarder: "wafra" }) as string);
+  const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: false, broker: "tpartner", forwarder: "severput" }) as string);
   const lc = file(id).checklist.find((i) => i.type === "LC")!;
   COMMANDS.shareWithBank(st, imp, id, BANK, [], [lc.key]);
   const bank = Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === BANK.email)!;
@@ -52,7 +52,7 @@ describe("what customs and the agencies get from a file", () => {
     expect(govNeeds(st, s, "rsn", doc("PHYTO"))).toBe(true);
     expect(govNeeds(st, s, "rpn", doc("PHYTO"))).toBe(false);
     // the broker and the forwarder: whatever the importer releases
-    expect(govNeeds(st, s, "mirqab", doc("LC"))).toBe(true);
+    expect(govNeeds(st, s, "tpartner", doc("LC"))).toBe(true);
   });
 
   it("sharing suggests to customs and the agencies only what each uses", () => {
@@ -80,10 +80,10 @@ describe("what customs and the agencies get from a file", () => {
   it("a release sends a government party only what it uses, and refuses one with nothing it uses", () => {
     const { id, doc } = opened();
     expect(() => COMMANDS.releaseDocuments(st, imp, id, [CUSTOMS], [doc("LC")])).toThrow(expect.objectContaining({ code: "not_used_by_gov" }));
-    COMMANDS.releaseDocuments(st, imp, id, ["mirqab", CUSTOMS], [doc("INV"), doc("LC")]);
+    COMMANDS.releaseDocuments(st, imp, id, ["tpartner", CUSTOMS], [doc("INV"), doc("LC")]);
     // nobody gets what they have no use for: the broker doesn't declare from the credit
-    expect(seesDoc(st, file(id), "mirqab", doc("LC"))).toBe(false);
-    expect(seesDoc(st, file(id), "mirqab", doc("INV"))).toBe(true);
+    expect(seesDoc(st, file(id), "tpartner", doc("LC"))).toBe(false);
+    expect(seesDoc(st, file(id), "tpartner", doc("INV"))).toBe(true);
     expect(seesDoc(st, file(id), CUSTOMS, doc("INV"))).toBe(true);
     expect(seesDoc(st, file(id), CUSTOMS, doc("LC"))).toBe(false);
     // what customs is sent of the file: no credit, no checklist row for it
@@ -94,7 +94,7 @@ describe("what customs and the agencies get from a file", () => {
 
   it("a release to customs from before the rule still doesn't show customs the credit", () => {
     const { id, doc } = opened();
-    file(id).releases = [...(file(id).releases ?? []), { id: "RL-OLD", at: AT, org: "gulf", by: "p-fatima", to: [CUSTOMS], docs: [doc("LC")] }];
+    file(id).releases = [...(file(id).releases ?? []), { id: "RL-OLD", at: AT, org: "gorizont", by: "p-sokolova", to: [CUSTOMS], docs: [doc("LC")] }];
     expect(seesDoc(st, file(id), CUSTOMS, doc("LC"))).toBe(false);
   });
 

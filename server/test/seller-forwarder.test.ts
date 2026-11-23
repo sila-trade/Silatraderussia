@@ -13,7 +13,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // company sends them as received, and they stay the party's (it issued them); the party takes them back any time.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
 let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
@@ -27,7 +27,7 @@ function planOf(org: string, id: string) {
 }
 const open = (o: { incoterm?: string; forwarder?: string } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: o.incoterm ?? "CIF Saint Petersburg", ...(o.forwarder ? { forwarder: o.forwarder } : {}),
-    codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" }) as string;
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" }) as string;
   FORM.submitDocument(st, sup, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
   return id;
 };
@@ -71,7 +71,7 @@ describe("another company sending a party's documents for it", () => {
     const by = { org: fwd, person: Object.values(st.people).find((p) => p.org === fwd)!.id };
     expect(() => FORM.submitDocument(st, by, id, item(id, "INV").key, pdf("inv"), "link")).toThrow(expect.objectContaining({ code: "not_yours" }));
     // the company it was handed to has nothing of its own to hand on
-    expect(() => COMMANDS.handOver(st, by, id, "wafra")).toThrow(expect.objectContaining({ code: "not_yours" }));
+    expect(() => COMMANDS.handOver(st, by, id, "severput")).toThrow(expect.objectContaining({ code: "not_yours" }));
   });
 
   it("hands only the documents it chooses: the rest stay its own to send", () => {
@@ -101,28 +101,28 @@ describe("another company sending a party's documents for it", () => {
     // the proforma (sent already) and the importer's signature on the broker's appointment are no one else's to send
     expect(() => handOver(id, [item(id, "MANDATE").key])).toThrow(expect.objectContaining({ code: "not_handable" }));
     // the importer adds what it receives outside Sila itself
-    expect(() => COMMANDS.handOver(st, sup, id, "gulf")).toThrow(expect.objectContaining({ code: "no_company" }));
+    expect(() => COMMANDS.handOver(st, sup, id, "gorizont")).toThrow(expect.objectContaining({ code: "no_company" }));
     handOver(id);
-    expect(() => COMMANDS.handOver(st, sup, id, "wafra")).toThrow(expect.objectContaining({ code: "already_handed" }));
+    expect(() => COMMANDS.handOver(st, sup, id, "severput")).toThrow(expect.objectContaining({ code: "already_handed" }));
     // a bank never hands its acts over
-    expect(() => COMMANDS.handOver(st, { org: "qibla", person: Object.values(st.people).find((p) => p.org === "qibla")!.id }, id, "wafra")).toThrow(expect.objectContaining({ code: "not_yours" }));
+    expect(() => COMMANDS.handOver(st, { org: "severny", person: Object.values(st.people).find((p) => p.org === "severny")!.id }, id, "severput")).toThrow(expect.objectContaining({ code: "not_yours" }));
   });
 
   it("the importer's side hands nothing over: its own documents are its signature, credit and payment", () => {
     const id = open({ incoterm: "FOB Ningbo" });
-    expect(() => COMMANDS.handOver(st, imp, id, "wafra")).toThrow(expect.objectContaining({ code: "not_yours" }));
+    expect(() => COMMANDS.handOver(st, imp, id, "severput")).toThrow(expect.objectContaining({ code: "not_yours" }));
     // nor does a party hand its documents to the importer's side, which adds what it receives outside Sila itself
-    expect(() => COMMANDS.handOver(st, sup, id, "mirqab")).toThrow(expect.objectContaining({ code: "no_company" }));
+    expect(() => COMMANDS.handOver(st, sup, id, "tpartner")).toThrow(expect.objectContaining({ code: "no_company" }));
   });
 
   it("the importer's forwarder hands its transport document to its agent at origin, which issues it for it", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra" });
-    const fw = { org: "wafra", person: Object.values(st.people).find((p) => p.org === "wafra")!.id };
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" });
+    const fw = { org: "severput", person: Object.values(st.people).find((p) => p.org === "severput")!.id };
     COMMANDS.handOver(st, fw, id, { name: "Ningbo Harbour Agency", email: "docs@harbour.example", country: "CN" }, [item(id, "BL").key]);
-    const ag = handed2(id, "wafra")!, by = { org: ag, person: Object.values(st.people).find((p) => p.org === ag)!.id };
+    const ag = handed2(id, "severput")!, by = { org: ag, person: Object.values(st.people).find((p) => p.org === ag)!.id };
     expect(req(id, ag)?.keys).toEqual([item(id, "BL").key]);
-    FORM.submitDocument(st, by, id, item(id, "BL").key, pdf("bl"), "link", { dates: { etd: "2026-10-10", eta: "2026-10-30" }, agent: "wafra" }, { number: "WAF-HBL-1" });
-    expect(st.docs[item(id, "BL").doc!]).toMatchObject({ issuer: "wafra", submittedBy: ag, addedFor: "wafra" });
+    FORM.submitDocument(st, by, id, item(id, "BL").key, pdf("bl"), "link", { dates: { etd: "2026-10-10", eta: "2026-10-30" }, agent: "severput" }, { number: "WAF-HBL-1" });
+    expect(st.docs[item(id, "BL").doc!]).toMatchObject({ issuer: "severput", submittedBy: ag, addedFor: "severput" });
     // the freight invoice stays the forwarder's to send
     expect(() => FORM.submitDocument(st, by, id, item(id, "FREIGHT").key, pdf("fr"), "link")).toThrow(expect.objectContaining({ code: "not_yours" }));
   });

@@ -13,17 +13,17 @@ import { viewFor } from "@core/view";
 import { lowerStart } from "@core/workflow/text-props";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Sharhan's first three shipments (scripts/packs/sharhan-1-3.cjs) replayed through Sila's rules, as the other packs are:
+// Shatura's first three shipments (scripts/packs/shatura-1-3.cjs) replayed through Sila's rules, as the other packs are:
 // each opened as its sheet says, each document sent with what the sheet has the sender type, the planted defect caught
 // and its corrected copy clearing it, nothing else failing; and, at each step the sheet gives a party, the step Sila
-// shows that party is the one the sheet names. A rule that moves under a sheet fails here, not in Sharhan's run.
+// shows that party is the one the sheet names. A rule that moves under a sheet fails here, not in Shatura's run.
 // PACKS_LOG=<file> writes each party's step as the replay goes.
-const P = createRequire(import.meta.url)("../../scripts/packs/sharhan-1-3.cjs");
+const P = createRequire(import.meta.url)("../../scripts/packs/shatura-1-3.cjs");
 const OUT = process.env.PACKS_LOG;
 const log = (x: string) => { if (OUT) appendFileSync(OUT, x + "\n"); };
 const NOW = "2026-11-08T08:00:00.000Z";
 type A = { org: string; person: string };
-const imp: A = { org: "gulf", person: "p-fatima" }, sup: A = { org: "ningbo", person: "p-chen" }, bank: A = { org: "qibla", person: "p-dalal" };
+const imp: A = { org: "gorizont", person: "p-sokolova" }, sup: A = { org: "ningbo", person: "p-chen" }, bank: A = { org: "severny", person: "p-romanova" };
 let st: State, now = Date.parse(NOW);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => { const i = [...file(id).checklist].reverse().find((x) => x.type === t && !x.doc) ?? file(id).checklist.find((x) => x.type === t); if (!i) throw new Error(`${t} not asked: ${file(id).checklist.map((x) => x.type).join(", ")}`); return i; };
@@ -38,7 +38,7 @@ const lines = (f: F, amounts: Record<number, number> = {}) => f.lines.map((l: F,
   value: amounts[i] ?? Math.round(l.qty * l.price * 100) / 100, netKg: l.net, grossKg: l.gross, packages: l.packages, origin: l.origin }));
 const open = (f: F, more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, {
   country: "CN", from: "CN", exporter: "ningbo", currency: f.currency, incoterm: f.incoterm.split(" ")[0], codes: [...new Set(f.lines.map((l: F) => l.hs))] as string[],
-  value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, mode: "sea", post: "spb", ...more } as NewShipment) as string;
+  value: Math.round(f.total), share: true, broker: "tpartner", autoRelease: true, mode: "sea", post: "spb", ...more } as NewShipment) as string;
 const pay = { payBank: P.SUPPLIER.bank.name, payBic: P.SUPPLIER.bank.bic, payAccount: P.SUPPLIER.bank.account };
 const proforma = (id: string, f: F, withBank = true) => send(id, sup, "PROFORMA", { number: f.proformaNo, date: f.dates.pi, currency: f.currency, incoterm: f.incoterm.split(" ")[0], total: f.total, lines: lines(f), ...(withBank ? pay : {}) });
 const invoice = (id: string, f: F, tag = "INV", amounts: Record<number, number> = {}) => send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: f.incoterm.split(" ")[0],
@@ -50,7 +50,7 @@ const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: st
 const stepOf = (id: string, org: string) => {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id), o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org)!;
   if (!s) return undefined;
-  const plan = planFor(s, { ws: org === "mirqab" ? "broker" : o.kind === "bank" ? "bank" : "trade", org: o, person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as never, now, words as never);
+  const plan = planFor(s, { ws: org === "tpartner" ? "broker" : o.kind === "bank" ? "bank" : "trade", org: o, person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as never, now, words as never);
   log(`   ${org}: ${plan?.tone} · ${plan?.title} · ${plan?.primary?.label ?? ""} ${plan?.primary?.kind ?? ""} ${(plan?.primary as { href?: string })?.href ?? ""}`);
   return plan;
 };
@@ -58,14 +58,14 @@ const stepOf = (id: string, org: string) => {
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); now = Date.parse(NOW); setEnv({ fabricate: false, now: () => now }); st = seed(NOW); });
 
-describe("Sharhan's first three shipments through Sila's rules", () => {
+describe("Shatura's first three shipments through Sila's rules", () => {
   it("1: food containers, pay later, a sea waybill: nothing to catch", () => {
     const f = P.S1;
     const id = open(f, { payment: "open", billKind: "swb" });
     COMMANDS.answerOrder(st, sup, id, true);
     proforma(id, f, false);
     invoice(id, f);
-    bill(id, f, "gulf");
+    bill(id, f, "gorizont");
     log(`1 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner}${i.doc ? "" : ", open"})`).join(", ")}`);
     expect(failing(id)).toEqual([]);
   });
@@ -82,20 +82,20 @@ describe("Sharhan's first three shipments through Sila's rules", () => {
     expect(v1[0]).toMatch(/^fail/);
     invoice(id, f, "inv-v2");
     expect(check(id, "math")[0]).toMatch(/^pass/);
-    bill(id, f, "gulf");
+    bill(id, f, "gorizont");
     expect(failing(id)).toEqual([]);
   });
 
   it("3: towels, documents against payment through the bank: each party's step is the one its sheet names", () => {
     const f = P.S3;
     const id = open(f, { payment: "cad", collection: "dp", billKind: "paper" });
-    const ORG: Record<string, string> = { Importer: "gulf", Supplier: "ningbo", Bank: "qibla", Broker: "mirqab" };
+    const ORG: Record<string, string> = { Importer: "gorizont", Supplier: "ningbo", Bank: "severny", Broker: "tpartner" };
     const setOf = () => (st.bankSets ?? []).find((x) => x.shipment === id)!.id;
     // the sheet's steps from the broker's acceptance to the bank's last act: who acts, the step Sila shows it first (its
     // title), and the act. Only the steps that wait on another party's (the supplier's documents) carry no title.
     const steps: [string, string, RegExp | undefined, () => void][] = [
-      ["10", "Broker", /^Accept or decline shipment/, () => COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id)],
-      ["11", "Importer", /^Name your bank for the collection/, () => COMMANDS.nameBank(st, imp, id, "qibla")],
+      ["10", "Broker", /^Accept or decline shipment/, () => COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id)],
+      ["11", "Importer", /^Name your bank for the collection/, () => COMMANDS.nameBank(st, imp, id, "severny")],
       ["12", "Bank", /^Handle the collection, or decline it/, () => COMMANDS.answerCollection(st, bank, id, true, f.collection.ref)],
       ["13", "Supplier", /^Accept or decline Gorizont Trade.s order/, () => COMMANDS.answerOrder(st, sup, id, true)],
       ["14", "Supplier", /^Send your proforma invoice/, () => proforma(id, f, false)],
@@ -111,7 +111,7 @@ describe("Sharhan's first three shipments through Sila's rules", () => {
       ["19", "Bank", /^Present the documents to Gorizont Trade/, () => {
         COMMANDS.sendAdvice(st, bank, id, setOf(), pdf(`${id}-advice`) as never, { number: f.collection.ref, currency: "USD", total: f.total } as never);
         // until the importer answers it, the bank may send a new request in its place, said plainly (run K3, 10 Nov)
-        expect(collectionCard(st, file(id), "qibla", bank)?.sendAdvice?.sub).toEqual({
+        expect(collectionCard(st, file(id), "severny", bank)?.sendAdvice?.sub).toEqual({
           en: `Until the importer answers ${f.collection.ref}, you can send a new request in its place.`,
           ar: `إلى أن يجيب المستورد على ${f.collection.ref}، يمكنكم إرسال طلب جديد بديلاً عنه.` });
       }],
@@ -119,8 +119,8 @@ describe("Sharhan's first three shipments through Sila's rules", () => {
       ["21", "Bank", /^Confirm Gorizont Trade's payment and release the documents/, () => {
         // the importer's mark is said once on the bank's file, by its step: the collecting card under it doesn't say it
         // again (run K3 on Test, 10 November)
-        expect(String(stepOf(id, "qibla")?.body)).toMatch(/^It marked your request as paid/);
-        expect(JSON.stringify(collectionCard(st, file(id), "qibla", bank)!.words)).not.toMatch(/marked your request as paid/);
+        expect(String(stepOf(id, "severny")?.body)).toMatch(/^It marked your request as paid/);
+        expect(JSON.stringify(collectionCard(st, file(id), "severny", bank)!.words)).not.toMatch(/marked your request as paid/);
         COMMANDS.recordBankAct(st, bank, id, setOf(), "released", f.collection.ref);
       }],
       ["22", "Bank", /^Remit the proceeds to Ningbo Everbright Lighting/, () => COMMANDS.recordBankAct(st, bank, id, setOf(), "remitted", f.collection.ref)],
@@ -135,7 +135,7 @@ describe("Sharhan's first three shipments through Sila's rules", () => {
     }
     // the bank's part done: the supplier is paid, the importer holds the documents
     expect(stepOf(id, "ningbo")?.title).toBe("Proceeds remitted to you");
-    expect(stepOf(id, "qibla")?.tone).not.toBe("do");
+    expect(stepOf(id, "severny")?.tone).not.toBe("do");
     expect(failing(id)).toEqual([]);
     // no message's line starts in lower case ("arrived 11 Nov", "by …"; run K3's e-mails)
     for (const n of st.notices.filter((x) => x.title.en.includes(id))) expect(lowerStart(n.body.en), `${n.title.en} | ${n.body.en}`).toBeUndefined();

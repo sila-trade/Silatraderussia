@@ -6,8 +6,8 @@
 //    supplier the code Sila receives its eBLs under (from its company page), and the eBL arrives on its own: Meridian
 //    asks Sila who the code names, then transfers it, and it lands on the file. Rawabi pledges it to a lender on Meridian
 //    for its import financing; repaid, the lender sends it back; Rawabi surrenders it for delivery to the line there.
-//  - Al-Fanar buys power cable from Muscat, paid in advance, and opens the file itself. The cable ships from the maker's
-//    plant in Sohar with a line connected to Sila: the line's system issues the eBL straight to Al-Fanar, which attaches
+//  - Mayak buys power cable from Muscat, paid in advance, and opens the file itself. The cable ships from the maker's
+//    plant in Sohar with a line connected to Sila: the line's system issues the eBL straight to Mayak, which attaches
 //    it to the file (the shipper on it is the maker, not the seller) and, its bank wanting paper for the financing, asks
 //    the line for paper originals instead. The line decides in its own system and answers.
 const fs = require("fs");
@@ -240,18 +240,18 @@ stage("platforms", async (k) => {
       await shot(col, "paper-ebl-surrendered");
     } else ok(false, `no surrender to the line on its platform: ${dlg ? (await dlg.innerText()).split("\n").slice(0, 25).join(" / ") : "no eBL view"}`);
 
-    // ================================================================ Al-Fanar's cable: an eBL the line's own system issues into Sila
+    // ================================================================ Mayak's cable: an eBL the line's own system issues into Sila
     const brk = await k.as(C.BROKER.personEmail, /\/broker\//);
     const fan = await k.as(C.FANAR.personEmail, /\/trade\//);
     const fC = { goods: CB.goods, supplier: { ...CB.supplier }, place: CB.place };
     const o2 = await F.openFile(fan, fC, { codes: ["854449100000"], payment: /^Advance payment/, bill: /^Electronic bill of lading/, mode: /^Sea$/, etd: day(0), eta: day(6), incoterm: "CFR", tag: "cable" });
     const id2 = o2.id; ctx.cable = { id: id2, supTok: o2.supTok };
-    ok(!!id2 && o2.s?.importer === ctx.orgs?.fanar, `Al-Fanar opens ${id2}: power cable from Sohar, paid in advance`);
+    ok(!!id2 && o2.s?.importer === ctx.orgs?.yugbroker, `Mayak opens ${id2}: power cable from Sohar, paid in advance`);
     await go(fan, "/trade/settings/", 1800);
     const fanCode = (await main(fan)).match(new RegExp(`eBL platform and party code\\s+${SILA} · (\\S+)`))?.[1];
-    ok(fanCode === ctx.orgs?.fanar, `Al-Fanar's code for eBLs, from its company page, goes in the shipping instructions: ${SILA} · ${fanCode}`);
+    ok(fanCode === ctx.orgs?.yugbroker, `Mayak's code for eBLs, from its company page, goes in the shipping instructions: ${SILA} · ${fanCode}`);
 
-    // the line's system issues the eBL to Al-Fanar, with its own printed copy
+    // the line's system issues the eBL to Mayak, with its own printed copy
     const issueTo = { partyName: C.FANAR.name, sendToPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: fanCode ?? "" }] };
     const tdC = td({ bl: CB.bl, si: "SCI-SI-26-0217", onBoard: day(0), arrival: day(6), terms: `Carried under ${L.name}'s standard bill of lading terms.`, scac: "ASLX",
       pol: "OMSOH", vessel: CB.vessel, voyage: CB.voyage, freight: 980, contact: "eDocs desk", email: L.email, shipper: CB.shipper.name, shipperAddr: CB.shipper.addr,
@@ -263,13 +263,13 @@ stage("platforms", async (k) => {
     const issuance = { document: tdC, issueTo, eBLVisualisationByCarrier: { name: `${CB.bl}.pdf`, content: visual.toString("base64"), contentType: "application/pdf" },
       issuanceManifestSignedContent: lineKeys.sign({ documentChecksum: checksum(tdC), issueToChecksum: checksum(issueTo), eBLVisualisationByCarrierChecksum: sha(visual) }) };
     const issued = await fetch(`${B}/api/dcsa/v3/ebl-issuance-requests`, { method: "PUT", headers: { authorization: `Bearer ${LINE_IN}`, "content-type": "application/json" }, body: JSON.stringify(issuance) });
-    ok(issued.status === 204, `${L.name}'s system asks Sila to issue ${CB.bl} to Al-Fanar (${issued.status}${issued.status !== 204 ? `: ${(await issued.text()).slice(0, 300)}` : ""})`);
+    ok(issued.status === 204, `${L.name}'s system asks Sila to issue ${CB.bl} to Mayak (${issued.status}${issued.status !== 204 ? `: ${(await issued.text()).slice(0, 300)}` : ""})`);
     st = await until(fan, (s) => Object.values(s.docs).some((d) => d.number === CB.bl), 40000);
     const ebl2 = Object.values(st.docs).find((d) => d.number === CB.bl);
     const told = await (async () => { for (let i = 0; i < 40 && !lineGot.some((g) => /ebl-issuance-responses/.test(g.url)); i++) await new Promise((r) => setTimeout(r, 500)); return lineGot.find((g) => /ebl-issuance-responses/.test(g.url)); })();
-    ok(ebl2?.ebl?.holder === ctx.orgs?.fanar && ebl2.ebl.state === "active" && told?.body?.issuanceResponseCode === "ISSU", `Sila issues it, held by Al-Fanar, and tells the line ISSU (${ebl2?.ebl?.state ?? "not issued"}, ${told?.body?.issuanceResponseCode ?? "no answer"})`);
+    ok(ebl2?.ebl?.holder === ctx.orgs?.yugbroker && ebl2.ebl.state === "active" && told?.body?.issuanceResponseCode === "ISSU", `Sila issues it, held by Mayak, and tells the line ISSU (${ebl2?.ebl?.state ?? "not issued"}, ${told?.body?.issuanceResponseCode ?? "no answer"})`);
 
-    // the shipper on it is the maker, not the seller on the file: Al-Fanar attaches it itself
+    // the shipper on it is the maker, not the seller on the file: Mayak attaches it itself
     await go(fan, "/trade/documents/", 1800);
     const loose = fan.locator("li").filter({ hasText: CB.bl });
     await shot(fan, "cable-ebl-to-attach");
@@ -278,17 +278,17 @@ stage("platforms", async (k) => {
       await loose.locator("select").selectOption(id2);
       await loose.getByRole("button", { name: "Attach" }).click(); await fan.waitForTimeout(1200);
       st = await until(fan, (s) => s.docs[ebl2.id]?.shipment === id2);
-      ok(st.docs[ebl2.id]?.shipment === id2 && F.item(st, id2, "BL")?.state === "checked", `Al-Fanar attaches it to ${id2}: the file's bill of lading (${F.item(st, id2, "BL")?.state})`);
-    } else ok(false, `the issued eBL isn't among Al-Fanar's received ones: ${await seen(fan, 30)}`);
+      ok(st.docs[ebl2.id]?.shipment === id2 && F.item(st, id2, "BL")?.state === "checked", `Mayak attaches it to ${id2}: the file's bill of lading (${F.item(st, id2, "BL")?.state})`);
+    } else ok(false, `the issued eBL isn't among Mayak's received ones: ${await seen(fan, 30)}`);
 
-    // its bank wants paper for the financing: Al-Fanar asks the line for paper originals instead
+    // its bank wants paper for the financing: Mayak asks the line for paper originals instead
     dlg = await openBl(fan, "/trade/shipment/", id2, CB.bl);
     const paper = dlg?.getByRole("button", { name: "Ask for paper originals instead" });
     if (paper && await paper.count()) {
       await paper.click(); await fan.waitForTimeout(400);
       await signHere(fan, k.PW, /Ask for paper originals/);
       st = await until(fan, (s) => s.docs[ebl2.id]?.ebl?.state === "surrendering", 20000);
-      ok(st.docs[ebl2.id]?.ebl?.state === "surrendering", `Al-Fanar asks ${L.name} for paper originals, signed; the eBL waits for its answer (${st.docs[ebl2.id]?.ebl?.state})`);
+      ok(st.docs[ebl2.id]?.ebl?.state === "surrendering", `Mayak asks ${L.name} for paper originals, signed; the eBL waits for its answer (${st.docs[ebl2.id]?.ebl?.state})`);
       const req = await (async () => { for (let i = 0; i < 40 && !lineGot.some((g) => /ebl-surrender-requests/.test(g.url)); i++) await new Promise((r) => setTimeout(r, 500)); return lineGot.find((g) => /ebl-surrender-requests/.test(g.url)); })();
       ok(req?.body?.surrenderRequestCode === "AREQ" && req.body.reasonCode === "SWTP" && req.body.transportDocumentReference === CB.bl, `the line's system receives the request to switch to paper (${req?.body?.surrenderRequestCode}/${req?.body?.reasonCode})`);
       // the line decides in its own system, and answers

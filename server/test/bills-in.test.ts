@@ -19,7 +19,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // goes to the agent, which returns the guarantee (docs/build/WORKFLOW-GAPS.md §5.2, row 12).
 
 const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
@@ -28,10 +28,10 @@ const by = (org: string) => ({ org, person: Object.values(st.people).find((p) =>
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, {
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-06", eta: "2026-10-21", ...more,
+    codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-06", eta: "2026-10-21", ...more,
   }) as string;
-  COMMANDS.appointBroker(st, imp, "mirqab", true, id);
-  COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+  COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   COMMANDS.setDistribution(st, imp, id, true);
   // (the shipping agent at Saint Petersburg, on Sila, issues the delivery order)
   const s = file(id); s.agent = "gma"; item(id, "DO").owner = "gma";
@@ -40,7 +40,7 @@ const open = (more: Record<string, unknown> = {}) => {
   for (let n = 0; n < 3; n++) for (const i of file(id).checklist.filter((x) => x.owner === "ningbo" && x.type !== "BL" && !x.doc)) FORM.submitDocument(st, by(i.owner), id, i.key, pdf(`${i.type}-${id}-${n}`), "link");
   return id;
 };
-const shipped = (id: string) => { const bl = item(id, "BL"); FORM.submitDocument(st, by(bl.owner), id, bl.key, pdf(`BL-${id}`), "link", undefined, { number: "BL-1", date: AT.slice(0, 10), consignee: "gulf" }); };
+const shipped = (id: string) => { const bl = item(id, "BL"); FORM.submitDocument(st, by(bl.owner), id, bl.key, pdf(`BL-${id}`), "link", undefined, { number: "BL-1", date: AT.slice(0, 10), consignee: "gorizont" }); };
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 function planOf(org: string, id: string) {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org)!;
@@ -68,13 +68,13 @@ describe("the original bills outside the banks", () => {
     COMMANDS.sendOriginals(st, by(s.exporter), id, "DHL", "DHL-1");
     expect(planOf("gma", id).body).toMatch(/^The original bills of lading are on their way to .+ by DHL\. /);
     expect(canReceiveBills(st, s, imp)).toBe(true);
-    expect(canReceiveBills(st, s, by("mirqab"))).toBe(false);
-    const p = planOf("gulf", id);
+    expect(canReceiveBills(st, s, by("tpartner"))).toBe(false);
+    const p = planOf("gorizont", id);
     expect(p.primary?.kind === "billsIn" || p.secondary?.kind === "billsIn" || /original bills of lading/.test(p.title)).toBe(true);
     COMMANDS.receiveBills(st, imp, id);
     expect(s.originals?.receivedAt).toBeTruthy();
     expect([...observe(st, s, now)]).toContain("bill:in");
-    expect(st.notices.some((n) => n.org === "mirqab" && n.title.en === `Original bills of lading received · ${id}`)).toBe(true);
+    expect(st.notices.some((n) => n.org === "tpartner" && n.title.en === `Original bills of lading received · ${id}`)).toBe(true);
     expect(st.notices.some((n) => n.org === "gma" && n.title.en === `Original bills of lading received · ${id}`)).toBe(true);
     // (its role named in Arabic, the verb agreeing, as the agent's own page says it: manual run 1, round 2, R1-F5)
     expect(st.notices.find((n) => n.org === "gma" && n.title.en === `Original bills of lading received · ${id}`)!.body.ar).toMatch(/^يستلم المخلّص .+ إذن التسليم منكم مقابل أحدها مظهّراً من /);
@@ -95,13 +95,13 @@ describe("the original bills outside the banks", () => {
     dlv.doc = "doc-do"; dlv.state = "checked";
     // nothing to hand in until the originals reach the importer
     expect(canReturnGuarantee(st, s, imp)).toBe(false);
-    expect(planOf("gulf", id)).toMatchObject({ tone: "wait", title: expect.stringMatching(/^Waiting for (the|.+ to send the) original bills of lading$/), primary: { kind: "billsIn" } });
+    expect(planOf("gorizont", id)).toMatchObject({ tone: "wait", title: expect.stringMatching(/^Waiting for (the|.+ to send the) original bills of lading$/), primary: { kind: "billsIn" } });
     COMMANDS.sendOriginals(st, by(s.exporter), id, "DHL", "DHL-2");
-    expect(planOf("gulf", id)).toMatchObject({ tone: "do", title: "Record the original bills of lading received", primary: { kind: "billsIn" } });
-    expect(planOf("gulf", id).body).toMatch(/shipping guarantee NBK-SG-9\. .* sent the original bills by DHL on .*hand one in to .*, endorsed by you/);
+    expect(planOf("gorizont", id)).toMatchObject({ tone: "do", title: "Record the original bills of lading received", primary: { kind: "billsIn" } });
+    expect(planOf("gorizont", id).body).toMatch(/shipping guarantee NBK-SG-9\. .* sent the original bills by DHL on .*hand one in to .*, endorsed by you/);
     COMMANDS.receiveBills(st, imp, id);
     expect(canReturnGuarantee(st, s, imp)).toBe(true);
-    const p = planOf("gulf", id);
+    const p = planOf("gorizont", id);
     expect(p.primary?.kind).toBe("guaranteeBack");
     expect(p.body).toMatch(/Now that the original bills have reached you/);
   });
@@ -117,7 +117,7 @@ describe("the original bills outside the banks", () => {
     expect(originalsAt(st, s)).toBe("agent");
     expect(billsOnTheWay(s)).toBe(false);
     expect(canReceiveBills(st, s, imp)).toBe(false);
-    const p = planOf("gulf", id);
+    const p = planOf("gorizont", id);
     expect([p.primary?.kind, p.secondary?.kind]).not.toContain("billsIn");
   });
 

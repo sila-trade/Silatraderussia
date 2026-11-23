@@ -13,20 +13,20 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z";
 let st: State;
-const khalid = { org: "mirqab", person: "p-khalid" }, mona = { org: "mirqab", person: "p-mona" };
+const khalid = { org: "tpartner", person: "p-orlov" }, mona = { org: "tpartner", person: "p-kozlova" };
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string; message?: string }).code ?? String(e); } };
 const reason = (f: () => unknown) => { try { f(); return ""; } catch (e) { return (e as Error).message; } };
-const waiting = () => st.shipments.filter((s) => s.broker === "mirqab" && !s.cancelled && !isDeclared(s));
+const waiting = () => st.shipments.filter((s) => s.broker === "tpartner" && !s.cancelled && !isDeclared(s));
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
   resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT);
   // (Mona can manage the team, so she can remove Khalid or take his licence off)
-  COMMANDS.setAccess(st, khalid, "p-mona", { admin: true });
+  COMMANDS.setAccess(st, khalid, "p-kozlova", { admin: true });
 });
 
 describe("the last licensed broker, with files waiting for its approval", () => {
-  it("the seed has files waiting on Al-Mirqab's one licensed broker", () => {
+  it("the seed has files waiting on Tamozhenny Partner's one licensed broker", () => {
     expect(waiting().length).toBeGreaterThan(0);
   });
   it("can't delete their own account: the files are named", () => {
@@ -34,27 +34,27 @@ describe("the last licensed broker, with files waiting for its approval", () => 
     expect(reason(() => COMMANDS.closeAccount(st, khalid))).toMatch(new RegExp(`^You are the only licensed broker at Tamozhenny Partner, and ${waiting()[0].id}`));
   });
   it("can't be removed by an admin", () => {
-    expect(code(() => COMMANDS.removeMember(st, mona, "p-khalid"))).toBe("licensed_first");
-    expect(st.people["p-khalid"].left).toBeFalsy();
+    expect(code(() => COMMANDS.removeMember(st, mona, "p-orlov"))).toBe("licensed_first");
+    expect(st.people["p-orlov"].left).toBeFalsy();
   });
   it("a licence taken off is recorded as before (a licence that lapsed or customs withdrew is a fact): its files wait for a licensed broker", () => {
-    expect(code(() => COMMANDS.setAccess(st, mona, "p-khalid", { licence: null }))).toBe("none");
-    expect(st.people["p-khalid"].licence).toBeUndefined();
+    expect(code(() => COMMANDS.setAccess(st, mona, "p-orlov", { licence: null }))).toBe("none");
+    expect(st.people["p-orlov"].licence).toBeUndefined();
   });
   it("with another licensed broker added, each goes through", () => {
-    COMMANDS.setAccess(st, khalid, "p-mona", { licence: "0384/00-02" });
+    COMMANDS.setAccess(st, khalid, "p-kozlova", { licence: "0384/00-02" });
     // (a licence counts once Sila has checked it with customs: until then Khalid is still the only one)
-    expect(code(() => COMMANDS.removeMember(st, mona, "p-khalid"))).toBe("licensed_first");
-    const v = st.verifications.find((x) => x.person === "p-mona" && x.state === "pending_review")!;
-    COMMANDS.decideVerification(st, { org: "sila", person: "p-mariam" }, v.id, true, "Checked with customs");
-    expect(code(() => COMMANDS.removeMember(st, mona, "p-khalid"))).toBe("none");
+    expect(code(() => COMMANDS.removeMember(st, mona, "p-orlov"))).toBe("licensed_first");
+    const v = st.verifications.find((x) => x.person === "p-kozlova" && x.state === "pending_review")!;
+    COMMANDS.decideVerification(st, { org: "sila", person: "p-grigorieva" }, v.id, true, "Checked with customs");
+    expect(code(() => COMMANDS.removeMember(st, mona, "p-orlov"))).toBe("none");
   });
   it("with nothing waiting (each file declared or cancelled), each goes through", () => {
-    for (const s of waiting()) s.cancelled = { at: AT, by: "p-fatima", reason: "test" } as never;
-    expect(code(() => COMMANDS.removeMember(st, mona, "p-khalid"))).toBe("none");
+    for (const s of waiting()) s.cancelled = { at: AT, by: "p-sokolova", reason: "test" } as never;
+    expect(code(() => COMMANDS.removeMember(st, mona, "p-orlov"))).toBe("none");
   });
   it("a broker who isn't licensed leaves as before", () => {
-    COMMANDS.setAccess(st, khalid, "p-mona", { admin: false });
-    expect(code(() => COMMANDS.removeMember(st, khalid, "p-mona"))).toBe("none");
+    COMMANDS.setAccess(st, khalid, "p-kozlova", { admin: false });
+    expect(code(() => COMMANDS.removeMember(st, khalid, "p-kozlova"))).toBe("none");
   });
 });

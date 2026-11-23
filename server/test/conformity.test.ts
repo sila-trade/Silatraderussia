@@ -46,8 +46,8 @@ describe("on the files", () => {
   const AT = "2026-10-01T09:00:00.000Z";
   const beef = (st: State, country = "BR") => {
     loadTariffFile(tariffPath());
-    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["0201300004"], payment: "open", billKind: "paper", share: true, broker: "mirqab" }) as string;
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["0201300004"], payment: "open", billKind: "paper", share: true, broker: "tpartner" }) as string;
     return st.shipments.find((x) => x.id === id)!;
   };
 
@@ -67,7 +67,7 @@ describe("on the files", () => {
     const st: State = seed(AT);
     const groups = standingOf(st, st.shipments.find((x) => x.id === "SF-26-0398")!, st.orgs.rsn).groups;
     expect(groups.map((g) => g.group.id)).toEqual(["plants"]);
-    expect(groups[0].group.sources.map((x) => x.url).join(" ")).toMatch(/alta\.ru\/tamdoc/);
+    expect(groups[0].group.sources.map((x) => x.url).join(" ")).toMatch(/docs\.eaeunion\.org\/documents\//);
   });
 
   it("says why a consignment is under enhanced laboratory control as a sentence of its own: a capital first, one full stop", () => {

@@ -17,7 +17,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // says it does follows the payment, the bill, the financing and who arranges the clearance.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
 let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const steps = (id: string) => stepsOf(file(id), now, true, st.bankSets ?? [], st.docs);
@@ -25,10 +25,10 @@ const keys = (id: string) => steps(id).map((x) => x.key);
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
-  incoterm: "FOB Ningbo", codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as NewShipment) as string;
+  incoterm: "FOB Ningbo", codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as NewShipment) as string;
 const as = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org)!.id });
 // (the broker accepts the shipment, then the importer signs its appointment for it)
-const sign = (id: string) => { COMMANDS.acceptShipment(st, as("mirqab"), id); COMMANDS.appointBroker(st, imp, "mirqab", true, id); };
+const sign = (id: string) => { COMMANDS.acceptShipment(st, as("tpartner"), id); COMMANDS.appointBroker(st, imp, "tpartner", true, id); };
 const later = (days: number) => { now += days * 86_400_000; setEnv({ fabricate: false, now: () => now }); };
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 // (what a party is told on a file, as its own view of it reads)
@@ -76,7 +76,7 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     // (run 2, 15 November: open account, FOB, the importer's forwarder booking; the order, the proforma, the supplier's
     // documents and the sailing all on one day, the sailing typed in a date field. The importer read the order first;
     // the broker, shown neither the proforma nor when the documents came in, read the loading first)
-    const id = open({ etd: undefined, eta: undefined, forwarder: "wafra", payment: "open", incoterm: "FOB Ningbo" });
+    const id = open({ etd: undefined, eta: undefined, forwarder: "severput", payment: "open", incoterm: "FOB Ningbo" });
     later(0.01);
     COMMANDS.answerOrder(st, sup, id, true);
     later(0.01);
@@ -84,10 +84,10 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     for (const t of ["INV", "PL"]) { const it = item(id, t); if (it && it.owner === "ningbo") { later(0.01); FORM.submitDocument(st, sup, id, it.key, pdf(`d${t}`), "link", undefined, { number: `${t}-2`, currency: "USD", total: 9000 }); } }
     later(0.01);
     const day = new Date(now).toISOString().slice(0, 10);
-    COMMANDS.updateDates(st, as("wafra"), id, homeStart(day), homeStart(new Date(now + 20 * 86_400_000).toISOString().slice(0, 10)));
-    COMMANDS.acceptShipment(st, as("mirqab"), id);
+    COMMANDS.updateDates(st, as("severput"), id, homeStart(day), homeStart(new Date(now + 20 * 86_400_000).toISOString().slice(0, 10)));
+    COMMANDS.acceptShipment(st, as("tpartner"), id);
     const whole = steps(id).map((x) => x.key);
-    for (const org of ["gulf", "mirqab", "wafra", "ningbo"]) {
+    for (const org of ["gorizont", "tpartner", "severput", "ningbo"]) {
       const v = viewFor(st, org), seen = v.shipments.find((x) => x.id === id);
       if (!seen) continue;
       const mine = guideSteps(v, seen, org, now).map((x) => x.key), at = mine.map((k) => whole.indexOf(k)).filter((i) => i >= 0);
@@ -134,7 +134,7 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     const id = open({ payment: "lc" });
     // (the importer applies for it, its bank issues it: the supplier's proforma is in the step, not the supplier)
     expect(steps(id).find((x) => x.key === "credit")!.who).not.toContain("ningbo");
-    expect(steps(id).find((x) => x.key === "credit")!.who[0]).toBe("gulf");
+    expect(steps(id).find((x) => x.key === "credit")!.who[0]).toBe("gorizont");
     before(id, "credit", "supplier");
     before(id, "credit", "shipping");
     before(id, "shipping", "payment");
@@ -156,10 +156,10 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     expect(stepDetail({ ...file(id), payment: "lc" }, "arrival").en).toMatch(/importer's bank releases the originals/);
     // the financing asked of the importer's bank, decided by it under its own reference
     const credit = { ...file(id), payment: "lc" as const };
-    expect(stepDetail({ ...credit, financing: { kind: "trust_receipt", at: AT, by: "p-fatima" } }, "payment").ar).toMatch(/إيصال أمانة/);
+    expect(stepDetail({ ...credit, financing: { kind: "trust_receipt", at: AT, by: "p-sokolova" } }, "payment").ar).toMatch(/إيصال أمانة/);
     expect(stepDetail(credit, "payment").en).not.toMatch(/trust receipt/);
     // the clearance arranged by another party: it names the brokerage, the importer signs
-    expect(stepDetail({ ...file(id), clearance: { by: "wafra", as: "forwarder", at: AT } }, "papers").en).toMatch(/^The forwarder arranges the clearance and names the brokerage/);
+    expect(stepDetail({ ...file(id), clearance: { by: "severput", as: "forwarder", at: AT } }, "papers").en).toMatch(/^The forwarder arranges the clearance and names the brokerage/);
     expect(stepDetail(file(id), "papers").en).toMatch(/^Your appointment of your broker, signed once in Sila, covers this shipment/);
     // the supplier's documents: before the goods ship; under a credit by the last day to present them; on a file
     // opened after the goods left, for goods on their way
@@ -177,11 +177,11 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     COMMANDS.askLine(st, sup, id, "pearl");
     expect(told("pearl", id)).toBe("Issue the bill of lading once the goods are loaded");
     // (and the seller isn't told the line is sending it meanwhile)
-    expect(planOf("ningbo", id)?.body).not.toMatch(/Pearl Gulf Line is sending/);
+    expect(planOf("ningbo", id)?.body).not.toMatch(/Pearl Eurasia Line is sending/);
     // (the importer booking under EXW, the dates on the file: it tells the seller when its carrier collects)
     const exw = open({ incoterm: "EXW Ningbo", payment: "open" });
     FORM.submitDocument(st, sup, exw, item(exw, "PROFORMA").key, pdf("pi2"), "link", undefined, { number: "PI-2", currency: "USD", total: 9000 });
-    expect(told("gulf", exw)).toBe("Tell Ningbo Everbright Lighting when your carrier collects the goods");
+    expect(told("gorizont", exw)).toBe("Tell Ningbo Everbright Lighting when your carrier collects the goods");
   });
 
   it("a file opened once the goods left asks for what was due before from the day it opened; one opened before is late once the ship date passes", () => {

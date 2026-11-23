@@ -18,7 +18,7 @@ import { beforeAll } from "vitest";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0415";
-const imp = { org: "kap", person: "p-kap" }, broker = { org: "bahar", person: "p-ali" };
+const imp = { org: "kap", person: "p-kap" }, broker = { org: "deklarant", person: "p-belov" };
 const words = { L: (b: Bi) => b.en, tx: (en: string) => en, lang: "en" as const };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
@@ -63,13 +63,13 @@ describe("the industrial exemption", () => {
     const said = dutySaid(st, file(), words);
     expect(said).toMatch(/the VAT exemption for process equipment B9-2026-55101/);
     // the broker is told and claims it on the declaration, from the sheet
-    expect(st.notices.some((n) => n.org === "bahar" && n.title.en.endsWith(`recorded the VAT exemption for process equipment · ${FILE}`) && /claim it on the declaration/.test(n.body.en))).toBe(true);
-    const row = sheetRows(st, file(), st.orgs.bahar, words).find((r) => r.k === "VAT exemption for process equipment (Minpromtorg)");
+    expect(st.notices.some((n) => n.org === "deklarant" && n.title.en.endsWith(`recorded the VAT exemption for process equipment · ${FILE}`) && /claim it on the declaration/.test(n.body.en))).toBe(true);
+    const row = sheetRows(st, file(), st.orgs.deklarant, words).find((r) => r.k === "VAT exemption for process equipment (Minpromtorg)");
     expect(row).toMatchObject({ v: expect.stringMatching(/^B9-2026-55101 · .* · certificate MPT-IE-1$/), group: "documents" });
     // once
     expect(canRecordIndustry(st, file(), imp)).toBe(false);
     expect(() => COMMANDS.recordIndustry(st, imp, FILE, "B9-2026-55102")).toThrow(expect.objectContaining({ code: "not_now" }));
     // the certificate itself is the importer's to read: the broker reads the shipment's exemption, not the certificate
-    expect(viewFor(st, "bahar").shipments.find((s) => s.id === FILE)?.dutyExempt?.ref).toBe("B9-2026-55101");
+    expect(viewFor(st, "deklarant").shipments.find((s) => s.id === FILE)?.dutyExempt?.ref).toBe("B9-2026-55101");
   });
 });

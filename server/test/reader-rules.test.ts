@@ -61,7 +61,7 @@ describe("values with their own checks", () => {
 describe("a document's fields and goods, read where they are printed", () => {
   it("an invoice: its number, date and terms under their headings, its goods lines, and a total its lines confirm", async () => {
     const bytes = await pdf([
-      { x: 48, y: 50, s: "Gulf Lighting Factory LLC", size: 14 },
+      { x: 48, y: 50, s: "Baltic Lighting Factory LLC", size: 14 },
       { x: 48, y: 70, s: "Commercial invoice", size: 16 },
       ...row(100, [[48, "Invoice no."], [200, "Date"], [320, "Terms"], [460, "Currency"]]),
       ...row(114, [[48, "GLF-2026-0417"], [200, "12 October 2026"], [320, "FOB Jebel Ali"], [460, "USD"]]),
@@ -118,7 +118,7 @@ describe("a document's fields and goods, read where they are printed", () => {
 
   it("a house air waybill's own number under its heading, not the master's beside it (manual run 5, M68)", async () => {
     const bytes = await pdf([
-      { x: 48, y: 50, s: "Al-Sour Freight Services", size: 14 },
+      { x: 48, y: 50, s: "Krepost Freight Services", size: 14 },
       { x: 48, y: 70, s: "House air waybill", size: 16 },
       ...row(100, [[48, "House air waybill no."], [200, "Master air waybill"], [330, "Flight / date"], [460, "Freight"]], 8),
       ...row(112, [[48, "ASF-CDG-26-50117"], [200, "176-4821 5093 (Gulf"], [330, "GW 1702 / 18 Nov 2026"], [460, "Collect"]], 8),
@@ -132,7 +132,7 @@ describe("a document's fields and goods, read where they are printed", () => {
 
   it("a delivery order dated only where it is signed: the place and day under the signature (manual run 5, M71)", async () => {
     const bytes = await pdf([
-      { x: 48, y: 50, s: "Al-Sour Freight Services", size: 14 },
+      { x: 48, y: 50, s: "Krepost Freight Services", size: 14 },
       { x: 48, y: 70, s: "Delivery order", size: 16 },
       ...row(100, [[48, "Delivery order no."], [200, "House air waybill"], [330, "Flight"]], 8),
       ...row(112, [[48, "ASF-DO-26-50117"], [200, "ASF-CDG-26-50117"], [330, "GW 1702"]], 8),
@@ -145,7 +145,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(222, [[48, "BAYAN / RUSSIA / MLC-0117 / 1-210"], [250, "210"], [320, "Lipsticks and liquid lip colour"], [480, "1,510"]], 8),
       ...row(250, [[48, "Please deliver the goods above to the party named, against customs release."]], 8),
       ...row(300, [[48, "Operations desk"]], 8),
-      ...row(312, [[48, "Al-Sour Freight Services"]], 8),
+      ...row(312, [[48, "Krepost Freight Services"]], 8),
       ...row(324, [[48, "Russia, 16 Nov 2026"]], 8),
     ]);
     const { reading: r } = await readWithRules("DO", bytes);
@@ -224,20 +224,20 @@ describe("a document's fields and goods, read where they are printed", () => {
 
   it("a bill of lading: labels with their values beside them, every container read, one failing its check digit marked", async () => {
     const bytes = await pdf([
-      { x: 48, y: 50, s: "Gulf Bridge Lines", size: 14 },
+      { x: 48, y: 50, s: "Neva Bridge Lines", size: 14 },
       ...row(80, [[48, "B/L no.: GBL-JEA-SVO-0042"]]),
       ...row(94, [[48, "Shipped on board: 2026-10-14"]]),
       ...row(108, [[48, "Vessel / voyage: GULF STAR 112E"]]),
       ...row(122, [[48, "Port of loading"], [200, "Jebel Ali, UAE"]]),
       ...row(136, [[48, "Port of discharge"], [200, "Big Port of Saint Petersburg, Russia"]]),
       ...row(160, [[48, "Shipper"], [250, "Consignee"]]),
-      ...row(174, [[48, "Gulf Lighting Factory LLC"], [250, "Al-Sanabel Foodstuff Co."]]),
+      ...row(174, [[48, "Baltic Lighting Factory LLC"], [250, "Kolos Foods LLC"]]),
       ...row(200, [[48, "Containers: MSCU1234566, MSCU7654321"]]),
     ]);
     const { reading: r } = await readWithRules("BL", bytes);
     expect(r).toMatchObject({
       number: { value: "GBL-JEA-SVO-0042" }, date: { value: "2026-10-14" }, vessel: { value: "GULF STAR" }, voyage: { value: "112E" },
-      pol: { value: "Jebel Ali, UAE" }, pod: { value: "Big Port of Saint Petersburg, Russia" }, consigneeName: { value: "Al-Sanabel Foodstuff Co." },
+      pol: { value: "Jebel Ali, UAE" }, pod: { value: "Big Port of Saint Petersburg, Russia" }, consigneeName: { value: "Kolos Foods LLC" },
       container: { value: "MSCU1234566, MSCU7654321", confidence: 0.6 },
     });
   });
@@ -249,12 +249,12 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(114, [[48, "ASG-PL-26/"], [200, "4 October 2026"]]),
       ...row(126, [[48, "0882"]]),
       ...row(160, [[48, "Shipping marks"]]),
-      ...row(174, [[48, "AL-SANABEL / RUSSIA /"]]),
+      ...row(174, [[48, "KOLOS / RUSSIA /"]]),
       ...row(186, [[48, "CHICKEN"]]),
     ]);
     const { reading: r } = await readWithRules("PL", bytes);
     expect(r.number?.value).toBe("ASG-PL-26/0882");
-    expect(r.marks?.value).toBe("AL-SANABEL / RUSSIA / CHICKEN");
+    expect(r.marks?.value).toBe("KOLOS / RUSSIA / CHICKEN");
   });
 
   it("an invoice's shipping marks, which stand for the packing list's (43/2024), beside another box and wrapped: read", async () => {
@@ -315,7 +315,7 @@ describe("a document's fields and goods, read where they are printed", () => {
     // partial shipments, the tolerance nor the days to present in, each field's name taken for its value)
     const lines = [[":27: Sequence of Total", "1/1"], [":40A: Form of Documentary Credit", "IRREVOCABLE"], [":20: Documentary Credit Number", "STB-ILC-26-1161"],
       [":31C: Date of Issue", "261107"], [":40E: Applicable Rules", "UCP LATEST VERSION"], [":31D: Date and Place of Expiry", "261231SPAIN"],
-      [":50: Applicant", "SALMIYA HOME SUPPLIES CO. W.L.L."], [":32B: Currency Code, Amount", "EUR42000,00"], [":39A: Percentage Credit Amount Tolerance", "05/05"],
+      [":50: Applicant", "KHIMKI HOME SUPPLIES LLC"], [":32B: Currency Code, Amount", "EUR42000,00"], [":39A: Percentage Credit Amount Tolerance", "05/05"],
       [":41D: Available With ... By ...", "ANY BANK"], ["", "BY NEGOTIATION"], [":43P: Partial Shipments", "NOT ALLOWED"], [":44C: Latest Date of Shipment", "261210"],
       [":46A: Documents Required", "+SIGNED COMMERCIAL INVOICE IN 3 ORIGINALS"], ["", "+FULL SET 3/3 CLEAN ON BOARD OCEAN BILLS OF LADING MADE OUT TO THE ORDER OF SILA TEST BANK"],
       [":48: Period for Presentation in Days", "21"]]
@@ -389,7 +389,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       { x: 48, y: 50, s: "Bill of exchange", size: 14 },
       ...row(100, [[48, "No."], [250, "Date"]]),
       ...row(114, [[48, "SKN-BOE-26-0621"], [250, "2026-11-12"]]),
-      { x: 48, y: 150, s: "At 60 days after sight pay to the order of Baltic Trade Bank USD 45,500.00, drawn on Qibla Test Imports.", size: 10 },
+      { x: 48, y: 150, s: "At 60 days after sight pay to the order of Baltic Trade Bank USD 45,500.00, drawn on Severny Test Imports.", size: 10 },
     ]);
     expect((await readWithRules("BOE", prose)).reading).toMatchObject({ number: { value: "SKN-BOE-26-0621" }, total: { value: 45500 }, currency: { value: "USD" } });
   });
@@ -463,7 +463,7 @@ describe("a document's fields and goods, read where they are printed", () => {
     // (run H, 10 November: ":20: Sender's Reference" read the transfer's number as "Sender's", and ":32A: Value Date,
     // Currency, Amount" gave no amount)
     const swift = [":20: Sender's Reference", "STB-TT-26-1232", ":23B: Bank Operation Code", "CRED", ":32A: Value Date, Currency, Amount", "261110USD12600,00",
-      ":50K: Ordering Customer", "/40702840100000001232", "KHIMKI OFFICE FURNITURE CO. W.L.L. W6", ":57A: Account With Institution", "BKNBCN2N",
+      ":50K: Ordering Customer", "/40702840100000001232", "KHIMKI OFFICE FURNITURE LLC W6", ":57A: Account With Institution", "BKNBCN2N",
       ":59: Beneficiary Customer", "/33010122000419866", "NINGBO KAIDA KITCHENWARE CO., LTD.", ":70: Remittance Information", "PROFORMA NKK-PI-26-1232 ADVANCE PAYMENT", ":71A: Details of Charges", "SHA"];
     const bytes = await pdf([{ x: 48, y: 50, s: "Customer credit transfer", size: 14 }, ...swift.map((s, i) => ({ x: 48, y: 100 + i * 12, s, size: 9 }))]);
     expect((await readWithRules("SETTLE", bytes)).reading).toMatchObject({ number: { value: "STB-TT-26-1232", confidence: 1 }, date: { value: "2026-11-10" },
@@ -660,7 +660,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(110, [[48, "CMR no."], [250, "Date"]]),
       ...row(124, [[48, "NOT-CMR-26-44187"], [250, "2026-10-18"]]),
       ...row(146, [[48, "Vehicle"], [250, "Consignee"]]),
-      ...row(160, [[48, "RYD 7 5521"], [250, "Al-Sanabel General Trading Est."]]),
+      ...row(160, [[48, "RYD 7 5521"], [250, "Kolos General Trading Est."]]),
       ...row(200, [[48, "Marks"], [160, "Packages"], [240, "Nature of goods"], [470, "Gross kg"]]),
       ...row(218, [[48, "SANABEL / RUSSIA"], [160, "3,600"], [240, "Sukkari dates, pressed, 5 kg cartons"], [470, "19,800"]]),
       ...row(236, [[48, "SANABEL / RUSSIA"], [160, "1,000"], [240, "Fresh tomatoes, grade 1, 6 kg crates"], [470, "6,900"]]),
@@ -803,7 +803,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(166, [[48, "bank transfer before"], [250, "(CNYTN)"], [400, "(RULED)"]]),
       ...row(178, [[48, "shipment"]]),
       ...row(210, [[48, "Seller / exporter"], [240, "Buyer / consignee"], [450, "Bank details"]]),
-      ...row(224, [[48, "Shenzhen Brightcool Appliances"], [240, "Mytishchi Home Supplies Co. W.L.L."], [450, "Bank of Shenzhen Commerce,"]]),
+      ...row(224, [[48, "Shenzhen Brightcool Appliances"], [240, "Mytishchi Home Supplies LLC"], [450, "Bank of Shenzhen Commerce,"]]),
       ...row(236, [[48, "Co., Ltd."], [240, "Mytishchi, Block 10"], [450, "Bao'an Branch"]]),
       ...row(248, [[450, "SWIFT BSZCCNSZ"]]),
     ]);
@@ -856,7 +856,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(80, [[48, "Veterinary health certificate"]]),
       ...row(100, [[48, "Certificate no."], [250, "Date"]]),
       ...row(114, [[48, "ANSVSA-VC-26-30418"], [250, "2026-10-05"]]),
-      ...row(140, [[48, "feed pellets of vegetable origin, 50 kg bags, for export to Al-Rimal Livestock and Agro Supplies Co., Russia."]]),
+      ...row(140, [[48, "feed pellets of vegetable origin, 50 kg bags, for export to Barkhan Livestock and Agro Supplies LLC, Russia."]]),
     ]);
     const { reading: r } = await readWithRules("VET", bytes);
     expect(r.issuingBody?.value).toBe("RO veterinary authority");
@@ -990,7 +990,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(178, [[250, "Moscow, Russia"]]),
     ]);
     const read = async (second: string) => (await readWithRules("INV", await box(second))).reading.buyerName;
-    expect((await read("Company W.L.L."))?.value).toBe("Khimki General Trading Company W.L.L.");
+    expect((await read("Company LLC"))?.value).toBe("Khimki General Trading Company LLC");
     // the run's invoice: "Khimki Test Imports" over "p102923"; Sila can't tell, so the sender checks it
     expect(await read("p102923")).toMatchObject({ value: "Khimki General Trading", confidence: 0.6 });
     // an address under the name is no part of it
@@ -1073,7 +1073,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(110, [[48, "Reference (20)"], [200, "Value date (32A)"], [360, "Amount (32A)"], [480, "Charges (71A)"]]),
       ...row(124, [[48, "STB-MT103-26-1160"], [200, "2026-11-07"], [360, "USD 9,000.00"], [480, "OUR"]]),
       ...row(150, [[48, "Ordering customer (50K)"], [250, "Beneficiary (59)"]]),
-      ...row(164, [[48, "Mytishchi Home Supplies Co. W.L.L."], [250, "Shenzhen Brightcool Appliances Co., Ltd."]]),
+      ...row(164, [[48, "Mytishchi Home Supplies LLC"], [250, "Shenzhen Brightcool Appliances Co., Ltd."]]),
       ...row(176, [[250, "Account 4403 0055 7710 2290 418"]]),
     ]);
     const { reading: r } = await readWithRules("SETTLE", bytes);
@@ -1330,7 +1330,7 @@ describe("a scan, read through Sila's OCR", () => {
       [40, 40, "Invoice no: ITT-INV-26-0418"], [60, 40, "Date: 20/10/2026"],
       [80, 40, "Payment"], [80, 160, "Documentary credit STB-"], [92, 160, "ILC-26-007402 of Sila"], [104, 160, "Test Bank, at sight"],
       [130, 40, "Seller / exporter"], [130, 200, "Buyer / consignee"], [130, 360, "Bank details"],
-      [143, 40, "Ittica Tirrena S.p.A."], [143, 200, "Al-Sanabel Foodstuff Co."], [143, 360, "Banca Ligure di"],
+      [143, 40, "Ittica Tirrena S.p.A."], [143, 200, "Kolos Foods LLC"], [143, 360, "Banca Ligure di"],
       [156, 40, "Via del Molo 14"], [156, 200, "Kolpino Industrial Area,"], [156, 360, "Commercio, La Spezia"],
       [169, 40, "19126 La Spezia, Italy"], [169, 200, "Russia"], [169, 360, "SWIFT BLCOITM1"],
       [182, 360, "IBAN IT60 X054 2811 1010"], [195, 360, "0000 0123 456"],
@@ -1343,9 +1343,9 @@ describe("a scan, read through Sila's OCR", () => {
     const r = readRows("transport", ocr([
       [40, 40, "Bill of lading no."], [40, 174, "Date"], [52, 40, "MMA26MID0141"], [52, 174, "2026-10-08"],
       [120, 45, "Marks"], [120, 173, "Packages"], [120, 219, "Description of goods"], [120, 517, "Gross kg"],
-      [138, 45, "AL-RIMAL / RUSSIA /"], [138, 186, "4200"], [138, 219, "Live sheep for slaughter, Merino crossbreed rams"], [138, 515, "189000"],
+      [138, 45, "BARKHAN / RUSSIA /"], [138, 186, "4200"], [138, 219, "Live sheep for slaughter, Merino crossbreed rams"], [138, 515, "189000"],
       [150, 45, "SHEEP"],
-      [169, 45, "AL-RIMAL / RUSSIA /"], [169, 186, "1200"], [169, 219, "Livestock feed pellets, 50 kg bags (voyage"], [169, 521, "60600"],
+      [169, 45, "BARKHAN / RUSSIA /"], [169, 186, "1200"], [169, 219, "Livestock feed pellets, 50 kg bags (voyage"], [169, 521, "60600"],
       [181, 45, "SHEEP"], [181, 219, "feed)"],
       [211, 48, "Shipped on board 2026-10-08 at Midia for Big Port of Saint Petersburg, Russia."],
     ]));
@@ -1524,8 +1524,8 @@ describe("a scan, read through Sila's OCR", () => {
   });
 
   it("an issuer's name without the mark of its initials printed before it", () => {
-    const fwd = readRows("certificate", ocr([[30, 40, "MA Mishref Air Logistics Co."], [60, 40, "Freight invoice"]]));
-    expect(fwd.issuingBody?.value).toBe("Mishref Air Logistics Co.");
+    const fwd = readRows("certificate", ocr([[30, 40, "MA Mytishchi Air Logistics Co."], [60, 40, "Freight invoice"]]));
+    expect(fwd.issuingBody?.value).toBe("Mytishchi Air Logistics Co.");
     const ins = readRows("certificate", ocr([[30, 40, "MM Mutual Marine Assurance"], [60, 40, "Marine insurance certificate"]]));
     expect(ins.issuingBody?.value).toBe("Mutual Marine Assurance");
     // initials that aren't the name's own stay: they are part of it

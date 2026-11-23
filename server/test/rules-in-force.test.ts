@@ -16,13 +16,13 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // anti-dumping duties in force on top of the tariff's (the EEC Board's decisions).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const open = (codes: string[], more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB", incoterm: "CIF Saint Petersburg",
-    codes, share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
-  COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+    codes, share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
 };

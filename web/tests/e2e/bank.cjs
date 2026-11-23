@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     // the importer: its space with its bank on the letter of credit's file
     await as("trade", "kap", "p-kap"); await go("/trade/shipment/?id=SF-26-0415#documents");
     let b = await body();
-    ok(new RegExp(t("Your bank", "بنكك")).test(b) && /Qibla Bank|بنك القبلة/.test(b) && new RegExp(t("Open", "مفتوحة")).test(b) && new RegExp(t("3 sent", "3 مرسلة")).test(b), `${lang} importer: its bank's space, open, three documents sent`);
+    ok(new RegExp(t("Your bank", "بنكك")).test(b) && /Severny Kapital Bank|بنك القبلة/.test(b) && new RegExp(t("Open", "مفتوحة")).test(b) && new RegExp(t("3 sent", "3 مرسلة")).test(b), `${lang} importer: its bank's space, open, three documents sent`);
     // (open while its credit runs: no closing date; the credit itself is with the done documents, and in the key facts)
     await go("/trade/shipment/?id=SF-26-0415");
     ok(/LC-26-QB-01188/.test(await body()), `${lang} importer: the credit the bank sent is in the file`);
@@ -50,7 +50,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.getByRole("dialog").getByRole("button", { name: t("Send", "أرسل"), exact: true }).click(); await p.waitForTimeout(800);
     let s = await file();
     const coo = s.checklist.find((i) => i.type === "COO").doc;
-    ok(s.releases.some((r) => r.to.includes("qibla") && r.docs.includes(coo) && r.until), `${lang} shared: the certificate of origin goes to the bank until the space closes`);
+    ok(s.releases.some((r) => r.to.includes("severny") && r.docs.includes(coo) && r.until), `${lang} shared: the certificate of origin goes to the bank until the space closes`);
     await p.evaluate(() => localStorage.removeItem("sila_session"));
     await go("/request/?t=t-0415-bank");
     ok(new RegExp(t("Certificate of origin", "شهادة المنشأ")).test(await body()), `${lang} bank link: now with the certificate of origin`);
@@ -65,12 +65,12 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.locator("#bank").getByRole("button", { name: t("Send", "أرسل"), exact: true }).click(); await p.waitForTimeout(400);
     const dlg = p.getByRole("dialog");
     if (await dlg.locator("#bs-which").count()) await dlg.locator("#bs-which").selectOption("__new");
-    await dlg.locator("#bs-name").selectOption("Baltic Trade Bank"); await dlg.locator("#bs-email").fill("lc.desk@gulftrade.example");
+    await dlg.locator("#bs-name").selectOption("Baltic Trade Bank"); await dlg.locator("#bs-email").fill("lc.desk@nevatrade.example");
     await dlg.locator("label", { hasText: t("Packing list", "قائمة التعبئة") }).locator("input").check();
     await p.getByRole("dialog").getByRole("button", { name: t("Send", "أرسل"), exact: true }).click(); await p.waitForTimeout(800);
     const x = await st();
-    const gtb = Object.values(x.orgs).find((o) => o.kind === "bank" && o.email === "lc.desk@gulftrade.example");
-    ok(!!gtb && x.mails.some((m) => m.to === gtb.id && m.email === "lc.desk@gulftrade.example" && m.token), `${lang} the new bank is named by e-mail and gets its link`);
+    const gtb = Object.values(x.orgs).find((o) => o.kind === "bank" && o.email === "lc.desk@nevatrade.example");
+    ok(!!gtb && x.mails.some((m) => m.to === gtb.id && m.email === "lc.desk@nevatrade.example" && m.token), `${lang} the new bank is named by e-mail and gets its link`);
     await p.screenshot({ path: `${OUT}/${lang}-3-second-bank.png`, fullPage: true });
   }
   ok(errs.length === 0, `no page errors ${errs.slice(0, 2).join(" | ")}`);

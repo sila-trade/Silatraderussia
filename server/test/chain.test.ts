@@ -94,9 +94,9 @@ describe.skipIf(!RPC)("deliveries and titles on a chain", () => {
         return (await createSession(pool, user, { mfaDone: true, person })).token;
       };
       const get = async (url: string, token?: string) => app.inject({ method: "GET", url, ...(token ? { cookies: { sila_session: token } } : {}) });
-      const importer = await sessionOf("p-fatima"), broker = await sessionOf("p-khalid"), stranger = await sessionOf("p-saud");
+      const importer = await sessionOf("p-sokolova"), broker = await sessionOf("p-orlov"), stranger = await sessionOf("p-slebedev");
       // a file of the importer's with deliveries on chain
-      const file = (await pool.query<{ shipment: string }>("select a.shipment from chain_acts a join shipments s on s.id = a.shipment where a.kind = 'delivery' and 'gulf' = any(s.parties) and 'mirqab' = any(s.parties) group by 1 order by count(*) desc limit 1")).rows[0].shipment;
+      const file = (await pool.query<{ shipment: string }>("select a.shipment from chain_acts a join shipments s on s.id = a.shipment where a.kind = 'delivery' and 'gorizont' = any(s.parties) and 'tpartner' = any(s.parties) group by 1 order by count(*) desc limit 1")).rows[0].shipment;
       const res = await get(`/api/chain/file/${file}`, importer);
       expect(res.statusCode, res.body).toBe(200);
       const mine = res.json() as ChainRecords;
@@ -105,14 +105,14 @@ describe.skipIf(!RPC)("deliveries and titles on a chain", () => {
       const deliveries = mine.acts.filter((a) => a.kind === "delivery");
       expect(deliveries.length).toBeGreaterThan(0);
       for (const a of deliveries) {
-        expect(a.from === "gulf" || a.to.includes("gulf"), JSON.stringify(a)).toBe(true);
+        expect(a.from === "gorizont" || a.to.includes("gorizont"), JSON.stringify(a)).toBe(true);
         if (a.state === "done") expect(a.tx).toMatch(/^0x[0-9a-f]{64}$/);
       }
-      expect(mine.names.gulf?.en).toBeTruthy();
+      expect(mine.names.gorizont?.en).toBeTruthy();
       // the broker sees what it sent and what reached it, nothing between the others
       const theirs = (await get(`/api/chain/file/${file}`, broker)).json() as ChainRecords;
       expect(theirs.acts.length).toBeGreaterThan(0);
-      for (const a of theirs.acts) if (a.kind === "delivery") expect(a.from === "mirqab" || (a.to.length === 1 && a.to[0] === "mirqab"), JSON.stringify(a)).toBe(true);
+      for (const a of theirs.acts) if (a.kind === "delivery") expect(a.from === "tpartner" || (a.to.length === 1 && a.to[0] === "tpartner"), JSON.stringify(a)).toBe(true);
       // a company with no part in the file: nothing, not even that it exists
       expect((await get(`/api/chain/file/${file}`, stranger)).statusCode).toBe(404);
       expect((await get(`/api/chain/file/${file}`)).statusCode).toBe(401);

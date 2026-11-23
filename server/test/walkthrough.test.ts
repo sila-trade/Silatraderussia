@@ -14,8 +14,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // out to the bank's order, and a document dated after today is refused.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, bahar = { org: "bahar", person: "p-ali" };
-const BANK = { name: "Severny Kapital Bank", email: "tf@qibla.example", country: "RU" };
+const imp = { org: "gorizont", person: "p-sokolova" }, deklarant = { org: "deklarant", person: "p-belov" };
+const BANK = { name: "Severny Kapital Bank", email: "tf@severny.example", country: "RU" };
 // milled rice from India, paid by a letter of credit: the food authority's and the agriculture authority's approvals
 const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB India", codes: ["1006302100"], payment: "lc" as const };
 // live sheep from Australia, which need Rosselkhoznadzor's import permit before they ship
@@ -38,23 +38,23 @@ beforeEach(() => { resetEnv(); setEnv({ agenciesAct: true }); st = seed(AT); });
 
 describe("the walkthrough's file", () => {
   it("consent to share with customs, given as the file opens, holds until the broker accepts; Rosselkhoznadzor's permit stays the importer's", () => {
-    expect(COMMANDS.appointBroker(st, imp, "bahar", true)).toBe("requested");
-    const id = take(COMMANDS.createShipment(st, imp, { ...SHEEP, share: true, awaitingBroker: "bahar" }) as string);
+    expect(COMMANDS.appointBroker(st, imp, "deklarant", true)).toBe("requested");
+    const id = take(COMMANDS.createShipment(st, imp, { ...SHEEP, share: true, awaitingBroker: "deklarant" }) as string);
     const s = file(id);
     expect(s.customs).toMatchObject({ shared: false, shareOnAccept: true });
     // the appointment waits on the broker: the importer has nothing to send for it
     const approvals = s.checklist.filter((i) => i.type === "IMPPERMIT");
     expect(approvals.length).toBeGreaterThan(0);
-    expect(approvals.every((i) => i.owner === "gulf")).toBe(true);
-    COMMANDS.acceptAppointment(st, bahar, "gulf");
+    expect(approvals.every((i) => i.owner === "gorizont")).toBe(true);
+    COMMANDS.acceptAppointment(st, deklarant, "gorizont");
     expect(file(id).customs).toMatchObject({ shared: true });
     expect(file(id).customs.shareOnAccept).toBeUndefined();
     // the import permit is the importer's own, applied for before the goods ship: the broker's acceptance doesn't move it
-    expect(file(id).checklist.filter((i) => i.type === "IMPPERMIT").every((i) => i.owner === "gulf")).toBe(true);
+    expect(file(id).checklist.filter((i) => i.type === "IMPPERMIT").every((i) => i.owner === "gorizont")).toBe(true);
   });
 
   it("the arrival notice and the delivery order wait for the goods to be loaded while the arrival date isn't known", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: false, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: false, broker: "tpartner" }) as string);
     const s = file(id);
     expect(s.eta).toBeUndefined();
     for (const t of ["ARRIVAL", "DO"]) {
@@ -64,7 +64,7 @@ describe("the walkthrough's file", () => {
   });
 
   it("the bank is asked only for what a bank issues; under the credit, the eBL may be made out to the bank's order", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...SHEEP, share: false, broker: "mirqab", forwarder: "wafra", billKind: "ebl" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...SHEEP, share: false, broker: "tpartner", forwarder: "severput", billKind: "ebl" }) as string);
     const s = file(id);
     const food = s.checklist.find((i) => i.type === "IMPPERMIT")!;
     const lc = s.checklist.find((i) => i.type === "LC")!;
@@ -79,14 +79,14 @@ describe("the walkthrough's file", () => {
     expect(st.requests.some((r) => r.shipment === id && r.to === "ningbo" && r.state === "open")).toBe(true);
     // the forwarder issues the eBL in Sila: to the bank's order, or the shipper's own order to be endorsed through the
     // banks, as the credit calls for; never to someone outside the file
-    const fw = { org: "wafra", person: Object.values(st.people).find((p) => p.org === "wafra")!.id };
+    const fw = { org: "severput", person: Object.values(st.people).find((p) => p.org === "severput")!.id };
     COMMANDS.startBl(st, fw, id, "form");
     expect(file(id).bl?.consignee).toBe(bank.id);
-    expect(() => COMMANDS.saveBl(st, fw, id, { consignee: "wafra" })).toThrow(expect.objectContaining({ code: "bad_consignee" }));
+    expect(() => COMMANDS.saveBl(st, fw, id, { consignee: "severput" })).toThrow(expect.objectContaining({ code: "bad_consignee" }));
     expect(() => COMMANDS.saveBl(st, fw, id, { consignee: "ningbo", toOrder: false })).toThrow(expect.objectContaining({ code: "shipper_to_order" }));
     COMMANDS.saveBl(st, fw, id, { consignee: "ningbo" });
     expect(file(id).bl).toMatchObject({ consignee: "ningbo", toOrder: true });
-    COMMANDS.saveBl(st, fw, id, { consignee: "gulf" });
+    COMMANDS.saveBl(st, fw, id, { consignee: "gorizont" });
     COMMANDS.saveBl(st, fw, id, { consignee: bank.id });
     expect(file(id).bl?.consignee).toBe(bank.id);
   });
@@ -94,7 +94,7 @@ describe("the walkthrough's file", () => {
   it("each release goes to the parties its documents are for: the credit never to customs; the agencies get the trade documents", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
-    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, ...SAILS, share: false, broker: "mirqab", forwarder: "wafra" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, ...SAILS, share: false, broker: "tpartner", forwarder: "severput" }) as string);
     const lc = file(id).checklist.find((i) => i.type === "LC")!, inv = file(id).checklist.find((i) => i.type === "INV")!;
     COMMANDS.shareWithBank(st, imp, id, BANK, [], [lc.key]);
     const bank = Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === BANK.email)!;
@@ -106,7 +106,7 @@ describe("the walkthrough's file", () => {
     const s = file(id), to = (t: string) => toRelease(st, s).find((r) => st.docs[r.doc].type === t)?.to ?? [];
     expect(to("LC")).not.toContain(CUSTOMS);
     expect(to("LC")).not.toContain("rsn");
-    expect(to("INV")).toEqual(expect.arrayContaining([CUSTOMS, "rsn", "mirqab"]));
+    expect(to("INV")).toEqual(expect.arrayContaining([CUSTOMS, "rsn", "tpartner"]));
     // one signature sends each document to the parties that use it, and nothing of it is left to send
     const p = releasePlan(st, s)!;
     for (const x of p.plan) expect([...x.to].sort()).toEqual([...toRelease(st, s).find((r) => r.doc === x.doc)!.to].sort());
@@ -117,7 +117,7 @@ describe("the walkthrough's file", () => {
   it("a certificate sent again in answer to an agency's question is the one the checks read", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
-    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, ...SAILS, share: true, broker: "mirqab", payment: "open" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, ...SAILS, share: true, broker: "tpartner", payment: "open" }) as string);
     const pc = file(id).checklist.find((i) => i.type === "PHYTO")!;
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, file(id).checklist.find((i) => i.type === "INV")!.key, { name: "inv.pdf", size: 1000 }, "link", undefined, { number: "INV-1" });
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, pc.key, { name: "pc.pdf", size: 1000 }, "link", undefined, { number: "PC-1", date: "2026-09-28" });
@@ -136,7 +136,7 @@ describe("the walkthrough's file", () => {
   });
 
   it("a document dated after today is refused", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: false, broker: "mirqab", payment: "open" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: false, broker: "tpartner", payment: "open" }) as string);
     setEnv({ fabricate: false });
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const ahead = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);

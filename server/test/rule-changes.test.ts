@@ -14,7 +14,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // file's history says so, and the importer and its broker hear it.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, editor = { org: OPERATOR, person: "p-omar" }, head = { org: "fts", person: "p-fahad" };
+const imp = { org: "gorizont", person: "p-sokolova" }, editor = { org: OPERATOR, person: "p-tarasov" }, head = { org: "fts", person: "p-petrov" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
@@ -23,9 +23,9 @@ const said = (id: string, what: RegExp) => file(id).events.some((e) => what.test
 const open = () => {
   const id = COMMANDS.createShipment(st, imp, {
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "paper",
-    share: true, broker: "mirqab", codes: ["9403301100"],
+    share: true, broker: "tpartner", codes: ["9403301100"],
   }) as string;
-  if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+  if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   return id;
 };
 const sds = (layer: Rule["layer"]) => ({ layer, type: "SDS" as const, owner: "exporter" as const, due: "before_shipping" as const, when: {},
@@ -42,11 +42,11 @@ describe("a change to the document rules on running files", () => {
     expect(item(id, "SDS")).toMatchObject({ owner: "ningbo", state: "to_submit", addedBy: "rules" });
     expect(item(done, "SDS")).toBeUndefined();
     expect(said(id, /^Now also needed: Safety data sheet \(SDS\), from /)).toBe(true);
-    expect(told("gulf", id)).toHaveLength(1);
+    expect(told("gorizont", id)).toHaveLength(1);
     // said in a whole sentence, who sends it named (the owner, 9 November: never "the document rules")
-    expect(told("gulf", id)[0].body.en).toBe(`The safety data sheet (SDS) is now also needed, from ${st.orgs.ningbo.short.en}.`);
-    expect(told("mirqab", id)).toHaveLength(1);
-    expect(told("gulf", done)).toHaveLength(0);
+    expect(told("gorizont", id)[0].body.en).toBe(`The safety data sheet (SDS) is now also needed, from ${st.orgs.ningbo.short.en}.`);
+    expect(told("tpartner", id)).toHaveLength(1);
+    expect(told("gorizont", done)).toHaveLength(0);
     // the supplier gives its proforma first: the new document waits on its list until the rest is asked
     expect(st.requests.find((r) => r.shipment === id && r.to === "ningbo")?.keys).toEqual(["PROFORMA"]);
   });
@@ -58,9 +58,9 @@ describe("a change to the document rules on running files", () => {
     COMMANDS.toggleRule(st, editor, "T-INSCERT");
     expect(item(id, "INSCERT")).toBeUndefined();
     expect(said(id, /^No longer needed: Insurance certificate/)).toBe(true);
-    expect(told("gulf", id)[0].body.en).toBe("The insurance certificate is no longer needed.");
+    expect(told("gorizont", id)[0].body.en).toBe("The insurance certificate is no longer needed.");
     expect(item(sent, "INSCERT")).toMatchObject({ doc: "D-INS" });
-    expect(told("gulf", sent)).toHaveLength(0);
+    expect(told("gorizont", sent)).toHaveLength(0);
     // and on again, it is asked again where it went
     COMMANDS.toggleRule(st, editor, "T-INSCERT");
     expect(item(id, "INSCERT")).toMatchObject({ state: "to_submit" });
@@ -85,7 +85,7 @@ describe("a change to the document rules on running files", () => {
     expect(gone).toHaveLength(1);
     expect(gone[0].title.ar).toBe(`لم تعد مطلوبة: شهادة التحليل · ${id}`);
     // (the importer, on the importer's side, hears it in its own notice, not as one asked)
-    expect(st.notices.some((n) => n.org === "gulf" && n.title.en.startsWith("No longer needed"))).toBe(false);
+    expect(st.notices.some((n) => n.org === "gorizont" && n.title.en.startsWith("No longer needed"))).toBe(false);
     expect(tariffCodes("2523 25x")).toEqual([]);
   });
 
@@ -100,8 +100,8 @@ describe("a change to the document rules on running files", () => {
     expect(said(id, /^What is asked for the delivery order was updated/)).toBe(true);
     // a change that leaves who sends it as it was asks nothing of anyone: no notice, so no line in a morning e-mail (the
     // owner, 9 November: four "The document rules changed" lines where nothing had changed for their reader)
-    expect(told("gulf", id)).toHaveLength(0);
-    expect(told("mirqab", id)).toHaveLength(0);
+    expect(told("gorizont", id)).toHaveLength(0);
+    expect(told("tpartner", id)).toHaveLength(0);
   });
 
   it("a rule Sila adds reaches the files at every post at once: a post's head sets only its notice", () => {
@@ -109,7 +109,7 @@ describe("a change to the document rules on running files", () => {
     COMMANDS.addRule(st, editor, sds("mode"));
     expect(item(id, "SDS")).toMatchObject({ owner: "ningbo", state: "to_submit" });
     COMMANDS.setPostConfig(st, head, "spb", { notice: 3 });
-    expect(st.posts.spb).toEqual({ notice: 3, noticeBy: expect.objectContaining({ by: "p-fahad" }) });
+    expect(st.posts.spb).toEqual({ notice: 3, noticeBy: expect.objectContaining({ by: "p-petrov" }) });
     expect(item(id, "SDS")).toMatchObject({ owner: "ningbo", state: "to_submit" });
   });
 });

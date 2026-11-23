@@ -22,8 +22,8 @@ const title = (id: string, org: string) => {
   return planFor(s, { ws: o.kind === "broker" ? "broker" : "trade", org: o, person: p, actor: { org, person: p.id }, admin: true, licensed: isLicensed(p), st: v } as never, clock(), words as never)?.title;
 };
 const open = (payment: string) => {
-  const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", forwarder: "wafra",
-    codes: ["9405420039"], share: true, broker: "mirqab", payment, billKind: "paper", etd: "2026-10-20", eta: "2026-11-10" } as NewShipment) as string;
+  const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", forwarder: "severput",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment, billKind: "paper", etd: "2026-10-20", eta: "2026-11-10" } as NewShipment) as string;
   COMMANDS.answerOrder(st, { org: "ningbo", person: "p-chen" }, id, true);
   return id;
 };
@@ -39,14 +39,14 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 describe("the forwarder reads who acts next", () => {
   it("advance payment: the proforma first, then the importer's payment", () => {
     const id = open("advance");
-    expect(title(id, "wafra")).toMatch(/^Waiting for Ningbo Everbright Lighting('s proforma invoice| to accept the order)$|^Book the carriage once the proforma invoice arrives$/);
+    expect(title(id, "severput")).toMatch(/^Waiting for Ningbo Everbright Lighting('s proforma invoice| to accept the order)$|^Book the carriage once the proforma invoice arrives$/);
     proforma(id);
-    expect(title(id, "wafra")).toBe("Waiting for Gorizont Trade's payment to Ningbo Everbright Lighting");
+    expect(title(id, "severput")).toBe("Waiting for Gorizont Trade's payment to Ningbo Everbright Lighting");
   });
   it("a letter of credit: the proforma first, then the credit", () => {
     const id = open("lc");
-    expect(title(id, "wafra")).toMatch(/^Waiting for Ningbo Everbright Lighting('s proforma invoice| to accept the order)$|^Book the carriage once the proforma invoice arrives$/);
+    expect(title(id, "severput")).toMatch(/^Waiting for Ningbo Everbright Lighting('s proforma invoice| to accept the order)$|^Book the carriage once the proforma invoice arrives$/);
     proforma(id);
-    expect(title(id, "wafra")).toBe("Waiting for the letter of credit");
+    expect(title(id, "severput")).toBe("Waiting for the letter of credit");
   });
 });

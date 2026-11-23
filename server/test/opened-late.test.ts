@@ -11,12 +11,12 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // supplier is asked for its shipping documents at once.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const asked = (id: string, org: string) => st.requests.filter((r) => r.shipment === id && r.to === org).flatMap((r) => r.keys);
 const open = (more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-  codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", ...more } as NewShipment) as string;
+  codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", ...more } as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });

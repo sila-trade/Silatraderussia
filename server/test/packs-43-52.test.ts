@@ -24,7 +24,7 @@ const OUT = process.env.PACKS_LOG;
 const log = (x: string) => { if (OUT) appendFileSync(OUT, x + "\n"); };
 const NOW = "2026-11-18T08:00:00.000Z";
 type Ac = { org: string; person: string };
-const imp: Ac = { org: "gulf", person: "p-fatima" }, sup: Ac = { org: "tawfiq", person: "p-tawfiq" }, broker: Ac = { org: "mirqab", person: "p-khalid" };
+const imp: Ac = { org: "gorizont", person: "p-sokolova" }, sup: Ac = { org: "tawfiq", person: "p-tawfiq" }, broker: Ac = { org: "tpartner", person: "p-orlov" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 // (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
@@ -51,7 +51,7 @@ const lines = (ls: F[], { prices = {}, hs = {}, origin, packages = {}, gross = {
 });
 const open = (f: F, more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, {
   country: f.lines[0].origin, from: f.from ?? "SA", exporter: "tawfiq", currency: f.currency, incoterm: f.incoterm, codes: [...new Set(f.lines.map((l: F) => l.hs))] as string[],
-  value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, ...more } as NewShipment) as string;
+  value: Math.round(f.total), share: true, broker: "tpartner", autoRelease: true, ...more } as NewShipment) as string;
 let PAY: Record<string, string> = {};
 const rule = (f: F) => f.incoterm.split(" ")[0];
 const proforma = (id: string, f: F, withBank = true) => send(id, sup, "PROFORMA", { number: f.proformaNo, date: f.dates.pi, currency: f.currency, incoterm: rule(f), total: f.total, lines: lines(f.lines), ...(withBank ? PAY : {}) });
@@ -138,7 +138,7 @@ describe("Tawfiq's packs 43 to 47 through Sila's rules", () => {
     expect(v1[0]).toMatch(/^warn: .*Vietnam/);
     invoice(id, f, { tag: "inv-v2" });
     expect(check(id, "origin")[0]).toMatch(/^pass/);
-    send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Guangzhou", polCode: "CNCAN", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gulf" }, "AWB", { etd: f.dates.awb, eta: f.dates.eta });
+    send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Guangzhou", polCode: "CNCAN", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gorizont" }, "AWB", { etd: f.dates.awb, eta: f.dates.eta });
     atArrival(id);
     send(id, imp, "DO", { number: "KACS-DO-26-31443", date: f.dates.do });
     all(id, "43 at the end"); log(`43 open: ${asked(id)}`);
@@ -154,7 +154,7 @@ describe("Tawfiq's packs 43 to 47 through Sila's rules", () => {
     log(`44 asked: ${asked(id)}`);
     expect(has(id, "PL")).toBe(false);
     coo(id, f);
-    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: f.plate, packages: f.packages, grossKg: f.gross, consignee: "gulf" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
+    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: f.plate, packages: f.packages, grossKg: f.gross, consignee: "gorizont" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
     const added = FORM.addDocument(st, sup, id, "PL", pdf(`${id}-pl-v1`), { number: f.plNo, date: f.dates.pl, lines: lines(f.lines, { gross: { 0: f.badGross } }) } as never) as unknown as string;
     const v1 = check(id, "added"); log(`44 v1 ${v1}`);
     expect(v1[0]).toMatch(/^warn: /);
@@ -182,7 +182,7 @@ describe("Tawfiq's packs 43 to 47 through Sila's rules", () => {
     expect(check(id, "declared")[0]).toMatch(/^pass/);
     pl(id, f);
     const t = has(id, "SWB") ? "SWB" : "BL";
-    send(id, sup, t, { number: f.swb, date: f.dates.board, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Ningbo", polCode: "CNNGB", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, t, { etd: f.dates.board, eta: f.dates.eta });
+    send(id, sup, t, { number: f.swb, date: f.dates.board, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Ningbo", polCode: "CNNGB", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gorizont" }, t, { etd: f.dates.board, eta: f.dates.eta });
     seaDo(id, "NSH-DO-26-0245", f);
     all(id, "45 at the end"); log(`45 open: ${asked(id)}`);
     expect(failing(id)).toEqual([]);
@@ -255,7 +255,7 @@ describe("the owner's packs 48 to 52 through Sila's rules", () => {
     expect(v1[0]).toMatch(/^warn: .*732393/);
     invoice(id, f, { tag: "inv-v2" });
     expect(check(id, "declared")[0]).toMatch(/^pass/);
-    send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Shenzhen", polCode: "CNSZX", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gulf" }, "AWB", { etd: f.dates.awb, eta: f.dates.eta });
+    send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Shenzhen", polCode: "CNSZX", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gorizont" }, "AWB", { etd: f.dates.awb, eta: f.dates.eta });
     atArrival(id);
     send(id, imp, "DO", { number: "KACS-DO-26-31448", date: f.dates.do });
     all(id, "48 at the end"); log(`48 open: ${asked(id)}`);
@@ -271,7 +271,7 @@ describe("the owner's packs 48 to 52 through Sila's rules", () => {
     log(`49 asked: ${asked(id)}`);
     expect(has(id, "PL")).toBe(false);
     coo(id, f);
-    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: "7745", packages: f.packages, grossKg: f.gross, consignee: "gulf" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
+    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: "7745", packages: f.packages, grossKg: f.gross, consignee: "gorizont" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
     FORM.addDocument(st, sup, id, "PL", pdf(`${id}-pl-v1`), { number: f.plNo, date: f.dates.pl, lines: lines(f.lines, { packages: { 0: f.badPackages } }) } as never);
     const v1 = check(id, "added"); log(`49 v1 ${v1}`);
     expect(v1[0]).toMatch(/^warn: /);

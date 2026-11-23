@@ -21,6 +21,8 @@ import { SOURCES } from "../src/regulation/sources";
 // source in the build; every agency the tariff names is a body Sila knows, with a requirement that brings it in.
 
 const LAW = path.join(__dirname, "../../web/public/law");
+/** the official sources the corpus is read from, and links to (the owner, 23 November 2026: no commercial publisher's copy) */
+const OFFICIAL_HOSTS = /^(actual\.pravo\.gov\.ru|publication\.pravo\.gov\.ru|pravo\.gov\.ru|docs\.eaeunion\.org|eec\.eaeunion\.org|eaeunion\.org|www\.cbr\.ru)$/;
 const texts = new Map<string, { provisions: { id: string }[] }>();
 const text = (id: string) => {
   if (!texts.has(id)) texts.set(id, JSON.parse(fs.readFileSync(path.join(LAW, `${id}.json`), "utf8")));
@@ -48,8 +50,8 @@ describe("the corpus", () => {
     // the eBL's parties, the papers they give and every way its title moves (research/26)
     ...cites([PARTY, PAPER_BASIS, EBL_TERMS_BASIS]),
     ...(["lc", "cad", "open"] as const).flatMap((payment) => {
-      const s = { ...st.shipments[0], payment, sellerBank: "qibla", bank: "qibla" };
-      return cites(titleNext(st, s, { form: "to_order", holder: "qibla", steps: [{ kind: "endorsed", by: s.exporter, to: "qibla" }] }));
+      const s = { ...st.shipments[0], payment, sellerBank: "severny", bank: "severny" };
+      return cites(titleNext(st, s, { form: "to_order", holder: "severny", steps: [{ kind: "endorsed", by: s.exporter, to: "severny" }] }));
     }),
   ];
 
@@ -73,14 +75,24 @@ describe("the corpus", () => {
     const built = new Set((JSON.parse(fs.readFileSync(path.join(__dirname, "../../scripts/law/sources.json"), "utf8")) as { id: string }[]).map((x) => x.id));
     for (const i of INSTRUMENTS.filter((x) => x.text !== "reference")) {
       expect(built.has(i.id), `${i.id} in scripts/law/sources.json`).toBe(true);
-      const t = text(i.id) as { source?: { url: string; sha256: string }; provisions: { id: string; text: Record<string, string>; blank?: boolean }[] };
-      expect(t.source?.url, i.id).toMatch(/^https:\/\//);
+      const t = text(i.id) as { source?: { url: string; sha256: string; official?: boolean }; provisions: { id: string; text: Record<string, string>; blank?: boolean }[] };
+      // read from its official source only: pravo.gov.ru, or the EAEU's legal portal (scripts/law/official.py)
+      expect(t.source?.official, i.id).toBe(true);
+      expect(new URL(t.source!.url).host, i.id).toMatch(OFFICIAL_HOSTS);
       expect(t.source?.sha256, i.id).toMatch(/^[0-9a-f]{64}$/);
       expect(t.provisions.length, i.id).toBeGreaterThan(0);
       // an article printed as its number alone is marked blank; any other has its text
       for (const p of t.provisions) expect(p.blank || Object.values(p.text).join("").trim().length > 0, `${i.id} ${p.id}`).toBe(true);
     }
     for (const id of built) expect(INSTRUMENT[id], `${id} listed in law.ts`).toBeDefined();
+  });
+
+  it("no instrument links to a commercial publisher's copy, and every text held is the official source's", () => {
+    expect(INSTRUMENTS.filter((i) => /alta\.ru|consultant\.ru|garant\.ru|cntd\.ru|tks\.ru/.test(i.source)).map((i) => i.id)).toEqual([]);
+    for (const f of fs.readdirSync(LAW).filter((x) => x.endsWith(".json"))) {
+      const t = JSON.parse(fs.readFileSync(path.join(LAW, f), "utf8")) as { source: { url: string; official?: boolean } };
+      expect(t.source.official && OFFICIAL_HOSTS.test(new URL(t.source.url).host), f).toBe(true);
+    }
   });
 
   it("every agency the tariff names is a body Sila knows, with a requirement that brings it in", () => {

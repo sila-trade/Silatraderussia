@@ -14,17 +14,17 @@ describe("Arabic 'for' before a noun", () => {
 // a Latin company name ending in a full stop keeps the stop at its end in Arabic text, and leaves it when copied
 describe("Latin company names in Arabic text", () => {
   it("sets apart only the companies' own names, once, and copies them plain", () => {
-    setLatinNames(["Rawabi Office Systems Co.", "Al-Sanabel Foodstuff Co.", "Rheinwerk Elektrotechnik GmbH", "شركة الصلبوخ."]);
+    setLatinNames(["Rawabi Office Systems Co.", "Kolos Foods Co.", "Rheinwerk Elektrotechnik GmbH", "شركة الصلبوخ."]);
     const ar = isolateNames("تطلب Rawabi Office Systems Co. أن تخلّصوا الشحنة SF-26-01005.");
     expect(ar).toBe("تطلب ⁨Rawabi Office Systems Co.⁩ أن تخلّصوا الشحنة SF-26-01005.");
     // a name without a full stop, an Arabic one, a sentence's own stop and a name already set apart stay as they are
     expect(isolateNames("Rheinwerk Elektrotechnik GmbH · شركة الصلبوخ.")).toBe("Rheinwerk Elektrotechnik GmbH · شركة الصلبوخ.");
     // a Latin name or reference before " · " and a number: a right-to-left mark keeps the number with the Arabic (N10)
-    expect(isolateNames("Khalid Al-Mutairi · 15 نوفمبر 2026")).toBe("Khalid Al-Mutairi\u200F · 15 نوفمبر 2026");
+    expect(isolateNames("Kirill Morozov · 15 نوفمبر 2026")).toBe("Kirill Morozov\u200F · 15 نوفمبر 2026");
     expect(isolateNames("BB-R-4417 · 15 نوفمبر 2026")).toBe("BB-R-4417\u200F · 15 نوفمبر 2026");
-    expect(isolateNames("Khalid Al-Mutairi · 15 Nov 2026")).toBe("Khalid Al-Mutairi · 15 Nov 2026");
+    expect(isolateNames("Kirill Morozov · 15 Nov 2026")).toBe("Kirill Morozov · 15 Nov 2026");
     expect(isolateNames(ar)).toBe(ar);
-    expect(isolateNames("Al-Sanabel Foodstuff Co.")).toBe("⁨Al-Sanabel Foodstuff Co.⁩");
+    expect(isolateNames("Kolos Foods Co.")).toBe("⁨Kolos Foods Co.⁩");
     expect(plainText(ar)).toBe("تطلب Rawabi Office Systems Co. أن تخلّصوا الشحنة SF-26-01005.");
     // a name not yet on Sila (typed in the wizard) whose stop stands before Arabic punctuation: set apart too
     expect(isolateNames("كيف تدفعون إلى Ningbo Everbright Lighting Co., Ltd.؟")).toBe("كيف تدفعون إلى \u2068Ningbo Everbright Lighting Co., Ltd.\u2069؟");

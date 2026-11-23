@@ -252,7 +252,7 @@ function under(rows: Row[], at: number, h: Cell, more: boolean): { s: string; c:
       const next = rows[n].cells.find((x) => overlap(x, c) > 0 || Math.abs(x.x0 - c.x0) < 4);
       // (another field's label under it ends it: "Place of delivery" under the place of taking over)
       if (!next || labelish(next.s) || rows[n].cells.length > rows[r].cells.length || !rows[n].cells.every((x) => rows[r].cells.some((y) => overlap(x, y) > 0))) break;
-      // (a reference broken at its hyphen or slash joins up; a spaced slash keeps its space: "AL-SANABEL / RUSSIA /" over "CHICKEN")
+      // (a reference broken at its hyphen or slash joins up; a spaced slash keeps its space: "KOLOS / RUSSIA /" over "CHICKEN")
       s = /\S[-/]$/.test(s) ? s + next.s : `${s} ${next.s}`;
       sure = Math.min(sure, next.c);
     }
@@ -609,7 +609,7 @@ function table(rows: Row[]): { cols: Col[]; body: Row[]; total?: Row } | undefin
     }
     if (heading(row)) break;
     if (!row.cells.some((c) => cols.some((x) => overlap(x.cell, c) > -8))) {
-      // shipping marks running on under their first line, left of every heading ("AL-RIMAL / RUSSIA /" over "SHEEP"),
+      // shipping marks running on under their first line, left of every heading ("BARKHAN / RUSSIA /" over "SHEEP"),
       // with goods rows after them: the table goes on
       if (body.length && row.cells.every((c) => c.x1 < left - 4) && rows[r + 1]?.page === row.page) continue;
       break;
@@ -1460,7 +1460,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   }
   // a certificate of origin with no chamber in its letterhead: the one in its certification box, never the exporter
   if (asked("issuingBody") && !r.issuingBody && kind === "origin") { const by = certification(rows)?.by; if (by) put("issuingBody", by.s.trim(), "place", Math.min(0.85, by.c)); }
-  // a company's mark printed before its name, its own initials ("MA Mishref Air Logistics Co."), isn't part of the name
+  // a company's mark printed before its name, its own initials ("MA Mytishchi Air Logistics Co."), isn't part of the name
   const unmark = (x: string) => {
     const m = /^(\p{Lu}{2,4})\s+(\p{Lu}.*)$/u.exec(x.trim());
     return m && m[2].split(/\s+/).filter((w) => /^\p{Lu}/u.test(w)).map((w) => w[0]).join("").startsWith(m[1]) ? m[2] : x;

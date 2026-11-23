@@ -43,7 +43,7 @@ describe("a sandbox", () => {
     expect(cmd.request).toBe("REQ-0412");
     expect(cmd.user_id).toBe((await pool.query<{ id: string }>("select id from users where lower(email) = 'a.grigorieva@sila.ru'")).rows[0].id);
     const ev = (await pool.query<{ body: { by: { via: string; sandbox?: string } } }>("select body from ledger_events where cmd = 'submitDocument' order by seq desc limit 1")).rows[0];
-    expect(ev.body.by).toMatchObject({ via: "link", sandbox: "p-mariam" });
+    expect(ev.body.by).toMatchObject({ via: "link", sandbox: "p-grigorieva" });
   });
 
   it("lets one tester signed in at a company act through another party's link, recorded at the keys; only in a sandbox", async () => {
@@ -58,8 +58,8 @@ describe("a sandbox", () => {
     const r = await b.cmd("submitDocument", ["SF-26-0412", "PL", null, null, null, { number: "NB-PL-26-TST", packages: 450, grossKg: 10900, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 10900, packages: 450, origin: "" }] }]);
     expect(r.statusCode, r.body).toBe(200);
     const ev = (await pool.query<{ body: { by: { via: string; org: string; sandbox?: string } } }>("select body from ledger_events where cmd = 'submitDocument' order by seq desc limit 1")).rows[0];
-    expect(ev.body.by).toMatchObject({ via: "link", org: "ningbo", sandbox: "p-fatima" });
+    expect(ev.body.by).toMatchObject({ via: "link", org: "ningbo", sandbox: "p-sokolova" });
     const audit = (await pool.query<{ data: AuditEntry }>("select data from audit where org = 'ningbo' order by at desc limit 1")).rows[0].data;
-    expect(audit.who.en).toMatch(/ · opened by Fatima [^(]+\(Gulf Horizon[^)]*\) in the sandbox$/);
+    expect(audit.who.en).toMatch(/ · opened by Fatima [^(]+\(Gorizont[^)]*\) in the sandbox$/);
   });
 });

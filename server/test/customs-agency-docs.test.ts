@@ -34,8 +34,8 @@ describe("customs, while the agencies aren't on Sila", () => {
 
   /** chilled beef from Brazil, opened by the importer with its broker */
   const beef = () => {
-    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD",
-      incoterm: "CFR Saint Petersburg", codes: ["0201300004"], payment: "open", billKind: "paper", share: true, broker: "mirqab" }) as string;
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD",
+      incoterm: "CFR Saint Petersburg", codes: ["0201300004"], payment: "open", billKind: "paper", share: true, broker: "tpartner" }) as string;
     return st.shipments.find((x) => x.id === id)!;
   };
 
@@ -49,7 +49,7 @@ describe("customs, while the agencies aren't on Sila", () => {
   it("a measure sampling every consignment of the goods: customs reads that this shipment is sampled and held (R20 on Test)", () => {
     const s = beef(), l = s.lines[0];
     st.measures = [...(st.measures ?? []).filter((m) => !(m.org === "rsn" && l.hs.replace(/\D/g, "").startsWith(m.hs))), { id: "PM-R20", org: "rsn", ref: "RSN-M-2026-048", hs: l.hs.replace(/\D/g, "").slice(0, 6), country: s.origin.country,
-      product: { en: "Beef", ar: "Beef", ru: "Говядина" }, action: "test", hazard: { en: "residues of veterinary drugs", ar: "residues of veterinary drugs", ru: "остатки ветеринарных препаратов" }, since: AT, by: "p-dana" }];
+      product: { en: "Beef", ar: "Beef", ru: "Говядина" }, action: "test", hazard: { en: "residues of veterinary drugs", ar: "residues of veterinary drugs", ru: "остатки ветеринарных препаратов" }, since: AT, by: "p-belova" }];
     expect(testsOwed(st, s).map((x) => x.en)).toContain("Rosselkhoznadzor takes samples from this shipment and holds the food until the results");
   });
 });

@@ -18,7 +18,7 @@ import { vatOf } from "../src/registries/vies";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const chen = { org: "ningbo", person: "p-chen" };
-const mariam = { org: "sila", person: "p-mariam" };
+const mariam = { org: "sila", person: "p-grigorieva" };
 const application = () => st.verifications.find((v) => v.org === "ningbo" && !v.person && v.state === "pending_review");
 const pdf = (name: string) => ({ name, size: 48_000, sha256: "a".repeat(63) + name.length.toString(16).slice(-1), mime: "application/pdf" });
 const given = { registryNo: "91330212MA2H000006", authority: "Ningbo Administration for Market Regulation", signatory: "Chen Wei", title: "Legal representative", iban: "6222 0210 0112 3456 789", bank: "Bank of Ningbo, BKNBCN2N" };
@@ -295,7 +295,7 @@ describe("a supplier's three checks, made by the rules", () => {
 });
 
 describe("found on a live run", () => {
-  const fatima = { org: "gulf", person: "p-fatima" };
+  const fatima = { org: "gorizont", person: "p-sokolova" };
   it("the registry check says when the extract was issued, as the supplier gave it", () => {
     COMMANDS.giveKyb(st, chen, { ...given, issued: "2026-09-13T00:00:00.000Z" }, pdf("extract.pdf"), pdf("letter.pdf"));
     ran({ extract: { read: true, number: true, name: true, signatory: true } });
@@ -309,7 +309,7 @@ describe("found on a live run", () => {
     };
     const abroad = COMMANDS.inviteOrg(st, fatima, "Busan Test Freight Co., Ltd.", "KR", "ops@busan-test-freight.example", "forwarder") as string;
     expect(open(abroad).agent).toBeUndefined();
-    expect(open("wafra").agent).toBe("wafra");
+    expect(open("severput").agent).toBe("severput");
   });
   it("a packing list states packages and weights: its lines' quantities aren't compared with the file", () => {
     const s = st.shipments.find((x) => docOf(st, x, "PL")?.lines?.length && docOf(st, x, "INV")?.lines?.length)!;

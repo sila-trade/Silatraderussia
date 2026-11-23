@@ -58,16 +58,16 @@ describe("e-mail through a Gmail account", () => {
 
   it("sends Sila's admin to Google's consent page, and only takes the same admin's answer back, minutes later", () => {
     const c = config();
-    const state = consentState(c, "p-mariam");
+    const state = consentState(c, "p-grigorieva");
     const url = new URL(consentUrl(c, state));
     expect(url.pathname).toBe("/o/oauth2/v2/auth");
     expect(url.searchParams.get("redirect_uri")).toBe("https://sila.example/api/admin/gmail/callback");
     expect(url.searchParams.get("scope")).toContain("https://www.googleapis.com/auth/gmail.send");
     expect(url.searchParams.get("access_type")).toBe("offline");
-    expect(stateOk(c, state, "p-mariam")).toBe(true);
-    expect(stateOk(c, state, "p-omar")).toBe(false);
-    expect(stateOk(c, state, "p-mariam", Date.now() + 20 * 60_000)).toBe(false);
-    expect(stateOk(c, `${state.slice(0, -2)}xx`, "p-mariam")).toBe(false);
+    expect(stateOk(c, state, "p-grigorieva")).toBe(true);
+    expect(stateOk(c, state, "p-tarasov")).toBe(false);
+    expect(stateOk(c, state, "p-grigorieva", Date.now() + 20 * 60_000)).toBe(false);
+    expect(stateOk(c, `${state.slice(0, -2)}xx`, "p-grigorieva")).toBe(false);
   });
 
   it("lets e-mail wait, untouched, until an account is connected", async () => {
@@ -102,7 +102,7 @@ describe("e-mail through a Gmail account", () => {
 
   it("keeps a message Gmail refuses, with why, to try again later", async () => {
     gmailAnswer = 400; gmailSays = "Invalid To header";
-    await queueMail(pool, "hamad@rassalmiya.ru", "verify", { url: "https://sila.example/verify-email/?t=def", name: "Hamad" });
+    await queueMail(pool, "grigory@rasmytishchi.ru", "verify", { url: "https://sila.example/verify-email/?t=def", name: "Hamad" });
     expect(await drainOutbox(pool, config(), quiet)).toBe(0);
     const row = (await pool.query<{ status: string; attempts: number; last_error: string }>("select status, attempts, last_error from outbox order by id desc limit 1")).rows[0];
     expect(row).toMatchObject({ status: "pending", attempts: 1 });
@@ -114,7 +114,7 @@ describe("e-mail through a Gmail account", () => {
   it("holds every e-mail waiting until the time Gmail's sending limit names, and the wait spends none of their tries", async () => {
     const until = new Date(Date.now() + 15 * 60_000);
     gmailAnswer = 429; gmailSays = `User-rate limit exceeded.  Retry after ${until.toISOString()} (Mail sending)`;
-    await queueMail(pool, "hamad@rassalmiya.ru", "verify", { url: "https://sila.example/verify-email/?t=jkl", name: "Hamad" });
+    await queueMail(pool, "grigory@rasmytishchi.ru", "verify", { url: "https://sila.example/verify-email/?t=jkl", name: "Hamad" });
     await queueMail(pool, "reem@bayanfoods.ru", "verify", { url: "https://sila.example/verify-email/?t=mno", name: "Reem" });
     const before = sent.length;
     expect(await drainOutbox(pool, config(), quiet)).toBe(0);
@@ -193,8 +193,8 @@ describe("the workflow's e-mails", () => {
     // back from Google without Sila's session cookie: the state names the admin who asked, and it is one of Sila's admins
     await pool.query("insert into people (id, data, org, email, \"left\") values ('p-gm-admin', $1, 'sila', 'admin@sila.example', false) on conflict (id) do nothing",
       [{ id: "p-gm-admin", org: "sila", name: { en: "Admin", ar: "Admin" }, role: { en: "Admin", ar: "Admin" }, admin: true, email: "admin@sila.example" }]);
-    await pool.query("insert into people (id, data, org, email, \"left\") values ('p-gm-other', $1, 'gulf', 'x@gulf.example', false) on conflict (id) do nothing",
-      [{ id: "p-gm-other", org: "gulf", name: { en: "X", ar: "X" }, role: { en: "X", ar: "X" }, admin: true, email: "x@gulf.example" }]);
+    await pool.query("insert into people (id, data, org, email, \"left\") values ('p-gm-other', $1, 'gorizont', 'x@gorizont.example', false) on conflict (id) do nothing",
+      [{ id: "p-gm-other", org: "gorizont", name: { en: "X", ar: "X" }, role: { en: "X", ar: "X" }, admin: true, email: "x@gorizont.example" }]);
     const notSila = await app.inject({ method: "GET", url: `/api/admin/gmail/callback?code=c-1&state=${encodeURIComponent(consentState(c, "p-gm-other"))}` });
     expect(notSila.headers.location).toBe("/admin/health/?mail=refused");
     const forged = await app.inject({ method: "GET", url: `/api/admin/gmail/callback?code=c-1&state=${encodeURIComponent(consentState(c, "p-gm-admin").replace(/.$/, "x"))}` });

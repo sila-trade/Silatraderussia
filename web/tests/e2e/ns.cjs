@@ -12,7 +12,7 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true });
     const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
     await p.goto(B + "/login/"); await p.evaluate((lang) => { localStorage.removeItem("sila_state"); localStorage.setItem("lang", lang); }, lang);
-    await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "gulf", person: "p-fatima", exp: Date.now() + 36e5 })));
+    await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "gorizont", person: "p-sokolova", exp: Date.now() + 36e5 })));
     const shot = async (name, full = true) => { await p.waitForTimeout(600); ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${lang} ${name}: no sideways scroll`); await p.screenshot({ path: `${OUT}/${lang}-${name}.png`, fullPage: full }); };
     await p.goto(B + "/trade/new/", { waitUntil: "networkidle" });
     const ar = lang === "ar";

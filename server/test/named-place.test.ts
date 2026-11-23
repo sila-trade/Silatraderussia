@@ -15,7 +15,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // change of carriage moves it.
 
 const AT = "2026-11-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 let n = 0;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -23,9 +23,9 @@ const as = (org: string) => ({ org, person: Object.values(st.people).find((p) =>
 const pdf = (tag: string) => ({ name: `${tag}.pdf`, size: 1000, sha256: (++n).toString(16).padStart(64, "0") });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF",
-  codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30", ...more,
+  codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30", ...more,
 } as NewShipment) as string;
-const premises = () => st.orgs.gulf.city;
+const premises = () => st.orgs.gorizont.city;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); });

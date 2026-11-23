@@ -16,8 +16,8 @@ beforeAll(() => installServerEnv());
 describe("the file screens' lines", () => {
   it("say where an eBL is and how a bill to issue stands", () => {
     const st = seed(AT), n = (id: string) => st.orgs[id].short.en;
-    expect(eblWhereWords(st, { ebl: { state: "active", holder: "gulf" } } as never).en).toBe(`with ${n("gulf")}`);
-    expect(eblWhereWords(st, { ebl: { state: "surrendering", holder: "gulf", carrier: "maersk", ask: { why: "paper", to: "maersk", by: "gulf", at: "2026-11-01T08:00:00Z" } } } as never).en).toBe(`with ${n("gulf")}, paper originals asked of ${st.orgs.maersk?.short.en ?? "maersk"}`);
+    expect(eblWhereWords(st, { ebl: { state: "active", holder: "gorizont" } } as never).en).toBe(`with ${n("gorizont")}`);
+    expect(eblWhereWords(st, { ebl: { state: "surrendering", holder: "gorizont", carrier: "maersk", ask: { why: "paper", to: "maersk", by: "gorizont", at: "2026-11-01T08:00:00Z" } } } as never).en).toBe(`with ${n("gorizont")}, paper originals asked of ${st.orgs.maersk?.short.en ?? "maersk"}`);
     expect(eblWhereWords(st, { ebl: { state: "paper" } } as never).en).toBe("switched to paper");
     expect(toIssueWords(st, { exporter: "ningbo", billKind: "ebl", bl: { state: "checking" } } as never).en).toBe(`Shipper ${n("ningbo")} · eBL · draft with the shipper`);
     expect(toIssueWords(st, { exporter: "ningbo", billKind: "paper" } as never).en).toBe(`Shipper ${n("ningbo")}`);

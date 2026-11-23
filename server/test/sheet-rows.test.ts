@@ -13,7 +13,7 @@ describe("terms of payment on the sheet", () => {
   it("names how the importer pays, by the term alone: the credit and the banks are the sale's, not customs'", () => {
     resetEnv();
     const st = seed("2026-10-01T09:00:00.000Z");
-    const rows = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; return sheetRows(st, s, st.orgs[s.broker ?? "mirqab"], words); };
+    const rows = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; return sheetRows(st, s, st.orgs[s.broker ?? "tpartner"], words); };
     for (const s of st.shipments.filter((x) => x.payment)) {
       const row = rows(s.id).find((r) => r.k === "Terms of payment");
       expect(row?.group).toBe("value");

@@ -14,7 +14,7 @@ import { viewFor } from "@core/view";
 // outside Sila. What each reads once it is back (R6 by hand on Test, 4 November).
 
 const AT = "2026-10-01T09:00:00.000Z", FILE = "SF-26-0415";
-const seller = { org: "siam", person: "p-somchai" }, bank = { org: "qibla", person: "p-dalal" };
+const seller = { org: "siam", person: "p-somchai" }, bank = { org: "severny", person: "p-romanova" };
 let st: State, now = Date.parse(AT);
 const file = () => st.shipments.find((s) => s.id === FILE)!;
 const itemOf = (t: string) => file().checklist.find((i) => i.type === t)!;
@@ -46,7 +46,7 @@ describe("an accepted draft unpaid at maturity, protested and returned", () => {
     expect(planOf("kap")).toMatchObject({ tone: "wait", title: "The accepted draft went back to Siam Tyre Industry unpaid" });
     expect(planOf("kap")?.body).toMatch(/^Severny Kapital Bank returned it on .*, protested, reference QB-RET\. You took the documents on your acceptance, so the seller pursues the draft with you outside Sila\.$/);
     // the bank's steps: the draft's says how it ended, and the proceeds no longer to remit drop (B2, B3 by hand on Test, 8 November)
-    const card = collectionCard(st, file(), "qibla", bank)!;
+    const card = collectionCard(st, file(), "severny", bank)!;
     expect(card.words.draft?.ended?.en).toBe("Draft not paid at maturity. Accepted draft protested and returned to the seller");
     expect(card.steps.remit).toBeUndefined();
   });
@@ -62,12 +62,12 @@ describe("an accepted draft unpaid at maturity, protested and returned", () => {
     const x = (st.bankSets ?? []).find((y) => y.id === set)!, d = dueFrom(st, x);
     COMMANDS.sendAdvice(st, bank, FILE, set, undefined, { number: "PAY-1", currency: (d?.currency ?? "USD").toUpperCase(), total: d?.total ?? 1000 });
     COMMANDS.recordBankAct(st, bank, FILE, set, "unpaid", "QB-UNP");
-    expect(planOf("qibla")?.title).toBe("Have the draft protested and return the documents to Siam Tyre Industry");
+    expect(planOf("severny")?.title).toBe("Have the draft protested and return the documents to Siam Tyre Industry");
     COMMANDS.recordBankAct(st, bank, FILE, set, "returned", "QB-PRT");
     expect(x.acts!.at(-1)).toMatchObject({ kind: "returned", protested: true });
     // (the act said once on its page, on its collection's list; the step leading it says its part is done: D425)
-    expect(planOf("qibla")?.title).toBe("Your part on this file is done");
-    const card = collectionCard(st, file(), "qibla", bank)!;
+    expect(planOf("severny")?.title).toBe("Your part on this file is done");
+    const card = collectionCard(st, file(), "severny", bank)!;
     expect(card.words.settle.ended?.en).toBe("Draft protested, documents returned to the seller");
     expect(card.steps.remit).toBeUndefined();
     expect(planOf("siam")?.body).toMatch(/^Reference QB-PRT, .*\. The draft was protested for non-payment\. The goods are still yours/);
@@ -99,7 +99,7 @@ describe("the accepted draft's maturity against the tenor in the seller's instru
     const off = `(the tenor in the collection instruction gives ${fmtDate(tenor, "en")})`;
     expect(x.acts?.find((a) => a.kind === "accepted")?.tenorDue?.slice(0, 10)).toBe(tenor.slice(0, 10));
     expect(planOf("siam").body).toContain(off);
-    expect(collectionCard(st, file(), "qibla", bank)?.words.matures?.map((m) => m?.en ?? "").join(" ")).toContain(off);
+    expect(collectionCard(st, file(), "severny", bank)?.words.matures?.map((m) => m?.en ?? "").join(" ")).toContain(off);
   });
 
   it("the importer, waiting for the draft to fall due, reads the tenor's date beside the one recorded (manual run E6, file D)", () => {
@@ -152,7 +152,7 @@ describe("the importer marked a collection paid, the eBL on the file (manual run
     COMMANDS.answerCollection(st, bank, FILE, true, "QB-COL");
     COMMANDS.setCollectionTerms(st, seller, FILE, { account: "TH12", charges: "drawer", protest: false, onUnpaid: "hold" });
     const bl = itemOf("BL").doc!;
-    st.docs[bl].ebl = { state: "active", holder: "qibla", form: "order", carrier: "pearl", steps: [] } as never;
+    st.docs[bl].ebl = { state: "active", holder: "severny", form: "order", carrier: "pearl", steps: [] } as never;
     const set = COMMANDS.makeBankSet(st, seller, FILE, [itemOf("INV").doc!, bl], { bank: "Siam Commercial Bank", ref: "" })!;
     COMMANDS.presentBankSet(st, seller, FILE, set, "");
     // (the eBL with the bank, the set is in: nothing on paper to receive)
@@ -161,14 +161,14 @@ describe("the importer marked a collection paid, the eBL on the file (manual run
     COMMANDS.sendAdvice(st, bank, FILE, set, undefined, { number: "PAY-1", currency: (d?.currency ?? "USD").toUpperCase(), total: d?.total ?? 1000 });
     const imp = { org: "kap", person: Object.values(st.people).find((p) => p.org === "kap")!.id };
     COMMANDS.honourCollection(st, imp, FILE, set);
-    const paid = collectionCard(st, file(), "qibla", bank)!;
+    const paid = collectionCard(st, file(), "severny", bank)!;
     // (the refusal is all the form may record: its release is the eBL's endorsement, never apart from it)
     expect(paid.answerActs).toEqual(["unpaid"]);
     expect(paid.answerOpen).toBe(false);
     // the importer refused instead: the form opens on it, the one act the bank can record there (not because the
     // importer said so: with more than one, none would be chosen, D862)
     x.drawee = { pay: false, at: AT, by: imp.person, reason: "Goods short" };
-    const refused = collectionCard(st, file(), "qibla", bank)!;
+    const refused = collectionCard(st, file(), "severny", bank)!;
     expect(refused.answerOpen).toBe(true);
     expect(presetAct(refused.answerActs)).toBe("unpaid");
   });
@@ -180,9 +180,9 @@ describe("the collecting bank's remittance, by whose the collection charges are 
     for (const r of st.reviews) if (r.shipment === FILE) r.state = "done" as never;
     COMMANDS.answerCollection(st, bank, FILE, true, "QB-COL");
     COMMANDS.setCollectionTerms(st, seller, FILE, { account: "TH12", charges: "drawee", protest: false, onUnpaid: "hold" });
-    expect(collectionCard(st, file(), "qibla", bank)!.words.remit.hint.en).toBe("Once paid, without delay, in full: the collection charges are the importer's.");
+    expect(collectionCard(st, file(), "severny", bank)!.words.remit.hint.en).toBe("Once paid, without delay, in full: the collection charges are the importer's.");
     COMMANDS.setCollectionTerms(st, seller, FILE, { account: "TH12", charges: "drawer", protest: false, onUnpaid: "hold" });
-    expect(collectionCard(st, file(), "qibla", bank)!.words.remit.hint.en).toBe("Once paid, without delay, less your charges.");
+    expect(collectionCard(st, file(), "severny", bank)!.words.remit.hint.en).toBe("Once paid, without delay, less your charges.");
   });
 });
 

@@ -14,8 +14,8 @@ import { scenarioState } from "../src/core/fixtures";
 // or a level, Sila takes theirs; where none does, Sila sets none of its own.
 
 const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
-const BASE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", share: true, broker: "mirqab", billKind: "swb" as const };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
+const BASE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", share: true, broker: "tpartner", billKind: "swb" as const };
 let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
@@ -78,7 +78,7 @@ describe("days no rule sets", () => {
   it("what customs asks for is due by the day the officer gives, or none", () => {
     const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["1006302100"], payment: "open", incoterm: "FOB", billKind: "paper" }) as string;
     // the broker takes the shipment on, and with it the file goes to customs as the importer consented
-    COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+    COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-1` });
     COMMANDS.setDistribution(st, imp, id, true);
     const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
@@ -94,7 +94,7 @@ describe("days no rule sets", () => {
     expect(postNotice(st, "spb")).toBe(5);
     const base = scenarioState("base", AT);
     for (const post of Object.keys(base.posts)) expect(postNotice(base, post)).toBeUndefined();
-    const head = { org: "fts", person: "p-fahad" };
+    const head = { org: "fts", person: "p-petrov" };
     COMMANDS.setPostConfig(st, head, "spb", { notice: 0 });
     expect(postNotice(st, "spb")).toBeUndefined();
     COMMANDS.setPostConfig(st, head, "spb", { notice: 4 });
@@ -105,7 +105,7 @@ describe("days no rule sets", () => {
 describe("the value checked against one published level", () => {
   it("half of Russia's import price, the same at every post: targeting isn't a post's to set", () => {
     expect(LOOK_CLOSELY).toBe(0.5);
-    COMMANDS.setPostConfig(st, { org: "fts", person: "p-fahad" }, "spb", { notice: 3 });
+    COMMANDS.setPostConfig(st, { org: "fts", person: "p-petrov" }, "spb", { notice: 3 });
     expect(Object.keys(st.posts.spb).sort()).toEqual(["notice", "noticeBy"]);
   });
 

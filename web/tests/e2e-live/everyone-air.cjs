@@ -155,7 +155,7 @@ let t;
     await bk.selectOption("#e-currency", "USD");
     await bk.fill("#e-total", "46200");
     await bk.getByRole("button", { name: /^Review and sign$/ }).first().click();
-    await signHere(bk, "Mona Al-Fadhli");
+    await signHere(bk, "Marina Fadeeva");
     await until(bk, (st) => st.bankSets?.some((x) => x.shipment === fileId && x.acts?.some((a) => a.kind === "presented" && a.ref === "BB-P-1") && x.advice?.amount === 46200 && !!x.advice?.doc));
     // the bank, waiting on the importer: said once, at the top of its page; one way to replace its request (FINDINGS 24, 30)
     await openBankFile();
@@ -185,7 +185,7 @@ let t;
     await bk.locator("label").filter({ hasText: /^Paid, documents released to the importer$/ }).first().click();
     await bk.locator("input[id^=ref-]").first().fill("BB-R-1");
     await bk.getByRole("button", { name: /^Review and sign$/ }).first().click();
-    await signHere(bk, "Mona Al-Fadhli");
+    await signHere(bk, "Marina Fadeeva");
     const rel = await until(bk, (st) => st.bankSets?.some((x) => x.shipment === fileId && x.acts?.some((a) => a.kind === "released")));
     ok(rel?.bankSets?.some((x) => x.shipment === fileId && x.acts?.some((a) => a.kind === "released" && a.ref === "BB-R-1")), "paid, the bank releases the documents to the importer, under its reference");
     // its step in hand said once on its page, as the page model has it (file-page.ts stepsLead, RUN-PLAN D425): the

@@ -22,7 +22,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // and what a seat is under its company's name in the header (org-words.ts).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 const OPEN = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], payment: "open" as const };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -33,19 +33,19 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("the broker's desk", () => {
   it("lists the brokerage's client files and says each one's next step: who it waits for, and for how many documents", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "mirqab" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string;
     const s = file(id);
-    if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
-    expect(brokerFiles(st, "mirqab").map((x) => x.id)).toContain(id);
-    expect(brokerFiles(st, "gulf")).toEqual([]);
+    if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
+    expect(brokerFiles(st, "tpartner").map((x) => x.id)).toContain(id);
+    expect(brokerFiles(st, "gorizont")).toEqual([]);
     // the importer is the brokerage's client, its file open on the client's card; and the file is live for both
-    const client = clientsOf({ st, org: st.orgs.mirqab }, Date.parse(AT)).find((c) => c.id === "gulf")!;
+    const client = clientsOf({ st, org: st.orgs.tpartner }, Date.parse(AT)).find((c) => c.id === "gorizont")!;
     expect(client.open.map((x) => x.id)).toContain(id);
-    expect(openFor(st, file(id), "mirqab")).toBe(true);
-    expect(liveFiles({ st, org: st.orgs.gulf }).map((x) => x.id)).toContain(id);
-    expect(liveFiles({ st, org: st.orgs.mirqab }).map((x) => x.id)).toContain(id);
-    const next = brokerNextStep(file(id), st, "mirqab", Date.parse(AT));
-    const others = file(id).checklist.filter((i) => i.owner !== "mirqab" && isOpen(i));
+    expect(openFor(st, file(id), "tpartner")).toBe(true);
+    expect(liveFiles({ st, org: st.orgs.gorizont }).map((x) => x.id)).toContain(id);
+    expect(liveFiles({ st, org: st.orgs.tpartner }).map((x) => x.id)).toContain(id);
+    const next = brokerNextStep(file(id), st, "tpartner", Date.parse(AT));
+    const others = file(id).checklist.filter((i) => i.owner !== "tpartner" && isOpen(i));
     expect(next.tone).toBe(others.length ? "neutral" : "warn");
     if (others.length) expect(next.text.en).toMatch(/^Waiting for \d+ documents? from \S/);
   });
@@ -55,35 +55,35 @@ describe("the broker's desk", () => {
   // whether a file is still open takes policy.ts openFor: the home lists, the file list, the client cards.
   it("holds a file open on every reader until its goods are released or it is cancelled", () => {
     const ids = ["approved", "filed", "released", "cancelled", "moving"].map((k) => {
-      const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "mirqab" }) as string;
+      const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string;
       const s = file(id);
-      if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+      if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
       if (k === "approved" || k === "filed" || k === "released") Object.assign(s.declaration, { state: k === "approved" ? "approved" : "filed", approvedAt: AT, ...(k !== "approved" ? { filedAt: AT, ref: "SVO-26-123" } : {}) });
-      if (k === "released") s.declaration.release = { ref: "R-1", on: AT.slice(0, 10), by: "p-fatima", org: "gulf", at: AT };
-      if (k === "cancelled") s.cancelled = { at: AT, by: "p-fatima", reason: { en: "Opened by mistake", ar: "فُتح خطأً" } };
+      if (k === "released") s.declaration.release = { ref: "R-1", on: AT.slice(0, 10), by: "p-sokolova", org: "gorizont", at: AT };
+      if (k === "cancelled") s.cancelled = { at: AT, by: "p-sokolova", reason: { en: "Opened by mistake", ar: "فُتح خطأً" } };
       return [k, id] as const;
     });
     const want = (k: string) => k !== "released" && k !== "cancelled";
-    const me = { st, org: st.orgs.gulf, person: st.people["p-fatima"], ws: "trade" } as unknown as Me;
-    const list = fileList(st, st.shipments.filter((s) => s.importer === "gulf"), me);
-    const card = clientsOf({ st, org: st.orgs.mirqab }, Date.parse(AT)).find((c) => c.id === "gulf")!;
+    const me = { st, org: st.orgs.gorizont, person: st.people["p-sokolova"], ws: "trade" } as unknown as Me;
+    const list = fileList(st, st.shipments.filter((s) => s.importer === "gorizont"), me);
+    const card = clientsOf({ st, org: st.orgs.tpartner }, Date.parse(AT)).find((c) => c.id === "gorizont")!;
     for (const [k, id] of ids) {
-      expect([k, openFor(st, file(id), "gulf")]).toEqual([k, want(k)]);
-      expect([k, liveFiles({ st, org: st.orgs.gulf }).some((x) => x.id === id)]).toEqual([k, want(k)]);
-      expect([k, liveFiles({ st, org: st.orgs.mirqab }).some((x) => x.id === id)]).toEqual([k, want(k)]);
+      expect([k, openFor(st, file(id), "gorizont")]).toEqual([k, want(k)]);
+      expect([k, liveFiles({ st, org: st.orgs.gorizont }).some((x) => x.id === id)]).toEqual([k, want(k)]);
+      expect([k, liveFiles({ st, org: st.orgs.tpartner }).some((x) => x.id === id)]).toEqual([k, want(k)]);
       expect([k, list.data.archived.has(id)]).toEqual([k, !want(k)]);
       expect([k, card.open.some((x) => x.id === id)]).toEqual([k, want(k)]);
     }
   });
 
   it("says what to fix and from whom, or that a body's ban holds the goods with nothing on the file to fix", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "mirqab" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string;
     const s = file(id);
     const inv = s.checklist.find((i) => i.type === "INV")!;
     const wrong = { ...s, checklist: s.checklist.map((i) => i.key === inv.key ? { ...i, state: "needs_correction" as const } : i), checks: [] };
-    expect(brokerNextStep(wrong, st, "mirqab")).toEqual({ text: { en: `Invoice to fix · ${st.orgs[inv.owner].short.en}`, ar: `الفاتورة للتصحيح · ${st.orgs[inv.owner].short.ar}` }, tone: "bad" });
+    expect(brokerNextStep(wrong, st, "tpartner")).toEqual({ text: { en: `Invoice to fix · ${st.orgs[inv.owner].short.en}`, ar: `الفاتورة للتصحيح · ${st.orgs[inv.owner].short.ar}` }, tone: "bad" });
     const banned = { ...s, checks: [{ key: "measures", state: "fail", label: { en: "", ar: "" }, detail: { en: "", ar: "" } }] } as unknown as typeof s;
-    expect(brokerNextStep(banned, st, "mirqab")).toEqual({ text: { en: "Held: a body's ban covers the goods", ar: "موقوفة: يشمل حظرُ جهةٍ البضاعة" }, tone: "bad" });
+    expect(brokerNextStep(banned, st, "tpartner")).toEqual({ text: { en: "Held: a body's ban covers the goods", ar: "موقوفة: يشمل حظرُ جهةٍ البضاعة" }, tone: "bad" });
   });
 });
 
@@ -109,10 +109,10 @@ describe("the Incoterms 2020 rules on the new-shipment form", () => {
 
 describe("a seat under its company's name", () => {
   it("names an importer and whether it is verified, a brokerage by its licence, an officer by their post", () => {
-    expect(seatWords(seat("gulf", "trade"))).toEqual({ en: "Importer · verified", ar: "مستورد · موثّق" });
-    st.orgs.gulf.verified = "pending" as never;
-    expect(seatWords(seat("gulf", "trade")).en).toBe("Importer");
-    expect(seatWords(seat("mirqab", "broker"))).toEqual({ en: "Broker licence 0384/00", ar: "رخصة تخليص 0384/00" });
+    expect(seatWords(seat("gorizont", "trade"))).toEqual({ en: "Importer · verified", ar: "مستورد · موثّق" });
+    st.orgs.gorizont.verified = "pending" as never;
+    expect(seatWords(seat("gorizont", "trade")).en).toBe("Importer");
+    expect(seatWords(seat("tpartner", "broker"))).toEqual({ en: "Broker licence 0384/00", ar: "رخصة تخليص 0384/00" });
     const officer = Object.values(st.people).find((p) => p.org === "fts")!;
     expect(seatWords(seat("fts", "customs", { ...officer, post: "spb" })).en).toBe("Big Port of Saint Petersburg customs");
     expect(seatWords(seat("fts", "customs", { ...officer, post: undefined })).en).toBe("Pre-arrival desk · all posts");
@@ -124,7 +124,7 @@ describe("a credit its bank issued", () => {
   it("is amended, never corrected: the bank's own credit, not one the importer uploaded, nor another document", () => {
     const bank = Object.values(st.orgs).find((o) => o.kind === "bank")!.id;
     st.docs["D-LC-BANK"] = { id: "D-LC-BANK", submittedBy: bank } as never;
-    st.docs["D-LC-IMP"] = { id: "D-LC-IMP", submittedBy: "gulf" } as never;
+    st.docs["D-LC-IMP"] = { id: "D-LC-IMP", submittedBy: "gorizont" } as never;
     expect(fromBank(st, "D-LC-BANK")).toBe(true);
     expect(fromBank(st, undefined)).toBe(false);
     expect(bankCredit(st, { type: "LC", doc: "D-LC-BANK" })).toBe(true);
@@ -136,13 +136,13 @@ describe("a credit its bank issued", () => {
 
 describe("who a document goes to as it is signed into the file", () => {
   it("names the parties that use the importer's own document; nothing for another party's", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "mirqab" }) as string;
-    if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string;
+    if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     const mine = sharedWithWords(st, imp, file(id), "INV");
     expect(mine).toHaveLength(1);
     expect(mine[0].label).toEqual({ en: "Then seen by", ar: "ثم يطّلع عليه" });
-    expect(mine[0].value.en).toContain(st.orgs.mirqab.short.en);
-    expect(sharedWithWords(st, { org: "mirqab", person: "p-khalid" }, file(id), "INV")).toEqual([]);
+    expect(mine[0].value.en).toContain(st.orgs.tpartner.short.en);
+    expect(sharedWithWords(st, { org: "tpartner", person: "p-orlov" }, file(id), "INV")).toEqual([]);
     // a document nobody has yet is seen by nobody else
     expect(seenByOf(st, file(id), "NO-SUCH-DOC", imp)).toEqual([]);
   });

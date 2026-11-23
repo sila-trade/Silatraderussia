@@ -16,7 +16,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 const AT = "2026-10-01T09:00:00.000Z";
 const DONE = "SF-26-0361"; // declared and released before Sila stopped at the declaration
 const OPEN = "SF-26-0398"; // prepared, waiting for the licensed broker's approval
-const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" };
 let st: State;
 const file = (id = DONE) => st.shipments.find((s) => s.id === id)!;
 

@@ -26,7 +26,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ now: () => now }); st = seed(AT); });
 
 describe("marking the goods released", () => {
-  const OPEN = "SF-26-0398", owner = { org: "dhow", person: "p-saud" }, broker = { org: "mirqab", person: "p-khalid" };
+  const OPEN = "SF-26-0398", owner = { org: "dalprodukt", person: "p-slebedev" }, broker = { org: "tpartner", person: "p-orlov" };
   const ahead = () => { file(OPEN).eta = new Date(now + 7 * DAY).toISOString(); };
 
   it("waits for the goods to arrive: the importer's step says when they arrive, and the mark is refused until then", () => {
@@ -34,15 +34,15 @@ describe("marking the goods released", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
     expect(canRecordRelease(st, owner, file(OPEN))).toBe(false);
     expect(() => COMMANDS.recordRelease(st, owner, OPEN)).toThrow(expect.objectContaining({ code: "not_arrived" }));
-    expect(step(OPEN, "dhow")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
-    expect(String(step(OPEN, "dhow").body)).toMatch(/The goods arrive on .+\. Once they have and customs releases them, mark it\.$/);
+    expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
+    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/The goods arrive on .+\. Once they have and customs releases them, mark it\.$/);
     COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204");
-    expect(step(OPEN, "dhow")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
-    expect(String(step(OPEN, "dhow").body)).toMatch(/^.+ filed it in the customs system on .+, temporary declaration IM-2026-118204\. The goods arrive on /);
+    expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
+    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^.+ filed it in the customs system on .+, temporary declaration IM-2026-118204\. The goods arrive on /);
     // the day they arrive, the mark is the importer's step
     now += 7 * DAY;
     expect(canRecordRelease(st, owner, file(OPEN))).toBe(true);
-    expect(step(OPEN, "dhow")).toMatchObject({ tone: "do", primary: { kind: "released" } });
+    expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "do", primary: { kind: "released" } });
   });
 
   it("is marked with the day customs released them and its reference, where the importer has it", () => {
@@ -52,12 +52,12 @@ describe("marking the goods released", () => {
     expect(() => COMMANDS.recordRelease(st, owner, OPEN, { on: "2026-09-01" })).toThrow(expect.objectContaining({ code: "before_approval" }));
     expect(() => COMMANDS.recordRelease(st, owner, OPEN, { ref: "a b" })).toThrow(expect.objectContaining({ code: "bad_ref" }));
     COMMANDS.recordRelease(st, owner, OPEN, { on: today, ref: " rel-2026-5531 " });
-    expect(file(OPEN).declaration.release).toMatchObject({ on: today, ref: "REL-2026-5531", org: "dhow", by: "p-saud" });
+    expect(file(OPEN).declaration.release).toMatchObject({ on: today, ref: "REL-2026-5531", org: "dalprodukt", by: "p-slebedev" });
     expect(file(OPEN).events.at(-1)?.action.en).toBe("Released by customs, reference REL-2026-5531");
     // its finished line names the reference, for the importer and its broker alike
-    expect(step(OPEN, "dhow")).toMatchObject({ tone: "done", title: "Released by customs" });
-    expect(String(step(OPEN, "dhow").body)).toMatch(/^You marked it released on .+, customs reference REL-2026-5531\.$/);
-    expect(String(step(OPEN, "mirqab").body)).toMatch(/ marked it released on .+, customs reference REL-2026-5531\.$/);
+    expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "done", title: "Released by customs" });
+    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^You marked it released on .+, customs reference REL-2026-5531\.$/);
+    expect(String(step(OPEN, "tpartner").body)).toMatch(/ marked it released on .+, customs reference REL-2026-5531\.$/);
   });
 
   it("without a reference it reads as before: nothing waits on the customs system's number", () => {
@@ -65,12 +65,12 @@ describe("marking the goods released", () => {
     COMMANDS.recordRelease(st, owner, OPEN);
     expect(file(OPEN).declaration.release?.ref).toBeUndefined();
     expect(file(OPEN).events.at(-1)?.action.en).toBe("Released by customs");
-    expect(String(step(OPEN, "dhow").body)).toMatch(/^You marked it released on [^,]+\.$/);
+    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^You marked it released on [^,]+\.$/);
   });
 });
 
 describe("closing a file once the goods have arrived", () => {
-  const imp = { org: "gulf", person: "p-fatima" };
+  const imp = { org: "gorizont", person: "p-sokolova" };
 
   it("is offered while the goods are to come, and refused once they are here", () => {
     const id = "SF-26-0418"; // others have worked on it: closing cancels it; it arrives on 5 October

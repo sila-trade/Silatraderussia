@@ -102,7 +102,7 @@ stage("parties", async (k) => {
   const v = await until(adm, (st) => [C.BROKER, C.SANABEL, C.RAWABI].every((co) => Object.values(st.orgs).some((o) => o.name.en === co.name && o.verified === "verified")));
   ok([C.BROKER, C.SANABEL, C.RAWABI].every((co) => Object.values(v.orgs).some((o) => o.name.en === co.name && o.verified === "verified")), "Sila verifies the brokerage and both importers against their papers, signed");
   const orgId = (name) => Object.values(v.orgs).find((o) => o.name.en === name)?.id;
-  ctx.orgs = { broker: orgId(C.BROKER.name), sanabel: orgId(C.SANABEL.name), rawabi: orgId(C.RAWABI.name), shamiya: orgId(C.DESKS.agent.name) };
+  ctx.orgs = { broker: orgId(C.BROKER.name), sanabel: orgId(C.SANABEL.name), rawabi: orgId(C.RAWABI.name), kronshtadt: orgId(C.DESKS.agent.name) };
   // the broker's licence: Sila checks the licensed broker's own licence
   const lic = v.verifications.find((x) => x.state === "pending_review");
   if (lic) {
@@ -116,15 +116,15 @@ stage("parties", async (k) => {
   await appoint(raw, C.RAWABI.name);
   // the brokerage answers each in its requests: accepted, the appointment is in force and the client hears it
   await go(brk, "/broker/requests/", 1500);
-  ok(/Al-Sanabel/.test(await main(brk)) && /Rawabi/.test(await main(brk)), "the broker's requests: both appointments to answer");
+  ok(/Kolos/.test(await main(brk)) && /Rawabi/.test(await main(brk)), "the broker's requests: both appointments to answer");
   await shot(brk, "broker-requests");
   for (let i = 0; i < 2; i++) { await brk.getByRole("button", { name: /^Accept$/ }).first().click(); await brk.waitForTimeout(1200); }
   const acc = await until(brk, (s) => [ctx.orgs.sanabel, ctx.orgs.rawabi].every((o) => s.mandates.some((m) => m.importer === o && m.broker === ctx.orgs.broker && m.state === "active")));
   ok([ctx.orgs.sanabel, ctx.orgs.rawabi].every((o) => acc.mandates.some((m) => m.importer === o && m.state === "active")), "the broker accepts both: the appointments are in force");
   const heard = await until(san, (s) => s.notices.some((n) => /accepted your appointment/.test(n.title.en)));
-  ok(heard.notices.some((n) => /accepted your appointment/.test(n.title.en)), "Al-Sanabel is told the broker accepted");
+  ok(heard.notices.some((n) => /accepted your appointment/.test(n.title.en)), "Kolos is told the broker accepted");
   await go(brk, "/broker/clients/", 1500);
-  ok([C.SANABEL.name, C.RAWABI.name].every((n) => (async () => true)()) && /Al-Sanabel/.test(await main(brk)) && /Rawabi/.test(await main(brk)), "the broker sees both clients");
+  ok([C.SANABEL.name, C.RAWABI.name].every((n) => (async () => true)()) && /Kolos/.test(await main(brk)) && /Rawabi/.test(await main(brk)), "the broker sees both clients");
   await shot(brk, "broker-clients");
 
   // ---------------------------------------------------------------- the broker invites a client, who registers from the invitation
@@ -156,9 +156,9 @@ stage("parties", async (k) => {
       ok(/\/trade\//.test(fan.url()), `${C.FANAR.name} registers from the broker's invitation and signs in (${fan.url()})`);
       if (/\/trade\//.test(fan.url())) { await papers(fan, C.FANAR, "/trade"); await verify(C.FANAR.name); }
       const fv = await until(adm, (st) => Object.values(st.orgs).some((o) => o.name.en === C.FANAR.name && o.verified === "verified"));
-      ctx.orgs.fanar = Object.values(fv.orgs).find((o) => o.name.en === C.FANAR.name)?.id;
-      const mandate = await until(brk, (st) => st.mandates.some((x) => x.importer === ctx.orgs.fanar));
-      const mm = mandate.mandates.find((x) => x.importer === ctx.orgs.fanar);
+      ctx.orgs.yugbroker = Object.values(fv.orgs).find((o) => o.name.en === C.FANAR.name)?.id;
+      const mandate = await until(brk, (st) => st.mandates.some((x) => x.importer === ctx.orgs.yugbroker));
+      const mm = mandate.mandates.find((x) => x.importer === ctx.orgs.yugbroker);
       ok(!!mm, `the invitation made a pending appointment the client confirms (${mm?.state})`);
       if (mm && mm.state !== "active") {
         // the client comes back to it from its partners page, signed in afresh
@@ -167,8 +167,8 @@ stage("parties", async (k) => {
         const sign = fan2.getByRole("button", { name: /^Sign the appointment$/ });
         if (await sign.count()) { await sign.first().click(); await signHere(fan2, PW); }
         else ok(false, `no appointment for the client to sign: ${await seen(fan2, 30)}`);
-        const act = await until(fan2, (st) => st.mandates.some((x) => x.importer === ctx.orgs.fanar && x.state === "active"));
-        ok(act.mandates.some((x) => x.importer === ctx.orgs.fanar && x.state === "active"), "the client signs the appointment the broker proposed");
+        const act = await until(fan2, (st) => st.mandates.some((x) => x.importer === ctx.orgs.yugbroker && x.state === "active"));
+        ok(act.mandates.some((x) => x.importer === ctx.orgs.yugbroker && x.state === "active"), "the client signs the appointment the broker proposed");
       }
     } else ok(false, `no invitation e-mail reached ${C.FANAR.personEmail}`);
   } else ok(false, `the broker has no way to invite a client: ${await seen(brk)}`);

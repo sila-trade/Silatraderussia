@@ -121,14 +121,14 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
 
 describe("a file's checklist from its goods and choices", () => {
   const AT = "2026-10-01T09:00:00.000Z";
-  const imp = { org: "gulf", person: "p-fatima" };
+  const imp = { org: "gorizont", person: "p-sokolova" };
   let st: State;
   beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
   beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
   const open = (codes: string[], o: { mode?: "sea" | "air" | "land"; country?: string; post?: string; incoterm?: string } = {}) => {
     const id = COMMANDS.createShipment(st, imp, {
       mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: o.incoterm ?? "CFR Saint Petersburg",
-      codes, share: true, broker: "mirqab", payment: "open",
+      codes, share: true, broker: "tpartner", payment: "open",
     }) as string;
     return st.shipments.find((s) => s.id === id)!;
   };
@@ -150,7 +150,7 @@ describe("a file's checklist from its goods and choices", () => {
   it("live sheep from Australia by sea: the import permit, the importer's before the goods ship, and the veterinary certificate", () => {
     const s = open(["0104101000"], { country: "AU" });
     expect(types(s)).toEqual(expect.arrayContaining(["IMPPERMIT", "VET"]));
-    expect(s.checklist.find((i) => i.type === "IMPPERMIT")).toMatchObject({ owner: "gulf", due: "before_shipping" });
+    expect(s.checklist.find((i) => i.type === "IMPPERMIT")).toMatchObject({ owner: "gorizont", due: "before_shipping" });
   });
 
   it("a pesticide the veterinary list names only in part: no veterinary or phytosanitary certificate", () => {

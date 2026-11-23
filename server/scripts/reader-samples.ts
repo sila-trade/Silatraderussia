@@ -22,7 +22,7 @@ const day = (n: number) => new Date(Date.UTC(2026, 6, 1 + n)).toISOString().slic
 
 const SELLERS = [["Ningbo Everbright Lighting Co., Ltd.", "Ningbo, China", "CN"], ["Istanbul Beyaz Esya A.S.", "Istanbul, Turkey", "TR"], ["Jebel Ali Office Furniture FZE", "Dubai, UAE", "AE"], ["Shaoxing Textile Mills Co.", "Shaoxing, China", "CN"]];
 const GOODS = [["LED panel lights 600x600 40W", "940542000000", "pcs", 9.4], ["Refrigerators, double door, 450L", "841821000000", "pcs", 310], ["Office desks, steel frame", "940310000000", "pcs", 86], ["Cotton woven fabric, 200 g/m2", "520812000000", "m", 2.15], ["LED drivers 40W", "850440900000", "pcs", 3.25]];
-const BUYER = "Gulf Horizon Trading Co. W.L.L.";
+const BUYER = "Gorizont Trading Co. W.L.L.";
 
 type Sample = { type: string; stated: Record<string, unknown>; draw: (t: Drawer) => void };
 type Drawer = { title: (s: string) => void; text: (s: string, x: number, size?: number, bold?: boolean) => void; row: (cells: string[], xs: number[], bold?: boolean) => void; gap: (n?: number) => void };

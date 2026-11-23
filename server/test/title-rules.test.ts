@@ -15,8 +15,8 @@ import { RULES, STAGES, type Act, type Bill, type Party, type Pay, type Rule, ty
 const DAY = 86_400_000, AT = Date.parse("2026-10-01T09:00:00.000Z");
 const iso = (t: number) => new Date(t).toISOString();
 const FILE = "SF-26-0415", SET = "BS-T", EBL = "d-ebl-t";
-const ORG: Record<Party, string> = { seller: "siam", bank: "qibla", importer: "kap" };
-const WHO: Record<Party, { org: string; person: string }> = { seller: { org: "siam", person: "p-somchai" }, bank: { org: "qibla", person: "p-dalal" }, importer: { org: "kap", person: "p-kap" } };
+const ORG: Record<Party, string> = { seller: "siam", bank: "severny", importer: "kap" };
+const WHO: Record<Party, { org: string; person: string }> = { seller: { org: "siam", person: "p-somchai" }, bank: { org: "severny", person: "p-romanova" }, importer: { org: "kap", person: "p-kap" } };
 const PARTIES: Party[] = ["seller", "bank", "importer"];
 const MATURITY = iso(AT + 30 * DAY);
 let now = AT;
@@ -29,10 +29,10 @@ function issued({ pay, bill }: Ctx): State {
   resetEnv(); now = AT;
   const st = seed(iso(AT));
   setEnv({ now: () => now, fabricate: false });
-  st.orgs.qibla = { ...st.orgs.qibla, verified: "verified", member: true };
-  for (const o of ["qibla", "kap", "siam", "pearl"]) acceptRulebook(st.orgs[o], "test", iso(AT));
+  st.orgs.severny = { ...st.orgs.severny, verified: "verified", member: true };
+  for (const o of ["severny", "kap", "siam", "pearl"]) acceptRulebook(st.orgs[o], "test", iso(AT));
   const f = file(st);
-  f.payment = pay === "lc" ? "lc" : "cad"; f.bank = "qibla";
+  f.payment = pay === "lc" ? "lc" : "cad"; f.bank = "severny";
   if (pay !== "lc") f.collection = pay;
   if (bill === "ebl") {
     const bl = st.docs[f.checklist.find((i) => i.type === "BL")!.doc!];
@@ -46,11 +46,11 @@ function issued({ pay, bill }: Ctx): State {
 /** The documents presented to the importer's bank and received by it: with an eBL, the seller endorses it to the bank. */
 function present(st: State, { bill }: Ctx) {
   const f = file(st);
-  if (bill === "ebl") COMMANDS.transferEbl(st, WHO.seller, FILE, EBL, "qibla", "", "");
+  if (bill === "ebl") COMMANDS.transferEbl(st, WHO.seller, FILE, EBL, "severny", "", "");
   const inv = f.checklist.find((i) => i.type === "INV")?.doc;
   const docs = [bill === "ebl" ? EBL : f.checklist.find((i) => i.type === "BL")!.doc!, ...(inv ? [inv] : [])];
-  st.bankSets = [...(st.bankSets ?? []), { id: SET, shipment: FILE, org: "siam", by: "p-somchai", at: iso(now), docs, terms: [], to: "qibla", presentedAt: iso(now),
-    received: { at: iso(now), by: "p-dalal" }, acts: [] } as never];
+  st.bankSets = [...(st.bankSets ?? []), { id: SET, shipment: FILE, org: "siam", by: "p-somchai", at: iso(now), docs, terms: [], to: "severny", presentedAt: iso(now),
+    received: { at: iso(now), by: "p-romanova" }, acts: [] } as never];
 }
 
 /** One act, by one party: each concrete way Sila takes it (with an eBL, a return is also the eBL passed back). */
@@ -74,7 +74,7 @@ function tries(act: Act, p: Party, { pay, bill }: Ctx, disposal: Disposal = "hol
     case "waive": return [["waiver", (st) => COMMANDS.answerWaiver(st, a, FILE, SET, true)]];
     case "surrender": return bill === "ebl" ? [["surrender", (st) => COMMANDS.surrenderEbl(st, a, FILE, EBL)]] : [];
     case "hand_back": return bill === "ebl" ? [["eBL handed back to the seller", (st) => COMMANDS.transferEbl(st, a, FILE, EBL, "siam", "R-hb", "Not a presentation")]] : [];
-    case "pass": return bill === "ebl" ? ["siam", "qibla", "kap", "pearl"].filter((o) => o !== a.org).map((o) => [`eBL to ${o}`, (st: State) => COMMANDS.transferEbl(st, a, FILE, EBL, o, "R-p", "Passed")]) : [];
+    case "pass": return bill === "ebl" ? ["siam", "severny", "kap", "pearl"].filter((o) => o !== a.org).map((o) => [`eBL to ${o}`, (st: State) => COMMANDS.transferEbl(st, a, FILE, EBL, o, "R-p", "Passed")]) : [];
   }
 }
 const run = (st: State, f: (st: State) => void) => { try { f(st); return ""; } catch (e) { return (e as { code?: string }).code ?? String(e); } };
@@ -93,7 +93,7 @@ function reach(stage: Stage, c: Ctx): State {
     not_waived: () => { present(st, c); doit("refuse", "bank"); COMMANDS.answerWaiver(st, WHO.importer, FILE, SET, false); },
     released: () => { present(st, c); if (c.pay === "lc") doit("honour", "bank"); else doit("advise", "bank"); doit("release", "bank"); },
     returned: () => { present(st, c); doit("refuse", "bank"); doit("return", "bank"); },
-    passed_again: () => { present(st, c); doit("refuse", "bank", "returning"); doit("return", "bank"); if (c.bill === "ebl") COMMANDS.transferEbl(st, WHO.seller, FILE, EBL, "qibla", "", ""); },
+    passed_again: () => { present(st, c); doit("refuse", "bank", "returning"); doit("return", "bank"); if (c.bill === "ebl") COMMANDS.transferEbl(st, WHO.seller, FILE, EBL, "severny", "", ""); },
     advised: () => { present(st, c); doit("advise", "bank"); },
     unpaid: () => { present(st, c); doit("advise", "bank"); doit("unpaid", "bank"); },
     unpaid_return: () => { present(st, c); doit("advise", "bank"); doit("unpaid", "bank"); COMMANDS.instructCollection(st, WHO.seller, FILE, SET, "return"); },
@@ -146,8 +146,8 @@ function holds(st: State, c: Ctx): string[] {
   // title reaches the importer only once honoured, paid or accepted
   // (from the bank: a seller the eBL came back to may pass it to the buyer itself, under its contract)
   const steps = c.bill === "ebl" ? st.docs[EBL].ebl!.steps : [];
-  const titled = c.bill === "ebl" ? steps.some((x) => x.by === "qibla" && x.to === "kap") : kinds.includes("released") || kinds.includes("accepted");
-  if (steps.some((x) => x.by === "qibla" && (x.kind === "surrendered" || x.kind === "paper")) && !(c.pay === "lc" && last("complying") > last("discrepant"))) out.push("the bank took delivery of goods it hadn't honoured documents for");
+  const titled = c.bill === "ebl" ? steps.some((x) => x.by === "severny" && x.to === "kap") : kinds.includes("released") || kinds.includes("accepted");
+  if (steps.some((x) => x.by === "severny" && (x.kind === "surrendered" || x.kind === "paper")) && !(c.pay === "lc" && last("complying") > last("discrepant"))) out.push("the bank took delivery of goods it hadn't honoured documents for");
   if (titled) {
     if (c.pay === "lc" && !(last("complying") >= 0 && last("complying") > last("discrepant"))) out.push("title reached the importer without the bank honouring");
     if (c.pay === "dp" && !kinds.includes("released")) out.push("title reached the importer without payment");
@@ -162,7 +162,7 @@ function holds(st: State, c: Ctx): string[] {
   if (first("remitted") >= 0 && !kinds.slice(0, first("remitted")).some((k) => k === "paid" || (c.pay === "dp" && k === "released"))) out.push("proceeds remitted before payment");
   const dis = acts.find((x) => x.kind === "dishonoured"), mat = acts.find((x) => x.kind === "accepted")?.maturity;
   if (dis && (!mat || dis.at.slice(0, 10) < mat.slice(0, 10))) out.push("dishonoured before maturity");
-  if (acts.some((x) => x.by !== "p-dalal")) out.push("an act on the set by someone other than its bank");
+  if (acts.some((x) => x.by !== "p-romanova")) out.push("an act on the set by someone other than its bank");
   return out;
 }
 

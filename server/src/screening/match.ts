@@ -17,7 +17,7 @@ const STOP = new Set([...LEGAL_FORMS, ...("public and the of for de del la le le
 const COMMON = new Set(("trading trade general international global group holding holdings industries industrial industry enterprise enterprises "
   + "import export services service logistics shipping commercial company commerce investment investments development "
   + "manufacturing factory products systems solutions technology technologies engineering construction contracting "
-  + "middle east gulf united national new sons brothers partners ticaret sanayi sanayii comercio comercial industria industrias").split(" "));
+  + "middle east gorizont united national new sons brothers partners ticaret sanayi sanayii comercio comercial industria industrias").split(" "));
 
 export function fold(s: string): string {
   return s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()

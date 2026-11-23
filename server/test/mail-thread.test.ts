@@ -26,7 +26,7 @@ beforeAll(async () => {
   installServerEnv(); loadTariffFile(tariffPath());
   ({ pool, close } = await freshDb());
   st = await loadState(pool, seed(AT));
-  s = st.shipments.find((x) => x.importer === "gulf" && !!x.exporter && !x.cancelled)!;
+  s = st.shipments.find((x) => x.importer === "gorizont" && !!x.exporter && !x.cancelled)!;
   batchMail({ quiet: 0, max: 15 });
   server = http.createServer((req, res) => {
     let raw = "";
@@ -57,8 +57,8 @@ const send = async (m: { to: string; email: string; subject: string; kind?: stri
 describe("a shipment's e-mails to one person, in one conversation", () => {
   it("names the shipment and the other side in the subject at every step, and replies to the same conversation", async () => {
     const supplier = st.orgs[s.exporter!].short.en;
-    const a = await send({ to: "gulf", email: "fatima@gulf-thread.org", subject: "Commercial invoice submitted" });
-    const b = await send({ to: "gulf", email: "fatima@gulf-thread.org", subject: "Declaration approved" });
+    const a = await send({ to: "gorizont", email: "fatima@gorizont-thread.org", subject: "Commercial invoice submitted" });
+    const b = await send({ to: "gorizont", email: "fatima@gorizont-thread.org", subject: "Declaration approved" });
     // (in the reader's language first: this importer is in Russia)
     expect(a.subject.startsWith(`الشحنة ${s.id} من `)).toBe(true);
     expect(a.subject).toContain(`Shipment ${s.id} from ${supplier}`);
@@ -77,17 +77,17 @@ describe("a shipment's e-mails to one person, in one conversation", () => {
   });
 
   it("is its own conversation for each person, and the supplier's names the buyer", async () => {
-    const one = await send({ to: "gulf", email: "fatima@gulf-thread.org", subject: "Packing list submitted" });
-    const other = await send({ to: "gulf", email: "khalid@gulf-thread.org", subject: "Packing list submitted" });
+    const one = await send({ to: "gorizont", email: "fatima@gorizont-thread.org", subject: "Packing list submitted" });
+    const other = await send({ to: "gorizont", email: "khalid@gorizont-thread.org", subject: "Packing list submitted" });
     expect(other.subject).toBe(one.subject);
     expect(other.headers?.["In-Reply-To"]).not.toBe(one.headers?.["In-Reply-To"]);
-    const buyer = st.orgs.gulf.short.en;
+    const buyer = st.orgs.gorizont.short.en;
     const sup = await send({ to: s.exporter!, email: "sales@supplier-thread.org", subject: "Documents asked" });
     expect(sup.subject.startsWith(`Shipment ${s.id} to ${buyer} · `)).toBe(true);
   });
 
   it("leaves an invitation and an e-mail about no shipment on their own, under their news", async () => {
-    const inv = await send({ to: "gulf", email: "ops@new-broker-thread.org", subject: "Gulf named you to clear a shipment on Sila", kind: "invite_broker" });
+    const inv = await send({ to: "gorizont", email: "ops@new-broker-thread.org", subject: "Gulf named you to clear a shipment on Sila", kind: "invite_broker" });
     expect(inv.subject).toMatch(/^Gulf named you to clear a shipment on Sila/);
     expect(inv.headers).toBeUndefined();
   });

@@ -20,7 +20,7 @@ import { rulesCoo } from "./coo";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0412";
-const supplier = { org: "ningbo", person: "p-chen" }, importer = { org: "gulf", person: "p-fatima" };
+const supplier = { org: "ningbo", person: "p-chen" }, importer = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
 const itemOf = (type: string) => file().checklist.find((i) => i.type === type)!;
@@ -329,7 +329,7 @@ describe("the checks on a file's documents", () => {
     expect(row("INV").reason?.en).toBe(`Invoice NB-INV-26-0091 is also on file ${FILE}`);
     // a sea waybill on the transport row goes back on that row
     const tr = later.checklist.find((i) => i.type === "BL")!;
-    const swb = { ...copy(docOf("INV")), id: "DOC-SWB-REUSED", type: "SWB", number: "GRL26DMM0533", lines: undefined, consignee: "gulf" };
+    const swb = { ...copy(docOf("INV")), id: "DOC-SWB-REUSED", type: "SWB", number: "GRL26DMM0533", lines: undefined, consignee: "gorizont" };
     st.docs[swb.id] = swb; tr.doc = swb.id; tr.state = "checked";
     const earlier = file().checklist.find((i) => i.type === "BL")!;
     st.docs["DOC-SWB-FIRST"] = { ...swb, id: "DOC-SWB-FIRST" }; earlier.doc = "DOC-SWB-FIRST";
@@ -348,17 +348,17 @@ describe("the checks on a file's documents", () => {
     // papers on a cancelled file were never used
     later.exporter = file().exporter;
     expect(dup().state).toBe("fail");
-    file().cancelled = { at: AT, by: "p-fatima", reason: { en: "Opened twice", ar: "فُتح مرتين" } };
+    file().cancelled = { at: AT, by: "p-sokolova", reason: { en: "Opened twice", ar: "فُتح مرتين" } };
     expect(dup().state).toBe("pass");
   });
 
   it("consignee: the transport document names the importer, which holds the licence; anyone else fails", () => {
     const bl = itemOf("BL");
     const by = { org: bl.owner, person: Object.values(st.people).find((x) => x.org === bl.owner && !x.left)!.id };
-    FORM.submitDocument(st, by, FILE, bl.key, { name: "BL.pdf", size: 1000 }, by.org === "gulf" ? "member" : "link", undefined, { number: "PGLU6284410350", consignee: "gulf" });
+    FORM.submitDocument(st, by, FILE, bl.key, { name: "BL.pdf", size: 1000 }, by.org === "gorizont" ? "member" : "link", undefined, { number: "PGLU6284410350", consignee: "gorizont" });
     expect(check("consignee").state).toBe("pass");
     COMMANDS.returnItem(st, importer, FILE, bl.key, { en: "Check it", ar: "راجعها" });
-    FORM.submitDocument(st, by, FILE, bl.key, { name: "BL.pdf", size: 1000 }, by.org === "gulf" ? "member" : "link", undefined, { number: "PGLU6284410350", consignee: "" });
+    FORM.submitDocument(st, by, FILE, bl.key, { name: "BL.pdf", size: 1000 }, by.org === "gorizont" ? "member" : "link", undefined, { number: "PGLU6284410350", consignee: "" });
     const c = check("consignee");
     expect(c.state).toBe("fail");
     expect(c.docs).toEqual([docOf("BL").id]);

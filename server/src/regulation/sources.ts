@@ -20,8 +20,11 @@ export type Source = {
   url: string;
   /** the rules whose `source` this is */
   rules: string[];
-  /** a page read as text (the default), or a document compared by its bytes */
-  kind?: "page" | "file";
+  /** a page read as text (the default), a document compared by its bytes, an act on pravo.gov.ru compared by its list
+   * of wordings (`api`), or an act on the EAEU's legal portal compared by its files and the acts it lists as amending it */
+  kind?: "page" | "file" | "pravo" | "eaeu";
+  /** pravo.gov.ru's data service address for the act's wordings */
+  api?: string;
   /** the page's content starts after the first line matching `from`, and stops at the first after it matching `until` */
   from?: RegExp;
   until?: RegExp;
@@ -38,6 +41,7 @@ const BASE: Source[] = [
     title: { en: "News and explanations for foreign trade participants", ar: "News and explanations for foreign trade participants", ru: "Новости и разъяснения для участников ВЭД" },
     url: "https://customs.gov.ru/press/federal",
     rules: ["B-INV", "B-MANDATE", "M-DO"],
+    homeOnly: true,
   },
   {
     id: "fsvps-news",
@@ -45,6 +49,7 @@ const BASE: Source[] = [
     title: { en: "News: restrictions on suppliers and countries, enhanced laboratory control", ar: "News: restrictions on suppliers and countries, enhanced laboratory control", ru: "Новости: ограничения в отношении поставщиков и стран, усиленный лабораторный контроль" },
     url: "https://fsvps.gov.ru/news/",
     rules: ["G-VET", "G-PHYTO", "G-IMPPERMIT"],
+    homeOnly: true,
   },
   {
     id: "eec-ntm",
@@ -69,31 +74,31 @@ function lawDir(): string | undefined {
     .find((p): p is string => !!p && fs.existsSync(p));
 }
 
-/** The law publishers whose pages the corpus reads, and where on each the instrument's text runs. */
-const LAW_PAGES: Record<string, { from: RegExp; until: RegExp }> = {
-  "naserlawyer.com": { from: /^Facebook X Email LinkedIn WhatsApp$/, until: /^Facebook X Email LinkedIn WhatsApp$/ },
-  // the law office of Mesfer Ayedh: from its "Download PDF" link to the note that its site works through its app
-  "mesferlaw.com": { from: /^Download PDF$/, until: /^الموقع متاح حاليا خلال التطبيق فقط$/ },
-};
+/** pravo.gov.ru's data service, where an act's wordings in force are listed (scripts/law/official.py reads the same) */
+export const PRAVO_API = "http://actual.pravo.gov.ru:8000/api/ebpi/";
 
 /**
- * Every instrument whose text the corpus holds (docs/adr/0025), watched where the corpus read it: a law publisher's page
- * where its text runs (LAW_PAGES: the lines scripts/law/build.py reads its articles from), anything else by its bytes. A change goes
- * to the reviewer with the requirements that cite the instrument; the corpus is then rebuilt and the rules reviewed.
+ * Every instrument whose text the corpus holds (docs/adr/0025), watched at the official source the corpus read it from
+ * (scripts/law/official.py): an act on pravo.gov.ru by its list of wordings (a new wording in force is a change), an act
+ * on the EAEU's legal portal by its files and the acts the portal lists as amending it. pravo.gov.ru's service answers
+ * from Russia: it is read once Sila runs there. A change goes to the reviewer with the requirements that cite the
+ * instrument; the corpus is then rebuilt and the rules reviewed.
  */
 export function corpusSources(dir = lawDir()): Source[] {
   if (!dir) return [];
   const out: Source[] = [];
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
-    const t = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as { id: string; source: { url: string }; translations?: { url: string }[] };
+    const t = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as { id: string; source: { url: string; official?: boolean } };
     const inst = INSTRUMENT[t.id];
-    if (!inst) continue;
+    if (!inst || !t.source.official) continue;
     const publisher = BODY[inst.body]?.name ?? inst.short;
     const rules = REQUIREMENTS.filter((r) => r.cite.some((c) => c.law === t.id)).map((r) => r.id);
-    for (const [i, u] of [t.source.url, ...(t.translations ?? []).map((x) => x.url)].entries()) {
-      const marks = !/\.pdf($|\?)/i.test(u) ? LAW_PAGES[new URL(u).host] : undefined;
-      out.push({ id: `law:${t.id}${i ? `:${i}` : ""}`, publisher, title: inst.title, url: u, rules, ...(marks ?? { kind: "file" as const }) });
-    }
+    const u = new URL(t.source.url);
+    const hash = /hash=([0-9a-f]{64})/.exec(u.hash)?.[1];
+    if (u.host === "actual.pravo.gov.ru" && hash)
+      out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, kind: "pravo", homeOnly: true,
+        api: `${PRAVO_API}redactions/?bpa=ebpi&t=${encodeURIComponent(JSON.stringify({ hash, ttl: 0 }))}` });
+    else if (u.host === "docs.eaeunion.org") out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, kind: "eaeu" });
   }
   return out;
 }

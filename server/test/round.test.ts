@@ -50,8 +50,8 @@ describe("the daily round", () => {
   it("e-mails the people working in Sila once with what is new for them, and not again until there is more", async () => {
     const before = await dbState(pool);
     // one importer's admin turns the e-mail off
-    const quiet = Object.values(before.people).find((p) => p.org === "gulf" && p.admin)!;
-    await execute(pool, { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "trade", actor: { org: "gulf", person: quiet.id } }, "setDigest", [false, "daily"], "quiet");
+    const quiet = Object.values(before.people).find((p) => p.org === "gorizont" && p.admin)!;
+    await execute(pool, { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "trade", actor: { org: "gorizont", person: quiet.id } }, "setDigest", [false, "daily"], "quiet");
     await run("sendDigests", "round:sendDigests:day-1");
     const st = await dbState(pool);
     const fresh = st.mails.filter((m) => !before.mails.some((x) => x.id === m.id));

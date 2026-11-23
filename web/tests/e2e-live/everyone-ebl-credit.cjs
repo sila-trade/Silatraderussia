@@ -102,7 +102,7 @@ let t;
   const BANK_PW = "volgacredit-tf-2026-w", SBANK_PW = "boc-foshan-2026-z", FWD_PW = "pearl-freight-2026-y", SUP_PW = "hongda-foshan-2026-v";
   // the eBL agreed passes through the banks under the credit, the issuing bank among them: it has its account on Sila
   // before it uploads the credit there
-  const ib = await openBank("the issuing bank", bkToken, "Volga Credit Bank", "Hamad Al-Ghanim", "hamad.alghanim@volgacredit.example", BANK_PW);
+  const ib = await openBank("the issuing bank", bkToken, "Volga Credit Bank", "Grigory Gromov", "hamad.alghanim@volgacredit.example", BANK_PW);
   // (its account made, the bank signs as the person in its seat: its password)
   if (bkToken) await t.creditOnLink(ib, bkToken, BANK_PW, { number: "BB-ILC-26-005120", date: day(-2), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 19200, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Bill of lading"] });
@@ -183,7 +183,7 @@ let t;
   await sp.getByRole("button", { name: "Approve the draft" }).click(); await sp.waitForTimeout(1200);
   await fw.goto("about:blank"); await fw.goto(blPage); await fw.waitForTimeout(1800);
   await fw.locator("label").filter({ hasText: "eBL to order" }).click();
-  await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", "Gulf Gateway Shipping Agencies"); await fw.fill("#bl-agent-email", "do@gulfgateway-kw.example");
+  await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", "Gulf Gateway Shipping Agencies"); await fw.fill("#bl-agent-email", "do@nevagateway-kw.example");
   { const terms = fw.getByText("We accept Sila's eBL terms", { exact: false }); if (await terms.count()) await terms.first().click(); }
   await fw.getByRole("button", { name: /Sign and issue/ }).click(); await fw.waitForTimeout(400);
   await sign(fw, FWD_PW);
@@ -276,8 +276,8 @@ let t;
   // ================================================================ the freight, the release, arrival and the delivery order
   await t.freightOnLink(fw, fwdToken, FWD_PW, { number: "SPRF-FI-26-0412", issuer: "Shunde Pearl River Freight", currency: "USD", total: 1850 });
   await release(col, PW.colleague, fileId, [/^Customs/]);
-  const named = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@gulfgateway-kw.example"));
-  const agentReq = named.requests.find((r) => r.shipment === fileId && named.orgs[r.to]?.email === "do@gulfgateway-kw.example");
+  const named = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@nevagateway-kw.example"));
+  const agentReq = named.requests.find((r) => r.shipment === fileId && named.orgs[r.to]?.email === "do@nevagateway-kw.example");
   // the vessel berths: the forwarder updates the arrival on its link (the delivery order, and the eBL surrendered for
   // it, follow the arrival)
   await fw.goto("about:blank"); await fw.goto(`${B}/request/?t=${fwdToken}`); await fw.waitForTimeout(1800);
@@ -285,7 +285,7 @@ let t;
   await fw.getByRole("button", { name: /^Update$/ }).click(); await fw.waitForTimeout(1500);
   const ag = await page("agent");
   // the eBL is surrendered to the agent for the delivery order: it registers from its link first
-  await t.registerOnLink(ag, agentReq?.token, "Khaled Al-Enezi", "gulf-gateway-2026-q", "do@gulfgateway-kw.example", "the shipping agent");
+  await t.registerOnLink(ag, agentReq?.token, "Konstantin Vasiliev", "gorizont-gateway-2026-q", "do@nevagateway-kw.example", "the shipping agent");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   const surrender = col.getByRole("button", { name: /^Surrender to Gulf Gateway/ });
   await surrender.first().waitFor({ timeout: 10000 }).catch(() => {});
@@ -293,7 +293,7 @@ let t;
   if (await surrender.count()) { await surrender.first().click(); await col.waitForTimeout(400); await signHere(col, PW.colleague, "Surrender for delivery"); await col.waitForTimeout(1500); }
   const gone = await until(col, (st) => eblOf(st)?.ebl?.state !== "active", 20000);
   ok(eblOf(gone)?.ebl?.steps.some((x) => x.kind === "surrendered"), "the importer surrenders the eBL to the agent");
-  ok(await t.acceptSurrender(ag, agentReq?.token, "gulf-gateway-2026-q"), "the agent accepts the surrender once its charges are settled, signed");
+  ok(await t.acceptSurrender(ag, agentReq?.token, "gorizont-gateway-2026-q"), "the agent accepts the surrender once its charges are settled, signed");
   const taken = await until(col, (st) => eblOf(st)?.ebl?.state === "surrendered", 20000);
   ok(eblOf(taken)?.ebl?.state === "surrendered", `the eBL is surrendered: title ends with the agent (${eblOf(taken)?.ebl?.state})`);
   await ag.goto("about:blank"); await ag.goto(`${B}/request/?t=${agentReq?.token}`); await ag.waitForTimeout(1800);
@@ -302,7 +302,7 @@ let t;
     await row.first().click(); await ag.waitForTimeout(500);
     await ag.locator("input[type=file]").first().setInputFiles(t.file("Delivery-order.pdf", "Delivery order")); await ag.waitForTimeout(1500);
     await ag.fill("#e-number", "GGSA-DO-26-0412");
-    ok(await send(ag, "gulf-gateway-2026-q", "Delivery order"), "the agent issues the delivery order on the surrendered eBL, signed, in its account");
+    ok(await send(ag, "gorizont-gateway-2026-q", "Delivery order"), "the agent issues the delivery order on the surrendered eBL, signed, in its account");
   } else ok(false, `the agent's link has no delivery order to send: ${(await main(ag)).split("\n").slice(0, 20).join(" / ")}`);
   await release(col, PW.colleague, fileId, [/^Customs/]);
 

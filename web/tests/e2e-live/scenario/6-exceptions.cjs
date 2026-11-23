@@ -1,7 +1,7 @@
 // Stage 6, the turns a real week takes besides the files that run their course: Rawabi opens an order of upholstery
 // fabric from Izmir; the supplier sends its proforma, then names its shipping line, which gets its own link; then the
 // order is cancelled and every link says so. The broker asks Sila to check its clerk's
-// own licence; Al-Sanabel renews its import licence; Rawabi turns off its consent to share with customs and back on,
+// own licence; Kolos renews its import licence; Rawabi turns off its consent to share with customs and back on,
 // ends its broker's appointment and signs a new one; a company registers with papers that don't match and Sila rejects
 // it; Sila suspends the Turkish supplier on a registry notice and reinstates it, fixes Rawabi's address, adds a rule
 // and turns it off; Sila reads the government sources the rules rest on; people read their notifications; customs looks
@@ -109,7 +109,7 @@ stage("exceptions", async (k) => {
   } else ok(false, `no licensed switch for the clerk: ${await seen(brk, 30)}`);
   await shot(brk, "broker-team");
 
-  // ---------------------------------------------------------------- Al-Sanabel renews its import licence
+  // ---------------------------------------------------------------- Kolos renews its import licence
   await go(san, "/trade/papers/", 1800);
   const renew = san.locator("li").filter({ hasText: "Import licence" }).getByRole("button", { name: /Upload renewed/ });
   if (await renew.count()) {
@@ -122,7 +122,7 @@ stage("exceptions", async (k) => {
     await san.getByRole("button", { name: /Sign and replace|Sign and add/ }).click(); await san.waitForTimeout(400);
     await signHere(san, k.PW);
     const r = await until(san, (st) => st.papers.some((p) => p.type === "IL" && p.number === "IL-2027-310455"));
-    ok(r.papers.some((p) => p.type === "IL" && p.number === "IL-2027-310455"), "Al-Sanabel uploads its renewed import licence, signed: files not yet declared use the new one");
+    ok(r.papers.some((p) => p.type === "IL" && p.number === "IL-2027-310455"), "Kolos uploads its renewed import licence, signed: files not yet declared use the new one");
   } else ok(false, `no way to renew the import licence: ${await seen(san, 30)}`);
 
   // ---------------------------------------------------------------- Rawabi's appointment: consent off and on, ended, renewed
@@ -159,11 +159,11 @@ stage("exceptions", async (k) => {
   const bad = await k.page("bad-registrant");
   await go(bad, "/register/", 800);
   await bad.getByRole("button", { name: /Trading company/ }).click();
-  for (const [sel, v] of [["#r-name", "Gulf Star General Trading"], ["#r-cr", "CR 600112"], ["#r-city", "Kolpino"], ["#r-email", "info@gulfstartrading.example"], ["#r-licence", "IL-2026-999001"], ["#r-customsCode", "160011"], ["#r-person", "Mubarak Al-Enezi"], ["#r-role", "Partner"], ["#r-personEmail", "mubarak@gulfstartrading.example"], ["#r-pw", k.PW], ["#r-pw2", k.PW]]) if (await bad.locator(sel).count()) await bad.fill(sel, v);
+  for (const [sel, v] of [["#r-name", "Gulf Star General Trading"], ["#r-cr", "CR 600112"], ["#r-city", "Kolpino"], ["#r-email", "info@volgastartrading.example"], ["#r-licence", "IL-2026-999001"], ["#r-customsCode", "160011"], ["#r-person", "Maxim Vasiliev"], ["#r-role", "Partner"], ["#r-personEmail", "mubarak@volgastartrading.example"], ["#r-pw", k.PW], ["#r-pw2", k.PW]]) if (await bad.locator(sel).count()) await bad.fill(sel, v);
   await bad.getByRole("button", { name: /Register and start/ }).click(); await bad.waitForTimeout(1500);
-  const conf = await mail("mubarak@gulfstartrading.example", /confirm/i);
+  const conf = await mail("mubarak@volgastartrading.example", /confirm/i);
   if (conf?.link) {
-    await go(bad, conf.link, 1000); await k.keycloak(bad, "mubarak@gulfstartrading.example", k.PW);
+    await go(bad, conf.link, 1000); await k.keycloak(bad, "mubarak@volgastartrading.example", k.PW);
     await bad.waitForURL(/\/trade\//, { timeout: 20000 }).catch(() => {}); await bad.waitForTimeout(1500);
     // registering's second step: the commercial registration first
     await go(bad, "/trade/", 1500);
@@ -171,20 +171,20 @@ stage("exceptions", async (k) => {
     if (await up.count()) {
       await up.click(); await bad.waitForTimeout(400);
       // the certificate it uploads names another company: what Sila's reviewer catches
-      const spec = C.russiaPaper({ ...C.SANABEL, name: "Gulf Star Contracting Co.", nameAr: "شركة نجمة الخليج للمقاولات", cr: "CR 600113", person: "Mubarak Al-Enezi", role: "Partner", city: "Kolpino" }, { title: "Commercial registration certificate", titleAr: "شهادة قيد في السجل التجاري", number: "CR 600113", date: day(-400), validUntil: day(300), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerAr: "وزارة التجارة والصناعة", text: "Gulf Star Contracting Co. is entered in the commercial register under number CR 600113, for contracting.", textAr: "مقاولات." });
-      await bad.locator("input[type=file]").first().setInputFiles(await k.pdf("gulfstar-cr.pdf", spec)); await bad.waitForTimeout(1500);
+      const spec = C.russiaPaper({ ...C.SANABEL, name: "Gulf Star Contracting Co.", nameAr: "شركة نجمة الخليج للمقاولات", cr: "CR 600113", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" }, { title: "Commercial registration certificate", titleAr: "شهادة قيد في السجل التجاري", number: "CR 600113", date: day(-400), validUntil: day(300), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerAr: "وزارة التجارة والصناعة", text: "Gulf Star Contracting Co. is entered in the commercial register under number CR 600113, for contracting.", textAr: "مقاولات." });
+      await bad.locator("input[type=file]").first().setInputFiles(await k.pdf("volgastar-cr.pdf", spec)); await bad.waitForTimeout(1500);
       await bad.fill("#e-number", "CR 600112"); if (await bad.locator("#e-validUntil").count()) await bad.fill("#e-validUntil", day(300));
       await bad.getByRole("button", { name: /^Sign and add$|^Sign and replace$/ }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW);
     }
     // its other papers, so the application is complete and comes to Sila's reviewer
-    const gs = { ...C.SANABEL, name: "Gulf Star General Trading", nameAr: "نجمة الخليج للتجارة العامة", cr: "CR 600112", person: "Mubarak Al-Enezi", role: "Partner", city: "Kolpino" };
+    const gs = { ...C.SANABEL, name: "Gulf Star General Trading", nameAr: "نجمة الخليج للتجارة العامة", cr: "CR 600112", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" };
     for (let i = 0; i < 4; i++) {
       await go(bad, "/trade/", 1200);
       const more = bad.locator("main li").getByRole("button", { name: /^Add$/ });
       if (!(await more.count())) break;
       const title = (await more.first().locator("xpath=ancestor::li[1]").innerText()).split("\n")[0];
       await more.first().click(); await bad.waitForTimeout(400);
-      await bad.locator("input[type=file]").first().setInputFiles(await k.pdf(`gulfstar-paper-${i}.pdf`, C.russiaPaper(gs, { title, titleAr: title, number: `GS-${i}-600112`, date: day(-200), validUntil: day(300), issuer: "Chamber of Commerce and Industry of the Russian Federation", issuerAr: "غرفة تجارة وصناعة روسيا", text: `${title} of Gulf Star General Trading.` }))); await bad.waitForTimeout(1500);
+      await bad.locator("input[type=file]").first().setInputFiles(await k.pdf(`volgastar-paper-${i}.pdf`, C.russiaPaper(gs, { title, titleAr: title, number: `GS-${i}-600112`, date: day(-200), validUntil: day(300), issuer: "Chamber of Commerce and Industry of the Russian Federation", issuerAr: "غرفة تجارة وصناعة روسيا", text: `${title} of Gulf Star General Trading.` }))); await bad.waitForTimeout(1500);
       await bad.fill("#e-number", i === 0 && /licence/i.test(title) ? "IL-2026-999001" : `GS-${i}-600112`);
       if (await bad.locator("#e-validUntil").count()) await bad.fill("#e-validUntil", day(300));
       await bad.getByRole("button", { name: /^Sign and add$|^Sign and replace$/ }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW); await bad.waitForTimeout(1000);
@@ -327,13 +327,13 @@ stage("exceptions", async (k) => {
   if (await inviteBk.count()) {
     await inviteBk.click(); await san.waitForTimeout(300);
     // by its e-mail alone: the importer signs the appointment now, and it waits for the brokerage's answer once it registers
-    await san.fill("#ib-email", "ops@alrayan-brokers.example");
+    await san.fill("#ib-email", "ops@rodnik-brokers.example");
     await san.getByRole("button", { name: /^Add the broker$/ }).click(); await san.waitForTimeout(400);
     await signHere(san, k.PW); await san.waitForTimeout(1200);
-    const inv = await mail("ops@alrayan-brokers.example");
-    ok(!!inv?.link && /\/register\/\?invite=/.test(inv.link) && /has appointed you/.test(inv?.subject ?? "") && /waits? for (them|it) to register and accept/.test(await main(san)), `Al-Sanabel appoints a brokerage not on Sila by its e-mail, signed: Sila e-mails it the invitation (${inv?.subject ?? "none"}), and the appointment waits for its answer once it registers`);
+    const inv = await mail("ops@rodnik-brokers.example");
+    ok(!!inv?.link && /\/register\/\?invite=/.test(inv.link) && /has appointed you/.test(inv?.subject ?? "") && /waits? for (them|it) to register and accept/.test(await main(san)), `Kolos appoints a brokerage not on Sila by its e-mail, signed: Sila e-mails it the invitation (${inv?.subject ?? "none"}), and the appointment waits for its answer once it registers`);
     await san.getByRole("button", { name: /^(Copy link|Link copied)$/ }).waitFor({ timeout: 8000 }).catch(() => {});
     ok(await san.getByRole("button", { name: /^(Copy link|Link copied)$/ }).count() > 0 && !(await san.getByRole("link", { name: "WhatsApp" }).count()), "and has the invitation's link to copy or share itself, no WhatsApp button");
-  } else ok(false, `Al-Sanabel can't invite a broker: ${await seen(san, 30)}`);
+  } else ok(false, `Kolos can't invite a broker: ${await seen(san, 30)}`);
   void B;
 });

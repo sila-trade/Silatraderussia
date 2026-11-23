@@ -88,62 +88,62 @@ const CASES: [string, Caller, string, unknown[]][] = [
       { desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "9405420039", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" },
     ] }]],
   ["the supplier adds a note to the file", link("SF-26-0412", "ningbo", "p-chen"), "addDocument", ["SF-26-0412", "NOTE", null, { number: "NB-NOTE-26-1" }]],
-  ["importer reminds the supplier", seat("trade", "gulf", "p-fatima"), "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]]],
-  ["importer moves the dates", seat("trade", "gulf", "p-fatima"), "updateDates", ["SF-26-0412", "2026-10-06T06:00:00.000Z", "2026-10-26T06:00:00.000Z"]],
-  ["importer shares a file with customs", seat("trade", "sahara", "p-hamad"), "setShared", ["SF-26-0409", true]],
-  ["importer opens a new file", seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", locode: "CNNBO", post: "spb", etd: "2026-10-10T06:00:00.000Z", eta: "2026-11-02T06:00:00.000Z", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], value: 18000, share: true, payment: "open" }]],
-  ["importer opens a file before the goods are booked: no dates, no port of loading", seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false, payment: "open" }]],
+  ["importer reminds the supplier", seat("trade", "gorizont", "p-sokolova"), "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]]],
+  ["importer moves the dates", seat("trade", "gorizont", "p-sokolova"), "updateDates", ["SF-26-0412", "2026-10-06T06:00:00.000Z", "2026-10-26T06:00:00.000Z"]],
+  ["importer shares a file with customs", seat("trade", "yugstroy", "p-akuznetsov"), "setShared", ["SF-26-0409", true]],
+  ["importer opens a new file", seat("trade", "gorizont", "p-sokolova"), "createShipment", [{ mode: "sea", country: "CN", locode: "CNNBO", post: "spb", etd: "2026-10-10T06:00:00.000Z", eta: "2026-11-02T06:00:00.000Z", exporter: "ningbo", broker: "tpartner", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], value: 18000, share: true, payment: "open" }]],
+  ["importer opens a file before the goods are booked: no dates, no port of loading", seat("trade", "gorizont", "p-sokolova"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "tpartner", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false, payment: "open" }]],
   // by sea and not paid in advance the bill is an eBL, issued to the supplier's order: it registers from its link first
   ["supplier submits its bill of lading, naming the line's agent by e-mail", link("SF-26-0405", "izmir", "p-emre"), "submitDocument", ["SF-26-0405", "BL", { name: "bl.pdf", size: 90_000 }, null, { dates: { etd: "2026-10-03T06:00:00.000Z", eta: "2026-10-24T06:00:00.000Z" }, agent: { name: "Gulf Maritime", email: "DO@nevsky-agency.ru", country: "RU" }, containers: "TCLU1234568" }, { number: "IZM-BL-26-0042", vessel: "MSC Aurora", voyage: "AR241E", consignee: "izmir" }]],
-  ["importer invites a new supplier", seat("trade", "gulf", "p-fatima"), "inviteOrg", ["Tianjin Lamps Co.", "CN", "sales@tianjin-lamps.example", "exporter"]],
-  ["broker confirms the codes", seat("broker", "mirqab", "p-khalid"), "confirmCodes", ["SF-26-0398"]],
-  ["licensed broker approves the declaration", seat("broker", "mirqab", "p-khalid"), "approveDeclaration", ["SF-26-0398"]],
+  ["importer invites a new supplier", seat("trade", "gorizont", "p-sokolova"), "inviteOrg", ["Tianjin Lamps Co.", "CN", "sales@tianjin-lamps.example", "exporter"]],
+  ["broker confirms the codes", seat("broker", "tpartner", "p-orlov"), "confirmCodes", ["SF-26-0398"]],
+  ["licensed broker approves the declaration", seat("broker", "tpartner", "p-orlov"), "approveDeclaration", ["SF-26-0398"]],
   // a file that reached the post: its invoice in and sent to customs
-  ["officer opens the pack", seat("customs", "fts", "p-fahad"), "viewPack", ["SF-26-0418"]],
-  ["officer asks a question", seat("customs", "fts", "p-fahad"), "askQuestion", ["SF-26-0418", { en: "Send the mill certificate", ar: "أرسلوا شهادة المصنع" }, "INSPECTION"]],
-  ["officer marks a file reviewed", seat("customs", "fts", "p-fahad"), "markReviewed", ["SF-26-0418"]],
-  ["agency opens a file", seat("agency", "rsn", "p-dana"), "viewAgencyFile", ["SF-26-0389"]],
-  ["agency plans sampling", seat("agency", "rsn", "p-dana"), "planAgency", ["SF-26-0389", "sample", { on: "2026-10-09T06:00:00.000Z", place: { en: "Pogranichny road crossing post", ar: "Pogranichny road crossing" } }]],
-  ["Sila records an agency's circular", seat("admin", "sila", "p-mariam"), "publishBan", [{ body: "rsn", ref: "RPN-M-2026-031", issued: "2026-10-01T09:00:00+03:00", hs: ["0910"], product: { en: "Turmeric", ar: "كركم" }, countries: ["IN"], action: "test", hazard: { en: "Lead chromate", ar: "كرومات الرصاص" } }]],
+  ["officer opens the pack", seat("customs", "fts", "p-petrov"), "viewPack", ["SF-26-0418"]],
+  ["officer asks a question", seat("customs", "fts", "p-petrov"), "askQuestion", ["SF-26-0418", { en: "Send the mill certificate", ar: "أرسلوا شهادة المصنع" }, "INSPECTION"]],
+  ["officer marks a file reviewed", seat("customs", "fts", "p-petrov"), "markReviewed", ["SF-26-0418"]],
+  ["agency opens a file", seat("agency", "rsn", "p-belova"), "viewAgencyFile", ["SF-26-0389"]],
+  ["agency plans sampling", seat("agency", "rsn", "p-belova"), "planAgency", ["SF-26-0389", "sample", { on: "2026-10-09T06:00:00.000Z", place: { en: "Pogranichny road crossing post", ar: "Pogranichny road crossing" } }]],
+  ["Sila records an agency's circular", seat("admin", "sila", "p-grigorieva"), "publishBan", [{ body: "rsn", ref: "RPN-M-2026-031", issued: "2026-10-01T09:00:00+03:00", hs: ["0910"], product: { en: "Turmeric", ar: "كركم" }, countries: ["IN"], action: "test", hazard: { en: "Lead chromate", ar: "كرومات الرصاص" } }]],
   ["supplier confirms what Sila read", seat("trade", "hansa", "p-jonas"), "resolveReview", ["RV-0409-INV", "DE"]],
-  ["Sila verifies a supplier", seat("admin", "sila", "p-mariam"), "decideVerification", ["KYB-0091", true, "Registry extract matches"]],
+  ["Sila verifies a supplier", seat("admin", "sila", "p-grigorieva"), "decideVerification", ["KYB-0091", true, "Registry extract matches"]],
   ["supplier adds a bank account with its bank's letter", seat("trade", "siam", "p-somchai"), "addAccount", ["123-4-56789-0", "Kasikornbank, KASITHBK", { name: "letter.pdf", size: 48_000 }]],
-  ["importer messages its broker", seat("trade", "gulf", "p-fatima"), "sendMessage", ["mirqab", { en: "The invoice is in", ar: "وصلت الفاتورة" }, "SF-26-0412"]],
-  ["broker reads it", seat("broker", "mirqab", "p-khalid"), "readMessages", ["gulf", "SF-26-0412"]],
-  ["importer clears its notices", seat("trade", "gulf", "p-fatima"), "markRead", ["trade"]],
-  ["admin adds a colleague", seat("trade", "gulf", "p-fatima"), "addMember", [{ name: "Noor Al-Rashed", email: "noor@gulf.example", title: "Logistics", admin: false }]],
-  ["importer appoints a second broker", seat("trade", "kap", "p-kap"), "appointBroker", ["mirqab", true]],
-  ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-mariam"), "addOrg", [{ kind: "carrier", name: { en: "Nevsky Shipping Agency", ar: "Nevsky Shipping Agency" }, email: "do@nevsky-agency.ru", country: "RU" }]],
-  ["importer uploads its chamber membership", seat("trade", "gulf", "p-fatima"), "addPaper", ["CHAMBERCERT", { name: "chamber.pdf", size: 40_000, sha256: "a".repeat(64) }, { number: "TPP-77120", validUntil: "2027-03-31T06:00:00.000Z" }]],
-  ["importer uploads its renewed import licence", seat("trade", "gulf", "p-fatima"), "addPaper", ["IL", { name: "il.pdf", size: 40_000, sha256: "b".repeat(64) }, { number: "IL-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }]],
-  ["Sila adds a rule", seat("admin", "sila", "p-mariam"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "FCS circular", ar: "تعميم الجمارك" }, note: { en: "Safety data sheet", ar: "صحيفة بيانات السلامة" } }]],
-  ["importer cancels a file", seat("trade", "gulf", "p-fatima"), "cancelShipment", ["SF-26-0418", "Order cancelled by the buyer"]],
+  ["importer messages its broker", seat("trade", "gorizont", "p-sokolova"), "sendMessage", ["tpartner", { en: "The invoice is in", ar: "وصلت الفاتورة" }, "SF-26-0412"]],
+  ["broker reads it", seat("broker", "tpartner", "p-orlov"), "readMessages", ["gorizont", "SF-26-0412"]],
+  ["importer clears its notices", seat("trade", "gorizont", "p-sokolova"), "markRead", ["trade"]],
+  ["admin adds a colleague", seat("trade", "gorizont", "p-sokolova"), "addMember", [{ name: "Nina Rybakova", email: "noor@gorizont.example", title: "Logistics", admin: false }]],
+  ["importer appoints a second broker", seat("trade", "kap", "p-kap"), "appointBroker", ["tpartner", true]],
+  ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-grigorieva"), "addOrg", [{ kind: "carrier", name: { en: "Nevsky Shipping Agency", ar: "Nevsky Shipping Agency" }, email: "do@nevsky-agency.ru", country: "RU" }]],
+  ["importer uploads its chamber membership", seat("trade", "gorizont", "p-sokolova"), "addPaper", ["CHAMBERCERT", { name: "chamber.pdf", size: 40_000, sha256: "a".repeat(64) }, { number: "TPP-77120", validUntil: "2027-03-31T06:00:00.000Z" }]],
+  ["importer uploads its renewed import licence", seat("trade", "gorizont", "p-sokolova"), "addPaper", ["IL", { name: "il.pdf", size: 40_000, sha256: "b".repeat(64) }, { number: "IL-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }]],
+  ["Sila adds a rule", seat("admin", "sila", "p-grigorieva"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "FCS circular", ar: "تعميم الجمارك" }, note: { en: "Safety data sheet", ar: "صحيفة بيانات السلامة" } }]],
+  ["importer cancels a file", seat("trade", "gorizont", "p-sokolova"), "cancelShipment", ["SF-26-0418", "Order cancelled by the buyer"]],
 ];
 
 describe("commands on a slice match the whole state", () => {
   for (const [what, caller, name, args] of CASES) it(what, async () => { await both(caller, name, args); });
   it("a Russian company the importer asked a document of by e-mail claims its account: the importer's link vouches for it", async () => {
     // (the server reads the requests sent to the company and who sent them: core/slice.ts requestsTo)
-    await both(seat("trade", "gulf", "p-fatima"), "askDocument", ["SF-26-0412", "OTHER", { name: "Gulf Inspection Co", email: "tests@gulf-inspection.example", country: "RU" }, "Test report"]);
-    const org = Object.values(world.orgs).find((o) => o.email === "tests@gulf-inspection.example")!;
+    await both(seat("trade", "gorizont", "p-sokolova"), "askDocument", ["SF-26-0412", "OTHER", { name: "Gulf Inspection Co", email: "tests@gorizont-inspection.example", country: "RU" }, "Test report"]);
+    const org = Object.values(world.orgs).find((o) => o.email === "tests@gorizont-inspection.example")!;
     const person = Object.values(world.people).find((x) => x.org === org.id)!;
-    await both({ kind: "system", actor: { org: org.id, person: person.id } }, "claimAccount", [org.id, "Rania Al-Sabah"]);
+    await both({ kind: "system", actor: { org: org.id, person: person.id } }, "claimAccount", [org.id, "Regina Sokolova"]);
     const v = world.verifications.find((x) => x.org === org.id && x.state === "pending_review")!;
     expect(v.evidence.map((e) => e.label.en)).toContain("Vouched for by a Russian party");
   });
   it("a cancelled file customs saw stays: deleting it is refused, it is cancelled already", () => {
-    expect(() => COMMANDS.deleteShipment(structuredClone(world), { org: "gulf", person: "p-fatima" }, "SF-26-0418")).toThrow(expect.objectContaining({ code: "documents_out" }));
+    expect(() => COMMANDS.deleteShipment(structuredClone(world), { org: "gorizont", person: "p-sokolova" }, "SF-26-0418")).toThrow(expect.objectContaining({ code: "documents_out" }));
   });
   it("importer deletes a file opened by mistake, with everything on it, while nothing on it went to anyone", async () => {
-    const opened = await both(seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false, payment: "open" }]);
+    const opened = await both(seat("trade", "gorizont", "p-sokolova"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "tpartner", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false, payment: "open" }]);
     const id = opened.result as string;
     expect(leftFile(world, world.shipments.find((x) => x.id === id)!)).toBe(false);
-    await both(seat("trade", "gulf", "p-fatima"), "deleteShipment", [id]);
+    await both(seat("trade", "gorizont", "p-sokolova"), "deleteShipment", [id]);
     expect(world.shipments.some((x) => x.id === id)).toBe(false);
   });
   it("a further shipment under a credit on another file: the server reads that file and what it drew, as the browser does", async () => {
-    const imp = seat("trade", "gulf", "p-fatima"), sup = seat("trade", "ningbo", "p-chen");
-    const opening = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false, payment: "lc", billKind: "swb" };
+    const imp = seat("trade", "gorizont", "p-sokolova"), sup = seat("trade", "ningbo", "p-chen");
+    const opening = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "tpartner", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false, payment: "lc", billKind: "swb" };
     const item = (id: string, t: string) => world.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === t)!;
     const a = (await both(imp, "createShipment", [opening])).result as string;
     await both(imp, "submitDocument", [a, item(a, "LC").key, { name: "lc.pdf", size: 1000 }, null, null, { number: "ILC-26-77", currency: "USD", total: 30000, validUntil: "2027-04-30", calls: ["INV", "SWB"] }]);
@@ -157,8 +157,8 @@ describe("commands on a slice match the whole state", () => {
     const s = world.shipments.find((x) => x.id === "SF-26-0412")!;
     const docs = s.checklist.filter((i) => i.doc && world.docs[i.doc].submittedBy === "ningbo").map((i) => i.doc!);
     expect(docs.length).toBeGreaterThan(0);
-    await both(seat("trade", "gulf", "p-fatima"), "releaseDocuments", ["SF-26-0412", ["mirqab", "fts"], docs]);
-    expect(world.shipments.find((x) => x.id === "SF-26-0412")!.releases?.at(-1)).toMatchObject({ to: ["mirqab", "fts"], docs });
+    await both(seat("trade", "gorizont", "p-sokolova"), "releaseDocuments", ["SF-26-0412", ["tpartner", "fts"], docs]);
+    expect(world.shipments.find((x) => x.id === "SF-26-0412")!.releases?.at(-1)).toMatchObject({ to: ["tpartner", "fts"], docs });
   });
   it("bank set from the seller, of the documents it sees; none of them is refused", async () => {
     const s = world.shipments.find((x) => x.id === "SF-26-0415")!;
@@ -173,18 +173,18 @@ describe("commands on a slice match the whole state", () => {
   it("importer sends a document back to the supplier", async () => {
     // (a document the importer may send back, by the rule its button reads: one already back with its sender, the
     // packing list the checks sent back on SF-26-0412, isn't sent back twice, policy.ts canReturn)
-    const a = { org: "gulf", person: "p-fatima" };
-    const s = world.shipments.find((x) => x.importer === "gulf" && x.checklist.some((i) => canReturn(world, a, x, i)))!;
+    const a = { org: "gorizont", person: "p-sokolova" };
+    const s = world.shipments.find((x) => x.importer === "gorizont" && x.checklist.some((i) => canReturn(world, a, x, i)))!;
     const it = s.checklist.find((i) => canReturn(world, a, s, i))!;
-    await both(seat("trade", "gulf", "p-fatima"), "returnItem", [s.id, it.key, { en: "Weights don't match the invoice", ar: "الأوزان لا تطابق الفاتورة" }]);
+    await both(seat("trade", "gorizont", "p-sokolova"), "returnItem", [s.id, it.key, { en: "Weights don't match the invoice", ar: "الأوزان لا تطابق الفاتورة" }]);
     expect(world.shipments.find((x) => x.id === s.id)!.checklist.find((i) => i.key === it.key)!.state).toBe("needs_correction");
   });
   it("parties named by e-mail are found, not made twice", async () => {
     // a bank the importer shares a file with, named by its e-mail twice
     const s = world.shipments.find((x) => x.id === "SF-26-0412")!;
     const [cr, il] = s.checklist.filter((i) => i.doc && i.type !== "MANDATE").map((i) => i.doc!);
-    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Sberbank", email: "tf@sberbank.example", country: "RU" }, [cr], []]);
-    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Sber", email: "TF@sberbank.example", country: "RU" }, [il], []]);
+    await both(seat("trade", "gorizont", "p-sokolova"), "shareWithBank", ["SF-26-0412", { name: "Sberbank", email: "tf@sberbank.example", country: "RU" }, [cr], []]);
+    await both(seat("trade", "gorizont", "p-sokolova"), "shareWithBank", ["SF-26-0412", { name: "Sber", email: "TF@sberbank.example", country: "RU" }, [il], []]);
     const { rows } = await pool.query<{ n: number }>("select count(*)::int as n from orgs where lower(email) = 'tf@sberbank.example'");
     expect(rows[0].n).toBe(1);
     const agent = await pool.query<{ agent: string }>("select data->>'agent' as agent from shipments where id = 'SF-26-0405'");
@@ -196,7 +196,7 @@ describe("commands on a slice match the whole state", () => {
     installServerEnv();
     try {
       const email = "export@same-moment.example";
-      const out = await Promise.allSettled([seat("trade", "gulf", "p-fatima"), seat("trade", "sahara", "p-hamad")].flatMap((c, i) => [0, 1, 2].map((j) => {
+      const out = await Promise.allSettled([seat("trade", "gorizont", "p-sokolova"), seat("trade", "yugstroy", "p-akuznetsov")].flatMap((c, i) => [0, 1, 2].map((j) => {
         const p = parseArgs("inviteOrg", [`Same Moment Trading ${i}${j}`, "CN", j % 2 ? email.toUpperCase() : email, "exporter"], c);
         return execute(pool, c, p.name, p.args, `same-moment-${i}-${j}`);
       })));
@@ -211,18 +211,18 @@ describe("commands on a slice match the whole state", () => {
     // every one of these files adds to, takes them all)
     installServerEnv();
     try {
-      const c = seat("trade", "gulf", "p-fatima");
+      const c = seat("trade", "gorizont", "p-sokolova");
       const run = async (name: string, args: unknown[], key: string) => { const p = parseArgs(name, args, c); return execute(pool, c, p.name, p.args, key); };
       const suppliers: string[] = [];
       for (let n = 0; n < 30; n++) suppliers.push((await run("inviteOrg", [`Busy Day Supplier ${n}`, "CN", `sales${n}@busy-day.example`, "exporter"], `busy-sup-${n}`)).result as string);
       const out = await Promise.allSettled(suppliers.map((exporter, n) => run("createShipment", [{ mode: "sea", country: "CN", locode: "CNNBO", post: "spb", etd: "2026-10-10T06:00:00.000Z", eta: "2026-11-02T06:00:00.000Z",
-        exporter, broker: "mirqab", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], value: 1000 + n, share: true, payment: "open" }], `busy-file-${n}`)));
+        exporter, broker: "tpartner", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], value: 1000 + n, share: true, payment: "open" }], `busy-file-${n}`)));
       expect(out.filter((x) => x.status === "rejected").map((x) => String((x as PromiseRejectedResult).reason))).toEqual([]);
       const partners = async (id: string) => (await pool.query<{ p: string[] }>("select array(select jsonb_array_elements_text(coalesce(data->'partners', '[]'::jsonb))) as p from orgs where id = $1", [id])).rows[0].p;
-      const p = await partners("gulf");
+      const p = await partners("gorizont");
       expect(p).toEqual(expect.arrayContaining(suppliers));
       expect(new Set(p).size).toBe(p.length);
-      for (const x of suppliers) expect(await partners(x)).toContain("gulf");
+      for (const x of suppliers) expect(await partners(x)).toContain("gorizont");
       // and every row is as its latest recorded event left it
       expect((await checkLedger(pool)).problems.filter((x) => x.kind === "row")).toEqual([]);
     } finally { deterministic(); }
@@ -238,30 +238,30 @@ describe("commands on a slice match the whole state", () => {
   });
 
   it("a file opened without dates waits for them, and goes only to a broker the importer appointed", async () => {
-    const opened = (await dbState(pool)).shipments.find((x) => x.importer === "gulf" && x.incoterm === "CFR Saint Petersburg" && !x.etd);
+    const opened = (await dbState(pool)).shipments.find((x) => x.importer === "gorizont" && x.incoterm === "CFR Saint Petersburg" && !x.etd);
     expect(opened).toMatchObject({ origin: { country: "CN" } });
     expect(opened!.eta).toBeUndefined();
     expect(opened!.origin.place).toBeUndefined();
     expect(opened!.checklist.filter((i) => i.due === "before_shipping").every((i) => i.dueAt === undefined)).toBe(true);
     const { rows } = await pool.query<{ eta: string | null }>("select eta from shipments where id = $1", [opened!.id]);
     expect(rows[0].eta).toBeNull();
-    await expect(execute(pool, seat("trade", "gulf", "p-fatima"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "bahar", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false }], "not-appointed"))
+    await expect(execute(pool, seat("trade", "gorizont", "p-sokolova"), "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "deklarant", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false }], "not-appointed"))
       .rejects.toMatchObject({ code: "refused", message: expect.stringMatching(/Appoint the broker before giving it a file/) });
   });
   it("a workspace can't send another's commands", () => {
-    expect(() => parseArgs("approveDeclaration", ["SF-26-0398"], seat("trade", "gulf", "p-fatima"))).toThrow(/not_for_this_workspace/);
+    expect(() => parseArgs("approveDeclaration", ["SF-26-0398"], seat("trade", "gorizont", "p-sokolova"))).toThrow(/not_for_this_workspace/);
   });
   it("bad arguments are refused before the rules see them", () => {
-    expect(() => parseArgs("updateDates", ["SF-26-0412", "not a date", 3], seat("trade", "gulf", "p-fatima"))).toThrow(expect.objectContaining({ code: "invalid_arguments" }));
+    expect(() => parseArgs("updateDates", ["SF-26-0412", "not a date", 3], seat("trade", "gorizont", "p-sokolova"))).toThrow(expect.objectContaining({ code: "invalid_arguments" }));
   });
   it("an argument left out in the middle arrives as null and still means not given", () => {
-    const p = parseArgs("submitDocument", ["SF-26-0412", "COC", null, "member", null, { number: "X-1" }], seat("trade", "gulf", "p-fatima"));
+    const p = parseArgs("submitDocument", ["SF-26-0412", "COC", null, "member", null, { number: "X-1" }], seat("trade", "gorizont", "p-sokolova"));
     expect(p.args[2]).toBeUndefined();
     expect(p.args[4]).toBeUndefined();
-    expect(() => parseArgs("suspendOrg", ["dhow", null], seat("admin", "sila", "p-mariam"))).not.toThrow();
+    expect(() => parseArgs("suspendOrg", ["dalprodukt", null], seat("admin", "sila", "p-grigorieva"))).not.toThrow();
   });
   it("the same idempotency key answers once", async () => {
-    const c = seat("trade", "gulf", "p-fatima");
+    const c = seat("trade", "gorizont", "p-sokolova");
     run++;
     const first = await execute(pool, c, "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]], "same");
     const again = await execute(pool, c, "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]], "same");
@@ -275,10 +275,10 @@ describe("commands on a slice match the whole state", () => {
   it("a broker ends its appointment mid-file: the server reads its client's files not declared, which come back to the client (D260)", async () => {
     // (the tests above that run through the server alone left the database ahead of the copy in memory)
     world = await dbState(pool);
-    const m = world.mandates.find((x) => x.importer === "gulf" && x.broker === "mirqab" && x.state === "active")!;
-    const had = world.shipments.filter((s) => s.importer === "gulf" && s.broker === "mirqab" && !s.cancelled && !["filed", "approved", "released"].includes(s.declaration.state)).length;
+    const m = world.mandates.find((x) => x.importer === "gorizont" && x.broker === "tpartner" && x.state === "active")!;
+    const had = world.shipments.filter((s) => s.importer === "gorizont" && s.broker === "tpartner" && !s.cancelled && !["filed", "approved", "released"].includes(s.declaration.state)).length;
     expect(had).toBeGreaterThan(0);
-    await both(seat("broker", "mirqab", "p-khalid"), "endMandate", [m.id]);
-    expect(world.shipments.filter((s) => s.importer === "gulf" && s.broker === "mirqab" && !s.cancelled && !["filed", "approved", "released"].includes(s.declaration.state))).toHaveLength(0);
+    await both(seat("broker", "tpartner", "p-orlov"), "endMandate", [m.id]);
+    expect(world.shipments.filter((s) => s.importer === "gorizont" && s.broker === "tpartner" && !s.cancelled && !["filed", "approved", "released"].includes(s.declaration.state))).toHaveLength(0);
   });
 });

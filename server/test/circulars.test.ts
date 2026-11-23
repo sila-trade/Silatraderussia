@@ -17,7 +17,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // goods from there shows it to its parties and to customs, and it goes when the body lifts it.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const reviewer = { org: "sila", person: "p-mariam" }, importer = { org: "gulf", person: "p-fatima" };
+const reviewer = { org: "sila", person: "p-grigorieva" }, importer = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const open = (codes: string[], country: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -90,12 +90,12 @@ describe("a ban the reviewer records from a body's circular", () => {
     expect(c.detail.en).toContain("avian influenza");
     expect(runChecks(st, file(other)).find((x) => x.key === "measures")).toBeUndefined();
     // the importer hears of it, the file's history keeps it, customs sees it once
-    expect(st.notices.some((n) => n.org === "gulf" && n.title.en.includes("Circular 31/2026"))).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && n.title.en.includes("Circular 31/2026"))).toBe(true);
     expect(file(hit).events.some((e) => e.action.en.includes("Circular 31/2026"))).toBe(true);
     const signals = signalsOf(st, file(hit)).filter((x) => x.key.startsWith("measure") || x.key === "check-measures");
     expect(signals.map((x) => x.key.startsWith("measure-"))).toEqual([true]);
     // and the importer's file leads with it, whatever else is open: it waits on the body to lift it (or cancels the file)
-    const v = viewFor(st, "gulf"), me = { ws: "trade", org: v.orgs.gulf, person: v.people["p-fatima"], actor: importer, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
+    const v = viewFor(st, "gorizont"), me = { ws: "trade", org: v.orgs.gorizont, person: v.people["p-sokolova"], actor: importer, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
     const plan = planFor(v.shipments.find((x) => x.id === hit)!, me, Date.parse(AT), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
     expect(plan).toMatchObject({ tone: "wait", title: "Imports of these goods are suspended" });
     expect(plan.body).toContain("Circular 31/2026");
@@ -192,7 +192,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
     expect(st.measures!.find((m) => m.ref === "31/2026")!.lifted).toMatchObject({ circular: { ref: "44/2026", change: c.id } });
     expect(c.state).toBe("measure");
     expect(runChecks(st, file(id)).find((x) => x.key === "measures")).toBeUndefined();
-    expect(st.notices.some((n) => n.org === "gulf" && n.title.en.startsWith("Import ban lifted: Customs circular 44/2026 · "))).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && n.title.en.startsWith("Import ban lifted: Customs circular 44/2026 · "))).toBe(true);
     expect(st.audit[0].what.en).toBe("Recorded that Customs 44/2026 lifts 31/2026, as Sila read it");
   });
 });

@@ -21,9 +21,9 @@ describe("the order leads the supplier's steps", () => {
     const { planFor } = await import("@core/plan");
     const { viewFor } = await import("@core/view");
     const EN = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
-    const imp = { org: "gulf", person: "p-fatima" };
+    const imp = { org: "gorizont", person: "p-sokolova" };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "mirqab", payment: "ncv", billKind: "ebl" } as never) as string;
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "ncv", billKind: "ebl" } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
     const step = () => {

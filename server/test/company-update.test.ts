@@ -9,51 +9,51 @@ import type { State } from "@core/types";
 // Sila's reviewer checks the paper and each change, and the company keeps working meanwhile.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const gulf = { org: "gulf", person: "p-fatima" };
+const gorizont = { org: "gorizont", person: "p-sokolova" };
 const file = (n: string) => ({ name: `${n}.pdf`, size: 40_000, sha256: n.padEnd(64, "0").replace(/[^0-9a-f]/g, "a"), mime: "application/pdf" });
 let st: State;
 beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
 describe("updating the company's details", () => {
   it("a state register extract with a new number: the number follows it, and Sila checks it", () => {
-    expect(st.orgs.gulf.verified).toBe("verified");
-    COMMANDS.addPaper(st, gulf, "CR", file("cr7"), { number: "1027700000777", validUntil: "2027-10-01T00:00:00.000Z" });
-    expect(st.orgs.gulf.ids.cr).toBe("1027700000777");
-    const v = st.verifications.find((x) => x.org === "gulf" && x.state === "pending_review")!;
+    expect(st.orgs.gorizont.verified).toBe("verified");
+    COMMANDS.addPaper(st, gorizont, "CR", file("cr7"), { number: "1027700000777", validUntil: "2027-10-01T00:00:00.000Z" });
+    expect(st.orgs.gorizont.ids.cr).toBe("1027700000777");
+    const v = st.verifications.find((x) => x.org === "gorizont" && x.state === "pending_review")!;
     expect(v).toBeTruthy();
     expect(v.evidence.find((e) => e.label.en === "State registration (USRLE extract) number")?.note?.en).toMatch(/→ 1027700000777/);
     // the company keeps working while Sila checks
-    expect(st.orgs.gulf.verified).toBe("verified");
+    expect(st.orgs.gorizont.verified).toBe("verified");
     expect(st.notices.some((n) => n.org === "sila" && n.title.en.includes("updated its company details"))).toBe(true);
   });
   it("a new commercial registration with a new name and address", () => {
-    COMMANDS.addPaper(st, gulf, "CR", file("cr2"), { number: st.orgs.gulf.ids.cr! }, { name: "Gulf Horizon General Trading Co. W.L.L.", address: "Block 1, Street 3, Saint Petersburg Industrial" });
-    expect(st.orgs.gulf.name.en).toBe("Gulf Horizon General Trading Co. W.L.L.");
-    expect(st.orgs.gulf.city.en).toBe("Block 1, Street 3, Saint Petersburg Industrial");
-    const v = st.verifications.find((x) => x.org === "gulf" && x.state === "pending_review")!;
+    COMMANDS.addPaper(st, gorizont, "CR", file("cr2"), { number: st.orgs.gorizont.ids.cr! }, { name: "Gorizont General Trading LLC", address: "Block 1, Street 3, Saint Petersburg Industrial" });
+    expect(st.orgs.gorizont.name.en).toBe("Gorizont General Trading LLC");
+    expect(st.orgs.gorizont.city.en).toBe("Block 1, Street 3, Saint Petersburg Industrial");
+    const v = st.verifications.find((x) => x.org === "gorizont" && x.state === "pending_review")!;
     expect(v.evidence.map((e) => e.label.en)).toEqual(expect.arrayContaining(["Legal name", "Registered address"]));
     // the same number isn't a change
     expect(v.evidence.some((e) => e.label.en === "State registration (USRLE extract) number")).toBe(false);
   });
   it("Sila's reviewer rejects the change: the company is no longer verified", () => {
-    COMMANDS.addPaper(st, gulf, "CR", file("cr3"), { number: "1027700000778" });
-    const v = st.verifications.find((x) => x.org === "gulf" && x.state === "pending_review")!;
-    COMMANDS.decideVerification(st, { org: "sila", person: "p-mariam" }, v.id, false, "The OGRN isn't in the state register");
-    expect(st.orgs.gulf.verified).toBe("unverified");
+    COMMANDS.addPaper(st, gorizont, "CR", file("cr3"), { number: "1027700000778" });
+    const v = st.verifications.find((x) => x.org === "gorizont" && x.state === "pending_review")!;
+    COMMANDS.decideVerification(st, { org: "sila", person: "p-grigorieva" }, v.id, false, "The OGRN isn't in the state register");
+    expect(st.orgs.gorizont.verified).toBe("unverified");
   });
   it("turned down, every page says so with the reason, until a paper is given again (audit A6, 9 Nov)", () => {
-    COMMANDS.addPaper(st, gulf, "CR", file("cr4"), { number: "1027700000779" });
-    const v = st.verifications.find((x) => x.org === "gulf" && x.state === "pending_review")!;
-    expect(verifyingWords(st, st.orgs.gulf).title.en).toBe("Verification pending");
-    COMMANDS.decideVerification(st, { org: "sila", person: "p-mariam" }, v.id, false, "The OGRN isn't in the state register");
-    const w = verifyingWords(st, st.orgs.gulf);
+    COMMANDS.addPaper(st, gorizont, "CR", file("cr4"), { number: "1027700000779" });
+    const v = st.verifications.find((x) => x.org === "gorizont" && x.state === "pending_review")!;
+    expect(verifyingWords(st, st.orgs.gorizont).title.en).toBe("Verification pending");
+    COMMANDS.decideVerification(st, { org: "sila", person: "p-grigorieva" }, v.id, false, "The OGRN isn't in the state register");
+    const w = verifyingWords(st, st.orgs.gorizont);
     expect(w.title.en).toBe("Sila couldn't verify your company");
     expect(w.banner.en).toMatch(/^Sila couldn't verify your company\. Upload the corrected paper/);
     expect(w.why?.map((x) => x.en)).toEqual(["The OGRN isn't in the state register"]);
     // the corrected paper opens a new review: being checked again
-    COMMANDS.addPaper(st, gulf, "CR", file("cr5"), { number: "1027700000780" });
-    expect(st.orgs.gulf.verified).toBe("pending");
-    expect(verifyingWords(st, st.orgs.gulf).title.en).toBe("Verification pending");
+    COMMANDS.addPaper(st, gorizont, "CR", file("cr5"), { number: "1027700000780" });
+    expect(st.orgs.gorizont.verified).toBe("pending");
+    expect(verifyingWords(st, st.orgs.gorizont).title.en).toBe("Verification pending");
   });
   it("the screens take the status from that one place (audit A6)", () => {
     const read = (f: string) => require("node:fs").readFileSync(require("node:path").join(__dirname, "../../web/src", f), "utf8");

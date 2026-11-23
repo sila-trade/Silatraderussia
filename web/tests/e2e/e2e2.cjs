@@ -26,7 +26,7 @@ const OUT = process.argv[2] || "e2e-shots"; require("fs").mkdirSync(OUT, { recur
     await sign("Sign and send");
   };
   // 1. the importer opens the file and goes to the exporter's page from the request card
-  await as("trade", "gulf", "p-fatima");
+  await as("trade", "gorizont", "p-sokolova");
   await page.goto(base + "/trade/shipment/?id=SF-26-0412"); await page.waitForTimeout(900);
   // the goods have shipped, so the bill of lading can come in
   await page.getByRole("button", { name: "Change dates" }).click();
@@ -45,7 +45,7 @@ const OUT = process.argv[2] || "e2e-shots"; require("fs").mkdirSync(OUT, { recur
   // the bill of lading: the supplier names the line, which issues it in Sila; the supplier checks the draft
   const ningboUrl = page.url();
   await page.getByRole("button", { name: "Name the line" }).click();
-  await page.getByLabel("Shipping line").selectOption({ label: "Pearl Gulf Line" });
+  await page.getByLabel("Shipping line").selectOption({ label: "Pearl Eurasia Line" });
   await page.getByRole("button", { name: "Ask them to issue it in Sila" }).click(); await page.waitForTimeout(500);
   const lineReq = (await state()).requests.find((r) => r.shipment === "SF-26-0412" && r.to === "pearl");
   await page.goto(base + `/request/bl/?t=${lineReq.token}`); await page.waitForTimeout(800);
@@ -65,7 +65,7 @@ const OUT = process.argv[2] || "e2e-shots"; require("fs").mkdirSync(OUT, { recur
   await page.screenshot({ path: OUT + "/e2e2-issue.png", fullPage: true });
   await page.goto(ningboUrl); await page.waitForTimeout(800);
   if (await page.getByText("We accept Sila's eBL terms", { exact: false }).count()) await page.getByText("We accept Sila's eBL terms", { exact: false }).click();
-  await page.getByRole("button", { name: /Transfer to Gulf Horizon/ }).click();
+  await page.getByRole("button", { name: /Transfer to Gorizont/ }).click();
   await sign("Endorse and transfer");
   const bl = await item("BL"); const st1 = await state(); const ebl = st1.docs[bl.doc];
   console.log("BL:", bl.state, ebl.type, "holder", ebl.ebl?.holder, "steps", ebl.ebl?.steps.map((x) => x.kind).join(">"), "issued by", ebl.ebl?.carrier, "on", ebl.ebl?.platform.en);
@@ -94,7 +94,7 @@ const OUT = process.argv[2] || "e2e-shots"; require("fs").mkdirSync(OUT, { recur
   const s3 = await ship(); const st3 = await state();
   console.log("added:", s3.docs.map((d) => st3.docs[d].type).includes("INSCERT"));
   // 5. customs asks a question; it lands on the exporter's page
-  await as("customs", "fts", "p-fahad");
+  await as("customs", "fts", "p-petrov");
   await page.goto(base + "/customs/pack/?id=SF-26-0412#questions"); await page.waitForTimeout(900);
   await page.locator("textarea").fill("The certificate of origin is missing the embassy legalisation page");
   await page.locator("select").filter({ has: page.locator("option", { hasText: "About the file in general" }) }).selectOption("COO");

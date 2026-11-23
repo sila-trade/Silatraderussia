@@ -19,7 +19,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;
 const FILE = "SF-26-0415";
-const imp = { org: "kap", person: "p-kap" }, broker = { org: "bahar", person: "p-ali" };
+const imp = { org: "kap", person: "p-kap" }, broker = { org: "deklarant", person: "p-belov" };
 const words = { L: (b: Bi) => b.en, tx: (en: string) => en, lang: "en" as const };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
@@ -39,13 +39,13 @@ describe("a body's duty exemption for a shipment", () => {
     COMMANDS.recordDutyExempt(st, imp, FILE, "military", "MOD-1");
     expect(file().dutyExempt).toMatchObject({ basis: "military", ref: "MOD-1", codes: [...new Set(hs())], by: imp.person });
     expect(file().events.some((e) => /recorded the defence and security exemption MOD-1 for this shipment/.test(e.action.en))).toBe(true);
-    const told = st.notices.find((n) => n.org === "bahar" && n.title.en.endsWith(`recorded the defence and security exemption · ${FILE}`));
+    const told = st.notices.find((n) => n.org === "deklarant" && n.title.en.endsWith(`recorded the defence and security exemption · ${FILE}`));
     expect(told?.body.en).toMatch(/which the duty estimate leaves out: claim it on the declaration/);
     // once
     expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "charity", "MOSA-1")).toThrow(expect.objectContaining({ code: "not_now" }));
     // the broker sees it; its sheet cites it, and the estimate charges nothing on what it covers
-    expect(viewFor(st, "bahar").shipments.find((s) => s.id === FILE)?.dutyExempt?.ref).toBe("MOD-1");
-    expect(sheetRows(st, file(), st.orgs.bahar, words).find((r) => r.k === "Defence and security exemption")?.v).toMatch(/^MOD-1 · /);
+    expect(viewFor(st, "deklarant").shipments.find((s) => s.id === FILE)?.dutyExempt?.ref).toBe("MOD-1");
+    expect(sheetRows(st, file(), st.orgs.deklarant, words).find((r) => r.k === "Defence and security exemption")?.v).toMatch(/^MOD-1 · /);
     expect(sheetDuty(st, file()).each.every((x) => x.exempt || x.free)).toBe(true);
     expect(dutySaid(st, file(), words)).toMatch(/^None, under the defence and security exemption MOD-1$/);
   });
@@ -64,7 +64,7 @@ describe("a body's duty exemption for a shipment", () => {
     if (foreign) expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "returned", "EXP-1", new Date(Date.parse(AT) - 400 * DAY).toISOString())).toThrow(expect.objectContaining({ code: "over_a_year" }));
     // (its day is the export's, before the file)
     COMMANDS.recordDutyExempt(st, imp, FILE, "returned", "EXP-1", new Date(Date.parse(AT) - 90 * DAY).toISOString());
-    expect(sheetRows(st, file(), st.orgs.bahar, words).find((r) => r.k === "Re-import (exported before)")?.v).toMatch(/^EXP-1 · /);
+    expect(sheetRows(st, file(), st.orgs.deklarant, words).find((r) => r.k === "Re-import (exported before)")?.v).toMatch(/^EXP-1 · /);
   });
 
   it("goods returned after repair abroad: duty only on the value the repair added", () => {
@@ -76,6 +76,6 @@ describe("a body's duty exemption for a shipment", () => {
     expect(part.each.some((x) => x.exempt)).toBe(false);
     if (full.rub > 0) expect(part.rub).toBeLessThan(full.rub);
     if (part.rated && part.rub > 0) expect(dutySaid(st, file(), words)).toMatch(/on the value the repair added \(goods returned after processing abroad EXP-2\)/);
-    expect(sheetRows(st, file(), st.orgs.bahar, words).find((r) => r.k === "Returned after processing abroad")?.v).toMatch(/value added USD 1,000/);
+    expect(sheetRows(st, file(), st.orgs.deklarant, words).find((r) => r.k === "Returned after processing abroad")?.v).toMatch(/value added USD 1,000/);
   });
 });

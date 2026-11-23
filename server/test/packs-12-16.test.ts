@@ -17,7 +17,7 @@ const P = createRequire(import.meta.url)("../../scripts/packs/vas-12-16.cjs");
 const OUT = process.env.PACKS_LOG;
 const log = (x: string) => { if (OUT) appendFileSync(OUT, x + "\n"); };
 const NOW = "2026-11-02T08:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "tawfiq", person: "p-tawfiq" };
+const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "tawfiq", person: "p-tawfiq" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 // (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
@@ -36,7 +36,7 @@ const lines = (f: Record<string, any>, keep: string[] = []) => f.lines.map((l: R
   ...(keep.includes("batch") ? { batch: l.batch, produced: l.produced, expires: l.expires } : {}) }));
 const open = (f: Record<string, any>, more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, {
   country: f.lines[0].origin, from: f.lines[0].origin, exporter: "tawfiq", currency: f.currency, incoterm: f.incoterm, codes: [...new Set(f.lines.map((l: { hs: string }) => l.hs))] as string[],
-  value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, ...more } as NewShipment) as string;
+  value: Math.round(f.total), share: true, broker: "tpartner", autoRelease: true, ...more } as NewShipment) as string;
 const bank = { payBank: P.SUPPLIER.bank.name, payBic: P.SUPPLIER.bank.bic, payAccount: P.SUPPLIER.bank.account };
 const proforma = (id: string, f: Record<string, any>, n: string, withBank = true) => send(id, sup, "PROFORMA", { number: n, date: f.dates.pi, currency: f.currency, incoterm: f.incoterm.split(" ")[0], total: f.total, lines: lines(f), ...(withBank ? bank : {}) });
 const invoice = (id: string, f: Record<string, any>, keep: string[] = [], open = false) => send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: f.incoterm.split(" ")[0], total: f.total, marks: f.marks, lines: lines(f, keep), ...(open ? bank : {}) });
@@ -59,14 +59,14 @@ describe("packs 12 to 16 through Sila's rules", () => {
     expect(file(id).checklist.map((i) => i.type)).not.toContain("PL");
     // (the pack's flaw, a CT-1 certificate naming no producer, is Russia's: in Russia a Saudi certificate is a general one,
     // asked by the importer and read against the invoice's origin)
-    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: "RKA 7712", packages: f.packages, grossKg: f.gross, consignee: "gulf" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
+    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: "RKA 7712", packages: f.packages, grossKg: f.gross, consignee: "gorizont" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
     send(id, sup, "COO", { number: "RC-EAEU-26-31544", date: f.dates.coo, form: "general", issuedIn: "SA", issuingBody: "Ministry of Industry and Mineral Resources", producerName: f.producer.name, lines: lines(f) }, "coo-v2");
     const v2 = check(id, "origin"); log(`14 v2 ${v2}`);
     expect(v2[0]).toMatch(/^pass/);
     // the inspection company asked by e-mail: on the file only by what it was asked
     COMMANDS.askDocument(st, imp, id, "OTHER", { name: f.inspector.name, email: "inspect@rqi.example", country: "SA" }, "Pre-shipment inspection report");
     const rqi = Object.values(st.orgs).find((o) => o.email === "inspect@rqi.example")!;
-    expect(file(id).checklist.some((i) => i.owner === rqi.id && i.asker === "gulf")).toBe(true);
+    expect(file(id).checklist.some((i) => i.owner === rqi.id && i.asker === "gorizont")).toBe(true);
     const it = file(id).checklist.find((i) => i.owner === rqi.id)!;
     FORM.submitDocument(st, { org: rqi.id, person: Object.values(st.people).find((p) => p.org === rqi.id)!.id }, id, it.key, pdf("rqi"), "link", undefined, { number: f.inspector.report, date: f.inspector.date } as never);
     log(`14 inspection report in: ${!!file(id).checklist.find((i) => i.key === it.key)?.doc}`);
@@ -89,7 +89,7 @@ describe("packs 12 to 16 through Sila's rules", () => {
     COMMANDS.confirmPayment(st, sup, id);
     invoice(id, f);
     log(`16 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
-    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Mersin", polCode: "TRMER", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
+    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Mersin", polCode: "TRMER", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gorizont" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
     expect(file(id).checklist.map((i) => i.type)).not.toContain("PL");
     COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);
     send(id, imp, "DO", { number: "SMA-DO-26-8437", date: f.dates.bl });

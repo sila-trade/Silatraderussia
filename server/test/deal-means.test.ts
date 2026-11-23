@@ -34,7 +34,7 @@ describe("what happens when the file opens, from the core", () => {
     const bill = { en: "bill of lading", ar: "سند الشحن" };
     const dO = { en: "Delivery order", ar: "إذن التسليم" };
     expect(openingWords.forwarderAsk([{ en: "Bill of lading", ar: "سند الشحن" }, dO], true)).toEqual({ first: { en: "the bill of lading and the delivery order", ar: "سند الشحن وإذن التسليم" }, freight: true });
-    expect(openingWords.forwarderAsked("Al-Wafra", openingWords.forwarderAsk([{ en: "Bill of lading", ar: "سند الشحن" }], false)!, "lc").en).toBe("The forwarder, Al-Wafra, is asked for the bill of lading once the letter of credit is in.");
+    expect(openingWords.forwarderAsked("Volga", openingWords.forwarderAsk([{ en: "Bill of lading", ar: "سند الشحن" }], false)!, "lc").en).toBe("The forwarder, Volga, is asked for the bill of lading once the letter of credit is in.");
     expect(openingWords.forwarderAsk([], false)).toBeUndefined();
     expect(openingWords.ownRequest(openingWords.forwarderAsk([], true)!).en).toBe("It gets its own request for its freight invoice once the goods are loaded.");
     expect(openingWords.bookingDates(bill, false).en).toBe("Dates and where the goods leave from come with the booking: the supplier or its forwarder adds them to the file, and the bill of lading confirms them.");

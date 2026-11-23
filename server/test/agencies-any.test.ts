@@ -15,9 +15,9 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // the importer as deciding on the declaration in its own system. A valuation answer reaches the body that asked.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 const sila = { org: "sila", person: "" };
-const BASE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "open" as const, billKind: "paper" as const, share: true, broker: "mirqab" };
+const BASE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "open" as const, billKind: "paper" as const, share: true, broker: "tpartner" };
 let st: State;
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
@@ -99,13 +99,13 @@ describe("a valuation query", () => {
     const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
     COMMANDS.askDocuments(st, officer, id, [{ type: "REMIT", text: { en: "Proof of the price paid, please.", ar: "إثبات الثمن المدفوع من فضلكم." } }]);
     const it = file(id).checklist.find((i) => i.type === "REMIT" && i.question)!;
-    expect(it.owner).toBe("gulf");
+    expect(it.owner).toBe("gorizont");
     FORM.submitDocument(st, imp, id, it.key, { name: "remit.pdf", size: 1000 }, "member", undefined, { number: "TT-881" });
     const doc = file(id).checklist.find((i) => i.key === it.key)!.doc!;
     // sent on to customs as it was asked for: customs sees it; Rosselkhoznadzor and the broker don't
     expect(seesDoc(st, file(id), "fts", doc)).toBe(true);
     expect(seesDoc(st, file(id), "rsn", doc)).toBe(false);
-    expect(seesDoc(st, file(id), "mirqab", doc)).toBe(false);
+    expect(seesDoc(st, file(id), "tpartner", doc)).toBe(false);
     expect(file(id).customs.questions.find((q) => q.id === it.question)?.state).not.toBe("open");
   });
 });

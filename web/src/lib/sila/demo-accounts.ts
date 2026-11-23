@@ -34,7 +34,7 @@ const SETS: Set[] = [
 
 /** Each set's companies, by the demo company each is made like: the importer, the customs representative, the
  *  supplier abroad and the forwarder. */
-const LIKE = { imp: { org: "gulf", person: "p-fatima" }, tp: { org: "mirqab", person: "p-khalid" }, sup: { org: "ningbo", person: "p-chen" }, fwd: { org: "wafra", person: "p-bader" } } as const;
+const LIKE = { imp: { org: "gorizont", person: "p-sokolova" }, tp: { org: "tpartner", person: "p-orlov" }, sup: { org: "ningbo", person: "p-chen" }, fwd: { org: "severput", person: "p-smirnov" } } as const;
 
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 

@@ -11,7 +11,7 @@ import type { Doc, State } from "@core/types";
 // (bank-words.ts collectionStepsWords), which its page lays out.
 
 const AT = "2026-10-01T09:00:00.000Z", FILE = "SF-26-0415";
-const seller = { org: "siam", person: "p-somchai" }, bank = { org: "qibla", person: "p-dalal" };
+const seller = { org: "siam", person: "p-somchai" }, bank = { org: "severny", person: "p-romanova" };
 let st: State, now = Date.parse(AT);
 const file = () => st.shipments.find((s) => s.id === FILE)!;
 const itemOf = (t: string) => file().checklist.find((i) => i.type === t)!;
@@ -42,7 +42,7 @@ describe("what a collection calls for, as it stands on the file", () => {
 
   it("the collecting bank's steps say what is in, and what it lists", () => {
     collect("dp");
-    const w = collectionStepsWords(st, file(), "qibla")!;
+    const w = collectionStepsWords(st, file(), "severny")!;
     expect(w.title.en).toBe("Documents against payment");
     const listed = callsOnFile(st, file());
     const inCount = listed.filter((c) => c.in).length;
@@ -69,18 +69,18 @@ describe("an accepted draft returned unpaid at maturity, the seller not calling 
     const x = (st.bankSets ?? []).find((y) => y.id === set)!, d = dueFrom(st, x);
     COMMANDS.sendAdvice(st, bank, FILE, set, undefined, { number: "ACC-1", currency: (d?.currency ?? "USD").toUpperCase(), total: d?.total ?? 1000 });
     COMMANDS.recordBankAct(st, bank, FILE, set, "accepted", "QB-ACC", "", [], { maturity: new Date(now + 30 * 864e5).toISOString() } as never);
-    const w = collectionStepsWords(st, file(), "qibla")!;
+    const w = collectionStepsWords(st, file(), "severny")!;
     expect(w.matures[0]?.en).toMatch(/^ · matures /);
     expect(w.draft?.fallsDue?.en).toMatch(/^It falls due on /);
     now += 31 * 864e5;
     // (past maturity it fell due, which the step in hand says: never "It falls due on …" under it, D468)
-    expect(collectionStepsWords(st, file(), "qibla")!.draft?.fallsDue).toBeUndefined();
+    expect(collectionStepsWords(st, file(), "severny")!.draft?.fallsDue).toBeUndefined();
     COMMANDS.recordBankAct(st, bank, FILE, set, "dishonoured", "QB-DSH");
     COMMANDS.recordBankAct(st, bank, FILE, set, "returned", "QB-RET");
     const acts = (st.bankSets ?? []).find((y) => y.id === set)!.acts!;
     expect(acts.find((a) => a.kind === "returned")?.protested).toBeUndefined();
     expect(actName(file(), "returned", acts).en).toBe("Accepted draft returned to the seller");
-    expect(collectionStepsWords(st, file(), "qibla")!.draft?.fallsDue).toBeUndefined();
+    expect(collectionStepsWords(st, file(), "severny")!.draft?.fallsDue).toBeUndefined();
   });
 });
 

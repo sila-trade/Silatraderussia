@@ -43,7 +43,7 @@ import { placeOn } from "@core/places";
 // certificate asks, the lines a supplier may name, a colleague who left, and a brokerage with nobody licensed.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
@@ -57,7 +57,7 @@ const PI_LAMPS = (qty = 10, price = 10) => ({ number: "PI-1", currency: "USD", t
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   COMMANDS.appointBroker(st, imp, file(id).broker!, true, id);
@@ -69,12 +69,12 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("what a forwarder, line or agent reads once it declined (D206, D233, D234)", () => {
   it("the forwarder: it declined the booking, and the importer names another", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra", codes: ["1006302100"] });
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput", codes: ["1006302100"] });
     const w = declinedWords(st, file(id), "forwarder");
     expect(w.title.en).toBe("You declined the booking");
     expect(w.sub.en).toMatch(new RegExp(`names another forwarder\\. Nothing more is needed from you on ${id}\\.$`));
     // the words its page shows once it declines are the same
-    expect(declineAskedWords(st, file(id), "wafra")?.done).toEqual(w);
+    expect(declineAskedWords(st, file(id), "severput")?.done).toEqual(w);
   });
   it("the line: it declined the file's bill by its name, and the supplier names the line that carries the goods", () => {
     const id = open();
@@ -93,9 +93,9 @@ describe("what a forwarder, line or agent reads once it declined (D206, D233, D2
 
 describe("who sends another company's documents (D207)", () => {
   it("the supplier is asked about its forwarder; a forwarder or carrier about its agent", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra", codes: ["1006302100"] });
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput", codes: ["1006302100"] });
     expect(handOverAskWords(file(id), "ningbo").en).toMatch(/such as your forwarder\?$/);
-    expect(handOverAskWords(file(id), "wafra").en).toMatch(/such as your agent\?$/);
+    expect(handOverAskWords(file(id), "severput").en).toMatch(/such as your agent\?$/);
     expect(handOverAskWords({ ...file(id), suppliers: ["riyadh"] }, "riyadh").en, "a further supplier too (D250)").toMatch(/such as your forwarder\?$/);
   });
 });
@@ -130,8 +130,8 @@ describe("the lines a supplier may name for its transport document (D232)", () =
 
 describe("a colleague who left (D235)", () => {
   it("what was written stays, and one writes to someone else at the company", () => {
-    expect(leftWords(b("Ali Al-Enezi"), b("Port of Vladivostok Clearance")).note.en)
-      .toBe("Ali Al-Enezi no longer works at Port of Vladivostok Clearance. What you wrote to each other stays here; to write, choose someone at Port of Vladivostok Clearance above.");
+    expect(leftWords(b("Alexey Vasiliev"), b("Port of Vladivostok Clearance")).note.en)
+      .toBe("Alexey Vasiliev no longer works at Port of Vladivostok Clearance. What you wrote to each other stays here; to write, choose someone at Port of Vladivostok Clearance above.");
   });
 });
 
@@ -139,24 +139,24 @@ describe("a brokerage with nobody licensed (D236)", () => {
   // SF-26-0398: the declaration drafted, for the broker to approve (its documents as the seed fabricates them, all checked)
   beforeEach(() => { resetEnv(); setEnv({ sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
   const plan = () => {
-    const v = viewFor(st, "mirqab"), s = v.shipments.find((x) => x.id === "SF-26-0398")!;
-    const p = Object.values(v.people).find((x) => x.org === "mirqab" && !x.left)!;
-    const me = { ws: "broker", org: v.orgs.mirqab, person: p, actor: { org: "mirqab", person: p.id }, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
+    const v = viewFor(st, "tpartner"), s = v.shipments.find((x) => x.id === "SF-26-0398")!;
+    const p = Object.values(v.people).find((x) => x.org === "tpartner" && !x.left)!;
+    const me = { ws: "broker", org: v.orgs.tpartner, person: p, actor: { org: "tpartner", person: p.id }, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
     return planFor(s, me, Date.parse(AT), words as never);
   };
   it("the step is to record a licence, not to send the declaration to a licensed broker", () => {
-    for (const p of Object.values(st.people)) if (p.org === "mirqab") { delete p.licence; delete p.checking; }
+    for (const p of Object.values(st.people)) if (p.org === "tpartner") { delete p.licence; delete p.checking; }
     expect(plan().title).toBe("Record a broker licence on your team");
     expect(plan().primary).toMatchObject({ kind: "link", href: "/broker/team/" });
   });
   it("so too on a file ready to prepare, before the declaration is drafted (the case R18 found)", () => {
-    for (const p of Object.values(st.people)) if (p.org === "mirqab") { delete p.licence; delete p.checking; }
+    for (const p of Object.values(st.people)) if (p.org === "tpartner") { delete p.licence; delete p.checking; }
     const s = st.shipments.find((x) => x.id === "SF-26-0398")!;
     s.declaration = { ...s.declaration, state: "not_ready" };
     expect(plan().title).toBe("Record a broker licence on your team");
   });
   it("one recorded and with Sila to check: waiting for that check", () => {
-    const people = Object.values(st.people).filter((p) => p.org === "mirqab");
+    const people = Object.values(st.people).filter((p) => p.org === "tpartner");
     for (const p of people) { delete p.licence; delete p.checking; }
     people[0].licence = "CB-2026-000001"; people[0].checking = AT;
     expect(plan().title).toMatch(/^Waiting for Sila to check .* broker licence$/);
@@ -164,21 +164,21 @@ describe("a brokerage with nobody licensed (D236)", () => {
 });
 
 describe("a finished file's documents and goods (D201 to D203)", () => {
-  // the seed's SF-26-0377 (Gulf Horizon, its declaration approved) and SF-26-0412 (open, its supplier's invoice to come)
+  // the seed's SF-26-0377 (Gorizont, its declaration approved) and SF-26-0412 (open, its supplier's invoice to come)
   beforeEach(() => { resetEnv(); setEnv({ sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
-  const gulf = () => actor("gulf");
+  const gorizont = () => actor("gorizont");
   it("a declared file's documents say nothing of being sent on; a live file's still do (D201)", () => {
     const done = file("SF-26-0377"), live = file("SF-26-0412");
-    expect(done.checklist.filter((i) => i.doc).map((i) => checklistRowWords(st, done, i, gulf()).seenBy)).toEqual(done.checklist.filter((i) => i.doc).map(() => undefined));
-    expect(live.checklist.filter((i) => i.doc && i.state !== "to_submit").some((i) => !!checklistRowWords(st, live, i, gulf()).seenBy)).toBe(true);
+    expect(done.checklist.filter((i) => i.doc).map((i) => checklistRowWords(st, done, i, gorizont()).seenBy)).toEqual(done.checklist.filter((i) => i.doc).map(() => undefined));
+    expect(live.checklist.filter((i) => i.doc && i.state !== "to_submit").some((i) => !!checklistRowWords(st, live, i, gorizont()).seenBy)).toBe(true);
   });
   it("once the declaration is approved, nothing is left to confirm of the codes (D202)", () => {
     const done = file("SF-26-0377");
     delete done.codes;
-    expect(dutyCard(st, done, "gulf", "trade").codes).toBeUndefined();
-    expect(dutyCard(st, done, "mirqab", "broker").codes).toBeUndefined();
+    expect(dutyCard(st, done, "gorizont", "trade").codes).toBeUndefined();
+    expect(dutyCard(st, done, "tpartner", "broker").codes).toBeUndefined();
     done.declaration.state = "draft";
-    expect(dutyCard(st, done, "gulf", "trade").codes).toEqual({ byBroker: true });
+    expect(dutyCard(st, done, "gorizont", "trade").codes).toEqual({ byBroker: true });
   });
   it("the invoice's due day is said only once the dates set it (D203)", () => {
     setEnv({ fabricate: false });
@@ -205,13 +205,13 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     // (and the importer's foreign trade contract)
     const contract = file(id).checklist.find((i) => i.type === "CONTRACT");
     if (contract) FORM.submitDocument(st, imp, id, contract.key, { name: "contract.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined, { number: "RU-77/2026" } as never);
-    COMMANDS.releaseDocuments(st, imp, id, ["fts", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.releaseDocuments(st, imp, id, ["fts", "tpartner"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     COMMANDS.askQuestion(st, actor("fts"), id, { en: "The export declaration", ar: "بيان التصدير" }, "EXPORTDECL");
     const asked = file(id).checklist.find((i) => i.type === "EXPORTDECL" && !!i.question)!;
     if (asked.owner !== "ningbo") COMMANDS.passOn(st, imp, id, [asked.key]);
     const body = (lang: "en" | "ar") => {
-      const v = viewFor(st, "gulf"), s = v.shipments.find((x) => x.id === id)!;
-      const me = { ws: "trade", org: v.orgs.gulf, person: v.people["p-fatima"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
+      const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!;
+      const me = { ws: "trade", org: v.orgs.gorizont, person: v.people["p-sokolova"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
       return planFor(s, me, Date.parse(AT), (lang === "en" ? words : { L: (x: { ar: string }) => x.ar, lang: "ar", tx: (_e: string, a: string) => a }) as never).body ?? "";
     };
     const en = body("en");
@@ -222,8 +222,8 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     // question to answer in words
     FORM.submitDocument(st, supplier, id, asked.key, { name: "ed.pdf", size: 1000, sha256: "e".repeat(64) }, "link", undefined, { number: "ED-1", date: AT });
     const step = () => {
-      const v = viewFor(st, "gulf"), s = v.shipments.find((x) => x.id === id)!;
-      const me = { ws: "trade", org: v.orgs.gulf, person: v.people["p-fatima"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
+      const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!;
+      const me = { ws: "trade", org: v.orgs.gorizont, person: v.people["p-sokolova"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
       return planFor(s, me, Date.parse(AT), words as never);
     };
     expect(step().title).not.toMatch(/asks a question/);
@@ -255,10 +255,10 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const lines = [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }];
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", lines });
-    COMMANDS.releaseDocuments(st, imp, id, ["fts", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.releaseDocuments(st, imp, id, ["fts", "tpartner"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv2.pdf", size: 1000, sha256: "f".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA / 2", lines });
-    const v = viewFor(st, "gulf"), s = v.shipments.find((x) => x.id === id)!;
-    const me = { ws: "trade", org: v.orgs.gulf, person: v.people["p-fatima"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
+    const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!;
+    const me = { ws: "trade", org: v.orgs.gorizont, person: v.people["p-sokolova"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
     const step = planFor(s, me, Date.parse(AT), words as never);
     expect(step.primary?.kind).toBe("send");
     expect(step.body).toMatch(/(It replaces|They replace) the version sent before\./);
@@ -291,7 +291,7 @@ describe("the voyage an insurance certificate covers, matched to Sila's places a
 
 describe("a shipment asked of a broker after it sailed or arrived (W4)", () => {
   // the request read "arrives 7 Nov 2026" on the day the goods arrived, where the file's header said "Arrived"
-  const x = { id: "SF-1", importer: "gulf", exporter: "ningbo", goods: b("Tiles"), mode: "sea" as const, post: "spb", etd: "2026-09-20T00:00:00.000Z", eta: "2026-10-01T00:00:00.000Z" };
+  const x = { id: "SF-1", importer: "gorizont", exporter: "ningbo", goods: b("Tiles"), mode: "sea" as const, post: "spb", etd: "2026-09-20T00:00:00.000Z", eta: "2026-10-01T00:00:00.000Z" };
   it("reads the arrival as done from its day, in both languages", () => {
     expect(askedLine(st, x, true).en).toContain("arrived 1 Oct 2026");
     expect(askedLine(st, x, true).ar).toContain("وصلت");
@@ -308,16 +308,16 @@ describe("a busy broker's requests, the first to arrive first (W6)", () => {
   // thirty shipments asked at once read the latest asked first, with no date: one whose goods had arrived came eighth
   it("orders them by arrival, those with none last, and says the arrival under each", () => {
     const ask = (eta?: string) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...(eta ? { etd: "2026-09-01T00:00:00.000Z", eta } : {}) }) as string;
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...(eta ? { etd: "2026-09-01T00:00:00.000Z", eta } : {}) }) as string;
     const far = ask("2026-10-20T00:00:00.000Z"), none = ask(), came = ask("2026-09-28T00:00:00.000Z"), near = ask("2026-10-03T00:00:00.000Z");
-    const asked = shipmentsAskedOf(st, "mirqab").filter((x) => [far, none, came, near].includes(x.id));
+    const asked = shipmentsAskedOf(st, "tpartner").filter((x) => [far, none, came, near].includes(x.id));
     expect(asked.map((x) => x.id)).toEqual([came, near, far, none]);
     expect(askedDeskLine(asked[0], "2026-10-01").en).toBe("Desk lamps · arrived 28 Sept 2026".replace("Desk lamps", asked[0].goods.en));
     expect(askedDeskLine(asked[1], "2026-10-01").en).toMatch(/ · arrives 3 Oct 2026$/);
     expect(askedDeskLine(asked[3], "2026-10-01").en).toMatch(/ · arrival not known yet$/);
     expect(askedDeskLine(asked[3], "2026-10-01").ar).toMatch(/موعد الوصول غير معروف بعد$/);
     // the desk says it under each request, in that order (desk-page.ts deskPage, what the broker's desk draws)
-    const rows = deskPage(meOf("mirqab"), Date.parse(AT)).find((b) => b.id === "needs you")!.rows!.filter((r) => [far, none, came, near].includes(r.key!));
+    const rows = deskPage(meOf("tpartner"), Date.parse(AT)).find((b) => b.id === "needs you")!.rows!.filter((r) => [far, none, came, near].includes(r.key!));
     expect(rows.map((r) => r.key)).toEqual([came, near, far, none]);
     for (const r of rows) expect(r.line).toEqual(askedDeskLine(asked.find((x) => x.id === r.key)!));
   });
@@ -333,12 +333,12 @@ describe("a busy broker's requests, the first to arrive first (W6)", () => {
   it("lists the documents due by day, then by arrival, each line naming its file", () => {
     // fifteen files all due today, in no order, and two of one supplier's files of the same goods read alike
     const later = open({ etd: "2026-09-20T00:00:00.000Z", eta: "2026-10-20T00:00:00.000Z" }), sooner = open({ etd: "2026-09-20T00:00:00.000Z", eta: "2026-10-03T00:00:00.000Z" });
-    const due = dueAcross(st, [file(later), file(sooner)], "mirqab", actor("mirqab"), Date.parse(AT));
+    const due = dueAcross(st, [file(later), file(sooner)], "tpartner", actor("tpartner"), Date.parse(AT));
     const firstOf = (id: string) => due.findIndex((g) => g.s.id === id);
     expect(firstOf(sooner)).toBeGreaterThanOrEqual(0);
     expect(firstOf(sooner)).toBeLessThan(firstOf(later));
     // each line on the desk names its file, the sooner to arrive first (desk-page.ts deskPage, what the desk draws)
-    const rows = deskPage(meOf("mirqab"), Date.parse(AT)).find((b) => b.id === "documents due")!.rows!.filter((r) => [later, sooner].includes(r.meta?.ref ?? ""));
+    const rows = deskPage(meOf("tpartner"), Date.parse(AT)).find((b) => b.id === "documents due")!.rows!.filter((r) => [later, sooner].includes(r.meta?.ref ?? ""));
     expect(rows.length).toBeGreaterThan(1);
     expect(rows.findIndex((r) => r.meta?.ref === sooner)).toBeLessThan(rows.findIndex((r) => r.meta?.ref === later));
     for (const r of rows) expect(r.key).toContain(r.meta!.ref!);
@@ -526,7 +526,7 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     expect(file(id).checklist.find((i) => i.type === "INV")!.state).not.toBe("needs_correction");
     // the broker sees it before signing; customs never does
     expect(govChecks(file(id)).some((c) => c.key === "proforma")).toBe(false);
-    expect(viewFor(st, "gulf").shipments.find((x) => x.id === id)!.checks.some((c) => c.key === "proforma")).toBe(true);
+    expect(viewFor(st, "gorizont").shipments.find((x) => x.id === id)!.checks.some((c) => c.key === "proforma")).toBe(true);
   });
   it("passes at the same prices, and on the importer's word that a change was agreed, until the invoice changes again", () => {
     const { id, send } = setUp();
@@ -537,8 +537,8 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     // the importer's to settle: its file leads with it where it would only wait, and Documents doesn't say there is
     // nothing for it to do (C1 by hand on Test, 8 November)
     const lead = () => {
-      const v = viewFor(st, "gulf"), s = v.shipments.find((x) => x.id === id)!, p = Object.values(v.people).find((x) => x.org === "gulf" && !x.left)!;
-      return planFor(s, { ws: "trade", org: v.orgs.gulf, person: p, actor: { org: "gulf", person: p.id }, admin: true, licensed: true, st: v } as never, Date.parse(AT), words as never);
+      const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!, p = Object.values(v.people).find((x) => x.org === "gorizont" && !x.left)!;
+      return planFor(s, { ws: "trade", org: v.orgs.gorizont, person: p, actor: { org: "gorizont", person: p.id }, admin: true, licensed: true, st: v } as never, Date.parse(AT), words as never);
     };
     const priced = lead();
     expect([priced.title, ...(priced.also ?? [])].some((x) => /^The invoice's prices differ from the proforma/.test(x))).toBe(true);
@@ -546,12 +546,12 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     expect(priced.also).toContain("The invoice's prices differ from the proforma: Unit price USD 0.80 on the invoice, USD 0.85 on the proforma. If the change was agreed with Ningbo Everbright Lighting, confirm it; if not, ask for a corrected commercial invoice.");
     // (with nothing else of its own, it leads, what it waits on under it)
     const sendable = file(id).checklist.filter((i) => i.doc).map((i) => i.doc!);
-    COMMANDS.releaseDocuments(st, imp, id, ["mirqab", "fts"], sendable);
+    COMMANDS.releaseDocuments(st, imp, id, ["tpartner", "fts"], sendable);
     const leads = lead();
     expect(leads).toMatchObject({ tone: "do", title: "The invoice's prices differ from the proforma", primary: { kind: "link", href: "#documents" } });
     expect(leads.body).toBe("Unit price USD 0.80 on the invoice, USD 0.85 on the proforma. If the change was agreed with Ningbo Everbright Lighting, confirm it; if not, ask for a corrected commercial invoice.");
     expect(leads.also?.length).toBeGreaterThan(0);
-    expect(checklistCard(st, file(id), "gulf", Date.parse(AT)).nothingForYou).toBe(false);
+    expect(checklistCard(st, file(id), "gorizont", Date.parse(AT)).nothingForYou).toBe(false);
     COMMANDS.confirmPriceChange(st, imp, id);
     expect([lead().title, ...(lead().also ?? [])].some((x) => /prices differ from the proforma/.test(x))).toBe(false);
     expect(check(id)?.state).toBe("pass");
@@ -602,7 +602,7 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     const ar = ownWarnings({ ...s, checks: [...s.checks, terms] }, inv, "ningbo").map((w) => w.ar);
     expect(ar.filter((w) => /نسخة مصححة/.test(w))).toHaveLength(1);
     // nothing for another company reading the same row
-    expect(ownWarnings(s, inv, "gulf")).toEqual([]);
+    expect(ownWarnings(s, inv, "gorizont")).toEqual([]);
     // the supplier's page (by link and in its account) says them on the row: its asked row's card carries them
     expect(askedRowCard(st, s, "ningbo", supplier, inv, Date.parse(AT), () => undefined).warnings.map((w) => w.en)).toEqual(ownWarnings(s, inv, "ningbo").map((w) => w.en));
   });
@@ -634,7 +634,7 @@ describe("a corrected version, said as one (owner, 7 Nov: small)", () => {
     // the sum of the lines, "total 33,700 → 31,000", which the paper never printed)
     const two = (v: number) => ({ ...first, total: 17400 + v, lines: [{ ...line(14.5), qty: 1200, value: 17400 }, { ...line(6.8), qty: 2000, unitPrice: 6.8, value: v }] }) as typeof first;
     expect(versionChanges(two(16300), two(13600))).toEqual({ en: "line 2 amount 16,300 → 13,600", ar: "البند 2: القيمة من 16,300 إلى 13,600" });
-    const told = st.notices.filter((x) => x.org === "gulf" && /corrected/.test(x.title.en));
+    const told = st.notices.filter((x) => x.org === "gorizont" && /corrected/.test(x.title.en));
     expect(told.at(-1)?.title.en).toMatch(/^Commercial invoice corrected · /);
     expect(told.at(-1)?.body.en).toMatch(/: unit price 5\.80 → 8\.50, total 58 → 85$/);
   });
@@ -863,14 +863,14 @@ describe("A button named after a company wraps on a phone (phone pass, 9 Nov)", 
 
 describe("a bank releasing the documents signs to the goods consigned to it too (manual run 16, M164)", () => {
   it("says the goods go with the documents while they are held for it, and only then", () => {
-    const s = structuredClone(file(open({ payment: "lc", bank: "qibla" })));
-    const set = { id: "BDS-T", shipment: s.id, to: "qibla", docs: [], acts: [] } as unknown as Parameters<typeof recordActWords>[2];
+    const s = structuredClone(file(open({ payment: "lc", bank: "severny" })));
+    const set = { id: "BDS-T", shipment: s.id, to: "severny", docs: [], acts: [] } as unknown as Parameters<typeof recordActWords>[2];
     const title = (x: typeof s, pick: Parameters<typeof recordActWords>[3]) => recordActWords(st, x, set, pick).signTitle;
-    const held = { ...s, bankHold: { bank: "qibla" } };
+    const held = { ...s, bankHold: { bank: "severny" } };
     expect(title(held, "released").en).toMatch(/^.+, with the goods consigned to you: set BDS-T$/);
     expect(title(held, "released").ar).toMatch(/ومعها البضاعة المرسلة إليكم/);
     // (released already, held for another bank, nothing held, or another act: the act alone)
-    expect(title({ ...held, bankHold: { bank: "qibla", released: { at: AT, ref: "R1", by: "p-x" } } }, "released").en).not.toMatch(/goods/);
+    expect(title({ ...held, bankHold: { bank: "severny", released: { at: AT, ref: "R1", by: "p-x" } } }, "released").en).not.toMatch(/goods/);
     expect(title({ ...s, bankHold: { bank: "other" } }, "released").en).not.toMatch(/goods/);
     expect(title(s, "released").en).not.toMatch(/goods/);
     expect(title(held, "complying").en).not.toMatch(/goods/);
@@ -946,7 +946,7 @@ describe("a document sent back for correction after its deadline isn't late on t
     expect(askedDueWords(st, st.shipments[0], it, now)).toBeUndefined();
   });
   it("a warning its document was sent back for is said once, as the reason (manual run E1)", () => {
-    // (the supplier's row read "Italy on the invoice, Spain when the file was opened" and, under it, "Al-Waha Customs
+    // (the supplier's row read "Italy on the invoice, Spain when the file was opened" and, under it, "Oazis Customs
     // Clearance asked for the correction: Italy on the invoice, Spain when the file was opened")
     const detail = { en: "Italy on the invoice, Spain when the file was opened", ar: "إيطاليا في الفاتورة، وإسبانيا عند فتح الملف" };
     const checks = [{ key: "origin", label: { en: "Origin agrees", ar: "المنشأ متطابق" }, state: "warn" as const, docs: ["D1"], detail }];
@@ -961,14 +961,14 @@ describe("a document sent back for correction after its deadline isn't late on t
 describe("declining a shipment says whom it tells (manual run E2)", () => {
   beforeEach(() => { resetEnv(); setEnv({ sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
   it("under a title that names only the file, the line names the importer; under an appointment's, which names it, \"it\"", () => {
-    const shipment = { importer: "gulf", file: "SF-26-01025" }, appointment = { importer: "gulf" };
-    const gulf = st.orgs.gulf.short;
+    const shipment = { importer: "gorizont", file: "SF-26-01025" }, appointment = { importer: "gorizont" };
+    const gorizont = st.orgs.gorizont.short;
     for (const lang of ["en", "ar"] as const) {
-      expect(brokerDeclineTitle(st, shipment)[lang]).not.toContain(gulf[lang]);
-      expect(brokerDeclineLine(st, shipment)[lang]).toContain(gulf[lang]);
-      expect(brokerDeclineTitle(st, appointment)[lang]).toContain(gulf[lang]);
+      expect(brokerDeclineTitle(st, shipment)[lang]).not.toContain(gorizont[lang]);
+      expect(brokerDeclineLine(st, shipment)[lang]).toContain(gorizont[lang]);
+      expect(brokerDeclineTitle(st, appointment)[lang]).toContain(gorizont[lang]);
     }
-    expect(brokerDeclineLine(st, shipment).en).toBe(`${gulf.en} is told, and chooses another broker for it.`);
+    expect(brokerDeclineLine(st, shipment).en).toBe(`${gorizont.en} is told, and chooses another broker for it.`);
   });
 });
 
@@ -985,7 +985,7 @@ describe("an order the supplier declined (manual run E2)", () => {
     const s = st.shipments.find((x) => x.id === id)!;
     expect(canAskDocument(st, s, supplier)).toBe(false);
     expect(canAskDocument(st, s, imp)).toBe(true);
-    expect(() => COMMANDS.askDocument(st, supplier, id, "PL", "gulf")).toThrow(/Only a company on the file/);
+    expect(() => COMMANDS.askDocument(st, supplier, id, "PL", "gorizont")).toThrow(/Only a company on the file/);
   });
 });
 

@@ -34,14 +34,14 @@ const CONFIGS: Config[] = [
   ...(["paper", "ebl", "swb"] as BlKind[]).flatMap((billKind) => PAYS.flatMap((p) => [
     { mode: "sea" as Mode, billKind, ...p, incoterm: "CIF Saint Petersburg" },
     { mode: "sea" as Mode, billKind, ...p, incoterm: "CFR Saint Petersburg" },
-    { mode: "sea" as Mode, billKind, ...p, incoterm: "FOB Ningbo", forwarder: "wafra" },
+    { mode: "sea" as Mode, billKind, ...p, incoterm: "FOB Ningbo", forwarder: "severput" },
   ])),
   ...PAYS.flatMap((p) => [
     { mode: "air" as Mode, ...p, incoterm: "CPT Moscow" },
     { mode: "air" as Mode, ...p, incoterm: "CIP Russia" },
-    { mode: "air" as Mode, ...p, incoterm: "FCA Shanghai", forwarder: "wafra" },
+    { mode: "air" as Mode, ...p, incoterm: "FCA Shanghai", forwarder: "severput" },
     { mode: "land" as Mode, ...p, incoterm: "DAP Pogranichny" },
-    { mode: "land" as Mode, ...p, incoterm: "EXW Riyadh", forwarder: "wafra" },
+    { mode: "land" as Mode, ...p, incoterm: "EXW Riyadh", forwarder: "severput" },
   ]),
 ];
 const nameOf = (c: Config) => [c.mode, c.billKind, c.payment === "cad" ? `cad-${c.collection}` : c.payment, c.incoterm.split(" ")[0], c.forwarder ? "forwarder" : ""].filter(Boolean).join(", ");
@@ -74,7 +74,7 @@ function forbidden(c: Config): { why: string; re: RegExp }[] {
 
 let st: State;
 let now = AT;
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const personOf = (org: string) => Object.values(st.people).find((p) => p.org === org && !p.left)!;
 const actor = (org: string) => ({ org, person: personOf(org).id });
@@ -175,18 +175,18 @@ function texts(id: string, where: string): { where: string; en: string; ar: stri
 }
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
-beforeEach(() => { resetEnv(); now = AT; setEnv({ fabricate: false, now: () => now }); st = seed(iso(AT)); st.orgs.qibla.verified = "verified"; });
+beforeEach(() => { resetEnv(); now = AT; setEnv({ fabricate: false, now: () => now }); st = seed(iso(AT)); st.orgs.severny.verified = "verified"; });
 
 const hits: string[] = [];
 describe("every text on a file follows what the file is", () => {
   for (const c of CONFIGS) it(nameOf(c), () => {
-    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "mirqab", exporter: "ningbo", currency: "USD", country: c.mode === "land" ? "SA" : "CN",
+    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", country: c.mode === "land" ? "SA" : "CN",
       codes: [c.mode === "air" ? SALMON : LAMPS], post: c.mode === "air" ? "airport" : c.mode === "land" ? "pogranichny" : "spb", ...c,
       etd: iso(AT + 10 * DAY), eta: iso(AT + (c.mode === "sea" ? 30 : c.mode === "air" ? 12 : 14) * DAY) } as NewShipment) as string;
     const seen: { where: string; en: string; ar: string }[] = [...texts(id, "opened")];
     // a collection goes through the importer's bank, which the importer names; by sea the shipping agent at Saint Petersburg is
     // named when no forwarder delivers (by air and road, the forwarder or the carrier itself)
-    if (c.payment === "cad") { COMMANDS.nameBank(st, imp, id, "qibla"); seen.push(...texts(id, "bank named")); }
+    if (c.payment === "cad") { COMMANDS.nameBank(st, imp, id, "severny"); seen.push(...texts(id, "bank named")); }
     if (c.mode === "sea" && !c.forwarder) { COMMANDS.correctDetails(st, imp, id, { agent: "gma" }); seen.push(...texts(id, "agent named")); }
     let n = 1;
     for (let round = 0; round < 60; round++) {
@@ -194,9 +194,9 @@ describe("every text on a file follows what the file is", () => {
       const lc = s.checklist.find((i) => i.type === "LC" && isOpen(i));
       const pf = s.checklist.find((i) => i.type === "PROFORMA");
       if (lc && (!pf || pf.doc)) {
-        if (!s.bank) COMMANDS.shareWithBank(st, imp, id, "qibla", pf?.doc ? [pf.doc] : [], [lc.key]);
+        if (!s.bank) COMMANDS.shareWithBank(st, imp, id, "severny", pf?.doc ? [pf.doc] : [], [lc.key]);
         const it = file(id).checklist.find((i) => i.type === "LC")!;
-        FORM.submitDocument(st, actor("qibla"), id, it.key, { name: "lc.pdf", size: 1000, sha256: "ab".repeat(32) }, "link", undefined, entered(file(id), "LC", n++));
+        FORM.submitDocument(st, actor("severny"), id, it.key, { name: "lc.pdf", size: 1000, sha256: "ab".repeat(32) }, "link", undefined, entered(file(id), "LC", n++));
         seen.push(...texts(id, "credit issued"));
         continue;
       }
@@ -213,8 +213,8 @@ describe("every text on a file follows what the file is", () => {
       try { send(id, it.key, n++); } catch { it.state = "checked"; }
       seen.push(...texts(id, `after ${it.type}`));
     }
-    try { COMMANDS.prepareDeclaration(st, { org: "mirqab", person: "p-khalid" }, id); seen.push(...texts(id, "prepared")); } catch { /* the scenario test walks the declaration */ }
-    try { COMMANDS.approveDeclaration(st, { org: "mirqab", person: "p-khalid" }, id); seen.push(...texts(id, "approved")); } catch { /* as above */ }
+    try { COMMANDS.prepareDeclaration(st, { org: "tpartner", person: "p-orlov" }, id); seen.push(...texts(id, "prepared")); } catch { /* the scenario test walks the declaration */ }
+    try { COMMANDS.approveDeclaration(st, { org: "tpartner", person: "p-orlov" }, id); seen.push(...texts(id, "approved")); } catch { /* as above */ }
     const problems = new Set<string>();
     // the seller insures and gives the buyer the certificate only where the terms make it (Incoterms 2020 CIF and CIP, A5)
     const insured = file(id).checklist.some((i) => i.type === "INSCERT");

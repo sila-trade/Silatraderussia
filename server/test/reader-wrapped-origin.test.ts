@@ -34,7 +34,7 @@ describe("a certificate's exporter and producer in one block", () => {
   const coo = (label: string) => readRows("origin", [
     line(720, [["Certificate no.", 46, 110]]), line(708, [["BCCI-COO-26-88142", 46, 140]]),
     line(650, [[label, 46, 130], ["Consignee", 304, 360]]),
-    line(638, [["Qassim Polymer Industries Co.", 46, 170], ["Khimki Office Furniture Co. W.L.L. w6", 304, 470]]),
+    line(638, [["Qassim Polymer Industries Co.", 46, 170], ["Khimki Office Furniture LLC w6", 304, 470]]),
   ]).producerName?.value;
   it("is read as the producer, in either order", () => {
     for (const l of ["Exporter / producer", "Producer / exporter", "Exporter and manufacturer", "Producer & exporter", "Producer"]) expect(coo(l), l).toBe("Qassim Polymer Industries Co.");

@@ -128,12 +128,12 @@ describe("the ledger in the database", () => {
   });
 
   it("checks a row against its latest event across histories, whichever history sorts first", async () => {
-    // the appointment came in with Sila's import (org:sila); Gulf Horizon changes it later, in its own history (org:gulf)
-    const gulf: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "trade", actor: { org: "gulf", person: "p-fatima" } };
-    const shared = (await pool.query<{ on: boolean }>("select (data->>'shareWithCustoms')::boolean as on from mandates where id = 'MDT-GULF-MIRQAB'")).rows[0].on;
-    await execute(pool, gulf, "setMandateSharing", ["MDT-GULF-MIRQAB", !shared], "ledger-k3");
-    const chains = (await pool.query<{ chain: string }>("select distinct chain from ledger_events e, jsonb_array_elements(e.body->'rows') r where r->>'id' = 'MDT-GULF-MIRQAB'")).rows.map((r) => r.chain).sort();
-    expect(chains).toEqual(["org:gulf", "org:sila"]);
+    // the appointment came in with Sila's import (org:sila); Gorizont changes it later, in its own history (org:gorizont)
+    const gorizont: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "trade", actor: { org: "gorizont", person: "p-sokolova" } };
+    const shared = (await pool.query<{ on: boolean }>("select (data->>'shareWithCustoms')::boolean as on from mandates where id = 'MDT-GORIZONT-TPARTNER'")).rows[0].on;
+    await execute(pool, gorizont, "setMandateSharing", ["MDT-GORIZONT-TPARTNER", !shared], "ledger-k3");
+    const chains = (await pool.query<{ chain: string }>("select distinct chain from ledger_events e, jsonb_array_elements(e.body->'rows') r where r->>'id' = 'MDT-GORIZONT-TPARTNER'")).rows.map((r) => r.chain).sort();
+    expect(chains).toEqual(["org:gorizont", "org:sila"]);
     expect((await checkLedger(pool)).problems).toEqual([]);
   });
 

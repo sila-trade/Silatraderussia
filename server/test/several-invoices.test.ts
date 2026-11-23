@@ -12,7 +12,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // and packages, delivery terms) and each invoice adds up on its own. One nobody has sent anything for can be taken off.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "mirqab", person: "p-khalid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "tpartner", person: "p-orlov" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, key: string) => file(id).checklist.find((i) => i.key === key)!;
@@ -22,9 +22,9 @@ const line = (qty: number, unitPrice: number, value = qty * unitPrice) => ({ hs:
 const open = () => {
   const id = COMMANDS.createShipment(st, imp, {
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "swb",
+    codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "swb",
   }) as string;
-  COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
 };
@@ -53,7 +53,7 @@ describe("a transport document covering several invoices", () => {
     // the broker and the supplier may add one too; a third is numbered on
     COMMANDS.addInvoice(st, broker, id);
     expect(file(id).checklist.filter((i) => i.part === 3).map((i) => i.type)).toEqual(["INV"]);
-    expect(() => COMMANDS.addInvoice(st, { org: "wafra", person: "p-x" }, id)).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(() => COMMANDS.addInvoice(st, { org: "severput", person: "p-x" }, id)).toThrow(expect.objectContaining({ code: "not_now" }));
   });
 
   it("asks each invoice's packing list until that invoice gives each line's packages and weights (Customs Instruction 43/2024)", () => {

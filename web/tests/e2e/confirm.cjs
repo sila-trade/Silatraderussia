@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   await p.goto(B + "/login/"); await p.evaluate(() => localStorage.clear());
 
   // Sila's admin sees what waits, and can't change it
-  await as("admin", "sila", "p-mariam", "/admin/reviews/");
+  await as("admin", "sila", "p-grigorieva", "/admin/reviews/");
   let t = await text();
   ok(/Uncertain reads/.test(await p.locator("h1").innerText()) && /Waiting for the sender to confirm/.test(t) && /Siam Tyre Industry/.test(t) && /Hansa/.test(t), "admin: uncertain reads, waiting for the sender");
   ok(!(await p.getByRole("button", { name: /^Confirm$|^Correct$/ }).count()) && !(await p.locator("main input").count()), "admin: no confirm, no correct, no field to edit");
@@ -49,11 +49,11 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   ok(r.state === "corrected" && r.value === "AT" && (coo.lines ?? []).every((l) => l.origin === "AT"), "Hansa's correction is recorded and applied to the certificate");
 
   // and now the file's own check sees the corrected origin against what the file declares; the certificate goes back
-  await as("trade", "sahara", "p-hamad", "/trade/shipment/?id=SF-26-0409#checks");
+  await as("trade", "yugstroy", "p-akuznetsov", "/trade/shipment/?id=SF-26-0409#checks");
   ok(/Origin agrees and is certified/.test(await text()) && /Germany on the file and the invoice, Austria on the certificate of origin/.test(await text()), "importer: the origin check shows the certificate differs");
   s = await st();
   ok(s.shipments.find((x) => x.id === "SF-26-0409").checklist.find((i) => i.type === "COO").state === "needs_correction", "the certificate of origin goes back to Hansa to correct");
-  await as("admin", "sila", "p-mariam", "/admin/reviews/");
+  await as("admin", "sila", "p-grigorieva", "/admin/reviews/");
   t = await text();
   ok(/Confirmed by the sender/.test(t) && /Corrected/.test(t) && /read as DE/.test(t), "admin: the history shows the correction");
 

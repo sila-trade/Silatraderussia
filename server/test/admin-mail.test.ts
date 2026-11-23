@@ -26,8 +26,8 @@ beforeAll(async () => {
     await pool.query("update people set user_id = $1 where id = $2", [user, person]);
     return `sila_session=${(await createSession(pool, user, { mfaDone: true, person })).token}`;
   };
-  admin = await seat("mariam@mail-view.example", "p-mariam");
-  trader = await seat("khalid@mail-view.example", "p-khalid");
+  admin = await seat("mariam@mail-view.example", "p-grigorieva");
+  trader = await seat("khalid@mail-view.example", "p-orlov");
 });
 afterAll(async () => { await close(); });
 

@@ -10,7 +10,7 @@ import { seesDoc } from "@core/view";
 // new version from that company: it replaces the latest one and goes to whoever had the earlier.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 const FILE = "SF-26-0412";
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;

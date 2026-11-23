@@ -152,8 +152,8 @@ function matrix(k) {
       text: `${imp.name} undertakes not to dispose of the chemicals imported under this shipment and to keep them in its warehouse until the Environment Public Authority's laboratories give their results.` }));
     add(/^Approval from the Directorate General of Civil Aviation/, cert("Approval for the import of unmanned aircraft", f.certs?.dgca ?? "DGCA", "Directorate General of Civil Aviation and the Ministry of Interior, General Department of Security Systems", { lines: ["State of Russia"] }));
     add(/^Type approval \(Roskomnadzor\)/, cert("Type approval certificate", f.certs?.rkn ?? "Roskomnadzor", "Communication and Information Technology Regulatory Authority", { lines: ["State of Russia"], models: f.lines.map((l) => l.model).filter(Boolean).join(", ") }));
-    add(/^Bank transfer confirmation/, { pdf: () => C.certificate(null, { title: "MT103 single customer credit transfer", number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), issuer: C.BANKS.gulf.name, text: `Ordering customer ${imp.name}; beneficiary ${sup.name}, ${sup.bank?.account}; ${f.currency} ${R.value}.` }),
-      fill: () => fields({ number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), currency: f.currency, total: R.value, issuingBody: C.BANKS.gulf.name }) });
+    add(/^Bank transfer confirmation/, { pdf: () => C.certificate(null, { title: "MT103 single customer credit transfer", number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), issuer: C.BANKS.gorizont.name, text: `Ordering customer ${imp.name}; beneficiary ${sup.name}, ${sup.bank?.account}; ${f.currency} ${R.value}.` }),
+      fill: () => fields({ number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), currency: f.currency, total: R.value, issuingBody: C.BANKS.gorizont.name }) });
     add(/^Bill of exchange/, { pdf: () => C.certificate(null, { title: "Bill of exchange", number: `${f.key.toUpperCase()}-BOE-${R.n}`, date: D.inv, issuer: sup.name, text: `At ${f.collection?.tenorDays ?? 0} days after sight pay to the order of ${sup.bank?.name} ${f.currency} ${R.value}, drawn on ${imp.name}.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-BOE-${R.n}`, date: D.inv, currency: f.currency, total: R.value }) });
     add(/request|advice|Bank's/i, { pdf: () => C.certificate(null, { title: "Advice of documents for collection", number: `${f.key.toUpperCase()}-ADV-${R.n}`, date: day(0), issuer: f.collection?.bank.name ?? f.lc?.bank.name ?? "Bank", text: `Documents received for collection from ${sup.name}, drawn on ${imp.name}: ${f.currency} ${R.value}, ${f.collection?.da ? "against your acceptance of the draft" : "against payment"}.` }),
@@ -703,7 +703,7 @@ function matrix(k) {
       answer: `The price is the one agreed in the proforma ${f.key.toUpperCase()}-PI-${n}; the supplier's price list and the contract will be handed to the inspecting officer.`,
     };
     // by sea, the agent at Saint Petersburg from Sila's directory issues the delivery order
-    R.agentOrg = f.post === "spb" ? ctx.orgs?.shamiya : undefined;
+    R.agentOrg = f.post === "spb" ? ctx.orgs?.kronshtadt : undefined;
     // a paper bill under the banks goes to the shipper's order, endorsed on through them; anything else names the importer
     R.consignee = (f.lc || f.collection) && /Paper/.test(String(f.bill)) ? f.supplier.name : f.importer.name;
     R.docs = docs(R);

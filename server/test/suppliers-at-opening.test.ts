@@ -14,7 +14,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // on its first six digits keeps the importer's twelve.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, ningbo = { org: "ningbo", person: "p-chen" }, jebel = { org: "jebel", person: "p-rashid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, ningbo = { org: "ningbo", person: "p-chen" }, jebel = { org: "jebel", person: "p-rashid" };
 const LAMPS = "9405420039", TRIKES = "9503001001", RICE = "1006302100";
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -22,7 +22,7 @@ const item = (id: string, t: string, part?: number) => file(id).checklist.find((
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code; } };
 const base: NewShipment = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
-  codes: [LAMPS], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment;
+  codes: [LAMPS], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment;
 const line = (hs: string, desc: string) => ({ desc: { en: desc, ar: desc }, hs, qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" });
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -44,11 +44,11 @@ describe("several suppliers at opening", () => {
     // was numbered there, D251; a coined name, manual run M8 F76, D539)
     const inv = (org: string) => viewFor(st, org).shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === "INV" && i.part === 2)!.label;
     expect(inv("jebel")).toEqual({ en: "Commercial invoice", ar: item(id, "INV").label.ar });
-    expect(inv("gulf")).toEqual(inv("jebel"));
+    expect(inv("gorizont")).toEqual(inv("jebel"));
     // its e-mails name its own goods, as its screen does; the importer's the file's
     expect(goodsSeenBy(st, s, "jebel")).toEqual(viewFor(st, "jebel").shipments.find((x) => x.id === id)!.goods);
     expect(goodsSeenBy(st, s, "jebel").en).not.toBe(s.goods.en);
-    expect(goodsSeenBy(st, s, "gulf")).toBe(s.goods);
+    expect(goodsSeenBy(st, s, "gorizont")).toBe(s.goods);
   });
 
   it("keeps each supplier's goods in place until its invoice states them, and the importer's code where six digits agree", () => {
@@ -132,7 +132,7 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
   it("each supplier sees only its own goods, the first too", () => {
     const id = COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] }) as string;
     expect(viewFor(st, "ningbo").shipments.find((x) => x.id === id)!.lines.map((l) => l.hs)).toEqual([LAMPS]);
-    expect(viewFor(st, "gulf").shipments.find((x) => x.id === id)!.lines.map((l) => l.hs)).toEqual([LAMPS, TRIKES]);
+    expect(viewFor(st, "gorizont").shipments.find((x) => x.id === id)!.lines.map((l) => l.hs)).toEqual([LAMPS, TRIKES]);
   });
 
   it("a file opened with its own lines keeps the further suppliers' goods too", () => {
@@ -147,19 +147,19 @@ describe("the shipping guarantee still out keeps the file on the desks (the owne
     const id = COMMANDS.createShipment(st, imp, base) as string;
     const s = file(id);
     s.agent = "gma";
-    s.declaration = { ...s.declaration, state: "filed", release: { on: AT, at: AT, by: "p-fatima", org: "gulf" } };
-    expect(guaranteeKeeps(st, s, "gulf")).toBe(false);
-    s.guarantee = { bank: "qibla", ref: "SG-1", on: AT, at: AT, by: "p-fatima" };
-    expect([guaranteeKeeps(st, s, "gulf"), guaranteeKeeps(st, s, "gma")]).toEqual([true, true]);
+    s.declaration = { ...s.declaration, state: "filed", release: { on: AT, at: AT, by: "p-sokolova", org: "gorizont" } };
+    expect(guaranteeKeeps(st, s, "gorizont")).toBe(false);
+    s.guarantee = { bank: "severny", ref: "SG-1", on: AT, at: AT, by: "p-sokolova" };
+    expect([guaranteeKeeps(st, s, "gorizont"), guaranteeKeeps(st, s, "gma")]).toEqual([true, true]);
     s.guarantee.back = { at: AT, by: "p-gma" };
-    expect([guaranteeKeeps(st, s, "gulf"), guaranteeKeeps(st, s, "gma")]).toEqual([true, false]);
+    expect([guaranteeKeeps(st, s, "gorizont"), guaranteeKeeps(st, s, "gma")]).toEqual([true, false]);
     // returned to a bank working outside Sila: its cancellation is its own system's, the file is done for the importer
-    s.guarantee.returned = { at: AT, by: "p-fatima" };
-    expect(guaranteeKeeps(st, s, "gulf")).toBe(false);
+    s.guarantee.returned = { at: AT, by: "p-sokolova" };
+    expect(guaranteeKeeps(st, s, "gorizont")).toBe(false);
     // a bank on Sila: the importer keeps it until the bank records it cancelled
-    st.orgs.qibla.member = true;
-    expect(guaranteeKeeps(st, s, "gulf")).toBe(true);
-    s.guarantee.cancelled = { at: AT, by: "p-dalal" };
-    expect(guaranteeKeeps(st, s, "gulf")).toBe(false);
+    st.orgs.severny.member = true;
+    expect(guaranteeKeeps(st, s, "gorizont")).toBe(true);
+    s.guarantee.cancelled = { at: AT, by: "p-romanova" };
+    expect(guaranteeKeeps(st, s, "gorizont")).toBe(false);
   });
 });

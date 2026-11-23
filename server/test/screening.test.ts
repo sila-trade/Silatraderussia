@@ -38,7 +38,7 @@ const served: Record<string, string> = {};
 const mirror: Getter = async (url) => {
   // the Global LEI register, as recorded from its API
   if (url.startsWith("https://api.gleif.org/")) {
-    const f = url.includes("/registration-authorities/RA000420") ? "ra.json" : url.includes("fulltext%5D=agility") ? "search.json" : "";
+    const f = url.includes("/registration-authorities/RA000420") ? "ra.json" : url.includes("fulltext%5D=severny") ? "search.json" : "";
     return f ? { status: 200, body: fs.readFileSync(path.join(__dirname, "fixtures", "gleif", f)), type: "application/vnd.api+json", url } : { status: 200, body: Buffer.from('{"data":[]}'), type: "application/vnd.api+json", url };
   }
   const file = path.basename(new URL(url).pathname), id = file.replace(/\.(xml|csv)$/, "");
@@ -126,7 +126,7 @@ describe("matching a name", () => {
     expect(index.screen({ kind: "company", name: "VTB Bank PJSC" })[0]).toMatchObject({ list: "us", ref: "US-SSI-17013" });
   });
   it("doesn't match on legal forms, common company words, or a person's single name", () => {
-    expect(words("Gorizont Trade LLC")).toEqual(["gulf", "horizon", "trading"]);
+    expect(words("Gorizont Trade LLC")).toEqual(["gorizont", "horizon", "trading"]);
     expect(nameMatch("company", words("General Trading Company"), words("General Trading Est."))).toBeNull();
     expect(index.screen({ kind: "company", name: "Gorizont Trade LLC" })).toEqual([]);
     expect(index.screen({ kind: "company", name: "Melli Logistics" })).toEqual([]);
@@ -162,11 +162,11 @@ describe("screening on Sila", () => {
     // every viewer sees which lists, and when the companies in view were screened
     const st = await imp.state();
     expect(st.screening?.lists.map((l) => l.id)).toEqual(["un", "eu", "ofac", "uk", "us"]);
-    expect(st.screening?.orgs.gulf).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(st.screening?.orgs.gorizont).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
   it("a company registering is screened onto the evidence Sila's reviewer decides on", async () => {
-    const reg = (name: string, email: string) => new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name, cr: `CR-${email.length}77`, city: "Moscow", email: `info@${email}`, licence: "IL-2026-01", customsCode: "100001" }, person: { name: "Huda Al-Sabah", role: "Owner", email: `owner@${email}` }, password: "a-long-new-password-1" });
+    const reg = (name: string, email: string) => new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name, cr: `CR-${email.length}77`, city: "Moscow", email: `info@${email}`, licence: "IL-2026-01", customsCode: "100001" }, person: { name: "Galina Sokolova", role: "Owner", email: `owner@${email}` }, password: "a-long-new-password-1" });
     expect((await reg("Al Rasheed Trust Co.", "rasheed.example")).statusCode).toBe(201);
     expect((await reg("Blue Pearl Foodstuff", "bluepearl.example")).statusCode).toBe(201);
     // until the screening has run, the reviewer sees that it hasn't
@@ -228,14 +228,14 @@ describe("screening on Sila", () => {
     expect((await imp.cmd("addMember", [{ name: "Usama Bin Ladin", email: "u.bl@gorizont-trade.ru", title: "Director", admin: true }])).json().changed).toBe(true);
     expect((await screenDue(pool, quiet, heard)).raised).toBe(1);
     const st = await admin.state();
-    const gulf = st.orgs.gulf as Org;
-    expect(gulf.kyb).toBeUndefined();
-    expect(gulf.alerts?.[0]).toMatchObject({ kind: "sanctions", state: "open", text: { en: expect.stringMatching(/^Usama Bin Ladin, who signs for the company, may be .* on the US SDN list \(SDN-6365\)/) } });
-    expect(kybStatus(gulf)).toBe("verified");
+    const gorizont = st.orgs.gorizont as Org;
+    expect(gorizont.kyb).toBeUndefined();
+    expect(gorizont.alerts?.[0]).toMatchObject({ kind: "sanctions", state: "open", text: { en: expect.stringMatching(/^Usama Bin Ladin, who signs for the company, may be .* on the US SDN list \(SDN-6365\)/) } });
+    expect(kybStatus(gorizont)).toBe("verified");
     expect(st.notices.some((n) => n.title.en === "Possible sanctions match: Gorizont Trade")).toBe(true);
     // that there is a possible match, who it might be and on which list are for Sila's reviewers alone: the company
     // itself (and anyone it deals with) sees none of it (owner, 3 Nov)
-    const own = (await imp.state()).orgs.gulf;
+    const own = (await imp.state()).orgs.gorizont;
     expect(own.alerts ?? []).toEqual([]);
     const reg = new Browser(); await reg.login("e.sokolova@gorizont-trade.ru");
     expect(JSON.stringify(await reg.state())).not.toMatch(/SDN-6365|BIN LADIN/);
@@ -294,7 +294,7 @@ describe("screening on Sila", () => {
     const check = async () => ((await admin.call("GET", "/api/ops")).json().checks as { name: string; ok: boolean; detail: string }[]).find((c) => c.name === "verification")!;
     // a company that registered three days ago and hasn't given its papers
     const r = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "Unfinished Trading Co.", cr: "CR-UNF-1", city: "Moscow", email: "info@unfinished.example", licence: "IL-UNF-1", customsCode: "100911" },
-      person: { name: "Hessa Al-Bader", role: "Owner", email: "hessa@unfinished.example" }, password: "unfinished-pass-2026-x" });
+      person: { name: "Ksenia Badaeva", role: "Owner", email: "hessa@unfinished.example" }, password: "unfinished-pass-2026-x" });
     expect(r.statusCode).toBe(201);
     const id = (await pool.query<{ id: string }>("select v.id from verifications v join orgs o on o.id = v.org where o.data->'name'->>'en' = 'Unfinished Trading Co.'")).rows[0].id;
     await pool.query("update verifications set created_at = now() where state = 'pending_review'");

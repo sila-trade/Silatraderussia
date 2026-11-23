@@ -23,8 +23,8 @@ const advise = (a: Parameters<typeof COMMANDS.sendAdvice>[1], file: string, setI
 
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0418";
-const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, seller = { org: "jebel", person: "p-rashid" };
-const officer = { org: "fts", person: "p-fahad" };
+const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" }, seller = { org: "jebel", person: "p-rashid" };
+const officer = { org: "fts", person: "p-petrov" };
 const NBK = { name: "VTB Bank", email: "tf@nbk.example", country: "RU" };
 let st: State;
 const file = (id = FILE) => st.shipments.find((s) => s.id === id)!;
@@ -88,7 +88,7 @@ describe("a set presented to the importer's bank, and the bank's own record of i
     expect(set).toMatchObject({ to: bank.id, through: "Emirates NBD, Dubai" });
     // the bank sees the presented documents, and the importer hears they were presented
     for (const d of set.docs) expect(seesDoc(st, file(), bank.id, d)).toBe(true);
-    expect(st.notices.some((n) => n.org === "gulf" && /presented the documents/.test(n.title.en))).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && /presented the documents/.test(n.title.en))).toBe(true);
     expect(() => COMMANDS.presentBankSet(st, seller, FILE, id, "")).toThrow(expect.objectContaining({ code: "already_presented" }));
     // the bank's decision, in order, with its own reference where it gives one; only the bank records it, once the
     // originals are with it
@@ -110,7 +110,7 @@ describe("a set presented to the importer's bank, and the bank's own record of i
     // the seller and the buyer have it (the broker declares from other papers), and it is in the file's record
     const heard = [...st.notices.filter((n) => `${n.title.en} ${n.body.en}`.includes("NBK-IMP-78")).map((n) => n.org),
       ...st.mails.filter((m) => `${m.subject.en} ${m.body?.en ?? ""}`.includes("NBK-IMP-78")).map((m) => m.to)];
-    expect([...new Set(heard)].sort()).toEqual(["gulf", "jebel"]);
+    expect([...new Set(heard)].sort()).toEqual(["gorizont", "jebel"]);
     expect(file().events.some((e) => e.action.en.includes("NBK-IMP-78"))).toBe(true);
   });
 
@@ -209,12 +209,12 @@ describe("a question from customs is a conversation on the file", () => {
     expect(q.state).toBe("open");
     expect(() => COMMANDS.replyQuestion(st, seller, FILE, q.id, { en: "Us", ar: "نحن" })).toThrow(expect.objectContaining({ code: "not_in_conversation" }));
     // (an agency only views on Sila: it has no say in customs' conversation, nor any other)
-    expect(() => COMMANDS.replyQuestion(st, { org: "rsn", person: "p-dana" }, FILE, q.id, { en: "?", ar: "?" })).toThrow(expect.objectContaining({ code: "view_only" }));
+    expect(() => COMMANDS.replyQuestion(st, { org: "rsn", person: "p-belova" }, FILE, q.id, { en: "?", ar: "?" })).toThrow(expect.objectContaining({ code: "view_only" }));
     COMMANDS.replyQuestion(st, broker, FILE, q.id, { en: "The supplier's warehouse in Jebel Ali", ar: "مستودع المورد في جبل علي" });
     expect(file().customs.questions.at(-1)).toMatchObject({ state: "answered" });
     COMMANDS.replyQuestion(st, officer, FILE, q.id, { en: "Send the stuffing report", ar: "أرسلوا تقرير التعبئة" });
     expect(file().customs.questions.at(-1)!.state).toBe("open");
-    expect(file().customs.questions.at(-1)!.thread!.map((x) => x.org)).toEqual(["mirqab", "fts"]);
+    expect(file().customs.questions.at(-1)!.thread!.map((x) => x.org)).toEqual(["tpartner", "fts"]);
     // one asking for a document still puts it on the checklist of whoever owes it
     COMMANDS.askQuestion(st, officer, FILE, { en: "The export declaration", ar: "بيان التصدير" }, "EXPORTDECL");
     expect(file().checklist.length).toBe(before + 1);
@@ -224,7 +224,7 @@ describe("a question from customs is a conversation on the file", () => {
 describe("the file's goods are named by the tariff", () => {
   it("the invoice's own words stay on the invoice: the file keeps the tariff's name, for every party", () => {
     setEnv({ fabricate: false });
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Mundra", codes: ["1006302100"], share: false, broker: "mirqab", forwarder: "wafra", payment: "open" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Mundra", codes: ["1006302100"], share: false, broker: "tpartner", forwarder: "severput", payment: "open" }) as string;
     const tariffName = file(id).goods;
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const line = { desc: { en: "1121 Basmati rice, golden sella", ar: "1121 Basmati rice, golden sella" }, hs: "1006302100", qty: 1000, unit: "bag", unitPrice: 30, value: 30000, netKg: 25000, grossKg: 25200, packages: 1000, origin: "IN" };
@@ -232,7 +232,7 @@ describe("the file's goods are named by the tariff", () => {
     expect(file(id).goods).toEqual(tariffName);
     expect(file(id).openedGoods).toBeUndefined();
     // the forwarder hasn't been given the invoice: the same name
-    expect(viewFor(st, "wafra").shipments.find((s) => s.id === id)!.goods).toEqual(tariffName);
+    expect(viewFor(st, "severput").shipments.find((s) => s.id === id)!.goods).toEqual(tariffName);
   });
 });
 

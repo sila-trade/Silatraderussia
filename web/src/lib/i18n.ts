@@ -168,7 +168,7 @@ export function tr(lang: Lang, key: DictKey): string {
   return inLangOf(DICT[key], lang);
 }
 
-/** An English possessive: "Nevsky Shipping Agency'" but "Al-Mirqab's". */
+/** An English possessive: "Nevsky Shipping Agency'" but "Tamozhenny Partner's". */
 export const owns = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 
 /** A name inside an English sentence: "Certificate of conformity (EAEU)" → "certificate of conformity (EAEU)", acronyms kept. */
@@ -222,7 +222,7 @@ export function listIn(xs: readonly unknown[], lang: Lang, o: ListHow = {}): str
 }
 /** A name as written, without the full stop it may end on (a tariff description), to put before a colon or a comma. */
 export const noStop = (s: string) => s.replace(/\.\s*$/, "");
-/** "for" in Arabic before a noun: "للاعتماد" before the article, "لميناء" before an Arabic word, "لـWafrah" before a Latin name. */
+/** "for" in Arabic before a noun: "للاعتماد" before the article, "لميناء" before an Arabic word, "لـVolga" before a Latin name. */
 export const arFor = (x: string) => (x.startsWith("ال") ? `لل${x.slice(2)}` : /^[\u0600-\u06ff]/.test(x) ? `ل${x}` : `لـ${x}`);
 
 const PLACE_AR: Record<string, string> = { "Saint Petersburg": "سانت بطرسبرغ", Novorossiysk: "نوفوروسيسك", Vladivostok: "فلاديفوستوك", Moscow: "موسكو", Sheremetyevo: "شيريميتيفو", Pogranichny: "بوغرانيتشني", "Kani-Kurgan": "كاني-كورغان", "Verkhny Lars": "فيرخني لارس", Russia: "روسيا" };
@@ -324,9 +324,9 @@ export const isolateNames = (s: string) => {
   return rtlBeforeNumbers(named.replace(stopBeforeArabicMark, "\u2068$1\u2069"));
 };
 /**
- * A Latin name or a reference followed by " · " and a number in Arabic text ("Khalid Al-Mutairi · 15 نوفمبر 2026"): a
+ * A Latin name or a reference followed by " · " and a number in Arabic text ("Kirill Morozov · 15 نوفمبر 2026"): a
  * right-to-left mark before the separator, so the number reads with the Arabic after it. Left bare, the bidi algorithm
- * runs the number on with the Latin before it and the line reads "15 · Khalid Al-Mutairi نوفمبر 2026" (audit 15
+ * runs the number on with the Latin before it and the line reads "15 · Kirill Morozov نوفمبر 2026" (audit 15
  * November, N10).
  */
 export const rtlBeforeNumbers = (s: string) => (s && /[\u0600-\u06FF]/.test(s) ? s.replace(/([A-Za-z0-9.)\u2069])( · )(?=\d)/g, "$1\u200F$2") : s);

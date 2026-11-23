@@ -15,8 +15,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // issues the delivery order, named as such; by land the truck delivers to the consignee, with no agent.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
-const fwd = { org: "wafra", person: "p-bader" };
+const imp = { org: "gorizont", person: "p-sokolova" };
+const fwd = { org: "severput", person: "p-smirnov" };
 const supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -25,8 +25,8 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FOB",
-  codes: ["1006302100"], share: false, broker: "mirqab", payment: "open", billKind: "paper", ...more,
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FOB",
+  codes: ["1006302100"], share: false, broker: "tpartner", payment: "open", billKind: "paper", ...more,
 }) as string;
 // the forwarder uploads the bill as it issued it: its number, its dates, and how many originals it issued
 const uploaded = (id: string, originals?: Confirmed["originals"]) => {
@@ -79,7 +79,7 @@ describe("a paper bill's originals", () => {
       const it = file(f).checklist.find((i) => i.type === "BL" || i.type === "EBL")!;
       expect(() => FORM.submitDocument(st, fwd, f, it.key, { name: "bl.pdf", size: 1000 }, "member", undefined, { number: "WAF-26-0042" })).toThrow(expect.objectContaining({ code: "ebl_in_sila" }));
       COMMANDS.startBl(st, fwd, f, "form");
-      expect(file(f).bl).toMatchObject({ kind: "ebl", issuer: "wafra" });
+      expect(file(f).bl).toMatchObject({ kind: "ebl", issuer: "severput" });
     }
     // the supplier names the line that carries the goods: it doesn't issue an eBL itself
     const cif = open({ billKind: "ebl", incoterm: "CIF", forwarder: undefined });
@@ -88,7 +88,7 @@ describe("a paper bill's originals", () => {
 
   it("a draft started in Sila before goes once the bill is uploaded", () => {
     const id = open();
-    file(id).bl = { ...blDraft(st, file(id), "wafra"), state: "draft" };
+    file(id).bl = { ...blDraft(st, file(id), "severput"), state: "draft" };
     uploaded(id, { issued: 3 });
     expect(file(id).bl).toBeUndefined();
     expect(file(id).checklist.find((i) => i.type === "BL")?.doc).toBeDefined();
@@ -110,7 +110,7 @@ describe("the agent at arrival", () => {
 
   it("a forwarder in Russia issues the delivery order for its own air waybill", () => {
     const id = open({ mode: "air", post: "airport", billKind: undefined });
-    expect(file(id).agent).toBe("wafra");
+    expect(file(id).agent).toBe("severput");
   });
 
   it("by land there is none: the truck delivers to the consignee", () => {

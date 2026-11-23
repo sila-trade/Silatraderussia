@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   try {
 
   // ---- origin: a duty-free CIS free-trade origin the certificate doesn't back
-  await as("customs", "fts", "p-fahad", "/customs/pack/?id=SF-26-0418#goods");
+  await as("customs", "fts", "p-petrov", "/customs/pack/?id=SF-26-0418#goods");
   let t = await text();
   ok(/Origin\s+Not backed/.test(t) && /The producer is registered to manufacture, not only to trade\s+Jebel Ali Distribution is registered to trade goods/.test(t) && /Not out of a free zone \(goods from one count as foreign goods\)\s+Jebel Ali Distribution is in the Jebel Ali Free Zone\s+EAEU Common Customs Law, Art\. 85, 88/.test(t), "desks: the EAEU claim isn't backed: a trader, and a free zone");
   ok(/CT-1 certificate of origin · CO-AE-26-/.test(t) && /Names the producer, a plant in the United Arab Emirates\s+Jebel Ali Distribution/.test(t) && /Duty-free: EAEU national products\s+RUB 1,087 at stake/.test(t), "desks: the certificate, the producer's registration and free zone, the duty at stake");
@@ -25,12 +25,12 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   ok(/Duty at stake: about RUB 1,087/.test(t) && /Look closely/.test(t) && /Duty-free origin claim not met/.test(t) && /Jebel Ali Distribution is registered to trade goods/.test(t), "desks: a close look, RUB 1,087 at stake, the exporter trades goods");
   await p.goto(B + "/customs/pack/?id=SF-26-0377#goods"); await p.waitForTimeout(900);
   ok(/Türkiye on the file, the invoice and the certificate \(Izmir Chamber of Commerce\); shipped from the United Arab Emirates/.test(await text()) && /Shipped from\s+United Arab Emirates/.test(await text()), "fridges: Turkish goods shipped from the UAE, certificate from Izmir");
-  await as("customs", "fts", "p-noura", "/customs/pack/?id=SF-26-0389#goods");
+  await as("customs", "fts", "p-ivanova", "/customs/pack/?id=SF-26-0389#goods");
   t = await text();
   ok(/Saudi Arabia on the file, the invoice and the CT-1 certificate \(Federation of Saudi Chambers\); produced by Najd Food Industries, duty-free/.test(t) && /Duty-free: EAEU national products\s+RUB [\d,]+ waived/.test(t), "dates: Saudi produce, duty-free, backed");
   // (a factory registered to make goods inside the free zone fails the claim too: server/test/rules.test.ts, origin)
   // the importer sees the check; the claim is customs' to decide: flagged, the certificate never sent back for it
-  await as("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0418#checks");
+  await as("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0418#checks");
   ok(/Duty-free origin claim/.test(await text()) && /Jebel Ali Distribution is registered to trade goods/.test(await text()), "importer: the origin check on its checks");
   let s = await st();
   ok(ship(s, "SF-26-0418").checklist.find((i) => i.type === "COO").state !== "needs_correction" && ship(s, "SF-26-0418").checks.find((c) => c.key === "origin").state === "warn", "desks: the claim is flagged; the certificate of origin isn't sent back");
@@ -45,23 +45,23 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   await p.getByRole("button", { name: "Sign and send into the file" }).click({ timeout: 5000 });
   { const d = p.getByLabel("Review and sign"); await d.locator("input[type=checkbox]").check(); await d.getByRole("button", { name: "Sign and send" }).click(); await p.waitForTimeout(3300); }
   // the example invoice is back for a correction, so it waits; the importer sends it on by hand all the same
-  await as("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412#documents");
+  await as("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412#documents");
   await p.getByRole("button", { name: "Send documents" }).first().click(); await p.waitForTimeout(400);
   if (await p.getByRole("dialog").getByRole("button", { name: "Choose documents" }).count()) await p.getByRole("dialog").getByRole("button", { name: "Choose documents" }).click();
   await p.getByRole("dialog").getByRole("checkbox", { name: "Commercial invoice" }).check(); await p.waitForTimeout(300);
   await p.getByRole("dialog").getByRole("button", { name: /^Send$/ }).click(); await p.waitForTimeout(600);
   ok(!!ship(await st(), "SF-26-0412").customs.reachedAt, "lamps: the file reaches the post with the supplier's invoice");
-  await as("customs", "fts", "p-fahad", "/customs/pack/?id=SF-26-0412#goods");
+  await as("customs", "fts", "p-petrov", "/customs/pack/?id=SF-26-0412#goods");
   t = await text();
   ok(/Export declaration/.test(t) && /Not on the file\. The export declaration filed in China states the goods and their value on leaving/.test(t), "lamps: no export declaration yet");
   // customs asks the importer's side, which passes the request on to the supplier who filed it
   await p.getByRole("button", { name: "Ask the importer for it" }).click(); await p.waitForTimeout(500);
   s = await st();
   let item = ship(s, "SF-26-0412").checklist.find((i) => i.type === "EXPORTDECL");
-  ok(item && item.owner === "gulf" && item.from === "ningbo" && item.state === "to_submit" && ship(s, "SF-26-0412").customs.questions.some((q) => q.type === "EXPORTDECL" && q.state === "open"), "lamps: the question lands with the importer, naming Ningbo, which files it");
-  ok(/Asked of Gulf Horizon Trading on/.test(await text()), "lamps: customs sees it asked");
+  ok(item && item.owner === "gorizont" && item.from === "ningbo" && item.state === "to_submit" && ship(s, "SF-26-0412").customs.questions.some((q) => q.type === "EXPORTDECL" && q.state === "open"), "lamps: the question lands with the importer, naming Ningbo, which files it");
+  ok(/Asked of Gorizont Trading on/.test(await text()), "lamps: customs sees it asked");
   // (the invoice back for correction leads its next step: the request is passed on from its row in Documents)
-  await as("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412#documents");
+  await as("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412#documents");
   await p.locator("main").getByRole("button", { name: "Ask Ningbo Everbright Lighting for it" }).first().click(); await p.waitForTimeout(500);
   ok(ship(await st(), "SF-26-0412").checklist.find((i) => i.type === "EXPORTDECL")?.owner === "ningbo", "lamps: the importer passes it on to Ningbo");
   // the exporter answers from its file (the invoice first, so there is something to compare)
@@ -75,20 +75,20 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   ok(ship(s, "SF-26-0416").customs.questions.some((q) => q.type === "EXPORTDECL" && q.state === "answered"), "tiles: customs' question answered with the declaration");
 
   // ---- WCO dataset
-  await as("customs", "fts", "p-fahad", "/customs/pack/?id=SF-26-0418");
+  await as("customs", "fts", "p-petrov", "/customs/pack/?id=SF-26-0418");
   let [dl] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "Declaration data (WCO)" }).click()]);
   let j = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
   const gi = j.Declaration.GoodsShipment.GovernmentAgencyGoodsItem;
   ok(dl.suggestedFilename() === "SF-26-0418-wco.json" && /WCO Data Model/.test(j.dataModel) && j.Declaration.FunctionalReferenceID === "SF-26-0418", "WCO: the file downloads as a goods declaration");
   ok(gi.length === 1 && gi[0].Commodity.Classification[0].ID === "940330100000" && gi[0].Origin.CountryCode === "AE" && gi[0].Origin.TypeCode === "2" && gi[0].AdditionalDocument[0].TypeCode === "861", "WCO: goods item with code, preferential origin, certificate");
   ok(j.Declaration.DeclarationOffice.ID === "RULED" && j.Declaration.BorderTransportMeans.ModeCode === "1" && j.Declaration.GoodsShipment.TradeTerms.ConditionCode === "CFR" && j.sila.documents.length >= 4 && j.sila.checks.some((c) => c.result === "warn" && /^Duty-free as EAEU national products/.test(c.detail)), "WCO: office, mode, terms, Sila's documents and checks");
-  await as("broker", "mirqab", "p-khalid", "/broker/declaration/?id=SF-26-0398");
+  await as("broker", "tpartner", "p-orlov", "/broker/declaration/?id=SF-26-0398");
   [dl] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "Declaration data (WCO)" }).click()]);
   j = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
   ok(j.Declaration.GoodsShipment.GovernmentAgencyGoodsItem.length === 2 && j.Declaration.BorderTransportMeans.ModeCode === "4", "WCO: from the broker's declaration sheet too");
 
   // ---- Rospotrebnadzor: measures and outcomes
-  await as("agency", "rsn", "p-dana", "/agency/measures/");
+  await as("agency", "rsn", "p-belova", "/agency/measures/");
   t = await text();
   ok(/^Precautionary measures/.test(t) && /In force\s*2/.test(t) && /Dried chillies and peppers/.test(t) && /Poultry meat/.test(t), "Rospotrebnadzor overview: the measures in force");
   await p.goto(B + "/agency/file/?id=SF-26-0398"); await p.waitForTimeout(900);
@@ -101,7 +101,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   ok(/Refused by you once/.test(t) && /Dried red chillies/.test(t) && /RPN-OUT-26-2211/.test(t), "turmeric file: Mumbai Spice's refused consignment");
   await p.goto(B + "/agency/file/?id=SF-26-0398#goods"); await p.waitForTimeout(700);
   // (one refusal on record isn't repeated non-compliance: Resolution 6/2023, Art. 6.2 takes more than one)
-  ok(/High risk\s+First import by Al-Dhow Foodstuff/.test(await text()) && !/consignments from Mumbai Spice Exports refused/.test(await text()), "turmeric goods: high risk from the first import; one refusal on record doesn't raise it");
+  ok(/High risk\s+First import by Dalprodukt/.test(await text()) && !/consignments from Mumbai Spice Exports refused/.test(await text()), "turmeric goods: high risk from the first import; one refusal on record doesn't raise it");
   // a new measure on dates from Saudi Arabia covers the dates file
   await p.goto(B + "/agency/measures/"); await p.waitForTimeout(800);
   await p.getByRole("button", { name: "Add a measure" }).click();
@@ -118,13 +118,13 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   await p.getByRole("button", { name: "Why this plan" }).click(); await p.waitForTimeout(200);
   t = await text();
   ok(/Plan on arrival\s+Samples for the lab after the visual inspection; the food held until the results\s+Required by law/.test(t) && /RPN-PM-26-021/.test(t) && /dates from Saudi Arabia is sampled for pesticide residues/i.test(t), "dates file: the measure decides the plan");
-  await as("trade", "dhow", "p-saud", "/trade/shipment/?id=SF-26-0389#customs");
+  await as("trade", "dalprodukt", "p-slebedev", "/trade/shipment/?id=SF-26-0389#customs");
   t = await text();
   ok(/Every consignment of dates from Saudi Arabia is sampled for pesticide residues/.test(t) && /RPN-PM-26-021/.test(t), "importer: the measure on its file");
   s = await st();
-  ok(ship(s, "SF-26-0389").events.some((e) => /Rospotrebnadzor measure RPN-PM-26-021/.test(e.action.en)) && s.notices.some((n) => n.org === "dhow" && /Rospotrebnadzor measure/.test(n.title.en)), "the measure is on the file's history, and the importer is told");
+  ok(ship(s, "SF-26-0389").events.some((e) => /Rospotrebnadzor measure RPN-PM-26-021/.test(e.action.en)) && s.notices.some((n) => n.org === "dalprodukt" && /Rospotrebnadzor measure/.test(n.title.en)), "the measure is on the file's history, and the importer is told");
   // a suspension raises a customs signal
-  await as("agency", "rsn", "p-dana", "/agency/measures/");
+  await as("agency", "rsn", "p-belova", "/agency/measures/");
   await p.getByRole("button", { name: "Add a measure" }).click();
   await p.getByLabel("Product").fill("Turmeric");
   await p.getByLabel("HS code (4 or 6 digits)").fill("091030");
@@ -133,16 +133,16 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   await p.getByLabel("Hazard").fill("lead chromate");
   await p.getByLabel("Suspend imports").check();
   await p.getByRole("button", { name: "Add the measure" }).click(); await p.waitForTimeout(500);
-  await as("customs", "fts", "p-noura", "/customs/pack/?id=SF-26-0398");
+  await as("customs", "fts", "p-ivanova", "/customs/pack/?id=SF-26-0398");
   ok(/Rospotrebnadzor measure RPN-PM-26-022: Imports of turmeric from India are suspended: lead chromate/.test(await text()), "customs: a signal for the suspension");
   // lifting it
-  await as("agency", "rsn", "p-dana", "/agency/measures/");
+  await as("agency", "rsn", "p-belova", "/agency/measures/");
   const row = p.locator("li", { hasText: "RPN-PM-26-022" });
   await row.getByRole("button", { name: "Lift" }).click(); await p.waitForTimeout(400);
   t = await text();
   ok(/Lifted\s*1/.test(t) && /In force\s*3/.test(t), "measures: lifted");
   // Minpromtorg records a refusal from its system on the fridges; it goes on Jebel Ali's record
-  await as("agency", "rpn", "p-sara", "/agency/file/?id=SF-26-0377");
+  await as("agency", "rpn", "p-smirnova", "/agency/file/?id=SF-26-0377");
   await p.getByRole("button", { name: "Record it now" }).click(); await p.waitForTimeout(300);
   ok(/Record the outcome decided in your system/.test(await text()), "fridges: Minpromtorg can record the outcome");
   await p.getByLabel("Refused: re-export within 2 weeks").check();
@@ -155,7 +155,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   ok(/Refused: re-export within 2 weeks\s+decided in your system · MPT-RX-26-0712/.test(t) && /Refused by you once/.test(t), "fridges: refused, on the supplier's record");
   s = await st();
   ok((s.orgs.jebel.refused ?? []).some((r) => r.ref === "MPT-RX-26-0712" && r.file === "SF-26-0377") && ship(s, "SF-26-0377").events.some((e) => /Minpromtorg recorded the outcome from its system: Refused/.test(e.action.en)), "fridges: the refusal on Jebel Ali's record and the file's history");
-  await as("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0377#customs");
+  await as("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0377#customs");
   ok(/Ministry of Industry and Trade \(Minpromtorg\)\s+Refused[\s\S]*Decided in its own system: re-export within 2 weeks · MPT-RX-26-0712/.test(await text()), "importer: the outcome with Minpromtorg's reference");
   } catch (e) { out.push("ERROR " + e.message.split("\n")[0]); await p.screenshot({ path: "origin-error.png", fullPage: true }); }
 

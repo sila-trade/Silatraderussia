@@ -16,7 +16,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // the goods, from its directive, which bars them as they stand. Every party sees them from the file's codes.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const importer = { org: "gulf", person: "p-fatima" };
+const importer = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const open = (codes: string[], country = "CN") => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -65,7 +65,7 @@ describe("a bar on the goods is the check's to say: every reader takes it from t
   };
   /** Rosselkhoznadzor's directive suspending beef from Brazil */
   const ban: Measure = { id: "M-BR", org: "rsn", ref: "RSN-M-26-077", hs: "0201", country: "BR", product: { en: "Beef", ar: "Beef", ru: "Говядина" }, action: "ban",
-    hazard: { en: "Foot-and-mouth disease reported", ar: "Foot-and-mouth disease reported", ru: "Сообщение о ящуре" }, since: AT, by: "p-dana" };
+    hazard: { en: "Foot-and-mouth disease reported", ar: "Foot-and-mouth disease reported", ru: "Сообщение о ящуре" }, since: AT, by: "p-belova" };
 
   it("a body's ban leads the importer's file, with what lifts it: only the body that imposed it", () => {
     st.measures = [ban];
@@ -75,7 +75,7 @@ describe("a bar on the goods is the check's to say: every reader takes it from t
     expect(c.bars?.en).toBe("Only the body that imposed it can lift it.");
     expect(c.detail.ru).toMatch(/RSN-M-26-077: ввоз товаров «Говядина» .* приостановлен/);
     file(id).checks = runChecks(st, file(id));
-    const p = planOf("gulf", id);
+    const p = planOf("gorizont", id);
     expect(p.title).toBe("Imports of these goods are suspended");
   });
 
@@ -92,6 +92,6 @@ describe("a bar on the goods is the check's to say: every reader takes it from t
     st.measures = [ban];
     const id = open(["0201300004"], "AR");
     expect(runChecks(st, file(id)).find((x) => x.key === "measures")).toBeUndefined();
-    expect(planOf("gulf", id).title).not.toBe("Imports of these goods are suspended");
+    expect(planOf("gorizont", id).title).not.toBe("Imports of these goods are suspended");
   });
 });

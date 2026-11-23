@@ -6,7 +6,7 @@ import { tdFields, type DcsaCtx } from "../src/dcsa/pint";
 // read but the list doesn't name is refused as "invalid arguments" before any rule runs, so the act never happens.
 // Both found by running every command the walks use through the server (walk-commands.test.ts, 7 November).
 
-const seat: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "trade", actor: { org: "gulf", person: "p-fatima" } };
+const seat: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "trade", actor: { org: "gorizont", person: "p-sokolova" } };
 const SYSTEM: Caller = { kind: "system", actor: { org: "sila", person: "" } };
 
 describe("how a document came in is the server's to say (manual run E1 again)", () => {
@@ -42,6 +42,6 @@ describe("the server takes what is sent to it", () => {
     expect(f).toMatchObject({ onBoard: "2026-10-02T00:00:00.000Z", eta: "2026-10-28T00:00:00.000Z" });
     const sum = "a".repeat(64);
     expect(() => parseArgs("eblIssuedByCarrier", ["pearl", { ...f, holder: "ningbo", td: sum }], SYSTEM)).not.toThrow();
-    expect(() => parseArgs("receiveEbl", [{ ...f, holder: "gulf", platform: "WAVE", td: sum, carrier: { name: "Ocean Network Express", code: "ONEY" }, history: [] }], SYSTEM)).not.toThrow();
+    expect(() => parseArgs("receiveEbl", [{ ...f, holder: "gorizont", platform: "WAVE", td: sum, carrier: { name: "Ocean Network Express", code: "ONEY" }, history: [] }], SYSTEM)).not.toThrow();
   });
 });

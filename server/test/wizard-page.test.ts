@@ -18,46 +18,46 @@ const LAMPS = "8539520001";
 
 describe("the new-file form's steps", () => {
   it("each step is answered only once what it asks is given", () => {
-    const sup = supplierChoices(st, "gulf").find((o) => o.country === "CN")!;
-    const m0 = wizardModel(st, "gulf", form({}), "");
+    const sup = supplierChoices(st, "gorizont").find((o) => o.country === "CN")!;
+    const m0 = wizardModel(st, "gorizont", form({}), "");
     expect(m0.valid).toEqual([false, false, false, false, m0.ok.broker]);
-    const m = wizardModel(st, "gulf", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open", bill: "paper", post: "spb" }), "");
+    const m = wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open", bill: "paper", post: "spb" }), "");
     expect(m.ok).toMatchObject({ supplier: true, goods: true, deal: true, transport: true });
     // by sea the bill is chosen, never assumed
-    expect(wizardModel(st, "gulf", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open" }), "").ok.deal).toBe(false);
+    expect(wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open" }), "").ok.deal).toBe(false);
   });
 
   it("a new supplier is named by its name, e-mail and country; the origin of a supplier in a country using the tariff preferences is stated, never assumed", () => {
-    expect(wizardModel(st, "gulf", form({ exporter: "__new", newName: "Acme", newEmail: "not-an-email", newCountry: "CN" }), "").ok.supplier).toBe(false);
-    expect(wizardModel(st, "gulf", form({ exporter: "__new", newName: "Acme", newEmail: "sales@acme.cn", newCountry: "CN" }), "").ok.supplier).toBe(true);
-    const eg = wizardModel(st, "gulf", form({ exporter: "__new", newName: "Nile", newEmail: "x@nile.eg", newCountry: "EG" }), "");
+    expect(wizardModel(st, "gorizont", form({ exporter: "__new", newName: "Acme", newEmail: "not-an-email", newCountry: "CN" }), "").ok.supplier).toBe(false);
+    expect(wizardModel(st, "gorizont", form({ exporter: "__new", newName: "Acme", newEmail: "sales@acme.cn", newCountry: "CN" }), "").ok.supplier).toBe(true);
+    const eg = wizardModel(st, "gorizont", form({ exporter: "__new", newName: "Nile", newEmail: "x@nile.eg", newCountry: "EG" }), "");
     expect(eg.claims).toBe(true);
     expect(eg.country).toBe("");
     expect(eg.ok.supplier).toBe(false);
     // goods made elsewhere: where they ship from is asked
-    const re = (x: Partial<WizardForm>) => wizardModel(st, "gulf", form({ exporter: "__new", newName: "Nile", newEmail: "x@nile.eg", newCountry: "EG", origin: "CN", ...x }), "");
+    const re = (x: Partial<WizardForm>) => wizardModel(st, "gorizont", form({ exporter: "__new", newName: "Nile", newEmail: "x@nile.eg", newCountry: "EG", origin: "CN", ...x }), "");
     expect(re({}).asksFrom).toBe(true);
     expect(re({}).ok.supplier).toBe(false);
     expect(re({ leaves: "EG" }).ok.supplier).toBe(true);
   });
 
   it("goods from several suppliers go only under a payment with one beneficiary each, never a credit or a collection", () => {
-    const [a, c] = supplierChoices(st, "gulf");
+    const [a, c] = supplierChoices(st, "gorizont");
     const base = { exporter: a.id, codes: [LAMPS], mode: "sea" as const, incoterm: "CIF", bill: "paper" as const, others: [{ exporter: c.id, newName: "", newEmail: "", newCountry: "", codes: [LAMPS], origin: "CN" }] };
-    expect(wizardModel(st, "gulf", form({ ...base, payment: "lc" }), "").ok.deal).toBe(false);
-    expect(wizardModel(st, "gulf", form({ ...base, payment: "open" }), "").ok.deal).toBe(true);
+    expect(wizardModel(st, "gorizont", form({ ...base, payment: "lc" }), "").ok.deal).toBe(false);
+    expect(wizardModel(st, "gorizont", form({ ...base, payment: "open" }), "").ok.deal).toBe(true);
     // and each further supplier owes its own invoice on the preview
-    const m = wizardModel(st, "gulf", form({ ...base, payment: "open" }), "");
+    const m = wizardModel(st, "gorizont", form({ ...base, payment: "open" }), "");
     expect(m.checklist.filter((i) => i.type === "INV").length).toBe(2);
   });
 
   it("the preview names who issues the delivery order as the file will ask it (manual run 5, M60)", () => {
-    const sup = supplierChoices(st, "gulf").find((o) => o.country === "CN")!;
+    const sup = supplierChoices(st, "gorizont").find((o) => o.country === "CN")!;
     const LIPS = "3304100000";
-    const air = (x: Partial<WizardForm>) => wizardModel(st, "gulf", form({ exporter: sup.id, codes: [LIPS], mode: "air", incoterm: "FCA", payment: "open", post: "airport", ...x }), "");
+    const air = (x: Partial<WizardForm>) => wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LIPS], mode: "air", incoterm: "FCA", payment: "open", post: "airport", ...x }), "");
     const order = (m: ReturnType<typeof wizardModel>) => m.checklist.find((i) => i.type === "DO")!;
     // a forwarder at home named at opening issues it: the file asks it, so the preview names no role in its place
-    const fwd = air({ forwarder: "__new", fwdName: "Al-Sour Freight Services", fwdEmail: "ops@alsour.example", fwdCountry: "RU" });
+    const fwd = air({ forwarder: "__new", fwdName: "Krepost Freight Services", fwdEmail: "ops@alsour.example", fwdCountry: "RU" });
     expect(order(fwd).owner).toBe("__new_forwarder");
     expect(fwd.unnamedAgent(order(fwd))).toBeUndefined();
     // none named: the role, as the file names it until it knows the agent
@@ -66,11 +66,11 @@ describe("the new-file form's steps", () => {
   });
 
   it("the preview lists a layer's documents only once what it follows is answered", () => {
-    const sup = supplierChoices(st, "gulf").find((o) => o.country === "CN")!;
-    const early = wizardModel(st, "gulf", form({ exporter: sup.id }), "");
+    const sup = supplierChoices(st, "gorizont").find((o) => o.country === "CN")!;
+    const early = wizardModel(st, "gorizont", form({ exporter: sup.id }), "");
     expect(early.checklist.some((i) => i.layer === "mode")).toBe(false);
     expect(early.sections.find((x) => x.key === "mode")?.empty?.en).toBe("Added when you choose how the goods travel.");
-    const late = wizardModel(st, "gulf", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", bill: "paper" }), "");
+    const late = wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", bill: "paper" }), "");
     expect(late.checklist.some((i) => i.layer === "mode")).toBe(true);
     expect(late.sections.find((x) => x.key === "mode")?.title.en).toBe("By sea");
   });

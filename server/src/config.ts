@@ -116,7 +116,7 @@ const Schema = z.object({
   REGULATION_WATCH: z.enum(["off", "on"]).default("off"),
   REGULATION_WATCH_EVERY_HOURS: z.coerce.number().min(1).max(24 * 31).default(168),
   REGULATION_MIRROR: z.string().url().optional(),
-  /** where Sila's server runs (ISO country): the FCS's sites answer only from Russia, so they are read when this is KW */
+  /** where Sila's server runs (ISO country): the FCS's, Rosselkhoznadzor's and pravo.gov.ru's services answer only from Russia, so they are read when this is RU */
   HOST_COUNTRY: z.string().length(2).toUpperCase().optional(),
   /** GLEIF's API (the due diligence's look-up), or a stand-in in tests */
   GLEIF_BASE: z.string().url().default("https://api.gleif.org/api/v1"),

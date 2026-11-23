@@ -17,14 +17,14 @@ import { flightsIn } from "../src/reader/fields";
 // flight read as the whole routing was longer than the server takes, and the save failed with no field named (8).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" };
 const EN = { L: (b: Bi) => b.en, lang: "en" as const, tx: (en: string) => en };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 // a file with no broker yet: the importer names one on it
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD",
   incoterm: "CPT Sheremetyevo Airport", codes: ["8517620003"], share: true, payment: "open", ...more }) as string;
-const unsigned = () => st.mandates.filter((m) => m.importer === "gulf" && m.broker === "bahar");
+const unsigned = () => st.mandates.filter((m) => m.importer === "gorizont" && m.broker === "deklarant");
 const planOf = (org: string, id: string) => {
   const v = viewFor(st, org), p = Object.values(v.people).find((x) => x.org === org)!;
   const me = { ws: "trade", org: v.orgs[org], person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
@@ -56,7 +56,7 @@ describe("an appointment named on a file and never signed (1)", () => {
     COMMANDS.inviteBroker(st, imp, "", "ops@deklarant-servis.ru", b);
     COMMANDS.cancelShipment(st, imp, a, "Not going ahead");
     expect(unsigned()).toHaveLength(1);
-    expect(file(b).awaitingBroker).toBe("bahar");
+    expect(file(b).awaitingBroker).toBe("deklarant");
   });
 
   it("one named without a file stays when a file is cancelled, and the importer withdraws it", () => {
@@ -70,8 +70,8 @@ describe("an appointment named on a file and never signed (1)", () => {
 
   it("the server loads the importer's appointments and its waiting files for a cancellation and a deletion", () => {
     for (const [name, args] of [["cancelShipment", ["SF-1", "why"]], ["deleteShipment", ["SF-1"]]] as const) {
-      const need = REGISTRY[name]!.need(args as never, { org: "gulf", person: "p-fatima" } as never);
-      expect(need.mandatesOf).toEqual(["gulf"]);
+      const need = REGISTRY[name]!.need(args as never, { org: "gorizont", person: "p-sokolova" } as never);
+      expect(need.mandatesOf).toEqual(["gorizont"]);
       expect(need.filesWhere?.some((w) => w.where.includes("awaiting_broker"))).toBe(true);
     }
   });

@@ -20,7 +20,7 @@ import { MAIL } from "@core/mail";
 // the importer's forwarder for its transport document). Files opened before the proforma came first run as they did.
 
 const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" };
 let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
@@ -28,11 +28,11 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, {
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["6907211000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb", ...more,
+    codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "swb", ...more,
   }) as string;
   // the broker's appointment for this shipment, signed as the file opens
-  COMMANDS.appointBroker(st, imp, "mirqab", true, id);
-  COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+  COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   return id;
 };
 const send = (id: string, t: string, by = seller, extra: Record<string, unknown> = {}) =>
@@ -52,19 +52,19 @@ describe("advance payment, in the order practice runs it", () => {
   it("the importer that sent its transfer confirmation waits for the seller to confirm the money, even while its broker has yet to accept (W3)", () => {
     // (on Test, SF-26-01160: once the MT103 was in, the importer's file said only that it waited for the broker)
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" }) as string;
-    COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "swb" }) as string;
+    COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     COMMANDS.answerOrder(st, seller, id, true);
     send(id, "PROFORMA");
-    expect(file(id).awaitingBroker).toBe("mirqab");
+    expect(file(id).awaitingBroker).toBe("tpartner");
     send(id, "SETTLE", imp, { number: "STB-MT103-26-1160" });
-    const p = planOf("gulf", id);
+    const p = planOf("gorizont", id);
     expect(p.title).toBe("Waiting for Ningbo Everbright Lighting to confirm your payment arrived");
     expect(p.body).toMatch(/has your bank's transfer confirmation STB-MT103-26-1160/);
     expect(p.also?.join(" ")).toMatch(/Waiting for Tamozhenny Partner to accept/);
     // confirmed, the payment leaves the importer's screen; the broker's acceptance is still awaited
     COMMANDS.confirmPayment(st, seller, id);
-    expect(`${planOf("gulf", id).title} ${planOf("gulf", id).also?.join(" ") ?? ""}`).not.toMatch(/confirm your payment/);
+    expect(`${planOf("gorizont", id).title} ${planOf("gorizont", id).also?.join(" ") ?? ""}`).not.toMatch(/confirm your payment/);
   });
 
 
@@ -72,7 +72,7 @@ describe("advance payment, in the order practice runs it", () => {
     const id = open();
     const s = file(id);
     expect(s.checklist.some((i) => i.type === "PROFORMA" && i.owner === "ningbo")).toBe(true);
-    expect(s.checklist.some((i) => i.type === "SETTLE" && i.owner === "gulf")).toBe(true);
+    expect(s.checklist.some((i) => i.type === "SETTLE" && i.owner === "gorizont")).toBe(true);
     // (a fan's certificate of conformity is the importer's to obtain, as the applicant in the EAEU: nothing of the seller's)
     expect(asked(id, "ningbo").sort()).toEqual(["PROFORMA"]);
     expect(advancePending(s)).toBe(true);
@@ -84,7 +84,7 @@ describe("advance payment, in the order practice runs it", () => {
     expect(isActionable(item(id, "SETTLE"), s, now)).toBe(false);
     expect(s.events.some((e) => /is sent the order; once it accepts it, it is asked for its proforma invoice, and for its shipping documents once it confirms the payment/.test(e.action.en))).toBe(true);
     // the importer waits for the proforma, then pays against it
-    expect(planOf("gulf", id).body).toMatch(/Then you pay against it through your bank/);
+    expect(planOf("gorizont", id).body).toMatch(/Then you pay against it through your bank/);
     // the seller's step: the order first, then its proforma, said for what it is
     expect(planOf("ningbo", id).title).toMatch(/^Accept or decline .* order$/);
     COMMANDS.answerOrder(st, seller, id, true);
@@ -116,7 +116,7 @@ describe("advance payment, in the order practice runs it", () => {
   it("the importer pays against the proforma outside Sila and uploads the transfer confirmation; the seller hears it and sees it", () => {
     const id = open();
     send(id, "PROFORMA");
-    const p = planOf("gulf", id);
+    const p = planOf("gorizont", id);
     expect(p.title).toBe("Pay Ningbo Seating against its proforma invoice".replace("Ningbo Seating", st.orgs.ningbo.short.en));
     expect(p.body).toMatch(/Pay what the proforma asks before shipment through your bank, outside Sila/);
     // what it asks, and when, are the proforma's own terms: Sila names no amount (the owner, 1 November)
@@ -128,13 +128,13 @@ describe("advance payment, in the order practice runs it", () => {
     expect(told).toBeTruthy();
     expect(seesDoc(st, file(id), "ningbo", item(id, "SETTLE").doc!)).toBe(true);
     // the broker doesn't see it: the sale's payment is between the parties to it and their banks
-    expect(seesDoc(st, file(id), "mirqab", item(id, "SETTLE").doc!)).toBe(false);
+    expect(seesDoc(st, file(id), "tpartner", item(id, "SETTLE").doc!)).toBe(false);
     const q = planOf("ningbo", id);
     expect(q.tone).toBe("do");
     expect(q.title).toMatch(/payment reached you$/);
     expect(q.body).toMatch(/MT103-778812/);
     expect(q.primary).toMatchObject({ kind: "payment", act: "arrived" });
-    expect(planOf("gulf", id).title).toMatch(/to confirm your payment arrived$/);
+    expect(planOf("gorizont", id).title).toMatch(/to confirm your payment arrived$/);
   });
 
   it("only the seller confirms the payment, once, recorded on the day it says so; then it is asked for all it owes", () => {
@@ -153,7 +153,7 @@ describe("advance payment, in the order practice runs it", () => {
     expect(asked(id, "ningbo")).toEqual(expect.arrayContaining(["INV"]));
     expect(asked(id, "ningbo")).not.toContain("PL");
     expect(heldBack(st, s, item(id, "INV"))).toBe(false);
-    expect(st.notices.some((n) => n.org === "gulf" && /confirmed your payment arrived/.test(n.title.en))).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && /confirmed your payment arrived/.test(n.title.en))).toBe(true);
     expect(planOf("ningbo", id).title).toMatch(/^(Submit|Send) /);
     // the file's stages: the payment done, the supplier's documents now
     const steps = stepsOf(s, now, true);
@@ -164,16 +164,16 @@ describe("advance payment, in the order practice runs it", () => {
   it("the Arabic of what each side is told agrees with the company it names, \"the supplier\" or \"the importer\" (D382)", () => {
     // (run H, 10 November: "قبل المورد … الطلب · تصل مستنداتها", "تأكيد التحويل من بنكها", "تجهّز البضاعة وتشحنها")
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" }) as string;
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "swb" }) as string;
     const told = (org: string, re: RegExp) => st.notices.filter((n) => n.org === org && n.href.includes(id)).find((n) => re.test(n.title.en))!;
     expect(told("ningbo", /sends you an order/).title.ar).toMatch(/^يرسل إليكم المستورد /);
     COMMANDS.answerOrder(st, seller, id, true);
-    expect(told("gulf", /accepted the order/).body.ar).toBe("تصل مستنداته إلى الملف عند إرسالها.");
+    expect(told("gorizont", /accepted the order/).body.ar).toBe("تصل مستنداته إلى الملف عند إرسالها.");
     send(id, "PROFORMA");
     send(id, "SETTLE", imp, { number: "STB-TT-1" });
     expect(told("ningbo", /paid against your proforma/).body.ar).toMatch(/^تأكيد التحويل من بنكه STB-TT-1 /);
     COMMANDS.confirmPayment(st, seller, id);
-    expect(told("gulf", /confirmed your payment arrived/).body.ar).toBe("يجهّز البضاعة ويشحنها الآن، ويرسل مستندات الشحن إلى الملف.");    // (and the e-mail on a document come in names the document, whatever its gender: "راجعوه" read for an invoice)
+    expect(told("gorizont", /confirmed your payment arrived/).body.ar).toBe("يجهّز البضاعة ويشحنها الآن، ويرسل مستندات الشحن إلى الملف.");    // (and the e-mail on a document come in names the document, whatever its gender: "راجعوه" read for an invoice)
     expect(MAIL.received.ask?.ar).toBe("راجعوا المستند ثم أرسلوه إلى الأطراف التي تستخدمه.");
   });
 
@@ -199,18 +199,18 @@ describe("advance payment, in the order practice runs it", () => {
   });
 
   it("FOB with the importer's forwarder: the forwarder waits for the payment, then is asked for its transport document", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra" });
-    expect(asked(id, "wafra")).toEqual([]);
-    const v = viewFor(st, "wafra").shipments.find((x) => x.id === id)!;
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" });
+    expect(asked(id, "severput")).toEqual([]);
+    const v = viewFor(st, "severput").shipments.find((x) => x.id === id)!;
     expect(v.advancePending).toBe(true);
     expect(v.advanceReceived).toBeUndefined();
     // (the seller's proforma first: the importer pays against it; finding 70)
-    expect(planOf("wafra", id).title).toMatch(/^Waiting for Ningbo Everbright Lighting('s proforma invoice| to accept the order)$|^Book the carriage once the proforma invoice arrives$/);
+    expect(planOf("severput", id).title).toMatch(/^Waiting for Ningbo Everbright Lighting('s proforma invoice| to accept the order)$|^Book the carriage once the proforma invoice arrives$/);
     send(id, "PROFORMA");
-    expect(planOf("wafra", id).title).toMatch(/^Waiting for .* payment to /);
+    expect(planOf("severput", id).title).toMatch(/^Waiting for .* payment to /);
     COMMANDS.confirmPayment(st, seller, id);
-    expect(asked(id, "wafra").length).toBeGreaterThan(0);
-    expect(viewFor(st, "wafra").shipments.find((x) => x.id === id)!.advanceReceived).toBeUndefined();
+    expect(asked(id, "severput").length).toBeGreaterThan(0);
+    expect(viewFor(st, "severput").shipments.find((x) => x.id === id)!.advanceReceived).toBeUndefined();
   });
 
   it("another supplier named while the payment waits is asked for its proforma only", () => {
@@ -246,7 +246,7 @@ describe("the buyer says it has paid, with no document", () => {
     expect(canMarkPaid(st, file(id), imp)).toBe(true);
     // the seller doesn't say the buyer paid, nor the broker
     expect(canMarkPaid(st, file(id), seller)).toBe(false);
-    expect(canMarkPaid(st, file(id), { org: "mirqab", person: "p-khalid" })).toBe(false);
+    expect(canMarkPaid(st, file(id), { org: "tpartner", person: "p-orlov" })).toBe(false);
     now += 2 * DAY;
     COMMANDS.markPaid(st, imp, id);
     expect(file(id).advanceSent?.on).toBe(new Date(now).toISOString());
@@ -280,12 +280,12 @@ describe("the buyer says it has paid, with no document", () => {
     COMMANDS.answerOrder(st, seller, id, true);
     send(id, "PROFORMA");
     // the buyer's step: pay at its bank, and say so or send the transfer confirmation
-    expect(planOf("gulf", id).title).toMatch(/^Pay Ningbo Everbright Lighting against its proforma invoice$/);
-    expect(planOf("gulf", id).secondary).toMatchObject({ kind: "payment", act: "paid", label: "I have paid" });
+    expect(planOf("gorizont", id).title).toMatch(/^Pay Ningbo Everbright Lighting against its proforma invoice$/);
+    expect(planOf("gorizont", id).secondary).toMatchObject({ kind: "payment", act: "paid", label: "I have paid" });
     COMMANDS.markPaid(st, imp, id);
     // the buyer waits, and may still send its bank's transfer confirmation
-    expect(planOf("gulf", id).title).toMatch(/^Waiting for Ningbo Everbright Lighting to confirm your payment( arrived)?$/);
-    expect(planOf("gulf", id).secondary).toMatchObject({ kind: "submit" });
+    expect(planOf("gorizont", id).title).toMatch(/^Waiting for Ningbo Everbright Lighting to confirm your payment( arrived)?$/);
+    expect(planOf("gorizont", id).secondary).toMatchObject({ kind: "submit" });
     expect(st.notices.some((n) => n.org === "ningbo" && /says it paid/.test(n.title.en))).toBe(true);
     // the seller is told, and asked to confirm; it is not yet asked for its shipping documents
     expect(planOf("ningbo", id).title).toBe("Confirm Gorizont Trade's payment reached you");
@@ -300,11 +300,11 @@ describe("the buyer says it has paid, with no document", () => {
   });
 
   it("what the buyer says is the sale's: the forwarder and the broker see only that the seller still has to confirm", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra" });
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" });
     COMMANDS.answerOrder(st, seller, id, true);
     send(id, "PROFORMA");
     COMMANDS.markPaid(st, imp, id);
-    for (const org of ["wafra", "mirqab"]) {
+    for (const org of ["severput", "tpartner"]) {
       const v = viewFor(st, org).shipments.find((x) => x.id === id)!;
       expect(v.advanceSent, `${org} sees what the buyer said`).toBeUndefined();
       expect(v.advancePending).toBe(true);

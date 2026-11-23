@@ -12,7 +12,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // transfer is checked against the proforma (amount, currency, account), a flag only.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State, n = 0;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const open = (x: Record<string, unknown>) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "open", billKind: "paper", share: false, ...x }) as string;
@@ -48,12 +48,12 @@ describe("paid in advance: the importer's transfer against the proforma", () => 
   });
 
   it("the importer reads it on its own lead too, while its broker hasn't accepted yet: its money may have gone where a forged e-mail sent it (B4 by hand on Test, 8 November)", () => {
-    const id = open({ codes: ["6907211000"], payment: "advance", broker: "mirqab" });
+    const id = open({ codes: ["6907211000"], payment: "advance", broker: "tpartner" });
     put(id, "PROFORMA", { currency: "USD", total: 12610, payAccount: "50200071234561" });
     put(id, "SETTLE", { currency: "USD", total: 12610, payAccount: "91802004567812" });
     file(id).checks = runChecks(st, file(id));
-    const v = viewFor(st, "gulf"), s = v.shipments.find((x) => x.id === id)!, p = Object.values(v.people).find((x) => x.org === "gulf")!;
-    const plan = planFor(s, { ws: "trade", org: v.orgs.gulf, person: p, actor: imp, admin: true, licensed: false, st: v } as never, Date.now(), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
+    const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!, p = Object.values(v.people).find((x) => x.org === "gorizont")!;
+    const plan = planFor(s, { ws: "trade", org: v.orgs.gorizont, person: p, actor: imp, admin: true, licensed: false, st: v } as never, Date.now(), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
     const said = [plan.title, plan.body].map(String).join(" | ");
     expect(said).toMatch(/Waiting for .+ to confirm your payment arrived/);
     expect(said).toMatch(/It went to account 91802004567812, not the proforma's 50200071234561\. .+ has your bank's transfer confirmation/);

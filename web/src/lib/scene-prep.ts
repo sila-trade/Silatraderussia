@@ -19,7 +19,7 @@ export const PREP: Record<NonNullable<Scene["prep"]>, (st: State) => void> = {
     // the supplier's documents, sent from its request link once the goods shipped
     for (const t of ["INV", "PL", "COO", "BL"]) submitDocument(st, { org: "izmir", person: "p-emre" }, s.id, s.checklist.find((i) => i.type === t)!.key, undefined, "link");
     const docs = s.checklist.filter((i) => rowDocId(i) && ["INV", "PL", "COO", "BL"].includes(i.type)).map((i) => rowDocId(i)!);
-    const token = shareWithBank(st, { org: "sahara", person: "p-hamad" }, s.id, "qibla", docs, []);
+    const token = shareWithBank(st, { org: "yugstroy", person: "p-akuznetsov" }, s.id, "severny", docs, []);
     st.requests.find((r) => r.token === token)!.token = "show-0405-bank";
   },
 };

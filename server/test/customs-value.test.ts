@@ -18,7 +18,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // shipped in parts, the part the file carries; the estimate every screen shows is the declaration sheet's.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "mirqab", person: "p-khalid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "tpartner", person: "p-orlov" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const itemOf = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question)!;
@@ -26,8 +26,8 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const fans = (origin: string) => ({ hs: "8516101100", desc: { en: "Instantaneous water heaters", ar: "مراوح طاولة" }, unit: "PCE", origin });
 const open = (o: { country?: string; mode?: "sea" | "land"; post?: string; incoterm?: string } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD",
-    incoterm: o.incoterm ?? "CIF Saint Petersburg", codes: ["8516101100"], share: true, broker: "mirqab", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
-  COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+    incoterm: o.incoterm ?? "CIF Saint Petersburg", codes: ["8516101100"], share: true, broker: "tpartner", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
 };
@@ -83,7 +83,7 @@ describe("the duty at stake, as the file pays duty", () => {
     const brushes = (origin: string) => ({ hs: "9603401000", desc: { en: "Paint brushes", ar: "فرش طلاء" }, unit: "PCE", origin, qty: 1000, unitPrice: 10, value: 10000, netKg: 1800, grossKg: 2000, packages: 100 });
     const claim = (country: string) => {
       const id = COMMANDS.createShipment(st, imp, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["9603401000"],
-        share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
+        share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
       send(id, "INV", { number: `NB-INV-${id}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 10000, grossKg: 2000, packages: 100, lines: [brushes(country)] });
       return originClaim(st, file(id))!;
     };

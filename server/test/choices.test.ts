@@ -22,7 +22,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // the country of origin, and leaving the clearance to another party.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
@@ -34,13 +34,13 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-  codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
+  codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 const proforma = (id: string) => FORM.submitDocument(st, sup, id, keyOf(id, "PROFORMA"), pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
 const told = (org: string, re: RegExp) => [...st.notices.filter((n) => n.org === org).map((n) => `${n.title.en} ${n.body.en}`), ...st.mails.filter((m) => m.to === org).map((m) => m.subject.en)].some((t) => re.test(t));
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
-beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); st.orgs.qibla = { ...st.orgs.qibla, member: true }; });
+beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); st.orgs.severny = { ...st.orgs.severny, member: true }; });
 
 describe("how the goods travel, after opening", () => {
   it("bulk: under C terms the seller charters, and says so from its link; the bill and the weight certificate follow, its request with them", () => {
@@ -55,7 +55,7 @@ describe("how the goods travel, after opening", () => {
     expect(item(id, "WEIGHT")).toMatchObject({ owner: "ningbo" });
     expect(asked(id, "ningbo")).toContain(keyOf(id, "WEIGHT"));
     expect(asked(id, "ningbo")).not.toContain("PL");
-    expect(told("gulf", /In bulk on a chartered vessel/)).toBe(true);
+    expect(told("gorizont", /In bulk on a chartered vessel/)).toBe(true);
     // and back into containers, by the importer
     COMMANDS.setCarriage(st, imp, id, { bulk: false });
     expect(file(id).bulk).toBeUndefined();
@@ -84,17 +84,17 @@ describe("how the goods travel, after opening", () => {
     COMMANDS.correctDetails(st, imp, id, { billKind: "paper" });
     COMMANDS.setCarriage(st, imp, id, { bulk: true });
     const bl = item(id, "BL")!;
-    FORM.submitDocument(st, as(bl.owner), id, bl.key, pdf("cpbl"), "link", undefined, { number: "CP-1", date: "2026-09-30", vessel: "MV Gulf Harvest", voyage: "12", consignee: "gulf", grossKg: 24_800_000 });
+    FORM.submitDocument(st, as(bl.owner), id, bl.key, pdf("cpbl"), "link", undefined, { number: "CP-1", date: "2026-09-30", vessel: "MV Gulf Harvest", voyage: "12", consignee: "gorizont", grossKg: 24_800_000 });
     expect(refusal(() => COMMANDS.setCarriage(st, imp, id, { bulk: false }))).toBe("transport_in");
   });
 
   it("one multimodal bill: the forwarder that issues the transport document says so from its link", () => {
-    const id = open({ mode: "land", post: "pogranichny", incoterm: "FCA Ningbo", forwarder: "wafra", billKind: undefined });
-    expect(item(id, "CMR")).toMatchObject({ owner: "wafra" });
-    COMMANDS.setCarriage(st, as("wafra"), id, { multimodal: true });
+    const id = open({ mode: "land", post: "pogranichny", incoterm: "FCA Ningbo", forwarder: "severput", billKind: undefined });
+    expect(item(id, "CMR")).toMatchObject({ owner: "severput" });
+    COMMANDS.setCarriage(st, as("severput"), id, { multimodal: true });
     expect(file(id).multimodal).toBe(true);
     expect(item(id, "CMR")).toBeUndefined();
-    expect(item(id, "FBL")).toMatchObject({ owner: "wafra" });
+    expect(item(id, "FBL")).toMatchObject({ owner: "severput" });
     // (a sea file has no road leg)
     const sea = open();
     expect(refusal(() => COMMANDS.setCarriage(st, imp, sea, { multimodal: true }))).toBe("multimodal_road");
@@ -123,7 +123,7 @@ describe("how the goods travel, after opening", () => {
 
   it("under a credit already in, the transport document is the credit's: it changes by an amendment", () => {
     const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
-    COMMANDS.shareWithBank(st, imp, id, "qibla", [], [keyOf(id, "LC")]);
+    COMMANDS.shareWithBank(st, imp, id, "severny", [], [keyOf(id, "LC")]);
     FORM.submitDocument(st, as(file(id).bank!), id, keyOf(id, "LC"), pdf("lc"), "link", undefined, { number: "ILC-1", currency: "USD", total: 9000, validUntil: "2027-04-30" });
     expect(refusal(() => COMMANDS.setCarriage(st, imp, id, { bulk: true }))).toBe("credit_in");
   });
@@ -145,14 +145,14 @@ describe("the telex release, after opening", () => {
     const id = open();
     proforma(id);
     const bl = item(id, "BL")!;
-    FORM.submitDocument(st, sup, id, bl.key, pdf("bl"), "link", undefined, { number: "BL-1", date: "2026-09-30", vessel: "MSC Aurora", voyage: "1", consignee: "gulf", grossKg: 3200, packages: 120 });
+    FORM.submitDocument(st, sup, id, bl.key, pdf("bl"), "link", undefined, { number: "BL-1", date: "2026-09-30", vessel: "MSC Aurora", voyage: "1", consignee: "gorizont", grossKg: 3200, packages: 120 });
     expect(originalsOwed(st, file(id))).toMatchObject({ bills: true, how: "courier", from: "ningbo" });
     // only whoever holds them
     expect(refusal(() => COMMANDS.releaseByTelex(st, imp, id, "TLX-1"))).toBe("not_yours");
     COMMANDS.releaseByTelex(st, sup, id, "TLX-88");
     expect(file(id).originals).toMatchObject({ how: "telex", ref: "TLX-88" });
     expect(originalsOwed(st, file(id))?.bills ?? false).toBe(false);
-    expect(told("gulf", /released by telex/)).toBe(true);
+    expect(told("gorizont", /released by telex/)).toBe(true);
     // the shipper's own card says where its originals went, with the carrier's reference (B4, 8 Nov: it simply vanished)
     // (the agent named as the file's bill makes it, as every other screen names it: the line's shipping agent here, the
     // forwarder's agent at the port under a house bill; D387)
@@ -161,7 +161,7 @@ describe("the telex release, after opening", () => {
     // sent by courier already, the originals are on their way
     const sent = open();
     proforma(sent);
-    FORM.submitDocument(st, sup, sent, keyOf(sent, "BL"), pdf("bl2"), "link", undefined, { number: "BL-2", date: "2026-09-30", vessel: "MSC Aurora", voyage: "1", consignee: "gulf", grossKg: 3200, packages: 120 });
+    FORM.submitDocument(st, sup, sent, keyOf(sent, "BL"), pdf("bl2"), "link", undefined, { number: "BL-2", date: "2026-09-30", vessel: "MSC Aurora", voyage: "1", consignee: "gorizont", grossKg: 3200, packages: 120 });
     COMMANDS.sendOriginals(st, sup, sent, "DHL", "123");
     expect(refusal(() => COMMANDS.releaseByTelex(st, sup, sent, "TLX-9"))).toBe("not_yours");
   });
@@ -170,7 +170,7 @@ describe("the telex release, after opening", () => {
 describe("drawing under a credit already issued, after opening", () => {
   const first = () => {
     const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
-    COMMANDS.shareWithBank(st, imp, id, "qibla", [], [keyOf(id, "LC")]);
+    COMMANDS.shareWithBank(st, imp, id, "severny", [], [keyOf(id, "LC")]);
     FORM.submitDocument(st, as(file(id).bank!), id, keyOf(id, "LC"), pdf("lc-1"), "link", undefined,
       { number: "ILC-26-9", currency: "USD", total: 30000, latestShipment: "2027-03-31", validUntil: "2027-04-30" });
     return id;
@@ -193,10 +193,10 @@ describe("drawing under a credit already issued, after opening", () => {
 
   it("a file with the client's broker on it: the client draws it under its credit; the broker doesn't", () => {
     const a = first();
-    COMMANDS.appointBroker(st, imp, "mirqab", true);
+    COMMANDS.appointBroker(st, imp, "tpartner", true);
     const b = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "mirqab", payment: "lc", billKind: "paper" } as NewShipment) as string;
-    expect(refusal(() => COMMANDS.correctDetails(st, as("mirqab"), b, { credit: a }))).toBe("not_importer");
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "lc", billKind: "paper" } as NewShipment) as string;
+    expect(refusal(() => COMMANDS.correctDetails(st, as("tpartner"), b, { credit: a }))).toBe("not_importer");
     COMMANDS.correctDetails(st, imp, b, { credit: a });
     expect(file(b).drawnUnder?.ref).toBe("ILC-26-9");
   });
@@ -241,47 +241,47 @@ describe("the country of origin", () => {
 describe("leaving the clearance to another party, after opening", () => {
   it("the importer leaves it to its forwarder while the file has no broker", () => {
     const id = open({ broker: undefined, share: false });
-    COMMANDS.arrangeClearance(st, imp, id, { as: "forwarder", org: "wafra" });
-    expect(file(id).clearance).toMatchObject({ by: "wafra", as: "forwarder" });
-    expect(told("wafra", /asks you to arrange the customs clearance/)).toBe(true);
-    expect(refusal(() => COMMANDS.arrangeClearance(st, imp, id, { as: "forwarder", org: "wafra" }))).toBe("arranged");
+    COMMANDS.arrangeClearance(st, imp, id, { as: "forwarder", org: "severput" });
+    expect(file(id).clearance).toMatchObject({ by: "severput", as: "forwarder" });
+    expect(told("severput", /asks you to arrange the customs clearance/)).toBe(true);
+    expect(refusal(() => COMMANDS.arrangeClearance(st, imp, id, { as: "forwarder", org: "severput" }))).toBe("arranged");
     // a file with its broker isn't left to anyone
     const other = open();
-    expect(refusal(() => COMMANDS.arrangeClearance(st, imp, other, { as: "forwarder", org: "wafra" }))).toBe("has_broker");
+    expect(refusal(() => COMMANDS.arrangeClearance(st, imp, other, { as: "forwarder", org: "severput" }))).toBe("has_broker");
   });
 });
 
 describe("found walking every configuration against practice (WORKFLOW-GAPS §7)", () => {
   it("under EXW the buyer's own carrier issues the transport document to the buyer; under FOB the seller, as shipper, has it", () => {
     const exw = open({ incoterm: "EXW Ningbo" });
-    expect(item(exw, "BL")?.owner).toBe("gulf");
+    expect(item(exw, "BL")?.owner).toBe("gorizont");
     expect(asked(exw, "ningbo")).not.toContain("BL");
     const fob = open({ incoterm: "FOB Ningbo" });
     expect(item(fob, "BL")?.owner).toBe("ningbo");
     // the terms corrected to EXW before the bill is in: it moves to the buyer
     COMMANDS.correctDetails(st, imp, fob, { terms: { rule: "EXW", place: "Ningbo" } });
-    expect(item(fob, "BL")?.owner).toBe("gulf");
+    expect(item(fob, "BL")?.owner).toBe("gorizont");
     // a forwarder named issues it, whatever the terms
-    const fwd = open({ incoterm: "EXW Ningbo", forwarder: "wafra" });
-    expect(item(fwd, "BL")?.owner).toBe("wafra");
+    const fwd = open({ incoterm: "EXW Ningbo", forwarder: "severput" });
+    expect(item(fwd, "BL")?.owner).toBe("severput");
   });
 
   it("the supplier hands its document request to the very forwarder the importer named", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra" });
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" });
     proforma(id);
-    COMMANDS.handOver(st, sup, id, "wafra");
-    expect(file(id).handedTo?.[0]).toMatchObject({ from: "ningbo", to: "wafra" });
+    COMMANDS.handOver(st, sup, id, "severput");
+    expect(file(id).handedTo?.[0]).toMatchObject({ from: "ningbo", to: "severput" });
     // (its e-mail says "Upload what is asked above": the documents it is to send are named there, actions.ts notify;
     // manual run 2, 15 November, found such a notice with nothing above)
-    const told = st.mails.find((m) => m.to === "wafra" && m.shipment === id && /asks you to send its documents/.test(m.subject.en))!;
+    const told = st.mails.find((m) => m.to === "severput" && m.shipment === id && /asks you to send its documents/.test(m.subject.en))!;
     expect(told.kind).toBe("documents_asked");
     expect(told.lines?.map((x) => x.en)).toEqual(expect.arrayContaining(["Commercial invoice"]));
-    expect(asked(id, "wafra")).toEqual(expect.arrayContaining([keyOf(id, "BL"), keyOf(id, "INV")]));
-    FORM.submitDocument(st, as("wafra"), id, keyOf(id, "INV"), pdf("inv"), "link", undefined, { number: "INV-1", currency: "USD", total: 9000 });
-    expect(st.docs[item(id, "INV")!.doc!]).toMatchObject({ issuer: "ningbo", submittedBy: "wafra" });
+    expect(asked(id, "severput")).toEqual(expect.arrayContaining([keyOf(id, "BL"), keyOf(id, "INV")]));
+    FORM.submitDocument(st, as("severput"), id, keyOf(id, "INV"), pdf("inv"), "link", undefined, { number: "INV-1", currency: "USD", total: 9000 });
+    expect(st.docs[item(id, "INV")!.doc!]).toMatchObject({ issuer: "ningbo", submittedBy: "severput" });
     // and taking it back leaves the forwarder its own: the bill and, as the agent at arrival in Russia, the delivery order
     COMMANDS.takeBack(st, sup, id);
-    expect(asked(id, "wafra")).toEqual([keyOf(id, "BL"), keyOf(id, "DO")]);
+    expect(asked(id, "severput")).toEqual([keyOf(id, "BL"), keyOf(id, "DO")]);
   });
 });
 
@@ -299,8 +299,8 @@ describe("documents beyond the law's", () => {
     expect(askedDueWords(st, file(id), it, after)?.en).toBe("Needed now");
     expect(momentPassed(file(id), "before_arrival", after)).toBe(true);
     // and its row says who asked for it, to the company asked, not to the asker
-    expect(rowNotes(st, file(id), it, "ningbo", sup).map((x) => x.en)).toContain(`${st.orgs.gulf.short.en} asked for it.`);
-    expect(rowNotes(st, file(id), it, "gulf", imp).map((x) => x.en).some((x) => /asked for it/.test(x))).toBe(false);
+    expect(rowNotes(st, file(id), it, "ningbo", sup).map((x) => x.en)).toContain(`${st.orgs.gorizont.short.en} asked for it.`);
+    expect(rowNotes(st, file(id), it, "gorizont", imp).map((x) => x.en).some((x) => /asked for it/.test(x))).toBe(false);
     // in, it is no longer owed: its milestone as it was
     FORM.submitDocument(st, sup, id, it.key, pdf("insp"), "link", undefined, { number: "INSP-1", date: "2026-09-30" });
     expect(rowDueWords(file(id), file(id).checklist.find((i) => i.key === it.key)!, after)?.en).toBe("Before arrival");
@@ -312,11 +312,11 @@ describe("documents beyond the law's", () => {
     FORM.submitDocument(st, sup, id, keyOf(id, "INV"), pdf("inv"), "link", undefined, { number: "NB-INV-26-0818", currency: "USD", total: 9000 });
     expect(file(id).refs.invoice).toBe("NB-INV-26-0818");
     // an inspection company asked by its e-mail: on the file by what it is asked, never sent the invoice
-    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Services", email: "ops@gulf-inspection.example", country: "RU" });
+    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Services", email: "ops@gorizont-inspection.example", country: "RU" });
     const insp = file(id).checklist.find((i) => i.type === "INSPECTION")!.owner;
     const seen = (org: string) => viewFor(st, org).shipments.find((x) => x.id === id)!;
     expect(seen(insp).refs.invoice).toBeUndefined();
-    expect(seen("gulf").refs.invoice).toBe("NB-INV-26-0818");
+    expect(seen("gorizont").refs.invoice).toBe("NB-INV-26-0818");
     expect(seen("ningbo").refs.invoice).toBe("NB-INV-26-0818");
   });
 
@@ -325,7 +325,7 @@ describe("documents beyond the law's", () => {
     proforma(id);
     COMMANDS.askDocument(st, imp, id, "INSPECTION", "ningbo");
     const it = file(id).checklist.find((i) => i.addedBy === "asked")!;
-    expect(it).toMatchObject({ type: "INSPECTION", owner: "ningbo", asker: "gulf" });
+    expect(it).toMatchObject({ type: "INSPECTION", owner: "ningbo", asker: "gorizont" });
     expect(asked(id, "ningbo")).toContain(it.key);
     expect(told("ningbo", /asks you for a document .*Inspection certificate$/i)).toBe(true);
     // everything else in, the file is ready to declare without it
@@ -352,10 +352,10 @@ describe("documents beyond the law's", () => {
     const id = open();
     proforma(id);
     // the supplier asks the importer: on the importer's list, as asked by the supplier, and the importer is told
-    COMMANDS.askDocument(st, sup, id, "OTHER", "gulf", "Copy of the import licence");
-    const it = file(id).checklist.find((i) => i.addedBy === "asked" && i.owner === "gulf")!;
+    COMMANDS.askDocument(st, sup, id, "OTHER", "gorizont", "Copy of the import licence");
+    const it = file(id).checklist.find((i) => i.addedBy === "asked" && i.owner === "gorizont")!;
     expect(it).toMatchObject({ label: { en: "Copy of the import licence" }, asker: "ningbo" });
-    expect(told("gulf", /Everbright|asks you for a document/i)).toBe(true);
+    expect(told("gorizont", /Everbright|asks you for a document/i)).toBe(true);
     // not of itself, not of customs
     expect(refusal(() => COMMANDS.askDocument(st, sup, id, "OTHER", "ningbo", "Anything"))).toBe("not_on_file");
     expect(refusal(() => COMMANDS.askDocument(st, sup, id, "OTHER", "fts", "Anything"))).toBe("not_on_file");
@@ -364,7 +364,7 @@ describe("documents beyond the law's", () => {
     const doc = file(id).checklist.find((i) => i.key === it.key)!.doc!;
     expect(seesDoc(st, file(id), "ningbo", doc)).toBe(true);
     // the supplier withdraws what it asked while nothing is sent; the importer can't
-    COMMANDS.askDocument(st, sup, id, "OTHER", "gulf", "Photos of the warehouse");
+    COMMANDS.askDocument(st, sup, id, "OTHER", "gorizont", "Photos of the warehouse");
     const photos = file(id).checklist.find((i) => i.label.en === "Photos of the warehouse")!;
     expect(refusal(() => COMMANDS.withdrawAsk(st, imp, id, photos.key))).toBe("not_yours");
     COMMANDS.withdrawAsk(st, sup, id, photos.key);
@@ -381,35 +381,35 @@ describe("documents beyond the law's", () => {
     const orgs = () => Object.keys(st.orgs).length, before = orgs();
     // what Sila won't take is refused before anything is recorded of the company
     expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "not an address", country: "RU" }))).toBe("no_company");
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "CR", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "RU" }))).toBe("company_paper");
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "OTHER", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "RU" }))).toBe("no_name");
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Ourselves", email: st.orgs.gulf.email, country: "RU" }))).toBe("not_on_file");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "CR", { name: "Gulf Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" }))).toBe("company_paper");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "OTHER", { name: "Gulf Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" }))).toBe("no_name");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Ourselves", email: st.orgs.gorizont.email, country: "RU" }))).toBe("not_on_file");
     expect(orgs()).toBe(before);
-    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "RU" });
-    const insp = Object.values(st.orgs).find((o) => o.email === "ops@gulf-inspection.example")!;
+    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" });
+    const insp = Object.values(st.orgs).find((o) => o.email === "ops@gorizont-inspection.example")!;
     // a company of no profile (not a supplier), asked on the file by its link, e-mailed for it
     expect(insp).toMatchObject({ kind: "trading", member: false });
     expect(insp.profile).toBeUndefined();
     const it = file(id).checklist.find((i) => i.owner === insp.id)!;
-    expect(it).toMatchObject({ type: "INSPECTION", addedBy: "asked", asker: "gulf" });
+    expect(it).toMatchObject({ type: "INSPECTION", addedBy: "asked", asker: "gorizont" });
     expect(asked(id, insp.id)).toContain(it.key);
     expect(told(insp.id, /Gorizont Trade asks you for a document/)).toBe(true);
     // asked again by the same e-mail: the same company, already asked
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection", email: "OPS@gulf-inspection.example", country: "RU" }))).toBe("already_asked");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection", email: "OPS@gorizont-inspection.example", country: "RU" }))).toBe("already_asked");
     expect(orgs()).toBe(before + 1);
     // on the file by what it is asked: not one of its parties, nobody hands it documents, and it asks only who asked it
     expect(fileParties(file(id))).toContain(insp.id);
     expect(namedParties(file(id))).not.toContain(insp.id);
     expect(handTargets(st, file(id), sup)).not.toContain(insp.id);
-    expect(askableOf(st, file(id), as(insp.id))).toEqual(["gulf"]);
+    expect(askableOf(st, file(id), as(insp.id))).toEqual(["gorizont"]);
     expect(refusal(() => COMMANDS.askDocument(st, as(insp.id), id, "OTHER", { name: "Another Co", email: "ops@another.example", country: "RU" }, "Anything"))).toBe("not_on_file");
     // it writes to whoever asked it about the file, and whoever asked it writes back; nobody else, either way
-    expect(fileContacts(st, file(id), insp.id).map((o) => o.id)).toEqual(["gulf"]);
-    expect(fileContacts(st, file(id), "gulf").map((o) => o.id)).toContain(insp.id);
+    expect(fileContacts(st, file(id), insp.id).map((o) => o.id)).toEqual(["gorizont"]);
+    expect(fileContacts(st, file(id), "gorizont").map((o) => o.id)).toContain(insp.id);
     expect(fileContacts(st, file(id), "ningbo").map((o) => o.id)).not.toContain(insp.id);
-    COMMANDS.sendMessage(st, as(insp.id), "gulf", { en: "The inspection is booked for Monday", ar: "الفحص يوم الاثنين" }, id);
+    COMMANDS.sendMessage(st, as(insp.id), "gorizont", { en: "The inspection is booked for Monday", ar: "الفحص يوم الاثنين" }, id);
     COMMANDS.sendMessage(st, imp, insp.id, { en: "Thank you", ar: "شكراً" }, id);
-    expect(refusal(() => COMMANDS.sendMessage(st, as(insp.id), "mirqab", { en: "Hello", ar: "مرحباً" }, id))).toBe("not_related");
+    expect(refusal(() => COMMANDS.sendMessage(st, as(insp.id), "tpartner", { en: "Hello", ar: "مرحباً" }, id))).toBe("not_related");
     expect(refusal(() => COMMANDS.sendMessage(st, as(insp.id), "ningbo", { en: "Hello", ar: "مرحباً" }, id))).toBe("not_related");
     // nothing is sent to it: each party is sent only what it uses (view.ts needsDoc)
     expect(releaseTargets(st, imp, file(id))).not.toContain(insp.id);
@@ -427,13 +427,13 @@ describe("documents beyond the law's", () => {
     // it sends its certificate: the importer sees it, the supplier doesn't (it didn't ask), and the importer's step follows
     FORM.submitDocument(st, as(insp.id), id, it.key, pdf("insp"), "link", undefined, { number: "INSP-9", date: "2026-09-30" });
     const cert = file(id).checklist.find((i) => i.key === it.key)!.doc!;
-    expect(seesDoc(st, file(id), "gulf", cert)).toBe(true);
+    expect(seesDoc(st, file(id), "gorizont", cert)).toBe(true);
     expect(seesDoc(st, file(id), "ningbo", cert)).toBe(false);
     expect(viewFor(st, insp.id).shipments.find((x) => x.id === id)!.docs).toEqual([cert]);
     // the supplier may ask it too, by the same e-mail: then it is asked by the supplier as well
-    COMMANDS.askDocument(st, sup, id, "OTHER", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "RU" }, "Loading supervision report");
+    COMMANDS.askDocument(st, sup, id, "OTHER", { name: "Gulf Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" }, "Loading supervision report");
     expect(file(id).checklist.find((i) => i.label.en === "Loading supervision report")).toMatchObject({ owner: insp.id, asker: "ningbo" });
-    expect(askableOf(st, file(id), as(insp.id)).sort()).toEqual(["gulf", "ningbo"]);
+    expect(askableOf(st, file(id), as(insp.id)).sort()).toEqual(["gorizont", "ningbo"]);
     // the steps: what the supplier was asked under its documents; what another company was asked in a step of its own
     const steps = stepsOf(file(id), Date.parse(AT), true);
     expect(steps.find((x) => x.key === "asked")!.items.map((i) => i.owner)).toEqual([insp.id, insp.id]);
@@ -441,7 +441,7 @@ describe("documents beyond the law's", () => {
     expect(steps.filter((x) => x.items.some((i) => i.owner === insp.id)).map((x) => x.key)).toEqual(["asked"]);
     // its history: the steps it took and those naming it beside whoever asked it, never one naming another company
     const seen = viewFor(st, insp.id).shipments.find((x) => x.id === id)!.events.map((e) => e.action.en);
-    expect(seen.some((e) => /Mirqab|Wafra|Qibla/.test(e))).toBe(false);
+    expect(seen.some((e) => /Tamozhenny Partner|Volga|Severny/.test(e))).toBe(false);
     expect(seen.length).toBeGreaterThan(2);
     // a document asked by the name the asker types opens its sentence with a capital, and goods cut short end on their
     // "…" alone (C1 by hand on Test, 8 November: "inspection, for frozen ... Gallus….")
@@ -458,75 +458,75 @@ describe("documents beyond the law's", () => {
     // (the broker takes the file on)
     const fb = file(id);
     if (fb.awaitingBroker && fb.brokerAskedAt) COMMANDS.acceptShipment(st, as(fb.awaitingBroker), id);
-    if (file(id).broker !== "mirqab") COMMANDS.appointBroker(st, imp, "mirqab", true, id);
-    const brokerKnows = () => viewFor(st, "mirqab").requests.some((r) => r.shipment === id && r.to === sul.id);
+    if (file(id).broker !== "tpartner") COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+    const brokerKnows = () => viewFor(st, "tpartner").requests.some((r) => r.shipment === id && r.to === sul.id);
     expect(brokerKnows()).toBe(false);
     FORM.submitDocument(st, as(sul.id), id, ask.key, pdf("templog"), "link", undefined, { number: "TL-26-0417" } as never);
     expect(brokerKnows()).toBe(false);
-    COMMANDS.shareAsk(st, imp, id, ask.key, ["mirqab"]);
+    COMMANDS.shareAsk(st, imp, id, ask.key, ["tpartner"]);
     expect(brokerKnows()).toBe(true);
   });
 
   it("a document a company asks for is shown to it and to whoever sends it, nobody else (owner, 1 November)", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra" } as Partial<NewShipment>);
-    COMMANDS.appointBroker(st, imp, "mirqab", true, id);
-    COMMANDS.acceptShipment(st, as("mirqab"), id);
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" } as Partial<NewShipment>);
+    COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+    COMMANDS.acceptShipment(st, as("tpartner"), id);
     proforma(id);
     // the broker asks the supplier for a product catalogue: an ask between the two of them
-    COMMANDS.askDocument(st, as("mirqab"), id, "OTHER", "ningbo", "Product catalogue");
+    COMMANDS.askDocument(st, as("tpartner"), id, "OTHER", "ningbo", "Product catalogue");
     const it = file(id).checklist.find((i) => i.label.en === "Product catalogue")!;
     const keys = (org: string) => viewFor(st, org).shipments.find((x) => x.id === id)?.checklist.map((i) => i.key) ?? [];
-    expect(["mirqab", "ningbo", "gulf", "wafra"].map((o) => keys(o).includes(it.key))).toEqual([true, true, false, false]);
+    expect(["tpartner", "ningbo", "gorizont", "severput"].map((o) => keys(o).includes(it.key))).toEqual([true, true, false, false]);
     FORM.submitDocument(st, sup, id, it.key, pdf("cat"), "link", undefined, { number: "CAT-1" });
     const doc = file(id).checklist.find((i) => i.key === it.key)!.doc!;
-    expect(st.docs[doc].asker).toBe("mirqab");
-    expect(["mirqab", "ningbo", "gulf", "wafra", "fts"].map((o) => seesDoc(st, file(id), o, doc))).toEqual([true, true, false, false, false]);
-    expect(viewFor(st, "gulf").docs[doc]).toBeUndefined();
+    expect(st.docs[doc].asker).toBe("tpartner");
+    expect(["tpartner", "ningbo", "gorizont", "severput", "fts"].map((o) => seesDoc(st, file(id), o, doc))).toEqual([true, true, false, false, false]);
+    expect(viewFor(st, "gorizont").docs[doc]).toBeUndefined();
     // nobody is sent it; the broker hears it is in, the importer hears nothing of it
     expect(usersOf(st, file(id), "OTHER", doc)).toEqual([]);
-    expect(told("mirqab", /Everbright.* sent the product catalogue you asked for/)).toBe(true);
-    expect(told("gulf", /Product catalogue/)).toBe(false);
+    expect(told("tpartner", /Everbright.* sent the product catalogue you asked for/)).toBe(true);
+    expect(told("gorizont", /Product catalogue/)).toBe(false);
     // a certificate of origin the importer asks for is its own, not the file's: the checks and the declaration don't
     // read it, and the broker doesn't see it
     COMMANDS.askDocument(st, imp, id, "COO", "ningbo");
     const coo = file(id).checklist.find((i) => i.type === "COO" && i.addedBy === "asked")!;
     FORM.submitDocument(st, sup, id, coo.key, pdf("coo"), "link", undefined, { number: "CO-1" });
     const cert = file(id).checklist.find((i) => i.key === coo.key)!.doc!;
-    expect(["gulf", "ningbo", "mirqab", "fts"].map((o) => seesDoc(st, file(id), o, cert))).toEqual([true, true, false, false]);
+    expect(["gorizont", "ningbo", "tpartner", "fts"].map((o) => seesDoc(st, file(id), o, cert))).toEqual([true, true, false, false]);
     expect(docOf(st, file(id), "COO")).toBeUndefined();
     // shared on (the owner, 31 October): by its asker once it is in, the forwarder sees the catalogue and is told, the
     // importer still doesn't; never with customs, never twice, never by one that only sees it
-    expect(shareTargets(st, file(id), as("mirqab"), it)).toEqual(expect.arrayContaining(["gulf", "wafra"]));
-    COMMANDS.shareAsk(st, as("mirqab"), id, it.key, ["wafra"]);
-    expect(["wafra", "gulf"].map((o) => seesDoc(st, file(id), o, doc))).toEqual([true, false]);
-    expect(viewFor(st, "wafra").shipments.find((x) => x.id === id)!.checklist.some((i) => i.key === it.key)).toBe(true);
-    expect(told("wafra", /shared the product catalogue with you/)).toBe(true);
-    expect(refusal(() => COMMANDS.shareAsk(st, as("mirqab"), id, it.key, ["fts"]))).toBe("not_on_file");
-    expect(refusal(() => COMMANDS.shareAsk(st, as("mirqab"), id, it.key, ["wafra"]))).toBe("not_on_file");
-    expect(refusal(() => COMMANDS.shareAsk(st, as("wafra"), id, it.key, ["gulf"]))).toBe("not_yours");
+    expect(shareTargets(st, file(id), as("tpartner"), it)).toEqual(expect.arrayContaining(["gorizont", "severput"]));
+    COMMANDS.shareAsk(st, as("tpartner"), id, it.key, ["severput"]);
+    expect(["severput", "gorizont"].map((o) => seesDoc(st, file(id), o, doc))).toEqual([true, false]);
+    expect(viewFor(st, "severput").shipments.find((x) => x.id === id)!.checklist.some((i) => i.key === it.key)).toBe(true);
+    expect(told("severput", /shared the product catalogue with you/)).toBe(true);
+    expect(refusal(() => COMMANDS.shareAsk(st, as("tpartner"), id, it.key, ["fts"]))).toBe("not_on_file");
+    expect(refusal(() => COMMANDS.shareAsk(st, as("tpartner"), id, it.key, ["severput"]))).toBe("not_on_file");
+    expect(refusal(() => COMMANDS.shareAsk(st, as("severput"), id, it.key, ["gorizont"]))).toBe("not_yours");
     // by its sender after sending: the supplier shares the importer's certificate of origin with the broker
-    COMMANDS.shareAsk(st, sup, id, coo.key, ["mirqab"]);
-    expect(seesDoc(st, file(id), "mirqab", cert)).toBe(true);
+    COMMANDS.shareAsk(st, sup, id, coo.key, ["tpartner"]);
+    expect(seesDoc(st, file(id), "tpartner", cert)).toBe(true);
     // and as it sends it: shared before it is in, whoever it was shared with is told once it is in, once
     COMMANDS.askDocument(st, imp, id, "OTHER", "ningbo", "Photos of the loading");
     const photos = file(id).checklist.find((i) => i.label.en === "Photos of the loading")!;
     expect(shareTargets(st, file(id), imp, photos)).toEqual([]);
-    COMMANDS.shareAsk(st, sup, id, photos.key, ["mirqab"]);
-    expect(told("mirqab", /shared the photos of the loading with you/)).toBe(false);
+    COMMANDS.shareAsk(st, sup, id, photos.key, ["tpartner"]);
+    expect(told("tpartner", /shared the photos of the loading with you/)).toBe(false);
     FORM.submitDocument(st, sup, id, photos.key, pdf("photos"), "link", undefined, { number: "PH-1" });
-    expect(seesDoc(st, file(id), "mirqab", file(id).checklist.find((i) => i.key === photos.key)!.doc!)).toBe(true);
-    expect(st.notices.filter((n) => n.org === "mirqab" && /shared the photos of the loading with you/.test(n.title.en))).toHaveLength(1);
+    expect(seesDoc(st, file(id), "tpartner", file(id).checklist.find((i) => i.key === photos.key)!.doc!)).toBe(true);
+    expect(st.notices.filter((n) => n.org === "tpartner" && /shared the photos of the loading with you/.test(n.title.en))).toHaveLength(1);
     // a company asks for its own copy of what the file's rules ask, unless it is sent the file's
     for (const t of ["INV", "PL", "BL"] as DocType[]) {
       const owner = file(id).checklist.find((i) => i.type === t && i.addedBy !== "asked")?.owner;
       if (!owner) continue;
-      for (const o of ["mirqab", "wafra"]) if (o !== owner)
+      for (const o of ["tpartner", "severput"]) if (o !== owner)
         expect(askRefusal(st, file(id), as(o), t, owner)?.code, `${o} asks ${owner} for ${t}`).toBe(usersOf(st, file(id), t).includes(o) ? "already_asked" : undefined);
     }
   });
 
   it("\"Request a document\" offers what Sila takes: the dialog's reason and the server's refusal are one rule, for every party, company and document", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra" } as Partial<NewShipment>);
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" } as Partial<NewShipment>);
     proforma(id);
     COMMANDS.askDocument(st, imp, id, "INSPECTION", "ningbo");
     const s = file(id);
@@ -546,7 +546,7 @@ describe("documents beyond the law's", () => {
     const lc = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
     expect(paymentFixed(st, file(lc))).toBeUndefined();
     expect(refusal(() => COMMANDS.correctDetails(structuredClone(st), imp, lc, { payment: "open" }))).toBeNull();
-    COMMANDS.shareWithBank(st, imp, lc, "qibla", [], [keyOf(lc, "LC")]);
+    COMMANDS.shareWithBank(st, imp, lc, "severny", [], [keyOf(lc, "LC")]);
     FORM.submitDocument(st, as(file(lc).bank!), lc, keyOf(lc, "LC"), pdf("lc"), "link", undefined,
       { number: "ILC-8", currency: "USD", total: 9000, validUntil: "2027-04-30", calls: ["INV", "PL", "BL", "COO", "INSCERT"] });
     expect(paymentFixed(st, file(lc))?.en).toMatch(/The bank is acting on this file's credit/);
@@ -565,7 +565,7 @@ describe("documents beyond the law's", () => {
 
   it("a credit calling for the beneficiary's certificate and the shipping advice asks the seller for them", () => {
     const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
-    COMMANDS.shareWithBank(st, imp, id, "qibla", [], [keyOf(id, "LC")]);
+    COMMANDS.shareWithBank(st, imp, id, "severny", [], [keyOf(id, "LC")]);
     FORM.submitDocument(st, as(file(id).bank!), id, keyOf(id, "LC"), pdf("lc"), "link", undefined,
       { number: "ILC-7", currency: "USD", total: 9000, validUntil: "2027-04-30", calls: ["INV", "PL", "BL", "COO", "INSCERT", "BENCERT", "SHIPADV"] });
     expect(file(id).checklist.filter((i) => i.addedBy === "credit").map((i) => i.type)).toEqual(expect.arrayContaining(["BENCERT", "SHIPADV"]));
@@ -578,7 +578,7 @@ describe("documents beyond the law's", () => {
 // in, as news, and its own page shows the receipt.
 describe("a document asked of an outside company", () => {
   it("shows that company only whoever asked it, works on its own view of the file, and gives the asker its receipt", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra" } as Partial<NewShipment>);
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" } as Partial<NewShipment>);
     proforma(id);
     COMMANDS.askDocument(st, sup, id, "OTHER", { name: "V ltd", email: "ops@v-ltd.example", country: "RU" }, "Test report");
     const v = Object.values(st.orgs).find((o) => o.email === "ops@v-ltd.example")!;
@@ -588,7 +588,7 @@ describe("a document asked of an outside company", () => {
     expect(f.exporter).toBe("ningbo");
     expect(f.importer).toBe("");
     expect([f.forwarder, f.broker, f.agent, f.bank, f.sellerBank]).toEqual([undefined, undefined, undefined, undefined, undefined]);
-    expect(JSON.stringify(f)).not.toMatch(/"gulf"|"wafra"|Gulf Horizon|Wafra/);
+    expect(JSON.stringify(f)).not.toMatch(/"gorizont"|"severput"|Gorizont|Volga/);
     // its own acts, run on its own view of the file as its browser runs them, go through
     const mine = structuredClone(view) as State;
     FORM.submitDocument(mine, as(v.id), id, it0.key, pdf("rep-local"), "link", undefined, { number: "REP-1", date: "2026-09-30" });
@@ -600,7 +600,7 @@ describe("a document asked of an outside company", () => {
     expect(st.mails.filter((m) => m.to === "ningbo" && /you asked for/.test(m.subject.en)).every((m) => m.kind === "update")).toBe(true);
     const doc = file(id).checklist.find((i) => i.key === it0.key)!.doc!;
     expect(viewFor(st, "ningbo").docs[doc]).toBeTruthy();
-    expect(seesDoc(st, file(id), "gulf", doc)).toBe(false);
+    expect(seesDoc(st, file(id), "gorizont", doc)).toBe(false);
     // on the supplier's page it shows as come in until it opens it (party-screen CameIn): in its own view, sent, not opened
     const seen = () => viewFor(st, "ningbo").shipments.find((x) => x.id === id)!.checklist.find((i) => i.key === it0.key)!;
     expect(seen()).toMatchObject({ asker: "ningbo", doc });
@@ -616,9 +616,9 @@ describe("a document asked of an outside company", () => {
 
   it("asked by the importer, it knows the importer and not the supplier", () => {
     const id = open();
-    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "ops@gulf-inspection.example", country: "RU" });
-    const insp = Object.values(st.orgs).find((o) => o.email === "ops@gulf-inspection.example")!;
+    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" });
+    const insp = Object.values(st.orgs).find((o) => o.email === "ops@gorizont-inspection.example")!;
     const f = viewFor(st, insp.id).shipments.find((x) => x.id === id)!;
-    expect([f.importer, f.exporter]).toEqual(["gulf", ""]);
+    expect([f.importer, f.exporter]).toEqual(["gorizont", ""]);
   });
 });

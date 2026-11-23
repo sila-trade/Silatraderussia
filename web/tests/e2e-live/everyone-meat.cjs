@@ -20,7 +20,7 @@ let t;
   // ================================================================ the file: frozen meat from Saudi Arabia by road
   await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
   await col.getByRole("button", { name: /A new supplier/ }).click();
-  await col.fill("#new-name", "Al-Safi Meat Processing Co."); await col.fill("#new-email", "export@alsafimeat.example"); await col.selectOption("#new-country", "SA");
+  await col.fill("#new-name", "Safonov Meat Processing Co."); await col.fill("#new-email", "export@alsafimeat.example"); await col.selectOption("#new-country", "SA");
   // a EAEU supplier's country isn't assumed to be the origin (that origin is a duty-free claim): the importer states it
   await col.selectOption("#origin", "SA");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
@@ -42,7 +42,7 @@ let t;
   await t.setDates(col, day(0), day(2));
   const opened = await until(col, (st) => st.shipments.some((x) => x.id === fileId) && st.requests.some((r) => r.shipment === fileId));
   const s0 = opened.shipments.find((x) => x.id === fileId);
-  const sup = Object.values(opened.orgs).find((o) => o.name.en.startsWith("Al-Safi Meat"));
+  const sup = Object.values(opened.orgs).find((o) => o.name.en.startsWith("Safonov Meat"));
   const tok = (st) => st.requests.find((r) => r.shipment === fileId && r.to === sup?.id && r.state === "open")?.token ?? st.requests.find((r) => r.shipment === fileId && r.to === sup?.id)?.token;
   ok(s0?.mode === "land" && s0?.payment === "advance" && !!tok(opened), `the colleague opens the file (${fileId}): frozen meat by road from Saudi Arabia, paid in advance, the supplier on a link`);
   // Rospotrebnadzor's release comes in the customs system after the declaration, so it is not a document Sila asks for
@@ -55,7 +55,7 @@ let t;
   const sp = await page("supplier"); sp.link = tok(opened);
   await sp.goto(`${B}/request/?t=${tok(opened)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   ok(/Proforma invoice/.test(await main(sp)) && !(await sp.getByRole("button", { name: "Give the details" }).count()), "the supplier's link asks for its proforma invoice first, not its company's details");
-  await t.proformaOnLink(sp, tok(opened), "Khalid Al-Safi", { number: "ASM-PI-26-1207", currency: "SAR", desc: "Frozen bovine half-carcasses, halal slaughtered", hs: "020210000002", qty: 120, unitPrice: 1450, origin: "SA", bank: "Saudi National Bank", bic: "NCBKSAJE" });
+  await t.proformaOnLink(sp, tok(opened), "Kirill Safonov", { number: "ASM-PI-26-1207", currency: "SAR", desc: "Frozen bovine half-carcasses, halal slaughtered", hs: "020210000002", qty: 120, unitPrice: 1450, origin: "SA", bank: "Saudi National Bank", bic: "NCBKSAJE" });
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await col.waitForTimeout(1800);
   const mt103 = col.locator("li").filter({ hasText: "Bank transfer confirmation" }).getByRole("button", { name: /^(Submit|Upload)$/ });
   if (await mt103.count()) {
@@ -76,7 +76,7 @@ let t;
   const docOnLink = async (name, fill) => {
     if (!(await openOnLink(sp, tok(await t.state(col)), name))) return ok(false, `the supplier's link has no ${name.toLowerCase()} to upload: ${(await main(sp)).split("\n").slice(0, 30).join(" / ")}`);
     await fill();
-    return ok(await send(sp, "Khalid Al-Safi", name), `the supplier sends the ${name.toLowerCase()}, signed`);
+    return ok(await send(sp, "Kirill Safonov", name), `the supplier sends the ${name.toLowerCase()}, signed`);
   };
   const fillIf = async (pairs) => { for (const [id, v] of pairs) if (await sp.locator(id).count()) await sp.fill(id, v); };
   await docOnLink("Commercial invoice", async () => {

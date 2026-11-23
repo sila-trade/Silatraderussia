@@ -15,7 +15,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // (WTO Valuation Agreement, interpretive note to Art. 1). 1,000 instantaneous water heaters (8516 10 110 0, 10% under the ЕТТ ЕАЭС), USD 10 each; USD 1 = RUB 80 (a round rate in the Bank of Russia's form).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" };
 const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -25,16 +25,16 @@ let n = 0;
 const pdf = () => ({ name: `d${++n}.pdf`, size: 1000, sha256: n.toString(16).padStart(64, "0") });
 const open = (incoterm: string, country = "CN") => COMMANDS.createShipment(st, imp, {
   mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm,
-  codes: ["8516101100"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30",
+  codes: ["8516101100"], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30",
 } as NewShipment) as string;
 const invoice = (id: string, incoterm: string, origin = "CN") => FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(), "link", undefined,
   { number: `INV-${n}`, currency: "USD", incoterm, total: 10000,
     lines: [{ hs: "8516101100", desc: { en: "Instantaneous water heaters", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin, packages: 100, grossKg: 2000, netKg: 1800 }] } as Entered);
 const freight = (id: string, usd: number) => {
   const it = item(id, "FREIGHT")!;
-  FORM.submitDocument(st, as(it.owner), id, it.key, pdf(), "link", undefined, { number: `FR-${n}`, currency: "USD", total: usd, issuingBody: "Wafra Logistics" } as Entered);
+  FORM.submitDocument(st, as(it.owner), id, it.key, pdf(), "link", undefined, { number: `FR-${n}`, currency: "USD", total: usd, issuingBody: "Volga Logistics" } as Entered);
 };
-const sheet = (id: string) => Object.fromEntries(sheetRows(st, file(id), st.orgs.mirqab, words).map((r) => [r.k, r.v]));
+const sheet = (id: string) => Object.fromEntries(sheetRows(st, file(id), st.orgs.tpartner, words).map((r) => [r.k, r.v]));
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {

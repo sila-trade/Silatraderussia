@@ -11,13 +11,13 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.goto(B + "/login/"); await p.evaluate(() => localStorage.removeItem("sila_state"));
     const as = (ws, org, person) => p.evaluate(([ws, org, person]) => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws, org, person, exp: Date.now() + 36e5 })), [ws, org, person]);
     const shot = async (name, full = true) => { await p.waitForTimeout(700); ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${tag} ${name}: no sideways scroll`); await p.screenshot({ path: `${OUT}/${tag}-${name}.png`, fullPage: full }); };
-    await as("trade", "gulf", "p-fatima");
+    await as("trade", "gorizont", "p-sokolova");
     await p.goto(B + "/trade/", { waitUntil: "networkidle" }); await shot("trade-home");
     await p.goto(B + "/trade/shipment/?id=SF-26-0412", { waitUntil: "networkidle" }); await shot("imp-0412-overview");
     await p.getByRole("tab", { name: /Documents/ }).click(); await shot("imp-0412-documents");
     await p.locator("main button", { hasText: "Inspection report" }).first().click(); await shot("imp-0412-sheet-ktir", false);
     await p.keyboard.press("Escape");
-    await as("broker", "mirqab", "p-khalid");
+    await as("broker", "tpartner", "p-orlov");
     await p.goto(B + "/broker/", { waitUntil: "networkidle" }); await shot("broker-desk");
     await p.goto(B + "/broker/file/?id=SF-26-0398", { waitUntil: "networkidle" }); await shot("brk-0398-overview");
     await p.goto(B + "/broker/file/?id=SF-26-0412#checklist", { waitUntil: "networkidle" }); await p.waitForTimeout(400);

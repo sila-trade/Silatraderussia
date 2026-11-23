@@ -28,7 +28,7 @@ stage("desks", async (k) => {
   const id = o.id; ctx.desks = { id, sup: o.sup?.id, fwd: o.fwd?.id, supTok: o.supTok, fwdTok: o.fwdTok };
   ok(o.s?.payment === "lc" && !!o.s?.checklist.some((i) => i.type === "LC" && i.owner === o.s.importer) && !!o.supTok && !o.fwdTok, `${C.RAWABI.colleague.name} opens ${id}, paid by letter of credit: the credit is Rawabi's to bring`);
   await shot(col, "desks-file-opened");
-  const DB = C.BANKS.gulf;
+  const DB = C.BANKS.gorizont;
   await k.shareWithBank(col, k.PW, id, { name: DB.name, email: DB.email, ask: ["Letter of credit"] });
   // a bank not on Sila isn't e-mailed by Sila: Rawabi's next step is to send it the link, which it does by its own e-mail
   const bankUrl = await k.bankLink(col, id, DB.email);
@@ -39,7 +39,7 @@ stage("desks", async (k) => {
     `Rawabi asks Baltic Trade Bank for the credit through a link it sends the bank; Sila doesn't e-mail a bank that isn't on Sila (${step.split("\n").slice(0, 8).join(" / ")})`);
   await shot(col, "desks-send-bank-link");
   const bm = bankUrl ? { link: k.local(bankUrl) } : undefined;
-  const bk = await k.page("gulf"); bk.link = bm?.link ? new URL(bm.link).searchParams.get("t") : undefined;
+  const bk = await k.page("gorizont"); bk.link = bm?.link ? new URL(bm.link).searchParams.get("t") : undefined;
   if (bk.link) await k.creditOnLink(bk, bk.link, DB.officer, { number: f.lc.ref, date: day(-1), bank: `${DB.name}`, currency: "USD", amount, latest: day(f.lc.latestDays), expiry: day(f.lc.expiryDays),
     calls: ["Commercial invoice", "Packing list", "Certificate of origin", "Bill of lading"] });
   const credited = await until(col, (st) => !!F.item(st, id, "LC")?.doc);
@@ -92,11 +92,11 @@ stage("desks", async (k) => {
     for (const [sel, v] of [["#e-number", f.bl], ["#e-date", D.etd], ["#e-vessel", f.vessel], ["#e-voyage", f.voyage], ["#e-container", f.container], ["#e-packages", "360"], ["#e-grossKg", "7656"], ["#e-marks", f.marks]]) if (await p.locator(sel).count()) await p.fill(sel, v);
     if (await p.locator("#e-pol").count() && !(await p.locator("#e-pol").inputValue()).trim()) await k.pickPort(p, f.pol).catch(() => {});
     if (await p.locator("#e-consignee").count() && bankName) await p.locator("#e-consignee").selectOption({ label: bankName }).catch(() => {});
-    if (await p.locator("#sail-agent").count()) await p.selectOption("#sail-agent", ctx.orgs.shamiya);
+    if (await p.locator("#sail-agent").count()) await p.selectOption("#sail-agent", ctx.orgs.kronshtadt);
   }, f.forwarder.contact);
   const issued = await until(col, (st) => !!F.item(st, id, "BL")?.doc, 30000);
   const blDoc = issued.docs[F.item(issued, id, "BL")?.doc];
-  ok(blDoc?.number === f.bl && F.fileOf(issued, id)?.agent === ctx.orgs.shamiya, `the forwarder uploads the house bill ${f.bl} it issued on paper, to the order of ${bankName}, and names ${f.agent.name} at Saint Petersburg; its originals travel through the banks`);
+  ok(blDoc?.number === f.bl && F.fileOf(issued, id)?.agent === ctx.orgs.kronshtadt, `the forwarder uploads the house bill ${f.bl} it issued on paper, to the order of ${bankName}, and names ${f.agent.name} at Saint Petersburg; its originals travel through the banks`);
   await shot(fw, "desks-bl-issued");
 
   // ---------------------------------------------------------------- the documents go to the importer's bank with the last of them
@@ -170,9 +170,9 @@ stage("desks", async (k) => {
   const fr = await until(col, (st) => !!F.item(st, id, "FREIGHT")?.doc);
   ok(!!F.item(fr, id, "FREIGHT")?.doc, "FOB: the forwarder sends its freight invoice from its link, signed; the freight is part of the customs value");
   // the agent at Saint Petersburg the forwarder named: the delivery order, from its own link
-  const named = await until(col, (st) => st.requests.some((r) => r.shipment === id && r.to === ctx.orgs.shamiya));
-  const agReq = named.requests.find((r) => r.shipment === id && r.to === ctx.orgs.shamiya);
-  ok(F.fileOf(named, id)?.agent === ctx.orgs.shamiya, `${f.agent.name}, from Sila's directory, is the file's shipping agent with its own link`);
+  const named = await until(col, (st) => st.requests.some((r) => r.shipment === id && r.to === ctx.orgs.kronshtadt));
+  const agReq = named.requests.find((r) => r.shipment === id && r.to === ctx.orgs.kronshtadt);
+  ok(F.fileOf(named, id)?.agent === ctx.orgs.kronshtadt, `${f.agent.name}, from Sila's directory, is the file's shipping agent with its own link`);
   const ag = await k.page("agent");
   await F.onLink(ag, agReq?.token, "Delivery order", await k.pdf("desks-do.pdf", C.certificate(null, { title: "Delivery order", number: "SMA-DO-26-5120", date: day(0), issuer: f.agent.name, lines: ["Saint Petersburg", "Russia"], text: `Deliver container ${f.container} to ${C.RAWABI.name} or ${C.BROKER.name}.` })), async (p) => { await p.fill("#e-number", "SMA-DO-26-5120"); }, f.agent.contact);
   await until(col, (st) => F.item(st, id, "DO")?.state === "checked");

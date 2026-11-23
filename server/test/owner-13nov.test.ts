@@ -20,8 +20,8 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("the goods' name is read whole on the file's own page (owner, 13 November, Q5)", () => {
   it("lists keep the short name; the file's title has it whole", () => {
-    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405110011"], share: true, broker: "mirqab", payment: "open", billKind: "swb" } as never) as string;
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405110011"], share: true, broker: "tpartner", payment: "open", billKind: "swb" } as never) as string;
     const s = file(id);
     expect(s.goods.ru).toMatch(/…$/);
     expect(s.goodsWhole?.ru).toMatch(/^Люстры и прочее электрическое осветительное оборудование/);
@@ -37,14 +37,14 @@ describe("goods consigned to the collecting bank after the documents went back u
     const { planFor } = await import("@core/plan");
     const { viewFor } = await import("@core/view");
     resetEnv(); st = seed(AT);
-    const FILE = "SF-26-0415", seller = { org: "siam", person: "p-somchai" }, bank = { org: "qibla", person: "p-dalal" }, imp = actor("kap");
+    const FILE = "SF-26-0415", seller = { org: "siam", person: "p-somchai" }, bank = { org: "severny", person: "p-romanova" }, imp = actor("kap");
     const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
     const planOf = (org: string) => {
       const v = viewFor(st, org), s = v.shipments.find((x) => x.id === FILE)!, o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org)!;
       return planFor(s, { ws: "trade", org: o, person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as never, Date.parse(AT), words as never);
     };
     const itemOf = (t: string) => file(FILE).checklist.find((i) => i.type === t)!;
-    Object.assign(file(FILE), { payment: "cad", collection: "dp", collecting: undefined, order: { org: "siam", answer: "accepted", at: AT, by: "p-somchai" }, bankHold: { bank: "qibla" } });
+    Object.assign(file(FILE), { payment: "cad", collection: "dp", collecting: undefined, order: { org: "siam", answer: "accepted", at: AT, by: "p-somchai" }, bankHold: { bank: "severny" } });
     for (const r of st.reviews) if (r.shipment === FILE) r.state = "done" as never;
     COMMANDS.answerCollection(st, bank, FILE, true, "QB-COL");
     COMMANDS.setCollectionTerms(st, seller, FILE, { account: "TH12", charges: "drawer", protest: true, onUnpaid: "protest" });
@@ -61,7 +61,7 @@ describe("goods consigned to the collecting bank after the documents went back u
     expect(p0.body).toMatch(/The goods are consigned to the bank, which holds them at your disposal\. Instruct it to release them to Avtodetal Import if it pays after all, or to another party you name, or to keep them\.$/);
     expect(p0.primary).toMatchObject({ kind: "goodsInstruction", label: "Instruct the bank on the goods" });
     // the file can't be closed from under the bank
-    expect(closeOf(st, file(FILE), imp).goods).toBe("qibla");
+    expect(closeOf(st, file(FILE), imp).goods).toBe("severny");
     expect(() => COMMANDS.cancelShipment(st, imp, FILE, "Sale off")).toThrow(/Severny Kapital Bank holds the goods consigned to it: the file stays open until it records them released/);
     // only the seller instructs, and names the party
     expect(() => COMMANDS.instructBankOnGoods(st, imp, FILE, "keep")).toThrow(/Only the seller instructs/);
@@ -70,9 +70,9 @@ describe("goods consigned to the collecting bank after the documents went back u
     expect(planOf("siam")?.body).toMatch(/You instructed the bank on .+ to release the goods consigned to it to Al Rawdah Foods, Russia\. It records the release here\.$/);
     expect(planOf("siam")?.secondary).toMatchObject({ kind: "goodsInstruction", label: "Change your instruction" });
     // the bank's lead follows the instruction
-    expect(planOf("qibla")).toMatchObject({ tone: "do", title: "Release the goods to Al Rawdah Foods, Russia" });
-    expect(planOf("qibla")?.body).toMatch(/^Siam Tyre Industry instructed you on .+ to release them to Al Rawdah Foods, Russia\. Record it with your reference\.$/);
-    const w = goodsAtBankWords(st, file(FILE), "qibla", { can: true })!;
+    expect(planOf("severny")).toMatchObject({ tone: "do", title: "Release the goods to Al Rawdah Foods, Russia" });
+    expect(planOf("severny")?.body).toMatch(/^Siam Tyre Industry instructed you on .+ to release them to Al Rawdah Foods, Russia\. Record it with your reference\.$/);
+    const w = goodsAtBankWords(st, file(FILE), "severny", { can: true })!;
     expect(w.body?.en).toMatch(/^Siam Tyre Industry instructed you on .+ to release the goods to Al Rawdah Foods, Russia\. You endorse the bill of lading to it, and record it under your reference\.$/);
     expect(w.instructedTo).toBe("Al Rawdah Foods, Russia");
     // the bank releases them there; the hold ends
@@ -87,9 +87,9 @@ describe("a document the importer asked for goes on like its others, where custo
   it("sent automatically to customs and the broker; never offered to another supplier", async () => {
     const { releasePlan, seesDoc } = await import("@core/view");
     const { shareTargets } = await import("@core/policy");
-    const imp = { org: "gulf", person: "p-fatima" };
+    const imp = { org: "gorizont", person: "p-sokolova" };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", autoRelease: true } as never) as string;
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", autoRelease: true } as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
     COMMANDS.addInvoice(st, imp, id, { name: "Foshan Gaoming Tiles", email: "export@gaoming.example", country: "CN" });
@@ -97,7 +97,7 @@ describe("a document the importer asked for goes on like its others, where custo
     // the importer asks its first supplier for a certificate of origin the file's rules don't ask (customs uses one)
     expect(file(id).checklist.some((i) => i.type === "COO" && i.owner === "ningbo")).toBe(false);
     COMMANDS.askDocument(st, imp, id, "COO", "ningbo");
-    const ask = file(id).checklist.find((i) => i.type === "COO" && i.owner === "ningbo" && i.asker === "gulf")!;
+    const ask = file(id).checklist.find((i) => i.type === "COO" && i.owner === "ningbo" && i.asker === "gorizont")!;
     expect(ask).toBeTruthy();
     // its share options never name the other supplier
     expect(shareTargets(st, file(id), actor("ningbo"), ask)).not.toContain(other);
@@ -106,7 +106,7 @@ describe("a document the importer asked for goes on like its others, where custo
     // sent on automatically, as the importer's other documents are: the broker and customs see it
     const { usersOf, CUSTOMS } = await import("@core/view");
     expect(releasePlan(st, file(id))?.plan.find((x) => x.doc === doc)).toBeUndefined();
-    expect(seesDoc(st, file(id), "mirqab", doc)).toBe(true);
+    expect(seesDoc(st, file(id), "tpartner", doc)).toBe(true);
     // customs uses it: it goes there with the commercial set, as the importer's other documents do
     expect(usersOf(st, file(id), "COO", doc)).toContain(CUSTOMS);
     expect(seesDoc(st, file(id), other, doc)).toBe(false);
@@ -120,8 +120,8 @@ describe("samples of no commercial value: the EAEU's tariff sets them no exempti
     setRates({ USD: 0.307, SAR: 0.0818 }, { date: "2026-09-30", source: "Bank of Russia" });
     const W = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
     const samples = (value: number) => {
-      const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Sheremetyevo Airport",
-        codes: ["9405420039"], share: true, broker: "mirqab", payment: "ncv" } as never) as string;
+      const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Sheremetyevo Airport",
+        codes: ["9405420039"], share: true, broker: "tpartner", payment: "ncv" } as never) as string;
       const s0 = file(id);
       if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
       FORM.submitDocument(st, actor(item(id, "INV").owner), id, item(id, "INV").key, pdf(`inv-${value}`), "link", undefined, { number: `PI-${value}`, date: "2026-09-29", currency: "USD", incoterm: "CPT Sheremetyevo Airport",
@@ -130,7 +130,7 @@ describe("samples of no commercial value: the EAEU's tariff sets them no exempti
     };
     const id = samples(300);
     expect(dutySaid(st, file(id), W as never)).not.toMatch(/samples|104 bis/);
-    expect(sheetRows(st, file(id), st.orgs.mirqab, W as never).some((r) => r.k === "Exemption claimed")).toBe(false);
+    expect(sheetRows(st, file(id), st.orgs.tpartner, W as never).some((r) => r.k === "Exemption claimed")).toBe(false);
   });
 });
 

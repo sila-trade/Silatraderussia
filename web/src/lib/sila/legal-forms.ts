@@ -28,7 +28,7 @@ export const LEGAL_FORMS: ReadonlySet<string> = new Set([
 const asForm = (w: string) => w.toLowerCase().replace(/[./]/g, "").replace(/[,;:]+$/, "");
 /** A word that is a legal form, or part of one. */
 export const isLegalForm = (w: string) => LEGAL_FORMS.has(asForm(w));
-/** A name that ends in its legal form ("Maison Lumière Cosmétiques SAS", "Gulf Bridge Co., Ltd."). */
+/** A name that ends in its legal form ("Maison Lumière Cosmétiques SAS", "Neva Bridge Co., Ltd."). */
 export const endsInForm = (s: string) => { const w = s.trim().split(/\s+/); return w.length > 0 && isLegalForm(w[w.length - 1]); };
 /** A name's words in lower case without its legal form or punctuation: "Gorizont Trade LLC" and "Gulf
  *  Horizon Trading" give the same words. */

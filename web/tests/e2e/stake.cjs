@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   const text = () => p.locator("main").innerText();
   await p.goto(B + "/login/"); await p.evaluate(() => localStorage.clear());
 
-  await as("customs", "fts", "p-fahad", "/customs/");
+  await as("customs", "fts", "p-petrov", "/customs/");
   let t = await text();
   // the desk leads each row with its first signal: the desks' duty-free claim with its stake, the tiles with the reused invoice
   ok(/SF-26-0418[\s\S]*Duty-free origin claim not met · about RUB 1,087 at stake/.test(t), "look closely: the unbacked duty-free claim, with the duty at stake, on its row");
@@ -33,7 +33,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   t = await text();
   ok(/Duty at stake\s+RUB/.test(t) && /of duty rests on/.test(t), "integrity brief: the stake and the summary line");
   // traders don't see customs' signals
-  await as("trade", "sahara", "p-hamad", "/trade/shipment/?id=SF-26-0416");
+  await as("trade", "yugstroy", "p-akuznetsov", "/trade/shipment/?id=SF-26-0416");
   ok(!/UN Comtrade|Duty at stake/.test(await p.locator("body").innerText()), "importer: no benchmark or stake");
 
   console.log(out.join("\n")); console.log("errors:", errs.length ? errs.slice(0, 3).join(" | ") : "none");

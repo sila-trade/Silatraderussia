@@ -256,7 +256,7 @@ export function orderChangeWords(st: Pick<State, "orgs">, s: Shipment) {
  * initials (party-screen.tsx). Undefined for a document not asked by a question. */
 /**
  * Who asked for what a document's row says under it, as `org` reads it: customs' question (questionByWords), or the
- * party that sent the document back for correction ("Al-Waha Customs Clearance asked for the correction: …"). A bank's
+ * party that sent the document back for correction ("Oazis Customs Clearance asked for the correction: …"). A bank's
  * return names the bank in its reason, and Sila's own checks say what failed. The lead leaves the reason to the row
  * (D447), so the row says who asked (the live suite "defects", release run 348; D457).
  */

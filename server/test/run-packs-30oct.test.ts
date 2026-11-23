@@ -14,12 +14,12 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // worked it at more (pack 5, 16); the supplier was asked for its documents before it was sent the order (pack 5, 1-4).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" };
 const EN = { L: (b: Bi) => b.en, lang: "en" as const, tx: (en: string) => en };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type)!;
-const row = (id: string, k: string) => sheetRows(st, file(id), st.orgs.bahar, EN).flat().find((r) => r.k === k)?.v;
+const row = (id: string, k: string) => sheetRows(st, file(id), st.orgs.deklarant, EN).flat().find((r) => r.k === k)?.v;
 // lamps made in China, bought from a seller the importer knows in Saudi Arabia, by sea
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", from: "SA", post: "spb", exporter: "ningbo",
   etd: "2026-10-05", eta: "2026-10-20", currency: "USD", incoterm: "CFR Big Port of Saint Petersburg", codes: ["9405420039"], share: true, payment: "open", ...more }) as string;

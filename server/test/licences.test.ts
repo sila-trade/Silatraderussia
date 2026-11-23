@@ -16,7 +16,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // requirement stands on the file as a condition, never asked of everyone.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 const day = (n: number) => new Date(Date.parse(AT) + n * 86_400_000).toISOString();
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -29,13 +29,13 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 describe("a body's registration or document of conformity is a document the importer puts on the file", () => {
   it("medicines: the registration certificate, the importer's, before the goods ship", () => {
     const it = file(open(["3004900008"])).checklist.find((i) => i.type === "REGCERT")!;
-    expect(it).toMatchObject({ owner: "gulf", due: "before_shipping", rule: "G-REGCERT" });
+    expect(it).toMatchObject({ owner: "gorizont", due: "before_shipping", rule: "G-REGCERT" });
   });
 
   it("LED lamps: the certificate of conformity, before the declaration; one that runs out before the goods arrive is no certificate for them", () => {
     const id = open(["9405420039"]);
     const it = file(id).checklist.find((i) => i.type === "COC")!;
-    expect(it).toMatchObject({ owner: "gulf", due: "before_declaration", rule: "G-COC" });
+    expect(it).toMatchObject({ owner: "gorizont", due: "before_declaration", rule: "G-COC" });
     FORM.submitDocument(st, imp, id, it.key, { name: "coc.pdf", size: 1000 }, "member", undefined, { number: "ЕАЭС RU С-CN.АБ12.В.01234/26", validUntil: day(20).slice(0, 10), issuingBody: "An accredited certification body" });
     const s = file(id);
     recheck(st, s);

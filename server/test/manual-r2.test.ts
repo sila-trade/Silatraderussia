@@ -13,13 +13,13 @@ import { initialsOf, isolateNames, setLatinNames } from "../../web/src/lib/i18n"
 // (runs2 logs; docs/build/MANUAL-RUNS-LOG.md, round 2).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", ...more }) as string;
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", ...more }) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   return id;
@@ -45,12 +45,12 @@ describe("run 1: the broker's lead while the supplier hasn't accepted the order 
     // (tableware, which needs no conformity document: lamps carry the importer's certificate of conformity under
     // ТР ТС 004/2011, which it owes from the start and which leads until it is in)
     const id = open({ codes: ["6911100000"] });
-    const before = planOf("mirqab", id);
+    const before = planOf("tpartner", id);
     expect(before.title).toMatch(/^Waiting for Ningbo Everbright Lighting(?: Co\., Ltd\.)? to accept the order$/);
     expect(before.title).not.toMatch(/proforma/i);
     expect(before.body).toMatch(/^Sent today\. The file moves on once it is accepted\. There is nothing for you to do until then\.$/);
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
-    expect(planOf("mirqab", id).title).toMatch(/proforma invoice/);
+    expect(planOf("tpartner", id).title).toMatch(/proforma invoice/);
   });
 });
 
@@ -60,7 +60,7 @@ describe("run 1: the supplier's overdue reminder names the documents in full, th
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, lines: [lamps] });
     for (const i of file(id).checklist) if (i.owner === "ningbo" && i.type !== "PROFORMA") i.dueAt = "2026-09-25T00:00:00.000Z";
-    COMMANDS.remindDue(st, actor("gulf"));
+    COMMANDS.remindDue(st, actor("gorizont"));
     const told = st.notices.filter((n) => n.org === "ningbo" && /overdue on/.test(n.title.en));
     expect(told.length).toBe(1);
     expect(told[0].body.en).toBe("Commercial invoice, bill of lading");
@@ -84,7 +84,7 @@ describe("run 1: the line's request names who asks what (R1-F3)", () => {
 describe("run 1: an avatar's letters on an Arabic screen (R1-F4)", () => {
   it("a Latin name set apart in an Arabic sentence is \"NE\", never \"E\"", () => {
     expect(initialsOf("\u2068Ningbo Everbright Lighting Co., Ltd.\u2069")).toBe("NE");
-    expect(initialsOf("Al-Waha Customs Clearance", true)).toBe("WC");
+    expect(initialsOf("Oazis Customs Clearance", true)).toBe("OC");
     expect(initialsOf("خالد المطيري", true)).toBe("خم");
     setLatinNames(["Ningbo Everbright Lighting Co., Ltd."]);
     expect(initialsOf(isolateNames("Ningbo Everbright Lighting Co., Ltd."))).toBe("NE");

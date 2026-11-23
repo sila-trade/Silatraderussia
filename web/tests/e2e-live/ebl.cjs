@@ -69,18 +69,18 @@ const checksum = (v) => sha(canonical(v));
   fs.rmSync(path.join(OUT, "standin-in.txt")); fs.rmSync(path.join(OUT, "standin-out.txt"));
   ok(/ZTST\s+platform\s+Test eBL platform/.test(cli("partners")), "the stand-in platform is registered");
 
-  // ---- the stand-in sends an eBL to Gulf Horizon on Sila
+  // ---- the stand-in sends an eBL to Gorizont on Sila
   const spec = JSON.parse(fs.readFileSync(path.join(SERVER, "src/dcsa/spec/ebl-pint-3.0.0.json"), "utf8"));
-  // DCSA's own example document, consigned (to order) to Gulf Horizon by its code on Sila, as a Russian import needs
+  // DCSA's own example document, consigned (to order) to Gorizont by its code on Sila, as a Russian import needs
   const example = spec.paths["/v3/envelopes"].post.requestBody.content["application/json"].examples.regularSTDExample.value.transportDocument;
   const td = { ...example, transportDocumentReference: "ZTST26BL000417",
-    documentParties: { ...example.documentParties, consignee: { partyName: "Gulf Horizon Trading Co. W.L.L.", eblPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: "gulf" }] } } };
+    documentParties: { ...example.documentParties, consignee: { partyName: "Gorizont Trading LLC", eblPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: "gorizont" }] } } };
   const tdSum = checksum(td), at = new Date().toISOString();
   const party = (name, platform, code) => ({ partyName: name, eblPlatform: platform, identifyingCodes: [{ codeListProvider: platform, partyCode: code }] });
-  const shipper = party("Everbright Lighting Co., Ltd.", CODE, "ebl-1"), gulf = party("Gulf Horizon Trading Co. W.L.L.", SILA, "gulf");
+  const shipper = party("Everbright Lighting Co., Ltd.", CODE, "ebl-1"), gorizont = party("Gorizont Trading LLC", SILA, "gorizont");
   const e1 = sign({ eblPlatform: CODE, transportDocumentChecksum: tdSum, issuanceManifestSignedContent: sign({ documentChecksum: tdSum, issueToChecksum: checksum({ partyName: shipper.partyName, sendToPlatform: CODE, identifyingCodes: shipper.identifyingCodes }) }),
     transactions: [{ actionCode: "ISSUE", actor: party("Mediterranean Shipping Company", CODE, "msc"), recipient: shipper, actionDateTime: at },
-      { actionCode: "ENDORSE_TO_ORDER", actor: shipper, recipient: gulf, actionDateTime: at }, { actionCode: "TRANSFER", actor: shipper, recipient: gulf, actionDateTime: at }] });
+      { actionCode: "ENDORSE_TO_ORDER", actor: shipper, recipient: gorizont, actionDateTime: at }, { actionCode: "TRANSFER", actor: shipper, recipient: gorizont, actionDateTime: at }] });
   const env = { transportDocument: td, envelopeManifestSignedContent: sign({ transportDocumentChecksum: tdSum, lastEnvelopeTransferChainEntrySignedContentChecksum: sha(e1) }), envelopeTransferChain: [e1] };
   const pint = (method, p, b) => fetch(`${B}/api/dcsa/v3${p}`, { method, headers: { authorization: `Bearer ${inbound}`, ...(b ? { "content-type": "application/json" } : {}) }, body: b ? JSON.stringify(b) : undefined });
   const started = await pint("POST", "/envelopes", env);
@@ -90,11 +90,11 @@ const checksum = (v) => sha(canonical(v));
   const receipt = JSON.parse(await fin.text());
   ok(fin.status === 200 && verifies(receipt, silaKey) && payloadOf(receipt).responseCode === "RECE", "and answers with a receipt signed by its published key");
 
-  // ---- Gulf Horizon finds it, attaches it to its file, and sends it on to a bank on the stand-in platform
+  // ---- Gorizont finds it, attaches it to its file, and sends it on to a bank on the stand-in platform
   const browser = await chromium.launch();
   const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const imp = await c.newPage(); imp.on("pageerror", (e) => errs.push(e.message));
   await c.addInitScript(() => localStorage.setItem("lang", "en"));
-  await kc.signIn(imp, "fatima@gulfhorizon.ru", PW, /\/trade\/$/);
+  await kc.signIn(imp, "fatima@gorizonttrade.ru", PW, /\/trade\/$/);
   // her passkey, added on Keycloak's own page: Chromium's virtual authenticator stands in for her laptop's fingerprint
   // reader, and the name it asks for is the one she types
   const cdp = await c.newCDPSession(imp);
@@ -126,8 +126,8 @@ const checksum = (v) => sha(canonical(v));
   let st = await until((s) => Object.values(s.docs).some((d) => d.number === "ZTST26BL000417" && d.shipment === "SF-26-0412"));
   const ebl = Object.values(st.docs).find((d) => d.number === "ZTST26BL000417");
   const blItem = st.shipments.find((s) => s.id === "SF-26-0412")?.checklist.find((i) => i.type === "BL" || i.type === "EBL");
-  ok(ebl?.shipment === "SF-26-0412" && ebl.consignee === "gulf" && blItem?.doc === ebl.id && blItem.state === "checked",
-    `attached, it is the file's bill of lading, consigned to Gulf Horizon (the eBL on ${ebl?.shipment}, consigned to ${ebl?.consignee}; the file's ${blItem?.type} ${blItem?.state}, holding ${blItem?.doc === ebl?.id ? "it" : blItem?.doc})`);
+  ok(ebl?.shipment === "SF-26-0412" && ebl.consignee === "gorizont" && blItem?.doc === ebl.id && blItem.state === "checked",
+    `attached, it is the file's bill of lading, consigned to Gorizont (the eBL on ${ebl?.shipment}, consigned to ${ebl?.consignee}; the file's ${blItem?.type} ${blItem?.state}, holding ${blItem?.doc === ebl?.id ? "it" : blItem?.doc})`);
   await imp.screenshot({ path: `${OUT}/ebl-1-attach.png`, fullPage: true });
 
   const openEbl = async () => {
@@ -166,14 +166,14 @@ const checksum = (v) => sha(canonical(v));
   ok(/DCSA CTK/.test(shown) && /Before Sila: 3 steps/.test(shown) && !/ENDORSE_TO_ORDER/.test(shown), "the eBL reads as its document says, its history before Sila in words");
   await imp.screenshot({ path: `${OUT}/ebl-3-sent.png`, fullPage: true });
 
-  // ---- the bank hands it back on the stand-in, and Gulf Horizon surrenders it for delivery to the carrier there
+  // ---- the bank hands it back on the stand-in, and Gorizont surrenders it for delivery to the carrier there
   const chain = got[0].env.envelopeTransferChain, bank = party("Wave Trade Bank", CODE, "wtb");
   const e3 = sign({ eblPlatform: CODE, transportDocumentChecksum: tdSum, previousEnvelopeTransferChainEntrySignedContentChecksum: sha(chain[chain.length - 1]), transactions: [
-    { actionCode: "ENDORSE_TO_ORDER", actor: bank, recipient: gulf, actionDateTime: new Date().toISOString() }, { actionCode: "TRANSFER", actor: bank, recipient: gulf, actionDateTime: new Date().toISOString() }] });
+    { actionCode: "ENDORSE_TO_ORDER", actor: bank, recipient: gorizont, actionDateTime: new Date().toISOString() }, { actionCode: "TRANSFER", actor: bank, recipient: gorizont, actionDateTime: new Date().toISOString() }] });
   const back = await pint("POST", "/envelopes", { transportDocument: td, envelopeManifestSignedContent: sign({ transportDocumentChecksum: tdSum, lastEnvelopeTransferChainEntrySignedContentChecksum: sha(e3) }), envelopeTransferChain: [...chain, e3] });
   const backRef = (await back.json()).envelopeReference;
   const backFin = JSON.parse(await (await pint("PUT", `/envelopes/${backRef}/finish-transfer`)).text());
-  ok(payloadOf(backFin).responseCode === "RECE", "the eBL comes back to Gulf Horizon from the bank");
+  ok(payloadOf(backFin).responseCode === "RECE", "the eBL comes back to Gorizont from the bank");
   await openEbl();
   const surrender = dialog.getByRole("button", { name: "Surrender for delivery to Mediterranean Shipping Company" });
   ok(await surrender.count() === 1 && !(await dialog.getByRole("button", { name: /^Surrender for delivery$/ }).count()), "its surrender goes to the carrier on its own platform, not in Sila");

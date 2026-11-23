@@ -31,7 +31,7 @@ const PAPER_TYPES = ["CR", "IL", "SIG", "CCI of Russia", "CBL", "EXTRACT"];
   try {
     await p.goto(B + "/login/"); await p.evaluate(() => { localStorage.clear(); localStorage.setItem("lang", "en"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", exp: Date.now() + 36e5 })); });
     // an importer: the company and its signatory
-    await register("trading", { "#r-name": "Bayan Foods Trading Co.", "#r-cr": "CR 412233", "#r-city": "Block 2, Street 21, Saint Petersburg Industrial", "#r-licence": "IL-2026-120044", "#r-customsCode": "141223", "#r-email": "info@bayanfoods.example", "#r-person": "Reem Al-Kandari", "#r-personEmail": "reem@bayanfoods.example" });
+    await register("trading", { "#r-name": "Bayan Foods Trading Co.", "#r-cr": "CR 412233", "#r-city": "Block 2, Street 21, Saint Petersburg Industrial", "#r-licence": "IL-2026-120044", "#r-customsCode": "141223", "#r-email": "info@bayanfoods.example", "#r-person": "Raisa Kondratieva", "#r-personEmail": "reem@bayanfoods.example" });
     ok(/\/trade\/?$/.test(new URL(p.url()).pathname), "registered: into the workspace");
     ok(await p.getByRole("heading", { name: "Finish registering" }).isVisible(), "the workspace asks for the company's papers first");
     const main = await p.locator("main").innerText();
@@ -51,7 +51,7 @@ const PAPER_TYPES = ["CR", "IL", "SIG", "CCI of Russia", "CBL", "EXTRACT"];
     await p.goto(B + "/trade/new/", { waitUntil: "networkidle" }); await p.waitForTimeout(400);
     ok(/Sila is verifying your company/.test(await p.locator("main").innerText()), "no shipment before Sila has verified the company");
     const session = await p.evaluate(() => localStorage.getItem("sila_session"));
-    await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "admin", org: "sila", person: "p-mariam", exp: Date.now() + 36e5 })));
+    await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "admin", org: "sila", person: "p-grigorieva", exp: Date.now() + 36e5 })));
     await p.goto(B + "/admin/verifications/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
     { const card = p.getByText("Bayan Foods Trading Co.").first().locator("xpath=ancestor::*[.//button[normalize-space()='Verify']][1]"); for (let i = 0; i < 12 && await card.getByRole("button", { name: "Checked with the issuer" }).count(); i++) { await card.getByRole("button", { name: "Checked with the issuer" }).first().click(); await p.waitForTimeout(400); } await card.getByRole("button", { name: "Verify", exact: true }).click(); await p.waitForTimeout(300); }
     await p.getByRole("dialog").getByRole("button", { name: "Verify", exact: true }).click(); await p.waitForTimeout(500);
@@ -77,7 +77,7 @@ const PAPER_TYPES = ["CR", "IL", "SIG", "CCI of Russia", "CBL", "EXTRACT"];
 
     // a brokerage: its own four
     await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", exp: Date.now() + 36e5 })));
-    await register("broker", { "#r-name": "Podolsk Clearing", "#r-cr": "CR 610044", "#r-city": "Block 3, Street 8, Podolsk", "#r-licence": "CB-2026-0711", "#r-email": "ops@jahra-clearing.example", "#r-person": "Fahad Al-Enezi", "#r-personEmail": "fahad@jahra-clearing.example" });
+    await register("broker", { "#r-name": "Podolsk Clearing", "#r-cr": "CR 610044", "#r-city": "Block 3, Street 8, Podolsk", "#r-licence": "CB-2026-0711", "#r-email": "ops@podolsk-clearing.example", "#r-person": "Filipp Vasiliev", "#r-personEmail": "fahad@podolsk-clearing.example" });
     const bmain = await p.locator("main").innerText();
     ok(await p.getByRole("heading", { name: "Finish registering" }).isVisible() && ["Commercial registration", "Customs broker licence", "Signature authentication", "Chamber membership"].every((n) => bmain.includes(n)), "a brokerage's four: registration, customs broker licence, signatory, chamber membership");
     await addAll();

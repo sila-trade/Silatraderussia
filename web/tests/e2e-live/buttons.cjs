@@ -12,7 +12,7 @@ const people = [
   { who: "Sila's reviewer", user: "admin", pw: PW.staff, home: /\/admin\//, routes: ["/admin/", "/admin/organisations/", "/admin/reviews/", "/admin/rules/", "/admin/monitoring/", "/admin/desks/", "/admin/suggestions/"] },
   { who: "the head of the post", user: "saad.azmi@customs.example", pw: PW.head, home: /\/customs\//, routes: ["/customs/", "/customs/officers/", "/customs/arrivals/", "/customs/questions/"], file: (id) => [`/customs/pack/?id=${id}`] },
   { who: "the officer", user: "a.enezi@customs.example", pw: PW.officer, home: /\/customs\//, routes: ["/customs/", "/customs/questions/"], file: (id) => [`/customs/pack/?id=${id}`] },
-  { who: "the licensed broker", user: "khalid@alwaha.example", pw: PW.broker, home: /\/broker\//, routes: ["/broker/", "/broker/requests/", "/broker/team/", "/broker/papers/", "/broker/messages/"],
+  { who: "the licensed broker", user: "khalid@oazis.example", pw: PW.broker, home: /\/broker\//, routes: ["/broker/", "/broker/requests/", "/broker/team/", "/broker/papers/", "/broker/messages/"],
     file: (id) => [`/broker/file/?id=${id}`, `/broker/declaration/?id=${id}`], client: (id) => [`/broker/clients/?id=${id}`] },
   { who: "the importer", user: "reem@bayanfoods.example", pw: PW.imp, home: /\/trade\//, routes: ["/trade/", "/trade/partners/", "/trade/settings/", "/trade/papers/", "/trade/messages/", "/trade/documents/"], file: (id) => [`/trade/shipment/?id=${id}`] },
 ];

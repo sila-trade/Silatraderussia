@@ -35,12 +35,12 @@ const BAD = /\bundefined\b|\bNaN\b|\[object Object\]|Invalid Date|\bnull\b|Infin
   // public pages
   for (const u of ["/", "/about/", "/faq/", "/contact/", "/verify/", "/register/", "/platform/checks/", "/platform/ebl/", "/platform/security/", "/platform/shipment-files/", "/solutions/brokers/", "/solutions/exporters/", "/solutions/government/", "/solutions/importers/", "/solutions/logistics/", "/solutions/banks/"]) await visit("public", u, 500);
   const personas = [
-    { ws: "trade", org: "gulf", person: "p-fatima" }, { ws: "trade", org: "dhow", person: "p-saud" }, { ws: "trade", org: "sahara", person: "p-hamad" }, { ws: "trade", org: "kap", person: "p-kap" },
-    { ws: "trade", org: "ningbo", person: "p-chen" }, { ws: "trade", org: "levante", person: "p-elena" }, { ws: "trade", org: "jebel", person: "p-rashid" }, { ws: "trade", org: "wafra", person: "p-bader" },
-    { ws: "broker", org: "mirqab", person: "p-khalid" }, { ws: "broker", org: "mirqab", person: "p-mona" }, { ws: "broker", org: "bahar", person: "p-ali" },
-    { ws: "customs", org: "fts", person: "p-fahad" }, { ws: "customs", org: "fts", person: "p-noura" }, { ws: "customs", org: "fts", person: "p-enezi" }, { ws: "customs", org: "fts", person: "p-airport" },
-    { ws: "agency", org: "rsn", person: "p-dana" }, { ws: "agency", org: "rpn", person: "p-sara" },
-    { ws: "admin", org: "sila", person: "p-mariam" },
+    { ws: "trade", org: "gorizont", person: "p-sokolova" }, { ws: "trade", org: "dalprodukt", person: "p-slebedev" }, { ws: "trade", org: "yugstroy", person: "p-akuznetsov" }, { ws: "trade", org: "kap", person: "p-kap" },
+    { ws: "trade", org: "ningbo", person: "p-chen" }, { ws: "trade", org: "levante", person: "p-elena" }, { ws: "trade", org: "jebel", person: "p-rashid" }, { ws: "trade", org: "severput", person: "p-smirnov" },
+    { ws: "broker", org: "tpartner", person: "p-orlov" }, { ws: "broker", org: "tpartner", person: "p-kozlova" }, { ws: "broker", org: "deklarant", person: "p-belov" },
+    { ws: "customs", org: "fts", person: "p-petrov" }, { ws: "customs", org: "fts", person: "p-ivanova" }, { ws: "customs", org: "fts", person: "p-vasiliev" }, { ws: "customs", org: "fts", person: "p-airport" },
+    { ws: "agency", org: "rsn", person: "p-belova" }, { ws: "agency", org: "rpn", person: "p-smirnova" },
+    { ws: "admin", org: "sila", person: "p-grigorieva" },
   ];
   const tabs = { trade: ["overview", "documents", "goods", "checks", "messages", "customs", "history"], broker: ["overview", "documents", "goods", "checks", "messages", "customs", "history"],
     customs: ["review", "documents", "goods", "checks", "questions", "history"], agency: ["review", "documents", "goods", "questions", "history"] };

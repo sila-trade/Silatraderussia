@@ -40,30 +40,30 @@ describe("changing the sign-in address", () => {
     const b = new Browser();
     expect((await b.login("e.sokolova@gorizont-trade.ru")).ok).toBe(true);
     await b.me();
-    const asked = await b.call("POST", "/api/auth/email", { email: "fatima.new@gulfhorizon.example" });
+    const asked = await b.call("POST", "/api/auth/email", { email: "fatima.new@gorizonttrade.example" });
     expect(asked.statusCode, asked.body).toBe(200);
-    expect(await lastMail("fatima.new@gulfhorizon.example")).toBeUndefined();
+    expect(await lastMail("fatima.new@gorizonttrade.example")).toBeUndefined();
     // a wrong password at Keycloak changes nothing
     const start = await b.call("GET", asked.json().reauth);
     expect((await b.throughKeycloak(start.headers.location as string, { username: "e.sokolova@gorizont-trade.ru", password: "not-her-password-1" })).ok).toBe(false);
-    expect(await lastMail("fatima.new@gulfhorizon.example")).toBeUndefined();
+    expect(await lastMail("fatima.new@gorizonttrade.example")).toBeUndefined();
     // signed in again: the link goes to the new address, and the account page says so
-    const again = await b.call("POST", "/api/auth/email", { email: "fatima.new@gulfhorizon.example" });
+    const again = await b.call("POST", "/api/auth/email", { email: "fatima.new@gorizonttrade.example" });
     const r = await b.throughKeycloak((await b.call("GET", again.json().reauth)).headers.location as string, { username: "e.sokolova@gorizont-trade.ru", password: PW });
     expect(r.location).toBe("/account/?email=sent");
-    expect((await lastMail("fatima.new@gulfhorizon.example"))?.template).toBe("emailChange");
+    expect((await lastMail("fatima.new@gorizonttrade.example"))?.template).toBe("emailChange");
     // nothing changed yet
     expect((await pool.query("select email from users where lower(email) = 'e.sokolova@gorizont-trade.ru'")).rowCount).toBe(1);
   });
 
   it("an address changed at Keycloak alone goes back to Sila's at the next sign-in", async () => {
-    const kcId = (await pool.query<{ kc_id: string }>("select kc_id from users where lower(email) = 'khalid@mirqab.ru'")).rows[0]?.kc_id;
+    const kcId = (await pool.query<{ kc_id: string }>("select kc_id from users where lower(email) = 'khalid@tpartner.ru'")).rows[0]?.kc_id;
     if (!kcId) return;
     await (await import("../src/auth/kc-admin")).setKcEmail(config, kcId, "someone.else@elsewhere.example");
     const b = new Browser();
     // Keycloak signs in by username or e-mail: the changed one still finds the person once
     expect((await b.login("someone.else@elsewhere.example")).ok).toBe(true);
-    expect((await kcUser(config, kcId)).email).toBe("khalid@mirqab.ru");
+    expect((await kcUser(config, kcId)).email).toBe("khalid@tpartner.ru");
   });
 });
 
@@ -71,7 +71,7 @@ describe("an account nobody confirmed", () => {
   it("is taken over by a registration with the same address: the squatter's password and seats go", async () => {
     const reg = (password: string, company: string) => new Browser().call("POST", "/api/auth/register", {
       kind: "trading", company: { name: company, cr: `CR-${company.length}`, city: "Russia", email: `info@${company.split(" ")[0].toLowerCase()}.example`, licence: "IL-77", customsCode: "100077" },
-      person: { name: "Thuraya Al-Sabah", role: "Owner", email: "thuraya@thuraya.example" }, password,
+      person: { name: "Tatiana Sokolova", role: "Owner", email: "thuraya@thuraya.example" }, password,
     });
     // a trading company registers with its code in Russian customs' system: the one its declarations are filed under
     const noCode = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "No Code Co", cr: "CR-1", city: "Russia", email: "info@nocode.example", licence: "IL-1" },
@@ -80,7 +80,7 @@ describe("an account nobody confirmed", () => {
     expect((await reg("squatter-pass-2026-xx", "Squatter Co")).statusCode).toBe(201);
     const squatterSeat = (await pool.query<{ id: string }>("select p.id from people p join users u on u.id = p.user_id where lower(u.email) = 'thuraya@thuraya.example'")).rows[0].id;
     // the owner of the address registers: the same answer, and the account is theirs to confirm from the mailbox
-    expect((await reg("owner-pass-2026-yyy", "Thuraya Trading")).statusCode).toBe(201);
+    expect((await reg("owner-pass-2026-yyy", "Zvezda Trading")).statusCode).toBe(201);
     expect((await pool.query("select user_id from people where id = $1", [squatterSeat])).rows[0].user_id).toBeNull();
     const signIn = async (password: string) => { const b = new Browser(); const r = await b.login("thuraya@thuraya.example", password); return r; };
     // unconfirmed, nobody signs in; the squatter's password no longer works at Keycloak at all

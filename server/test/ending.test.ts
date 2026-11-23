@@ -15,16 +15,16 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const day = (n: number) => new Date(Date.parse(AT) + n * 86_400_000).toISOString();
-const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" }, supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 /** A file for these goods, declared and filed in the customs system, arriving in ten days. */
 const filed = (codes: string[]) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes, payment: "open", billKind: "paper", etd: day(-10), eta: day(10), share: true, broker: "mirqab" }) as string;
+    codes, payment: "open", billKind: "paper", etd: day(-10), eta: day(10), share: true, broker: "tpartner" }) as string;
   const s = file(id);
   if (s.awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
-  s.declaration = { ...s.declaration, state: "filed", approvedAt: AT, approvedBy: "p-khalid", tempNo: "T-26-0001", filedAt: AT, duty: { amount: 120 } };
+  s.declaration = { ...s.declaration, state: "filed", approvedAt: AT, approvedBy: "p-orlov", tempNo: "T-26-0001", filedAt: AT, duty: { amount: 120 } };
   return id;
 };
 const steps = (id: string) => endingOf(st, file(id)).map((x) => `${x.id}:${x.state}`);
@@ -39,7 +39,7 @@ const BEEF = ["0201300004"];
 describe("the file's ending", () => {
   it("is nothing before the declaration, and goes on to the goods free to sell once it is filed", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: BEEF, payment: "open", billKind: "paper", share: true, broker: "mirqab" }) as string;
+      codes: BEEF, payment: "open", billKind: "paper", share: true, broker: "tpartner" }) as string;
     expect(endingOf(st, file(id))).toEqual([]);
     // beef: Rosselkhoznadzor's decision at the border post (on Sila), then customs' release
     const f = filed(BEEF);
@@ -65,7 +65,7 @@ describe("the file's ending", () => {
     expect(steps(id).at(-1)).toBe("free:done");
     // the importer and its broker hear it once
     const free = st.notices.slice(0, st.notices.length - notices).filter((n) => n.title.en === `Free to sell · ${id}`);
-    expect(free.map((n) => n.org).sort()).toEqual(["gulf", "mirqab"]);
+    expect(free.map((n) => n.org).sort()).toEqual(["gorizont", "tpartner"]);
   });
 
   it("reads a body's decision as the broker recorded it wherever the file says what the bodies decided", () => {
@@ -74,7 +74,7 @@ describe("the file's ending", () => {
     expect(decisionOf(st, file(id), rsn)).toBeUndefined();
     COMMANDS.recordStep(st, broker, id, "decision:ru-rsn", { ref: "RSN-26-0918", kind: "released" });
     // customs' list and its agencies card, the importer's and the broker's plan, and the file's events read it from here
-    expect(decisionOf(st, file(id), rsn)).toMatchObject({ kind: "released", ref: "RSN-26-0918", by: "p-khalid", from: "record" });
+    expect(decisionOf(st, file(id), rsn)).toMatchObject({ kind: "released", ref: "RSN-26-0918", by: "p-orlov", from: "record" });
     expect(agencyDecides(st, file(id)).en).toMatch(/decided: import allowed \(RSN-26-0918\)/i);
   });
 

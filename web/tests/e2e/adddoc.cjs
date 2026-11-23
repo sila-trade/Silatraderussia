@@ -11,13 +11,13 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   const as = async (s, u) => { await p.evaluate((s) => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ...s, exp: Date.now() + 36e5 })), s); await p.goto(B + u, { waitUntil: "networkidle" }); await p.waitForTimeout(800); };
   const ship = (id) => p.evaluate((id) => JSON.parse(localStorage.getItem("sila_state")).shipments.find((x) => x.id === id), id);
   const openAdd = async () => { await p.getByRole("button", { name: /^Add$/ }).first().click(); await p.waitForTimeout(400); return p.getByRole("dialog"); };
-  const IMP = { ws: "trade", org: "gulf", person: "p-fatima" }, BRK = { ws: "broker", org: "mirqab", person: "p-khalid" };
+  const IMP = { ws: "trade", org: "gorizont", person: "p-sokolova" }, BRK = { ws: "broker", org: "tpartner", person: "p-orlov" };
 
   // the importer, a sea file
   await as(IMP, "/trade/shipment/?id=SF-26-0412#documents");
   let s = await ship("SF-26-0412");
   let d = await openAdd(); let t = (await d.innerText()).replace(/\s+/g, " ");
-  const mine = s.checklist.filter((i) => i.owner === "gulf" && (i.state === "to_submit" || i.state === "needs_correction"));
+  const mine = s.checklist.filter((i) => i.owner === "gorizont" && (i.state === "to_submit" || i.state === "needs_correction"));
   ok(/Still needed from you\s*\d+/.test(t) && mine.every((i) => t.includes(i.label.en)), `importer: still needed from you lists its ${mine.length} open items (${mine.map((i) => i.type).join(", ")})`);
   ok(/Also for this shipment/.test(t) && /Purchase order/.test(t) && /Sales contract/.test(t), "importer: purchase order and sales contract offered");
   ok(!/Land pre-clearance|Road consignment|Air waybill|Customs declaration|Customs release|Gate pass|Proforma invoice|Booking confirmation/.test(t), "importer, sea: nothing for road or air, nothing a broker or exporter issues");
@@ -52,7 +52,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
 
   // the broker: customs papers only once declared, none for the wrong transport
   for (const id of ["SF-26-0412", "SF-26-0398", "SF-26-0389", "SF-26-0377"]) {
-    s = await ship(id); if (!s || s.broker !== "mirqab") continue;
+    s = await ship(id); if (!s || s.broker !== "tpartner") continue;
     await as(BRK, `/broker/file/?id=${id}#documents`);
     d = await openAdd(); t = (await d.innerText()).replace(/\s+/g, " ");
     const declared = !!s.declaration.tempNo, released = !!(s.declaration.releasedAt || s.declaration.finalNo);

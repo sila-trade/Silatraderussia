@@ -27,12 +27,12 @@ export type ShowPage =
   | "trade/shipment" | "trade/shipments" | "trade/home" | "trade/bank-set" | "broker/home" | "broker/declaration" | "broker/package" | "customs/home"
   | "customs/arrivals" | "customs/pack" | "customs/brief" | "agency/home" | "agency/file" | "request" | "request/bank-set" | "verify";
 
-const IMPORTER = { ws: "trade", org: "gulf", person: "p-fatima" } as const;
-const BROKER = { ws: "broker", org: "mirqab", person: "p-khalid" } as const;
-const FORWARDER = { ws: "trade", org: "wafra", person: "p-bader" } as const;
-const CUSTOMS = { ws: "customs", org: "fts", person: "p-noura" } as const;
-const HEAD = { ws: "customs", org: "fts", person: "p-fahad" } as const;
-const RSN = { ws: "agency", org: "rsn", person: "p-dana" } as const;
+const IMPORTER = { ws: "trade", org: "gorizont", person: "p-sokolova" } as const;
+const BROKER = { ws: "broker", org: "tpartner", person: "p-orlov" } as const;
+const FORWARDER = { ws: "trade", org: "severput", person: "p-smirnov" } as const;
+const CUSTOMS = { ws: "customs", org: "fts", person: "p-ivanova" } as const;
+const HEAD = { ws: "customs", org: "fts", person: "p-petrov" } as const;
+const RSN = { ws: "agency", org: "rsn", person: "p-belova" } as const;
 
 export const SCENES = {
   hero: { title: { en: "A shipment file in Sila: the documents the shipment needs, who owes each one and by when", ar: "ملف شحنة في صلة: المستندات التي تحتاجها الشحنة، ومن عليه كل مستند ومتى", ru: "Досье поставки в Sila: документы, необходимые для поставки, кто и к какому сроку должен представить каждый" }, page: "trade/shipment", params: { id: "SF-26-0412" }, hash: "documents", as: IMPORTER, height: 680, phoneHeight: 600 },

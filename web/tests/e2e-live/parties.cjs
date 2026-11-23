@@ -8,7 +8,7 @@ const PW = { staff: "harbour-staff-2026-k", head: "harbour-watch-2026-q", office
 
 async function parties(t) {
   const { B, ok, page, main, signHere, until, signIn, accept, register, papers } = t;
-  const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "base", staff: { email: "reviewer@sila.example", name: "Layla Al-Sabah", username: "admin", password: PW.staff } }) });
+  const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "base", staff: { email: "reviewer@sila.example", name: "Lyudmila Sokolova", username: "admin", password: PW.staff } }) });
   ok(reset.ok, "an empty database: the base scenario and one Sila staff account");
 
   // ================================================================ Part 1: every organisation and person
@@ -24,10 +24,10 @@ async function parties(t) {
     await adm.getByRole("button", { name: "Add and invite" }).click(); await adm.waitForTimeout(1500);
   };
   // customs: the head of Saint Petersburg customs, and an officer at the pre-arrival desk (every post)
-  await addPerson("General Administration of Customs", "Saad Al-Azmi", "saad.azmi@customs.example", "Head of post", "spb");
+  await addPerson("General Administration of Customs", "Stepan Gusev", "saad.azmi@customs.example", "Head of post", "spb");
   const head = await accept("saad.azmi@customs.example", PW.head, /\/customs\//);
   ok(/\/customs\//.test(head.url()), "Sila adds the head of Saint Petersburg customs, who accepts");
-  await addPerson("General Administration of Customs", "Noura Al-Mutairi", "noura.desk@customs.example", "Pre-arrival desk", "");
+  await addPerson("General Administration of Customs", "Natalia Morozova", "noura.desk@customs.example", "Pre-arrival desk", "");
   const desk = await accept("noura.desk@customs.example", PW.desk, /\/customs\//);
   ok(/\/customs\//.test(desk.url()), "and an officer at the pre-arrival desk, for every post");
   // the head sets the post's notice; the document rules are the law's, shown as they stand, the same at every post
@@ -40,43 +40,43 @@ async function parties(t) {
   // the head adds an officer at the post
   await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
   await head.getByRole("button", { name: /Add an officer/ }).click(); await head.waitForTimeout(300);
-  await head.fill("#tm-name", "Abdullah Al-Enezi"); await head.fill("#tm-email", "a.enezi@customs.example"); await head.fill("#tm-title", "Inspection officer");
+  await head.fill("#tm-name", "Andrey Vasiliev"); await head.fill("#tm-email", "a.enezi@customs.example"); await head.fill("#tm-title", "Inspection officer");
   await head.getByRole("button", { name: "Send the invitation" }).click(); await head.waitForTimeout(1500);
   const officer = await accept("a.enezi@customs.example", PW.officer, /\/customs\//);
   ok(/\/customs\//.test(officer.url()), "the head adds an officer at the post, who accepts");
   // (no agency on Sila in the MVP: docs/build/MVP-PLAN.md §1)
 
   // a brokerage: its licensed broker registers it; the broker adds a clerk who prepares declarations
-  const brk = await register(/Customs brokerage/, { name: "Al-Waha Customs Clearance", cr: "CR 518804", city: "Saint Petersburg", email: "office@alwaha.example", licence: "CB-2026-0417", person: "Khalid Al-Mutairi", role: "Licensed broker", personEmail: "khalid@alwaha.example", pw: PW.broker });
+  const brk = await register(/Customs brokerage/, { name: "Oazis Customs Clearance", cr: "CR 518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "CB-2026-0417", person: "Kirill Morozov", role: "Licensed broker", personEmail: "khalid@oazis.example", pw: PW.broker });
   ok(/\/broker\//.test(brk.url()), "a brokerage registers and confirms its e-mail");
   ok(await papers(brk, PW.broker, "/broker", { cr: "CR 518804", licence: "CB-2026-0417" }) === 4, "it finishes registering with its four papers");
   await brk.goto(`${B}/broker/team/`); await brk.waitForTimeout(1500);
   await brk.getByRole("button", { name: /Add a (colleague|person|member)|Add someone|Invite/ }).first().click(); await brk.waitForTimeout(300);
-  await brk.fill("#tm-name", "Mona Al-Saleh"); await brk.fill("#tm-email", "mona@alwaha.example"); await brk.fill("#tm-title", "Declarations clerk");
+  await brk.fill("#tm-name", "Marina Savelyeva"); await brk.fill("#tm-email", "mona@oazis.example"); await brk.fill("#tm-title", "Declarations clerk");
   await brk.getByRole("button", { name: "Send the invitation" }).click(); await brk.waitForTimeout(1500);
-  const clerk = await accept("mona@alwaha.example", PW.clerk, /\/broker\//);
+  const clerk = await accept("mona@oazis.example", PW.clerk, /\/broker\//);
   ok(/\/broker\//.test(clerk.url()), "the broker adds a clerk, who accepts");
 
   // an importer: its manager registers it; she adds a colleague in logistics
-  const imp = await register(/Trading company/, { name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044", person: "Reem Al-Kandari", role: "General manager", personEmail: "reem@bayanfoods.example", pw: PW.imp });
+  const imp = await register(/Trading company/, { name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044", person: "Raisa Kondratieva", role: "General manager", personEmail: "reem@bayanfoods.example", pw: PW.imp });
   ok(/\/trade\//.test(imp.url()), "an importer registers and confirms its e-mail");
   ok(await papers(imp, PW.imp, "/trade", { cr: "CR 412233", licence: "IL-2026-120044" }) === 4, "it finishes registering with its four papers");
   await imp.goto(`${B}/trade/settings/`); await imp.waitForTimeout(1500);
   await imp.getByRole("button", { name: /Add a (colleague|person|member)|Add someone|Invite/ }).first().click(); await imp.waitForTimeout(300);
-  await imp.fill("#tm-name", "Faisal Al-Otaibi"); await imp.fill("#tm-email", "faisal@bayanfoods.example"); await imp.fill("#tm-title", "Logistics");
+  await imp.fill("#tm-name", "Fedor Orekhov"); await imp.fill("#tm-email", "faisal@bayanfoods.example"); await imp.fill("#tm-title", "Logistics");
   await imp.getByRole("button", { name: "Send the invitation" }).click(); await imp.waitForTimeout(1500);
   const col = await accept("faisal@bayanfoods.example", PW.colleague, /\/trade\//);
   ok(/\/trade\//.test(col.url()), "the importer adds a colleague, who accepts");
 
   // Sila verifies both, signed; the importer appoints the brokerage
   await adm.goto(`${B}/admin/verifications/`); await adm.waitForTimeout(1500);
-  for (const name of ["Bayan Foods Trading", "Al-Waha Customs Clearance"]) {
+  for (const name of ["Bayan Foods Trading", "Oazis Customs Clearance"]) {
     await require("./lib.cjs").onPages(adm, name);
     { const card = adm.locator("div").filter({ has: adm.getByText(name, { exact: true }) }).filter({ has: adm.getByRole("button", { name: "Verify" }) }).last(); for (let i = 0; i < 12 && await card.getByRole("button", { name: "Checked with the issuer" }).count(); i++) { await card.getByRole("button", { name: "Checked with the issuer" }).first().click(); await adm.waitForTimeout(1200); } await card.getByRole("button", { name: "Verify" }).click(); } await adm.waitForTimeout(300);
     await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   }
-  const v = await until(imp, (st) => ["Bayan Foods Trading", "Al-Waha Customs Clearance"].every((n) => Object.values(st.orgs).some((o) => o.name.en === n && o.verified === "verified")));
-  const brokerOrg = Object.values(v.orgs).find((o) => o.name.en === "Al-Waha Customs Clearance");
+  const v = await until(imp, (st) => ["Bayan Foods Trading", "Oazis Customs Clearance"].every((n) => Object.values(st.orgs).some((o) => o.name.en === n && o.verified === "verified")));
+  const brokerOrg = Object.values(v.orgs).find((o) => o.name.en === "Oazis Customs Clearance");
   ok(!!brokerOrg && Object.values(v.orgs).some((o) => o.name.en === "Bayan Foods Trading" && o.verified === "verified"), "Sila verifies the importer and the brokerage");
   await require("./lib.cjs").addBroker(imp, B, brokerOrg);
   await signHere(imp, PW.imp);

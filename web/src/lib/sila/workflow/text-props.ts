@@ -166,7 +166,7 @@ export function leftToSay(line: string, said: string, rawNames: string[] = [], r
 const numbersOf = (x: string): string[] => x.match(/\d+/g) ?? [];
 /**
  * A row that says its day twice: in its heading and again on its line ("You marked the request as paid on 11 Nov 2026"
- * over "Karim Al-Qurain · 11 Nov 2026, 01:56", run K3 on Test). `day`: the row's day as its line writes it.
+ * over "Klim Kurganov · 11 Nov 2026, 01:56", run K3 on Test). `day`: the row's day as its line writes it.
  */
 export function dayTwice(item: { heading?: string; lines: string[] }, day?: string): string | undefined {
   return day && item.heading?.includes(day) ? `says ${day} in its heading and on its line: "${item.heading.slice(0, 120)}"` : undefined;

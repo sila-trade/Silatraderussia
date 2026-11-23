@@ -23,7 +23,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // the goods arrive.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
@@ -31,7 +31,7 @@ const asked = (id: string) => st.requests.find((r) => r.shipment === id && r.to 
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
 const open = () => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-  codes: ["1006302100"], share: true, broker: "mirqab", payment: "lc", billKind: "swb",
+  codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb",
 }) as string;
 /** the importer's bank, on its link, asked for the credit */
 const bankOn = (id: string) => {
@@ -57,7 +57,7 @@ describe("under a letter of credit", () => {
     // sending before the credit is the seller's call: a flag, kept with the banks' steps
     FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf("inv"), "link", undefined, { number: "INV-1" });
     expect(file(id).wentAhead?.some((w) => w.step === "credit:early")).toBe(true);
-    const broker = viewFor(st, "mirqab").shipments.find((x) => x.id === id)!;
+    const broker = viewFor(st, "tpartner").shipments.find((x) => x.id === id)!;
     expect(broker.wentAhead?.some((w) => w.step === "credit:early")).toBeFalsy();
   });
 
@@ -104,13 +104,13 @@ describe("under a letter of credit", () => {
     expect(seesDoc(st, file(id), "ningbo", item(id, "LC").doc!)).toBe(true);
     FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf("inv"), "link", undefined, { number: "INV-1" });
     // the credit is no one's to be sent: not the broker's, not customs', not an agency's
-    for (const org of ["mirqab", "fts", "rsn", "rpn"]) expect(seesDoc(st, file(id), org, item(id, "LC").doc!)).toBe(false);
+    for (const org of ["tpartner", "fts", "rsn", "rpn"]) expect(seesDoc(st, file(id), org, item(id, "LC").doc!)).toBe(false);
   });
 
   it("the broker, customs and the agencies see no step of the banking, and the history still checks", () => {
     const id = open();
     FORM.submitDocument(st, imp, id, item(id, "LC").key, pdf("lc"), "member", undefined, { number: "ILC-26-2", currency: "USD", total: 30000 });
-    for (const org of ["mirqab", "fts"]) {
+    for (const org of ["tpartner", "fts"]) {
       const v = viewFor(st, org).shipments.find((x) => x.id === id)!;
       expect(v.checklist.some((i) => i.type === "LC")).toBe(false);
       expect(JSON.stringify(v.events)).not.toContain("ILC-26-2");
@@ -140,8 +140,8 @@ describe("under a letter of credit", () => {
     const id = open();
     const { desk } = bankOn(id);
     COMMANDS.declineCredit(st, desk, id, "STB-DEC-1", "Limit not available");
-    expect(item(id, "LC").owner).toBe("gulf");
-    expect(st.notices.some((n) => n.org === "gulf" && /declined the letter of credit/.test(n.title.en))).toBe(true);
+    expect(item(id, "LC").owner).toBe("gorizont");
+    expect(st.notices.some((n) => n.org === "gorizont" && /declined the letter of credit/.test(n.title.en))).toBe(true);
   });
 
   it("a bank that declines is no longer the file's bank: its space closes and the importer names another", () => {
@@ -221,14 +221,14 @@ describe("under a letter of credit", () => {
     FORM.submitDocument(st, imp, id, item(id, "LC").key, pdf("lc"), "member", undefined, { number: "ILC-26-5", currency: "USD", total: 30000 });
     FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf("inv"), "link", undefined, { number: "INV-5", currency: "USD", total: 31000 });
     expect(file(id).checks.find((c) => c.key === "credit")?.state).toBe("fail");
-    for (const org of ["mirqab", "fts"]) {
+    for (const org of ["tpartner", "fts"]) {
       const v = viewFor(st, org);
       const x = v.shipments.find((y) => y.id === id)!;
       expect(JSON.stringify(x)).not.toMatch(/ILC-26-5|30,000/);
       expect(x.bank).toBeUndefined();
       expect(v.requests.some((r) => r.shipment === id && st.orgs[r.to]?.kind === "bank")).toBe(false);
     }
-    const broker = { org: "mirqab", person: Object.values(st.people).find((p) => p.org === "mirqab")!.id };
+    const broker = { org: "tpartner", person: Object.values(st.people).find((p) => p.org === "tpartner")!.id };
     expect(JSON.stringify(prepareBlockers(st, file(id), broker))).not.toMatch(/credit/i);
   });
 

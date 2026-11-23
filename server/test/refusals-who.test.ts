@@ -12,12 +12,12 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 const AT = "2026-10-01T09:00:00.000Z";
 let st: State;
 const as = (person: string) => ({ org: Object.values(st.people).find((p) => p.id === person)!.org, person });
-const imp = () => as("p-fatima"), seller = () => as("p-chen"), broker = () => as("p-khalid"), other = () => as("p-ali");
+const imp = () => as("p-sokolova"), seller = () => as("p-chen"), broker = () => as("p-orlov"), other = () => as("p-belov");
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code ?? String(e); } };
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp(), {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-  codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
+  codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 const text = { en: "Hello", ar: "مرحبا" };
 
@@ -33,17 +33,17 @@ describe("who may act: the refusals no test provoked", () => {
     expect(code(() => COMMANDS.claimAccount(st, broker(), "ningbo", "Chen Wei"))).toBe("not_your_company");
   });
   it("a message goes to another company", () => {
-    expect(code(() => COMMANDS.sendMessage(st, imp(), "gulf", text))).toBe("to_self");
+    expect(code(() => COMMANDS.sendMessage(st, imp(), "gorizont", text))).toBe("to_self");
   });
   it("an admin doesn't change its own access; nobody another team's", () => {
-    expect(code(() => COMMANDS.setAccess(st, imp(), "p-fatima", { admin: false }))).toBe("own_access");
+    expect(code(() => COMMANDS.setAccess(st, imp(), "p-sokolova", { admin: false }))).toBe("own_access");
     expect(code(() => COMMANDS.setAccess(st, imp(), "p-chen", { admin: true }))).toBe("not_colleague");
   });
   it("a head of post removes its own post's officers only", () => {
-    expect(code(() => COMMANDS.removeMember(st, as("p-novorossiysk"), "p-enezi"))).toBe("other_post");
+    expect(code(() => COMMANDS.removeMember(st, as("p-novorossiysk"), "p-vasiliev"))).toBe("other_post");
   });
   it("Sila suspends companies on the platform, never customs or itself", () => {
-    expect(code(() => COMMANDS.suspendOrg(st, as("p-mariam"), "fts", "test"))).toBe("not_suspendable");
+    expect(code(() => COMMANDS.suspendOrg(st, as("p-grigorieva"), "fts", "test"))).toBe("not_suspendable");
   });
   it("only the file's broker confirms the codes", () => {
     const id = open();
@@ -61,11 +61,11 @@ describe("who may act: the refusals no test provoked", () => {
   });
   it("customs sees only what is sent to it", () => {
     const id = open({ share: false });
-    expect(code(() => COMMANDS.viewPack(st, as("p-noura"), id))).toBe("not_sent");
-    expect(code(() => COMMANDS.askQuestion(st, as("p-noura"), id, text))).toBe("not_visible");
+    expect(code(() => COMMANDS.viewPack(st, as("p-ivanova"), id))).toBe("not_sent");
+    expect(code(() => COMMANDS.askQuestion(st, as("p-ivanova"), id, text))).toBe("not_visible");
   });
   it("only the importer or the broker ends an appointment", () => {
-    const m = Object.values(st.mandates ?? {}).find((x) => x.importer === "gulf" && x.broker === "mirqab")
+    const m = Object.values(st.mandates ?? {}).find((x) => x.importer === "gorizont" && x.broker === "tpartner")
       ?? (st.mandates ? Object.values(st.mandates)[0] : undefined);
     expect(m).toBeTruthy();
     expect(code(() => COMMANDS.endMandate(st, seller(), m!.id))).toBe("not_party");
@@ -76,14 +76,14 @@ describe("who may act: the refusals no test provoked", () => {
   it("a suspended brokerage isn't named", () => {
     // (the party the importer left the clearance to names the broker: its forwarder in Russia)
     const id = open({ broker: undefined } as Partial<NewShipment>);
-    COMMANDS.arrangeClearance(st, imp(), id, { as: "forwarder", org: "wafra" });
-    st.orgs.bahar = { ...st.orgs.bahar, suspended: { at: AT, reason: "test" } } as typeof st.orgs.bahar;
-    expect(code(() => COMMANDS.nameBroker(st, as("p-bader"), id, "bahar"))).toBe("broker_suspended");
+    COMMANDS.arrangeClearance(st, imp(), id, { as: "forwarder", org: "severput" });
+    st.orgs.deklarant = { ...st.orgs.deklarant, suspended: { at: AT, reason: "test" } } as typeof st.orgs.deklarant;
+    expect(code(() => COMMANDS.nameBroker(st, as("p-smirnov"), id, "deklarant"))).toBe("broker_suspended");
   });
   it("a file whose eBL title sits on it isn't deleted", () => {
     const s = st.shipments.find((x) => x.bl?.kind === "ebl" && x.bl.doc);
     expect(s).toBeTruthy();
-    expect(code(() => COMMANDS.deleteShipment(st, as("p-fatima"), s!.id))).toMatch(/title_on_file|not_your_file|declared|closed/);
+    expect(code(() => COMMANDS.deleteShipment(st, as("p-sokolova"), s!.id))).toMatch(/title_on_file|not_your_file|declared|closed/);
   });
   it("the supplier stays once it has sent documents", () => {
     const id = open();
@@ -92,7 +92,7 @@ describe("who may act: the refusals no test provoked", () => {
     expect(code(() => COMMANDS.correctDetails(st, imp(), id, { exporter: "mumbai" }))).toBe("supplier_sent");
   });
   it("under C and D terms the seller books the carriage and names its forwarder", () => {
-    expect(code(() => open({ incoterm: "CIF Saint Petersburg", forwarder: "wafra" } as Partial<NewShipment>))).toBe("seller_books");
+    expect(code(() => open({ incoterm: "CIF Saint Petersburg", forwarder: "severput" } as Partial<NewShipment>))).toBe("seller_books");
   });
   it("nobody takes back documents it never handed to another company", () => {
     const id = open();

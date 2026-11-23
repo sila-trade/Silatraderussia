@@ -7,7 +7,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   const out = []; const ok = (c, m) => out.push((c ? "PASS " : "FAIL ") + m); const errs = [];
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
   const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
-  await p.goto(B + "/login/"); await p.evaluate(() => { localStorage.removeItem("sila_state"); localStorage.setItem("lang", "en"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "gulf", person: "p-fatima", exp: Date.now() + 36e5 })); });
+  await p.goto(B + "/login/"); await p.evaluate(() => { localStorage.removeItem("sila_state"); localStorage.setItem("lang", "en"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "gorizont", person: "p-sokolova", exp: Date.now() + 36e5 })); });
   // a seeded file after the tariff loads: no checklist changes, HS check reads the tariff
   await p.goto(B + "/trade/shipment/?id=SF-26-0398", { waitUntil: "networkidle" }); await p.waitForTimeout(1500);
   const st = await p.evaluate(() => JSON.parse(localStorage.getItem("sila_state")));

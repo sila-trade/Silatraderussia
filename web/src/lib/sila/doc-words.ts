@@ -191,7 +191,7 @@ export function ownWarnings(s: Pick<Shipment, "checks" | "checklist">, it: Pick<
   if (!docIn(it) || it.owner !== org) return [];
   const mine = (id: string) => s.checklist.some((i) => rowDocId(i) === id && i.owner === org);
   // (a warning the document was sent back for is said once, as the reason it went back: manual run E1, "Italy on the
-  // invoice, Spain when the file was opened" over "Al-Waha Customs Clearance asked for the correction: Italy on the
+  // invoice, Spain when the file was opened" over "Oazis Customs Clearance asked for the correction: Italy on the
   // invoice, Spain when the file was opened")
   const sentBackFor = (c: Check) => sentBack(it) && !!rowReason(it) && rowReason(it)!.en.includes(c.detail.en.trim().replace(/\.$/, ""));
   const found = s.checks.filter((c) => c.state === "warn" && c.docs.includes(rowDocId(it)!) && c.docs.every(mine) && !NOT_THE_SENDERS.includes(c.key) && !sentBackFor(c));

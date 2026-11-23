@@ -14,16 +14,16 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // banks the set is the bank's to hold: the importer can't ask for the correction around it.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const bill = (id: string) => file(id).checklist.find((i) => i.type === "BL")!;
 const open = () => {
   const id = COMMANDS.createShipment(st, imp, {
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "paper",
-    share: true, broker: "mirqab", codes: ["9403301100"],
+    share: true, broker: "tpartner", codes: ["9403301100"],
   }) as string;
-  if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+  if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   return id;
 };
 const planOf = (id: string, org: string) => {
@@ -32,7 +32,7 @@ const planOf = (id: string, org: string) => {
 };
 const sender = (id: string) => ({ org: bill(id).owner, person: Object.values(st.people).find((p) => p.org === bill(id).owner)!.id });
 const issue = (id: string, number: string) => FORM.submitDocument(st, sender(id), id, bill(id).key, { name: `${number}.pdf`, size: 1000 }, "member",
-  { dates: { etd: "2026-10-05", eta: "2026-10-25" }, originals: { issued: 3 } }, { number, consignee: "gulf" });
+  { dates: { etd: "2026-10-05", eta: "2026-10-25" }, originals: { issued: 3 } }, { number, consignee: "gorizont" });
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
@@ -43,10 +43,10 @@ describe("a paper bill corrected once its originals were out", () => {
     issue(id, "BL-1");
     file(id).originalsSent = { by: sender(id).person, at: AT, courier: "DHL", ref: "D-1" };
     COMMANDS.returnItem(st, imp, id, bill(id).key, { en: "The notify party is not ours", ar: "طرف الإشعار ليس لنا" });
-    expect(file(id).originalsBack).toMatchObject({ from: "gulf", to: bill(id).owner });
+    expect(file(id).originalsBack).toMatchObject({ from: "gorizont", to: bill(id).owner });
     // the importer is told to send the set back, not to record it received for the delivery order (B5 by hand on Test,
     // 8 November: the set still on its way when the bill went back)
-    expect(planOf(id, "gulf")).toMatchObject({ tone: "do", title: expect.stringMatching(/^Send the original bills of lading back to /) });
+    expect(planOf(id, "gorizont")).toMatchObject({ tone: "do", title: expect.stringMatching(/^Send the original bills of lading back to /) });
     // the corrected bill waits for the set
     expect(() => issue(id, "BL-2")).toThrow(expect.objectContaining({ code: "originals_out" }));
     // only the importer, which holds it, sends it back, naming the courier
@@ -72,7 +72,7 @@ describe("a paper bill corrected once its originals were out", () => {
   it("isn't asked around the bank that holds the set", () => {
     const id = open();
     issue(id, "BL-1");
-    Object.assign(file(id), { payment: "lc", bank: "qibla", originals: { how: "bank", issued: 3 }, originalsSent: { by: sender(id).person, at: AT } });
+    Object.assign(file(id), { payment: "lc", bank: "severny", originals: { how: "bank", issued: 3 }, originalsSent: { by: sender(id).person, at: AT } });
     expect(() => COMMANDS.returnItem(st, imp, id, bill(id).key, { en: "The notify party is not ours", ar: "طرف الإشعار ليس لنا" }))
       .toThrow(expect.objectContaining({ code: "originals_at_bank" }));
     expect(bill(id).returnedBy).toBeUndefined();
@@ -92,7 +92,7 @@ describe("a paper bill found wrong before its originals go out", () => {
     // corrected, its originals travel
     issue(id, "BL-1");
     expect(bill(id).state).toBe("checked");
-    expect(originalsOwed(st, file(id))).toMatchObject({ bills: true, to: "gulf" });
+    expect(originalsOwed(st, file(id))).toMatchObject({ bills: true, to: "gorizont" });
     COMMANDS.sendOriginals(st, sender(id), id, "DHL", "D-2");
     expect(file(id).originalsSent).toMatchObject({ courier: "DHL", ref: "D-2" });
   });

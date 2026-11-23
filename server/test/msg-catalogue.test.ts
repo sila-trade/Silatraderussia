@@ -158,7 +158,7 @@ describe("the formatter", () => {
 
 describe("each kind of value reads one way", () => {
   const st = {
-    orgs: { formosa: { short: { en: "Formosa Pacific Container Line", ar: "Formosa Pacific Container Line" } }, gulf: { short: { en: "Gulf Trading", ar: "الخليج للتجارة" } },
+    orgs: { formosa: { short: { en: "Formosa Pacific Container Line", ar: "Formosa Pacific Container Line" } }, gorizont: { short: { en: "Gulf Trading", ar: "الخليج للتجارة" } },
       ships: { short: { en: "Bahar Ships", ar: "سفن البحر" } } },
     people: {},
     docs: {
@@ -169,7 +169,7 @@ describe("each kind of value reads one way", () => {
 
   it("a company is \"you\" to itself", () => {
     const m = msg("dates.new.body", { by: { org: "formosa" }, changes: { list: [{ msg: msg("dates.moved", { which: { key: "arrive" }, tense: { key: "past" }, to: { date: "2026-11-10T00:00:00Z", year: false }, from: { date: "2026-11-28T00:00:00Z", year: false } }) }], join: "bare" } });
-    expect(renderBi(m, { st, viewer: "gulf" })).toEqual({ en: "By Formosa Pacific Container Line: arrived 10 Nov, not 28 Nov", ar: "من Formosa Pacific Container Line: الوصول 10 نوفمبر بدل 28 نوفمبر" });
+    expect(renderBi(m, { st, viewer: "gorizont" })).toEqual({ en: "By Formosa Pacific Container Line: arrived 10 Nov, not 28 Nov", ar: "من Formosa Pacific Container Line: الوصول 10 نوفمبر بدل 28 نوفمبر" });
     expect(render(m, "en", { st, viewer: "formosa" })).toBe("By you: arrived 10 Nov, not 28 Nov");
     expect(render(m, "ar", { st, viewer: "formosa" })).toBe("منكم: الوصول 10 نوفمبر بدل 28 نوفمبر");
   });
@@ -190,14 +190,14 @@ describe("each kind of value reads one way", () => {
   });
   it("a company as the one whose thing it is, and as an Arabic sentence's subject: the part it plays on the file, then its name", () => {
     const paid = (imp: string) => renderBi(msg("history.confirmPayment.reached", { seller: { org: "formosa" }, imp: { org: imp, owns: true }, day: { date: "2026-11-10T00:00:00Z" } }), { st });
-    expect(paid("gulf").en).toBe("Formosa Pacific Container Line confirmed Gulf Trading's payment reached its account on 10 Nov 2026");
+    expect(paid("gorizont").en).toBe("Formosa Pacific Container Line confirmed Gulf Trading's payment reached its account on 10 Nov 2026");
     expect(paid("ships").en).toBe("Formosa Pacific Container Line confirmed Bahar Ships' payment reached its account on 10 Nov 2026");
     expect(paid("ships").ar).toBe("أكّد المورد Formosa Pacific Container Line وصول دفعة سفن البحر إلى حسابه في 10 نوفمبر 2026");
-    const back = renderBi(msg("history.takeBack.1", { from: { org: "gulf", role: true }, to: { org: "ships" } }), { st, s: { mode: "sea", importer: "gulf" } as never });
+    const back = renderBi(msg("history.takeBack.1", { from: { org: "gorizont", role: true }, to: { org: "ships" } }), { st, s: { mode: "sea", importer: "gorizont" } as never });
     expect(back).toEqual({ en: "Gulf Trading took its documents back from Bahar Ships", ar: "استعاد المستورد الخليج للتجارة مستنداته من سفن البحر" });
   });
   it("a row's own label reads as a document's name: lower case inside an English sentence, its capital where it opens one, its Arabic agreeing", () => {
-    const sent = renderBi(msg("history.sendDoc.1", { from: { org: "gulf" }, what: { text: { en: "Packing list", ar: "قائمة التعبئة" }, noun: true }, no: { code: " PL-7" }, names: { text: { en: "Bahar Ships", ar: "سفن البحر" } } }), { st });
+    const sent = renderBi(msg("history.sendDoc.1", { from: { org: "gorizont" }, what: { text: { en: "Packing list", ar: "قائمة التعبئة" }, noun: true }, no: { code: " PL-7" }, names: { text: { en: "Bahar Ships", ar: "سفن البحر" } } }), { st });
     expect(sent.en).toBe("Gulf Trading sent the packing list PL-7 to Bahar Ships");
     const amended = (bill: { en: string; ar: string }) => renderBi(msg("history.issueBl.amended", { bill: { text: bill, noun: true }, number: { code: "B-1" }, version: { code: "2" } }));
     expect(amended({ en: "eBL", ar: "سند الشحن الإلكتروني" })).toEqual({ en: "eBL B-1 amended (version 2)", ar: "عُدّل سند الشحن الإلكتروني B-1 (الإصدار 2)" });
@@ -217,7 +217,7 @@ describe("each kind of value reads one way", () => {
   });
   it("Arabic's \"for\" joins the name it comes before: لل before الـ, ل before a letter, لـ before Latin", () => {
     const opened = (importer: string) => renderBi(msg("audit.createShipment.openedFor", { id: { code: "SF-1" }, importer: { org: importer } }), { st }).ar;
-    expect(opened("gulf")).toBe("فتح الملف SF-1 للخليج للتجارة");
+    expect(opened("gorizont")).toBe("فتح الملف SF-1 للخليج للتجارة");
     expect(opened("ships")).toBe("فتح الملف SF-1 لسفن البحر");
     expect(opened("formosa")).toBe("فتح الملف SF-1 لـFormosa Pacific Container Line");
   });
@@ -230,13 +230,13 @@ describe("a notice said as messages", () => {
   beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
 
   it("keeps its message and values, and reads from them for its reader: a word the catalogue corrects reads corrected on notices already sent", () => {
-    const imp = { org: "gulf", person: "p-fatima" };
+    const imp = { org: "gorizont", person: "p-sokolova" };
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["7323930000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as never) as string;
+      codes: ["7323930000"], share: true, broker: "tpartner", payment: "advance", billKind: "swb" } as never) as string;
     COMMANDS.updateDates(st, imp, id, undefined, "2026-11-28T06:00:00.000Z");
     const n = st.notices.find((x) => x.title.en === `New dates · ${id}`)!;
     expect(n.say?.title?.id).toBe("dates.new.title");
-    expect(n.say?.body).toMatchObject({ id: "dates.new.body", p: { by: { org: "gulf" } } });
+    expect(n.say?.body).toMatchObject({ id: "dates.new.body", p: { by: { org: "gorizont" } } });
     // (as if the words it was first said in were wrong: the reader gets the catalogue's)
     n.body = { en: "stale", ar: "قديم" };
     const read = noticesFor(st, n.ws, n.org).find((x) => x.id === n.id)!;

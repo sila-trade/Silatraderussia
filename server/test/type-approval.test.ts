@@ -10,7 +10,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // release retired was asked loses it.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
@@ -19,10 +19,10 @@ const asked = (id: string, org: string) => st.requests.filter((r) => r.shipment 
 const cars = () => {
   const id = COMMANDS.createShipment(st, imp, {
     mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", billKind: "paper",
-    codes: ["8703231981"], share: true, broker: "mirqab", payment: "open",
+    codes: ["8703231981"], share: true, broker: "tpartner", payment: "open",
   }) as string;
   const s = file(id);
-  if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+  if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   return id;
 };
 
@@ -32,7 +32,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 describe("a vehicle's type approval", () => {
   it("is the importer's, before the declaration; the supplier isn't asked for it", () => {
     const id = cars();
-    expect(item(id, "TYPE")).toMatchObject({ owner: "gulf", due: "before_declaration" });
+    expect(item(id, "TYPE")).toMatchObject({ owner: "gorizont", due: "before_declaration" });
     expect(asked(id, "ningbo")).not.toContain("TYPE");
   });
 

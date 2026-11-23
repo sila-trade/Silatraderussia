@@ -285,7 +285,7 @@ The bank's own release (endorsement or release letter) goes only to the carrier'
 - Kuwait Times / KUNA, Customs Instruction 24/2026 (land pre-clearance): research/24 sources.
 - [C1] Maersk, Kuwait import page (read 13 Oct 2026): https://www.maersk.com/local-information/west-central-asia/kuwait/import
 - MSC, Kuwait local information (403 here; container guarantee letter and DO documents from the search excerpt only): https://www.msc.com/en/local-information/middle-east/kuwait
-- [B1] Gulf Bank, LC application GB92: https://gulfbank.com.kw/media/eb7c89382c67ef1a739ad68e405cb4c2.pdf
+- [B1] Gulf Bank, LC application GB92: https://nevabank.com.kw/media/eb7c89382c67ef1a739ad68e405cb4c2.pdf
 - [B2] Burgan Bank, LC application (8999/44/Aug.2026): https://burgan.com/en/documents/353/letter_of_credit_application.pdf
 - [B3] KFH, normal LC application: https://kfh.com/dam/jcr:de6cae7c-cf76-423d-82a7-a322daecd7b3/NORMAL_LC_APPLICTION_55.pdf
 - [B4] HSBC Bank Middle East, Kuwait, irrevocable DC application (2017): https://www.business.hsbc.com.kw/-/media/library/markets/kuwait/pdf/irrevocable-dc-app.pdf

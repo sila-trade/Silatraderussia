@@ -20,7 +20,7 @@ import { freshDb } from "./db";
 // the signatures and the ledger stay.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 const file = (st: State, id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (st: State, id: string, t: string) => file(st, id).checklist.find((i) => i.type === t)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.repeat(64).slice(0, 64) });
@@ -33,8 +33,8 @@ describe("deleting a file, in the rules", () => {
   it("takes the file with its documents, links, messages, e-mails and notices; the company's papers stay", () => {
     const id = "SF-26-0412";
     FORM.submitDocument(st, supplier, id, item(st, id, "INV").key, pdf("a"), "link", undefined, { number: "NB-INV-26-0091", currency: "USD" });
-    COMMANDS.sendMessage(st, imp, "mirqab", { en: "The invoice is in", ar: "وصلت الفاتورة" }, id);
-    const papers = st.papers.filter((p) => p.org === "gulf").map((p) => p.doc).filter(Boolean);
+    COMMANDS.sendMessage(st, imp, "tpartner", { en: "The invoice is in", ar: "وصلت الفاتورة" }, id);
+    const papers = st.papers.filter((p) => p.org === "gorizont").map((p) => p.doc).filter(Boolean);
     const docs = file(st, id).docs.filter((d) => st.docs[d]?.source !== "papers");
     expect(docs.length).toBeGreaterThan(0);
     expect(st.mails.some((m) => m.shipment === id) || st.requests.some((r) => r.shipment === id)).toBe(true);
@@ -48,8 +48,8 @@ describe("deleting a file, in the rules", () => {
     expect(st.notices.some((n) => n.href.includes(`id=${id}`))).toBe(false);
     expect(out.files).toContain(pdf("a").sha256);
     // the broker, working in Sila, is told it is gone, without a link to it
-    expect(st.notices.find((n) => n.org === "mirqab" && n.title.en === `${id} was deleted`)?.href).toBe("/broker/");
-    expect(st.audit.some((x) => x.what.en === `Deleted ${id}` && x.org === "gulf")).toBe(true);
+    expect(st.notices.find((n) => n.org === "tpartner" && n.title.en === `${id} was deleted`)?.href).toBe("/broker/");
+    expect(st.audit.some((x) => x.what.en === `Deleted ${id}` && x.org === "gorizont")).toBe(true);
   });
 
   it("a later file whose check named it is checked again without it: an invoice number no longer used twice", () => {
@@ -84,7 +84,7 @@ describe("deleting a file, in the rules", () => {
     expect(st.shipments.some((x) => x.id === id)).toBe(false);
     for (const o of on) for (const x of on.filter((y) => y !== o)) expect(partnersOf(st, o).has(x)).toBe(true);
     // (customs and the agencies aren't trading partners)
-    expect(st.orgs.gulf.partners).not.toContain("fts");
+    expect(st.orgs.gorizont.partners).not.toContain("fts");
   });
 
   it("closing the file (one action, the owner, 1 November): deleted while nobody else has worked on it, else cancelled", () => {
@@ -108,7 +108,7 @@ describe("deleting a file, in the rules", () => {
 
   it("is the importer's, or the opening broker's, and only before the declaration", () => {
     expect(() => COMMANDS.deleteShipment(st, supplier, "SF-26-0412")).toThrow(expect.objectContaining({ code: "not_importer" }));
-    expect(() => COMMANDS.deleteShipment(st, { org: "fts", person: "p-fahad" }, "SF-26-0412")).toThrow(expect.objectContaining({ code: "not_importer" }));
+    expect(() => COMMANDS.deleteShipment(st, { org: "fts", person: "p-petrov" }, "SF-26-0412")).toThrow(expect.objectContaining({ code: "not_importer" }));
     const s = file(st, "SF-26-0412");
     s.declaration.state = "approved";
     expect(() => COMMANDS.deleteShipment(st, imp, s.id)).toThrow(expect.objectContaining({ code: "declared" }));
@@ -149,7 +149,7 @@ describe("deleting a file, in the rules", () => {
 
 describe("clearing every file, in a sandbox", () => {
   let st: State;
-  const sila = { org: "sila", person: "p-mariam" };
+  const sila = { org: "sila", person: "p-grigorieva" };
   beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
   beforeEach(() => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); });
 
@@ -179,7 +179,7 @@ describe("clearing every file, in a sandbox", () => {
     for (const d of papers) expect(st.docs[d]).toBeDefined();
     expect(Object.keys(st.orgs).length).toBe(orgs);
     expect(Object.keys(st.people).length).toBe(people);
-    const told = st.notices.filter((x) => x.title.en === "Every shipment file was cleared" && x.org === "gulf");
+    const told = st.notices.filter((x) => x.title.en === "Every shipment file was cleared" && x.org === "gorizont");
     expect(told.length).toBe(1);
     expect(told[0].body.en).toBe("Sila cleared every shipment file: Starting over under the fixed workflow");
     expect(st.audit.some((x) => x.what.en === `Cleared every shipment file (${n}): Starting over under the fixed workflow`)).toBe(true);
@@ -210,12 +210,12 @@ describe("deleting a file, on the server", () => {
     await execute(pool, link(id, "ningbo", "p-chen"), "submitDocument", [id, key, { name: "inv.pdf", size: 3, sha256: sha }, "link", undefined, { number: "NB-INV-26-0091", currency: "USD", lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 2, value: 200, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }], "d1");
     const doc = (await pool.query<{ id: string }>("select id from docs where shipment = $1 and type = 'INV'", [id])).rows[0].id;
     await pool.query("insert into readings (id, sha256, type, reader, doc) values (gen_random_uuid(), $1, 'INV', 'rules', $2)", [sha, doc]);
-    await execute(pool, seat("gulf", "p-fatima"), "sendMessage", ["mirqab", { en: "The invoice is in", ar: "وصلت الفاتورة" }, id], "d2");
+    await execute(pool, seat("gorizont", "p-sokolova"), "sendMessage", ["tpartner", { en: "The invoice is in", ar: "وصلت الفاتورة" }, id], "d2");
     const ledgerBefore = Number((await pool.query("select count(*) from ledger_events")).rows[0].count);
 
     // the supplier can't, the importer can
     await expect(execute(pool, link(id, "ningbo", "p-chen"), "deleteShipment", [id], "d3")).rejects.toMatchObject({ status: 409, refused: "not_importer" });
-    await execute(pool, seat("gulf", "p-fatima"), "deleteShipment", [id], "d4");
+    await execute(pool, seat("gorizont", "p-sokolova"), "deleteShipment", [id], "d4");
 
     const count = async (sql: string, ...p: unknown[]) => Number((await pool.query(sql, p)).rows[0].count);
     expect(await count("select count(*) from shipments where id = $1", id)).toBe(0);
@@ -230,13 +230,13 @@ describe("deleting a file, on the server", () => {
     expect(await count("select count(*) from blob_chunks where sha256 = $1", sha)).toBe(0);
     expect(await count("select count(*) from readings where sha256 = $1", sha)).toBe(0);
     // the company's papers stay, and the ledger keeps the history, the deletion included
-    expect(await count("select count(*) from papers where org = 'gulf'")).toBeGreaterThan(0);
+    expect(await count("select count(*) from papers where org = 'gorizont'")).toBeGreaterThan(0);
     expect(await count("select count(*) from ledger_events")).toBeGreaterThan(ledgerBefore);
   });
 
   it("clears every file in a sandbox, leaving the companies, their papers and the ledger", async () => {
     const count = async (sql: string, ...p: unknown[]) => Number((await pool.query(sql, p)).rows[0].count);
-    const admin: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "test", ws: "admin", actor: { org: "sila", person: "p-mariam" } };
+    const admin: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "test", ws: "admin", actor: { org: "sila", person: "p-grigorieva" } };
     expect(await count("select count(*) from shipments")).toBeGreaterThan(0);
     await expect(execute(pool, admin, "clearFiles", ["Starting over"], "c1")).rejects.toMatchObject({ status: 409, refused: "not_sandbox" });
     setEnv({ sandbox: true });
@@ -249,34 +249,34 @@ describe("deleting a file, on the server", () => {
       expect(await count("select count(*) from messages where shipment is not null")).toBe(0);
       expect(await count("select count(*) from notices where data->>'href' like '%id=SF-%'")).toBe(0);
       expect(await count("select count(*) from orgs")).toBe(orgs);
-      expect(await count("select count(*) from papers where org = 'gulf'")).toBeGreaterThan(0);
+      expect(await count("select count(*) from papers where org = 'gorizont'")).toBeGreaterThan(0);
       expect(await count("select count(*) from ledger_events")).toBeGreaterThan(ledger);
       // each company still has the ones it worked with: the importer its supplier and broker, in its own state only
-      const gulf = await projection(pool, { kind: "seat", ws: "trade", org: "gulf", person: "p-fatima" });
-      expect(gulf.shipments).toEqual([]);
-      expect(gulf.orgs.gulf.partners).toEqual(expect.arrayContaining(["ningbo", "mirqab"]));
-      expect(gulf.orgs.ningbo).toBeDefined();
-      expect(gulf.orgs.ningbo.partners).toBeUndefined();
-      const broker = await projection(pool, { kind: "seat", ws: "broker", org: "mirqab", person: "p-khalid" });
-      expect(broker.orgs.gulf?.partners).toBeUndefined();
+      const gorizont = await projection(pool, { kind: "seat", ws: "trade", org: "gorizont", person: "p-sokolova" });
+      expect(gorizont.shipments).toEqual([]);
+      expect(gorizont.orgs.gorizont.partners).toEqual(expect.arrayContaining(["ningbo", "tpartner"]));
+      expect(gorizont.orgs.ningbo).toBeDefined();
+      expect(gorizont.orgs.ningbo.partners).toBeUndefined();
+      const broker = await projection(pool, { kind: "seat", ws: "broker", org: "tpartner", person: "p-orlov" });
+      expect(broker.orgs.gorizont?.partners).toBeUndefined();
       // the companies keep each other through the rules: every company row still matches its ledger
       expect((await checkLedger(pool)).problems.filter((x) => x.where.startsWith("orgs:"))).toEqual([]);
       // files cleared before Sila kept partners: Sila's admin finds them again in the commands that changed each file,
       // each company changed recorded in the ledger, so the ledger still matches the data
       await pool.query("update orgs set data = data - 'partners'");
-      const partners = async () => (await pool.query<{ p: string[] }>("select array(select jsonb_array_elements_text(data->'partners')) as p from orgs where id = 'gulf'")).rows[0].p;
-      const preview = await restorePartners(pool, { by: { org: "sila", person: "p-mariam" }, preview: true });
-      expect(preview.orgs.find((o) => o.id === "gulf")?.added).toEqual(expect.arrayContaining(["ningbo", "mirqab"]));
+      const partners = async () => (await pool.query<{ p: string[] }>("select array(select jsonb_array_elements_text(data->'partners')) as p from orgs where id = 'gorizont'")).rows[0].p;
+      const preview = await restorePartners(pool, { by: { org: "sila", person: "p-grigorieva" }, preview: true });
+      expect(preview.orgs.find((o) => o.id === "gorizont")?.added).toEqual(expect.arrayContaining(["ningbo", "tpartner"]));
       expect(await partners()).toEqual([]);
-      const done = await restorePartners(pool, { by: { org: "sila", person: "p-mariam" } });
+      const done = await restorePartners(pool, { by: { org: "sila", person: "p-grigorieva" } });
       expect(done.events).toBeGreaterThan(0);
-      expect(await partners()).toEqual(expect.arrayContaining(["ningbo", "mirqab"]));
+      expect(await partners()).toEqual(expect.arrayContaining(["ningbo", "tpartner"]));
       expect(await partners()).not.toContain("fts");
       // (the wipe above is outside the rules on purpose; every company the restore changed matches its ledger again)
       const changed = new Set(done.orgs.map((o) => `orgs:${o.id}`));
       expect((await checkLedger(pool)).problems.filter((x) => changed.has(x.where))).toEqual([]);
       // run again, it adds nothing
-      expect((await restorePartners(pool, { by: { org: "sila", person: "p-mariam" } })).orgs).toEqual([]);
+      expect((await restorePartners(pool, { by: { org: "sila", person: "p-grigorieva" } })).orgs).toEqual([]);
     } finally { setEnv({ sandbox: false }); }
   });
 });

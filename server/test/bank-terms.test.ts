@@ -27,7 +27,7 @@ const advise = (a: Parameters<typeof COMMANDS.sendAdvice>[1], file: string, setI
 
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0415";
-const seller = { org: "siam", person: "p-somchai" }, bank = { org: "qibla", person: "p-dalal" };
+const seller = { org: "siam", person: "p-somchai" }, bank = { org: "severny", person: "p-romanova" };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
 const itemOf = (type: string) => file().checklist.find((i) => i.type === type)!;
@@ -76,7 +76,7 @@ describe("a credit's own terms", () => {
     // available with the seller's bank: presented there, never "due at" the issuing bank
     credit().availableWith = "Bangkok Commerce Bank, Silom Branch";
     expect(late("en")).toMatch(/the documents were due at Bangkok Commerce Bank, Silom Branch by /);
-    expect(late("en")).not.toMatch(/due at Qibla/);
+    expect(late("en")).not.toMatch(/due at Severny/);
     expect(late("ar")).toMatch(/إلى Bangkok Commerce Bank, Silom Branch /);
   });
 });
@@ -148,9 +148,9 @@ describe("the insurance against the credit (UCP 600 Art. 28)", () => {
   });
 
   it("reads a company's name as a bank does: case, punctuation and legal form aside, nothing else", () => {
-    const o = { name: { en: "Gulf Horizon Trading Company", ar: "شركة أفق الخليج التجارية" }, short: { en: "Gulf Horizon", ar: "أفق الخليج" } };
-    expect(["gulf horizon trading co. w.l.l.", "GULF HORIZON TRADING CO", "Gulf Horizon Trading Company LLC", "Gulf Horizon"].map((x) => sameCompany(o, x))).toEqual([true, true, true, true]);
-    expect(["Gulf Horizon Logistics", "Horizon Trading", "", undefined].map((x) => sameCompany(o, x))).toEqual([false, false, false, false]);
+    const o = { name: { en: "Gorizont Trading Company", ar: "شركة أفق الخليج التجارية" }, short: { en: "Gorizont", ar: "أفق الخليج" } };
+    expect(["gorizont trading co. llc", "GORIZONT TRADING CO", "Gorizont Trading Company LLC", "Gorizont"].map((x) => sameCompany(o, x))).toEqual([true, true, true, true]);
+    expect(["Gorizont Logistics", "Horizon Trading", "", undefined].map((x) => sameCompany(o, x))).toEqual([false, false, false, false]);
   });
 
   it("an invoice that states a credit's number states this credit's (Art. 14(d))", () => {
@@ -360,7 +360,7 @@ describe("a collection's documents not as its instruction lists them", () => {
     // the seller hears what to send, the bank's own step keeps what it advised, and the importer's request says it
     expect(st.notices.some((n) => n.org === "siam" && /\(other than listed: 2 of the 3 original bills\)/.test(n.body.en))).toBe(true);
     expect(planOf("siam").body).toMatch(/other than listed: 2 of the 3 original bills/);
-    const docs = collectionStepList(st, f, "qibla", bank)!.find((x) => x.key === "docs")!;
+    const docs = collectionStepList(st, f, "severny", bank)!.find((x) => x.key === "docs")!;
     expect((docs.text ?? []).map((x) => x.en).join(" | ")).toMatch(/other than listed: 2 of the 3 original bills/);
     advise(bank, FILE, id, "QB-P-5");
     expect(st.notices.some((n) => n.org === f.importer && /other than listed: 2 of the 3 original bills/.test(n.body.en))).toBe(true);
@@ -400,12 +400,12 @@ describe("a collection's documents not as its instruction lists them", () => {
     expect(set().short?.sent).toMatchObject({ courier: "DHL", ref: "DHL-77" });
     expect(() => COMMANDS.sendSetOriginals(st, seller, FILE, id, "DHL")).toThrow(expect.objectContaining({ code: "not_now" }));
     // presenting comes first (URC 522 Art. 6: without delay); then the documents the seller sent
-    expect(planOf("qibla").title).toBe("Present the documents to Avtodetal Import");
+    expect(planOf("severny").title).toBe("Present the documents to Avtodetal Import");
     advise(bank, FILE, id, "QB-P-2");
     expect(set().acts?.map((x) => x.kind)).toEqual(["presented"]);
     // the importer's request says what didn't reach the bank as listed
     expect(st.notices.some((n) => n.org === f.importer && /doesn't match its instruction: commercial invoice .*\(missing\)/i.test(n.body.en))).toBe(true);
-    expect(planOf("qibla").title).toBe("Record the missing documents received");
+    expect(planOf("severny").title).toBe("Record the missing documents received");
     COMMANDS.receiveOriginals(st, bank, FILE, id, "QB-IN-3");
     expect(set().short?.in?.ref).toBe("QB-IN-3");
     expect(() => COMMANDS.receiveOriginals(st, bank, FILE, id)).toThrow(expect.objectContaining({ code: "not_now" }));

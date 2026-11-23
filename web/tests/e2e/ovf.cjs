@@ -6,11 +6,11 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   await new Promise((r) => srv.listen(0, r)); const B = `http://127.0.0.1:${srv.address().port}`; const browser = await chromium.launch();
   const p = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true })).newPage();
   await p.goto(B + "/login/"); await p.evaluate((l) => { localStorage.removeItem("sila_state"); localStorage.setItem("lang", l); }, process.env.LANGX || "en");
-  const pages = [["broker", "mirqab", "p-khalid", ["/broker/", "/broker/file/?id=SF-26-0398", "/broker/file/?id=SF-26-0412", "/broker/declaration/?id=SF-26-0398", "/broker/messages/", "/broker/questions/", "/broker/team/", "/broker/clients/?id=gulf"]],
-    ["trade", "gulf", "p-fatima", ["/trade/", "/trade/shipments/", "/trade/shipment/?id=SF-26-0412", "/trade/shipment/?id=SF-26-0377", "/trade/new/", "/trade/documents/", "/trade/papers/", "/trade/partners/", "/trade/messages/", "/trade/settings/"]],
-    ["customs", "fts", "p-fahad", ["/customs/", "/customs/arrivals/", "/customs/lookup/", "/customs/questions/", "/customs/brief/", "/customs/officers/", "/customs/pack/?id=SF-26-0412"]],
-    ["trade", "gulf", "p-fatima", ["/request/?t=t-0412", "/request/?t=t-0412-a", "/request/?t=t-0409", "/request/?t=izm-7f3k2", "/workspaces/", "/register/"]],
-    ["admin", "sila", "p-mariam", ["/admin/", "/admin/verifications/", "/admin/reviews/", "/admin/organisations/", "/admin/rules/", "/admin/audit/"]]];
+  const pages = [["broker", "tpartner", "p-orlov", ["/broker/", "/broker/file/?id=SF-26-0398", "/broker/file/?id=SF-26-0412", "/broker/declaration/?id=SF-26-0398", "/broker/messages/", "/broker/questions/", "/broker/team/", "/broker/clients/?id=gorizont"]],
+    ["trade", "gorizont", "p-sokolova", ["/trade/", "/trade/shipments/", "/trade/shipment/?id=SF-26-0412", "/trade/shipment/?id=SF-26-0377", "/trade/new/", "/trade/documents/", "/trade/papers/", "/trade/partners/", "/trade/messages/", "/trade/settings/"]],
+    ["customs", "fts", "p-petrov", ["/customs/", "/customs/arrivals/", "/customs/lookup/", "/customs/questions/", "/customs/brief/", "/customs/officers/", "/customs/pack/?id=SF-26-0412"]],
+    ["trade", "gorizont", "p-sokolova", ["/request/?t=t-0412", "/request/?t=t-0412-a", "/request/?t=t-0409", "/request/?t=izm-7f3k2", "/workspaces/", "/register/"]],
+    ["admin", "sila", "p-grigorieva", ["/admin/", "/admin/verifications/", "/admin/reviews/", "/admin/organisations/", "/admin/rules/", "/admin/audit/"]]];
   for (const [ws, org, person, urls] of pages) {
     await p.evaluate(([ws, org, person]) => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws, org, person, exp: Date.now() + 36e5 })), [ws, org, person]);
     for (const u of urls) {

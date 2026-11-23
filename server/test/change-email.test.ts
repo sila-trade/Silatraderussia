@@ -21,7 +21,7 @@ let k = 0;
 // (every step: each company's screen brought up to date from the files it changed is its screen read again; delta.ts)
 const run = async (c: Caller, name: string, args: unknown[]) => deltaHolds(pool, await everyone(pool), () => execute(pool, c, name as never, args, `ce${k++}`));
 const made = async (c: Caller, name: string, args: unknown[]) => (await run(c, name, args)).result as string;
-const gulf = seat("trade", "gulf", "p-fatima"), kap = seat("trade", "kap", "p-kap");
+const gorizont = seat("trade", "gorizont", "p-sokolova"), kap = seat("trade", "kap", "p-kap");
 
 beforeAll(async () => {
   resetEnv();
@@ -34,18 +34,18 @@ afterAll(async () => { await close(); });
 
 describe("a company's contact e-mail", () => {
   it("a brokerage one importer invited is that importer's contact: other companies don't see it", async () => {
-    const broker = await made(gulf, "inviteBroker", ["Private Clearing Co.", "ops@private-clearing.example"]);
-    expect((await projection(pool, { kind: "seat", ws: "trade", org: "gulf", person: "p-fatima" })).orgs[broker]).toBeDefined();
+    const broker = await made(gorizont, "inviteBroker", ["Private Clearing Co.", "ops@private-clearing.example"]);
+    expect((await projection(pool, { kind: "seat", ws: "trade", org: "gorizont", person: "p-sokolova" })).orgs[broker]).toBeDefined();
     expect((await projection(pool, { kind: "seat", ws: "trade", org: "kap", person: "p-kap" })).orgs[broker]).toBeUndefined();
-    expect((await projection(pool, { kind: "seat", ws: "broker", org: "mirqab", person: "p-khalid" })).orgs[broker]).toBeUndefined();
+    expect((await projection(pool, { kind: "seat", ws: "broker", org: "tpartner", person: "p-orlov" })).orgs[broker]).toBeUndefined();
   });
 
   it("a supplier not on Sila yet: the importer that added it corrects a mistyped address, the order goes there with a new link; nobody else can (the owner, 6 November)", async () => {
-    const other = await made(gulf, "inviteOrg", ["Real Lamps Co.", "CN", "sales@real-lamps.exmaple", "exporter"]);
-    const id = await made(gulf, "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: other, currency: "USD", incoterm: "FOB Tianjin", codes: ["9403301100"], share: false, payment: "open" }]);
+    const other = await made(gorizont, "inviteOrg", ["Real Lamps Co.", "CN", "sales@real-lamps.exmaple", "exporter"]);
+    const id = await made(gorizont, "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: other, currency: "USD", incoterm: "FOB Tianjin", codes: ["9403301100"], share: false, payment: "open" }]);
     const was = (await dbState(pool)).requests.find((r) => r.shipment === id && r.to === other)!.token;
     await expect(run(kap, "changeEmail", [other, "someone@else.example"])).rejects.toMatchObject({ refused: "not_yours" });
-    await run(gulf, "changeEmail", [other, "sales@real-lamps.example"]);
+    await run(gorizont, "changeEmail", [other, "sales@real-lamps.example"]);
     const st = await dbState(pool);
     expect(st.orgs[other].email).toBe("sales@real-lamps.example");
     const now = st.requests.find((r) => r.shipment === id && r.to === other)!.token;
@@ -58,17 +58,17 @@ describe("a company's contact e-mail", () => {
   });
 
   it("a company on Sila sets its own contact e-mail: any of its people, nobody else", async () => {
-    await run(gulf, "setContact", ["trade@gulfhorizon.example"]);
-    expect((await dbState(pool)).orgs.gulf.email).toBe("trade@gulfhorizon.example");
-    await expect(run(gulf, "setContact", ["not-an-address"])).rejects.toMatchObject({ refused: "bad_email" });
+    await run(gorizont, "setContact", ["trade@gorizonttrade.example"]);
+    expect((await dbState(pool)).orgs.gorizont.email).toBe("trade@gorizonttrade.example");
+    await expect(run(gorizont, "setContact", ["not-an-address"])).rejects.toMatchObject({ refused: "bad_email" });
     const st = await dbState(pool);
-    const colleague = Object.values(st.people).find((p) => p.org === "gulf" && !p.admin && !p.left);
+    const colleague = Object.values(st.people).find((p) => p.org === "gorizont" && !p.admin && !p.left);
     if (colleague) {
-      await run(seat("trade", "gulf", colleague.id), "setContact", ["desk@gulfhorizon.example"]);
-      expect((await dbState(pool)).orgs.gulf.email).toBe("desk@gulfhorizon.example");
+      await run(seat("trade", "gorizont", colleague.id), "setContact", ["desk@gorizonttrade.example"]);
+      expect((await dbState(pool)).orgs.gorizont.email).toBe("desk@gorizonttrade.example");
     }
     // someone of another company has no seat at this one to set it from
-    const outsider = Object.values(st.people).find((p) => p.org !== "gulf" && !p.left);
-    if (outsider) await expect(run(seat("trade", "gulf", outsider.id), "setContact", ["x@gulf.example"])).rejects.toThrow();
+    const outsider = Object.values(st.people).find((p) => p.org !== "gorizont" && !p.left);
+    if (outsider) await expect(run(seat("trade", "gorizont", outsider.id), "setContact", ["x@gorizont.example"])).rejects.toThrow();
   });
 });

@@ -17,7 +17,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // the checks show what the others drew and what is left, within the credit and its tolerance (Art. 30 a).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
@@ -25,12 +25,12 @@ const asked = (id: string) => st.requests.find((r) => r.shipment === id && r.to 
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-  codes: ["1006302100"], share: true, broker: "mirqab", payment: "lc", billKind: "swb", ...more,
+  codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb", ...more,
 }) as string;
 /** the first file: its credit issued by the importer's bank, on its link */
 const first = (credit: Record<string, unknown> = {}) => {
   const id = open();
-  COMMANDS.shareWithBank(st, imp, id, "qibla", [], [item(id, "LC").key]);
+  COMMANDS.shareWithBank(st, imp, id, "severny", [], [item(id, "LC").key]);
   const bank = file(id).bank!, desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
   FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc-1"), "link", undefined,
     { number: "ILC-26-9", currency: "USD", total: 30000, latestShipment: "2027-03-31", validUntil: "2027-04-30", ...credit });
@@ -41,15 +41,15 @@ const amountRow = (id: string) => againstTerms(st, file(id)).find((r) => r.label
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 // (the importer's bank, on Sila)
-const fresh = () => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); st.orgs.qibla = { ...st.orgs.qibla, member: true }; };
+const fresh = () => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); st.orgs.severny = { ...st.orgs.severny, member: true }; };
 beforeEach(fresh);
 
 describe("one letter of credit over several shipments", () => {
   it("a further shipment opens under the credit: no proforma of its own, the credit's copy in, the supplier asked at once", () => {
     const a = first();
-    expect(creditsToDraw(st, "gulf", "ningbo")).toEqual([{ file: a, ref: "ILC-26-9" }]);
+    expect(creditsToDraw(st, "gorizont", "ningbo")).toEqual([{ file: a, ref: "ILC-26-9" }]);
     // another supplier's files can't draw on it
-    expect(creditsToDraw(st, "gulf", "everbright")).toEqual([]);
+    expect(creditsToDraw(st, "gorizont", "everbright")).toEqual([]);
     const b = open({ credit: a });
     expect(file(b).drawnUnder).toEqual({ file: a, ref: "ILC-26-9" });
     expect(file(b).checklist.some((i) => i.type === "PROFORMA")).toBe(false);
@@ -61,7 +61,7 @@ describe("one letter of credit over several shipments", () => {
     expect(told.some((n) => /proforma/i.test(n.title.en))).toBe(false);
     // the importer's bank sees the file; the broker doesn't see under which credit it is drawn
     expect(viewFor(st, file(b).bank!).shipments.some((x) => x.id === b)).toBe(true);
-    expect(viewFor(st, "mirqab").shipments.find((x) => x.id === b)?.drawnUnder).toBeUndefined();
+    expect(viewFor(st, "tpartner").shipments.find((x) => x.id === b)?.drawnUnder).toBeUndefined();
     // and works it from its own space on this file, as on the first
     expect(st.requests.some((r) => r.shipment === b && r.to === file(b).bank && !!r.token && r.state === "open")).toBe(true);
   });
@@ -103,7 +103,7 @@ describe("one letter of credit over several shipments", () => {
 
   it("a credit that doesn't allow partial shipments, or has expired, takes no further shipment", () => {
     const a = first({ partials: "not allowed" });
-    expect(creditsToDraw(st, "gulf", "ningbo")).toEqual([]);
+    expect(creditsToDraw(st, "gorizont", "ningbo")).toEqual([]);
     expect(() => open({ credit: a })).toThrow(expect.objectContaining({ code: "no_credit_to_draw" }));
     // the same credit put on a second file anyway: the check says it doesn't allow it
     const b = open();
@@ -112,7 +112,7 @@ describe("one letter of credit over several shipments", () => {
     // an expired credit isn't offered
     fresh();
     const c = first({ validUntil: "2026-09-30", latestShipment: "2026-09-15" });
-    expect(creditsToDraw(st, "gulf", "ningbo")).toEqual([]);
+    expect(creditsToDraw(st, "gorizont", "ningbo")).toEqual([]);
     expect(() => open({ credit: c })).toThrow(expect.objectContaining({ code: "no_credit_to_draw" }));
     // nor is one under another payment
     expect(() => open({ credit: c, payment: "open" })).toThrow(expect.objectContaining({ code: "no_credit_to_draw" }));

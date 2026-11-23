@@ -11,7 +11,7 @@ import { rulesCoo } from "./coo";
 // to the parties that use it, as its release would (docs/adr/0014). The importer decides; nobody else can set it.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" }, supplier = { org: "ningbo", person: "p-chen" };
 const FILE = "SF-26-0412";
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
@@ -28,30 +28,30 @@ describe("a file set to send automatically", () => {
     expect(releasePlan(st, file())).toBeDefined();
     expect(() => COMMANDS.setDistribution(st, broker, FILE, true)).toThrow(/Only the importer/);
     COMMANDS.setDistribution(st, imp, FILE, true);
-    expect(file().autoRelease?.by).toBe("p-fatima");
+    expect(file().autoRelease?.by).toBe("p-sokolova");
     expect(releasePlan(st, file())).toBeUndefined();
     const coo = itemOf("COO").doc!;
-    expect(seesDoc(st, file(), "mirqab", coo)).toBe(true);
+    expect(seesDoc(st, file(), "tpartner", coo)).toBe(true);
     const last = file().releases!.at(-1)!;
     expect(last.auto).toBe(true);
-    expect(last.org).toBe("gulf");
+    expect(last.org).toBe("gorizont");
     expect(file().events.some((e) => /^Sent automatically 1 document to Tamozhenny Partner/.test(e.action.en))).toBe(true);
   });
 
   it("sends what a change brought, never what was left waiting before it", () => {
     send("COO");
     // set to send automatically under an earlier version of these rules, the certificate left waiting
-    file().autoRelease = { by: "p-fatima", at: AT };
+    file().autoRelease = { by: "p-sokolova", at: AT };
     const coo = itemOf("COO").doc!;
     const releases = file().releases?.length ?? 0;
     // the importer moves the arrival: nothing goes out with it
     COMMANDS.updateDates(st, imp, FILE, undefined, new Date(Date.parse(AT) + 9 * 86_400_000).toISOString());
     expect(file().releases?.length ?? 0).toBe(releases);
-    expect(seesDoc(st, file(), "mirqab", coo)).toBe(false);
+    expect(seesDoc(st, file(), "tpartner", coo)).toBe(false);
     // the bill of lading comes in: it goes, the certificate still waits for the importer to send it
     send("BL");
-    expect(seesDoc(st, file(), "mirqab", itemOf("BL").doc!)).toBe(true);
-    expect(seesDoc(st, file(), "mirqab", coo)).toBe(false);
+    expect(seesDoc(st, file(), "tpartner", itemOf("BL").doc!)).toBe(true);
+    expect(seesDoc(st, file(), "tpartner", coo)).toBe(false);
     expect(releasePlan(st, file())?.docs).toContain(coo);
   });
 
@@ -60,9 +60,9 @@ describe("a file set to send automatically", () => {
     COMMANDS.setShared(st, imp, FILE, false);
     send("COO");
     const coo = itemOf("COO").doc!;
-    expect(seesDoc(st, file(), "mirqab", coo)).toBe(true);
+    expect(seesDoc(st, file(), "tpartner", coo)).toBe(true);
     expect(seesDoc(st, file(), CUSTOMS, coo)).toBe(false);
-    expect(st.notices.some((n) => n.org === "mirqab" && n.title.en.includes(FILE))).toBe(true);
+    expect(st.notices.some((n) => n.org === "tpartner" && n.title.en.includes(FILE))).toBe(true);
     // shared with customs: still nothing before the supplier's invoice and packing list; with them, what the post uses goes
     COMMANDS.setShared(st, imp, FILE, true);
     expect(seesDoc(st, file(), CUSTOMS, coo)).toBe(false);
@@ -77,13 +77,13 @@ describe("a file set to send automatically", () => {
     COMMANDS.setDistribution(st, imp, FILE, true);
     send("COO");
     const { key, doc: first } = itemOf("COO");
-    expect(seesDoc(st, file(), "mirqab", first!)).toBe(true);
+    expect(seesDoc(st, file(), "tpartner", first!)).toBe(true);
     COMMANDS.returnItem(st, imp, FILE, key, { en: "The consignee isn't us", ar: "المرسل إليه ليس نحن" });
     expect(itemOf("COO").state).toBe("needs_correction");
     send("COO");
     const again = itemOf("COO").doc!;
     expect(again).not.toBe(first);
-    expect(seesDoc(st, file(), "mirqab", again)).toBe(true);
+    expect(seesDoc(st, file(), "tpartner", again)).toBe(true);
   });
 
   it("goes back to releasing by hand when the importer says so", () => {
@@ -91,7 +91,7 @@ describe("a file set to send automatically", () => {
     COMMANDS.setDistribution(st, imp, FILE, false);
     expect(file().autoRelease).toBeUndefined();
     send("COO");
-    expect(seesDoc(st, file(), "mirqab", itemOf("COO").doc!)).toBe(false);
+    expect(seesDoc(st, file(), "tpartner", itemOf("COO").doc!)).toBe(false);
     expect(releasePlan(st, file())?.docs).toContain(itemOf("COO").doc);
   });
 

@@ -73,7 +73,7 @@ const pages = {
 
   // ---- nobody else sees it
   const imp = await page("importer");
-  await signIn(imp, "fatima@gulfhorizon.ru", PW, /\/trade\/$/);
+  await signIn(imp, "fatima@gorizonttrade.ru", PW, /\/trade\/$/);
   const theirs = await state(imp);
   ok(theirs.regChanges === undefined && theirs.regulation === undefined, "an importer's view carries none of it");
 
@@ -82,7 +82,7 @@ const pages = {
   await adm.fill("#reg-note", "Circular 33 links customs to the SME fund's systems; no document an import needs changes.");
   await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   const done = await until(adm, (s) => (s.regChanges ?? []).every((c) => c.state !== "open"));
-  ok(done.regChanges?.[0]?.state === "no_change" && done.regChanges[0].decided?.by === "p-mariam", "the reviewer's decision is recorded, signed, with who and why");
+  ok(done.regChanges?.[0]?.state === "no_change" && done.regChanges[0].decided?.by === "p-grigorieva", "the reviewer's decision is recorded, signed, with who and why");
   ok(done.audit.some((a) => /Reviewed the change to Customs circulars and instructions .*no change to the rules/.test(a.what.en)), "and in the audit");
   await adm.goto("about:blank"); await adm.goto(`${B}/admin/rules/`); await adm.waitForTimeout(1500);
   ok(!(await adm.getByRole("button", { name: "No change to the rules" }).count()), "nothing left to review");

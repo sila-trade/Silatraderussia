@@ -3,53 +3,53 @@
 // (Rospotrebnadzor for food, Minpromtorg for conformity), its ports and rules are the product's own.
 const { num } = require("./docs.cjs");
 
-const SILA = { name: "Layla Al-Sabah", email: "layla.alsabah@sila.example", username: "admin" };
+const SILA = { name: "Lyudmila Sokolova", email: "layla.alsabah@sila.example", username: "admin" };
 
 /** People Sila (or a head of post) brings in: customs, the agencies */
 const CUSTOMS = {
-  spbHead: { name: "Saad Al-Azmi", email: "s.alazmi@customs.example", title: "Head of Saint Petersburg customs", post: "spb" },
-  spbOfficer: { name: "Abdullah Al-Enezi", email: "a.alenezi@customs.example", title: "Inspection officer" },
-  spbValuer: { name: "Reem Al-Fadhli", email: "r.alfadhli@customs.example", title: "Valuation officer" },
-  spbLeaver: { name: "Turki Al-Mutairi", email: "t.almutairi@customs.example", title: "Inspection officer" },
-  airportHead: { name: "Mishari Al-Kandari", email: "m.alkandari@customs.example", title: "Head of airport cargo customs", post: "airport" },
-  airportOfficer: { name: "Dalal Al-Shammari", email: "d.alshammari@customs.example", title: "Air cargo officer" },
-  borderHead: { name: "Nasser Al-Ajmi", email: "n.alajmi@customs.example", title: "Head of Pogranichny border customs", post: "pogranichny" },
+  spbHead: { name: "Stepan Gusev", email: "s.alazmi@customs.example", title: "Head of Saint Petersburg customs", post: "spb" },
+  spbOfficer: { name: "Andrey Vasiliev", email: "a.alenezi@customs.example", title: "Inspection officer" },
+  spbValuer: { name: "Raisa Fadeeva", email: "r.alfadhli@customs.example", title: "Valuation officer" },
+  spbLeaver: { name: "Taras Morozov", email: "t.almutairi@customs.example", title: "Inspection officer" },
+  airportHead: { name: "Mikhail Kondratiev", email: "m.alkandari@customs.example", title: "Head of airport cargo customs", post: "airport" },
+  airportOfficer: { name: "Darya Shamshina", email: "d.alshammari@customs.example", title: "Air cargo officer" },
+  borderHead: { name: "Nikita Antonov", email: "n.alajmi@customs.example", title: "Head of Pogranichny border customs", post: "pogranichny" },
   novorossiyskHead: { name: "Khaled Al-Dosari", email: "k.aldosari@customs.example", title: "Head of Novorossiysk Port customs", post: "novorossiysk" },
-  desk: { name: "Noura Al-Mutairi", email: "n.almutairi@customs.example", title: "Risk analyst, pre-arrival desk", post: "" },
+  desk: { name: "Natalia Morozova", email: "n.almutairi@customs.example", title: "Risk analyst, pre-arrival desk", post: "" },
 };
 const AGENCIES = {
-  rsn: { org: "Rospotrebnadzor", name: "Yousef Al-Hajri", email: "y.alhajri@rsn.example", title: "Imported food control" },
-  rpn: { org: "Minpromtorg", name: "Hessa Al-Rashidi", email: "h.alrashidi@rpn.example", title: "EAEU conformity conformity" },
+  rsn: { org: "Rospotrebnadzor", name: "Yuri Grishin", email: "y.alhajri@rsn.example", title: "Imported food control" },
+  rpn: { org: "Minpromtorg", name: "Ksenia Rodionova", email: "h.alrashidi@rpn.example", title: "EAEU conformity conformity" },
 };
 /** The banks the importers work with: each named by its trade finance e-mail when the importer shares a file with it */
 const BANKS = {
-  gulf: { name: "Baltic Trade Bank", email: "tradefinance@gulfbank.example", officer: "Mona Al-Fadhli" },
-  cbr: { name: "Commercial Bank of Russia", email: "collections@cbr.example", officer: "Yousef Al-Mutawa" },
+  gorizont: { name: "Baltic Trade Bank", email: "tradefinance@nevabank.example", officer: "Marina Fadeeva" },
+  cbr: { name: "Commercial Bank of Russia", email: "collections@cbr.example", officer: "Yuri Matveev" },
 };
 
 /** The companies that register themselves, each with its people */
 const SANABEL = {
-  kind: /Trading company/, name: "Al-Sanabel Foodstuff Co.", nameAr: "شركة السنابل للمواد الغذائية", cr: "CR 445120", city: "Saint Petersburg Industrial", email: "info@alsanabel.example", licence: "IL-2026-310455",
-  person: "Abdulaziz Al-Roumi", role: "General manager", personEmail: "abdulaziz@alsanabel.example",
-  colleague: { name: "Shaikha Al-Mansour", email: "shaikha@alsanabel.example", title: "Logistics coordinator" },
+  kind: /Trading company/, name: "Kolos Foods LLC", nameAr: "شركة السنابل للمواد الغذائية", cr: "CR 445120", city: "Saint Petersburg Industrial", email: "info@alsanabel.example", licence: "IL-2026-310455",
+  person: "Anatoly Rumyantsev", role: "General manager", personEmail: "abdulaziz@alsanabel.example",
+  colleague: { name: "Sofia Mansurova", email: "shaikha@alsanabel.example", title: "Logistics coordinator" },
   color: "#1f6f43", addr: ["Block 1, Street 15, Plot 42", "Saint Petersburg Industrial Area, Russia"],
 };
 const RAWABI = {
   kind: /Trading company/, name: "Rawabi Office Systems Co.", nameAr: "شركة روابي لأنظمة المكاتب", cr: "CR 389217", city: "Kotlyakovo", email: "info@rawabioffice.example", licence: "IL-2026-208731",
-  person: "Bader Al-Qattan", role: "Managing partner", personEmail: "bader@rawabioffice.example",
-  colleague: { name: "Hanan Al-Saleh", email: "hanan@rawabioffice.example", title: "Purchasing manager" },
+  person: "Boris Kotov", role: "Managing partner", personEmail: "bader@rawabioffice.example",
+  colleague: { name: "Anna Savelyeva", email: "hanan@rawabioffice.example", title: "Purchasing manager" },
   color: "#2f4d8c", addr: ["Kotlyakovo, Block 2, Street 21, Building 9", "Russia"],
 };
 const BROKER = {
-  kind: /Customs brokerage/, name: "Ras Mytishchi Customs Clearance", nameAr: "مكتب رأس كاني-كورغانة للتخليص الجمركي", cr: "CR 512944", city: "Saint Petersburg", email: "office@rassalmiya.example", licence: "CB-2026-0612",
-  person: "Hamad Al-Shatti", role: "Licensed broker", personEmail: "hamad@rassalmiya.example",
-  clerk: { name: "Ali Al-Bloushi", email: "ali@rassalmiya.example", title: "Declarations clerk" },
+  kind: /Customs brokerage/, name: "Ras Mytishchi Customs Clearance", nameAr: "مكتب رأس كاني-كورغانة للتخليص الجمركي", cr: "CR 512944", city: "Saint Petersburg", email: "office@rasmytishchi.example", licence: "CB-2026-0612",
+  person: "Grigory Shatalov", role: "Licensed broker", personEmail: "grigory@rasmytishchi.example",
+  clerk: { name: "Alexey Belousov", email: "alexey@rasmytishchi.example", title: "Declarations clerk" },
   color: "#7a4b1c", addr: ["Saint Petersburg Road, Office 14", "Russia"],
 };
 /** A client the broker brings in: it registers from the broker's invitation */
 const FANAR = {
-  name: "Al-Fanar Electrical Trading Co.", nameAr: "شركة الفنار للتجارة الكهربائية", cr: "CR 401388", city: "Ardiya", email: "info@alfanarelec.example", licence: "IL-2026-277640",
-  person: "Yaqoub Al-Matar", role: "Owner", personEmail: "yaqoub@alfanarelec.example", color: "#8a1f2d", addr: ["Ardiya Industrial, Block 4, Street 3", "Russia"],
+  name: "Mayak Electrical Trading Co.", nameAr: "شركة الفنار للتجارة الكهربائية", cr: "CR 401388", city: "Kolpino", email: "info@alfanarelec.example", licence: "IL-2026-277640",
+  person: "Yakov Matveenko", role: "Owner", personEmail: "yaqoub@alfanarelec.example", color: "#8a1f2d", addr: ["Kolpino Industrial, Block 4, Street 3", "Russia"],
 };
 
 /** The four imports and their parties abroad */
@@ -63,7 +63,7 @@ const RICE = {
   pol: "Nhava Sheva (JNPT)", pod: "Saint Petersburg", place: "Nhava Sheva", incoterm: "CFR Saint Petersburg", currency: "USD",
   lines: [{ desc: "Basmati rice 1121, steam, 25 kg PP bags", hs: "100630000000", qty: 24000, unit: "kg", price: 1.18, origin: "IN", packages: 960, net: 24000, gross: 24288, batch: "SAA-2609-B14", producedDays: -24, expiresDays: 700 }],
   // the forwarder's agent at Saint Petersburg, who issues the delivery order for its house bill there
-  agent: { name: "Gulf Bridge Shipping Agencies", email: "do@gulfbridge.example", contact: "Talal Al-Mutairi", color: "#1d5c63", addr: ["Saint Petersburg, Gate 1, Office 7", "Russia"] },
+  agent: { name: "Neva Bridge Shipping Agencies", email: "do@nevabridge.example", contact: "Leonid Morozov", color: "#1d5c63", addr: ["Saint Petersburg, Gate 1, Office 7", "Russia"] },
   vessel: "MAERSK KENSINGTON", voyage: "641W", container: "MRKU5308411", seal: "IN7781204", bl: "WCFF2609881", booking: "WCFF-BK-9881",
 };
 const DESKS = {
@@ -73,7 +73,7 @@ const DESKS = {
     bank: { name: "Pearl River Commercial Bank, Foshan Shunde branch", bic: "PRCBCNBJ", account: "4409 0166 0100 0123 456" } },
   forwarder: { name: "Pearl Delta Logistics Co., Ltd.", email: "docs@pearldelta.example", country: "CN", contact: "Liang Wei", role: "Documentation", color: "#215c99",
     addr: ["Room 1806, Poly International Plaza", "Haizhu District, Guangzhou 510308, China"] },
-  agent: { name: "Shamiya Marine Agencies", email: "do@shamiyamarine.example", contact: "Fahad Al-Shammari" },
+  agent: { name: "Kronshtadt Marine Agencies", email: "do@kronshtadtmarine.example", contact: "Filipp Shamshin" },
   pol: "Nansha, Guangzhou", pod: "Saint Petersburg", place: "Nansha", incoterm: "FOB Nansha", currency: "USD",
   lines: [
     { desc: "Steel office desk, 160 x 80 cm, walnut top", hs: "940310100000", qty: 120, unit: "pcs", price: 96, origin: "CN", packages: 120, net: 4080, gross: 4440 },

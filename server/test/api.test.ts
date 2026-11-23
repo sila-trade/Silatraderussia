@@ -54,7 +54,7 @@ describe("registration", () => {
   const email = "owner@newco.example";
   it("registers a company, confirms the e-mail and signs in at Keycloak", async () => {
     const b = new Browser();
-    const r = await b.call("POST", "/api/auth/register", { kind: "trading", company: { name: "New Co Trading", cr: "CR-555123", city: "Moscow", email: "info@newco.example", licence: "IL-2026-77", customsCode: "100077" }, person: { name: "Huda Al-Sabah", role: "Managing partner", email }, password: "a-long-new-password-1" });
+    const r = await b.call("POST", "/api/auth/register", { kind: "trading", company: { name: "New Co Trading", cr: "CR-555123", city: "Moscow", email: "info@newco.example", licence: "IL-2026-77", customsCode: "100077" }, person: { name: "Galina Sokolova", role: "Managing partner", email }, password: "a-long-new-password-1" });
     expect(r.statusCode, r.body).toBe(201);
     // Keycloak knows the password, but Sila hasn't seen the address confirmed
     expect((await b.login(email, "a-long-new-password-1")).error).toBe("email_not_verified");
@@ -100,12 +100,12 @@ describe("signing in", () => {
     expect((await new Browser().login("i.tarasov@sila.ru", PW)).ok).toBe(false);
   });
   it("a staff account signs in with its username too", async () => {
-    await createStaff(pool, config, { email: "reviewer@sila.example", name: "Layla Al-Sabah", username: "admin", password: "staff-password-2026" });
+    await createStaff(pool, config, { email: "reviewer@sila.example", name: "Lyudmila Sokolova", username: "admin", password: "staff-password-2026" });
     const b = new Browser();
     expect((await b.login("Admin", "staff-password-2026")).ok).toBe(true);
     expect((await b.call("GET", "/api/state")).json().viewer.ws).toBe("admin");
     // again for the same address: a new password, and the old sessions end
-    await createStaff(pool, config, { email: "reviewer@sila.example", name: "Layla Al-Sabah", username: "admin", password: "staff-password-2027" });
+    await createStaff(pool, config, { email: "reviewer@sila.example", name: "Lyudmila Sokolova", username: "admin", password: "staff-password-2027" });
     expect((await b.call("GET", "/api/state")).statusCode).toBe(401);
     expect((await new Browser().login("admin", "staff-password-2026")).ok).toBe(false);
     expect((await new Browser().login("admin", "staff-password-2027")).ok).toBe(true);
@@ -115,7 +115,7 @@ describe("signing in", () => {
     await b.login("a.orlov@tampartner.ru");
     const csrf = b.csrf;
     b.csrf = "";
-    const say = ["dhow", { en: "Filing today", ar: "نقدّم اليوم" }, "SF-26-0398"];
+    const say = ["dalprodukt", { en: "Filing today", ar: "نقدّم اليوم" }, "SF-26-0398"];
     expect((await b.cmd("sendMessage", say)).json().error).toBe("csrf");
     b.csrf = csrf;
     expect((await b.cmd("sendMessage", say)).json().changed).toBe(true);
@@ -129,7 +129,7 @@ describe("signing in", () => {
     await fatima.login("e.sokolova@gorizont-trade.ru"); await khalid.login("a.orlov@tampartner.ru");
     await mona.login("m.kozlova@tampartner.ru"); await yousef.login("d.volkov@gorizont-trade.ru");
     const say = { en: "Khalid, a word about the next shipment", ar: "خالد، كلمة عن الشحنة القادمة" };
-    expect((await fatima.cmd("sendMessage", ["mirqab", say, null, null, "p-khalid"])).json().changed).toBe(true);
+    expect((await fatima.cmd("sendMessage", ["tpartner", say, null, null, "p-orlov"])).json().changed).toBe(true);
     const sees = async (b: InstanceType<typeof Browser>) => ((await b.call("GET", "/api/state")).json().state.messages as { text: { en: string }; toPerson?: string }[])
       .some((m) => m.text.en === say.en);
     expect([await sees(fatima), await sees(khalid), await sees(mona), await sees(yousef)]).toEqual([true, true, false, false]);
@@ -277,12 +277,12 @@ describe("invitations", () => {
     const other = new Browser();
     await other.login("a.orlov@tampartner.ru");
     expect((await other.call("POST", `/api/invitations/${broker}/link`)).statusCode).toBe(404);
-    expect((await imp.call("POST", "/api/invitations/mirqab/link")).statusCode).toBe(404);
+    expect((await imp.call("POST", "/api/invitations/tpartner/link")).statusCode).toBe(404);
     const b = new Browser();
     const inv = (await b.call("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)).json();
     expect(inv.kind).toBe("broker");
-    expect(inv.by.en).toMatch(/Gulf Horizon/);
-    const reg = { company: { name: "Kolpino Clearing", cr: "CR-881201", city: "Kolpino", email: "ops@kolpino-clearing.example", licence: "CB-2026-118", customsCode: "100118" }, person: { name: "Yousef Al-Ali", role: "Licensed broker", email: "yousef@kolpino-clearing.example" }, password: "kolpino-clearing-2026", invite: token };
+    expect(inv.by.en).toMatch(/Gorizont/);
+    const reg = { company: { name: "Kolpino Clearing", cr: "CR-881201", city: "Kolpino", email: "ops@kolpino-clearing.example", licence: "CB-2026-118", customsCode: "100118" }, person: { name: "Yuri Alekseev", role: "Licensed broker", email: "yousef@kolpino-clearing.example" }, password: "kolpino-clearing-2026", invite: token };
     expect((await b.call("POST", "/api/auth/register", { ...reg, kind: "trading" })).json().error).toBe("invitation_kind");
     const ok = await b.call("POST", "/api/auth/register", { ...reg, kind: "broker" });
     expect(ok.statusCode, ok.body).toBe(201);
@@ -294,7 +294,7 @@ describe("invitations", () => {
   it("a brokerage appointed by its e-mail alone, signed, finds the appointment waiting once it registers, and its client hears", async () => {
     const imp = new Browser();
     await imp.login("e.sokolova@gorizont-trade.ru");
-    const res = (await imp.cmd("appointBrokerByEmail", ["desk@salmiya-clearing.example", true])).json();
+    const res = (await imp.cmd("appointBrokerByEmail", ["desk@mytishchi-clearing.example", true])).json();
     expect(res.result?.state, JSON.stringify(res)).toBe("requested");
     const broker = res.result.broker as string;
     const mail = (await pool.query<{ data: { href: string; subject: { en: string } } }>("select data from mails where to_org = $1 and data->>'kind' = 'invite_broker' order by at desc limit 1", [broker])).rows[0].data;
@@ -307,10 +307,10 @@ describe("invitations", () => {
     const b = new Browser();
     const inv = (await b.call("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)).json();
     expect(inv).toMatchObject({ kind: "broker", signed: true, orgName: null });
-    expect(inv.by.en).toMatch(/Gulf Horizon/);
+    expect(inv.by.en).toMatch(/Gorizont/);
     // (the file's other sign-ups come from the same test address: this one isn't counted against their hour)
     onTestFinished(() => pool.query("delete from rate_limits where key like 'register:%'").then(() => undefined));
-    const reg = { kind: "broker", company: { name: "Mytishchi Clearing", cr: "CR-881277", city: "Mytishchi", email: "desk@salmiya-clearing.example", licence: "CB-2026-177" }, person: { name: "Bader Al-Salem", role: "Licensed broker", email: "bader@salmiya-clearing.example" }, password: "salmiya-clearing-2026", invite: token };
+    const reg = { kind: "broker", company: { name: "Mytishchi Clearing", cr: "CR-881277", city: "Mytishchi", email: "desk@mytishchi-clearing.example", licence: "CB-2026-177" }, person: { name: "Boris Solovyov", role: "Licensed broker", email: "bader@mytishchi-clearing.example" }, password: "mytishchi-clearing-2026", invite: token };
     const ok = await b.call("POST", "/api/auth/register", reg);
     expect(ok.statusCode, ok.body).toBe(201);
     expect((await pool.query<{ data: { name: { en: string } } }>("select data from orgs where id = $1", [broker])).rows[0].data.name.en).toBe("Mytishchi Clearing");
@@ -318,20 +318,20 @@ describe("invitations", () => {
     // before (M33)
     const asked = (await pool.query<{ data: { subject: { en: string }; email: string } }>("select data from mails where to_org = $1 and data->>'kind' = 'appointment_asked'", [broker])).rows.map((r) => r.data);
     expect(asked).toEqual([]);
-    const told = (await pool.query<{ data: { subject: { en: string } } }>("select data from mails where to_org = 'gulf' and data->>'kind' = 'registered' order by at desc limit 1")).rows[0]?.data;
+    const told = (await pool.query<{ data: { subject: { en: string } } }>("select data from mails where to_org = 'gorizont' and data->>'kind' = 'registered' order by at desc limit 1")).rows[0]?.data;
     expect(told?.subject.en).toMatch(/^Mytishchi Clearing registered on Sila/);
   });
   it("a brokerage two importers invited registers only from Sila's e-mail to its own mailbox, never from one importer's copied link", async () => {
     const a = new Browser();
     await a.login("e.sokolova@gorizont-trade.ru");
-    const broker = (await a.cmd("inviteBroker", ["Pushkino Clearing", "desk@ahmadi-clearing.example"])).json().result as string;
+    const broker = (await a.cmd("inviteBroker", ["Pushkino Clearing", "desk@pushkino-clearing.example"])).json().result as string;
     const copied = await a.call("POST", `/api/invitations/${broker}/link`);
     expect(copied.statusCode, copied.body).toBe(200);
     const copiedToken = decodeURIComponent(new URL(copied.json().url).searchParams.get("invite") ?? "");
     // another importer invites the same brokerage: one record, and neither importer holds a link to it any more
     const b = new Browser();
     await b.login("p.morozov@avtodetal-import.ru");
-    expect((await b.cmd("inviteBroker", ["Pushkino Clearing", "desk@ahmadi-clearing.example"])).json().result).toBe(broker);
+    expect((await b.cmd("inviteBroker", ["Pushkino Clearing", "desk@pushkino-clearing.example"])).json().result).toBe(broker);
     expect((await new Browser().call("GET", `/api/auth/invite?token=${encodeURIComponent(copiedToken)}`)).statusCode).toBe(410);
     expect((await b.call("POST", `/api/invitations/${broker}/link`)).statusCode).toBe(404);
     expect((await a.call("POST", `/api/invitations/${broker}/link`)).statusCode).toBe(404);
@@ -347,7 +347,7 @@ describe("invitations", () => {
     // the company then invites its real colleague at that address
     const admin = new Browser();
     await admin.login("e.sokolova@gorizont-trade.ru");
-    expect((await admin.cmd("addMember", [{ name: "Hessa Al-Mutairi", email: "hessa@gorizont-trade.ru", title: "Imports" }])).json().changed).toBe(true);
+    expect((await admin.cmd("addMember", [{ name: "Ksenia Morozova", email: "hessa@gorizont-trade.ru", title: "Imports" }])).json().changed).toBe(true);
     const token = tokenIn(await lastLink("hessa@gorizont-trade.ru"));
     const hessa = new Browser();
     // the invitation asks for a password of her own, as for anyone new
@@ -357,22 +357,22 @@ describe("invitations", () => {
     // the squatter's password no longer opens anything; hers does
     expect((await new Browser().login("hessa@gorizont-trade.ru", "squatters-password-2026")).ok).toBe(false);
     expect((await hessa.login("hessa@gorizont-trade.ru", "orchard-lamp-river-2026")).ok).toBe(true);
-    expect((await hessa.call("GET", "/api/state")).json().me.org).toBe("gulf");
+    expect((await hessa.call("GET", "/api/state")).json().me.org).toBe("gorizont");
   });
   it("an admin adds a colleague, who sets a password from the e-mail and works in the same company", async () => {
     const admin = new Browser();
     await admin.login("e.sokolova@gorizont-trade.ru");
-    const r = await admin.cmd("addMember", [{ name: "Noor Al-Rashed", email: "noor@gorizont-trade.ru", title: "Logistics" }]);
+    const r = await admin.cmd("addMember", [{ name: "Nina Rybakova", email: "noor@gorizont-trade.ru", title: "Logistics" }]);
     expect(r.json().changed).toBe(true);
     const token = tokenIn(await lastLink("noor@gorizont-trade.ru"));
     const noor = new Browser();
-    expect((await noor.call("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)).json().org.en).toMatch(/Gulf Horizon/);
+    expect((await noor.call("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)).json().org.en).toMatch(/Gorizont/);
     const ok = await noor.call("POST", "/api/auth/invite/accept", { token, password: "harbour-lights-2026-x" });
     expect(ok.statusCode, ok.body).toBe(200);
     expect(ok.json().signIn).toMatch(/^\/api\/auth\/oidc\/start/);
     expect((await noor.login("noor@gorizont-trade.ru", "harbour-lights-2026-x")).ok).toBe(true);
     const st = (await noor.call("GET", "/api/state")).json();
-    expect(st.me.org).toBe("gulf");
+    expect(st.me.org).toBe("gorizont");
     // in from the invitation: no longer shown as invited, so there's nothing left for joined to do
     expect(st.state.people[st.me.person].invited).toBeUndefined();
     expect((await noor.cmd("joined", [])).json().changed).toBe(false);
@@ -380,7 +380,7 @@ describe("invitations", () => {
   it("Sila adds the head of a customs post", async () => {
     const admin = new Browser();
     await admin.login("a.grigorieva@sila.ru");
-    const r = await admin.cmd("addPersonAt", ["fts", { name: "Salem Al-Ajmi", email: "s.alajmi@customs.gov.ru", post: "novorossiysk" }]);
+    const r = await admin.cmd("addPersonAt", ["fts", { name: "Semyon Antonov", email: "s.alajmi@customs.gov.ru", post: "novorossiysk" }]);
     expect(r.json().changed, r.body).toBe(true);
     const token = tokenIn(await lastLink("s.alajmi@customs.gov.ru"));
     const head = new Browser();
@@ -401,17 +401,17 @@ describe("invitations", () => {
   it("someone already on Sila takes an invitation from inside it, and picks the seat", async () => {
     const admin = new Browser();
     await admin.login("a.grigorieva@sila.ru");
-    // Noor works at Gulf Horizon (her invitation above); customs adds her too, at her address as she wrote it
-    expect((await admin.cmd("addPersonAt", ["fts", { name: "Noor Al-Rashed", email: "Noor@gorizont-trade.ru" }])).json().changed).toBe(true);
+    // Noor works at Gorizont (her invitation above); customs adds her too, at her address as she wrote it
+    expect((await admin.cmd("addPersonAt", ["fts", { name: "Nina Rybakova", email: "Noor@gorizont-trade.ru" }])).json().changed).toBe(true);
     const noor = new Browser();
     await noor.login("noor@gorizont-trade.ru", "harbour-lights-2026-x");
     const me = (await noor.call("GET", "/api/auth/me")).json();
-    expect(me.seats.map((x: { org: string }) => x.org)).toEqual(["gulf"]);
+    expect(me.seats.map((x: { org: string }) => x.org)).toEqual(["gorizont"]);
     expect(me.invitations).toHaveLength(1);
     const inv = me.invitations[0];
     expect(inv).toMatchObject({ org: "fts", ws: "customs", invited: true, role: null });
     // each seat says what its company is, not only the workspace it opens in
-    expect(me.seats[0]).toMatchObject({ org: "gulf", ws: "trade", role: "importer" });
+    expect(me.seats[0]).toMatchObject({ org: "gorizont", ws: "trade", role: "importer" });
     // the invitation is for her address only: someone else signed in can't take it
     const other = new Browser();
     await other.login("p.morozov@avtodetal-import.ru");
@@ -420,7 +420,7 @@ describe("invitations", () => {
     // she takes it: a second seat, in use once chosen, and the team no longer shows her as invited
     expect((await noor.call("POST", "/api/auth/invitations/accept", { person: inv.person })).statusCode).toBe(200);
     const after = (await noor.call("GET", "/api/auth/me")).json();
-    expect(after.seats.map((x: { org: string }) => x.org).sort()).toEqual(["gulf", "fts"]);
+    expect(after.seats.map((x: { org: string }) => x.org).sort()).toEqual(["gorizont", "fts"]);
     expect(after.invitations).toEqual([]);
     expect((await noor.call("POST", "/api/auth/seat", { person: inv.person })).statusCode).toBe(200);
     const st = (await noor.call("GET", "/api/state")).json();
@@ -459,7 +459,7 @@ describe("request links", () => {
     await imp.login("p.morozov@avtodetal-import.ru");
     const first = (await imp.cmd("inviteOrg", ["Chonburi Rubber Ltd", "TH", "sales@chonburi-rubber.example", "exporter"])).json().result as string;
     const next = (await imp.cmd("inviteOrg", ["Rayong Rubber Ltd", "TH", "sales@rayong-rubber.example", "exporter"])).json().result as string;
-    const file = (await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: first, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open" }])).json().result as string;
+    const file = (await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: first, broker: "deklarant", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open" }])).json().result as string;
     const linkOf = async (org: string) => ((await imp.call("GET", "/api/state")).json().state.requests as { shipment: string; to: string; token: string; state: string }[]).find((r) => r.shipment === file && r.to === org && r.state === "open")!.token;
     const s = new Browser();
     s.link = await linkOf(first);
@@ -480,7 +480,7 @@ describe("request links", () => {
     const bank = new Browser();
     bank.link = "t-0415-bank";
     expect((await bank.call("GET", "/api/state")).statusCode).toBe(200);
-    expect((await imp.cmd("closeBankSpace", ["SF-26-0415", "qibla"])).json().refused).toBe("bank_at_work");
+    expect((await imp.cmd("closeBankSpace", ["SF-26-0415", "severny"])).json().refused).toBe("bank_at_work");
     expect((await bank.call("GET", "/api/state")).statusCode).toBe(200);
   });
   it("people signed in behind one address (a customs post, a large office) look things up each within their own allowance", async () => {
@@ -517,7 +517,7 @@ describe("request links", () => {
     const imp = new Browser();
     await imp.login("p.morozov@avtodetal-import.ru");
     const org = (await imp.cmd("inviteOrg", ["Chiang Mai Teak Co", "TH", "sales@cmteak.example", "exporter"])).json().result as string;
-    const made = await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: org, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open" }]);
+    const made = await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: org, broker: "deklarant", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open" }]);
     expect(made.statusCode, made.body).toBe(200);
     const link = ((await imp.call("GET", "/api/state")).json().state.requests as { shipment: string; to: string; token: string }[]).find((r) => r.shipment === made.json().result && r.to === org)!.token;
     const r = await new Browser().call("POST", "/api/auth/claim", { link, name: "Somchai Teak" });
@@ -544,7 +544,7 @@ describe("request links", () => {
   it("a party the file's eBL passes through registers from its link before it acts on the eBL; its documents it sends meanwhile", async () => {
     const imp = new Browser();
     await imp.login("p.morozov@avtodetal-import.ru");
-    const open = (exporter: string, billKind: string) => imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open", billKind }]);
+    const open = (exporter: string, billKind: string) => imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter, broker: "deklarant", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open", billKind }]);
     const linkOf = async (file: string, org: string) => ((await imp.call("GET", "/api/state")).json().state.requests as { shipment: string; to: string; token: string }[]).find((r) => r.shipment === file && r.to === org)!.token;
     // (its proforma, the first of its documents on any payment: the packing list waits for the commercial invoice, which
     // decides it, Customs Instruction 43/2024)
@@ -582,7 +582,7 @@ describe("request links", () => {
     const org = (await imp.cmd("inviteOrg", ["Laem Chabang Freight", "TH", "sales@bkkrubber.example", "forwarder"])).json().result as string;
     // (sailing after today: a file opened once the goods left asks the forwarder at once)
     const ahead = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
-    const made = await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: ahead(14), eta: ahead(38), exporter: seller, forwarder: org, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open" }]);
+    const made = await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: ahead(14), eta: ahead(38), exporter: seller, forwarder: org, broker: "deklarant", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "open" }]);
     const file = made.json().result as string;
     expect(file).toMatch(/^SF-\d{2}-\d{5}$/);
     const tokenOf = async (to: string) => ((await imp.call("GET", "/api/state")).json().state.requests as { shipment: string; to: string; token: string }[]).find((r) => r.shipment === file && r.to === to)?.token;
@@ -618,7 +618,7 @@ describe("request links", () => {
     const imp = new Browser();
     await imp.login("p.morozov@avtodetal-import.ru");
     const seller = (await imp.cmd("inviteOrg", ["Phuket Rubber Co", "TH", "export@phuket-rubber.example", "exporter"])).json().result as string;
-    const file = (await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: seller, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "cad", collection: "dp" }])).json().result as string;
+    const file = (await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: seller, broker: "deklarant", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "cad", collection: "dp" }])).json().result as string;
     const named = await imp.cmd("nameBank", [file, { name: "VTB Bank", email: "tradefinance@nbk.example", country: "RU" }]);
     expect(named.statusCode, named.body).toBe(200);
     const state = (await imp.call("GET", "/api/state")).json().state;
@@ -681,7 +681,7 @@ describe("uploads", () => {
     expect(up.statusCode, up.body).toBe(201);
     const { sha256 } = up.json();
     expect(sha256).toMatch(/^[0-9a-f]{64}$/);
-    expect((await s.cmd("submitDocument", ["SF-26-0412", "BL", { name: "bl.pdf", size: pdf.length, sha256 }, null, null, { number: "COSU6123456780", vessel: "COSCO Taurus", voyage: "041W", consignee: "gulf" }])).json().changed).toBe(true);
+    expect((await s.cmd("submitDocument", ["SF-26-0412", "BL", { name: "bl.pdf", size: pdf.length, sha256 }, null, null, { number: "COSU6123456780", vessel: "COSCO Taurus", voyage: "041W", consignee: "gorizont" }])).json().changed).toBe(true);
     const doc = (await pool.query("select data from docs where blob = $1", [sha256])).rows[0]?.data;
     expect(doc?.fingerprint).toBe(sha256);
 
@@ -700,7 +700,7 @@ describe("uploads", () => {
     const before = (await broker.call("GET", "/api/state")).json().state;
     expect(before.docs[doc.id]).toBeUndefined();
     expect(before.shipments.find((x: { id: string }) => x.id === "SF-26-0412").checklist.find((i: { type: string }) => i.type === "BL")).toMatchObject({ held: true });
-    const r = await importer.cmd("releaseDocuments", ["SF-26-0412", ["mirqab"], [doc.id]]);
+    const r = await importer.cmd("releaseDocuments", ["SF-26-0412", ["tpartner"], [doc.id]]);
     expect(r.json().changed, r.body).toBe(true);
     expect((await broker.call("GET", `/api/blobs/${sha256}`)).statusCode).toBe(200);
     expect((await broker.call("GET", "/api/state")).json().state.docs[doc.id]?.number).toBe("COSU6123456780");
@@ -789,7 +789,7 @@ describe("ledger", () => {
     expect((await imp.call("GET", `/api/ledger/event/${prev}`)).statusCode).toBe(200);
     // a company's own history is its own seat's: not through a link it was sent
     expect((await s.call("GET", "/api/ledger/history/org:ningbo")).statusCode).toBe(404);
-    expect((await imp.call("GET", "/api/ledger/history/org:gulf")).statusCode).toBe(200);
+    expect((await imp.call("GET", "/api/ledger/history/org:gorizont")).statusCode).toBe(200);
     expect((await admin.call("GET", "/api/ledger/check")).json().problems).toEqual([]);
     expect((await imp.call("GET", "/api/ledger/check")).statusCode).toBe(403);
   });
@@ -899,7 +899,7 @@ describe("asking to join customs from a head's link", () => {
     expect((await v.call("GET", `/api/join?t=${encodeURIComponent(`${t.split(".")[0]}.${"A".repeat(32)}`)}`)).statusCode).toBe(404);
     const seen = await v.call("GET", `/api/join?t=${encodeURIComponent(t)}`);
     expect(seen.json()).toMatchObject({ org: { en: "Customs" }, domain: "customs.gov.ru" });
-    expect((await v.call("POST", "/api/join", { t, name: "Salem Al-Ajmi", email: "salem@gmail.com" })).json().error).toBe("join_domain_only");
+    expect((await v.call("POST", "/api/join", { t, name: "Semyon Antonov", email: "salem@gmail.com" })).json().error).toBe("join_domain_only");
     expect((await v.call("POST", "/api/join", { t, name: "Dmitry Volkov", email: "y.alhajri@customs.gov.ru", title: "Inspector", lang: "en" })).json()).toEqual({ sent: true });
     // nothing reaches the head until the address is confirmed from Sila's e-mail
     expect((await head.call("GET", "/api/state")).json().state.orgs.fts.joins.asks).toEqual([]);
@@ -942,8 +942,8 @@ describe("asking to join customs from a head's link", () => {
     const invite = decodeURIComponent(new URL(await lastLink("r.alenezi@customs.gov.ru")).searchParams.get("invite") ?? "");
     expect((await v.call("GET", `/api/join/invited?token=${encodeURIComponent(invite)}`)).json()).toMatchObject({ email: "r.alenezi@customs.gov.ru", org: { en: "Customs" } });
     // the mailbox is proven by the e-mail: the ask goes to the head at once, with that address, and the link works once
-    expect((await v.call("POST", "/api/join/invited", { token: invite, name: "Rashid Al-Enezi" })).statusCode).toBe(200);
-    expect((await v.call("POST", "/api/join/invited", { token: invite, name: "Rashid Al-Enezi" })).statusCode).toBe(410);
+    expect((await v.call("POST", "/api/join/invited", { token: invite, name: "Roman Vasiliev" })).statusCode).toBe(200);
+    expect((await v.call("POST", "/api/join/invited", { token: invite, name: "Roman Vasiliev" })).statusCode).toBe(410);
     expect(((await head.call("GET", "/api/state")).json().state.orgs.fts.joins.asks as { email: string; decided?: unknown }[]).some((x) => x.email === "r.alenezi@customs.gov.ru" && !x.decided)).toBe(true);
     // switched off, the link opens no more
     const id = t.split(".")[0];

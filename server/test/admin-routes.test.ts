@@ -46,7 +46,7 @@ const exists = async (org: string) => !!(await pool.query("select 1 from orgs wh
 
 describe("Sila's admin removes companies for good", () => {
   it("is Sila's admin's alone; the preview changes nothing; a company tied to another's work is refused; one on its own goes, recorded", async () => {
-    const fatima = await seat("fatima@routes.example", "p-fatima"), mariam = await seat("mariam@routes.example", "p-mariam");
+    const fatima = await seat("fatima@routes.example", "p-sokolova"), mariam = await seat("mariam@routes.example", "p-grigorieva");
     expect((await fatima("POST", "/api/admin/companies/remove", { orgs: ["kap"], preview: true })).statusCode).toBe(403);
     expect((await mariam("POST", "/api/admin/companies/remove", { orgs: [], preview: true })).statusCode).toBe(422);
     // the supplier on another importer's files: those name it, so it stays
@@ -68,7 +68,7 @@ describe("Sila's admin removes companies for good", () => {
   });
 
   it("finds again the companies each worked with: Sila's admin's alone, the preview adding nothing", async () => {
-    const fatima = await seat("fatima2@routes.example", "p-yousef"), mariam = await seat("mariam2@routes.example", "p-omar");
+    const fatima = await seat("fatima2@routes.example", "p-volkov"), mariam = await seat("mariam2@routes.example", "p-tarasov");
     expect((await fatima("POST", "/api/admin/partners/restore", { preview: true })).statusCode).toBe(403);
     const before = (await pool.query("select count(*)::int as n from audit")).rows[0].n;
     const preview = await mariam("POST", "/api/admin/partners/restore", { preview: true });
@@ -81,7 +81,7 @@ describe("Sila's admin removes companies for good", () => {
 
 describe("a customs desk looks a number up", () => {
   it("finds the file by its number at any post; another desk isn't offered it; a number too short finds nothing", async () => {
-    const officer = await seat("fahad@routes.example", "p-fahad"), importer = await seat("hamad@routes.example", "p-hamad");
+    const officer = await seat("fahad@routes.example", "p-petrov"), importer = await seat("hamad@routes.example", "p-akuznetsov");
     expect((await importer("GET", "/api/lookup?q=SF-26-0418")).statusCode).toBe(404);
     expect((await officer("GET", "/api/lookup")).statusCode).toBe(422);
     const found = await officer("GET", "/api/lookup?q=SF-26-0418");
@@ -146,8 +146,8 @@ describe("a browser's live stream of what changed", () => {
     await app.listen({ port: 0, host: "127.0.0.1" });
     const base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
     const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('saud@routes.example', 'Saud', now()) returning id")).rows[0].id;
-    await pool.query("update people set user_id = $1 where id = 'p-saud'", [user]);
-    const s = await createSession(pool, user, { mfaDone: true, person: "p-saud" });
+    await pool.query("update people set user_id = $1 where id = 'p-slebedev'", [user]);
+    const s = await createSession(pool, user, { mfaDone: true, person: "p-slebedev" });
     const cookie = `sila_session=${s.token}`;
     const first = await open(base, cookie);
     expect(await until(() => first.text().includes(": connected"))).toBe(true);
@@ -182,8 +182,8 @@ describe("the broker's printout of a filed declaration", () => {
     ["Russian customs - Import Declaration", "Temporary Declaration No: im-2026-118204", "Date: 11/10/2026"].forEach((l, i) => p.drawText(l, { x: 50, y: 780 - i * 22, size: 11, font: f }));
     const bytes = Buffer.from(await d.save()), sha = createHash("sha256").update(bytes).digest("hex");
     const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('khalid@routes.example', 'Khalid', now()) returning id")).rows[0].id;
-    await pool.query("update people set user_id = $1 where id = 'p-khalid'", [user]);
-    const s = await createSession(pool, user, { mfaDone: true, person: "p-khalid" });
+    await pool.query("update people set user_id = $1 where id = 'p-orlov'", [user]);
+    const s = await createSession(pool, user, { mfaDone: true, person: "p-orlov" });
     const cookie = `sila_session=${s.token}`;
     const csrf = (await app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie } })).json().csrf as string;
     const read = (h: string) => app.inject({ method: "POST", url: "/api/reader/declaration", headers: { cookie, "x-sila-csrf": csrf }, payload: { sha256: h } });
@@ -195,7 +195,7 @@ describe("the broker's printout of a filed declaration", () => {
     expect(r.json()).toMatchObject({ number: "IM-2026-118204" });
     expect((await app.inject({ method: "POST", url: "/api/reader/declaration", headers: { cookie, "x-sila-csrf": csrf }, payload: { sha256: "nope" } })).statusCode).toBe(422);
     // an importer isn't offered it
-    const importer = await seat("hamad2@routes.example", "p-hamad");
+    const importer = await seat("hamad2@routes.example", "p-akuznetsov");
     expect((await importer("POST", "/api/reader/declaration", { sha256: sha })).statusCode).toBe(403);
   });
 });

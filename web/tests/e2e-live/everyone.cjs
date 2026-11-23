@@ -66,7 +66,7 @@ let t;
   const bankUrl = await t.bankLink(col, fileId, "tradefinance@volgacredit.example");
   ok(!!bankUrl && !(await t.mailTo("tradefinance@volgacredit.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Hamad Al-Ghanim", { number: "BB-ILC-26-004417", date: day(-2), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 23520, latest: day(10), expiry: day(30),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-004417", date: day(-2), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 23520, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Certificate of origin", "Bill of lading"] });
   const credited = await until(col, (st) => !!st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "LC")?.doc);
   const lcDoc = credited.docs[credited.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "LC")?.doc];
@@ -158,7 +158,7 @@ let t;
       }
       await bk.locator("input[id^=ref-]").first().fill(ref);
       await bk.getByRole("button", { name: /^Review and sign$/ }).first().click();
-      await signHere(bk, "Hamad Al-Ghanim");
+      await signHere(bk, "Grigory Gromov");
       return until(bk, (st) => st.bankSets?.some((x) => x.shipment === fileId && x.acts?.some((a) => a.kind === kind && a.ref === ref)));
     };
     const honoured = await actOn("BB-C-4417", "complying");
@@ -195,7 +195,7 @@ let t;
     await ag.locator("input[type=file]").first().setInputFiles(t.file(`${name.replace(/\W+/g, "-")}.pdf`, name)); await ag.waitForTimeout(1500);
     await ag.fill("#e-number", number);
     if (extra) await extra();
-    return ok(await send(ag, "Fahad Al-Azmi", name), `the agent sends the ${name.toLowerCase()}, signed`);
+    return ok(await send(ag, "Filipp Gusev", name), `the agent sends the ${name.toLowerCase()}, signed`);
   };
   // the vessel berths: the forwarder updates the arrival date on its link, and everyone on the file is told (the
   // delivery order follows the arrival)

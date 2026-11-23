@@ -103,7 +103,7 @@ let t;
     const order = await sp.locator("#e-consignee option").filter({ hasText: /^To order of the shipper/ }).first().getAttribute("value").catch(() => null);
     if (order) await sp.selectOption("#e-consignee", order);
     if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "OOLU2605268");
-    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "Gulf Bridge Shipping Agencies"); await sp.fill("#sail-agent-email", "do@gulfbridge-kw.example"); }
+    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "Neva Bridge Shipping Agencies"); await sp.fill("#sail-agent-email", "do@nevabridge-kw.example"); }
   });
   if (await openOnLink(sp, sp.link, "Insurance certificate")) {
     await sp.fill("#e-number", "PICC-ZS-26-0526"); if (await sp.locator("#e-issuingBody").count()) await sp.fill("#e-issuingBody", "PICC Property and Casualty, Zhongshan");
@@ -116,7 +116,7 @@ let t;
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   // (the importer's documents to send on to its broker come first, where any are)
   await t.release(col, PW.colleague, fileId, [/^Customs/]);
-  const agentOrg = Object.values(st.orgs).find((o) => o.email === "do@gulfbridge-kw.example");
+  const agentOrg = Object.values(st.orgs).find((o) => o.email === "do@nevabridge-kw.example");
   const agentTok = st.requests.find((r) => r.shipment === fileId && r.to === agentOrg?.id)?.token;
   const ag = await page("agent"); ag.link = agentTok;
   await ag.goto(`${B}/request/?t=${agentTok}`); await ag.waitForTimeout(1800);
@@ -155,7 +155,7 @@ let t;
   ok(/shipping guarantee NBK-SG-26-0526/.test(await main(ag)), `the agent's link says the delivery order is issued against the guarantee (${(await main(ag)).split("\n").slice(4, 9).join(" / ")})`);
   if (await openOnLink(ag, agentTok, "Delivery order")) {
     await ag.fill("#e-number", "GB-DO-26-0526");
-    ok(await send(ag, "Yousef Al-Kandari", "Delivery order"), "the agent sends the delivery order, signed");
+    ok(await send(ag, "Yuri Kondratiev", "Delivery order"), "the agent sends the delivery order, signed");
   } else ok(false, `the agent's link has no delivery order to send against the guarantee: ${(await main(ag)).split("\n").slice(0, 20).join(" / ")}`);
   st = await until(col, (x) => x.shipments.find((s) => s.id === fileId)?.checklist.find((i) => i.type === "DO")?.state === "checked");
   ok(st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "DO")?.state === "checked", "the delivery order is in, before the originals");
@@ -170,7 +170,7 @@ let t;
   ok(!!st.shipments.find((x) => x.id === fileId)?.originals?.receivedAt, "the original bills of lading are recorded in the importer's hands");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel("Next step").innerText().catch(() => "");
-    ok(/Hand an original bill of lading to Gulf Bridge/.test(step) && /the original bills have reached you/.test(step), `the importer's step: hand an original to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
+    ok(/Hand an original bill of lading to Neva Bridge/.test(step) && /the original bills have reached you/.test(step), `the importer's step: hand an original to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
   await col.getByLabel("Next step").getByRole("button", { name: /^Record it handed in$/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("dialog").getByRole("button", { name: /^Record it$/ }).click();
   st = await until(col, (x) => !!x.shipments.find((s) => s.id === fileId)?.guarantee?.back);

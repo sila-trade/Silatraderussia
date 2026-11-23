@@ -75,7 +75,7 @@ const S46 = totals({
   key: "46-adawat-sihhiya-itimad-wasit", title: "46. أدوات صحية بحراً، اعتماد مستندي، سند الشحن لأمر الشاحن وطلب المخلّص (صعبة)", level: "صعبة", goods: "مغاسل ومراحيض من البورسلين",
   pol: "ميناء الملك عبدالعزيز، الدمام (SADMM)", pod: "ميناء سانت بطرسبرغ، روسيا (RULED)", place: "جدة", incoterm: "CFR ميناء سانت بطرسبرغ", currency: "SAR",
   producer: { ar: "مصنع الخليج للأدوات الصحية", name: "Gulf Sanitaryware Factory", addr: ["المدينة الصناعية الثانية، الدمام", "المملكة العربية السعودية"] },
-  carrier: AGC, vessel: "GULF HORIZON", voyage: "2646S", containers: [container("AGLU", "264611"), container("AGLU", "264627")], seal: "AG2646031", bl: "AGCL26DMM05446",
+  carrier: AGC, vessel: "GORIZONT", voyage: "2646S", containers: [container("AGLU", "264611"), container("AGLU", "264627")], seal: "AG2646031", bl: "AGCL26DMM05446",
   invoiceNo: "NTS-INV-26-0246", proformaNo: "NTS-PI-26-0246", plNo: "NTS-PL-26-0246", marks: "NOUR / RUSSIA / NTS-0246 / 1-2000",
   lines: [
     { desc: "مغسلة حمام من البورسلين مع قاعدة", hs: "6910100000", unit: "قطعة", qty: 1200, price: 165, origin: "SA", packages: 1200, net: 21600, gross: 24000 },

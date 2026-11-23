@@ -31,11 +31,11 @@ const photo = (shade) => {
   const imp = await page();
   await imp.goto(`${B}/login/`);
   ok(await imp.locator("#kc-form-login").waitFor({ timeout: 20000 }).then(() => /\/realms\/sila\//.test(imp.url()), () => false), "Sila's sign-in is Keycloak's page");
-  await keycloak(imp, "fatima@gulfhorizon.ru", PW);
+  await keycloak(imp, "fatima@gorizonttrade.ru", PW);
   await imp.waitForURL(/\/trade\/$/, { timeout: 20000 }); await imp.waitForTimeout(1200);
   let t = await main(imp);
   const mine = (await (await imp.request.get(`${B}/api/state`)).json()).state.shipments.map((x) => x.id).sort();
-  ok(JSON.stringify(mine) === JSON.stringify(["SF-26-0361", "SF-26-0377", "SF-26-0412", "SF-26-0418"]) && /Gulf Horizon/.test(await imp.locator("body").innerText()), `the importer signs in and gets its own files only (${mine.join(", ")})`);
+  ok(JSON.stringify(mine) === JSON.stringify(["SF-26-0361", "SF-26-0377", "SF-26-0412", "SF-26-0418"]) && /Gorizont/.test(await imp.locator("body").innerText()), `the importer signs in and gets its own files only (${mine.join(", ")})`);
   await imp.screenshot({ path: `${OUT}/1-importer.png`, fullPage: true });
 
   // ---- the certificate of conformity is Minpromtorg's decision after the declaration, in Minpromtorg's own system: Sila stops at the
@@ -151,7 +151,7 @@ const photo = (shade) => {
   await reg.goto(`${B}/register/`); await reg.waitForTimeout(800);
   await reg.getByRole("button", { name: /Trading company/ }).click();
   await reg.fill("#r-name", "Bayan Foods Trading"); await reg.fill("#r-cr", "CR 412233"); await reg.fill("#r-city", "Saint Petersburg"); await reg.fill("#r-email", "info@bayanfoods.example"); await reg.fill("#r-licence", "IL-2026-120044"); await reg.fill("#r-customsCode", "141223");
-  await reg.fill("#r-person", "Reem Al-Kandari"); await reg.fill("#r-role", "General manager"); await reg.fill("#r-personEmail", "reem@bayanfoods.example");
+  await reg.fill("#r-person", "Raisa Kondratieva"); await reg.fill("#r-role", "General manager"); await reg.fill("#r-personEmail", "reem@bayanfoods.example");
   // (both e-mail boxes are e-mail boxes: a phone shows the @ keyboard)
   ok(await reg.getAttribute("#r-email", "type") === "email" && await reg.getAttribute("#r-personEmail", "type") === "email", "the registration's e-mail boxes are e-mail boxes");
   await reg.fill("#r-pw", "harbour-lights-2026-x"); await reg.fill("#r-pw2", "harbour-lights-2026-x");
@@ -220,17 +220,17 @@ const photo = (shade) => {
   // works through the link an importer sends it)
   await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1200);
   await adm.getByRole("button", { name: "Add a carrier or agent" }).click(); await adm.waitForTimeout(300); await adm.getByLabel("Sea", { exact: true }).check();
-  await adm.fill("#n-en", "Al-Wazzan Shipping Agency"); await adm.fill("#n-ar", "الوزان للوكالات الملاحية"); await adm.fill("#n-email", "do@alwazzan.example");
+  await adm.fill("#n-en", "Vesy Shipping Agency"); await adm.fill("#n-ar", "الوزان للوكالات الملاحية"); await adm.fill("#n-email", "do@alwazzan.example");
   await adm.getByRole("button", { name: /^Add$/ }).click();
-  const st5 = await until(reg, (st) => Object.values(st.orgs).some((o) => o.name.en === "Al-Wazzan Shipping Agency"));
-  ok(Object.values(st5.orgs).some((o) => o.name.en === "Al-Wazzan Shipping Agency" && o.kind === "carrier" && o.verified === "verified"), "a shipping agent Sila adds is in every importer's directory, verified");
+  const st5 = await until(reg, (st) => Object.values(st.orgs).some((o) => o.name.en === "Vesy Shipping Agency"));
+  ok(Object.values(st5.orgs).some((o) => o.name.en === "Vesy Shipping Agency" && o.kind === "carrier" && o.verified === "verified"), "a shipping agent Sila adds is in every importer's directory, verified");
 
   // ---- Sila adds the head of a customs post, who accepts the invitation and works in customs
   await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1000);
   // (by its full name: a brokerage's name or its "Customs broker" says Customs too, and has "Add a person" as well)
   await adm.getByPlaceholder("Search by name, e-mail or identifier").fill("General Administration of Customs"); await adm.waitForTimeout(300);
   await adm.locator("tr").filter({ hasText: "Customs" }).filter({ has: adm.getByRole("button", { name: "Add a person" }) }).first().getByRole("button", { name: "Add a person" }).click(); await adm.waitForTimeout(300);
-  await adm.fill("#m-name", "Saad Al-Azmi"); await adm.fill("#m-email", "saad.azmi@customs.example"); await adm.fill("#m-title", "Head of post");
+  await adm.fill("#m-name", "Stepan Gusev"); await adm.fill("#m-email", "saad.azmi@customs.example"); await adm.fill("#m-title", "Head of post");
   await adm.selectOption("#m-post", { index: 1 });
   await adm.getByRole("button", { name: "Add and invite" }).click(); await adm.waitForTimeout(1500);
   const invMail = await (await fetch(`${B}/api/test/mail?to=saad.azmi@customs.example`)).json();
@@ -292,7 +292,7 @@ const photo = (shade) => {
   // ---- any account can be deleted. The only person at a shipping line is asked to close the company's account
   // instead; closing it, signed, takes everyone's access and, as they work nowhere else, their sign-in
   const line = await page();
-  await signIn(line, "ebl@pearlgulfline.ae", PW, /\/(trade|workspaces)\//);
+  await signIn(line, "ebl@pearleurasia.ae", PW, /\/(trade|workspaces)\//);
   await line.goto(`${B}/account/`); await line.waitForTimeout(800);
   await line.getByRole("button", { name: "Delete the account" }).click();
   await line.getByRole("button", { name: "Sign in again to delete it" }).click(); await line.waitForTimeout(1200);
@@ -307,7 +307,7 @@ const photo = (shade) => {
   ok((await line.request.get(`${B}/api/state`)).status() === 401, "its only person is signed out: their sign-in went with their last seat");
   // a colleague deletes their own account: they sign in again, and back on the account page it goes
   const leaver = await page();
-  await signIn(leaver, "yousef@gulfhorizon.ru", PW, /\/(trade|workspaces)\//);
+  await signIn(leaver, "yousef@gorizonttrade.ru", PW, /\/(trade|workspaces)\//);
   await leaver.goto(`${B}/account/`); await leaver.waitForTimeout(800);
   ok(/Delete your account/.test(await main(leaver)), "the account page offers deleting the account");
   await leaver.getByRole("button", { name: "Delete the account" }).click();
@@ -316,8 +316,8 @@ const photo = (shade) => {
   await leaver.waitForURL(/\/login\/\?deleted=1/, { timeout: 30000 }).catch(() => {});
   ok(/Your account is deleted/.test(await leaver.locator("body").innerText()), `deleted, and told so (${leaver.url().replace(B, "")})`);
   ok((await leaver.request.get(`${B}/api/state`)).status() === 401, "the deleted account's session answers no more");
-  const yousef = (await (await adm.request.get(`${B}/api/state`)).json()).state.people["p-yousef"];
-  ok(!!yousef?.left && !yousef.email && yousef.name?.en === "Yousef Al-Hajri", "their seat ended: the name stays on the record, the address is gone");
+  const yousef = (await (await adm.request.get(`${B}/api/state`)).json()).state.people["p-volkov"];
+  ok(!!yousef?.left && !yousef.email && yousef.name?.en === "Yuri Grishin", "their seat ended: the name stays on the record, the address is gone");
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);
   console.log(out.join("\n"));

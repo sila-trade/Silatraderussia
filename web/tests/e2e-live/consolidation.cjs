@@ -93,17 +93,17 @@ let t;
   if (await dlg.locator("#ab-which").count()) await dlg.locator("#ab-which").selectOption("__new");
   const named = await dlg.locator("#ab-name option").filter({ hasText: /^Baltic Trade Bank$/ }).count();
   if (named) await dlg.locator("#ab-name").selectOption({ label: "Baltic Trade Bank" }); else await dlg.locator("#ab-name").selectOption({ index: 2 });
-  await dlg.locator("#ab-email").fill("tradefinance@gulfbank.example");
+  await dlg.locator("#ab-email").fill("tradefinance@nevabank.example");
   await col.screenshot({ path: `${t.OUT}/consolidation-3-another-bank.png`, fullPage: true });
   await dlg.getByRole("button", { name: /^Ask this bank$/ }).click(); await col.waitForTimeout(1500);
   st = await until(col, (x) => !!fileOf(x, lc)?.bank && fileOf(x, lc).bank !== volgacredit);
   const now = fileOf(st, lc)?.bank;
   ok(!!now && now !== volgacredit, `the credit is now asked of the bank picked (${now && st.orgs[now]?.name.en})`);
   ok(!st.requests.some((r) => r.shipment === lc && r.to === volgacredit && r.state === "open"), "Volga Credit Bank's request is withdrawn");
-  const gulfLink = await t.bankLink(col, lc, "tradefinance@gulfbank.example");
-  ok(!!gulfLink, "the bank picked has its link to the file");
-  if (gulfLink) {
-    const gb = await page("Baltic Trade Bank"); await gb.goto(t.local(gulfLink)); await gb.waitForTimeout(2000);
+  const nevaLink = await t.bankLink(col, lc, "tradefinance@nevabank.example");
+  ok(!!nevaLink, "the bank picked has its link to the file");
+  if (nevaLink) {
+    const gb = await page("Baltic Trade Bank"); await gb.goto(t.local(nevaLink)); await gb.waitForTimeout(2000);
     ok(/Letter of credit|letter of credit/.test(await main(gb)), `its link asks it for the credit (${(await main(gb)).split("\n").slice(0, 4).join(" / ")})`);
     await gb.screenshot({ path: `${t.OUT}/consolidation-4-second-bank.png`, fullPage: true });
   }

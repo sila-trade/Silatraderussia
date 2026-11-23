@@ -108,14 +108,14 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
   // paint brushes (9603 40 100 0, 11% under the ЕТТ), on the developing countries' list: of Egypt, 75% of the rate on a
   // form A certificate from its authorised body, within 12 months of its issue, shipped straight from Egypt
   const AT = "2026-10-01T09:00:00.000Z";
-  const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" };
+  const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" };
   const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: [...n].map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
   const brushes = (origin = "EG", value = 10000) => ({ hs: "9603401000", desc: { en: "Paint brushes", ar: "فرش طلاء", ru: "Кисти малярные" }, unit: "PCE", origin, qty: 1000, unitPrice: value / 1000, value, netKg: 1800, grossKg: 2000, packages: 100 });
   const make = (o: { from?: string; value?: number; coo?: Record<string, unknown> | false; lines?: ReturnType<typeof brushes>[] } = {}) => {
     resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); installServerEnv(); loadTariffFile(tariffPath());
     const st = seed(AT);
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "EG", ...(o.from ? { from: o.from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9603401000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", eta: "2026-10-30T09:00:00.000Z" } as NewShipment) as string;
+      codes: ["9603401000"], share: true, broker: "tpartner", payment: "open", billKind: "swb", eta: "2026-10-30T09:00:00.000Z" } as NewShipment) as string;
     const s = st.shipments.find((x) => x.id === id)!;
     const item = (t: string) => s.checklist.find((i) => i.type === t && !i.part && !i.question)!;
     const lines = o.lines ?? [brushes("EG", o.value)];
@@ -132,7 +132,7 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
     const c = originClaim(st, s)!;
     expect([c.state, c.group, c.country]).toEqual(["pass", "developing", "EG"]);
     expect(c.proofs.map((p) => [p.key, p.state])).toEqual([["listed", "ok"], ["form", "ok"], ["issued", "ok"], ["valid", "ok"], ["direct", "ok"]]);
-    expect(proof(c, "form").cite).toEqual([{ law: "eec-60-2018", art: "A1-24" }, { law: "eec-60-2018", art: "A1-32" }]);
+    expect(proof(c, "form").cite).toEqual([{ law: "eec-60-2018", art: "A1-30" }, { law: "eec-60-2018", art: "A1-41" }, { law: "eec-60-2018", art: "A1-42" }]);
     expect(c.goods[0].rate).toBe(2.75);
     expect(c.stake).toBe(Math.round(c.goods.reduce((a, g) => a + g.rub, 0)));
   });
@@ -147,7 +147,7 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
     expect(s.checklist.find((i) => i.type === "COO")?.state).not.toBe("needs_correction");
     expect(signalsOf(st, s).find((x) => x.key === "check-origin")).toMatchObject({ level: "high", stake: expect.any(Number) });
     // the declaration sheet says the duty without the preference, as the file does
-    const row = sheetRows(st, s, st.orgs[s.broker ?? "mirqab"], { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" }).find((r) => r.k === "Duty, Sila's estimate");
+    const row = sheetRows(st, s, st.orgs[s.broker ?? "tpartner"], { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" }).find((r) => r.k === "Duty, Sila's estimate");
     expect(row?.v).toMatch(/^About RUB\s.+: the tariff preference isn't borne out$/);
   });
 
@@ -160,7 +160,7 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
 
   it("a document issued more than 12 months before the goods arrive fails; one issued elsewhere than the goods are of fails", () => {
     const old = make({ coo: { date: "2025-09-01" } });
-    expect(proof(originClaim(old.st, old.s)!, "valid")).toMatchObject({ state: "fails", cite: [{ law: "eec-60-2018", art: "A1-29" }, { law: "eec-60-2018", art: "A1-35" }] });
+    expect(proof(originClaim(old.st, old.s)!, "valid")).toMatchObject({ state: "fails", cite: [{ law: "eec-60-2018", art: "A1-32" }, { law: "eec-60-2018", art: "A1-42" }] });
     const abroad = make({ coo: { issuedIn: "AE" } });
     expect(proof(originClaim(abroad.st, abroad.s)!, "issued")).toMatchObject({ state: "fails" });
   });

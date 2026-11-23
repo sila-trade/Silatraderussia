@@ -17,7 +17,7 @@ const P = createRequire(import.meta.url)("../../scripts/packs/nour-17-19.cjs");
 const OUT = process.env.PACKS_LOG;
 const log = (x: string) => { if (OUT) appendFileSync(OUT, x + "\n"); };
 const NOW = "2026-11-02T08:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "tawfiq", person: "p-tawfiq" };
+const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "tawfiq", person: "p-tawfiq" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 // (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
@@ -36,7 +36,7 @@ const lines = (f: Record<string, any>, keep: string[] = []) => f.lines.map((l: R
   ...(keep.includes("batch") ? { batch: l.batch, produced: l.produced, expires: l.expires } : {}) }));
 const open = (f: Record<string, any>, more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, {
   country: f.lines[0].origin, from: f.lines[0].origin, exporter: "tawfiq", currency: f.currency, incoterm: f.incoterm, codes: [...new Set(f.lines.map((l: { hs: string }) => l.hs))] as string[],
-  value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, ...more } as NewShipment) as string;
+  value: Math.round(f.total), share: true, broker: "tpartner", autoRelease: true, ...more } as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
@@ -57,7 +57,7 @@ describe("packs 17 to 19 through Sila's rules", () => {
     send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: "CFR", total: f.total, marks: f.marks, lines: lines(f) });
     log(`18 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
     send(id, sup, "COO", { number: "ECC-EAEU-26-40377", date: f.dates.coo, form: "general", issuedIn: "SA", issuingBody: "وزارة الصناعة والثروة المعدنية", producerName: f.producer.ar, lines: lines(f) });
-    const bl = (c: string, tag: string) => send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: c, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, tag, { etd: f.dates.bl, eta: f.dates.eta });
+    const bl = (c: string, tag: string) => send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: c, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gorizont" }, tag, { etd: f.dates.bl, eta: f.dates.eta });
     bl(f.badContainer, "bl-v1");
     const v1 = check(id, "references"); log(`18 v1 ${v1}`);
     expect(v1[0]).toMatch(/^warn/);

@@ -2276,20 +2276,20 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   const stake = Math.round(goods.reduce((a, g) => a + g.rub, 0));
   const producer = coo?.producer ? st.orgs[coo.producer] : undefined;
   const pref = (...a: string[]) => cite("eec-60-2018", ...a);
-  const rule: Cite[] = [...cite("eaeu-treaty", "36"), ...pref("A1-65")];
+  const rule: Cite[] = [...cite("eaeu-treaty", "36"), ...pref("A1-1", "A1-22")];
   const at = landIn(country);
   const proofs: OriginProof[] = [];
   // the goods are on the Commission's list: wholly, or under a heading it names in part ("из"), where their
   // description decides
   const part = lines.filter((l) => listedFor(l) === "part");
-  proofs.push({ key: "listed", cite: pref("A1-65"),
+  proofs.push({ key: "listed", cite: pref("A1-1"),
     need: renderBi(msg("origin.listedNeed", { group: { key: group } })),
     ...(part.length ? { state: "open" as const, detail: renderBi(msg("origin.listedInPart", { items: { list: part.slice(0, 2).map((l) => ({ code: dotted(l.hs) })) }, more: { n: Math.max(0, part.length - 2) } })) }
       : { state: "ok" as const }) });
   // the document of origin: a certificate on form A, or for a consignment of no more than EUR 5,000 the exporter's
   // declaration of origin (the invoice's value stands in for the customs value until the declaration states it)
   const eur = inv ? toRub(inv.total ?? (inv.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0), cur.currency) / toRub(1, "EUR") : NaN;
-  proofs.push({ key: "form", cite: pref("A1-24", "A1-32"),
+  proofs.push({ key: "form", cite: pref("A1-30", "A1-41", "A1-42"),
     need: renderBi(msg("origin.formNeed")),
     ...(!coo ? { state: "missing" as const }
       : coo.form === "a" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ar: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }
@@ -2298,21 +2298,21 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
         : { state: "open" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) })
       : { state: "fails" as const, detail: renderBi(msg("origin.generalCertificate", { number: { code: `${coo.number}` } })) }) });
   // issued in the country the goods are of (by its authorised body; a declaration, by its producer, seller or sender there)
-  if (coo) proofs.push({ key: "issued", cite: pref("A1-27", "A1-34"),
+  if (coo) proofs.push({ key: "issued", cite: pref("A1-31", "A1-42"),
     need: renderBi(msg("engine.origin.issuedNeed", { at: { text: at } })),
     ...(!coo.issuedIn ? { state: "open" as const, detail: b("The document's place of issue isn't on Sila", "The document's place of issue isn't on Sila", "Места выдачи документа нет в Sila") }
       : coo.issuedIn !== country ? { state: "fails" as const, detail: renderBi(msg("engine.origin.issuedIn", { at: { text: landIn(coo.issuedIn) } })) }
         : { state: "ok" as const, detail: land(country) }) });
   // in time: within 12 months of its issue, on the day the goods are declared (the day they arrive, until then)
   const by = homeDay(s.eta ?? clock()), expires = coo?.date ? `${Number(coo.date.slice(0, 4)) + 1}${coo.date.slice(4, 10)}` : undefined;
-  if (coo && coo.form !== "general") proofs.push({ key: "valid", cite: pref("A1-29", "A1-35"),
+  if (coo && coo.form !== "general") proofs.push({ key: "valid", cite: pref("A1-32", "A1-42"),
     need: renderBi(msg("origin.validNeed")),
     ...(!expires ? { state: "open" as const }
       : expires < by ? { state: "fails" as const, detail: renderBi(msg("origin.expired", { date: { date: coo.date! }, until: { date: expires } })) }
         : { state: "ok" as const, detail: renderBi(msg("origin.validUntil", { date: { date: expires } })) }) });
   // straight from that country: through another country only under its customs control, as the transport documents show
   const via = s.origin.from && s.origin.from !== country ? s.origin.from : undefined;
-  proofs.push({ key: "direct", cite: pref("A1-65", "A1-67", "A1-69"),
+  proofs.push({ key: "direct", cite: pref("A1-23", "A1-24", "A1-26"),
     need: renderBi(msg("origin.directNeed", { at: { text: at } })),
     ...(via ? { state: "open" as const, detail: renderBi(msg("origin.shippedFrom", { at: { text: landIn(via) } })) } : { state: "ok" as const }) });
   const bad = proofs.filter((p) => p.state === "fails"), unsure = proofs.filter((p) => p.state === "open" || (p.state === "missing" && p.key !== "form"));

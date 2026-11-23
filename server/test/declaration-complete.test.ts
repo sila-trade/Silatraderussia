@@ -35,8 +35,8 @@ const doc = (id: string, t: string) => (item(id, t)?.doc ? st.docs[item(id, t).d
 const held = (id: string) => approveBlockers(st, file(id), actor(file(id).broker!)).find((b) => b.code === "incomplete")?.reason.en;
 const cement = (l: Record<string, unknown>) => ({ desc: { en: "Ordinary Portland cement CEM I 42.5 N, in bulk", ar: "أسمنت بورتلاند عادي" }, hs: "2523290000", qty: 0, unit: "tne", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "IR", ...l });
 const bulkFile = (l: Record<string, unknown> = { qty: 25000, unitPrice: 46, value: 1_150_000 }) => {
-  const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "IR", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
-    codes: ["2523290000"], share: true, broker: "mirqab", payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
+  const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "IR", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
+    codes: ["2523290000"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   send(id, "INV", { number: "HCC-CI-1405-3116", date: "2026-09-30", currency: "USD", incoterm: "CFR Port of Novorossiysk", lines: [cement(l)] });
@@ -82,16 +82,16 @@ describe("goods in bulk are weighed by the weight certificate, so the declaratio
     const id = bulkFile();
     expect(declarationGaps(st, file(id))).toEqual([]);
     send(id, "WEIGHT", { number: "SGS-BND-DS-26-3116", date: "2026-09-30", lines: [cement({ netKg: 25_012_400, grossKg: 25_012_400 })], netKg: 25_012_400, grossKg: 25_012_400 });
-    send(id, "BL", { number: "GP2611-BND-01", date: "2026-09-30", vessel: "MV Gulf Pioneer", voyage: "GP-2611", consignee: "gulf", grossKg: 25_012_400, charterParty: "2026-09-02" });
+    send(id, "BL", { number: "GP2611-BND-01", date: "2026-09-30", vessel: "MV Gulf Pioneer", voyage: "GP-2611", consignee: "gorizont", grossKg: 25_012_400, charterParty: "2026-09-02" });
     expect(declarationGaps(st, file(id))).toEqual([]);
-    const rows = sheetRows(st, file(id), st.orgs.mirqab, { L: (b: { en: string }) => b.en, tx: (en: string) => en, lang: "en" } as never);
+    const rows = sheetRows(st, file(id), st.orgs.tpartner, { L: (b: { en: string }) => b.en, tx: (en: string) => en, lang: "en" } as never);
     expect(rows.find((r) => r.k === "Packages · gross · net")?.v).toBe("In bulk · 25,012,400 kg · 25,012,400 kg");
   });
 
   it("goods counted by volume, on a certificate and a bill that state no weight, are a gap, not a sheet at 0 kg", () => {
     const id = bulkFile({ qty: 30000, unit: "mtq", unitPrice: 40, value: 1_200_000 });
     send(id, "WEIGHT", { number: "SGS-BND-DS-26-3117", date: "2026-09-30", lines: [cement({ netKg: 1 })] });
-    send(id, "BL", { number: "GP2611-BND-02", date: "2026-09-30", vessel: "MV Gulf Pioneer", voyage: "GP-2611", consignee: "gulf", grossKg: 0, charterParty: "2026-09-02" });
+    send(id, "BL", { number: "GP2611-BND-02", date: "2026-09-30", vessel: "MV Gulf Pioneer", voyage: "GP-2611", consignee: "gorizont", grossKg: 0, charterParty: "2026-09-02" });
     // (the form takes no weight certificate without a weight: one kept from before it did, stating none, is still a gap)
     const ws = st.docs[file(id).checklist.find((i) => i.type === "WEIGHT")!.doc!];
     Object.assign(ws, { netKg: 0, grossKg: 0, lines: ws.lines?.map((l) => ({ ...l, netKg: 0, grossKg: 0 })) });

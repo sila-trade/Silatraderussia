@@ -28,7 +28,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   const open = async (ws, org, person, url) => { await as(ws, org, person); await p.goto(B + url, { waitUntil: "networkidle" }); await p.reload({ waitUntil: "networkidle" }); };
   try {
     // the ship is two days out; the supplier's documents and the paper bill of lading are in
-    await open("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412");
+    await open("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412");
     await p.getByRole("button", { name: "Change dates" }).click();
     await p.locator("input[type=date]").nth(0).fill(new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10));
     await p.locator("input[type=date]").nth(1).fill(new Date(Date.now() + 3 * 3600e3 + 2 * 864e5).toISOString().slice(0, 10));
@@ -46,13 +46,13 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
       const go = p.locator("section[aria-label='Next step']").getByRole("button", { name: "Send", exact: true });
       if (await go.count()) { await go.first().click(); await p.waitForTimeout(800); }
     };
-    await open("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412"); await send();
+    await open("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412"); await send();
 
     // nothing at the port is copied into Sila: the importer waits on the agent for the delivery order, which it issues
     // once the goods arrive (two days out, it is the next document)
     let c = await card(); console.log("IMPORTER waits:", c);
     ok(/^Next: the delivery order/.test(c) && /Gulf Maritime Agencies issues it into this file when the goods arrive/.test(c) && /original bill of lading/.test(c) && !(await next(/Mark /).count()), "the importer waits on the agent; nothing to mark");
-    await open("broker", "mirqab", "p-khalid", "/broker/file/?id=SF-26-0412");
+    await open("broker", "tpartner", "p-orlov", "/broker/file/?id=SF-26-0412");
     c = await card(); console.log("BROKER waits:", c);
     ok(!/Pay .* charges|Hand in an original/.test(c) && !(await next(/Mark /).count()), "the broker isn't asked to record charges or originals");
 
@@ -66,19 +66,19 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await up("Delivery order");
     ok((await item("DO")).state === "checked", "delivery order in");
     ok((await st()).requests.find((r) => r.token === "t-0412-a").state === "done", "agent's request closed");
-    await open("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412"); await send();
+    await open("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412"); await send();
 
     // declare: prepare, approve; Sila's part ends there
-    await open("broker", "mirqab", "p-khalid", "/broker/declaration/?id=SF-26-0412");
+    await open("broker", "tpartner", "p-orlov", "/broker/declaration/?id=SF-26-0412");
     await p.getByRole("button", { name: "Prepare the declaration" }).click(); await p.waitForTimeout(500);
     const goAhead = p.getByRole("alertdialog").getByRole("button", { name: /anyway/ });
     if (await goAhead.count()) { await goAhead.click(); await p.waitForTimeout(500); }
     await p.getByRole("button", { name: "Approve and sign" }).click(); await p.waitForTimeout(500);
     { const d = p.getByLabel("Review and sign"); await d.locator("input[type=checkbox]").check(); await d.getByRole("button", { name: "Approve declaration" }).click(); await p.waitForTimeout(3300); }
     await shot("sheet-approved");
-    const s = await ship(); ok(s.declaration.state === "approved" && s.declaration.approvedBy === "p-khalid", "approved by the licensed broker");
+    const s = await ship(); ok(s.declaration.state === "approved" && s.declaration.approvedBy === "p-orlov", "approved by the licensed broker");
     ok(await p.locator("#filed-no").count() === 1 && !(await p.getByRole("button", { name: /Record the (result|release)/ }).count()), "only the customs system's number is asked after the approval");
-    await open("trade", "gulf", "p-fatima", "/trade/shipment/?id=SF-26-0412");
+    await open("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412");
     c = await card(); console.log("IMPORTER done:", c);
     // (Minpromtorg decides on the lamps in its own system: the card names it instead)
     ok(/^(Declared|Declaration approved)/.test(c) && /Nothing more is needed from you on Sila|decides (on the declaration )?in its own system/.test(c) && !(await next(/./).count()), "declared: nothing more is asked of the importer");

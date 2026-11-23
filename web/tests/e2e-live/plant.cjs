@@ -104,7 +104,7 @@ let t;
     const order = await sp.locator("#e-consignee option").filter({ hasText: /^To order of the shipper/ }).first().getAttribute("value").catch(() => null);
     if (order) await sp.selectOption("#e-consignee", order);
     if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "CSNU6417201");
-    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "Gulf Bridge Shipping Agencies"); await sp.fill("#sail-agent-email", "do@gulfbridge-kw.example"); }
+    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "Neva Bridge Shipping Agencies"); await sp.fill("#sail-agent-email", "do@nevabridge-kw.example"); }
   });
   st = await until(col, (x) => { const s = x.shipments.find((y) => y.id === fileId); return s?.checklist.find((i) => i.type === "BL")?.state === "checked" && !!s.agent; }, 30000);
   const s1 = st.shipments.find((x) => x.id === fileId);
@@ -156,13 +156,13 @@ let t;
   ok(st.shipments.find((x) => x.id === fileId)?.guarantee?.ref === "BB-SG-26-0417", "the importer records Volga Credit Bank's shipping guarantee, signed");
 
   // ---- the agent issues the delivery order against it, from its link
-  const agentReq = st.requests.find((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@gulfbridge-kw.example");
+  const agentReq = st.requests.find((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@nevabridge-kw.example");
   const ag = await page("agent"); ag.link = agentReq?.token;
   await ag.goto(`${B}/request/?t=${agentReq?.token}`); await ag.waitForTimeout(1800);
   ok(/shipping guarantee BB-SG-26-0417/.test(await main(ag)), `the agent's link says the delivery order is issued against the guarantee (${(await main(ag)).split("\n").slice(0, 5).join(" / ")})`);
   if (await openOnLink(ag, agentReq?.token, "Delivery order")) {
     await ag.fill("#e-number", "GB-DO-26-0417");
-    ok(await send(ag, "Yousef Al-Kandari", "Delivery order"), "the agent sends the delivery order, signed");
+    ok(await send(ag, "Yuri Kondratiev", "Delivery order"), "the agent sends the delivery order, signed");
   } else ok(false, `the agent's link has no delivery order to send: ${(await main(ag)).split("\n").slice(0, 20).join(" / ")}`);
   st = await until(col, (x) => x.shipments.find((s) => s.id === fileId)?.checklist.find((i) => i.type === "DO")?.state === "checked");
   ok(st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "DO")?.state === "checked", "the delivery order is in, before the bank has released the originals");
@@ -174,7 +174,7 @@ let t;
   await bk.locator("input[type=file]").first().setInputFiles(t.file("Bank-advice-BB-P-0417.pdf", "Advice of documents BB-P-0417")); await bk.waitForTimeout(1500);
   await bk.fill("#e-number", "BB-P-0417"); await bk.selectOption("#e-currency", "USD"); await bk.fill("#e-total", "74400");
   await bk.getByRole("button", { name: /^Review and sign$/ }).first().click();
-  await signHere(bk, "Mona Al-Fadhli");
+  await signHere(bk, "Marina Fadeeva");
   await until(bk, (x) => x.bankSets?.some((y) => y.shipment === fileId && y.acts?.some((a) => a.kind === "presented")));
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   await col.getByRole("link", { name: /^Open the request$|^Open$/ }).first().click(); await col.waitForTimeout(1800);
@@ -185,7 +185,7 @@ let t;
   await bk.locator("label").filter({ hasText: /^Paid, documents released to the importer$/ }).first().click();
   await bk.locator("input[id^=ref-]").first().fill("BB-R-0417");
   await bk.getByRole("button", { name: /^Review and sign$/ }).first().click();
-  await signHere(bk, "Mona Al-Fadhli");
+  await signHere(bk, "Marina Fadeeva");
   st = await until(bk, (x) => x.bankSets?.some((y) => y.shipment === fileId && y.acts?.some((a) => a.kind === "released")));
   ok(st?.bankSets?.some((y) => y.shipment === fileId && y.acts?.some((a) => a.kind === "released")), "paid, the bank releases the documents, the original bills with them");
 
@@ -194,7 +194,7 @@ let t;
   await release(col, PW.colleague, fileId, [/^Customs/]);
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel("Next step").innerText().catch(() => "");
-    ok(/Hand an original bill of lading to Gulf Bridge/.test(step), `the importer's step: hand an original bill to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
+    ok(/Hand an original bill of lading to Neva Bridge/.test(step), `the importer's step: hand an original bill to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
   await col.screenshot({ path: `${t.OUT}/plant-3-hand-in.png`, fullPage: true });
   await col.getByLabel("Next step").getByRole("button", { name: /^Record it handed in$/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("dialog").getByRole("button", { name: /^Record it$/ }).click();
@@ -214,7 +214,7 @@ let t;
   await openBankFile();
   await bk.locator("input[id^=ref-]").first().fill("BB-T-0417");
   await bk.getByRole("button", { name: /^Review and sign$/ }).first().click();
-  await signHere(bk, "Mona Al-Fadhli");
+  await signHere(bk, "Marina Fadeeva");
   st = await until(bk, (x) => x.bankSets?.some((y) => y.shipment === fileId && y.acts?.some((a) => a.kind === "remitted")));
   ok(st?.bankSets?.some((y) => y.shipment === fileId && y.acts?.some((a) => a.kind === "remitted")), "the bank remits the proceeds to the seller");
   await openBankFile();

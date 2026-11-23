@@ -55,7 +55,7 @@ const S25 = totals({
   pol: "ميناء نينغبو، الصين (CNNGB)", pod: "ميناء سانت بطرسبرغ، روسيا (RULED)", place: "جدة", incoterm: "CIF ميناء سانت بطرسبرغ", currency: "USD",
   producer: { ar: "شركة نينغبو هينغدا للقرطاسية", name: "Ningbo Hengda Stationery Co., Ltd.", addr: ["Beilun District, Ningbo, Zhejiang", "China"] },
   carrier: POC, vessel: "PACIFIC HARMONY", voyage: "2643W", container: container("POCU", "264317"), container2: container("POCU", "264325"), seal: "PO2643771", swb: "POCL26NGB08812",
-  badConsignee: { ar: "شركة النور للقرطاسية", name: "Al-Nour Stationery Co.", addr: ["ليوبيرتسي، قطعة 3", "روسيا"] },
+  badConsignee: { ar: "شركة النور للقرطاسية", name: "Svet Stationery LLC", addr: ["ليوبيرتسي، قطعة 3", "روسيا"] },
   invoiceNo: "NTS-INV-26-0225", proformaNo: "NTS-PI-26-0225", marks: "NOUR / RUSSIA / NTS-0225 / 1-1600",
   lines: [
     { desc: "أقلام حبر جاف، أزرق، علبة 50 قلماً", hs: "9608101000", unit: "قلم", qty: 480000, price: 0.09, origin: "CN", packages: 800, net: 6900, gross: 7600 },

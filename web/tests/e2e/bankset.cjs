@@ -33,7 +33,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.getByRole("button", { name: /Thai Chamber of Commerce/ }).first().click(); await p.waitForTimeout(600);
     { const next = p.locator(`section[aria-label="${t("Next step", "الخطوة التالية")}"]`);
       // (the scans go at once; the originals follow by courier, for the bank to examine)
-      ok(new RegExp(t("^Send the originals to Qibla Bank", "^أرسل الأصول إلى بنك القبلة")).test(await next.innerText()) && await next.getByRole("link", { name: t("Record sending them", "سجّل الإرسال") }).count() === 1,
+      ok(new RegExp(t("^Send the originals to Severny Kapital Bank", "^أرسل الأصول إلى بنك القبلة")).test(await next.innerText()) && await next.getByRole("link", { name: t("Record sending them", "سجّل الإرسال") }).count() === 1,
         `${lang} seller: once every document the credit calls for is in, they are presented to the bank with the last one, and it sends the originals`); }
 
     // making it: what the credit calls for is picked
@@ -68,10 +68,10 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
 
     // the importer follows the presentation from its next step: its bank examines the documents
     await as("trade", "kap", "p-kap"); await go("/trade/shipment/?id=SF-26-0415");
-    ok(new RegExp(t("^Waiting for the originals at Qibla Bank", "^بانتظار وصول الأصول إلى بنك القبلة")).test(await p.locator(`section[aria-label="${t("Next step", "الخطوة التالية")}"]`).innerText()), `${lang} importer: its bank examines the seller's presentation once the originals reach it`);
+    ok(new RegExp(t("^Waiting for the originals at Severny Kapital Bank", "^بانتظار وصول الأصول إلى بنك القبلة")).test(await p.locator(`section[aria-label="${t("Next step", "الخطوة التالية")}"]`).innerText()), `${lang} importer: its bank examines the seller's presentation once the originals reach it`);
     // its broker has no set to make: the banking is the sale's
-    const bp = Object.values(s.people).find((x) => x.org === "bahar" && !x.left)?.id;
-    await as("broker", "bahar", bp); await go("/broker/bank-set/?id=SF-26-0415");
+    const bp = Object.values(s.people).find((x) => x.org === "deklarant" && !x.left)?.id;
+    await as("broker", "deklarant", bp); await go("/broker/bank-set/?id=SF-26-0415");
     ok(new RegExp(t("Set not found", "المجموعة غير موجودة")).test(await body()) && !(await p.getByRole("button", { name: t("Make the set", "أعدّ المجموعة") }).count()), `${lang} broker: no document set for the bank`);
 
     // the seller sees its own sets
@@ -88,12 +88,12 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.screenshot({ path: `${OUT}/${lang}-4-link.png`, fullPage: true });
 
     // paid in advance: no set
-    await as("trade", "gulf", "p-fatima"); await go("/trade/shipment/?id=SF-26-0412#documents");
+    await as("trade", "gorizont", "p-sokolova"); await go("/trade/shipment/?id=SF-26-0412#documents");
     ok(!new RegExp(t("Document set for the bank", "مجموعة مستندات للبنك")).test(await body()), `${lang} paid in advance: no card`);
     await go("/trade/bank-set/?id=SF-26-0412");
     ok(new RegExp(t("Set not found", "المجموعة غير موجودة")).test(await body()), `${lang} paid in advance: no maker`);
     // not on the file at all
-    await as("trade", "dhow", Object.values(s.people).find((x) => x.org === "dhow")?.id); await go("/trade/bank-set/?id=SF-26-0415");
+    await as("trade", "dalprodukt", Object.values(s.people).find((x) => x.org === "dalprodukt")?.id); await go("/trade/bank-set/?id=SF-26-0415");
     ok(new RegExp(t("Shipment not found", "الشحنة غير موجودة")).test(await body()), `${lang} another company: not found`);
     } catch (e) { out.push(`ERROR ${lang} ${e.message.split("\n")[0]}`); await p.screenshot({ path: `${OUT}/error-${lang}.png`, fullPage: true }).catch(() => {}); }
   }

@@ -63,10 +63,10 @@ describe("run I", () => {
   });
 
   it("under a forwarder's house bill the supplier hands the originals for the forwarder's agent, and surrenders them at the forwarder's office", () => {
-    const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "ningbo", person: "p-chen" };
+    const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
     const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FOB Ningbo",
-      codes: ["9403208009"], share: true, broker: "mirqab", payment: "open", billKind: "paper" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FOB Ningbo",
+      codes: ["9403208009"], share: true, broker: "tpartner", payment: "open", billKind: "paper" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     const file = () => st.shipments.find((x) => x.id === id)!;
     const item = (t: string) => file().checklist.find((x) => x.type === t)!;
@@ -77,7 +77,7 @@ describe("run I", () => {
     if (item("PROFORMA")) send(sup, "PROFORMA", { number: "PI-1", date: "2026-11-08", currency: "USD", incoterm: "FOB", total: 15000, lines });
     send(sup, "INV", { number: "INV-1", date: "2026-11-09", currency: "USD", incoterm: "FOB", total: 15000, lines });
     if (item("PL")) send(sup, "PL", { number: "PL-1", date: "2026-11-09", lines });
-    send(actor(item("BL").owner), "BL", { number: "HBL-1", date: "2026-11-10", vessel: "PEARL RIVER STAR", voyage: "2648W", container: "SFLU4812330", packages: 50, grossKg: 2400, pol: "Ningbo", polCode: "CNNGB", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf", originals: 3 }, { etd: "2026-11-10", eta: "2026-12-03" });
+    send(actor(item("BL").owner), "BL", { number: "HBL-1", date: "2026-11-10", vessel: "PEARL RIVER STAR", voyage: "2648W", container: "SFLU4812330", packages: 50, grossKg: 2400, pol: "Ningbo", polCode: "CNNGB", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gorizont", originals: 3 }, { etd: "2026-11-10", eta: "2026-12-03" });
     expect(underHouseBill(st, file())).toBe(true);
     // (its agent at the port not named yet, as the forwarder's bill on Test left it)
     file().agent = undefined;
@@ -93,28 +93,28 @@ describe("run I", () => {
     expect(stepDetail(file(), "arrival", agentOf(st, file())).en).toMatch(/^When the goods arrive, the forwarder's agent at the port issues the delivery order/);
     expect(stepDetail(file(), "arrival", agentOf(st, file())).ar).toContain("وكيل الشحن في ميناء الوصول");
     // (once the goods are in, the broker collects the delivery order from that agent: never "from the carrier's agent")
-    if (file().awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+    if (file().awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     // (the supplier couriers the original bills, and the importer has them: one is handed in for the order)
     COMMANDS.sendOriginals(st, sup, id, "DHL Express", "1234567890");
     COMMANDS.receiveBills(st, imp, id);
     // (the order with the broker to collect, its agent not on the file, as on Test)
-    const f = file(); f.eta = "2026-11-09T09:00:00.000Z"; f.checklist = f.checklist.map((x) => (x.type === "DO" ? { ...x, owner: "mirqab" } : { ...x, state: "checked" }));
+    const f = file(); f.eta = "2026-11-09T09:00:00.000Z"; f.checklist = f.checklist.map((x) => (x.type === "DO" ? { ...x, owner: "tpartner" } : { ...x, state: "checked" }));
     const rp = releasePlan(st, f)!; COMMANDS.releaseDocuments(st, imp, id, rp.to, rp.docs, rp.plan);
-    const bv = viewFor(st, "mirqab"), bs = bv.shipments.find((x) => x.id === id)!, bp = Object.values(bv.people).find((x) => x.org === "mirqab" && !x.left)!;
-    const bme = { ws: "broker", org: bv.orgs.mirqab, person: bp, actor: { org: "mirqab", person: bp.id }, admin: true, licensed: true, st: bv } as unknown as Parameters<typeof planFor>[1];
+    const bv = viewFor(st, "tpartner"), bs = bv.shipments.find((x) => x.id === id)!, bp = Object.values(bv.people).find((x) => x.org === "tpartner" && !x.left)!;
+    const bme = { ws: "broker", org: bv.orgs.tpartner, person: bp, actor: { org: "tpartner", person: bp.id }, admin: true, licensed: true, st: bv } as unknown as Parameters<typeof planFor>[1];
     const bstep = planFor(bs, bme, Date.parse(AT), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
     // (the declaration comes first: it doesn't wait for the order, ТК ЕАЭС ст. 104, 114)
     expect(String(bstep.title)).not.toMatch(/delivery order/);
     // (the broker adds the order; one issued for another file is sent back, and the corrected one's number is the file's,
     // never the first one in the key facts)
     const doKey = file().checklist.find((x) => x.type === "DO")!.key;
-    FORM.submitDocument(st, { org: "mirqab", person: "p-khalid" }, id, doKey, pdf(`${id}-do-1`), "member", undefined, { number: "PRFL-DO-26-1232", date: "2026-11-10", issuingBody: "Severny Put Logistics" } as never);
+    FORM.submitDocument(st, { org: "tpartner", person: "p-orlov" }, id, doKey, pdf(`${id}-do-1`), "member", undefined, { number: "PRFL-DO-26-1232", date: "2026-11-10", issuingBody: "Severny Put Logistics" } as never);
     expect(file().refs.do).toBe("PRFL-DO-26-1232");
     file().checklist.find((x) => x.type === "DO")!.state = "needs_correction";
-    FORM.submitDocument(st, { org: "mirqab", person: "p-khalid" }, id, doKey, pdf(`${id}-do-2`), "member", undefined, { number: "SFL-DO-26-1233", date: "2026-11-10", issuingBody: "Severny Put Logistics" } as never);
+    FORM.submitDocument(st, { org: "tpartner", person: "p-orlov" }, id, doKey, pdf(`${id}-do-2`), "member", undefined, { number: "SFL-DO-26-1233", date: "2026-11-10", issuingBody: "Severny Put Logistics" } as never);
     expect(file().refs.do).toBe("SFL-DO-26-1233");
     // (released, the Arabic overview says the goods were: "أُفرج عن البضاعة", never "أُفرج عنها" under the declaration's row)
-    file().declaration = { ...file().declaration, release: { on: "2026-11-10", at: AT, by: "p-fatima" } } as never;
+    file().declaration = { ...file().declaration, release: { on: "2026-11-10", at: AT, by: "p-sokolova" } } as never;
     expect(overviewWords(st, file()).declaration?.ar).toBe("أُفرج عن البضاعة في 10 نوفمبر 2026");
     // (and the bill's "What it needs" says whom it is presented to)
     const sw = JSON.stringify(sheetWords(st, file(), file().checklist.find((x) => x.type === "BL")!, imp, Date.parse(AT)));
@@ -169,12 +169,12 @@ describe("run I", () => {
   });
 
   it("run J: the forwarder sending its own air waybill is asked for its own agent at the airport, not the airline's", () => {
-    const imp = { org: "gulf", person: "p-fatima" }, sup = { org: "ningbo", person: "p-chen" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FCA Ningbo",
-      codes: ["6911100000"], share: true, broker: "mirqab", payment: "open" } as never) as string;
+    const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
+    const id = COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FCA Ningbo",
+      codes: ["6911100000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     const s = st.shipments.find((x) => x.id === id)!;
-    expect(s.checklist.find((x) => x.type === "AWB")?.owner).toBe("wafra");
+    expect(s.checklist.find((x) => x.type === "AWB")?.owner).toBe("severput");
     expect(underHouseBill(st, s)).toBe(false);
     expect(houseBillExpected(st, s)).toBe(true);
     expect(agentFieldFor(s.mode, houseBillExpected(st, s)).en).toBe("The forwarder's agent at the arrival airport (issues the delivery order)");
@@ -189,7 +189,7 @@ describe("run I", () => {
     const item = (t: string) => st.shipments.find((x) => x.id === id)!.checklist.find((x) => x.type === t);
     if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
-    const fwd = { org: "wafra", person: Object.values(st.people).find((p) => p.org === "wafra" && !p.left)!.id };
+    const fwd = { org: "severput", person: Object.values(st.people).find((p) => p.org === "severput" && !p.left)!.id };
     FORM.submitDocument(st, fwd, id, item("AWB")!.key, pdf(`${id}-awb`), "member", { dates: { etd: "2026-11-10", eta: "2026-11-12" }, agent: { name: "Fastlink Moscow Air Cargo", email: "do@fastlink-kw.example", country: "RU" } } as never,
       { number: "HAWB-J", date: "2026-11-10", packages: 40, grossKg: 860 } as never);
     const ag = st.shipments.find((x) => x.id === id)!.agent!;

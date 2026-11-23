@@ -20,22 +20,22 @@ describe("the kind of packages", () => {
       line(710.1, 7.5, [["Packing list no.", 46, 97], ["Date", 174, 190]]),
       line(699.0, 9.1, [["SNB-PL-26-0101", 46, 122], ["2026-10-08", 174, 228]]),
       line(604.5, 7.5, [["Marks & Nos.", 45, 95], ["Description", 140, 190], ["Packages", 300, 340], ["Net kg", 360, 390], ["Gross kg", 410, 445]]),
-      line(581.7, 9.1, [["AL-SANABEL / RUSSIA", 45, 115], ["Dates, Khalas, pitted", 140, 240], ["900 CTNS", 300, 340], ["10,800", 360, 390], ["11,700", 410, 445]]),
+      line(581.7, 9.1, [["KOLOS / RUSSIA", 45, 115], ["Dates, Khalas, pitted", 140, 240], ["900 CTNS", 300, 340], ["10,800", 360, 390], ["11,700", 410, 445]]),
       line(566.2, 9.1, [["Omani halwa with saffron", 140, 260], ["250 CTNS", 300, 340], ["3,000", 360, 390], ["3,350", 410, 445]]),
     ]);
     expect(r.lines?.map((l) => [l.packages?.value, l.kind?.value])).toEqual([[900, "CT"], [250, "CT"]]);
-    expect(r.marks?.value).toBe("AL-SANABEL / RUSSIA");
+    expect(r.marks?.value).toBe("KOLOS / RUSSIA");
   });
   it("from the count's heading, and the marks in their own block", () => {
     const r = readRows("packing", [
       line(720.0, 9.1, [["Shipping marks:", 46, 110]]),
-      line(708.0, 9.1, [["GULF HORIZON", 46, 120]]),
+      line(708.0, 9.1, [["GORIZONT", 46, 120]]),
       line(697.0, 9.1, [["RUSSIA 1-40", 46, 110]]),
       line(604.5, 7.5, [["Description", 45, 87], ["Cartons", 256, 292], ["Net kg", 303, 328], ["Gross kg", 343, 380]]),
       line(581.7, 9.1, [["Ceramic floor tiles 60x60", 45, 200], ["40", 280, 292], ["1,600", 302, 328], ["1,720", 343, 369]]),
     ]);
     expect(r.lines?.[0]).toMatchObject({ packages: { value: 40 }, kind: { value: "CT" } });
-    expect(String(r.marks?.value)).toMatch(/^GULF HORIZON/);
+    expect(String(r.marks?.value)).toMatch(/^GORIZONT/);
   });
   it("from the document's total, for the sender to confirm, where the lines don't say", () => {
     const r = readRows("packing", [

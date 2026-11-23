@@ -13,14 +13,14 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // by land at the border facing the neighbour the truck comes from.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-  codes: ["1006302100"], share: true, broker: "mirqab", payment: "lc", billKind: "swb", ...more,
+  codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb", ...more,
 }) as string;
 const bankOn = (id: string) => {
   COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC")!.key]);

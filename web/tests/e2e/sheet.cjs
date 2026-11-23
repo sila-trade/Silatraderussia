@@ -22,7 +22,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
       return { d, t };
     };
     const E = lang === "en";
-    const IMP = { ws: "trade", org: "gulf", person: "p-fatima" }, IMP2 = { ws: "trade", org: "sahara", person: "p-hamad" }, BRK = { ws: "broker", org: "mirqab", person: "p-khalid" };
+    const IMP = { ws: "trade", org: "gorizont", person: "p-sokolova" }, IMP2 = { ws: "trade", org: "yugstroy", person: "p-akuznetsov" }, BRK = { ws: "broker", org: "tpartner", person: "p-orlov" };
     // the importer, waiting on the supplier's bill of lading
     await as(IMP, "/trade/shipment/?id=SF-26-0412#documents");
     let r = await sheet("SF-26-0412", "BL", "bl-waiting");

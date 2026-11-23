@@ -16,7 +16,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // surrendered to the line that issued it.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 const supplier = { org: "ningbo", person: "p-chen" };
 const OPEN = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], payment: "open" as const };
 let st: State;
@@ -30,13 +30,13 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("a document added for a party that won't use its link", () => {
   it("is added by the importer as received outside Sila: issued by the supplier, unsigned by it, and the checks say so", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string);
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     expect(inv.owner).toBe("ningbo");
     expect(addsFor(st, file(id), imp, inv)).toBe(true);
     FORM.submitDocument(st, imp, id, inv.key, { name: "inv.pdf", size: 1000 }, "member", undefined, { number: "NB-INV-77" });
     const d = st.docs[file(id).checklist.find((i) => i.key === inv.key)!.doc!];
-    expect(d).toMatchObject({ submittedBy: "gulf", issuer: "ningbo", addedFor: "ningbo" });
+    expect(d).toMatchObject({ submittedBy: "gorizont", issuer: "ningbo", addedFor: "ningbo" });
     expect(file(id).events.some((e) => /received outside Sila, added and signed by/.test(e.action.en))).toBe(true);
     const check = file(id).checks.find((c) => c.key === "issuer")!;
     expect(check.state).toBe("warn");
@@ -46,22 +46,22 @@ describe("a document added for a party that won't use its link", () => {
   });
 
   it("is the importer's or its broker's to add, never another link party's, and never an eBL or the appointment", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "mirqab", forwarder: "wafra", incoterm: "FOB China" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner", forwarder: "severput", incoterm: "FOB China" }) as string);
     const s = file(id);
     const inv = s.checklist.find((i) => i.type === "INV")!;
-    const fwd = { org: "wafra", person: Object.values(st.people).find((p) => p.org === "wafra")!.id };
+    const fwd = { org: "severput", person: Object.values(st.people).find((p) => p.org === "severput")!.id };
     expect(addsFor(st, s, brokerOf(id), inv)).toBe(true);
     expect(addsFor(st, s, fwd, inv)).toBe(false);
     expect(() => FORM.submitDocument(st, fwd, id, inv.key, { name: "inv.pdf", size: 1000 }, "link", undefined, { number: "X" })).toThrow(expect.objectContaining({ code: "not_yours" }));
     expect(addsFor(st, s, imp, { ...inv, type: "EBL" })).toBe(false);
     expect(addsFor(st, s, imp, { ...inv, type: "MANDATE" })).toBe(false);
     // the importer's own item is just its own
-    const own = s.checklist.find((i) => i.owner === "gulf");
+    const own = s.checklist.find((i) => i.owner === "gorizont");
     if (own) expect(addsFor(st, s, imp, own)).toBe(false);
   });
 
   it("an eBL is issued in Sila only: on an eBL file the bill of lading isn't offered to add for the supplier", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, billKind: "ebl", share: false, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, billKind: "ebl", share: false, broker: "tpartner" }) as string);
     const s = file(id), bl = s.checklist.find((i) => i.type === "BL")!;
     expect(bl.owner).toBe("ningbo");
     for (const a of [imp, brokerOf(id)]) {
@@ -76,12 +76,12 @@ describe("a document added for a party that won't use its link", () => {
 describe("a document its sender corrects of its own accord", () => {
   const send = (id: string, a: typeof imp, type: string, number: string) => {
     const it = file(id).checklist.find((i) => i.type === type)!;
-    FORM.submitDocument(st, a, id, it.key, { name: `${number}.pdf`, size: 1000 }, a.org === "gulf" ? "member" : "link", undefined, { number });
+    FORM.submitDocument(st, a, id, it.key, { name: `${number}.pdf`, size: 1000 }, a.org === "gorizont" ? "member" : "link", undefined, { number });
     return file(id).checklist.find((i) => i.key === it.key)!;
   };
 
   it("sends a corrected version while the document can still change: the earlier one stays on the record", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string);
     send(id, supplier, "PROFORMA", "NB-PI-1");
     // (the invoice first: it gives no packages or weights, so the packing list is asked, Customs Instruction 43/2024)
     send(id, supplier, "INV", "NB-INV-1");
@@ -96,7 +96,7 @@ describe("a document its sender corrects of its own accord", () => {
   });
 
   it("the importer corrects what it added for the supplier, never what the supplier sent itself", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string);
     send(id, supplier, "INV", "NB-INV-1");
     const added = send(id, imp, "PL", "NB-PL-1");
     expect(correctable(st, file(id), imp, added)).toBe(true);
@@ -107,7 +107,7 @@ describe("a document its sender corrects of its own accord", () => {
   });
 
   it("not once it has left the file: in a bank's set, on an approved declaration, or a bill whose originals are out", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "mirqab" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string);
     send(id, supplier, "INV", "NB-INV-1");
     const pl = send(id, supplier, "PL", "NB-PL-1");
     const s = file(id);

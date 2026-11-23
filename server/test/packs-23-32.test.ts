@@ -22,7 +22,7 @@ const OUT = process.env.PACKS_LOG;
 const log = (x: string) => { if (OUT) appendFileSync(OUT, x + "\n"); };
 const NOW = "2026-11-06T08:00:00.000Z";
 type A = { org: string; person: string };
-const imp: A = { org: "gulf", person: "p-fatima" }, sup: A = { org: "tawfiq", person: "p-tawfiq" };
+const imp: A = { org: "gorizont", person: "p-sokolova" }, sup: A = { org: "tawfiq", person: "p-tawfiq" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 // (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
@@ -47,7 +47,7 @@ const lines = (f: F, { batch = false, model = false, year = false, hs = {} as Re
 });
 const open = (f: F, more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, {
   country: f.lines[0].origin, from: "SA", exporter: "tawfiq", currency: f.currency, incoterm: f.incoterm, codes: [...new Set(f.lines.map((l: F) => l.hs))] as string[],
-  value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, ...more } as NewShipment) as string;
+  value: Math.round(f.total), share: true, broker: "tpartner", autoRelease: true, ...more } as NewShipment) as string;
 const pay = { payBank: SUP.bank.name, payBic: SUP.bank.bic, payAccount: SUP.bank.account };
 const rule = (f: F) => f.incoterm.split(" ")[0];
 const proforma = (id: string, f: F, withBank = true) => send(id, sup, "PROFORMA", { number: f.proformaNo, date: f.dates.pi, currency: f.currency, incoterm: rule(f), total: f.total, lines: lines(f), ...(withBank ? pay : {}) });
@@ -81,7 +81,7 @@ describe("packs 23 to 32 through Sila's rules", () => {
     expect(check(id, "terms")[0]).toMatch(/^pass/);
     log(`23 asked after the invoice: ${asked(id)}`);
     coo(id, f);
-    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: f.plate, packages: f.packages, grossKg: f.gross, consignee: "gulf" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
+    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: f.plate, packages: f.packages, grossKg: f.gross, consignee: "gorizont" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
     all(id, "23 at the end");
     log(`23 open: ${asked(id)}`);
     expect(failing(id)).toEqual([]);
@@ -95,7 +95,7 @@ describe("packs 23 to 32 through Sila's rules", () => {
     invoice(id, f);
     log(`24 asked: ${asked(id)}`);
     coo(id, f);
-    const awbDoc = (gross: number, tag: string) => send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: gross, pol: "Jeddah", polCode: "SAJED", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gulf" }, tag, { etd: f.dates.awb, eta: f.dates.eta });
+    const awbDoc = (gross: number, tag: string) => send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: gross, pol: "Jeddah", polCode: "SAJED", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gorizont" }, tag, { etd: f.dates.awb, eta: f.dates.eta });
     awbDoc(f.badGross, "awb-v1");
     const v1 = check(id, "weights"); log(`24 v1 ${v1}`);
     expect(v1[0]).toMatch(/^fail/);
@@ -119,7 +119,7 @@ describe("packs 23 to 32 through Sila's rules", () => {
     swb(f.badConsignee.name, "swb-v1");
     const v1 = check(id, "consignee"); log(`25 v1 ${v1}`);
     expect(v1[0]).toMatch(/^fail/);
-    swb("gulf", "swb-v2");
+    swb("gorizont", "swb-v2");
     expect(check(id, "consignee")[0]).toMatch(/^pass/);
     COMMANDS.correctDetails(st, imp, id, { agent: LINE });
     COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);

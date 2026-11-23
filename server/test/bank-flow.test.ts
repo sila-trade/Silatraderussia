@@ -21,7 +21,7 @@ const advise = (a: Parameters<typeof COMMANDS.sendAdvice>[1], file: string, setI
 
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0415";
-const imp = { org: "kap", person: "p-kap" }, seller = { org: "siam", person: "p-somchai" }, bank = { org: "qibla", person: "p-dalal" }, broker = { org: "bahar", person: "p-ali" };
+const imp = { org: "kap", person: "p-kap" }, seller = { org: "siam", person: "p-somchai" }, bank = { org: "severny", person: "p-romanova" }, broker = { org: "deklarant", person: "p-belov" };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
 const itemOf = (type: string) => file().checklist.find((i) => i.type === type)!;
@@ -42,7 +42,7 @@ describe("the documents a letter of credit calls for", () => {
     expect(st.requests.some((r) => r.shipment === FILE && r.to === "siam" && r.state === "open" && r.keys.includes(insp.key))).toBe(true);
     expect(file().events.some((e) => /^Called for by the letter of credit/.test(e.action.en))).toBe(true);
     // the bank gets them in the seller's set; the broker has no use for an inspection certificate
-    expect(usersOf(st, file(), "INSPECTION")).not.toContain("bahar");
+    expect(usersOf(st, file(), "INSPECTION")).not.toContain("deklarant");
     lc.calls = lc.calls.filter((t) => t !== "INSPECTION");
     applyCredit(st, file());
     expect(file().checklist.some((i) => i.type === "INSPECTION")).toBe(false);
@@ -106,12 +106,12 @@ describe("the documents a letter of credit calls for", () => {
 describe("goods consigned to the bank", () => {
   const consignToBank = () => {
     COMMANDS.returnItem(st, imp, FILE, itemOf("BL").key, { en: "Made out to the bank's order, as the credit says", ar: "لأمر البنك كما ينص الاعتماد" });
-    FORM.submitDocument(st, seller, FILE, itemOf("BL").key, pdf("BL"), "link", undefined, { number: "BL-0415-2", consignee: "qibla" });
+    FORM.submitDocument(st, seller, FILE, itemOf("BL").key, pdf("BL"), "link", undefined, { number: "BL-0415-2", consignee: "severny" });
   };
 
   it("wait for the bank's release before the delivery order", () => {
     consignToBank();
-    expect(file().bankHold?.bank).toBe("qibla");
+    expect(file().bankHold?.bank).toBe("severny");
     expect(flags(submitBlockers(st, file(), broker, itemOf("DO"))).map((f) => f.code)).toContain("bank_release");
     expect(() => COMMANDS.releaseGoods(st, imp, FILE, "REL-1")).toThrow(/Only the bank/);
     COMMANDS.releaseGoods(st, bank, FILE, "QB-REL-77");
@@ -181,7 +181,7 @@ describe("a refusal", () => {
     expect(() => COMMANDS.recordBankAct(st, bank, FILE, first, "complying", "QB-1", "", [inv])).toThrow(/only with a refusal/);
     COMMANDS.recordBankAct(st, bank, FILE, first, "discrepant", "QB-DISC-1", "Invoice exceeds the credit amount", [inv], { disposal: "holding" });
     expect(itemOf("INV").state).toBe("needs_correction");
-    expect(itemOf("INV").returnedBy).toBe("p-dalal");
+    expect(itemOf("INV").returnedBy).toBe("p-romanova");
     expect(itemOf("INV").reason?.en).toMatch(/Invoice exceeds the credit amount/);
     // the seller works from its link: it hears by e-mail, with the bank's words
     const told = [...st.mails, ...st.notices.map((n) => ({ to: n.org, subject: n.title }))];
@@ -212,7 +212,7 @@ describe("a company Sila hasn't verified", () => {
     st.orgs.kap.verified = "pending";
     expect(() => COMMANDS.cancelShipment(st, imp, FILE, "No longer needed")).toThrow(/verifying your company/);
     expect(() => COMMANDS.setDistribution(st, imp, FILE, true)).toThrow(/verifying your company/);
-    st.orgs.bahar.verified = "pending";
+    st.orgs.deklarant.verified = "pending";
     expect(() => COMMANDS.prepareDeclaration(st, broker, FILE)).toThrow(/verifying your company/);
     // its own details stay its to keep
     expect(() => COMMANDS.markRead(st, imp, "trade")).not.toThrow();

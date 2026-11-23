@@ -12,8 +12,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // eBL needs the parties it passes through on Sila (register.test.ts).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
-const fwd = { org: "wafra", person: "p-bader" };
+const imp = { org: "gorizont", person: "p-sokolova" };
+const fwd = { org: "severput", person: "p-smirnov" };
 const supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -23,8 +23,8 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", forwarder: "wafra", currency: "USD", incoterm: "FOB",
-  codes: ["1006302100"], share: false, broker: "mirqab", payment: "open", ...more,
+  mode: "sea", country: "IN", post: "spb", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FOB",
+  codes: ["1006302100"], share: false, broker: "tpartner", payment: "open", ...more,
 }) as string;
 // the forwarder drafts its house eBL, the supplier approves it
 const drafted = (id: string) => {

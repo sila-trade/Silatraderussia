@@ -1,4 +1,4 @@
-// Stage 2, a food import by sea on open account, with an eBL: Al-Sanabel's logistics coordinator opens a file for
+// Stage 2, a food import by sea on open account, with an eBL: Kolos's logistics coordinator opens a file for
 // basmati rice from India. The supplier and its forwarder finish sign-up from their links and Sila verifies them (the
 // supplier from the checklist it gives, on record as the producer). The supplier sends its documents (the health
 // certificate's reference is required by law, so the form takes it); the importer sends the certificate back once for the
@@ -17,7 +17,7 @@ stage("rice", async (k) => {
   // dates on the documents, from today in Russia
   const D = { inv: day(-2), pl: day(-2), coo: day(-1), hc: day(-1), phyto: day(-1), etd: day(0), eta: day(16) }; // the vessel sails today; the voyage is compressed to the day it berths
   for (const l of f.lines) { l.produced = day(l.producedDays); l.expires = day(l.expiresDays); }
-  f.invoiceNo = "SAA/EXP/26-27/0418"; f.marks = "AL-SANABEL / RUSSIA / BASMATI";
+  f.invoiceNo = "SAA/EXP/26-27/0418"; f.marks = "KOLOS / RUSSIA / BASMATI";
 
   const col = await k.as(C.SANABEL.colleague.email, /\/trade\//);
   const imp = await k.as(C.SANABEL.personEmail, /\/trade\//);
@@ -162,10 +162,10 @@ stage("rice", async (k) => {
   await go(sp, `/request/?t=${supTok}`);
   const sTerms = sp.getByText("We accept Sila's eBL terms", { exact: false });
   if (await sTerms.count()) await sTerms.first().click();
-  await sp.getByRole("button", { name: /^(Endorse|Hand over) to Al-Sanabel/ }).click(); await sp.waitForTimeout(400);
+  await sp.getByRole("button", { name: /^(Endorse|Hand over) to Kolos/ }).click(); await sp.waitForTimeout(400);
   await F.sign(sp, f.supplier.contact);
   const endorsed = await until(col, (st) => Object.values(st.docs).find((d) => d.number === f.bl)?.ebl?.holder === F.fileOf(st, id)?.importer, 20000);
-  ok(Object.values(endorsed.docs).find((d) => d.number === f.bl)?.ebl?.holder === F.fileOf(endorsed, id)?.importer, "once paid, the supplier endorses the eBL to Al-Sanabel, signed: title passes");
+  ok(Object.values(endorsed.docs).find((d) => d.number === f.bl)?.ebl?.holder === F.fileOf(endorsed, id)?.importer, "once paid, the supplier endorses the eBL to Kolos, signed: title passes");
 
   // ---------------------------------------------------------------- the importer's own, the broker's approvals, messages
   // the importer's signature authentication is its company paper, kept once and used on every file
@@ -208,7 +208,7 @@ stage("rice", async (k) => {
   const ag = await F.claim(agReq?.token, f.agent);
   // what came in reaches the importer first: it sends the eBL on to its broker and customs, then surrenders it
   await F.release(col, id, [/^Customs/]);
-  if (await F.press(col, `/trade/shipment/?id=${id}`, /^Surrender to Gulf Bridge/)) {
+  if (await F.press(col, `/trade/shipment/?id=${id}`, /^Surrender to Neva Bridge/)) {
     await signHere(col, k.PW, "Surrender for delivery");
     const gone = await until(col, (st) => Object.values(st.docs).find((d) => d.number === f.bl)?.ebl?.state !== "active", 20000);
     ok(Object.values(gone.docs).find((d) => d.number === f.bl)?.ebl?.steps.some((x) => x.kind === "surrendered"), "the importer surrenders the eBL to the agent for delivery, signed");

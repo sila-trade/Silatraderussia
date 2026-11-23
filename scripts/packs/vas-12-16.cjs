@@ -19,7 +19,7 @@ const { C, num, iban, spaced, container, awb, sum, party, day, writePack } = req
 // ------------------------------------------------------------------ the parties (the owner's, on the site)
 
 const SUPPLIER = {
-  name: "Tawfiq & co", email: "export@tawfiq-co.example", country: "SA", contact: "Tawfiq Al-Otaibi", role: "General manager", color: "#1f5130",
+  name: "Tawfiq & co", email: "export@tawfiq-co.example", country: "SA", contact: "Tawfiq Orekhov", role: "General manager", color: "#1f5130",
   addr: ["Al Sulay Industrial Area, Street 112", "Riyadh 14322, Saudi Arabia"], reg: "CR 1010784452",
   bank: { name: "Najd Commercial Bank, Riyadh Main Branch", bic: "NJCBSARI", account: spaced(iban("SA", "45000000608124370019")) },
 };
@@ -445,7 +445,7 @@ Checked: every shipment was replayed through Sila's rules with these answers and
 
 ## The supplier
 
-Tawfiq & co, Al Sulay Industrial Area, Street 112, Riyadh, Saudi Arabia. Contact Tawfiq Al-Otaibi, General manager. Bank: Najd Commercial Bank, SWIFT NJCBSARI, IBAN ${SUPPLIER.bank.account}. It resells goods made elsewhere (12, 13, 15, 16, shipped straight from where they were made) and sells Saudi-made goods (14).
+Tawfiq & co, Al Sulay Industrial Area, Street 112, Riyadh, Saudi Arabia. Contact Tawfiq Orekhov, General manager. Bank: Najd Commercial Bank, SWIFT NJCBSARI, IBAN ${SUPPLIER.bank.account}. It resells goods made elsewhere (12, 13, 15, 16, shipped straight from where they were made) and sells Saudi-made goods (14).
 
 ## ${SELECT12.title}
 

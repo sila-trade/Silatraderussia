@@ -1,6 +1,6 @@
 """Split a Russian or EAEU legal text into its provisions, as Sila's regulatory corpus keeps them (docs/adr/0025).
 
-Input: the text's lines in reading order (an Alta-Soft or Consultant page). Output: the provisions, each with its id,
+Input: the text's lines in reading order (an act from pravo.gov.ru, or the EAEU's official files; official.py). Output: the provisions, each with its id,
 its marker as the text prints it, the chapter or annex it sits in, and its text verbatim. Nothing is summarised.
 
 Ids (a citation splits an id at its full stop into the article and an item in it, so ids hold none):
@@ -12,6 +12,8 @@ Ids (a citation splits an id at its full stop into the article and an item in it
   "A8-2-16"  point 2.16 of annex 8 (the sections of a list, "2.16.")
   "A8_1-5"   point 5 of annex 1 to annex 8 (an annex to a protocol or a regulation that is itself an annex)
   "A2"       annex 2 as a whole, where it has no numbered points (a form, a table)
+  "A4-g36"   chapter 36 of annex 4, where an annex runs in chapters whose points are numbered afresh in each, or not at
+             all (the EAEU's single veterinary requirements)
 
 A page prints a table of contents before the text, and cross-references that break onto their own line. A heading is
 taken as an article or a point only where the numbering expects it (the next number, or a gap of a few for repealed
@@ -24,9 +26,11 @@ ARTICLE = re.compile(r"^Стать[яи]\s+(\d+)(?:\.(\d+))?\.?(?:\s+(.*))?$")
 TOC = re.compile(r"^(?:Статья\s+\d+(?:\.\d+)?\.?\s*){2,}$")
 CHAPTER = re.compile(r"^(?:Глава|ГЛАВА|Раздел|РАЗДЕЛ|Подраздел|ПОДРАЗДЕЛ|Часть|ЧАСТЬ)\s+[\dIVXLC]+(?:\.\d+)?\.?(?:\s|$)|^[IVXLC]+\.\s+\S")
 ANNEX = re.compile(r"^(?:ПРИЛОЖЕНИЕ|Приложение)(?:\s*(?:N|№)\s*(\d+))?\.?$")
-APPROVED = re.compile(r"^(?:УТВЕРЖДЕН[АОЫ]?|УТВЕРЖДЕНЫ|УТВЕРЖДЕНО|Утвержден[аоы]?)$")
+# (a technical regulation the Commission adopts is headed "Принят" / "ПРИНЯТ" where an act it approves is "УТВЕРЖДЕН")
+APPROVED = re.compile(r"^(?:УТВЕРЖДЕН[АОЫ]?|УТВЕРЖДЕНЫ|УТВЕРЖДЕНО|Утвержден[аоы]?|ПРИНЯТ[АОЫ]?|Принят[аоы]?)$")
 TOP_TO = re.compile(r"^к\s+(?:Договору|договору|Решению|решению|Кодексу|Соглашению|соглашению|постановлению|Постановлению|Закону|закону|приказу|Приказу|Указу|распоряжению|Распоряжению|Инструкции)\b")
 BY = re.compile(r"^(?:[Рр]ешением|[Пп]остановлением|[Пп]риказом|[Рр]аспоряжением|[Уу]казом)\b")
+FORM = re.compile(r"^(?:ФОРМА|Форма)\s*(?:N|№)\s*(\d+)\b")
 POINT = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){0,2})\.\s+(\S.*)$")
 POINT_BARE = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){0,2})\.$")
 SIGNED = re.compile(r"^(?:Члены (?:Совета|Коллегии|Комиссии)|Председатель (?:Коллегии|Совета|Комиссии|Правительства)|Президент Российской Федерации|От Республики|За Республику|За Российскую Федерацию)", re.I)
@@ -63,6 +67,24 @@ def _points(lines, prefix):
     return out
 
 
+GLAVA = re.compile(r"^(?:Глава|ГЛАВА)\s+(\d+)\.?$|^(?:Глава|ГЛАВА)\s+(\d+)\.?\s+\S")
+
+
+def _chapters(lines, prefix):
+    """An annex in chapters ("Глава 12") whose points start again at 1 in each, or that has few: [(start, id, marker)]
+    per chapter, or [] where its points number it through."""
+    heads = [(i, int(m.group(1) or m.group(2))) for i, l in enumerate(lines) for m in [GLAVA.match(l)] if m]
+    firsts = sum(1 for l in lines for m in [POINT.match(l) or POINT_BARE.match(l)] if m and m.group(1) == "1")
+    if len(heads) < 3 or (firsts < 2 and len(_points(lines, "")) >= len(heads)):
+        return []
+    out, last = [], 0
+    for i, n in heads:
+        if n > last:
+            last = n
+            out.append((i, f"{prefix}g{n}", lines[i]))
+    return out
+
+
 def _articles(lines, prefix="", ranges=None):
     """The articles of a part: [(start, id, marker)], in the order the numbering expects. `ranges`: the [from, to] runs
     of a code read in part (its other articles not read), where the numbering jumps from one run to the next."""
@@ -79,11 +101,19 @@ def _articles(lines, prefix="", ranges=None):
     return out
 
 
-def _cut(lines, starts, chapter_of=None):
-    """The provisions from their starts: each runs to the next; a chapter heading before it names its chapter."""
+def _cut(lines, starts, chapter_of=None, whole=False):
+    """The provisions from their starts: each runs to the next; a chapter heading before it names its chapter. `whole`:
+    the starts are the chapters themselves, each its heading and title, then its text."""
     out, chapter = [], chapter_of
     for k, (i, pid, mark) in enumerate(starts):
         end = starts[k + 1][0] if k + 1 < len(starts) else len(lines)
+        if whole:
+            # (its title: the lines under the heading in capitals, and those that run on in lower case)
+            t = i + 1
+            while t < min(end, i + 6) and not POINT.match(lines[t]) and len(lines[t]) < 300 and (lines[t].isupper() or lines[t][:1].islower()):
+                t += 1
+            out.append({"id": pid, "marker": " ".join(lines[i:t]), "chapter": chapter_of, "text": "\n".join(lines[t:end]).strip()})
+            continue
         for j in range(i - 1, max(i - 8, -1), -1):
             if CHAPTER.match(lines[j]):
                 nxt = lines[j + 1] if j + 1 < i else ""
@@ -104,8 +134,8 @@ def _cut(lines, starts, chapter_of=None):
 def _annexes(lines):
     """The annexes: [(start, key)]. An annex heading stands alone ("Приложение N 8") with what it is attached to under
     it; an annex to the instrument has its own number, one attached to an annex (a protocol's, a regulation's) is
-    numbered under it; an act the decision approves ("УТВЕРЖДЕН" / "Решением …") is an annex too."""
-    at, top, own_top, nested = [], 0, 0, 0
+    numbered under it; an act the decision approves or adopts ("УТВЕРЖДЕН" or "Принят" / "Решением …") is an annex too."""
+    at, top, own_top, nested, approved = [], 0, 0, 0, []
     for i, l in enumerate(lines):
         nxt = lines[i + 1] if i + 1 < len(lines) else ""
         m = ANNEX.match(l)
@@ -125,7 +155,43 @@ def _annexes(lines):
             own_top += 1
             top, nested = own_top, 0
             at.append((i, str(top)))
-    return at
+            approved.append(len(at) - 1)
+    return _own_numbers(lines, at, approved)
+
+
+def _stems(s):
+    return {w[:5] for w in re.findall(r"[а-яё]{5,}", s.lower())}
+
+
+def _own_numbers(lines, at, approved):
+    """An act a decision approves is headed "УТВЕРЖДЕН(О) / Решением …", not with its annex number: it takes the number
+    the decision gives it where it lists what it approves ("…, Приложение № 4"), by the act's title, so that its points
+    are cited as the decision numbers them. One the list doesn't name keeps its place in the order."""
+    if not approved:
+        return at
+    head = " ".join(lines[:at[0][0]])
+    listed = [(int(m.group(3)), _stems(m.group(1) + " " + m.group(2)))
+              for m in re.finditer(r"([^;:]{10,600}?)\(([^()]*?)[Пп]риложени[ея]\s*(?:№|N)\s*(\d+)\s*\)", head)]
+    if not listed:
+        return at
+    taken = {k for j, (_, k) in enumerate(at) if j not in approved and "_" not in k}
+    body = {j: _stems(" ".join(l for l in lines[at[j][0] + 1:at[j][0] + 16] if not BY.match(l))) for j in approved}
+    pairs = sorted(((len(t & body[j]) / len(t), j, n) for j in approved for n, t in listed if t and str(n) not in taken), reverse=True)
+    new = {}
+    for score, j, n in pairs:
+        if score >= 0.5 and j not in new and str(n) not in new.values():
+            new[j] = str(n)
+    if not new:
+        return at
+    rename = {at[j][1]: n for j, n in new.items()}
+    # (an annex the decision's list leaves unnamed keeps its own, unless another took it)
+    used = set(rename.values()) | taken
+    for j in approved:
+        k = at[j][1]
+        if k not in rename:
+            rename[k] = k if k not in used else str(max(int(x) for x in used | {k}) + 1)
+            used.add(rename[k])
+    return [(i, rename.get(k.split("_")[0], k.split("_")[0]) + ("_" + k.split("_", 1)[1] if "_" in k else "")) for i, k in at]
 
 
 def segment_ru(lines, scheme="code", ranges=None):
@@ -146,16 +212,23 @@ def segment_ru(lines, scheme="code", ranges=None):
     out, used = [], set()
     for k, (key, s, e) in enumerate(parts):
         part = lines[s:e]
+        tail = []
         if key == "" and scheme == "decision":
             sig = next((i for i, l in enumerate(part) if SIGNED.match(l)), len(part))
+            # (what follows the signature where no annex heading was found, the forms a decision approves set out after
+            # it: kept, a form to a provision, "F1"…, or whole as "A" where it names no form)
+            tail = [l for l in part[sig:] if not SIGNED.match(l)]
             part = part[:sig]
         title = None if key == "" else " ".join(x for x in part[:6] if not POINT.match(x) and not ARTICLE.match(x))[:240]
         prefix = "" if k == primary else ("D" if key == "" else f"A{key}-")
         # (the main text's chapters name themselves: a code's "Глава 15", not the annex that carries the code)
         title = None if k == primary else title
         arts = _articles(part, prefix, ranges) if counts[k] >= 3 or (key == "" and scheme == "code") else []
+        chapters = _chapters(part, f"A{key}-") if key and not arts else []
         if arts:
             provs = _cut(part, arts, title)
+        elif chapters:
+            provs = _cut(part, chapters, title, whole=True)
         else:
             provs = _cut(part, _points(part, "D" if key == "" else f"A{key}-"), title)
             if not provs and key:
@@ -165,4 +238,11 @@ def segment_ru(lines, scheme="code", ranges=None):
                 continue
             used.add(p["id"])
             out.append(p)
+        if tail and len(" ".join(tail)) > 400:
+            starts = [(i, f"F{m.group(1)}", l) for i, l in enumerate(tail) for m in [FORM.match(l)] if m]
+            forms = _cut(tail, starts) if starts else [{"id": "A", "marker": tail[0], "chapter": None, "text": "\n".join(tail[1:]).strip()}]
+            for p in forms:
+                if p["id"] not in used:
+                    used.add(p["id"])
+                    out.append(p)
     return out

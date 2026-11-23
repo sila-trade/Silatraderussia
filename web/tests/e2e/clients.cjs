@@ -10,7 +10,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   const out = []; const ok = (c, m) => out.push((c ? "PASS " : "FAIL ") + m); const errors = [];
   const start = async (vp, lang) => {
     const ctx = await browser.newContext(vp.width < 500 ? { viewport: vp, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: vp }); const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
-    await p.goto(base + "/login/"); await p.evaluate((l) => { localStorage.removeItem("sila_state"); if (l) localStorage.setItem("lang", l); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "broker", org: "mirqab", person: "p-khalid", exp: Date.now() + 36e5 })); }, lang);
+    await p.goto(base + "/login/"); await p.evaluate((l) => { localStorage.removeItem("sila_state"); if (l) localStorage.setItem("lang", l); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "broker", org: "tpartner", person: "p-orlov", exp: Date.now() + 36e5 })); }, lang);
     return { ctx, p };
   };
   // phone: cards, then a profile, then work a file from it
@@ -19,9 +19,9 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   const cards = await p.locator('a[href*="/broker/clients/?id="]').count();
   ok(cards >= 3 && /Clients/.test(await p.getByRole("tab", { selected: true }).innerText()), `desk on a phone: ${cards} client cards under the Clients tab`);
   await p.screenshot({ path: "decl/c1-desk-phone.png", fullPage: true });
-  await p.locator('a[href*="/broker/clients/?id=dhow"]').click(); await p.waitForURL(/clients\/\?id=dhow/); await p.waitForTimeout(800);
+  await p.locator('a[href*="/broker/clients/?id=dalprodukt"]').click(); await p.waitForURL(/clients\/\?id=dalprodukt/); await p.waitForTimeout(800);
   const h1 = await p.locator("h1").innerText();
-  ok(/Al-Dhow/.test(h1), `card opens the profile (${h1.trim()})`);
+  ok(/Dalprodukt/.test(h1), `card opens the profile (${h1.trim()})`);
   const hd = await p.evaluate(() => Array.from(document.querySelectorAll("main h2, main h3")).map((h) => h.textContent)); ok(hd.some((t) => t.startsWith("Company papers")) && hd.some((t) => t.startsWith("Usual suppliers")) && hd.some((t) => t.startsWith("Files")), "profile has files, papers and suppliers");
   await p.screenshot({ path: "decl/c2-profile-phone.png", fullPage: true });
   // Rospotrebnadzor's food release is Rospotrebnadzor's, in its own system after the declaration: nothing the broker owes on Sila
@@ -32,14 +32,14 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   // desktop: Desk stays highlighted on a profile; no Clients item in the menu
   ({ ctx, p } = await start({ width: 1440, height: 900 }));
   await p.goto(base + "/broker/"); await p.waitForTimeout(900); await p.screenshot({ path: "decl/c3-desk-desk.png" });
-  await p.goto(base + "/broker/clients/?id=gulf"); await p.waitForTimeout(900);
+  await p.goto(base + "/broker/clients/?id=gorizont"); await p.waitForTimeout(900);
   const nav = await p.evaluate(() => ({ active: Array.from(document.querySelectorAll("aside nav a")).filter((a) => a.className.includes("bg-accent-soft")).map((a) => a.textContent.trim()), clients: Array.from(document.querySelectorAll("aside nav a")).some((a) => a.textContent.trim() === "Clients") }));
   ok(nav.active.length === 1 && /Desk/.test(nav.active[0]) && !nav.clients, `menu: "${nav.active}" highlighted, no separate Clients item`);
   await p.screenshot({ path: "decl/c4-profile-desk.png" });
   await ctx.close();
   // Arabic phone: nothing spills sideways
   ({ ctx, p } = await start({ width: 390, height: 844 }, "ar"));
-  for (const u of ["/broker/", "/broker/clients/?id=dhow"]) { await p.goto(base + u); await p.waitForTimeout(900); ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `Arabic ${u}: no sideways overflow`); }
+  for (const u of ["/broker/", "/broker/clients/?id=dalprodukt"]) { await p.goto(base + u); await p.waitForTimeout(900); ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `Arabic ${u}: no sideways overflow`); }
   await p.goto(base + "/broker/"); await p.waitForTimeout(600); await p.screenshot({ path: "decl/c5-desk-ar.png" });
   await ctx.close();
   console.log(out.join("\n")); console.log("errors:", errors.length ? errors : "none");

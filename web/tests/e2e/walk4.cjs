@@ -21,15 +21,15 @@ let n = 0;
   const sign = async (confirm) => { const d = p.getByLabel("Review and sign"); await d.locator("input[type=checkbox]").check(); await d.getByRole("button", { name: confirm }).click(); await p.waitForTimeout(3300); };
   try {
     // 1. the broker invites a client
-    await as("broker", "mirqab", "p-khalid"); await go("/broker/");
+    await as("broker", "tpartner", "p-orlov"); await go("/broker/");
     await p.getByRole("button", { name: "Invite a client" }).click();
-    await p.fill("#inv-name", "Mytishchi Home Furnishings"); await p.fill("#inv-email", "info@salmiyahome.ru");
+    await p.fill("#inv-name", "Mytishchi Home Furnishings"); await p.fill("#inv-email", "info@mytishchihome.ru");
     await p.getByRole("button", { name: "Send the invitation" }).click(); await p.waitForTimeout(400);
     // the broker can send the same link themselves, over WhatsApp or pasted anywhere
     { const wa = await p.getByRole("dialog").getByRole("link", { name: "WhatsApp" }).getAttribute("href").catch(() => "");
       ok(/register%2F%3Finvite%3D/.test(wa) && /Mytishchi%20Home%20Furnishings/.test(wa) && await p.getByRole("dialog").getByRole("button", { name: "Copy link" }).isVisible(), "after inviting: the link to send on WhatsApp or copy");
       await p.getByRole("dialog").getByRole("button", { name: "Done" }).click(); }
-    let s = await st(); const org = Object.values(s.orgs).find((o) => o.email === "info@salmiyahome.ru");
+    let s = await st(); const org = Object.values(s.orgs).find((o) => o.email === "info@mytishchihome.ru");
     const mail = s.mails.find((m) => m.to === org.id);
     ok(org && !org.member && mail && mail.href === `/register/?invite=${org.id}`, "invitation e-mailed with a sign-up link");
     await go(`/broker/clients/?id=${org.id}`); await shot("brk-client-invited");
@@ -40,21 +40,21 @@ let n = 0;
     // 2. the client opens the invitation and registers
     await go(`/register/?invite=${org.id}`); await p.waitForTimeout(700);
     await shot("client-register");
-    ok(await p.getByText(/Al-Mirqab Customs Brokerage invited you to Sila/).isVisible(), "registration explains the invitation");
-    ok(await p.locator("#r-name").inputValue() === "Mytishchi Home Furnishings" && await p.locator("#r-email").inputValue() === "info@salmiyahome.ru", "company name and e-mail pre-filled");
-    await p.fill("#r-cr", "CR 448812"); await p.fill("#r-city", "Block 6, Street 1, Mytishchi"); await p.fill("#r-licence", "IL-2026-188410"); await p.fill("#r-customsCode", "148812"); await p.fill("#r-person", "Huda Al-Sabah"); await p.fill("#r-role", "General manager"); await p.fill("#r-personEmail", "huda@salmiyahome.ru");
+    ok(await p.getByText(/Tamozhenny Partner invited you to Sila/).isVisible(), "registration explains the invitation");
+    ok(await p.locator("#r-name").inputValue() === "Mytishchi Home Furnishings" && await p.locator("#r-email").inputValue() === "info@mytishchihome.ru", "company name and e-mail pre-filled");
+    await p.fill("#r-cr", "CR 448812"); await p.fill("#r-city", "Block 6, Street 1, Mytishchi"); await p.fill("#r-licence", "IL-2026-188410"); await p.fill("#r-customsCode", "148812"); await p.fill("#r-person", "Galina Sokolova"); await p.fill("#r-role", "General manager"); await p.fill("#r-personEmail", "huda@mytishchihome.ru");
     await p.getByRole("button", { name: "Register and start" }).click(); await p.waitForURL(/trade\/partners/); await p.waitForTimeout(800);
     // registering's second step: its papers, then the appointment
     ok(await finishRegistering(p), "the client's papers added and signed");
     s = await st();
     ok(s.orgs[org.id].member && s.orgs[org.id].verified === "pending" && s.people[`p-${org.id.slice(4)}`], "the invited company is completed, not duplicated");
-    ok(Object.values(s.orgs).filter((o) => o.email === "info@salmiyahome.ru").length === 1, "one company for the invitation");
-    ok(s.notices.some((x) => x.org === "mirqab" && /Mytishchi Home Furnishings registered on Sila/.test(x.title.en)), "broker told the client registered");
+    ok(Object.values(s.orgs).filter((o) => o.email === "info@mytishchihome.ru").length === 1, "one company for the invitation");
+    ok(s.notices.some((x) => x.org === "tpartner" && /Mytishchi Home Furnishings registered on Sila/.test(x.title.en)), "broker told the client registered");
     await shot("client-partners");
     ok(/Sila is verifying your company/.test(await p.locator("main").innerText()), "until Sila verifies it, the client signs nothing");
     // 3. Sila admin checks the company and verifies it
     const back = await p.evaluate(() => localStorage.getItem("sila_session"));
-    await as("admin", "sila", "p-mariam"); await go("/admin/verifications/"); await shot("admin-verif");
+    await as("admin", "sila", "p-grigorieva"); await go("/admin/verifications/"); await shot("admin-verif");
     ok(await p.getByText("Mytishchi Home Furnishings").first().isVisible(), "admin sees the new company to check");
     { const card = p.getByText("Mytishchi Home Furnishings").first().locator("xpath=ancestor::*[.//button[normalize-space()='Verify']][1]"); for (let i = 0; i < 12 && await card.getByRole("button", { name: "Checked with the issuer" }).count(); i++) { await card.getByRole("button", { name: "Checked with the issuer" }).first().click(); await p.waitForTimeout(400); } await card.getByRole("button", { name: "Verify", exact: true }).click(); await p.waitForTimeout(300); }
     await p.getByRole("dialog").getByRole("button", { name: "Verify", exact: true }).click(); await p.waitForTimeout(500);
@@ -63,17 +63,17 @@ let n = 0;
     await p.evaluate((x) => localStorage.setItem("sila_session", x), back); await go("/trade/partners/");
     await p.getByRole("button", { name: "Sign the appointment" }).click(); await sign("Sign appointment");
     s = await st();
-    ok(s.mandates.find((m) => m.importer === org.id && m.broker === "mirqab").state === "active", "appointment signed: active");
+    ok(s.mandates.find((m) => m.importer === org.id && m.broker === "tpartner").state === "active", "appointment signed: active");
     // 4. the broker opens the client's first file
-    await as("broker", "mirqab", "p-khalid"); await go(`/broker/clients/?id=${org.id}`);
+    await as("broker", "tpartner", "p-orlov"); await go(`/broker/clients/?id=${org.id}`);
     ok(await p.getByRole("link", { name: "Open a file" }).isVisible(), "broker can open a file for the new client");
     // 5. Sila's reading queue
-    await as("admin", "sila", "p-mariam"); await go("/admin/reviews/"); await shot("admin-reviews");
+    await as("admin", "sila", "p-grigorieva"); await go("/admin/reviews/"); await shot("admin-reviews");
     log("REVIEWS:", (await p.locator("main").innerText()).slice(0, 600).replace(/\n+/g, " | "));
     const confirmBtn = p.getByRole("button", { name: /Confirm|Correct|Save/ }).first();
     if (await confirmBtn.count()) { await confirmBtn.click(); await p.waitForTimeout(400); log("REVIEWS AFTER:", (await p.locator("main").innerText()).slice(0, 400).replace(/\n+/g, " | ")); }
     // 6. an officer looks up and scans
-    await as("customs", "fts", "p-enezi"); await go("/customs/lookup/");
+    await as("customs", "fts", "p-vasiliev"); await go("/customs/lookup/");
     await p.getByRole("button", { name: "CL-2026-0871" }).click(); await p.waitForTimeout(500); await shot("lookup-invoice");
     log("LOOKUP CL-2026-0871:", (await p.locator("main").innerText()).slice(0, 700).replace(/\n+/g, " | "));
     await p.getByRole("tab", { name: "Scan a QR" }).click(); await p.waitForTimeout(400);

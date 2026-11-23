@@ -63,14 +63,14 @@ const recorded = () => callsOf(src("actions.ts"), "goneAhead").filter((a) => a[0
 });
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" }, broker = { org: "mirqab", person: "p-khalid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" }, broker = { org: "tpartner", person: "p-orlov" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
 const open = () => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-  codes: ["1006302100"], share: true, broker: "mirqab", payment: "lc", billKind: "swb",
+  codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb",
 }) as string;
 /** what a party's pages for the file say, in English, as the walks read them */
 const said = (org: string, id: string, a: { org: string; person: string }) => {
@@ -105,7 +105,7 @@ describe("a step taken with something still open", () => {
     FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf("inv"), "link", undefined, { number: "INV-1" });
     const w = file(id).wentAhead!.find((x) => x.step === "credit:early")!;
     expect(w).toMatchObject({ type: "INV", open: [{ code: "before_credit", reason: { en: "The letter of credit isn't in yet" } }] });
-    for (const [org, a] of [["gulf", imp], ["ningbo", supplier]] as const) {
+    for (const [org, a] of [["gorizont", imp], ["ningbo", supplier]] as const) {
       const p = said(org, id, a);
       expect(p.headings, org).toContain("Commercial invoice sent");
       expect(p.words, org).toContain("The letter of credit isn't in yet");
@@ -113,17 +113,17 @@ describe("a step taken with something still open", () => {
       expect(p.events.join("\n"), org).not.toMatch(/still open: .*\byou/i);
     }
     // (the broker reads nothing of the credit: view.ts)
-    expect(said("mirqab", id, broker).headings).not.toContain("Commercial invoice sent");
+    expect(said("tpartner", id, broker).headings).not.toContain("Commercial invoice sent");
   });
 
   it("the declaration prepared with something open is the importer's side's: never the supplier's", () => {
     const id = open();
-    COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+    COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     COMMANDS.acceptShipment(st, broker, id);
     COMMANDS.prepareDeclaration(st, broker, id);
     expect(file(id).wentAhead?.some((x) => x.step === "prepare")).toBe(true);
-    expect(said("mirqab", id, broker).headings).toContain("Declaration prepared");
-    expect(said("gulf", id, imp).headings).toContain("Declaration prepared");
+    expect(said("tpartner", id, broker).headings).toContain("Declaration prepared");
+    expect(said("gorizont", id, imp).headings).toContain("Declaration prepared");
     const s = viewFor(st, "ningbo").shipments.find((x) => x.id === id)!;
     expect(s.wentAhead?.some((x) => x.step === "prepare") ?? false).toBe(false);
     expect(s.events.some((e) => /still open/.test(e.action.en))).toBe(false);

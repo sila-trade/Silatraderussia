@@ -21,7 +21,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // one is told so as its next step.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 let st: State;
 const person = (org: string) => Object.values(st.people).find((p) => p.org === org && !p.left)!.id;
 const actor = (org: string) => ({ org, person: person(org) });
@@ -33,7 +33,7 @@ const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: st
 const take = (id: string) => { const s = file(id); if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id); COMMANDS.appointBroker(st, imp, file(id).broker!, true, id); return id; };
 const open = (more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-  codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more,
+  codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more,
 }) as string);
 function planOf(id: string, org: string) {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, o = v.orgs[org];
@@ -47,49 +47,49 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("a forwarder, line or agent declines what it was asked for", () => {
   it("the buyer's forwarder declines the booking: its link stops, and the importer names another", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra", codes: ["1006302100"] });
-    const wafra = actor("wafra");
-    expect(canDeclineRequest(file(id), wafra)).toBe(true);
-    expect(() => COMMANDS.declineRequest(st, wafra, id, " ")).toThrow(expect.objectContaining({ code: "no_reason" }));
-    COMMANDS.declineRequest(st, wafra, id, "No space on Ningbo sailings this month");
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput", codes: ["1006302100"] });
+    const severput = actor("severput");
+    expect(canDeclineRequest(file(id), severput)).toBe(true);
+    expect(() => COMMANDS.declineRequest(st, severput, id, " ")).toThrow(expect.objectContaining({ code: "no_reason" }));
+    COMMANDS.declineRequest(st, severput, id, "No space on Ningbo sailings this month");
     const s = file(id);
     expect(s.forwarder).toBeUndefined();
     // the buyer's transport document waits with the importer, not the supplier
-    expect(item(id, "BL").owner).toBe("gulf");
-    expect(st.requests.filter((r) => r.shipment === id && r.to === "wafra" && r.state === "open")).toHaveLength(0);
-    expect(s.turnedDown?.at(-1)).toMatchObject({ org: "wafra", as: "forwarder", reason: "No space on Ningbo sailings this month" });
-    expect(st.notices.some((x) => x.org === "gulf" && /declined the booking/.test(x.title.en))).toBe(true);
-    const p = planOf(id, "gulf");
+    expect(item(id, "BL").owner).toBe("gorizont");
+    expect(st.requests.filter((r) => r.shipment === id && r.to === "severput" && r.state === "open")).toHaveLength(0);
+    expect(s.turnedDown?.at(-1)).toMatchObject({ org: "severput", as: "forwarder", reason: "No space on Ningbo sailings this month" });
+    expect(st.notices.some((x) => x.org === "gorizont" && /declined the booking/.test(x.title.en))).toBe(true);
+    const p = planOf(id, "gorizont");
     expect(p.title).toBe("Severny Put Logistics declined the booking");
     expect(p.primary?.kind).toBe("details");
     // naming another takes the step away
-    COMMANDS.correctDetails(st, imp, id, { forwarder: "wafra" });
-    expect(item(id, "BL").owner).toBe("wafra");
-    expect(planOf(id, "gulf").title).not.toMatch(/declined/);
+    COMMANDS.correctDetails(st, imp, id, { forwarder: "severput" });
+    expect(item(id, "BL").owner).toBe("severput");
+    expect(planOf(id, "gorizont").title).not.toMatch(/declined/);
   });
 
   it("the forwarder named after another declined is asked for what the first was, its freight invoice still after the loading (manual run E2)", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra", codes: ["1006302100"] });
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput", codes: ["1006302100"] });
     COMMANDS.answerOrder(st, supplier, id, true);
     const pi = item(id, "PROFORMA");
     FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined,
       { number: "PI-1", currency: "USD", total: 100, lines: [{ desc: { en: "Rice", ar: "أرز" }, hs: "", qty: 10, unit: "kg", unitPrice: 10, value: 100, netKg: 0, grossKg: 0, packages: 0, origin: "" }] });
-    const asked = () => st.requests.filter((r) => r.shipment === id && r.to === "wafra" && r.state === "open").flatMap((r) => r.keys.map((k) => file(id).checklist.find((i) => i.key === k)!.type)).sort();
+    const asked = () => st.requests.filter((r) => r.shipment === id && r.to === "severput" && r.state === "open").flatMap((r) => r.keys.map((k) => file(id).checklist.find((i) => i.key === k)!.type)).sort();
     const first = asked();
     expect(first).not.toContain("FREIGHT");
-    COMMANDS.declineRequest(st, actor("wafra"), id, "No space on Ningbo sailings this month");
+    COMMANDS.declineRequest(st, actor("severput"), id, "No space on Ningbo sailings this month");
     st.mails.length = 0;
-    COMMANDS.correctDetails(st, imp, id, { forwarder: "wafra" });
+    COMMANDS.correctDetails(st, imp, id, { forwarder: "severput" });
     // (it was asked for 3 documents, its freight invoice among them, where the first was asked for 2)
     expect(asked()).toEqual(first);
-    const mail = st.mails.find((m) => m.shipment === id && m.to === "wafra" && m.kind === "documents_asked")!;
+    const mail = st.mails.find((m) => m.shipment === id && m.to === "severput" && m.kind === "documents_asked")!;
     expect(mail.subject.en).toMatch(new RegExp(`needs ${first.length} documents`));
   });
 
   it("the supplier declining the order is news to the importer, e-mailed at once: there is nothing to correct", () => {
     const id = open();
     COMMANDS.answerOrder(st, supplier, id, false, "We can't make the goods by the date asked");
-    const told = st.mails.filter((m) => m.shipment === id && m.to === "gulf" && /declined the order/.test(m.subject.en));
+    const told = st.mails.filter((m) => m.shipment === id && m.to === "gorizont" && /declined the order/.test(m.subject.en));
     expect(told.length).toBeGreaterThan(0);
     expect(told.every((m) => m.kind === "declined")).toBe(true);
   });
@@ -108,7 +108,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     expect(s.line).toBeUndefined();
     expect(item(id, "BL").owner).toBe("ningbo");
     expect(st.notices.some((x) => x.org === "ningbo" && /declined the sea waybill/.test(x.title.en))).toBe(true);
-    expect(st.notices.find((x) => x.org === "gulf" && /declined the sea waybill/.test(x.title.en))!.title.ar).toMatch(/^اعتذر الخط الملاحي /);
+    expect(st.notices.find((x) => x.org === "gorizont" && /declined the sea waybill/.test(x.title.en))!.title.ar).toMatch(/^اعتذر الخط الملاحي /);
     // e-mailed at once, as news of the file: nothing was sent to correct (they went as correction e-mails, 9 November)
     const told = st.mails.filter((m) => m.shipment === id && /declined the sea waybill/.test(m.subject.en));
     expect(told.length).toBeGreaterThan(0);
@@ -116,7 +116,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     expect(MAIL.declined.ask).toBeUndefined();
     expect(AT_ONCE.has("declined")).toBe(true);
     const p = planOf(id, "ningbo");
-    expect(p.title).toBe("Pearl Gulf Line declined the sea waybill");
+    expect(p.title).toBe("Pearl Eurasia Line declined the sea waybill");
     expect(p.body).toMatch(/We don't carry this cargo/);
     // its link, opened again, says it declined and opens nothing of the file (D247); asked again, it opens
     const its = () => st.requests.filter((r) => r.shipment === id && r.to === "pearl").at(-1)!;
@@ -132,10 +132,10 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     expect(item(id, "DO").owner).toBe("gma");
     COMMANDS.declineRequest(st, actor("gma"), id, "We don't act for this line");
     // named in Arabic by the part it declined, the shipping agent, not "the carrier"
-    expect(st.notices.find((x) => x.org === "gulf" && /declined the delivery order/.test(x.title.en))!.title.ar).toMatch(/^اعتذر الوكيل الملاحي /);
+    expect(st.notices.find((x) => x.org === "gorizont" && /declined the delivery order/.test(x.title.en))!.title.ar).toMatch(/^اعتذر الوكيل الملاحي /);
     expect(file(id).agent).toBeUndefined();
     expect(item(id, "DO").owner).not.toBe("gma");
-    for (const org of ["gulf", "mirqab"]) {
+    for (const org of ["gorizont", "tpartner"]) {
       const p = planOf(id, org);
       expect(p.title).toBe("Nevsky Shipping Agency declined the delivery order");
       expect(p.primary?.kind).toBe("sheet");
@@ -149,14 +149,14 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     COMMANDS.askLine(st, supplier, id, "pearl");
     expect(item(id, "DO").owner).toBe("pearl");
     const offer = (org: string) => sheetWords(st, file(id), item(id, "DO"), actor(org), Date.parse(AT)).askAgent?.en;
-    expect(offer("mirqab")).toBe("Ask another agent for it");
-    expect(offer("gulf")).toBe("Ask another agent for it");
+    expect(offer("tpartner")).toBe("Ask another agent for it");
+    expect(offer("gorizont")).toBe("Ask another agent for it");
     expect(offer("pearl")).toBeUndefined();
-    COMMANDS.askForOrder(st, actor("mirqab"), id, "gma");
+    COMMANDS.askForOrder(st, actor("tpartner"), id, "gma");
     expect(item(id, "DO").owner).toBe("gma");
     // the one asked declines: the delivery order is the broker's to collect, and it asks the agent that acts for the line
     COMMANDS.declineRequest(st, actor("gma"), id, "We don't act for this line");
-    expect(offer("mirqab")).toBe("Ask the shipping agent for it");
+    expect(offer("tpartner")).toBe("Ask the shipping agent for it");
   });
 
   it("an agent named by its company and e-mail is listed for the mode of the file it was named on (R13)", () => {
@@ -168,51 +168,51 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
 
   it("a broker ends its appointment mid-file: the file waits for a broker, and the importer is told to name another (R15)", () => {
     const id = open({ forwarder: undefined });
-    expect(file(id).broker).toBe("mirqab");
-    const m = st.mandates.find((x) => x.importer === "gulf" && x.broker === "mirqab" && x.state === "active")!;
-    COMMANDS.endMandate(st, actor("mirqab"), m.id);
+    expect(file(id).broker).toBe("tpartner");
+    const m = st.mandates.find((x) => x.importer === "gorizont" && x.broker === "tpartner" && x.state === "active")!;
+    COMMANDS.endMandate(st, actor("tpartner"), m.id);
     expect(file(id).broker).toBeUndefined();
-    expect(st.notices.some((x) => x.org === "gulf" && /ended its appointment as your customs broker/.test(x.title.en) && /Name another broker/.test(x.body.en))).toBe(true);
+    expect(st.notices.some((x) => x.org === "gorizont" && /ended its appointment as your customs broker/.test(x.title.en) && /Name another broker/.test(x.body.en))).toBe(true);
   });
 
   it("nothing to decline once it has sent a document, and only for what it was asked", () => {
-    const id = open({ incoterm: "FOB Ningbo", forwarder: "wafra", codes: ["1006302100"] });
+    const id = open({ incoterm: "FOB Ningbo", forwarder: "severput", codes: ["1006302100"] });
     expect(() => COMMANDS.declineRequest(st, supplier, id, "No")).toThrow(expect.objectContaining({ code: "not_asked" }));
-    FORM.submitDocument(st, actor("wafra"), id, item(id, "BL").key, pdf("BL"), "link", { dates: { etd: AT, eta: "2026-10-20T09:00:00.000Z" } }, { number: "SWB-1", consignee: "gulf" });
+    FORM.submitDocument(st, actor("severput"), id, item(id, "BL").key, pdf("BL"), "link", { dates: { etd: AT, eta: "2026-10-20T09:00:00.000Z" } }, { number: "SWB-1", consignee: "gorizont" });
     expect(isOpen(item(id, "BL"))).toBe(false);
-    expect(canDeclineRequest(file(id), actor("wafra"))).toBe(false);
-    expect(() => COMMANDS.declineRequest(st, actor("wafra"), id, "Too late")).toThrow(expect.objectContaining({ code: "not_asked" }));
+    expect(canDeclineRequest(file(id), actor("severput"))).toBe(false);
+    expect(() => COMMANDS.declineRequest(st, actor("severput"), id, "Too late")).toThrow(expect.objectContaining({ code: "not_asked" }));
   });
   it("the broker the forwarder named declines the shipment: the forwarder is told and names another, and the importer reads why (R15)", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["1006302100"], share: false,
-      payment: "open", billKind: "swb", forwarder: "wafra", clearance: { as: "forwarder", org: "wafra" } }) as string;
-    const wafra = actor("wafra"), mirqab = actor("mirqab");
-    COMMANDS.nameBroker(st, wafra, id, "mirqab");
-    COMMANDS.appointBroker(st, imp, "mirqab", false, id);
-    expect(file(id).awaitingBroker).toBe("mirqab");
+      payment: "open", billKind: "swb", forwarder: "severput", clearance: { as: "forwarder", org: "severput" } }) as string;
+    const severput = actor("severput"), tpartner = actor("tpartner");
+    COMMANDS.nameBroker(st, severput, id, "tpartner");
+    COMMANDS.appointBroker(st, imp, "tpartner", false, id);
+    expect(file(id).awaitingBroker).toBe("tpartner");
     // the brokerage's requests list the shipment until it answers
     st.asked = [askedBrief(st, file(id))];
-    COMMANDS.declineShipment(st, mirqab, id, "We do not clear furniture this month");
+    COMMANDS.declineShipment(st, tpartner, id, "We do not clear furniture this month");
     const s = file(id);
     expect(st.asked).toEqual([]);
-    expect(s.brokerDeclined).toMatchObject({ org: "mirqab", reason: "We do not clear furniture this month" });
+    expect(s.brokerDeclined).toMatchObject({ org: "tpartner", reason: "We do not clear furniture this month" });
     expect(s.clearance?.named).toBeUndefined();
-    expect(canNameBroker(s, wafra)).toBe(true);
-    expect(st.notices.some((x) => x.org === "wafra" && /declined to clear shipment/.test(x.title.en))).toBe(true);
-    expect(st.notices.some((x) => x.org === "gulf" && /declined shipment/.test(x.title.en) && /names another broker, or choose one yourself/.test(x.body.en))).toBe(true);
-    const p = planOf(id, "wafra");
+    expect(canNameBroker(s, severput)).toBe(true);
+    expect(st.notices.some((x) => x.org === "severput" && /declined to clear shipment/.test(x.title.en))).toBe(true);
+    expect(st.notices.some((x) => x.org === "gorizont" && /declined shipment/.test(x.title.en) && /names another broker, or choose one yourself/.test(x.body.en))).toBe(true);
+    const p = planOf(id, "severput");
     expect(p.title).toMatch(/declined to clear shipment/);
     expect(p.body).toMatch(/We do not clear furniture this month/);
     // it names another; once a broker has the file, the decline is history
-    COMMANDS.nameBroker(st, wafra, id, "bahar");
-    expect(canNameBroker(file(id), wafra)).toBe(false);
+    COMMANDS.nameBroker(st, severput, id, "deklarant");
+    expect(canNameBroker(file(id), severput)).toBe(false);
   });
 
   it("an importer whose broker declines the shipment reads who declined and why on its file (R15)", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" }) as string;
-    COMMANDS.appointBroker(st, imp, "mirqab", false, id);
-    COMMANDS.declineShipment(st, actor("mirqab"), id, "No capacity this week");
-    const p = planOf(id, "gulf");
+    COMMANDS.appointBroker(st, imp, "tpartner", false, id);
+    COMMANDS.declineShipment(st, actor("tpartner"), id, "No capacity this week");
+    const p = planOf(id, "gorizont");
     expect(p.title).toMatch(/declined shipment/);
     expect(p.body).toMatch(/No capacity this week/);
     expect(p.primary?.kind).toBe("broker");
@@ -220,13 +220,13 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
 
   it("the broker window says the brokerage declined this shipment, puts it last and doesn't choose it (manual run E2)", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" }) as string;
-    COMMANDS.appointBroker(st, imp, "mirqab", false, id);
-    COMMANDS.declineShipment(st, actor("mirqab"), id, "No capacity this week.");
+    COMMANDS.appointBroker(st, imp, "tpartner", false, id);
+    COMMANDS.declineShipment(st, actor("tpartner"), id, "No capacity this week.");
     const w = brokerChoices(st, file(id));
-    const c = w.choices.find((x) => x.id === "mirqab")!;
+    const c = w.choices.find((x) => x.id === "tpartner")!;
     expect(c.note.en).toMatch(/^Declined this shipment on .+: "No capacity this week\."$/);
     expect(c.note.ar).toMatch(/^اعتذر عن هذه الشحنة في .+: «No capacity this week»\.$/);
-    expect(w.choices.at(-1)!.id).toBe("mirqab");
-    expect(w.first?.id).not.toBe("mirqab");
+    expect(w.choices.at(-1)!.id).toBe("tpartner");
+    expect(w.first?.id).not.toBe("tpartner");
   });
 });

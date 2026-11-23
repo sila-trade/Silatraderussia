@@ -159,9 +159,9 @@ let t;
   st = await until(col, (x) => item(x, leds, "PL")?.state === "needs_correction");
   ok(item(st, leds, "PL")?.state === "needs_correction" && /marks/.test(item(st, leds, "PL")?.reason?.en ?? ""), "the broker sends the packing list back with its reason");
   await shot("broker-returned-supplier", sp, linkUrl, supAr);
-  ok(/Al-Waha Customs Clearance asked for the correction/.test(await main(sp)), "the supplier is told who asked for the correction");
+  ok(/Oazis Customs Clearance asked for the correction/.test(await main(sp)), "the supplier is told who asked for the correction");
   await shot("broker-returned-importer", col, `${B}/trade/shipment/?id=${leds}`, colAr);
-  ok(/Al-Waha Customs Clearance asked for the correction/.test(await main(col)), "the importer is told who asked for the correction");
+  ok(/Oazis Customs Clearance asked for the correction/.test(await main(col)), "the importer is told who asked for the correction");
   await shot("broker-returned-broker", brk, `${B}/broker/file/?id=${leds}`);
 
   // ================================================================ a second file: the supplier declines the order

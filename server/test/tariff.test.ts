@@ -46,8 +46,8 @@ afterAll(async () => { await close(); });
 describe("the supplier's invoice decides the approvals", () => {
   it("the invoice's codes for dates add the plant releases the importer's line didn't call for", async () => {
     // the importer picked the date molasses line: the health certificate alone (Rospotrebnadzor releases it in its own system)
-    const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA",
-      locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["2009891100"], share: false }])).result as string;
+    const id = (await run(seat("trade", "dalprodukt", "p-slebedev"), "createShipment", [{ mode: "land", country: "SA",
+      locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP", codes: ["2009891100"], share: false }])).result as string;
     const before = await fileOf(id);
     expect(types(before)).toEqual(expect.arrayContaining(["HEALTH"]));
     expect(types(before)).not.toContain("FOOD");
@@ -76,8 +76,8 @@ describe("the supplier's invoice decides the approvals", () => {
 
 describe("a new version of the EAEU tariff", () => {
   it("reaches the files not yet declared: what their lines no longer call for leaves them, once per version", async () => {
-    const IMP = seat("trade", "dhow", "p-saud");
-    const id = (await run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab",
+    const IMP = seat("trade", "dalprodukt", "p-slebedev");
+    const id = (await run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "tpartner",
       currency: "SAR", incoterm: "DAP", codes: ["0804100000"], share: false }])).result as string;
     const phyto = (await fileOf(id)).checklist.find((i) => i.type === "PHYTO")!.key;
     // the dates line no longer calls for any agency's release
@@ -99,8 +99,8 @@ describe("a new version of the EAEU tariff", () => {
 });
 
 describe("the goods are their lines in the EAEU tariff", () => {
-  const IMP = seat("trade", "dhow", "p-saud");
-  const base = { mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", share: false };
+  const IMP = seat("trade", "dalprodukt", "p-slebedev");
+  const base = { mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP", share: false };
 
   it("opens a file only for goods picked from the tariff, and never for prohibited ones", async () => {
     await expect(run(IMP, "createShipment", [base])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
@@ -146,8 +146,8 @@ describe("the goods are their lines in the EAEU tariff", () => {
 });
 
 describe("where the goods leave from is a place of UN/LOCODE's", () => {
-  const IMP = seat("trade", "dhow", "p-saud");
-  const base = { mode: "land", country: "SA", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP", codes: ["2009891100"], share: false };
+  const IMP = seat("trade", "dalprodukt", "p-slebedev");
+  const base = { mode: "land", country: "SA", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP", codes: ["2009891100"], share: false };
   it("takes the place's name from UN/LOCODE, and only a place in the country the goods leave from", async () => {
     await expect(run(IMP, "createShipment", [{ ...base, locode: "SAZZZ" }])).rejects.toMatchObject({ refused: "place_from_list" });
     await expect(run(IMP, "createShipment", [{ ...base, locode: "AEJEA" }])).rejects.toMatchObject({ refused: "place_country" });
@@ -168,7 +168,7 @@ describe("where the goods leave from is a place of UN/LOCODE's", () => {
 
 describe("an invoice's incoterm is one of Incoterms 2020's rules", () => {
   it("takes the rule and its place, and refuses a term that isn't a rule", async () => {
-    const id = (await run(seat("trade", "dhow", "p-saud"), "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "mirqab", currency: "SAR", incoterm: "DAP Pogranichny", codes: ["2009891100"], share: false }])).result as string;
+    const id = (await run(seat("trade", "dalprodukt", "p-slebedev"), "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny", etd: day(2), eta: day(4), exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP Pogranichny", codes: ["2009891100"], share: false }])).result as string;
     const inv = (await fileOf(id)).checklist.find((i) => i.type === "INV")!;
     const supplier = await supplierOf(id, "najd", "p-qahtani");
     const lines = [line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "2009891100", 4000, "kg", 7, 4000, 4900, 400, "SA")];
@@ -180,14 +180,14 @@ describe("an invoice's incoterm is one of Incoterms 2020's rules", () => {
 
 describe("a measure from an agency's circular names codes of the EAEU tariff", () => {
   it("takes a code a line of the tariff falls under, and no other", async () => {
-    const SILA = seat("admin", "sila", "p-mariam");
+    const SILA = seat("admin", "sila", "p-grigorieva");
     const m = { body: "rsn", ref: "RPN-M-2026-090", issued: "2026-10-01T09:00:00+03:00", product: { en: "Processed cheese", ar: "جبن مطبوخ" }, countries: [], action: "test", hazard: { en: "Listeria", ar: "ليستيريا" } };
     await expect(run(SILA, "publishBan", [{ ...m, hs: ["9999"] }])).rejects.toMatchObject({ refused: "hs_not_in_tariff" });
     await run(SILA, "publishBan", [{ ...m, hs: ["040630"] }]);
     expect((await dbState(pool)).measures?.some((x) => x.ref === "RPN-M-2026-090" && x.hs === "040630" && x.action === "test")).toBe(true);
   });
   it("comes onto Sila only from the circular: an agency's officer has no command to add one", async () => {
-    await expect(run(seat("agency", "rsn", "p-dana"), "addMeasure", [{ ref: "X", hs: "040630" }])).rejects.toBeTruthy();
+    await expect(run(seat("agency", "rsn", "p-belova"), "addMeasure", [{ ref: "X", hs: "040630" }])).rejects.toBeTruthy();
   });
 });
 

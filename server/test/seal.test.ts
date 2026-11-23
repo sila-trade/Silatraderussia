@@ -138,8 +138,8 @@ describe("Sila's PDFs, sealed", () => {
 
   it("the filing package goes out sealed, and its fingerprint is the sealed file's", async () => {
     const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('k@seal.example', 'k', now()) returning id")).rows[0].id;
-    await pool.query("update people set user_id = $1 where id = 'p-khalid'", [user]);
-    const token = (await createSession(pool, user, { mfaDone: true, person: "p-khalid" })).token;
+    await pool.query("update people set user_id = $1 where id = 'p-orlov'", [user]);
+    const token = (await createSession(pool, user, { mfaDone: true, person: "p-orlov" })).token;
     const r = await app.inject({ method: "GET", url: "/api/files/SF-26-0412/package", cookies: { sila_session: token } });
     expect(r.statusCode).toBe(200);
     expect(checkSeal(r.rawPayload, cert.pem)).toBe("Sila test seal");

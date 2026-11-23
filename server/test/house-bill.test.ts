@@ -15,28 +15,28 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // is asked of the forwarder's side, not of the line's shipping agent (engine.ts underHouseBill, agentOf).
 
 const AT = "2026-11-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000 });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
-  codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30", ...more,
+  codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30", ...more,
 } as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
   resetEnv(); setEnv({ fabricate: false }); st = seed(AT);
   // a consolidator at origin, which issues its own house bills
-  st.orgs.nbcon = { ...st.orgs.wafra, id: "nbcon", country: "CN", name: { en: "Ningbo Consol Logistics", ar: "Ningbo Consol Logistics" }, short: { en: "Ningbo Consol", ar: "Ningbo Consol" }, email: "ops@nbconsol.cn" };
-  st.people["p-nbcon"] = { ...Object.values(st.people).find((p) => p.org === "wafra")!, id: "p-nbcon", org: "nbcon", email: "ops@nbconsol.cn" };
+  st.orgs.nbcon = { ...st.orgs.severput, id: "nbcon", country: "CN", name: { en: "Ningbo Consol Logistics", ar: "Ningbo Consol Logistics" }, short: { en: "Ningbo Consol", ar: "Ningbo Consol" }, email: "ops@nbconsol.cn" };
+  st.people["p-nbcon"] = { ...Object.values(st.people).find((p) => p.org === "severput")!, id: "p-nbcon", org: "nbcon", email: "ops@nbconsol.cn" };
 });
 
 describe("the delivery order under a forwarder's house bill", () => {
   it("is the carrier's agent's until a forwarder's bill is in, then the forwarder's agent's", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder: "nbcon", currency: "USD", incoterm: "FOB Ningbo",
-      codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30" } as NewShipment) as string;
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30" } as NewShipment) as string;
     expect(underHouseBill(st, file(id))).toBe(false);
     // (the bill is the forwarder's to send: its own house bill is expected, and the agent it names is told so as it
     // comes in; run J, 10 November, where the agent was told "the airline's cargo agent")
@@ -49,15 +49,15 @@ describe("the delivery order under a forwarder's house bill", () => {
     expect(deliveryOrderFirstWords(st, file(id)).en).toContain("which the forwarder's agent at the port issues");
     // the forwarders here are offered beside the shipping agents, the consolidator abroad not among them
     const offered = agentsFor(st, "sea", file(id)).map((x) => x.org.id);
-    expect(offered).toContain("wafra");
+    expect(offered).toContain("severput");
     expect(offered).not.toContain("nbcon");
   });
 
   it("puts the forwarder on the file first where it is in Russia, and the carrier on the bill first otherwise", () => {
-    const id = open({ forwarder: "wafra" });
-    FORM.submitDocument(st, { org: "wafra", person: Object.values(st.people).find((p) => p.org === "wafra")!.id }, id, item(id, "BL").key, pdf("hbl2"), "link", undefined, { number: "WAFHB2611" });
+    const id = open({ forwarder: "severput" });
+    FORM.submitDocument(st, { org: "severput", person: Object.values(st.people).find((p) => p.org === "severput")!.id }, id, item(id, "BL").key, pdf("hbl2"), "link", undefined, { number: "WAFHB2611" });
     expect(underHouseBill(st, file(id))).toBe(true);
-    expect(agentsFor(st, "sea", file(id))[0]).toMatchObject({ org: { id: "wafra" }, label: { en: "Severny Put Logistics (issued the house bill)" } });
+    expect(agentsFor(st, "sea", file(id))[0]).toMatchObject({ org: { id: "severput" }, label: { en: "Severny Put Logistics (issued the house bill)" } });
     // a line's own bill: the line's agents only
     const line = open();
     expect(underHouseBill(st, file(line))).toBe(false);

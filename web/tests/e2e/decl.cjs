@@ -11,13 +11,13 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   page.on("dialog", (d) => d.accept());
   const out = []; const ok = (c, m) => out.push((c ? "PASS " : "FAIL ") + m);
-  await page.goto(base + "/login/"); await page.evaluate(() => { localStorage.removeItem("sila_state"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "broker", org: "mirqab", person: "p-khalid", exp: Date.now() + 36e5 })); });
+  await page.goto(base + "/login/"); await page.evaluate(() => { localStorage.removeItem("sila_state"); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "broker", org: "tpartner", person: "p-orlov", exp: Date.now() + 36e5 })); });
   const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("sila_state")));
   const decl = async () => (await state()).shipments.find((s) => s.id === "SF-26-0398").declaration;
   // a file is started again from Sila's admin menu, then the page it was on opens again
   const restore = async (id) => {
     const back = page.url(); const prev = await page.evaluate(() => localStorage.getItem("sila_session"));
-    await page.evaluate((p) => { const s = JSON.parse(p); localStorage.setItem("sila_session", JSON.stringify({ ...s, ws: "admin", org: "sila", person: "p-mariam" })); }, prev);
+    await page.evaluate((p) => { const s = JSON.parse(p); localStorage.setItem("sila_session", JSON.stringify({ ...s, ws: "admin", org: "sila", person: "p-grigorieva" })); }, prev);
     await page.goto(base + "/admin/reset/"); await page.waitForTimeout(800);
     await page.locator("li", { hasText: id }).getByRole("button", { name: "Start again" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Start again" }).click(); await page.waitForTimeout(500);
     await page.evaluate((p) => localStorage.setItem("sila_session", p), prev); await page.goto(back); await page.waitForTimeout(800);
@@ -36,14 +36,14 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
     if (round === 1) await page.screenshot({ path: "decl/1-start.png" });
     await page.getByRole("button", { name: "Approve and sign" }).click(); await page.waitForTimeout(500); await sign();
     d = await decl(); const b1 = await badge();
-    ok(d.state === "approved" && d.approvedBy === "p-khalid" && /Approved\. File it in the customs system/.test(b1) && await page.locator("li[aria-current=step]", { hasText: "File in the customs system" }).count() === 1,
+    ok(d.state === "approved" && d.approvedBy === "p-orlov" && /Approved\. File it in the customs system/.test(b1) && await page.locator("li[aria-current=step]", { hasText: "File in the customs system" }).count() === 1,
       `round ${round}: approved, Sila's last step; "${b1}", filing in the customs system is the step in hand`);
     if (round === 1) await page.screenshot({ path: "decl/2-approved.png" });
     // the one thing after it: the number the customs system gives, recorded here (no duty, result or release to copy back)
     ok(await page.locator("#filed-no").count() === 1 && !(await page.getByRole("button", { name: /Record the (result|release)/ }).count()), `round ${round}: only the customs system's number is asked`);
     // the importer sees the file declared, with nothing more to do
     { const prev = await page.evaluate(() => localStorage.getItem("sila_session"));
-      await page.evaluate((p) => { const s = JSON.parse(p); localStorage.setItem("sila_session", JSON.stringify({ ...s, ws: "trade", org: "dhow", person: "p-saud" })); }, prev);
+      await page.evaluate((p) => { const s = JSON.parse(p); localStorage.setItem("sila_session", JSON.stringify({ ...s, ws: "trade", org: "dalprodukt", person: "p-slebedev" })); }, prev);
       await page.goto(base + "/trade/shipment/?id=SF-26-0398"); await page.waitForTimeout(900);
       const next = await page.locator("section[aria-label='Next step']").innerText();
       // (Rospotrebnadzor decides on the spices in its own system: the card names it instead)
@@ -73,7 +73,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   await page.waitForTimeout(500); ok(!(await page.getByRole("button", { name: "Start this file again" }).count()), "no reset on the file's History tab");
   // Sila's admin starts every file again from its menu
   { const prev = await page.evaluate(() => localStorage.getItem("sila_session"));
-    await page.evaluate((p) => { const s = JSON.parse(p); localStorage.setItem("sila_session", JSON.stringify({ ...s, ws: "admin", org: "sila", person: "p-mariam" })); }, prev);
+    await page.evaluate((p) => { const s = JSON.parse(p); localStorage.setItem("sila_session", JSON.stringify({ ...s, ws: "admin", org: "sila", person: "p-grigorieva" })); }, prev);
     await page.goto(base + "/admin/reset/"); await page.waitForTimeout(800);
     ok(await page.locator("nav a", { hasText: "Start over" }).count() > 0, "the admin menu has Start over");
     await page.getByRole("button", { name: "Start every file again" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Start over" }).click(); await page.waitForTimeout(600);

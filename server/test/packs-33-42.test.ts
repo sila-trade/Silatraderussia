@@ -20,7 +20,7 @@ const OUT = process.env.PACKS_LOG;
 const log = (x: string) => { if (OUT) appendFileSync(OUT, x + "\n"); };
 const NOW = "2026-11-09T08:00:00.000Z";
 type A = { org: string; person: string };
-const imp: A = { org: "gulf", person: "p-fatima" }, sup: A = { org: "tawfiq", person: "p-tawfiq" };
+const imp: A = { org: "gorizont", person: "p-sokolova" }, sup: A = { org: "tawfiq", person: "p-tawfiq" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 // (a Saudi supplier's certificate of origin isn't asked in Russia, its goods claiming no tariff preference: the pack's
@@ -46,7 +46,7 @@ const lines = (ls: F[], { model = false, prices = {} as Record<number, number> }
 });
 const open = (f: F, more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, {
   country: f.lines[0].origin, from: "SA", exporter: "tawfiq", currency: f.currency, incoterm: f.incoterm, codes: [...new Set(f.lines.map((l: F) => l.hs))] as string[],
-  value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, ...more } as NewShipment) as string;
+  value: Math.round(f.total), share: true, broker: "tpartner", autoRelease: true, ...more } as NewShipment) as string;
 const pay = { payBank: SUP.bank.name, payBic: SUP.bank.bic, payAccount: SUP.bank.account };
 const rule = (f: F) => f.incoterm.split(" ")[0];
 const proforma = (id: string, f: F, withBank = true) => send(id, sup, "PROFORMA", { number: f.proformaNo, date: f.dates.pi, currency: f.currency, incoterm: rule(f), total: f.total, lines: lines(f.lines), ...(withBank ? pay : {}) });
@@ -80,7 +80,7 @@ describe("packs 33 to 42 through Sila's rules", () => {
     invoice(id, f, { tag: "inv-v2" });
     expect(check(id, "proforma")[0]).toMatch(/^pass/);
     coo(id, f);
-    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
+    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gorizont" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
     log(`33 originals: ${JSON.stringify(file(id).originals)}`);
     COMMANDS.correctDetails(st, imp, id, { agent: LINE });
     COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);
@@ -99,7 +99,7 @@ describe("packs 33 to 42 through Sila's rules", () => {
     log(`34 asked: ${asked(id)}`);
     coo(id, f);
     if (has(id, "INSCERT")) send(id, sup, "INSCERT", { number: f.insurance.number, date: f.dates.ins, currency: f.currency, total: f.insurance.sum, effective: f.dates.awb });
-    const awbDoc = (no: string, tag: string) => send(id, sup, "AWB", { number: no, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Jeddah", polCode: "SAJED", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gulf" }, tag, { etd: f.dates.awb, eta: f.dates.eta });
+    const awbDoc = (no: string, tag: string) => send(id, sup, "AWB", { number: no, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Jeddah", polCode: "SAJED", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gorizont" }, tag, { etd: f.dates.awb, eta: f.dates.eta });
     awbDoc(f.badAwb, "awb-v1");
     const v1 = check(id, "references"); log(`34 v1 ${v1}`);
     expect(v1[0]).toMatch(/^warn: .*last digit should be/);
@@ -121,8 +121,8 @@ describe("packs 33 to 42 through Sila's rules", () => {
     const id = open(f, { mode: "land", post: "pogranichny", payment: "open", broker: undefined, clearance: { as: "supplier" } });
     COMMANDS.answerOrder(st, sup, id, true);
     log(`35 clearance: ${JSON.stringify(file(id).clearance)} broker ${file(id).broker ?? file(id).awaitingBroker}`);
-    COMMANDS.nameBroker(st, sup, id, "mirqab");
-    if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
+    COMMANDS.nameBroker(st, sup, id, "tpartner");
+    if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     log(`35 broker: ${file(id).broker}; asked: ${asked(id)}`);
     proforma(id, f, false);
     invoice(id, f, { number: f.badNo, tag: "inv-v1", more: { afterImport: f.afterImport } });
@@ -131,7 +131,7 @@ describe("packs 33 to 42 through Sila's rules", () => {
     invoice(id, f, { tag: "inv-v2", more: { afterImport: f.afterImport } });
     expect(check(id, "duplicate")[0]).toMatch(/^pass/);
     coo(id, f);
-    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: f.plate, packages: f.packages, grossKg: f.gross, consignee: "gulf" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
+    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: f.plate, packages: f.packages, grossKg: f.gross, consignee: "gorizont" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
     all(id, "35 at the end");
     log(`35 open: ${asked(id)}`);
     expect(failing(id)).toEqual([]);
@@ -148,7 +148,7 @@ describe("packs 33 to 42 through Sila's rules", () => {
       log(`37 ${t.plate} asked: ${asked(id)}`);
       send(id, sup, "PL", { number: t.plNo, date: t.cmrDate, lines: lines(plLines) }, `pl-${t.plate}`);
       coo(id, { ...f, dates: { coo: t.cmrDate } }, { number: t.coo, ls: t.lines, tag: `coo-${t.plate}` });
-      send(id, sup, "CMR", { number: t.cmr, date: t.cmrDate, plate: t.plate, packages: t.packages, grossKg: t.gross, consignee: "gulf" }, `cmr-${t.plate}`, { etd: t.cmrDate, eta: t.eta });
+      send(id, sup, "CMR", { number: t.cmr, date: t.cmrDate, plate: t.plate, packages: t.packages, grossKg: t.gross, consignee: "gorizont" }, `cmr-${t.plate}`, { etd: t.cmrDate, eta: t.eta });
       return id;
     };
     const [a, b2] = f.trucks;
@@ -205,7 +205,7 @@ describe("packs 33 to 42 through Sila's rules", () => {
     send(id, actorOf(bank), "LC", { number: f.credit.number, date: f.dates.lc, currency: f.currency, total: f.total, latestShipment: f.credit.latest, validUntil: f.credit.expiry,
       availableWith: "Any bank", presentationDays: f.credit.days, calls: ["INV", "PL", "FBL"], consigneeAsked: "order_issuing_bank" }, "LC");
     log(`40 asked: ${asked(id)}`);
-    const impName = st.orgs.gulf.name.en;
+    const impName = st.orgs.gorizont.name.en;
     invoice(id, f, { tag: "inv-v1", more: { creditRef: f.credit.number, buyerName: f.badBuyer.name } });
     const v1 = row(id, "Invoice made out to the applicant"); log(`40 v1 ${v1?.ok} ${v1?.detail.en}`);
     expect(v1?.ok).toBe(false);

@@ -331,7 +331,7 @@ export function draweeSaidWords(st: Pick<State, "orgs">, s: Shipment, set: BankS
   if (!d) return undefined;
   const imp = short(st, s.importer), da = s.collection === "da" && !due, lc = s.payment === "lc", fin = financedBy(s);
   // the day it says it did it, only where that isn't the day it marked it: its row's line gives who marked it and when
-  // (run K3 on Test, 10 November: "You marked the request as paid on 11 Nov 2026" over "Karim Al-Qurain · 11 Nov 2026, 01:56")
+  // (run K3 on Test, 10 November: "You marked the request as paid on 11 Nov 2026" over "Klim Kurganov · 11 Nov 2026, 01:56")
   const onDay = !!d.on && fmtDate(d.on, "en") !== fmtDate(d.at, "en");
   const on = (l: "en" | "ar" | "ru") => (!onDay ? "" : l === "en" ? ` on ${fmtDate(d.on!, "en")}` : l === "ru" ? ` ${fmtDate(d.on!, "ru")}` : ` في ${fmtDate(d.on!, "ar")}`), theirs = d.ref ? renderBi(msg("bank.draweeSaidWords.1", { ref: { code: `${d.ref}` } })) : b("", "");
   const you = org === s.importer;

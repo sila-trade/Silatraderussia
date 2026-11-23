@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   const sess = () => p.evaluate(() => JSON.parse(localStorage.getItem("sila_session")));
   try {
     // the guide in date order on the demo file
-    await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "gulf", person: "p-fatima", exp: Date.now() + 36e5 })));
+    await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "gorizont", person: "p-sokolova", exp: Date.now() + 36e5 })));
     await p.goto(B + "/trade/shipment/?id=SF-26-0412", { waitUntil: "networkidle" });
     const steps = await p.locator("ol").filter({ hasText: "Company papers" }).locator(":scope > li h3").allInnerTexts().catch(() => []);
     const titles = steps.length ? steps : await p.locator("text=/^(Company papers|The supplier|Approvals from|Loading|Arrival and|The customs declaration|Duty payment|Customs check|Collection)/").allInnerTexts();
@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.locator("textarea").fill("The order is ready a week later than planned: the new sailing is on the 11th.");
     await p.keyboard.press("Enter"); await p.waitForTimeout(400);
     let s = await st();
-    ok(s.messages.some((m) => m.from === "ningbo" && m.to === "gulf" && /new sailing/.test(m.text.en)), "supplier messaged the buyer from its link");
+    ok(s.messages.some((m) => m.from === "ningbo" && m.to === "gorizont" && /new sailing/.test(m.text.en)), "supplier messaged the buyer from its link");
     const etd0 = s.shipments.find((x) => x.id === "SF-26-0412").etd, eta0 = s.shipments.find((x) => x.id === "SF-26-0412").eta;
     await p.locator("input[aria-label='New ship date']").fill(new Date(new Date(etd0).getTime() + 3 * 3600e3 + 7 * 864e5).toISOString().slice(0, 10));
     await p.getByRole("button", { name: "Update" }).click(); await p.waitForTimeout(400);
@@ -41,7 +41,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.getByRole("button", { name: /Trading company/ }).click();
     await p.locator("#r-name").fill("Volga Office Supplies Co."); await p.locator("#r-cr").fill("CR 501122"); await p.locator("#r-licence").fill("IL-2026-140221"); await p.locator("#r-customsCode").fill("150112");
     await p.locator("#r-city").fill("Kotlyakovo"); await p.locator("#r-email").fill("info@volgaoffice.ru");
-    await p.locator("#r-person").fill("Noor Al-Sabah"); await p.locator("#r-role").fill("General manager"); await p.locator("#r-personEmail").fill("noor@volgaoffice.ru");
+    await p.locator("#r-person").fill("Nina Sokolova"); await p.locator("#r-role").fill("General manager"); await p.locator("#r-personEmail").fill("noor@volgaoffice.ru");
     await p.screenshot({ path: `${OUT}/register.png`, fullPage: true });
     await p.getByRole("button", { name: "Register and start" }).click();
     await p.waitForURL(/\/trade\/?$/); await p.waitForLoadState("networkidle");
@@ -55,15 +55,15 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     ok(["CR", "IL", "SIG", "CCI of Russia"].every((t) => s.papers.some((pp) => pp.org === ses.org && pp.type === t)), "registration, import licence, signatory and chamber membership on its account");
     await p.screenshot({ path: `${OUT}/new-home.png`, fullPage: true });
     // Sila approves it
-    await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "admin", org: "sila", person: "p-mariam", exp: Date.now() + 36e5 })));
+    await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "admin", org: "sila", person: "p-grigorieva", exp: Date.now() + 36e5 })));
     await p.goto(B + "/admin/verifications/", { waitUntil: "networkidle" });
     ok((await p.locator("main").innerText()).includes("Volga Office Supplies"), "admin sees the new company to verify");
     // a brokerage
     await p.evaluate(() => localStorage.setItem("sila_session", JSON.stringify({ user: "demo", exp: Date.now() + 36e5 })));
     await p.goto(B + "/register/", { waitUntil: "networkidle" });
     await p.getByRole("button", { name: /Customs brokerage/ }).click();
-    await p.locator("#r-name").fill("Al-Sour Customs Clearance"); await p.locator("#r-cr").fill("CR 488810"); await p.locator("#r-city").fill("Block 1, Street 5, Saint Petersburg"); await p.locator("#r-licence").fill("CB-2590");
-    await p.locator("#r-email").fill("desk@alsour.ru"); await p.locator("#r-person").fill("Faisal Al-Sour"); await p.locator("#r-personEmail").fill("faisal@alsour.ru");
+    await p.locator("#r-name").fill("Krepost Customs Clearance"); await p.locator("#r-cr").fill("CR 488810"); await p.locator("#r-city").fill("Block 1, Street 5, Saint Petersburg"); await p.locator("#r-licence").fill("CB-2590");
+    await p.locator("#r-email").fill("desk@alsour.ru"); await p.locator("#r-person").fill("Fedor Surkov"); await p.locator("#r-personEmail").fill("faisal@alsour.ru");
     await p.getByRole("button", { name: "Register and start" }).click();
     await p.waitForURL(/\/broker\/?$/); await p.waitForLoadState("networkidle");
     ok((await sess()).ws === "broker", "brokerage lands in its workspace");

@@ -63,8 +63,8 @@ describe("Moscow days", () => {
 
   it("a company paper is in date through its last day, and expired from the next", () => {
     const st: State = scenarioState("base");
-    const { org, person } = registerCompany(st, null, { kind: "broker", name: "Mytishchi Clearing", cr: "CR 660101", city: "Mytishchi", email: "office@salmiya.example", licence: "CB-2026-660",
-      person: { name: "Hamad Al-Salem", role: "Licensed broker", email: "hamad@salmiya.example" } });
+    const { org, person } = registerCompany(st, null, { kind: "broker", name: "Mytishchi Clearing", cr: "CR 660101", city: "Mytishchi", email: "office@mytishchi.example", licence: "CB-2026-660",
+      person: { name: "Grigory Solovyov", role: "Licensed broker", email: "grigory@mytishchi.example" } });
     addPaper(st, { org, person }, "CR", { name: "cr.pdf", size: 40_000, sha256: "c".repeat(64) }, { number: "CR 660101", validUntil: picked("2026-10-09") });
     const cr = (now: number) => reviewOf(st, st.verifications.find((v) => v.org === org && !v.person)!, new Date(now).toISOString()).find((c) => c.key === "cr")!;
     expect(cr(kw("2026-10-09", "23:30")).state).toBe("manual");
@@ -77,7 +77,7 @@ describe("Moscow days", () => {
       lc: { id: "lc", type: "LC", number: "LC-1", currency: "USD", total: 1000, latestShipment: picked("2026-10-10"), validUntil: picked("2026-10-31") } as Doc,
       bl: { id: "bl", type: "BL", number: "BL-1", date: utc("2026-10-10") } as Doc,
     };
-    const s = { payment: "lc", currency: "USD", importer: "gulf", checklist: [{ type: "LC", doc: "lc" }, { type: "BL", doc: "bl" }], docs: ["lc", "bl"], checks: [] } as unknown as Shipment;
+    const s = { payment: "lc", currency: "USD", importer: "gorizont", checklist: [{ type: "LC", doc: "lc" }, { type: "BL", doc: "bl" }], docs: ["lc", "bl"], checks: [] } as unknown as Shipment;
     const row = (label: string, at: number) => againstTerms({ docs }, s, { docs: ["bl"], at: new Date(at).toISOString() }).find((r) => r.label.en === label)!;
     expect(row("Shipped in time", kw("2026-10-31", "15:00")).ok).toBe(true);
     expect(row("Presented before expiry", kw("2026-10-31", "15:00")).ok).toBe(true);

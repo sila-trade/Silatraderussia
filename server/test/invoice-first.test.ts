@@ -26,7 +26,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 
 describe("the supplier's step", () => {
   it("names the commercial invoice before the packing list", () => {
-    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["0904220000"], share: true, payment: "open", billKind: "paper", etd: "2026-10-20", eta: "2026-11-10" } as NewShipment) as string;
     COMMANDS.answerOrder(st, { org: "ningbo", person: "p-chen" }, id, true);
     const s = st.shipments.find((x) => x.id === id)!;

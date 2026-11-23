@@ -1,4 +1,4 @@
-// The select sheets of sharhan-1-3.cjs: his steps in order, first, then the four sections every pack has.
+// The select sheets of shatura-1-3.cjs: his steps in order, first, then the four sections every pack has.
 module.exports = ({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, MAIL, S1, S2, S3, num }) => {
   const IMP = `${IMPORTER.name} (Importer)`, SUP = `${SUPPLIER.name} (Supplier)`, BRK = `${BROKER} (Customs brokerage)`, AGT = `${AGENT.name} (Shipping agent)`, BNK = "Sila Test Bank (Bank)";
   const go = (who) => `Press "← Choose company" (top left), then Open beside ${who}.`;

@@ -16,7 +16,7 @@ const out = [];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); }; const errs = [];
-  const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "base", staff: { email: "reviewer@sila.example", name: "Layla Al-Sabah", username: "admin", password: STAFF } }) });
+  const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "base", staff: { email: "reviewer@sila.example", name: "Lyudmila Sokolova", username: "admin", password: STAFF } }) });
   ok(reset.ok, "an empty database: the base scenario and one Sila staff account");
   const file = (name, tag) => { const f = path.join(OUT, name); fs.writeFileSync(f, PDF(tag)); return f; };
 
@@ -38,7 +38,7 @@ const out = [];
   // (by its full name: a brokerage's name or its "Customs broker" says Customs too, and has "Add a person" as well)
   await adm.getByPlaceholder("Search by name, e-mail or identifier").fill("General Administration of Customs"); await adm.waitForTimeout(300);
   await adm.locator("tr").filter({ hasText: "Customs" }).filter({ has: adm.getByRole("button", { name: "Add a person" }) }).first().getByRole("button", { name: "Add a person" }).click(); await adm.waitForTimeout(300);
-  await adm.fill("#m-name", "Saad Al-Azmi"); await adm.fill("#m-email", "saad.azmi@customs.example"); await adm.fill("#m-title", "Head of post");
+  await adm.fill("#m-name", "Stepan Gusev"); await adm.fill("#m-email", "saad.azmi@customs.example"); await adm.fill("#m-title", "Head of post");
   const post = "spb";
   await adm.selectOption("#m-post", post);
   await adm.getByRole("button", { name: "Add and invite" }).click(); await adm.waitForTimeout(1500);
@@ -66,11 +66,11 @@ const out = [];
     return ask;
   };
   const brk = await page();
-  ok(await register(brk, /Customs brokerage/, { name: "Al-Waha Customs Clearance", cr: "CR 518804", city: "Saint Petersburg", email: "office@alwaha.example", licence: "CB-2026-0417", person: "Khalid Al-Mutairi", role: "Licensed broker", personEmail: "khalid@alwaha.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
-  ok(/\/broker\//.test(brk.url()) && /Al-Waha/.test(await brk.locator("body").innerText()), "it confirms and lands in the broker workspace");
+  ok(await register(brk, /Customs brokerage/, { name: "Oazis Customs Clearance", cr: "CR 518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "CB-2026-0417", person: "Kirill Morozov", role: "Licensed broker", personEmail: "khalid@oazis.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
+  ok(/\/broker\//.test(brk.url()) && /Oazis/.test(await brk.locator("body").innerText()), "it confirms and lands in the broker workspace");
 
   const imp = await page();
-  ok(await register(imp, /Trading company/, { name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044", person: "Reem Al-Kandari", role: "General manager", personEmail: "reem@bayanfoods.example", pw: IMP }), "an importer registers");
+  ok(await register(imp, /Trading company/, { name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044", person: "Raisa Kondratieva", role: "General manager", personEmail: "reem@bayanfoods.example", pw: IMP }), "an importer registers");
   ok(/\/trade\//.test(imp.url()) && /Bayan Foods/.test(await imp.locator("body").innerText()), "it confirms and lands in its workspace");
 
   // registering's second step: each uploads its papers
@@ -95,17 +95,17 @@ const out = [];
 
   // ---- Sila's reviewer verifies both, signed
   await adm.goto(`${B}/admin/verifications/`); await adm.waitForTimeout(1500);
-  ok(await (await onPages(adm, "Bayan Foods")).count() > 0 && await (await onPages(adm, "Al-Waha")).count() > 0, "both wait in Sila's verification queue");
+  ok(await (await onPages(adm, "Bayan Foods")).count() > 0 && await (await onPages(adm, "Oazis")).count() > 0, "both wait in Sila's verification queue");
   await adm.screenshot({ path: `${OUT}/empty-2-verifications.png`, fullPage: true });
 
-  for (const name of ["Bayan Foods Trading", "Al-Waha Customs Clearance"]) {
+  for (const name of ["Bayan Foods Trading", "Oazis Customs Clearance"]) {
     await onPages(adm, name);
     { const card = adm.locator("div").filter({ has: adm.getByText(name, { exact: true }) }).filter({ has: adm.getByRole("button", { name: "Verify" }) }).last(); for (let i = 0; i < 12 && await card.getByRole("button", { name: "Checked with the issuer" }).count(); i++) { await card.getByRole("button", { name: "Checked with the issuer" }).first().click(); await adm.waitForTimeout(1200); } await card.getByRole("button", { name: "Verify" }).click(); } await adm.waitForTimeout(300);
     await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   }
   const verified = await until(imp, (st) => Object.values(st.orgs).some((o) => o.name.en === "Bayan Foods Trading" && o.verified === "verified"));
   ok(Object.values(verified.orgs).some((o) => o.name.en === "Bayan Foods Trading" && o.verified === "verified"), "Sila verifies the importer, signed");
-  const brkOrg = Object.values(verified.orgs).find((o) => o.name.en === "Al-Waha Customs Clearance");
+  const brkOrg = Object.values(verified.orgs).find((o) => o.name.en === "Oazis Customs Clearance");
   ok(brkOrg?.verified === "verified", "and the brokerage");
 
   // ---- the importer appoints the brokerage, signed
@@ -279,7 +279,7 @@ const out = [];
     const b = ag.getByRole("button", { name: /Sign and send into the file/ });
     if (await b.isDisabled()) { ok(false, `${name}: can't be signed: ${(await ag.locator("[role=dialog]").innerText()).split("\n").slice(-4).join(" / ")}`); continue; }
     await b.click(); await ag.waitForTimeout(400);
-    await signHere(ag, "Fahad Al-Shammari", /Sign and send/); await ag.waitForTimeout(1500);
+    await signHere(ag, "Filipp Shamshin", /Sign and send/); await ag.waitForTimeout(1500);
     ok(true, `the agent sends the ${name.toLowerCase()}`);
   }
 

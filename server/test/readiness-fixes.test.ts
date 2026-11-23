@@ -19,7 +19,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // asked for is in; a cancelled file isn't reviewed; bulk has its weight on the declaration sheet.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "mirqab", person: "p-khalid" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "tpartner", person: "p-orlov" };
 const EN = { L: (b: Bi) => b.en, lang: "en" as const, tx: (en: string) => en };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -28,8 +28,8 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const lamps = { hs: "9405420039", desc: { en: "LED lamps", ar: "مصابيح" }, unit: "PCE", origin: "CN" };
 const open = (more: Record<string, unknown> = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more }) as string;
-  COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
 };
@@ -71,7 +71,7 @@ describe("the readiness sweep's fixes", () => {
     const id = open(); invoice(id);
     COMMANDS.releaseDocuments(st, imp, id, ["fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     COMMANDS.askDocuments(st, officer(), id, [{ type: "CONTRACT", text: { en: "The contract of sale, for the price agreed", ar: "عقد البيع" } }]);
-    const p = planOf("mirqab", id)!;
+    const p = planOf("tpartner", id)!;
     expect(p.title).toMatch(/ asks Gorizont Trade for the /);
     expect(p).toMatchObject({ tone: "wait", primary: { label: "Answer in words" } });
     const item = file(id).checklist.find((i) => i.type === "CONTRACT" && i.question)!;
@@ -93,14 +93,14 @@ describe("the readiness sweep's fixes", () => {
   it("bulk, with no packing list, has its weight on the declaration sheet from the weight certificate (50)", () => {
     const id = open({ bulk: true, billKind: "paper", incoterm: "CFR Saint Petersburg" });
     send(id, "WEIGHT", { number: "WC-1", date: AT, grossKg: 25000, netKg: 24800 });
-    const row = sheetRows(st, file(id), st.orgs.mirqab, EN).find((r) => r.k === "Packages · gross · net")!;
+    const row = sheetRows(st, file(id), st.orgs.tpartner, EN).find((r) => r.k === "Packages · gross · net")!;
     expect(row.v).toBe("In bulk · 25,000 kg · 24,800 kg");
   });
 
   it("bulk: a weight certificate that states the net only (a draft survey) gives the sheet its net (D246)", () => {
     const id = open({ bulk: true, billKind: "paper", incoterm: "CFR Saint Petersburg" });
     send(id, "WEIGHT", { number: "WC-2", date: AT, netKg: 5_000_000 });
-    const row = sheetRows(st, file(id), st.orgs.mirqab, EN).find((r) => r.k === "Packages · gross · net")!;
+    const row = sheetRows(st, file(id), st.orgs.tpartner, EN).find((r) => r.k === "Packages · gross · net")!;
     // (goods in bulk carry no packaging: their gross is their net, the same reading for the header and the items,
     // filing.ts packedLines; 13 November)
     expect(row.v).toBe("In bulk · 5,000,000 kg · 5,000,000 kg");

@@ -26,7 +26,7 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
     await p.getByRole("button", { name: "Sign and send into the file" }).click({ timeout: 5000 });
     await sign("Sign and send");
   };
-  const imp = () => as("trade", "gulf", "p-fatima"), brk = () => as("broker", "mirqab", "p-khalid"), clerk = () => as("broker", "mirqab", "p-mona");
+  const imp = () => as("trade", "gorizont", "p-sokolova"), brk = () => as("broker", "tpartner", "p-orlov"), clerk = () => as("broker", "tpartner", "p-kozlova");
   let id;
   try {
     // 1. the importer opens the shipment
@@ -37,7 +37,7 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
     await p.getByRole("button", { name: "Continue" }).click();
     await pickGoods(p, [DESKS]);
     await p.getByRole("button", { name: "Continue" }).click();
-    await transport(p, "Foshan", { term: /^FOB/, payment: /Documentary collection/, forwarder: "Al-Wafra Logistics" });
+    await transport(p, "Foshan", { term: /^FOB/, payment: /Documentary collection/, forwarder: "Volga Logistics" });
     await p.getByRole("button", { name: "Continue" }).click();
     await shot("imp-new-step4");
     await p.getByRole("button", { name: /Open the file and ask/ }).click(); await signOpening(p); await p.waitForURL(/shipment/); await p.waitForLoadState("networkidle");
@@ -49,7 +49,7 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
     log("REQUESTS:", reqs.map((r) => `${r.to}[${r.keys}] ${r.token}`).join(" ; "));
     await p.getByRole("tab", { name: /Documents/ }).click(); await shot("imp-documents");
     // 2. the supplier on its link
-    const sup = reqs.find((r) => r.to !== "wafra");
+    const sup = reqs.find((r) => r.to !== "severput");
     await go(`/request/?t=${sup.token}`); await shot("sup-link");
     for (const l of ["Commercial invoice", "Packing list", "Certificate of origin", "Insurance certificate"]) { try { await upload(l); } catch (e) { log("SUP upload fail", l, e.message.split("\n")[0]); } }
     s = (await st()).shipments.find((x) => x.id === id);
@@ -60,7 +60,7 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
     await setDates(p, -2, 2);
     log("IMP 3 (after dates):", await card());
     // 4. the forwarder: house bill of lading, paper, through the banks
-    const fw = (await st()).requests.find((r) => r.shipment === id && r.to === "wafra");
+    const fw = (await st()).requests.find((r) => r.shipment === id && r.to === "severput");
     await go(`/request/?t=${fw.token}`); await shot("fw-link");
     log("FW LINK:", (await p.locator("main").innerText()).slice(0, 500).replace(/\n+/g, " | "));
     await p.getByRole("link", { name: /^(Issue the bill of lading|Issue it in Sila)$/ }).click(); await p.waitForTimeout(700); await shot("fw-bl-choose");
@@ -96,14 +96,14 @@ const signOpening = async (p) => { const d = p.getByRole("dialog", { name: /Revi
       { const d = p.getByLabel("Review and sign"); await d.locator("input[type=checkbox]").check(); await d.getByRole("button", { name: "Approve declaration" }).click(); await p.waitForTimeout(3300); }
     } else log("no approval yet:", await card());
     // 8. customs at Saint Petersburg
-    await as("customs", "fts", "p-fahad"); await go("/customs/"); log("CUSTOMS HOME:", (await p.locator("main").innerText()).slice(0, 400).replace(/\n+/g, " | "));
+    await as("customs", "fts", "p-petrov"); await go("/customs/"); log("CUSTOMS HOME:", (await p.locator("main").innerText()).slice(0, 400).replace(/\n+/g, " | "));
     await go(`/customs/pack/?id=${id}`); await shot("customs-pack");
     log("CUSTOMS PACK:", (await p.locator("main").innerText()).slice(0, 600).replace(/\n+/g, " | "));
     // 9. the importer, once the declaration is approved
     await imp(); await go(`/trade/shipment/?id=${id}`); log("IMP 6:", await card()); await shot("imp-declared");
     // 10. the supplier claims an account; admin verifies
     await go(`/request/?t=${sup.token}`); await shot("sup-claim");
-    await as("admin", "sila", "p-mariam"); await go("/admin/verifications/"); await shot("admin-verif");
+    await as("admin", "sila", "p-grigorieva"); await go("/admin/verifications/"); await shot("admin-verif");
   } catch (e) { log("ERROR", e.message.split("\n")[0]); await p.screenshot({ path: `${OUT}/error.png`, fullPage: true }); }
   log("page errors:", errs.slice(0, 3).join(" | ") || "none");
   await browser.close(); srv.close();

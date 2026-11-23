@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   for (const lang of ["ar", "en"]) {
     const p = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true })).newPage(); p.on("pageerror", (e) => errs.push(e.message));
     const ar = lang === "ar";
-    await p.goto(B + "/login/"); await p.evaluate((lang) => { localStorage.removeItem("sila_state"); localStorage.setItem("lang", lang); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "dhow", person: "p-saud", exp: Date.now() + 36e5 })); }, lang);
+    await p.goto(B + "/login/"); await p.evaluate((lang) => { localStorage.removeItem("sila_state"); localStorage.setItem("lang", lang); localStorage.setItem("sila_session", JSON.stringify({ user: "demo", ws: "trade", org: "dalprodukt", person: "p-slebedev", exp: Date.now() + 36e5 })); }, lang);
     await p.goto(B + "/trade/new/", { waitUntil: "networkidle" });
     await p.getByRole("button", { name: ar ? /مورد جديد/ : /A new supplier/ }).click();
     await p.fill("#new-name", "Najd Dates"); await p.fill("#new-email", "x@najd.sa"); await p.locator("#new-country").selectOption("SA");

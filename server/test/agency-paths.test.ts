@@ -50,7 +50,7 @@ describe("Rosselkhoznadzor: the plan for the goods", () => {
 
   it("a measure on the goods decides the plan: a ban has them taken out, a test samples every consignment", () => {
     const s = file(SPICES);
-    const m: Measure = { id: "M-1", org: "rsn", ref: "RSN-M-26-001", hs: "0910", product: { en: "Turmeric", ar: "Turmeric", ru: "Куркума" }, action: "ban", hazard: { en: "Quarantine pest", ar: "Quarantine pest", ru: "Карантинный объект" }, since: AT, by: "p-dana" };
+    const m: Measure = { id: "M-1", org: "rsn", ref: "RSN-M-26-001", hs: "0910", product: { en: "Turmeric", ar: "Turmeric", ru: "Куркума" }, action: "ban", hazard: { en: "Quarantine pest", ar: "Quarantine pest", ru: "Карантинный объект" }, since: AT, by: "p-belova" };
     st.measures = [m];
     expect(suggestPath(st, s, rsn())).toMatchObject({ set: true, why: { en: expect.stringMatching(/^RSN-M-26-001: /) }, required: { en: expect.stringMatching(/taken out by their owner/) } });
     st.measures = [{ ...m, action: "test" }];
@@ -68,9 +68,9 @@ describe("the body's part on a file", () => {
   it("acts on it until it decides on the goods", () => {
     const s = file("SF-26-0398");
     expect(agencyLive(s, rsn())).toBe(true);
-    s.agencies = { rsn: { views: [], outcome: { kind: "quarantine", ref: "RSN-1", by: "p-dana", at: AT } } };
+    s.agencies = { rsn: { views: [], outcome: { kind: "quarantine", ref: "RSN-1", by: "p-belova", at: AT } } };
     expect(agencyLive(s, rsn())).toBe(true);
-    s.agencies = { rsn: { views: [], outcome: { kind: "released", ref: "RSN-2", by: "p-dana", at: AT } } };
+    s.agencies = { rsn: { views: [], outcome: { kind: "released", ref: "RSN-2", by: "p-belova", at: AT } } };
     expect(agencyLive(s, rsn())).toBe(false);
   });
 

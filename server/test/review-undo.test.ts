@@ -11,7 +11,7 @@ import { installServerEnv } from "../src/core/env";
 // slip shouldn't stay on the record); a colleague doesn't, nor anyone the next day. The history keeps both.
 
 const AT = "2026-11-01T09:00:00.000Z", FILE = "SF-26-0416";
-const officer = { org: "fts", person: "p-enezi" }, head = { org: "fts", person: "p-fahad" };
+const officer = { org: "fts", person: "p-vasiliev" }, head = { org: "fts", person: "p-petrov" };
 let st: State;
 let clock = Date.parse(AT);
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
@@ -35,6 +35,6 @@ describe("taking back a review mark", () => {
     COMMANDS.markReviewed(st, officer, FILE);
     clock += 24 * 3600_000;
     expect(refusal(() => COMMANDS.undoReview(st, officer, FILE))).toBe("not_yours");
-    expect(file().customs.reviewed?.by).toBe("p-enezi");
+    expect(file().customs.reviewed?.by).toBe("p-vasiliev");
   });
 });

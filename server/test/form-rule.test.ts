@@ -13,7 +13,7 @@ import { FORM } from "./form";
 // could be signed through the API, and the walks sent documents no sender could have made.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" };
+const imp = { org: "gorizont", person: "p-sokolova" };
 const OPEN = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], payment: "open" as const };
 const PDF = { name: "doc.pdf", size: 1000 };
 let st: State;

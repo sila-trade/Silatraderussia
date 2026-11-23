@@ -23,8 +23,8 @@ beforeAll(async () => {
   await loadScenario(pool, "demo");
   app = await buildApp({ ...loadConfig(), LOG_LEVEL: "silent" }, pool);
   user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('khalid@keys.example', 'Khalid', now()) returning id")).rows[0].id;
-  await pool.query("update people set user_id = $1 where id = 'p-khalid'", [user]);
-  const s = await createSession(pool, user, { mfaDone: true, person: "p-khalid" });
+  await pool.query("update people set user_id = $1 where id = 'p-orlov'", [user]);
+  const s = await createSession(pool, user, { mfaDone: true, person: "p-orlov" });
   cookie = `sila_session=${s.token}`; session = s.id;
   csrf = (await app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie } })).json().csrf;
 });
@@ -65,14 +65,14 @@ describe("API keys", () => {
     expect(listed.keys.find((x: { id: string }) => x.id === k.id)).toMatchObject({ name: "Reports", access: "read", live: true });
     expect(JSON.stringify(listed)).not.toContain(k.key);
     // its making is on the company's history
-    const au = (await pool.query("select data from audit where org = 'mirqab' and data->'what'->>'en' like 'Made API key%'")).rows;
+    const au = (await pool.query("select data from audit where org = 'tpartner' and data->'what'->>'en' like 'Made API key%'")).rows;
     expect(au.length).toBeGreaterThan(0);
   });
 
   it("a ready token works only in the session that signed in again", async () => {
     const asked = await signedIn("POST", "/api/auth/api-keys", { name: "Elsewhere", access: "read", days: 365 });
     const ready = await apiKeyAfterReauth(pool, user, decodeURIComponent((asked.json().reauth as string).split("t=")[1]));
-    const other = await createSession(pool, user, { mfaDone: true, person: "p-khalid" });
+    const other = await createSession(pool, user, { mfaDone: true, person: "p-orlov" });
     const oc = `sila_session=${other.token}`;
     const ocsrf = (await app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie: oc } })).json().csrf;
     expect((await app.inject({ method: "POST", url: "/api/auth/api-keys/issue", payload: { token: ready }, headers: { cookie: oc, "x-sila-csrf": ocsrf } })).statusCode).toBe(410);
@@ -83,7 +83,7 @@ describe("API keys", () => {
     const k = await makeKey("Read", "read");
     const st = await withKey(k.key, "GET", "/api/state");
     expect(st.statusCode, st.body).toBe(200);
-    expect(st.json().viewer).toMatchObject({ kind: "seat", org: "mirqab", person: "p-khalid" });
+    expect(st.json().viewer).toMatchObject({ kind: "seat", org: "tpartner", person: "p-orlov" });
     const cmd = await withKey(k.key, "POST", "/api/commands/setDigest", { args: [true, "daily"], key: "key-read-1" });
     expect(cmd.statusCode).toBe(403);
     expect(cmd.json().error).toBe("read_only_key");
@@ -91,10 +91,10 @@ describe("API keys", () => {
 
   it("a key that may act does, with no CSRF header, and the history says which key", async () => {
     const k = await makeKey("Sync", "act");
-    const sent = await withKey(k.key, "POST", "/api/commands/sendMessage", { args: ["dhow", { en: "From our system, by API key", ar: "من نظامنا عبر مفتاح API" }, "SF-26-0398"], key: "key-act-msg-1" });
+    const sent = await withKey(k.key, "POST", "/api/commands/sendMessage", { args: ["dalprodukt", { en: "From our system, by API key", ar: "من نظامنا عبر مفتاح API" }, "SF-26-0398"], key: "key-act-msg-1" });
     expect(sent.statusCode, sent.body).toBe(200);
     const by = (await pool.query<{ by: { key?: string; person: string } }>("select body->'by' as by from ledger_events where body->>'cmd' = 'sendMessage' order by seq desc limit 1")).rows[0]?.by;
-    expect(by).toMatchObject({ person: "p-khalid", key: k.id });
+    expect(by).toMatchObject({ person: "p-orlov", key: k.id });
   });
 
   it("an act through a key names the key in the file's own history too, not only the company's (manual run 14, M155)", async () => {
@@ -148,9 +148,9 @@ describe("API keys", () => {
     expect((await withKey(mine.key, "GET", "/api/state")).statusCode).toBe(401);
     // the person left the company
     const left = await makeKey("Left", "read");
-    await pool.query("update people set \"left\" = true, data = data || '{\"left\": true}' where id = 'p-khalid'");
+    await pool.query("update people set \"left\" = true, data = data || '{\"left\": true}' where id = 'p-orlov'");
     expect((await withKey(left.key, "GET", "/api/state")).json().error).toBe("seat_gone");
-    await pool.query("update people set \"left\" = false, data = data - 'left' where id = 'p-khalid'");
+    await pool.query("update people set \"left\" = false, data = data - 'left' where id = 'p-orlov'");
   });
 
   it("a key that isn't one is refused, and an address trying many is held off", async () => {

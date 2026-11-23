@@ -55,13 +55,13 @@ describe("a day in its tense", () => {
 describe("no stranger named", () => {
   it("finds a company that has never had a part in the file, not one inside a longer name", () => {
     const orgs = {
-      a: { id: "a", kind: "carrier", name: { en: "Sharhan Shipping Agency", ar: "وكالة شرهان" }, short: { en: "Sharhan Shipping Agency", ar: "وكالة شرهان" } },
+      a: { id: "a", kind: "carrier", name: { en: "Shatura Shipping Agency", ar: "وكالة شرهان" }, short: { en: "Shatura Shipping Agency", ar: "وكالة شرهان" } },
       b: { id: "b", kind: "carrier", name: { en: "Qurain Shipping Agency k1", ar: "وكالة القرين" }, short: { en: "Qurain Shipping Agency k1", ar: "وكالة القرين" } },
     } as never;
     const s = { id: "SF-1", importer: "i", exporter: "e", agent: "b", checklist: [], docs: [] } as never;
-    expect(strangersNamed({ orgs, docs: {} }, s, "Sharhan Shipping Agency issues the delivery order", new Set())).toEqual(["Sharhan Shipping Agency"]);
+    expect(strangersNamed({ orgs, docs: {} }, s, "Shatura Shipping Agency issues the delivery order", new Set())).toEqual(["Shatura Shipping Agency"]);
     expect(strangersNamed({ orgs, docs: {} }, s, "Qurain Shipping Agency k1 issues the delivery order", new Set())).toEqual([]);
-    expect(strangersNamed({ orgs, docs: {} }, s, "Sharhan Shipping Agency issued it before", new Set(["a"]))).toEqual([]);
+    expect(strangersNamed({ orgs, docs: {} }, s, "Shatura Shipping Agency issued it before", new Set(["a"]))).toEqual([]);
   });
 });
 
@@ -110,14 +110,14 @@ describe("a page says each thing once, measured alike in both languages", () => 
     expect(leftToSay("Bayan Foods Trading marked it paid on 18 Nov 2026.", lead, names)).toBe("Bayan Foods Trading marked it paid on 18 Nov 2026.");
     // a line the measure doesn't read as sentences (it opens as a label does) is kept, never dropped unread: the seller's
     // lead under a credit, "Needed now: the goods have shipped. Under credit …", lost the credit's last day with it
-    const credit = "Needed now: the goods have shipped. Under credit LC-26-QB-01188, the documents were due at Qibla Bank by 12 Oct 2026.";
-    expect(leftToSay(credit, "Each goes to the bank as it comes in. Last day: 12 Oct 2026.", ["Qibla Bank"])).toBe(credit);
+    const credit = "Needed now: the goods have shipped. Under credit LC-26-QB-01188, the documents were due at Severny Kapital Bank by 12 Oct 2026.";
+    expect(leftToSay(credit, "Each goes to the bank as it comes in. Last day: 12 Oct 2026.", ["Severny Kapital Bank"])).toBe(credit);
     expect(leftToSay("Bayan Foods Trading marked it unpaid.", lead, names)).toBe("Bayan Foods Trading marked it unpaid.");
   });
   it("a company's name ending a sentence ends it: what the card under a lead says is left out in English as in Arabic (D467)", () => {
-    const names = ["Gulf Horizon Trading Co. W.L.L.", "Qibla Bank"];
-    const lead = "The invoice is made out to Al Rawdah Foods Co., not the applicant Gulf Horizon Trading Co. W.L.L. Correct the documents, and they go to Qibla Bank as corrected.";
-    const card = "Correct the document and they go to Qibla Bank as corrected. Or present them as they are: Qibla Bank decides whether to take them up.\nThe invoice is made out to Al Rawdah Foods Co., not the applicant Gulf Horizon Trading Co. W.L.L.";
+    const names = ["Gorizont Trading Co.", "Severny Kapital Bank"];
+    const lead = "The invoice is made out to Al Rawdah Foods Co., not the applicant Gorizont Trading Co. Correct the documents, and they go to Severny Kapital Bank as corrected.";
+    const card = "Correct the document and they go to Severny Kapital Bank as corrected. Or present them as they are: Severny Kapital Bank decides whether to take them up.\nThe invoice is made out to Al Rawdah Foods Co., not the applicant Gorizont Trading Co.";
     expect(leftToSay(lead, card, names)).toBe("");
     // (a name inside a sentence still ends none: "Baltic Shipping Agencies Co. issues it" is one sentence)
     expect(leftToSay("Baltic Shipping Agencies Co. issues the delivery order once the bill is surrendered.", "It is collected at Saint Petersburg.", ["Baltic Shipping Agencies Co."])).toBe("Baltic Shipping Agencies Co. issues the delivery order once the bill is surrendered.");

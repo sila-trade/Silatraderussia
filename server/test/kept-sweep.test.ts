@@ -17,7 +17,7 @@ describe("reads kept for a desk", () => {
   it("are let go after their minute, with no read to push them out", () => {
     const k = new KeptReads(bus);
     take(k, "admin|sila|||0|");
-    take(k, "trade|gulf|||0|");
+    take(k, "trade|gorizont|||0|");
     expect(k.size).toBe(2);
     vi.advanceTimersByTime(30_000);
     take(k, "trade|kap|||0|");
@@ -34,7 +34,7 @@ describe("reads kept for a desk", () => {
     const k = new KeptReads(bus);
     take(k, "admin|sila|||0|");
     vi.setSystemTime(Date.now() + 61_000);
-    take(k, "trade|gulf|||0|");
+    take(k, "trade|gorizont|||0|");
     expect(k.size).toBe(1);
     k.stop();
   });

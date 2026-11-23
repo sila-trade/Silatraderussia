@@ -12,7 +12,7 @@ const SAMPLE: Record<Template, Record<string, unknown>> = {
   verify: { url: URL, name: "Reem" }, reset: { url: URL }, invite: { url: URL, org, by }, claim: { url: URL, org },
   joinConfirm: { url: URL, org }, joinInvite: { url: URL, org, by }, joinRefused: { org },
   signCode: { code: "481 205", what: { en: "the invoice NB-INV-1", ar: "الفاتورة NB-INV-1" }, org },
-  emailChange: { url: URL, name: "Reem" }, emailChanged: { to: "new@gulf.example", url: URL },
+  emailChange: { url: URL, name: "Reem" }, emailChanged: { to: "new@gorizont.example", url: URL },
   registerExisting: { signIn: URL }, passwordChanged: {}, mfaChanged: { on: true },
 };
 
@@ -52,10 +52,10 @@ describe("the account e-mails", () => {
     }
   });
   it("the changed-address e-mail gives one instruction for when it wasn't them", () => {
-    const r = TEMPLATES.emailChanged({ to: "new@gulf.example", url: URL }, "en");
+    const r = TEMPLATES.emailChanged({ to: "new@gorizont.example", url: URL }, "en");
     expect(r.text.match(/If this wasn't you/g)).toHaveLength(1);
-    expect(TEMPLATES.emailChanged({ to: "new@gulf.example", url: URL }, "ru").text.match(/Если это были не вы/g)).toHaveLength(1);
-    expect(TEMPLATES.emailChanged({ to: "new@gulf.example" }, "en").text).toMatch(/reset your password now and contact Sila/);
+    expect(TEMPLATES.emailChanged({ to: "new@gorizont.example", url: URL }, "ru").text.match(/Если это были не вы/g)).toHaveLength(1);
+    expect(TEMPLATES.emailChanged({ to: "new@gorizont.example" }, "en").text).toMatch(/reset your password now and contact Sila/);
   });
 });
 

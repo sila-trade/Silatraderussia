@@ -86,13 +86,13 @@ describe("what a party asked for and still waits on", () => {
   });
 
   it("with a step of its own, what it waits on is a line under it", () => {
-    const v = viewFor(st, "gulf"), id = v.shipments.find((s) => s.importer === "gulf" && !s.cancelled)!.id;
-    const of = () => { const w = viewFor(st, "gulf"), o = w.orgs.gulf, p = Object.values(w.people).find((x) => x.org === "gulf" && !x.left)!;
-      return planFor(w.shipments.find((x) => x.id === id)!, { ws: "trade", org: o, person: p, actor: { org: "gulf", person: p.id }, admin: true, licensed: isLicensed(p), st: w } as never, clock(), words as never); };
+    const v = viewFor(st, "gorizont"), id = v.shipments.find((s) => s.importer === "gorizont" && !s.cancelled)!.id;
+    const of = () => { const w = viewFor(st, "gorizont"), o = w.orgs.gorizont, p = Object.values(w.people).find((x) => x.org === "gorizont" && !x.left)!;
+      return planFor(w.shipments.find((x) => x.id === id)!, { ws: "trade", org: o, person: p, actor: { org: "gorizont", person: p.id }, admin: true, licensed: isLicensed(p), st: w } as never, clock(), words as never); };
     const before = of();
     expect(before.also).toBeUndefined();
     const s = st.shipments.find((x) => x.id === id)!, owner = s.exporter;
-    COMMANDS.askDocument(st, { org: "gulf", person: "p-fatima" }, id, "OTHER", owner, "Test report");
+    COMMANDS.askDocument(st, { org: "gorizont", person: "p-sokolova" }, id, "OTHER", owner, "Test report");
     const after = of();
     // (the step names it already, among what the supplier sends once it accepts the order: no line repeats it)
     expect(`${after.title} ${after.body} ${after.also?.join(" ") ?? ""}`).toMatch(/test report/i);

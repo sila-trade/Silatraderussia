@@ -212,6 +212,9 @@ function ruArticleLabel(art: string, decision: boolean): string {
   if (m) return decision ? `п. ${num(m[1])} решения` : `ст. ${num(m[1])} договора о введении`;
   m = /^A(\d+)(?:_(\d+))?(?:-(\d+(?:-\d+)*))?$/.exec(art);
   if (m) return `приложение ${m[1]}${m[2] ? `, приложение ${m[2]} к нему` : ""}${m[3] ? `, п. ${num(m[3])}` : ""}`;
+  // (a chapter of an annex held whole, where its points are numbered afresh in each: "приложение 4, гл. 36")
+  m = /^A(\d+)(?:_(\d+))?-g(\d+)$/.exec(art);
+  if (m) return `приложение ${m[1]}${m[2] ? `, приложение ${m[2]} к нему` : ""}, гл. ${m[3]}`;
   return art;
 }
 

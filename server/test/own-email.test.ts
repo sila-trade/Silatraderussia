@@ -33,8 +33,8 @@ const person = async (id: string) => (await pool.query<{ data: { email: string }
 describe("a person's own e-mail", () => {
   it("changes once the new address is confirmed, on the account and at their company, and the old address hears of it", async () => {
     const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('khalid@own.example', 'Khalid', now()) returning id")).rows[0].id;
-    await pool.query("update people set user_id = $1 where id = 'p-khalid'", [user]);
-    const s = await createSession(pool, user, { mfaDone: true, person: "p-khalid" });
+    await pool.query("update people set user_id = $1 where id = 'p-orlov'", [user]);
+    const s = await createSession(pool, user, { mfaDone: true, person: "p-orlov" });
     const post = (url: string, body: unknown) => app.inject({ method: "POST", url, payload: body as object, cookies: { sila_session: s.token }, headers: { "x-sila-csrf": csrfFor(config.APP_SECRET, s.id) } });
 
     expect((await post("/api/auth/email", { email: "khalid@own.example" })).json()).toMatchObject({ error: "same_email" });
@@ -55,7 +55,7 @@ describe("a person's own e-mail", () => {
     const done = await app.inject({ method: "POST", url: "/api/auth/email/confirm", payload: { token } });
     expect(done.statusCode, done.body).toBe(200);
     expect((await pool.query("select email from users where id = $1", [user])).rows[0].email).toBe("khalid.new@own.example");
-    expect((await person("p-khalid")).email).toBe("khalid.new@own.example");
+    expect((await person("p-orlov")).email).toBe("khalid.new@own.example");
     const told = await lastMail("khalid@own.example");
     expect(told).toMatchObject({ template: "emailChanged", data: { to: "khalid.new@own.example" } });
     // the link works once
@@ -66,7 +66,7 @@ describe("a person's own e-mail", () => {
     const back = await app.inject({ method: "POST", url: "/api/auth/email/revert", payload: { token: revert } });
     expect(back.statusCode, back.body).toBe(200);
     expect((await pool.query("select email from users where id = $1", [user])).rows[0].email).toBe("khalid@own.example");
-    expect((await person("p-khalid")).email).toBe("khalid@own.example");
+    expect((await person("p-orlov")).email).toBe("khalid@own.example");
     expect((await pool.query("select count(*)::int as n from sessions where user_id = $1", [user])).rows[0].n).toBe(0);
     // (the e-mail says to set one now, never that it may be ignored: whoever changed the address may know the password)
     expect(await lastMail("khalid@own.example")).toMatchObject({ template: "reset", data: { back: true } });

@@ -5,8 +5,9 @@ import { INSTRUMENT } from "../law";
 // it: on the lines of ТН ВЭД ЕАЭС it names, for goods originating in the countries it names, a rate of the customs value
 // on top of the import duty, by the producer it names, and a rate for all the others, for its term (Договор о ЕАЭС,
 // ст. 48, 49; Протокол о применении специальных защитных, антидемпинговых и компенсационных мер, приложение № 8 к
-// Договору). Read from the decisions as alta.ru prints them in force (alta.ru/tamdoc), with the decisions that extended
-// them; the Commission's register of measures in force (remedies.eaeunion.org) is the place to add the others from.
+// Договору). Read from the decisions as the EAEU's legal portal publishes them (docs.eaeunion.org: the decision and the
+// decisions that amended or extended it; checked against them 23 November 2026), held in the corpus as eec-board-*; the
+// Commission's register of measures in force (remedies.eaeunion.org) is the place to add the others from.
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 

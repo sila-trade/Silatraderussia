@@ -60,7 +60,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
 
     // the importer brings the arrival to today (the delivery order follows the arrival); the supplier names the line,
     // which uploads the bill of lading it issued from its own link: a bill is never made in Sila
-    await as("trade", "gulf", "p-fatima");
+    await as("trade", "gorizont", "p-sokolova");
     await p.goto(B + "/trade/shipment/?id=SF-26-0412", { waitUntil: "networkidle" });
     await p.getByRole("button", { name: "Change dates" }).click();
     await p.locator("input[type=date]").nth(0).fill(new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10));
@@ -69,7 +69,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     await p.goto(B + "/request/?t=t-0412", { waitUntil: "networkidle" });
     ok(!(await p.getByRole("link", { name: /Issue it in Sila/ }).count()), "the supplier is offered no bill made in Sila");
     await p.getByRole("button", { name: "The shipping line" }).click();
-    await p.getByLabel("Shipping line").selectOption({ label: "Pearl Gulf Line" });
+    await p.getByLabel("Shipping line").selectOption({ label: "Pearl Eurasia Line" });
     await p.getByRole("button", { name: "Ask them to send it" }).click(); await p.waitForTimeout(500);
     const lineTok = (await p.evaluate(() => JSON.parse(localStorage.getItem("sila_state")))).requests.find((r) => r.shipment === "SF-26-0412" && r.to === "pearl").token;
     await p.goto(B + `/request/?t=${lineTok}`, { waitUntil: "networkidle" });

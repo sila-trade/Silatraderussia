@@ -25,16 +25,16 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     // the seller makes its set: the importer's bank on the file is where it is presented
     await as("trade", "siam", "p-somchai"); await go("/trade/bank-set/?id=SF-26-0415");
     // (its own bank, if it presents through one, it names when it presents the set)
-    ok(new RegExp(t("Presented to\\s+Qibla Bank", "يُقدَّم إلى\\s+بنك القبلة")).test(await body()), `${lang} maker: presented to the importer's bank`);
+    ok(new RegExp(t("Presented to\\s+Severny Kapital Bank", "يُقدَّم إلى\\s+بنك القبلة")).test(await body()), `${lang} maker: presented to the importer's bank`);
     await p.getByRole("button", { name: t("Make the set", "أعدّ المجموعة") }).click(); await p.waitForURL(/set=BDS-/); await p.waitForTimeout(600);
-    ok(await p.getByRole("button", { name: t("Present to Qibla Bank", "قدّمها إلى بنك القبلة") }).count() === 1, `${lang} set: the seller presents it from here`);
-    await p.getByRole("button", { name: t("Present to Qibla Bank", "قدّمها إلى بنك القبلة") }).click(); await p.waitForTimeout(400);
+    ok(await p.getByRole("button", { name: t("Present to Severny Kapital Bank", "قدّمها إلى بنك القبلة") }).count() === 1, `${lang} set: the seller presents it from here`);
+    await p.getByRole("button", { name: t("Present to Severny Kapital Bank", "قدّمها إلى بنك القبلة") }).click(); await p.waitForTimeout(400);
     await p.getByRole("dialog").locator("#ps-through").fill("Bangkok Commercial Bank");
     await p.getByRole("button", { name: t("Review and sign", "راجع ووقّع") }).click(); await p.waitForTimeout(500);
     await sign(t("Sign and present", "وقّع وقدّم"));
     let x = await set();
-    ok(x && x.to === "qibla" && x.through === "Bangkok Commercial Bank" && !!x.presentedAt, `${lang} presented to Qibla Bank through the seller's bank`);
-    ok(new RegExp(t("Presented to Qibla Bank", "قُدّمت إلى بنك القبلة")).test(await body()), `${lang} set: shows where it was presented`);
+    ok(x && x.to === "severny" && x.through === "Bangkok Commercial Bank" && !!x.presentedAt, `${lang} presented to Severny Kapital Bank through the seller's bank`);
+    ok(new RegExp(t("Presented to Severny Kapital Bank", "قُدّمت إلى بنك القبلة")).test(await body()), `${lang} set: shows where it was presented`);
     // the originals go by courier, through its bank; the issuing bank records them received, under its reference
     await p.locator(`#oc-${x.id}`).fill("DHL"); await p.locator(`#ot-${x.id}`).fill("DHL-4471");
     await p.getByRole("button", { name: t("Record sending them", "سجّل الإرسال") }).click(); await p.waitForTimeout(400);
@@ -67,7 +67,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     let b = await body();
     ok(new RegExp(t("Discrepant, refused", "غير مطابق، مرفوض")).test(b) && b.includes("QB-TF-26-4471"), `${lang} importer: the bank's refusal and reference`);
     await go("/trade/shipment/?id=SF-26-0415");
-    ok(new RegExp(t("Qibla Bank found discrepancies", "وجد بنك القبلة أوجه عدم مطابقة")).test(await body()) || new RegExp(t("Release", "أفرج")).test(await body()), `${lang} importer: its next step follows the bank`);
+    ok(new RegExp(t("Severny Kapital Bank found discrepancies", "وجد بنك القبلة أوجه عدم مطابقة")).test(await body()) || new RegExp(t("Release", "أفرج")).test(await body()), `${lang} importer: its next step follows the bank`);
     await as("trade", "siam", "p-somchai"); await go(`/trade/bank-set/?id=SF-26-0415&set=${x.id}`);
     ok((await body()).includes("QB-TF-26-4471"), `${lang} seller: the bank's reference`);
 

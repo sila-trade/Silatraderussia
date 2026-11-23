@@ -14,7 +14,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // calls for are presented), the importer's request (what a party asks stays until it withdraws it).
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const coos = (id: string) => file(id).checklist.filter((i) => i.type === "COO" && !i.question);
@@ -24,7 +24,7 @@ let n = 0;
 const pdf = (tag: string) => ({ name: `${tag}.pdf`, size: 1000, sha256: (++n).toString(16).padStart(64, "0") });
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-  codes: ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
+  codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 const fans = { hs: "8414510000", desc: { en: "Table fans", ar: "مراوح طاولة" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
 // (`stated`: each line gives its origin, which its sender's signature certifies; else the line's origin is left out)
@@ -35,7 +35,7 @@ const correct = (id: string, stated: boolean) => { COMMANDS.returnItem(st, imp, 
 /** the issuing bank's credit, calling for these documents */
 const credit = (id: string, calls: string[], amendment?: string) => {
   const key = item(id, "LC")!.key;
-  if (!file(id).bank) COMMANDS.shareWithBank(st, imp, id, "qibla", [], [key]);
+  if (!file(id).bank) COMMANDS.shareWithBank(st, imp, id, "severny", [], [key]);
   FORM.submitDocument(st, as(file(id).bank!), id, key, pdf("lc"), "link", undefined,
     { number: "ILC-7", currency: "USD", total: 10000, validUntil: "2027-04-30", latestShipment: "2026-12-31", availableWith: "Any bank", calls, ...(amendment ? { amendment } : {}) } as Entered);
   // an amendment binds the seller once it accepts it (UCP 600 Art. 10)
@@ -43,7 +43,7 @@ const credit = (id: string, calls: string[], amendment?: string) => {
 };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
-beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); st.orgs.qibla = { ...st.orgs.qibla, member: true }; });
+beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); st.orgs.severny = { ...st.orgs.severny, member: true }; });
 
 describe("the certificate of origin where the credit calls for one", () => {
   it("the credit's own: no second one beside it, whatever the invoice says", () => {
@@ -137,7 +137,7 @@ describe("the origin or the carriage changed after the invoice", () => {
 describe("the checks where the invoice stands for the packing list (Customs Instruction 43/2024)", () => {
   const bill = (id: string, packages: number, grossKg: number) => {
     const it = file(id).checklist.find((i) => i.type === "BL" && !i.question)!;
-    FORM.submitDocument(st, as(it.owner), id, it.key, pdf("bl"), "link", undefined, { number: "COSU1234567", consignee: "gulf", packages, grossKg, pol: "Ningbo", pod: "Saint Petersburg" } as Entered);
+    FORM.submitDocument(st, as(it.owner), id, it.key, pdf("bl"), "link", undefined, { number: "COSU1234567", consignee: "gorizont", packages, grossKg, pol: "Ningbo", pod: "Saint Petersburg" } as Entered);
   };
   const check = (id: string, key: string) => runChecks(st, file(id)).find((c) => c.key === key);
 

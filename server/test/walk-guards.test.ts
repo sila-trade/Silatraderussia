@@ -18,7 +18,7 @@ const mail = (to: string, subject: string): Mail => ({ id: `M-${Math.random()}`,
 beforeEach(() => {
   resetEnv(); setEnv({ fabricate: false });
   st = seed(AT);
-  const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "advance", billKind: "paper", share: false, codes: ["9403301100"] }) as string;
+  const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "advance", billKind: "paper", share: false, codes: ["9403301100"] }) as string;
   s = st.shipments.find((x) => x.id === id)!;
 });
 
@@ -42,7 +42,7 @@ describe("the message guard (workflow/messages.ts)", () => {
 
   it("names news sent twice, to a company with no part, a per-file e-mail to customs, and a document the reader can't see", () => {
     const twice = notice("ningbo", `Something happened · ${s.id}`);
-    const found = messageProblems(st, s, [twice, { ...twice, id: "N-2" }, notice("dhow", `News · ${s.id}`), notice("ningbo", `Gulf sent you the commercial invoice · ${s.id}`)],
+    const found = messageProblems(st, s, [twice, { ...twice, id: "N-2" }, notice("dalprodukt", `News · ${s.id}`), notice("ningbo", `Gulf sent you the commercial invoice · ${s.id}`)],
       [mail("fts", `File ${s.id}`), mail("mumbai", `File ${s.id}`)]);
     expect(found).toEqual(expect.arrayContaining([
       expect.stringMatching(/^told twice in one step: Something happened/),
@@ -55,12 +55,12 @@ describe("the message guard (workflow/messages.ts)", () => {
   });
 
   it("names a notice or e-mail that names its own reader, but not a name inside a longer one", () => {
-    const imp = st.orgs.gulf.short.en, sup = st.orgs.ningbo.short.en;
-    expect(messageProblems(st, s, [notice("gulf", `${sup} sent its documents · ${s.id}`)], [mail("ningbo", `${imp} needs your invoice · ${s.id}`)])).toEqual([]);
-    const found = messageProblems(st, s, [notice("ningbo", `Supplier: ${sup} · ${s.id}`)], [mail("gulf", `Documents released to ${imp} · ${s.id}`)]);
+    const imp = st.orgs.gorizont.short.en, sup = st.orgs.ningbo.short.en;
+    expect(messageProblems(st, s, [notice("gorizont", `${sup} sent its documents · ${s.id}`)], [mail("ningbo", `${imp} needs your invoice · ${s.id}`)])).toEqual([]);
+    const found = messageProblems(st, s, [notice("ningbo", `Supplier: ${sup} · ${s.id}`)], [mail("gorizont", `Documents released to ${imp} · ${s.id}`)]);
     expect(found).toEqual([expect.stringMatching(/is named in a notice to it: "Supplier: /), expect.stringMatching(/is named in an e-mail to it: "Documents released to /)]);
     // (customs reads "Najm Customs Brokerage", a broker's name, not its own)
-    st.orgs.najm = { ...st.orgs.mirqab, id: "najm", name: { en: "Najm Customs Brokerage", ar: "نجم للتخليص الجمركي" }, short: { en: "Najm Customs Brokerage", ar: "نجم للتخليص الجمركي" } };
+    st.orgs.najm = { ...st.orgs.tpartner, id: "najm", name: { en: "Najm Customs Brokerage", ar: "نجم للتخليص الجمركي" }, short: { en: "Najm Customs Brokerage", ar: "نجم للتخليص الجمركي" } };
     expect(messageProblems(st, s, [notice("fts", `Declaration approved · ${s.id}`, { body: { en: "Najm Customs Brokerage files it in the customs system", ar: "" } })], [])).toEqual([]);
   });
 });

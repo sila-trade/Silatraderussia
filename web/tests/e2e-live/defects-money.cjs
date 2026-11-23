@@ -65,7 +65,7 @@ let t;
   await t.shareWithBank(col, PW.colleague, lc, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
   const bankUrl = await t.bankLink(col, lc, "tradefinance@volgacredit.example");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Hamad Al-Ghanim", { number: "BB-ILC-26-007731", date: day(-1), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-007731", date: day(-1), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Certificate of origin", "Bill of lading"] });
   else ok(false, "the importer has no link for its bank");
   st = await until(col, (x) => !!fileOf(x, lc)?.checklist.find((i) => i.type === "LC")?.doc && !!tok(x, lc, fwd));
@@ -127,7 +127,7 @@ let t;
     await bk.locator("label").filter({ hasText: /^Holding the documents until the applicant waives/ }).first().click();
     await bk.screenshot({ path: `${t.OUT}/money-${String(++n).padStart(2, "0")}-bank-refuses-en.png`, fullPage: true });
     await bk.getByRole("button", { name: /^Review and sign$/ }).first().click();
-    await signHere(bk, "Hamad Al-Ghanim");
+    await signHere(bk, "Grigory Gromov");
   } else ok(false, `the bank has no way to refuse: ${(await main(bk)).split("\n").slice(0, 24).join(" / ")}`);
   st = await until(col, (x) => x.bankSets?.some((s) => s.id === set?.id && s.acts?.some((a) => a.kind === "discrepant")), 20000);
   const refusal = st.bankSets?.find((s) => s.id === set?.id)?.acts?.find((a) => a.kind === "discrepant");
@@ -154,7 +154,7 @@ let t;
   if (await honour.count()) await honour.first().click();
   await bk.locator("input[id^=ref-]").first().fill("BB-HON-26-7731");
   await bk.getByRole("button", { name: /^Review and sign$/ }).first().click();
-  await signHere(bk, "Hamad Al-Ghanim");
+  await signHere(bk, "Grigory Gromov");
   st = await until(col, (x) => x.bankSets?.some((s) => s.id === set?.id && s.acts?.some((a) => a.kind === "complying")), 20000);
   ok(st.bankSets?.find((s) => s.id === set?.id)?.acts?.some((a) => a.kind === "complying" && a.ref === "BB-HON-26-7731"), "the bank honours the presentation on the waiver, under its reference");
   await shot("honoured-supplier", sp, supUrl, supAr);

@@ -15,15 +15,15 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
     const st = () => p.evaluate(() => JSON.parse(localStorage.getItem("sila_state")));
     const w = vp.width;
     await p.goto(base + "/login/"); await p.evaluate(() => localStorage.removeItem("sila_state"));
-    await as("trade", "gulf", "p-fatima");
+    await as("trade", "gorizont", "p-sokolova");
     await p.goto(base + "/trade/partners/"); await p.waitForTimeout(900);
     await p.getByRole("button", { name: /^Add (your|another) broker by their e-mail$/ }).click();
-    await p.fill("#ib-name", "Al-Rayan Customs Brokerage"); await p.fill("#ib-email", "ops@alrayan-brokers.ru");
+    await p.fill("#ib-name", "Rodnik Customs Brokerage"); await p.fill("#ib-email", "ops@rodnik-brokers.ru");
     await p.getByRole("button", { name: "Add the broker" }).click(); await p.waitForTimeout(700);
     const s = await st();
-    const org = Object.values(s.orgs).find((o) => o.email === "ops@alrayan-brokers.ru");
+    const org = Object.values(s.orgs).find((o) => o.email === "ops@rodnik-brokers.ru");
     ok(org?.kind === "broker" && org.member === false, `${w}: the brokerage is on record, not on Sila yet`);
-    ok(s.mandates.some((m) => m.importer === "gulf" && m.broker === org?.id && m.state === "pending"), `${w}: its appointment waits`);
+    ok(s.mandates.some((m) => m.importer === "gorizont" && m.broker === org?.id && m.state === "pending"), `${w}: its appointment waits`);
     const mail = s.mails.find((m) => m.to === org?.id);
     ok(mail?.kind === "invite_broker" && mail.href === `/register/?invite=${org?.id}` && /invites you to Sila as its customs broker/.test(mail.subject.en), `${w}: Sila e-mails it the invitation (${mail?.kind})`);
     // the importer can send the same invitation itself: copied, or over WhatsApp
@@ -38,8 +38,8 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
     await p.screenshot({ path: path.join(__dirname, "out", `invite-${w}-partners.png`), fullPage: true });
     // the brokerage opens its link: it registers as a customs brokerage, told who invited it
     await p.goto(base + `/register/?invite=${org?.id}`); await p.waitForTimeout(900);
-    ok(await p.getByText(/invited Al-Rayan Customs Brokerage to Sila as its customs broker/).isVisible(), `${w}: the register page says who invited it`);
-    ok(await p.locator("#r-name").inputValue() === "Al-Rayan Customs Brokerage", `${w}: its name is filled in`);
+    ok(await p.getByText(/invited Rodnik Customs Brokerage to Sila as its customs broker/).isVisible(), `${w}: the register page says who invited it`);
+    ok(await p.locator("#r-name").inputValue() === "Rodnik Customs Brokerage", `${w}: its name is filled in`);
     ok(await p.locator("#r-licence").count() > 0, `${w}: it registers as a brokerage (licence asked)`);
     ok(!(await p.getByText("What kind of company?").count()) && await p.getByRole("heading", { name: "Register your brokerage" }).isVisible(), `${w}: no choosing the kind of company: the invitation says it`);
     await p.screenshot({ path: path.join(__dirname, "out", `invite-${w}-register.png`), fullPage: true });

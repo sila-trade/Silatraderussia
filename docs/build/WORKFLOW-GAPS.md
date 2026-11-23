@@ -320,7 +320,7 @@ listed; what doesn't is below.
 | 9 | A file opened after the goods arrived | The importer comes to Sila with the goods at the port | The walks open every file before departure | Phase 3 (defects) |
 | 10 | Arab or GCC origin through a trader in a third country (third-party invoice, a free zone on the way) | The rules of origin set conditions on direct consignment and third-party invoices | The origin check doesn't read them | **Verify** against the GCC and GAFTA rules of origin before building |
 | 11 | The importer's licence and the goods | The commercial licence's activities may not cover the goods | Not read | **Verify** with the Ministry of Commerce's licence rules |
-| 12 | Dhow cargo at Doha Port | Moves on the dhow's manifest, not a bill of lading | Treated as any sea file | Out of the MVP (Doha Port is outside the pilot) |
+| 12 | Dalprodukt cargo at Doha Port | Moves on the dalprodukt's manifest, not a bill of lading | Treated as any sea file | Out of the MVP (Doha Port is outside the pilot) |
 | 13 | A deposit by transfer, the balance under a credit or a collection (30% in advance, 70% at sight) | Common with Asian suppliers | A deposit only when the whole is paid in advance | **Owner decides:** build it with the credit's and the collection's flows, or keep the two apart |
 
 Sources: [Maersk, inland services in Kuwait](https://maersk.com/local-information/imea/kuwait/local-solutions/inland-services);

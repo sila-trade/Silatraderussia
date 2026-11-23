@@ -1,7 +1,7 @@
-// Sharhan's first three shipments on Sila (Test), in English, for someone new to the platform: every party is one of his
-// own seats on the one sign-in (Sharhan / his password), so each step says which company to open before what to press.
-// Sharhan Industrial Co., Ltd. (Ningbo) sells to Sharhan General Trading Co. W.L.L., cleared by Sharhan Customs Clearance
-// Co. W.L.L.; Sharhan Shipping Line carries by sea to Saint Petersburg and Sharhan Shipping Agency gives the delivery order;
+// Shatura's first three shipments on Sila (Test), in English, for someone new to the platform: every party is one of his
+// own seats on the one sign-in (Shatura / his password), so each step says which company to open before what to press.
+// Shatura Industrial Co., Ltd. (Ningbo) sells to Shatura General Trading Co. W.L.L., cleared by Shatura Customs Clearance
+// Co. W.L.L.; Shatura Shipping Line carries by sea to Saint Petersburg and Shatura Shipping Agency gives the delivery order;
 // pack 3 goes through his Sila Test Bank. Three simple shipments, each one step further:
 //  1, plastic food containers, pay later (open account), a sea waybill: nothing to catch, the whole road once;
 //  2, stainless steel cookware, paid in advance: the invoice's line 2 says 16,300 where 2,000 × 6.80 is 13,600 (the
@@ -9,19 +9,19 @@
 //  3, cotton towels, documents against payment through his Sila Test Bank, a paper bill of lading.
 // Everything is made up. The pack's layout is kit.cjs's (README.md in this folder). TWIN=k1 prints the same pack on the
 // twin companies run K used to walk every step on Test first (names "Qurain … k1").
-//   node scripts/packs/sharhan-1-3.cjs <out dir>   (writes <out dir> and <out dir>.zip)
+//   node scripts/packs/shatura-1-3.cjs <out dir>   (writes <out dir> and <out dir>.zip)
 const path = require("path");
 const { C, num, container, sum, party, writePack } = require("./kit.cjs");
 
 // ------------------------------------------------------------------ the parties (his seats on Test)
 
-// CAST picks whose seats the pack is printed for: "sharhan" (default), "test" (the owner's Test sign-in), or "k1" (the
+// CAST picks whose seats the pack is printed for: "shatura" (default), "test" (the owner's Test sign-in), or "k1" (the
 // twin companies run K used to walk every step on Test first; TWIN=k1 still works). The address a cast's mail comes to
-// is never in the repository: PACK_EMAIL gives it (Sharhan's takes a tag per seat; the Test one's alias takes none).
-const CAST = process.env.CAST || (process.env.TWIN === "k1" ? "k1" : "sharhan");
+// is never in the repository: PACK_EMAIL gives it (Shatura's takes a tag per seat; the Test one's alias takes none).
+const CAST = process.env.CAST || (process.env.TWIN === "k1" ? "k1" : "shatura");
 const CASTS = {
-  sharhan: { sign: { user: "Sharhan", password: "1234" }, who: "Sharhan", sup: "Sharhan Industrial Co., Ltd.", imp: "Sharhan General Trading Co. W.L.L.", cr: "CR 731522", lic: "IL-2026-731522",
-    brk: "Sharhan Customs Clearance Co. W.L.L.", line: "Sharhan Shipping Line", agent: "Sharhan Shipping Agency", brand: "SHARHAN", code: "HMDL", box: "HMDU", tag: true },
+  shatura: { sign: { user: "Shatura", password: "1234" }, who: "Shatura", sup: "Shatura Industrial Co., Ltd.", imp: "Shatura General Trading Co. W.L.L.", cr: "CR 731522", lic: "IL-2026-731522",
+    brk: "Shatura Customs Clearance LLC", line: "Shatura Shipping Line", agent: "Shatura Shipping Agency", brand: "SHATURA", code: "HMDL", box: "HMDU", tag: true },
   test: { sign: { user: "Test", password: "Test" }, who: "Test", sup: "Test Industrial Co., Ltd.", imp: "Test General Trading Co. W.L.L.", cr: "CR 731655", lic: "IL-2026-731655",
     brk: "Test Customs Clearance Co. W.L.L.", line: "Test Shipping Line", agent: "Test Shipping Agency", brand: "TEST", code: "TSTL", box: "TSTU", tag: false },
   k1: { sign: { user: "k1run", password: "(run K's)" }, who: "Karim", sup: "Qurain Industrial Co., Ltd. k1", imp: "Qurain General Trading Co. W.L.L. k1", cr: "CR 731933", lic: "IL-2026-731933",
@@ -167,7 +167,7 @@ function transfer(f) {
 
 /** Open a seat: the sign-in's "Choose where to work" list, by its company */
 const OPEN_AS = (who, what) => `Press "← Choose company" at the top left (or go to ${SITE}/workspaces/). Press Open beside "${who}"${what ? ` (${what})` : ""}.`;
-const SHEETS = require("./sharhan-1-3-steps.cjs")({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, BANK, MAIL, OPEN_AS, S1, S2, S3, num, day });
+const SHEETS = require("./shatura-1-3-steps.cjs")({ SITE, SIGN_IN, SUPPLIER, IMPORTER, BROKER, LINE, AGENT, BANK, MAIL, OPEN_AS, S1, S2, S3, num, day });
 
 const docs1 = [
   ["01 Proforma invoice.pdf", proforma(S1, OPEN)],
@@ -235,7 +235,7 @@ const SHIPMENTS = [
   { key: S3.key, select: SHEETS.s3, docs: docs3 },
 ];
 if (require.main === module) {
-  const out = path.resolve(process.argv[2] ?? "sharhan-1-3");
+  const out = path.resolve(process.argv[2] ?? "shatura-1-3");
   writePack({ out, readme: README, shipments: SHIPMENTS }).then((zip) => console.log(`written ${out} and ${zip}`)).catch((e) => { console.error(e.message); process.exit(1); });
 }
 module.exports = { SUPPLIER, IMPORTER, BROKER, LINE, AGENT, S1, S2, S3, MAIL, SHEETS };

@@ -1,121 +1,190 @@
 """The Russian and EAEU instruments Sila's corpus holds the text of (docs/russia/CORPUS-MAP.md), as entries of
-sources.json: where each is read, how it is split, and the part kept where Sila cites a code in part.
+sources.json, each read from its official source only (official.py; the owner, 23 November 2026):
 
-    python3 scripts/law/ru_sources.py        # writes them into sources.json, replacing earlier Russian entries
+- Russia's acts: the official internet portal of legal information, pravo.gov.ru, in the wording in force
+  (`kind: "pravo"`, found by the act's number and the day it was signed);
+- the EAEU's acts: the EAEU's legal portal, docs.eaeunion.org, its official files in Russian (`kind: "eaeu"`, the
+  act's page there, the latest the portal publishes);
+- the technical regulations: the Eurasian Economic Commission's page for each (`kind: "eec"`), the text it publishes.
 
-Alta-Soft (alta.ru/tamdoc) prints the consolidated text of the EAEU's acts and of the federal laws on foreign trade, each
-on one page; ConsultantPlus (consultant.ru) prints the others, an article to a page. Both are secondary publishers of the
-official texts (the EAEU's legal portal, pravo.gov.ru), kept current with every amendment; the Russian text is
-authentic.
+    python3 scripts/law/ru_sources.py        # writes them into sources.json, replacing every earlier entry
+
+An instrument whose official text no official source here publishes as text (a scanned order, a convention the
+depositary publishes as a scan) has no entry: the library lists it with its official link, and no text.
 """
 import json, os
 
-ALTA = "Consolidated text as published by Alta-Soft (alta.ru) from the official publication, with its amendments; the Russian text is authentic"
-CONS = "Consolidated text as published by ConsultantPlus (consultant.ru), article by article, with its amendments; the Russian text is authentic"
+
+def pravo(id_, number, date, scheme="code", expect=1, **x):
+    return {"id": id_, "expect": expect, "sources": [{"kind": "pravo", "number": number, "date": date, "scheme": scheme, "lang": "ru", "official": True, **x}]}
 
 
-def alta(id_, code, scheme="code", expect=1, **x):
-    return {"id": id_, "expect": expect, "sources": [{"kind": "alta", "url": f"https://www.alta.ru/tamdoc/{code}/", "scheme": scheme, "lang": "ru", "official": False, "note": ALTA, **x}]}
+def eec(id_, pages, expect=1, **x):
+    return {"id": id_, "expect": expect, "sources": [{"kind": "eec", "pages": pages, "scheme": "decision", "lang": "ru", "official": True, **x}]}
 
 
-def cons(id_, law, expect=1, **x):
-    return {"id": id_, "expect": expect, "sources": [{"kind": "consultant", "url": f"https://www.consultant.ru/document/cons_doc_LAW_{law}/", "scheme": "code", "lang": "ru", "official": False, "note": CONS, **x}]}
+def eaeu(id_, page, scheme="decision", expect=1, **x):
+    return {"id": id_, "expect": expect, "sources": [{"kind": "eaeu", "page": page, "scheme": scheme, "lang": "ru", "official": True, **x}]}
 
 
 RU = [
-    # ---- the EAEU: the treaty, the customs code, the Commission's decisions
-    alta("eaeu-treaty", "14bn0044", expect=118),
-    alta("eaeu-customs-code", "16bn0124", expect=465),
-    alta("eec-30-2015", "15kr0030", "decision", 100),
-    alta("cu-299-2010", "10sr0299", "decision", 5),
-    alta("cu-317-2010", "10sr0317", "decision", 5),
-    alta("cu-318-2010", "10sr0318", "decision", 5),
-    alta("eec-157-2016", "16sr0157", "decision", 5),
-    alta("cu-257-2010", "10sr0257", "decision", 20),
-    alta("cu-378-2010", "10sr0378", "decision", 5),
-    alta("eec-160-2018", "18kr0160", "decision", 5),
-    alta("eec-56-2018", "18kr0056", "decision", 10),
-    alta("eec-62-2018", "18kr0062", "decision", 10),
-    alta("eec-80-2021", "21sr0080", "decision", 2),
-    alta("eec-49-2018", "18sr0049", "decision", 10),
-    alta("eec-60-2018", "18sr0060", "decision", 10),
-    alta("eec-130-2021", "21sr0130", "decision", 5),
-    alta("eec-44-2018", "18sr0044", "decision", 5),
-    alta("cu-620-2011", "11sr0620", "decision", 2),
-    # ---- the technical regulations (each adopted by a decision; the regulation's own articles are the main text)
-    alta("tr-ts-004", "11sr0768", "decision", 8),
-    alta("tr-ts-005", "11sr0769", "decision", 8),
-    alta("tr-ts-007", "11sr0797", "decision", 8),
-    alta("tr-ts-008", "11sr0798", "decision", 8),
-    alta("tr-ts-009", "11sr0799", "decision", 8),
-    alta("tr-ts-010", "11sr0823", "decision", 8),
-    alta("tr-ts-017", "11sr0876", "decision", 8),
-    alta("tr-ts-018", "11sr0877", "decision", 8),
-    alta("tr-ts-020", "11sr0879", "decision", 8),
-    alta("tr-ts-021", "11sr0880", "decision", 30),
-    alta("tr-ts-022", "11sr0881", "decision", 5),
-    alta("tr-ts-033", "13sr0067", "decision", 5),
-    alta("tr-ts-034", "13sr0068", "decision", 5),
-    alta("tr-ts-035", "14sr0107", "decision", 2),
-    alta("tr-eaeu-037", "16sr0113", "decision", 2),
-    alta("tr-eaeu-041", "17sr0019", "decision", 2),
-    alta("tr-eaeu-043", "17sr0040", "decision", 2),
-    # ---- federal laws on Alta
-    alta("ru-fz-289-2018", "18fz0289", expect=300),
-    alta("ru-fz-164-2003", "03fz0164", expect=50),
-    alta("ru-fz-173-2003", "03fz0173", expect=25),
-    alta("ru-fz-52-1999", "99fz0052", expect=55),
-    alta("ru-fz-206-2014", "14fz0206", expect=30),
-    alta("ru-fz-109-1997", "97fz0109", expect=30),
-    alta("ru-fz-61-2010", "10fz0061", expect=80),
-    alta("ru-fz-323-2011", "11fz0323", expect=100),
-    alta("ru-fz-150-1996", "96fz0150", expect=35),
-    alta("ru-fz-7-2002", "02fz0007", expect=100),
-    alta("ru-fz-89-1998", "98fz0089", expect=50),
-    alta("ru-fz-63-2011", "11fz0063", expect=25),
-    alta("ru-fz-152-2006", "06fz0152", expect=25),
-    alta("ru-fz-149-2006", "06fz0149", expect=30),
-    alta("ru-fz-161-2011", "11fz0161", expect=40),
-    alta("ru-fz-15-2013", "13fz0015", expect=20),
-    alta("ru-fz-171-1995", "95fz0171", expect=30),
-    alta("ru-fz-41-1998", "98fz0041", expect=30),
-    alta("ru-fz-488-2014", "14fz0488", expect=30),
-    alta("ru-fz-259-2007", "07fz0259", expect=40),
-    alta("ru-law-4804-1", "93z04804", expect=40),
-    # the Code of Administrative Offences: its chapter on customs offences
-    alta("ru-koap-16", "01fz0195", expect=20, only=["16-"]),
-    # government decrees
-    alta("ru-pp-342-2020", "20ps0342", "decision", 3),
-    alta("ru-pp-515-2019", "19ps0515", "decision", 3),
-    alta("ru-pp-778-2014", "14ps0778", "decision", 3),
-    # ---- federal laws on ConsultantPlus
-    cons("ru-fz-184-2002", 40241, 40),
-    cons("ru-fz-29-2000", 25584, 25),
-    cons("ru-law-4979-1", 4438, 20),
-    cons("ru-fz-126-2003", 43224, 70),
-    cons("ru-fz-115-2001", 32834, 15),
-    cons("ru-fz-69-1994", 5438, 30),
-    cons("ru-fz-498-2018", 314646, 20),
-    cons("ru-fz-129-2001", 32881, 20),
-    cons("ru-fz-86-2002", 37570, 80),
-    cons("ru-law-2300-1", 305, 40),
-    # the codes Sila cites in part: the Merchant Shipping Code's carriage of goods and the bill of lading (ch. VIII)
-    # and shipping agency; the Civil Code's sale, carriage, forwarding, documentary credits and collections, agency;
-    # the Tax Code's VAT and excise on imports
-    cons("ru-ktm", 22916, 60, articles=[[115, 188], [232, 244]]),
-    cons("ru-gk-1", 5142, 15, articles=[[160, 160], [368, 379], [432, 449]]),
-    cons("ru-gk-2", 9027, 60, articles=[[454, 491], [506, 524], [784, 806], [861, 876], [971, 979], [990, 1011]]),
-    cons("ru-nk-2", 28165, 30, articles=[[143, 177], [179, 186]]),
+    # ---- Russia's acts, in the wording in force on pravo.gov.ru
+    pravo("ru-fz-289-2018", "289-ФЗ", "03.08.2018", "code", 300),
+    pravo("ru-fz-164-2003", "164-ФЗ", "08.12.2003", "code", 50),
+    pravo("ru-fz-173-2003", "173-ФЗ", "10.12.2003", "code", 25),
+    pravo("ru-fz-86-2002", "86-ФЗ", "10.07.2002", "code", 80),
+    pravo("ru-fz-161-2011", "161-ФЗ", "27.06.2011", "code", 40),
+    pravo("ru-fz-115-2001", "115-ФЗ", "07.08.2001", "code", 15),
+    pravo("ru-pp-342-2020", "342", "26.03.2020", "decision", 3),
+    pravo("ru-fz-184-2002", "184-ФЗ", "27.12.2002", "code", 40),
+    pravo("ru-fz-29-2000", "29-ФЗ", "02.01.2000", "code", 25),
+    pravo("ru-fz-52-1999", "52-ФЗ", "30.03.1999", "code", 55),
+    pravo("ru-law-2300-1", "2300-1", "07.02.1992", "code", 40),
+    pravo("ru-law-4979-1", "4979-1", "14.05.1993", "code", 20),
+    pravo("ru-fz-206-2014", "206-ФЗ", "21.07.2014", "code", 30),
+    pravo("ru-fz-109-1997", "109-ФЗ", "19.07.1997", "code", 30),
+    pravo("ru-fz-498-2018", "498-ФЗ", "27.12.2018", "code", 20),
+    pravo("ru-pp-778-2014", "778", "07.08.2014", "decision", 3),
+    pravo("ru-fz-61-2010", "61-ФЗ", "12.04.2010", "code", 80),
+    pravo("ru-fz-323-2011", "323-ФЗ", "21.11.2011", "code", 100),
+    pravo("ru-fz-15-2013", "15-ФЗ", "23.02.2013", "code", 20),
+    pravo("ru-fz-171-1995", "171-ФЗ", "22.11.1995", "code", 30),
+    pravo("ru-fz-126-2003", "126-ФЗ", "07.07.2003", "code", 70),
+    pravo("ru-fz-63-2011", "63-ФЗ", "06.04.2011", "code", 25),
+    pravo("ru-fz-149-2006", "149-ФЗ", "27.07.2006", "code", 30),
+    pravo("ru-fz-152-2006", "152-ФЗ", "27.07.2006", "code", 25),
+    pravo("ru-pp-515-2019", "515", "26.04.2019", "decision", 3),
+    pravo("ru-fz-7-2002", "7-ФЗ", "10.01.2002", "code", 100),
+    pravo("ru-fz-89-1998", "89-ФЗ", "24.06.1998", "code", 50),
+    pravo("ru-fz-150-1996", "150-ФЗ", "13.12.1996", "code", 35),
+    pravo("ru-fz-69-1994", "69-ФЗ", "21.12.1994", "code", 30),
+    pravo("ru-fz-41-1998", "41-ФЗ", "26.03.1998", "code", 30),
+    pravo("ru-law-4804-1", "4804-1", "15.04.1993", "code", 40),
+    pravo("ru-fz-488-2014", "488-ФЗ", "31.12.2014", "code", 30),
+    pravo("ru-fz-129-2001", "129-ФЗ", "08.08.2001", "code", 20),
+    pravo("ru-fz-259-2007", "259-ФЗ", "08.11.2007", "code", 40),
+    pravo("ru-pp-2425-2021", "2425", "23.12.2021", "decision", 3),
+    pravo("ru-pp-936-2021", "936", "19.06.2021", "decision", 3),
+    pravo("ru-fz-412-2013", "412-ФЗ", "28.12.2013", "code", 25),
+    pravo("ru-pp-1637-2024", "1637", "28.11.2024", "decision", 3),
+    pravo("ru-pp-1291-2013", "1291", "26.12.2013", "decision", 3),
+    pravo("ru-pp-908-2004", "908", "31.12.2004", "decision", 2),
+    pravo("ru-pp-688-2008", "688", "15.09.2008", "decision", 2),
+    pravo("ru-pp-1816-2024", "1816", "18.12.2024", "decision", 2),
+    pravo("ru-pp-1042-2015", "1042", "30.09.2015", "decision", 2),
+    pravo("ru-pp-372-2009", "372", "30.04.2009", "decision", 2),
+    pravo("ru-pp-506-2022", "506", "29.03.2022", "decision", 2),
+    pravo("ru-uk-79-2022", "79", "28.02.2022", "decision", 2),
+    pravo("ru-uk-81-2022", "81", "01.03.2022", "decision", 2),
+    pravo("ru-rp-430-2022", "430-р", "05.03.2022", "decision", 1),
+    pravo("ru-rp-792-2018", "792-р", "28.04.2018", "decision", 1),
+    pravo("ru-pp-860-2019", "860", "05.07.2019", "decision", 3),
+    pravo("ru-pp-1956-2019", "1956", "31.12.2019", "decision", 3),
+    pravo("ru-pp-1957-2019", "1957", "31.12.2019", "decision", 3),
+    pravo("ru-pp-1958-2019", "1958", "31.12.2019", "decision", 3),
+    pravo("ru-pp-1953-2019", "1953", "31.12.2019", "decision", 3),
+    pravo("ru-pp-2099-2020", "2099", "15.12.2020", "decision", 3),
+    pravo("ru-pp-224-2019", "224", "28.02.2019", "decision", 3),
+    pravo("ru-pp-1556-2018", "1556", "14.12.2018", "decision", 3),
+    pravo("ru-pp-1684-2024", "1684", "30.11.2024", "decision", 3),
+    # the codes Sila cites in part: the articles it cites, as ranges of their numbers (`articles`), or a chapter (`only`)
+    pravo("ru-gk-1", "51-ФЗ", "30.11.1994", "code", 15, articles=[[160, 160], [368, 379], [432, 449]]),
+    pravo("ru-gk-2", "14-ФЗ", "26.01.1996", "code", 60, articles=[[454, 491], [506, 524], [784, 806], [861, 876], [971, 979], [990, 1011]]),
+    pravo("ru-gk-4", "230-ФЗ", "18.12.2006", "code", 10, articles=[[1252, 1252], [1477, 1487], [1515, 1515]]),
+    pravo("ru-nk-2", "117-ФЗ", "05.08.2000", "code", 30, articles=[[143, 177], [179, 186]]),
+    pravo("ru-ktm", "81-ФЗ", "30.04.1999", "code", 60, articles=[[115, 188], [232, 244]]),
+    pravo("ru-koap-16", "195-ФЗ", "30.12.2001", "code", 20, only=["16-"]),
+    pravo("ru-uk-customs", "63-ФЗ", "13.06.1996", "code", 5, articles=[[194, 194], [200, 200], [226, 226]]),
+    # ---- the EAEU's acts, from the EAEU's legal portal
+    eaeu("cu-130-2009", "/documents/217/593/", "decision", 5),
+    eaeu("cu-257-2010", "/documents/214/946/", "decision", 20),
+    eaeu("cu-299-2010", "/documents/211/8993/", "decision", 5),
+    eaeu("cu-317-2010", "/documents/211/700/", "decision", 5),
+    eaeu("cu-318-2010", "/documents/211/716/", "decision", 5),
+    eaeu("cu-378-2010", "/documents/208/5196/", "decision", 5),
+    eaeu("cu-526-2011", "/documents/196/9308/", "decision", 2),
+    eaeu("cu-607-2011", "/documents/198/8930/", "decision", 2),
+    eaeu("cu-620-2011", "/documents/198/9107/", "decision", 2),
+    eaeu("eaeu-customs-code", "/documents/236/2895/", "code", 465),
+    eaeu("eaeu-labelling-2018", "/documents/236/3485/", "decision", 10),
+    eaeu("eaeu-meddev-2014", "/documents/236/1397/", "decision", 10),
+    eaeu("eaeu-medicines-2014", "/documents/236/1398/", "decision", 10),
+    eaeu("eaeu-treaty", "/documents/236/8429/", "code", 118),
+    eaeu("eec-130-2021", "/documents/386/6255/", "decision", 5),
+    eaeu("eec-157-2016", "/documents/306/2830/", "decision", 5),
+    eaeu("eec-158-2016", "/documents/306/2831/", "decision", 2),
+    eaeu("eec-159-2016", "/documents/306/2832/", "decision", 5),
+    eaeu("eec-160-2018", "/documents/253/3904/", "decision", 5),
+    eaeu("eec-30-2015", "/documents/292/1553/", "decision", 100),
+    eaeu("eec-44-2018", "/documents/326/3727/", "decision", 5),
+    eaeu("eec-46-2016", "/documents/306/2370/", "decision", 5),
+    eaeu("eec-49-2018", "/documents/326/3761/", "decision", 10),
+    eaeu("eec-56-2018", "/documents/253/3587/", "decision", 10),
+    eaeu("eec-60-2018", "/documents/326/3772/", "decision", 10),
+    eaeu("eec-62-2018", "/documents/253/3599/", "decision", 10),
+    eaeu("eec-78-2016", "/documents/306/2601/", "decision", 5),
+    eaeu("eec-8-2017", "/documents/317/2804/", "decision", 2),
+    eaeu("eec-80-2021", "/documents/386/6099/", "decision", 2),
+    eaeu("eec-board-115-2020", "/documents/247/5342/", "decision", 1),
+    eaeu("eec-board-12-2021", "/documents/379/5653/", "decision", 1),
+    eaeu("eec-board-293-2012", "/documents/277/9229/", "decision", 3),
+    eaeu("eec-board-42-2018", "/documents/253/3555/", "decision", 3),
+    eaeu("eec-board-97-2025", "/documents/446/10234/", "decision", 1),
+    eaeu("eec-rec-21-2017", "/documents/313/3271/", "decision", 1),
+    eaeu("tr-eaeu-036", "/documents/306/2505/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-037", "/documents/306/2684/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-038", "/documents/306/2685/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-040", "/documents/306/2849/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-041", "/documents/317/2968/", "decision", 2),
+    eaeu("tr-eaeu-042", "/documents/317/2966/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-043", "/documents/317/3079/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-044", "/documents/317/3141/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-045", "/documents/317/3401/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-046", "/documents/326/3935/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-049", "/documents/248/5574/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-050", "/documents/386/6163/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-051", "/documents/386/6193/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-eaeu-052", "/documents/386/6266/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-ts-001-003", "/documents/193/8927/", "decision", 3),  # (no text on the Commission's pages: the portal's)
+    eec("tr-ts-004", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/Down_Volt.php"], 8),
+    eec("tr-ts-005", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopypakovki.php"], 8),
+    eec("tr-ts-006", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopPirotehniki.php"], 2),
+    eec("tr-ts-007", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopDeti.php"], 8),
+    eec("tr-ts-008", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopToys.php"], 8),
+    eec("tr-ts-009", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopParfum.php"], 8),
+    eec("tr-ts-010", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopMashines.php"], 8),
+    eec("tr-ts-011", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopLifts.php"], 2),
+    eec("tr-ts-012", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopOborydovVzrivredi.php"], 2),
+    eec("tr-ts-013", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/trebBenzin.php"], 2),
+    eec("tr-ts-014", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopAutodorog.php"], 2),
+    eec("tr-ts-015", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezpoZerna.php"], 2),
+    eec("tr-ts-016", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopApparatov.php"], 2),
+    eec("tr-ts-017", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopProductLegkProm.php"], 8),
+    eec("tr-ts-018", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopKolesnTrS.php"], 8),
+    eec("tr-ts-019", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopSIZ.php"], 2),
+    eec("tr-ts-020", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/EMS.php"], 8),
+    eec("tr-ts-021", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/PischevayaProd.php"], 30),
+    eec("tr-ts-022", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/PischevkaMarkirovka.php"], 5),
+    eec("tr-ts-023", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/SokovayaProd.php"], 2),
+    eec("tr-ts-024", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/MasloGirov.php"], 2),
+    eec("tr-ts-025", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopMebelProd.php"], 2),
+    eaeu("tr-ts-026", "/documents/272/9578/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eec("tr-ts-027", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopSpecProd.php"], 2),
+    eec("tr-ts-028", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopVzriv.php"], 2),
+    eec("tr-ts-029", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopPischDobavok.php"], 2),
+    eec("tr-ts-030", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/SmazMaterials.php"], 2),
+    eec("tr-ts-031", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/bezopSH.php"], 2),
+    eaeu("tr-ts-032", "/documents/249/134/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-ts-033", "/documents/249/9684/", "decision", 5),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-ts-034", "/documents/249/8434/", "decision", 5),  # (no text on the Commission's page: the portal's)
+    eaeu("tr-ts-035", "/documents/252/151/", "decision", 2),  # (no text on the Commission's page: the portal's)
 ]
 
 
 def main():
     path = os.path.join(os.path.dirname(__file__), "sources.json")
-    manifest = json.load(open(path))
-    ours = {x["id"] for x in RU}
-    manifest = [x for x in manifest if x["id"] not in ours] + RU
-    json.dump(manifest, open(path, "w"), ensure_ascii=False, indent=1)
-    print(f"{len(RU)} Russian and EAEU instruments in sources.json ({len(manifest)} in all)")
+    json.dump(RU, open(path, "w"), ensure_ascii=False, indent=1)
+    print(f"{len(RU)} instruments in sources.json, every one from its official source")
 
 
 if __name__ == "__main__":

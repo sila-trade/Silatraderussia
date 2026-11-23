@@ -17,7 +17,7 @@ const PW = "fixture-password-2026";
 let app: FastifyInstance, pool: Pool, close: () => Promise<void>;
 const config = loadConfig();
 const B = browsers(() => app, { password: PW, code: () => lastSignCode(pool) });
-const AS = { "x-sila-preview": "p-fahad" };
+const AS = { "x-sila-preview": "p-petrov" };
 const ids = (r: { json(): { state: { shipments: { id: string }[] } } }) => r.json().state.shipments.map((s) => s.id).sort();
 
 beforeAll(async () => {
@@ -46,13 +46,13 @@ describe("viewing a desk as its officer", () => {
     const admin = new B();
     expect((await admin.login("a.grigorieva@sila.ru")).ok).toBe(true);
     const desks = (await admin.call("GET", "/api/preview/desks")).json().desks as { org: { id: string }; people: { id: string }[] }[];
-    expect(desks.find((d) => d.org.id === "fts")?.people.some((p) => p.id === "p-fahad")).toBe(true);
+    expect(desks.find((d) => d.org.id === "fts")?.people.some((p) => p.id === "p-petrov")).toBe(true);
     const seen = await admin.call("GET", "/api/state", undefined, AS);
     expect(seen.statusCode).toBe(200);
-    expect(seen.json().me).toEqual({ org: "fts", person: "p-fahad" });
+    expect(seen.json().me).toEqual({ org: "fts", person: "p-petrov" });
     expect(ids(seen)).toEqual(ids(own));
     // only a customs or agency officer's desk
-    expect((await admin.call("GET", "/api/state", undefined, { "x-sila-preview": "p-fatima" })).json().error).toBe("no_such_desk");
+    expect((await admin.call("GET", "/api/state", undefined, { "x-sila-preview": "p-sokolova" })).json().error).toBe("no_such_desk");
   });
 
   it("changes nothing, and is on the audit once a sitting", async () => {

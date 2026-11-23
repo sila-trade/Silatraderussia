@@ -25,14 +25,14 @@ const part = (key: string, name: string, fn: () => void) => (GAPS[key] ? it.fail
 
 const AT = "2026-10-01T09:00:00.000Z";
 const day = (n: number) => new Date(Date.parse(AT) + n * 86_400_000).toISOString();
-const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
+const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
 const sila = { org: "sila", person: "" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 /** A file for these goods, cleared by the importer's broker and shared with customs, its documents going out as they come in (the importer's consent). */
 const open = (codes: string[], x: { post?: string; mode?: "sea" | "air" | "land"; etd?: number; eta?: number } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: x.mode ?? "sea", country: "IN", post: x.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes, payment: "open", ...((x.mode ?? "sea") === "sea" ? { billKind: "paper" as const } : {}), etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "mirqab" }) as string;
+    codes, payment: "open", ...((x.mode ?? "sea") === "sea" ? { billKind: "paper" as const } : {}), etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "tpartner" }) as string;
   // the broker takes it on, and with it the file is shared with customs
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id);
@@ -52,7 +52,7 @@ const put = (id: string, type: string, by = supplier, entered: Record<string, un
   FORM.submitDocument(st, by, id, it.key, { name: `${type}.pdf`, size: 1000 }, by === supplier ? "link" : "member", undefined, { number: `${type}-1`, ...entered });
 };
 /** The file declared and filed in the customs system: what follows is its ending. */
-const filed = (id: string) => { const s = file(id); s.declaration = { ...s.declaration, state: "filed", approvedAt: day(20), approvedBy: "p-khalid", tempNo: "T-26-1", filedAt: day(20) }; return s; };
+const filed = (id: string) => { const s = file(id); s.declaration = { ...s.declaration, state: "filed", approvedAt: day(20), approvedBy: "p-orlov", tempNo: "T-26-1", filedAt: day(20) }; return s; };
 /** The desk on Sila, put there by Sila's staff as every body is. */
 const desk = (c: DeskCard) => {
   // (Россельхознадзор is on Sila in the seed)

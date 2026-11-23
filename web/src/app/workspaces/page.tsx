@@ -39,12 +39,12 @@ const OPTIONS: Option[] = [
 
 /** Customs posts, each opened as its head, and the pre-arrival desk that covers every post. */
 const POST_HEADS: { person: string; post?: string }[] = [
-  { person: "p-fahad", post: "spb" }, { person: "p-novorossiysk", post: "novorossiysk" }, { person: "p-airport", post: "airport" }, { person: "p-pogranichny", post: "pogranichny" }, { person: "p-noura" },
+  { person: "p-petrov", post: "spb" }, { person: "p-novorossiysk", post: "novorossiysk" }, { person: "p-airport", post: "airport" }, { person: "p-pogranichny", post: "pogranichny" }, { person: "p-ivanova" },
 ];
 
 /** The agencies, each opened as its head. */
 const AGENCY_HEADS: { person: string; name: Bi }[] = [
-  { person: "p-dana", name: A_WORKSPACES_UI.vetPlantControl }, { person: "p-sara", name: A_WORKSPACES_UI.sanitaryControl },
+  { person: "p-belova", name: A_WORKSPACES_UI.vetPlantControl }, { person: "p-smirnova", name: A_WORKSPACES_UI.sanitaryControl },
 ];
 
 function Workspaces() {

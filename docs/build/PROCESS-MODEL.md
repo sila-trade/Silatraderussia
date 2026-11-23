@@ -131,7 +131,7 @@ Until the switch-over: no new features, no runs, no new hand-written leads or se
   
   On six typical files (open account, credit, D/P and advance by sea; D/A by air; open account by road), the engine gives the same lead as the screens at 466 of 644 points. The rest:
   - acts the table lacks yet (an accepted draft paid at maturity, the release marked by the importer);
-  - the engine naming the first act that can happen now where the screens name the next prerequisite (the broker: "Approve the declaration once the delivery order arrives" against "Waiting for Qibla Bank to present the documents");
+  - the engine naming the first act that can happen now where the screens name the next prerequisite (the broker: "Approve the declaration once the delivery order arrives" against "Waiting for Severny Kapital Bank to present the documents");
   - the screens disagreeing between parties (D894, D899).
 - 22 November, later: the acts are grouped into the file's step list (`stepsNow`), the one list every party reads, with where the file stands and who acts now; a party's lead is that list's row it acts on or waits on (the owner: "the party sees the workflow and where it's at"). Added: the accepted draft paid at maturity and recorded, the release marked by the importer. On the same six files: the step list agrees at 851 of 994 step states, the leads at 479 of 644.
 - 22 November, evening: acts the screens had and the table lacked, each from practice:
@@ -225,6 +225,6 @@ other 12 are Russian:
 - the delivery order on a paper bill the importer's bank released, and the bank's shipping guarantee in its place: the
   broker's step says "Send" or "Settle the charges" where the old one says "Collect … from" with the bank's release;
 - an agency's decision from its own system, and a file line that isn't one of Russia's: the lead's body or tone;
-- the asks a party waits on under a step of its own, and the broker's step on sheet 3 of the Sharhan pack;
+- the asks a party waits on under a step of its own, and the broker's step on sheet 3 of the Shatura pack;
 - `prepare-before-arrival.test.ts`: its file is set up by marking the rows checked, with no documents and no answer to
   the order, so the engine (which reads what happened) sees none of it in.

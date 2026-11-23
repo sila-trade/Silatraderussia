@@ -10,8 +10,21 @@ only once no rule cites it: the rules are re-cited to the Russian acts in the re
 
 ## What Sila holds
 
-- **74 texts read in full or in the cited part**, article by article, in Russian (the authentic text), from Alta-Soft
-  (alta.ru) and ConsultantPlus (consultant.ru). Both publish the consolidated text, with every amendment applied.
+- **Every text from its official source, and none from a commercial publisher** (the owner, 23 November 2026;
+  `scripts/law/official.py`; the corpus test fails a text or a link from any other):
+  - **Russia's acts** (the codes, federal laws, the President's and the Government's acts): the official internet
+    portal of legal information, pravo.gov.ru, in the wording in force, from its service of texts with their amendments
+    (actual.pravo.gov.ru). Where the portal marks the wording as the act's official publication, the file says so
+    (`wordingOfficial: true`); otherwise it is the portal's own consolidation of the act with its amendments.
+  - **The EAEU's acts** (the Treaty, the Customs Code, the Commission's and the Customs Union Commission's
+    decisions): the EAEU's legal portal, docs.eaeunion.org, each act's official files in Russian (Word, PDF with its
+    text layer, HTML, and the Word zip the portal gives where its PDF is a scan), with the acts the portal lists as
+    amending it. Where the portal republishes an act in a later wording, the latest is read.
+  - **The technical regulations**: the Eurasian Economic Commission's page for each, eec.eaeunion.org, the text the
+    Commission publishes ("Текст").
+  - **Where the only official text is a scan** (Minselkhoz Order 862, Minpromtorg Order 2701, the free trade
+    agreements with Vietnam and Serbia as published, the EAEU's agreements on labelling and on medical devices), Sila
+    holds the official link and no text: a text recognised from a scan is not the official text.
 - **5 instruments cited as references:**
   - Instruction 181-И;
   - the EAEU tariff (held as data, see the evaluation);
@@ -141,5 +154,7 @@ python3 scripts/law/ru_sources.py                 # the Russian entries into sou
 python3 scripts/law/build.py --cache DIR eaeu-customs-code ru-fz-289-2018 …   # or no ids for all
 ```
 
-Alta-Soft and ConsultantPlus drop some connections from outside Russia; the builder tries again, and `--cache` keeps
-what it has read.
+pravo.gov.ru's data service listens on port 8000 and answers from Russia; outside Russia the builder reaches it as a
+tunnel through the HTTPS proxy where one is set. The EAEU's sites drop some connections; the builder tries again, and
+`--cache` keeps what it has read. The EAEU's old Word files (.doc) are converted by LibreOffice (`soffice`), and PDFs
+read with `pdftotext` (poppler).

@@ -27,8 +27,8 @@ const queue = (ms: M[]) => tx(pool, async (q) => {
   for (const m of ms) {
     const id = `ML-BATCH-${k++}`;
     await q.query("insert into mails (id, data, version, to_org, at) values ($1, $2, 1, $3, now())",
-      [id, { id, at: new Date().toISOString(), to: m.to ?? "gulf", email: m.email ?? "fatima@batch.example.org", shipment: m.shipment, subject: { en: m.subject, ar: m.subject },
-        body: { en: m.body ?? "", ar: m.body ?? "" }, kind: m.kind ?? "received", href: m.shipment ? `/trade/shipment/?id=${m.shipment}` : "/trade/", ...(m.notice ? { notice: m.notice } : {}), ...(m.token ? { token: m.token } : {}) }, m.to ?? "gulf"]);
+      [id, { id, at: new Date().toISOString(), to: m.to ?? "gorizont", email: m.email ?? "fatima@batch.example.org", shipment: m.shipment, subject: { en: m.subject, ar: m.subject },
+        body: { en: m.body ?? "", ar: m.body ?? "" }, kind: m.kind ?? "received", href: m.shipment ? `/trade/shipment/?id=${m.shipment}` : "/trade/", ...(m.notice ? { notice: m.notice } : {}), ...(m.token ? { token: m.token } : {}) }, m.to ?? "gorizont"]);
     ids.push(id);
   }
   await queueWorkflowMails(q, ids, "link:REQ-batch");
@@ -93,9 +93,9 @@ describe("a file's e-mails to one address, as one", () => {
   it("keeps apart the companies one address serves: each gets its own e-mail, never another's news", async () => {
     const shared = "shared@batch.example.org";
     const ids = await queue([
-      { shipment: "SF-26-0909", subject: "Documents presented under the letter of credit · SF-26-0909", to: "qibla", email: shared },
-      { shipment: "SF-26-0909", subject: "Gorizont Trade corrected the shipment's details · SF-26-0909", to: "gulf", email: shared },
-      { shipment: "SF-26-0909", subject: "New dates · SF-26-0909", to: "gulf", email: shared },
+      { shipment: "SF-26-0909", subject: "Documents presented under the letter of credit · SF-26-0909", to: "severny", email: shared },
+      { shipment: "SF-26-0909", subject: "Gorizont Trade corrected the shipment's details · SF-26-0909", to: "gorizont", email: shared },
+      { shipment: "SF-26-0909", subject: "New dates · SF-26-0909", to: "gorizont", email: shared },
     ]);
     const r = await rows(ids);
     expect(r[1].payload.batch).toBe(r[2].payload.batch);
@@ -103,17 +103,17 @@ describe("a file's e-mails to one address, as one", () => {
     await close_(ids);
     expect(await drainOutbox(pool, config(), quiet)).toBe(2);
     const out = (await rows(ids)).filter((x) => x.payload.rendered).map((x) => x.payload.rendered as { to: string; subject: string; text: string });
-    const bank = out.find((x) => /letter of credit/.test(x.subject))!, gulf = out.find((x) => /^New dates, and 1 more update · SF-26-0909/.test(x.subject))!;
+    const bank = out.find((x) => /letter of credit/.test(x.subject))!, gorizont = out.find((x) => /^New dates, and 1 more update · SF-26-0909/.test(x.subject))!;
     expect(bank.text).not.toMatch(/corrected the shipment's details|New dates/);
-    expect(gulf.text).not.toMatch(/letter of credit/);
+    expect(gorizont.text).not.toMatch(/letter of credit/);
     expect(out.every((x) => x.to === shared)).toBe(true);
   });
 
   it("sends a party named on a file its own e-mail at once, never waiting with its updates", async () => {
     const agent = "agent@batch.example.org";
     const ids = await queue([
-      { shipment: "SF-26-0910", subject: "Vas & co names you as the shipping agent · SF-26-0910", kind: "documents_asked", to: "qibla", email: agent, token: "t-agent" },
-      { shipment: "SF-26-0910", subject: "New dates · SF-26-0910", kind: "request", to: "qibla", email: agent, token: "t-agent" },
+      { shipment: "SF-26-0910", subject: "Vas & co names you as the shipping agent · SF-26-0910", kind: "documents_asked", to: "severny", email: agent, token: "t-agent" },
+      { shipment: "SF-26-0910", subject: "New dates · SF-26-0910", kind: "request", to: "severny", email: agent, token: "t-agent" },
     ]);
     const r = await rows(ids);
     // the ask goes now, alone; the news waits for its window
@@ -129,8 +129,8 @@ describe("a file's e-mails to one address, as one", () => {
   it("leaves out what the person already read in Sila, and sends a lone e-mail as it was", async () => {
     const seen = `N-BATCH-${k}`, unseen = `N-BATCH-${k + 1}`;
     for (const [id, read] of [[seen, true], [unseen, false]] as const)
-      await pool.query("insert into notices (id, data, version, org, ws, at, read) values ($1, $2, 1, 'gulf', 'trade', now(), $3)",
-        [id, { id, ws: "trade", org: "gulf", at: new Date().toISOString(), title: { en: "x", ar: "x" }, body: { en: "", ar: "" }, href: "/trade/", read }, read]);
+      await pool.query("insert into notices (id, data, version, org, ws, at, read) values ($1, $2, 1, 'gorizont', 'trade', now(), $3)",
+        [id, { id, ws: "trade", org: "gorizont", at: new Date().toISOString(), title: { en: "x", ar: "x" }, body: { en: "", ar: "" }, href: "/trade/", read }, read]);
     const ids = await queue([
       { shipment: "SF-26-0905", subject: "Packing list submitted · SF-26-0905", body: "by Tawfiq & co", notice: seen },
       { shipment: "SF-26-0905", subject: "Health certificate submitted · SF-26-0905", body: "by Tawfiq & co", notice: unseen },

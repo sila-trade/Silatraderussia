@@ -28,8 +28,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // takes the files already running with it.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "mirqab", person: "p-khalid" };
-const sila = { org: "sila", person: "p-mariam" };
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "tpartner", person: "p-orlov" };
+const sila = { org: "sila", person: "p-grigorieva" };
 const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -37,8 +37,8 @@ const item = (id: string, type: string) => file(id).checklist.find((i) => i.type
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (o: { country?: string; codes?: string[] } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: o.country ?? "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: o.codes ?? ["8414510000"], share: true, broker: "mirqab", payment: "open", billKind: "swb" }) as string;
-  COMMANDS.appointBroker(st, imp, "mirqab", true, id);
+    codes: o.codes ?? ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
 };
@@ -47,8 +47,8 @@ const fans = (o: Record<string, unknown> = {}) => ({ hs: "8414510000", desc: { e
 const weighed = { packages: 100, grossKg: 2000, netKg: 1800 };
 // the importer's file: its step's title, its line and what it adds under them (plan.ts)
 const importerLead = (id: string) => {
-  const v = viewFor(st, "gulf"), s = v.shipments.find((x) => x.id === id)!, p = Object.values(v.people).find((x) => x.org === "gulf" && !x.left)!;
-  const plan = planFor(s, { ws: "trade", org: v.orgs.gulf, person: p, actor: { org: "gulf", person: p.id }, admin: true, licensed: true, st: v } as never, Date.parse(AT), words as never);
+  const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!, p = Object.values(v.people).find((x) => x.org === "gorizont" && !x.left)!;
+  const plan = planFor(s, { ws: "trade", org: v.orgs.gorizont, person: p, actor: { org: "gorizont", person: p.id }, admin: true, licensed: true, st: v } as never, Date.parse(AT), words as never);
   return [plan.title, plan.body, ...(plan.also ?? [])].join(" | ");
 };
 let n = 0;
@@ -135,7 +135,7 @@ describe("the packing list under the EAEU Customs Code, Art. 108", () => {
     // (never asked, so nothing comes off: the history says nothing of it)
     expect(file(id).events.some((e) => /Packing list/.test(e.action.en))).toBe(false);
     // the filing sheet takes the packages and weights from the invoice
-    expect(sheetRows(st, file(id), st.orgs.mirqab, words).find((r) => r.k === "Packages · gross · net")?.v).toBe("100 · 2,000 kg · 1,800 kg");
+    expect(sheetRows(st, file(id), st.orgs.tpartner, words).find((r) => r.k === "Packages · gross · net")?.v).toBe("100 · 2,000 kg · 1,800 kg");
     // a corrected invoice without them: the packing list is owed again, and its supplier hears why
     const told = supplierTold(id).length;
     correct(id, [fans()]);
@@ -179,7 +179,7 @@ describe("the packing list under the EAEU Customs Code, Art. 108", () => {
     expect(flagsOnFile(st, file(id)).some((f) => f.check.key === "added")).toBe(false);
     // customs takes the checklist's documents only: never this one, even released to it before
     expect(needsDoc(st, file(id), CUSTOMS, pl.id)).toBe(false);
-    file(id).releases = [...(file(id).releases ?? []), { id: "RL-PL", at: AT, org: "gulf", by: "p-fatima", to: [CUSTOMS], docs: [pl.id] }];
+    file(id).releases = [...(file(id).releases ?? []), { id: "RL-PL", at: AT, org: "gorizont", by: "p-sokolova", to: [CUSTOMS], docs: [pl.id] }];
     expect(seesDoc(st, file(id), CUSTOMS, pl.id)).toBe(false);
     // a corrected version that agrees clears the flag
     COMMANDS.addDocument(st, seller, id, "PL", pdf(`PL2-${id}`), { number: `PL-${id}`, marks: "GULF / RUSSIA / 1-100", ...weighed, lines: [fans(weighed)] } as unknown as Entered, pl.id);
@@ -228,7 +228,7 @@ describe("the release that carries the invoice's standing for the certificate an
     expect([item(id, "COO"), item(id, "PL")]).toEqual([undefined, undefined]);
     expect(file(id).events.some((e) => e.action.en === "No longer needed: Certificate of origin")).toBe(true);
     expect(file(id).events.some((e) => e.action.en.startsWith("No longer needed: Packing list"))).toBe(true);
-    const imported = st.notices.slice(0, st.notices.length - told).find((x) => x.org === "gulf" && x.title.en === `Documents needed changed · ${id}`);
+    const imported = st.notices.slice(0, st.notices.length - told).find((x) => x.org === "gorizont" && x.title.en === `Documents needed changed · ${id}`);
     expect(imported?.body.en).toBe("The certificate of origin is no longer needed. The packing list is no longer needed.");
     // a new tariff version later asks nothing again
     const later = st.notices.length;
@@ -296,7 +296,7 @@ describe("an invoice that doesn't give each line's origin (EAEU Customs Code, Ar
     const steps = (a: typeof imp) => sheetWords(st, file(id), asked(), a, Date.parse(AT)).steps.map((x) => x.text.en);
     expect(steps(imp)).toHaveLength(2);
     expect(steps(imp)[1]).toBe("You receive it and share it where it is needed");
-    expect(steps(seller)[1]).toBe(`${st.orgs.gulf.short!.en} receives it and shares it where it is needed`);
+    expect(steps(seller)[1]).toBe(`${st.orgs.gorizont.short!.en} receives it and shares it where it is needed`);
     expect(steps(seller).join(" ")).not.toMatch(/Checked against|declares with it/);
   });
 
@@ -375,7 +375,7 @@ describe("a document sent back after its deadline is late on no screen (manual r
     inv.dueAt = "2026-09-20T20:59:00.000Z";
     COMMANDS.returnItem(st, imp, id, inv.key, { en: "Wrong consignee", ar: "المرسل إليه خطأ" });
     const old = /20 Sept|20 Sep |overdue/i, said = (x: { en: string } | undefined) => x?.en ?? "";
-    expect(said(guideItemLine(st, file(id), item(id, "INV")!, "gulf", { who: ["ningbo"], when: undefined }, Date.parse(AT)))).not.toMatch(old);
+    expect(said(guideItemLine(st, file(id), item(id, "INV")!, "gorizont", { who: ["ningbo"], when: undefined }, Date.parse(AT)))).not.toMatch(old);
     const w = sheetWords(st, file(id), item(id, "INV")!, broker, Date.parse(AT));
     expect(JSON.stringify(w)).not.toMatch(old);
     expect(dueOn(st, file(id), "ningbo", seller, Date.parse(AT)).flatMap((g) => g.data.items.map((i) => i.key))).not.toContain(inv.key);
@@ -390,7 +390,7 @@ describe("what the file's checks leave open reaches every reader from one list (
     // flagged only: the classification is the importer's and its broker's, nothing goes back to the supplier (the owner, 8 November)
     expect(c.state).toBe("warn");
     expect(item(id, "INV")!.state).toBe("checked");
-    expect(flagsOnFile(st, file(id)).map((f) => [f.kind, f.check.key, f.settles, f.holds])).toContainEqual(["difference", "declared", "gulf", false]);
+    expect(flagsOnFile(st, file(id)).map((f) => [f.kind, f.check.key, f.settles, f.holds])).toContainEqual(["difference", "declared", "gorizont", false]);
     // the importer's step says it, with what to do (plan.ts, from open.ts)
     const lead = () => importerLead(id);
     expect(lead()).toContain("The codes on the documents differ from the file's: ");
@@ -398,11 +398,11 @@ describe("what the file's checks leave open reaches every reader from one list (
     const signing = () => approveBlockers(st, { ...file(id), declaration: { ...file(id).declaration, state: "draft" } }, broker);
     expect(signing().filter((x) => x.code === "flagged").map((x) => x.check)).toContain("declared");
     // the importer has something to do on the file
-    expect(checklistCard(st, file(id), "gulf", Date.parse(AT)).nothingForYou).toBe(false);
+    expect(checklistCard(st, file(id), "gorizont", Date.parse(AT)).nothingForYou).toBe(false);
     // and its morning e-mail says it
     const n = st.mails.length;
     COMMANDS.sendDigests(st, sila);
-    const mail = st.mails.slice(0, st.mails.length - n).find((m) => m.to === "gulf" && m.kind === "digest");
+    const mail = st.mails.slice(0, st.mails.length - n).find((m) => m.to === "gorizont" && m.kind === "digest");
     expect((mail?.lines ?? []).map((l) => l.en).join("\n")).toContain("The documents' codes differ from the file's");
     // the importer takes the invoice's code: nothing left open
     COMMANDS.correctDetails(st, imp, id, { codes: ["8414592000"] });
