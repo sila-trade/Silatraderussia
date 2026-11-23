@@ -619,7 +619,7 @@ describe("request links", () => {
     await imp.login("p.morozov@avtodetal-import.ru");
     const seller = (await imp.cmd("inviteOrg", ["Phuket Rubber Co", "TH", "export@phuket-rubber.example", "exporter"])).json().result as string;
     const file = (await imp.cmd("createShipment", [{ mode: "sea", country: "TH", locode: "THLCH", post: "spb", etd: "2026-10-12T06:00:00.000Z", eta: "2026-11-05T06:00:00.000Z", exporter: seller, broker: "bahar", currency: "USD", incoterm: "FOB Laem Chabang", codes: ["4011100003"], share: false, payment: "cad", collection: "dp" }])).json().result as string;
-    const named = await imp.cmd("nameBank", [file, { name: "National Bank of Kuwait", email: "tradefinance@nbk.example", country: "KW" }]);
+    const named = await imp.cmd("nameBank", [file, { name: "VTB Bank", email: "tradefinance@nbk.example", country: "KW" }]);
     expect(named.statusCode, named.body).toBe(200);
     const state = (await imp.call("GET", "/api/state")).json().state;
     const bank = (state.shipments as { id: string; bank?: string }[]).find((x) => x.id === file)!.bank!;

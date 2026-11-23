@@ -2393,7 +2393,7 @@ export const MESSAGES = {
   "engine.exportCheck.4": { en: "{from} {doc} {number}: the same goods{values}", ar: "{doc} {number} من {from}: البضاعة نفسها{values}", ru: "{from} {doc} {number}: те же товары{values}", p: { from: "text", number: "code", values: "text", doc: "docType" }, moved: true },
   "engine.containerSlip.1": { en: "Its check digit should be {c}: check the number.", ar: "رقم التحقق فيه يجب أن يكون {c}: راجعوا الرقم.", ru: "Контрольная цифра должна быть {c}: проверьте номер.", p: { c: "code" } },
   "engine.readDocument.1": { en: "Customs of {cc}", ar: "جمارك {cc}", ru: "Таможня {cc}", p: { cc: "text" }, moved: true },
-  "engine.readDocument.2": { en: "{body} (PAI-approved inspection body)", ar: "{body} (جهة فحص معتمدة لدى الهيئة العامة للصناعة)", p: { body: "code" }, moved: true },
+  "engine.readDocument.2": { en: "{body} (accredited conformity assessment body)", ar: "{body} (جهة معتمدة لتقييم المطابقة)", ru: "{body} (аккредитованный орган по оценке соответствия)", p: { body: "code" }, moved: true },
   "engine.readDocument.3": { en: "{body} (GSO notified body)", ar: "{body} (جهة مُخطَرة لدى هيئة التقييس الخليجية)", p: { body: "code" }, moved: true },
 
   // ---------------------------------------------------------------- link-words.ts, as it says each
@@ -2528,7 +2528,7 @@ export const MESSAGES = {
   "goods.goodsWaitingWords.1": { en: "The invoice is with {imp}", ar: "الفاتورة لدى {imp}", ru: "Инвойс находится у {imp}", p: { imp: "text" }, moved: true },
   "goods.goodsWaitingWords.2": { en: "Each line's code, duty and approvals show here once {imp} sends it to you.", ar: "يظهر هنا رمز كل بند ورسومه وموافقاته بعد أن يرسلها المستورد {imp} إليكم.", ru: "Код, пошлина и разрешения по каждой строке появятся здесь, когда {imp} направит инвойс вам.", p: { imp: "text" }, moved: true },
   "goods.goodsWaitingWords.3": { en: "in the {rule} price", ar: "ضمن سعر {rule}", ru: "в цене {rule}", p: { rule: "code" }, moved: true },
-  "goods.goodsWaitingWords.4": { en: "Needs all 12 digits (has {length})", ar: "يحتاج 12 رقماً (فيه {length})", ru: "Нужны все 12 цифр (введено {length})", p: { length: "code" } },
+  "goods.goodsWaitingWords.4": { en: "Needs all 10 digits (has {length})", ar: "يحتاج 10 أرقام (فيه {length})", ru: "Нужны все 10 цифр (введено {length})", p: { length: "code" } },
   "goods.goodsWaitingWords.5": { en: "Specific duty: {note}. Estimated at 5%.", ar: "رسوم نوعية: {note}. التقدير على 5%.", ru: "Специфическая пошлина: {note}. Оценена в 5 %.", p: { note: "code" }, moved: true },
   "goods.codesConfirmedWords.1": { en: "Codes confirmed by {by}, {at}", ar: "أكّد الرموز {by}، {at}", ru: "Коды подтвердил(а) {by}, {at}", p: { by: "text", at: "date" }, moved: true },
   "goods.codesConfirmedWords.2": { en: "At the Bank of Russia's rates of {date}.", ar: "بأسعار صرف بنك روسيا في {date}.", ru: "По официальным курсам Банка России на {date}.", p: { date: "date" } },
@@ -3217,8 +3217,8 @@ export const MESSAGES = {
   "signals.signalsOf.2": { en: "{o} measure {ref}: {t}", ar: "إجراء {o} {ref}: {t}", ru: "Мера {o} {ref}: {t}", p: { o: "text", ref: "code", t: "text" }, moved: true },
   "signals.signalsOf.3": { en: "{exp}, the supplier: {text}{sure}", ar: "{exp}، المورد: {text}{sure}", ru: "{exp}, поставщик: {text}{sure}", p: { exp: "text", text: "text", sure: "text" }, moved: true },
   "signals.signalsOf.4": { en: "{named}: {said}{amount}", ar: "{named}: {said}{amount}", ru: "{named}: {said}{amount}", p: { named: "text", said: "text", amount: "text" }, moved: true },
-  "signals.signalsOf.5": { en: "Because the value is more than {fARABOVE} times Kuwait's import price", ar: "لأن القيمة تزيد على {fARABOVE} أضعاف سعر واردات الكويت", ru: "Потому что стоимость более чем в {fARABOVE} раз превышает цену импорта в Россию", p: { fARABOVE: "code" }, moved: true },
-  "signals.signalsOf.6": { en: "Because the value is under {pct}% of Kuwait's import price, {whose}", ar: "لأن القيمة أقل من {pct}% من سعر واردات الكويت، {whose}", ru: "Потому что стоимость ниже {pct}% от цены импорта в Россию, {whose}", p: { pct: "code", whose: "text" }, moved: true },
+  "signals.signalsOf.5": { en: "Because the value is more than {fARABOVE} times the export price to Russia", ar: "لأن القيمة تزيد على {fARABOVE} أضعاف سعر الصادرات إلى روسيا", ru: "Потому что стоимость более чем в {fARABOVE} раза превышает цену экспорта в Россию", p: { fARABOVE: "code" }, moved: true },
+  "signals.signalsOf.6": { en: "Because the value is under {pct}% of the export price to Russia, {whose}", ar: "لأن القيمة أقل من {pct}% من سعر الصادرات إلى روسيا، {whose}", ru: "Потому что стоимость ниже {pct}% от цены экспорта в Россию, {whose}", p: { pct: "code", whose: "text" }, moved: true },
   "signals.signalsOf.7": { en: "the goods arrive in {days}", ar: "والبضاعة تصل خلال {days}", ru: "товары прибывают через {days}", p: { days: "text" }, moved: true },
   "signals.signalsOf.8": { en: "{label} not in yet; {when}", ar: "لم يصل بعد: {label}، {when}", ru: "{label} еще не поступил; {when}", p: { label: "text", when: "text" }, moved: true },
   "signals.signalsOf.9": { en: "Sent to customs {notice} before arrival. The post asks for {want}", ar: "أُرسل إلى الجمارك قبل الوصول بـ{notice}، ويطلب المركز {want}", ru: "Направлено в таможню за {notice} до прибытия. Пост запрашивает за {want}", p: { notice: "text", want: "text" }, moved: true },

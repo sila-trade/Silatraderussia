@@ -9,9 +9,9 @@ import type { Line, Shipment } from "./types";
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /**
- * Kuwait's imports of each product (HS 6) from each country, from UN Comtrade (reporter Kuwait, imports, CIF value):
- * the lower of the 2023 and 2024 values per kilo and, where Kuwait reports a count or an area, per item or square
- * metre. A benchmark points at a value worth a look; it is never the customs value, which stays the transaction
+ * The exports of each product (HS 6) to Russia from each country, from UN Comtrade (Russia publishes no import figures
+ * there since 2022: the mirror, each origin reporting its exports to Russia, FOB value): the lower of the two most recent
+ * years' values per kilo and, where the exporter reports a count or an area, per item or square metre. A benchmark points at a value worth a look; it is never the customs value, which stays the transaction
  * value (WTO Valuation Agreement).
  */
 export type Benchmark = { usdKg: number; usdUnit?: number; unit?: "item" | "m2"; years: string };
@@ -23,7 +23,7 @@ export type Benchmarks = Record<string, Benchmark>;
  */
 export type BenchmarkStates = Record<string, { state: "none" } | { state: "failed"; at: string }>;
 /** A benchmark's years in words: a span ("2024–2025"), or each where a year between had no figures ("2023, 2025"). */
-export const yearsSaid = (years: string): Bi => b(years.replace(", ", " and "), years.replace(", ", " و"));
+export const yearsSaid = (years: string): Bi => b(years.replace(", ", " and "), years.replace(", ", " و"), years.replace(", ", " и "));
 const BENCHMARK: Benchmarks = {
   "080410-SA": { usdKg: 1.63, years: "2023–2024" },
   "090421-IN": { usdKg: 2.64, years: "2023–2024" },
@@ -49,7 +49,7 @@ const BENCHMARK: Benchmarks = {
  */
 export const LOOK_CLOSELY = 0.5;
 /**
- * A value over three times Kuwait's import price of the same goods is worth a look too, with no duty at stake: the
+ * A value over three times the export price of the same goods to Russia is worth a look too, with no duty at stake: the
  * level the owner set (30 October). What it means is customs' to judge.
  */
 export const FAR_ABOVE = 3;
@@ -58,10 +58,11 @@ const PER: Record<"kg" | "item" | "m2", Bi> = { kg: b("a kilo", "للكيلو", 
 const UNIT_OF: Record<string, "item" | "m2"> = { pcs: "item", sets: "item", "m²": "m2" };
 
 /**
- * A goods line's value against Kuwait's imports of the same product from the same country, measured per kilo and, where
- * both sides count it, per item or square metre; the measure kinder to the trader is the one used. Like for like: the
- * benchmark is CIF, so the line counts at its share of the file's CIF value (`uplift`: the customs value over the
- * invoice's price, which adds the freight and insurance an FOB or EXW price leaves out). The duty at stake is what the
+ * A goods line's value against the exports of the same product to Russia from the same country, measured per kilo and,
+ * where both sides count it, per item or square metre; the measure kinder to the trader is the one used. The line counts
+ * at its share of the file's customs value (`uplift`: the customs value over the invoice's price, which adds the freight
+ * and insurance to the Union's border an FOB or EXW price leaves out); the benchmark is FOB, so a line reads a little
+ * higher against it than it would at FOB, the kinder side for the trader. The duty at stake is what the
  * gap to the benchmark would carry at the line's rate (nothing for duty-free goods).
  */
 /** A line's net weight: as the document states it, else its quantity where that is a weight (goods sold by the kilo or the tonne). */
@@ -71,8 +72,8 @@ export const lineKg = (l: Pick<Line, "netKg" | "qty" | "unit">): number =>
 /** `rate`: the line's rate as the file pays duty (engine.ts `stakeRate`); the tariff's where not given. `side`: which
  * way the value is weighed, under the benchmark or over it, each on the measure kinder to the trader that way. */
 export function valuationOf(l: Line, s: Pick<Shipment, "currency"> & { uplift?: number; rate?: number }, table?: Benchmarks, side: "under" | "over" = "under") {
-  // the real product compares only with what the server fetched; the demo with its own table. Where Kuwait's imports
-  // of the product from the line's country give no price, its imports from every country do (`world`)
+  // the real product compares only with what the server fetched; the demo with its own table. Where the exports of the
+  // product to Russia from the line's country give no price, the exports from every country do (`world`)
   const t = table ?? (fabricating() ? BENCHMARK : {}), hs6 = l.hs.replace(/\D/g, "").slice(0, 6);
   // a country's price more than three times the world's, or under a third of it, is a few shipments of another product
   // under the same code (a vitamin premix among feed pellets), not a reference: the world's price is used, as averages
@@ -96,16 +97,16 @@ export function valuationOf(l: Line, s: Pick<Shipment, "currency"> & { uplift?: 
 }
 
 /**
- * Where a declared price stands against Kuwait's import price, in words first: well below (under the level worth a close
+ * Where a declared price stands against the export price to Russia, in words first: well below (under the level worth a close
  * look), below, on par (within a tenth either way), above, or far above (over three times it). Well below and far above
  * are signals; the rest says where it is.
  */
 export function priceStand(ratio: number): { state: "ok" | "bad"; word: Bi } {
-  return ratio < LOOK_CLOSELY ? { state: "bad", word: b("Well below Kuwait's import price", "أقل بكثير من سعر واردات الكويت", "Значительно ниже цены импорта в Россию") }
-    : ratio > FAR_ABOVE ? { state: "bad", word: b("Far above Kuwait's import price", "أعلى بكثير من سعر واردات الكويت", "Значительно выше цены импорта в Россию") }
-    : ratio < 0.9 ? { state: "ok", word: b("Below Kuwait's import price", "أقل من سعر واردات الكويت", "Ниже цены импорта в Россию") }
-      : ratio <= 1.1 ? { state: "ok", word: b("On par with Kuwait's import price", "مماثل لسعر واردات الكويت", "На уровне цены импорта в Россию") }
-        : { state: "ok", word: b("Above Kuwait's import price", "أعلى من سعر واردات الكويت", "Выше цены импорта в Россию") };
+  return ratio < LOOK_CLOSELY ? { state: "bad", word: b("Well below the export price to Russia", "أقل بكثير من سعر الصادرات إلى روسيا", "Значительно ниже цены экспорта в Россию") }
+    : ratio > FAR_ABOVE ? { state: "bad", word: b("Far above the export price to Russia", "أعلى بكثير من سعر الصادرات إلى روسيا", "Значительно выше цены экспорта в Россию") }
+    : ratio < 0.9 ? { state: "ok", word: b("Below the export price to Russia", "أقل من سعر الصادرات إلى روسيا", "Ниже цены экспорта в Россию") }
+      : ratio <= 1.1 ? { state: "ok", word: b("On par with the export price to Russia", "مماثل لسعر الصادرات إلى روسيا", "На уровне цены экспорта в Россию") }
+        : { state: "ok", word: b("Above the export price to Russia", "أعلى من سعر الصادرات إلى روسيا", "Выше цены экспорта в Россию") };
 }
 
 /** The signal's words: the line, where its price stands, the benchmark, and the duty at stake where there is some. */
@@ -114,6 +115,7 @@ export function valuationText(l: Line, v: NonNullable<ReturnType<typeof valuatio
   const c = v.world ? b("all countries", "جميع الدول", "все страны") : COUNTRY[l.origin] ?? b(l.origin, l.origin);
   const pct = Math.round(v.ratio * 100), stand = priceStand(v.ratio).word;
   const stake = v.stake > 0 ? b(` Duty at stake: about ${HOME.currency.code} ${n(v.stake, 0)}`, ` الرسوم المعرّضة للخطر: نحو ${n(v.stake, 0)} ${HOME.currency.ar}`, ` Пошлина под риском: около ${HOME.currency.code} ${n(v.stake, 0)}`) : b("", "");
-  return b(`${noStop(l.desc.en)}: ${lowerFirst(stand.en)}, ${pct}% of it. ${HOME.currency.code} ${n(v.declared)} ${v.per.en}, against ${HOME.currency.code} ${n(v.benchmark)} on Kuwait's imports of this product from ${c.en} (UN Comtrade, ${yearsSaid(v.years).en}, CIF).${stake.en}`,
-    `${noStop(l.desc.ar)}: ${stand.ar}، ${pct}% منه. ${n(v.declared)} ${HOME.currency.ar} ${v.per.ar}، مقابل ${n(v.benchmark)} ${HOME.currency.ar} في واردات الكويت من هذا المنتج من ${c.ar} (UN Comtrade، ${yearsSaid(v.years).ar}، CIF).${stake.ar}`);
+  return b(`${noStop(l.desc.en)}: ${lowerFirst(stand.en)}, ${pct}% of it. ${HOME.currency.code} ${n(v.declared)} ${v.per.en}, against ${HOME.currency.code} ${n(v.benchmark)} on exports of this product to Russia from ${c.en} (UN Comtrade, ${yearsSaid(v.years).en}, FOB).${stake.en}`,
+    `${noStop(l.desc.ar)}: ${stand.ar}، ${pct}% منه. ${n(v.declared)} ${HOME.currency.ar} ${v.per.ar}، مقابل ${n(v.benchmark)} ${HOME.currency.ar} في صادرات هذا المنتج إلى روسيا من ${c.ar} (UN Comtrade، ${yearsSaid(v.years).ar}، FOB).${stake.ar}`,
+    `${noStop(l.desc.ru ?? l.desc.en)}: ${lowerFirst(stand.ru ?? stand.en)}, ${pct}% от нее. ${HOME.currency.code} ${n(v.declared)} ${v.per.ru ?? v.per.en} против ${HOME.currency.code} ${n(v.benchmark)} по экспорту этого товара в Россию из: ${c.ru ?? c.en} (UN Comtrade, ${yearsSaid(v.years).ru}, FOB).${stake.ru ?? stake.en}`);
 }

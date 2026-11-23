@@ -4,33 +4,29 @@ import { inSandbox } from "./env";
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /**
- * The banks licensed in Kuwait, as the Central Bank of Kuwait's chart of the banking sector lists them (30 Sep 2025):
- * the Kuwaiti conventional, Islamic and specialized banks, and the branches of foreign banks. An importer names its
- * bank on a file (the bank that issues its credit, or collects against documents) from this list, with the bank's
- * own e-mail: an address at one of the bank's domains, so that what Sila sends the bank reaches the bank.
+ * The banks licensed by the Bank of Russia that issue documentary credits and handle collections for importers (the
+ * largest by assets, with the Russian subsidiaries of the Chinese banks, as the Bank of Russia's register lists them).
+ * An importer names its bank on a file (the bank that issues its credit, or collects against documents) from this list,
+ * with the bank's own e-mail: an address at one of the bank's domains, so that what Sila sends the bank reaches the bank.
  */
+const n = (en: string, ru: string) => b(en, en, ru);
 export const KW_BANKS: { id: string; name: Bi; domains: string[] }[] = [
-  { id: "nbk", name: b("National Bank of Kuwait", "بنك الكويت الوطني", "Национальный банк Кувейта"), domains: ["nbk.com"] },
-  { id: "cbk", name: b("Commercial Bank of Kuwait", "البنك التجاري الكويتي", "Коммерческий банк Кувейта"), domains: ["cbk.com"] },
-  { id: "gulf", name: b("Gulf Bank", "بنك الخليج", "Gulf Bank"), domains: ["gulfbank.com.kw", "e-gulfbank.com"] },
-  { id: "abk", name: b("Al Ahli Bank of Kuwait", "البنك الأهلي الكويتي", "Al Ahli Bank of Kuwait"), domains: ["abkuwait.com", "eahli.com"] },
-  { id: "burgan", name: b("Burgan Bank", "بنك برقان", "Burgan Bank"), domains: ["burgan.com"] },
-  { id: "kfh", name: b("Kuwait Finance House", "بيت التمويل الكويتي", "Kuwait Finance House"), domains: ["kfh.com"] },
-  { id: "boubyan", name: b("Boubyan Bank", "بنك بوبيان", "Boubyan Bank"), domains: ["bankboubyan.com"] },
-  { id: "kib", name: b("Kuwait International Bank", "بنك الكويت الدولي", "Kuwait International Bank"), domains: ["kib.com.kw"] },
-  { id: "warba", name: b("Warba Bank", "بنك وربة", "Warba Bank"), domains: ["warbabank.com"] },
-  { id: "ibk", name: b("Industrial Bank of Kuwait", "بنك الكويت الصناعي", "Промышленный банк Кувейта"), domains: ["ibkuwt.com"] },
-  { id: "bbk", name: b("Bank of Bahrain and Kuwait", "بنك البحرين والكويت", "Bank of Bahrain and Kuwait"), domains: ["bbkonline.com"] },
-  { id: "bnpp", name: b("BNP Paribas", "بي إن بي باريبا", "BNP Paribas"), domains: ["bnpparibas.com"] },
-  { id: "hsbc", name: b("HSBC Bank Middle East", "إتش إس بي سي الشرق الأوسط", "HSBC Bank Middle East"), domains: ["hsbc.com"] },
-  { id: "fab", name: b("First Abu Dhabi Bank", "بنك أبوظبي الأول", "First Abu Dhabi Bank"), domains: ["bankfab.com"] },
-  { id: "citi", name: b("Citibank", "سيتي بنك", "Citibank"), domains: ["citi.com"] },
-  { id: "qnb", name: b("Qatar National Bank", "بنك قطر الوطني", "Qatar National Bank"), domains: ["qnb.com"] },
-  { id: "doha", name: b("Doha Bank", "بنك الدوحة", "Doha Bank"), domains: ["dohabank.com.kw", "dohabank.com.qa", "dohabank.com"] },
-  { id: "mashreq", name: b("Mashreq Bank", "بنك المشرق", "Mashreq Bank"), domains: ["mashreq.com", "mashreqbank.com"] },
-  { id: "muscat", name: b("Bank Muscat", "بنك مسقط", "Bank Muscat"), domains: ["bankmuscat.com"] },
-  { id: "icbc", name: b("Industrial and Commercial Bank of China", "البنك الصناعي والتجاري الصيني", "Industrial and Commercial Bank of China"), domains: ["icbc.com.cn"] },
-  { id: "rajhi", name: b("Al Rajhi Bank", "مصرف الراجحي", "Al Rajhi Bank"), domains: ["alrajhibank.com.kw", "alrajhibank.com.sa", "alrajhibank.com"] },
+  { id: "sber", name: n("Sberbank", "ПАО Сбербанк"), domains: ["sberbank.ru", "sber.ru"] },
+  { id: "vtb", name: n("VTB Bank", "Банк ВТБ (ПАО)"), domains: ["vtb.ru"] },
+  { id: "gpb", name: n("Gazprombank", "Газпромбанк (АО)"), domains: ["gazprombank.ru", "gpb.ru"] },
+  { id: "alfa", name: n("Alfa-Bank", "АО «Альфа-Банк»"), domains: ["alfabank.ru"] },
+  { id: "rshb", name: n("Rosselkhozbank", "АО «Россельхозбанк»"), domains: ["rshb.ru"] },
+  { id: "mkb", name: n("Credit Bank of Moscow", "ПАО «Московский кредитный банк»"), domains: ["mkb.ru"] },
+  { id: "sovcom", name: n("Sovcombank", "ПАО «Совкомбанк»"), domains: ["sovcombank.ru"] },
+  { id: "psb", name: n("Promsvyazbank", "ПАО «Промсвязьбанк»"), domains: ["psbank.ru"] },
+  { id: "raif", name: n("Raiffeisenbank", "АО «Райффайзенбанк»"), domains: ["raiffeisen.ru"] },
+  { id: "unicredit", name: n("UniCredit Bank", "АО «ЮниКредит Банк»"), domains: ["unicreditbank.ru"] },
+  { id: "rosbank", name: n("Rosbank", "ПАО РОСБАНК"), domains: ["rosbank.ru"] },
+  { id: "bspb", name: n("Bank Saint Petersburg", "ПАО «Банк «Санкт-Петербург»"), domains: ["bspb.ru"] },
+  { id: "akbars", name: n("AK BARS Bank", "ПАО «АК БАРС» Банк"), domains: ["akbars.ru"] },
+  { id: "uralsib", name: n("Bank Uralsib", "ПАО «Банк Уралсиб»"), domains: ["uralsib.ru"] },
+  { id: "icbc", name: n("ICBC Bank (Moscow)", "АО «Банк ICBC»"), domains: ["icbcmoscow.ru"] },
+  { id: "boc", name: n("Bank of China (Russia)", "АО «Банк of China»"), domains: ["boc.ru"] },
 ];
 
 /** Sila's test bank: in a sandbox only, reached at any e-mail, so a bank's part can be played through in a test run. */
@@ -40,8 +36,8 @@ export const banksHere = () => (inSandbox() ? [...KW_BANKS, TEST_BANK] : KW_BANK
 
 const norm = (x: string) => x.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
-/** The licensed bank a name refers to, in English or Arabic. */
-export const kwBank = (name: string) => banksHere().find((x) => norm(x.name.en) === norm(name) || norm(x.name.ar) === norm(name) || x.id === name.trim());
+/** The licensed bank a name refers to, in English or Russian. */
+export const kwBank = (name: string) => banksHere().find((x) => norm(x.name.en) === norm(name) || norm(x.name.ar) === norm(name) || (!!x.name.ru && norm(x.name.ru) === norm(name)) || x.id === name.trim());
 
 /** Whether an e-mail address is at one of the bank's own domains (or a subdomain of one). */
 export const atBank = (bank: { domains: string[] }, email: string) => {

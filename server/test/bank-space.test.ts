@@ -17,7 +17,7 @@ import { bankSpace, seesDoc, viewFor } from "@core/view";
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0418";
 const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" };
-const BANK = { name: "Burgan Bank", email: "tf@burgan.example", country: "KW" };
+const BANK = { name: "Sberbank", email: "tf@sberbank.example", country: "KW" };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
 const bankOrg = () => Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === BANK.email)!;
@@ -94,12 +94,12 @@ describe("the importer's exchange space with its bank", () => {
   it("names a bank by an address at that bank, so its link and its signing code reach the bank", () => {
     const cr = onFile(0);
     setEnv({ fabricate: false });
-    expect(() => COMMANDS.shareWithBank(st, imp, FILE, { name: "Burgan Bank", email: "burgan.tf@gmail.com", country: "KW" }, [cr], [])).toThrow(expect.objectContaining({ code: "not_the_banks_email" }));
-    expect(() => COMMANDS.shareWithBank(st, imp, FILE, { name: "Burgan Bank", email: "tf@notburgan.com", country: "KW" }, [cr], [])).toThrow(expect.objectContaining({ code: "not_the_banks_email" }));
-    COMMANDS.shareWithBank(st, imp, FILE, { name: "Burgan Bank", email: "TradeFinance@Burgan.com", country: "KW" }, [cr], []);
-    expect(Object.values(st.orgs).some((o) => o.kind === "bank" && o.email.toLowerCase() === "tradefinance@burgan.com")).toBe(true);
+    expect(() => COMMANDS.shareWithBank(st, imp, FILE, { name: "Sberbank", email: "sber.tf@gmail.com", country: "KW" }, [cr], [])).toThrow(expect.objectContaining({ code: "not_the_banks_email" }));
+    expect(() => COMMANDS.shareWithBank(st, imp, FILE, { name: "Sberbank", email: "tf@notsberbank.ru", country: "KW" }, [cr], [])).toThrow(expect.objectContaining({ code: "not_the_banks_email" }));
+    COMMANDS.shareWithBank(st, imp, FILE, { name: "Sberbank", email: "TradeFinance@Sberbank.ru", country: "KW" }, [cr], []);
+    expect(Object.values(st.orgs).some((o) => o.kind === "bank" && o.email.toLowerCase() === "tradefinance@sberbank.ru")).toBe(true);
     // a branch's subdomain is the bank's too
-    COMMANDS.nameBank(st, imp, FILE, { name: "Industrial and Commercial Bank of China", email: "lc@kw.icbc.com.cn", country: "KW" });
+    COMMANDS.nameBank(st, imp, FILE, { name: "ICBC Bank (Moscow)", email: "lc@icbcmoscow.ru", country: "RU" });
   });
 
   it("in a sandbox, Sila's test bank is listed and reached at any e-mail; never outside one", () => {
@@ -110,7 +110,7 @@ describe("the importer's exchange space with its bank", () => {
     COMMANDS.nameBank(st, imp, FILE, test);
     expect(st.orgs[file().bank!]?.email).toBe("lc-desk@mailbox.dev");
     // a licensed bank still only at its own domain
-    expect(() => COMMANDS.shareWithBank(st, imp, FILE, { name: "Burgan Bank", email: "burgan.tf@gmail.com", country: "KW" }, [onFile(0)], [])).toThrow(expect.objectContaining({ code: "not_the_banks_email" }));
+    expect(() => COMMANDS.shareWithBank(st, imp, FILE, { name: "Sberbank", email: "sber.tf@gmail.com", country: "KW" }, [onFile(0)], [])).toThrow(expect.objectContaining({ code: "not_the_banks_email" }));
   });
 
   it("is the importer's alone, for documents it sees and documents it owes", () => {

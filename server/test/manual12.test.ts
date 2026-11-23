@@ -253,11 +253,11 @@ describe("a bank that declined a collection keeps its own record of the answer (
 
 describe("naming a licensed bank asks for an address at its domain before it is sent (D523, M6 F3)", () => {
   it("the form's rule and the command's are one: a gmail address waits, the bank's own goes", () => {
-    expect(bankEmailDomain(st.orgs, "Gulf Bank", "trade.finance@gmail.com")).toBe("gulfbank.com.kw");
-    expect(bankEmailDomain(st.orgs, "Gulf Bank", "tf@gulfbank.com.kw")).toBeUndefined();
+    expect(bankEmailDomain(st.orgs, "Gazprombank", "trade.finance@gmail.com")).toBe("gazprombank.ru");
+    expect(bankEmailDomain(st.orgs, "Gazprombank", "tf@gazprombank.ru")).toBeUndefined();
     expect(bankEmailDomain(st.orgs, "Sila Test Bank", "tf@gmail.com")).toBeUndefined();
     const id = open({ payment: "cad", collection: "dp", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" });
-    expect(() => COMMANDS.nameBank(st, imp, id, { name: "Gulf Bank", email: "trade.finance@gmail.com", country: "KW" })).toThrow(/gulfbank\.com\.kw/);
+    expect(() => COMMANDS.nameBank(st, imp, id, { name: "Gazprombank", email: "trade.finance@gmail.com", country: "KW" })).toThrow(/gazprombank\.ru/);
   });
 });
 

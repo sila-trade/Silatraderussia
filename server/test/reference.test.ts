@@ -17,9 +17,9 @@ import { execute } from "../src/core/execute";
 import { freshDb } from "./db";
 import { dbState } from "./state";
 
-// Valuation benchmarks from UN Comtrade: Kuwait's imports of each product from each country, per kilo (and per item or
-// square metre where Kuwait counts them), fetched for the products and origins on files. The stand-in answers with
-// Comtrade's own figures for LED panels from China (reporter Kuwait, imports, CIF), as its public API returned them.
+// Valuation benchmarks from UN Comtrade: the exports of each product to Russia from each country (the mirror: Russia
+// publishes no import figures), per kilo (and per item or square metre where the exporter counts them), fetched for the
+// products and origins on files. The stand-in answers with figures shaped as Comtrade's public API returns them.
 
 let pool: Pool, close: () => Promise<void>;
 const quiet = { info: () => {}, warn: () => {} };
@@ -30,7 +30,7 @@ let mode: "ok" | "503" | "empty" = "ok";
 const row = (period: number, cif: number, netWgt: number, more: object = {}) => ({ period: String(period), partnerCode: 156, partner2Code: 0, cmdCode: "940542", customsCode: "C00", motCode: 0, qtyUnitCode: 8, qty: netWgt, netWgt, cifvalue: cif, primaryValue: cif, isNetWgtEstimated: false, isQtyEstimated: false, ...more });
 const COMTRADE: Record<string, object[]> = {
   "2025-156-940542": [row(2025, 14227058.225, 2230861.34)],
-  // a year Kuwait's weight is estimated: left out
+  // a year China's weight is estimated: left out
   "2024-156-940542": [row(2024, 11852800, 353501.336, { isNetWgtEstimated: true, isQtyEstimated: true })],
   "2023-156-940542": [row(2023, 11940023.873, 1909466.2)],
   // refrigerators from Türkiye, counted in items
@@ -49,7 +49,7 @@ const stand: Getter = async (url) => {
   if (mode === "503") return { status: 503, body: Buffer.from("Service Unavailable"), type: "text/plain", url };
   if (mode === "empty") return json({ count: 0, data: [] });
   const p = u.searchParams;
-  return json({ count: 1, data: COMTRADE[`${p.get("period")}-${p.get("partnerCode")}-${p.get("cmdCode")}`] ?? [] });
+  return json({ count: 1, data: COMTRADE[`${p.get("period")}-${p.get("reporterCode") ?? 0}-${p.get("cmdCode")}`] ?? [] });
 };
 const ctx = benchmarksFrom("https://comtrade.test", stand, 0);
 
@@ -74,15 +74,15 @@ beforeAll(async () => {
 afterAll(async () => { await close(); });
 
 describe("valuation benchmarks from UN Comtrade", () => {
-  it("per kilo, from the years Kuwait reported its weights, the lower of the two most recent", async () => {
+  it("per kilo, from the years the exporter reported its weights, the lower of the two most recent", async () => {
     // (2024's weight is estimated: the years used are 2023 and 2025, not a span)
     expect(await fetchBenchmark(ctx, "940542", "CN", 2026)).toEqual({ usdKg: 6.25, years: "2023, 2025" });
     expect(yearsSaid("2023, 2025")).toEqual({ en: "2023 and 2025", ar: "2023 و2025" });
     expect(yearsSaid("2024–2025")).toEqual({ en: "2024–2025", ar: "2024–2025" });
     expect(asked.filter((u) => u.includes("cmdCode=940542"))).toHaveLength(3);
-    // and per item where Kuwait counts them
+    // and per item where the exporter counts them
     expect(await fetchBenchmark(ctx, "841821", "TR", 2026)).toEqual({ usdKg: 4.64, usdUnit: 317.07, unit: "item", years: "2024–2025" });
-    // nothing for a product Kuwait didn't import from there, or a country Comtrade doesn't list
+    // nothing for a product not exported to Russia from there, or a country Comtrade doesn't list
     expect(await fetchBenchmark(ctx, "010121", "CN", 2026)).toBeNull();
     expect(await fetchBenchmark(ctx, "940542", "ZZ", 2026)).toBeNull();
   });
@@ -99,7 +99,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
     // the stand-in has Comtrade's figures for LED panels from China only; the rest are kept as nothing to compare with
     expect(total).toEqual({ fetched: 1, none: 31, runs: 4 });
     // from every country: Comtrade's partner 0, the world
-    expect(asked.some((u) => /partnerCode=0&cmdCode=940542/.test(String(u)))).toBe(true);
+    expect(asked.some((u) => /\?period=\d+&partnerCode=643&cmdCode=940542/.test(String(u)))).toBe(true);
     const kept = (await pool.query("select key, usd_kg, years from ref_benchmarks where key = '940542-CN'")).rows[0];
     expect(kept).toMatchObject({ usd_kg: 6.25, years: expect.stringMatching(/^20\d\d/) });
     // not asked again until due
@@ -117,7 +117,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
     setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
     expect(valuationOf(on!.l, on!.s, st.benchmarks)).toMatchObject({ per: { en: "a kilo" }, years: expect.stringMatching(/^20\d\d/) });
     expect(Object.keys(await benchmarksFor(pool, ["940542-CN", "999999-CN"]))).toEqual(["940542-CN"]);
-    // no price from the line's own country: Kuwait's imports of the product from every country
+    // no price from the line's own country: every country's exports of the product to Russia
     expect(valuationOf({ ...on!.l, origin: "VN" }, on!.s, { "940542-WLD": { usdKg: 5, years: "2024–2025" } })).toMatchObject({ world: true });
     expect(valuationOf(on!.l, on!.s, { ...st.benchmarks, "940542-WLD": { usdKg: 5, years: "2024–2025" } })).toMatchObject({ world: false });
   });
@@ -142,7 +142,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
     expect(signalsOf(st, s).some((x) => x.key === `valuation-${line.hs}`)).toBe(false);
     const inLine = valueReview(st, s)!.lines.find((x) => x.line.hs === line.hs)!;
     // where the price stands, in words first, then the two prices
-    expect(inLine.bench).toMatchObject({ state: "ok", text: { en: expect.stringMatching(/^(On par with|Below|Above) Kuwait's import price: \d+% of it\. Declared KWD .+; Kuwait's imports from China: KWD .+ \(UN Comtrade, 20\d\d.*, CIF\)$/) } });
+    expect(inLine.bench).toMatchObject({ state: "ok", text: { en: expect.stringMatching(/^(On par with|Below|Above) the export price to Russia: \d+% of it\. Declared RUB .+; exports to Russia from China: KWD .+ \(UN Comtrade, 20\d\d.*, FOB\)$/) } });
     // what there was nothing to compare with says so, rather than nothing
     expect(valueReview(st, s)!.export).toMatchObject({ state: "none", text: { en: "Not on the file" } });
     // at a sixth of it, the duty at stake is raised, to look at closely
@@ -154,15 +154,15 @@ describe("valuation benchmarks from UN Comtrade", () => {
     const review = valueReview(st, s)!;
     expect(review.lines.find((x) => x.line.hs === line.hs)!.bench).toMatchObject({ state: "bad", stake: sig!.stake });
     expect(review.stake).toBe(sig!.stake);
-    expect(review.lines.find((x) => x.line.hs === line.hs)!.bench.text.en).toMatch(/^Well below Kuwait's import price: \d+% of it\./);
+    expect(review.lines.find((x) => x.line.hs === line.hs)!.bench.text.en).toMatch(/^Well below the export price to Russia: \d+% of it\./);
     // at five times it, far above: medium, with nothing at stake (the owner, 30 October)
     price(6.25 * 5);
     expect(signalsOf(st, s).some((x) => x.key === `valuation-${line.hs}`)).toBe(false);
     const over = signalsOf(st, s).find((x) => x.key === `overvalue-${line.hs}`);
-    expect(over).toMatchObject({ level: "medium", why: { en: "Because the value is more than 3 times Kuwait's import price" } });
+    expect(over).toMatchObject({ level: "medium", why: { en: "Because the value is more than 3 times the export price to Russia" } });
     expect(over!.stake).toBeUndefined();
-    expect(over!.text.en).toMatch(/: far above Kuwait's import price, \d+% of it\. KWD .+ a kilo, against KWD .+ on Kuwait's imports of this product from China \(UN Comtrade, 20\d\d.*, CIF\)\.$/);
-    expect(valueReview(st, s)!.lines.find((x) => x.line.hs === line.hs)!.bench).toMatchObject({ state: "bad", text: { en: expect.stringMatching(/^Far above Kuwait's import price: \d+% of it\. Declared KWD [^;]+; Kuwait's imports from China: KWD .+ \(UN Comtrade, 20\d\d.*, CIF\)$/) } });
+    expect(over!.text.en).toMatch(/: far above the export price to Russia, \d+% of it\. RUB .+ a kilo, against RUB .+ on exports of this product to Russia from China \(UN Comtrade, 20\d\d.*, FOB\)\.$/);
+    expect(valueReview(st, s)!.lines.find((x) => x.line.hs === line.hs)!.bench).toMatchObject({ state: "bad", text: { en: expect.stringMatching(/^Far above the export price to Russia: \d+% of it\. Declared RUB [^;]+; exports to Russia from China: KWD .+ \(UN Comtrade, 20\d\d.*, FOB\)$/) } });
     // at twice it, only above: no signal
     price(6.25 * 2);
     expect(signalsOf(st, s).some((x) => x.key.endsWith(line.hs))).toBe(false);
@@ -173,7 +173,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
     st.benchmarks = { ...st.benchmarks, "851762-CN": (st.benchmarks?.[`${hs6}-CN`] ?? st.benchmarks?.[`${hs6}-WLD`])! };
     line.hs = "8517620003";
     expect(signalsOf(st, s).some((x) => x.key === `valuation-${line.hs}`)).toBe(false);
-    expect(valueReview(st, s)!.lines.find((x) => x.line.hs === line.hs)!.bench.text.en).toMatch(/^Well below Kuwait's import price: .*No duty at stake: the goods are duty-free$/);
+    expect(valueReview(st, s)!.lines.find((x) => x.line.hs === line.hs)!.bench.text.en).toMatch(/^Well below the export price to Russia: .*No duty at stake: the goods are duty-free$/);
     // and far above it, signalled as any goods are, duty or none
     price(6.25 * 5);
     expect(signalsOf(st, s).find((x) => x.key === `overvalue-${line.hs}`)).toMatchObject({ level: "medium" });
@@ -222,7 +222,7 @@ describe("the import prices kept current", () => {
     mode = "empty";
     expect(await refreshBenchmarks(pool, ctx, quiet)).toEqual({ fetched: 0, none: 0, failed: 1 });
     expect(await row("940542-CN")).toMatchObject({ usd_kg: 6.25, error: expect.stringMatching(/no figures for 2023, 2025/) });
-    // Kuwait's imports of the product from every country: the stand-in never had a price for them
+    // every country's exports of the product to Russia: the stand-in never had a price for them
     expect(await row("940542-WLD")).toMatchObject({ usd_kg: null, error: null, fetched_at: expect.any(String) });
     const st = await projection(pool, customs);
     expect(st.benchmarkStates?.["940542-WLD"]).toEqual({ state: "none" });
@@ -236,7 +236,7 @@ describe("the import prices kept current", () => {
     expect(await benchmarksWaiting(pool)).toEqual(["940542-CN"]);
     asked.length = 0; mode = "503";
     await refreshBenchmarks(pool, ctx, quiet);
-    expect(asked.find((u) => u.includes("cmdCode="))).toMatch(/partnerCode=156&cmdCode=940542/);
+    expect(asked.find((u) => u.includes("cmdCode="))).toMatch(/reporterCode=156&period=\d+&partnerCode=643&cmdCode=940542/);
     expect(await row("940542-CN")).toMatchObject({ usd_kg: null, fetched_at: null, error: expect.stringMatching(/503/) });
     expect((await projection(pool, customs)).benchmarkStates?.["940542-CN"]).toEqual({ state: "failed", at: expect.stringMatching(/^20\d\d-/) });
   });
@@ -246,11 +246,11 @@ describe("the import prices kept current", () => {
     setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
     const s = st.shipments.find((x) => x.id === "SF-26-0412")!;
     const said = (benchmarkStates: State["benchmarkStates"]) => valueReview({ ...st, benchmarks: {}, benchmarkStates }, s)!.lines.find((x) => x.line.hs.startsWith("940542"))!.bench.text;
-    expect(said({}).en).toBe("No reference price yet: Kuwait's import prices for HS 940542 are being fetched from UN Comtrade");
+    expect(said({}).en).toBe("No reference price yet: the prices of exports of HS 940542 to Russia are being fetched from UN Comtrade");
     expect(said({ "940542-CN": { state: "failed", at: "2026-10-29T03:00:00.000Z" } }).en).toBe("No reference price yet: UN Comtrade couldn't be reached for HS 940542 on 29 Oct 2026; Sila tries again");
     // none from the line's country, the world's still to come: not "none" yet
     expect(said({ "940542-CN": { state: "none" } }).en).toMatch(/being fetched/);
-    expect(said({ "940542-CN": { state: "none" }, "940542-WLD": { state: "none" } }).en).toMatch(/^No reference price: Kuwait's import statistics \(UN Comtrade\) have no priced imports of HS 940542/);
+    expect(said({ "940542-CN": { state: "none" }, "940542-WLD": { state: "none" } }).en).toMatch(/^No reference price: no country's export statistics \(UN Comtrade\) price exports of HS 940542/);
   });
 
   it("the monitoring line goes red when a try has failed for a day, a price is over 45 days old, or nothing is tried", () => {

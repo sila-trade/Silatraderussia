@@ -151,8 +151,7 @@ export function stepsOf(s: Shipment, now: number, creditIn = true, sets: Pick<Ba
   const advance = prepaid ? items((i) => !bankAsk(i) && (i.type === "SETTLE" || (i.owner === s.exporter && BEFORE_PAYMENT.includes(i.type)))) : [];
   const credit = items((i) => (CREDIT.includes(i.type) && !advance.includes(i)) || bankAsk(i));
   // (the freight invoice is the carriage's, issued with the booking: it goes with the transport document; so does the
-  // declaration at the first GCC port a multimodal bill's goods enter, on their way to the border. Goods a seller in the
-  // GCC sends from its stock were declared before the sale: that declaration is among the seller's documents)
+  // transit declaration a multimodal bill's goods move under from the border to the office of destination)
   const carriage = (i: ChecklistItem) => TRANSPORT.includes(i.type) || i.type === "FREIGHT" || (i.type === "ENTRYDECL" && !!s.multimodal);
   const asked = s.checklist.filter(askedElse);
   // the importer's own papers for the goods: its permits and approvals, and whatever else a goods rule asks of it (its
@@ -435,11 +434,12 @@ const PROFORMA_ADVANCE = b("Once the supplier accepts the order, its proforma in
 const PROFORMA_DEAL = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the Incoterm and the payment term. Its shipping documents follow it.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً: البضاعة والسعر وشرط التسليم وشرط الدفع، وتليها مستندات الشحن.", "После принятия заказа поставщиком первой идет его проформа-инвойс: товары, цена, правило Инкотермс и условие оплаты. За ней следуют отгрузочные документы.");
 const PROFORMA_COLLECTION = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the Incoterm and the payment term, documents through the importer's bank. Its shipping documents and its collection instruction follow it.", "بعد قبول المورد الطلب تأتي فاتورته المبدئية أولاً: البضاعة والسعر وشرط التسليم وشرط الدفع، والمستندات عبر بنك المستورد، وتليها مستندات الشحن وتعليمات التحصيل.", "После принятия заказа поставщиком первой идет его проформа-инвойс: товары, цена, правило Инкотермс и условие оплаты — документы через банк импортера. За ней следуют отгрузочные документы и инкассовое поручение.");
 /** Under a collection the banks pass the documents on against payment: no credit, no examination. */
-/** By road under one multimodal bill from origin: the forwarder carries the goods by sea to a GCC port and on by truck. */
+/** By road under one multimodal bill from origin: the forwarder carries the goods by sea and on by truck. */
 const MULTIMODAL = {
   title: b("Carriage and the multimodal bill of lading", "النقل وسند الشحن متعدد الوسائط", "Перевозка и мультимодальный коносамент"),
-  detail: b("The forwarder takes the goods in charge at origin and issues one multimodal bill of lading, for the sea leg to a GCC port and the road leg to the border. The goods are declared at the first GCC port they enter, and the duty is paid there.",
-    "يتسلّم وكيل الشحن البضاعة في بلد المنشأ ويصدر سند شحن متعدد الوسائط واحد، للرحلة البحرية إلى ميناء خليجي والرحلة البرية حتى المنفذ. وتُعلن البضاعة في أول منفذ خليجي تدخله، وتُسدَّد الرسوم فيه."),
+  detail: b("The forwarder takes the goods in charge at origin and issues one multimodal bill of lading, for the sea leg and the road leg on to the Russian border. The goods are declared at the road crossing they enter by, or move from it under customs transit to the customs office of destination.",
+    "يتسلّم وكيل الشحن البضاعة في بلد المنشأ ويصدر سند شحن متعدد الوسائط واحد، للرحلة البحرية والرحلة البرية حتى حدود روسيا. وتُعلن البضاعة في المنفذ البري الذي تدخل منه، أو تنتقل منه بالعبور الجمركي إلى جمرك المقصد.",
+    "Экспедитор принимает груз в месте отправления и выдает один мультимодальный коносамент — на морской и автомобильный участки до границы России. Товары декларируются в автомобильном пункте пропуска, через который ввозятся, или следуют от него в режиме таможенного транзита до таможни назначения."),
 };
 const COLLECTION = {
   title: b("Payment under the documentary collection", "السداد بموجب التحصيل المستندي", "Оплата по документарному инкассо"),

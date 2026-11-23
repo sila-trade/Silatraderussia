@@ -166,7 +166,7 @@ function ShareWithBank({ s, me, bank: given, onClose }: { s: Shipment; me: Me; b
   );
 }
 
-/** A bank licensed in Kuwait, picked by name (banks.ts). */
+/** A bank licensed in Russia, picked by name (banks.ts). */
 function BankPick({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
   const { L } = useT();
   const say = useSay();
@@ -180,7 +180,7 @@ function BankPick({ id, value, onChange }: { id: string; value: string; onChange
 
 /**
  * The importer names the bank its credit or its collection goes through: one it has worked with on Sila, or one of
- * the banks licensed in Kuwait with its trade finance contact's e-mail. Nothing is shared with it by naming it.
+ * the banks licensed in Russia with its trade finance contact's e-mail. Nothing is shared with it by naming it.
  */
 export function NameBank({ s, me, open, onClose }: { s: Shipment; me: Me; open: boolean; onClose: () => void }) {
   const say = useSay();
@@ -219,7 +219,7 @@ export function NameBank({ s, me, open, onClose }: { s: Shipment; me: Me; open: 
   </>);
 }
 
-/** The bank to name or to ask: one the importer has worked with on Sila, or one licensed in Kuwait with its contact's e-mail. */
+/** The bank to name or to ask: one the importer has worked with on Sila, or one licensed in Russia with its contact's e-mail. */
 /** The domain a licensed bank's contact address is at, under its field (the same rule naming it holds to: banks.ts bankEmailDomain). */
 function EmailHint({ name }: { name: string }) {
   const say = useSay(), bank = kwBank(name);

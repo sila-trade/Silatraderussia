@@ -18,8 +18,8 @@ import { withdrawnWords } from "@core/link-words";
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0418";
 const imp = { org: "gulf", person: "p-fatima" };
-const FIRST = { name: "Burgan Bank", email: "tf@burgan.example", country: "KW" };
-const OTHER = { name: "Industrial and Commercial Bank of China", email: "lc@kw.icbc.com.cn", country: "KW" };
+const FIRST = { name: "Sberbank", email: "tf@sberbank.example", country: "KW" };
+const OTHER = { name: "ICBC Bank (Moscow)", email: "lc@icbcmoscow.ru", country: "RU" };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
 const credit = () => file().checklist.find((i) => i.type === "LC")!;
@@ -55,7 +55,7 @@ describe("asking another bank for the credit", () => {
     // the first: its space closed and the documents it was sent no longer open to it
     expect(bankSpace(st, file(), first)).toBeUndefined();
     expect((file().releases ?? []).filter((r) => r.to.includes(first)).every((r) => r.closed)).toBe(true);
-    expect(file().events.some((e) => /withdrew its request for the letter of credit from Burgan Bank/.test(e.action.en))).toBe(true);
+    expect(file().events.some((e) => /withdrew its request for the letter of credit from Sberbank/.test(e.action.en))).toBe(true);
     expect(importerBanksCard(st, file(), "gulf", imp)!.banks.find((x) => x.bank === first)?.another).toBeFalsy();
     // its link says the request was withdrawn, not only that the link no longer works (D244); the other's opens
     const reqOf = (bank: string) => st.requests.filter((r) => r.shipment === FILE && r.to === bank).at(-1)!;

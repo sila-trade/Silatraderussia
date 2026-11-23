@@ -20,7 +20,7 @@ export const CUSTOMS_UI = {
   file: b("File", "الملف", "Досье"),
   hide: b("Hide", "إخفاء", "Скрыть"),
   hideTheInvoice: b("Hide the invoice", "إخفاء الفاتورة", "Скрыть инвойс"),
-  kuwaitSImportPricesFor: b("Kuwait's import prices for the product", "أسعار واردات الكويت من المنتج", "Цены импорта этого продукта в Россию"),
+  kuwaitSImportPricesFor: b("The prices of the product's exports to Russia", "أسعار صادرات المنتج إلى روسيا", "Цены экспорта этого продукта в Россию"),
   location: b("Location", "الموقع", "Место"),
   lookClosely: b("Look closely", "يستحق التدقيق", "Требует внимания"),
   minorSignals: b("Minor signals", "مؤشرات طفيفة", "Незначительные сигналы"),

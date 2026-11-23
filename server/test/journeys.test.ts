@@ -790,7 +790,7 @@ const fromWave = (holder: string, number: string, shipper: string, td: string, l
   vessel: "ONE Harmony", voyage: "042W", containers: ["ONEU1234566"], packages: 10 * lines, grossKg: 110 * lines,
   history: [{ action: "ISSU", by: "Ocean Network Express", to: shipper, on: "WAVE", at: iso(ETD) }, { action: "TRNS", by: shipper, to: nm(holder), on: "WAVE", at: iso(ETD + DAY) }] });
 /** a bank licensed in Kuwait the importer applies to by its e-mail, once the first declined its credit */
-const SECOND_BANK = { name: "Burgan Bank", email: "tf@burgan.example", country: "KW" };
+const SECOND_BANK = { name: "Sberbank", email: "tf@sberbank.example", country: "KW" };
 /** the line the supplier names: the walk's own, or (once one declined) the other */
 const lineFor = () => ((how.line === "email") !== declined.has("line") ? EMAIL_LINE : "pearl");
 /** the agent at arrival the transport document names */
@@ -987,7 +987,7 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
     }
     // the bank, the way documents go out, another invoice, a telex release, who sends a document
     // (from the banks licensed in Kuwait, as the picker lists them)
-    if (rules.canNameBank(st, s, a) && !s.bank) add('"Name your bank"', (c, x) => ACTS.nameBank(c, x, id, { name: "Warba Bank", email: "tf@warbabank.com", country: "KW" }));
+    if (rules.canNameBank(st, s, a) && !s.bank) add('"Name your bank"', (c, x) => ACTS.nameBank(c, x, id, { name: "Alfa-Bank", email: "tf@alfabank.ru", country: "KW" }));
     if (rules.canSetDistribution(st, a, s)) add(`"Send documents automatically" ${s.autoRelease ? "off" : "on"}`, (c, x) => ACTS.setDistribution(c, x, id, !s.autoRelease));
     if (rules.canAddInvoice(st, a, s)) add('"Add an invoice"', (c, x) => ACTS.addInvoice(c, x, id));
     if (rules.canReleaseByTelex(st, s, a)) add('"Released by telex"', (c, x) => ACTS.releaseByTelex(c, x, id, "TLX-OFFERED"));

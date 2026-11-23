@@ -183,9 +183,9 @@ describe("commands on a slice match the whole state", () => {
     // a bank the importer shares a file with, named by its e-mail twice
     const s = world.shipments.find((x) => x.id === "SF-26-0412")!;
     const [cr, il] = s.checklist.filter((i) => i.doc && i.type !== "MANDATE").map((i) => i.doc!);
-    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Burgan Bank", email: "tf@burgan.example", country: "KW" }, [cr], []]);
-    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Burgan", email: "TF@burgan.example", country: "KW" }, [il], []]);
-    const { rows } = await pool.query<{ n: number }>("select count(*)::int as n from orgs where lower(email) = 'tf@burgan.example'");
+    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Sberbank", email: "tf@sberbank.example", country: "KW" }, [cr], []]);
+    await both(seat("trade", "gulf", "p-fatima"), "shareWithBank", ["SF-26-0412", { name: "Sber", email: "TF@sberbank.example", country: "KW" }, [il], []]);
+    const { rows } = await pool.query<{ n: number }>("select count(*)::int as n from orgs where lower(email) = 'tf@sberbank.example'");
     expect(rows[0].n).toBe(1);
     const agent = await pool.query<{ agent: string }>("select data->>'agent' as agent from shipments where id = 'SF-26-0405'");
     expect(agent.rows[0].agent).toBe("gma");

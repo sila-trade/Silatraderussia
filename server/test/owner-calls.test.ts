@@ -25,7 +25,7 @@ const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0418";
 const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, seller = { org: "jebel", person: "p-rashid" };
 const officer = { org: "kgac", person: "p-fahad" };
-const NBK = { name: "National Bank of Kuwait", email: "tf@nbk.example", country: "KW" };
+const NBK = { name: "VTB Bank", email: "tf@nbk.example", country: "KW" };
 let st: State;
 const file = (id = FILE) => st.shipments.find((s) => s.id === id)!;
 const bankOf = () => Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === NBK.email)!;
@@ -55,11 +55,11 @@ describe("the importer's bank, named from the banks licensed in Kuwait", () => {
     expect(() => COMMANDS.nameBank(st, broker, FILE, NBK)).toThrow(expect.objectContaining({ code: "not_importer" }));
     COMMANDS.nameBank(st, imp, FILE, NBK);
     const bank = bankOf();
-    expect(bank.name).toEqual({ en: "National Bank of Kuwait", ar: "بنك الكويت الوطني" });
+    expect(bank.name).toEqual({ en: "VTB Bank", ar: "VTB Bank", ru: "Банк ВТБ (ПАО)" });
     expect(file().bank).toBe(bank.id);
     expect(bankSpace(st, file(), bank.id)).toBeTruthy();
     // a supplier on a link hears it by e-mail
-    expect(st.mails.some((m) => m.to === "jebel" && m.subject.en.includes("National Bank of Kuwait"))).toBe(true);
+    expect(st.mails.some((m) => m.to === "jebel" && m.subject.en.includes("VTB Bank"))).toBe(true);
     // with every document the collection lists already in, they go for collection once the bank takes it on: it sees
     // those, and nothing else of the file's
     expect(sets().find((x) => x.to === bank.id)).toBeUndefined();

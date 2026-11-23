@@ -103,12 +103,12 @@ describe("a bank", () => {
     expect(givesPapers(st.orgs[bank])).toBe(false);
   });
 
-  it("Sila adds one that got in touch: a licensed Kuwaiti bank by the Central Bank's name for it", () => {
-    expect(() => COMMANDS.addOrg(st, imp, { kind: "bank", name: { en: "Burgan Bank", ar: "" }, email: "tf@burgan.example", country: "KW" })).toThrow(expect.objectContaining({ code: "not_sila" }));
-    const id = COMMANDS.addOrg(st, mariam, { kind: "bank", name: { en: "burgan bank", ar: "" }, email: "tf@burgan.example", country: "KW" }) as string;
-    expect(st.orgs[id]).toMatchObject({ kind: "bank", name: { en: "Burgan Bank", ar: "بنك برقان" }, verified: "verified", member: false });
+  it("Sila adds one that got in touch: a bank the Bank of Russia licenses, by its name on the list", () => {
+    expect(() => COMMANDS.addOrg(st, imp, { kind: "bank", name: { en: "Sberbank", ar: "" }, email: "tf@sberbank.example", country: "RU" })).toThrow(expect.objectContaining({ code: "not_sila" }));
+    const id = COMMANDS.addOrg(st, mariam, { kind: "bank", name: { en: "sberbank", ar: "" }, email: "tf@sberbank.example", country: "RU" }) as string;
+    expect(st.orgs[id]).toMatchObject({ kind: "bank", name: { en: "Sberbank", ru: "ПАО Сбербанк" }, verified: "verified", member: false });
     // the same e-mail is the same bank
-    expect(COMMANDS.addOrg(st, mariam, { kind: "bank", name: { en: "Burgan Bank", ar: "" }, email: "TF@burgan.example", country: "KW" })).toBe(id);
+    expect(COMMANDS.addOrg(st, mariam, { kind: "bank", name: { en: "Sberbank", ar: "" }, email: "TF@sberbank.example", country: "RU" })).toBe(id);
   });
 });
 

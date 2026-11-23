@@ -216,7 +216,7 @@ export const EVENTS: Record<string, string> = {
   "in:MANDATE": "the importer signs its broker's appointment for the shipment",
   "in:PHYTO": "the exporting country's phytosanitary certificate is in",
   "in:VET": "the exporting country's veterinary certificate is in",
-  "in:ENTRYDECL": "the declaration at the first GCC port of entry is in",
+  "in:ENTRYDECL": "the transit declaration from the point of entry is in",
   "told:ready": "the broker is told the file is ready to declare",
   "decl:draft": "the declaration is prepared",
   "decl:approved": "the licensed broker approves the declaration",

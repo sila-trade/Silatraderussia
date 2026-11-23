@@ -25,7 +25,7 @@ describe("the integrity brief's words", () => {
     expect(busy.map((w) => w.en)).toEqual([
       "Files were sent 2 days after arrival on average.",
       "The checks found 3 document problems before declaration.",
-      "About RUB 1,250 of duty rests on 2 files: invoice values well under Kuwait's imports of the same goods (UN Comtrade) or under the export declaration, and duty-free origins the certificate doesn't back.",
+      "About RUB 1,250 of duty rests on 2 files: invoice values well under the exports of the same goods to Russia (UN Comtrade) or under the export declaration, and duty-free origins the certificate doesn't back.",
       "3 of 4 invoices were signed by a verified exporter.",
       `Verification on hold: ${st.orgs.ningbo.short.en}, after a change Sila is checking again.`,
     ]);

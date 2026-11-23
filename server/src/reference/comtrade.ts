@@ -3,22 +3,25 @@ import type { Benchmark, BenchmarkStates } from "@core/valuation";
 import type { Q } from "../db/q";
 import { get as httpGet, type Getter } from "../lib/get";
 
-// Valuation benchmarks (research/22 §valuation): what Kuwait paid per kilo, and per item or square metre where it
-// counts them, for each product (HS 6) from each country and from all countries together, from UN Comtrade's public
-// data (reporter Kuwait, imports, CIF). Fetched for the products and origins as files bring them, kept, and looked at
-// again each month. A benchmark only
+// Valuation benchmarks (research/22 §valuation): what goods shipped to Russia were worth per kilo, and per item or square
+// metre where they are counted, for each product (HS 6) from each country and from all countries together, from UN
+// Comtrade's public data. Russia has published no import statistics there since 2022, so the figures are the mirror:
+// what each country of origin reported exporting to Russia (partner Russia, exports, FOB), every exporter's summed for
+// all countries. Fetched for the products and origins as files bring them, kept, and looked at again each month. A
+// benchmark only
 // points at a value worth a look; the customs value stays the transaction value (WTO Valuation Agreement).
 
 export const COMTRADE = "https://comtradeapi.un.org";
-const KUWAIT = 414;
+/** Comtrade's code for the Russian Federation, the partner the exporters report. */
+const RUSSIA = 643;
 /** Comtrade's quantity units Sila compares with: items and square metres (the kilo is always compared). */
 const UNIT: Record<number, "item" | "m2"> = { 5: "item", 2: "m2" };
-// (Comtrade publishes Kuwait's figures a year at a time and revises them: looking again each month picks up a new year
+// (Comtrade publishes each country's figures a year at a time and revises them: looking again each month picks up a new year
 // or a revision within weeks; a failed try is made again at the next run, then less often, at most a day apart)
 const STALE_DAYS = 30, PER_RUN = 8, RETRY_MINUTES = 10, RETRY_MAX_HOURS = 24;
 /** How long after its last failed try a key is tried again: the next run, then four times longer each time, to a day. */
 export const retryAfter = (failures: number) => Math.min(RETRY_MINUTES * 60_000 * 4 ** Math.max(0, failures - 1), RETRY_MAX_HOURS * 3_600_000);
-/** The origin of a benchmark over Kuwait's imports of a product from every country, where its own has none. */
+/** The origin of a benchmark over every country's exports of a product to Russia, where its own has none. */
 export const WORLD = "WLD";
 
 export type BenchmarkCtx = { get: Getter; base: string; pause: number };
@@ -42,33 +45,38 @@ async function partnerCodes(ctx: BenchmarkCtx) {
   return partners;
 }
 
-type Row = { period: string; qtyUnitCode: number; qty: number; netWgt: number; cifvalue: number | null; primaryValue: number; isNetWgtEstimated: boolean; isQtyEstimated: boolean; customsCode: string; motCode: number; partner2Code: number };
+type Row = { period: string; qtyUnitCode: number; qty: number; netWgt: number; cifvalue: number | null; fobvalue?: number | null; primaryValue: number; isNetWgtEstimated: boolean; isQtyEstimated: boolean; customsCode: string; motCode: number; partner2Code: number };
 
 /**
- * One product from one country: each of the last three years Comtrade has, the CIF value per kilo and per item or
- * square metre where Kuwait reported the quantity itself (estimated weights and counts are left out); the lower of
+ * One product from one country: each of the last three years Comtrade has, the FOB value per kilo and per item or
+ * square metre of its exports to Russia where it reported the quantity itself (estimated weights and counts are left
+ * out), every exporting country's summed for the world; the lower of
  * the two most recent years for each measure. Any answer but Comtrade's figures (an error, a refusal) fails the fetch:
  * a year is skipped only when Comtrade answers that it has nothing for it.
  */
 export async function fetchBenchmark(ctx: BenchmarkCtx, hs6: string, origin: string, thisYear = new Date().getUTCFullYear()): Promise<Benchmark | null> {
-  // `WLD`: from every country (Comtrade's partner 0, the world)
-  const partner = origin === WORLD ? 0 : (await partnerCodes(ctx)).get(origin);
-  if (partner === undefined) return null;
+  // `WLD`: from every country (each country reporting its exports to Russia)
+  const reporter = origin === WORLD ? undefined : (await partnerCodes(ctx)).get(origin);
+  if (origin !== WORLD && reporter === undefined) return null;
   const years: { year: number; usdKg?: number; usdUnit?: number; unit?: "item" | "m2" }[] = [];
+  const value = (x: Row) => x.fobvalue ?? x.primaryValue ?? 0;
+  const sum = (xs: Row[], f: (x: Row) => number) => xs.reduce((n, x) => n + f(x), 0);
   for (let y = thisYear - 1; y >= thisYear - 3 && years.length < 2; y--) {
-    const r = await ctx.get(`${ctx.base}/public/v1/preview/C/A/HS?reporterCode=${KUWAIT}&period=${y}&partnerCode=${partner}&cmdCode=${hs6}&flowCode=M`, { maxBytes: 1024 * 1024, timeoutMs: 30_000, accept: "application/json" });
+    const who = reporter === undefined ? "" : `reporterCode=${reporter}&`;
+    const r = await ctx.get(`${ctx.base}/public/v1/preview/C/A/HS?${who}period=${y}&partnerCode=${RUSSIA}&cmdCode=${hs6}&flowCode=X`, { maxBytes: 1024 * 1024, timeoutMs: 30_000, accept: "application/json" });
     if (ctx.pause) await new Promise((res) => setTimeout(res, ctx.pause));
     if (r.status === 429) throw new RateLimited("Comtrade's rate limit");
     if (r.status !== 200) throw new Error(`UN Comtrade answered ${r.status} for ${y}`);
     const body = JSON.parse(r.body.toString("utf8")) as { data?: Row[]; error?: string };
     if (body.error) throw new Error(`UN Comtrade: ${String(body.error).slice(0, 200)}`);
     const rows = (body.data ?? []).filter((x) => x.partner2Code === 0 && x.customsCode === "C00" && x.motCode === 0);
-    const x = rows[0];
-    const cif = x ? (x.cifvalue ?? x.primaryValue) : 0;
-    if (!x || !cif) continue;
-    const kg = !x.isNetWgtEstimated && x.netWgt > 0 ? cif / x.netWgt : undefined;
-    const unit = UNIT[x.qtyUnitCode];
-    const per = unit && !x.isQtyEstimated && x.qty > 0 ? cif / x.qty : undefined;
+    if (!rows.length || !sum(rows, value)) continue;
+    // (each reporter's weight and count only where it gave them itself)
+    const weighed = rows.filter((x) => !x.isNetWgtEstimated && x.netWgt > 0);
+    const kg = weighed.length ? sum(weighed, value) / sum(weighed, (x) => x.netWgt) : undefined;
+    const unit = UNIT[rows[0].qtyUnitCode];
+    const counted = unit ? rows.filter((x) => UNIT[x.qtyUnitCode] === unit && !x.isQtyEstimated && x.qty > 0) : [];
+    const per = counted.length ? sum(counted, value) / sum(counted, (x) => x.qty) : undefined;
     if (kg || per) years.push({ year: y, ...(kg ? { usdKg: kg } : {}), ...(per && unit ? { usdUnit: per, unit } : {}) });
   }
   const kgs = years.filter((y) => y.usdKg).map((y) => y.usdKg!);
@@ -80,7 +88,7 @@ export async function fetchBenchmark(ctx: BenchmarkCtx, hs6: string, origin: str
   return {
     usdKg: round(Math.min(...kgs)),
     ...(unit ? { usdUnit: round(Math.min(...units.filter((u) => u.unit === unit).map((u) => u.usdUnit!))), unit } : {}),
-    // the years used: a span where they follow on, else each ("2023, 2025": Kuwait reported no weights for 2024)
+    // the years used: a span where they follow on, else each ("2023, 2025": no weights reported for 2024)
     years: span.length > 1 && span[span.length - 1] - span[0] === span.length - 1 ? `${span[0]}–${span[span.length - 1]}` : span.join(", "),
   };
 }
@@ -92,7 +100,7 @@ async function pairsInUse(q: Q | Pool): Promise<string[]> {
     select distinct substr(regexp_replace(l->>'hs', '\\D', '', 'g'), 1, 6) || '-' || upper(l->>'origin') as k from (
       select jsonb_array_elements(data->'lines') as l from docs where jsonb_typeof(data->'lines') = 'array'
       union all select jsonb_array_elements(data->'lines') as l from shipments where jsonb_typeof(data->'lines') = 'array'
-    ) x where length(regexp_replace(l->>'hs', '\\D', '', 'g')) >= 6 and l->>'origin' ~ '^[A-Za-z]{2}$' and upper(l->>'origin') <> 'KW'`);
+    ) x where length(regexp_replace(l->>'hs', '\\D', '', 'g')) >= 6 and l->>'origin' ~ '^[A-Za-z]{2}$' and upper(l->>'origin') <> 'RU'`);
   const pairs = r.rows.map((x) => x.k);
   return [...pairs, ...new Set(pairs.map((k) => `${k.split("-")[0]}-${WORLD}`))];
 }

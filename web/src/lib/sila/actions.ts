@@ -4038,7 +4038,7 @@ function licensedBank(st: State, _a: Actor, bank: string | NewParty) {
   const known = Object.values(st.orgs).some((o) => o.kind === "bank" && !o.removed && o.email.trim().toLowerCase() === email);
   if (known) return;
   const licensed = kwBank(bank.name);
-  need(!!licensed, "bank_not_licensed", "Pick your bank from the banks licensed in Kuwait", "اختاروا بنككم من البنوك المرخّصة في الكويت");
+  need(!!licensed, "bank_not_licensed", "Pick your bank from the banks licensed by the Bank of Russia", "اختاروا بنككم من البنوك المرخّصة من بنك روسيا", "Выберите банк из банков с лицензией Банка России");
   // the bank's own mailbox: its link, and the code it signs with, go there and nowhere the importer chose (an address no
   // mailbox can have, as tests use, receives neither)
   const at = bankEmailDomain(st.orgs, bank.name, email);
@@ -4057,7 +4057,7 @@ function spaceFor(st: State, s: Shipment, from: string, bank: string) {
 }
 
 /**
- * The importer names the bank its credit or its collection goes through, from the banks licensed in Kuwait: the
+ * The importer names the bank its credit or its collection goes through, from the banks licensed in Russia: the
  * seller presents the documents to it in Sila, and the bank records what it does with them. Its space on the file
  * opens; nothing is shared with it until the importer shares it.
  */

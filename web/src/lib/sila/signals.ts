@@ -28,7 +28,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
  * file, only that a match exists.
  */
 export type Level = "high" | "medium" | "low";
-/** `stake`: the duty, in dinars, a value well under Kuwait's imports of the same goods would carry */
+/** `stake`: the duty, in roubles, a value well under the exports of the same goods to Russia would carry */
 /** `text`: one line, for a list; `more`: what is behind it, with its legal basis, for the file; `why`: the fixed rule
  * that gave it its level, so the officer reads why it is listed where it is. */
 export type Signal = { key: string; level: Level; text: Bi; why: Bi; more?: Bi; stake?: number };
@@ -75,17 +75,17 @@ function noBenchmark(st: Pick<State, "benchmarkStates">, hs6: string, origin: st
   const states = st.benchmarkStates;
   const each = [`${hs6}-${origin}`, `${hs6}-WLD`].map((k) => states?.[k]);
   if (!states || each.every((x) => x?.state === "none"))
-    return b(`No reference price: Kuwait's import statistics (UN Comtrade) have no priced imports of HS ${hs6}, from ${from.en} or from any country`, `لا سعر مرجعي: لا تذكر إحصاءات واردات الكويت (UN Comtrade) واردات مسعّرة من الرمز ${hs6}، لا من ${from.ar} ولا من أي دولة`);
+    return b(`No reference price: no country's export statistics (UN Comtrade) price exports of HS ${hs6} to Russia, from ${from.en} or from anywhere`, `لا سعر مرجعي: لا تذكر إحصاءات الصادرات (UN Comtrade) صادرات مسعّرة من الرمز ${hs6} إلى روسيا، لا من ${from.ar} ولا من أي دولة`, `Нет справочной цены: в статистике экспорта (UN Comtrade) нет поставок HS ${hs6} в Россию с ценой — ни из страны «${ruOf(from)}», ни из других стран`);
   const failed = each.find((x): x is { state: "failed"; at: string } => x?.state === "failed");
-  if (failed) return b(`No reference price yet: UN Comtrade couldn't be reached for HS ${hs6} on ${fmtDate(failed.at, "en")}; Sila tries again`, `لا سعر مرجعي بعد: تعذّر الوصول إلى UN Comtrade للرمز ${hs6} في ${fmtDate(failed.at, "ar")}، وتعيد صلة المحاولة`);
-  return b(`No reference price yet: Kuwait's import prices for HS ${hs6} are being fetched from UN Comtrade`, `لا سعر مرجعي بعد: يجري جلب أسعار واردات الكويت للرمز ${hs6} من UN Comtrade`);
+  if (failed) return b(`No reference price yet: UN Comtrade couldn't be reached for HS ${hs6} on ${fmtDate(failed.at, "en")}; Sila tries again`, `لا سعر مرجعي بعد: تعذّر الوصول إلى UN Comtrade للرمز ${hs6} في ${fmtDate(failed.at, "ar")}، وتعيد صلة المحاولة`, `Справочной цены пока нет: UN Comtrade был недоступен для HS ${hs6} ${fmtDate(failed.at, "ru")}; Sila повторит запрос`);
+  return b(`No reference price yet: the prices of exports of HS ${hs6} to Russia are being fetched from UN Comtrade`, `لا سعر مرجعي بعد: يجري جلب أسعار صادرات الرمز ${hs6} إلى روسيا من UN Comtrade`, `Справочной цены пока нет: цены экспорта HS ${hs6} в Россию загружаются из UN Comtrade`);
 }
 
 /** One comparison of a declared value: what it found (in line, or under the level worth a close look), or why there was none. */
 export type ValueFinding = { state: "ok" | "warn" | "bad" | "none"; text: Bi; stake?: number };
 
 /**
- * What Sila compared the declared value with, line by line, as customs reads it on the file: Kuwait's import prices
+ * What Sila compared the declared value with, line by line, as customs reads it on the file: the prices of exports to Russia
  * for the product from that country (UN Comtrade), and the export declaration. Each says what it found, or why there was
  * nothing to compare with, so the officer sees what was checked, not only what was flagged. Advisory: the customs value
  * is decided in MicroClear (WTO Valuation Agreement).
@@ -122,8 +122,9 @@ export function valueReview(st: State, s: Shipment) {
         const src = v.world ? fragment(msg("signals.valueReview.1", { from: { text: from } })) : from;
         // where it stands first, then the two prices it rests on; duty-free goods have no duty at stake however low
         const free = lineOf(l.hs)?.rate === 0 && v.ratio < LOOK_CLOSELY ? b(". No duty at stake: the goods are duty-free", ". لا رسوم معرّضة للخطر: البضاعة معفاة من الرسوم", ". Пошлины под риском нет: товары беспошлинные") : b("", "");
-        const at = b(`${stand.word.en}: ${pct}% of it. Declared ${money(v.declared).en} ${v.per.en}; Kuwait's imports from ${src.en}: ${money(v.benchmark).en} ${v.per.en} (UN Comtrade, ${yearsSaid(v.years).en}, CIF)${free.en}`,
-          `${stand.word.ar}: ${pct}% منه. المصرّح به ${money(v.declared).ar} ${v.per.ar}؛ واردات الكويت من ${src.ar}: ${money(v.benchmark).ar} ${v.per.ar} (UN Comtrade، ${yearsSaid(v.years).ar}، CIF)${free.ar}`);
+        const at = b(`${stand.word.en}: ${pct}% of it. Declared ${money(v.declared).en} ${v.per.en}; exports to Russia from ${src.en}: ${money(v.benchmark).en} ${v.per.en} (UN Comtrade, ${yearsSaid(v.years).en}, FOB)${free.en}`,
+          `${stand.word.ar}: ${pct}% منه. المصرّح به ${money(v.declared).ar} ${v.per.ar}؛ الصادرات إلى روسيا من ${src.ar}: ${money(v.benchmark).ar} ${v.per.ar} (UN Comtrade، ${yearsSaid(v.years).ar}، FOB)${free.ar}`,
+          `${ruOf(stand.word)}: ${pct}% от нее. Заявлено ${ruOf(money(v.declared))} ${ruOf(v.per)}; экспорт в Россию из: ${ruOf(src)} — ${ruOf(money(v.benchmark))} ${ruOf(v.per)} (UN Comtrade, ${ruOf(yearsSaid(v.years))}, FOB)${ruOf(free)}`);
         // the export declaration, when it prices the line, gives the duty at stake instead
         const stake = state !== "ok" && !priced.has(hs6) && v.stake > 0 ? v.stake : undefined;
         bench = { state, text: stake ? fragment(msg("signals.valueReview.3", { at: { text: at }, stake: { text: whole(stake) } })) : at, ...(stake ? { stake } : {}) };
@@ -221,7 +222,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
       text: fragment(msg("signals.signalsOf.4", { named: { text: named }, said: { text: said, noun: true }, amount: { text: amount } })),
       more: measureSaid(g.ad.measure!, fmtDate) });
   }
-  // the invoice's values against Kuwait's imports of the same product from the same country, under the one level: the
+  // the invoice's values against the exports of the same product to Russia from the same country, under the one level: the
   // duty at stake (not for a product the export declaration already prices: that is the stronger evidence)
   const priced = new Set(exported?.under.map((g) => g.hs) ?? []);
   const uplift = cifUplift(st, s), level = LOOK_CLOSELY, pct = Math.round(level * 100), rateOf = stakeRate(st, s);

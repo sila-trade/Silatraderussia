@@ -346,7 +346,7 @@ export function packedLines(st: Pick<State, "docs"> & Partial<Pick<State, "paper
  */
 export type DeclarationGap = { field: "hs" | "desc" | "origin" | "qty" | "value" | "packages" | "grossKg" | "netKg" | "invoiceNo" | "transportNo"; line?: number };
 const GAP_WORDS: Record<DeclarationGap["field"], Bi> = {
-  hs: { en: "12-digit tariff code", ar: "رمز التعريفة من 12 رقماً", ru: "12-значный тарифный код" }, desc: { en: "description", ar: "الوصف", ru: "описание" }, origin: { en: "origin", ar: "بلد المنشأ", ru: "происхождение" },
+  hs: { en: "10-digit TN VED code", ar: "رمز التعريفة من 10 أرقام", ru: "10-значный код ТН ВЭД ЕАЭС" }, desc: { en: "description", ar: "الوصف", ru: "описание" }, origin: { en: "origin", ar: "بلد المنشأ", ru: "происхождение" },
   qty: { en: "quantity", ar: "الكمية", ru: "количество" }, value: { en: "value", ar: "القيمة", ru: "стоимость" }, packages: { en: "number of packages", ar: "عدد الطرود", ru: "количество мест" },
   grossKg: { en: "gross weight", ar: "الوزن القائم", ru: "вес брутто" }, netKg: { en: "net weight", ar: "الوزن الصافي", ru: "вес нетто" },
   invoiceNo: { en: "the invoice number", ar: "رقم الفاتورة", ru: "номер инвойса" }, transportNo: { en: "the transport document's number", ar: "رقم مستند النقل", ru: "номер транспортного документа" },

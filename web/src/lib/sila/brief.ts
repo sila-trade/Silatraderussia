@@ -30,8 +30,8 @@ export type Problem = keyof typeof PROBLEMS;
 
 /** The signals on shared files, as the brief names them. */
 export const SIGNALS = {
-  valuation: b("Value well under Kuwait's imports of the same goods", "قيمة دون واردات الكويت من السلع نفسها", "Стоимость значительно ниже импорта тех же товаров в Россию"),
-  overvalue: b("Value far above Kuwait's imports of the same goods", "قيمة تفوق كثيراً واردات الكويت من السلع نفسها", "Стоимость значительно выше импорта тех же товаров в Россию"),
+  valuation: b("Value well under the exports of the same goods to Russia", "قيمة دون صادرات السلع نفسها إلى روسيا", "Стоимость значительно ниже экспорта тех же товаров в Россию"),
+  overvalue: b("Value far above the exports of the same goods to Russia", "قيمة تفوق كثيراً صادرات السلع نفسها إلى روسيا", "Стоимость значительно выше экспорта тех же товаров в Россию"),
   antidumping: b("Goods under a GCC anti-dumping duty", "بضاعة يشملها رسم خليجي لمكافحة الإغراق", "Товары под антидемпинговой пошлиной ССАГПЗ"),
   supplier: b("Supplier on a sanctions list or changed in its registry", "مورد في قائمة عقوبات أو تغيّر في سجله التجاري", "Поставщик в санкционном списке или изменен в реестре"),
   approval: b("Approval missing near arrival", "موافقة ناقصة قرب الوصول", "Нет разрешения незадолго до прибытия"),
