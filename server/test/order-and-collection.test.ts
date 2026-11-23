@@ -42,7 +42,8 @@ const eta = new Date(Date.parse(AT) + 20 * 86_400_000).toISOString(), etd = new 
 /** the supplier sends what the collection lists, each with its number (the transport document with its dates) */
 const sendListed = (id: string) => {
   const calls = bankCalls(st, file(id));
-  for (const i of file(id).checklist.filter((x) => (calls.some((t) => answersCall(t, x.type)) || x.type === "BOE") && isOpen(x) && x.owner === "ningbo"))
+  // (twice: a packing list is asked once the invoice is in, where it gives no packages or weights)
+  for (let pass = 0; pass < 2; pass++) for (const i of file(id).checklist.filter((x) => (bankCalls(st, file(id)).some((t) => answersCall(t, x.type)) || x.type === "BOE") && isOpen(x) && !x.doc && x.owner === "ningbo"))
     FORM.submitDocument(st, supplier, id, i.key, pdf(i.type), "link", { dates: { etd, eta } }, { number: `${i.type}-1`, currency: "USD", total: 30000, ...(i.type === "BL" ? { consignee: "gulf" } : {}), ...(i.type === "HEALTH" ? { verifyRef: "V-1" } : {}) });
   // (stand-in documents carry no goods lines for Sila's checks to agree on: taken as checked, as real ones would be)
   for (const i of file(id).checklist.filter((x) => calls.some((t) => answersCall(t, x.type)) && x.state === "needs_correction")) { i.state = "checked"; delete i.reason; }

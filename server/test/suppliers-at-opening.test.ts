@@ -8,7 +8,7 @@ import { goodsSeenBy, viewFor } from "@core/view";
 import { codesAt } from "@core/engine";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Several suppliers at opening, each with its goods from Kuwait's tariff; one added later picks its goods the same way
+// Several suppliers at opening, each with its goods from ТН ВЭД ЕАЭС; one added later picks its goods the same way
 // (the owner, 6 November: "when you add a new supplier you select the goods hs code etc in a similar way"). The
 // importer's codes stand for each supplier's goods until its invoice states them, and a supplier's own code that agrees
 // on its first six digits keeps the importer's twelve.
@@ -90,7 +90,7 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
   const req = (id: string, org: string) => st.requests.find((r) => r.shipment === id && r.to === org && r.state === "open")?.keys ?? [];
   it("a certificate only one supplier's goods call for is asked of that supplier, never of the first", () => {
     const id = COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "jebel", codes: [RICE], origin: "TH" }] }) as string;
-    for (const t of ["HEALTH", "PHYTO"]) {
+    for (const t of ["PHYTO"]) {
       expect(item(id, t).owner).toBe("jebel");
       expect(req(id, "jebel")).toContain(item(id, t).key);
       expect(req(id, "ningbo")).not.toContain(item(id, t).key);
@@ -99,23 +99,23 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
 
   it("goods of both calling for it: each supplier sends its own, read together as the certificates of origin are", () => {
     const both = COMMANDS.createShipment(st, imp, { ...base, codes: [RICE], others: [{ exporter: "jebel", codes: [RICE], origin: "TH" }] }) as string;
-    expect(item(both, "HEALTH").owner).toBe("ningbo");
-    expect(item(both, "HEALTH", 2)).toMatchObject({ owner: "jebel", part: 2, label: { en: item(both, "HEALTH").label.en } });
-    expect(req(both, "jebel")).toContain(item(both, "HEALTH", 2).key);
-    expect(req(both, "ningbo")).not.toContain(item(both, "HEALTH", 2).key);
+    expect(item(both, "PHYTO").owner).toBe("ningbo");
+    expect(item(both, "PHYTO", 2)).toMatchObject({ owner: "jebel", part: 2, label: { en: item(both, "PHYTO").label.en } });
+    expect(req(both, "jebel")).toContain(item(both, "PHYTO", 2).key);
+    expect(req(both, "ningbo")).not.toContain(item(both, "PHYTO", 2).key);
     // (and a supplier added later whose goods call for one the first's do too)
     const later = COMMANDS.createShipment(st, imp, { ...base, codes: [RICE] }) as string;
     COMMANDS.addInvoice(st, imp, later, "jebel", [RICE], "TH");
-    expect(item(later, "HEALTH", 2)?.owner).toBe("jebel");
-    expect(req(later, "jebel")).toContain(item(later, "HEALTH", 2).key);
+    expect(item(later, "PHYTO", 2)?.owner).toBe("jebel");
+    expect(req(later, "jebel")).toContain(item(later, "PHYTO", 2).key);
   });
 
   it("a supplier added later is asked for what only its goods call for, and the first is never told of it", () => {
     const id = COMMANDS.createShipment(st, imp, base) as string;
     const before = st.notices.length;
     COMMANDS.addInvoice(st, imp, id, "jebel", [RICE], "TH");
-    expect(item(id, "HEALTH").owner).toBe("jebel");
-    expect(req(id, "jebel")).toContain(item(id, "HEALTH").key);
+    expect(item(id, "PHYTO").owner).toBe("jebel");
+    expect(req(id, "jebel")).toContain(item(id, "PHYTO").key);
     expect(st.notices.slice(before).some((n) => n.org === "ningbo")).toBe(false);
   });
 

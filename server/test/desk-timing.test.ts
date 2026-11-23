@@ -19,9 +19,9 @@ const system = { org: "system", person: "system" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const person = (org: string) => Object.values(st.people).find((p) => p.org === org && !p.left)!.id;
-/** Frozen chickens to Shuwaikh, cleared by the importer's broker, documents going out as they come in. */
+/** Frozen chickens to Saint Petersburg, cleared by the importer's broker, documents going out as they come in. */
 const open = (x: { etd?: number; eta?: number; auto?: boolean } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
     codes: ["0207121001"], payment: "open", billKind: "paper", etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "mirqab" }) as string;
   const s = file(id);
   if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: person(s.awaitingBroker) }, id);
@@ -34,7 +34,7 @@ const put = (id: string, type: string, entered: Record<string, unknown> = {}) =>
   const org = it.owner === "ningbo" ? supplier : { org: it.owner, person: person(it.owner) };
   FORM.submitDocument(st, org, id, it.key, { name: `${type}.pdf`, size: 1000 }, org === supplier ? "link" : "member", undefined, { number: `${type}-1`, ...entered });
 };
-const atPafn = (id: string) => !!file(id).customs.agencies?.includes("pafn");
+const atRsn = (id: string) => !!file(id).customs.agencies?.includes("rsn");
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 // (the agencies' own acts, built for when they act on Sila: env.ts agenciesAct; the MVP has them view only)
@@ -68,46 +68,48 @@ describe("a desk gets the file at whichever comes first", () => {
   it("the goods ship: the transport document is on the file", () => {
     const id = open();
     put(id, "INV"); put(id, "PL");
-    expect(atPafn(id)).toBe(false);
+    expect(atRsn(id)).toBe(false);
     put(id, "BL");
-    expect(atPafn(id)).toBe(true);
-    expect(st.notices.some((n) => n.ws === "agency" && n.org === "pafn" && n.title.en.startsWith("New file for you"))).toBe(true);
+    expect(atRsn(id)).toBe(true);
+    expect(st.notices.some((n) => n.ws === "agency" && n.org === "rsn" && n.title.en.startsWith("New file for you"))).toBe(true);
   });
 
   it("every document it uses is in and has passed Sila's checks, before the goods ship", () => {
     const id = open();
-    const uses = ["INV", "PL", "HEALTH", "HALAL", "COO", "TEMP"].filter((t) => file(id).checklist.some((i) => i.type === t));
+    // (the invoice first: whether a packing list is asked turns on what it gives)
+    put(id, "INV");
+    const uses = ["PL", "VET", "COO"].filter((t) => file(id).checklist.some((i) => i.type === t));
     for (const t of uses.slice(0, -1)) put(id, t);
-    expect(atPafn(id)).toBe(false);
+    expect(atRsn(id)).toBe(false);
     put(id, uses.at(-1)!);
-    // the temperature records too, from whoever keeps them: every one is in and checked, and nothing has shipped
-    expect(file(id).checklist.filter((i) => uses.includes(i.type)).every((i) => i.state === "checked")).toBe(true);
+    // every one is in and checked, and nothing has shipped
+    expect(file(id).checklist.filter((i) => ["INV", ...uses].includes(i.type)).every((i) => i.state === "checked")).toBe(true);
     expect(file(id).checklist.some((i) => i.type === "BL" && i.doc)).toBe(false);
-    expect(atPafn(id)).toBe(true);
+    expect(atRsn(id)).toBe(true);
   });
 
   it("its head's days before arrival: five unless set, kept by the daily round", () => {
     const id = open({ etd: 1, eta: 8 });
     put(id, "INV"); put(id, "PL");
     COMMANDS.remindDue(st, system);
-    expect(atPafn(id)).toBe(false);
+    expect(atRsn(id)).toBe(false);
     // the head of the desk moves it to ten days; an officer can't
-    const head = { org: "pafn", person: Object.values(st.people).find((p) => p.org === "pafn" && p.admin && !p.left)!.id };
-    const officer = Object.values(st.people).find((p) => p.org === "pafn" && !p.admin && !p.left);
-    if (officer) expect(() => COMMANDS.setBackstop(st, { org: "pafn", person: officer.id }, 10)).toThrow(expect.objectContaining({ code: "not_head" }));
+    const head = { org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn" && p.admin && !p.left)!.id };
+    const officer = Object.values(st.people).find((p) => p.org === "rsn" && !p.admin && !p.left);
+    if (officer) expect(() => COMMANDS.setBackstop(st, { org: "rsn", person: officer.id }, 10)).toThrow(expect.objectContaining({ code: "not_head" }));
     COMMANDS.setBackstop(st, head, 10);
-    expect(st.orgs.pafn.backstop?.days).toBe(10);
+    expect(st.orgs.rsn.backstop?.days).toBe(10);
     COMMANDS.remindDue(st, system);
-    expect(atPafn(id)).toBe(true);
+    expect(atRsn(id)).toBe(true);
     // 0 goes back to the default
     COMMANDS.setBackstop(st, head, 0);
-    expect(st.orgs.pafn.backstop).toBeUndefined();
+    expect(st.orgs.rsn.backstop).toBeUndefined();
   });
 
   it("the importer sending by hand can't send it earlier, and is told when the desk gets it", () => {
     const id = open({ auto: false });
     put(id, "INV"); put(id, "PL");
     const inv = file(id).checklist.find((i) => i.type === "INV")!.doc!;
-    expect(() => COMMANDS.releaseDocuments(st, imp, id, ["pafn"], [inv])).toThrow(expect.objectContaining({ code: "not_yet", message: expect.stringContaining("when the goods ship") }));
+    expect(() => COMMANDS.releaseDocuments(st, imp, id, ["rsn"], [inv])).toThrow(expect.objectContaining({ code: "not_yet", message: expect.stringContaining("when the goods ship") }));
   });
 });

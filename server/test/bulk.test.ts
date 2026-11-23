@@ -37,9 +37,9 @@ describe("bulk on a chartered vessel", () => {
     expect(billOn(s).en).toBe("charter party bill of lading");
     expect(item(id, "PL")).toBeUndefined();
     expect(item(id, "WEIGHT")).toMatchObject({ owner: "ningbo" });
-    // packed goods in containers keep their packing list
+    // packed goods in containers: a packing list where their invoice gives no packages or weights, asked once it is in;
+    // no weight certificate
     const p = open({ bulk: false });
-    expect(item(p, "PL")).toBeDefined();
     expect(item(p, "WEIGHT")).toBeUndefined();
   });
 

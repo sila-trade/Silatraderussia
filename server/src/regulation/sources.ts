@@ -10,8 +10,8 @@ import { REQUIREMENTS } from "@core/regulation";
 // line by line, with what it read last time, so a site's menus, banners and visitor counters don't count as a change.
 // A page whose markers aren't found any more has changed its layout: the watcher reports it, and this list is updated.
 //
-// Kuwait's tariff itself (the agencies, duty and restrictions on each line, which most goods rules read) and PAI's
-// conformity list are data, refreshed with `npm run ref:tariff` and imported as a new tariff version.
+// ТН ВЭД ЕАЭС itself (the bodies, duty and documents of conformity on each line, which most goods rules read) is data,
+// rebuilt with scripts/tariff/ru/build.sh and imported as a new tariff version.
 
 export type Source = {
   id: string;
@@ -27,59 +27,38 @@ export type Source = {
   until?: RegExp;
   /** lines that change without the rules changing (a date stamp the page prints) */
   ignore?: RegExp[];
-  /** the publisher's site answers only from Kuwait: read once Sila runs there (or through a mirror) */
+  /** the publisher's site answers only from inside the country: read once Sila runs there (or through a mirror) */
   kuwaitOnly?: boolean;
 };
 
 const BASE: Source[] = [
   {
-    id: "kgac-circulars",
-    publisher: { en: "General Administration of Customs", ar: "Federal Customs Service of Russia", ru: "Главное таможенное управление" },
-    title: { en: "Customs circulars and instructions", ar: "التعاميم والتعليمات الجمركية", ru: "Таможенные циркуляры и инструкции" },
-    url: "https://www.customs.gov.kw/CustomAnnouncement",
-    rules: ["M-DO", "M-AWB", "M-CMR"],
-    kuwaitOnly: true,
-    // the table of circulars: its column headings end with the number; the page's side links follow it
-    from: /^موضوع المستند الجمركي · النوع · التاريخ · الرقم$/,
-    until: /^النظام الجمركي$/,
+    id: "fts-news",
+    publisher: { en: "Federal Customs Service of Russia", ar: "Federal Customs Service of Russia", ru: "Федеральная таможенная служба" },
+    title: { en: "News and explanations for foreign trade participants", ar: "News and explanations for foreign trade participants", ru: "Новости и разъяснения для участников ВЭД" },
+    url: "https://customs.gov.ru/press/federal",
+    rules: ["B-INV", "B-MANDATE", "M-DO"],
   },
   {
-    id: "kpa-shipping-agents",
-    publisher: { en: "Kuwait Ports Authority", ar: "مؤسسة الموانئ الكويتية", ru: "Управление портов Кувейта" },
-    title: { en: "Shipping agent process and approved agents", ar: "إجراءات الوكيل الملاحي والوكلاء المعتمدون", ru: "Порядок работы морских агентов и утвержденные агенты" },
-    url: "https://www.kpa.gov.kw/en/services/shipping-agent-process/",
-    rules: ["M-DO"],
-    from: /^Shipping Agent Process$/,
-    until: /^The Official Kuwait Ports Authority App$/,
+    id: "fsvps-news",
+    publisher: { en: "Rosselkhoznadzor", ar: "Rosselkhoznadzor", ru: "Россельхознадзор" },
+    title: { en: "News: restrictions on suppliers and countries, enhanced laboratory control", ar: "News: restrictions on suppliers and countries, enhanced laboratory control", ru: "Новости: ограничения в отношении поставщиков и стран, усиленный лабораторный контроль" },
+    url: "https://fsvps.gov.ru/news/",
+    rules: ["G-VET", "G-PHYTO", "G-PAAF"],
   },
   {
-    id: "pafn-procedures",
-    publisher: { en: "Public Authority for Food and Nutrition", ar: "الهيئة العامة للغذاء والتغذية", ru: "Государственное управление по продовольствию и питанию" },
-    title: { en: "Procedures manual: what imported food needs", ar: "دليل الإجراءات: ما تحتاجه الأغذية المستوردة", ru: "Руководство по процедурам: что нужно для импортного продовольствия" },
-    url: "https://www.pafn.gov.kw/AR/ProceduresManual",
-    rules: ["G-HALAL"],
-    from: /^دليل الإجراءات$/,
-    // the footer's social media heading, spelt either way
-    until: /^(Social Media|التواصل الاجتماع[يى])$/,
+    id: "eec-ntm",
+    publisher: { en: "Eurasian Economic Commission", ar: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" },
+    title: { en: "The single list of goods under bans or restrictions", ar: "The single list of goods under bans or restrictions", ru: "Единый перечень товаров, к которым применяются запреты или ограничения" },
+    url: "https://eec.eaeunion.org/comission/department/catr/nontariff/",
+    rules: ["ntm-bans", "licence-minpromtorg", "encryption", "radio", "weapons", "cites"],
   },
   {
-    id: "pafn-news",
-    publisher: { en: "Public Authority for Food and Nutrition", ar: "الهيئة العامة للغذاء والتغذية", ru: "Государственное управление по продовольствию и питанию" },
-    title: { en: "News: food warnings, precautionary recalls and bans", ar: "الأخبار: التحذيرات الغذائية والسحب الاحترازي والحظر", ru: "Новости: предупреждения о продуктах, превентивные отзывы и запреты" },
-    url: "https://www.pafn.gov.kw/AR/News",
-    rules: ["G-HEALTH"],
-    // the list runs from the search box's clear button to the footer's social media heading
-    from: /^مسح$/,
-    until: /^التواصل الاجتماع[يى]$/,
-  },
-  {
-    id: "ita-kuwait-import",
-    publisher: { en: "US International Trade Administration", ar: "إدارة التجارة الدولية الأمريكية", ru: "Администрация международной торговли США" },
-    title: { en: "Kuwait: import requirements and documentation", ar: "الكويت: متطلبات الاستيراد ومستنداته", ru: "Кувейт: требования к импорту и документы" },
-    url: "https://www.trade.gov/country-commercial-guides/kuwait-import-requirements-and-documentation",
-    rules: ["B-INV", "B-PL", "B-MANDATE", "O-COO", "M-BL"],
-    from: /^Select Country Guide$/,
-    until: /^Global Business Navigator Chatbot/,
+    id: "eec-technical-regulations",
+    publisher: { en: "Eurasian Economic Commission", ar: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" },
+    title: { en: "The technical regulations of the EAEU in force", ar: "The technical regulations of the EAEU in force", ru: "Действующие технические регламенты ЕАЭС" },
+    url: "https://eec.eaeunion.org/comission/department/deptexreg/tr/TR_general.php",
+    rules: ["G-COC", "G-DOCONF", "G-TYPE"],
   },
 ];
 

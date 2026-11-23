@@ -19,17 +19,17 @@ describe("a goods line in the library", () => {
 
 
 
-  it("lists the requirements that fire on the line, the chemicals' undertaking and licence among them", () => {
-    const r = lineReference("2905110000")!;
+  it("lists the requirements that fire on the line, the bodies' lists' conditions among them", () => {
+    const r = lineReference("2903140000")!;
     const ids = [...r.always, ...r.depends].map((x) => x.id);
-    expect(ids).toEqual(expect.arrayContaining(["epa-undertaking", "chem-trader"]));
-    // and none on a line no body releases
-    expect(lineReference("6910100000")!.always.map((x) => x.id)).not.toContain("epa-undertaking");
+    expect(ids).toEqual(expect.arrayContaining(["restricted", "ntm-bans"]));
+    // and none on a line no body controls
+    expect(lineReference("6907211000")!.always.map((x) => x.id)).not.toContain("restricted");
   });
 
-  it("puts the line in the group its releasing authority's desk puts it in, with the proof it accepts", () => {
-    const r = lineReference("8504403003")!;
-    expect(r.groups.map((g) => g.group.agency)).toEqual(["pai"]);
+  it("puts the line in the group of the body that controls it at the border, with the proof it accepts", () => {
+    const r = lineReference("0201300004")!;
+    expect(r.groups.map((g) => g.group.agency)).toEqual(["ru-rsn"]);
     expect(r.groups[0].accepts.length).toBeGreaterThan(0);
   });
 
@@ -71,7 +71,7 @@ describe("the library's pages as data (library-page.ts)", () => {
     expect(m.antiDumping.map((a) => a.data.law)).toEqual(["kgac-instr-25-2025"]);
     expect(m.antiDumping[0].origins.every((o) => o.others.rate > 0)).toBe(true);
     // a line with requirements lists them with who asks and when, and what follows where one is unmet
-    const chem = lineCard(lineReference("2905110000")!);
+    const chem = lineCard(lineReference("2903140000")!);
     expect(chem.requirements.count).toBe(chem.requirements.rows.length);
     expect(chem.requirements.empty).toBeUndefined();
     expect(chem.requirements.rows.some((x) => / · otherwise: /.test(x.line.en) && / · وإلا: /.test(x.line.ar))).toBe(true);

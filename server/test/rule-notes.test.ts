@@ -6,8 +6,8 @@ import { REQUIREMENTS } from "@core/regulation/requirements";
 import type { Shipment } from "@core/types";
 import { loadTariffFile, tariffPath } from "../src/core/env";
 
-// A document several requirements ask for different goods says what the one asking it on the file says: a pesticide's
-// permit is not told to set the conditions of a phytosanitary certificate.
+// A document several requirements ask for different goods says what the one asking it on the file says: the
+// registration certificate of a medicine is the Ministry of Health's, a medical device's Roszdravnadzor's.
 
 const file = (hs: string, country = "DE") => ({ lines: [{ hs }], origin: { country }, mode: "sea" }) as unknown as Shipment;
 const rule = (id: string) => RULES.find((r) => r.id === id)!;
@@ -23,42 +23,22 @@ describe("what Sila says of a document several requirements ask", () => {
     }
   });
 
-  it("a pesticide's permit: its own note, and no exporting country's certificate to meet its conditions", () => {
-    const s = file("3808918000");
-    expect(askedHere(rule("G-PAAF"), s).map((q) => q.id)).toEqual(["paaf-pesticides"]);
-    expect(ruleNote(rule("G-PAAF"), s).en).toMatch(/pesticide/);
-    const g = sheetAs(s, "PAAF")!;
-    expect(`${g.what.en} ${words(g.shows)} ${g.you?.en}`).not.toMatch(/phytosanitary|veterinary|certificate must meet/);
-  });
-
-  it("a plant permit: the conditions the phytosanitary certificate must meet", () => {
-    const s = file("0702000001", "EG");
-    expect(ruleNote(rule("G-PAAF"), s).en).toMatch(/plants/);
-    expect(words(sheetAs(s, "PAAF")!.shows)).toMatch(/phytosanitary certificate must meet/);
-  });
-
-  it("an animal permit: the conditions the veterinary health certificate must meet", () => {
+  it("an animal permit: the conditions the veterinary certificate must meet", () => {
     const s = file("0104101000", "AU");
-    expect(ruleNote(rule("G-PAAF"), s).en).toMatch(/animals/);
-    expect(words(sheetAs(s, "PAAF")!.shows)).toMatch(/veterinary health certificate must meet/);
+    expect(askedHere(rule("G-PAAF"), s).map((q) => q.id)).toEqual(["vet-permit"]);
+    expect(ruleNote(rule("G-PAAF"), s).en).toMatch(/Rosselkhoznadzor's import permit/);
+    expect(words(sheetAs(s, "PAAF")!.shows)).toMatch(/veterinary certificate must meet/);
   });
 
-  it("a certificate of analysis: the pepper's for ground red pepper, each batch's for a medicine or a cosmetic", () => {
-    const pepper = file("0904220000", "IN"), medicine = file("3004900008", "CH");
-    expect(ruleNote(rule("G-COA"), pepper).en).toMatch(/Sudan I/);
-    expect(ruleNote(rule("G-COA"), pepper).en).not.toMatch(/medic/);
-    expect(sheetAs(pepper, "COA")!.what.en).not.toMatch(/medic/i);
-    expect(ruleNote(rule("G-COA"), medicine).en).toMatch(/each batch shipped/);
-    expect(sheetAs(medicine, "COA")!.what.en).not.toMatch(/pepper/);
-    // a cosmetic is released by the same Administration, on the same documents (MOH Resolution 340/2025, Arts. 1, 3)
-    const lipstick = file("3304100000", "FR");
-    expect(ruleNote(rule("G-COA"), lipstick).en).toMatch(/each batch shipped/);
-    expect(ruleNote(rule("G-RELREQ"), lipstick).en).toMatch(/not to sell them until it permits their circulation/);
+  it("a registration certificate: a medicine's or a medical device's, each by the requirement that asks it", () => {
+    expect(askedHere(rule("G-MOH"), file("3004900008", "CH")).map((q) => q.id)).toEqual(["medicine"]);
+    expect(askedHere(rule("G-MOH"), file("3005100000", "CN")).map((q) => q.id)).toEqual(["medical-device"]);
+    expect(ruleNote(rule("G-MOH"), file("3004900008", "CH")).ru).toMatch(/Регистрационное удостоверение/);
   });
 
   it("before the codes are known, the note is the one true of every requirement", () => {
     const s = { lines: [], origin: { country: "DE" }, mode: "sea" } as unknown as Shipment;
     const n = rule("G-PAAF").note;
-    expect(ruleNote(rule("G-PAAF"), s)).toEqual({ en: `${n.en}.`, ar: `${n.ar}.` });
+    expect(ruleNote(rule("G-PAAF"), s)).toMatchObject({ en: `${n.en}.` });
   });
 });

@@ -243,7 +243,7 @@ export const DOC_TYPES = [
   // origin (the GCC and Arab certificates are forms of COO)
   "COO",
   // certificates, permits and approvals
-  "HEALTH", "PHYTO", "VET", "HALAL", "FOOD", "PAAF", "MOH", "RELREQ", "KTIR", "GTEC", "COC", "TYPE", "DOCONF", "CHEM", "AGENCY", "VEHEX", "SDS", "COA", "FUMIGATION", "INSPECTION", "DUALUSE", "FREESALE", "CITES",
+  "HEALTH", "PHYTO", "VET", "HALAL", "FOOD", "PAAF", "SGR", "MOH", "RELREQ", "KTIR", "GTEC", "COC", "TYPE", "DOCONF", "CHEM", "AGENCY", "VEHEX", "SDS", "COA", "FUMIGATION", "INSPECTION", "DUALUSE", "FREESALE", "CITES",
   // finance and insurance
   "LC", "BOE", "PN", "GUARANTEE", "INSCERT", "INSPOL", "CLAIM", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "FINLETTER",
   // company papers

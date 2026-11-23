@@ -7,7 +7,7 @@ import type { Line, State } from "@core/types";
 import { seesDoc, viewFor } from "@core/view";
 import { planFor } from "@core/plan";
 import { askableOf, handTargets, messageable, senderChoosable, sendRecipients, shareTargets } from "@core/policy";
-import { goodToAdd, isOverdue } from "@core/engine";
+import { isOverdue } from "@core/engine";
 import { originalsFor, originalsOwed, originalsSentBy } from "@core/originals";
 import { releasedDocWords } from "@core/link-words";
 import { contactsOf } from "@core/inbox";
@@ -130,8 +130,8 @@ describe("several suppliers in one shipment", () => {
   });
 
   it("the importer says which supplier sends a certificate", () => {
-    // biscuits, which need a health certificate from their maker
-    const id = open({ codes: ["1905311100"] });
+    // beef, which needs the exporting country's veterinary certificate
+    const id = open({ codes: ["0201300004"], country: "BR" });
     second(id);
     const b = other(id);
     const cert = file(id).checklist.find((i) => i.owner === "ningbo" && senderChoosable(file(id), i));
@@ -149,21 +149,21 @@ describe("several suppliers in one shipment", () => {
   });
 
   it("the other supplier sends the original certificates it sent itself, once the goods are shipped; the bills stay the file's", () => {
-    // biscuits, whose health certificate travels as an original: the importer has the other supplier send it
-    const id = open({ codes: ["1905311100"] });
+    // beef, whose veterinary certificate travels as an original: the importer has the other supplier send it
+    const id = open({ codes: ["0201300004"], country: "BR" });
     second(id);
-    const b = other(id), cert = file(id).checklist.find((i) => i.owner === "ningbo" && i.type === "HEALTH")!;
+    const b = other(id), cert = file(id).checklist.find((i) => i.owner === "ningbo" && i.type === "VET")!;
     COMMANDS.chooseSender(st, imp, id, cert.key, b);
     // nothing of its own on paper yet: nothing for it to send
     expect(originalsOwed(st, file(id), b)).toBeUndefined();
-    FORM.submitDocument(st, as(b), id, cert.key, pdf("hc"), "link", undefined, { number: "HC-1", validUntil: "2027-10-01", verifyRef: "V-1" });
+    FORM.submitDocument(st, as(b), id, cert.key, pdf("vc"), "link", undefined, { number: "VC-1", date: "2026-09-28" });
     // its certificate is in, but the goods haven't shipped: it waits for the transport document
     expect(originalsOwed(st, file(id), b)).toBeUndefined();
     FORM.submitDocument(st, sup, id, item(id, "BL").key, pdf("bl"), "link", undefined, { number: "BL-1" });
-    expect(originalsOwed(st, file(id), b)).toEqual({ bills: false, certs: ["HEALTH"], how: "courier", to: "gulf", from: b });
-    expect(originalsFor(st, file(id), b)?.certs).toEqual(["HEALTH"]);
+    expect(originalsOwed(st, file(id), b)).toEqual({ bills: false, certs: ["VET"], how: "courier", to: "gulf", from: b });
+    expect(originalsFor(st, file(id), b)?.certs).toEqual(["VET"]);
     // the file's own sender keeps the bills, without the other supplier's certificate
-    expect(originalsOwed(st, file(id))?.certs ?? []).not.toContain("HEALTH");
+    expect(originalsOwed(st, file(id))?.certs ?? []).not.toContain("VET");
     expect(originalsSentBy(file(id), b)).toBeUndefined();
     COMMANDS.sendOriginals(st, as(b), id, "DHL", "DHL-1");
     expect(originalsSentBy(file(id), b)?.courier).toBe("DHL");
@@ -178,11 +178,11 @@ describe("several suppliers in one shipment", () => {
     const later = "2026-10-17T09:00:00.000Z";
     setEnv({ now: () => Date.parse(later) });
     expect(isOverdue(item(id, "INV"), Date.parse(later))).toBe(true);
-    // ceiling fans, which call for a Gulf type-examination certificate from their supplier
-    COMMANDS.addInvoice(st, imp, id, { name: "Foshan Ever-Breeze Electrical Co., Ltd.", email: "sales@ever-breeze.example", country: "CN" }, ["8414510000"]);
+    // beef, which calls for the exporting country's veterinary certificate from its supplier
+    COMMANDS.addInvoice(st, imp, id, { name: "Frigorifico Sul Ltda.", email: "sales@frigosul.example", country: "BR" }, ["0201300004"]);
     const b = other(id);
     const asked = file(id).checklist.filter((i) => i.owner === b);
-    expect(asked.map((i) => i.type)).toEqual(expect.arrayContaining(["INV", "GTEC"]));
+    expect(asked.map((i) => i.type)).toEqual(expect.arrayContaining(["INV", "VET"]));
     for (const i of asked) expect([i.type, isOverdue(i, Date.parse(later))]).toEqual([i.type, false]);
     // and stays so when the dates move
     COMMANDS.updateDates(st, imp, id, undefined, "2026-11-02");
@@ -190,17 +190,13 @@ describe("several suppliers in one shipment", () => {
     expect(isOverdue(item(id, "INV"), Date.parse(later))).toBe(true);
     // a certificate the first supplier was late with, moved to the other: due from the day it is asked of it
     setEnv({ now: () => Date.parse(AT) });
-    const bis = open({ codes: ["1905311100"] });
+    const bis = open({ codes: ["0201300004"], country: "BR" });
     setEnv({ now: () => Date.parse(later) });
     second(bis);
     const late = file(bis).checklist.find((i) => i.owner === "ningbo" && senderChoosable(file(bis), i))!;
     expect(late && isOverdue(late, Date.parse(later))).toBe(true);
     COMMANDS.chooseSender(st, imp, bis, late.key, other(bis));
     expect(isOverdue(file(bis).checklist.find((i) => i.key === late.key)!, Date.parse(later))).toBe(false);
-    // and a document added to the list once the goods have shipped (the KUCAS report on lights): due from that day
-    const kucas = goodToAdd(st, file(id)).find((r) => r.type === "KTIR")!;
-    COMMANDS.askOptional(st, imp, id, kucas.id);
-    expect(isOverdue(item(id, "KTIR"), Date.parse(later))).toBe(false);
   });
 
   it("suppliers on one file are strangers: neither sees the other's documents, rows, name or steps, nor the bill; they don't become partners (owner, 9 Nov)", () => {
@@ -283,17 +279,13 @@ describe("several suppliers in one shipment", () => {
     expect([c.state, c.docs]).toEqual(["pass", [item(id, "INV").doc]]);
   });
 
-  it("each supplier whose goods call for it sends its own KUCAS report: one per shipment invoice (owner, 9 Nov; TÜV KUCAS exporter's guide)", () => {
-    // LED lamps from the first supplier, ceiling fans from the second: both under KUCAS
-    const id = open({ codes: ["8539520001"] });
-    COMMANDS.addInvoice(st, imp, id, { name: "Foshan Ever-Breeze Electrical Co., Ltd.", email: "sales@ever-breeze.example", country: "CN" }, ["8414510000"]);
+  it("each supplier whose goods call for it sends its own veterinary certificate: one per shipment invoice (owner, 9 Nov)", () => {
+    // beef from the first supplier and from the second
+    const id = open({ codes: ["0201300004"], country: "BR" });
+    COMMANDS.addInvoice(st, imp, id, { name: "Frigorifico Sul Ltda.", email: "sales@frigosul.example", country: "BR" }, ["0201300004"]);
     const b = other(id);
-    const kucas = goodToAdd(st, file(id)).find((r) => r.type === "KTIR")!;
-    COMMANDS.askOptional(st, imp, id, kucas.id);
-    const reports = file(id).checklist.filter((i) => i.type === "KTIR");
-    expect(reports.map((i) => i.owner).sort()).toEqual(["ningbo", b].sort());
-    // each asked of its own supplier
-    for (const r of reports) expect(st.requests.some((q) => q.shipment === id && q.to === r.owner && q.keys.includes(r.key))).toBe(true);
+    const certs = file(id).checklist.filter((i) => i.type === "VET");
+    expect(certs.map((i) => i.owner).sort()).toEqual(["ningbo", b].sort());
   });
 
   it("a transport document sent on for its shipper names it as that, never as its issuer (audit C2)", () => {

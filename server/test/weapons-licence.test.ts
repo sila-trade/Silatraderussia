@@ -1,31 +1,29 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { itemFor, permitsFor } from "@core/engine";
+import { permitsFor } from "@core/engine";
 import { resetEnv } from "@core/env";
 import { seed } from "@core/seed";
 import { lineOf, tariffLines } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Weapons and ammunition come in only under the Minister of Interior's licence (Decree-Law 13/1991, Art. 16): the goods
-// search names it beside the duty, and the file asks for it by that name (the owner, 2 November: D49).
+// Weapons come in only under Rosgvardia's licence (the EAEU's single list, sections 1.6 and 2.22, Решение Коллегии ЕЭК
+// № 30): the goods search names it beside the duty while the bodies aren't on Sila; the list names the weapons in part,
+// so the file shows the requirement for Rosgvardia to apply, never asks it of everyone.
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); });
 
-describe("weapons, under the Minister of Interior's licence", () => {
-  it("the goods search names the licence beside the duty, while the agencies aren't on Sila", () => {
+describe("weapons, under Rosgvardia's licence", () => {
+  it("the goods search names the licence beside the duty, while the bodies aren't on Sila", () => {
     const pistols = lineOf("9302000000")!;
-    expect(permitsFor(pistols).map((x) => x.en)).toEqual(["Ministry of Interior (MOI) licence before shipping"]);
-    expect(permitsFor(pistols).map((x) => x.ar)).toEqual(["ترخيص وزارة الداخلية قبل الشحن"]);
+    expect(permitsFor(pistols).map((x) => x.ru)).toEqual(["Росгвардия: лицензия"]);
     // goods no body licenses: nothing named
-    expect(permitsFor(lineOf("9405420039")!)).toEqual([]);
+    expect(permitsFor(lineOf("6907211000")!)).toEqual([]);
   });
 
-  it("the file asks for the import licence, by the name the law gives it", () => {
+  it("the requirement is the body's to apply from its list: shown, never asked", () => {
     const st = seed("2026-10-01T09:00:00.000Z");
     const s = structuredClone(st.shipments[0]);
     s.lines = [{ ...s.lines[0], hs: "9302000000" }];
-    const r = st.rules.find((x) => x.id === "G-AGENCY")!;
-    const it = itemFor(r, s, tariffLines(s.lines));
-    expect(it.label.en).toMatch(/^Import licence from the Ministry of Interior/);
-    expect(it.label.ar).toMatch(/^ترخيص استيراد من وزارة الداخلية/);
+    expect(st.rules.some((r) => r.law?.includes("weapons"))).toBe(false);
+    expect(tariffLines(s.lines)![0].agencies).toContain(10);
   });
 });

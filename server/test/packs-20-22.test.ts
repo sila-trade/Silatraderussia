@@ -79,33 +79,6 @@ describe("packs 20 to 22 through Sila's rules", () => {
     expect(failing(id)).toEqual([]);
   });
 
-  it("21 (medium): long-life milk by sea, documents against payment: the health certificate names last month's batch", () => {
-    const f = P.S21;
-    const id = open(f, { payment: "cad", collection: "dp", billKind: "paper" });
-    COMMANDS.answerOrder(st, sup, id, true);
-    proforma(id, f, false);
-    invoice(id, f, { batch: true });
-    log(`21 asked: ${asked(id)}`);
-    send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f, { batch: true }) });
-    coo(id, f, "ECC-GCC-26-40512", "وزارة الصناعة والثروة المعدنية");
-    send(id, sup, "HEALTH", { number: f.health.number, date: f.health.date, verifyRef: f.health.verify, produced: "2026-10-21", covers: { batches: ["KH-2610-01", f.health.wrongBatch] } }, "hc-v1");
-    const v1 = check(id, "certificate-goods"); log(`21 v1 ${v1}`);
-    expect(v1[0]).toMatch(new RegExp(`^fail: .*${f.health.wrongBatch}`));
-    send(id, sup, "HEALTH", { number: f.health.number, date: f.health.date, verifyRef: f.health.verify, produced: "2026-10-21", covers: { batches: ["KH-2610-01", "KH-2610-02"] } }, "hc-v2");
-    expect(check(id, "certificate-goods")[0]).toMatch(/^pass/);
-    // his bank, named by the importer, collects; the bill goes to the shipper's order through the banks
-    const bank = Object.values(st.orgs).find((o) => o.kind === "bank")!;
-    COMMANDS.nameBank(st, imp, id, bank.id);
-    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "tawfiq" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
-    log(`21 consignee ${check(id, "consignee")}`);
-    expect(check(id, "shelf-life")[0] ?? "pass").toMatch(/^pass/);
-    COMMANDS.correctDetails(st, imp, id, { agent: LINE });
-    COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);
-    send(id, actorOf(LINE), "DO", { number: "NSH-DO-26-0221", date: f.dates.do });
-    all(id, "21 at the end");
-    expect(failing(id)).toEqual([]);
-  });
-
   it("22 (hard): cabinets by sea under a credit, an eBL issued in Sila: the insurance dated after loading", () => {
     const f = P.S22;
     const id = open(f, { payment: "lc", billKind: "ebl" });

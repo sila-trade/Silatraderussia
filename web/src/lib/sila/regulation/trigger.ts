@@ -2,21 +2,22 @@ import type { Mode } from "../types";
 import { onList } from "./lists";
 
 /**
- * What brings a requirement in. Read on the file's goods lines in Kuwait's tariff (the agencies the tariff names on a
- * line, its code, its prohibition and conformity marks) and on what the file itself says (the goods' origin, the mode,
+ * What brings a requirement in. Read on the file's goods lines in ТН ВЭД ЕАЭС (the bodies whose lists name a line's
+ * goods, its code, its prohibition and conformity marks) and on what the file itself says (the goods' origin, the mode,
  * the importer's history). Line conditions joined by `all` hold on one and the same line: "agency 2 and a fish code" is
  * a fish line PAFN releases, not a file with some food and some fish.
  */
 export type Trigger =
   | { always: true }
-  /** a line the tariff names one of these agencies on (KGAC's numbers) */
+  /** a line whose goods come under one of these bodies (Sila's numbers for them, law-ru.ts) */
   | { kgac: number[] }
   /** a line whose code starts with one of these */
   | { hs: readonly string[] }
   /** a line the tariff marks prohibited */
   | { prohibited: true }
-  /** a line on PAI's conformity list (a KUCAS decree) */
-  | { decree: true }
+  /** a line the technical regulations ask a conformity document for (its mark, ru_marks.py): any, or the document the
+   * mark opens on ("сертификат", "декларация") */
+  | { decree: true | string }
   /** the goods' origin: a GCC state, an Arab (GAFTA) state, or neither; non_gcc is any but a GCC state */
   | { origin: "gcc" | "non_gcc" | "arab" | "other" }
   /** the goods' country of origin is one of these (ISO 3166 codes): a ban or a measure on named countries */
@@ -45,7 +46,7 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
   if ("kgac" in t) return line ? line.agencies.some((a) => t.kgac.includes(a)) : undefined;
   if ("hs" in t) return line ? onList(t.hs, line.code) : undefined;
   if ("prohibited" in t) return line ? (line.prohibited?.length ?? 0) > 0 : undefined;
-  if ("decree" in t) return line ? line.decree !== undefined : undefined;
+  if ("decree" in t) return line ? (t.decree === true ? line.decree !== undefined : !!line.decree?.startsWith(t.decree)) : undefined;
   if ("origin" in t) {
     const g = file.originGroup;
     if (!g) return undefined;

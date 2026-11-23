@@ -1,11 +1,10 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { approvedBody } from "@core/agency";
 import { againstTerms } from "@core/bank";
-import { RULES } from "@core/catalog";
 import { sheetRows } from "@core/filing";
-import { blComplete, originClaim, recheck, ruleApplies, itemFor } from "@core/engine";
+import { blComplete, originClaim, recheck } from "@core/engine";
 import { resetEnv } from "@core/env";
-import { currencies, dutyEstimate, hasRate, lineOf, setRates, tariffLines, toKwd } from "@core/tariff";
+import { currencies, dutyEstimate, hasRate, setRates, toKwd } from "@core/tariff";
 import { valuationOf } from "@core/valuation";
 import { cifUplift, signalsOf } from "@core/signals";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -45,24 +44,7 @@ describe("a bill of lading ready to send or issue", () => {
   });
 });
 
-describe("Kuwait's tariff, HS 2022", () => {
-  beforeAll(() => { loadTariffFile(tariffPath()); });
-  it("has the headings HS 2022 added, with the agencies KGAC configures for them", () => {
-    for (const code of ["2404110001", "3827590000", "8524110011", "8549110000", "8806210001", "8807300000"]) expect(lineOf(code), code).toBeDefined();
-    expect(lineOf("8806210001")?.agencies).toEqual([83]);
-    expect(lineOf("8806210009")?.agencies).toEqual([13]);
-  });
-  it("so a drone with a camera needs the Interior Ministry's security systems approval and the Civil Aviation Authority's permit, from the importer before it ships", () => {
-    const s = { mode: "air", origin: { country: "CN" }, category: "general", etd: "2026-10-10T00:00:00.000Z", eta: "2026-10-11T00:00:00.000Z", lines: [{ hs: "8806210001" }], importer: "imp", exporter: "exp", broker: "brk" } as never;
-    const kw = tariffLines([{ hs: "8806210001" }]);
-    expect(kw!.flatMap((l) => l.agencies)).toContain(83);
-    const items = RULES.filter((r) => ruleApplies(r, s, kw)).map((r) => itemFor(r, s, kw));
-    // (Decree-Law 89/2026, Art. 12: both, whatever the tariff names on the line)
-    expect(items.find((i) => i.type === "AGENCY")).toMatchObject({ agencies: [13, 83], owner: "imp", due: "before_shipping" });
-  });
-});
-
-describe("amounts in dinars", () => {
+describe("amounts in roubles", () => {
   it("only at a rate there is: a currency without one gives no estimate and no comparison", () => {
     setRates({ USD: 0.3065, EUR: 0.335, JPY: 0.00205 }, { date: "2026-10-04", source: "Bank of Russia" });
     expect(hasRate("jpy")).toBe(true);
@@ -204,26 +186,6 @@ describe("a duty-free origin through a free zone", () => {
     expect(s.checklist.find((i) => i.type === "COO")?.state).not.toBe("needs_correction");
     // the GCC claim is the GCC goods' only
     expect(originClaim(st, s)!.lines.map((l) => l.origin)).not.toContain("EG");
-  });
-  it("a health certificate for other batches, or dated after the goods left, goes back to its sender and holds approval", () => {
-    const { st, s } = desks();
-    const pl = st.docs[s.checklist.find((i) => i.type === "PL")!.doc!];
-    pl.lines = pl.lines!.map((l, i) => ({ ...l, batch: `PL-B-${i + 1}` }));
-    st.docs["D-HC-T"] = { id: "D-HC-T", type: "HEALTH", number: "HC-1", date: "2026-10-19", submittedBy: s.exporter, at: "2026-10-19T08:00:00Z", covers: { batches: ["OTHER-9"] } } as never;
-    const row = s.checklist.find((i) => i.type === "HEALTH");
-    if (row) Object.assign(row, { state: "submitted", doc: "D-HC-T" });
-    else s.checklist.push({ id: "it-hc", type: "HEALTH", owner: "exporter", state: "submitted", doc: "D-HC-T" } as never);
-    s.etd = "2026-10-18";
-    recheck(st, s);
-    const c = s.checks.find((x) => x.key === "certificate-goods")!;
-    expect(c.state).toBe("fail");
-    // and the food batch it leaves out (MOH and PAFN match certificates to the packing list's batches)
-    expect(c.detail.en).toMatch(/names batch OTHER-9, not on the packing list \(PL-B-1.*\); dated 19 Oct 2026, after the goods left on 18 Oct 2026; it doesn't name batch PL-B-2 on the packing list$/);
-    expect(s.checklist.find((i) => i.type === "HEALTH")?.state).toBe("needs_correction");
-    // the right one: dated before the goods left, for the batches shipped
-    st.docs["D-HC-T"] = { ...st.docs["D-HC-T"], date: "2026-10-17", covers: { batches: ["PL-B-1", "PL-B-2"] } } as never;
-    recheck(st, s);
-    expect(s.checks.find((x) => x.key === "certificate-goods")?.state).toBe("pass");
   });
   it("fails for a factory registered to make goods inside the free zone too: what comes out of one is foreign", () => {
     const { st, s } = desks();

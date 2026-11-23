@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { COMMANDS } from "@core/actions";
 import { testsOwed } from "@core/conformity";
 import { resetEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -7,8 +8,8 @@ import { CUSTOMS, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // While the agencies have no desks on Sila, customs is the one government party on the file: it gets the documents the
-// goods' own rules ask for (the tests and certificates an agency checks), and a short note of the tests an agency still
-// makes in Kuwait that no document on the file answers (the owner, 2 November).
+// goods' own rules ask for (the tests and certificates a body checks), and a short note of the control a body still
+// makes at the border that no document on the file answers (the owner, 2 November).
 
 const AT = "2026-10-01T09:00:00.000Z";
 let st: State;
@@ -31,24 +32,24 @@ describe("customs, while the agencies aren't on Sila", () => {
     expect(seen).toBeGreaterThan(0);
   });
 
-  it("is told of the tests still to come, and only where no document answers them", () => {
-    const dates = st.shipments.find((x) => x.id === "SF-26-0389")!;
-    expect(testsOwed(st, dates).map((x) => x.en).join(" ")).toMatch(/inspects the food on arrival|takes samples from this shipment/);
-    // tiles whose KUCAS report is on the file: nothing owed for them
-    const tiles = st.shipments.find((x) => x.id === "SF-26-0353")!;
-    expect(testsOwed(st, tiles)).toEqual([]);
-    // lamps without the report: the port inspection and the sample test
-    const lamps = st.shipments.find((x) => x.id === "SF-26-0412")!;
-    expect(lamps.checklist.find((i) => i.type === "KTIR")?.doc).toBeUndefined();
-    expect(testsOwed(st, lamps).map((x) => x.en).join(" ")).toMatch(/no inspection report on the file|no lab test report on the file/);
+  /** chilled beef from Brazil, opened by the importer with its broker */
+  const beef = () => {
+    const id = COMMANDS.createShipment(st, { org: "gulf", person: "p-fatima" }, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD",
+      incoterm: "CFR Saint Petersburg", codes: ["0201300004"], payment: "open", billKind: "paper", share: true, broker: "mirqab" }) as string;
+    return st.shipments.find((x) => x.id === id)!;
+  };
+
+  it("is told of the control still to come, and only where no document answers it", () => {
+    expect(testsOwed(st, beef()).map((x) => x.en).join(" ")).toMatch(/inspects the food on arrival/);
+    // tiles no body controls at the border, and lamps whose certificate of conformity customs checks itself: nothing owed
+    expect(testsOwed(st, st.shipments.find((x) => x.id === "SF-26-0353")!)).toEqual([]);
+    expect(testsOwed(st, st.shipments.find((x) => x.id === "SF-26-0412")!)).toEqual([]);
   });
 
-  it("a food authority's measure sampling every consignment of the goods: customs reads that this shipment is sampled and held (R20 on Test)", () => {
-    const dates = st.shipments.find((x) => x.id === "SF-26-0389")!;
-    expect(testsOwed(st, dates).map((x) => x.en).join(" ")).toMatch(/inspects the food on arrival/);
-    const l = dates.lines[0];
-    st.measures = [...(st.measures ?? []).filter((m) => !(m.org === "pafn" && l.hs.replace(/\D/g, "").startsWith(m.hs))), { id: "PM-R20", org: "pafn", ref: "PAFN-M-2026-048", hs: l.hs.replace(/\D/g, "").slice(0, 6), country: l.origin || dates.origin.country,
-      product: { en: "Dates", ar: "تمور" }, action: "test", hazard: { en: "lead chromate", ar: "كرومات الرصاص" }, since: AT, by: "p-mariam" }];
-    expect(testsOwed(st, dates).map((x) => x.en)).toContain("Public Authority for Food and Nutrition (PAFN) takes samples from this shipment and holds the food until the results");
+  it("a measure sampling every consignment of the goods: customs reads that this shipment is sampled and held (R20 on Test)", () => {
+    const s = beef(), l = s.lines[0];
+    st.measures = [...(st.measures ?? []).filter((m) => !(m.org === "rsn" && l.hs.replace(/\D/g, "").startsWith(m.hs))), { id: "PM-R20", org: "rsn", ref: "RSN-M-2026-048", hs: l.hs.replace(/\D/g, "").slice(0, 6), country: s.origin.country,
+      product: { en: "Beef", ar: "Beef", ru: "Говядина" }, action: "test", hazard: { en: "residues of veterinary drugs", ar: "residues of veterinary drugs", ru: "остатки ветеринарных препаратов" }, since: AT, by: "p-dana" }];
+    expect(testsOwed(st, s).map((x) => x.en)).toContain("Rosselkhoznadzor takes samples from this shipment and holds the food until the results");
   });
 });

@@ -10,7 +10,7 @@ import { partOn } from "./catalogue";
 import fs from "node:fs";
 import { CHECK_LAW } from "@core/check-law";
 import { needed, SEES, SHAPES, type Shape } from "./spec/core";
-import { LICENSING, NOT_PROHIBITED, PROHIBITED } from "./spec/goods";
+import { LICENSING } from "./spec/goods";
 import { DECLARATION } from "./spec/declaration";
 import { sheetRows } from "@core/filing";
 
@@ -48,7 +48,7 @@ beforeEach(() => { resetEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(
 /** A file of this shape, opened by the importer with its broker, for goods no body names (glass parts of lamps). */
 function open(x: Shape, codes = ["9405911000"]): Shipment {
   const s = SELLER[x.origin], buyer = ["EXW", "FCA", "FAS", "FOB"].includes(x.incoterm);
-  const place = buyer ? s.place : x.mode === "land" ? "Nuwaiseeb" : x.mode === "air" ? "Kuwait" : "Shuwaikh";
+  const place = buyer ? s.place : x.mode === "land" ? "Pogranichny" : x.mode === "air" ? "Moscow" : "Saint Petersburg";
   const id = COMMANDS.createShipment(st, imp, {
     mode: x.mode, ...(x.bill ? { billKind: x.bill } : {}), post: POST[x.mode], country: s.country, exporter: s.exporter, currency: "USD", incoterm: `${x.incoterm} ${place}`,
     codes, payment: x.payment === "dp" || x.payment === "da" ? "cad" : x.payment, ...(x.payment === "dp" || x.payment === "da" ? { collection: x.payment } : {}),
@@ -114,12 +114,6 @@ describe("the goods of the bodies that license before import", () => {
     expect(it, "the body's approval on the checklist").toBeTruthy();
     expect([partOn(st, s, it!.owner), it!.due]).toEqual(["importer", c.due ?? "before_shipping"]);
   });
-});
-
-describe("the tariff's prohibition", () => {
-  const sea: Shape = { mode: "sea", bill: "paper", origin: "other", incoterm: "CIF", payment: "open" };
-  for (const p of PROHIBITED) it(`${p.goods} open no file`, () => { expect(() => open(sea, [p.code])).toThrow(expect.objectContaining({ code: "prohibited" })); });
-  for (const p of NOT_PROHIBITED) it(`${p.goods} open a file, as food`, () => { expect(open(sea, [p.code]).checklist.some((i) => i.type === p.asks)).toBe(true); });
 });
 
 describe("every check Sila runs on the documents", () => {

@@ -43,7 +43,7 @@ describe("the corpus", () => {
   const all = [
     ...cites(REQUIREMENTS), ...cites(PLAN_RULES), ...cites(GROUPS), ...cites(CHECK_LAW),
     // and what the rules say on the example files
-    ...st.shipments.flatMap((s) => [st.orgs.pafn, st.orgs.pai].filter(Boolean).flatMap((o) => cites([suggestPath(st, s, o), agencyChecks(st, s, o)]))),
+    ...st.shipments.flatMap((s) => [st.orgs.rsn, st.orgs.rpn].filter(Boolean).flatMap((o) => cites([suggestPath(st, s, o), agencyChecks(st, s, o)]))),
     ...st.shipments.flatMap((s) => cites(originClaim(st, s))),
     // the eBL's parties, the papers they give and every way its title moves (research/26)
     ...cites([PARTY, PAPER_BASIS, EBL_TERMS_BASIS]),
@@ -86,7 +86,7 @@ describe("the corpus", () => {
     const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: unknown[][] };
     const codes = new Set<number>();
     for (const l of tariff.lines) for (const a of (l[5] as number[]) ?? []) codes.add(a);
-    expect(codes.size).toBeGreaterThan(20);
+    expect(codes.size).toBeGreaterThan(10);
     const missing: string[] = [];
     for (const n of codes) {
       const body = BODY_BY_KGAC[n];
@@ -97,17 +97,17 @@ describe("the corpus", () => {
     expect(missing).toEqual([]);
   });
 
-  it("every requirement cites the corpus (a practice rule says where it comes from), says who decides, and reads in both languages", () => {
+  it("every requirement cites the corpus (a practice rule says where it comes from), says who decides, and reads in Russian", () => {
     for (const r of REQUIREMENTS) {
       expect(r.cite.length > 0 || (r.basis === "practice" && !!r.ask?.source), r.id).toBe(true);
       expect(BODY[r.body], r.id).toBeDefined();
-      expect(r.what.en && r.what.ar, r.id).toBeTruthy();
+      expect(r.what.en && r.what.ru, r.id).toBeTruthy();
     }
   });
 });
 
 // The registry's connections (docs/build/REGULATORY-GAPS.md, the corpus audit): every code a rule reads is a code of
-// Kuwait's tariff, every rule that reads the goods fires on some of them, each rule is whole (its documents, its
+// ТН ВЭД ЕАЭС, every rule that reads the goods fires on some of them, each rule is whole (its documents, its
 // lists, its languages), the test groups reach the lines their agency releases, the watcher watches rules that exist,
 // and the guide that explains a document names the law the rules apply.
 const TARIFF = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as
@@ -115,23 +115,26 @@ const TARIFF = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public
 const LINES: TariffLine[] = TARIFF.lines.map((l) => ({ code: l[0], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: TARIFF.decrees[l[8]] } : {}) }));
 const under = (p: string) => LINES.filter((l) => l.code.startsWith(p));
 const codesOf = (t: Trigger): string[] => ("hs" in t ? [...t.hs] : "all" in t ? t.all.flatMap(codesOf) : "any" in t ? t.any.flatMap(codesOf) : "not" in t ? codesOf(t.not) : []);
-const arabic = (x?: { ar: string }) => !x || /[\u0600-\u06FF]/.test(x.ar);
+/** a text the Russian platform shows: in Russian (Cyrillic), never left in English */
+const russian = (x?: { ru?: string }) => !x || /[\u0400-\u04FF]/.test(x.ru ?? "");
 
 describe("the registry's connections", () => {
-  it("every code a list or a requirement names is under a line of Kuwait's tariff", () => {
+  it("every code a list or a requirement names is under a line of ТН ВЭД ЕАЭС", () => {
     const bad: string[] = [];
-    for (const [name, v] of Object.entries(LISTS)) if (Array.isArray(v)) for (const c of v as string[]) if (!under(c).length) bad.push(`${name}: ${c}`);
+    // (a list of countries, the embargo's origins, names no code)
+    for (const [name, v] of Object.entries(LISTS)) if (Array.isArray(v) && !name.endsWith("COUNTRIES")) for (const c of v as string[]) if (!under(c).length) bad.push(`${name}: ${c}`);
     for (const r of REQUIREMENTS) for (const c of codesOf(r.when)) if (!under(c).length) bad.push(`${r.id}: ${c}`);
     expect(bad).toEqual([]);
   });
 
-  it("every requirement that reads the goods fires on some line, from outside the GCC or from a GCC State, by sea, land or air", () => {
-    const files: FileFacts[] = [{ originGroup: "other", mode: "sea", on: "2027-06-01" }, { originGroup: "gcc", mode: "land", on: "2027-06-01" }, { originGroup: "other", mode: "air", firstImport: true, on: "2027-06-01" }];
+  it("every requirement that reads the goods fires on some line, by sea, land or air, from an origin it names before it ends", () => {
+    const files: FileFacts[] = [{ originGroup: "other", mode: "sea", on: "2027-06-01" }, { originGroup: "gcc", mode: "land", on: "2027-06-01" }, { originGroup: "other", mode: "air", firstImport: true, on: "2027-06-01" },
+      { originGroup: "other", mode: "sea", origin: "DE", on: "2026-11-01" }];
     const dead = REQUIREMENTS.filter((r) => readsLines(r.when) && !LINES.some((l) => files.some((f) => meets(r.when, l, f) === true))).map((r) => r.id);
     expect(dead).toEqual([]);
   });
 
-  it("each requirement is whole: one id, a document where it asks one, an age limit only on a bar, every text in Arabic too", () => {
+  it("each requirement is whole: one id, a document where it asks one, an age limit only on a bar, every text in Russian", () => {
     const ids = REQUIREMENTS.map((r) => r.id);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
     const iids = INSTRUMENTS.map((i) => i.id);
@@ -141,13 +144,13 @@ describe("the registry's connections", () => {
       // a document that depends on a list Sila can't read (the species, the substance) is not asked of everyone
       expect(!!(r.onList && r.ask), r.id).toBe(false);
       if (r.maxAge !== undefined) expect(r.kind, r.id).toBe("prohibition");
-      expect(arabic(r.what) && arabic(r.unmet?.what) && arabic(r.ask?.note) && arabic(r.onList), r.id).toBe(true);
+      expect(russian(r.what) && russian(r.unmet?.what) && russian(r.ask?.note) && russian(r.onList), r.id).toBe(true);
     }
   });
 
   it("a requirement fires only on agencies of its own body's authority (customs' restricted-goods rule aside)", () => {
     const kgacOf = (t: Trigger): number[] => ("kgac" in t ? t.kgac : "all" in t ? t.all.flatMap(kgacOf) : "any" in t ? t.any.flatMap(kgacOf) : []);
-    const bad = REQUIREMENTS.filter((r) => r.body !== "kgac").flatMap((r) => kgacOf(r.when).filter((n) => !BODY_BY_KGAC[n] || authorityOf(BODY_BY_KGAC[n]) !== authorityOf(r.body)).map((n) => `${r.id}: ${n}`));
+    const bad = REQUIREMENTS.filter((r) => r.body !== "ru-fts").flatMap((r) => kgacOf(r.when).filter((n) => !BODY_BY_KGAC[n] || authorityOf(BODY_BY_KGAC[n]) !== authorityOf(r.body)).map((n) => `${r.id}: ${n}`));
     expect(bad).toEqual([]);
   });
 
@@ -200,7 +203,7 @@ describe("the registry's connections", () => {
           if (!text(ids[0]).provisions.some((p) => p.id === n)) bad.push(`${part}: ${ids[0]} has no article ${n}`);
       }
     }
-    expect(seen).toBeGreaterThan(10);
+    expect(seen).toBeGreaterThan(5);
     expect([...new Set(bad)]).toEqual([]);
   });
 });

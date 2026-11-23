@@ -28,14 +28,14 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
 
 describe("what a party asked for and still waits on", () => {
-  // (the seed's file: Sila's checks sent the supplier's bill of lading and inspection report back, undated; under the
+  // (the seed's file: Sila's checks sent the supplier's bill of lading back, undated; under the
   // credit the importer waits for the presentation to its bank)
   it("Sila's checks sending documents back: the importer waits on the supplier's corrections, the presentation under them", () => {
     const p = planOf("kap");
     expect(p).toMatchObject({ tone: "wait", title: "Waiting for Siam Tyre Industry to correct the bill of lading" });
     expect(p.body).toMatch(/^What to correct: The consignee on the B\/L/);
     expect(p.primary).toMatchObject({ kind: "message", org: "siam" });
-    expect(p.also).toEqual(["Waiting for Siam Tyre Industry to correct the technical inspection report (KUCAS)", "Waiting for Siam Tyre Industry to present its documents"]);
+    expect(p.also).toEqual(["Waiting for Siam Tyre Industry to present its documents"]);
     expect(planOf("kap", ar).title).toMatch(/^بانتظار تصحيح سند الشحن من /);
   });
 

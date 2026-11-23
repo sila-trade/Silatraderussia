@@ -6,7 +6,6 @@ import { customsAt, DOC, POSTS, RULES } from "./catalog";
 import { forAgency } from "./agency";
 import { creditAsks } from "./bank";
 import { addDays, addEvent, blDraft, buildChecklist, hash, isOpen, readDocument, recheck } from "./engine";
-import { recordOutcome } from "./actions";
 import { withEnv } from "./env";
 import type { DocType, Doc, KybAlert, KybCheck, KybKey, Line, Mandate, Org, Payment, Person, Shipment, State } from "./types";
 
@@ -41,9 +40,10 @@ const ORGS: Org[] = [
   { id: "fanar", kind: "broker", name: b("Yug-Broker LLC", "Yug-Broker LLC", "ООО «Юг-Брокер»"), short: b("Yug-Broker", "Yug-Broker", "Юг-Брокер"), country: "RU", city: b("Novorossiysk", "Novorossiysk", "Новороссийск"), verified: "pending", member: true, email: "info@alfanar-clear.com.kw", ids: { brokerLicence: "CB-2417" } },
   // customs and the operator
   { id: "kgac", kind: "customs", name: b("Federal Customs Service of Russia", "Federal Customs Service of Russia", "Федеральная таможенная служба"), short: b("Customs", "الجمارك", "Таможня"), country: "RU", city: b("Moscow", "Moscow", "Москва"), verified: "verified", member: true, email: "eservices@customs.gov.kw", ids: {} },
-  // the agencies that approve goods besides customs: food (PAFN) and KUCAS conformity (PAI)
-  { id: "pafn", kind: "agency", name: b("Public Authority for Food and Nutrition", "الهيئة العامة للغذاء والتغذية", "Государственное управление по продовольствию и питанию"), short: b("PAFN", "هيئة الغذاء", "PAFN"), country: "RU", city: b("Kuwait City", "مدينة الكويت"), verified: "verified", member: true, email: "ports@pafn.gov.kw", ids: {}, agencies: [2] },
-  { id: "pai", kind: "agency", name: b("Public Authority for Industry", "الهيئة العامة للصناعة", "Государственное управление промышленности"), short: b("PAI", "هيئة الصناعة", "PAI"), country: "RU", city: b("Kuwait City", "مدينة الكويت"), verified: "verified", member: true, email: "kucas@pai.gov.kw", ids: {}, agencies: [5, 51, 52, 53] },
+  // the bodies that control goods at the border besides customs: Rosselkhoznadzor (veterinary and plant quarantine) and
+  // Rospotrebnadzor (sanitary and quarantine control)
+  { id: "rsn", kind: "agency", name: b("Federal Service for Veterinary and Phytosanitary Surveillance", "Federal Service for Veterinary and Phytosanitary Surveillance", "Федеральная служба по ветеринарному и фитосанитарному надзору"), short: b("Rosselkhoznadzor", "Rosselkhoznadzor", "Россельхознадзор"), country: "RU", city: b("Moscow", "Moscow", "Москва"), verified: "verified", member: true, email: "border@rsn.example", ids: {}, agencies: [1, 2, 3, 13, 14] },
+  { id: "rpn", kind: "agency", name: b("Federal Service for Surveillance on Consumer Rights Protection and Human Wellbeing", "Federal Service for Surveillance on Consumer Rights Protection and Human Wellbeing", "Федеральная служба по надзору в сфере защиты прав потребителей и благополучия человека"), short: b("Rospotrebnadzor", "Rospotrebnadzor", "Роспотребнадзор"), country: "RU", city: b("Moscow", "Moscow", "Москва"), verified: "verified", member: true, email: "border@rpn.example", ids: {}, agencies: [4] },
   // a bank works through the link the importer sends it, like a supplier: it has no workspace
   { id: "qibla", kind: "bank", name: b("Severny Kapital Bank JSC", "Severny Kapital Bank JSC", "АО «Банк Северный капитал»"), short: b("Severny Kapital Bank", "Severny Kapital Bank", "Банк «Северный капитал»"), country: "RU", city: b("Moscow", "Moscow", "Москва"), verified: "verified", member: false, email: "d.alajmi@qiblabank.com.kw", ids: {} },
   { id: "sila", kind: "operator", name: b("Sila Operations", "عمليات صلة"), short: b("Sila", "صلة", "Sila"), country: "RU", city: b("Moscow", "Moscow", "Москва"), verified: "verified", member: true, email: "ops@sila.kw", ids: {} },
@@ -77,10 +77,10 @@ const PEOPLE: Person[] = [
   { id: "p-novorossiysk", org: "kgac", name: b("Roman Zaitsev", "Roman Zaitsev", "Роман Зайцев"), role: b("Head · Novorossiysk customs post", "Head · Novorossiysk customs post", "Начальник · Новороссийский таможенный пост"), admin: true, email: "m.aldousari@customs.gov.kw", post: "novorossiysk" },
   { id: "p-airport", org: "kgac", name: b("Olga Nikitina", "Olga Nikitina", "Ольга Никитина"), role: b("Head · Sheremetyevo cargo customs post", "Head · Sheremetyevo cargo customs post", "Начальник · таможенный пост Аэропорт Шереметьево (грузовой)"), admin: true, email: "h.alfadhli@customs.gov.kw", post: "airport" },
   { id: "p-pogranichny", org: "kgac", name: b("Yuri Komarov", "Yuri Komarov", "Юрий Комаров"), role: b("Head · Pogranichny road crossing customs post", "Head · Pogranichny road crossing customs post", "Начальник · таможенный пост МАПП Пограничный"), admin: true, email: "b.almutairi@customs.gov.kw", post: "pogranichny" },
-  { id: "p-dana", org: "pafn", name: b("Dana Al-Shatti", "دانة الشطي"), role: b("Head · Food inspection at the ports", "رئيسة · تفتيش الأغذية في المنافذ"), admin: true, email: "d.alshatti@pafn.gov.kw" },
-  { id: "p-ahmad", org: "pafn", name: b("Ahmad Al-Rifai", "أحمد الرفاعي"), role: b("Food inspector", "مفتش أغذية"), email: "a.alrifai@pafn.gov.kw" },
-  { id: "p-sara", org: "pai", name: b("Sara Al-Qattan", "سارة القطان"), role: b("Head · Conformity at the ports (KUCAS)", "رئيسة · المطابقة في المنافذ (KUCAS)"), admin: true, email: "s.alqattan@pai.gov.kw" },
-  { id: "p-faisal", org: "pai", name: b("Faisal Al-Hamad", "فيصل الحمد"), role: b("Conformity engineer", "مهندس مطابقة"), email: "f.alhamad@pai.gov.kw" },
+  { id: "p-dana", org: "rsn", name: b("Natalia Belova", "Natalia Belova", "Наталья Белова"), role: b("Head · Border veterinary control", "Head · Border veterinary control", "Руководитель · пограничный ветеринарный контроль"), admin: true, email: "n.belova@rsn.example" },
+  { id: "p-ahmad", org: "rsn", name: b("Pavel Kuznetsov", "Pavel Kuznetsov", "Павел Кузнецов"), role: b("State veterinary inspector", "State veterinary inspector", "Государственный ветеринарный инспектор"), email: "p.kuznetsov@rsn.example" },
+  { id: "p-sara", org: "rpn", name: b("Olga Smirnova", "Olga Smirnova", "Ольга Смирнова"), role: b("Head · Sanitary and quarantine control", "Head · Sanitary and quarantine control", "Руководитель · санитарно-карантинный контроль"), admin: true, email: "o.smirnova@rpn.example" },
+  { id: "p-faisal", org: "rpn", name: b("Igor Lebedev", "Igor Lebedev", "Игорь Лебедев"), role: b("Sanitary and quarantine inspector", "Sanitary and quarantine inspector", "Специалист санитарно-карантинного контроля"), email: "i.lebedev@rpn.example" },
   { id: "p-mariam", org: "sila", name: b("Anna Grigorieva", "Anna Grigorieva", "Анна Григорьева"), role: b("Reviewer", "مراجِعة", "Проверяющий"), admin: true, email: "mariam@sila.kw" },
   { id: "p-omar", org: "sila", name: b("Ilya Tarasov", "Ilya Tarasov", "Илья Тарасов"), role: b("Rules editor", "محرر القواعد", "Редактор правил"), email: "omar@sila.kw" },
   { id: "p-dalal", org: "qibla", name: b("Svetlana Romanova", "Svetlana Romanova", "Светлана Романова"), role: b("Trade finance", "تمويل التجارة", "Торговое финансирование"), admin: true, email: "d.alajmi@qiblabank.com.kw" },
@@ -117,7 +117,7 @@ const DEFS: Def[] = [
       line({ desc: b("Dried red chillies, whole", "فلفل أحمر مجفف، كامل", "Перец чили красный сушеный, целый"), hs: "0904211000", qty: 180, unit: "bags", unitPrice: 74, netKg: 3600, grossKg: 3690, packages: 180, origin: "IN" }),
     ],
     refs: { invoice: "MSE/EX/26/0457", awb: "229-41877301", do: "DO-AIR-26-30551" },
-    submit: [{ type: "INV", at: -6 }, { type: "PL", at: -6 }, { type: "HEALTH", at: -5 }, { type: "AWB", at: -3, by: "wafra" }, { type: "DO", at: 0, by: "mirqab" }],
+    submit: [{ type: "INV", at: -6 }, { type: "PL", at: -6 }, { type: "DOCONF", at: -5, by: "dhow" }, { type: "AWB", at: -3, by: "wafra" }, { type: "DO", at: 0, by: "mirqab" }],
     decl: { state: "draft", preparedBy: "p-mona", at: 0 }, shared: true },
   // waiting on a supplier who is not on Sila yet: request link sent, items overdue
   { id: "SF-26-0405", goods: b("Hot-rolled steel profiles", "مقاطع حديدية مدرفلة على الساخن", "Горячекатаные стальные профили"), category: "regulated", mode: "sea", country: "TR", place: b("Aliağa, Izmir, Türkiye", "علي آغا، إزمير، تركيا", "Алиага, Измир, Турция"), post: "novorossiysk",
@@ -135,7 +135,7 @@ const DEFS: Def[] = [
       line({ desc: b("Date molasses, 12 × 900 g", "دبس تمر، 12 × 900 غ", "Финиковая патока, 12 × 900 г"), hs: "2009891100", qty: 700, unit: "ctn", unitPrice: 96, netKg: 7560, grossKg: 8120, packages: 700, origin: "SA" }),
     ],
     refs: { invoice: "NFI-26-11402", cmr: "SA-CMR-0098231", plate: "KSA 7734 TRD", pre: "PC-26-004418" },
-    submit: [{ type: "INV", at: -3 }, { type: "PL", at: -3 }, { type: "COO", at: -3 }, { type: "HEALTH", at: -2 }, { type: "PHYTO", at: -2 }, { type: "PAAF", at: -1, by: "mirqab" }, { type: "CMR", at: -1, flaws: ["cmr-weight"] }, { type: "PRE", at: -1, by: "mirqab" }], shared: true },
+    submit: [{ type: "INV", at: -3 }, { type: "PL", at: -3 }, { type: "COO", at: -3 }, { type: "PHYTO", at: -2 }, { type: "DOCONF", at: -2, by: "dhow" }, { type: "CMR", at: -1, flaws: ["cmr-weight"] }, { type: "PRE", at: -1, by: "mirqab" }], shared: true },
   // declared yesterday; customs reviewed it before arrival
   { id: "SF-26-0377", goods: b("Refrigerators and freezers", "ثلاجات ومجمّدات", "Холодильники и морозильники"), category: "regulated", mode: "sea", country: "TR", from: "AE", place: b("Jebel Ali, UAE", "جبل علي، الإمارات", "Джебель-Али, ОАЭ"), post: "spb",
     etd: -6, eta: -1, created: -14, importer: "gulf", exporter: "jebel", agent: "gma", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", payment: "advance",
@@ -144,14 +144,14 @@ const DEFS: Def[] = [
       line({ desc: b("Chest freezers, 300 L", "مجمدات أفقية، 300 لتر", "Морозильные лари, 300 л"), hs: "8418302001", qty: 90, unit: "pcs", unitPrice: 214, netKg: 3780, grossKg: 4230, packages: 90, origin: "TR" }),
     ],
     refs: { invoice: "JAD-26-7731", bl: "PGLU2690550", do: "DO-SWK-26-18820", container: "PGLU 448120-4" },
-    submit: [{ type: "INV", at: -9 }, { type: "PL", at: -9 }, { type: "BL", at: -6, ebl: { surrendered: -2 } }, { type: "GTEC", at: -11 }, { type: "KTIR", at: -10 }, { type: "CHEM", at: -5, by: "gulf" }, { type: "AGENCY", at: -4, by: "mirqab" }, { type: "DO", at: -1, by: "gma" }],
+    submit: [{ type: "INV", at: -9 }, { type: "PL", at: -9 }, { type: "BL", at: -6, ebl: { surrendered: -2 } }, { type: "COC", at: -11, by: "gulf" }, { type: "DO", at: -1, by: "gma" }],
     shared: true, reviewed: -3, decl: { state: "approved", preparedBy: "p-ravi", approvedBy: "p-khalid", at: -1 } },
   // released last week
   { id: "SF-26-0361", goods: b("Cotton woven fabrics", "أقمشة قطنية منسوجة", "Хлопчатобумажные ткани"), category: "general", mode: "sea", country: "CN", place: b("Ningbo-Zhoushan, China", "نينغبو-تشوشان، الصين", "Нинбо-Чжоушань, Китай"), post: "spb",
     etd: -30, eta: -10, created: -38, importer: "gulf", exporter: "ningbo", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", payment: "advance",
     lines: [line({ desc: b("Cotton poplin, 150 cm, bleached", "قماش بوبلين قطني، 150 سم، مبيّض", "Поплин хлопковый, 150 см, отбеленный"), hs: "5208211000", qty: 42000, unit: "m", unitPrice: 1.36, netKg: 6300, grossKg: 6620, packages: 210, origin: "CN" })],
     refs: { invoice: "NEL-INV-2608-097", bl: "COSU6281902277", do: "DO-SWK-26-17204", container: "CSNU 690331-2" },
-    submit: [{ type: "INV", at: -32 }, { type: "PL", at: -32 }, { type: "BL", at: -30 }, { type: "DO", at: -9, by: "mirqab" }],
+    submit: [{ type: "INV", at: -32 }, { type: "PL", at: -32 }, { type: "DOCONF", at: -33, by: "gulf" }, { type: "BL", at: -30 }, { type: "DO", at: -9, by: "mirqab" }],
     shared: true, reviewed: -12, decl: { state: "approved", preparedBy: "p-mona", approvedBy: "p-khalid", at: -9 } },
   // air, the forwarder still owes the air waybill
   { id: "SF-26-0409", goods: b("Gearbox transmission parts", "أجزاء نقل حركة لعلب التروس", "Части коробок передач"), category: "general", mode: "air", country: "DE", place: b("Hamburg (HAM), Germany", "هامبورغ، ألمانيا", "Гамбург (HAM), Германия"), post: "airport",
@@ -164,19 +164,19 @@ const DEFS: Def[] = [
     etd: -11, eta: 5, created: -16, importer: "kap", exporter: "siam", broker: "bahar", currency: "USD", incoterm: "CFR Shuwaikh", payment: "lc",
     lines: [line({ desc: b("Radial tyres 205/55 R16", "إطارات شعاعية 205/55 R16", "Радиальные шины 205/55 R16"), hs: "4011100003", qty: 3600, unit: "pcs", unitPrice: 31.5, netKg: 30240, grossKg: 30960, packages: 3600, origin: "TH" })],
     refs: { invoice: "STI-EX-26-3318", bl: "ONEYLCB77120", container: "ONEU 552014-6, ONEU 552030-0" },
-    submit: [{ type: "LC", at: -15, by: "qibla", number: "LC-26-QB-01188" }, { type: "INV", at: -12 }, { type: "PL", at: -12 }, { type: "COO", at: -11, review: { field: "legalisation stamp", read: "Thai Chamber of Commerce", confidence: 58 } }, { type: "BL", at: -10 }, { type: "KTIR", at: -13 }], shared: true,
+    submit: [{ type: "LC", at: -15, by: "qibla", number: "LC-26-QB-01188" }, { type: "INV", at: -12 }, { type: "PL", at: -12 }, { type: "COO", at: -11, review: { field: "legalisation stamp", read: "Thai Chamber of Commerce", confidence: 58 } }, { type: "BL", at: -10 }], shared: true,
     exported: { at: -11 } },
   { id: "SF-26-0353", goods: b("Porcelain floor tiles", "بلاط أرضيات بورسلين", "Керамогранитная напольная плитка"), category: "regulated", mode: "sea", country: "ES", place: b("Valencia, Spain", "فالنسيا، إسبانيا", "Валенсия, Испания"), post: "spb",
     etd: -48, eta: -26, created: -55, importer: "sahara", exporter: "levante", broker: "bahar", currency: "EUR", incoterm: "CFR Shuwaikh", payment: "open",
     lines: [line({ desc: b("Porcelain tiles 60×60, matt", "بلاط بورسلين 60×60، مطفي", "Керамогранит 60×60, матовый"), hs: "6907211000", qty: 9600, unit: "m²", unitPrice: 8.4, netKg: 207000, grossKg: 209500, packages: 400, origin: "ES" })],
     refs: { invoice: "CL-2026-0871", bl: "CMDUVLC30441", do: "DO-SWK-26-15519", container: "CMAU 300115-5" },
-    submit: [{ type: "INV", at: -50 }, { type: "PL", at: -50 }, { type: "BL", at: -48 }, { type: "KTIR", at: -50 }, { type: "DO", at: -25, by: "bahar" }],
+    submit: [{ type: "INV", at: -50 }, { type: "PL", at: -50 }, { type: "BL", at: -48 }, { type: "DO", at: -25, by: "bahar" }],
     shared: true, reviewed: -28, decl: { state: "approved", preparedBy: "p-ali", approvedBy: "p-ali", at: -25 }, exported: { at: -48 } },
   { id: "SF-26-0416", goods: b("Porcelain floor tiles", "بلاط أرضيات بورسلين", "Керамогранитная напольная плитка"), category: "regulated", mode: "sea", country: "ES", place: b("Valencia, Spain", "فالنسيا، إسبانيا", "Валенсия, Испания"), post: "spb",
     etd: -17, eta: 3, created: -21, importer: "sahara", exporter: "levante", broker: "bahar", currency: "EUR", incoterm: "CFR Shuwaikh", payment: "open",
     lines: [line({ desc: b("Porcelain tiles 60×60, matt", "بلاط بورسلين 60×60، مطفي", "Керамогранит 60×60, матовый"), hs: "6907211000", qty: 7200, unit: "m²", unitPrice: 6.1, netKg: 155200, grossKg: 157100, packages: 300, origin: "ES" })],
     refs: { invoice: "CL-2026-0871", bl: "CMDUVLC31187", container: "CMAU 301877-5" },
-    submit: [{ type: "INV", at: -18 }, { type: "PL", at: -18 }, { type: "BL", at: -16 }, { type: "KTIR", at: -19 }], shared: true,
+    submit: [{ type: "INV", at: -18 }, { type: "PL", at: -18 }, { type: "BL", at: -16 }], shared: true,
     exported: { at: -2, unitPrice: 8.4, asked: { at: -3, by: "p-enezi", text: b("Please send the export declaration filed in Spain for these tiles, with its MRN.", "يرجى إرسال بيان التصدير المقدّم في إسبانيا لهذا البلاط، مع رقمه المرجعي MRN.", "Пожалуйста, направьте экспортную декларацию на эту плитку, поданную в Испании, с ее номером MRN.") } } },
   // duty-free GCC origin claimed for desks a free-zone distributor sells: the certificate names the distributor as the
   // producer, and goods out of a free zone count as foreign anyway
@@ -184,7 +184,7 @@ const DEFS: Def[] = [
     etd: -2, eta: 4, created: -8, importer: "gulf", exporter: "jebel", agent: "gma", broker: "mirqab", currency: "USD", incoterm: "CFR Shuwaikh", payment: "open",
     lines: [line({ desc: b("Office desks, 160 × 80 cm, melamine", "مكاتب 160 × 80 سم، ميلامين", "Офисные столы, 160 × 80 см, меламин"), hs: "9403301100", qty: 600, unit: "pcs", unitPrice: 118, netKg: 21000, grossKg: 23400, packages: 600, origin: "AE" })],
     refs: { invoice: "JAD-26-8102", bl: "PGLU2694411", container: "PGLU 450331-9, PGLU 450346-9" },
-    submit: [{ type: "INV", at: -5 }, { type: "PL", at: -5 }, { type: "COO", at: -4 }, { type: "BL", at: -2 }], shared: true },
+    submit: [{ type: "INV", at: -5 }, { type: "PL", at: -5 }, { type: "COO", at: -4 }, { type: "COC", at: -6, by: "gulf" }, { type: "BL", at: -2 }], shared: true },
 ];
 
 const PAPERS: { org: string; type: DocType; number: string; by: Bi; valid?: number }[] = [
@@ -337,12 +337,12 @@ function seedWorld(nowIso: string): State {
     st.mandates.push({ id: `MDT-${m.importer.toUpperCase()}-${m.broker.toUpperCase()}`, importer: m.importer, broker: m.broker, state: "active", from: at(m.from), shareWithCustoms: m.share, signed: { by: signer(m.importer), at: at(m.from) } } as Mandate);
   st.mandates.push({ id: "MDT-KAP-MIRQAB", importer: "kap", broker: "mirqab", state: "pending", from: at(0), shareWithCustoms: true });
 
-  // PAFN's precautionary measures: Indian chillies sampled for aflatoxins since Mumbai Spice Exports' consignment was
+  // Rosselkhoznadzor's measures: Indian chillies sampled for aflatoxins since Mumbai Spice Exports' consignment was
   // refused for them; poultry from Poland suspended for avian influenza
-  st.orgs.mumbai.refused = [{ org: "pafn", at: at(-75, 12), ref: "PAFN-OUT-26-2211", outcome: "reexport", goods: b("Dried red chillies", "فلفل أحمر مجفف", "Перец чили красный сушеный") }];
+  st.orgs.mumbai.refused = [{ org: "rsn", at: at(-75, 12), ref: "RSN-OUT-26-2211", outcome: "reexport", goods: b("Dried red chillies", "فلفل أحمر مجفف", "Перец чили красный сушеный") }];
   st.measures = [
-    { id: "PM-PAFN-014", org: "pafn", ref: "PAFN-PM-26-014", hs: "0904", product: b("Dried chillies and peppers", "الفلفل والفليفلة المجففة", "Сушеные перцы чили и перец"), country: "IN", action: "test", hazard: b("aflatoxins", "الأفلاتوكسينات", "афлатоксины"), since: at(-70, 10), by: "p-dana" },
-    { id: "PM-PAFN-009", org: "pafn", ref: "PAFN-PM-26-009", hs: "0207", product: b("Poultry meat", "لحوم الدواجن"), country: "PL", action: "ban", hazard: b("avian influenza", "إنفلونزا الطيور", "грипп птиц"), since: at(-120, 10), by: "p-dana" },
+    { id: "PM-RSN-014", org: "rsn", ref: "RSN-PM-26-014", hs: "0904", product: b("Dried chillies and peppers", "الفلفل والفليفلة المجففة", "Сушеные перцы чили и перец"), country: "IN", action: "test", hazard: b("aflatoxins", "الأفلاتوكسينات", "афлатоксины"), since: at(-70, 10), by: "p-dana" },
+    { id: "PM-RSN-009", org: "rsn", ref: "RSN-PM-26-009", hs: "0207", product: b("Poultry meat", "لحوم الدواجن"), country: "PL", action: "ban", hazard: b("avian influenza", "إنفلونزا الطيور", "грипп птиц"), since: at(-120, 10), by: "p-dana" },
   ];
   for (const d of DEFS) st.shipments.push(buildShipment(st, d, at));
   for (const s of st.shipments) recheck(st, s); // duplicate-invoice check needs every file
@@ -408,14 +408,14 @@ function seedWorld(nowIso: string): State {
     { id: "N5", ws: "broker", org: "mirqab", at: at(-1, 14), title: b("Weight mismatch on SF-26-0389", "عدم تطابق الوزن في SF-26-0389"), body: b("The road consignment note disagrees with the packing list", "سند النقل البري لا يطابق قائمة التعبئة"), href: "/broker/file/?id=SF-26-0389", read: false },
     { id: "N6", ws: "broker", org: "mirqab", at: at(-1, 11), title: b("New file from Gulf Horizon Trading", "ملف جديد من الأفق الخليجي"), body: b("SF-26-0412 · LED lamps · sea, Shuwaikh", "SF-26-0412 · مصابيح LED · بحري، الشويخ"), href: "/broker/file/?id=SF-26-0412", read: true },
     { id: "N8", ws: "customs", org: "kgac", post: "spb", at: at(-2, 9), title: b("Duplicate invoice on a shared file", "فاتورة مكررة في ملف مشارك", "Повторный инвойс в направленном досье"), body: b("SF-26-0416 reuses invoice CL-2026-0871 from SF-26-0353", "SF-26-0416 يكرر الفاتورة CL-2026-0871 من SF-26-0353"), href: "/customs/pack/?id=SF-26-0416#checks", read: false, desk: true },
-    { id: "N12", ws: "agency", org: "pafn", at: at(-2, 9), title: b("New file for you: turmeric and dried chillies", "ملف جديد لكم: كركم وفلفل حار مجفف"), body: b("SF-26-0398 · food from India, arriving at Shuwaikh Port", "SF-26-0398 · أغذية من الهند، تصل إلى ميناء الشويخ"), href: "/agency/file/?id=SF-26-0398", read: false, desk: true },
+    { id: "N12", ws: "agency", org: "rsn", at: at(-2, 9), title: b("New file for you: turmeric and dried chillies", "New file for you: turmeric and dried chillies", "Новое досье для вас: куркума и сушеный перец чили"), body: b("SF-26-0398 · food from India, arriving at the Big Port of Saint Petersburg", "SF-26-0398 · food from India", "SF-26-0398 · продукты из Индии, прибытие в Большой порт Санкт-Петербург"), href: "/agency/file/?id=SF-26-0398", read: false, desk: true },
     { id: "N9", ws: "admin", org: "sila", at: at(-2, 16), title: b("New verification to review", "توثيق جديد للمراجعة", "Новая проверка на рассмотрение"), body: b("Izmir Steel Profiles · invited through a request link", "إزمير للصلب · عبر رابط طلب"), href: "/admin/verifications/", read: false },
   ];
 
   // conversations between the brokerage and its clients, suppliers and forwarders, each about a file
   const msg = (id: string, from: string, by: string, to: string, day: number, hour: number, text: Bi, shipment?: string, type?: DocType, read = true) =>
     st.messages.push({ id, from, by, to, at: at(day, hour), text, shipment, type, read });
-  msg("M-01", "mirqab", "p-mona", "gulf", -1, 12, b("The LED lamps need a KUCAS technical inspection report from Ningbo before they ship; then we apply to PAI for the certificate. Can you ask Ningbo to book the inspection now? It usually takes about a week.", "تحتاج مصابيح LED إلى تقرير فحص فني (KUCAS) من نينغبو قبل شحنها، ثم نتقدّم إلى الهيئة للشهادة. هل يمكنكم الطلب من نينغبو حجز الفحص الآن؟ يستغرق عادة نحو أسبوع."), "SF-26-0412", "KTIR");
+  msg("M-01", "mirqab", "p-mona", "gulf", -1, 12, b("The LED lamps need a declaration of conformity to TR CU 004/2011 and 020/2011, registered before we declare them. Can you ask Ningbo for the test reports now? Registration usually takes about a week.", "The LED lamps need a declaration of conformity before we declare them.", "Для светодиодных ламп нужна декларация о соответствии ТР ТС 004/2011 и 020/2011, зарегистрированная до подачи декларации на товары. Можете запросить у Ningbo протоколы испытаний сейчас? Регистрация обычно занимает около недели."), "SF-26-0412", "DOCONF");
   msg("M-02", "gulf", "p-fatima", "mirqab", -1, 13, b("Done. Chen Wei says they will book the inspection this week and submit the invoice and packing list by Thursday.", "تم. يقول تشن وي إنهم سيحجزون الفحص هذا الأسبوع ويقدّمون الفاتورة وقائمة التعبئة قبل الخميس."), "SF-26-0412");
   msg("M-03", "mirqab", "p-khalid", "gulf", 0, 7, b("Filed yesterday in the customs system as TD-26-0884731. Please approve the duty payment request on KGAC eServices today so we can collect tomorrow.", "قُدّم أمس في النظام الجمركي برقم TD-26-0884731. يرجى اعتماد طلب دفع الرسوم في الخدمات الإلكترونية للجمارك اليوم لنستلم غداً."), "SF-26-0377", undefined, false);
   msg("M-04", "mirqab", "p-mona", "dhow", -1, 14, b("The road consignment note shows 1,240 kg more than the packing list. Is Najd correcting the note, or was more loaded?", "يُظهر سند النقل البري 1,240 كغ أكثر من قائمة التعبئة. هل ستصحح نجد السند أم حُمّلت كمية أكبر؟"), "SF-26-0389", "CMR");
@@ -444,63 +444,36 @@ function seedWorld(nowIso: string): State {
     spb: { notice: 5, noticeBy: set("p-fahad") },
     novorossiysk: { notice: 3, noticeBy: set("p-novorossiysk") }, airport: { notice: 2, noticeBy: set("p-airport") }, pogranichny: { notice: 2, noticeBy: set("p-pogranichny") },
   };
-  // what the agencies check, on the documents: Al-Dhow has brought in dates, molasses and turmeric before (not dried
-  // chillies); the molasses is short-dated; the tiles reuse the inspection report from the earlier shipment; the tyres
-  // hold a GCC conformity certificate
+  // what the bodies check, on the documents: Al-Dhow has brought in dates, molasses and turmeric before (not dried
+  // chillies); the molasses is short-dated; the tiles of the two shipments are the same model
   st.orgs.dhow.imported = ["080410", "200989", "091030"];
   const doc = (id: string, type: DocType) => { const x = st.shipments.find((y) => y.id === id); const it = x?.checklist.find((i) => i.type === type); return it?.doc ? st.docs[it.doc] : undefined; };
   const molasses = doc("SF-26-0389", "PL")?.lines?.find((l) => l.hs.startsWith("2009"));
   if (molasses) { molasses.batch = "DM-26-0311"; molasses.produced = at(-200); molasses.expires = at(20); }
-  const hc89 = doc("SF-26-0389", "HEALTH");
-  if (hc89?.covers) hc89.covers.batches = (doc("SF-26-0389", "PL")?.lines ?? []).map((l) => l.batch!).filter(Boolean);
-  const tiles = (id: string) => ({ models: ["60×60 matt"], qty: id === "SF-26-0353" ? 9600 : 7200 });
-  for (const id of ["SF-26-0353", "SF-26-0416"]) for (const l of [...(doc(id, "INV")?.lines ?? []), ...(doc(id, "PL")?.lines ?? [])]) l.model = tiles(id).models[0];
-  const r53 = doc("SF-26-0353", "KTIR"), r16 = doc("SF-26-0416", "KTIR");
-  if (r53) Object.assign(r53, { number: "BV-ES-26-1187", inspectedAt: at(-50, 10), covers: tiles("SF-26-0353"), ter: { number: "BV-TER-ES-25-2207", tested: at(-300) } });
-  if (r16 && r53) Object.assign(r16, { number: r53.number, inspectedAt: r53.inspectedAt, covers: r53.covers, ter: r53.ter });
-  const r15 = doc("SF-26-0415", "KTIR");
-  if (r15) Object.assign(r15, { gcc: "GSO-TC-26-04412", covers: { models: ["205/55 R16"], qty: 3600 } });
+  for (const id of ["SF-26-0353", "SF-26-0416"]) for (const l of [...(doc(id, "INV")?.lines ?? []), ...(doc(id, "PL")?.lines ?? [])]) l.model = "60×60 matt";
   for (const l of [...(doc("SF-26-0415", "INV")?.lines ?? []), ...(doc("SF-26-0415", "PL")?.lines ?? [])]) l.model = "205/55 R16";
 
-  // the agencies' side: PAI checked the tyres' documents and plans an inspection at the port; PAFN planned samples of
-  // the turmeric and chillies (a first import, under its aflatoxin measure) on arrival and recorded its agreement (given
-  // in its own system) that Al-Dhow's warehouse can hold the goods while the lab tests run; its release follows the
-  // declaration, which waits for the licensed broker; PAFN asked the broker one question on the dates and molasses,
-  // still to plan; PAI opened the tiles
+  // the agencies' side: Rosselkhoznadzor planned samples of the turmeric and chillies (a first import, under its
+  // aflatoxin measure) on arrival; its decision follows the declaration, which waits for the licensed broker; it asked
+  // the broker one question on the dates and the juice, still to plan
   const side = (id: string, org: string, f: (s: Shipment) => void) => { const x = st.shipments.find((y) => y.id === id); if (x) { x.agencies = { ...x.agencies, [org]: x.agencies?.[org] ?? { views: [] } }; f(x); } };
   const after = (s: Shipment, days: number) => { const d = new Date(new Date(s.eta!).getTime() + days * 86_400_000); d.setUTCHours(6, 0, 0, 0); return d.toISOString(); };
   const yard = (x: Shipment) => b(`Inspection yard, ${POSTS[x.post].name.en}`, `ساحة المعاينة، ${POSTS[x.post].name.ar}`, `Площадка досмотра, ${ruOf(POSTS[x.post].name)}`);
-  side("SF-26-0415", "pai", (x) => {
-    const a = x.agencies!.pai;
-    a.views.push({ by: "p-faisal", at: at(-2, 10) });
-    a.plan = { path: "inspection", by: "p-faisal", at: at(-2, 11) };
-    a.booked = { on: after(x, 1), kind: "inspection", place: yard(x), by: "p-faisal", at: at(-2, 11) };
-    a.checked = { by: "p-faisal", at: at(-2, 11) };
-    addEvent(x, at(-2, 11), b(`PAI plans: technical inspection at the port, expected ${fmtDate(a.booked.on, "en")}, ${yard(x).en}`, `خطة هيئة الصناعة: فحص فني في المنفذ، المتوقع ${fmtDate(a.booked.on, "ar")}، ${yard(x).ar}`), b("PAI", "هيئة الصناعة", "PAI"));
-    addEvent(x, at(-2, 11), b("PAI checked the documents before arrival", "راجعت هيئة الصناعة المستندات قبل الوصول"), b("PAI", "هيئة الصناعة", "PAI"));
-  });
-  side("SF-26-0398", "pafn", (x) => {
-    const a = x.agencies!.pafn;
+  side("SF-26-0398", "rsn", (x) => {
+    const a = x.agencies!.rsn;
     a.views.push({ by: "p-ahmad", at: at(-2, 9) });
     a.plan = { path: "sample", by: "p-ahmad", at: at(-2, 11) };
     a.booked = { on: after(x, 0), kind: "sample", place: yard(x), by: "p-ahmad", at: at(-2, 11) };
     a.checked = { by: "p-ahmad", at: at(-2, 11) };
-    addEvent(x, at(-2, 11), b(`PAFN plans: samples for the lab, expected ${fmtDate(a.booked.on, "en")}, ${yard(x).en}`, `خطة هيئة الغذاء: عينات للمختبر، المتوقع ${fmtDate(a.booked.on, "ar")}، ${yard(x).ar}`), b("PAFN", "هيئة الغذاء", "PAFN"));
-    addEvent(x, at(-2, 11), b("PAFN checked the documents before arrival", "راجعت هيئة الغذاء المستندات قبل الوصول"), b("PAFN", "هيئة الغذاء", "PAFN"));
+    addEvent(x, at(-2, 11), b(`Rosselkhoznadzor plans: samples for the lab, expected ${fmtDate(a.booked.on, "en")}, ${yard(x).en}`, `Rosselkhoznadzor plans: samples for the lab, expected ${fmtDate(a.booked.on, "en")}, ${yard(x).en}`, `Россельхознадзор планирует: отбор проб в лабораторию, ожидается ${fmtDate(a.booked.on, "ru")}, ${ruOf(yard(x))}`), b("Rosselkhoznadzor", "Rosselkhoznadzor", "Россельхознадзор"));
+    addEvent(x, at(-2, 11), b("Rosselkhoznadzor checked the documents before arrival", "Rosselkhoznadzor checked the documents before arrival", "Россельхознадзор проверил документы до прибытия"), b("Rosselkhoznadzor", "Rosselkhoznadzor", "Россельхознадзор"));
   });
-  // PAI's releases, given on the filed declarations once the goods were in, recorded as PAI records them (its
-  // certificate on the file, with its reference): the test world's history, from when agencies acted on Sila (env.ts)
-  const paiReleased = (id: string, when: string, ref: string) =>
-    withEnv({ now: () => Date.parse(when), agenciesAct: true }, () => recordOutcome(st, { org: "pai", person: "p-faisal" }, id, "released", ref));
-  paiReleased("SF-26-0353", at(-25, 14), "PAI-COC-26-11820");
-  // the fridges (SF-26-0377) are declared and here; PAI's decision on them is still to come
-  side("SF-26-0389", "pafn", (x) => {
-    x.agencies!.pafn.views.push({ by: "p-ahmad", at: at(-3, 9) });
-    x.customs.questions.push({ id: "Q-0389-P1", by: "p-ahmad", org: "pafn", at: at(-3, 9), type: "HEALTH", state: "answered",
-      text: b("Is the molasses from the same producer as on the health certificate?", "هل الدبس من المنتج نفسه المذكور في الشهادة الصحية؟"),
-      answer: { text: b("Yes: Najd Food Industries makes both; the certificate covers both lines.", "نعم، تنتج نجد للصناعات الغذائية الصنفين، والشهادة تشمل البندين."), by: "p-khalid", at: at(-3, 12) } });
+  side("SF-26-0389", "rsn", (x) => {
+    x.agencies!.rsn.views.push({ by: "p-ahmad", at: at(-3, 9) });
+    x.customs.questions.push({ id: "Q-0389-P1", by: "p-ahmad", org: "rsn", at: at(-3, 9), type: "HEALTH", state: "answered",
+      text: b("Are the juice and the dates from the producer the phytosanitary certificate names?", "Are the juice and the dates from the producer the phytosanitary certificate names?", "Сок и финики от того же производителя, что указан в фитосанитарном сертификате?"),
+      answer: { text: b("Yes: one producer makes both; the certificate covers both lines.", "Yes: one producer makes both; the certificate covers both lines.", "Да: оба товара выпускает один производитель, сертификат охватывает обе позиции."), by: "p-khalid", at: at(-3, 12) } });
   });
-  side("SF-26-0416", "pai", (x) => { x.agencies!.pai.views.push({ by: "p-sara", at: at(-1, 9) }); });
   for (const x of st.shipments) {
     const events = [...x.events].sort((p, q) => p.at.localeCompare(q.at));
     x.events = [];

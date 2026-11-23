@@ -1,9 +1,9 @@
 {
  "note": "Texts in the rules core that still name a port, airport, flight or sailing themselves, sentences it still composes by hand rather than from the message catalogue, and catalogue messages moved in as code wrote them (server/scripts/check-wording.mjs): each count may only fall, as each moves into mode-words.ts and msg-catalogue.ts with typed values.",
  "placed": {
-  "total": 54,
+  "total": 52,
   "files": {
-   "web/src/lib/sila/guide.ts": 12,
+   "web/src/lib/sila/guide.ts": 11,
    "web/src/lib/sila/terms.ts": 7,
    "web/src/lib/sila/library.ts": 5,
    "web/src/lib/sila/catalog.ts": 4,
@@ -12,23 +12,22 @@
    "web/src/lib/sila/msg-catalogue.ts": 4,
    "web/src/lib/sila/process.ts": 3,
    "web/src/lib/sila/parties-card.ts": 2,
-   "web/src/lib/sila/seed.ts": 2,
    "web/src/lib/sila/actions.ts": 1,
    "web/src/lib/sila/bl-words.ts": 1,
    "web/src/lib/sila/connections.ts": 1,
    "web/src/lib/sila/ending.ts": 1,
    "web/src/lib/sila/goods-words.ts": 1,
    "web/src/lib/sila/parties.ts": 1,
+   "web/src/lib/sila/seed.ts": 1,
    "web/src/lib/sila/sheet-words.ts": 1
   }
  },
  "composed": {
-  "total": 611,
+  "total": 577,
   "files": {
    "web/src/lib/sila/actions.ts": 72,
    "web/src/lib/sila/plan.ts": 65,
    "web/src/lib/sila/engine.ts": 32,
-   "web/src/lib/sila/agency.ts": 27,
    "web/src/lib/sila/bank-words.ts": 25,
    "web/src/lib/sila/file-words.ts": 19,
    "web/src/lib/sila/link-words.ts": 19,
@@ -36,16 +35,14 @@
    "web/src/lib/sila/request-message.ts": 14,
    "web/src/lib/sila/agency-words.ts": 13,
    "web/src/lib/sila/filing.ts": 13,
-   "web/src/lib/sila/seed.ts": 13,
    "web/src/lib/sila/law.ts": 12,
+   "web/src/lib/sila/seed.ts": 12,
    "web/src/lib/sila/acts-words.ts": 11,
    "web/src/lib/sila/goods-words.ts": 11,
    "web/src/lib/sila/org-words.ts": 11,
    "web/src/lib/sila/watch-words.ts": 10,
    "web/src/lib/sila/checklist-words.ts": 9,
-   "web/src/lib/sila/conformity.ts": 9,
    "web/src/lib/sila/customs-words.ts": 9,
-   "web/src/lib/sila/desk.ts": 9,
    "web/src/lib/sila/procedure.ts": 9,
    "web/src/lib/sila/sheet-words.ts": 9,
    "web/src/lib/sila/bank.ts": 8,
@@ -56,12 +53,14 @@
    "web/src/lib/sila/signals.ts": 8,
    "web/src/lib/sila/broker-words.ts": 7,
    "web/src/lib/sila/policy.ts": 7,
+   "web/src/lib/sila/agency.ts": 6,
    "web/src/lib/sila/regulation/antidumping.ts": 6,
    "web/src/lib/sila/tariff.ts": 6,
    "web/src/lib/sila/credit.ts": 5,
    "web/src/lib/sila/doc-words.ts": 5,
    "web/src/lib/sila/incoterm-words.ts": 5,
    "web/src/lib/sila/catalog.ts": 4,
+   "web/src/lib/sila/desk.ts": 4,
    "web/src/lib/sila/entry-rules.ts": 4,
    "web/src/lib/sila/item-words.ts": 4,
    "web/src/lib/sila/platform-words.ts": 4,
@@ -81,6 +80,7 @@
    "web/src/lib/sila/agency-page.ts": 2,
    "web/src/lib/sila/carrier.ts": 2,
    "web/src/lib/sila/chain-words.ts": 2,
+   "web/src/lib/sila/conformity.ts": 2,
    "web/src/lib/sila/library-page.ts": 2,
    "web/src/lib/sila/process.ts": 2,
    "web/src/lib/sila/review.ts": 2,
@@ -107,5 +107,5 @@
   "total": 0,
   "files": {}
  },
- "moved": 2192
+ "moved": 2185
 }

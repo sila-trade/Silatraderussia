@@ -119,11 +119,11 @@ describe("the request for a credit", () => {
     file(id).financing = { kind: "murabaha", at: file(id).createdAt } as never;
     expect(creditDetails(st, file(id)).find((r) => r.k.en === "Insurance")?.v.en).toBe("By Gorizont Trade for Sila Test Bank, while the bank owns the goods");
     // what the credit calls for is the beneficiary's, presented after shipment: not the import papers. The invoice states
-    // each line's origin, so no certificate of origin (rice from India: no duty-free origin); rice is food, so its
-    // packing list, for the batches and expiry (Customs Instruction 43/2024; the owner, 31 October)
+    // each line's origin, so no certificate of origin (rice from India: no duty-free origin), and no packing list where
+    // the invoice gives each line's packages and weights (the owner, 31 October)
     // the bill as practice words it: to the bank's order, its freight marking from the terms (CFR: the seller paid it), and
     // the applicant to notify (ISBP 821 E25-E26; B1, 8 Nov)
-    expect(row("Documents to call for")).toMatch(/ presents them after shipment: Commercial invoice stating each line's origin; packing list; bill of lading to the order of Sila Test Bank, marked freight prepaid, notify Gorizont Trade$/);
+    expect(row("Documents to call for")).toMatch(/ presents them after shipment: Commercial invoice stating each line's origin and each line's packages, net and gross weight, and the shipping marks; bill of lading to the order of Sila Test Bank, marked freight prepaid, notify Gorizont Trade$/);
     // under FOB the buyer pays the freight: marked freight collect
     file(id).incoterm = "FOB Ningbo";
     const pf = st.docs[item(id, "PROFORMA")!.doc!]; pf.incoterm = "FOB Ningbo";

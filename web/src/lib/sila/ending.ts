@@ -5,9 +5,9 @@ import { kwDay } from "../format";
 import { afterFilingOn, agenciesAct, clock } from "./env";
 import { deciders, decisionOf, finalAt, isRefusal, outcomeAt } from "./agency";
 import { DESK } from "./desk";
-import { type Cite, cite } from "./law";
-import { addDays, isDeclared, hasArrived } from "./engine";
-import { lineOf } from "./tariff";
+import type { Cite } from "./law";
+import { HOME } from "./home";
+import { addDays, isDeclared } from "./engine";
 import type { Outcome, Shipment, State } from "./types";
 
 // What follows the declaration, to the goods free to sell (docs/build/STAGE-B-PLAN.md §4.3, decided 26 October): each
@@ -46,19 +46,18 @@ export type EndStep = {
   body?: string; org?: string;
 };
 
-/** The day `n` working days after `iso`, Kuwait's weekend being Friday and Saturday (public holidays aren't modelled). */
+/** The day `n` working days after `iso`, the home country's weekend left out (public holidays aren't modelled). */
 export function workingDaysAfter(iso: string, n: number): string {
   let d = iso, left = n;
-  while (left > 0) { d = addDays(d, 1); const wd = new Date(kwDay(d)).getUTCDay(); if (wd !== 5 && wd !== 6) left--; }
+  while (left > 0) { d = addDays(d, 1); const wd = new Date(kwDay(d)).getUTCDay(); if (!HOME.weekend.includes(wd)) left--; }
   return d;
 }
 
 /** The steps the broker or the importer may record (a body's decision as `decision:<body>`, its hold as `hold:<body>`). */
-export const RECORDED = ["gate", "delivered", "deposit", "antiquity"] as const;
+export const RECORDED = ["gate", "delivered"] as const;
 export const recordable = (step: string) => (RECORDED as readonly string[]).includes(step) || step.startsWith("decision:") || step.startsWith("hold:");
 const REFUSED = { kind: "refused" as const, name: b("Refused", "مرفوضة", "Отклонено") };
 
-const numbersOn = (s: Shipment) => new Set(s.lines.flatMap((l) => lineOf(l.hs)?.agencies ?? []));
 /** a release kind: the body lets the goods go (under undertaking, or to the licensed warehouse, they stay held after) */
 const lets = (k?: Outcome) => !!k && ["released", "temporary", "circulation"].includes(k);
 
@@ -66,7 +65,7 @@ const lets = (k?: Outcome) => !!k && ["released", "temporary", "circulation"].in
  * The file's ending, in order, from the declaration on. Empty before the declaration is approved. The broker's and the
  * importer's records are on `s.after`; the declaration's own (the duty, the release, the disposal) on `s.declaration`.
  */
-export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipment, now = clock()): EndStep[] {
+export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipment, _now = clock()): EndStep[] {
   // (none in the MVP: the file's part ends with the declaration filed in the customs system)
   if (!afterFilingOn() || !isDeclared(s) || s.cancelled) return [];
   const d = s.declaration, after = s.after ?? {};
@@ -150,28 +149,10 @@ export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipmen
     }
   }
 
-  // the dated obligations of the bodies that act once the goods are here
-  const n = numbersOn(s);
-  const arrived = s.eta && hasArrived(s, now) ? s.eta : undefined;
-  if (n.has(7)) {
-    const from = after.delivered?.on;
-    out.push({ id: "deposit", name: b("Deposit the printed matter", "إيداع المطبوعات", "Сдать печатную продукцию на хранение"), done: b("Printed matter deposited", "أُودعت المطبوعات", "Печатная продукция сдана на хранение"), who: "importer",
-      state: after.deposit ? "done" : after.delivered ? "now" : "later", rec: rec(after.deposit), due: from ? workingDaysAfter(from, 10) : undefined, cite: cite("moinfo-62-2023", "4"),
-      hint: b("Notify the Ministry of Information and deposit a copy within ten working days of receiving the shipment; nothing circulates before", "إخطار وزارة الإعلام وإيداع نسخة خلال عشرة أيام عمل من استلام الشحنة؛ ولا يُتداول شيء قبل ذلك", "Уведомить Министерство информации и сдать экземпляр в течение десяти рабочих дней после получения партии; до этого в обороте ничего нет") });
-  }
-  if (n.has(19)) {
-    out.push({ id: "antiquity", name: b("Report the antiquity", "الإبلاغ عن الأثر", "Сообщить о предмете старины"), done: b("Antiquity reported", "أُبلغ عن الأثر", "О предмете старины сообщено"), who: "importer",
-      state: after.antiquity ? "done" : arrived ? "now" : "later", rec: rec(after.antiquity), due: s.eta ? addDays(s.eta, 3) : undefined, cite: cite("kw-amiri-11-1960", "22"),
-      hint: b("To the National Council for Culture, Arts and Letters within three days of its arrival", "إلى المجلس الوطني للثقافة والفنون والآداب خلال ثلاثة أيام من وصوله", "В Национальный совет по культуре, искусству и литературе в течение трех дней после его прибытия") });
-  }
-  // CITRA: the records kept for it, a standing obligation that doesn't hold the goods
-  if (n.has(28)) out.push({ id: "records", keep: true, name: b("Keep the equipment's records", "الاحتفاظ بسجلات الأجهزة", "Вести учет оборудования"), done: b("Records kept", "السجلات محفوظة", "Учет ведется"), who: "importer", state: "later",
-    cite: cite("citra-153-2021", "15"), hint: b("The models, technical features, shipping details and serial numbers, given to CITRA on request", "الطرازات والخصائص الفنية وتفاصيل الشحن والأرقام المتسلسلة، تُقدَّم للهيئة عند طلبها", "Модели, технические характеристики, сведения об отгрузке и серийные номера, представляемые CITRA по запросу") });
-
-  // free to sell: released, received, every hold lifted and every dated obligation met
+  // free to sell: released, received, and every hold lifted
   const free = out.filter((x) => !x.keep).every((x) => x.state === "done");
   out.push({ id: "free", name: b("Free to sell", "حرة للبيع", "Можно продавать"), done: b("Free to sell", "حرة للبيع", "Можно продавать"), who: "importer", state: free ? "done" : "later",
-    hint: b("Once released, received, and every hold and obligation is met", "بعد الإفراج والاستلام واستيفاء كل قيد والتزام", "После выпуска, получения и выполнения каждого ограничения и обязательства") });
+    hint: b("Once released, received, and every hold lifted", "Once released, received, and every hold lifted", "После выпуска, получения и снятия каждого ограничения") });
   return out;
 }
 

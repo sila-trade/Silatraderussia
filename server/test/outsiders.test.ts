@@ -66,7 +66,7 @@ const check = (name: string, argsOf: (s: State["shipments"][number]) => unknown[
 };
 
 const imp = { org: "gulf", person: "p-fatima" };
-const LAMPS = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF", codes: ["9405420039"], share: true, broker: "mirqab", payment: "open" as const, billKind: "paper" as const };
+const LAMPS = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF", codes: ["6907211000"], share: true, broker: "mirqab", payment: "open" as const, billKind: "paper" as const };
 
 /** A new file of the importer's, its broker's answer given unless `waiting`. */
 function open(d: Record<string, unknown> = {}, waiting = false) {
@@ -102,7 +102,7 @@ describe("a command on a file, from a company with no part in it", () => {
   });
 
   it("asking for a document the rules leave optional", () => {
-    onlyItsParty("askOptional", imp, [open(), "G-KTIR"]);
+    onlyItsParty("askOptional", imp, [open({ incoterm: "FOB" }), "T-INSBUYER"]);
   });
 
   it("recording the bank's release of the documents, outside Sila", () => {

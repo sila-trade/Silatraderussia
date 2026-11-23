@@ -16,31 +16,32 @@ const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" }, sila = { org: OPERATOR, person: "p-omar" };
 let st: State;
 const rule = (id: string) => st.rules.find((r) => r.id === id)!;
-const drones = () => COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Kuwait Airport",
-  codes: ["8806210001"], share: true, payment: "open", etd: "2026-10-20", eta: "2026-11-10" } as NewShipment) as string;
-const asked = (id: string) => st.shipments.find((s) => s.id === id)!.checklist.some((i) => i.type === "AGENCY");
+// LED lamps, whose certificate of conformity the importer brings (ТР ТС 004/2011, 020/2011)
+const drones = () => COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow",
+  codes: ["9405420039"], share: true, payment: "open", etd: "2026-10-20", eta: "2026-11-10" } as NewShipment) as string;
+const asked = (id: string) => st.shipments.find((s) => s.id === id)!.checklist.some((i) => i.type === "COC");
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
 
 describe("a release and the rules Sila admin turned off", () => {
   it("brings back on a rule an earlier release turned off, and the files running take it", () => {
-    rule("G-AGENCY").active = false;
+    rule("G-COC").active = false;
     const id = drones();
     expect(asked(id)).toBe(false);
-    expect(COMMANDS.publishRules(st, sila)).toMatchObject({ back: ["G-AGENCY"] });
-    expect(rule("G-AGENCY").active).toBe(true);
+    expect(COMMANDS.publishRules(st, sila)).toMatchObject({ back: ["G-COC"] });
+    expect(rule("G-COC").active).toBe(true);
     expect(asked(id)).toBe(true);
     expect(asked(drones())).toBe(true);
   });
   it("leaves off a rule Sila admin turned off, until it turns it on again", () => {
-    COMMANDS.toggleRule(st, sila, "G-AGENCY");
-    expect(rule("G-AGENCY")).toMatchObject({ active: false, offByAdmin: true });
+    COMMANDS.toggleRule(st, sila, "G-COC");
+    expect(rule("G-COC")).toMatchObject({ active: false, offByAdmin: true });
     expect(COMMANDS.publishRules(st, sila)).toMatchObject({ back: [] });
-    expect(rule("G-AGENCY").active).toBe(false);
+    expect(rule("G-COC").active).toBe(false);
     expect(asked(drones())).toBe(false);
-    COMMANDS.toggleRule(st, sila, "G-AGENCY");
-    expect(rule("G-AGENCY").active).toBe(true);
-    expect(rule("G-AGENCY").offByAdmin).toBeUndefined();
+    COMMANDS.toggleRule(st, sila, "G-COC");
+    expect(rule("G-COC").active).toBe(true);
+    expect(rule("G-COC").offByAdmin).toBeUndefined();
   });
 });

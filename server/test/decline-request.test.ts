@@ -33,7 +33,7 @@ const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: st
 const take = (id: string) => { const s = file(id); if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id); COMMANDS.appointBroker(st, imp, file(id).broker!, true, id); return id; };
 const open = (more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
-  codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more,
+  codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", ...more,
 }) as string);
 function planOf(id: string, org: string) {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, o = v.orgs[org];
@@ -209,7 +209,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
   });
 
   it("an importer whose broker declines the shipment reads who declined and why on its file (R15)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", codes: ["9405420039"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" }) as string;
     COMMANDS.appointBroker(st, imp, "mirqab", false, id);
     COMMANDS.declineShipment(st, actor("mirqab"), id, "No capacity this week");
     const p = planOf(id, "gulf");
@@ -219,7 +219,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
   });
 
   it("the broker window says the brokerage declined this shipment, puts it last and doesn't choose it (manual run E2)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", codes: ["9405420039"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" }) as string;
     COMMANDS.appointBroker(st, imp, "mirqab", false, id);
     COMMANDS.declineShipment(st, actor("mirqab"), id, "No capacity this week.");
     const w = brokerChoices(st, file(id));

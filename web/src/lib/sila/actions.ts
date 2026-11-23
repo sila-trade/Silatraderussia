@@ -914,12 +914,13 @@ export type NewShipment = {
   clearance?: { as: ClearanceBy; org?: string | NewParty };
 };
 
-/** Goods Kuwait prohibits can't be imported: no file opens for them, and the goods can't be corrected to them. */
+/** Goods the tariff marks as banned from import can't be imported: no file opens for them, and the goods can't be corrected to them. */
 function notProhibited(kw?: KwLine[]) {
   const banned = kw?.filter((l) => l.prohibited.length) ?? [];
   const by = [...new Map(banned.flatMap(barredBy).map((x) => [x.en, x])).values()];
-  need(!banned.length, "prohibited", `Kuwait prohibits importing ${listIn(banned.map((l) => l.code), "en", { and: false })} (${listIn(by.map((x) => x.en), "en", { and: false })})`,
-    `تحظر الكويت استيراد ${listIn(banned.map((l) => l.code), "ar", { and: false })} (${listIn(by.map((x) => x.ar), "ar", { and: false })})`);
+  need(!banned.length, "prohibited", `Importing ${listIn(banned.map((l) => l.code), "en", { and: false })} is banned (${listIn(by.map((x) => x.en), "en", { and: false })})`,
+    `يُحظر استيراد ${listIn(banned.map((l) => l.code), "ar", { and: false })} (${listIn(by.map((x) => x.ar), "ar", { and: false })})`,
+    `Ввоз ${listIn(banned.map((l) => l.code), "ru", { and: false })} запрещен (${listIn(by.map((x) => ruOf(x)), "ru", { and: false })})`);
 }
 
 /**

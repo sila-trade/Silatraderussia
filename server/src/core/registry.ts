@@ -101,7 +101,7 @@ const trigger: z.ZodType<unknown> = z.lazy(() => z.union([
   z.object({ kgac: z.array(z.number().int().min(0).max(999)).min(1).max(50) }).strict(),
   z.object({ hs: z.array(z.string().regex(/^\d{2,12}$/)).min(1).max(500) }).strict(),
   z.object({ prohibited: z.literal(true) }).strict(),
-  z.object({ decree: z.literal(true) }).strict(),
+  z.object({ decree: z.union([z.literal(true), z.string().min(1)]) }).strict(),
   z.object({ origin: z.enum(["gcc", "non_gcc", "arab", "other"]) }).strict(),
   z.object({ country: z.array(z.string().regex(/^[A-Z]{2}$/)).min(1).max(250) }).strict(),
   z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict(),

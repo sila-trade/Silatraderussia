@@ -7,13 +7,14 @@
 
 export type Ref = { law: string; art?: string[] };
 const r = (law: string, ...art: string[]): Ref => ({ law, ...(art.length ? { art } : {}) });
-export type Words = { en: string; ar: string };
-const w = (en: string, ar: string): Words => ({ en, ar });
+export type Words = { en: string; ar: string; ru?: string };
+/** a body's own terms as the platform gives them: in English (its source) and Russian */
+const wr = (en: string, ru: string): Words => ({ en, ar: en, ru });
 
-/** A tariff line the card speaks for: an existing 12-digit line of Kuwait's tariff, and what it is. */
+/** A tariff line the card speaks for: an existing 10-digit line of ТН ВЭД ЕАЭС, and what it is. */
 export type Sample = { code: string; goods: string };
 /** A document the trade must have, from whom, by when. */
-/** `optional`: no rule asks it; the importer may, as it gets the goods through on documents (KUCAS). */
+/** `optional`: no rule asks it; the importer may ask it all the same. */
 export type Ask = { doc: string; from: "exporter" | "importer" | "carrier"; due: "before_shipping" | "before_declaration"; on: string[]; optional?: true; cite: Ref[] };
 /** A check Sila runs for the trade before the goods arrive: which document fails it, and whose it is to put right. */
 export type Check = { what: string; doc: string; backTo: "exporter" | "importer"; cite: Ref[] };
@@ -29,7 +30,7 @@ export type After = { what: string; on?: string[]; days?: number; cite: Ref[] };
 export type Message = { event: string; to: ("desk" | "importer" | "broker" | "supplier" | "customs" | "agent")[] };
 
 export type DeskCard = {
-  body: "pafn" | "paaf" | "pai" | "moh" | "epa" | "citra";
+  body: "ru-rsn";
   name: Words;
   /** the tariff's agency numbers whose files reach the desk */
   numbers: number[];
@@ -82,266 +83,70 @@ export const DESK_MESSAGES: Message[] = [
 /** Bank and payment papers, the credit, the sale's contract and insurance: never a regulator's. */
 const COMMERCIAL_ONLY = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "BANKREF", "PO", "CONTRACT", "PROFORMA", "INSCERT", "INSPOL"];
 
-// ------------------------------------------------------------------ the six desks
+// ------------------------------------------------------------------ the desks
 
-const res6 = (...a: string[]) => r("pafn-res-6-2023", ...a);
-const PAFN: DeskCard = {
-  body: "pafn", name: w("Public Authority for Food and Nutrition", "الهيئة العامة للغذاء والتغذية"),
-  numbers: [2], licensing: [],
-  reach: [
-    { code: "0207121001", goods: "frozen whole chickens" },
-    { code: "0406103000", goods: "fresh cheese" },
-    { code: "0804100000", goods: "fresh dates" },
-    { code: "1509200000", goods: "extra virgin olive oil" },
-    { code: "0303891020", goods: "frozen barracuda" },
-  ],
-  pass: [{ code: "0104103000", goods: "live sheep for slaughter" }],
-  before: [
-    { doc: "HEALTH", from: "exporter", due: "before_shipping", on: ["0207121001", "0406103000", "1509200000"], cite: [res6("18", "19")] },
-    { doc: "HALAL", from: "exporter", due: "before_shipping", on: ["0207121001"], cite: [res6("23", "26")] },
-    { doc: "PAAF", from: "importer", due: "before_shipping", on: ["0303891020"], cite: [r("pafn-arrival-docs", "15")] },
-  ],
-  checks: [
-    { what: "the packing list gives each food item's batch and expiry", doc: "PL", backTo: "exporter", cite: [res6("15", "54.1")] },
-    { what: "the health certificate covers the batches on the packing list", doc: "HEALTH", backTo: "exporter", cite: [res6("19", "54.2")] },
-    { what: "the health certificate can be verified with its issuer", doc: "HEALTH", backTo: "exporter", cite: [res6("19", "54.3")] },
-    { what: "the health certificate is issued after production and before shipping", doc: "HEALTH", backTo: "exporter", cite: [res6("19", "54.4", "54.5")] },
-  ],
-  reads: ["HEALTH", "HALAL", "PHYTO", "COO"],
-  never: [...COMMERCIAL_ONLY, "BL", "AWB", "CMR"],
-  paths: [
-    { id: "documents", name: w("Visual inspection, no samples", "معاينة ظاهرية دون عينات"), when: "low and medium risk, where PAFN's risk programme provides", cite: [res6("32", "35")] },
-    { id: "sample", name: w("Samples for the lab; goods held until the results", "عينات للمختبر، وتُحجز البضاعة حتى ظهور النتائج"), when: "high risk, a first import, a measure, or as selected", cite: [res6("1", "6", "34")] },
-  ],
-  tests: [
-    { goods: "poultry", on: ["0207121001"], tests: ["microbiological limits", "veterinary drug residues"], cite: [res6("2.2", "2.12")] },
-    { goods: "dairy", on: ["0406103000"], tests: ["microbiological limits", "contaminants"], cite: [res6("2.2", "2.11")] },
-    { goods: "fruit and vegetables", on: ["0804100000"], tests: ["pesticide residues"], cite: [res6("2.11")] },
-  ],
-  decisions: [
-    { id: "released", name: w("Released", "أُفرج عنها"), final: true, refusal: false, cite: [res6("40")] },
-    { id: "temporary", name: w("Released under undertaking, pending the results", "إفراج مؤقت بتعهد حتى ظهور النتائج"), final: false, refusal: false, cite: [res6("46", "49")] },
-    { id: "retest", name: w("Re-test within 15 days", "إعادة الفحص خلال 15 يوماً"), final: false, refusal: false, cite: [res6("41")] },
-    { id: "reexport", name: w("Refused: re-export within 30 days", "مرفوضة: إعادة التصدير خلال 30 يوماً"), final: true, refusal: true, cite: [res6("42")] },
-    { id: "destroy", name: w("Refused: destruction", "مرفوضة: الإتلاف"), final: true, refusal: true, cite: [res6("42")] },
-  ],
-  after: [
-    { what: "held until the lab results, at the port or in the importer's licensed warehouse under undertaking", cite: [res6("34", "46", "49", "56")] },
-  ],
-  messages: [],
-};
-
-const vetLaw = (...a: string[]) => r("gcc-vet-quarantine", ...a);
-const vetReg = (...a: string[]) => r("kw-decree-151-2015", ...a);
-const agri = (...a: string[]) => r("gcc-agri-quarantine", ...a);
-const PAAF: DeskCard = {
-  body: "paaf", name: w("Public Authority for Agriculture Affairs and Fish Resources", "الهيئة العامة لشؤون الزراعة والثروة السمكية"),
-  numbers: [1, 24, 26], licensing: [],
+const vet = (...a: string[]) => r("cu-317-2010", ...a);
+const plant = (...a: string[]) => r("cu-318-2010", ...a);
+const phyto = (...a: string[]) => r("eec-157-2016", ...a);
+/**
+ * Россельхознадзор at the border post: veterinary control of the goods on the EAEU's veterinary list (Решение КТС № 317
+ * and its Regulation: the import permit, the exporting country's veterinary certificate, documentary, physical and
+ * laboratory control) and quarantine phytosanitary control of the products on the phytosanitary list (Решение КТС № 318;
+ * the phytosanitary requirements of Решение Совета ЕЭК № 157). It decides in its own systems (FGIS Argus, Mercury).
+ */
+const RSN: DeskCard = {
+  body: "ru-rsn", name: wr("Federal Service for Veterinary and Phytosanitary Surveillance", "Федеральная служба по ветеринарному и фитосанитарному надзору"),
+  numbers: [1, 2, 3, 13, 14], licensing: [],
   views: [
-    { id: "veterinary", name: w("Veterinary quarantine", "الحجر البيطري"), numbers: [1, 24] },
-    { id: "agricultural", name: w("Agricultural quarantine", "الحجر الزراعي"), numbers: [26] },
+    { id: "veterinary", name: wr("Veterinary control", "Ветеринарный контроль"), numbers: [1, 13] },
+    { id: "plant", name: wr("Plant quarantine control", "Карантинный фитосанитарный контроль"), numbers: [2, 3, 14] },
   ],
   reach: [
-    { code: "0104103000", goods: "live sheep for slaughter" },
+    { code: "0104103000", goods: "live lambs" },
     { code: "0407110000", goods: "hatching eggs" },
-    { code: "2309901000", goods: "poultry feed" },
-    { code: "0602909900", goods: "live plants" },
+    { code: "2309901000", goods: "fish solubles for feed" },
+    { code: "0602903000", goods: "vegetable plants" },
     { code: "1209210000", goods: "alfalfa seed" },
-    { code: "0805102000", goods: "fresh oranges" },
+    { code: "0805102000", goods: "fresh sweet oranges" },
   ],
   pass: [{ code: "1509200000", goods: "extra virgin olive oil" }],
   before: [
-    { doc: "PAAF", from: "importer", due: "before_shipping", on: ["0104103000", "0407110000", "0602909900", "0805102000"], cite: [vetReg("2"), agri("15")] },
-    { doc: "VET", from: "exporter", due: "before_shipping", on: ["0104103000", "0407110000", "2309901000"], cite: [vetLaw("5", "16", "22")] },
-    { doc: "PHYTO", from: "exporter", due: "before_shipping", on: ["0602909900", "1209210000", "0805102000"], cite: [agri("2", "15")] },
+    { doc: "PAAF", from: "importer", due: "before_shipping", on: ["0104103000", "2309901000"], cite: [vet()] },
+    { doc: "VET", from: "exporter", due: "before_shipping", on: ["0104103000", "0407110000", "2309901000"], cite: [vet()] },
+    { doc: "PHYTO", from: "exporter", due: "before_shipping", on: ["0602903000", "1209210000", "0805102000"], cite: [phyto("A1-6")] },
   ],
   checks: [
-    { what: "the import permit is in force when the goods arrive", doc: "PAAF", backTo: "importer", cite: [vetReg("2"), agri("15")] },
-    { what: "the veterinary certificate names the consignment's goods and was issued just before shipment", doc: "VET", backTo: "exporter", cite: [vetLaw("5")] },
-    { what: "the phytosanitary certificate names the consignment's goods", doc: "PHYTO", backTo: "exporter", cite: [agri("15")] },
+    { what: "the import permit is in force when the goods arrive", doc: "PAAF", backTo: "importer", cite: [vet()] },
+    { what: "the veterinary certificate was issued before the goods shipped", doc: "VET", backTo: "exporter", cite: [vet()] },
+    { what: "the phytosanitary certificate was issued before the goods shipped", doc: "PHYTO", backTo: "exporter", cite: [phyto("A1-6")] },
   ],
-  entry: { on: ["0104103000"], posts: ["airport", "verkhny_lars", "pogranichny", "kani_kurgan", "vladivostok", "spb"], cite: [vetReg("5")] },
-  reads: ["PAAF", "VET", "PHYTO", "COO", "CITES", "MASTER"],
+  reads: ["PAAF", "VET", "PHYTO", "COO", "CITES"],
   never: [...COMMERCIAL_ONLY],
   paths: [
-    { id: "quarantine", name: w("Held in the veterinary quarantine for observation and tests", "الحجز في المحجر البيطري للمراقبة والفحوص"), when: "live animals: for the period on the import permit", cite: [vetReg("7"), vetLaw("4", "8")] },
-    { id: "sample", name: w("Samples for the lab; goods held until the results", "عينات للمختبر، وتُحجز البضاعة حتى ظهور النتائج"), when: "semen, embryos and hatching eggs, always; feed and plants where the inspection finds cause", cite: [vetLaw("16"), agri("21")] },
-    { id: "inspection", name: w("Inspection at the point of entry", "التفتيش في نقطة الدخول"), when: "plants and plant products, and animal products: declared and inspected on arrival, or at their destination under seal", cite: [agri("17", "18")] },
+    { id: "quarantine", name: wr("Held in quarantine for observation and tests", "Карантинирование для наблюдения и исследований"), when: "live animals: on the terms of the import permit", cite: [vet()] },
+    { id: "sample", name: wr("Samples for the lab; goods held until the results", "Пробы в лабораторию; товары задерживаются до получения результатов"), when: "semen, embryos and hatching eggs, always; any other good where the control finds cause or a measure has every consignment sampled", cite: [vet(), phyto("A1-21")] },
+    { id: "inspection", name: wr("Inspection at the border post", "Досмотр в пункте пропуска"), when: "any other good under veterinary or plant quarantine control", cite: [vet(), plant()] },
   ],
   tests: [
-    { goods: "live animals", on: ["0104103000"], tests: ["clinical examination", "the tests the import permit names for the diseases PAAF sets"], cite: [vetLaw("7", "8"), vetReg("7")] },
-    { goods: "semen, embryos and hatching eggs", on: ["0407110000"], tests: ["the necessary tests for epidemic disease"], cite: [vetLaw("16", "17")] },
-    { goods: "animal feed", on: ["2309901000"], tests: ["mycotoxins and other toxins", "forbidden matter: blood and pork"], cite: [vetLaw("22")] },
-    { goods: "plants and plant products", on: ["0602909900", "1209210000", "0805102000"], tests: ["pests the import permit names"], cite: [agri("18", "21")] },
+    { goods: "live animals", on: ["0104103000"], tests: ["clinical examination", "the tests the import permit and the veterinary requirements name"], cite: [vet("A4_1")] },
+    { goods: "semen, embryos and hatching eggs", on: ["0407110000"], tests: ["tests for infectious disease"], cite: [vet("A4_1")] },
+    { goods: "animal feed", on: ["2309901000"], tests: ["toxic elements and mycotoxins"], cite: [vet("A4-1")] },
+    { goods: "plants and plant products", on: ["0602903000", "1209210000", "0805102000"], tests: ["quarantine pests"], cite: [phyto("A1-21")] },
   ],
   decisions: [
-    { id: "released", name: w("Released", "أُفرج عنها"), final: true, refusal: false, cite: [vetReg("2"), agri("18")] },
-    { id: "quarantine", name: w("Held in quarantine for the incubation period", "محجوزة في المحجر طوال فترة الحضانة"), final: false, refusal: false, cite: [vetLaw("8")] },
-    { id: "treat", name: w("Treatment within a week", "المعالجة خلال أسبوع"), final: false, refusal: false, cite: [agri("18", "19")] },
-    { id: "reexport", name: w("Refused: returned at the importer's cost", "مرفوضة: تُعاد على نفقة المستورد"), final: true, refusal: true, cite: [vetLaw("7"), vetReg("9"), agri("18")] },
-    { id: "destroy", name: w("Refused: destruction", "مرفوضة: الإعدام"), final: true, refusal: true, cite: [vetLaw("17", "18"), vetReg("9"), agri("18")] },
+    { id: "released", name: wr("Import allowed", "Ввоз разрешен"), final: true, refusal: false, cite: [vet(), plant()] },
+    { id: "quarantine", name: wr("Held in quarantine", "Карантинирование"), final: false, refusal: false, cite: [vet()] },
+    { id: "treat", name: wr("Disinfection or treatment", "Обеззараживание"), final: false, refusal: false, cite: [phyto()] },
+    { id: "reexport", name: wr("Import refused: the goods are taken out", "Ввоз запрещен: товары вывозятся"), final: true, refusal: true, cite: [vet()] },
+    { id: "destroy", name: wr("Import refused: destruction", "Ввоз запрещен: уничтожение"), final: true, refusal: true, cite: [vet()] },
   ],
   after: [
-    { what: "live animals held in the veterinary quarantine for the period on the permit, the importer providing care and feed", on: ["0104103000"], cite: [vetReg("7", "11")] },
-    { what: "hatching eggs held until the lab results", on: ["0407110000"], cite: [vetLaw("16", "17")] },
-    { what: "treatment, return or destruction within a week of PAAF's written notice", on: ["0602909900"], days: 7, cite: [agri("18")] },
+    { what: "live animals held in quarantine on the terms of the import permit", on: ["0104103000"], cite: [vet()] },
   ],
-  messages: [
-    { event: "master's report asked on arrival", to: ["agent"] },
-    { event: "perishables: inspection out of hours asked", to: ["desk"] },
-  ],
-};
-
-const kucas = (...s: string[]) => r("kucas-guidelines", ...s);
-const PAI: DeskCard = {
-  body: "pai", name: w("Public Authority for Industry", "الهيئة العامة للصناعة"),
-  numbers: [5, 51, 52, 53], licensing: [],
-  reach: [
-    { code: "8418102001", goods: "fridge-freezers" },
-    { code: "4011100003", goods: "car tyres" },
-    { code: "7214100000", goods: "steel bars" },
-  ],
-  pass: [{ code: "0207121001", goods: "frozen whole chickens" }],
-  before: [
-    { doc: "KTIR", from: "exporter", due: "before_shipping", on: ["8418102001", "4011100003"], optional: true, cite: [kucas("1", "3")] },
-  ],
-  checks: [
-    { what: "the inspection report is from a PAI-approved body", doc: "KTIR", backTo: "exporter", cite: [kucas("1", "3")] },
-    { what: "the report covers the consignment's models and quantity, once", doc: "KTIR", backTo: "exporter", cite: [kucas("3", "4")] },
-    { what: "the technical evaluation behind it is valid on arrival", doc: "KTIR", backTo: "exporter", cite: [kucas("2")] },
-  ],
-  reads: ["KTIR", "GTEC", "COO"],
-  never: [...COMMERCIAL_ONLY, "BL", "AWB", "CMR"],
-  paths: [
-    { id: "documents", name: w("Clearance on the inspection report", "إفراج على تقرير الفحص"), when: "a report in order, not selected", cite: [kucas("3", "4")] },
-    { id: "inspection", name: w("Technical inspection at the port", "فحص فني في المنفذ"), when: "no report, or one not checkable", cite: [kucas("1", "3", "4")] },
-    { id: "sample", name: w("Inspection and samples for the lab", "فحص وعينات للمختبر"), when: "a report that fails, or process products selected", cite: [kucas("1", "2", "4")] },
-  ],
-  tests: [
-    { goods: "household appliances", on: ["8418102001"], tests: ["electrical safety", "electromagnetic compatibility"], cite: [kucas("3")] },
-    { goods: "tyres", on: ["4011100003"], tests: ["the Gulf tyre regulation's requirements"], cite: [kucas("3")] },
-  ],
-  decisions: [
-    { id: "released", name: w("Released", "أُفرج عنها"), final: true, refusal: false, cite: [kucas("4")] },
-    { id: "temporary", name: w("Released under undertaking, pending the tests", "إفراج مؤقت بتعهد حتى انتهاء الاختبارات"), final: false, refusal: false, cite: [kucas("4")] },
-    { id: "retest", name: w("Further testing", "اختبارات إضافية"), final: false, refusal: false, cite: [kucas("4")] },
-    { id: "reexport", name: w("Refused: re-export within 2 weeks", "مرفوضة: إعادة التصدير خلال أسبوعين"), final: true, refusal: true, cite: [kucas("4")] },
-  ],
-  after: [{ what: "temporary clearance while tests taking more than four days run, the goods not disposed of", cite: [kucas("4")] }],
   messages: [],
 };
 
-const moh = (...a: string[]) => r("moh-340-2025", ...a);
-const MOH: DeskCard = {
-  body: "moh", name: w("Ministry of Health", "وزارة الصحة"),
-  numbers: [4, 29], licensing: [37, 38],
-  reach: [
-    { code: "3004100001", goods: "penicillin for human use" },
-    { code: "9018110000", goods: "electro-cardiographs" },
-    { code: "3303001000", goods: "liquid perfumes" },
-  ],
-  // public-health pesticides: the ministry's licence on the file, no file for the desk (a line with 29 as well still reaches it)
-  pass: [{ code: "3808590009", goods: "other pesticides (DDT group)" }],
-  before: [
-    { doc: "COA", from: "exporter", due: "before_shipping", on: ["3004100001", "9018110000"], cite: [moh("3")] },
-    { doc: "RELREQ", from: "importer", due: "before_declaration", on: ["3004100001", "9018110000", "3303001000"], cite: [moh("3")] },
-  ],
-  checks: [
-    { what: "the invoice gives each product's batch and its manufacturing and expiry dates", doc: "INV", backTo: "exporter", cite: [moh("3")] },
-    { what: "the certificate of analysis covers every batch shipped", doc: "COA", backTo: "exporter", cite: [moh("3")] },
-  ],
-  reads: ["COA", "RELREQ", "COO", "FREESALE"],
-  never: [...COMMERCIAL_ONLY, "BL", "AWB", "CMR"],
-  paths: [
-    { id: "sample", name: w("Release to the licensed warehouse; samples for the permission to circulate", "الإفراج إلى المستودع المرخص، وعينات لتصريح التداول"), when: "medicines and products that need a laboratory examination", cite: [moh("4")] },
-    { id: "inspection", name: w("Release to the licensed warehouse; visual examination for the permission to circulate", "الإفراج إلى المستودع المرخص، وفحص ظاهري لتصريح التداول"), when: "costly products, small quantities or repeat batches", cite: [moh("4")] },
-    { id: "documents", name: w("Release and permission to circulate together", "الإفراج وتصريح التداول معاً"), when: "devices and supplies that need no examination or samples", cite: [moh("5")] },
-  ],
-  tests: [
-    { goods: "medicines", on: ["3004100001"], tests: ["the samples against the invoice and the registration certificate", "laboratory analysis with the reference standards and reagents"], cite: [moh("4")] },
-  ],
-  decisions: [
-    { id: "released", name: w("Released to the licensed warehouse", "أُفرج عنها إلى المستودع المرخص"), final: false, refusal: false, cite: [moh("4")] },
-    { id: "circulation", name: w("Permitted to circulate", "صُرّح بتداولها"), final: true, refusal: false, cite: [moh("4", "5")] },
-    { id: "reexport", name: w("Refused: re-export", "مرفوضة: إعادة التصدير"), final: true, refusal: true, cite: [moh("16", "17")] },
-    { id: "destroy", name: w("Refused: destruction", "مرفوضة: الإتلاف"), final: true, refusal: true, cite: [moh("16", "17")] },
-  ],
-  after: [{ what: "held in the licensed warehouse, not sold or circulated, until the permission to circulate", on: ["3004100001"], cite: [moh("4")] }],
-  messages: [{ event: "permission to circulate recorded", to: ["importer", "broker"] }],
-};
-
-const epa = (...a: string[]) => r("kw-law-42-2014", ...a);
-const EPA: DeskCard = {
-  body: "epa", name: w("Environment Public Authority", "الهيئة العامة للبيئة"),
-  numbers: [30], licensing: [31, 32],
-  reach: [
-    { code: "2815110000", goods: "caustic soda, solid" },
-    { code: "2905120000", goods: "isopropyl alcohol" },
-    { code: "2807000001", goods: "sulphuric acid" },
-  ],
-  // ozone: the authority's approval on the file; the fridge reaches PAI's desk, not EPA's
-  pass: [{ code: "8418102001", goods: "fridge-freezers" }],
-  before: [
-    { doc: "CHEM", from: "importer", due: "before_declaration", on: ["2815110000", "2905120000"], cite: [epa("21", "23")] },
-    { doc: "SDS", from: "exporter", due: "before_shipping", on: ["2815110000", "2905120000"], cite: [r("epa-chem-release")] },
-    // the undertaking not to dispose, attached to the declaration (Customs Instruction 1/2025)
-    { doc: "NODISPOSE", from: "importer", due: "before_declaration", on: ["2815110000", "2905120000"], cite: [r("kgac-instr-1-2025")] },
-  ],
-  checks: [
-    { what: "the import licence is in force and lists the chemicals on the invoice", doc: "CHEM", backTo: "importer", cite: [epa("23"), r("epa-chem-release")] },
-    { what: "a safety data sheet for each chemical product", doc: "SDS", backTo: "exporter", cite: [r("epa-chem-release")] },
-  ],
-  reads: ["CHEM", "SDS", "NODISPOSE", "BL", "AWB", "CMR"],
-  never: [...COMMERCIAL_ONLY],
-  paths: [
-    { id: "documents", name: w("Release on the licence: the invoice matched to it and signed", "الإفراج على الترخيص: مطابقة الفاتورة له وتوقيعها"), when: "chemicals the licence lists", cite: [r("epa-chem-release")] },
-    { id: "sample", name: w("Samples by a qualified company at the inspection site", "عينات تسحبها شركة مؤهلة في موقع المعاينة"), when: "as EPA selects, and small quantities", cite: [epa("23"), r("epa-chem-release")] },
-  ],
-  tests: [
-    { goods: "chemicals", on: ["2815110000", "2905120000", "2807000001"], tests: ["the goods matched to the licence and the safety data sheet", "laboratory identification of the substance"], cite: [epa("23")] },
-  ],
-  decisions: [
-    { id: "released", name: w("Released", "أُفرج عنها"), final: true, refusal: false, cite: [epa("23")] },
-    { id: "refused", name: w("Refused", "مرفوضة"), final: true, refusal: true, cite: [epa("21", "23")] },
-  ],
-  after: [],
-  messages: [],
-  open: ["what follows a refusal of a chemical (re-export or destruction): the Executive Bylaw's procedure isn't in the corpus"],
-};
-
-const citra = (...a: string[]) => r("citra-153-2021", ...a);
-const CITRA: DeskCard = {
-  body: "citra", name: w("Communication and Information Technology Regulatory Authority", "الهيئة العامة للاتصالات وتقنية المعلومات"),
-  numbers: [28], licensing: [],
-  reach: [
-    { code: "8517620003", goods: "routers" },
-    { code: "8526912000", goods: "GPS receivers" },
-    { code: "8542311001", goods: "processors and controllers" },
-  ],
-  pass: [{ code: "8418102001", goods: "fridge-freezers" }],
-  before: [{ doc: "TYPE", from: "importer", due: "before_declaration", on: ["8517620003", "8526912000"], cite: [citra("4", "15")] }],
-  checks: [
-    { what: "the type approval covers the models on the invoice", doc: "TYPE", backTo: "importer", cite: [citra("11")] },
-    { what: "the type approval is in force when the goods arrive (three years)", doc: "TYPE", backTo: "importer", cite: [citra("11")] },
-  ],
-  reads: ["TYPE", "DOCONF"],
-  never: [...COMMERCIAL_ONLY, "BL", "AWB", "CMR"],
-  paths: [
-    { id: "documents", name: w("Release on the type approval", "الإفراج على شهادة اعتماد النوع"), when: "the models the approval covers", cite: [citra("11")] },
-    { id: "sample", name: w("Samples for testing", "عينات للاختبار"), when: "as CITRA asks", cite: [citra("6")] },
-  ],
-  tests: [
-    { goods: "radio and telecom equipment", on: ["8517620003"], tests: ["the CE declaration of conformity and its documents", "testing by an ISO/IEC 17025 laboratory for equipment without the CE mark"], cite: [citra("6", "7")] },
-  ],
-  decisions: [
-    { id: "released", name: w("Released", "أُفرج عنها"), final: true, refusal: false, cite: [citra("15")] },
-    { id: "refused", name: w("Refused", "مرفوضة"), final: true, refusal: true, cite: [citra("4", "15")] },
-  ],
-  after: [{ what: "the importer keeps the models, specifications, shipping details and serial numbers, and gives them to CITRA on request", cite: [citra("15")] }],
-  messages: [],
-};
-
-export const DESKS: DeskCard[] = [PAFN, PAAF, PAI, MOH, EPA, CITRA];
+export const DESKS: DeskCard[] = [RSN];
 
 // ------------------------------------------------------------------ customs
 
@@ -372,13 +177,3 @@ export const CUSTOMS = {
     { event: "question asked", to: ["importer", "broker"] },
   ] satisfies Message[],
 };
-
-// ------------------------------------------------------------------ the bodies that act once the goods are here
-
-/** No desk: a dated step in the file's ending, recorded from the body's notice with its reference. */
-/** `id`: the step on the file's ending: the body's decision (`decision:<authority>`), or the obligation's own. */
-export const ENDING_STEPS: { body: string; id: string; numbers: number[]; on: Sample; step: string; when: "before release" | "after release"; days?: number; cite: Ref[] }[] = [
-  { body: "moci-metals", id: "decision:moci", numbers: [27], on: { code: "7113190000", goods: "gold jewellery" }, step: "examined and hallmarked by the Precious Metals Department", when: "before release", cite: [r("moci-165-2019", "1", "2", "3")] },
-  { body: "moinfo", id: "deposit", numbers: [7], on: { code: "4901990000", goods: "printed books" }, step: "the printed-matter deposit, within ten working days of receiving the shipment", when: "after release", days: 10, cite: [r("moinfo-62-2023", "4")] },
-  { body: "nccal", id: "antiquity", numbers: [19], on: { code: "9706100000", goods: "antiques over 250 years old" }, step: "the antiquity reported within three days of arrival", when: "after release", days: 3, cite: [r("kw-amiri-11-1960", "22")] },
-];

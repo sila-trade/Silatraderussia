@@ -235,20 +235,20 @@ describe("a presentation", () => {
   });
 
   it("under eUCP the bank waits for no certificate on paper: an agency's originals go to the importer direct, by road with the truck", () => {
-    // the file's bill an eBL, and the seller's health certificate that the port takes only as an original
+    // the file's bill an eBL, and the seller's veterinary certificate that goes with the goods only as an original
     const bl = st.docs[itemOf("BL").doc!];
     bl.ebl = { state: "active", holder: "siam", carrier: "msc", form: "to_order", steps: [] } as never;
-    const cert = { ...bl, id: "D-HEALTH-1", type: "HEALTH" as const, ebl: undefined, number: "HC-1" };
+    const cert = { ...bl, id: "D-VET-1", type: "VET" as const, ebl: undefined, number: "VC-1" };
     st.docs[cert.id] = cert as never;
     file().docs.push(cert.id);
-    file().checklist.push({ ...itemOf("INV"), key: "health", type: "HEALTH", rule: "R-HEALTH", doc: cert.id, owner: "siam" } as never);
+    file().checklist.push({ ...itemOf("INV"), key: "vet", type: "VET", rule: "G-VET", doc: cert.id, owner: "siam" } as never);
     // under plain UCP 600 the bank waits for it with the eBL; under eUCP it doesn't
     credit().rules = "UCP LATEST VERSION";
     expect(certsToBank(st, file(), [cert.id])).toEqual([cert.id]);
     credit().rules = "EUCP LATEST VERSION";
     expect(certsToBank(st, file(), [cert.id])).toEqual([]);
     // the certificate alone goes, from the seller, to the importer: by courier, or with the truck by road
-    expect(originalsOwed(st, file())).toMatchObject({ bills: false, certs: ["HEALTH"], to: file().importer, from: "siam", how: "courier" });
+    expect(originalsOwed(st, file())).toMatchObject({ bills: false, certs: ["VET"], to: file().importer, from: "siam", how: "courier" });
     file().mode = "land";
     expect(originalsOwed(st, file())?.how).toBe("truck");
     // a collection's bank still waits for it, eUCP aside

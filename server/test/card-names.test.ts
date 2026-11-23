@@ -18,7 +18,7 @@ let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const lamps = { hs: "9405420039", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
+const lamps = { hs: "6907211000", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
 const as = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org)!.id });
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 const planOf = (org: string, id: string) => {
@@ -34,7 +34,7 @@ const at = (d: string) => { now = Date.parse(`${d}T09:00:00.000Z`); setEnv({ fab
 /** a sea waybill file through Al-Mirqab, shipped on 10 October, its documents in with the importer */
 function shipped() {
   const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
-    incoterm: "CFR Shuwaikh", codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
+    incoterm: "CFR Shuwaikh", codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
   COMMANDS.acceptShipment(st, as("mirqab"), id); COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   FORM.submitDocument(st, as("ningbo"), id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined,
     { number: "PI-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 10_000, lines: [lamps] } as never);
@@ -76,7 +76,7 @@ describe("the importer's cards name each party once, as what it is to the docume
   it("waiting for a supplier reached by link: the request 'has been opened', the supplier named only in the title", () => {
     st.orgs.ningbo.member = false;
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
-      incoterm: "CFR Shuwaikh", codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
+      incoterm: "CFR Shuwaikh", codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
     COMMANDS.acceptShipment(st, as("mirqab"), id); COMMANDS.appointBroker(st, imp, "mirqab", true, id);
     for (const r of st.requests.filter((x) => x.shipment === id && x.to === "ningbo")) COMMANDS.openedLink(st, as("ningbo"), r.token!);
     const w = planOf("gulf", id)!;
@@ -107,7 +107,7 @@ describe("the importer's cards name each party once, as what it is to the docume
 
   it("paying in advance: the cards name the supplier or the importer in the title, never again in the body", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
-      codes: ["9405420039"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as NewShipment) as string;
+      codes: ["6907211000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as NewShipment) as string;
     COMMANDS.appointBroker(st, imp, "mirqab", true, id); COMMANDS.acceptShipment(st, as("mirqab"), id);
     COMMANDS.answerOrder(st, as("ningbo"), id, true);
     FORM.submitDocument(st, as("ningbo"), id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined,

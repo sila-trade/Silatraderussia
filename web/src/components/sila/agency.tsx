@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CalendarCheck, CheckCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, FileText, ShieldBan, TriangleAlert } from "lucide-react";
 import { fmtDate, fmtNum, homeAt, kwDayOf } from "@/lib/format";
-import { decisionOf, agencyScope, agencyChecks, agencyItems, agencyLines, deciders, forAgency, BOOKING, checkSummary, CLASS, isRefusal, kucasClass, lineRisk, measuresFor, measureText, needsBooking, outcomesOf, regimeOf, outcomeName, pathName, PLAN_RULES, planMeaning, refusals, RISK, sidesFor, suggestPath, type AgencyCheck } from "@/lib/sila/agency";
+import { decisionOf, agencyScope, agencyChecks, agencyItems, agencyLines, deciders, forAgency, BOOKING, checkSummary, isRefusal, lineRisk, measuresFor, measureText, needsBooking, outcomesOf, regimeOf, outcomeName, pathName, PLAN_RULES, planMeaning, refusals, RISK, sidesFor, suggestPath, type AgencyCheck } from "@/lib/sila/agency";
 import { docOn, POSTS } from "@/lib/sila/catalog";
 import { seesDoc } from "@/lib/sila/view";
 import { hasArrived } from "@/lib/sila/engine";
@@ -31,7 +31,6 @@ import type { Meta, PageBlock } from "@/lib/sila/page";
 import { agencyRowCard } from "@/lib/sila/agency-page";
 import { AG_SCREEN_UI } from "@/lib/sila/agency-ui";
 import { UI } from "@/lib/sila/ui-words";
-import { AG_DATA_UI } from "@/lib/sila/agency-ui";
 import { rowDoc, rowDocId } from "@/lib/sila/rows";
 
 export { agencyLive, releaseOf } from "@/lib/sila/agency";
@@ -390,7 +389,7 @@ export function AgencyReview({ s, me }: { s: Shipment; me: Me }) {
   );
 }
 
-/** The goods lines that need the agency, with their risk (food) or KUCAS class, as Kuwait's tariff names them. */
+/** The goods lines that need the agency, with their risk (food), as ТН ВЭД ЕАЭС names them. */
 export function AgencyGoods({ s, me }: { s: Shipment; me: Me }) {
   const { L, lang } = useT();
   const say = useSay();
@@ -404,7 +403,8 @@ export function AgencyGoods({ s, me }: { s: Shipment; me: Me }) {
         <ul className="divide-y divide-line">
           {lines.map((l, i) => {
             const kw = lineOf(l.hs);
-            const risk = regimeOf(me.org)?.scheme === "food" ? lineRisk(me.st, s, l, me.org) : undefined;
+            // (a badge only for enhanced laboratory control: otherwise the body's own system sets the risk)
+            const r = regimeOf(me.org)?.scheme === "quarantine" ? lineRisk(me.st, s, l, me.org) : undefined, risk = r?.risk === "high" ? r : undefined;
             const packed = plLines.find((x) => x.hs === l.hs);
             return (
               <li key={i} className="px-5 py-3">
@@ -413,7 +413,7 @@ export function AgencyGoods({ s, me }: { s: Shipment; me: Me }) {
                 {packed?.batch && <div className="text-[12px] text-muted">{say(AG_SCREEN_UI.batch)} <span className="ltr font-mono">{packed.batch}</span>{packed.produced ? ` · ${say(AG_SCREEN_UI.made)} ${fmtDate(packed.produced, lang)}` : ""}{packed.expires ? ` · ${say(AG_SCREEN_UI.expires)} ${fmtDate(packed.expires, lang)}` : ""}</div>}
                 <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[12px]">{risk
                   ? <><Badge tone={risk.risk === "high" ? "bad" : risk.risk === "medium" ? "warn" : "neutral"}>{L(RISK[risk.risk])}</Badge><span className="text-muted first-letter:uppercase">{L(risk.reason)}</span></>
-                  : regimeOf(me.org)?.scheme === "conformity" && <span className="text-muted">{L(CLASS[kucasClass(l.hs)])}</span>}</div>
+                  : null}</div>
               </li>
             );
           })}
@@ -444,7 +444,7 @@ function Opens({ label, children }: { label: React.ReactNode; children: React.Re
 export function AgencyConformity({ s, me }: { s: Shipment; me: Me }) {
   const { L } = useT();
   const say = useSay();
-  const { consignment, groups } = standingOf(me.st, s, me.org);
+  const { groups } = standingOf(me.st, s, me.org);
   if (!groups.length) return null;
   const asked = (type?: DocType) => s.customs.questions.find((q) => q.org === me.org.id && q.type === type && q.state === "open");
   // (asking the broker is an act: only where agencies act on Sila)
@@ -455,19 +455,12 @@ export function AgencyConformity({ s, me }: { s: Shipment; me: Me }) {
     <div data-show="agency-tests" className="scroll-mt-28"><Card>
       <CardHeader title={say(AG_SCREEN_UI.certificatesAndTests)} />
       <ul className="divide-y divide-line">
-        {consignment && (
-          <li className="px-5 py-3.5 text-[13px]">
-            <div className="mb-1.5 font-semibold">{say(AG_SCREEN_UI.thisShipment)}</div>
-            {consignment.missing ? <MissingProof p={consignment.missing} q={asked(consignment.missing.doc)} onAsk={acts ? () => ask(consignment.missing!, AG_DATA_UI.shipment) : undefined} />
-              : consignment.onFile && <OnFileProof p={consignment.onFile} />}
-          </li>
-        )}
         {groups.map(({ group, lines, missing, onFile, testing, tests }) => (
           <li key={group.id} className="px-5 py-4 text-[13px]">
             <div className="font-semibold">{L(group.goods)}</div>
             <ul className="mt-2 space-y-2">
               {/* what comes inside the shipment's missing report is asked for there, once */}
-              {missing.map((p, i) => <li key={`m${i}`}><MissingProof p={p} q={asked(p.doc)} onAsk={!acts || consignment?.missing?.doc === p.doc ? undefined : () => ask(p, group.goods)} /></li>)}
+              {missing.map((p, i) => <li key={`m${i}`}><MissingProof p={p} q={asked(p.doc)} onAsk={!acts ? undefined : () => ask(p, group.goods)} /></li>)}
               {onFile.map((p, i) => <li key={`f${i}`}><OnFileProof p={p} /></li>)}
             </ul>
             <p className="mt-2 text-fg">{L(testing)}</p>

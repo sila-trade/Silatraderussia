@@ -1816,6 +1816,16 @@
    ]
   },
   {
+   "en": "{name} recorded PAI's industrial exemption · {file}",
+   "ar": "سجّل المستورد {name} الإعفاء الصناعي · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
    "en": "{name} recorded the charities' exemption · {file}",
    "ar": "سجّل المستورد {name} إعفاء الجمعيات الخيرية · {file}",
    "to": [
@@ -2167,8 +2177,28 @@
    ]
   },
   {
+   "en": "{name} sent you the certificate of conformity (EAEU technical regulations) · {file}",
+   "ar": "أرسل المستورد {name} إليكم certificate of conformity (EAEU technical regulations) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the certificate of origin · {file}",
    "ar": "أرسل المستورد {name} إليكم شهادة المنشأ · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the certificate of state registration ({name}) · {file}",
+   "ar": "أرسل المستورد {name} إليكم Certificate of state registration ({name}) · {file}",
    "to": [
     "broker"
    ],
@@ -2272,8 +2302,28 @@
    ]
   },
   {
+   "en": "{name} sent you the corrected certificate of conformity (EAEU technical regulations) · {file}",
+   "ar": "أرسل المستورد {name} إليكم certificate of conformity (EAEU technical regulations) بعد تصحيحها · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the corrected certificate of origin · {file}",
    "ar": "أرسل المستورد {name} إليكم شهادة المنشأ بعد تصحيحها · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the corrected certificate of state registration ({name}) · {file}",
+   "ar": "أرسل المستورد {name} إليكم certificate of state registration ({name}) بعد تصحيحها · {file}",
    "to": [
     "broker"
    ],
@@ -2315,6 +2365,16 @@
   {
    "en": "{name} sent you the corrected customs declaration at the first point of entry · {file}",
    "ar": "أرسل المستورد {name} إليكم البيان الجمركي في منفذ الدخول الأول بعد تصحيحه · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the corrected declaration of conformity (EAEU technical regulations) · {file}",
+   "ar": "أرسل المستورد {name} إليكم declaration of conformity (EAEU technical regulations) بعد تصحيحها · {file}",
    "to": [
     "broker"
    ],
@@ -2527,6 +2587,16 @@
    ]
   },
   {
+   "en": "{name} sent you the corrected registration certificate (medicine or medical device) · {file}",
+   "ar": "أرسل المستورد {name} إليكم registration certificate (medicine or medical device) بعد تصحيحها · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the corrected release request letter ({name}) · {file}",
    "ar": "أرسل المستورد {name} إليكم كتاب طلب الإفراج ({name}) بعد تصحيحه · {file}",
    "to": [
@@ -2631,6 +2701,16 @@
    ]
   },
   {
+   "en": "{name} sent you the corrected vehicle type approval (ОТТС) or design safety certificate (СБКТС) · {file}",
+   "ar": "أرسل المستورد {name} إليكم vehicle type approval (ОТТС) or design safety certificate (СБКТС) بعد تصحيحها · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the corrected veterinary certificate · {file}",
    "ar": "أرسل المستورد {name} إليكم الشهادة البيطرية بعد تصحيحها · {file}",
    "to": [
@@ -2653,6 +2733,16 @@
   {
    "en": "{name} sent you the customs declaration at the first point of entry · {file}",
    "ar": "أرسل المستورد {name} إليكم البيان الجمركي في منفذ الدخول الأول · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the declaration of conformity (EAEU technical regulations) · {file}",
+   "ar": "أرسل المستورد {name} إليكم Declaration of conformity (EAEU technical regulations) · {file}",
    "to": [
     "broker"
    ],
@@ -2865,6 +2955,16 @@
    ]
   },
   {
+   "en": "{name} sent you the registration certificate (medicine or medical device) · {file}",
+   "ar": "أرسل المستورد {name} إليكم Registration certificate (medicine or medical device) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the release request letter ({name}) · {file}",
    "ar": "أرسل المستورد {name} إليكم كتاب طلب الإفراج ({name}) · {file}",
    "to": [
@@ -2961,6 +3061,16 @@
   {
    "en": "{name} sent you the undertaking not to dispose (chemicals) · {file}",
    "ar": "أرسل المستورد {name} إليكم تعهد بعدم التصرف (المواد الكيميائية) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the vehicle type approval (ОТТС) or design safety certificate (СБКТС) · {file}",
+   "ar": "أرسل المستورد {name} إليكم Vehicle type approval (ОТТС) or design safety certificate (СБКТС) · {file}",
    "to": [
     "broker"
    ],
@@ -4000,6 +4110,18 @@
    ]
   },
   {
+   "en": "Certificate of conformity needs correction · {file}",
+   "ar": "Certificate of conformity بحاجة إلى تصحيح · {file}",
+   "to": [
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "correction",
+    "update"
+   ]
+  },
+  {
    "en": "Certificate of origin corrected · {file}",
    "ar": "صُحّحت شهادة المنشأ · {file}",
    "to": [
@@ -4037,6 +4159,18 @@
    ],
    "mail": [
     "received"
+   ]
+  },
+  {
+   "en": "Certificate of state registration needs correction · {file}",
+   "ar": "Certificate of state registration بحاجة إلى تصحيح · {file}",
+   "to": [
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "correction",
+    "update"
    ]
   },
   {
@@ -4156,6 +4290,18 @@
     "importer"
    ],
    "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "Declaration of conformity needs correction · {file}",
+   "ar": "Declaration of conformity بحاجة إلى تصحيح · {file}",
+   "to": [
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "correction",
     "update"
    ]
   },
@@ -5582,6 +5728,18 @@
    ]
   },
   {
+   "en": "Registration certificate needs correction · {file}",
+   "ar": "Registration certificate بحاجة إلى تصحيح · {file}",
+   "to": [
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "correction",
+    "update"
+   ]
+  },
+  {
    "en": "Release recorded · {file}",
    "ar": "سُجّل الإفراج · {file}",
    "to": [
@@ -5897,12 +6055,38 @@
    ]
   },
   {
+   "en": "Vehicle type approval needs correction · {file}",
+   "ar": "Vehicle type approval بحاجة إلى تصحيح · {file}",
+   "to": [
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "correction",
+    "update"
+   ]
+  },
+  {
+   "en": "Veterinary certificate needs correction · {file}",
+   "ar": "Veterinary certificate بحاجة إلى تصحيح · {file}",
+   "to": [
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "correction",
+    "update"
+   ]
+  },
+  {
    "en": "Veterinary certificate submitted · {file}",
    "ar": "قُدّمت الشهادة البيطرية · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [
+    "received"
+   ]
   },
   {
    "en": "Weight certificate added · {file}",

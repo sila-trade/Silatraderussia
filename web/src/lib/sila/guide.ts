@@ -1,6 +1,6 @@
 import { msg, renderBi } from "./msg";
 import { spellOut, spelled } from "./spell";
-import { BODY, type Cite, citeText } from "./law";
+import { type Cite, citeText } from "./law";
 import type { Bi } from "../i18n";
 import { billForm, COUNTRY, DOC_GROUPS, GCC, RULES } from "./catalog";
 import { askedHere, creditBank, factsOf } from "./engine";
@@ -10,17 +10,15 @@ import { CHARTER_BILL_ISSUER } from "./mode-words";
 import type { DocType, Shipment, State } from "./types";
 import { telexRelease } from "./bills";
 import { ruOf } from "../i18n";
-/** where PAI's standards and conformity services are, as the corpus records it */
-const KSM_SITE = (BODY["pai-ksm"].site ?? "").replace(/^https?:\/\//, "");
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
 const b = (en: string, ar: string, ru?: string): Bi => ({ en: spellOut(en), ar, ru });
 
 /**
- * What each document on a Kuwaiti import is, what it must show, who provides it, where it comes from and when.
- * Shown when someone taps a document, so nobody has to know the procedure to follow it. Sources: KGAC's document
- * list and import workflow, the US trade guide, the KPA delivery-order process
- *, PAI, PAFN, CITRA and MOCI, Customs Instruction 24/2026.
+ * What each document on an import into Russia is, what it must show, who provides it, where it comes from and when.
+ * Shown when someone taps a document, so nobody has to know the procedure to follow it. Sources: the EAEU Customs Code
+ * (ст. 108), the EAEU's and Russia's lists of goods under control (Решения КТС № 299, 317, 318, Решение Коллегии ЕЭК
+ * № 30), the technical regulations' forms of conformity (Решение Коллегии ЕЭК № 130), the bodies' own procedures.
  */
 export type Sheet = { what: Bi; shows?: Bi[]; who: Bi; where?: Bi; when: Bi; tip?: Bi;
   /** who issues it, as said to the party asked for it: theirs to issue, obtain or apply for (whoTo) */
@@ -37,42 +35,8 @@ const PAAF_GOODS = b("The goods, their quantity and the country they come from",
  */
 const BY_REQUIREMENT: Partial<Record<DocType, Record<string, Partial<Sheet>>>> = {
   PAAF: {
-    "plant-permit": {
-      what: b("The Public Authority for Agriculture Affairs and Fish Resources' import permit for the plants or plant products, from its plant resources sector. No consignment enters without it and the exporting country's phytosanitary certificate meeting its conditions.", "إذن الاستيراد من الهيئة العامة لشؤون الزراعة والثروة السمكية للنباتات أو منتجاتها، من قطاع الثروة النباتية. ولا تدخل شحنة إلا به وبشهادة صحة نباتية من بلد التصدير تستوفي شروطه.", "Разрешение Государственного управления по делам сельского хозяйства и рыбных ресурсов на ввоз растений или растительной продукции, выдаваемое его сектором растительных ресурсов. Ни одна партия не ввозится без него и без фитосанитарного сертификата страны-экспортера, отвечающего его условиям."),
-      shows: [PAAF_GOODS, b("The conditions the exporting country's phytosanitary certificate must meet", "الشروط التي يجب أن تستوفيها شهادة الصحة النباتية من بلد التصدير", "Условия, которым должен отвечать фитосанитарный сертификат страны-экспортера")],
-    },
     "vet-permit": {
-      what: b("The Public Authority for Agriculture Affairs and Fish Resources' import permit for the animals or animal products, from its animal health department, applied for on its form before the goods are imported. The exporting country's veterinary health certificate must meet its conditions.", "إذن الاستيراد من الهيئة العامة لشؤون الزراعة والثروة السمكية للحيوانات أو منتجاتها، من إدارة الصحة الحيوانية، يُطلب على نموذجها قبل الاستيراد. ويجب أن تستوفي الشهادة الصحية البيطرية من بلد التصدير شروطه.", "Разрешение Государственного управления по делам сельского хозяйства и рыбных ресурсов на ввоз животных или продукции животного происхождения, выдаваемое его департаментом здоровья животных по заявлению на его форме до ввоза товаров. Ветеринарный сертификат страны-экспортера должен отвечать его условиям."),
-      shows: [PAAF_GOODS, b("The conditions the exporting country's veterinary health certificate must meet", "الشروط التي يجب أن تستوفيها الشهادة الصحية البيطرية من بلد التصدير", "Условия, которым должен отвечать ветеринарный сертификат страны-экспортера")],
-    },
-    "plant-bees-permit": {
-      what: b("The Public Authority for Agriculture Affairs and Fish Resources' licence to import the bees.", "ترخيص الهيئة العامة لشؤون الزراعة والثروة السمكية باستيراد النحل.", "Лицензия Государственного управления по делам сельского хозяйства и рыбных ресурсов на ввоз пчел."),
-    },
-    "pafn-fish-permit": {
-      what: b("The Public Authority for Agriculture Affairs and Fish Resources' import permit for the fish or shrimp, which the Public Authority for Food and Nutrition releases against it.", "إذن الاستيراد من الهيئة العامة لشؤون الزراعة والثروة السمكية للأسماك أو الروبيان، التي تفرج عنها الهيئة العامة للغذاء والتغذية بموجبه.", "Разрешение Государственного управления по делам сельского хозяйства и рыбных ресурсов на ввоз рыбы или креветок, по которому Государственное управление по продовольствию и питанию выпускает товары."),
-    },
-    "paaf-pesticides": {
-      what: b("The Public Authority for Agriculture Affairs and Fish Resources' import permit for the pesticide. A pesticide may be imported only once registered and licensed.", "إذن الاستيراد من الهيئة العامة لشؤون الزراعة والثروة السمكية للمبيد. ولا يجوز استيراد أي مبيد إلا بعد تسجيله وترخيصه.", "Разрешение Государственного управления по делам сельского хозяйства и рыбных ресурсов на ввоз пестицида. Пестицид можно ввозить только после регистрации и лицензирования."),
-    },
-  },
-  VET: {
-    "vet-certificate": {
-      what: b("The exporting country's official veterinary health certificate, against which PAAF's animal health department releases the goods: the animals or animal products, their marks and origin, examined just before shipment and free of the diseases PAAF sets.", "الشهادة الصحية البيطرية الرسمية من بلد التصدير، التي تُفرج بموجبها إدارة الصحة الحيوانية في الهيئة العامة للزراعة عن البضاعة: الحيوانات أو المنتجات الحيوانية وعلاماتها ومنشؤها، فُحصت قبل الشحن مباشرة وخالية من الأمراض التي تحددها الهيئة.", "Официальный ветеринарный сертификат страны-экспортера, по которому департамент здоровья животных PAAF выпускает товары: животные или продукция животного происхождения, их маркировка и происхождение, осмотр непосредственно перед отгрузкой и отсутствие болезней, установленных PAAF."),
-    },
-    "vet-feed": {
-      what: b("The exporting country's veterinary health certificate that the feed is free of every epidemic and infectious disease, of toxins (mycotoxins above all) and of forbidden matter such as shed blood and pork; PAAF's animal health department releases the feed against it.", "الشهادة الصحية البيطرية من بلد التصدير بخلو الأعلاف من جميع الأمراض الوبائية والمعدية ومن السموم خاصة الفطرية ومن المواد المحرمة مثل الدم المسفوح ولحم الخنزير، وتُفرج عنها إدارة الصحة الحيوانية في الهيئة العامة للزراعة بموجبها.", "Ветеринарный сертификат страны-экспортера о том, что корм свободен от всех эпизоотических и инфекционных болезней, токсинов (прежде всего микотоксинов) и запрещенных веществ, таких как кровь и свинина; департамент здоровья животных PAAF выпускает корм по нему."),
-    },
-    "plant-bees": {
-      what: b("A health certificate attested by the competent authorities of the bees' original supplier that they are free of every bee pest.", "شهادة صحية مصدقة من الجهات المختصة بالمورد الأصلي للإرسالية تثبت خلو نحل العسل من جميع آفات النحل.", "Ветеринарный сертификат, заверенный компетентными органами первоначального поставщика пчел, о том, что они свободны от всех вредителей пчел."),
-    },
-  },
-  COA: {
-    "pafn-sudan": {
-      what: b("An original certificate from the country of origin that the ground red pepper is free of Sudan I and Para red.", "شهادة أصلية من بلد المنشأ تثبت خلو الفلفل الأحمر المطحون من صبغتي السودان والبارا ريد.", "Оригинал сертификата страны происхождения о том, что молотый красный перец не содержит Судана I и пара-красного."),
-      you: b("You give the original certificate from the country of origin.", "تقدّمون الشهادة الأصلية من بلد المنشأ.", "Вы представляете оригинал сертификата страны происхождения."),
-    },
-    "moh-analysis": {
-      what: b("The finished product's analysis for a medicine, or the batch's quality conformity certificate for a medical device, showing it meets the specifications the Ministry of Health approved.", "تحليل المنتج في شكله النهائي للدواء، أو شهادة مطابقة جودة التشغيلة للجهاز الطبي، تفيد بمطابقته للمواصفات المعتمدة من وزارة الصحة.", "Анализ готового продукта для лекарства или сертификат соответствия качества партии для медицинского изделия, подтверждающий соответствие спецификациям, утвержденным Министерством здравоохранения."),
+      shows: [PAAF_GOODS, b("The conditions the exporting country's veterinary certificate must meet", "The conditions the exporting country's veterinary certificate must meet", "Условия, которым должен отвечать ветеринарный сертификат страны-экспортера")],
     },
   },
 };
@@ -203,129 +167,70 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     what: b("Your appointment of the customs broker, in place of the paper letter of representation. It covers every shipment you give that broker, until either of you ends it.", "تفويضكم للمخلّص الجمركي بدلاً من خطاب التمثيل الورقي، ويغطّي كل شحنة تسلّمونها لذلك المخلّص حتى تنهوه أنتم أو هو.", "Ваше назначение таможенного представителя вместо бумажного письма о представительстве. Оно охватывает каждую поставку, которую вы поручаете этому представителю, пока один из вас его не прекратит."),
     who: b("The importer signs it in Sila once per broker. Each shipment it gives that broker carries a copy of it. Nothing is uploaded.", "يوقّعه المستورد في صلة مرة واحدة لكل مخلّص، وتحمل كل شحنة يسلّمها له نسخة منه، دون رفع أي مستند.", "Импортер подписывает его в Sila один раз для каждого таможенного представителя. Каждая поставка, поручаемая этому представителю, содержит его копию. Ничего не загружается."),
     you: b("You sign it in Sila once per broker. Each shipment you give that broker carries a copy of it. Nothing is uploaded.", "توقّعونه في صلة مرة واحدة لكل مخلّص، وتحمل كل شحنة تسلّمونها له نسخة منه، دون رفع أي مستند.", "Вы подписываете его в Sila один раз для каждого таможенного представителя. Каждая поставка, которую вы поручаете этому представителю, содержит его копию. Ничего не загружается."),
-    when: b("Before the declaration: the broker declares under it (GCC Common Customs Law Arts. 110–111).", "قبل البيان: يقدّم المخلّص البيان بموجبه (قانون الجمارك الموحد لدول مجلس التعاون، المادتان 110–111).", "До декларации: таможенный представитель декларирует на его основании (Единый таможенный закон ССАГПЗ, ст. 110–111)."),
-  },
-  KTIR: {
-    what: b("A PAI-approved inspection body's report that this shipment conforms to Kuwait's standards. PAI issues the certificate of conformity on it.", "تقرير جهة فحص معتمدة لدى الهيئة العامة للصناعة بمطابقة هذه الشحنة للمواصفات الكويتية، وتصدر هيئة الصناعة شهادة المطابقة بناءً عليه.", "Отчет одобренного PAI инспекционного органа о соответствии этой поставки стандартам Кувейта. На его основании PAI выдает сертификат соответствия."),
-    shows: [
-      b("The exporter, the importer and the goods, matching the invoice", "المصدّر والمستورد والبضاعة، مطابقين للفاتورة", "Экспортер, импортер и товары, как в инвойсе"),
-      b("The product's registration with the inspection body", "تسجيل المنتج لدى جهة الفحص", "Регистрация продукции в инспекционном органе"),
-      b("The inspection date and the inspection body's PAI approval", "تاريخ الفحص واعتماد جهة الفحص لدى هيئة الصناعة", "Дата инспекции и одобрение инспекционного органа PAI"),
-    ],
-    who: b("The exporter books a PAI-approved inspection body (SGS, Bureau Veritas, Intertek or TÜV): the product is tested and registered once, then each shipment is inspected before it leaves.", "يحجز المصدّر جهة فحص معتمدة لدى هيئة الصناعة (SGS أو بيرو فيريتاس أو إنترتك أو TÜV): يُختبر المنتج ويُسجّل مرة واحدة، ثم تُفحص كل شحنة قبل مغادرتها.", "Экспортер заказывает одобренный PAI инспекционный орган (SGS, Bureau Veritas, Intertek или TÜV): продукция испытывается и регистрируется один раз, затем каждая поставка проходит инспекцию перед отправкой."),
-    you: b("You book a PAI-approved inspection body (SGS, Bureau Veritas, Intertek or TÜV): the product is tested and registered once, then each shipment is inspected before it leaves.", "تحجزون جهة فحص معتمدة لدى هيئة الصناعة (SGS أو بيرو فيريتاس أو إنترتك أو TÜV): يُختبر المنتج ويُسجّل مرة واحدة، ثم تُفحص كل شحنة قبل مغادرتها.", "Вы заказываете одобренный PAI инспекционный орган (SGS, Bureau Veritas, Intertek или TÜV): продукция испытывается и регистрируется один раз, затем каждая поставка проходит инспекцию перед отправкой."),
-    when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
-    tip: b("Without it, PAI inspects and samples the goods at the Kuwaiti port, and they wait there for the lab results.", "من دونه تفحص هيئة الصناعة البضاعة وتأخذ عينات في الميناء الكويتي، وتنتظر البضاعة نتائج المختبر.", "Без него PAI проводит инспекцию и отбирает пробы в кувейтском порту, и товары ждут там результатов лаборатории."),
+    when: b("Before the declaration: the customs representative declares under it (EAEU Customs Code Arts. 401, 405).", "Before the declaration: the customs representative declares under it (EAEU Customs Code Arts. 401, 405).", "До подачи декларации: таможенный представитель декларирует на его основании (ст. 401, 405 ТК ЕАЭС)."),
   },
   COC: {
-    what: b("The Public Authority for Industry's certificate that releases regulated goods at the port: electrical goods, tyres, steel, tiles and more, each under a ministerial decree. Digital since December 2024.", "شهادة الهيئة العامة للصناعة التي تُفرج عن السلع الخاضعة في الميناء: الأجهزة الكهربائية والإطارات والحديد والبلاط وغيرها، كلٌّ بقرار وزاري. رقمية منذ ديسمبر 2024.", "Сертификат Государственного управления промышленности, по которому в порту выпускаются регулируемые товары: электротовары, шины, сталь, плитка и другие, каждый по министерскому указу. В электронном виде с декабря 2024 г."),
-    who: b("The importer, or its broker, applies to the Public Authority for Industry with the exporter's technical inspection report.", "يتقدّم المستورد أو مخلّصه إلى الهيئة العامة للصناعة بتقرير الفحص الفني من المصدّر.", "Импортер или его таможенный представитель обращается в Государственное управление промышленности с отчетом экспортера о технической инспекции."),
-    you: b("You or your broker apply to the Public Authority for Industry with the exporter's technical inspection report.", "تتقدّمون أنتم أو مخلّصكم إلى الهيئة العامة للصناعة بتقرير الفحص الفني من المصدّر.", "Вы или ваш таможенный представитель обращаетесь в Государственное управление промышленности с отчетом экспортера о технической инспекции."),
-    where: spelled(renderBi(msg("guideRules.SHEET.1", { kSMSITE: { code: `${KSM_SITE}` } }))),
-    when: b("Once the inspection report is in, before the declaration.", "بعد وصول تقرير الفحص، وقبل البيان.", "После поступления отчета об инспекции, до декларации."),
+    what: b("The certificate of conformity under the EAEU's technical regulations, issued by an accredited certification body and entered in Rosaccreditation's register. Customs releases the goods against its number in the declaration.", "The certificate of conformity under the EAEU's technical regulations, issued by an accredited certification body and entered in Rosaccreditation's register. Customs releases the goods against its number in the declaration.", "Сертификат соответствия техническим регламентам ЕАЭС, выданный аккредитованным органом по сертификации и внесенный в реестр Росаккредитации. Таможня выпускает товары по его номеру в декларации."),
+    shows: [b("The goods and their models, matching the invoice", "The goods and their models, matching the invoice", "Товары и их модели, как в инвойсе"), b("The technical regulations they conform to", "The technical regulations they conform to", "Технические регламенты, которым они соответствуют"), b("Its registration number and validity", "Its registration number and validity", "Регистрационный номер и срок действия")],
+    who: b("An accredited certification body, to an applicant registered in the EAEU: the manufacturer's representative or the importer.", "An accredited certification body, to an applicant registered in the EAEU: the manufacturer's representative or the importer.", "Аккредитованный орган по сертификации — заявителю, зарегистрированному в ЕАЭС: представителю изготовителя или импортеру."),
+    you: b("You, as the applicant, or the manufacturer's representative in the EAEU: the certification body tests samples and assesses the production.", "You, as the applicant, or the manufacturer's representative in the EAEU: the certification body tests samples and assesses the production.", "Вы как заявитель или представитель изготовителя в ЕАЭС: орган по сертификации испытывает образцы и оценивает производство."),
+    when: b("Before the declaration.", "Before the declaration.", "До подачи декларации."),
   },
   TYPE: {
-    what: b("CITRA's approval for telecom and radio equipment to be used in Kuwait: phones, routers, transmitters and the other lines Kuwait's tariff lists under CITRA.", "اعتماد هيئة الاتصالات وتقنية المعلومات للأجهزة اللاسلكية وأجهزة الاتصالات للاستخدام في الكويت: الهواتف وأجهزة التوجيه والمرسلات وغيرها مما تدرجه التعرفة الكويتية تحت الهيئة.", "Одобрение CITRA на использование телекоммуникационного и радиооборудования в Кувейте: телефоны, маршрутизаторы, передатчики и другие позиции, которые тариф относит к CITRA."),
-    who: b("The importer applies to CITRA with the manufacturer's test reports.", "يتقدّم المستورد إلى هيئة الاتصالات وتقنية المعلومات مع تقارير اختبار المصنّع.", "Импортер обращается в CITRA с протоколами испытаний изготовителя."),
-    you: b("You apply to CITRA with the manufacturer's test reports: ask your supplier for them.", "تتقدّمون إلى هيئة الاتصالات وتقنية المعلومات مع تقارير اختبار المصنّع: اطلبوها من مورّدكم.", "Вы обращаетесь в CITRA с протоколами испытаний изготовителя: запросите их у поставщика."),
-    when: b("Before the declaration.", "قبل البيان.", "До декларации."),
+    what: b("The vehicle type approval (ОТТС), issued to the manufacturer, or the safety certificate of one vehicle's design (СБКТС), under ТР ТС 018/2011.", "The vehicle type approval (ОТТС), issued to the manufacturer, or the safety certificate of one vehicle's design (СБКТС), under ТР ТС 018/2011.", "Одобрение типа транспортного средства (ОТТС), выданное изготовителю, или свидетельство о безопасности конструкции транспортного средства (СБКТС) по ТР ТС 018/2011."),
+    who: b("The manufacturer holds the type approval; an accredited testing laboratory issues the vehicle's safety certificate.", "The manufacturer holds the type approval; an accredited testing laboratory issues the vehicle's safety certificate.", "ОТТС оформляется на изготовителя; СБКТС выдает аккредитованная испытательная лаборатория."),
+    you: b("You give a copy of the manufacturer's type approval, or obtain the vehicle's safety certificate.", "You give a copy of the manufacturer's type approval, or obtain the vehicle's safety certificate.", "Вы представляете копию ОТТС изготовителя или оформляете СБКТС на транспортное средство."),
+    when: b("Before the declaration.", "Before the declaration.", "До подачи декларации."),
   },
   DOCONF: {
-    what: b("The manufacturer's declaration that the equipment meets its standards (ISO/IEC 17050-1), with the proof behind it.", "إقرار المصنّع بمطابقة الجهاز لمعاييره (ISO/IEC 17050-1)، مع ما يثبته.", "Декларация изготовителя о соответствии оборудования его стандартам (ISO/IEC 17050-1) с подтверждающими доказательствами."),
-    shows: [
-      b("CE-marked equipment: the EU declaration of conformity (Art. 6)", "الأجهزة التي تحمل علامة CE: إعلان المطابقة الأوروبي (المادة 6)", "Оборудование с маркировкой CE: декларация ЕС о соответствии (ст. 6)"),
-      b("Or test reports from an ISO/IEC 17025 laboratory that is an ILAC member (Art. 7.2)", "أو تقارير فحص من مختبر ISO/IEC 17025 عضو في ILAC (المادة 7.2)", "Или протоколы испытаний лаборатории по ISO/IEC 17025, участника ILAC (ст. 7.2)"),
-      b("Or a certificate from an ISO/IEC 17065 body under a mutual recognition agreement (Art. 7.3)", "أو شهادة من جهة ISO/IEC 17065 بموجب اتفاقية اعتراف متبادل (المادة 7.3)", "Или сертификат органа по ISO/IEC 17065 в рамках соглашения о взаимном признании (ст. 7.3)"),
-      b("The models, the manufacturer's signature and the declaration's reference number (Art. 7.4, 8.12)", "الطرازات وتوقيع المصنّع والرقم المرجعي للإعلان (المادتان 7.4 و8.12)", "Модели, подпись изготовителя и регистрационный номер декларации (ст. 7.4, 8.12)"),
-    ],
-    who: b("The manufacturer signs it; the importer keeps it.", "يوقّعه المصنّع، ويحتفظ به المستورد.", "Ее подписывает изготовитель; импортер хранит ее."),
-    you: b("You, from the manufacturer: the declaration it signed, with the CE declaration, the test reports or the certificate behind it.", "أنتم، من المصنّع: الإعلان الذي وقّعه، مع إعلان CE أو تقارير الفحص أو الشهادة التي يستند إليها.", "Вы, от изготовителя: подписанная им декларация вместе с декларацией CE, протоколами испытаний или сертификатом, на которых она основана."),
-    when: b("When CITRA or another authority asks for it.", "عندما تطلبه هيئة الاتصالات أو جهة أخرى.", "Когда ее требует CITRA или другой орган."),
-  },
-  CHEM: {
-    what: b("The Environment Public Authority's approval to import the goods Kuwait's tariff lists under it: chemicals, ozone-depleting substances and the devices that contain them, and wastes (Environment Protection Law 42/2014, Arts. 21, 23, 58, 59).", "موافقة الهيئة العامة للبيئة على استيراد البضائع التي تدرجها التعرفة الكويتية تحتها: المواد الكيميائية، والمواد المستنفدة للأوزون والأجهزة المحتوية عليها، والنفايات (قانون حماية البيئة 42/2014، المواد 21 و23 و58 و59).", "Одобрение Государственного управления по охране окружающей среды на ввоз товаров, которые тариф относит к нему: химические вещества, озоноразрушающие вещества и содержащие их устройства, а также отходы (Закон об охране окружающей среды 42/2014, ст. 21, 23, 58, 59)."),
-    who: b("The importer applies to the Environment Public Authority, with the safety data sheets.", "يتقدّم المستورد إلى الهيئة العامة للبيئة، مع صحائف بيانات السلامة.", "Импортер обращается в Государственное управление по охране окружающей среды с паспортами безопасности."),
-    you: b("You apply to the Environment Public Authority, with the safety data sheets.", "تتقدّمون إلى الهيئة العامة للبيئة، مع صحائف بيانات السلامة.", "Вы обращаетесь в Государственное управление по охране окружающей среды с паспортами безопасности."),
-    when: b("Before the declaration.", "قبل البيان.", "До декларации."),
-  },
-  SDS: {
-    what: b("The safety data sheet for each chemical product.", "صحيفة بيانات السلامة لكل منتج كيميائي.", "Паспорт безопасности на каждый химический продукт."),
-    who: b("The exporter or manufacturer.", "المصدّر أو المصنّع.", "Экспортер или изготовитель."),
-    you: b("You, or the manufacturer.", "أنتم أو المصنّع.", "Вы или изготовитель."),
-    when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
-  },
-  HEALTH: {
-    what: b("The exporting country's certificate that the food is fit for people to eat.", "شهادة الدولة المصدّرة بصلاحية الغذاء للاستهلاك البشري.", "Сертификат страны-экспортера о пригодности продовольствия для употребления в пищу."),
-    who: b("The food or veterinary authority in the exporting country, through the exporter.", "جهة الغذاء أو البيطرة في بلد التصدير، عبر المصدّر.", "Продовольственный или ветеринарный орган страны-экспортера, через экспортера."),
-    you: b("You obtain it from the food or veterinary authority in your country.", "تستخرجونها من جهة الغذاء أو البيطرة في بلدكم.", "Вы получаете его в продовольственном или ветеринарном органе вашей страны."),
-    when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
-  },
-  HALAL: {
-    what: b("Proof that meat and poultry were slaughtered and processed to halal requirements.", "إثبات ذبح اللحوم والدواجن وتصنيعها وفق اشتراطات الحلال.", "Подтверждение того, что мясо и птица забиты и переработаны по требованиям халяль."),
-    who: b("A halal certifier the Public Authority for Food and Nutrition accepts.", "جهة حلال تعتمدها الهيئة العامة للغذاء والتغذية.", "Орган по сертификации халяль, признаваемый Государственным управлением по продовольствию и питанию."),
-    you: b("You obtain it from a halal certifier the Public Authority for Food and Nutrition accepts.", "تستخرجونها من جهة حلال تعتمدها الهيئة العامة للغذاء والتغذية.", "Вы получаете его в органе по сертификации халяль, признаваемом Государственным управлением по продовольствию и питанию."),
-    when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
+    what: b("The declaration of conformity under the EAEU's technical regulations: the applicant declares the goods conform, on test reports, and registers it in Rosaccreditation's register. Customs releases the goods against its number in the declaration.", "The declaration of conformity under the EAEU's technical regulations: the applicant declares the goods conform, on test reports, and registers it in Rosaccreditation's register. Customs releases the goods against its number in the declaration.", "Декларация о соответствии техническим регламентам ЕАЭС: заявитель декларирует соответствие на основании протоколов испытаний и регистрирует ее в реестре Росаккредитации. Таможня выпускает товары по ее номеру в декларации."),
+    shows: [b("The goods, matching the invoice", "The goods, matching the invoice", "Товары, как в инвойсе"), b("The technical regulations they conform to, and the test reports behind it", "The technical regulations they conform to, and the test reports behind it", "Технические регламенты, которым они соответствуют, и протоколы испытаний"), b("Its registration number and validity", "Its registration number and validity", "Регистрационный номер и срок действия")],
+    who: b("An applicant registered in the EAEU: the manufacturer's representative or the importer.", "An applicant registered in the EAEU: the manufacturer's representative or the importer.", "Заявитель, зарегистрированный в ЕАЭС: представитель изготовителя или импортер."),
+    you: b("You, as the applicant, on test reports from an accredited laboratory.", "You, as the applicant, on test reports from an accredited laboratory.", "Вы как заявитель — на основании протоколов испытаний аккредитованной лаборатории."),
+    when: b("Before the declaration.", "Before the declaration.", "До подачи декларации."),
   },
   PHYTO: {
-    what: b("The exporting country's certificate that plants and plant products are free of pests. PAAF's plant resources sector releases them against it.", "شهادة بلد التصدير بخلو النباتات ومنتجاتها من الآفات، ويُفرج عنها قطاع الثروة النباتية في الهيئة العامة للزراعة بموجبها.", "Сертификат страны-экспортера о том, что растения и растительная продукция свободны от вредителей. Сектор растительных ресурсов PAAF выпускает их по нему."),
-    who: b("The plant protection authority in the exporting country, through the exporter.", "جهة وقاية النبات في بلد التصدير، عبر المصدّر.", "Орган по защите растений страны-экспортера, через экспортера."),
-    you: b("You obtain it from the plant protection authority in your country.", "تستخرجونها من جهة وقاية النبات في بلدكم.", "Вы получаете его в органе по защите растений вашей страны."),
-    when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
+    what: b("The exporting country's phytosanitary certificate that the plants or plant products are free of the EAEU's quarantine pests. Rosselkhoznadzor checks it at the point of entry.", "The exporting country's phytosanitary certificate that the plants or plant products are free of the EAEU's quarantine pests. Rosselkhoznadzor checks it at the point of entry.", "Фитосанитарный сертификат страны-экспортера о том, что растения или растительная продукция свободны от карантинных объектов ЕАЭС. Россельхознадзор проверяет его в пункте пропуска."),
+    who: b("The national plant protection organisation of the exporting country, through the exporter.", "The national plant protection organisation of the exporting country, through the exporter.", "Национальная организация по карантину и защите растений страны-экспортера, через экспортера."),
+    you: b("You obtain it from the plant protection organisation of your country.", "You obtain it from the plant protection organisation of your country.", "Вы получаете его в организации по карантину и защите растений вашей страны."),
+    when: b("Before the goods ship.", "Before the goods ship.", "До отгрузки товаров."),
   },
   VET: {
-    what: b("The exporting country's official veterinary health certificate: the animals or animal products, their marks and origin, examined just before shipment and free of the diseases PAAF sets (GCC Veterinary Quarantine Law, Art. 5); for animal feed, free of disease, toxins and forbidden matter (Art. 22). PAAF's animal health department releases them against it.", "الشهادة الصحية البيطرية الرسمية من بلد التصدير: الحيوانات أو المنتجات الحيوانية وعلاماتها ومنشؤها، فُحصت قبل الشحن مباشرة وخالية من الأمراض التي تحددها الهيئة (قانون الحجر البيطري الخليجي، المادة 5)؛ وللأعلاف خلوها من الأمراض والسموم والمواد المحرمة (المادة 22). وتُفرج عنها إدارة الصحة الحيوانية في الهيئة العامة للزراعة بموجبها.", "Официальный ветеринарный сертификат страны-экспортера: животные или продукция животного происхождения, их маркировка и происхождение, осмотр непосредственно перед отгрузкой и отсутствие болезней, установленных PAAF (Закон ССАГПЗ о ветеринарном карантине, ст. 5); для кормов — отсутствие болезней, токсинов и запрещенных веществ (ст. 22). Департамент здоровья животных PAAF выпускает товары по нему."),
-    who: b("The veterinary authority in the exporting country, through the exporter.", "الجهة البيطرية في بلد التصدير، عبر المصدّر.", "Ветеринарный орган страны-экспортера, через экспортера."),
-    you: b("You obtain it from the veterinary authority in your country.", "تستخرجونها من الجهة البيطرية في بلدكم.", "Вы получаете его в ветеринарном органе вашей страны."),
-    when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
-  },
-  TEMP: {
-    what: b("The record of the temperature chilled or frozen food travelled at, for the whole journey, from the container's or the hold's logger (PAFN Resolution 6/2023, Art. 1, 18).", "سجل درجات الحرارة التي نُقلت بها الأغذية المبردة أو المجمدة طيلة الرحلة، من جهاز التسجيل في الحاوية أو العنبر (قرار الهيئة العامة للغذاء والتغذية 6/2023، المادتان 1 و18).", "Запись температуры, при которой охлажденное или замороженное продовольствие перевозилось на всем пути, по регистратору контейнера или трюма (Постановление PAFN 6/2023, ст. 1, 18)."),
-    who: b("The carrier, through its agent in Kuwait.", "الناقل، عبر وكيله في الكويت.", "Перевозчик, через своего агента в России."),
-    you: b("You give the logger's record for the journey.", "تقدّمون سجل جهاز التسجيل للرحلة.", "Вы представляете запись регистратора за весь путь."),
-    when: b("When the goods arrive.", "عند وصول البضاعة.", "По прибытии товаров."),
-  },
-  MASTER: {
-    what: b("The ship's master's or the aircraft captain's report on any deaths among live animals on the voyage, and that they met no diseased animals and called at no infected area (GCC Veterinary Quarantine Law, Art. 5).", "تقرير ربان السفينة أو قائد الطائرة عن أي نفوق بين الحيوانات الحية أثناء الرحلة، وأنها لم تخالط حيوانات مصابة ولم تمر بمناطق موبوءة (قانون الحجر البيطري الخليجي، المادة 5).", "Отчет капитана судна или командира воздушного судна о падеже живых животных в пути, а также о том, что они не встречали больных животных и не заходили в зараженные районы (Закон ССАГПЗ о ветеринарном карантине, ст. 5)."),
-    who: b("The master or captain, through the carrier's agent in Kuwait.", "الربان أو قائد الطائرة، عبر وكيل الناقل في الكويت.", "Капитан или командир, через агента перевозчика в России."),
-    you: b("You give the master's or captain's report.", "تقدّمون تقرير الربان أو قائد الطائرة.", "Вы представляете отчет капитана или командира."),
-    when: b("On arrival, before the animals are unloaded.", "عند الوصول، قبل تفريغ الحيوانات.", "По прибытии, до выгрузки животных."),
+    what: b("The exporting country's veterinary certificate for the consignment, in the form agreed for the EAEU: the animals or animal products, their origin, and the veterinary requirements they meet. Rosselkhoznadzor checks it at the point of entry.", "The exporting country's veterinary certificate for the consignment, in the form agreed for the EAEU: the animals or animal products, their origin, and the veterinary requirements they meet. Rosselkhoznadzor checks it at the point of entry.", "Ветеринарный сертификат страны-экспортера на партию по форме, согласованной для ЕАЭС: животные или продукция животного происхождения, их происхождение и выполнение ветеринарных требований. Россельхознадзор проверяет его в пункте пропуска."),
+    who: b("The veterinary service of the exporting country, through the exporter.", "The veterinary service of the exporting country, through the exporter.", "Ветеринарная служба страны-экспортера, через экспортера."),
+    you: b("You obtain it from the veterinary service of your country.", "You obtain it from the veterinary service of your country.", "Вы получаете его в ветеринарной службе вашей страны."),
+    when: b("Before the goods ship.", "Before the goods ship.", "До отгрузки товаров."),
   },
   CITES: {
-    what: b("The exporting country's permit under the Convention on International Trade in Endangered Species (CITES). For caviar, PAFN asks for the country of origin's approval of its export (PAFN arrival documents, item 17).", "تصريح بلد التصدير بموجب اتفاقية الاتجار الدولي بالأنواع المهددة بالانقراض (سايتس). وللكافيار تطلب الهيئة العامة للغذاء والتغذية موافقة بلد المنشأ على تصديره (مستندات الوصول، البند 17).", "Разрешение страны-экспортера по Конвенции о международной торговле видами дикой фауны и флоры, находящимися под угрозой исчезновения (СИТЕС). Для икры PAFN требует одобрения ее вывоза страной происхождения (документы PAFN при прибытии, п. 17)."),
-    who: b("The CITES authority of the exporting country, through the exporter.", "سلطة سايتس في بلد التصدير، عبر المصدّر.", "Административный орган СИТЕС страны-экспортера, через экспортера."),
-    you: b("You obtain it from your country's CITES authority.", "تستخرجونه من سلطة سايتس في بلدكم.", "Вы получаете его в административном органе СИТЕС вашей страны."),
-    when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
-  },
-  COA: {
-    what: b("A laboratory's analysis of the batch. For ground red pepper, an original certificate from the country of origin that it is free of Sudan I and Para red (PAFN arrival documents, item 16); for medical products, the finished product's analysis, or for medical devices the batch's quality conformity certificate (MOH Resolution 340/2025, Art. 3).", "تحليل مختبري للتشغيلة. وللفلفل الأحمر المطحون شهادة أصلية من بلد المنشأ بخلوه من صبغتي السودان والبارا ريد (مستندات الوصول، البند 16)؛ وللمنتجات الطبية تحليل المنتج في شكله النهائي، أو شهادة مطابقة جودة التشغيلة للأجهزة الطبية (قرار وزارة الصحة 340/2025، المادة 3).", "Лабораторный анализ партии. Для молотого красного перца — оригинал сертификата страны происхождения о том, что он не содержит Судана I и пара-красного (документы PAFN при прибытии, п. 16); для медицинской продукции — анализ готового продукта, для медицинских изделий — сертификат соответствия качества партии (Постановление Минздрава 340/2025, ст. 3)."),
-    who: b("The manufacturer or its laboratory, through the exporter.", "الشركة المصنعة أو مختبرها، عبر المصدّر.", "Изготовитель или его лаборатория, через экспортера."),
-    you: b("You give the laboratory's analysis for the batch.", "تقدّمون تحليل المختبر للتشغيلة.", "Вы представляете лабораторный анализ партии."),
-    when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
+    what: b("The exporting country's permit under the Convention on International Trade in Endangered Species (CITES); Rosprirodnadzor issues the import permit for the species.", "The exporting country's permit under the Convention on International Trade in Endangered Species (CITES); Rosprirodnadzor issues the import permit for the species.", "Разрешение страны-экспортера по Конвенции о международной торговле видами дикой фауны и флоры (СИТЕС); разрешение на ввоз вида выдает Росприроднадзор."),
+    who: b("The CITES authority of the exporting country, through the exporter.", "The CITES authority of the exporting country, through the exporter.", "Административный орган СИТЕС страны-экспортера, через экспортера."),
+    you: b("You obtain it from your country's CITES authority.", "You obtain it from your country's CITES authority.", "Вы получаете его в административном органе СИТЕС вашей страны."),
+    when: b("Before the goods ship.", "Before the goods ship.", "До отгрузки товаров."),
   },
   AGENCY: {
-    what: b("An approval, licence or permit Kuwait's tariff or law requires from another agency before these goods are imported, such as Kuwait Petroleum Corporation's approval for fuels or the Ministry of Interior's licence for weapons. The agency decides in its own system; the file carries its approval.", "موافقة أو ترخيص أو تصريح تشترطه التعرفة الكويتية أو القانون من جهة أخرى قبل استيراد هذه البضاعة، مثل موافقة مؤسسة البترول الكويتية للوقود أو ترخيص وزارة الداخلية للأسلحة. تقرر الجهة في نظامها، ويحمل الملف موافقتها.", "Одобрение, лицензия или разрешение другого органа, которые тариф или закон Кувейта требует до ввоза этих товаров, например одобрение Kuwait Petroleum Corporation для топлива или лицензия Министерства внутренних дел для оружия. Орган принимает решение в своей системе; досье содержит его одобрение."),
-    who: b("Applied for by the importer or its broker at the agency the item names.", "يتقدم بطلبه المستورد أو مخلّصه لدى الجهة المذكورة في البند.", "Запрашивается импортером или его таможенным представителем в органе, указанном в пункте."),
-    you: b("You or your broker apply at the agency the item names, and put its approval on the file.", "تتقدّمون أنتم أو مخلّصكم بطلبه لدى الجهة المذكورة في البند، وتضعون موافقتها في الملف.", "Вы или ваш таможенный представитель обращаетесь в орган, указанный в пункте, и прикладываете его одобрение к досье."),
-    when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
-  },
-  FOOD: {
-    what: b("The Public Authority for Food and Nutrition's release for food. Samples may be taken for testing before release.", "إفراج الهيئة العامة للغذاء والتغذية عن الأغذية، وقد تُسحب عينات للفحص قبل الإفراج.", "Выпуск продовольствия Государственным управлением по продовольствию и питанию. До выпуска могут быть отобраны пробы для испытаний."),
-    who: b("Applied for by the importer or its broker at the Public Authority for Food and Nutrition.", "يتقدم بطلبه المستورد أو مخلّصه لدى الهيئة العامة للغذاء والتغذية.", "Запрашивается импортером или его таможенным представителем в Государственном управлении по продовольствию и питанию."),
-    you: b("You or your broker apply at the Public Authority for Food and Nutrition.", "تتقدّمون أنتم أو مخلّصكم بطلبه لدى الهيئة العامة للغذاء والتغذية.", "Вы или ваш таможенный представитель обращаетесь в Государственное управление по продовольствию и питанию."),
-    when: b("Before the declaration is released.", "قبل الإفراج عن البيان.", "До выпуска по декларации."),
+    what: b("A licence, permit or conclusion another body issues before these goods are imported, as the EAEU's single list of goods under bans or restrictions sets: the Ministry of Industry and Trade's licence, the FSB's notification for encryption, Roskomnadzor's conclusion for radio equipment.", "A licence, permit or conclusion another body issues before these goods are imported, as the EAEU's single list of goods under bans or restrictions sets: the Ministry of Industry and Trade's licence, the FSB's notification for encryption, Roskomnadzor's conclusion for radio equipment.", "Лицензия, разрешение или заключение, которое другой орган выдает до ввоза этих товаров, как устанавливает Единый перечень товаров, к которым применяются запреты или ограничения: лицензия Минпромторга, нотификация ФСБ на шифровальные средства, заключение Роскомнадзора на радиоэлектронные средства."),
+    who: b("Applied for by the importer at the body the item names.", "Applied for by the importer at the body the item names.", "Импортер обращается в орган, указанный в позиции."),
+    you: b("You apply at the body the item names, and put its document on the file.", "You apply at the body the item names, and put its document on the file.", "Вы обращаетесь в указанный орган и прикладываете его документ к досье."),
+    when: b("Before the declaration.", "Before the declaration.", "До подачи декларации."),
   },
   PAAF: {
-    what: b("The Public Authority for Agriculture Affairs and Fish Resources' import permit: plants and produce from its plant resources sector, animals and animal products from its animal health department, pesticides once registered, and fish and shrimp PAFN releases (GCC Agricultural Quarantine Law, Art. 15; GCC Veterinary Quarantine Law, Art. 3; GCC Pesticides Law, Art. 4).", "إذن الاستيراد من الهيئة العامة لشؤون الزراعة والثروة السمكية: من قطاع الثروة النباتية للنباتات والمنتجات الزراعية، ومن إدارة الصحة الحيوانية للحيوانات ومنتجاتها، وللمبيدات بعد تسجيلها، وللأسماك والروبيان التي تفرج عنها الهيئة العامة للغذاء والتغذية (قانون الحجر الزراعي الخليجي، المادة 15؛ قانون الحجر البيطري الخليجي، المادة 3؛ قانون المبيدات الخليجي، المادة 4).", "Разрешение на ввоз Государственного управления по делам сельского хозяйства и рыбных ресурсов: растения и растительная продукция — от его сектора растительных ресурсов, животные и продукция животного происхождения — от департамента здоровья животных, пестициды — после регистрации, а рыба и креветки — для выпуска PAFN (Закон ССАГПЗ о сельскохозяйственном карантине, ст. 15; Закон ССАГПЗ о ветеринарном карантине, ст. 3; Закон ССАГПЗ о пестицидах, ст. 4)."),
-    shows: [PAAF_GOODS],
-    who: b("The importer applies to the Public Authority for Agriculture Affairs and Fish Resources with the supplier's proforma invoice, and sends the permit to the supplier.", "يتقدّم المستورد إلى الهيئة العامة لشؤون الزراعة والثروة السمكية بالفاتورة المبدئية من المورد، ويرسل الإذن إلى المورد.", "Импортер обращается в Государственное управление по делам сельского хозяйства и рыбных ресурсов с проформой-инвойсом поставщика и направляет разрешение поставщику."),
-    you: b("You apply to the Public Authority for Agriculture Affairs and Fish Resources with the supplier's proforma invoice, and send the permit to your supplier.", "تتقدّمون إلى الهيئة العامة لشؤون الزراعة والثروة السمكية بالفاتورة المبدئية من المورد، وترسلون الإذن إلى مورّدكم.", "Вы обращаетесь в Государственное управление по делам сельского хозяйства и рыбных ресурсов с проформой-инвойсом поставщика и направляете разрешение поставщику."),
-    when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
+    what: b("Rosselkhoznadzor's permit to import live animals, their genetic material or feed, applied for in FGIS Argus. It sets the conditions the exporting country's veterinary certificate must meet.", "Rosselkhoznadzor's permit to import live animals, their genetic material or feed, applied for in FGIS Argus. It sets the conditions the exporting country's veterinary certificate must meet.", "Разрешение Россельхознадзора на ввоз живых животных, генетического материала или кормов, оформляемое во ФГИС «Аргус». Оно устанавливает условия, которым должен отвечать ветеринарный сертификат страны-экспортера."),
+    shows: [PAAF_GOODS, b("The conditions the exporting country's veterinary certificate must meet", "The conditions the exporting country's veterinary certificate must meet", "Условия, которым должен отвечать ветеринарный сертификат страны-экспортера")],
+    who: b("The importer applies to Rosselkhoznadzor in FGIS Argus, and sends the permit to the supplier.", "The importer applies to Rosselkhoznadzor in FGIS Argus, and sends the permit to the supplier.", "Импортер подает заявление в Россельхознадзор во ФГИС «Аргус» и направляет разрешение поставщику."),
+    you: b("You apply to Rosselkhoznadzor in FGIS Argus, and send the permit to your supplier.", "You apply to Rosselkhoznadzor in FGIS Argus, and send the permit to your supplier.", "Вы подаете заявление в Россельхознадзор во ФГИС «Аргус» и направляете разрешение поставщику."),
+    when: b("Before the goods ship.", "Before the goods ship.", "До отгрузки товаров."),
   },
   MOH: {
-    what: b("The Ministry of Health's clearance: medicines and herbal products, medical devices, tobacco, pest control products and radiation sources, as Kuwait's tariff lists them.", "تخليص وزارة الصحة: الأدوية والمنتجات العشبية والأجهزة الطبية والتبغ ومبيدات الآفات والمصادر المشعة، كما تدرجها التعرفة الكويتية.", "Разрешение Министерства здравоохранения: лекарства и растительные препараты, медицинские изделия, табак, средства борьбы с вредителями и источники излучения — как их отмечает тариф."),
-    who: b("Applied for by the importer or its broker through the Ministry of Health's clearance e-service.", "يتقدم بطلبه المستورد أو مخلّصه عبر خدمة التخليص الإلكترونية لوزارة الصحة.", "Запрашивается импортером или его таможенным представителем через электронную услугу Министерства здравоохранения."),
-    you: b("You or your broker apply through the Ministry of Health's clearance e-service.", "تتقدّمون أنتم أو مخلّصكم بطلبه عبر خدمة التخليص الإلكترونية لوزارة الصحة.", "Вы или ваш таможенный представитель обращаетесь через электронную услугу Министерства здравоохранения."),
-    when: b("Before the declaration.", "قبل البيان.", "До декларации."),
+    what: b("The registration certificate of a medicine (the Ministry of Health) or of a medical device (Roszdravnadzor): only registered medicines and devices are imported for circulation.", "The registration certificate of a medicine (the Ministry of Health) or of a medical device (Roszdravnadzor): only registered medicines and devices are imported for circulation.", "Регистрационное удостоверение лекарственного препарата (Минздрав России) или медицинского изделия (Росздравнадзор): для обращения ввозятся только зарегистрированные."),
+    who: b("The holder of the registration: the manufacturer or its representative; the importer has a copy.", "The holder of the registration: the manufacturer or its representative; the importer has a copy.", "Держатель регистрационного удостоверения — изготовитель или его представитель; у импортера есть копия."),
+    you: b("You give a copy from the holder of the registration, its number as the state register shows it.", "You give a copy from the holder of the registration, its number as the state register shows it.", "Вы представляете копию от держателя удостоверения с номером, как он указан в государственном реестре."),
+    when: b("Before the goods ship.", "Before the goods ship.", "До отгрузки товаров."),
+  },
+  SGR: {
+    what: b("The certificate of state registration of a product the EAEU's single sanitary requirements name: it shows the product meets them, and stands in the EEC's single register.", "The certificate of state registration of a product the EAEU's single sanitary requirements name: it shows the product meets them, and stands in the EEC's single register.", "Свидетельство о государственной регистрации продукции, названной в Едином перечне: подтверждает соответствие единым санитарным требованиям и внесено в Единый реестр ЕЭК."),
+    who: b("Rospotrebnadzor issues it to the manufacturer or the importer.", "Rospotrebnadzor issues it to the manufacturer or the importer.", "Выдает Роспотребнадзор изготовителю или импортеру."),
+    you: b("You apply to Rospotrebnadzor, or give the number of the manufacturer's registration.", "You apply to Rospotrebnadzor, or give the number of the manufacturer's registration.", "Вы обращаетесь в Роспотребнадзор или указываете номер СГР изготовителя."),
+    when: b("Before the declaration.", "Before the declaration.", "До подачи декларации."),
   },
 };
 

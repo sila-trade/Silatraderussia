@@ -5,7 +5,7 @@ import { kwDay } from "../../web/src/lib/format";
 import { kgIn, unitIn } from "../../web/src/lib/i18n";
 import { asksLineCode, entryMissing, entryProblem, startEntry, toOrderOffered } from "@core/entry-rules";
 import { makers, packedLines, sheetDuty, sheetRows, sheetSource } from "@core/filing";
-import { banksToName, blDraft, brokersToName, goodToAdd, goodToAddFrom, goodsLines, runChecks } from "@core/engine";
+import { banksToName, blDraft, brokersToName, goodToAdd, goodsLines, runChecks } from "@core/engine";
 import { docNamed, docOn, entryKind } from "@core/catalog";
 import { surrenderTitle } from "@core/acts-words";
 import { checklistCard } from "@core/checklist-card";
@@ -592,16 +592,15 @@ describe("each supplier adds its own certificate of origin, and each line's anti
 });
 
 describe("a document good to add is asked of each supplier whose goods call for it, until each has sent one (D542, M8 F85)", () => {
-  it("the certificate of origin and the KUCAS report name both suppliers; one drops off once it sends its certificate", () => {
+  it("the certificate of origin names both suppliers; one drops off once it sends its certificate", () => {
     const id = open({ codes: ["6910100000"], others: [{ exporter: "jebel", codes: ["6907221000"], origin: "CN" }] });
     const asks = () => { const c = checklistCard(st, file(id), "gulf", Date.parse(AT)); return Object.fromEntries(c.data.extra.map((r, k) => [r.type, c.asks[k]?.en])); };
     const both = `Ask ${st.orgs.ningbo.short.en} and ${st.orgs.jebel.short.en} for it, each for its own goods`;
-    expect(asks()).toMatchObject({ COO: both, KTIR: both });
+    expect(asks()).toMatchObject({ COO: both });
     FORM.addDocument(st, actor("jebel"), id, "COO", pdf("COO-jebel"), { number: "CCPIT-26-1", date: "2026-09-30", form: "general", issuedIn: "CN", producerName: "Guangdong Winto Ceramics Co. Ltd." } as never);
     expect(asks().COO).toBe(`Ask ${st.orgs.ningbo.short.en} for it`);
     FORM.addDocument(st, actor("ningbo"), id, "COO", pdf("COO-ningbo"), { number: "CCPIT-26-2", date: "2026-09-30", form: "general", issuedIn: "CN" } as never);
     expect(goodToAdd(st, file(id)).some((r) => r.type === "COO")).toBe(false);
-    expect(goodToAddFrom(st, file(id), goodToAdd(st, file(id)).find((r) => r.type === "KTIR")!)).toEqual(["ningbo", "jebel"]);
   });
 });
 
@@ -668,7 +667,7 @@ describe("a broker's client card names what is still needed, never \"nothing out
 
 describe("a brokerage invited by e-mail is waited on to register first, on the lead as in the steps (D626, manual run 3)", () => {
   it("the importer's lead says it is to register, never that the appointment is in its requests", () => {
-    const id = open({ broker: undefined });
+    const id = open({ broker: undefined, codes: ["6907211000"] });
     COMMANDS.appointBrokerByEmail(st, imp, "office@newbrokerage.example", true, id);
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     const v = viewFor(st, "gulf"), me = { ws: "trade", org: v.orgs.gulf, person: v.people["p-fatima"], actor: imp, admin: true, licensed: true, st: v };

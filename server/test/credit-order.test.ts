@@ -100,7 +100,7 @@ describe("under a letter of credit", () => {
     // the importer's own signed copy of the credit counts
     FORM.submitDocument(st, imp, id, item(id, "LC").key, pdf("lc"), "member", undefined, { number: "ILC-26-1", currency: "USD", total: 30000 });
     const r = asked(id)!;
-    expect(r.keys).toEqual(expect.arrayContaining([item(id, "INV").key, item(id, "PL").key]));
+    expect(r.keys).toEqual(expect.arrayContaining([item(id, "INV").key]));
     expect(seesDoc(st, file(id), "ningbo", item(id, "LC").doc!)).toBe(true);
     FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf("inv"), "link", undefined, { number: "INV-1" });
     // the credit is no one's to be sent: not the broker's, not customs', not an agency's

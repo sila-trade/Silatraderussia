@@ -264,7 +264,9 @@ export function stepOfEvent(ev: string, steps: Pick<Step, "key" | "items">[]): S
   const [k, v = ""] = ev.split(":");
   if (ev === "in:seller-docs" || ev === "asked:seller-docs") return on("supplier");
   if (ev === "in:transport" || ev === "loaded" || (k === "asked" && v.startsWith("transport"))) return on("shipping");
-  if (ev === "in:permits-first") return on("approvals");
+  // (the permits the goods need before they ship: an approvals step holding only what is due before the declaration,
+  // a declaration of conformity, is no permit the shipment waits on)
+  if (ev === "in:permits-first") return steps.some((x) => x.key === "approvals" && x.items.some((i) => i.due === "before_shipping")) ? "approvals" : undefined;
   if (k === "in") return steps.find((x) => x.items.some((i) => i.type === v))?.key;
   if (ev === "credit:asked" || ev === "credit:in") return on("credit");
   if (ev === "advance:received") return on("advance");

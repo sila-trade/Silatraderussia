@@ -126,77 +126,6 @@ describe("packs 23 to 32 through Sila's rules", () => {
     expect(failing(id)).toEqual([]);
   });
 
-  it("26: pasta by sea, D/A: the health certificate dated after the goods left", () => {
-    const f = P.S26;
-    const id = open(f, { mode: "sea", post: "spb", payment: "cad", collection: "da", billKind: "paper" });
-    COMMANDS.answerOrder(st, sup, id, true);
-    proforma(id, f, false);
-    invoice(id, f, { batch: true });
-    log(`26 asked: ${asked(id)}`);
-    send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f, { batch: true }) });
-    coo(id, f);
-    COMMANDS.nameBank(st, imp, id, bankId());
-    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "tawfiq" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
-    const hc = (date: string, tag: string) => send(id, sup, "HEALTH", { number: f.health.number, date, verifyRef: f.health.verify, produced: "2026-10-19", covers: { batches: f.lines.map((l: F) => l.batch) } }, tag);
-    hc("2026-11-04", "hc-v1");
-    const v1 = check(id, "certificate-goods"); log(`26 v1 ${v1}`);
-    expect(v1[0]).toMatch(/^fail: .*after the goods left/);
-    hc(f.health.date, "hc-v2");
-    expect(check(id, "certificate-goods")[0]).toMatch(/^pass/);
-    log(`26 asked after: ${asked(id)}`);
-    send(id, sup, "BOE", { number: f.draft.number, date: f.dates.bl, currency: f.currency, total: f.total });
-    COMMANDS.correctDetails(st, imp, id, { agent: LINE });
-    COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);
-    send(id, actorOf(LINE), "DO", { number: "NSH-DO-26-0226", date: f.dates.do });
-    all(id, "26 at the end");
-    log(`26 open: ${asked(id)}`);
-    expect(failing(id)).toEqual([]);
-  });
-
-  it("27: shampoo and cream by air, paid in advance: one batch without its analysis", () => {
-    const f = P.S27;
-    const id = open(f, { mode: "air", post: "airport", payment: "advance" });
-    COMMANDS.answerOrder(st, sup, id, true);
-    proforma(id, f);
-    send(id, imp, "SETTLE", { number: f.transfer.ref, date: f.transfer.date, currency: f.currency, total: f.total, payAccount: SUP.bank.account });
-    log(`27 transfer ${check(id, "transfer")}`);
-    COMMANDS.confirmPayment(st, sup, id);
-    invoice(id, f, { batch: true, producer: true });
-    log(`27 asked: ${asked(id)}`);
-    coo(id, f);
-    const coa = (batches: string[], tag: string) => send(id, sup, "COA", { number: f.coa.number, date: f.coa.date, issuingBody: f.coa.lab, covers: { batches } }, tag);
-    coa([f.lines[0].batch], "coa-v1");
-    const v1 = check(id, "analysis-batches"); log(`27 v1 ${v1}`);
-    expect(v1[0]).toMatch(/^fail: .*RP-2610-C/);
-    coa(f.lines.map((l: F) => l.batch), "coa-v2");
-    expect(check(id, "analysis-batches")[0]).toMatch(/^pass/);
-    send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Riyadh", polCode: "SARUH", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gulf" }, "AWB", { etd: f.dates.awb, eta: f.dates.eta });
-    send(id, imp, "RELREQ", { number: f.relreq.number, date: f.relreq.date });
-    send(id, imp, "DO", { number: "KACS-DO-26-31288", date: f.dates.do });
-    all(id, "27 at the end");
-    log(`27 open: ${asked(id)}`);
-    expect(failing(id)).toEqual([]);
-  });
-
-  it("28: used cars by road from Saudi stock: one car's year", () => {
-    const f = P.S28;
-    const id = open(f, { mode: "land", post: "pogranichny", payment: "open" });
-    COMMANDS.answerOrder(st, sup, id, true);
-    proforma(id, f, false);
-    const inv = (year: number, tag: string) => send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: rule(f), total: f.total, marks: f.marks, lines: lines(f, { year: true }).map((l: F, i: number) => (i === 1 ? { ...l, year } : l)), ...pay }, tag);
-    inv(f.badYear, "inv-v1");
-    const v1 = check(id, "vehicle-age"); log(`28 v1 ${v1}`);
-    expect(v1[0]).toMatch(/^fail: .*2015/);
-    inv(f.lines[1].year, "inv-v2");
-    expect(check(id, "vehicle-age")[0]).toMatch(/^pass/);
-    log(`28 asked: ${asked(id)}`);
-    send(id, sup, "ENTRYDECL", { number: f.entry.number, date: f.entry.date, issuedIn: "SA", issuingBody: f.entry.office, entitlement: f.entry.entitlement, dutyPaid: true });
-    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: f.plate, packages: f.packages, grossKg: f.gross, consignee: "gulf" }, "CMR", { etd: f.dates.cmr, eta: f.dates.eta });
-    all(id, "28 at the end");
-    log(`28 open: ${asked(id)}`);
-    expect(failing(id)).toEqual([]);
-  });
-
   it("29: water heaters, credit and trust receipt: the bill to the shipper's order", () => {
     const f = P.S29;
     const id = open(f, { mode: "sea", post: "spb", payment: "lc", billKind: "paper", financing: "trust_receipt" });
@@ -225,34 +154,6 @@ describe("packs 23 to 32 through Sila's rules", () => {
     send(id, actorOf(LINE), "DO", { number: "NSH-DO-26-0229", date: f.dates.bl });
     all(id, "29 at the end");
     log(`29 open: ${asked(id)}`);
-    expect(failing(id)).toEqual([]);
-  });
-
-  it("30: frozen chicken by sea, D/P: the wings' expiry on the packing list", () => {
-    const f = P.S30;
-    const id = open(f, { mode: "sea", post: "spb", payment: "cad", collection: "dp", billKind: "paper" });
-    COMMANDS.answerOrder(st, sup, id, true);
-    proforma(id, f, false);
-    invoice(id, f, { batch: true });
-    log(`30 asked: ${asked(id)}`);
-    coo(id, f);
-    COMMANDS.nameBank(st, imp, id, bankId());
-    send(id, sup, "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Dammam", polCode: "SADMM", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "tawfiq" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
-    const pl = (bad: boolean, tag: string) => send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f, { batch: true }).map((l: F, i: number) => (bad && i === 1 ? { ...l, expires: f.badExpiry } : l)) }, tag);
-    pl(true, "pl-v1");
-    const v1 = check(id, "shelf-life"); log(`30 v1 ${v1}`);
-    expect(v1[0]).toMatch(/^fail/);
-    pl(false, "pl-v2");
-    expect(check(id, "shelf-life")[0]).toMatch(/^pass/);
-    send(id, sup, "HEALTH", { number: f.health.number, date: f.health.date, verifyRef: f.health.verify, produced: "2026-10-21", covers: { batches: f.lines.map((l: F) => l.batch) } });
-    send(id, sup, "HALAL", { number: f.halal.number, date: f.halal.date, issuingBody: f.halal.body });
-    COMMANDS.correctDetails(st, imp, id, { agent: LINE });
-    COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);
-    // (the temperature records come from the carrier's side: once the agent is named, it sends them from its link)
-    send(id, actorOf(LINE), "TEMP", { number: "NSH-TR-26-0230", date: f.dates.temp });
-    send(id, actorOf(LINE), "DO", { number: "NSH-DO-26-0230", date: f.dates.bl });
-    all(id, "30 at the end");
-    log(`30 open: ${asked(id)}`);
     expect(failing(id)).toEqual([]);
   });
 

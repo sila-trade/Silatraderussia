@@ -160,10 +160,10 @@ export function agencyNoteWords(o: Pick<Org, "id" | "agencies" | "short">, side:
   return parts.length ? b(parts.map((x) => x.en).join(" · "), parts.map((x) => x.ar).join(" · ")) : undefined;
 }
 
-/** What a refusal does to the supplier: it goes on its record; under the food scheme two make its food high risk. */
+/** What a refusal does to the supplier: it goes on its record; at a desk that controls the goods at the border, its next consignments come under enhanced laboratory control (agency.ts lineRisk). */
 export function refusalRecordWords(org: Pick<Org, "id" | "agencies">, supplier?: Bi): Bi {
   const exp = supplier ?? b("the supplier", "المورد", "поставщик");
-  return regimeOf(org)?.scheme === "food"
+  return regimeOf(org)?.scheme === "quarantine"
     ? renderBi(msg("agency.refusalRecordWords.1", { exp: { text: exp, owns: true } }))
     : renderBi(msg("agency.refusalRecordWords.2", { exp: { text: exp, owns: true } }));
 }

@@ -118,8 +118,9 @@ describe("a document sent into a file", () => {
     const v2 = itemOf("INV").doc!;
     expect(v2).not.toBe(v1);
     expect(seesDoc(st, file(), "mirqab", v2)).toBe(false);
-    // and, the file shared with customs, the agency its goods need (PAI) is suggested as well
-    expect(toRelease(st, file()).find((p) => p.doc === v2)?.to.sort()).toEqual(["kgac", "mirqab", "pai"]);
+    // and, the file shared with customs, customs too (no body controls these lamps at the border: their certificate of
+    // conformity is customs' to check)
+    expect(toRelease(st, file()).find((p) => p.doc === v2)?.to.sort()).toEqual(["kgac", "mirqab"]);
   });
 
   it("in a new version reaches whoever had the one before, by itself on a file that sends automatically", () => {

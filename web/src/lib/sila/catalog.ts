@@ -158,9 +158,10 @@ export const billOn = (s: (Pick<Shipment, "mode" | "billKind"> & { bulk?: true; 
  * shipment doesn't carry them; the checks and the declaration sheet read them from the account.
  */
 export const PAPER_TYPES: DocType[] = ["CR", "IL", "SIG", "KCCI", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "KPALIC", "AGENTAPPT", "CARRIAGE"];
-/** The certificates an agency takes as originals at the port: PAFN's health and halal certificates (Resolution 6/2023
- * Art. 18), PAAF's phytosanitary certificate. */
-export const ORIGINAL_CERTS: DocType[] = ["HEALTH", "HALAL", "PHYTO"];
+/** The certificates that go with the consignment as originals for the body at the border post: the exporting country's
+ * veterinary certificate (Решение КТС № 317, the Regulation on veterinary control) and phytosanitary certificate
+ * (Решение Совета ЕЭК № 157), which Россельхознадзор checks against the goods. */
+export const ORIGINAL_CERTS: DocType[] = ["VET", "PHYTO"];
 /**
  * Documents issued in the exporting country about the goods or their shipment. Customs or an agency can ask for one the
  * file doesn't list yet (a certificate of analysis, a fumigation certificate): the question goes to the exporter.
@@ -610,7 +611,7 @@ export const DOC_GROUPS = {
   sea: ["BL", "EBL", "HBL", "FBL", "SWB", "BIMCO"],
   air: ["AWB", "HAWB"],
   road: ["CMR", "TIR"],
-  certificate: ["HEALTH", "PHYTO", "VET", "HALAL", "FOOD", "PAAF", "MOH", "KTIR", "GTEC", "COC", "TYPE", "DOCONF", "CHEM", "AGENCY", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "DUALUSE", "CITES"],
+  certificate: ["HEALTH", "PHYTO", "VET", "HALAL", "FOOD", "PAAF", "SGR", "MOH", "KTIR", "GTEC", "COC", "TYPE", "DOCONF", "CHEM", "AGENCY", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "DUALUSE", "CITES"],
   /** what the goods cost to carry and insure to Kuwait, which customs adds to the price where the price leaves it out */
   charges: ["FREIGHT", "INSCERT", "INSPOL"],
   paper: ["IL", "CR", "KCCI", "SIG", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "KPALIC", "AGENTAPPT", "CARRIAGE"],

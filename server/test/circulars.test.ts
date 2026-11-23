@@ -19,7 +19,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 const AT = "2026-10-01T09:00:00.000Z";
 const reviewer = { org: "sila", person: "p-mariam" }, importer = { org: "gulf", person: "p-fatima" };
 let st: State;
-const open = (codes: string[], country: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", payment: "open", billKind: "swb", share: true, codes }) as string;
+const open = (codes: string[], country: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const ban = (over: object = {}) => COMMANDS.publishBan(st, reviewer, { body: "kgac", ref: "Circular 31/2026", issued: "2026-03-31T09:00:00+03:00", product: { en: "Poultry and its products", ar: "الدواجن ومنتجاتها" }, hazard: { en: "avian influenza", ar: "إنفلونزا الطيور" }, hs: ["0207"], countries: ["CN"], ...over });
 
@@ -51,7 +51,7 @@ describe("reading a circular by fixed rules", () => {
     const x = impactOf(st, "Poultry from China is barred (KGAC circular)");
     expect(x.countries).toEqual(["CN"]);
     expect(x.files).toContain(id);
-    expect(x.requirements).toContain("pafn-health-cert");
+    expect(x.requirements).toContain("vet-certificate");
     // from another country, the file is not touched
     expect(impactOf(st, "Poultry from Brazil is barred").files).not.toContain(id);
   });
@@ -89,15 +89,15 @@ describe("a ban the reviewer records from a body's circular", () => {
     expect(runChecks(st, file(hit)).find((x) => x.key === "measures")).toBeUndefined();
   });
 
-  it("carries an agency's precautionary measure, every consignment sampled, as its circular orders it (PAFN Resolution 6/2023 Art. 57–58)", () => {
+  it("carries a body's measure, every consignment sampled under enhanced laboratory control, as its directive orders it", () => {
     const id = open(["0406301000"], "AE");
-    ban({ body: "pafn", ref: "PAFN-PM-26-044", hs: ["040630"], countries: ["AE"], action: "test", product: { en: "Processed cheese", ar: "جبن مطبوخ" }, hazard: { en: "Listeria monocytogenes", ar: "الليستيريا المستوحدة" } });
-    const m = st.measures!.find((x) => x.ref === "PAFN-PM-26-044")!;
-    expect(m).toMatchObject({ org: "pafn", action: "test", country: "AE", circular: {} });
-    // the goods aren't barred: the file goes on, and PAFN samples them on arrival
+    ban({ body: "rsn", ref: "RSN-PM-26-044", hs: ["040630"], countries: ["AE"], action: "test", product: { en: "Processed cheese", ar: "Processed cheese", ru: "Сыр плавленый" }, hazard: { en: "Listeria monocytogenes", ar: "Listeria monocytogenes", ru: "Listeria monocytogenes" } });
+    const m = st.measures!.find((x) => x.ref === "RSN-PM-26-044")!;
+    expect(m).toMatchObject({ org: "rsn", action: "test", country: "AE", circular: {} });
+    // the goods aren't barred: the file goes on, and Rosselkhoznadzor samples them on arrival
     expect(runChecks(st, file(id)).find((x) => x.key === "measures")?.state).not.toBe("fail");
-    COMMANDS.liftBan(st, reviewer, { body: "pafn", lifts: ["PAFN-PM-26-044"], ref: "PAFN-PM-26-051", issued: "2026-11-02T09:00:00+03:00" });
-    expect(st.measures!.find((x) => x.ref === "PAFN-PM-26-044")!.lifted).toMatchObject({ circular: { ref: "PAFN-PM-26-051" } });
+    COMMANDS.liftBan(st, reviewer, { body: "rsn", lifts: ["RSN-PM-26-044"], ref: "RSN-PM-26-051", issued: "2026-11-02T09:00:00+03:00" });
+    expect(st.measures!.find((x) => x.ref === "RSN-PM-26-044")!.lifted).toMatchObject({ circular: { ref: "RSN-PM-26-051" } });
   });
 
   it("found in a change at a source, reviews that change", () => {
@@ -135,17 +135,17 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
   });
 
   it("an English one sampling every consignment, naming its body, codes and country", () => {
-    const r = readCircular(st, "PAFN precautionary measure PAFN-PM-26-044 of 12 October 2026: every consignment of processed cheese under 0406.30 from the United Arab Emirates is sampled for Listeria monocytogenes.");
-    expect(r).toMatchObject({ action: "test", body: "pafn", ref: "PAFN-PM-26-044", issued: "2026-10-12", hs: ["040630"], countries: ["AE"], hazard: { en: "Listeria monocytogenes" }, missing: [] });
+    const r = readCircular(st, "Rosselkhoznadzor precautionary measure RSN-PM-26-044 of 12 October 2026: every consignment of processed cheese under 0406.30 from the United Arab Emirates is sampled for Listeria monocytogenes.");
+    expect(r).toMatchObject({ action: "test", body: "rsn", ref: "RSN-PM-26-044", issued: "2026-10-12", hs: ["040630"], countries: ["AE"], hazard: { en: "Listeria monocytogenes" }, missing: [] });
   });
 
-  it("a food authority's circulars on turmeric from India: the subheading by its own name, lead chromate as the reason (R20 on Test, D262)", () => {
-    const ban = readCircular(st, "Public Authority for Food and Nutrition. Circular No. PAFN-M-2026-044, issued 6 November 2026. Following laboratory findings of lead chromate in ground turmeric, the import of turmeric (HS 0910.30) originating in India is banned with immediate effect, until further notice.");
-    expect(ban).toMatchObject({ action: "ban", body: "pafn", ref: "PAFN-M-2026-044", issued: "2026-11-06", hs: ["091030"], countries: ["IN"], hazard: { en: "lead chromate", ar: "كرومات الرصاص" }, missing: [] });
+  it("a body's circulars on turmeric from India: the subheading by its own name, lead chromate as the reason (R20 on Test, D262)", () => {
+    const ban = readCircular(st, "Federal Service for Veterinary and Phytosanitary Surveillance. Circular No. RSN-M-2026-044, issued 6 November 2026. Following laboratory findings of lead chromate in ground turmeric, the import of turmeric (HS 0910.30) originating in India is banned with immediate effect, until further notice.");
+    expect(ban).toMatchObject({ action: "ban", body: "rsn", ref: "RSN-M-2026-044", issued: "2026-11-06", hs: ["091030"], countries: ["IN"], hazard: { en: "lead chromate", ar: "كرومات الرصاص" }, missing: [] });
     expect(ban.product?.ru).toBe("Турмерик (куркума)");
-    const test = readCircular(st, "Public Authority for Food and Nutrition. Circular No. PAFN-M-2026-048, issued 6 November 2026. Every consignment of turmeric (HS 0910.30) originating in India is to be sampled at the port and tested for lead chromate before release.");
+    const test = readCircular(st, "Federal Service for Veterinary and Phytosanitary Surveillance. Circular No. RSN-M-2026-048, issued 6 November 2026. Every consignment of turmeric (HS 0910.30) originating in India is to be sampled at the port and tested for lead chromate before release.");
     expect(test).toMatchObject({ action: "test", hazard: { en: "lead chromate" }, missing: [] });
-    expect(measureText(st, { id: "m", org: "pafn", ref: test.ref!, hs: "091030", country: "IN", product: test.product!, action: "test", hazard: test.hazard!, since: AT, by: "x" }).en)
+    expect(measureText(st, { id: "m", org: "rsn", ref: test.ref!, hs: "091030", country: "IN", product: test.product!, action: "test", hazard: test.hazard!, since: AT, by: "x" }).en)
       .toBe("Every consignment of Турмерик (куркума) from India is sampled for lead chromate");
   });
 

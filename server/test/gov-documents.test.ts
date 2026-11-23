@@ -18,7 +18,7 @@ import { filingPackageWords } from "@core/broker-words";
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" };
 const BANK = { name: "Severny Kapital Bank K.S.C.", email: "tf@qibla.example", country: "KW" };
-// milled rice from India, paid by a letter of credit: food (PAFN) and plants (PAAF)
+// rice from India, paid by a letter of credit: plant quarantine control (Rosselkhoznadzor)
 const RICE = { mode: "sea" as const, country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB India", codes: ["1006302100"], payment: "lc" as const };
 let st: State;
 // the broker takes on the shipment its client asked it to clear
@@ -29,13 +29,13 @@ const supplier = { org: "ningbo", person: "p-chen" };
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 
-function opened() {
+function opened(types = ["INV", "PL", "PHYTO"]) {
   const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: false, broker: "mirqab", forwarder: "wafra" }) as string);
   const lc = file(id).checklist.find((i) => i.type === "LC")!;
   COMMANDS.shareWithBank(st, imp, id, BANK, [], [lc.key]);
   const bank = Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === BANK.email)!;
   FORM.submitDocument(st, { org: bank.id, person: `p-${bank.id}` }, id, lc.key, { name: "lc.pdf", size: 1000 }, "link");
-  for (const t of ["INV", "PL", "HEALTH"]) {
+  for (const t of types) {
     const it = file(id).checklist.find((i) => i.type === t);
     if (it) FORM.submitDocument(st, supplier, id, it.key, { name: `${t}.pdf`, size: 1000 }, "link");
   }
@@ -49,8 +49,8 @@ describe("what customs and the agencies get from a file", () => {
     const s = file(id);
     expect(govNeeds(st, s, CUSTOMS, doc("INV"))).toBe(true);
     expect(govNeeds(st, s, CUSTOMS, doc("LC"))).toBe(false);
-    expect(govNeeds(st, s, "pafn", doc("HEALTH"))).toBe(true);
-    expect(govNeeds(st, s, "pai", doc("HEALTH"))).toBe(false);
+    expect(govNeeds(st, s, "rsn", doc("PHYTO"))).toBe(true);
+    expect(govNeeds(st, s, "rpn", doc("PHYTO"))).toBe(false);
     // the broker and the forwarder: whatever the importer releases
     expect(govNeeds(st, s, "mirqab", doc("LC"))).toBe(true);
   });
@@ -58,19 +58,23 @@ describe("what customs and the agencies get from a file", () => {
   it("sharing suggests to customs and the agencies only what each uses", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
-    const { id, doc } = opened();
+    // (the phytosanitary certificate not in yet: with it, every document Rosselkhoznadzor uses would be in, and the file
+    // would reach it before the goods ship)
+    const { id, doc } = opened(["INV", "PL"]);
     COMMANDS.setShared(st, imp, id, true);
     const to = (d: string) => toRelease(st, file(id)).find((r) => r.doc === d)?.to ?? [];
-    // customs from the commercial set; the food agency once the goods ship
+    // customs from the commercial set; Rosselkhoznadzor once the goods ship
     expect(to(doc("INV"))).toContain(CUSTOMS);
-    expect(to(doc("INV"))).not.toContain("pafn");
+    expect(to(doc("INV"))).not.toContain("rsn");
     const bl = file(id).checklist.find((i) => i.type === "BL")!;
     const by = bl.owner === supplier.org ? supplier : { org: bl.owner, person: Object.values(st.people).find((p) => p.org === bl.owner && !p.left)!.id };
     FORM.submitDocument(st, by, id, bl.key, { name: "bl.pdf", size: 1000 }, by === supplier ? "link" : "member", undefined, { number: "BL-1" });
-    expect(to(doc("INV"))).toEqual(expect.arrayContaining([CUSTOMS, "pafn"]));
+    expect(to(doc("INV"))).toEqual(expect.arrayContaining([CUSTOMS, "rsn"]));
     expect(to(doc("LC"))).not.toContain(CUSTOMS);
-    expect(to(doc("LC"))).not.toContain("pafn");
-    expect(to(doc("HEALTH"))).toContain("pafn");
+    expect(to(doc("LC"))).not.toContain("rsn");
+    const phyto = file(id).checklist.find((i) => i.type === "PHYTO")!;
+    FORM.submitDocument(st, supplier, id, phyto.key, { name: "phyto.pdf", size: 1000 }, "link");
+    expect(to(doc("PHYTO"))).toContain("rsn");
   });
 
   it("a release sends a government party only what it uses, and refuses one with nothing it uses", () => {
@@ -120,25 +124,25 @@ describe("what customs and the agencies get from a file", () => {
     const row = file(id).checklist.find((i) => i.question && i.type === "OTHER");
     expect(row).toBeDefined();
     expect(viewFor(st, CUSTOMS).shipments.find((s) => s.id === id)!.checklist.some((i) => i.key === row!.key)).toBe(true);
-    const pafn = viewFor(st, "pafn").shipments.find((s) => s.id === id);
+    const pafn = viewFor(st, "rsn").shipments.find((s) => s.id === id);
     if (pafn) expect(pafn.checklist.some((i) => i.key === row!.key)).toBe(false);
   });
 
   it("an agency's view isn't ready to declare while an item it doesn't see is still to come", () => {
     const { id } = opened();
     COMMANDS.setShared(st, imp, id, true);
-    // everything in but the agriculture permit, which PAFN doesn't use
-    for (const i of file(id).checklist) if (i.type !== "PAAF") i.state = "checked";
-    expect(file(id).checklist.some((i) => i.type === "PAAF" && i.state !== "checked")).toBe(true);
-    const seen = viewFor(st, "pafn").shipments.find((s) => s.id === id)!;
-    expect(seen.checklist.some((i) => i.type === "PAAF")).toBe(false);
+    // everything in but the importer's declaration of conformity, which Rosselkhoznadzor doesn't use
+    for (const i of file(id).checklist) if (i.type !== "DOCONF") i.state = "checked";
+    expect(file(id).checklist.some((i) => i.type === "DOCONF" && i.state !== "checked")).toBe(true);
+    const seen = viewFor(st, "rsn").shipments.find((s) => s.id === id)!;
+    expect(seen.checklist.some((i) => i.type === "DOCONF")).toBe(false);
     expect(stage(seen)).toBe("collecting");
     expect(stage(file(id))).toBe("collecting");
     // the browser makes the view again from the server's: it still isn't ready
-    expect(stage(viewFor(viewFor(st, "pafn"), "pafn").shipments.find((s) => s.id === id)!)).toBe("collecting");
+    expect(stage(viewFor(viewFor(st, "rsn"), "rsn").shipments.find((s) => s.id === id)!)).toBe("collecting");
     // once it is in, nothing it doesn't see holds the file back (what it waits for then is the importer sending it on)
     for (const i of file(id).checklist) i.state = "checked";
-    expect(viewFor(st, "pafn").shipments.find((s) => s.id === id)!.openElsewhere).toBeUndefined();
+    expect(viewFor(st, "rsn").shipments.find((s) => s.id === id)!.openElsewhere).toBeUndefined();
     expect(stage(file(id))).toBe("ready");
   });
 

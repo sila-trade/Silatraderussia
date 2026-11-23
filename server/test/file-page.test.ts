@@ -62,7 +62,8 @@ describe("the collecting bank's page says its step once", () => {
     COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", tenor: { days: 60, from: "sight" } } as never);
     COMMANDS.answerCollection(st, desk, id, true, "STB-COL-2");
     const calls = bankCalls(st, file(id));
-    for (const i of file(id).checklist.filter((x) => (calls.some((t) => answersCall(t, x.type)) || x.type === "BOE") && isOpen(x) && x.owner === "ningbo"))
+    // (twice: a packing list is asked once the invoice is in, where it gives no packages or weights)
+    for (let pass = 0; pass < 2; pass++) for (const i of file(id).checklist.filter((x) => (bankCalls(st, file(id)).some((t) => answersCall(t, x.type)) || x.type === "BOE") && isOpen(x) && !x.doc && x.owner === "ningbo"))
       FORM.submitDocument(st, supplier, id, i.key, pdf(i.type), "link", { dates: { etd, eta } } as never, { number: `${i.type}-1`, currency: "USD", total: 30000, ...(i.type === "BL" ? { consignee: "gulf" } : {}), ...(i.type === "HEALTH" ? { verifyRef: "V-1" } : {}) } as never);
     for (const i of file(id).checklist.filter((x) => calls.some((t) => answersCall(t, x.type)) && x.state === "needs_correction")) { i.state = "checked"; delete i.reason; }
     file(id).checks = file(id).checks.filter((c) => c.state !== "fail");
@@ -115,7 +116,8 @@ describe("the collecting bank's page says its step once", () => {
     COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold" } as never);
     COMMANDS.answerCollection(st, desk, id, true, "STB-COL-5");
     const calls = bankCalls(st, file(id));
-    for (const i of file(id).checklist.filter((x) => (calls.some((t) => answersCall(t, x.type)) || x.type === "BOE") && isOpen(x) && x.owner === "ningbo"))
+    // (twice: a packing list is asked once the invoice is in, where it gives no packages or weights)
+    for (let pass = 0; pass < 2; pass++) for (const i of file(id).checklist.filter((x) => (bankCalls(st, file(id)).some((t) => answersCall(t, x.type)) || x.type === "BOE") && isOpen(x) && !x.doc && x.owner === "ningbo"))
       FORM.submitDocument(st, supplier, id, i.key, pdf(i.type), "link", { dates: { etd, eta } } as never, { number: `${i.type}-1`, currency: "USD", total: 30000, ...(i.type === "BL" ? { consignee: "gulf" } : {}), ...(i.type === "HEALTH" ? { verifyRef: "V-1" } : {}) } as never);
     for (const i of file(id).checklist.filter((x) => calls.some((t) => answersCall(t, x.type)) && x.state === "needs_correction")) { i.state = "checked"; delete i.reason; }
     file(id).checks = file(id).checks.filter((c) => c.state !== "fail");
@@ -172,7 +174,8 @@ describe("the delivery order on a paper bill, the documents released through the
     COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold" } as never);
     COMMANDS.answerCollection(st, desk, id, true, "STB-COL-6");
     const calls = bankCalls(st, file(id));
-    for (const i of file(id).checklist.filter((x) => (calls.some((t) => answersCall(t, x.type)) || x.type === "BOE") && isOpen(x) && x.owner === "ningbo"))
+    // (twice: a packing list is asked once the invoice is in, where it gives no packages or weights)
+    for (let pass = 0; pass < 2; pass++) for (const i of file(id).checklist.filter((x) => (bankCalls(st, file(id)).some((t) => answersCall(t, x.type)) || x.type === "BOE") && isOpen(x) && !x.doc && x.owner === "ningbo"))
       FORM.submitDocument(st, supplier, id, i.key, pdf(i.type), "link", { dates: { etd, eta } } as never, { number: `${i.type}-1`, currency: "USD", total: 30000, ...(i.type === "BL" ? { consignee: "gulf" } : {}), ...(i.type === "HEALTH" ? { verifyRef: "V-1" } : {}) } as never);
     for (const i of file(id).checklist.filter((x) => calls.some((t) => answersCall(t, x.type)) && x.state === "needs_correction")) { i.state = "checked"; delete i.reason; }
     file(id).checks = file(id).checks.filter((c) => c.state !== "fail");

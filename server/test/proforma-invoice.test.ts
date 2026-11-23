@@ -89,10 +89,6 @@ describe("the commercial invoice decides the certificate of origin and the packi
     expect(st.requests.filter((r) => r.shipment === id && r.to === "ningbo" && r.state === "open").flatMap((r) => r.keys)).toEqual(expect.arrayContaining([item(id, "PL")!.key, item(id, "COO")!.key]));
   });
 
-  it("food keeps its packing list from the start, for each item's batch and expiry", () => {
-    const id = open({ country: "NO", codes: ["0303110000"] });
-    expect(item(id, "PL")).toMatchObject({ owner: "ningbo", state: "to_submit" });
-  });
 });
 
 describe("a credit's documents (P4.2)", () => {
@@ -100,9 +96,9 @@ describe("a credit's documents (P4.2)", () => {
     const lamps = file(open({ payment: "lc" }));
     expect(creditCallsFor(st, lamps)).toEqual(["INV", "BL"]);
     expect(creditCallsFor(st, file(open({ payment: "lc", incoterm: "CIF Shuwaikh" })))).toEqual(["INV", "BL", "INSCERT"]);
-    // a duty-free origin's certificate; food's packing list
+    // a duty-free origin's certificate; food asks no packing list of its own
     expect(creditCallsFor(st, file(open({ payment: "lc", country: "AE" })))).toEqual(["INV", "COO", "BL"]);
-    expect(creditCallsFor(st, file(open({ payment: "lc", country: "NO", codes: ["0303110000"] })))).toEqual(["INV", "PL", "BL"]);
+    expect(creditCallsFor(st, file(open({ payment: "lc", country: "IS", codes: ["0303110000"] })))).toEqual(["INV", "BL"]);
   });
 
   it("words the invoice so it gives what stands for them at customs", () => {

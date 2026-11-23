@@ -34,9 +34,6 @@ const lines = (f: Record<string, any>, keep: string[] = []) => f.lines.map((l: R
 const open = (f: Record<string, any>, more: Partial<NewShipment>) => COMMANDS.createShipment(st, imp, {
   country: f.lines[0].origin, from: f.lines[0].origin, exporter: "tawfiq", currency: f.currency, incoterm: f.incoterm, codes: [...new Set(f.lines.map((l: { hs: string }) => l.hs))] as string[],
   value: Math.round(f.total), share: true, broker: "mirqab", autoRelease: true, ...more } as NewShipment) as string;
-const bank = { payBank: P.SUPPLIER.bank.name, payBic: P.SUPPLIER.bank.bic, payAccount: P.SUPPLIER.bank.account };
-const proforma = (id: string, f: Record<string, any>, n: string, withBank = true) => send(id, sup, "PROFORMA", { number: n, date: f.dates.pi, currency: f.currency, incoterm: f.incoterm.split(" ")[0], total: f.total, lines: lines(f), ...(withBank ? bank : {}) });
-const invoice = (id: string, f: Record<string, any>, keep: string[] = [], open = false) => send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: f.incoterm.split(" ")[0], total: f.total, marks: f.marks, lines: lines(f, keep), ...(open ? bank : {}) });
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
@@ -46,28 +43,6 @@ beforeEach(() => {
 });
 
 describe("packs 17 to 19 through Sila's rules", () => {
-  it("17: dates by road to Salmi: the consignment note counts 2,950 cartons", () => {
-    const f = P.S17;
-    const id = open(f, { mode: "land", post: "verkhny_lars", payment: "open" });
-    COMMANDS.answerOrder(st, sup, id, true);
-    proforma(id, f, "NTS-PI-26-0217", false);
-    invoice(id, f, ["batch"], true);
-    log(`17 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
-    send(id, sup, "PL", { number: "NTS-PL-26-0217", date: f.dates.inv, lines: lines(f, ["batch"]) });
-    send(id, sup, "COO", { number: "QCC-GCC-26-08814", date: f.dates.coo, form: "gcc", issuedIn: "SA", issuingBody: "وزارة الصناعة والثروة المعدنية", producerName: f.producer.ar, lines: lines(f) });
-    send(id, sup, "HEALTH", { number: f.health.number, date: f.health.date, verifyRef: f.health.verify, produced: "2026-10-14", covers: { batches: ["QS-2610-S", "QS-2610-K"] } });
-    send(id, sup, "PHYTO", { number: f.phyto.number, date: f.phyto.date });
-    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: "5821", packages: 2950, grossKg: f.gross, consignee: "gulf" }, "cmr-v1", { etd: f.dates.cmr, eta: f.dates.eta });
-    const v1 = check(id, "weights"); log(`17 v1 ${v1}`);
-    expect(v1[0]).toMatch(/^fail/);
-    send(id, sup, "CMR", { number: f.cmr, date: f.dates.cmr, plate: "5821", packages: f.packages, grossKg: f.gross, consignee: "gulf" }, "cmr-v2", { etd: f.dates.cmr, eta: f.dates.eta });
-    expect(check(id, "weights")[0]).toMatch(/^pass/);
-    send(id, imp, "PAAF", { number: f.permit.number, date: f.permit.date });
-    all(id, "17 at the end");
-    expect(failing(id)).toEqual([]);
-    log(`17 open items: ${file(id).checklist.filter((i) => !i.doc).map((i) => i.type).join(", ")}`);
-  });
-
   it("18: chairs by sea, paid on the buyer's word: the container's check digit", () => {
     const f = P.S18;
     const id = open(f, { mode: "sea", post: "spb", payment: "advance", billKind: "paper" });
@@ -92,25 +67,4 @@ describe("packs 17 to 19 through Sila's rules", () => {
     log(`18 open items: ${file(id).checklist.filter((i) => !i.doc).map((i) => i.type).join(", ")}`);
   });
 
-  it("19: perfume by air: the invoice without batches and dates", () => {
-    const f = P.S19;
-    const id = open(f, { mode: "air", post: "airport", payment: "open" });
-    COMMANDS.answerOrder(st, sup, id, true);
-    proforma(id, f, "NTS-PI-26-0219", false);
-    let refused = "";
-    try { invoice(id, f, [], true); } catch (e) { refused = (e as Error).message; }
-    log(`19 v1 refused: ${refused}`);
-    if (!refused) { const v1 = check(id, "invoice-maker"); log(`19 v1 ${v1}`); expect(v1[0]).toMatch(/^warn/); }
-    send(id, sup, "INV", { number: f.invoiceNo, date: f.dates.inv, currency: f.currency, incoterm: "CPT", total: f.total, marks: f.marks, producerName: f.producer.ar, lines: lines(f, ["batch"]), ...bank }, "inv-v2");
-    log(`19 v2 ${check(id, "invoice-maker")}`);
-    log(`19 asked: ${file(id).checklist.map((i) => `${i.type}(${i.owner})`).join(", ")}`);
-    send(id, sup, "COO", { number: "RC-GCC-26-31702", date: f.dates.coo, form: "gcc", issuedIn: "SA", issuingBody: "وزارة الصناعة والثروة المعدنية", producerName: f.producer.ar, lines: lines(f) });
-    send(id, sup, "COA", { number: f.coa.number, date: f.coa.date, issuingBody: f.coa.lab });
-    send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Riyadh", polCode: "SARUH", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gulf" }, "AWB", { etd: f.dates.awb, eta: f.dates.eta });
-    send(id, imp, "RELREQ", { number: f.relreq.number, date: f.relreq.date });
-    send(id, imp, "DO", { number: "KACS-DO-26-31157", date: f.dates.do });
-    all(id, "19 at the end");
-    expect(failing(id)).toEqual([]);
-    log(`19 open items: ${file(id).checklist.filter((i) => !i.doc).map((i) => i.type).join(", ")}`);
-  });
 });

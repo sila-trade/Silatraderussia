@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { agencyDecides, agencyScope, deciders, lawRequires, outcomesOf, regimeOf, suggestPath } from "@core/agency";
+import { agencyDecides, agencyScope, deciders, outcomesOf, regimeOf, suggestPath } from "@core/agency";
 import { govUses } from "@core/gov";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -47,51 +47,48 @@ function sentIn(codes: string[]) {
 }
 
 describe("an agency on Sila", () => {
-  it("is the food authority by the tariff's numbers it answers for, whatever its record's id", () => {
-    st.orgs["org-food"] = { ...st.orgs.pafn, id: "org-food" };
-    delete (st.orgs as Record<string, unknown>).pafn;
-    expect(regimeOf(st.orgs["org-food"])?.scheme).toBe("food");
-    const uses = govUses(st, "org-food");
-    expect(uses).toContain("DO");
-    expect(uses).toContain("HEALTH");
-    expect(uses).not.toContain("KTIR");
-    const id = sentIn(["1006302100"]);
-    // the law asks the food's packing list for batch and expiry, with or without the authority on Sila
-    expect(lawRequires(st, file(id), "PL", { lines: file(id).lines }).map((x) => x.key)).toContain("lines.0.batch");
+  it("is the quarantine authority by the tariff's numbers it answers for, whatever its record's id", () => {
+    st.orgs["org-agri"] = { ...st.orgs.rsn, id: "org-agri" };
+    delete (st.orgs as Record<string, unknown>).rsn;
+    expect(regimeOf(st.orgs["org-agri"])?.scheme).toBe("quarantine");
+    const uses = govUses(st, "org-agri");
+    expect(uses).toEqual(expect.arrayContaining(["INV", "PL", "VET", "PHYTO", "PAAF"]));
+    expect(uses).not.toContain("COC");
   });
 
-  it("put on Sila by its staff, works on its desk from its own law: PAAF's quarantine", () => {
-    const paaf = COMMANDS.addOrg(st, sila, { kind: "agency", body: "paaf", email: "ports@paaf.example" }) as string;
-    expect(st.orgs[paaf].agencies).toEqual([1, 24, 26]);
+  it("put on Sila by its staff, works on its desk from its own law: Rosselkhoznadzor's quarantine control", () => {
+    delete (st.orgs as Record<string, unknown>).rsn;
+    const rsn = COMMANDS.addOrg(st, sila, { kind: "agency", body: "ru-rsn", email: "border@fsvps.example" }) as string;
+    expect(st.orgs[rsn].agencies).toEqual([1, 2, 3, 13, 14]);
     // one agency per body
-    expect(COMMANDS.addOrg(st, sila, { kind: "agency", body: "paaf", email: "other@paaf.example" })).toBe(paaf);
-    expect(() => COMMANDS.addOrg(st, sila, { kind: "agency", body: "gcc", email: "x@gcc.example" })).toThrow(expect.objectContaining({ code: "not_a_body" }));
-    const o = st.orgs[paaf];
+    expect(COMMANDS.addOrg(st, sila, { kind: "agency", body: "ru-rsn", email: "other@fsvps.example" })).toBe(rsn);
+    expect(() => COMMANDS.addOrg(st, sila, { kind: "agency", body: "nobody", email: "x@nobody.example" })).toThrow(expect.objectContaining({ code: "not_a_body" }));
+    const o = st.orgs[rsn];
     expect(regimeOf(o)?.scheme).toBe("quarantine");
     expect(agencyScope(o)?.paths).toEqual(["quarantine", "sample", "inspection"]);
     expect(outcomesOf(o)).toEqual(["released", "quarantine", "treat", "reexport", "destroy"]);
-    expect(govUses(st, paaf)).toEqual(expect.arrayContaining(["INV", "PL", "PHYTO", "PAAF"]));
-    const head = COMMANDS.addPersonAt(st, sila, paaf, { name: "Head of quarantine", email: "head@paaf.example" }) as string;
-    const officer = { org: paaf, person: head };
-    // live plants: the file reaches PAAF once they ship; inspected at the point of entry, sampled where it finds cause
-    const id = sentIn(["0602909900"]);
-    expect(file(id).customs.agencies).toContain(paaf);
+    expect(govUses(st, rsn)).toEqual(expect.arrayContaining(["INV", "PL", "PHYTO", "PAAF"]));
+    const head = COMMANDS.addPersonAt(st, sila, rsn, { name: "Head of the border post", email: "head@fsvps.example" }) as string;
+    const officer = { org: rsn, person: head };
+    // live plants: the file reaches it once they ship; inspected at the border post, sampled where it finds cause
+    const id = sentIn(["0602903000"]);
+    expect(file(id).customs.agencies).toContain(rsn);
     expect(suggestPath(st, file(id), o)).toMatchObject({ path: "inspection", alt: "sample", set: false });
     expect(() => COMMANDS.planAgency(st, officer, id, "documents")).toThrow(expect.objectContaining({ code: "no_plan" }));
     expect(() => COMMANDS.recordOutcome(st, officer, id, "temporary", "Q-1")).toThrow(expect.objectContaining({ code: "not_an_outcome" }));
     COMMANDS.recordOutcome(st, officer, id, "reexport", "Q-26-118", "Soil on the roots");
-    expect(file(id).agencies?.[paaf]?.outcome?.kind).toBe("reexport");
+    expect(file(id).agencies?.[rsn]?.outcome?.kind).toBe("reexport");
     // the refusal is on the supplier's record, and customs at the post hears of it
-    expect(st.orgs.ningbo.refused?.some((r) => r.org === paaf && r.file === id)).toBe(true)
-    expect(st.notices.some((n) => n.ws === "customs" && n.title.en.startsWith(`${o.short.en}: Refused: returned at the importer's cost · ${id}`))).toBe(true);
+    expect(st.orgs.ningbo.refused?.some((r) => r.org === rsn && r.file === id)).toBe(true);
+    expect(st.notices.some((n) => n.ws === "customs" && n.title.en.startsWith(`${o.short.en}: Import refused: the goods are taken out · ${id}`))).toBe(true);
   });
 });
 
-describe("a body the tariff names that isn't on Sila", () => {
+describe("a body the lists name that isn't on Sila", () => {
   it("is named to the importer as deciding on the declaration in its own system", () => {
     const id = take(COMMANDS.createShipment(st, imp, { ...BASE, codes: ["3004900008"] }) as string);
     const named = deciders(st, file(id));
-    expect(named.map((d) => d.id)).toContain("moh");
+    expect(named.map((d) => d.id)).toContain("ru-minzdrav");
     expect(agencyDecides(st, file(id)).en).toMatch(/Ministry of Health .*decides on the declaration in its own system/);
   });
 });
@@ -105,9 +102,9 @@ describe("a valuation query", () => {
     expect(it.owner).toBe("gulf");
     FORM.submitDocument(st, imp, id, it.key, { name: "remit.pdf", size: 1000 }, "member", undefined, { number: "TT-881" });
     const doc = file(id).checklist.find((i) => i.key === it.key)!.doc!;
-    // sent on to customs as it was asked for: customs sees it; PAFN and the broker don't
+    // sent on to customs as it was asked for: customs sees it; Rosselkhoznadzor and the broker don't
     expect(seesDoc(st, file(id), "kgac", doc)).toBe(true);
-    expect(seesDoc(st, file(id), "pafn", doc)).toBe(false);
+    expect(seesDoc(st, file(id), "rsn", doc)).toBe(false);
     expect(seesDoc(st, file(id), "mirqab", doc)).toBe(false);
     expect(file(id).customs.questions.find((q) => q.id === it.question)?.state).not.toBe("open");
   });

@@ -6,7 +6,7 @@ import { DOC, RULES } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
 import { BODY_BY_KGAC, bodyShort, citeText } from "@core/law";
 import { askedBy, fileMeets, GOODS_RULE_ORDER, readsLines, REQUIREMENTS, type FileFacts, type TariffLine } from "@core/regulation";
-import { CHEMICAL_PRODUCTS, COLD_CHAIN, FISH_SHRIMP, LIVE_ANIMALS, NATURAL_FERTILISERS, onList } from "@core/regulation/lists";
+import { ANIMAL_FEED, LIVE_ANIMALS, onList, VEHICLES } from "@core/regulation/lists";
 import { stepDetail, stepTitle } from "@core/process";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -29,7 +29,7 @@ const has = (l: TariffLine, ...a: number[]) => l.agencies.some((x) => a.includes
 
 describe("the registry builds the goods rules", () => {
   it("every goods rule comes from requirements, asks their document, and is listed in order", () => {
-    expect(goods.length).toBeGreaterThan(10);
+    expect(goods.length).toBeGreaterThanOrEqual(8);
     for (const r of goods) {
       expect(r.when.trigger, r.id).toBeTruthy();
       expect(r.law?.length, r.id).toBeGreaterThan(0);
@@ -70,51 +70,47 @@ describe("the registry builds the goods rules", () => {
 });
 
 describe("across the whole tariff, each rule asks on the goods its law covers", () => {
-  it("the veterinary certificate: PAAF's animal health lines, its live animals and fish, and bees; never pesticides or fish traps", () => {
+  it("the veterinary certificate: the lines the veterinary list names whole; never one it names only in part", () => {
     const vet = hits("G-VET");
-    expect(vet.every((l) => has(l, 24) || (has(l, 1) && onList(LIVE_ANIMALS, l.code)) || l.code.startsWith("010641"))).toBe(true);
+    expect(vet.length).toBeGreaterThan(1000);
+    expect(vet.every((l) => has(l, 1))).toBe(true);
+    // a pesticide the list names only in part ("из 3808": disinfectants for veterinary use) is the body's to decide
     expect(vet.some((l) => l.code.startsWith("3808") || l.code.startsWith("7326"))).toBe(false);
-    // from a GCC state, only feed (Art. 22) and bees (Art. 16): Art. 5 is for consignments from outside
-    expect(hits("G-VET", GCC_LAND).every((l) => l.code.startsWith("2309") || l.code.startsWith("010641"))).toBe(true);
   });
 
-  it("the phytosanitary certificate: plants, plant products and natural fertilisers PAAF releases; no chemical products", () => {
+  it("the phytosanitary certificate: the high-risk quarantine products only; the low-risk list's none", () => {
     const phyto = hits("G-PHYTO");
     expect(phyto.length).toBeGreaterThan(500);
-    expect(phyto.every((l) => has(l, 26))).toBe(true);
-    expect(phyto.filter((l) => onList(CHEMICAL_PRODUCTS, l.code) && !onList(NATURAL_FERTILISERS, l.code))).toEqual([]);
+    expect(phyto.every((l) => has(l, 2))).toBe(true);
+    expect(phyto.some((l) => has(l, 3) && !has(l, 2))).toBe(false);
   });
 
-  it("PAAF's import permit: its plant, animal and pesticide lines, and fish and shrimp PAFN releases", () => {
+  it("Rosselkhoznadzor's import permit: live animals and fish, feed and the genetic material of animals", () => {
     const permit = hits("G-PAAF");
-    expect(permit.every((l) => has(l, 1, 24, 26) || (has(l, 2) && onList(FISH_SHRIMP, l.code)))).toBe(true);
-    expect(permit.filter((l) => has(l, 2) && !has(l, 1, 24, 26)).length).toBeGreaterThan(150);
-    // not the disinfectants of 3808.94, which no pesticide law covers
-    expect(permit.some((l) => l.code.startsWith("380894"))).toBe(false);
+    expect(permit.length).toBeGreaterThan(20);
+    expect(permit.every((l) => has(l, 1) && (onList(LIVE_ANIMALS, l.code) || onList(ANIMAL_FEED, l.code)))).toBe(true);
   });
 
-  it("the Environment Public Authority's approval: its chemical, ozone and waste lines only", () => {
-    const epa = hits("G-CHEM");
-    expect(epa.every((l) => has(l, 30, 31, 32))).toBe(true);
-    // the Fire Force, MOI's forensic laboratories and the CWC committee release their own lines
-    expect(epa.some((l) => !has(l, 30, 31, 32) && has(l, 14, 81, 88))).toBe(false);
-    // fridges and air conditioners with ozone-depleting refrigerants
-    expect(epa.some((l) => l.code.startsWith("841810") && has(l, 31))).toBe(true);
+  it("state registration: the goods the single list names for it, and no others", () => {
+    const sgr = hits("G-SGR");
+    expect(sgr.length).toBeGreaterThan(50);
+    expect(sgr.every((l) => has(l, 4))).toBe(true);
   });
 
-  it("temperature records: chilled and frozen food only", () => {
-    const temp = hits("G-TEMP");
-    expect(temp.every((l) => has(l, 2) && onList(COLD_CHAIN, l.code))).toBe(true);
-    expect(temp.some((l) => l.code.startsWith("1602") && !l.code.startsWith("160239"))).toBe(false);
+  it("the documents of conformity: a certificate where the technical regulations ask one, a declaration otherwise, never both", () => {
+    const coc = hits("G-COC"), doc = hits("G-DOCONF");
+    expect(coc.length).toBeGreaterThan(500);
+    expect(doc.length).toBeGreaterThan(500);
+    expect(coc.every((l) => l.decree?.startsWith("сертификат"))).toBe(true);
+    expect(doc.every((l) => l.decree?.startsWith("декларация"))).toBe(true);
   });
 
-  it("the certificate of analysis: MOH's medical products and ground red pepper", () => {
-    expect(hits("G-COA").every((l) => has(l, 29) || l.code.startsWith("090422"))).toBe(true);
+  it("the vehicle's type approval: wheeled vehicles only", () => {
+    expect(hits("G-TYPE").every((l) => onList(VEHICLES, l.code))).toBe(true);
   });
 
-  it("the master's report: live animals from outside the GCC by sea or air, nothing by land", () => {
-    expect(hits("G-MASTER").every((l) => onList(LIVE_ANIMALS, l.code))).toBe(true);
-    expect(hits("G-MASTER", GCC_LAND)).toEqual([]);
+  it("the registration certificate: medicines and medical devices", () => {
+    expect(hits("G-MOH").every((l) => has(l, 8, 9))).toBe(true);
   });
 
   it("matches the reviewed table of what each rule asks across the tariff", async () => {
@@ -130,57 +126,42 @@ describe("a file's checklist from its goods and choices", () => {
   beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
   const open = (codes: string[], o: { mode?: "sea" | "air" | "land"; country?: string; post?: string; incoterm?: string } = {}) => {
     const id = COMMANDS.createShipment(st, imp, {
-      mode: o.mode ?? "sea", country: o.country ?? "NO", post: o.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: o.incoterm ?? "CFR Shuwaikh",
+      mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: o.incoterm ?? "CFR Saint Petersburg",
       codes, share: true, broker: "mirqab", payment: "open",
     }) as string;
     return st.shipments.find((s) => s.id === id)!;
   };
   const types = (s: { checklist: { type: string }[] }) => s.checklist.map((i) => i.type);
 
-  it("frozen fish by sea: the health certificate, PAAF's permit named for PAAF, and the temperature records", () => {
+  it("frozen fish by sea: the exporting country's veterinary certificate, no permit", () => {
     const s = open(["0303891010"]);
-    expect(types(s)).toEqual(expect.arrayContaining(["HEALTH", "PAAF", "TEMP"]));
-    expect(types(s)).not.toContain("VET");
-    const permit = s.checklist.find((i) => i.type === "PAAF")!;
-    expect(permit.agencies ?? []).not.toContain(2);
+    expect(types(s)).toContain("VET");
+    expect(types(s)).not.toContain("PAAF");
   });
 
-  it("chilled beef by road: the temperature records go with the truck to PAFN at the border, nothing of Sila's (finding 38, the owner's (a))", () => {
-    const sea = open(["0201300004"], { country: "AU" });
-    expect(types(sea)).toContain("TEMP");
-    const road = open(["0201300004"], { country: "TR", mode: "land", post: "pogranichny", incoterm: "CIP Nuwaiseeb" });
-    expect(types(road)).not.toContain("TEMP");
-    // the requirement still stands, for PAFN to check at the border
-    expect(JSON.stringify(REQUIREMENTS.find((r) => r.id === "pafn-temperature")!.when)).not.toMatch(/mode/);
-    // the arrival step by road: at the border, by the carrier, no delivery order (finding 39)
+  it("chilled beef by road: the veterinary certificate; the arrival is at the border, by the carrier (finding 39)", () => {
+    const road = open(["0201300004"], { country: "TR", mode: "land", post: "verkhny_lars", incoterm: "CIP Verkhny Lars" });
+    expect(types(road)).toContain("VET");
     expect(stepTitle(road, "arrival").en).toBe("Arrival at the border");
     expect(stepDetail(road, "arrival").en).not.toMatch(/delivery order|shipping agent/);
   });
 
-  it("live sheep from Australia by sea: the permit, the veterinary certificate and the master's report; from Saudi Arabia by land, the permit only", () => {
-    const far = open(["0104101000"], { country: "AU" });
-    expect(types(far)).toEqual(expect.arrayContaining(["PAAF", "VET", "MASTER"]));
-    const near = open(["0104101000"], { country: "SA", mode: "land", post: "pogranichny", incoterm: "DAP Nuwaiseeb" });
-    expect(types(near)).toContain("PAAF");
-    expect(types(near)).not.toContain("VET");
-    expect(types(near)).not.toContain("MASTER");
+  it("live sheep from Australia by sea: the import permit, the importer's before the goods ship, and the veterinary certificate", () => {
+    const s = open(["0104101000"], { country: "AU" });
+    expect(types(s)).toEqual(expect.arrayContaining(["PAAF", "VET"]));
+    expect(s.checklist.find((i) => i.type === "PAAF")).toMatchObject({ owner: "gulf", due: "before_shipping" });
   });
 
-  it("a pesticide: PAAF's permit, no phytosanitary or veterinary certificate", () => {
-    const s = open(["3808918000"], { country: "CN" });
-    expect(types(s)).toContain("PAAF");
-    expect(types(s)).not.toContain("PHYTO");
+  it("a pesticide the veterinary list names only in part: no veterinary or phytosanitary certificate", () => {
+    const s = open(["3808918000"]);
     expect(types(s)).not.toContain("VET");
+    expect(types(s)).not.toContain("PHYTO");
   });
 
-  it("fire-safety goods the Fire Force alone releases: no EPA approval", () => {
-    const kff = LINES.find((l) => l.agencies.length === 1 && l.agencies[0] === 14)!;
-    expect(types(open([kff.code], { country: "CN" }))).not.toContain("CHEM");
-  });
-
-  it("ground red pepper: the Sudan-dye certificate (a certificate of analysis); medicines: the certificate of analysis", () => {
-    expect(types(open(["0904220000"], { country: "IN" }))).toContain("COA");
-    expect(types(open(["3004900008"], { country: "IN" }))).toContain("COA");
+  it("LED lamps: the certificate of conformity; lipstick: the declaration of conformity and its state registration; medicines: the registration certificate", () => {
+    expect(types(open(["9405420039"]))).toContain("COC");
+    expect(types(open(["3304100000"]))).toEqual(expect.arrayContaining(["DOCONF", "SGR"]));
+    expect(types(open(["3004900008"], { country: "IN" }))).toContain("MOH");
   });
 });
 
@@ -193,7 +174,7 @@ function table(): string {
     return [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, v]) => `${k} (${v})`).join(", ");
   };
   const out: string[] = [
-    "# What each goods rule asks, across Kuwait's tariff",
+    "# What each goods rule asks, across ТН ВЭД ЕАЭС",
     "",
     "Generated by `server/test/regulation.test.ts` from the requirements registry (`web/src/lib/sila/regulation`) and the",
     "tariff (`web/public/data/ru-tariff.json`). Each rule's document is asked on the lines below; a change here is a change",

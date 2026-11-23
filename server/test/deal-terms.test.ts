@@ -91,7 +91,7 @@ describe("the Incoterm's named place", () => {
 
   it("flags an invoice on another rule; a country stands for any place in it", () => {
     const id = open("FOB India");
-    invoice(id, "CIF Shuwaikh");
+    invoice(id, "CIF Saint Petersburg");
     expect(terms(id).state).toBe("fail");
     expect(samePlace("India", "Mundra")).toBe(true);
     expect(samePlace("Jebel Ali", "Jebel Ali Port")).toBe(true);
@@ -223,23 +223,23 @@ describe("an agency's question", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
     const id = open("FOB Mundra", "INMUN", { share: true, etd: "2026-10-10", eta: "2026-10-30" });
-    // the file reaches PAFN once the goods ship, the supplier's invoice and packing list sent on
+    // the file reaches Rosselkhoznadzor once the goods ship, the supplier's invoice and packing list sent on
     invoice(id, "FOB Mundra");
     put(id, "PL"); put(id, "BL");
     const sent = releasePlan(st, file(id))!;
     COMMANDS.releaseDocuments(st, imp, id, sent.to, sent.docs, sent.plan);
-    const pafn = Object.values(st.orgs).find((o) => o.kind === "agency" && o.short.en === "PAFN")!.id;
-    const officer = { org: pafn, person: Object.values(st.people).find((p) => p.org === pafn)!.id };
-    COMMANDS.askQuestion(st, officer, id, { en: "Send the health certificate", ar: "أرسلوا الشهادة الصحية" }, "HEALTH");
+    const rsn = Object.values(st.orgs).find((o) => o.kind === "agency" && o.short.en === "Rosselkhoznadzor")!.id;
+    const officer = { org: rsn, person: Object.values(st.people).find((p) => p.org === rsn)!.id };
+    COMMANDS.askQuestion(st, officer, id, { en: "Send the phytosanitary certificate", ar: "Send the phytosanitary certificate", ru: "Пришлите фитосанитарный сертификат" }, "PHYTO");
     const q = file(id).checklist.find((i) => i.question)!;
     // the importer passes the request on to the supplier, who issues it
     COMMANDS.passOn(st, imp, id, [q.key]);
-    FORM.submitDocument(st, supplier, id, q.key, { name: "hc.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined, { number: "HC-1", verifyRef: "EIC-HC-1", date: "2026-10-05" });
+    FORM.submitDocument(st, supplier, id, q.key, { name: "phyto.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined, { number: "PC-1", date: "2026-10-05" });
     const doc = file(id).checklist.find((i) => i.key === q.key)!.doc!;
-    expect(releasePlan(st, file(id))!.plan.find((x) => x.doc === doc)!.to).toContain(pafn);
+    expect(releasePlan(st, file(id))!.plan.find((x) => x.doc === doc)!.to).toContain(rsn);
     file(id).declaration.state = "approved";
-    // the agency decides on the declaration, and may ask for what it needs to (PAFN Res. 6/2023 Art. 18 item 10)
-    COMMANDS.askQuestion(st, officer, id, { en: "Send the halal certificate", ar: "أرسلوا شهادة الحلال" }, "HALAL");
+    // the body decides on the goods, and may ask for what it needs to
+    COMMANDS.askQuestion(st, officer, id, { en: "Send the certificate of origin", ar: "Send the certificate of origin", ru: "Пришлите сертификат о происхождении" }, "COO");
     expect(file(id).checklist.filter((i) => i.question).length).toBe(2);
     file(id).cancelled = { at: new Date().toISOString(), by: imp.person, reason: { en: "Order cancelled", ar: "أُلغي الطلب" } };
     expect(() => COMMANDS.askQuestion(st, officer, id, { en: "Send the analysis", ar: "أرسلوا التحليل" }, "COA")).toThrow();

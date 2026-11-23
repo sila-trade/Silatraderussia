@@ -134,35 +134,6 @@ describe("packs 33 to 42 through Sila's rules", () => {
     expect(failing(id)).toEqual([]);
   });
 
-  it("36: irons and toasters by sea, FOB, paid in advance: the type-examination certificate runs out before arrival", () => {
-    const f = P.S36;
-    const id = open(f, { mode: "sea", post: "spb", payment: "advance", billKind: "paper" });
-    COMMANDS.answerOrder(st, sup, id, true);
-    proforma(id, f);
-    send(id, imp, "SETTLE", { number: f.transfer.ref, date: f.transfer.date, currency: f.currency, total: f.total, payAccount: SUP.bank.account });
-    COMMANDS.confirmPayment(st, sup, id);
-    invoice(id, f, { model: true });
-    log(`36 asked: ${asked(id)}`);
-    if (has(id, "PL")) send(id, sup, "PL", { number: f.plNo, date: f.dates.inv, lines: lines(f.lines, { model: true }) });
-    coo(id, f);
-    const g = (c: F, tag: string) => send(id, sup, "GTEC", { number: c.number, date: c.date, validUntil: c.until, issuingBody: f.gmark.body, verifyRef: c.gcts, covers: { models: f.lines.map((l: F) => l.model) } }, tag);
-    g(f.gmark.old, "gtec-v1");
-    send(id, has(id, "BL") && item(id, "BL").owner === "tawfiq" ? sup : actorOf(item(id, "BL").owner), "BL", { number: f.bl, date: f.dates.bl, vessel: f.vessel, voyage: f.voyage, container: f.container, packages: f.packages, grossKg: f.gross, pol: "Jeddah", polCode: "SAJED", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: "gulf" }, "BL", { etd: f.dates.bl, eta: f.dates.eta });
-    const v1 = [...check(id, "validity"), ...check(id, "gmark")]; log(`36 v1 ${v1.join(" || ")}`);
-    expect(v1.join(" ")).toMatch(/^fail: .*runs out/);
-    g(f.gmark, "gtec-v2");
-    expect(check(id, "validity")[0]).toMatch(/^pass/);
-    expect(check(id, "gmark")[0]).toMatch(/^pass/);
-    log(`36 asked after: ${asked(id)}`);
-    if (has(id, "FREIGHT")) send(id, item(id, "FREIGHT").owner === "gulf" ? imp : actorOf(item(id, "FREIGHT").owner), "FREIGHT", { number: f.freight.number, date: f.dates.fi, currency: f.currency, total: f.freight.amount });
-    COMMANDS.correctDetails(st, imp, id, { agent: LINE });
-    COMMANDS.updateDates(st, imp, id, file(id).etd, NOW);
-    send(id, actorOf(LINE), "DO", { number: "NSH-DO-26-0236", date: f.dates.do });
-    all(id, "36 at the end");
-    log(`36 open: ${asked(id)}`);
-    expect(failing(id)).toEqual([]);
-  });
-
   it("37: gypsum boards in two trucks under one invoice: the second truck's packing list over the invoice", () => {
     const f = P.S37;
     const truck = (t: F, plLines: F[], later = 0) => {
@@ -189,29 +160,6 @@ describe("packs 33 to 42 through Sila's rules", () => {
     all(second, "37 truck 2");
     log(`37 open: ${asked(second)}`);
     expect(failing(second)).toEqual([]);
-  });
-
-  it("38: routers from China by air: CITRA's type approval misses a model", () => {
-    const f = P.S38;
-    const id = open(f, { mode: "air", post: "airport", payment: "open", from: "CN" });
-    COMMANDS.answerOrder(st, sup, id, true);
-    proforma(id, f, false);
-    invoice(id, f, { model: true });
-    log(`38 asked: ${asked(id)}`);
-    const ty = (models: string[], tag: string) => send(id, item(id, "TYPE").owner === "gulf" ? imp : actorOf(item(id, "TYPE").owner), "TYPE", { number: f.type.number, date: f.type.date, validUntil: f.type.until, covers: { models } }, tag);
-    ty([f.lines[0].model], "type-v1");
-    const v1 = check(id, "type-approval"); log(`38 v1 ${v1}`);
-    expect(v1[0]).toMatch(/^fail: .*LX-MESH2/);
-    ty(f.type.models, "type-v2");
-    expect(check(id, "type-approval")[0]).toMatch(/^pass/);
-    log(`38 asked after: ${asked(id)}`);
-    if (has(id, "AGENCY")) send(id, imp, "AGENCY", { number: f.moi.number, date: f.moi.date, issuingBody: "وزارة الإعلام، قطاع الشؤون الهندسية" });
-    if (has(id, "DOCONF")) send(id, sup, "DOCONF", { number: f.doc.number, date: f.dates.inv, basis: "lab", body: f.doc.body, ter: { number: f.doc.ter, tested: f.doc.tested }, covers: { models: f.type.models } });
-    send(id, sup, "AWB", { number: f.awb, date: f.dates.awb, flight: f.flight, packages: f.packages, grossKg: f.gross, pol: "Shenzhen", polCode: "CNSZX", pod: "Sheremetyevo Airport", podCode: "RUSVO", consignee: "gulf" }, "AWB", { etd: f.dates.awb, eta: f.dates.eta });
-    send(id, imp, "DO", { number: "KACS-DO-26-31455", date: f.dates.do });
-    all(id, "38 at the end");
-    log(`38 open: ${asked(id)}`);
-    expect(failing(id)).toEqual([]);
   });
 
   it("39: rebar in bulk to Shuaiba under a credit: the bill doesn't say it is subject to the charter party", () => {

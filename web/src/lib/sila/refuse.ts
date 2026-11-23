@@ -11,8 +11,8 @@ export class Refused extends Error {
 }
 
 /** Go on only if `ok`; otherwise refuse with the reason. */
-export function need(ok: unknown, code: string, en: string, ar: string): asserts ok {
-  if (!ok) throw new Refused(code, { en, ar });
+export function need(ok: unknown, code: string, en: string, ar: string, ru?: string): asserts ok {
+  if (!ok) throw new Refused(code, { en, ar, ...(ru ? { ru } : {}) });
 }
 
 /**

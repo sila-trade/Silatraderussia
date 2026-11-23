@@ -5,10 +5,8 @@ import { resetEnv, setEnv } from "@core/env";
 import { sheetRows } from "@core/filing";
 import { LIBRARY } from "@core/library";
 import { antiDumping } from "@core/regulation/antidumping";
-import { REQUIREMENTS } from "@core/regulation/requirements";
 import { seed } from "@core/seed";
 import { signalsOf } from "@core/signals";
-import { lineOf } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
@@ -48,17 +46,6 @@ describe("the rules in force (the Kuwait sources review)", () => {
     expect(sig.desc.en).not.toMatch(/^Kuwait Chamber/);
   });
 
-  it("a chemical file asks the importer for the undertaking not to dispose, before the declaration (K2)", () => {
-    const s = file(open(["2815110000"]));
-    // (the importer's, Gorizont Trade's, due before the declaration)
-    expect(s.checklist.find((i) => i.type === "NODISPOSE")).toMatchObject({ owner: "gulf", due: "before_declaration" });
-    expect(file(open(["9405420039"])).checklist.some((i) => i.type === "NODISPOSE")).toBe(false);
-  });
-
-  it("only a company licensed to trade chemicals, or by PAI to import them, may import chemicals (K13)", () => {
-    expect(REQUIREMENTS.find((r) => r.id === "chem-trader")).toMatchObject({ kind: "licence", by: "importer", cite: [{ law: "kgac-instr-69-2022" }] });
-  });
-
   it("the anti-dumping duty in force: the named producer's margin, the rate for the others, only on its lines, origins and dates (K15)", () => {
     const day = "2026-10-01";
     expect(antiDumping("6910100000", "CN", ["Huida Sanitary Ware Co., Ltd"], day)).toMatchObject({ rate: 38.7, named: "Huida Sanitary Ware Co. Ltd." });
@@ -73,32 +60,6 @@ describe("the rules in force (the Kuwait sources review)", () => {
     expect(antiDumping("6910100000", "TR", [], day)).toBeUndefined();
     expect(antiDumping("6910100000", "CN", [], "2025-07-07")).toBeUndefined();
   });
-
-  it("every line Customs Instruction 26/2026 lists is released under the Ministry of Health (its Occupational Health Department)", () => {
-    // the list as the instruction's annex gives it: tobacco and its substitutes, nicotine products, electronic smoking devices
-    const LISTED = [
-      "2401103500", "2401106000", "2401107000", "2401108500", "2401109500", "2401203500",
-      "2401206000", "2401207000", "2401208501", "2401208509", "2401209500", "2401300000",
-      "2401300000", "2401300000", "2401300000", "2402100000", "2402100000", "2402201000",
-      "2402900000", "2402900000", "2403110000", "2403191000", "2403199000", "2403191000",
-      "2403191000", "2403199000", "2403910000", "2403991000", "2403999002", "2403999008",
-      "2403999008", "2403991000", "2403991000", "2403991000", "2403999008", "2404110001",
-      "2404110009", "2404120000", "2404120000", "2404120000", "2404120000", "2404120000",
-      "2404120000", "2404190009", "2404910001", "2404910009", "2404920000", "2404990000",
-      "3824999608", "8543400000", "8543400000", "8543400000", "8543400000",
-    ];
-    expect(LISTED).toHaveLength(53);
-    for (const c of LISTED) expect(lineOf(c)?.agencies, c).toContain(4);
-    // the six KGAC's copy left without the Ministry carry the instruction
-    expect(lineOf("8543400000")).toMatchObject({ law: ["kgac-instr-26-2026"] });
-    expect(lineOf("2401103500")?.law).toBeUndefined();
-  });
-
-
-
-
-
-
 
   it("customs sees the anti-dumping duty on the goods from the file's codes and origin, before any document; its amount once the invoice gives the value (the owner, 30 October)", () => {
     const id = open(["6910100000"]);

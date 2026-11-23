@@ -72,12 +72,6 @@ describe("the certificate of origin under Customs Instruction 43/2024", () => {
     expect(item(open({ country: "EG" }), "COO")?.rule).toBe("O-COO-ARAB");
   });
 
-  it("is asked where an agency asks it: PAAF's, attested by the embassy, for animals and their products", () => {
-    const id = open({ country: "NO", codes: ["0306140500"] });
-    expect(item(id, "COO")?.rule).toBe("G-COO-VET");
-    expect(st.rules.find((r) => r.id === "G-COO-VET")?.note?.en).toMatch(/^Attested by the Kuwaiti embassy/);
-  });
-
   it("is good to add on goods an anti-dumping measure covers from the countries it names, for a named producer's rate", () => {
     const tiles = (country: string) => goodToAdd(st, file(open({ country, codes: ["6907211000"] }))).map((r) => r.id);
     expect(tiles("CN")).toContain("O-COO");
@@ -200,10 +194,7 @@ describe("the packing list under Customs Instruction 43/2024", () => {
     expect(supplierTold(id).length).toBeGreaterThanOrEqual(told);
   });
 
-  it("stays for food, whose batch and expiry it gives, and for an invoice shipped in parts", () => {
-    const fish = open({ country: "NO", codes: ["0303110000"] });
-    invoice(fish, [{ hs: "0303110000", desc: { en: "Sockeye salmon, frozen", ar: "سلمون أحمر مجمد" }, qty: 2000, unit: "kg", unitPrice: 5, value: 10000, origin: "NO", ...weighed }]);
-    expect(item(fish, "PL")?.state).toBe("to_submit");
+  it("stays for an invoice shipped in parts", () => {
     const part = open();
     invoice(part, [fans(weighed)], { partial: true });
     expect(item(part, "PL")?.state).toBe("to_submit");

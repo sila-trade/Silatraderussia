@@ -120,7 +120,7 @@ export const creditPending = (st: Pick<State, "docs" | "orgs">, s: Shipment) => 
  * buyer checks before paying), and the importer's forwarder nothing. Files opened before the proforma came first don't
  * wait.
  */
-export const BEFORE_PAYMENT: DocType[] = ["PROFORMA", "GTEC", "SDS"];
+export const BEFORE_PAYMENT: DocType[] = ["PROFORMA"];
 export const advancePending = (s: Shipment) => s.advancePending
   ?? (s.payment === "advance" && !s.advanceReceived && !isDeclared(s) && !s.shippedAtOpening && s.checklist.some((x) => x.rule === "P-PROFORMA"));
 export const heldForAdvance = (s: Shipment, i: { owner: string; type: string }) =>

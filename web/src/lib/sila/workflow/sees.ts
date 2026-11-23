@@ -19,7 +19,9 @@ const CARRIAGE: DocType[] = [...CARRIAGE_TYPES, "TELEX"];
 /** The banks' and the payment's own papers. */
 const BANK_PAPERS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "BANKREF"];
 /** What the declaration and the agencies' decisions on it are: the importer's side and the authorities' business. */
-const CLEARANCE: DocType[] = ["DECL", "FOOD", "COC", "MOH", "RELEASE", "DUTY"];
+// (the documents of conformity and the registrations, ТР ЕАЭС certificates and declarations, СГР, the registration
+// certificate, are the goods' own: the supplier makes them or holds them, and a credit may call for them)
+const CLEARANCE: DocType[] = ["DECL", "FOOD", "RELEASE", "DUTY"];
 
 export const NEVER: Never[] = [
   { types: ["PROFORMA"], roles: ["carrier", "customs", "agency"], why: "the proforma is the sale's offer, no document of carriage or of the declaration", ref: "TRADE-FLOWS §7, §8" },
@@ -27,8 +29,8 @@ export const NEVER: Never[] = [
   { types: ["LC"], roles: ["broker", "carrier", "customs", "agency"], why: "the credit stays between the applicant, the beneficiary and their banks", ref: "TRADE-FLOWS §7 (UCP 600 Art. 4)" },
   { types: BANK_PAPERS, roles: ["customs", "agency"], why: "bank and payment papers never go to customs or an agency, unless the importer gives them in answer to a valuation query", ref: "TRADE-FLOWS §8 (WTO Valuation Decision 6.1)" },
   { types: ["INSCERT", "INSPOL"], roles: ["carrier", "agency"], why: "the insurance is the sale's, never the carrier's or an agency's", ref: "TRADE-FLOWS §7, §8" },
-  { types: CARRIAGE, roles: ["agency"], why: "an agency rules on the goods, not their carriage, unless its release takes the transport document (EPA's chemical release, with the invoice and the licence)", ref: "TRADE-FLOWS §7 (PAFN Art. 46 aside)", except: ["epa"] },
-  { types: ["DO", "MANDATE", ...CLEARANCE], roles: ["supplier", "buyerBank", "sellerBank"], why: "the delivery order, the broker's appointment and the clearance are the importer's side's", ref: "TRADE-FLOWS §7 (GCC CCL Arts. 110, 111)" },
+  { types: CARRIAGE, roles: ["agency"], why: "an agency rules on the goods, not their carriage", ref: "TRADE-FLOWS §7" },
+  { types: ["DO", "MANDATE", ...CLEARANCE], roles: ["supplier", "buyerBank", "sellerBank"], why: "the delivery order, the broker's appointment and the clearance are the importer's side's", ref: "TRADE-FLOWS §7 (EAEU Customs Code Arts. 83, 84, 401)" },
   { types: ["IL"], roles: ["supplier", "sellerBank"], why: "the importer's licence and company papers stay with the importer, its broker and its bank", ref: "TRADE-FLOWS §7" },
   { types: ["AGENCY"], roles: ["supplier", "sellerBank"], why: "the approval a licensing body gives the importer stays with the importer, its broker and its bank", ref: "TRADE-FLOWS §7" },
 ];

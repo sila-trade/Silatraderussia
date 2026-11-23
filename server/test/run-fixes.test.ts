@@ -194,14 +194,14 @@ describe("a finished file's documents and goods (D201 to D203)", () => {
 
 describe("a list of owed documents with one customs asked for (D256, R19 on Test)", () => {
   it("brackets the asker, never running it into the next document", () => {
-    const id = open();
+    const id = open({ codes: ["6907211000"] });
     // the supplier's order accepted and its proforma in: its shipping documents are asked, none sent yet
     const pi = file(id).checklist.find((i) => i.type === "PROFORMA");
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS());
     // its invoice in and sent to customs, as R19's were: the file reaches the post
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
+      { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines: [{ desc: b("Ceramic tiles"), hs: "6907211000", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     COMMANDS.releaseDocuments(st, imp, id, ["kgac", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     COMMANDS.askQuestion(st, actor("kgac"), id, { en: "The export declaration", ar: "بيان التصدير" }, "EXPORTDECL");
     const asked = file(id).checklist.find((i) => i.type === "EXPORTDECL" && !!i.question)!;
@@ -494,9 +494,10 @@ describe("the carrier on the bill offered to issue the delivery order (owner, 7 
 
 describe("the invoice against the proforma (owner, 7 Nov)", () => {
   // W5: an invoice at USD 0.58 a cup for the proforma's 0.85 passed every check, and the broker would have declared it
-  const line = (price: number) => ({ desc: b("Coffee cups"), hs: "9405420039", qty: 24000, unit: "pcs", unitPrice: price, value: 24000 * price, netKg: 5, grossKg: 6, packages: 1, origin: "CN" });
+  const line = (price: number) => ({ desc: b("Coffee cups"), hs: "6907211000", qty: 24000, unit: "pcs", unitPrice: price, value: 24000 * price, netKg: 5, grossKg: 6, packages: 1, origin: "CN" });
   const setUp = () => {
-    const id = open();
+    // (tiles: nothing of the importer's own for the goods, so the price difference is what its file leads with)
+    const id = open({ codes: ["6907211000"] });
     const pi = file(id).checklist.find((i) => i.type === "PROFORMA");
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, { number: "PI-1", currency: "USD", total: 20400, lines: [line(0.85)] } as never);
     const inv = file(id).checklist.find((i) => i.type === "INV")!;

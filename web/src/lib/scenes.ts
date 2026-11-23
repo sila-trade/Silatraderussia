@@ -32,7 +32,7 @@ const BROKER = { ws: "broker", org: "mirqab", person: "p-khalid" } as const;
 const FORWARDER = { ws: "trade", org: "wafra", person: "p-bader" } as const;
 const CUSTOMS = { ws: "customs", org: "kgac", person: "p-noura" } as const;
 const HEAD = { ws: "customs", org: "kgac", person: "p-fahad" } as const;
-const PAI = { ws: "agency", org: "pai", person: "p-sara" } as const;
+const RSN = { ws: "agency", org: "rsn", person: "p-dana" } as const;
 
 export const SCENES = {
   hero: { title: { en: "A shipment file in Sila: the documents the shipment needs, who owes each one and by when", ar: "ملف شحنة في صلة: المستندات التي تحتاجها الشحنة، ومن عليه كل مستند ومتى", ru: "Досье поставки в Sila: документы, необходимые для поставки, кто и к какому сроку должен представить каждый" }, page: "trade/shipment", params: { id: "SF-26-0412" }, hash: "documents", as: IMPORTER, height: 680, phoneHeight: 600 },
@@ -49,10 +49,10 @@ export const SCENES = {
   arrivals: { title: { en: "Arrivals at a customs post", ar: "الوصول إلى مركز جمركي", ru: "Прибытия на таможенный пост" }, page: "customs/arrivals", as: CUSTOMS, height: 560 },
   pack: { title: { en: "A file at customs", ar: "ملف لدى الجمارك", ru: "Досье на таможне" }, page: "customs/pack", params: { id: "SF-26-0416" }, as: CUSTOMS, height: 620 },
   brief: { title: { en: "A post's integrity brief", ar: "تقرير النزاهة لمركز جمركي", ru: "Сводка добросовестности поста" }, page: "customs/brief", as: HEAD, height: 600 },
-  agency: { title: { en: "An agency before arrival", ar: "جهة حكومية قبل الوصول", ru: "Контролирующий орган до прибытия" }, page: "agency/home", as: PAI, height: 600 },
-  "agency-file": { title: { en: "A regulated shipment at an agency", ar: "شحنة خاضعة للرقابة لدى جهة حكومية", ru: "Поднадзорная поставка в контролирующем органе" }, page: "agency/file", params: { id: "SF-26-0416" }, as: PAI, height: 620 },
-  "agency-tests": { title: { en: "Certificates and tests for a shipment's goods", ar: "الشهادات والاختبارات لبضائع شحنة", ru: "Сертификаты и испытания для товаров поставки" }, page: "agency/file", params: { id: "SF-26-0377" }, hash: "goods", as: PAI, height: 620, focus: "agency-tests" },
-  "agency-food": { title: { en: "Certificates and tests for food", ar: "الشهادات والاختبارات للأغذية", ru: "Сертификаты и испытания для продовольствия" }, page: "agency/file", params: { id: "SF-26-0398" }, hash: "goods", as: { ws: "agency", org: "pafn", person: "p-dana" }, height: 620, focus: "agency-tests" },
+  agency: { title: { en: "An agency before arrival", ar: "جهة حكومية قبل الوصول", ru: "Контролирующий орган до прибытия" }, page: "agency/home", as: RSN, height: 600 },
+  "agency-file": { title: { en: "A regulated shipment at an agency", ar: "شحنة خاضعة للرقابة لدى جهة حكومية", ru: "Поднадзорная поставка в контролирующем органе" }, page: "agency/file", params: { id: "SF-26-0398" }, as: RSN, height: 620 },
+  "agency-tests": { title: { en: "Certificates and tests for a shipment's goods", ar: "الشهادات والاختبارات لبضائع شحنة", ru: "Сертификаты и испытания для товаров поставки" }, page: "agency/file", params: { id: "SF-26-0389" }, hash: "goods", as: RSN, height: 620, focus: "agency-tests" },
+  "agency-food": { title: { en: "Certificates and tests for food", ar: "الشهادات والاختبارات للأغذية", ru: "Сертификаты и испытания для продовольствия" }, page: "agency/file", params: { id: "SF-26-0398" }, hash: "goods", as: RSN, height: 620, focus: "agency-tests" },
   credit: { title: { en: "A bank's link to a letter of credit file", ar: "رابط بنك لملف اعتماد مستندي", ru: "Ссылка банка на досье с аккредитивом" }, page: "request", params: { t: "t-0415-bank" }, height: 640 },
   release: { title: { en: "Documents waiting for the importer", ar: "مستندات بانتظار المستورد", ru: "Документы, ожидающие импортера" }, page: "trade/shipment", params: { id: "SF-26-0412" }, as: IMPORTER, height: 560, prep: "release" },
   history: { title: { en: "A file's history", ar: "سجل ملف", ru: "История досье" }, page: "trade/shipment", params: { id: "SF-26-0412" }, hash: "history", as: IMPORTER, height: 600 },
@@ -63,7 +63,7 @@ export const SCENES = {
   "home-importer": { title: { en: "Importer home", ar: "الرئيسية للمستورد", ru: "Главная импортера" }, page: "trade/home", as: IMPORTER, height: 700 },
   "home-forwarder": { title: { en: "Forwarder home", ar: "الرئيسية لوكيل الشحن", ru: "Главная экспедитора" }, page: "trade/home", as: FORWARDER, height: 700 },
   "home-exporter": { title: { en: "Exporter home", ar: "الرئيسية للمصدّر", ru: "Главная экспортера" }, page: "trade/home", as: { ws: "trade", org: "ningbo", person: "p-chen" }, height: 700 },
-  "home-pafn": { title: { en: "Food authority home", ar: "الرئيسية لهيئة الغذاء", ru: "Главная органа по продовольствию" }, page: "agency/home", as: { ws: "agency", org: "pafn", person: "p-dana" }, height: 700 },
+  "home-pafn": { title: { en: "Rosselkhoznadzor home", ar: "Rosselkhoznadzor home", ru: "Главная Россельхознадзора" }, page: "agency/home", as: RSN, height: 700 },
   verify: { title: { en: "Verifying a document", ar: "التحقق من مستند", ru: "Проверка документа" }, page: "verify", params: { q: "PGLU2690550" }, height: 560, focus: "verify-result" },
 } satisfies Record<string, Scene>;
 

@@ -10,7 +10,7 @@ import { agencyName, agencyRef, barredBy, dutyLine, hasRate, type KwLine, lineNa
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
 import { listBi, lowerFirst, noStop, listIn, unitIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
 import { dayStart, fmtAmount, fmtDate, fmtPrice, kwDay, kwDays, minorUnits } from "../format";
-import { authorityOf, BODY, BODY_BY_KGAC, type BodyId, bodyName, type Cite, cite, citeText, goodsOfNumber, isFoodBy, numbersOf } from "./law";
+import { authorityOf, BODY, BODY_BY_KGAC, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, isFoodBy, numbersOf } from "./law";
 import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, readsLines } from "./regulation/trigger";
 import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { eblReady, kybStatus } from "./kyb";
@@ -72,13 +72,12 @@ function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUnt
 }
 
 /**
- * The approvals an agency gives on the declaration itself (research/20): MicroClear routes a declaration to the
- * agencies once the broker files it, and the agency checks, samples or tests the goods before it releases them. So
- * PAFN's food release and PAI's conformity clearance come before customs releases the goods, not before the
- * declaration; every other document on the checklist comes before the declaration. By the legal body that gives it
- * (law.ts), whichever company on Sila stands for that body.
+ * The approvals a body gives as a document on the declaration itself, after it is filed and before customs releases
+ * the goods, by the legal body that gives it (law.ts). Russia has none: Россельхознадзор's and Роспотребнадзор's
+ * decisions at the border are recorded with their reference (agency.ts decisionOf), and every permit, registration and
+ * document of conformity comes before the declaration (ТК ЕАЭС ст. 7, 108).
  */
-export const RELEASED_BY: Partial<Record<DocType, string>> = { FOOD: "pafn", COC: "pai" };
+export const RELEASED_BY: Partial<Record<DocType, string>> = {};
 /** The step an item holds up: the declaration, or (an agency's release) customs' release of the goods. */
 export type Gate = "declaration" | "release";
 export const gateOf = (it: Pick<ChecklistItem, "type">): Gate => (RELEASED_BY[it.type] ? "release" : "declaration");
@@ -348,13 +347,15 @@ export function askedHere(r: Pick<Rule, "law">, s: Pick<Shipment, "lines" | "mod
  */
 export function permitsFor(l: KwLine): Bi[] {
   const out = new Map<string, Bi>();
+  // (the licences, permits and registrations of the bodies other than customs the line's goods may need: the lists'
+  // licences name their goods in part, so the goods search names them as what the goods may need)
   for (const q of REQUIREMENTS) {
-    if (q.ask?.rule !== "G-AGENCY" || meets(q.when, l, {}) !== true) continue;
-    const auth = authorityOf(q.body) as BodyId, n = bodyName(BODY[auth] ? auth : q.body);
+    if (q.body === "ru-fts" || !["licence", "approval", "registration"].includes(q.kind) || meets(q.when, l, {}) !== true) continue;
+    const auth = authorityOf(q.body) as BodyId, n = bodyShort(BODY[auth] ? auth : q.body as BodyId);
     const was = out.get(auth);
-    out.set(auth, q.kind === "licence" || (was && /licence|ترخيص/.test(was.en))
-      ? fragment(msg("engine.permit.licence", { body: { text: n } }))
-      : fragment(msg("engine.permit.approval", { body: { text: n } })));
+    out.set(auth, q.kind === "licence" || (was && /licence/.test(was.en)) ? fragment(msg("engine.permit.licence", { body: { text: n } }))
+      : q.kind === "registration" ? fragment(msg("engine.permit.registration", { body: { text: n } }))
+        : fragment(msg("engine.permit.approval", { body: { text: n } })));
   }
   return [...out.values()];
 }
@@ -374,7 +375,7 @@ const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the good
 // or to order and endorsed" with none; manual run 7, M106. A sentence that goes on after it drops it: plan.ts sentence)
 export function ruleNote(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: Pick<Shipment, "lines" | "mode" | "origin"> & Partial<Pick<Shipment, "payment" | "billKind">>, st?: Pick<State, "docs">): Bi {
   const n = noteOf(r, s, st), stop = (x: string) => (/[.!?؟]$/.test(x.trim()) ? x.trim() : `${x.trim()}.`);
-  return { en: stop(n.en), ar: stop(n.ar) };
+  return { en: stop(n.en), ar: stop(n.ar), ...(n.ru ? { ru: stop(n.ru) } : {}) };
 }
 function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: Pick<Shipment, "lines" | "mode" | "origin"> & Partial<Pick<Shipment, "payment" | "billKind">>, st?: Pick<State, "docs">): Bi {
   if (r.id === "P-PROFORMA" && s?.payment && PROFORMA_NOTE[s.payment]) return PROFORMA_NOTE[s.payment]!;
@@ -1410,10 +1411,11 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
   if (bans.length) {
     const said = bans.map((m) => { const o = st.orgs[m.org]?.short ?? b("An agency", "جهة", "Орган"), p = lowerFirst(m.product.en), where = m.country ? COUNTRY[m.country] ?? b(m.country, m.country) : b("any country", "أي بلد", "любая страна");
       return b(`${o.en} ${m.ref}: imports of ${p} from ${where.en} are suspended (${m.hazard.en}).`, `${o.ar} ${m.ref}: استيراد ${m.product.ar} من ${where.ar} موقوف (${m.hazard.ar}).`, `${ruOf(o)} ${m.ref}: ввоз товаров «${ruOf(m.product)}» (страна: ${ruOf(where)}) приостановлен (${ruOf(m.hazard)}).`); });
-    out.push({ key: "measures", label: b("No ban on these goods", "لا حظر على هذه البضاعة", "Нет запрета на эти товары"), state: "fail", docs: [], bars: b("Only the body that imposed it can lift it.", "لا يرفعه إلا الجهة التي فرضته.", "Снять его может только орган, который его ввел."), detail: { en: [...new Set(said.map((x) => x.en))].join(" "), ar: [...new Set(said.map((x) => x.ar))].join(" ") } });
+    out.push({ key: "measures", label: b("No ban on these goods", "لا حظر على هذه البضاعة", "Нет запрета на эти товары"), state: "fail", docs: [], bars: b("Only the body that imposed it can lift it.", "لا يرفعه إلا الجهة التي فرضته.", "Снять его может только орган, который его ввел."), detail: { en: [...new Set(said.map((x) => x.en))].join(" "), ar: [...new Set(said.map((x) => x.ar))].join(" "), ru: [...new Set(said.map((x) => ruOf(x)))].join(" ") } });
   }
   if (conditions.length) out.push({ key: "conditions", label: b("Conditions the law sets on these goods", "شروط القانون على هذه البضاعة", "Условия, которые закон устанавливает для этих товаров"), state: "warn", docs: [],
-    detail: { en: conditions.map((r) => `${r.what.en.replace(/[.\s]+$/, "")} (${citeText(r.cite).en}).`).join(" "), ar: conditions.map((r) => `${r.what.ar.replace(/[.\s]+$/, "")} (${citeText(r.cite).ar}).`).join(" ") } });
+    detail: { en: conditions.map((r) => `${r.what.en.replace(/[.\s]+$/, "")} (${citeText(r.cite).en}).`).join(" "), ar: conditions.map((r) => `${r.what.ar.replace(/[.\s]+$/, "")} (${citeText(r.cite).ar}).`).join(" "),
+      ru: conditions.map((r) => `${ruOf(r.what).replace(/[.\s]+$/, "")} (${ruOf(citeText(r.cite))}).`).join(" ") } });
   return out;
 }
 
@@ -1817,10 +1819,11 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         docs: [t.id] });
     }
   }
-  // 5k. live animals enter only through a post with a veterinary quarantine (Decree 151/2015, Art. 5): the file's post,
-  //     the importer's to change, not a document's. Shown, not held: routing the goods is customs' (the owner, 28 October)
+  // 5k. live animals enter only through a post equipped for veterinary control (Решение КТС № 317, the Regulation on
+  //     veterinary control): the file's post, the importer's to change, not a document's. Shown, not held: routing the
+  //     goods is customs' (the owner, 28 October)
   {
-    const live = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).includes(24) && onList(LIVE_ANIMALS, l.hs));
+    const live = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).includes(1) && onList(LIVE_ANIMALS, l.hs));
     if (live.length && !VET_POSTS.includes(s.post)) {
       const post = POSTS[s.post]?.name ?? b(s.post, s.post);
       checks.push({ key: "entry", label: b("Live animals enter at a post with a veterinary quarantine", "الحيوانات الحية تدخل من منفذ فيه محجر بيطري", "Живые животные ввозятся через пост с ветеринарным карантином"), state: "fail",

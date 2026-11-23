@@ -12,7 +12,7 @@ import type { Outcome, State } from "@core/types";
 import { NEVER } from "@core/workflow/sees";
 import { wcoDataset } from "@core/wco";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
-import { CUSTOMS, DESKS, type DeskCard, ENDING_STEPS, MILESTONE, POSTS } from "./spec/bodies";
+import { CUSTOMS, DESKS, type DeskCard, MILESTONE, POSTS } from "./spec/bodies";
 
 // The app against the spec cards (spec/bodies.ts), every desk the same way: what reaches it, what the trade must have,
 // Sila's checks, when the file reaches it, what it reads and never sees, its plans, suggested tests and decisions, and
@@ -31,7 +31,7 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 /** A file for these goods, cleared by the importer's broker and shared with customs, its documents going out as they come in (the importer's consent). */
 const open = (codes: string[], x: { post?: string; mode?: "sea" | "air" | "land"; etd?: number; eta?: number } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: x.mode ?? "sea", country: "IN", post: x.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: x.mode ?? "sea", country: "IN", post: x.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
     codes, payment: "open", ...((x.mode ?? "sea") === "sea" ? { billKind: "paper" as const } : {}), etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "mirqab" }) as string;
   // the broker takes it on, and with it the file is shared with customs
   const s = file(id);
@@ -55,7 +55,8 @@ const put = (id: string, type: string, by = supplier, entered: Record<string, un
 const filed = (id: string) => { const s = file(id); s.declaration = { ...s.declaration, state: "filed", approvedAt: day(20), approvedBy: "p-khalid", tempNo: "T-26-1", filedAt: day(20) }; return s; };
 /** The desk on Sila, put there by Sila's staff as every body is. */
 const desk = (c: DeskCard) => {
-  const o = c.body === "pafn" || c.body === "pai" ? c.body : (COMMANDS.addOrg(st, sila, { kind: "agency", body: c.body, email: `desk@${c.body}.example` }) as string);
+  // (Россельхознадзор is on Sila in the seed)
+  const o = c.body === "ru-rsn" ? "rsn" : (COMMANDS.addOrg(st, sila, { kind: "agency", body: c.body, email: `desk@${c.body}.example` }) as string);
   return st.orgs[o];
 };
 
@@ -167,7 +168,7 @@ for (const c of DESKS) {
 
 describe("onboarding: one way for every desk", () => {
   part("onboarding:no-desk", "Sila's staff can put on only the bodies that screen a file before arrival", () => {
-    for (const body of ["moci-metals", "moinfo", "nccal", "moi", "dgca", "kff", "kpc", "cbk", "mod"])
+    for (const body of ["ru-minpromtorg", "ru-fsb", "ru-rkn", "ru-rosgvardia", "ru-minzdrav", "ru-rzn", "ru-rpn-nature"])
       expect(() => COMMANDS.addOrg(st, sila, { kind: "agency", body, email: `x@${body}.example` }), body).toThrow();
   });
 });
@@ -183,8 +184,6 @@ describe("customs: every post against its card", () => {
 
   it("the file reaches the post with the commercial set", () => {
     const id = open(["8418102001"]);
-    // (the invoice first: it gives no packages or weights, so the packing list is asked after it, Customs Instruction
-    // 43/2024)
     for (const t of CUSTOMS.reachesWith) put(id, t);
     expect(file(id).customs.reachedAt).toBeTruthy();
   });
@@ -199,11 +198,5 @@ describe("customs: every post against its card", () => {
   it("never sees the credit or the banks' papers", () => {
     const never = new Set(NEVER.filter((n) => n.roles.includes("customs")).flatMap((n) => n.types));
     for (const t of CUSTOMS.never) expect(never.has(t as never), t).toBe(true);
-  });
-});
-
-describe("the bodies that act once the goods are here: steps in the file's ending, no desk", () => {
-  part("ending:steps", "each one's step is on the file of its goods", () => {
-    for (const x of ENDING_STEPS) expect(endingOf(st, filed(open([x.on.code]))).map((y) => y.id), x.body).toContain(x.id);
   });
 });

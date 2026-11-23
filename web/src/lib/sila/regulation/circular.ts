@@ -1,6 +1,7 @@
 import type { Bi } from "../../i18n";
 import type { Measure, State } from "../types";
 import { codesIn, countriesIn, goodsIn, impactOf } from "./impact";
+import { authority } from "../law";
 
 // A body's circular read into the measure it orders (docs/build/GOVERNMENT-WORKFLOWS.md §8), by fixed rules, never for
 // meaning: the words that say what it orders (imports suspended, every consignment sampled, an earlier measure lifted),
@@ -97,13 +98,18 @@ export function refsIn(text: string): string[] {
 /** A measure's number as a circular would print it: "Circular 31/2026" and "31/2026" are the same circular. */
 const sameRef = (a: string, c: string) => { const n = (x: string) => westernDigits(x).replace(/^\D+(?=\d)/, "").replace(/\s+/g, "").toLowerCase(); return n(a) === n(c); };
 
-/** The public body a text names, or the one whose source it was found at ("pafn-news" is PAFN's). */
+/** The body whose own site a watched source is ("fsvps-news" is Россельхознадзор's), by the authority it is. */
+const SOURCE_BODY: Record<string, string> = { fsvps: "ru-rsn", fts: "customs" };
+/** The public body a text names, or the one whose source it was found at ("fsvps-news" is Rosselkhoznadzor's). */
 function bodyOf(st: Pick<State, "orgs">, text: string, source?: string): string | undefined {
   const gov = Object.values(st.orgs).filter((o) => (o.kind === "customs" || o.kind === "agency") && !o.removed);
   const at = source?.split("-")[0];
   if (at && gov.some((o) => o.id === at)) return at;
+  const of = at ? SOURCE_BODY[at] : undefined;
+  const site = of ? gov.find((o) => (of === "customs" ? o.kind === "customs" : authority(o) === of)) : undefined;
+  if (site) return site.id;
   const t = text.toLowerCase();
-  const names = gov.flatMap((o) => [o.name.en, o.name.ar, o.short.en, o.short.ar].filter((n) => n && n.length > 3).map((n) => ({ n: n.toLowerCase(), id: o.id })));
+  const names = gov.flatMap((o) => [o.name.en, o.name.ar, o.name.ru, o.short.en, o.short.ar, o.short.ru].filter((n): n is string => !!n && n.length > 3).map((n) => ({ n: n.toLowerCase(), id: o.id })));
   return names.sort((x, y) => y.n.length - x.n.length).find((x) => t.includes(x.n))?.id;
 }
 
