@@ -1,3 +1,4 @@
+import { ruOf } from "../i18n";
 import type { Bi } from "../i18n";
 import type { Me, Person, State, Ws } from "./types";
 
@@ -65,7 +66,10 @@ export function titleOf(ws: Ws, p: Person): Bi {
   // "Member" only when there's nothing else to say
   const kept = keep.filter(Boolean).length;
   const pick = (xs: string[], lang: "en" | "ar") => xs.filter((x, i) => (xs.length === en.length ? keep[i] : true) && !(kept > 1 && x === (lang === "en" ? "Member" : "عضو")));
-  return { en: pick(en, "en").join(" · "), ar: pick(ar, "ar").join(" · ") };
+  // (the Russian by the English's parts where they match one for one)
+  const ru = [...(p.role.ru ?? p.role.en).split(" · "), ...ruOf(accessOf(ws, p)).split(" · ")].map((x) => x.trim()).filter(Boolean);
+  const ruKept = ru.length === en.length ? ru.filter((_, i) => keep[i] && !(kept > 1 && en[i] === "Member")) : ru;
+  return { en: pick(en, "en").join(" · "), ar: pick(ar, "ar").join(" · "), ru: ruKept.join(" · ") };
 }
 
 /**

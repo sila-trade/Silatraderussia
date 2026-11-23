@@ -125,7 +125,8 @@ export const brokerageTakesWords = (importer: string): Bi => renderBi(msg("orgWo
  * company by its role. */
 export function seatWords(me: Pick<Me, "ws" | "org" | "person">): Bi {
   return me.ws === "trade" && me.org.profile === "importer" ? (me.org.verified === "verified" ? b("Importer · verified", "مستورد · موثّق", "Импортер · проверен") : PARTY.importer.name)
-    : me.ws === "broker" ? b(me.org.ids.brokerLicence ? `Broker licence ${me.org.ids.brokerLicence}` : "Licensed brokerage", me.org.ids.brokerLicence ? `رخصة تخليص ${me.org.ids.brokerLicence}` : "مكتب تخليص مرخّص")
+    : me.ws === "broker" ? b(me.org.ids.brokerLicence ? `Broker licence ${me.org.ids.brokerLicence}` : "Licensed brokerage", me.org.ids.brokerLicence ? `رخصة تخليص ${me.org.ids.brokerLicence}` : "مكتب تخليص مرخّص",
+      me.org.ids.brokerLicence ? `Реестр таможенных представителей · ${me.org.ids.brokerLicence}` : "Таможенный представитель")
     : me.ws === "customs" ? (me.person.post ? b(`${POSTS[me.person.post].name.en} customs`, `جمارك ${POSTS[me.person.post].name.ar}`, `${ruOf(POSTS[me.person.post].customs)}`) : b("Pre-arrival desk · all posts", "مكتب ما قبل الوصول · كل المراكز", "Проверка до прибытия · все посты"))
     : me.ws === "agency" ? (regimeOf(me.org)?.desk ?? me.org.short)
     // a supplier, a forwarder, a bank, a shipping line or a ship agent in the trade workspace: what it is, named as on its seat

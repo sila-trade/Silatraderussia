@@ -350,7 +350,8 @@ function asksOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Ask[]
  * collection step it is, and where its buttons lead. */
 export function planBi(s: Shipment, me: Me, now: number) {
   const en = planFor(s, me, now, { L: (x) => x.en, lang: "en", tx: (e) => e }), ar = planFor(s, me, now, { L: (x) => x.ar, lang: "ar", tx: (_e, a) => a });
-  return { title: { en: en.title, ar: ar.title }, body: { en: en.body, ar: ar.body }, step: en.step, links: [en.primary, en.secondary].flatMap((x) => x?.kind === "link" ? [x.href] : []),
+  const ru = planFor(s, me, now, { L: (x) => ruOf(x), lang: "ru", tx: (e, _a, r) => r ?? e });
+  return { title: { en: en.title, ar: ar.title, ru: ru.title }, body: { en: en.body, ar: ar.body, ru: ru.body }, step: en.step, links: [en.primary, en.secondary].flatMap((x) => x?.kind === "link" ? [x.href] : []),
     // (the payment is the step's own act: the advance payment card would only repeat it)
     pays: [en.primary, en.secondary].some((x) => x?.kind === "payment") };
 }
