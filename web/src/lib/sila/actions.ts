@@ -6166,7 +6166,7 @@ export function claimAccount(st: State, a: Actor, orgId: string, contactName: st
     st.verifications.unshift({ id: uid("KYB"), org: orgId, at: now(), state: "pending_review", evidence: [
       ...(papers.length ? papers : ["EXTRACT" as DocType]).map((t) => ({ label: DOC[t].name, ok: null, note: fabricating() ? b("Uploaded at sign-up; to be checked", "رُفع عند التسجيل؛ للتحقق", "Загружено при регистрации; подлежит проверке") : b("Not uploaded yet", "لم يُرفع بعد", "Еще не загружено") })),
       ...(papers.length ? [] : [{ label: b("Authorised signatory", "المفوض بالتوقيع", "Уполномоченный подписант"), ok: null, note: b("To be checked", "للتحقق", "Подлежит проверке") }]),
-      ...(by ? [{ label: b("Vouched for by a Kuwaiti party", "تزكية من طرف كويتي", "Подтверждено российской стороной"), ok: true, note: renderBi(msg("act.claimAccount.1", { by: { text: by.name } })) }] : []),
+      ...(by ? [{ label: b("Vouched for by a Russian party", "تزكية من طرف روسي", "Подтверждено российской стороной"), ok: true, note: renderBi(msg("act.claimAccount.1", { by: { text: by.name } })) }] : []),
       NOT_SCREENED(),
     ] });
   }
@@ -6304,7 +6304,7 @@ export function openJoinLink(st: State, a: Actor, o: { days?: number; domain?: s
   const days = Math.round(o.days ?? JOIN_DAYS.usual);
   need(days >= JOIN_DAYS.min && days <= JOIN_DAYS.max, "join_days", `A link lasts ${JOIN_DAYS.min} to ${countOf("day", JOIN_DAYS.max).en}`, `يصلح الرابط من ${JOIN_DAYS.min} إلى ${countOf("day", JOIN_DAYS.max, "of").ar}`);
   const domain = o.domain?.trim().toLowerCase().replace(/^@/, "") || undefined;
-  need(!domain || domainOk(domain), "join_domain", "Give the domain of the addresses, like customs.gov.kw", "اذكروا نطاق العناوين، مثل customs.gov.kw");
+  need(!domain || domainOk(domain), "join_domain", "Give the domain of the addresses, like customs.gov.ru", "اذكروا نطاق العناوين، مثل customs.gov.ru");
   const j = joinsOf(st.orgs[a.org]), at = now();
   for (const l of j.links) if (l.by === a.person && !l.off) l.off = { at, by: a.person };
   const id = uid("JL");

@@ -69,7 +69,7 @@ describe("run K", () => {
 describe("run K2", () => {
   it("a new arrival day that has come reads arrived, never arrives", () => {
     const imp = { org: "gulf", person: "p-fatima" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["7323930000"], share: true, broker: "mirqab", payment: "advance", billKind: "swb" } as never) as string;
     const told = () => st.notices.filter((x) => x.title.en === `New dates · ${id}`).map((x) => x.body.en);
     COMMANDS.updateDates(st, imp, id, undefined, "2026-11-28T06:00:00.000Z");

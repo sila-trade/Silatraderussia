@@ -145,7 +145,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
   it("the line asked for the delivery order until its agent at the port is named: the broker or the importer asks another in its place", () => {
     // (a broker reading "the line submits it from 21 Nov, nothing for you to do" had no way to name the line's agent in
     // Kuwait, though the rules let it ask: 9 November)
-    const id = open({ incoterm: "CFR Shuwaikh", forwarder: undefined });
+    const id = open({ incoterm: "CFR Saint Petersburg", forwarder: undefined });
     COMMANDS.askLine(st, supplier, id, "pearl");
     expect(item(id, "DO").owner).toBe("pearl");
     const offer = (org: string) => sheetWords(st, file(id), item(id, "DO"), actor(org), Date.parse(AT)).askAgent?.en;

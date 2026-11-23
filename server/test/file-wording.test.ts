@@ -33,11 +33,11 @@ const PAYS: { payment: Payment; collection?: "dp" | "da" }[] = [{ payment: "lc" 
 const CONFIGS: Config[] = [
   ...(["paper", "ebl", "swb"] as BlKind[]).flatMap((billKind) => PAYS.flatMap((p) => [
     { mode: "sea" as Mode, billKind, ...p, incoterm: "CIF Shuwaikh" },
-    { mode: "sea" as Mode, billKind, ...p, incoterm: "CFR Shuwaikh" },
+    { mode: "sea" as Mode, billKind, ...p, incoterm: "CFR Saint Petersburg" },
     { mode: "sea" as Mode, billKind, ...p, incoterm: "FOB Ningbo", forwarder: "wafra" },
   ])),
   ...PAYS.flatMap((p) => [
-    { mode: "air" as Mode, ...p, incoterm: "CPT Kuwait" },
+    { mode: "air" as Mode, ...p, incoterm: "CPT Moscow" },
     { mode: "air" as Mode, ...p, incoterm: "CIP Kuwait" },
     { mode: "air" as Mode, ...p, incoterm: "FCA Shanghai", forwarder: "wafra" },
     { mode: "land" as Mode, ...p, incoterm: "DAP Nuwaiseeb" },

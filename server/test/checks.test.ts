@@ -36,7 +36,7 @@ const GOODS = [
 const line = (g: (typeof GOODS)[number], over: object = {}) => ({ desc: { en: g.desc, ar: g.desc }, hs: g.hs, qty: g.qty, unit: g.unit, unitPrice: g.unitPrice,
   value: Math.round(g.qty * g.unitPrice * 100) / 100, netKg: g.netKg, grossKg: g.grossKg, packages: g.packages, origin: "CN", ...over }) as NonNullable<Entered["lines"]>[number];
 // (the invoice states the goods' origin, certified by the exporter: Customs Instruction 43/2024)
-const INV: Entered = { number: "NB-INV-26-0091", currency: "USD", incoterm: "CFR Shuwaikh", lines: GOODS.map((g) => line(g)) };
+const INV: Entered = { number: "NB-INV-26-0091", currency: "USD", incoterm: "CFR Saint Petersburg", lines: GOODS.map((g) => line(g)) };
 const PL: Entered = { number: "NB-PL-26-0091", lines: GOODS.map((g) => line(g, { qty: 0, unitPrice: 0, value: 0 })) };
 const COO: Entered = { number: "CCPIT-NB-26-44120", issuedIn: "CN", issuingBody: "CCPIT Ningbo", lines: GOODS.map((g) => line(g, { hs: g.hs.slice(0, 6), qty: 0, unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0 })) };
 const send = (type: string, e: Entered) => FORM.submitDocument(st, supplier, FILE, itemOf(type).key, { name: `${type}.pdf`, size: 1000 }, "link", undefined, structuredClone(e));
@@ -205,8 +205,8 @@ describe("the checks on a file's documents", () => {
     expect(lower.values.map((g) => g.hs)).toEqual(["940542"]);
     expect(lower.under).toHaveLength(1);
     // on the same rule: equal to rounding, so a higher invoice is a difference too
-    expect(declare({ incoterm: "CFR Shuwaikh", lines: INV.lines!.map((l, i) => ({ ...l, value: i === 0 ? l.value - 0.4 : l.value })) }).values).toEqual([]);
-    const higher = declare({ incoterm: "CFR Shuwaikh", lines: INV.lines!.map((l, i) => ({ ...l, value: i === 0 ? l.value - 50 : l.value })) });
+    expect(declare({ incoterm: "CFR Saint Petersburg", lines: INV.lines!.map((l, i) => ({ ...l, value: i === 0 ? l.value - 0.4 : l.value })) }).values).toEqual([]);
+    const higher = declare({ incoterm: "CFR Saint Petersburg", lines: INV.lines!.map((l, i) => ({ ...l, value: i === 0 ? l.value - 50 : l.value })) });
     expect(higher.values).toHaveLength(1);
     expect(higher.under).toEqual([]);
     // in another currency, only the goods and their quantities are compared

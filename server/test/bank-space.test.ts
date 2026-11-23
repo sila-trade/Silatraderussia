@@ -57,13 +57,12 @@ describe("the importer's exchange space with its bank", () => {
     // (here the seller's documents are in already: settling with the bank leads, its link beside it)
     expect(planOf("gulf")).toMatchObject({ primary: { kind: "bankRelease" }, secondary: { kind: "share", request: space.id } });
     expect(() => COMMANDS.requestItems(st, imp, FILE, bank.id, [credit().key])).toThrow(expect.objectContaining({ code: "send_the_link" }));
-    // the bank sees what was shared, with the importer's import licence that a request for a credit carries, and
-    // nothing else on the file
-    const licence = paperOf(st, "gulf", "IL")!.id;
+    // the bank sees what was shared, and nothing else on the file (Russia licenses no importer: no import licence goes
+    // with a request for a credit)
+    expect(paperOf(st, "gulf", "IL")).toBeUndefined();
     expect(seesDoc(st, file(), bank.id, cr)).toBe(true);
-    expect(seesDoc(st, file(), bank.id, licence)).toBe(true);
     expect(seesDoc(st, file(), bank.id, il)).toBe(false);
-    expect(Object.keys(viewFor(st, bank.id).docs).sort()).toEqual([cr, licence].sort());
+    expect(Object.keys(viewFor(st, bank.id).docs).sort()).toEqual([cr]);
     // it owes the credit now, and uploads it from its link
     expect(credit().owner).toBe(bank.id);
     FORM.submitDocument(st, { org: bank.id, person: `p-${bank.id}` }, FILE, credit().key, { name: "lc.pdf", size: 1000 }, "link");

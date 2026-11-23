@@ -169,7 +169,7 @@ describe("the file's steps, in the order the trade runs its choices", () => {
 
   it("before the goods are loaded, whoever owes the transport document is told to send it once they are", () => {
     // (the seller books under C terms and names the line, which issues the bill once it has the goods)
-    const id = open({ incoterm: "CFR Shuwaikh", payment: "open" });
+    const id = open({ incoterm: "CFR Saint Petersburg", payment: "open" });
     FORM.submitDocument(st, sup, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
     COMMANDS.askLine(st, sup, id, "pearl");
     expect(told("pearl", id)).toBe("Issue the bill of lading once the goods are loaded");

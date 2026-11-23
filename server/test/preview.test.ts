@@ -34,17 +34,17 @@ afterAll(async () => { await app.close(); await close(); });
 describe("viewing a desk as its officer", () => {
   it("is for Sila's admins only", async () => {
     const b = new B();
-    expect((await b.login("fatima@gulfhorizon.com.kw")).ok).toBe(true);
+    expect((await b.login("e.sokolova@gorizont-trade.ru")).ok).toBe(true);
     expect((await b.call("GET", "/api/preview/desks")).json().error).toBe("sila_admins_only");
     expect((await b.call("GET", "/api/state", undefined, AS)).json().error).toBe("sila_admins_only");
   });
 
   it("lists the desks, and shows one exactly as its officer sees it", async () => {
     const officer = new B();
-    expect((await officer.login("f.alrashidi@customs.gov.kw")).ok).toBe(true);
+    expect((await officer.login("m.petrov@customs.gov.ru")).ok).toBe(true);
     const own = await officer.call("GET", "/api/state");
     const admin = new B();
-    expect((await admin.login("mariam@sila.kw")).ok).toBe(true);
+    expect((await admin.login("a.grigorieva@sila.ru")).ok).toBe(true);
     const desks = (await admin.call("GET", "/api/preview/desks")).json().desks as { org: { id: string }; people: { id: string }[] }[];
     expect(desks.find((d) => d.org.id === "kgac")?.people.some((p) => p.id === "p-fahad")).toBe(true);
     const seen = await admin.call("GET", "/api/state", undefined, AS);
@@ -57,7 +57,7 @@ describe("viewing a desk as its officer", () => {
 
   it("changes nothing, and is on the audit once a sitting", async () => {
     const admin = new B();
-    expect((await admin.login("mariam@sila.kw")).ok).toBe(true);
+    expect((await admin.login("a.grigorieva@sila.ru")).ok).toBe(true);
     const before = (await pool.query("select count(*)::int as n from audit where data->'what'->>'en' like 'Viewed%'")).rows[0].n as number;
     await admin.call("GET", "/api/state", undefined, AS);
     await admin.call("GET", "/api/state", undefined, AS);

@@ -3,7 +3,7 @@ import { addPaper, registerCompany } from "@core/actions";
 import { FORM } from "./form";
 import { againstTerms } from "@core/bank";
 import { docOf, hasArrived, isDueSoon, isOverdue, runChecks } from "@core/engine";
-import { resetEnv, setEnv } from "@core/env";
+import { resetEnv } from "@core/env";
 import { reviewOf } from "@core/review";
 import { seed } from "@core/seed";
 import type { ChecklistItem, Doc, Shipment, State } from "@core/types";
@@ -49,32 +49,16 @@ describe("Kuwait days", () => {
     expect(hasArrived(s, kw("2026-10-15", "00:30"))).toBe(true);
   });
 
-  it("an import licence valid until the arrival day is valid on arrival; one ending the day before is not", () => {
+  it("Russia licenses no importer: no licence check runs, and the consignee is read against the importer's state registration", () => {
     const st = seed("2026-10-01T09:00:00.000Z");
     const s = st.shipments.find((x) => x.id === "SF-26-0412")!;
     const bl = s.checklist.find((i) => i.type === "BL")!;
     const by = { org: bl.owner!, person: Object.values(st.people).find((x) => x.org === bl.owner && !x.left)!.id };
     FORM.submitDocument(st, by, s.id, bl.key, { name: "BL.pdf", size: 1000 }, by.org === s.importer ? "member" : "link", undefined, { number: "PGLU6284410350", consignee: s.importer });
-    const il = docOf(st, s, "IL")!;
-    // (one that runs out is its own check, the importer's to renew: the consignee named stays right)
-    const licence = () => runChecks(st, s).find((c) => c.key === "licence")?.state ?? "pass";
-    const consignee = () => runChecks(st, s).find((c) => c.key === "consignee")!;
-    s.eta = picked("2026-10-15");
-    for (const until of [picked("2026-10-15"), utc("2026-10-15")]) {
-      il.validUntil = until;
-      expect(licence()).toBe("pass");
-    }
-    il.validUntil = picked("2026-10-14");
-    expect(licence()).toBe("fail");
-    expect(runChecks(st, s).find((c) => c.key === "licence")!.detail.en).toMatch(/^Import licence IL-2026-118834 (runs|ran) out on 14 Oct 2026/);
-    expect(consignee().state).toBe("pass");
-    // with the arrival not known, valid today: all of its last day, from just after midnight
-    s.eta = undefined;
-    il.validUntil = picked("2026-10-15");
-    setEnv({ now: () => kw("2026-10-15", "23:30") });
-    expect(licence()).toBe("pass");
-    setEnv({ now: () => kw("2026-10-16", "00:30") });
-    expect(licence()).toBe("fail");
+    expect(docOf(st, s, "IL")).toBeUndefined();
+    expect(runChecks(st, s).find((c) => c.key === "licence")).toBeUndefined();
+    expect(runChecks(st, s).find((c) => c.key === "consignee")).toMatchObject({ state: "pass", label: { en: "Importer is the consignee", ru: "Импортер — грузополучатель" } });
+    expect(runChecks(st, s).find((c) => c.key === "consignee")!.detail.ru).toMatch(/ОГРН 1187746512340$/);
   });
 
   it("a company paper is in date through its last day, and expired from the next", () => {

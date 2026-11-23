@@ -38,22 +38,22 @@ const lastMail = async (to: string) => (await pool.query<{ payload: { template: 
 describe("changing the sign-in address", () => {
   it("takes signing in again, as the same person, before a link goes to the new address", async () => {
     const b = new Browser();
-    expect((await b.login("fatima@gulfhorizon.com.kw")).ok).toBe(true);
+    expect((await b.login("e.sokolova@gorizont-trade.ru")).ok).toBe(true);
     await b.me();
     const asked = await b.call("POST", "/api/auth/email", { email: "fatima.new@gulfhorizon.example" });
     expect(asked.statusCode, asked.body).toBe(200);
     expect(await lastMail("fatima.new@gulfhorizon.example")).toBeUndefined();
     // a wrong password at Keycloak changes nothing
     const start = await b.call("GET", asked.json().reauth);
-    expect((await b.throughKeycloak(start.headers.location as string, { username: "fatima@gulfhorizon.com.kw", password: "not-her-password-1" })).ok).toBe(false);
+    expect((await b.throughKeycloak(start.headers.location as string, { username: "e.sokolova@gorizont-trade.ru", password: "not-her-password-1" })).ok).toBe(false);
     expect(await lastMail("fatima.new@gulfhorizon.example")).toBeUndefined();
     // signed in again: the link goes to the new address, and the account page says so
     const again = await b.call("POST", "/api/auth/email", { email: "fatima.new@gulfhorizon.example" });
-    const r = await b.throughKeycloak((await b.call("GET", again.json().reauth)).headers.location as string, { username: "fatima@gulfhorizon.com.kw", password: PW });
+    const r = await b.throughKeycloak((await b.call("GET", again.json().reauth)).headers.location as string, { username: "e.sokolova@gorizont-trade.ru", password: PW });
     expect(r.location).toBe("/account/?email=sent");
     expect((await lastMail("fatima.new@gulfhorizon.example"))?.template).toBe("emailChange");
     // nothing changed yet
-    expect((await pool.query("select email from users where lower(email) = 'fatima@gulfhorizon.com.kw'")).rowCount).toBe(1);
+    expect((await pool.query("select email from users where lower(email) = 'e.sokolova@gorizont-trade.ru'")).rowCount).toBe(1);
   });
 
   it("an address changed at Keycloak alone goes back to Sila's at the next sign-in", async () => {
@@ -121,7 +121,7 @@ describe("sessions", () => {
 
   it("signing out ends Sila's session even when Keycloak can't be reached", async () => {
     const b = new Browser();
-    expect((await b.login("fatima@gulfhorizon.com.kw")).ok).toBe(true);
+    expect((await b.login("e.sokolova@gorizont-trade.ru")).ok).toBe(true);
     await b.me();
     // a refresh token sealed under another key: Keycloak's half fails, Sila's still ends
     await pool.query("update sessions set kc_refresh = $1", [seal("another-secret-entirely-xxxxxxxxxxxxxxx", "kc-refresh", "t")]);

@@ -26,7 +26,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
-  incoterm: "CFR Shuwaikh", codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as never) as string;
+  incoterm: "CFR Saint Petersburg", codes: ["6907211000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as never) as string;
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 const planOf = (org: string, id: string) => {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org)!;
@@ -90,7 +90,7 @@ describe("9. a document already on another file is replaced by the one issued fo
     now += 3_600_000; setEnv({ fabricate: false, now: () => now });
     const two = open();
     for (const id of [one, two]) FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf(`inv-${id}`), "link", undefined,
-      { number: "NB-INV-77", currency: "USD", incoterm: "CFR Shuwaikh", marks: "GULF / KUWAIT", lines: [{ ...lamp } as never] } as never);
+      { number: "NB-INV-77", currency: "USD", incoterm: "CFR Saint Petersburg", marks: "GULF / KUWAIT", lines: [{ ...lamp } as never] } as never);
     const c = file(two).checks.find((x) => x.key === "duplicate");
     expect(c?.state).toBe("fail");
     expect(c?.reused).toEqual([item(two, "INV").doc]);

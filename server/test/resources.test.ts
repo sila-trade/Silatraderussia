@@ -142,7 +142,7 @@ describe("what one caller can make the server hold", () => {
 
   it("keeps a refused command's arguments by their fingerprint only", async () => {
     const imp = new Browser();
-    await imp.login("fatima@gulfhorizon.com.kw");
+    await imp.login("e.sokolova@gorizont-trade.ru");
     const r = await imp.cmd("cancelShipment", ["SF-26-0361", "a reason that should not be kept"]);
     expect(r.statusCode).toBe(409);
     const row = (await pool.query<{ args: unknown }>("select args from commands where name = 'cancelShipment' and status = 'refused' order by created_at desc limit 1")).rows[0];

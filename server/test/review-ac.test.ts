@@ -31,7 +31,7 @@ beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, 
 const SHELVES = { hs: "9403202009", desc: { en: "Fixed steel shelving units for shops", ar: "أرفف فولاذية ثابتة للمحلات" }, qty: 400, unit: "PCE", unitPrice: 46, value: 18_400, origin: "CN", packages: 160, grossKg: 9600, netKg: 8960 };
 /** Run A's file: shipping the day it opens, so the supplier's documents fall due before it accepts the order. */
 function runA() {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
     codes: [SHELVES.hs], share: false, broker: "mirqab", payment: "open", billKind: "swb", etd: "2026-10-01", eta: "2026-10-20" }) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, broker, id);
@@ -40,7 +40,7 @@ function runA() {
   now += HOUR;
   send(id, "PROFORMA");
   // (each line with its origin, packages and weights, and the marks: no packing list or certificate of origin asked)
-  send(id, "INV", seller, { incoterm: "CFR Shuwaikh", marks: "SALMIYA HOME / KUWAIT / 1-160", lines: [SHELVES] });
+  send(id, "INV", seller, { incoterm: "CFR Saint Petersburg", marks: "SALMIYA HOME / KUWAIT / 1-160", lines: [SHELVES] });
   return id;
 }
 

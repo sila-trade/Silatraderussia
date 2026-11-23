@@ -16,7 +16,7 @@ const AT = "2026-11-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const open = () => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+const open = () => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
   codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-11-05", eta: "2026-11-20" } as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });

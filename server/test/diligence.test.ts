@@ -161,7 +161,7 @@ describe("the rules", () => {
 describe("every party that comes into play", () => {
   const admin = new Browser();
   const imp = new Browser();
-  beforeAll(async () => { await admin.login("mariam@sila.kw"); await imp.login("fatima@gulfhorizon.com.kw"); });
+  beforeAll(async () => { await admin.login("a.grigorieva@sila.ru"); await imp.login("e.sokolova@gorizont-trade.ru"); });
 
   it("is checked automatically: people, registry, ownership and domain, each with where the check was made", async () => {
     const reg = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "Agility Public Warehousing Company", cr: "CR-28925", city: "Kuwait City", email: "trade@agility-new.com.kw", licence: "IL-2026-77", customsCode: "100077" }, person: { name: "Khalid Al-Rashidi", role: "Director", email: "khalid@agility-new.com.kw" }, password: "a-long-new-password-1" });
@@ -246,7 +246,7 @@ describe("every party that comes into play", () => {
 // application with the results beside it. Each fake as one would try it.
 describe("a company that can't be what it says", () => {
   const admin = new Browser();
-  beforeAll(async () => { await admin.login("mariam@sila.kw"); });
+  beforeAll(async () => { await admin.login("a.grigorieva@sila.ru"); });
   const register = async (name: string, domain: string, cr: string) => {
     const r = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name, cr, city: "Shuwaikh", email: `info@${domain}`, licence: `IL-${cr}`, customsCode: `C-${cr}` }, person: { name: "Nawaf Al-Sabti", role: "Manager", email: `nawaf@${domain}` }, password: "a-long-new-password-1" });
     expect(r.statusCode).toBe(201);
@@ -316,7 +316,7 @@ describe("a company that can't be what it says", () => {
   });
 
   it("a supplier gives what verifies it: an account number that fails its own digits weighs high on its application; given right, it is gone", async () => {
-    const imp = new Browser(); await imp.login("fatima@gulfhorizon.com.kw");
+    const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
     const org = (await imp.cmd("inviteOrg", ["Riyadh Sands Trading", "SA", "sales.riyadhsands@gmail.com", "exporter"])).json().result as string;
     const as = { kind: "system" as const, actor: { org, person: `p-${org}` } };
     const extract = await pdf("riyadh-sands-cr", "upload:test");
@@ -333,7 +333,7 @@ describe("a company that can't be what it says", () => {
   });
 
   it("the register confirms what a supplier gave: its number held by an active LEI record under its name makes the registry check", async () => {
-    const imp = new Browser(); await imp.login("fatima@gulfhorizon.com.kw");
+    const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
     const org = (await imp.cmd("inviteOrg", ["Najd Palm Dates Company", "SA", "export@najdpalm.com.sa", "exporter"])).json().result as string;
     const extract = await pdf("najd-palm-cr", "upload:test");
     await execute(pool, { kind: "system", actor: { org, person: `p-${org}` } }, "giveKyb", [{ registryNo: "1010 445566", authority: "Ministry of Commerce, Saudi Arabia", signatory: "Saad Al-Otaibi", iban: "SA35 1000 0000 1234 5678 9012", bank: "Al Rajhi Bank" }, extract], "t-najd");
@@ -350,7 +350,7 @@ describe("a company that can't be what it says", () => {
   });
 
   it("a number the register holds under another company's name: for Sila's reviewer, never confirmed, not refused", async () => {
-    const imp = new Browser(); await imp.login("fatima@gulfhorizon.com.kw");
+    const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
     const org = (await imp.cmd("inviteOrg", ["Qassim Gold Dates", "SA", "sales@qassimgold.com.sa", "exporter"])).json().result as string;
     await execute(pool, { kind: "system", actor: { org, person: `p-${org}` } }, "giveKyb", [{ registryNo: "1010445566", authority: "Ministry of Commerce, Saudi Arabia", signatory: "Fahad Al-Qahtani", iban: "SA35 1000 0000 1234 5678 9012" }, await pdf("qassim-cr", "upload:test")], "t-qassim");
     await diligenceDue(pool, ctx, quiet, heard, 50);
@@ -362,7 +362,7 @@ describe("a company that can't be what it says", () => {
   });
 
   it("an LEI another company holds (a valid one copied from elsewhere): never confirmed, its owners not taken for this company's", async () => {
-    const imp = new Browser(); await imp.login("fatima@gulfhorizon.com.kw");
+    const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
     const org = (await imp.cmd("inviteOrg", ["Gulf Test Bank", "KW", "trade@gulftestbank.example", "exporter"])).json().result as string;
     // the LEI its papers gave
     await pool.query("update orgs set data = jsonb_set(data, '{ids,lei}', '\"5493001KJTIIGC8Y1R12\"') where id = $1", [org]);
@@ -376,14 +376,14 @@ describe("a company that can't be what it says", () => {
   });
 
   it("a name that is only its legal form and three letters (BRF S.A.): found at the register in its own country", async () => {
-    const imp = new Browser(); await imp.login("fatima@gulfhorizon.com.kw");
+    const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
     const org = (await imp.cmd("inviteOrg", ["BRF S.A.", "BR", "export@brf-global.com", "exporter"])).json().result as string;
     await diligenceDue(pool, ctx, quiet, heard, 50);
     expect((await admin.state()).orgs[org].dd!.checks.find((c) => c.key === "registry")).toMatchObject({ state: "clear", lei: "254900MTXR9LUVQFU480" });
   });
 
   it("a name the register's search misses with its legal form (Arçelik A.Ş.): found by its own words", async () => {
-    const imp = new Browser(); await imp.login("fatima@gulfhorizon.com.kw");
+    const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
     const org = (await imp.cmd("inviteOrg", ["Arçelik A.Ş.", "TR", "export@arcelik.com.tr", "exporter"])).json().result as string;
     await diligenceDue(pool, ctx, quiet, heard, 50);
     expect((await admin.state()).orgs[org].dd!.checks.find((c) => c.key === "registry")).toMatchObject({ state: "clear", lei: "789000748KTQCUMJ0R25", registeredAs: "54957" });
@@ -411,7 +411,7 @@ describe("a company that can't be what it says", () => {
     st = await admin.state();
     expect(st.orgs.ningbo.kyb!.refused!.reasons[0].en).toBe(note);
     for (const id of ["SF-26-0412", "SF-26-0361"]) expect(st.shipments.find((s) => s.id === id)!.events.some((e) => e.action.en.includes(note) || /couldn't verify/.test(e.action.en)), id).toBe(false);
-    const fatima = new Browser(); await fatima.login("fatima@gulfhorizon.com.kw");
+    const fatima = new Browser(); await fatima.login("e.sokolova@gorizont-trade.ru");
     const hers = await fatima.state();
     expect(hers.orgs.ningbo.kyb?.refused).toBeUndefined();
     expect(JSON.stringify(hers)).not.toContain(note);
@@ -468,7 +468,7 @@ describe("a company that can't be what it says", () => {
   };
 
   it("a supplier's extract and bank letter read on Sila's server: registry, signatory and account made by the rules; the application waits for the reviewer, nothing weighing", async () => {
-    const imp = new Browser(); await imp.login("fatima@gulfhorizon.com.kw");
+    const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
     const org = (await imp.cmd("inviteOrg", ["Hangzhou Bright Optics Co., Ltd.", "CN", "export@brightoptics.cn", "exporter"])).json().result as string;
     const extract = await textPdf("bright-extract", ["Zhejiang Administration for Market Regulation", "Business licence", "Unified social credit code: 91330000733796106P",
       "Name: Hangzhou Bright Optics Co., Ltd.", "Legal representative: Zhou Lan", "Status: in operation"]);
@@ -532,7 +532,7 @@ describe("a company that can't be what it says", () => {
   });
 
   it("a supplier is asked to verify only when a file requires it (an eBL); asked once, with no period: it stays not verified until it gives; nothing is refused", async () => {
-    const imp = new Browser(); await imp.login("fatima@gulfhorizon.com.kw");
+    const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
     const org = (await imp.cmd("inviteOrg", ["Silent Exports Ltd", "AE", "info@silentexports.ae", "exporter"])).json().result as string;
     const open = (billKind: string) => imp.cmd("createShipment", [{ mode: "sea", country: "AE", locode: "AEJEA", post: "spb", exporter: org, broker: "mirqab", currency: "USD", incoterm: "FOB Jebel Ali", codes: ["9405420039"], share: false, payment: "open", billKind }]);
     // on a paper bill, nothing requires it: Sila asks nothing (its name is screened each day all the same)

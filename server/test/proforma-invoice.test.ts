@@ -21,7 +21,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000 });
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
     codes: ["8302419000"], share: true, broker: "mirqab", payment: "open", billKind: "paper", ...more } as never) as string;
   COMMANDS.appointBroker(st, imp, "mirqab", true, id);
   COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
@@ -71,7 +71,7 @@ describe("the commercial invoice decides the certificate of origin and the packi
   it("an invoice giving each line's origin, packages and weights, and the marks: neither is ever asked", () => {
     const id = open();
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", lines: [{ ...handle, hs: "", origin: "" } as never] } as Entered);
-    send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", marks: "GULF / KUWAIT / 1-240", lines: [{ ...handle, packages: 240, netKg: 1920, grossKg: 2088 } as never] } as Entered);
+    send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", marks: "GULF / KUWAIT / 1-240", lines: [{ ...handle, packages: 240, netKg: 1920, grossKg: 2088 } as never] } as Entered);
     expect(item(id, "PL")).toBeUndefined();
     expect(item(id, "COO")).toBeUndefined();
     expect(file(id).events.some((e) => /Packing list|Certificate of origin/.test(e.action.en))).toBe(false);
@@ -80,7 +80,7 @@ describe("the commercial invoice decides the certificate of origin and the packi
   it("an invoice giving none of it: both are asked of the seller, each with its reason", () => {
     const id = open();
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", lines: [{ ...handle, hs: "", origin: "" } as never] } as Entered);
-    send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", lines: [{ ...handle, origin: "" } as never] } as Entered);
+    send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", lines: [{ ...handle, origin: "" } as never] } as Entered);
     expect(item(id, "PL")).toMatchObject({ owner: "ningbo", state: "to_submit" });
     expect(item(id, "COO")).toMatchObject({ owner: "ningbo", state: "to_submit" });
     const said = file(id).events.map((e) => e.action.en);
@@ -114,7 +114,7 @@ describe("the seller's bank account is not Sila's to check (the owner, 6 Novembe
     o.kyb = { checks: { registry: { state: "ok", source: { en: "", ar: "" } }, signatory: { state: "ok", source: { en: "", ar: "" } }, bank: { state: "ok", source: { en: "", ar: "" } } },
       alerts: [], given: { at: AT, iban: "CN12 3456 7890", bank: "Bank of Ningbo" } } as never;
     const id = open();
-    send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6222 9999 9999 9999", lines: [handle as never] } as Entered);
+    send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6222 9999 9999 9999", lines: [handle as never] } as Entered);
     expect(file(id).checks.some((x) => x.key === "account")).toBe(false);
   });
 });

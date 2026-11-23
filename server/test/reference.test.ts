@@ -66,7 +66,7 @@ beforeAll(async () => {
   const pl = (await dbState(pool)).shipments.find((s) => s.id === "SF-26-0412")!.checklist.find((i) => i.type === "PL")!.key;
   await execute(pool, supplier, "submitDocument", ["SF-26-0412", pl, { name: "packing.pdf", size: 60_000 }, null, null, { number: "NB-PL-26-0091", date: "2026-10-01T06:00:00.000Z", packages: 200, grossKg: 2720, netKg: 2400, lines: [{ desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 2400, grossKg: 2720, packages: 200, origin: "" }] }], "ref-pl");
   await execute(pool, supplier, "submitDocument", ["SF-26-0412", "INV", { name: "invoice.pdf", size: 120_000 }, null, null, {
-    number: "NB-INV-26-0091", date: "2026-10-01T06:00:00.000Z", currency: "USD", incoterm: "CFR Shuwaikh",
+    number: "NB-INV-26-0091", date: "2026-10-01T06:00:00.000Z", currency: "USD", incoterm: "CFR Saint Petersburg",
     lines: [{ desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "9405420039", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" }] }], "ref-inv");
   const inv = (await dbState(pool)).shipments.find((s) => s.id === "SF-26-0412")!.checklist.find((i) => i.type === "INV")!.doc!;
   await execute(pool, { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "test", ws: "trade", actor: { org: "gulf", person: "p-fatima" } }, "releaseDocuments", ["SF-26-0412", ["kgac"], [inv]], "ref-rel");
@@ -130,7 +130,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
     // the supplier's invoice on CFR terms, released to customs, as its lines state the goods
     const lines = s.lines.map((l) => ({ ...l, estimate: undefined, unitPrice: 0, value: 0, grossKg: l.grossKg || 1000 }));
     const inv = { id: "D-INV-VAL", type: "INV", number: "LED-26-0412", shipment: s.id, issuer: s.exporter, submittedBy: s.exporter, person: "p-chen", at: s.createdAt,
-      version: 1, fingerprint: "x", source: "link", date: s.createdAt, currency: "USD", incoterm: "CFR Shuwaikh", lines, total: 0 } as never as State["docs"][string];
+      version: 1, fingerprint: "x", source: "link", date: s.createdAt, currency: "USD", incoterm: "CFR Saint Petersburg", lines, total: 0 } as never as State["docs"][string];
     st.docs[inv.id] = inv;
     const item = s.checklist.find((i) => i.type === "INV")!;
     item.doc = inv.id; item.state = "checked";

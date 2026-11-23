@@ -82,7 +82,7 @@ describe("the declaration at the first point of entry says nothing of the duty u
 
 describe("goods in bulk are weighed on the declaration and in its check (D507, M10 F113)", () => {
   it("each line's weight is the weight certificate's, and the weights check compares it with the bill", () => {
-    const id = open({ country: "IR", post: "novorossiysk", incoterm: "CFR Shuaiba", codes: ["2523290000"], payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" });
+    const id = open({ country: "IR", post: "novorossiysk", incoterm: "CFR Novorossiysk", codes: ["2523290000"], payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" });
     send(id, "INV", { number: "HCC-CI-1405-3116", date: "2026-09-30", currency: "USD", incoterm: "CFR Port of Novorossiysk", lines: [line({ qty: 25000, unit: "tne", unitPrice: 46, value: 1_150_000 })] });
     send(id, "WEIGHT", { number: "SGS-BND-DS-26-3116", date: "2026-09-30", lines: [line({ netKg: 25_012_400, grossKg: 25_012_400 })], netKg: 25_012_400, grossKg: 25_012_400 });
     send(id, "BL", { number: "GP2611-BND-01", date: "2026-09-30", vessel: "MV Gulf Pioneer", voyage: "GP-2611", consignee: "gulf", grossKg: 25_012_400, charterParty: "2026-09-02" });
@@ -94,7 +94,7 @@ describe("goods in bulk are weighed on the declaration and in its check (D507, M
     expect(w.detail.en).toMatch(/25,012,400 kg/);
   });
   it("without a weight certificate, a line counted in tonnes weighs its quantity", () => {
-    const id = open({ country: "IR", post: "novorossiysk", incoterm: "CFR Shuaiba", codes: ["2523290000"], payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" });
+    const id = open({ country: "IR", post: "novorossiysk", incoterm: "CFR Novorossiysk", codes: ["2523290000"], payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" });
     send(id, "INV", { number: "HCC-CI-1405-3117", date: "2026-09-30", currency: "USD", incoterm: "CFR Port of Novorossiysk", lines: [line({ qty: 25000, unit: "tne", unitPrice: 46, value: 1_150_000 })] });
     expect(packedLines(st, file(id), goodsLines(st, file(id))).lines[0]).toMatchObject({ netKg: 25_000_000, grossKg: 25_000_000 });
     // and the check says what a bulk file still needs, not a packing list it never has
@@ -332,7 +332,7 @@ describe("a notice that asks for documents names each, as its e-mail says they a
 
 describe("who issues a row is said one way by every reader (engine.ts issuerOf; manual run 1, M3)", () => {
   it("before an agent is named, the broker's preview names the shipping agent for the delivery order, as the steps do", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper" }) as string;
     const s = file(id), dO = s.checklist.find((i) => i.type === "DO")!;
     expect(s.agent).toBeUndefined();

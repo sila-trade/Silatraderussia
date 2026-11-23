@@ -48,7 +48,7 @@ describe("naming the forwarder", () => {
   });
 
   it("not once the transport document is in", () => {
-    const s = fileUnder("CFR Shuwaikh");
+    const s = fileUnder("CFR Saint Petersburg");
     const sup = { org: s.exporter, person: personAt(s.exporter) };
     transportOf(s).state = "checked"; transportOf(s).doc = "D-X";
     expect(() => COMMANDS.nameForwarder(st, sup, s.id, { name: "Late Forwarder", email: "ops@late.example", country: "CN" })).toThrow(/supplier names its forwarder/);

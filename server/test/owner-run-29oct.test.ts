@@ -37,7 +37,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 describe("an appointment named on a file and never signed (1)", () => {
   it("goes with the file when it is cancelled", () => {
     const id = open();
-    COMMANDS.inviteBroker(st, imp, "", "ops@albaharclearing.com.kw", id);
+    COMMANDS.inviteBroker(st, imp, "", "ops@deklarant-servis.ru", id);
     expect(unsigned()).toEqual([expect.objectContaining({ state: "pending", file: id })]);
     COMMANDS.cancelShipment(st, imp, id, "Not going ahead");
     expect(unsigned()).toEqual([]);
@@ -45,22 +45,22 @@ describe("an appointment named on a file and never signed (1)", () => {
 
   it("goes with the file when it is deleted", () => {
     const id = open();
-    COMMANDS.inviteBroker(st, imp, "", "ops@albaharclearing.com.kw", id);
+    COMMANDS.inviteBroker(st, imp, "", "ops@deklarant-servis.ru", id);
     COMMANDS.deleteShipment(st, imp, id);
     expect(unsigned()).toEqual([]);
   });
 
   it("stays while another of the importer's files waits for the broker", () => {
     const a = open(), b = open();
-    COMMANDS.inviteBroker(st, imp, "", "ops@albaharclearing.com.kw", a);
-    COMMANDS.inviteBroker(st, imp, "", "ops@albaharclearing.com.kw", b);
+    COMMANDS.inviteBroker(st, imp, "", "ops@deklarant-servis.ru", a);
+    COMMANDS.inviteBroker(st, imp, "", "ops@deklarant-servis.ru", b);
     COMMANDS.cancelShipment(st, imp, a, "Not going ahead");
     expect(unsigned()).toHaveLength(1);
     expect(file(b).awaitingBroker).toBe("bahar");
   });
 
   it("one named without a file stays when a file is cancelled, and the importer withdraws it", () => {
-    COMMANDS.inviteBroker(st, imp, "", "ops@albaharclearing.com.kw");
+    COMMANDS.inviteBroker(st, imp, "", "ops@deklarant-servis.ru");
     COMMANDS.cancelShipment(st, imp, open(), "Not going ahead");
     expect(unsigned()).toHaveLength(1);
     // never signed: withdrawn, not ended

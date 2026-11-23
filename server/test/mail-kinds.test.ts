@@ -44,7 +44,7 @@ describe("an importer bringing its customs broker to Sila", () => {
 
     // it registers from its link, into the company the importer created; the importer is e-mailed to sign
     const n = st.mails.length;
-    const reg = COMMANDS.registerCompany(st, null, { kind: "broker", name: "Al-Rayan Customs Brokerage", cr: "CR-77101", city: "Kuwait", email: "ops@alrayan-brokers.com.kw", licence: "CB-2231",
+    const reg = COMMANDS.registerCompany(st, null, { kind: "broker", name: "Al-Rayan Customs Brokerage", cr: "CR-77101", city: "Kuwait", email: "ops@alrayan-brokers.com.kw", licence: "0384/00",
       person: { name: "Yousef Al-Rayan", role: "Licensed broker", email: "yousef@alrayan-brokers.com.kw" } }, broker);
     expect(reg.org).toBe(broker);
     expect(st.orgs[broker]).toMatchObject({ member: true, verified: "pending" });

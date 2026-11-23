@@ -40,11 +40,11 @@ class Browser extends browsers(() => app, { password: PW, code: () => lastSignCo
 
 const ADD = (n: string) => ["SF-26-0412", "NOTE", null, { number: n }];
 /** a session of its own, so its first statement asks for the password (signing in again covers a session's next ones) */
-const freshSession = async (email = "fatima@gulfhorizon.com.kw") => { const b = new Browser(); expect((await b.login(email)).ok).toBe(true); return b; };
+const freshSession = async (email = "e.sokolova@gorizont-trade.ru") => { const b = new Browser(); expect((await b.login(email)).ok).toBe(true); return b; };
 
 describe("signing a consequential act", () => {
   const fatima = new Browser();
-  beforeAll(async () => { expect((await fatima.login("fatima@gulfhorizon.com.kw")).ok).toBe(true); });
+  beforeAll(async () => { expect((await fatima.login("e.sokolova@gorizont-trade.ru")).ok).toBe(true); });
 
   it("takes the act only with a signature made for it, once", async () => {
     expect((await fatima.send("addDocument", ADD("N-1"))).statusCode).toBe(428);
@@ -63,7 +63,7 @@ describe("signing a consequential act", () => {
     expect((await fatima.send("addDocument", ADD("N-2"), signed.signature)).statusCode).toBe(428);
     expect((await fatima.signIdp(begun.id)).error).toBe("no_signature");
     // and someone else can't use a signature that isn't theirs
-    const yousef = new Browser(); await yousef.login("yousef@gulfhorizon.com.kw");
+    const yousef = new Browser(); await yousef.login("d.volkov@gorizont-trade.ru");
     const other = await fatima.begin();
     await fatima.signIdp(other.id);
     expect((await yousef.send("addDocument", ADD("N-3"), other.id)).statusCode).toBe(428);
@@ -81,17 +81,17 @@ describe("signing a consequential act", () => {
     const claims = decodeJwt(row.evidence.idToken);
     expect(claims.nonce).toBe(signingNonce(begun.digest, row.nonce));
     expect(claims.auth_time as number).toBeGreaterThanOrEqual(before);
-    expect(claims.email).toBe("fatima@gulfhorizon.com.kw");
+    expect(claims.email).toBe("e.sokolova@gorizont-trade.ru");
     // anyone can check it with the realm key kept beside it
     const { payload } = await jwtVerify(row.evidence.idToken, await importJWK(row.evidence.key, row.evidence.key.alg ?? "RS256"), { issuer: row.evidence.issuer, currentDate: new Date((claims.iat as number) * 1000) });
-    expect(payload.sub).toBe((await pool.query("select kc_id from users where lower(email) = 'fatima@gulfhorizon.com.kw'")).rows[0].kc_id);
+    expect(payload.sub).toBe((await pool.query("select kc_id from users where lower(email) = 'e.sokolova@gorizont-trade.ru'")).rows[0].kc_id);
   });
 
   it("refuses someone else signing in for the person", async () => {
-    await setKcPassword(config, (await pool.query("select kc_id from users where lower(email) = 'yousef@gulfhorizon.com.kw'")).rows[0].kc_id, "yousef-own-password-2026");
+    await setKcPassword(config, (await pool.query("select kc_id from users where lower(email) = 'd.volkov@gorizont-trade.ru'")).rows[0].kc_id, "yousef-own-password-2026");
     const fatima = await freshSession();
     const begun = await fatima.begin();
-    const r = await fatima.throughKeycloak((await fatima.call("GET", `/api/sign/idp/start?id=${begun.id}`)).headers.location as string, { username: "yousef@gulfhorizon.com.kw", password: "yousef-own-password-2026" });
+    const r = await fatima.throughKeycloak((await fatima.call("GET", `/api/sign/idp/start?id=${begun.id}`)).headers.location as string, { username: "d.volkov@gorizont-trade.ru", password: "yousef-own-password-2026" });
     expect(r.ok).toBe(false);
     expect(r.location ?? "").not.toMatch(/signed=/);
     expect((await pool.query("select state from signatures where id = $1", [begun.id])).rows[0].state).toBe("pending");
@@ -155,7 +155,7 @@ describe("signing a consequential act", () => {
     const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
     const supplier = (await fatima.cmd("inviteOrg", ["Shenzhen Brightway Lighting Co., Ltd.", "CN", "docs@brightway-lighting.example"])).json().result as string;
     const file = (await fatima.cmd("createShipment", [{ mode: "sea", country: "CN",
-      locode: "CNSNZ", post: "spb", etd: day(5), eta: day(26), exporter: supplier, currency: "USD", incoterm: "CFR Shuwaikh", share: false, codes: ["9405420039"],
+      locode: "CNSNZ", post: "spb", etd: day(5), eta: day(26), exporter: supplier, currency: "USD", incoterm: "CFR Saint Petersburg", share: false, codes: ["9405420039"],
       // paid in advance: a sea waybill, no eBL, so the supplier works from its link without registering
       payment: "advance" }])).json().result as string;
     // Sila knows its contact only by the e-mail address

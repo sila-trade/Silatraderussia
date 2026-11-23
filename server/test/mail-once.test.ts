@@ -129,7 +129,7 @@ describe("an e-mail goes once", () => {
   });
 
   it("is never sent again when Sila stopped while sending it", async () => {
-    await one("salem@kap.com.kw");
+    await one("salem@avtodetal-import.ru");
     await pool.query("update outbox set status = 'sending', next_at = now() - interval '1 second'");
     expect(await drainOutbox(pool, config(), quiet)).toBe(0);
     const r = await row();

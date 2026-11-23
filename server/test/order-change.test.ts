@@ -20,7 +20,7 @@ const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { ret
 /** what a company heard about a file: its notices' titles and its e-mails' subjects */
 const heard = (org: string, id: string) => [...st.notices.filter((n) => n.org === org).map((n) => n.title.en), ...st.mails.filter((m) => m.to === org).map((m) => m.subject.en)].filter((t) => t.includes(id));
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
   codes: ["9405420039"], share: true, broker: "mirqab", payment: "advance", billKind: "paper", etd: "2026-10-20", eta: "2026-11-10", ...more,
 } as NewShipment) as string;
 /** the file with its broker on it, and the order accepted */
@@ -34,12 +34,12 @@ describe("a change to the order the supplier accepted", () => {
     const id = accepted();
     COMMANDS.correctDetails(st, imp, id, { payment: "open", terms: { rule: "CIF" } });
     expect(file(id).payment).toBe("advance");
-    expect(file(id).incoterm).toBe("CFR Shuwaikh");
-    expect(orderOf(file(id))?.change?.lines.map((l) => l.en)).toEqual(["Payment: Advance payment → Open account", "Delivery terms: CFR Shuwaikh → CIF Big Port of Saint Petersburg"]);
+    expect(file(id).incoterm).toBe("CFR Saint Petersburg");
+    expect(orderOf(file(id))?.change?.lines.map((l) => l.en)).toEqual(["Payment: Advance payment → Open account", "Delivery terms: CFR Saint Petersburg → CIF Big Port of Saint Petersburg"]);
     // in Arabic, the place in Arabic and each side set apart, so two Latin terms read from the first to the second
     // (seen on hosted, SF-26-01054: "CIF Big Port of Saint Petersburg ← CFR Big Port of Saint Petersburg" laid out left to right, the arrow reversed)
     // (a right-to-left isolate: a first-strong one laid "CIF Big Port of Saint Petersburg" out as "Big Port of Saint Petersburg CIF", hosted, release 3)
-    expect(orderOf(file(id))?.change?.lines[1].ar).toBe("شروط التسليم: \u2067CFR الشويخ\u2069 ← \u2067CIF Big Port of Saint Petersburg\u2069");
+    expect(orderOf(file(id))?.change?.lines[1].ar).toBe("شروط التسليم: \u2067CFR Saint Petersburg\u2069 ← \u2067CIF Big Port of Saint Petersburg\u2069");
     expect(heard("ningbo", id)).toContain(`Gorizont Trade changed its order · ${id}`);
     expect(file(id).events.some((e) => e.action.en === "Change to the order put to Ningbo Everbright Lighting: payment, delivery terms")).toBe(true);
     // the supplier's documents are still asked as under the accepted order (advance payment: the proforma first)
@@ -116,7 +116,7 @@ describe("a change to the order the supplier accepted", () => {
     FORM.submitDocument(st, seller, id, inv.key, { name: "pi.pdf", size: 1000, sha256: "a".repeat(64) }, "link", undefined, { number: "PI-1", currency: "USD", total: 1000 } as never);
     const it2 = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, seller, id, it2.key, { name: "inv.pdf", size: 1000, sha256: "b".repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 1000, lines: [{ hs: "9405420039", desc: { en: "LED panels", ar: "ألواح LED" }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000, origin: "CN", packages: 10, grossKg: 110, netKg: 100 }] } as never);
+      { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 1000, lines: [{ hs: "9405420039", desc: { en: "LED panels", ar: "ألواح LED" }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000, origin: "CN", packages: 10, grossKg: 110, netKg: 100 }] } as never);
     COMMANDS.correctDetails(st, imp, id, { codes: ["9405911000"] });
     expect(file(id).lines.map((l) => l.hs)).toEqual(["9405911000"]);
     expect(orderOf(file(id))?.change).toBeUndefined();
@@ -128,7 +128,7 @@ describe("a change to the order the supplier accepted", () => {
     FORM.submitDocument(st, seller, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "a".repeat(64) }, "link", undefined, { number: "PI-1", currency: "USD", total: 1000 } as never);
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, seller, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "b".repeat(64) }, "link", undefined,
-      { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 1000, lines: [{ hs: "9405420039", desc: { en: "LED panels", ar: "ألواح LED" }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000, origin: "CN", packages: 10, grossKg: 110, netKg: 100 }] } as never);
+      { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 1000, lines: [{ hs: "9405420039", desc: { en: "LED panels", ar: "ألواح LED" }, qty: 100, unit: "PCE", unitPrice: 10, value: 1000, origin: "CN", packages: 10, grossKg: 110, netKg: 100 }] } as never);
     COMMANDS.correctDetails(st, imp, id, { payment: "advance", codes: ["9405911000"] });
     expect(file(id).lines.map((l) => l.hs)).toEqual(["9405911000"]);
     expect(file(id).payment).toBe("open");

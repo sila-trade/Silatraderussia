@@ -33,7 +33,7 @@ const as = (org: string) => ({ org, person: personOf(org) });
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
 const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
-  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+  mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
   codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
 } as NewShipment) as string;
 const proforma = (id: string) => FORM.submitDocument(st, sup, id, keyOf(id, "PROFORMA"), pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
@@ -103,7 +103,7 @@ describe("how the goods travel, after opening", () => {
   });
 
   it("the mode and the post: the importer moves the goods from sea to air before the bill is in", () => {
-    const id = open({ incoterm: "CPT Kuwait" });
+    const id = open({ incoterm: "CPT Moscow" });
     proforma(id);
     COMMANDS.setCarriage(st, imp, id, { mode: "air", post: "airport" });
     const s = file(id);
@@ -226,7 +226,7 @@ describe("the payment to and from no commercial value", () => {
 
 describe("the country of origin", () => {
   it("the importer corrects it before the declaration: the certificate of origin's form follows", () => {
-    const id = open({ incoterm: "CPT Kuwait", codes: ["8414510000"] });
+    const id = open({ incoterm: "CPT Moscow", codes: ["8414510000"] });
     // (fans. From China, none: the invoice states the origin; from Bangladesh, a least developed country whose list covers the
     // goods, the certificate on form A for the tariff preference)
     expect(item(id, "COO")).toBeUndefined();
@@ -558,7 +558,7 @@ describe("documents beyond the law's", () => {
     expect(paymentFixed(st, file(ncv))?.en).toMatch(/no commercial value/);
     expect(refusal(() => COMMANDS.correctDetails(st, imp, ncv, { payment: "open" }))).toBe("ncv_sent");
     // FAS, FOB, CFR and CIF are for goods by sea (Incoterms 2020): not offered on an air file, and refused if sent
-    const air = open({ mode: "air", post: "airport", incoterm: "CPT Kuwait", billKind: undefined });
+    const air = open({ mode: "air", post: "airport", incoterm: "CPT Moscow", billKind: undefined });
     for (const rule of ["FAS", "FOB", "CFR", "CIF"]) expect(refusal(() => COMMANDS.correctDetails(structuredClone(st), imp, air, { terms: { rule } }))).toBe("terms_by_sea");
     expect(refusal(() => COMMANDS.correctDetails(structuredClone(st), imp, air, { terms: { rule: "CIP" } }))).toBeNull();
   });

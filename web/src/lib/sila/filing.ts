@@ -212,8 +212,9 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
     [
       { k: tx("Importer", "المستورد", "Импортер"), v: L(imp.name) },
       { k: tx("Commercial registration", "السجل التجاري", "Государственная регистрация"), v: imp.ids.cr ?? "—", id: true },
-      { k: tx("Import licence", "رخصة الاستيراد", "Лицензия на импорт"), v: il?.number ?? imp.ids.importLicence ?? "—", from: il, id: true },
-      // the code the declaration names the importer by in Kuwait Customs' system, from its account
+      // (an import licence only where the importer holds one: Russia licenses no importer as such)
+      ...(il || imp.ids.importLicence ? [{ k: tx("Import licence", "رخصة الاستيراد", "Лицензия на импорт"), v: il?.number ?? imp.ids.importLicence ?? "—", from: il, id: true }] : []),
+      // the number the declaration names the importer by (its ИНН, ДТ graph 8 and 14), from its account
       { k: tx("Importer's customs code", "الكود الجمركي للمستورد", "Таможенный код импортера"), v: imp.ids.customsCode ?? "—", id: true },
       // (each invoice's seller: a file with two suppliers has two exporters)
       { k: tx("Exporter", "المصدّر", "Экспортер"), v: sellers.length ? sellers.map((o) => `${L(o.name)} · ${country(o.country)}`).join("; ") : "—", from: inv },

@@ -54,7 +54,7 @@ describe("the supplier's invoice decides the approvals", () => {
     expect(types(before)).not.toContain("PHYTO");
     const supplier = await supplierOf(id, "najd", "p-qahtani");
     await run(supplier, "submitDocument", [id, before.checklist.find((i) => i.type === "INV")!.key, pdf("inv-dates"), null, null, {
-      number: "NFI-INV-26-4410", date: day(0), currency: "SAR", incoterm: "DAP Kuwait",
+      number: "NFI-INV-26-4410", date: day(0), currency: "SAR", incoterm: "DAP Moscow",
       lines: [line("Khalas dates, fresh, 5 kg cartons", "تمر خلاص طازج، كراتين 5 كغ", "0804100000", 12000, "kg", 9.5, 12000, 13200, 2400, "SA"),
         line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "2009891100", 4000, "kg", 7, 4000, 4900, 400, "SA")] }]);
     const st = await dbState(pool), s = st.shipments.find((x) => x.id === id)!;
@@ -75,7 +75,7 @@ describe("the supplier's invoice decides the approvals", () => {
   it("an invoice coding its goods differently leaves the file's code until the line is reclassified; then the inspection report the old code called for drops", async () => {
     // the importer opened the file with the code it had, an oven's, and asked for the inspection report KUCAS clears it on
     const id = (await run(seat("trade", "sahara", "p-hamad"), "createShipment", [{ mode: "sea", country: "TR",
-      locode: "TRALI", post: "novorossiysk", etd: day(3), eta: day(17), exporter: "izmir", broker: "mirqab", currency: "USD", incoterm: "CFR Shuaiba", share: false,
+      locode: "TRALI", post: "novorossiysk", etd: day(3), eta: day(17), exporter: "izmir", broker: "mirqab", currency: "USD", incoterm: "CFR Novorossiysk", share: false,
       codes: ["8516601010"], value: 42000, payment: "open", asked: ["G-KTIR"] }])).result as string;
     const before = await fileOf(id);
     expect(types(before)).toEqual(expect.arrayContaining(["KTIR"]));
@@ -87,7 +87,7 @@ describe("the supplier's invoice decides the approvals", () => {
       .toEqual(expect.arrayContaining(before.checklist.filter((i) => i.type === "KTIR" && i.owner === "izmir").map((i) => i.key)));
     // the invoice: pots and pans of stainless steel, no oven among them
     await run(supplier, "submitDocument", [id, before.checklist.find((i) => i.type === "INV")!.key, pdf("inv-kitchen"), null, null, {
-      number: "ISP-INV-26-0961", date: day(0), currency: "USD", incoterm: "CFR Shuaiba", payBank: "Ziraat Bankasi", payBic: "TCZBTR2A", payAccount: "TR33 0006 1005 1978 6457 8413 26",
+      number: "ISP-INV-26-0961", date: day(0), currency: "USD", incoterm: "CFR Novorossiysk", payBank: "Ziraat Bankasi", payBic: "TCZBTR2A", payAccount: "TR33 0006 1005 1978 6457 8413 26",
       lines: [line("Stainless-steel cookware sets, 10 pieces", "أطقم أواني طبخ من الصلب المقاوم للصدأ، 10 قطع", "7323930000", 3000, "set", 14, 21000, 23400, 600, "TR")] }]);
     // the invoice doesn't reclassify the file: its line keeps the file's code, and the declared check shows the difference
     const coded = await fileOf(id);
@@ -175,7 +175,7 @@ describe("the goods are their lines in Kuwait's tariff", () => {
     // the supplier's invoice lists the goods: from then on they are its lines, one code for each
     const supplier = await supplierOf(id, "najd", "p-qahtani");
     await run(supplier, "submitDocument", [id, s.checklist.find((i) => i.type === "INV")!.key, pdf("inv-molasses"), null, null, {
-      number: "NFI-INV-26-4471", date: day(0), currency: "SAR", incoterm: "DAP Kuwait",
+      number: "NFI-INV-26-4471", date: day(0), currency: "SAR", incoterm: "DAP Moscow",
       lines: [line("Date molasses, 1 kg jars", "دبس تمر، عبوات 1 كغ", "2009891100", 4000, "kg", 7, 4000, 4900, 400, "SA")] }]);
     await expect(run(IMP, "correctDetails", [id, { codes: ["2009891100", "0804100000"] }])).rejects.toMatchObject({ refused: "invoice_lists_goods" });
     // and the shipment keeps the tariff's name for them: the invoice's own words stay on the invoice

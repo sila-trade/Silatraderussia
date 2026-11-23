@@ -1572,7 +1572,9 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         detail: renderBi(at === s.post ? msg("check.place.same", { doc, here }) : msg("check.place.other", { doc, there, here })), docs: [tr.id] });
     }
   }
-  // 4. Kuwaiti licence holder named as consignee; licence valid
+  // 4. the importer, the declarant, named as consignee (ТК ЕАЭС ст. 83 п. 2: the declarant is the party to the deal or
+  //    the one entitled to dispose of the goods), by its state registration (its ЕГРЮЛ record, the ОГРН); an import
+  //    licence, where the importer has one on its account, in force on arrival
   {
     // the licence in force on the day the goods arrive (through its last day), or today while the arrival isn't known:
     // the importer's to renew on its account, nothing on the file to send back
@@ -1581,7 +1583,12 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     if (il && runsOut) checks.push({ key: "licence", label: b("Import licence in force on arrival", "رخصة الاستيراد سارية عند الوصول", "Лицензия на импорт действует на момент прибытия"), state: "fail",
       detail: renderBi(msg("engine.licenceRunsOut", { licence: { docType: "IL" }, number: { code: il.number }, ran: { key: ran ? "yes" : "no" }, date: { date: il.validUntil! },
         before: { key: s.eta && !ran ? "yes" : "no" }, importer: { org: s.importer } }), { st, s }), docs: [] });
-    if (!tr || !il) checks.push({ key: "consignee", label: b("Licence holder is the consignee", "صاحب الرخصة هو المرسل إليه", "Владелец лицензии — грузополучатель"), state: "pending", detail: !il ? b("Needs the importer's import licence on its account", "يلزم رخصة استيراد المستورد في حسابه", "Нужна лицензия импортера на импорт в его учетной записи") : b("Waiting for the transport document", "بانتظار مستند النقل", "Ожидается транспортный документ"), docs: [] });
+    // (the importer's identity the consignee is read against: its licence where it holds one, else its state registration,
+    // the paper on its account or the number its account gives)
+    const reg = il ?? docOf(st, s, "CR");
+    const regNo = reg?.number || st.orgs[s.importer]?.ids.cr;
+    const label = b("Importer is the consignee", "المستورد هو المرسل إليه", "Импортер — грузополучатель");
+    if (!tr || !regNo) checks.push({ key: "consignee", label, state: "pending", detail: !regNo ? b("Needs the importer's state registration on its account", "يلزم تسجيل المستورد في حسابه", "Нужна выписка из ЕГРЮЛ импортера в его учетной записи") : b("Waiting for the transport document", "بانتظار مستند النقل", "Ожидается транспортный документ"), docs: [] });
     else {
       // under a letter of credit (or a collection) the bill is made out to the order of the issuing (or collecting) bank, which endorses it to the importer
       const bank = creditBank(st, s);
@@ -1597,23 +1604,21 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const viaBanks = toShipper && (s.payment === "lc" || s.payment === "cad");
       // (an eBL to order that reached the importer makes it the holder entitled to the goods, whoever it was made out to)
       const held = negotiable && tr.ebl?.form === "to_order" && reached;
-      const named = (tr.consignee === s.importer || toBank || toShipper || held) && il.holder === s.importer;
-      checks.push({ key: "consignee", label: b("Licence holder is the consignee", "صاحب الرخصة هو المرسل إليه", "Владелец лицензии — грузополучатель"), state: named ? "pass" : "fail",
+      const named = (tr.consignee === s.importer || toBank || toShipper || held) && (reg?.holder ?? s.importer) === s.importer;
+      checks.push({ key: "consignee", label, state: named ? "pass" : "fail",
         // (read by every party on the file, the importer among them: the fact, by the licence's number, naming no one)
-        detail: !named ? renderBi(msg("engine.runChecks.5", { doc: { docType: "IL" }, type: { docType: tr.type, short: true }, number: { code: `${il.number}` } }), { st, s })
-          : held && !toShipper && !toBank && tr.consignee !== s.importer ? renderBi(msg("engine.consignee.held", { importer: { org: s.importer }, number: { code: il.number } }), { st, s })
+        detail: !named ? renderBi(msg("engine.runChecks.5", { type: { docType: tr.type, short: true }, number: { code: `${regNo}` } }), { st, s })
+          : held && !toShipper && !toBank && tr.consignee !== s.importer ? renderBi(msg("engine.consignee.held", { importer: { org: s.importer }, number: { code: regNo } }), { st, s })
           // how title passes, never where the bill is now: that is the originals' row's to say, from the one answer for it
           // (bills.ts originalsAt); run 1 of the manual runs, 15 November, read "endorsed to" here before anyone had
           : toShipper ? renderBi(msg("engine.consignee.toShipper", { importer: { org: s.importer }, via: { key: viaBanks ? (s.payment === "cad" ? "paid" : "released") : !tr.ebl ? "courier" : "none" },
-            number: { code: il.number } }), { st, s })
+            number: { code: regNo } }), { st, s })
           : toBank && !negotiable ? renderBi(msg("engine.consignee.toBank", { bank: { org: bank! }, pay: { key: s.payment === "lc" ? "lc" : s.payment === "cad" ? "cad" : "other" }, importer: { org: s.importer },
-            number: { code: il.number } }), { st, s })
-          : toBank ? renderBi(msg(s.payment === "lc" ? "engine.consignee.creditBank" : "engine.consignee.collectingBank", { bank: { org: bank! }, importer: { org: s.importer }, number: { code: il.number } }), { st, s })
-          : renderBi(msg("engine.consignee.named", { importer: { org: s.importer }, type: { docType: tr.type, short: true }, number: { code: il.number } }), { st, s }),
+            number: { code: regNo } }), { st, s })
+          : toBank ? renderBi(msg(s.payment === "lc" ? "engine.consignee.creditBank" : "engine.consignee.collectingBank", { bank: { org: bank! }, importer: { org: s.importer }, number: { code: regNo } }), { st, s })
+          : renderBi(msg("engine.consignee.named", { importer: { org: s.importer }, type: { docType: tr.type, short: true }, number: { code: regNo } }), { st, s }),
         // the licence is the importer's account's, not the file's
         docs: [tr.id] });
-      // (one that runs out says so in its own check)
-      if (runsOut) { const c = checks[checks.length - 1]; c.detail = b(c.detail.en.replace(`; licence ${il.number} valid`, ""), c.detail.ar.replace(`؛ الرخصة ${il.number} سارية`, "")); }
     }
   }
   // 5. no paper issued for one consignment is on another file

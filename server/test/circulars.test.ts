@@ -101,7 +101,7 @@ describe("a ban the reviewer records from a body's circular", () => {
   });
 
   it("found in a change at a source, reviews that change", () => {
-    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source: "kgac-circulars", publisher: { en: "KGAC", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.kw/CustomAnnouncement", rules: [], added: ["Circular 31/2026: poultry from China"], removed: [] });
+    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source: "kgac-circulars", publisher: { en: "KGAC", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 31/2026: poultry from China"], removed: [] });
     const change = st.regChanges![0];
     ban({ change: change.id });
     expect(change.state).toBe("measure");
@@ -114,7 +114,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
   beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
   const ARABIC = "تعميم رقم (31) لسنة 2026 بتاريخ 31/03/2026 بشأن وقف استيراد الدواجن ومنتجاتها من الصين بسبب ظهور إنفلونزا الطيور";
   const found = (added: string[], source = "kgac-circulars") => {
-    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source, publisher: { en: "KGAC", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.kw/CustomAnnouncement", rules: [], added, removed: [] });
+    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source, publisher: { en: "KGAC", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added, removed: [] });
     return st.regChanges![0];
   };
 

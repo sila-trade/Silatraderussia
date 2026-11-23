@@ -177,7 +177,7 @@ const MORE_TURNS: Pace[] = ["line-declines", "agent-declines", "appointment-decl
   "deleted", "cancel-at-opening", "cancel-shared", "cancel-drafted", "cancel-arrived", "cancel-ebl", "corrects-goods", "corrects-payment", "corrects-terms", "corrects-bill", "corrects-broker", "dates-moved", "messages",
   "ebl-away-refused", "ebl-away-back", "ebl-from-platform", "ebl-attached", "ebl-from-carrier", "ebl-carrier-paper", "set-made", "set-presented", "presents-as-is", "corrects-for-bank", "presents-short", "space-closed",
   "adds-document", "codes-confirmed", "broker-ended", "broker-quits", "sharing-off", "supplier-suspended", "broker-suspended", "forwarder-removed", "supplier-removed",
-  "person-leaves", "licence-lapsed", "details-changed", "account-changed", "files-cleared", "shared-later", "withdrawn", "auto-later", "auto-off", "licence-renewed", "monitoring-cleared", "monitoring-confirmed", "verification-refused", "bank-staff", "tariff-changed", "originals-short",
+  "person-leaves", "licence-lapsed", "details-changed", "account-changed", "files-cleared", "shared-later", "withdrawn", "auto-later", "auto-off", "monitoring-cleared", "monitoring-confirmed", "verification-refused", "bank-staff", "tariff-changed", "originals-short",
   "corrects-codes", "broker-removed", "line-removed", "agent-removed", "importer-removed", "release-adds-rule", "tariff-adds", "unshared-early", "resent", "prepares-early", "transfer-currency", "transfer-account", "invoice-differs", "unappointed-waiting", "insurance-late", "invoice-other-buyer",
   "unpaid-held", "unpaid-lapsed", "unpaid-delivered", "refused-returning", "returning-named", "refused-instructions", "maturity-differs", "flawed",
   "waiver-declined", "not-waived-returned", "instructions-honoured", "refused-twice", "waived-holding",
@@ -239,7 +239,7 @@ const pacesOf = (pay: string): Pace[] => ([...timingsOf(pay), "returns-invoice",
   "deleted", "cancel-at-opening", "cancel-shared", "cancel-drafted", "cancel-arrived", "cancel-ebl", "corrects-goods", "corrects-payment", "corrects-terms", "corrects-bill", "corrects-broker", "dates-moved", "messages",
   "ebl-away-refused", "ebl-from-carrier", "ebl-carrier-paper", "adds-document", "codes-confirmed", "broker-ended", "broker-quits", "sharing-off",
   "supplier-suspended", "broker-suspended", "forwarder-removed", "supplier-removed", "person-leaves", "licence-lapsed", "details-changed", "account-changed", "files-cleared",
-  "shared-later", "withdrawn", "auto-later", "auto-off", "licence-renewed", "monitoring-cleared", "monitoring-confirmed", "verification-refused", "tariff-changed",
+  "shared-later", "withdrawn", "auto-later", "auto-off", "monitoring-cleared", "monitoring-confirmed", "verification-refused", "tariff-changed",
   "corrects-codes", "broker-removed", "line-removed", "agent-removed", "importer-removed", "release-adds-rule", "tariff-adds", "unshared-early", "resent", "prepares-early", "invoice-differs", "unappointed-waiting", "flawed", "two-invoices", "industry-exemption", "duty-exempt",
   // (title passes from the seller to the buyer itself only where no bank holds it; a bank takes no eBL from another platform)
   ...(pay === "open" || pay === "advance" || pay === "ncv" ? ["ebl-away-back", "ebl-from-platform", "ebl-attached"] as Pace[] : []),
@@ -2435,7 +2435,7 @@ function moveOnce(): boolean {
     if (first && second) {
       // (a colleague added in their place first, who signs in and joins)
       taking(imp, `${first.name.en} adds a colleague, who joins; then leaves: ${second.name.en} is made admin, and removes ${owns(first.name.en)} access`, () => {
-        const joins = COMMANDS.addMember(st, { org: imp, person: first.id }, { name: "Noura Al-Saleh", email: "noura@gulfhorizon.com.kw" })!;
+        const joins = COMMANDS.addMember(st, { org: imp, person: first.id }, { name: "Noura Al-Saleh", email: "noura@gorizont-trade.ru" })!;
         COMMANDS.joined(st, { org: imp, person: joins });
         COMMANDS.setAccess(st, { org: imp, person: first.id }, second.id, { admin: true }); COMMANDS.removeMember(st, { org: imp, person: second.id }, first.id);
       });
@@ -2446,7 +2446,7 @@ function moveOnce(): boolean {
     const team = Object.values(st.people).filter((p) => p.org === s.broker && !p.left), lic = team.find((p) => !!p.licence && p.admin), other = team.find((p) => p !== lic);
     if (lic && other) {
       taking(s.broker, `${owns(lic.name.en)} licence lapses: ${other.name.en}, licensed too, is made admin and records it`, () => {
-        COMMANDS.setAccess(st, { org: s.broker!, person: lic.id }, other.id, { admin: true, licence: "CB-2231-02" }); COMMANDS.setAccess(st, { org: s.broker!, person: other.id }, lic.id, { licence: null });
+        COMMANDS.setAccess(st, { org: s.broker!, person: lic.id }, other.id, { admin: true, licence: "0384/00-02" }); COMMANDS.setAccess(st, { org: s.broker!, person: other.id }, lic.id, { licence: null });
       });
       return true;
     }
@@ -2454,7 +2454,7 @@ function moveOnce(): boolean {
   if (pace === "details-changed" && !turned && started) {
     taking("sila", `corrects ${owns(nm(s.exporter))} name; ${nm(imp)} updates its contact, its customs code and a person's own e-mail`, () => {
       COMMANDS.editOrg(st, actor("sila"), s.exporter, { name: `${st.orgs[s.exporter].name.en} Ltd`, email: st.orgs[s.exporter].email });
-      COMMANDS.setContact(st, actor(imp), "trade@gulfhorizon.com.kw"); COMMANDS.setCustomsCode(st, actor(imp), "KW-IMP-77120"); COMMANDS.setOwnEmail(st, actor(imp), "fatima.m@gulfhorizon.com.kw");
+      COMMANDS.setContact(st, actor(imp), "trade@gorizont-trade.ru"); COMMANDS.setCustomsCode(st, actor(imp), "KW-IMP-77120"); COMMANDS.setOwnEmail(st, actor(imp), "fatima.m@gorizont-trade.ru");
     });
     return true;
   }
@@ -2724,7 +2724,7 @@ function moveOnce(): boolean {
     // from the file itself: a brokerage new to Sila invited by its e-mail (the file waits for it to register), one on
     // Sila found by its e-mail (its appointment to sign), or the brokerage it invited before, the file set to wait for it
     if (how.broker === "in-file" && !s.awaitingBroker && !declined.size) { doing(imp, "invites a brokerage new to Sila from the file", () => COMMANDS.inviteBroker(st, actor(imp), "Najm Customs Brokerage", "ops@najm-brokerage.example", id)); return true; }
-    if (how.broker === "known-in-file" && !s.awaitingBroker && !declined.size) { doing(imp, "adds a brokerage on Sila by its e-mail from the file", () => COMMANDS.inviteBroker(st, actor(imp), "Deklarant Servis LLC", "ops@albaharclearing.com.kw", id)); return true; }
+    if (how.broker === "known-in-file" && !s.awaitingBroker && !declined.size) { doing(imp, "adds a brokerage on Sila by its e-mail from the file", () => COMMANDS.inviteBroker(st, actor(imp), "Deklarant Servis LLC", "ops@deklarant-servis.ru", id)); return true; }
     const invited = st.mandates.find((m) => m.importer === imp && m.state === "pending" && !st.orgs[m.broker]?.member)?.broker;
     if (how.broker === "waits" && !s.awaitingBroker && invited && !declined.size) { doing(imp, "has the file wait for the brokerage it invited", () => COMMANDS.correctDetails(st, actor(imp), id, { awaiting: invited })); return true; }
     // the brokerage it invited, once registered; else one it appointed before (another, where that one declined)
@@ -2841,7 +2841,7 @@ function moveOnce(): boolean {
   // a document rule Sila's staff add for these goods from a change the watcher found; the post's head signs it
   if (pace === "rule-added" && !turned && proformaIn && !isDeclared(s)) {
     taking("sila", "adds a document rule from a change the watcher found", () => {
-      COMMANDS.regulationChanged(st, actor("sila"), { source: "kgac-circulars", publisher: { en: "KGAC", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.kw/CustomAnnouncement", rules: [], added: ["Circular 32/2026: pre-shipment inspection"], removed: [] });
+      COMMANDS.regulationChanged(st, actor("sila"), { source: "kgac-circulars", publisher: { en: "KGAC", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 32/2026: pre-shipment inspection"], removed: [] });
       COMMANDS.addRule(st, actor("sila"), { layer: "goods", type: "INSPECTION", owner: "exporter", due: "before_shipping", when: { hs: [s.lines[0].hs!.slice(0, 4)] },
         source: { en: "KGAC Circular 32/2026", ar: "تعميم الجمارك 32/2026" }, note: { en: "A pre-shipment inspection certificate", ar: "شهادة فحص قبل الشحن" } });
       COMMANDS.decideRegChange(st, actor("sila"), st.regChanges![0].id, "rules_changed", "A pre-shipment inspection is now asked for these goods", [st.rules.at(-1)!.id]);

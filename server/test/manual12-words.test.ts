@@ -57,8 +57,8 @@ describe("customs alone sees the file: one body, \"sees\" (D565, M1 F4, M5 F46)"
 
 describe("the duty on filing a file Sila puts none on: Sila's estimate, never customs' assessment (D566, M9 F118)", () => {
   it("Sila's estimate is said as Sila's; the assessment and any request for duty are customs'", () => {
-    const id = open({ country: "IN", codes: ["8517130000"], incoterm: "CFR Shuwaikh", currency: "RUB" });
-    send(id, "INV", { number: "KAE-1", date: "2026-09-30", currency: "RUB", incoterm: "CFR Shuwaikh",
+    const id = open({ country: "IN", codes: ["8517130000"], incoterm: "CFR Saint Petersburg", currency: "RUB" });
+    send(id, "INV", { number: "KAE-1", date: "2026-09-30", currency: "RUB", incoterm: "CFR Saint Petersburg",
       lines: [{ desc: { en: "Smartphones", ar: "Smartphones" }, hs: "8517130000", qty: 400, unit: "PCE", unitPrice: 100, value: 40_000, netKg: 200, grossKg: 240, packages: 40, origin: "IN" }] });
     const d = dutyOnFiling(st, file(id));
     expect(d.en).toBe("Sila's estimate puts no duty on these goods. The customs system assesses it; any duty payment request comes to you on Customs eServices.");
@@ -90,7 +90,7 @@ describe("the eBL held: its holder reads \"you\", its charges are the line's own
   it("the importer holding the eBL reads \"you still hold it\"; the delivery order's row says \"its charges\"", () => {
     setEnv({ fabricate: false, sandbox: true, now: () => Date.parse("2026-10-20T09:00:00.000Z") });
     const sup = actor("ningbo"), lines = [{ desc: { en: "Water heaters", ar: "سخانات مياه" }, hs: "8516101100", qty: 1200, unit: "PCE", unitPrice: 260, value: 312000, origin: "CN", packages: 1200, grossKg: 24000, netKg: 22000 }];
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["8516101100"], share: true, broker: "mirqab", payment: "open", billKind: "ebl" } as never) as string;
     COMMANDS.acceptShipment(st, actor("mirqab"), id);
     COMMANDS.answerOrder(st, sup, id, true);
@@ -147,11 +147,11 @@ describe("the broker's delivery order on a paper bill the importer's bank releas
   it("\"… endorsed by Gorizont Trade, and the delivery order is issued. The importer's bank has released the originals to it.\"", () => {
     const day = (d: string) => setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(`${d}T09:00:00.000Z`) });
     const lamps = { hs: "9405420039", desc: { en: "LED lamps", ar: "مصابيح ليد" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["9405420039"], share: true, broker: "mirqab", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" } as never) as string;
     COMMANDS.acceptShipment(st, actor("mirqab"), id); COMMANDS.appointBroker(st, imp, "mirqab", true, id);
-    send(id, "PROFORMA", { number: "PI-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 10_000, lines: [lamps] });
-    send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Shuwaikh", total: 10_000, marks: "GULF / KUWAIT / 1-100", lines: [lamps] });
+    send(id, "PROFORMA", { number: "PI-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, lines: [lamps] });
+    send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, marks: "GULF / KUWAIT / 1-100", lines: [lamps] });
     day("2026-10-11");
     send(id, "BL", { number: "BL-1", date: "2026-10-10", consignee: "gulf" });
     const first = releasePlan(st, file(id))!;

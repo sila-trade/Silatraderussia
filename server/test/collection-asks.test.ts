@@ -21,7 +21,7 @@ const planOf = (org: string) => {
 
 beforeEach(() => {
   resetEnv(); st = seed(AT); setEnv({ fabricate: false });
-  id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TH", post: "novorossiysk", exporter: "siam", currency: "USD", incoterm: "CFR Shuaiba",
+  id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TH", post: "novorossiysk", exporter: "siam", currency: "USD", incoterm: "CFR Novorossiysk",
     codes: ["8418102001"], share: false, billKind: "paper", payment: "cad", collection: "dp" } as NewShipment) as string;
   COMMANDS.nameBank(st, imp, id, "qibla");
 });

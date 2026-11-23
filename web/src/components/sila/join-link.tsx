@@ -112,7 +112,7 @@ export function JoinCards({ me }: { me: Me }) {
                   {DAYS.map((d) => <option key={d} value={d}>{inLangOf(countOf("day", d), lang)}</option>)}
                 </Select></div>
               <div><label className={label} htmlFor="join-domain">{say(A_JOIN_LINK_UI.onlyAddressesAtOptional)}</label>
-                <input id="join-domain" value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="customs.gov.kw" className={cx(field, "ltr")} />
+                <input id="join-domain" value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="customs.gov.ru" className={cx(field, "ltr")} />
                 {!domainOk && <p className="mt-1 text-[12px] text-danger">{say(A_JOIN_LINK_UI.aDomainLikeCustomsGov)}</p>}</div>
               <div className="sm:col-span-2"><button disabled={!domainOk} onClick={make} className={btn.primary}>{say(A_JOIN_LINK_UI.makeTheLink)}</button></div>
             </div>

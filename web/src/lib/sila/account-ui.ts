@@ -235,7 +235,7 @@ export const A_TEAM_UI = {
 } as const;
 
 export const A_JOIN_LINK_UI = {
-  aDomainLikeCustomsGov: b("A domain, like customs.gov.kw", "نطاق، مثل customs.gov.kw", "Домен, например customs.gov.kw"),
+  aDomainLikeCustomsGov: b("A domain, like customs.gov.ru", "نطاق، مثل customs.gov.ru", "Домен, например customs.gov.ru"),
   alreadyAsking: b("already asking", "طلب من قبل", "уже отправил запрос"),
   alreadyAtCustoms: b("already at customs", "يعمل في الجمارك", "уже работает в таможне"),
   approve: b("Approve", "موافقة", "Одобрить"),

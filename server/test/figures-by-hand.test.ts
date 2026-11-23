@@ -53,7 +53,7 @@ describe("the customs value and the duty, worked out by hand", () => {
   });
 
   it("CFR: no insurance the buyer took adds nothing: RUB 800,000.00; duty RUB 80,000.00", () => {
-    const id = open("CFR Shuwaikh"); invoice(id, "CFR Shuwaikh");
+    const id = open("CFR Saint Petersburg"); invoice(id, "CFR Saint Petersburg");
     expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s800,000\.00/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s80,000\.00/);
   });

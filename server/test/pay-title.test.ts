@@ -25,7 +25,7 @@ const PAYS: Record<Pay, Partial<NewShipment>> = { lc: { payment: "lc" }, dp: { p
 const FORMS: Record<Form, Partial<NewShipment>> = {
   paper: { mode: "sea", billKind: "paper", post: "spb", country: "CN", incoterm: "CIF Shuwaikh" },
   swb: { mode: "sea", billKind: "swb", post: "spb", country: "CN", incoterm: "CIF Shuwaikh" },
-  ebl: { mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "CFR Shuwaikh" },
+  ebl: { mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "CFR Saint Petersburg" },
   air: { mode: "air", post: "airport", country: "CN", incoterm: "CIP Kuwait" },
   land: { mode: "land", post: "pogranichny", country: "SA", incoterm: "DAP Nuwaiseeb" },
 };

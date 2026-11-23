@@ -17,7 +17,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;
 const imp = { org: "gulf", person: "p-fatima" }, supplier = { org: "ningbo", person: "p-chen" };
-const BASE = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", share: true, broker: "mirqab", billKind: "paper" as const, codes: ["6907211000"] };
+const BASE = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", share: true, broker: "mirqab", billKind: "paper" as const, codes: ["6907211000"] };
 const EN = { L: (b: Bi) => b.en, lang: "en" as const, tx: (en: string) => en };
 let st: State, now = Date.parse(AT);
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;

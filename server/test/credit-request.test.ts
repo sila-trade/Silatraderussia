@@ -7,7 +7,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { permitsFirst, stepRank, stepsOf } from "@core/process";
-import { govShare, seesDoc, toRelease, usersOf } from "@core/view";
+import { seesDoc, toRelease, usersOf } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The importer asks its bank for a credit with what the file already holds: the supplier's pro-forma, its own import
@@ -21,7 +21,7 @@ const item = (id: string, t: string) => file(id).checklist.find((i) => i.type ==
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
-const open = (incoterm = "CFR Shuwaikh") => take(COMMANDS.createShipment(st, imp, {
+const open = (incoterm = "CFR Saint Petersburg") => take(COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm,
   codes: ["1006302100"], share: true, broker: "mirqab", payment: "lc", billKind: "paper",
 }) as string);
@@ -95,24 +95,22 @@ describe("goods that need an import permit before they ship, under a credit", ()
 });
 
 describe("the request for a credit", () => {
-  it("carries the pro-forma and the importer's import licence, and the licence goes nowhere else", () => {
+  it("carries the pro-forma, which goes nowhere else; Russia licenses no importer, so no import licence goes with it", () => {
     const { id, bank } = asked();
-    const il = paperOf(st, "gulf", "IL")!;
-    expect(seesDoc(st, file(id), bank, il.id)).toBe(true);
-    expect(seesDoc(st, file(id), bank, item(id, "PROFORMA")!.doc!)).toBe(true);
-    // not sent on to customs, the agencies or the supplier with the file's documents
-    expect(toRelease(st, file(id)).some((r) => r.doc === il.id)).toBe(false);
-    expect(govShare(st, file(id), "gulf").docs).not.toContain(il.id);
-    expect(seesDoc(st, file(id), "ningbo", il.id)).toBe(false);
+    expect(paperOf(st, "gulf", "IL")).toBeUndefined();
+    const pf = item(id, "PROFORMA")!.doc!;
+    expect(seesDoc(st, file(id), bank, pf)).toBe(true);
+    expect(seesDoc(st, file(id), "ningbo", pf)).toBe(true);
   });
 
   it("states the credit as the file has it, for the bank's form", () => {
     const { id } = asked();
     const rows = creditDetails(st, file(id));
     const row = (k: string) => rows.find((r) => r.k.en === k)?.v.en ?? "";
-    expect(row("Applicant")).toMatch(/import licence IL-2026-118834/);
+    expect(row("Applicant")).toBe("Gorizont Trade LLC · OGRN 1187746512340 · INN 7714052361");
+    expect(rows.find((r) => r.k.en === "Applicant")?.v.ru).toBe("ООО «Горизонт Трейд» · ОГРН 1187746512340 · ИНН 7714052361");
     expect(row("Amount")).toMatch(/^USD 30,000/);
-    expect(row("Delivery terms")).toBe("CFR Shuwaikh (Incoterms 2020)");
+    expect(row("Delivery terms")).toBe("CFR Saint Petersburg (Incoterms 2020)");
     // the buyer insures under CFR, the policy to its bank in the bank's favour (the goods are its security)
     expect(row("Insurance")).toBe("By Gorizont Trade; the policy to Sila Test Bank, in its favour");
     // under Murabaha the goods are the bank's while it owns them: insured for it

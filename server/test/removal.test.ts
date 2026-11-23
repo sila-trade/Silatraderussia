@@ -84,7 +84,7 @@ describe("removing a company, on the server", () => {
   let app: FastifyInstance, pool: Pool, close: () => Promise<void>;
   const config = loadConfig();
   const Browser = browsers(() => app, { password: PW, code: () => lastSignCode(pool) });
-  const YOUSEF = "yousef@gulfhorizon.com.kw";
+  const YOUSEF = "d.volkov@gorizont-trade.ru";
 
   beforeAll(async () => {
     resetEnv();
@@ -103,12 +103,12 @@ describe("removing a company, on the server", () => {
     expect((await yousef.call("GET", "/api/state")).statusCode).toBe(200);
     const kc = (await pool.query<{ kc_id: string }>("select kc_id from users where lower(email) = $1", [YOUSEF])).rows[0].kc_id;
     const broker = new Browser();
-    await broker.login("khalid@almirqab.com.kw");
+    await broker.login("a.orlov@tampartner.ru");
 
     // only Sila's staff
     expect((await broker.cmd("removeOrg", ["gulf", "a test"])).statusCode).toBe(403);
     const admin = new Browser();
-    await admin.login("mariam@sila.kw");
+    await admin.login("a.grigorieva@sila.ru");
     const r = await admin.cmd("removeOrg", ["gulf", "A test company"]);
     expect(r.statusCode, r.body).toBe(200);
 
@@ -137,7 +137,7 @@ describe("removing a company, on the server", () => {
     const ahmad = new Browser();
     expect((await ahmad.login("a.alrifai@pafn.gov.kw")).ok).toBe(true);
     const admin = new Browser();
-    await admin.login("mariam@sila.kw");
+    await admin.login("a.grigorieva@sila.ru");
     expect((await admin.cmd("removePersonAt", ["pafn", "p-ahmad"])).statusCode).toBe(200);
     expect((await ahmad.call("GET", "/api/state")).statusCode).toBe(401);
     expect((await pool.query("select 1 from users where lower(email) = 'a.alrifai@pafn.gov.kw'")).rowCount).toBe(0);

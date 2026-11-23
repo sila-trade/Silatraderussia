@@ -30,10 +30,11 @@ export function creditDetails(st: Pick<State, "docs" | "orgs" | "papers">, s: Sh
   const amount = (x: number) => b(fmtAmount(x, cur, "en"), fmtAmount(x, cur, "ar")), price = (x: number) => b(fmtPrice(x, cur, "en"), fmtPrice(x, cur, "ar"));
   const country = (c?: string) => (c ? COUNTRY[c] ?? b(c, c) : undefined);
   const rows: (CreditRow | undefined)[] = [];
-  // the registration number as entered, with or without its "CR"
-  const cr = imp?.ids.cr?.replace(/^\s*CR[\s.:-]*/i, "");
-  if (imp) rows.push({ k: b("Applicant", "طالب الاعتماد", "Приказодатель"), v: b([imp.name.en, cr && `CR ${cr}`, il?.number && `import licence ${il.number}${il.validUntil ? ` (valid until ${fmtDate(il.validUntil, "en")})` : ""}`].filter(Boolean).join(" · "),
-    [imp.name.ar, cr && `سجل تجاري ${cr}`, il?.number && `رخصة استيراد ${il.number}${il.validUntil ? ` (سارية حتى ${fmtDate(il.validUntil, "ar")})` : ""}`].filter(Boolean).join(" · ")) });
+  // the registration number as entered, with or without its "CR" or "ОГРН"; the taxpayer number the bank knows it by
+  const cr = imp?.ids.cr?.replace(/^\s*(CR|ОГРН)[\s.:-]*/i, ""), inn = imp?.ids.customsCode?.replace(/^\s*ИНН[\s.:-]*/i, "");
+  if (imp) rows.push({ k: b("Applicant", "طالب الاعتماد", "Приказодатель"), v: b([imp.name.en, cr && `OGRN ${cr}`, inn && `INN ${inn}`, il?.number && `import licence ${il.number}${il.validUntil ? ` (valid until ${fmtDate(il.validUntil, "en")})` : ""}`].filter(Boolean).join(" · "),
+    [imp.name.ar, cr && `سجل تجاري ${cr}`, il?.number && `رخصة استيراد ${il.number}${il.validUntil ? ` (سارية حتى ${fmtDate(il.validUntil, "ar")})` : ""}`].filter(Boolean).join(" · "),
+    [imp.name.ru ?? imp.name.en, cr && `ОГРН ${cr}`, inn && `ИНН ${inn}`, il?.number && `лицензия на импорт ${il.number}${il.validUntil ? ` (действует до ${fmtDate(il.validUntil, "ru")})` : ""}`].filter(Boolean).join(" · ")) });
   // the country once, where the city as entered already names it
   const place = (l: "en" | "ar") => { const c = exp?.city?.[l], k = country(exp?.country)?.[l]; return [c, k && !(c ?? "").includes(k) ? k : undefined]; };
   if (exp) rows.push({ k: b("Beneficiary", "المستفيد", "Бенефициар"), v: b(listIn([exp.name.en, ...place("en")].filter(Boolean), "en", { and: false }), listIn([exp.name.ar, ...place("ar")].filter(Boolean), "ar", { and: false })) });

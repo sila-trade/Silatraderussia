@@ -72,7 +72,7 @@ describe("each document type's one table", () => {
     for (const t of TYPES) for (const r of docFields(t)) {
       if (r.confirmed || r.kept || !r.show) { expect(r.confirmed || r.kept || shows({ type: t, value: {} }, r), `${t}.${r.key}`).toBeTruthy(); continue; }
       // (one shown only so: shown for some file, payment and fields of its own)
-      const files = (["sea", "air", "land"] as const).flatMap((mode) => PAYMENTS.map((payment) => ({ mode, payment, bulk: true, incoterm: "DAP Kuwait", checklist: [{ type: "INV", rule: "G-RELREQ" }] } as unknown as Shipment)));
+      const files = (["sea", "air", "land"] as const).flatMap((mode) => PAYMENTS.map((payment) => ({ mode, payment, bulk: true, incoterm: "DAP Moscow", checklist: [{ type: "INV", rule: "G-RELREQ" }] } as unknown as Shipment)));
       const values: Entered[] = [{}, complete(t), { ...complete(t), basis: "lab" } as Entered, { ...complete(t), amendment: "1" }];
       const st = { orgs: {}, docs: {} };
       const shown = files.some((s) => values.some((value) => shows({ type: t, value, s, st, payment: s.payment }, r)));

@@ -91,14 +91,14 @@ describe("the readiness sweep's fixes", () => {
   });
 
   it("bulk, with no packing list, has its weight on the declaration sheet from the weight certificate (50)", () => {
-    const id = open({ bulk: true, billKind: "paper", incoterm: "CFR Shuwaikh" });
+    const id = open({ bulk: true, billKind: "paper", incoterm: "CFR Saint Petersburg" });
     send(id, "WEIGHT", { number: "WC-1", date: AT, grossKg: 25000, netKg: 24800 });
     const row = sheetRows(st, file(id), st.orgs.mirqab, EN).find((r) => r.k === "Packages · gross · net")!;
     expect(row.v).toBe("In bulk · 25,000 kg · 24,800 kg");
   });
 
   it("bulk: a weight certificate that states the net only (a draft survey) gives the sheet its net (D246)", () => {
-    const id = open({ bulk: true, billKind: "paper", incoterm: "CFR Shuwaikh" });
+    const id = open({ bulk: true, billKind: "paper", incoterm: "CFR Saint Petersburg" });
     send(id, "WEIGHT", { number: "WC-2", date: AT, netKg: 5_000_000 });
     const row = sheetRows(st, file(id), st.orgs.mirqab, EN).find((r) => r.k === "Packages · gross · net")!;
     // (goods in bulk carry no packaging: their gross is their net, the same reading for the header and the items,

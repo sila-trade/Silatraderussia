@@ -23,7 +23,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gulf", person: "p-fatima" };
-const OPEN = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Shuwaikh", codes: ["9403301100"], payment: "open" as const };
+const OPEN = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], payment: "open" as const };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const seat = (org: string, ws: Me["ws"], person = Object.values(st.people).find((p) => p.org === org)!) => ({ ws, org: st.orgs[org], person });
@@ -112,7 +112,7 @@ describe("a seat under its company's name", () => {
     expect(seatWords(seat("gulf", "trade"))).toEqual({ en: "Importer · verified", ar: "مستورد · موثّق" });
     st.orgs.gulf.verified = "pending" as never;
     expect(seatWords(seat("gulf", "trade")).en).toBe("Importer");
-    expect(seatWords(seat("mirqab", "broker"))).toEqual({ en: "Broker licence CB-2231", ar: "رخصة تخليص CB-2231" });
+    expect(seatWords(seat("mirqab", "broker"))).toEqual({ en: "Broker licence 0384/00", ar: "رخصة تخليص 0384/00" });
     const officer = Object.values(st.people).find((p) => p.org === "kgac")!;
     expect(seatWords(seat("kgac", "customs", { ...officer, post: "spb" })).en).toBe("Big Port of Saint Petersburg customs");
     expect(seatWords(seat("kgac", "customs", { ...officer, post: undefined })).en).toBe("Pre-arrival desk · all posts");

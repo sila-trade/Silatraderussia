@@ -42,7 +42,7 @@ describe("the last licensed broker, with files waiting for its approval", () => 
     expect(st.people["p-khalid"].licence).toBeUndefined();
   });
   it("with another licensed broker added, each goes through", () => {
-    COMMANDS.setAccess(st, khalid, "p-mona", { licence: "CB-2231-02" });
+    COMMANDS.setAccess(st, khalid, "p-mona", { licence: "0384/00-02" });
     // (a licence counts once Sila has checked it with customs: until then Khalid is still the only one)
     expect(code(() => COMMANDS.removeMember(st, mona, "p-khalid"))).toBe("licensed_first");
     const v = st.verifications.find((x) => x.person === "p-mona" && x.state === "pending_review")!;
