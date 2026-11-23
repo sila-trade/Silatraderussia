@@ -1,6 +1,6 @@
 // The public site's small screens (components/site/product-shot.tsx, lib/scenes.ts) as still pictures: every screen a
-// page of the built site names (data-show-src), opened at /show/ as the product draws it, at a laptop's size, in English
-// and in Arabic, kept as WebP in public/media/screens (and in out/, so the build already in place shows them). Run after
+// page of the built site names (data-show-src), opened at /show/ as the product draws it, at a laptop's size, in the
+// language the product speaks (home.ts), kept as WebP in public/media/screens (and in out/, so the build already in place shows them). Run after
 // `npm run build`, then build again to ship them; rerun when a screen the site shows changes.
 //   NODE_PATH=/opt/node22/lib/node_modules node scripts/screens.cjs
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -32,19 +32,18 @@ const srv = http.createServer((q, r) => {
   const base = `http://127.0.0.1:${srv.address().port}`;
   for (const d of DEST) fs.mkdirSync(d, { recursive: true });
   const browser = await chromium.launch();
-  for (const lang of ["en", "ar"]) {
-    const ctx = await browser.newContext({ viewport: SIZE, deviceScaleFactor: 1, reducedMotion: "reduce" });
-    await ctx.addInitScript((l) => { try { localStorage.setItem("lang", l); } catch { /* a still without the setting */ } }, lang);
+  {
+    const ctx = await browser.newContext({ viewport: SIZE, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "ru-RU" });
     const p = await ctx.newPage();
     for (const [scene, src] of scenes) {
       await p.goto(base + src, { waitUntil: "networkidle" });
       // the scenario made, the page drawn, and the part it opens at scrolled to
       await p.waitForTimeout(2500);
       const text = (await p.locator("body").innerText()).trim();
-      if (text.length < 100) throw new Error(`${scene} (${lang}): the screen didn't draw`);
+      if (text.length < 100) throw new Error(`${scene}: the screen didn't draw`);
       const webp = await sharp(await p.screenshot({ type: "png" })).webp({ quality: 82 }).toBuffer();
-      for (const d of DEST) fs.writeFileSync(path.join(d, `${scene}-${lang}.webp`), webp);
-      console.log(`${scene}-${lang}.webp`, `${Math.round(webp.length / 1024)} KB`);
+      for (const d of DEST) fs.writeFileSync(path.join(d, `${scene}.webp`), webp);
+      console.log(`${scene}.webp`, `${Math.round(webp.length / 1024)} KB`);
     }
     await ctx.close();
   }
