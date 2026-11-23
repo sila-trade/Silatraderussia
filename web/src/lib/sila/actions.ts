@@ -96,7 +96,7 @@ export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []
   // (each its own invoice's reason: a further invoice's packing list, numbered as it is)
   for (const it of packed.added) on(it, packingListOwed(st, s, it.part) ?? b("", ""));
   for (const it of origin.dropped) off(it, b("the invoice gives each line's origin", "تذكر الفاتورة منشأ كل بند", "в инвойсе для каждой позиции указано происхождение"));
-  for (const it of origin.added) on(it, b("The invoice doesn't give each line's origin (Customs Instruction 43/2024)", "لا تذكر الفاتورة منشأ كل بند (التعليمات الجمركية 43/2024)", "В инвойсе не указано происхождение каждой позиции (Таможенная инструкция 43/2024)"));
+  for (const it of origin.added) on(it, b("The invoice doesn't give each line's origin (EAEU Customs Code, Arts. 108, 314)", "لا تذكر الفاتورة منشأ كل بند (مدونة الجمارك للاتحاد، المادتان 108 و314)", "В инвойсе не указано происхождение каждой позиции (ТК ЕАЭС, ст. 108, 314)"));
   return { added: [...packed.added, ...origin.added], dropped: [...packed.dropped, ...origin.dropped] };
 }
 

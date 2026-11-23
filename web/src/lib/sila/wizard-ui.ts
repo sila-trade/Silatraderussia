@@ -69,7 +69,7 @@ export const WIZARD_UI = {
   newShipment: b("New shipment", "شحنة جديدة", "Новая поставка"),
   no: b("No", "لا", "Нет"),
   noBrokerYetChooseOne: b("No broker yet: choose one from the file before the goods arrive.", "لا مخلّص بعد: اختاروا مخلّصكم من الملف قبل وصول البضاعة.", "Таможенного представителя пока нет: выберите его в досье до прибытия товаров."),
-  noCertificateOfOriginThe: b("No certificate of origin: the supplier's invoice states the goods' origin and certifies it (Customs Instruction 43/2024). Where it doesn't, one is asked.", "لا شهادة منشأ: تذكر فاتورة المورد منشأ البضاعة وتصدّقه (التعليمات الجمركية 43/2024)، وإلا طُلبت شهادة.", "Без сертификата о происхождении, если тарифная преференция не заявляется: страна происхождения указывается в инвойсе и декларации (ст. 28 ТК ЕАЭС). Для преференции его запросят."),
+  noCertificateOfOriginThe: b("No certificate of origin: the supplier's invoice states the goods' origin and certifies it (EAEU Customs Code, Art. 108). Where it doesn't, one is asked.", "لا شهادة منشأ: تذكر فاتورة المورد منشأ البضاعة وتصدّقه (مدونة الجمارك للاتحاد، المادة 108)، وإلا طُلبت شهادة.", "Без сертификата о происхождении, если тарифная преференция не заявляется: страна происхождения указывается в инвойсе и декларации (ст. 28 ТК ЕАЭС). Для преференции его запросят."),
   noneOrNotYet: b("None, or not yet", "لا يوجد، أو ليس بعد", "Нет или пока нет"),
   notFinanced: b("Not financed", "دون تمويل", "Без финансирования"),
   notOnSilaYet: b(" · not on Sila yet", " · غير مسجّل في صلة بعد", " · еще нет в Sila"),

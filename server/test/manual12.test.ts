@@ -513,11 +513,11 @@ describe("the invoice form's certificate of origin and packing list block promis
     const pl = row("PL"); delete pl.doc; pl.state = "to_submit";
     const value = { lines: [{ hs: "8418102001", qty: 10, unit: "pcs", unitPrice: 100, value: 1000 }] } as never;
     // no credit terms on it yet: the invoice can stand in for either
-    expect(standsInBlock(st, s, value)).toMatchObject({ title: { en: "Certificate of origin and packing list" }, line: { en: "The invoice can stand in for either (Customs Instruction 43/2024)." } });
+    expect(standsInBlock(st, s, value)).toMatchObject({ title: { en: "Certificate of origin and packing list" }, line: { en: "The invoice can stand in for either (EAEU Customs Code, Art. 108)." } });
     // the credit calls for a packing list: the invoice stands in only for the certificate of origin
     lc.calls = ["INV", "PL", "BL"]; applyCredit(st, s);
     const both = standsInBlock(st, s, value)!;
-    expect(both.line!.en).toBe("The invoice can stand in for the certificate of origin (Customs Instruction 43/2024).");
+    expect(both.line!.en).toBe("The invoice can stand in for the certificate of origin (EAEU Customs Code, Art. 108).");
     expect(both.rows.map((r) => `${r.name.en} · ${r.says.en}`)).toEqual(["Certificate of origin · Needed, unless every line above gives its origin.", "Packing list · Needed: the letter of credit calls for it."]);
     // it calls for both: the certificate is the credit's, and the packing list's row stands alone, promising nothing
     lc.calls = ["INV", "PL", "COO", "BL"]; applyCredit(st, s);

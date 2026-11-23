@@ -59,7 +59,7 @@ describe("the proforma: the offer, first on every sale (S3)", () => {
   });
 });
 
-describe("the commercial invoice decides the certificate of origin and the packing list (Customs Instruction 43/2024)", () => {
+describe("the commercial invoice decides the certificate of origin and the packing list (EAEU Customs Code, Art. 108)", () => {
   it("asks neither as the file opens, on any payment term", () => {
     for (const payment of ["open", "cad", "advance", "lc"]) {
       const id = open({ payment });
@@ -85,7 +85,7 @@ describe("the commercial invoice decides the certificate of origin and the packi
     expect(item(id, "COO")).toMatchObject({ owner: "ningbo", state: "to_submit" });
     const said = file(id).events.map((e) => e.action.en);
     expect(said).toContain("Also needed: Packing list; the invoice doesn't give each line's packages and gross and net weight");
-    expect(said).toContain("Also needed: Certificate of origin; the invoice doesn't give each line's origin (Customs Instruction 43/2024)");
+    expect(said).toContain("Also needed: Certificate of origin; the invoice doesn't give each line's origin (EAEU Customs Code, Arts. 108, 314)");
     expect(st.requests.filter((r) => r.shipment === id && r.to === "ningbo" && r.state === "open").flatMap((r) => r.keys)).toEqual(expect.arrayContaining([item(id, "PL")!.key, item(id, "COO")!.key]));
   });
 

@@ -109,26 +109,10 @@ export function sheetDuty(st: State, s: Shipment) {
  */
 
 /**
- * Commercial samples: goods of no commercial value worth up to SAR 5,000, or the same in another currency, are exempt
- * from duty (GCC Common Customs Law Art. 104 bis), under the conditions customs' Director General sets against their use
- * in trade. No body decides it beforehand: the broker claims it on the declaration, and customs grants it or not there.
- * The sheet states the claim and the duty it would lift (owner, 13 November; manual run M7, F74).
- */
-export const SAMPLES_LIMIT_SAR = 5000;
-export function samplesClaim(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): { valueKwd: number; limitKwd: number } | undefined {
-  if (s.payment !== "ncv" || s.dutyExempt) return undefined;
-  const inv = docOf(st, s, "INV");
-  if (!inv) return undefined;
-  const total = inv.total ?? (inv.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0);
-  const valueKwd = toKwd(total, inv.currency?.trim().toUpperCase() || s.currency), limitKwd = toKwd(SAMPLES_LIMIT_SAR, "SAR");
-  return Number.isFinite(valueKwd) && Number.isFinite(limitKwd) && valueKwd <= limitKwd ? { valueKwd, limitKwd } : undefined;
-}
-
-/**
  * The duty as the sheet says it where the file pays on terms of its own (an exemption, the duty paid at the first point
- * of entry, samples claimed exempt), for every screen that shows an estimate: one figure and one reason everywhere.
+ * of entry), for every screen that shows an estimate: one figure and one reason everywhere.
  */
-export const ownDuty = (st: State, s: Shipment, w: Words): string | undefined => (s.dutyExempt || paidAtEntry(st, s) || samplesClaim(st, s) ? dutySaid(st, s, w) : undefined);
+export const ownDuty = (st: State, s: Shipment, w: Words): string | undefined => (s.dutyExempt || paidAtEntry(st, s) ? dutySaid(st, s, w) : undefined);
 
 export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | undefined {
   const entry = paidAtEntry(st, s);
@@ -136,9 +120,6 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
     return inLang(tx, msg("filing.dutySaid.1", { at: { text: at ?? { en: "", ar: "", ru: "" } }, number: { code: `${entry.number}` }, at2: { key: at ? "yes" : "no" } })); }
   const est = sheetDuty(st, s);
   if (!est.each.length) return undefined;
-  // commercial samples claimed exempt: none if customs grants it, the duty otherwise (samplesClaim)
-  if (samplesClaim(st, s) && est.rated && est.kwd > 0) return tx(`None if customs grants the commercial samples exemption (GCC Common Customs Law Art. 104 bis). ${fmtFils(est.kwd, "en")} otherwise`,
-    `لا رسوم إن منحت الجمارك إعفاء العينات التجارية (قانون الجمارك الموحد، المادة 104 مكرر)، و${fmtFils(est.kwd, "ar")} دونه`, `Нет, если таможня предоставит освобождение для коммерческих образцов (Единый таможенный закон ССАГПЗ, ст. 104 bis). Иначе ${fmtFils(est.kwd, "ru")}`);
   // a body's duty exemption for the shipment: none on the lines it covers (customs applies it on the declaration); goods
   // returned after repair, the duty on the value the repair added
   const ex = s.dutyExempt, named = ex ? DUTY_BASIS[ex.basis].name : undefined;
@@ -296,8 +277,6 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // declaration claims it under its reference
       ...(s.dutyExempt ? [{ k: L(DUTY_BASIS[s.dutyExempt.basis].row), v: [s.dutyExempt.ref, fmtDate(s.dutyExempt.on, lang), ...(s.dutyExempt.cert ? [inLang(tx, msg("filing.sheetRows.3", { cert: { code: `${s.dutyExempt.cert}` } }))] : []),
         ...(s.dutyExempt.added !== undefined ? [tx(`value added ${fmtMoney(s.dutyExempt.added, invoiceCurrency(st, s), "en")}`, `القيمة المضافة ${fmtMoney(s.dutyExempt.added, invoiceCurrency(st, s), "en")}`, `добавленная стоимость ${fmtMoney(s.dutyExempt.added, invoiceCurrency(st, s), "ru")}`)] : [])].join(" · "), id: true }] : []),
-      // commercial samples of no commercial value within the limit: the declaration claims their exemption, customs decides
-      ...(samplesClaim(st, s) ? [{ k: tx("Exemption claimed", "الإعفاء المطلوب", "Заявленное освобождение"), v: inLang(tx, msg("filing.sheetRows.4", { uS: { code: `${SAMPLES_LIMIT_SAR.toLocaleString("en-US")}` } })) }] : []),
     ],
   ];
   const groups: SheetGroup[] = ["declaration", "parties", "transport", "goods", "value", "documents"];

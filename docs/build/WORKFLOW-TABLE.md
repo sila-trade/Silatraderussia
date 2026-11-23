@@ -39,30 +39,30 @@ against them. Sources: docs/build/TRADE-FLOWS.md.
 | P3.8 | the bank releases the documents to the importer | the importer pays, accepts the draft or settles | paid by collection, against payment | URC 522 Art. 7(c); TRADE-FLOWS P3.8 |
 | P3.8 | the bank releases the documents against the accepted draft | the importer pays, accepts the draft or settles | paid by collection, against acceptance | URC 522 Art. 7; TRADE-FLOWS P3.8 |
 | P3.9 | the bank remits the proceeds to the seller | the bank releases the documents to the importer, or the accepted draft is paid, at maturity or before, or the bank releases the documents to the party the seller names, on its instruction | paid by collection | URC 522 Art. 16(a); TRADE-FLOWS P3.9 |
-| S6 | the exporting country's phytosanitary certificate is in | the permits the goods need before they ship are in | always | GCC Common Agricultural Quarantine Law, Art. 15(2) |
-| S6 | the exporting country's veterinary certificate is in | the permits the goods need before they ship are in | always | GCC Common Agricultural Quarantine Law, Art. 15(2) |
+| S6 | the exporting country's phytosanitary certificate is in | the permits the goods need before they ship are in | always | Решения КТС № 317, 318: сертификат страны-экспортера по требованиям разрешения на ввоз |
+| S6 | the exporting country's veterinary certificate is in | the permits the goods need before they ship are in | always | Решения КТС № 317, 318: сертификат страны-экспортера по требованиям разрешения на ввоз |
 | S6 | the seller's shipping documents are in | the seller is asked for its shipping documents | always | TRADE-FLOWS S6, S11 |
 | P4.9 | the documents the credit calls for are in | the seller is asked for its shipping documents | paid by credit | UCP 600 Art. 14(c); TRADE-FLOWS P4.9 |
 | S5–S8 | the goods are loaded | the seller's proforma invoice is in | a sale, whatever the payment, not a further shipment under a credit on another file | TRADE-FLOWS S3–S8; Incoterms 2020 A4/B4 |
 | P4.9 | the goods are loaded | the bank's credit is in | paid by credit | UCP 600 Art. 14(c), 20(a)(ii); TRADE-FLOWS P4.9 |
 | P1.3 | the goods are loaded | the seller confirms the payment reached it | paid in advance | TRADE-FLOWS P1.3 |
 | S12 | the goods arrive | the goods are loaded | always | TRADE-FLOWS S9–S12 |
-| S9 | the transport document is in | the goods are loaded | always | Maritime Law Art. 176–178; UCP 600 Art. 19–25; TRADE-FLOWS S9 |
-| S13 | the delivery order is in | the goods arrive | by sea or air | Maritime Law Art. 184; TRADE-FLOWS S12–S13 |
-| S13 | the delivery order is in | the bank releases the documents to the importer, or the bank releases the documents against the accepted draft | paid by credit or by collection, a paper bill or an eBL | Maritime Law Art. 178, 185; URC 522 Art. 7(c); UCP 600; TRADE-FLOWS §5 |
-| P4.x | the importer's bank issues its shipping guarantee to the carrier | the goods arrive; the transport document is in | a paper bill, the goods taken against the bank's shipping guarantee | Maritime Law Art. 185; common bank practice; TRADE-FLOWS P4.x |
-| P4.x | the delivery order is in | the importer's bank issues its shipping guarantee to the carrier | a paper bill, the goods taken against the bank's shipping guarantee | Maritime Law Art. 185; common bank practice; TRADE-FLOWS P4.x |
-| P1.4 | an original bill of lading is in the importer's hands (or the bill is released by telex) | the transport document is in | paid in advance, on open account or nothing (no commercial value), by sea, a paper bill | Maritime Law Art. 178; TRADE-FLOWS P1.4 |
-| P1.5 | the delivery order is in | an original bill of lading is in the importer's hands (or the bill is released by telex), or the importer's bank issues its shipping guarantee to the carrier | paid in advance, on open account or nothing (no commercial value), by sea, a paper bill | Maritime Law Art. 178, 185; TRADE-FLOWS P1.4–P1.5, P2.2 |
-| S14 | the broker is told the file is ready to declare | the bank releases the documents to the importer, or the bank releases the documents against the accepted draft | paid by credit or by collection | CCL Art. 27(1), 48; URC 522 Art. 7(c); UCP 600; TRADE-FLOWS S11, S14 |
-| S14 | the broker is told the file is ready to declare | the seller's shipping documents are in | always | CCL Art. 47–49; TRADE-FLOWS S14 |
-| S14 | the licensed broker approves the declaration | the bank releases the documents to the importer, or the bank releases the documents against the accepted draft | paid by credit or by collection | CCL Art. 27(1); TRADE-FLOWS S11, S14 |
-| S14 | the licensed broker approves the declaration | the importer's bank issues its shipping guarantee to the carrier | paid by credit or by collection, the goods taken against the bank's shipping guarantee | CCL Art. 27(1), 48; TRADE-FLOWS S14, P4.x |
+| S9 | the transport document is in | the goods are loaded | always | КТМ РФ ст. 142–144; UCP 600 Art. 19–25; TRADE-FLOWS S9 |
+| S13 | the delivery order is in | the goods arrive | by sea or air | КТМ РФ ст. 147; TRADE-FLOWS S12–S13 |
+| S13 | the delivery order is in | the bank releases the documents to the importer, or the bank releases the documents against the accepted draft | paid by credit or by collection, a paper bill or an eBL | КТМ РФ ст. 146–148; URC 522 Art. 7(c); UCP 600; TRADE-FLOWS §5 |
+| P4.x | the importer's bank issues its shipping guarantee to the carrier | the goods arrive; the transport document is in | a paper bill, the goods taken against the bank's shipping guarantee | КТМ РФ ст. 147; common bank practice; TRADE-FLOWS P4.x |
+| P4.x | the delivery order is in | the importer's bank issues its shipping guarantee to the carrier | a paper bill, the goods taken against the bank's shipping guarantee | КТМ РФ ст. 147; common bank practice; TRADE-FLOWS P4.x |
+| P1.4 | an original bill of lading is in the importer's hands (or the bill is released by telex) | the transport document is in | paid in advance, on open account or nothing (no commercial value), by sea, a paper bill | КТМ РФ ст. 146; TRADE-FLOWS P1.4 |
+| P1.5 | the delivery order is in | an original bill of lading is in the importer's hands (or the bill is released by telex), or the importer's bank issues its shipping guarantee to the carrier | paid in advance, on open account or nothing (no commercial value), by sea, a paper bill | КТМ РФ ст. 146–148; TRADE-FLOWS P1.4–P1.5, P2.2 |
+| S14 | the broker is told the file is ready to declare | the bank releases the documents to the importer, or the bank releases the documents against the accepted draft | paid by credit or by collection | ТК ЕАЭС ст. 108; URC 522 Art. 7(c); UCP 600; TRADE-FLOWS S11, S14 |
+| S14 | the broker is told the file is ready to declare | the seller's shipping documents are in | always | ТК ЕАЭС ст. 104, 105; TRADE-FLOWS S14 |
+| S14 | the licensed broker approves the declaration | the bank releases the documents to the importer, or the bank releases the documents against the accepted draft | paid by credit or by collection | ТК ЕАЭС ст. 108; TRADE-FLOWS S11, S14 |
+| S14 | the licensed broker approves the declaration | the importer's bank issues its shipping guarantee to the carrier | paid by credit or by collection, the goods taken against the bank's shipping guarantee | ТК ЕАЭС ст. 108; TRADE-FLOWS S14, P4.x |
 | S14 | the licensed broker approves the declaration | the delivery order is in | by sea or air | CCL Art. 111; KGAC import workflow; TRADE-FLOWS S13–S14 |
-| S14 | the licensed broker approves the declaration | the importer signs its broker's appointment for the shipment | always | GCC Common Customs Law Arts. 110–111 |
-| S14 | the declaration is prepared | the broker has the file | always | CCL Art. 108–111 |
-| S14 | the licensed broker approves the declaration | the seller's shipping documents are in; the transport document is in | always | CCL Art. 27(1), 47–49; Customs Instruction 43/2024; TRADE-FLOWS S14 |
-| S14 | the declaration is filed in the customs system | the licensed broker approves the declaration | always | CCL Art. 110; TRADE-FLOWS S14 |
+| S14 | the licensed broker approves the declaration | the importer signs its broker's appointment for the shipment | always | ТК ЕАЭС ст. 401 |
+| S14 | the declaration is prepared | the broker has the file | always | ТК ЕАЭС ст. 83, 401 |
+| S14 | the licensed broker approves the declaration | the seller's shipping documents are in; the transport document is in | always | ТК ЕАЭС ст. 104, 105, 108; TRADE-FLOWS S14 |
+| S14 | the declaration is filed in the customs system | the licensed broker approves the declaration | always | ТК ЕАЭС ст. 401; TRADE-FLOWS S14 |
 
 ## Each configuration's chronology
 

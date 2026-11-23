@@ -67,7 +67,7 @@ export function standsInBlock(st: Pick<State, "docs">, s: Shipment, value: Enter
   const title = rows.length > 1 ? ENTRY_UI.certificateOfOriginAndPacking : rows[0].name;
   const line = !can.length ? undefined
     : can.length === rows.length ? (rows.length > 1 ? ENTRY_UI.theInvoiceCanStandIn : ENTRY_UI.theInvoiceCanStandInForIt)
-    : b(`The invoice can stand in for the ${can[0].name.en.toLowerCase()} (Customs Instruction 43/2024).`, `يمكن أن تقوم الفاتورة مقام ${can[0].name.ar} (التعليمات الجمركية 43/2024).`, `Инвойс может заменить документ «${ruOf(can[0].name)}» (Таможенная инструкция 43/2024).`);
+    : b(`The invoice can stand in for the ${can[0].name.en.toLowerCase()} (EAEU Customs Code, Art. 108).`, `يمكن أن تقوم الفاتورة مقام ${can[0].name.ar} (مدونة الجمارك للاتحاد، المادة 108).`, `Инвойс может заменить документ «${ruOf(can[0].name)}» (ТК ЕАЭС, ст. 108).`);
   return { title, line, rows: rows.map(({ name, needless, says }) => ({ name, needless, says })) };
 }
 

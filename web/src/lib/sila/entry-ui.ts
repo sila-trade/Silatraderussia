@@ -133,8 +133,8 @@ export const ENTRY_UI = {
   theDutyWasPaidThere: b("The duty was paid there", "سُدّدت الرسوم هناك", "Пошлина уплачена там"),
   dutyThere: b("The duty there", "الرسوم هناك", "Пошлина там"),
   inTransitThere: b("In transit to Kuwait: not paid there", "عبور إلى الكويت: لم تُسدّد هناك", "Транзитом в Россию: там не уплачена"),
-  theInvoiceCanStandIn: b("The invoice can stand in for either (Customs Instruction 43/2024).", "يمكن أن تقوم الفاتورة مقام أيٍّ منهما (التعليمات الجمركية 43/2024).", "Инвойс может заменить любой из них (Таможенная инструкция 43/2024)."),
-  theInvoiceCanStandInForIt: b("The invoice can stand in for it (Customs Instruction 43/2024).", "يمكن أن تقوم الفاتورة مقامها (التعليمات الجمركية 43/2024).", "Инвойс может его заменить (Таможенная инструкция 43/2024)."),
+  theInvoiceCanStandIn: b("The invoice can stand in for either (EAEU Customs Code, Art. 108).", "يمكن أن تقوم الفاتورة مقام أيٍّ منهما (مدونة الجمارك للاتحاد، المادة 108).", "Инвойс может заменить любой из них (ТК ЕАЭС, ст. 108)."),
+  theInvoiceCanStandInForIt: b("The invoice can stand in for it (EAEU Customs Code, Art. 108).", "يمكن أن تقوم الفاتورة مقامها (مدونة الجمارك للاتحاد، المادة 108).", "Инвойс может его заменить (ТК ЕАЭС, ст. 108)."),
   theIssuingBank: b("The issuing bank", "البنك المصدر", "Банк-эмитент"),
   tickIfThisInvoiceCovers: b("Tick if this invoice covers more goods than this shipment carries, the rest shipping separately.", "حدّدوها إذا كانت الفاتورة تشمل بضاعة أكثر مما تحمله هذه الشحنة، ويُشحن الباقي على حدة.", "Отметьте, если этот инвойс охватывает больше товаров, чем везет эта поставка, а остальное отгружается отдельно."),
   // (the bank's request is for payment, or under documents against acceptance for acceptance of the draft: the label

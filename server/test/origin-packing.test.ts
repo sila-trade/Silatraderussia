@@ -65,7 +65,7 @@ const supplierTold = (id: string) => st.notices.filter((x) => x.org === "ningbo"
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
 
-describe("the certificate of origin under Customs Instruction 43/2024", () => {
+describe("the certificate of origin under the EAEU Customs Code, Art. 108", () => {
   it("is asked only for the tariff preference: the certificate on form A where the list covers the goods for their origin; none for other goods", () => {
     expect(item(open(), "COO")).toBeUndefined();
     // turmeric of a developing country, on its list; fans of a least developed one, on theirs
@@ -123,7 +123,7 @@ describe("the certificate of origin under Customs Instruction 43/2024", () => {
   });
 });
 
-describe("the packing list under Customs Instruction 43/2024", () => {
+describe("the packing list under the EAEU Customs Code, Art. 108", () => {
   it("isn't asked as the file opens: the commercial invoice decides it, none where it gives each line's packages and weights and the marks, asked where it doesn't (the owner, 31 October)", () => {
     const id = open();
     expect(item(id, "PL")).toBeUndefined();
@@ -213,7 +213,7 @@ describe("the packing list under Customs Instruction 43/2024", () => {
   });
 });
 
-describe("the release that carries Customs Instruction 43/2024", () => {
+describe("the release that carries the invoice's standing for the certificate and the packing list", () => {
   it("takes the running files with it: the certificate of origin and the packing list a detailed invoice stands for come off, once", () => {
     // a file opened under the rules before it: the certificate asked of every import from outside the GCC and the Arab
     // states, and the packing list of every one
@@ -238,7 +238,7 @@ describe("the release that carries Customs Instruction 43/2024", () => {
   });
 });
 
-describe("an invoice that doesn't give each line's origin, under Customs Instruction 43/2024", () => {
+describe("an invoice that doesn't give each line's origin (EAEU Customs Code, Arts. 108, 314)", () => {
   it("has a certificate of origin asked of its supplier, with the reason; a corrected invoice that gives it takes it off", () => {
     const id = open();
     // (the deal first: its proforma, then the supplier is asked for its shipping documents)
@@ -249,8 +249,8 @@ describe("an invoice that doesn't give each line's origin, under Customs Instruc
     expect(item(id, "COO")).toMatchObject({ owner: "ningbo", state: "to_submit", rule: "O-COO-INV", addedBy: "rules" });
     expect(st.requests.filter((r) => r.shipment === id && r.to === "ningbo" && r.state === "open").flatMap((r) => r.keys)).toContain(item(id, "COO")!.key);
     const notice = supplierTold(id).slice(0, supplierTold(id).length - told).find((x) => x.title.en === `Also needed: Certificate of origin · ${id}`);
-    expect(notice?.body.en).toBe("The invoice doesn't give each line's origin (Customs Instruction 43/2024)");
-    expect(file(id).events.some((e) => e.action.en === "Also needed: Certificate of origin; the invoice doesn't give each line's origin (Customs Instruction 43/2024)")).toBe(true);
+    expect(notice?.body.en).toBe("The invoice doesn't give each line's origin (EAEU Customs Code, Arts. 108, 314)");
+    expect(file(id).events.some((e) => e.action.en === "Also needed: Certificate of origin; the invoice doesn't give each line's origin (EAEU Customs Code, Arts. 108, 314)")).toBe(true);
     // the origin check waits for the certificate that stands for the invoice's statement
     expect(runChecks(st, file(id)).find((c) => c.key === "origin")?.state).toBe("pending");
     // the supplier corrects the invoice instead: the certificate comes off, unsent, and off its request
@@ -258,7 +258,7 @@ describe("an invoice that doesn't give each line's origin, under Customs Instruc
     correct(id, [fans(weighed)]);
     expect(item(id, "COO")).toBeUndefined();
     expect(st.requests.filter((r) => r.shipment === id).flatMap((r) => r.keys)).not.toContain(key);
-    expect(file(id).events.some((e) => e.action.en === "No longer needed: Certificate of origin; the invoice gives each line's origin (Customs Instruction 43/2024)")).toBe(true);
+    expect(file(id).events.some((e) => e.action.en === "No longer needed: Certificate of origin; the invoice gives each line's origin (EAEU Customs Code, Art. 108)")).toBe(true);
   });
 
   it("a certificate standing for an invoice that states no origin is checked against the origin the file opened with (audit C3)", () => {

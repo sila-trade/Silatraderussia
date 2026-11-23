@@ -354,8 +354,9 @@ export const MESSAGES = {
     p: { n: "n" },
   },
   "check.tariffLines": {
-    en: "{n, plural, one {1 line, found in Kuwait's tariff} other {# lines, all found in Kuwait's tariff}}",
-    ar: "{n, plural, zero {لا بنود} one {بند واحد، موجود في التعرفة الكويتية} two {بندان، كلاهما في التعرفة الكويتية} few {# بنود، جميعها في التعرفة الكويتية} many {# بنداً، جميعها في التعرفة الكويتية} other {# بند، جميعها في التعرفة الكويتية}}",
+    en: "{n, plural, one {1 line, found in ТН ВЭД ЕАЭС} other {# lines, all found in ТН ВЭД ЕАЭС}}",
+    ar: "{n, plural, zero {لا بنود} one {بند واحد، موجود في التعرفة} two {بندان، كلاهما في التعرفة} few {# بنود، جميعها في التعرفة} many {# بنداً، جميعها في التعرفة} other {# بند، جميعها في التعرفة}}",
+    ru: "{n, plural, one {# позиция, есть в ТН ВЭД ЕАЭС} few {# позиции, все есть в ТН ВЭД ЕАЭС} many {# позиций, все есть в ТН ВЭД ЕАЭС} other {# позиции, все есть в ТН ВЭД ЕАЭС}}",
     p: { n: "n" },
   },
   "lead.originalsIn": {
@@ -398,8 +399,9 @@ export const MESSAGES = {
     en: "{doc}: {there}, not {here}, the file's port of entry", ar: "{doc}: {there}، وليس {here} منفذ الدخول في الملف", ru: "{doc}: {there}, а не {here} — пункт ввоза по досье", p: { doc: "text", there: "text", here: "text" },
   },
   "check.tariffDigits": {
-    en: "{n, plural, one {1 line, 12 digits} other {# lines, all 12 digits}}",
-    ar: "{n, plural, zero {لا بنود} one {بند واحد، 12 رقماً} two {بندان، كلاهما 12 رقماً} few {# بنود، جميعها 12 رقماً} many {# بنداً، جميعها 12 رقماً} other {# بند، جميعها 12 رقماً}}",
+    en: "{n, plural, one {1 line, 10 digits} other {# lines, all 10 digits}}",
+    ar: "{n, plural, zero {لا بنود} one {بند واحد، 10 أرقام} two {بندان، كلاهما 10 أرقام} few {# بنود، جميعها 10 أرقام} many {# بنداً، جميعها 10 أرقام} other {# بند، جميعها 10 أرقام}}",
+    ru: "{n, plural, one {# позиция, 10 знаков} few {# позиции, все по 10 знаков} many {# позиций, все по 10 знаков} other {# позиции, все по 10 знаков}}",
     p: { n: "n" },
   },
   "request.docsToSend": {
@@ -427,7 +429,7 @@ export const MESSAGES = {
   // values still carry words made in code (kind text). Each is rewritten with typed values (doc, org, n, date) as its
   // class is migrated; check-wording.mjs counts them, and the count may only fall.
   "notice.applyInvoice.1": { en: "Also needed: {label} · {file}", ar: "مطلوب أيضاً: {label} · {file}", ru: "Также нужно: {label} · {file}", p: { label: "text", file: "code" }, moved: true },
-  "notice.applyGoods.1": { en: "Kuwait's tariff calls for it on these goods", ar: "تشترطه التعرفة الكويتية لهذه البضاعة", moved: true },
+  "notice.applyGoods.1": { en: "The tariff's marks call for it on these goods", ar: "تشترطه علامات التعرفة لهذه البضاعة", ru: "Требуется для этих товаров по отметкам в ТН ВЭД ЕАЭС", moved: true },
   "notice.applyRules.1": { en: "Documents needed changed · {file}", ar: "تغيّرت المستندات المطلوبة · {file}", ru: "Изменился перечень нужных документов · {file}", p: { file: "code" }, moved: true },
   "notice.applyRules.2": { en: "{note}.", ar: "{note}.", ru: "{note}.", p: { note: "text" }, moved: true },
   "notice.creditDocs.1": { en: "Also asked under the {credit}: {names} · {file}", ar: "مطلوب أيضاً بموجب {credit}: {names} · {file}", ru: "Также требуется по документу «{credit}»: {names} · {file}", p: { names: "text", file: "code", credit: "docType" }, moved: true },
@@ -1689,8 +1691,8 @@ export const MESSAGES = {
   "n.earlierFile.obj": { en: "{n, plural, one {# earlier file} other {# earlier files}}", ar: "{n, plural, zero {# ملفات سابقة} one {ملفاً سابقاً واحداً} two {ملفين سابقين} few {# ملفات سابقة} many {# ملفاً سابقاً} other {# ملف سابق}}", ru: "{n, plural, one {# прежнее досье} few {# прежних досье} many {# прежних досье} other {# прежних досье}}", p: { n: "n" } },
 
   // ---------------------------------------------------------------- a file's history and a company's, as each act writes it
-  "history.applyInvoice.1": { en: "No longer needed: {label}; {why} (Customs Instruction 43/2024)", ar: "لم يعد مطلوباً: {label}؛ {why} (التعليمات الجمركية 43/2024)", p: { label: "text", why: "text" }, moved: true },
-  "history.applyGoods.1": { en: "No longer needed: {label}; Kuwait's tariff doesn't call for it on these codes", ar: "لم يعد مطلوباً: {label}؛ لا تشترطه التعرفة الكويتية لهذه الرموز", p: { label: "text" }, moved: true },
+  "history.applyInvoice.1": { en: "No longer needed: {label}; {why} (EAEU Customs Code, Art. 108)", ar: "لم يعد مطلوباً: {label}؛ {why} (مدونة الجمارك للاتحاد، المادة 108)", ru: "Больше не требуется: {label}; {why} (ТК ЕАЭС, ст. 108)", p: { label: "text", why: "text" }, moved: true },
+  "history.applyGoods.1": { en: "No longer needed: {label}; the tariff's marks don't call for it on these codes", ar: "لم يعد مطلوباً: {label}؛ لا تشترطه علامات التعرفة لهذه الرموز", ru: "Больше не требуется: {label}; по отметкам в ТН ВЭД ЕАЭС для этих кодов не нужен", p: { label: "text" }, moved: true },
   "history.creditDocs.1": { en: "No longer called for by the {credit} {ref}: {label}", ar: "لم يعد {credit} {ref} يطلب {label}", ru: "Больше не требуется по документу «{credit}» {ref}: {label}", p: { ref: "code", label: "text", credit: "docType" }, moved: true },
   "history.creditDocs.2": { en: "{credit} {ref} in: the {proforma} is no longer asked for", ar: "ورد {credit} {ref}: لم تعد {proforma} مطلوبة", ru: "{credit} {ref} получен: проформа-инвойс ({proforma}) больше не запрашивается", p: { ref: "code", credit: "docType", proforma: "docType" } },
   "history.askUnderCredit.1": { en: "{credit} {ref} in: {exporter} asked for {count}", ar: "ورد {credit} {ref}: طُلب من {exporter} {count}", ru: "{credit} {ref} получен: {exporter} запрошено {count}", p: { ref: "code", exporter: "org", count: "msg", credit: "docType" } },
@@ -1956,8 +1958,8 @@ export const MESSAGES = {
   "history.shareAsk.1": { en: "{actor} shared the {label} with {names}", ar: "شارك {actor} {label} مع {names}", ru: "{actor} предоставила документ «{label}»: {names}", p: { actor: "org", label: "text", names: "text" }, moved: true },
   "audit.sendDoc.1": { en: "Sent the {what}{no} on {id} to {names}", ar: "أرسل {what}{no} في {id} إلى {names}", ru: "Направлено по {id}: {what}{no} — {names}", p: { what: "text", no: "code", id: "code", names: "text" }, moved: true },
   "history.withdrawAsk.1": { en: "{actor} no longer asks for the {label}", ar: "لم يعد {actor} يطلب {label}", ru: "{actor} больше не запрашивает документ «{label}»", p: { actor: "org", label: "text" }, moved: true },
-  "history.applyGoods.added": { en: "Added from Kuwait's tariff: {label}", ar: "أُضيف من التعرفة الكويتية: {label}", ru: "Добавлено по таможенному тарифу: {label}", p: { label: "text" }, moved: true },
-  "history.applyGoods.addedBy": { en: "Added from Kuwait's tariff: {label}, released by {by}", ar: "أُضيف من التعرفة الكويتية: {label}، تُفرج عنه {by}", ru: "Добавлено по таможенному тарифу: {label}, выдает {by}", p: { label: "text", by: "text" }, moved: true },
+  "history.applyGoods.added": { en: "Added from the tariff's marks: {label}", ar: "أُضيف من علامات التعرفة: {label}", ru: "Добавлено по таможенному тарифу: {label}", p: { label: "text" }, moved: true },
+  "history.applyGoods.addedBy": { en: "Added from the tariff's marks: {label}, released by {by}", ar: "أُضيف من علامات التعرفة: {label}، تُفرج عنه {by}", ru: "Добавлено по таможенному тарифу: {label}, выдает {by}", p: { label: "text", by: "text" }, moved: true },
   "history.creditDocs.called": { en: "Called for by the {credit} {ref}: {names}, from {exporter}", ar: "يطلبه {credit} {ref}: {names}، من {exporter}", ru: "Требуется по документу «{credit}» {ref}: {names}, от {exporter}", p: { credit: "docType", ref: "code", names: "text", exporter: "org" }, moved: true },
   "history.creditDocs.calledBy": { en: "Called for by the {credit} {ref}: {names}, from {exporter}, by {day}", ar: "يطلبه {credit} {ref}: {names}، من {exporter}، بحلول {day}", ru: "Требуется по документу «{credit}» {ref}: {names}, от {exporter}, до {day}", p: { credit: "docType", ref: "code", names: "text", exporter: "org", day: "date" }, moved: true },
   "history.goneAhead.1": { en: "Went ahead with this still open: {open}", ar: "مضى قدماً مع بقاء ما يلي مفتوحاً: {open}", ru: "Продолжено, хотя остается открытым: {open}", p: { open: "list" } },
@@ -3678,7 +3680,6 @@ export const MESSAGES = {
   "lead.codesDiffer": { en: "The codes on the documents differ from the file's: {detail}. The goods' classification is yours and your broker's: if a document's code is right, correct the file's, since the declaration states the file's.", ar: "رموز البضائع في المستندات تختلف عن رموز الملف: {detail}. تصنيف البضائع قراركم وقرار مخلّصكم: إن كان رمز المستند صحيحاً فصحّحوا رمز الملف، لأن البيان يذكر رموز الملف.", ru: "Коды в документах отличаются от кодов в досье: {detail}. Классификация товаров — дело ваше и вашего таможенного представителя: если код в документе верен, исправьте код в досье, так как декларация указывает коды досье.", p: { detail: "text" } },
   "lead.referenceFails": { en: "{detail}. Check it against your own copy, and send the document corrected if it was mistyped.", ar: "{detail}. راجعوه على نسختكم، وأرسلوا المستند مصحّحاً إن كان فيه خطأ في الكتابة.", ru: "{detail}. Сверьте со своим экземпляром и отправьте исправленный документ, если была опечатка.", p: { detail: "text" } },
   "engine.originOpened": { en: "{said} on the invoice, {file} when the file was opened", ar: "{said} في الفاتورة، و{file} عند فتح الملف", ru: "{said} в инвойсе, {file} при открытии досье", p: { said: "text", file: "text" } },
-  "filing.sheetRows.4": { en: "Commercial samples, value up to SAR {uS} (GCC Common Customs Law Art. 104 bis)", ar: "عينات تجارية لا تتجاوز قيمتها {uS} ريال سعودي (قانون الجمارك الموحد، المادة 104 مكرر)", p: { uS: "code" }, moved: true },
 
   // ---------------------------------------------------------------- limits.ts, more as it says each
   "limits.overLimit.1": { en: "Sila takes up to {lines} lines on one document: add the rest as a further invoice.", ar: "تقبل صلة حتى {lines} بند في المستند الواحد: أضيفوا الباقي فاتورةً أخرى.", ru: "Sila принимает до {lines} строк в одном документе: остальное добавьте как дополнительный инвойс.", p: { lines: "code" }, moved: true },
