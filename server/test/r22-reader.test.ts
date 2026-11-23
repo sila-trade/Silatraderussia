@@ -32,23 +32,6 @@ describe("an insurance certificate as insurers print it (R22a)", () => {
   });
 });
 
-describe("an agency's approval: its validity in its text, and only the boxes its form has (R22a)", () => {
-  it("\"Valid for one shipment until\" is its validity; a model named in its text fills no box", async () => {
-    const bytes = await pdf([
-      ...row(50, [[40, "Environment Public Authority, State of Kuwait"]], 11), ...row(62, [[40, "Shuwaikh Industrial"]]), ...row(74, [[40, "Kuwait"]]),
-      ...row(110, [[40, "Import approval for equipment containing refrigerants"]], 14),
-      ...row(132, [[40, "Certificate no."], [200, "Date"]]), ...row(143, [[40, "EPA-IMP-26-11511"], [200, "2026-11-06"]]),
-      ...row(172, [[40, "Approval is given to import 400 split air conditioners, model CA-18W, each pre-charged with refrigerant R410A,"]]),
-      ...row(185, [[40, "through Big Port of Saint Petersburg. Valid for one shipment until 6 February 2027."]]),
-    ]);
-    const { reading: r } = await readWithRules("CHEM", bytes);
-    expect(val(r, "validUntil")).toBe("2027-02-06");
-    expect(r.covers).toBeUndefined();
-    // a type approval's form has the models box: there it fills
-    const { reading: t } = await readWithRules("TYPE", bytes);
-    expect(t.covers?.models?.value).toBe("CA-18W");
-  });
-});
 
 describe("a letterhead's street address is not the document's number (R22c)", () => {
   it("\"No. 7 Lecong Furniture Avenue\" at the top of a bill of exchange: its number is the one under \"Certificate no.\"", async () => {

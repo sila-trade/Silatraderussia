@@ -218,7 +218,7 @@ describe("customs' note on a supplier's page: on the document's row, never quote
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     for (const t of ["PROFORMA", "INV", "PL"]) send(id, t, { number: `${t}-1` });
     COMMANDS.setDistribution(st, imp, id, true);
-    const officer = { org: "kgac", person: Object.values(st.people).find((p) => p.org === "kgac")!.id };
+    const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
     const why = { en: "The declared value is low for these goods", ar: "القيمة المصرّح بها منخفضة لهذه البضاعة" };
     COMMANDS.askDocuments(st, officer, id, [{ type: "INV" as never, text: why }]);
     const asked = file(id).checklist.find((i) => i.question && i.type === "INV")!;
@@ -492,14 +492,14 @@ describe("the importer's own overdue document leads before recording the origina
     Object.assign(file(id), { etd: "2026-09-29", eta: "2026-10-06" });
     send(id, "BL", { number: "CBS-SH2611-01", date: "2026-09-29", vessel: "MV SEA HARMONY", voyage: "SH-2611", pod: "novorossiysk", packages: 10000, grossKg: 502000, etd: "2026-09-29", eta: "2026-10-06", originals: 3 });
     COMMANDS.sendOriginals(st, actor(bl.owner), id, "DHL Express", "7731 4420 9918");
-    const s = file(id), permit = s.checklist.find((i) => i.type === "PAAF" && i.owner === s.importer)!;
+    const s = file(id), permit = s.checklist.find((i) => i.type === "IMPPERMIT" && i.owner === s.importer)!;
     expect(permit).toBeTruthy();
     permit.dueAt = "2026-09-28T00:00:00.000Z";
     expect(s.originalsSent).toBeTruthy();
     const held = releasePlan(st, s);
     if (held) COMMANDS.releaseDocuments(st, imp, id, held.to, held.docs);
     expect(planOf("gulf", id).title).toMatch(/import permit/i);
-    send(id, "PAAF", { number: "RSN-IMP-26-44718", date: "2026-09-27" });
+    send(id, "IMPPERMIT", { number: "RSN-IMP-26-44718", date: "2026-09-27" });
     const plan = releasePlan(st, file(id));
     if (plan) COMMANDS.releaseDocuments(st, imp, id, plan.to, plan.docs);
     expect(planOf("gulf", id).title).toMatch(/Record the original bills of lading received/);
@@ -524,7 +524,7 @@ describe("a document's sheet says a passed deadline as passed (D701, manual run 
     const id = open({ country: "AU", post: "novorossiysk", incoterm: "FOB Fremantle", codes: ["0104101000"], billKind: "paper" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "PROFORMA", { number: "PBE/PI/26-27/0412", date: "2026-09-20" });
-    const s = file(id), permit = s.checklist.find((i) => i.type === "PAAF" && i.owner === s.importer)!;
+    const s = file(id), permit = s.checklist.find((i) => i.type === "IMPPERMIT" && i.owner === s.importer)!;
     permit.dueAt = "2026-09-28T00:00:00.000Z";
     const w = sheetWords(st, s, permit, imp, Date.parse(AT));
     expect(w.now!.en).toMatch(/^Your step: .+\. It was due on 28 Sept 2026\.$/);

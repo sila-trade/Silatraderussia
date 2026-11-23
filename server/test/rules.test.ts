@@ -3,12 +3,11 @@ import { COMMANDS, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
 import { seed } from "@core/seed";
 import { ruOf } from "../../web/src/lib/i18n";
-import { approvedBody } from "@core/agency";
 import { againstTerms } from "@core/bank";
 import { sheetRows } from "@core/filing";
 import { blComplete, originClaim, recheck } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
-import { currencies, dutyEstimate, hasRate, setRates, toKwd } from "@core/tariff";
+import { currencies, dutyEstimate, hasRate, setRates, toRub } from "@core/tariff";
 import { valuationOf } from "@core/valuation";
 import { cifUplift, signalsOf } from "@core/signals";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -16,20 +15,6 @@ import { scenarioState } from "../src/core/fixtures";
 
 // Fixed rules on what documents say, as the live runs found them wanting.
 
-describe("PAI's approved inspection bodies", () => {
-  it("are recognised by their name's words in the issuer's full legal name", () => {
-    expect(approvedBody("SGS-CSTC Standards Technical Services, Shenzhen")).toBe("SGS");
-    expect(approvedBody("Intertek Testing Services Shanghai")).toBe("Intertek");
-    expect(approvedBody("TUV Rheinland (Shanghai) Co., Ltd.")).toBe("TÜV Rheinland");
-    expect(approvedBody("TÜV SÜD Product Service GmbH")).toBe("TÜV SÜD");
-    expect(approvedBody("Bureau Veritas Consumer Products Services")).toBe("Bureau Veritas");
-  });
-  it("and not by a name that only begins the same", () => {
-    expect(approvedBody("SGSX Trading Ltd")).toBeUndefined();
-    expect(approvedBody("Bureau of Veritas")).toBeUndefined();
-    expect(approvedBody("")).toBeUndefined();
-  });
-});
 
 describe("a bill of lading ready to send or issue", () => {
   const bl = { number: "OLKNB2604417", booking: "OLK-BK-260417", vessel: "MSC AURORA", voyage: "FA642W", pol: "Ningbo", onBoard: "2026-10-04T00:00:00.000Z", eta: "2026-10-28T00:00:00.000Z",
@@ -52,11 +37,11 @@ describe("amounts in roubles", () => {
   it("only at a rate there is: a currency without one gives no estimate and no comparison", () => {
     setRates({ USD: 0.3065, EUR: 0.335, JPY: 0.00205 }, { date: "2026-10-04", source: "Bank of Russia" });
     expect(hasRate("jpy")).toBe(true);
-    expect(toKwd(1000, "JPY")).toBeCloseTo(2.05, 5);
+    expect(toRub(1000, "JPY")).toBeCloseTo(2.05, 5);
     expect(hasRate("XYZ")).toBe(false);
-    expect(toKwd(1000, "XYZ")).toBeNaN();
+    expect(toRub(1000, "XYZ")).toBeNaN();
     const line = { hs: "9405420039", desc: { en: "LED panels", ar: "" }, qty: 100, unit: "pcs", value: 1000, netKg: 50, grossKg: 60, origin: "CN" } as never;
-    expect(dutyEstimate([line], { currency: "JPY" })).toMatchObject({ rated: true, kwd: 0.205 });
+    expect(dutyEstimate([line], { currency: "JPY" })).toMatchObject({ rated: true, rub: 0.205 });
     expect(dutyEstimate([line], { currency: "XYZ" })).toMatchObject({ rated: false });
     const table = { "940542-CN": { usdKg: 6.25, years: "2023–2025" } };
     expect(valuationOf(line, { currency: "USD" }, table)).toBeDefined();
@@ -149,7 +134,7 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
     expect(c.proofs.map((p) => [p.key, p.state])).toEqual([["listed", "ok"], ["form", "ok"], ["issued", "ok"], ["valid", "ok"], ["direct", "ok"]]);
     expect(proof(c, "form").cite).toEqual([{ law: "eec-60-2018", art: "A1-24" }, { law: "eec-60-2018", art: "A1-32" }]);
     expect(c.goods[0].rate).toBe(2.75);
-    expect(c.stake).toBe(Math.round(c.goods.reduce((a, g) => a + g.kwd, 0)));
+    expect(c.stake).toBe(Math.round(c.goods.reduce((a, g) => a + g.rub, 0)));
   });
 
   it("a general certificate doesn't back it: flagged with the duty at stake, the certificate never sent back", () => {

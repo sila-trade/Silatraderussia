@@ -190,7 +190,7 @@ describe("the delivery order on a paper bill, the documents released through the
     // arrived, the delivery order due: no shipping agent on Sila issues it, the broker adds it as the agent gave it
     // (the importer's own papers in, and its documents sent on to the parties that use them)
     for (const i of file(id).checklist.filter((x) => x.owner === "gulf" && isOpen(x))) i.state = "checked";
-    COMMANDS.releaseDocuments(st, imp, id, [file(id).broker!, "kgac"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.releaseDocuments(st, imp, id, [file(id).broker!, "fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     const later = Date.parse(eta) + 86_400_000;
     setEnv({ now: () => later });
     const leadOf = (org: string) => {

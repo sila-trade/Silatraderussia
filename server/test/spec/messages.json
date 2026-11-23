@@ -1776,7 +1776,7 @@
    ]
   },
   {
-   "en": "{name} recorded {name}'s industrial exemption · {file}",
+   "en": "{name} recorded the VAT exemption for process equipment · {file}",
    "ar": "سجّل المستورد {name} الإعفاء الصناعي · {file}",
    "to": [
     "broker"
@@ -1786,7 +1786,7 @@
    ]
   },
   {
-   "en": "{name} recorded goods returned · {file}",
+   "en": "{name} recorded re-import · {file}",
    "ar": "سجّل المستورد {name} البضائع المعادة · {file}",
    "to": [
     "broker"
@@ -1796,7 +1796,7 @@
    ]
   },
   {
-   "en": "{name} recorded goods returned after repair · {file}",
+   "en": "{name} recorded goods returned after processing abroad · {file}",
    "ar": "سجّل المستورد {name} البضائع المعادة بعد الإصلاح · {file}",
    "to": [
     "broker"
@@ -1806,7 +1806,7 @@
    ]
   },
   {
-   "en": "{name} recorded KDIPA's investment exemption · {file}",
+   "en": "{name} recorded the charter capital contribution exemption · {file}",
    "ar": "سجّل المستورد {name} إعفاء هيئة تشجيع الاستثمار المباشر · {file}",
    "to": [
     "broker"
@@ -1816,17 +1816,7 @@
    ]
   },
   {
-   "en": "{name} recorded PAI's industrial exemption · {file}",
-   "ar": "سجّل المستورد {name} الإعفاء الصناعي · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name} recorded the charities' exemption · {file}",
+   "en": "{name} recorded the charitable and humanitarian aid exemption · {file}",
    "ar": "سجّل المستورد {name} إعفاء الجمعيات الخيرية · {file}",
    "to": [
     "broker"
@@ -1846,7 +1836,7 @@
    ]
   },
   {
-   "en": "{name} recorded the military exemption · {file}",
+   "en": "{name} recorded the defence and security exemption · {file}",
    "ar": "سجّل المستورد {name} الإعفاء العسكري · {file}",
    "to": [
     "broker"

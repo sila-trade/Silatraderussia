@@ -24,7 +24,7 @@ import type { NewParty } from "@/lib/sila/actions";
 import { useSay, useTx } from "@/components/sila/bits";
 import { blIssueWords, blStartWords } from "@/lib/sila/bl-words";
 import { btn, Card, cx, Empty, field, label } from "@/components/ui";
-import { fmtDate, kwDay } from "@/lib/format";
+import { fmtDate, homeDay } from "@/lib/format";
 import { paymentOf, billRow } from "@/lib/sila/catalog";
 import { blComplete } from "@/lib/sila/engine";
 import { endBlAmendment, issueBl, onBoardYet, saveBl, sendBlForCheck, startBl, useSila } from "@/lib/sila/store";
@@ -151,7 +151,7 @@ function Editor({ s, st, org, person }: { s: Shipment; st: State; org: string; p
   // in Kuwait issues its house bill's itself)
   const [agent, setAgent] = useState<string | NewParty | undefined>(undefined);
   // the day on board as the issuer states it at issue: the draft's, unless the goods went on board another day
-  const [boardDay, setBoardDay] = useState(bl.onBoard ? kwDay(bl.onBoard) : "");
+  const [boardDay, setBoardDay] = useState(bl.onBoard ? homeDay(bl.onBoard) : "");
   const boarded = boardDay ? onDay(bl.onBoard || s.etd, boardDay) : bl.onBoard;
   const asksAgent = LIVE && s.mode === "sea" && !(bl.house && isHome(st.orgs[org].country)) && !s.agent;
   const actor = { org, person: person.id };

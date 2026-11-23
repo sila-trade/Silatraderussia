@@ -98,7 +98,7 @@ const paperDetails = z.object({ name: text(200).optional(), address: text(300).o
 /** A requirement's trigger (regulation/trigger.ts), as a goods rule built from the requirements carries it: bounded, as every rule is weighed on every file. */
 const trigger: z.ZodType<unknown> = z.lazy(() => z.union([
   z.object({ always: z.literal(true) }).strict(),
-  z.object({ kgac: z.array(z.number().int().min(0).max(999)).min(1).max(50) }).strict(),
+  z.object({ agency: z.array(z.number().int().min(0).max(999)).min(1).max(50) }).strict(),
   z.object({ hs: z.array(z.string().regex(/^\d{2,12}$/)).min(1).max(500) }).strict(),
   z.object({ prohibited: z.literal(true) }).strict(),
   z.object({ decree: z.union([z.literal(true), z.string().min(1)]) }).strict(),
@@ -227,7 +227,6 @@ export const TYPED = {
   recordBankRelease: spec(t(id, text(80), iso.optional()), onFile, { ws: ["trade"] }),
   askFinancing: spec(t(id, z.enum(FINANCING).nullable()), onFile, { ws: ["trade"] }),
   answerFinancing: spec(t(id, z.boolean(), text(80), iso.optional(), text(300).optional()), onFile, { link: true }),
-  recordMurabahaSale: spec(t(id, text(80)), onFile, { link: true }),
   // the goods in before the original bills: the importer's record of its bank's shipping guarantee to the carrier (the
   // bank's reference and the day), of an original bill handed to the agent after for the guarantee (by the importer or
   // the agent), of the guarantee returned to the bank (the importer) and of its cancellation (the bank, from its link)

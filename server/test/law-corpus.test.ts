@@ -9,7 +9,7 @@ import { GROUPS } from "@core/conformity";
 import { originClaim } from "@core/engine";
 import { SHEET } from "@core/guide";
 import { EBL_TERMS_BASIS, PAPER_BASIS, PARTY, titleNext } from "@core/parties";
-import { authorityOf, BODY, BODY_BY_KGAC, citeText, INSTRUMENT, INSTRUMENTS, type Cite } from "@core/law";
+import { authorityOf, BODY, BODY_BY_CODE, citeText, INSTRUMENT, INSTRUMENTS, type Cite } from "@core/law";
 import { meets, readsLines, REQUIREMENTS, type FileFacts, type TariffLine, type Trigger } from "@core/regulation";
 import * as LISTS from "@core/regulation/lists";
 import { seed } from "@core/seed";
@@ -90,9 +90,9 @@ describe("the corpus", () => {
     expect(codes.size).toBeGreaterThan(10);
     const missing: string[] = [];
     for (const n of codes) {
-      const body = BODY_BY_KGAC[n];
+      const body = BODY_BY_CODE[n];
       if (!body || !BODY[body]) { missing.push(`agency ${n}: no body`); continue; }
-      const named = REQUIREMENTS.some((r) => JSON.stringify(r.when).match(new RegExp(`"kgac":\\[[^\\]]*\\b${n}\\b`)));
+      const named = REQUIREMENTS.some((r) => JSON.stringify(r.when).match(new RegExp(`"agency":\\[[^\\]]*\\b${n}\\b`)));
       if (!named) missing.push(`agency ${n} (${body}): no requirement`);
     }
     expect(missing).toEqual([]);
@@ -146,14 +146,13 @@ describe("the registry's connections", () => {
       if (r.ask) expect(r.doc, r.id).toBeDefined();
       // a document that depends on a list Sila can't read (the species, the substance) is not asked of everyone
       expect(!!(r.onList && r.ask), r.id).toBe(false);
-      if (r.maxAge !== undefined) expect(r.kind, r.id).toBe("prohibition");
       expect(russian(r.what) && russian(r.unmet?.what) && russian(r.ask?.note) && russian(r.onList), r.id).toBe(true);
     }
   });
 
   it("a requirement fires only on agencies of its own body's authority (customs' restricted-goods rule aside)", () => {
-    const kgacOf = (t: Trigger): number[] => ("kgac" in t ? t.kgac : "all" in t ? t.all.flatMap(kgacOf) : "any" in t ? t.any.flatMap(kgacOf) : []);
-    const bad = REQUIREMENTS.filter((r) => r.body !== "ru-fts").flatMap((r) => kgacOf(r.when).filter((n) => !BODY_BY_KGAC[n] || authorityOf(BODY_BY_KGAC[n]) !== authorityOf(r.body)).map((n) => `${r.id}: ${n}`));
+    const agencyOf = (t: Trigger): number[] => ("agency" in t ? t.agency : "all" in t ? t.all.flatMap(agencyOf) : "any" in t ? t.any.flatMap(agencyOf) : []);
+    const bad = REQUIREMENTS.filter((r) => r.body !== "ru-fts").flatMap((r) => agencyOf(r.when).filter((n) => !BODY_BY_CODE[n] || authorityOf(BODY_BY_CODE[n]) !== authorityOf(r.body)).map((n) => `${r.id}: ${n}`));
     expect(bad).toEqual([]);
   });
 
@@ -166,7 +165,7 @@ describe("the registry's connections", () => {
 
   it("the test groups' codes are tariff lines, and each reaches lines its agency releases", () => {
     for (const g of GROUPS) {
-      const nums = Object.entries(BODY_BY_KGAC).filter(([, b]) => authorityOf(b) === g.agency).map(([n]) => Number(n));
+      const nums = Object.entries(BODY_BY_CODE).filter(([, b]) => authorityOf(b) === g.agency).map(([n]) => Number(n));
       const lines = g.hs.flatMap(under);
       for (const c of g.hs) expect(under(c).length, `${g.id}: ${c}`).toBeGreaterThan(0);
       if (g.hs.length) expect(lines.some((l) => l.agencies.some((a) => nums.includes(a))), g.id).toBe(true);
@@ -181,7 +180,7 @@ describe("the registry's connections", () => {
   it("the tariff's own marks name lines it has, and agencies Sila knows", () => {
     const has = new Set(LINES.map((l) => l.code));
     for (const k of [...Object.keys(TARIFF.marked ?? {}), ...Object.keys(TARIFF.added ?? {}), ...Object.keys(TARIFF.corrected ?? {})]) expect(has.has(k), k).toBe(true);
-    const unknown = [...new Set(LINES.flatMap((l) => [...l.agencies, ...(l.prohibited ?? [])]))].filter((n) => !BODY_BY_KGAC[n]);
+    const unknown = [...new Set(LINES.flatMap((l) => [...l.agencies, ...(l.prohibited ?? [])]))].filter((n) => !BODY_BY_CODE[n]);
     expect(unknown).toEqual([]);
   });
 

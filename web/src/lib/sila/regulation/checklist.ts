@@ -11,7 +11,7 @@ import type { Trigger } from "./trigger";
 // requirement here asks it.
 
 /** The order the goods rules are listed in (the checklist keeps it): the long-standing rules first, then the newer. */
-export const GOODS_RULE_ORDER = ["G-VET", "G-PHYTO", "G-PAAF", "G-SGR", "G-COC", "G-DOCONF", "G-TYPE", "G-MOH", "G-CITES", "G-AGENCY"];
+export const GOODS_RULE_ORDER = ["G-VET", "G-PHYTO", "G-IMPPERMIT", "G-SGR", "G-COC", "G-DOCONF", "G-TYPE", "G-MOH", "G-CITES", "G-AGENCY"];
 
 /**
  * A rule's note where the requirements behind it say different things (PAAF's permit for plants, animals, fish or a
@@ -19,7 +19,7 @@ export const GOODS_RULE_ORDER = ["G-VET", "G-PHYTO", "G-PAAF", "G-SGR", "G-COC",
  * this one stands until its codes are known.
  */
 const GENERAL: Record<string, Bi> = {
-  "G-PAAF": { en: "Rosselkhoznadzor's import permit, before the goods ship", ar: "Rosselkhoznadzor's import permit, before the goods ship", ru: "Разрешение Россельхознадзора на ввоз, до отгрузки" },
+  "G-IMPPERMIT": { en: "Rosselkhoznadzor's import permit, before the goods ship", ar: "Rosselkhoznadzor's import permit, before the goods ship", ru: "Разрешение Россельхознадзора на ввоз, до отгрузки" },
   "G-MOH": { en: "The registration certificate of the medicine or the medical device", ar: "The registration certificate of the medicine or the medical device", ru: "Регистрационное удостоверение лекарственного препарата или медицинского изделия" },
   "G-COA": { en: "The laboratory's analysis of the batch", ar: "تحليل المختبر للتشغيلة", ru: "Лабораторный анализ партии" },
   "G-AGENCY": { en: "The approval of each body the item names, before the goods ship", ar: "موافقة كل جهة يذكرها البند، قبل شحن البضاعة", ru: "Одобрение каждого органа, указанного в пункте, до отгрузки товаров" },

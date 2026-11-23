@@ -28,7 +28,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("a body's registration or document of conformity is a document the importer puts on the file", () => {
   it("medicines: the registration certificate, the importer's, before the goods ship", () => {
-    const it = file(open(["3004900008"])).checklist.find((i) => i.type === "MOH")!;
+    const it = file(open(["3004900008"])).checklist.find((i) => i.type === "REGCERT")!;
     expect(it).toMatchObject({ owner: "gulf", due: "before_shipping", rule: "G-MOH" });
   });
 
@@ -44,7 +44,7 @@ describe("a body's registration or document of conformity is a document the impo
 
   it("goods no body's document is asked of need none on the file", () => {
     const s = file(open(["6907211000"]));
-    expect(s.checklist.some((i) => ["MOH", "COC", "DOCONF", "SGR", "TYPE", "AGENCY"].includes(i.type))).toBe(false);
+    expect(s.checklist.some((i) => ["REGCERT", "COC", "DOCONF", "SGR", "TYPE", "AGENCY"].includes(i.type))).toBe(false);
   });
 });
 

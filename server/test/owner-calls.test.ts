@@ -24,7 +24,7 @@ const advise = (a: Parameters<typeof COMMANDS.sendAdvice>[1], file: string, setI
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0418";
 const imp = { org: "gulf", person: "p-fatima" }, broker = { org: "mirqab", person: "p-khalid" }, seller = { org: "jebel", person: "p-rashid" };
-const officer = { org: "kgac", person: "p-fahad" };
+const officer = { org: "fts", person: "p-fahad" };
 const NBK = { name: "VTB Bank", email: "tf@nbk.example", country: "KW" };
 let st: State;
 const file = (id = FILE) => st.shipments.find((s) => s.id === id)!;
@@ -214,7 +214,7 @@ describe("a question from customs is a conversation on the file", () => {
     expect(file().customs.questions.at(-1)).toMatchObject({ state: "answered" });
     COMMANDS.replyQuestion(st, officer, FILE, q.id, { en: "Send the stuffing report", ar: "أرسلوا تقرير التعبئة" });
     expect(file().customs.questions.at(-1)!.state).toBe("open");
-    expect(file().customs.questions.at(-1)!.thread!.map((x) => x.org)).toEqual(["mirqab", "kgac"]);
+    expect(file().customs.questions.at(-1)!.thread!.map((x) => x.org)).toEqual(["mirqab", "fts"]);
     // one asking for a document still puts it on the checklist of whoever owes it
     COMMANDS.askQuestion(st, officer, FILE, { en: "The export declaration", ar: "بيان التصدير" }, "EXPORTDECL");
     expect(file().checklist.length).toBe(before + 1);

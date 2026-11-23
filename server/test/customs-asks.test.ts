@@ -41,7 +41,7 @@ describe("customs asks for several documents at once", () => {
     COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
     for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-1` });
     COMMANDS.setDistribution(st, imp, id, true);
-    const officer = { org: "kgac", person: Object.values(st.people).find((p) => p.org === "kgac")!.id };
+    const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
     const why = { en: "The declared value is low for these goods", ar: "القيمة المصرّح بها منخفضة لهذه البضاعة" };
     COMMANDS.askDocuments(st, officer, id, ["CONTRACT", "REMIT", "INSCERT"].map((type) => ({ type: type as "CONTRACT", text: why })));
     const asked = file(id).checklist.filter((i) => i.question);
@@ -61,7 +61,7 @@ describe("one document asked, answered in words, then followed up (manual run E3
     COMMANDS.setDistribution(st, imp, id, true);
     return id;
   };
-  const officer = () => ({ org: "kgac", person: Object.values(st.people).find((p) => p.org === "kgac")!.id });
+  const officer = () => ({ org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id });
   const why = { en: "Does the price include the pallets?", ar: "هل يشمل السعر المنصات؟" };
 
   it("the notice names the document once, by its name: who asked is in the sentence", () => {

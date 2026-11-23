@@ -84,7 +84,7 @@ describe("deleting a file, in the rules", () => {
     expect(st.shipments.some((x) => x.id === id)).toBe(false);
     for (const o of on) for (const x of on.filter((y) => y !== o)) expect(partnersOf(st, o).has(x)).toBe(true);
     // (customs and the agencies aren't trading partners)
-    expect(st.orgs.gulf.partners).not.toContain("kgac");
+    expect(st.orgs.gulf.partners).not.toContain("fts");
   });
 
   it("closing the file (one action, the owner, 1 November): deleted while nobody else has worked on it, else cancelled", () => {
@@ -108,7 +108,7 @@ describe("deleting a file, in the rules", () => {
 
   it("is the importer's, or the opening broker's, and only before the declaration", () => {
     expect(() => COMMANDS.deleteShipment(st, supplier, "SF-26-0412")).toThrow(expect.objectContaining({ code: "not_importer" }));
-    expect(() => COMMANDS.deleteShipment(st, { org: "kgac", person: "p-fahad" }, "SF-26-0412")).toThrow(expect.objectContaining({ code: "not_importer" }));
+    expect(() => COMMANDS.deleteShipment(st, { org: "fts", person: "p-fahad" }, "SF-26-0412")).toThrow(expect.objectContaining({ code: "not_importer" }));
     const s = file(st, "SF-26-0412");
     s.declaration.state = "approved";
     expect(() => COMMANDS.deleteShipment(st, imp, s.id)).toThrow(expect.objectContaining({ code: "declared" }));
@@ -271,7 +271,7 @@ describe("deleting a file, on the server", () => {
       const done = await restorePartners(pool, { by: { org: "sila", person: "p-mariam" } });
       expect(done.events).toBeGreaterThan(0);
       expect(await partners()).toEqual(expect.arrayContaining(["ningbo", "mirqab"]));
-      expect(await partners()).not.toContain("kgac");
+      expect(await partners()).not.toContain("fts");
       // (the wipe above is outside the rules on purpose; every company the restore changed matches its ledger again)
       const changed = new Set(done.orgs.map((o) => `orgs:${o.id}`));
       expect((await checkLedger(pool)).problems.filter((x) => changed.has(x.where))).toEqual([]);

@@ -4,7 +4,7 @@ import { addProofText, agencyNoteWords, agencyViewWords, askAgainText, askAgainW
 import Link from "next/link";
 import { useState } from "react";
 import { CalendarCheck, CheckCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, FileText, ShieldBan, TriangleAlert } from "lucide-react";
-import { fmtDate, fmtNum, homeAt, kwDayOf } from "@/lib/format";
+import { fmtDate, fmtNum, homeAt, homeDayOf } from "@/lib/format";
 import { decisionOf, agencyScope, agencyChecks, agencyItems, agencyLines, deciders, forAgency, BOOKING, checkSummary, isRefusal, lineRisk, measuresFor, measureText, needsBooking, outcomesOf, regimeOf, outcomeName, pathName, PLAN_RULES, planMeaning, refusals, RISK, sidesFor, suggestPath, type AgencyCheck } from "@/lib/sila/agency";
 import { docOn, POSTS } from "@/lib/sila/catalog";
 import { seesDoc } from "@/lib/sila/view";
@@ -199,7 +199,7 @@ function PlanForm({ s, me, onDone, onCancel }: { s: Shipment; me: Me; onDone: ()
   const paths = agencyScope(me.org)?.paths ?? [];
   const [path, setPath] = useState<AgencyPath>(side?.plan?.path ?? call?.path ?? paths[0]);
   const places = placesFor(s, path);
-  const [day, setDay] = useState(() => kwDayOf(side?.booked?.on ?? s.eta));
+  const [day, setDay] = useState(() => homeDayOf(side?.booked?.on ?? s.eta));
   const [place, setPlace] = useState(() => Math.max(0, places.findIndex((p) => p.en === side?.booked?.place.en)));
   // the rule's plan, confirmed in one press; another plan, the one the agency set in its own system, is recorded under "Your system set another plan"
   const [choosing, setChoosing] = useState(!call?.path || !!side?.plan);
@@ -261,7 +261,7 @@ function PlanForm({ s, me, onDone, onCancel }: { s: Shipment; me: Me; onDone: ()
       </fieldset>
       {booking && (
         <div className="flex flex-wrap items-end gap-2">
-          <div><label htmlFor="ag-day" className={label}>{say(AG_SCREEN_UI.expectedOn)}</label><input id="ag-day" type="date" value={day} min={s.eta ? kwDayOf(s.eta) : undefined} onChange={(e) => setDay(e.target.value)} className={cx(field, "w-auto py-2")} /></div>
+          <div><label htmlFor="ag-day" className={label}>{say(AG_SCREEN_UI.expectedOn)}</label><input id="ag-day" type="date" value={day} min={s.eta ? homeDayOf(s.eta) : undefined} onChange={(e) => setDay(e.target.value)} className={cx(field, "w-auto py-2")} /></div>
           <div className="min-w-0 flex-1"><label htmlFor="ag-place" className={label}>{say(AG_SCREEN_UI.where)}</label>
             <Select id="ag-place" value={place} onChange={(e) => setPlace(Number(e.target.value))} className={cx(field, "py-2")}>{places.map((p, i) => <option key={i} value={i}>{L(p)}</option>)}</Select></div>
         </div>

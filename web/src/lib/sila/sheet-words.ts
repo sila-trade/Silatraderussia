@@ -1,6 +1,5 @@
-import { type Bi, arFem, listIn, ruOf } from "../i18n";
+import { type Bi, arFem, ruOf } from "../i18n";
 import { fmtDate } from "../format";
-import { APPROVED_BODIES } from "./agency";
 import { eblBill, originGroup } from "./catalog";
 import { appointStage } from "./checklist-words";
 import { agentOf, availableFrom, deliveredAgainst, dueOf, isAsk, isDeclared, isLater, isOpen, isOverdue, reusedHere, waitsFor } from "./engine";
@@ -63,13 +62,10 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
   const issuer = it.owner === s.agent;
   // the goods on board a day or more ago (the file's ship date): what follows their loading is no longer to come
   const loaded = departurePassed(s.etd, now);
-  const bodies = { en: listIn(APPROVED_BODIES, "en", { or: true }), ar: listIn(APPROVED_BODIES, "ar", { or: true }), ru: listIn(APPROVED_BODIES, "ru", { or: true }) };
   const GETS: Partial<Record<string, { you: Bi; they: Bi }>> = {
     INV: v("issue and sign it", "أصدروها ووقّعوها", "issues and signs it", "يصدرها ويوقّعها", "выпустить и подписать", "выпускает и подписывает"),
     PL: v("issue and stamp it", "أصدروها واختموها", "issues and stamps it", "يصدرها ويختمها", "выпустить и заверить печатью", "выпускает и заверяет печатью"),
     COO: group !== "other" && it.rule === "O-COO-A" ? v("get the certificate on form A from the country's authorised body", "احصلوا على الشهادة على النموذج A من الجهة المخولة في البلد", "gets the certificate on form A from the country's authorised body", "يحصل على الشهادة على النموذج A من الجهة المخولة في البلد", "получить сертификат по форме A в уполномоченном органе страны", "получает сертификат по форме A в уполномоченном органе страны")
-        // (PAAF's veterinary quarantine asks it attested by Kuwait's embassy, for animals and their products)
-        : it.rule === "G-COO-VET" ? v("get it from the chamber, attested by Kuwait's embassy", "احصلوا عليها من الغرفة معتمدة من سفارة الكويت", "gets it from the chamber, attested by Kuwait's embassy", "يحصل عليها من الغرفة معتمدة من سفارة الكويت", "получить в торговой палате", "получает в торговой палате")
           : v("get it from the chamber", "احصلوا عليها من الغرفة", "gets it from the chamber", "يحصل عليها من الغرفة", "получить в торговой палате", "получает в торговой палате"),
     // (the line that carries the goods issues it; anyone else gets it from the line; once loaded, no more "once")
     // (in bulk on a chartered vessel, the vessel's owners or their agent for the master, as its help says: guide.ts,
@@ -99,9 +95,8 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
     // (one list with "and submit it" after it: "insures the goods, gets the certificate and submits it", never
     // "… and sends the certificate and submits it"; manual run 13, M147)
     INSCERT: v("insure the goods, get the certificate", "أمّنوا البضاعة واحصلوا على الشهادة", "insures the goods, gets the certificate", "يؤمّن البضاعة ويحصل على الشهادة", "застраховать товары, получить сертификат", "страхует товары, получает сертификат"),
-    KTIR: v(`book the inspection with a PAI-approved body (${bodies.en})`, `احجزوا الفحص لدى جهة معتمدة من الهيئة (${bodies.ar})`, `books the inspection with a PAI-approved body (${bodies.en})`, `يحجز الفحص لدى جهة معتمدة من الهيئة (${bodies.ar})`, `заказать инспекцию в аккредитованном органе (${bodies.ru})`, `заказывает инспекцию в аккредитованном органе (${bodies.ru})`),
-    COC: v("apply to the Public Authority for Industry with the exporter's inspection report", "تقدّموا إلى الهيئة العامة للصناعة بتقرير الفحص من المصدّر", "applies to the Public Authority for Industry with the exporter's inspection report", "يتقدّم إلى الهيئة العامة للصناعة بتقرير الفحص من المصدّر", "подать заявление с отчетом об инспекции экспортера", "подает заявление с отчетом об инспекции экспортера"),
-    PRE: v("file the pre-clearance in the customs system", "قدّموا التخليص المسبق في النظام الجمركي", "files the pre-clearance in the customs system", "يقدّم التخليص المسبق في النظام الجمركي", "подать предварительную информацию в таможенную систему", "подает предварительную информацию в таможенную систему"),
+    COC: v("apply to an accredited certification body (Rosaccreditation's register): it tests samples and issues the certificate", "apply to an accredited certification body (Rosaccreditation's register): it tests samples and issues the certificate", "applies to an accredited certification body (Rosaccreditation's register): it tests samples and issues the certificate", "applies to an accredited certification body (Rosaccreditation's register): it tests samples and issues the certificate", "подать заявку в аккредитованный орган по сертификации (реестр Росаккредитации): он испытывает образцы и выдает сертификат", "подает заявку в аккредитованный орган по сертификации (реестр Росаккредитации): он испытывает образцы и выдает сертификат"),
+    PRE: v("submit the preliminary information to customs", "submit the preliminary information to customs", "submits the preliminary information to customs", "submits the preliminary information to customs", "подать предварительную информацию в таможенную систему", "подает предварительную информацию в таможенную систему"),
     LC: v("have your bank issue it (the bank can upload it through its own link)", "اطلبوا من بنككم إصداره (ويمكن للبنك رفعه عبر رابطه الخاص)", "has its bank issue it", "يطلب من بنكه إصداره", "поручить банку выпустить его (банк может загрузить его по своей ссылке)", "поручает своему банку выпустить его"),
   };
   // an approval is the agency's to issue: the file takes the one issued, nothing about the application

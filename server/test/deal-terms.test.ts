@@ -145,7 +145,7 @@ describe("the value customs charges duty on", () => {
     expect(v.complete).toBe(true);
     expect(v.freight).toMatchObject({ state: "in", amount: 1800, currency: "USD" });
     expect(v.insurance).toMatchObject({ state: "in", amount: 45 });
-    expect(v.kwd).toBeCloseTo(v.invoice!.kwd * (31845 / 30000), 2);
+    expect(v.rub).toBeCloseTo(v.invoice!.rub * (31845 / 30000), 2);
     expect(valueUplift(v)).toBeCloseTo(31845 / 30000, 4);
     // the filing package carries the documents the value rests on, the insurance certificate among them
     expect(filingDocs(st, file(id)).map((d) => d.type)).toEqual(expect.arrayContaining(["FREIGHT", "INSCERT"]));
@@ -276,7 +276,7 @@ describe("the declaration's notices", () => {
     COMMANDS.approveDeclaration(st, broker, id);
     const told = st.notices.filter((n) => n.href.includes(id) && /^Declaration approved ·/.test(n.title.en));
     expect(told.length).toBeGreaterThan(0);
-    expect([...new Set(told.map((n) => n.org))].sort()).toEqual([file(id).importer, ...(file(id).customs.shared ? ["kgac"] : [])].sort());
+    expect([...new Set(told.map((n) => n.org))].sort()).toEqual([file(id).importer, ...(file(id).customs.shared ? ["fts"] : [])].sort());
     expect(told.map((n) => n.org)).not.toContain("wafra");
   });
 });

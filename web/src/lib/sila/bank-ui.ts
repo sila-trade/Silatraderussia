@@ -116,7 +116,6 @@ export const BANK_SPACE_UI = {
   country: b("Country", "البلد", "Страна"),
   fromTheFile: b("From the file", "من الملف", "Из досье"),
   issuedOn: b("Issued on", "تاريخ الإصدار", "Дата выдачи"),
-  itIsAskedForMurabaha: b("It is asked for Murabaha at the same time, and decides it under its own reference.", "ويُطلب منه المرابحة في الوقت نفسه، ويقرّرها بمرجعه.", "Одновременно у него запрашивается мурабаха, решение по которой он принимает под своим номером."),
   itIsAskedForThe: b("It is asked for the import loan against a trust receipt at the same time, and decides it under its own reference.", "ويُطلب منه قرض الاستيراد مقابل إيصال الأمانة في الوقت نفسه، ويقرّره بمرجعه.", "Одновременно у него запрашивается импортный кредит под сохранную расписку, решение по которому он принимает под своим номером."),
   itIsnTOnSila: b("It isn't on Sila and Sila doesn't e-mail it, so send it the link below. It works on the file from there.", "غير مسجّل في صلة ولا ترسل إليه صلة بريداً، فأرسلوا إليه الرابط أدناه، ويعمل على الملف منه.", "Его нет в Sila, и Sila не пишет ему, поэтому отправьте ему ссылку ниже. С нее он работает с досье."),
   nameItAndAskFor: b("Name it and ask for the credit", "سمّوه واطلبوا الاعتماد", "Указать его и запросить аккредитив"),
@@ -169,7 +168,6 @@ export const FINANCING_UI = {
   grantIt: b("Grant it", "امنحوه", "Предоставить"),
   granted: b("Granted", "مُنح", "Предоставлено"),
   importLoanAgainstATrust: b("Import loan against a trust receipt", "قرض استيراد مقابل إيصال أمانة", "Импортный кредит под сохранную расписку"),
-  murabaha: b("Murabaha", "مرابحة", "Мурабаха"),
   nameAnotherBank: b("Name another bank", "سمّوا بنكاً آخر", "Указать другой банк"),
   notFinanced: b("Not financed", "دون تمويل", "Без финансирования"),
   orCloseThisFileAnd: b("Or close this file and open a new one.", "أو أغلقوا هذا الملف وافتحوا ملفاً جديداً.", "Или закройте это досье и откройте новое."),
@@ -177,7 +175,6 @@ export const FINANCING_UI = {
   reason: b("Reason", "السبب", "Причина"),
   recordIt: b("Record it", "سجّلوه", "Записать"),
   recordTheSale: b("Record the sale", "سجّلوا البيع", "Записать продажу"),
-  recordYourSaleOfThe: b("Record your sale of the goods to the importer under the Murabaha contract: you release the documents once sold.", "سجّلوا بيعكم البضاعة إلى المستورد بموجب عقد المرابحة: تفرجون عن المستندات بعد بيعها.", "Запишите продажу товара импортеру по договору мурабахи: после продажи вы выдаете документы."),
   repaidByOptional: b("Repaid by (optional)", "يُسدَّد بحلول (اختياري)", "Погашение до (необязательно)"),
   shipment: b("Shipment", "الشحنة", "Поставка"),
 } as const;

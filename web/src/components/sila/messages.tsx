@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUp, Check, CheckCheck, FileText, Link2, MessageSquarePlus, Search, X } from "lucide-react";
-import { fmtTime, fmtWhen, homeAt, kwDay } from "@/lib/format";
+import { fmtTime, fmtWhen, homeAt, homeDay } from "@/lib/format";
 import type { Bi, Lang } from "@/lib/i18n";
 import { docOn } from "@/lib/sila/catalog";
 import { hash, partiesOf, stage } from "@/lib/sila/engine";
@@ -58,7 +58,7 @@ function groupsOf(msgs: Message[], mine: string, oneFile: boolean): Group[] {
   const out: Group[] = [];
   let lastDay = "", lastCtx = "";
   for (const m of msgs) {
-    const day = kwDay(m.at);
+    const day = homeDay(m.at);
     const ctx: Ctx = { shipment: oneFile ? undefined : m.shipment, type: m.type };
     const key = ctxKey(ctx);
     const prev = out[out.length - 1];
@@ -74,8 +74,8 @@ function groupsOf(msgs: Message[], mine: string, oneFile: boolean): Group[] {
 
 /** "Today", "Yesterday", "30 Sept". */
 function dayLabel(day: string, lang: Lang, now: number) {
-  if (day === kwDay(now)) return lang === "ar" ? "اليوم" : lang === "ru" ? "Сегодня" : "Today";
-  if (day === kwDay(now - 864e5)) return lang === "ar" ? "أمس" : lang === "ru" ? "Вчера" : "Yesterday";
+  if (day === homeDay(now)) return lang === "ar" ? "اليوم" : lang === "ru" ? "Сегодня" : "Today";
+  if (day === homeDay(now - 864e5)) return lang === "ar" ? "أمس" : lang === "ru" ? "Вчера" : "Yesterday";
   return fmtWhen(homeAt(day, "12:00"), lang, now, false);
 }
 

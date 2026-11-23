@@ -5,13 +5,13 @@ import { requestChat, requestMessage } from "@/lib/sila/request-message";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Landmark, Plus } from "lucide-react";
-import { fmtDate, kwDay } from "@/lib/format";
+import { fmtDate, homeDay } from "@/lib/format";
 import { COUNTRY, docOn } from "@/lib/sila/catalog";
 import { BANK_DOCS, creditNames, creditOf, notForBank } from "@/lib/sila/bank";
 import { banksToName, isOpen } from "@/lib/sila/engine";
 import type { Me } from "@/lib/sila/me";
 import { closeBankSpace, nameBank, nameSellerBank, askAnotherBank, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, shareWithBank } from "@/lib/sila/store";
-import { bankEmailDomain, banksHere, kwBank, TEST_BANK } from "@/lib/sila/banks";
+import { bankEmailDomain, banksHere, homeBank, TEST_BANK } from "@/lib/sila/banks";
 import type { Shipment } from "@/lib/sila/types";
 import {   currentDocs, released } from "@/lib/sila/view";
 import { useT } from "../i18n-provider";
@@ -27,7 +27,7 @@ import { UI } from "@/lib/sila/ui-words";
 import { sentByWords, versionWords } from "@/lib/sila/doc-words";
 import { guaranteeGivenBack, guaranteeOf } from "@/lib/sila/bills";
 import { docIn, rowDocId } from "@/lib/sila/rows";
-import { financingAnswer, financingKind, financingOf } from "@/lib/sila/money";
+import { financingAnswer, financingOf } from "@/lib/sila/money";
 
 const isEmail = (x: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim());
 
@@ -211,7 +211,7 @@ export function NameBank({ s, me, open, onClose }: { s: Shipment; me: Me; open: 
       <div className="space-y-3">
         <p className="text-[13px] text-muted">{say(nb.body)}</p>
         {/* financing chosen with the file: the bank named is asked for it at the same time, and decides it first */}
-        {financingOf(s) && !financingAnswer(s) && <p className="text-[13px] text-muted">{financingKind(s) === "murabaha" ? say(BANK_SPACE_UI.itIsAskedForMurabaha) : say(BANK_SPACE_UI.itIsAskedForThe)}</p>}
+        {financingOf(s) && !financingAnswer(s) && <p className="text-[13px] text-muted">{say(BANK_SPACE_UI.itIsAskedForThe)}</p>}
         {nb.permitsOut && <p className="text-[13px] text-muted">{say(nb.permitsOut)}</p>}
         <BankChoice id="nb" known={known} me={me} bank={bank} setBank={setBank} name={name} setName={setName} email={email} setEmail={setEmail} />
       </div>
@@ -222,7 +222,7 @@ export function NameBank({ s, me, open, onClose }: { s: Shipment; me: Me; open: 
 /** The bank to name or to ask: one the importer has worked with on Sila, or one licensed in Russia with its contact's e-mail. */
 /** The domain a licensed bank's contact address is at, under its field (the same rule naming it holds to: banks.ts bankEmailDomain). */
 function EmailHint({ name }: { name: string }) {
-  const say = useSay(), bank = kwBank(name);
+  const say = useSay(), bank = homeBank(name);
   if (!bank || bank.id === TEST_BANK.id || !bank.domains[0]) return null;
   return <p className="mt-1 text-[12px] text-muted">{say(bankEmailHint(bank.domains[0]))}</p>;
 }
@@ -283,7 +283,7 @@ export function AnotherBank({ s, me, onClose }: { s: Shipment; me: Me; onClose: 
 export function RecordBankRelease({ s, me, open, onClose }: { s: Shipment; me: Me; open: boolean; onClose: () => void }) {
   const { L, lang } = useT();
   const say = useSay();
-  const today = kwDay(clock()), from = bankActFrom(me.st, s);
+  const today = homeDay(clock()), from = bankActFrom(me.st, s);
   const [ref, setRef] = useState("");
   const [on, setOn] = useState(today);
   const [signing, setSigning] = useState(false);
@@ -324,7 +324,7 @@ export function RecordBankRelease({ s, me, open, onClose }: { s: Shipment; me: M
 export function RecordGuarantee({ s, me, open, onClose }: { s: Shipment; me: Me; open: boolean; onClose: () => void }) {
   const { L, lang } = useT();
   const say = useSay();
-  const today = kwDay(clock()), from = bankActFrom(me.st, s);
+  const today = homeDay(clock()), from = bankActFrom(me.st, s);
   const [ref, setRef] = useState("");
   const [on, setOn] = useState(today);
   const [signing, setSigning] = useState(false);

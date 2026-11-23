@@ -67,7 +67,7 @@ describe("the monthly integrity brief", () => {
     expect((await pool.query("select 1 from ledger_events where cmd = 'recordBrief'")).rowCount).toBeGreaterThan(0);
     const told = await pool.query<{ person: string }>("select person from notices where data->'title'->>'en' like 'Integrity brief%' and post = 'spb'");
     expect(told.rows.map((x) => x.person)).toEqual(["p-fahad"]);
-    expect(publish.some((c) => c.orgs.includes("kgac"))).toBe(true);
+    expect(publish.some((c) => c.orgs.includes("fts"))).toBe(true);
   });
 
   it("is made only for a post that had files shared with it that month", async () => {
@@ -95,9 +95,9 @@ describe("the monthly integrity brief", () => {
     for (const p of ["p-enezi", "p-noura", "p-novorossiysk", "p-somchai"]) expect((await get(`/api/briefs/${brief.id}/pdf`, await sessionOf(p))).statusCode).toBe(404);
     expect((await get(`/api/briefs/${brief.id}/pdf`)).statusCode).toBe(401);
     // and the state each of them loads carries it or not the same way
-    expect((await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-fahad", post: "spb" })).briefs?.map((x) => x.id)).toContain(brief.id);
-    expect((await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-enezi", post: "spb" })).briefs ?? []).toEqual([]);
-    expect((await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-novorossiysk", post: "novorossiysk" })).briefs?.map((x) => x.post).every((p) => p === "novorossiysk")).toBe(true);
+    expect((await projection(pool, { kind: "seat", ws: "customs", org: "fts", person: "p-fahad", post: "spb" })).briefs?.map((x) => x.id)).toContain(brief.id);
+    expect((await projection(pool, { kind: "seat", ws: "customs", org: "fts", person: "p-enezi", post: "spb" })).briefs ?? []).toEqual([]);
+    expect((await projection(pool, { kind: "seat", ws: "customs", org: "fts", person: "p-novorossiysk", post: "novorossiysk" })).briefs?.map((x) => x.post).every((p) => p === "novorossiysk")).toBe(true);
   });
 
   it("is verifiable by its fingerprint: which post and month it is, not its figures", async () => {

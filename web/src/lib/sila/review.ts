@@ -1,6 +1,6 @@
 import { msg, renderBi, fragment } from "./msg";
 import { nameWords } from "./legal-forms";
-import { kwDay } from "../format";
+import { homeDay } from "../format";
 import { isHome } from "./home";
 import { type Bi, inLangOf, owns, ruOf } from "../i18n";
 import { DOC, papersFor } from "./catalog";
@@ -38,7 +38,7 @@ const ISSUER: Partial<Record<DocType, Bi>> = {
   CR: b("the Federal Tax Service (USRLE)", "Federal Tax Service (USRLE)", "ФНС России (ЕГРЮЛ)"), IL: b("the Ministry of Industry and Trade", "Ministry of Industry and Trade", "Минпромторг России"),
   CBL: b("the Federal Customs Service (register of customs representatives)", "Federal Customs Service", "ФТС России (реестр таможенных представителей)"),
   SIG: b("the company's own decision appointing its head, or its power of attorney", "the company's own decision appointing its head", "решение общества о назначении руководителя или доверенность"),
-  KCCI: b("the Chamber of Commerce and Industry", "Chamber of Commerce and Industry", "Торгово-промышленная палата"),
+  CHAMBERCERT: b("the Chamber of Commerce and Industry", "Chamber of Commerce and Industry", "Торгово-промышленная палата"),
 };
 
 /** The registrations Sila reviews line by line: a Russian trading company's or customs representative's own (not a person's licence, not a foreign supplier). */
@@ -83,7 +83,7 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
     if (file?.finding) return found_(issue(key, name, "high", paperNote(file.finding), p.doc));
     if (registered && !sameNumber(p.number, registered))
       return found_(issue(key, name, "high", renderBi(msg("review.registrationLines.4", { number: { code: `${p.number}` }, registered: { code: `${registered}` } })), p.doc));
-    if (p.validUntil && kwDay(p.validUntil) < kwDay(today))
+    if (p.validUntil && homeDay(p.validUntil) < homeDay(today))
       return found_(issue(key, name, "high", renderBi(msg("review.registrationLines.5", { validUntil: { date: p.validUntil } })), p.doc));
     // its number in the file's own text, as Sila read it: a scan carries none; a file whose text doesn't carry it is compared by eye
     if (papers && scans.has(p.doc)) return found_(issue(key, name, "medium", renderBi(msg("review.registrationLines.6", { number: { code: `${p.number}` } })), p.doc));
@@ -99,7 +99,7 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   if (o.kind === "trading" && papersFor(o).includes("IL")) papered("IL", o.ids.importLicence, "il");
   if (o.kind === "broker") papered("CBL", o.ids.brokerLicence, "cbl");
   papered("SIG", undefined, "sig");
-  papered("KCCI", undefined, "kcci");
+  papered("CHAMBERCERT", undefined, "kcci");
 
   // a brokerage: its licence is the one its licensed broker holds (the paper itself is the row above)
   if (o.kind === "broker") {

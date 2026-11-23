@@ -23,7 +23,7 @@ import { Suggestions } from "./suggestions";
 import { Thread } from "@/components/sila/messages";
 import { SubmitModal } from "@/components/sila/submit";
 import { btn, Card, CardHeader, cx, Empty, field, label, Select } from "@/components/ui";
-import { fmtDate, kwDay, kwDayOf } from "@/lib/format";
+import { fmtDate, homeDay, homeDayOf } from "@/lib/format";
 import { docOn, isBill, travelsBy } from "@/lib/sila/catalog";
 import { useTariff } from "@/components/sila/tariff-codes";
 import { NewCompanyFields, newCompany, newCompanyOk } from "@/components/sila/new-company";
@@ -233,7 +233,7 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
       // (paid in advance: the buyer says it has paid, the seller confirms the money reached it and ships)
       case "the advance payment": return <AdvancePayment s={s} me={me} card={b.card} />;
       case "the documents for the bank": return <PresentToBank s={s} me={me} token={seat ? undefined : token} className="mt-6" block={b} />;
-      // (the importer's bank: the financing it was asked for, and under Murabaha its sale of the goods)
+      // (the importer's bank: the financing it was asked for)
       case "the financing": return <FinancingCard s={s} me={me} className="mt-6" card={b.card} />;
       // (another company may send this party's documents for it)
       case "who sends its documents": return <HandOver s={s} me={me} className="mt-6" back={handedBackShown(s, org.id)} block={b} />;
@@ -434,8 +434,6 @@ function OrderAnswer({ s, me, card }: { s: Shipment; me: Me; card?: unknown }) {
         : <>
           <h2 className="text-[15px] font-semibold">{say(w.title)}</h2>
           <p className="mt-1 text-[13px] text-muted">{say(w.read)}</p>
-          {/* under Murabaha the buyer's bank buys: accepted subject to its financing, firm once it agrees (the owner, 3 November) */}
-          {w.murabaha && <p className="mt-1 text-[13px] text-fg">{say(w.murabaha)}</p>}
           <dl className="mt-3 divide-y divide-line text-[13px]">
             {w.rows.map((r) => <div key={r.label.en} className="grid gap-x-4 py-2 sm:grid-cols-[11rem_1fr]"><dt className="text-muted">{L(r.label)}</dt><dd className="text-fg"><span className={r.ltr ? "ltr" : undefined}>{L(r.value!)}</span>{r.note && <span className="text-muted">{L(r.note)}</span>}</dd></div>)}
             <div className="grid gap-x-4 py-2 sm:grid-cols-[11rem_1fr]"><dt className="text-muted">{L(w.goods.label)}</dt>
@@ -765,12 +763,12 @@ function ReleasedToYou({ s, me, block }: { s: Shipment; me: Me; block?: PageBloc
 function DatesUpdate({ s, me, dates, block }: { s: Shipment; me: Me; dates: NonNullable<ReturnType<typeof datesCard>>; block?: PageBlock }) {
   const { ship, arrive } = dates;
   
-  const [etd, setEtd] = useState(kwDayOf(s.etd));
-  const [eta, setEta] = useState(kwDayOf(s.eta));
+  const [etd, setEtd] = useState(homeDayOf(s.etd));
+  const [eta, setEta] = useState(homeDayOf(s.eta));
   const [saved, setSaved] = useState(false);
-  const changed = etd !== kwDayOf(s.etd) || eta !== kwDayOf(s.eta);
+  const changed = etd !== homeDayOf(s.etd) || eta !== homeDayOf(s.eta);
   // the dates the file has, as they stand (none said while none is known): a day passed reads as done, as the header says it
-  const today = kwDay(useNow()), say = useSay();
+  const today = homeDay(useNow()), say = useSay();
   return (
     <div>
       <div className="flex flex-wrap items-end gap-3">
@@ -782,7 +780,7 @@ function DatesUpdate({ s, me, dates, block }: { s: Shipment; me: Me; dates: NonN
         {arrive && <div className="w-44"><label className="mb-1 block text-[12px] text-muted" htmlFor="d-arrive">{eta && eta <= today ? say(PARTY_UI.dates.arrived) : say(PARTY_UI.dates.arrives)}</label><input id="d-arrive" type="date" min={etd} value={eta} onChange={(e) => { setEta(e.target.value); setSaved(false); }} className={field} aria-label={say(PARTY_UI.dates.newArrival)} /></div>}
         <button disabled={!changed || (!!eta && !!etd && eta < etd)} onClick={() => {
           // a later sailing pushes the arrival back by the same days unless the arrival was changed too
-          const shift = s.etd && s.eta && etd && eta === kwDay(s.eta) ? Math.round((new Date(etd).getTime() - new Date(kwDay(s.etd)).getTime()) / 86_400_000) : 0;
+          const shift = s.etd && s.eta && etd && eta === homeDay(s.eta) ? Math.round((new Date(etd).getTime() - new Date(homeDay(s.etd)).getTime()) / 86_400_000) : 0;
           const newEtd = etd ? onDay(s.etd, etd) : undefined, newEta = shift ? new Date(new Date(s.eta!).getTime() + shift * 86_400_000).toISOString() : eta ? onDay(s.eta, eta) : undefined;
           updateDates(me.actor, s.id, newEtd, newEta); setSaved(true);
         }} className={btn.secondary}>{say(UI.update)}</button>

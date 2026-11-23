@@ -7,7 +7,7 @@ import { resetEnv } from "@core/env";
 import { reviewOf } from "@core/review";
 import { seed } from "@core/seed";
 import type { ChecklistItem, Doc, Shipment, State } from "@core/types";
-import { fmtDate, fmtTime, kwDays, setViewZone } from "../../web/src/lib/format";
+import { fmtDate, fmtTime, homeDays, setViewZone } from "../../web/src/lib/format";
 import { installServerEnv } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
 
@@ -25,10 +25,10 @@ describe("Kuwait days", () => {
   beforeEach(() => { resetEnv(); installServerEnv(); });
 
   it("counts whole days in Kuwait, whatever the hours", () => {
-    expect(kwDays(kw("2026-10-14", "00:30"), kw("2026-10-13", "23:30"))).toBe(1);
-    expect(kwDays(picked("2026-10-13"), kw("2026-10-13", "23:30"))).toBe(0);
+    expect(homeDays(kw("2026-10-14", "00:30"), kw("2026-10-13", "23:30"))).toBe(1);
+    expect(homeDays(picked("2026-10-13"), kw("2026-10-13", "23:30"))).toBe(0);
     // 00:30 in Kuwait on the 14th is still the 13th in UTC
-    expect(kwDays(kw("2026-10-14", "00:30"), utc("2026-10-13"))).toBe(1);
+    expect(homeDays(kw("2026-10-14", "00:30"), utc("2026-10-13"))).toBe(1);
   });
 
   it("a document due on a day is due all that day, and overdue from the next", () => {

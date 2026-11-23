@@ -96,7 +96,7 @@ export const L_LAW_CORPUS_UI = {
 } as const;
 
 export const L_LAW_UI = {
-  answersOnlyFromKuwait: b(" · answers only from Kuwait", " · لا يُفتح إلا من داخل الكويت", " · отвечает только из Кувейта"),
+  answersOnlyFromRussia: b(" · answers only from Russia", " · answers only from Russia", " · открывается только из России"),
   russianAuthentic: b("Russian text, as published. It is the authentic text.", "النص الروسي كما نُشر، وهو النص المعتمد.", "Текст на русском языке, как опубликован. Это аутентичный текст."),
   loading: b("Loading…", "جارٍ التحميل…", "Загрузка…"),
   read: b("read", "قُرئ", "прочитано"),
@@ -110,7 +110,7 @@ export const L_LAW_UI = {
 } as const;
 
 export const L_REGULATION_UI = {
-  answersOnlyFromKuwaitRead: b("Answers only from Kuwait: read once Sila is hosted there", "يجيب من الكويت فقط: يُقرأ عند استضافة صلة هناك", "Отвечает только из Кувейта"),
+  answersOnlyFromRussiaRead: b("Answers only from Russia: read once Sila runs there", "Answers only from Russia: read once Sila runs there", "Открывается только из России: читается, когда Sila работает там"),
   approve: b("Approve", "اعتمدوه", "Утвердить"),
   changesAtTheSources: b("Changes at the sources", "تغييرات في المصادر", "Изменения в источниках"),
   completeIt: b("Complete it", "أكملوه", "Дополнить"),
@@ -262,17 +262,11 @@ export const L_LAW_KINDS_UI = {
   beforeImporting: b("Before importing", "قبل الاستيراد", "До ввоза"),
   beforeRelease: b("Before release", "قبل الإفراج", "До выпуска"),
   beforeShipping: b("Before shipping", "قبل الشحن", "До отгрузки"),
-  customsInstructionsAndTheTariff: b("Customs instructions and the tariff", "التعليمات الجمركية والتعرفة", "Таможенные акты и тариф"),
   eaeuTreatyCodeAndDecisions: b("EAEU: the treaty, the customs code and the Commission's decisions", "الاتحاد الاقتصادي الأوراسي: المعاهدة وقانون الجمارك وقرارات اللجنة", "ЕАЭС: Договор, Таможенный кодекс и решения Комиссии"),
   eaeuTechnicalRegulations: b("EAEU technical regulations", "اللوائح الفنية للاتحاد الاقتصادي الأوراسي", "Технические регламенты ЕАЭС"),
   russianFederalLawsAndCodes: b("Russia: federal laws and codes", "روسيا: القوانين الاتحادية والمدونات", "Россия: федеральные законы и кодексы"),
   russianDecreesAndBankActs: b("Russia: government decrees and the Bank of Russia's acts", "روسيا: قرارات الحكومة وأنظمة بنك روسيا", "Россия: постановления Правительства и акты Банка России"),
-  decreesResolutionsAndDecisions: b("Decrees, resolutions and decisions", "المراسيم والقرارات", "Указы, постановления и решения"),
-  gccLawsAndAgreements: b("GCC laws and agreements", "القوانين والاتفاقيات الخليجية", "Законы и соглашения ССАГПЗ"),
-  governmentEServices: b("Government e-services", "الخدمات الحكومية الإلكترونية", "Государственные электронные сервисы"),
   internationalConventionsAndRules: b("International conventions and rules", "الاتفاقيات والقواعد الدولية", "Международные конвенции и правила"),
-  lawsAndDecreeLaws: b("Laws and decree-laws", "القوانين والمراسيم بقوانين", "Законы"),
-  listsGuidesAndTechnicalRegulations: b("Lists, guides and technical regulations", "القوائم والأدلة واللوائح الفنية", "Перечни, руководства и технические регламенты"),
   onArrival: b("On arrival", "عند الوصول", "При прибытии"),
   other: b("Other", "أخرى", "Прочее"),
   text: b("", ""),

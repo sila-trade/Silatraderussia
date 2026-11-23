@@ -5,12 +5,12 @@ const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
 import type { Bi } from "../i18n";
 import { HOME } from "./home";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
-import { ORIGINALS_BILLS, docAs, dueWords, agentName, agentRole, docRef, hasAgent, eblBill, HOUSE_BILLS, approvedBody, APPROVED_BODIES, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GMARK_LIST2, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agencyName, agencyRef, barredBy, dotted, dutyLine, hasRate, type KwLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toKwd, isTariffCode } from "./tariff";
+import { ORIGINALS_BILLS, docAs, dueWords, agentName, agentRole, docRef, hasAgent, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { agencyName, agencyRef, barredBy, dotted, dutyLine, hasRate, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
 import { listBi, lowerFirst, noStop, listIn, unitIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
-import { dayStart, fmtAmount, fmtDate, fmtPrice, kwDay, kwDays, minorUnits } from "../format";
-import { authorityOf, BODY, BODY_BY_KGAC, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, isFoodBy, numbersOf } from "./law";
+import { dayStart, fmtAmount, fmtDate, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
+import { authorityOf, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, isFoodBy, numbersOf } from "./law";
 import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, readsLines } from "./regulation/trigger";
 import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { eblReady, kybStatus } from "./kyb";
@@ -39,7 +39,7 @@ export function dueAt(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "
   const t = dueBy(m, s);
   // a file opened once the goods had shipped, or arrived, has what fell due before then due the day it opened: nothing
   // is overdue from before Sila was asked (a file opened before, whose ship date then passes, has its documents late)
-  return t && s.shippedAtOpening && s.createdAt && kwDay(t) < kwDay(s.createdAt) ? s.createdAt : t;
+  return t && s.shippedAtOpening && s.createdAt && homeDay(t) < homeDay(s.createdAt) ? s.createdAt : t;
 }
 /**
  * A rule's item's due date: its milestone's, except the proforma invoice's, which has none under any payment: the seller
@@ -48,7 +48,7 @@ export function dueAt(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "
  */
 export const ruleDueAt = (it: Pick<ChecklistItem, "type" | "due"> & Partial<Pick<ChecklistItem, "owedSince">>, s: Parameters<typeof dueAt>[1]) =>
   (it.type === "PROFORMA" ? undefined : notBefore(dueAt(it.due, s), it.owedSince));
-const notBefore = (t: string | undefined, since: string | undefined) => (t && since && kwDay(t) < kwDay(since) ? since : t);
+const notBefore = (t: string | undefined, since: string | undefined) => (t && since && homeDay(t) < homeDay(since) ? since : t);
 /**
  * An item asked of its sender once the file is under way (another supplier's invoice and what its goods call for, a
  * certificate moved to another supplier): as on a file opened after shipping, nothing is due from before that sender
@@ -63,11 +63,11 @@ function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUnt
   // counting from the arrival, which isn't known yet
   if (!s.eta) return undefined;
   // never before the goods leave: on a short flight or drive, "two days before arrival" is before departure
-  if (m === "before_arrival") { const t = addDays(s.eta, -PERIODS.beforeArrivalDays[s.mode]); return s.etd && kwDay(t) < kwDay(s.etd) ? s.etd : t; }
-  // an agency releases when it decides, in its own system: Sila sets no expected day (PAFN Resolution 6/2023 sets none)
+  if (m === "before_arrival") { const t = addDays(s.eta, -PERIODS.beforeArrivalDays[s.mode]); return s.etd && homeDay(t) < homeDay(s.etd) ? s.etd : t; }
+  // an agency releases when it decides, in its own system: Sila sets no expected day
   if (m === "before_release") return undefined;
-  // no law sets a day to lodge the declaration (GCC Common Customs Law): what costs is the carrier's free time, which this
-  // shipment's delivery order states; until it does, no due date
+  // the law's limit is the end of temporary storage (ТК ЕАЭС ст. 101: four months); what costs well before it is the
+  // carrier's free time, which this shipment's delivery order states; until it does, no due date
   return s.freeUntil;
 }
 
@@ -99,12 +99,12 @@ export { orderOf } from "./stage";
 const aboutGoods = (r: Rule) => !!(r.when.goods || r.when.trigger || r.when.agencies || r.when.hs || r.when.conformity);
 /** What a requirement's trigger reads of the file itself: where the goods come from, how they travel. */
 export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & { eta?: string }): FileFacts =>
-  ({ mode: s.mode, on: kwDay(s.eta ?? clock()), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}) });
+  ({ mode: s.mode, on: homeDay(s.eta ?? clock()), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}) });
 /**
  * The tariff lines that bring a goods rule in, with the agencies behind it: the rule's trigger (the requirements it is
  * built from, regulation/), or for a rule Sila's staff added, the agencies, codes and conformity list it names.
  */
-function tariffMatch(r: Rule, kw: KwLine[], s: Pick<Shipment, "mode" | "origin">) {
+function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origin">) {
   if (r.when.trigger) {
     const named = agenciesNamed(r.when.trigger);
     const lines = linesMeeting(r.when.trigger, kw, factsOf(s));
@@ -119,7 +119,7 @@ function tariffMatch(r: Rule, kw: KwLine[], s: Pick<Shipment, "mode" | "origin">
  * Whether a rule applies to a file. `kw` is the file's goods lines in Kuwait's tariff, when every one of them is a
  * line of it: then the agencies the tariff names decide the approvals, not the type of goods the importer chose.
  */
-export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category"> & { post?: string; incoterm?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true }, kw?: KwLine[]) {
+export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category"> & { post?: string; incoterm?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true }, kw?: TnvedLine[]) {
   if (!r.active) return false;
   if (r.when.invoiceUncertified && !s.invoiceUncertified) return false;
   if (r.when.bulk !== undefined && r.when.bulk !== !!s.bulk) return false;
@@ -295,7 +295,7 @@ export function supplierChoices(st: Pick<State, "shipments" | "orgs">, importer:
 
 /**
  * The rules that apply at a customs post: Sila's, every one, the same at every post. Each is written from the law and
- * cites it (the documents a declaration needs are the law's and the Director General's, GCC Common Customs Law Art. 48,
+ * cites it (the documents a declaration needs are the law's and the Director General's, ТК ЕАЭС ст. 108,
  * and the agencies' for the goods they release); no post signs or switches them.
  */
 export function rulesAt(st: Pick<State, "rules">): Rule[] {
@@ -341,7 +341,7 @@ export function askedHere(r: Pick<Rule, "law">, s: Pick<Shipment, "lines" | "mod
  * for weapons, the Central Bank's approval for its goods): named where the goods are picked, while the agencies have no
  * desk on Sila to show them. Each authority once.
  */
-export function permitsFor(l: KwLine): Bi[] {
+export function permitsFor(l: TnvedLine): Bi[] {
   const out = new Map<string, Bi>();
   // (the licences, permits and registrations of the bodies other than customs the line's goods may need: the lists'
   // licences name their goods in part, so the goods search names them as what the goods may need)
@@ -443,16 +443,16 @@ export function goodsBySupplier(st: Pick<State, "docs">, s: Shipment): Map<strin
 
 
 /** The agencies an approval names, a body left out where one of its own departments is named (the Interior Ministry's security systems department, for a drone with a camera). */
-const narrowest = (ns: number[]) => ns.filter((n) => !ns.some((m) => m !== n && BODY[BODY_BY_KGAC[m]]?.parent === BODY_BY_KGAC[n]));
+const narrowest = (ns: number[]) => ns.filter((n) => !ns.some((m) => m !== n && BODY[BODY_BY_CODE[m]]?.parent === BODY_BY_CODE[n]));
 const listed = (xs: string[]) => listIn(xs, "en");
 
 /** A checklist item for a rule; the agencies the tariff names for the goods name who grants it. */
-export function itemFor(r: Rule, s: Shipment, kw?: KwLine[]): ChecklistItem {
+export function itemFor(r: Rule, s: Shipment, kw?: TnvedLine[]): ChecklistItem {
   // a permit or approval names the body that issues it, whatever line brought it in (PAAF's permit for fish PAFN releases)
   const tariffed = (kw && (r.when.agencies || r.when.trigger) ? tariffMatch(r, kw, s).agencies : []).filter((n) => !r.issuer || numbersOf(r.issuer).includes(n));
   // an approval the law asks of the goods whatever their line names (a drone: the Civil Aviation Authority's permit and
   // the Interior Ministry's approval, Decree-Law 89/2026 Art. 12) names the bodies the law names too
-  const byLaw = r.type === "AGENCY" && kw ? askedHere(r, s).filter((q) => !agenciesNamed(q.when).length).flatMap((q) => BODY[q.body]?.kgac?.slice(0, 1) ?? []) : [];
+  const byLaw = r.type === "AGENCY" && kw ? askedHere(r, s).filter((q) => !agenciesNamed(q.when).length).flatMap((q) => BODY[q.body]?.codes?.slice(0, 1) ?? []) : [];
   const agencies = narrowest([...new Set([...tariffed, ...byLaw])]).sort((x, y) => x - y);
   // a body that licenses before import gives its approval, and the importer puts it on the file; where every one the
   // goods call for is a licence, as the law names it (the Minister of Interior's licence for weapons, Decree-Law 13/1991
@@ -821,7 +821,7 @@ export function rerule(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment,
 export const cmpDate = (a?: string, b?: string) => (a === b ? 0 : a === undefined ? 1 : b === undefined ? -1 : a < b ? -1 : 1);
 /** Files in the order their goods arrive (or arrived), those with no arrival yet last; otherwise as they came (W6: a list
  * of thirty, newest file first, put one whose goods arrived that day on its second page). */
-export const byArrival = <T extends { eta?: string }>(files: T[]) => [...files].sort((a, b) => cmpDate(a.eta ? kwDay(a.eta) : undefined, b.eta ? kwDay(b.eta) : undefined));
+export const byArrival = <T extends { eta?: string }>(files: T[]) => [...files].sort((a, b) => cmpDate(a.eta ? homeDay(a.eta) : undefined, b.eta ? homeDay(b.eta) : undefined));
 /** Overdue from the day after it was due, in Kuwait: due today is due all day. */
 /**
  * An item's deadline as it stands: a document sent back for correction once its deadline had passed has none of it left,
@@ -829,10 +829,10 @@ export const byArrival = <T extends { eta?: string }>(files: T[]) => [...files].
  * returned that day, read as twenty days late).
  */
 export const dueOf = (it: Pick<ChecklistItem, "dueAt" | "state" | "returnedAt"> | undefined) =>
-  !it || (it.state === "needs_correction" && it.returnedAt && it.dueAt && kwDay(it.returnedAt) > kwDay(it.dueAt)) ? undefined : it.dueAt;
+  !it || (it.state === "needs_correction" && it.returnedAt && it.dueAt && homeDay(it.returnedAt) > homeDay(it.dueAt)) ? undefined : it.dueAt;
 /** It had a deadline, which no longer applies: sent back for correction once it had passed. */
 export const deadlineLapsed = (it: Pick<ChecklistItem, "dueAt" | "state" | "returnedAt">) => !!it.dueAt && !dueOf(it);
-export const isOverdue = (it: ChecklistItem, now: number) => { const due = dueOf(it); return (it.state === "to_submit" || it.state === "needs_correction") && !!due && kwDay(due) < kwDay(now); };
+export const isOverdue = (it: ChecklistItem, now: number) => { const due = dueOf(it); return (it.state === "to_submit" || it.state === "needs_correction") && !!due && homeDay(due) < homeDay(now); };
 export const isOpen = (it: ChecklistItem) => it.state === "to_submit" || it.state === "needs_correction";
 /**
  * The moment a document is due by has passed while it is still owed, with no day of its own: a document a party asked for
@@ -877,7 +877,7 @@ export const shipped = (s: Shipment) => s.checklist.some((i) => CARRIAGE_TYPES.i
 export const shippedBy = (s: Shipment, now = clock()) => {
   if (isDeclared(s) || !!s.shippedAtOpening || hasArrived(s, now)) return true;
   const row = transportRow(s);
-  return row ? !!row.doc || !isOpen(row) : !!s.etd && kwDay(s.etd) <= kwDay(now);
+  return row ? !!row.doc || !isOpen(row) : !!s.etd && homeDay(s.etd) <= homeDay(now);
 };
 export const progress = (s: Shipment) => ({ done: s.checklist.filter((i) => i.state === "checked").length, total: s.checklist.length });
 
@@ -906,7 +906,7 @@ export function availableFrom(it: ChecklistItem, s: Pick<Shipment, "etd" | "eta"
 // import permit is applied for with it too)
 // (the exporting country's phytosanitary or veterinary certificate is issued to the conditions of PAAF's import permit,
 // which the goods need before they ship: GCC Common Agricultural Quarantine Law, Art. 15(2))
-const MADE_FROM: Partial<Record<DocType, DocType>> = { COC: "KTIR", FOOD: "HEALTH", LC: "PROFORMA", SETTLE: "PROFORMA", PAAF: "PROFORMA", CHEM: "SDS", PHYTO: "PAAF", VET: "PAAF" };
+const MADE_FROM: Partial<Record<DocType, DocType>> = { LC: "PROFORMA", SETTLE: "PROFORMA", IMPPERMIT: "PROFORMA", PHYTO: "IMPPERMIT", VET: "IMPPERMIT" };
 /** The item this one is made from, while that one isn't in yet. */
 export function waitsFor(it: ChecklistItem, s: { checklist?: ChecklistItem[] }): ChecklistItem | undefined {
   const t = MADE_FROM[it.type];
@@ -920,7 +920,7 @@ export const isActionable = (it: ChecklistItem, s: When, now: number) => {
   if (it.state === "needs_correction") return true;
   if (waitsFor(it, s)) return false;
   // what the carrier gives with the goods comes once they've arrived: not before their arrival is known
-  if (ON_ARRIVAL.includes(it.type) && (!s.eta || kwDay(now) < kwDay(s.eta))) return false;
+  if (ON_ARRIVAL.includes(it.type) && (!s.eta || homeDay(now) < homeDay(s.eta))) return false;
   // and the delivery order against the transport document, and on the bank's release where they are consigned to a bank
   if (it.type === "DO" && s.checklist?.some((i) => TRANSPORT.includes(i.type) && isOpen(i) && !i.doc)) return false;
   if (it.type === "DO" && heldByBank(s)) return false;
@@ -932,9 +932,9 @@ export const isActionable = (it: ChecklistItem, s: When, now: number) => {
   // the freight invoice follows the booking: once the transport document is issued
   if (it.type === "FREIGHT" && s.checklist?.some((i) => TRANSPORT.includes(i.type) && isOpen(i))) return false;
   // under one multimodal bill from outside the GCC, the declaration at the first GCC port the goods enter follows them
-  // there: once the bill is in and they have sailed (GCC Common Customs Law Arts. 69–73). Goods a seller in the GCC sends
+  // there: once the bill is in and they have sailed (ТК ЕАЭС ст. 142–144). Goods a seller in the GCC sends
   // from its stock entered before the sale: their declaration is made already
-  if (it.type === "ENTRYDECL" && s.multimodal && (s.checklist?.some((i) => TRANSPORT.includes(i.type) && isOpen(i)) || (!!s.etd && kwDay(now) < kwDay(s.etd)))) return false;
+  if (it.type === "ENTRYDECL" && s.multimodal && (s.checklist?.some((i) => TRANSPORT.includes(i.type) && isOpen(i)) || (!!s.etd && homeDay(now) < homeDay(s.etd)))) return false;
   // what follows the declaration (an agency's release, a land pre-clearance) is in other systems: never Sila's to ask
   if (gateOf(it) === "release" || fromFiling(it)) return false;
   const from = availableFrom(it, s);
@@ -948,8 +948,8 @@ export const isLater = (it: ChecklistItem, s: When, now: number) => isOpen(it) &
  * each counted it from raw hours, so a file that reached the post at 02:00 on its arrival day read "None" beside "sent
  * that day" (the review of 10 November). */
 export const noticeDays = (s: Pick<Shipment, "eta" | "customs" | "createdAt">): number | undefined =>
-  s.eta ? kwDays(s.eta, s.customs.reachedAt ?? s.customs.sharedAt ?? s.createdAt) : undefined;
-export const isDueSoon = (it: ChecklistItem, now: number) => { const due = dueOf(it); return !!due && kwDays(due, now) < PERIODS.remindWithinDays; };
+  s.eta ? homeDays(s.eta, s.customs.reachedAt ?? s.customs.sharedAt ?? s.createdAt) : undefined;
+export const isDueSoon = (it: ChecklistItem, now: number) => { const due = dueOf(it); return !!due && homeDays(due, now) < PERIODS.remindWithinDays; };
 /** Everything this organisation can act on now, across every file. */
 export const owedNow = (shipments: Shipment[], org: string, now: number) =>
   shipments.flatMap((s) => s.checklist.filter((i) => i.owner === org && isActionable(i, s, now)).map((it) => ({ s, it })));
@@ -979,7 +979,7 @@ export function stage(s: Shipment): Stage {
 
 /**
  * Everything the declaration is made from is in: the broker prepares it. By sea and air MicroClear takes it only after
- * arrival, against the delivery order the shipping agent issues then (Common Customs Law Art. 30, 38–39): the
+ * arrival, against the delivery order the shipping agent issues then (ТК ЕАЭС ст. 88–89, 98): the
  * declaration is prepared without it, before the goods arrive, and approved and filed once it is in.
  */
 export function preparable(s: Shipment): boolean {
@@ -1371,42 +1371,19 @@ export function measuresOn(st: Pick<State, "docs"> & Partial<Pick<State, "measur
 
 /**
  * The prohibitions the requirements set on a file's goods (regulation/requirements.ts, kind "prohibition") on the lines
- * the tariff doesn't already bar: one with an age limit, decided on the invoice's year of manufacture for each line
- * (MOCI Resolution 59/2010); the others turn on what the file doesn't say (the species, whether the goods are treated or
+ * the tariff doesn't already bar: they turn on what the file doesn't say (the species, whether the goods are treated or
  * modified, who imports them), so they stand as conditions on the goods, each with its instrument. The file's own codes
  * bring them in from the start; the decision on them stays with the body that applies them.
  */
-function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measures">>, s: Shipment, inv?: Doc): Check[] {
-  const kw = s.lines.map((l) => lineOf(l.hs)).filter((l): l is KwLine => !!l && !l.prohibited.length);
+function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measures">>, s: Shipment): Check[] {
+  const kw = s.lines.map((l) => lineOf(l.hs)).filter((l): l is TnvedLine => !!l && !l.prohibited.length);
   const facts = factsOf(s);
   const out: Check[] = [], conditions: Requirement[] = [];
   for (const r of REQUIREMENTS) {
     if (r.kind !== "prohibition" || !readsLines(r.when) || "prohibited" in r.when) continue;
     const hit = linesMeeting(r.when, kw, facts);
     if (!hit.length) continue;
-    const max = r.maxAge;
-    if (max === undefined) { conditions.push(r); continue; }
-    // the vehicles on the invoice, by the file's code for each line (or the invoice's own)
-    const label = b("Vehicles within the age limit", "المركبات ضمن حد العمر", "Транспортные средства в пределах предельного возраста");
-    const codes = new Set(hit.map((l) => l.code));
-    const lines = (inv?.lines ?? []).map((l, i) => ({ l, n: i + 1, code: s.lines[i]?.hs || l.hs })).filter((x) => codes.has(x.code));
-    const by = Number(kwDay(s.eta ?? clock()).slice(0, 4)), law = citeText(r.cite);
-    if (!inv || !lines.length) { out.push({ key: "vehicle-age", label, state: "pending", detail: b("Waiting for the invoice and the vehicles' year of manufacture", "بانتظار الفاتورة وسنة صنع المركبات", "Ожидаются инвойс и год выпуска транспортных средств"), docs: [] }); continue; }
-    const old = lines.filter((x) => !!x.l.year && by - x.l.year > max), unknown = lines.filter((x) => !x.l.year);
-    const made = (xs: typeof lines) => listIn([...new Set(xs.map((x) => x.l.year))], "en", { and: false });
-    const num = (xs: typeof lines) => listIn(xs.map((x) => x.n), "en", { and: false });
-    // the Ministry's exemption, where the importer put it on the file: its decision, shown with its number
-    const ex = s.docs.map((id) => st.docs[id]).filter((d): d is Doc => d?.type === "VEHEX").sort((a, c) => c.at.localeCompare(a.at))[0];
-    out.push(old.length && ex
-      ? { key: "vehicle-age", label, state: "pass", docs: [inv.id, ex.id],
-        detail: b(`Line ${num(old)}: made in ${made(old)}, more than ${countOf("year", max).en} before ${by}, exempted by the Ministry of Commerce and Industry, decision ${ex.number} (${law.en})`, `البند ${num(old)}: صُنع في ${made(old)}، قبل ${by} بأكثر من ${countOf("year", max, "of").ar}، واستثنته وزارة التجارة والصناعة بالقرار ${ex.number} (${law.ar})`, `Строка ${num(old)}: год выпуска ${made(old)}, на ${by} превышен предельный возраст (${ruOf(countOf("year", max))}); освобождение — решение Министерства торговли и промышленности ${ex.number} (${ruOf(law)})`) }
-      : old.length
-      ? { key: "vehicle-age", label, state: "fail", docs: [inv.id],
-        bars: b("The Ministry of Commerce and Industry's exemption lifts it, recorded with its decision; an invoice that states the year wrongly is corrected by the supplier.", "يرفعه استثناء وزارة التجارة والصناعة مسجلاً بقرارها، ويصحح المورد الفاتورة إن ذكرت سنة الصنع خطأً.", "Его снимает освобождение Министерства торговли и промышленности, записанное с его решением; инвойс с неверным годом исправляет поставщик."),
-        detail: b(`Line ${num(old)}: made in ${made(old)}, more than ${countOf("year", max).en} before ${by}. ${r.unmet?.what.en ?? ""} (${law.en})`, `البند ${num(old)}: صُنع في ${made(old)}، قبل ${by} بأكثر من ${countOf("year", max, "of").ar}. ${r.unmet?.what.ar ?? ""} (${law.ar})`, `Строка ${num(old)}: год выпуска ${made(old)}, на ${by} превышен предельный возраст (${ruOf(countOf("year", max))}). ${r.unmet ? ruOf(r.unmet.what) : ""} (${ruOf(law)})`) }
-      : unknown.length
-        ? { key: "vehicle-age", label, state: "pending", docs: [inv.id], detail: renderBi(msg("engine.lawBars.1", { unknown: { code: `${num(unknown)}` } })) }
-        : { key: "vehicle-age", label, state: "pass", docs: [inv.id], detail: b(`Made in ${made(lines)}: within ${countOf("year", max).en} of ${by} (${law.en})`, `صُنعت في ${made(lines)}: ضمن ${countOf("year", max, "of").ar} من ${by} (${law.ar})`, `Год выпуска ${made(lines)}: в пределах предельного возраста (${ruOf(countOf("year", max))}) на ${by} (${ruOf(law)})`) });
+    conditions.push(r);
   }
   // a ban the deciding body put on these goods: its measure, with its reference; the decision stays the body's
   const bans = measuresOn(st, s).filter((m) => m.action === "ban");
@@ -1512,7 +1489,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   }
   // 2b. what the law bars on these goods beyond the tariff's own marks: a vehicle's age, from the invoice's year of
   //     manufacture; a bar that turns on what Sila can't read from the file, as a condition every party sees
-  checks.push(...lawBars(st, s, inv));
+  checks.push(...lawBars(st, s));
   // 3. invoice arithmetic: each invoice adds up on its own (a transport document covering several invoices: each of them),
   //    to the currency's smallest unit: a line's quantity times its price rounds to its amount, and the amounts make the
   //    total (the owner, 28 October)
@@ -1585,8 +1562,8 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     // the licence in force on the day the goods arrive (through its last day), or today while the arrival isn't known:
     // the importer's to renew on its account, nothing on the file to send back
-    const runsOut = !!il?.validUntil && kwDay(il.validUntil) < kwDay(s.eta ?? clock());
-    const ran = !!il?.validUntil && kwDay(il.validUntil) < kwDay(clock());
+    const runsOut = !!il?.validUntil && homeDay(il.validUntil) < homeDay(s.eta ?? clock());
+    const ran = !!il?.validUntil && homeDay(il.validUntil) < homeDay(clock());
     if (il && runsOut) checks.push({ key: "licence", label: b("Import licence in force on arrival", "رخصة الاستيراد سارية عند الوصول", "Лицензия на импорт действует на момент прибытия"), state: "fail",
       detail: renderBi(msg("engine.licenceRunsOut", { licence: { docType: "IL" }, number: { code: il.number }, ran: { key: ran ? "yes" : "no" }, date: { date: il.validUntil! },
         before: { key: s.eta && !ran ? "yes" : "no" }, importer: { org: s.importer } }), { st, s }), docs: [] });
@@ -1635,9 +1612,9 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     const certs = s.checklist.filter((i) => i.doc && !isAsk(i) && entryKind(i.type) === "certificate").map((i) => st.docs[i.doc!]).filter((d): d is Doc => !!d?.validUntil);
     if (certs.length) {
-      const by = kwDay(s.eta ?? clock());
-      const out = certs.filter((d) => kwDay(d.validUntil!) < by);
-      const ran = (d: Doc) => kwDay(d.validUntil!) < kwDay(clock());
+      const by = homeDay(s.eta ?? clock());
+      const out = certs.filter((d) => homeDay(d.validUntil!) < by);
+      const ran = (d: Doc) => homeDay(d.validUntil!) < homeDay(clock());
       const said = { st, s };
       checks.push({ key: "validity", label: b("Certificates in force on arrival", "الشهادات سارية عند الوصول", "Сертификаты действуют на момент прибытия"), state: out.length ? "fail" : "pass",
         // each by name and date, as the one that runs out is: never a count, as the check is the file's and a viewer's
@@ -1657,10 +1634,10 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const named = hc.covers?.batches ?? [], packed = [...new Set(batched.lines.map((l) => l.batch?.trim()).filter(Boolean) as string[])];
       const other = packed.length ? named.filter((x) => !packed.includes(x.trim())) : [];
       const left = s.etd ?? tr?.date;
-      const late = !!hc.date && !!left && kwDay(hc.date) > kwDay(left);
+      const late = !!hc.date && !!left && homeDay(hc.date) > homeDay(left);
       // issued after the goods were made: the latest production it says it covers, or the packing list's (or invoice's)
       const made = hc.produced ?? batched.lines.map((l) => l.produced).filter((x): x is string => !!x).sort().pop();
-      const early = !!hc.date && !!made && kwDay(hc.date) < kwDay(made);
+      const early = !!hc.date && !!made && homeDay(hc.date) < homeDay(made);
       // and every food batch shipped is on it, once it names batches
       const goods = goodsLines(st, s);
       const foodBatches = [...new Set(batched.lines.filter((l, i) => { const hs = goods[i]?.hs || l.hs; return !!hs && isFoodBy(lineOf(hs)?.agencies ?? []); }).map((l) => l.batch?.trim()).filter((x): x is string => !!x))];
@@ -1753,8 +1730,8 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const foods = (pl?.lines ?? []).filter((l, i) => { const hs = goods[i]?.hs || l.hs; return !!hs && isFoodBy(lineOf(hs)?.agencies ?? []); });
     const food = foods.filter((l) => !!l.expires), undated = foods.filter((l) => !l.expires);
     if (pl && foods.length) {
-      const by = kwDay(s.eta ?? clock());
-      const gone = food.filter((l) => kwDay(l.expires!) <= by);
+      const by = homeDay(s.eta ?? clock());
+      const gone = food.filter((l) => homeDay(l.expires!) <= by);
       const soonest = [...food].sort((a, c) => a.expires!.localeCompare(c.expires!))[0];
       const lapsed = gone.length ? b(gone.map((l) => `${l.desc.en} runs out on ${fmtDate(l.expires!, "en")}`).join("; ") + (s.eta ? `, by the time it arrives (${fmtDate(s.eta, "en")})` : ""), gone.map((l) => `${l.desc.ar} تنتهي صلاحيته في ${fmtDate(l.expires!, "ar")}`).join("؛ ") + (s.eta ? `، عند وصوله (${fmtDate(s.eta, "ar")})` : ""), gone.map((l) => `срок годности «${ruOf(l.desc)}» истекает ${fmtDate(l.expires!, "ru")}`).join("; ") + (s.eta ? `, к моменту прибытия (${fmtDate(s.eta, "ru")})` : "")) : undefined;
       const art15 = citeText(cite("eaeu-customs-code", "108"));
@@ -1765,52 +1742,6 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         detail: wrong.length ? fragment(msg("check.validity.pass", { certs: { list: wrong.map((x) => ({ text: x })), join: "stop" } }))
           : renderBi(msg("engine.runChecks.11", { desc: { text: soonest.desc }, expires: { date: soonest.expires! } })),
         docs: [pl.id] });
-    }
-  }
-  // 5h. KUCAS goods on an inspection report: from a body PAI approves, covering the consignment's models and quantity,
-  //     on a technical evaluation still valid when the goods arrive (2 years from testing, 3 for a CB report) or a GCC
-  //     conformity certificate, and inspected before the goods shipped (KUCAS guidelines §1–4). Without a report the
-  //     goods take PAI's own inspection at the port: nothing to check here
-  {
-    const r = docOf(st, s, "KTIR");
-    if (r) {
-      const kucas = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).some((a) => [5, 51, 52, 53].includes(a)) || lineOf(l.hs)?.decree !== undefined);
-      const qty = kucas.reduce((n, l) => n + l.qty, 0), models = kucas.map((l) => l.model).filter((x): x is string => !!x);
-      const notCovered = r.covers?.models?.length ? models.filter((m) => !r.covers!.models!.includes(m)) : [];
-      const tested = r.ter?.tested, years = r.ter?.cb ? 3 : 2;
-      const valid = !!tested && kwDays(s.eta ?? new Date(clock()).toISOString(), tested) <= years * 365;
-      const bad: Bi[] = [
-        ...(approvedBody(r.body) ? [] : !r.body?.trim() ? [b("it names no inspection body", "لا يذكر جهة الفحص", "в нем не указан инспекционный орган")]
-          : [fragment(msg("engine.inspection.body", { body: { code: r.body }, bodies: { list: APPROVED_BODIES.map((x) => ({ code: x })), join: "bare" } }))]),
-        ...(notCovered.length ? [fragment(msg("engine.inspection.models", { models: { list: notCovered.map((x) => ({ code: x })), join: "bare" } }))] : []),
-        ...(r.covers?.qty !== undefined && r.covers.qty < qty ? [fragment(msg("engine.inspection.qty", { covered: { code: r.covers.qty.toLocaleString("en") }, qty: { code: qty.toLocaleString("en") } }))] : []),
-        ...(r.gcc ? [] : !r.ter ? [b("it names no technical evaluation (test) report behind it", "لا يذكر تقرير التقييم الفني (الاختبار) الذي يستند إليه", "в нем не указан отчет о технической оценке (протокол испытаний), на котором он основан")]
-          : !valid ? [fragment(msg("engine.runChecks.15", { number: { code: `${r.ter.number}` }, tested: { date: tested } }))] : []),
-      ];
-      const after = !!r.inspectedAt && !!s.etd && kwDay(r.inspectedAt) > kwDay(s.etd);
-      const name = docOn(s, "KTIR", "short");
-      checks.push({ key: "inspection-report", label: b("Inspection report for these goods, from an approved body", "تقرير فحص لهذه البضاعة من جهة معتمدة", "Отчет об инспекции на эти товары от одобренного органа"), state: bad.length ? "fail" : after ? "warn" : "pass",
-        detail: bad.length ? renderBi(msg("engine.inspection.bad", { name: { docType: "KTIR", short: true }, number: { code: r.number ?? "" }, bad: { list: bad.map((x) => ({ text: x })), join: "semi" } }), { st, s })
-          : after ? fragment(msg("engine.runChecks.12", { number: { text: docRef(name, r.number) }, inspectedAt: { date: r.inspectedAt! }, etd: { date: s.etd! } }))
-          : b(`${r.number} · ${approvedBody(r.body)}${r.gcc ? ` · GCC conformity certificate ${r.gcc}` : r.ter ? ` · test report ${r.ter.number}` : ""}`, `${r.number} · ${approvedBody(r.body)}${r.gcc ? ` · شهادة مطابقة خليجية ${r.gcc}` : r.ter ? ` · تقرير الاختبار ${r.ter.number}` : ""}`, `${r.number} · ${approvedBody(r.body)}${r.gcc ? ` · сертификат соответствия ССАГПЗ ${r.gcc}` : r.ter ? ` · протокол испытаний ${r.ter.number}` : ""}`),
-        docs: [r.id] });
-    }
-  }
-  // 5i. low-voltage appliances on the Gulf List (2): a notified body's type-examination certificate for the models, in
-  //     force when the goods arrive (GSO technical regulation for low-voltage equipment, Art. 20, Annex 4)
-  {
-    const list2 = goodsLines(st, s).filter((l) => GMARK_LIST2.some((p) => l.hs.replace(/\D/g, "").startsWith(p)));
-    const g = docOf(st, s, "GTEC");
-    if (list2.length && g) {
-      const models = list2.map((l) => l.model).filter((x): x is string => !!x);
-      const missing = g.covers?.models?.length ? models.filter((m) => !g.covers!.models!.includes(m)) : [];
-      const lapsed = !!g.validUntil && kwDay(g.validUntil) < kwDay(s.eta ?? clock());
-      const doc = { doc: g.id, short: true as const, numbered: true as const }, said = { st, s };
-      checks.push({ key: "gmark", label: b("Type-examination certificate for the models, in force on arrival", "شهادة فحص النوع للطرازات، سارية عند الوصول", "Сертификат испытания типа на модели, действующий на момент прибытия"), state: lapsed || missing.length ? "fail" : "pass",
-        detail: renderBi(lapsed ? msg("check.validity.out", { doc, ran: { key: kwDay(g.validUntil!) < kwDay(clock()) ? "yes" : "no" }, until: { date: g.validUntil } })
-          : missing.length ? msg("check.models.missing", { doc, models: { list: missing.map((m) => ({ code: m })), join: "bare" } })
-            : g.validUntil ? msg("check.validity.one", { doc, until: { date: g.validUntil } }) : msg("check.doc", { doc }), said),
-        docs: [g.id] });
     }
   }
   // 5j. telecommunications equipment on a type approval for its models: the certificate covers every unit of the types it
@@ -2073,7 +2004,7 @@ function termsCheck(s: Shipment, inv?: Doc): Check {
  * certificate, a conformity certificate or a permit can be either), the contract, the pro-forma, a credit (which may
  * allow partial shipments).
  */
-export const ONCE: DocType[] = ["INV", "PL", "WEIGHT", ...CARRIAGE_TYPES, "DO", "COO", "HEALTH", "VET", "PHYTO", "FOOD", "FUMIGATION", "INSPECTION", "INSCERT", "EXPORTDECL"];
+export const ONCE: DocType[] = ["INV", "PL", "WEIGHT", ...CARRIAGE_TYPES, "DO", "COO", "HEALTH", "VET", "PHYTO", "FUMIGATION", "INSPECTION", "INSCERT", "EXPORTDECL"];
 const sameKind = (x: DocType, y: DocType) => x === y || (CARRIAGE_TYPES.includes(x) && CARRIAGE_TYPES.includes(y));
 const refOf = (x?: string) => (x ?? "").replace(/[\s\-/.]/g, "").toUpperCase();
 /**
@@ -2202,9 +2133,9 @@ export function insuranceAgainst(s: Shipment, ins: Doc | undefined, inv: Doc | u
     else if (ins.total + 0.005 < min) out.push({ ok: false, m: fragment(msg("engine.insuranceAgainst.2", { nc: { code: `${nc}` }, total: { code: `${fmt(ins.total)}` }, pct: { code: `${pct}` }, cur: { code: `${cur}` }, min: { code: `${fmt(min)}` } })) });
     else out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.3", { nc: { code: `${nc}` }, total: { code: `${fmt(ins.total)}` } })) });
   }
-  if (tr?.date && ins.date && kwDay(ins.date) > kwDay(shippedOn(tr))) {
+  if (tr?.date && ins.date && homeDay(ins.date) > homeDay(shippedOn(tr))) {
     const shipped = b(fmtDate(shippedOn(tr), "en"), fmtDate(shippedOn(tr), "ar"), fmtDate(shippedOn(tr), "ru"));
-    if (ins.effective && kwDay(ins.effective) <= kwDay(shippedOn(tr))) out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.4", { effective: { date: ins.effective } })) });
+    if (ins.effective && homeDay(ins.effective) <= homeDay(shippedOn(tr))) out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.4", { effective: { date: ins.effective } })) });
     else out.push({ ok: false, m: fragment(msg("engine.insuranceAgainst.5", { date: { date: ins.date }, shipped: { text: shipped } })) });
   }
   // (the countries of the places, by their UN/LOCODE codes: the voyage from where the goods are loaded to where they are discharged)
@@ -2255,7 +2186,7 @@ function creditCheck(st: Pick<State, "docs" | "orgs" | "shipments">, s: Shipment
   for (const x of insuranceAgainst(s, ins, inv, tr, { currency: cur, cover: lc.cover })) if (x.ok) good.push(x.m); else bad.push({ m: x.m, doc: ins!.id });
   if (tr && lc.latestShipment) {
     const on = { shipped: { date: shippedOn(tr), year: false as const }, latest: { date: lc.latestShipment, year: false as const } };
-    if (kwDay(shippedOn(tr)) > kwDay(lc.latestShipment)) bad.push({ m: fragment(msg("engine.credit.late", { type: { docType: tr.type, short: true }, ...on }), { st, s }), doc: tr.id });
+    if (homeDay(shippedOn(tr)) > homeDay(lc.latestShipment)) bad.push({ m: fragment(msg("engine.credit.late", { type: { docType: tr.type, short: true }, ...on }), { st, s }), doc: tr.id });
     else good.push(fragment(msg("engine.credit.shipped", on)));
   }
   if (bad.length) return { key: "credit", label, state: "fail", detail: renderBi(msg("check.validity.pass", { certs: { list: bad.map((x) => ({ text: x.m })), join: "semi" } })), docs: [...new Set([...bad.map((x) => x.doc), lc.id])] };
@@ -2327,8 +2258,8 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   // each line's stake: what the preference takes off its duty (the whole of it on a least developed country's goods)
   const rateOf = stakeRate(st, s);
   const goods = lines.map((l) => { const rate = Math.round((rateOf({ ...l, origin: "" }) - rateOf(l)) * 100) / 100, c = l.currency ?? cur.currency;
-    return { l, rate, kwd: Math.round(toKwd(l.value, c) * rate * 10) / 1000, value: Math.round(toKwd(l.value, c) * 1000) / 1000 }; });
-  const stake = Math.round(goods.reduce((a, g) => a + g.kwd, 0));
+    return { l, rate, rub: Math.round(toRub(l.value, c) * rate * 10) / 1000, value: Math.round(toRub(l.value, c) * 1000) / 1000 }; });
+  const stake = Math.round(goods.reduce((a, g) => a + g.rub, 0));
   const producer = coo?.producer ? st.orgs[coo.producer] : undefined;
   const pref = (...a: string[]) => cite("eec-60-2018", ...a);
   const rule: Cite[] = [...cite("eaeu-treaty", "36"), ...pref("A1-65")];
@@ -2343,7 +2274,7 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
       : { state: "ok" as const }) });
   // the document of origin: a certificate on form A, or for a consignment of no more than EUR 5,000 the exporter's
   // declaration of origin (the invoice's value stands in for the customs value until the declaration states it)
-  const eur = inv ? toKwd(inv.total ?? (inv.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0), cur.currency) / toKwd(1, "EUR") : NaN;
+  const eur = inv ? toRub(inv.total ?? (inv.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0), cur.currency) / toRub(1, "EUR") : NaN;
   proofs.push({ key: "form", cite: pref("A1-24", "A1-32"),
     need: renderBi(msg("origin.formNeed")),
     ...(!coo ? { state: "missing" as const }
@@ -2359,7 +2290,7 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
       : coo.issuedIn !== country ? { state: "fails" as const, detail: renderBi(msg("engine.origin.issuedIn", { at: { text: landIn(coo.issuedIn) } })) }
         : { state: "ok" as const, detail: land(country) }) });
   // in time: within 12 months of its issue, on the day the goods are declared (the day they arrive, until then)
-  const by = kwDay(s.eta ?? clock()), expires = coo?.date ? `${Number(coo.date.slice(0, 4)) + 1}${coo.date.slice(4, 10)}` : undefined;
+  const by = homeDay(s.eta ?? clock()), expires = coo?.date ? `${Number(coo.date.slice(0, 4)) + 1}${coo.date.slice(4, 10)}` : undefined;
   if (coo && coo.form !== "general") proofs.push({ key: "valid", cite: pref("A1-29", "A1-35"),
     need: renderBi(msg("origin.validNeed")),
     ...(!expires ? { state: "open" as const }
@@ -2521,7 +2452,7 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
   if (left.length) {
     const form = docAs(s, coo);
     const each = left.slice(0, 2).map((l) => {
-      const rate = stakeRate(st, s), duty = Math.round(toKwd(l.value, l.currency ?? invoiceCurrency(st, s)) * (rate({ ...l, origin: "" }) - rate(l)) * 10) / 1000;
+      const rate = stakeRate(st, s), duty = Math.round(toRub(l.value, l.currency ?? invoiceCurrency(st, s)) * (rate({ ...l, origin: "" }) - rate(l)) * 10) / 1000;
       const sum = `${HOME.currency.code} ${fmt(Math.round(duty))}`;
       return b(`${l.desc.en}, of ${landIn(l.origin).en}, isn't on the ${lowerFirst(form.en)}: no document of origin on the file covers it${duty ? `; about ${sum} more duty without one` : ""}`,
         `${l.desc.ar}، منشؤها ${land(l.origin).ar}، ليست في ${form.ar}: لا تغطيها وثيقة منشأ في الملف${duty ? `؛ نحو ${sum} رسوماً إضافية دونها` : ""}`,
@@ -2571,7 +2502,7 @@ export function exportGaps(st: Pick<State, "docs">, s: Shipment) {
   const valued = cur(ed) === cur(inv) && !!rules.invoice;
   const more = valued ? Math.sign(COSTS_IN[rules.invoice] - COSTS_IN[rules.export]) : 0;
   const six = (hs: string) => hs.replace(/\D/g, "").slice(0, 6);
-  const kwd = (v: number, c: string) => (hasRate(c) ? toKwd(v, c) : 0);
+  const rub = (v: number, c: string) => (hasRate(c) ? toRub(v, c) : 0);
   // (the duty at stake at the rate the file would pay: none under its exemption or on duty paid at the first point of entry)
   const rateOf = stakeRate(st, s);
   const groups = [...new Set([...ed.lines, ...inv.lines].map((l) => six(l.hs)))].map((hs) => {
@@ -2584,7 +2515,7 @@ export function exportGaps(st: Pick<State, "docs">, s: Shipment) {
     const gap = invoiceValue - exportValue;
     const apart = valued && (more > 0 ? gap <= -round : more < 0 ? gap >= round : Math.abs(gap) >= round);
     const units = new Set([...e, ...i].map((l) => l.unit.trim().toLowerCase()));
-    const exportKwd = kwd(exportValue, cur(ed)), invoiceKwd = kwd(invoiceValue, cur(inv));
+    const exportKwd = rub(exportValue, cur(ed)), invoiceKwd = rub(invoiceValue, cur(inv));
     const rate = rateOf(first);
     return { hs, desc: first.desc, unit: first.unit, exportQty, invoiceQty, exportValue, invoiceValue, exportKwd, invoiceKwd, rate, apart,
       qtyApart: e.length > 0 && i.length > 0 && units.size === 1 && Math.abs(exportQty - invoiceQty) >= round,
@@ -2670,7 +2601,7 @@ export const holdsApproval = (it: ChecklistItem) => it.state === "needs_correcti
  * certificate is for other batches or was issued after the goods left, a batch shipped has no certificate of analysis
  * or one is for a batch not shipped, a document was used on another file, a code isn't a line of Kuwait's tariff or its
  * goods are prohibited, or the origin is barred (the boycott check, which names no document); or a body's ban covers the
- * goods from their origin (GCC Common Customs Law Art. 24), until the body lifts it. The declaration isn't approved on
+ * goods from their origin (ТК ЕАЭС ст. 7), until the body lifts it. The declaration isn't approved on
  * one until it is put right.
  */
 export const plainError = (c: Check) => c.state === "fail"
@@ -3019,7 +2950,6 @@ export function readDocument(
   // food: the packing list gives each item's batch, production and expiry dates; the health certificate covers them
   const food = lines.map((l, i) => (isFoodBy(lineOf(l.hs)?.agencies ?? []) && !l.batch
     ? { ...l, batch: `${l.hs.slice(0, 4)}-${hash(`${l.hs}|${s.id}|${i}`).slice(-5).toUpperCase()}`, produced: addDays(etd, -30 - i * 7), expires: addDays(etd, 365 - i * 60) } : l));
-  const kucasQty = lines.reduce((n, l) => n + l.qty, 0);
   // a transport document, the sea waybill as much as the bills (catalog.ts TRANSPORT_ITEMS): its vessel and voyage on one by
   // sea (SEA_BILLS), its flight on an air waybill
   if (TRANSPORT_ITEMS.includes(type))
@@ -3048,22 +2978,12 @@ export function readDocument(
       return { ...base, number: eu ? `26${cc}${ref.slice(0, 4)}E${ref.slice(4)}7` : `EX-${cc}-26-${ref.slice(-8)}`, issuingBody: EXPORT_CUSTOMS[cc] ?? renderBi(msg("engine.readDocument.1", { cc: { text: land(cc) } })),
         currency: s.currency, lines: out, total: sumBy(out, "value"), packages, grossKg: gross, netKg: net, date: addDays(etd, -2), ...opts.extra };
     }
-    case "KTIR": {
-      const body = INSPECTION_BODY[s.origin.country] ?? "SGS";
-      return { ...base, body, issuingBody: fragment(msg("engine.readDocument.2", { body: { code: `${body}` } })), inspectedAt: at,
-        covers: { models: lines.map((l) => l.model).filter(Boolean) as string[], qty: kucasQty }, ter: { number: `TER-${hash(`${s.id}ter`).slice(-6).toUpperCase()}`, tested: addDays(at, -240) }, ...opts.extra };
-    }
-    case "GTEC": {
-      const body = NOTIFIED_BODY[s.origin.country] ?? "Intertek";
-      return { ...base, issuingBody: fragment(msg("engine.readDocument.3", { body: { code: `${body}` } })),
-        verifyRef: `GCTS-${hash(`${s.id}gcts`).slice(-10).toUpperCase()}`, validUntil: addDays(at, 365), covers: { models: lines.map((l) => l.model).filter(Boolean) as string[] }, ...opts.extra };
-    }
-    case "DO": return { ...base, issuingBody: b("Nevsky Shipping Agency (shipping agent)", "Nevsky Shipping Agency (وكيل ملاحي)", "Nevsky Shipping Agency (судовой агент)"), validUntil: addDays(eta, 10), ...opts.extra };
+    case "DO": return { ...base, issuingBody: b("Neva Shipping Agency (shipping agent)", "Neva Shipping Agency (shipping agent)", "ООО «Нева Шиппинг Эйдженси» (морской агент)"), validUntil: addDays(eta, 10), ...opts.extra };
     // the importer's copy of its credit: a little over the goods' value, shipment soon after the sailing, expiry after arrival
-    case "LC": return { ...base, issuingBody: b("Severny Kapital Bank JSC", "Severny Kapital Bank JSC", "Severny Kapital Bank JSC"), currency: s.currency, total: Math.ceil((total * 1.05) / 100) * 100,
+    case "LC": return { ...base, issuingBody: b("Severny Kapital Bank JSC", "Severny Kapital Bank JSC", "АО АКБ «Северный капитал»"), currency: s.currency, total: Math.ceil((total * 1.05) / 100) * 100,
       latestShipment: addDays(etd, 2), validUntil: addDays(eta, 15), calls: bankDocsFor(s), ...opts.extra };
-    // the forwarder's freight to Kuwait, in the file's currency: a share of the goods' value (illustrative)
-    case "FREIGHT": return { ...base, issuingBody: b("Severny Put Logistics", "الوفرة للخدمات اللوجستية", "Severny Put Logistics"), currency: s.currency, total: Math.round(total * (s.mode === "air" ? 0.12 : 0.06)), ...opts.extra };
+    // the forwarder's freight to Russia, in the file's currency: a share of the goods' value (illustrative)
+    case "FREIGHT": return { ...base, issuingBody: b("Severny Put Logistics", "Severny Put Logistics", "ООО «Северный путь Логистик»"), currency: s.currency, total: Math.round(total * (s.mode === "air" ? 0.12 : 0.06)), ...opts.extra };
     case "INSCERT": case "INSPOL": return { ...base, currency: s.currency, premium: Math.round(total * 1.1 * 0.0015 * 100) / 100, ...opts.extra };
     case "ARRIVAL": {
       const boxes = (s.refs.container ?? "").split(",").filter((x) => x.trim()).length || 1;
@@ -3084,10 +3004,6 @@ const FOOD_AUTHORITY: Record<string, Bi> = {
   CN: b("General Administration of Customs of China", "Federal Customs Service of Russia الصينية", "Главное таможенное управление КНР"),
   TR: b("Ministry of Agriculture and Forestry, Türkiye", "وزارة الزراعة والغابات التركية", "Министерство сельского и лесного хозяйства Турции"),
 };
-/** The GSO notified body that certified the models, by exporting country (demo). */
-const NOTIFIED_BODY: Record<string, string> = { CN: "SGS", TR: "Intertek", ES: "Bureau Veritas", TH: "Intertek", AE: "Intertek", DE: "TÜV Rheinland" };
-/** The PAI-approved body that usually inspects KUCAS goods before shipment, by exporting country (demo). */
-const INSPECTION_BODY: Record<string, string> = { CN: "SGS", ES: "Bureau Veritas", TH: "Intertek", TR: "TÜV SÜD", AE: "Intertek", DE: "TÜV Rheinland" };
 
 /**
  * The goods on a file. Opened without them (the importer doesn't have the invoice yet), they come from the
@@ -3119,7 +3035,7 @@ export function standInLines(id: string, goods: Bi, origin: string, codes: strin
 }
 
 /** The type of goods the agencies in Kuwait's tariff point to, for a file whose codes are known. */
-export function goodsOf(kw: KwLine[]): Goods {
+export function goodsOf(kw: TnvedLine[]): Goods {
   // the kinds the lines' approving bodies mark them as (law.ts), the most demanding first
   const kinds = new Set(kw.flatMap((l) => l.agencies.map(goodsOfNumber)));
   if (kinds.has("food")) return kw.some((l) => onList(MEAT_HS, l.code)) ? "meat" : "food";

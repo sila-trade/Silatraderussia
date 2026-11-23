@@ -269,11 +269,11 @@ function Inner() {
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.packagesTariffQuantity)}</span><span className="flex items-center gap-1 tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)} · {tq ? `${n(tq.qty)} ${L(tariffUnitWord(tq.qty, tq.unit))}` : "—"}{tq && <CopyBtn value={String(tq.qty)} />}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.quantityNetGross)}</span><span className="tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)} · {n(plLine.netKg)} · {kgIn(n(plLine.grossKg), lang)}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.value)} ({inv?.currency})</span><span className="flex items-center gap-1 tabular-nums">{n(l.value)}<CopyBtn value={String(l.value)} /></span></div>
-                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.rateDutyEst)}</span><span className={cx("tabular-nums", ((!e.free && (!e.tariff || e.specific)) || (!!e.pref && unmet)) && "text-warn")}>{`${e.rate}%${!e.tariff || e.specific ? "?" : ""}${e.pref ? ` · ${prefWords}` : ""}`} · {fmtFils(e.kwd, lang)}</span></div>
+                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.rateDutyEst)}</span><span className={cx("tabular-nums", ((!e.free && (!e.tariff || e.specific)) || (!!e.pref && unmet)) && "text-warn")}>{`${e.rate}%${!e.tariff || e.specific ? "?" : ""}${e.pref ? ` · ${prefWords}` : ""}`} · {fmtFils(e.rub, lang)}</span></div>
                 </li>
               );
             })}
-            <li className="flex items-center justify-between gap-2 px-5 py-3 font-semibold"><span>{say(DECLARATION_UI.total)}</span><span className="tabular-nums">{inv?.currency} {n(shipped?.total ?? 0)} · {fmtFils(est.kwd, lang)}</span></li>
+            <li className="flex items-center justify-between gap-2 px-5 py-3 font-semibold"><span>{say(DECLARATION_UI.total)}</span><span className="tabular-nums">{inv?.currency} {n(shipped?.total ?? 0)} · {fmtFils(est.rub, lang)}</span></li>
           </ul>
         )}
         {lines.length === 0 ? <p className="px-5 py-4 text-[12.5px] text-muted">{say(DECLARATION_UI.waitingForTheInvoice)}</p> : (
@@ -301,7 +301,7 @@ function Inner() {
                       <td className="px-3 py-3 text-end tabular-nums">{n(plLine.grossKg)}</td>
                       <td className="px-3 py-3 text-end tabular-nums"><div className="flex items-center justify-end gap-1">{n(l.value)}<CopyBtn value={String(l.value)} /></div></td>
                       <td className={cx("px-3 py-3 text-end tabular-nums", ((!est.each[i].free && (!est.each[i].tariff || est.each[i].specific || est.each[i].postponed)) || (!!est.each[i].pref && unmet)) && "text-warn")}>{`${est.each[i].rate}%${!est.each[i].tariff || est.each[i].specific || est.each[i].postponed ? "?" : ""}${est.each[i].antiDumping ? ` + ${est.each[i].antiDumping!.rate}%` : ""}${est.each[i].pref ? ` · ${prefWords}` : ""}`}</td>
-                      <td className="px-3 py-3 text-end tabular-nums">{fmtFilsNum(est.each[i].kwd, lang)}</td>
+                      <td className="px-3 py-3 text-end tabular-nums">{fmtFilsNum(est.each[i].rub, lang)}</td>
                     </tr>
                   );
                 })}
@@ -314,7 +314,7 @@ function Inner() {
                 <td className="px-3 py-3 text-end tabular-nums">{n(packed.total.grossKg)}</td>
                 <td className="px-3 py-3 text-end tabular-nums">{n(shipped?.total ?? 0)}</td>
                 <td />
-                <td className="px-3 py-3 text-end tabular-nums">{fmtFilsNum(est.kwd, lang)}</td>
+                <td className="px-3 py-3 text-end tabular-nums">{fmtFilsNum(est.rub, lang)}</td>
               </tr></tfoot>
             </table>
           </div>

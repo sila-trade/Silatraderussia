@@ -1,6 +1,6 @@
 import { msg, fragment } from "./msg";
 import { type Bi, listBi, ruOf } from "../i18n";
-import { fmtDate, kwDayOf } from "../format";
+import { fmtDate, homeDayOf } from "../format";
 import { agencyChecks, agencyScope, BOOKING, checkSummary, finalFor, outcomeName, pathName, releaseOf, suggestPath } from "./agency";
 import { agencyStatusWords, arrivesAfterWords, checkedCountWords, docProblemsWords, pathShort, termsOfSaleWords, yoursToCheckWords } from "./agency-words";
 import { AG_SCREEN_UI } from "./agency-ui";
@@ -60,7 +60,7 @@ export function agencyStepList(st: State, s: Shipment, org: Org, now: number, pl
       meta: { status: pathName(org, side.plan.path), who: who(side.plan.by),
         extra: listBi([...(booked ? [b(`${BOOKING[booked.kind].en} on ${fmtDate(booked.on, "en")} · ${booked.place.en}`, `${BOOKING[booked.kind].ar} في ${fmtDate(booked.on, "ar")} · ${booked.place.ar}`, `${ruOf(BOOKING[booked.kind])} ${fmtDate(booked.on, "ru")} · ${ruOf(booked.place)}`)] : []), b("the importer and broker see it", "يراه المستورد والمخلّص", "это видят импортер и таможенный представитель")], { and: false }) },
       // the arrival moved past the day planned: the goods aren't there on it
-      warn: before && booked && s.eta && kwDayOf(booked.on) < kwDayOf(s.eta) ? arrivesAfterWords(s.eta) : undefined }
+      warn: before && booked && s.eta && homeDayOf(booked.on) < homeDayOf(s.eta) ? arrivesAfterWords(s.eta) : undefined }
     : before && (side?.checked || planning || !ahead) ? { key: "plan", ...PLAN, state: "current", form: true }
     // one step at a time: the plan follows the documents, unless the agency plans ahead of them
     : before ? { key: "plan", ...PLAN, state: "later", hint: b("Once the documents are checked.", "بعد مراجعة المستندات.", "После проверки документов."), form: true }

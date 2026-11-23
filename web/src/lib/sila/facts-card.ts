@@ -37,7 +37,7 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
   const est = lines.length ? sheetDuty(st, s) : undefined;
   // (no duty, or none worked out yet: why, as the declaration sheet says it (a GCC origin needs no rate), one reason everywhere: "None, as the goods are of GCC origin under
   // certificate …", never "None, as the goods are duty-free" beside it; manual run 6, M96)
-  const said = lines.length ? bi((lang) => (est && !(est.kwd > 0) ? dutySaid : ownDuty)(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ar, ru) => lang === "en" ? en : lang === "ru" ? ru ?? en : ar, lang })) : undefined;
+  const said = lines.length ? bi((lang) => (est && !(est.rub > 0) ? dutySaid : ownDuty)(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ar, ru) => lang === "en" ? en : lang === "ru" ? ru ?? en : ar, lang })) : undefined;
   return {
     data: { importerSide, amend, estimate: gov && !!est?.rated },
     // the supplier's answer to the order, and a change put to it: the order stands as accepted until it answers
@@ -62,7 +62,7 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
     bill: !sent(...BILLS) && s.mode === "sea" ? (s.bulk && s.billKind === "paper" ? docOn(s, "BL") : billAgreed?.name) : undefined,
     // the declaration's number in the customs system, for the importer and its broker: filed, then released (the owner, 2 November)
     declaration: importerSide && (declarationOf(s).tempNo || releaseOf(s)) ? { name: DOC.DECL.name, line: ov.declaration } : undefined,
-    duty: gov && (est?.rated || said) ? said ?? (est!.kwd > 0 ? dutyAboutWords({ kwd: est!.kwd, inPrice: !!customsValue(st, s).dutyInPrice }) : undefined) : undefined,
+    duty: gov && (est?.rated || said) ? said ?? (est!.rub > 0 ? dutyAboutWords({ rub: est!.rub, inPrice: !!customsValue(st, s).dutyInPrice }) : undefined) : undefined,
   };
 }
 export type FactsCard = ReturnType<typeof factsCard>;

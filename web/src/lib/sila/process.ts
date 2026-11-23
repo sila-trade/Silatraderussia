@@ -1,5 +1,5 @@
 import { type Bi, lowerFirst, listIn, ruOf } from "../i18n";
-import { homeAt, kwDay } from "../format";
+import { homeAt, homeDay } from "../format";
 import { triggerText } from "./regulation/words";
 import { AGENT_ISSUES, cmpDate, declarationOf, declStage, dueOf, fromFiling, hasArrived, isActionable, isDeclared, isOpen, issuerOf, orderOf, preparable, UNNAMED_AGENT } from "./engine";
 import { agencyNames, agencyRef } from "./tariff";
@@ -37,14 +37,12 @@ const CREDIT: DocType[] = ["PROFORMA", "LC"];
 export const isApproval = (t: DocType) => APPROVALS.includes(t);
 /** The agency that grants each approval. */
 export const AGENCY: Partial<Record<DocType, Bi>> = {
-  COC: b("the Public Authority for Industry (KUCAS)", "الهيئة العامة للصناعة (KUCAS)", "аккредитованный орган по сертификации (реестр Росаккредитации)"),
-  TYPE: b("the Communication and Information Technology Regulatory Authority (CITRA)", "هيئة الاتصالات وتقنية المعلومات", "Роскомнадзор"),
-  CHEM: b("the Environment Public Authority", "الهيئة العامة للبيئة", "Росприроднадзор"),
-  FOOD: b("the Public Authority for Food and Nutrition", "الهيئة العامة للغذاء والتغذية", "Роспотребнадзор"),
-  PAAF: b("the Public Authority for Agriculture and Fish Resources", "الهيئة العامة لشؤون الزراعة والثروة السمكية", "Россельхознадзор"),
-  MOH: b("the Ministry of Health", "وزارة الصحة", "Росздравнадзор"),
+  COC: b("an accredited certification body (Rosaccreditation's register)", "an accredited certification body (Rosaccreditation's register)", "аккредитованный орган по сертификации (реестр Росаккредитации)"),
+  TYPE: b("Roskomnadzor", "Roskomnadzor", "Роскомнадзор"),
+  IMPPERMIT: b("Rosselkhoznadzor", "Rosselkhoznadzor", "Россельхознадзор"),
+  REGCERT: b("Roszdravnadzor", "Roszdravnadzor", "Росздравнадзор"),
 };
-/** Who grants an approval: the agencies Kuwait's tariff names for the goods, or the usual one for its type. */
+/** Who grants an approval: the bodies the ТН ВЭД line's requirements name for the goods, or the usual one for its type. */
 export function agencyOf(it: Pick<ChecklistItem, "type" | "agencies">): Bi | undefined {
   if (it.agencies?.length) {
     // one body's departments named once: "the Ministry of Health (drug registration and radiation protection)", not
@@ -310,11 +308,11 @@ function arrange(s: Shipment, steps: Step[]): Step[] {
   const next = stepsAfter(s, steps);
   let last = 0;
   // (a step dated by a day, the sailing or the arrival, happened some time that day: after that day's acts of the hour,
-  // never at its midnight. The day is read as every date rule reads it, its Kuwait day (arrival.ts, format.ts kwDay),
+  // never at its midnight. The day is read as every date rule reads it, its Kuwait day (arrival.ts, format.ts homeDay),
   // whatever form it is kept in: a bare date (run H, D380: "Loading and the sea waybill" above the order's acceptance)
   // or the start of Kuwait's day a date field sends (manual run 2, 15 November: the same, on the broker's file))
   const byDay = (x: Step, t: string) => /^\d{4}-\d{2}-\d{2}$/.test(t) || (x.key === "shipping" && t === s.etd) || (x.key === "arrival" && t === s.eta);
-  const instant = (x: Step, t: string) => Date.parse(byDay(x, t) ? homeAt(kwDay(t), "23:59") : t);
+  const instant = (x: Step, t: string) => Date.parse(byDay(x, t) ? homeAt(homeDay(t), "23:59") : t);
   const at = new Map(steps.map((x) => { const t = x.when ?? x.since; last = t ? instant(x, t) || last : last; return [x.key, last] as const; }));
   const place = new Map(steps.map((x, i) => [x.key, i]));
   const out: Step[] = [], left = [...steps];
@@ -469,7 +467,6 @@ const PAPERS_ARRANGED: Record<ClearanceBy, Bi> = {
 /** The importer's bank financing the payment, as asked: decided by the bank under its own reference. */
 const FINANCED: Record<Financing, Bi> = {
   trust_receipt: b("The importer asked its bank for an import loan against a trust receipt: the bank decides it under its own reference, and releases the documents against the trust receipt.", "طلب المستورد من بنكه قرض استيراد مقابل إيصال أمانة: يقرّره البنك بمرجعه، ويفرج عن المستندات مقابل إيصال الأمانة.", "Импортер попросил свой банк о кредите на импорт под трастовую расписку: банк принимает решение под своим номером и выдает документы под трастовую расписку."),
-  murabaha: b("The importer asked its bank to finance it by Murabaha: the bank decides it under its own reference, and sells the goods to the importer before it releases the documents.", "طلب المستورد من بنكه تمويلها بالمرابحة: يقرّره البنك بمرجعه، ويبيع البضاعة للمستورد قبل الإفراج عن المستندات.", "Импортер попросил банк о финансировании по мурабахе: банк принимает решение под своим номером и продает товары импортеру до выдачи документов."),
 };
 /** A step's name on a file, by its mode (a sea waybill named as one) and how it is paid for. */
 export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & Partial<Pick<Shipment, "multimodal">>, k: StepKey) => (k === "payment" && s.payment === "cad" && COLLECTION.title)

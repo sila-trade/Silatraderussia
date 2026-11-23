@@ -1,5 +1,5 @@
 import type { Bi } from "../i18n";
-import { kwDay } from "../format";
+import { homeDay } from "../format";
 import { stageName } from "./catalog";
 import { declarationOf, declStage, hasArrived, isDeclared, releaseOf, shippedBy } from "./engine";
 import type { Shipment, State } from "./types";
@@ -32,7 +32,7 @@ export function journeySteps(st: Pick<State, "docs">, s: Shipment, now: number):
       at: declared ? (releaseOf(s) ? releaseOf(s)!.on : declStage(s) === "approved" ? d.approvedAt : d.filedAt ?? d.approvedAt) : undefined, done: declared },
   ];
   // a file opened once the goods had left, or arrived, has those stages before its opening: in the order they happened
-  const day = (iso?: string) => (iso ? kwDay(iso) : "");
+  const day = (iso?: string) => (iso ? homeDay(iso) : "");
   let k = 1;
   while (k < 3 && steps[k].done && !!steps[k].at && day(steps[k].at) !== day(s.createdAt) && steps[k].at! < s.createdAt) k++;
   if (k > 1) steps.splice(0, k, ...steps.slice(1, k), steps[0]);

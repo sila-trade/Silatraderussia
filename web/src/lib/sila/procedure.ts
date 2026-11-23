@@ -188,7 +188,7 @@ export function submitBlockers(st: St, s: Shipment, a: Actor, it: ChecklistItem)
   // (a transfer is paid against the proforma; a certificate or a credit is issued from what it is made from)
   if (pre) out.push(it.type === "SETTLE" ? flag("made_from", `You pay against the ${lower(pre.label.en)}, which isn't in yet`, `تدفعون بموجب ${pre.label.ar}، ولم تُقدَّم بعد`,
       renderBi(msg("wentAhead.record.paidAgainst", { doc: { text: pre.label, noun: true } })), `Вы платите по документу «${ruOf(pre.label)}», которого еще нет`)
-    : it.type === "PAAF" || it.type === "CHEM" ? flag("made_from", `The ${lower(it.label.en)} is applied for with the ${lower(pre.label.en)}, which isn't in yet`, `يُطلب ${it.label.ar} بموجب ${pre.label.ar}، ولم تُقدَّم بعد`, `Документ «${ruOf(it.label)}» оформляется на основании документа «${ruOf(pre.label)}», которого еще нет`)
+    : it.type === "IMPPERMIT" ? flag("made_from", `The ${lower(it.label.en)} is applied for with the ${lower(pre.label.en)}, which isn't in yet`, `يُطلب ${it.label.ar} بموجب ${pre.label.ar}، ولم تُقدَّم بعد`, `Документ «${ruOf(it.label)}» оформляется на основании документа «${ruOf(pre.label)}», которого еще нет`)
     : flag("made_from", `The ${lower(it.label.en)} is made from the ${lower(pre.label.en)}, which isn't in yet`, `تُصدر ${it.label.ar} بناءً على ${pre.label.ar}، ولم تُقدَّم بعد`, `Документ «${ruOf(it.label)}» составляется по документу «${ruOf(pre.label)}», которого еще нет`));
   // what the carrier gives with the goods comes once they have arrived: the delivery order (the shipping agent's to give,
   // against its charges and the bill as it decides), the temperature records of the journey, the master's report
@@ -295,8 +295,8 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   if (declStage(s) === "not_ready") out.push(blocker("not_prepared", "The declaration isn't prepared yet", "لم يُعدّ البيان بعد", "Декларация еще не подготовлена"));
   else if (declStage(s) !== "draft") out.push(blocker("already_approved", "The declaration is already approved", "البيان معتمد بالفعل", "Декларация уже утверждена"));
   else {
-    // (the importer's appointment in force is the owner's authorisation the broker declares on, GCC Common Customs Law
-    // Art. 111: checked above, and on the file as its copy since the broker took it)
+    // (the importer's appointment in force is the owner's authorisation the customs representative declares on, ТК ЕАЭС
+    // ст. 401, 404: checked above, and on the file as its copy since the broker took it)
     // a document the declaration is made from that a person sent back for correction (the broker, the importer, customs):
     // approved once the corrected one is in (the value and the goods declared come from it; WTO Valuation Agreement Art. 1)
     for (const it of correctionsOpen(st, s, a.org)) {
@@ -391,7 +391,7 @@ function docsAtBank(st: St, s: Shipment): Blocker[] {
   if (w.ended === "returned") return [blocker("bank_documents", `${bank.en} returned the documents to ${sel.en} unpaid, so ${imp.en} doesn't have them to declare the goods`, `أعاد ${bank.ar} المستندات إلى ${sel.ar} دون سداد، فليست لدى ${imp.ar} للتصريح بالبضاعة`, `${ruOf(bank)} вернул документы компании ${ruOf(sel)} без оплаты, поэтому у ${ruOf(imp)} их нет для декларирования товаров`)];
   if (w.ended === "delivered") return [blocker("bank_documents", `${bank.en} released the documents to another party on ${owns(sel.en)} instruction, so ${imp.en} doesn't have them to declare the goods`, `أفرج ${bank.ar} عن المستندات لطرف آخر بتعليمات ${sel.ar}، فليست لدى ${imp.ar} للتصريح بالبضاعة`, `${ruOf(bank)} выдал документы другой стороне по указанию ${ruOf(sel)}, поэтому у ${ruOf(imp)} их нет для декларирования товаров`)];
   // the goods taken against the bank's shipping guarantee: declared on the file's copies, the importer undertaking to
-  // produce the originals (GCC Common Customs Law Art. 27(1): the invoice within 90 days; Art. 48: the other documents,
+  // produce the originals (ТК ЕАЭС ст. 325: on customs' request; ст. 108: the documents behind the declaration,
   // against a guarantee or undertaking). Customs' to accept: Sila only says so
   // (where the originals are, said once for every screen: bills.ts)
   const where = originalsLine(st, s, "") ?? { en: `the original documents come through ${bank.en}`, ar: `تأتي المستندات الأصلية عبر ${bank.ar}`, ru: `оригиналы документов поступают через ${ruOf(bank)}` };
@@ -413,7 +413,7 @@ function docsAtBank(st: St, s: Shipment): Blocker[] {
 /**
  * By road there is no delivery order to wait for: goods consigned to a bank are declared in the importer's name only
  * once the bank releases them to it, on payment or acceptance (URC 522 Art. 10). The owner of the goods or its
- * representative declares them (GCC Common Customs Law, Art. 1 and 108–110), and until then the bank owns them.
+ * representative declares them (ТК ЕАЭС ст. 401, 405), and until then the bank owns them.
  */
 function ownedByBank(st: Pick<State, "orgs">, s: Shipment): Blocker[] {
   if (s.mode !== "land" || !bankHoldOf(s) || !heldByBank(s)) return [];
@@ -422,12 +422,12 @@ function ownedByBank(st: Pick<State, "orgs">, s: Shipment): Blocker[] {
     `البضاعة مرسلة إلى ${bank.ar}، فيُصرَّح بها باسم ${imp.ar} بعد أن يُفرج عنها ${bank.ar}`, `Грузополучатель — ${ruOf(bank)}, поэтому товары декларируются от имени ${ruOf(imp)} после того, как банк их выдаст`)];
 }
 
-/** A broker files under the importer's appointment only (Common Customs Law, Art. 108–110): one ended or expired authorises nothing. */
+/** A broker files under the importer's appointment only (ТК ЕАЭС ст. 401, 405): one ended or expired authorises nothing. */
 const NOT_APPOINTED = blocker("not_appointed", "The importer's appointment of this broker has ended. The importer has to appoint a broker again first", "انتهى تفويض المستورد لهذا المخلّص. ويلزم أن يفوّض المستورد مخلّصاً من جديد أولاً", "Договор импортера с этим таможенным представителем прекращен. Сначала импортер должен снова назначить представителя");
 
 /**
  * By sea and by air the declaration is filed against the carrier's manifest and the delivery order, once the goods are
- * in (TRADE-FLOWS S12–S14; Common Customs Law Art. 30, 38–39); by land it may be filed before the truck arrives
+ * in (TRADE-FLOWS S12–S14; ТК ЕАЭС ст. 88–89, 98); by land it may be filed before the truck arrives
  * (Customs Instruction 24/2026). Flags: the licensed broker may go ahead.
  */
 function beforeGoods(s: Shipment): Blocker[] {

@@ -74,7 +74,7 @@ describe("the bank's shipping guarantee", () => {
     expect(seen.guarantee?.bank).toBeUndefined();
     expect(codes(broker)).toEqual(approveBlockers(viewFor(st, "bahar"), seen, broker).map((b) => b.code));
     // customs doesn't see it
-    expect(viewFor(st, "kgac").shipments.find((s) => s.id === FILE)?.guarantee).toBeUndefined();
+    expect(viewFor(st, "fts").shipments.find((s) => s.id === FILE)?.guarantee).toBeUndefined();
     // once
     expect(canRecordGuarantee(st, file(), imp)).toBe(false);
     expect(() => COMMANDS.recordGuarantee(st, imp, FILE, "QB-SG-78")).toThrow(expect.objectContaining({ code: "not_now" }));

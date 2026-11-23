@@ -81,7 +81,7 @@ describe("days no rule sets", () => {
     COMMANDS.acceptShipment(st, { org: "mirqab", person: "p-khalid" }, id);
     for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-1` });
     COMMANDS.setDistribution(st, imp, id, true);
-    const officer = { org: "kgac", person: Object.values(st.people).find((p) => p.org === "kgac")!.id };
+    const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
     COMMANDS.askDocuments(st, officer, id, [{ type: "REMIT", text: { en: "Proof of the price paid.", ar: "إثبات الثمن المدفوع." } }]);
     expect(file(id).checklist.find((i) => i.type === "REMIT" && i.question)!.dueAt).toBeUndefined();
     const by = new Date(now + 4 * DAY).toISOString();
@@ -94,7 +94,7 @@ describe("days no rule sets", () => {
     expect(postNotice(st, "spb")).toBe(5);
     const base = scenarioState("base", AT);
     for (const post of Object.keys(base.posts)) expect(postNotice(base, post)).toBeUndefined();
-    const head = { org: "kgac", person: "p-fahad" };
+    const head = { org: "fts", person: "p-fahad" };
     COMMANDS.setPostConfig(st, head, "spb", { notice: 0 });
     expect(postNotice(st, "spb")).toBeUndefined();
     COMMANDS.setPostConfig(st, head, "spb", { notice: 4 });
@@ -105,7 +105,7 @@ describe("days no rule sets", () => {
 describe("the value checked against one published level", () => {
   it("half of Kuwait's import price, the same at every post: targeting isn't a post's to set", () => {
     expect(LOOK_CLOSELY).toBe(0.5);
-    COMMANDS.setPostConfig(st, { org: "kgac", person: "p-fahad" }, "spb", { notice: 3 });
+    COMMANDS.setPostConfig(st, { org: "fts", person: "p-fahad" }, "spb", { notice: 3 });
     expect(Object.keys(st.posts.spb).sort()).toEqual(["notice", "noticeBy"]);
   });
 

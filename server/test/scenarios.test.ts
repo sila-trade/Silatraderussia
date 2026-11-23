@@ -135,7 +135,7 @@ function invariants(id: string, where: string) {
       if (it && isOpen(it) && heldBack(st, s, it)) problems.push(`${r.to} asked for ${it.type} before the credit counts, or before the payment arrived`);
     }
   // 2. the banks' papers and steps reach nobody outside the sale and its banks
-  const outside = [s.broker, s.forwarder, s.agent, s.line, "kgac", "pafn", "pai"].filter((x): x is string => !!x && !!st.orgs[x]);
+  const outside = [s.broker, s.forwarder, s.agent, s.line, "fts", "pafn", "pai"].filter((x): x is string => !!x && !!st.orgs[x]);
   for (const org of outside) {
     const v = viewFor(st, org), x = v.shipments.find((y) => y.id === id);
     if (!x) continue;
@@ -233,7 +233,7 @@ describe("every kind of import, walked through", () => {
       if (t) { problems.push(...invariants(id, t)); continue; }
       // paid in advance: once the importer's transfer confirmation is in, the seller confirms the money arrived
       if (advancePending(s) && s.checklist.some((i) => i.rule === "P-SETTLE" && !!i.doc)) { COMMANDS.confirmPayment(st, actor("ningbo"), id); problems.push(...invariants(id, "paid in advance")); continue; }
-      const next = s.checklist.filter((i) => isOpen(i) && i.state === "to_submit" && i.owner !== "kgac" && isActionable(i, s, now) && !heldBack(st, s, i)
+      const next = s.checklist.filter((i) => isOpen(i) && i.state === "to_submit" && i.owner !== "fts" && isActionable(i, s, now) && !heldBack(st, s, i)
         && i.type !== "MANDATE" && i.type !== "LC" && gateOf(i) !== "release" && !fromFiling(i) && !(i.type === "DO" && billAtBank(st, s).length));
       if (!next.length) {
         if (now < Date.parse(s.eta ?? iso(now))) { now = Date.parse(s.eta!) + DAY; problems.push(...invariants(id, "arrived")); continue; }
@@ -244,7 +244,7 @@ describe("every kind of import, walked through", () => {
         break;
       }
       // customs reviews the file once it has reached the post
-      if (s.customs.reachedAt && !s.customs.reviewed) { COMMANDS.markReviewed(st, actor("kgac"), id); problems.push(...invariants(id, "reviewed")); }
+      if (s.customs.reachedAt && !s.customs.reviewed) { COMMANDS.markReviewed(st, actor("fts"), id); problems.push(...invariants(id, "reviewed")); }
       // goods consigned to a bank: the importer settles, and the bank gives its release under its own reference
       if (s.bankHold && !s.bankHold.released && !s.docs.some((d) => st.docs[d]?.ebl) && now >= Date.parse(s.eta ?? iso(now))) { COMMANDS.releaseGoods(st, actor(s.bankHold.bank), id, `REL-${n++}`); problems.push(...invariants(id, "bank released")); continue; }
       const it = next[0];
@@ -263,7 +263,7 @@ describe("every kind of import, walked through", () => {
     } catch (e) { problems.push(`declaring: ${(e as Error).message}`); }
     if (!["approved", "filed"].includes(file(id).declaration.state)) problems.push(`not declared: ${file(id).declaration.state}`);
     // what the declaration went ahead with, as the broker and customs read it: never the sale's money
-    for (const org of ["mirqab", "kgac"]) {
+    for (const org of ["mirqab", "fts"]) {
       const x = viewFor(st, org).shipments.find((y) => y.id === id);
       // (the bank a waybill consigns the goods to, and its release, are the transport document's, which they read)
       const said = JSON.stringify((x?.wentAhead ?? []).map((w) => w.open.filter((o) => o.code !== "bank_release"))).match(/[^"]*(credit|collection|bank)[^"]*/i);

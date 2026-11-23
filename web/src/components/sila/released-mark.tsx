@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { kwDayOf } from "@/lib/format";
+import { homeDayOf } from "@/lib/format";
 import type { Me } from "@/lib/sila/me";
 import { recordRelease } from "@/lib/sila/store";
 import type { Shipment } from "@/lib/sila/types";
@@ -17,7 +17,7 @@ import { declarationOf } from "@/lib/sila/engine";
  */
 export function MarkReleased({ s, me, open, onClose }: { s: Shipment; me: Me; open: boolean; onClose: () => void }) {
   const say = useSay();
-  const today = kwDayOf(new Date().toISOString()), from = kwDayOf(declarationOf(s).approvedAt);
+  const today = homeDayOf(new Date().toISOString()), from = homeDayOf(declarationOf(s).approvedAt);
   const [on, setOn] = useState(today);
   const [ref, setRef] = useState("");
   const okRef = !ref.trim() || /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref.trim());

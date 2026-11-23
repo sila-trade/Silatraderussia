@@ -115,7 +115,7 @@ describe("a food import by land, step by step", () => {
     expect(open(prepareBlockers(st, await file(), CLERK.actor))).toContain("not_released");
     const docs = (await file()).checklist.filter((i) => i.doc && i.owner === "najd").map((i) => i.doc!);
     // sent on: the file reaches the post and PAFN with them
-    await run(IMP, "releaseDocuments", [FILE, ["mirqab", "kgac", "pafn"], docs]);
+    await run(IMP, "releaseDocuments", [FILE, ["mirqab", "fts", "pafn"], docs]);
     // nothing is left before the declaration
     const left = prepareBlockers(await dbState(pool), await file(), CLERK.actor);
     expect(left, JSON.stringify(left.map((b) => b.reason.en))).toEqual([]);

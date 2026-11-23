@@ -150,7 +150,7 @@ function send(id: string, key: string, n: number) {
 function texts(id: string, where: string): { where: string; en: string; ar: string }[] {
   const s = file(id), out: { where: string; en: string; ar: string }[] = [];
   const add = (w: string, b?: Bi) => { if (b && (b.en || b.ar)) out.push({ where: `${where} · ${w}`, en: b.en, ar: b.ar }); };
-  const parties = [s.importer, s.exporter, s.broker, s.forwarder, s.agent, s.line, s.bank, "kgac"].filter((x): x is string => !!x && !!st.orgs[x]);
+  const parties = [s.importer, s.exporter, s.broker, s.forwarder, s.agent, s.line, s.bank, "fts"].filter((x): x is string => !!x && !!st.orgs[x]);
   for (const org of new Set(parties)) {
     const v = viewFor(st, org), x = v.shipments.find((y) => y.id === id);
     if (!x) continue;
@@ -202,7 +202,7 @@ describe("every text on a file follows what the file is", () => {
       }
       const t = walkTitle(id, n++);
       if (t) { seen.push(...texts(id, t)); continue; }
-      const next = s.checklist.filter((i) => isOpen(i) && i.state === "to_submit" && i.owner !== "kgac" && isActionable(i, s, now) && !heldForCredit(st, s, i)
+      const next = s.checklist.filter((i) => isOpen(i) && i.state === "to_submit" && i.owner !== "fts" && isActionable(i, s, now) && !heldForCredit(st, s, i)
         && i.type !== "MANDATE" && i.type !== "LC" && gateOf(i) !== "release" && !fromFiling(i));
       if (!next.length) {
         if (now < Date.parse(s.eta ?? iso(now))) { now = Date.parse(s.eta!) + DAY; seen.push(...texts(id, "arrived")); continue; }

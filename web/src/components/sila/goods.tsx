@@ -38,7 +38,7 @@ function PartLine({ name, p, rule, kind, rated }: { name: string; p: ValuePart; 
     <li className="flex items-baseline justify-between gap-3">
       <span className={cx("min-w-0", p.state === "owed" && "text-warn")}>{name} · {what}</span>
       {/* (a premium the document doesn't state is not known, never a zero: D253) */}
-      <span className="shrink-0 tabular-nums">{!rated || p.state === "included" || (kind === "freight" && p.state === "owed") || (p.state === "none" && !!p.doc) ? "—" : fmtFils(p.state === "in" ? p.kwd : 0, lang)}</span>
+      <span className="shrink-0 tabular-nums">{!rated || p.state === "included" || (kind === "freight" && p.state === "owed") || (p.state === "none" && !!p.doc) ? "—" : fmtFils(p.state === "in" ? p.rub : 0, lang)}</span>
     </li>
   );
 }
@@ -55,14 +55,14 @@ export function ValueAndDuty({ v, est, trader, said }: { v: ReturnType<typeof cu
   const rates = ratesAsOf();
   return (
     <>
-      <div className="flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.customsValueCif)}</span><span className="tabular-nums text-fg">{v.rated ? fmtFils(v.kwd, lang) : "—"}</span></div>
+      <div className="flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.customsValueCif)}</span><span className="tabular-nums text-fg">{v.rated ? fmtFils(v.rub, lang) : "—"}</span></div>
       <ul className="mt-1 space-y-0.5 text-muted">
-        {v.invoice && <li className="flex items-baseline justify-between gap-3"><span className="min-w-0">{say(DOC.INV.short)} · {fmtMoney(v.invoice.amount, v.invoice.currency, lang)}</span><span className="shrink-0 tabular-nums">{v.rated ? fmtFils(v.invoice.kwd, lang) : "—"}</span></li>}
-        {v.afterImport && <li className="flex items-baseline justify-between gap-3"><span className="min-w-0">{say(afterImportWords(v.afterImport).line)}</span><span className="shrink-0 tabular-nums">{v.rated ? `−${fmtFils(v.afterImport.kwd, lang)}` : "—"}</span></li>}
+        {v.invoice && <li className="flex items-baseline justify-between gap-3"><span className="min-w-0">{say(DOC.INV.short)} · {fmtMoney(v.invoice.amount, v.invoice.currency, lang)}</span><span className="shrink-0 tabular-nums">{v.rated ? fmtFils(v.invoice.rub, lang) : "—"}</span></li>}
+        {v.afterImport && <li className="flex items-baseline justify-between gap-3"><span className="min-w-0">{say(afterImportWords(v.afterImport).line)}</span><span className="shrink-0 tabular-nums">{v.rated ? `−${fmtFils(v.afterImport.rub, lang)}` : "—"}</span></li>}
         <PartLine name={say(GOODS_UI.freight)} p={v.freight} rule={v.rule} kind="freight" rated={v.rated} />
         <PartLine name={say(GOODS_UI.insurance)} p={v.insurance} rule={v.rule} kind="insurance" rated={v.rated} />
       </ul>
-      <div className="mt-2.5 flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.estimatedDuty)}</span><span className="font-semibold tabular-nums text-fg">{est.rated ? fmtFils(est.kwd, lang) : "—"}</span></div>
+      <div className="mt-2.5 flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.estimatedDuty)}</span><span className="font-semibold tabular-nums text-fg">{est.rated ? fmtFils(est.rub, lang) : "—"}</span></div>
       {said && <p className="mt-1 text-muted">{said}.</p>}
       <p className="mt-1 leading-relaxed text-faint">{!v.rated || !est.rated ? say(GOODS_UI.noExchangeRateForOne)
         : <>{!v.complete && say(GOODS_UI.withoutTheFreightStillTo)}{v.afterImport && say(afterImportWords(v.afterImport).note)}{v.dutyInPrice && !v.afterImport && say(GOODS_UI.theDdpPriceIncludesKuwait)}{trader && v.insurance.state === "none" && !v.insurance.doc && say(GOODS_UI.ifTheGoodsAreInsured)}{est.each.some((x) => x.free) && say(GOODS_UI.withTheDutyFreeOrigin)}{rates?.source === FX_CBR ? say(ratesWords(rates.date)) : say(GOODS_UI.atApproximateExchangeRates)}</>} {say(GOODS_UI.theCustomsSystemMakesThe)}</p>

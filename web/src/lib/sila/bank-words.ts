@@ -1,13 +1,13 @@
 import { countOf, msg, renderBi, fragment, counted, edged } from "./msg";
 import { type Bi, arFor, inLangOf, lowerFirst, owns, upperFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
-import { fmtDate, fmtMoney, kwDay } from "../format";
+import { fmtDate, fmtMoney, homeDay } from "../format";
 import { clock } from "./env";
 import { actName, actTo, adviceTotal, callsOnFile, creditNames, creditOf, dueFrom, eblWithPresentation, eucp, financedBy, goodsInstructionWhat, importerAsk, instructionWhat, maturityOf, nextActs, payByOf, presentationDue, presentBy, protestOnReturn, chargesOnImporter, requestName, shortDue, shortList, shortOwed, tenorText, type TermRow, titleBankStep, titleNextNow, unpaidAdvice, unpaidInstruction, unpaidInstructionKind } from "./bank";
 import { billAmendingDoc, billIssuer, eblActive, eblHolderOf, eblOf, eblOnFile, eblStage, guaranteeBank, guaranteeGivenBack, guaranteeLine, guaranteeOf, guaranteeStage, holdsActiveEbl, surrenderAsk } from "./bills";
 import { docAs, docOn, billOfTitle, CARRIAGE_TYPES, itemsNamed } from "./catalog";
 import { agentOf, isOpen, orderBill, transportDoc } from "./engine";
 import { certsToBank } from "./originals";
-import { bankJoined, billNotHeld, canPresentNow, mustRegister, saleBeforeRelease, unpaidEnded, type Actor } from "./policy";
+import { bankJoined, billNotHeld, canPresentNow, mustRegister, unpaidEnded, type Actor } from "./policy";
 import { eblReady } from "./kyb";
 import { byHand, partyNamed, surrenderee } from "./parties";
 import type { BankAct, BankActKind, BankSet, ChecklistItem, Doc, DocType, Shipment, State } from "./types";
@@ -25,7 +25,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 const short = (st: Pick<State, "orgs">, id: string | undefined): Bi => (id && st.orgs[id]?.short) || b("", "");
 
 /**
- * The card for goods consigned to the bank (bank-acts.tsx GoodsAtBank): released, held for its Murabaha sale, waiting on
+ * The card for goods consigned to the bank (bank-acts.tsx GoodsAtBank): released, waiting on
  * the originals, or to release now. `can`: the bank may release them now (policy.ts canReleaseGoods); `to`: the party
  * it releases them to, where the seller named another after the collection ended unpaid (the importer otherwise).
  */
@@ -41,8 +41,6 @@ export function goodsAtBankWords(st: Pick<State, "orgs" | "docs"> & Partial<Pick
   const guar = guaranteeBank(s) === org && !!guaranteeStage(s) ? guaranteeLine(st, s, org) : undefined;
   const agent = (s.agent && st.orgs[s.agent]?.short) || agentOf(st, s);
   const body = holdReleased(s) ? undefined
-    // (under Murabaha the goods are the bank's until it sells them: released once sold)
-    : !saleBeforeRelease(s) && !ended ? renderBi(msg("bank.goodsAtBankWords.1", { imp0: { text: imp0 } }))
     // (a paper bill is endorsed by the bank that holds it: once the originals presented to it are in; a shipping guarantee
     // is the bank's to give, asked of it, never said as given: audit 15 November, N17)
     : billNotHeld(st, s, org) ? b(`The original bills of lading aren't with you yet: you endorse the bill to ${imp0.en} once you have recorded them received. ${guar ? guar.en : `If the goods arrive first, ${imp0.en} may ask you for a shipping guarantee to take delivery against.`}`,
@@ -61,7 +59,7 @@ export function goodsAtBankWords(st: Pick<State, "orgs" | "docs"> & Partial<Pick
     // the parties)
     : (() => {
       const fin = financingGranted(s) ? financingKind(s) : undefined;
-      const once = s.payment === "lc" ? (fin === "trust_receipt" ? b("signed your trust receipt", "توقيعها إيصال الأمانة لديكم", "подписал вашу сохранную расписку") : fin === "murabaha" ? b("agreed your Murabaha sale", "موافقتها على بيع المرابحة", "согласовал вашу продажу по мурабахе") : b("settled under the credit", "تسويتها بموجب الاعتماد", "произвел расчет по аккредитиву"))
+      const once = s.payment === "lc" ? (fin === "trust_receipt" ? b("signed your trust receipt", "توقيعها إيصال الأمانة لديكم", "подписал вашу сохранную расписку") : b("settled under the credit", "تسويتها بموجب الاعتماد", "произвел расчет по аккредитиву"))
         : s.collection === "da" ? b("accepted the draft", "قبولها الكمبيالة", "акцептовал тратту") : b("paid", "سدادها", "оплатил");
       return b(`They go to ${imp.en} with the documents, usually once it has ${once.en}. When is your call. ${endorse ? "You endorse the bill of lading to it" : "You give the carrier your release"}, and ${guar ? `it hands an original to ${agent.en}. ${guar.en}` : `${s.mode === "land" ? "the carrier delivers on it" : "the carrier's agent issues the delivery order on it"}.`}`,
         `تذهب إلى ${imp.ar} مع المستندات، عادةً بعد ${once.ar}، والتوقيت قراركم. ${endorse ? "تظهّرون سند الشحن إليها" : "تعطون الناقل إفراجكم"}، ${guar ? `فتسلّم أصلاً منه إلى ${agent.ar}. ${guar.ar}` : `${s.mode === "land" ? "ويسلّم الناقل بناءً عليه" : "ويصدر وكيل الناقل إذن التسليم بناءً عليه"}.`}`, `Они уходят к ${ruOf(imp)} вместе с документами, обычно после того, как он ${ruOf(once)}. Когда — решаете вы. ${endorse ? "Вы индоссируете коносамент в его пользу" : "Вы даете перевозчику разрешение на выдачу"}, и ${guar ? `он передает оригинал ${ruOf(agent)}. ${ruOf(guar)}` : `${s.mode === "land" ? "перевозчик выдает груз на его основании" : "агент перевозчика выпускает на его основании деливери-ордер"}.`}`);
@@ -153,7 +151,6 @@ export function setAtBankWords(st: Readable, s: Shipment, set: BankSet, org: str
     // (each act as the reader reads it: the importer is presented to, the others read the bank's record)
     acts: (actsOf(set) ?? []).map((x, i, all) => x.kind === "presented" && org === s.importer
       ? s.collection === "da" ? b("Presented to you for acceptance", "قُدّمت إليكم للقبول", "Представлено вам для акцепта")
-        : financedBy(s) === "murabaha" ? b("Presented to you with the bank's Murabaha contract", "قُدّمت إليكم مع عقد المرابحة من البنك", "Представлено вам вместе с договором мурабахи банка")
         : financedBy(s) === "trust_receipt" ? b("Presented to you against a trust receipt", "قُدّمت إليكم مقابل إيصال الأمانة", "Представлено вам под сохранную расписку") : b("Presented to you for payment", "قُدّمت إليكم للسداد", "Представлено вам для оплаты")
       // (and the party an act names reads itself as "you": "documents released to you", "returned to you", as its
       // e-mail says it; the importer's page read "released to the importer", audit of 15 November)
@@ -217,7 +214,7 @@ export function collectionStepsWords(st: Readable & Partial<Pick<State, "bankSet
   const note = ins?.note ? `. ${ins.note}` : "";
   // (under the step its heading names the seller in: "The seller's instruction", never its name again)
   const instructed = ins && set ? renderBi(msg("bank.collectionStepsWords.1", { at: { date: ins.at }, ins: { text: instructionWhat(st, s, set, ins) }, note: { code: `${note}` } })) : undefined;
-  // financed by the bank: its Murabaha sale, or the importer's trust receipt, in place of the payment
+  // financed by the bank: the importer's trust receipt, in place of the payment
   const fin = financedBy(s);
   const due = maturityAnswer(set);
   const maturity = set ? maturityOf(set) : undefined;
@@ -268,9 +265,9 @@ export function collectionStepsWords(st: Readable & Partial<Pick<State, "bankSet
       recorded: b("Recorded not accepted", "سُجّلت غير مقبولة", "Записано как неакцептованное"), ended: settleEnded,
       record: viaEbl ? renderBi(msg("bank.collectionStepsWords.14", { imp: { text: imp, owns: true } })) : renderBi(msg("bank.collectionStepsWords.15", { imp: { text: imp, owns: true } })),
     } : {
-      name: fin === "murabaha" ? renderBi(msg("bank.collectionStepsWords.16", { imp: { text: imp } })) : fin === "trust_receipt" ? renderBi(msg("bank.collectionStepsWords.17", { imp: { text: imp, owns: true } })) : renderBi(msg("bank.collectionStepsWords.18", { imp: { text: imp, owns: true } })),
-      done: fin === "murabaha" ? renderBi(msg("bank.collectionStepsWords.19", { imp: { text: imp } })) : fin === "trust_receipt" ? renderBi(msg("bank.collectionStepsWords.20", { imp: { text: imp } })) : renderBi(msg("bank.collectionStepsWords.21", { imp: { text: imp } })),
-      hint: fin === "murabaha" ? b("You release the documents once you have sold the goods to the importer.", "تفرجون عن المستندات بعد بيعكم البضاعة إلى المستورد.", "Вы выдаете документы после продажи товара импортеру.") : fin === "trust_receipt" ? b("You release the documents against the importer's signed trust receipt.", "تفرجون عن المستندات مقابل إيصال الأمانة الذي وقّعه المستورد.", "Вы выдаете документы под подписанную импортером сохранную расписку.") : b("You hand over the documents once the importer pays.", "تسلّمون المستندات عند سداد المستورد.", "Вы выдаете документы после оплаты импортером."),
+      name: fin === "trust_receipt" ? renderBi(msg("bank.collectionStepsWords.17", { imp: { text: imp, owns: true } })) : renderBi(msg("bank.collectionStepsWords.18", { imp: { text: imp, owns: true } })),
+      done: fin === "trust_receipt" ? renderBi(msg("bank.collectionStepsWords.20", { imp: { text: imp } })) : renderBi(msg("bank.collectionStepsWords.21", { imp: { text: imp } })),
+      hint: fin === "trust_receipt" ? b("You release the documents against the importer's signed trust receipt.", "تفرجون عن المستندات مقابل إيصال الأمانة الذي وقّعه المستورد.", "Вы выдаете документы под подписанную импортером сохранную расписку.") : b("You hand over the documents once the importer pays.", "تسلّمون المستندات عند سداد المستورد.", "Вы выдаете документы после оплаты импортером."),
       recorded: b("Recorded unpaid", "سُجّلت غير مسددة", "Записано как неоплаченное"), ended: settleEnded,
       record: viaEbl ? renderBi(msg("bank.collectionStepsWords.14", { imp: { text: imp, owns: true } })) : renderBi(msg("bank.collectionStepsWords.23", { imp: { text: imp, owns: true } })),
     },
@@ -283,7 +280,7 @@ export function collectionStepsWords(st: Readable & Partial<Pick<State, "bankSet
         : undefined,
       // (before it falls due only: from then on the step in hand says it fell due, plan.ts; both read "It fell due on 30
       // Dec … It falls due on 30 Dec", release run 353's walks, D468)
-      fallsDue: !act("dishonoured") && !due && maturity && kwDay(maturity) > kwDay(now) ? renderBi(msg("bank.collectionStepsWords.24", { maturity: { date: maturity } })) : undefined,
+      fallsDue: !act("dishonoured") && !due && maturity && homeDay(maturity) > homeDay(now) ? renderBi(msg("bank.collectionStepsWords.24", { maturity: { date: maturity } })) : undefined,
     },
     remit: {
       name: renderBi(msg("bank.collectionStepsWords.25", { sel: { text: sel } })), done: renderBi(msg("bank.collectionStepsWords.26", { sel: { text: sel } })),
@@ -345,7 +342,6 @@ export function draweeSaidWords(st: Pick<State, "orgs">, s: Shipment, set: BankS
     ? due ? marked(`the draft paid${on("en")}${theirs.en}`, `الكمبيالة مسدّدة${on("ar")}${theirs.ar}`, `тратту как оплаченную${on("ru")}${ruOf(theirs)}`)
       : da ? marked(`the draft accepted${on("en")}`, `الكمبيالة مقبولة${on("ar")}`, `тратту как акцептованную${on("ru")}`)
       : fin === "trust_receipt" ? marked(`the trust receipt signed${on("en")}${theirs.en}`, `إيصال الأمانة موقّعاً${on("ar")}${theirs.ar}`, `сохранную расписку как подписанную${on("ru")}${ruOf(theirs)}`)
-      : fin ? marked(`the Murabaha sale agreed${on("en")}${theirs.en}`, `بيع المرابحة موافقاً عليه${on("ar")}${theirs.ar}`, `продажу по мурабахе как согласованную${on("ru")}${ruOf(theirs)}`)
       : lc ? marked(`the request as settled${on("en")}${theirs.en}`, `الطلب مسوّى${on("ar")}${theirs.ar}`, `требование как исполненное${on("ru")}${ruOf(theirs)}`)
       : marked(`the request as paid${on("en")}${theirs.en}`, `الطلب مسدّداً${on("ar")}${theirs.ar}`, `требование как оплаченное${on("ru")}${ruOf(theirs)}`)
     : due ? b(`${you ? "You" : imp.en} refused to pay the accepted draft`, `${you ? "رفضتم" : `رفض المستورد ${imp.ar}`} سداد الكمبيالة المقبولة`, `${you ? "Вы отказались" : `${ruOf(imp)} отказался(-ась)`} оплатить акцептованную тратту`)
@@ -359,11 +355,10 @@ export function adviceWords(st: Pick<State, "orgs">, s: Shipment, set: BankSet) 
   const bank = short(st, set.to), da = s.payment === "cad" && s.collection === "da", fin = financedBy(s), total = adviceTotal(adv), what = requestName(s);
   const asks = both((l) => `${da ? (l === "en" ? `Draft for ${total}` : `كمبيالة بمبلغ ${total}`) : total}${!adv.payBy ? ""
     : fin === "trust_receipt" ? (l === "en" ? `, loan repaid by ${fmtDate(adv.payBy, "en")}` : `، ويُسدَّد القرض بحلول ${fmtDate(adv.payBy, "ar")}`)
-    : fin === "murabaha" ? (l === "en" ? `, price payable by ${fmtDate(adv.payBy, "en")}` : `، ويُسدَّد الثمن بحلول ${fmtDate(adv.payBy, "ar")}`)
     : `${l === "en" ? "," : "،"}${payByOf(adv.payBy)[l]}`}`);
   return {
     asks,
-    open: fin === "trust_receipt" ? b("Open the trust receipt", "افتحوا إيصال الأمانة", "Открыть сохранную расписку") : fin === "murabaha" ? b("Open the contract", "افتحوا العقد", "Открыть договор") : b("Open the request", "افتحوا الطلب", "Открыть требование"),
+    open: fin === "trust_receipt" ? b("Open the trust receipt", "افتحوا إيصال الأمانة", "Открыть сохранную расписку") : b("Open the request", "افتحوا الطلب", "Открыть требование"),
     // (with the presentation it went with)
     inline: renderBi(msg("check.place.same", { doc: { text: what }, here: { text: asks } })),
     title: renderBi(msg("bank.adviceWords.2", { bank: { text: bank, owns: true }, what: { text: what } })),
@@ -379,7 +374,7 @@ export function sendAdviceWords(st: Pick<State, "orgs" | "bankSets">, s: Shipmen
   const presenting = s.payment === "cad" && nextActs(s, set, st.bankSets).includes("presented");
   const again = presenting && (actsOf(set) ?? []).some((x) => x.kind === "unpaid");
   const da = s.payment === "cad" && s.collection === "da", lc = s.payment === "lc";
-  // (financed by the bank: what it sends is the trust receipt the importer signs, or the Murabaha contract it agrees)
+  // (financed by the bank: what it sends is the trust receipt the importer signs)
   const fin = financedBy(s), what = requestName(s), anew = !!adviceOf(set) && !presenting;
   return {
     // (in a step list the form says no title, and its line only when a new one would take the last one's place)
@@ -391,23 +386,21 @@ export function sendAdviceWords(st: Pick<State, "orgs" | "bankSets">, s: Shipmen
       : adviceOf(set) ? b(`Until the importer answers ${adviceOf(set)!.ref ?? `your ${fin ? what.en : "request"}`}, you can send a new ${fin ? what.en : "request"} in its place.`,
         `إلى أن يجيب المستورد على ${adviceOf(set)!.ref ?? (fin ? what.ar : "طلبكم")}، يمكنكم إرسال ${fin ? what.ar : "طلب جديد"} بديلاً عنه.`, `Пока импортер не ответил на ${adviceOf(set)!.ref ?? (fin ? ruOf(what) : "ваше требование")}, вы можете направить вместо него новое: ${fin ? ruOf(what) : "требование"}.`)
       : fin === "trust_receipt" ? b("Upload it as your system issues it. The importer signs it with you and marks it here, then you release the documents against it.", `ارفعوه كما يصدره نظامكم. يوقّعه المستورد لديكم ويعلّمه هنا، ثم تفرجون عن المستندات مقابله.`, "Загрузите ее в том виде, в каком ее выпускает ваша система. Импортер подписывает ее с вами и отмечает здесь, затем вы выдаете под нее документы.")
-      : fin === "murabaha" ? b("Upload it as your system issues it. The importer agrees it with you here, then you record the sale and release the documents.", `ارفعوه كما يصدره نظامكم. يوافق عليه المستورد معكم هنا، ثم تسجّلون البيع وتفرجون عن المستندات.`, "Загрузите его в том виде, в каком его выпускает ваша система. Импортер согласует его с вами здесь, затем вы записываете продажу и выдаете документы.")
       : b(`Upload it as your system issues it. The importer ${lc ? "settles" : da ? "accepts the draft" : "pays"} on it through you, and marks it here.`, `ارفعوه كما يصدره نظامكم. ${lc ? "يسوّي" : da ? "يقبل" : "يسدّد"} المستورد${da ? " الكمبيالة" : ""} بناءً عليه عبركم، ويعلّم ذلك هنا.`, `Загрузите его в том виде, в каком его выпускает ваша система. Импортер ${lc ? "производит расчет" : da ? "акцептует тратту" : "платит"} по нему через вас и отмечает это здесь.`),
     button: anew ? (fin ? renderBi(msg("bank.sendAdviceWords.6", { what: { text: what } })) : b("Upload a new request", "ارفعوا طلباً جديداً", "Загрузить новое требование")) : fin ? renderBi(msg("bank.sendAdviceWords.7", { what: { text: what } })) : b("Upload the request", "ارفعوا الطلب", "Загрузить требование"),
     sheetTitle: renderBi(msg("bank.sendAdviceWords.8", { what: { text: what }, buyer: { text: buyer } })),
-    // (named as what it is: a request for payment or for acceptance, the trust receipt, the Murabaha contract)
+    // (named as what it is: a request for payment or for acceptance, or the trust receipt)
     sheetName: b(upperFirst(what.en), what.ar, upperFirst(ruOf(what))),
     about: fin === "trust_receipt" ? renderBi(msg("bank.sendAdviceWords.9", { lc: { key: lc ? "yes" : "no" }, buyer: { text: buyer } }))
-      : fin ? b(`The bank's Murabaha contract for the goods it bought ${lc ? "under the credit" : "on the seller's documents"}. ${buyer.en} agrees it, and the bank sells it the goods on deferred payment.`, `عقد المرابحة من البنك على البضاعة التي اشتراها ${lc ? "بموجب الاعتماد" : "بمستندات البائع"}. يوافق عليه المستورد ${buyer.ar}، فيبيعه البنك البضاعة بثمن مؤجل.`, `Договор мурабахи банка на товары, купленные им ${lc ? "по аккредитиву" : "по документам продавца"}. ${ruOf(buyer)} согласовывает его, и банк продает ему товары с отсрочкой платежа.`)
       : da ? b("The bank's request to accept the draft, as its system issues it. It goes to the importer with the documents.", "طلب البنك قبول الكمبيالة كما يصدره نظامه. يصل إلى المستورد مع المستندات.", "Требование банка об акцепте тратты в том виде, в каком его выпускает его система. Оно направляется импортеру вместе с документами.") : undefined,
-    withIt: !presenting ? undefined : fin === "murabaha" ? b("The documents, for your Murabaha sale", "المستندات، لبيع المرابحة", "Документы для вашей продажи по мурабахе") : fin === "trust_receipt" ? b("The documents, released against the trust receipt", "المستندات، يُفرج عنها مقابل إيصال الأمانة", "Документы, выданные под сохранную расписку")
+    withIt: !presenting ? undefined : fin === "trust_receipt" ? b("The documents, released against the trust receipt", "المستندات، يُفرج عنها مقابل إيصال الأمانة", "Документы, выданные под сохранную расписку")
       : renderBi(msg("bank.sendAdviceWords.10", { da: { key: da ? "yes" : "no" } })),
   };
 }
 
 /**
  * What the importer's bank asks of it, as the bank's advice states it (bank-acts.tsx PresentationAnswer): the bill to
- * pay, the draft to accept, the trust receipt to sign or the Murabaha sale to agree; or, under a collection, refuse.
+ * pay, the draft to accept or the trust receipt to sign; or, under a collection, refuse.
  */
 /** The line over the importer's answer to its bank's request, as it answers: what it is asked, or, marking it done, the
  * question it confirms; refusing, none: the reason box is the whole of it (manual run E6, F16: "Pay USD 45,585 by ...
@@ -422,19 +415,18 @@ export function presentationAnswerWords(st: Pick<State, "orgs">, s: Shipment, se
   const adv = adviceOf(set), matures = maturityOf(set), total = adv ? adviceTotal(adv) : "";
   const said = ask === "maturity" ? maturityAnswer(set) : set.drawee;
   const fin0 = ask === "settle" || ask === "pay" ? financedBy(s) : undefined;
-  // financed by the bank: the importer signs its trust receipt, or agrees its Murabaha sale, and pays nothing now
+  // financed by the bank: the importer signs its trust receipt, and pays nothing now
   const fin = ask !== "accept" ? financedBy(s) : undefined;
   const by = (l: "en" | "ar" | "ru") => inLangOf(payByOf(adv?.payBy), l);
-  // (under financing, the day on the bank's document is the day the loan, or the Murabaha price, is repaid: never a day to sign by)
+  // (under financing, the day on the bank's document is the day the loan is repaid: never a day to sign by)
   const repaid = adv?.payBy ?? financingAnswer(s)?.due, rb = (l: "en" | "ar" | "ru") => (repaid ? (l === "en" ? ` by ${fmtDate(repaid, "en")}` : l === "ru" ? ` до ${fmtDate(repaid, "ru")}` : ` بحلول ${fmtDate(repaid, "ar")}`) : "");
   return {
     refuse: ask === "maturity" ? b("Tell the bank you won't pay", "أبلغوا البنك أنكم لن تسدّدوا", "Сообщить банку, что вы не будете платить") : ask === "accept" ? b("Refuse to accept", "ارفضوا القبول", "Отказаться от акцепта") : b("Refuse the documents", "ارفضوا المستندات", "Отказаться от документов"),
-    mark: fin0 === "murabaha" ? b("Mark it agreed", "علّموه موافقاً عليه", "Отметить согласованным") : fin0 === "trust_receipt" ? b("Mark it signed", "علّموه موقّعاً", "Отметить подписанной")
+    mark: fin0 === "trust_receipt" ? b("Mark it signed", "علّموه موقّعاً", "Отметить подписанной")
       : ask === "accept" ? b("Mark it accepted", "علّموها مقبولة", "Отметить акцептованной") : ask === "settle" ? b("Mark it settled", "علّموه مسوّى", "Отметить расчет произведенным") : b("Mark it paid", "علّموه مسدّداً", "Отметить оплаченным"),
     // asked before the mark goes, in place of what it is asked (the bank acts on it): what was done, and what follows (run
     // K3 on Test, 10 November: a bare "Confirm" under the same instruction)
-    confirm: fin0 === "murabaha" ? renderBi(msg("bank.presentationAnswerWords.1", { bank: { text: bank, owns: true } }))
-      : fin0 === "trust_receipt" ? renderBi(msg("bank.presentationAnswerWords.2", { bank: { text: bank, owns: true } }))
+    confirm: fin0 === "trust_receipt" ? renderBi(msg("bank.presentationAnswerWords.2", { bank: { text: bank, owns: true } }))
       : ask === "accept" ? renderBi(msg("bank.presentationAnswerWords.3", { bank: { text: bank } }))
       : ask === "maturity" ? renderBi(msg("bank.presentationAnswerWords.9", { total: { code: `${total}` }, bank: { text: bank }, adv: { key: adv ? "yes" : "no" } }))
       // (the amount where the bank's request states it; without one, what it is for)
@@ -446,7 +438,6 @@ export function presentationAnswerWords(st: Pick<State, "orgs">, s: Shipment, se
     waiting: !adv && ask !== "maturity" ? { title: renderBi(msg("lead.planOf.164", { owns: { text: bank, owns: true }, requestName: { text: requestName(s) } })), body: renderBi(msg("bank.presentationAnswerWords.7", { bank: { text: bank }, requestName: { text: requestName(s) } })) } : undefined,
     what: !adv && ask !== "maturity" ? undefined
       : fin === "trust_receipt" ? b(`Sign ${owns(bank.en)} trust receipt for ${total}. Its import loan pays for the documents, and you repay the loan${rb("en")}. Then mark it signed, and the bank releases the documents to you against it.`, `وقّعوا إيصال الأمانة لدى ${bank.ar} بمبلغ ${total}. يسدّد قرض الاستيراد قيمة المستندات، وتسدّدون القرض${rb("ar")}. ثم علّموه موقّعاً، فيفرج البنك عن المستندات إليكم مقابله.`, `Подпишите сохранную расписку ${ruOf(bank)} на ${total}. Его импортный кредит оплачивает документы, а вы погашаете кредит${rb("ru")}. Затем отметьте ее подписанной, и банк выдаст вам документы под нее.`)
-      : fin === "murabaha" ? b(`Agree ${owns(bank.en)} Murabaha sale. The bank buys the goods and sells them to you, payable${rb("en") || " later"}. Then mark it agreed, and the bank records its sale to you and releases the documents.`, `وافقوا على بيع المرابحة من ${bank.ar}. يشتري البنك البضاعة ويبيعها لكم بثمن مؤجل${rb("ar")}. ثم علّموه موافقاً عليه، فيسجّل البنك بيعه إليكم ويفرج عن المستندات.`, `Согласуйте продажу по мурабахе с ${ruOf(bank)}. Банк покупает товар и продает его вам с оплатой${rb("ru") || " позже"}. Затем отметьте ее согласованной, и банк запишет продажу вам и выдаст документы.`)
       : ask === "maturity" ? renderBi(msg("bank.presentationAnswerWords.11", { total: { code: `${total}` }, matures: { date: matures }, bank: { text: bank }, adv: { key: adv ? "yes" : "no" } }))
       : ask === "accept" ? b(`Sign your acceptance on the draft at ${bank.en}${by("en")}, then mark it accepted. The bank releases the documents to you against it.`, `وقّعوا قبولكم على الكمبيالة لدى ${bank.ar}${by("ar")}، ثم علّموها مقبولة. ويفرج البنك عن المستندات إليكم مقابلها.`, `Подпишите акцепт тратты в ${ruOf(bank)}${by("ru")}, затем отметьте ее акцептованной. Банк выдаст вам документы под нее.`)
       : b(`Pay ${total}${by("en")} through ${bank.en}, at the branch or in its online banking, as its request says. Then mark it ${ask === "settle" ? "settled" : "paid"}: the bank releases the documents to you once it has the funds.`, `سدّدوا ${total}${by("ar")} عبر ${bank.ar}، في الفرع أو عبر خدماته المصرفية الإلكترونية، كما يذكر طلبه. ثم علّموه ${ask === "settle" ? "مسوّى" : "مسدّداً"}: ويفرج البنك عن المستندات إليكم بعد وصول المبلغ إليه.`, `Оплатите ${total}${by("ru")} через ${ruOf(bank)} — в отделении или в онлайн-банке, как указано в его требовании. Затем отметьте ${ask === "settle" ? "расчет произведенным" : "оплату произведенной"}: банк выдаст вам документы после поступления средств.`),

@@ -1,7 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { resetEnv, setEnv } from "@core/env";
-import { OPERATOR } from "@core/gov";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -37,13 +36,4 @@ describe("a vehicle's type approval", () => {
     expect(asked(id, "ningbo")).not.toContain("TYPE");
   });
 
-  it("a file opened while a rule a release retired was asked loses it, unless it was sent", () => {
-    const id = cars(), s = file(id);
-    st.rules.push({ ...st.rules.find((r) => r.id === "G-COC")!, id: "G-KTIR", type: "KTIR", active: true });
-    s.checklist.push({ ...item(id, "INV")!, key: "k-ktir", rule: "G-KTIR", type: "KTIR", owner: "ningbo", addedBy: "rules", state: "to_submit", doc: undefined });
-    const out = COMMANDS.publishRules(st, { org: OPERATOR, person: "" }) as { retired: string[] };
-    expect(out.retired).toEqual(["G-KTIR"]);
-    expect(item(id, "KTIR")).toBeUndefined();
-    expect(item(id, "TYPE")).toBeTruthy();
-  });
 });

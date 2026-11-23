@@ -1,6 +1,6 @@
 import { msg, renderBi } from "./msg";
 import { type Bi, lowerFirst, listIn, ruOf } from "../i18n";
-import { kwDay, relDays } from "../format";
+import { homeDay, relDays } from "../format";
 import { heldBack } from "./bank";
 import { itemsNamed } from "./catalog";
 import { cmpDate, dueOf, fileParties, hasArrived, isActionable, isOverdue, shippedBy } from "./engine";
@@ -58,7 +58,7 @@ export function dueOn(st: State, s: Shipment, org: string, a: Actor, now: number
  * goods that arrive first (W6: fifteen files all due today, in no order). */
 export const dueAcross = (st: State, files: Shipment[], org: string, a: Actor, now: number, own = false) =>
   files.flatMap((s) => dueOn(st, s, org, a, now, own).map((g) => ({ s, ...g })))
-    .sort((x, y) => cmpDate(x.data.at ? kwDay(x.data.at) : undefined, y.data.at ? kwDay(y.data.at) : undefined) || cmpDate(x.s.eta, y.s.eta));
+    .sort((x, y) => cmpDate(x.data.at ? homeDay(x.data.at) : undefined, y.data.at ? homeDay(y.data.at) : undefined) || cmpDate(x.s.eta, y.s.eta));
 
 // The home screens' lists (components/sila/overview.tsx, the menu's count): the files an organisation is on, and the
 // ones whose next step is this person's.

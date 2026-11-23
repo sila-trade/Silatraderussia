@@ -11,8 +11,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { beforeAll } from "vitest";
 
 // A licensed plant's inputs are exempt from duty (GCC Unified Industrial Regulation, Kuwait Law 22/2009 Art. 17(1)).
-// PAI approves the plant's inputs once, by tariff code (its industrial exemption certificate), and each import is an
-// exemption drawn on it, which PAI sends to the customs system on the importer's application; customs applies it on the
+// Minpromtorg's conclusion that process equipment has no Russian analogue (Tax Code Art. 150(7)), by tariff code, and each
+// import is an exemption drawn on it, which the importer claims; customs applies it on the
 // declaration. The importer keeps the certificate on its account and records each shipment's exemption on the file:
 // the duty estimate leaves out the lines it covers, and the declaration sheet cites it.
 
@@ -29,12 +29,12 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("the industrial exemption", () => {
   it("is the importer's certificate on its account, with the tariff codes it lists, its own to give and to read", () => {
-    expect(() => COMMANDS.setIndustry(st, broker, { ref: "PAI-IE-1", on: AT, codes: ["9405"] })).toThrow(expect.objectContaining({ code: "not_yours" }));
+    expect(() => COMMANDS.setIndustry(st, broker, { ref: "MPT-IE-1", on: AT, codes: ["9405"] })).toThrow(expect.objectContaining({ code: "not_yours" }));
     expect(() => COMMANDS.setIndustry(st, imp, { ref: " ", on: AT, codes: ["9405"] })).toThrow(expect.objectContaining({ code: "no_ref" }));
-    expect(() => COMMANDS.setIndustry(st, imp, { ref: "PAI-IE-1", on: AT, codes: ["94"] })).toThrow(expect.objectContaining({ code: "bad_codes" }));
-    expect(() => COMMANDS.setIndustry(st, imp, { ref: "PAI-IE-1", on: "2099-01-01", codes: ["9405"] })).toThrow(expect.objectContaining({ code: "bad_day" }));
-    COMMANDS.setIndustry(st, imp, { ref: "PAI-IE-1", on: AT, codes: [code().slice(0, 4), "3901"] });
-    expect(st.orgs.kap.industry).toMatchObject({ ref: "PAI-IE-1", codes: [code().slice(0, 4), "3901"], by: imp.person });
+    expect(() => COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: AT, codes: ["94"] })).toThrow(expect.objectContaining({ code: "bad_codes" }));
+    expect(() => COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: "2099-01-01", codes: ["9405"] })).toThrow(expect.objectContaining({ code: "bad_day" }));
+    COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: AT, codes: [code().slice(0, 4), "3901"] });
+    expect(st.orgs.kap.industry).toMatchObject({ ref: "MPT-IE-1", codes: [code().slice(0, 4), "3901"], by: imp.person });
     expect(industryLines(st, file())).toEqual([code()]);
     // removed, nothing is covered
     COMMANDS.setIndustry(st, imp, null);
@@ -45,27 +45,27 @@ describe("the industrial exemption", () => {
   it("is recorded for a shipment once, under the certificate: the estimate leaves its lines out and the sheet cites it", () => {
     // nothing to record without a certificate covering the goods
     expect(canRecordIndustry(st, file(), imp)).toBe(false);
-    COMMANDS.setIndustry(st, imp, { ref: "PAI-IE-1", on: AT, codes: ["3901"] });
+    COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: AT, codes: ["3901"] });
     expect(canRecordIndustry(st, file(), imp)).toBe(false);
-    COMMANDS.setIndustry(st, imp, { ref: "PAI-IE-1", on: AT, codes: [code().slice(0, 6)] });
+    COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: AT, codes: [code().slice(0, 6)] });
     expect(canRecordIndustry(st, file(), imp)).toBe(true);
     expect(canRecordIndustry(st, file(), broker)).toBe(false);
     const before = sheetDuty(st, file());
     expect(before.each.some((x) => x.exempt)).toBe(false);
     expect(() => COMMANDS.recordIndustry(st, imp, FILE, " ")).toThrow(expect.objectContaining({ code: "no_ref" }));
     COMMANDS.recordIndustry(st, imp, FILE, "B9-2026-55101");
-    expect(file().dutyExempt).toMatchObject({ basis: "industry", ref: "B9-2026-55101", cert: "PAI-IE-1", codes: [code()], by: imp.person });
-    expect(file().events.some((e) => /recorded PAI's industrial exemption B9-2026-55101 for this shipment, under certificate PAI-IE-1/.test(e.action.en))).toBe(true);
+    expect(file().dutyExempt).toMatchObject({ basis: "industry", ref: "B9-2026-55101", cert: "MPT-IE-1", codes: [code()], by: imp.person });
+    expect(file().events.some((e) => /recorded the VAT exemption for process equipment B9-2026-55101 for this shipment, under the Ministry's conclusion MPT-IE-1/.test(e.action.en))).toBe(true);
     // the lines it covers owe nothing in Sila's estimate
     const after = sheetDuty(st, file());
     expect(after.each.filter((x, i) => file().lines[i]?.hs === code() || x.exempt).every((x) => x.exempt && x.rate === 0)).toBe(true);
-    expect(after.kwd).toBeLessThan(before.kwd);
+    expect(after.rub).toBeLessThan(before.rub);
     const said = dutySaid(st, file(), words);
-    expect(said).toMatch(/PAI's industrial exemption B9-2026-55101/);
+    expect(said).toMatch(/the VAT exemption for process equipment B9-2026-55101/);
     // the broker is told and claims it on the declaration, from the sheet
-    expect(st.notices.some((n) => n.org === "bahar" && n.title.en.endsWith(`recorded PAI's industrial exemption · ${FILE}`) && /claim it on the declaration/.test(n.body.en))).toBe(true);
-    const row = sheetRows(st, file(), st.orgs.bahar, words).find((r) => r.k === "Industrial exemption (PAI)");
-    expect(row).toMatchObject({ v: expect.stringMatching(/^B9-2026-55101 · .* · certificate PAI-IE-1$/), group: "documents" });
+    expect(st.notices.some((n) => n.org === "bahar" && n.title.en.endsWith(`recorded the VAT exemption for process equipment · ${FILE}`) && /claim it on the declaration/.test(n.body.en))).toBe(true);
+    const row = sheetRows(st, file(), st.orgs.bahar, words).find((r) => r.k === "VAT exemption for process equipment (Minpromtorg)");
+    expect(row).toMatchObject({ v: expect.stringMatching(/^B9-2026-55101 · .* · certificate MPT-IE-1$/), group: "documents" });
     // once
     expect(canRecordIndustry(st, file(), imp)).toBe(false);
     expect(() => COMMANDS.recordIndustry(st, imp, FILE, "B9-2026-55102")).toThrow(expect.objectContaining({ code: "not_now" }));

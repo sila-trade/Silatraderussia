@@ -80,7 +80,7 @@ export type Org = {
   signatories?: string[];
   /** A shipping line or NVOCC: its carrier code (SMDG for lines, SCAC from NMFTA for NVOCCs) and its standard terms. */
   carrier?: { code: string; provider: "SMDG" | "NMFTA"; terms?: string };
-  /** A supplier licensed in a free zone: goods coming out of one count as foreign goods (GCC Common Customs Law Art. 85, 88). */
+  /** A supplier licensed in a free zone: goods coming out of one count as foreign goods (ТК ЕАЭС ст. 201, 205). */
   freeZone?: Bi;
   /** A foreign supplier: consignments an agency refused, as recorded from the agency's system (its record of failures). */
   refused?: { org: string; at: string; ref: string; outcome: Outcome; goods: Bi; file?: string }[];
@@ -212,7 +212,7 @@ export type JoinAsk = { id: string; link: string; post?: string; name: string; e
  * A post's own way of working, set by its head. `notice`: the days before arrival the head asks a file to be sent, once
  * a head sets them (`noticeBy`): no rule sets a pre-arrival notice, each administration sets its own (WTO Trade
  * Facilitation Agreement Art. 7.1), so there is none until then. What a file needs is not a post's: the documents a
- * declaration needs are the law's and the Director General's (GCC Common Customs Law Art. 48), the same at every post.
+ * declaration needs are the law's and the Director General's (ТК ЕАЭС ст. 108), the same at every post.
  */
 export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string } };
 
@@ -240,16 +240,16 @@ export const DOC_TYPES = [
   "BKRQ", "BKCF", "SI", "VGM", "DGD", "MATE", "LOI", "DN", "DMG", "SURVEY", "TEMP", "MASTER", "SHIPADV",
   // commercial
   "INV", "PROFORMA", "PL", "WEIGHT", "PO", "ORSP", "CONTRACT", "BOM", "FREIGHT", "BENCERT",
-  // origin (the GCC and Arab certificates are forms of COO)
+  // origin (the EAEU's preferential forms are forms of COO)
   "COO",
   // certificates, permits and approvals
-  "HEALTH", "PHYTO", "VET", "HALAL", "FOOD", "PAAF", "SGR", "MOH", "RELREQ", "KTIR", "GTEC", "COC", "TYPE", "DOCONF", "CHEM", "AGENCY", "VEHEX", "SDS", "COA", "FUMIGATION", "INSPECTION", "DUALUSE", "FREESALE", "CITES",
+  "HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "SGR", "REGCERT", "COC", "TYPE", "DOCONF", "AGENCY", "SDS", "COA", "FUMIGATION", "INSPECTION", "DUALUSE", "FREESALE", "CITES",
   // finance and insurance
   "LC", "BOE", "PN", "GUARANTEE", "INSCERT", "INSPOL", "CLAIM", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "FINLETTER",
   // company papers
-  "CR", "IL", "SIG", "MANDATE", "KCCI", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "KPALIC", "AGENTAPPT", "CARRIAGE",
+  "CR", "IL", "SIG", "MANDATE", "CHAMBERCERT", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE",
   // customs and port
-  "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE", "NODISPOSE",
+  "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE",
   // general
   "COVER", "NOTE", "VCOPY", "WARRANTY", "CHARTER", "INTENT", "OTHER",
 ] as const;
@@ -270,10 +270,9 @@ export type Payment = (typeof PAYMENT_KINDS)[number];
 /**
  * How the importer's bank finances the goods, where it pays for them through a credit or a collection against payment:
  * an import loan against a trust receipt (the bank pays, and releases the documents against the importer's trust
- * receipt, repaid later), or Murabaha (the bank buys the goods, the transport document made out to its order, and sells
- * them to the importer on deferred payment before releasing the documents: AAOIFI Shari'ah Standard No. 8).
+ * receipt, repaid later).
  */
-export const FINANCING = ["trust_receipt", "murabaha"] as const;
+export const FINANCING = ["trust_receipt"] as const;
 export type Financing = (typeof FINANCING)[number];
 /** A documentary collection: documents against payment (D/P) or against acceptance of a draft (D/A), URC 522 Art. 7. */
 export const COLLECTIONS = ["dp", "da"] as const;
@@ -306,7 +305,7 @@ export type Line = {
   /** its invoice's currency, where the file's invoices are in more than one (docOf joining them): each line is converted
    *  at its own currency's rate, never added to another currency's */
   currency?: string;
-  /** food, as the packing list gives each item (PAFN Resolution 6/2023 Art. 15): its batch, production and expiry dates */
+  /** food, as the packing list gives each item (ТР ТС 022/2011): its batch, production and expiry dates */
   batch?: string;
   produced?: string;
   expires?: string;
@@ -893,7 +892,7 @@ export type Shipment = {
   multimodal?: true;
   /**
    * The declaration from the GCC port where the goods first entered states they passed on in transit, under seal, the
-   * duty unpaid there (GCC Common Customs Law Arts. 69-73): it is a transit declaration, and every screen names it so
+   * duty unpaid there (ТК ЕАЭС ст. 142–144): it is a transit declaration, and every screen names it so
    * (catalog.ts docOn); Kuwait collects the duty. Kept from its sender's answer as it comes in (actions.ts submitDocument).
    */
   transit?: true;
@@ -923,12 +922,10 @@ export type Shipment = {
   originalsSent?: { by: string; at: string; courier?: string; ref?: string; what?: OriginalsSet };
   /**
    * The importer asked its bank to finance the goods (types.ts FINANCING): the bank's decision, under its reference and
-   * with the day the financing is repaid, recorded by the bank or by the importer from the bank's letter (`recordedBy`);
-   * under Murabaha, the bank's sale of the goods to the importer, before it releases the documents.
+   * with the day the financing is repaid, recorded by the bank or by the importer from the bank's letter (`recordedBy`).
    */
   financing?: { kind: Financing; at: string; by: string;
-    answer?: { granted: boolean; ref: string; at: string; by: string; recordedBy: string; due?: string; reason?: string };
-    sold?: { ref: string; at: string; by: string; recordedBy: string } };
+    answer?: { granted: boolean; ref: string; at: string; by: string; recordedBy: string; due?: string; reason?: string } };
   /** opened once the goods had already left (the importer came to Sila mid-shipment): the deal was struck and, paid in
    * advance, paid, so nothing waits for the proforma or the payment (bank.ts proformaPending, advancePending) */
   shippedAtOpening?: true;
@@ -1020,8 +1017,7 @@ export type Shipment = {
   /**
    * The party the importer left the customs clearance to as it opened the file: its forwarder, the shipping line or its
    * agent (door delivery), or the supplier under D terms. It names the brokerage that clears the goods (`named`); the
-   * importer signs that brokerage's appointment, the authorisation being the goods owner's (GCC Common Customs Law Arts.
-   * 110–111).
+   * importer signs that brokerage's appointment, the authorisation being the goods owner's (ТК ЕАЭС ст. 401, 404).
    */
   clearance?: { by: string; as: ClearanceBy; at: string; named?: { broker: string; by: string; at: string } };
   /** The bill of lading being prepared and issued in Sila. */
@@ -1345,7 +1341,7 @@ export type State = {
   /** each post's integrity brief for each month, kept by Sila (the post's head and Sila's admins see them) */
   briefs?: Brief[];
   /** the Central Bank of Kuwait's exchange rates in use: dinars per unit of each currency, and the day they are for */
-  fx?: { date: string; source: string; kwd: Record<string, number> };
+  fx?: { date: string; source: string; rub: Record<string, number> };
   /** FATF's lists as last read (server/src/reference/country-risk.ts), so the browser weighs countries as the server does */
   countryRisk?: { asOf: string; source: Bi; callForAction: string[]; monitored: string[] };
   /** what the regulation watcher found at the government sources Sila's rules rest on, for Sila's reviewer (ADR 0016) */
@@ -1396,7 +1392,7 @@ export type RegSource = {
   /** why the last check failed, while it fails */
   error?: string;
   /** the publisher's site answers only from Kuwait: read once Sila runs there */
-  kuwaitOnly?: true;
+  homeOnly?: true;
 };
 
 /**

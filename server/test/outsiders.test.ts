@@ -119,13 +119,13 @@ describe("a command on a file, from a company with no part in it", () => {
   });
 
   it("customs opening and reviewing a file: only once it is sent, by any officer", () => {
-    const officer = { org: "kgac", person: "p-enezi" };
+    const officer = { org: "fts", person: "p-enezi" };
     for (const name of ["viewPack", "markReviewed"]) {
       expect(() => run(name)(structuredClone(st), officer, "SF-26-0398")).not.toThrow();
       // (every officer sees a file sent to customs, at whichever post it arrives: one not sent yet is no officer's)
       expect(file("SF-26-0409").customs.shared).toBe(false);
       for (const o of outsidersFor(name, "SF-26-0409")) refused(name, o, ["SF-26-0409"]);
-      for (const p of Object.values(st.people).filter((x) => x.org === "kgac")) refused(name, { org: "kgac", person: p.id }, ["SF-26-0409"]);
+      for (const p of Object.values(st.people).filter((x) => x.org === "fts")) refused(name, { org: "fts", person: p.id }, ["SF-26-0409"]);
     }
   });
 

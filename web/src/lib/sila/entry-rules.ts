@@ -1,7 +1,7 @@
 // The document form's rules, apart from its screen (components/sila/entry.tsx): where a form starts, what it asks and
 // refuses, and what it sends. In the core, so the rules are tested where they are kept.
 import { countOf, msg, renderBi } from "./msg";
-import { homeAt, kwDay } from "../format";
+import { homeAt, homeDay } from "../format";
 import type { Entered } from "./actions";
 import { DOC_GROUPS, incotermOf, isBill, POSTS, TRANSPORT_ITEMS } from "./catalog";
 import { asksBank } from "./engine";
@@ -88,11 +88,9 @@ export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | 
   if (CHARGES.includes(type)) Object.assign(e, { issuingBody: "", currency: "" });
   if (COVERS_GOODS.includes(type)) Object.assign(e, { covers: {} });
   if (type === "HEALTH") Object.assign(e, { verifyRef: "", produced: "" });
-  if (type === "GTEC") Object.assign(e, { verifyRef: "", covers: { models: [] } });
-  // a type approval covers every unit of the types it names (CITRA Decision 153/2021, Art. 11)
+  // a type approval covers every unit of the types it names
   if (type === "TYPE") Object.assign(e, { covers: { models: [] } });
-  if (type === "KTIR") Object.assign(e, { body: "", inspectedAt: "", ter: { number: "", tested: "" }, covers: { models: [] } });
-  // a declaration of conformity: what it rests on (CITRA Decision 153/2021, Arts. 6–7), the report or certificate behind it
+  // a declaration of conformity: what it rests on (Decision No. 44 of the EEC Council: its schemes), the report or certificate behind it
   if (type === "DOCONF") Object.assign(e, { body: "", ter: { number: "", tested: "" }, covers: { models: [] } });
   if (PAPER.includes(type) && org) Object.assign(e, { holder: org, issuingBody: "", validUntil: "" });
   // a letter of credit states its own terms, its issuing bank among them
@@ -119,8 +117,8 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
     const v = was[k];
     if (v !== undefined && v !== null && v !== "" && !(k === "lines" && !(v as unknown[]).length)) out[k] = JSON.parse(JSON.stringify(v));
   }
-  for (const k of ["date", "validUntil", "produced", "inspectedAt", "latestShipment", "creditBy", "freeUntil"]) if (typeof was[k] === "string" && was[k]) out[k] = kwDay(was[k] as string);
-  if (prev.ter) out.ter = { number: prev.ter.number, tested: kwDay(prev.ter.tested) };
+  for (const k of ["date", "validUntil", "produced", "inspectedAt", "latestShipment", "creditBy", "freeUntil"]) if (typeof was[k] === "string" && was[k]) out[k] = homeDay(was[k] as string);
+  if (prev.ter) out.ter = { number: prev.ter.number, tested: homeDay(prev.ter.tested) };
   for (const k of ["issuingBody", "pol", "pod"] as const) if (prev[k]?.en) out[k] = prev[k]!.en;
   // a new version of a credit says whether it amends it (the bank's amendment number) or corrects the upload; an
   // amendment that waits for the beneficiary is corrected by sending it again, under its own number (D438)
@@ -167,7 +165,7 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ar: str
   const said = (x?: { say: Bi }) => (x ? tx(x.say.en, x.say.ar, x.say.ru) : null);
   if (needs[0]?.key === "number") return said(needs[0]);
   // as the server holds it: a document isn't dated after today (a day's grace for an issuer ahead of Kuwait)
-  if (e.date && e.date.slice(0, 10) > kwDay(new Date(clock() + 864e5).toISOString())) return tx("The document is dated after today: correct the date to sign it.", "تاريخ المستند بعد اليوم: صحّحوا التاريخ لتوقيعه.", "Документ датирован будущим числом: исправьте дату, чтобы подписать его.");
+  if (e.date && e.date.slice(0, 10) > homeDay(new Date(clock() + 864e5).toISOString())) return tx("The document is dated after today: correct the date to sign it.", "تاريخ المستند بعد اليوم: صحّحوا التاريخ لتوقيعه.", "Документ датирован будущим числом: исправьте дату, чтобы подписать его.");
   const k = kindOf(type);
   if (k) {
     const lines = e.lines ?? [];

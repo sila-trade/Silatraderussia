@@ -6,7 +6,7 @@ import { partAr } from "./parties";
 import type { Doc, Shipment, State } from "./types";
 import { surrenderAsk } from "./bills";
 import { docIn, rowDoc } from "./rows";
-import { advanceReceivedOf, advanceSentOf, cancelAccepted, cancelAnswer, cancelSent, creditCancelOf, financingAnswer, financingGranted, financingKind, financingOf, financingSold } from "./money";
+import { advanceReceivedOf, advanceSentOf, cancelAccepted, cancelAnswer, cancelSent, creditCancelOf, financingAnswer, financingGranted, financingOf } from "./money";
 
 // What the cards for a file's single acts say (surrender.tsx, credit-cancel.tsx, financing.tsx, advance-payment.tsx):
 // where each stands and the act's title, as functions of the file and of who reads it (the owner, 5 November: every
@@ -69,12 +69,12 @@ export function financingWords(st: Pick<State, "orgs">, s: Shipment, viewer?: st
   const f = financingOf(s), bank = short(st, s.bank, b("your bank", "بنككم", "ваш банк")), a = financingAnswer(s);
   // (said to the bank itself, its own decision is "you"; the bank's reference with it, granted or declined)
   const own = !!viewer && viewer === s.bank, ref = a?.ref ? ` (${a.ref})` : "";
-  const kind = financingKind(s) === "murabaha" ? b("Murabaha", "مرابحة", "Мурабаха") : b("Import loan against a trust receipt", "قرض استيراد مقابل إيصال أمانة", "Импортный кредит под сохранную расписку");
+  const kind = b("Import loan against a trust receipt", "قرض استيراد مقابل إيصال أمانة", "Импортный кредит под сохранную расписку");
   return {
     where: !f ? undefined : !a ? (!s.bank ? renderBi(msg("acts.financingWords.1", { at: { date: f.at } }))
       : own ? renderBi(msg("acts.financingWords.2", { at: { date: f.at } })) : renderBi(msg("acts.financingWords.3", { bank: { text: bank }, at: { date: f.at } })))
-      : financingGranted(s) ? b(`${own ? "You granted it" : `Granted by ${bank.en}`}, reference ${a.ref}${a.due ? `, ${financingKind(s) === "murabaha" ? "its price payable by" : "repaid by"} ${fmtDate(a.due, "en")}` : ""}.${financingSold(s) ? ` Sold to ${short(st, s.importer).en} under contract ${financingSold(s)!.ref} on ${fmtDate(financingSold(s)!.at, "en")}.` : ""}`,
-        `${own ? "منحتموه" : `منحه ${bank.ar}`}، المرجع ${a.ref}${a.due ? `، ${financingKind(s) === "murabaha" ? "وثمنها مستحق بحلول" : "ويُسدَّد بحلول"} ${fmtDate(a.due, "ar")}` : ""}.${financingSold(s) ? ` بِيعت البضاعة بموجب العقد ${financingSold(s)!.ref} في ${fmtDate(financingSold(s)!.at, "ar")}.` : ""}`, `${own ? "Вы его предоставили" : `Предоставлено: ${ruOf(bank)}`}, номер ${a.ref}${a.due ? `, ${financingKind(s) === "murabaha" ? "цена к оплате до" : "погашение до"} ${fmtDate(a.due, "ru")}` : ""}.${financingSold(s) ? ` Продано ${ruOf(short(st, s.importer))} по договору ${financingSold(s)!.ref} ${fmtDate(financingSold(s)!.at, "ru")}.` : ""}`)
+      : financingGranted(s) ? b(`${own ? "You granted it" : `Granted by ${bank.en}`}, reference ${a.ref}${a.due ? `, repaid by ${fmtDate(a.due, "en")}` : ""}.`,
+        `${own ? "منحتموه" : `منحه ${bank.ar}`}، المرجع ${a.ref}${a.due ? `، ويُسدَّد بحلول ${fmtDate(a.due, "ar")}` : ""}.`, `${own ? "Вы его предоставили" : `Предоставлено: ${ruOf(bank)}`}, номер ${a.ref}${a.due ? `, погашение до ${fmtDate(a.due, "ru")}` : ""}.`)
       : own ? b(`You declined it${ref}: ${trim(a.reason ?? "")}.`, `اعتذرتم عنه${ref}: ${trim(a.reason ?? "")}.`, `Вы отказали${ref}: ${trim(a.reason ?? "")}.`) : b(`Declined by ${bank.en}${ref}: ${trim(a.reason ?? "")}.`, `اعتذر ${bank.ar}${ref}: ${trim(a.reason ?? "")}.`, `${ruOf(bank)} отказал(а)${ref}: ${trim(a.reason ?? "")}.`),
     // the file's key fact: what was asked, and the bank's decision once it is in
     fact: !f ? undefined : !a ? kind : financingGranted(s) ? fragment(msg("acts.financingWords.4", { kind: { text: kind }, bank: { text: bank }, ref: { code: `${ref}` } })) : fragment(msg("acts.financingWords.5", { kind: { text: kind }, bank: { text: bank } })),

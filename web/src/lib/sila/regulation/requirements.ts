@@ -79,7 +79,6 @@ export type Requirement = {
   onList?: Bi;
   /** a prohibition on goods more than this many years past the year of manufacture the invoice gives (Line.year),
    * counted to the year the goods arrive: Sila decides it once the year is on the invoice */
-  maxAge?: number;
 };
 
 const R = (id: string, body: BodyId, when: Trigger, kind: Requirement["kind"], what: Bi, stage: Requirement["stage"], citeTo: Cite[], basis: Requirement["basis"], x: Partial<Requirement> = {}): Requirement =>
@@ -116,7 +115,7 @@ export const REQUIREMENTS: Requirement[] = [
   R("origin-proof", "ru-fts", { preference: true }, "document", ru("For the tariff preference: a certificate of origin on form A issued by the authorised body of the country the goods are of, or, for a consignment whose customs value is no more than the equivalent of EUR 5,000, a declaration of origin on the commercial documents",
     "Для тарифной преференции: сертификат о происхождении товара формы «А», выданный уполномоченным органом страны происхождения, либо для партии таможенной стоимостью не более суммы, эквивалентной 5 000 евро, декларация о происхождении товара в коммерческих документах"),
     "with-documents", [...cite("eaeu-treaty", "36"), ...pref("A1-24", "A1-27", "A1-32", "A1-65")], "text", { doc: "COO", by: "exporter" }),
-  R("restricted", "ru-fts", { kgac: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] }, "approval", ru("Goods under bans and restrictions are released only once they are met: the documents that show it, or their particulars, with the declaration",
+  R("restricted", "ru-fts", { agency: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] }, "approval", ru("Goods under bans and restrictions are released only once they are met: the documents that show it, or their particulars, with the declaration",
     "Товары, в отношении которых установлены запреты и ограничения, выпускаются при их соблюдении: документы, подтверждающие соблюдение, или сведения о них — с декларацией"),
     "before-release", tk("7"), "text", { by: "agency" }),
   R("embargo", "ru-gov", { all: [{ hs: EMBARGO }, { country: EMBARGO_COUNTRIES }, { not: { from: "2027-01-01" } }] }, "prohibition",
@@ -126,30 +125,30 @@ export const REQUIREMENTS: Requirement[] = [
       onList: ru("The list's exceptions (pedigree animals, seed potatoes and seed, lactose-free dairy for diets, baby food ingredients within the allowed volume) are the customs' and the Ministry of Agriculture's to apply", "Исключения перечня (племенные животные, семенной картофель и семена, безлактозная молочная продукция для диетического питания, сырье для детского питания в разрешенном объеме) применяют таможня и Минсельхоз") }),
 
   // ---------------------------------------------------------------- veterinary control (Россельхознадзор, mark 1)
-  R("vet-control", "ru-rsn", { kgac: [1, 13] }, "inspection", ru("Veterinary control at the border post: documentary, physical and laboratory (the Regulation on veterinary control, points 3.6, 3.14, 7.2), and the decision on the import",
+  R("vet-control", "ru-rsn", { agency: [1, 13] }, "inspection", ru("Veterinary control at the border post: documentary, physical and laboratory (the Regulation on veterinary control, points 3.6, 3.14, 7.2), and the decision on the import",
     "Ветеринарный контроль в пункте пропуска: документарный, физический и лабораторный (Положение о едином порядке ветеринарного контроля, п. 3.6, 3.14, 7.2), и решение о ввозе"),
     "on-arrival", [...vet317, ...vetLaw("14")], "text", { by: "agency", unmet: { what: ru("Goods not allowed in are taken out by their owner (point 9.4)", "Товары, ввоз которых не разрешен, вывозятся их владельцем (п. 9.4 Положения)"), cite: vet317 } }),
-  R("vet-certificate", "ru-rsn", { kgac: [1] }, "document", ru("The exporting country's veterinary certificate for each consignment, in Russian and the exporting country's language (points 3.8, 6.3)",
+  R("vet-certificate", "ru-rsn", { agency: [1] }, "document", ru("The exporting country's veterinary certificate for each consignment, in Russian and the exporting country's language (points 3.8, 6.3)",
     "Ветеринарный сертификат страны-экспортера на каждую партию, оформленный на русском языке и языке страны-экспортера (п. 3.8, 6.3 Положения)"),
     "with-documents", vet317, "text", { doc: "VET", by: "exporter", unmet: { what: ru("The import is not allowed", "Ввоз не разрешается"), cite: vet317 },
       ask: { rule: "G-VET", owner: "exporter", due: "before_shipping", goods: ["food", "meat", "agri"], note: ru("Issued by the exporting country's veterinary service", "Выдается ветеринарной службой страны-экспортера") } }),
-  R("vet-permit", "ru-rsn", { all: [{ kgac: [1] }, { any: [{ hs: LIVE_ANIMALS }, { hs: ANIMAL_FEED }] }] }, "approval",
+  R("vet-permit", "ru-rsn", { all: [{ agency: [1] }, { any: [{ hs: LIVE_ANIMALS }, { hs: ANIMAL_FEED }] }] }, "approval",
     ru("Rosselkhoznadzor's import permit, issued in FGIS Argus before the goods ship, for live animals, their genetic material and feed (point 6.1)",
       "Разрешение Россельхознадзора на ввоз, оформленное в ФГИС «Аргус» до отгрузки, — для живых животных, их генетического материала и кормов (п. 6.1 Положения)"),
-    "before-shipment", vet317, "text", { doc: "PAAF", by: "importer",
-      ask: { rule: "G-PAAF", owner: "importer", due: "before_shipping", goods: ["agri"], issuer: "ru-rsn", note: ru("Rosselkhoznadzor's import permit, before the goods ship", "Разрешение Россельхознадзора на ввоз, до отгрузки") } }),
+    "before-shipment", vet317, "text", { doc: "IMPPERMIT", by: "importer",
+      ask: { rule: "G-IMPPERMIT", owner: "importer", due: "before_shipping", goods: ["agri"], issuer: "ru-rsn", note: ru("Rosselkhoznadzor's import permit, before the goods ship", "Разрешение Россельхознадзора на ввоз, до отгрузки") } }),
 
   // ---------------------------------------------------------------- plant quarantine (Россельхознадзор, marks 2 and 3)
-  R("phyto-control", "ru-rsn", { kgac: [2, 3, 14] }, "inspection", ru("Plant quarantine control at a border post equipped for quarantined products, and the decision on the import",
+  R("phyto-control", "ru-rsn", { agency: [2, 3, 14] }, "inspection", ru("Plant quarantine control at a border post equipped for quarantined products, and the decision on the import",
     "Карантинный фитосанитарный контроль в пункте пропуска, предназначенном для ввоза подкарантинной продукции, и решение о ввозе"),
     "on-arrival", [...cite("cu-318-2010"), ...plantLaw("5")], "text", { by: "agency" }),
-  R("phyto-certificate", "ru-rsn", { kgac: [2] }, "document", ru("A phytosanitary certificate from the exporting country's plant protection organisation, for products of high phytosanitary risk",
+  R("phyto-certificate", "ru-rsn", { agency: [2] }, "document", ru("A phytosanitary certificate from the exporting country's plant protection organisation, for products of high phytosanitary risk",
     "Фитосанитарный сертификат национальной организации по карантину и защите растений страны-экспортера — для подкарантинной продукции высокого фитосанитарного риска"),
     "with-documents", phyto("A1-6"), "text", { doc: "PHYTO", by: "exporter", unmet: { what: ru("The consignment is not allowed in", "Партия не допускается к ввозу"), cite: phyto("A1-6") },
       ask: { rule: "G-PHYTO", owner: "exporter", due: "before_shipping", goods: ["agri"], note: ru("Issued by the exporting country's plant protection organisation", "Выдается органом по карантину растений страны-экспортера") } }),
 
   // ---------------------------------------------------------------- state registration (Роспотребнадзор, mark 4)
-  R("sgr", "ru-rpn", { kgac: [4] }, "registration", ru("A certificate of state registration in the EEC's unified register: goods subject to state registration are imported only with it (point 17 of the Procedure)",
+  R("sgr", "ru-rpn", { agency: [4] }, "registration", ru("A certificate of state registration in the EEC's unified register: goods subject to state registration are imported only with it (point 17 of the Procedure)",
     "Свидетельство о государственной регистрации, внесенное в Единый реестр ЕЭК: продукция, подлежащая государственной регистрации, ввозится только при его наличии (п. 17 Порядка)"),
     "before-import", [...san("A4-17"), ...sanLaw("43")], "text", { doc: "SGR", by: "importer",
       ask: { rule: "G-SGR", owner: "importer", due: "before_declaration", goods: ["food", "chemicals"], note: ru("The registration's number in the EEC's register: the manufacturer or the importer obtains it", "Номер СГР из Единого реестра ЕЭК: получает изготовитель или импортер") } }),
@@ -171,32 +170,32 @@ export const REQUIREMENTS: Requirement[] = [
       ask: { rule: "G-TYPE", owner: "importer", due: "before_declaration", note: ru("The manufacturer's type approval, or the safety certificate of the vehicle's design", "ОТТС изготовителя или СБКТС на транспортное средство") } }),
 
   // ---------------------------------------------------------------- medicines and medical devices
-  R("medical-device", "ru-rzn", { kgac: [9] }, "registration", ru("Medical devices circulate once registered, by Roszdravnadzor or under the EAEU's rules: the registration certificate",
+  R("medical-device", "ru-rzn", { agency: [9] }, "registration", ru("Medical devices circulate once registered, by Roszdravnadzor or under the EAEU's rules: the registration certificate",
     "Медицинские изделия обращаются после регистрации Росздравнадзором или по правилам ЕАЭС: регистрационное удостоверение"),
-    "before-import", cite("ru-fz-323-2011", "38"), "text", { doc: "MOH", by: "importer",
+    "before-import", cite("ru-fz-323-2011", "38"), "text", { doc: "REGCERT", by: "importer",
       ask: { rule: "G-MOH", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
-  R("medicine", "ru-minzdrav", { all: [{ kgac: [8] }, { hs: MEDICINES }] }, "registration", ru("Medicines are imported under the Government's procedure; medicinal products for circulation, registered ones only",
+  R("medicine", "ru-minzdrav", { all: [{ agency: [8] }, { hs: MEDICINES }] }, "registration", ru("Medicines are imported under the Government's procedure; medicinal products for circulation, registered ones only",
     "Лекарственные средства ввозятся в порядке, установленном Правительством; лекарственные препараты для обращения — только зарегистрированные"),
-    "before-import", cite("ru-fz-61-2010", "47"), "text", { doc: "MOH", by: "importer",
+    "before-import", cite("ru-fz-61-2010", "47"), "text", { doc: "REGCERT", by: "importer",
       ask: { rule: "G-MOH", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
 
   // ---------------------------------------------------------------- the Unified list of goods under bans and restrictions (Решение № 30)
-  R("ntm-bans", "ru-rpn-nature", { kgac: [7] }, "prohibition", ru("Banned from import: ozone-depleting substances and products containing them (section 1.1), hazardous wastes (1.2), plant protection products and persistent organic pollutants (1.4)",
+  R("ntm-bans", "ru-rpn-nature", { agency: [7] }, "prohibition", ru("Banned from import: ozone-depleting substances and products containing them (section 1.1), hazardous wastes (1.2), plant protection products and persistent organic pollutants (1.4)",
     "Запрещены к ввозу: озоноразрушающие вещества и продукция, их содержащая (раздел 1.1), опасные отходы (раздел 1.2), средства защиты растений и стойкие органические загрязнители (раздел 1.4)"),
     "before-import", ntm, "list", { unmet: NOT_ADMITTED, onList: ru("The ban covers the goods its sections name, not every good of the code", "Запрет касается товаров, названных в разделах единого перечня, а не всех товаров позиции") }),
-  R("cites", "ru-rpn-nature", { kgac: [12] }, "licence", ru("Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7)",
+  R("cites", "ru-rpn-nature", { agency: [12] }, "licence", ru("Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7)",
     "Виды дикой фауны и флоры, подпадающие под действие СИТЕС, ввозятся с разрешением СИТЕС страны-экспортера и разрешением Росприроднадзора на ввоз (раздел 2.7)"),
     "before-import", ntm, "list", { doc: "CITES", by: "exporter", onList: ru("Where the goods are or contain a species the convention's appendices list", "Где товар является видом из приложений конвенции или содержит его") }),
-  R("licence-minpromtorg", "ru-minpromtorg", { kgac: [6] }, "licence", ru("Imported under a licence of the Ministry of Industry and Trade: precious stones and metals (sections 2.9, 2.10), narcotic drugs, psychotropic substances and their precursors (2.12), poisonous substances (2.13)",
+  R("licence-minpromtorg", "ru-minpromtorg", { agency: [6] }, "licence", ru("Imported under a licence of the Ministry of Industry and Trade: precious stones and metals (sections 2.9, 2.10), narcotic drugs, psychotropic substances and their precursors (2.12), poisonous substances (2.13)",
     "Ввозятся по лицензии Минпромторга России: драгоценные камни и металлы (разделы 2.9, 2.10), наркотические средства, психотропные вещества и их прекурсоры (2.12), ядовитые вещества (2.13)"),
     "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods are those the sections name", "Где товар относится к названным в разделах единого перечня") }),
-  R("encryption", "ru-fsb", { kgac: [5] }, "licence", ru("Encryption (cryptographic) goods are imported under a notification in the EEC's unified register or under a licence (section 2.19); special technical means for covert information gathering under a licence (2.17)",
+  R("encryption", "ru-fsb", { agency: [5] }, "licence", ru("Encryption (cryptographic) goods are imported under a notification in the EEC's unified register or under a licence (section 2.19); special technical means for covert information gathering under a licence (2.17)",
     "Шифровальные (криптографические) средства ввозятся по нотификации, зарегистрированной в едином реестре ЕЭК, или по лицензии (раздел 2.19); специальные технические средства для негласного получения информации — по лицензии (раздел 2.17)"),
     "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods carry an encryption function or are such means", "Где товар выполняет шифровальную функцию или относится к таким средствам") }),
-  R("radio", "ru-rkn", { kgac: [11] }, "approval", ru("Radio-electronic means and high-frequency devices are imported on the radio frequency service's conclusion, unless the list exempts them (section 2.16)",
+  R("radio", "ru-rkn", { agency: [11] }, "approval", ru("Radio-electronic means and high-frequency devices are imported on the radio frequency service's conclusion, unless the list exempts them (section 2.16)",
     "Радиоэлектронные средства и высокочастотные устройства ввозятся по заключению радиочастотной службы, если они не освобождены перечнем (раздел 2.16)"),
     "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods are radio-electronic means the list doesn't exempt", "Где товар является радиоэлектронным средством, не освобожденным перечнем") }),
-  R("weapons", "ru-rosgvardia", { kgac: [10] }, "licence", ru("Service and civilian weapons, their main parts and cartridges are imported under a licence (section 2.22); those of section 1.6 are not imported",
+  R("weapons", "ru-rosgvardia", { agency: [10] }, "licence", ru("Service and civilian weapons, their main parts and cartridges are imported under a licence (section 2.22); those of section 1.6 are not imported",
     "Служебное и гражданское оружие, его основные части и патроны к нему ввозятся по лицензии (раздел 2.22); оружие раздела 1.6 не ввозится"),
     "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods are weapons, their main parts or cartridges", "Где товар является оружием, его основными частями или патронами") }),
 ];

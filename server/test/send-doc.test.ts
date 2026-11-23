@@ -66,6 +66,6 @@ describe("sending a document on to another company on the file", () => {
     expect(() => COMMANDS.sendDoc(st, { org: "mirqab", person: "p-khalid" }, id, tf.id, ["ningbo"])).toThrow(expect.objectContaining({ code: "not_yours" }));
     // nor anyone to a company not on the file, or to customs
     expect(() => COMMANDS.sendDoc(st, imp, id, tf.id, ["bahar"])).toThrow(expect.objectContaining({ code: "not_on_file" }));
-    expect(() => COMMANDS.sendDoc(st, imp, id, tf.id, ["kgac"])).toThrow(expect.objectContaining({ code: "not_on_file" }));
+    expect(() => COMMANDS.sendDoc(st, imp, id, tf.id, ["fts"])).toThrow(expect.objectContaining({ code: "not_on_file" }));
   });
 });

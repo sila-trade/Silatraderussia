@@ -10,7 +10,7 @@ import { REQUIREMENTS, type Requirement, triggerText } from "@/lib/sila/regulati
 import type { Bi } from "@/lib/i18n";
 import { GroupBack, GroupList } from "./groups";
 import { Cites } from "./law";
-import { heldWords, instrumentsHeldWords, kgacAgencyWords, requirementsWords, withDepartmentsWords } from "@/lib/sila/watch-words";
+import { heldWords, instrumentsHeldWords, agencyCodesWords, requirementsWords, withDepartmentsWords } from "@/lib/sila/watch-words";
 import { L_LAW_CORPUS_UI } from "@/lib/sila/library-ui";
 import { L_LAW_KINDS_UI } from "@/lib/sila/library-ui";
 
@@ -31,13 +31,7 @@ const KINDS: { key: string; name: Bi; holds: (i: Instrument) => boolean }[] = [
   { key: "eaeu-tr", name: L_LAW_KINDS_UI.eaeuTechnicalRegulations, holds: (i) => i.jurisdiction === "eaeu" && i.kind === "technical-regulation" },
   { key: "ru-laws", name: L_LAW_KINDS_UI.russianFederalLawsAndCodes, holds: (i) => i.jurisdiction === "ru" && i.kind === "law" },
   { key: "ru-acts", name: L_LAW_KINDS_UI.russianDecreesAndBankActs, holds: (i) => i.jurisdiction === "ru" && i.kind !== "law" },
-  { key: "gcc", name: L_LAW_KINDS_UI.gccLawsAndAgreements, holds: (i) => i.kind === "gcc-law" || (i.kind === "agreement" && i.body === "gcc") },
-  { key: "laws", name: L_LAW_KINDS_UI.lawsAndDecreeLaws, holds: (i) => ["law", "decree-law", "amiri-decree"].includes(i.kind) },
-  { key: "resolutions", name: L_LAW_KINDS_UI.decreesResolutionsAndDecisions, holds: (i) => ["ministerial-resolution", "decision", "regulation"].includes(i.kind) },
-  { key: "customs", name: L_LAW_KINDS_UI.customsInstructionsAndTheTariff, holds: (i) => i.kind === "instruction" || i.kind === "data" },
-  { key: "lists", name: L_LAW_KINDS_UI.listsGuidesAndTechnicalRegulations, holds: (i) => ["list", "guideline", "technical-regulation"].includes(i.kind) },
-  { key: "international", name: L_LAW_KINDS_UI.internationalConventionsAndRules, holds: (i) => ["convention", "rules", "model-law", "standard"].includes(i.kind) || (i.kind === "agreement" && i.body !== "gcc") },
-  { key: "services", name: L_LAW_KINDS_UI.governmentEServices, holds: (i) => i.kind === "service" },
+  { key: "international", name: L_LAW_KINDS_UI.internationalConventionsAndRules, holds: (i) => !i.jurisdiction },
 ];
 const kindOf = (i: Instrument) => KINDS.find((k) => k.holds(i))?.key ?? "other";
 
@@ -114,7 +108,7 @@ export function LawCorpus() {
                   <span className="font-medium text-fg">{L(i.title)}</span>
                   <span className="text-muted">{i.text === "reference" ? say(L_LAW_CORPUS_UI.cited) : i.text === "partial" ? say(L_LAW_CORPUS_UI.heldInPart) : say(L_LAW_CORPUS_UI.heldInFull)}{i.status === "superseded" ? say(L_LAW_CORPUS_UI.superseded) : i.status === "unverified" ? say(L_LAW_CORPUS_UI.notVerified) : ""}</span>
                 </div>
-                <div className="mt-0.5 text-muted">{L(BODY[i.body] ? bodyName(i.body) : i.short)}{i.kuwaitOnly ? say(L_LAW_CORPUS_UI.itsSiteAnswersOnlyFrom) : ""}</div>
+                <div className="mt-0.5 text-muted">{L(BODY[i.body] ? bodyName(i.body) : i.short)}{i.homeOnly ? say(L_LAW_CORPUS_UI.itsSiteAnswersOnlyFrom) : ""}</div>
                 {i.via && <div className="text-faint">{L(i.via)}</div>}
                 <div className="mt-0.5 flex flex-wrap gap-x-3">
                   {i.text !== "reference" && <Cites cs={cite(i.id)} />}
@@ -133,7 +127,7 @@ export function LawCorpus() {
               <li key={x.id} className="px-5 py-3 text-[12.5px]">
                 <div className="font-medium text-fg">{L(bodyName(x.id))}</div>
                 <div className="mt-0.5 text-muted">{L(x.role)}</div>
-                <div className="text-faint">{x.kgac?.length ? say(kgacAgencyWords(x.kgac)) : ""}{x.systems?.length ? `${x.kgac?.length ? " · " : ""}${x.systems.map((s) => L(s)).join(" · ")}` : ""} · {say(requirementsWords((by.get(x.id) ?? []).length))}</div>
+                <div className="text-faint">{x.codes?.length ? say(agencyCodesWords(x.codes)) : ""}{x.systems?.length ? `${x.codes?.length ? " · " : ""}${x.systems.map((s) => L(s)).join(" · ")}` : ""} · {say(requirementsWords((by.get(x.id) ?? []).length))}</div>
               </li>
             ))}
           </ul>

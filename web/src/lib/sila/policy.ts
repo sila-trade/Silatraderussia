@@ -7,18 +7,18 @@ import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
 import { amendmentWaiting, askedOnly, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn } from "./engine";
 import { afterFilingOn, agenciesAct, clock, inSandbox } from "./env";
-import { kwDay } from "../format";
+import { homeDay } from "../format";
 import type { Bi } from "../i18n";
 import { eblReady } from "./kyb";
 import { certsToBank, originalsOwed } from "./originals";
-import { billAmendAsked, billIssuer, billShipper, originalsBackFrom, originalsReceived, originalsSentOut, eblActedBy, eblActive, straightEblHeldBy, eblFile, eblHeldBy, eblHolderOf, eblOnFile, eblParties, deliveredOnGuarantee, guaranteeBank, guaranteeOut, guaranteeStage, holdsActiveEbl, isEbl, issuedBillDoc } from "./bills";
+import { billAmendAsked, billIssuer, billShipper, originalsBackFrom, originalsReceived, originalsSentOut, eblActedBy, eblActive, straightEblHeldBy, eblFile, eblHolderOf, eblOnFile, eblParties, guaranteeBank, guaranteeOut, guaranteeStage, holdsActiveEbl, isEbl, issuedBillDoc } from "./bills";
 import { isAdmin, isLicensed } from "./roles";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Org, Person, Shipment, State, Verification } from "./types";
 import { bankAtWork, bankSpace, CUSTOMS, docsOn, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
 import { addedPoint, amendmentAsked, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, isCancelled, openedShipped, orderAnswer, orderAnswered, orderChange, sentOutOfView } from "./stage";
-import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, creditCancelled, creditCancelOf, financingAnswer, financingGranted, financingKind, financingOf, financingSold, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, presentedOn, receivedOf, replacementOf, setOriginalsSent } from "./money";
+import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, presentedOn, receivedOf, replacementOf, setOriginalsSent } from "./money";
 
 /** A party in the trade chain outside the importer's side and the government: a supplier, forwarder, line, agent or bank. */
 export const inChain = (st: Pick<State, "orgs">, org: string) => {
@@ -62,43 +62,13 @@ const notReleased = (s: Shipment) => !bankSettledAt(s) && !bankReleaseOf(s) && !
 /**
  * The financing is chosen once, with the file's set-up, and stays fixed (the owner, 3 November): the importer picks it on
  * the payment screen as it opens the file. On a file its broker opened for it (a broker doesn't choose the client's
- * financing) the importer chooses it once, before the supplier has answered the order: Murabaha has the bank buy the goods,
- * which it can't once they are bought.
+ * financing) the importer chooses it once, before the supplier has answered the order.
  */
 export const canAskFinancing = (st: St, s: Shipment, a: Actor) => !isCancelled(s) && !isClosed(s) && a.org === s.importer && !!person(st, a)
   && financeable(s) && notReleased(s) && !financingOf(s) && s.createdBy !== s.importer && !orderAnswer(s);
 /** The bank's decision on it: by the bank itself, or by the importer from the bank's letter, under the bank's reference. */
 export const canAnswerFinancing = (st: St, s: Shipment, a: Actor) => !isCancelled(s) && !!financingOf(s) && !financingAnswer(s) && !!s.bank && notReleased(s)
   && !!person(st, a) && (a.org === s.bank || a.org === s.importer);
-/**
- * Under Murabaha, the goods arrived before the original bills and the importer took delivery against the bank's shipping
- * guarantee, as the bank's agent: the bank holds them through its agent, and its sale to the importer is due at once,
- * before the importer uses or sells them (AAOIFI Shari'ah Standard No. 8, 3/1/3; the owner, 3 November).
- */
-export const collectedForBank = (s: Shipment) => financingKind(s) === "murabaha" && !!financingGranted(s) && !financingSold(s)
-  && deliveredOnGuarantee(s);
-/**
- * Under Murabaha, the bank holds the goods it sells (AAOIFI Shari'ah Standard No. 8, 3/1/1 and 3/2/4: the institution
- * sells only what it owns and holds, constructively by receiving the bill of lading): the originals received on what was
- * presented to it, or the documents taken up there, or the eBL held by it. A bank not working on Sila on this file
- * concludes its sale outside it, once it holds them, and the importer records it from the contract.
- */
-export const bankHoldsGoods = (st: Pick<State, "orgs" | "requests" | "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment) => {
-  if (!s.bank) return false;
-  if (!bankJoined(st, s, s.bank)) return true;
-  // (or the importer took delivery against its shipping guarantee as its agent: the bank holds them through it)
-  if (collectedForBank(s)) return true;
-  const sets = (st.bankSets ?? []).filter((x) => x.shipment === s.id && x.to === s.bank && !replacementOf(x) && !bankDeclined(x));
-  if (sets.some((x) => !!receivedOf(x) || !!actsOf(x)?.some((y) => y.kind === "complying" || y.kind === "paid" || y.kind === "accepted"))) return true;
-  return eblHeldBy(st, s, s.bank);
-};
-/** Under Murabaha, the bank's sale of the goods it bought to the importer: once it holds them (`bankHoldsGoods`), and
- * before it releases the documents. The bank records it, or the importer from the contract. */
-export const canRecordSale = (st: St & Pick<State, "requests"> & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) => !isCancelled(s) && financingKind(s) === "murabaha" && !!financingGranted(s) && !financingSold(s)
-  && notReleased(s) && !!person(st, a) && (a.org === s.bank || a.org === s.importer) && s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && docIn(i))
-  && bankHoldsGoods(st, s);
-/** Under Murabaha, the documents go to the importer only once the bank sold it the goods. */
-export const saleBeforeRelease = (s: Shipment) => !(financingKind(s) === "murabaha" && financingGranted(s) && !financingSold(s));
 
 /**
  * The importer or its broker adds another supplier's invoice to the file: goods bought from several suppliers, loaded
@@ -211,7 +181,7 @@ export const canNameBroker = (s: Shipment, a: Actor) => clearanceOpen(s) && clea
 export const onImporterSide = (s: Shipment, org: string) => org === s.importer || org === s.broker;
 /** The officer who marked a file reviewed before arrival takes the mark back, the same day in Kuwait (a slip; the owner, 1 November). */
 export const canUndoReview = (s: Shipment, a: Actor) =>
-  !!customsReview(s) && customsReview(s)!.by === a.person && !isCancelled(s) && kwDay(customsReview(s)!.at) === kwDay(new Date(clock()).toISOString())
+  !!customsReview(s) && customsReview(s)!.by === a.person && !isCancelled(s) && homeDay(customsReview(s)!.at) === homeDay(new Date(clock()).toISOString())
   // (a review before arrival, taken back only while the declaration isn't filed: manual runs M5 and M10, the mark still
   // offered back beside "Released")
   && !declarationOf(s).tempNo && !releaseOf(s);
@@ -618,8 +588,8 @@ export function releaseTargets(st: St, a: Actor, s: Shipment): string[] {
 export const canReplace = (st: St, s: Shipment, a: Actor, d: Pick<Doc, "id" | "submittedBy">) =>
   isLive(s) && d.submittedBy === a.org && s.docs.includes(d.id) && !s.checklist.some((i) => rowDocId(i) === d.id)
   && !replacedIn(s.docs.map((x) => st.docs[x]), d.id)
-  // only a party on the file adds to it (actions.ts addDocument): a bank replaces its request (its trust receipt, its
-  // Murabaha contract) in its own step, until the importer has answered it (canSendAdvice; manual run 19)
+  // only a party on the file adds to it (actions.ts addDocument): a bank replaces its request (its request for payment,
+  // its trust receipt) in its own step, until the importer has answered it (canSendAdvice; manual run 19)
   && isParty(s, a.org);
 /** Whether the file's documents go out automatically or wait to be released: the importer's to decide, on a live file. */
 export const canSetDistribution = (st: St, a: Actor, s: Shipment) => isLive(s) && a.org === s.importer && !!person(st, a);
@@ -775,7 +745,7 @@ export const creditStands = (st: St, s: Shipment, at = clock()) => {
   const k = creditOf(st, s), d = k ? st.docs[k.doc] : undefined;
   // (drawn and settled, it is used: nothing is left under it to cancel)
   return !!k && !!d && fromBank(st, k.doc) && !creditCancelled(s) && !bankSettledAt(s)
-    && (!k.expiry || kwDay(k.expiry) >= kwDay(new Date(at).toISOString()));
+    && (!k.expiry || homeDay(k.expiry) >= homeDay(new Date(at).toISOString()));
 };
 /** The bank that issued the file's credit (its last version in force). */
 const issuer = (st: St, s: Shipment) => { const k = creditOf(st, s); return k ? st.docs[k.doc]?.submittedBy : undefined; };
@@ -899,8 +869,6 @@ export const billNotHeld = (st: Pick<State, "docs"> & Partial<Pick<State, "bankS
 export const canReleaseGoods = (st: St, s: Shipment, a: Actor) =>
   !isCancelled(s) && !!bankHoldOf(s) && !holdReleased(s) && holdingBank(s) === a.org && kind(st, a) === "bank" && !!person(st, a)
   && !billNotHeld(st, s, a.org)
-  // (under Murabaha the goods are the bank's until it sells them to the importer: released once sold)
-  && saleBeforeRelease(s)
   // (a straight eBL that names the bank as consignee stops with it: the bank releases the goods it holds it for)
   && (!eblActive(st, s) || straightEblHeldBy(st, s, a.org));
 /**
@@ -921,13 +889,13 @@ export const canRecordGuarantee = (st: St & Partial<Pick<State, "bankSets">>, s:
  *  the bill; its release of the documents): the bill of lading's, though the file was opened after (manual run 13,
  *  M150: a bank's guarantee of the day before the importer opened the file in Sila could only be recorded as of that
  *  day); the file's opening while no bill is in. */
-export const bankActFrom = (st: Pick<State, "docs">, s: Shipment) => kwDay(docOf(st, s, "BL")?.date ?? s.createdAt);
+export const bankActFrom = (st: Pick<State, "docs">, s: Shipment) => homeDay(docOf(st, s, "BL")?.date ?? s.createdAt);
 /** The earliest day a body's duty exemption for the shipment can bear: the invoice's (or the proforma's) it rests on,
  *  where that is before the file was opened, else the file's opening (the class of M150). */
 export const exemptionFrom = (st: Pick<State, "docs">, s: Shipment) => {
   const d = docOf(st, s, "INV")?.date ?? docOf(st, s, "PROFORMA")?.date;
-  const opened = kwDay(s.createdAt);
-  return d && kwDay(d) < opened ? kwDay(d) : opened;
+  const opened = homeDay(s.createdAt);
+  return d && homeDay(d) < opened ? homeDay(d) : opened;
 };
 /**
  * Outside the banks, by sea, the original bills of lading on their way to the importer by courier from
@@ -940,11 +908,11 @@ export const billsOnTheWay = (s: Shipment) => billsOut(s);
  * (Art. 6 d). One per credit, from its first file.
  */
 export function creditsToDraw(st: Pick<State, "docs" | "shipments">, importer: string, exporter: string): { file: string; ref: string }[] {
-  const out: { file: string; ref: string }[] = [], today = kwDay(new Date(clock()).toISOString());
+  const out: { file: string; ref: string }[] = [], today = homeDay(new Date(clock()).toISOString());
   for (const o of [...st.shipments].sort((x, y) => x.createdAt.localeCompare(y.createdAt))) {
     if (o.importer !== importer || o.exporter !== exporter || o.payment !== "lc" || isCancelled(o)) continue;
     const k = creditOf(st, o), d = k ? st.docs[k.doc] : undefined;
-    if (!k?.ref || !d || !k.partials || (k.expiry && kwDay(k.expiry) < today) || out.some((x) => x.ref === k.ref)) continue;
+    if (!k?.ref || !d || !k.partials || (k.expiry && homeDay(k.expiry) < today) || out.some((x) => x.ref === k.ref)) continue;
     out.push({ file: o.id, ref: k.ref });
   }
   return out;
@@ -1097,7 +1065,7 @@ export const canCloseCompany = (st: St, a: Actor) => {
  */
 /**
  * A brokerage's last licensed broker, while files it took on wait for a declaration it approves (the licensed broker
- * files the declaration: GCC Common Customs Law Art. 110): another licensed broker first, the files named. `null` when
+ * files the declaration: ТК ЕАЭС ст. 401): another licensed broker first, the files named. `null` when
  * nothing waits on them. (Files read where the state has them: the server's account deletion loads the brokerage's.)
  */
 export function licenceEndBlock(st: Pick<State, "orgs" | "people"> & { shipments?: Shipment[] }, p: Person, who: "own" | "theirs"): { code: string; reason: Bi } | null {

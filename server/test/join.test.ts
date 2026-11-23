@@ -14,12 +14,12 @@ import { installServerEnv } from "../src/core/env";
 // Nobody joins from the link alone.
 
 const AT = "2026-11-01T09:00:00.000Z";
-const head = { org: "kgac", person: "p-fahad" }, officer = { org: "kgac", person: "p-enezi" }, other = { org: "kgac", person: "p-novorossiysk" };
+const head = { org: "fts", person: "p-fahad" }, officer = { org: "fts", person: "p-enezi" }, other = { org: "fts", person: "p-novorossiysk" };
 const system = { org: "sila", person: "" };
 let st: State;
 let clock = Date.parse(AT);
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
-const joins = () => st.orgs.kgac.joins!;
+const joins = () => st.orgs.fts.joins!;
 
 beforeAll(() => { installServerEnv(); });
 beforeEach(() => { resetEnv(); clock = Date.parse(AT); setEnv({ fabricate: false, now: () => clock }); st = seed(AT); });
@@ -39,7 +39,7 @@ describe("asking to join customs from a head's link", () => {
     expect(joins().links.find((l) => l.id === id)?.off).toBeTruthy();
     expect([mine, again].map((x) => joins().links.find((l) => l.id === x)?.off)).toEqual([undefined, undefined]);
     // its maker or a head switches it off, nobody else
-    expect(refusal(() => COMMANDS.closeJoinLink(st, { org: "kgac", person: "p-noura" }, mine))).toBe("not_yours");
+    expect(refusal(() => COMMANDS.closeJoinLink(st, { org: "fts", person: "p-noura" }, mine))).toBe("not_yours");
     COMMANDS.closeJoinLink(st, other, mine);
     expect(joins().links.find((l) => l.id === mine)?.off).toBeTruthy();
   });
@@ -60,7 +60,7 @@ describe("asking to join customs from a head's link", () => {
     expect(canDecideJoin(st, officer, ask)).toBe(false);
     expect(refusal(() => COMMANDS.decideJoin(st, officer, ask, true))).toBe("not_head");
     const p = COMMANDS.decideJoin(st, other, ask, true) as string;
-    expect(st.people[p]).toMatchObject({ org: "kgac", email: "s.alajmi@customs.gov.ru", role: { en: "Customs inspector, HQ" } });
+    expect(st.people[p]).toMatchObject({ org: "fts", email: "s.alajmi@customs.gov.ru", role: { en: "Customs inspector, HQ" } });
     expect(st.people[p].post).toBeUndefined();
     expect(st.people[p].admin).toBeUndefined();
     expect(st.people[p].invited).toBeTruthy();

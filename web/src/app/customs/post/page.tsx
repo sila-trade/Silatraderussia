@@ -16,7 +16,7 @@ const LAYERS: Layer[] = ["baseline", "origin", "mode", "goods", "terms"];
 /**
  * The post's own way of working, for its head (research/10 A5): how many days before arrival files should be sent.
  * The document rules that apply here are shown as they stand: Sila writes each from the law it cites, the same at every
- * post (the documents a declaration needs are the law's and the Director General's, GCC Common Customs Law Art. 48).
+ * post (the documents a declaration needs are the law's and the Director General's, ТК ЕАЭС ст. 108).
  */
 export default function PostSettings() {
   const me = useMe();

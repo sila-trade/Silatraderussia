@@ -43,7 +43,7 @@ describe("who may act: the refusals no test provoked", () => {
     expect(code(() => COMMANDS.removeMember(st, as("p-novorossiysk"), "p-enezi"))).toBe("other_post");
   });
   it("Sila suspends companies on the platform, never customs or itself", () => {
-    expect(code(() => COMMANDS.suspendOrg(st, as("p-mariam"), "kgac", "test"))).toBe("not_suspendable");
+    expect(code(() => COMMANDS.suspendOrg(st, as("p-mariam"), "fts", "test"))).toBe("not_suspendable");
   });
   it("only the file's broker confirms the codes", () => {
     const id = open();

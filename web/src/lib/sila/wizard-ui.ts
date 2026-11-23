@@ -65,7 +65,6 @@ export const WIZARD_UI = {
   letCustomsSeeTheFile: b("Let customs see the file before the goods arrive", "اسمحوا للجمارك برؤية الملف قبل وصول البضاعة", "Разрешить таможне видеть досье до прибытия товаров"),
   licence: b("Licence", "الرخصة", "Лицензия"),
   multimodalBillOfLading: b("Multimodal bill of lading", "سند الشحن متعدد الوسائط", "Мультимодальный коносамент"),
-  murabaha: b("Murabaha", "مرابحة", "Мурабаха"),
   newShipment: b("New shipment", "شحنة جديدة", "Новая поставка"),
   no: b("No", "لا", "Нет"),
   noBrokerYetChooseOne: b("No broker yet: choose one from the file before the goods arrive.", "لا مخلّص بعد: اختاروا مخلّصكم من الملف قبل وصول البضاعة.", "Таможенного представителя пока нет: выберите его в досье до прибытия товаров."),

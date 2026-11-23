@@ -14,7 +14,7 @@ import { awaitsVerification, papersWhy } from "@/lib/sila/policy";
 import { fileBadge, fileRow } from "@/lib/sila/list-page";
 import { useSila } from "@/lib/sila/store";
 import { useMe } from "@/lib/sila/me";
-import { dateFormat, fmtDate, homeAt, kwDay, relDays } from "@/lib/format";
+import { dateFormat, fmtDate, homeAt, homeDay, relDays } from "@/lib/format";
 import { useT } from "../i18n-provider";
 import { Badge, cx, Flag } from "../ui";
 import { HOME } from "@/lib/sila/home";
@@ -97,7 +97,7 @@ export function AnswerBy({ value, onChange, id }: { value: string; onChange: (v:
   return (
     <label htmlFor={id} className="inline-flex items-center gap-2 text-[12.5px] text-muted">
       {say(BITS_UI.answerByIfYouSet)}
-      <input id={id} type="date" min={kwDay(nowCache)} value={value} onChange={(e) => onChange(e.target.value)} className="ltr rounded-md border border-line-strong bg-surface-solid px-2 py-1 text-[12.5px] text-fg outline-none focus:border-sea-400" />
+      <input id={id} type="date" min={homeDay(nowCache)} value={value} onChange={(e) => onChange(e.target.value)} className="ltr rounded-md border border-line-strong bg-surface-solid px-2 py-1 text-[12.5px] text-fg outline-none focus:border-sea-400" />
     </label>
   );
 }

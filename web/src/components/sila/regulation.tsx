@@ -97,7 +97,7 @@ export function RegChanges({ st }: { st: State }) {
         <textarea id="reg-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} className={field} />
       </Modal>
       {banning && <BanFormFor st={st} text={banning.added.join("\n")} change={banning} onClose={() => setBanning(null)} />}
-      {lifting?.proposal && <LiftForm st={st} body={lifting.proposal.body ?? "kgac"} lifts={lifting.proposal.lifts ?? []} reading={lifting.proposal} change={lifting} onClose={() => setLifting(null)} />}
+      {lifting?.proposal && <LiftForm st={st} body={lifting.proposal.body ?? "fts"} lifts={lifting.proposal.lifts ?? []} reading={lifting.proposal} change={lifting} onClose={() => setLifting(null)} />}
     </Card>
   );
 }
@@ -128,7 +128,7 @@ export function RegSources({ st }: { st: State }) {
                 <div className="text-[13.5px] font-semibold">{L(s.title)}</div>
                 <div className="mt-0.5 text-[12px] text-muted">{L(s.publisher)} · <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent-text">{new URL(s.url).host}<ExternalLink className="size-3" /></a></div>
                 <div className="mt-0.5 text-[12px] text-faint">{say(L_REGULATION_UI.rulesThatCiteIt)}: {listIn(s.rules, "en", { and: false })}</div>
-                {s.kuwaitOnly && <p className="mt-1 text-[12px] text-muted">{say(L_REGULATION_UI.answersOnlyFromKuwaitRead)}</p>}
+                {s.homeOnly && <p className="mt-1 text-[12px] text-muted">{say(L_REGULATION_UI.answersOnlyFromRussiaRead)}</p>}
                 {s.error && <p className="mt-1 text-[12px] text-bad">{say(L_REGULATION_UI.couldnTBeRead)}: <span className="ltr">{s.error}</span></p>}
               </div>
               <div className="w-48 text-[12px] text-muted">

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { fmtDate, kwDayOf } from "@/lib/format";
+import { fmtDate, homeDayOf } from "@/lib/format";
 import { type EndStep, type Recorded, recordable } from "@/lib/sila/ending";
 import { endingCard, type EndingCardModel } from "@/lib/sila/own-cards";
 import type { Me } from "@/lib/sila/me";
@@ -58,7 +58,7 @@ function RecordForm({ s, me, x }: { s: Shipment; me: Me; x: EndStep }) {
   const decision = !!x.says;
   const [kind, setKind] = useState<Recorded>("released");
   const [ref, setRef] = useState("");
-  const [on, setOn] = useState(kwDayOf(new Date().toISOString()));
+  const [on, setOn] = useState(homeDayOf(new Date().toISOString()));
   const needsRef = x.id !== "delivered";
   const ready = !needsRef || /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref.trim());
   const go = () => recordStep(me.actor, s.id, x.id, { ...(ref.trim() ? { ref: ref.trim() } : {}), on, ...(decision ? { kind } : {}) });
@@ -78,7 +78,7 @@ function RecordForm({ s, me, x }: { s: Shipment; me: Me; x: EndStep }) {
       {needsRef && <div><label htmlFor={`ref-${x.id}`} className={label}>{decision ? say(T_ENDING_UI.itsReferenceFromItsNotice) : say(T_ENDING_UI.reference)}</label>
         <input id={`ref-${x.id}`} value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr py-2 font-mono")} /></div>}
       <div><label htmlFor={`on-${x.id}`} className={label}>{say(T_ENDING_UI.on)}</label>
-        <input id={`on-${x.id}`} type="date" value={on} max={kwDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
+        <input id={`on-${x.id}`} type="date" value={on} max={homeDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
       <button disabled={!ready} onClick={go} className={cx(btn.primary, "w-full sm:w-auto")}>{say(T_ENDING_UI.recordIt)}</button>
     </div>
   );

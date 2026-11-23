@@ -108,7 +108,7 @@ describe("what passes between the sale and its banks", () => {
     const next = s.events.at(-1)!;
     const history = (org: string) => viewFor(st, org).shipments.find((x) => x.id === s.id)!.events;
     for (const org of ["kap", "siam", "qibla"]) expect(history(org).find((e) => e.seq === step.seq)?.action.en).toContain("QB-REF-1");
-    for (const org of ["bahar", "kgac"]) {
+    for (const org of ["bahar", "fts"]) {
       expect(history(org).some((e) => e.seq === step.seq)).toBe(false);
       expect(JSON.stringify(history(org))).not.toContain("QB-REF-1");
       // the next step it sees carries the hidden step's fingerprint: the history still links through it

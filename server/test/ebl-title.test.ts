@@ -46,17 +46,6 @@ const presented = (...acts: BankAct["kind"][]) => {
     received: { at: AT, by: "p-dalal" }, acts: acts.map((kind, i) => ({ kind, ref: `QB-${i}`, at: AT, by: "p-dalal" })) } as BankSet];
 };
 
-describe("financed by the bank", () => {
-  it("the shipper isn't offered the buyer ahead of the bank while the bank finances the goods: it buys them, or holds them as security", () => {
-    // (unfinanced, the buyer is there, at the shipper's own risk)
-    expect(next().some((x) => x.to === "kap")).toBe(true);
-    file().financing = { kind: "murabaha", at: AT, by: "p-kap" };
-    expect(next().some((x) => x.to === "kap")).toBe(false);
-    // declined, it is the shipper's call again
-    file().financing!.answer = { granted: false, at: AT, by: "p-dalal", reason: "Limit" } as never;
-    expect(next().some((x) => x.to === "kap")).toBe(true);
-  });
-});
 
 describe("under a letter of credit", () => {
   it("passes from the shipper to the nominated bank, the issuing bank, then the applicant, each bank under its own reference when it gives one", () => {

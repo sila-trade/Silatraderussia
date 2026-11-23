@@ -97,7 +97,7 @@ export function LawView({ law, cs, onClose }: { law: string; cs: Cite[]; onClose
           <p className="text-[12px] text-faint">
             <a href={inst.source} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-accent-text hover:underline">{say(L_LAW_UI.source)} <ExternalLink className="size-3" /></a>
             {text?.source ? ` · ${say(L_LAW_UI.read)} ${fmtDate(text.source.read, lang)}${text.source.official ? "" : say(L_LAW_UI.unofficialCopy)}` : ""}
-            {inst.kuwaitOnly ? say(L_LAW_UI.answersOnlyFromKuwait) : ""}
+            {inst.homeOnly ? say(L_LAW_UI.answersOnlyFromRussia) : ""}
           </p>
         </div>
       )}

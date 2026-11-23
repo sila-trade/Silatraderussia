@@ -3,7 +3,7 @@ import { HOME } from "./home";
 import { COUNTRY } from "./catalog";
 import { fabricating } from "./env";
 import { kgPer } from "./units";
-import { dutyLine, hasRate, toKwd } from "./tariff";
+import { dutyLine, hasRate, toRub } from "./tariff";
 import type { Line, Shipment } from "./types";
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
@@ -45,7 +45,7 @@ const BENCHMARK: Benchmarks = {
 /**
  * One level at every post: a value under half the benchmark is worth a close look, the level of the EU's published
  * method (OLAF's lowest acceptable price, half a cleaned average; WCO guidelines on valuation databases: a risk tool,
- * never a value). Which files get attention is targeting, set centrally (GCC Common Customs Law Art. 52), not by a post.
+ * never a value). Which files get attention is targeting, set centrally (ТК ЕАЭС ст. 378), not by a post.
  */
 export const LOOK_CLOSELY = 0.5;
 /**
@@ -84,12 +84,12 @@ export function valuationOf(l: Line, s: Pick<Shipment, "currency"> & { uplift?: 
   const world = !own;
   const kg = lineKg(l);
   if (!bm || !kg || !l.value || !hasRate(s.currency)) return undefined;
-  const kwd = (usd: number) => toKwd(usd, "USD");
-  const cif = toKwd(l.value, s.currency) * (s.uplift ?? 1);
+  const rub = (usd: number) => toRub(usd, "USD");
+  const cif = toRub(l.value, s.currency) * (s.uplift ?? 1);
   const measures: { per: "kg" | "item" | "m2"; declared: number; benchmark: number; qty: number }[] = [
-    { per: "kg", declared: cif / kg, benchmark: kwd(bm.usdKg), qty: kg },
+    { per: "kg", declared: cif / kg, benchmark: rub(bm.usdKg), qty: kg },
   ];
-  if (bm.usdUnit && bm.unit && UNIT_OF[l.unit] === bm.unit && l.qty) measures.push({ per: bm.unit, declared: cif / l.qty, benchmark: kwd(bm.usdUnit), qty: l.qty });
+  if (bm.usdUnit && bm.unit && UNIT_OF[l.unit] === bm.unit && l.qty) measures.push({ per: bm.unit, declared: cif / l.qty, benchmark: rub(bm.usdUnit), qty: l.qty });
   const m = measures.reduce((a, x) => ((side === "under" ? x.declared / x.benchmark > a.declared / a.benchmark : x.declared / x.benchmark < a.declared / a.benchmark) ? x : a));
   const rate = s.rate ?? dutyLine(l, s).rate;
   const stake = Math.round(Math.max(0, m.benchmark - m.declared) * m.qty * (rate / 100) * 1000) / 1000;

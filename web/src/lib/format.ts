@@ -6,7 +6,7 @@ const loc = (lang: Lang) => HOME.locale[lang];
 
 /**
  * Intl's formatters, each made once for its locale and options and kept. A formatter holds ICU memory outside the JS
- * heap, which the garbage collector doesn't weigh: made afresh on every call (kwDay runs in every rule on dates), they
+ * heap, which the garbage collector doesn't weigh: made afresh on every call (homeDay runs in every rule on dates), they
  * grew a busy process by gigabytes before it collected them, and making one costs fifty times what using it does.
  */
 const formatters = new Map<string, Intl.DateTimeFormat | Intl.NumberFormat>();
@@ -27,7 +27,7 @@ export function numberFormat(locale: string, options: Intl.NumberFormatOptions =
  * The time zone the viewer reads clock times in (the owner, 3 November): its browser's, or the one it chose in its
  * account; Kuwait's where none is set (the server: e-mails and PDFs, which carry dates, not clock times). Dates stay
  * Kuwait's days wherever the viewer is: deadlines are counted in them (banking days, customs), so a day stored as the
- * start of Kuwait's day (`kwStart`) stays that day.
+ * start of Kuwait's day (`homeStart`) stays that day.
  */
 let viewZone: string | null = null;
 const knownZone = (z: string) => { try { dateFormat("en-US", { timeZone: z }); return true; } catch { return false; } };
@@ -91,11 +91,11 @@ export function homeClock(t: string | number = Date.now()) {
   return { hour: Number(parts.find((p) => p.type === "hour")?.value ?? 0), minute: Number(parts.find((p) => p.type === "minute")?.value ?? 0) };
 }
 /** The moment a home day starts, as an ISO time (the day of `t`). */
-export const dayStart = (t: string | number) => homeAt(kwDay(t));
+export const dayStart = (t: string | number) => homeAt(homeDay(t));
 
 /** The calendar day in Kuwait, "2026-10-01", for grouping by day. */
 const days = new Map<string, string>();
-export const kwDay = (t: string | number) => {
+export const homeDay = (t: string | number) => {
   // (each moment's day worked out once: every rule on dates asks, for every file at every step)
   const k = `${HOME.timeZone}\u0000${typeof t}\u0000${t}`;
   let d = days.get(k);
@@ -104,12 +104,12 @@ export const kwDay = (t: string | number) => {
 };
 /** Whole Kuwait days from `from` to `to`: 0 on the same day whatever the hours, 1 the day after. Dates on Sila are
  * Kuwait's days, so every rule on dates (due, overdue, valid on arrival, shipped by, expired) counts with this or
- * compares `kwDay`s, never timestamps or UTC days. */
-export const kwDays = (to: string | number, from: string | number) => Math.round((Date.parse(kwDay(to)) - Date.parse(kwDay(from))) / 86_400_000);
+ * compares `homeDay`s, never timestamps or UTC days. */
+export const homeDays = (to: string | number, from: string | number) => Math.round((Date.parse(homeDay(to)) - Date.parse(homeDay(from))) / 86_400_000);
 /** The Kuwait day of a date that may not be known yet: "" when it isn't (an empty date field). */
-export const kwDayOf = (t?: string) => (t ? kwDay(t) : "");
+export const homeDayOf = (t?: string) => (t ? homeDay(t) : "");
 /** A day picked in a date field (YYYY-MM-DD), as the moment it starts in Kuwait: dates on Sila are Kuwait's. */
-export const kwStart = (day: string) => homeAt(day);
+export const homeStart = (day: string) => homeAt(day);
 
 // a figure that can't be worked out (an amount in a currency without a rate) shows as a dash, never as NaN
 export function fmtNum(n: number, lang: Lang) {
@@ -162,7 +162,7 @@ export function short(hash: string) {
 /** "in 3 days", "2 days ago", "today": calendar days in Kuwait, at `now` (a date due this morning is "today" all day) */
 export function relDays(iso: string | undefined, lang: Lang, now: number) {
   if (!iso) return lang === "ar" ? "لم يُعرف بعد" : lang === "ru" ? "еще не известно" : "not known yet";
-  const d = kwDays(iso, now);
+  const d = homeDays(iso, now);
   if (lang === "ru") {
     const n = Math.abs(d), unit = `${n} ${ruN(n, ["день", "дня", "дней"])}`;
     return d === 0 ? "сегодня" : d === 1 ? "завтра" : d === -1 ? "вчера" : d > 0 ? `через ${unit}` : `${unit} назад`;

@@ -14,7 +14,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // file's history says so, and the importer and its broker hear it.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gulf", person: "p-fatima" }, editor = { org: OPERATOR, person: "p-omar" }, head = { org: "kgac", person: "p-fahad" };
+const imp = { org: "gulf", person: "p-fatima" }, editor = { org: OPERATOR, person: "p-omar" }, head = { org: "fts", person: "p-fahad" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);

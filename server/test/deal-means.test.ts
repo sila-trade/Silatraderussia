@@ -26,10 +26,6 @@ describe("what the deal means, from the core", () => {
     expect(bulk.ar).toContain("ويرسل نينغبو إيفربرايت شهادة وزن");
   });
 
-  it("says a bank's financing only where the payment carries it", () => {
-    expect(en(dealMeansWords({ incoterm: "CIF", payment: "lc", financing: "murabaha" }))).toContain("With Murabaha, the supplier accepts the order subject to your bank's financing. Your bank decides it, then buys the goods and sells them to you, payable later.");
-    expect(en(dealMeansWords({ incoterm: "CIF", payment: "cad", collection: "da", financing: "murabaha" })).some((l) => l.startsWith("With Murabaha"))).toBe(false);
-  });
 });
 
 describe("what happens when the file opens, from the core", () => {

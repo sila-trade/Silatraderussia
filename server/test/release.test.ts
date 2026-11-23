@@ -120,7 +120,7 @@ describe("a document sent into a file", () => {
     expect(seesDoc(st, file(), "mirqab", v2)).toBe(false);
     // and, the file shared with customs, customs too (no body controls these lamps at the border: their certificate of
     // conformity is customs' to check)
-    expect(toRelease(st, file()).find((p) => p.doc === v2)?.to.sort()).toEqual(["kgac", "mirqab"]);
+    expect(toRelease(st, file()).find((p) => p.doc === v2)?.to.sort()).toEqual(["fts", "mirqab"]);
   });
 
   it("in a new version reaches whoever had the one before, by itself on a file that sends automatically", () => {

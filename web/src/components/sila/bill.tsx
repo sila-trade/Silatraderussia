@@ -2,7 +2,7 @@
 import { Minus, Plus } from "lucide-react";
 import { SEA_BILL_FIELDS } from "@/lib/sila/mode-words";
 import { EBL_RULEBOOK_VERSION } from "@/lib/sila/parties";
-import { fmtDate, fmtNum, kwDay } from "@/lib/format";
+import { fmtDate, fmtNum, homeDay } from "@/lib/format";
 import { COUNTRY, DOC, POSTS, sellerCarries } from "@/lib/sila/catalog";
 import { blDraft, containerSlip, creditBank } from "@/lib/sila/engine";
 import type { BlForm, BlKind, Shipment, State } from "@/lib/sila/types";
@@ -160,8 +160,8 @@ export function BlFields({ f, set, s, st, readOnly, titleFixed }: { f: BlForm; s
               onChange={(p) => set({ pol: p?.name ?? "", polCode: p?.code })} />}
           <div><label className={label} htmlFor="bl-pod">{say(SEA_BILL_FIELDS.portOfDischarge)}</label>
             <Select id="bl-pod" value={f.pod} onChange={(e) => set({ pod: e.target.value })} className={field}>{Object.entries(POSTS).filter(([, p]) => p.mode === "sea").map(([k, p]) => <option key={k} value={k}>{L(p.name)}</option>)}</Select></div>
-          {inp("bl-onboard", say(BILL_UI.shippedOnBoardDate), f.onBoard ? kwDay(f.onBoard) : "", (v) => set({ onBoard: v ? onDay(f.onBoard || s.etd, v) : "" }), { type: "date" })}
-          {inp("bl-eta", say(BILL_UI.expectedArrival), f.eta ? kwDay(f.eta) : "", (v) => set({ eta: v ? onDay(f.eta || s.eta, v) : "" }), { type: "date" })}
+          {inp("bl-onboard", say(BILL_UI.shippedOnBoardDate), f.onBoard ? homeDay(f.onBoard) : "", (v) => set({ onBoard: v ? onDay(f.onBoard || s.etd, v) : "" }), { type: "date" })}
+          {inp("bl-eta", say(BILL_UI.expectedArrival), f.eta ? homeDay(f.eta) : "", (v) => set({ eta: v ? onDay(f.eta || s.eta, v) : "" }), { type: "date" })}
         </div>
       ))}
       {sec(say(BILL_UI.containersAndSeals), (

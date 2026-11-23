@@ -37,7 +37,7 @@ export const banksHere = () => (inSandbox() ? [...KW_BANKS, TEST_BANK] : KW_BANK
 const norm = (x: string) => x.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /** The licensed bank a name refers to, in English or Russian. */
-export const kwBank = (name: string) => banksHere().find((x) => norm(x.name.en) === norm(name) || norm(x.name.ar) === norm(name) || (!!x.name.ru && norm(x.name.ru) === norm(name)) || x.id === name.trim());
+export const homeBank = (name: string) => banksHere().find((x) => norm(x.name.en) === norm(name) || norm(x.name.ar) === norm(name) || (!!x.name.ru && norm(x.name.ru) === norm(name)) || x.id === name.trim());
 
 /** Whether an e-mail address is at one of the bank's own domains (or a subdomain of one). */
 export const atBank = (bank: { domains: string[] }, email: string) => {
@@ -52,7 +52,7 @@ export const atBank = (bank: { domains: string[] }, email: string) => {
  * the test bank and an address no mailbox can have need none.
  */
 export function bankEmailDomain(orgs: Record<string, { kind: string; removed?: unknown; email: string }>, name: string, email: string): string | undefined {
-  const e = email.trim().toLowerCase(), bank = kwBank(name);
+  const e = email.trim().toLowerCase(), bank = homeBank(name);
   if (!bank || bank.id === TEST_BANK.id || reservedEmail(e) || atBank(bank, e)) return undefined;
   if (Object.values(orgs).some((o) => o.kind === "bank" && !o.removed && o.email.trim().toLowerCase() === e)) return undefined;
   return bank.domains[0];

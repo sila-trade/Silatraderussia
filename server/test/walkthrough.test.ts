@@ -43,14 +43,14 @@ describe("the walkthrough's file", () => {
     const s = file(id);
     expect(s.customs).toMatchObject({ shared: false, shareOnAccept: true });
     // the appointment waits on the broker: the importer has nothing to send for it
-    const approvals = s.checklist.filter((i) => i.type === "PAAF");
+    const approvals = s.checklist.filter((i) => i.type === "IMPPERMIT");
     expect(approvals.length).toBeGreaterThan(0);
     expect(approvals.every((i) => i.owner === "gulf")).toBe(true);
     COMMANDS.acceptAppointment(st, bahar, "gulf");
     expect(file(id).customs).toMatchObject({ shared: true });
     expect(file(id).customs.shareOnAccept).toBeUndefined();
     // the import permit is the importer's own, applied for before the goods ship: the broker's acceptance doesn't move it
-    expect(file(id).checklist.filter((i) => i.type === "PAAF").every((i) => i.owner === "gulf")).toBe(true);
+    expect(file(id).checklist.filter((i) => i.type === "IMPPERMIT").every((i) => i.owner === "gulf")).toBe(true);
   });
 
   it("the arrival notice and the delivery order wait for the goods to be loaded while the arrival date isn't known", () => {
@@ -66,7 +66,7 @@ describe("the walkthrough's file", () => {
   it("the bank is asked only for what a bank issues; under the credit, the eBL may be made out to the bank's order", () => {
     const id = take(COMMANDS.createShipment(st, imp, { ...SHEEP, share: false, broker: "mirqab", forwarder: "wafra", billKind: "ebl" }) as string);
     const s = file(id);
-    const food = s.checklist.find((i) => i.type === "PAAF")!;
+    const food = s.checklist.find((i) => i.type === "IMPPERMIT")!;
     const lc = s.checklist.find((i) => i.type === "LC")!;
     expect(() => COMMANDS.shareWithBank(st, imp, id, BANK, [], [food.key])).toThrow(expect.objectContaining({ code: "not_askable" }));
     COMMANDS.shareWithBank(st, imp, id, BANK, [], [lc.key]);

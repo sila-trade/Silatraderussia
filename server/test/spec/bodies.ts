@@ -111,16 +111,16 @@ const RSN: DeskCard = {
   ],
   pass: [{ code: "1509200000", goods: "extra virgin olive oil" }],
   before: [
-    { doc: "PAAF", from: "importer", due: "before_shipping", on: ["0104103000", "2309901000"], cite: [vet()] },
+    { doc: "IMPPERMIT", from: "importer", due: "before_shipping", on: ["0104103000", "2309901000"], cite: [vet()] },
     { doc: "VET", from: "exporter", due: "before_shipping", on: ["0104103000", "0407110000", "2309901000"], cite: [vet()] },
     { doc: "PHYTO", from: "exporter", due: "before_shipping", on: ["0602903000", "1209210000", "0805102000"], cite: [phyto("A1-6")] },
   ],
   checks: [
-    { what: "the import permit is in force when the goods arrive", doc: "PAAF", backTo: "importer", cite: [vet()] },
+    { what: "the import permit is in force when the goods arrive", doc: "IMPPERMIT", backTo: "importer", cite: [vet()] },
     { what: "the veterinary certificate was issued before the goods shipped", doc: "VET", backTo: "exporter", cite: [vet()] },
     { what: "the phytosanitary certificate was issued before the goods shipped", doc: "PHYTO", backTo: "exporter", cite: [phyto("A1-6")] },
   ],
-  reads: ["PAAF", "VET", "PHYTO", "COO", "CITES"],
+  reads: ["IMPPERMIT", "VET", "PHYTO", "COO", "CITES"],
   never: [...COMMERCIAL_ONLY],
   paths: [
     { id: "quarantine", name: wr("Held in quarantine for observation and tests", "Карантинирование для наблюдения и исследований"), when: "live animals: on the terms of the import permit", cite: [vet()] },

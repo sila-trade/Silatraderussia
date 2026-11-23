@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { CircleAlert, FileUp, ScanText, ShieldCheck, Sparkles } from "lucide-react";
-import { kwDay } from "@/lib/format";
+import { homeDay } from "@/lib/format";
 import { LIVE } from "@/lib/mode";
 import { uploadChosen } from "@/lib/live/state";
 import { readForForm, type ReadForForm } from "@/lib/live/reader";
@@ -104,7 +104,7 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
             ) : (
               <div className="mb-3 flex flex-wrap gap-2">
                 <button onClick={() => input.current?.click()} className={btn.secondary}><FileUp className="size-4" />{ta("Choose the file", "اختاروا الملف", "اختاروا الملف", "Выбрать файл")}</button>
-                {!LIVE && <button onClick={() => { setFile({ name: "Registry extract.pdf" }); set({ registryNo: f.registryNo || "1010" + o.id.length + "48821", authority: f.authority || say(registryOfWords(country)), issued: kwDay(Date.now()) }); }} className={btn.secondary}><Sparkles className="size-4" />{ta("Use an example document", "استخدموا مستنداً مثالاً", "استخدموا مستنداً مثالاً", "Использовать пример документа")}</button>}
+                {!LIVE && <button onClick={() => { setFile({ name: "Registry extract.pdf" }); set({ registryNo: f.registryNo || "1010" + o.id.length + "48821", authority: f.authority || say(registryOfWords(country)), issued: homeDay(Date.now()) }); }} className={btn.secondary}><Sparkles className="size-4" />{ta("Use an example document", "استخدموا مستنداً مثالاً", "استخدموا مستنداً مثالاً", "Использовать пример документа")}</button>}
               </div>
             )}
             {failed && <p role="alert" className="mb-2 text-[12.5px] text-bad">{ta("That couldn't be uploaded. Use one PDF, or photos of its pages, under 25 MB.", "تعذّر الرفع. استخدموا ملف PDF واحداً أو صور صفحاته، بحجم أقل من 25 ميغابايت.", "تعذّر الرفع. استخدم ملف PDF واحداً أو صور صفحاته، بحجم أقل من 25 ميغابايت.", "Не удалось загрузить. Используйте один PDF или фотографии страниц, до 25 МБ.")}</p>}

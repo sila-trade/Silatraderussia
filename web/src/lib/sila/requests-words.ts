@@ -1,6 +1,6 @@
 import { countOf, msg, renderBi, fragment, counted, edged } from "./msg";
 import { type Bi, arN, inLangOf, ruOf } from "../i18n";
-import { kwDay, relDays } from "../format";
+import { homeDay, relDays } from "../format";
 import { COUNTRY, POSTS, travelsBy } from "./catalog";
 import { agenciesOn, clock } from "./env";
 import type { Asked, State } from "./types";
@@ -34,12 +34,12 @@ export const brokerDeclineLine = (st: Pick<State, "orgs">, d: { importer: string
 export const appointmentAskedWords = (from: string): Bi => renderBi(msg("requests.appointmentAskedWords.1", { from: { date: from } }));
 
 /** The arrival (or departure) on its day: a Kuwait day reached reads as done, as the file's header says it. */
-const reached = (iso: string, today: string) => kwDay(iso) <= today;
+const reached = (iso: string, today: string) => homeDay(iso) <= today;
 const arrivalWords = (eta: string, today: string): Bi => (reached(eta, today) ? fragment(msg("requests.arrivalWords.1", { eta: { date: eta } })) : fragment(msg("requests.arrivalWords.2", { eta: { date: eta } })));
 
 /** A shipment asked of the broker, in one line: the client (where `client`), the supplier, the post, the arrival.
  * `today`: the Kuwait day. */
-export function askedLine(st: Pick<State, "orgs">, x: Asked, client: boolean, today = kwDay(clock())): Bi {
+export function askedLine(st: Pick<State, "orgs">, x: Asked, client: boolean, today = homeDay(clock())): Bi {
   const imp = short(st, x.importer), exp = short(st, x.exporter), post = POSTS[x.post]?.name ?? b(x.post, x.post);
   const at = x.eta ? arrivalWords(x.eta, today) : undefined;
   const en = [client ? imp.en : "", x.exporter ? `from ${exp.en}` : "", post.en, at?.en ?? ""].filter(Boolean).join(" · ");
@@ -49,7 +49,7 @@ export function askedLine(st: Pick<State, "orgs">, x: Asked, client: boolean, to
 
 /** What the broker reads of a shipment before it accepts: who, the route, the dates, and customs before arrival.
  * `today`: the Kuwait day. */
-export function askedBriefWords(st: Pick<State, "orgs">, x: Asked, today = kwDay(clock())) {
+export function askedBriefWords(st: Pick<State, "orgs">, x: Asked, today = homeDay(clock())) {
   const imp = short(st, x.importer), exp = short(st, x.exporter);
   const from = (l: "en" | "ar" | "ru") => (x.origin ? [x.origin.place ? inLangOf(x.origin.place, l) : "", COUNTRY[x.origin.from ?? x.origin.country] ? inLangOf(COUNTRY[x.origin.from ?? x.origin.country], l) : ""].filter(Boolean).join(l === "ar" ? "، " : ", ") : "");
   const made = x.origin && x.origin.from && x.origin.from !== x.origin.country && COUNTRY[x.origin.country] ? COUNTRY[x.origin.country] : undefined;
@@ -72,7 +72,7 @@ export const unreadLabel = (n: number): Bi => renderBi(msg("label.newMessages", 
 export const appointmentAskWords = (st: Pick<State, "orgs">, importer: string): Bi => { const n = short(st, importer); return fragment(msg("requests.appointmentAskWords.1", { n: { text: n } })); };
 export const askedFilesWords = (files: { id: string }[]): Bi => (files.length === 1 ? renderBi(msg("docWords.mandateForWords.1", { shipment: { code: `${files[0].id}` } })) : files.length ? b(`${countOf("shipment", files.length).en}`, arN(files.length, ["شحنة واحدة", "شحنتان", "شحنات", "شحنة"]), `${ruOf(countOf("shipment", files.length))}`) : b("No shipment yet", "لا شحنة بعد", "Поставок пока нет"));
 /** Under a shipment a client asked the brokerage to clear, on its desk: the goods, and when they arrive (or arrived). */
-export const askedDeskLine = (x: Pick<Asked, "goods" | "eta">, today = kwDay(clock())): Bi => {
+export const askedDeskLine = (x: Pick<Asked, "goods" | "eta">, today = homeDay(clock())): Bi => {
   const at = x.eta ? arrivalWords(x.eta, today) : b("arrival not known yet", "موعد الوصول غير معروف بعد", "дата прибытия пока неизвестна");
   return fragment(msg("requests.askedDeskLine.1", { goods: { text: x.goods }, at: { text: at } }));
 };

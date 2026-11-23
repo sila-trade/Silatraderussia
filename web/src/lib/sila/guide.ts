@@ -3,8 +3,7 @@ import { spellOut, spelled } from "./spell";
 import { type Cite, citeText } from "./law";
 import type { Bi } from "../i18n";
 import { billForm, COUNTRY, DOC_GROUPS, originGroup, RULES } from "./catalog";
-import { askedHere, creditBank, factsOf } from "./engine";
-import { fileMeets } from "./regulation/trigger";
+import { askedHere, creditBank } from "./engine";
 import { tariffLines } from "./tariff";
 import { CHARTER_BILL_ISSUER } from "./mode-words";
 import type { DocType, Shipment, State } from "./types";
@@ -34,7 +33,7 @@ const PAAF_GOODS = b("The goods, their quantity and the country they come from",
  * permit for a pesticide sets no conditions for an exporting country's certificate, a plant permit does.
  */
 const BY_REQUIREMENT: Partial<Record<DocType, Record<string, Partial<Sheet>>>> = {
-  PAAF: {
+  IMPPERMIT: {
     "vet-permit": {
       shows: [PAAF_GOODS, b("The conditions the exporting country's veterinary certificate must meet", "The conditions the exporting country's veterinary certificate must meet", "Условия, которым должен отвечать ветеринарный сертификат страны-экспортера")],
     },
@@ -214,14 +213,14 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     you: b("You apply at the body the item names, and put its document on the file.", "You apply at the body the item names, and put its document on the file.", "Вы обращаетесь в указанный орган и прикладываете его документ к досье."),
     when: b("Before the declaration.", "Before the declaration.", "До подачи декларации."),
   },
-  PAAF: {
+  IMPPERMIT: {
     what: b("Rosselkhoznadzor's permit to import live animals, their genetic material or feed, applied for in FGIS Argus. It sets the conditions the exporting country's veterinary certificate must meet.", "Rosselkhoznadzor's permit to import live animals, their genetic material or feed, applied for in FGIS Argus. It sets the conditions the exporting country's veterinary certificate must meet.", "Разрешение Россельхознадзора на ввоз живых животных, генетического материала или кормов, оформляемое во ФГИС «Аргус». Оно устанавливает условия, которым должен отвечать ветеринарный сертификат страны-экспортера."),
     shows: [PAAF_GOODS, b("The conditions the exporting country's veterinary certificate must meet", "The conditions the exporting country's veterinary certificate must meet", "Условия, которым должен отвечать ветеринарный сертификат страны-экспортера")],
     who: b("The importer applies to Rosselkhoznadzor in FGIS Argus, and sends the permit to the supplier.", "The importer applies to Rosselkhoznadzor in FGIS Argus, and sends the permit to the supplier.", "Импортер подает заявление в Россельхознадзор во ФГИС «Аргус» и направляет разрешение поставщику."),
     you: b("You apply to Rosselkhoznadzor in FGIS Argus, and send the permit to your supplier.", "You apply to Rosselkhoznadzor in FGIS Argus, and send the permit to your supplier.", "Вы подаете заявление в Россельхознадзор во ФГИС «Аргус» и направляете разрешение поставщику."),
     when: b("Before the goods ship.", "Before the goods ship.", "До отгрузки товаров."),
   },
-  MOH: {
+  REGCERT: {
     what: b("The registration certificate of a medicine (the Ministry of Health) or of a medical device (Roszdravnadzor): only registered medicines and devices are imported for circulation.", "The registration certificate of a medicine (the Ministry of Health) or of a medical device (Roszdravnadzor): only registered medicines and devices are imported for circulation.", "Регистрационное удостоверение лекарственного препарата (Минздрав России) или медицинского изделия (Росздравнадзор): для обращения ввозятся только зарегистрированные."),
     who: b("The holder of the registration: the manufacturer or its representative; the importer has a copy.", "The holder of the registration: the manufacturer or its representative; the importer has a copy.", "Держатель регистрационного удостоверения — изготовитель или его представитель; у импортера есть копия."),
     you: b("You give a copy from the holder of the registration, its number as the state register shows it.", "You give a copy from the holder of the registration, its number as the state register shows it.", "Вы представляете копию от держателя удостоверения с номером, как он указан в государственном реестре."),
@@ -362,9 +361,8 @@ export function sheetAs(s: (Pick<Shipment, "mode" | "billKind" | "originals" | "
  * Who issues the certificate of origin on a file, as the supplier reads it ("you") and as everyone else does ("who"):
  * for the EAEU's tariff preference, the authorised body of the country the goods are of, on form A; otherwise a chamber
  * of commerce, in the country the goods were made in where they ship from another (Egyptian goods sold from a free zone
- * in the UAE: never the seller's country; manual run 2, 15 November), and Kuwait's embassy there attests it too only
- * where the veterinary quarantine asks it (G-COO-VET; antibiotic tablets read only who issues it, F17). Undefined: the
- * general sheet's words (SHEET.COO), for a file whose goods aren't known yet.
+ * in the UAE: never the seller's country; manual run 2, 15 November). Undefined: the general sheet's words (SHEET.COO),
+ * for a file whose goods aren't known yet.
  */
 function cooIssuer(s: Pick<Shipment, "mode"> & Partial<Pick<Shipment, "lines" | "origin">>): { who: Bi; you: Bi; ministry?: true } | undefined {
   const made = s.origin?.country;
@@ -375,13 +373,10 @@ function cooIssuer(s: Pick<Shipment, "mode"> & Partial<Pick<Shipment, "lines" | 
     who: b("The exporting country's authorised body issues the certificate on form A, for goods made there.", "تصدر الجهة المخولة في بلد التصدير الشهادة على النموذج A للبضائع المصنوعة فيه.", "Сертификат формы «А» выдает уполномоченный орган страны-экспортера на товары, произведенные в ней."),
     you: b("Your country's authorised body issues the certificate on form A, for goods made there.", "تصدر الجهة المخولة في بلدكم الشهادة على النموذج A للبضائع المصنوعة فيه.", "Сертификат формы «А» выдает уполномоченный орган вашей страны на товары, произведенные в ней.") };
   if (!s.lines || !s.origin) return undefined;
-  const trigger = RULES.find((r) => r.id === "G-COO-VET")?.when.trigger, kw = tariffLines(s.lines);
-  if (!kw) return undefined;
-  const vet = !!trigger && fileMeets(trigger, kw, factsOf({ mode: s.mode, origin: s.origin })) === true;
+  if (!tariffLines(s.lines)) return undefined;
   const where = made && s.origin.from && s.origin.from !== made ? COUNTRY[made] ?? b(made, made) : undefined;
-  if (!where) return vet ? undefined : { who: b("A chamber of commerce in the exporting country issues it.", "تصدرها غرفة تجارة في بلد التصدير.", "Его выдает торговая палата страны-экспортера."), you: b("A chamber of commerce in your country issues it.", "تصدرها غرفة تجارة في بلدكم.", "Его выдает торговая палата вашей страны.") };
-  const said = vet ? spelled(renderBi(msg("guideRules.cooIssuer.1", { where: { text: where } })))
-    : spelled(renderBi(msg("guideRules.cooIssuer.2", { where: { text: where } })));
+  if (!where) return { who: b("A chamber of commerce in the exporting country issues it.", "تصدرها غرفة تجارة في بلد التصدير.", "Его выдает торговая палата страны-экспортера."), you: b("A chamber of commerce in your country issues it.", "تصدرها غرفة تجارة في بلدكم.", "Его выдает торговая палата вашей страны.") };
+  const said = spelled(renderBi(msg("guideRules.cooIssuer.2", { where: { text: where } })));
   return { who: said, you: said };
 }
 

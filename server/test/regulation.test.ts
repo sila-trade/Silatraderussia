@@ -4,7 +4,7 @@ import path from "node:path";
 import { COMMANDS } from "@core/actions";
 import { DOC, RULES } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
-import { BODY_BY_KGAC, bodyShort, citeText } from "@core/law";
+import { BODY_BY_CODE, bodyShort, citeText } from "@core/law";
 import { askedBy, fileMeets, GOODS_RULE_ORDER, readsLines, REQUIREMENTS, type FileFacts, type TariffLine } from "@core/regulation";
 import { ANIMAL_FEED, LIVE_ANIMALS, onList, VEHICLES } from "@core/regulation/lists";
 import { stepDetail, stepTitle } from "@core/process";
@@ -87,7 +87,7 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
   });
 
   it("Rosselkhoznadzor's import permit: live animals and fish, feed and the genetic material of animals", () => {
-    const permit = hits("G-PAAF");
+    const permit = hits("G-IMPPERMIT");
     expect(permit.length).toBeGreaterThan(20);
     expect(permit.every((l) => has(l, 1) && (onList(LIVE_ANIMALS, l.code) || onList(ANIMAL_FEED, l.code)))).toBe(true);
   });
@@ -137,7 +137,7 @@ describe("a file's checklist from its goods and choices", () => {
   it("frozen fish by sea: the exporting country's veterinary certificate, no permit", () => {
     const s = open(["0303891010"]);
     expect(types(s)).toContain("VET");
-    expect(types(s)).not.toContain("PAAF");
+    expect(types(s)).not.toContain("IMPPERMIT");
   });
 
   it("chilled beef by road: the veterinary certificate; the arrival is at the border, by the carrier (finding 39)", () => {
@@ -149,8 +149,8 @@ describe("a file's checklist from its goods and choices", () => {
 
   it("live sheep from Australia by sea: the import permit, the importer's before the goods ship, and the veterinary certificate", () => {
     const s = open(["0104101000"], { country: "AU" });
-    expect(types(s)).toEqual(expect.arrayContaining(["PAAF", "VET"]));
-    expect(s.checklist.find((i) => i.type === "PAAF")).toMatchObject({ owner: "gulf", due: "before_shipping" });
+    expect(types(s)).toEqual(expect.arrayContaining(["IMPPERMIT", "VET"]));
+    expect(s.checklist.find((i) => i.type === "IMPPERMIT")).toMatchObject({ owner: "gulf", due: "before_shipping" });
   });
 
   it("a pesticide the veterinary list names only in part: no veterinary or phytosanitary certificate", () => {
@@ -162,13 +162,13 @@ describe("a file's checklist from its goods and choices", () => {
   it("LED lamps: the certificate of conformity; lipstick: the declaration of conformity and its state registration; medicines: the registration certificate", () => {
     expect(types(open(["9405420039"]))).toContain("COC");
     expect(types(open(["3304100000"]))).toEqual(expect.arrayContaining(["DOCONF", "SGR"]));
-    expect(types(open(["3004900008"], { country: "IN" }))).toContain("MOH");
+    expect(types(open(["3004900008"], { country: "IN" }))).toContain("REGCERT");
   });
 });
 
 /** The table of what each goods rule asks across the tariff (docs/build/REQUIREMENTS-TABLE.md). */
 function table(): string {
-  const name = (n: number) => { const b = BODY_BY_KGAC[n]; return b ? `${n} ${bodyShort(b).en}` : `${n}`; };
+  const name = (n: number) => { const b = BODY_BY_CODE[n]; return b ? `${n} ${bodyShort(b).en}` : `${n}`; };
   const combos = (ls: TariffLine[]) => {
     const by = new Map<string, number>();
     for (const l of ls) { const k = l.agencies.length ? l.agencies.join("+") : "none"; by.set(k, (by.get(k) ?? 0) + 1); }

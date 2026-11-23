@@ -21,7 +21,7 @@ const BANK_PAPERS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT
 /** What the declaration and the agencies' decisions on it are: the importer's side and the authorities' business. */
 // (the documents of conformity and the registrations, ТР ЕАЭС certificates and declarations, СГР, the registration
 // certificate, are the goods' own: the supplier makes them or holds them, and a credit may call for them)
-const CLEARANCE: DocType[] = ["DECL", "FOOD", "RELEASE", "DUTY"];
+const CLEARANCE: DocType[] = ["DECL", "RELEASE", "DUTY"];
 
 export const NEVER: Never[] = [
   { types: ["PROFORMA"], roles: ["carrier", "customs", "agency"], why: "the proforma is the sale's offer, no document of carriage or of the declaration", ref: "TRADE-FLOWS §7, §8" },

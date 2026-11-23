@@ -252,7 +252,7 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
     const docs = await until(async () => { const st = await stateOf(c.b); const sh = st.shipments.find((x) => x.id === file); return sh && ["INV", "PL", "COO", "BL"].every((t) => sh.checklist.some((i) => i.type === t && i.doc)) ? sh : undefined; });
     if (!docs) return fail(`${file}: the importer doesn't have the supplier's documents`);
     const ids = docs.checklist.filter((i) => i.doc && ["INV", "PL", "COO", "BL"].includes(i.type)).map((i) => i.doc!);
-    await cmd(c.b, "releaseDocuments", [file, [broker.org, "kgac"], ids]);
+    await cmd(c.b, "releaseDocuments", [file, [broker.org, "fts"], ids]);
     await cmd(broker.b, "prepareDeclaration", [file]);
   });
 

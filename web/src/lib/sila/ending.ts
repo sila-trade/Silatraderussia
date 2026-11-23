@@ -1,7 +1,7 @@
 import { msg, renderBi, fragment } from "./msg";
 import { spellOut, spelled } from "./spell";
 import type { Bi } from "../i18n";
-import { kwDay } from "../format";
+import { homeDay } from "../format";
 import { afterFilingOn, agenciesAct, clock } from "./env";
 import { deciders, decisionOf, finalAt, isRefusal, outcomeAt } from "./agency";
 import { DESK } from "./desk";
@@ -49,7 +49,7 @@ export type EndStep = {
 /** The day `n` working days after `iso`, the home country's weekend left out (public holidays aren't modelled). */
 export function workingDaysAfter(iso: string, n: number): string {
   let d = iso, left = n;
-  while (left > 0) { d = addDays(d, 1); const wd = new Date(kwDay(d)).getUTCDay(); if (!HOME.weekend.includes(wd)) left--; }
+  while (left > 0) { d = addDays(d, 1); const wd = new Date(homeDay(d)).getUTCDay(); if (!HOME.weekend.includes(wd)) left--; }
   return d;
 }
 

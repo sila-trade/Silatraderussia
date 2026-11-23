@@ -716,7 +716,7 @@ export const refBenchmarks = pgTable("ref_benchmarks", {
 export const refFxRates = pgTable("ref_fx_rates", {
   day: text("day").notNull(),
   currency: text("currency").notNull(),
-  kwd: doublePrecision("kwd").notNull(),
+  rub: doublePrecision("rub").notNull(),
   source: text("source").notNull(),
   fetchedAt: ts("fetched_at").notNull(),
 }, (t) => [primaryKey({ columns: [t.day, t.currency] })]);

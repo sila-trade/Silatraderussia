@@ -1,4 +1,4 @@
-import { fmtDate, fmtMoney, kwDay, kwDays, sentences } from "../format";
+import { fmtDate, fmtMoney, homeDay, homeDays, sentences } from "../format";
 import { billAmending, billDraftOpen, eblActive, eblLive } from "./bills";
 import { versionChanges } from "./doc-words";
 import { CONTACT, HOME, isHome } from "./home";
@@ -6,7 +6,7 @@ import { type Bi, listBi, lowerFirst, arFem, arFor, arN, noStop, owns, side, ter
 import { issuesOriginals, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, billOfTitle, CARRIAGE_TYPES, againName, AGENT_NAME, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
 import { addDays, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderBill, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingKept, packingListOwed, paperOf, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, transportDoc, uid, wanted } from "./engine";
-import { barredBy, dotted, goodsName, type KwLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
+import { barredBy, dotted, goodsName, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
 import { type CircularReading, proposes, readCircular } from "./regulation/circular";
 import { placeCheck, placeOf, placeOn } from "./places";
@@ -22,12 +22,12 @@ import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
 import { dutyOnFiling } from "./filing";
 import { actName, actTo, advancePending, chargesOnImporter, shortAdviceOk, maturityFrom, adviceLine, adviceTotal, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDue, creditAsks, creditConfirmed, creditOf, DISPOSAL, docsWithBank, dueFrom, eblWithPresentation, eucp, financedBy, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, inDue, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, tenorText, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
-import { bankEmailDomain, kwBank } from "./banks";
+import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
 import { sendsFor, addsFor, approveBlockers, fileBlockers, outcomeBlockers, prepareBlockers, submitBlockers } from "./procedure";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canRecordSale, financeable, saleBeforeRelease, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl } from "./policy";
+import { bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, financeable, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl } from "./policy";
 import { acceptRulebook, byHand, entitledHolder, NAMES_SIGNERS, rulebookAccepted, namedAs, partAr, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, commercialSet, CUSTOMS, docsOn, goodsSeenBy, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
 import type { MailKind } from "./mail";
@@ -218,7 +218,7 @@ function paymentDates(st: State, s: Shipment) {
     return;
   }
   if (s.payment !== "lc") return;
-  const sooner = (x: string, y: string) => (kwDay(x) <= kwDay(y) ? x : y);
+  const sooner = (x: string, y: string) => (homeDay(x) <= homeDay(y) ? x : y);
   const lc = s.checklist.find((i) => i.type === "LC" && i.owner === s.importer && isOpen(i));
   const pf = s.checklist.find((i) => i.type === "PROFORMA" && i.rule === "P-PROFORMA" && !!i.doc);
   if (lc) lc.dueAt = (pf?.doc ? st.docs[pf.doc]?.creditBy : undefined) ?? s.etd;
@@ -593,7 +593,6 @@ function bankReleased(st: State, s: Shipment, a: Actor, ref: string, other?: str
 export function releaseGoods(st: State, a: Actor, shipId: string, ref: string, to = "") {
   const s = ship(st, shipId);
   need(!s.cancelled, "cancelled", "The file was cancelled", "أُلغي الملف", "Досье отменено");
-  need(saleBeforeRelease(s), "sale_first", `Record your Murabaha sale of the goods to ${orgName(st, s.importer).en} first: they are released once sold`, `سجّلوا أولاً بيعكم البضاعة مرابحةً إلى ${orgName(st, s.importer).ar}: يُفرج عنها بعد بيعها`, `Сначала запишите продажу товаров по мурабахе компании ${ruOf(orgName(st, s.importer))}: они выдаются после продажи`);
   need(!billNotHeld(st, s, a.org), "bill_not_held", "The original bills of lading aren't with you yet: you endorse the bill once you have recorded them received", "أصول سندات الشحن ليست لديكم بعد: تظهّرون السند بعد تسجيل استلامها", "Оригиналов коносамента у вас еще нет: индоссируйте коносамент после того, как отметите их получение");
   need(canReleaseGoods(st, s, a), "not_the_bank", "Only the bank the goods are consigned to releases them, once", "لا يفرج عن البضاعة إلا البنك المرسلة إليه، مرة واحدة", "Выдать товары может только банк-грузополучатель, и только один раз");
   // to another party only once the collection ended unpaid, where the seller instructs (URC 522 Art. 10)
@@ -915,7 +914,7 @@ export type NewShipment = {
 };
 
 /** Goods the tariff marks as banned from import can't be imported: no file opens for them, and the goods can't be corrected to them. */
-function notProhibited(kw?: KwLine[]) {
+function notProhibited(kw?: TnvedLine[]) {
   const banned = kw?.filter((l) => l.prohibited.length) ?? [];
   const by = [...new Map(banned.flatMap(barredBy).map((x) => [x.en, x])).values()];
   need(!banned.length, "prohibited", `Importing ${listIn(banned.map((l) => l.code), "en", { and: false })} is banned (${listIn(by.map((x) => x.en), "en", { and: false })})`,
@@ -1099,7 +1098,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
     ...(d.autoRelease && importer === a.org ? { autoRelease: { by: a.person, at: now() } } : {}),
     ...(d.telex ? { originals: { how: "telex" as const } } : {}),
     // (opened once the goods had left: the deal and its payment are behind it)
-    ...((d.etd && kwDay(d.etd) < kwDay(now())) || arrivalCome(d.eta, now()) ? { shippedAtOpening: true as const } : {}),
+    ...((d.etd && homeDay(d.etd) < homeDay(now())) || arrivalCome(d.eta, now()) ? { shippedAtOpening: true as const } : {}),
     ...(d.financing && HOME.financing.includes(d.financing) && importer === a.org && (d.payment === "lc" || (d.payment === "cad" && d.collection !== "da")) ? { financing: { kind: d.financing, at: now(), by: a.person } } : {}),
     ...(d.bulk && d.mode === "sea" ? { bulk: true as const } : {}),
     ...(d.multimodal && d.mode === "land" ? { multimodal: true as const } : {}),
@@ -1296,7 +1295,7 @@ function enteredSound(e: Entered) {
   // a document isn't dated after today (a day's grace for an issuer whose day is ahead of Kuwait's)
   // (the demo's made-up papers date themselves from the file's dates, which may be ahead)
   // (Kuwait's calendar days, as the sender's form counts them: not hours, which refused a document dated tomorrow at night)
-  need(fabricating() || !e.date || kwDay(e.date) <= kwDay(new Date(clock() + DAY).toISOString()), "dated_ahead", "The document is dated after today: correct the date to sign it", "تاريخ المستند بعد اليوم: صحّحوا التاريخ لتوقيعه", "Документ датирован позже сегодняшнего дня: исправьте дату, чтобы подписать его");
+  need(fabricating() || !e.date || homeDay(e.date) <= homeDay(new Date(clock() + DAY).toISOString()), "dated_ahead", "The document is dated after today: correct the date to sign it", "تاريخ المستند بعد اليوم: صحّحوا التاريخ لتوقيعه", "Документ датирован позже сегодняшнего дня: исправьте дату, чтобы подписать его");
   // an incoterm is one of Incoterms 2020's rules with its place
   need(!e.incoterm?.trim() || !!incotermOf(e.incoterm).rule, "incoterm_rule", "Name one of the Incoterms 2020 rules, then its place", "اذكر أحد شروط إنكوترمز 2020 ثم مكانه", "Укажите одно из правил Инкотермс 2020, затем его место");
 }
@@ -1542,8 +1541,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
     // an agency the file reached whose goods this invoice no longer lists hears so
     agenciesLeft(st, s);
   }
-  // issued against the bank's shipping guarantee: the goods delivered so, a fact the bank sees (under Murabaha its sale is
-  // then due: the importer holds them as its agent)
+  // issued against the bank's shipping guarantee: the goods delivered so, a fact the bank sees
   if (type === "DO" && s.guarantee && !s.guarantee.delivered) s.guarantee.delivered = doc.at ?? now();
   // the carrier's free time the delivery order states: the declaration's documents are due by its last day
   if (type === "DO" && doc.freeUntil && doc.freeUntil !== s.freeUntil) {
@@ -2032,7 +2030,7 @@ function attachTo(st: State, s: Shipment, doc: Doc) {
   // (the day it has the goods on board, or else the day it was issued, is the day they left, and its planned arrival
   // when they arrive, where the file doesn't know them yet)
   const left = doc.ebl?.dcsa?.onBoard ?? doc.date;
-  if (!s.etd && left && kwDay(left) <= kwDay(now())) s.etd = left;
+  if (!s.etd && left && homeDay(left) <= homeDay(now())) s.etd = left;
   if (!s.eta && doc.ebl?.dcsa?.eta) s.eta = doc.ebl.dcsa.eta;
   addEvent(s, now(), renderBi(doc.ebl?.platform ? msg("history.attachTo.from", { number: { code: doc.number ?? "" }, platform: { text: doc.ebl.platform } }) : msg("history.attachTo.elsewhere", { number: { code: doc.number ?? "" } })), b("Sila", "صلة", "Sila"));
   recheck(st, s);
@@ -2275,7 +2273,7 @@ export function answerBl(st: State, a: Actor, shipId: string, approve: boolean, 
 /** Can this company hold or issue an eBL: verified, having accepted Sila's eBL Rulebook (or accepting it now, by its signature). */
 export { eblReady };
 // a shipped bill is issued once the goods are on board (a day's grace for a port ahead of Kuwait)
-export const onBoardYet = (bl: { onBoard?: string }) => !bl.onBoard || kwDay(bl.onBoard) <= kwDay(new Date(clock() + 864e5).toISOString());
+export const onBoardYet = (bl: { onBoard?: string }) => !bl.onBoard || homeDay(bl.onBoard) <= homeDay(new Date(clock() + 864e5).toISOString());
 
 /**
  * The issuer signs the bill of lading: an eBL to order issued to the shipper, a sea waybill to the consignee, or a
@@ -2315,7 +2313,7 @@ function partyFor(st: State, x: string | NewParty, kind: "carrier" | "bank", mod
   const known = Object.values(st.orgs).find((o) => o.kind === kind && !o.removed && o.email.trim().toLowerCase() === email);
   if (known) return known.id;
   const id = newOrgId();
-  const n = (kind === "bank" ? kwBank(x.name)?.name : undefined) ?? { en: x.name.trim(), ar: x.name.trim() };
+  const n = (kind === "bank" ? homeBank(x.name)?.name : undefined) ?? { en: x.name.trim(), ar: x.name.trim() };
   st.orgs[id] = { id, kind, name: n, short: n, country: x.country, city: b("", ""), verified: "unverified", member: false, email: x.email.trim(), ids: {}, ...(kind === "carrier" && mode ? { modes: [mode] } : {}) };
   st.people[`p-${id}`] = contactFor(id, x.email, kind);
   return id;
@@ -2456,7 +2454,6 @@ export function transferEbl(st: State, a: Actor, shipId: string, docId: string, 
   need(step || !(to === s.importer && a.org === s.bank), "not_released", `Endorsing it to ${orgName(st, s.importer).en} releases the documents: not while you hold them refused; return them, or honour them first`,
     `تظهيرها إلى ${orgName(st, s.importer).ar} إفراج عن المستندات: لا يكون وهي لديكم مرفوضة؛ أعيدوها، أو أوفوا بها أولاً`, `Индоссамент на ${ruOf(orgName(st, s.importer))} означает выдачу документов — это невозможно, пока вы держите их как отказанные; верните их или сначала оплатите`);
   need(step, "not_next", "That company can't take this eBL now: title follows the bill's form and how the goods are paid for", "لا يمكن لهذه الشركة أن تتسلم سند الشحن الآن: تنتقل الملكية وفق شكل سند الشحن وطريقة الدفع", "Эта компания сейчас не может принять электронный коносамент: право следует форме коносамента и порядку оплаты товаров");
-  need(!(to === s.importer && a.org === s.bank) || saleBeforeRelease(s), "sale_first", `Record your Murabaha sale of the goods to ${orgName(st, s.importer).en} first: the eBL passes to it once sold`, `سجّلوا أولاً بيعكم البضاعة مرابحةً إلى ${orgName(st, s.importer).ar}: ينتقل إليها سند الشحن بعد بيعها`, `Сначала запишите продажу товаров по мурабахе компании ${ruOf(orgName(st, s.importer))}: электронный коносамент переходит к ней после продажи`);
   need(eblReady(st, a.org) && eblReady(st, to), "not_verified", "An eBL passes only between companies Sila has verified", "لا ينتقل سند الشحن الإلكتروني إلا بين شركات وثّقتها صلة", "Электронный коносамент передается только между компаниями, проверенными Sila");
   // the holder's signature accepts Sila's eBL Rulebook for its company, once a version (eBL Rulebook, 2.2)
   if (acceptTerms) acceptRulebook(st.orgs[a.org], a.person, now());
@@ -2812,7 +2809,7 @@ export function requestItems(st: State, a: Actor, shipId: string, to: string, ke
  */
 function agenciesOnArrival(st: State, s: Shipment, was?: string) {
   const eta = s.eta;
-  if (!eta || !was || kwDay(was) === kwDay(eta)) return;
+  if (!eta || !was || homeDay(was) === homeDay(eta)) return;
   for (const [o, side] of Object.entries(s.agencies ?? {})) if (side.booked && !side.outcome) {
     const k = BOOKING[side.booked.kind], late = !datesInOrder(eta, side.booked.on), on = b(fmtDate(eta, "en"), fmtDate(eta, "ar"), fmtDate(eta, "ru")), then = b(fmtDate(side.booked.on, "en"), fmtDate(side.booked.on, "ar"), fmtDate(side.booked.on, "ru"));
     notify(st, wsOf(st, o), o, late ? msg("notice.agenciesOnArrival.1", { k: { text: k, noun: true } }) : msg("notice.agenciesOnArrival.2", { on: { text: on } }),
@@ -2886,11 +2883,7 @@ export function answerOrder(st: State, a: Actor, shipId: string, accept: boolean
   const title = accept ? fileTitle(s, renderBi(msg("title.answerOrder.1", { sup: { text: sup } }))) : fileTitle(s, renderBi(msg("title.answerOrder.2", { sup: { text: sup } })));
   const body = accept ? b(`Its documents come to the file as it sends them.`, `تصل مستنداته إلى الملف عند إرسالها.`, "Его документы поступают в досье по мере отправки.")
     : fragment(msg("act.answerOrder.1", { why: { code: `${why}` } }));
-  // under Murabaha the purchase is made through the importer's bank once it agrees: accepted before then, subject to it
-  // (the owner, 3 November)
-  const subject = accept && s.financing?.kind === "murabaha" && !s.financing.answer?.granted
-    ? b(`, subject to ${s.bank ? owns(orgName(st, s.bank).en) : `${owns(orgName(st, s.importer).en)} bank's`} financing`, `، رهناً بتمويل ${s.bank ? orgName(st, s.bank).ar : `بنك ${orgName(st, s.importer).ar}`}`, `, при условии финансирования ${s.bank ? `банком ${ruOf(orgName(st, s.bank))}` : `банком компании ${ruOf(orgName(st, s.importer))}`}`) : b("", "");
-  addEvent(s, t, accept ? renderBi(msg("history.answerOrder.1", { sup: { text: sup }, subject: { text: subject } })) : renderBi(msg("history.answerOrder.2", { sup: { text: sup }, why: { code: `${why}` } })), nameOf(st, a));
+  addEvent(s, t, accept ? renderBi(msg("title.answerOrder.1", { sup: { text: sup } })) : renderBi(msg("history.answerOrder.2", { sup: { text: sup }, why: { code: `${why}` } })), nameOf(st, a));
   for (const o of [s.importer, s.broker].filter((x): x is string => !!x && !!st.orgs[x]))
     notify(st, wsOf(st, o), o, title, body, fileHref(wsOf(st, o), s.id), { mail: accept ? "update" : "declined" });
   // declined: the forwarder and the agent already asked hold off until the importer names another supplier or cancels
@@ -3200,7 +3193,7 @@ export function recordExemption(st: State, a: Actor, shipId: string, key: string
   const no = ref.trim().slice(0, 80);
   need(no, "no_ref", "Give the reference of the body's decision", "أدخلوا مرجع قرار الجهة", "Укажите номер решения органа");
   const t = now();
-  need(!on || (!Number.isNaN(Date.parse(on)) && kwDay(on) <= kwDay(t)), "bad_day", "Give the day the body decided, today or before", "أدخلوا يوم قرار الجهة، اليوم أو قبله", "Укажите дату решения органа — сегодня или ранее");
+  need(!on || (!Number.isNaN(Date.parse(on)) && homeDay(on) <= homeDay(t)), "bad_day", "Give the day the body decided, today or before", "أدخلوا يوم قرار الجهة، اليوم أو قبله", "Укажите дату решения органа — сегодня или ранее");
   const q = exemptible(st, s, it)!;
   const body = bodyShort(q.body), day = on ? new Date(on).toISOString() : t;
   s.exemptions = [...(s.exemptions ?? []), { rule: it.rule!, type: it.type, label: it.label, body: q.body, ref: no, on: day, by: a.person, at: t }];
@@ -3480,7 +3473,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     const fresh = !!o.bank && s.bank !== o.bank;
     if (o.bank) { s.bank = o.bank; spaceFor(st, s, s.importer, o.bank); }
     // (a bank new to this file is asked for the financing chosen with it)
-    if (fresh && s.financing) { delete s.financing.answer; delete s.financing.sold; financingAsked(st, s, a); }
+    if (fresh && s.financing) { delete s.financing.answer; financingAsked(st, s, a); }
     const pf = s.checklist.find((i) => i.rule === "P-PROFORMA" && !i.doc);
     if (pf) { s.checklist = s.checklist.filter((i) => i !== pf); for (const r of st.requests) if (r.shipment === s.id) r.keys = r.keys.filter((x) => x !== pf.key); }
     addEvent(s, now(), renderBi(msg("history.createShipment.1", { credit: { docType: "LC", short: true }, ref: { code: `${drawn.ref}` }, id: { code: `${o.id}` } }), { st, s }), nameOf(st, a), "banks");
@@ -4037,7 +4030,7 @@ function licensedBank(st: State, _a: Actor, bank: string | NewParty) {
   const email = bank.email.trim().toLowerCase();
   const known = Object.values(st.orgs).some((o) => o.kind === "bank" && !o.removed && o.email.trim().toLowerCase() === email);
   if (known) return;
-  const licensed = kwBank(bank.name);
+  const licensed = homeBank(bank.name);
   need(!!licensed, "bank_not_licensed", "Pick your bank from the banks licensed by the Bank of Russia", "اختاروا بنككم من البنوك المرخّصة من بنك روسيا", "Выберите банк из банков с лицензией Банка России");
   // the bank's own mailbox: its link, and the code it signs with, go there and nowhere the importer chose (an address no
   // mailbox can have, as tests use, receives neither)
@@ -4163,7 +4156,7 @@ export function nameBank(st: State, a: Actor, shipId: string, bank: string | New
       : b("The documents for collection go to it once it agrees to handle the collection.", "تُرسل إليه مستندات التحصيل بعد قبوله التحصيل.", "Документы на инкассо поступят к нему, как только он согласится принять инкассо."), fileHref(wsOf(st, s.exporter), s.id), { mail: "update" });
   audit(st, a, "trade", renderBi(msg("audit.nameBank.1", { id: { org: id }, id2: { code: `${s.id}` } }), { st }));
   // financing asked at opening goes to the bank now named, the same way (another bank's answer doesn't carry over)
-  if (s.financing) { delete s.financing.answer; delete s.financing.sold; financingAsked(st, s, a); }
+  if (s.financing) { delete s.financing.answer; financingAsked(st, s, a); }
 }
 
 /**
@@ -4200,8 +4193,7 @@ export function askAnotherBank(st: State, a: Actor, shipId: string, bank: string
 }
 
 const FINANCING_NAME: Record<Financing, Bi> = {
-  trust_receipt: b("an import loan against a trust receipt", "قرض استيراد مقابل إيصال أمانة", "импортный кредит под сохранную расписку"),
-  murabaha: b("Murabaha", "المرابحة", "Мурабаха") };
+  trust_receipt: b("an import loan against a trust receipt", "قرض استيراد مقابل إيصال أمانة", "импортный кредит под сохранную расписку") };
 /** The bank hears the importer asks it to finance the goods (Sila e-mails no bank that hasn't joined the file). */
 function financingAsked(st: State, s: Shipment, a: Actor) {
   const f = s.financing!, what = FINANCING_NAME[f.kind];
@@ -4240,46 +4232,21 @@ export function answerFinancing(st: State, a: Actor, shipId: string, granted: bo
   const theirs = ref.trim().slice(0, 80), t = now();
   need(!granted || theirs, "no_ref", "Give the bank's reference for the financing", "أدخلوا مرجع البنك للتمويل", "Укажите номер финансирования в банке");
   need(granted || reason.trim(), "no_reason", "Give the bank's reason", "اذكروا سبب البنك", "Укажите причину, названную банком");
-  need(!due || (!Number.isNaN(Date.parse(due)) && kwDay(due) > kwDay(t)), "bad_day", "The financing is repaid on a day after today", "يُسدَّد التمويل في يوم بعد اليوم", "Срок погашения финансирования должен быть позже сегодняшнего дня");
+  need(!due || (!Number.isNaN(Date.parse(due)) && homeDay(due) > homeDay(t)), "bad_day", "The financing is repaid on a day after today", "يُسدَّد التمويل في يوم بعد اليوم", "Срок погашения финансирования должен быть позже сегодняшнего дня");
   // granted, recorded by the importer: once it has added the bank's letter, seen by the importer and its bank only (the
   // owner, 3 November)
   need(!granted || a.org !== s.importer || s.docs.some((id) => st.docs[id]?.type === "FINLETTER" && st.docs[id].submittedBy === a.org), "no_letter", "Add the bank's letter granting it first", "أضيفوا أولاً خطاب البنك بمنحه", "Сначала добавьте письмо банка о предоставлении");
   const f = s.financing!, bank = orgName(st, s.bank), imp = orgName(st, s.importer), what = FINANCING_NAME[f.kind];
-  // (Murabaha's price is payable on its day, a deferred sale's; the trust receipt's loan is repaid)
-  const until = f.kind === "murabaha" ? b("its price payable by", "وثمنها مستحق بحلول", "цена к оплате до") : b("repaid by", "يُسدَّد بحلول", "погашение до");
+  // (the loan is repaid by its day)
+  const until = b("repaid by", "يُسدَّد بحلول", "погашение до");
   f.answer = { granted, ref: theirs, at: t, by: a.person, recordedBy: a.org, ...(granted && due ? { due: new Date(due).toISOString() } : {}), ...(!granted ? { reason: reason.trim().slice(0, 300) } : {}) };
   const by = a.org === s.importer ? fragment(msg("act.answerFinancing.1", { imp: { text: imp } })) : b("", "");
-  addEvent(s, t, granted ? renderBi(due ? msg("history.answerFinancing.grantedDue", { bank: { text: bank }, what: { text: what }, ref: { code: refIn(theirs) }, until: { key: f.kind === "murabaha" ? "murabaha" : "loan" }, due: { date: due }, by: { text: by } }) : msg("history.answerFinancing.granted", { bank: { text: bank }, what: { text: what }, ref: { code: refIn(theirs) }, by: { text: by } }))
+  addEvent(s, t, granted ? renderBi(due ? msg("history.answerFinancing.grantedDue", { bank: { text: bank }, what: { text: what }, ref: { code: refIn(theirs) }, due: { date: due }, by: { text: by } }) : msg("history.answerFinancing.granted", { bank: { text: bank }, what: { text: what }, ref: { code: refIn(theirs) }, by: { text: by } }))
     : renderBi(msg("history.answerFinancing.1", { bank: { text: bank }, what: { text: what }, theirs: { code: `${refIn(theirs)}` }, trim: { code: `${reason.trim()}` }, by: { text: by } })), nameOf(st, a), "applicant");
   if (a.org === s.bank) notify(st, "trade", s.importer, granted ? fileTitle(s, renderBi(msg("title.answerFinancing.1", { bank: { text: bank } }))) : fileTitle(s, renderBi(msg("title.answerFinancing.2", { bank: { text: bank } }))),
     granted ? renderBi(msg("act.answerFinancing.2", { what: { text: what }, theirs: { code: `${refIn(theirs)}` }, until: { text: until }, due: { date: due } }))
       : fragment(msg("act.answerFinancing.3", { theirs: { code: theirs ? `${theirs}` : "" }, replace: { code: `${reason.trim().replace(/[.\s]+$/, "")}` } })), fileHref("trade", s.id), { mail: "update" });
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.answerFinancing.1", { id: { code: `${s.id}` }, theirs: { code: `${refIn(theirs)}` } })));
-  // under Murabaha, the order the supplier accepted subject to the bank's financing now stands firm: the purchase is made
-  // through the bank (the supplier hears only that, never the bank's terms)
-  if (granted && f.kind === "murabaha" && s.order?.answer === "accepted" && st.orgs[s.exporter]) {
-    const sup = orgName(st, s.exporter);
-    addEvent(s, t, renderBi(msg("history.answerFinancing.2", { sup: { text: sup }, bank: { text: bank } })), bank, "applicant");
-    notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.answerFinancing.1", { file: { code: s.id } }),
-      msg("notice.answerFinancing.2", { imp: { org: s.importer, owns: true }, lc: { key: s.payment === "lc" ? "yes" : "no" }, credit: { docType: "LC" } }), fileHref(wsOf(st, s.exporter), s.id), { mail: "update" });
-  }
-}
-
-/**
- * Under Murabaha, the bank sells the importer the goods it bought, under its contract's reference, once it holds them
- * (the original bills received, or the eBL held: policy.ts bankHoldsGoods) and before it releases the documents (AAOIFI
- * Shari'ah Standard No. 8, 3/1/1). The bank records it, or the importer from the contract.
- */
-export function recordMurabahaSale(st: State, a: Actor, shipId: string, ref: string) {
-  const s = ship(st, shipId);
-  need(canRecordSale(st, s, a), "not_now", "Under Murabaha the bank, or the importer from the contract, records the sale once the bank holds the goods (the original bills received, or the eBL held) and before the documents are released", "في المرابحة يسجّل البنك، أو المستورد من العقد، البيع بعد حيازة البنك البضاعة (باستلام أصول سند الشحن أو حيازة السند الإلكتروني) وقبل الإفراج عن المستندات", "По мурабахе продажу записывает банк или импортер по договору — когда товары у банка (получены оригиналы коносамента или он держит электронный коносамент) и до выдачи документов");
-  const theirs = ref.trim().slice(0, 80);
-  need(theirs, "no_ref", "Give the reference of the Murabaha contract", "أدخلوا مرجع عقد المرابحة", "Укажите номер договора мурабахи");
-  const t = now(), bank = orgName(st, s.bank), imp = orgName(st, s.importer);
-  s.financing!.sold = { ref: theirs, at: t, by: a.person, recordedBy: a.org };
-  addEvent(s, t, renderBi(msg("history.recordMurabahaSale.1", { bank: { text: bank }, imp: { text: imp }, theirs: { code: `${refIn(theirs)}` } })), nameOf(st, a), "applicant");
-  if (a.org === s.bank) notify(st, "trade", s.importer, msg("notice.recordMurabahaSale.1", { bank: { text: bank }, file: { code: s.id } }), msg("notice.recordMurabahaSale.2", { part2: { code: `${refIn(theirs)}` } }), fileHref("trade", s.id), { mail: "update" });
-  audit(st, a, wsOf(st, a.org), renderBi(msg("audit.recordMurabahaSale.1", { id: { code: `${s.id}` }, theirs: { code: `${refIn(theirs)}` } })));
 }
 
 /**
@@ -4321,7 +4288,7 @@ function presentSet(st: State, a: Actor, s: Shipment, set: BankSet, through: str
   for (const x of earlier) x.replacedBy = set.id;
   // presented after the last day to present, or the credit's expiry: the seller's call, on the file (UCP 600 Art. 14 c, 6 d)
   const last = presentBy(st, s);
-  if (s.payment === "lc" && last && kwDay(t) > kwDay(last))
+  if (s.payment === "lc" && last && homeDay(t) > homeDay(last))
     goneAhead(st, s, a, "bank:present", [flag("presented_late", `Presented after ${fmtDate(last, "en")}, the last day to present under the credit`, `قُدّمت بعد ${fmtDate(last, "ar")}، آخر يوم للتقديم بموجب الاعتماد`, `Представлено после ${fmtDate(last, "ru")} — последнего дня представления по аккредитиву`)]);
   const space = spaceFor(st, s, s.importer, bank);
   // a presentation is examined over days: the bank keeps its link for at least SPACE_DAYS from now
@@ -4445,7 +4412,7 @@ export function recordBankAct(st: State, a: Actor, shipId: string, setId: string
  * tenor in the seller's instruction gives is flagged. */
 function acceptedMaturity(st: State, s: Shipment, a: Actor, t: string, maturity?: string): { tenorDue?: string } {
   need(maturity, "no_maturity", "Give the accepted draft's maturity date", "أدخلوا تاريخ استحقاق الكمبيالة المقبولة", "Укажите дату платежа по акцептованной тратте");
-  need(kwDay(maturity) >= kwDay(t), "maturity_past", "The draft matures on or after the day it is accepted", "تستحق الكمبيالة في يوم قبولها أو بعده", "Срок платежа по тратте — не ранее дня ее акцепта");
+  need(homeDay(maturity) >= homeDay(t), "maturity_past", "The draft matures on or after the day it is accepted", "تستحق الكمبيالة في يوم قبولها أو بعده", "Срок платежа по тратте — не ранее дня ее акцепта");
   const differs = maturityDiffers(st, s, maturity, t);
   if (differs) goneAhead(st, s, a, "bank:maturity", [flag("maturity_differs", differs.en, differs.ar)]);
   // (kept on the act it is recorded with: every line that gives the maturity says the tenor's beside it)
@@ -4460,9 +4427,7 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
   // a refusal states what the bank does with the documents (UCP 600, Art. 16 (c)(iii))
   need(kind !== "discrepant" || !!extra.disposal, "no_disposal", "Say what you do with the documents", "اذكروا ما تفعلونه بالمستندات", "Укажите, что вы делаете с документами");
   const matures = (set.acts ?? []).find((x) => x.kind === "accepted")?.maturity;
-  need(kind !== "dishonoured" || !matures || kwDay(now()) >= kwDay(matures), "before_maturity", `The draft matures on ${fmtDate(matures, "en")}: it is dishonoured only if unpaid then`, `تستحق الكمبيالة في ${fmtDate(matures, "ar")}: لا تُعدّ غير مدفوعة إلا إذا لم تُدفع حينها`, `Срок платежа по тратте — ${fmtDate(matures, "ru")}: неоплаченной она считается только после этого`);
-  // under Murabaha the bank releases the goods it bought only once it sold them to the importer
-  need((kind !== "released" && kind !== "accepted") || saleBeforeRelease(s), "sale_first", `Record your Murabaha sale of the goods to ${orgName(st, s.importer).en} first: they are released once sold`, `سجّلوا أولاً بيعكم البضاعة مرابحةً إلى ${orgName(st, s.importer).ar}: يُفرج عنها بعد بيعها`, `Сначала запишите продажу товаров по мурабахе компании ${ruOf(orgName(st, s.importer))}: они выдаются после продажи`);
+  need(kind !== "dishonoured" || !matures || homeDay(now()) >= homeDay(matures), "before_maturity", `The draft matures on ${fmtDate(matures, "en")}: it is dishonoured only if unpaid then`, `تستحق الكمبيالة في ${fmtDate(matures, "ar")}: لا تُعدّ غير مدفوعة إلا إذا لم تُدفع حينها`, `Срок платежа по тратте — ${fmtDate(matures, "ru")}: неоплаченной она считается только после этого`);
   // with an eBL on the file, the bank releases the documents by endorsing it to the importer, never apart from it
   need((kind !== "released" && kind !== "accepted") || !eblActive(st, s), "endorse_ebl", `With an eBL, endorsing it to ${orgName(st, s.importer).en} releases the documents and the goods`, `مع سند الشحن الإلكتروني، تظهيره إلى ${orgName(st, s.importer).ar} يُفرج عن المستندات والبضاعة`, `При электронном коносаменте индоссамент на ${ruOf(orgName(st, s.importer))} означает выдачу документов и товаров`);
   // the documents the discrepancies are on: of this set, and still the file's latest version
@@ -4578,9 +4543,8 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
     const waived = kind === "complying" && !!set.acts?.some((x) => x.kind === "discrepant");
     if (kind === "complying") notify(st, wsOf(st, s.importer), s.importer, waived ? fileTitle(s, renderBi(msg("title.bankAct.1", { bank: { text: bank } }))) : fileTitle(s, renderBi(msg("title.bankAct.2", { bank: { text: bank } }))),
       (() => { const said = ref.trim() ? edged(renderBi(msg("act.bankAct.7", { trim: { code: `${ref.trim()}` } })), "", " ") : b("", ""), fin = s.financing?.answer?.granted ? s.financing.kind : undefined;
-        // (financed by the bank: the importer signs its trust receipt, or agrees its Murabaha sale, and pays nothing now)
+        // (financed by the bank: the importer signs its trust receipt, and pays nothing now)
         const next = fin === "trust_receipt" ? b("It sends you its trust receipt, and releases the documents to you once you have signed it.", "ويرسل إليكم إيصال الأمانة، ويفرج عن المستندات إليكم بعد توقيعكم عليه.", "Он присылает вам сохранную расписку и выдает документы после того, как вы ее подпишете.")
-          : fin === "murabaha" ? b("It sends you its Murabaha contract, and releases the documents to you once you have agreed the sale.", "ويرسل إليكم عقد المرابحة، ويفرج عن المستندات إليكم بعد موافقتكم على البيع.", "Он присылает вам договор мурабахи и выдает документы после того, как вы согласуете продажу.")
           : b("It sends you its request for payment, and releases the documents to you once you have settled.", "ويرسل إليكم طلب السداد، ويفرج عن المستندات إليكم بعد التسوية.", "Он присылает вам требование об оплате и выдает документы после расчета.");
         return fragment(msg("act.bankAct.5", { said: { text: said }, next: { text: next } })); })(), href, { mail: "decision" });
     else notify(st, wsOf(st, s.importer), s.importer, msg("notice.bankAct.5", { bank: { text: bank }, file: { code: s.id } }),
@@ -4606,22 +4570,17 @@ function adviceNotice(st: State, s: Shipment, set: BankSet, bank: Bi, again = fa
   const n = docs.length, tenor = da && s.collectionTerms?.tenor ? tenorText(s.collectionTerms.tenor) : undefined;
   const intro = lc ? b(`${bank.en} took up ${owns(seller.en)} ${countOf("document", n).en} and sent its ${rq.en}${ref}.`, `قبل ${bank.ar} مستندات ${seller.ar} وأرسل ${rq.ar}${ref}.`, `${ruOf(bank)} принял(а) документы ${ruOf(seller)} (${ruOf(countOf("document", n))}) и направил(а) ${ruOf(rq)}${ref}.`)
     : b(`${bank.en} presented ${owns(seller.en)} ${countOf("document", n).en} with its ${rq.en}${ref}${tenor ? `, the draft at ${tenor.en}` : ""}.`, `قدّم ${bank.ar} مستندات ${seller.ar} مع ${rq.ar}${ref}${tenor ? `، والكمبيالة لأجل ${tenor.ar}` : ""}.`, `${ruOf(bank)} представил(а) документы ${ruOf(seller)} (${ruOf(countOf("document", n))}) вместе с ${ruOf(rq)}${ref}${tenor ? `, тратта со сроком ${ruOf(tenor)}` : ""}.`);
-  // (financed by the bank: the importer signs its trust receipt, or agrees its Murabaha sale, and pays nothing now)
-  // (under a collection against payment, the bank pays for the documents, or buys the goods on them)
+  // (financed by the bank: the importer signs its trust receipt, and pays nothing now)
+  // (under a collection against payment, the bank pays for the documents)
   const fin = financedBy(s) ? s.financing : undefined, fa = fin?.answer;
   const head = fin?.kind === "trust_receipt" ? lc ? fileTitle(s, renderBi(msg("title.adviceNotice.1", { bank: { text: bank }, seller: { text: seller, owns: true }, total: { code: `${total}` } })))
       : fileTitle(s, renderBi(msg("title.adviceNotice.2", { bank: { text: bank }, seller: { text: seller, owns: true }, total: { code: `${total}` } })))
-    : fin?.kind === "murabaha" ? lc ? fileTitle(s, renderBi(msg("title.adviceNotice.3", { bank: { text: bank }, seller: { text: seller, owns: true } })))
-      : fileTitle(s, renderBi(msg("title.adviceNotice.4", { bank: { text: bank }, seller: { text: seller, owns: true } })))
     : lc ? fileTitle(s, renderBi(msg("title.adviceNotice.5", { bank: { text: bank }, seller: { text: seller, owns: true }, total: { code: `${total}` } })))
     : da ? fileTitle(s, renderBi(msg("title.adviceNotice.6", { bank: { text: bank }, total: { code: `${total}` } })))
     : fileTitle(s, renderBi(msg("title.adviceNotice.7", { bank: { text: bank }, total: { code: `${total}` }, seller: { text: seller, owns: true } })));
   const by = fa?.due ? edged(fragment(msg("lead.planOf.785", { dueAt: { date: fa.due } })), " ", "") : b("", ""), fr = fa?.ref?.trim();
   const what = fin?.kind === "trust_receipt"
     ? fragment(msg("act.adviceNotice.1", { intro: { text: intro }, fr: { code: fr ? `${fr}` : "" }, bank: { text: bank }, by: { text: by } }))
-    : fin?.kind === "murabaha"
-    ? b(`${intro.en} Under its Murabaha${fr ? `, reference ${fr}` : ""}, the bank buys the goods and sells them to you, payable${by.en || " later"}. Agree the sale at ${bank.en}, then mark it agreed in Sila, and the bank releases the documents to you.`,
-        `${intro.ar} وبموجب مرابحته${fr ? ` ومرجعها ${fr}` : ""} يشتري البنك البضاعة ويبيعها لكم بثمن مؤجل${by.ar}. وافقوا على البيع لدى ${bank.ar}، ثم علّموه موافقاً عليه في صلة، فيفرج البنك عن المستندات إليكم.`, `${ruOf(intro)} По мурабахе${fr ? `, номер ${fr}` : ""} банк покупает товар и продает его вам с оплатой${ruOf(by) || " позже"}. Согласуйте продажу в ${ruOf(bank)}, затем отметьте ее согласованной в Sila, и банк выдаст вам документы.`)
     : da
     ? fragment(msg("act.adviceNotice.2", { intro: { text: intro }, bank: { text: bank }, payBy: { date: adv.payBy } }))
     : b(`${intro.en} ${line.en} Then mark it ${lc ? "settled" : "paid"} in Sila, and the bank releases the documents to you once it has the funds.${lc ? "" : " If you won't pay, refuse them in Sila with your reasons."}`,
@@ -4770,7 +4729,7 @@ export function receiveOriginals(st: State, a: Actor, shipId: string, setId: str
   }
   set.received = { at: t, by: a.person, ...(yours ? { ref: yours } : {}) };
   const by = s.payment === "lc" ? presentBy(st, s) : undefined;
-  if (by && !set.through && kwDay(t) > kwDay(by))
+  if (by && !set.through && homeDay(t) > homeDay(by))
     goneAhead(st, s, a, "bank:received", [flag("received_late", `Received after ${fmtDate(by, "en")}, the last day for presenting under the credit`, `استُلمت بعد ${fmtDate(by, "ar")}، آخر يوم للتقديم بموجب الاعتماد`, `Получено после ${fmtDate(by, "ru")} — последнего дня представления по аккредитиву`)]);
   addEvent(s, t, renderBi(msg("history.receiveOriginals.6", { bank: { text: bank }, id: { code: `${set.id}` }, yours: { code: `${refIn(yours)}` } })), bank, "banks");
   advise();
@@ -5012,8 +4971,7 @@ export function recordBankRelease(st: State, a: Actor, shipId: string, ref: stri
   need(canRecordBankReleaseFromNotice(st, s, a), "not_now", "Only the importer records its bank's release of the documents, once, while they are with it", "لا يسجّل إفراج البنك عن المستندات إلا المستورد، مرة واحدة، ما دامت لديه", "Выдачу документов банком отмечает только импортер — один раз, пока они в банке");
   const theirs = ref.trim().slice(0, 80), t = now();
   need(theirs, "no_ref", "Give the bank's reference for the release", "أدخلوا مرجع البنك للإفراج", "Укажите номер выдачи в банке");
-  need(saleBeforeRelease(s), "sale_first", `Record ${owns(orgName(st, s.bank).en)} Murabaha sale of the goods to you first: it releases them once sold`, `سجّلوا أولاً بيع ${orgName(st, s.bank).ar} البضاعة إليكم مرابحةً: يُفرج عنها بعد بيعها`, `Сначала запишите продажу вам товаров по мурабахе банком ${ruOf(orgName(st, s.bank))}: он выдает их после продажи`);
-  need(!on || (!Number.isNaN(Date.parse(on)) && kwDay(on) <= kwDay(t) && kwDay(on) >= bankActFrom(st, s)), "bad_day", `Give the day the bank released them: from ${fmtDate(bankActFrom(st, s), "en")} to today`, `أدخلوا يوم إفراج البنك عنها: من ${fmtDate(bankActFrom(st, s), "ar")} إلى اليوم`, `Укажите дату выдачи банком: с ${fmtDate(bankActFrom(st, s), "ru")} по сегодня`);
+  need(!on || (!Number.isNaN(Date.parse(on)) && homeDay(on) <= homeDay(t) && homeDay(on) >= bankActFrom(st, s)), "bad_day", `Give the day the bank released them: from ${fmtDate(bankActFrom(st, s), "en")} to today`, `أدخلوا يوم إفراج البنك عنها: من ${fmtDate(bankActFrom(st, s), "ar")} إلى اليوم`, `Укажите дату выдачи банком: с ${fmtDate(bankActFrom(st, s), "ru")} по сегодня`);
   const day = on ? new Date(on).toISOString() : t;
   s.bankRelease = { bank: s.bank!, ref: theirs, on: day, at: t, by: a.person };
   const imp = orgName(st, a.org), bank = orgName(st, s.bank);
@@ -5036,15 +4994,12 @@ export function recordGuarantee(st: State, a: Actor, shipId: string, ref: string
   need(canRecordGuarantee(st, s, a), "not_now", "Only the importer records its bank's shipping guarantee, once, while the original bills are with the bank and the delivery order is still to come", "لا يسجّل الضمان الملاحي إلا المستورد، مرة واحدة، ما دامت أصول سند الشحن لدى البنك ولم يصدر إذن التسليم بعد", "Банковскую гарантию для выдачи груза записывает только импортер — один раз, пока оригиналы коносамента в банке, а деливери-ордера еще нет");
   const theirs = ref.trim().slice(0, 80), t = now();
   need(theirs, "no_ref", "Give the bank's reference for the guarantee", "أدخلوا مرجع البنك للضمان", "Укажите номер гарантии в банке");
-  need(!on || (!Number.isNaN(Date.parse(on)) && kwDay(on) <= kwDay(t) && kwDay(on) >= bankActFrom(st, s)), "bad_day", `Give the day the bank issued it: from ${fmtDate(bankActFrom(st, s), "en")} to today`, `أدخلوا يوم إصدار البنك له: من ${fmtDate(bankActFrom(st, s), "ar")} إلى اليوم`, `Укажите дату выдачи банком: с ${fmtDate(bankActFrom(st, s), "ru")} по сегодня`);
+  need(!on || (!Number.isNaN(Date.parse(on)) && homeDay(on) <= homeDay(t) && homeDay(on) >= bankActFrom(st, s)), "bad_day", `Give the day the bank issued it: from ${fmtDate(bankActFrom(st, s), "en")} to today`, `أدخلوا يوم إصدار البنك له: من ${fmtDate(bankActFrom(st, s), "ar")} إلى اليوم`, `Укажите дату выдачи банком: с ${fmtDate(bankActFrom(st, s), "ru")} по сегодня`);
   const day = on ? new Date(on).toISOString() : t;
   s.guarantee = { ...(s.bank ? { bank: s.bank } : {}), ref: theirs, on: day, at: t, by: a.person };
   const imp = orgName(st, a.org), bank = s.bank ? orgName(st, s.bank) : fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } }));
   const agent = s.agent ? orgName(st, s.agent) : agentOf(st, s);
-  // under Murabaha the importer takes delivery as the bank's agent, the goods the bank's until it sells them (the owner, 3 November)
-  const murabahaAgent = s.financing?.kind === "murabaha" && s.financing.answer?.granted && !s.financing.sold
-    ? fragment(msg("act.recordGuarantee.2", { imp: { text: imp }, bank: { text: bank, owns: true } })) : b("", "");
-  addEvent(s, t, renderBi(s.agent ? msg("history.recordGuarantee.named", { imp: { org: a.org }, bank: { text: bank, owns: true }, day: { date: day }, ref: { code: refIn(theirs) }, agent: { org: s.agent, role: true }, order: { docType: "DO" }, murabaha: { text: murabahaAgent } }) : msg("history.recordGuarantee.unnamed", { imp: { org: a.org }, bank: { text: bank, owns: true }, day: { date: day }, ref: { code: refIn(theirs) }, agent: { text: agent }, order: { docType: "DO" }, murabaha: { text: murabahaAgent } }), { st, s }), nameOf(st, a), "banks");
+  addEvent(s, t, renderBi(s.agent ? msg("history.recordGuarantee.named", { imp: { org: a.org }, bank: { text: bank, owns: true }, day: { date: day }, ref: { code: refIn(theirs) }, agent: { org: s.agent, role: true }, order: { docType: "DO" } }) : msg("history.recordGuarantee.unnamed", { imp: { org: a.org }, bank: { text: bank, owns: true }, day: { date: day }, ref: { code: refIn(theirs) }, agent: { text: agent }, order: { docType: "DO" } }), { st, s }), nameOf(st, a), "banks");
   audit(st, a, "trade", renderBi(msg("audit.recordGuarantee.1", { bank: { text: bank, owns: true }, id: { code: `${s.id}` }, theirs: { code: `${refIn(theirs)}` } })));
   // the agent issues the delivery order against it, and the broker collects it there (the broker isn't told which bank)
   if (s.agent && st.orgs[s.agent]) notify(st, wsOf(st, s.agent), s.agent, s.bank ? fileTitle(s, renderBi(msg("title.recordGuarantee.1", { bank: { text: bank }, imp: { text: imp } }))) : fileTitle(s, renderBi(msg("title.recordGuarantee.2", { bank: { text: bank } }))),
@@ -5130,7 +5085,7 @@ function answerPresentation(st: State, a: Actor, shipId: string, setId: string, 
   need(!pay || ask === "maturity" || !!set.advice, "no_advice", `${orgName(st, set.to!).en} hasn't sent its ${requestName(s).en} yet`, `لم يرسل ${orgName(st, set.to!).ar} ${requestName(s).ar} بعد`, `${ruOf(orgName(st, set.to!))} еще не направил документ «${ruOf(requestName(s))}»`);
   const t = now(), asked = set.acts?.at(-1)?.at ?? set.presentedAt ?? t;
   // the day it paid (accepted, settled) at the bank: today unless it says otherwise; not before the bank asked, nor ahead
-  need(!on || (!Number.isNaN(Date.parse(on)) && kwDay(on) <= kwDay(t) && kwDay(on) >= kwDay(asked)), "bad_day", `Give the day you did it at the bank: from ${fmtDate(asked, "en")} to today`, `أدخلوا يوم قيامكم بذلك لدى البنك: من ${fmtDate(asked, "ar")} إلى اليوم`, `Укажите дату, когда вы сделали это в банке: с ${fmtDate(asked, "ru")} по сегодня`);
+  need(!on || (!Number.isNaN(Date.parse(on)) && homeDay(on) <= homeDay(t) && homeDay(on) >= homeDay(asked)), "bad_day", `Give the day you did it at the bank: from ${fmtDate(asked, "en")} to today`, `أدخلوا يوم قيامكم بذلك لدى البنك: من ${fmtDate(asked, "ar")} إلى اليوم`, `Укажите дату, когда вы сделали это в банке: с ${fmtDate(asked, "ru")} по сегодня`);
   const day = on ? new Date(on).toISOString() : t, yours = ref.trim().slice(0, 80);
   const answer = { pay, at: t, by: a.person, ...(pay ? { on: day, ...(yours ? { ref: yours } : {}) } : { reason: reason.trim() }) };
   if (ask === "maturity") set.atMaturity = answer; else set.drawee = answer;
@@ -5252,7 +5207,7 @@ export function closeBankSpace(st: State, a: Actor, shipId: string, bank: string
  * until the importer or the broker ends it: no law sets a period. One signature covers every shipment the importer gives
  * the broker (the owner, 7 November: no appointment per shipment, so an importer works with several brokers as it
  * likes); each file the broker takes holds a copy of it, the owner's authorisation for the shipment's customs procedures
- * (GCC Common Customs Law Arts. 110–111). Signed from a file (`file`), the file goes to the broker with it; one already
+ * (ТК ЕАЭС ст. 401, 404). Signed from a file (`file`), the file goes to the broker with it; one already
  * in force is chosen for a file without a signature (chooseBroker).
  */
 export function appointBroker(st: State, a: Actor, broker: string, shareWithCustoms: boolean, file?: string): "active" | "requested" {
@@ -5397,7 +5352,7 @@ function clearanceAsked(st: State, s: Shipment, a: Actor) {
 /**
  * The party the importer left the customs clearance to names the brokerage that clears the shipment: one on Sila, or
  * one by its e-mail, which Sila invites. Naming isn't appointing: the importer signs the brokerage's appointment for
- * the shipment (appointBroker), the authorisation being the goods owner's (GCC Common Customs Law Arts. 110–111), and
+ * the shipment (appointBroker), the authorisation being the goods owner's (ТК ЕАЭС ст. 401, 404), and
  * the broker then accepts it, as when the importer chose it. Until it is named, the importer may choose one itself.
  */
 export function nameBroker(st: State, a: Actor, shipId: string, pick: string | { email: string; name?: string }) {
@@ -5596,7 +5551,7 @@ export function declineShipment(st: State, a: Actor, shipId: string, reason?: st
 /**
  * The file's appointment item holds the importer's appointment of its broker, in force: signed once, it covers every
  * shipment given to the broker (the owner, 7 November), and the file takes a copy of it as the broker takes the file,
- * the shipment's paper for its customs procedures (GCC Common Customs Law Arts. 110–111). With none in force it waits.
+ * the shipment's paper for its customs procedures (ТК ЕАЭС ст. 401, 404). With none in force it waits.
  */
 function attachAppointment(st: State, s: Shipment, broker: string) {
   const it = s.checklist.find((i) => i.type === "MANDATE");
@@ -5686,7 +5641,7 @@ function fromPaper(st: State, a: Actor, type: DocType, docId: string, details?: 
     apply(v);
   };
   const verified = o.verified === "verified";
-  const key = ({ CR: "cr", IL: "importLicence", CBL: "brokerLicence", KCCI: "chamber" } as const)[type as "CR" | "IL" | "CBL" | "KCCI"];
+  const key = ({ CR: "cr", IL: "importLicence", CBL: "brokerLicence", CHAMBERCERT: "chamber" } as const)[type as "CR" | "IL" | "CBL" | "CHAMBERCERT"];
   // (its own line, beside the paper's: "Import licence number IL-1 → IL-2")
   if (key && verified) change(b(`${DOC[type].name.en} number`, `رقم ${DOC[type].name.ar}`, `Номер документа «${ruOf(DOC[type].name)}»`), o.ids[key], d.number, (v) => { o.ids = { ...o.ids, [key]: v }; });
   if (type === "CR" && details) {
@@ -5820,7 +5775,7 @@ function attachToVerification(st: State, org: string, type: DocType, doc: string
     for (const p of st.papers.filter((x) => x.org === org && x.type !== type)) attachToVerification(st, org, p.type, p.doc);
   }
   if (!v) return;
-  const label = { CR: "Commercial registration", IL: "Import licence", SIG: "Authorised signatory", KCCI: DOC.KCCI.name.en, CBL: "Customs broker licence", EXTRACT: "Registry extract" }[type as string] ?? DOC[type].name.en;
+  const label = { CR: "Commercial registration", IL: "Import licence", SIG: "Authorised signatory", CHAMBERCERT: DOC.CHAMBERCERT.name.en, CBL: "Customs broker licence", EXTRACT: "Registry extract" }[type as string] ?? DOC[type].name.en;
   const d = st.docs[doc];
   const note = fragment(msg("act.attachToVerification.1", { number: { code: `${d.number}` } }));
   const e = v.evidence.find((x) => x.label.en === label || x.label.en === DOC[type].name.en);
@@ -5882,7 +5837,7 @@ export function endMandate(st: State, a: Actor, id: string) {
 }
 
 /**
- * An appointment that ended authorises nothing (Common Customs Law, Art. 108–110): the broker comes off the importer's
+ * An appointment that ended authorises nothing (ТК ЕАЭС ст. 401, 405): the broker comes off the importer's
  * files not yet declared, what it held goes back to the importer, and each file waits for a broker again.
  */
 function brokerOff(st: State, importer: string, broker: string) {
@@ -6075,7 +6030,7 @@ export function setIndustry(st: State, a: Actor, cert: { ref: string; on: string
   }
   const ref = cert.ref.trim().slice(0, 80), t = now();
   need(ref, "no_ref", "Give the certificate's number, as PAI issued it", "أدخلوا رقم الشهادة كما أصدرتها الهيئة العامة للصناعة", "Укажите номер документа, как он выдан");
-  need(!Number.isNaN(Date.parse(cert.on)) && kwDay(cert.on) <= kwDay(t), "bad_day", "Give the day PAI issued it, up to today", "أدخلوا يوم إصدار الهيئة لها، حتى اليوم", "Укажите дату выдачи — не позже сегодняшнего дня");
+  need(!Number.isNaN(Date.parse(cert.on)) && homeDay(cert.on) <= homeDay(t), "bad_day", "Give the day PAI issued it, up to today", "أدخلوا يوم إصدار الهيئة لها، حتى اليوم", "Укажите дату выдачи — не позже сегодняшнего дня");
   const codes = [...new Set(cert.codes.map((c) => c.replace(/\D/g, "")).filter(Boolean))];
   need(codes.length > 0 && codes.length <= 300 && codes.every((c) => c.length >= 4 && c.length <= 12), "bad_codes", "Give the tariff codes or headings it lists, each of 4 to 12 digits", "أدخلوا البنود الجمركية أو العناوين المدرجة فيها، كلٌّ من 4 إلى 12 رقماً", "Укажите перечисленные в нем коды или товарные позиции, каждый из 4–10 цифр");
   o.industry = { ref, on: new Date(cert.on).toISOString(), codes, by: a.person, at: t };
@@ -6100,7 +6055,7 @@ export function recordDutyExempt(st: State, a: Actor, shipId: string, basis: Dut
   need(theirs, "no_ref", `Give ${lowerFirst(x.ref.en)}`, `أدخلوا ${x.ref.ar}`, `Укажите: ${lowerFirst(ruOf(x.ref))}`);
   // the body's decision for this shipment comes after the invoice it rests on; an export declaration before it
   const returned = RETURNED.includes(basis);
-  need(!on || (!Number.isNaN(Date.parse(on)) && kwDay(on) <= kwDay(t) && (returned || kwDay(on) >= exemptionFrom(st, s))), "bad_day",
+  need(!on || (!Number.isNaN(Date.parse(on)) && homeDay(on) <= homeDay(t) && (returned || homeDay(on) >= exemptionFrom(st, s))), "bad_day",
     returned ? "Give the export declaration's day, up to today" : `Give the day it was issued: from ${fmtDate(exemptionFrom(st, s), "en")} to today`,
     returned ? "أدخلوا تاريخ بيان التصدير، حتى اليوم" : `أدخلوا تاريخ إصداره: من ${fmtDate(exemptionFrom(st, s), "ar")} إلى اليوم`);
   need(!returned || on, "no_day", "Give the export declaration's day", "أدخلوا تاريخ بيان التصدير", "Укажите дату экспортной декларации");
@@ -6461,7 +6416,7 @@ export function addOrg(st: State, a: Actor, d: NewOrg): string | undefined {
   const known = Object.values(st.orgs).find((o) => o.kind === d.kind && !o.removed && o.email.trim().toLowerCase() === email);
   if (known) return known.id;
   const id = newOrgId();
-  const name = (d.kind === "bank" ? kwBank(d.name.en)?.name : undefined) ?? { en: d.name.en.trim(), ar: d.name.ar.trim() || d.name.en.trim(), ru: ruOf(d.name).trim() };
+  const name = (d.kind === "bank" ? homeBank(d.name.en)?.name : undefined) ?? { en: d.name.en.trim(), ar: d.name.ar.trim() || d.name.en.trim(), ru: ruOf(d.name).trim() };
   const city = d.city?.trim() ?? "";
   st.orgs[id] = { id, kind: d.kind, name, short: name, country: d.country, city: { en: city, ar: city }, verified: "verified", member: false, email: d.email.trim(), ids: {},
     ...(d.kind === "carrier" && d.modes?.length ? { modes: MODES.filter((m) => d.modes!.includes(m)) } : {}) };
@@ -6747,8 +6702,8 @@ export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: str
   need(releaseDue(st, a, s), "not_now", "Only the importer marks its goods released, once its broker has approved the declaration, once", "لا يسجّل الإفراج عن البضاعة إلا المستورد، بعد اعتماد مخلّصه البيان، مرة واحدة", "Выпуск товаров отмечает только импортер — после утверждения декларации таможенным представителем, один раз");
   need(hasArrived(s), "not_arrived", "The goods haven't arrived yet: customs releases them once they have. If they came early, change the arrival date first", "لم تصل البضاعة بعد، والجمارك تفرج عنها بعد وصولها. وإن وصلت مبكراً فعدّلوا موعد الوصول أولاً", "Товары еще не прибыли: таможня выпускает их после прибытия. Если они пришли раньше, сначала измените дату прибытия");
   const t = now(), ref = d.ref?.trim().toUpperCase();
-  need(!d.on || kwDay(d.on) <= kwDay(t), "future", "Give the day it happened, not a day to come", "أدخلوا اليوم الذي حدث فيه، لا يوماً قادماً", "Укажите фактическую дату, не будущую");
-  need(!d.on || !s.declaration.approvedAt || kwDay(d.on) >= kwDay(s.declaration.approvedAt), "before_approval", "Customs releases the goods after the declaration is approved: give a day from then", "تفرج الجمارك عن البضاعة بعد اعتماد البيان: أدخلوا يوماً من ذلك الحين", "Таможня выпускает товары после утверждения декларации: укажите дату не ранее этого");
+  need(!d.on || homeDay(d.on) <= homeDay(t), "future", "Give the day it happened, not a day to come", "أدخلوا اليوم الذي حدث فيه، لا يوماً قادماً", "Укажите фактическую дату, не будущую");
+  need(!d.on || !s.declaration.approvedAt || homeDay(d.on) >= homeDay(s.declaration.approvedAt), "before_approval", "Customs releases the goods after the declaration is approved: give a day from then", "تفرج الجمارك عن البضاعة بعد اعتماد البيان: أدخلوا يوماً من ذلك الحين", "Таможня выпускает товары после утверждения декларации: укажите дату не ранее этого");
   need(!ref || /^[A-Z0-9][A-Z0-9/.-]{2,39}$/.test(ref), "bad_ref", "The customs reference is letters and numbers as the customs system shows it", "مرجع الجمارك حروف وأرقام كما يظهر في النظام الجمركي", "Таможенный номер — буквы и цифры, как в таможенной системе");
   s.declaration.release = { ...(ref ? { ref } : {}), on: d.on ?? t, by: a.person, org: a.org, at: t };
   const what = ref ? renderBi(msg("act.recordRelease.1", { ref: { code: `${ref}` } })) : b("Released by customs", "أفرجت الجمارك عن البضاعة", "Выпущено таможней");
@@ -6768,7 +6723,7 @@ export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: str
 export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "examination" | "release" | "reexport" | "destroy", d: { result?: "matches" | "differs"; note?: string; ref?: string; on?: string }) {
   const s = ship(st, shipId);
   need(canRecordAfterFiling(st, a, s), "not_yours", "Customs or the file's broker records what the customs system shows, once the declaration is filed", "تسجّل الجمارك أو مخلّص الملف ما يظهر في النظام الجمركي بعد تقديم البيان", "Данные таможенной системы записывает таможня или таможенный представитель досье — после подачи декларации");
-  need(!d.on || kwDay(d.on) <= kwDay(now()), "future", "Give the day it happened, not a day to come", "أدخلوا اليوم الذي حدث فيه، لا يوماً قادماً", "Укажите фактическую дату, не будущую");
+  need(!d.on || homeDay(d.on) <= homeDay(now()), "future", "Give the day it happened, not a day to come", "أدخلوا اليوم الذي حدث فيه، لا يوماً قادماً", "Укажите фактическую дату, не будущую");
   const t = now(), on = d.on ?? t, who = { by: a.person, org: a.org, at: t };
   const note = d.note?.trim(), ref = d.ref?.trim().toUpperCase();
   const wasFree = endingOf(st, s).find((x) => x.id === "free")?.state === "done";
@@ -6818,7 +6773,7 @@ export function recordStep(st: State, a: Actor, shipId: string, step: string, d:
   need(!decision || it!.says!.some((x) => x.kind === d.kind), "no_kind", "Say what the body decided, as its notice reads", "حدّدوا ما قرّرته الجهة كما يرد في إشعارها", "Укажите решение органа, как в его уведомлении");
   const ref = d.ref?.trim().toUpperCase(), note = d.note?.trim();
   need(step === "delivered" || /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref ?? ""), "bad_number", "Give the reference the body or the system gave it", "أدخلوا المرجع الذي أعطته الجهة أو النظام", "Укажите номер, присвоенный органом или системой");
-  need(!d.on || kwDay(d.on) <= kwDay(now()), "future", "Give the day it happened, not a day to come", "أدخلوا اليوم الذي حدث فيه، لا يوماً قادماً", "Укажите фактическую дату, не будущую");
+  need(!d.on || homeDay(d.on) <= homeDay(now()), "future", "Give the day it happened, not a day to come", "أدخلوا اليوم الذي حدث فيه، لا يوماً قادماً", "Укажите фактическую дату, не будущую");
   const wasFree = endingOf(st, s).find((x) => x.id === "free")?.state === "done";
   const t = now(), on = d.on ?? t;
   s.after = { ...s.after, [step]: { ...(ref ? { ref } : {}), on, by: a.person, org: a.org, at: t, ...(decision ? { kind: d.kind } : {}), ...(note ? { note } : {}) } };
@@ -7041,7 +6996,7 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
     const matures = maturityOf(set);
     if (!s || s.cancelled || s.bankSettled || s.payment !== "cad" || s.collection !== "da" || set.acts?.at(-1)?.kind !== "accepted" || !matures || !set.to) continue;
     if (set.remindedAt && at - Date.parse(set.remindedAt) < again) continue;
-    const left = Math.round((Date.parse(kwDay(matures)) - Date.parse(kwDay(new Date(at).toISOString()))) / DAY);
+    const left = Math.round((Date.parse(homeDay(matures)) - Date.parse(homeDay(new Date(at).toISOString()))) / DAY);
     const due = collectionDue(st, set), href = (o: string) => `${fileHref(wsOf(st, o), s.id).replace("/shipment/?id=", "/bank-set/?id=")}&set=${set.id}`;
     if ((left === 7 || left === 1) && !set.atMaturity?.pay && st.orgs[s.importer]) {
       notify(st, wsOf(st, s.importer), s.importer, msg("notice.remindDue.1", { d: { key: due ? "yes" : "no" }, due: { code: due ?? "" }, on: { date: matures }, file: { code: s.id } }),
@@ -7060,7 +7015,7 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
     const last = set.acts?.at(-1), free = returnFreeFrom(set);
     if (!s || s.cancelled || s.payment !== "cad" || !set.to || set.to !== s.bank || last?.kind !== "unpaid" || !free || unpaidInstruction(set) || ["return", "protest"].includes(s.collectionTerms?.onUnpaid ?? "")) continue;
     if (set.remindedAt && at - Date.parse(set.remindedAt) < again) continue;
-    const left = kwDays(free, at), href = (o: string) => `${fileHref(wsOf(st, o), s.id).replace("/shipment/?id=", "/bank-set/?id=")}&set=${set.id}`;
+    const left = homeDays(free, at), href = (o: string) => `${fileHref(wsOf(st, o), s.id).replace("/shipment/?id=", "/bank-set/?id=")}&set=${set.id}`;
     if ((left === 30 || left === 7) && st.orgs[s.exporter]) {
       notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.remindDue.5", { to: { org: set.to }, file: { code: s.id } }),
         msg("notice.remindDue.6", { to: { org: set.to }, by: { date: free } }), href(s.exporter), { mail: "reminder" });
@@ -7088,7 +7043,7 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
       // the deal's and the banks' papers are the sale's: the reminder for them is kept with the banks' steps
       const sale = items.filter((i) => BANK_DOCS.includes(i.type) || i.type === "PROFORMA" || i.addedBy === "credit");
       const rest = items.filter((i) => !sale.includes(i));
-      const late = items.filter((i) => !!i.dueAt && kwDay(i.dueAt) < kwDay(at)).length;
+      const late = items.filter((i) => !!i.dueAt && homeDay(i.dueAt) < homeDay(at)).length;
       if (byLink(st, org)) {
         // the open request carries them, so the link shows what is due
         requestOf(st, s, org, s.importer, items.map((i) => i.key)).reminded = now();
@@ -7156,7 +7111,7 @@ const noticeFile = (st: Pick<State, "shipments">, n: Pick<Notice, "href">) => {
  * owner, 7 November: per person, about their own work). A company's news about a file goes to the people who work it.
  */
 export function sendDigests(st: State, _a: Actor) {
-  const at = now(), day = clock(), today = kwDay(at);
+  const at = now(), day = clock(), today = homeDay(at);
   for (const p of Object.values(st.people)) {
     if (p.left || !p.email || p.daily === false || !st.orgs[p.org] || byLink(st, p.org) || (st.orgs[p.org].kind === "agency" && !agenciesOn())) continue;
     const ws = wsOf(st, p.org);
@@ -7173,16 +7128,16 @@ export function sendDigests(st: State, _a: Actor) {
     // their goods arriving today
     // (once a day: a second round the same day tells only what is new since)
     const due: Bi[] = [];
-    if ((ws === "trade" || ws === "broker") && (!p.digestAt || kwDay(p.digestAt) < today)) {
+    if ((ws === "trade" || ws === "broker") && (!p.digestAt || homeDay(p.digestAt) < today)) {
       const files = st.shipments.filter((s) => !s.cancelled && !isDeclared(s) && partiesOf(s).includes(p.org) && own(s));
-      const owed = files.flatMap((s) => s.checklist.filter((i) => rowSender(s, i) === p.org && isOpen(i) && !!i.dueAt && kwDay(i.dueAt) <= today && isActionable(i, s, day) && !heldBack(st, s, i)).map((i) => ({ s, i })))
+      const owed = files.flatMap((s) => s.checklist.filter((i) => rowSender(s, i) === p.org && isOpen(i) && !!i.dueAt && homeDay(i.dueAt) <= today && isActionable(i, s, day) && !heldBack(st, s, i)).map((i) => ({ s, i })))
         .sort((x, y) => x.i.dueAt!.localeCompare(y.i.dueAt!));
-      for (const { s, i } of owed) due.push(kwDay(i.dueAt!) < today
+      for (const { s, i } of owed) due.push(homeDay(i.dueAt!) < today
         ? fileTitle(s, renderBi(msg("title.sendDigests.1", { dueAt: { date: i.dueAt }, label: { text: i.label } })))
         : fileTitle(s, renderBi(msg("title.sendDigests.2", { label: { text: i.label } }))));
       // what the file's checks leave the company to settle (open.ts flagsOnFile): a decision the importer's step asks too
       for (const s of files) for (const f of flagsFor(st, s, p.org)) if (!f.holds) due.push(fileTitle(s, flagTitle(f)));
-      for (const s of files.filter((x) => !!x.eta && kwDay(x.eta) === today && (x.importer === p.org || x.broker === p.org)))
+      for (const s of files.filter((x) => !!x.eta && homeDay(x.eta) === today && (x.importer === p.org || x.broker === p.org)))
         due.push(renderBi(msg("act.sendDigests.2", { id: { code: `${s.id}` }, goods: { text: s.goods } })));
     }
     const lines = [...due.slice(0, 10), ...(due.length > 10 ? [fragment(msg("act.sendDigests.3", { length: { code: `${due.length - 10}` } }))] : []), ...news.slice(0, 12)];
@@ -7193,7 +7148,7 @@ export function sendDigests(st: State, _a: Actor) {
       // each post's files arriving within the notice its head set (a post that set none has no such line); an officer
       // at the pre-arrival desk (no post) gets every post's
       const notice = (post: string) => postNotice(st, post) ?? 0;
-      const coming = (post: string) => st.shipments.filter((s) => s.post === post && !s.cancelled && atCustoms(s) && !!s.eta && kwDays(s.eta, day) >= 0 && kwDays(s.eta, day) <= notice(post)).length;
+      const coming = (post: string) => st.shipments.filter((s) => s.post === post && !s.cancelled && atCustoms(s) && !!s.eta && homeDays(s.eta, day) >= 0 && homeDays(s.eta, day) <= notice(post)).length;
       for (const post of (p.post ? [p.post] : Object.keys(POSTS)).reverse()) {
         const n = notice(post) ? coming(post) : 0;
         if (n) { lines.unshift(b(`${countOf("file", n).en} arriving at ${POSTS[post]?.name.en ?? post} in the next ${countOf("day", notice(post)).en}`, `يصل إلى ${POSTS[post]?.name.ar ?? post} خلال ${countOf("day", notice(post), "of").ar}: ${countOf("file", n).ar}`, `${ruOf(countOf("file", n))} с прибытием на ${POSTS[post] ? ruOf(POSTS[post].name) : post} в течение ${notice(post)} ${ruN(notice(post), ["дня", "дней", "дней"])}`)); count++; }
@@ -7293,7 +7248,7 @@ export function askQuestion(st: State, a: Actor, shipId: string, text: Bi, type?
  * Documents asked for by customs or an agency, all at once: each becomes a question, and an item on the checklist of
  * whoever owes it (one in already is asked for again, amended or replaced; one not on the file yet by name). The
  * importer and its broker hear once with every document; each party that owes one hears once with its own. The day to
- * answer by is the asker's to give (GCC Common Customs Law Art. 27(1), PAFN Resolution 6/2023 Art. 56 set their own);
+ * answer by is the asker's to give (ТК ЕАЭС ст. 325 sets customs' own);
  * without one, the request has no due date.
  */
 export function askDocuments(st: State, a: Actor, shipId: string, asks: { type: DocType; text: Bi }[], answerBy?: string) {
@@ -7302,7 +7257,7 @@ export function askDocuments(st: State, a: Actor, shipId: string, asks: { type: 
   need(customsSees(st, a, s) || agencySees(st, a, s), "not_visible", "The file isn't sent to you", "الملف غير مرسل إليكم", "Досье вам не направлено");
   need(!s.cancelled, "cancelled", "The file was cancelled", "أُلغي الملف", "Досье отменено"); // (customs and the agencies ask on the declaration too)
   need(asks.length && asks.every((x) => x.text.en.trim()), "no_text", "Say what is wrong with each document", "اذكروا ما في كل مستند", "Укажите, что не так с каждым документом");
-  need(!answerBy || kwDay(answerBy) >= kwDay(now()), "bad_day", "The day to answer by is today or later", "يوم الرد اليوم أو بعده", "Срок ответа — сегодня или позже");
+  need(!answerBy || homeDay(answerBy) >= homeDay(now()), "bad_day", "The day to answer by is today or later", "يوم الرد اليوم أو بعده", "Срок ответа — сегодня или позже");
   const agency = st.orgs[a.org]?.kind === "agency" ? st.orgs[a.org] : undefined;
   const who = agency?.short ?? b("Customs", "الجمارك", "Таможня");
   // named in full to the parties: a supplier abroad doesn't know the initials
@@ -7655,7 +7610,7 @@ export function publishBan(st: State, a: Actor, c: { body: string; ref: string; 
     recheck(st, s);
   }
   const kind = c.action === "test" ? b("every consignment sampled", "سحب عينات من كل إرسالية", "отбор проб от каждой партии") : b("a ban", "حظر", "запрет");
-  const how = readingTaken(change?.proposal, { action: c.action ?? "ban", body: c.body, ref: c.ref.trim(), issued: kwDay(since), product: c.product, hazard: c.hazard, hs, countries });
+  const how = readingTaken(change?.proposal, { action: c.action ?? "ban", body: c.body, ref: c.ref.trim(), issued: homeDay(since), product: c.product, hazard: c.hazard, hs, countries });
   audit(st, a, "admin", renderBi(countries.length ? msg("audit.publishBan.from", { body: { text: o.short }, ref: { code: c.ref.trim() }, kind: { text: kind }, hs: { list: hs.map((h) => ({ code: h })), join: "bare" }, countries: { list: countries.map((x) => ({ code: x })) }, how: { text: how } }) : msg("audit.publishBan.1", { body: { text: o.short }, ref: { code: c.ref.trim() }, kind: { text: kind }, hs: { list: hs.map((h) => ({ code: h })), join: "bare" }, how: { text: how } })));
   return made.map((m) => m.id);
 }
@@ -7688,7 +7643,7 @@ export function liftBan(st: State, a: Actor, c: { body: string; lifts: string[];
     if (!isClosed(s) && !s.cancelled) { addEvent(s, now(), what, short, "gov"); tellImporter(st, s, fileTitle(s, renderBi(msg("title.liftBan.1", { ms: { text: measureKind(ms) }, v: { text: short }, ref: { code: `${ref}` } }))), what, "update"); }
     recheck(st, s);
   }
-  const how = readingTaken(change?.proposal, { action: "lift", body: c.body, ref, issued: kwDay(issued), lifts: lifted });
+  const how = readingTaken(change?.proposal, { action: "lift", body: c.body, ref, issued: homeDay(issued), lifts: lifted });
   audit(st, a, "admin", renderBi(msg("audit.liftBan.1", { body: { text: short }, ref: { code: ref }, lifted: { list: lifted.map((h) => ({ code: h })), join: "bare" }, how: { text: how } })));
 }
 
@@ -8605,7 +8560,7 @@ const RAW = {
   cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, inviteOrg,
   papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem,
   prepareDeclaration, approveDeclaration, recordFiled, recordAfterFiling,
-  makeBankSet, nameBank, askFinancing, answerFinancing, recordMurabahaSale, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, setIndustry, recordIndustry, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setPostConfig, setBackstop, recordStep,
+  makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, setIndustry, recordIndustry, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setPostConfig, setBackstop, recordStep,
   markReviewed, undoReview, askQuestion, askDocuments, passOn, askOptional, viewAgencyFile, markAgencyChecked, planAgency,
   recordOutcome, decideAlert, checkByHand, screened, diligenced, reviewFinding, addAccount, pickAccount,
   decideVerification, resolveReview, suspendOrg, removeOrg, removePersonAt, editOrg, addRule, toggleRule, publishRules, remindDue, sendDigests, sendMessage, readMessages, markRead,

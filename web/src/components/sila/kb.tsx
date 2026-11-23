@@ -1,35 +1,31 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronRight, ExternalLink, Search } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { useSay } from "@/components/sila/bits";
 import { Card, CardHeader, PageHeader, Tabs } from "@/components/ui";
-import { findCirculars, lineReference, loadCirculars, type Circular, type Circulars } from "@/lib/sila/kb";
-import { circularRow, lineCard } from "@/lib/sila/library-page";
-import { cite, INSTRUMENT } from "@/lib/sila/law";
-import { dotted, type KwLine, lineName, searchTariff } from "@/lib/sila/tariff";
+import { lineReference } from "@/lib/sila/kb";
+import { lineCard } from "@/lib/sila/library-page";
+import { cite } from "@/lib/sila/law";
+import { dotted, type TnvedLine, lineName, searchTariff } from "@/lib/sila/tariff";
 import type { Bi } from "@/lib/i18n";
 import { Cites } from "./law";
 import { LawCorpus } from "./law-corpus";
-import { GroupBack, GroupList } from "./groups";
-import { usePages } from "./pages";
 import { TariffBrowser, TariffCrumbs, type TariffAt, useLineFacts, useTariff } from "./tariff-codes";
-import { latestWords, notALineWords } from "@/lib/sila/watch-words";
+import { notALineWords } from "@/lib/sila/watch-words";
 import { L_KB_UI } from "@/lib/sila/library-ui";
 
-// The library (docs/build/LEGAL-LIBRARY-PLAN.md), for brokers, Kuwaiti importers and customs: the tariff's lines with
-// everything Sila applies to each, the regulations (the requirements by body, the laws and instructions, the bodies),
-// and customs' circulars and instructions. Arabic is the authentic text; English Sila translated says so.
+// The library (docs/build/LEGAL-LIBRARY-PLAN.md), for customs representatives, Russian importers and customs: the ТН ВЭД
+// lines with everything Sila applies to each, and the regulations (the requirements by body, the acts, the bodies).
 
-const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-type View = "goods" | "regulations" | "circulars";
+type View = "goods" | "regulations";
 
 export function Library() {
   const say = useSay();
   const sp = useSearchParams();
   const router = useRouter();
-  const view = (["goods", "regulations", "circulars"].includes(sp.get("v") ?? "") ? sp.get("v") : "goods") as View;
+  const view = (["goods", "regulations"].includes(sp.get("v") ?? "") ? sp.get("v") : "goods") as View;
   const go = (v: View) => router.replace(`?v=${v}`, { scroll: false });
   return (
     <>
@@ -39,12 +35,10 @@ export function Library() {
         <Tabs value={view} onChange={go} label={say(L_KB_UI.library)} items={[
           { value: "goods", label: say(L_KB_UI.goodsCodes) },
           { value: "regulations", label: say(L_KB_UI.regulations) },
-          { value: "circulars", label: say(L_KB_UI.customsCirculars) },
         ]} />
       </div>
       {view === "goods" && <Goods />}
       {view === "regulations" && <LawCorpus />}
-      {view === "circulars" && <CircularList />}
     </>
   );
 }
@@ -66,7 +60,7 @@ function Goods() {
   const to = (x: TariffAt & { code?: string }) => router.replace(`?${new URLSearchParams(Object.entries({ v: "goods", ...x }).filter((e): e is [string, string] => !!e[1]))}`, { scroll: false });
   // a line opened, from the categories or a search, sits where the tariff puts it
   const open = (c: string) => { to({ ch: c.slice(0, 2), h: c.slice(0, 4), code: c }); setQ(""); };
-  const line = (l: KwLine, name: Bi) => (
+  const line = (l: TnvedLine, name: Bi) => (
     <button type="button" onClick={() => open(l.code)} className="flex w-full items-start gap-2.5 px-3 py-2.5 text-start text-[13px] hover:bg-ice-100/60">
       <span className="min-w-0 flex-1"><span className="ltr font-mono text-[12.5px] text-fg">{dotted(l.code)}</span> <bdi>{L(name)}</bdi>
         <span className="block text-[12px] text-muted">{l.prohibited.length ? say(L_KB_UI.importProhibited) : facts(l)}</span></span>
@@ -192,82 +186,3 @@ function Line({ code }: { code: string }) {
   );
 }
 
-// ------------------------------------------------------------------ customs circulars
-
-/** Customs' subjects, in the order a trader looks for them. */
-const SUBJECTS = ["bans", "duty", "agencies", "documents", "transit", "exports", "zones", "narcotics", "permits", "admin", "other"];
-
-function CircularList() {
-  const { L } = useT();
-  const say = useSay();
-  const sp = useSearchParams();
-  const router = useRouter();
-  const [data, setData] = useState<Circulars | null | undefined>(undefined);
-  const [q, setQ] = useState("");
-  // the subject open, in the address so the way back is the browser's too
-  const subject = sp.get("s") ?? "";
-  const openSubject = (s: string) => router.replace(s ? `?v=circulars&s=${s}` : "?v=circulars", { scroll: false });
-  useEffect(() => { let on = true; void loadCirculars().then((d) => on && setData(d)); return () => { on = false; }; }, []);
-  if (data === undefined) return <Card className="p-5"><p className="text-[13px] text-muted">{say(L_KB_UI.loading)}</p></Card>;
-  if (data === null) return <Card className="p-5"><p className="text-[13px] text-muted">{say(L_KB_UI.theListCouldnTBe)}</p></Card>;
-  const of = (k: string) => data.items.filter((c) => c.subject === k);
-  const subjects = [...SUBJECTS, ...Object.keys(data.subjects).filter((k) => !SUBJECTS.includes(k))].filter((k) => of(k).length);
-  const name = (k: string) => L(data.subjects[k] ?? b(k, k));
-  // a search looks through them all, a subject's own list through its own
-  const rows = q.trim() || subject ? findCirculars(data.items, q, subject || undefined) : [];
-  return (
-    <div className="space-y-5">
-      <Card className="p-5">
-        <div className="relative">
-          <Search className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-faint" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} aria-label={say(L_KB_UI.searchTheCirculars)} placeholder={say(L_KB_UI.wordsANumber242024)}
-            className="w-full rounded-xl border border-line bg-surface-solid/80 py-3 pe-3 ps-10 text-[14px] outline-none focus:border-accent" />
-        </div>
-        <p className="mt-3 text-[12px] text-faint">{L(data.source)}</p>
-      </Card>
-      {!q.trim() && !subject ? (
-        <Card>
-          <CardHeader title={say(L_KB_UI.circularsAndInstructions)} count={data.items.length} />
-          <GroupList label={say(L_KB_UI.subjects)} onOpen={openSubject} groups={subjects.map((k) => {
-            const newest = of(k).reduce((a, c) => (c.date > a ? c.date : a), "");
-            return { key: k, name: name(k), count: of(k).length, sub: say(latestWords(newest)) };
-          })} />
-        </Card>
-      ) : (
-        <CircularRows rows={rows} subjects={data.subjects} resetOn={`${q}|${subject}`} title={subject ? name(subject) : undefined}
-          back={subject ? <GroupBack all={say(L_KB_UI.allSubjects)} here={name(subject)} count={rows.length} onBack={() => openSubject("")} /> : undefined} />
-      )}
-    </div>
-  );
-}
-
-/** The circulars found, in pages, newest first; under a subject's own title, without it on each. */
-function CircularRows({ rows, subjects, resetOn, title, back }: { rows: Circular[]; subjects: Circulars["subjects"]; resetOn: string; title?: string; back?: React.ReactNode }) {
-  const { L, lang } = useT();
-  const say = useSay();
-  const { shown, top, pager } = usePages(rows, resetOn);
-  return (
-    <Card>
-      {back}
-      {!back && <CardHeader title={title ?? say(L_KB_UI.circularsAndInstructions)} count={rows.length} />}
-      {!rows.length ? <p className="px-5 pb-5 text-[12.5px] text-muted">{say(L_KB_UI.noneMatch)}</p> : (
-        <div ref={top}>
-          <ul className="divide-y divide-line">
-            {shown.map((x) => circularRow(x, subjects, !!title)).map((c) => (
-              <li key={c.data.url} data-row className="px-5 py-3 text-[12.5px]">
-                <div className="text-muted">{L(c.line)}</div>
-                <div className="mt-0.5 text-fg" dir={lang === "ar" ? "rtl" : "ltr"}>{L(c.title)}</div>
-                {lang === "en" && <div className="mt-0.5 text-faint" dir="rtl">{c.title.ar}</div>}
-                <div className="mt-1 flex flex-wrap gap-x-4">
-                  <a href={c.data.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-[12px] text-accent-text hover:underline">{say(L_KB_UI.customsPdf)} <ExternalLink className="size-3" /></a>
-                  {c.data.law && INSTRUMENT[c.data.law] && <span className="text-[12px] text-muted">{say(L_KB_UI.silaAppliesIt)}: <Cites cs={cite(c.data.law)} /></span>}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {pager}
-    </Card>
-  );
-}

@@ -2,7 +2,6 @@
 import { createContext, useContext, useState } from "react";
 import { CircleCheck, CircleDashed, Plus, Trash2 } from "lucide-react";
 import type { Entered } from "@/lib/sila/actions";
-import { APPROVED_BODIES } from "@/lib/sila/agency";
 import { BANK_TYPES, creditCallsUsual } from "@/lib/sila/bank";
 import { countriesBy, DOC, INCOTERMS, incotermOf, onList, PACKAGE_KINDS, POSTS, TRANSPORT_ITEMS, VEHICLES } from "@/lib/sila/catalog";
 import { codesAt, fileCodeAt } from "@/lib/sila/engine";
@@ -120,9 +119,6 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
     switch (r.widget) {
       case "text": return wrap(r, <>{head(r, id)}
         <input id={id} value={String(v ?? "")} onChange={(e) => put(r, e.target.value)} placeholder={r.placeholder} className={cx(field, r.ltr && "ltr", d(r.key))} /></>);
-      case "body": return wrap(r, <>{head(r, id)}
-        <input id={id} list="e-bodies" value={String(v ?? "")} onChange={(e) => put(r, e.target.value)} className={cx(field, d(r.key))} />
-        <datalist id="e-bodies">{APPROVED_BODIES.map((x) => <option key={x} value={x} />)}</datalist></>);
       case "number": return wrap(r, <>{head(r, id)}
         <input id={id} type="number" min={0} step="any" value={v === undefined || v === null ? "" : String(v)} onChange={(e) => put(r, e.target.value === "" ? undefined : Number(e.target.value))} className={cx(field, "ltr", d(r.key))} /></>);
       case "date": return wrap(r, <>{head(r, id)}

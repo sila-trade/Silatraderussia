@@ -52,7 +52,7 @@ describe("agencies only view", () => {
     ];
     for (const [what, act] of acts) expect(act, what).toThrow(expect.objectContaining({ code: "view_only" }));
     // customs still asks
-    const officer = { org: "kgac", person: Object.values(st.people).find((p) => p.org === "kgac")!.id };
+    const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
     expect(() => COMMANDS.askQuestion(st, officer, id, { en: "Which vessel?", ar: "ما السفينة؟" })).not.toThrow();
   });
 

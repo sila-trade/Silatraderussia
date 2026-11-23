@@ -358,7 +358,7 @@ describe("documents beyond the law's", () => {
     expect(told("gulf", /Everbright|asks you for a document/i)).toBe(true);
     // not of itself, not of customs
     expect(refusal(() => COMMANDS.askDocument(st, sup, id, "OTHER", "ningbo", "Anything"))).toBe("not_on_file");
-    expect(refusal(() => COMMANDS.askDocument(st, sup, id, "OTHER", "kgac", "Anything"))).toBe("not_on_file");
+    expect(refusal(() => COMMANDS.askDocument(st, sup, id, "OTHER", "fts", "Anything"))).toBe("not_on_file");
     // the importer sends it, and the supplier that asked sees it
     FORM.submitDocument(st, imp, id, it.key, pdf("lic"), "member", undefined, { number: "IL-1" });
     const doc = file(id).checklist.find((i) => i.key === it.key)!.doc!;
@@ -480,7 +480,7 @@ describe("documents beyond the law's", () => {
     FORM.submitDocument(st, sup, id, it.key, pdf("cat"), "link", undefined, { number: "CAT-1" });
     const doc = file(id).checklist.find((i) => i.key === it.key)!.doc!;
     expect(st.docs[doc].asker).toBe("mirqab");
-    expect(["mirqab", "ningbo", "gulf", "wafra", "kgac"].map((o) => seesDoc(st, file(id), o, doc))).toEqual([true, true, false, false, false]);
+    expect(["mirqab", "ningbo", "gulf", "wafra", "fts"].map((o) => seesDoc(st, file(id), o, doc))).toEqual([true, true, false, false, false]);
     expect(viewFor(st, "gulf").docs[doc]).toBeUndefined();
     // nobody is sent it; the broker hears it is in, the importer hears nothing of it
     expect(usersOf(st, file(id), "OTHER", doc)).toEqual([]);
@@ -492,7 +492,7 @@ describe("documents beyond the law's", () => {
     const coo = file(id).checklist.find((i) => i.type === "COO" && i.addedBy === "asked")!;
     FORM.submitDocument(st, sup, id, coo.key, pdf("coo"), "link", undefined, { number: "CO-1" });
     const cert = file(id).checklist.find((i) => i.key === coo.key)!.doc!;
-    expect(["gulf", "ningbo", "mirqab", "kgac"].map((o) => seesDoc(st, file(id), o, cert))).toEqual([true, true, false, false]);
+    expect(["gulf", "ningbo", "mirqab", "fts"].map((o) => seesDoc(st, file(id), o, cert))).toEqual([true, true, false, false]);
     expect(docOf(st, file(id), "COO")).toBeUndefined();
     // shared on (the owner, 31 October): by its asker once it is in, the forwarder sees the catalogue and is told, the
     // importer still doesn't; never with customs, never twice, never by one that only sees it
@@ -501,7 +501,7 @@ describe("documents beyond the law's", () => {
     expect(["wafra", "gulf"].map((o) => seesDoc(st, file(id), o, doc))).toEqual([true, false]);
     expect(viewFor(st, "wafra").shipments.find((x) => x.id === id)!.checklist.some((i) => i.key === it.key)).toBe(true);
     expect(told("wafra", /shared the product catalogue with you/)).toBe(true);
-    expect(refusal(() => COMMANDS.shareAsk(st, as("mirqab"), id, it.key, ["kgac"]))).toBe("not_on_file");
+    expect(refusal(() => COMMANDS.shareAsk(st, as("mirqab"), id, it.key, ["fts"]))).toBe("not_on_file");
     expect(refusal(() => COMMANDS.shareAsk(st, as("mirqab"), id, it.key, ["wafra"]))).toBe("not_on_file");
     expect(refusal(() => COMMANDS.shareAsk(st, as("wafra"), id, it.key, ["gulf"]))).toBe("not_yours");
     // by its sender after sending: the supplier shares the importer's certificate of origin with the broker

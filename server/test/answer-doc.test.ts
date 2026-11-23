@@ -12,7 +12,7 @@ import { installServerEnv } from "../src/core/env";
 // sent on to customs if it doesn't have it yet; nobody sends a document that isn't on the file.
 
 const AT = "2026-11-01T09:00:00.000Z", FILE = "SF-26-0416";
-const officer = { org: "kgac", person: "p-enezi" }, imp = { org: "sahara", person: "p-hamad" };
+const officer = { org: "fts", person: "p-enezi" }, imp = { org: "sahara", person: "p-hamad" };
 let st: State;
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };
 const file = () => st.shipments.find((s) => s.id === FILE)!;
@@ -31,6 +31,6 @@ describe("an answer with a document", () => {
     const after = file().customs.questions.find((x) => x.id === q.id)!;
     expect(after.state).toBe("answered");
     expect(after.thread?.at(-1)?.doc).toBe(doc);
-    expect(seesDoc(st, file(), "kgac", doc)).toBe(true);
+    expect(seesDoc(st, file(), "fts", doc)).toBe(true);
   });
 });

@@ -41,7 +41,7 @@ export const liftingCircularWords = (body: string): Bi => fragment(msg("watch.li
 export const withDepartmentsWords = (n: number): Bi => renderBi(msg("watch.withDepartmentsWords.1", { n: { code: `${n}` } }));
 export const instrumentsHeldWords = (n: number): Bi => fragment(msg("watch.instrumentsHeldWords.1", { n: { code: `${n}` } }));
 export const heldWords = (n: number): Bi => fragment(msg("watch.heldWords.1", { n: { code: `${n}` } }));
-export const kgacAgencyWords = (codes: (string | number)[]): Bi => b(`KGAC agency ${listIn(codes, "en", { and: false })}`, `جهة الجمارك رقم ${listIn(codes, "ar", { and: false })}`, `Код органа ${listIn(codes, "ru", { and: false })}`);
+export const agencyCodesWords = (codes: (string | number)[]): Bi => b(`Agency code ${listIn(codes, "en", { and: false })}`, `رمز الجهة ${listIn(codes, "ar", { and: false })}`, `Код органа ${listIn(codes, "ru", { and: false })}`);
 export const requirementsWords = (n: number): Bi => fragment(msg("watch.requirementsWords.1", { n: { code: `${n}` } }));
 export const latestWords = (at: string): Bi => renderBi(msg("watch.latestWords.1", { at: { date: at } }));
 

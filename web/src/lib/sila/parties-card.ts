@@ -1,5 +1,5 @@
 import type { Bi } from "../i18n";
-import { kwDay } from "../format";
+import { homeDay } from "../format";
 import { heldBack } from "./bank";
 import { agentRoleOf, isActionable, isOpen, orderOf, rowSender, sharedWithCustoms } from "./engine";
 import { partyLinkWords, partyOwesWords, sentCountWords, waitingWords } from "./file-words";
@@ -60,7 +60,7 @@ export function partiesCard(st: State, s: Shipment, org: string, a: Actor, ws: s
     .filter((o): o is string => !!o && (o === CUSTOMS || !!st.orgs[o]));
   // a reminder for what it can send now (not what waits on a credit, a payment or the goods' arrival)
   const chase = (o: string) => s.checklist.filter((i) => rowSender(s, i) === o && isOpen(i) && isActionable(i, s, now) && !heldBack(st, s, i)).map((i) => i.key);
-  const today = (iso?: string) => !!iso && kwDay(iso) === kwDay(new Date(now).toISOString());
+  const today = (iso?: string) => !!iso && homeDay(iso) === homeDay(new Date(now).toISOString());
   return {
     data: { targets, ids },
     waiting, sub: waitingWords(waiting),

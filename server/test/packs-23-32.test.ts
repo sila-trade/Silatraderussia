@@ -160,9 +160,9 @@ describe("packs 23 to 32 through Sila's rules", () => {
     expect(failing(id)).toEqual([]);
   });
 
-  it("31: tiles, credit with Murabaha and an eBL: the invoice over the credit", () => {
+  it("31: tiles, credit with an import loan and an eBL: the invoice over the credit", () => {
     const f = P.S31;
-    const id = open(f, { mode: "sea", post: "spb", payment: "lc", billKind: "ebl", financing: "murabaha" });
+    const id = open(f, { mode: "sea", post: "spb", payment: "lc", billKind: "ebl", financing: "trust_receipt" });
     COMMANDS.answerOrder(st, sup, id, true);
     proforma(id, f);
     const bank = bankId();

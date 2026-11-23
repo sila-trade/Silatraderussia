@@ -5,7 +5,7 @@ import { kybStatus } from "./kyb";
 import { dutyAtStake, signalsOf } from "./signals";
 import type { Shipment, Stage, State } from "./types";
 import { HOME } from "./home";
-import { kwDay } from "../format";
+import { homeDay } from "../format";
 import { isCancelled } from "./stage";
 
 // The integrity brief for the head of a post (07 §8.2): what the files shared with the post show, counted from the
@@ -110,7 +110,7 @@ export const sharedAt = (st: State, posts: string | string[]) => {
 export const isOpenForCustoms = (s: Shipment) => !isDone(s) && arrivalAhead(s.eta);
 
 /** The month a moment falls in, at home, as YYYY-MM. */
-export const monthOf = (at: string | number) => kwDay(at).slice(0, 7);
+export const monthOf = (at: string | number) => homeDay(at).slice(0, 7);
 /** The month before the one given. */
 export const monthBefore = (month: string) => {
   const [y, m] = month.split("-").map(Number);

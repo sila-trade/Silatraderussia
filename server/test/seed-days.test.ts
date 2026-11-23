@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kwDay } from "../../web/src/lib/format";
+import { homeDay } from "../../web/src/lib/format";
 import { arrivalAhead } from "@core/arrival";
 import { seed } from "@core/seed";
 
@@ -12,7 +12,7 @@ describe("the demo built at any hour of the day in Kuwait", () => {
       const st = seed(utc), now = Date.parse(utc);
       // the airport file arrives today: still to arrive, as its day says
       const today = st.shipments.find((s) => s.id === "SF-26-0398")!;
-      expect(kwDay(today.eta!)).toBe(kwDay(utc));
+      expect(homeDay(today.eta!)).toBe(homeDay(utc));
       expect(arrivalAhead(today.eta, utc)).toBe(true);
       // nothing in a file's history after the moment the demo is built
       for (const s of st.shipments) for (const e of s.events) expect(Date.parse(e.at), `${s.id}: ${e.action.en}`).toBeLessThanOrEqual(now);

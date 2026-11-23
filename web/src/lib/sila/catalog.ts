@@ -62,7 +62,7 @@ type FileRow = Pick<ChecklistItem, "type" | "rule"> & { label?: Bi; doc?: string
  * (the undertaking not to dispose of chemicals goes with the customs declaration, Customs Instruction 1/2025; run G,
  * 10 November: it sat among the supplier's documents and customs' list left it out)
  */
-export const PERMIT_DOCS: DocType[] = ["COC", "TYPE", "CHEM", "FOOD", "PAAF", "MOH", "AGENCY", "NODISPOSE"];
+export const PERMIT_DOCS: DocType[] = ["COC", "TYPE", "IMPPERMIT", "REGCERT", "AGENCY"];
 
 /** A document by its name and its number, "Inspection report KTIR-1102"; by its name alone where it carries no number, never
  * "Inspection report : …" (run G, 10 November). */
@@ -87,7 +87,7 @@ export function docNamed(s: OnFile, d: { id: string; type: DocType }, form: "nam
  */
 export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): Bi {
   // the first point of entry's declaration of goods that passed on under seal, the duty unpaid there, is a transit
-  // declaration (GCC Common Customs Law Arts. 69-73; owner, 13 November)
+  // declaration (ТК ЕАЭС ст. 142–144; owner, 13 November)
   if (t === "ENTRYDECL" && s?.transit) return { en: "Transit declaration", ar: "بيان العبور", ru: "Транзитная декларация" };
   // a document the file's rules ask for by its own name (a certificate of origin on form A) is named so wherever the file
   // names its type, the opening form's send-on list included (run D, 10 November: "GCC certificate of origin" in the list
@@ -99,11 +99,10 @@ export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): B
   // by road under one bill from origin: whatever form the forwarder issues it on (FIATA's FBL, usually)
   if (s?.mode === "land" && s.multimodal && t === "FBL") return form === "short" ? { en: "Multimodal B/L", ar: "سند الشحن متعدد الوسائط", ru: "Мультимодальный коносамент" } : { en: "Multimodal bill of lading", ar: "سند الشحن متعدد الوسائط", ru: "Мультимодальный коносамент" };
   if (s?.mode === "sea" && s.bulk && t === "BL") return form === "short" ? { en: "Charter party B/L", ar: "سند الشحن بموجب المشارطة", ru: "Чартерный коносамент" } : { en: "Charter party bill of lading", ar: "سند الشحن بموجب مشارطة الإيجار", ru: "Чартерный коносамент" };
-  // the bank, having paid under its credit, sells the goods to the importer under the Murabaha it granted, or releases
-  // them against its trust receipt: that is the document it sends (bank.ts requestName)
+  // the bank, having paid under its credit, releases the goods against the importer's trust receipt: that is the document
+  // it sends (bank.ts requestName)
   // (as bank.ts financedBy: under a credit, or a collection against payment)
   const fin = t === "BANKADV" && s && (s.payment === "lc" || (s.payment === "cad" && s.collection !== "da")) && financingGranted(s) ? financingKind(s) : undefined;
-  if (fin === "murabaha") return { en: "Murabaha contract", ar: "عقد المرابحة", ru: "Договор мурабахи" };
   if (fin === "trust_receipt") return { en: "Trust receipt", ar: "إيصال الأمانة", ru: "Сохранная расписка" };
   // the bank's request to the importer is for acceptance of the draft under documents against acceptance
   if (t === "BANKADV" && s?.payment === "cad" && s.collection === "da") return form === "short" ? { en: "Request for acceptance", ar: "طلب القبول", ru: "Требование об акцепте" } : { en: "Bank's request for acceptance", ar: "طلب البنك قبول الكمبيالة", ru: "Требование банка об акцепте" };
@@ -163,7 +162,7 @@ export const billOn = (s: (Pick<Shipment, "mode" | "billKind"> & { bulk?: true; 
  * own system, with its licence, import licence and authenticated signatures (KGAC's company registration), so a
  * shipment doesn't carry them; the checks and the declaration sheet read them from the account.
  */
-export const PAPER_TYPES: DocType[] = ["CR", "IL", "SIG", "KCCI", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "KPALIC", "AGENTAPPT", "CARRIAGE"];
+export const PAPER_TYPES: DocType[] = ["CR", "IL", "SIG", "CHAMBERCERT", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE"];
 /** The certificates that go with the consignment as originals for the body at the border post: the exporting country's
  * veterinary certificate (Решение КТС № 317, the Regulation on veterinary control) and phytosanitary certificate
  * (Решение Совета ЕЭК № 157), which Россельхознадзор checks against the goods. */
@@ -172,7 +171,7 @@ export const ORIGINAL_CERTS: DocType[] = ["VET", "PHYTO"];
  * Documents issued in the exporting country about the goods or their shipment. Customs or an agency can ask for one the
  * file doesn't list yet (a certificate of analysis, a fumigation certificate): the question goes to the exporter.
  */
-export const FROM_ABROAD: DocType[] = ["EXPORTDECL", "HEALTH", "PHYTO", "VET", "HALAL", "KTIR", "GTEC", "DOCONF", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "CITES"];
+export const FROM_ABROAD: DocType[] = ["EXPORTDECL", "HEALTH", "PHYTO", "VET", "HALAL", "DOCONF", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "CITES"];
 /**
  * The papers a company gives to be verified, as its role asks them (parties.ts partyPapers): an importer its commercial
  * registration, import licence (MOCI), authenticated signatory and chamber membership (KCCI); a brokerage its
@@ -472,20 +471,8 @@ const S = {
 };
 
 // the code lists the requirements read, in one place (regulation/lists.ts)
-export { GMARK_LIST2, HALAL_HS, MEAT_HS, onList, VEHICLES } from "./regulation/lists";
+export { HALAL_HS, MEAT_HS, onList, VEHICLES } from "./regulation/lists";
 
-/** The bodies PAI approves to inspect and test KUCAS goods in the exporting country. */
-export const APPROVED_BODIES = ["SGS", "Bureau Veritas", "Intertek", "TÜV SÜD", "TÜV Rheinland"];
-/** A name's words: letters folded (TÜV is TUV), split at anything that isn't a letter or digit. */
-const nameWords = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-/**
- * The approved body a report's issuer belongs to, by its name's words in order: "Intertek Testing Services Shanghai"
- * and "SGS-CSTC Standards Technical Services" are Intertek and SGS; "SGSX Ltd" is not SGS.
- */
-export const approvedBody = (issuer?: string) => {
-  const name = nameWords(issuer ?? "");
-  return name.length ? APPROVED_BODIES.find((n) => { const w = nameWords(n); return name.some((_, i) => w.every((x, j) => name[i + j] === x)); }) : undefined;
-};
 
 /**
  * Kuwait's document rules: the source of every checklist (07 §5.2). A baseline for every import, then layers for the
@@ -556,7 +543,7 @@ export const RULES: Rule[] = [
     note: HOME.declaration.againstOrder ? b("The release to collect the goods, issued after arrival; the declaration is made against it", "إذن استلام البضاعة، يصدر بعد الوصول؛ ويُقدَّم البيان مقابله", "Разрешение на получение груза, выдаваемое после прибытия; декларация подается на его основании")
       : b("The line's release to collect the goods from the terminal, issued after arrival against the bill of lading", "إذن الخط باستلام البضاعة من المحطة، يصدر بعد الوصول مقابل سند الشحن", "Распоряжение линии о выдаче груза с терминала, выдается после прибытия по коносаменту") },
   // terms of sale: customs values the goods CIF at the port or place of import, adding to the price the freight and the
-  // insurance it leaves out, from actual figures (GCC Common Customs Law, implementing rules on customs value). Under E
+  // insurance it leaves out, from actual figures (ТК ЕАЭС ст. 38–40). Under E
   // and F terms the buyer pays the freight: its forwarder's freight invoice. Where the buyer insures, or not, at its own
   // choice, its insurance certificate is an optional document (T-INSBUYER, below)
   { id: "T-FREIGHT", layer: "terms", type: "FREIGHT", owner: "freight", due: "before_declaration", when: { incoterms: [...BUYER_CARRIES] }, active: true,
@@ -627,12 +614,12 @@ export const DOC_GROUPS = {
   sea: ["BL", "EBL", "HBL", "FBL", "SWB", "BIMCO"],
   air: ["AWB", "HAWB"],
   road: ["CMR", "TIR"],
-  certificate: ["HEALTH", "PHYTO", "VET", "HALAL", "FOOD", "PAAF", "SGR", "MOH", "KTIR", "GTEC", "COC", "TYPE", "DOCONF", "CHEM", "AGENCY", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "DUALUSE", "CITES"],
+  certificate: ["HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "SGR", "REGCERT", "COC", "TYPE", "DOCONF", "AGENCY", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "DUALUSE", "CITES"],
   /** what the goods cost to carry and insure to Kuwait, which customs adds to the price where the price leaves it out */
   charges: ["FREIGHT", "INSCERT", "INSPOL"],
-  paper: ["IL", "CR", "KCCI", "SIG", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "KPALIC", "AGENTAPPT", "CARRIAGE"],
+  paper: ["IL", "CR", "CHAMBERCERT", "SIG", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE"],
   /** certificates that cover the consignment's packages, weight and batches */
-  coversGoods: ["HEALTH", "PHYTO", "VET", "HALAL", "FOOD", "PAAF", "FUMIGATION", "INSPECTION", "COC"],
+  coversGoods: ["HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "FUMIGATION", "INSPECTION", "COC"],
 } satisfies Record<string, DocType[]>;
 /** Every document of carriage: the bills of lading and waybills by sea, air and road, and the rail note (UCP 600, Art. 19–25). */
 export const CARRIAGE_TYPES: DocType[] = ["BL", "EBL", "HBL", "FBL", "BIMCO", "SWB", "AWB", "HAWB", "CMR", "CIM"];

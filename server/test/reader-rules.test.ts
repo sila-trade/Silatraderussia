@@ -242,27 +242,6 @@ describe("a document's fields and goods, read where they are printed", () => {
     });
   });
 
-  it("a reference the line wrapped at a hyphen: read whole", async () => {
-    const bytes = await pdf([
-      { x: 48, y: 50, s: "TUV Rheinland Korea Ltd.", size: 14 },
-      ...row(100, [[48, "Report no."], [200, "Date"]]),
-      ...row(114, [[48, "TUVR-KR-KUCAS-26-"], [200, "7 October 2026"]]),
-      ...row(126, [[48, "31087"]]),
-      ...row(160, [[48, "Inspection body"], [250, "Result"]]),
-    ]);
-    const { reading: r } = await readWithRules("KTIR", bytes);
-    expect(r.number?.value).toBe("TUVR-KR-KUCAS-26-31087");
-  });
-
-  it("an inspection report's day of inspection, which its form asks and the check against shipment reads", async () => {
-    const bytes = await pdf([
-      { x: 48, y: 50, s: "KUCAS inspection report", size: 14 },
-      ...row(100, [[48, "Report no."], [250, "Date of inspection"], [420, "Date"]]),
-      ...row(114, [[48, "TUVR-KR-KUCAS-26-31087"], [250, "2 October 2026"], [420, "7 October 2026"]]),
-    ]);
-    expect((await readWithRules("KTIR", bytes)).reading).toMatchObject({ inspectedAt: { value: "2026-10-02" }, date: { value: "2026-10-07" } });
-  });
-
   it("shipping marks running on under a spaced slash keep the space; a reference broken at its slash joins up", async () => {
     const bytes = await pdf([
       { x: 48, y: 50, s: "Packing list", size: 14 },
@@ -532,11 +511,6 @@ describe("a document's fields and goods, read where they are printed", () => {
     expect(callsIn(String(r.calls?.value))).toEqual(["INV", "PL", "COO", "HEALTH", "CMR"]);
   });
 
-  it("a credit calling for a Gulf type-examination certificate (G-mark) asks for it in the presentation", () => {
-    expect(callsIn("1. SIGNED COMMERCIAL INVOICE; 2. FULL SET CLEAN ON BOARD OCEAN BILLS OF LADING; 3. PACKING LIST; 4. GULF TYPE-EXAMINATION CERTIFICATE (G-MARK)")).toEqual(["INV", "BL", "PL", "GTEC"]);
-    expect(callsIn("G-mark certificate of conformity for each model")).toEqual(["GTEC"]);
-  });
-
   it("the documents a credit calls for, in the plural it prints them: a full set of bills of lading, certificates of origin", () => {
     expect(callsIn("signed commercial invoice in 3 originals; packing list; certificates of origin; full set of clean on board electronic bills of lading made out to the order of the issuing bank; insurance certificate for 110% of the CIF value"))
       .toEqual(["INV", "PL", "COO", "BL", "INSCERT"]);
@@ -625,37 +599,6 @@ describe("a document's fields and goods, read where they are printed", () => {
     expect(t.lines?.map((l) => l.origin?.value)).toEqual(["TR"]);
   });
 
-  it("a certificate of origin's attestation under its goods table ends the table, and a certificate's models are read", async () => {
-    const coo = await pdf([
-      { x: 48, y: 50, s: "China Council for the Promotion of International Trade", size: 14 },
-      ...row(100, [[48, "Certificate no."], [250, "Date"]]),
-      ...row(114, [[48, "CCPIT-SZ-26-C118204"], [250, "18 October 2026"]]),
-      ...row(160, [[48, "Marks"], [150, "Description of goods"], [400, "HS code"], [480, "Origin"]]),
-      ...row(178, [[48, "RAWABI"], [150, "Split air conditioner"], [400, "8415.10"], [480, "China"]]),
-      ...row(200, [[40, "The undersigned authority certifies that the goods described above originate in China."]]),
-    ]);
-    const { reading: c } = await readWithRules("COO", coo);
-    expect(c.lines?.[0]?.desc?.value).toBe("Split air conditioner");
-    const gmark = await pdf([
-      { x: 48, y: 50, s: "Gulf Conformity Assessment Centre", size: 14 },
-      ...row(100, [[48, "Certificate no."], [250, "Date"]]),
-      ...row(114, [[48, "GSO-GTC-26-118042"], [250, "20 September 2026"]]),
-      ...row(140, [[48, "Models: HX-AC-18R32, HX-AC-24R32"]]),
-    ]);
-    const { reading: g } = await readWithRules("GTEC", gmark);
-    expect(g.covers?.models?.value).toBe("HX-AC-18R32, HX-AC-24R32");
-    // a type approval naming its models in running text: read, for the sender to check (the owner, 31 October: 16)
-    const citra = await pdf([
-      { x: 48, y: 50, s: "Communication and Information Technology Regulatory Authority", size: 14 },
-      ...row(100, [[48, "Certificate no."], [250, "Date"]]),
-      ...row(114, [[48, "CITRA-TA-26-04417"], [250, "02 October 2026"]]),
-      ...row(140, [[48, "This type approval is granted for the mobile phone model: SM-A155F, SM-A155F/DS and SM-A156B."]]),
-    ]);
-    const { reading: t } = await readWithRules("TYPE", citra);
-    expect(t.covers?.models?.value).toBe("SM-A155F, SM-A155F/DS, SM-A156B");
-    expect(t.covers?.models?.confidence).toBeLessThan(0.9);
-  });
-
   it("a certificate's goods table with a batch column: every line's batch", async () => {
     const hc = await pdf([
       { x: 48, y: 50, s: "Saudi Food and Drug Authority (SFDA)", size: 14 },
@@ -735,7 +678,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(114, [[48, "PAAF-PIP-26-31877"], [250, "2026-10-05"]]),
       ...row(140, [[48, "The goods described may be imported into Kuwait. Valid until 2026-12-19."]]),
     ]);
-    const { reading: p } = await readWithRules("PAAF", pm);
+    const { reading: p } = await readWithRules("IMPPERMIT", pm);
     expect(p.validUntil?.value).toBe("2026-12-19");
   });
 

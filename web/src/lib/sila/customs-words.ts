@@ -11,7 +11,7 @@ import { sentBack } from "./rows";
 // the core, the screens lay it out).
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-const kwd = (n: number) => b(`${HOME.currency.code} ${fmtNum(Math.round(n), "en")}`, `${fmtNum(Math.round(n), "ar")} ${HOME.currency.ar}`, `${HOME.currency.code} ${fmtNum(Math.round(n), "ru")}`);
+const rub = (n: number) => b(`${HOME.currency.code} ${fmtNum(Math.round(n), "en")}`, `${fmtNum(Math.round(n), "ar")} ${HOME.currency.ar}`, `${HOME.currency.code} ${fmtNum(Math.round(n), "ru")}`);
 
 /** Under the file's row on customs' desk: where its documents stand, and the declaration once filed. */
 export function customsNotesWords(s: Shipment): Bi[] {
@@ -25,9 +25,9 @@ export function customsNotesWords(s: Shipment): Bi[] {
 }
 
 /** Duty at stake on a signal, on the value, or on a line the export declaration states otherwise. */
-export const atStakeWords = (n: number): Bi => { const k = kwd(n); return edged(fragment(msg("customs.atStakeWords.1", { k: { text: k } })), " ", ""); };
-export const dutyAtStakeWords = (n: number): Bi => { const k = kwd(n); return renderBi(msg("customs.dutyAtStakeWords.1", { k: { text: k } })); };
-export const lineAtStakeWords = (n: number): Bi => { const k = kwd(n); return fragment(msg("customs.lineAtStakeWords.1", { k: { text: k } })); };
+export const atStakeWords = (n: number): Bi => { const k = rub(n); return edged(fragment(msg("customs.atStakeWords.1", { k: { text: k } })), " ", ""); };
+export const dutyAtStakeWords = (n: number): Bi => { const k = rub(n); return renderBi(msg("customs.dutyAtStakeWords.1", { k: { text: k } })); };
+export const lineAtStakeWords = (n: number): Bi => { const k = rub(n); return fragment(msg("customs.lineAtStakeWords.1", { k: { text: k } })); };
 /** What a duty-free claim waives, or leaves at stake. */
 export const claimStakeWords = (n: number, pass: boolean): Bi => { const k = b(`${HOME.currency.code} ${fmtNum(n, "en")}`, `${fmtNum(n, "ar")} ${HOME.currency.ar}`, `${HOME.currency.code} ${fmtNum(n, "ru")}`); return pass ? fragment(msg("customs.claimStakeWords.1", { k: { text: k } })) : fragment(msg("customs.claimStakeWords.2", { k: { text: k } })); };
 

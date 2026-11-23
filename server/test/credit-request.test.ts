@@ -49,7 +49,7 @@ describe("goods that need an import permit before they ship, under a credit", ()
   it("the permit comes after the proforma and before the credit, in the importer's order and in the steps", () => {
     const id = turkeys();
     const permit = permitsFirst(file(id));
-    expect(permit.map((i) => i.type)).toEqual(["PAAF"]);
+    expect(permit.map((i) => i.type)).toEqual(["IMPPERMIT"]);
     expect(stepRank(item(id, "PROFORMA")!)).toBeLessThan(stepRank(permit[0]));
     expect(stepRank(permit[0])).toBeLessThan(stepRank(item(id, "LC")!));
     const steps = stepsOf(file(id), Date.parse(AT)), keys = steps.map((x) => x.key);
@@ -70,9 +70,9 @@ describe("goods that need an import permit before they ship, under a credit", ()
 
   it("the permit goes to the supplier: its country's certificate is issued to the permit's conditions", () => {
     const id = turkeys();
-    expect(usersOf(st, file(id), "PAAF")).toContain("ningbo");
-    FORM.submitDocument(st, imp, id, item(id, "PAAF")!.key, pdf("paaf"), "member", undefined, { number: "PAAF-AH-26-2" });
-    const permit = item(id, "PAAF")!.doc!;
+    expect(usersOf(st, file(id), "IMPPERMIT")).toContain("ningbo");
+    FORM.submitDocument(st, imp, id, item(id, "IMPPERMIT")!.key, pdf("paaf"), "member", undefined, { number: "PAAF-AH-26-2" });
+    const permit = item(id, "IMPPERMIT")!.doc!;
     expect(seesDoc(st, file(id), "ningbo", permit) || toRelease(st, file(id)).some((r) => r.doc === permit && r.to.includes("ningbo"))).toBe(true);
   });
 
@@ -85,8 +85,8 @@ describe("goods that need an import permit before they ship, under a credit", ()
     // another file: the permit first, then the credit
     const id2 = turkeys();
     FORM.submitDocument(st, supplier, id2, item(id2, "PROFORMA")!.key, pdf("pf2"), "link", undefined, { number: "PI-2", currency: "USD", total: 30000 });
-    FORM.submitDocument(st, imp, id2, item(id2, "PAAF")!.key, pdf("paaf"), "member", undefined, { number: "PAAF-AH-26-1" });
-    const permitDoc = item(id2, "PAAF")!.doc!;
+    FORM.submitDocument(st, imp, id2, item(id2, "IMPPERMIT")!.key, pdf("paaf"), "member", undefined, { number: "PAAF-AH-26-1" });
+    const permitDoc = item(id2, "IMPPERMIT")!.doc!;
     expect(permitDoc).toBeTruthy();
     COMMANDS.shareWithBank(st, imp, id2, { name: "Sila Test Bank", email: "tester@example.com", country: "KW" }, [item(id2, "PROFORMA")!.doc!], [item(id2, "LC")!.key]);
     expect(file(id2).wentAhead?.some((w) => w.step === "bank:permit")).toBeFalsy();
@@ -113,9 +113,6 @@ describe("the request for a credit", () => {
     expect(row("Delivery terms")).toBe("CFR Saint Petersburg (Incoterms 2020)");
     // the buyer insures under CFR, the policy to its bank in the bank's favour (the goods are its security)
     expect(row("Insurance")).toBe("By Gorizont Trade; the policy to Sila Test Bank, in its favour");
-    // under Murabaha the goods are the bank's while it owns them: insured for it
-    file(id).financing = { kind: "murabaha", at: file(id).createdAt } as never;
-    expect(creditDetails(st, file(id)).find((r) => r.k.en === "Insurance")?.v.en).toBe("By Gorizont Trade for Sila Test Bank, while the bank owns the goods");
     // what the credit calls for is the beneficiary's, presented after shipment: not the import papers. The invoice states
     // each line's origin, so no certificate of origin (rice from India: no duty-free origin), and no packing list where
     // the invoice gives each line's packages and weights (the owner, 31 October)

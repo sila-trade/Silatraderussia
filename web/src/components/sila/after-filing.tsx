@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { isRefusal } from "@/lib/sila/agency";
 import { canRecordAfterFiling } from "@/lib/sila/policy";
-import { kwDayOf, fmtDate } from "@/lib/format";
+import { homeDayOf, fmtDate } from "@/lib/format";
 import type { Me } from "@/lib/sila/me";
 import { recordAfterFiling } from "@/lib/sila/store";
 import type { Shipment } from "@/lib/sila/types";
@@ -46,7 +46,7 @@ function RecordForm({ s, me }: { s: Shipment; me: Me }) {
   const [result, setResult] = useState<"matches" | "differs">("matches");
   const [note, setNote] = useState("");
   const [ref, setRef] = useState("");
-  const [on, setOn] = useState(kwDayOf(new Date().toISOString()));
+  const [on, setOn] = useState(homeDayOf(new Date().toISOString()));
   const ready = kind === "examination" ? result === "matches" || !!note.trim() : /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref.trim());
   const go = () => recordAfterFiling(me.actor, s.id, kind, kind === "examination" ? { result, ...(note.trim() ? { note: note.trim() } : {}), on } : { ref: ref.trim(), on });
   return (
@@ -69,7 +69,7 @@ function RecordForm({ s, me }: { s: Shipment; me: Me }) {
         </fieldset>
         {result === "differs" && <div><label htmlFor="exam-note" className={label}>{say(AFTER_FILING_UI.whatDiffered)}</label><input id="exam-note" value={note} onChange={(e) => setNote(e.target.value)} className={cx(field, "py-2")} /></div>}
       </> : <div><label htmlFor="rel-ref" className={label}>{kind === "release" ? say(AFTER_FILING_UI.releaseReferenceInTheCustoms) : say(AFTER_FILING_UI.referenceInTheCustomsSystem)}</label><input id="rel-ref" value={ref} onChange={(e) => setRef(e.target.value)} autoComplete="off" spellCheck={false} className={cx(field, "ltr py-2 font-mono")} /></div>}
-      <div><label htmlFor="after-on" className={label}>{say(AFTER_FILING_UI.on)}</label><input id="after-on" type="date" value={on} max={kwDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
+      <div><label htmlFor="after-on" className={label}>{say(AFTER_FILING_UI.on)}</label><input id="after-on" type="date" value={on} max={homeDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
       <button disabled={!ready} onClick={go} className={cx(btn.primary, "w-full sm:w-auto")}>{say(AFTER_FILING_UI.recordIt)}</button>
     </div>
   );

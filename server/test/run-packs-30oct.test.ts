@@ -4,7 +4,7 @@ import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
 import { sheetRows } from "@core/filing";
 import { seed } from "@core/seed";
-import { setRates, toKwd } from "@core/tariff";
+import { setRates, toRub } from "@core/tariff";
 import type { State } from "@core/types";
 import type { Bi } from "../../web/src/lib/i18n";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -43,8 +43,8 @@ describe("the exchange rate on the declaration sheet (pack 5, 16)", () => {
   it("is the one the customs value is worked with", () => {
     // the bank's table gives the dinar in dollars (KWD 1 = USD 3.2441): its inverse kept to six figures
     setRates({ USD: 1 / 3.2441 }, { date: "2026-10-29", source: "Bank of Russia" });
-    expect(toKwd(1, "USD")).toBe(0.308252);
-    expect(toKwd(46200, "USD")).toBeCloseTo(46200 * 0.308252, 9);
+    expect(toRub(1, "USD")).toBe(0.308252);
+    expect(toRub(46200, "USD")).toBeCloseTo(46200 * 0.308252, 9);
     const id = open();
     expect(row(id, "Currency")).toContain("1 USD = 0.308252 RUB");
   });

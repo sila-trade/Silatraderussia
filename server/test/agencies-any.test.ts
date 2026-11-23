@@ -52,7 +52,7 @@ describe("an agency on Sila", () => {
     delete (st.orgs as Record<string, unknown>).rsn;
     expect(regimeOf(st.orgs["org-agri"])?.scheme).toBe("quarantine");
     const uses = govUses(st, "org-agri");
-    expect(uses).toEqual(expect.arrayContaining(["INV", "PL", "VET", "PHYTO", "PAAF"]));
+    expect(uses).toEqual(expect.arrayContaining(["INV", "PL", "VET", "PHYTO", "IMPPERMIT"]));
     expect(uses).not.toContain("COC");
   });
 
@@ -67,7 +67,7 @@ describe("an agency on Sila", () => {
     expect(regimeOf(o)?.scheme).toBe("quarantine");
     expect(agencyScope(o)?.paths).toEqual(["quarantine", "sample", "inspection"]);
     expect(outcomesOf(o)).toEqual(["released", "quarantine", "treat", "reexport", "destroy"]);
-    expect(govUses(st, rsn)).toEqual(expect.arrayContaining(["INV", "PL", "PHYTO", "PAAF"]));
+    expect(govUses(st, rsn)).toEqual(expect.arrayContaining(["INV", "PL", "PHYTO", "IMPPERMIT"]));
     const head = COMMANDS.addPersonAt(st, sila, rsn, { name: "Head of the border post", email: "head@fsvps.example" }) as string;
     const officer = { org: rsn, person: head };
     // live plants: the file reaches it once they ship; inspected at the border post, sampled where it finds cause
@@ -96,14 +96,14 @@ describe("a body the lists name that isn't on Sila", () => {
 describe("a valuation query", () => {
   it("reaches the body that asked: the remittance the importer sends customs, and no one else", () => {
     const id = sentIn(["1006302100"]);
-    const officer = { org: "kgac", person: Object.values(st.people).find((p) => p.org === "kgac")!.id };
+    const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
     COMMANDS.askDocuments(st, officer, id, [{ type: "REMIT", text: { en: "Proof of the price paid, please.", ar: "إثبات الثمن المدفوع من فضلكم." } }]);
     const it = file(id).checklist.find((i) => i.type === "REMIT" && i.question)!;
     expect(it.owner).toBe("gulf");
     FORM.submitDocument(st, imp, id, it.key, { name: "remit.pdf", size: 1000 }, "member", undefined, { number: "TT-881" });
     const doc = file(id).checklist.find((i) => i.key === it.key)!.doc!;
     // sent on to customs as it was asked for: customs sees it; Rosselkhoznadzor and the broker don't
-    expect(seesDoc(st, file(id), "kgac", doc)).toBe(true);
+    expect(seesDoc(st, file(id), "fts", doc)).toBe(true);
     expect(seesDoc(st, file(id), "rsn", doc)).toBe(false);
     expect(seesDoc(st, file(id), "mirqab", doc)).toBe(false);
     expect(file(id).customs.questions.find((q) => q.id === it.question)?.state).not.toBe("open");

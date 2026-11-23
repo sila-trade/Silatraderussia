@@ -7,7 +7,7 @@ import { useSay } from "@/components/sila/bits";
 import { DailyBars, ShareRows } from "@/components/sila/bars";
 import { checkName, type Ops } from "@/components/sila/platform";
 import { btn, Card, CardHeader, cx, PageHeader, Stat } from "@/components/ui";
-import { fmtDate, kwDays } from "@/lib/format";
+import { fmtDate, homeDays } from "@/lib/format";
 import { api } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { openFindings } from "@/lib/sila/diligence";
@@ -53,7 +53,7 @@ export default function AdminHome() {
   const live = st.shipments.filter((s) => stage(s) !== "declared" && stage(s) !== "cancelled");
   const shared = live.filter((s) => atCustoms(s)).length;
   // documents signed into files, per day for the last two weeks, counted from the files themselves
-  const perDay = Array.from({ length: 14 }, (_, i) => docs.filter((d) => kwDays(Date.now(), d.at) === 13 - i).length);
+  const perDay = Array.from({ length: 14 }, (_, i) => docs.filter((d) => homeDays(Date.now(), d.at) === 13 - i).length);
   const byKind = [
     { key: "trading", label: say(AD_ADMIN_UI.tradingCompanies), n: orgs.filter((o) => o.kind === "trading").length },
     { key: "broker", label: say(AD_ADMIN_UI.brokerages), n: orgs.filter((o) => o.kind === "broker").length },

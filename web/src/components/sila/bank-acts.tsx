@@ -192,7 +192,7 @@ function SendAdvice({ s, me, set, bare }: { s: Shipment; me: Me; set: BankSet; b
       <button onClick={() => setOpen(true)} className={cx(adviceOf(set) && !presenting ? btn.secondary : btn.primary, bare ? "mt-2" : "mt-3")}><FileUp className="size-4" />{say(w.button)}</button>
       <AddDocument s={s} me={me} open={open} onClose={() => setOpen(false)} send={{
         type: "BANKADV", act: "sendAdvice", title: say(w.sheetTitle),
-        // (named as what it is: a request for payment or for acceptance, the trust receipt, the Murabaha contract)
+        // (named as what it is: a request for payment or for acceptance, or the trust receipt)
         name: say(w.sheetName),
         ...(w.about ? { about: say(w.about) } : {}),
         fields: [{ label: say(BANK_ACTS_UI.set), value: set.id, mono: true }, { label: say(BANK_ACTS_UI.shipment), value: s.id, mono: true }, { label: say(BANK_ACTS_UI.to), value: buyer },

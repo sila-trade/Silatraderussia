@@ -69,7 +69,7 @@ beforeAll(async () => {
     number: "NB-INV-26-0091", date: "2026-10-01T06:00:00.000Z", currency: "USD", incoterm: "CFR Saint Petersburg",
     lines: [{ desc: { en: "LED panel fittings", ar: "وحدات إنارة LED" }, hs: "9405420039", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" }] }], "ref-inv");
   const inv = (await dbState(pool)).shipments.find((s) => s.id === "SF-26-0412")!.checklist.find((i) => i.type === "INV")!.doc!;
-  await execute(pool, { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "test", ws: "trade", actor: { org: "gulf", person: "p-fatima" } }, "releaseDocuments", ["SF-26-0412", ["kgac"], [inv]], "ref-rel");
+  await execute(pool, { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "test", ws: "trade", actor: { org: "gulf", person: "p-fatima" } }, "releaseDocuments", ["SF-26-0412", ["fts"], [inv]], "ref-rel");
 });
 afterAll(async () => { await close(); });
 
@@ -107,7 +107,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
     expect(await refreshBenchmarks(pool, ctx, quiet)).toEqual({ fetched: 0, none: 0, failed: 0 });
     expect(asked).toHaveLength(0);
     // customs sees the benchmark beside the file's goods line, and the rule compares the line's value with it
-    const st = await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-noura" });
+    const st = await projection(pool, { kind: "seat", ws: "customs", org: "fts", person: "p-noura" });
     expect(st.benchmarks?.["940542-CN"]).toMatchObject({ usdKg: 6.25 });
     // a trader never gets the reference prices its values are compared with
     expect((await projection(pool, { kind: "seat", ws: "trade", org: "kap", person: "p-kap" })).benchmarks).toEqual({});
@@ -124,7 +124,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
 
   it("a line priced far under it raises the duty-at-stake signal on customs' screen, from the benchmark the server holds", async () => {
     // customs' own view, as the server sends it: the benchmark from the table, the rule run in the browser on it
-    const st = await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-noura" });
+    const st = await projection(pool, { kind: "seat", ws: "customs", org: "fts", person: "p-noura" });
     setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
     const s = st.shipments.find((x) => x.lines.some((l) => l.hs.startsWith("940542") && l.origin === "CN"))!;
     // the supplier's invoice on CFR terms, released to customs, as its lines state the goods
@@ -192,7 +192,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
 // Findings 54 to 57: a price once fetched stays until Comtrade answers with another; a failed try is made again soon;
 // products new to Sila come first; customs is told why a line has no price; the monitoring line says when it is behind.
 describe("the import prices kept current", () => {
-  const customs = { kind: "seat" as const, ws: "customs" as const, org: "kgac", person: "p-noura" };
+  const customs = { kind: "seat" as const, ws: "customs" as const, org: "fts", person: "p-noura" };
   const fill = async () => {
     mode = "ok";
     await pool.query("delete from ref_benchmarks");
@@ -330,18 +330,18 @@ describe("exchange rates from the Bank of Russia", () => {
   };
   it("keeps the day's table, and the rules convert with it here and in each viewer's state", async () => {
     const { fxFrom, refreshRates, latestRates } = await import("../src/reference/fx");
-    const { toKwd, ratesAsOf } = await import("@core/tariff");
+    const { toRub, ratesAsOf } = await import("@core/tariff");
     expect(await refreshRates(pool, fxFrom("https://fx.example/", feed))).toEqual({ day: "2026-10-04", currencies: TABLE.length });
     const fx = await latestRates(pool);
     expect(fx).toMatchObject({ date: "2026-10-04", source: "Bank of Russia" });
-    expect(fx!.kwd.USD).toBeCloseTo(81.2345, 8);
+    expect(fx!.rub.USD).toBeCloseTo(81.2345, 8);
     // an invoice in rupees or yen is converted at its own rate, per its own nominal, not the dollar's
-    expect(toKwd(1000, "USD")).toBeCloseTo(81234.5, 2);
-    expect(toKwd(100000, "INR")).toBeCloseTo(95400, 2);
-    expect(toKwd(1000000, "JPY")).toBeCloseTo(532100, 2);
+    expect(toRub(1000, "USD")).toBeCloseTo(81234.5, 2);
+    expect(toRub(100000, "INR")).toBeCloseTo(95400, 2);
+    expect(toRub(1000000, "JPY")).toBeCloseTo(532100, 2);
     expect(ratesAsOf()).toEqual({ date: "2026-10-04", source: "Bank of Russia" });
     const st = await projection(pool, { kind: "seat", ws: "trade", org: "kap", person: "p-kap" });
-    expect(st.fx?.kwd.CNY).toBeCloseTo(11.32, 8);
+    expect(st.fx?.rub.CNY).toBeCloseTo(11.32, 8);
     // the same day again changes nothing
     expect((await refreshRates(pool, fxFrom("https://fx.example", feed))).day).toBe("2026-10-04");
     expect((await pool.query("select count(*)::int as n from ref_fx_rates")).rows[0].n).toBe(TABLE.length);

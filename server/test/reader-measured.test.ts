@@ -68,9 +68,9 @@ beforeAll(async () => {
 // "Trading L.L.C."): the digital originals' readings these truths came from had dropped the second line. Since 18
 // November only what each type's table reads is measured (doc-fields.ts): an invoice's issuer, a packing list's totals
 // and the other fields no form of their type has are no longer read (33 English fields and 12 Arabic, 32 and 10 of
-// them read right before, 33 and 12 by photo); every other field reads as before (494, 504, 57, 67)
+// them read right before, 33 and 12 by photo); every other field reads as before (492, 502, 57, 67: two fields of Kuwait-only documents are no longer measured)
 const FLOOR: Record<string, { right: number; of: number; sure: number }> = {
-  "en scan": { right: 494, of: 515, sure: 0 }, "en photo": { right: 504, of: 515, sure: 1 },
+  "en scan": { right: 492, of: 513, sure: 0 }, "en photo": { right: 502, of: 513, sure: 1 },
   "ar scan": { right: 57, of: 84, sure: 0 }, "ar photo": { right: 67, of: 84, sure: 0 },
 };
 

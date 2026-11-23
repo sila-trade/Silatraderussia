@@ -116,7 +116,7 @@ export const PERSONAS: Record<Ws, { org: string; person: string }[]> = {
   trade: [{ org: "gulf", person: "p-fatima" }],
   broker: [{ org: "mirqab", person: "p-khalid" }, { org: "mirqab", person: "p-mona" }],
   // customs works post by post: the head of each post, and the pre-arrival desk that covers every post
-  customs: [{ org: "kgac", person: "p-fahad" }, { org: "kgac", person: "p-novorossiysk" }, { org: "kgac", person: "p-airport" }, { org: "kgac", person: "p-pogranichny" }, { org: "kgac", person: "p-noura" }],
+  customs: [{ org: "fts", person: "p-fahad" }, { org: "fts", person: "p-novorossiysk" }, { org: "fts", person: "p-airport" }, { org: "fts", person: "p-pogranichny" }, { org: "fts", person: "p-noura" }],
   // the agencies that approve goods besides customs, each opened as its head
   agency: [{ org: "rsn", person: "p-dana" }, { org: "rpn", person: "p-sara" }],
   admin: [{ org: "sila", person: "p-mariam" }],

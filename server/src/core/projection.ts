@@ -15,7 +15,7 @@ import { latestCountryRisk } from "../reference/country-risk";
 import { COLL, DECLARED, emptyState } from "./rows";
 import { clock } from "@core/env";
 import { HOME } from "@core/home";
-import { kwDay } from "../../../web/src/lib/format";
+import { homeDay } from "../../../web/src/lib/format";
 import { openRow } from "./sealed";
 
 // What one viewer sees, in the State shape the screens read (docs/architecture/ARCHITECTURE.md §5). Everything is
@@ -126,7 +126,7 @@ export async function olderFiles(pool: Pool, v: Viewer, reach: Pick<Reach, "post
 export async function postCounts(pool: Pool, v: Viewer): Promise<Record<string, number> | undefined> {
   if (v.kind !== "seat" || (v.ws !== "customs" && v.ws !== "agency")) return undefined;
   const open = v.ws === "customs"
-    ? [`shared and ${NOT_DONE} and (eta is null or (eta at time zone $1)::date >= $2::date)`, [HOME.timeZone, kwDay(new Date(clock()).toISOString())]] as const
+    ? [`shared and ${NOT_DONE} and (eta is null or (eta at time zone $1)::date >= $2::date)`, [HOME.timeZone, homeDay(new Date(clock()).toISOString())]] as const
     : ["$1 = any(agency_orgs) and not cancelled and $1 = any(agencies_live)", [v.org]] as const;
   const { rows: r } = await pool.query<{ post: string; n: number }>(`select post, count(*)::int as n from shipments where ${open[0]} and ${CURRENT} group by post`, [...open[1]]);
   return Object.fromEntries(r.map((x) => [x.post, x.n]));

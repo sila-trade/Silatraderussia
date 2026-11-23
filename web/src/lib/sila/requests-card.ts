@@ -1,7 +1,7 @@
 import { arrivalCome } from "./engine";
 import { termsWords } from "./catalog";
 import type { Bi } from "../i18n";
-import { kwDay } from "../format";
+import { homeDay } from "../format";
 import { agenciesOn } from "./env";
 import { appointmentAskedWords, askedBriefWords, askedLine } from "./requests-words";
 import { approvalsOf, lineName, lineOf } from "./tariff";
@@ -34,7 +34,7 @@ export function requestsOf(st: State, broker: string): { m: Mandate; files: Aske
  * the same day (W6: thirty asked at once read latest first, a file whose goods had arrived came eighth).
  */
 export const shipmentsAskedOf = (st: State, broker: string) => askedOf(st, broker).filter((x) => !!x.askedAt)
-  .sort((x, y) => (x.eta ? kwDay(x.eta) : "9999-12-31").localeCompare(y.eta ? kwDay(y.eta) : "9999-12-31") || y.askedAt!.localeCompare(x.askedAt!));
+  .sort((x, y) => (x.eta ? homeDay(x.eta) : "9999-12-31").localeCompare(y.eta ? homeDay(y.eta) : "9999-12-31") || y.askedAt!.localeCompare(x.askedAt!));
 /** The appointments a brokerage was invited to that wait for the importer's signature, before the brokerage answers them. */
 export const invitationsOf = (st: State, broker: string) =>
   st.mandates.filter((m) => m.broker === broker && m.state === "pending" && m.invitedBy !== broker && st.orgs[m.importer]?.member).sort((x, y) => y.from.localeCompare(x.from));
@@ -58,7 +58,7 @@ export function requestsCard(st: State, broker: string) {
  * the route and dates, the terms, the goods by their tariff lines and the approvals they need, the documents and who
  * sends each, and whether customs sees the file before arrival. */
 export function briefCard(st: State, x: Asked, now: number) {
-  const w = askedBriefWords(st, x, kwDay(now));
+  const w = askedBriefWords(st, x, homeDay(now));
   const codes = [...new Set((x.lines ?? []).map((l) => l.hs))];
   const approvals = codes.length ? approvalsOf(codes) : undefined;
   const name = (id: string) => st.orgs[id]?.short ?? b(id, id);

@@ -10,7 +10,7 @@ import { onList } from "./lists";
 export type Trigger =
   | { always: true }
   /** a line whose goods come under one of these bodies (Sila's numbers for them, law-ru.ts) */
-  | { kgac: number[] }
+  | { agency: number[] }
   /** a line whose code starts with one of these */
   | { hs: readonly string[] }
   /** a line the tariff marks prohibited */
@@ -35,7 +35,7 @@ export type Trigger =
   | { any: Trigger[] }
   | { not: Trigger };
 
-/** A goods line as a trigger reads it (tariff.ts KwLine has these). */
+/** A goods line as a trigger reads it (tariff.ts TnvedLine has these). */
 export type TariffLine = { code: string; agencies: number[]; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">> };
 /** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Kuwait day the goods
  * arrive, or today's. */
@@ -47,7 +47,7 @@ export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mod
  */
 export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts): boolean | undefined {
   if ("always" in t) return true;
-  if ("kgac" in t) return line ? line.agencies.some((a) => t.kgac.includes(a)) : undefined;
+  if ("agency" in t) return line ? line.agencies.some((a) => t.agency.includes(a)) : undefined;
   if ("hs" in t) return line ? onList(t.hs, line.code) : undefined;
   if ("prohibited" in t) return line ? (line.prohibited?.length ?? 0) > 0 : undefined;
   if ("decree" in t) return line ? (t.decree === true ? line.decree !== undefined : !!line.decree?.startsWith(t.decree)) : undefined;
@@ -75,7 +75,7 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
 
 /** The trigger reads the goods lines (rather than only what the file says). */
 export function readsLines(t: Trigger): boolean {
-  if ("kgac" in t || "hs" in t || "prohibited" in t || "decree" in t || "preference" in t) return true;
+  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "preference" in t) return true;
   if ("all" in t) return t.all.some(readsLines);
   if ("any" in t) return t.any.some(readsLines);
   if ("not" in t) return readsLines(t.not);
@@ -97,7 +97,7 @@ export function fileMeets(t: Trigger, lines: TariffLine[] | undefined, file: Fil
 
 /** The agencies a trigger names (outside a `not`): the bodies whose release brings it in. */
 export function agenciesNamed(t: Trigger): number[] {
-  if ("kgac" in t) return [...t.kgac];
+  if ("agency" in t) return [...t.agency];
   if ("all" in t) return [...new Set(t.all.flatMap(agenciesNamed))];
   if ("any" in t) return [...new Set(t.any.flatMap(agenciesNamed))];
   return [];

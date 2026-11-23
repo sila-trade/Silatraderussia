@@ -1,6 +1,6 @@
 import { type Bi, arFem, listBi, lowerFirst, upperFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
 import { billIssuedOnce, billIssuer, billShipper, billStage, draftBill, eblIssuerOf, originalsRecord, telexRelease } from "./bills";
-import { fmtDate, kwDay, relDays } from "../format";
+import { fmtDate, homeDay, relDays } from "../format";
 import { msg, renderBi, fragment, edged } from "./msg";
 import { billOn, COUNTRY, docOn, MILESTONE, POSTS, TRANSPORT_ITEMS, travelsBy } from "./catalog";
 import { sellerCarries } from "./incoterms";
@@ -15,7 +15,7 @@ import { bookedOn } from "./desk-card";
 import type { ChecklistItem, Doc, Org, Shipment, State } from "./types";
 import { creditCalls, fromQuestion, refusingBank, rowAskedAt, rowDoc, rowDocId, rowQuestion, sentBack, sentBackBy, toSend } from "./rows";
 import { cancellationOf, clearanceNaming, clearanceParty, isCancelled, namedBroker, openedShipped, orderAnswer } from "./stage";
-import { amendmentOf, financingGranted, financingKind } from "./money";
+import { amendmentOf } from "./money";
 
 // What a party's page on a file says (party-screen.tsx), as functions of the file and of the party reading it: the
 // screen lays these out and composes none of its own (the owner, 5 November). The walks call them for every party at
@@ -78,7 +78,7 @@ const agentOnly = (s: Shipment, org: string) => {
 export function linkHeadWords(st: Pick<State, "orgs">, s: Shipment, org: Org, { from, space, now }: { from?: string; space?: { from?: string; until?: string }; now: number }) {
   const buyer = short(st, s.importer), bank = org.kind === "bank", order = orderOf(s);
   const issuer = (or: string) => short(st, billIssuer(s), b(or, "المُصدِر"));
-  const day = (iso: string) => kwDay(iso) <= kwDay(now);
+  const day = (iso: string) => homeDay(iso) <= homeDay(now);
   return {
     preview: renderBi(msg("link.linkHeadWords.1", { v: { text: org.short }, id: { code: `${s.id}` } })),
     acting: renderBi(msg("link.linkHeadWords.2", { v: { text: org.short }, id: { code: `${s.id}` } })),
@@ -180,13 +180,13 @@ export function askedDueWords(st: Pick<State, "docs">, s: Shipment, it: Checklis
   // (the seller presents it; a line or forwarder issuing it for the seller has it ready by then, never "Before arrival"
   // beside it: the line's bill row read "Before arrival · 21 Jan 2027" for goods arriving 2 Dec)
   const fem = arFem(it.label.ar);
-  if (at && by && kwDay(at) === kwDay(by)) return it.owner === s.exporter ? b(`Present by ${day("en")}`, `${fem ? "تُقدَّم" : "يُقدَّم"} بحلول ${day("ar")}`, `Представить до ${day("ru")}`)
+  if (at && by && homeDay(at) === homeDay(by)) return it.owner === s.exporter ? b(`Present by ${day("en")}`, `${fem ? "تُقدَّم" : "يُقدَّم"} بحلول ${day("ar")}`, `Представить до ${day("ru")}`)
     : b(`Needed by ${day("en")}`, `${fem ? "مطلوبة" : "مطلوب"} بحلول ${day("ar")}`, `Требуется до ${day("ru")}`);
   // a milestone is said only beside a day not after its own: under a credit the seller's invoice is due by customs' day
   // before arrival (actions.ts creditDue), so it reads "Before arrival" there, never "Before shipping" beside a day after
   // the goods shipped (manual run 14, M153); a day after both is said alone
   const own = ruleDueAt(it, s), before = dueAt("before_arrival", s);
-  const m = !at || !own || kwDay(at) <= kwDay(own) ? rowDueWords(s, it, now) : before && kwDay(at) <= kwDay(before) ? MILESTONE.before_arrival.label : undefined;
+  const m = !at || !own || homeDay(at) <= homeDay(own) ? rowDueWords(s, it, now) : before && homeDay(at) <= homeDay(before) ? MILESTONE.before_arrival.label : undefined;
   const parts = (l: "en" | "ar" | "ru") => [m?.[l] ?? "", day(l)].filter(Boolean).join(" · ");
   return m || at ? b(parts("en"), parts("ar"), parts("ru")) : undefined;
 }
@@ -229,7 +229,7 @@ export function declinedWords(st: Pick<State, "orgs">, s: Shipment, as: "forward
 }
 
 /** The supplier's answer to the order (party-screen.tsx OrderAnswer): goods shipped before the file opened (only a
- * supplier named wrongly declines), the order to read, a Murabaha purchase through the buyer's bank, the route. */
+ * supplier named wrongly declines), the order to read, the route. */
 export function orderAnswerWords(st: Pick<State, "orgs">, s: Shipment) {
   const buyer = short(st, s.importer);
   const from = (l: "en" | "ar" | "ru") => listIn([s.origin.place ? (s.origin.place[l] ?? s.origin.place.en) : "", COUNTRY[s.origin.from ?? s.origin.country] ? (COUNTRY[s.origin.from ?? s.origin.country][l] ?? COUNTRY[s.origin.from ?? s.origin.country].en) : ""].filter(Boolean), "en", { and: false });
@@ -238,8 +238,6 @@ export function orderAnswerWords(st: Pick<State, "orgs">, s: Shipment) {
   return {
     shipped: renderBi(msg("link.orderAnswerWords.1", { buyer: { text: buyer } })),
     title: fragment(msg("lead.planOf.658", { owns: { text: buyer, owns: true } })),
-    // under Murabaha the buyer's bank buys: accepted subject to its financing, firm once it agrees (the owner, 3 November)
-    murabaha: financingKind(s) === "murabaha" && !financingGranted(s) ? fragment(msg("link.orderAnswerWords.3", { buyer: { text: buyer } })) : undefined,
     route: b(`${travelsBy(s).en}${from("en") ? ` from ${from("en")}` : ""} to ${post("en")}${made("en") ? ` · goods made in ${made("en")}` : ""}`, `${travelsBy(s).ar}${from("ar") ? ` من ${from("ar")}` : ""} إلى ${post("ar")}${made("ar") ? ` · بضاعة منشؤها ${made("ar")}` : ""}`, `${ruOf(travelsBy(s))}${from("ru") ? ` из ${from("ru")}` : ""} в ${post("ru")}${made("ru") ? ` · товары произведены в ${made("ru")}` : ""}`),
     why: renderBi(msg("bank.answerCollectionWords.1", { imp: { text: buyer } })),
   };

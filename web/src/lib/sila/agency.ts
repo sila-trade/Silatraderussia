@@ -1,6 +1,6 @@
 import { countOf, msg, renderBi, fragment, counted } from "./msg";
 import { spellOut, spelled } from "./spell";
-import { fmtDate, kwDay, kwDays } from "../format";
+import { fmtDate, homeDay, homeDays } from "../format";
 import { agenciesAct, agenciesOn, clock } from "./env";
 import { type Bi, arFem, lowerFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
 import { docOf, hasArrived, isOpen, landIn, measuresOn, RELEASED_BY, shipped } from "./engine";
@@ -46,7 +46,7 @@ const OWN: Regime = {
 export const regimeOf = (o?: Pick<Org, "id" | "agencies">): Regime | undefined => (o?.agencies?.length ? DESK[authority(o)] ?? OWN : undefined);
 
 /** Another body's permits and approvals an agency's rules may name (PAAF's permit for fish PAFN releases): read on the file it is asked on (gov.ts lawAsks), not the agency's own certificates. */
-const PERMITS: DocType[] = ["PAAF", "TYPE", "CHEM", "MOH", "COC", "DOCONF", "SGR", "FOOD", "AGENCY"];
+const PERMITS: DocType[] = ["IMPPERMIT", "TYPE", "REGCERT", "COC", "DOCONF", "SGR", "AGENCY"];
 /** What each agency approves and looks at in a file, and how it checks the goods at the port. */
 const approves = (o: Pick<Org, "id" | "agencies">) => (Object.keys(RELEASED_BY) as DocType[]).filter((t) => RELEASED_BY[t] === bodyOf(o));
 const SCOPES = new Map<string, ReturnType<typeof scopeOf>>();
@@ -79,7 +79,6 @@ export const BOOKING: Record<"sample" | "inspection", Bi> = { sample: b("Samplin
 /** Where the agency checks the goods: the importer's warehouse is the other choice, for goods released under undertaking. */
 export const PLACES: Bi[] = [b("Port inspection yard", "ساحة المعاينة في الميناء", "Площадка досмотра в порту"), b("Importer's warehouse", "مستودع المستورد", "Склад импортера")];
 
-export { APPROVED_BODIES, approvedBody } from "./catalog";
 
 /** The goods lines as the invoice gives them, or the file's own until it arrives. */
 const linesOf = (st: Pick<State, "docs">, s: Shipment): Line[] => docOf(st, s, "INV")?.lines ?? s.lines;
@@ -186,7 +185,7 @@ export function agencyDue(s: Shipment, o: Org): boolean {
   const { approvals, certificates } = agencyItems(s, o);
   const used = [...s.checklist.filter((i) => (i.type === "INV" || i.type === "PL") && !i.question), ...approvals, ...certificates];
   if (used.length && used.every((i) => i.state === "checked")) return true;
-  return !!s.eta && kwDays(s.eta, clock()) <= backstopDays(o);
+  return !!s.eta && homeDays(s.eta, clock()) <= backstopDays(o);
 }
 
 /** When the desk gets the file, in words for the importer and its broker. */
@@ -327,7 +326,7 @@ const CHECKS: Record<DeskCheck["kind"], (st: State, s: Shipment, o: Org, c: Desk
     const d = docOf(st, s, c.doc!), name = DOC[c.doc!].name;
     return [check(c, !d ? { state: "pending", detail: waiting(name) }
       : !d.validUntil ? { state: "warn", detail: b("Gives no date it runs to, so it can't be checked against the arrival", "لا تذكر تاريخ انتهاء، فلا يمكن مطابقتها بموعد الوصول", "Не указан срок действия, поэтому его нельзя сверить с прибытием") }
-        : kwDay(d.validUntil) < kwDay(arrival(s)) ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.runsOut", { fem: { key: arFem(name.ar) ? "yes" : "no" }, number: { code: `${d.number}` }, until: { date: d.validUntil } }))) }
+        : homeDay(d.validUntil) < homeDay(arrival(s)) ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.runsOut", { fem: { key: arFem(name.ar) ? "yes" : "no" }, number: { code: `${d.number}` }, until: { date: d.validUntil } }))) }
           : { state: "pass", detail: spelled(renderBi(msg("agencyRules.validTo", { fem: { key: arFem(name.ar) ? "yes" : "no" }, number: { code: `${d.number}` }, until: { date: d.validUntil } }))) })];
   },
   // a certificate issued before the goods shipped
@@ -337,7 +336,7 @@ const CHECKS: Record<DeskCheck["kind"], (st: State, s: Shipment, o: Org, c: Desk
     return [check(c, !d ? { state: "pending", detail: waiting(name) }
       : !d.date ? { state: "warn", detail: b("Gives no date of issue", "لا تذكر تاريخ الإصدار", "Не указана дата выдачи") }
         : !s.etd ? { state: "pending", detail: spelled(renderBi(msg("agencyRules.issuedNoEtd", { at: { date: d.date } }))) }
-          : kwDay(d.date) > kwDay(s.etd) ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.issuedAfterShipped", { at: { date: d.date }, etd: { date: s.etd } }))) }
+          : homeDay(d.date) > homeDay(s.etd) ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.issuedAfterShipped", { at: { date: d.date }, etd: { date: s.etd } }))) }
             : { state: "pass", detail: spelled(renderBi(msg("agencyRules.issuedShipped", { number: { code: `${d.number}` }, at: { date: d.date }, etd: { date: s.etd } }))) })];
   },
   // the invoice gives each of the agency's lines its batch and its manufacturing and expiry dates

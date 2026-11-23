@@ -43,7 +43,7 @@ describe("the message guard (workflow/messages.ts)", () => {
   it("names news sent twice, to a company with no part, a per-file e-mail to customs, and a document the reader can't see", () => {
     const twice = notice("ningbo", `Something happened · ${s.id}`);
     const found = messageProblems(st, s, [twice, { ...twice, id: "N-2" }, notice("dhow", `News · ${s.id}`), notice("ningbo", `Gulf sent you the commercial invoice · ${s.id}`)],
-      [mail("kgac", `File ${s.id}`), mail("mumbai", `File ${s.id}`)]);
+      [mail("fts", `File ${s.id}`), mail("mumbai", `File ${s.id}`)]);
     expect(found).toEqual(expect.arrayContaining([
       expect.stringMatching(/^told twice in one step: Something happened/),
       expect.stringMatching(/is told "News · .*" about a file it has no part in/),
@@ -61,6 +61,6 @@ describe("the message guard (workflow/messages.ts)", () => {
     expect(found).toEqual([expect.stringMatching(/is named in a notice to it: "Supplier: /), expect.stringMatching(/is named in an e-mail to it: "Documents released to /)]);
     // (customs reads "Najm Customs Brokerage", a broker's name, not its own)
     st.orgs.najm = { ...st.orgs.mirqab, id: "najm", name: { en: "Najm Customs Brokerage", ar: "نجم للتخليص الجمركي" }, short: { en: "Najm Customs Brokerage", ar: "نجم للتخليص الجمركي" } };
-    expect(messageProblems(st, s, [notice("kgac", `Declaration approved · ${s.id}`, { body: { en: "Najm Customs Brokerage files it in the customs system", ar: "" } })], [])).toEqual([]);
+    expect(messageProblems(st, s, [notice("fts", `Declaration approved · ${s.id}`, { body: { en: "Najm Customs Brokerage files it in the customs system", ar: "" } })], [])).toEqual([]);
   });
 });

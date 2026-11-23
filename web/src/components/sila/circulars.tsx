@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useT } from "@/components/i18n-provider";
 import { useSay } from "@/components/sila/bits";
 import { btn, Card, CardHeader, cx, field, label, Modal, Select } from "@/components/ui";
-import { fmtDate, kwDay } from "@/lib/format";
+import { fmtDate, homeDay } from "@/lib/format";
 import { upperFirst, listIn } from "@/lib/i18n";
 import { COUNTRY } from "@/lib/sila/catalog";
 import { clock } from "@/lib/sila/env";
@@ -98,7 +98,7 @@ export function BanForm({ st, open, onClose, text, change }: { st: State; open: 
   const say = useSay();
   const r = useMemo(() => change?.proposal ?? readCircular(st, text, change?.source), [st, text, change]);
   const bodies = Object.values(st.orgs).filter((o) => isGov(st, o.id));
-  const [f, setF] = useState(() => ({ body: r.body ?? "kgac", ref: r.ref ?? "", issued: r.issued ?? kwDay(clock()), url: change?.url ?? "", action: (r.action === "test" ? "test" : "ban") as Measure["action"],
+  const [f, setF] = useState(() => ({ body: r.body ?? "fts", ref: r.ref ?? "", issued: r.issued ?? homeDay(clock()), url: change?.url ?? "", action: (r.action === "test" ? "test" : "ban") as Measure["action"],
     productEn: r.product?.en ?? "", productAr: r.product?.ar ?? "", hazardEn: r.hazard?.en ?? "", hazardAr: r.hazard?.ar ?? "", hs: listIn(r.hs, "en", { and: false }), countries: r.countries }));
   const hs = f.hs.split(/[\s,،;]+/).map((c) => c.replace(/\D/g, "")).filter(Boolean);
   const reaches = filesUnder(st, hs, f.countries).length;
@@ -161,7 +161,7 @@ export function LiftForm({ st, body, lifts, reading, change, onClose }: { st: St
   const { L } = useT();
   const say = useSay();
   const inForce = [...new Set((st.measures ?? []).filter((m) => m.circular && !m.lifted && m.org === body).map((m) => m.ref))];
-  const [f, setF] = useState(() => ({ ref: reading?.ref ?? "", issued: reading?.issued ?? kwDay(clock()), url: change?.url ?? "", lifts }));
+  const [f, setF] = useState(() => ({ ref: reading?.ref ?? "", issued: reading?.issued ?? homeDay(clock()), url: change?.url ?? "", lifts }));
   const ok = !!f.ref.trim() && f.lifts.length > 0;
   const save = () => {
     if (!me) return;
@@ -208,7 +208,7 @@ export function Circulars({ st }: { st: State }) {
   const close = () => { setChecking(false); setText(""); };
   const complete = !!reading && proposes(reading) && !reading.missing.length;
   // a lift opens with the measures Sila read it lifts; a measure with the form, filled with what Sila read
-  const correct = () => { if (reading?.action === "lift") setLifting({ body: reading.body ?? "kgac", lifts: reading.lifts ?? [], reading }); else setRecording(true); };
+  const correct = () => { if (reading?.action === "lift") setLifting({ body: reading.body ?? "fts", lifts: reading.lifts ?? [], reading }); else setRecording(true); };
   return (
     <Card>
       <CardHeader title={say(L_CIRCULARS_UI.measuresFromCirculars)} count={byRef.size}

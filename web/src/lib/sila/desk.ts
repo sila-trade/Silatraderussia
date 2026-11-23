@@ -82,8 +82,8 @@ export const DESK: Record<string, Desk> = {
   "ru-rsn": {
     scheme: "quarantine", desk: b("Veterinary and plant quarantine control", "Veterinary and plant quarantine control", "Ветеринарный и карантинный фитосанитарный контроль"),
     views: [{ id: "veterinary", name: b("Veterinary control", "Veterinary control", "Ветеринарный контроль"), numbers: [1, 13] }, { id: "plant", name: b("Plant quarantine control", "Plant quarantine control", "Карантинный фитосанитарный контроль"), numbers: [2, 3, 14] }],
-    uses: ["COO", "PHYTO", "PAAF", "VET", "CITES"],
-    certificates: ["PAAF", "VET", "PHYTO", "CITES"], bookOnDocuments: true, measures: true, decreeLines: false,
+    uses: ["COO", "PHYTO", "IMPPERMIT", "VET", "CITES"],
+    certificates: ["IMPPERMIT", "VET", "PHYTO", "CITES"], bookOnDocuments: true, measures: true, decreeLines: false,
     paths: {
       quarantine: b("Held in quarantine for observation and tests", "Held in quarantine for observation and tests", "Карантинирование для наблюдения и исследований"),
       sample: SAMPLED,
@@ -112,7 +112,7 @@ export const DESK: Record<string, Desk> = {
     ],
     always: [{ text: b("The consignment's documents checked against it at the point of entry: the import permit where one is needed, and the exporting country's veterinary or phytosanitary certificate", "The consignment's documents checked against it at the point of entry: the import permit where one is needed, and the exporting country's veterinary or phytosanitary certificate", "Документы партии сверяются с ней в пункте пропуска: разрешение на ввоз, где оно нужно, и ветеринарный или фитосанитарный сертификат страны-экспортера"), cite: [...cite("cu-317-2010"), ...cite("eec-157-2016", "A1-6")] }],
     checks: [
-      { kind: "in-force", doc: "PAAF", label: b("Import permit in force when the goods arrive", "Import permit in force when the goods arrive", "Разрешение на ввоз действует на момент прибытия товаров"), cite: cite("cu-317-2010") },
+      { kind: "in-force", doc: "IMPPERMIT", label: b("Import permit in force when the goods arrive", "Import permit in force when the goods arrive", "Разрешение на ввоз действует на момент прибытия товаров"), cite: cite("cu-317-2010") },
       { kind: "before-shipping", doc: "VET", label: b("Veterinary certificate issued before the goods shipped", "Veterinary certificate issued before the goods shipped", "Ветеринарный сертификат выдан до отгрузки товаров"), cite: cite("cu-317-2010") },
       { kind: "before-shipping", doc: "PHYTO", label: b("Phytosanitary certificate issued before the goods shipped", "Phytosanitary certificate issued before the goods shipped", "Фитосанитарный сертификат выдан до отгрузки товаров"), cite: cite("eec-157-2016", "A1-6") },
       { kind: "entry", label: b("Live animals enter at a point of entry with veterinary control", "Live animals enter at a point of entry with veterinary control", "Живые животные ввозятся через пункт пропуска с ветеринарным контролем"), cite: cite("cu-317-2010") },

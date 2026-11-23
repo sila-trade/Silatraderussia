@@ -99,9 +99,9 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["broker confirms the codes", seat("broker", "mirqab", "p-khalid"), "confirmCodes", ["SF-26-0398"]],
   ["licensed broker approves the declaration", seat("broker", "mirqab", "p-khalid"), "approveDeclaration", ["SF-26-0398"]],
   // a file that reached the post: its invoice in and sent to customs
-  ["officer opens the pack", seat("customs", "kgac", "p-fahad"), "viewPack", ["SF-26-0418"]],
-  ["officer asks a question", seat("customs", "kgac", "p-fahad"), "askQuestion", ["SF-26-0418", { en: "Send the mill certificate", ar: "أرسلوا شهادة المصنع" }, "INSPECTION"]],
-  ["officer marks a file reviewed", seat("customs", "kgac", "p-fahad"), "markReviewed", ["SF-26-0418"]],
+  ["officer opens the pack", seat("customs", "fts", "p-fahad"), "viewPack", ["SF-26-0418"]],
+  ["officer asks a question", seat("customs", "fts", "p-fahad"), "askQuestion", ["SF-26-0418", { en: "Send the mill certificate", ar: "أرسلوا شهادة المصنع" }, "INSPECTION"]],
+  ["officer marks a file reviewed", seat("customs", "fts", "p-fahad"), "markReviewed", ["SF-26-0418"]],
   ["agency opens a file", seat("agency", "pafn", "p-dana"), "viewAgencyFile", ["SF-26-0389"]],
   ["agency plans sampling", seat("agency", "pafn", "p-dana"), "planAgency", ["SF-26-0389", "sample", { on: "2026-10-09T06:00:00.000Z", place: { en: "Pogranichny road crossing post", ar: "Pogranichny road crossing" } }]],
   ["Sila records an agency's circular", seat("admin", "sila", "p-mariam"), "publishBan", [{ body: "pafn", ref: "PAFN-M-2026-031", issued: "2026-10-01T09:00:00+03:00", hs: ["0910"], product: { en: "Turmeric", ar: "كركم" }, countries: ["IN"], action: "test", hazard: { en: "Lead chromate", ar: "كرومات الرصاص" } }]],
@@ -114,7 +114,7 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["admin adds a colleague", seat("trade", "gulf", "p-fatima"), "addMember", [{ name: "Noor Al-Rashed", email: "noor@gulf.example", title: "Logistics", admin: false }]],
   ["importer appoints a second broker", seat("trade", "kap", "p-kap"), "appointBroker", ["mirqab", true]],
   ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-mariam"), "addOrg", [{ kind: "carrier", name: { en: "Nevsky Shipping Agency", ar: "Nevsky Shipping Agency" }, email: "do@nevsky-agency.ru", country: "KW" }]],
-  ["importer uploads its chamber membership", seat("trade", "gulf", "p-fatima"), "addPaper", ["KCCI", { name: "kcci.pdf", size: 40_000, sha256: "a".repeat(64) }, { number: "KCCI-77120", validUntil: "2027-03-31T06:00:00.000Z" }]],
+  ["importer uploads its chamber membership", seat("trade", "gulf", "p-fatima"), "addPaper", ["CHAMBERCERT", { name: "kcci.pdf", size: 40_000, sha256: "a".repeat(64) }, { number: "KCCI-77120", validUntil: "2027-03-31T06:00:00.000Z" }]],
   ["importer uploads its renewed import licence", seat("trade", "gulf", "p-fatima"), "addPaper", ["IL", { name: "il.pdf", size: 40_000, sha256: "b".repeat(64) }, { number: "IL-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }]],
   ["Sila adds a rule", seat("admin", "sila", "p-mariam"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "KGAC circular", ar: "تعميم الجمارك" }, note: { en: "Safety data sheet", ar: "صحيفة بيانات السلامة" } }]],
   ["importer cancels a file", seat("trade", "gulf", "p-fatima"), "cancelShipment", ["SF-26-0418", "Order cancelled by the buyer"]],
@@ -157,8 +157,8 @@ describe("commands on a slice match the whole state", () => {
     const s = world.shipments.find((x) => x.id === "SF-26-0412")!;
     const docs = s.checklist.filter((i) => i.doc && world.docs[i.doc].submittedBy === "ningbo").map((i) => i.doc!);
     expect(docs.length).toBeGreaterThan(0);
-    await both(seat("trade", "gulf", "p-fatima"), "releaseDocuments", ["SF-26-0412", ["mirqab", "kgac"], docs]);
-    expect(world.shipments.find((x) => x.id === "SF-26-0412")!.releases?.at(-1)).toMatchObject({ to: ["mirqab", "kgac"], docs });
+    await both(seat("trade", "gulf", "p-fatima"), "releaseDocuments", ["SF-26-0412", ["mirqab", "fts"], docs]);
+    expect(world.shipments.find((x) => x.id === "SF-26-0412")!.releases?.at(-1)).toMatchObject({ to: ["mirqab", "fts"], docs });
   });
   it("bank set from the seller, of the documents it sees; none of them is refused", async () => {
     const s = world.shipments.find((x) => x.id === "SF-26-0415")!;

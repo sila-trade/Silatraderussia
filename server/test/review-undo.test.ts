@@ -11,7 +11,7 @@ import { installServerEnv } from "../src/core/env";
 // slip shouldn't stay on the record); a colleague doesn't, nor anyone the next day. The history keeps both.
 
 const AT = "2026-11-01T09:00:00.000Z", FILE = "SF-26-0416";
-const officer = { org: "kgac", person: "p-enezi" }, head = { org: "kgac", person: "p-fahad" };
+const officer = { org: "fts", person: "p-enezi" }, head = { org: "fts", person: "p-fahad" };
 let st: State;
 let clock = Date.parse(AT);
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refused) return e.code; throw e; } return null; };

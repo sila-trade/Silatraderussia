@@ -4,14 +4,12 @@ import { isDeclared, isOpen, runChecks } from "@core/engine";
 import { declarationCard } from "@core/declaration-card";
 import { isLicensed } from "@core/roles";
 import { customsAt, docRef } from "@core/catalog";
-import { stepsOf } from "@core/process";
 import { partiesUsingWords } from "@core/plan";
 import { goodsName, lineOf } from "@core/tariff";
-import { govUses } from "@core/gov";
 import { CUSTOMS } from "@core/view";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
-import type { Shipment, State } from "@core/types";
+import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The by-hand run on Test after batch AG, run G (10 Nov, SF-26-01178: stainless steel kitchen storage racks by sea
@@ -86,16 +84,6 @@ describe("run G", () => {
     expect(docRef(name, "").en).toBe("Inspection report");
     expect(docRef(name, undefined).ar).toBe("تقرير الفحص");
     expect(docRef(name, " KTIR-1102 ").en).toBe("Inspection report KTIR-1102");
-  });
-
-  it("the importer's undertaking not to dispose of chemicals is among its permits and approvals, and customs uses it", () => {
-    const base = st.shipments[0];
-    const nd = { key: "x-nodispose", type: "NODISPOSE", owner: base.importer, state: "pending", label: { en: "Undertaking not to dispose (chemicals)", ar: "تعهد بعدم التصرف (المواد الكيميائية)" }, due: "before_declaration" };
-    const s = { ...base, checklist: [...base.checklist, nd] } as never as Shipment;
-    const steps = stepsOf(s, Date.parse(AT));
-    expect(steps.find((x) => x.key === "approvals")?.items.map((i) => i.key)).toContain("x-nodispose");
-    expect(steps.find((x) => x.key === "supplier")?.items.map((i) => i.key) ?? []).not.toContain("x-nodispose");
-    expect(govUses(st, CUSTOMS)).toContain("NODISPOSE");
   });
 
   it("the parties a document goes to name the broker by its role without a comma: never three parties to the eye", () => {

@@ -113,9 +113,9 @@ describe("a seat under its company's name", () => {
     st.orgs.gulf.verified = "pending" as never;
     expect(seatWords(seat("gulf", "trade")).en).toBe("Importer");
     expect(seatWords(seat("mirqab", "broker"))).toEqual({ en: "Broker licence 0384/00", ar: "رخصة تخليص 0384/00" });
-    const officer = Object.values(st.people).find((p) => p.org === "kgac")!;
-    expect(seatWords(seat("kgac", "customs", { ...officer, post: "spb" })).en).toBe("Big Port of Saint Petersburg customs");
-    expect(seatWords(seat("kgac", "customs", { ...officer, post: undefined })).en).toBe("Pre-arrival desk · all posts");
+    const officer = Object.values(st.people).find((p) => p.org === "fts")!;
+    expect(seatWords(seat("fts", "customs", { ...officer, post: "spb" })).en).toBe("Big Port of Saint Petersburg customs");
+    expect(seatWords(seat("fts", "customs", { ...officer, post: undefined })).en).toBe("Pre-arrival desk · all posts");
     expect(seatWords(seat("ningbo", "trade")).en).toBe("Supplier");
   });
 });

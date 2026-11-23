@@ -85,8 +85,8 @@ describe("what one company sends another", () => {
     // e-mails: each company has only those Sila sent it
     const mailed = (await pool.query<{ to_org: string }>("select to_org from mails where data->>'person' is null and shipment = 'SF-26-0412'")).rows;
     expect(mailed.length).toBeGreaterThan(0);
-    const customs = await projection(pool, { kind: "seat", ws: "customs", org: "kgac", person: "p-fahad" });
-    for (const [v, org] of [[imp, "gulf"], [broker, "mirqab"], [customs, "kgac"]] as const) expect(v.mails.every((m) => m.to === org), org).toBe(true);
+    const customs = await projection(pool, { kind: "seat", ws: "customs", org: "fts", person: "p-fahad" });
+    for (const [v, org] of [[imp, "gulf"], [broker, "mirqab"], [customs, "fts"]] as const) expect(v.mails.every((m) => m.to === org), org).toBe(true);
     expect(customs.mails.some((m) => m.shipment === "SF-26-0412" && m.to === "ningbo")).toBe(false);
   });
 });

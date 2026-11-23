@@ -61,7 +61,7 @@ describe("the supplier's invoice decides the approvals", () => {
     // the invoice's lines are the goods now, and the tariff's agencies follow them
     expect(s.lines.map((l) => l.hs)).toEqual(["0804100000", "2009891100"]);
     expect(s.category).toBe("food");
-    expect(types(s)).toEqual(expect.arrayContaining(["HEALTH", "PHYTO", "PAAF"]));
+    expect(types(s)).toEqual(expect.arrayContaining(["HEALTH", "PHYTO", "IMPPERMIT"]));
     // (naming no agency in the MVP: env.ts agencies)
     expect(s.events.map((e) => e.action.en)).toEqual(expect.arrayContaining(["Added from Kuwait's tariff: Phytosanitary certificate"]));
     // what the supplier owes of them is on its request, and it is told
@@ -72,45 +72,6 @@ describe("the supplier's invoice decides the approvals", () => {
     expect(st.mails.some((m) => m.to === "najd" && /^Also needed: Phytosanitary certificate/.test(m.subject.en))).toBe(true);
   });
 
-  it("an invoice coding its goods differently leaves the file's code until the line is reclassified; then the inspection report the old code called for drops", async () => {
-    // the importer opened the file with the code it had, an oven's, and asked for the inspection report KUCAS clears it on
-    const id = (await run(seat("trade", "sahara", "p-hamad"), "createShipment", [{ mode: "sea", country: "TR",
-      locode: "TRALI", post: "novorossiysk", etd: day(3), eta: day(17), exporter: "izmir", broker: "mirqab", currency: "USD", incoterm: "CFR Novorossiysk", share: false,
-      codes: ["8516601010"], value: 42000, payment: "open", asked: ["G-KTIR"] }])).result as string;
-    const before = await fileOf(id);
-    expect(types(before)).toEqual(expect.arrayContaining(["KTIR"]));
-    const supplier = await supplierOf(id, "izmir", "p-emre");
-    // on open account the supplier's proforma comes first; the rest of what it owes is asked of it once that is in
-    await run(supplier, "submitDocument", [id, "PROFORMA", pdf("pf-kitchen"), null, null, { number: "ISP-PF-26-0961", date: day(0), currency: "USD", total: 42000, payBank: "Ziraat Bankasi", payBic: "TCZBTR2A", payAccount: "TR33 0006 1005 1978 6457 8413 26",
-      lines: [line("Stainless-steel cookware sets, 10 pieces", "أطقم أواني طبخ من الصلب المقاوم للصدأ، 10 قطع", "", 3000, "set", 14, 21000, 23400, 600, "TR")] }]);
-    expect((await dbState(pool)).requests.find((r) => r.shipment === id && r.to === "izmir")!.keys)
-      .toEqual(expect.arrayContaining(before.checklist.filter((i) => i.type === "KTIR" && i.owner === "izmir").map((i) => i.key)));
-    // the invoice: pots and pans of stainless steel, no oven among them
-    await run(supplier, "submitDocument", [id, before.checklist.find((i) => i.type === "INV")!.key, pdf("inv-kitchen"), null, null, {
-      number: "ISP-INV-26-0961", date: day(0), currency: "USD", incoterm: "CFR Novorossiysk", payBank: "Ziraat Bankasi", payBic: "TCZBTR2A", payAccount: "TR33 0006 1005 1978 6457 8413 26",
-      lines: [line("Stainless-steel cookware sets, 10 pieces", "أطقم أواني طبخ من الصلب المقاوم للصدأ، 10 قطع", "7323930000", 3000, "set", 14, 21000, 23400, 600, "TR")] }]);
-    // the invoice doesn't reclassify the file: its line keeps the file's code, and the declared check shows the difference
-    const coded = await fileOf(id);
-    expect(coded.lines.map((l) => l.hs)).toEqual(["8516601010"]);
-    expect(coded.lines[0].desc.en).toBe("Stainless-steel cookware sets, 10 pieces");
-    // (flagged for the importer and its broker, whose classification it is, and nothing sent back: the owner, 8 November)
-    expect(coded.checks.find((c) => c.key === "declared")).toMatchObject({ state: "warn", detail: { en: expect.stringMatching(/HS 851660 on the file, 732393 on/) } });
-    expect(coded.checklist.find((i) => i.type === "INV")!.state).toBe("checked");
-    expect(types(coded)).toContain("KTIR");
-    // a new code for each of the invoice's lines, or none
-    await expect(run(seat("trade", "sahara", "p-hamad"), "correctDetails", [id, { codes: ["7323930000", "8516601010"] }])).rejects.toMatchObject({ status: 409, refused: "invoice_lists_goods" });
-    // the importer gives the line its code: the file follows it
-    await run(seat("trade", "sahara", "p-hamad"), "correctDetails", [id, { codes: ["7323930000"] }]);
-    const st = await dbState(pool), s = st.shipments.find((x) => x.id === id)!;
-    expect(s.lines.map((l) => l.hs)).toEqual(["7323930000"]);
-    expect(s.lines[0].desc.en).toBe("Stainless-steel cookware sets, 10 pieces");
-    expect(s.checks.find((c) => c.key === "declared")?.state).not.toBe("fail");
-    expect(types(s)).not.toContain("KTIR");
-    expect(s.events.map((e) => e.action.en)).toEqual(expect.arrayContaining([expect.stringMatching(/^Details corrected: goods/)]));
-    // and nobody is asked for it any more
-    const dropped = before.checklist.filter((i) => ["COC", "KTIR"].includes(i.type)).map((i) => i.key);
-    for (const r of st.requests.filter((x) => x.shipment === id)) expect(r.keys.filter((x) => dropped.includes(x))).toEqual([]);
-  });
 });
 
 describe("a new version of Kuwait's tariff", () => {

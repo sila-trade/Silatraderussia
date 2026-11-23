@@ -15,7 +15,7 @@ describe("the signing box names the act by who signs it", () => {
   });
   it("customs and an agency still sign official acts, a refusal told to the party it concerns", () => {
     expect(signKindWords("danger", { kind: "customs" })).toMatchObject({ kind: { en: "Official act · Customs" }, warn: { en: expect.stringMatching(/^This is a negative decision/) } });
-    expect(signKindWords("gov", { kind: "agency", short: { en: "PAAF", ar: "الهيئة" } }).kind.en).toBe("Official act · PAAF");
+    expect(signKindWords("gov", { kind: "agency", short: { en: "Rosselkhoznadzor", ar: "Rosselkhoznadzor" } }).kind.en).toBe("Official act · Rosselkhoznadzor");
     expect(signKindWords("gov", { kind: "customs" }).warn).toBeUndefined();
     expect(signKindWords("company", { kind: "trading" }).kind.en).toBe("Company signature");
     expect(signKindWords("broker", { kind: "broker" }).kind.en).toBe("Licensed broker's signature");

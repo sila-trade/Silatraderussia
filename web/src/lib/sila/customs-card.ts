@@ -173,7 +173,7 @@ export function packFactsCard(st: State, s: Shipment, now: number) {
 /**
  * What customs or an agency can ask the importer's side for on a file, several at once (askDocuments): every document
  * on its checklist, which may be asked again amended or replaced, and those an officer asks of a declaration in practice
- * beyond it (GCC Common Customs Law Art. 27(1)): the sales contract and purchase order, the packing list, the
+ * beyond it (ТК ЕАЭС ст. 325): the sales contract and purchase order, the packing list, the
  * certificate of origin, the freight and insurance documents, the proof of the price paid, and an inspection or
  * analysis report or a safety data sheet.
  */

@@ -18,7 +18,7 @@ import { deltaHolds } from "./delta";
 // found at any post, on what the desk sees of a file; a change at another post comes to it as nothing.
 
 let pool: Pool, close: () => Promise<void>;
-const officer = (person: string, post?: string): Viewer => ({ kind: "seat", ws: "customs", org: "kgac", person, ...(post ? { post } : {}) });
+const officer = (person: string, post?: string): Viewer => ({ kind: "seat", ws: "customs", org: "fts", person, ...(post ? { post } : {}) });
 const ids = (st: State) => st.shipments.map((s) => s.id).sort();
 const at = (st: State, ...posts: string[]) => st.shipments.filter((s) => posts.includes(s.post)).map((s) => s.id).sort();
 let every: State;
@@ -108,7 +108,7 @@ describe("a desk read by its posts", () => {
 
   it("brings a change to a file at another post to the desk as nothing, and to the post's own desk as the file", async () => {
     const away = every.shipments.find((s) => s.post === "airport" && !s.customs.reviewed && isOpenForCustoms(s))!;
-    const by: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "customs", actor: { org: "kgac", person: "p-airport" } };
+    const by: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "customs", actor: { org: "fts", person: "p-airport" } };
     await deltaHolds(pool, [officer("p-fahad", "spb"), officer("p-airport", "airport"), officer("p-noura")], () => execute(pool, by, "markReviewed", [away.id], "desk-posts-1"));
   });
 });

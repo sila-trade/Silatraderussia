@@ -23,14 +23,12 @@ export const bankReleaseOf = (s: Pick<Shipment, "bankRelease"> | undefined) => s
 // -- the financing
 /** The financing the importer asked of its bank: the record. */
 export const financingOf = (s: Pick<Shipment, "financing"> | undefined) => s?.financing;
-/** What it asked: a Murabaha, a loan against the documents. */
+/** What it asked: a loan against the documents. */
 export const financingKind = (s: Pick<Shipment, "financing"> | undefined) => s?.financing?.kind;
 /** The bank's answer to it, with its reference. */
 export const financingAnswer = (s: Pick<Shipment, "financing"> | undefined) => s?.financing?.answer;
 /** Granted (true), declined (false), not answered yet (undefined). */
 export const financingGranted = (s: Pick<Shipment, "financing"> | undefined) => s?.financing?.answer?.granted;
-/** Under a Murabaha: the bank's sale of the goods to the importer, with its reference. */
-export const financingSold = (s: Pick<Shipment, "financing"> | undefined) => s?.financing?.sold;
 
 // -- the credit's cancellation
 /** The importer's request to cancel the file's credit by agreement: the record. */

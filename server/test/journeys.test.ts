@@ -35,7 +35,7 @@ import { ALL_POSTS, packRowCard } from "@core/customs-card";
 import { isOpenForCustoms, sharedAt } from "@core/brief";
 import { cardWords, pageSeen, pageWords, type PageBlock } from "@core/page";
 import { wentKind } from "@core/went-ahead";
-import { fmtDate, kwDay, kwStart } from "../../web/src/lib/format";
+import { fmtDate, homeDay, homeStart } from "../../web/src/lib/format";
 import { OTHER_MODES_WORDS } from "@core/mode-words";
 import { creditCancelWords } from "@core/acts-words";
 import { agencyChecks, agencyFiles, agencyItems, agencyScope, checkSummary, finalFor, forAgency, isRefusal, needsBooking, outcomesOf, suggestPath } from "@core/agency";
@@ -181,7 +181,7 @@ const MORE_TURNS: Pace[] = ["line-declines", "agent-declines", "appointment-decl
   "corrects-codes", "broker-removed", "line-removed", "agent-removed", "importer-removed", "release-adds-rule", "tariff-adds", "unshared-early", "resent", "prepares-early", "transfer-currency", "transfer-account", "invoice-differs", "unappointed-waiting", "insurance-late", "invoice-other-buyer",
   "unpaid-held", "unpaid-lapsed", "unpaid-delivered", "refused-returning", "returning-named", "refused-instructions", "maturity-differs", "flawed",
   "waiver-declined", "not-waived-returned", "instructions-honoured", "refused-twice", "waived-holding",
-  "unpaid-returned", "unpaid-protested", "unpaid-delivered-free", "held-returned", "unpaid-again-refused", "dishonoured-held", "named-bill", "two-invoices", "shipping-guarantee", "industry-exemption", "duty-exempt", "drawn-under-credit", "bulk", "multimodal", "seller-forwarder", "carriage-stated", "mode-moved", "telex-agreed", "telex-released", "draws-later", "corrects-origin", "arranges-later", "asks-extra", "origin-uncertified", "invoice-undetailed", "asks-around", "hands-some", "forwarder-hands", "shared-container", "two-suppliers", "trust-receipt", "murabaha", "opened-arrived", "opened-shipped", "presents-late", "broker-after-docs", "broker-at-arrival", "broker-after-release", "broker-ended-prepared",
+  "unpaid-returned", "unpaid-protested", "unpaid-delivered-free", "held-returned", "unpaid-again-refused", "dishonoured-held", "named-bill", "two-invoices", "shipping-guarantee", "industry-exemption", "duty-exempt", "drawn-under-credit", "bulk", "multimodal", "seller-forwarder", "carriage-stated", "mode-moved", "telex-agreed", "telex-released", "draws-later", "corrects-origin", "arranges-later", "asks-extra", "origin-uncertified", "invoice-undetailed", "asks-around", "hands-some", "forwarder-hands", "shared-container", "two-suppliers", "trust-receipt", "opened-arrived", "opened-shipped", "presents-late", "broker-after-docs", "broker-at-arrival", "broker-after-release", "broker-ended-prepared",
   // (docs/build/FACTS-PLAN.md step 5: the exceptions manual run E1 met by hand, each now met by every payment and carriage)
   "origin-differs", "price-differs", "code-differs", "wrong-slot", "returned-late"];
 /**
@@ -257,8 +257,8 @@ const pacesOf = (pay: string): Pace[] => ([...timingsOf(pay), "returns-invoice",
   // certificate the importer has it send)
   ...(pay === "open" || pay === "advance" || pay === "ncv" ? ["two-suppliers"] as Pace[] : []),
   // (the importer's bank finances the goods, through a credit or a collection against payment: an import loan against a
-  // trust receipt, or Murabaha, the bank selling the goods it bought to the importer before it releases the documents)
-  ...(pay === "lc" || pay === "dp" ? (["trust-receipt", "murabaha"] as Pace[]).filter((p) => HOME.financing.includes(p === "murabaha" ? "murabaha" : "trust_receipt")) : []),
+  // trust receipt)
+  ...(pay === "lc" || pay === "dp" ? (["trust-receipt"] as Pace[]).filter(() => HOME.financing.includes("trust_receipt")) : []),
   // (the file opened once the goods had arrived, or had shipped and were at sea: the deal struck and paid where it was
   // paid in advance, the documents asked at once; or, under a credit, the seller presenting after its last day, the bank refusing and the applicant
   // waiving: UCP 600 Art. 14(c), 16(b))
@@ -560,7 +560,7 @@ const DAY = 86_400_000, AT = Date.parse("2026-10-01T09:00:00.000Z"), ETD = AT + 
 const iso = (t: number) => new Date(t).toISOString();
 // (a day typed in a date field, as the field sends it: the start of that Kuwait day, sailing.tsx onDay; manual run 2,
 // 15 November: the walks gave the sailing a time of day and never met the form the screens keep it in)
-const field = (t: number) => kwStart(kwDay(t));
+const field = (t: number) => homeStart(homeDay(t));
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 const arabic = { L: (b: { ar: string }) => b.ar, lang: "ar" as const, tx: (_en: string, ar: string) => ar };
 const TRANSPORT = ["BL", "SWB", "EBL", "AWB", "CMR", "HAWB", "HBL", "FBL"];
@@ -613,7 +613,7 @@ const CAST: Record<string, [string, string]> = {
   izmir: ["Order Steel Works", "الطلب للصلب"], najd: ["Line Foods", "الخط للأغذية"], jebel: ["Broker Distribution", "الوسيط للتوزيع"], hansa: ["Change Drives", "التعديل للمحركات"],
   siam: ["Documents Tyre Co.", "المستندات للإطارات"], levante: ["The Supplier Ceramics", "المورد للسيراميك"], wafra: ["Agent Freight", "الوكيل للشحن"],
   pearl: ["Original Sea Line", "الأصل البحري"], gma: ["Guarantee Maritime", "الضمان البحري"], mirqab: ["Declaration Brokerage", "البيان للتخليص"],
-  bahar: ["Release Clearing", "الإفراج للتخليص"], fanar: ["Delivery Clearance", "التسليم للتخليص"], qibla: ["Collection Murabaha Bank", "بنك التحصيل والمرابحة"],
+  bahar: ["Release Clearing", "الإفراج للتخليص"], fanar: ["Delivery Clearance", "التسليم للتخليص"], qibla: ["Collection Finance Bank", "بنك التحصيل والتمويل"],
 };
 /** the seeded companies' names, and whose they are: a path's expectation is said in the names of whoever plays each part,
  * so the same scenario holds whichever companies take part (SILA_CAST=other) */
@@ -691,7 +691,7 @@ type Pace = "as-told" | "bank-late" | "takes-late" | "pays-late" | "returns-invo
   | "carriage-stated" | "mode-moved" | "telex-agreed" | "telex-released" | "draws-later" | "corrects-origin" | "arranges-later" | "broker-after-docs" | "broker-at-arrival" | "broker-after-release" | "broker-ended-prepared" | "asks-extra"
   | "origin-uncertified" | "invoice-undetailed" | "asks-around"
   | "origin-differs" | "price-differs" | "code-differs" | "wrong-slot" | "returned-late"
-  | "hands-some" | "forwarder-hands" | "shared-container" | "two-suppliers" | "trust-receipt" | "murabaha" | "opened-arrived" | "opened-shipped" | "presents-late" | "says-paid";
+  | "hands-some" | "forwarder-hands" | "shared-container" | "two-suppliers" | "trust-receipt" | "opened-arrived" | "opened-shipped" | "presents-late" | "says-paid";
 /** Kuwait's tariff changed by a walk, put back before the next */
 let tariffMoved = false;
 /** the importer a broker opens its file for, where it isn't Gulf Horizon (a client the broker invited to Sila) */
@@ -1167,11 +1167,11 @@ function screenProps(where: string, who: string, words: { screen: string; words:
   // the file never asked, called needed, D802)
   // (the oracle restated from the record, not the fact function it checks: a document sent back for correction after
   // the day it was due; the day as the screens write it, "11 Oct 2026", where no other open row is still due that day)
-  const backLate = (i: (typeof s.checklist)[number]) => i.state === "needs_correction" && !!i.returnedAt && !!i.dueAt && kwDay(Date.parse(i.returnedAt)) > kwDay(Date.parse(i.dueAt));
+  const backLate = (i: (typeof s.checklist)[number]) => i.state === "needs_correction" && !!i.returnedAt && !!i.dueAt && homeDay(Date.parse(i.returnedAt)) > homeDay(Date.parse(i.dueAt));
   const inForce = new Set(s.checklist.filter((i) => isOpen(i) && !!i.dueAt && !backLate(i)).map((i) => fmtDate(i.dueAt, "en")));
   const lapsed = s.checklist.filter(backLate).map((i) => ({ label: i.label.en.toLowerCase(), day: fmtDate(i.dueAt, "en") })).filter((x) => !inForce.has(x.day));
   // (nor is the file late for it: "overdue" on every party's desk, D800's other face, while no deadline in force has passed)
-  const lateFor = s.checklist.some(backLate) && !s.checklist.some((i) => isOpen(i) && !!i.dueAt && !backLate(i) && kwDay(Date.parse(i.dueAt)) < kwDay(now))
+  const lateFor = s.checklist.some(backLate) && !s.checklist.some((i) => isOpen(i) && !!i.dueAt && !backLate(i) && homeDay(Date.parse(i.dueAt)) < homeDay(now))
     ? s.checklist.filter(backLate).map((i) => i.label.en.toLowerCase()).join(", ") : undefined;
   // (asked: a row of its kind, or the row that holds it: the transport row takes the bill the file is carried on, a sea
   // waybill or an eBL as much as a bill of lading; the importer's "Send the sea waybill … It is needed" read as unasked)
@@ -1440,8 +1440,8 @@ function screens(where: string, notices: State["notices"], mails: State["mails"]
     }
     // a transport document is issued once the carrier has the goods: nobody is told it is their turn to submit one before
     const bill = p?.primary?.kind === "submit" ? s.checklist.find((i) => i.key === (p.primary as { key?: string }).key && TRANSPORT_ITEMS.includes(i.type)) : undefined;
-    const kwDay = (t: number) => new Date(t + 3 * 3_600_000).toISOString().slice(0, 10);
-    if (bill && /^Submit /.test(p!.title) && !/once the goods are loaded$/.test(p!.title) && bill.state !== "needs_correction" && !s.shippedAtOpening && s.etd && kwDay(now) < kwDay(Date.parse(s.etd)))
+    const homeDay = (t: number) => new Date(t + 3 * 3_600_000).toISOString().slice(0, 10);
+    if (bill && /^Submit /.test(p!.title) && !/once the goods are loaded$/.test(p!.title) && bill.state !== "needs_correction" && !s.shippedAtOpening && s.etd && homeDay(now) < homeDay(Date.parse(s.etd)))
       problems.push(`${where}: ${nm(org)} is told "${p!.title}" before the goods are loaded (${s.etd.slice(0, 10)})`);
     // (a company invited by e-mail has no screen until it registers)
     if (!Object.values(st.people).some((x) => x.org === org && !x.left)) continue;
@@ -1562,7 +1562,7 @@ function snapshotOf(where: string) {
   // collection only under a collection
   const said = (who: string, text: string) => {
     // (a correction of the payment says what it was: "Payment: Letter of credit → Open account"; and a company's name is
-    // a name, whatever words it is made of: "Collection Murabaha Bank" under a credit)
+    // a name, whatever words it is made of: "Collection Finance Bank" under a credit)
     text = text.replace(/Payment: [^.]*→[^.]*\./g, "");
     for (const n of Object.values(st.orgs).flatMap((o) => [o.name.en, o.short.en]).filter(Boolean).sort((x, y) => y.length - x.length)) text = text.split(n).join("‹name›");
     if (s.payment !== "lc" && /letter of credit|the credit\b/i.test(text)) problems.push(`${where}: ${who} is told of a letter of credit on a file paid ${s.payment}: "${text.slice(0, 140)}"`);
@@ -2164,7 +2164,7 @@ function eblMove(): boolean {
 
 const PDF = (name: string) => ({ name, size: 48_000, sha256: (n++).toString(16).padStart(64, "0"), mime: "application/pdf" });
 /** what a company new to Sila gives with each of its papers */
-const PAPER: Record<string, Entered> = { CR: { number: "CR-445120", validUntil: iso(AT + 400 * DAY) } as Entered, SIG: { number: "SIG-2026-118" } as Entered, KCCI: { number: "KCCI-88120", validUntil: iso(AT + 300 * DAY) } as Entered };
+const PAPER: Record<string, Entered> = { CR: { number: "CR-445120", validUntil: iso(AT + 400 * DAY) } as Entered, SIG: { number: "SIG-2026-118" } as Entered, CHAMBERCERT: { number: "KCCI-88120", validUntil: iso(AT + 300 * DAY) } as Entered };
 /**
  * Sila's verification, where an eBL passes only between companies Sila has verified: a company new to Sila gives what
  * verifies it when its step says so (a supplier abroad its checklist; one in Kuwait registers from its link and gives its
@@ -2341,18 +2341,13 @@ function moveOnce(): boolean {
     }
   }
   // on a file its broker opened, the importer asks its bank for the financing itself, once its supplier is named
-  if ((pace === "trust-receipt" || pace === "murabaha") && !s.financing && s.exporter && rules.canAskFinancing(st, s, actor(imp))) {
-    ofItsOwn(imp, "asks its bank for the financing", () => COMMANDS.askFinancing(st, actor(imp), id, pace === "murabaha" ? "murabaha" : "trust_receipt")); return true;
+  if (pace === "trust-receipt" && !s.financing && s.exporter && rules.canAskFinancing(st, s, actor(imp))) {
+    ofItsOwn(imp, "asks its bank for the financing", () => COMMANDS.askFinancing(st, actor(imp), id, "trust_receipt")); return true;
   }
-  // the importer's bank decides the financing asked, once it has the file; under Murabaha it sells the goods to the
-  // importer before releasing the documents
-  if ((pace === "trust-receipt" || pace === "murabaha") && s.bank && st.orgs[s.bank] && rules.canAnswerFinancing(st, s, actor(s.bank)) && isDo(s.bank)) {
+  // the importer's bank decides the financing asked, once it has the file
+  if (pace === "trust-receipt" && s.bank && st.orgs[s.bank] && rules.canAnswerFinancing(st, s, actor(s.bank)) && isDo(s.bank)) {
     const bk = s.bank;
     doing(bk, "grants the financing", () => COMMANDS.answerFinancing(st, actor(bk), id, true, `FIN-${n++}`, iso(now + 120 * DAY))); turned = true; return true;
-  }
-  if (pace === "murabaha" && s.bank && st.orgs[s.bank] && rules.canRecordSale(st, s, actor(s.bank)) && /^Sell the goods/.test(planOf(s.bank)?.title ?? "")) {
-    const bk = s.bank;
-    doing(bk, "sells the goods to the importer under Murabaha", () => COMMANDS.recordMurabahaSale(st, actor(bk), id, `MRB-${n++}`)); return true;
   }
   // goods from a second supplier, loaded with the first's: the importer adds its invoice, then has it send a certificate
   // its goods need
@@ -2767,11 +2762,11 @@ function moveOnce(): boolean {
   // deadline: the turn is taken late, never skipped; release run 389, Saudi lamps by road with the broker filing at once)
   const lateable = (i: (typeof s.checklist)[number]) => !!i.doc && !!i.dueAt && i.state !== "needs_correction"
     && !["MANDATE", "LC"].includes(i.type) && st.orgs[i.owner]?.kind !== "bank" && i.owner !== imp && rules.canReturn(st, actor(imp), s, i);
-  if (pace === "returned-late" && !turned && !s.checklist.some((i) => lateable(i) && kwDay(now) > kwDay(Date.parse(i.dueAt!)))) {
+  if (pace === "returned-late" && !turned && !s.checklist.some((i) => lateable(i) && homeDay(now) > homeDay(Date.parse(i.dueAt!)))) {
     const first = s.checklist.filter(lateable).sort((x, y) => x.dueAt!.localeCompare(y.dueAt!))[0];
     if (first) { now = Math.max(now, Date.parse(first.dueAt!) + DAY); dailyRound(`the day after the ${first.label.en.toLowerCase()} was due`); }
   }
-  const lateBack = pace === "returned-late" && !turned ? s.checklist.find((i) => lateable(i) && kwDay(now) > kwDay(Date.parse(i.dueAt!))) : undefined;
+  const lateBack = pace === "returned-late" && !turned ? s.checklist.find((i) => lateable(i) && homeDay(now) > homeDay(Date.parse(i.dueAt!))) : undefined;
   if (lateBack) { taking(imp, `sends the ${lateBack.label.en} back for correction after its deadline`, () => COMMANDS.returnItem(st, actor(imp), id, lateBack.key, { en: "The marks and numbers differ from the packing list", ar: "العلامات والأرقام تختلف عن قائمة التعبئة" })); return true; }
   if (pace === "returns-invoice" && !turned && inv?.doc && inv.state === "checked") { taking(imp, "sends the commercial invoice back for correction", () => COMMANDS.returnItem(st, actor(imp), id, inv.key, { en: "The unit price differs from the proforma", ar: "سعر الوحدة يختلف عن الفاتورة المبدئية" })); return true; }
   // customs asks a question on the file sent to it before arrival
@@ -3326,7 +3321,7 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if (p === "telex") o.telex = true;
   if (p === "bulk") o.bulk = true;
   // financing asked as the file opens
-  if (p === "trust-receipt" || p === "murabaha") o.financing = p === "murabaha" ? "murabaha" : "trust_receipt";
+  if (p === "trust-receipt") o.financing = "trust_receipt";
   if (p === "multimodal") o.multimodal = true;
   // opened once the goods had arrived: shipped 25 days ago, in two days ago
   if (p === "opened-arrived") Object.assign(o, { etd: iso(AT - 25 * DAY), eta: iso(AT - 2 * DAY) });
@@ -3437,10 +3432,9 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if ((pace === "industry-exemption" || pace === "duty-exempt") && turned && !s.cancelled && s.dutyExempt?.basis !== "repaired" && sheetDuty(st, s).each.some((x) => !x.exempt && !x.free && s.dutyExempt?.codes.some((c) => x.tariff?.code.startsWith(c)))) problems.push(`the ${s.dutyExempt?.basis} exemption leaves a line it covers in the duty estimate`);
   if (pace === "duty-exempt" && !turned) problems.push("the walk never recorded the exemption");
   // drawn under the earlier file's credit: what it drew comes off what the credit has left
-  // the financing granted by the bank under its reference; under Murabaha, the goods sold before they were released
-  if ((pace === "trust-receipt" || pace === "murabaha") && isDeclared(s) && !s.cancelled) {
+  // the financing granted by the bank under its reference
+  if (pace === "trust-receipt" && isDeclared(s) && !s.cancelled) {
     if (!s.financing?.answer?.granted) problems.push("the financing asked was never decided");
-    if (pace === "murabaha" && !s.financing?.sold) problems.push("the documents went to the importer with no Murabaha sale recorded");
   }
   // the second supplier sent its own invoice and packing list
   if (pace === "two-suppliers" && turned && isDeclared(s)) {

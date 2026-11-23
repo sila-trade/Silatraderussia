@@ -23,7 +23,7 @@ import { fromQuestion, offChecklist, questionThread, rowDocId, rowQuestion } fro
 // paper, the bookings, the agent's charges, contracts, notes. They see it only when it answers a question they asked.
 
 /** Customs, as a party on a file: the post the file arrives at. */
-export const CUSTOMS = "kgac";
+export const CUSTOMS = "fts";
 /** Sila itself, the operator: its staff's company, and the one the server acts as for what runs by the clock. */
 export const OPERATOR = "sila";
 

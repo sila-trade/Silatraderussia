@@ -40,7 +40,7 @@ describe("deleting one's own account", () => {
   });
 
   it("takes a customs officer off the post like any colleague", () => {
-    COMMANDS.closeAccount(st, as("kgac", "p-noura"));
+    COMMANDS.closeAccount(st, as("fts", "p-noura"));
     expect(st.people["p-noura"]).toMatchObject({ email: "" });
   });
 });
@@ -76,7 +76,7 @@ describe("a company's admin closing its account", () => {
 
   it("is its admin's, and a company's: not customs, an agency or Sila", () => {
     expect(refusal(() => COMMANDS.closeCompany(st, as("gulf", "p-yousef")))).toBe("not_admin");
-    expect(refusal(() => COMMANDS.closeCompany(st, as("kgac", "p-fahad")))).toBe("not_closable");
+    expect(refusal(() => COMMANDS.closeCompany(st, as("fts", "p-fahad")))).toBe("not_closable");
     expect(refusal(() => COMMANDS.closeCompany(st, as("sila", "p-mariam")))).toBe("not_closable");
   });
 });
@@ -88,7 +88,7 @@ describe("every seat that ends", () => {
     expect(st.people["p-yousef"]).toMatchObject({ email: "" });
     COMMANDS.addMember(st, as("gulf", "p-fatima"), { name: "Yousef Al-Rashid", email });
     expect(Object.values(st.people).filter((p) => p.org === "gulf" && !p.left && p.email === email)).toHaveLength(1);
-    COMMANDS.removePersonAt(st, as("sila", "p-mariam"), "kgac", "p-enezi");
+    COMMANDS.removePersonAt(st, as("sila", "p-mariam"), "fts", "p-enezi");
     expect(st.people["p-enezi"]).toMatchObject({ email: "" });
     COMMANDS.removeOrg(st, as("sila", "p-mariam"), "mirqab", "Registered by mistake");
     expect(["p-khalid", "p-mona", "p-ravi"].map((id) => st.people[id].email)).toEqual(["", "", ""]);

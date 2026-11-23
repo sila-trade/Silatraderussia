@@ -2,15 +2,15 @@ import { msg, renderBi, fragment } from "./msg";
 import { type Bi, listBi, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 import { COUNTRY, DOC } from "./catalog";
-import type { Circular, Circulars, LineReference } from "./kb";
+import type { LineReference } from "./kb";
 import { BODY, bodyName } from "./law";
 import { measureSaid } from "./regulation/antidumping";
 import { triggerText, type Requirement } from "./regulation";
-import { codeName, dotted, type KwLine, lineName, postponedSaid, type PrefGroup } from "./tariff";
+import { codeName, dotted, type TnvedLine, lineName, postponedSaid, type PrefGroup } from "./tariff";
 import { specificDutyWords } from "./watch-words";
 
-// The library's pages (components/sila/kb.tsx), as data: one tariff line with everything Sila applies to it, and a
-// customs circular's row. The screens lay them out with the search and the tariff's categories, and decide nothing.
+// The library's pages (components/sila/kb.tsx), as data: one tariff line with everything Sila applies to it. The
+// screens lay it out with the search and the tariff's categories, and decide nothing.
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
@@ -35,7 +35,7 @@ const requirementRow = (x: Requirement, conditional: boolean) => {
 
 /** A tariff line as the library shows it (kb.tsx Line). */
 /** The EAEU's tariff preference on a line, as its card says it: the list that covers it, wholly or in part ("из"). */
-function prefNote(p: NonNullable<KwLine["pref"]>): Bi {
+function prefNote(p: NonNullable<TnvedLine["pref"]>): Bi {
   const said = (g: PrefGroup, word: Bi): Bi | undefined => (!p[g] ? undefined : p[g] === "whole" ? word
     : renderBi(msg("libraryPage.prefPart", { word: { text: word } })));
   return listBi([said("developing", b("75% of the rate on goods of a developing country using the EAEU's tariff preferences, with their document of origin", "75% من الفئة على بضائع دولة نامية مستفيدة من الأفضليات التعريفية، بوثيقة منشئها", "75% ставки на товары развивающейся страны — пользователя системы тарифных преференций ЕАЭС, при документе о происхождении")),
@@ -95,15 +95,3 @@ export function lineCard(r: LineReference) {
 }
 export type LineCard = ReturnType<typeof lineCard>;
 
-/** A circular's row (kb.tsx CircularRows): its kind, number, year and date, and its subject unless the list is the
- * subject's own (`titled`). */
-export function circularRow(c: Circular, subjects: Circulars["subjects"], titled: boolean) {
-  const kind = c.kind === "instruction" ? b("Customs instruction", "تعليمات جمركية", "Таможенная инструкция") : c.kind === "circular" ? b("Customs circular", "تعميم جمركي", "Таможенный циркуляр") : b("Customs document", "مستند جمركي", "Таможенный документ");
-  const subject = titled ? undefined : subjects[c.subject];
-  const n = `${c.number}/${c.date.slice(0, 4)}`;
-  return {
-    data: { url: c.url, law: c.law },
-    line: fragment(msg("libraryPage.circularRow.1", { kind: { text: kind }, n: { code: `${n}` }, date: { date: c.date }, subject: { text: subject ?? { en: "", ar: "", ru: "" } }, subject2: { key: subject ? "yes" : "no" } })),
-    title: c.title,
-  };
-}

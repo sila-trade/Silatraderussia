@@ -143,7 +143,7 @@ const rules = {
   // (and the planned sailing date the same way, a number of days to either worked out by hand, or either compared
   // with the clock: "Due to ship" from the moment, "Due to have shipped" from the next day, run E1)
   arrival: (src, f) => f === ENGINE || f === ARRIVAL || EXEMPT.has(f) ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
-    .map((l) => [...l.matchAll(/kwDays?\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*\)\s*(<=|>=|<|>)\s*kwDays?\([^()\n]*\bet[ad]\b[^()\n]*\)|kwDays?\([^()\n]*\bet[ad]\b[^()\n]*\)\s*(<=|>=|<|>)\s*kwDays?\(|\bkwDays\([^()\n]*\bet[ad]\b|\bpast\([\w.?!]*\bet[ad]\)|Date\.parse\([\w.?!]*\bet[ad]\)\s*(<=|>=|<|>)/g)].length).reduce((a, b) => a + b, 0),
+    .map((l) => [...l.matchAll(/homeDays?\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*\)\s*(<=|>=|<|>)\s*homeDays?\([^()\n]*\bet[ad]\b[^()\n]*\)|homeDays?\([^()\n]*\bet[ad]\b[^()\n]*\)\s*(<=|>=|<|>)\s*homeDays?\(|\bkwDays\([^()\n]*\bet[ad]\b|\bpast\([\w.?!]*\bet[ad]\)|Date\.parse\([\w.?!]*\bet[ad]\)\s*(<=|>=|<|>)/g)].length).reduce((a, b) => a + b, 0),
   "who-inline": (src, f) => f !== ACTIONS ? 0 : [...src.matchAll(/need\(([^\n]*?), "([a-z_]+)"/g)].filter((m) => WHO.test(m[2]) && !callsPolicy(m[1])).length,
   "no-policy": (src, f) => { if (f !== ACTIONS) return 0; const ok = covered(src); return actionBodies(src).filter((x) => !SYSTEM.has(x.name) && !ok(x.body)).length; },
   "button-rule": buttonRule,

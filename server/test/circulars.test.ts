@@ -21,7 +21,7 @@ const reviewer = { org: "sila", person: "p-mariam" }, importer = { org: "gulf", 
 let st: State;
 const open = (codes: string[], country: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const ban = (over: object = {}) => COMMANDS.publishBan(st, reviewer, { body: "kgac", ref: "Circular 31/2026", issued: "2026-03-31T09:00:00+03:00", product: { en: "Poultry and its products", ar: "الدواجن ومنتجاتها" }, hazard: { en: "avian influenza", ar: "إنفلونزا الطيور" }, hs: ["0207"], countries: ["CN"], ...over });
+const ban = (over: object = {}) => COMMANDS.publishBan(st, reviewer, { body: "fts", ref: "Circular 31/2026", issued: "2026-03-31T09:00:00+03:00", product: { en: "Poultry and its products", ar: "الدواجن ومنتجاتها" }, hazard: { en: "avian influenza", ar: "إنفلونزا الطيور" }, hs: ["0207"], countries: ["CN"], ...over });
 
 describe("reading a circular by fixed rules", () => {
   beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -39,6 +39,20 @@ describe("reading a circular by fixed rules", () => {
     expect(countriesIn("Chinese goods")).toEqual([]);
   });
 
+  it("reads a Russian notice: its codes after ТН ВЭД, its countries and goods in any case, its date, number and what it orders", () => {
+    const text = "Россельхознадзор. Информационное сообщение от 12 октября 2026 г. № ФС-АС-7/12345: в связи с выявлением гриппа птиц вводятся временные ограничения на ввоз мяса птицы из Китая и Вьетнама (коды ТН ВЭД 0207, 0407).";
+    expect(codesIn(text)).toEqual(["0207", "0407"]);
+    expect(countriesIn(text)).toEqual(["CN", "VN"]);
+    expect(goodsIn(text).map((x) => x.name.en)).toContain("Poultry and birds, their meat and eggs");
+    expect(dateIn(text)).toBe("2026-10-12");
+    expect(refsIn(text)[0]).toBe("ФС-АС-7/12345");
+    resetEnv(); installServerEnv(); st = seed(AT);
+    const r = readCircular(st, text, "fsvps-news");
+    expect(r).toMatchObject({ action: "ban", ref: "ФС-АС-7/12345", issued: "2026-10-12", countries: ["CN", "VN"] });
+    expect(r.hazard?.en).toBe("avian influenza");
+    expect(readCircular(st, "Россельхознадзор снимает временные ограничения на ввоз мяса птицы из Китая, введенные письмом от 12.10.2026 № ФС-АС-7/12345.", "fsvps-news").action).toBe("lift");
+  });
+
   it("finds the goods it names by the words circulars use, with the codes they stand for", () => {
     const g = goodsIn("وقف استيراد الطيور والدواجن ومنتجاتها");
     expect(g.map((x) => x.name.en)).toEqual(["Poultry and birds, their meat and eggs"]);
@@ -48,7 +62,7 @@ describe("reading a circular by fixed rules", () => {
   it("names the requirements and the open files it touches", () => {
     resetEnv(); installServerEnv(); st = seed(AT);
     const id = open(["0207141001"], "CN");
-    const x = impactOf(st, "Poultry from China is barred (KGAC circular)");
+    const x = impactOf(st, "Poultry from China is barred (FCS letter)");
     expect(x.countries).toEqual(["CN"]);
     expect(x.files).toContain(id);
     expect(x.requirements).toContain("vet-certificate");
@@ -62,7 +76,7 @@ describe("a ban the reviewer records from a body's circular", () => {
   beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
 
   it("is Sila's reviewer's to record, with the body's reference and codes Kuwait's tariff has", () => {
-    expect(() => COMMANDS.publishBan(st, importer, { body: "kgac", ref: "X", issued: AT, product: { en: "p", ar: "p" }, hazard: { en: "h", ar: "h" }, hs: ["0207"], countries: [] })).toThrow();
+    expect(() => COMMANDS.publishBan(st, importer, { body: "fts", ref: "X", issued: AT, product: { en: "p", ar: "p" }, hazard: { en: "h", ar: "h" }, hs: ["0207"], countries: [] })).toThrow();
     expect(() => ban({ ref: " " })).toThrow();
     expect(() => ban({ hs: ["9999"] })).toThrow();
   });
@@ -85,7 +99,7 @@ describe("a ban the reviewer records from a body's circular", () => {
     const plan = planFor(v.shipments.find((x) => x.id === hit)!, me, Date.parse(AT), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
     expect(plan).toMatchObject({ tone: "wait", title: "Imports of these goods are suspended" });
     expect(plan.body).toContain("Circular 31/2026");
-    COMMANDS.liftBan(st, reviewer, { body: "kgac", lifts: ["Circular 31/2026"], ref: "Circular 44/2026", issued: "2026-05-01T09:00:00+03:00" });
+    COMMANDS.liftBan(st, reviewer, { body: "fts", lifts: ["Circular 31/2026"], ref: "Circular 44/2026", issued: "2026-05-01T09:00:00+03:00" });
     expect(runChecks(st, file(hit)).find((x) => x.key === "measures")).toBeUndefined();
   });
 
@@ -101,7 +115,7 @@ describe("a ban the reviewer records from a body's circular", () => {
   });
 
   it("found in a change at a source, reviews that change", () => {
-    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source: "kgac-circulars", publisher: { en: "KGAC", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 31/2026: poultry from China"], removed: [] });
+    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source: "fts-news", publisher: { en: "Federal Customs Service of Russia", ar: "Federal Customs Service of Russia", ru: "ФТС России" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 31/2026: poultry from China"], removed: [] });
     const change = st.regChanges![0];
     ban({ change: change.id });
     expect(change.state).toBe("measure");
@@ -113,8 +127,8 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
   beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
   beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
   const ARABIC = "تعميم رقم (31) لسنة 2026 بتاريخ 31/03/2026 بشأن وقف استيراد الدواجن ومنتجاتها من الصين بسبب ظهور إنفلونزا الطيور";
-  const found = (added: string[], source = "kgac-circulars") => {
-    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source, publisher: { en: "KGAC", ar: "الجمارك" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added, removed: [] });
+  const found = (added: string[], source = "fts-news") => {
+    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source, publisher: { en: "Federal Customs Service of Russia", ar: "Federal Customs Service of Russia", ru: "ФТС России" }, title: { en: "Circulars", ar: "التعاميم" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added, removed: [] });
     return st.regChanges![0];
   };
 
@@ -128,8 +142,8 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
   });
 
   it("an Arabic circular suspending imports: the body, its number and date, the goods, the country and why", () => {
-    const r = readCircular(st, ARABIC, "kgac-circulars");
-    expect(r).toMatchObject({ action: "ban", body: "kgac", ref: "31/2026", issued: "2026-03-31", countries: ["CN"], hazard: { en: "avian influenza" }, missing: [] });
+    const r = readCircular(st, ARABIC, "fts-news");
+    expect(r).toMatchObject({ action: "ban", body: "fts", ref: "31/2026", issued: "2026-03-31", countries: ["CN"], hazard: { en: "avian influenza" }, missing: [] });
     expect(r.hs).toContain("0207");
     expect(r.product?.en).toBe("Poultry and birds, their meat and eggs");
   });
@@ -156,7 +170,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
 
   it("found at a source, the change carries Sila's reading; recorded as read, the audit says so, and corrected, that it was", () => {
     const c = found([ARABIC]);
-    expect(c.proposal).toMatchObject({ action: "ban", body: "kgac", ref: "31/2026" });
+    expect(c.proposal).toMatchObject({ action: "ban", body: "fts", ref: "31/2026" });
     expect(st.notices[0].body.en).toContain("Sila read a measure in it.");
     const r = c.proposal!;
     COMMANDS.publishBan(st, reviewer, { body: r.body!, ref: r.ref!, issued: `${r.issued}T09:00:00+03:00`, product: r.product!, hazard: r.hazard!, hs: r.hs, countries: r.countries, action: "ban", change: c.id });
@@ -171,10 +185,10 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
     const id = open(["0207141001"], "CN");
     ban({ ref: "31/2026" });
     const c = found(["تعميم رقم 44 لسنة 2026 بتاريخ 01/05/2026 برفع الحظر المفروض بالتعميم رقم 31 لسنة 2026 على استيراد الدواجن من الصين"]);
-    expect(c.proposal).toMatchObject({ action: "lift", body: "kgac", ref: "44/2026", issued: "2026-05-01", lifts: ["31/2026"], missing: [] });
-    expect(() => COMMANDS.liftBan(st, reviewer, { body: "kgac", lifts: ["31/2026"], ref: " ", issued: AT })).toThrow();
-    expect(() => COMMANDS.liftBan(st, { org: "pafn", person: Object.values(st.people).find((p) => p.org === "pafn")!.id }, { body: "kgac", lifts: ["31/2026"], ref: "44/2026", issued: AT })).toThrow();
-    COMMANDS.liftBan(st, reviewer, { body: "kgac", lifts: c.proposal!.lifts!, ref: c.proposal!.ref!, issued: `${c.proposal!.issued}T09:00:00+03:00`, change: c.id });
+    expect(c.proposal).toMatchObject({ action: "lift", body: "fts", ref: "44/2026", issued: "2026-05-01", lifts: ["31/2026"], missing: [] });
+    expect(() => COMMANDS.liftBan(st, reviewer, { body: "fts", lifts: ["31/2026"], ref: " ", issued: AT })).toThrow();
+    expect(() => COMMANDS.liftBan(st, { org: "pafn", person: Object.values(st.people).find((p) => p.org === "pafn")!.id }, { body: "fts", lifts: ["31/2026"], ref: "44/2026", issued: AT })).toThrow();
+    COMMANDS.liftBan(st, reviewer, { body: "fts", lifts: c.proposal!.lifts!, ref: c.proposal!.ref!, issued: `${c.proposal!.issued}T09:00:00+03:00`, change: c.id });
     expect(st.measures!.find((m) => m.ref === "31/2026")!.lifted).toMatchObject({ circular: { ref: "44/2026", change: c.id } });
     expect(c.state).toBe("measure");
     expect(runChecks(st, file(id)).find((x) => x.key === "measures")).toBeUndefined();

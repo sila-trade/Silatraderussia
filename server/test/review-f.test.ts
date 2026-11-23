@@ -8,7 +8,7 @@ import { viewFor } from "@core/view";
 import { issueDeliveryWords } from "@core/sheet-words";
 import { deliveredAgainst, dueAt } from "@core/engine";
 import { DOC } from "@core/catalog";
-import { kwDay } from "../../web/src/lib/format";
+import { homeDay } from "../../web/src/lib/format";
 
 import { STEP, stepsOf } from "@core/process";
 import { seed } from "@core/seed";
@@ -65,7 +65,7 @@ describe("run F", () => {
     // invoice under a credit read "Before shipping · 13 Nov" for goods shipped on 30 October, due by customs' day)
     const at = (iso: string) => askedDueWords(st, s, { ...ins, dueAt: iso } as never, now)!;
     const shipped = dueAt("before_shipping", s)!, before = dueAt("before_arrival", s)!;
-    expect(kwDay(shipped) < kwDay(before) && kwDay(before) < kwDay(by)).toBe(true);
+    expect(homeDay(shipped) < homeDay(before) && homeDay(before) < homeDay(by)).toBe(true);
     expect(at(shipped).en).toMatch(/^Before shipping · /);
     expect(at(before).en).toMatch(/^Before arrival · /);
     expect(at(before).ar).toMatch(/^قبل الوصول · /);

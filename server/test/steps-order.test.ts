@@ -9,7 +9,7 @@ import { cmpDate } from "@core/engine";
 import { planFor } from "@core/plan";
 import { viewFor } from "@core/view";
 import { guideSteps } from "@core/file-page";
-import { kwStart } from "../../web/src/lib/format";
+import { homeStart } from "../../web/src/lib/format";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The import's steps on a file (process.ts stepsOf) in the order the trade runs the file's own choices in
@@ -84,7 +84,7 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     for (const t of ["INV", "PL"]) { const it = item(id, t); if (it && it.owner === "ningbo") { later(0.01); FORM.submitDocument(st, sup, id, it.key, pdf(`d${t}`), "link", undefined, { number: `${t}-2`, currency: "USD", total: 9000 }); } }
     later(0.01);
     const day = new Date(now).toISOString().slice(0, 10);
-    COMMANDS.updateDates(st, as("wafra"), id, kwStart(day), kwStart(new Date(now + 20 * 86_400_000).toISOString().slice(0, 10)));
+    COMMANDS.updateDates(st, as("wafra"), id, homeStart(day), homeStart(new Date(now + 20 * 86_400_000).toISOString().slice(0, 10)));
     COMMANDS.acceptShipment(st, as("mirqab"), id);
     const whole = steps(id).map((x) => x.key);
     for (const org of ["gulf", "mirqab", "wafra", "ningbo"]) {
@@ -156,9 +156,8 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     expect(stepDetail({ ...file(id), payment: "lc" }, "arrival").en).toMatch(/importer's bank releases the originals/);
     // the financing asked of the importer's bank, decided by it under its own reference
     const credit = { ...file(id), payment: "lc" as const };
-    expect(stepDetail({ ...credit, financing: { kind: "murabaha", at: AT, by: "p-fatima" } }, "payment").en).toMatch(/Murabaha: the bank decides it under its own reference/);
     expect(stepDetail({ ...credit, financing: { kind: "trust_receipt", at: AT, by: "p-fatima" } }, "payment").ar).toMatch(/إيصال أمانة/);
-    expect(stepDetail(credit, "payment").en).not.toMatch(/Murabaha|trust receipt/);
+    expect(stepDetail(credit, "payment").en).not.toMatch(/trust receipt/);
     // the clearance arranged by another party: it names the brokerage, the importer signs
     expect(stepDetail({ ...file(id), clearance: { by: "wafra", as: "forwarder", at: AT } }, "papers").en).toMatch(/^The forwarder arranges the clearance and names the brokerage/);
     expect(stepDetail(file(id), "papers").en).toMatch(/^Your appointment of your broker, signed once in Sila, covers this shipment/);

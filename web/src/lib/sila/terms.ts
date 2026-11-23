@@ -27,7 +27,7 @@ export const INCOTERM_HELP: Record<string, Bi> = {
   DDP: b("Delivered Duty Paid: the seller delivers the goods cleared for import, with the duty paid. The most the seller can take on.", "التسليم مع دفع الرسوم: يسلّم البائع البضاعة مخلّصة للاستيراد ومدفوعة الرسوم، وهو أقصى ما يتحمله البائع.", "Поставка с оплатой пошлины: продавец поставляет товары, прошедшие импортное оформление, с уплаченной пошлиной. Максимум того, что может взять на себя продавец."),
 };
 
-/** Kuwait values goods for duty at their cost delivered to the port of entry (GCC Common Customs Law). */
+/** The customs value includes the cost of carriage to the place the goods arrive in the EAEU (ТК ЕАЭС ст. 40). */
 export const VALUE_NOTE = b("For duty, customs values the goods at their cost delivered to Kuwait (cost, insurance and freight): where the price doesn't include freight or insurance, they are added.", "لأغراض الرسوم تقدّر الجمارك قيمة البضاعة بتكلفتها حتى وصولها إلى الكويت (التكلفة والتأمين وأجرة الشحن)، فإن لم يشملهما السعر أُضيفا إليه.", "Пошлину исчисляют от таможенной стоимости: стоимости сделки с расходами на перевозку и страхование до места прибытия на таможенную территорию ЕАЭС (ст. 39, 40 ТК ЕАЭС); если цена их не включает, они добавляются.");
 
 export type Term =

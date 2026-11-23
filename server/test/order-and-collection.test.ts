@@ -195,7 +195,7 @@ describe("the collecting bank", () => {
     expect(planOf(id, "gulf")).toMatchObject({ tone: "do", title: "Send Sila Test Bank the link to this file", primary: { kind: "share", request: link.id } });
     sendListed(id);
     // (and sent what came in on to the parties that use it)
-    COMMANDS.releaseDocuments(st, imp, id, ["mirqab", "kgac"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.releaseDocuments(st, imp, id, ["mirqab", "fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     for (const i of file(id).checklist) if (i.owner === imp.org && isOpen(i)) i.state = "checked";
     // not answered yet: it may take the collection on in Sila, or handle it in its own system, whose release the importer
     // records; the link stays beside it

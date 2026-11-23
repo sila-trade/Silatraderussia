@@ -15,7 +15,7 @@ import { usePages } from "@/components/sila/pages";
 import { useT } from "@/components/i18n-provider";
 import { partiesOf } from "@/lib/sila/engine";
 import { HOME, isHome } from "@/lib/sila/home";
-import { banksHere, kwBank } from "@/lib/sila/banks";
+import { banksHere, homeBank } from "@/lib/sila/banks";
 import { AGENCY_BODIES, authority, bodyName } from "@/lib/sila/law";
 import { addPersonAtWords, editWho, orgCountsWords, removeFromSilaWords, suspendWho, whyDeletedWords } from "@/lib/sila/org-words";
 import { peopleAtWords } from "@/lib/sila/talk-words";
@@ -184,7 +184,7 @@ export default function Organisations() {
         </div>
       </Modal>
       <Modal open={addingBank} onClose={() => setAddingBank(false)} title={say(AD_ORGANISATIONS_UI.addABank)}
-        footer={<><button onClick={() => setAddingBank(false)} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!n.en.trim() || !emailOk(n.email)} onClick={() => { const k = isHome(n.country) ? kwBank(n.en) : undefined; addOrg(me.actor, { kind: "bank", name: k ? { ...k.name } : { en: n.en, ar: n.ar || n.en, ru: n.ar || n.en }, email: n.email.trim(), country: n.country, city: n.city || undefined }); setAddingBank(false); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.add)}</button></>}>
+        footer={<><button onClick={() => setAddingBank(false)} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!n.en.trim() || !emailOk(n.email)} onClick={() => { const k = isHome(n.country) ? homeBank(n.en) : undefined; addOrg(me.actor, { kind: "bank", name: k ? { ...k.name } : { en: n.en, ar: n.ar || n.en, ru: n.ar || n.en }, email: n.email.trim(), country: n.country, city: n.city || undefined }); setAddingBank(false); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.add)}</button></>}>
         <p className="mb-3 text-[13px] text-muted">{say(AD_ORGANISATIONS_UI.onceItsOnboardingIsDone)}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={label} htmlFor="k-country">{say(AD_ORGANISATIONS_UI.country)}</label>

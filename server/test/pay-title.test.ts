@@ -83,7 +83,7 @@ function check(where: string) {
   const credit = on.some((d) => d.type === "LC"), bankOn = !!s.bank && (s.payment === "lc" ? credit : s.payment === "cad") && !s.bankSettled && !s.cancelled;
   for (const d of on) {
     // the credit and the draft stay between the sale's parties and their banks
-    if (BANK_PAPERS.includes(d.type)) for (const o of ["mirqab", "gma", "pearl", "kgac"]) if (seesDoc(st, s, o, d.id)) fail(where, `${o} sees the ${d.type}`);
+    if (BANK_PAPERS.includes(d.type)) for (const o of ["mirqab", "gma", "pearl", "fts"]) if (seesDoc(st, s, o, d.id)) fail(where, `${o} sees the ${d.type}`);
     if (d.type === "LC" && !seesDoc(st, s, "ningbo", d.id)) fail(where, "the beneficiary doesn't see its credit");
     // the bank sees what the credit or the collection calls for as it comes in, and never anything before it is on the file
     const off = !s.bank || (s.payment === "lc" && !credit);

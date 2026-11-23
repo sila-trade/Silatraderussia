@@ -30,8 +30,8 @@ export type ShowPage =
 const IMPORTER = { ws: "trade", org: "gulf", person: "p-fatima" } as const;
 const BROKER = { ws: "broker", org: "mirqab", person: "p-khalid" } as const;
 const FORWARDER = { ws: "trade", org: "wafra", person: "p-bader" } as const;
-const CUSTOMS = { ws: "customs", org: "kgac", person: "p-noura" } as const;
-const HEAD = { ws: "customs", org: "kgac", person: "p-fahad" } as const;
+const CUSTOMS = { ws: "customs", org: "fts", person: "p-noura" } as const;
+const HEAD = { ws: "customs", org: "fts", person: "p-fahad" } as const;
 const RSN = { ws: "agency", org: "rsn", person: "p-dana" } as const;
 
 export const SCENES = {

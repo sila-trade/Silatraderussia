@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUp, LoaderCircle, ScanText, Sparkles } from "lucide-react";
-import { fmtNum, kwDayOf } from "@/lib/format";
+import { fmtNum, homeDayOf } from "@/lib/format";
 import { readDocument } from "@/lib/sila/engine";
 import { agentAsk, departureDateAsk, modeTerms } from "@/lib/sila/mode-words";
 import { DOC_GROUPS, givesSailing, issuesOriginals } from "@/lib/sila/catalog";
@@ -51,7 +51,7 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
   const [sign, setSign] = useState(false);
   // the sailing as the file has it: where the form starts, and starts again with another file (its flight date followed
   // the first file's date: manual run 5, M69, a re-chosen waybill dated 15 Nov kept the first one's 18 Nov)
-  const sailingStart = (): SailingValue => ({ etd: kwDayOf(s.etd), eta: kwDayOf(s.eta), containers: readContainers(s) });
+  const sailingStart = (): SailingValue => ({ etd: homeDayOf(s.etd), eta: homeDayOf(s.eta), containers: readContainers(s) });
   const [sailSet, setSail] = useState<SailingValue>(sailingStart);
   // a paper bill's originals: how many were issued (a corrected bill starts from the one it replaces); how they travel is
   // the file's, as the importer opened it: through the banks under a credit or a collection, else by courier or, as it
@@ -92,8 +92,8 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
     if (paperBill && originals && Number.isInteger(originals) && originals >= 1 && originals <= 9) setIssued((v) => v ?? originals);
     const d = e.date?.slice(0, 10);
     if (transport && d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d !== entered?.date?.slice(0, 10))
-      setSail((v) => (!v.etd || v.etd === kwDayOf(s.etd) || v.etd === entered?.date?.slice(0, 10) ? { ...v, etd: d } : v));
-    if (transport && eta && /^\d{4}-\d{2}-\d{2}$/.test(eta)) setSail((v) => (!v.eta || v.eta === kwDayOf(s.eta) ? { ...v, eta } : v));
+      setSail((v) => (!v.etd || v.etd === homeDayOf(s.etd) || v.etd === entered?.date?.slice(0, 10) ? { ...v, etd: d } : v));
+    if (transport && eta && /^\d{4}-\d{2}-\d{2}$/.test(eta)) setSail((v) => (!v.eta || v.eta === homeDayOf(s.eta) ? { ...v, eta } : v));
     setEntered(e);
   };
   // the departure the document states (its own date until the sender gives another); the arrival when the sender knows it

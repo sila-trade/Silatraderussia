@@ -2,7 +2,7 @@ import { msg, renderBi, fragment } from "../msg";
 import type { Bi } from "../../i18n";
 import { COUNTRY } from "../catalog";
 
-import { BODY_BY_KGAC, bodyShort } from "../law";
+import { BODY_BY_CODE, bodyShort } from "../law";
 import type { Trigger } from "./trigger";
 import { listIn } from "../../i18n";
 
@@ -11,13 +11,13 @@ const join = (xs: Bi[], en: string, ar: string): Bi => b(xs.map((x) => x.en).joi
 const MODE: Record<string, Bi> = { sea: b("sea", "البحر", "море"), air: b("air", "الجو", "воздух"), land: b("land", "البر", "суша") };
 
 /** The agencies a list of KGAC numbers names, by their short names. */
-const agencies = (ns: number[]): Bi => join([...new Map(ns.map((n) => { const id = BODY_BY_KGAC[n]; return [id ?? `${n}`, id ? bodyShort(id) : fragment(msg("regulation.agencies.1", { n: { code: `${n}` } }))] as const; })).values()], ", ", "، ");
+const agencies = (ns: number[]): Bi => join([...new Map(ns.map((n) => { const id = BODY_BY_CODE[n]; return [id ?? `${n}`, id ? bodyShort(id) : fragment(msg("regulation.agencies.1", { n: { code: `${n}` } }))] as const; })).values()], ", ", "، ");
 const codes = (hs: readonly string[]): Bi => b(`codes ${listIn(hs.slice(0, 6), "en", { and: false })}${hs.length > 6 ? "…" : ""}`, `الرموز ${listIn(hs.slice(0, 6), "ar", { and: false })}${hs.length > 6 ? "…" : ""}`, `коды ${listIn(hs.slice(0, 6), "ru", { and: false })}${hs.length > 6 ? "…" : ""}`);
 
 /** A trigger in words: what on a file brings the requirement in. */
 export function triggerText(t: Trigger): Bi {
   if ("always" in t) return b("Every import", "كل استيراد", "Каждый ввоз");
-  if ("kgac" in t) return renderBi(msg("regulation.triggerText.1", { kgac: { text: agencies(t.kgac) } }));
+  if ("agency" in t) return renderBi(msg("regulation.triggerText.1", { agencies: { text: agencies(t.agency) } }));
   if ("prohibited" in t) return b("Lines the tariff marks prohibited", "بنود التعرفة المحظورة", "Позиции, ввоз которых запрещен");
   if ("decree" in t) return b("Lines the technical regulations ask a document of conformity for", "Lines the technical regulations ask a document of conformity for", "Позиции, для которых технические регламенты требуют документ об оценке соответствия");
   if ("hs" in t) return codes(t.hs);

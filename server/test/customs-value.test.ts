@@ -76,7 +76,7 @@ describe("the duty at stake, as the file pays duty", () => {
     COMMANDS.recordDutyExempt(st, imp, id, "repaired", "EXP-2", "2026-08-01T09:00:00.000Z", undefined, 1000);
     expect(valuation(id)).toBeUndefined();
     // the sheet charges the repair's share alone
-    expect(sheetDuty(st, file(id)).kwd).toBe(30.7);
+    expect(sheetDuty(st, file(id)).rub).toBe(30.7);
   });
 
   it("a tariff preference: what it takes off the duty is at stake (on a least developed country's goods the whole duty, a developing one's a quarter of it)", () => {
@@ -100,7 +100,7 @@ describe("the duty at stake, as the file pays duty", () => {
     // what the declared value is compared with on customs' value card, and what the sheet declares
     expect(shippedInvoice(st, file(id))!.total).toBe(4000);
     expect(goodsLines(st, file(id)).map((l) => l.qty)).toEqual([400]);
-    expect(sheetDuty(st, file(id)).kwd).toBe(122.8);
+    expect(sheetDuty(st, file(id)).rub).toBe(122.8);
   });
 
   it("a D-term price shipped in parts takes off its part's share of what it shows after import; two suppliers' invoices each their own (review, 9 Nov)", () => {
@@ -147,11 +147,11 @@ describe("the export declaration's signal (G4)", () => {
 describe("customs' request for proof of the price paid (60)", () => {
   it("is held in customs' own view of the file, open until the importer's remittance answers it", () => {
     const id = open(); invoice(id); packing(id, 1000);
-    const officer = Object.values(st.people).find((p) => p.org === "kgac")!;
-    COMMANDS.releaseDocuments(st, imp, id, ["kgac"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
-    COMMANDS.askDocuments(st, { org: "kgac", person: officer.id }, id, [{ type: "REMIT", text: { en: "Proof of the price paid", ar: "إثبات الثمن المدفوع" } }]);
+    const officer = Object.values(st.people).find((p) => p.org === "fts")!;
+    COMMANDS.releaseDocuments(st, imp, id, ["fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.askDocuments(st, { org: "fts", person: officer.id }, id, [{ type: "REMIT", text: { en: "Proof of the price paid", ar: "إثبات الثمن المدفوع" } }]);
     // what the value card reads: the request in customs' own questions (the item it opens is the importer's)
-    const seen = () => viewFor(st, "kgac").shipments.find((x) => x.id === id)!;
+    const seen = () => viewFor(st, "fts").shipments.find((x) => x.id === id)!;
     expect(seen().checklist.some((i) => i.type === "REMIT")).toBe(false);
     expect(seen().customs.questions.filter((q) => q.type === "REMIT" && !q.org).map((q) => q.state)).toEqual(["open"]);
     const item = file(id).checklist.find((i) => i.type === "REMIT" && i.question)!;

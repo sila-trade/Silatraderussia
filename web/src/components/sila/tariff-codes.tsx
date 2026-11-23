@@ -3,7 +3,7 @@ import { agenciesOn } from "@/lib/sila/env";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronRight, Plus, Search, X } from "lucide-react";
 import { permitsFor } from "@/lib/sila/engine";
-import { agencyNames, barredBy, conformityOf, dotted, headingsIn, lineName, lineOf, linesUnder, loadTariff, namesOf, searchTariff, subscribeTariff, tariffReady, tariffVersion, type KwLine, TARIFF_DIGITS } from "@/lib/sila/tariff";
+import { agencyNames, barredBy, conformityOf, dotted, headingsIn, lineName, lineOf, linesUnder, loadTariff, namesOf, searchTariff, subscribeTariff, tariffReady, tariffVersion, type TnvedLine, TARIFF_DIGITS } from "@/lib/sila/tariff";
 import { HS_CHAPTERS, HS_SECTIONS } from "@/lib/sila/hs-chapters";
 import type { Bi } from "@/lib/i18n";
 import { useT } from "../i18n-provider";
@@ -27,7 +27,7 @@ export { dotted };
 export function useLineFacts() {
   const { L } = useT();
   const say = useSay();
-  return (l: KwLine) => [
+  return (l: TnvedLine) => [
     l.rate === null ? say(TARIFF_CODES_UI.specificDuty) : l.rate === 0 ? say(TARIFF_CODES_UI.freeOfDuty) : say(rateDutyWords(l.rate)),
     // (which agencies release the goods: not in the MVP, with no agency on Sila)
     agenciesOn() && l.agencies.length ? `${say(TARIFF_CODES_UI.releasedBy)} ${agencyNames(l.agencies).map(L).join(say(TARIFF_CODES_UI.text))}` : "",
@@ -56,7 +56,7 @@ export function GoodsPicker({ id = "goods-search", codes, onChange, label: lab }
   const add = (code: string) => { if (!codes.includes(code)) onChange([...codes, code]); setQ(""); };
   const found = ready && q.trim().length > 1 ? searchTariff(q, 10) : [];
   const foundNames = namesOf(found);
-  const banned = (l: KwLine) => l.prohibited.length > 0;
+  const banned = (l: TnvedLine) => l.prohibited.length > 0;
   return (
     <div className="min-w-0">
       {codes.length > 0 && (
@@ -141,7 +141,7 @@ export function TariffCrumbs({ at, onAt, line }: { at: TariffAt; onAt: (at: Tari
  * chapter's headings, a heading's lines. `row`: what a line shows, and does when picked; `tall`: the whole list on the
  * page rather than in a box of its own.
  */
-export function TariffBrowser({ at, onAt, row, tall, className }: { at: TariffAt; onAt: (at: TariffAt) => void; row: (l: KwLine, name: Bi) => React.ReactNode; tall?: boolean; className?: string }) {
+export function TariffBrowser({ at, onAt, row, tall, className }: { at: TariffAt; onAt: (at: TariffAt) => void; row: (l: TnvedLine, name: Bi) => React.ReactNode; tall?: boolean; className?: string }) {
   const { L } = useT();
   const say = useSay();
   const lines = at.h ? linesUnder(at.h, 400) : [];

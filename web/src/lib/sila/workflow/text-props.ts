@@ -6,7 +6,7 @@ import { partOf } from "./messages";
 // once rather than on the one path a run by hand takes (the owner, 10 November).
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const kuwaitDay = (t: number) => new Date(t + 3 * 3_600_000).toISOString().slice(0, 10);
+const localDay = (t: number) => new Date(t + 3 * 3_600_000).toISOString().slice(0, 10);
 
 /** A text's sentences, each line and each sentence on its own; list lines ("- …") and facts ("File: …") left out. */
 /** A line the measure doesn't read as sentences: a bullet, or a label and its value ("Last day: 12 Oct 2026"). */
@@ -351,7 +351,7 @@ export function changedToItself(text: string): string | undefined {
 }
 
 export function tenseSlips(text: string, now: number): string[] {
-  const out: string[] = [], today = kuwaitDay(now), year = Number(today.slice(0, 4));
+  const out: string[] = [], today = localDay(now), year = Number(today.slice(0, 4));
   // (a text with no day in it says no day too early or too late)
   if (!/\d/.test(text)) return out;
   const day = (d: string, m: string, y?: string) => `${y ?? year}-${String(MONTHS.indexOf(m.slice(0, 3).toLowerCase()) + 1).padStart(2, "0")}-${d.padStart(2, "0")}`;

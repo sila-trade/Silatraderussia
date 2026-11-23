@@ -31,7 +31,7 @@ export type FieldCtx = { type: DocType; value: Entered; payment?: Payment;
 
 /** How the form asks a field: the closed list entry.tsx draws (a new widget is a new case there, the compiler holds it). */
 export type Widget = "text" | "number" | "date" | "currency" | "incoterm" | "check" | "choice" | "country" | "port" | "post" | "consignee"
-  | "producer" | "body" | "list" | "calls";
+  | "producer" | "list" | "calls";
 
 export type Row = {
   /** the field on the form (`ter.number`, `covers.models` for a part of one) */
@@ -176,9 +176,8 @@ export function docFields(type: DocType): Row[] {
     { key: "producer", widget: "producer", label: (c) => namesProducerWords(c.st?.orgs[formSeller(c.s!, c.by)]?.name), wide: true, show: (c) => !!c.s },
     text("producerName", ui(ENTRY_UI.producerAsTheCertificateNames), { wide: true, show: (c) => !!c.s && c.value.producer !== formSeller(c.s, c.by) }),
     { key: "legalised", widget: "check", label: ui(ENTRY_UI.stampedAndLegalised), read: "legalised" });
-  if (CERTIFICATE.includes(type)) add(type === "KTIR"
-    ? { key: "body", widget: "body", label: ui(ENTRY_UI.inspectionBody), read: "issuingBody", start: () => "", put: (v) => ({ body: v, issuingBody: v }), need: () => b("Name the inspection body.", "اذكروا جهة الفحص.", "Укажите инспекционный орган.") }
-    : text("issuingBody", ui(type === "DOCONF" ? ENTRY_UI.signedByTheManufacturer : ENTRY_UI.issuedBy), { start: () => "" }),
+  if (CERTIFICATE.includes(type)) add(
+    text("issuingBody", ui(type === "DOCONF" ? ENTRY_UI.signedByTheManufacturer : ENTRY_UI.issuedBy), { start: () => "" }),
     ...(type !== "DOCONF" ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []));
   if (type === "DOCONF") add(
     { key: "basis", widget: "choice", label: ui(ENTRY_UI.whatItRestsOn), put: (v) => ({ basis: (v || undefined) as Entered["basis"] }),
@@ -192,15 +191,7 @@ export function docFields(type: DocType): Row[] {
       need: (c) => !c.value.basis || c.value.basis === "ce" ? undefined : c.value.basis === "lab" ? b("Enter the test report's number.", "أدخلوا رقم تقرير الفحص.", "Укажите номер протокола испытаний.") : b("Enter the certificate's number.", "أدخلوا رقم الشهادة.", "Укажите номер сертификата.") },
     { key: "ter.tested", widget: "date", label: (c) => c.value.basis === "mra" ? ENTRY_UI.issuedOn : ENTRY_UI.reportDate, show: (c) => !!c.value.ter?.number?.trim(),
       need: (c) => !c.value.ter?.number?.trim() ? undefined : c.value.basis === "mra" ? b("Enter the date the certificate was issued.", "أدخلوا تاريخ إصدار الشهادة.", "Укажите дату выдачи сертификата.") : b("Enter the date of the test report.", "أدخلوا تاريخ تقرير الفحص.", "Укажите дату протокола испытаний.") });
-  if (type === "GTEC") add(text("verifyRef", ui(ENTRY_UI.gctsNumberUnderItsQr), { ltr: true, start: () => "" }));
   if (type === "HEALTH") add(text("verifyRef", ui(ENTRY_UI.referenceToVerifyItWith), { ltr: true, start: () => "" }), day("produced", ui(ENTRY_UI.latestProductionDateItCovers), { start: () => "" }));
-  if (type === "KTIR") add(day("inspectedAt", ui(ENTRY_UI.inspectedOn), { start: () => "" }),
-    // (KUCAS: the inspection rests on a technical evaluation of the product, or on a GCC conformity certificate instead)
-    { key: "ter.number", widget: "text", ltr: true, label: ui(ENTRY_UI.technicalEvaluationReportNumber),
-      need: (c) => c.value.gcc?.trim() ? undefined : b("Enter the technical evaluation report it rests on, or the GCC conformity certificate.", "أدخلوا تقرير التقييم الفني الذي يستند إليه، أو شهادة المطابقة الخليجية.", "Укажите отчет о технической оценке, на котором он основан, или сертификат соответствия ССАГПЗ.") },
-    { key: "ter.tested", widget: "date", label: ui(ENTRY_UI.testedOn), show: (c) => !!c.value.ter?.number?.trim(),
-      need: (c) => c.value.ter?.number?.trim() ? b("Enter the date the technical evaluation was tested.", "أدخلوا تاريخ اختبار التقييم الفني.", "Укажите дату испытаний для технической оценки.") : undefined },
-    { key: "gcc", widget: "text", ltr: true, label: ui(ENTRY_UI.orTheGccConformityCertificate), show: (c) => !c.value.ter?.number?.trim() });
   if (PAPER.includes(type)) add(text("issuingBody", ui(ENTRY_UI.issuedBy), { start: () => "" }), day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }),
     // (a bank's licence names its BIC, confirmed with the company's identifiers on its papers page)
     ...(type === "BANKLIC" ? [{ key: "bic", widget: "text" as const, label: ui(ENTRY_UI.swiftCodeBic), read: "bic", confirmed: "papers" as const }] : []));
@@ -216,9 +207,9 @@ export function docFields(type: DocType): Row[] {
   }
   if (type === "SETTLE") add(currencyRow(), num("total", ui(ENTRY_UI.amountSent)), text("payAccount", ui(ENTRY_UI.accountPaidIntoAsThe), { ltr: true, wide: true, start: () => "" }));
   if (type === "BANKADV") add(currencyRow(amountNeed),
-    // (financed by the bank, its document is the trust receipt the importer signs, or the Murabaha contract)
-    num("total", (c) => { const f = c.s ? financedBy(c.s) : undefined; return f === "trust_receipt" ? ENTRY_UI.amountOfTheTrustReceipt : f === "murabaha" ? ENTRY_UI.amountOfTheContract : ENTRY_UI.amountItAsks; }, { need: amountNeed, empty: positive }),
-    day("validUntil", (c) => { const f = c.s ? financedBy(c.s) : undefined; return f === "trust_receipt" ? ENTRY_UI.loanRepaidByIfIt : f === "murabaha" ? ENTRY_UI.pricePayableByIfIt : c.s?.payment === "cad" && c.s.collection === "da" ? ENTRY_UI.toAcceptBy : ENTRY_UI.toPayBy; }, { start: () => "" }));
+    // (financed by the bank, its document is the trust receipt the importer signs)
+    num("total", (c) => { const f = c.s ? financedBy(c.s) : undefined; return f === "trust_receipt" ? ENTRY_UI.amountOfTheTrustReceipt : ENTRY_UI.amountItAsks; }, { need: amountNeed, empty: positive }),
+    day("validUntil", (c) => { const f = c.s ? financedBy(c.s) : undefined; return f === "trust_receipt" ? ENTRY_UI.loanRepaidByIfIt : c.s?.payment === "cad" && c.s.collection === "da" ? ENTRY_UI.toAcceptBy : ENTRY_UI.toPayBy; }, { start: () => "" }));
   // (the sum the draft orders paid, which the amount a collection asks is taken from)
   if (type === "BOE") add(currencyRow(amountNeed), num("total", ui(ENTRY_UI.amount), { need: amountNeed, empty: positive }));
   if (type === "LC") add(
@@ -245,13 +236,10 @@ export function docFields(type: DocType): Row[] {
     { key: "covers.netKg", widget: "number", label: ui(ENTRY_UI.netWeightKg), place: "covers", id: "c-net" },
     { key: "covers.batches", widget: "list", label: ui(ENTRY_UI.batches), place: "covers", placeholder: "B-2401, B-2402", ltr: true, ...(type === "HEALTH" ? { hint: ENTRY_UI.goodToAddTheBatches } : {}) });
   if (type === "COA") add({ key: "covers.batches", widget: "list", label: ui(ENTRY_UI.batchesItCovers), place: "covers", placeholder: "B-2401, B-2402", ltr: true, start: () => [] });
-  if (type === "DOCONF" || type === "KTIR") add({ key: "covers.models", widget: "list", label: ui(ENTRY_UI.modelsItCovers), place: "covers", placeholder: "FW-AX3000, FW-AX3600", ltr: true, start: () => [] });
-  // (a type approval covers every unit of the types it names, CITRA Decision 153/2021, Art. 11: the goods' models are
-  // checked against them, 5j)
+  if (type === "DOCONF") add({ key: "covers.models", widget: "list", label: ui(ENTRY_UI.modelsItCovers), place: "covers", placeholder: "FW-AX3000, FW-AX3600", ltr: true, start: () => [] });
+  // (a type approval covers every unit of the types it names: the goods' models are checked against them, 5j)
   if (type === "TYPE") add({ key: "covers.models", widget: "list", label: ui(ENTRY_UI.modelsItApproves), place: "covers", placeholder: "FW-AX3000, FW-AX3600", ltr: true, start: () => [],
     need: () => b("List the models it approves.", "اذكروا الطرازات التي يعتمدها.", "Перечислите одобренные им модели.") });
-  if (type === "GTEC") add({ key: "covers.models", widget: "list", label: ui(ENTRY_UI.modelsItLists), place: "covers", placeholder: "FW-AX3000, FW-AX3600", ltr: true, start: () => [] });
-  if (type === "KTIR") add({ key: "covers.qty", widget: "number", label: ui(ENTRY_UI.quantityItCovers), place: "covers" });
   // the marks printed on the packages: with each line's packages and weights the invoice stands for the packing list
   // (Customs Instruction 43/2024), and they are the declaration's "marks and numbers"
   if (type === "INV") add(text("marks", ui(ENTRY_UI.shippingMarksAsPrintedOn), { ltr: true, placeholder: "GORIZONT / ST. PETERSBURG / 1-900", place: "after" }));

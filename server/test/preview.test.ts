@@ -46,10 +46,10 @@ describe("viewing a desk as its officer", () => {
     const admin = new B();
     expect((await admin.login("a.grigorieva@sila.ru")).ok).toBe(true);
     const desks = (await admin.call("GET", "/api/preview/desks")).json().desks as { org: { id: string }; people: { id: string }[] }[];
-    expect(desks.find((d) => d.org.id === "kgac")?.people.some((p) => p.id === "p-fahad")).toBe(true);
+    expect(desks.find((d) => d.org.id === "fts")?.people.some((p) => p.id === "p-fahad")).toBe(true);
     const seen = await admin.call("GET", "/api/state", undefined, AS);
     expect(seen.statusCode).toBe(200);
-    expect(seen.json().me).toEqual({ org: "kgac", person: "p-fahad" });
+    expect(seen.json().me).toEqual({ org: "fts", person: "p-fahad" });
     expect(ids(seen)).toEqual(ids(own));
     // only a customs or agency officer's desk
     expect((await admin.call("GET", "/api/state", undefined, { "x-sila-preview": "p-fatima" })).json().error).toBe("no_such_desk");

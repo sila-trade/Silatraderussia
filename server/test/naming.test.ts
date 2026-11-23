@@ -22,8 +22,8 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 describe("naming a party", () => {
   it("a supplier or forwarder is a company of that kind, never a public body, Sila or another importer", () => {
     for (const i of file().checklist) if (i.owner === "ningbo") delete i.doc;
-    for (const x of ["kgac", "pafn", "sila", "mirqab", "dhow", "qibla", "pearl"]) expect(() => COMMANDS.correctDetails(st, imp, FILE, { exporter: x })).toThrow(/Pick the supplier/);
-    for (const x of ["kgac", "sila", "ningbo", "gma"]) expect(() => COMMANDS.correctDetails(st, imp, FILE, { forwarder: x })).toThrow(/Pick the forwarder/);
+    for (const x of ["fts", "pafn", "sila", "mirqab", "dhow", "qibla", "pearl"]) expect(() => COMMANDS.correctDetails(st, imp, FILE, { exporter: x })).toThrow(/Pick the supplier/);
+    for (const x of ["fts", "sila", "ningbo", "gma"]) expect(() => COMMANDS.correctDetails(st, imp, FILE, { forwarder: x })).toThrow(/Pick the forwarder/);
     // a company that doesn't exist is no one's to name; a browser, which holds only what its viewer sees, leaves it to
     // the server (a supplier invited a moment ago isn't in its copy yet)
     expect(() => COMMANDS.correctDetails(st, imp, FILE, { exporter: "org-nowhere" })).toThrow(/Pick the supplier/);
@@ -35,7 +35,7 @@ describe("naming a party", () => {
   });
 
   it("a shipping line is a carrier or a forwarder, never customs or Sila", () => {
-    for (const x of ["kgac", "sila", "pai", "qibla", "gulf"]) expect(() => COMMANDS.askLine(st, supplier, FILE, x)).toThrow(/Name the shipping line/);
+    for (const x of ["fts", "sila", "pai", "qibla", "gulf"]) expect(() => COMMANDS.askLine(st, supplier, FILE, x)).toThrow(/Name the shipping line/);
     COMMANDS.askLine(st, supplier, FILE, "pearl");
     expect(file().line).toBe("pearl");
   });
@@ -44,7 +44,7 @@ describe("naming a party", () => {
     const owed = file().checklist.filter((i) => i.owner === "ningbo" && isOpen(i)).map((i) => i.key);
     const theirs = file().checklist.find((i) => i.owner === "gma")!.key;
     const requests = st.requests.length;
-    expect(() => COMMANDS.requestItems(st, imp, FILE, "kgac", [theirs])).toThrow(/only for the documents it still owes/);
+    expect(() => COMMANDS.requestItems(st, imp, FILE, "fts", [theirs])).toThrow(/only for the documents it still owes/);
     expect(() => COMMANDS.requestItems(st, imp, FILE, "sila", owed.length ? owed : [theirs])).toThrow(/only for the documents it still owes/);
     expect(() => COMMANDS.requestItems(st, imp, FILE, "ningbo", [theirs])).toThrow(/only for the documents it still owes/);
     expect(() => COMMANDS.requestItems(st, imp, FILE, "gulf", [theirs])).toThrow(/only for the documents it still owes/);
@@ -74,7 +74,7 @@ describe("the delivery order", () => {
     const id = COMMANDS.createShipment(st, imp, OPEN) as string;
     COMMANDS.askLine(st, supplier, id, "pearl");
     expect(() => COMMANDS.askForOrder(st, supplier, id, "gma")).toThrow(/importer or its broker/);
-    for (const x of ["kgac", "sila", "gulf"]) expect(() => COMMANDS.askForOrder(st, imp, id, x)).toThrow(/Name the agent at arrival/);
+    for (const x of ["fts", "sila", "gulf"]) expect(() => COMMANDS.askForOrder(st, imp, id, x)).toThrow(/Name the agent at arrival/);
     COMMANDS.askForOrder(st, imp, id, "gma");
     expect([st.shipments.find((x) => x.id === id)!.agent, order(id).owner]).toEqual(["gma", "gma"]);
     expect(asked(id, "gma")).toContain(order(id).key);

@@ -1,5 +1,5 @@
 "use client";
-import { kwDay, kwStart } from "@/lib/format";
+import { homeDay, homeStart } from "@/lib/format";
 import { billOn, hasAgent } from "@/lib/sila/catalog";
 import { agentFieldFor, departedField } from "@/lib/sila/mode-words";
 import { addDays, DAY, houseBillExpected } from "@/lib/sila/engine";
@@ -20,7 +20,7 @@ import { NewCompanyFields, newCompany, newCompanyOk } from "./new-company";
 
 /** Move a timestamp to another day in Kuwait, keeping its time of day. */
 /** A day picked for a date, keeping its time of day; a date not known before starts that day in Kuwait. */
-export const onDay = (iso: string | undefined, day: string) => (iso ? addDays(iso, Math.round((new Date(day).getTime() - new Date(kwDay(iso)).getTime()) / DAY)) : kwStart(day));
+export const onDay = (iso: string | undefined, day: string) => (iso ? addDays(iso, Math.round((new Date(day).getTime() - new Date(homeDay(iso)).getTime()) / DAY)) : homeStart(day));
 
 export type SailingValue = { etd: string; eta: string; agent?: string | NewParty; containers?: string };
 

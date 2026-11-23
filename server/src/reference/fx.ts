@@ -33,24 +33,23 @@ export async function refreshRates(pool: Pool, feed: FxFeed): Promise<{ day: str
   if (!day || rows.length < 10) throw new Error(`exchange rates: only ${rows.length} usable rows`);
   const values: unknown[] = [], tuples: string[] = [];
   rows.forEach((x, i) => { values.push(day, x.currency, x.rate, FX_SOURCE); const o = i * 4; tuples.push(`($${o + 1}, $${o + 2}, $${o + 3}, $${o + 4}, now())`); });
-  // (the column keeps its first name: units of the home currency per unit of each other)
-  await pool.query(`insert into ref_fx_rates (day, currency, kwd, source, fetched_at) values ${tuples.join(", ")}
-    on conflict (day, currency) do update set kwd = excluded.kwd, source = excluded.source, fetched_at = excluded.fetched_at`, values);
+  await pool.query(`insert into ref_fx_rates (day, currency, rub, source, fetched_at) values ${tuples.join(", ")}
+    on conflict (day, currency) do update set rub = excluded.rub, source = excluded.source, fetched_at = excluded.fetched_at`, values);
   await installRates(pool);
   return { day, currencies: rows.length };
 }
 
 /** The latest day's rates, as the viewer's state carries them; none before the first fetch. */
-export async function latestRates(q: Q | Pool): Promise<{ date: string; source: string; kwd: Record<string, number> } | undefined> {
-  const { rows } = await (q as Q).query<{ day: string; currency: string; kwd: number; source: string }>(
-    "select day, currency, kwd, source from ref_fx_rates where day = (select max(day) from ref_fx_rates)");
+export async function latestRates(q: Q | Pool): Promise<{ date: string; source: string; rub: Record<string, number> } | undefined> {
+  const { rows } = await (q as Q).query<{ day: string; currency: string; rub: number; source: string }>(
+    "select day, currency, rub, source from ref_fx_rates where day = (select max(day) from ref_fx_rates)");
   if (!rows.length) return undefined;
-  return { date: rows[0].day, source: rows[0].source, kwd: Object.fromEntries(rows.map((x) => [x.currency, x.kwd])) };
+  return { date: rows[0].day, source: rows[0].source, rub: Object.fromEntries(rows.map((x) => [x.currency, x.rub])) };
 }
 
 /** Put the latest rates into the rules this server runs. */
 export async function installRates(pool: Pool) {
   const fx = await latestRates(pool);
-  if (fx) setRates(fx.kwd, { date: fx.date, source: fx.source });
+  if (fx) setRates(fx.rub, { date: fx.date, source: fx.source });
   return fx;
 }

@@ -82,11 +82,10 @@ export function guideItemLine(st: State, s: Shipment, it: ChecklistItem, org: st
  * settles is its next step's at the top of the file: a status shows once); `ask`: what the bank asks the importer, with
  * the documents to open beside it.
  */
-/** Financed by the bank, the importer pays nothing now: what it marked is the trust receipt signed, or the Murabaha sale agreed. */
+/** Financed by the bank, the importer pays nothing now: what it marked is the trust receipt signed. */
 function financedWords(s: Shipment, bank: Bi, said: { on?: string; at: string }): Bi | undefined {
   const fin = financedBy(s), on = said.on ?? said.at;
   return fin === "trust_receipt" ? b(`You marked its trust receipt signed on ${fmtDate(on, "en")}. ${upperFirst(bank.en)} releases the documents against it`, `علّمتم إيصال الأمانة موقّعاً في ${fmtDate(on, "ar")}، ويفرج ${bank.ar} عن المستندات مقابله`, `Вы отметили трастовую расписку подписанной ${fmtDate(on, "ru")}. ${upperFirst(ruOf(bank))} выдает документы под нее`)
-    : fin === "murabaha" ? b(`You marked its Murabaha sale agreed on ${fmtDate(on, "en")}. ${upperFirst(bank.en)} records its sale to you, then releases the documents`, `علّمتم بيع المرابحة موافقاً عليه في ${fmtDate(on, "ar")}، ويسجّل ${bank.ar} بيعه لكم ثم يفرج عن المستندات`, `Вы отметили сделку мурабахи согласованной ${fmtDate(on, "ru")}. ${upperFirst(ruOf(bank))} записывает продажу вам, затем выдает документы`)
     : undefined;
 }
 

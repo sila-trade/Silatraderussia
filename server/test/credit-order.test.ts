@@ -104,13 +104,13 @@ describe("under a letter of credit", () => {
     expect(seesDoc(st, file(id), "ningbo", item(id, "LC").doc!)).toBe(true);
     FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf("inv"), "link", undefined, { number: "INV-1" });
     // the credit is no one's to be sent: not the broker's, not customs', not an agency's
-    for (const org of ["mirqab", "kgac", "pafn", "pai"]) expect(seesDoc(st, file(id), org, item(id, "LC").doc!)).toBe(false);
+    for (const org of ["mirqab", "fts", "pafn", "pai"]) expect(seesDoc(st, file(id), org, item(id, "LC").doc!)).toBe(false);
   });
 
   it("the broker, customs and the agencies see no step of the banking, and the history still checks", () => {
     const id = open();
     FORM.submitDocument(st, imp, id, item(id, "LC").key, pdf("lc"), "member", undefined, { number: "ILC-26-2", currency: "USD", total: 30000 });
-    for (const org of ["mirqab", "kgac"]) {
+    for (const org of ["mirqab", "fts"]) {
       const v = viewFor(st, org).shipments.find((x) => x.id === id)!;
       expect(v.checklist.some((i) => i.type === "LC")).toBe(false);
       expect(JSON.stringify(v.events)).not.toContain("ILC-26-2");
@@ -221,7 +221,7 @@ describe("under a letter of credit", () => {
     FORM.submitDocument(st, imp, id, item(id, "LC").key, pdf("lc"), "member", undefined, { number: "ILC-26-5", currency: "USD", total: 30000 });
     FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf("inv"), "link", undefined, { number: "INV-5", currency: "USD", total: 31000 });
     expect(file(id).checks.find((c) => c.key === "credit")?.state).toBe("fail");
-    for (const org of ["mirqab", "kgac"]) {
+    for (const org of ["mirqab", "fts"]) {
       const v = viewFor(st, org);
       const x = v.shipments.find((y) => y.id === id)!;
       expect(JSON.stringify(x)).not.toMatch(/ILC-26-5|30,000/);

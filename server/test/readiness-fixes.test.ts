@@ -46,7 +46,7 @@ const planOf = (org: string, id: string) => {
   const me = { ws: v.orgs[org].kind === "broker" ? "broker" : "trade", org: v.orgs[org], person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
   return planFor(v.shipments.find((s) => s.id === id)!, me, Date.parse(AT), EN);
 };
-const officer = () => { const p = Object.values(st.people).find((x) => x.org === "kgac")!; return { org: "kgac", person: p.id }; };
+const officer = () => { const p = Object.values(st.people).find((x) => x.org === "fts")!; return { org: "fts", person: p.id }; };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
@@ -69,25 +69,25 @@ describe("the readiness sweep's fixes", () => {
 
   it("the broker is told of a document customs asked the importer for as that request, and customs that it is in (45, 46)", () => {
     const id = open(); invoice(id);
-    COMMANDS.releaseDocuments(st, imp, id, ["kgac"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.releaseDocuments(st, imp, id, ["fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     COMMANDS.askDocuments(st, officer(), id, [{ type: "CONTRACT", text: { en: "The contract of sale, for the price agreed", ar: "عقد البيع" } }]);
     const p = planOf("mirqab", id)!;
     expect(p.title).toMatch(/ asks Gorizont Trade for the /);
     expect(p).toMatchObject({ tone: "wait", primary: { label: "Answer in words" } });
     const item = file(id).checklist.find((i) => i.type === "CONTRACT" && i.question)!;
     FORM.submitDocument(st, imp, id, item.key, pdf("contract"), "member", undefined, { number: "SC-1", date: AT });
-    expect(st.notices.find((n) => n.org === "kgac")?.title.en).toBe("The document you asked for is in");
+    expect(st.notices.find((n) => n.org === "fts")?.title.en).toBe("The document you asked for is in");
   });
 
   it("a file the importer cancelled is not reviewed by customs, and leaves its desk (47; the owner, 31 October)", () => {
     const id = open(); invoice(id);
-    COMMANDS.releaseDocuments(st, imp, id, ["kgac"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.releaseDocuments(st, imp, id, ["fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     expect(sharedAt(st, file(id).post).map((s) => s.id)).toContain(id);
     COMMANDS.cancelShipment(st, imp, id, "The order fell through");
     expect(() => COMMANDS.markReviewed(st, officer(), id)).toThrow(expect.objectContaining({ code: "cancelled" }));
     expect(sharedAt(st, file(id).post).map((s) => s.id)).not.toContain(id);
     // customs is told, and the notice opens its desk, not the file
-    expect(st.notices.find((n) => n.org === "kgac" && n.title.en === `Cancelled · ${id}`)?.href).toBe("/customs/");
+    expect(st.notices.find((n) => n.org === "fts" && n.title.en === `Cancelled · ${id}`)?.href).toBe("/customs/");
   });
 
   it("bulk, with no packing list, has its weight on the declaration sheet from the weight certificate (50)", () => {

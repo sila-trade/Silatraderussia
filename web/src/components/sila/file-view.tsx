@@ -16,7 +16,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, BellRing, CalendarClock, Check, Eye, FileSignature, History, Mail, MessagesSquare, PencilLine, Plus, Share2, ShieldCheck, ShieldOff, XCircle } from "lucide-react";
-import { fmtDate,  kwDay, kwDayOf, kwStart } from "@/lib/format";
+import { fmtDate,  homeDay, homeDayOf, homeStart } from "@/lib/format";
 import { billChoices, billRow, BILLS, countriesBy, DOC, docOn, GOODS, hasAgent, incotermOf, INCOTERMS, isBill, MODE, paymentOf, PAYMENTS, POSTS } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import { requestChat, requestMessage } from "@/lib/sila/request-message";
@@ -459,10 +459,10 @@ function Facts({ s, me, card }: { s: Shipment; me: Me; card?: FactsCard }) {
 /** New sailing or arrival dates: the deadlines that hang off them move with them. */
 function DatesModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => void }) {
   const say = useSay();
-  const [etd, setEtd] = useState(kwDayOf(s.etd));
-  const [eta, setEta] = useState(kwDayOf(s.eta));
+  const [etd, setEtd] = useState(homeDayOf(s.etd));
+  const [eta, setEta] = useState(homeDayOf(s.eta));
   // a date moved keeps its time of day; one set for the first time starts that day in Kuwait
-  const shift = (iso: string | undefined, day: string) => (iso ? addDays(iso, Math.round((new Date(day).getTime() - new Date(kwDay(iso)).getTime()) / DAY)) : kwStart(day));
+  const shift = (iso: string | undefined, day: string) => (iso ? addDays(iso, Math.round((new Date(day).getTime() - new Date(homeDay(iso)).getTime()) / DAY)) : homeStart(day));
   const ok = !!etd && !!eta && eta >= etd;
   const left = shipped(s);
   return (

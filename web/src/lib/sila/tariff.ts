@@ -3,7 +3,7 @@ import { HOME } from "./home";
 import { originGroup } from "./catalog";
 import { CORE } from "./tariff-core";
 import { fabricating } from "./env";
-import { authorityOf, BODY, BODY_BY_KGAC, type BodyId, bodyName, bodyShort, INSTRUMENT } from "./law";
+import { authorityOf, BODY, BODY_BY_CODE, type BodyId, bodyName, bodyShort, INSTRUMENT } from "./law";
 import { antiDumping } from "./regulation/antidumping";
 import type { Line, Shipment } from "./types";
 
@@ -40,7 +40,7 @@ export type TariffData = {
 };
 
 /** One line of Kuwait's tariff. `rate` is the duty in percent (null when the tariff gives a specific duty, in `note`). */
-export type KwLine = {
+export type TnvedLine = {
   code: string; desc: Bi; heading: Bi; sub?: string; group?: string; rate: number | null; note: string; unit: Bi;
   /** the GCC tariff's whole description, where the line's own name says little */
   full?: Bi;
@@ -58,7 +58,7 @@ export type KwLine = {
 };
 /** The two groups of countries the EAEU's system of tariff preferences serves (Договор о ЕАЭС ст. 36). */
 export type PrefGroup = "developing" | "least";
-const prefOf = (m?: string): KwLine["pref"] => {
+const prefOf = (m?: string): TnvedLine["pref"] => {
   if (!m) return undefined;
   const at = (c: string) => (m.includes(c) ? "whole" as const : m.includes(c.toLowerCase()) ? "part" as const : undefined);
   const d = at("D"), l = at("L");
@@ -131,7 +131,7 @@ export const tariffVersion = () => version;
 
 /** A name as the tariff gives it: in its one language (ТН ВЭД ЕАЭС is in Russian) the same words in each slot, else [en, ar]. */
 const said = (d: TariffData, x: [string, string] | string[]): Bi => (d.source.lang === "ru" ? { en: x[0], ar: x[0], ru: x[0] } : { en: x[0], ar: x[1] });
-const lineAt = ({ d }: Source, i: number): KwLine => {
+const lineAt = ({ d }: Source, i: number): TnvedLine => {
   const [code, en, ar, rate, unit, agencies, prohibited, note, decree] = d.lines[i];
   const h = d.headings[code.slice(0, 4)] ?? ["", ""];
   const u = d.units[unit] ?? ["", ""];
@@ -153,7 +153,7 @@ const digits = (hs: string) => hs.replace(/\D/g, "");
 export const dotted = (hs: string) => hs.replace(/\D/g, "").replace(/^(\d{4})(\d{2})?(\d{3})?(\d)?$/, (_, ...g) => g.slice(0, 4).filter(Boolean).join(" "));
 
 /** The exact 12-digit line, if the code is in Kuwait's tariff (or, before it loads, in the core). */
-export function lineOf(hs: string): KwLine | undefined {
+export function lineOf(hs: string): TnvedLine | undefined {
   const c = digits(hs);
   for (const src of full ? [full] : [core]) {
     const i = src.index.get(c);
@@ -166,27 +166,27 @@ export function lineOf(hs: string): KwLine | undefined {
  * Every goods line found in the tariff, or undefined when any of them isn't (a short code, a typo, or the tariff
  * still loading): then the type of goods the importer chose decides the approvals instead.
  */
-export function tariffLines(lines: { hs: string }[]): KwLine[] | undefined {
+export function tariffLines(lines: { hs: string }[]): TnvedLine[] | undefined {
   if (!lines.length) return undefined;
   const out = lines.map((l) => lineOf(l.hs));
-  return out.every(Boolean) ? (out as KwLine[]) : undefined;
+  return out.every(Boolean) ? (out as TnvedLine[]) : undefined;
 }
 
 /** Every line under a shorter code (4, 6, 8 or 10 digits). */
-export function linesUnder(prefix: string, limit = 200): KwLine[] {
+export function linesUnder(prefix: string, limit = 200): TnvedLine[] {
   if (!full) return [];
   const p = digits(prefix);
   if (!p) return [];
-  const out: KwLine[] = [];
+  const out: TnvedLine[] = [];
   for (let i = 0; i < full.d.lines.length && out.length < limit; i++) if (full.d.lines[i][0].startsWith(p)) out.push(lineAt(full, i));
   return out;
 }
 
 /** The lines under any of the codes given, in the tariff's order. */
-function linesUnderAny(prefixes: string[], limit: number): KwLine[] {
+function linesUnderAny(prefixes: string[], limit: number): TnvedLine[] {
   if (!full) return [];
   // the first-named first: a name's likeliest line before the others it may mean
-  const out: KwLine[] = [], seen = new Set<number>();
+  const out: TnvedLine[] = [], seen = new Set<number>();
   for (const p of prefixes) for (let i = 0; i < full.d.lines.length && out.length < limit; i++) {
     if (!seen.has(i) && full.d.lines[i][0].startsWith(p)) { seen.add(i); out.push(lineAt(full, i)); }
   }
@@ -489,7 +489,7 @@ function hays(src: Source) {
  * then those whose heading does; a typing slip ("basmatti") still finds the word, and a trade name the tariff words
  * differently finds its line. Most words matched first.
  */
-export function searchTariff(q: string, limit = 8): KwLine[] {
+export function searchTariff(q: string, limit = 8): TnvedLine[] {
   if (!full) return [];
   const s = q.trim();
   if (!s) return [];
@@ -632,7 +632,7 @@ const arStateOnly = (x: string) => x.replace(/[،,.]/g, " ").split(/\s+/).filter
   .every((w) => /^(و?لا|أو|و|غير|وغير)$/.test(w) || /^و?(طازج|مبرد|مجمد|مجفف|مجروش|مسحوق|مطحون|مقشور|مقشر|مملح|مدخن|مطبوخ|كامل|جامد|سائل|مكلس|مائي|لامائي|مفرد|مزدوج)(ة|ه|ات)?$/.test(w)
     || /^و?بقشر(ه|ها|ته|تها|ة)?$/.test(w));
 /** Whether a line's own published Arabic says what its goods are: "غيرها من أجهزة تكييف الهواء…" does; "غيرها", "من قطن" and "مجففة" don't. */
-function ownArNames(l: KwLine, own: string): boolean {
+function ownArNames(l: TnvedLine, own: string): boolean {
   if (/^(غيرها|غيره)\s+من\s+\S{2,}\s+\S{2,}/.test(own)) return true;
   const en = noStop(l.desc.en.trim());
   if (vagueWords(en) && !othersNamed(en)) return false;
@@ -646,7 +646,7 @@ function ownArNames(l: KwLine, own: string): boolean {
  * then its own, joined as the GCC tariff joins its levels (" - "). Only spaces run together and a closing full stop are
  * left out, and the level dashes a line opens on (tidy).
  */
-export function officialAr(l: KwLine): string {
+export function officialAr(l: TnvedLine): string {
   // (the published copy's comma slips are read away as the tariff loads: tidy, arStops)
   const clean = (x?: string) => (x ?? "").replace(/\s+/g, " ").trim().replace(/\s*\.$/, "");
   const own = clean(l.desc.ar), full = clean(l.full?.ar);
@@ -686,7 +686,7 @@ const ruBalanced = (x: string) => {
   return depth && at > 0 ? `${x.slice(0, at).replace(/[\s,:]+$/, "")}${x.endsWith("…") ? "…" : ""}` : x;
 };
 const ruCap = (x: string) => (x ? x[0].toUpperCase() + x.slice(1) : x);
-function ruLineName(l: KwLine, whole = false): string {
+function ruLineName(l: TnvedLine, whole = false): string {
   const own = ruClause(l.desc.ru ?? l.desc.en);
   // (a Latin name alone, "Mytilus spp", is the species of the goods above it)
   const vague = (x: string) => RU_VAGUE.test(x) || RU_QUALIFIER.test(x) || ruWords(x) < 1 || RU_ADJECTIVE.test(x.trim()) || !/[а-яё]/i.test(x);
@@ -700,7 +700,7 @@ function ruLineName(l: KwLine, whole = false): string {
 }
 const ruBi = (x: string): Bi => ({ en: x, ar: x, ru: x });
 
-export function lineName(l: KwLine, underHeading = false, uncut = false): Bi {
+export function lineName(l: TnvedLine, underHeading = false, uncut = false): Bi {
   if (l.desc.ru !== undefined) return ruBi(ruLineName(l, uncut));
   const vague = vagueWords;
   const letters = (x: string) => x.toLowerCase().replace(/[^a-z]/g, "").replace(/s/g, ""); // "carcases" and "carcasses" alike
@@ -754,14 +754,14 @@ export function lineName(l: KwLine, underHeading = false, uncut = false): Bi {
  * Lines shown together, each by its name; where two read the same in English ("Rods" under high-speed steel and under
  * silico-manganese steel), each takes its subheading's words: "Rods of high-speed steel".
  */
-export function namesOf(ls: KwLine[], underHeading = false): Bi[] {
+export function namesOf(ls: TnvedLine[], underHeading = false): Bi[] {
   // ТН ВЭД ЕАЭС: two lines that read the same each take the nearest level above that tells them apart, else their code
   if (ls.length && ls.every((l) => l.desc.ru !== undefined)) {
     const ns = ls.map((l) => ruLineName(l));
     return ns.map((n, i) => {
       const twins = ns.map((m, j) => (m === n ? j : -1)).filter((j) => j >= 0);
       if (twins.length < 2) return ruBi(n);
-      const levels = (l: KwLine) => (l.full?.ru ?? "").split(" – ").slice(0, -1).map(ruClause).filter(Boolean).reverse();
+      const levels = (l: TnvedLine) => (l.full?.ru ?? "").split(" – ").slice(0, -1).map(ruClause).filter(Boolean).reverse();
       const mine = levels(ls[i]).find((lv) => !n.includes(lv) && twins.some((j) => j !== i && !levels(ls[j]).includes(lv)));
       return ruBi(mine ? `${n} (${lowerFirstRu(ruCut(mine, false))})` : `${n} (${dotted(ls[i].code)})`);
     });
@@ -782,7 +782,7 @@ export function namesOf(ls: KwLine[], underHeading = false): Bi[] {
   // the subheading first, then the group above it, then the heading, and only where those words tell the lines apart
   // (fresh 0302.14 and frozen 0303.13 share their subheading's and group's words: only "Fish, fresh or chilled" and
   // "Fish, frozen" tell them apart)
-  for (const level of [(l: KwLine) => l.sub, (l: KwLine) => l.group, (l: KwLine) => (underHeading ? undefined : l.heading.en)]) {
+  for (const level of [(l: TnvedLine) => l.sub, (l: TnvedLine) => l.group, (l: TnvedLine) => (underHeading ? undefined : l.heading.en)]) {
     const ctxs = new Map<string, Set<string>>();
     names.forEach((n, i) => ctxs.set(same(n.en), (ctxs.get(same(n.en)) ?? new Set()).add(first(level(ls[i])) ?? "")));
     names = names.map((n, i) => {
@@ -798,7 +798,7 @@ export function namesOf(ls: KwLine[], underHeading = false): Bi[] {
  * What a shipment carries, named from its tariff lines in both languages: one line by its own name, two together,
  * more by the first and how many others. Nothing typed: the tariff's own words.
  */
-export function goodsName(kw: KwLine[], whole = false): Bi {
+export function goodsName(kw: TnvedLine[], whole = false): Bi {
   // (the same lines are named the same until the tariff changes: a state of many files names each set once)
   // (`whole`: the English name not cut at 48 characters, "Chandeliers and other electric ceiling or wall lighting
   // fittings" for "Chandeliers and other electric ceiling or wall…": the file's own title reads it whole; owner, 13 November)
@@ -812,7 +812,7 @@ export function goodsName(kw: KwLine[], whole = false): Bi {
 }
 /** The file's goods named from their tariff lines: the short name every list shows, and the English whole where the short
  * one is cut ("… ceiling or wall…"), which the file's title reads (owner, 13 November). */
-export function nameFileGoods(s: { goods: Bi; goodsWhole?: Bi }, kw: KwLine[]) {
+export function nameFileGoods(s: { goods: Bi; goodsWhole?: Bi }, kw: TnvedLine[]) {
   s.goods = goodsName(kw);
   const whole = goodsName(kw, true);
   if (whole.en !== s.goods.en) s.goodsWhole = whole;
@@ -828,7 +828,7 @@ export const LONE_QUALIFIER = new RegExp(`^(${QUALIFIERS})\\.?$`);
 /** Nor does a name end on one, cut from the list of qualifiers it opens: "Acyclic alcohols", never "Acyclic alcohols and
  * their halogenated" of "… and their halogenated, sulphonated, nitrated or nitrosated derivatives". */
 export const QUALIFIER_TAIL = new RegExp(` and (their|its) (${QUALIFIERS})$`, "i");
-function nameOf(kw: KwLine[], whole = false): Bi {
+function nameOf(kw: TnvedLine[], whole = false): Bi {
   // ТН ВЭД ЕАЭС: one line by its name, two together, more by the first and how many others
   if (kw.length && kw.every((l) => l.desc.ru !== undefined)) {
     const ns = [...new Set(kw.map((l) => ruLineName(l, whole)))];
@@ -895,9 +895,9 @@ function nameOf(kw: KwLine[], whole = false): Bi {
   // ("Parts" alone, its heading's parts: "أجزاء عنفات (توربينات) هيدروليكية…"; a heading of parts by its own words, "Parts
   // suitable for use solely…", never "Parts of parts suitable…")
   // ("Parts and accessories" alone too: "Parts and accessories of drawing, marking-out or mathematical…")
-  const partsOf = (l: KwLine, words = "Parts") => { const h = sentence(short(l.heading.en, 0, true)); return /^parts?\b/i.test(h) ? h : `${words} of ${lowerFirst(h)}`; };
+  const partsOf = (l: TnvedLine, words = "Parts") => { const h = sentence(short(l.heading.en, 0, true)); return /^parts?\b/i.test(h) ? h : `${words} of ${lowerFirst(h)}`; };
   // a line's English name: lineName's, without what is only about the lines beside it ("Other", "other than …")
-  const named = (l: KwLine): string => {
+  const named = (l: TnvedLine): string => {
     const n = lineName(l, false, whole);
     // (the Arabic's "غيرها من …" tells a line that names its own goods after its "Other")
     const a = l.desc.ar.trim().replace(/ـ/g, "").replace(/^من\s+(?=\S{3,})/, "");
@@ -929,7 +929,7 @@ function nameOf(kw: KwLine[], whole = false): Bi {
       return ownEn;
     return en;
   };
-  const name = (l: KwLine): Bi => {
+  const name = (l: TnvedLine): Bi => {
     let en = madeWhole(named(l));
     // words that point back, "Their parts and accessories", say of what: "Parts and accessories of parachutes"; "Parts
     // of steering wheels" for "Their parts" under steering wheels, never "Steering wheels" (run K, 10 November)
@@ -989,7 +989,7 @@ function madeWhole(x: string): string {
 }
 
 /** PAI's conformity listing for a line, in words. */
-export function conformityOf(l: KwLine): Bi | undefined {
+export function conformityOf(l: TnvedLine): Bi | undefined {
   if (l.decree === undefined) return undefined;
   const d = /^[\d/ ,orو،]+$/.test(l.decree) && l.decree ? l.decree.replace(" or ", ", ") : "";
   // the decrees as the tariff lists them, joined with an Arabic comma; English takes its own
@@ -999,16 +999,14 @@ export function conformityOf(l: KwLine): Bi | undefined {
 /** An agency named in a sentence: "the Ministry of Health", "Kuwait Petroleum Corporation", "another government agency". */
 export function agencyRef(id: number): Bi {
   const n = agencyName(id);
-  const en = /^another\b/i.test(n.en) ? "another government agency" : /^(Kuwait Petroleum|Central Bank)/.test(n.en) ? (n.en.startsWith("Central") ? `the ${n.en}` : n.en) : `the ${n.en}`;
+  const en = /^another\b/i.test(n.en) ? "another government agency" : `the ${n.en}`;
   return { en, ar: n.ar, ...(n.ru ? { ru: n.ru } : {}) };
 }
 
-/** The short name an agency goes by on a file: PAI's departments are one approval, KUCAS; PAFN and PAAF by their initials. */
+/** The short name an agency goes by on a file: its body's short name (Россельхознадзор, Роспотребнадзор). */
 function agencyShort(id: number): Bi {
-  // by the body the tariff's number stands for (law.ts): PAI's departments as the one KUCAS approval
-  const body = BODY_BY_KGAC[id];
-  if (body && authorityOf(body) === "pai") { const s = bodyShort("pai"); return { en: `${s.en} (KUCAS)`, ar: `${s.ar} (KUCAS)`, ru: ruOf(s) }; }
-  if (body === "pafn" || body === "paaf") return bodyShort(body);
+  const body = BODY_BY_CODE[id];
+  if (body && BODY[body]?.short) return bodyShort(body);
   const n = agencyName(id);
   return { en: n.en, ar: n.ar.split(/\s+[–-]\s+/)[0], ru: ruOf(n) };
 }
@@ -1024,7 +1022,7 @@ export function approvalsOf(codes: string[]): Bi[] | undefined {
   // Affairs and Fish Resources (PAAF), Animal Health Department and Plant Resources Sector"), never the authority twice
   const groups = new Map<string, { head: Bi; parts: Bi[] }>();
   for (const id of [...new Set(kw.flatMap((l) => l.agencies))]) {
-    const body = BODY_BY_KGAC[id];
+    const body = BODY_BY_CODE[id];
     const auth = body && body !== "other" ? authorityOf(body) : undefined;
     if (body && auth && auth !== body && auth !== "pai" && BODY[auth as BodyId]) {
       const g = groups.get(auth) ?? { head: bodyName(auth as BodyId), parts: [] };
@@ -1045,7 +1043,7 @@ export function approvalsOf(codes: string[]): Bi[] | undefined {
 
 /** The agencies a line names, each once: a department stands for its authority, so the authority isn't named beside it. */
 export function agencyNames(ids: number[]): Bi[] {
-  const body = (n: number) => BODY_BY_KGAC[n];
+  const body = (n: number) => BODY_BY_CODE[n];
   const within = new Set(ids.map((n) => { const x = body(n); return x ? BODY[x]?.parent : undefined; }).filter(Boolean));
   const names = ids.filter((n) => { const x = body(n); return !x || !within.has(x); }).map(agencyName);
   return names.filter((x, i) => names.findIndex((y) => y.en === x.en) === i);
@@ -1054,7 +1052,7 @@ export function agencyNames(ids: number[]): Bi[] {
 /** An agency by KGAC's number, in both languages. */
 export function agencyName(id: number): Bi {
   // named in full, initials in brackets (the corpus's registry of bodies); Arabic as the tariff names it
-  const body = BODY_BY_KGAC[id];
+  const body = BODY_BY_CODE[id];
   const a = (full?.d ?? CORE).agencies[String(id)];
   if (body && body !== "other") return { en: bodyName(body).en, ar: a?.[1] || bodyName(body).ar, ru: ruOf(bodyName(body)) };
   return a ? { en: a[0] || a[1], ar: a[1] || a[0] } : { en: `Agency ${id}`, ar: `جهة ${id}`, ru: `Орган ${id}` };
@@ -1062,7 +1060,7 @@ export function agencyName(id: number): Bi {
 
 /** Who bars a line: the instruments behind a prohibition the law sets and KGAC's copy lacks (Ministerial Decree
  * 26/1995 on asbestos), else the agencies KGAC's own mark names. Empty for a line nothing bars. */
-export const barredBy = (l: Pick<KwLine, "prohibited" | "law">): Bi[] =>
+export const barredBy = (l: Pick<TnvedLine, "prohibited" | "law">): Bi[] =>
   !l.prohibited.length ? [] : l.law?.length ? l.law.map((id) => INSTRUMENT[id]?.short ?? { en: id, ar: id }) : agencyNames(l.prohibited);
 
 /**
@@ -1076,9 +1074,9 @@ const DEMO_RATES: Record<string, number> = { USD: 80, EUR: 92, GBP: 105, CNY: 11
 // units of the home currency per unit of each other (HOME.currency): itself at 1
 let KWD: Record<string, number> = { [HOME.currency.code]: 1 };
 let fxAsOf: { date: string; source: string } | undefined;
-export function setRates(kwd: Record<string, number>, asOf?: { date: string; source: string }) {
+export function setRates(rub: Record<string, number>, asOf?: { date: string; source: string }) {
   // to six significant figures: the rate the declaration sheet shows is the one it converts with
-  KWD = { ...KWD, ...Object.fromEntries(Object.entries(kwd).filter(([c, r]) => /^[A-Z]{3}$/.test(c) && Number.isFinite(r) && r > 0).map(([c, r]) => [c, +r.toPrecision(6)])), [HOME.currency.code]: 1 };
+  KWD = { ...KWD, ...Object.fromEntries(Object.entries(rub).filter(([c, r]) => /^[A-Z]{3}$/.test(c) && Number.isFinite(r) && r > 0).map(([c, r]) => [c, +r.toPrecision(6)])), [HOME.currency.code]: 1 };
   fxAsOf = asOf;
 }
 const table = () => (fxAsOf || !fabricating() ? KWD : { ...DEMO_RATES, ...KWD });
@@ -1087,7 +1085,7 @@ export const ratesAsOf = () => fxAsOf;
 /** Whether there is a rate for a currency: nothing is estimated or compared at a guessed one. */
 export const hasRate = (currency?: string) => !!currency && table()[currency.trim().toUpperCase()] !== undefined;
 /** An amount in dinars; NaN in a currency without a rate. */
-export const toKwd = (amount: number, currency: string) => amount * (table()[currency?.trim().toUpperCase()] ?? NaN);
+export const toRub = (amount: number, currency: string) => amount * (table()[currency?.trim().toUpperCase()] ?? NaN);
 // (the currencies Russia's imports are invoiced in, the most used first: the yuan, then the dollar and the euro)
 const USUAL = ["CNY", "USD", "EUR", HOME.currency.code, "AED", "INR", "TRY", "KZT", "BYN", "GBP", "JPY"];
 /** The currencies a file or an invoice can be in: the usual ones first, then any other the rate table has. An invoice
@@ -1122,7 +1120,7 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
   return {
     tariff: t, pref, free, rate, exempt: exempt && !free, specific: !free && !exempt && !!t && t.rate === null, postponed,
     agencies: agencyNames(t?.agencies ?? []), prohibited: t ? barredBy(t) : [], antiDumping: ad,
-    kwd: Math.round(toKwd(l.value, l.currency ?? s.currency) * (rate + (ad?.rate ?? 0)) * 10) / 1000,
+    rub: Math.round(toRub(l.value, l.currency ?? s.currency) * (rate + (ad?.rate ?? 0)) * 10) / 1000,
   };
 }
 /** A postponed rate, in words: what the tariff says, that customs put it off, and what Sila estimates meanwhile. */
@@ -1143,8 +1141,8 @@ export type Who = { names: string[]; day: string };
  * line's own where the file's suppliers differ (filing.ts makers).
  */
 export function dutyEstimate(lines: Line[], s: Pick<Shipment, "currency">, uplift = 1, exempt: string[] = [], who?: Who | ((l: Line, at: number) => Who)) {
-  const each = lines.map((l, i) => { const x = dutyLine(l, s, exempt.some((c) => !!l.hs && l.hs.startsWith(c)), typeof who === "function" ? who(l, i) : who); return uplift === 1 ? x : { ...x, kwd: Math.round(x.kwd * uplift * 1000) / 1000 }; });
-  return { kwd: Math.round(each.reduce((a, x) => a + x.kwd, 0) * 1000) / 1000, unknown: each.filter((x) => !x.tariff).length, each, rated: lines.every((l) => hasRate(l.currency ?? s.currency)) && hasRate(s.currency) };
+  const each = lines.map((l, i) => { const x = dutyLine(l, s, exempt.some((c) => !!l.hs && l.hs.startsWith(c)), typeof who === "function" ? who(l, i) : who); return uplift === 1 ? x : { ...x, rub: Math.round(x.rub * uplift * 1000) / 1000 }; });
+  return { rub: Math.round(each.reduce((a, x) => a + x.rub, 0) * 1000) / 1000, unknown: each.filter((x) => !x.tariff).length, each, rated: lines.every((l) => hasRate(l.currency ?? s.currency)) && hasRate(s.currency) };
 }
 
 /**

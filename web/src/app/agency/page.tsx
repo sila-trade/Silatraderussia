@@ -1,5 +1,5 @@
 "use client";
-import { kwDays } from "@/lib/format";
+import { homeDays } from "@/lib/format";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
@@ -35,7 +35,7 @@ function QuickLookup() {
 }
 
 /** The day in Kuwait, as a number of days from today: 0 today, 1 tomorrow. */
-const dayOffset = (iso: string, now: number) => kwDays(iso, now);
+const dayOffset = (iso: string, now: number) => homeDays(iso, now);
 
 type Tab = "todo" | "planned" | "finished";
 type Window = "all" | "3" | "7";

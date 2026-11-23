@@ -37,8 +37,8 @@ describe("asking Sila's team", () => {
   it("is about no file, and only between Sila and a company or a brokerage", () => {
     const file = st.shipments.find((s) => s.importer === "gulf" && !s.cancelled)!.id;
     expect(refusal(() => COMMANDS.sendMessage(st, as("gulf", "p-yousef"), "sila", text("About this file"), file))).toBe("not_related");
-    expect(refusal(() => COMMANDS.sendMessage(st, as("kgac", "p-noura"), "sila", text("A question")))).toBe("not_related");
-    expect(refusal(() => COMMANDS.sendMessage(st, as("sila", "p-mariam"), "kgac", text("An answer")))).toBe("not_related");
+    expect(refusal(() => COMMANDS.sendMessage(st, as("fts", "p-noura"), "sila", text("A question")))).toBe("not_related");
+    expect(refusal(() => COMMANDS.sendMessage(st, as("sila", "p-mariam"), "fts", text("An answer")))).toBe("not_related");
     // companies that don't work together still can't write to each other
     expect(refusal(() => COMMANDS.sendMessage(st, as("wafra", "p-bader"), "levante", text("Hello")))).toBe("not_related");
   });

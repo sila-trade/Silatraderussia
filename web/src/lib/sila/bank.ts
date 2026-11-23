@@ -3,7 +3,7 @@ import { type Bi, lowerFirst, listIn, ruOf, upperFirst } from "../i18n";
 import { CARRIAGE_TYPES, DOC_GROUPS, docOn, incotermOf, ORIGINAL_CERTS, PAPER_TYPES, POSTS, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
 import { addDays, asksOf, bankDocsFor, CHECK, creditBank, creditCallsFor, creditDoc, DAY, docOf, drawnElsewhere, insuranceAgainst, insuranceDoc, isDeclared, land, leavesFrom, madeOutTo, meant, orderBill, owedBy, shippedOn } from "./engine";
 import { SHORTS, type Advice, type BankActKind, type BankSet, type ChecklistItem, type Disposal, type Doc, type DocType, type Shipment, type Short, type State, type UnpaidInstruction } from "./types";
-import { fmtAmount, fmtDate, fmtMoney, kwDay, kwDays } from "../format";
+import { fmtAmount, fmtDate, fmtMoney, homeDay, homeDays } from "../format";
 import { nowIso } from "./env";
 import { PERIODS } from "./periods";
 import { HOME } from "./home";
@@ -167,7 +167,7 @@ export const creditCurrency = (st: Pick<State, "docs">, s: Shipment) => creditOf
  */
 // (every transport document, the charter-party bill among them: UCP 600 Arts. 19-25)
 export const BANK_TYPES: DocType[] = ["INV", "PL", "WEIGHT", "COO", ...CARRIAGE_TYPES, "INSCERT", "INSPOL", "BOE",
-  "INSPECTION", "KTIR", "GTEC", "COA", "COC", "HEALTH", "PHYTO", "VET", "HALAL", "FUMIGATION", "FREESALE", "BENCERT", "SHIPADV"];
+  "INSPECTION", "COA", "COC", "HEALTH", "PHYTO", "VET", "HALAL", "FUMIGATION", "FREESALE", "BENCERT", "SHIPADV"];
 /** What a credit calls for on this file (engine.ts creditCallsFor), with the transport document as the file holds it (its
  * sea waybill, its bill of lading): what a sender ticks on the credit form unless it ticks more (server/test/form.ts). */
 export function creditCallsOnFile(st: Pick<State, "docs">, s: Shipment): DocType[] {
@@ -209,7 +209,7 @@ export function presentBy(st: Pick<State, "docs">, s: Shipment): string | undefi
   const tr = TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
   const shipped = tr ? shippedOn(tr) : undefined;
   const by = shipped ? addDays(shipped, k.presentationDays) : undefined;
-  const last = by && k.expiry ? (kwDay(by) < kwDay(k.expiry) ? by : k.expiry) : by ?? k.expiry;
+  const last = by && k.expiry ? (homeDay(by) < homeDay(k.expiry) ? by : k.expiry) : by ?? k.expiry;
   // a last day on which the issuing bank is closed moves to its next banking day (UCP 600 Art. 29 a; ГК РФ ст. 193, a
   // term ending on a day off ends on the next working day); a credit available with a bank abroad keeps the day: that
   // bank's week isn't Sila's to know
@@ -371,7 +371,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
       : b(`${k.ref} doesn't allow partial shipments (field 43P), and is also drawn on ${listIn(others.map((x) => x.file), "en", { and: false })}`, `لا يجيز ${k.ref} الشحن الجزئي (الحقل 43P)، ويُسحب منه أيضاً على ${listIn(others.map((x) => x.file), "ar", { and: false })}`, `${k.ref} не допускает частичных отгрузок (поле 43P), но по нему также идут ${listIn(others.map((x) => x.file), "ru", { and: false })}`),
     docs: [k.doc], credit: true });
   if (lc && k?.latestShipment) rows.push(tr
-    ? { label: b("Shipped in time", "الشحن في موعده", "Отгружено в срок"), ok: kwDay(shippedOn(tr)) <= kwDay(k.latestShipment), detail: renderBi(msg("bankRules.shipped.latest", { type: { docType: tr.type }, shipped: { date: shippedOn(tr) }, latest: { date: k.latestShipment } }), { s }), docs: [tr.id], credit: true }
+    ? { label: b("Shipped in time", "الشحن في موعده", "Отгружено в срок"), ok: homeDay(shippedOn(tr)) <= homeDay(k.latestShipment), detail: renderBi(msg("bankRules.shipped.latest", { type: { docType: tr.type }, shipped: { date: shippedOn(tr) }, latest: { date: k.latestShipment } }), { s }), docs: [tr.id], credit: true }
     : { label: b("Shipped in time", "الشحن في موعده", "Отгружено в срок"), ok: null, detail: renderBi(msg("bankRules.shipped.waiting", { latest: { date: k.latestShipment } })), docs: [] });
   // the bill's freight under terms where the seller pays the carriage: prepaid, as the invoice's terms have it; a bill
   // marked freight collect there conflicts with the invoice and the credit (UCP 600 Art. 14(d))
@@ -382,7 +382,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
         : renderBi(msg("bankRules.againstTerms.4", { rule: { code: `${rule}` } })), docs: [tr.id], credit: true });
   }
   if (lc && k?.expiry) rows.push(presented
-    ? { label: b("Presented before expiry", "التقديم قبل انتهاء الصلاحية", "Представлено до истечения срока"), ok: kwDay(presented) <= kwDay(k.expiry), detail: renderBi(msg("bankRules.expiry.presented", { at: { date: presented }, expiry: { date: k.expiry } })), docs: [], credit: true }
+    ? { label: b("Presented before expiry", "التقديم قبل انتهاء الصلاحية", "Представлено до истечения срока"), ok: homeDay(presented) <= homeDay(k.expiry), detail: renderBi(msg("bankRules.expiry.presented", { at: { date: presented }, expiry: { date: k.expiry } })), docs: [], credit: true }
     : { label: b("Presented before expiry", "التقديم قبل انتهاء الصلاحية", "Представлено до истечения срока"), ok: null, detail: renderBi(msg("bankRules.expiry.only", { expiry: { date: k.expiry } })), docs: [] });
   // an eBL is presented electronically, which the bank takes only under a credit subject to eUCP (field 40E; eUCP 2.1 Art. e1)
   if (lc && k && s.billKind === "ebl") {
@@ -401,7 +401,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
     docs: [tr.id] });
   // UCP 600 Art. 14 c: original transport documents are presented within 21 days of shipment, unless the credit sets another period
   if (lc && k && tr && presented) {
-    const days = kwDays(presented, shippedOn(tr)), n = k.presentationDays;
+    const days = homeDays(presented, shippedOn(tr)), n = k.presentationDays;
     rows.push({ label: renderBi(msg("bankRules.period.label", { count: counted("day", n, "of") })), ok: days <= n,
       detail: renderBi(msg("bankRules.period.detail", { type: { docType: tr.type }, shipped: { date: shippedOn(tr) }, count: counted("day", days, "of") }), { s }), docs: [tr.id], credit: true });
   }
@@ -473,7 +473,7 @@ export function heldBy(st: Pick<State, "orgs" | "bankSets">, s: Shipment, holder
   if (st.orgs[holder]?.kind === "bank" && s.payment === "cad") return renderBi(msg("bankRules.heldBy.1", { h: { text: h }, exporter: { text: n(s.exporter) } }));
   if (st.orgs[holder]?.kind === "bank" && s.payment === "lc" && holder === s.bank
     && (st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === holder && !x.replacedBy && x.acts?.some((a) => a.kind === "complying")))
-    // (financed, it releases them against the trust receipt or the Murabaha sale, before it is repaid; B6, 8 November)
+    // (financed, it releases them against the trust receipt, before it is repaid; B6, 8 November)
     return financedBy(s) ? renderBi(msg("bankRules.heldBy.2", { h: { text: h }, importer: { text: n(s.importer) } }))
       : renderBi(msg("bankRules.heldBy.3", { h: { text: h }, importer: { text: n(s.importer) } }));
   return renderBi(msg("ebl.eblTitleWords.1", { holder: { text: h } }));
@@ -569,7 +569,7 @@ export function maturityFrom(st: Pick<State, "docs">, s: Shipment, acceptedAt: s
  * 8 Nov: it was only written in the history afterwards). The bank types the date itself; nothing is filled in for it. */
 export function maturityDiffers(st: Pick<State, "docs">, s: Shipment, maturity: string, at: string): Bi | undefined {
   const due = maturityFrom(st, s, at);
-  return due && kwDay(due) !== kwDay(maturity) ? renderBi(msg("bankRules.maturityDiffers.1", { due: { date: due } })) : undefined;
+  return due && homeDay(due) !== homeDay(maturity) ? renderBi(msg("bankRules.maturityDiffers.1", { due: { date: due } })) : undefined;
 }
 /** The tenor in words: "60 days after sight". */
 export const tenorText = (t: { days: number; from: "sight" | "bl" }): Bi => renderBi(msg("bankRules.tenor", { count: counted("day", t.days), from: { key: t.from } }));
@@ -592,26 +592,26 @@ export const money = (currency: string, n: number) => fmtMoney(n, currency, "en"
 /** The bank's request to the importer, as practice names it: for payment, or (against acceptance) for acceptance of the draft. */
 /**
  * What the importer's bank sends it on the documents, as the bank names it: its request for payment (or for acceptance of
- * the draft). Under a credit the bank finances, the document the importer signs instead: the Murabaha contract by which
- * the bank sells it the goods (AAOIFI SS 8, 4/1), or the trust receipt it releases the documents against.
+ * the draft). Under a credit the bank finances, the document the importer signs instead: the trust receipt it releases
+ * the documents against.
  */
 /**
  * The financing the bank granted, where it changes what the bank sends and what the importer does: under a credit, or
  * a collection against payment (the payments financing is asked under). The bank pays for the documents, and the
- * importer signs its trust receipt, or agrees its Murabaha sale, instead of paying.
+ * importer signs its trust receipt instead of paying.
  */
 export const financedBy = (s: Pick<Shipment, "payment" | "collection"> & Partial<Pick<Shipment, "financing">>) =>
   (s.payment === "lc" || (s.payment === "cad" && s.collection !== "da")) && s.financing?.answer?.granted ? s.financing.kind : undefined;
 export const requestName = (s: Pick<Shipment, "payment" | "collection"> & Partial<Pick<Shipment, "financing">>): Bi => {
   const fin = financedBy(s);
-  return fin === "murabaha" ? b("Murabaha contract", "عقد المرابحة", "Договор мурабахи") : fin === "trust_receipt" ? b("trust receipt", "إيصال الأمانة", "сохранная расписка")
+  return fin === "trust_receipt" ? b("trust receipt", "إيصال الأمانة", "сохранная расписка")
     : s.payment === "cad" && s.collection === "da" ? b("request for acceptance", "طلب القبول", "требование об акцепте") : b("request for payment", "طلب السداد", "требование об оплате");
 };
 /**
  * The day a bank's request asks to pay or accept by, as the request prints it: said as passed once it has, never
  * refused (the owner, 31 October: a past day is flagged, no judgement for the parties). " by 23 Oct 2026".
  */
-export const payByOf = (iso?: string): Bi => !iso ? b("", "") : kwDay(iso) < kwDay(nowIso())
+export const payByOf = (iso?: string): Bi => !iso ? b("", "") : homeDay(iso) < homeDay(nowIso())
   ? edged(fragment(msg("bankRules.payByOf.1", { iso: { date: iso } })), " ", "")
   : edged(fragment(msg("lead.planOf.785", { dueAt: { date: iso } })), " ", "");
 /** What the bank's request asks, in one line: "USD 50,000". */
@@ -791,14 +791,14 @@ export function nextActs(s: Pick<Shipment, "payment" | "collection"> & { collect
     if (done.includes("dishonoured")) return ["paid", "returned"];
     if (!done.length) return ["presented"];
     // against acceptance: the accepted draft is paid, early or at its maturity, and dishonoured only if unpaid then
-    if (done.includes("accepted")) { const m = maturityOf(set); return !m || kwDay(at) >= kwDay(m) ? ["paid", "dishonoured"] : ["paid"]; }
+    if (done.includes("accepted")) { const m = maturityOf(set); return !m || homeDay(at) >= homeDay(m) ? ["paid", "dishonoured"] : ["paid"]; }
     const take = s.collection === "da" ? "accepted" as const : "released" as const;
     if (done.at(-1) !== "unpaid") return [take, "unpaid"];
     // unpaid: the bank holds the documents for the seller's instruction (the importer may still pay), and acts on it:
     // presents them again on the new terms, releases them to the party it names, or returns them (protesting the
     // draft where it says so). Without an instruction within 60 days of its advice, it may return them (Art. 26(c)(iii))
     const ins = unpaidInstruction(set), standing = s.collectionTerms?.onUnpaid;
-    const free = returnFreeFrom(set), lapsed = !!free && kwDay(at) >= kwDay(free);
+    const free = returnFreeFrom(set), lapsed = !!free && homeDay(at) >= homeDay(free);
     const back = ins ? ins.kind === "return" || ins.kind === "protest" : standing === "return" || standing === "protest" || lapsed;
     return [take, ...(ins?.kind === "amend" ? ["presented" as const] : []), ...(ins?.kind === "deliver" ? ["delivered" as const] : []), ...(back ? ["returned" as const] : [])];
   }
@@ -817,14 +817,6 @@ export function adviceDue(s: Shipment, set: BankSet, all: BankSet[] = []): boole
   return (ask === "pay" || ask === "accept" || ask === "settle") && !set.drawee;
 }
 
-/**
- * The number of the Murabaha contract the file's bank uploaded (its advice under Murabaha): the reference its sale to
- * the importer is recorded under, so neither the bank nor the importer types it again (manual run 19).
- */
-export function murabahaContractRef(st: { bankSets?: Pick<BankSet, "shipment" | "to" | "replacedBy" | "advice">[] }, s: Pick<Shipment, "id" | "bank" | "financing">): string | undefined {
-  if (s.financing?.kind !== "murabaha") return undefined;
-  return (st.bankSets ?? []).filter((x) => x.shipment === s.id && x.to === s.bank && !x.replacedBy && x.advice?.ref).at(-1)?.advice?.ref;
-}
 
 /**
  * The importer's bank holding the documents the goods are cleared with: under a collection the collecting bank hands
@@ -902,8 +894,6 @@ export function setFooter(s: NonNullable<Parameters<typeof docOn>[0]> & Pick<Shi
  * than as its acts allow (paid or accepted, URC 522 Art. 7, 26).
  */
 export function mayRelease(st: Pick<State, "bankSets">, s: Shipment, bank: string) {
-  // (under Murabaha the goods are the bank's until it sells them to the importer: released once sold)
-  if (bank === s.bank && s.financing?.kind === "murabaha" && s.financing.answer?.granted && !s.financing.sold) return false;
   const sets = (st.bankSets ?? []).filter((x) => x.shipment === s.id && x.to === bank && !x.replacedBy && !x.declined);
   if (s.payment === "lc") return !sets.some((x) => { const k = (x.acts ?? []).map((a) => a.kind); return k.lastIndexOf("discrepant") > k.lastIndexOf("complying"); });
   return sets.every((x) => !(x.acts ?? []).length || nextActs(s, x, st.bankSets).some((k) => k === "released" || k === "accepted"));

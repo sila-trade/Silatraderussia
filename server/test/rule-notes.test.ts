@@ -25,9 +25,9 @@ describe("what Sila says of a document several requirements ask", () => {
 
   it("an animal permit: the conditions the veterinary certificate must meet", () => {
     const s = file("0104101000", "AU");
-    expect(askedHere(rule("G-PAAF"), s).map((q) => q.id)).toEqual(["vet-permit"]);
-    expect(ruleNote(rule("G-PAAF"), s).en).toMatch(/Rosselkhoznadzor's import permit/);
-    expect(words(sheetAs(s, "PAAF")!.shows)).toMatch(/veterinary certificate must meet/);
+    expect(askedHere(rule("G-IMPPERMIT"), s).map((q) => q.id)).toEqual(["vet-permit"]);
+    expect(ruleNote(rule("G-IMPPERMIT"), s).en).toMatch(/Rosselkhoznadzor's import permit/);
+    expect(words(sheetAs(s, "IMPPERMIT")!.shows)).toMatch(/veterinary certificate must meet/);
   });
 
   it("a registration certificate: a medicine's or a medical device's, each by the requirement that asks it", () => {
@@ -38,7 +38,7 @@ describe("what Sila says of a document several requirements ask", () => {
 
   it("before the codes are known, the note is the one true of every requirement", () => {
     const s = { lines: [], origin: { country: "DE" }, mode: "sea" } as unknown as Shipment;
-    const n = rule("G-PAAF").note;
-    expect(ruleNote(rule("G-PAAF"), s)).toMatchObject({ en: `${n.en}.` });
+    const n = rule("G-IMPPERMIT").note;
+    expect(ruleNote(rule("G-IMPPERMIT"), s)).toMatchObject({ en: `${n.en}.` });
   });
 });

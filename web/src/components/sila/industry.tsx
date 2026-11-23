@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { kwDay } from "@/lib/format";
+import { homeDay } from "@/lib/format";
 import { clock } from "@/lib/sila/env";
 import { DUTY_BASIS, RETURNED } from "@/lib/sila/exemptions";
 import type { Me } from "@/lib/sila/me";
@@ -24,7 +24,7 @@ import { UI } from "@/lib/sila/ui-words";
 export function RecordIndustry({ s, me, open, onClose, basis: fixed }: { s: Shipment; me: Me; open: boolean; onClose: () => void; basis?: DutyBasis }) {
   const say = useSay();
   const { L } = useT();
-  const today = kwDay(clock()), opened = exemptionFrom(me.st, s);
+  const today = homeDay(clock()), opened = exemptionFrom(me.st, s);
   const [basis, setBasis] = useState<DutyBasis | "">(fixed ?? "");
   const [ref, setRef] = useState("");
   const [on, setOn] = useState(today);

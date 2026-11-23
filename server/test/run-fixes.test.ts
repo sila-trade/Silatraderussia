@@ -205,8 +205,8 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     // (and the importer's foreign trade contract)
     const contract = file(id).checklist.find((i) => i.type === "CONTRACT");
     if (contract) FORM.submitDocument(st, imp, id, contract.key, { name: "contract.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined, { number: "RU-77/2026" } as never);
-    COMMANDS.releaseDocuments(st, imp, id, ["kgac", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
-    COMMANDS.askQuestion(st, actor("kgac"), id, { en: "The export declaration", ar: "بيان التصدير" }, "EXPORTDECL");
+    COMMANDS.releaseDocuments(st, imp, id, ["fts", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.askQuestion(st, actor("fts"), id, { en: "The export declaration", ar: "بيان التصدير" }, "EXPORTDECL");
     const asked = file(id).checklist.find((i) => i.type === "EXPORTDECL" && !!i.question)!;
     if (asked.owner !== "ningbo") COMMANDS.passOn(st, imp, id, [asked.key]);
     const body = (lang: "en" | "ar") => {
@@ -230,7 +230,7 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     expect(step().primary?.kind).toBe("send");
     expect(step().title).toMatch(/export declaration/i);
     // sent, it answers customs' request
-    COMMANDS.releaseDocuments(st, imp, id, ["kgac"], [file(id).checklist.find((i) => i.key === asked.key)!.doc!]);
+    COMMANDS.releaseDocuments(st, imp, id, ["fts"], [file(id).checklist.find((i) => i.key === asked.key)!.doc!]);
     expect(file(id).customs.questions.find((q) => q.id === asked.question)!.state).not.toBe("open");
   });
 
@@ -255,7 +255,7 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const lines = [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }];
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT", lines });
-    COMMANDS.releaseDocuments(st, imp, id, ["kgac", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    COMMANDS.releaseDocuments(st, imp, id, ["fts", "mirqab"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv2.pdf", size: 1000, sha256: "f".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Shuwaikh", marks: "GULF / KUWAIT / 2", lines });
     const v = viewFor(st, "gulf"), s = v.shipments.find((x) => x.id === id)!;
     const me = { ws: "trade", org: v.orgs.gulf, person: v.people["p-fatima"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
@@ -546,7 +546,7 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     expect(priced.also).toContain("The invoice's prices differ from the proforma: Unit price USD 0.80 on the invoice, USD 0.85 on the proforma. If the change was agreed with Ningbo Everbright Lighting, confirm it; if not, ask for a corrected commercial invoice.");
     // (with nothing else of its own, it leads, what it waits on under it)
     const sendable = file(id).checklist.filter((i) => i.doc).map((i) => i.doc!);
-    COMMANDS.releaseDocuments(st, imp, id, ["mirqab", "kgac"], sendable);
+    COMMANDS.releaseDocuments(st, imp, id, ["mirqab", "fts"], sendable);
     const leads = lead();
     expect(leads).toMatchObject({ tone: "do", title: "The invoice's prices differ from the proforma", primary: { kind: "link", href: "#documents" } });
     expect(leads.body).toBe("Unit price USD 0.80 on the invoice, USD 0.85 on the proforma. If the change was agreed with Ningbo Everbright Lighting, confirm it; if not, ask for a corrected commercial invoice.");
@@ -781,13 +781,13 @@ describe("a D-term price's duty and delivery after import come off the customs v
       { number: "INV-DDP", currency: "EUR", total: 19680, incoterm: "DDP Hawalli", afterImport: 1200, marks: "M", lines: [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 1968, value: 19680, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }] });
     const v = customsValue(st, file(id));
     expect(v.afterImport?.amount).toBe(1200);
-    expect(v.kwd).toBeCloseTo(v.invoice!.kwd - v.afterImport!.kwd, 3);
+    expect(v.rub).toBeCloseTo(v.invoice!.rub - v.afterImport!.rub, 3);
     // the same invoice stating nothing after import: the whole price
     const d = st.docs[file(id).checklist.find((i) => i.type === "INV")!.doc!];
     delete d.afterImport;
     const whole = customsValue(st, file(id));
     expect(whole.afterImport).toBeUndefined();
-    expect(whole.kwd).toBeCloseTo(whole.invoice!.kwd, 3);
+    expect(whole.rub).toBeCloseTo(whole.invoice!.rub, 3);
   });
   it("not on an E, F or C term, whatever the invoice states", () => {
     const id = open({ incoterm: "CIF Shuwaikh" });

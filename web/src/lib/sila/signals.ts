@@ -211,7 +211,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     const key = `${l.hs}|${ad.rate}`, g = groups.get(key) ?? { hs: l.hs, ad, descs: [], due: 0, priced: true };
     if (!g.descs.some((d) => d.en === noStop(l.desc.en))) g.descs.push({ en: noStop(l.desc.en), ar: noStop(l.desc.ar), ru: noStop(ruOf(l.desc)) });
     // (its share of the line's estimate, the tariff's duty and it being charged on the same value)
-    if (est.each.length === lines.length && est.rated && x.kwd > 0) g.due += (x.kwd * ad.rate) / (x.rate + ad.rate); else g.priced = false;
+    if (est.each.length === lines.length && est.rated && x.rub > 0) g.due += (x.rub * ad.rate) / (x.rate + ad.rate); else g.priced = false;
     groups.set(key, g);
   }
   for (const g of groups.values()) {

@@ -9,7 +9,7 @@ import { papersFor } from "@/lib/sila/catalog";
 import type { DocType } from "@/lib/sila/types";
 import { PaperUpload } from "./paper-upload";
 import { changeEmail, inviteBroker, requestItems, setContact, setCustomsCode, setIndustry } from "@/lib/sila/store";
-import { fmtDate, kwDay } from "@/lib/format";
+import { fmtDate, homeDay } from "@/lib/format";
 import { clock } from "@/lib/sila/env";
 import { isOpen } from "@/lib/sila/engine";
 import { heldBack } from "@/lib/sila/bank";
@@ -93,12 +93,12 @@ export function IndustryLine({ me }: { me: Me }) {
   const say = useSay();
   const c = me.org.industry;
   const may = canSetCustomsCode(me.st, me.actor);
-  const today = kwDay(clock());
+  const today = homeDay(clock());
   const [v, setV] = useState<{ ref: string; on: string; codes: string } | null>(null);
   if (v === null) return (
     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
       <span>{c ? <><span className="ltr">{c.ref}</span> · {fmtDate(c.on, lang)} · {say(tariffCodesWords(c.codes.length))}</> : may ? say(A_CHANGE_EMAIL_UI.noneGiven) : "—"}</span>
-      {may && <button type="button" onClick={() => setV(c ? { ref: c.ref, on: kwDay(c.on), codes: listIn(c.codes, "en", { and: false }) } : { ref: "", on: today, codes: "" })} className="text-[12.5px] font-medium text-accent-text hover:underline">{c ? say(A_CHANGE_EMAIL_UI.change) : say(A_CHANGE_EMAIL_UI.add)}</button>}
+      {may && <button type="button" onClick={() => setV(c ? { ref: c.ref, on: homeDay(c.on), codes: listIn(c.codes, "en", { and: false }) } : { ref: "", on: today, codes: "" })} className="text-[12.5px] font-medium text-accent-text hover:underline">{c ? say(A_CHANGE_EMAIL_UI.change) : say(A_CHANGE_EMAIL_UI.add)}</button>}
       {may && c && <button type="button" onClick={() => setIndustry(me.actor, null)} className="text-[12.5px] font-medium text-muted hover:underline">{say(A_CHANGE_EMAIL_UI.remove)}</button>}
     </span>
   );

@@ -458,7 +458,7 @@ describe("a company that can't be what it says", () => {
   /** a Kuwaiti importer's four papers, each carrying the numbers it registered */
   const givePapers = async (org: string, name: string, cr: string) => {
     const sys = { kind: "system" as const, actor: { org, person: `p-${org.slice(4)}` } };
-    for (const [type, number, issuer] of [["CR", cr, "Ministry of Commerce and Industry"], ["IL", `IL-${cr}`, "Ministry of Commerce and Industry"], ["SIG", `SIG-${cr.slice(-5)}`, "Kuwait Chamber of Commerce and Industry"], ["KCCI", `KCCI-${cr.slice(-5)}`, "Kuwait Chamber of Commerce and Industry"]])
+    for (const [type, number, issuer] of [["CR", cr, "Ministry of Commerce and Industry"], ["IL", `IL-${cr}`, "Ministry of Commerce and Industry"], ["SIG", `SIG-${cr.slice(-5)}`, "Kuwait Chamber of Commerce and Industry"], ["CHAMBERCERT", `KCCI-${cr.slice(-5)}`, "Kuwait Chamber of Commerce and Industry"]])
       await execute(pool, sys, "addPaper", [type, await textPdf(`${org}-${type}`, [issuer, name, `No. ${number}`, "Valid until 2027-06-30"]), { number, issuingBody: issuer, validUntil: "2027-06-30T00:00:00.000Z" }], `gp-${org}-${type}`);
   };
   /** Sila's reviewer checks each of the application's papers with its issuer */
@@ -499,7 +499,7 @@ describe("a company that can't be what it says", () => {
     await paper("SIG", "SIG-77120", "Kuwait Chamber of Commerce and Industry");
     // not complete yet: nothing for the reviewer
     expect((await verification(org)).ready).toBeUndefined();
-    await paper("KCCI", "KCCI-88412", "Kuwait Chamber of Commerce and Industry");
+    await paper("CHAMBERCERT", "KCCI-88412", "Kuwait Chamber of Commerce and Industry");
     expect((await verification(org)).ready).toBeTruthy();
     await screenDue(pool, quiet, heard);
     await diligenceDue(pool, ctx, quiet, heard, 50);
@@ -522,7 +522,7 @@ describe("a company that can't be what it says", () => {
     const org = await register("Al-Nakheel Trading", "alnakheel.com.kw", "CR 600012");
     const sys = { kind: "system" as const, actor: { org, person: `p-${org.slice(4)}` } };
     await execute(pool, sys, "addPaper", ["CR", await pdf("nakheel-cr-scan", "upload:test"), { number: "CR 600012", issuingBody: "Ministry of Commerce and Industry" }], "t-nakheel-cr");
-    for (const [type, number] of [["IL", "IL-CR 600012"], ["SIG", "SIG-1"], ["KCCI", "KCCI-1"]])
+    for (const [type, number] of [["IL", "IL-CR 600012"], ["SIG", "SIG-1"], ["CHAMBERCERT", "KCCI-1"]])
       await execute(pool, sys, "addPaper", [type, await textPdf(`nakheel-${type}`, ["Al-Nakheel Trading", `No. ${number}`]), { number, issuingBody: "Ministry of Commerce and Industry" }], `t-nakheel-${type}`);
     await screenDue(pool, quiet, heard);
     await diligenceDue(pool, ctx, quiet, heard, 50);

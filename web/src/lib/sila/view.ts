@@ -242,7 +242,7 @@ export function usersOf(st: St, s: Shipment, type: DocType, id?: string, known?:
   const carrier = type === "LOI" && s.agent ? [s.agent] : [];
   // PAAF's import permit, to the supplier: the exporting country's phytosanitary or veterinary certificate is issued to
   // the conditions it sets (GCC Agricultural Quarantine Law, Art. 15(2))
-  const seller = type === "PAAF" ? [s.exporter] : [];
+  const seller = type === "IMPPERMIT" ? [s.exporter] : [];
   // a document a party asked for goes to nobody: its asker sees it as it comes (seesDoc); the importer's own goes to the
   // broker and the bodies that use it, as its other documents do (engine.ts importersAsk)
   const asked = !!id && !!askerOfDoc(st, s, id);
@@ -630,10 +630,6 @@ function releasedTo(st: State, org: string): State {
       // is the importer's, its bank's, the agent's that delivers against it and the broker's that collects the delivery
       // order on it (without the bank's name: below)
       financing: org === s.importer || org === s.bank || st.orgs[org]?.kind === "operator" ? s.financing
-        // (the supplier, under Murabaha: only that the order is bought through the buyer's bank, and whether the bank has
-        // agreed; never its reference, its terms or its day: the owner, 3 November)
-        : org === s.exporter && s.financing?.kind === "murabaha" ? { kind: "murabaha" as const, at: s.financing.at, by: "",
-          ...(s.financing.answer ? { answer: { granted: s.financing.answer.granted, ref: "", at: s.financing.answer.at, by: "", recordedBy: "" } } : {}) }
         : undefined,
       guarantee: !s.guarantee || org === s.importer || org === s.agent || org === s.guarantee.bank || broker || st.orgs[org]?.kind === "operator" ? s.guarantee : undefined,
       // (what customs or an agency doesn't see still counts toward the file's stage: not ready to declare while one of

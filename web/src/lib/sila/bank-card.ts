@@ -6,7 +6,7 @@ import { awaitingOriginals, bankOpen, shortList, heldBack, bankSetDocs, callsOnF
 import { actMatures, adviceWords, amendmentWords, creditChanges, answerCollectionWords, callStatus, collectionSetOf, collectionStepsWords, collectionTermsLine, comingToBankWords, docsCount, draweeSaidWords, goodsAtBankWords, importerBankRow, importerBanksSub, instructBankWords, presentationAnswerWords, presentedSetOf, presentSetWords, presentToBankWords, receiveOriginalsWords, recordActWords, replacedSince, sellerBankWords, setCardSub, setPageWords, sendAdviceWords, sendOriginalsWords, setAtBankWords, setStandingWords, waiverAnswerWords } from "./bank-words";
 import { amendmentWaiting, collectingOf, isOpen } from "./engine";
 import { eblReady } from "./kyb";
-import { type Actor, bankJoined, billNotHeld, canAskAnotherBank, canActOnSet, canAnswerAmendment, canAnswerCollection, canMakeBankSet, onImporterSide, canAnswerPresentation, canAnswerWaiver, canInstructCollection, canNameBank, canPresentNow, canPresentSet, canReceiveOriginals, canReleaseGoods, canSendAdvice, canSendSetOriginals, saleBeforeRelease } from "./policy";
+import { type Actor, bankJoined, billNotHeld, canAskAnotherBank, canActOnSet, canAnswerAmendment, canAnswerCollection, canMakeBankSet, onImporterSide, canAnswerPresentation, canAnswerWaiver, canInstructCollection, canNameBank, canPresentNow, canPresentSet, canReceiveOriginals, canReleaseGoods, canSendAdvice, canSendSetOriginals } from "./policy";
 import type { BankAct, BankActKind, BankSet, Doc, Shipment, State } from "./types";
 import { bankAtWork, bankSpace } from "./view";
 import { BANK_ACTS_UI } from "./bank-ui";
@@ -27,10 +27,9 @@ export function setCard(st: State, s: Shipment, set: BankSet, org: string, a: Ac
   // (a set not presented yet shows to its seller, who presents it from here)
   if (!set.to && !present && !(set.org === org && org === s.exporter)) return undefined;
   // with an eBL on the file the documents are released by endorsing it to the importer, never recorded apart; a
-  // collection is presented to the importer by sending it the bank's advice; under Murabaha the documents are the
-  // bank's until it sells the goods, released once sold
+  // collection is presented to the importer by sending it the bank's advice
   const viaEbl = eblActive(st, s), acting = canActOnSet(st, a, set), next = acting ? nextActs(s, set, st.bankSets) : [];
-  const acts = next.filter((k) => (k !== "released" || !viaEbl) && (k !== "presented" || s.payment !== "cad") && ((k !== "released" && k !== "accepted") || saleBeforeRelease(s)));
+  const acts = next.filter((k) => (k !== "released" || !viaEbl) && (k !== "presented" || s.payment !== "cad"));
   const seesAdvice = !!adviceOf(set) && (org === s.importer || org === set.to);
   return {
     present,
@@ -134,7 +133,7 @@ export function goodsCard(st: State, s: Shipment, org: string, a: Actor) {
   if (!hold || holdingBank(s) !== org || (!holdReleased(s) && eblActive(st, s))) return undefined;
   const can = canReleaseGoods(st, s, a), words = goodsAtBankWords(st, s, org, { can })!;
   // released; or what it says while the bank can't release them yet; or the release itself
-  const form = !holdReleased(s) && can && (saleBeforeRelease(s) || !!words.ended) && !billNotHeld(st, s, org);
+  const form = !holdReleased(s) && can && !billNotHeld(st, s, org);
   return { released: !!holdReleased(s), form, words };
 }
 

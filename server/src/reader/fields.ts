@@ -212,7 +212,7 @@ const CALLED: [RegExp, DocType][] = [
   [/insurance policy/, "INSPOL"], [/insurance certificate|certificates? of insurance|\binsurance\b/, "INSCERT"],
   [/phytosanitary/, "PHYTO"], [/veterinary/, "VET"], [/health certificate|sanitary certificate/, "HEALTH"], [/halal/, "HALAL"],
   [/fumigation/, "FUMIGATION"], [/certificates? of analysis|analysis certificate/, "COA"], [/inspection (certificate|report)/, "INSPECTION"],
-  [/free sale/, "FREESALE"], [/type[- ]?examination certificate|\bg[- ]?mark\b/, "GTEC"], [/certificates? of conformity|conformity certificate/, "COC"],
+  [/free sale/, "FREESALE"], [/certificates? of conformity|conformity certificate/, "COC"],
 ];
 export function callsIn(text: string): DocType[] {
   const out: DocType[] = [];

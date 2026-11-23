@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { applyCredit, COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { kwDay } from "../../web/src/lib/format";
+import { homeDay } from "../../web/src/lib/format";
 import { kgIn, unitIn } from "../../web/src/lib/i18n";
 import { asksLineCode, entryMissing, entryProblem, startEntry, toOrderOffered } from "@core/entry-rules";
 import { makers, packedLines, sheetDuty, sheetRows, sheetSource } from "@core/filing";
@@ -149,7 +149,7 @@ describe("the key facts say where the originals are, as every screen does (D510,
 describe("the officer's review mark is taken back only before the declaration is filed (D511, M5/M10 F59)", () => {
   it("offered the same day, not once filed or released", () => {
     const id = open();
-    const officer = { org: "kgac", person: "p-spb" };
+    const officer = { org: "fts", person: "p-spb" };
     file(id).customs.reviewed = { by: officer.person, at: AT } as never;
     expect(canUndoReview(file(id), officer)).toBe(true);
     file(id).declaration.tempNo = "SHW/2026/IM/0127201";
@@ -301,7 +301,7 @@ describe("under a credit the bill is due by the latest shipment date, not the la
     st.docs[row("LC").doc!].latestShipment = "2026-10-05T06:00:00.000Z";
     applyCredit(st, s);
     // (without the latest shipment date it stood at the last day to present, 26 October)
-    expect(kwDay(bl.dueAt!)).toBe("2026-10-05");
+    expect(homeDay(bl.dueAt!)).toBe("2026-10-05");
   });
 });
 

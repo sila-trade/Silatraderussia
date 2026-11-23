@@ -28,7 +28,7 @@ export type Source = {
   /** lines that change without the rules changing (a date stamp the page prints) */
   ignore?: RegExp[];
   /** the publisher's site answers only from inside the country: read once Sila runs there (or through a mirror) */
-  kuwaitOnly?: boolean;
+  homeOnly?: boolean;
 };
 
 const BASE: Source[] = [
@@ -44,7 +44,7 @@ const BASE: Source[] = [
     publisher: { en: "Rosselkhoznadzor", ar: "Rosselkhoznadzor", ru: "Россельхознадзор" },
     title: { en: "News: restrictions on suppliers and countries, enhanced laboratory control", ar: "News: restrictions on suppliers and countries, enhanced laboratory control", ru: "Новости: ограничения в отношении поставщиков и стран, усиленный лабораторный контроль" },
     url: "https://fsvps.gov.ru/news/",
-    rules: ["G-VET", "G-PHYTO", "G-PAAF"],
+    rules: ["G-VET", "G-PHYTO", "G-IMPPERMIT"],
   },
   {
     id: "eec-ntm",

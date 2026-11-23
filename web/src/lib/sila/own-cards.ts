@@ -9,7 +9,7 @@ import { endingOf, stepNow } from "./ending";
 import { askedOfImporter, customsQuestions, declarationOf, isOpen, partDocs, partiesOf } from "./engine";
 import { creditTermsCard } from "./file-page";
 import { aboutDocWords, declarationCardWords, heldByWords, nowWords, versionNote } from "./file-words";
-import { type Actor, anotherBankFor, canAnswerFinancing, canAskFinancing, canMarkPaid, canRecordSale, financeable } from "./policy";
+import { type Actor, anotherBankFor, canAnswerFinancing, canAskFinancing, canMarkPaid, financeable } from "./policy";
 import type { Shipment, State } from "./types";
 import { newerIn, offChecklist, questionOpen, rowAskedAt, rowDoc } from "./rows";
 import { advanceReceivedOf, advanceSentOf, financingAnswer, financingGranted, financingOf } from "./money";
@@ -98,7 +98,7 @@ export type CreditRequestCard = NonNullable<ReturnType<typeof creditRequestCard>
  * only card for it was on the Documents tab). */
 export function ownFinancingCard(st: State, s: Shipment, a: Actor) {
   if (!financeable(s) || (!financingOf(s) && !canAskFinancing(st, s, a))) return undefined;
-  const acts = canAskFinancing(st, s, a) || canAnswerFinancing(st, s, a) || canRecordSale(st, s, a)
+  const acts = canAskFinancing(st, s, a) || canAnswerFinancing(st, s, a)
     || (!!financingOf(s) && !!financingAnswer(s) && !financingGranted(s) && a.org === s.importer && !!anotherBankFor(st, s, a));
   return { ...financingWords(st, s, a.org), fact: undefined, acts };
 }
