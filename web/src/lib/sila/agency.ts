@@ -396,7 +396,7 @@ function pafnChecks(st: State, s: Shipment, o: Org): AgencyCheck[] {
   // meat, poultry and animal-origin ingredients: a halal certificate
   if (food.some((l) => onList(HALAL_HS, l.hs))) {
     const halal = docOf(st, s, "HALAL");
-    out.push({ key: "halal", doc: "HALAL", ...by(art6("23", "26", "54.7", "54.8")), label: b("Halal certificate from an Islamic body Kuwait accredits", "شهادة حلال من جهة إسلامية معتمدة في الكويت", "Сертификат халяль от исламской организации, аккредитованной в Кувейте"),
+    out.push({ key: "halal", doc: "HALAL", ...by(art6("23", "26", "54.7", "54.8")), label: b("Halal certificate from an Islamic body Kuwait accredits", "شهادة حلال من جهة إسلامية معتمدة في الكويت", "Сертификат халяль от аккредитованной организации"),
       ...(halal ? { state: "pass" as const, detail: b(halal.number, halal.number) } : { state: "pending" as const, detail: waiting(b("Halal certificate", "شهادة الحلال", "Сертификат халяль")) }) });
   }
   // shelf life left when the goods land

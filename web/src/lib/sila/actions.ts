@@ -2774,7 +2774,7 @@ export function confirmCodes(st: State, a: Actor, shipId: string) {
   need(isFileBroker(s, a), "not_the_broker", "Only the file's broker confirms the codes", "لا يؤكد الرموز إلا مخلّص الملف");
   if (s.codes) return;
   s.codes = { by: a.person, at: now() };
-  addEvent(s, now(), b("HS codes confirmed against Kuwait's tariff", "أُكّدت رموز النظام المنسق مقابل التعرفة الكويتية", "Коды ТН ВЭД сверены с тарифом Кувейта"), nameOf(st, a));
+  addEvent(s, now(), b("HS codes confirmed against Kuwait's tariff", "أُكّدت رموز النظام المنسق مقابل التعرفة الكويتية", "Коды сверены с ТН ВЭД ЕАЭС"), nameOf(st, a));
   tellParties(st, s, a.org, msg("notice.confirmCodes.1", { file: { code: s.id } }), msg("notice.addDocument.1", { org: { org: a.org } }));
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.confirmCodes.1", { id: { code: `${s.id}` } })));
 }
@@ -6164,7 +6164,7 @@ export function claimAccount(st: State, a: Actor, orgId: string, contactName: st
     st.verifications.unshift({ id: uid("KYB"), org: orgId, at: now(), state: "pending_review", evidence: [
       ...(papers.length ? papers : ["EXTRACT" as DocType]).map((t) => ({ label: DOC[t].name, ok: null, note: fabricating() ? b("Uploaded at sign-up; to be checked", "رُفع عند التسجيل؛ للتحقق", "Загружено при регистрации; подлежит проверке") : b("Not uploaded yet", "لم يُرفع بعد", "Еще не загружено") })),
       ...(papers.length ? [] : [{ label: b("Authorised signatory", "المفوض بالتوقيع", "Уполномоченный подписант"), ok: null, note: b("To be checked", "للتحقق", "Подлежит проверке") }]),
-      ...(by ? [{ label: b("Vouched for by a Kuwaiti party", "تزكية من طرف كويتي", "Подтверждено кувейтской стороной"), ok: true, note: renderBi(msg("act.claimAccount.1", { by: { text: by.name } })) }] : []),
+      ...(by ? [{ label: b("Vouched for by a Kuwaiti party", "تزكية من طرف كويتي", "Подтверждено российской стороной"), ok: true, note: renderBi(msg("act.claimAccount.1", { by: { text: by.name } })) }] : []),
       NOT_SCREENED(),
     ] });
   }
@@ -8279,7 +8279,7 @@ function settled(st: State, v: Verification, approve: boolean, note: string) {
     appointmentAsked(st, m.importer, o.id, st.shipments.filter((s) => s.importer === m.importer && s.awaitingBroker === o.id && !s.broker && !s.cancelled));
   for (const s of st.shipments) if (partiesOf(s).includes(v.org)) { recheck(st, s); if (approve && o?.kind === "bank") applyCredit(st, s); }
   if (approve) eblIssuable(st, v.org);
-  if (o) notify(st, wsOf(st, v.org), v.org, approve ? b("Your company is verified", "وُثّقت شركتكم", "Ваша компания проверена") : b("Verification not approved", "لم يُعتمد التوثيق", "Проверка не одобрена"), approve ? (o.profile === "exporter" ? b("Every Kuwaiti buyer now sees your documents as verified", "يرى كل المشترين في الكويت مستنداتكم موثّقة", "Теперь все кувейтские покупатели видят ваши документы как проверенные") : o.profile === "importer" ? b("Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم، ويمكنكم فتح الشحنات وتفويض مخلّصكم الجمركي.", "Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.") : b("Your documents and files now show your company as verified.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم.", "Теперь ваши документы и досье показывают вашу компанию как проверенную.")) : b(note || "See the reviewer's note", note || "راجعوا ملاحظة المراجِع"), wsOf(st, v.org) === "broker" ? "/broker/team/" : o?.profile === "importer" ? "/trade/" : "/trade/settings/", { mail: "verification" });
+  if (o) notify(st, wsOf(st, v.org), v.org, approve ? b("Your company is verified", "وُثّقت شركتكم", "Ваша компания проверена") : b("Verification not approved", "لم يُعتمد التوثيق", "Проверка не одобрена"), approve ? (o.profile === "exporter" ? b("Every Kuwaiti buyer now sees your documents as verified", "يرى كل المشترين في الكويت مستنداتكم موثّقة", "Теперь все российские покупатели видят ваши документы как проверенные") : o.profile === "importer" ? b("Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم، ويمكنكم فتح الشحنات وتفويض مخلّصكم الجمركي.", "Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.") : b("Your documents and files now show your company as verified.", "تظهر شركتكم الآن موثّقة في مستنداتكم وملفاتكم.", "Теперь ваши документы и досье показывают вашу компанию как проверенную.")) : b(note || "See the reviewer's note", note || "راجعوا ملاحظة المراجِع"), wsOf(st, v.org) === "broker" ? "/broker/team/" : o?.profile === "importer" ? "/trade/" : "/trade/settings/", { mail: "verification" });
 }
 
 /**

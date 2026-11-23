@@ -434,8 +434,8 @@ export const TERMS: LegalDoc = {
     {
       title: b("Governing law and jurisdiction", "القانون الواجب التطبيق والاختصاص القضائي", "Применимое право и подсудность"),
       blocks: [
-        { p: b("These GT&C are governed by and interpreted under the laws of the State of Kuwait.", "تخضع هذه الشروط لقوانين دولة الكويت وتُفسَّر وفقاً لها.", "Настоящие ОУ регулируются и толкуются в соответствии с законодательством Государства Кувейт.") },
-        { p: b("The courts of the State of Kuwait have exclusive jurisdiction over any dispute arising out of or in connection with these GT&C, including their breach, termination or validity.", "تختص محاكم دولة الكويت حصراً بالنظر في أي نزاع ينشأ عن هذه الشروط أو يتصل بها، بما في ذلك الإخلال بها أو إنهاؤها أو صحتها.", "Суды Государства Кувейт обладают исключительной юрисдикцией в отношении любого спора, возникающего из настоящих ОУ или в связи с ними, включая их нарушение, прекращение или действительность.") },
+        { p: b("These GT&C are governed by and interpreted under the laws of the State of Kuwait.", "تخضع هذه الشروط لقوانين دولة الكويت وتُفسَّر وفقاً لها.", "Настоящие ОУ регулируются и толкуются в соответствии с законодательством Российской Федерации.") },
+        { p: b("The courts of the State of Kuwait have exclusive jurisdiction over any dispute arising out of or in connection with these GT&C, including their breach, termination or validity.", "تختص محاكم دولة الكويت حصراً بالنظر في أي نزاع ينشأ عن هذه الشروط أو يتصل بها، بما في ذلك الإخلال بها أو إنهاؤها أو صحتها.", "Любой спор, возникающий из настоящих ОУ или в связи с ними, включая их нарушение, прекращение или действительность, подлежит рассмотрению в Арбитражном суде города Москвы.") },
       ],
     },
     {

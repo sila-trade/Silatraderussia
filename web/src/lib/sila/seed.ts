@@ -201,23 +201,23 @@ const PAPERS: { org: string; type: DocType; number: string; by: Bi; valid?: numb
   { org: "kap", type: "IL", number: "IL-2026-120557", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности"), valid: 180 },
   { org: "kap", type: "SIG", number: "SA-2026-39950", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: 120 },
   // the chamber membership the import licence and the signatures rest on, renewed each year
-  { org: "gulf", type: "KCCI", number: "KCCI-M-118204", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
-  { org: "dhow", type: "KCCI", number: "KCCI-M-097755", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
-  { org: "sahara", type: "KCCI", number: "KCCI-M-131477", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
-  { org: "kap", type: "KCCI", number: "KCCI-M-120390", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
+  { org: "gulf", type: "KCCI", number: "KCCI-M-118204", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Российской Федерации"), valid: 86 },
+  { org: "dhow", type: "KCCI", number: "KCCI-M-097755", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Российской Федерации"), valid: 86 },
+  { org: "sahara", type: "KCCI", number: "KCCI-M-131477", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Российской Федерации"), valid: 86 },
+  { org: "kap", type: "KCCI", number: "KCCI-M-120390", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Российской Федерации"), valid: 86 },
   // the brokerages': their registration, customs' licence to clear, their authenticated signatory and membership
   { org: "mirqab", type: "CR", number: "CR 301877", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности") },
   { org: "mirqab", type: "CBL", number: "CB-2231", by: b("General Administration of Customs", "الإدارة العامة للجمارك", "Главное таможенное управление"), valid: 240 },
   { org: "mirqab", type: "SIG", number: "SA-2026-36120", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: 200 },
-  { org: "mirqab", type: "KCCI", number: "KCCI-M-301877", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
+  { org: "mirqab", type: "KCCI", number: "KCCI-M-301877", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Российской Федерации"), valid: 86 },
   { org: "bahar", type: "CR", number: "CR 288460", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности") },
   { org: "bahar", type: "CBL", number: "CB-1874", by: b("General Administration of Customs", "الإدارة العامة للجمارك", "Главное таможенное управление"), valid: 150 },
   { org: "bahar", type: "SIG", number: "SA-2026-35018", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: 180 },
-  { org: "bahar", type: "KCCI", number: "KCCI-M-288460", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
+  { org: "bahar", type: "KCCI", number: "KCCI-M-288460", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Российской Федерации"), valid: 86 },
   { org: "fanar", type: "CR", number: "CR 501933", by: b("Ministry of Commerce and Industry", "وزارة التجارة والصناعة", "Министерство торговли и промышленности") },
   { org: "fanar", type: "CBL", number: "CB-2417", by: b("General Administration of Customs", "الإدارة العامة للجمارك", "Главное таможенное управление"), valid: 300 },
   { org: "fanar", type: "SIG", number: "SA-2025-30144", by: b("Public Authority for Manpower", "الهيئة العامة للقوى العاملة", "Государственное управление по трудовым ресурсам"), valid: -30 },
-  { org: "fanar", type: "KCCI", number: "KCCI-M-501933", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Кувейта"), valid: 86 },
+  { org: "fanar", type: "KCCI", number: "KCCI-M-501933", by: b("Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата Российской Федерации"), valid: 86 },
 ];
 
 const MANDATES: { importer: string; broker: string; share: boolean; from: number }[] = [
@@ -389,7 +389,7 @@ function seedWorld(nowIso: string): State {
         { label: b("Trade registry extract (Izmir Chamber of Commerce)", "مستخرج السجل التجاري (غرفة تجارة إزمير)", "Выписка из торгового реестра (Торговая палата Измира)"), ok: true, note: b("Name, address and registry number match", "الاسم والعنوان ورقم السجل متطابقة", "Наименование, адрес и регистрационный номер совпадают") },
         { label: b("Tax number", "الرقم الضريبي", "Налоговый номер"), ok: true, note: b("Active, Izmir Tax Office", "فعّال، مكتب ضرائب إزمير") },
         { label: b("Authorised signatory", "المفوض بالتوقيع", "Уполномоченный подписант"), ok: null, note: b("Signature circular uploaded; check that Emre Yılmaz is listed", "تعميم التوقيعات مرفوع؛ تحقق من ورود اسم أمره يلماز") },
-        { label: b("Vouched for by a Kuwaiti party", "تزكية من طرف كويتي", "Подтверждено кувейтской стороной"), ok: true, note: b("Invited by Al-Mirqab Brokerage for Sahara Building Materials", "دعته المرقاب للتخليص لصالح الصحراء لمواد البناء") },
+        { label: b("Vouched for by a Kuwaiti party", "تزكية من طرف كويتي", "Подтверждено российской стороной"), ok: true, note: b("Invited by Al-Mirqab Brokerage for Sahara Building Materials", "دعته المرقاب للتخليص لصالح الصحراء لمواد البناء") },
       ] },
     { id: "KYB-0090", org: "fanar", at: at(-1, 10), state: "pending_review", ready: at(-1, 10), checked: at(-1, 10),
       evidence: [

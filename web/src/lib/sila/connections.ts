@@ -11,7 +11,7 @@ export type Pending = { name: Bi; gives: Bi; needs: Bi };
 
 export const PENDING: Pending[] = [
   { name: b("Commercial registry (Ministry of Commerce and Industry)", "السجل التجاري (وزارة التجارة والصناعة)", "Торговый реестр (Министерство торговли и промышленности)"),
-    gives: b("A Kuwaiti company's registration, activities, partners and signatories, confirmed at the source", "تسجيل الشركة الكويتية وأنشطتها وشركاؤها والمفوضون بالتوقيع، مؤكَّدة من المصدر", "Регистрация, виды деятельности, участники и подписанты кувейтской компании, подтвержденные в источнике"),
+    gives: b("A Kuwaiti company's registration, activities, partners and signatories, confirmed at the source", "تسجيل الشركة الكويتية وأنشطتها وشركاؤها والمفوضون بالتوقيع، مؤكَّدة من المصدر", "Регистрация, виды деятельности, участники и подписанты российской компании, подтвержденные по ЕГРЮЛ"),
     needs: b("A data agreement with the ministry: its registry has no public lookup", "اتفاقية بيانات مع الوزارة: لا يتيح السجل استعلاماً عاماً", "Соглашение о данных с министерством: в его реестре нет публичного поиска") },
   { name: b("Kuwait Mobile ID (PACI)", "هويتي (الهيئة العامة للمعلومات المدنية)", "Kuwait Mobile ID (PACI)"),
     gives: b("The identity of whoever signs for a company, confirmed by their civil ID, and signing with it", "هوية من يوقّع عن الشركة مؤكدة ببطاقته المدنية، والتوقيع بها", "Личность того, кто подписывает от имени компании, подтвержденная по гражданскому удостоверению, и подписание с его помощью"),
@@ -20,7 +20,7 @@ export const PENDING: Pending[] = [
     gives: b("Licensed customs brokers, importer codes, and each declaration's status from the customs system", "المخلّصون المرخّصون، ورموز المستوردين، وحالة كل بيان من النظام الجمركي", "Лицензированные таможенные брокеры, коды импортеров и статус каждой декларации из таможенной системы"),
     needs: b("An agreement with customs", "اتفاقية مع الجمارك", "Соглашение с таможней") },
   { name: b("Chamber of Commerce and Industry (KCCI)", "غرفة تجارة وصناعة الكويت", "Торгово-промышленная палата (KCCI)"),
-    gives: b("Membership and authenticated signatures of Kuwaiti companies", "العضوية والتواقيع المصدّقة للشركات الكويتية", "Членство и удостоверенные подписи кувейтских компаний"),
+    gives: b("Membership and authenticated signatures of Kuwaiti companies", "العضوية والتواقيع المصدّقة للشركات الكويتية", "Сведения ЕГРЮЛ и подписанты российских компаний"),
     needs: b("An agreement with the chamber", "اتفاقية مع الغرفة", "Соглашение с палатой") },
   { name: b("Kuwait's national terrorism list (Ministry of Foreign Affairs)", "القائمة الوطنية للإرهاب (وزارة الخارجية)", "Национальный список террористов Кувейта (Министерство иностранных дел)"),
     gives: b("The names Kuwait lists under Security Council Resolution 1373, screened with the UN, EU, US and UK lists", "الأسماء المدرجة كويتياً بموجب قرار مجلس الأمن 1373، تُفحص مع قوائم الأمم المتحدة والاتحاد الأوروبي والولايات المتحدة والمملكة المتحدة", "Имена, которые Кувейт включает в список по Резолюции 1373 Совета Безопасности, проверяемые вместе со списками ООН, ЕС, США и Великобритании"),

@@ -367,7 +367,7 @@ const PROFORMA_NOTE: Partial<Record<Payment, Bi>> = {
   cad: { en: "The goods, quantities, prices, the Incoterm and the payment term: the documents are then collected through the banks under these terms", ar: "البضاعة وكمياتها وأسعارها وشرط التسليم وشرط الدفع: ثم تُحصَّل المستندات عبر البنوك بموجب هذه الشروط", ru: "Товары, количества, цены, правило Инкотермс и условие оплаты: затем документы инкассируются через банки на этих условиях" },
   open: { en: "The goods, quantities, prices, the Incoterm and the payment term: the sale's terms, on which the supplier ships and is paid later", ar: "البضاعة وكمياتها وأسعارها وشرط التسليم وشرط الدفع: شروط البيع التي يشحن عليها المورد ويُسدَّد له لاحقاً", ru: "Товары, количества, цены, правило Инкотермс и условие оплаты: условия сделки, на которых поставщик отгружает и получает оплату позже" },
 };
-const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the goods are delivered to the consignee it names, the Kuwaiti licence holder, without an original. Shows the on-board note", ar: "ليس مستند ملكية ولا يُتداول: تُسلَّم البضاعة إلى المرسل إليه المسمّى فيه، صاحب الترخيص الكويتي، دون نسخة أصلية. ويبيّن تأشيرة الشحن", ru: "Не товарораспорядительный и не оборотный документ: товары выдаются названному в нем грузополучателю, владельцу кувейтской лицензии, без оригинала. Содержит отметку о погрузке на борт" };
+const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the goods are delivered to the consignee it names, the Kuwaiti licence holder, without an original. Shows the on-board note", ar: "ليس مستند ملكية ولا يُتداول: تُسلَّم البضاعة إلى المرسل إليه المسمّى فيه، صاحب الترخيص الكويتي، دون نسخة أصلية. ويبيّن تأشيرة الشحن", ru: "Не товарораспорядительный и не оборотный документ: товары выдаются названному в нем грузополучателю, российскому импортеру, без оригинала. Содержит отметку о погрузке на борт" };
 /** A rule's note as it reads on a file: the note of the requirement its goods meet, where only one does (askedHere); the
  * proforma's, by how the file is paid for. */
 // (closed with its stop, as a sentence: the notes are kept without one, and shown alone the upload form's line read "…,
@@ -1476,7 +1476,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   }
   // 2. HS codes are lines of Kuwait's 12-digit tariff (the format alone until the tariff has loaded)
   {
-    const label = b("HS codes are in Kuwait's tariff", "رموز النظام المنسق موجودة في التعرفة الكويتية", "Коды ТН ВЭД есть в тарифе Кувейта");
+    const label = b("HS codes are in Kuwait's tariff", "رموز النظام المنسق موجودة في التعرفة الكويتية", "Коды есть в ТН ВЭД ЕАЭС");
     if (!inv) checks.push({ key: "hs", label, state: "pending", detail: b("Waiting for the invoice", "بانتظار الفاتورة", "Ожидается инвойс"), docs: [] });
     else {
       const lines = inv.lines ?? [];

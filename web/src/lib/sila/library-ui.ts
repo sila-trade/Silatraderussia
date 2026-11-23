@@ -62,7 +62,7 @@ export const L_KB_UI = {
   kuwaitSTariffTheRequirements: b("Kuwait's tariff, the requirements of each body, and the laws and customs instructions Sila applies, with their sources.", "التعرفة الكويتية، ومتطلبات كل جهة، والقوانين والتعليمات الجمركية التي تطبقها صلة، مع مصادرها.", "ТН ВЭД ЕАЭС и ставки пошлин, требования каждого ведомства, законы и акты, которые применяет Sila, с источниками."),
   library: b("Library", "المكتبة", "Библиотека"),
   loading: b("Loading…", "جارٍ التحميل…", "Загрузка…"),
-  loadingKuwaitSTariff: b("Loading Kuwait's tariff…", "جارٍ تحميل التعرفة الكويتية…", "Загрузка тарифа Кувейта…"),
+  loadingKuwaitSTariff: b("Loading Kuwait's tariff…", "جارٍ تحميل التعرفة الكويتية…", "Загрузка ТН ВЭД ЕАЭС…"),
   noLineOfTheTariff: b("No line of the tariff matches.", "لا يطابق أي بند في التعرفة.", "Ни одна позиция тарифа не подходит."),
   noneMatch: b("None match.", "لا يوجد ما يطابق.", "Совпадений нет."),
   regulations: b("Regulations", "الأنظمة", "Нормативные акты"),

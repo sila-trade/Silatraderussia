@@ -13,7 +13,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 export const CHECK_LAW: Record<string, { rule: Bi; cite: Cite[]; practice?: Bi }> = {
   weights: { rule: b("Packages equal, and gross weights under 1 kg apart, on the invoice, the packing list where the file has one, and the transport document.", "عدد الطرود متطابق، والفرق في الوزن القائم أقل من كيلوغرام واحد، في الفاتورة وقائمة التعبئة إن كانت في الملف ومستند النقل.", "Число мест совпадает, а вес брутто расходится менее чем на 1 кг в инвойсе, упаковочном листе (если он есть в досье) и транспортном документе."),
     cite: [...cite("gcc-ccl", "30", "48"), ...cite("kgac-instr-43-2024")] },
-  hs: { rule: b("A 12-digit line of Kuwait's tariff on every invoice line, for goods that are not prohibited.", "بند من 12 رقماً في التعرفة الكويتية لكل بند في الفاتورة، لبضائع غير ممنوعة.", "Каждая позиция инвойса имеет 12-значную позицию тарифа Кувейта, для товаров, которые не запрещены."),
+  hs: { rule: b("A 12-digit line of Kuwait's tariff on every invoice line, for goods that are not prohibited.", "بند من 12 رقماً في التعرفة الكويتية لكل بند في الفاتورة، لبضائع غير ممنوعة.", "Каждая позиция инвойса имеет 10-значный код ТН ВЭД ЕАЭС, для товаров, которые не запрещены."),
     cite: [...cite("kgac-instr-57-2024"), ...cite("kw-tariff")] },
   math: { rule: b("Quantity × unit price on every line, and the lines add up to the total.", "الكمية × سعر الوحدة في كل بند، ومجموع البنود يساوي الإجمالي.", "Количество × цена за единицу в каждой позиции, и позиции в сумме дают итог."),
     cite: cite("gcc-ccl", "27") },

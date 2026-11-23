@@ -17,7 +17,7 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 /** The problems the checks catch, as the brief names them. */
 export const PROBLEMS = {
   weights: b("Weights or packages disagree", "عدم تطابق الأوزان أو الطرود", "Вес или места не совпадают"),
-  hs: b("HS code not in Kuwait's tariff, or goods prohibited", "رمز غير موجود في التعرفة الكويتية أو بضاعة ممنوعة", "Кода ТН ВЭД нет в тарифе Кувейта, или товары запрещены"),
+  hs: b("HS code not in Kuwait's tariff, or goods prohibited", "رمز غير موجود في التعرفة الكويتية أو بضاعة ممنوعة", "Кода ТН ВЭД нет в ТН ВЭД ЕАЭС, или товары запрещены"),
   math: b("Invoice doesn't add up", "خطأ في حساب الفاتورة", "Суммы в инвойсе не сходятся"),
   consignee: b("Consignee isn't the licence holder", "المرسل إليه ليس صاحب الرخصة", "Грузополучатель не является владельцем лицензии"),
   duplicate: b("Documents reused from another file", "مستندات مكررة من ملف آخر", "Документы использованы повторно из другого досье"),
@@ -30,8 +30,8 @@ export type Problem = keyof typeof PROBLEMS;
 
 /** The signals on shared files, as the brief names them. */
 export const SIGNALS = {
-  valuation: b("Value well under Kuwait's imports of the same goods", "قيمة دون واردات الكويت من السلع نفسها", "Стоимость значительно ниже импорта тех же товаров в Кувейт"),
-  overvalue: b("Value far above Kuwait's imports of the same goods", "قيمة تفوق كثيراً واردات الكويت من السلع نفسها", "Стоимость значительно выше импорта тех же товаров в Кувейт"),
+  valuation: b("Value well under Kuwait's imports of the same goods", "قيمة دون واردات الكويت من السلع نفسها", "Стоимость значительно ниже импорта тех же товаров в Россию"),
+  overvalue: b("Value far above Kuwait's imports of the same goods", "قيمة تفوق كثيراً واردات الكويت من السلع نفسها", "Стоимость значительно выше импорта тех же товаров в Россию"),
   antidumping: b("Goods under a GCC anti-dumping duty", "بضاعة يشملها رسم خليجي لمكافحة الإغراق", "Товары под антидемпинговой пошлиной ССАГПЗ"),
   supplier: b("Supplier on a sanctions list or changed in its registry", "مورد في قائمة عقوبات أو تغيّر في سجله التجاري", "Поставщик в санкционном списке или изменен в реестре"),
   approval: b("Approval missing near arrival", "موافقة ناقصة قرب الوصول", "Нет разрешения незадолго до прибытия"),

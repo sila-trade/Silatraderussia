@@ -138,7 +138,7 @@ export const AG_SCREEN_UI = {
   thisShipment: b("This shipment", "هذه الشحنة", "Эта поставка"),
   toPlan: b("To plan", "للتخطيط", "К планированию"),
   waitingForTheSupplierS: b("Waiting for the supplier's invoice.", "بانتظار فاتورة المورد.", "Ожидается инвойс поставщика."),
-  whatKuwaitAccepts: b("What Kuwait accepts", "ما تقبله الكويت", "Что принимает Кувейт"),
+  whatKuwaitAccepts: b("What Kuwait accepts", "ما تقبله الكويت", "Что принимает таможня"),
   where: b("Where", "المكان", "Где"),
   whyOnThisFile: b("Why, on this file", "السبب في هذا الملف", "Почему, в этом досье"),
   whyThisPlan: b("Why this plan", "لماذا هذه الخطة", "Почему такой план"),

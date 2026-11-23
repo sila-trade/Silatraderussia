@@ -81,7 +81,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
   INV: {
     what: b("The seller's bill for the goods. Customs values the shipment from it, and the broker keys every line into the declaration.", "فاتورة البائع للبضاعة. تحدد الجمارك قيمة الشحنة منها، ويُدخل المخلّص كل بند منها في البيان.", "Счет продавца за товары. По нему таможня определяет стоимость поставки, а таможенный представитель вносит каждую строку в декларацию."),
     shows: [
-      b("Seller and buyer, with the Kuwaiti importer as buyer", "البائع والمشتري، والمستورد الكويتي هو المشتري", "Продавец и покупатель; покупатель — кувейтский импортер"),
+      b("Seller and buyer, with the Kuwaiti importer as buyer", "البائع والمشتري، والمستورد الكويتي هو المشتري", "Продавец и покупатель; покупатель — российский импортер"),
       b("Each line: description, 12-digit HS code, quantity, unit price and value", "كل بند: الوصف ورمز النظام المنسق من 12 رقماً والكمية وسعر الوحدة والقيمة", "Каждая строка: описание, 12-значный код ТН ВЭД, количество, цена за единицу и стоимость"),
       b("Currency, Incoterm, invoice number and date", "العملة وشرط التسليم ورقم الفاتورة وتاريخها", "Валюта, Инкотермс, номер и дата инвойса"),
       b("The country of origin, with the exporter's certification of it (\"we certify that the goods are of the origin shown\"): then no certificate of origin is needed", "بلد المنشأ مع تصديق المصدِّر عليه (\"نشهد بأن البضاعة من المنشأ المذكور\"): فلا تلزم شهادة منشأ", "Страна происхождения с удостоверением экспортера («удостоверяем, что товары имеют указанное происхождение»): тогда сертификат о происхождении не нужен"),
@@ -111,8 +111,8 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
       b("The goods and their country of origin", "البضاعة وبلد منشئها", "Товары и страна их происхождения"),
       b("The issuing chamber's stamp and signature", "ختم الغرفة المصدِرة وتوقيعها", "Печать и подпись выдавшей палаты"),
     ],
-    who: b("A chamber of commerce in the exporting country issues it. For animals and their products, Kuwait's embassy there attests it too.", "تصدرها غرفة تجارة في بلد التصدير، وتعتمدها سفارة الكويت هناك أيضاً للحيوانات ومنتجاتها.", "Его выдает торговая палата страны-экспортера. Для животных и продукции животного происхождения его также заверяет посольство Кувейта в этой стране."),
-    you: b("A chamber of commerce in your country issues it. For animals and their products, Kuwait's embassy in your country attests it too.", "تصدرها غرفة تجارة في بلدكم، وتعتمدها سفارة الكويت لديكم أيضاً للحيوانات ومنتجاتها.", "Его выдает торговая палата вашей страны. Для животных и продукции животного происхождения его также заверяет посольство Кувейта в вашей стране."),
+    who: b("A chamber of commerce in the exporting country issues it. For animals and their products, Kuwait's embassy there attests it too.", "تصدرها غرفة تجارة في بلد التصدير، وتعتمدها سفارة الكويت هناك أيضاً للحيوانات ومنتجاتها.", "Его выдает торговая палата страны-экспортера."),
+    you: b("A chamber of commerce in your country issues it. For animals and their products, Kuwait's embassy in your country attests it too.", "تصدرها غرفة تجارة في بلدكم، وتعتمدها سفارة الكويت لديكم أيضاً للحيوانات ومنتجاتها.", "Его выдает торговая палата вашей страны."),
     when: b("Before the goods ship; it must be in before the declaration.", "قبل الشحن، ويجب أن تكون متاحة قبل البيان.", "До отгрузки товаров; он должен поступить до декларации."),
   },
   BL: {
@@ -196,7 +196,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
   },
   SIG: {
     what: b("The Chamber of Commerce's record of who may sign for the company. Customs asks for it on every declaration.", "سجل غرفة التجارة لمن يحق له التوقيع عن الشركة، وتطلبه الجمارك في كل بيان.", "Запись торговой палаты о том, кто вправе подписывать от имени компании. Таможня требует ее для каждой декларации."),
-    who: b("The Kuwait Chamber of Commerce and Industry.", "غرفة تجارة وصناعة الكويت.", "Торгово-промышленная палата Кувейта."),
+    who: b("The Kuwait Chamber of Commerce and Industry.", "غرفة تجارة وصناعة الكويت.", "Торгово-промышленная палата Российской Федерации."),
     when: b("Kept in your company papers. Sila warns you before it expires.", "محفوظ في أوراق شركتكم، وتنبّهكم صلة قبل انتهائه.", "Хранится в документах вашей компании. Sila предупредит вас до истечения срока."),
   },
   MANDATE: {
@@ -225,7 +225,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     when: b("Once the inspection report is in, before the declaration.", "بعد وصول تقرير الفحص، وقبل البيان.", "После поступления отчета об инспекции, до декларации."),
   },
   TYPE: {
-    what: b("CITRA's approval for telecom and radio equipment to be used in Kuwait: phones, routers, transmitters and the other lines Kuwait's tariff lists under CITRA.", "اعتماد هيئة الاتصالات وتقنية المعلومات للأجهزة اللاسلكية وأجهزة الاتصالات للاستخدام في الكويت: الهواتف وأجهزة التوجيه والمرسلات وغيرها مما تدرجه التعرفة الكويتية تحت الهيئة.", "Одобрение CITRA на использование телекоммуникационного и радиооборудования в Кувейте: телефоны, маршрутизаторы, передатчики и другие позиции, которые тариф Кувейта относит к CITRA."),
+    what: b("CITRA's approval for telecom and radio equipment to be used in Kuwait: phones, routers, transmitters and the other lines Kuwait's tariff lists under CITRA.", "اعتماد هيئة الاتصالات وتقنية المعلومات للأجهزة اللاسلكية وأجهزة الاتصالات للاستخدام في الكويت: الهواتف وأجهزة التوجيه والمرسلات وغيرها مما تدرجه التعرفة الكويتية تحت الهيئة.", "Одобрение CITRA на использование телекоммуникационного и радиооборудования в Кувейте: телефоны, маршрутизаторы, передатчики и другие позиции, которые тариф относит к CITRA."),
     who: b("The importer applies to CITRA with the manufacturer's test reports.", "يتقدّم المستورد إلى هيئة الاتصالات وتقنية المعلومات مع تقارير اختبار المصنّع.", "Импортер обращается в CITRA с протоколами испытаний изготовителя."),
     you: b("You apply to CITRA with the manufacturer's test reports: ask your supplier for them.", "تتقدّمون إلى هيئة الاتصالات وتقنية المعلومات مع تقارير اختبار المصنّع: اطلبوها من مورّدكم.", "Вы обращаетесь в CITRA с протоколами испытаний изготовителя: запросите их у поставщика."),
     when: b("Before the declaration.", "قبل البيان.", "До декларации."),
@@ -243,7 +243,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     when: b("When CITRA or another authority asks for it.", "عندما تطلبه هيئة الاتصالات أو جهة أخرى.", "Когда ее требует CITRA или другой орган."),
   },
   CHEM: {
-    what: b("The Environment Public Authority's approval to import the goods Kuwait's tariff lists under it: chemicals, ozone-depleting substances and the devices that contain them, and wastes (Environment Protection Law 42/2014, Arts. 21, 23, 58, 59).", "موافقة الهيئة العامة للبيئة على استيراد البضائع التي تدرجها التعرفة الكويتية تحتها: المواد الكيميائية، والمواد المستنفدة للأوزون والأجهزة المحتوية عليها، والنفايات (قانون حماية البيئة 42/2014، المواد 21 و23 و58 و59).", "Одобрение Государственного управления по охране окружающей среды на ввоз товаров, которые тариф Кувейта относит к нему: химические вещества, озоноразрушающие вещества и содержащие их устройства, а также отходы (Закон об охране окружающей среды 42/2014, ст. 21, 23, 58, 59)."),
+    what: b("The Environment Public Authority's approval to import the goods Kuwait's tariff lists under it: chemicals, ozone-depleting substances and the devices that contain them, and wastes (Environment Protection Law 42/2014, Arts. 21, 23, 58, 59).", "موافقة الهيئة العامة للبيئة على استيراد البضائع التي تدرجها التعرفة الكويتية تحتها: المواد الكيميائية، والمواد المستنفدة للأوزون والأجهزة المحتوية عليها، والنفايات (قانون حماية البيئة 42/2014، المواد 21 و23 و58 و59).", "Одобрение Государственного управления по охране окружающей среды на ввоз товаров, которые тариф относит к нему: химические вещества, озоноразрушающие вещества и содержащие их устройства, а также отходы (Закон об охране окружающей среды 42/2014, ст. 21, 23, 58, 59)."),
     who: b("The importer applies to the Environment Public Authority, with the safety data sheets.", "يتقدّم المستورد إلى الهيئة العامة للبيئة، مع صحائف بيانات السلامة.", "Импортер обращается в Государственное управление по охране окружающей среды с паспортами безопасности."),
     you: b("You apply to the Environment Public Authority, with the safety data sheets.", "تتقدّمون إلى الهيئة العامة للبيئة، مع صحائف بيانات السلامة.", "Вы обращаетесь в Государственное управление по охране окружающей среды с паспортами безопасности."),
     when: b("Before the declaration.", "قبل البيان.", "До декларации."),
@@ -280,13 +280,13 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
   },
   TEMP: {
     what: b("The record of the temperature chilled or frozen food travelled at, for the whole journey, from the container's or the hold's logger (PAFN Resolution 6/2023, Art. 1, 18).", "سجل درجات الحرارة التي نُقلت بها الأغذية المبردة أو المجمدة طيلة الرحلة، من جهاز التسجيل في الحاوية أو العنبر (قرار الهيئة العامة للغذاء والتغذية 6/2023، المادتان 1 و18).", "Запись температуры, при которой охлажденное или замороженное продовольствие перевозилось на всем пути, по регистратору контейнера или трюма (Постановление PAFN 6/2023, ст. 1, 18)."),
-    who: b("The carrier, through its agent in Kuwait.", "الناقل، عبر وكيله في الكويت.", "Перевозчик, через своего агента в Кувейте."),
+    who: b("The carrier, through its agent in Kuwait.", "الناقل، عبر وكيله في الكويت.", "Перевозчик, через своего агента в России."),
     you: b("You give the logger's record for the journey.", "تقدّمون سجل جهاز التسجيل للرحلة.", "Вы представляете запись регистратора за весь путь."),
     when: b("When the goods arrive.", "عند وصول البضاعة.", "По прибытии товаров."),
   },
   MASTER: {
     what: b("The ship's master's or the aircraft captain's report on any deaths among live animals on the voyage, and that they met no diseased animals and called at no infected area (GCC Veterinary Quarantine Law, Art. 5).", "تقرير ربان السفينة أو قائد الطائرة عن أي نفوق بين الحيوانات الحية أثناء الرحلة، وأنها لم تخالط حيوانات مصابة ولم تمر بمناطق موبوءة (قانون الحجر البيطري الخليجي، المادة 5).", "Отчет капитана судна или командира воздушного судна о падеже живых животных в пути, а также о том, что они не встречали больных животных и не заходили в зараженные районы (Закон ССАГПЗ о ветеринарном карантине, ст. 5)."),
-    who: b("The master or captain, through the carrier's agent in Kuwait.", "الربان أو قائد الطائرة، عبر وكيل الناقل في الكويت.", "Капитан или командир, через агента перевозчика в Кувейте."),
+    who: b("The master or captain, through the carrier's agent in Kuwait.", "الربان أو قائد الطائرة، عبر وكيل الناقل في الكويت.", "Капитан или командир, через агента перевозчика в России."),
     you: b("You give the master's or captain's report.", "تقدّمون تقرير الربان أو قائد الطائرة.", "Вы представляете отчет капитана или командира."),
     when: b("On arrival, before the animals are unloaded.", "عند الوصول، قبل تفريغ الحيوانات.", "По прибытии, до выгрузки животных."),
   },
@@ -322,7 +322,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     when: b("Before the goods ship.", "قبل شحن البضاعة.", "До отгрузки товаров."),
   },
   MOH: {
-    what: b("The Ministry of Health's clearance: medicines and herbal products, medical devices, tobacco, pest control products and radiation sources, as Kuwait's tariff lists them.", "تخليص وزارة الصحة: الأدوية والمنتجات العشبية والأجهزة الطبية والتبغ ومبيدات الآفات والمصادر المشعة، كما تدرجها التعرفة الكويتية.", "Разрешение Министерства здравоохранения: лекарства и растительные препараты, медицинские изделия, табак, средства борьбы с вредителями и источники излучения — как их перечисляет тариф Кувейта."),
+    what: b("The Ministry of Health's clearance: medicines and herbal products, medical devices, tobacco, pest control products and radiation sources, as Kuwait's tariff lists them.", "تخليص وزارة الصحة: الأدوية والمنتجات العشبية والأجهزة الطبية والتبغ ومبيدات الآفات والمصادر المشعة، كما تدرجها التعرفة الكويتية.", "Разрешение Министерства здравоохранения: лекарства и растительные препараты, медицинские изделия, табак, средства борьбы с вредителями и источники излучения — как их отмечает тариф."),
     who: b("Applied for by the importer or its broker through the Ministry of Health's clearance e-service.", "يتقدم بطلبه المستورد أو مخلّصه عبر خدمة التخليص الإلكترونية لوزارة الصحة.", "Запрашивается импортером или его таможенным представителем через электронную услугу Министерства здравоохранения."),
     you: b("You or your broker apply through the Ministry of Health's clearance e-service.", "تتقدّمون أنتم أو مخلّصكم بطلبه عبر خدمة التخليص الإلكترونية لوزارة الصحة.", "Вы или ваш таможенный представитель обращаетесь через электронную услугу Министерства здравоохранения."),
     when: b("Before the declaration.", "قبل البيان.", "До декларации."),
