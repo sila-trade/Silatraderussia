@@ -2374,7 +2374,7 @@ export function issueBl(st: State, a: Actor, shipId: string, kind: BlKind, accep
     // a bill a bank refused is corrected by its amendment: the documents are presented again (presentationDue)
     if (it.state === "needs_correction") { it.state = "checked"; it.reason = undefined; endCorrection(it); }
     s.refs.vessel = bl.vessel || undefined; s.refs.voyage = bl.voyage || undefined; s.refs.container = containers;
-    // the ports it states as amended (Maritime Commercial Law, Art. 176(3)), as on issue
+    // the ports it states as amended (КТМ РФ ст. 144), as on issue
     if (bl.pol.trim()) { doc.pol = { en: bl.pol.trim(), ar: bl.pol.trim() }; if (bl.polCode) doc.polCode = bl.polCode; }
     if (POSTS[bl.pod]) doc.pod = { ...POSTS[bl.pod].name };
     // the amended dates are the file's from now on
@@ -2390,7 +2390,7 @@ export function issueBl(st: State, a: Actor, shipId: string, kind: BlKind, accep
   doc.vessel = bl.vessel; doc.voyage = bl.voyage; doc.container = containers; doc.consignee = bl.consignee;
   // its on-board notation: the date of shipment the credit's checks and its presentation period count from (UCP 600 Art. 20(a)(ii))
   if (bl.onBoard) doc.onBoard = bl.onBoard;
-  // the ports the bill states (Maritime Commercial Law, Art. 176(3)): its copies and checks read them from the record
+  // the ports the bill states (КТМ РФ ст. 144): its copies and checks read them from the record
   if (bl.pol.trim()) { doc.pol = { en: bl.pol.trim(), ar: bl.pol.trim() }; if (bl.polCode) doc.polCode = bl.polCode; }
   if (POSTS[bl.pod]) doc.pod = { ...POSTS[bl.pod].name };
   doc.packages = bl.goods.reduce((n, g) => n + g.packages, 0); doc.grossKg = bl.goods.reduce((n, g) => n + g.grossKg, 0);
@@ -2398,7 +2398,7 @@ export function issueBl(st: State, a: Actor, shipId: string, kind: BlKind, accep
   holdFor(st, s, bl.consignee);
   askFreight(st, s);
   // every bill is issued to its shipper, a straight one too: it passes it on by hand to the consignee it names
-  // (Maritime Commercial Law, Art. 177), so the banks hold it on the way when the goods are paid through them
+  // (КТМ РФ ст. 142, 148), so the banks hold it on the way when the goods are paid through them
   const holder = bl.shipper;
   doc.ebl = { carrier: a.org, form: bl.toOrder ? "to_order" : "straight", state: "active", holder, platform: b("Sila", "صلة", "Sila"), steps: [{ at: t, kind: "issued", by: a.org, to: holder, person: a.person }] };
   st.docs[doc.id] = doc;

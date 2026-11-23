@@ -66,18 +66,18 @@ describe("goods consigned to the collecting bank after the documents went back u
     // only the seller instructs, and names the party
     expect(() => COMMANDS.instructBankOnGoods(st, imp, FILE, "keep")).toThrow(/Only the seller instructs/);
     expect(() => COMMANDS.instructBankOnGoods(st, seller, FILE, "release", " ")).toThrow(/Name the party/);
-    COMMANDS.instructBankOnGoods(st, seller, FILE, "release", "Al Rawdah Foods, Russia");
-    expect(planOf("siam")?.body).toMatch(/You instructed the bank on .+ to release the goods consigned to it to Al Rawdah Foods, Russia\. It records the release here\.$/);
+    COMMANDS.instructBankOnGoods(st, seller, FILE, "release", "Kolos Foods, Russia");
+    expect(planOf("siam")?.body).toMatch(/You instructed the bank on .+ to release the goods consigned to it to Kolos Foods, Russia\. It records the release here\.$/);
     expect(planOf("siam")?.secondary).toMatchObject({ kind: "goodsInstruction", label: "Change your instruction" });
     // the bank's lead follows the instruction
-    expect(planOf("severny")).toMatchObject({ tone: "do", title: "Release the goods to Al Rawdah Foods, Russia" });
-    expect(planOf("severny")?.body).toMatch(/^Siam Tyre Industry instructed you on .+ to release them to Al Rawdah Foods, Russia\. Record it with your reference\.$/);
+    expect(planOf("severny")).toMatchObject({ tone: "do", title: "Release the goods to Kolos Foods, Russia" });
+    expect(planOf("severny")?.body).toMatch(/^Siam Tyre Industry instructed you on .+ to release them to Kolos Foods, Russia\. Record it with your reference\.$/);
     const w = goodsAtBankWords(st, file(FILE), "severny", { can: true })!;
-    expect(w.body?.en).toMatch(/^Siam Tyre Industry instructed you on .+ to release the goods to Al Rawdah Foods, Russia\. You endorse the bill of lading to it, and record it under your reference\.$/);
-    expect(w.instructedTo).toBe("Al Rawdah Foods, Russia");
+    expect(w.body?.en).toMatch(/^Siam Tyre Industry instructed you on .+ to release the goods to Kolos Foods, Russia\. You endorse the bill of lading to it, and record it under your reference\.$/);
+    expect(w.instructedTo).toBe("Kolos Foods, Russia");
     // the bank releases them there; the hold ends
-    COMMANDS.releaseGoods(st, bank, FILE, "QB-REL-9", "Al Rawdah Foods, Russia");
-    expect(file(FILE).bankHold?.released).toMatchObject({ ref: "QB-REL-9", to: "Al Rawdah Foods, Russia" });
+    COMMANDS.releaseGoods(st, bank, FILE, "QB-REL-9", "Kolos Foods, Russia");
+    expect(file(FILE).bankHold?.released).toMatchObject({ ref: "QB-REL-9", to: "Kolos Foods, Russia" });
     expect(closeOf(st, file(FILE), imp).goods).toBeUndefined();
     expect(() => COMMANDS.instructBankOnGoods(st, seller, FILE, "keep")).toThrow(/Only the seller instructs/);
   });

@@ -1,6 +1,6 @@
 // Who may act when on the documents and the title to the goods when the payment runs through banks: a documentary credit
 // (UCP 600, eUCP 2.1), a documentary collection against payment or acceptance (URC 522), the electronic bill of lading
-// (UNCITRAL MLETR, Sila's eBL Rulebook) and the Maritime Commercial Law of Russia. Written from those rules, apart from
+// (UNCITRAL MLETR, Sila's eBL Rulebook) and the Merchant Shipping Code of the Russian Federation (КТМ РФ). Written from those rules, apart from
 // Sila's code, and nothing here imports the app (the owner, 11 November: a table from the rules, the server tested against
 // it, instead of more checks on every screen of every walk).
 //
@@ -153,7 +153,7 @@ export const RULES: Rule[] = [
 
   // the eBL at the end of its path
   { id: "the importer holding the eBL takes delivery against it", pay: ["lc", "dp"], bill: ["ebl"], at: ["released"], who: "importer", acts: ["surrender"], may: true,
-    why: "eBL Rulebook; Maritime Commercial Law Art. 178: the holder entitled surrenders it to the carrier for delivery" },
+    why: "eBL Rulebook; КТМ РФ ст. 148: the holder entitled surrenders it to the carrier for delivery" },
   { id: "D/A: the importer holding the eBL takes delivery against it", pay: ["da"], bill: ["ebl"], at: ["accepted", "matured", "paid"], who: "importer", acts: ["surrender"], may: true,
     why: "URC 522 Art. 7(a); eBL Rulebook: released on acceptance, the holder takes delivery" },
 ];

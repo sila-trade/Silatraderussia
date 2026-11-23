@@ -24,7 +24,7 @@ afterAll(async () => { await app.close(); await close(); });
 
 describe("my data", () => {
   it("gives the person their account, seats, sessions, the documents they sent and the messages they wrote, and nobody else's", async () => {
-    const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('khalid@mydata.example', 'Khalid', now()) returning id")).rows[0].id;
+    const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('orlov@mydata.example', 'Khalid', now()) returning id")).rows[0].id;
     await pool.query("update people set user_id = $1 where id = 'p-orlov'", [user]);
     const token = (await createSession(pool, user, { mfaDone: true, person: "p-orlov" })).token;
     const res = await app.inject({ method: "GET", url: "/api/auth/my-data", cookies: { sila_session: token } });
@@ -32,7 +32,7 @@ describe("my data", () => {
     expect(res.headers["content-disposition"]).toMatch(/attachment; filename="sila-my-data-\d{4}-\d{2}-\d{2}\.json"/);
     expect(res.headers["cache-control"]).toBe("no-store");
     const d = res.json() as { account: { email: string }; seats: { person: string; company: string }[]; sessions: unknown[]; messagesWritten: { from_org: string }[]; documentsSent: unknown[] };
-    expect(d.account.email).toBe("khalid@mydata.example");
+    expect(d.account.email).toBe("orlov@mydata.example");
     expect(d.seats).toEqual([expect.objectContaining({ person: "p-orlov", company: "tpartner" })]);
     expect(d.sessions.length).toBeGreaterThan(0);
     expect(d.messagesWritten.length).toBeGreaterThan(0);

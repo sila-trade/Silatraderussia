@@ -57,8 +57,8 @@ const send = async (m: { to: string; email: string; subject: string; kind?: stri
 describe("a shipment's e-mails to one person, in one conversation", () => {
   it("names the shipment and the other side in the subject at every step, and replies to the same conversation", async () => {
     const supplier = st.orgs[s.exporter!].short.en;
-    const a = await send({ to: "gorizont", email: "fatima@gorizont-thread.org", subject: "Commercial invoice submitted" });
-    const b = await send({ to: "gorizont", email: "fatima@gorizont-thread.org", subject: "Declaration approved" });
+    const a = await send({ to: "gorizont", email: "sokolova@gorizont-thread.org", subject: "Commercial invoice submitted" });
+    const b = await send({ to: "gorizont", email: "sokolova@gorizont-thread.org", subject: "Declaration approved" });
     // (in the reader's language first: this importer is in Russia)
     expect(a.subject.startsWith(`الشحنة ${s.id} من `)).toBe(true);
     expect(a.subject).toContain(`Shipment ${s.id} from ${supplier}`);
@@ -77,8 +77,8 @@ describe("a shipment's e-mails to one person, in one conversation", () => {
   });
 
   it("is its own conversation for each person, and the supplier's names the buyer", async () => {
-    const one = await send({ to: "gorizont", email: "fatima@gorizont-thread.org", subject: "Packing list submitted" });
-    const other = await send({ to: "gorizont", email: "khalid@gorizont-thread.org", subject: "Packing list submitted" });
+    const one = await send({ to: "gorizont", email: "sokolova@gorizont-thread.org", subject: "Packing list submitted" });
+    const other = await send({ to: "gorizont", email: "orlov@gorizont-thread.org", subject: "Packing list submitted" });
     expect(other.subject).toBe(one.subject);
     expect(other.headers?.["In-Reply-To"]).not.toBe(one.headers?.["In-Reply-To"]);
     const buyer = st.orgs.gorizont.short.en;

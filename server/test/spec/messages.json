@@ -883,8 +883,8 @@
    ]
   },
   {
-   "en": "{name} gave its release to {name} for Al Rawdah Foods, Russia · {file}",
-   "ar": "{name} أعطى إفراجه إلى {name} لصالح Al Rawdah Foods, Russia · {file}",
+   "en": "{name} gave its release to {name} for Kolos Foods, Russia · {file}",
+   "ar": "{name} أعطى إفراجه إلى {name} لصالح Kolos Foods, Russia · {file}",
    "to": [
     "importer"
    ],
@@ -914,8 +914,8 @@
    ]
   },
   {
-   "en": "{name} gave its release to you for Al Rawdah Foods, Russia · {file}",
-   "ar": "{name} أعطى إفراجه إليكم لصالح Al Rawdah Foods, Russia · {file}",
+   "en": "{name} gave its release to you for Kolos Foods, Russia · {file}",
+   "ar": "{name} أعطى إفراجه إليكم لصالح Kolos Foods, Russia · {file}",
    "to": [
     "agent"
    ],
@@ -924,8 +924,8 @@
    ]
   },
   {
-   "en": "{name} gave the carrier its release for Al Rawdah Foods, Russia · {file}",
-   "ar": "{name} أعطى الناقل إفراجه لصالح Al Rawdah Foods, Russia · {file}",
+   "en": "{name} gave the carrier its release for Kolos Foods, Russia · {file}",
+   "ar": "{name} أعطى الناقل إفراجه لصالح Kolos Foods, Russia · {file}",
    "to": [
     "importer"
    ],
@@ -3405,8 +3405,8 @@
    ]
   },
   {
-   "en": "{name}: release the documents and the goods consigned to it to Al Rawdah Foods, Russia, against payment of USD {ref} · {file}",
-   "ar": "{name}: الإفراج عن المستندات والبضاعة المرسلة إليه إلى Al Rawdah Foods, Russia، مقابل سداد USD {ref} · {file}",
+   "en": "{name}: release the documents and the goods consigned to it to Kolos Foods, Russia, against payment of USD {ref} · {file}",
+   "ar": "{name}: الإفراج عن المستندات والبضاعة المرسلة إليه إلى Kolos Foods, Russia، مقابل سداد USD {ref} · {file}",
    "to": [
     "importer's bank"
    ],
@@ -3415,8 +3415,8 @@
    ]
   },
   {
-   "en": "{name}: release the documents and the goods consigned to it to Al Rawdah Foods, Russia, free of payment · {file}",
-   "ar": "{name}: الإفراج عن المستندات والبضاعة المرسلة إليه إلى Al Rawdah Foods, Russia، دون سداد · {file}",
+   "en": "{name}: release the documents and the goods consigned to it to Kolos Foods, Russia, free of payment · {file}",
+   "ar": "{name}: الإفراج عن المستندات والبضاعة المرسلة إليه إلى Kolos Foods, Russia، دون سداد · {file}",
    "to": [
     "importer's bank"
    ],
@@ -3425,8 +3425,8 @@
    ]
   },
   {
-   "en": "{name}: release the documents to Al Rawdah Foods, Russia, against payment of USD {ref} · {file}",
-   "ar": "{name}: الإفراج عن المستندات إلى Al Rawdah Foods, Russia، مقابل سداد USD {ref} · {file}",
+   "en": "{name}: release the documents to Kolos Foods, Russia, against payment of USD {ref} · {file}",
+   "ar": "{name}: الإفراج عن المستندات إلى Kolos Foods, Russia، مقابل سداد USD {ref} · {file}",
    "to": [
     "importer's bank"
    ],
@@ -3435,8 +3435,8 @@
    ]
   },
   {
-   "en": "{name}: release the documents to Al Rawdah Foods, Russia, free of payment · {file}",
-   "ar": "{name}: الإفراج عن المستندات إلى Al Rawdah Foods, Russia، دون سداد · {file}",
+   "en": "{name}: release the documents to Kolos Foods, Russia, free of payment · {file}",
+   "ar": "{name}: الإفراج عن المستندات إلى Kolos Foods, Russia، دون سداد · {file}",
    "to": [
     "importer's bank"
    ],
@@ -3445,8 +3445,8 @@
    ]
   },
   {
-   "en": "{name}: release the goods consigned to it to Al Rawdah Foods, Russia · {file}",
-   "ar": "{name}: الإفراج عن البضاعة المرسلة إليه إلى Al Rawdah Foods, Russia · {file}",
+   "en": "{name}: release the goods consigned to it to Kolos Foods, Russia · {file}",
+   "ar": "{name}: الإفراج عن البضاعة المرسلة إليه إلى Kolos Foods, Russia · {file}",
    "to": [
     "importer's bank"
    ],

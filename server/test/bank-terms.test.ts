@@ -141,14 +141,14 @@ describe("the insurance against the credit (UCP 600 Art. 28)", () => {
     expect(row("Invoice made out to the applicant")).toBeUndefined();
     inv.buyerName = `${imp.name.en.toUpperCase()} CO. W.L.L.`;
     expect(row("Invoice made out to the applicant")).toMatchObject({ ok: true, docs: [inv.id] });
-    inv.buyerName = "Al Rawdah Foods Co.";
+    inv.buyerName = "Kolos Foods Co.";
     expect(row("Invoice made out to the applicant")).toMatchObject({ ok: false });
-    expect(row("Invoice made out to the applicant")!.detail.en).toBe(`The invoice is made out to Al Rawdah Foods Co., not the applicant ${imp.name.en}`);
-    expect(runChecks(st, file()).find((c) => c.key === "credit")?.detail.en).toMatch(/the invoice is made out to Al Rawdah Foods Co\., not the applicant/i);
+    expect(row("Invoice made out to the applicant")!.detail.en).toBe(`The invoice is made out to Kolos Foods Co., not the applicant ${imp.name.en}`);
+    expect(runChecks(st, file()).find((c) => c.key === "credit")?.detail.en).toMatch(/the invoice is made out to Kolos Foods Co\., not the applicant/i);
   });
 
   it("reads a company's name as a bank does: case, punctuation and legal form aside, nothing else", () => {
-    const o = { name: { en: "Gorizont Trading Company", ar: "شركة أفق الخليج التجارية" }, short: { en: "Gorizont", ar: "أفق الخليج" } };
+    const o = { name: { en: "Gorizont Trading Company", ar: "شركة غوريزونت التجارية" }, short: { en: "Gorizont", ar: "أفق الخليج" } };
     expect(["gorizont trading co. llc", "GORIZONT TRADING CO", "Gorizont Trading Company LLC", "Gorizont"].map((x) => sameCompany(o, x))).toEqual([true, true, true, true]);
     expect(["Gorizont Logistics", "Horizon Trading", "", undefined].map((x) => sameCompany(o, x))).toEqual([false, false, false, false]);
   });

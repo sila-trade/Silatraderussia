@@ -59,10 +59,10 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
     const forgot = p.getByRole("link", { name: /Forgot|new password/i }).first();
     ok(await forgot.count() > 0, "the sign-in page links to setting a new password");
     await p.goto(`${B}/forgot-password/`); await p.waitForTimeout(600);
-    await p.fill("#email", "yousef@gorizonttrade.ru");
+    await p.fill("#email", "volkov@gorizonttrade.ru");
     await p.getByRole("button", { name: /Send the link/ }).click(); await p.waitForTimeout(1200);
     ok(/Check your e-mail/.test(await p.locator("main").innerText()), "asking for the link says to check the e-mail, whoever asks");
-    const link = await mailTo("yousef@gorizonttrade.ru");
+    const link = await mailTo("volkov@gorizonttrade.ru");
     ok(/\/reset-password\/\?token=/.test(link ?? ""), "Sila e-mails a link to set a new password");
     await p.goto(link); await p.waitForTimeout(800);
     await p.fill("#password", "harbour-lantern-2026-k"); await p.fill("#again", "harbour-lantern-2026-x");
@@ -72,7 +72,7 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
     await p.getByRole("button", { name: /^Save/ }).click(); await p.waitForTimeout(1500);
     ok(/Password changed/.test(await p.locator("main").innerText()), "the new password is set");
     const again = await page("en");
-    await again.goto(`${B}/login/`); await keycloak(again, "yousef@gorizonttrade.ru", "harbour-lantern-2026-k");
+    await again.goto(`${B}/login/`); await keycloak(again, "volkov@gorizonttrade.ru", "harbour-lantern-2026-k");
     await again.waitForURL(/\/trade\/$/, { timeout: 20000 }).catch(() => {});
     ok(/\/trade\/$/.test(again.url()), "and signs Yousef in to his workspace");
     const used = await page("en");

@@ -1289,7 +1289,7 @@ export function deliveredAgainst(s: Shipment, st: Pick<State, "docs">, you = fal
   if (bl?.type === "SWB" || s.billKind === "swb") return b("the identity of the consignee the waybill names, with no original", "إثبات هوية المرسل إليه المذكور في مستند الشحن البحري، دون أصل", "удостоверение личности грузополучателя, указанного в морской накладной, без оригинала");
   if (s.originals?.how === "telex") return b("the origin office's surrender of the bill (telex release)", "تسليم سند الشحن في مكتب بلد الشحن (إفراج برقي)", "освобождение коносамента офисом отправления (телекс-релиз)");
   // a straight bill names its consignee and is not to order: an original handed in by it, with no endorsement
-  // (Maritime Commercial Law, Art. 178(1), 185)
+  // (КТМ РФ ст. 148, 158)
   // (the bill by the name the file gives it: a charter party bill of lading on a bulk file; release run 304)
   const named = docOn(s, bl?.type ?? "BL");
   if (s.bl?.state === "issued" && !s.bl.toOrder) return fragment(msg("engine.deliveredAgainst.4", { named: { text: named, noun: true } }));
@@ -2759,7 +2759,7 @@ export const heldByBank = (s: Pick<Shipment, "bankHold" | "mode"> & Partial<Pick
 /**
  * A bill of lading ready to go to the shipper or to be issued: its number, booking, vessel, voyage, port of loading,
  * date, goods, and either its containers with their seals or the issuer's word that the goods share one (never assumed
- * from a gap). The port of loading is one of the particulars the bill must state (Maritime Commercial Law Art. 176(3)).
+ * from a gap). The port of loading is one of the particulars the bill must state (КТМ РФ ст. 144).
  */
 export const blComplete = (f: Pick<BlForm, "number" | "booking" | "vessel" | "voyage" | "pol" | "onBoard" | "eta" | "goods" | "containers" | "shared">) =>
   !!f.number.trim() && (fabricating() || !!f.booking?.trim()) && !!f.vessel.trim() && !!f.voyage.trim() && !!f.pol?.trim() && !!f.onBoard && (fabricating() || !!f.eta)

@@ -37,7 +37,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     // the invoice reaches the importer first; the broker sees it once the importer releases it (docs/adr/0014)
     await as("broker", "tpartner", "p-orlov");
     await p.goto(B + "/broker/file/?id=SF-26-0412#goods", { waitUntil: "networkidle" }); await p.reload({ waitUntil: "networkidle" });
-    ok(/The invoice is with Gorizont Trading/.test(await p.locator("main").innerText()), "before the importer releases it, the broker's goods say the invoice is with the importer");
+    ok(/The invoice is with Gorizont Trade/.test(await p.locator("main").innerText()), "before the importer releases it, the broker's goods say the invoice is with the importer");
     await as("trade", "gorizont", "p-sokolova");
     await p.goto(B + "/trade/shipment/?id=SF-26-0412", { waitUntil: "networkidle" }); await p.reload({ waitUntil: "networkidle" });
     await p.locator("section[aria-label='Next step']").getByRole("button", { name: "Send", exact: true }).click(); await p.waitForTimeout(800);

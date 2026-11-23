@@ -86,26 +86,26 @@ describe("the monitoring page, every job on", () => {
 
 describe("Sila's admin's pages on e-mail and the chain", () => {
   it("are Sila's admin's alone", async () => {
-    const fatima = await seat("fatima@ops.example", "p-sokolova");
-    for (const url of ["/api/ops", "/api/admin/mail", "/api/admin/chain"]) expect((await fatima(url)).statusCode, url).toBe(403);
+    const sokolova = await seat("sokolova@ops.example", "p-sokolova");
+    for (const url of ["/api/ops", "/api/admin/mail", "/api/admin/chain"]) expect((await sokolova(url)).statusCode, url).toBe(403);
   });
   it("say how e-mail goes out, what waits and the last error; and what the chain holds, with no network connected", async () => {
-    const mariam = await seat("mariam@ops.example", "p-grigorieva");
+    const grigorieva = await seat("grigorieva@ops.example", "p-grigorieva");
     await pool.query("insert into outbox (kind, payload, status, last_error) values ('account', $1, 'failed', 'SMTP 550 mailbox unavailable'), ('account', $1, 'pending', null)", [{ to: "a@ops.example", template: "verify", data: {} }]);
-    const mail = (await mariam("/api/admin/mail")).json();
+    const mail = (await grigorieva("/api/admin/mail")).json();
     expect(mail).toMatchObject({ transport: config.MAIL_TRANSPORT, lastError: "SMTP 550 mailbox unavailable" });
     expect(mail.counts).toMatchObject({ failed: 1, pending: expect.any(Number) });
-    const chain = (await mariam("/api/admin/chain")).json();
+    const chain = (await grigorieva("/api/admin/chain")).json();
     expect(chain).toMatchObject({ connected: false, contracts: null, relayer: null, acts: { delivery: {}, title: {} }, tokens: 0, companies: 0, keys: { approved: 0, disabled: 0 } });
-    const ops = (await mariam("/api/ops")).json();
+    const ops = (await grigorieva("/api/ops")).json();
     expect(ops.checks.map((c: { name: string }) => c.name)).toContain("storage");
   });
   it("read the government sources or the sanctions lists again on the admin's word, and say so when that job is off here", async () => {
-    const fatima = await seat("fatima2@ops.example", "p-sokolova"), mariam = await seat("mariam2@ops.example", "p-grigorieva");
-    for (const url of ["/api/regulation/check", "/api/screening/run"]) expect((await fatima.post(url)).statusCode, url).toBe(403);
-    expect((await fatima("/api/regulation")).statusCode).toBe(403);
-    expect((await mariam("/api/regulation")).json()).toMatchObject({ on: false });
-    expect((await mariam.post("/api/regulation/check")).json()).toMatchObject({ error: "regulation_watch_off" });
-    expect((await mariam.post("/api/screening/run")).json()).toMatchObject({ error: "screening_off" });
+    const sokolova = await seat("fatima2@ops.example", "p-sokolova"), grigorieva = await seat("mariam2@ops.example", "p-grigorieva");
+    for (const url of ["/api/regulation/check", "/api/screening/run"]) expect((await sokolova.post(url)).statusCode, url).toBe(403);
+    expect((await sokolova("/api/regulation")).statusCode).toBe(403);
+    expect((await grigorieva("/api/regulation")).json()).toMatchObject({ on: false });
+    expect((await grigorieva.post("/api/regulation/check")).json()).toMatchObject({ error: "regulation_watch_off" });
+    expect((await grigorieva.post("/api/screening/run")).json()).toMatchObject({ error: "screening_off" });
   });
 });

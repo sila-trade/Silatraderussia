@@ -7,13 +7,13 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // Finding 67 (fix Y): a brokerage's last licensed broker stays while files it took on wait for a declaration it
-// approves (the licensed broker files the declaration: EAEU Common Customs Law Art. 110). Leaving and being removed are
+// approves (the licensed broker files the declaration: ТК ЕАЭС ст. 401, 405). Leaving and being removed are
 // refused with the files named, until another licensed broker is added; with nothing waiting, each goes through as
 // before. A licence taken off is recorded as before: one that lapsed or customs withdrew is a fact, not a choice.
 
 const AT = "2026-10-01T09:00:00.000Z";
 let st: State;
-const khalid = { org: "tpartner", person: "p-orlov" }, mona = { org: "tpartner", person: "p-kozlova" };
+const orlov = { org: "tpartner", person: "p-orlov" }, kozlova = { org: "tpartner", person: "p-kozlova" };
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string; message?: string }).code ?? String(e); } };
 const reason = (f: () => unknown) => { try { f(); return ""; } catch (e) { return (e as Error).message; } };
 const waiting = () => st.shipments.filter((s) => s.broker === "tpartner" && !s.cancelled && !isDeclared(s));
@@ -22,7 +22,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
   resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT);
   // (Mona can manage the team, so she can remove Khalid or take his licence off)
-  COMMANDS.setAccess(st, khalid, "p-kozlova", { admin: true });
+  COMMANDS.setAccess(st, orlov, "p-kozlova", { admin: true });
 });
 
 describe("the last licensed broker, with files waiting for its approval", () => {
@@ -30,31 +30,31 @@ describe("the last licensed broker, with files waiting for its approval", () => 
     expect(waiting().length).toBeGreaterThan(0);
   });
   it("can't delete their own account: the files are named", () => {
-    expect(code(() => COMMANDS.closeAccount(st, khalid))).toBe("licensed_first");
-    expect(reason(() => COMMANDS.closeAccount(st, khalid))).toMatch(new RegExp(`^You are the only licensed broker at Tamozhenny Partner, and ${waiting()[0].id}`));
+    expect(code(() => COMMANDS.closeAccount(st, orlov))).toBe("licensed_first");
+    expect(reason(() => COMMANDS.closeAccount(st, orlov))).toMatch(new RegExp(`^You are the only licensed broker at Tamozhenny Partner, and ${waiting()[0].id}`));
   });
   it("can't be removed by an admin", () => {
-    expect(code(() => COMMANDS.removeMember(st, mona, "p-orlov"))).toBe("licensed_first");
+    expect(code(() => COMMANDS.removeMember(st, kozlova, "p-orlov"))).toBe("licensed_first");
     expect(st.people["p-orlov"].left).toBeFalsy();
   });
   it("a licence taken off is recorded as before (a licence that lapsed or customs withdrew is a fact): its files wait for a licensed broker", () => {
-    expect(code(() => COMMANDS.setAccess(st, mona, "p-orlov", { licence: null }))).toBe("none");
+    expect(code(() => COMMANDS.setAccess(st, kozlova, "p-orlov", { licence: null }))).toBe("none");
     expect(st.people["p-orlov"].licence).toBeUndefined();
   });
   it("with another licensed broker added, each goes through", () => {
-    COMMANDS.setAccess(st, khalid, "p-kozlova", { licence: "0384/00-02" });
+    COMMANDS.setAccess(st, orlov, "p-kozlova", { licence: "0384/00-02" });
     // (a licence counts once Sila has checked it with customs: until then Khalid is still the only one)
-    expect(code(() => COMMANDS.removeMember(st, mona, "p-orlov"))).toBe("licensed_first");
+    expect(code(() => COMMANDS.removeMember(st, kozlova, "p-orlov"))).toBe("licensed_first");
     const v = st.verifications.find((x) => x.person === "p-kozlova" && x.state === "pending_review")!;
     COMMANDS.decideVerification(st, { org: "sila", person: "p-grigorieva" }, v.id, true, "Checked with customs");
-    expect(code(() => COMMANDS.removeMember(st, mona, "p-orlov"))).toBe("none");
+    expect(code(() => COMMANDS.removeMember(st, kozlova, "p-orlov"))).toBe("none");
   });
   it("with nothing waiting (each file declared or cancelled), each goes through", () => {
     for (const s of waiting()) s.cancelled = { at: AT, by: "p-sokolova", reason: "test" } as never;
-    expect(code(() => COMMANDS.removeMember(st, mona, "p-orlov"))).toBe("none");
+    expect(code(() => COMMANDS.removeMember(st, kozlova, "p-orlov"))).toBe("none");
   });
   it("a broker who isn't licensed leaves as before", () => {
-    COMMANDS.setAccess(st, khalid, "p-kozlova", { admin: false });
-    expect(code(() => COMMANDS.removeMember(st, khalid, "p-kozlova"))).toBe("none");
+    COMMANDS.setAccess(st, orlov, "p-kozlova", { admin: false });
+    expect(code(() => COMMANDS.removeMember(st, orlov, "p-kozlova"))).toBe("none");
   });
 });

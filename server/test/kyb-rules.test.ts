@@ -18,7 +18,7 @@ import { vatOf } from "../src/registries/vies";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const chen = { org: "ningbo", person: "p-chen" };
-const mariam = { org: "sila", person: "p-grigorieva" };
+const grigorieva = { org: "sila", person: "p-grigorieva" };
 const application = () => st.verifications.find((v) => v.org === "ningbo" && !v.person && v.state === "pending_review");
 const pdf = (name: string) => ({ name, size: 48_000, sha256: "a".repeat(63) + name.length.toString(16).slice(-1), mime: "application/pdf" });
 const given = { registryNo: "91330212MA2H000006", authority: "Ningbo Administration for Market Regulation", signatory: "Chen Wei", title: "Legal representative", iban: "6222 0210 0112 3456 789", bank: "Bank of Ningbo, BKNBCN2N" };
@@ -88,7 +88,7 @@ describe("the bank account is optional (the owner, 10 November)", () => {
     expect(lines.some((c) => c.key === "bank")).toBe(false);
     expect(reviewSummary(lines)).toMatchObject({ high: 0, medium: 0 });
     expect(asked()).toHaveLength(0);
-    COMMANDS.decideVerification(st, mariam, application()!.id, true, "", "maker");
+    COMMANDS.decideVerification(st, grigorieva, application()!.id, true, "", "maker");
     expect(kybStatus(nb())).toBe("verified");
     expect(eblReady(st, "ningbo")).toBe(true);
     expect(verifiedAccounts(nb())).toEqual([]);
@@ -142,7 +142,7 @@ describe("a supplier's three checks, made by the rules", () => {
     expect(application()!.checked).toBeTruthy();
     expect(st.notices.some((n) => n.ws === "admin" && /^Ready to review: Ningbo Everbright/.test(n.title.en) && /^Sila's checks are in: /.test(n.body.en))).toBe(true);
     expect(reviewSummary(reviewOf(st, application()!))).toMatchObject({ high: 0, medium: 0 });
-    COMMANDS.decideVerification(st, mariam, application()!.id, true, "", "maker");
+    COMMANDS.decideVerification(st, grigorieva, application()!.id, true, "", "maker");
     expect(kybStatus(nb())).toBe("verified");
     // what its extract shows it does, as the reviewer read it
     expect(nb().activity).toBe("maker");
@@ -187,11 +187,11 @@ describe("a supplier's three checks, made by the rules", () => {
     const lines = reviewOf(st, application()!);
     expect(lines.find((c) => c.key === "paper-EXTRACT-copied")).toMatchObject({ state: "issue", severity: "high", note: { en: "Trade-registry extract: the same file another company gave Sila first" } });
     // verifying with what weighs high takes a reason (the papers checked with their issuers first); rejecting always does
-    for (const c of handChecks(st, application()!)) COMMANDS.checkByHand(st, mariam, application()!.id, c.key);
-    expect(() => COMMANDS.decideVerification(st, mariam, application()!.id, true, "")).toThrow(expect.objectContaining({ code: "no_reason" }));
-    expect(() => COMMANDS.decideVerification(st, mariam, application()!.id, false, "")).toThrow(expect.objectContaining({ code: "no_reason" }));
+    for (const c of handChecks(st, application()!)) COMMANDS.checkByHand(st, grigorieva, application()!.id, c.key);
+    expect(() => COMMANDS.decideVerification(st, grigorieva, application()!.id, true, "")).toThrow(expect.objectContaining({ code: "no_reason" }));
+    expect(() => COMMANDS.decideVerification(st, grigorieva, application()!.id, false, "")).toThrow(expect.objectContaining({ code: "no_reason" }));
     const id = application()!.id;
-    COMMANDS.decideVerification(st, mariam, id, false, "The registry extract is another company's file");
+    COMMANDS.decideVerification(st, grigorieva, id, false, "The registry extract is another company's file");
     expect(kybStatus(nb())).toBe("refused");
     expect(nb().kyb!.refused?.reasons.map((r) => r.en)).toEqual(["The registry extract is another company's file"]);
     expect(st.shipments.find((x) => x.id === "SF-26-0412")!.events.some((e) => /couldn't verify|registry extract is another/i.test(e.action.en))).toBe(false);
@@ -230,12 +230,12 @@ describe("a supplier's three checks, made by the rules", () => {
     const v = application()!;
     expect(handChecks(st, v).map((c) => c.key)).toEqual(["registry", "signatory"]);
     expect(reviewOf(st, v).find((c) => c.key === "registry")).toMatchObject({ state: "manual", byHand: {} });
-    expect(() => COMMANDS.decideVerification(st, mariam, v.id, true, "")).toThrow(expect.objectContaining({ code: "not_checked" }));
-    COMMANDS.checkByHand(st, mariam, v.id, "registry");
+    expect(() => COMMANDS.decideVerification(st, grigorieva, v.id, true, "")).toThrow(expect.objectContaining({ code: "not_checked" }));
+    COMMANDS.checkByHand(st, grigorieva, v.id, "registry");
     expect(reviewOf(st, v).find((c) => c.key === "registry")).toMatchObject({ state: "pass", note: { en: expect.stringMatching(/^Ningbo Administration for Market Regulation, no\. 91330212MA2H000006: checked with the registry by Anna .+, \d{1,2} \w{3} 2026$/) } });
-    expect(() => COMMANDS.decideVerification(st, mariam, v.id, true, "")).toThrow(expect.objectContaining({ code: "not_checked" }));
-    COMMANDS.checkByHand(st, mariam, v.id, "signatory");
-    COMMANDS.decideVerification(st, mariam, v.id, true, "");
+    expect(() => COMMANDS.decideVerification(st, grigorieva, v.id, true, "")).toThrow(expect.objectContaining({ code: "not_checked" }));
+    COMMANDS.checkByHand(st, grigorieva, v.id, "signatory");
+    COMMANDS.decideVerification(st, grigorieva, v.id, true, "");
     const k = nb().kyb!;
     expect(kybStatus(nb())).toBe("verified");
     expect(k.checks.registry).toMatchObject({ state: "ok", source: { en: "Ningbo Administration for Market Regulation, no. 91330212MA2H000006: checked with the registry by Sila's reviewer" } });
@@ -259,8 +259,8 @@ describe("a supplier's three checks, made by the rules", () => {
     expect(st.notices.some((n) => n.org === "sila" && n.title.en === "Ready to review: " + nb().short.en)).toBe(true);
     COMMANDS.remindDue(st, system);
     expect(st.verifications.filter((x) => x.org === "ningbo" && !x.person && x.state === "pending_review")).toHaveLength(1);
-    for (const c of handChecks(st, v)) COMMANDS.checkByHand(st, mariam, v.id, c.key);
-    COMMANDS.decideVerification(st, mariam, v.id, true, "");
+    for (const c of handChecks(st, v)) COMMANDS.checkByHand(st, grigorieva, v.id, c.key);
+    COMMANDS.decideVerification(st, grigorieva, v.id, true, "");
     COMMANDS.remindDue(st, system);
     expect(nb().verified).toBe("verified");
   });
@@ -268,8 +268,8 @@ describe("a supplier's three checks, made by the rules", () => {
   it("a verified supplier adds accounts, each with its bank's letter; it names one per file, and the payments and the collection go to it (owner, 3 Nov)", () => {
     COMMANDS.giveKyb(st, chen, given, pdf("extract.pdf"), pdf("letter.pdf"));
     ran({ letter: { read: true, account: true, name: true } });
-    for (const c of handChecks(st, application()!)) COMMANDS.checkByHand(st, mariam, application()!.id, c.key);
-    COMMANDS.decideVerification(st, mariam, application()!.id, true, "");
+    for (const c of handChecks(st, application()!)) COMMANDS.checkByHand(st, grigorieva, application()!.id, c.key);
+    COMMANDS.decideVerification(st, grigorieva, application()!.id, true, "");
     const notices = st.notices.length;
     const first = nb().kyb!.given!.iban!;
     // the account it was verified with stays: another is added, with its own letter
@@ -295,7 +295,7 @@ describe("a supplier's three checks, made by the rules", () => {
 });
 
 describe("found on a live run", () => {
-  const fatima = { org: "gorizont", person: "p-sokolova" };
+  const sokolova = { org: "gorizont", person: "p-sokolova" };
   it("the registry check says when the extract was issued, as the supplier gave it", () => {
     COMMANDS.giveKyb(st, chen, { ...given, issued: "2026-09-13T00:00:00.000Z" }, pdf("extract.pdf"), pdf("letter.pdf"));
     ran({ extract: { read: true, number: true, name: true, signatory: true } });
@@ -303,11 +303,11 @@ describe("found on a live run", () => {
   });
   it("by sea, a forwarder in Russia issues the delivery order; one abroad leaves it to the agent the bill of lading names", () => {
     const open = (forwarder: string) => {
-      const id = COMMANDS.createShipment(st, fatima, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder, currency: "USD", incoterm: "FOB Ningbo",
+      const id = COMMANDS.createShipment(st, sokolova, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder, currency: "USD", incoterm: "FOB Ningbo",
         codes: ["9403301100"], share: false, payment: "open" } as never);
       return st.shipments.find((x) => x.id === id)!;
     };
-    const abroad = COMMANDS.inviteOrg(st, fatima, "Busan Test Freight Co., Ltd.", "KR", "ops@busan-test-freight.example", "forwarder") as string;
+    const abroad = COMMANDS.inviteOrg(st, sokolova, "Busan Test Freight Co., Ltd.", "KR", "ops@busan-test-freight.example", "forwarder") as string;
     expect(open(abroad).agent).toBeUndefined();
     expect(open("severput").agent).toBe("severput");
   });
@@ -318,14 +318,14 @@ describe("found on a live run", () => {
     expect(declared.detail.en).not.toMatch(/on the packing list/);
   });
   it("the importer names the shipping agent in Russia where the file had a forwarder abroad issuing the delivery order", () => {
-    const abroad = COMMANDS.inviteOrg(st, fatima, "Busan Agent Test Co., Ltd.", "KR", "ops@busan-agent-test.example", "forwarder") as string;
-    const id = COMMANDS.createShipment(st, fatima, { mode: "sea", country: "KR", post: "spb", exporter: "ningbo", forwarder: abroad, currency: "USD", incoterm: "FOB Busan",
+    const abroad = COMMANDS.inviteOrg(st, sokolova, "Busan Agent Test Co., Ltd.", "KR", "ops@busan-agent-test.example", "forwarder") as string;
+    const id = COMMANDS.createShipment(st, sokolova, { mode: "sea", country: "KR", post: "spb", exporter: "ningbo", forwarder: abroad, currency: "USD", incoterm: "FOB Busan",
       codes: ["9403301100"], share: false, payment: "open" } as never) as string;
     const s = st.shipments.find((x) => x.id === id)!;
     // as a file opened before: the forwarder abroad holds the arrival notice and the delivery order
     s.agent = abroad;
     for (const i of s.checklist) if (i.type === "ARRIVAL" || i.type === "DO") i.owner = abroad;
-    COMMANDS.correctDetails(st, fatima, id, { agent: { name: "Saint Petersburg Test Maritime Agencies", email: "do@spb-test.example", country: "RU" } });
+    COMMANDS.correctDetails(st, sokolova, id, { agent: { name: "Saint Petersburg Test Maritime Agencies", email: "do@spb-test.example", country: "RU" } });
     const agent = s.agent!;
     expect(agent).not.toBe(abroad);
     expect(st.orgs[agent].kind).toBe("carrier");

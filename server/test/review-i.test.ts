@@ -35,8 +35,8 @@ const person = (x: Partial<Person>) => ({ id: "p", org: "o", name: { en: "Bader"
 
 describe("run I", () => {
   it("a person's title line says each thing once: never \"Licensed customs broker · Admin · Licensed broker\"", () => {
-    const bader = person({ role: { en: "Licensed customs broker", ar: "مخلّص جمركي مرخّص" }, admin: true, licence: "CB-2291" });
-    expect(titleOf("broker", bader)).toEqual({ en: "Licensed customs broker · Admin", ar: "مخلّص جمركي مرخّص · مسؤول" });
+    const smirnov = person({ role: { en: "Licensed customs broker", ar: "مخلّص جمركي مرخّص" }, admin: true, licence: "CB-2291" });
+    expect(titleOf("broker", smirnov)).toEqual({ en: "Licensed customs broker · Admin", ar: "مخلّص جمركي مرخّص · مسؤول" });
     // (an access the title doesn't already say stays, and a plain repeat goes as before)
     expect(titleOf("broker", person({ role: { en: "Declarations", ar: "البيانات" }, licence: "CB-1" })).en).toBe("Declarations · Licensed broker");
     expect(titleOf("trade", person({ role: { en: "Admin", ar: "مسؤول" }, admin: true })).en).toBe("Admin");

@@ -98,9 +98,9 @@ describe("removing a company, on the server", () => {
   afterAll(async () => { await app.close(); await close(); });
 
   it("its people's sign-ins go: their sessions end, the directory forgets it, and the address registers afresh", async () => {
-    const yousef = new Browser();
-    expect((await yousef.login(YOUSEF)).ok).toBe(true);
-    expect((await yousef.call("GET", "/api/state")).statusCode).toBe(200);
+    const volkov = new Browser();
+    expect((await volkov.login(YOUSEF)).ok).toBe(true);
+    expect((await volkov.call("GET", "/api/state")).statusCode).toBe(200);
     const kc = (await pool.query<{ kc_id: string }>("select kc_id from users where lower(email) = $1", [YOUSEF])).rows[0].kc_id;
     const broker = new Browser();
     await broker.login("a.orlov@tampartner.ru");
@@ -112,10 +112,10 @@ describe("removing a company, on the server", () => {
     const r = await admin.cmd("removeOrg", ["gorizont", "A test company"]);
     expect(r.statusCode, r.body).toBe(200);
 
-    expect((await yousef.call("GET", "/api/state")).statusCode).toBe(401);
+    expect((await volkov.call("GET", "/api/state")).statusCode).toBe(401);
     expect((await pool.query("select 1 from users where lower(email) = $1", [YOUSEF])).rowCount).toBe(0);
     expect(await kcUser(config, kc).catch(() => null)).toBeFalsy();
-    expect((await yousef.login(YOUSEF)).ok).toBe(false);
+    expect((await volkov.login(YOUSEF)).ok).toBe(false);
     // the broker still sees the files it worked on, cancelled, and finds the company in no list
     const seen = (await broker.call("GET", "/api/state")).json().state;
     expect(Object.values(seen.shipments as { importer: string; cancelled?: unknown }[]).filter((s) => s.importer === "gorizont").every((s) => !!s.cancelled)).toBe(true);
@@ -134,13 +134,13 @@ describe("removing a company, on the server", () => {
   });
 
   it("someone Sila removes at a public body loses their sign-in", async () => {
-    const ahmad = new Browser();
-    expect((await ahmad.login("p.kuznetsov@rsn.example")).ok).toBe(true);
+    const pkuznetsov = new Browser();
+    expect((await pkuznetsov.login("p.kuznetsov@rsn.example")).ok).toBe(true);
     const admin = new Browser();
     await admin.login("a.grigorieva@sila.ru");
     expect((await admin.cmd("removePersonAt", ["rsn", "p-pkuznetsov"])).statusCode).toBe(200);
-    expect((await ahmad.call("GET", "/api/state")).statusCode).toBe(401);
+    expect((await pkuznetsov.call("GET", "/api/state")).statusCode).toBe(401);
     expect((await pool.query("select 1 from users where lower(email) = 'p.kuznetsov@rsn.example'")).rowCount).toBe(0);
-    expect((await ahmad.login("p.kuznetsov@rsn.example")).ok).toBe(false);
+    expect((await pkuznetsov.login("p.kuznetsov@rsn.example")).ok).toBe(false);
   });
 });

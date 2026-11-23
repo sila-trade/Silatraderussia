@@ -133,7 +133,7 @@ function multimodalBill(f) {
   };
 }
 /** The Saudi customs declaration at the EAEU's first point of entry for goods in transit to Russia: the duty suspended
- * there, Russia collects it (EAEU Common Customs Law, transit). */
+ * there, Russia collects it (ТК ЕАЭС, гл. 22, customs transit). */
 function transitDeclaration(f) {
   const t = f.transit;
   return {

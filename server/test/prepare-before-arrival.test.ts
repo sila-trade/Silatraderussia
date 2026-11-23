@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
+import { FORM } from "./form";
 import { isOpen, preparable } from "@core/engine";
 import { resetEnv } from "@core/env";
 import { planFor } from "@core/plan";
@@ -18,6 +19,7 @@ const FILE = "SF-26-0412";
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === FILE)!;
+const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 const brokerActor = () => { const s = file(); return { org: s.broker!, person: Object.values(st.people).find((p) => p.org === s.broker && !p.left)!.id }; };
 const planOf = (org: string) => {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === FILE)!, o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org)!;
@@ -28,10 +30,16 @@ const planOf = (org: string) => {
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
   resetEnv(); st = seed(AT);
-  // everything the declaration is made from is in and checked; the goods are still at sea
-  const s = file();
-  for (const i of s.checklist) if (i.type !== "DO") { i.state = "checked"; i.held = undefined; }
+  // everything the declaration is made from is in, checked and sent on to the broker; the goods are still at sea
+  const s = file(), bl = s.checklist.find((i) => i.type === "BL")!;
+  const by = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
+  FORM.submitDocument(st, by(bl.owner), FILE, bl.key, { name: "BL-0412.pdf", size: 1000 }, "link", undefined, { number: "BL-0412", date: AT.slice(0, 10), consignee: s.importer });
+  for (const i of s.checklist) if (i.type !== "DO") {
+    if (!i.doc) { const id = `DOC-${i.type}-${FILE}`; st.docs[id] = { id, type: i.type, number: `${i.type}-0412`, shipment: FILE, issuer: i.owner, submittedBy: i.owner, at: AT } as never; i.doc = id; }
+    i.state = "checked"; i.held = undefined;
+  }
   s.checks = []; s.openElsewhere = undefined;
+  COMMANDS.releaseDocuments(st, by(s.importer), FILE, [s.broker!], s.checklist.filter((i) => i.type !== "DO" && i.type !== "MANDATE").map((i) => i.doc!));
 });
 
 describe("the declaration before the goods arrive (preliminary declaration, ТК ЕАЭС ст. 114)", () => {
@@ -41,7 +49,7 @@ describe("the declaration before the goods arrive (preliminary declaration, ТК
     expect(preparable(s)).toBe(true);
     expect(prepareBlockers(st, s, brokerActor()).map((b) => b.code)).toEqual([]);
     // (signing approves it too: nothing waits for the line's order or the arrival)
-    expect(planOf(s.broker!)?.title).toBe("Approve and sign the declaration");
+    expect(planOf(s.broker!)?.title).toMatch(/^Approve and sign the (customs )?declaration$/);
   });
 
   it("is approved and filed without the delivery order; the order collects the goods once they have arrived", () => {
@@ -55,9 +63,12 @@ describe("the declaration before the goods arrive (preliminary declaration, ТК
     expect(file().declaration.state).toBe("approved");
     expect(planOf(file().broker!)?.title).toMatch(/^File the (customs )?declaration in the customs system/);
     COMMANDS.recordFiled(st, brokerActor(), FILE, "10216170/011026/0012345");
-    // the goods are in and the agent's order is due: the broker, who clears the goods, collects it at the agent's
-    // counter (outside Sila), and the agent issues it into the file
+    // the goods are in, and the original bills of lading with the importer: the agent's order is due, against one of
+    // them (КТМ РФ ст. 146, 160); the broker, who clears the goods, collects it at the agent's counter (outside Sila), and
+    // the agent issues it into the file
     file().eta = new Date(Date.parse(AT) - 86_400_000).toISOString();
+    COMMANDS.sendOriginals(st, actor(file().exporter), FILE, "DHL", "DHL-0412");
+    COMMANDS.receiveBills(st, actor(file().importer), FILE);
     const q = planOf(file().broker!);
     expect(q?.title).toMatch(/^Collect the delivery order from /);
     expect(q?.offline).toBe(true);

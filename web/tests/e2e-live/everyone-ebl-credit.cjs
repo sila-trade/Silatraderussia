@@ -102,7 +102,7 @@ let t;
   const BANK_PW = "volgacredit-tf-2026-w", SBANK_PW = "boc-foshan-2026-z", FWD_PW = "pearl-freight-2026-y", SUP_PW = "hongda-foshan-2026-v";
   // the eBL agreed passes through the banks under the credit, the issuing bank among them: it has its account on Sila
   // before it uploads the credit there
-  const ib = await openBank("the issuing bank", bkToken, "Volga Credit Bank", "Grigory Gromov", "hamad.alghanim@volgacredit.example", BANK_PW);
+  const ib = await openBank("the issuing bank", bkToken, "Volga Credit Bank", "Grigory Gromov", "akuznetsov.alghanim@volgacredit.example", BANK_PW);
   // (its account made, the bank signs as the person in its seat: its password)
   if (bkToken) await t.creditOnLink(ib, bkToken, BANK_PW, { number: "BB-ILC-26-005120", date: day(-2), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 19200, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Bill of lading"] });

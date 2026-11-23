@@ -1988,7 +1988,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
       }
       { const u = unlicensed(sheet); if (u) return u; }
       return me.licensed
-        ? { tone: "do", title: inLang(tx, msg("lead.planOf.562")), body: inLang(tx, msg("lead.planOf.563", { part2: { code: `${L(st.people[d.preparedBy!]?.name ?? { en: "", ar: "", ru: "" })}` } })), primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.564")) } }
+        ? { tone: "do", title: inLang(tx, msg("lead.planOf.512")), body: inLang(tx, msg("lead.planOf.563", { part2: { code: `${L(st.people[d.preparedBy!]?.name ?? { en: "", ar: "", ru: "" })}` } })), primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.564")) } }
         : { tone: "wait", title: inLang(tx, msg("lead.planOf.565", { part2: { code: `${L(licensed?.name ?? { en: "the licensed broker", ar: "المخلّص المرخّص", ru: "таможенный представитель" })}` } })), body: inLang(tx, msg("lead.planOf.566")), primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) } };
     }
     // (the delivery order its own to collect: that step first, below)
@@ -2365,7 +2365,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     // (nor the latest shipment date the credit sentence gives as "ship by", which a transport document is due by: D526)
     const dueIsPresentation = (x: ChecklistItem) => !!creditBy && !presentLate && !!presentLast && !!dueOf(x) && (homeDay(dueOf(x)!) === homeDay(presentLast) || (!!shipBy && homeDay(dueOf(x)!) === homeDay(shipBy)));
     // a bill to order paid through the banks: the originals reach the importer from its bank once it pays, accepts the
-    // draft or settles, and the delivery order is issued against one handed in (Maritime Commercial Law Art. 185)
+    // draft or settles, and the delivery order is issued against one handed in (КТМ РФ ст. 147, 158)
     // (the delivery order from the carrier's agent, with the eBL not surrendered yet: it comes once it is)
     const titleOut = i.type === "DO" && me.org.id !== s.agent ? eblHeld(st, s)[0] : undefined;
     if (titleOut) { const holder = eblActiveHolder(st, s, true);
@@ -2395,7 +2395,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
       body: inLang(tx, msg("lead.planOf.694", { sellers: { code: `${sellers()}` }, part2: { text: { en: s.mode === "air" ? "the flight" : s.mode === "land" ? "the truck and pick-up date" : "the vessel", ar: s.mode === "air" ? "الرحلة" : s.mode === "land" ? "الشاحنة وموعد الاستلام" : "السفينة", ru: s.mode === "air" ? "рейс" : s.mode === "land" ? "грузовик и дату забора груза" : "судно" } }, doc: { code: `${doc(i)}` }, etd: { date: s.etd } })),
       primary: message(s.exporter), secondary: { kind: "submit", key: i.key, label: inLang(tx, msg("lead.planOf.637")) } };
     // the line, or a forwarder issuing its own bill, issues the transport document once it has the goods: before they are
-    // loaded, it is told when (Maritime Law Art. 176; UCP 600 Art. 19–25)
+    // loaded, it is told when (КТМ РФ ст. 144; UCP 600 Art. 19–25)
     // (and the shipper booking it gets it from the carrier then)
     if (TRANSPORT_ITEMS.includes(i.type) && i.owner === me.org.id && me.org.id !== s.importer && !sentBack(i) && !openedShipped(s)
       && departureAhead(s.etd, now)) return me.org.id === s.exporter ? {

@@ -158,7 +158,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     const personOf = (org) => Object.values(s.people).find((x) => x.org === org).id;
     await as("broker", broker2.id, personOf(broker2.id));
     await p.goto(B + "/broker/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
-    ok(await p.getByText("Gorizont Trading asks you to be its customs broker").first().isVisible(), "the broker's desk: the request to answer");
+    ok(await p.getByText("Gorizont Trade asks you to be its customs broker").first().isVisible(), "the broker's desk: the request to answer");
     await p.goto(B + "/broker/requests/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
     const req = await p.locator("main").innerText();
     ok(req.includes(file2) && /Office chairs|chairs/i.test(req) && /Ningbo Seating/.test(req), "requests: the appointment with the shipment it was signed for, what it is and from whom");
@@ -166,7 +166,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     // the shipment in brief, before answering: who, the route, the goods, the documents and who sends each
     await p.getByRole("button", { name: new RegExp(file2) }).first().click(); await p.waitForTimeout(400);
     const brief = await p.getByRole("dialog").innerText();
-    ok(/Client\s+Gorizont Trading/.test(brief) && /Supplier\s+Ningbo Seating/.test(brief) && /Route/.test(brief) && /Goods/.test(brief) && /Documents, and who sends them/.test(brief) && /You get them once you accept/.test(brief), `requests: the shipment in brief, from its title (${brief.replace(/\s+/g, " ").slice(0, 160)})`);
+    ok(/Client\s+Gorizont Trade/.test(brief) && /Supplier\s+Ningbo Seating/.test(brief) && /Route/.test(brief) && /Goods/.test(brief) && /Documents, and who sends them/.test(brief) && /You get them once you accept/.test(brief), `requests: the shipment in brief, from its title (${brief.replace(/\s+/g, " ").slice(0, 160)})`);
     await p.screenshot({ path: path.join(OUT, "request-brief.png") });
     await p.keyboard.press("Escape"); await p.waitForTimeout(300);
     await p.getByRole("button", { name: "Accept" }).click(); await p.waitForTimeout(500);

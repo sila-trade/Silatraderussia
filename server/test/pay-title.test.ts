@@ -257,7 +257,7 @@ describe("payment and title, every combination", () => {
     // (the declaration is filed without the delivery order and before arrival, ТК ЕАЭС ст. 104, 114: by every mode as by
     // road; the goods held by the bank: nothing for the broker now, its approval next, which the engine's lead says as
     // "nothing needed from you right now", the approval named under it)
-    plan("tpartner", "all in", pay === "lc" || pay === "dp" || pay === "da" ? /^Not ready to sign yet$|^Nothing needed from you right now$/ : /^Approve and sign the declaration$|^Approve the customs declaration$/, pay === "lc" || pay === "dp" || pay === "da" ? undefined : "do");
+    plan("tpartner", "all in", pay === "lc" || pay === "dp" || pay === "da" ? /^Not ready to sign yet$|^Nothing needed from you right now$/ : /^Approve and sign the (customs )?declaration$/, pay === "lc" || pay === "dp" || pay === "da" ? undefined : "do");
     if (refusals(prepareBlockers(st, file(), actor("tpartner"))).length) fail("all in", "the declaration can't be prepared");
     // preparing isn't declaring: by road the broker prepares while the bank still holds the goods
     if (d.mode === "land" && held && prepareBlockers(st, file(), actor("tpartner")).some((b) => b.code === "bank_release")) fail("all in", "by road, preparing waits on the bank");
@@ -377,7 +377,7 @@ describe("payment and title, every combination", () => {
       const left = approveBlockers(st, file(), actor("tpartner")).map((b) => b.code);
       if (left.length) fail("delivery order in", `approval still waits: ${left}`);
     }
-    plan("tpartner", "to approve", /^Approve the (customs )?declaration$/, "do");
+    plan("tpartner", "to approve", /^Approve and sign the (customs )?declaration$/, "do");
     COMMANDS.approveDeclaration(st, actor("tpartner"), id);
     plan("tpartner", "approved", /^File the declaration in the customs system$|^File the customs declaration in the customs system$/, "do");
     check("approved");

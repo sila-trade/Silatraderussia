@@ -164,7 +164,7 @@ describe("every party that comes into play", () => {
   beforeAll(async () => { await admin.login("a.grigorieva@sila.ru"); await imp.login("e.sokolova@gorizont-trade.ru"); });
 
   it("is checked automatically: people, registry, ownership and domain, each with where the check was made", async () => {
-    const reg = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "Severny Sklad Warehousing Company", cr: "CR-28925", city: "Moscow", email: "trade@severnysklad-new.ru", licence: "IL-2026-77", customsCode: "100077" }, person: { name: "Kirill Rodionov", role: "Director", email: "khalid@severnysklad-new.ru" }, password: "a-long-new-password-1" });
+    const reg = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "Severny Sklad Warehousing Company", cr: "CR-28925", city: "Moscow", email: "trade@severnysklad-new.ru", licence: "IL-2026-77", customsCode: "100077" }, person: { name: "Kirill Rodionov", role: "Director", email: "orlov@severnysklad-new.ru" }, password: "a-long-new-password-1" });
     expect(reg.statusCode).toBe(201);
     const run = await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state();
@@ -411,8 +411,8 @@ describe("a company that can't be what it says", () => {
     st = await admin.state();
     expect(st.orgs.ningbo.kyb!.refused!.reasons[0].en).toBe(note);
     for (const id of ["SF-26-0412", "SF-26-0361"]) expect(st.shipments.find((s) => s.id === id)!.events.some((e) => e.action.en.includes(note) || /couldn't verify/.test(e.action.en)), id).toBe(false);
-    const fatima = new Browser(); await fatima.login("e.sokolova@gorizont-trade.ru");
-    const hers = await fatima.state();
+    const sokolova = new Browser(); await sokolova.login("e.sokolova@gorizont-trade.ru");
+    const hers = await sokolova.state();
     expect(hers.orgs.ningbo.kyb?.refused).toBeUndefined();
     expect(JSON.stringify(hers)).not.toContain(note);
     expect(hers.notices.some((n) => /couldn't verify/.test(n.title.en))).toBe(false);

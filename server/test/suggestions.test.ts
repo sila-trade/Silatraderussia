@@ -30,8 +30,8 @@ beforeAll(async () => {
     const s = await createSession(pool, user, { mfaDone: true, person });
     return { cookie: `sila_session=${s.token}`, csrf: csrfFor(config.APP_SECRET, s.id) };
   };
-  admin = await seat("mariam@suggest.example", "p-grigorieva");
-  trader = await seat("fatima@suggest.example", "p-sokolova");
+  admin = await seat("grigorieva@suggest.example", "p-grigorieva");
+  trader = await seat("sokolova@suggest.example", "p-sokolova");
   app = await buildApp(config, pool);
 });
 afterAll(async () => { await app?.close(); await close(); });

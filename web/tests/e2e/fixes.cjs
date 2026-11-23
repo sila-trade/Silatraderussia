@@ -19,7 +19,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   // M1: the broker opens a file for a client
   await as("broker", "tpartner", "p-orlov", "/broker/");
   await p.getByRole("link", { name: "Open a file" }).click(); await p.waitForURL(/broker\/new/); await p.waitForTimeout(700);
-  await p.getByRole("button", { name: /Gorizont Trading/ }).click();
+  await p.getByRole("button", { name: /Gorizont Trade/ }).click();
   await p.getByRole("button", { name: "Continue" }).click();
   // the supplier is the client's to name: the broker's steps have none
   ok(!(await p.getByRole("button", { name: /Ningbo Everbright/ }).count()), "the broker isn't shown the client's suppliers");
@@ -29,7 +29,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   await p.getByRole("button", { name: /^Sea$/ }).click(); await p.waitForTimeout(200);
   // how the client pays is asked once the delivery terms are chosen, and names its supplier
   await p.getByRole("button", { name: /^FOB/ }).first().click(); await p.waitForTimeout(200);
-  ok(await p.getByRole("heading", { name: /^How does Gorizont Trading pay its supplier/ }).isVisible(), "the form speaks about the client");
+  ok(await p.getByRole("heading", { name: /^How does Gorizont Trade pay its supplier/ }).isVisible(), "the form speaks about the client");
   await transport(p, "Ningbo", { forwarder: "Volga Logistics" });
   ok(await p.getByText("What happens when you open it").isVisible(), "the last step says what happens");
   await p.screenshot({ path: "fixes/0-last-step.png", fullPage: true });
@@ -37,7 +37,7 @@ const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIC
   let s = await st();
   const nf = s.shipments[0];
   ok(nf.importer === "gorizont" && nf.broker === "tpartner" && nf.createdBy === "tpartner" && nf.goods.en === "Desks" && nf.exporter === "", `file opened for the client, its supplier left to it (${nf.id})`);
-  ok(await p.getByText(/Waiting for Gorizont Trading to name its supplier/).first().isVisible(), "the broker waits for the client to name its supplier");
+  ok(await p.getByText(/Waiting for Gorizont Trade to name its supplier/).first().isVisible(), "the broker waits for the client to name its supplier");
   ok(s.notices.some((n) => n.org === "gorizont" && /opened a file for you: name your supplier/.test(n.title.en)), "the client is told to name its supplier");
   ok(!s.mails.some((m) => m.to === "ningbo" && m.shipment === nf.id) && s.mails.some((m) => m.to === "severput" && m.shipment === nf.id), "Sila e-mailed the forwarder, not a supplier");
   // the client names its supplier, and the request goes from it

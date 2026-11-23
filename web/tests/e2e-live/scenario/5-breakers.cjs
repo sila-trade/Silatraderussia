@@ -32,7 +32,7 @@ stage("breakers", async (k) => {
   ok(o.s?.importer === yugbrokerId && o.s?.mode === "air" && o.s?.post === "airport" && o.s?.payment === "cad", `Mayak opens ${id}: by air to the airport, paid cash against documents`);
   const s0 = F.fileOf(await k.state(fan), id);
   ok(!!F.fileOf(await k.state(brk), id), "its broker sees the file");
-  // the broker declares under the client's appointment in force (EAEU Common Customs Law Arts. 110–111), signed once: the
+  // the broker declares under the client's appointment in force (ТК ЕАЭС ст. 401, 405), signed once: the
   // file holds a copy of it once the broker has it (the owner, 7 November)
   const appointed = await until(fan, (st) => F.item(st, id, "MANDATE")?.state === "checked");
   ok(F.item(appointed, id, "MANDATE")?.state === "checked", "the file holds the client's appointment of its broker in force: nothing signed for the shipment");

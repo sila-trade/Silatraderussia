@@ -59,7 +59,7 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   s = await st();
   let item = ship(s, "SF-26-0412").checklist.find((i) => i.type === "EXPORTDECL");
   ok(item && item.owner === "gorizont" && item.from === "ningbo" && item.state === "to_submit" && ship(s, "SF-26-0412").customs.questions.some((q) => q.type === "EXPORTDECL" && q.state === "open"), "lamps: the question lands with the importer, naming Ningbo, which files it");
-  ok(/Asked of Gorizont Trading on/.test(await text()), "lamps: customs sees it asked");
+  ok(/Asked of Gorizont Trade on/.test(await text()), "lamps: customs sees it asked");
   // (the invoice back for correction leads its next step: the request is passed on from its row in Documents)
   await as("trade", "gorizont", "p-sokolova", "/trade/shipment/?id=SF-26-0412#documents");
   await p.locator("main").getByRole("button", { name: "Ask Ningbo Everbright Lighting for it" }).first().click(); await p.waitForTimeout(500);

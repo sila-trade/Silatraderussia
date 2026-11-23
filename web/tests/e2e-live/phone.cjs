@@ -19,7 +19,7 @@ const PROFILES = [
   const ctx = { ignoreHTTPSErrors: true };
   // signed in once, unthrottled: the session is what the timed loads carry
   const c0 = await browser.newContext(ctx), p0 = await c0.newPage();
-  await p0.goto(`${B}/login/`); await keycloak(p0, "fatima@gorizonttrade.ru", PW);
+  await p0.goto(`${B}/login/`); await keycloak(p0, "sokolova@gorizonttrade.ru", PW);
   await p0.waitForURL(/\/trade\/$/, { timeout: 30000 });
   const session = await c0.storageState(); await c0.close();
 

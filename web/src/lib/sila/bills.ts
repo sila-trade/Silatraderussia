@@ -231,7 +231,7 @@ export const holdsActiveEbl = (d: Pick<Doc, "ebl"> | undefined, org: string) => 
 export const eblLive = (st: Pick<State, "docs">, s: Pick<Shipment, "docs"> & Partial<Pick<Shipment, "checklist">>) =>
   eblDocsOf(st, s).find((d) => ["active", "surrendering", "transferring"].includes(d.ebl.state));
 
-/** An eBL active on the file: title, and with it the goods, passes only by its endorsement (Maritime Commercial Law Art. 178). */
+/** An eBL active on the file: title, and with it the goods, passes only by its endorsement (КТМ РФ ст. 148). */
 export const eblActive = (st: Pick<State, "docs">, s: Pick<Shipment, "docs"> & Partial<Pick<Shipment, "checklist">>) =>
   eblDocsOf(st, s).some((d) => d.ebl.state === "active");
 /** A straight eBL on the file names a company as consignee and it holds it, active: a bank so named stops the goods

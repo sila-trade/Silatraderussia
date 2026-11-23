@@ -43,39 +43,39 @@ const ADD = (n: string) => ["SF-26-0412", "NOTE", null, { number: n }];
 const freshSession = async (email = "e.sokolova@gorizont-trade.ru") => { const b = new Browser(); expect((await b.login(email)).ok).toBe(true); return b; };
 
 describe("signing a consequential act", () => {
-  const fatima = new Browser();
-  beforeAll(async () => { expect((await fatima.login("e.sokolova@gorizont-trade.ru")).ok).toBe(true); });
+  const sokolova = new Browser();
+  beforeAll(async () => { expect((await sokolova.login("e.sokolova@gorizont-trade.ru")).ok).toBe(true); });
 
   it("takes the act only with a signature made for it, once", async () => {
-    expect((await fatima.send("addDocument", ADD("N-1"))).statusCode).toBe(428);
-    const begun = await fatima.begin();
+    expect((await sokolova.send("addDocument", ADD("N-1"))).statusCode).toBe(428);
+    const begun = await sokolova.begin();
     expect(begun.methods).toEqual(["idp"]);
     expect(begun.idp).toBe(`/api/sign/idp/start?id=${begun.id}`);
     expect(begun.digest).toMatch(/^[0-9a-f]{64}$/);
     // not signed until the person signs in again
-    expect((await fatima.finish(begun.id, { method: "idp" })).json().error).toBe("not_signed_yet");
-    expect((await fatima.signIdp(begun.id, "not-the-password")).ok).toBe(false);
-    expect((await fatima.signIdp(begun.id)).signed).toBe(begun.id);
-    const signed = (await fatima.finish(begun.id, { method: "idp" })).json();
+    expect((await sokolova.finish(begun.id, { method: "idp" })).json().error).toBe("not_signed_yet");
+    expect((await sokolova.signIdp(begun.id, "not-the-password")).ok).toBe(false);
+    expect((await sokolova.signIdp(begun.id)).signed).toBe(begun.id);
+    const signed = (await sokolova.finish(begun.id, { method: "idp" })).json();
     expect(signed).toEqual({ signature: begun.id, method: "idp" });
-    expect((await fatima.send("addDocument", ADD("N-1"), signed.signature)).json().changed).toBe(true);
+    expect((await sokolova.send("addDocument", ADD("N-1"), signed.signature)).json().changed).toBe(true);
     // used: it signs nothing else, and it can't be signed again
-    expect((await fatima.send("addDocument", ADD("N-2"), signed.signature)).statusCode).toBe(428);
-    expect((await fatima.signIdp(begun.id)).error).toBe("no_signature");
+    expect((await sokolova.send("addDocument", ADD("N-2"), signed.signature)).statusCode).toBe(428);
+    expect((await sokolova.signIdp(begun.id)).error).toBe("no_signature");
     // and someone else can't use a signature that isn't theirs
-    const yousef = new Browser(); await yousef.login("d.volkov@gorizont-trade.ru");
-    const other = await fatima.begin();
-    await fatima.signIdp(other.id);
-    expect((await yousef.send("addDocument", ADD("N-3"), other.id)).statusCode).toBe(428);
+    const volkov = new Browser(); await volkov.login("d.volkov@gorizont-trade.ru");
+    const other = await sokolova.begin();
+    await sokolova.signIdp(other.id);
+    expect((await volkov.send("addDocument", ADD("N-3"), other.id)).statusCode).toBe(428);
     // nor start signing it
-    expect((await yousef.signIdp(other.id)).error).toBe("no_signature");
+    expect((await volkov.signIdp(other.id)).error).toBe("no_signature");
   });
 
   it("is bound to the statement: Keycloak's ID token carries its digest, and is kept as the evidence", async () => {
-    const fatima = await freshSession();
-    const begun = await fatima.begin("Approve the declaration", [{ label: "File", value: "SF-26-0412" }]);
+    const sokolova = await freshSession();
+    const begun = await sokolova.begin("Approve the declaration", [{ label: "File", value: "SF-26-0412" }]);
     const before = Math.floor(Date.now() / 1000) - 1;
-    await fatima.signIdp(begun.id);
+    await sokolova.signIdp(begun.id);
     const row = (await pool.query<{ nonce: string; method: string; evidence: { idToken: string; key: JWK; issuer: string; authTime: number } }>("select nonce, method, evidence from signatures where id = $1", [begun.id])).rows[0];
     expect(row.method).toBe("idp");
     const claims = decodeJwt(row.evidence.idToken);
@@ -88,20 +88,20 @@ describe("signing a consequential act", () => {
   });
 
   it("refuses someone else signing in for the person", async () => {
-    await setKcPassword(config, (await pool.query("select kc_id from users where lower(email) = 'd.volkov@gorizont-trade.ru'")).rows[0].kc_id, "yousef-own-password-2026");
-    const fatima = await freshSession();
-    const begun = await fatima.begin();
-    const r = await fatima.throughKeycloak((await fatima.call("GET", `/api/sign/idp/start?id=${begun.id}`)).headers.location as string, { username: "d.volkov@gorizont-trade.ru", password: "yousef-own-password-2026" });
+    await setKcPassword(config, (await pool.query("select kc_id from users where lower(email) = 'd.volkov@gorizont-trade.ru'")).rows[0].kc_id, "volkov-own-password-2026");
+    const sokolova = await freshSession();
+    const begun = await sokolova.begin();
+    const r = await sokolova.throughKeycloak((await sokolova.call("GET", `/api/sign/idp/start?id=${begun.id}`)).headers.location as string, { username: "d.volkov@gorizont-trade.ru", password: "volkov-own-password-2026" });
     expect(r.ok).toBe(false);
     expect(r.location ?? "").not.toMatch(/signed=/);
     expect((await pool.query("select state from signatures where id = $1", [begun.id])).rows[0].state).toBe("pending");
   });
 
   it("names the signature in the ledger, and keeps it unchanged", async () => {
-    const begun = await fatima.begin("Add a note", [{ label: "Number", value: "N-LEDGER" }]);
-    await fatima.signIdp(begun.id);
-    await fatima.finish(begun.id, { method: "idp" });
-    await fatima.send("addDocument", ADD("N-LEDGER"), begun.id);
+    const begun = await sokolova.begin("Add a note", [{ label: "Number", value: "N-LEDGER" }]);
+    await sokolova.signIdp(begun.id);
+    await sokolova.finish(begun.id, { method: "idp" });
+    await sokolova.send("addDocument", ADD("N-LEDGER"), begun.id);
     const ev = (await pool.query<{ body: { by: { sig?: { id: string; digest: string; method: string } } } }>("select body from ledger_events where cmd = 'addDocument' order by at desc limit 1")).rows[0];
     expect(ev.body.by.sig).toEqual({ id: begun.id, digest: begun.digest, method: "idp" });
     const row = (await pool.query("select state, title, command from signatures where id = $1", [begun.id])).rows[0];
@@ -115,46 +115,46 @@ describe("signing a consequential act", () => {
   });
 
   it("signing in again covers the person's next statements in that session for 15 minutes: each shown and confirmed, naming the sign-in it rests on", async () => {
-    const fatima = await freshSession();
-    const first = await fatima.begin("Add a note", [{ label: "Number", value: "N-W1" }]);
+    const sokolova = await freshSession();
+    const first = await sokolova.begin("Add a note", [{ label: "Number", value: "N-W1" }]);
     expect(first.confirmed).toBeUndefined();
-    await fatima.signIdp(first.id);
-    await fatima.finish(first.id, { method: "idp" });
+    await sokolova.signIdp(first.id);
+    await sokolova.finish(first.id, { method: "idp" });
     // the next statement in the same session: no sign-in window, signed on the first one's
-    const next = await fatima.begin("Add a note", [{ label: "Number", value: "N-W2" }]);
+    const next = await sokolova.begin("Add a note", [{ label: "Number", value: "N-W2" }]);
     expect(next.confirmed).toBeDefined();
     expect(next.idp).toBeUndefined();
     expect(Date.parse(next.confirmed!.until) - Date.parse(next.confirmed!.at)).toBe(15 * 60_000);
     const row = (await pool.query<{ state: string; method: string; evidence: { reauthOf: string; authTime: number } }>("select state, method, evidence from signatures where id = $1", [next.id])).rows[0];
     expect(row).toMatchObject({ state: "signed", method: "idp", evidence: { reauthOf: first.id } });
-    expect((await fatima.finish(next.id, { method: "idp" })).json()).toEqual({ signature: next.id, method: "idp" });
-    expect((await fatima.send("addDocument", ADD("N-W2"), next.id)).json().changed).toBe(true);
+    expect((await sokolova.finish(next.id, { method: "idp" })).json()).toEqual({ signature: next.id, method: "idp" });
+    expect((await sokolova.send("addDocument", ADD("N-W2"), next.id)).json().changed).toBe(true);
     // another session of the same person asks for the password again
     const elsewhere = await freshSession();
     expect((await elsewhere.begin("Add a note", [{ label: "Number", value: "N-W3" }])).confirmed).toBeUndefined();
     // and an act on an eBL's title always does
-    expect((await fatima.begin("Endorse the eBL", [{ label: "File", value: "SF-26-0412" }], { name: "endorseEbl", subject: "SF-26-0412" })).confirmed).toBeUndefined();
+    expect((await sokolova.begin("Endorse the eBL", [{ label: "File", value: "SF-26-0412" }], { name: "endorseEbl", subject: "SF-26-0412" })).confirmed).toBeUndefined();
   });
 
   it("is for one act: the command it was begun for, on that file, for that company, and no other", async () => {
     const signed = async (act: { name: string; subject?: string }) => {
-      const begun = await fatima.begin("Add a note", [{ label: "Number", value: "N-ACT" }], act);
-      await fatima.signIdp(begun.id);
-      return (await fatima.finish(begun.id, { method: "idp" })).json().signature as string;
+      const begun = await sokolova.begin("Add a note", [{ label: "Number", value: "N-ACT" }], act);
+      await sokolova.signIdp(begun.id);
+      return (await sokolova.finish(begun.id, { method: "idp" })).json().signature as string;
     };
     // made for a note on another file, or for another act: not this one
-    expect((await fatima.send("addDocument", ADD("N-ACT-1"), await signed({ name: "addDocument", subject: "SF-26-0409" }))).statusCode).toBe(428);
-    expect((await fatima.send("addDocument", ADD("N-ACT-2"), await signed({ name: "approveDeclaration", subject: "SF-26-0412" }))).statusCode).toBe(428);
+    expect((await sokolova.send("addDocument", ADD("N-ACT-1"), await signed({ name: "addDocument", subject: "SF-26-0409" }))).statusCode).toBe(428);
+    expect((await sokolova.send("addDocument", ADD("N-ACT-2"), await signed({ name: "approveDeclaration", subject: "SF-26-0412" }))).statusCode).toBe(428);
     // and nothing that isn't a signed act can be named
-    expect((await fatima.call("POST", "/api/sign/begin", { title: "x", fields: [], act: { name: "cancelShipment" } })).statusCode).toBe(422);
-    expect((await fatima.send("addDocument", ADD("N-ACT-3"), await signed({ name: "addDocument", subject: "SF-26-0412" }))).json().changed).toBe(true);
+    expect((await sokolova.call("POST", "/api/sign/begin", { title: "x", fields: [], act: { name: "cancelShipment" } })).statusCode).toBe(422);
+    expect((await sokolova.send("addDocument", ADD("N-ACT-3"), await signed({ name: "addDocument", subject: "SF-26-0412" }))).json().changed).toBe(true);
   });
 
   it("on a request link, the party signs with its name and the code Sila e-mails to its mailbox; the name names a contact Sila knew only by e-mail", async () => {
     // the importer adds a supplier that isn't on Sila, by its e-mail, and opens a file with it
     const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
-    const supplier = (await fatima.cmd("inviteOrg", ["Shenzhen Brightway Lighting Co., Ltd.", "CN", "docs@brightway-lighting.example"])).json().result as string;
-    const file = (await fatima.cmd("createShipment", [{ mode: "sea", country: "CN",
+    const supplier = (await sokolova.cmd("inviteOrg", ["Shenzhen Brightway Lighting Co., Ltd.", "CN", "docs@brightway-lighting.example"])).json().result as string;
+    const file = (await sokolova.cmd("createShipment", [{ mode: "sea", country: "CN",
       locode: "CNSNZ", post: "spb", etd: day(5), eta: day(26), exporter: supplier, currency: "USD", incoterm: "CFR Saint Petersburg", share: false, codes: ["9405420039"],
       // paid in advance: a sea waybill, no eBL, so the supplier works from its link without registering
       payment: "advance" }])).json().result as string;
@@ -201,13 +201,13 @@ describe("signing a consequential act", () => {
 
   it("on a bank's link, the bank signs with the code Sila e-mails to the bank: holding the link isn't enough", async () => {
     // a document on the file to send the bank
-    expect((await fatima.cmd("addDocument", ADD("N-BANK"))).json().changed).toBe(true);
+    expect((await sokolova.cmd("addDocument", ADD("N-BANK"))).json().changed).toBe(true);
     const docs = (await pool.query<{ id: string }>("select id from docs where data::text like '%N-BANK%'")).rows.map((r) => r.id);
     expect(docs).toHaveLength(1);
     // the bank is named by an address at the bank, not one the importer picks
-    const away = await fatima.cmd("shareWithBank", ["SF-26-0412", { name: "Volga Credit Bank", email: "volgacredit.tf@gmail.com", country: "RU" }, [docs[0]], []]);
+    const away = await sokolova.cmd("shareWithBank", ["SF-26-0412", { name: "Volga Credit Bank", email: "volgacredit.tf@gmail.com", country: "RU" }, [docs[0]], []]);
     expect(away.json().refused).toBe("not_the_banks_email");
-    const token = (await fatima.cmd("shareWithBank", ["SF-26-0412", { name: "Volga Credit Bank", email: "tradefinance@volgacredit.com", country: "RU" }, [docs[0]], []])).json().result as string;
+    const token = (await sokolova.cmd("shareWithBank", ["SF-26-0412", { name: "Volga Credit Bank", email: "tradefinance@volgacredit.com", country: "RU" }, [docs[0]], []])).json().result as string;
     // the importer sent the link and can open it, as the bank can
     const holder = new Browser(); holder.link = token;
     const codeOf = async () => (await pool.query<{ payload: { to: string; data: { code: string } } }>("select payload from outbox where kind = 'account' and payload->>'template' = 'signCode' order by id desc limit 1")).rows[0].payload;

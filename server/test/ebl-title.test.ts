@@ -11,7 +11,7 @@ import { seesDoc, usersOf } from "@core/view";
 import type { BankAct, BankSet, Doc, State } from "@core/types";
 
 // Title to an eBL follows the bill's form and how the goods are paid for (research/26): to order, it passes by
-// endorsement (Maritime Commercial Law, Art. 178); under a credit through the nominated and the issuing bank (UCP 600,
+// endorsement (КТМ РФ ст. 148); under a credit through the nominated and the issuing bank (UCP 600,
 // Art. 7, 12, 15), under a collection through the remitting and the collecting bank (URC 522, Art. 3, 7), otherwise from
 // the shipper to the buyer. A bank acts under its own reference and returns documents it refuses (UCP 600, Art. 16).
 

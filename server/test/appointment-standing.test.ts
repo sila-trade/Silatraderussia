@@ -14,7 +14,7 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // A broker's appointment is the importer's, signed once: the owner's authorisation for the customs procedures of every
-// shipment it gives that broker (EAEU Common Customs Law Arts. 110–111), until either ends it, with no period of Sila's.
+// shipment it gives that broker (ТК ЕАЭС ст. 401, 405), until either ends it, with no period of Sila's.
 // No appointment per shipment (the owner, 7 November): an importer works with several brokers, each file with whichever
 // it chooses, and each file the broker takes holds a copy of the appointment in force.
 

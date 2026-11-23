@@ -22,7 +22,7 @@ beforeAll(async () => {
   loadTariffFile(tariffPath());
   await loadScenario(pool, "demo");
   app = await buildApp({ ...loadConfig(), LOG_LEVEL: "silent" }, pool);
-  user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('khalid@keys.example', 'Khalid', now()) returning id")).rows[0].id;
+  user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('orlov@keys.example', 'Khalid', now()) returning id")).rows[0].id;
   await pool.query("update people set user_id = $1 where id = 'p-orlov'", [user]);
   const s = await createSession(pool, user, { mfaDone: true, person: "p-orlov" });
   cookie = `sila_session=${s.token}`; session = s.id;

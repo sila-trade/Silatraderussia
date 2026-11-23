@@ -74,10 +74,10 @@ const checksum = (v) => sha(canonical(v));
   // DCSA's own example document, consigned (to order) to Gorizont by its code on Sila, as a Russian import needs
   const example = spec.paths["/v3/envelopes"].post.requestBody.content["application/json"].examples.regularSTDExample.value.transportDocument;
   const td = { ...example, transportDocumentReference: "ZTST26BL000417",
-    documentParties: { ...example.documentParties, consignee: { partyName: "Gorizont Trading LLC", eblPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: "gorizont" }] } } };
+    documentParties: { ...example.documentParties, consignee: { partyName: "Gorizont Trade LLC", eblPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: "gorizont" }] } } };
   const tdSum = checksum(td), at = new Date().toISOString();
   const party = (name, platform, code) => ({ partyName: name, eblPlatform: platform, identifyingCodes: [{ codeListProvider: platform, partyCode: code }] });
-  const shipper = party("Everbright Lighting Co., Ltd.", CODE, "ebl-1"), gorizont = party("Gorizont Trading LLC", SILA, "gorizont");
+  const shipper = party("Everbright Lighting Co., Ltd.", CODE, "ebl-1"), gorizont = party("Gorizont Trade LLC", SILA, "gorizont");
   const e1 = sign({ eblPlatform: CODE, transportDocumentChecksum: tdSum, issuanceManifestSignedContent: sign({ documentChecksum: tdSum, issueToChecksum: checksum({ partyName: shipper.partyName, sendToPlatform: CODE, identifyingCodes: shipper.identifyingCodes }) }),
     transactions: [{ actionCode: "ISSUE", actor: party("Mediterranean Shipping Company", CODE, "msc"), recipient: shipper, actionDateTime: at },
       { actionCode: "ENDORSE_TO_ORDER", actor: shipper, recipient: gorizont, actionDateTime: at }, { actionCode: "TRANSFER", actor: shipper, recipient: gorizont, actionDateTime: at }] });
@@ -94,7 +94,7 @@ const checksum = (v) => sha(canonical(v));
   const browser = await chromium.launch();
   const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const imp = await c.newPage(); imp.on("pageerror", (e) => errs.push(e.message));
   await c.addInitScript(() => localStorage.setItem("lang", "en"));
-  await kc.signIn(imp, "fatima@gorizonttrade.ru", PW, /\/trade\/$/);
+  await kc.signIn(imp, "sokolova@gorizonttrade.ru", PW, /\/trade\/$/);
   // her passkey, added on Keycloak's own page: Chromium's virtual authenticator stands in for her laptop's fingerprint
   // reader, and the name it asks for is the one she types
   const cdp = await c.newCDPSession(imp);

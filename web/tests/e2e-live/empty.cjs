@@ -66,7 +66,7 @@ const out = [];
     return ask;
   };
   const brk = await page();
-  ok(await register(brk, /Customs brokerage/, { name: "Oazis Customs Clearance", cr: "CR 518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "CB-2026-0417", person: "Kirill Morozov", role: "Licensed broker", personEmail: "khalid@oazis.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
+  ok(await register(brk, /Customs brokerage/, { name: "Oazis Customs Clearance", cr: "CR 518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "CB-2026-0417", person: "Kirill Morozov", role: "Licensed broker", personEmail: "orlov@oazis.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
   ok(/\/broker\//.test(brk.url()) && /Oazis/.test(await brk.locator("body").innerText()), "it confirms and lands in the broker workspace");
 
   const imp = await page();

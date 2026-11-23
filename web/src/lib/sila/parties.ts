@@ -266,7 +266,7 @@ export function titleNext(st: Pick<State, "orgs">, s: Shipment, e: { form: "to_o
     path.splice(path.length - 1, 0, { org: held, why: b("The bank the goods are consigned to, which releases them to the buyer", "البنك المرسلة إليه البضاعة، الذي يفرج عنها للمشتري", "Банк, на имя которого отгружены товары и который выдает их покупателю"), cite: [...urc("10"), ...mar("146")] });
   let steps = path.filter((p) => !!p.org);
   // a straight bill passes by hand along the same path, from the shipper it is issued to, and stops at the consignee it
-  // names: that one surrenders it, or (a bank) releases the goods (Maritime Commercial Law, Art. 177, 178(1), 185)
+  // names: that one surrenders it, or (a bank) releases the goods (КТМ РФ ст. 142, 148, 158)
   if (e.form === "straight" && consignee) { const end = steps.findIndex((p) => p.org === consignee); if (end >= 0) steps = steps.slice(0, end + 1); }
   const at = steps.findIndex((p) => p.org === holder);
   // the next one on the path is the step expected; the holder may pass a later one (its title, its risk), never the

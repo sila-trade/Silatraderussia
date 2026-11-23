@@ -54,10 +54,10 @@ describe("e-mail through Brevo", () => {
   it("sends an account's e-mail before the files' waiting ahead of it: someone is waiting for their code", async () => {
     // (a backlog of file e-mails, then a signing code)
     for (let i = 0; i < 3; i++) await pool.query("insert into outbox (kind, ref, payload) values ('mail', $1, $2)", [`ML-BACKLOG-${i}`, { mail: `ML-BACKLOG-${i}` }]);
-    await queueMail(pool, "sara@ningbo-lights.com.cn", "signCode", { code: "123456", org: { en: "Ningbo Lights", ar: "Ningbo Lights" } });
+    await queueMail(pool, "smirnova@ningbo-lights.com.cn", "signCode", { code: "123456", org: { en: "Ningbo Lights", ar: "Ningbo Lights" } });
     const before = got.length;
     expect(await drainOutbox(pool, config(), quiet, 1)).toBe(1);
-    expect(got.slice(before).map((g) => (g.body.to as { email: string }[])[0].email)).toEqual(["sara@ningbo-lights.com.cn"]);
+    expect(got.slice(before).map((g) => (g.body.to as { email: string }[])[0].email)).toEqual(["smirnova@ningbo-lights.com.cn"]);
     expect((await pool.query("select count(*)::int as n from outbox where kind = 'mail' and status = 'pending'")).rows[0].n).toBe(3);
     await pool.query("delete from outbox where kind = 'mail'");
   });

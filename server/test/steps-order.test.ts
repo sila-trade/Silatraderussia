@@ -139,7 +139,7 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     before(id, "credit", "shipping");
     before(id, "shipping", "payment");
     before(id, "supplier", "payment");
-    // (the delivery order is issued against the original bill the bank releases once paid: Maritime Law Art. 178, 185)
+    // (the delivery order is issued against the original bill the bank releases once paid: КТМ РФ ст. 148, 158)
     before(id, "payment", "arrival");
   });
 

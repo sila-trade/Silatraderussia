@@ -12,7 +12,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // today (documents due today or overdue, goods arriving today), then what is new.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const fatima = { org: "gorizont", person: "p-sokolova" }, yousef = { org: "gorizont", person: "p-volkov" };
+const sokolova = { org: "gorizont", person: "p-sokolova" }, volkov = { org: "gorizont", person: "p-volkov" };
 const FILE = { mode: "sea" as const, country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], payment: "open" as const, billKind: "swb" as const, share: false };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
@@ -33,12 +33,12 @@ beforeEach(() => {
 
 describe("each person's morning e-mail, about their own work", () => {
   it("records who worked a file, by the file their act names, each company seeing only its own", () => {
-    const a = as(fatima, () => COMMANDS.createShipment(st, fatima, FILE) as string);
+    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, FILE) as string);
     expect(file(a).workers).toEqual({ gorizont: ["p-sokolova"] });
-    as(yousef, () => COMMANDS.updateDates(st, yousef, a, "2026-10-05T09:00:00.000Z", "2026-10-25T09:00:00.000Z"), a);
+    as(volkov, () => COMMANDS.updateDates(st, volkov, a, "2026-10-05T09:00:00.000Z", "2026-10-25T09:00:00.000Z"), a);
     expect(file(a).workers).toEqual({ gorizont: ["p-sokolova", "p-volkov"] });
     // the broker's people on it are the broker's to see
-    as(yousef, () => COMMANDS.chooseBroker(st, yousef, a, "tpartner", false), a);
+    as(volkov, () => COMMANDS.chooseBroker(st, volkov, a, "tpartner", false), a);
     as({ org: "tpartner", person: "p-kozlova" }, () => COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-kozlova" }, a), a);
     // Sila's staff acting on it work no file of theirs
     noteWork(st, { org: "sila", person: "p-grigorieva" }, [a]);
@@ -49,9 +49,9 @@ describe("each person's morning e-mail, about their own work", () => {
   });
 
   it("tells each person of their own files, and everyone of a file nobody at the company has worked yet", () => {
-    const a = as(fatima, () => COMMANDS.createShipment(st, fatima, FILE) as string);
-    const b = as(yousef, () => COMMANDS.createShipment(st, yousef, FILE) as string);
-    const c = COMMANDS.createShipment(st, fatima, FILE) as string;
+    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, FILE) as string);
+    const b = as(volkov, () => COMMANDS.createShipment(st, volkov, FILE) as string);
+    const c = COMMANDS.createShipment(st, sokolova, FILE) as string;
     delete file(c).workers;
     news("gorizont", a, "On Fatima's file"); news("gorizont", b, "On Yousef's file"); news("gorizont", c, "On nobody's file");
     const ms = morning();
@@ -69,13 +69,13 @@ describe("each person's morning e-mail, about their own work", () => {
   it("a company of one: its one person hears of all of its files", () => {
     const one = Object.values(st.people).filter((p) => p.org === "gorizont" && p.id !== "p-sokolova");
     for (const p of one) p.left = AT;
-    const a = as(fatima, () => COMMANDS.createShipment(st, fatima, FILE) as string);
+    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, FILE) as string);
     news("gorizont", a, "On the file");
     expect(of(morning(), "p-sokolova")!.lines!.map((l) => l.en)).toContain(`On the file: ${a}`);
   });
 
   it("leads with what is the person's to do today, then what is new", () => {
-    const a = as(fatima, () => COMMANDS.createShipment(st, fatima, FILE) as string);
+    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, FILE) as string);
     // a document the importer owes, overdue, and the goods arriving today
     // (one the importer was sent back to correct: something it can do now)
     const it = file(a).checklist.find((i) => i.owner === "gorizont" && isOpen(i) && i.type !== "MANDATE")!;

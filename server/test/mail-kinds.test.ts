@@ -45,7 +45,7 @@ describe("an importer bringing its customs broker to Sila", () => {
     // it registers from its link, into the company the importer created; the importer is e-mailed to sign
     const n = st.mails.length;
     const reg = COMMANDS.registerCompany(st, null, { kind: "broker", name: "Rodnik Customs Brokerage", cr: "CR-77101", city: "Russia", email: "ops@rodnik-brokers.ru", licence: "0384/00",
-      person: { name: "Yuri Rogov", role: "Licensed broker", email: "yousef@rodnik-brokers.ru" } }, broker);
+      person: { name: "Yuri Rogov", role: "Licensed broker", email: "volkov@rodnik-brokers.ru" } }, broker);
     expect(reg.org).toBe(broker);
     expect(st.orgs[broker]).toMatchObject({ member: true, verified: "pending" });
     const told = fresh(n).filter((m) => m.to === "gorizont");
@@ -61,7 +61,7 @@ describe("an importer bringing its customs broker to Sila", () => {
     // the importer signs the appointment: the broker's people are e-mailed at once, to answer it
     const m2 = st.mails.length;
     COMMANDS.appointBroker(st, imp, broker, true);
-    expect(fresh(m2)).toEqual([expect.objectContaining({ to: broker, person: reg.person, email: "yousef@rodnik-brokers.ru", kind: "appointment_asked", href: "/broker/requests/" })]);
+    expect(fresh(m2)).toEqual([expect.objectContaining({ to: broker, person: reg.person, email: "volkov@rodnik-brokers.ru", kind: "appointment_asked", href: "/broker/requests/" })]);
     // the broker accepts: the importer's people hear it
     const m3 = st.mails.length;
     COMMANDS.acceptAppointment(st, { org: broker, person: reg.person }, "gorizont");

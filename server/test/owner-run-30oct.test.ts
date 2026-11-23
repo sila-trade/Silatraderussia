@@ -34,7 +34,7 @@ describe("a file waiting for its broker to take it", () => {
 });
 
 describe("a message to a person", () => {
-  const khalid = { org: "tpartner", person: "p-orlov" }, yousef = { org: "gorizont", person: "p-volkov" };
+  const orlov = { org: "tpartner", person: "p-orlov" }, volkov = { org: "gorizont", person: "p-volkov" };
   const hi = { en: "Khalid, a word about the next shipment", ar: "خالد، كلمة عن الشحنة القادمة" };
 
   it("is written to them, and e-mailed to them alone", () => {
@@ -49,9 +49,9 @@ describe("a message to a person", () => {
   });
 
   it("is marked read by the person it was written to, not a colleague", () => {
-    COMMANDS.sendMessage(st, khalid, "gorizont", { en: "Fatima, the invoice is fine", ar: "فاطمة، الفاتورة سليمة" }, undefined, undefined, "p-sokolova");
+    COMMANDS.sendMessage(st, orlov, "gorizont", { en: "Fatima, the invoice is fine", ar: "فاطمة، الفاتورة سليمة" }, undefined, undefined, "p-sokolova");
     const m = st.messages[st.messages.length - 1];
-    COMMANDS.readMessages(st, yousef, "tpartner");
+    COMMANDS.readMessages(st, volkov, "tpartner");
     expect(m.read).toBe(false);
     COMMANDS.readMessages(st, imp, "tpartner", undefined, "p-orlov");
     expect(m.read).toBe(true);

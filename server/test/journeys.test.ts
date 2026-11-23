@@ -1911,7 +1911,7 @@ function entered(type: string, part?: number): Entered {
   const stated = (off ? dated.map((l, i) => (i ? l : { ...l, qty: 90, value: 900 })).slice(0, Math.max(1, dated.length - 1)) : dated)
     .map((l) => ({ ...l, ...(elsewhere ? { origin: elsewhere } : {}), ...(recoded && SIBLING[l.hs ?? ""] ? { hs: SIBLING[l.hs!] } : {}), ...(cheaper ? { unitPrice: 9, value: l.qty * 9 } : {}) }));
   // (under a credit, the invoice made out to the importer by its legal name; or, the turn, to another buyer until corrected)
-  const buyerName = type === "INV" && s.payment === "lc" ? (pace === "invoice-other-buyer" && !once.has("buyer-corrected") ? "Al Rawdah Foods Co." : `${st.orgs[s.importer].name.en} W.L.L.`) : undefined;
+  const buyerName = type === "INV" && s.payment === "lc" ? (pace === "invoice-other-buyer" && !once.has("buyer-corrected") ? "Kolos Foods Co." : st.orgs[s.importer].name.en) : undefined;
   // (flawed: the first line's amount isn't its quantity times its price, its code is no line of the EAEU tariff (a code
   // with the same six digits would take the file's own), and the invoice states another Incoterms rule than the file's)
   if (type === "INV" && flaw) {
@@ -2505,7 +2505,7 @@ function moveOnce(): boolean {
     if (first && second) {
       // (a colleague added in their place first, who signs in and joins)
       taking(imp, `${first.name.en} adds a colleague, who joins; then leaves: ${second.name.en} is made admin, and removes ${owns(first.name.en)} access`, () => {
-        const joins = COMMANDS.addMember(st, { org: imp, person: first.id }, { name: "Natalia Savelyeva", email: "noura@gorizont-trade.ru" })!;
+        const joins = COMMANDS.addMember(st, { org: imp, person: first.id }, { name: "Natalia Savelyeva", email: "ivanova@gorizont-trade.ru" })!;
         COMMANDS.joined(st, { org: imp, person: joins });
         COMMANDS.setAccess(st, { org: imp, person: first.id }, second.id, { admin: true }); COMMANDS.removeMember(st, { org: imp, person: second.id }, first.id);
       });
@@ -2524,7 +2524,7 @@ function moveOnce(): boolean {
   if (pace === "details-changed" && !turned && started) {
     taking("sila", `corrects ${owns(nm(s.exporter))} name; ${nm(imp)} updates its contact, its customs code and a person's own e-mail`, () => {
       COMMANDS.editOrg(st, actor("sila"), s.exporter, { name: `${st.orgs[s.exporter].name.en} Ltd`, email: st.orgs[s.exporter].email });
-      COMMANDS.setContact(st, actor(imp), "trade@gorizont-trade.ru"); COMMANDS.setCustomsCode(st, actor(imp), "KW-IMP-77120"); COMMANDS.setOwnEmail(st, actor(imp), "fatima.m@gorizont-trade.ru");
+      COMMANDS.setContact(st, actor(imp), "trade@gorizont-trade.ru"); COMMANDS.setCustomsCode(st, actor(imp), "KW-IMP-77120"); COMMANDS.setOwnEmail(st, actor(imp), "sokolova.m@gorizont-trade.ru");
     });
     return true;
   }
@@ -2661,7 +2661,7 @@ function moveOnce(): boolean {
   if (s.awaitingBroker && !s.broker && !st.orgs[s.awaitingBroker].member) {
     const b = s.awaitingBroker;
     doing(b, "registers from Sila's e-mail", () => COMMANDS.registerCompany(st, null, { kind: "broker", name: "Najm Customs Brokerage", cr: "CR-77120", city: "Russia", email: "ops@najm-brokerage.example",
-      licence: "FCS-BL-4410", person: { name: "Grigory Zvezdin", role: "Licensed customs broker", email: "hamad@najm-brokerage.example" } }, b));
+      licence: "FCS-BL-4410", person: { name: "Grigory Zvezdin", role: "Licensed customs broker", email: "akuznetsov@najm-brokerage.example" } }, b));
     return true;
   }
   // the client names the supplier of the file its broker opened for it
@@ -3101,8 +3101,8 @@ function moveOnce(): boolean {
       const [what, kind, note, terms]: [string, UnpaidInstruction, string, Parameters<typeof COMMANDS.instructCollection>[6]] =
         held ? ["instructs the bank to return the documents after all", "return", "The buyer won't pay after all", {}]
         : pace === "unpaid-held" || pace === "held-returned" || pace === "dishonoured-held" ? [`instructs the bank to hold ${pace === "dishonoured-held" ? "the accepted draft" : "the documents"} while the buyer may still pay`, "hold", "Hold them: the buyer says it pays next week", {}]
-        : pace === "unpaid-delivered" ? ["instructs the bank to release the documents to another buyer, against payment", "deliver", "", { to: "Al Rawdah Foods, Russia", against: 800 }]
-        : pace === "unpaid-delivered-free" ? ["instructs the bank to release the documents to another buyer, free of payment", "deliver", "", { to: "Al Rawdah Foods, Russia" }]
+        : pace === "unpaid-delivered" ? ["instructs the bank to release the documents to another buyer, against payment", "deliver", "", { to: "Kolos Foods, Russia", against: 800 }]
+        : pace === "unpaid-delivered-free" ? ["instructs the bank to release the documents to another buyer, free of payment", "deliver", "", { to: "Kolos Foods, Russia" }]
         : pace === "unpaid-returned" || second ? ["instructs the bank to return the documents", "return", "", {}]
         : pace === "dishonoured" || pace === "unpaid-protested" ? ["instructs the bank to have the draft protested", "protest", "", {}]
         : ["instructs the bank to present the documents again for less", "amend", "Agreed with the buyer", { amount: 900 }];
@@ -3204,7 +3204,7 @@ function moveOnce(): boolean {
   if (pace === "space-closed" && !turned && s.bank && s.bankSettled && bankSpace(st, s, s.bank) && !bankAtWork(st, s, s.bank)) { const k = s.bank; taking(imp, `closes ${owns(nm(k))} space`, () => COMMANDS.closeBankSpace(st, actor(imp), id, k)); return true; }
   // the documents back unpaid, the goods consigned to the bank: the seller instructs it on them, and the bank releases
   // them where it names (owner, 13 November)
-  if (rules.instructsBankOnGoods(st, s, actor(s.exporter)) && !s.bankHold!.instruction) { doing(s.exporter, "instructs the bank to release the goods to another buyer", () => COMMANDS.instructBankOnGoods(st, actor(s.exporter), id, "release", "Al Rawdah Foods, Russia")); return true; }
+  if (rules.instructsBankOnGoods(st, s, actor(s.exporter)) && !s.bankHold!.instruction) { doing(s.exporter, "instructs the bank to release the goods to another buyer", () => COMMANDS.instructBankOnGoods(st, actor(s.exporter), id, "release", "Kolos Foods, Russia")); return true; }
   if (s.bankHold?.instruction?.kind === "release" && !s.bankHold.released && rules.canReleaseGoods(st, s, actor(s.bankHold.bank))) { doing(s.bankHold.bank, "releases the goods where the seller instructed", () => COMMANDS.releaseGoods(st, actor(s.bankHold!.bank), id, `QB-G-${step}`, s.bankHold!.instruction!.to)); return true; }
   // goods consigned to the bank: it releases them once it released the documents
   if (s.bankHold && !s.bankHold.released && set?.acts?.some((x) => x.kind === "released" || x.kind === "accepted")) { doing(s.bankHold.bank, "releases the goods", () => COMMANDS.releaseGoods(st, actor(s.bankHold!.bank), id, `QB-G-${step}`)); return true; }
@@ -3708,7 +3708,7 @@ on("paths")("the paths that go wrong", () => {
   it("a client its broker invites to Sila registers, gives its papers, is verified, signs the appointment, and opens its first file with that broker", () => {
     const k = COMMANDS.inviteClient(st, actor("tpartner"), "Volga Trading", "ops@severput-trading.example")!;
     const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Volga Trading", cr: "1027700055120", city: "Moscow", email: "ops@severput-trading.example", licence: "", customsCode: "7701055120",
-      person: { name: "Natalia Volkova", role: "Director", email: "noura@severput-trading.example" } }, k);
+      person: { name: "Natalia Volkova", role: "Director", email: "ivanova@severput-trading.example" } }, k);
     const me = { org: k, person: reg.person };
     for (const t of rules.papersMissing(st, k)) COMMANDS.addPaper(st, me, t, PDF(`${t}.pdf`), { number: `${t}-55120`, validUntil: iso(AT + 400 * DAY) } as Entered, t === "SIG" ? { signatories: ["Natalia Volkova"] } : undefined);
     const v = st.verifications.find((x) => x.org === k && !x.person && x.state === "pending_review")!;
@@ -4064,7 +4064,7 @@ on("paths")("the paths that go wrong", () => {
     expect(titleOf("ningbo")).not.toMatch(/^Send the originals/);
     expect(originalsOwed(st, file())).toBeUndefined();
     upTo(() => !!file().checklist.find((i) => i.type === "BL")?.doc);
-    expect(titleOf("ningbo")).toMatch(asRe(/^Send the originals to Gorizont Trade$|^Send the original health certificate and the original phytosanitary certificate to Gorizont Trade$/));
+    expect(titleOf("ningbo")).toMatch(asRe(/^Send the originals to Gorizont Trade$|^Send the original (health certificate and the original )?phytosanitary certificate to Gorizont Trade$/));
   });
 
   it("a credit's originals that reach the bank after the last day for presenting are on the file for the bank to decide", () => {
@@ -4143,17 +4143,17 @@ on("paths")("the paths that go wrong", () => {
     COMMANDS.refuseCollection(st, actor("gorizont"), id, set.id, "We cancelled the order");
     COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "unpaid", "QB-U");
     expect(() => COMMANDS.instructCollection(st, actor("ningbo"), id, set.id, "deliver", "", {})).toThrow(expect.objectContaining({ code: "no_party" }));
-    COMMANDS.instructCollection(st, actor("ningbo"), id, set.id, "deliver", "", { to: "Al Rawdah Foods, Russia", against: 800 });
-    expect(titleOf("severny")).toBe("Release the documents to Al Rawdah Foods, Russia");
+    COMMANDS.instructCollection(st, actor("ningbo"), id, set.id, "deliver", "", { to: "Kolos Foods, Russia", against: 800 });
+    expect(titleOf("severny")).toBe("Release the documents to Kolos Foods, Russia");
     expect(nextActs(file(), sets()[0], st.bankSets)).toContain("delivered");
     COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "delivered", "QB-D");
     // the importer may cancel only once the proceeds are with the seller
     expect(planOf("gorizont")).toMatchObject({ tone: "wait", title: as("Severny Kapital Bank released the documents to another party") });
     expect(planOf("gorizont")?.offline).toBeUndefined();
     expect(st.mails.some((m) => m.to === "gorizont" && /released the documents to another party/.test(m.subject.en))).toBe(true);
-    expect(titleOf("ningbo")).toMatch(asRe(/^Released to Al Rawdah Foods, Russia$|^Waiting for Severny Kapital Bank to remit the proceeds/));
+    expect(titleOf("ningbo")).toMatch(asRe(/^Released to Kolos Foods, Russia$|^Waiting for Severny Kapital Bank to remit the proceeds/));
     expect(titleOf("severny")).toMatch(/^Remit the proceeds/);
-    expect(bodyOf("severny")).toMatch(/^Al Rawdah Foods, Russia paid/);
+    expect(bodyOf("severny")).toMatch(/^Kolos Foods, Russia paid/);
     COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "remitted", "QB-M");
     expect(file().bankSettled).toBeTruthy();
     expect(planOf("gorizont")?.tone).toMatch(asRe(/^(fix|do)$/));
@@ -4392,7 +4392,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     const dlv = file().checklist.find((i) => i.type === "DO")!;
     expect(submitBlockers(st, file(), actor("gma"), dlv).map((x) => x.code)).not.toContain("ebl_not_surrendered");
     // (the line's paper set reaches the holder by courier: the agent waits until the importer records it in hand)
-    expect(planOf("gma")).toMatchObject({ tone: "wait", title: expect.stringMatching(/^Waiting for an original bill of lading$|^Waiting for Gorizont Trading to receive the original bills of lading$/) });
+    expect(planOf("gma")).toMatchObject({ tone: "wait", title: expect.stringMatching(/^Waiting for an original bill of lading$|^Waiting for Gorizont Trade to receive the original bills of lading$/) });
     COMMANDS.receiveBills(st, actor("gorizont"), id);
     expect(bodyOf("gma")).toMatch(/original bill of lading/);
   });
@@ -4418,7 +4418,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     COMMANDS.endorseEbl(st, actor("ningbo"), id, ebl()!.id, true);
     now = ETA + DAY;
     expect(planOf("gma")?.tone).toBe("wait");
-    expect(titleOf("gma")).toMatch(/^Waiting for the eBL's surrender$|^Waiting for Gorizont Trading to surrender the eBL$/);
+    expect(titleOf("gma")).toMatch(/^Waiting for the eBL's surrender$|^Waiting for Gorizont Trade to surrender the eBL$/);
     expect(planOf("gorizont")).toMatchObject({ tone: "do", title: expect.stringMatching(/^Surrender the eBL (to Pearl Eurasia Line )?for the delivery order$/), primary: { kind: "surrender", label: as("Surrender to Pearl Eurasia Line") } });
     COMMANDS.surrenderEbl(st, actor("gorizont"), id, ebl()!.id);
     expect(ebl()?.ebl?.ask).toMatchObject({ why: "delivery", to: "pearl" });
@@ -4435,7 +4435,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     COMMANDS.endorseEbl(st, actor("ningbo"), id, ebl()!.id, true);
     now = ETA + DAY;
     expect(planOf("pearl")).toMatchObject({ tone: "wait", primary: { kind: "message", org: "gorizont" } });
-    expect(titleOf("pearl")).toMatch(/^Waiting for the eBL's surrender to you$|^Waiting for Gorizont Trading to surrender the eBL$/);
+    expect(titleOf("pearl")).toMatch(/^Waiting for the eBL's surrender to you$|^Waiting for Gorizont Trade to surrender the eBL$/);
   });
 
   it("the port agent on Sila takes the surrender, accepts it, and issues the delivery order after it, not before", () => {

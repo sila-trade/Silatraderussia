@@ -85,7 +85,7 @@ describe("an e-mail goes once", () => {
     await new Promise<void>((r) => closed.listen(0, "127.0.0.1", r));
     const port = (closed.address() as AddressInfo).port;
     await new Promise<void>((r) => closed.close(() => r()));
-    await one("noura@alsanabel.ru");
+    await one("ivanova@alsanabel.ru");
     expect(await drainOutbox(pool, config(`http://127.0.0.1:${port}`), quiet)).toBe(0);
     expect(await row()).toMatchObject({ status: "pending", attempts: 1 });
     await later();
@@ -95,7 +95,7 @@ describe("an e-mail goes once", () => {
 
   it("is never sent again when the provider took it but no answer came back", async () => {
     mode = "drop";
-    await one("fahad@volgastar.ru");
+    await one("petrov@volgastar.ru");
     expect(await drainOutbox(pool, config(), quiet)).toBe(0);
     const r = await row();
     expect(r.status).toBe("unsure");
@@ -146,7 +146,7 @@ describe("an e-mail goes once", () => {
         for (const subject of ["Packing list submitted · SF-26-0950", "Commercial invoice submitted · SF-26-0950"]) {
           const id = `ML-ONCE-${ids.length}-${Date.now()}`;
           await q.query("insert into mails (id, data, version, to_org, at) values ($1, $2, 1, 'gorizont', now())", [id,
-            { id, at: new Date().toISOString(), to: "gorizont", email: "fatima@volgastar.ru", shipment: "SF-26-0950", subject: { en: subject, ar: subject }, body: { en: "", ar: "" }, kind: "received", href: "/trade/" }]);
+            { id, at: new Date().toISOString(), to: "gorizont", email: "sokolova@volgastar.ru", shipment: "SF-26-0950", subject: { en: subject, ar: subject }, body: { en: "", ar: "" }, kind: "received", href: "/trade/" }]);
           ids.push(id);
         }
         await queueWorkflowMails(q, ids, "link:REQ-once");
@@ -218,7 +218,7 @@ describe("through an SMTP server, the same", () => {
     expect(await row()).toMatchObject({ status: "pending", attempts: 1 });
     await pool.query("delete from outbox");
     smtpMode = "drop";
-    await one("fahad@volgastar.ru");
+    await one("petrov@volgastar.ru");
     expect(await drainOutbox(pool, smtpConfig(), quiet)).toBe(0);
     expect((await row()).status).toBe("unsure");
     smtpMode = "ok";

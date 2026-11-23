@@ -41,7 +41,7 @@ const LC = (f, rules = "UCP 600") => `اعتماد مستندي غير قابل 
 // ------------------------------------------------------------------ the papers packs 17 to 22 didn't need
 
 /** The customs declaration at the EAEU's first point of entry: the goods entered Saudi Arabia and paid duty there, so
- * they move into Russia without duty again (EAEU Common Customs Law, the single point of entry). */
+ * they move into Russia without duty again (ТК ЕАЭС: the EAEU's single customs territory). */
 function entryDeclaration(f, { what }) {
   const e = f.entry;
   return {

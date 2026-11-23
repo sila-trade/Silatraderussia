@@ -36,7 +36,7 @@ const SANABEL = {
 };
 const RAWABI = {
   kind: /Trading company/, name: "Rawabi Office Systems Co.", nameAr: "شركة روابي لأنظمة المكاتب", cr: "CR 389217", city: "Kotlyakovo", email: "info@rawabioffice.example", licence: "IL-2026-208731",
-  person: "Boris Kotov", role: "Managing partner", personEmail: "bader@rawabioffice.example",
+  person: "Boris Kotov", role: "Managing partner", personEmail: "smirnov@rawabioffice.example",
   colleague: { name: "Anna Savelyeva", email: "hanan@rawabioffice.example", title: "Purchasing manager" },
   color: "#2f4d8c", addr: ["Kotlyakovo, Block 2, Street 21, Building 9", "Russia"],
 };

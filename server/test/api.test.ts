@@ -125,14 +125,14 @@ describe("signing in", () => {
     expect((await b.login("a.orlov@tampartner.ru", "not-the-password-1")).ok).toBe(false);
   });
   it("a message to a person: only the two of them read it, colleagues on either side don't", async () => {
-    const fatima = new Browser(), khalid = new Browser(), mona = new Browser(), yousef = new Browser();
-    await fatima.login("e.sokolova@gorizont-trade.ru"); await khalid.login("a.orlov@tampartner.ru");
-    await mona.login("m.kozlova@tampartner.ru"); await yousef.login("d.volkov@gorizont-trade.ru");
+    const sokolova = new Browser(), orlov = new Browser(), kozlova = new Browser(), volkov = new Browser();
+    await sokolova.login("e.sokolova@gorizont-trade.ru"); await orlov.login("a.orlov@tampartner.ru");
+    await kozlova.login("m.kozlova@tampartner.ru"); await volkov.login("d.volkov@gorizont-trade.ru");
     const say = { en: "Khalid, a word about the next shipment", ar: "خالد، كلمة عن الشحنة القادمة" };
-    expect((await fatima.cmd("sendMessage", ["tpartner", say, null, null, "p-orlov"])).json().changed).toBe(true);
+    expect((await sokolova.cmd("sendMessage", ["tpartner", say, null, null, "p-orlov"])).json().changed).toBe(true);
     const sees = async (b: InstanceType<typeof Browser>) => ((await b.call("GET", "/api/state")).json().state.messages as { text: { en: string }; toPerson?: string }[])
       .some((m) => m.text.en === say.en);
-    expect([await sees(fatima), await sees(khalid), await sees(mona), await sees(yousef)]).toEqual([true, true, false, false]);
+    expect([await sees(sokolova), await sees(orlov), await sees(kozlova), await sees(volkov)]).toEqual([true, true, false, false]);
     // e-mailed to him alone
     const mailed = (await pool.query<{ email: string }>("select data->>'email' as email from mails where data->>'kind' = 'message' and data->'body'->>'en' = $1", [say.en])).rows.map((r) => r.email);
     expect(mailed).toEqual(["a.orlov@tampartner.ru"]);
@@ -185,13 +185,13 @@ describe("signing in", () => {
     await elsewhere.login("m.kozlova@tampartner.ru");
     const go = await b.call("GET", "/api/auth/oidc/action?do=password");
     expect(go.headers.location).toMatch(/kc_action=UPDATE_PASSWORD/);
-    const r = await b.throughKeycloak(go.headers.location as string, { username: "m.kozlova@tampartner.ru", password: PW, newPassword: "mona-new-password-2026" });
+    const r = await b.throughKeycloak(go.headers.location as string, { username: "m.kozlova@tampartner.ru", password: PW, newPassword: "kozlova-new-password-2026" });
     expect(r.location).toBe("/account/?done=1");
     expect((await b.call("GET", "/api/state")).statusCode).toBe(200);
     // (lost when sign-in moved to Keycloak: the gap audit of 7 November)
     expect(await lastTemplate("m.kozlova@tampartner.ru")).toEqual({ t: "passwordChanged", data: {} });
     expect((await elsewhere.call("GET", "/api/state")).statusCode).toBe(401);
-    expect((await new Browser().login("m.kozlova@tampartner.ru", "mona-new-password-2026")).ok).toBe(true);
+    expect((await new Browser().login("m.kozlova@tampartner.ru", "kozlova-new-password-2026")).ok).toBe(true);
     expect((await b.call("GET", "/api/auth/oidc/action?do=nothing")).json().error).toBe("invalid");
   });
 });
@@ -282,7 +282,7 @@ describe("invitations", () => {
     const inv = (await b.call("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)).json();
     expect(inv.kind).toBe("broker");
     expect(inv.by.en).toMatch(/Gorizont/);
-    const reg = { company: { name: "Kolpino Clearing", cr: "CR-881201", city: "Kolpino", email: "ops@kolpino-clearing.example", licence: "CB-2026-118", customsCode: "100118" }, person: { name: "Yuri Alekseev", role: "Licensed broker", email: "yousef@kolpino-clearing.example" }, password: "kolpino-clearing-2026", invite: token };
+    const reg = { company: { name: "Kolpino Clearing", cr: "CR-881201", city: "Kolpino", email: "ops@kolpino-clearing.example", licence: "CB-2026-118", customsCode: "100118" }, person: { name: "Yuri Alekseev", role: "Licensed broker", email: "volkov@kolpino-clearing.example" }, password: "kolpino-clearing-2026", invite: token };
     expect((await b.call("POST", "/api/auth/register", { ...reg, kind: "trading" })).json().error).toBe("invitation_kind");
     const ok = await b.call("POST", "/api/auth/register", { ...reg, kind: "broker" });
     expect(ok.statusCode, ok.body).toBe(201);
@@ -310,7 +310,7 @@ describe("invitations", () => {
     expect(inv.by.en).toMatch(/Gorizont/);
     // (the file's other sign-ups come from the same test address: this one isn't counted against their hour)
     onTestFinished(() => pool.query("delete from rate_limits where key like 'register:%'").then(() => undefined));
-    const reg = { kind: "broker", company: { name: "Mytishchi Clearing", cr: "CR-881277", city: "Mytishchi", email: "desk@mytishchi-clearing.example", licence: "CB-2026-177" }, person: { name: "Boris Solovyov", role: "Licensed broker", email: "bader@mytishchi-clearing.example" }, password: "mytishchi-clearing-2026", invite: token };
+    const reg = { kind: "broker", company: { name: "Mytishchi Clearing", cr: "CR-881277", city: "Mytishchi", email: "desk@mytishchi-clearing.example", licence: "CB-2026-177" }, person: { name: "Boris Solovyov", role: "Licensed broker", email: "smirnov@mytishchi-clearing.example" }, password: "mytishchi-clearing-2026", invite: token };
     const ok = await b.call("POST", "/api/auth/register", reg);
     expect(ok.statusCode, ok.body).toBe(201);
     expect((await pool.query<{ data: { name: { en: string } } }>("select data from orgs where id = $1", [broker])).rows[0].data.name.en).toBe("Mytishchi Clearing");
@@ -915,10 +915,10 @@ describe("asking to join customs from a head's link", () => {
     // approved: invited as an officer, in the language it asked in, and signs in at no post
     expect((await head.cmd("decideJoin", [asks[0].id, true])).json().changed).toBe(true);
     expect((await pool.query("select payload->>'lang' as l from outbox where kind = 'account' and lower(ref) = $1 and payload->>'template' = 'invite' order by id desc limit 1", ["y.alhajri@customs.gov.ru"])).rows[0].l).toBe("en");
-    const yousef = new Browser();
-    expect((await yousef.call("POST", "/api/auth/invite/accept", { token: tokenIn(await lastLink("y.alhajri@customs.gov.ru")), password: "joined-officer-password-2026" })).statusCode).toBe(200);
-    expect((await yousef.login("y.alhajri@customs.gov.ru", "joined-officer-password-2026")).ok).toBe(true);
-    const mine = (await yousef.call("GET", "/api/state")).json();
+    const volkov = new Browser();
+    expect((await volkov.call("POST", "/api/auth/invite/accept", { token: tokenIn(await lastLink("y.alhajri@customs.gov.ru")), password: "joined-officer-password-2026" })).statusCode).toBe(200);
+    expect((await volkov.login("y.alhajri@customs.gov.ru", "joined-officer-password-2026")).ok).toBe(true);
+    const mine = (await volkov.call("GET", "/api/state")).json();
     expect(mine.viewer.ws).toBe("customs");
     expect(mine.viewer.post ?? undefined).toBeUndefined();
     expect(mine.state.people[mine.me.person].admin).toBeFalsy();

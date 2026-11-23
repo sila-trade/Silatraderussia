@@ -17,7 +17,7 @@ let t;
   const PHONE = { width: 390, height: 844 };
   // the importer's colleague and the broker in Arabic on a phone, for the same windows
   const colAr = await page("importer, Arabic", { lang: "ar", viewport: PHONE });
-  await signIn(colAr, "faisal@bayanfoods.example", PW.colleague, /\/trade\//);
+  await signIn(colAr, "ilebedev@bayanfoods.example", PW.colleague, /\/trade\//);
   const supAr = await page("supplier, Arabic", { lang: "ar", viewport: PHONE });
   let n = 0;
   // a window, as the party sees it in English on its laptop, and in Arabic on a phone

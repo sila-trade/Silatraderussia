@@ -60,14 +60,14 @@ describe("a file off the desk once it is done or its goods are in (the owner, 1 
 
 describe("a desk read by its posts", () => {
   it("reads its own post's files; another post's when its desk shows it, or one asked for by name", async () => {
-    const fahad = officer("p-petrov", "spb");
-    expect(ids(await projection(pool, fahad))).toEqual(at(every, "spb"));
-    expect(ids(await projection(pool, fahad, { posts: ["airport"] }))).toEqual(at(every, "spb", "airport"));
-    expect(ids(await projection(pool, fahad, { posts: ["all"] }))).toEqual(ids(every));
+    const petrov = officer("p-petrov", "spb");
+    expect(ids(await projection(pool, petrov))).toEqual(at(every, "spb"));
+    expect(ids(await projection(pool, petrov, { posts: ["airport"] }))).toEqual(at(every, "spb", "airport"));
+    expect(ids(await projection(pool, petrov, { posts: ["all"] }))).toEqual(ids(every));
     const away = every.shipments.find((s) => s.post === "airport")!;
-    expect(ids(await projection(pool, fahad, { files: [away.id] }))).toEqual([...at(every, "spb"), away.id].sort());
+    expect(ids(await projection(pool, petrov, { files: [away.id] }))).toEqual([...at(every, "spb"), away.id].sort());
     // (the files themselves read as the pre-arrival desk reads them)
-    const own = (await projection(pool, fahad)).shipments;
+    const own = (await projection(pool, petrov)).shipments;
     expect(own).toEqual(every.shipments.filter((s) => s.post === "spb"));
   });
 
@@ -92,11 +92,11 @@ describe("a desk read by its posts", () => {
   });
 
   it("finds a number at any post, on what the desk sees of a file only", async () => {
-    const fahad = officer("p-petrov", "spb");
+    const petrov = officer("p-petrov", "spb");
     const away = every.shipments.find((s) => s.post !== "spb" && (s.refs.bl || s.refs.awb || s.refs.cmr))!;
     const ref = (away.refs.bl ?? away.refs.awb ?? away.refs.cmr)!;
-    expect(await lookupFiles(pool, fahad, ref.toLowerCase().replace(/\s/g, ""))).toContain(away.id);
-    expect(await lookupFiles(pool, fahad, ` ${ref} `)).toContain(away.id);
+    expect(await lookupFiles(pool, petrov, ref.toLowerCase().replace(/\s/g, ""))).toContain(away.id);
+    expect(await lookupFiles(pool, petrov, ` ${ref} `)).toContain(away.id);
     // a document on a file sent in that customs doesn't see: its number finds nothing
     const importer = await projection(pool, { kind: "seat", ws: "trade", org: every.shipments.find((s) => s.post === "spb")!.importer, person: "p-sokolova" });
     const kept = importer.shipments.filter((s) => every.shipments.some((x) => x.id === s.id)).flatMap((s) => s.docs.map((d) => ({ s, d: importer.docs[d] })))

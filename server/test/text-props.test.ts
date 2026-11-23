@@ -116,8 +116,8 @@ describe("a page says each thing once, measured alike in both languages", () => 
   });
   it("a company's name ending a sentence ends it: what the card under a lead says is left out in English as in Arabic (D467)", () => {
     const names = ["Gorizont Trading Co.", "Severny Kapital Bank"];
-    const lead = "The invoice is made out to Al Rawdah Foods Co., not the applicant Gorizont Trading Co. Correct the documents, and they go to Severny Kapital Bank as corrected.";
-    const card = "Correct the document and they go to Severny Kapital Bank as corrected. Or present them as they are: Severny Kapital Bank decides whether to take them up.\nThe invoice is made out to Al Rawdah Foods Co., not the applicant Gorizont Trading Co.";
+    const lead = "The invoice is made out to Kolos Foods Co., not the applicant Gorizont Trading Co. Correct the documents, and they go to Severny Kapital Bank as corrected.";
+    const card = "Correct the document and they go to Severny Kapital Bank as corrected. Or present them as they are: Severny Kapital Bank decides whether to take them up.\nThe invoice is made out to Kolos Foods Co., not the applicant Gorizont Trading Co.";
     expect(leftToSay(lead, card, names)).toBe("");
     // (a name inside a sentence still ends none: "Baltic Shipping Agencies Co. issues it" is one sentence)
     expect(leftToSay("Baltic Shipping Agencies Co. issues the delivery order once the bill is surrendered.", "It is collected at Saint Petersburg.", ["Baltic Shipping Agencies Co."])).toBe("Baltic Shipping Agencies Co. issues the delivery order once the bill is surrendered.");

@@ -64,7 +64,7 @@ const bankHolds = (st: Pick<State, "orgs">, s: Shipment): Blocker[] => {
 /**
  * A bill of lading to order, paid through the banks: the original bills reach the importer from its bank once it pays,
  * accepts the draft or settles (URC 522 Art. 7; UCP 600), and the shipping agent issues the delivery order against one
- * handed in to it (Maritime Commercial Law Art. 185). A flag: the agent may still deliver against the bank's shipping
+ * handed in to it (КТМ РФ ст. 147, 158). A flag: the agent may still deliver against the bank's shipping
  * guarantee, which the importer records (canRecordGuarantee): then nothing waits for the bill.
  */
 export const billAtBank = (st: St, s: Shipment): Blocker[] => {

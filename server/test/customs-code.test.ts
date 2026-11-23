@@ -16,7 +16,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 describe("the importer's customs code", () => {
   it("is kept from registration and shown on the declaration sheet", () => {
     const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Volga Trading", cr: "CR-55120", city: "Russia", email: "ops@severput.example", licence: "IL-2026-55120", customsCode: " 104900 ",
-      person: { name: "Natalia Volkova", role: "Director", email: "noura@severput.example" } });
+      person: { name: "Natalia Volkova", role: "Director", email: "ivanova@severput.example" } });
     expect(st.orgs[reg.org].ids.customsCode).toBe("104900");
     // Sila's reviewer checks it with the rest of the registration
     expect(st.verifications.find((v) => v.org === reg.org)?.evidence.map((e) => e.label.en)).toContain("Taxpayer number (INN)");

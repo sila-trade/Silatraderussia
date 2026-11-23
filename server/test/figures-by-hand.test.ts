@@ -10,7 +10,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The verification plan's stage 2 (VERIFY-PLAN §11): files whose customs value and duty were worked out by hand first,
 // from the law, then compared with the declaration sheet. The customs value is the transaction value carried to Russia's
-// border (EAEU Common Customs Law Art. 26 and its rules on value: the CIF basis): the price, and the freight and
+// border (ТК ЕАЭС ст. 38–40 on customs value: the price with the carriage to the place of arrival): the price, and the freight and
 // insurance where the price doesn't carry them; the importing country's own duty left out where the invoice shows it apart
 // (WTO Valuation Agreement, interpretive note to Art. 1). 1,000 instantaneous water heaters (8516 10 110 0, 10% under the ЕТТ ЕАЭС), USD 10 each; USD 1 = RUB 80 (a round rate in the Bank of Russia's form).
 

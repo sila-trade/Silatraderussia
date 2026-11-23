@@ -90,7 +90,8 @@ describe("what a party asked for and still waits on", () => {
     const of = () => { const w = viewFor(st, "gorizont"), o = w.orgs.gorizont, p = Object.values(w.people).find((x) => x.org === "gorizont" && !x.left)!;
       return planFor(w.shipments.find((x) => x.id === id)!, { ws: "trade", org: o, person: p, actor: { org: "gorizont", person: p.id }, admin: true, licensed: isLicensed(p), st: w } as never, clock(), words as never); };
     const before = of();
-    expect(before.also).toBeUndefined();
+    // (before the ask, nothing names it: a line under the step may name another wait, the supplier's answer to the order)
+    expect(`${before.title} ${before.body} ${before.also?.join(" ") ?? ""}`).not.toMatch(/test report/i);
     const s = st.shipments.find((x) => x.id === id)!, owner = s.exporter;
     COMMANDS.askDocument(st, { org: "gorizont", person: "p-sokolova" }, id, "OTHER", owner, "Test report");
     const after = of();

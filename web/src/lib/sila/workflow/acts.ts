@@ -331,7 +331,7 @@ export const ACTS: Act[] = [
   // (customs reviews the file it was sent before the goods arrive, at its own choice: the importer and its broker are told)
   { id: "customs.review", tells: ["importer", "broker"], name: b("Review the file before arrival", "مراجعة الملف قبل الوصول", "Проверить досье до прибытия"), source: "ТК ЕАЭС ст. 114 (the declaration before arrival), 378 (risk management); WCO SAFE Framework (advance information)",
     by: "customs", stage: "arrival", done: "customs:reviewed", optional: true, announce: true, if: (_st, s) => atCustoms(s) },
-  { id: "declaration.approve", tells: ["customs"], name: b("Approve the customs declaration", "اعتماد البيان الجمركي", "Согласовать декларацию на товары"), source: "ТК ЕАЭС ст. 104, 108 (the declaration and the documents confirming it); TRADE-FLOWS S14",
+  { id: "declaration.approve", tells: ["customs"], name: b("Approve and sign the customs declaration", "اعتماد البيان الجمركي وتوقيعه", "Подписать декларацию на товары"), source: "ТК ЕАЭС ст. 104, 105 (the declaration, signed with the declarant's electronic signature), 108 (the documents confirming it); TRADE-FLOWS S14",
     by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals", "goods:free"] },
   { id: "release.record", tells: ["broker", "customs"], name: b("Record the goods released by customs", "تسجيل إفراج الجمارك عن البضاعة", "Отметить выпуск товаров таможней"), source: "ТК ЕАЭС ст. 118–119 (the release, recorded in the customs system)",
     // (marked from the declaration's approval on: never before it is in customs' hands; filed.test, manual run 7 M116)

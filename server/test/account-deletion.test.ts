@@ -46,8 +46,8 @@ const userGone = async (id: string) => !(await pool.query("select 1 from users w
 
 describe("deleting one's own account", () => {
   it("is refused at once when it would leave a company without an admin, and changes nothing", async () => {
-    const fatima = await account("fatima@deleting.example", ["p-sokolova"]);
-    const r = await fatima.call("POST", "/api/auth/delete");
+    const sokolova = await account("sokolova@deleting.example", ["p-sokolova"]);
+    const r = await sokolova.call("POST", "/api/auth/delete");
     expect(r.statusCode).toBe(409);
     expect(r.json()).toMatchObject({ error: "refused", refused: "admin_first" });
     expect((await person("p-sokolova")).left).toBe(false);
@@ -55,7 +55,7 @@ describe("deleting one's own account", () => {
 
   it("after signing in again, ends every seat the account holds and takes its sign-in, sessions and keys", async () => {
     // one person working at two companies
-    const a = await account("yousef@deleting.example", ["p-volkov", "p-lina"]);
+    const a = await account("volkov@deleting.example", ["p-volkov", "p-lina"]);
     await createApiKey(pool, { userId: a.user, person: "p-volkov", org: "gorizont", name: "Reports", access: "read", days: 90 });
     const asked = await a.call("POST", "/api/auth/delete");
     expect(asked.statusCode, asked.body).toBe(200);
@@ -77,7 +77,7 @@ describe("deleting one's own account", () => {
   });
 
   it("takes a ready token only in the session that signed in again", async () => {
-    const a = await account("mona@deleting.example", ["p-kozlova"]);
+    const a = await account("kozlova@deleting.example", ["p-kozlova"]);
     const asked = await a.call("POST", "/api/auth/delete");
     const ready = await deletionAfterReauth(pool, a.user, decodeURIComponent((asked.json().reauth as string).split("t=")[1]));
     const other = await createSession(pool, a.user, { mfaDone: true, person: "p-kozlova" });
@@ -91,30 +91,30 @@ describe("deleting one's own account", () => {
 
 describe("Sila deleting someone's account at their request", () => {
   it("ends every seat with the reason on Sila's log, on the same terms", async () => {
-    const mariam = await account("mariam@deleting.example", ["p-grigorieva"]);
-    const ravi = await account("ravi@deleting.example", ["p-popov"]);
-    const r = await mariam.call("POST", "/api/admin/people/delete", { person: "p-popov", reason: "Asked by e-mail" });
+    const grigorieva = await account("grigorieva@deleting.example", ["p-grigorieva"]);
+    const popov = await account("popov@deleting.example", ["p-popov"]);
+    const r = await grigorieva.call("POST", "/api/admin/people/delete", { person: "p-popov", reason: "Asked by e-mail" });
     expect(r.statusCode, r.body).toBe(200);
     expect(await person("p-popov")).toMatchObject({ left: true, email: "" });
-    expect(await userGone(ravi.user)).toBe(true);
+    expect(await userGone(popov.user)).toBe(true);
     const log = (await pool.query("select 1 from audit where data->'what'->>'en' like 'Deleted Ravi%account%Asked by e-mail'")).rowCount;
     expect(log).toBe(1);
-    const refused = await mariam.call("POST", "/api/admin/people/delete", { person: "p-orlov", reason: "Asked" });
+    const refused = await grigorieva.call("POST", "/api/admin/people/delete", { person: "p-orlov", reason: "Asked" });
     expect(refused.json()).toMatchObject({ refused: "admin_first" });
     // nobody else's to ask
-    const other = await account("bader@deleting.example", ["p-smirnov"]);
+    const other = await account("smirnov@deleting.example", ["p-smirnov"]);
     expect((await other.call("POST", "/api/admin/people/delete", { person: "p-slebedev", reason: "x" })).statusCode).toBe(403);
   });
 });
 
 describe("a colleague removed by the company's admin", () => {
   it("loses the sign-in once they work nowhere else", async () => {
-    const khalid = await account("khalid@deleting.example", ["p-orlov"]);
-    const mona = (await pool.query<{ user_id: string }>("select user_id from people where id = 'p-kozlova'")).rows[0].user_id;
-    const r = await khalid.call("POST", "/api/commands/removeMember", { args: ["p-kozlova"], key: `remove-p-mona-${Date.now()}` });
+    const orlov = await account("orlov@deleting.example", ["p-orlov"]);
+    const kozlova = (await pool.query<{ user_id: string }>("select user_id from people where id = 'p-kozlova'")).rows[0].user_id;
+    const r = await orlov.call("POST", "/api/commands/removeMember", { args: ["p-kozlova"], key: `remove-p-mona-${Date.now()}` });
     expect(r.statusCode, r.body).toBe(200);
     expect(await person("p-kozlova")).toMatchObject({ left: true, email: "" });
-    expect(await userGone(mona)).toBe(true);
+    expect(await userGone(kozlova)).toBe(true);
   });
 });
 

@@ -14,7 +14,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // Outside the banks (paid in advance, on open account, or nothing paid), a paper bill's originals come to the importer by
 // courier from whoever holds them; the shipping agent issues the delivery order against one handed in, endorsed by the
-// importer (Maritime Commercial Law Arts. 178, 185). The importer records them received. The goods in before they are, its
+// importer (КТМ РФ ст. 148, 158). The importer records them received. The goods in before they are, its
 // bank's shipping guarantee to the carrier stands in, as it does under a credit or a collection; once they reach it, one
 // goes to the agent, which returns the guarantee (docs/build/WORKFLOW-GAPS.md §5.2, row 12).
 
@@ -38,6 +38,9 @@ const open = (more: Record<string, unknown> = {}) => {
   // (the deal struck and the supplier's documents in, as a file stands once its goods ship: the bill's originals are
   // what this file is about)
   for (let n = 0; n < 3; n++) for (const i of file(id).checklist.filter((x) => x.owner === "ningbo" && x.type !== "BL" && !x.doc)) FORM.submitDocument(st, by(i.owner), id, i.key, pdf(`${i.type}-${id}-${n}`), "link");
+  // (and the importer's own, which the declaration is made from: its contract with the supplier, the goods' conformity
+  // document; ТК ЕАЭС ст. 108)
+  for (const i of file(id).checklist.filter((x) => x.owner === "gorizont" && !x.doc && x.type !== "MANDATE")) FORM.submitDocument(st, imp, id, i.key, pdf(`${i.type}-${id}`), "link", undefined, { number: `${i.type}-77/2026` } as never);
   return id;
 };
 const shipped = (id: string) => { const bl = item(id, "BL"); FORM.submitDocument(st, by(bl.owner), id, bl.key, pdf(`BL-${id}`), "link", undefined, { number: "BL-1", date: AT.slice(0, 10), consignee: "gorizont" }); };

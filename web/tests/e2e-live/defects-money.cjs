@@ -16,7 +16,7 @@ let t;
   const { brk, col } = await parties(t);
   const PHONE = { width: 390, height: 844 };
   const colAr = await page("importer, Arabic", { lang: "ar", viewport: PHONE });
-  await signIn(colAr, "faisal@bayanfoods.example", PW.colleague, /\/trade\//);
+  await signIn(colAr, "ilebedev@bayanfoods.example", PW.colleague, /\/trade\//);
   const supAr = await page("supplier, Arabic", { lang: "ar", viewport: PHONE });
   const bkAr = await page("bank, Arabic", { lang: "ar", viewport: PHONE });
   let n = 0;

@@ -40,30 +40,30 @@ describe("changing the sign-in address", () => {
     const b = new Browser();
     expect((await b.login("e.sokolova@gorizont-trade.ru")).ok).toBe(true);
     await b.me();
-    const asked = await b.call("POST", "/api/auth/email", { email: "fatima.new@gorizonttrade.example" });
+    const asked = await b.call("POST", "/api/auth/email", { email: "sokolova.new@gorizonttrade.example" });
     expect(asked.statusCode, asked.body).toBe(200);
-    expect(await lastMail("fatima.new@gorizonttrade.example")).toBeUndefined();
+    expect(await lastMail("sokolova.new@gorizonttrade.example")).toBeUndefined();
     // a wrong password at Keycloak changes nothing
     const start = await b.call("GET", asked.json().reauth);
     expect((await b.throughKeycloak(start.headers.location as string, { username: "e.sokolova@gorizont-trade.ru", password: "not-her-password-1" })).ok).toBe(false);
-    expect(await lastMail("fatima.new@gorizonttrade.example")).toBeUndefined();
+    expect(await lastMail("sokolova.new@gorizonttrade.example")).toBeUndefined();
     // signed in again: the link goes to the new address, and the account page says so
-    const again = await b.call("POST", "/api/auth/email", { email: "fatima.new@gorizonttrade.example" });
+    const again = await b.call("POST", "/api/auth/email", { email: "sokolova.new@gorizonttrade.example" });
     const r = await b.throughKeycloak((await b.call("GET", again.json().reauth)).headers.location as string, { username: "e.sokolova@gorizont-trade.ru", password: PW });
     expect(r.location).toBe("/account/?email=sent");
-    expect((await lastMail("fatima.new@gorizonttrade.example"))?.template).toBe("emailChange");
+    expect((await lastMail("sokolova.new@gorizonttrade.example"))?.template).toBe("emailChange");
     // nothing changed yet
     expect((await pool.query("select email from users where lower(email) = 'e.sokolova@gorizont-trade.ru'")).rowCount).toBe(1);
   });
 
   it("an address changed at Keycloak alone goes back to Sila's at the next sign-in", async () => {
-    const kcId = (await pool.query<{ kc_id: string }>("select kc_id from users where lower(email) = 'khalid@tpartner.ru'")).rows[0]?.kc_id;
+    const kcId = (await pool.query<{ kc_id: string }>("select kc_id from users where lower(email) = 'orlov@tpartner.ru'")).rows[0]?.kc_id;
     if (!kcId) return;
     await (await import("../src/auth/kc-admin")).setKcEmail(config, kcId, "someone.else@elsewhere.example");
     const b = new Browser();
     // Keycloak signs in by username or e-mail: the changed one still finds the person once
     expect((await b.login("someone.else@elsewhere.example")).ok).toBe(true);
-    expect((await kcUser(config, kcId)).email).toBe("khalid@tpartner.ru");
+    expect((await kcUser(config, kcId)).email).toBe("orlov@tpartner.ru");
   });
 });
 

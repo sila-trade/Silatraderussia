@@ -27,7 +27,7 @@ const queue = (ms: M[]) => tx(pool, async (q) => {
   for (const m of ms) {
     const id = `ML-BATCH-${k++}`;
     await q.query("insert into mails (id, data, version, to_org, at) values ($1, $2, 1, $3, now())",
-      [id, { id, at: new Date().toISOString(), to: m.to ?? "gorizont", email: m.email ?? "fatima@batch.example.org", shipment: m.shipment, subject: { en: m.subject, ar: m.subject },
+      [id, { id, at: new Date().toISOString(), to: m.to ?? "gorizont", email: m.email ?? "sokolova@batch.example.org", shipment: m.shipment, subject: { en: m.subject, ar: m.subject },
         body: { en: m.body ?? "", ar: m.body ?? "" }, kind: m.kind ?? "received", href: m.shipment ? `/trade/shipment/?id=${m.shipment}` : "/trade/", ...(m.notice ? { notice: m.notice } : {}), ...(m.token ? { token: m.token } : {}) }, m.to ?? "gorizont"]);
     ids.push(id);
   }
