@@ -242,7 +242,7 @@ describe("payment and title, every combination", () => {
       const e = ebl()!;
       const next = titleNext(st, file(), e.ebl!, e.consignee).find((x) => x.expected)?.to;
       if (next !== (byBank ? "qibla" : "gulf")) fail("eBL issued", `title goes next to ${next}`);
-      plan("ningbo", "eBL issued", /^Pass the eBL on( to the bank)?$|^Hand over the eBL to Gulf Horizon Trading$/, "do");
+      plan("ningbo", "eBL issued", /^Pass the eBL on( to the bank)?$|^Hand over the eBL to Gorizont Trade$/, "do");
       const r = refused(() => COMMANDS.surrenderEbl(st, actor("gulf"), id, e.id), "not_holder");
       if (r) fail("eBL issued", `the importer surrendering: ${r}`);
       COMMANDS.endorseEbl(st, actor("ningbo"), id, e.id, true);

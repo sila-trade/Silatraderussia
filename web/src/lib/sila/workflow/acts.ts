@@ -433,6 +433,9 @@ function rowDue(s: Shipment, i: ChecklistItem): string[] {
   // (under one multimodal bill, the transit declaration where the goods first enter the EAEU follows them there; ТК ЕАЭС
   // ст. 142–144)
   if (i.type === "ENTRYDECL" && s.multimodal) return ["in:transport", "loaded"];
+  // (the importer's contract with its specification for the goods shipped: once the suppliers' invoices state them;
+  // engine.ts isActionable)
+  if (i.type === "CONTRACT" && i.owner === s.importer && s.checklist.some((x) => x.type === "INV")) return ["in:invoices"];
   if (CARRIAGE_TYPES.includes(i.type as never) && draftBill(s)) return ["bill:approved"];
   return [];
 }
@@ -607,9 +610,14 @@ export function leadAct(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   if (open) return { tone: "do", act: open };
   // (what it asked for: by its role, or an exception it asked for itself, which it waits on first)
   const own = (a: ActNow) => !!a.act.askedBy && a.act.askedBy(st, s) === org;
+  const timedToo = (a: ActNow) => a.on.some((e) => !!TIMES[e]) && a.on.some((e) => !TIMES[e]);
   const asked = acts.filter((a) => a.state !== "done" && !a.act.optional && a.org !== org && ((!!a.act.asks && orgIn(s, a.act.asks) === org) || own(a)));
-  // (a wait whose blocker isn't found ranks as the act itself)
-  const waits = [...mine, ...asked].map((a) => ({ a, on: waitsOn(s, acts, a) })).sort((x, y) => Number(own(y.a)) - Number(own(x.a)) || rank(s, x.on ?? x.a) - rank(s, y.on ?? y.a) || byStage(s)(x.a, y.a));
+  // (a wait whose blocker isn't found ranks as the act itself; of two held by the same act, the one that waits for
+  // nothing else comes before one that waits for a time too (an act waiting for a time alone is as it ranks): the declaration approved once the bank releases the
+  // documents, before the delivery order collected once the goods have also arrived, where the declaration doesn't wait
+  // for it: ТК ЕАЭС ст. 114)
+  const waits = [...mine, ...asked].map((a) => ({ a, on: waitsOn(s, acts, a) })).sort((x, y) => Number(own(y.a)) - Number(own(x.a)) || rank(s, x.on ?? x.a) - rank(s, y.on ?? y.a)
+    || Number(timedToo(x.a)) - Number(timedToo(y.a)) || byStage(s)(x.a, y.a));
   if (waits.length) return { tone: "wait", act: waits[0].a, on: waits[0].on, need: nextNeed(s, acts, waits[0].a) };
   // (nothing of its own left on the file, nor anything it asked for: its part is done)
   return { tone: "done", finished: !acts.some((a) => a.state !== "done" && (a.org === org || (!!a.act.asks && orgIn(s, a.act.asks) === org))) };

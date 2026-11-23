@@ -194,10 +194,11 @@ const paperBill = (st: St, s: Shipment) => { if (s.mode !== "sea" || s.billKind 
   // (as the reader sees the file: a company the bill itself isn't shown to goes by the file's bill, paper since the switch)
   return bl ? (!isEbl(bl) || eblBackOnPaper(bl)) && bl.type !== "SWB" : s.mode === "sea" && s.billKind === "paper" || eblDocsOf(st, s).some((d) => eblBackOnPaper(d)); };
 /** What a document's sender reads under its step beyond its due day: the delivery order, what it is issued against. */
-const ROW_BODY: Partial<Record<DocType, (st: St, s: Shipment) => Msg | undefined>> = {
+const ROW_BODY: Partial<Record<DocType, (st: St, s: Shipment, org: string) => Msg | undefined>> = {
   // (against the bank's shipping guarantee, in place of an original: bills.ts guaranteeStage)
-  DO: (st, s) => guaranteeOf(s) && guaranteeStage(s) === "recorded" ? msg("plan.do.issue.sg", { importer: { org: s.importer }, bank: { org: guaranteeBank(s) ?? s.bank ?? s.importer }, ref: { code: guaranteeOf(s)!.ref }, original: { msg: anOriginal() } })
-    : paperBill(st, s) ? msg("plan.do.issue.body", { bill: { text: billOn(s) }, importer: { org: s.importer } }) : undefined,
+  // (and under the step of a company issuing it for the importer, whose heading names the importer: "the importer" here)
+  DO: (st, s, org) => guaranteeOf(s) && guaranteeStage(s) === "recorded" ? msg("plan.do.issue.sg", { importer: { org: s.importer }, bank: { org: guaranteeBank(s) ?? s.bank ?? s.importer }, ref: { code: guaranteeOf(s)!.ref }, original: { msg: anOriginal() } })
+    : paperBill(st, s) ? msg("plan.do.issue.body", { bill: { text: billOn(s) }, importer: { org: s.importer }, named: { key: org !== s.importer ? "yes" : "no" } }) : undefined,
 };
 /** The shipper sent the line's draft back with a change asked: the line's to make. */
 const changesAsked = (s: Shipment) => billStage(s) === "changes";
@@ -488,7 +489,7 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
     }
     // (a document it sends: by when, with what customs or an agency asked in its own words)
     const row = l.act.row ? s.checklist.find((i) => i.key === l.act.row) : undefined, why = row && fromQuestion(row) ? rowReason(row) : undefined;
-    const said = row ? rowDueWords(row, now, why) ?? ROW_BODY[row.type]?.(st, s) : ACT_BODY[l.act.act.id]?.(st, s, now);
+    const said = row ? rowDueWords(row, now, why) ?? ROW_BODY[row.type]?.(st, s, org) : ACT_BODY[l.act.act.id]?.(st, s, now);
     const [body, ...more] = Array.isArray(said) ? said : said ? [said] : [];
     // (the bank's request leads; the documents to send on follow under it, as they go whatever the bank's answer: "also",
     // never "then"; the owner, 8 November, run K3 on Test, 10 November)

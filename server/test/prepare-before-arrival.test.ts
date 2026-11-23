@@ -53,7 +53,7 @@ describe("the declaration before the goods arrive (preliminary declaration, ТК
     expect(approveBlockers(st, s, brokerActor()).map((b) => b.code)).not.toContain("not_arrived");
     COMMANDS.approveDeclaration(st, brokerActor(), FILE);
     expect(file().declaration.state).toBe("approved");
-    expect(planOf(file().broker!)?.title).toMatch(/^File the declaration in the customs system/);
+    expect(planOf(file().broker!)?.title).toMatch(/^File the (customs )?declaration in the customs system/);
     COMMANDS.recordFiled(st, brokerActor(), FILE, "10216170/011026/0012345");
     // the goods are in and the agent's order is due: the broker, who clears the goods, collects it at the agent's
     // counter (outside Sila), and the agent issues it into the file

@@ -197,9 +197,34 @@ Russia's and the EAEU's:
   (done: «{org} приняла …»; do: the imperative; as another waits for it: a noun phrase, «Ожидается: …»);
 - the broker's acts cite ТК ЕАЭС ст. 401 and 405 (the customs representative), the declaration's ст. 104–108, customs'
   review ст. 114 and 378, the release ст. 118–119; the made-from rows ст. 142–144 (the preliminary decision on origin);
-- the declaration is filed in customs' information system (ЕАИС ФТС), without the delivery order (HOME.declaration);
+- the declaration is filed in customs' information system (ЕАИС ТО), without the delivery order (HOME.declaration);
 - the importer's own documents under EAEU technical regulations (certificate or declaration of conformity, state
   registration) are checklist rows like any other, open from the start: on a file that needs one, it leads the
   broker's wait before the supplier's answer to the order, since nothing holds it back;
 - no Murabaha act: financing is the bank's import loan against a trust receipt, answered by the bank;
 - the walks still lead from the old code by default (`workflow/source.ts`); `SILA_LEAD=acts` runs them on the engine.
+
+What Russia's rules added to the engine:
+
+- the importer's contract with its specification for the goods shipped waits for the suppliers' commercial invoices
+  (`in:invoices`), as `engine.ts isActionable` has it;
+- of two waits held by the same act, one that waits for a time as well ranks after one that doesn't: the declaration,
+  approved once the bank releases the documents, leads the broker before the delivery order it collects once the goods
+  have also arrived (the declaration doesn't wait for it, ТК ЕАЭС ст. 114);
+- under the agent's or the line's step, whose heading names the importer it issues the delivery order for, the body says
+  "the importer" (`plan.do.issue.body`), as `bills.ts doAgainstWords` does.
+
+On the engine's lead (the default switched by hand, 23 November) the core suite runs 14,841 checks to 87 failures. 75 of
+them fail the same way on the first platform's branch: they are the engine's own unfinished part (step 5 above). The
+other 12 are Russian:
+
+- the eBL's surrender to a port agent not on Sila, or to the line that issues the delivery order itself: the wait names
+  the holder ("Waiting for Gorizont Trade to surrender …"), not the surrender;
+- on open account, the originals by courier: the lead names the original phytosanitary certificate, not the originals as
+  one set;
+- the delivery order on a paper bill the importer's bank released, and the bank's shipping guarantee in its place: the
+  broker's step says "Send" or "Settle the charges" where the old one says "Collect … from" with the bank's release;
+- an agency's decision from its own system, and a file line that isn't one of Russia's: the lead's body or tone;
+- the asks a party waits on under a step of its own, and the broker's step on sheet 3 of the Sharhan pack;
+- `prepare-before-arrival.test.ts`: its file is set up by marking the rows checked, with no documents and no answer to
+  the order, so the engine (which reads what happened) sees none of it in.

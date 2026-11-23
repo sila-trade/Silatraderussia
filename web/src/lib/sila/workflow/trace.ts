@@ -23,7 +23,7 @@ import { financingAnswer, financingGranted, financingOf, actsOf, bankSettledAt, 
  * - `asked:<TYPE>@<role>`: Sila asked the party in that role for the document (`supplier`, `forwarder`, `bank`, `agent`,
  *   `importer`); `asked:seller-docs`: the seller asked for its shipping documents (anything but its proforma and the
  *   product's own papers); `asked:transport@<role>`: whoever issues the transport document asked for it
- * - `in:<TYPE>`: the document is on the file; `in:seller-docs`, `in:transport`: all of them; `in:credit-docs`: all a
+ * - `in:<TYPE>`: the document is on the file; `in:seller-docs`, `in:transport`, `in:invoices`: all of them; `in:credit-docs`: all a
  *   credit calls for, its transport document aside; `in:permits-first`: the
  *   permits the goods need before they ship
  * - `bank:named`, `bank:taken` (the collecting bank took the collection on), `credit:asked`, `credit:in`,
@@ -75,6 +75,10 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
     if (rowDocId(i)) e.add(`in:${i.type}`);
   }
   if (shipping.length && shipping.every((i) => docIn(i))) e.add("in:seller-docs");
+  // (every supplier's commercial invoice: the importer's contract with its specification for the goods shipped follows
+  // them; engine.ts isActionable)
+  const invoices = s.checklist.filter((i) => i.type === "INV");
+  if (invoices.length && invoices.every((i) => docIn(i))) e.add("in:invoices");
   // the documents a credit calls for, the transport document aside: a presentation waits for them, never for a document
   // of the seller's the credit doesn't call for (a regulatory paper that comes later; the walks after D526)
   if (s.payment === "lc") { const calls = callsOnFile(st, s).filter((c) => !transport(c.type) && (!c.item || c.item.owner === s.exporter));
@@ -252,7 +256,7 @@ export const PAY_AHEAD = 7 * DAY;
 /** Whether `observe` records this event: what an order may be written in (a document type by the catalog's names). */
 export function recorded(ev: string, types: string[]): boolean {
   const [k, v = ""] = ev.split(":");
-  if (["open", "loaded", "arrived", "guarantee", "cancelled", "cancelled:credit", "order:accepted", "docs:ready", "goods:released", "maturing", "matured", "draft:paid", "originals:sent", "set:originals", "originals:held", "bank:advised", "bill:issuer", "issuer:verified", "shipper:verified", "bank:verified", "bill:checking", "bill:approved", "bill:amended", "docs:sent-on", "in:approvals", "ebl:to-bank", "ebl:with-importer", "ebl:surrendering", "ebl:surrendered", "ebl:paper", "ebl:outside", "goods:free"].includes(ev)) return true;
+  if (["open", "loaded", "arrived", "guarantee", "cancelled", "cancelled:credit", "order:accepted", "docs:ready", "goods:released", "maturing", "matured", "draft:paid", "originals:sent", "set:originals", "originals:held", "bank:advised", "bill:issuer", "issuer:verified", "shipper:verified", "bank:verified", "bill:checking", "bill:approved", "bill:amended", "docs:sent-on", "in:approvals", "in:invoices", "ebl:to-bank", "ebl:with-importer", "ebl:surrendering", "ebl:surrendered", "ebl:paper", "ebl:outside", "goods:free"].includes(ev)) return true;
   if (k === "guarantee") return ["free", "handedIn", "returned", "cancelled"].includes(v);
   if (k === "amend") return ["asked", "issued", "answered"].includes(v);
   if (k === "cancel") return ["asked", "sent", "answered", "recorded"].includes(v);
