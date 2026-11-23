@@ -36,12 +36,12 @@ const CREDIT: DocType[] = ["PROFORMA", "LC"];
 export const isApproval = (t: DocType) => APPROVALS.includes(t);
 /** The agency that grants each approval. */
 export const AGENCY: Partial<Record<DocType, Bi>> = {
-  COC: b("the Public Authority for Industry (KUCAS)", "الهيئة العامة للصناعة (KUCAS)"),
-  TYPE: b("the Communication and Information Technology Regulatory Authority (CITRA)", "هيئة الاتصالات وتقنية المعلومات"),
-  CHEM: b("the Environment Public Authority", "الهيئة العامة للبيئة"),
-  FOOD: b("the Public Authority for Food and Nutrition", "الهيئة العامة للغذاء والتغذية"),
-  PAAF: b("the Public Authority for Agriculture and Fish Resources", "الهيئة العامة لشؤون الزراعة والثروة السمكية"),
-  MOH: b("the Ministry of Health", "وزارة الصحة"),
+  COC: b("the Public Authority for Industry (KUCAS)", "الهيئة العامة للصناعة (KUCAS)", "аккредитованный орган по сертификации (реестр Росаккредитации)"),
+  TYPE: b("the Communication and Information Technology Regulatory Authority (CITRA)", "هيئة الاتصالات وتقنية المعلومات", "Роскомнадзор"),
+  CHEM: b("the Environment Public Authority", "الهيئة العامة للبيئة", "Росприроднадзор"),
+  FOOD: b("the Public Authority for Food and Nutrition", "الهيئة العامة للغذاء والتغذية", "Роспотребнадзор"),
+  PAAF: b("the Public Authority for Agriculture and Fish Resources", "الهيئة العامة لشؤون الزراعة والثروة السمكية", "Россельхознадзор"),
+  MOH: b("the Ministry of Health", "وزارة الصحة", "Росздравнадзор"),
 };
 /** Who grants an approval: the agencies Kuwait's tariff names for the goods, or the usual one for its type. */
 export function agencyOf(it: Pick<ChecklistItem, "type" | "agencies">): Bi | undefined {
@@ -52,9 +52,9 @@ export function agencyOf(it: Pick<ChecklistItem, "type" | "agencies">): Bi | und
     for (const n of it.agencies.map(agencyRef)) {
       const m = /^(.*?)\s*\((.+)\)$/.exec(n.en), key = m ? m[1] : n.en;
       const [arBase, ...arPart] = n.ar.split(/\s+[-–]\s+/);
-      const g = groups.get(key) ?? { base: { en: key, ar: arBase }, en: [], ar: [], all: [] };
+      const g = groups.get(key) ?? { base: { en: key, ar: arBase, ru: ruOf(n).replace(/\s*\(.+\)$/, "") }, en: [], ar: [], all: [] };
       g.all.push(n);
-      if (m) { g.en.push(m[2]); g.ar.push(arPart.join(" – ") || n.ar); } else g.base = { en: key, ar: n.ar };
+      if (m) { g.en.push(m[2]); g.ar.push(arPart.join(" – ") || n.ar); } else g.base = { en: key, ar: n.ar, ru: ruOf(n) };
       groups.set(key, g);
     }
     const and = (xs: string[]) => listIn(xs, "en");

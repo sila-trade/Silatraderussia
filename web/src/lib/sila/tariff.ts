@@ -1000,7 +1000,7 @@ export function conformityOf(l: KwLine): Bi | undefined {
 export function agencyRef(id: number): Bi {
   const n = agencyName(id);
   const en = /^another\b/i.test(n.en) ? "another government agency" : /^(Kuwait Petroleum|Central Bank)/.test(n.en) ? (n.en.startsWith("Central") ? `the ${n.en}` : n.en) : `the ${n.en}`;
-  return { en, ar: n.ar };
+  return { en, ar: n.ar, ...(n.ru ? { ru: n.ru } : {}) };
 }
 
 /** The short name an agency goes by on a file: PAI's departments are one approval, KUCAS; PAFN and PAAF by their initials. */

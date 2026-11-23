@@ -15,9 +15,9 @@ const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
 
 /** The duty line in both languages (filing.ts dutySaid speaks one). */
 const dutyBi = (st: State, s: Shipment): Bi | undefined => {
-  const one = (lang: "en" | "ar") => dutySaid(st, s, { L: (x) => x[lang], tx: (en, ar) => (lang === "en" ? en : ar), lang });
-  const en = one("en"), ar = one("ar");
-  return en && ar ? { en, ar } : undefined;
+  const one = (lang: "en" | "ar" | "ru") => dutySaid(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ar, ru) => (lang === "en" ? en : lang === "ru" ? ru ?? en : ar), lang });
+  const en = one("en"), ar = one("ar"), ru = one("ru");
+  return en && ar ? { en, ar, ...(ru ? { ru } : {}) } : undefined;
 };
 
 /** The sheet's steps: approve and sign, file in the customs system, the release; each as the step list lays it out. */

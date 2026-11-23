@@ -506,7 +506,8 @@ export const actTo = (name: Bi, reader?: "importer" | "seller"): Bi => {
   const ar = reader === "importer"
     ? name.ar.replace("لم يسدّد المستورد", "لم تسدّدوا").replace("لم يقبل المستورد", "لم تقبلوا").replace("إلى المستورد", "إليكم").replace("للمستورد", "إليكم")
     : name.ar.replace("إلى البائع", "إليكم").replace("بتعليمات البائع", "بتعليماتكم");
-  return { en, ar };
+  const ru = reader === "importer" ? (name.ru ?? name.en).replace(/импортеру\b/g, "вам").replace(/импортер\b/g, "вы") : (name.ru ?? name.en).replace(/продавцу\b/g, "вам");
+  return { en, ar, ru };
 };
 /** What a refusing bank does with the documents, as its notice states it (UCP 600 Art. 16 c iii). */
 export const DISPOSAL: Record<Disposal, Bi> = {

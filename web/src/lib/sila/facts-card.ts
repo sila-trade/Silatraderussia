@@ -20,7 +20,7 @@ import { ruOf } from "../i18n";
 // out with the references and decides nothing; the walks read the same with the page (own-page.ts).
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-const bi = (f: (lang: "en" | "ar") => string | undefined): Bi | undefined => { const en = f("en"), ar = f("ar"); return en === undefined || ar === undefined ? undefined : b(en, ar); };
+const bi = (f: (lang: "en" | "ar" | "ru") => string | undefined): Bi | undefined => { const en = f("en"), ar = f("ar"), ru = f("ru"); return en === undefined || ar === undefined ? undefined : b(en, ar, ru); };
 
 /** The facts card for one reader (`org`, acting as `a`). */
 export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
@@ -37,7 +37,7 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
   const est = lines.length ? sheetDuty(st, s) : undefined;
   // (no duty, or none worked out yet: why, as the declaration sheet says it (a GCC origin needs no rate), one reason everywhere: "None, as the goods are of GCC origin under
   // certificate …", never "None, as the goods are duty-free" beside it; manual run 6, M96)
-  const said = lines.length ? bi((lang) => (est && !(est.kwd > 0) ? dutySaid : ownDuty)(st, s, { L: (x) => x[lang], tx: (en, ar) => lang === "en" ? en : ar, lang })) : undefined;
+  const said = lines.length ? bi((lang) => (est && !(est.kwd > 0) ? dutySaid : ownDuty)(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ar, ru) => lang === "en" ? en : lang === "ru" ? ru ?? en : ar, lang })) : undefined;
   return {
     data: { importerSide, amend, estimate: gov && !!est?.rated },
     // the supplier's answer to the order, and a change put to it: the order stands as accepted until it answers

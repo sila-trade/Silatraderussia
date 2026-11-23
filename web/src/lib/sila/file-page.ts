@@ -417,7 +417,9 @@ export function leftUnderLead(st: Pick<State, "orgs">, s: Shipment, lead: { titl
   const names = pageNames(st, s), things = pageThings(s);
   const left = (l: "en" | "ar") => leftToSay(line[l], `${lead.title[l]}\n${lead.body[l]}`, names, things);
   const en = left("en"), ar = left("ar");
-  return en && ar ? { en, ar } : undefined;
+  // (the Russian as the English: whole where nothing was left out, else what is left of it, else whole)
+  const ru = line.ru === undefined ? undefined : en === line.en ? line.ru : leftToSay(line.ru, `${ruOf(lead.title)}\n${ruOf(lead.body)}`, names, things) || line.ru;
+  return en && ar ? { en, ar, ...(ru !== undefined ? { ru } : {}) } : undefined;
 }
 
 /** The line under a step of the Guide on where it stands, where there is one (guide.tsx status). */
@@ -429,7 +431,8 @@ export function guideStatus(st: State, s: Shipment, org: string, a: Actor, x: St
   const names = pageNames(st, s), things = pageThings(s);
   const left = (l: "en" | "ar") => leftToSay(said[l], `${lead.title[l]}\n${lead.body?.[l] ?? ""}`, names, things);
   const en = left("en"), ar = left("ar");
-  return en && ar ? { en, ar } : undefined;
+  const ru = said.ru === undefined ? undefined : en === said.en ? said.ru : leftToSay(said.ru, `${ruOf(lead.title)}\n${lead.body ? ruOf(lead.body) : ""}`, names, things) || said.ru;
+  return en && ar ? { en, ar, ...(ru !== undefined ? { ru } : {}) } : undefined;
 }
 function stepStatus(st: State, s: Shipment, org: string, a: Actor, x: Step, now: number, lead?: { links?: string[] }): Bi | undefined {
   const leadLinks = (set: string) => !!lead?.links?.some((h) => h.includes(`set=${set}`));
