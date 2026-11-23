@@ -283,11 +283,11 @@ describe("financing by the importer's bank", () => {
 
   it("under a collection, the bank named decides the financing before it takes the collection on", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TH", post: "spb", exporter: "siam", currency: "USD", incoterm: "FOB Bangkok",
-      codes: ["9405420039"], share: false, billKind: "paper", payment: "cad", collection: "dp", financing: "murabaha" } as NewShipment) as string;
+      codes: ["9405420039"], share: false, billKind: "paper", payment: "cad", collection: "dp", financing: "trust_receipt" } as NewShipment) as string;
     COMMANDS.nameBank(st, imp, id, "qibla");
     expect(planOf("qibla", id)).toMatchObject({ tone: "do", title: "Decide Avtodetal Import's financing" });
     const desk = { org: "qibla", person: Object.values(st.people).find((p) => p.org === "qibla")!.id };
-    COMMANDS.answerFinancing(st, desk, id, true, "QB-MRB-C", "2027-05-01");
+    COMMANDS.answerFinancing(st, desk, id, true, "QB-TR-C", "2027-05-01");
     expect(planOf("qibla", id)).toMatchObject({ tone: "do", title: "Handle the collection, or decline it" });
   });
 

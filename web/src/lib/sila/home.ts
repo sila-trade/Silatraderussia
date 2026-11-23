@@ -5,7 +5,7 @@ import type { Bi } from "../i18n";
  * when none is given, the time zone every date counts in, and how dates are written there. A deployment for another
  * country changes this, not the code.
  */
-export const HOME: { country: string; language: "en" | "ar" | "ru"; city: Bi; timeZone: string; locale: Record<"en" | "ar" | "ru", string>; weekend: number[]; declaration: { againstOrder: boolean; beforeArrival: boolean }; currency: { code: string; ar: string; decimals: number }; tariff: { file: string; digits: number; name: Bi } } = {
+export const HOME: { country: string; language: "en" | "ar" | "ru"; city: Bi; timeZone: string; locale: Record<"en" | "ar" | "ru", string>; weekend: number[]; declaration: { againstOrder: boolean; beforeArrival: boolean }; financing: ("trust_receipt" | "murabaha")[]; currency: { code: string; ar: string; decimals: number }; tariff: { file: string; digits: number; name: Bi } } = {
   country: "RU",
   /** the one language the platform speaks here: every screen, e-mail and document (the Russian deployment: Russian) */
   language: "ru",
@@ -19,6 +19,9 @@ export const HOME: { country: string; language: "en" | "ar" | "ru"; city: Bi; ti
    * ТК ЕАЭС ст. 104), and before the goods arrive (`beforeArrival`: preliminary declaration, ст. 114; the goods are
    * released once they have arrived, ст. 119 п. 2) */
   declaration: { againstOrder: false, beforeArrival: true },
+  /** the financing a bank here offers on the goods it takes the documents for: an import loan against them (a trust
+   * receipt); Murabaha, the Islamic banks' sale of the goods, is Kuwait's, and no Russian bank offers it */
+  financing: ["trust_receipt"],
   /** the money duty is paid in, its sign, and to how many places it is quoted (the kopeck) */
   currency: { code: "RUB", ar: "₽", decimals: 2 },
   /** the customs tariff goods are declared under: its file in public/data (scripts/tariff/ru builds it), how many digits

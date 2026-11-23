@@ -141,7 +141,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
       return;
     }
     setPhase("signing");
-    // Prototype: simulates the WebAuthn / Kuwait Mobile ID round-trip.
+    // Prototype: simulates the WebAuthn / Goskey (qualified electronic signature, 63-FZ) round-trip.
     setTimeout(() => {
       setSignedAt(new Date().toISOString());
       setPhase("done");

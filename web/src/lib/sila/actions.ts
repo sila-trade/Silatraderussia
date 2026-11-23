@@ -1100,7 +1100,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
     ...(d.telex ? { originals: { how: "telex" as const } } : {}),
     // (opened once the goods had left: the deal and its payment are behind it)
     ...((d.etd && kwDay(d.etd) < kwDay(now())) || arrivalCome(d.eta, now()) ? { shippedAtOpening: true as const } : {}),
-    ...(d.financing && importer === a.org && (d.payment === "lc" || (d.payment === "cad" && d.collection !== "da")) ? { financing: { kind: d.financing, at: now(), by: a.person } } : {}),
+    ...(d.financing && HOME.financing.includes(d.financing) && importer === a.org && (d.payment === "lc" || (d.payment === "cad" && d.collection !== "da")) ? { financing: { kind: d.financing, at: now(), by: a.person } } : {}),
     ...(d.bulk && d.mode === "sea" ? { bulk: true as const } : {}),
     ...(d.multimodal && d.mode === "land" ? { multimodal: true as const } : {}),
     // only documents that are optional and apply to these goods stay asked for
@@ -4224,6 +4224,7 @@ export function askFinancing(st: State, a: Actor, shipId: string, kind: Financin
     if (s.bank && remindable(st, s, s.bank)) notify(st, wsOf(st, s.bank), s.bank, msg("notice.askFinancing.1", { file: { code: s.id } }), msg("notice.askFinancing.2", { importer: { org: s.importer } }), fileHref(wsOf(st, s.bank), s.id), { mail: "update" });
     return;
   }
+  need(HOME.financing.includes(kind), "not_offered", "The banks here don't offer that financing", "لا تقدّم البنوك هنا هذا التمويل", "Банки здесь не предоставляют такое финансирование");
   need(s.financing?.kind !== kind || !!s.financing.answer, "already_asked", "That financing is already asked", "هذا التمويل مطلوب بالفعل");
   s.financing = { kind, at: now(), by: a.person };
   financingAsked(st, s, a);

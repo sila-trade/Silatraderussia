@@ -406,6 +406,14 @@ export const INSTRUMENTS: Instrument[] = [
 ];
 
 export const INSTRUMENT: Record<string, Instrument> = Object.fromEntries(INSTRUMENTS.map((x) => [x.id, x]));
+/** The bodies whose international rules any import follows, wherever it lands (the HS, the ICC's rules, UNCITRAL, the UN
+ * conventions, the eBL standard). */
+const INTERNATIONAL: BodyId[] = ["icc", "uncitral", "dcsa", "wco", "un"];
+/** The instruments an import into Russia runs under: Russia's and the EAEU's, and the international rules. The Kuwait and
+ * GCC texts the platform started from stay in the corpus for any citation still on them, unlisted. */
+export const HOME_INSTRUMENTS: Instrument[] = INSTRUMENTS.filter((i) => !!i.jurisdiction || INTERNATIONAL.includes(i.body));
+/** The bodies that take part in an import into Russia (law-ru.ts). */
+export const HOME_BODIES: Body[] = RU_BODIES;
 
 // ------------------------------------------------------------------ citing
 

@@ -258,7 +258,7 @@ const pacesOf = (pay: string): Pace[] => ([...timingsOf(pay), "returns-invoice",
   ...(pay === "open" || pay === "advance" || pay === "ncv" ? ["two-suppliers"] as Pace[] : []),
   // (the importer's bank finances the goods, through a credit or a collection against payment: an import loan against a
   // trust receipt, or Murabaha, the bank selling the goods it bought to the importer before it releases the documents)
-  ...(pay === "lc" || pay === "dp" ? ["trust-receipt", "murabaha"] as Pace[] : []),
+  ...(pay === "lc" || pay === "dp" ? (["trust-receipt", "murabaha"] as Pace[]).filter((p) => HOME.financing.includes(p === "murabaha" ? "murabaha" : "trust_receipt")) : []),
   // (the file opened once the goods had arrived, or had shipped and were at sea: the deal struck and paid where it was
   // paid in advance, the documents asked at once; or, under a credit, the seller presenting after its last day, the bank refusing and the applicant
   // waiving: UCP 600 Art. 14(c), 16(b))

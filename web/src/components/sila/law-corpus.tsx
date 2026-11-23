@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { useSay } from "@/components/sila/bits";
 import { Card, CardHeader, Tabs } from "@/components/ui";
-import { BODIES, BODY, bodyName, type BodyId, cite, type Instrument, INSTRUMENTS } from "@/lib/sila/law";
+import { BODIES, BODY, bodyName, type BodyId, cite, HOME_BODIES, HOME_INSTRUMENTS as INSTRUMENTS, type Instrument } from "@/lib/sila/law";
 import { DOC } from "@/lib/sila/catalog";
 import { REQUIREMENTS, type Requirement, triggerText } from "@/lib/sila/regulation";
 import type { Bi } from "@/lib/i18n";
@@ -23,8 +23,8 @@ const STAGE: Record<Requirement["stage"], Bi> = {
   "on-arrival": L_LAW_KINDS_UI.onArrival, "before-release": L_LAW_KINDS_UI.beforeRelease,
 };
 
-/** The instruments by what they are, as practice sorts them: the GCC's, Kuwait's laws, its decrees and resolutions,
- * customs' instructions, the agencies' lists and guides, the international rules, the government's e-services. */
+/** The instruments by what they are, as practice sorts them: the EAEU's Treaty, Code and decisions, its technical
+ * regulations, Russia's federal laws and codes, its decrees and the Bank of Russia's acts, the international rules. */
 const KINDS: { key: string; name: Bi; holds: (i: Instrument) => boolean }[] = [
   // Russia's and the EAEU's (law-ru.ts), each act where its own law sorts it
   { key: "eaeu", name: L_LAW_KINDS_UI.eaeuTreatyCodeAndDecisions, holds: (i) => i.jurisdiction === "eaeu" && i.kind !== "technical-regulation" },
@@ -62,7 +62,7 @@ export function LawCorpus() {
       <Tabs value={view} onChange={show} label={say(L_LAW_CORPUS_UI.regulatoryCorpus)} items={[
         { value: "requirements", label: say(L_LAW_CORPUS_UI.requirements), count: REQUIREMENTS.length },
         { value: "instruments", label: say(L_LAW_CORPUS_UI.instruments), count: INSTRUMENTS.length },
-        { value: "bodies", label: say(L_LAW_CORPUS_UI.bodies), count: BODIES.filter((x) => x.kgac?.length || x.id === "kgac").length },
+        { value: "bodies", label: say(L_LAW_CORPUS_UI.bodies), count: HOME_BODIES.length },
       ]} />
       {view === "requirements" && !open && (
         <Card>
@@ -129,7 +129,7 @@ export function LawCorpus() {
         <Card>
           <CardHeader title={say(L_LAW_CORPUS_UI.bodiesInAnImport)} />
           <ul className="divide-y divide-line">
-            {BODIES.filter((x) => x.kgac?.length || x.id === "kgac").map((x) => (
+            {HOME_BODIES.map((x) => (
               <li key={x.id} className="px-5 py-3 text-[12.5px]">
                 <div className="font-medium text-fg">{L(bodyName(x.id))}</div>
                 <div className="mt-0.5 text-muted">{L(x.role)}</div>

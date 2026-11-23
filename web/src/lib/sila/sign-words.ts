@@ -2,7 +2,7 @@ import { msg, renderBi, edged } from "./msg";
 import type { Bi } from "../i18n";
 import { fmtTime } from "../format";
 
-// What signing says (sign-drawer.tsx, rulebook.tsx): how the signer was confirmed and until when, Kuwait Mobile ID's
+// What signing says (sign-drawer.tsx, rulebook.tsx): how the signer was confirmed and until when, Goskey's
 // code, and the eBL Rulebook accepted with a signature, as functions (the owner, 5 November: every sentence a screen
 // shows from data is a function in the core). Names come in as the reader's language shows them.
 

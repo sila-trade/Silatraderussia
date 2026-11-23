@@ -1,4 +1,5 @@
 "use client";
+import { HOME } from "@/lib/sila/home";
 import { useState } from "react";
 import { useT } from "../i18n-provider";
 import { btn, Card, CardHeader, cx, field, label } from "../ui";
@@ -40,7 +41,8 @@ export function FinancingCard({ s, me, className, card }: { s: Shipment; me: Me;
   const sale = typed ?? murabahaContractRef(me.st, s) ?? "";
   const other = anotherBankFor(me.st, s, me.actor);
   if (!financeable(s) || (!f && !canAskFinancing(me.st, s, me.actor))) return null;
-  const kinds: [Financing, string][] = [["trust_receipt", say(FINANCING_UI.importLoanAgainstATrust)], ["murabaha", say(FINANCING_UI.murabaha)]];
+  // (the financing the banks here offer, home.ts)
+  const kinds = ([["trust_receipt", say(FINANCING_UI.importLoanAgainstATrust)], ["murabaha", say(FINANCING_UI.murabaha)]] as [Financing, string][]).filter(([k]) => HOME.financing.includes(k) || financingKind(s) === k);
   const name = (k: Financing) => kinds.find(([x]) => x === k)![1];
   const a = financingAnswer(s);
   // the bank's letter granting it, added by the importer (where the bank doesn't work on Sila)

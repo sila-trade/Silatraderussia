@@ -68,12 +68,12 @@ describe("one letter of credit over several shipments", () => {
 
   it("a further shipment financed by the bank: the bank is asked for this shipment's financing, and decides it here", () => {
     const a = first();
-    const b = open({ credit: a, financing: "murabaha" } as Partial<NewShipment>);
-    expect(file(b).financing).toMatchObject({ kind: "murabaha" });
-    expect(file(b).events.some((e) => /asked .* for Murabaha/.test(e.action.en))).toBe(true);
+    const b = open({ credit: a, financing: "trust_receipt" } as Partial<NewShipment>);
+    expect(file(b).financing).toMatchObject({ kind: "trust_receipt" });
+    expect(file(b).events.some((e) => /asked .* for an import loan/.test(e.action.en))).toBe(true);
     const bank = file(b).bank!, desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
-    COMMANDS.answerFinancing(st, desk, b, true, "QB-MRB-B", "2027-05-01");
-    expect(file(b).financing?.answer).toMatchObject({ granted: true, ref: "QB-MRB-B" });
+    COMMANDS.answerFinancing(st, desk, b, true, "QB-TR-B", "2027-05-01");
+    expect(file(b).financing?.answer).toMatchObject({ granted: true, ref: "QB-TR-B" });
   });
 
   it("each invoice draws on the credit: the checks show what the other file drew and what is left", () => {

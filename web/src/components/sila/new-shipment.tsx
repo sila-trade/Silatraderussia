@@ -360,7 +360,7 @@ function Wizard() {
                     <div className="mt-2 grid gap-2 sm:grid-cols-3">
                       {([["", say(WIZARD_UI.notFinanced), say(WIZARD_UI.youPayTheBankFor)],
                         ["trust_receipt", say(WIZARD_UI.importLoanAgainstATrust), say(WIZARD_UI.theBankPaysReleasesThe)],
-                        ["murabaha", say(WIZARD_UI.murabaha), say(WIZARD_UI.theBankBuysTheGoods)]] as const).map(([k, n, h]) => (
+                        ["murabaha", say(WIZARD_UI.murabaha), say(WIZARD_UI.theBankBuysTheGoods)]] as const).filter(([k]) => !k || HOME.financing.includes(k as "trust_receipt")).map(([k, n, h]) => (
                         <button key={k} onClick={() => set({ financing: k })} aria-pressed={(f.financing ?? "") === k} className={choice((f.financing ?? "") === k)}>
                           <span className="block font-medium text-fg">{n}</span><span className="mt-0.5 block text-[12px] text-muted">{h}</span>
                         </button>

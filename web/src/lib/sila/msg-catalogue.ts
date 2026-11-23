@@ -3488,7 +3488,7 @@ export const MESSAGES = {
 
   // ---------------------------------------------------------------- sign-words.ts, more as it says each
   "sign.codeSentToWords.1": { en: "Sent to {to}, then not asked again for 15 minutes", ar: "أُرسل إلى {to}، ثم لا يُطلب مجدداً لمدة 15 دقيقة", ru: "Отправлено на {to}, повторно не запрашивается 15 минут", p: { to: "code" }, moved: true },
-  "sign.mobileIdCodeWords.1": { en: "Open Kuwait Mobile ID on your phone and confirm the code {code}.", ar: "افتحوا تطبيق هويتي على هاتفكم وأكّدوا الرمز {code}.", p: { code: "code" } },
+  "sign.mobileIdCodeWords.1": { en: "Open Goskey on your phone and confirm the code {code}.", ar: "افتحوا تطبيق المفتاح الحكومي على هاتفكم وأكّدوا الرمز {code}.", ru: "Откройте Госключ на телефоне и подтвердите код {code}.", p: { code: "code" } },
   "sign.rulebookAcceptWords.1": { en: "Your signature also accepts Sila's eBL Rulebook (version {version}) for {same}, once.", ar: "يقبل توقيعكم أيضاً قواعد صلة لسند الشحن الإلكتروني (الإصدار {version}) عن {same}، مرة واحدة.", ru: "Ваша подпись также означает однократное принятие Правил электронного коносамента Sila (версия {version}) для {same}.", p: { version: "code", same: "code" }, moved: true },
   "sign.rulebookAcceptedWords.1": { en: "Version {version}, accepted for {same}", ar: "الإصدار {version}، مقبولة عن {same}", ru: "Версия {version}, принята для {same}", p: { version: "code", same: "code" }, moved: true },
 
