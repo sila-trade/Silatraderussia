@@ -27,4 +27,4 @@ export const autofillWords = (filled: number, unsure: number): Bi => {
     : renderBi(msg("upload.autofillWords.1", { m: { text: m } }));
 };
 /** A new version of one of the company's papers. */
-export const newPaperWords = (name: string): Bi => b(`New ${name.toLowerCase()}`, `${name} الجديدة`);
+export const newPaperWords = (name: string): Bi => b(`New ${name.toLowerCase()}`, `${name} الجديدة`, `${name}: новая версия`);

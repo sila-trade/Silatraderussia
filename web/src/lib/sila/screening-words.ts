@@ -41,7 +41,7 @@ export const listedWords = (n: number): Bi => b(`${n.toLocaleString("en")} liste
 // A supplier's own verification (verify-company.tsx) and its matches (kyb.tsx).
 /** The registry extract, given and under review; what it is; the registry it comes from. */
 export const givenOnWords = (at: string): Bi => renderBi(msg("screening.givenOnWords.1", { at: { date: at } }));
-export const extractFromWords = (country: string): Bi => b(`The extract from ${owns(country)} company registry, issued in the last six months.`, `المستخرج من سجل الشركات في ${country}، صادر خلال الأشهر الستة الماضية.`);
+export const extractFromWords = (country: string): Bi => b(`The extract from ${owns(country)} company registry, issued in the last six months.`, `المستخرج من سجل الشركات في ${country}، صادر خلال الأشهر الستة الماضية.`, `Выписка из реестра компаний (${country}), выданная не ранее шести месяцев назад.`);
 export const registryOfWords = (country: string): Bi => renderBi(msg("screening.registryOfWords.1", { country: { code: `${country}` } }));
 /** A sanctions match, on demand; the words on each side that didn't match. */
 export const showMatchesWords = (n: number): Bi => b(`Show the ${n === 1 ? "match" : `${countOf("match", n).en}`}`, `اعرضوا ${n === 1 ? "التطابق" : `التطابقات (${n})`}`, `Показать ${n === 1 ? "совпадение" : `${ruOf(countOf("match", n))}`}`);

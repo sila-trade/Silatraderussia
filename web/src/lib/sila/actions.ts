@@ -1577,7 +1577,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   // a waybill carries no title: one naming the importer as consignee lets the goods go to it whatever the banks hold
   // (URC 522, Art. 10(a)): kept on the file for the sale's parties and banks, like a telex release
   if (WAYBILLS.includes(type) && (s.payment === "lc" || s.payment === "cad") && !!doc.consignee && doc.consignee === s.importer)
-    goneAhead(st, s, a, "consigned", [flag("consigned_to_buyer", `The ${lowerFirst(docOn(s, type).en)} names ${orgName(st, s.importer).en} as consignee: the goods are delivered to it without the banks`, `يذكر ${docOn(s, type).ar} ${orgName(st, s.importer).ar} مرسلاً إليه: تُسلَّم إليه البضاعة دون البنوك`)], type);
+    goneAhead(st, s, a, "consigned", [flag("consigned_to_buyer", `The ${lowerFirst(docOn(s, type).en)} names ${orgName(st, s.importer).en} as consignee: the goods are delivered to it without the banks`, `يذكر ${docOn(s, type).ar} ${orgName(st, s.importer).ar} مرسلاً إليه: تُسلَّم إليه البضاعة دون البنوك`, `В документе «${ruOf(docOn(s, type))}» грузополучателем указан ${ruOf(orgName(st, s.importer))}: товары выдаются ему без участия банков`)], type);
   if (!s.docs.includes(doc.id)) s.docs.push(doc.id);
   // a bank's paper, or one only the credit calls for, is the sale's and its banks': marked so, and with its kind
   const banks = BANK_DOCS.includes(type) || type === "BOE" || it.addedBy === "credit" ? "banks" as const : undefined;
@@ -2355,7 +2355,7 @@ export function issueBl(st: State, a: Actor, shipId: string, kind: BlKind, accep
     `يطلب الملف ${agreed?.ar}: أصدروها، أو يغيّرها المستورد في الملف`, `Досье требует: ${agreed?.ru ?? agreed?.en} — выпустите его, или импортер изменит это в досье`);
   need(onBoardYet(bl), "not_on_board", `The goods go on board on ${fmtDate(bl.onBoard, "en")}: the bill is issued once they are`, `تُشحن البضاعة في ${fmtDate(bl.onBoard, "ar")}: تصدر سند الشحن بعد شحنها`, `Товары грузятся на борт ${fmtDate(bl.onBoard, "ru")}: коносамент выпускается после погрузки`);
   // the shipper's approval of the draft: the issuer may issue without it, at its discretion (recorded)
-  const open = amending || bl.state === "approved" ? [] : [flag("not_approved", "The shipper hasn't approved the draft yet", "لم يعتمد الشاحن المسودة بعد")];
+  const open = amending || bl.state === "approved" ? [] : [flag("not_approved", "The shipper hasn't approved the draft yet", "لم يعتمد الشاحن المسودة بعد", "Грузоотправитель еще не одобрил проект")];
 // only an eBL is issued in Sila: a paper bill or a sea waybill is uploaded as its issuer issued it (startBl)
   need(kind === "ebl", "upload_only", UPLOAD_ONLY.en, UPLOAD_ONLY.ar);
   need(eblOn(), "ebl_off", EBL_OFF.en, EBL_OFF.ar);
@@ -4018,9 +4018,9 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   const lower = (x: Bi) => { const ns = x.en.split(", ").map((n) => `the ${lowerFirst(n)}`); return { en: listIn(ns, "en"), ar: x.ar }; };
   addEvent(s, now(), b([ids.length && `Sent ${lower(shared).en} to ${bankName.en}`, keys.length && (ids.length ? `asked it for ${lower(asked).en}` : `Asked ${bankName.en} for ${lower(asked).en}`)].filter(Boolean).join("; "),
     [ids.length && `أرسل ${shared.ar} إلى ${bankName.ar}`, keys.length && `طلب من ${bankName.ar} ${asked.ar}`].filter(Boolean).join("؛ ")), nameOf(st, a), "applicant");
-  if (lcAsk && !proforma) goneAhead(st, s, a, "bank:lc", [flag("no_proforma", "The credit was asked for without the supplier's proforma invoice", "طُلب الاعتماد دون فاتورة المورد المبدئية")]);
+  if (lcAsk && !proforma) goneAhead(st, s, a, "bank:lc", [flag("no_proforma", "The credit was asked for without the supplier's proforma invoice", "طُلب الاعتماد دون فاتورة المورد المبدئية", "Аккредитив запрошен без проформы-инвойса поставщика")]);
   const missing = permits.filter(isOpen);
-  if (missing.length) goneAhead(st, s, a, "bank:permit", [flag("no_permit", `The credit was asked for before ${listIn(itemsNamed(s, missing).map((x) => `the ${lowerFirst(x.en)}`), "en")} ${missing.length > 1 ? "were" : "was"} in`, `طُلب الاعتماد قبل ورود ${listIn(itemsNamed(s, missing).map((x) => x.ar), "ar")}`)]);
+  if (missing.length) goneAhead(st, s, a, "bank:permit", [flag("no_permit", `The credit was asked for before ${listIn(itemsNamed(s, missing).map((x) => `the ${lowerFirst(x.en)}`), "en")} ${missing.length > 1 ? "were" : "was"} in`, `طُلب الاعتماد قبل ورود ${listIn(itemsNamed(s, missing).map((x) => x.ar), "ar")}`, `Аккредитив запрошен до поступления: ${listIn(itemsNamed(s, missing).map((x) => `«${ruOf(x)}»`), "ru")}`)]);
   const against = lcAsk && proforma ? b(`, against proforma invoice ${proforma.number}`, `، مقابل الفاتورة المبدئية ${proforma.number}`, `, по проформе-инвойсу ${proforma.number}`) : b("", "");
   notify(st, "trade", id, keys.length ? b(`${orgName(st, a.org).en} asks you for ${listIn(items.map((i) => `the ${lowerFirst(i!.label.en)}`), "en")}${against.en}`, `${orgName(st, a.org).ar} تطلب منكم ${asked.ar}${against.ar}`, `${ruOf(orgName(st, a.org))} запрашивает у вас: ${listIn(items.map((i) => lowerFirstRu(ruOf(i!.label))), "ru")}${ruOf(against)}`) : msg("notice.shareWithBank.1", { actor: { org: a.org } }),
     ids.length ? shared : asked, `/trade/shipment/?id=${s.id}`, { mail: "bank" });
@@ -4322,7 +4322,7 @@ function presentSet(st: State, a: Actor, s: Shipment, set: BankSet, through: str
   // presented after the last day to present, or the credit's expiry: the seller's call, on the file (UCP 600 Art. 14 c, 6 d)
   const last = presentBy(st, s);
   if (s.payment === "lc" && last && kwDay(t) > kwDay(last))
-    goneAhead(st, s, a, "bank:present", [flag("presented_late", `Presented after ${fmtDate(last, "en")}, the last day to present under the credit`, `قُدّمت بعد ${fmtDate(last, "ar")}، آخر يوم للتقديم بموجب الاعتماد`)]);
+    goneAhead(st, s, a, "bank:present", [flag("presented_late", `Presented after ${fmtDate(last, "en")}, the last day to present under the credit`, `قُدّمت بعد ${fmtDate(last, "ar")}، آخر يوم للتقديم بموجب الاعتماد`, `Представлено после ${fmtDate(last, "ru")} — последнего дня представления по аккредитиву`)]);
   const space = spaceFor(st, s, s.importer, bank);
   // a presentation is examined over days: the bank keeps its link for at least SPACE_DAYS from now
   if (space.until && Date.parse(space.until) < Date.parse(addDays(t, SPACE_DAYS))) space.until = addDays(t, SPACE_DAYS);
@@ -4556,7 +4556,7 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
       : fragment(msg("act.bankAct.4", { importer: { org: s.importer } }), { st });
     notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.instructBankOnGoods.1", { seller: { text: bank }, what: { text: actTo(what, "seller"), noun: true }, file: { code: s.id } }),
       b(`${ref.trim() ? `Reference ${ref.trim()}.` : ""}${why ? ` ${owns(orgName(st, s.importer).en)} reason: ${why.replace(/[.\s]+$/, "")}.` : ""} ${said ? `Your collection instruction tells the bank to ${said.en}. ` : ""}Tell ${bank.en} what to do now: ${options.en}. If you give no instruction by ${until}, ${bank.en} may return ${held.en}.`.trim(),
-        `${ref.trim() ? `المرجع ${ref.trim()}.` : ""}${why ? ` سبب ${orgName(st, s.importer).ar}: ${why.replace(/[.\s]+$/, "")}.` : ""} ${said ? `تطلب تعليمات التحصيل من البنك ${said.ar}. ` : ""}أبلغوا ${bank.ar} بما يفعله الآن: ${options.ar}. وإن لم تصله تعليماتكم بحلول ${untilAr} فله إعادة ${held.ar}.`.trim()),
+        `${ref.trim() ? `المرجع ${ref.trim()}.` : ""}${why ? ` سبب ${orgName(st, s.importer).ar}: ${why.replace(/[.\s]+$/, "")}.` : ""} ${said ? `تطلب تعليمات التحصيل من البنك ${said.ar}. ` : ""}أبلغوا ${bank.ar} بما يفعله الآن: ${options.ar}. وإن لم تصله تعليماتكم بحلول ${untilAr} فله إعادة ${held.ar}.`.trim(), `${ref.trim() ? `Номер ${ref.trim()}.` : ""}${why ? ` Причина (${ruOf(orgName(st, s.importer))}): ${why.replace(/[.\s]+$/, "")}.` : ""} ${said ? `Ваше инкассовое поручение предписывает банку: ${said.ru ?? said.en}. ` : ""}Сообщите банку ${ruOf(bank)}, что делать: ${options.ru ?? options.en}. Если указаний не будет до ${until}, ${ruOf(bank)} может вернуть ${held.ru ?? held.en}.`.trim()),
       `${fileHref(wsOf(st, s.exporter), s.id).replace("/shipment/?id=", "/bank-set/?id=")}&set=${set.id}`, { mail: "decision" });
   }
   // released to the importer itself: it hears it has the documents (and the goods), on the seller's word
@@ -4771,7 +4771,7 @@ export function receiveOriginals(st: State, a: Actor, shipId: string, setId: str
   set.received = { at: t, by: a.person, ...(yours ? { ref: yours } : {}) };
   const by = s.payment === "lc" ? presentBy(st, s) : undefined;
   if (by && !set.through && kwDay(t) > kwDay(by))
-    goneAhead(st, s, a, "bank:received", [flag("received_late", `Received after ${fmtDate(by, "en")}, the last day for presenting under the credit`, `استُلمت بعد ${fmtDate(by, "ar")}، آخر يوم للتقديم بموجب الاعتماد`)]);
+    goneAhead(st, s, a, "bank:received", [flag("received_late", `Received after ${fmtDate(by, "en")}, the last day for presenting under the credit`, `استُلمت بعد ${fmtDate(by, "ar")}، آخر يوم للتقديم بموجب الاعتماد`, `Получено после ${fmtDate(by, "ru")} — последнего дня представления по аккредитиву`)]);
   addEvent(s, t, renderBi(msg("history.receiveOriginals.6", { bank: { text: bank }, id: { code: `${set.id}` }, yours: { code: `${refIn(yours)}` } })), bank, "banks");
   advise();
   // (the importer reads that they are presented to it)
@@ -6700,7 +6700,7 @@ export function approveDeclaration(st: State, a: Actor, shipId: string) {
   const broker = orgName(st, a.org);
   // what follows is recorded on the file as it happens, to the goods free to sell (ending.ts)
   tellDeclarant(st, s, a.org, msg("notice.approveDeclaration.1", { file: { code: s.id } }),
-    b(`${broker.en} files it in the customs system. ${agencyDecides(st, s).en}`.replace(/\s+/g, " ").trim(), `يقدّمه ${broker.ar} في النظام الجمركي. ${agencyDecides(st, s).ar}`.replace(/\s+/g, " ").trim()), "update");
+    b(`${broker.en} files it in the customs system. ${agencyDecides(st, s).en}`.replace(/\s+/g, " ").trim(), `يقدّمه ${broker.ar} في النظام الجمركي. ${agencyDecides(st, s).ar}`.replace(/\s+/g, " ").trim(), `${ruOf(broker)} подает ее в таможенную систему. ${ruOf(agencyDecides(st, s))}`.replace(/\s+/g, " ").trim()), "update");
   if (atCustoms(s)) notify(st, "customs", CUSTOMS, msg("notice.approveDeclaration.1", { file: { code: s.id } }), msg("notice.approveDeclaration.2", { broker: { text: broker } }), `/customs/pack/?id=${s.id}`, { post: s.post });
   audit(st, a, "broker", renderBi(msg("audit.approveDeclaration.1", { id: { code: `${s.id}` } })));
 }
@@ -7340,7 +7340,7 @@ export function askDocuments(st: State, a: Actor, shipId: string, asks: { type: 
   for (const p of [s.importer, s.broker].filter((x, i, xs): x is string => !!x && xs.indexOf(x) === i)) {
     notify(st, wsOf(st, p), p, msg("notice.askDocuments.1", { full: { text: full }, part2: { text: what(items) } }),
       b(`${due ? `Before ${due}. ` : ""}${issuers.length ? `From the file, ask ${listIn(issuers.map((o) => o.en), "en", { or: true })} for ${items.length === 1 ? "it" : "them"}, or reply instead.` : `Send ${items.length === 1 ? "it" : "them"} from the file, or reply instead.`}`.trim(),
-        `${dueAr ? `المهلة حتى ${dueAr}. ` : ""}${issuers.length ? `يمكنكم من الملف ${items.length === 1 ? "طلبه" : "طلبها"} من ${issuers.map((o) => o.ar).join(" أو ")}، أو الرد ${items.length === 1 ? "دونه" : "دونها"}.` : `${items.length === 1 ? "أرسلوه" : "أرسلوها"} من الملف، أو ردّوا ${items.length === 1 ? "دونه" : "دونها"}.`}`.trim()),
+        `${dueAr ? `المهلة حتى ${dueAr}. ` : ""}${issuers.length ? `يمكنكم من الملف ${items.length === 1 ? "طلبه" : "طلبها"} من ${issuers.map((o) => o.ar).join(" أو ")}، أو الرد ${items.length === 1 ? "دونه" : "دونها"}.` : `${items.length === 1 ? "أرسلوه" : "أرسلوها"} من الملف، أو ردّوا ${items.length === 1 ? "دونه" : "دونها"}.`}`.trim(), `${due ? `До ${due}. ` : ""}${issuers.length ? `Запросите из досье у ${listIn(issuers.map((o) => o.ru ?? o.en), "ru", { or: true })} или ответьте сообщением.` : `Направьте из досье или ответьте сообщением.`}`.trim()),
       fileHref(wsOf(st, p), s.id), { mail: "question", lines: items.map(line) });
   }
   audit(st, a, agency ? "agency" : "customs", renderBi(msg("audit.askDocuments.1", { items: { list: items.map((i) => ({ text: i.label, noun: true as const })) }, id: { code: `${s.id}` } })), s.post);

@@ -41,7 +41,7 @@ export const liftingCircularWords = (body: string): Bi => fragment(msg("watch.li
 export const withDepartmentsWords = (n: number): Bi => renderBi(msg("watch.withDepartmentsWords.1", { n: { code: `${n}` } }));
 export const instrumentsHeldWords = (n: number): Bi => fragment(msg("watch.instrumentsHeldWords.1", { n: { code: `${n}` } }));
 export const heldWords = (n: number): Bi => fragment(msg("watch.heldWords.1", { n: { code: `${n}` } }));
-export const kgacAgencyWords = (codes: (string | number)[]): Bi => b(`KGAC agency ${listIn(codes, "en", { and: false })}`, `جهة الجمارك رقم ${listIn(codes, "ar", { and: false })}`);
+export const kgacAgencyWords = (codes: (string | number)[]): Bi => b(`KGAC agency ${listIn(codes, "en", { and: false })}`, `جهة الجمارك رقم ${listIn(codes, "ar", { and: false })}`, `Код органа ${listIn(codes, "ru", { and: false })}`);
 export const requirementsWords = (n: number): Bi => fragment(msg("watch.requirementsWords.1", { n: { code: `${n}` } }));
 export const latestWords = (at: string): Bi => renderBi(msg("watch.latestWords.1", { at: { date: at } }));
 
@@ -60,5 +60,5 @@ export const removeCodeWords = (code: string): Bi => renderBi(msg("watch.removeC
 export const tariffCodesWords = (n: number): Bi => b(countOf("tariffCode", n).en, `${n} من البنود الجمركية`);
 /** A duty exemption: the industrial certificate's lines, or the body that decides it, sending it to the customs system. */
 export const certCoversWords = (cert: string, n: number, total: number): Bi => b(`Your certificate ${cert} covers ${n} of the shipment's ${countOf("tariffLine", total).en}. Apply to PAI with the shipment's documents. It sends the exemption to the customs system. Give its reference: your broker claims it on the declaration.`,
-  `تشمل شهادتكم ${cert} ${n} من بنود الشحنة الـ${total}. تقدّموا إلى الهيئة بمستندات الشحنة، فترسل الإعفاء إلى النظام الجمركي. أدخلوا مرجعه: ويطلبه مخلّصكم في البيان.`);
+  `تشمل شهادتكم ${cert} ${n} من بنود الشحنة الـ${total}. تقدّموا إلى الهيئة بمستندات الشحنة، فترسل الإعفاء إلى النظام الجمركي. أدخلوا مرجعه: ويطلبه مخلّصكم في البيان.`, `Ваш документ ${cert} распространяется на ${n} из ${total} товарных позиций поставки. Подайте заявление с документами поставки; решение направляется в таможенную систему. Укажите его номер: таможенный представитель заявит освобождение в декларации.`);
 export const bodyDecidesWords = (body: Bi): Bi => b(`${upperFirst(body.en)} decides it and sends it to the customs system. Give its reference: your broker claims it on the declaration.`, `القرار فيه ${arFor(body.ar)}، ويُرسل إلى النظام الجمركي. أدخلوا مرجعه: ويطلبه مخلّصكم في البيان.`, `${upperFirst(ruOf(body))} принимает решение и направляет его в таможенную систему. Укажите номер: ваш таможенный представитель заявит его в декларации.`);

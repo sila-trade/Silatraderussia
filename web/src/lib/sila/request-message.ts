@@ -85,7 +85,7 @@ export function requestChat(st: State, s: Shipment, r: Request, url: string) {
   ].join("\n");
   return [
     tx(`Hello ${to?.short.en ?? ""}, ${from?.short.en ?? ""} needs the ${items.length === 1 ? lowerFirst(what) : what} for ${lowerFirst(s.goods.en)} (shipment ${s.id})${due ? `, by ${fmtDate(due, "en")}` : ""}.`,
-      `مرحباً ${to?.short.ar ?? ""}، يحتاج ${partAr(s, r.from, from?.kind)} ${from?.short.ar ?? ""} ${what} لشحنة ${s.goods.ar} (${s.id})${due ? `، قبل ${fmtDate(due, "ar")}` : ""}.`),
+      `مرحباً ${to?.short.ar ?? ""}، يحتاج ${partAr(s, r.from, from?.kind)} ${from?.short.ar ?? ""} ${what} لشحنة ${s.goods.ar} (${s.id})${due ? `، قبل ${fmtDate(due, "ar")}` : ""}.`, `Здравствуйте, ${to ? ruOf(to.short) : ""}! ${from ? ruOf(from.short) : ""} нужны документы (${what}) по товарам «${ruOf(s.goods)}» (поставка ${s.id})${due ? ` до ${fmtDate(due, "ru")}` : ""}.`),
     items.length === 1 ? tx("Upload it from this link, no account needed:", "ارفعوه من هذا الرابط دون الحاجة إلى حساب:", "Загрузите его по этой ссылке, учетная запись не нужна:") : tx("Upload them from this link, no account needed:", "ارفعوها من هذا الرابط دون الحاجة إلى حساب:", "Загрузите их по этой ссылке, учетная запись не нужна:"),
     url,
   ].join("\n");

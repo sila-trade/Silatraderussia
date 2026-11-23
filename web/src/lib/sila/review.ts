@@ -33,14 +33,15 @@ const pass = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => ({
 const issue = (key: string, label: Bi, severity: Severity, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "issue", severity, note, ...(doc ? { doc } : {}) });
 const waiting = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "waiting", note, ...(doc ? { doc } : {}) });
 const manual = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "manual", note, ...(doc ? { doc } : {}) });
-/** Who issues each Kuwaiti company paper: Sila can't ask any of them, so the reviewer checks the paper with them */
+/** Who issues each Russian company paper: Sila can't ask any of them, so the reviewer checks the paper with them */
 const ISSUER: Partial<Record<DocType, Bi>> = {
-  CR: b("the Ministry of Commerce and Industry", "وزارة التجارة والصناعة"), IL: b("the Ministry of Commerce and Industry", "وزارة التجارة والصناعة"),
-  CBL: b("the General Administration of Customs", "Federal Customs Service of Russia"), SIG: b("the Public Authority for Manpower or the Ministry of Social Affairs", "الهيئة العامة للقوى العاملة أو وزارة الشؤون الاجتماعية"),
-  KCCI: b("the Kuwait Chamber of Commerce and Industry", "غرفة تجارة وصناعة الكويت"),
+  CR: b("the Federal Tax Service (USRLE)", "Federal Tax Service (USRLE)", "ФНС России (ЕГРЮЛ)"), IL: b("the Ministry of Industry and Trade", "Ministry of Industry and Trade", "Минпромторг России"),
+  CBL: b("the Federal Customs Service (register of customs representatives)", "Federal Customs Service", "ФТС России (реестр таможенных представителей)"),
+  SIG: b("the company's own decision appointing its head, or its power of attorney", "the company's own decision appointing its head", "решение общества о назначении руководителя или доверенность"),
+  KCCI: b("the Chamber of Commerce and Industry", "Chamber of Commerce and Industry", "Торгово-промышленная палата"),
 };
 
-/** The registrations Sila reviews line by line: a Kuwaiti trading company's or brokerage's own (not a person's licence, not a foreign supplier). */
+/** The registrations Sila reviews line by line: a Russian trading company's or customs representative's own (not a person's licence, not a foreign supplier). */
 export const reviewed = (st: Pick<State, "orgs">, v: Verification) => {
   const o = st.orgs[v.org];
   return !v.person && !!o && isHome(o.country) && (o.kind === "broker" || o.kind === "trading");

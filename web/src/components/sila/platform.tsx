@@ -123,11 +123,11 @@ export function System() {
   const [problem, setProblem] = useState("");
   useEffect(() => { api<Ops>("GET", "/api/ops").then(setS).catch((e: Error) => setProblem(e.message)); }, []);
   const name = (n: string) => checkName(n, L);
-  const AREAS: { title: [string, string]; of: (n: string) => boolean }[] = [
-    { title: ["Rules and regulations", "القواعد والأنظمة"], of: (n) => n.startsWith("regulation") || n === "reference:tariff" || n === "reference:rules" },
-    { title: ["Know your customer and anti-money laundering", "اعرف عميلكم ومكافحة غسل الأموال"], of: (n) => n.startsWith("sanctions") || n === "diligence" || n === "verification" || n.startsWith("registry") || n === "reference:country-risk" },
-    { title: ["Reference data", "البيانات المرجعية"], of: (n) => n === "reference:fx" || n === "benchmarks" },
-    { title: ["Sila's own running", "تشغيل صلة"], of: (n) => n.startsWith("outbox") || n.startsWith("ledger") || n === "storage" },
+  const AREAS: { title: [string, string, string]; of: (n: string) => boolean }[] = [
+    { title: ["Rules and regulations", "القواعد والأنظمة", "Правила и нормативные акты"], of: (n) => n.startsWith("regulation") || n === "reference:tariff" || n === "reference:rules" },
+    { title: ["Know your customer and anti-money laundering", "اعرف عميلكم ومكافحة غسل الأموال", "Знай своего клиента и ПОД/ФТ"], of: (n) => n.startsWith("sanctions") || n === "diligence" || n === "verification" || n.startsWith("registry") || n === "reference:country-risk" },
+    { title: ["Reference data", "البيانات المرجعية", "Справочные данные"], of: (n) => n === "reference:fx" || n === "benchmarks" },
+    { title: ["Sila's own running", "تشغيل صلة", "Работа самой Sila"], of: (n) => n.startsWith("outbox") || n.startsWith("ledger") || n === "storage" },
   ];
   const all = s?.checks ?? [];
   // the government sources the regulation watcher reads on time fold to one line (a source behind stays listed)
@@ -149,7 +149,7 @@ export function System() {
           if (!checks.length) return null;
           return (
             <div key={a.title[0]} className="border-b border-line last:border-b-0">
-              <h3 className="bg-surface-2 px-5 py-2 text-[12.5px] font-semibold text-muted">{tx(a.title[0], a.title[1])}</h3>
+              <h3 className="bg-surface-2 px-5 py-2 text-[12.5px] font-semibold text-muted">{tx(a.title[0], a.title[1], a.title[2])}</h3>
               <ul className="divide-y divide-line">
                 {checks.filter((c) => !c.ok || !source(c.name)).map((c) => row(c))}
                 {checks.some((c) => c.ok && source(c.name)) && (() => {

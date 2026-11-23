@@ -96,7 +96,7 @@ const why = (e: unknown) => {
   return x.message || [...new Set((x.errors ?? []).map((y) => y.code).filter(Boolean))].join(", ") || x.code || x.name || "no answer";
 };
 const failed = (key: DdCheck["key"], source: { en: string; ar: string; ru?: string }, e: unknown): Omit<DdCheck, "review"> =>
-  ({ key, state: "failed", at: new Date().toISOString(), source, note: b(`Couldn't be read: ${why(e)}`.slice(0, 300), `تعذّرت القراءة: ${why(e)}`.slice(0, 300)) });
+  ({ key, state: "failed", at: new Date().toISOString(), source, note: b(`Couldn't be read: ${why(e)}`.slice(0, 300), `تعذّرت القراءة: ${why(e)}`.slice(0, 300), `Не удалось прочитать: ${why(e)}`.slice(0, 300)) });
 const span = (p: { start?: string; end?: string }) => (p.start || p.end ? ` (${(p.start ?? "").slice(0, 4)}–${(p.end ?? "").slice(0, 4)})` : "");
 
 const WIKIDATA = b("Wikidata: people holding or who held a public position", "ويكي بيانات: من يشغلون أو شغلوا منصباً عاماً", "Wikidata: лица, занимающие или занимавшие публичные должности");
@@ -197,7 +197,7 @@ async function ownershipCheck(ctx: DiligenceCtx, pool: Pool, record?: LeiRecord)
     }
     const names = ps.map((x) => x.legalName).join("; ");
     return { key: "ownership", state: hit ? "found" : "clear", at, source: GLEIF_OWN, countries: [...new Set(ps.map((x) => x.country).filter((c) => /^[A-Z]{2}$/.test(c)))], items,
-      note: hit ? b(`A parent may be on a sanctions list: ${names}`.slice(0, 900), `قد تكون شركة أم في قائمة عقوبات: ${names}`.slice(0, 900)) : b(`Parents: ${names}`.slice(0, 900), `الشركات الأم: ${names}`.slice(0, 900)) };
+      note: hit ? b(`A parent may be on a sanctions list: ${names}`.slice(0, 900), `قد تكون شركة أم في قائمة عقوبات: ${names}`.slice(0, 900), `Материнская компания может быть в санкционном списке: ${names}`.slice(0, 900)) : b(`Parents: ${names}`.slice(0, 900), `الشركات الأم: ${names}`.slice(0, 900), `Материнские компании: ${names}`.slice(0, 900)) };
   } catch (e) { return failed("ownership", GLEIF_OWN, e); }
 }
 

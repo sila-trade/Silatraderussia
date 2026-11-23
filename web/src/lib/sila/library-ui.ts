@@ -38,16 +38,16 @@ export const L_CIRCULARS_UI = {
   requirements: b("Requirements", "المتطلبات", "Требования"),
   silaRead: b("Sila read", "قرأت صلة", "Прочитано Sila"),
   tariffCodesItCovers: b("Tariff codes it covers", "رموز التعرفة المشمولة", "Коды ТН ВЭД, на которые распространяется"),
-  testedForInArabic: b("Tested for, in Arabic", "الفحص المطلوب بالعربية"),
-  testedForInEnglish: b("Tested for, in English", "الفحص المطلوب بالإنجليزية"),
+  testedForInArabic: b("Tested for, in Arabic", "الفحص المطلوب بالعربية", "Что проверяется (на арабском)"),
+  testedForInEnglish: b("Tested for, in English", "الفحص المطلوب بالإنجليزية", "Что проверяется (на английском)"),
   text: b(", ", "، ", ", "),
   theBodyLiftedIt: b("The body lifted it", "رفعته الجهة", "Ведомство сняло меру"),
   theCircularSText: b("The circular's text", "نص التعميم", "Текст акта"),
   theMeasuresItLifts: b("The measures it lifts", "الإجراءات التي يرفعها", "Меры, которые снимаются"),
   whatItOrders: b("What it orders", "ما يقرّره", "Что предписывает"),
   whereItIsPublished: b("Where it is published", "مكان نشره", "Где опубликовано"),
-  whyInArabic: b("Why, in Arabic", "السبب بالعربية"),
-  whyInEnglish: b("Why, in English", "السبب بالإنجليزية"),
+  whyInArabic: b("Why, in Arabic", "السبب بالعربية", "Почему (на арабском)"),
+  whyInEnglish: b("Why, in English", "السبب بالإنجليزية", "Почему (на английском)"),
 } as const;
 
 export const L_KB_UI = {
@@ -83,7 +83,7 @@ export const L_LAW_CORPUS_UI = {
   heldInFull: b("Held in full", "محفوظ كاملاً", "Хранится полностью"),
   heldInPart: b("Held in part", "محفوظ جزئياً", "Хранится частично"),
   instruments: b("Instruments", "التشريعات", "Акты"),
-  itsSiteAnswersOnlyFrom: b(" · its site answers only from Kuwait", " · موقعه لا يُفتح إلا من داخل الكويت"),
+  itsSiteAnswersOnlyFrom: b(" · its site answers only from Kuwait", " · موقعه لا يُفتح إلا من داخل الكويت", " · сайт отвечает только из Кувейта"),
   kindsOfInstrument: b("Kinds of instrument", "أنواع التشريعات", "Виды актов"),
   notVerified: b(" · not verified", " · غير متحقق منه", " · не проверено"),
   onTheChecklist: b("On the checklist", "في قائمة المستندات", "В перечне"),
@@ -96,7 +96,7 @@ export const L_LAW_CORPUS_UI = {
 } as const;
 
 export const L_LAW_UI = {
-  answersOnlyFromKuwait: b(" · answers only from Kuwait", " · لا يُفتح إلا من داخل الكويت"),
+  answersOnlyFromKuwait: b(" · answers only from Kuwait", " · لا يُفتح إلا من داخل الكويت", " · отвечает только из Кувейта"),
   russianAuthentic: b("Russian text, as published. It is the authentic text.", "النص الروسي كما نُشر، وهو النص المعتمد.", "Текст на русском языке, как опубликован. Это аутентичный текст."),
   loading: b("Loading…", "جارٍ التحميل…", "Загрузка…"),
   read: b("read", "قُرئ", "прочитано"),
@@ -110,7 +110,7 @@ export const L_LAW_UI = {
 } as const;
 
 export const L_REGULATION_UI = {
-  answersOnlyFromKuwaitRead: b("Answers only from Kuwait: read once Sila is hosted there", "يجيب من الكويت فقط: يُقرأ عند استضافة صلة هناك"),
+  answersOnlyFromKuwaitRead: b("Answers only from Kuwait: read once Sila is hosted there", "يجيب من الكويت فقط: يُقرأ عند استضافة صلة هناك", "Отвечает только из Кувейта"),
   approve: b("Approve", "اعتمدوه", "Утвердить"),
   changesAtTheSources: b("Changes at the sources", "تغييرات في المصادر", "Изменения в источниках"),
   completeIt: b("Complete it", "أكملوه", "Дополнить"),
@@ -156,7 +156,7 @@ export const L_GUIDE_UI = {
   open: b("Open", "افتحوا", "Открыть"),
   openTheDocuments: b("Open the documents", "افتحوا المستندات", "Открыть документы"),
   recordAShippingGuarantee: b("Record a shipping guarantee", "سجّلوا ضماناً ملاحياً", "Записать гарантию на выдачу груза"),
-  recordPaiSExemption: b("Record PAI's exemption", "سجّلوا إعفاء الهيئة"),
+  recordPaiSExemption: b("Record PAI's exemption", "سجّلوا إعفاء الهيئة", "Записать освобождение"),
   recordTheOriginalTaken: b("Record the original taken", "سجّلوا تسلّم الأصل", "Записать изъятый оригинал"),
 } as const;
 
@@ -268,7 +268,7 @@ export const L_LAW_KINDS_UI = {
   russianFederalLawsAndCodes: b("Russia: federal laws and codes", "روسيا: القوانين الاتحادية والمدونات", "Россия: федеральные законы и кодексы"),
   russianDecreesAndBankActs: b("Russia: government decrees and the Bank of Russia's acts", "روسيا: قرارات الحكومة وأنظمة بنك روسيا", "Россия: постановления Правительства и акты Банка России"),
   decreesResolutionsAndDecisions: b("Decrees, resolutions and decisions", "المراسيم والقرارات", "Указы, постановления и решения"),
-  gccLawsAndAgreements: b("GCC laws and agreements", "القوانين والاتفاقيات الخليجية"),
+  gccLawsAndAgreements: b("GCC laws and agreements", "القوانين والاتفاقيات الخليجية", "Законы и соглашения ССАГПЗ"),
   governmentEServices: b("Government e-services", "الخدمات الحكومية الإلكترونية", "Государственные электронные сервисы"),
   internationalConventionsAndRules: b("International conventions and rules", "الاتفاقيات والقواعد الدولية", "Международные конвенции и правила"),
   lawsAndDecreeLaws: b("Laws and decree-laws", "القوانين والمراسيم بقوانين", "Законы"),

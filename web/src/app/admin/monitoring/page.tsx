@@ -163,9 +163,9 @@ export default function MonitoringPage() {
           })}</Paged>
         <Card className="mt-6">
         <CardHeader title={say(AD_MONITORING_UI.theRulesTheChecksApply)} sub={say(AD_MONITORING_UI.fixedRulesOnWhatEach)} />
-        {([["High: can't be right as given", "عالية: لا يصح كما قُدّم", RULES.refuse], ["Passes a check", "تجتاز فحصاً", RULES.confirm], ["Medium: needs a look", "متوسطة: تحتاج نظرة", RULES.review]] as const).map(([en, ar, list]) => (
+        {([["High: can't be right as given", "عالية: لا يصح كما قُدّم", "Высокий: не может быть верным в таком виде", RULES.refuse], ["Passes a check", "تجتاز فحصاً", "Проходит проверку", RULES.confirm], ["Medium: needs a look", "متوسطة: تحتاج نظرة", "Средний: требует внимания", RULES.review]] as const).map(([en, ar, ru, list]) => (
           <div key={en} className="border-b border-line last:border-b-0">
-            <h3 className="bg-surface-2 px-5 py-2 text-[12.5px] font-semibold text-muted">{tx(en, ar)}</h3>
+            <h3 className="bg-surface-2 px-5 py-2 text-[12.5px] font-semibold text-muted">{tx(en, ar, ru)}</h3>
             <ul className="divide-y divide-line">{list.map((r) => <li key={r.en} className="px-5 py-2.5 text-[13px]">{L(r)}</li>)}</ul>
           </div>
         ))}

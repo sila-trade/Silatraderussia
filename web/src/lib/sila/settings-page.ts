@@ -24,7 +24,7 @@ export function settingsPage(o: Org, platform?: string) {
     // the code its broker files its declarations under in Kuwait Customs' system
     ...(home ? [{ key: "customs" as const, label: b("Customs code", "الكود الجمركي", "Таможенный код") }] : []),
     // a licensed plant's inputs exempt from duty: PAI's certificate, each shipment's exemption drawn on it
-    ...(home && o.profile !== "forwarder" ? [{ key: "industry" as const, label: b("Industrial exemption (PAI)", "الإعفاء الصناعي (الهيئة العامة للصناعة)", "Промышленное освобождение (PAI)") }] : []),
+    ...(home && o.profile !== "forwarder" ? [{ key: "industry" as const, label: b("Industrial exemption (PAI)", "الإعفاء الصناعي (الهيئة العامة للصناعة)", "Льготы по ввозу оборудования") }] : []),
     ...(o.ids.chamber ? [{ key: "kcci" as const, label: DOC.KCCI.short }] : []),
     { key: "contact", label: b("Contact", "التواصل", "Контакты") },
     // what a shipper or a bank on another eBL platform sends this company's eBLs to (DCSA PINT)

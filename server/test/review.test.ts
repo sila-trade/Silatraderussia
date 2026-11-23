@@ -36,7 +36,7 @@ describe("Sila's review of a brokerage's registration", () => {
     // right as registered and in date, which is all Sila can see: never a pass, as the ministry can't be asked; the
     // reviewer checks it by hand, told with whom
     expect(states(st, org).cr).toBe("manual");
-    expect(lines(st, org).find((c) => c.key === "cr")?.note.en).toMatch(/Sila can't check it with the Ministry of Commerce and Industry: confirm the paper with the issuer$/);
+    expect(lines(st, org).find((c) => c.key === "cr")?.note.en).toMatch(/Sila can't check it with the Federal Tax Service \(USRLE\): confirm the paper with the issuer$/);
   });
 
   it("says when another company on Sila holds the same registration or licence", () => {

@@ -53,13 +53,13 @@ export function eblStepWords(st: Pick<State, "orgs">, doc: Doc, x: EblStep, i: n
 }
 
 /** A transaction on another platform, before the eBL came to Sila, in words. */
-const VERB: Record<string, [string, string]> = {
-  ISSUE: ["Issued", "أصدرها"], TRANSFER: ["Transferred", "نقلها"], ENDORSE: ["Endorsed", "ظهّرها"], ENDORSE_TO_ORDER: ["Endorsed to order", "ظهّرها لأمر"], BLANK_ENDORSE: ["Endorsed in blank", "ظهّرها على بياض"],
-  SIGN: ["Signed", "وقّعها"], SURRENDER_FOR_DELIVERY: ["Surrendered for delivery", "سلّمها لاستلام البضاعة"], SURRENDER_FOR_AMENDMENT: ["Surrendered for amendment", "سلّمها للتعديل"], SACC: ["Surrender accepted", "قُبل التسليم"], SREJ: ["Surrender refused", "رُفض التسليم"],
+const VERB: Record<string, [string, string, string]> = {
+  ISSUE: ["Issued", "أصدرها", "Выпущен"], TRANSFER: ["Transferred", "نقلها", "Передан"], ENDORSE: ["Endorsed", "ظهّرها", "Индоссирован"], ENDORSE_TO_ORDER: ["Endorsed to order", "ظهّرها لأمر", "Индоссирован приказу"], BLANK_ENDORSE: ["Endorsed in blank", "ظهّرها على بياض", "Бланковый индоссамент"],
+  SIGN: ["Signed", "وقّعها", "Подписан"], SURRENDER_FOR_DELIVERY: ["Surrendered for delivery", "سلّمها لاستلام البضاعة", "Сдан для выдачи груза"], SURRENDER_FOR_AMENDMENT: ["Surrendered for amendment", "سلّمها للتعديل", "Сдан для изменения"], SACC: ["Surrender accepted", "قُبل التسليم", "Сдача принята"], SREJ: ["Surrender refused", "رُفض التسليم", "В сдаче отказано"],
 };
 export function eblElsewhereWords(h: EblElsewhere): Bi {
-  const [en, ar] = VERB[h.action] ?? [h.action, h.action];
-  return b(`${en} by ${h.by}${h.to ? ` to ${h.to}` : ""} · ${h.on}`, `${ar} ${h.by}${h.to ? ` إلى ${h.to}` : ""} · ${h.on}`);
+  const [en, ar, ru] = VERB[h.action] ?? [h.action, h.action, h.action];
+  return b(`${en} by ${h.by}${h.to ? ` to ${h.to}` : ""} · ${h.on}`, `${ar} ${h.by}${h.to ? ` إلى ${h.to}` : ""} · ${h.on}`, `${ru}: ${h.by}${h.to ? ` → ${h.to}` : ""} · ${h.on}`);
 }
 
 /**

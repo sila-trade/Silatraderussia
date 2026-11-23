@@ -7,7 +7,7 @@ import type { Trigger } from "./trigger";
 import { listIn } from "../../i18n";
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-const join = (xs: Bi[], en: string, ar: string): Bi => b(xs.map((x) => x.en).join(en), xs.map((x) => x.ar).join(ar));
+const join = (xs: Bi[], en: string, ar: string): Bi => b(xs.map((x) => x.en).join(en), xs.map((x) => x.ar).join(ar), xs.map((x) => x.ru ?? x.en).join(en));
 const MODE: Record<string, Bi> = { sea: b("sea", "البحر", "море"), air: b("air", "الجو", "воздух"), land: b("land", "البر", "суша") };
 
 /** The agencies a list of KGAC numbers names, by their short names. */
