@@ -24,11 +24,24 @@ const DEMO_HASH = (process.env.NEXT_PUBLIC_DEMO_HASH ?? "").toLowerCase();
 // SHA-256 of "username:password" for the customs-only demo account: it sees the customs workspace and nothing else.
 const CUSTOMS_HASH = "3c0ab23f0772732d9ff95cc108156187ddeeda799b403dae7509134a483980e8";
 
+// The accounts that open every workspace and every party, as the owner asked for them (23 November): each its password
+// run through PBKDF2-SHA-256, salted with its lower-case username, 600,000 rounds (the OWASP figure), so the site holds
+// neither the password nor the username, and a guess costs what it should. The admin account, and the owner's own.
+const ACCOUNTS = [
+  "a6c22a083625adab9f59f3805aee643da239b36a38637dfe9fba33d8e006a3da",
+  "77ef6102b0bb9a177287d5e073f1fb0b741e35a1bb2f6de34ace6165dded0f3a",
+];
+
 export const loginConfigured = true;
 
+const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 async function sha256(text: string) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+}
+async function pbkdf2(user: string, pass: string) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode(`sila:${user}`), iterations: 600_000 }, key, 256));
 }
 
 function read(): Session | null {
@@ -108,6 +121,7 @@ export async function login(name: string, pass: string): Promise<boolean> {
   const h = await sha256(`${user}:${pass}`);
   if (DEMO_HASH.length === 64 && h === DEMO_HASH) { write({ user, exp: Date.now() + MAX_AGE_MS }); return true; }
   if (h === CUSTOMS_HASH) { write({ user, scope: "customs", exp: Date.now() + MAX_AGE_MS }); return true; }
+  if (ACCOUNTS.includes(await pbkdf2(user, pass))) { write({ user, exp: Date.now() + MAX_AGE_MS }); return true; }
   return false;
 }
 
