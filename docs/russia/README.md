@@ -135,3 +135,36 @@ every step by machine, as Kuwait's are.
   can be caught.
 - Test what the change touches: `scripts/check.sh` before a commit; the full walks and the live suites run in CI's
   release run.
+
+## 9. Where the adaptation stands (23 November 2026)
+
+Done on this branch, each with its tests green (`bash scripts/check.sh`):
+
+- **One language.** The deployment speaks Russian only (`HOME.language`); every catalogue sentence, refusal, check,
+  step, notice and e-mail has its Russian, and lines composed from parts take each part's Russian. A crawl of the
+  built site in Russian (466 pages, every kind of user, every tab of the demo files, the request links) finds no
+  English sentence and no Kuwait term; the walks list any that remain where `RU_AUDIT` names a file
+  (`server/test/journeys.test.ts`).
+- **Tariff and payments.** ТН ВЭД ЕАЭС (10 digits) with the ЕТТ's rates, the EAEU's preferences, the EAEU's anti-dumping
+  register, import VAT and the customs fee (`payments.ts`).
+- **Requirements and checklist.** The Russian bodies' requirements (`regulation/requirements.ts`), the checklist's
+  rules and every check's legal basis on the EAEU Customs Code, the Treaty and Russian law (`check-law.ts`); the
+  corpus lists Russia's and the EAEU's instruments and the international rules only (`law.ts` `HOME_INSTRUMENTS`).
+- **Declaration.** Filed without the delivery order (`HOME.declaration`); the broker's sheet names the ДТ boxes;
+  customs' consignee check reads the transport document against the importer, the declarant (ТК ЕАЭС ст. 83), by its
+  ОГРН; the transit declaration replaces the GCC's first-entry declaration.
+- **Companies.** ОГРН and ИНН, the register of customs representatives, the USRLE record and the decision appointing
+  the head as papers; no import licence or chamber membership asked.
+- **Banks and signatures.** Russian banks licensed by the Bank of Russia (`banks.ts`); Murabaha off
+  (`HOME.financing`); signing named as Goskey and a qualified electronic signature (63-ФЗ), sign-in as Gosuslugi.
+- **Value reference.** UN Comtrade's mirror data: what each origin reported exporting to Russia (FOB).
+- **Demo data.** Russian companies, people, papers, ports, e-mails, events and messages (`seed.ts`).
+
+To confirm with the owner or a specialist before production:
+
+- the customs fee scale (ПП РФ № 342 as last amended) and the import VAT rate (22 % from 2026) in `payments.ts`;
+- the banks' e-mail domains in `banks.ts` (an importer's bank contact must write from one of them);
+- the duty exemptions' Russian legal bases (`exemptions.ts`) and the Merchant Shipping Code's articles cited for the
+  bill of lading (`parties.ts`);
+- the liability cap and the platform's legal terms under Russian law;
+- the Murabaha sentences in the catalogue are left in English: the feature is off in Russia.
