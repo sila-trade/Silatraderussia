@@ -20,8 +20,12 @@ import { financingGranted, financingOf, holdingBank } from "./money";
 // collection incorporates (UCP 600 with eUCP; URC 522 with eURC). Between platforms, DCSA's standards carry it.
 
 const b = (en: string, ar: string, ru?: string): Bi => ({ en, ar, ru });
-const mar = (...a: string[]) => cite("kw-dl-28-1980", ...a);
-const etl = (...a: string[]) => cite("kw-law-20-2014", ...a);
+// the Merchant Shipping Code's articles for the bill of lading (КТМ РФ: the contract, the bill's issue and contents, its
+// transfer, delivery, the ship agent), by the articles the platform first cited the same rules under
+const KTM: Record<string, string> = { "136": "115", "138": "115", "139": "142", "176": "142", "177": "144", "178": "146", "184": "236", "185": "160" };
+const mar = (...a: string[]) => cite("ru-ktm", ...[...new Set(a.map((x) => KTM[x] ?? x))]);
+// an electronic document signed with a qualified signature binds as one signed by hand (63-FZ, Art. 6)
+const etl = (..._a: string[]) => cite("ru-fz-63-2011", "6");
 const ucp = (...a: string[]) => cite("icc-ucp600", ...a);
 const urc = (...a: string[]) => cite("icc-urc522", ...a);
 
@@ -304,7 +308,7 @@ export function acceptRulebook(o: Org, person: string, at: string) {
 }
 
 /** The eBL terms every issuer and holder accepts: dealing electronically is by agreement (Law 20/2014, Art. 4–5). */
-export const EBL_TERMS_BASIS: Cite[] = [...etl("2", "3", "4", "5", "9", "11"), ...mar("178"), ...cite("uncitral-mletr")];
+export const EBL_TERMS_BASIS: Cite[] = [...etl(), ...mar("178"), ...cite("uncitral-mletr")];
 
 /**
  * Who answers what an eBL's holder asks of the carrier side (as on CargoX, and in DCSA's surrender, the carrier answers):

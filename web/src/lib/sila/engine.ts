@@ -1753,7 +1753,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const gone = food.filter((l) => kwDay(l.expires!) <= by);
       const soonest = [...food].sort((a, c) => a.expires!.localeCompare(c.expires!))[0];
       const lapsed = gone.length ? b(gone.map((l) => `${l.desc.en} runs out on ${fmtDate(l.expires!, "en")}`).join("; ") + (s.eta ? `, by the time it arrives (${fmtDate(s.eta, "en")})` : ""), gone.map((l) => `${l.desc.ar} تنتهي صلاحيته في ${fmtDate(l.expires!, "ar")}`).join("؛ ") + (s.eta ? `، عند وصوله (${fmtDate(s.eta, "ar")})` : ""), gone.map((l) => `срок годности «${ruOf(l.desc)}» истекает ${fmtDate(l.expires!, "ru")}`).join("; ") + (s.eta ? `, к моменту прибытия (${fmtDate(s.eta, "ru")})` : "")) : undefined;
-      const art15 = citeText(cite("pafn-res-6-2023", "15"));
+      const art15 = citeText(cite("eaeu-customs-code", "108"));
       const missing = undated.length ? b(`The packing list gives no expiry date for ${listIn(undated.map((l) => l.desc.en), "en")}: it gives every food item's (${art15.en})`,
         `لا تذكر قائمة التعبئة تاريخ انتهاء الصلاحية لـ${listIn(undated.map((l) => l.desc.ar), "ar", { and: false })}، وعليها أن تذكره لكل صنف غذائي (${art15.ar})`, `Упаковочный лист не указывает срок годности для: ${listIn(undated.map((l) => ruOf(l.desc)), "ru")}; он указывается для каждой позиции продовольствия (${ruOf(art15)})`) : undefined;
       const wrong = [lapsed, missing].filter((x): x is Bi => !!x);
