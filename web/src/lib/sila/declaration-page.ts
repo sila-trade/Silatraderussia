@@ -28,7 +28,7 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
   const order = ["draft", "approved"] as const, stateAt = declStage(s) === "not_ready" ? "draft" : declStage(s);
   const at = releaseOf(s) ? order.length + 1 : order.indexOf(stateAt as (typeof order)[number]) < 0 ? order.length : order.indexOf(stateAt as (typeof order)[number]);
   const state = (i: number): PageStep["state"] => (i < at ? "done" : i === at ? "current" : "later");
-  const duty = dutyBi(st, s), hasCoo = s.checklist.some((i) => i.type === "COO");
+  const duty = dutyBi(st, s);
   const who = (p?: string) => (p ? st.people[p]?.name : undefined);
   return [
     { key: "sign", name: b("Approve and sign", "الاعتماد والتوقيع", "Утверждение и подпись"), done: b("Approved and signed", "اعتُمد ووُقّع", "Утверждено и подписано"), state: state(0),
@@ -38,18 +38,11 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
       text: c.sign ? [c.sign.lead, ...c.sign.held, ...c.sign.flagged, ...(c.sign.orderFirst ? [c.sign.orderFirst] : [])] : c.unlicensed ? [c.unlicensed] : [] },
     { key: "file", name: b("File in the customs system", "التقديم في النظام الجمركي", "Подать в таможенной системе"), done: b("Filed in the customs system", "قُدّم في النظام الجمركي", "Подано в таможенной системе"), state: state(1),
       hint: b("Key the values below into the customs system and attach the filing package or each document on its own. Recording the temporary declaration number here is optional.",
-        "أدخلوا القيم أدناه في النظام الجمركي وأرفقوا ملف التقديم أو كل مستند على حدة. وتسجيل رقم البيان المؤقت هنا اختياري.", "Введите значения ниже в таможенную систему и приложите пакет для подачи или каждый документ отдельно. Запись временного номера декларации здесь необязательна."),
+        "أدخلوا القيم أدناه في النظام الجمركي وأرفقوا ملف التقديم أو كل مستند على حدة. وتسجيل رقم البيان المؤقت هنا اختياري.", "Введите значения ниже в таможенную систему и приложите пакет для подачи или каждый документ отдельно. Регистрационный номер ДТ можно записать здесь, но это необязательно."),
       meta: d.tempNo ? { ref: d.tempNo, at: d.filedAt } : undefined,
       text: [
         b(`In the customs system, key the values below and attach the filing package.${duty ? tidy(` Sila's duty estimate: ${lowerFirst(duty.en)}.`) : ""}`,
           `في النظام الجمركي، أدخلوا القيم أدناه وأرفقوا ملف التقديم.${duty ? tidy(` تقدير صلة للرسوم: ${duty.ar}.`) : ""}`, `В таможенной системе введите значения ниже и приложите пакет для подачи.${duty ? tidy(` Оценка пошлины Sila: ${lowerFirstRu(ruOf(duty))}.`) : ""}`),
-        // (the Ministry of Foreign Affairs' attestation is requested in the customs system itself, before the declaration
-        // is created: Customs Instruction 24/2024, in force from 2 June 2024 under 28/2024; the broker holds the documents)
-        hasCoo
-          ? b("Before you create the declaration, send the invoice and the certificate of origin for the Ministry of Foreign Affairs' electronic attestation through the customs system, and attach the attested request to the declaration (Customs Instruction 24/2024).",
-            "قبل إنشاء البيان، أرسلوا الفاتورة وشهادة المنشأ للتصديق الإلكتروني لدى وزارة الخارجية من خلال النظام الجمركي، وأرفقوا طلب التصديق المعتمد بالبيان (التعليمات الجمركية 24/2024).", "Перед созданием декларации направьте инвойс и сертификат о происхождении на электронную легализацию Министерства иностранных дел через таможенную систему и приложите легализованный запрос к декларации (Таможенная инструкция 24/2024).")
-          : b("Before you create the declaration, send the invoice for the Ministry of Foreign Affairs' electronic attestation through the customs system, and attach the attested request to the declaration (Customs Instruction 24/2024).",
-            "قبل إنشاء البيان، أرسلوا الفاتورة للتصديق الإلكتروني لدى وزارة الخارجية من خلال النظام الجمركي، وأرفقوا طلب التصديق المعتمد بالبيان (التعليمات الجمركية 24/2024).", "Перед созданием декларации направьте инвойс на электронную легализацию Министерства иностранных дел через таможенную систему и приложите легализованный запрос к декларации (Таможенная инструкция 24/2024)."),
       ] },
     // (the file stays open until the importer marks its goods released: the owner, 6 November; the day customs released
     // them, as recorded, a day, never a time)

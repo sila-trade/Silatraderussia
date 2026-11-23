@@ -242,7 +242,8 @@ describe("the broker's declaration sheet as data", () => {
     const signer = st.people[s.declaration.approvedBy!].name;
     expect(metaLine(steps[0].meta!, "en", (iso) => iso.slice(0, 10))).toBe(`${signer.en} · ${s.declaration.approvedAt!.slice(0, 10)}`);
     // (the step in hand: key the values, the attestation first; the release's hint said once, while it is ahead)
-    expect(steps[1].text!.map((x) => x.en)).toEqual([expect.stringMatching(/^In the customs system, key the values below and attach the filing package\./), expect.stringMatching(/^Before you create the declaration, send the invoice/)]);
+    // (no attestation of the invoice by a ministry before the declaration: Kuwait's, not the EAEU's)
+    expect(steps[1].text!.map((x) => x.en)).toEqual([expect.stringMatching(/^In the customs system, key the values below and attach the filing package\./)]);
     expect(stepSeen(steps[2]).line).toEqual([steps[2].hint]);
     const names = pageNames(st, s);
     for (const lang of ["en", "ar"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), names, pageThings(s))).toBeUndefined();

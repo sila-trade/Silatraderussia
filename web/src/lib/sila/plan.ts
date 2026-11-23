@@ -1777,11 +1777,11 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
         body: releaseOf(s)!.org === me.org.id ? inLang(tx, msg("lead.planOf.477", { day: { text: { en: day(releaseOf(s)!.on, "en"), ar: day(releaseOf(s)!.on, "ar") } }, relRef: { text: relRef } })) : inLang(tx, msg("lead.planOf.478", { part2: { text: { en: L(st.orgs[releaseOf(s)!.org]?.short ?? { en: "", ar: "", ru: "" }), ar: whoAr(releaseOf(s)!.org) } }, day: { text: { en: day(releaseOf(s)!.on, "en"), ar: day(releaseOf(s)!.on, "ar") } }, relRef: { text: relRef } })),
         ...(isBroker ? { primary: { kind: "link" as const, href: sheet, label: inLang(tx, msg("lead.planOf.479")) } } : {}) };
       if (toArrive) return { tone: "wait", title: inLang(tx, msg("lead.planOf.480")),
-        body: `${inLang(tx, msg("lead.planOf.481", { broker: { code: `${broker}` }, at: { code: `${at}` }, part2: { text: { en: `${no ? `, temporary declaration ${no}` : ""}`, ar: `${no ? `، البيان المؤقت ${no}` : ""}`, ru: `${no ? `, временная декларация ${no}` : ""}` } } }))} ${arrival}`, ...billsIn(true) };
+        body: `${inLang(tx, msg("lead.planOf.481", { broker: { code: `${broker}` }, at: { code: `${at}` }, part2: { text: { en: `${no ? `, temporary declaration ${no}` : ""}`, ar: `${no ? `، البيان المؤقت ${no}` : ""}`, ru: `${no ? `, ДТ ${no}` : ""}` } } }))} ${arrival}`, ...billsIn(true) };
       // filed: the file stays open until the importer marks its goods released (the owner, 6 November); the title says
       // what to do, the body where it stands, never the title again (the walks' step check, 10 November)
       if (ours && canRecordRelease(st, me.actor, s)) return { tone: "do", title: inLang(tx, msg("lead.planOf.482")),
-        body: inLang(tx, msg("lead.planOf.481", { broker: { code: `${broker}` }, at: { code: `${at}` }, part2: { text: { en: `${no ? `, temporary declaration ${no}` : ""}`, ar: `${no ? `، البيان المؤقت ${no}` : ""}`, ru: `${no ? `, временная декларация ${no}` : ""}` } } })),
+        body: inLang(tx, msg("lead.planOf.481", { broker: { code: `${broker}` }, at: { code: `${at}` }, part2: { text: { en: `${no ? `, temporary declaration ${no}` : ""}`, ar: `${no ? `، البيان المؤقت ${no}` : ""}`, ru: `${no ? `, ДТ ${no}` : ""}` } } })),
         primary: { kind: "released", label: inLang(tx, msg("lead.planOf.483")) }, ...billsIn() };
       return isBroker && s.broker === me.org.id
         ? { tone: "done", title: inLang(tx, msg("lead.planOf.484")), body: inLang(tx, msg("lead.planOf.485", { no: { code: `${no}` }, at: { code: `${at}` }, name: { code: `${name(s.importer)}` } })), primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) } }

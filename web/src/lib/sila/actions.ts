@@ -6726,7 +6726,7 @@ export function recordFiled(st: State, a: Actor, shipId: string, number: string,
   addEvent(s, now(), renderBi(msg("history.recordFiled.1", { no: { code: `${no}` } })), nameOf(st, a), "gov");
   const broker = orgName(st, a.org);
   // (the act whole in the title, the line what follows from it: the line said the title again)
-  const next = b(`Temporary declaration ${no}. ${dutyOnFiling(st, s).en} ${agencyDecides(st, s).en}`.trim(), `البيان المؤقت ${no}. ${dutyOnFiling(st, s).ar} ${agencyDecides(st, s).ar}`.trim());
+  const next = b(`Declaration ${no}. ${dutyOnFiling(st, s).en} ${agencyDecides(st, s).en}`.trim(), `البيان ${no}. ${dutyOnFiling(st, s).ar} ${agencyDecides(st, s).ar}`.trim(), `ДТ ${no}. ${ruOf(dutyOnFiling(st, s))} ${ruOf(agencyDecides(st, s))}`.trim());
   tellDeclarant(st, s, a.org, msg("notice.recordFiled.1", { broker: { text: broker }, file: { code: s.id } }), next, "update");
   if (atCustoms(s)) notify(st, "customs", CUSTOMS, msg("notice.recordFiled.2", { file: { code: s.id } }), msg("notice.recordFiled.3", { no: { code: `${no}` } }), `/customs/pack/?id=${s.id}`, { post: s.post });
   // MicroClear routes the declaration to each agency its lines name, which decides on it (S14–S15): the agencies the

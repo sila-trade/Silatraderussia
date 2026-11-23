@@ -118,11 +118,12 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     when: b("When the truck leaves.", "عند انطلاق الشاحنة.", "При выезде грузовика."),
   },
   PRE: {
-    what: b("Filing the declaration before the truck reaches the border, so it is not held at the land post (Customs Instruction 24/2026).", "تقديم البيان قبل وصول الشاحنة إلى الحدود كي لا تُحتجز في المنفذ البري (التعليمات الجمركية 24/2026).", "Подача декларации до прибытия грузовика на границу, чтобы его не задерживали на сухопутном посту (Таможенная инструкция 24/2026)."),
-    who: b("The broker, in the customs system.", "المخلّص، في النظام الجمركي.", "Таможенный представитель, в таможенной системе."),
-    you: b("You file it in the customs system.", "تقدّمونه في النظام الجمركي.", "Вы подаете ее в таможенной системе."),
-    when: b("Before the truck arrives. It lapses if the goods don't arrive within 30 days.", "قبل وصول الشاحنة، ويسقط إن لم تصل البضاعة خلال 30 يوماً.", "До прибытия грузовика. Она утрачивает силу, если товары не прибудут в течение 30 дней."),
+    what: b("The preliminary information on the goods, sent before the truck reaches the border so customs assesses its risks in advance (EAEU Customs Code, Art. 11; EEC Board Decision No. 56 of 2018).", "المعلومات المسبقة عن البضاعة، تُرسل قبل وصول الشاحنة إلى الحدود لتقيّم الجمارك مخاطرها مسبقاً (مدونة الجمارك للاتحاد، المادة 11؛ قرار مجلس اللجنة 56 لسنة 2018).", "Предварительная информация о товарах, направляемая до прибытия грузовика на границу, чтобы таможня заранее оценила риски (ТК ЕАЭС, ст. 11; Решение Коллегии ЕЭК № 56)."),
+    who: b("The carrier, or the broker for it, in the customs system.", "الناقل، أو المخلّص عنه، في النظام الجمركي.", "Перевозчик или таможенный представитель по его поручению, в таможенной системе."),
+    you: b("You send it in the customs system.", "ترسلونها في النظام الجمركي.", "Вы направляете ее в таможенной системе."),
+    when: b("Before the truck reaches the border.", "قبل وصول الشاحنة إلى الحدود.", "До прибытия грузовика на границу."),
   },
+
   ARRIVAL: {
     what: b("The shipping agent's notice that the ship is due: what it charges before it releases the goods, and how long the goods and the container stay free.", "إشعار الوكيل الملاحي بقرب وصول السفينة: رسومه قبل الإفراج عن البضاعة، والمدة المجانية للبضاعة والحاوية.", "Уведомление морского агента о скором прибытии судна: какие сборы он взимает до выдачи товаров и сколько товары и контейнер остаются бесплатными."),
     shows: [
