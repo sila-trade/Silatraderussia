@@ -251,14 +251,15 @@ describe("payment and title, every combination", () => {
     // bank's release; it is approved against the delivery order, after arrival
     // (signing approves it too: by sea and air, once the delivery order is in; by road, once the importer's bank has
     // released the documents, which the licensed broker's step says as its sheet does: the test platform, 2 November)
-    if (d.mode === "land") plan("mirqab", "all in", pay === "lc" || pay === "dp" || pay === "da" ? /^Not ready to sign yet$/ : /^Approve and sign the declaration$/, pay === "lc" || pay === "dp" || pay === "da" ? "wait" : "do");
-    else plan("mirqab", "all in", /^Approve the declaration once the delivery order arrives$/, "wait");
+    // (the declaration is filed without the delivery order and before arrival, ТК ЕАЭС ст. 104, 114: by every mode as by
+    // road, signing waits only on the bank's release where the banks hold the documents)
+    plan("mirqab", "all in", pay === "lc" || pay === "dp" || pay === "da" ? /^Not ready to sign yet$/ : /^Approve and sign the declaration$/, pay === "lc" || pay === "dp" || pay === "da" ? "wait" : "do");
     if (refusals(prepareBlockers(st, file(), actor("mirqab"))).length) fail("all in", "the declaration can't be prepared");
     // preparing isn't declaring: by road the broker prepares while the bank still holds the goods
     if (d.mode === "land" && held && prepareBlockers(st, file(), actor("mirqab")).some((b) => b.code === "bank_release")) fail("all in", "by road, preparing waits on the bank");
     COMMANDS.prepareDeclaration(st, actor("mirqab"), id);
     const before = approveBlockers(st, file(), actor("mirqab")).map((b) => b.code);
-    if (d.mode !== "land" && (!before.includes("no_delivery_order") || !before.includes("not_arrived"))) fail("prepared", `approval before arrival: ${before}`);
+    if (before.includes("no_delivery_order") || before.includes("not_arrived")) fail("prepared", `approval held for the delivery order or the arrival: ${before}`);
     // by road the goods are declared in the importer's name once the bank that holds them releases them
     if (d.mode === "land" && JSON.stringify(before.filter((c) => c !== "bank_documents")) !== JSON.stringify(held ? ["bank_release"] : [])) fail("prepared", `approval by road: ${before}`);
     // paid through the banks, the declaration is approved once the importer's bank has released the documents to it

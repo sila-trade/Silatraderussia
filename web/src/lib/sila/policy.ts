@@ -1,3 +1,4 @@
+import { HOME } from "./home";
 import { agencyScope, forAgency } from "./agency";
 import { isHome } from "./home";
 import { advancePending, adviceDue, awaitingOriginals, creditConfirmed, creditOf, docsWithBank, eucp, importerAsk, nextActs, proformaPending, shortDue, shortOwed, unpaidInstruction, unpaidInstructionKind } from "./bank";
@@ -399,7 +400,9 @@ export const canDate = (s: Shipment, a: Actor) => !isCancelled(s) && !isReleased
  * The importer or its broker asks the agent at arrival for the delivery order (by sea or air): the line on the file, or
  * another agent by its company and e-mail, while the delivery order is still to come.
  */
-export const canAskForOrder = (s: Shipment, a: Actor) => isLive(s) && onImporterSide(s, a.org) && hasAgent(s.mode)
+// (the order is asked while it is still to come: after the declaration too, and the release, where the customs system
+// takes the declaration without it, home.ts)
+export const canAskForOrder = (s: Shipment, a: Actor) => !isCancelled(s) && (!isClosed(s) || !HOME.declaration.againstOrder) && onImporterSide(s, a.org) && hasAgent(s.mode)
   && s.checklist.some((i) => i.type === "DO" && isOpen(i) && !docIn(i));
 /** Under C and D terms the supplier books the transport: while the transport document is still its to send, it may
  *  name its own forwarder, who then sends it. (Under E and F terms the importer books it and names its forwarder.) */

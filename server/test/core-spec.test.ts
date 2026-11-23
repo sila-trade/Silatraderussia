@@ -29,7 +29,7 @@ const TYPE: Record<string, DocType[]> = {
 };
 const CORE = new Set(Object.values(TYPE).flat());
 /** the app's due for the spec's moments */
-const DUE: Record<string, string[]> = { before_shipping: ["before_shipping"], at_shipment: ["before_arrival"], on_arrival: ["before_declaration"], before_declaration: ["before_declaration"] };
+const DUE: Record<string, string[]> = { before_shipping: ["before_shipping"], at_shipment: ["before_arrival"], on_arrival: ["before_release"], before_declaration: ["before_declaration"] };
 /** the parts the app's owner may play for the spec's issuer */
 const FROM: Record<string, string[]> = { supplier: ["supplier"], carrier: ["forwarder", "line"], importer: ["importer"], "importer side": ["importer", "broker", "forwarder", "agent"] };
 const SELLER = { other: { exporter: "ningbo", country: "CN", place: "Ningbo" }, preference: { exporter: "jebel", country: "EG", place: "Jebel Ali" } } as const;

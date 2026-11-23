@@ -3136,7 +3136,10 @@ function moveOnce(): boolean {
     // (a licensed broker's "Approve and sign" prepares and approves in one go, the clerk's sends it to one: each is the
     // same two acts, prepare then approve; the owner, 2 November)
     if (go && d.state === "not_ready" && /prepare|approve and sign|send the declaration/i.test(p!.title) && !refusals(prepareBlockers(st, s, actor(s.broker))).length) { doing(s.broker, "prepares the declaration", () => COMMANDS.prepareDeclaration(st, actor(s.broker!), id)); return true; }
-    if (go && d.state === "draft" && /approve/i.test(p!.title) && !refusals(approveBlockers(st, s, licensed(s.broker))).length) { doing(s.broker, "approves the declaration", () => COMMANDS.approveDeclaration(st, licensed(s.broker!), id)); return true; }
+    // (the walks whose importer calls the deal off once the goods are in, or whose agent declines the delivery order: its
+    // broker hasn't approved before they arrive, where the customs system would take it before, home.ts)
+    const holdForArrival = (pace === "cancel-arrived" || pace === "agent-declines") && !hasArrived(s, now);
+    if (go && d.state === "draft" && /approve/i.test(p!.title) && !holdForArrival && !refusals(approveBlockers(st, s, licensed(s.broker))).length) { doing(s.broker, "approves the declaration", () => COMMANDS.approveDeclaration(st, licensed(s.broker!), id)); return true; }
     // (with the filing package Sila made on the server for the file's check report: api.ts)
     // (where the walk records what MicroClear shows after, the broker keeps MicroClear's printout on the file with the number)
     const printout = pace === "after-filing" ? { name: "microclear-td.pdf", size: 120_000, sha256: (n++).toString(16).padStart(64, "0") } : undefined;
@@ -4264,6 +4267,9 @@ on("paths")("the eBL's paths that go wrong", () => {
     COMMANDS.recordBankAct(st, actor("qibla"), id, set.id, "released", "QB-P1");
     now = Math.max(now, ETA + DAY);
     expect(titleOf("mirqab")).not.toMatch(/eBL/);
+    // (the declaration filed first, ТК ЕАЭС ст. 104, 114: the order then collects the goods)
+    Object.assign(file().declaration, { state: "approved", approvedAt: new Date(now).toISOString() });
+    COMMANDS.recordFiled(st, actor("mirqab"), id, "10216170/011126/0012347");
     const collect = [planOf("gulf"), planOf("mirqab")].find((p) => /^Collect the delivery order/.test(p?.title ?? ""));
     expect(collect?.body).toMatch(/hand in an original bill of lading endorsed by/);
     // the agent reads them released too: not "with the bank until the importer pays"

@@ -51,14 +51,15 @@ describe("run I", () => {
     const card = declarationCard(st, s, { org: s.broker!, person: who.id });
     expect(card.open?.reasons.map((x) => x.en)).toContainEqual(expect.stringMatching(/^The commercial invoice is in, with .+ to send to you$/));
     expect(card.open?.sub.en).toMatch(/^Signing waits for these\./);
-    // (the signing step names what else holds it, the delivery order, and not the invoice again)
-    expect(card.sign?.held.map((x) => x.en)).toEqual([expect.stringMatching(/^The delivery order isn't in yet/)]);
+    // (the signing step names nothing else holding it, not the invoice again: the delivery order never holds it, ТК ЕАЭС
+    // ст. 104, 114)
+    expect(card.sign?.held.map((x) => x.en)).toEqual([]);
     expect(card.status?.en).toBe("Not ready to sign yet");
     // (with the invoice sent on, only the delivery order holds it)
     s.checklist = s.checklist.map((i) => ({ ...i, held: undefined }));
     const after = declarationCard(st, s, { org: s.broker!, person: who.id });
     expect(after.open).toBeUndefined();
-    expect(after.status?.en).toBe("Approve and sign once the delivery order is in");
+    expect(after.status?.en).not.toMatch(/delivery order/);
   });
 
   it("under a forwarder's house bill the supplier hands the originals for the forwarder's agent, and surrenders them at the forwarder's office", () => {
@@ -102,8 +103,8 @@ describe("run I", () => {
     const bv = viewFor(st, "mirqab"), bs = bv.shipments.find((x) => x.id === id)!, bp = Object.values(bv.people).find((x) => x.org === "mirqab" && !x.left)!;
     const bme = { ws: "broker", org: bv.orgs.mirqab, person: bp, actor: { org: "mirqab", person: bp.id }, admin: true, licensed: true, st: bv } as unknown as Parameters<typeof planFor>[1];
     const bstep = planFor(bs, bme, Date.parse(AT), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
-    expect(String(bstep.title)).toBe("Add the delivery order from the forwarder's agent at the port");
-    expect(String(bstep.body)).toMatch(/^The forwarder's agent at the port gives it once the goods have arrived\./);
+    // (the declaration comes first: it doesn't wait for the order, ТК ЕАЭС ст. 104, 114)
+    expect(String(bstep.title)).not.toMatch(/delivery order/);
     // (the broker adds the order; one issued for another file is sent back, and the corrected one's number is the file's,
     // never the first one in the key facts)
     const doKey = file().checklist.find((x) => x.type === "DO")!.key;

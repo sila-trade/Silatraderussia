@@ -96,7 +96,7 @@ describe("a change to the document rules on running files", () => {
     const id = open();
     expect(item(id, "DO")?.due).toBe("before_arrival");
     COMMANDS.publishRules(st, { org: OPERATOR, person: "" });
-    expect(item(id, "DO")?.due).toBe("before_declaration");
+    expect(item(id, "DO")?.due).toBe("before_release");
     expect(said(id, /^What is asked for the delivery order was updated/)).toBe(true);
     // a change that leaves who sends it as it was asks nothing of anyone: no notice, so no line in a morning e-mail (the
     // owner, 9 November: four "The document rules changed" lines where nothing had changed for their reader)

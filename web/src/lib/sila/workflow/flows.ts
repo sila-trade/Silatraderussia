@@ -1,3 +1,4 @@
+import { HOME } from "../home";
 import { sellerCarries } from "../incoterms";
 import type { Mode, Payment, Shipment } from "../types";
 import { guaranteeOf } from "../bills";
@@ -166,8 +167,9 @@ export const ORDERS: Order[] = [
     why: "Paid through the banks, the declaration is filed from the originals the bank releases.", rule: "ТК ЕАЭС ст. 108; TRADE-FLOWS S11, S14" },
   { id: "approve-after-guarantee", step: "S14", does: "decl:approved", after: ["guarantee"], when: { payment: BANKS, guarantee: true },
     why: "Taken against the bank's shipping guarantee, the declaration is filed from copies, against the importer's undertaking to produce the originals.", rule: "ТК ЕАЭС ст. 108; TRADE-FLOWS S14, P4.x" },
-  { id: "approve-after-do", step: "S14", does: "decl:approved", after: ["in:DO"], when: { mode: ["sea", "air"] },
-    why: "By sea and air the customs system takes the declaration against the delivery order.", rule: "CCL Art. 111; KGAC import workflow; TRADE-FLOWS S13–S14" },
+  // (where the customs system takes the declaration against the delivery order: home.ts)
+  ...(HOME.declaration.againstOrder ? [{ id: "approve-after-do", step: "S14", does: "decl:approved", after: ["in:DO"], when: { mode: ["sea", "air"] },
+    why: "By sea and air the customs system takes the declaration against the delivery order.", rule: "TRADE-FLOWS S13–S14" } as Order] : []),
   { id: "approve-after-mandate", step: "S14", does: "decl:approved", after: ["in:MANDATE"],
     why: "The broker declares in the importer's name, under the importer's appointment of it for the shipment.", rule: "ТК ЕАЭС ст. 401" },
   { id: "prepare-after-broker", step: "S14", does: "decl:draft", after: ["broker:in"],

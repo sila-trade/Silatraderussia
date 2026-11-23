@@ -1,3 +1,4 @@
+import { HOME } from "./home";
 import { fragment, msg, countOf, inLang } from "./msg";
 import { agencyDecides, deciders, isRefusal, outcomeName } from "./agency";
 import { endingOf, stepNow } from "./ending";
@@ -1700,9 +1701,15 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   // the importer's and its broker's to follow, never the agent's; RUN-PLAN D191)
   if (isDeclared(s)) { const p = agentGuarantee(); if (p) return p; }
 
-  // ---- declared: the licensed broker approved the declaration, Sila's last step. The broker files it in MicroClear;
-  // what follows (customs' result, the duty, the release, the port) is in the systems that own it
-  if (isDeclared(s)) {
+  // ---- declared: the licensed broker approved the declaration, Sila's last step. The broker files it in the customs
+  // system; what follows (customs' result, the duty, the release, the port) is in the systems that own it. Where the
+  // declaration doesn't wait for the delivery order (home.ts), the party that issues the order still has it to issue
+  // until the goods are released: its step follows below, as before the declaration
+  // (the agent, the line, a forwarder, or whoever else the order is with: the importer and its broker read the file's
+  // own steps below, the order's among them)
+  const orderStill = !HOME.declaration.againstOrder && me.org.id !== s.importer && me.org.id !== s.broker
+    && [s.agent, s.line, s.forwarder].includes(me.org.id) && s.checklist.some((i) => i.type === "DO" && isOpen(i) && !docIn(i));
+  if (isDeclared(s) && !orderStill) {
     const sheet = `/broker/declaration/?id=${s.id}`;
     // the originals the seller still sends, by courier or with the truck: its step, whatever the declaration's state
     { const p = originalsStep(); if (p) return p; }
@@ -1742,6 +1749,22 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
       const no = d.tempNo ?? "", at = d.filedAt ? (" " + inLang(tx, msg("lead.planOf.853", { approvedAt: { date: d.filedAt } }))) : "";
       const end = endingOf(st, s, now), cur = stepNow(end);
       const ours = isImporter || (isBroker && s.broker === me.org.id);
+      // where the declaration doesn't wait for the delivery order (home.ts), the goods are collected against it once they
+      // are in: whoever clears them (the broker, else the importer) collects it at the agent's counter, outside Sila
+      // (an eBL the importer holds is surrendered for the order first, as before the declaration)
+      if (!HOME.declaration.againstOrder) { const p = surrenderCard(); if (p) return p; }
+      const dlvOpen = !HOME.declaration.againstOrder && hasAgent(s.mode) ? s.checklist.find((i) => i.type === "DO" && isOpen(i) && !docIn(i)) : undefined;
+      // (an order the collector adds itself, its issuer not on Sila: sent from this step, once nothing holds it)
+      const mineToAdd = !!dlvOpen && dlvOpen.owner === me.org.id, held = mineToAdd && refusals(submitBlockers(st, s, me.actor, dlvOpen!)).length > 0;
+      const addIt = mineToAdd && !held ? { primary: { kind: "submit" as const, key: dlvOpen!.key, label: inLang(tx, msg("lead.planOf.572")) } } : undefined;
+      // (whoever the order is with on the importer's side, else whoever clears the goods)
+      const collects = dlvOpen && (dlvOpen.owner === s.importer || dlvOpen.owner === s.broker) ? dlvOpen.owner : s.broker ?? s.importer;
+      if (dlvOpen && !held && hasArrived(s, now) && me.org.id === collects)
+        return { tone: "do", offline: true, title: inLang(tx, msg("lead.planOf.548", { order: { docType: "DO" }, agentName: { code: `${agentName}` } }), { s }),
+          // (against an original bill endorsed by the importer, where the bill is a paper one that needs it)
+          body: s.mode === "sea" && s.billKind === "paper" && !telexRelease(s)
+            ? inLang(tx, msg("lead.planOf.550", { order: { docType: "DO" }, anOriginal: { text: anOriginal(s) }, part2: { text: { en: isImporter ? "you" : name(s.importer), ar: isImporter ? "قبلكم" : name(s.importer), ru: isImporter ? "вами" : name(s.importer) } }, part3: { text: { en: "", ar: "", ru: "" } } }), { s })
+            : inLang(tx, msg("lead.planOf.551", { order: { docType: "DO" } }), { s }), ...(addIt ?? (s.agent ? { primary: message(s.agent) } : {})) };
       const steps = { kind: "link" as const, href: isBroker ? sheet : `/trade/shipment/?id=${s.id}#customs`, label: inLang(tx, msg("lead.planOf.469")) };
       if (ours && end.find((x) => x.id === "free")?.state === "done") return { tone: "done", title: inLang(tx, msg("lead.planOf.470")), body: inLang(tx, msg("lead.planOf.471", { part2: { code: `${L(s.goods)}` } })), primary: steps };
       if (ours && cur) return { tone: "do", title: L(cur.name), body: `${cur.hint ? L(cur.hint) : ""}${cur.due ? inLang(tx, msg("lead.planOf.472", { day: { text: { en: day(cur.due, "en"), ar: day(cur.due, "ar") } } })) : ""}. ${inLang(tx, msg("lead.planOf.473"))}`, primary: steps };
@@ -1901,7 +1924,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
         : inLang(tx, msg("lead.planOf.534", { name: { code: `${name(s.importer)}` }, part2: { text: { en: s.mode === "land" ? "You approve and sign the declaration once it has" : "The delivery order follows", ar: s.mode === "land" ? "ثم تعتمدون البيان وتوقّعونه بعد إفراجه" : "ويتبعه إذن التسليم" } } })), primary: message(counterpart) };
   }
   // (signing approves it too: by sea and air a licensed broker signs once the delivery order is in, which comes first)
-  const orderFirst = me.licensed && !!dlv && isOpen(dlv) && s.mode !== "land";
+  const orderFirst = HOME.declaration.againstOrder && me.licensed && !!dlv && isOpen(dlv) && s.mode !== "land";
   const signLater = (): Plan => ({ tone: "wait", title: inLang(tx, msg("lead.planOf.535", { order: { docType: "DO" } }), { s }),
     body: inLang(tx, msg("lead.planOf.536", { order: { docType: "DO" }, agentName: { text: { en: agentName, ar: agentWho } }, doWaits: { text: doWaits } }), { s }),
     primary: { kind: "link", href: `/broker/declaration/?id=${s.id}`, label: inLang(tx, msg("lead.planOf.479")) }, secondary: message(counterpart) });
@@ -1936,7 +1959,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     // a sea waybill, like a telex release, needs no original
     // (an eBL switched to paper is a paper bill from then on: an original is handed in for the delivery order, R22b)
     const paper = !!bl && (!isEbl(bl) || eblBackOnPaper(bl)) && bl.type !== "SWB" && s.billKind !== "swb" && !telexRelease(s);
-    const prepared = isBroker && declStage(s) === "draft" ? tx(" The declaration is prepared, and is approved and filed against the delivery order.", " البيان مُعدّ، ويُعتمد ويُقدَّم مقابل إذن التسليم.") : "";
+    const prepared = isBroker && declStage(s) === "draft" && HOME.declaration.againstOrder ? tx(" The declaration is prepared, and is approved and filed against the delivery order.", " البيان مُعدّ، ويُعتمد ويُقدَّم مقابل إذن التسليم.") : "";
     // the delivery order is collected at the agent's counter: whoever clears the goods (the broker, else the importer)
     // settles the agent's charges and, against a bill of lading, hands in an original endorsed by the importer
     const collector = s.broker ?? s.importer, mine = me.org.id === collector;
@@ -1980,7 +2003,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     const sheet = `/broker/declaration/?id=${s.id}`;
     // (prepared, with the delivery order its own to collect from the carrier's agent now the goods are in: that comes
     // first, below, and the approval against it)
-    if (declStage(s) === "draft" && !(dlv && isOpen(dlv) && s.mode !== "land" && mineNow.includes(dlv))) {
+    if (declStage(s) === "draft" && !(HOME.declaration.againstOrder && dlv && isOpen(dlv) && s.mode !== "land" && mineNow.includes(dlv))) {
       const licensed = teamOf(st, me.person).find(isLicensed);
       // a document it is made from, back for correction: approved once the corrected one is in
       const back = correctionsOpen(st, s, me.org.id)[0];
@@ -1993,7 +2016,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
         primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) } };
       // prepared before the goods are in: by sea and air it is approved and filed against the delivery order
       // (unless the delivery order is its own to add: with no shipping agent on Sila, it adds the one it collected)
-      if (dlv && isOpen(dlv) && s.mode !== "land" && !mineNow.includes(dlv)) return { tone: "wait", title: inLang(tx, msg("lead.planOf.558", { order: { docType: "DO" } }), { s }),
+      if (HOME.declaration.againstOrder && dlv && isOpen(dlv) && s.mode !== "land" && !mineNow.includes(dlv)) return { tone: "wait", title: inLang(tx, msg("lead.planOf.558", { order: { docType: "DO" } }), { s }),
         body: hasArrived(s, now) ? inLang(tx, msg("lead.planOf.559", { order: { docType: "DO" }, agentName: { text: { en: agentName, ar: agentWho } }, doWaits: { text: doWaits } }), { s })
           : inLang(tx, msg("lead.planOf.560", { order: { docType: "DO" }, agentName: { text: { en: agentName, ar: agentWho } }, doWaits: { text: doWaits } }), { s }),
         primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) } };

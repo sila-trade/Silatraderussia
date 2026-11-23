@@ -69,7 +69,7 @@ describe("run G", () => {
     expect(card.sign?.flagged.map((x) => x.en)).toContainEqual(expect.stringMatching(/^Container ASLU1178013 on the .+: its check digit should be 8$/));
   });
 
-  it("a licensed broker whose signing waits for the delivery order isn't told every document is in (D381)", () => {
+  it("a licensed broker's signing never waits for the delivery order: every other document in, every document is in for it (D381)", () => {
     const s = st.shipments.find((x) => x.mode === "sea" && !!x.broker && x.declaration.state === "not_ready" && x.checklist.some((i) => i.type === "DO" && isOpen(i))
       && Object.values(st.people).some((p) => p.org === x.broker && isLicensed(p)))!;
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;
@@ -77,9 +77,8 @@ describe("run G", () => {
     s.checklist = s.checklist.map((i) => (i.type === "DO" ? i : { ...i, state: "checked", reason: undefined, doc: undefined, held: undefined }));
     s.checks = runChecks(st, s);
     const card = declarationCard(st, s, { org: s.broker!, person: who.id });
-    expect(card.sign?.held.map((x) => x.en)).toContainEqual(expect.stringMatching(/^The delivery order isn't in yet/));
-    expect(card.sign?.lead.en).not.toMatch(/^Every document is in/);
-    expect(card.sign?.lead.en).toBe("The other documents are in and checked. Review what you sign: the values and the documents as filed.");
+    expect(card.sign?.held.map((x) => x.en).join(" ")).not.toMatch(/delivery order/);
+    expect(card.sign?.orderFirst).toBeUndefined();
   });
 
   it("a document is named with its number, or by its name alone where it carries none: never \"Inspection report : …\"", () => {

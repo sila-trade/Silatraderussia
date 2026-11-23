@@ -1,3 +1,4 @@
+import { HOME } from "./home";
 import type { Bi } from "../i18n";
 import { declarationStatusWords, deliveryOrderFirstWords, filingPackageWords, onlyLicensedWords, orderOnly } from "./broker-words";
 import { declarationOf, declStage, hasArrived, isOpen } from "./engine";
@@ -45,7 +46,7 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
   // signing too (run G, 10 November: a container whose check digit fails, never shown before the broker signed)
   const flagged = [...toApprove, ...aheadAll].filter((x) => x.code === "flagged" || x.code === "to_confirm" || ((x.code === "missing" || x.code === "not_released") && !held.includes(x)));
   // by sea and air the customs system files it against the delivery order, which the shipping agent issues after arrival
-  const noOrder = (declStage(s) === "draft" || declStage(s) === "not_ready") && s.mode !== "land" && s.checklist.some((i) => i.type === "DO" && isOpen(i));
+  const noOrder = HOME.declaration.againstOrder && (declStage(s) === "draft" || declStage(s) === "not_ready") && s.mode !== "land" && s.checklist.some((i) => i.type === "DO" && isOpen(i));
   const refused = refusals(toPrepare);
   const checks = govChecks(s);
   // the documents the sheet lists as still open, and those of them that hold the signing: each said once, there (run I,

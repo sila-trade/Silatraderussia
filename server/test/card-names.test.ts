@@ -95,6 +95,11 @@ describe("the importer's cards name each party once, as what it is to the docume
 
   it("the broker collecting the agent's delivery order: the title names the agent, the body the charges, and the step is marked outside Sila", () => {
     const id = arrived();
+    // (the declaration filed first: it doesn't wait for the order, ТК ЕАЭС ст. 104, 114; the order then collects the goods
+    // from the terminal)
+    COMMANDS.prepareDeclaration(st, as("mirqab"), id);
+    COMMANDS.approveDeclaration(st, as("mirqab"), id);
+    COMMANDS.recordFiled(st, as("mirqab"), id, "10216170/311026/0012345");
     // (one sentence whoever collects it, the broker or the importer itself: the consignee as the transport document names
     // it, never someone the reader pays for; manual run E7, file C, D889)
     COMMANDS.askForOrder(st, as("mirqab"), id, "gma");

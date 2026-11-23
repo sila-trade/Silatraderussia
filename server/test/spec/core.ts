@@ -63,10 +63,10 @@ export function needed(x: Shape): Needed[] {
   // line, the buyer's forwarder under E and F terms
   const transport = x.mode === "air" ? "air waybill" : x.mode === "land" ? "road consignment note" : x.bill === "swb" ? "sea waybill" : x.bill === "ebl" ? "electronic bill of lading" : "bill of lading";
   out.push({ doc: transport, from: BUYER_CARRIES.includes(x.incoterm) ? "carrier" : "supplier", when: "at_shipment", cite: [r("icc-incoterms-2020", "A4", "B4"), ...(x.mode === "sea" ? [r("kw-dl-28-1980", "176", "177", "178")] : [r("gcc-ccl", "36")])] });
-  // the delivery order, issued by the carrier's agent once the goods arrive and collected by the importer's side, which
-  // endorses it to its broker: by sea and air; by road the goods are declared at the border against the carrier's
-  // manifest (S13, §5)
-  if (x.mode !== "land") out.push({ doc: "delivery order", from: "importer side", when: "on_arrival", cite: [r("kw-dl-28-1980", "184", "185"), r("gcc-ccl", "111")] });
+  // the delivery order, issued by the carrier's agent once the goods arrive, against the bill of lading, and collected by
+  // the importer's side to take the goods from the terminal once customs releases them: by sea and air; by road the
+  // carrier presents the goods at the border (S13, §5). The declaration doesn't wait for it (ТК ЕАЭС ст. 104, 114)
+  if (x.mode !== "land") out.push({ doc: "delivery order", from: "importer side", when: "on_arrival", cite: [r("ru-ktm", "147"), r("eaeu-customs-code", "104", "114")] });
   // the freight the buyer pays its carrier enters the customs value (CIF): its invoice where the buyer books the main
   // carriage (Incoterms B4)
   if (BUYER_CARRIES.includes(x.incoterm)) out.push({ doc: "freight invoice", from: "carrier", when: "before_declaration", cite: [r("icc-incoterms-2020", "B4")] });

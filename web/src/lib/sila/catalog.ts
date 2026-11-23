@@ -1,3 +1,4 @@
+import { HOME } from "./home";
 import { spellOut } from "./spell";
 import { eblOn } from "./env";
 import { type Bi, lowerFirst, termsIn, ruOf, lowerFirstRu } from "../i18n";
@@ -543,8 +544,11 @@ export const RULES: Rule[] = [
   { id: "M-FBL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "سند الشحن متعدد الوسائط", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: true }, active: true,
     source: b("UCP 600 Art. 19: a transport document covering at least two modes of transport; the land manifest on arrival is the road carrier's (Art. 36)", "المادة 19 من UCP 600: مستند نقل يغطي وسيلتي نقل على الأقل؛ وبيان الحمولة البري عند الوصول على الناقل البري (المادة 36)", "UCP 600, ст. 19: транспортный документ, охватывающий не менее двух видов транспорта; сухопутный манифест по прибытии составляет автоперевозчик (ст. 36)"),
     note: b("Issued by the forwarder at origin, covering the sea and road legs to the border. The originals go by courier or through the banks", "يصدره وكيل الشحن في بلد المنشأ ويغطي الرحلتين البحرية والبرية حتى المنفذ. وتُرسل الأصول بالبريد السريع أو عبر البنوك", "Выпускается экспедитором в стране отправления и охватывает морское и автомобильное плечо до границы. Оригиналы идут курьером или через банки") },
-  { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: "before_declaration", when: { modes: ["sea", "air"] }, active: true, source: S.order,
-    note: b("The release to collect the goods, issued after arrival; the declaration is made against it", "إذن استلام البضاعة، يصدر بعد الوصول؛ ويُقدَّم البيان مقابله", "Разрешение на получение груза, выдаваемое после прибытия; под него подается декларация") },
+  // (the line's release of the goods: the declaration is made against it where the customs system asks it, else it
+  // collects the goods from the terminal once customs releases them; home.ts)
+  { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: HOME.declaration.againstOrder ? "before_declaration" : "before_release", when: { modes: ["sea", "air"] }, active: true, source: S.order,
+    note: HOME.declaration.againstOrder ? b("The release to collect the goods, issued after arrival; the declaration is made against it", "إذن استلام البضاعة، يصدر بعد الوصول؛ ويُقدَّم البيان مقابله")
+      : b("The line's release to collect the goods from the terminal, issued after arrival against the bill of lading", "إذن الخط باستلام البضاعة من المحطة، يصدر بعد الوصول مقابل سند الشحن", "Распоряжение линии о выдаче груза с терминала, выдается после прибытия по коносаменту") },
   // terms of sale: customs values the goods CIF at the port or place of import, adding to the price the freight and the
   // insurance it leaves out, from actual figures (GCC Common Customs Law, implementing rules on customs value). Under E
   // and F terms the buyer pays the freight: its forwarder's freight invoice. Where the buyer insures, or not, at its own

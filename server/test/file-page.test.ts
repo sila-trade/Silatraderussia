@@ -161,7 +161,7 @@ describe("the collecting bank's page says its step once", () => {
 });
 
 describe("the delivery order on a paper bill, the documents released through the bank", () => {
-  it("the broker reads it is collected against an original endorsed by the importer, which the importer holds and gives it (D451, run L5 on Test)", () => {
+  it("the broker reads it is collected against an original endorsed by the importer, once the declaration is filed (D451, run L5 on Test)", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Shuwaikh",
       codes: ["1006302100"], share: true, broker: "mirqab", payment: "cad", collection: "dp", billKind: "paper" } as never) as string;
     const s0 = file(id);
@@ -200,12 +200,14 @@ describe("the delivery order on a paper bill, the documents released through the
     };
     const dlv = file(id).checklist.find((x) => x.type === "DO")!;
     expect(isOpen(dlv)).toBe(true);
-    const broker = leadOf(file(id).broker!), importer = leadOf("gulf");
-    // (the importer that endorses the bill and holds the originals named once, D500)
-    expect(broker.body.en).toMatch(/It is issued against an original bill of lading endorsed by [^,]+, which has the original bills of lading\./);
-    expect(importer.body.en).toMatch(/^.*Give .+ an original bill of lading endorsed by you: the delivery order is issued against it\./);
-    expect(importer.body.en).not.toMatch(/nothing for you to do/);
-    expect(importer.body.ar).toMatch(/أصل سند شحن مظهّراً منكم/);
+    // (the declaration doesn't wait for the order, ТК ЕАЭС ст. 104, 114: filed first, the order then collects the goods)
+    Object.assign(file(id).declaration, { state: "approved", approvedAt: new Date(later).toISOString() });
+    COMMANDS.recordFiled(st, { org: file(id).broker!, person: Object.values(st.people).find((p) => p.org === file(id).broker && !p.left)!.id }, id, "10216170/311026/0012346");
+    const broker = leadOf(file(id).broker!);
+    // (the importer that endorses the bill named once, D500)
+    expect(broker.title.en).toMatch(/^Collect the delivery order from /);
+    expect(broker.body.en).toMatch(/^Settle the charges and hand in an original bill of lading endorsed by [^,]+, and the delivery order is issued\.$/);
+    expect(broker.body.ru).toMatch(/индоссированный компанией/);
   });
 });
 
@@ -302,7 +304,7 @@ describe("what holds the signing, on the declaration sheet (D466, release run 35
 });
 
 describe("the declaration sheet while only the delivery order holds the signing (D471, run L10 on Test)", () => {
-  it("the steps' line says to approve once the order is in, and the note under it only why", () => {
+  it("the steps' line never waits on the delivery order: the declaration is filed without it (ТК ЕАЭС ст. 104, 114)", () => {
     const s = st.shipments.find((x) => !!x.broker && x.mode === "sea" && x.checklist.some((i) => i.type === "DO") && Object.values(st.people).some((p) => p.org === x.broker && isLicensed(p)))!;
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;
     s.declaration = { ...s.declaration, state: "not_ready" };
@@ -311,12 +313,8 @@ describe("the declaration sheet while only the delivery order holds the signing 
     expect(isOpen(s.checklist.find((i) => i.type === "DO")!)).toBe(true);
     const page = declarationSheetPage(st, s, { org: s.broker!, person: who.id });
     const steps = page.find((x) => x.id === "the declaration's steps")!;
-    expect(steps.line?.en).toBe("Approve and sign once the delivery order is in");
-    const said = (lang: "en" | "ar") => [steps.line![lang], ...steps.steps!.flatMap((x) => (x.text ?? []).map((t) => t[lang]))].join(" | ");
-    expect(said("en")).toMatch(/The delivery order isn't in yet, and the declaration is filed against it/);
-    expect(said("en").match(/once the (delivery )?order is in/g)).toHaveLength(1);
-    expect(said("ar")).toMatch(/لم يرد إذن التسليم بعد/);
-    expect(said("ar").match(/بعد ورود/g)).toHaveLength(1);
+    const said = [steps.line?.en ?? "", ...steps.steps!.flatMap((x) => (x.text ?? []).map((t) => t.en))].join(" | ");
+    expect(said).not.toMatch(/delivery order/);
   });
   it("a row of the values never names its own document as its source", () => {
     const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
