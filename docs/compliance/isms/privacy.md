@@ -13,7 +13,7 @@ them and who receives them; Sila holds and carries them on its instructions (a p
 | Sessions | Users | Session times, IP address, browser | Keep sessions safe; end them on sign-out or misuse | Legitimate interest (security) | 12 hours at most, swept within the hour after they expire (`sweepSessions`) |
 | Seats and teams | Users | Company, role, admin and licensed broker switches, when they joined or left | Who may act for whom | Contract | While the company uses Sila, then with the files |
 | Files, documents, messages | People named in documents; users | Whatever the documents carry (names, signatures, addresses); messages | Carry trade documents between the parties and to customs, the agencies and banks | Contract with the company; its legal obligations to customs | As trade records (below) |
-| Signatures and the audit log | Users | Who acted, when, the method, IP address and browser, the digest signed | Evidence that holds under Law No. 20 of 2014 | Legal obligation; legitimate interest (evidence) | As trade records |
+| Signatures and the audit log | Users | Who acted, when, the method, IP address and browser, the digest signed | Evidence that holds under 63-ФЗ (electronic signature) | Legal obligation; legitimate interest (evidence) | As trade records |
 | Request links | Link recipients (supplier, forwarder, bank staff) | E-mail address, what they did through the link | Let parties without a seat send and receive documents | Legitimate interest of the company that asked | With the file |
 | E-mail notices | Users, link recipients | Address, the notice | Tell people what needs them | Contract; legitimate interest | 12 months |
 | Sanctions screening | People at each party; companies | Names (English, Russian), the lists matched, the score, the reviewer's decision | Not deal with sanctioned persons (Federal Law No. 115-FZ of 7 August 2001; UN, EU, US, UK lists) | Legal obligation of Sila's users; legitimate interest | 5 years after the relationship ends |
@@ -65,7 +65,7 @@ only as 152-ФЗ ст. 12 allows (cross-border transfers, notified to Roskomnadz
 
 - **What**: every party's company and people checked daily against the UN, EU, US and UK lists, and each company against
   public registries, its LEI, its domain and news, on coming into play and every 30 days.
-- **Necessary and proportionate**: Sila's users are bound to it (Law No. 106 of 2013; their banks and customs expect
+- **Necessary and proportionate**: Sila's users are bound to it (Federal Law No. 115-FZ of 7 August 2001; their banks and customs expect
   it); only names are compared, only official lists and public records used; no special category data.
 - **Risks to people**: a false match harms someone's business; a result seen by those it does not concern; a stale list.
 - **Measures**: a match is a flag for a Sila reviewer, never an automatic refusal; the score and the list entry shown so

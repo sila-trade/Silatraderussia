@@ -1090,5 +1090,5 @@ Related posts likely in other categories: "See how CargoX writes history…" (sm
 17. **Evergreen go-live date** and the scope of the pilot.
 18. **Statistics methodology:** what counts as a "company" (registered vs verified) and a "document"; the breakdown of the 14M between Egypt ACI and eBL.
 19. **CWR logo** in the footer "Observer at" block: which organisation this is.
-20. **Legal jurisdiction per product:** English law/ETDA for platform features [hbl]; whether that applies to government filings, and how CargoX handles countries without MLETR (relevant for Kuwait).
+20. **Legal jurisdiction per product:** English law/ETDA for platform features [hbl]; whether that applies to government filings, and how CargoX handles countries without MLETR (relevant for Russia).
 21. **Data residency:** where off-chain data and IPFS nodes are hosted. There is no statement on the pages (important for data-localisation rules such as Russia's).

@@ -248,6 +248,6 @@ sequenceDiagram
 | **Private inbox-to-inbox connections** (no spam, no directory) | A **token-economics relay layer** (CXO rewards and burn, about US$4M a year) with no functional benefit for a national platform |
 | Separate **title vs possession** and full **DCSA 3.0 + PINT** support | **Key recovery that contradicts the legal terms.** Design recovery openly, with policy and dual control. |
 | **Envelope specialisations** for government corridors (fixed recipient, live validation, filing state machines) | **Unsigned webhooks** and undocumented retries. Sign bodies (HMAC), use event ids and retry with back-off. |
-| **Consent-based integrator access** + remote signing + seamless login | **Hosting outside the region**, which won't satisfy Kuwait's classification rules for government data |
+| **Consent-based integrator access** + remote signing + seamless login | **Hosting outside the region**, which won't satisfy Russia's data localisation (152-ФЗ, ст. 18 ч. 5) |
 | **Arabic RTL and white-label strategies** ready for government deployments | **Unverified contracts** and an undisclosed encryption scheme. Publish and audit them. |
 | **DR rehearsal environments**, feature flags with percentage rollout, review apps | No status page, SLA or RPO/RTO |

@@ -1193,7 +1193,7 @@ describe("Arabic, as it is written", () => {
     asked.push(url);
     return new Response(JSON.stringify({ pages: 1, words: texts.map((s, i) => ({ page: 1, s, x: 40, y: 700 - i * 20, w: 60, h: 10, c: 0.98 })) }), { status: 200 });
   }) as unknown as typeof fetch;
-  // (a commercial invoice in Arabic, as a Gulf supplier issues it, printed to PDF by a browser)
+  // (a commercial invoice in Arabic, as a Saudi supplier issues it to a Moscow importer, printed to PDF by a browser)
   const PAGE = ["INV-2026-0412", "12/10/2026", "0804.10", "400", "31.25", "12,500.00", "8,400", "8,000"];
 
   it("reads an Arabic invoice as written, each figure among its Arabic words as its page shows it", async () => {
@@ -1201,7 +1201,7 @@ describe("Arabic, as it is written", () => {
     const { reading: r } = await readWithRules("INV", fixture("inv-arabic.pdf"), { url: "http://ocr" }, seeing(PAGE, asked));
     expect(asked).toEqual(["http://ocr/ocr?pages=1"]);
     expect(r).toMatchObject({ number: { value: "INV-2026-0412" }, date: { value: "2026-10-12" }, currency: { value: "SAR" }, incoterm: { value: "FOB الدمام" }, total: { value: 12500 },
-      buyerName: { value: "شركة بيان للتجارة, الكويت" } });
+      buyerName: { value: "شركة غوريزونت تريد, موسكو" } });
     expect(r.lines?.[0]).toMatchObject({ desc: { value: "تمور خلاص معبأة" }, hs: { value: "080410" }, qty: { value: 400 }, unitPrice: { value: 31.25 }, value: { value: 12500 } });
   });
 

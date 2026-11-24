@@ -1,11 +1,11 @@
 # Sila (Russia)
 
 Sila is a trade-document and customs platform: a shipment's documents, their checks, the declaration, customs' and the
-agencies' review before arrival, title and trade finance, in one place. This repository is the Russian platform,
-adapted from the one first built for Kuwait: its rules, tariff (ТН ВЭД ЕАЭС), laws (ТК ЕАЭС and Russia's), bodies,
-customs posts, money, examples and tests are Russia's and the EAEU's. `scripts/check.sh` fails a commit that names the
-first market's bodies, laws, places or money anywhere in code, tests or tools (`server/scripts/check-home.mjs`).
-`README.md` records how the adaptation was done and what each part of it affected.
+agencies' review before arrival, title and trade finance, in one place. This repository is the Russian platform: its
+rules, tariff (ТН ВЭД ЕАЭС), laws (ТК ЕАЭС and Russia's), bodies, customs posts, money, examples and tests are Russia's
+and the EAEU's, and nothing else. `scripts/check.sh` fails a commit that names another market's bodies, laws, places or
+money anywhere in the repository (`server/scripts/check-home.mjs`). `README.md` says what each part is and where it
+lives.
 
 ## Principles
 - give value before asking anyone to change or pay;
@@ -42,8 +42,7 @@ first market's bodies, laws, places or money anywhere in code, tests or tools (`
 - `infra/`: Keycloak realm, the production stack (Docker Compose), ClamAV.
 - `research/`: the CargoX study, the platform's functions (`21_AI_SCOPE.md`, `22_FUNCTIONAL_SPEC.md`) and the Russian
   market notes (`notes/15_ext_russia_market.md`).
-- `docs/`: architecture (`architecture/`), decisions (`adr/`), the Russian handover guide (`russia/README.md`), the
-  build rules (`build/`).
+- `docs/`: architecture (`architecture/`), decisions (`adr/`), the build rules (`build/`).
 - `scripts/`: `check.sh`, the law and tariff compilers (`law/`, `tariff/`).
 - `brand/`: logo, films, and the Russian business plan (`deck/Sila-Business-Plan-RU.pdf`, source `deck/build_plan_ru.py`).
 

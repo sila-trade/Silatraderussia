@@ -2789,8 +2789,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "kwd": {
-          "name": "kwd",
+        "rub": {
+          "name": "rub",
           "type": "double precision",
           "primaryKey": false,
           "notNull": true

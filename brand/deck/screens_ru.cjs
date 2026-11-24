@@ -1,7 +1,7 @@
 // The two product screens of the Russian business plan, in Russian: the same screens as assets/img/screen-*.jpg (taken
 // on the platform in English), their interface text in Russian and their shipments Russian: Russian ports and border
-// crossings, Russian importers and agencies, amounts in kilograms and roubles (the owner, 18 November: no Kuwaiti or
-// Western window in the Russian plan). The companies are invented. The platform has no Russian interface yet (the plan's
+// crossings, Russian importers and agencies, amounts in kilograms and roubles (the owner, 18 November: no foreign
+// window in the Russian plan). The companies are invented. The platform has no Russian interface yet (the plan's
 // roadmap): these are the screens as they read once it has.
 //   NODE_PATH=$(npm root -g) node screens_ru.cjs   → assets/img/screen-customs-desk-ru.jpg, screen-agency-plan-ru.jpg
 const { chromium } = require("playwright"); const path = require("path");

@@ -113,7 +113,7 @@ describe("valuation benchmarks from UN Comtrade", () => {
     expect((await projection(pool, { kind: "seat", ws: "trade", org: "kap", person: "p-kap" })).benchmarks).toEqual({});
     const on = st.shipments.flatMap((x) => x.lines.map((l) => ({ s: x, l }))).find(({ l }) => l.hs.startsWith("940542") && l.origin === "CN");
     expect(on).toBeTruthy();
-    // compared in dinars, at the Central Bank's rate (no rate, no comparison)
+    // compared in roubles, at the Bank of Russia's rate (no rate, no comparison)
     setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
     expect(valuationOf(on!.l, on!.s, st.benchmarks)).toMatchObject({ per: { en: "a kilo" }, years: expect.stringMatching(/^20\d\d/) });
     expect(Object.keys(await benchmarksFor(pool, ["940542-CN", "999999-CN"]))).toEqual(["940542-CN"]);

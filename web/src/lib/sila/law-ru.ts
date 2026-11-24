@@ -1,7 +1,7 @@
 import type { Bi } from "../i18n";
 import type { Body, Instrument } from "./law";
 
-// Russia's and the EAEU's part of Sila's regulatory corpus (docs/russia/CORPUS-MAP.md): the bodies that take part in an
+// Russia's and the EAEU's part of Sila's regulatory corpus (ADR 0025): the bodies that take part in an
 // import into Russia, and the instruments a Russian import runs under, each named as its publisher names it, in Russian
 // (the authentic text) and in English. The texts, article by article, are in web/public/law/<id>.json, built by
 // scripts/law/build.py from the entries scripts/law/ru_sources.py writes. Nothing here is a summary of what an act says.

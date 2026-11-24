@@ -231,7 +231,7 @@ No warnings in advance. What the law requires a document to state is a required 
 | The tariff downloaded by each browser | Loaded on the server, versioned, with its source date |
 | The browser's clock | The server's clock, Moscow time |
 | "Start over" and restoring one file | Not in production |
-| Customs as one organisation (`kgac`) named in code | Customs posts and the pre-arrival desk as configured units |
+| Customs as one organisation (`fts`) named in code | Customs posts and the pre-arrival desk as configured units |
 
 ## 8. This audit
 

@@ -4,7 +4,7 @@
 file:
 - the registration number and the duty the customs system gave;
 - customs' check and its result;
-- the duty paid on the customs eServices;
+- the duty and taxes paid through the declarant's account with customs;
 - the agencies' releases, and the importer's request to keep goods in its own warehouse;
 - customs' release;
 - at the port: the agent's charges paid, the originals received and handed in, the goods collected, the empty

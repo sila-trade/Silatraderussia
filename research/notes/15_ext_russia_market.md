@@ -1,6 +1,6 @@
 # Russia: the market, for the Russian business plan (research, 9 Nov 2026)
 
-What the Kuwaiti plan's figures become in Russia, each with its source. Gathered for brand/deck/plan_ru.py.
+The Russian plan's figures, each with its source. Gathered for brand/deck/plan_ru.py.
 
 ## 1. Trade and customs, 2025
 
@@ -88,14 +88,14 @@ What the Kuwaiti plan's figures become in Russia, each with its source. Gathered
 ## 6. Conditions of entry
 
 - **Personal data:** Federal Law 152-ФЗ art. 18(5): Russian citizens' personal data are recorded and stored in
-  databases located in Russia. Sila would run on Russian hosting, as it runs on Kuwait hosting for Kuwait.
+  databases located in Russia. Sila runs on Russian hosting.
 - **Signatures:** a legally binding electronic document in Russia is signed with a qualified electronic signature (КЭП,
-  Federal Law 63-ФЗ); Sila's own signing would sit beside it, as it sits beside the issuers' seals in Kuwait.
+  Federal Law 63-ФЗ); Sila's own signing sits beside it.
 - **Critical information infrastructure:** Federal Law 325-ФЗ of 31 Jul 2025 (in force 1 Mar 2026) sets new duties for
   CII entities (b1.ru Law Messenger). Customs and banks are in scope; a vendor to them meets their requirements.
 - **Sanctions:** the US restricted IT services to Russia from 12 Sep 2024 (OFAC; web hosting, authentication and
   domain services among its examples) and widened secondary-sanctions risk for foreign financial institutions (b1.ru;
-  strtrade.com). A company from Kuwait working in Russia needs its own legal opinion before it enters; the Russian
+  strtrade.com). A foreign company working in Russia needs its own legal opinion before it enters; the Russian
   plan assumes a separate Russian legal entity, Russian hosting and Russian counsel.
 
 ## 7. Added for the rewrite (9 Nov, evening)

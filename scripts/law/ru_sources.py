@@ -1,4 +1,4 @@
-"""The Russian and EAEU instruments Sila's corpus holds the text of (docs/russia/CORPUS-MAP.md), as entries of
+"""The Russian and EAEU instruments Sila's corpus holds the text of (ADR 0025), as entries of
 sources.json, each read from its official source only (official.py; the owner, 23 November 2026):
 
 - Russia's acts: the official internet portal of legal information, pravo.gov.ru, in the wording in force
@@ -7,7 +7,7 @@ sources.json, each read from its official source only (official.py; the owner, 2
   act's page there, the latest the portal publishes);
 - the technical regulations: the Eurasian Economic Commission's page for each (`kind: "eec"`), the text it publishes.
 
-    python3 scripts/law/ru_sources.py        # writes them into sources.json, replacing every earlier entry
+    python3 scripts/law/ru_sources.py        # writes them into sources.json; its other entries are kept
 
 An instrument whose official text no official source here publishes as text (a scanned order, a convention the
 depositary publishes as a scan) has no entry: the library lists it with its official link, and no text.
@@ -91,7 +91,7 @@ RU = [
     pravo("ru-gk-1", "51-ФЗ", "30.11.1994", "code", 15, articles=[[160, 160], [368, 379], [432, 449]]),
     pravo("ru-gk-2", "14-ФЗ", "26.01.1996", "code", 60, articles=[[454, 491], [506, 524], [784, 806], [861, 876], [971, 979], [990, 1011]]),
     pravo("ru-gk-4", "230-ФЗ", "18.12.2006", "code", 10, articles=[[1252, 1252], [1477, 1487], [1515, 1515]]),
-    pravo("ru-nk-2", "117-ФЗ", "05.08.2000", "code", 30, articles=[[143, 177], [179, 186]]),
+    pravo("ru-nk-2", "117-ФЗ", "05.08.2000", "code", 30, articles=[[143, 177], [179, 206]]),
     pravo("ru-ktm", "81-ФЗ", "30.04.1999", "code", 60, articles=[[115, 188], [232, 244]]),
     pravo("ru-koap-16", "195-ФЗ", "30.12.2001", "code", 20, only=["16-"]),
     pravo("ru-uk-customs", "63-ФЗ", "13.06.1996", "code", 5, articles=[[194, 194], [200, 200], [226, 226]]),
@@ -183,8 +183,18 @@ RU = [
 
 def main():
     path = os.path.join(os.path.dirname(__file__), "sources.json")
-    json.dump(RU, open(path, "w"), ensure_ascii=False, indent=1)
-    print(f"{len(RU)} instruments in sources.json, every one from its official source")
+    # (sources.json also holds what is entered there by hand: an act read from its publisher's files, a convention at its
+    # depositary, the acts that amend an instrument; those are kept, and an entry here keeps the amendments listed for it)
+    old = {x["id"]: x for x in json.load(open(path, encoding="utf-8"))} if os.path.exists(path) else {}
+    out = []
+    for x in RU:
+        was = old.pop(x["id"], None)
+        if was and was["sources"][0].get("amendments"):
+            x["sources"][0]["amendments"] = was["sources"][0]["amendments"]
+        out.append(x)
+    out += list(old.values())
+    json.dump(out, open(path, "w"), ensure_ascii=False, indent=1)
+    print(f"{len(RU)} instruments written, {len(old)} kept as entered; every one from its official source")
 
 
 if __name__ == "__main__":

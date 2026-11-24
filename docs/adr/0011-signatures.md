@@ -4,7 +4,7 @@
 declaration, a bank's decision, a reviewer's sign-off) is taken by a named person for their organisation, and has to
 be provable afterwards: who, what they saw, how they proved it was them. The signing step in the screens was a
 simulation; the live product needs real evidence, from the methods people actually have, without Gosuslugi (ESIA) or a qualified electronic signature
-(PACI) until Sila is connected to it.
+(УКЭП) until Sila is connected to them.
 
 **Decision.**
 - The screen's statement (its title and fields: what the signer sees) is fixed and hashed on the server when signing

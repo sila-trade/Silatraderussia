@@ -46,7 +46,7 @@ same record Sila's own rules read from.
 
 - **More than laws.** The library holds everything Sila already applies, organised to be looked up: the goods codes
   (each line's duty, agencies, bans, measures, requirements and certificates), the requirements by body, the
-  certifications and conformity schemes, the bodies, and the laws, regulations, customs instructions and circulars,
+  certifications and conformity schemes, the bodies, and the laws, regulations, the FCS's orders and letters,
   with their status.
 - **Who sees it.** Customs representatives, Russian importers and customs. Not suppliers, for now.
 - **In Russian.** The official Russian text, as its source publishes it.

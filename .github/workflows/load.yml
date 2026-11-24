@@ -56,7 +56,7 @@ jobs:
       - name: The data (a brokerage of 500 open files and 50 people) and a session for each of its people
         run: |
           npm run scale -- prepare --files 500 --people 50
-          npm run load -- prepare --org mirqab
+          npm run load -- prepare --org tpartner
       - name: One web instance (no background jobs)
         run: |
           ROLE=web PORT=8095 MIGRATE_ON_START=false MAIL_TRANSPORT=log npx tsx src/main.ts > ../load-server.log 2>&1 &

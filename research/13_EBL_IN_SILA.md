@@ -70,7 +70,7 @@ At any point, the holder can ask for an amendment (the issuer amends and reissue
   - Sila's eBL terms (a rulebook every user accepts). Title-carrying eBLs are governed by English law (Electronic Trade Documents Act 2023), because the Merchant Shipping Code (КТМ РФ ст. 142–148) still assumes paper for the bill and its endorsement.
   - Sea waybills and delivery orders under Russian law: electronic documents with legal effect under 63-ФЗ.
   - A switch-to-paper fallback.
-  - Push for an MLETR-type decree-law, with Sila as the designated register.
+  - Push for an MLETR-type law, with Sila as the designated register.
 - **Signatures.** A qualified electronic signature (63-ФЗ) for Russian signatories; for foreign parties, the platform's signature tied to the verified company. Sila must not issue qualified certificates without accreditation as a certification centre (63-ФЗ ст. 16).
 - **Approval.** An independent audit, then P&I "deemed approval": since February 2025 that is available for eBLs governed by an MLETR-type law such as English law. Then ISO 27001.
 - **Interoperability (stage 2).** DCSA PINT 3.0 with the Control Tracking Registry and the DCSA Standard Annex v2, so an eBL issued on CargoX, WaveBL, edoxOnline and the like can move into Sila and back.

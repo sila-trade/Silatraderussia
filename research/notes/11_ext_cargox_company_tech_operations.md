@@ -1,6 +1,6 @@
 # 11 — CargoX from external sources: company, technology, integrations, operations, scale
 
-Research date: **2026-09-30**. Scope: independent external research (registries, regulators, P&I clubs, DCSA, partner press releases, block explorers / public RPC nodes, npm/GitHub, certificate-transparency logs, DNS) on **how the CargoX system is built and operated**, for the purpose of designing a comparable platform for Kuwait. The local CargoX corpus (`research/corpus/…`) was used only for cross-reference; where a fact comes from the corpus it is marked "(corpus)".
+Research date: **2026-09-30**. Scope: independent external research (registries, regulators, P&I clubs, DCSA, partner press releases, block explorers / public RPC nodes, npm/GitHub, certificate-transparency logs, DNS) on **how the CargoX system is built and operated**, for the purpose of designing a comparable platform. The local CargoX corpus (`research/corpus/…`) was used only for cross-reference; where a fact comes from the corpus it is marked "(corpus)".
 
 Conventions: **(verified on-chain)** = I queried the chain myself (Polygon/Ethereum public RPC `*.publicnode.com`, `polygon.drpc.org`, and Blockscout API) on 2026-09-30. **(inferred)** = my interpretation, not stated by any source. **(claim)** = company marketing claim, not independently verified. Stale or conflicting items are flagged with ⚠.
 

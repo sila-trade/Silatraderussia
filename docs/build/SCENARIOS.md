@@ -23,7 +23,7 @@ actions.ts never ran.
 | Bill, by sea | paper bill of lading (to order, released by telex at origin), sea waybill, eBL (to order, straight to the importer) |
 | Who books the carriage | the importer's forwarder named at opening; one named later; the importer itself, no forwarder; the supplier itself; the supplier's forwarder; the supplier's shipping line |
 | Goods | one file per set of regulatory requirements (section 5), a file mixing regimes, prohibited goods (refused at opening) |
-| Origin | China (other), Saudi Arabia (GCC, duty-free on its certificate), Egypt through a trader in Jebel Ali (Arab), Iraq by road, a country under a published ban |
+| Origin | China and Saudi Arabia (the ЕТТ's rate), Egypt through a trader in Jebel Ali (a developing country under the EAEU's preferences: 75 % of the rate on its certificate of origin), Iraq by road, a country the food embargo names |
 | Broker | appointed and signed for the shipment as the file opens; a brokerage invited by e-mail the file waits for; none until later; the broker opening the file for its client |
 | Customs before arrival | sent (as the appointment allows), not sent |
 | Release | automatic, by hand |

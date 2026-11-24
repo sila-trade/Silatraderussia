@@ -66,7 +66,7 @@ UNCITRAL lists **13 jurisdictions**. The page is "updated whenever the UNCITRAL 
 ### 1.3 Momentum metrics: the ICC DSI MLETR tracker
 
 - ICC DSI reports that **62.5% of global exports** now come from economies that have adopted, aligned with, or committed to aligning with MLETR, up from **34.3% in Oct 2023** (GTR, 18 Jun 2026) [S47]. Economies at stages 2–5 account for about 26% of global GDP [S47].
-- **Stage definitions** (ICC DSI tracker legend) [S48]: 1 MLETR socialisation → 2 political support (public statements, G20/G7 declarations, trade agreements) → 3 domestic analysis (gaps identified) → 4 readiness assessment (laws requiring amendment assessed) → 5 stakeholder consultation → 6 legislative drafting → 7 passage of legislation → 8 entry into force. The tracker PDF I could access is **undated and STALE (c. 2022)**. In it, Kuwait, Saudi Arabia, Oman and the UAE appear in the long "additional jurisdictions / in progress" list with no stage clearly legible [S48].
+- **Stage definitions** (ICC DSI tracker legend) [S48]: 1 MLETR socialisation → 2 political support (public statements, G20/G7 declarations, trade agreements) → 3 domestic analysis (gaps identified) → 4 readiness assessment (laws requiring amendment assessed) → 5 stakeholder consultation → 6 legislative drafting → 7 passage of legislation → 8 entry into force. The tracker PDF I could access is **undated and STALE (c. 2022)**. In it, Saudi Arabia, Oman and the UAE appear in the long "additional jurisdictions / in progress" list with no stage clearly legible [S48].
 - The same article reports a *new* DSI tracker for the **NCD Convention**, with six stages: 28 economies engaged and 10 signatures needed [S47].
 
 ### 1.6 United Kingdom: Electronic Trade Documents Act 2023 (ETDA)
@@ -75,7 +75,7 @@ UNCITRAL lists **13 jurisdictions**. The page is "updated whenever the UNCITRAL 
 - **s.1 "paper trade documents"**: the class is defined by function, "commonly used" in trade or its finance, and includes bills of exchange, promissory notes, bills of lading, ship's delivery orders, warehouse receipts, mate's receipts, marine insurance policies and cargo insurance certificates. This list is from memory; only the functional definition was confirmed.
 - **s.2 qualifying criteria** (verbatim [S30]): "a reliable system is used to— (a) identify the document so that it can be distinguished from any copies, (b) protect the document against unauthorised alteration, (c) secure that it is not possible for more than one person to exercise control of the document at any one time, (d) allow any person who is able to exercise control of the document to demonstrate that the person is able to do so, and (e) secure that a transfer of the document has effect to deprive any person who was able to exercise control of the document immediately before the transfer of the ability to do so."
 - Other sections: s.3 possession, indorsement and effect; s.4 change of form; s.5–6 exceptions and regulations.
-- **Why it matters:** English law governs a large share of international BLs and commodity trade, so an eBL "subject to English law" is IG-compliant under the 2025 deemed-approval test. ICE's IG-approved "Local Law eB/L" (10 Nov 2023) relies on ETDA rather than its DSUA rulebook [S73]. A Kuwait platform could offer English-law eBLs on day one (inferred).
+- **Why it matters:** English law governs a large share of international BLs and commodity trade, so an eBL "subject to English law" is IG-compliant under the 2025 deemed-approval test. ICE's IG-approved "Local Law eB/L" (10 Nov 2023) relies on ETDA rather than its DSUA rulebook [S73]. A platform could offer English-law eBLs on day one (inferred).
 
 ### 1.7 Singapore: Electronic Transactions (Amendment) Act 2021
 
@@ -87,7 +87,7 @@ UNCITRAL lists **13 jurisdictions**. The page is "updated whenever the UNCITRAL 
 ### 1.8 France: Law 2024-537 plus Decree 2025-811, a model for secondary regulation
 
 - **Law No. 2024-537 of 13 June 2024** ("loi attractivité", Title II, Arts 14–17) amended the commercial, monetary and financial, insurance and transport codes to create the *titre transférable électronique*. Art. 16 requires a "reliable method" [S32]. Bills of lading may be established, signed, transferred, modified, preserved and delivered electronically under Arts 15–16 [S32].
-- **Decree No. 2025-811 of 12 Aug 2025** (JORF no. 0188, 14 Aug 2025; in force the next day) defines that reliable method [S33]. **This is the most detailed statutory specification of an eBL "reliable system" found anywhere**, and it maps well onto Kuwaiti implementing regulations (inferred).
+- **Decree No. 2025-811 of 12 Aug 2025** (JORF no. 0188, 14 Aug 2025; in force the next day) defines that reliable method [S33]. **This is the most detailed statutory specification of an eBL "reliable system" found anywhere**.
 - **Art. 2** requires a process that ensures creation, signature, modification, transfer, preservation and archiving, and meets five objectives:
   1. **Uniqueness (unicité)**: the process must prevent multiple demands for the same obligation by (a) attesting that the eTTE is "the only valid version" and (b) detecting that any other document is not, or is no longer, the valid version.
   2. **Identify the holder** as the person with exclusive control.
@@ -103,12 +103,12 @@ UNCITRAL lists **13 jurisdictions**. The page is "updated whenever the UNCITRAL 
 - **Hong Kong:** HKMA's **Project Ensemble**, which GSBN joined on 28 Aug 2024, is testing **tokenised eBLs** with atomic interbank settlement (HSBC, Hang Seng) [S86].
 - **EU:** eFTI (electronic freight transport information) and EMSWe are advancing multimodal data exchange (per a Danish respondent in FONASBA 2025 [S27]). No EU-wide ETR law exists yet (inferred).
 - **G7:** in the **Framework for G7 Collaboration on Electronic Transferable Records** (Digital & Tech Ministers, London, 28 Apr 2021), the G7 agreed to "champion" MLETR and map domestic barriers [S51].
-- **Trade agreements:** DEPA Art. 2.3(2) ("Each Party shall endeavour to adopt" MLETR) and the Singapore–Australia DEA Art. 8(4) are cited in the ICC DSI tracker [S48]. The WTO E-commerce JSI draft "calls for States to endeavour to adopt domestic legislation consistent with MLETR" [S48]. Whether Kuwait participates in the JSI is **unverified**.
+- **Trade agreements:** DEPA Art. 2.3(2) ("Each Party shall endeavour to adopt" MLETR) and the Singapore–Australia DEA Art. 8(4) are cited in the ICC DSI tracker [S48]. The WTO E-commerce JSI draft "calls for States to endeavour to adopt domestic legislation consistent with MLETR" [S48].
 
 ### 1.10 Transport conventions: Hague, Hague-Visby, Hamburg, Rotterdam, and the new NCD Convention
 
-- **Hague (1924) and Hague-Visby (1968/79):** they apply to contracts "covered by a bill of lading or any similar document of title" and say nothing about electronic records, so equivalence depends on national ETR law (e.g. ETDA) or a contractual rulebook (inferred). **Kuwait is a Hague Rules party** [S19].
-- **Hamburg Rules (1978):** Art. 14(3) allows a BL signature by "mechanical or electronic means" where local law permits (from memory; unverified). No GCC state is known to be a party (unverified).
+- **Hague (1924) and Hague-Visby (1968/79):** they apply to contracts "covered by a bill of lading or any similar document of title" and say nothing about electronic records, so equivalence depends on national ETR law (e.g. ETDA) or a contractual rulebook (inferred). Russia's Merchant Shipping Code follows the Hague-Visby rules.
+- **Hamburg Rules (1978):** Art. 14(3) allows a BL signature by "mechanical or electronic means" where local law permits (from memory; unverified).
 - **Rotterdam Rules (2008):** Chapter 3 (Arts 8–10) on "electronic transport records". A negotiable ETR's "issuance" and "transfer" are defined through **exclusive control** from creation until it ceases to have effect. Art. 9 requires procedures for issuance and transfer, integrity, the holder demonstrating holder status, and confirmation of delivery [S43][S119]. **Not in force:** 5 parties (Spain 19 Jan 2011, Togo 17 Jul 2012, Congo 28 Jan 2014, Cameroon 11 Oct 2017, Benin 7 Nov 2019) against 20 required. 21 further states have signed without ratifying [S43]. Its ETR concepts inspired MLETR (inferred).
 - **UN Convention on Negotiable Cargo Documents (2025), the "Accra Convention"** [S42][S44][S45][S46][S47]:
   - Adopted by UNGA **res. 80/162 on 15 Dec 2025** [S42]. **CONFLICT:** Hill Dickinson gives 16 Dec 2025 [S44].
@@ -251,7 +251,7 @@ The Future International Trade Alliance consists of BIMCO, DCSA, FIATA, ICC and 
 ### 2.6 Data and identity standards
 
 - **UN/CEFACT Multimodal Transport Reference Data Model (MMT RDM):** harmonised semantics for all multimodal transport data. The UN/CEFACT eBL subset is reused by ISO 5909 and the FIATA eFBL [S70][S71].
-- **WCO Data Model:** **v4.2.0 (15 Jul 2025)** added Customs Bonds and Certificates of Origin datasets [S68]. **v4.3.0 (15 Jul 2026)** added maritime passenger and crew advance information, AEO mutual recognition, **JSON tags** for web implementations, and wider digital document support [S68]. It is relevant for making Kuwait's eBL data reusable for customs pre-arrival and ACI-style filings (inferred).
+- **WCO Data Model:** **v4.2.0 (15 Jul 2025)** added Customs Bonds and Certificates of Origin datasets [S68]. **v4.3.0 (15 Jul 2026)** added maritime passenger and crew advance information, AEO mutual recognition, **JSON tags** for web implementations, and wider digital document support [S68]. It is relevant for making eBL data reusable for customs pre-arrival filings (inferred).
 - **ICC DSI Key Trade Documents and Data Elements (KTDDE):** 18-month analysis of **36 key trade documents** (the WTO–UNCITRAL–ESCAP Paperless Trade Toolkit list). Batch 1 in Mar 2023, Batch 2 in Nov 2023, **final report 24 Apr 2024**, with an interactive Key Trade Data Glossary. Documents are classified as "standardised", "standards exist without interoperability" or "early-stage" [S69]. The KTDDE page for the bill of lading lists its data elements [S69].
 - **ISO:**
   - **ISO 5909**, "Business processes and data interchange of electronic bill of lading based on distributed ledger technology (DLT)", **published Jan 2026** [S70]. It covers roles, BL types, multi-port transport, issuing, endorsement, surrender, data elements and authorisation rules, reusing the UN/CEFACT BL/Waybill subset of the MMT RDM.
@@ -347,7 +347,7 @@ The Future International Trade Alliance consists of BIMCO, DCSA, FIATA, ICC and 
 - **Legal basis:** historically a **closed multilateral rulebook** (Bolero Rulebook, ICE DSUA) that recreates BL functions contractually through novation, attornment and estoppel. Increasingly also **statute** (Local Law eB/L under ETDA/MLETR) [S73][S79].
 - **Pros:** mature, simple for banks, fast, private.
 - **Cons:** operator is a trusted third party and a single point of failure; continuity and insolvency risk (Marco Polo / Contour show consortium platforms can disappear) [S96][S97]; closed-club problem without interoperability (inferred).
-- **Public-sector variant:** a **state-run registry**, e.g. Saudi ZATCA's BL endorsement e-service for importer-to-importer or importer-to-agent transfers of goods ownership (since 10 Feb 2022, free) [S22]. Kuwait's DL 148/2025 now gives *electronic registers* created by competent authorities the effect of paper registration [S15]. That could underpin a Kuwaiti **national title registry** or a **national CTR** (inferred).
+- **Public-sector variant:** a **state-run registry**, e.g. Saudi ZATCA's BL endorsement e-service for importer-to-importer or importer-to-agent transfers of goods ownership (since 10 Feb 2022, free) [S22].
 
 ### 4.3 Pattern B: permissioned / consortium DLT (WaveBL, IQAX-on-GSBN, TradeLens, eTEU, BRITC, Secro, Contour and Marco Polo for finance)
 
@@ -366,7 +366,7 @@ The Future International Trade Alliance consists of BIMCO, DCSA, FIATA, ICC and 
   - The document itself is an OpenAttestation file whose hash (Merkle root) is bound to the token ID (inferred from TradeTrust design).
 - **Singularity:** a unique token ID per eBL in the issuer's registry contract. **Exclusive control:** whoever holds the private key controlling the holder/beneficiary address. **Integrity:** the document hash matches the token/registry. **Identification:** addresses mapped to verified identities, e.g. DNS-TXT / DID identity proofs in TradeTrust, or platform KYC (inferred).
 - **Pros:** no single operator; the audit trail survives the provider (portability); natively interoperable wherever parties can reach the same chain; cheap to verify.
-- **Cons:** enterprise key custody and recovery; public-chain dependency (fees, finality, forks, sanctions screening of addresses); confidentiality has to be engineered (hash-only on-chain); data-residency questions for GCC regulators (inferred). TradeTrust's contracts were unaudited per its repository [S89].
+- **Cons:** enterprise key custody and recovery; public-chain dependency (fees, finality, forks, sanctions screening of addresses); confidentiality has to be engineered (hash-only on-chain); data-residency questions for regulators (inferred). TradeTrust's contracts were unaudited per its repository [S89].
 
 ### 4.5 Pattern D: document-centric hash anchoring (Enigio trace:original)
 
@@ -387,7 +387,7 @@ Almost all platforms anchor hashes (of documents and transfer events) on some le
 5. **Network connectivity:** Swift-based bank connectivity for eBLs (WaveBL PoV) [S82].
 6. **Change of medium as a last resort:** switch to paper (`SURRENDER_FOR_AMENDMENT` with reason `SWTP` in PINT) [S57].
 
-**Legal interoperability problem.** Platforms' bylaws and governing laws differ, which is "friction" per DCSA [S55]. The Annex v2 is designed to work "even in jurisdictions" without ETR legislation [S53]. For a Kuwaiti platform, **Annex v2 is the practical bridge** until Kuwait enacts MLETR (inferred).
+**Legal interoperability problem.** Platforms' bylaws and governing laws differ, which is "friction" per DCSA [S55]. The Annex v2 is designed to work "even in jurisdictions" without ETR legislation [S53]. For a platform in a jurisdiction without ETR legislation, **Annex v2 is the practical bridge** (inferred).
 
 ## 5. Market data
 
@@ -446,9 +446,9 @@ Economics: DCSA/McKinsey estimate **US$6.5bn** direct savings and **US$30–40bn
 6. **Qatar:** status of the draft MLETR law after July 2025; the exact law number of the current e-commerce law.
 7. **India:** does the Bills of Lading Act 2025 recognise eBLs? **CONFLICT** between DCSA [S55] and Fox Mandal [S39].
 8. **DCSA CTR:** who operates the DCSA Control Tracking Registry, what its API is, and whether third parties (e.g. a national registry) can operate a CTR.
-9. **Pricing** for ICE CargoDocs, Bolero, IQAX, edoxOnline, Secro, Enigio and TradeGo is not public. Carrier eBL fee levels in GCC ports are unknown.
+9. **Pricing** for ICE CargoDocs, Bolero, IQAX, edoxOnline, Secro, Enigio and TradeGo is not public.
 10. **Middle East presence** of Bolero, ICE, IQAX, edoxOnline, Secro and Enigio (offices). Not researched in depth.
-11. **eBL adoption in GCC ports** (share of eBLs at Shuwaikh, Shuaiba and Mubarak Al-Kabeer ports; Jebel Ali; King Abdulaziz): no data found.
+11. **eBL adoption at the ports** (the share of eBLs at Russia's ports): no data found.
 12. **NCD Convention:** confirm the signing ceremony date and place (26 Oct 2026, Accra, per Ghana; "summer 2026" per Hill Dickinson) and list the signatories. Also the UNGA adoption date (15 vs 16 Dec 2025).
 13. **UK ETDA s.1 list and s.2(5) reliability factors:** quoted from memory; verify against legislation.gov.uk.
 14. **UCC 2022 amendments to §7-106**: details not verified.
@@ -473,8 +473,6 @@ Economics: DCSA/McKinsey estimate **US$6.5bn** direct savings and **US$30–40bn
 - **[S11]** West P&I, *Notice No. 2 2024-25: Enigio trace:original* (Apr 2024). https://www.westpandi.com/News-and-Resources/Notice-To-Members/2024-2025/No-2-2024-25-Electronic-(Paperless)-Trading-Enigio
 - **[S12]** West P&I, *No. 15 2023/24: Approval of eTEU eBL Platform* (Dec 2023). https://westpandi.com/News-and-Resources/Notice-To-Members/2023-2024/No-15-2023-24-Electronic-(Paperless)-Trading-Appro
 - **[S13]** London P&I, *Approval of the BRITC eBL system* (2 Apr 2024). https://www.londonpandi.com/insights-resources/electronic-paperless-trading-approval-of-the-britc-ebl-system-provided-by-britc-etrade-solution-co-ltd-5645/
-- **[S15]** Al-Jarida, *مرسومان بتعديل قانوني «المعاملات الإلكترونية» و«التوثيق»* (30 Sep 2025). https://www.aljarida.com/article/110608
-- **[S19]** Hague Rules parties: Wikipedia *Hague Rules* (Kuwait accession 25 Jul 1969). https://en.wikipedia.org/wiki/Hague_Rules ; Mondaq *Demurrage payments in Kuwait* (Hague Rules applicable in Kuwait; date unverified). https://www.mondaq.com/marine-shipping/643646/demurrage-payments-in-kuwait
 - **[S20]** Saudi Arabia, *Electronic Transactions Law*, Royal Decree M/18 (27 Mar 2007), MISA translation (uploaded Aug 2025). https://misa.gov.sa/app/uploads/2025/08/Electronic-Transactions-Law.pdf
 - **[S21]** Chambers, *Shipping 2026: Saudi Arabia* (Daudpota International, 2026). https://gpg-pdf.chambers.com/shipping-2026/527/
 - **[S22]** ZATCA, *Transfer of Goods Ownership (Endorsement of Bills of Lading)* e-service (released 10 Feb 2022). https://zatca.gov.sa/en/eServices/Pages/eServices_259.aspx
@@ -556,7 +554,6 @@ Economics: DCSA/McKinsey estimate **US$6.5bn** direct savings and **US$30–40bn
 - **[S98]** CargoX Help Center, *Security and tracking of eBL on the CargoX Platform* (13 Jul 2026; "FREE issuance and transfer of eBLs until the end of 2026"). https://cargox.help/en/articles/398362-security-and-tracking-of-ebl-on-the-cargox-platform (corpus copy: `corpus/help/cargox.help__en__articles__398362-…md`)
 - **[S99]** CargoX, *CargoX, Abu Dhabi Customs and Shanghai E&P International sign MoU…* (3 Dec 2025). https://cargox.io/content-hub/cargox-abu-dhabi-customs-and-shanghai-ep-digital-trade-corridor
 - **[S100]** CargoX, *HMM and CargoX partner to introduce electronic BL* (25 Jun 2024). https://cargox.io/content-hub/hmm-and-cargox-partner-to-introduce-electronic-bl
-- **[S102]** LexisNexis ME, *KWT: Government launches GCC customs-link system* (8 Jan 2026). https://www.lexis.ae/2026/01/08/kwt-government-launches-gcc-customs-link-system/
 - **[S105]** Atlantic Council, *IMEC must be more than a trade route…* (2025). https://www.atlanticcouncil.org/blogs/new-atlanticist/imec-must-be-more-than-a-trade-route-digital-integration-should-be-a-priority/ ; IndBiz, *India-UAE deepen ties…* https://indbiz.gov.in/india-uae-deepen-ties-focus-on-energy-trade-connectivity/
 - **[S106]** GTR, *UAE Trade Connect rebrands as Haifin* (2023/24). https://www.gtreview.com/news/mena/uae-trade-connect-rebrands-as-haifin-eyes-international-expansion/ ; Gulf News (Apr 2021). https://gulfnews.com/business/markets/uae-goes-live-with-trade-connect-a-blockchain-based-trade-finance-platform-to-counter-fraud-risks-1.1618817132293
 - **[S107]** (reserved; Maqta ATLP metrics were not verified and are excluded)

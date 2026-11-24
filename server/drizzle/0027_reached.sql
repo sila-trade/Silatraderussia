@@ -3,7 +3,7 @@
 -- first release to customs, an agency with the first release to it.
 UPDATE "shipments" s SET "data" = jsonb_set(s."data", '{customs,reachedAt}', to_jsonb(r.at))
   FROM (SELECT x."id", min(rel->>'at') AS at FROM "shipments" x, jsonb_array_elements(coalesce(x."data"->'releases', '[]'::jsonb)) rel
-         WHERE rel->'to' ? 'kgac' GROUP BY x."id") r
+         WHERE rel->'to' ? 'fts' GROUP BY x."id") r
   WHERE s."id" = r."id" AND s."data"->'customs'->>'reachedAt' IS NULL;
 --> statement-breakpoint
 UPDATE "shipments" s SET "data" = jsonb_set(s."data", '{customs,agencies}', a.list)

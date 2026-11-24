@@ -47,7 +47,8 @@ data does not. Write in Russian or English.
 
 If you act in good faith and within these rules, Sila will not bring civil action against you or report you to the
 authorities for your testing, and will say so if someone else does. This is Sila's commitment only: it cannot waive
-the law (Law No. 63 of 2015 on Combating Information Technology Crimes, or the law where you are), and it does not
+the law (the Criminal Code of the Russian Federation, chapter 28, on crimes in computer information, or the law where
+you are), and it does not
 cover third parties' systems.
 
 ## Rewards
