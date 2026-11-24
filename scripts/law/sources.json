@@ -3880,5 +3880,62 @@
     "official": true
    }
   ]
+ },
+ {
+  "id": "eaeu-rs-fta-2019",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "http://publication.pravo.gov.ru/document/0001202107140029",
+    "files": [
+     "http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202107140029"
+    ],
+    "pages": [
+     1,
+     66
+    ],
+    "scheme": "treaty",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eaeu-vn-fta-2015",
+  "expect": 80,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "http://publication.pravo.gov.ru/document/0001201610110001",
+    "files": [
+     "http://publication.pravo.gov.ru/file/pdf?eoNumber=0001201610110001"
+    ],
+    "pages": [
+     1314,
+     1519
+    ],
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eaeu-ir-fta-2023",
+  "expect": 80,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/dotp/torgovye-soglasheniya/iran.php",
+    "files": [
+     "https://eec.eaeunion.org/upload/medialibrary/77b/FTA-EAEU_Iran.pdf"
+    ],
+    "ocr": "eng",
+    "scheme": "code",
+    "lang": "en",
+    "official": true
+   }
+  ]
  }
 ]

@@ -151,6 +151,9 @@ def _annexes(lines, plain=False):
             # (one annex's heading again on its next pages, or a second heading under the first)
             if not any(k == n for _, k in at):
                 at.append((i, n))
+                # (an annex attached to this one, "Приложение № 1 к Правилам …", is numbered under it)
+                if n.isdigit():
+                    top, own_top, nested = int(n), int(n), 0
             continue
         m = ANNEX.match(l)
         if m and nxt.lower().startswith("к "):

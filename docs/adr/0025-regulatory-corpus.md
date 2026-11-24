@@ -18,7 +18,9 @@ should be checkable against that law, and should change when the law does.
   (cis.minsk.by), and a convention's text at its depositary or secretariat (the UN Secretary-General's certified copies:
   TIR in its authentic Russian, CMR in English, the only language it is authentic in with French; the World Customs
   Organization's Istanbul and ATA conventions, in English; the Basel, Stockholm and Rotterdam secretariats; OSJD for
-  SMGS). A certified copy in several languages is read for the span of pages in the language held (`pages`), a page
+  SMGS); and the Union's free trade agreements as Russia officially published them (Vietnam's Russian text, Serbia's
+  official Russian translation) or, where it has not, as the Commission publishes the authentic text (Iran's, in
+  English). A certified copy in several languages is read for the span of pages in the language held (`pages`), a page
   set in two columns in the columns' order (`columns`). An EAEU act the legal portal holds as adopted lists the acts that amend it, each read
   from the portal into `web/public/law/amendments/`, linked by what its operative clause says it amends ("Внести в
   Решение …"). A file published only as a scan is read by OCR (tesseract, Russian) and its record says so (`ocr: true`). It splits each into its articles (`scripts/law/segment_ru.py`: ids "108", "D3" for a decision's
