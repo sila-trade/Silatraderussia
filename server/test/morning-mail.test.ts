@@ -53,13 +53,13 @@ describe("each person's morning e-mail, about their own work", () => {
     const b = as(volkov, () => COMMANDS.createShipment(st, volkov, FILE) as string);
     const c = COMMANDS.createShipment(st, sokolova, FILE) as string;
     delete file(c).workers;
-    news("gorizont", a, "On Fatima's file"); news("gorizont", b, "On Yousef's file"); news("gorizont", c, "On nobody's file");
+    news("gorizont", a, "On Elena's file"); news("gorizont", b, "On Dmitry's file"); news("gorizont", c, "On nobody's file");
     const ms = morning();
     const lines = (p: string) => of(ms, p)!.lines!.map((l) => l.en).join("\n");
-    expect(lines("p-sokolova")).toContain("On Fatima's file");
-    expect(lines("p-sokolova")).not.toContain("On Yousef's file");
-    expect(lines("p-volkov")).toContain("On Yousef's file");
-    expect(lines("p-volkov")).not.toContain("On Fatima's file");
+    expect(lines("p-sokolova")).toContain("On Elena's file");
+    expect(lines("p-sokolova")).not.toContain("On Dmitry's file");
+    expect(lines("p-volkov")).toContain("On Dmitry's file");
+    expect(lines("p-volkov")).not.toContain("On Elena's file");
     for (const p of ["p-sokolova", "p-volkov"]) expect(lines(p)).toContain("On nobody's file");
     // someone who has left works nothing: their files are everyone's again
     st.people["p-volkov"].left = AT;

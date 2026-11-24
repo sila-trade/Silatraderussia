@@ -114,7 +114,7 @@ export const AD_ORGANISATIONS_UI = {
   contactEMail: b("Contact e-mail", "Контактный адрес электронной почты"),
   country: b("Country", "Страна"),
   customs: b("Customs", "Таможня"),
-  customsCode: b("Customs code", "Таможенный код"),
+  customsCode: b("Taxpayer number (INN)", "ИНН"),
   customsPost: b("Customs post", "Таможенный пост"),
   deleteAccount: b("Delete account", "Удалить учетную запись"),
   deleteTheAccount: b("Delete the account", "Удалить учетную запись"),

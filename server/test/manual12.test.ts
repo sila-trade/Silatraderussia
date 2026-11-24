@@ -738,10 +738,10 @@ describe("a draft bill takes the marks the shipper's own papers print (M42, manu
   it("from its invoice, as it takes its goods, packages and weights; none when its papers state none", () => {
     const id = open({ billKind: "ebl" });
     expect(blDraft(st, file(id), "severput").marks).toBe("");
-    send(id, "INV", { number: "NK-CI-1", date: "2026-09-30", currency: "USD", incoterm: "CIF Saint Petersburg", marks: " BAYAN / RUSSIA / NK-1 / 1-310 ",
+    send(id, "INV", { number: "NK-CI-1", date: "2026-09-30", currency: "USD", incoterm: "CIF Saint Petersburg", marks: " KOLOS / RUSSIA / NK-1 / 1-310 ",
       lines: [line({ qty: 2400, unit: "pcs", unitPrice: 38.5, value: 92_400, packages: 240, grossKg: 2640, netKg: 2160, origin: "CN" })] });
     const d = blDraft(st, file(id), "severput");
-    expect(d.marks).toBe("BAYAN / RUSSIA / NK-1 / 1-310");
+    expect(d.marks).toBe("KOLOS / RUSSIA / NK-1 / 1-310");
     expect(d.goods[0]).toMatchObject({ packages: 240, grossKg: 2640 });
   });
 });
@@ -862,8 +862,8 @@ describe("a file's checks name its documents, never count them, as each viewer's
 });
 
 describe("an agency's approval goes by the agency its row names on every screen, never 'Agency approval' (M55, manual run 4)", () => {
-  const moi = { en: "Approval from the Ministry of Information, Engineering Affairs Sector" };
-  const caa = { en: "Approval from the Directorate General of Civil Aviation" };
+  const moi = { en: "Licence from the Ministry of Industry and Trade" };
+  const caa = { en: "Approval from the Federal Air Transport Agency" };
   const row = (label: typeof moi, doc: string) => ({ type: "AGENCY" as const, rule: "G-AGENCY", label, doc });
   it("one agency: its approval is named so wherever the file names the type", () => {
     const s = { mode: "sea" as const, billKind: "ebl" as const, checklist: [row(moi, "D1")] };

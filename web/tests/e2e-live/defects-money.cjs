@@ -16,7 +16,7 @@ let t;
   const { brk, col } = await parties(t);
   const PHONE = { width: 390, height: 844 };
   const colAr = await page("importer, Russian", { lang: "ru", viewport: PHONE });
-  await signIn(colAr, "ilebedev@bayanfoods.example", PW.colleague, /\/trade\//);
+  await signIn(colAr, "ilebedev@baltikafoods.example", PW.colleague, /\/trade\//);
   const supAr = await page("supplier, Russian", { lang: "ru", viewport: PHONE });
   const bkAr = await page("bank, Russian", { lang: "ru", viewport: PHONE });
   let n = 0;
@@ -101,7 +101,7 @@ let t;
     if (await fw.locator("#e-pol").count() && !(await fw.locator("#e-pol").inputValue()).trim()) await t.pickPort(fw, "Ningbo").catch(() => {});
     if (await fw.locator("#e-pod").count()) await fw.selectOption("#e-pod", "spb").catch(() => {});
     if (await fw.locator("#e-consignee").count() && bankOf) await fw.selectOption("#e-consignee", bankOf).catch(() => {});
-    if (await fw.locator("#sail-agent").count()) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Ocean Link Baltic Shipping Agencies"); await fw.fill("#sail-agent-email", "do@oceanlink-kw.example"); }
+    if (await fw.locator("#sail-agent").count()) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Ocean Link Baltic Shipping Agencies"); await fw.fill("#sail-agent-email", "do@oceanlink.example"); }
     ok(await send(fw, "Chen Hao", "the bill of lading"), "the forwarder sends the bill of lading, to the order of the issuing bank");
   } else ok(false, `the forwarder's link has no bill of lading: ${(await main(fw)).split("\n").slice(0, 20).join(" / ")}`);
   st = await until(col, (x) => (x.bankSets ?? []).some((s) => s.shipment === lc), 30000);

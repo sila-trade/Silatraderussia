@@ -108,7 +108,7 @@ describe("a food import by land, step by step", () => {
     await send("HEALTH", { number: "SFDA-HC-26-77120", issuingBody: "Saudi Food and Drug Authority", date: day(0), verifyRef: "SFDA-77120-QK" });
     if ((await file()).checklist.some((i) => i.type === "CMR" && i.owner === "najd")) await send("CMR", { number: "CMR-SA-26-4410", plate: "RUH 7731", date: day(1), consignee: "dalprodukt", packages: 2000, grossKg: 26400 });
     // the importer's papers, uploaded as files
-    for (const [t, n] of [["CR", "CR 377519"], ["IL", "IL-2025-097311"], ["SIG", "TPP-SA-2026-38810"]] as const)
+    for (const [t, n] of [["CR", "1127847377519"], ["SIG", "SIG-2026-38810"]] as const)
       await run(IMP, "addPaper", [t, pdf(t.toLowerCase()), { number: n, validUntil: day(300) }]);
     // in, but with the importer: the broker can't prepare from documents it hasn't been given
     const st = await dbState(pool);
@@ -143,7 +143,7 @@ describe("a food import by land, step by step", () => {
   it("Rospotrebnadzor notes the outcome it gave in its own system, on its desk, with its reference", async () => {
     // it decides on the declaration the customs system has: approved in Sila, it isn't filed yet
     expect(open(outcomeBlockers(await dbState(pool), await file(), "rsn", "RPN-LAB-26-1"))).toEqual(["not_declared"]);
-    await run(CLERK, "recordFiled", [FILE, "TD-26-418-77"]);
+    await run(CLERK, "recordFiled", [FILE, "10216170/171126/0041877"]);
     expect(open(outcomeBlockers(await dbState(pool), await file(), "rsn", "RPN-LAB-26-1"))).toEqual([]);
     await run(Rospotrebnadzor, "recordOutcome", [FILE, "retest", "RPN-LAB-26-1", "Aflatoxin M1 near the limit"]);
     // a re-test isn't an outcome: Rospotrebnadzor still decides

@@ -32,13 +32,13 @@ const person = async (id: string) => (await pool.query<{ data: { email: string }
 
 describe("a person's own e-mail", () => {
   it("changes once the new address is confirmed, on the account and at their company, and the old address hears of it", async () => {
-    const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('orlov@own.example', 'Khalid', now()) returning id")).rows[0].id;
+    const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('orlov@own.example', 'Alexey Orlov', now()) returning id")).rows[0].id;
     await pool.query("update people set user_id = $1 where id = 'p-orlov'", [user]);
     const s = await createSession(pool, user, { mfaDone: true, person: "p-orlov" });
     const post = (url: string, body: unknown) => app.inject({ method: "POST", url, payload: body as object, cookies: { sila_session: s.token }, headers: { "x-sila-csrf": csrfFor(config.APP_SECRET, s.id) } });
 
     expect((await post("/api/auth/email", { email: "orlov@own.example" })).json()).toMatchObject({ error: "same_email" });
-    const asked = await post("/api/auth/email", { email: "Khalid.New@Own.Example" });
+    const asked = await post("/api/auth/email", { email: "Orlov.New@Own.Example" });
     expect(asked.statusCode, asked.body).toBe(200);
     // first the person signs in again: until then nothing goes to the new address
     const reauth = asked.json().reauth as string;
@@ -82,12 +82,12 @@ describe("a person's own e-mail", () => {
     expect(await emailChangeAfterReauth(pool, config, user, first)).toBe("expired");
     expect(await emailChangeAfterReauth(pool, config, user, second)).toBe("sent");
     // and someone else's pending address is never spent by another person
-    const other = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('nora@own.example', 'Nora', now()) returning id")).rows[0].id;
+    const other = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('popova@own.example', 'Nina Popova', now()) returning id")).rows[0].id;
     expect(await emailChangeAfterReauth(pool, config, other, await t("hind.again@own.example"))).toBe("expired");
   });
 
   it("never becomes another account's address, and says the same as for any other", async () => {
-    const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('reem@own.example', 'Reem', now()) returning id")).rows[0].id;
+    const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('lebedeva@own.example', 'Irina Lebedeva', now()) returning id")).rows[0].id;
     await pool.query("insert into users (email, name, email_verified_at) values ('taken@own.example', 'Taken', now())");
     const s = await createSession(pool, user, { mfaDone: true });
     const r = await app.inject({ method: "POST", url: "/api/auth/email", payload: { email: "taken@own.example" }, cookies: { sila_session: s.token }, headers: { "x-sila-csrf": csrfFor(config.APP_SECRET, s.id) } });

@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { addPaper, registerCompany } from "@core/actions";
 import { FORM } from "./form";
 import { againstTerms } from "@core/bank";
-import { docOf, hasArrived, isDueSoon, isOverdue, runChecks } from "@core/engine";
+import { hasArrived, isDueSoon, isOverdue, runChecks } from "@core/engine";
 import { resetEnv } from "@core/env";
 import { reviewOf } from "@core/review";
 import { seed } from "@core/seed";
@@ -55,7 +55,6 @@ describe("Moscow days", () => {
     const bl = s.checklist.find((i) => i.type === "BL")!;
     const by = { org: bl.owner!, person: Object.values(st.people).find((x) => x.org === bl.owner && !x.left)!.id };
     FORM.submitDocument(st, by, s.id, bl.key, { name: "BL.pdf", size: 1000 }, by.org === s.importer ? "member" : "link", undefined, { number: "PGLU6284410350", consignee: s.importer });
-    expect(docOf(st, s, "IL")).toBeUndefined();
     expect(runChecks(st, s).find((c) => c.key === "licence")).toBeUndefined();
     expect(runChecks(st, s).find((c) => c.key === "consignee")).toMatchObject({ state: "pass", label: { en: "Importer is the consignee", ru: "Импортер — грузополучатель" } });
     expect(runChecks(st, s).find((c) => c.key === "consignee")!.detail.ru).toMatch(/ОГРН 1187746512340$/);
@@ -63,9 +62,9 @@ describe("Moscow days", () => {
 
   it("a company paper is in date through its last day, and expired from the next", () => {
     const st: State = scenarioState("base");
-    const { org, person } = registerCompany(st, null, { kind: "broker", name: "Mytishchi Clearing", cr: "CR 660101", city: "Mytishchi", email: "office@mytishchi.example", licence: "CB-2026-660",
+    const { org, person } = registerCompany(st, null, { kind: "broker", name: "Mytishchi Clearing", cr: "1127847660101", city: "Mytishchi", email: "office@mytishchi.example", licence: "CB-2026-660",
       person: { name: "Grigory Solovyov", role: "Licensed broker", email: "grigory@mytishchi.example" } });
-    addPaper(st, { org, person }, "CR", { name: "cr.pdf", size: 40_000, sha256: "c".repeat(64) }, { number: "CR 660101", validUntil: picked("2026-10-09") });
+    addPaper(st, { org, person }, "CR", { name: "cr.pdf", size: 40_000, sha256: "c".repeat(64) }, { number: "1127847660101", validUntil: picked("2026-10-09") });
     const cr = (now: number) => reviewOf(st, st.verifications.find((v) => v.org === org && !v.person)!, new Date(now).toISOString()).find((c) => c.key === "cr")!;
     expect(cr(kw("2026-10-09", "23:30")).state).toBe("manual");
     // 00:30 on the 10th in Russia: still the 9th in UTC, already the day after in Russia

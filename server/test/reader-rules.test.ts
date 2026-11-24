@@ -108,7 +108,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Invoice no."], [200, "Date"], [320, "Terms"], [460, "Currency"]]),
       ...row(114, [[48, "MLC-INV-26-0117"], [200, "16 November 2026"], [320, "FCA Paris"], [460, "EUR"]]),
       ...row(140, [[48, "Seller / exporter"], [190, "Buyer / consignee"], [330, "Bank details"], [460, "Manufacturer"]], 8),
-      ...row(152, [[48, "Maison Lumiere Cosmetiques"], [190, "Bayan Foods Trading"], [330, "BNP Paribas, Lyon"], [460, "Maison Lumiere"]], 8),
+      ...row(152, [[48, "Maison Lumiere Cosmetiques"], [190, "Gorizont Trade LLC"], [330, "BNP Paribas, Lyon"], [460, "Maison Lumiere"]], 8),
       ...row(162, [[48, "SAS"], [190, "Kotlyakovo, Block 1"], [330, "SWIFT BNPAFRPPLYO"], [460, "Cosmetiques SAS"]], 8),
       ...row(172, [[48, "14 rue de la Charite"], [190, "Russia"], [460, "Lyon, France"]], 8),
     ]);
@@ -137,12 +137,12 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Delivery order no."], [200, "House air waybill"], [330, "Flight"]], 8),
       ...row(112, [[48, "ASF-DO-26-50117"], [200, "ASF-CDG-26-50117"], [330, "GW 1702"]], 8),
       ...row(140, [[48, "Deliver to"], [300, "Held at"]], 8),
-      ...row(152, [[48, "Bayan Foods Trading"], [300, "KASCO cargo terminal"]], 8),
+      ...row(152, [[48, "Gorizont Trade LLC"], [300, "Sheremetyevo cargo terminal"]], 8),
       ...row(164, [[48, "Kotlyakovo, Block 1, Street 20, Building 4"], [300, "Sheremetyevo Airport"]], 8),
       ...row(176, [[48, "Russia"]], 8),
-      ...row(188, [[48, "E-mail: info@bayanfoods.example"]], 8),
+      ...row(188, [[48, "E-mail: info@baltikafoods.example"]], 8),
       ...row(210, [[48, "Marks"], [250, "Pieces"], [320, "Description"], [480, "Gross kg"]], 8),
-      ...row(222, [[48, "BAYAN / RUSSIA / MLC-0117 / 1-210"], [250, "210"], [320, "Lipsticks and liquid lip colour"], [480, "1,510"]], 8),
+      ...row(222, [[48, "KOLOS / RUSSIA / MLC-0117 / 1-210"], [250, "210"], [320, "Lipsticks and liquid lip colour"], [480, "1,510"]], 8),
       ...row(250, [[48, "Please deliver the goods above to the party named, against customs release."]], 8),
       ...row(300, [[48, "Operations desk"]], 8),
       ...row(312, [[48, "Krepost Freight Services"]], 8),
@@ -208,7 +208,7 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(100, [[48, "Invoice no."], [200, "Date"]], 8),
       ...row(112, [[48, "QVM-INV-26-0388"], [200, "15 Nov 2026"]], 8),
       ...row(140, [[48, "Seller / exporter"], [210, "Buyer / consignee"], [380, "Bank details"]], 8),
-      ...row(152, [[48, "Qassim Valley Meat Processing Co."], [210, "Bayan Foods Trading"], [380, first]], 8),
+      ...row(152, [[48, "Qassim Valley Meat Processing Co."], [210, "Gorizont Trade LLC"], [380, first]], 8),
       ...row(164, [[48, "Industrial City 2, Street 14"], [210, "Kotlyakovo, Block 1, Street 20"], [380, "SWIFT RJHISARI"]], 8),
       ...row(176, [[48, "Buraydah 52366, Saudi Arabia"], [210, "Russia"], [380, "IBAN SA54 8000 0310 6080 1012 3456"]], 8),
     ]);
@@ -662,8 +662,8 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(146, [[48, "Vehicle"], [250, "Consignee"]]),
       ...row(160, [[48, "RYD 7 5521"], [250, "Kolos General Trading Est."]]),
       ...row(200, [[48, "Marks"], [160, "Packages"], [240, "Nature of goods"], [470, "Gross kg"]]),
-      ...row(218, [[48, "SANABEL / RUSSIA"], [160, "3,600"], [240, "Sukkari dates, pressed, 5 kg cartons"], [470, "19,800"]]),
-      ...row(236, [[48, "SANABEL / RUSSIA"], [160, "1,000"], [240, "Fresh tomatoes, grade 1, 6 kg crates"], [470, "6,900"]]),
+      ...row(218, [[48, "KOLOS / RUSSIA"], [160, "3,600"], [240, "Sukkari dates, pressed, 5 kg cartons"], [470, "19,800"]]),
+      ...row(236, [[48, "KOLOS / RUSSIA"], [160, "1,000"], [240, "Fresh tomatoes, grade 1, 6 kg crates"], [470, "6,900"]]),
     ]);
     const { reading: c } = await readWithRules("CMR", cmr);
     expect(c.plate?.value).toBe("RYD 7 5521");

@@ -137,22 +137,12 @@ function matrix(k) {
     // goods entering the EAEU by land at another member state's border: that border's customs declaration, duty paid there
     // (the declaration states the duty collected there: its sender says so, nothing is preset)
     add(/first point of entry/, ((c) => ({ ...c, fill: (v) => all(c.fill(v), async (p) => { if (await p.locator("#e-dutyPaid").count()) await p.selectOption("#e-dutyPaid", "paid"); }) }))(
-      cert("Customs declaration at the first point of entry", f.certs?.fpe ?? `${f.key.toUpperCase()}-FPE-${R.n}`, "Zakat, Tax and Customs Authority, Al-Haditha border", { text: `Import declaration at the EAEU's first point of entry for goods consigned to ${imp.name}, Russia: customs duty collected.` })));
+      cert("Customs declaration at the first point of entry", f.certs?.fpe ?? `${f.key.toUpperCase()}-FPE-${R.n}`, "State Revenue Committee of Kazakhstan, Khorgos customs post", { text: `Import declaration at the EAEU's first point of entry for goods consigned to ${imp.name}, Russia: customs duty collected.` })));
     add(/^Safety data sheet/, cert("Safety data sheet", f.certs?.sds ?? "SDS", sup.name));
-    add(/G-mark|type-examination/, cert("Gulf type-examination certificate", f.certs?.gmark ?? "GTEC", "GSO notified body", { valid: (v) => (d.gmarkValidDays && v === 1 ? day(d.gmarkValidDays) : day(500)), date: day(-400), models: f.lines.map((l) => l.model).filter(Boolean).join(", ") }));
+    add(/^Certificate of conformity|^Declaration of conformity/, cert("Certificate of conformity (EAEU technical regulations)", f.certs?.conformity ?? `EAEU RU C-${sup.country}.AB12.B.${String(R.n).padStart(5, "0")}/26`, "Accredited certification body", { valid: (v) => (d.conformityValidDays && v === 1 ? day(d.conformityValidDays) : day(500)), date: day(-400), models: f.lines.map((l) => l.model).filter(Boolean).join(", ") }));
     add(/^Temperature records/, cert("Reefer temperature records", f.certs?.temp ?? "TEMP", fw?.name ?? "Shipping line"));
     add(/^Master's report/, cert("Master's report on live animals", f.certs?.master ?? "MASTER", `Master, ${f.vessel ?? "vessel"}`));
-    add(/^Import permit \(Rosselkhoznadzor\)/, cert("Import permit", f.certs?.permit ?? "Rosselkhoznadzor", "Federal Service for Veterinary and Phytosanitary Surveillance", { lines: ["State of Russia"] }));
-    add(/^Import approval \(EPA\)/, cert("Import approval", f.certs?.epa ?? "EPA", "Environment Public Authority", { lines: ["State of Russia"] }));
-    // (camera drones: the civil aviation and security approval the importer obtains before shipping, law.ts moi-security)
-    // (public-health and agricultural pesticides, FCS agency 37: the Ministry of Health's licence, law.ts minzdrav-rodent)
-    add(/^Approval from the Ministry of Health \(Minzdrav\), Rodent Control Project/, cert("Licence to import pesticides", f.certs?.mohPest ?? `${f.key.toUpperCase()}-MOHP-${R.n}`, "Ministry of Health, Rodent Control Project", { lines: ["State of Russia"],
-      text: `The Ministry of Health licenses ${imp.name} to import the pesticides described.` }));
-    // (chemicals: the importer's own signed undertaking to hold them until EPA's laboratory results, library.ts NODISPOSE)
-    add(/^Undertaking not to dispose/, cert("Undertaking not to dispose", `${f.key.toUpperCase()}-UND-${R.n}`, imp.name, { date: day(0),
-      text: `${imp.name} undertakes not to dispose of the chemicals imported under this shipment and to keep them in its warehouse until the Environment Public Authority's laboratories give their results.` }));
-    add(/^Approval from the Directorate General of Civil Aviation/, cert("Approval for the import of unmanned aircraft", f.certs?.dgca ?? "DGCA", "Directorate General of Civil Aviation and the Ministry of Interior, General Department of Security Systems", { lines: ["State of Russia"] }));
-    add(/^Type approval \(Roskomnadzor\)/, cert("Type approval certificate", f.certs?.rkn ?? "Roskomnadzor", "Communication and Information Technology Regulatory Authority", { lines: ["State of Russia"], models: f.lines.map((l) => l.model).filter(Boolean).join(", ") }));
+    add(/^Import permit \(Rosselkhoznadzor\)/, cert("Import permit", f.certs?.permit ?? "Rosselkhoznadzor", "Federal Service for Veterinary and Phytosanitary Surveillance", { lines: ["Russian Federation"] }));
     add(/^Bank transfer confirmation/, { pdf: () => C.certificate(null, { title: "MT103 single customer credit transfer", number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), issuer: C.BANKS.gorizont.name, text: `Ordering customer ${imp.name}; beneficiary ${sup.name}, ${sup.bank?.account}; ${f.currency} ${R.value}.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), currency: f.currency, total: R.value, issuingBody: C.BANKS.gorizont.name }) });
     add(/^Bill of exchange/, { pdf: () => C.certificate(null, { title: "Bill of exchange", number: `${f.key.toUpperCase()}-BOE-${R.n}`, date: D.inv, issuer: sup.name, text: `At ${f.collection?.tenorDays ?? 0} days after sight pay to the order of ${sup.bank?.name} ${f.currency} ${R.value}, drawn on ${imp.name}.` }),

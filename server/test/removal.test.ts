@@ -125,7 +125,7 @@ describe("removing a company, on the server", () => {
 
     // the same address registers a new company
     const again = await new Browser().call("POST", "/api/auth/register", {
-      kind: "trading", company: { name: "Gorizont Trade", cr: "CR-REMOVED-1", city: "Block 3, Street 12, Kotlyakovo", email: YOUSEF, licence: "IL-9", customsCode: "100009" },
+      kind: "trading", company: { name: "Gorizont Trade", cr: "CR-REMOVED-1", city: "Block 3, Street 12, Kotlyakovo", email: YOUSEF, customsCode: "100009" },
       person: { name: "Dmitry Volkov", role: "", email: YOUSEF }, password: "a-long-new-password-1" });
     expect(again.statusCode, again.body).toBe(201);
     const made = (await pool.query<{ org: string }>("select p.org from people p join users u on u.id = p.user_id where lower(u.email) = $1", [YOUSEF])).rows;

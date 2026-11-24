@@ -170,9 +170,9 @@ const UNPAID: Pace[] = ["unpaid-held", "unpaid-lapsed", "unpaid-delivered", "unp
  * files to customs withdrawn; the supplier or the broker suspended and reinstated; the forwarder or the supplier removed
  * from Sila (another named in its place); the person who acted for the importer leaving (a colleague made admin
  * first); the licensed broker's licence lapsing (a colleague's recorded); the supplier's name corrected, the importer's
- * contact, customs code and a person's own e-mail changed; the supplier's account changed; every file cleared in a
+ * contact, taxpayer number and a person's own e-mail changed; the supplier's account changed; every file cleared in a
  * sandbox. The importer's choices as the file runs: sent to customs after all, or withdrawn; its documents switched to
- * go automatically, or held for it to send; its import licence running out before arrival, renewed. Sila's monitoring:
+ * go automatically, or held for it to send. Sila's monitoring:
  * a possible sanctions match and a news report on the supplier, cleared, or confirmed (the supplier suspended, the sale
  * called off); a supplier's application refused once and given again; the bank's people changed by Sila's team. The
  * transport document covering two invoices, the importer adding the second as the file opens. The goods in before the
@@ -637,7 +637,7 @@ const recastIn = (x: string, esc = false) => [...SEEDED].sort((a, b) => b[0].len
 const as = (x: string) => recastIn(x);
 /** an expected pattern, in the current cast's names */
 const asRe = (re: RegExp) => new RegExp(recastIn(re.source, true), re.flags);
-const FIRST = ["Nora", "Omar", "Dana", "Tariq", "Huda", "Ziad", "Reem", "Fahad"];
+const FIRST = ["Nina", "Oleg", "Daria", "Timur", "Galina", "Zakhar", "Rita", "Fyodor"];
 const LAST = ["Payment", "Arrival", "Banker", "Loader", "Shipper", "Clearer"];
 function recast(st: State) {
   for (const [k, en] of Object.entries(CAST)) { const o = st.orgs[k]; if (o) { SEEDED.set(o.name.en, [k, "name"]); SEEDED.set(o.short.en, [k, "short"]); o.short = { en }; o.name = { en: `${en} Company` }; } }
@@ -694,7 +694,7 @@ type Pace = "as-told" | "bank-late" | "takes-late" | "pays-late" | "returns-invo
   | "after-filing" | "exemption" | "adds-document" | "codes-confirmed"
   | "broker-ended" | "broker-quits" | "sharing-off" | "supplier-suspended" | "broker-suspended" | "forwarder-removed" | "supplier-removed"
   | "person-leaves" | "licence-lapsed" | "details-changed" | "account-changed" | "files-cleared"
-  | "shared-later" | "withdrawn" | "auto-later" | "auto-off" | "licence-renewed" | "monitoring-cleared" | "monitoring-confirmed" | "verification-refused" | "bank-staff" | "tariff-changed"
+  | "shared-later" | "withdrawn" | "auto-later" | "auto-off" | "monitoring-cleared" | "monitoring-confirmed" | "verification-refused" | "bank-staff" | "tariff-changed"
   | "originals-short" | "corrects-codes" | "broker-removed" | "line-removed" | "agent-removed" | "importer-removed" | "release-adds-rule" | "tariff-adds" | "unshared-early" | "resent" | "prepares-early" | "transfer-currency" | "transfer-account" | "invoice-differs" | "unappointed-waiting" | "insurance-late" | "invoice-other-buyer"
   | "unpaid-held" | "unpaid-lapsed" | "unpaid-delivered" | "refused-returning" | "returning-named" | "refused-instructions" | "maturity-differs" | "flawed"
   | "waiver-declined" | "not-waived-returned" | "instructions-honoured" | "refused-twice" | "waived-holding"
@@ -790,7 +790,7 @@ const parties = () => { const s = file(); return [...new Set([s.importer, s.brok
  * importer asks for the delivery order, a line the supplier books with */
 const SELLER_BANK = { name: "Bank of Ningbo, Trade Finance", email: "tradefinance@bankofningbo.example" };
 const LINK_AGENT = { name: "Baltic Shipping Agencies Co.", email: "do@baltic-shipping-agencies.example", country: "RU" };
-const ASKED_AGENT = { name: "Kolos Shipping Agency", email: "do@sanabel-shipping.example", country: "RU" };
+const ASKED_AGENT = { name: "Kolos Shipping Agency", email: "do@kolos-shipping.example", country: "RU" };
 const EMAIL_LINE = { name: "Arabian Sea Line", email: "docs@arabian-sea-line.example", country: "AE" };
 /** a party on another eBL platform (DCSA PINT): the buyer's holding company, and the carrier that issues eBLs there */
 const WAVE_PARTY = { name: "Gorizont Holding", platform: "WAVE", code: "GHH-01", codeList: "WAVE" };
@@ -1155,7 +1155,7 @@ function screenProps(where: string, who: string, words: { screen: string; words:
   const agencyRows = s.checklist.filter((i) => i.type === "AGENCY" && i.label);
   const twice = (t: string) => { const parts = t.split(/[,;·]\s*|\s+and\s+/).map((x) => x.trim()).filter((x) => x.length >= 4); return parts.find((x, i) => i > 0 && x === parts[i - 1]); };
   const names = Object.values(st.orgs).filter((o) => o.kind !== "operator").flatMap((o) => [o.name.en, o.short.en]);
-  // (who reads it and where, as one phrase: "customs' its file's overview tab", "a notice to Rawabi")
+  // (who reads it and where, as one phrase: "customs' its file's overview tab", "a notice to Prostor")
   const at = (w: { screen: string }) => [who, w.screen].filter(Boolean).join(" ");
   // (docs/build/FACTS-PLAN.md step 4: a deadline that no longer applies, a row sent back after it, D800; and a document
   // the file never asked, called needed, D802)
@@ -2204,7 +2204,7 @@ function eblMove(): boolean {
 
 const PDF = (name: string) => ({ name, size: 48_000, sha256: (n++).toString(16).padStart(64, "0"), mime: "application/pdf" });
 /** what a company new to Sila gives with each of its papers */
-const PAPER: Record<string, Entered> = { CR: { number: "CR-445120", validUntil: iso(AT + 400 * DAY) } as Entered, SIG: { number: "SIG-2026-118" } as Entered, CHAMBERCERT: { number: "TPP-88120", validUntil: iso(AT + 300 * DAY) } as Entered };
+const PAPER: Record<string, Entered> = { CR: { number: "1127847445120", validUntil: iso(AT + 400 * DAY) } as Entered, SIG: { number: "SIG-2026-118" } as Entered };
 /**
  * Sila's verification, where an eBL passes only between companies Sila has verified: a company new to Sila gives what
  * verifies it when its step says so (a supplier abroad its checklist; one in Russia registers from its link and gives its
@@ -2360,7 +2360,7 @@ function moveOnce(): boolean {
   if (pace === "asks-around" && st.orgs[s.exporter] && s.declaration.state === "not_ready") {
     const asks: [string | undefined, DocType, string | NewParty, string][] = [
       [imp, "INSPECTION", { name: "Origin Inspection Services", email: "ops@origin-inspection.example", country: s.origin.country }, ""],
-      [s.exporter, "OTHER", imp, "Copy of the import licence"],
+      [s.exporter, "OTHER", imp, "Copy of the warehouse lease"],
       [s.broker, "OTHER", imp, "Product catalogue"],
       [s.forwarder, "OTHER", s.exporter, "Shipper's letter of instruction"],
     ];
@@ -2496,9 +2496,9 @@ function moveOnce(): boolean {
     }
   }
   if (pace === "details-changed" && !turned && started) {
-    taking("sila", `corrects ${owns(nm(s.exporter))} name; ${nm(imp)} updates its contact, its customs code and a person's own e-mail`, () => {
+    taking("sila", `corrects ${owns(nm(s.exporter))} name; ${nm(imp)} updates its contact, its taxpayer number and a person's own e-mail`, () => {
       COMMANDS.editOrg(st, actor("sila"), s.exporter, { name: `${st.orgs[s.exporter].name.en} Ltd`, email: st.orgs[s.exporter].email });
-      COMMANDS.setContact(st, actor(imp), "trade@gorizont-trade.ru"); COMMANDS.setCustomsCode(st, actor(imp), "KW-IMP-77120"); COMMANDS.setOwnEmail(st, actor(imp), "sokolova.m@gorizont-trade.ru");
+      COMMANDS.setContact(st, actor(imp), "trade@gorizont-trade.ru"); COMMANDS.setCustomsCode(st, actor(imp), "7810612873"); COMMANDS.setOwnEmail(st, actor(imp), "sokolova.m@gorizont-trade.ru");
     });
     return true;
   }
@@ -2578,11 +2578,6 @@ function moveOnce(): boolean {
       log.push(`  checklist ${was} → ${file().checklist.map((i) => i.type).join(", ")}`);
       return true;
     }
-  }
-  // the importer renews its import licence when its step says so, on its account's papers
-  if (pace === "licence-renewed" && !turned && /import licence/i.test(planOf(imp)?.title ?? "") && planOf(imp)?.primary?.kind === "link") {
-    doing(imp, "renews its import licence on its account", () => COMMANDS.renewPaper(st, actor(imp), "IL", PDF("IL-renewed.pdf"), { number: "IL-2027-120044", validUntil: iso(ETA + 360 * DAY) } as Entered)); turned = true;
-    return true;
   }
   // ---- the goods in before the original bills: the importer records its bank's shipping guarantee (offered beside its
   // step), and hands an original to the agent once the bank releases them
@@ -3200,7 +3195,7 @@ function moveOnce(): boolean {
     // (where the walk records what the customs system shows after, the broker keeps the customs system's printout on the file with the number)
     const printout = pace === "after-filing" ? { name: "dt-printout.pdf", size: 120_000, sha256: (n++).toString(16).padStart(64, "0") } : undefined;
     if (go && d.state === "approved") {
-      doing(s.broker, `downloads the filing package and records the the customs system filing${printout ? ", with its printout" : ""}`, () => { COMMANDS.recordPackagePdf(st, null, id, reportIdOf(file()), { sha256: (n++).toString(16).padStart(64, "0"), size: 240_000, pages: 12 }); COMMANDS.recordFiled(st, actor(s.broker!), id, "TD-26-0001", printout); });
+      doing(s.broker, `downloads the filing package and records the filing in the customs system${printout ? ", with its printout" : ""}`, () => { COMMANDS.recordPackagePdf(st, null, id, reportIdOf(file()), { sha256: (n++).toString(16).padStart(64, "0"), size: 240_000, pages: 12 }); COMMANDS.recordFiled(st, actor(s.broker!), id, "10216170/011026/0000001", printout); });
       const decl = printout && file().docs.find((x) => st.docs[x]?.type === "DECL");
       if (printout && (!decl || !seesDoc(st, file(), imp, decl))) problems.push(`step ${step}: the customs system's printout isn't on the file for ${nm(imp)}`);
       return true;
@@ -3317,7 +3312,7 @@ function everyBody() {
   }
 }
 /** What a clearance system couldn't take from the file's WCO dataset: a goods item per line, each with a code of Russia's
- *  tariff, an origin and a value, adding up to the invoice; the importer's licence and customs code; the transport
+ *  tariff, an origin and a value, adding up to the invoice; the importer's state registration and taxpayer number; the transport
  *  document; the office. */
 function wcoProblems(s: ReturnType<typeof file>): string[] {
   const w = JSON.parse(JSON.stringify(wcoDataset(st, s))) as ReturnType<typeof wcoDataset>, d = w.Declaration, items = d.GoodsShipment.GovernmentAgencyGoodsItem;
@@ -3347,8 +3342,6 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if (p === "corrects-broker") st.mandates.push({ id: "MDT-GORIZONT-DEKLARANT", importer: "gorizont", broker: "deklarant", state: "active", from: iso(AT - 100 * DAY), shareWithCustoms: true } as State["mandates"][number]);
   // the importer's bank working from its link, Sila's team not having opened its account
   if (setup.bank === "link") st.orgs.severny = { ...st.orgs.severny, member: false };
-  // the importer's import licence, on its account, runs out five days before the goods arrive
-  if (p === "licence-renewed") for (const x of st.papers.filter((y) => y.org === "gorizont" && y.type === "IL")) { x.validUntil = iso(ETA - 5 * DAY); st.docs[x.doc] = { ...st.docs[x.doc], validUntil: x.validUntil }; }
   const o: Partial<NewShipment> = { currency: "USD", share: setup.share, ...(setup.optional === "opening" ? { asked: st.rules.filter((r) => r.optional).map((r) => r.id) } : {}), ...(setup.release === "auto" ? { autoRelease: true } : {}), ...(setup.dates ? { etd: iso(ETD), eta: iso(ETA) } : {}), ...opening };
   // a supplier new to Sila is named by its e-mail (a maker in Iraq always is)
   if (o.exporter && (setup.supplier === "new" || o.exporter === "basra")) o.exporter = newSupplier(o.from ?? o.country!);

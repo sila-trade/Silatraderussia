@@ -9,7 +9,7 @@ const fs = require("fs"); const path = require("path"); const { chromium } = req
 // signing in and signing are Keycloak's pages (docs/adr/0015)
 const { acceptOrder, addBroker, certifyOrigin, keycloak, signHere: kcSign, signIn, pickGoods, pickPort, setDates, onPages } = require("./lib.cjs");
 const B = process.env.BASE || "http://localhost:8080", OUT = path.resolve(__dirname, "out");
-const STAFF = "harbour-staff-2026-k", IMP = "bayan-imports-2026-r", BRK = "waha-clearing-2026-t", HEAD = "harbour-watch-2026-q";
+const STAFF = "harbour-staff-2026-k", IMP = "baltika-imports-2026-r", BRK = "waha-clearing-2026-t", HEAD = "harbour-watch-2026-q";
 const PDF = (tag) => Buffer.from(`%PDF-1.7\n% ${tag}\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n`);
 
 const out = [];
@@ -38,12 +38,12 @@ const out = [];
   // (by its full name: a brokerage's name or its "Customs broker" says Customs too, and has "Add a person" as well)
   await adm.getByPlaceholder("Search by name, e-mail or identifier").fill("General Administration of Customs"); await adm.waitForTimeout(300);
   await adm.locator("tr").filter({ hasText: "Customs" }).filter({ has: adm.getByRole("button", { name: "Add a person" }) }).first().getByRole("button", { name: "Add a person" }).click(); await adm.waitForTimeout(300);
-  await adm.fill("#m-name", "Stepan Gusev"); await adm.fill("#m-email", "saad.azmi@customs.example"); await adm.fill("#m-title", "Head of post");
+  await adm.fill("#m-name", "Stepan Gusev"); await adm.fill("#m-email", "s.gusev@customs.example"); await adm.fill("#m-title", "Head of post");
   const post = "spb";
   await adm.selectOption("#m-post", post);
   await adm.getByRole("button", { name: "Add and invite" }).click(); await adm.waitForTimeout(1500);
   const head = await page();
-  await head.goto(local(await mailTo("saad.azmi@customs.example"))); await head.waitForTimeout(1200);
+  await head.goto(local(await mailTo("s.gusev@customs.example"))); await head.waitForTimeout(1200);
   await head.fill("#password", HEAD); await head.fill("#again", HEAD);
   await head.getByRole("button", { name: /^Accept$/ }).click();
   await keycloak(head, null, HEAD); await head.waitForURL(/\/customs\//, { timeout: 20000 });
@@ -66,12 +66,12 @@ const out = [];
     return ask;
   };
   const brk = await page();
-  ok(await register(brk, /Customs brokerage/, { name: "Oazis Customs Clearance", cr: "CR 518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "CB-2026-0417", person: "Kirill Morozov", role: "Licensed broker", personEmail: "orlov@oazis.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
+  ok(await register(brk, /Customs brokerage/, { name: "Oazis Customs Clearance", cr: "1127847518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "CB-2026-0417", person: "Kirill Morozov", role: "Licensed broker", personEmail: "orlov@oazis.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
   ok(/\/broker\//.test(brk.url()) && /Oazis/.test(await brk.locator("body").innerText()), "it confirms and lands in the broker workspace");
 
   const imp = await page();
-  ok(await register(imp, /Trading company/, { name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044", person: "Raisa Kondratieva", role: "General manager", personEmail: "reem@bayanfoods.example", pw: IMP }), "an importer registers");
-  ok(/\/trade\//.test(imp.url()) && /Bayan Foods/.test(await imp.locator("body").innerText()), "it confirms and lands in its workspace");
+  ok(await register(imp, /Trading company/, { name: "Baltika Foods Trading", cr: "1127847412233", city: "Kotlyakovo", email: "info@baltikafoods.example", person: "Raisa Kondratieva", role: "General manager", personEmail: "r.kondratieva@baltikafoods.example", pw: IMP }), "an importer registers");
+  ok(/\/trade\//.test(imp.url()) && /Baltika Foods/.test(await imp.locator("body").innerText()), "it confirms and lands in its workspace");
 
   // registering's second step: each uploads its papers
   const papers = async (p, pw, base, nums = {}) => {
@@ -89,22 +89,22 @@ const out = [];
     }
     return n;
   };
-  ok(await papers(imp, IMP, "/trade", { cr: "CR 412233", licence: "IL-2026-120044" }) === 4, "the importer finishes registering with its four papers");
-  ok(await papers(brk, BRK, "/broker", { cr: "CR 518804", licence: "CB-2026-0417" }) === 4, "the brokerage finishes registering with its four papers");
+  ok(await papers(imp, IMP, "/trade", { cr: "1127847412233", licence: "IL-2026-120044" }) === 4, "the importer finishes registering with its four papers");
+  ok(await papers(brk, BRK, "/broker", { cr: "1127847518804", licence: "CB-2026-0417" }) === 4, "the brokerage finishes registering with its four papers");
   await imp.screenshot({ path: `${OUT}/empty-1-papers.png`, fullPage: true });
 
   // ---- Sila's reviewer verifies both, signed
   await adm.goto(`${B}/admin/verifications/`); await adm.waitForTimeout(1500);
-  ok(await (await onPages(adm, "Bayan Foods")).count() > 0 && await (await onPages(adm, "Oazis")).count() > 0, "both wait in Sila's verification queue");
+  ok(await (await onPages(adm, "Baltika Foods")).count() > 0 && await (await onPages(adm, "Oazis")).count() > 0, "both wait in Sila's verification queue");
   await adm.screenshot({ path: `${OUT}/empty-2-verifications.png`, fullPage: true });
 
-  for (const name of ["Bayan Foods Trading", "Oazis Customs Clearance"]) {
+  for (const name of ["Baltika Foods Trading", "Oazis Customs Clearance"]) {
     await onPages(adm, name);
     { const card = adm.locator("div").filter({ has: adm.getByText(name, { exact: true }) }).filter({ has: adm.getByRole("button", { name: "Verify" }) }).last(); for (let i = 0; i < 12 && await card.getByRole("button", { name: "Checked with the issuer" }).count(); i++) { await card.getByRole("button", { name: "Checked with the issuer" }).first().click(); await adm.waitForTimeout(1200); } await card.getByRole("button", { name: "Verify" }).click(); } await adm.waitForTimeout(300);
     await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   }
-  const verified = await until(imp, (st) => Object.values(st.orgs).some((o) => o.name.en === "Bayan Foods Trading" && o.verified === "verified"));
-  ok(Object.values(verified.orgs).some((o) => o.name.en === "Bayan Foods Trading" && o.verified === "verified"), "Sila verifies the importer, signed");
+  const verified = await until(imp, (st) => Object.values(st.orgs).some((o) => o.name.en === "Baltika Foods Trading" && o.verified === "verified"));
+  ok(Object.values(verified.orgs).some((o) => o.name.en === "Baltika Foods Trading" && o.verified === "verified"), "Sila verifies the importer, signed");
   const brkOrg = Object.values(verified.orgs).find((o) => o.name.en === "Oazis Customs Clearance");
   ok(brkOrg?.verified === "verified", "and the brokerage");
 
@@ -239,7 +239,7 @@ const out = [];
   await sp.fill("#e-vessel", "MSC AURORA"); await sp.fill("#e-voyage", "FA642W");
   await pickPort(sp, "Ningbo"); await sp.selectOption("#e-pod", "spb");
   await sp.fill("#e-container", "MSKU1234565"); await sp.fill("#e-packages", "240"); await sp.fill("#e-grossKg", "6860");
-  await sp.locator("#e-consignee").selectOption({ label: "Bayan Foods Trading" });
+  await sp.locator("#e-consignee").selectOption({ label: "Baltika Foods Trading" });
   // the bill's own form asks the containers; the sailing asks them only when it doesn't
   if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "MSKU1234565");
   await sp.selectOption("#sail-agent", "__new");
@@ -256,7 +256,7 @@ const out = [];
   {
     await imp.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await imp.waitForTimeout(1800);
     const listed = [];
-    for (const name of ["Commercial registration", "Import licence", "Signature authentication", "Chamber membership"]) if (await imp.locator("main li").filter({ hasText: name }).count()) listed.push(name);
+    for (const name of ["State registration", "Authority to sign"]) if (await imp.locator("main li").filter({ hasText: name }).count()) listed.push(name);
     ok(listed.length === 0, `the file asks for none of the company's papers ${listed.join(", ")}`);
   }
   // Minpromtorg's certificate of conformity is given after the declaration, in Minpromtorg's own system: not on the file's list
@@ -311,7 +311,7 @@ const out = [];
   if (!sharedHere) await release([/^Customs/]);
   await head.goto(`${B}/customs/pack/?id=${fileId}`); await head.waitForTimeout(2200);
   const pack = await main(head);
-  ok(/LED panel lights|Luminaires/.test(pack) && /Bayan Foods Trading/.test(pack) && /Ningbo Brightway/.test(pack), "customs at the post sees the shared file, its parties and its goods");
+  ok(/LED panel lights|Luminaires/.test(pack) && /Baltika Foods Trading/.test(pack) && /Ningbo Brightway/.test(pack), "customs at the post sees the shared file, its parties and its goods");
   await head.goto(`${B}/customs/pack/?id=${fileId}#documents`); await head.waitForTimeout(1500);
   ok(/BW-INV-26-0117/.test(await main(head)), "and the documents the importer released to it");
   await head.screenshot({ path: `${OUT}/empty-8-customs.png`, fullPage: true });

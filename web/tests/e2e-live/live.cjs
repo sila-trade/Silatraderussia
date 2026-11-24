@@ -51,7 +51,7 @@ const photo = (shade) => {
   ok(await imp.locator("#e-number").isVisible(), "after the upload, the document's details are asked for");
   const sign = imp.getByRole("button", { name: /Sign and add to the file/ });
   ok(await sign.isDisabled(), "it can't be signed without the document's number");
-  await imp.fill("#e-number", "GIG-MC-2026-0091"); await imp.fill("#e-issuingBody", "Gulf Insurance Group");
+  await imp.fill("#e-number", "GIG-MC-2026-0091"); await imp.fill("#e-issuingBody", "Neva Marine Insurance");
   await sign.click(); await imp.waitForTimeout(400);
   const proofAsked = await imp.getByLabel("Review and sign").getByText(/^Sign in again$/).waitFor({ timeout: 10000 }).then(() => true, () => false);
   ok(proofAsked, "signing asks the signer to sign in again, for this statement");
@@ -59,7 +59,7 @@ const photo = (shade) => {
   const st1 = await until(imp, (st) => Object.values(st.docs).some((d) => d.number === "GIG-MC-2026-0091"));
   const coc = Object.values(st1.docs).find((d) => d.number === "GIG-MC-2026-0091");
   ok(!!coc && /^[0-9a-f]{64}$/.test(coc.fingerprint) && coc.file?.sha256 === coc.fingerprint, `the insurance certificate is on the server, fingerprinted by its bytes (${coc?.fingerprint?.slice(0, 12)})`);
-  ok(coc?.issuingBody?.en === "Gulf Insurance Group", "with the details the sender stated");
+  ok(coc?.issuingBody?.en === "Neva Marine Insurance", "with the details the sender stated");
   const inCount = (txt) => Number((/(\d+) of \d+ in/.exec(txt) ?? [])[1] ?? -1);
   await imp.waitForTimeout(800);
   const before = inCount(await main(imp));
@@ -150,8 +150,8 @@ const photo = (shade) => {
   const reg = await page();
   await reg.goto(`${B}/register/`); await reg.waitForTimeout(800);
   await reg.getByRole("button", { name: /Trading company/ }).click();
-  await reg.fill("#r-name", "Bayan Foods Trading"); await reg.fill("#r-cr", "CR 412233"); await reg.fill("#r-city", "Saint Petersburg"); await reg.fill("#r-email", "info@bayanfoods.example"); await reg.fill("#r-licence", "IL-2026-120044"); await reg.fill("#r-customsCode", "141223");
-  await reg.fill("#r-person", "Raisa Kondratieva"); await reg.fill("#r-role", "General manager"); await reg.fill("#r-personEmail", "reem@bayanfoods.example");
+  await reg.fill("#r-name", "Baltika Foods Trading"); await reg.fill("#r-cr", "CR 412233"); await reg.fill("#r-city", "Saint Petersburg"); await reg.fill("#r-email", "info@baltikafoods.example"); await reg.fill("#r-licence", "IL-2026-120044"); await reg.fill("#r-customsCode", "141223");
+  await reg.fill("#r-person", "Raisa Kondratieva"); await reg.fill("#r-role", "General manager"); await reg.fill("#r-personEmail", "r.kondratieva@baltikafoods.example");
   // (both e-mail boxes are e-mail boxes: a phone shows the @ keyboard)
   ok(await reg.getAttribute("#r-email", "type") === "email" && await reg.getAttribute("#r-personEmail", "type") === "email", "the registration's e-mail boxes are e-mail boxes");
   await reg.fill("#r-pw", "harbour-lights-2026-x"); await reg.fill("#r-pw2", "harbour-lights-2026-x");
@@ -159,14 +159,14 @@ const photo = (shade) => {
   ok(/Check your e-mail/.test(await main(reg)), "registration asks to confirm the e-mail");
   // (the e-mail goes out once the registration's own work, its screening among it, is done: waited for)
   let url;
-  for (let i = 0; i < 40 && !url; i++) { url = (await (await fetch(`${B}/api/test/mail?to=reem@bayanfoods.example`)).json())?.payload?.data?.url; if (!url) await new Promise((r) => setTimeout(r, 500)); }
+  for (let i = 0; i < 40 && !url; i++) { url = (await (await fetch(`${B}/api/test/mail?to=r.kondratieva@baltikafoods.example`)).json())?.payload?.data?.url; if (!url) await new Promise((r) => setTimeout(r, 500)); }
   ok(!!url && url.includes("/verify-email/?token="), "the confirmation e-mail carries its link");
   await reg.goto(url.replace(/^https?:\/\/[^/]+/, B));
   // (the link says the address is confirmed before the sign-in)
   ok(await reg.getByText("Your e-mail is confirmed").waitFor({ timeout: 8000 }).then(() => true, () => false), "the confirmation link says the address is confirmed");
   await keycloak(reg, null, "harbour-lights-2026-x");
   await reg.waitForURL(/\/trade\/$/, { timeout: 20000 }); await reg.waitForTimeout(1200);
-  ok(/Bayan Foods/.test(await reg.locator("body").innerText()), "the confirmed company lands in its own workspace");
+  ok(/Baltika Foods/.test(await reg.locator("body").innerText()), "the confirmed company lands in its own workspace");
   await reg.screenshot({ path: `${OUT}/3-registered.png`, fullPage: true });
 
   // ---- registering's second step: its papers, the commercial registration first, from the number it registered
@@ -208,11 +208,11 @@ const photo = (shade) => {
   const adm = await page();
   await signIn(adm, "grigorieva@sila.ru", PW, /\/(admin|workspaces)\//);
   await adm.goto(`${B}/admin/verifications/`); await adm.waitForTimeout(1500);
-  await onPages(adm, "Bayan Foods");
+  await onPages(adm, "Baltika Foods");
   // a paper that passes Sila's checks is among the passed ones, opened on demand
-  const passed = adm.locator("div").filter({ hasText: "Bayan Foods" }).filter({ hasText: /Sila's checks/ }).last().getByRole("button", { name: /\d+ passed/ });
+  const passed = adm.locator("div").filter({ hasText: "Baltika Foods" }).filter({ hasText: /Sila's checks/ }).last().getByRole("button", { name: /\d+ passed/ });
   if (await passed.count()) { await passed.first().click(); await adm.waitForTimeout(300); }
-  const card = adm.locator("div").filter({ hasText: "Bayan Foods" }).filter({ hasText: "Commercial registration" }).last();
+  const card = adm.locator("div").filter({ hasText: "Baltika Foods" }).filter({ hasText: "Commercial registration" }).last();
   ok(await card.getByRole("button", { name: "Open" }).count() > 0, "the case shows the uploaded paper to open");
   ok((await adm.request.get(`${B}/api/blobs/${crSha}`)).status() === 200 && (await imp.request.get(`${B}/api/blobs/${crSha}`)).status() === 404, "the reviewer can open it; another company can't");
 
@@ -220,7 +220,7 @@ const photo = (shade) => {
   // works through the link an importer sends it)
   await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1200);
   await adm.getByRole("button", { name: "Add a carrier or agent" }).click(); await adm.waitForTimeout(300); await adm.getByLabel("Sea", { exact: true }).check();
-  await adm.fill("#n-en", "Vesy Shipping Agency"); await adm.fill("#n-ru", "Весы Шиппинг Эйдженси"); await adm.fill("#n-email", "do@alwazzan.example");
+  await adm.fill("#n-en", "Vesy Shipping Agency"); await adm.fill("#n-ru", "Весы Шиппинг Эйдженси"); await adm.fill("#n-email", "do@vesyagency.example");
   await adm.getByRole("button", { name: /^Add$/ }).click();
   const st5 = await until(reg, (st) => Object.values(st.orgs).some((o) => o.name.en === "Vesy Shipping Agency"));
   ok(Object.values(st5.orgs).some((o) => o.name.en === "Vesy Shipping Agency" && o.kind === "carrier" && o.verified === "verified"), "a shipping agent Sila adds is in every importer's directory, verified");
@@ -230,10 +230,10 @@ const photo = (shade) => {
   // (by its full name: a brokerage's name or its "Customs broker" says Customs too, and has "Add a person" as well)
   await adm.getByPlaceholder("Search by name, e-mail or identifier").fill("General Administration of Customs"); await adm.waitForTimeout(300);
   await adm.locator("tr").filter({ hasText: "Customs" }).filter({ has: adm.getByRole("button", { name: "Add a person" }) }).first().getByRole("button", { name: "Add a person" }).click(); await adm.waitForTimeout(300);
-  await adm.fill("#m-name", "Stepan Gusev"); await adm.fill("#m-email", "saad.azmi@customs.example"); await adm.fill("#m-title", "Head of post");
+  await adm.fill("#m-name", "Stepan Gusev"); await adm.fill("#m-email", "s.gusev@customs.example"); await adm.fill("#m-title", "Head of post");
   await adm.selectOption("#m-post", { index: 1 });
   await adm.getByRole("button", { name: "Add and invite" }).click(); await adm.waitForTimeout(1500);
-  const invMail = await (await fetch(`${B}/api/test/mail?to=saad.azmi@customs.example`)).json();
+  const invMail = await (await fetch(`${B}/api/test/mail?to=s.gusev@customs.example`)).json();
   const invUrl = invMail?.payload?.data?.url;
   ok(!!invUrl && invUrl.includes("/accept/?token="), "the new head gets an invitation by e-mail");
   const head = await page();

@@ -52,16 +52,14 @@ function onboard(k) {
     await go(p, `${base}/`, 1500);
     ok(await p.getByRole("heading", { name: "Finish registering" }).count() > 0, `${co.name}: the workspace asks for its papers before anything else`);
     const PAPERS = {
-      "Commercial registration": () => C.russiaPaper(co, { title: "Commercial registration certificate", titleRu: "Лист записи ЕГРЮЛ", number: co.cr, date: day(-900), validUntil: day(560), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerRu: "Министерство промышленности и торговли Российской Федерации",
-        text: `${co.name} is entered in the commercial register under number ${co.cr}, at ${co.city}, Russia.`, textRu: `${co.nameRu} внесена в Единый государственный реестр юридических лиц под номером ${co.cr}.` }),
-      "Import licence": () => C.russiaPaper(co, { title: "Import licence", titleRu: "Лицензия на импорт", number: co.licence, date: day(-120), validUntil: day(245), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerRu: "Министерство промышленности и торговли Российской Федерации",
-        text: `${co.name} is licensed to import goods into the State of Russia in its own name for one year.`, textRu: "Компании разрешен ввоз товаров в Российскую Федерацию от своего имени сроком на один год." }),
-      "Signature authentication (CCI of Russia)": () => C.russiaPaper(co, { title: "Authentication of authorised signatories", titleRu: "Удостоверение полномочий лиц, имеющих право подписи", number: `TPP-SIG-${co.cr.replace(/\D/g, "")}`, date: day(-60), validUntil: day(305), issuer: "Chamber of Commerce and Industry of the Russian Federation", issuerRu: "Торгово-промышленная палата Российской Федерации",
-        text: `The Chamber authenticates the signature of ${co.person}, ${co.role}, as authorised to sign for ${co.name}.`, textRu: `Палата удостоверяет подпись ${co.person}, уполномоченного подписывать документы от имени компании.` }),
-      "Chamber membership (CCI of Russia)": () => C.russiaPaper(co, { title: "Chamber membership certificate", titleRu: "Свидетельство о членстве", number: `TPP-M-${co.cr.replace(/\D/g, "")}`, date: day(-200), validUntil: day(165), issuer: "Chamber of Commerce and Industry of the Russian Federation", issuerRu: "Торгово-промышленная палата Российской Федерации",
-        text: `${co.name} is a member in good standing of the Chamber of Commerce and Industry of the Russian Federation.`, textRu: "Компания является членом Торгово-промышленной палаты Российской Федерации." }),
-      "Customs broker licence": () => C.russiaPaper(co, { title: "Customs clearance licence", titleRu: "Свидетельство о включении в реестр таможенных представителей", number: co.licence, date: day(-150), validUntil: day(215), issuer: "General Administration of Customs", issuerRu: "Федеральная таможенная служба",
-        text: `${co.name} is licensed to clear goods through Russia's customs posts for others, its licensed broker ${co.person}.`, textRu: "Компания вправе совершать таможенные операции от имени декларантов в таможенных органах Российской Федерации." }),
+      // (by the names the papers step lists them under, library.ts: a Russian company's state registration and the
+      // authority of whoever signs for it; a customs representative's entry in the FCS's register besides)
+      "State registration (USRLE extract)": () => C.russiaPaper(co, { title: "Extract from the Unified State Register of Legal Entities", titleRu: "Выписка из Единого государственного реестра юридических лиц", number: co.cr, date: day(-30), validUntil: day(335), issuer: "Federal Tax Service", issuerRu: "Федеральная налоговая служба",
+        text: `${co.name} is entered in the Unified State Register of Legal Entities under OGRN ${co.cr}, at ${co.city}, Russia.`, textRu: `${co.nameRu} внесена в Единый государственный реестр юридических лиц, ОГРН ${co.cr}.` }),
+      "Authority to sign": () => C.russiaPaper(co, { title: "Decision appointing the general director", titleRu: "Решение о назначении генерального директора", number: `SIG-${co.cr.replace(/\D/g, "")}`, date: day(-400), validUntil: day(695), issuer: co.name, issuerRu: co.nameRu,
+        text: `${co.person} is appointed ${co.role} of ${co.name} and signs for it without a power of attorney.`, textRu: `${co.person} назначен(а) на должность единоличного исполнительного органа и действует от имени общества без доверенности.` }),
+      "Entry in the register of customs representatives": () => C.russiaPaper(co, { title: "Entry in the register of customs representatives", titleRu: "Свидетельство о включении в реестр таможенных представителей", number: co.licence, date: day(-150), validUntil: day(215), issuer: "Federal Customs Service", issuerRu: "Федеральная таможенная служба",
+        text: `${co.name} is entered in the register of customs representatives and makes customs operations for others, its licensed broker ${co.person}.`, textRu: "Компания включена в реестр таможенных представителей и вправе совершать таможенные операции от имени декларантов." }),
     };
     let n = 0;
     for (let i = 0; i < 8; i++) {
@@ -80,7 +78,7 @@ function onboard(k) {
       await signHere(p, PW); n++;
     }
     const st = await until(p, (s) => s.papers.filter((x) => s.docs[x.doc]?.file).length >= n);
-    ok(n === 4 && st.papers.filter((x) => st.docs[x.doc]?.file).length >= n, `${co.name} uploads its ${n} papers, each signed`);
+    ok(n >= 2 && st.papers.filter((x) => st.docs[x.doc]?.file).length >= n, `${co.name} uploads its ${n} papers, each signed`);
     await go(p, `${base}/`, 1500);
     ok(!(await p.getByRole("heading", { name: "Finish registering" }).count()), `${co.name} has finished registering: its workspace opens`);
     await shot(p, `papers-${co.name.split(" ")[0]}`);

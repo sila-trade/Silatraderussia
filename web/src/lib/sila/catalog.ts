@@ -159,11 +159,11 @@ export const billOn = (s: (Pick<Shipment, "mode" | "billKind"> & { bulk?: true; 
     : s?.mode === "land" && s.multimodal ? { en: "multimodal bill of lading", ru: "мультимодальный коносамент" } : { en: "bill of lading", ru: "коносамент" };
 
 /**
- * A company's own papers: kept on its account, never a shipment's documents. Customs registers a company once, in its
- * own system, with its licence, import licence and authenticated signatures (the FCS's company registration), so a
- * shipment doesn't carry them; the checks and the declaration sheet read them from the account.
+ * A company's own papers: kept on its account, never a shipment's documents. A Russian company is in the state register
+ * once (its ЕГРЮЛ record, which customs reads by its ОГРН and ИНН), so a shipment doesn't carry them; the checks and the
+ * declaration sheet read them from the account.
  */
-export const PAPER_TYPES: DocType[] = ["CR", "IL", "SIG", "CHAMBERCERT", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE"];
+export const PAPER_TYPES: DocType[] = ["CR", "SIG", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE"];
 /** The certificates that go with the consignment as originals for the body at the border post: the exporting country's
  * veterinary certificate (Решение КТС № 317, the Regulation on veterinary control) and phytosanitary certificate
  * (Решение Совета ЕЭК № 157), which Россельхознадзор checks against the goods. */
@@ -174,9 +174,9 @@ export const ORIGINAL_CERTS: DocType[] = ["VET", "PHYTO"];
  */
 export const FROM_ABROAD: DocType[] = ["EXPORTDECL", "HEALTH", "PHYTO", "VET", "HALAL", "DOCONF", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "CITES"];
 /**
- * The papers a company gives to be verified, as its role asks them (parties.ts partyPapers): an importer its commercial
- * registration, import licence (the Ministry of Industry and Trade), authority to sign and chamber membership (the CCI of Russia); a customs representative its
- * registration, its entry in the register of customs representatives (the FCS), signatory and membership; a carrier, a ship agent and a bank what
+ * The papers a company gives to be verified, as its role asks them (parties.ts partyPapers): an importer its state
+ * registration (its ЕГРЮЛ extract, the Federal Tax Service) and the authority of whoever signs for it; a customs
+ * representative those and its entry in the register of customs representatives (the FCS); a carrier, a ship agent and a bank what
  * their role adds. Government bodies and Sila give none.
  */
 export const papersFor = (o: Pick<Org, "kind" | "country" | "profile" | "carrier">): DocType[] => {
@@ -620,7 +620,7 @@ export const DOC_GROUPS = {
   certificate: ["HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "SGR", "REGCERT", "COC", "TYPE", "DOCONF", "AGENCY", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "DUALUSE", "CITES"],
   /** what the goods cost to carry and insure to Russia, which customs adds to the price where the price leaves it out */
   charges: ["FREIGHT", "INSCERT", "INSPOL"],
-  paper: ["IL", "CR", "CHAMBERCERT", "SIG", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE"],
+  paper: ["CR", "SIG", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE"],
   /** certificates that cover the consignment's packages, weight and batches */
   coversGoods: ["HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "FUMIGATION", "INSPECTION", "COC"],
 } satisfies Record<string, DocType[]>;

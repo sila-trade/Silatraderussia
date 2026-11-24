@@ -166,7 +166,7 @@ export function onePage(blocks: PageBlock[], names: string[], things: string[]):
     hear(title); hear(line); text.forEach(hear);
     for (const r of b.rows ?? []) { if (r.sentence) hear(r.heading); hear(r.line); r.more?.forEach(hear); }
     for (const x of b.steps ?? []) { const v = stepSeen(x); hear(v.heading); v.line.forEach(hear); }
-    // (a heading whose line the page had already said is no card of its own: "The originals for Bayan Foods Trading" over
+    // (a heading whose line the page had already said is no card of its own: "The originals for Gorizont Trade" over
     // nothing; manual run 6, M92)
     const shows = !words || !!((title && !saidAbove) || line || text.length || b.rows?.length || b.steps?.length || b.act);
     return shows ? out : { ...out, shown: false };

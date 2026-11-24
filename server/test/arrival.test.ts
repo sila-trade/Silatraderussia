@@ -36,9 +36,9 @@ describe("marking the goods released", () => {
     expect(() => COMMANDS.recordRelease(st, owner, OPEN)).toThrow(expect.objectContaining({ code: "not_arrived" }));
     expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
     expect(String(step(OPEN, "dalprodukt").body)).toMatch(/The goods arrive on .+\. Once they have and customs releases them, mark it\.$/);
-    COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204");
+    COMMANDS.recordFiled(st, broker, OPEN, "10216170/111026/3118204");
     expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
-    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^.+ filed it in the customs system on .+, temporary declaration IM-2026-118204\. The goods arrive on /);
+    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^.+ filed it in the customs system on .+, goods declaration 10216170\/111026\/3118204\. The goods arrive on /);
     // the day they arrive, the mark is the importer's step
     now += 7 * DAY;
     expect(canRecordRelease(st, owner, file(OPEN))).toBe(true);

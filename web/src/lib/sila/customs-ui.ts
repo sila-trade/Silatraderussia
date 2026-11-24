@@ -146,7 +146,7 @@ export const CUSTOMS_QUESTIONS_UI = {
 
 export const LOOKUP_UI = {
   declarationBLAwbRoad: b("Declaration, B/L, AWB, road note, container, plate or document number.", "Номер декларации, коносамента, авианакладной, автонакладной, контейнера, госномер или номер документа."),
-  eGTd260884731: b("e.g. TD-26-0884731, PGLU2690550, CMAU 301877-2, KSA 7734 TRD", "например: 10216170/231126/3012345, PGLU2690550, CMAU 301877-2, А123ВС 78"),
+  eGTd260884731: b("e.g. 10216170/231126/3012345, PGLU2690550, CMAU 301877-2, A123BC 78", "например: 10216170/231126/3012345, PGLU2690550, CMAU 301877-2, А123ВС 78"),
   lookUp: b("Look up", "Найти"),
   lookUpAndVerify: b("Look up and verify", "Найти и проверить"),
   numberToLookUp: b("Number to look up", "Номер для поиска"),

@@ -327,8 +327,8 @@ export const commercialIn = (s: Shipment) => invoiceIn(s) && s.checklist.filter(
 export const getsLater = (st: St, s: Shipment, o: string) =>
   o === CUSTOMS ? !s.customs.reachedAt && !commercialIn(s) : st.orgs[o]?.kind === "agency" && !s.customs.agencies?.includes(o) && !agencyDue(s, st.orgs[o]);
 
-/** A company paper on the file only because it went with a request to the importer's bank (the import licence with a
- *  credit request): it goes nowhere else from the file. */
+/** A company paper on the file only because it went with a request to the importer's bank: it goes nowhere else from the
+ *  file. */
 const toBankOnly = (st: St, s: Shipment, id: string) => st.docs[id]?.source === "papers" && !s.checklist.some((i) => i.doc === id);
 
 /** Whether `o` has a part on the file now: one of its parties, customs, or an agency its goods concern. */

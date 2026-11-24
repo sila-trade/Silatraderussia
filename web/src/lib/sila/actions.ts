@@ -5,7 +5,7 @@ import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
 import { issuesOriginals, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, billOfTitle, CARRIAGE_TYPES, againName, AGENT_NAME, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
-import { addDays, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderBill, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingKept, packingListOwed, paperOf, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, transportDoc, uid, wanted } from "./engine";
+import { addDays, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderBill, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingKept, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, transportDoc, uid, wanted } from "./engine";
 import { barredBy, dotted, goodsName, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
 import { type CircularReading, proposes, readCircular } from "./regulation/circular";
@@ -824,7 +824,7 @@ function tellBrokerIfReady(st: State, s: Shipment, bank?: string, sent?: { by: B
   notify(st, "broker", s.broker!, readyTitle(s), bank
     ? msg("notice.tellBrokerIfReady.1", { bank: { org: bank }, importer: { org: s.importer } })
     // (the documents that made it ready, in the same notice: one act, one e-mail; manual run 6, M99: "Ready to declare"
-    // and "Bayan Foods Trading sent you 6 documents" went to the broker together)
+    // and "Gorizont Trade sent you 6 documents" went to the broker together)
     : sent ? msg("notice.readyWith", { org: { text: sent.by }, n: { n: sent.n }, names: { text: sent.names } })
     : b("Every document is in and checked", "Все документы получены и проверены"), `/broker/declaration/?id=${s.id}`, { mail: "ready" });
   return true;
@@ -1414,7 +1414,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   need(fabricating() || entered?.number?.trim(), "no_number", "Give the document's own number, as it is printed on it", "Укажите собственный номер документа, как он напечатан на нем");
   formStated(it.type, entered, codesAt(st, s, it.type, it.part), a.org === s.exporter, s.payment);
   lawStated(st, s, it.type, entered);
-  // a company paper (its registration, import licence, signatory) the importer sends on a shipment is kept on its
+  // a company paper (its state registration, its signatory's authority) the importer sends on a shipment is kept on its
   // papers: this shipment and its other open ones take it, and so does every shipment it opens while the paper is valid
   const prev = it.doc ? st.docs[it.doc] : undefined;
   const flawFor: Record<string, string> = { INV: "hs", PL: "weight" };
@@ -3955,10 +3955,6 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   // a credit is applied for with the supplier's proforma invoice: asked without it, the file says so (the bank decides)
   const proforma = ids.map((d) => st.docs[d]).find((d) => d?.type === "PROFORMA");
   const lcAsk = items.some((i) => i!.type === "LC");
-  // and with the importer's import licence, from its papers: the bank checks the goods may be imported under it (the
-  // only company paper a credit request carries; the bank keeps the rest on its own file)
-  const licence = lcAsk ? paperOf(st, s.importer, "IL") : undefined;
-  if (licence && !ids.includes(licence.id)) { ids.push(licence.id); if (!s.docs.includes(licence.id)) s.docs.push(licence.id); }
   // and with the permits the goods need before they ship (Rosselkhoznadzor's import permit for animals and plants): the bank opens
   // the credit for goods that may come in; asked before they are in, the file says so (the bank decides)
   const permits = lcAsk ? permitsFirst(s) : [];
@@ -3978,7 +3974,7 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   const list = (xs: Bi[]) => ({ en: listIn(xs.map((x) => x.en), "en", { and: false }), ru: listIn(xs.map((x) => ruOf(x)), "ru", { and: false }) });
   const shared = list(ids.map((d) => docOn(s, st.docs[d].type))), asked = list(items.map((i) => i!.label));
   // one sentence: "Shared the invoice with X; asked it for the letter of credit", or "Asked X for the letter of credit"
-  // ("the proforma invoice and the import licence": the last of a list joined by "and")
+  // ("the proforma invoice and the import permit": the last of a list joined by "and")
   const lower = (x: Bi) => { const ns = x.en.split(", ").map((n) => `the ${lowerFirst(n)}`); return { en: listIn(ns, "en"), ru: listIn(ns, "ru") }; };
   addEvent(s, now(), b([ids.length && `Sent ${lower(shared).en} to ${bankName.en}`, keys.length && (ids.length ? `asked it for ${lower(asked).en}` : `Asked ${bankName.en} for ${lower(asked).en}`)].filter(Boolean).join("; "), [ids.length && `Направлено банку ${ruOf(bankName)}: ${ruOf(lower(shared))}`, keys.length && (ids.length ? `запрошено у него: ${ruOf(lower(asked))}` : `Запрошено у банка ${ruOf(bankName)}: ${ruOf(lower(asked))}`)].filter(Boolean).join("; ")), nameOf(st, a), "applicant");
   if (lcAsk && !proforma) goneAhead(st, s, a, "bank:lc", [flag("no_proforma", "The credit was asked for without the supplier's proforma invoice", "Аккредитив запрошен без проформы-инвойса поставщика")]);
@@ -4142,8 +4138,8 @@ export function askAnotherBank(st: State, a: Actor, shipId: string, bank: string
   const was = s.bank!, id = named(st, bank, "bank");
   need(id !== was, "same_bank", "That is the bank already asked for the credit", "Этот банк уже получил запрос на аккредитив");
   const keys = s.checklist.filter((i) => i.type === "LC" && i.owner === was && isOpen(i)).map((i) => i.key);
-  // what the first bank was sent, still on the file: the second is asked with the same (the import licence and permits
-  // a credit request carries are added as before: shareWithBank)
+  // what the first bank was sent, still on the file: the second is asked with the same (the permits a credit request
+  // carries are added as before: shareWithBank)
   const on = docsOn(s);
   // (only what the importer may send again: checked before the first bank's request is withdrawn, so nothing after fails)
   const sent = [...new Set((s.releases ?? []).filter((r) => r.to.includes(was)).flatMap((r) => r.docs))].filter((d) => on.includes(d) && !!st.docs[d] && !notForBank(st.docs[d]) && seesDoc(st, s, a.org, d));
@@ -4930,7 +4926,7 @@ export function honourCollection(st: State, a: Actor, shipId: string, setId: str
  */
 export function recordBankRelease(st: State, a: Actor, shipId: string, ref: string, on = "") {
   const s = ship(st, shipId);
-  stillOpen(s);
+  // (open until the delivery order is collected: policy.ts orderStillDue)
   need(canRecordBankReleaseFromNotice(st, s, a), "not_now", "Only the importer records its bank's release of the documents, once, while they are with it", "Выдачу документов банком отмечает только импортер — один раз, пока они в банке");
   const theirs = ref.trim().slice(0, 80), t = now();
   need(theirs, "no_ref", "Give the bank's reference for the release", "Укажите номер выдачи в банке");
@@ -4953,7 +4949,7 @@ export function recordBankRelease(st: State, a: Actor, shipId: string, ref: stri
  */
 export function recordGuarantee(st: State, a: Actor, shipId: string, ref: string, on = "") {
   const s = ship(st, shipId);
-  stillOpen(s);
+  // (open until the delivery order is collected: policy.ts orderStillDue)
   need(canRecordGuarantee(st, s, a), "not_now", "Only the importer records its bank's shipping guarantee, once, while the original bills are with the bank and the delivery order is still to come", "Банковскую гарантию для выдачи груза записывает только импортер — один раз, пока оригиналы коносамента в банке, а деливери-ордера еще нет");
   const theirs = ref.trim().slice(0, 80), t = now();
   need(theirs, "no_ref", "Give the bank's reference for the guarantee", "Укажите номер гарантии в банке");
@@ -5604,8 +5600,8 @@ function fromPaper(st: State, a: Actor, type: DocType, docId: string, details?: 
     apply(v);
   };
   const verified = o.verified === "verified";
-  const key = ({ CR: "cr", IL: "importLicence", CBL: "brokerLicence", CHAMBERCERT: "chamber" } as const)[type as "CR" | "IL" | "CBL" | "CHAMBERCERT"];
-  // (its own line, beside the paper's: "Import licence number IL-1 → IL-2")
+  const key = ({ CR: "cr", CBL: "brokerLicence" } as const)[type as "CR" | "CBL"];
+  // (its own line, beside the paper's: "State registration number 1027800000001 → 1027800000002")
   if (key && verified) change(b(`${DOC[type].name.en} number`, `Номер документа «${ruOf(DOC[type].name)}»`), o.ids[key], d.number, (v) => { o.ids = { ...o.ids, [key]: v }; });
   if (type === "CR" && details) {
     change(b("Legal name", "Полное наименование"), o.name.en, details.name, (v) => {
@@ -5738,12 +5734,12 @@ function attachToVerification(st: State, org: string, type: DocType, doc: string
     for (const p of st.papers.filter((x) => x.org === org && x.type !== type)) attachToVerification(st, org, p.type, p.doc);
   }
   if (!v) return;
-  const label = { CR: "Commercial registration", IL: "Import licence", SIG: "Authorised signatory", CHAMBERCERT: DOC.CHAMBERCERT.name.en, CBL: "Customs broker licence", EXTRACT: "Registry extract" }[type as string] ?? DOC[type].name.en;
+  const label = { CR: "Commercial registration", SIG: "Authorised signatory", CBL: "Customs broker licence", EXTRACT: "Registry extract" }[type as string] ?? DOC[type].name.en;
   const d = st.docs[doc];
   const note = fragment(msg("act.attachToVerification.1", { number: { code: `${d.number}` } }));
   const e = v.evidence.find((x) => x.label.en === label || x.label.en === DOC[type].name.en);
   if (e) { e.doc = doc; e.ok = null; e.note = note; }
-  else v.evidence.push({ label: type === "SIG" || type === "CR" || type === "IL" || type === "CBL" ? { en: label } : DOC[type].name, ok: null, note, doc });
+  else v.evidence.push({ label: type === "SIG" || type === "CR" || type === "CBL" ? { en: label } : DOC[type].name, ok: null, note, doc });
   // every paper given: the registration is complete, and Sila's checks run on it (a paper replaced later runs them again)
   if (givesPapers(o) && !papersMissing(st, org).length) applicationReady(st, v);
 }
@@ -5965,11 +5961,11 @@ export function setContact(st: State, a: Actor, email: string) {
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setContact.1", { e: { code: `${e}` } })));
 }
 
-/** An importer gives its code in the customs system: the one its broker files its declarations under. */
+/** An importer gives its taxpayer number (ИНН): the number its declarations name it by (ДТ graphs 8 and 14). */
 export function setCustomsCode(st: State, a: Actor, code: string) {
-  need(canSetCustomsCode(st, a), "not_yours", "Only the importer's own people give its customs code", "ИНН импортера указывают только его сотрудники");
+  need(canSetCustomsCode(st, a), "not_yours", "Only the importer's own people give its taxpayer number", "ИНН импортера указывают только его сотрудники");
   const c = code.trim();
-  need(c.length >= 2, "bad_customs_code", "Give the customs code as the FCS issued it", "Укажите ИНН компании");
+  need(c.length >= 2, "bad_customs_code", "Give the company's taxpayer number (INN)", "Укажите ИНН компании");
   const o = st.orgs[a.org];
   if (o.ids.customsCode === c) return;
   o.ids = { ...o.ids, customsCode: c };
@@ -6090,8 +6086,10 @@ export function claimAccount(st: State, a: Actor, orgId: string, contactName: st
 
 /** A company registering itself: a trading company (importer) or a customs brokerage, with its signatory and papers. */
 export type Registration = {
-  kind: "trading" | "broker"; name: string; cr: string; city: string; email: string; licence: string;
-  /** a trading company's code in the customs system */
+  kind: "trading" | "broker"; name: string; cr: string; city: string; email: string;
+  /** a brokerage's entry in the register of customs representatives: Russia licenses no importer as such */
+  licence?: string;
+  /** a trading company's taxpayer number (ИНН) */
   customsCode?: string;
   person: { name: string; role: string; email: string };
 };
@@ -6105,6 +6103,8 @@ export type Registration = {
  * created, so the broker's pending appointment is waiting for its signature.
  */
 export function registerCompany(st: State, _a: Actor | null, r: Registration, invite?: string): { org: string; person: string } {
+  // a brokerage registers with its entry in the register of customs representatives (ТК ЕАЭС ст. 402)
+  need(r.kind !== "broker" || !!r.licence?.trim(), "licence_needed", "Give the number of the entry in the register of customs representatives", "Укажите номер в реестре таможенных представителей");
   // invited: a broker's client company, or an importer's broker, waiting to be completed
   const invited = invite && st.orgs[invite] && !st.orgs[invite].member && !st.orgs[invite].removed && st.orgs[invite].kind === r.kind && (r.kind === "broker" || st.orgs[invite].profile === "importer") ? invite : undefined;
   const org = invited ?? newOrgId(8), person = `p-${org.slice(4)}`;
@@ -6114,14 +6114,14 @@ export function registerCompany(st: State, _a: Actor | null, r: Registration, in
     st.orgs[org] = {
       id: org, kind: r.kind, profile: r.kind === "trading" ? "importer" : undefined, name, short: name, country: HOME.country, city: { en: r.city.trim() || HOME.city.en, ru: r.city.trim() || ruOf(HOME.city) },
       verified: "pending", member: true, email: r.email.trim(),
-      ids: r.kind === "trading" ? { cr: r.cr.trim(), customsCode: r.customsCode?.trim() || undefined } : { cr: r.cr.trim(), brokerLicence: r.licence.trim() } };
-    st.people[person] = { id: person, org, name: { en: r.person.name.trim() }, role: { en: r.person.role.trim() || "Signatory", ru: r.person.role.trim() || "Подписант" }, admin: true, licence: r.kind === "broker" ? r.licence.trim() : undefined, email: r.person.email.trim() };
+      ids: r.kind === "trading" ? { cr: r.cr.trim(), customsCode: r.customsCode?.trim() || undefined } : { cr: r.cr.trim(), brokerLicence: r.licence?.trim() } };
+    st.people[person] = { id: person, org, name: { en: r.person.name.trim() }, role: { en: r.person.role.trim() || "Signatory", ru: r.person.role.trim() || "Подписант" }, admin: true, licence: r.kind === "broker" ? r.licence?.trim() : undefined, email: r.person.email.trim() };
     // the numbers it registers with; the papers themselves are the registration's next step (addPaper), before it
     // opens a file or takes an appointment (papersMissing)
     st.verifications.unshift({ id: uid("KYB"), org, at: t, state: "pending_review", evidence: [
       { label: b("State registration (OGRN)", "ОГРН (ЕГРЮЛ)"), ok: null, note: fragment(msg("act.registerCompany.1", { trim: { code: `${r.cr.trim()}` } })) },
       // (a customs representative's entry in the register; an importer needs no licence to import, ТК ЕАЭС ст. 402)
-      ...(r.kind === "broker" ? [{ label: b("Register of customs representatives", "Реестр таможенных представителей"), ok: null, note: fragment(msg("act.registerCompany.2", { trim: { code: `${r.licence.trim()}` } })) }] : []),
+      ...(r.kind === "broker" ? [{ label: b("Register of customs representatives", "Реестр таможенных представителей"), ok: null, note: fragment(msg("act.registerCompany.2", { trim: { code: `${r.licence?.trim() ?? ""}` } })) }] : []),
       ...(r.kind === "trading" ? [{ label: b("Taxpayer number (INN)", "ИНН"), ok: r.customsCode?.trim() ? null : false, note: r.customsCode?.trim() ? fragment(msg("act.registerCompany.2", { trim: { code: `${r.customsCode.trim()}` } })) : b("Not given yet", "Еще не указан") }] : []),
       { label: b("Authorised signatory", "Уполномоченный подписант"), ok: null, note: fragment(msg("act.registerCompany.5", { trim: { code: `${r.person.name.trim()}` }, trim2: { code: `${r.person.email.trim()}` } })) },
       NOT_SCREENED(),
@@ -8285,7 +8285,7 @@ export function removeOrg(st: State, a: Actor, id: string, reason: string) {
 }
 
 export type OrgDetails = {
-  name: string; email: string; cr?: string; importLicence?: string; brokerLicence?: string; customsCode?: string;
+  name: string; email: string; cr?: string; brokerLicence?: string; customsCode?: string;
   street?: string; postCode?: string; carrierCode?: string; carrierProvider?: "SMDG" | "NMFTA"; terms?: string; modes?: Mode[];
 };
 
@@ -8300,7 +8300,7 @@ export function editOrg(st: State, a: Actor, id: string, d: OrgDetails) {
   o.email = d.email.trim() || o.email;
   // a company not on Sila yet: the contact Sila writes to is a placeholder, and takes the corrected address
   if (!o.member) for (const p of Object.values(st.people)) if (p.org === id && !p.left) p.email = o.email;
-  o.ids = { ...o.ids, cr: d.cr?.trim() || undefined, importLicence: d.importLicence?.trim() || undefined, brokerLicence: d.brokerLicence?.trim() || undefined,
+  o.ids = { ...o.ids, cr: d.cr?.trim() || undefined, brokerLicence: d.brokerLicence?.trim() || undefined,
     ...(d.customsCode !== undefined ? { customsCode: d.customsCode.trim() || undefined } : {}) };
   if (d.street !== undefined) o.address = d.street.trim() ? { street: d.street.trim(), postCode: d.postCode?.trim() || undefined } : undefined;
   if (o.kind === "carrier" && d.modes !== undefined) o.modes = d.modes.length ? MODES.filter((m) => d.modes!.includes(m)) : undefined;

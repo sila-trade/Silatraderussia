@@ -1,9 +1,9 @@
-// Stage 3, office furniture from China under a letter of credit: Rawabi's purchasing manager opens the file and asks
+// Stage 3, office furniture from China under a letter of credit: Prostor's purchasing manager opens the file and asks
 // Baltic Trade Bank, through a link, for the credit, which the bank uploads there. The supplier, on its link, sends its
 // documents; the broker sends the certificate of origin back once; the forwarder uploads the paper house bill it issued,
-// to the bank's order, naming its agent at Saint Petersburg; the documents reach the bank with the last of them; Rawabi shares
+// to the bank's order, naming its agent at Saint Petersburg; the documents reach the bank with the last of them; Prostor shares
 // the shipping documents with Baltic Trade Bank, which examines and pays in its own system; customs' valuation officer asks the
-// broker a question; the shipping agent issues the delivery order; Rawabi records the bank's release of the documents;
+// broker a question; the shipping agent issues the delivery order; Prostor records the bank's release of the documents;
 // the licensed broker approves the declaration, Sila's last step.
 const { stage } = require("./kit.cjs");
 const { flows } = require("./flows.cjs");
@@ -14,11 +14,11 @@ stage("desks", async (k) => {
   const F = flows(k);
   const f = { ...C.DESKS };
   const amount = C.total(f.lines);
-  f.invoiceNo = "JX-EXP-2026-0731"; f.marks = "RAWABI / RUSSIA / 1-360";
+  f.invoiceNo = "JX-EXP-2026-0731"; f.marks = "PROSTOR / RUSSIA / 1-360";
   const D = { inv: day(-3), pl: day(-3), coo: day(-2), etd: day(0), eta: day(24) }; // the vessel sails today; the voyage is compressed to the day it berths
 
-  const col = await k.as(C.RAWABI.colleague.email, /\/trade\//);
-  const imp = await k.as(C.RAWABI.personEmail, /\/trade\//);
+  const col = await k.as(C.PROSTOR.colleague.email, /\/trade\//);
+  const imp = await k.as(C.PROSTOR.personEmail, /\/trade\//);
   const brk = await k.as(C.BROKER.personEmail, /\/broker\//);
   const clerk = await k.as(C.BROKER.clerk.email, /\/broker\//);
   const valuer = await k.as(C.CUSTOMS.spbValuer.email, /\/customs\//);
@@ -26,17 +26,17 @@ stage("desks", async (k) => {
   // ---------------------------------------------------------------- the file, paid by letter of credit; the bank uploads the credit from its link
   const o = await F.openFile(col, f, { payment: /Letter of credit/, bill: /^Paper bill of lading/, mode: /^Sea$/, etd: D.etd, eta: D.eta, incoterm: "FOB", tag: "desks" });
   const id = o.id; ctx.desks = { id, sup: o.sup?.id, fwd: o.fwd?.id, supTok: o.supTok, fwdTok: o.fwdTok };
-  ok(o.s?.payment === "lc" && !!o.s?.checklist.some((i) => i.type === "LC" && i.owner === o.s.importer) && !!o.supTok && !o.fwdTok, `${C.RAWABI.colleague.name} opens ${id}, paid by letter of credit: the credit is Rawabi's to bring`);
+  ok(o.s?.payment === "lc" && !!o.s?.checklist.some((i) => i.type === "LC" && i.owner === o.s.importer) && !!o.supTok && !o.fwdTok, `${C.PROSTOR.colleague.name} opens ${id}, paid by letter of credit: the credit is Prostor's to bring`);
   await shot(col, "desks-file-opened");
   const DB = C.BANKS.gorizont;
   await k.shareWithBank(col, k.PW, id, { name: DB.name, email: DB.email, ask: ["Letter of credit"] });
-  // a bank not on Sila isn't e-mailed by Sila: Rawabi's next step is to send it the link, which it does by its own e-mail
+  // a bank not on Sila isn't e-mailed by Sila: Prostor's next step is to send it the link, which it does by its own e-mail
   const bankUrl = await k.bankLink(col, id, DB.email);
   await go(col, `/trade/shipment/?id=${id}`, 1800);
   // (its next step, or the bank card's line where something else of its own comes first)
   const step = await main(col);
   ok(!!bankUrl && (/Send Baltic Trade Bank the link to this file/.test(step) && /It sends the letter of credit there/.test(step) || /Sila doesn't e-mail it, so send it the link/.test(step)) && !(await k.mailTo(DB.email)),
-    `Rawabi asks Baltic Trade Bank for the credit through a link it sends the bank; Sila doesn't e-mail a bank that isn't on Sila (${step.split("\n").slice(0, 8).join(" / ")})`);
+    `Prostor asks Baltic Trade Bank for the credit through a link it sends the bank; Sila doesn't e-mail a bank that isn't on Sila (${step.split("\n").slice(0, 8).join(" / ")})`);
   await shot(col, "desks-send-bank-link");
   const bm = bankUrl ? { link: k.local(bankUrl) } : undefined;
   const bk = await k.page("gorizont"); bk.link = bm?.link ? new URL(bm.link).searchParams.get("t") : undefined;
@@ -68,13 +68,13 @@ stage("desks", async (k) => {
   const back = brk.locator("li").filter({ hasText: "Certificate of origin" }).getByRole("button", { name: /Return for correction|Send back/ });
   if (await back.count()) {
     await back.first().click(); await brk.waitForTimeout(400);
-    await brk.locator("[role=dialog] textarea").fill("The certificate is made out 'to order': the credit asks for the consignee, Rawabi Office Systems Co., Kotlyakovo, Russia.");
+    await brk.locator("[role=dialog] textarea").fill("The certificate is made out 'to order': the credit asks for the consignee, Prostor Office Systems Co., Kotlyakovo, Russia.");
     await brk.getByRole("button", { name: "Send back" }).click(); await brk.waitForTimeout(800);
     const r = await until(col, (st) => F.item(st, id, "COO")?.state === "needs_correction");
     ok(F.item(r, id, "COO")?.state === "needs_correction" && /consignee/.test(F.item(r, id, "COO")?.reason?.en ?? ""), "the broker sends the certificate of origin back, with the reason");
     await go(sp, `/request/?t=${o.supTok}`);
     ok(/the credit asks for the consignee/.test(await main(sp)), "the supplier's link shows what to correct");
-    await F.onLink(sp, o.supTok, "Certificate of origin", await k.pdf("desks-origin-v2.pdf", cooSpec(C.RAWABI)),
+    await F.onLink(sp, o.supTok, "Certificate of origin", await k.pdf("desks-origin-v2.pdf", cooSpec(C.PROSTOR)),
       async (p) => { await p.fill("#e-number", "CCPIT-FS-26-40177-R1"); if (await p.locator("#e-issuingBody").count()) await p.fill("#e-issuingBody", "CCPIT Foshan Sub-Council"); if (await p.locator("#e-issuedIn").count()) await p.selectOption("#e-issuedIn", "CN"); await F.originLines(f)(p); }, f.supplier.contact);
     const fixed = await until(col, (st) => F.item(st, id, "COO")?.state === "checked" && st.docs[F.item(st, id, "COO")?.doc]?.number === "CCPIT-FS-26-40177-R1");
     ok(!!fixed && fixed.docs[F.item(fixed, id, "COO")?.doc]?.number === "CCPIT-FS-26-40177-R1", "the corrected certificate replaces it, checked; it reaches the importer first");
@@ -87,7 +87,7 @@ stage("desks", async (k) => {
   const fw = await k.page("pearl-delta"); fw.link = o.fwdTok;
   const bankName = await k.state(col).then((st) => st.orgs[F.fileOf(st, id)?.bank]?.name.en);
   const blPdf = await k.pdf("desks-bl.pdf", C.certificate(null, { title: "Bill of lading", number: f.bl, date: D.etd, issuer: f.forwarder.name, issuerColor: f.forwarder.color, lines: f.forwarder.addr,
-    text: `Shipper: ${f.supplier.name}. Consignee: to the order of ${bankName}. Notify: ${C.RAWABI.name}, Russia. ${f.vessel} voyage ${f.voyage}, ${f.pol} to Saint Petersburg. Container ${f.container}, seal ${f.seal}. 360 packages, 7,656 kg gross. Marks: ${f.marks}. Shipped on board ${D.etd}. Three originals.` }));
+    text: `Shipper: ${f.supplier.name}. Consignee: to the order of ${bankName}. Notify: ${C.PROSTOR.name}, Russia. ${f.vessel} voyage ${f.voyage}, ${f.pol} to Saint Petersburg. Container ${f.container}, seal ${f.seal}. 360 packages, 7,656 kg gross. Marks: ${f.marks}. Shipped on board ${D.etd}. Three originals.` }));
   await F.onLink(fw, o.fwdTok, "Bill of lading", blPdf, async (p) => {
     for (const [sel, v] of [["#e-number", f.bl], ["#e-date", D.etd], ["#e-vessel", f.vessel], ["#e-voyage", f.voyage], ["#e-container", f.container], ["#e-packages", "360"], ["#e-grossKg", "7656"], ["#e-marks", f.marks]]) if (await p.locator(sel).count()) await p.fill(sel, v);
     if (await p.locator("#e-pol").count() && !(await p.locator("#e-pol").inputValue()).trim()) await k.pickPort(p, f.pol).catch(() => {});
@@ -137,10 +137,10 @@ stage("desks", async (k) => {
     ok(!/Record the discrepancies|Waive the discrepancies/.test(bt), "the bank's examination stays in its own system: nothing to decide in Sila");
     await shot(bk, "desks-bank-documents");
   }
-  // the issuing bank's space stays open while its credit runs: Rawabi has no way to close it (the bank examines and
+  // the issuing bank's space stays open while its credit runs: Prostor has no way to close it (the bank examines and
   // pays in its own system)
   await go(col, `/trade/shipment/?id=${id}#documents`, 1800);
-  ok(!(await col.getByRole("button", { name: /^Close the space$/ }).count()), "Baltic Trade Bank's space stays open while its credit runs: Rawabi can't close it");
+  ok(!(await col.getByRole("button", { name: /^Close the space$/ }).count()), "Baltic Trade Bank's space stays open while its credit runs: Prostor can't close it");
 
   // ---------------------------------------------------------------- customs' valuation officer asks the broker; the broker answers
   await go(valuer, `/customs/pack/?id=${id}`, 2200);
@@ -174,15 +174,15 @@ stage("desks", async (k) => {
   const agReq = named.requests.find((r) => r.shipment === id && r.to === ctx.orgs.kronshtadt);
   ok(F.fileOf(named, id)?.agent === ctx.orgs.kronshtadt, `${f.agent.name}, from Sila's directory, is the file's shipping agent with its own link`);
   const ag = await k.page("agent");
-  await F.onLink(ag, agReq?.token, "Delivery order", await k.pdf("desks-do.pdf", C.certificate(null, { title: "Delivery order", number: "SMA-DO-26-5120", date: day(0), issuer: f.agent.name, lines: ["Saint Petersburg", "Russia"], text: `Deliver container ${f.container} to ${C.RAWABI.name} or ${C.BROKER.name}.` })), async (p) => { await p.fill("#e-number", "SMA-DO-26-5120"); }, f.agent.contact);
+  await F.onLink(ag, agReq?.token, "Delivery order", await k.pdf("desks-do.pdf", C.certificate(null, { title: "Delivery order", number: "SMA-DO-26-5120", date: day(0), issuer: f.agent.name, lines: ["Saint Petersburg", "Russia"], text: `Deliver container ${f.container} to ${C.PROSTOR.name} or ${C.BROKER.name}.` })), async (p) => { await p.fill("#e-number", "SMA-DO-26-5120"); }, f.agent.contact);
   await until(col, (st) => F.item(st, id, "DO")?.state === "checked");
   await F.release(col, id, [/^Customs/]);
   const ready = await until(brk, (st) => F.fileOf(st, id)?.checklist.every((i) => i.state === "checked"), 20000);
   ok(F.fileOf(ready, id)?.checklist.every((i) => i.state === "checked"), `every document is in and checked (${F.fileOf(ready, id)?.checklist.filter((i) => i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
-  // Baltic Trade Bank isn't on Sila: it examines the documents, Rawabi settles under the credit, and the bank releases them, all
-  // in its own system. Rawabi records the release with the bank's reference, signed; the broker declares from them
+  // Baltic Trade Bank isn't on Sila: it examines the documents, Prostor settles under the credit, and the bank releases them, all
+  // in its own system. Prostor records the release with the bank's reference, signed; the broker declares from them
   await go(imp, `/trade/shipment/?id=${id}`, 2000);
-  ok(/Settle with /.test(await main(imp)) && /isn.t on Sila/.test(await main(imp)), `with the documents at its bank, Rawabi's next step is to settle there and record the release (${(await seen(imp, 12))})`);
+  ok(/Settle with /.test(await main(imp)) && /isn.t on Sila/.test(await main(imp)), `with the documents at its bank, Prostor's next step is to settle there and record the release (${(await seen(imp, 12))})`);
   const rec = imp.getByRole("button", { name: "Record the release" });
   if (await rec.count()) {
     await rec.first().click(); await imp.waitForTimeout(300);
@@ -190,11 +190,11 @@ stage("desks", async (k) => {
     await imp.getByRole("dialog").getByRole("button", { name: "Review and sign" }).click();
     await signHere(imp, k.PW);
     const rel = await until(imp, (st) => !!F.fileOf(st, id)?.bankRelease);
-    ok(F.fileOf(rel, id)?.bankRelease?.ref === "GB-REL-26-4471", "Rawabi records Baltic Trade Bank's release of the documents with the bank's reference, signed");
+    ok(F.fileOf(rel, id)?.bankRelease?.ref === "GB-REL-26-4471", "Prostor records Baltic Trade Bank's release of the documents with the bank's reference, signed");
     await go(imp, `/trade/shipment/?id=${id}`, 2000);
-    ok(!/Settle with |Waiting for the originals|examining the documents/.test(await main(imp)), `recorded, nothing on Rawabi's file waits on the bank any more (${(await seen(imp, 12))})`);
+    ok(!/Settle with |Waiting for the originals|examining the documents/.test(await main(imp)), `recorded, nothing on Prostor's file waits on the bank any more (${(await seen(imp, 12))})`);
     await shot(imp, "desks-bank-release-recorded");
-  } else ok(false, `Rawabi can't record its bank's release: ${await seen(imp)}`);
+  } else ok(false, `Prostor can't record its bank's release: ${await seen(imp)}`);
   const { est } = await F.declare(clerk, brk, id);
   ok(!!est, `Sila estimates the duty from the tariff: 5% on furniture (${est})`);
   await go(imp, `/trade/shipment/?id=${id}`, 2000);

@@ -83,7 +83,9 @@ export const numbersOf = (id: string) => [...(BODY[id as BodyId]?.codes ?? []), 
  * № 299). Every other body the lists name acts through the trader's file: a permit, a licence, a registration or a
  * document of conformity the importer brings, or a ban.
  */
-export const DESKS: Record<string, number[]> = { "ru-rsn": [1, 2, 3, 13, 14], "ru-rpn": [4] };
+// (each desk answers for its body's own numbers, law-ru.ts: Роспотребнадзор's 4, and 15 where the list names part of a
+// heading)
+export const DESKS: Record<string, number[]> = Object.fromEntries(["ru-rsn", "ru-rpn"].map((id) => [id, RU_BODIES.find((x) => x.id === id)?.codes ?? []]));
 /** The bodies Sila can put on the platform as agencies: the desks. */
 export const AGENCY_BODIES = BODIES.filter((x) => !!DESKS[x.id]);
 /** The authorities the tariff's agency numbers stand for, each once. */

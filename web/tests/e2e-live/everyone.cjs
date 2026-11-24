@@ -128,7 +128,7 @@ let t;
     if (await fw.locator("#e-pol").count() && !(await fw.locator("#e-pol").inputValue()).trim()) await t.pickPort(fw, "Ningbo").catch(() => {});
     if (await fw.locator("#e-pod").count()) await fw.selectOption("#e-pod", "spb").catch(() => {});
     if (await fw.locator("#e-consignee").count() && bankOf) await fw.selectOption("#e-consignee", bankOf).catch(() => {});
-    if (await fw.locator("#sail-agent").count()) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Ocean Link Baltic Shipping Agencies"); await fw.fill("#sail-agent-email", "do@oceanlink-kw.example"); }
+    if (await fw.locator("#sail-agent").count()) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Ocean Link Baltic Shipping Agencies"); await fw.fill("#sail-agent-email", "do@oceanlink.example"); }
     await fw.screenshot({ path: `${t.OUT}/everyone-3-bl.png`, fullPage: true });
     ok(await send(fw, "Li Ming", "the bill of lading"), "the forwarder sends the bill of lading it issued on paper, signed");
   } else ok(false, `the forwarder's link has no bill of lading: ${(await main(fw)).split("\n").slice(0, 30).join(" / ")}`);
@@ -170,8 +170,8 @@ let t;
 
   // ================================================================ Part 5: the importer's papers are its account's, and Minpromtorg's desk
   {
-    // (the import licence goes to the bank with the credit's request, from the company's papers: it isn't asked on the file)
-    const papers = ["CR", "IL", "SIG", "AUTH", "CCI of Russia", "EXTRACT"];
+    // (the company's papers are its account's: none is asked on the file)
+    const papers = ["CR", "SIG", "AUTH", "EXTRACT"];
     const asked = (await t.state(col)).shipments.find((x) => x.id === fileId)?.checklist.filter((i) => papers.includes(i.type)).map((i) => i.type) ?? [];
     ok(asked.length === 0, `the file asks for none of the company's papers ${asked.join(", ")}`);
   }
@@ -182,8 +182,8 @@ let t;
 
   // ================================================================ Part 6: arrival, the agent's charges, the original, the delivery order
   // the agent the forwarder named at Saint Petersburg issues the arrival notice and the delivery order, from its own link
-  const named = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@oceanlink-kw.example"));
-  const agentReq = named.requests.find((r) => r.shipment === fileId && named.orgs[r.to]?.email === "do@oceanlink-kw.example");
+  const named = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@oceanlink.example"));
+  const agentReq = named.requests.find((r) => r.shipment === fileId && named.orgs[r.to]?.email === "do@oceanlink.example");
   ok(named.shipments.find((x) => x.id === fileId)?.agent === agentReq?.to, "the forwarder's agent at Saint Petersburg is the file's shipping agent, with its own request link");
   // the agent works from its own link, in its own browser
   const ag = await page("agent"); ag.link = agentReq?.token;
@@ -265,7 +265,7 @@ let t;
   // (the payment under the credit is the banks' to settle)
   ok(/Mark the goods released once customs releases them/.test(fin), "declared: its one step left is the importer marking the goods released");
   // filed in the customs system with its number: Sila's part of the file ends there (docs/build/MVP-PLAN.md §1)
-  await t.filed(brk, fileId, "TD-26-0417", imp);
+  await t.filed(brk, fileId, "10216170/111026/0000417", imp);
 
   module.exports.ctx = { adm, head, desk, officer, brk, clerk, imp, col, sp, fw, brokerOrg, sup, fwd, bank, fileId, tok, day, main };
   await t.finish();

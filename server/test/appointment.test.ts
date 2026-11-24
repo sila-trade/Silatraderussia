@@ -143,7 +143,7 @@ describe("a brokerage that invited its client", () => {
     resetEnv();
     const st = seed("2026-10-01T09:00:00.000Z");
     const client = COMMANDS.inviteClient(st, { org: "deklarant", person: "p-belov" }, "Volga Trading", "ops@severput-trading.example")!;
-    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Volga Trading", cr: "CR-55120", city: "Russia", email: "ops@severput-trading.example", licence: "IL-2026-55120",
+    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Volga Trading", cr: "CR-55120", city: "Russia", email: "ops@severput-trading.example",
       person: { name: "Natalia Volkova", role: "Director", email: "ivanova@severput-trading.example" } }, client);
     // registering is finished with the company's papers; before them it signs nothing
     expect(() => COMMANDS.appointBroker(st, { org: client, person: reg.person }, "deklarant", true)).toThrow(expect.objectContaining({ code: "papers_missing" }));

@@ -18,8 +18,8 @@ stage("dairy", async (k) => {
   f.invoiceNo = "RDI/EX/2026/1187"; f.marks = "KOLOS RUSSIA";
   const D = { inv: day(-1), etd: day(0), eta: day(2) };
 
-  const col = await k.as(C.SANABEL.colleague.email, /\/trade\//);
-  const imp = await k.as(C.SANABEL.personEmail, /\/trade\//);
+  const col = await k.as(C.KOLOS.colleague.email, /\/trade\//);
+  const imp = await k.as(C.KOLOS.personEmail, /\/trade\//);
   const brk = await k.as(C.BROKER.personEmail, /\/broker\//);
   const clerk = await k.as(C.BROKER.clerk.email, /\/broker\//);
   const border = await k.as(C.CUSTOMS.borderHead.email, /\/customs\//);
@@ -54,7 +54,7 @@ stage("dairy", async (k) => {
   // the order starts as the milk alone; the cheese is added once the supplier confirms it
   const o = await F.openFile(col, f, { codes: [f.lines[0].hs], payment: /^Advance payment/, mode: /^(Land|Road)/, post: "pogranichny", etd: D.etd, eta: D.eta, incoterm: "DAP", tag: "dairy" });
   const id = o.id; ctx.dairy = { id, sup: o.sup?.id, fwd: o.fwd?.id, supTok: o.supTok, fwdTok: o.fwdTok };
-  ok(o.s?.mode === "land" && o.s?.post === "pogranichny" && o.s?.payment === "advance", `${C.SANABEL.colleague.name} opens ${id}: dairy from Al Ain by road through Pogranichny, paid in advance`);
+  ok(o.s?.mode === "land" && o.s?.post === "pogranichny" && o.s?.payment === "advance", `${C.KOLOS.colleague.name} opens ${id}: dairy from Al Ain by road through Pogranichny, paid in advance`);
   await go(col, `/trade/shipment/?id=${id}`, 2000);
   await col.getByRole("button", { name: "Correct the details" }).click(); await col.waitForTimeout(400);
   await k.pickGoods(col, [f.lines[1].hs]);
@@ -71,7 +71,7 @@ stage("dairy", async (k) => {
   const sp = await k.page("rawdah"); sp.link = o.supTok;
   await F.onLink(sp, o.supTok, "Proforma invoice", await k.pdf("dairy-proforma.pdf", { ...C.invoice(f, { number: "RDI/PI/2026/1187", date: day(-5), payment: "100% in advance by transfer before dispatch" }), title: "Proforma invoice" }),
     async (p) => { await F.invoiceFields(f, "RDI/PI/2026/1187", day(-5), "AED")(p); for (const [sel, v] of [["#e-payBank", f.supplier.bank.name], ["#e-payBic", f.supplier.bank.bic], ["#e-payAccount", f.supplier.bank.account]]) if (await p.locator(sel).count()) await p.fill(sel, v); }, f.supplier.contact);
-  await F.onFile(imp, "/trade/shipment/", id, "Bank transfer confirmation", await k.pdf("dairy-mt103.pdf", C.certificate(null, { title: "MT103 single customer credit transfer", number: "NBK-MT103-26-77120", date: day(-1), issuer: "Russia commercial bank (ordering)", text: `Ordering customer ${C.SANABEL.name}; beneficiary ${f.supplier.name}, ${f.supplier.bank.account}; AED ${C.total(f.lines)}.` })),
+  await F.onFile(imp, "/trade/shipment/", id, "Bank transfer confirmation", await k.pdf("dairy-mt103.pdf", C.certificate(null, { title: "MT103 single customer credit transfer", number: "NBK-MT103-26-77120", date: day(-1), issuer: "Russia commercial bank (ordering)", text: `Ordering customer ${C.KOLOS.name}; beneficiary ${f.supplier.name}, ${f.supplier.bank.account}; AED ${C.total(f.lines)}.` })),
     async (p) => { for (const [sel, v] of [["#e-number", "NBK-MT103-26-77120"], ["#e-date", day(-1)], ["#e-total", String(C.total(f.lines))]]) if (await p.locator(sel).count()) await p.fill(sel, v); if (await p.locator("#e-currency").count()) await p.selectOption("#e-currency", "AED"); }, "the importer");
   await go(sp, `/request/?t=${o.supTok}`, 1800);
   const arrived = sp.getByRole("button", { name: /^Confirm the payment arrived$/ });
@@ -100,12 +100,12 @@ stage("dairy", async (k) => {
   }, f.supplier.contact);
   const fw = await k.page("overland"); fw.link = fwdTok;
   const cmr = C.certificate(null, { title: "CMR international consignment note", number: f.cmr, date: D.etd, issuer: f.forwarder.name, issuerColor: f.forwarder.color, lines: f.forwarder.addr,
-    text: `Sender: ${f.supplier.name}, Al Ain. Consignee: ${C.SANABEL.name}, Russia. Place of taking over: Al Ain. Place of delivery: Pogranichny border, Russia, in transit through Saudi Arabia (Batha, Al Khafji). Refrigerated truck ${f.truck}, 4 °C. 2,200 cases, 26,120 kg gross.` });
+    text: `Sender: ${f.supplier.name}, Al Ain. Consignee: ${C.KOLOS.name}, Russia. Place of taking over: Al Ain. Place of delivery: Pogranichny border, Russia, in transit through Saudi Arabia (Batha, Al Khafji). Refrigerated truck ${f.truck}, 4 °C. 2,200 cases, 26,120 kg gross.` });
   await F.onLink(fw, fwdTok, "CMR", await k.pdf("dairy-cmr.pdf", cmr), async (p) => {
     await p.fill("#e-number", f.cmr); if (await p.locator("#e-plate").count()) await p.fill("#e-plate", f.truck);
     if (await p.locator("#e-date").count()) await p.fill("#e-date", D.etd);
     for (const [sel, v] of [["#e-packages", "2200"], ["#e-grossKg", "26120"]]) if (await p.locator(sel).count()) await p.fill(sel, v);
-    if (await p.locator("#e-consignee").count()) await p.locator("#e-consignee").selectOption({ label: C.SANABEL.name }).catch(() => {});
+    if (await p.locator("#e-consignee").count()) await p.locator("#e-consignee").selectOption({ label: C.KOLOS.name }).catch(() => {});
   }, f.forwarder.contact);
   const sent = await until(col, (st) => ["INV", "PL", "COO", "HEALTH", "CMR"].every((t) => F.item(st, id, t)?.doc));
   ok(["INV", "PL", "COO", "HEALTH", "CMR"].every((t) => F.item(sent, id, t)?.state === "checked"), `the producer's documents and the CMR are in (${["INV", "PL", "COO", "HEALTH", "CMR"].map((t) => `${t} ${F.item(sent, id, t)?.state}`).join(", ")})`);
@@ -146,7 +146,7 @@ stage("dairy", async (k) => {
   await go(col, `/trade/shipment/?id=${id}`, 2000);
   await shot(col, "dairy-done");
   // filed in the customs system with its number: Sila's part of the file ends there (docs/build/MVP-PLAN.md §1)
-  await k.filed(brk, id, "TD-26-1188", imp);
+  await k.filed(brk, id, "10216170/111026/0001188", imp);
 
   // ---------------------------------------------------------------- the alert closes: Rospotrebnadzor's next circular lifts the measure
   await go(adm, "/admin/rules/", 1800);

@@ -12,8 +12,8 @@ stage("repeat", async (k) => {
   const { ok, ctx, day, until, signHere, main, go, shot, seen, mail } = k;
   const F = flows(k);
   const f = { ...C.RICE, vessel: "NEVA CRESCENT", voyage: "212W", container: "WCFU7720415", seal: "IN8821177", bl: "WCFF2610214", booking: "WCFF-BK-0214", marks: "KOLOS / SVO / SF2" };
-  const col = await k.as(C.SANABEL.colleague.email, /\/trade\//);
-  const imp = await k.as(C.SANABEL.personEmail, /\/trade\//);
+  const col = await k.as(C.KOLOS.colleague.email, /\/trade\//);
+  const imp = await k.as(C.KOLOS.personEmail, /\/trade\//);
 
   // ---------------------------------------------------------------- the file, with the supplier and forwarder already on Sila
   const before = await k.state(col);
@@ -21,7 +21,7 @@ stage("repeat", async (k) => {
   const o = await F.openFile(col, f, { knownSupplier: true, knownForwarder: true, payment: /open account/i, bill: /^Electronic bill of lading/, mode: /^Sea$/, etd: day(0), eta: day(16), incoterm: "CFR", tag: "repeat" });
   const id = o.id; ctx.repeat = { id };
   const st0 = await k.state(col);
-  ok(!!id && o.s?.exporter === ctx.rice?.sup && o.s?.forwarder === ctx.rice?.fwd, `${C.SANABEL.colleague.name} opens ${id}, a repeat order: the same supplier and forwarder, chosen from those it has shipped with`);
+  ok(!!id && o.s?.exporter === ctx.rice?.sup && o.s?.forwarder === ctx.rice?.fwd, `${C.KOLOS.colleague.name} opens ${id}, a repeat order: the same supplier and forwarder, chosen from those it has shipped with`);
   ok(count(st0, f.supplier.name) === count(before, f.supplier.name) && count(st0, f.forwarder.name) === count(before, f.forwarder.name), "no new records: each company is on Sila once");
 
   // each is e-mailed the link to its part of this file
@@ -87,8 +87,8 @@ stage("repeat", async (k) => {
   if (await transfer.count() && await transfer.isEnabled()) {
     await transfer.click(); await sp.waitForTimeout(400);
     await F.sign(sp, f.supplier.contact);
-    const moved = await until(col, (st) => Object.values(st.docs).find((d) => d.number === f.bl)?.ebl?.holder === ctx.orgs?.sanabel, 20000);
-    ok(Object.values(moved.docs).find((d) => d.number === f.bl)?.ebl?.holder === ctx.orgs?.sanabel, "paid, the supplier endorses the eBL to Kolos, signed: title passes");
+    const moved = await until(col, (st) => Object.values(st.docs).find((d) => d.number === f.bl)?.ebl?.holder === ctx.orgs?.kolos, 20000);
+    ok(Object.values(moved.docs).find((d) => d.number === f.bl)?.ebl?.holder === ctx.orgs?.kolos, "paid, the supplier endorses the eBL to Kolos, signed: title passes");
   } else ok(false, `the supplier can't transfer the eBL: ${await seen(sp, 30)}`);
 
   // ---------------------------------------------------------------- the holder asks for an amendment: its broker as notify party
@@ -105,7 +105,7 @@ stage("repeat", async (k) => {
   const askAmend = dlg?.getByRole("button", { name: "Ask for an amendment" });
   if (askAmend && await askAmend.count()) {
     await askAmend.click(); await imp.waitForTimeout(300);
-    await dlg.locator("textarea").last().fill("Notify party: our broker, Ras Mytishchi Customs Clearance, please.");
+    await dlg.locator("textarea").last().fill("Notify party: our broker, Mytishchi Customs Clearance, please.");
     await dlg.getByRole("button", { name: "Send to the issuer" }).click(); await imp.waitForTimeout(1200);
     const am = await until(col, (st) => !!F.fileOf(st, id)?.bl?.amend);
     ok(!!F.fileOf(am, id)?.bl?.amend, "Kolos, holding the eBL, asks the forwarder for an amendment: its broker as notify party");
@@ -119,7 +119,7 @@ stage("repeat", async (k) => {
       await F.sign(fw, f.forwarder.contact);
       const re = await until(col, (st) => F.fileOf(st, id)?.bl?.state === "issued" && F.fileOf(st, id)?.bl?.version > 1, 20000);
       const d = Object.values(re.docs).find((x) => x.number === f.bl);
-      ok(F.fileOf(re, id)?.bl?.notify === ctx.orgs?.broker && d?.version > 1 && d.ebl?.holder === ctx.orgs?.sanabel && d.ebl.state === "active",
+      ok(F.fileOf(re, id)?.bl?.notify === ctx.orgs?.broker && d?.version > 1 && d.ebl?.holder === ctx.orgs?.kolos && d.ebl.state === "active",
         `the forwarder reissues the eBL as version ${d?.version}, signed: the same eBL, still held by Kolos, the broker its notify party`);
     } else ok(false, `the forwarder can't reissue the amended eBL: ${await seen(fw, 30)}`);
   } else ok(false, `Kolos has no way to ask for an amendment: ${dlg ? (await dlg.innerText()).split("\n").slice(0, 25).join(" / ") : await seen(imp, 30)}`);

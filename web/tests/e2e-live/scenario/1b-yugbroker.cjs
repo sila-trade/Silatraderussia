@@ -4,7 +4,7 @@ const { stage } = require("./kit.cjs");
 const C = require("./cast.cjs");
 stage("yugbroker", async (k) => {
   const { ok, ctx, until, signHere, go } = k;
-  const fan = await k.as(C.FANAR.personEmail, /\/trade\//);
+  const fan = await k.as(C.MAYAK.personEmail, /\/trade\//);
   await go(fan, "/trade/partners/", 1500);
   const sign = fan.getByRole("button", { name: /^Sign the appointment$/ });
   if (await sign.count()) { await sign.first().click(); await signHere(fan, k.PW); }

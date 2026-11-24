@@ -3708,16 +3708,6 @@
    ]
   },
   {
-   "en": "Communication and Information Technology Regulatory Authority (Roskomnadzor): Released · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
    "en": "Credit request withdrawn · {file}",
    "to": [
     "bank"
@@ -3780,16 +3770,6 @@
    ],
    "mail": [
     "received"
-   ]
-  },
-  {
-   "en": "Directorate General of Civil Aviation (DGCA): Released · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
    ]
   },
   {

@@ -104,7 +104,7 @@ let t;
     const order = await sp.locator("#e-consignee option").filter({ hasText: /^To order of the shipper/ }).first().getAttribute("value").catch(() => null);
     if (order) await sp.selectOption("#e-consignee", order);
     if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "OOLU2605268");
-    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "Neva Bridge Shipping Agencies"); await sp.fill("#sail-agent-email", "do@nevabridge-kw.example"); }
+    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "Neva Bridge Shipping Agencies"); await sp.fill("#sail-agent-email", "do@nevabridge.example"); }
   });
   if (await openOnLink(sp, sp.link, "Insurance certificate")) {
     await sp.fill("#e-number", "PICC-ZS-26-0526"); if (await sp.locator("#e-issuingBody").count()) await sp.fill("#e-issuingBody", "PICC Property and Casualty, Zhongshan");
@@ -117,7 +117,7 @@ let t;
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   // (the importer's documents to send on to its broker come first, where any are)
   await t.release(col, PW.colleague, fileId, [/^Customs/]);
-  const agentOrg = Object.values(st.orgs).find((o) => o.email === "do@nevabridge-kw.example");
+  const agentOrg = Object.values(st.orgs).find((o) => o.email === "do@nevabridge.example");
   const agentTok = st.requests.find((r) => r.shipment === fileId && r.to === agentOrg?.id)?.token;
   const ag = await page("agent"); ag.link = agentTok;
   await ag.goto(`${B}/request/?t=${agentTok}`); await ag.waitForTimeout(1800);

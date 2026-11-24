@@ -47,20 +47,20 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
 
 describe("a credit's documents go to the bank, whatever it calls for (R22a)", () => {
-  it("a credit calling for the G-mark certificate is presented once that certificate is in with the rest", () => {
+  it("a credit's documents are presented once those it calls for are in", () => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
       codes: ["6907211000"], share: true, broker: "tpartner", payment: "lc", billKind: "paper" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-11-01", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
     const bank = Object.values(st.orgs).find((o) => o.kind === "bank")!.id;
     COMMANDS.shareWithBank(st, imp, id, bank, [item(id, "PROFORMA").doc!], [item(id, "LC").key]);
-    // the bank issues the credit calling for the G-mark certificate with the invoice and the bill (46A)
+    // the bank issues the credit calling for the invoice and the bill (46A)
     send(id, actor(bank), "LC", { number: "LC-1", date: "2026-11-02", currency: "USD", total: 312000, latestShipment: "2026-12-15", validUntil: "2027-01-31",
       availableWith: "Issuing bank", presentationDays: 21, calls: ["INV", "BL"], consigneeAsked: "order_issuing_bank" });
     send(id, sup, "INV", { number: "INV-1", date: "2026-11-04", currency: "USD", incoterm: "CFR", total: 312000, lines, creditRef: "LC-1", payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
     send(id, sup, "PL", { number: "PL-1", date: "2026-11-04", lines });
     expect((st.bankSets ?? []).filter((x) => x.shipment === id)).toEqual([]);
-    send(id, sup, "BL", { number: "BL-1", date: "2026-11-05", vessel: "GULF PEARL", voyage: "1", container: "MSCU1234565", packages: 1200, grossKg: 24000, pol: "Ningbo", polCode: "CNNGB", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: bank }, { etd: "2026-11-05", eta: "2026-11-25" });
+    send(id, sup, "BL", { number: "BL-1", date: "2026-11-05", vessel: "NEVA PEARL", voyage: "1", container: "MSCU1234565", packages: 1200, grossKg: 24000, pol: "Ningbo", polCode: "CNNGB", pod: "Big Port of Saint Petersburg", podCode: "RULED", consignee: bank }, { etd: "2026-11-05", eta: "2026-11-25" });
     const sets = (st.bankSets ?? []).filter((x) => x.shipment === id);
     expect(sets).toHaveLength(1);
     expect(sets[0].docs.map((d) => st.docs[d].type).sort()).toEqual(["BL", "INV"]);
@@ -91,10 +91,10 @@ describe("a file whose eBL the line is drafting on a vessel reads booked on it (
     COMMANDS.askLine(st, sup, id, "pearl");
     const line = actor("pearl");
     COMMANDS.startBl(st, line, id, "form");
-    COMMANDS.saveBl(st, line, id, { number: "EBL-1", booking: "BK-1", vessel: "GULF PEARL", voyage: "1", pol: "Ningbo" } as never);
+    COMMANDS.saveBl(st, line, id, { number: "EBL-1", booking: "BK-1", vessel: "NEVA PEARL", voyage: "1", pol: "Ningbo" } as never);
     expect(file(id).etd).toBeUndefined();
-    expect(whereNow(file(id), Date.parse(AT))).toEqual({ en: "Booked on GULF PEARL" });
-    expect(linkHeadWords(st, file(id), st.orgs.ningbo, { now: Date.parse(AT) }).when.en).toBe("Booked on GULF PEARL");
+    expect(whereNow(file(id), Date.parse(AT))).toEqual({ en: "Booked on NEVA PEARL" });
+    expect(linkHeadWords(st, file(id), st.orgs.ningbo, { now: Date.parse(AT) }).when.en).toBe("Booked on NEVA PEARL");
   });
 });
 
@@ -107,7 +107,7 @@ describe("the eBL draft keeps the port of loading picked from the list, with its
     COMMANDS.askLine(st, sup, id, "pearl");
     const line = actor("pearl");
     COMMANDS.startBl(st, line, id, "form");
-    COMMANDS.saveBl(st, line, id, blEdits({ ...file(id).bl!, number: "EBL-9", booking: "BK-9", vessel: "GULF PEARL", voyage: "1", pol: "Ningbo", polCode: "CNNBO" }));
+    COMMANDS.saveBl(st, line, id, blEdits({ ...file(id).bl!, number: "EBL-9", booking: "BK-9", vessel: "NEVA PEARL", voyage: "1", pol: "Ningbo", polCode: "CNNBO" }));
     expect(file(id).bl).toMatchObject({ pol: "Ningbo", polCode: "CNNBO" });
   });
 });
@@ -146,7 +146,7 @@ describe("a holder not verified is asked for its verification, not to pass the e
     COMMANDS.askLine(st, sup, id, "pearl");
     const line = actor("pearl");
     COMMANDS.startBl(st, line, id, "form");
-    COMMANDS.saveBl(st, line, id, { number: "EBL-1", booking: "BK-1", vessel: "GULF PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-11-05T08:00:00.000Z", eta: "2026-11-25T08:00:00.000Z",
+    COMMANDS.saveBl(st, line, id, { number: "EBL-1", booking: "BK-1", vessel: "NEVA PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-11-05T08:00:00.000Z", eta: "2026-11-25T08:00:00.000Z",
       goods: [{ desc: "Combined water heaters, 50 l", packages: 1200, kind: "cartons", grossKg: 24000, cbm: 60, hs: "851610" }], containers: [{ no: "TCLU1234568", seal: "S1" }] } as never);
     COMMANDS.sendBlForCheck(st, line, id);
     COMMANDS.answerBl(st, sup, id, true);
@@ -190,7 +190,7 @@ describe("a refused surrender: the holder reads who refused it and why, and surr
     COMMANDS.askLine(st, sup, id, "pearl");
     const line = actor("pearl");
     COMMANDS.startBl(st, line, id, "form");
-    COMMANDS.saveBl(st, line, id, { number: "EBL-2", booking: "BK-2", vessel: "GULF PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-10-18T08:00:00.000Z", eta: "2026-11-05T08:00:00.000Z", toOrder: false,
+    COMMANDS.saveBl(st, line, id, { number: "EBL-2", booking: "BK-2", vessel: "NEVA PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-10-18T08:00:00.000Z", eta: "2026-11-05T08:00:00.000Z", toOrder: false,
       goods: [{ desc: "Combined water heaters, 50 l", packages: 1200, kind: "cartons", grossKg: 24000, cbm: 60, hs: "851610" }], containers: [{ no: "TCLU1234568", seal: "S1" }] } as never);
     COMMANDS.sendBlForCheck(st, line, id);
     COMMANDS.answerBl(st, sup, id, true);
@@ -235,7 +235,7 @@ describe("a holder on its link that hasn't registered is asked to register, not 
         COMMANDS.askLine(st, sup, id, "pearl");
       const line = actor("pearl");
       COMMANDS.startBl(st, line, id, "form");
-      COMMANDS.saveBl(st, line, id, { number: "EBL-3", booking: "BK-3", vessel: "GULF PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-10-18T08:00:00.000Z", eta: "2026-11-05T08:00:00.000Z", toOrder,
+      COMMANDS.saveBl(st, line, id, { number: "EBL-3", booking: "BK-3", vessel: "NEVA PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-10-18T08:00:00.000Z", eta: "2026-11-05T08:00:00.000Z", toOrder,
         goods: [{ desc: "Combined water heaters, 50 l", packages: 1200, kind: "cartons", grossKg: 24000, cbm: 60, hs: "851610" }], containers: [{ no: "TCLU1234568", seal: "S1" }] } as never);
       COMMANDS.sendBlForCheck(st, line, id);
       COMMANDS.answerBl(st, sup, id, true);
@@ -286,7 +286,7 @@ describe("an eBL switched to paper says who issued the originals, and to whom (R
     COMMANDS.askLine(st, sup, id, "pearl");
     const line = actor("pearl");
     COMMANDS.startBl(st, line, id, "form");
-    COMMANDS.saveBl(st, line, id, { number: "EBL-4", booking: "BK-4", vessel: "GULF PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-10-18T08:00:00.000Z", eta: "2026-11-05T08:00:00.000Z",
+    COMMANDS.saveBl(st, line, id, { number: "EBL-4", booking: "BK-4", vessel: "NEVA PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-10-18T08:00:00.000Z", eta: "2026-11-05T08:00:00.000Z",
       goods: [{ desc: "Combined water heaters, 50 l", packages: 1200, kind: "cartons", grossKg: 24000, cbm: 60, hs: "851610" }], containers: [{ no: "TCLU1234568", seal: "S1" }] } as never);
     COMMANDS.sendBlForCheck(st, line, id);
     COMMANDS.answerBl(st, sup, id, true);

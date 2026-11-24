@@ -39,9 +39,9 @@ const certificate = (kind: "origin" | "certificate") => readRows(kind, [
   line(571, [["Gross", 529, 551]]),
   line(567, [["Marks", 45, 68], ["Description", 203, 244], ["HS code", 418, 448], ["Packages", 474, 510]]),
   line(562, [["kg", 542, 551]]),
-  line(544, [["BAYAN / RUSSIA / RFT-1104 / 1-", 45, 183], ["Sweet biscuits, butter flavour, 24 x 150 g per", 203, 394], ["190531", 418, 447], ["900", 492, 510], ["3,780", 525, 551]]),
+  line(544, [["KOLOS / RUSSIA / RFT-1104 / 1-", 45, 183], ["Sweet biscuits, butter flavour, 24 x 150 g per", 203, 394], ["190531", 418, 447], ["900", 492, 510], ["3,780", 525, 551]]),
   line(533, [["1400", 45, 66], ["carton", 203, 230], ["cartons", 477, 510]]),
-  line(514, [["BAYAN / RUSSIA / RFT-1104 / 1-", 45, 183], ["Wafers, chocolate cream, 24 x 45 g per carton", 203, 403], ["190532", 418, 449], ["500", 492, 510], ["760", 533, 551]]),
+  line(514, [["KOLOS / RUSSIA / RFT-1104 / 1-", 45, 183], ["Wafers, chocolate cream, 24 x 45 g per carton", 203, 403], ["190532", 418, 449], ["500", 492, 510], ["760", 533, 551]]),
   line(503, [["1400", 45, 66], ["cartons", 477, 510]]),
   line(472, [["The products described above were produced under official control, inspected before export, and found fit for", 45, 551]]),
 ], undefined);
@@ -74,9 +74,9 @@ describe("an issuer's name broken over the letterhead's lines after a whole word
   it("runs on in its own type size; an address or a department set smaller under it stays out", () => {
     const r = readRows("certificate", letterhead(["Ministry of Agriculture, Fisheries and Water Resources, Plant Protection", "Department"], "Plant Quarantine Office, Port of Sohar"));
     expect(r.issuingBody?.value).toBe("Ministry of Agriculture, Fisheries and Water Resources, Plant Protection Department");
-    const one = readRows("certificate", [sized(791, [["Public Authority of Agriculture Affairs and Fish Resources", 83, 429, 12.3]]),
-      sized(779, [["PA", 47, 66, 14.8], ["Plant Wealth Sector, Plant Quarantine Department", 83, 272, 8.1]]), sized(768, [["Al-Rabia, Russia", 83, 145, 8.1]])]);
-    expect(one.issuingBody?.value).toBe("Public Authority of Agriculture Affairs and Fish Resources");
+    const one = readRows("certificate", [sized(791, [["Ministry of Agriculture and Land Reclamation", 83, 325, 12.3]]),
+      sized(779, [["PA", 47, 66, 14.8], ["Central Administration of Plant Quarantine", 83, 238, 8.1]]), sized(768, [["Dokki, Giza, Egypt", 83, 163, 8.1]])]);
+    expect(one.issuingBody?.value).toBe("Ministry of Agriculture and Land Reclamation");
   });
 });
 describe("a column the reader names no field for, wrapping under each line (D628)", () => {
@@ -84,9 +84,9 @@ describe("a column the reader names no field for, wrapping under each line (D628
     line(672, [["Certificate no.", 46, 94], ["Date", 174, 190], ["Invoice", 303, 328], ["Country of origin", 432, 490]]),
     line(661, [["OM-PHY-26-07741", 46, 128], ["15 Nov 2026", 174, 228], ["ABF-INV-26-0612", 303, 381], ["Oman", 432, 458]]),
     line(558, [["Marks", 45, 68], ["Description", 179, 221], ["Botanical name", 362, 418], ["Packages", 475, 510], ["Net kg", 528, 551]]),
-    line(540, [["BAYAN / RUSSIA / ABF-0612", 45, 169], ["Fresh tomatoes, round, class I, 6 kg per", 179, 347], ["Solanum", 362, 400], ["2,200", 484, 510], ["13,200", 519, 551]]),
+    line(540, [["KOLOS / RUSSIA / ABF-0612", 45, 169], ["Fresh tomatoes, round, class I, 6 kg per", 179, 347], ["Solanum", 362, 400], ["2,200", 484, 510], ["13,200", 519, 551]]),
     line(529, [["/ 1-2600", 45, 81], ["carton", 179, 207], ["lycopersicum", 362, 420], ["cartons", 478, 510]]),
-    line(510, [["BAYAN / RUSSIA / ABF-0612", 45, 169], ["Fresh cherry tomatoes, 10 x 250 g", 179, 326], ["Solanum", 362, 400], ["400 cartons", 458, 510], ["1,000", 525, 551]]),
+    line(510, [["KOLOS / RUSSIA / ABF-0612", 45, 169], ["Fresh cherry tomatoes, 10 x 250 g", 179, 326], ["Solanum", 362, 400], ["400 cartons", 458, 510], ["1,000", 525, 551]]),
     line(499, [["/ 1-2600", 45, 81], ["punnets per carton", 179, 260], ["lycopersicum", 362, 420]]),
     line(469, [["This is to certify that the plants, plant products or other regulated articles described herein have been inspected", 48, 525]]),
   ]);

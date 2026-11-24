@@ -21,7 +21,7 @@ const waiting = () => st.shipments.filter((s) => s.broker === "tpartner" && !s.c
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
   resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT);
-  // (Mona can manage the team, so she can remove Khalid or take his licence off)
+  // (Marina can manage the team, so she can remove Alexey or take his licence off)
   COMMANDS.setAccess(st, orlov, "p-kozlova", { admin: true });
 });
 
@@ -43,7 +43,7 @@ describe("the last licensed broker, with files waiting for its approval", () => 
   });
   it("with another licensed broker added, each goes through", () => {
     COMMANDS.setAccess(st, orlov, "p-kozlova", { licence: "0384/00-02" });
-    // (a licence counts once Sila has checked it with customs: until then Khalid is still the only one)
+    // (a licence counts once Sila has checked it with customs: until then Alexey is still the only one)
     expect(code(() => COMMANDS.removeMember(st, kozlova, "p-orlov"))).toBe("licensed_first");
     const v = st.verifications.find((x) => x.person === "p-kozlova" && x.state === "pending_review")!;
     COMMANDS.decideVerification(st, { org: "sila", person: "p-grigorieva" }, v.id, true, "Checked with customs");

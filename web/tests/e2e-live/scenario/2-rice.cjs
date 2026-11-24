@@ -19,8 +19,8 @@ stage("rice", async (k) => {
   for (const l of f.lines) { l.produced = day(l.producedDays); l.expires = day(l.expiresDays); }
   f.invoiceNo = "SAA/EXP/26-27/0418"; f.marks = "KOLOS / RUSSIA / BASMATI";
 
-  const col = await k.as(C.SANABEL.colleague.email, /\/trade\//);
-  const imp = await k.as(C.SANABEL.personEmail, /\/trade\//);
+  const col = await k.as(C.KOLOS.colleague.email, /\/trade\//);
+  const imp = await k.as(C.KOLOS.personEmail, /\/trade\//);
   const brk = await k.as(C.BROKER.personEmail, /\/broker\//);
   const clerk = await k.as(C.BROKER.clerk.email, /\/broker\//);
   const officer = await k.as(C.CUSTOMS.spbOfficer.email, /\/customs\//);
@@ -31,7 +31,7 @@ stage("rice", async (k) => {
   // ---------------------------------------------------------------- the file
   const o = await F.openFile(col, f, { payment: /open account/i, bill: /^Electronic bill of lading/, mode: /^Sea$/, etd: D.etd, eta: D.eta, incoterm: "CFR", tag: "rice" });
   const id = o.id; ctx.rice = { id, sup: o.sup?.id, fwd: o.fwd?.id, supTok: o.supTok, fwdTok: o.fwdTok };
-  ok(/^SF-\d{2}-\d{5}$/.test(id ?? "") && o.s?.payment === "open" && o.s?.post === "spb" && !!o.supTok && !!o.fwdTok, `${C.SANABEL.colleague.name} opens ${id}: ${f.goods} from India on open account to Saint Petersburg, the supplier and the forwarder each on a link (${o.s?.payment}, ${o.s?.post}, ${!!o.supTok}, ${!!o.fwdTok})`);
+  ok(/^SF-\d{2}-\d{5}$/.test(id ?? "") && o.s?.payment === "open" && o.s?.post === "spb" && !!o.supTok && !!o.fwdTok, `${C.KOLOS.colleague.name} opens ${id}: ${f.goods} from India on open account to Saint Petersburg, the supplier and the forwarder each on a link (${o.s?.payment}, ${o.s?.post}, ${!!o.supTok}, ${!!o.fwdTok})`);
   await shot(col, "rice-file-opened");
   // a word to the supplier on the file, before anything is sent
   await F.message(col, `/trade/shipment/?id=${id}#messages`, "Dear Rajesh, file opened for PO SAN-PO-2026-118. Please upload the invoice, packing list and certificates here; the health certificate must carry the EIC verification code.", "Shree Annapurna");
@@ -173,8 +173,8 @@ stage("rice", async (k) => {
   const sig = F.item(await k.state(col), id, "SIG");
   ok(!sig || sig.state === "checked", `the importer's signature authentication comes from its company papers (${sig ? sig.state : "not asked per file"})`);
   // Rosselkhoznadzor's import permit is the importer's to bring, decided in Rosselkhoznadzor's own system: it puts it on the file with its reference
-  const rsnItem = F.item(await k.state(col), id, "Rosselkhoznadzor");
-  if (rsnItem) await F.onFile(col, "/trade/shipment/", id, rsnItem.label?.en ?? "Import permit (Rosselkhoznadzor)", await k.pdf("rice-rsn.pdf", C.russiaPaper(C.SANABEL, { title: "Agricultural import permit", titleRu: "Разрешение на ввоз подкарантинной продукции", number: "RSN-PR-26-30417", date: day(0), validUntil: day(30), issuer: "Federal Service for Veterinary and Phytosanitary Surveillance", issuerRu: "Россельхознадзор", text: "Permission to import 24,000 kg of milled rice from India, subject to phytosanitary inspection on arrival.", textRu: "Разрешает ввоз шлифованного риса из Индии." })),
+  const rsnItem = F.item(await k.state(col), id, "IMPPERMIT");
+  if (rsnItem) await F.onFile(col, "/trade/shipment/", id, rsnItem.label?.en ?? "Import permit (Rosselkhoznadzor)", await k.pdf("rice-rsn.pdf", C.russiaPaper(C.KOLOS, { title: "Agricultural import permit", titleRu: "Разрешение на ввоз подкарантинной продукции", number: "RSN-PR-26-30417", date: day(0), validUntil: day(30), issuer: "Federal Service for Veterinary and Phytosanitary Surveillance", issuerRu: "Россельхознадзор", text: "Permission to import 24,000 kg of milled rice from India, subject to phytosanitary inspection on arrival.", textRu: "Разрешает ввоз шлифованного риса из Индии." })),
     F.certFields("RSN-PR-26-30417", "Rosselkhoznadzor, plant resources", day(30), day(0)), "the importer");
   // the broker confirms the tariff codes it will declare
   await go(brk, `/broker/file/?id=${id}#goods`, 2000);
@@ -188,10 +188,10 @@ stage("rice", async (k) => {
   // the broker and its client talk outside any file, and on the file
   await go(brk, "/broker/messages/", 1500);
   await shot(brk, "rice-broker-messages");
-  await F.message(brk, `/broker/file/?id=${id}#messages`, "Abdulaziz, Rospotrebnadzor has booked samples on arrival. Please keep the truck for the cold store ready; we file as soon as the delivery order is in.");
+  await F.message(brk, `/broker/file/?id=${id}#messages`, "Anatoly, Rospotrebnadzor has booked samples on arrival. Please keep the truck for the cold store ready; we file as soon as the delivery order is in.");
   const heard = await until(imp, (st) => st.messages.some((m) => /cold store ready/.test(m.text.en)));
   ok(heard.messages.some((m) => /cold store ready/.test(m.text.en)), "the broker's message on the file reaches the importer");
-  await F.message(imp, `/trade/shipment/?id=${id}#messages`, "Thank you Hamad. The truck is booked with Gulf Cold Chain for the morning after discharge.");
+  await F.message(imp, `/trade/shipment/?id=${id}#messages`, "Thank you Grigory. The truck is booked with Neva Cold Chain for the morning after discharge.");
 
   // ---------------------------------------------------------------- arrival: the date firms up, the eBL surrendered, the delivery order
   await go(fw, `/request/?t=${fwTok}`);
@@ -224,7 +224,7 @@ stage("rice", async (k) => {
     ok(Object.values(took.docs).find((d) => d.number === f.bl)?.ebl?.state === "surrendered", `${f.agent.name} accepts the surrender, signed: the eBL is spent`);
   } else ok(false, `the agent has no surrender to accept: ${await seen(ag, 30)}`);
   const dor = C.certificate(null, { title: "Delivery order", number: "GBSA-DO-26-9881", date: day(0), issuer: f.agent.name, issuerColor: f.agent.color, lines: f.agent.addr,
-    text: `To the terminal operator, Saint Petersburg: please deliver container ${f.container} (${f.vessel} ${f.voyage}, B/L ${f.bl}) to ${C.SANABEL.name} or their broker ${C.BROKER.name}. Charges paid; eBL surrendered.` });
+    text: `To the terminal operator, Saint Petersburg: please deliver container ${f.container} (${f.vessel} ${f.voyage}, B/L ${f.bl}) to ${C.KOLOS.name} or their broker ${C.BROKER.name}. Charges paid; eBL surrendered.` });
   await F.onLink(ag, agReq?.token, "Delivery order", await k.pdf("rice-do.pdf", dor), async (p) => { await p.fill("#e-number", "GBSA-DO-26-9881"); }, f.agent.contact);
   await until(col, (st) => F.item(st, id, "DO")?.state === "checked");
   await F.release(col, id, [/^Customs/]);
@@ -247,7 +247,7 @@ stage("rice", async (k) => {
   await go(col, `/trade/shipment/?id=${id}#history`, 2000);
   await shot(col, "rice-history");
   // filed in the customs system with its number: Sila's part of the file ends there (docs/build/MVP-PLAN.md §1)
-  await k.filed(brk, id, "TD-26-0921", imp);
+  await k.filed(brk, id, "10216170/111026/0000921", imp);
   await shot(brk, "rice-filed");
   void [B];
 });

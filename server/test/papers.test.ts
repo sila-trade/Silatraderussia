@@ -26,7 +26,7 @@ let k = 0;
 const run = async (c: Caller, name: string, args: unknown[]) => deltaHolds(pool, await everyone(pool), () => execute(pool, c, name as never, args, `pp${k++}`));
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 40_000, sha256: n.padEnd(64, "0").replace(/[^0-9a-f]/g, "a").slice(0, 64) });
-const PAPER_TYPES = ["CR", "IL", "SIG", "CHAMBERCERT", "CBL", "EXTRACT"];
+const PAPER_TYPES = ["CR", "SIG", "CBL", "EXTRACT"];
 
 beforeAll(async () => {
   resetEnv();
@@ -42,23 +42,21 @@ describe("an importer registering", () => {
   const open = async () => (await run(imp, "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" }])).result as string;
 
   it("gives its papers before it opens a file", async () => {
-    const reg = (await run(system, "registerCompany", [{ kind: "trading", name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044",
-      person: { name: "Raisa Kondratieva", role: "General manager", email: "reem@bayanfoods.example" } }])).result as { org: string; person: string };
+    const reg = (await run(system, "registerCompany", [{ kind: "trading", name: "Baltika Foods Trading", cr: "1127847412233", city: "Saint Petersburg", email: "info@baltikafoods.example",
+      person: { name: "Raisa Kondratieva", role: "General manager", email: "r.kondratieva@baltikafoods.example" } }])).result as { org: string; person: string };
     imp = seat("trade", reg.org, reg.person);
     let st = await dbState(pool);
-    expect(papersMissing(st, reg.org)).toEqual(["CR", "IL", "SIG", "CHAMBERCERT"]);
+    expect(papersMissing(st, reg.org)).toEqual(["CR", "SIG"]);
     await expect(open()).rejects.toMatchObject({ refused: "papers_missing" });
     // registering's second step: each paper, its file and what it states
-    await run(imp, "addPaper", ["CR", pdf("bayan-cr"), { number: "CR 412233", issuingBody: "Federal Tax Service" }]);
-    await run(imp, "addPaper", ["IL", pdf("bayan-il"), { number: "IL-2026-120044", validUntil: day(300), issuingBody: "Ministry of Industry and Trade of the Russian Federation" }]);
-    await run(imp, "addPaper", ["SIG", pdf("bayan-sig"), { number: "TPP-SA-2026-55120", validUntil: day(300) }]);
+    await run(imp, "addPaper", ["CR", pdf("baltika-cr"), { number: "1127847412233", issuingBody: "Federal Tax Service" }]);
     await expect(open()).rejects.toMatchObject({ refused: "papers_missing" });
-    await run(imp, "addPaper", ["CHAMBERCERT", pdf("bayan-chamber"), { number: "TPP-M-412233", validUntil: day(80) }]);
+    await run(imp, "addPaper", ["SIG", pdf("baltika-sig"), { number: "SIG-2026-0412", validUntil: day(300) }]);
     st = await dbState(pool);
     expect(papersMissing(st, reg.org)).toEqual([]);
     // the KYB review has each paper beside the line it proves
     const v = st.verifications.find((x) => x.org === reg.org && !x.person)!;
-    expect(v.evidence.find((e) => e.label.en === "Import licence")?.doc).toBeTruthy();
+    expect(v.evidence.find((e) => e.label.en === "Commercial registration")?.doc).toBeTruthy();
     // and until Sila has verified the company, it opens no file
     await expect(open()).rejects.toMatchObject({ refused: "not_verified" });
     for (const c of handChecks(await dbState(pool), v)) await run(seat("admin", "sila", "p-grigorieva"), "checkByHand", [v.id, c.key]);
@@ -70,28 +68,28 @@ describe("an importer registering", () => {
     const st = await dbState(pool);
     const s = st.shipments.find((x) => x.id === file)!;
     expect(s.checklist.filter((i) => PAPER_TYPES.includes(i.type))).toEqual([]);
-    expect(docOf(st, s, "IL")?.number).toBe("IL-2026-120044");
-    // the licence holder check has the licence; it waits for the transport document only
+    expect(docOf(st, s, "CR")?.number).toBe("1127847412233");
+    // the consignee check has the importer's state registration; it waits for the transport document only
     expect(s.checks.find((c) => c.key === "consignee")).toMatchObject({ state: "pending", detail: { en: "Waiting for the transport document" } });
   });
 
-  it("a renewed licence is what its open files read", async () => {
-    await run(imp, "renewPaper", ["IL", pdf("bayan-il-2027"), { number: "IL-2027-120044", validUntil: day(600) }]);
+  it("a renewed authority to sign is what its open files read", async () => {
+    await run(imp, "renewPaper", ["SIG", pdf("baltika-sig-2027"), { number: "SIG-2027-0412", validUntil: day(600) }]);
     const st = await dbState(pool);
-    expect(docOf(st, st.shipments.find((x) => x.id === file)!, "IL")?.number).toBe("IL-2027-120044");
+    expect(docOf(st, st.shipments.find((x) => x.id === file)!, "SIG")?.number).toBe("SIG-2027-0412");
   });
 });
 
 describe("a brokerage registering", () => {
-  it("gives its registration, customs' licence, signatory and membership before it takes an appointment", async () => {
-    const reg = (await run(system, "registerCompany", [{ kind: "broker", name: "Podolsk Clearing", cr: "CR 610044", city: "Podolsk", email: "ops@podolsk-clearing.example", licence: "CB-2026-0711",
+  it("gives its registration, its entry in the register of customs representatives and its signatory before it takes an appointment", async () => {
+    const reg = (await run(system, "registerCompany", [{ kind: "broker", name: "Podolsk Clearing", cr: "1155074610044", city: "Podolsk", email: "ops@podolsk-clearing.example", licence: "CB-2026-0711",
       person: { name: "Filipp Vasiliev", role: "Licensed broker", email: "petrov@podolsk-clearing.example" } }])).result as { org: string; person: string };
     const broker = seat("broker", reg.org, reg.person);
-    expect(papersMissing(await dbState(pool), reg.org)).toEqual(["CR", "CBL", "SIG", "CHAMBERCERT"]);
+    expect(papersMissing(await dbState(pool), reg.org)).toEqual(["CR", "CBL", "SIG"]);
     // an importer asks it; it answers once its papers are in
     await run(seat("trade", "gorizont", "p-sokolova"), "appointBroker", [reg.org, true]);
     await expect(run(broker, "acceptAppointment", ["gorizont"])).rejects.toMatchObject({ refused: "papers_missing" });
-    for (const [t, n] of [["CR", "CR 610044"], ["CBL", "CB-2026-0711"], ["SIG", "TPP-SA-2026-61004"], ["CHAMBERCERT", "TPP-M-610044"]])
+    for (const [t, n] of [["CR", "1155074610044"], ["CBL", "CB-2026-0711"], ["SIG", "SIG-2026-61004"]])
       await run(broker, "addPaper", [t, pdf(`podolsk-${t.toLowerCase()}`), { number: n, validUntil: day(300) }]);
     // then Sila verifies it, and it answers
     await expect(run(broker, "acceptAppointment", ["gorizont"])).rejects.toMatchObject({ refused: "not_verified" });
@@ -108,10 +106,10 @@ describe("files opened while the papers were a shipment's", () => {
     const st = await dbState(pool);
     const open = st.shipments.find((s) => s.importer === "gorizont" && s.declaration.state === "not_ready" && !s.cancelled)!;
     const filed = st.shipments.find((s) => s.declaration.state === "approved")!;
-    const paper = st.papers.find((p) => p.org === "gorizont" && p.type === "IL")!;
+    const paper = st.papers.find((p) => p.org === "gorizont" && p.type === "CR")!;
     const old = (id: string, type: string) => ({ key: type, type, label: { en: type }, owner: "gorizont", due: "before_declaration", state: "checked", rule: `B-${type}`, layer: "baseline", addedBy: "rules", fromPapers: true, doc: paper.doc });
     for (const s of [open, filed]) {
-      await pool.query("update shipments set data = jsonb_set(data, '{checklist}', (data->'checklist') || $2::jsonb) where id = $1", [s.id, JSON.stringify([old(s.id, "IL"), old(s.id, "CR")])]);
+      await pool.query("update shipments set data = jsonb_set(data, '{checklist}', (data->'checklist') || $2::jsonb) where id = $1", [s.id, JSON.stringify([old(s.id, "SIG"), old(s.id, "CR")])]);
     }
     expect(await movePapersToAccounts(pool)).toBeGreaterThan(0);
     const after = await dbState(pool);

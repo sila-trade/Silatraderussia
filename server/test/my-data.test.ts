@@ -24,7 +24,7 @@ afterAll(async () => { await app.close(); await close(); });
 
 describe("my data", () => {
   it("gives the person their account, seats, sessions, the documents they sent and the messages they wrote, and nobody else's", async () => {
-    const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('orlov@mydata.example', 'Khalid', now()) returning id")).rows[0].id;
+    const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('orlov@mydata.example', 'Alexey Orlov', now()) returning id")).rows[0].id;
     await pool.query("update people set user_id = $1 where id = 'p-orlov'", [user]);
     const token = (await createSession(pool, user, { mfaDone: true, person: "p-orlov" })).token;
     const res = await app.inject({ method: "GET", url: "/api/auth/my-data", cookies: { sila_session: token } });

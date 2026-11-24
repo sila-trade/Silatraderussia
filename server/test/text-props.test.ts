@@ -16,15 +16,15 @@ describe("nothing said twice", () => {
   });
   it("the bank named for a collection reads that its documents come once it agrees once, whatever the line says", () => {
     // (the line as it was, saying what the request says too: run K, 10 November)
-    const m = workflowMail({ kind: "collection_asked", subject: { en: "Qurain names you as its bank for the collection · SF-1" },
-      body: { en: "Handle it, or decline it. Qurain Industrial's documents come to you once you agree to handle it." },
+    const m = workflowMail({ kind: "collection_asked", subject: { en: "Kirovsk names you as its bank for the collection · SF-1" },
+      body: { en: "Handle it, or decline it. Kirovsk Industrial's documents come to you once you agree to handle it." },
       url: "https://sila.example/r", to: { en: "Sila Test Bank" }, link: true }, "en");
     expect(m.text.match(/documents come to you once you agree/g)).toHaveLength(1);
     // (and with the line as it is now, what comes, never what to do: actions.ts nameBank)
-    const now = workflowMail({ kind: "collection_asked", subject: { en: "Qurain names you as its bank for the collection · SF-1" },
-      body: { en: "Qurain Industrial's documents come to you for collection once you agree to handle it." },
+    const now = workflowMail({ kind: "collection_asked", subject: { en: "Kirovsk names you as its bank for the collection · SF-1" },
+      body: { en: "Kirovsk Industrial's documents come to you for collection once you agree to handle it." },
       url: "https://sila.example/r", to: { en: "Sila Test Bank" }, link: true }, "en");
-    for (const block of now.text.split("— — —")) expect(repeatedSentence(block, ["Qurain Industrial", "Qurain"])).toBeUndefined();
+    for (const block of now.text.split("— — —")) expect(repeatedSentence(block, ["Kirovsk Industrial", "Kirovsk"])).toBeUndefined();
     expect(m.text).toMatch(/Agree to handle the collection under your reference, or decline it with your reason\./);
   });
   it("every e-mail's request has as many sentences in Russian as in English, so both are cut alike", () => {
@@ -56,11 +56,11 @@ describe("no stranger named", () => {
   it("finds a company that has never had a part in the file, not one inside a longer name", () => {
     const orgs = {
       a: { id: "a", kind: "carrier", name: { en: "Shatura Shipping Agency" }, short: { en: "Shatura Shipping Agency" } },
-      b: { id: "b", kind: "carrier", name: { en: "Qurain Shipping Agency k1" }, short: { en: "Qurain Shipping Agency k1" } },
+      b: { id: "b", kind: "carrier", name: { en: "Kirovsk Shipping Agency k1" }, short: { en: "Kirovsk Shipping Agency k1" } },
     } as never;
     const s = { id: "SF-1", importer: "i", exporter: "e", agent: "b", checklist: [], docs: [] } as never;
     expect(strangersNamed({ orgs, docs: {} }, s, "Shatura Shipping Agency issues the delivery order", new Set())).toEqual(["Shatura Shipping Agency"]);
-    expect(strangersNamed({ orgs, docs: {} }, s, "Qurain Shipping Agency k1 issues the delivery order", new Set())).toEqual([]);
+    expect(strangersNamed({ orgs, docs: {} }, s, "Kirovsk Shipping Agency k1 issues the delivery order", new Set())).toEqual([]);
     expect(strangersNamed({ orgs, docs: {} }, s, "Shatura Shipping Agency issued it before", new Set(["a"]))).toEqual([]);
   });
 });
@@ -103,16 +103,16 @@ describe("a page says each thing once, measured alike in both languages", () => 
   });
   it("a sentence under a lead that says it, or says it and more, is left out, however few its words (manual run 24)", () => {
     // (the collecting bank's step in hand on a draft the importer marked paid: two words each once the names are set aside)
-    const names = ["Bayan Foods Trading", "Avícola Campos Verdes S.A."];
-    const lead = "Record the draft's payment\nIt fell due on 17 Nov 2026. Bayan Foods Trading marked it paid on 17 Nov 2026. Once the funds are with you, record the payment, then remit the proceeds to Avícola Campos Verdes S.A.";
-    expect(leftToSay("Bayan Foods Trading marked it paid on 17 Nov 2026. Once the funds are with you, record the payment.", lead, names)).toBe("");
+    const names = ["Gorizont Trade", "Avícola Campos Verdes S.A."];
+    const lead = "Record the draft's payment\nIt fell due on 17 Nov 2026. Gorizont Trade marked it paid on 17 Nov 2026. Once the funds are with you, record the payment, then remit the proceeds to Avícola Campos Verdes S.A.";
+    expect(leftToSay("Gorizont Trade marked it paid on 17 Nov 2026. Once the funds are with you, record the payment.", lead, names)).toBe("");
     // (another day, or a word the lead doesn't say, is something more)
-    expect(leftToSay("Bayan Foods Trading marked it paid on 18 Nov 2026.", lead, names)).toBe("Bayan Foods Trading marked it paid on 18 Nov 2026.");
+    expect(leftToSay("Gorizont Trade marked it paid on 18 Nov 2026.", lead, names)).toBe("Gorizont Trade marked it paid on 18 Nov 2026.");
     // a line the measure doesn't read as sentences (it opens as a label does) is kept, never dropped unread: the seller's
     // lead under a credit, "Needed now: the goods have shipped. Under credit …", lost the credit's last day with it
     const credit = "Needed now: the goods have shipped. Under credit LC-26-QB-01188, the documents were due at Severny Kapital Bank by 12 Oct 2026.";
     expect(leftToSay(credit, "Each goes to the bank as it comes in. Last day: 12 Oct 2026.", ["Severny Kapital Bank"])).toBe(credit);
-    expect(leftToSay("Bayan Foods Trading marked it unpaid.", lead, names)).toBe("Bayan Foods Trading marked it unpaid.");
+    expect(leftToSay("Gorizont Trade marked it unpaid.", lead, names)).toBe("Gorizont Trade marked it unpaid.");
   });
   it("a company's name ending a sentence ends it: what the card under a lead says is left out (D467)", () => {
     const names = ["Gorizont Trading Co.", "Severny Kapital Bank"];
@@ -135,7 +135,7 @@ describe("a page says each thing once, measured alike in both languages", () => 
     expect(leftToSay("The bank holds the Document.", "The bank holds the Document's copy.", [], ["Document"])).toBe("");
   });
   it("a party's own words, quoted, are one unit: gone whole where said below, kept whole where only part is (manual run E5, F32, F41)", () => {
-    const names = ["Bayan Foods Trading", "Baltic Trade Bank", "PT Sinar Kertas Nusantara"];
+    const names = ["Gorizont Trade", "Baltic Trade Bank", "PT Sinar Kertas Nusantara"];
     // (the bank's lead over the amendment asked, the request on the credit's row below it: the quotation goes whole,
     // never its first sentence alone with a stray quotation mark left)
     const lead = "\"Extend the latest shipment date to 10 November. The vessel JAVA MERIDIAN 051W sails on 7 November.\" Send the amended credit with its amendment number, or decline the request with your reason.";
@@ -147,13 +147,13 @@ describe("a page says each thing once, measured alike in both languages", () => 
     const ru = "«Продлите последний срок отгрузки до 10 ноября. Судно JAVA MERIDIAN выходит 7 ноября». Направьте измененный аккредитив с номером изменения или отклоните запрос с указанием причины.";
     expect(leftToSay(ru, "Продлите последний срок отгрузки до 10 ноября. Судно JAVA MERIDIAN выходит 7 ноября.", names)).toBe("Направьте измененный аккредитив с номером изменения или отклоните запрос с указанием причины.");
     // (the seller's link page on the credit's cancellation: the importer's reason quoted in the lead and in the card)
-    const why = "Baltic Trade Bank asks on behalf of Bayan Foods Trading: \"Our customer cancelled the order this paper was for.\" If you agree, the credit ends.";
-    const card = "Bayan Foods Trading asked on 17 Nov 2026: \"Our customer cancelled the order this paper was for.\" Baltic Trade Bank sent it to you on 17 Nov 2026.";
+    const why = "Baltic Trade Bank asks on behalf of Gorizont Trade: \"Our customer cancelled the order this paper was for.\" If you agree, the credit ends.";
+    const card = "Gorizont Trade asked on 17 Nov 2026: \"Our customer cancelled the order this paper was for.\" Baltic Trade Bank sent it to you on 17 Nov 2026.";
     expect(leftToSay(why, card, names)).toBe("If you agree, the credit ends.");
     expect(saidTwiceOnPage([{ where: "the lead", lines: [why] }, { where: "the card", lines: [card] }], names)).toBeDefined();
     // (another reason quoted is another thing; a short value quoted is no one's words)
-    expect(saidTwiceOnPage([{ where: "the lead", lines: [why] }, { where: "the card", lines: ["Bayan Foods Trading asked on 17 Nov 2026: \"The goods were sold elsewhere before shipment.\""] }], names)).toBeUndefined();
-    expect(saidTwiceOnPage([{ where: "a", lines: ["Sila read the consignee as \"Bayan\", with 60% confidence."] }, { where: "b", lines: ["The consignee reads \"Bayan\" on the invoice."] }], names)).toBeUndefined();
+    expect(saidTwiceOnPage([{ where: "the lead", lines: [why] }, { where: "the card", lines: ["Gorizont Trade asked on 17 Nov 2026: \"The goods were sold elsewhere before shipment.\""] }], names)).toBeUndefined();
+    expect(saidTwiceOnPage([{ where: "a", lines: ["Sila read the consignee as \"Gorizont\", with 60% confidence."] }, { where: "b", lines: ["The consignee reads \"Gorizont\" on the invoice."] }], names)).toBeUndefined();
   });
   it("works out its lists of names once, not for every sentence (D465)", () => {
     // (every plan runs this measure over a thousand companies' and documents' names: sorted again for every sentence, the

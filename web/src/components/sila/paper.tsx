@@ -99,7 +99,7 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
       <div className="mx-4 grid grid-cols-1 border-s border-t border-line-strong @md:grid-cols-2 @xl:mx-7">
         {isGoods && <>
           <Box label={say(PAPER_UI.exporterSeller)}>{L(st.orgs[ship?.exporter ?? doc.issuer]?.name ?? { en: "—", ru: "—" })}</Box>
-          <Box label={say(PAPER_UI.consigneeBuyer)}>{L(imp?.name ?? { en: "—", ru: "—" })}{imp?.ids.importLicence && <div className="text-[11.5px] text-muted">{say(DOC.IL.name)} {imp.ids.importLicence}</div>}</Box>
+          <Box label={say(PAPER_UI.consigneeBuyer)}>{L(imp?.name ?? { en: "—", ru: "—" })}</Box>
           {/* the origin as the invoice states it: on each line, it stands for the certificate of origin
               (ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23) */}
           {doc.type === "INV" && lines.length > 0 && <Box label={say(PAPER_UI.origin)}>{said.length ? listIn(said.map((cc) => L(COUNTRY[cc] ?? { en: cc })), lang, { and: false }) : say(PAPER_UI.notStated)}{said.length > 0 && !statesOrigin(doc) && <div className="text-[11.5px] text-muted">{say(PAPER_UI.notOnEveryLine)}</div>}</Box>}

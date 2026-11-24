@@ -25,7 +25,7 @@ function quoteSpans(l: string): [number, number][] {
 /**
  * One line's sentences (never inside brackets: "(Decree 24. Stockholm Convention)" is one sentence's reference, not two).
  * A party's own words, quoted, are one unit however many sentences they hold, and end the sentence that quotes them where
- * they end with a stop: `Bayan Foods Trading asks: "Extend the date. The vessel sails on 7 November." Send …` is two
+ * they end with a stop: `Gorizont Trade asks: "Extend the date. The vessel sails on 7 November." Send …` is two
  * sentences, never cut inside the quotation (manual run E5, F32: the bank's lead lost the request's first sentence, said
  * on the row below, and kept a stray quotation mark). `quoted` false: the quotation's own sentences each on their own.
  */
@@ -77,7 +77,7 @@ export function repeatedSentence(raw: string, rawNames: string[] = [], strict = 
 }
 /**
  * A message's line that starts in lower case, a fragment read as it stands under its title: "arrived 11 Nov" under "New
- * dates", "by Qurain Shipping Agency" under "Delivery order submitted" (run K3's e-mails, 10 November). A name that
+ * dates", "by Kirovsk Shipping Agency" under "Delivery order submitted" (run K3's e-mails, 10 November). A name that
  * starts so ("eBL EBL-4 issued") is its own.
  */
 export function lowerStart(text: string): string | undefined {
@@ -100,7 +100,7 @@ export function saidTwiceOnPage(items: { where: string; heading?: string; lines:
   })).filter((y) => y.w.length >= 3);
   // (a party's own words, quoted, are one thing: quoted twice on a page they are said twice, whatever each sentence
   // says around them; the seller's link page quoted the importer's reason to cancel in its lead and in the card under
-  // it, "the bank asks on behalf of …: "…"" over "Bayan Foods Trading asked on 17 Nov 2026: "…"", manual run E5, F41)
+  // it, "the bank asks on behalf of …: "…"" over "Gorizont Trade asked on 17 Nov 2026: "…"", manual run E5, F41)
   const quotedBoth = (x: string[][], y: string[][]) => x.some((a) => y.some((b) => sameQuote(a, b)));
   for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++)
     // (rows of one list each say their own facts the same way, "Asked by customs · From you": never one thing twice)
@@ -153,7 +153,7 @@ export function leftToSay(line: string, said: string, rawNames: string[] = [], r
   return own.text.split(/\n+/).flatMap((l) => (unread(l) ? [{ x: l.trim(), keep: true }] : splitLine(l).map((x) => ({ x, keep: false })))).filter(({ x, keep }) => {
     if (keep) return !!x;
     // (the same, by the page check's measure; or nothing more than one sentence said already, its words and its figures
-    // all in it: "Bayan Foods Trading marked it paid on 17 Nov 2026. Once the funds are with you, record the payment."
+    // all in it: "Gorizont Trade marked it paid on 17 Nov 2026. Once the funds are with you, record the payment."
     // under a lead saying both and then whom to remit to, two words each once the names are set aside, so the measure
     // kept them: manual run 24)
     // (a sentence quoting a party goes whole where what it quotes is said below, and stays whole where only part of it

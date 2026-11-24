@@ -351,9 +351,9 @@ describe("documents beyond the law's", () => {
     const id = open();
     proforma(id);
     // the supplier asks the importer: on the importer's list, as asked by the supplier, and the importer is told
-    COMMANDS.askDocument(st, sup, id, "OTHER", "gorizont", "Copy of the import licence");
+    COMMANDS.askDocument(st, sup, id, "OTHER", "gorizont", "Copy of the warehouse lease");
     const it = file(id).checklist.find((i) => i.addedBy === "asked" && i.owner === "gorizont")!;
-    expect(it).toMatchObject({ label: { en: "Copy of the import licence" }, asker: "ningbo" });
+    expect(it).toMatchObject({ label: { en: "Copy of the warehouse lease" }, asker: "ningbo" });
     expect(told("gorizont", /Everbright|asks you for a document/i)).toBe(true);
     // not of itself, not of customs
     expect(refusal(() => COMMANDS.askDocument(st, sup, id, "OTHER", "ningbo", "Anything"))).toBe("not_on_file");

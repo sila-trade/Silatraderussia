@@ -48,9 +48,9 @@ describe("asking to join customs from a head's link", () => {
     const link = COMMANDS.openJoinLink(st, officer, { domain: "customs.gov.ru" }) as string;
     // the address must be at the link's domain, and nobody already there
     expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Semyon Antonov", email: "salem@gmail.com" }))).toBe("join_domain_only");
-    expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Abdullah", email: "A.Vasiliev@customs.gov.ru" }))).toBe("already_on_team");
-    const ask = COMMANDS.askToJoin(st, system, link, { name: "Semyon Antonov", email: "s.alajmi@customs.gov.ru", title: "Customs inspector, HQ", lang: "ru" }) as string;
-    expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Salem", email: "S.ALAJMI@customs.gov.ru" }))).toBe("join_waiting");
+    expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Andrey", email: "A.Vasiliev@customs.gov.ru" }))).toBe("already_on_team");
+    const ask = COMMANDS.askToJoin(st, system, link, { name: "Semyon Antonov", email: "s.antonov@customs.gov.ru", title: "Customs inspector, HQ", lang: "ru" }) as string;
+    expect(refusal(() => COMMANDS.askToJoin(st, system, link, { name: "Semyon", email: "S.ANTONOV@customs.gov.ru" }))).toBe("join_waiting");
     // every head hears of it, whatever its post; the officer who sent the link doesn't decide
     for (const h of ["p-petrov", "p-novorossiysk", "p-airport"]) expect(st.notices.some((x) => x.person === h && /Semyon Antonov asks to join customs/.test(x.title.en))).toBe(true);
     expect(st.notices.find((x) => x.person === "p-petrov" && /asks to join/.test(x.title.en))?.body.en).toMatch(/from Artem Vasiliev's link/);
@@ -60,7 +60,7 @@ describe("asking to join customs from a head's link", () => {
     expect(canDecideJoin(st, officer, ask)).toBe(false);
     expect(refusal(() => COMMANDS.decideJoin(st, officer, ask, true))).toBe("not_head");
     const p = COMMANDS.decideJoin(st, other, ask, true) as string;
-    expect(st.people[p]).toMatchObject({ org: "fts", email: "s.alajmi@customs.gov.ru", role: { en: "Customs inspector, HQ" } });
+    expect(st.people[p]).toMatchObject({ org: "fts", email: "s.antonov@customs.gov.ru", role: { en: "Customs inspector, HQ" } });
     expect(st.people[p].post).toBeUndefined();
     expect(st.people[p].admin).toBeUndefined();
     expect(st.people[p].invited).toBeTruthy();

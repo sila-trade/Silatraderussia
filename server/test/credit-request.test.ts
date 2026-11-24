@@ -2,7 +2,6 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { creditDetails } from "@core/credit";
-import { paperOf } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -95,9 +94,8 @@ describe("goods that need an import permit before they ship, under a credit", ()
 });
 
 describe("the request for a credit", () => {
-  it("carries the pro-forma, which goes nowhere else; Russia licenses no importer, so no import licence goes with it", () => {
+  it("carries the pro-forma, which goes nowhere else", () => {
     const { id, bank } = asked();
-    expect(paperOf(st, "gorizont", "IL")).toBeUndefined();
     const pf = item(id, "PROFORMA")!.doc!;
     expect(seesDoc(st, file(id), bank, pf)).toBe(true);
     expect(seesDoc(st, file(id), "ningbo", pf)).toBe(true);

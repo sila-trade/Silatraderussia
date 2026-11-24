@@ -350,7 +350,7 @@ describe("each working page draws from its model", () => {
 });
 
 describe("where a person chooses to work (seats-page.ts)", () => {
-  const seat = (person: string, ws: "trade" | "broker" | "customs" | "agency", post: string | null = null) => ({ person, ws, post, name: b("Mona"), orgName: b(person) });
+  const seat = (person: string, ws: "trade" | "broker" | "customs" | "agency", post: string | null = null) => ({ person, ws, post, name: b("Marina"), orgName: b(person) });
   it("the regulators fold beside the companies, and are listed when they are all there is", () => {
     const both = seatsPage([seat("a", "trade"), seat("c", "customs", "spb"), seat("d", "agency")], "c");
     expect(both.companies.map((x) => x.data.person)).toEqual(["a"]);
@@ -358,7 +358,7 @@ describe("where a person chooses to work (seats-page.ts)", () => {
     expect(both.regulators?.data.here).toBe(true);
     const only = seatsPage([seat("c", "customs", "spb")], null);
     expect(only.regulators).toBeUndefined();
-    expect(only.companies[0].line.en).toBe("Customs · Big Port of Saint Petersburg · Mona");
+    expect(only.companies[0].line.en).toBe("Customs · Big Port of Saint Petersburg · Marina");
   });
   it("a seat's line doesn't say again what its company's name says (D492)", () => {
     const admin = seatsPage([{ person: "p-admin", ws: "admin" as never, post: null, name: b("Sila admin"), orgName: b("Sila") }], null);

@@ -45,7 +45,7 @@ describe("request links sealed at rest", () => {
   });
 
   it("the importer still sees each link, the party still opens the file with it, and a new link is stored sealed", async () => {
-    const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('e.sokolova@gorizont-trade.ru', 'Fatima', now()) returning id")).rows[0].id;
+    const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('e.sokolova@gorizont-trade.ru', 'Elena Sokolova', now()) returning id")).rows[0].id;
     await pool.query("update people set user_id = $1 where id = 'p-sokolova'", [user]);
     const s = await createSession(pool, user, { mfaDone: true, person: "p-sokolova" });
     const call = (method: "GET" | "POST", url: string, body?: unknown) => app.inject({ method, url, payload: body as object, cookies: { sila_session: s.token }, headers: { "x-sila-csrf": csrfFor(config.APP_SECRET, s.id) } });

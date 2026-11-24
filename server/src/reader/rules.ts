@@ -591,7 +591,7 @@ function table(rows: Row[]): { cols: Col[]; body: Row[]; total?: Row } | undefin
     // prose under the table: one run of words from the description's side across the next heading
     if (row.cells.length === 1 && row.cells[0].x0 < edge - 6 && row.cells[0].x1 > edge + 6 && !TOTAL_ROW.test(row.cells[0].s)) break;
     // or a sentence of its own after a gap, figure-less and ending on its full stop ("Goods exported from the Kingdom of
-    // Saudi Arabia to the State of Russia by road."), however far it runs: manual run M5 F58 took it into the line
+    // Saudi Arabia to the Russian Federation by road."), however far it runs: manual run M5 F58 took it into the line
     if (body.length && row.cells.length === 1 && rows[r - 1].y - row.y > 2.2 * Math.max(row.h, rows[r - 1].h) && !/\d/.test(row.cells[0].s)
       && /\.$/.test(row.cells[0].s.trim()) && row.cells[0].s.trim().split(/\s+/).length >= 6) break;
     // or one starting under a heading left of the description and running across it (a certificate's attestation under
@@ -1859,8 +1859,11 @@ const FIELDS = SCALARS, LINE = LINE_FIELDS;
 
 // ---------------------------------------------------------------- a customs declaration's printout
 
-/** The labels a declaration's own number is printed under: the temporary number the customs system gives on submission first. */
-const DECL_NO = /^((temporary |temp\.? |provisional )?(customs )?declaration (no|nr|number|#)\.?|(temp\.? )?dec\.? ?no\.?|رقم البيان( الجمركي)?( المؤقت)?|البيان( الجمركي)? المؤقت( رقم)?|رقم البيان المؤقت)$/;
+/** The labels a declaration's registration number is printed under (the customs system's printout, the release decision). */
+const DECL_NO = /^((регистрационный )?(номер|№) (дт|декларации( на товары)?|таможенной декларации)|дт( №| no)?|декларация на товары( №| no)?|(customs |goods )?declaration (no|nr|number|#)\.?|(dt |declaration )?registration (no|number)\.?|dec\.? ?no\.?)$/u;
+/** A goods declaration's registration number as customs gives it (box A): the customs office's code, the day of
+ * registration (DDMMYY) and its number that day, "10216170/231126/3012345" (Решение Комиссии ТС № 257, графа А). */
+const DT_NO = /(?<![\d/])\d{8}\/\d{6}\/\d{7}(?![\d/])/;
 
 /**
  * The declaration number on a printout of a filed declaration (the customs system's page, saved or photographed): read by the
@@ -1875,7 +1878,10 @@ export async function readDeclarationNo(bytes: Buffer, ocr?: OcrConfig, fetcher?
   }
   const rows: Row[] = lines.map((l) => ({ page: l.page, y: l.y, h: Math.max(...l.words.map((w) => w.h)), cells: cellsOf(l), text: l.text }));
   const no = labeled(rows, DECL_NO, false, reference) ?? labeled(rows, DECL_NO, true, reference);
-  const n = no?.s.split(/\s+/)[0].replace(/^[#:]+/, "").trim();
-  return n && /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(n) ? { number: n.toUpperCase(), conf: no!.conf } : {};
+  const n = no?.s.split(/\s+/)[0].replace(/^[#:№]+/, "").trim();
+  if (n && /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(n)) return { number: n.toUpperCase(), conf: no!.conf };
+  // (no label: the number in box A, by its own shape)
+  const row = rows.find((r) => DT_NO.test(r.text));
+  return row ? { number: DT_NO.exec(row.text)![0], conf: Math.min(0.9, ...row.cells.map((c) => c.c)) } : {};
 }
 

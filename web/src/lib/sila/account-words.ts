@@ -10,10 +10,11 @@ import { fmtDate } from "../format";
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 const on = (iso: string) => b(fmtDate(iso, "en"), fmtDate(iso, "ru"));
 
-/** The company's papers Sila holds: a brokerage's licence, a trader's import licence and chamber membership. */
+/** The company's papers Sila holds: its state registration and its signatories' authority; a brokerage's entry in the
+ * register of customs representatives besides. */
 export const companyPapersWords = (broker: boolean, org: string): Bi => broker
   ? fragment(msg("account.companyPapersWords.1", { same: { code: `${org}` } }))
-  : b(`${org}'s registration, import licence, signatories and chamber membership, as Sila holds them.`, `Выписка из ЕГРЮЛ и полномочия подписантов компании ${org}, как их хранит Sila.`);
+  : b(`${org}'s state registration and its signatories' authority, as Sila holds them.`, `Выписка из ЕГРЮЛ и полномочия подписантов компании ${org}, как их хранит Sila.`);
 
 /** When an authenticator app was set up, or a passkey added. */
 export const setUpOnWords = (at: string): Bi => renderBi(msg("account.setUpOnWords.1", { at: { text: on(at) } }));

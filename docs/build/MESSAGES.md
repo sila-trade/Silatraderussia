@@ -275,9 +275,7 @@ for the file's particulars.
 | {name} withdrew the file · {file} |  | notice only |
 | Another government agency: Released · {file} |  | update |
 | Cancelled · {file} |  | update |
-| Communication and Information Technology Regulatory Authority (Roskomnadzor): Released · {file} |  | update |
 | Declaration approved · {file} |  | update |
-| Directorate General of Civil Aviation (DGCA): Released · {file} |  | update |
 | Filed in the customs system · {file} |  | update |
 | Ministry of Communications: Released · {file} |  | update |
 | Ministry of Defence: Released · {file} |  | update |
@@ -529,13 +527,11 @@ for the file's particulars.
 | Commercial invoice corrected · {file} |  | update |
 | Commercial invoice needs correction · {file} |  | update |
 | Commercial invoice submitted · {file} |  | received |
-| Communication and Information Technology Regulatory Authority (Roskomnadzor): Released · {file} |  | update |
 | Declaration approved · {file} |  | update |
 | Declaration of conformity needs correction · {file} |  | correction, update |
 | Delivery order corrected · {file} |  | update |
 | Delivery order sent back to {name} · {file} |  | notice only |
 | Delivery order submitted · {file} |  | received |
-| Directorate General of Civil Aviation (DGCA): Released · {file} |  | update |
 | Documents needed changed · {file} |  | notice only |
 | eBL {ref} from {name} |  | notice only |
 | eBL {ref} from {name} · {file} |  | ebl |

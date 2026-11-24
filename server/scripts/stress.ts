@@ -193,8 +193,8 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
     if (!c.org) return fail(`${c.name}: no company in its own state`);
     for (const type of papersFor(st.orgs[c.org])) {
       const number = `${type}-${RUN}-${c.i}`;
-      const f = await upload(c.b, await pdf([type === "CR" ? "Federal Tax Service" : "Chamber of Commerce and Industry of the Russian Federation", c.name, `No. ${number}`, "Valid until 2027-06-30"]), `${type}.pdf`);
-      if (f) await cmd(c.b, "addPaper", [type, f, { number, issuingBody: type === "CR" ? "Federal Tax Service" : type === "IL" ? "Ministry of Industry and Trade of the Russian Federation" : "Chamber of Commerce and Industry of the Russian Federation", validUntil: "2027-06-30T00:00:00.000Z" }, {}]);
+      const f = await upload(c.b, await pdf([type === "CR" ? "Federal Tax Service" : c.name, c.name, `No. ${number}`, "Valid until 2027-06-30"]), `${type}.pdf`);
+      if (f) await cmd(c.b, "addPaper", [type, f, { number, issuingBody: type === "CR" ? "Federal Tax Service" : type === "CBL" ? "Federal Customs Service" : c.name, validUntil: "2027-06-30T00:00:00.000Z" }, {}]);
     }
   });
   // ---------------------------------------------------------------- 4. Sila's reviewer verifies each, every paper checked by hand

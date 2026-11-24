@@ -31,6 +31,15 @@ const NAMES = new RegExp([
   "\\bAl-(?:Sabah|Mutairi|Enezi|Ajmi|Azmi|Kandari|Rashidi|Shammari|Hajri|Fadhli|Mutawa|Ghanim|Qattan|Otaibi|Mirqab|Wafra|Sanabel|Dhow|Waha|Sour|Rayan|Bahar|Wazzan|Nakheel|Rawabi|Fanar|Rimal|Roumi|Bloushi|Shatti|Qurain|Najm|Rifai)\\b",
   "\\b(?:Salmiyah?|Jahra|Ahmadi|Fahaheel|Shamiya|Farwaniya|Jabriya|Rumaithiya|Mangaf|Fintas|Mahboula|Khaitan|Kaifan)\\b", "\\bWafrah?\\b", "\\bQibla\\b", "\\bMirqab\\b", "Sharhan", "Pearl Gulf", "Gulf Horizon", "\\bAgility\\b", "\\bArdiya\\b", "\\bMishref\\b",
   "p-(?:fatima|noura|khalid|yousef|enezi|dalal|mariam|faisal|bader|hamad|saud)\\b",
+  // and as e-mails and domains wrote them, the companies the demo and the scenarios first had, their papers and the
+  // bodies they dealt with (the owner, 24 November: none of it stays)
+  "(?<![a-z])al(?:sabah|mutairi|enezi|ajmi|azmi|kandari|rashidi|shammari|hajri|fadhli|mutawa|ghanim|qattan|otaibi|mirqab|sanabel|rawabi|fanar|wazzan|wafra)\\b",
+  "\\b(?:saad\\.azmi|a\\.enezi)\\b", "-kw\\.example", "\\.kw@", "hscode-kw", "\\+965", "Bayan Foods", "\\bKASCO\\b", "Plant Wealth",
+  "Environment Public Authority", "Rodent Control", "\\bG-mark\\b", "\\bGSO\\b", "Abdullah Al[- ]Ahmad",
+  "Public Authority of Agriculture", "Communication and Information Technology Regulatory", "Directorate General of Civil Aviation",
+  "State of Russia", "Doha Port", "\\bSanabel\\b", "\\bRawabi\\b", "Gulf (?:Cold Chain|Crescent|Heavylift|Gateway|Insurance)",
+  "bayanfoods", "bayan-(?:imports|logistics)", "BAYAN / ", "Qurain", "fahaheel", "mishref", "Najd Customs", "najd-clearing",
+  "Temporary declaration", "temporary declaration", "Renew your import licence", "your import licence", "Chamber membership", "chamber membership",
 ].join("|"), "i");
 // (the ids, as the code writes them: lower case, where the names above are matched in any case)
 const IDS = /(?<![\w-])(?:gulf|mirqab|qibla|wafra|dhow|bahar|fanar)(?![\w-])/;

@@ -49,7 +49,7 @@ export const DECLARATION_UI = {
   stillOpen: b("Still open", "Еще не завершено"),
   tariff: b("Tariff", "Тариф"),
   tariffQuantity: b("Tariff quantity", "Количество по тарифу"),
-  temporaryDeclarationNumberInThe: b("Temporary declaration number in the customs system", "Регистрационный номер ДТ в таможенной системе"),
+  temporaryDeclarationNumberInThe: b("Registration number of the goods declaration in the customs system", "Регистрационный номер ДТ в таможенной системе"),
   silaCouldnTReadThePrintout: b("Sila couldn't read the printout. Type the number instead.", "Sila не удалось прочитать распечатку. Введите номер вручную."),
   total: b("Total", "Итого"),
   value: b("Value", "Стоимость"),

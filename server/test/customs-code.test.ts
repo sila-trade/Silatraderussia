@@ -13,22 +13,22 @@ const words = { L: (b: { en: string }) => b.en, tx: (en: string) => en, lang: "e
 let st: State;
 beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
-describe("the importer's customs code", () => {
+describe("the importer's taxpayer number (INN)", () => {
   it("is kept from registration and shown on the declaration sheet", () => {
-    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Volga Trading", cr: "CR-55120", city: "Russia", email: "ops@severput.example", licence: "IL-2026-55120", customsCode: " 104900 ",
+    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Volga Trading", cr: "CR-55120", city: "Russia", email: "ops@severput.example", customsCode: " 104900 ",
       person: { name: "Natalia Volkova", role: "Director", email: "ivanova@severput.example" } });
     expect(st.orgs[reg.org].ids.customsCode).toBe("104900");
     // Sila's reviewer checks it with the rest of the registration
     expect(st.verifications.find((v) => v.org === reg.org)?.evidence.map((e) => e.label.en)).toContain("Taxpayer number (INN)");
     const s = st.shipments.find((x) => x.importer === "gorizont" && x.broker)!;
-    const row = sheetRows(st, s, st.orgs[s.broker!], words).find((r) => r.k === "Importer's customs code");
+    const row = sheetRows(st, s, st.orgs[s.broker!], words).find((r) => r.k === "Taxpayer number (INN)");
     expect(row).toMatchObject({ v: st.orgs.gorizont.ids.customsCode, group: "parties" });
   });
   it("is the importer's own to give later; a broker can't set one", () => {
     delete st.orgs.gorizont.ids.customsCode;
     COMMANDS.setCustomsCode(st, { org: "gorizont", person: "p-sokolova" }, "104582");
     expect(st.orgs.gorizont.ids.customsCode).toBe("104582");
-    expect(st.audit[0].what.en).toBe("Set the company's customs code to 104582");
+    expect(st.audit[0].what.en).toBe("Set the company's taxpayer number (INN) to 104582");
     expect(() => COMMANDS.setCustomsCode(st, { org: "tpartner", person: Object.values(st.people).find((p) => p.org === "tpartner")!.id }, "1")).toThrow(expect.objectContaining({ code: "not_yours" }));
     expect(() => COMMANDS.setCustomsCode(st, { org: "gorizont", person: "p-sokolova" }, " ")).toThrow(expect.objectContaining({ code: "bad_customs_code" }));
   });

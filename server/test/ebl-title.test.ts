@@ -345,7 +345,7 @@ describe("the parties", () => {
     COMMANDS.addPaper(st, line, "CARRIAGE", f("cg1"), { number: "PGL-TERMS-2026" }, { code: "pgln" });
     expect(st.orgs.pearl.carrier).toMatchObject({ code: "PGLN", provider: "SMDG" });
     // a paper its role doesn't give isn't its
-    expect(() => COMMANDS.addPaper(st, sb, "IL", f("il1"), { number: "IL-1" })).toThrow(/isn't one of the company's papers/);
+    expect(() => COMMANDS.addPaper(st, sb, "CBL", f("cbl1"), { number: "CB-1" })).toThrow(/isn't one of the company's papers/);
   });
 
   it("registers with identifiers whose form Sila checks", () => {

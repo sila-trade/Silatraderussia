@@ -42,10 +42,10 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   ok(!/apikey=/.test(p.url()), "the one-time token left the address bar");
   await p.screenshot({ path: path.join(OUT, "apikeys-3-shown.png"), fullPage: true });
 
-  // ---- the key at work: reads as Fatima at Gorizont, acts, never signs
+  // ---- the key at work: reads as Elena at Gorizont, acts, never signs
   const st = await bearer(key, "GET", "/api/state");
   const sj = st.ok ? await st.json() : null;
-  ok(st.status === 200 && sj?.viewer?.org === "gorizont" && sj.state.shipments.length > 0, "the key reads Fatima's files at Gorizont");
+  ok(st.status === 200 && sj?.viewer?.org === "gorizont" && sj.state.shipments.length > 0, "the key reads Elena's files at Gorizont");
   const file = sj?.state.shipments[0]?.id;
   const broker = file && sj.state.shipments[0].broker;
   if (broker) {

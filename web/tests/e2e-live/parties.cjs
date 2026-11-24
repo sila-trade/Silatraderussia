@@ -4,7 +4,7 @@
 // the importer appoints the brokerage. Shared by the runs that take one import from start to end (everyone*.cjs).
 
 const PW = { staff: "harbour-staff-2026-k", head: "harbour-watch-2026-q", officer: "quay-watch-2026-m", desk: "desk-watch-2026-n", rpn: "conformity-desk-2026-p", rsn: "food-desk-2026-f",
-  broker: "waha-clearing-2026-t", clerk: "waha-clerk-2026-c", imp: "bayan-imports-2026-r", colleague: "bayan-logistics-2026-l" };
+  broker: "waha-clearing-2026-t", clerk: "waha-clerk-2026-c", imp: "baltika-imports-2026-r", colleague: "baltika-logistics-2026-l" };
 
 async function parties(t) {
   const { B, ok, page, main, signHere, until, signIn, accept, register, papers } = t;
@@ -24,8 +24,8 @@ async function parties(t) {
     await adm.getByRole("button", { name: "Add and invite" }).click(); await adm.waitForTimeout(1500);
   };
   // customs: the head of Saint Petersburg customs, and an officer at the pre-arrival desk (every post)
-  await addPerson("General Administration of Customs", "Stepan Gusev", "saad.azmi@customs.example", "Head of post", "spb");
-  const head = await accept("saad.azmi@customs.example", PW.head, /\/customs\//);
+  await addPerson("General Administration of Customs", "Stepan Gusev", "s.gusev@customs.example", "Head of post", "spb");
+  const head = await accept("s.gusev@customs.example", PW.head, /\/customs\//);
   ok(/\/customs\//.test(head.url()), "Sila adds the head of Saint Petersburg customs, who accepts");
   await addPerson("General Administration of Customs", "Natalia Morozova", "ivanova.desk@customs.example", "Pre-arrival desk", "");
   const desk = await accept("ivanova.desk@customs.example", PW.desk, /\/customs\//);
@@ -40,16 +40,16 @@ async function parties(t) {
   // the head adds an officer at the post
   await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
   await head.getByRole("button", { name: /Add an officer/ }).click(); await head.waitForTimeout(300);
-  await head.fill("#tm-name", "Andrey Vasiliev"); await head.fill("#tm-email", "a.enezi@customs.example"); await head.fill("#tm-title", "Inspection officer");
+  await head.fill("#tm-name", "Andrey Vasiliev"); await head.fill("#tm-email", "a.vasiliev@customs.example"); await head.fill("#tm-title", "Inspection officer");
   await head.getByRole("button", { name: "Send the invitation" }).click(); await head.waitForTimeout(1500);
-  const officer = await accept("a.enezi@customs.example", PW.officer, /\/customs\//);
+  const officer = await accept("a.vasiliev@customs.example", PW.officer, /\/customs\//);
   ok(/\/customs\//.test(officer.url()), "the head adds an officer at the post, who accepts");
   // (no agency on Sila in the MVP: docs/build/MVP-PLAN.md §1)
 
   // a brokerage: its licensed broker registers it; the broker adds a clerk who prepares declarations
-  const brk = await register(/Customs brokerage/, { name: "Oazis Customs Clearance", cr: "CR 518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "CB-2026-0417", person: "Kirill Morozov", role: "Licensed broker", personEmail: "orlov@oazis.example", pw: PW.broker });
+  const brk = await register(/Customs brokerage/, { name: "Oazis Customs Clearance", cr: "1127847518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "CB-2026-0417", person: "Kirill Morozov", role: "Licensed broker", personEmail: "orlov@oazis.example", pw: PW.broker });
   ok(/\/broker\//.test(brk.url()), "a brokerage registers and confirms its e-mail");
-  ok(await papers(brk, PW.broker, "/broker", { cr: "CR 518804", licence: "CB-2026-0417" }) === 4, "it finishes registering with its four papers");
+  ok(await papers(brk, PW.broker, "/broker", { cr: "1127847518804", licence: "CB-2026-0417" }) === 4, "it finishes registering with its four papers");
   await brk.goto(`${B}/broker/team/`); await brk.waitForTimeout(1500);
   await brk.getByRole("button", { name: /Add a (colleague|person|member)|Add someone|Invite/ }).first().click(); await brk.waitForTimeout(300);
   await brk.fill("#tm-name", "Marina Savelyeva"); await brk.fill("#tm-email", "kozlova@oazis.example"); await brk.fill("#tm-title", "Declarations clerk");
@@ -58,26 +58,26 @@ async function parties(t) {
   ok(/\/broker\//.test(clerk.url()), "the broker adds a clerk, who accepts");
 
   // an importer: its manager registers it; she adds a colleague in logistics
-  const imp = await register(/Trading company/, { name: "Bayan Foods Trading", cr: "CR 412233", city: "Kotlyakovo", email: "info@bayanfoods.example", licence: "IL-2026-120044", person: "Raisa Kondratieva", role: "General manager", personEmail: "reem@bayanfoods.example", pw: PW.imp });
+  const imp = await register(/Trading company/, { name: "Baltika Foods Trading", cr: "1127847412233", city: "Kotlyakovo", email: "info@baltikafoods.example", person: "Raisa Kondratieva", role: "General manager", personEmail: "r.kondratieva@baltikafoods.example", pw: PW.imp });
   ok(/\/trade\//.test(imp.url()), "an importer registers and confirms its e-mail");
-  ok(await papers(imp, PW.imp, "/trade", { cr: "CR 412233", licence: "IL-2026-120044" }) === 4, "it finishes registering with its four papers");
+  ok(await papers(imp, PW.imp, "/trade", { cr: "1127847412233", licence: "IL-2026-120044" }) === 4, "it finishes registering with its four papers");
   await imp.goto(`${B}/trade/settings/`); await imp.waitForTimeout(1500);
   await imp.getByRole("button", { name: /Add a (colleague|person|member)|Add someone|Invite/ }).first().click(); await imp.waitForTimeout(300);
-  await imp.fill("#tm-name", "Fedor Orekhov"); await imp.fill("#tm-email", "ilebedev@bayanfoods.example"); await imp.fill("#tm-title", "Logistics");
+  await imp.fill("#tm-name", "Fedor Orekhov"); await imp.fill("#tm-email", "ilebedev@baltikafoods.example"); await imp.fill("#tm-title", "Logistics");
   await imp.getByRole("button", { name: "Send the invitation" }).click(); await imp.waitForTimeout(1500);
-  const col = await accept("ilebedev@bayanfoods.example", PW.colleague, /\/trade\//);
+  const col = await accept("ilebedev@baltikafoods.example", PW.colleague, /\/trade\//);
   ok(/\/trade\//.test(col.url()), "the importer adds a colleague, who accepts");
 
   // Sila verifies both, signed; the importer appoints the brokerage
   await adm.goto(`${B}/admin/verifications/`); await adm.waitForTimeout(1500);
-  for (const name of ["Bayan Foods Trading", "Oazis Customs Clearance"]) {
+  for (const name of ["Baltika Foods Trading", "Oazis Customs Clearance"]) {
     await require("./lib.cjs").onPages(adm, name);
     { const card = adm.locator("div").filter({ has: adm.getByText(name, { exact: true }) }).filter({ has: adm.getByRole("button", { name: "Verify" }) }).last(); for (let i = 0; i < 12 && await card.getByRole("button", { name: "Checked with the issuer" }).count(); i++) { await card.getByRole("button", { name: "Checked with the issuer" }).first().click(); await adm.waitForTimeout(1200); } await card.getByRole("button", { name: "Verify" }).click(); } await adm.waitForTimeout(300);
     await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   }
-  const v = await until(imp, (st) => ["Bayan Foods Trading", "Oazis Customs Clearance"].every((n) => Object.values(st.orgs).some((o) => o.name.en === n && o.verified === "verified")));
+  const v = await until(imp, (st) => ["Baltika Foods Trading", "Oazis Customs Clearance"].every((n) => Object.values(st.orgs).some((o) => o.name.en === n && o.verified === "verified")));
   const brokerOrg = Object.values(v.orgs).find((o) => o.name.en === "Oazis Customs Clearance");
-  ok(!!brokerOrg && Object.values(v.orgs).some((o) => o.name.en === "Bayan Foods Trading" && o.verified === "verified"), "Sila verifies the importer and the brokerage");
+  ok(!!brokerOrg && Object.values(v.orgs).some((o) => o.name.en === "Baltika Foods Trading" && o.verified === "verified"), "Sila verifies the importer and the brokerage");
   await require("./lib.cjs").addBroker(imp, B, brokerOrg);
   await signHere(imp, PW.imp);
   const asked = await until(imp, (st) => st.mandates.some((m) => m.broker === brokerOrg.id && m.state === "requested"));

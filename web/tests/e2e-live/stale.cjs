@@ -27,21 +27,21 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   const sokolova = await page("sokolova@gorizonttrade.ru", false);
   const volkov = await page("volkov@gorizonttrade.ru", true);
 
-  // ---- Fatima closes the file: others have worked on it, so it is cancelled, with her reason
+  // ---- Elena closes the file: others have worked on it, so it is cancelled, with her reason
   await sokolova.getByRole("button", { name: "Close this file" }).click(); await sokolova.waitForTimeout(500);
   await sokolova.fill("#cx-why", "The order was called off");
   await sokolova.getByRole("dialog").getByRole("button", { name: "Close the file" }).click(); await sokolova.waitForTimeout(2000);
   const cancelled = await file(sokolova);
-  ok(!!cancelled?.cancelled, "Fatima cancels the file");
+  ok(!!cancelled?.cancelled, "Elena cancels the file");
 
-  // ---- Yousef's window hasn't heard, and acts on what it shows
+  // ---- Dmitry's window hasn't heard, and acts on what it shows
   await volkov.waitForTimeout(2000);
-  ok(await volkov.getByRole("button", { name: "Close this file" }).count() === 1, "Yousef's window, its live updates cut, still shows the file open");
+  ok(await volkov.getByRole("button", { name: "Close this file" }).count() === 1, "Dmitry's window, its live updates cut, still shows the file open");
   await volkov.getByRole("switch", { name: /Customs sees this file/ }).click(); await volkov.waitForTimeout(600);
   const ask = volkov.getByRole("dialog");
   ok(/Stop customs seeing this file/.test(await ask.innerText().catch(() => "")), "it turns sending to customs off, which asks first");
   await ask.getByRole("button").last().click(); await volkov.waitForTimeout(2500);
-  ok(/The file was cancelled/.test(await volkov.locator("body").innerText()), "Sila refuses, and Yousef's screen says why: the file was cancelled");
+  ok(/The file was cancelled/.test(await volkov.locator("body").innerText()), "Sila refuses, and Dmitry's screen says why: the file was cancelled");
   ok(!(await volkov.getByRole("button", { name: "Close this file" }).count()) && /Cancelled on/.test(await volkov.locator("main").innerText()), "and the screen catches up: the file shows cancelled, its controls gone");
   ok(JSON.stringify((await file(sokolova)).customs) === JSON.stringify(cancelled.customs), "nothing changed on the file");
 

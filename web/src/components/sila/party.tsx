@@ -32,7 +32,6 @@ export function PartyModal({ id, s, me, onClose }: { id: string; s: Shipment; me
     [say(T_PARTY_UI.where), o.country ? <span className="inline-flex items-center gap-1.5"><Flag cc={o.country} />{countryName(o.country, L)}{city ? <>{say(T_PARTY_UI.text)}{city}</> : ""}</span> : city],
     [say(T_PARTY_UI.onSila), say(onSila.on)],
     [say(DOC.CR.name), o.ids.cr],
-    [say(DOC.IL.name), o.ids.importLicence],
     [say(DOC.CBL.name), o.ids.brokerLicence],
     [say(T_PARTY_UI.carrierCode), o.carrier?.code],
   ] as [string, React.ReactNode][]).filter(([, v]) => v);

@@ -164,7 +164,7 @@ describe("every party that comes into play", () => {
   beforeAll(async () => { await admin.login("a.grigorieva@sila.ru"); await imp.login("e.sokolova@gorizont-trade.ru"); });
 
   it("is checked automatically: people, registry, ownership and domain, each with where the check was made", async () => {
-    const reg = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "Severny Sklad Warehousing Company", cr: "CR-28925", city: "Moscow", email: "trade@severnysklad-new.ru", licence: "IL-2026-77", customsCode: "100077" }, person: { name: "Kirill Rodionov", role: "Director", email: "orlov@severnysklad-new.ru" }, password: "a-long-new-password-1" });
+    const reg = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "Severny Sklad Warehousing Company", cr: "CR-28925", city: "Moscow", email: "trade@severnysklad-new.ru", customsCode: "100077" }, person: { name: "Kirill Rodionov", role: "Director", email: "orlov@severnysklad-new.ru" }, password: "a-long-new-password-1" });
     expect(reg.statusCode).toBe(201);
     const run = await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state();
@@ -263,7 +263,7 @@ describe("a company that can't be what it says", () => {
   };
 
   it("writing from a domain reserved for examples: weighs high, with why; the reviewer decides, with a reason to verify it", async () => {
-    const org = await register("Gulf Example Trading", "gorizont-trading.example", "CR 600001");
+    const org = await register("Neva Example Trading", "gorizont-trading.example", "CR 600001");
     await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state(), v = await verification(org);
     expect(v).toMatchObject({ state: "pending_review" });
@@ -272,7 +272,7 @@ describe("a company that can't be what it says", () => {
     expect(st.orgs[org].verified).toBe("pending");
     // only a complete application is verified, each paper checked with its issuer; and what weighs high takes the reviewer's reason
     expect((await admin.cmd("decideVerification", [v.id, true, "Known to us"])).json().refused).toBe("incomplete");
-    await givePapers(org, "Gulf Example Trading", "CR 600001");
+    await givePapers(org, "Neva Example Trading", "CR 600001");
     expect((await admin.cmd("decideVerification", [v.id, true, "Known to us"])).json().refused).toBe("not_checked");
     await checkEach(org);
     expect((await admin.cmd("decideVerification", [v.id, true, ""])).json().refused).toBe("no_reason");
@@ -297,7 +297,7 @@ describe("a company that can't be what it says", () => {
 
   it("giving another company's paper as its own: weighs high on that paper; the company that gave it first is clear of it", async () => {
     const first = await register("Oazis General Trading", "oazis.ru", "CR 600003");
-    const copier = await register("Waha Copy Trading", "wahacopy.ru", "CR 600004");
+    const copier = await register("Vesna Copy Trading", "vesnacopy.ru", "CR 600004");
     const file = await pdf("oazis-cr", "upload:test");
     const sys = (org: string) => ({ kind: "system" as const, actor: { org, person: `p-${org.slice(4)}` } });
     await execute(pool, sys(first), "addPaper", ["CR", file, { number: "CR 600003", issuingBody: "Federal Tax Service" }], `t-cr-${first}`);
@@ -455,10 +455,10 @@ describe("a company that can't be what it says", () => {
     await storeBlob(pool, sha256, bytes, "application/pdf", "upload:test");
     return { name: `${seed}.pdf`, size: bytes.length, sha256, mime: "application/pdf" };
   };
-  /** a Russian importer's four papers, each carrying the numbers it registered */
+  /** a Russian importer's two papers (its state registration and its signatory's authority), each carrying the numbers it registered */
   const givePapers = async (org: string, name: string, cr: string) => {
     const sys = { kind: "system" as const, actor: { org, person: `p-${org.slice(4)}` } };
-    for (const [type, number, issuer] of [["CR", cr, "Federal Tax Service"], ["IL", `IL-${cr}`, "Ministry of Industry and Trade of the Russian Federation"], ["SIG", `SIG-${cr.slice(-5)}`, "Chamber of Commerce and Industry of the Russian Federation"], ["CHAMBERCERT", `TPP-${cr.slice(-5)}`, "Chamber of Commerce and Industry of the Russian Federation"]])
+    for (const [type, number, issuer] of [["CR", cr, "Federal Tax Service"], ["SIG", `SIG-${cr.slice(-5)}`, name]])
       await execute(pool, sys, "addPaper", [type, await textPdf(`${org}-${type}`, [issuer, name, `No. ${number}`, "Valid until 2027-06-30"]), { number, issuingBody: issuer, validUntil: "2027-06-30T00:00:00.000Z" }], `gp-${org}-${type}`);
   };
   /** Sila's reviewer checks each of the application's papers with its issuer */
@@ -493,22 +493,20 @@ describe("a company that can't be what it says", () => {
     const org = await register("Holmy General Trading", "holmy.ru", "CR 600011");
     const sys = { kind: "system" as const, actor: { org, person: `p-${org.slice(4)}` } };
     const paper = async (type: string, number: string, issuer: string) =>
-      execute(pool, sys, "addPaper", [type, await textPdf(`rawabi-${type}`, [issuer, `Holmy General Trading`, `No. ${number}`, "Valid until 2027-06-30"]), { number, issuingBody: issuer, validUntil: "2027-06-30T00:00:00.000Z" }], `t-rawabi-${type}`);
+      execute(pool, sys, "addPaper", [type, await textPdf(`prostor-${type}`, [issuer, `Holmy General Trading`, `No. ${number}`, "Valid until 2027-06-30"]), { number, issuingBody: issuer, validUntil: "2027-06-30T00:00:00.000Z" }], `t-prostor-${type}`);
     await paper("CR", "CR 600011", "Federal Tax Service");
-    await paper("IL", "IL-CR 600011", "Ministry of Industry and Trade of the Russian Federation");
-    await paper("SIG", "SIG-77120", "Chamber of Commerce and Industry of the Russian Federation");
     // not complete yet: nothing for the reviewer
     expect((await verification(org)).ready).toBeUndefined();
-    await paper("CHAMBERCERT", "TPP-88412", "Chamber of Commerce and Industry of the Russian Federation");
+    await paper("SIG", "SIG-77120", "Holmy General Trading");
     expect((await verification(org)).ready).toBeTruthy();
     await screenDue(pool, quiet, heard);
     await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state(), v = st.verifications.find((x) => x.org === org && !x.person)!;
-    // the checks are in, nothing found; its four papers agree with the registration and their files, which the reviewer
+    // the checks are in, nothing found; its two papers agree with the registration and their files, which the reviewer
     // still checks by hand with their issuers, and decides
     expect(v).toMatchObject({ state: "pending_review", checked: expect.any(String) });
-    expect(reviewSummary(reviewOf(st, v))).toMatchObject({ high: 0, medium: 0, waiting: 0, manual: 4 });
-    expect(st.notices.filter((n) => n.ws === "admin" && n.title.en === "Ready to review: Holmy General Trading").map((n) => n.body.en)).toEqual(["Sila's checks are in: 4 to check by hand."]);
+    expect(reviewSummary(reviewOf(st, v))).toMatchObject({ high: 0, medium: 0, waiting: 0, manual: 2 });
+    expect(st.notices.filter((n) => n.ws === "admin" && n.title.en === "Ready to review: Holmy General Trading").map((n) => n.body.en)).toEqual(["Sila's checks are in: 2 to check by hand."]);
     expect(st.orgs[org].verified).toBe("pending");
     // each checked with its issuer by the reviewer, on the record: then verified
     expect((await admin.cmd("decideVerification", [v.id, true, ""])).json().refused).toBe("not_checked");
@@ -521,9 +519,9 @@ describe("a company that can't be what it says", () => {
   it("a Russian company whose paper carries no text to read: that paper weighs medium, to compare by eye", async () => {
     const org = await register("Sadovy Trading", "sadovy.ru", "CR 600012");
     const sys = { kind: "system" as const, actor: { org, person: `p-${org.slice(4)}` } };
-    await execute(pool, sys, "addPaper", ["CR", await pdf("nakheel-cr-scan", "upload:test"), { number: "CR 600012", issuingBody: "Federal Tax Service" }], "t-nakheel-cr");
-    for (const [type, number] of [["IL", "IL-CR 600012"], ["SIG", "SIG-1"], ["CHAMBERCERT", "TPP-1"]])
-      await execute(pool, sys, "addPaper", [type, await textPdf(`nakheel-${type}`, ["Sadovy Trading", `No. ${number}`]), { number, issuingBody: "Ministry of Industry and Trade of the Russian Federation" }], `t-nakheel-${type}`);
+    await execute(pool, sys, "addPaper", ["CR", await pdf("sadovy-cr-scan", "upload:test"), { number: "CR 600012", issuingBody: "Federal Tax Service" }], "t-sadovy-cr");
+    for (const [type, number] of [["SIG", "SIG-1"]])
+      await execute(pool, sys, "addPaper", [type, await textPdf(`sadovy-${type}`, ["Sadovy Trading", `No. ${number}`]), { number, issuingBody: "Sadovy Trading" }], `t-sadovy-${type}`);
     await screenDue(pool, quiet, heard);
     await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state(), v = await verification(org);

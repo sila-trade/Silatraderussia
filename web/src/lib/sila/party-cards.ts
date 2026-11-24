@@ -156,7 +156,6 @@ export function orderAnswerCard(st: State, s: Shipment) {
     { label: b("Buyer", "Покупатель"), value: o?.name, note: o?.verified === "verified" ? b(" · verified by Sila", " · проверено Sila") : undefined },
     { label: b("Registered address", "Юридический адрес"), value: place },
     { label: DOC.CR.name, value: id(o?.ids.cr), ltr: true },
-    { label: DOC.IL.name, value: id(o?.ids.importLicence), ltr: true },
     { label: b("Terms", "Условия"), value: termsWords(s) },
     { label: b("Payment", "Оплата"), value: pay?.name },
     { label: b("Route", "Маршрут"), value: w.route },

@@ -88,21 +88,21 @@ stage("parties", async (k) => {
   const brk = await register(C.BROKER);
   await papers(brk, C.BROKER, "/broker");
   const clerk = await addColleague(brk, "/broker", C.BROKER.clerk);
-  const san = await register(C.SANABEL);
-  await papers(san, C.SANABEL, "/trade");
-  const sanCol = await addColleague(san, "/trade", C.SANABEL.colleague);
-  const raw = await register(C.RAWABI);
-  await papers(raw, C.RAWABI, "/trade");
-  const rawCol = await addColleague(raw, "/trade", C.RAWABI.colleague);
+  const san = await register(C.KOLOS);
+  await papers(san, C.KOLOS, "/trade");
+  const sanCol = await addColleague(san, "/trade", C.KOLOS.colleague);
+  const raw = await register(C.PROSTOR);
+  await papers(raw, C.PROSTOR, "/trade");
+  const rawCol = await addColleague(raw, "/trade", C.PROSTOR.colleague);
 
   // ---------------------------------------------------------------- Sila's reviewer verifies each, signed
   await go(adm, "/admin/verifications/", 1500);
   await shot(adm, "sila-verifications-queue");
-  for (const co of [C.BROKER, C.SANABEL, C.RAWABI]) await verify(co.name);
-  const v = await until(adm, (st) => [C.BROKER, C.SANABEL, C.RAWABI].every((co) => Object.values(st.orgs).some((o) => o.name.en === co.name && o.verified === "verified")));
-  ok([C.BROKER, C.SANABEL, C.RAWABI].every((co) => Object.values(v.orgs).some((o) => o.name.en === co.name && o.verified === "verified")), "Sila verifies the brokerage and both importers against their papers, signed");
+  for (const co of [C.BROKER, C.KOLOS, C.PROSTOR]) await verify(co.name);
+  const v = await until(adm, (st) => [C.BROKER, C.KOLOS, C.PROSTOR].every((co) => Object.values(st.orgs).some((o) => o.name.en === co.name && o.verified === "verified")));
+  ok([C.BROKER, C.KOLOS, C.PROSTOR].every((co) => Object.values(v.orgs).some((o) => o.name.en === co.name && o.verified === "verified")), "Sila verifies the brokerage and both importers against their papers, signed");
   const orgId = (name) => Object.values(v.orgs).find((o) => o.name.en === name)?.id;
-  ctx.orgs = { broker: orgId(C.BROKER.name), sanabel: orgId(C.SANABEL.name), rawabi: orgId(C.RAWABI.name), kronshtadt: orgId(C.DESKS.agent.name) };
+  ctx.orgs = { broker: orgId(C.BROKER.name), kolos: orgId(C.KOLOS.name), prostor: orgId(C.PROSTOR.name), kronshtadt: orgId(C.DESKS.agent.name) };
   // the broker's licence: Sila checks the licensed broker's own licence
   const lic = v.verifications.find((x) => x.state === "pending_review");
   if (lic) {
@@ -112,19 +112,19 @@ stage("parties", async (k) => {
   }
 
   // ---------------------------------------------------------------- each importer appoints the brokerage, with consent to share with customs
-  await appoint(san, C.SANABEL.name);
-  await appoint(raw, C.RAWABI.name);
+  await appoint(san, C.KOLOS.name);
+  await appoint(raw, C.PROSTOR.name);
   // the brokerage answers each in its requests: accepted, the appointment is in force and the client hears it
   await go(brk, "/broker/requests/", 1500);
-  ok(/Kolos/.test(await main(brk)) && /Rawabi/.test(await main(brk)), "the broker's requests: both appointments to answer");
+  ok(/Kolos/.test(await main(brk)) && /Prostor/.test(await main(brk)), "the broker's requests: both appointments to answer");
   await shot(brk, "broker-requests");
   for (let i = 0; i < 2; i++) { await brk.getByRole("button", { name: /^Accept$/ }).first().click(); await brk.waitForTimeout(1200); }
-  const acc = await until(brk, (s) => [ctx.orgs.sanabel, ctx.orgs.rawabi].every((o) => s.mandates.some((m) => m.importer === o && m.broker === ctx.orgs.broker && m.state === "active")));
-  ok([ctx.orgs.sanabel, ctx.orgs.rawabi].every((o) => acc.mandates.some((m) => m.importer === o && m.state === "active")), "the broker accepts both: the appointments are in force");
+  const acc = await until(brk, (s) => [ctx.orgs.kolos, ctx.orgs.prostor].every((o) => s.mandates.some((m) => m.importer === o && m.broker === ctx.orgs.broker && m.state === "active")));
+  ok([ctx.orgs.kolos, ctx.orgs.prostor].every((o) => acc.mandates.some((m) => m.importer === o && m.state === "active")), "the broker accepts both: the appointments are in force");
   const heard = await until(san, (s) => s.notices.some((n) => /accepted your appointment/.test(n.title.en)));
   ok(heard.notices.some((n) => /accepted your appointment/.test(n.title.en)), "Kolos is told the broker accepted");
   await go(brk, "/broker/clients/", 1500);
-  ok([C.SANABEL.name, C.RAWABI.name].every((n) => (async () => true)()) && /Kolos/.test(await main(brk)) && /Rawabi/.test(await main(brk)), "the broker sees both clients");
+  ok([C.KOLOS.name, C.PROSTOR.name].every((n) => (async () => true)()) && /Kolos/.test(await main(brk)) && /Prostor/.test(await main(brk)), "the broker sees both clients");
   await shot(brk, "broker-clients");
 
   // ---------------------------------------------------------------- the broker invites a client, who registers from the invitation
@@ -133,8 +133,8 @@ stage("parties", async (k) => {
   if (await inviteBtn.count()) {
     await inviteBtn.first().click(); await brk.waitForTimeout(300);
     const dlg = brk.getByRole("dialog");
-    await dlg.getByLabel("Company name").fill(C.FANAR.name);
-    await dlg.getByLabel("Its e-mail").fill(C.FANAR.personEmail);
+    await dlg.getByLabel("Company name").fill(C.MAYAK.name);
+    await dlg.getByLabel("Its e-mail").fill(C.MAYAK.personEmail);
     await shot(brk, "broker-invites-client");
     await dlg.getByRole("button", { name: "Send the invitation" }).click(); await brk.waitForTimeout(1500);
     // the broker can send the invitation itself too: a one-time link of its own, copied or shared
@@ -142,27 +142,27 @@ stage("parties", async (k) => {
     await copy.waitFor({ timeout: 8000 }).catch(() => {});
     ok(await copy.count() > 0 && !(await dlg.getByRole("link", { name: "WhatsApp" }).count()), "after inviting, the broker has the invitation's link to copy or share itself");
     await dlg.getByRole("button", { name: "Done" }).click().catch(() => {});
-    const m = await mail(C.FANAR.personEmail);
+    const m = await mail(C.MAYAK.personEmail);
     if (m?.link) {
-      const fan = await k.page(C.FANAR.personEmail);
+      const fan = await k.page(C.MAYAK.personEmail);
       await go(fan, m.link, 1500);
-      for (const [id, v2] of [["#r-name", C.FANAR.name], ["#r-cr", C.FANAR.cr], ["#r-city", C.FANAR.city], ["#r-email", C.FANAR.email], ["#r-licence", C.FANAR.licence], ["#r-customsCode", `1${C.FANAR.cr.replace(/\D/g, "").slice(-5)}`], ["#r-person", C.FANAR.person], ["#r-role", C.FANAR.role], ["#r-personEmail", C.FANAR.personEmail], ["#r-pw", PW], ["#r-pw2", PW]]) if (await fan.locator(id).count() && await fan.locator(id).isEditable()) await fan.fill(id, v2);
+      for (const [id, v2] of [["#r-name", C.MAYAK.name], ["#r-cr", C.MAYAK.cr], ["#r-city", C.MAYAK.city], ["#r-email", C.MAYAK.email], ["#r-licence", C.MAYAK.licence], ["#r-customsCode", `1${C.MAYAK.cr.replace(/\D/g, "").slice(-5)}`], ["#r-person", C.MAYAK.person], ["#r-role", C.MAYAK.role], ["#r-personEmail", C.MAYAK.personEmail], ["#r-pw", PW], ["#r-pw2", PW]]) if (await fan.locator(id).count() && await fan.locator(id).isEditable()) await fan.fill(id, v2);
       await shot(fan, "client-registers-from-invitation");
       await fan.getByRole("button", { name: /Register|Accept|Join/ }).last().click(); await fan.waitForTimeout(1500);
-      const conf = await mail(C.FANAR.personEmail, /confirm/i);
+      const conf = await mail(C.MAYAK.personEmail, /confirm/i);
       if (conf?.link && conf.link !== m.link) { await go(fan, conf.link, 1000); await fan.locator("#kc-form-login").waitFor({ timeout: 10000 }).catch(() => {}); }
-      if (/\/realms\//.test(fan.url()) || await fan.locator("#kc-form-login").count()) await k.keycloak(fan, C.FANAR.personEmail, PW);
+      if (/\/realms\//.test(fan.url()) || await fan.locator("#kc-form-login").count()) await k.keycloak(fan, C.MAYAK.personEmail, PW);
       await fan.waitForURL(/\/trade\//, { timeout: 20000 }).catch(() => {}); await fan.waitForTimeout(1500);
-      ok(/\/trade\//.test(fan.url()), `${C.FANAR.name} registers from the broker's invitation and signs in (${fan.url()})`);
-      if (/\/trade\//.test(fan.url())) { await papers(fan, C.FANAR, "/trade"); await verify(C.FANAR.name); }
-      const fv = await until(adm, (st) => Object.values(st.orgs).some((o) => o.name.en === C.FANAR.name && o.verified === "verified"));
-      ctx.orgs.yugbroker = Object.values(fv.orgs).find((o) => o.name.en === C.FANAR.name)?.id;
+      ok(/\/trade\//.test(fan.url()), `${C.MAYAK.name} registers from the broker's invitation and signs in (${fan.url()})`);
+      if (/\/trade\//.test(fan.url())) { await papers(fan, C.MAYAK, "/trade"); await verify(C.MAYAK.name); }
+      const fv = await until(adm, (st) => Object.values(st.orgs).some((o) => o.name.en === C.MAYAK.name && o.verified === "verified"));
+      ctx.orgs.yugbroker = Object.values(fv.orgs).find((o) => o.name.en === C.MAYAK.name)?.id;
       const mandate = await until(brk, (st) => st.mandates.some((x) => x.importer === ctx.orgs.yugbroker));
       const mm = mandate.mandates.find((x) => x.importer === ctx.orgs.yugbroker);
       ok(!!mm, `the invitation made a pending appointment the client confirms (${mm?.state})`);
       if (mm && mm.state !== "active") {
         // the client comes back to it from its partners page, signed in afresh
-        const fan2 = await k.as(C.FANAR.personEmail, /\/trade\//);
+        const fan2 = await k.as(C.MAYAK.personEmail, /\/trade\//);
         await go(fan2, "/trade/partners/", 1500);
         const sign = fan2.getByRole("button", { name: /^Sign the appointment$/ });
         if (await sign.count()) { await sign.first().click(); await signHere(fan2, PW); }
@@ -170,13 +170,13 @@ stage("parties", async (k) => {
         const act = await until(fan2, (st) => st.mandates.some((x) => x.importer === ctx.orgs.yugbroker && x.state === "active"));
         ok(act.mandates.some((x) => x.importer === ctx.orgs.yugbroker && x.state === "active"), "the client signs the appointment the broker proposed");
       }
-    } else ok(false, `no invitation e-mail reached ${C.FANAR.personEmail}`);
+    } else ok(false, `no invitation e-mail reached ${C.MAYAK.personEmail}`);
   } else ok(false, `the broker has no way to invite a client: ${await seen(brk)}`);
 
   // ---------------------------------------------------------------- the people, for the next stages
   const fin = await k.state(adm);
   ctx.people = Object.fromEntries(Object.values(fin.people).filter((p) => !p.left).map((p) => [p.email, p.id]));
-  ok(!!ctx.orgs.broker && !!ctx.orgs.sanabel && !!ctx.orgs.rawabi, `the parties: ${Object.values(fin.orgs).length} organisations, ${Object.values(fin.people).filter((p) => !p.left).length} people`);
+  ok(!!ctx.orgs.broker && !!ctx.orgs.kolos && !!ctx.orgs.prostor, `the parties: ${Object.values(fin.orgs).length} organisations, ${Object.values(fin.people).filter((p) => !p.left).length} people`);
   await go(adm, "/admin/organisations/", 1500);
   await shot(adm, "sila-admin-organisations-all");
   void [officer, valuer, desk, sanCol, rawCol, clerk, airportOfficer];

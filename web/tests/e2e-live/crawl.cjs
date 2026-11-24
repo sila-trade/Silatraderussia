@@ -11,14 +11,14 @@ const { PW } = require("./parties.cjs");
   const { B, ok, page, signIn, state } = t;
   const people = [
     { who: "Sila's reviewer", user: "admin", pw: PW.staff, home: /\/admin\//, routes: ["/admin/", "/admin/audit/", "/admin/desks/", "/admin/monitoring/", "/admin/organisations/", "/admin/reviews/", "/admin/rules/", "/admin/verifications/", "/admin/health/", "/account/"] },
-    { who: "the head of the post", user: "saad.azmi@customs.example", pw: PW.head, home: /\/customs\//, routes: ["/customs/", "/customs/arrivals/", "/customs/brief/", "/customs/lookup/", "/customs/officers/", "/customs/post/", "/customs/questions/"], file: (id) => [`/customs/pack/?id=${id}`] },
-    { who: "the officer", user: "a.enezi@customs.example", pw: PW.officer, home: /\/customs\//, routes: ["/customs/", "/customs/arrivals/", "/customs/lookup/", "/customs/questions/"], file: (id) => [`/customs/pack/?id=${id}`] },
+    { who: "the head of the post", user: "s.gusev@customs.example", pw: PW.head, home: /\/customs\//, routes: ["/customs/", "/customs/arrivals/", "/customs/brief/", "/customs/lookup/", "/customs/officers/", "/customs/post/", "/customs/questions/"], file: (id) => [`/customs/pack/?id=${id}`] },
+    { who: "the officer", user: "a.vasiliev@customs.example", pw: PW.officer, home: /\/customs\//, routes: ["/customs/", "/customs/arrivals/", "/customs/lookup/", "/customs/questions/"], file: (id) => [`/customs/pack/?id=${id}`] },
     { who: "the pre-arrival desk", user: "ivanova.desk@customs.example", pw: PW.desk, home: /\/customs\//, routes: ["/customs/", "/customs/arrivals/", "/customs/brief/", "/customs/lookup/"], file: (id) => [`/customs/pack/?id=${id}`] },
     { who: "the licensed broker", user: "orlov@oazis.example", pw: PW.broker, home: /\/broker\//, routes: ["/broker/", "/broker/files/", "/broker/requests/", "/broker/bank-set/", "/broker/messages/", "/broker/papers/", "/broker/questions/", "/broker/team/", "/account/"],
       file: (id) => [`/broker/file/?id=${id}`, `/broker/declaration/?id=${id}`, `/broker/package/?id=${id}`], client: (id) => [`/broker/clients/?id=${id}`] },
     { who: "the clerk", user: "kozlova@oazis.example", pw: PW.clerk, home: /\/broker\//, routes: ["/broker/", "/broker/files/", "/broker/requests/", "/broker/papers/"], file: (id) => [`/broker/file/?id=${id}`, `/broker/declaration/?id=${id}`], client: (id) => [`/broker/clients/?id=${id}`] },
-    { who: "the importer", user: "reem@bayanfoods.example", pw: PW.imp, home: /\/trade\//, routes: ["/trade/", "/trade/documents/", "/trade/messages/", "/trade/new/", "/trade/papers/", "/trade/partners/", "/trade/settings/", "/trade/shipments/", "/trade/bank-set/", "/account/"], file: (id) => [`/trade/shipment/?id=${id}`] },
-    { who: "the importer's colleague", user: "ilebedev@bayanfoods.example", pw: PW.colleague, home: /\/trade\//, routes: ["/trade/", "/trade/shipments/", "/trade/papers/"], file: (id) => [`/trade/shipment/?id=${id}`] },
+    { who: "the importer", user: "r.kondratieva@baltikafoods.example", pw: PW.imp, home: /\/trade\//, routes: ["/trade/", "/trade/documents/", "/trade/messages/", "/trade/new/", "/trade/papers/", "/trade/partners/", "/trade/settings/", "/trade/shipments/", "/trade/bank-set/", "/account/"], file: (id) => [`/trade/shipment/?id=${id}`] },
+    { who: "the importer's colleague", user: "ilebedev@baltikafoods.example", pw: PW.colleague, home: /\/trade\//, routes: ["/trade/", "/trade/shipments/", "/trade/papers/"], file: (id) => [`/trade/shipment/?id=${id}`] },
   ];
   // ALL=1: each language on both screens (docs/build/MVP-PLAN.md Step 7); SHOTS=<dir>: a screenshot of every page, by
   // language and screen, then party

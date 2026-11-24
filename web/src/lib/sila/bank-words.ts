@@ -815,7 +815,7 @@ export function importerBankRow(st: Pick<State, "orgs" | "docs" | "requests">, s
 const permitsNamed = (s: Shipment, xs: ChecklistItem[], l: "en" | "ru") => listIn(xs.map((i) => (l === "en" ? `the ${lowerFirst(docOn(s, i.type).en)}` : lowerFirstRu(ruOf(docOn(s, i.type))))), l, { and: false });
 /**
  * What goes to the importer's bank with its request for the credit (actions.ts shareWithBank: the sale's proforma
- * invoice or contract, the import licence from the importer's papers, the permits the goods need before they ship), and
+ * invoice or contract, the permits the goods need before they ship), and
  * that the bank asks here for anything else. One sentence, read by the step leading the file before the bank is named
  * (plan.ts) and by naming the bank (nameBankWords): the step said apart that the bank "uploads the credit through its own
  * link", which a bank working on Sila doesn't (manual run E5, F30).
@@ -823,7 +823,9 @@ const permitsNamed = (s: Shipment, xs: ChecklistItem[], l: "en" | "ru") => listI
 export function creditRequestGoes(s: Shipment): Bi {
   const sale = s.checklist.find((i) => (i.type === "PROFORMA" || i.type === "CONTRACT") && docIn(i));
   const permitsIn = permitsFirst(s).filter((i) => !isOpen(i));
-  return b(`Sila sends it ${listIn([...(sale ? [`the ${lowerFirst(docOn(s, sale.type).en)}`] : []), "your import licence", ...(permitsIn.length ? [permitsNamed(s, permitsIn, "en")] : [])], "en", { and: false }).replace(/, ([^,]*)$/, " and $1")} with your request for the credit. It asks you here for anything else it needs.`, `Sila отправляет ему ${listIn([...(sale ? [lowerFirstRu(ruOf(docOn(s, sale.type)))] : []), ...(permitsIn.length ? [permitsNamed(s, permitsIn, "ru")] : [])], "ru")} вместе с вашим заявлением на аккредитив. Все остальное, что ему нужно, он запросит у вас здесь.`);
+  // (nothing in yet to go with it: the request alone)
+  if (!sale && !permitsIn.length) return fragment(msg("bank.creditRequestAlone"));
+  return b(`Sila sends it ${listIn([...(sale ? [`the ${lowerFirst(docOn(s, sale.type).en)}`] : []), ...(permitsIn.length ? [permitsNamed(s, permitsIn, "en")] : [])], "en", { and: false }).replace(/, ([^,]*)$/, " and $1")} with your request for the credit. It asks you here for anything else it needs.`, `Sila отправляет ему ${listIn([...(sale ? [lowerFirstRu(ruOf(docOn(s, sale.type)))] : []), ...(permitsIn.length ? [permitsNamed(s, permitsIn, "ru")] : [])], "ru")} вместе с вашим заявлением на аккредитив. Все остальное, что ему нужно, он запросит у вас здесь.`);
 }
 
 /** Naming the importer's bank (bank-space.tsx NameBank): under a credit, what goes to the bank with the request, and a

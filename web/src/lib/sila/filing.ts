@@ -21,7 +21,7 @@ import { docIn, fromQuestion, rowDoc, rowDocId } from "./rows";
 /** One value of the declaration, with the checked document it comes from. `id` marks real identifiers (set in mono). */
 export type SheetRow = { k: string; v: string; from?: Doc; id?: boolean; group: SheetGroup };
 /** The document a row's value comes from, as the sheet names it beside the value: none when the row is that document's
- * own (an import licence's number, a certificate's), whose heading already names it (D471, run L10 on Test). */
+ * own (a certificate's number), whose heading already names it (D471, run L10 on Test). */
 export const sheetSource = (s: Pick<Shipment, "checklist">, r: Pick<SheetRow, "k" | "from">, L: (x: Bi) => string): string | undefined => {
   if (!r.from) return undefined;
   // (several suppliers' documents read together: all of them, never the first one's version)
@@ -179,14 +179,14 @@ const NOT_PAPERS: DocType[] = ["INV", "PL", "DO", "PRE", "FREIGHT", "INSCERT", "
  * The checked document the declaration's marks and numbers come from: the packing list, else the invoice. A bulk file's
  * invoice doesn't stand for its packing list (its packages are the weight certificate's), yet the marks it states are
  * the goods' marks; the sheet and the WCO data read them here alike (manual run 7, M117: bagged rice on a charter, the
- * invoice's "BAYAN / RUSSIA / PBE-0412", the sheet's "—", the WCO data's none).
+ * invoice's "KOLOS / RUSSIA / PBE-0412", the sheet's "—", the WCO data's none).
  */
 export const marksDoc = (st: State, s: Shipment): Doc | undefined => [docOf(st, s, "PL"), docOf(st, s, "INV")].find((d) => !!d?.marks?.trim());
 
 export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words): SheetRow[] {
   const imp = st.orgs[s.importer], exp = st.orgs[s.exporter];
   const sellers = [...new Set([exp?.id, ...partDocs(st, s, "INV").map((d) => d.issuer)].filter((x): x is string => !!x && !!st.orgs[x]))].map((o) => st.orgs[o]);
-  const inv = docOf(st, s, "INV"), pl = docOf(st, s, "PL"), coo = docOf(st, s, "COO"), il = docOf(st, s, "IL");
+  const inv = docOf(st, s, "INV"), pl = docOf(st, s, "PL"), coo = docOf(st, s, "COO");
   const tr = TRANSPORT_ITEMS.map((t) => docOf(st, s, t)).find(Boolean);
   // (bulk has no packing list: its weights are the seller's weight certificate's, else the bill's, each as the first of
   // them states it: a draft survey's net with the bill's gross; D246)
@@ -230,11 +230,9 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
     ],
     [
       { k: tx("Importer", "Получатель, импортер (гр. 8)"), v: L(imp.name) },
-      { k: tx("Commercial registration", "ОГРН (гр. 8, 14)"), v: imp.ids.cr ?? "—", id: true },
-      // (an import licence only where the importer holds one: Russia licenses no importer as such)
-      ...(il || imp.ids.importLicence ? [{ k: tx("Import licence", "Лицензия на импорт"), v: il?.number ?? imp.ids.importLicence ?? "—", from: il, id: true }] : []),
+      { k: tx("State registration number (OGRN)", "ОГРН (гр. 8, 14)"), v: imp.ids.cr ?? "—", id: true },
       // the number the declaration names the importer by (its ИНН, ДТ graph 8 and 14), from its account
-      { k: tx("Importer's customs code", "ИНН (гр. 8, 14)"), v: imp.ids.customsCode ?? "—", id: true },
+      { k: tx("Taxpayer number (INN)", "ИНН (гр. 8, 14)"), v: imp.ids.customsCode ?? "—", id: true },
       // (each invoice's seller: a file with two suppliers has two exporters)
       { k: tx("Exporter", "Отправитель, экспортер (гр. 2)"), v: sellers.length ? sellers.map((o) => `${L(o.name)} · ${country(o.country)}`).join("; ") : "—", from: inv },
       { k: tx("Customs broker", "Таможенный представитель (гр. 54)"), v: L(broker.name) },

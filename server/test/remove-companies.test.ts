@@ -37,7 +37,7 @@ beforeAll(async () => {
   // a made-up brokerage a real importer's file waits on, and a made-up importer with a file of its own
   waiting = await made(gorizont, "createShipment", [FILE]) as string;
   broker = await made(gorizont, "inviteBroker", ["Made-up Clearing Co.", "desk@madeup-clearing.example", waiting]) as string;
-  const reg = { kind: "trading", name: "Made-up Trading Co.", cr: "CR-990001", city: "Russia", email: "info@madeup-trading.example", licence: "IL-990001", customsCode: "990001",
+  const reg = { kind: "trading", name: "Made-up Trading Co.", cr: "CR-990001", city: "Russia", email: "info@madeup-trading.example", customsCode: "990001",
     person: { name: "Test Person", role: "Manager", email: "test@madeup-trading.example" } };
   const r = await made(system, "registerCompany", [reg]) as { org: string; person: string };
   importer = r.org;

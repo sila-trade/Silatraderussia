@@ -9,7 +9,7 @@ import type { Org } from "./types";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
-export type CompanyRow = { key: "name" | "country" | "address" | "profile" | "cr" | "il" | "customs" | "industry" | "chamber" | "contact" | "platform"; label: Bi; value?: Bi };
+export type CompanyRow = { key: "name" | "country" | "address" | "profile" | "cr" | "customs" | "industry" | "contact" | "platform"; label: Bi; value?: Bi };
 
 /** The company's details as its page shows them; `platform`: the eBL platform it is reached on, where it has one. */
 export function settingsPage(o: Org, platform?: string) {
@@ -20,12 +20,10 @@ export function settingsPage(o: Org, platform?: string) {
     { key: "address", label: b("Address", "Адрес"), value: o.city },
     { key: "profile", label: b("Profile", "Профиль"), value: o.profile ? PROFILE[o.profile] : b("—") },
     ...(o.ids.cr ? [{ key: "cr" as const, label: DOC.CR.name }] : []),
-    ...(o.ids.importLicence || home ? [{ key: "il" as const, label: DOC.IL.name }] : []),
-    // the code its broker files its declarations under in the customs system
-    ...(home ? [{ key: "customs" as const, label: b("Customs code", "Таможенный код") }] : []),
+    // the number its declarations name it by (its ИНН, ДТ graphs 8 and 14)
+    ...(home ? [{ key: "customs" as const, label: b("Taxpayer number (INN)", "ИНН") }] : []),
     // process equipment exempt from import VAT: Minpromtorg's conclusion, each shipment's exemption drawn on it
     ...(home && o.profile !== "forwarder" ? [{ key: "industry" as const, label: b("VAT exemption for process equipment (Minpromtorg)", "Освобождение от НДС: технологическое оборудование") }] : []),
-    ...(o.ids.chamber ? [{ key: "chamber" as const, label: DOC.CHAMBERCERT.short }] : []),
     { key: "contact", label: b("Contact", "Контакты") },
     // what a shipper or a bank on another eBL platform sends this company's eBLs to (DCSA PINT)
     ...(platform && o.kind === "trading" && o.verified === "verified" ? [{ key: "platform" as const, label: b("eBL platform and party code", "Платформа электронных коносаментов и код стороны"), value: fragment(msg("settingsPage.settingsPage.1", { platform: { code: `${platform}` }, id: { code: `${o.id}` } })) }] : []),

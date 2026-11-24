@@ -21,7 +21,7 @@ export const withVersion = (name: Bi, n: number): Bi => (n > 1 ? renderBi(msg("d
 
 /** Who sent a document, beside its number in a list of them: nothing where the one reading sent it, as its own name never
  * reads in the third person on its own screen (manual run 11, M144: the importer's "Send documents" listed its own air
- * waybill as "779-44219033 · Bayan Foods Trading"; D301). */
+ * waybill as "779-44219033 · Gorizont Trade"; D301). */
 export const sentByWords = (st: Pick<State, "orgs">, d: Pick<Doc, "submittedBy">, org: string): Bi | undefined =>
   d.submittedBy === org ? undefined : st.orgs[d.submittedBy]?.short;
 

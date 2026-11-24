@@ -16,7 +16,7 @@ import { replacedIn, rowDocId } from "./rows";
 
 /** UN/EDIFACT document name codes (1001) for the documents a declaration cites. */
 const DOC_CODE: Partial<Record<DocType, string>> = {
-  INV: "380", PL: "271", COO: "861", BL: "705", EBL: "705", SWB: "710", AWB: "740", CMR: "730", EXPORTDECL: "830", IL: "911", PHYTO: "851",
+  INV: "380", PL: "271", COO: "861", BL: "705", EBL: "705", SWB: "710", AWB: "740", CMR: "730", EXPORTDECL: "830", PHYTO: "851",
 };
 /** UN/ECE Recommendation 19 transport mode codes. */
 const MODE: Record<Shipment["mode"], string> = { sea: "1", land: "3", air: "4" };

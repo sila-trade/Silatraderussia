@@ -70,12 +70,12 @@ describe("changing the sign-in address", () => {
 describe("an account nobody confirmed", () => {
   it("is taken over by a registration with the same address: the squatter's password and seats go", async () => {
     const reg = (password: string, company: string) => new Browser().call("POST", "/api/auth/register", {
-      kind: "trading", company: { name: company, cr: `CR-${company.length}`, city: "Russia", email: `info@${company.split(" ")[0].toLowerCase()}.example`, licence: "IL-77", customsCode: "100077" },
+      kind: "trading", company: { name: company, cr: `CR-${company.length}`, city: "Russia", email: `info@${company.split(" ")[0].toLowerCase()}.example`, customsCode: "100077" },
       person: { name: "Tatiana Sokolova", role: "Owner", email: "thuraya@thuraya.example" }, password,
     });
     // a trading company registers with its code in Russian customs' system: the one its declarations are filed under
     const noCode = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "No Code Co", cr: "CR-1", city: "Russia", email: "info@nocode.example", licence: "IL-1" },
-      person: { name: "Nawaf", role: "", email: "nawaf@nocode.example" }, password: "a-long-enough-password-1" });
+      person: { name: "Oleg", role: "", email: "oleg@nocode.example" }, password: "a-long-enough-password-1" });
     expect([noCode.statusCode, noCode.json().error]).toEqual([422, "customs_code_needed"]);
     expect((await reg("squatter-pass-2026-xx", "Squatter Co")).statusCode).toBe(201);
     const squatterSeat = (await pool.query<{ id: string }>("select p.id from people p join users u on u.id = p.user_id where lower(u.email) = 'thuraya@thuraya.example'")).rows[0].id;

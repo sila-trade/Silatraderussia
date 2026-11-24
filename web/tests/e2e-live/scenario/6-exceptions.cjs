@@ -1,9 +1,9 @@
-// Stage 6, the turns a real week takes besides the files that run their course: Rawabi opens an order of upholstery
+// Stage 6, the turns a real week takes besides the files that run their course: Prostor opens an order of upholstery
 // fabric from Izmir; the supplier sends its proforma, then names its shipping line, which gets its own link; then the
 // order is cancelled and every link says so. The broker asks Sila to check its clerk's
-// own licence; Kolos renews its import licence; Rawabi turns off its consent to share with customs and back on,
+// own licence; Prostor turns off its consent to share with customs and back on,
 // ends its broker's appointment and signs a new one; a company registers with papers that don't match and Sila rejects
-// it; Sila suspends the Turkish supplier on a registry notice and reinstates it, fixes Rawabi's address, adds a rule
+// it; Sila suspends the Turkish supplier on a registry notice and reinstates it, fixes Prostor's address, adds a rule
 // and turns it off; Sila reads the government sources the rules rest on; people read their notifications; customs looks
 // a document up; anyone verifies one by its number.
 const fs = require("fs");
@@ -16,9 +16,9 @@ const C = require("./cast.cjs");
 stage("exceptions", async (k) => {
   const { ok, ctx, day, until, signHere, main, go, shot, seen, mail, B, DIR } = k;
   const F = flows(k);
-  const col = await k.as(C.RAWABI.colleague.email, /\/trade\//);
-  const raw = await k.as(C.RAWABI.personEmail, /\/trade\//);
-  const san = await k.as(C.SANABEL.personEmail, /\/trade\//);
+  const col = await k.as(C.PROSTOR.colleague.email, /\/trade\//);
+  const raw = await k.as(C.PROSTOR.personEmail, /\/trade\//);
+  const san = await k.as(C.KOLOS.personEmail, /\/trade\//);
   const brk = await k.as(C.BROKER.personEmail, /\/broker\//);
   const officer = await k.as(C.CUSTOMS.spbOfficer.email, /\/customs\//);
   const adm = k.admin;
@@ -27,10 +27,10 @@ stage("exceptions", async (k) => {
   const f = { goods: C.CANCELLED.goods, supplier: { ...C.CANCELLED.supplier }, place: C.CANCELLED.place };
   const o = await F.openFile(col, f, { codes: ["520932000000"], payment: /open account/i, bill: /^Paper bill of lading/, mode: /^Sea$/, etd: day(6), eta: day(24), incoterm: "CFR", tag: "fabric", proforma: false });
   const id = o.id; ctx.fabric = { id, supTok: o.supTok };
-  ok(!!id && !!o.supTok, `${C.RAWABI.colleague.name} opens ${id} for ${f.goods} from Izmir, the supplier on a link`);
+  ok(!!id && !!o.supTok, `${C.PROSTOR.colleague.name} opens ${id} for ${f.goods} from Izmir, the supplier on a link`);
   const sp = await k.page("ege"); sp.link = o.supTok;
   // the supplier is asked for its proforma first (TRADE-FLOWS S3): the goods, the price, the terms and its bank, as it prints them
-  const pf = { ...f, importer: C.RAWABI, incoterm: "CFR Saint Petersburg", currency: "USD", pol: "Izmir (Alsancak)", pod: "Saint Petersburg", lines: [{ desc: "Cotton upholstery fabric, 280 cm, 420 g/m²", hs: "520932000000", qty: 6000, unit: "m", price: 4.9, origin: "TR" }],
+  const pf = { ...f, importer: C.PROSTOR, incoterm: "CFR Saint Petersburg", currency: "USD", pol: "Izmir (Alsancak)", pod: "Saint Petersburg", lines: [{ desc: "Cotton upholstery fabric, 280 cm, 420 g/m²", hs: "520932000000", qty: 6000, unit: "m", price: 4.9, origin: "TR" }],
     supplier: { ...f.supplier, contact: "Selin Aydın", role: "Export manager", color: "#5c3a1e", addr: ["Kemalpaşa OSB, 35730 Izmir, Türkiye"], reg: "Izmir TSO 211884",
       bank: { name: "Türkiye İş Bankası, Izmir Alsancak branch", bic: "ISBKTRIS", account: "TR29 0006 4000 0011 2345 6789 01" } } };
   const file = await k.pdf("fabric-proforma.pdf", { ...C.invoice(pf, { number: "EGE-PI-2026-0388", date: day(-6), payment: "30% advance, 70% against copy B/L" }), title: "Proforma invoice" });
@@ -109,57 +109,41 @@ stage("exceptions", async (k) => {
   } else ok(false, `no licensed switch for the clerk: ${await seen(brk, 30)}`);
   await shot(brk, "broker-team");
 
-  // ---------------------------------------------------------------- Kolos renews its import licence
-  await go(san, "/trade/papers/", 1800);
-  const renew = san.locator("li").filter({ hasText: "Import licence" }).getByRole("button", { name: /Upload renewed/ });
-  if (await renew.count()) {
-    await renew.first().click(); await san.waitForTimeout(400);
-    const spec = C.russiaPaper(C.SANABEL, { title: "Import licence (renewed)", titleRu: "Лицензия на импорт (продлена)", number: "IL-2027-310455", date: day(0), validUntil: day(365), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerRu: "Министерство промышленности и торговли Российской Федерации", text: "Renewal of import licence IL-2026-310455 for one year.", textRu: "Лицензия на импорт продлена на один год." });
-    await san.locator("input[type=file]").first().setInputFiles(await k.pdf("sanabel-il-2027.pdf", spec)); await san.waitForTimeout(1500);
-    await san.fill("#e-number", "IL-2027-310455");
-    if (await san.locator("#e-issuingBody").count()) await san.fill("#e-issuingBody", "Ministry of Industry and Trade of the Russian Federation");
-    if (await san.locator("#e-validUntil").count()) await san.fill("#e-validUntil", day(365));
-    await san.getByRole("button", { name: /Sign and replace|Sign and add/ }).click(); await san.waitForTimeout(400);
-    await signHere(san, k.PW);
-    const r = await until(san, (st) => st.papers.some((p) => p.type === "IL" && p.number === "IL-2027-310455"));
-    ok(r.papers.some((p) => p.type === "IL" && p.number === "IL-2027-310455"), "Kolos uploads its renewed import licence, signed: files not yet declared use the new one");
-  } else ok(false, `no way to renew the import licence: ${await seen(san, 30)}`);
-
-  // ---------------------------------------------------------------- Rawabi's appointment: consent off and on, ended, renewed
+  // ---------------------------------------------------------------- Prostor's appointment: consent off and on, ended, renewed
   await go(raw, "/trade/partners/", 1800);
   const share = raw.locator("label").filter({ hasText: /customs/i }).locator("input[type=checkbox]").first();
   if (await share.count()) {
     await share.uncheck(); await raw.waitForTimeout(1000);
-    const off = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.rawabi && m.state === "active" && !m.shareWithCustoms));
-    ok(!!off.mandates.find((m) => m.importer === ctx.orgs.rawabi && !m.shareWithCustoms), "Rawabi withdraws its consent for the broker to share its files with customs");
+    const off = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "active" && !m.shareWithCustoms));
+    ok(!!off.mandates.find((m) => m.importer === ctx.orgs.prostor && !m.shareWithCustoms), "Prostor withdraws its consent for the broker to share its files with customs");
     await share.check(); await raw.waitForTimeout(1000);
-    const on = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.rawabi && m.state === "active" && m.shareWithCustoms));
-    ok(on.mandates.some((m) => m.importer === ctx.orgs.rawabi && m.state === "active" && m.shareWithCustoms), "and gives it again");
+    const on = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "active" && m.shareWithCustoms));
+    ok(on.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "active" && m.shareWithCustoms), "and gives it again");
   } else ok(false, `no consent switch on the appointment: ${await seen(raw, 30)}`);
   const end = raw.getByRole("button", { name: /^End$/ });
   if (await end.count()) {
     await end.first().click(); await raw.waitForTimeout(1000);
-    const ended = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.rawabi && m.state === "ended"));
-    ok(ended.mandates.some((m) => m.importer === ctx.orgs.rawabi && m.state === "ended"), "Rawabi ends the broker's appointment; its files keep their broker");
+    const ended = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "ended"));
+    ok(ended.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "ended"), "Prostor ends the broker's appointment; its files keep their broker");
     // its broker before, appointed again from its row
     await go(raw, "/trade/partners/", 1500);
     await raw.getByRole("button", { name: /^Appoint again$/ }).first().click();
     await signHere(raw, k.PW);
-    await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.rawabi && m.state === "requested"));
+    await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "requested"));
     await go(brk, "/broker/requests/", 1500);
     // (the appointment's own card: the requests list shipments waiting for an answer too)
-    const accept = brk.locator("div").filter({ hasText: "Asks you to be its customs broker" }).filter({ hasText: C.RAWABI.name }).getByRole("button", { name: /^Accept$/ });
+    const accept = brk.locator("div").filter({ hasText: "Asks you to be its customs broker" }).filter({ hasText: C.PROSTOR.name }).getByRole("button", { name: /^Accept$/ });
     if (await accept.count()) { await accept.last().click(); await brk.waitForTimeout(1200); }
-    const again = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.rawabi && m.state === "active"));
-    ok(again.mandates.some((m) => m.importer === ctx.orgs.rawabi && m.state === "active"), "and signs a new appointment for the coming year, which the broker accepts");
+    const again = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "active"));
+    ok(again.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "active"), "and signs a new appointment for the coming year, which the broker accepts");
   } else ok(false, `no appointment to end: ${await seen(raw, 30)}`);
-  await shot(raw, "rawabi-partners");
+  await shot(raw, "prostor-partners");
 
   // ---------------------------------------------------------------- a registration with papers that don't match: rejected
   const bad = await k.page("bad-registrant");
   await go(bad, "/register/", 800);
   await bad.getByRole("button", { name: /Trading company/ }).click();
-  for (const [sel, v] of [["#r-name", "Volga Star General Trading"], ["#r-cr", "CR 600112"], ["#r-city", "Kolpino"], ["#r-email", "info@volgastartrading.example"], ["#r-licence", "IL-2026-999001"], ["#r-customsCode", "160011"], ["#r-person", "Maxim Vasiliev"], ["#r-role", "Partner"], ["#r-personEmail", "mubarak@volgastartrading.example"], ["#r-pw", k.PW], ["#r-pw2", k.PW]]) if (await bad.locator(sel).count()) await bad.fill(sel, v);
+  for (const [sel, v] of [["#r-name", "Volga Star General Trading"], ["#r-cr", "1127847600112"], ["#r-city", "Kolpino"], ["#r-email", "info@volgastartrading.example"], ["#r-licence", "IL-2026-999001"], ["#r-customsCode", "160011"], ["#r-person", "Maxim Vasiliev"], ["#r-role", "Partner"], ["#r-personEmail", "mubarak@volgastartrading.example"], ["#r-pw", k.PW], ["#r-pw2", k.PW]]) if (await bad.locator(sel).count()) await bad.fill(sel, v);
   await bad.getByRole("button", { name: /Register and start/ }).click(); await bad.waitForTimeout(1500);
   const conf = await mail("mubarak@volgastartrading.example", /confirm/i);
   if (conf?.link) {
@@ -171,13 +155,13 @@ stage("exceptions", async (k) => {
     if (await up.count()) {
       await up.click(); await bad.waitForTimeout(400);
       // the certificate it uploads names another company: what Sila's reviewer catches
-      const spec = C.russiaPaper({ ...C.SANABEL, name: "Volga Star Contracting LLC", nameRu: "ООО «Волга Стар Строй»", cr: "CR 600113", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" }, { title: "Commercial registration certificate", titleRu: "Лист записи ЕГРЮЛ", number: "CR 600113", date: day(-400), validUntil: day(300), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerRu: "Министерство промышленности и торговли Российской Федерации", text: "Volga Star Contracting LLC is entered in the commercial register under number CR 600113, for contracting.", textRu: "Строительство." });
+      const spec = C.russiaPaper({ ...C.KOLOS, name: "Volga Star Contracting LLC", nameRu: "ООО «Волга Стар Строй»", cr: "1127847600113", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" }, { title: "Commercial registration certificate", titleRu: "Лист записи ЕГРЮЛ", number: "CR 600113", date: day(-400), validUntil: day(300), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerRu: "Министерство промышленности и торговли Российской Федерации", text: "Volga Star Contracting LLC is entered in the commercial register under number CR 600113, for contracting.", textRu: "Строительство." });
       await bad.locator("input[type=file]").first().setInputFiles(await k.pdf("volgastar-cr.pdf", spec)); await bad.waitForTimeout(1500);
-      await bad.fill("#e-number", "CR 600112"); if (await bad.locator("#e-validUntil").count()) await bad.fill("#e-validUntil", day(300));
+      await bad.fill("#e-number", "1127847600112"); if (await bad.locator("#e-validUntil").count()) await bad.fill("#e-validUntil", day(300));
       await bad.getByRole("button", { name: /^Sign and add$|^Sign and replace$/ }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW);
     }
     // its other papers, so the application is complete and comes to Sila's reviewer
-    const gs = { ...C.SANABEL, name: "Volga Star General Trading", nameRu: "ООО «Волга Стар Трейдинг»", cr: "CR 600112", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" };
+    const gs = { ...C.KOLOS, name: "Volga Star General Trading", nameRu: "ООО «Волга Стар Трейдинг»", cr: "1127847600112", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" };
     for (let i = 0; i < 4; i++) {
       await go(bad, "/trade/", 1200);
       const more = bad.locator("main li").getByRole("button", { name: /^Add$/ });
@@ -195,7 +179,7 @@ stage("exceptions", async (k) => {
   if (await rowBad.count()) {
     await rowBad.getByRole("button", { name: /Reject|Decline/ }).first().click(); await adm.waitForTimeout(300);
     const why = adm.getByRole("dialog").locator("textarea, input[type=text]").first();
-    if (await why.count()) await why.fill("The commercial registration uploaded is CR 600113 for Volga Star Contracting LLC, a contracting company: it doesn't match CR 600112 or an import licence holder.");
+    if (await why.count()) await why.fill("The USRLE extract uploaded is OGRN 1127847600113 for Volga Star Contracting LLC, another company: it doesn't match OGRN 1127847600112.");
     await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
     const rej = await until(adm, (st) => Object.values(st.orgs).some((o2) => o2.name.en === "Volga Star General Trading" && o2.verified !== "pending"));
     ok(Object.values(rej.orgs).some((o2) => o2.name.en === "Volga Star General Trading" && o2.verified === "unverified"), "Sila's reviewer rejects a registration whose papers name another company, signed, with the reason");
@@ -220,17 +204,17 @@ stage("exceptions", async (k) => {
     const back = await until(adm, (st) => !Object.values(st.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended);
     ok(!Object.values(back.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended, "and reinstates it once the chamber confirms the dues are paid");
   } else ok(false, `no way to suspend the supplier: ${await seen(adm, 30)}`);
-  // Sila fixes Rawabi's address
-  await findOrg(adm, C.RAWABI.name);
-  const rawRow = adm.locator("tr, li").filter({ hasText: C.RAWABI.name }).filter({ has: adm.getByRole("button", { name: "Edit" }) }).first();
+  // Sila fixes Prostor's address
+  await findOrg(adm, C.PROSTOR.name);
+  const rawRow = adm.locator("tr, li").filter({ hasText: C.PROSTOR.name }).filter({ has: adm.getByRole("button", { name: "Edit" }) }).first();
   if (await rawRow.count()) {
     await rawRow.getByRole("button", { name: "Edit" }).click(); await adm.waitForTimeout(300);
     if (await adm.locator("#o-street").count()) await adm.fill("#o-street", "Kotlyakovo, Block 2, Street 21, Building 9");
     if (await adm.locator("#o-post").count()) await adm.fill("#o-post", "13001");
     await adm.getByRole("dialog").getByRole("button", { name: "Save" }).click(); await adm.waitForTimeout(1200);
-    const ed = await until(adm, (st) => Object.values(st.orgs).find((o2) => o2.name.en === C.RAWABI.name)?.address?.postCode === "13001");
-    ok(Object.values(ed.orgs).find((o2) => o2.name.en === C.RAWABI.name)?.address?.postCode === "13001", "Sila corrects Rawabi's address from its registration");
-  } else ok(false, `no way to edit Rawabi: ${await seen(adm, 30)}`);
+    const ed = await until(adm, (st) => Object.values(st.orgs).find((o2) => o2.name.en === C.PROSTOR.name)?.address?.postCode === "13001");
+    ok(Object.values(ed.orgs).find((o2) => o2.name.en === C.PROSTOR.name)?.address?.postCode === "13001", "Sila corrects Prostor's address from its registration");
+  } else ok(false, `no way to edit Prostor: ${await seen(adm, 30)}`);
 
   // ---------------------------------------------------------------- the document rules: a rule added, then turned off; the sources read
   await go(adm, "/admin/rules/", 1800);
@@ -302,7 +286,7 @@ stage("exceptions", async (k) => {
   } else ok(false, `Rospotrebnadzor's procedures page has no guides to add one after${live ? "" : " (rsn.gov.ru can't be reached from this network)"}`);
 
   // ---------------------------------------------------------------- notifications read; customs looks a document up; anyone verifies one
-  for (const [p, who] of [[raw, C.RAWABI.person], [brk, C.BROKER.person], [officer, C.CUSTOMS.spbOfficer.name]]) {
+  for (const [p, who] of [[raw, C.PROSTOR.person], [brk, C.BROKER.person], [officer, C.CUSTOMS.spbOfficer.name]]) {
     await go(p, p.url().replace(/^https?:\/\/[^/]+/, ""), 1500);
     const bell = p.getByRole("button", { name: "Notifications" }).first();
     if (!(await bell.count())) { ok(false, `${who} has no notifications bell: ${await seen(p, 10)}`); continue; }

@@ -37,7 +37,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 describe("verifying a company", () => {
   it("only once its application is complete, and each paper is checked with its issuer, with who and when", () => {
     const { org, person, v } = forwarderApplying("tester@example.com");
-    // nothing uploaded: a Russian forwarder's registration, signatories and chamber membership are still to come, and the
+    // nothing uploaded: a Russian forwarder's registration and its signatories' authority are still to come, and the
     // application isn't the reviewer's yet (it couldn't be verified)
     expect(applicationComplete(st, v())).toBe(false);
     expect(reviewQueue(st).map((x) => x.id)).not.toContain(v().id);

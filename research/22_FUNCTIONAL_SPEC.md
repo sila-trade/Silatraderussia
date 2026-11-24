@@ -40,7 +40,7 @@ Verification has two forms. Russian companies are checked once on registration, 
 | Organisation | A company, the customs administration, an agency, Sila | verified, pending, unverified; member or link-only; suspended |
 | Person | Someone at an organisation (or a customs post) | invited, active, left; admin; licensed (checking, confirmed) |
 | Appointment (mandate) | An importer appointing a broker, with consent to share files with customs | pending (invited), requested (signed, waiting for the broker), active, ended (declined when the broker said no) |
-| Company paper | Commercial registration, import or customs broker licence, signature authentication, chamber membership: given once when the company registers, kept on its account; no file lists them, its checks and declaration sheet read them from the account | valid until; renewed as a new version |
+| Company paper | State registration (USRLE extract), authority to sign, a customs representative's entry in the register: given once when the company registers, kept on its account; no file lists them, its checks and declaration sheet read them from the account | valid until; renewed as a new version |
 | Shipment file | One import: parties, route, post, dates, terms, payment, goods lines, references | stage (derived, §5): collecting, problems, ready, declared, released, done, cancelled |
 | Checklist item | A document the file needs, with who owes it and by when, from the rules (or a customs or agency question) | to submit, to confirm, checked, needs correction |
 | Document | A submitted, signed document with what was read from it; corrections make new versions | version chain; fingerprint |

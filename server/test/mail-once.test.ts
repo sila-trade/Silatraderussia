@@ -53,14 +53,14 @@ beforeEach(async () => { mode = "ok"; received.length = 0; await pool.query("del
 
 const config = (api = base) => loadConfig({ ...process.env, MAIL_TRANSPORT: "gmail", GMAIL_CLIENT_ID: "client-1.apps.googleusercontent.com", GMAIL_CLIENT_SECRET: "stand-in-secret",
   GOOGLE_AUTH_BASE: base, GOOGLE_TOKEN_BASE: base, GMAIL_API_BASE: api, PUBLIC_URL: "https://sila.example", MAIL_FROM: "Sila <mail@sila.example>" });
-const one = (to: string) => queueMail(pool, to, "verify", { url: "https://sila.example/verify-email/?t=x", name: "Reem" });
+const one = (to: string) => queueMail(pool, to, "verify", { url: "https://sila.example/verify-email/?t=x", name: "Irina" });
 const row = async () => (await pool.query<{ status: string; attempts: number; last_error: string | null }>("select status, attempts, last_error from outbox order by id desc limit 1")).rows[0];
 /** whatever wait the e-mail was given is over */
 const later = () => pool.query("update outbox set next_at = now() - interval '1 second'");
 
 describe("an e-mail goes once", () => {
   it("is sent, marked sent, and not sent again", async () => {
-    await one("reem@bayanfoods.ru");
+    await one("r.kondratieva@baltikafoods.ru");
     expect(await drainOutbox(pool, config(), quiet)).toBe(1);
     await later();
     expect(await drainOutbox(pool, config(), quiet)).toBe(0);
@@ -70,7 +70,7 @@ describe("an e-mail goes once", () => {
 
   it("is tried again when the provider refuses it", async () => {
     mode = "refuse";
-    await one("grigory@rasmytishchi.ru");
+    await one("grigory@mytishchiclear.ru");
     expect(await drainOutbox(pool, config(), quiet)).toBe(0);
     expect(await row()).toMatchObject({ status: "pending", attempts: 1 });
     mode = "ok";
@@ -85,7 +85,7 @@ describe("an e-mail goes once", () => {
     await new Promise<void>((r) => closed.listen(0, "127.0.0.1", r));
     const port = (closed.address() as AddressInfo).port;
     await new Promise<void>((r) => closed.close(() => r()));
-    await one("ivanova@alsanabel.ru");
+    await one("ivanova@kolosfoods.ru");
     expect(await drainOutbox(pool, config(`http://127.0.0.1:${port}`), quiet)).toBe(0);
     expect(await row()).toMatchObject({ status: "pending", attempts: 1 });
     await later();
@@ -109,10 +109,10 @@ describe("an e-mail goes once", () => {
   it("is never sent again when recording it failed after it went", async () => {
     // the database refuses to record this one as sent
     await pool.query(`create or replace function outbox_trip() returns trigger language plpgsql as $$ begin
-      if new.status = 'sent' and new.ref = 'tripwire@bayanfoods.ru' then raise exception 'database gone'; end if; return new; end $$`);
+      if new.status = 'sent' and new.ref = 'tripwire@baltikafoods.ru' then raise exception 'database gone'; end if; return new; end $$`);
     await pool.query("create trigger outbox_trip before update on outbox for each row execute function outbox_trip()");
     try {
-      await one("tripwire@bayanfoods.ru");
+      await one("tripwire@baltikafoods.ru");
       expect(await drainOutbox(pool, config(), quiet)).toBe(0);
       expect(received).toHaveLength(1);
       // still claimed: not due again
@@ -201,7 +201,7 @@ describe("through an SMTP server, the same", () => {
   const smtpConfig = (p = port) => loadConfig({ ...process.env, MAIL_TRANSPORT: "smtp", SMTP_URL: `smtp://127.0.0.1:${p}`, MAIL_FROM: "Sila <mail@sila.example>" });
 
   it("sends once, and not again", async () => {
-    await one("reem@bayanfoods.ru");
+    await one("r.kondratieva@baltikafoods.ru");
     expect(await drainOutbox(pool, smtpConfig(), quiet)).toBe(1);
     await later();
     expect(await drainOutbox(pool, smtpConfig(), quiet)).toBe(0);
@@ -213,7 +213,7 @@ describe("through an SMTP server, the same", () => {
     await new Promise<void>((r) => closed.listen(0, "127.0.0.1", r));
     const dead = (closed.address() as AddressInfo).port;
     await new Promise<void>((r) => closed.close(() => r()));
-    await one("grigory@rasmytishchi.ru");
+    await one("grigory@mytishchiclear.ru");
     expect(await drainOutbox(pool, smtpConfig(dead), quiet)).toBe(0);
     expect(await row()).toMatchObject({ status: "pending", attempts: 1 });
     await pool.query("delete from outbox");

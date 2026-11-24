@@ -32,7 +32,7 @@ describe("run K", () => {
     if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-K", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-K", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     const fwd = { org: "severput", person: Object.values(st.people).find((p) => p.org === "severput" && !p.left)!.id };
-    FORM.submitDocument(st, fwd, id, item("AWB")!.key, pdf(`${id}-awb`), "member", { dates: { etd: "2026-11-10", eta: "2026-11-12" }, agent: { name: "Fastlink Moscow Air Cargo", email: "do@fastlink-kw.example", country: "RU" } } as never,
+    FORM.submitDocument(st, fwd, id, item("AWB")!.key, pdf(`${id}-awb`), "member", { dates: { etd: "2026-11-10", eta: "2026-11-12" }, agent: { name: "Fastlink Moscow Air Cargo", email: "do@fastlink.example", country: "RU" } } as never,
       { number: "HAWB-K", date: "2026-11-10", packages: 40, grossKg: 860 } as never);
     const s = st.shipments.find((x) => x.id === id)!;
     expect(s.agent).not.toBe("severput");

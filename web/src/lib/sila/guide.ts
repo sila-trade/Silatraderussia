@@ -148,12 +148,6 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     you: b("Your insurer issues it, and you send it on.", "Его выдает ваш страховщик, а вы его пересылаете."),
     when: b("Before the goods ship.", "До отгрузки товаров."),
   },
-  IL: {
-    what: b("The Ministry of Industry and Trade's licence to import goods the EAEU's single list puts under licensing. Valid for the term and the goods it names.", "Лицензия Минпромторга России на ввоз товаров, включенных в единый перечень ЕАЭС как лицензируемые. Действует в течение указанного в ней срока на указанные в ней товары."),
-    who: b("The Ministry of Industry and Trade of the Russian Federation.", "Минпромторг России."),
-    when: b("Kept in your company papers and added to the files of the goods it covers.", "Хранится в документах вашей компании и добавляется в досье на товары, которые она охватывает."),
-    tip: b("The licence holder is the declarant of the goods: the importer under its foreign trade contract.", "Владелец лицензии — декларант товаров: импортер по своему внешнеторговому контракту."),
-  },
   CR: {
     what: b("The company's extract from the Unified State Register of Legal Entities (USRLE).", "Выписка из Единого государственного реестра юридических лиц (ЕГРЮЛ)."),
     who: b("The Federal Tax Service.", "ФНС России."),
@@ -312,9 +306,6 @@ const RELEASE: Record<"paper" | "telex" | "swb" | "ebl", { who: Bi; you: Bi }> =
   ebl: { who: b("The shipping agent, once the freight and local charges are paid, against the eBL surrendered for delivery.", "Морской агент после оплаты фрахта и местных сборов, по электронному коносаменту, сданному для выдачи груза."),
     you: b("You issue it once the freight and local charges are paid, against the eBL surrendered for delivery.", "Вы выдаете его после оплаты фрахта и местных сборов по электронному коносаменту, сданному для выдачи груза.") },
 };
-/** The transport document a file's consignee is named on, by its mode and bill. */
-const carriedOn = (s: Pick<Shipment, "mode" | "billKind">): Bi =>
-  s.mode === "air" ? b("air waybill", "авианакладная") : s.mode === "land" ? b("road consignment note", "автотранспортная накладная") : s.billKind === "swb" ? b("sea waybill", "морская накладная") : b("bill of lading", "коносамент");
 
 /**
  * A document's sheet as it reads on one file: the transport document the parties agreed (a sea waybill's own sheet, an
@@ -354,7 +345,6 @@ export function sheetAs(s: (Pick<Shipment, "mode" | "billKind" | "originals" | "
   }
   // who issues the certificate of origin: one answer (cooIssuer)
   if (type === "COO") { const i = cooIssuer(s); if (i) Object.assign(g, { who: i.who, you: i.you }, i.ministry ? { shows: (g.shows ?? []).map((x) => (/chamber/i.test(x.en) ? b("The issuing ministry's stamp and signature", "Печать и подпись выдавшего министерства") : x)) } : {}); }
-  if (type === "IL" && g.tip) { const on = carriedOn(s); g.tip = spelled(renderBi(msg("guideRules.sheetAs.1", { on: { text: on } }))); }
   return g;
 }
 

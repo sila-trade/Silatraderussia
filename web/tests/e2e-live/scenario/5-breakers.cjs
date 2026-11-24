@@ -1,4 +1,4 @@
-// Stage 5, regulated goods by air: Mayak opens its own file and names Ras Mytishchi, the brokerage it appointed (a
+// Stage 5, regulated goods by air: Mayak opens its own file and names Mytishchi, the brokerage it appointed (a
 // broker opens no shipment for its client: the owner, 3 November)
 // (circuit breakers and LED floodlights from Cologne), cash against documents through Commercial Bank of Russia, the
 // forwarder's house air waybill. The supplier signs up from its link and Sila verifies it; it changes the bank account
@@ -20,7 +20,7 @@ stage("breakers", async (k) => {
 
   const brk = await k.as(C.BROKER.personEmail, /\/broker\//);
   const clerk = await k.as(C.BROKER.clerk.email, /\/broker\//);
-  const fan = await k.as(C.FANAR.personEmail, /\/trade\//);
+  const fan = await k.as(C.MAYAK.personEmail, /\/trade\//);
   const air = await k.as(C.CUSTOMS.airportOfficer.email, /\/customs\//);
   const adm = k.admin;
   const yugbrokerId = ctx.orgs?.yugbroker;
@@ -63,12 +63,12 @@ stage("breakers", async (k) => {
   }, f.supplier.contact);
   const fw = await k.page("hanseatic"); fw.link = o.fwdTok;
   const awb = C.certificate(null, { title: "House air waybill", number: "HAF-FRA-26-118204", date: D.etd, issuer: f.forwarder.name, issuerColor: f.forwarder.color, lines: f.forwarder.addr,
-    text: `Master AWB ${f.awb}, flight ${f.flight} Frankfurt to Russia. Shipper ${f.supplier.name}; consignee ${C.FANAR.name}, Russia. 70 pieces, 2,070 kg gross, chargeable 2,240 kg.` });
+    text: `Master AWB ${f.awb}, flight ${f.flight} Frankfurt to Russia. Shipper ${f.supplier.name}; consignee ${C.MAYAK.name}, Russia. 70 pieces, 2,070 kg gross, chargeable 2,240 kg.` });
   await F.onLink(fw, o.fwdTok, "Air waybill", await k.pdf("breakers-awb.pdf", awb), async (p) => {
     await p.fill("#e-number", "HAF-FRA-26-118204"); if (await p.locator("#e-flight").count()) await p.fill("#e-flight", f.flight);
     if (await p.locator("#e-date").count()) await p.fill("#e-date", D.etd);
     for (const [sel, v] of [["#e-packages", "70"], ["#e-grossKg", "2070"]]) if (await p.locator(sel).count()) await p.fill(sel, v);
-    if (await p.locator("#e-consignee").count()) await p.locator("#e-consignee").selectOption({ label: C.FANAR.name }).catch(() => {});
+    if (await p.locator("#e-consignee").count()) await p.locator("#e-consignee").selectOption({ label: C.MAYAK.name }).catch(() => {});
   }, f.forwarder.contact);
   // FCA: the air freight to Russia is part of the customs value; the forwarder sends its freight invoice from its link
   await k.freightOnLink(fw, o.fwdTok, f.forwarder.contact, { number: "HAF-FI-26-118204", issuer: f.forwarder.name, currency: "EUR", total: 2380 });
@@ -175,7 +175,7 @@ stage("breakers", async (k) => {
     await bk.locator("input[type=file]").first().setInputFiles(await k.pdf("breakers-cbr-request.pdf", {
       issuer: { name: SB.name, lines: ["Trade finance, collections", "Moscow"], color: "#1f3b70", mark: "CB" },
       title: "Advice of documents for collection", meta: [["Our reference", "CBR-P-26-30418"], ["Date", day(0)], ["Amount", "EUR 35,800.00"]],
-      parties: [{ label: "Drawee", lines: [C.FANAR.name, "Russia"] }, { label: "Drawer", lines: [f.supplier.name, "Cologne, Germany"] }],
+      parties: [{ label: "Drawee", lines: [C.MAYAK.name, "Russia"] }, { label: "Drawer", lines: [f.supplier.name, "Cologne, Germany"] }],
       cert: `We hold for collection, documents against payment, the documents of ${f.supplier.name} under invoice ${f.invoiceNo}. Please pay EUR 35,800.00 against them.`,
       signer: { name: SB.officer, role: SB.name }, stamp: { text: `${SB.name.toUpperCase()} · COLLECTIONS`, color: "#1f3b70" }, place: "Moscow", date: day(0),
     })); await bk.waitForTimeout(1500);
@@ -209,7 +209,7 @@ stage("breakers", async (k) => {
   await go(fw, `/request/?t=${o.fwdTok}`);
   await fw.getByLabel("New arrival date").fill(day(0));
   await fw.getByRole("button", { name: /^Update$/ }).click(); await fw.waitForTimeout(1500);
-  await F.onFile(brk, "/broker/file/", id, "Delivery order", await k.pdf("breakers-do.pdf", C.russiaPaper(C.FANAR, { title: "Delivery order", titleRu: "Распоряжение на выдачу груза", number: "KAC-DO-26-88214", date: day(0), validUntil: day(5), issuer: "Sheremetyevo Airport, cargo terminal", issuerRu: "Аэропорт Шереметьево, грузовой терминал", text: `Release 70 pieces under HAWB HAF-FRA-26-118204 / MAWB ${f.awb} to ${C.BROKER.name}.`, textRu: "Выдать таможенному представителю." })),
+  await F.onFile(brk, "/broker/file/", id, "Delivery order", await k.pdf("breakers-do.pdf", C.russiaPaper(C.MAYAK, { title: "Delivery order", titleRu: "Распоряжение на выдачу груза", number: "KAC-DO-26-88214", date: day(0), validUntil: day(5), issuer: "Sheremetyevo Airport, cargo terminal", issuerRu: "Аэропорт Шереметьево, грузовой терминал", text: `Release 70 pieces under HAWB HAF-FRA-26-118204 / MAWB ${f.awb} to ${C.BROKER.name}.`, textRu: "Выдать таможенному представителю." })),
     F.certFields("KAC-DO-26-88214", "Russia airport cargo terminal", day(5), day(0)), "the broker");
   await F.release(fan, id, [/^Customs/]);
   const ready = await until(brk, (st) => F.fileOf(st, id)?.checklist.every((i) => i.state === "checked"), 20000);
@@ -221,5 +221,5 @@ stage("breakers", async (k) => {
   await go(fan, `/trade/shipment/?id=${id}`, 2000);
   await shot(fan, "breakers-done");
   // filed in the customs system with its number: Sila's part of the file ends there (docs/build/MVP-PLAN.md §1)
-  await k.filed(brk, id, "TD-26-30418", fan);
+  await k.filed(brk, id, "10216170/111026/0030418", fan);
 });

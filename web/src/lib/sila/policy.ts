@@ -272,7 +272,7 @@ export function canSetContact(st: Pick<State, "orgs" | "people">, a: Actor) {
   return !!o?.member && !!p && p.org === a.org && !p.left && (o.kind === "trading" || o.kind === "broker" || o.kind === "carrier" || o.kind === "bank");
 }
 
-/** An importer gives its own customs code (its registration in the customs system): any of its people. */
+/** An importer gives its own taxpayer number (ИНН), which its declarations name it by: any of its people. */
 /** The file's tariff lines the importer's industrial exemption certificate covers (by code or heading). */
 export const industryLines = (st: Pick<State, "orgs">, s: Pick<Shipment, "importer" | "lines">) => {
   const c = st.orgs[s.importer]?.industry;
@@ -371,6 +371,12 @@ export const canDate = (s: Shipment, a: Actor) => !isCancelled(s) && !isReleased
  */
 // (the order is asked while it is still to come: after the declaration too, and the release, where the customs system
 // takes the declaration without it, home.ts)
+/**
+ * The delivery order, and what it is collected against (an original bill, the bank's shipping guarantee, the bank's
+ * release of the documents), is still to come: until the declaration closes the file where it is filed against the
+ * order, and until the goods are released where the customs system takes the declaration without it (home.ts).
+ */
+const orderStillDue = (s: Shipment) => !isCancelled(s) && (HOME.declaration.againstOrder ? !isClosed(s) : !isDone(s));
 export const canAskForOrder = (s: Shipment, a: Actor) => !isCancelled(s) && (!isClosed(s) || !HOME.declaration.againstOrder) && onImporterSide(s, a.org) && hasAgent(s.mode)
   && s.checklist.some((i) => i.type === "DO" && isOpen(i) && !docIn(i));
 /** Under C and D terms the supplier books the transport: while the transport document is still its to send, it may
@@ -846,7 +852,7 @@ const bankReleaseOpen = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment,
 export const bankSettlesOutside = (st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "bankSets">>, s: Shipment) =>
   bankReleaseDue(st, s) && !bankWorksHere(st as St & Partial<Pick<State, "bankSets">>, s);
 const bankReleaseDue = (st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment) => {
-  if (isCancelled(s) || isClosed(s) || !s.bank || bankReleaseOf(s) || eblActive(st, s)) return false;
+  if (!orderStillDue(s) || !s.bank || bankReleaseOf(s) || eblActive(st, s)) return false;
   // an eBL's title passes in Sila, the bank endorsing it to the importer: nothing to record. A bank releases the
   // documents presented to it, the transport document among them: none in yet, nothing is released
   if (s.billKind === "ebl" || !s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && docIn(i))) return false;
@@ -888,7 +894,7 @@ export const canReleaseGoods = (st: St, s: Shipment, a: Actor) =>
  * importer states it.
  */
 export const canRecordGuarantee = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) => {
-  if (a.org !== s.importer || !person(st, a) || isCancelled(s) || isClosed(s) || guaranteeStage(s)) return false;
+  if (a.org !== s.importer || !person(st, a) || !orderStillDue(s) || guaranteeStage(s)) return false;
   if (s.mode !== "sea" || !paperBills(s) || !hasArrived(s)) return false;
   if (!s.checklist.some((i) => i.type === "DO" && isOpen(i)) || !s.checklist.some((i) => i.type === "BL" && docIn(i))) return false;
   const w = docsWithBank({ bankSets: st.bankSets ?? [] }, s);

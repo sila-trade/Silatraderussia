@@ -31,7 +31,6 @@ export const NEVER: Never[] = [
   { types: ["INSCERT", "INSPOL"], roles: ["carrier", "agency"], why: "the insurance is the sale's, never the carrier's or an agency's", ref: "TRADE-FLOWS §7, §8" },
   { types: CARRIAGE, roles: ["agency"], why: "an agency rules on the goods, not their carriage", ref: "TRADE-FLOWS §7" },
   { types: ["DO", "MANDATE", ...CLEARANCE], roles: ["supplier", "buyerBank", "sellerBank"], why: "the delivery order, the broker's appointment and the clearance are the importer's side's", ref: "TRADE-FLOWS §7 (EAEU Customs Code Arts. 83, 84, 401)" },
-  { types: ["IL"], roles: ["supplier", "sellerBank"], why: "the importer's licence and company papers stay with the importer, its broker and its bank", ref: "TRADE-FLOWS §7" },
   { types: ["AGENCY"], roles: ["supplier", "sellerBank"], why: "the approval a licensing body gives the importer stays with the importer, its broker and its bank", ref: "TRADE-FLOWS §7" },
 ];
 

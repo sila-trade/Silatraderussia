@@ -10,11 +10,11 @@ const { PW } = require("./parties.cjs");
 
 const people = [
   { who: "Sila's reviewer", user: "admin", pw: PW.staff, home: /\/admin\//, routes: ["/admin/", "/admin/organisations/", "/admin/reviews/", "/admin/rules/", "/admin/monitoring/", "/admin/desks/", "/admin/suggestions/"] },
-  { who: "the head of the post", user: "saad.azmi@customs.example", pw: PW.head, home: /\/customs\//, routes: ["/customs/", "/customs/officers/", "/customs/arrivals/", "/customs/questions/"], file: (id) => [`/customs/pack/?id=${id}`] },
-  { who: "the officer", user: "a.enezi@customs.example", pw: PW.officer, home: /\/customs\//, routes: ["/customs/", "/customs/questions/"], file: (id) => [`/customs/pack/?id=${id}`] },
+  { who: "the head of the post", user: "s.gusev@customs.example", pw: PW.head, home: /\/customs\//, routes: ["/customs/", "/customs/officers/", "/customs/arrivals/", "/customs/questions/"], file: (id) => [`/customs/pack/?id=${id}`] },
+  { who: "the officer", user: "a.vasiliev@customs.example", pw: PW.officer, home: /\/customs\//, routes: ["/customs/", "/customs/questions/"], file: (id) => [`/customs/pack/?id=${id}`] },
   { who: "the licensed broker", user: "orlov@oazis.example", pw: PW.broker, home: /\/broker\//, routes: ["/broker/", "/broker/requests/", "/broker/team/", "/broker/papers/", "/broker/messages/"],
     file: (id) => [`/broker/file/?id=${id}`, `/broker/declaration/?id=${id}`], client: (id) => [`/broker/clients/?id=${id}`] },
-  { who: "the importer", user: "reem@bayanfoods.example", pw: PW.imp, home: /\/trade\//, routes: ["/trade/", "/trade/partners/", "/trade/settings/", "/trade/papers/", "/trade/messages/", "/trade/documents/"], file: (id) => [`/trade/shipment/?id=${id}`] },
+  { who: "the importer", user: "r.kondratieva@baltikafoods.example", pw: PW.imp, home: /\/trade\//, routes: ["/trade/", "/trade/partners/", "/trade/settings/", "/trade/papers/", "/trade/messages/", "/trade/documents/"], file: (id) => [`/trade/shipment/?id=${id}`] },
 ];
 // (what leaves the page or the session, or only switches the view, isn't what this checks)
 // a button already pressed on that kind of page (the same label on another file's page) isn't pressed again, and

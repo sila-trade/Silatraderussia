@@ -63,7 +63,7 @@ function Profile() {
           </div>
         )}
         <div className="mt-1.5 text-[13px] text-muted">
-          {[org.ids.cr && (/^CR\b/i.test(org.ids.cr) ? org.ids.cr : `${say(BROKER_CLIENTS_UI.cr)} ${org.ids.cr}`), org.ids.importLicence && `${say(DOC.IL.name)} ${org.ids.importLicence}`, L(org.city ?? { en: "" })].filter(Boolean).join(" · ")}
+          {[org.ids.cr && (/^CR\b/i.test(org.ids.cr) ? org.ids.cr : `${say(BROKER_CLIENTS_UI.cr)} ${org.ids.cr}`), L(org.city ?? { en: "" })].filter(Boolean).join(" · ")}
         </div>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[13.5px] text-muted">
           <span>{say(page.open)}{page.needed && <> · {say(page.needed)}</>}</span>

@@ -12,7 +12,7 @@ import { scenarioState } from "../src/core/fixtures";
 
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 40_000, sha256: n.padEnd(64, "0").replace(/[^0-9a-f]/g, "a").slice(0, 64) });
 let st: State;
-const brokerage = { kind: "broker" as const, name: "Kolpino Clearing", cr: "CR 771020", city: "Kolpino", email: "office@kolpino.example", licence: "CB-2026-771", person: { name: "Yuri Alekseev", role: "Licensed broker", email: "volkov@kolpino.example" } };
+const brokerage = { kind: "broker" as const, name: "Kolpino Clearing", cr: "ОГРН 1127847771020", city: "Kolpino", email: "office@kolpino.example", licence: "CB-2026-771", person: { name: "Yuri Alekseev", role: "Licensed broker", email: "volkov@kolpino.example" } };
 const lines = (s: State, org: string) => reviewOf(s, s.verifications.find((v) => v.org === org && !v.person)!, "2026-10-06T08:00:00.000Z");
 const states = (s: State, org: string) => Object.fromEntries(lines(s, org).map((c) => [c.key, c.state === "issue" ? c.severity : c.state]));
 
@@ -24,15 +24,15 @@ describe("Sila's review of a brokerage's registration", () => {
     const a = { org, person };
     expect(states(st, org)).toMatchObject({ cr: "waiting", sig: "waiting", licence: "pass", unique: "pass", sanctions: "waiting", dd: "waiting" });
     // the registration paper with another number, then expired, then right
-    addPaper(st, a, "CR", pdf("cr1"), { number: "CR 771021", validUntil: "2027-01-01T00:00:00.000Z" });
+    addPaper(st, a, "CR", pdf("cr1"), { number: "1127847771021", validUntil: "2027-01-01T00:00:00.000Z" });
     expect(states(st, org).cr).toBe("high");
-    expect(lines(st, org).find((c) => c.key === "cr")?.note.en).toBe("The paper says CR 771021; the company registered CR 771020");
-    addPaper(st, a, "CR", pdf("cr2"), { number: "CR-771020", validUntil: "2026-09-30T00:00:00.000Z" });
+    expect(lines(st, org).find((c) => c.key === "cr")?.note.en).toBe("The paper says 1127847771021; the company registered ОГРН 1127847771020");
+    addPaper(st, a, "CR", pdf("cr2"), { number: "ОГРН-1127847771020", validUntil: "2026-09-30T00:00:00.000Z" });
     expect(states(st, org).cr).toBe("high");
-    // the number as the ministry prints it, without the register's label the company typed before it (M32)
-    addPaper(st, a, "CR", pdf("cr3"), { number: "771020", validUntil: "2027-09-30T00:00:00.000Z" });
+    // the number as the extract prints it, without the register's label the company typed before it (M32)
+    addPaper(st, a, "CR", pdf("cr3"), { number: "1127847771020", validUntil: "2027-09-30T00:00:00.000Z" });
     expect(states(st, org).cr).toBe("manual");
-    addPaper(st, a, "CR", pdf("cr3"), { number: "cr771020", validUntil: "2027-09-30T00:00:00.000Z" });
+    addPaper(st, a, "CR", pdf("cr3"), { number: "огрн1127847771020", validUntil: "2027-09-30T00:00:00.000Z" });
     // right as registered and in date, which is all Sila can see: never a pass, as the ministry can't be asked; the
     // reviewer checks it by hand, told with whom
     expect(states(st, org).cr).toBe("manual");
@@ -40,7 +40,7 @@ describe("Sila's review of a brokerage's registration", () => {
   });
 
   it("says when another company on Sila holds the same registration or licence", () => {
-    const { org } = registerCompany(st, null, { ...brokerage, name: "Kolpino Clearing Again", email: "x@fahaheel2.example", person: { ...brokerage.person, email: "y@fahaheel2.example" } });
+    const { org } = registerCompany(st, null, { ...brokerage, name: "Kolpino Clearing Again", email: "x@kolpino2.example", person: { ...brokerage.person, email: "y@kolpino2.example" } });
     expect(states(st, org).unique).toBe("high");
   });
 
@@ -58,13 +58,13 @@ describe("Sila's review of a brokerage's registration", () => {
   });
 
   it("reaches Sila's reviewers once every paper is given, and nothing decides it but the reviewer", () => {
-    const { org, person } = registerCompany(st, null, { ...brokerage, name: "Podolsk Clearing", cr: "CR 880011", licence: "CB-2026-880", email: "office@podolsk.example", person: { ...brokerage.person, name: "Alexey Vasiliev", email: "ali@podolsk.example" } });
+    const { org, person } = registerCompany(st, null, { ...brokerage, name: "Podolsk Clearing", cr: "1127847880011", licence: "CB-2026-880", email: "office@podolsk.example", person: { ...brokerage.person, name: "Alexey Vasiliev", email: "ali@podolsk.example" } });
     const v = () => st.verifications.find((x) => x.org === org && !x.person)!;
     const told = () => st.notices.filter((n) => n.ws === "admin" && /Podolsk Clearing/.test(n.title.en));
     expect(v().ready).toBeUndefined();
     expect(told()).toEqual([]);
     const a = { org, person };
-    addPaper(st, a, "CR", pdf("jcr"), { number: "CR 880011", validUntil: "2027-09-30T00:00:00.000Z" });
+    addPaper(st, a, "CR", pdf("jcr"), { number: "1127847880011", validUntil: "2027-09-30T00:00:00.000Z" });
     addPaper(st, a, "CBL", pdf("jcbl"), { number: "CB-2026-881", validUntil: "2027-09-30T00:00:00.000Z" });
     expect(v().ready).toBeUndefined();
     addPaper(st, a, "SIG", pdf("jsig"), { number: "SIG-1" });

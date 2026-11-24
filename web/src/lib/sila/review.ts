@@ -3,7 +3,7 @@ import { nameWords } from "./legal-forms";
 import { homeDay } from "../format";
 import { isHome } from "./home";
 import { type Bi, inLangOf, owns, ruOf, listIn } from "../i18n";
-import { DOC, papersFor } from "./catalog";
+import { DOC } from "./catalog";
 import { checked as ddChecked, DD_NAME, givenProblems, paperNote, riskOf } from "./diligence";
 import { alertsOf, kybByHand, kybKeysOf, KYB_NAME, screenedOn, usListsOnly } from "./kyb";
 import type { DocType, Org, SanctionMatch, Severity, State, Verification } from "./types";
@@ -26,8 +26,8 @@ export type ReviewState = "pass" | "issue" | "manual" | "waiting";
 export type ReviewCheck = { key: string; label: Bi; state: ReviewState; severity?: Severity; note: Bi; doc?: string; matches?: SanctionMatch[]; byHand?: { by?: string; at?: string } };
 
 /** A number as written on a paper and as registered: the same, whatever the spaces, dashes and case, and whether or not
- * the register's label stands before it (the ministry prints 498221; a registrant types CR 498221, as the form shows). */
-const norm = (x?: string) => (x ?? "").toUpperCase().replace(/^\s*(?:C\.?\s?R\.?|NO\.?|س\.?\s?ت\.?|رقم)(?=[\s\-:#.]*\d)/, "").replace(/[\s\-–./:#]/g, "");
+ * the register's label stands before it (the extract prints 1127847498221; a registrant types ОГРН 1127847498221). */
+const norm = (x?: string) => (x ?? "").toUpperCase().replace(/^\s*(?:ОГРН(?:ИП)?|OGRN(?:IP)?|ИНН|INN|C\.?\s?R\.?|NO\.?|№)(?=[\s\-:#.№]*\d)/, "").replace(/[\s\-–./:#№]/g, "");
 const sameNumber = (a?: string, c?: string) => !!norm(a) && norm(a) === norm(c);
 const pass = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "pass", note, ...(doc ? { doc } : {}) });
 const issue = (key: string, label: Bi, severity: Severity, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "issue", severity, note, ...(doc ? { doc } : {}) });
@@ -35,10 +35,9 @@ const waiting = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck =>
 const manual = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "manual", note, ...(doc ? { doc } : {}) });
 /** Who issues each Russian company paper: Sila can't ask any of them, so the reviewer checks the paper with them */
 const ISSUER: Partial<Record<DocType, Bi>> = {
-  CR: b("the Federal Tax Service (USRLE)", "ФНС России (ЕГРЮЛ)"), IL: b("the Ministry of Industry and Trade", "Минпромторг России"),
+  CR: b("the Federal Tax Service (USRLE)", "ФНС России (ЕГРЮЛ)"),
   CBL: b("the Federal Customs Service (register of customs representatives)", "ФТС России (реестр таможенных представителей)"),
   SIG: b("the company's own decision appointing its head, or its power of attorney", "решение общества о назначении руководителя или доверенность"),
-  CHAMBERCERT: b("the Chamber of Commerce and Industry", "Торгово-промышленная палата"),
 };
 
 /** The registrations Sila reviews line by line: a Russian trading company's or customs representative's own (not a person's licence, not a foreign supplier). */
@@ -95,11 +94,8 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
     found_(manual(key, name, fragment(msg("review.registrationLines.10", { registered: { key: registered ? "yes" : "no" }, number: { code: `${p.number}` }, until: { text: until }, who: { text: who } })), p.doc));
   };
   papered("CR", o.ids.cr, "cr");
-  // an import licence from a company that imports, not from a forwarder or an exporter on Sila (its role's papers)
-  if (o.kind === "trading" && papersFor(o).includes("IL")) papered("IL", o.ids.importLicence, "il");
   if (o.kind === "broker") papered("CBL", o.ids.brokerLicence, "cbl");
   papered("SIG", undefined, "sig");
-  papered("CHAMBERCERT", undefined, "chamber");
 
   // a brokerage: its licence is the one its licensed broker holds (the paper itself is the row above)
   if (o.kind === "broker") {

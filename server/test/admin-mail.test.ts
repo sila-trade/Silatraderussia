@@ -34,8 +34,8 @@ afterAll(async () => { await close(); });
 describe("the admin's view of Sila's e-mail", () => {
   it("lists each e-mail to an address with whether it went; the e-mail itself only in a sandbox", async () => {
     const config = loadConfig({ ...process.env, MAIL_TRANSPORT: "log", SANDBOX: "on", TEST_ROUTES: "false" });
-    await queueMail(pool, "friend@brokerage.ru", "verify", { url: "https://sila.example/verify-email/?t=abc", name: "Fahad" });
-    await queueMail(pool, "someone@else.ru", "verify", { url: "https://sila.example/verify-email/?t=def", name: "Noura" });
+    await queueMail(pool, "friend@brokerage.ru", "verify", { url: "https://sila.example/verify-email/?t=abc", name: "Pavel" });
+    await queueMail(pool, "someone@else.ru", "verify", { url: "https://sila.example/verify-email/?t=def", name: "Natalia" });
     await drainOutbox(pool, config, quiet);
     // one no mailbox can have, kept and never sent
     await pool.query("insert into outbox (kind, payload, status) values ('account', $1, 'skipped')", [{ to: "chen@ningbo.example", rendered: { to: "chen@ningbo.example", subject: "Confirm your e-mail address", text: "…" } }]);

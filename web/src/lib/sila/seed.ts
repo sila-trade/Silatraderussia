@@ -23,7 +23,7 @@ const ORGS: Org[] = [
   { id: "yugstroy", kind: "trading", profile: "importer", name: b("Yugstroy Materials LLC", "ООО «Югстрой Материалы»"), short: b("Yugstroy Materials", "Югстрой Материалы"), country: "RU", city: b("Novorossiysk", "Новороссийск"), verified: "verified", member: true, email: "logistics@yugstroy-m.ru", ids: { cr: "1172315004412", customsCode: "2315196640" } },
   { id: "kap", kind: "trading", profile: "importer", name: b("Avtodetal Import LLC", "ООО «Автодеталь Импорт»"), short: b("Avtodetal Import", "Автодеталь Импорт"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "import@avtodetal-import.ru", ids: { cr: "1167847220981", customsCode: "7810612873" } },
   // trading companies: foreign exporters and forwarders
-  { id: "ningbo", kind: "trading", profile: "exporter", activity: "maker", name: b("Ningbo Everbright Lighting Co., Ltd.", "Ningbo Everbright Lighting Co., Ltd."), short: b("Ningbo Everbright Lighting", "Ningbo Everbright Lighting"), country: "CN", city: b("Ningbo, Zhejiang, China", "Нинбо, Чжэцзян, Китай"), verified: "verified", member: true, email: "export@everbright-light.cn", ids: { chamber: "CCPIT-NB 33021" } },
+  { id: "ningbo", kind: "trading", profile: "exporter", activity: "maker", name: b("Ningbo Everbright Lighting Co., Ltd.", "Ningbo Everbright Lighting Co., Ltd."), short: b("Ningbo Everbright Lighting", "Ningbo Everbright Lighting"), country: "CN", city: b("Ningbo, Zhejiang, China", "Нинбо, Чжэцзян, Китай"), verified: "verified", member: true, email: "export@everbright-light.cn", ids: {} },
   { id: "mumbai", kind: "trading", profile: "exporter", activity: "maker", name: b("Mumbai Spice Exports Pvt. Ltd.", "Mumbai Spice Exports Pvt. Ltd."), short: b("Mumbai Spice Exports", "Mumbai Spice Exports"), country: "IN", city: b("Navi Mumbai, India", "Нави-Мумбаи, Индия"), verified: "verified", member: true, email: "docs@mumbaispice.in", ids: {} },
   { id: "izmir", kind: "trading", profile: "exporter", activity: "maker", name: b("Izmir Steel Profiles A.Ş.", "Izmir Steel Profiles A.Ş."), short: b("Izmir Steel Profiles", "Izmir Steel Profiles"), country: "TR", city: b("Izmir, Türkiye", "Измир, Турция"), verified: "pending", member: false, email: "export@izmirsteel.com.tr", ids: {} },
   { id: "najd", kind: "trading", profile: "exporter", activity: "maker", name: b("Najd Food Industries", "Najd Food Industries"), short: b("Najd Food Industries", "Najd Food Industries"), country: "SA", city: b("Riyadh, Saudi Arabia", "Эр-Рияд, Саудовская Аравия"), verified: "verified", member: true, email: "export@najdfood.sa", ids: {} },
@@ -110,7 +110,7 @@ const DEFS: Def[] = [
       line({ desc: b("Aluminium fittings and drivers", "Алюминиевая арматура и драйверы"), hs: "9405990008", qty: 3000, unit: "sets", unitPrice: 2.7, netKg: 1520, grossKg: 1700, packages: 60, origin: "CN" }),
     ],
     refs: { invoice: "NEL-INV-2609-118", bl: "PGLU6284410350", container: "PGLU 731204-4, PGLU 731219-4" }, submit: [], flaws: ["hs", "weight"], shared: true },
-  // ready to declare: Mona prepared the declaration, the licensed broker still has to approve
+  // ready to declare: the declarant prepared the declaration, the licensed broker still has to approve
   { id: "SF-26-0398", goods: b("Turmeric and dried chillies", "Куркума и сушеный перец чили"), category: "food", mode: "air", country: "IN", place: b("Mumbai (BOM), India", "Мумбаи (BOM), Индия"), post: "airport",
     etd: -2, eta: 0, created: -9, importer: "dalprodukt", exporter: "mumbai", forwarder: "severput", broker: "tpartner", currency: "USD", incoterm: "CPT Moscow", payment: "open",
     lines: [
@@ -427,7 +427,7 @@ function seedWorld(nowIso: string): State {
     { at: at(-1, 11), who: b("Elena Sokolova (Gorizont Trade)", "Елена Соколова («Горизонт Трейд»)"), what: b("Opened SF-26-0412 and shared it with customs", "Открыла досье SF-26-0412 и направила его в таможню"), ws: "trade" },
     { at: at(-39), who: b("Anna Grigorieva (Sila)", "Анна Григорьева (Sila)"), what: b("Verified Siam Tyre Industry", "Проверила Siam Tyre Industry"), ws: "admin" },
   ];
-  // what the pre-arrival desk did on the seeded files, as each post's access log has it (Noura opened each pack, then
+  // what the pre-arrival desk did on the seeded files, as each post's access log has it (the officer opened each pack, then
   // marked it reviewed), so the log and the officers' activity agree
   for (const x of st.shipments) if (x.customs.reviewed) {
     const who = b("Natalia Ivanova (Customs)", "Наталья Иванова (таможня)"), when = x.customs.reviewed.at;

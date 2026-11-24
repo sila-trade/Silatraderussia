@@ -8,7 +8,7 @@ import { fmtDate, fmtWhen, homeDay, relDays, sentences } from "../format";
 import { billForm, customsAt, CARRIAGE_TYPES, DOC, docOn, docsNamed, dueWords, hasAgent, incotermOf, readField, sellerCarries, TRANSPORT_ITEMS, isBill, billRow, transportRowType } from "./catalog";
 import { sheetAs, whoTo } from "./guide";
 import { askVsInvoiceWords, comingAsReadyWords, creditRequestGoes, heldNext, tenorOff } from "./bank-words";
-import { agentOf, agentRoleOf, amendmentWaiting, arrivalCome, askedOnly, askedRecently, askersOf, beingPrepared, billsAwaited, CHECK, cmpDate, collectingOf, customsQuestions, DAY, declarationOf, declStage, deliveredAgainst, disposalOf, dueOf, fileParties, hasArrived, heldByBank, isActionable, isClosed, isDeclared, isDueSoon, isLater, isOpen, isOverdue, issuerOf, momentPassed, openedSinceAsked, orderOf, preparable, releaseOf, remindedToday as askedToday, reusedHere, rowSender, ruleNote, sharedWithCustoms, shipped as transportIn, shippedOn, suppliersOf, transportDoc, underHouseBill, UNNAMED_AGENT, waitsFor } from "./engine";
+import { agentOf, originalsHow, agentRoleOf, amendmentWaiting, arrivalCome, askedOnly, askedRecently, askersOf, beingPrepared, billsAwaited, CHECK, cmpDate, collectingOf, customsQuestions, DAY, declarationOf, declStage, deliveredAgainst, disposalOf, dueOf, fileParties, hasArrived, heldByBank, isActionable, isClosed, isDeclared, isDueSoon, isLater, isOpen, isOverdue, issuerOf, momentPassed, openedSinceAsked, orderOf, preparable, releaseOf, remindedToday as askedToday, reusedHere, rowSender, ruleNote, sharedWithCustoms, shipped as transportIn, shippedOn, suppliersOf, transportDoc, underHouseBill, UNNAMED_AGENT, waitsFor } from "./engine";
 import { byDue, permitsFirst, stepRank } from "./process";
 import { addsFor, approveBlockers, billAtBank, correctionsOpen, eblHeld, flags, prepareBlockers, refusals, sendsFor, submitBlockers } from "./procedure";
 import type { Blocker } from "./refuse";
@@ -449,13 +449,7 @@ function planWith(s: Shipment, me: Me, now: number, words: Words): Plan {
   if (p.tone === "done" && sg && guaranteeBank(s) === me.org.id && guaranteeOut(s) && !isCancelled(s))
     return { ...p, tone: "wait", title: inLang(words.tx, msg("lead.planOf.315", { ref: { code: sg.ref } })),
       body: `${words.L(guaranteeLine(me.st, s, me.org.id)!)} ${inLang(words.tx, msg("lead.planOf.317"))}` };
-  // the importer's import licence runs out before the goods arrive: a new one from the Ministry of Industry and Trade
-  // and added to its account's papers, the file takes it; told once nothing else on the file is its to do now
-  const lic = s.checks.find((c) => c.key === CHECK.licence && c.state === "fail");
-  if (!lic || me.org.id !== s.importer || isCancelled(s) || isDeclared(s) || p.tone === "do" || p.tone === "fix") return p;
-  return { tone: "fix", title: words.tx("Renew your import licence"),
-    body: `${words.L(lic.detail).replace(/: [^:]*$/, ".")} ${words.tx("Get a new licence from the Ministry of Industry and Trade and add it to your company's papers: the file takes it, and the declaration can be approved.", "Получите новую лицензию в Минпромторге России и добавьте ее в документы компании: досье примет ее, и декларацию можно будет согласовать.")}`,
-    primary: { kind: "link", href: "/trade/papers/", label: words.tx("Add the new licence", "Добавить новую лицензию") } };
+  return p;
 }
 
 function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan {
@@ -1632,12 +1626,15 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   // bill is handed in, once the bank has released them, and gives it back to the importer for it (where it stands: bills.ts)
   const agentGuarantee = (): Plan | undefined => {
     const stage = guaranteeStage(s);
-    if (me.org.id === s.agent && (stage === "delivered" || stage === "recorded") && sg && !later.some((i) => i.owner === me.org.id && i.type === "DO")) {
+    // (the delivery order still to issue against it leads: the declaration may be filed before it, home.ts)
+    if (me.org.id === s.agent && (stage === "delivered" || stage === "recorded") && sg && !later.some((i) => i.owner === me.org.id && i.type === "DO") && !mineNow.some((i) => i.type === "DO")) {
       const released = canReturnGuarantee(st, s, me.actor);
+      // (the originals come through the banks under a credit or a collection, otherwise by courier to the importer)
+      const byCourier = originalsHow(s) !== "bank";
       return { tone: "wait", title: inLang(tx, msg("lead.planOf.453", { anOriginal: { msg: msg("plan.anOriginal", { bill: { docType: "BL" } }) } })),
         body: `${L(guaranteeLine(st, s, me.org.id)!)} ${released
-          ? inLang(tx, msg("lead.planOf.454", { imp: { org: s.importer } }), { st, s, viewer: me.org.id })
-          : inLang(tx, msg("lead.planOf.455", { imp: { org: s.importer } }), { st, s, viewer: me.org.id })}`,
+          ? inLang(tx, msg(byCourier ? "lead.planOf.454c" : "lead.planOf.454", { imp: { org: s.importer } }), { st, s, viewer: me.org.id })
+          : inLang(tx, msg(byCourier ? "lead.planOf.455c" : "lead.planOf.455", { imp: { org: s.importer } }), { st, s, viewer: me.org.id })}`,
         primary: released ? { kind: "guaranteeBack", label: inLang(tx, msg("lead.planOf.456")) } : message(counterpart) };
     }
     // an original handed in against it since, and the guarantee given back to the importer: the agent's part is done
@@ -1724,11 +1721,11 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
         body: releaseOf(s)!.org === me.org.id ? inLang(tx, msg("lead.planOf.477", { day: { date: releaseOf(s)!.on }, ref: { code: releaseOf(s)!.ref ?? "" } }), { st, s, viewer: me.org.id }) : inLang(tx, msg("lead.planOf.478", { part2: { org: releaseOf(s)!.org, role: true }, day: { date: releaseOf(s)!.on }, ref: { code: releaseOf(s)!.ref ?? "" } }), { st, s, viewer: me.org.id }),
         ...(isBroker ? { primary: { kind: "link" as const, href: sheet, label: inLang(tx, msg("lead.planOf.479")) } } : {}) };
       if (toArrive) return { tone: "wait", title: inLang(tx, msg("lead.planOf.480")),
-        body: `${inLang(tx, msg("lead.planOf.481", { broker: { code: `${broker}` }, at: { code: `${at}` }, part2: { text: { en: `${no ? `, temporary declaration ${no}` : ""}`, ru: `${no ? `, ДТ ${no}` : ""}` } } }))} ${arrival}`, ...billsIn(true) };
+        body: `${inLang(tx, msg("lead.planOf.481", { broker: { code: `${broker}` }, at: { code: `${at}` }, part2: { text: { en: `${no ? `, goods declaration ${no}` : ""}`, ru: `${no ? `, ДТ ${no}` : ""}` } } }))} ${arrival}`, ...billsIn(true) };
       // filed: the file stays open until the importer marks its goods released (the owner, 6 November); the title says
       // what to do, the body where it stands, never the title again (the walks' step check, 10 November)
       if (ours && canRecordRelease(st, me.actor, s)) return { tone: "do", title: inLang(tx, msg("lead.planOf.482")),
-        body: inLang(tx, msg("lead.planOf.481", { broker: { code: `${broker}` }, at: { code: `${at}` }, part2: { text: { en: `${no ? `, temporary declaration ${no}` : ""}`, ru: `${no ? `, ДТ ${no}` : ""}` } } })),
+        body: inLang(tx, msg("lead.planOf.481", { broker: { code: `${broker}` }, at: { code: `${at}` }, part2: { text: { en: `${no ? `, goods declaration ${no}` : ""}`, ru: `${no ? `, ДТ ${no}` : ""}` } } })),
         primary: { kind: "released", label: inLang(tx, msg("lead.planOf.483")) }, ...billsIn() };
       return isBroker && s.broker === me.org.id
         ? { tone: "done", title: inLang(tx, msg("lead.planOf.484")), body: inLang(tx, msg("lead.planOf.485", { no: { code: `${no}` }, at: { code: `${at}` }, name: { code: `${name(s.importer)}` } })), primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) } }

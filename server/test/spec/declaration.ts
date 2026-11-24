@@ -7,7 +7,7 @@
 export const DECLARATION: { part: string; field: string; label: RegExp }[] = [
   { part: "header", field: "procedure", label: /^Declaration type$/ },
   { part: "header", field: "customs office", label: /^Customs post$/ },
-  { part: "header", field: "consignee, by its customs code", label: /^Importer's customs code$/ },
+  { part: "header", field: "consignee, by its taxpayer number (graph 8)", label: /^Taxpayer number \(INN\)$/ },
   { part: "header", field: "consignor / exporter", label: /^Exporter$/ },
   { part: "header", field: "declarant (the broker and its licence)", label: /^Broker licence$/ },
   { part: "header", field: "country of export (last dispatch)", label: /^Country of export$/ },

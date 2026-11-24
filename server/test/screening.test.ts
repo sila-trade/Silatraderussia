@@ -166,7 +166,7 @@ describe("screening on Sila", () => {
   });
 
   it("a company registering is screened onto the evidence Sila's reviewer decides on", async () => {
-    const reg = (name: string, email: string) => new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name, cr: `CR-${email.length}77`, city: "Moscow", email: `info@${email}`, licence: "IL-2026-01", customsCode: "100001" }, person: { name: "Galina Sokolova", role: "Owner", email: `owner@${email}` }, password: "a-long-new-password-1" });
+    const reg = (name: string, email: string) => new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name, cr: `CR-${email.length}77`, city: "Moscow", email: `info@${email}`, customsCode: "100001" }, person: { name: "Galina Sokolova", role: "Owner", email: `owner@${email}` }, password: "a-long-new-password-1" });
     expect((await reg("Al Rasheed Trust Co.", "rasheed.example")).statusCode).toBe(201);
     expect((await reg("Blue Pearl Foodstuff", "bluepearl.example")).statusCode).toBe(201);
     // until the screening has run, the reviewer sees that it hasn't
@@ -270,7 +270,7 @@ describe("screening on Sila", () => {
     // (as many lines as the tariff file holds)
     const lines = (JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: unknown[] }).lines.length;
     const fresh = (await admin.call("GET", "/api/ops")).json();
-    expect(fresh.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: true, detail: expect.stringMatching(new RegExp(`^version \\d+, ${lines} lines, imported .*hscode-kw\\.com[^:]*: duty, unit[^.]*$`)) });
+    expect(fresh.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: true, detail: expect.stringMatching(new RegExp(`^version \\d+, ${lines} lines, imported .*eec\\.eaeunion\\.org[^:]*: duty, unit[^.]*$`)) });
     await asOf(200);
     const old = (await admin.call("GET", "/api/ops")).json();
     expect(old.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: false, detail: expect.stringMatching(/Read 200 days ago: refresh it \(npm run ref:tariff\)$/) });

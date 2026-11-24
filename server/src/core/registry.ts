@@ -120,7 +120,7 @@ export const TYPED = {
   // only from the e-mailed link that proves the company's mailbox (routes/auth.ts, invite/accept)
   claimAccount: spec(t(id, text(200)), (a) => ({ orgs: [a[0] as string], verificationsOf: [a[0] as string], requestsTo: [a[0] as string] }), { system: true }),
   registerCompany: spec(t(z.object({
-    kind: z.enum(["trading", "broker"]), name: text(200), cr: text(60), city: text(80), email, licence: text(60), customsCode: text(40).optional(),
+    kind: z.enum(["trading", "broker"]), name: text(200), cr: text(60), city: text(80), email, licence: text(60).optional(), customsCode: text(40).optional(),
     person: z.object({ name: text(200), role: text(120), email }).strict(),
   }).strict(), id.optional()), (a) => (a[1] ? { orgs: [a[1] as string], mandatesOf: [a[1] as string], filesWhere: [{ where: "awaiting_broker = $1", params: [a[1] as string] }] } : {}), { system: true }),
 
@@ -480,7 +480,7 @@ export const TYPED = {
   }, { system: true }),
   editOrg: spec(t(id, z.object({
     // one address (or none, to keep the one on record): never a list, never anything mail could read as more
-    name: text(200), email: z.union([z.literal(""), email]), cr: text(60).optional(), importLicence: text(60).optional(), brokerLicence: text(60).optional(), customsCode: text(40).optional(),
+    name: text(200), email: z.union([z.literal(""), email]), cr: text(60).optional(), brokerLicence: text(60).optional(), customsCode: text(40).optional(),
     street: text(70).optional(), postCode: text(10).optional(), carrierCode: z.string().regex(/^[A-Za-z0-9]{0,4}$/).optional(), carrierProvider: z.enum(["SMDG", "NMFTA"]).optional(), terms: z.string().max(50_000).optional(),
     modes: z.array(z.enum(MODES)).max(3).optional(),
   }).strict()), (a) => ({ orgs: [a[0] as string] }), { ws: ["admin"] }),

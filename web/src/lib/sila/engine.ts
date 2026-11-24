@@ -1399,7 +1399,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", licence: "licence", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1439,7 +1439,6 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   const batched = (pl?.lines ?? []).some((l) => !!l.batch?.trim()) ? { lines: pl?.lines ?? [], ...b("the packing list", "упаковочный лист") }
     : { lines: inv?.lines ?? [], ...b("the invoice", "инвойс") };
   const tr = TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
-  const il = docOf(st, s, "IL");
   const checks: Check[] = [];
 
   // 1. weights and packages agree across invoice, packing list and transport document: each compared only between the
@@ -1560,19 +1559,11 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     }
   }
   // 4. the importer, the declarant, named as consignee (ТК ЕАЭС ст. 83 п. 2: the declarant is the party to the deal or
-  //    the one entitled to dispose of the goods), by its state registration (its ЕГРЮЛ record, the ОГРН); an import
-  //    licence, where the importer has one on its account, in force on arrival
+  //    the one entitled to dispose of the goods), by its state registration (its ЕГРЮЛ record, the ОГРН)
   {
-    // the licence in force on the day the goods arrive (through its last day), or today while the arrival isn't known:
-    // the importer's to renew on its account, nothing on the file to send back
-    const runsOut = !!il?.validUntil && homeDay(il.validUntil) < homeDay(s.eta ?? clock());
-    const ran = !!il?.validUntil && homeDay(il.validUntil) < homeDay(clock());
-    if (il && runsOut) checks.push({ key: "licence", label: b("Import licence in force on arrival", "Лицензия на импорт действует на момент прибытия"), state: "fail",
-      detail: renderBi(msg("engine.licenceRunsOut", { licence: { docType: "IL" }, number: { code: il.number }, ran: { key: ran ? "yes" : "no" }, date: { date: il.validUntil! },
-        before: { key: s.eta && !ran ? "yes" : "no" }, importer: { org: s.importer } }), { st, s }), docs: [] });
-    // (the importer's identity the consignee is read against: its licence where it holds one, else its state registration,
-    // the paper on its account or the number its account gives)
-    const reg = il ?? docOf(st, s, "CR");
+    // (the importer's identity the consignee is read against: its state registration, the paper on its account or the
+    // number its account gives)
+    const reg = docOf(st, s, "CR");
     const regNo = reg?.number || st.orgs[s.importer]?.ids.cr;
     const label = b("Importer is the consignee", "Импортер — грузополучатель");
     if (!tr || !regNo) checks.push({ key: "consignee", label, state: "pending", detail: !regNo ? b("Needs the importer's state registration on its account", "Нужна выписка из ЕГРЮЛ импортера в его учетной записи") : b("Waiting for the transport document", "Ожидается транспортный документ"), docs: [] });
@@ -2599,7 +2590,7 @@ export const holdsApproval = (it: ChecklistItem) => it.state === "needs_correcti
 
 /**
  * A failed check that is a plain error, not a difference to weigh: the invoice doesn't add up, the consignee isn't the
- * import licence's holder (or the licence lapses before arrival), a certificate runs out before arrival, a health
+ * importer, a certificate runs out before arrival, a health
  * certificate is for other batches or was issued after the goods left, a batch shipped has no certificate of analysis
  * or one is for a batch not shipped, a document was used on another file, a code isn't a line of the ТН ВЭД or its
  * goods are prohibited, or the origin is barred (the boycott check, which names no document); or a body's ban covers the
@@ -2607,7 +2598,7 @@ export const holdsApproval = (it: ChecklistItem) => it.state === "needs_correcti
  * one until it is put right.
  */
 export const plainError = (c: Check) => c.state === "fail"
-  && (["math", "consignee", "licence", "duplicate", "hs", "validity", "certificate-goods", "analysis-batches", "measures"].includes(c.key) || (c.key === "origin" && !c.docs.length));
+  && (["math", "consignee", "duplicate", "hs", "validity", "certificate-goods", "analysis-batches", "measures"].includes(c.key) || (c.key === "origin" && !c.docs.length));
 
 /** Re-run the checks and set item states: submitted items become checked, or need correction with the reason. */
 export function recheck(st: Pick<State, "docs" | "orgs" | "shipments" | "papers">, s: Shipment) {

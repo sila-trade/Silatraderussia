@@ -1,8 +1,8 @@
 import { msg, renderBi, fragment } from "./msg";
-import { fmtAmount, fmtDate, fmtNum, fmtPrice } from "../format";
+import { fmtAmount, fmtNum, fmtPrice } from "../format";
 import { type Bi, listIn, lowerFirst, ruOf } from "../i18n";
 import { COUNTRY, docOn, POSTS, CARRIAGE_TYPES, travelsBy } from "./catalog";
-import { creditCallsFor, docOf, paperOf } from "./engine";
+import { creditCallsFor, docOf } from "./engine";
 import { incotermOf, termsOf } from "./incoterms";
 import type { DocType, Shipment, State } from "./types";
 
@@ -23,7 +23,6 @@ export type CreditRow = { k: Bi; v: Bi };
 export function creditDetails(st: Pick<State, "docs" | "orgs" | "papers">, s: Shipment): CreditRow[] {
   const pf = docOf(st, s, "PROFORMA");
   const imp = st.orgs[s.importer], exp = st.orgs[s.exporter];
-  const il = paperOf(st, s.importer, "IL");
   const cur = (pf?.currency ?? s.currency ?? "").trim().toUpperCase();
   const n = (x: number) => b(fmtNum(x, "en"), fmtNum(x, "ru"));
   const amount = (x: number) => b(fmtAmount(x, cur, "en"), fmtAmount(x, cur, "ru")), price = (x: number) => b(fmtPrice(x, cur, "en"), fmtPrice(x, cur, "ru"));
@@ -31,8 +30,8 @@ export function creditDetails(st: Pick<State, "docs" | "orgs" | "papers">, s: Sh
   const rows: (CreditRow | undefined)[] = [];
   // the registration number as entered, with or without its "CR" or "ОГРН"; the taxpayer number the bank knows it by
   const cr = imp?.ids.cr?.replace(/^\s*(CR|ОГРН)[\s.:-]*/i, ""), inn = imp?.ids.customsCode?.replace(/^\s*ИНН[\s.:-]*/i, "");
-  if (imp) rows.push({ k: b("Applicant", "Приказодатель"), v: b([imp.name.en, cr && `OGRN ${cr}`, inn && `INN ${inn}`, il?.number && `import licence ${il.number}${il.validUntil ? ` (valid until ${fmtDate(il.validUntil, "en")})` : ""}`].filter(Boolean).join(" · "),
-    [imp.name.ru ?? imp.name.en, cr && `ОГРН ${cr}`, inn && `ИНН ${inn}`, il?.number && `лицензия на импорт ${il.number}${il.validUntil ? ` (действует до ${fmtDate(il.validUntil, "ru")})` : ""}`].filter(Boolean).join(" · ")) });
+  if (imp) rows.push({ k: b("Applicant", "Приказодатель"), v: b([imp.name.en, cr && `OGRN ${cr}`, inn && `INN ${inn}`].filter(Boolean).join(" · "),
+    [imp.name.ru ?? imp.name.en, cr && `ОГРН ${cr}`, inn && `ИНН ${inn}`].filter(Boolean).join(" · ")) });
   // the country once, where the city as entered already names it
   const place = (l: "en" | "ru") => { const c = exp?.city?.[l], k = country(exp?.country)?.[l]; return [c, k && !(c ?? "").includes(k) ? k : undefined]; };
   if (exp) rows.push({ k: b("Beneficiary", "Бенефициар"), v: b(listIn([exp.name.en, ...place("en")].filter(Boolean), "en", { and: false }), listIn([ruOf(exp.name), ...place("ru")].filter(Boolean), "ru", { and: false })) });

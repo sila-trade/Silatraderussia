@@ -65,15 +65,6 @@ export const CHECKS: CheckCard[] = [
     cite: [TK("83"), r("icc-ucp600", "20")],
   },
   {
-    key: "licence", rule: "Where the goods are licensed (the EAEU's single list of goods under non-tariff measures), the importer's licence from the Ministry of Industry and Trade is in force on the day the goods arrive.",
-    fails: "holds", corrects: "importer",
-    cases: [
-      { given: "a licence in force past the arrival date", then: "passes" },
-      { given: "a licence lapsing before the arrival date", then: "holds" },
-    ],
-    cite: [r("eec-30-2015")],
-  },
-  {
     key: "duplicate", rule: "Each consignment's invoice, packing list, transport document and certificates are on no other file, unless the invoice is split across files and each file states its lot.",
     fails: "holds", corrects: "sender",
     cases: [

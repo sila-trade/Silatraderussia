@@ -23,7 +23,7 @@ describe("the consignee on a bill", () => {
     }
   });
   it("a named consignee, or to the order of a bank, as it reads", () => {
-    expect(consignee("Rawabi Office Systems Co.")).toMatchObject({ value: "Rawabi Office Systems Co." });
+    expect(consignee("Prostor Office Systems Co.")).toMatchObject({ value: "Prostor Office Systems Co." });
     expect(consignee("TO THE ORDER OF NATIONAL BANK OF RUSSIA")?.value).toBe("TO THE ORDER OF NATIONAL BANK OF RUSSIA");
     expect(consignee("TO OXFORD TRADING")?.value).toBe("TO OXFORD TRADING");
   });

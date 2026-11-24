@@ -67,9 +67,6 @@ describe("the documents under a credit", () => {
     expect(seesDoc(st, file(), "severny", itemOf("INV").doc!)).toBe(true);
     expect(seesDoc(st, file(), "severny", itemOf("COO").doc!)).toBe(true);
     expect(sets()).toHaveLength(0);
-    // the importer's own papers stay its own
-    const lic = file().checklist.find((i) => i.type === "IL")?.doc;
-    if (lic) expect(seesDoc(st, file(), "severny", lic)).toBe(false);
     confirmCoo();
     const set = sets()[0];
     expect(set).toMatchObject({ org: "siam", to: "severny" });

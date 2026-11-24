@@ -24,9 +24,7 @@ import { listIn } from "@/lib/i18n";
 /** Who issues each of a company's papers in Russia, and how long it runs. */
 export const ISSUER: Partial<Record<DocType, { en: string; ru?: string; years?: number }>> = {
   CR: { en: "Federal Tax Service", ru: "Федеральная налоговая служба" },
-  IL: { en: "Ministry of Industry and Trade of the Russian Federation", ru: "Министерство промышленности и торговли Российской Федерации", years: 1 },
   SIG: { en: "General meeting of participants", ru: "Общее собрание участников" },
-  CHAMBERCERT: { en: "Chamber of Commerce and Industry of the Russian Federation", ru: "Торгово-промышленная палата Российской Федерации", years: 1 },
   CBL: { en: "Federal Customs Service", ru: "Федеральная таможенная служба" },
 };
 
@@ -34,8 +32,8 @@ export const ISSUER: Partial<Record<DocType, { en: string; ru?: string; years?: 
 function example(me: Me, type: DocType): Entered {
   const ids = me.org.ids;
   const n = (len: number) => String(Math.abs([...`${me.org.id}${type}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % 10 ** len).padStart(len, "0");
-  const number = type === "CR" ? ids.cr || `CR ${n(6)}` : type === "IL" ? ids.importLicence || `IL-2026-${n(6)}` : type === "CBL" ? ids.brokerLicence || `CB-${n(4)}`
-    : type === "SIG" ? `SA-2026-${n(5)}` : type === "CHAMBERCERT" ? `TPP-${n(6)}` : `${type}-${n(5)}`;
+  const number = type === "CR" ? ids.cr || `CR ${n(6)}` : type === "CBL" ? ids.brokerLicence || `CB-${n(4)}`
+    : type === "SIG" ? `SA-2026-${n(5)}` : `${type}-${n(5)}`;
   const years = ISSUER[type]?.years;
   return { number, date: new Date().toISOString(), holder: me.org.id, issuingBody: ISSUER[type]?.en, ...(years ? { validUntil: new Date(Date.now() + years * 365 * 864e5).toISOString() } : {}) };
 }

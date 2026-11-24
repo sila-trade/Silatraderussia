@@ -60,6 +60,6 @@ describe("a sandbox", () => {
     const ev = (await pool.query<{ body: { by: { via: string; org: string; sandbox?: string } } }>("select body from ledger_events where cmd = 'submitDocument' order by seq desc limit 1")).rows[0];
     expect(ev.body.by).toMatchObject({ via: "link", org: "ningbo", sandbox: "p-sokolova" });
     const audit = (await pool.query<{ data: AuditEntry }>("select data from audit where org = 'ningbo' order by at desc limit 1")).rows[0].data;
-    expect(audit.who.en).toMatch(/ · opened by Fatima [^(]+\(Gorizont[^)]*\) in the sandbox$/);
+    expect(audit.who.en).toMatch(/ · opened by Elena [^(]+\(Gorizont[^)]*\) in the sandbox$/);
   });
 });

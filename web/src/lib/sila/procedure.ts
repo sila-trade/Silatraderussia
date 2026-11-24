@@ -430,7 +430,7 @@ export function fileBlockers(st: St, s: Shipment, a: Actor, number: string): Blo
   out.push(...beforeGoods(s), ...ownedByBank(st, s));
   if (beingPrepared(s)) out.push(blocker("not_approved", "The licensed broker approves the declaration first", "Сначала декларацию утверждает уполномоченный специалист"));
   else if (declStage(s) !== "approved") out.push(blocker("already_filed", "The filing is already recorded", "Подача уже отмечена"));
-  if (!/^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(number.trim())) out.push(blocker("bad_number", "Give the temporary declaration number the customs system shows", "Укажите регистрационный номер декларации, который показывает таможенная система"));
+  if (!/^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(number.trim())) out.push(blocker("bad_number", "Give the registration number the customs system shows for the declaration", "Укажите регистрационный номер декларации, который показывает таможенная система"));
   return out;
 }
 

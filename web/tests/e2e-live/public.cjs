@@ -74,7 +74,7 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
     const again = await page("en");
     await again.goto(`${B}/login/`); await keycloak(again, "volkov@gorizonttrade.ru", "harbour-lantern-2026-k");
     await again.waitForURL(/\/trade\/$/, { timeout: 20000 }).catch(() => {});
-    ok(/\/trade\/$/.test(again.url()), "and signs Yousef in to his workspace");
+    ok(/\/trade\/$/.test(again.url()), "and signs Dmitry in to his workspace");
     const used = await page("en");
     await used.goto(link); await used.waitForTimeout(800);
     await used.fill("#password", "quay-cedar-2026-w"); await used.fill("#again", "quay-cedar-2026-w");
@@ -87,7 +87,7 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
   // ---- an officer asks to join customs from a head's link
   {
     const head = await page("en");
-    await head.goto(`${B}/login/`); await keycloak(head, "f.alrashidi@customs.gov.ru", PW);
+    await head.goto(`${B}/login/`); await keycloak(head, "f.rodin@customs.gov.ru", PW);
     await head.waitForURL(/\/customs\//, { timeout: 20000 }); await head.waitForTimeout(800);
     await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
     await head.getByRole("button", { name: "Make the link" }).click(); await head.waitForTimeout(1500);
@@ -97,22 +97,22 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
     await officer.goto(url); await officer.waitForTimeout(1200);
     const joinText = await officer.locator("main").innerText();
     ok(/Ask to join .+ on Sila/.test(joinText) && !/^On Sila\./m.test(joinText), "the colleague opens it: asking to join customs on Sila, in one heading");
-    await officer.fill("#name", "Salem Al-Harbi"); await officer.fill("#email", "s.alharbi@customs.gov.ru"); await officer.fill("#title", "Officer · inspection");
+    await officer.fill("#name", "Sergey Ivanov"); await officer.fill("#email", "s.ivanov@customs.gov.ru"); await officer.fill("#title", "Officer · inspection");
     await officer.getByRole("button", { name: "Send the ask" }).click(); await officer.waitForTimeout(1500);
     ok(/Check your e-mail/.test(await officer.locator("main").innerText()), "and is asked to confirm the address");
-    const confirm = await mailTo("s.alharbi@customs.gov.ru");
+    const confirm = await mailTo("s.ivanov@customs.gov.ru");
     await officer.goto(confirm); await officer.waitForTimeout(1500);
     ok(/Your ask is sent/.test(await officer.locator("main").innerText()), "the address confirmed, the ask waits for a head");
     await head.reload(); await head.waitForTimeout(1500);
-    const row = head.locator("li").filter({ hasText: "Salem Al-Harbi" });
+    const row = head.locator("li").filter({ hasText: "Sergey Ivanov" });
     ok(await row.count() > 0, "the head sees the ask");
     await row.getByRole("button", { name: "Approve" }).click(); await head.waitForTimeout(2000);
-    const invite = await mailTo("s.alharbi@customs.gov.ru");
+    const invite = await mailTo("s.ivanov@customs.gov.ru");
     ok(!!invite && invite !== confirm, "approved, Sila e-mails the officer to set the sign-in");
     await officer.goto(invite); await officer.waitForTimeout(1200);
     await officer.fill("#password", "salem-harbi-pass-2026"); await officer.fill("#again", "salem-harbi-pass-2026");
     await officer.getByRole("button", { name: /^Accept$/ }).click();
-    await keycloak(officer, "s.alharbi@customs.gov.ru", "salem-harbi-pass-2026");
+    await keycloak(officer, "s.ivanov@customs.gov.ru", "salem-harbi-pass-2026");
     await officer.waitForURL(/\/customs\//, { timeout: 20000 }).catch(() => {});
     ok(/\/customs\//.test(officer.url()), "and the officer signs in to customs");
     ok(!head.errs.length && !officer.errs.filter((e) => !/^4\d\d /.test(e)).length, `no page errors ${[...head.errs, ...officer.errs].slice(0, 3).join(" | ")}`);

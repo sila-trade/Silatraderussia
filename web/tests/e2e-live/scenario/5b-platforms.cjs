@@ -2,10 +2,10 @@
 // PINT) and a shipping line's own system (Arabian Sea Container Line, over DCSA's issuance and surrender APIs), each with
 // its keys, through the onboarding command line. Both stand in for systems Sila doesn't run: each signs with its own key
 // and checks every signature Sila sends it.
-//  - Rawabi buys copy paper from Jakarta on open account. Its supplier ships with a line on Meridian; Rawabi gives the
+//  - Prostor buys copy paper from Jakarta on open account. Its supplier ships with a line on Meridian; Prostor gives the
 //    supplier the code Sila receives its eBLs under (from its company page), and the eBL arrives on its own: Meridian
-//    asks Sila who the code names, then transfers it, and it lands on the file. Rawabi pledges it to a lender on Meridian
-//    for its import financing; repaid, the lender sends it back; Rawabi surrenders it for delivery to the line there.
+//    asks Sila who the code names, then transfers it, and it lands on the file. Prostor pledges it to a lender on Meridian
+//    for its import financing; repaid, the lender sends it back; Prostor surrenders it for delivery to the line there.
 //  - Mayak buys power cable from Muscat, paid in advance, and opens the file itself. The cable ships from the maker's
 //    plant in Sohar with a line connected to Sila: the line's system issues the eBL straight to Mayak, which attaches
 //    it to the file (the shipper on it is the maker, not the seller) and, its bank wanting paper for the financing, asks
@@ -126,29 +126,29 @@ stage("platforms", async (k) => {
     for (const f of ["line-in.txt", "line-out.txt"]) fs.rmSync(path.join(OUT, f), { force: true });
     ok(new RegExp(`c-${L.code.toLowerCase()}\\s+carrier \\(${lineOrg.id}\\)`).test(cli("partners")), `and connects the line's own system to it, for eBLs it issues into Sila`);
 
-    // ================================================================ Rawabi's copy paper: an eBL from Meridian
-    const col = await k.as(C.RAWABI.colleague.email, /\/trade\//);
-    const raw = await k.as(C.RAWABI.personEmail, /\/trade\//);
+    // ================================================================ Prostor's copy paper: an eBL from Meridian
+    const col = await k.as(C.PROSTOR.colleague.email, /\/trade\//);
+    const raw = await k.as(C.PROSTOR.personEmail, /\/trade\//);
     const fP = { goods: P.goods, supplier: { ...P.supplier }, place: P.place };
     const o = await F.openFile(col, fP, { codes: ["480256000000"], payment: /open account/i, bill: /^Electronic bill of lading/, mode: /^Sea$/, etd: day(0), eta: day(16), incoterm: "CFR", tag: "paper" });
     const id = o.id; ctx.paper = { id, supTok: o.supTok };
-    ok(!!id && !!o.supTok, `${C.RAWABI.colleague.name} opens ${id} for copy paper from Jakarta, the supplier on a link`);
+    ok(!!id && !!o.supTok, `${C.PROSTOR.colleague.name} opens ${id} for copy paper from Jakarta, the supplier on a link`);
 
-    // the code Sila receives Rawabi's eBLs under, from its company page, for the supplier's shipping instructions
+    // the code Sila receives Prostor's eBLs under, from its company page, for the supplier's shipping instructions
     await go(raw, "/trade/settings/", 1800);
     const rawCode = (await main(raw)).match(new RegExp(`eBL platform and party code\\s+${SILA} · (\\S+)`))?.[1];
     await shot(raw, "paper-company-ebl-code");
-    ok(!!rawCode && rawCode === ctx.orgs?.rawabi, `Rawabi's company page gives the code its eBLs reach it under: ${SILA} · ${rawCode}`);
-    await F.message(col, `/trade/shipment/?id=${id}#messages`, `For the bill of lading: please consign the eBL to order of Rawabi Office Systems Co. on Sila, platform ${SILA}, party code ${rawCode}.`, P.supplier.name);
+    ok(!!rawCode && rawCode === ctx.orgs?.prostor, `Prostor's company page gives the code its eBLs reach it under: ${SILA} · ${rawCode}`);
+    await F.message(col, `/trade/shipment/?id=${id}#messages`, `For the bill of lading: please consign the eBL to order of Prostor Office Systems Co. on Sila, platform ${SILA}, party code ${rawCode}.`, P.supplier.name);
 
     // Meridian asks Sila who the code names before anything moves
     const pint = (method, p2, b2) => fetch(`${B}/api/dcsa/v3${p2}`, { method, headers: { authorization: `Bearer ${MERIDIAN_IN}`, ...(b2 ? { "content-type": "application/json" } : {}) }, body: b2 ? JSON.stringify(b2) : undefined });
     const asked = await pint("POST", "/receiver-validation", { codeListProvider: SILA, partyCode: rawCode ?? "" });
     const named = asked.ok ? (await asked.json()).partyName : null;
-    ok(named === C.RAWABI.name, `${M.name} asks Sila who ${rawCode} is: ${named ?? asked.status}`);
+    ok(named === C.PROSTOR.name, `${M.name} asks Sila who ${rawCode} is: ${named ?? asked.status}`);
 
-    // the line issues the eBL on Meridian; the supplier endorses it to Rawabi and transfers it to Sila
-    const rawabi = { partyName: C.RAWABI.name, eblPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: rawCode }] };
+    // the line issues the eBL on Meridian; the supplier endorses it to Prostor and transfers it to Sila
+    const prostor = { partyName: C.PROSTOR.name, eblPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: rawCode }] };
     const spec = JSON.parse(fs.readFileSync(path.join(SERVER, "src/dcsa/spec/ebl-pint-3.0.0.json"), "utf8"));
     const example = spec.paths["/v3/envelopes"].post.requestBody.content["application/json"].examples.regularSTDExample.value.transportDocument;
     // DCSA carries the description as lines of at most 35 characters
@@ -165,11 +165,11 @@ stage("platforms", async (k) => {
     });
     const tdP = td({ bl: P.bl, si: "KNA-SI-26-0441", onBoard: day(0), arrival: day(16), terms: `Carried under ${P.carrier.name}'s standard bill of lading terms.`, scac: P.carrier.scac,
       pol: "IDTPP", vessel: P.vessel, voyage: P.voyage, freight: 1450, contact: "Documentation desk", email: "docs@straitsfeeder.example", shipper: P.supplier.name, shipperAddr: P.supplier.addr,
-      consignee: rawabi, carrier: P.carrier.name, carrierAddr: { street: "Keppel Road", streetNumber: "21", city: "Singapore", countryCode: "SG" }, carrierCodes: [{ codeListProvider: M.code, partyCode: P.carrier.code }],
+      consignee: prostor, carrier: P.carrier.name, carrierAddr: { street: "Keppel Road", streetNumber: "21", city: "Singapore", countryCode: "SG" }, carrierCodes: [{ codeListProvider: M.code, partyCode: P.carrier.code }],
       booking: P.booking, desc: P.desc, hs: P.hs, container: P.container, gross: P.gross, packages: P.packages, pkg: "4G", pkgDesc: "Fibreboard boxes", seal: P.seal });
     const tdSum = checksum(tdP), at = new Date().toISOString();
     const e1 = meridian.sign({ eblPlatform: M.code, transportDocumentChecksum: tdSum, issuanceManifestSignedContent: meridian.sign({ documentChecksum: tdSum, issueToChecksum: checksum({ partyName: shipper.partyName, sendToPlatform: M.code, identifyingCodes: shipper.identifyingCodes }) }),
-      transactions: [{ actionCode: "ISSUE", actor: line, recipient: shipper, actionDateTime: at }, { actionCode: "ENDORSE_TO_ORDER", actor: shipper, recipient: rawabi, actionDateTime: at }, { actionCode: "TRANSFER", actor: shipper, recipient: rawabi, actionDateTime: at }] });
+      transactions: [{ actionCode: "ISSUE", actor: line, recipient: shipper, actionDateTime: at }, { actionCode: "ENDORSE_TO_ORDER", actor: shipper, recipient: prostor, actionDateTime: at }, { actionCode: "TRANSFER", actor: shipper, recipient: prostor, actionDateTime: at }] });
     const started = await pint("POST", "/envelopes", { transportDocument: tdP, envelopeManifestSignedContent: meridian.sign({ transportDocumentChecksum: tdSum, lastEnvelopeTransferChainEntrySignedContentChecksum: sha(e1) }), envelopeTransferChain: [e1] });
     const startedBody = await started.json().catch(() => ({}));
     const fin1 = startedBody.envelopeReference ? await pint("PUT", `/envelopes/${startedBody.envelopeReference}/finish-transfer`) : null;
@@ -207,22 +207,22 @@ stage("platforms", async (k) => {
       await dlg.getByRole("button", { name: `Send to ${M.lender.name}` }).click(); await col.waitForTimeout(400);
       await signHere(col, k.PW, /Send the eBL/);
       st = await until(col, (s) => s.docs[ebl1.id]?.ebl?.state === "elsewhere", 40000);
-      ok(st.docs[ebl1.id]?.ebl?.state === "elsewhere" && got[0]?.sound, `Rawabi pledges it to ${M.lender.name}, signed: every signature checks out on ${M.code}, which signs its receipt (${st.docs[ebl1.id]?.ebl?.state})`);
+      ok(st.docs[ebl1.id]?.ebl?.state === "elsewhere" && got[0]?.sound, `Prostor pledges it to ${M.lender.name}, signed: every signature checks out on ${M.code}, which signs its receipt (${st.docs[ebl1.id]?.ebl?.state})`);
       const lastE = got[0] && payloadOf(got[0].env.envelopeTransferChain.at(-1));
       ok(lastE?.eblPlatform === SILA && lastE.transactions.at(-1)?.recipient?.partyName === M.lender.name, "Sila's entry in the chain hands it to the lender");
-    } else ok(false, `Rawabi can't open the eBL on the file: ${await seen(col, 30)}`);
+    } else ok(false, `Prostor can't open the eBL on the file: ${await seen(col, 30)}`);
 
     // repaid: the lender sends it back
     if (got[0]) {
       const chain = got[0].env.envelopeTransferChain, now2 = new Date().toISOString();
       const e3 = meridian.sign({ eblPlatform: M.code, transportDocumentChecksum: tdSum, previousEnvelopeTransferChainEntrySignedContentChecksum: sha(chain[chain.length - 1]),
-        transactions: [{ actionCode: "ENDORSE_TO_ORDER", actor: lender, recipient: rawabi, actionDateTime: now2 }, { actionCode: "TRANSFER", actor: lender, recipient: rawabi, actionDateTime: now2 }] });
+        transactions: [{ actionCode: "ENDORSE_TO_ORDER", actor: lender, recipient: prostor, actionDateTime: now2 }, { actionCode: "TRANSFER", actor: lender, recipient: prostor, actionDateTime: now2 }] });
       const back = await pint("POST", "/envelopes", { transportDocument: tdP, envelopeManifestSignedContent: meridian.sign({ transportDocumentChecksum: tdSum, lastEnvelopeTransferChainEntrySignedContentChecksum: sha(e3) }), envelopeTransferChain: [...chain, e3] });
       const backRef = (await back.json().catch(() => ({}))).envelopeReference;
       const backFin = backRef ? (await (await pint("PUT", `/envelopes/${backRef}/finish-transfer`)).text()).replace(/^"|"$/g, "") : "";
-      ok(!!backFin && payloadOf(backFin).responseCode === "RECE", `the financing repaid, ${M.lender.name} sends the eBL back to Rawabi`);
+      ok(!!backFin && payloadOf(backFin).responseCode === "RECE", `the financing repaid, ${M.lender.name} sends the eBL back to Prostor`);
       st = await until(col, (s) => s.docs[ebl1.id]?.ebl?.state === "active", 20000);
-      ok(st.docs[ebl1.id]?.ebl?.state === "active" && st.docs[ebl1.id]?.ebl?.holder === ctx.orgs?.rawabi, "Rawabi holds it again, on the same file");
+      ok(st.docs[ebl1.id]?.ebl?.state === "active" && st.docs[ebl1.id]?.ebl?.holder === ctx.orgs?.prostor, "Prostor holds it again, on the same file");
     }
 
     // surrendered for delivery to the line, on its own platform
@@ -234,7 +234,7 @@ stage("platforms", async (k) => {
       st = await until(col, (s) => s.docs[ebl1.id]?.ebl?.state === "surrendered", 40000);
       const sur = got[1] && payloadOf(got[1].env.envelopeTransferChain.at(-1));
       ok(st.docs[ebl1.id]?.ebl?.state === "surrendered" && got[1]?.sound && sur?.transactions.at(-1)?.actionCode === "SURRENDER_FOR_DELIVERY" && sur.transactions.at(-1).recipient.partyName === P.carrier.name,
-        `Rawabi surrenders it for delivery to ${P.carrier.name} on ${M.code}, signed; the line's platform takes it (${st.docs[ebl1.id]?.ebl?.state})`);
+        `Prostor surrenders it for delivery to ${P.carrier.name} on ${M.code}, signed; the line's platform takes it (${st.docs[ebl1.id]?.ebl?.state})`);
       dlg = await openBl(col, "/trade/shipment/", id, P.bl);
       ok(!!dlg && new RegExp(`Surrendered for delivery to ${P.carrier.name}`).test(await dlg.innerText()), "the file says the eBL is surrendered to the line");
       await shot(col, "paper-ebl-surrendered");
@@ -242,7 +242,7 @@ stage("platforms", async (k) => {
 
     // ================================================================ Mayak's cable: an eBL the line's own system issues into Sila
     const brk = await k.as(C.BROKER.personEmail, /\/broker\//);
-    const fan = await k.as(C.FANAR.personEmail, /\/trade\//);
+    const fan = await k.as(C.MAYAK.personEmail, /\/trade\//);
     const fC = { goods: CB.goods, supplier: { ...CB.supplier }, place: CB.place };
     const o2 = await F.openFile(fan, fC, { codes: ["854449100000"], payment: /^Advance payment/, bill: /^Electronic bill of lading/, mode: /^Sea$/, etd: day(0), eta: day(6), incoterm: "CFR", tag: "cable" });
     const id2 = o2.id; ctx.cable = { id: id2, supTok: o2.supTok };
@@ -252,13 +252,13 @@ stage("platforms", async (k) => {
     ok(fanCode === ctx.orgs?.yugbroker, `Mayak's code for eBLs, from its company page, goes in the shipping instructions: ${SILA} · ${fanCode}`);
 
     // the line's system issues the eBL to Mayak, with its own printed copy
-    const issueTo = { partyName: C.FANAR.name, sendToPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: fanCode ?? "" }] };
+    const issueTo = { partyName: C.MAYAK.name, sendToPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: fanCode ?? "" }] };
     const tdC = td({ bl: CB.bl, si: "SCI-SI-26-0217", onBoard: day(0), arrival: day(6), terms: `Carried under ${L.name}'s standard bill of lading terms.`, scac: "ASLX",
       pol: "OMSOH", vessel: CB.vessel, voyage: CB.voyage, freight: 980, contact: "eDocs desk", email: L.email, shipper: CB.shipper.name, shipperAddr: CB.shipper.addr,
-      consignee: { partyName: C.FANAR.name, identifyingCodes: issueTo.identifyingCodes }, carrier: L.name, carrierAddr: { street: "Gulf Road", streetNumber: "7", city: "Moscow", countryCode: "KW" }, carrierCodes: undefined,
+      consignee: { partyName: C.MAYAK.name, identifyingCodes: issueTo.identifyingCodes }, carrier: L.name, carrierAddr: { street: "Gulf Road", streetNumber: "7", city: "Moscow", countryCode: "KW" }, carrierCodes: undefined,
       booking: CB.booking, desc: CB.desc, hs: CB.hs, container: CB.container, gross: CB.gross, packages: CB.packages, pkg: "WD", pkgDesc: "Steel cable drums", seal: CB.seal });
     const visual = fs.readFileSync(await k.pdf("cable-ebl.pdf", C.certificate(null, { title: "Bill of lading (electronic)", number: CB.bl, date: day(0), issuer: L.name, issuerColor: "#0b4f6c", lines: ["Gulf Road 7, Moscow"],
-      text: `Shipped on board ${CB.vessel} voyage ${CB.voyage} at Sohar for Saint Petersburg. Shipper: ${CB.shipper.name}. Consignee: ${C.FANAR.name}. Container ${CB.container}, seal ${CB.seal}.`,
+      text: `Shipped on board ${CB.vessel} voyage ${CB.voyage} at Sohar for Saint Petersburg. Shipper: ${CB.shipper.name}. Consignee: ${C.MAYAK.name}. Container ${CB.container}, seal ${CB.seal}.`,
       table: { cols: [["Description", "l"], ["Packages", "r"], ["Gross kg", "r"]], rows: [[CB.desc, String(CB.packages), String(CB.gross)]] } })));
     const issuance = { document: tdC, issueTo, eBLVisualisationByCarrier: { name: `${CB.bl}.pdf`, content: visual.toString("base64"), contentType: "application/pdf" },
       issuanceManifestSignedContent: lineKeys.sign({ documentChecksum: checksum(tdC), issueToChecksum: checksum(issueTo), eBLVisualisationByCarrierChecksum: sha(visual) }) };

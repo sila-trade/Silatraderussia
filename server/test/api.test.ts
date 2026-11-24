@@ -54,7 +54,7 @@ describe("registration", () => {
   const email = "owner@newco.example";
   it("registers a company, confirms the e-mail and signs in at Keycloak", async () => {
     const b = new Browser();
-    const r = await b.call("POST", "/api/auth/register", { kind: "trading", company: { name: "New Co Trading", cr: "CR-555123", city: "Moscow", email: "info@newco.example", licence: "IL-2026-77", customsCode: "100077" }, person: { name: "Galina Sokolova", role: "Managing partner", email }, password: "a-long-new-password-1" });
+    const r = await b.call("POST", "/api/auth/register", { kind: "trading", company: { name: "New Co Trading", cr: "CR-555123", city: "Moscow", email: "info@newco.example", customsCode: "100077" }, person: { name: "Galina Sokolova", role: "Managing partner", email }, password: "a-long-new-password-1" });
     expect(r.statusCode, r.body).toBe(201);
     // Keycloak knows the password, but Sila hasn't seen the address confirmed
     expect((await b.login(email, "a-long-new-password-1")).error).toBe("email_not_verified");
@@ -75,7 +75,7 @@ describe("registration", () => {
   });
   it("refuses a weak password, and says nothing about whether an address has an account", async () => {
     const b = new Browser();
-    const base = { kind: "trading", company: { name: "X Co", cr: "1", city: "Block 1, Street 1, Saint Petersburg", email: "x@x.example", licence: "IL-1", customsCode: "100001" }, person: { name: "Xavier", role: "", email: "xavier@x.example" } };
+    const base = { kind: "trading", company: { name: "X Co", cr: "1", city: "Block 1, Street 1, Saint Petersburg", email: "x@x.example", customsCode: "100001" }, person: { name: "Xavier", role: "", email: "xavier@x.example" } };
     expect((await b.call("POST", "/api/auth/register", { ...base, password: "short" })).json().error).toBe("weak_password");
     // an address with a confirmed account gets the same answer as a new one; its owner is told, nothing is made
     const users = (await pool.query("select count(*)::int as n from users")).rows[0].n;
@@ -128,7 +128,7 @@ describe("signing in", () => {
     const sokolova = new Browser(), orlov = new Browser(), kozlova = new Browser(), volkov = new Browser();
     await sokolova.login("e.sokolova@gorizont-trade.ru"); await orlov.login("a.orlov@tampartner.ru");
     await kozlova.login("m.kozlova@tampartner.ru"); await volkov.login("d.volkov@gorizont-trade.ru");
-    const say = { en: "Khalid, a word about the next shipment" };
+    const say = { en: "Alexey, a word about the next shipment" };
     expect((await sokolova.cmd("sendMessage", ["tpartner", say, null, null, "p-orlov"])).json().changed).toBe(true);
     const sees = async (b: InstanceType<typeof Browser>) => ((await b.call("GET", "/api/state")).json().state.messages as { text: { en: string }; toPerson?: string }[])
       .some((m) => m.text.en === say.en);
@@ -342,7 +342,7 @@ describe("invitations", () => {
   it("an account someone made with an address but never confirmed doesn't catch that address's invitation", async () => {
     // someone registers with an address Sila will later invite, and never confirms it
     const squat = new Browser();
-    const reg = await squat.call("POST", "/api/auth/register", { kind: "trading", company: { name: "Squat Trading", cr: "CR-990011", city: "Moscow", email: "info@squat.example", licence: "IL-2026-99", customsCode: "100099" }, person: { name: "Not Hessa", role: "Owner", email: "hessa@gorizont-trade.ru" }, password: "squatters-password-2026" });
+    const reg = await squat.call("POST", "/api/auth/register", { kind: "trading", company: { name: "Squat Trading", cr: "CR-990011", city: "Moscow", email: "info@squat.example", customsCode: "100099" }, person: { name: "Not Hessa", role: "Owner", email: "hessa@gorizont-trade.ru" }, password: "squatters-password-2026" });
     expect(reg.statusCode, reg.body).toBe(201);
     // the company then invites its real colleague at that address
     const admin = new Browser();
@@ -380,12 +380,12 @@ describe("invitations", () => {
   it("Sila adds the head of a customs post", async () => {
     const admin = new Browser();
     await admin.login("a.grigorieva@sila.ru");
-    const r = await admin.cmd("addPersonAt", ["fts", { name: "Semyon Antonov", email: "s.alajmi@customs.gov.ru", post: "novorossiysk" }]);
+    const r = await admin.cmd("addPersonAt", ["fts", { name: "Semyon Antonov", email: "s.antonov@customs.gov.ru", post: "novorossiysk" }]);
     expect(r.json().changed, r.body).toBe(true);
-    const token = tokenIn(await lastLink("s.alajmi@customs.gov.ru"));
+    const token = tokenIn(await lastLink("s.antonov@customs.gov.ru"));
     const head = new Browser();
     expect((await head.call("POST", "/api/auth/invite/accept", { token, password: "post-head-password-2026" })).statusCode).toBe(200);
-    await head.login("s.alajmi@customs.gov.ru", "post-head-password-2026");
+    await head.login("s.antonov@customs.gov.ru", "post-head-password-2026");
     const st = (await head.call("GET", "/api/state")).json();
     expect(st.viewer).toMatchObject({ ws: "customs", post: "novorossiysk" });
     // the desk opens on the head's own post: its files, and how many are open at each post
@@ -643,9 +643,9 @@ describe("uploads", () => {
     expect((await b.cmd("addPaper", ["CR", null, { number: "CR-555123" }])).statusCode).toBe(422);
     const r = await b.cmd("addPaper", ["CR", { name: "cr.pdf", size: cr.length, sha256 }, { number: "CR-555123", issuingBody: "Federal Tax Service", validUntil: "2027-06-30T06:00:00.000Z" }]);
     expect(r.json().changed, r.body).toBe(true);
-    const chamber = Buffer.concat([pdf, Buffer.from("% chamber\n")]);
-    const k = (await b.call("POST", "/api/blobs", chamber, { "content-type": "application/pdf" })).json();
-    expect((await b.cmd("addPaper", ["CHAMBERCERT", { name: "chamber.pdf", size: chamber.length, sha256: k.sha256 }, { number: "TPP-88120" }])).json().changed).toBe(true);
+    const sig = Buffer.concat([pdf, Buffer.from("% sig\n")]);
+    const k = (await b.call("POST", "/api/blobs", sig, { "content-type": "application/pdf" })).json();
+    expect((await b.cmd("addPaper", ["SIG", { name: "sig.pdf", size: sig.length, sha256: k.sha256 }, { number: "SIG-88120" }])).json().changed).toBe(true);
     const mine = (await b.call("GET", "/api/state")).json().state;
     const paper = mine.papers.find((p: { type: string }) => p.type === "CR");
     expect([paper.number, paper.validUntil, mine.docs[paper.doc].file.sha256]).toEqual(["CR-555123", "2027-06-30T06:00:00.000Z", sha256]);
@@ -656,7 +656,7 @@ describe("uploads", () => {
     const v = st.verifications.find((x: { org: string }) => x.org === paper.org || st.docs[paper.doc]?.holder === x.org);
     const line = v.evidence.find((e: { label: { en: string } }) => e.label.en === "Commercial registration");
     expect(st.docs[line.doc].file.sha256).toBe(sha256);
-    expect(v.evidence.some((e: { doc?: string }) => e.doc && st.docs[e.doc].type === "CHAMBERCERT")).toBe(true);
+    expect(v.evidence.some((e: { doc?: string }) => e.doc && st.docs[e.doc].type === "SIG")).toBe(true);
     expect((await admin.call("GET", `/api/blobs/${sha256}`)).statusCode).toBe(200);
     const stranger = new Browser();
     await stranger.login("p.morozov@avtodetal-import.ru");
@@ -665,9 +665,9 @@ describe("uploads", () => {
   it("a company's renewed paper opens for the broker on the files that carry it, and for no one else", async () => {
     const imp = new Browser();
     await imp.login("e.sokolova@gorizont-trade.ru");
-    const il = Buffer.concat([pdf, Buffer.from("% il renewed\n")]);
+    const il = Buffer.concat([pdf, Buffer.from("% sig renewed\n")]);
     const { sha256 } = (await imp.call("POST", "/api/blobs", il, { "content-type": "application/pdf" })).json();
-    expect((await imp.cmd("addPaper", ["IL", { name: "il.pdf", size: il.length, sha256 }, { number: "IL-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }])).json().changed).toBe(true);
+    expect((await imp.cmd("addPaper", ["SIG", { name: "sig.pdf", size: il.length, sha256 }, { number: "SIG-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }])).json().changed).toBe(true);
     const broker = new Browser();
     await broker.login("a.orlov@tampartner.ru");
     expect((await broker.call("GET", `/api/blobs/${sha256}`)).statusCode).toBe(200);
@@ -900,10 +900,10 @@ describe("asking to join customs from a head's link", () => {
     const seen = await v.call("GET", `/api/join?t=${encodeURIComponent(t)}`);
     expect(seen.json()).toMatchObject({ org: { en: "Customs" }, domain: "customs.gov.ru" });
     expect((await v.call("POST", "/api/join", { t, name: "Semyon Antonov", email: "salem@gmail.com" })).json().error).toBe("join_domain_only");
-    expect((await v.call("POST", "/api/join", { t, name: "Dmitry Volkov", email: "y.alhajri@customs.gov.ru", title: "Inspector", lang: "en" })).json()).toEqual({ sent: true });
+    expect((await v.call("POST", "/api/join", { t, name: "Dmitry Volkov", email: "d.volkov@customs.gov.ru", title: "Inspector", lang: "en" })).json()).toEqual({ sent: true });
     // nothing reaches the head until the address is confirmed from Sila's e-mail
     expect((await head.call("GET", "/api/state")).json().state.orgs.fts.joins.asks).toEqual([]);
-    const token = confirmIn(await lastLink("y.alhajri@customs.gov.ru"));
+    const token = confirmIn(await lastLink("d.volkov@customs.gov.ru"));
     const confirmed = await v.call("POST", "/api/join/confirm", { token });
     expect(confirmed.statusCode, confirmed.body).toBe(200);
     expect((await v.call("POST", "/api/join/confirm", { token })).statusCode).toBe(410);
@@ -914,10 +914,10 @@ describe("asking to join customs from a head's link", () => {
 
     // approved: invited as an officer, in the language it asked in, and signs in at no post
     expect((await head.cmd("decideJoin", [asks[0].id, true])).json().changed).toBe(true);
-    expect((await pool.query("select payload->>'lang' as l from outbox where kind = 'account' and lower(ref) = $1 and payload->>'template' = 'invite' order by id desc limit 1", ["y.alhajri@customs.gov.ru"])).rows[0].l).toBe("en");
+    expect((await pool.query("select payload->>'lang' as l from outbox where kind = 'account' and lower(ref) = $1 and payload->>'template' = 'invite' order by id desc limit 1", ["d.volkov@customs.gov.ru"])).rows[0].l).toBe("en");
     const volkov = new Browser();
-    expect((await volkov.call("POST", "/api/auth/invite/accept", { token: tokenIn(await lastLink("y.alhajri@customs.gov.ru")), password: "joined-officer-password-2026" })).statusCode).toBe(200);
-    expect((await volkov.login("y.alhajri@customs.gov.ru", "joined-officer-password-2026")).ok).toBe(true);
+    expect((await volkov.call("POST", "/api/auth/invite/accept", { token: tokenIn(await lastLink("d.volkov@customs.gov.ru")), password: "joined-officer-password-2026" })).statusCode).toBe(200);
+    expect((await volkov.login("d.volkov@customs.gov.ru", "joined-officer-password-2026")).ok).toBe(true);
     const mine = (await volkov.call("GET", "/api/state")).json();
     expect(mine.viewer.ws).toBe("customs");
     expect(mine.viewer.post ?? undefined).toBeUndefined();
@@ -932,19 +932,19 @@ describe("asking to join customs from a head's link", () => {
     expect((await pool.query("select payload->>'template' as t from outbox where kind = 'account' and lower(ref) = $1 order by id desc limit 1", ["n.approved@customs.gov.ru"])).rows[0].t).toBe("joinRefused");
     expect((await pool.query("select 1 from people where lower(data->>'email') = $1", ["n.approved@customs.gov.ru"])).rowCount).toBe(0);
     // the head e-mails it instead: each address its own link, the address on it; one not at the domain isn't sent
-    const mailed = (await head.call("POST", "/api/customs/join-link/send", { emails: ["r.alenezi@customs.gov.ru", "someone@gmail.com", "y.alhajri@customs.gov.ru"] })).json();
-    expect(mailed.sent).toEqual(["r.alenezi@customs.gov.ru"]);
+    const mailed = (await head.call("POST", "/api/customs/join-link/send", { emails: ["r.egorov@customs.gov.ru", "someone@gmail.com", "d.volkov@customs.gov.ru"] })).json();
+    expect(mailed.sent).toEqual(["r.egorov@customs.gov.ru"]);
     expect(mailed.skipped.map((x: { why: string }) => x.why)).toEqual(["join_domain_only", "already_on_team"]);
     // an officer sends its own link, once it has made one; its asks still go to the heads
     expect((await officer.call("POST", "/api/customs/join-link/send", { emails: ["x@customs.gov.ru"] })).statusCode).toBe(404);
     expect((await officer.cmd("openJoinLink", [{ days: 3 }])).json().changed).toBe(true);
-    expect((await officer.call("POST", "/api/customs/join-link/send", { emails: ["m.alrashidi@customs.gov.ru"] })).json().sent).toEqual(["m.alrashidi@customs.gov.ru"]);
-    const invite = decodeURIComponent(new URL(await lastLink("r.alenezi@customs.gov.ru")).searchParams.get("invite") ?? "");
-    expect((await v.call("GET", `/api/join/invited?token=${encodeURIComponent(invite)}`)).json()).toMatchObject({ email: "r.alenezi@customs.gov.ru", org: { en: "Customs" } });
+    expect((await officer.call("POST", "/api/customs/join-link/send", { emails: ["m.rodionov@customs.gov.ru"] })).json().sent).toEqual(["m.rodionov@customs.gov.ru"]);
+    const invite = decodeURIComponent(new URL(await lastLink("r.egorov@customs.gov.ru")).searchParams.get("invite") ?? "");
+    expect((await v.call("GET", `/api/join/invited?token=${encodeURIComponent(invite)}`)).json()).toMatchObject({ email: "r.egorov@customs.gov.ru", org: { en: "Customs" } });
     // the mailbox is proven by the e-mail: the ask goes to the head at once, with that address, and the link works once
     expect((await v.call("POST", "/api/join/invited", { token: invite, name: "Roman Vasiliev" })).statusCode).toBe(200);
     expect((await v.call("POST", "/api/join/invited", { token: invite, name: "Roman Vasiliev" })).statusCode).toBe(410);
-    expect(((await head.call("GET", "/api/state")).json().state.orgs.fts.joins.asks as { email: string; decided?: unknown }[]).some((x) => x.email === "r.alenezi@customs.gov.ru" && !x.decided)).toBe(true);
+    expect(((await head.call("GET", "/api/state")).json().state.orgs.fts.joins.asks as { email: string; decided?: unknown }[]).some((x) => x.email === "r.egorov@customs.gov.ru" && !x.decided)).toBe(true);
     // switched off, the link opens no more
     const id = t.split(".")[0];
     expect((await head.cmd("closeJoinLink", [id])).json().changed).toBe(true);

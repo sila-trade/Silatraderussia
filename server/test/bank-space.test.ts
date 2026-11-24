@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { itemFor, paperOf } from "@core/engine";
+import { itemFor } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { bankJoined } from "@core/policy";
 import { planFor } from "@core/plan";
@@ -57,9 +57,7 @@ describe("the importer's exchange space with its bank", () => {
     // (here the seller's documents are in already: settling with the bank leads, its link beside it)
     expect(planOf("gorizont")).toMatchObject({ primary: { kind: "bankRelease" }, secondary: { kind: "share", request: space.id } });
     expect(() => COMMANDS.requestItems(st, imp, FILE, bank.id, [credit().key])).toThrow(expect.objectContaining({ code: "send_the_link" }));
-    // the bank sees what was shared, and nothing else on the file (Russia licenses no importer: no import licence goes
-    // with a request for a credit)
-    expect(paperOf(st, "gorizont", "IL")).toBeUndefined();
+    // the bank sees what was shared, and nothing else on the file
     expect(seesDoc(st, file(), bank.id, cr)).toBe(true);
     expect(seesDoc(st, file(), bank.id, il)).toBe(false);
     expect(Object.keys(viewFor(st, bank.id).docs).sort()).toEqual([cr]);

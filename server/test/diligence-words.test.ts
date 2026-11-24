@@ -17,7 +17,7 @@ const clean = (s: string) => !!s.trim() && !/undefined|NaN|\[object|\$\{/.test(s
 describe("each finding, in the reviewer's words", () => {
   const cases: [string, DdCheck][] = [
     ["a paper Sila made", check({ key: "papers", state: "found", items: [{ label: "Commercial registration", paper: "CR", finding: "made" }] })],
-    ["a paper another company gave", check({ key: "papers", state: "found", items: [{ label: "Import licence", paper: "IL", finding: "copied" }] })],
+    ["a paper another company gave", check({ key: "papers", state: "found", items: [{ label: "Authority to sign", paper: "SIG", finding: "copied" }] })],
     ["an old paper", check({ key: "papers", state: "found", items: [{ label: "Commercial registration", paper: "CR", finding: "old", detail: "issued 3 March 2025" }] })],
     ["a free mail service", check({ key: "domain", state: "found", freeMail: true })],
     ["a domain reserved for examples", check({ key: "domain", state: "found", reserved: true })],

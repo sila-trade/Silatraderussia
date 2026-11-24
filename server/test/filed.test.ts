@@ -24,25 +24,25 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("recording the filing in the customs system", () => {
   it("waits for the licensed broker's approval", () => {
-    expect(() => COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204")).toThrow(/approves the declaration first/);
+    expect(() => COMMANDS.recordFiled(st, broker, OPEN, "10216170/111026/3118204")).toThrow(/approves the declaration first/);
   });
 
   it("is the file's broker's to record, with a number as the customs system shows it", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
-    expect(() => COMMANDS.recordFiled(st, imp, OPEN, "IM-2026-118204")).toThrow(/Only the file's broker/);
-    expect(() => COMMANDS.recordFiled(st, broker, OPEN, "  ")).toThrow(/temporary declaration number/);
+    expect(() => COMMANDS.recordFiled(st, imp, OPEN, "10216170/111026/3118204")).toThrow(/Only the file's broker/);
+    expect(() => COMMANDS.recordFiled(st, broker, OPEN, "  ")).toThrow(/registration number/);
   });
 
   it("records the number once; the file reads filed, still declared", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
-    COMMANDS.recordFiled(st, broker, OPEN, " im-2026-118204 ");
+    COMMANDS.recordFiled(st, broker, OPEN, " 10216170/111026/3118204 ");
     const d = file().declaration;
     expect(d.state).toBe("filed");
-    expect(d.tempNo).toBe("IM-2026-118204");
+    expect(d.tempNo).toBe("10216170/111026/3118204");
     expect(d.filedAt).toBeDefined();
     expect(stage(file())).toBe("declared");
-    expect(file().events.at(-1)?.action.en).toBe("Filed in the customs system · temporary declaration IM-2026-118204");
-    expect(() => COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-999999")).toThrow(/already recorded/);
+    expect(file().events.at(-1)?.action.en).toBe("Filed in the customs system · goods declaration 10216170/111026/3118204");
+    expect(() => COMMANDS.recordFiled(st, broker, OPEN, "10216170/111026/3999999")).toThrow(/already recorded/);
   });
 
   it("after the filing, the broker may record what the customs system shows: the examination and the release", () => {
@@ -50,7 +50,7 @@ describe("recording the filing in the customs system", () => {
     setEnv({ afterFiling: true });
     expect(() => COMMANDS.recordAfterFiling(st, broker, OPEN, "release", { ref: "REL-2026-1" })).toThrow(/once the declaration is filed/);
     COMMANDS.approveDeclaration(st, broker, OPEN);
-    COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204");
+    COMMANDS.recordFiled(st, broker, OPEN, "10216170/111026/3118204");
     expect(() => COMMANDS.recordAfterFiling(st, imp, OPEN, "release", { ref: "REL-2026-1" })).toThrow(/Customs or the file's broker/);
     expect(() => COMMANDS.recordAfterFiling(st, broker, OPEN, "examination", { result: "differs" })).toThrow(/what differed/);
     COMMANDS.recordAfterFiling(st, broker, OPEN, "examination", { result: "differs", note: "12 cartons more than declared" });
@@ -71,7 +71,7 @@ describe("marking the goods released", () => {
   // (this file's importer)
   const owner = { org: "dalprodukt", person: "p-slebedev" };
   const approved = () => COMMANDS.approveDeclaration(st, broker, OPEN);
-  const filed = () => { approved(); COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204"); };
+  const filed = () => { approved(); COMMANDS.recordFiled(st, broker, OPEN, "10216170/111026/3118204"); };
 
   it("is open to the importer alone, once the declaration is approved, with or without the customs system's number", () => {
     expect(canRecordRelease(st, owner, file())).toBe(false);
@@ -81,7 +81,7 @@ describe("marking the goods released", () => {
     expect(canRecordRelease(st, broker, file())).toBe(false);
     expect(() => COMMANDS.recordRelease(st, broker, OPEN)).toThrow(expect.objectContaining({ code: "not_now" }));
     expect(canRecordRelease(st, { org: "ningbo", person: "p-chen" }, file())).toBe(false);
-    COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204");
+    COMMANDS.recordFiled(st, broker, OPEN, "10216170/111026/3118204");
     expect(awaitingRelease(file())).toBe(true);
     expect(canRecordRelease(st, owner, file())).toBe(true);
     expect(canRecordRelease(st, broker, file())).toBe(false);
@@ -109,7 +109,7 @@ describe("marking the goods released", () => {
     expect(step("dalprodukt")).toMatchObject({ tone: "do", title: "Mark the goods released once customs releases them", primary: { kind: "released", label: "Mark as released" } });
     expect(step("tpartner")).toMatchObject({ tone: "do", title: "File the declaration in the customs system" });
     expect(step("tpartner").body).toMatch(/marks the goods released once customs releases them\.$/);
-    COMMANDS.recordFiled(st, broker, OPEN, "IM-2026-118204");
+    COMMANDS.recordFiled(st, broker, OPEN, "10216170/111026/3118204");
     expect(step("dalprodukt")).toMatchObject({ tone: "do", primary: { kind: "released" } });
     expect(step("tpartner")).toMatchObject({ tone: "done", title: "Filed in the customs system" });
     expect(step("tpartner").primary?.kind).not.toBe("released");

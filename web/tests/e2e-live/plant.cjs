@@ -105,7 +105,7 @@ let t;
     const order = await sp.locator("#e-consignee option").filter({ hasText: /^To order of the shipper/ }).first().getAttribute("value").catch(() => null);
     if (order) await sp.selectOption("#e-consignee", order);
     if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "CSNU6417201");
-    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "Neva Bridge Shipping Agencies"); await sp.fill("#sail-agent-email", "do@nevabridge-kw.example"); }
+    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "Neva Bridge Shipping Agencies"); await sp.fill("#sail-agent-email", "do@nevabridge.example"); }
   });
   st = await until(col, (x) => { const s = x.shipments.find((y) => y.id === fileId); return s?.checklist.find((i) => i.type === "BL")?.state === "checked" && !!s.agent; }, 30000);
   const s1 = st.shipments.find((x) => x.id === fileId);
@@ -157,7 +157,7 @@ let t;
   ok(st.shipments.find((x) => x.id === fileId)?.guarantee?.ref === "BB-SG-26-0417", "the importer records Volga Credit Bank's shipping guarantee, signed");
 
   // ---- the agent issues the delivery order against it, from its link
-  const agentReq = st.requests.find((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@nevabridge-kw.example");
+  const agentReq = st.requests.find((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@nevabridge.example");
   const ag = await page("agent"); ag.link = agentReq?.token;
   await ag.goto(`${B}/request/?t=${agentReq?.token}`); await ag.waitForTimeout(1800);
   ok(/shipping guarantee BB-SG-26-0417/.test(await main(ag)), `the agent's link says the delivery order is issued against the guarantee (${(await main(ag)).split("\n").slice(0, 5).join(" / ")})`);

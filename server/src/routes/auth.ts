@@ -88,13 +88,13 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     await limited(LIMITS.register(ipOf(req)));
     const b = body(z.object({
       kind: z.enum(["trading", "broker"]),
-      company: z.object({ name: z.string().trim().min(2).max(200), cr: z.string().trim().min(1).max(60), city: z.string().trim().min(2).max(200), email, licence: z.string().trim().max(60), customsCode: z.string().trim().max(40).optional() }),
+      company: z.object({ name: z.string().trim().min(2).max(200), cr: z.string().trim().min(1).max(60), city: z.string().trim().min(2).max(200), email, licence: z.string().trim().max(60).optional(), customsCode: z.string().trim().max(40).optional() }),
       person: z.object({ name: z.string().trim().min(2).max(200), role: z.string().trim().max(120), email }),
       password, invite: z.string().max(100).optional(), lang,
     }), req);
-    // the licence the company works under: a brokerage's customs broker licence, an importer's import licence
-    if (!b.company.licence) throw new HttpError(422, "licence_needed");
-    // an importer's code in the customs system: the one its declarations are filed under
+    // a brokerage's entry in the register of customs representatives (ТК ЕАЭС ст. 402); Russia licenses no importer as such
+    if (b.kind === "broker" && !b.company.licence) throw new HttpError(422, "licence_needed");
+    // an importer's taxpayer number (ИНН): the one its declarations name it by
     if (b.kind === "trading" && !b.company.customsCode) throw new HttpError(422, "customs_code_needed");
     const problem = passwordProblem(b.password, b.person.email);
     if (problem) throw new HttpError(422, "weak_password", problem);

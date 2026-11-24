@@ -31,8 +31,8 @@ export type Org = {
   verified: Verify;
   member: boolean; // false: reached only by request links so far
   email: string;
-  ids: { cr?: string; importLicence?: string; brokerLicence?: string; vat?: string; chamber?: string;
-    /** an importer's code in the customs system, from registering with customs before its first import */
+  ids: { cr?: string; brokerLicence?: string; vat?: string;
+    /** a Russian company's taxpayer number (ИНН), which customs and the banks know it by */
     customsCode?: string;
     /** a bank's business identifier code (ISO 9362) and any company's legal entity identifier (ISO 17442), given with its papers */
     bic?: string; lei?: string };
@@ -247,7 +247,7 @@ export const DOC_TYPES = [
   // finance and insurance
   "LC", "BOE", "PN", "GUARANTEE", "INSCERT", "INSPOL", "CLAIM", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "FINLETTER",
   // company papers
-  "CR", "IL", "SIG", "MANDATE", "CHAMBERCERT", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE",
+  "CR", "SIG", "MANDATE", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE",
   // customs and port
   "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE",
   // general

@@ -12,7 +12,7 @@ describe("onboarding and team words", () => {
     expect(joinLinkWords("Big Port of Saint Petersburg")).toEqual({ en: "Invite colleagues to Big Port of Saint Petersburg with a link. Nobody joins without a head's approval." });
     expect(joinLinkWords("Big Port of Saint Petersburg", { until: UNTIL, domain: "customs.gov.ru" }).en).toBe(`Colleagues who open it can request to join Big Port of Saint Petersburg, and a head approves each one. Open until ${fmtDate(UNTIL, "en")}, for addresses at customs.gov.ru only.`);
     expect(askedJoinWords(UNTIL, "you").en).toBe(`asked ${fmtDate(UNTIL, "en")} · from your link`);
-    expect(askedJoinWords(UNTIL, "Noura").en).toBe(`asked ${fmtDate(UNTIL, "en")} · from Noura's link`);
+    expect(askedJoinWords(UNTIL, "Natalia").en).toBe(`asked ${fmtDate(UNTIL, "en")} · from Natalia's link`);
   });
 
   it("say what registering still needs and what the papers open, by kind of company", () => {

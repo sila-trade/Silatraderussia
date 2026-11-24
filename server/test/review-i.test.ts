@@ -29,7 +29,7 @@ let st: State;
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
 
-const person = (x: Partial<Person>) => ({ id: "p", org: "o", name: { en: "Bader" }, role: { en: "" }, email: "", ...x }) as Person;
+const person = (x: Partial<Person>) => ({ id: "p", org: "o", name: { en: "Boris" }, role: { en: "" }, email: "", ...x }) as Person;
 
 describe("run I", () => {
   it("a person's title line says each thing once: never \"Licensed customs broker · Admin · Licensed broker\"", () => {
@@ -182,7 +182,7 @@ describe("run I", () => {
     if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
     const fwd = { org: "severput", person: Object.values(st.people).find((p) => p.org === "severput" && !p.left)!.id };
-    FORM.submitDocument(st, fwd, id, item("AWB")!.key, pdf(`${id}-awb`), "member", { dates: { etd: "2026-11-10", eta: "2026-11-12" }, agent: { name: "Fastlink Moscow Air Cargo", email: "do@fastlink-kw.example", country: "RU" } } as never,
+    FORM.submitDocument(st, fwd, id, item("AWB")!.key, pdf(`${id}-awb`), "member", { dates: { etd: "2026-11-10", eta: "2026-11-12" }, agent: { name: "Fastlink Moscow Air Cargo", email: "do@fastlink.example", country: "RU" } } as never,
       { number: "HAWB-J", date: "2026-11-10", packages: 40, grossKg: 860 } as never);
     const ag = st.shipments.find((x) => x.id === id)!.agent!;
     const told = JSON.stringify([...st.notices.filter((n) => n.org === ag), ...st.mails.filter((m) => m.to === ag)]);

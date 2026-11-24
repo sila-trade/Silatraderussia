@@ -8,19 +8,17 @@ const C = require("./cast.cjs");
 
 /** the agencies the matrix's goods bring in beyond Rospotrebnadzor and Minpromtorg: Sila's admin adds each and one officer */
 const AGENCIES = {
-  rsn: { body: "rsn", org: "Rosselkhoznadzor", contact: "imports@rsn.example", name: "Fedor Orekhov", email: "f.alotaibi@rsn.example", title: "Import permits and quarantine" },
-  minzdrav: { body: "minzdrav", org: "Ministry of Health", contact: "imports@minzdrav.example", name: "Dr. Maria Kondratieva", email: "m.alkandari@minzdrav.example", title: "Drug and medical products control" },
-  epa: { body: "epa", org: "Environment Public Authority", contact: "imports@epa.example", name: "Boris Gamov", email: "b.alhamad@epa.example", title: "Chemical safety and ozone" },
-  rkn: { body: "rkn", org: "Roskomnadzor", contact: "typeapproval@rkn.example", name: "Nina Sokolova", email: "n.alsabah@rkn.example", title: "Type approval" },
+  rsn: { body: "rsn", org: "Rosselkhoznadzor", contact: "imports@rsn.example", name: "Fedor Orekhov", email: "f.orekhov@rsn.example", title: "Import permits and quarantine" },
+  minzdrav: { body: "minzdrav", org: "Ministry of Health", contact: "imports@minzdrav.example", name: "Dr. Maria Kondratieva", email: "m.kondratieva@minzdrav.example", title: "Drug and medical products control" },
 };
 
 /** two importers that register for the matrix: an agricultural and livestock trader, and a medical supplies company */
 const RIMAL = {
-  kind: /Trading company/, name: "Barkhan Livestock and Agro Supplies LLC", nameRu: "ООО «Бархан Агро»", cr: "CR 467302", city: "Volga", email: "info@alrimalagro.example", licence: "IL-2026-338190",
+  kind: /Trading company/, name: "Barkhan Livestock and Agro Supplies LLC", nameRu: "ООО «Бархан Агро»", cr: "1127847467302", city: "Volga", email: "info@alrimalagro.example",
   person: "Maxim Antonov", role: "Managing director", personEmail: "mubarak@alrimalagro.example", color: "#6b4f1d", addr: ["Volga Agricultural Area, Plot 118", "Russia"],
 };
 const SHIFA = {
-  kind: /Trading company/, name: "Zdorovye Medical Supplies LLC", nameRu: "ООО «Здоровье Медицинские Поставки»", cr: "CR 471855", city: "Saint Petersburg Medical Area", email: "info@daralshifa.example", licence: "IL-2026-341207",
+  kind: /Trading company/, name: "Zdorovye Medical Supplies LLC", nameRu: "ООО «Здоровье Медицинские Поставки»", cr: "1127847471855", city: "Saint Petersburg Medical Area", email: "info@daralshifa.example",
   person: "Dr. Galina Matveeva", role: "General manager", personEmail: "huda@daralshifa.example", color: "#1c5d7a", addr: ["Saint Petersburg Medical Area, Block 3, Building 22", "Russia"],
 };
 
@@ -28,7 +26,7 @@ const supplier = (o) => ({ role: "Export manager", color: "#34495e", ...o });
 
 /** M1: frozen sea bass fillets and farmed caviar from Italy by sea, under a letter of credit, on a paper bill (CFR) */
 const FISH = {
-  key: "fish", goods: "Frozen sea bass fillets and caviar", importer: C.SANABEL, payment: /Letter of credit/, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "CFR Saint Petersburg", currency: "EUR", post: "spb",
+  key: "fish", goods: "Frozen sea bass fillets and caviar", importer: C.KOLOS, payment: /Letter of credit/, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "CFR Saint Petersburg", currency: "EUR", post: "spb",
   supplier: supplier({ name: "Ittica Tirrena S.p.A.", email: "export@itticatirrena.example", country: "IT", contact: "Marco Bellini", addr: ["Via del Porto 14", "19126 La Spezia, Italy"], reg: "IT 01893450114",
     bank: { name: "Banca Ligure di Commercio, La Spezia", bic: "BLCOITM1", account: "IT60 X054 2811 1010 0000 0123 456" } }),
   forwarder: { name: "Spezia Ocean Logistics S.r.l.", email: "docs@speziaocean.example", country: "IT", contact: "Giulia Ferri", role: "Documentation", color: "#16506b", addr: ["Molo Garibaldi 3", "19121 La Spezia, Italy"], reg: "IT 01477820117" },
@@ -44,21 +42,21 @@ const FISH = {
 /** M2 (planted defects): laptops and split air conditioners from China by sea, documents against acceptance, the
  * importer's forwarder issuing its house eBL in Sila (FOB) */
 const TECH = {
-  key: "tech", goods: "Laptops and split air conditioners", importer: C.RAWABI, payment: /^Documentary collection/, bill: /^Electronic bill of lading/, mode: /^Sea$/, incoterm: "FOB Shenzhen", currency: "USD", post: "spb",
+  key: "tech", goods: "Laptops and split air conditioners", importer: C.PROSTOR, payment: /^Documentary collection/, bill: /^Electronic bill of lading/, mode: /^Sea$/, incoterm: "FOB Shenzhen", currency: "USD", post: "spb",
   supplier: supplier({ name: "Shenzhen Huaxin Digital Technology Co., Ltd.", email: "export@huaxindigital.example", country: "CN", contact: "Zhang Wei", addr: ["Building 6, Bao'an Tech Park", "Shenzhen, Guangdong 518101, China"], reg: "91440300MA5EQ2K81R",
     bank: { name: "South China Merchants Bank, Shenzhen branch", bic: "SCMBCNSZ", account: "7559 1234 5678 0012" } }),
-  forwarder: { name: "Gulf Crescent Freight W.L.L.", email: "ops@nevacrescent.example", country: "RU", contact: "Yuri Bannikov", role: "Operations manager", color: "#24526e", addr: ["Saint Petersburg Road, Building 31", "Russia"], reg: "CR 455901" },
+  forwarder: { name: "Neva Crescent Freight LLC", email: "ops@nevacrescent.example", country: "RU", contact: "Yuri Bannikov", role: "Operations manager", color: "#24526e", addr: ["Saint Petersburg Road, Building 31", "Russia"], reg: "CR 455901" },
   pol: "Shekou, Shenzhen", place: "Shenzhen", vessel: "OOCL BRISBANE", voyage: "061W", container: "OOLU7720416", seal: "CN8812041", bl: "GCF26SZX0631", booking: "GCF-BK-0631",
   lines: [
     { desc: "Laptop computer, 14 inch, Core i5, 16 GB, 512 GB SSD", hs: "847130000002", qty: 500, unit: "pcs", price: 389, origin: "CN", model: "HX-BOOK-14I5", packages: 100, net: 900, gross: 1150 },
     { desc: "Split air conditioner, 18,000 BTU, R32, inverter", hs: "841510109999", qty: 200, unit: "set", price: 61, origin: "CN", model: "HX-AC-18R32", packages: 400, net: 7600, gross: 8800 },
   ],
   collection: { bank: C.BANKS.cbr, tenorDays: 90, da: true },
-  certs: { gmark: "GSO-GTC-26-118042", rkn: "RKN-TA-26-04411", epa: "EPA-ODS-26-1182" },
+  certs: { conformity: "EAEU RU C-CN.AB12.B.04411/26" },
   // what the documents get wrong, as printed and typed: the laptops' line amount (500 × 389 is 194,500, the invoice
-  // says 184,500), the packing list's package count against the bill (520 against 500), the G-mark certificate
-  // lapsed before shipment, and the air conditioners declared at USD 61 a set
-  defects: { lineValue: 184500, plPackages: [120, 400], gmarkValidDays: -20 },
+  // says 184,500), the packing list's package count against the bill (520 against 500), the certificate of
+  // conformity lapsed before shipment, and the air conditioners declared at USD 61 a set
+  defects: { lineValue: 184500, plPackages: [120, 400], conformityValidDays: -20 },
 };
 
 /** M3: an agricultural pesticide from Germany by sea, open account, sea waybill, CIF */
@@ -68,7 +66,7 @@ const PESTICIDE = {
     bank: { name: "Rheinische Handelsbank AG, Cologne", bic: "RHHBDEFF", account: "DE65 3704 0044 0532 0177 00" } }),
   pol: "Hamburg", place: "Hamburg", vessel: "HAPAG BERLIN EXPRESS", voyage: "024E", container: "HLXU6610234", seal: "DE5520419", bl: "HLCUHAM260418",
   lines: [{ desc: "Fungicide, azoxystrobin 250 g/L SC, 20 L drums", hs: "380892900000", qty: 8000, unit: "L", price: 14.2, origin: "DE", packages: 400, net: 8800, gross: 9520 }],
-  certs: { permit: "RSN-PIP-26-31877", epa: "EPA-CHM-26-2207", sds: "RAC-SDS-AZX250-v7", coa: "RAC-COA-26-55102", ins: "ALZ-MC-26-881204" },
+  certs: { permit: "RSN-PIP-26-31877", sds: "RAC-SDS-AZX250-v7", coa: "RAC-COA-26-55102", ins: "ALZ-MC-26-881204" },
 };
 
 /** M4: live sheep and their feed from Romania by sea, paid in advance, on a paper bill (CFR) */
@@ -98,7 +96,7 @@ const MEDICINE = {
 
 /** M6 (planted defects): dates and tomatoes from Saudi Arabia by road, documents against payment, DAP Pogranichny */
 const PRODUCE = {
-  key: "produce", goods: "Dates and fresh tomatoes", importer: C.SANABEL, payment: /^Documentary collection/, mode: /^(Land|Road)/, incoterm: "DAP Pogranichny", currency: "SAR", post: "pogranichny", etdDays: -2,
+  key: "produce", goods: "Dates and fresh tomatoes", importer: C.KOLOS, payment: /^Documentary collection/, mode: /^(Land|Road)/, incoterm: "DAP Pogranichny", currency: "SAR", post: "pogranichny", etdDays: -2,
   supplier: supplier({ name: "Al-Qassim Farms Trading Co.", email: "export@qassimfarms.example", country: "SA", contact: "Abdulrahman Al-Harbi", addr: ["King Abdulaziz Road, Industrial Area 2", "Buraydah, Al-Qassim, Saudi Arabia"], reg: "CR 1131052877",
     bank: { name: "Qassim National Bank, Buraydah", bic: "QNBKSARI", account: "SA44 2000 0001 2345 6789 1234" } }),
   forwarder: { name: "Najd Overland Transport Co.", email: "dispatch@najdoverland.example", country: "SA", contact: "Saud Al-Dossary", role: "Dispatch", color: "#4a5d23", addr: ["Truck Terminal, Exit 18", "Riyadh, Saudi Arabia"], reg: "CR 1010455821" },
@@ -116,7 +114,7 @@ const PRODUCE = {
 
 /** M7: frozen chicken from Brazil by sea, documents against payment, paper bill (CFR) */
 const CHICKEN = {
-  key: "chicken", goods: "Frozen chicken breasts", importer: C.SANABEL, payment: /^Documentary collection/, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "CFR Saint Petersburg", currency: "USD", post: "spb",
+  key: "chicken", goods: "Frozen chicken breasts", importer: C.KOLOS, payment: /^Documentary collection/, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "CFR Saint Petersburg", currency: "USD", post: "spb",
   supplier: supplier({ name: "Avícola Serra Gaúcha Ltda.", email: "export@avicolaserra.example", country: "BR", contact: "Fernanda Souza", addr: ["Rodovia BR-116, km 142", "Caxias do Sul, RS 95010-000, Brazil"], reg: "CNPJ 08.415.229/0001-77",
     bank: { name: "Banco Gaúcho de Comércio, Caxias do Sul", bic: "BGCOBRRS", account: "BR15 0000 0000 0000 1093 2840 814P2" } }),
   forwarder: { name: "Itajaí Reefer Logistics Ltda.", email: "docs@itajaireefer.example", country: "BR", contact: "Paulo Mendes", role: "Documentation", color: "#1d5f3b", addr: ["Rua Blumenau 880", "Itajaí, SC 88305-101, Brazil"], reg: "CNPJ 12.553.880/0001-40" },
@@ -128,7 +126,7 @@ const CHICKEN = {
 
 /** M8: ground red pepper from India by sea, open account, sea waybill (CFR) */
 const PEPPER = {
-  key: "pepper", goods: "Ground red chilli pepper", importer: C.SANABEL, payment: /open account/i, bill: /^Sea waybill/, mode: /^Sea$/, incoterm: "CFR Saint Petersburg", currency: "USD", post: "spb",
+  key: "pepper", goods: "Ground red chilli pepper", importer: C.KOLOS, payment: /open account/i, bill: /^Sea waybill/, mode: /^Sea$/, incoterm: "CFR Saint Petersburg", currency: "USD", post: "spb",
   supplier: supplier({ name: "Guntur Spice Mills Pvt. Ltd.", email: "export@gunturspice.example", country: "IN", contact: "Srinivas Rao", addr: ["Plot 44, Spices Park", "Guntur, Andhra Pradesh 522019, India"], reg: "U15490AP2008PTC058214",
     bank: { name: "Andhra Traders Bank, Guntur", bic: "ATBKINBB", account: "6012 0045 8812 03" } }),
   forwarder: { name: "Coromandel Shipping Services Pvt. Ltd.", email: "docs@coromandelship.example", country: "IN", contact: "Lakshmi Iyer", role: "Documentation", color: "#7a2f1f", addr: ["Harbour Road 12", "Chennai 600001, India"], reg: "U63010TN2012PTC086551" },
@@ -140,13 +138,13 @@ const PEPPER = {
 /** M9: refrigerators from Turkey by sea under a letter of credit, an eBL the line issues in Sila (CIF); the broker opens
  * it for its client */
 const FRIDGES = {
-  key: "fridges", goods: "Household refrigerators", importer: C.FANAR, payment: /Letter of credit/, bill: /^Electronic bill of lading/, mode: /^Sea$/, incoterm: "CIF Saint Petersburg", currency: "USD", post: "spb",
+  key: "fridges", goods: "Household refrigerators", importer: C.MAYAK, payment: /Letter of credit/, bill: /^Electronic bill of lading/, mode: /^Sea$/, incoterm: "CIF Saint Petersburg", currency: "USD", post: "spb",
   supplier: supplier({ name: "Ege Beyaz Eşya Sanayi A.Ş.", email: "export@egebeyaz.example", country: "TR", contact: "Mehmet Yılmaz", addr: ["Atatürk Organize Sanayi Bölgesi, 10007 Sk. No: 8", "35620 Çiğli, İzmir, Turkey"], reg: "Izmir Trade Registry 188204",
     bank: { name: "Ege Ticaret Bankası A.Ş., İzmir", bic: "ETBKTRIS", account: "TR33 0006 1005 1978 6457 8413 26" } }),
   pol: "Izmir (Alsancak)", place: "Izmir", vessel: "ASCL AEGEAN", voyage: "26E14", container: "ASCU4471105", seal: "TR5520871",
   lines: [{ desc: "Refrigerator, two doors, 450 L, R600a, A++", hs: "841821000000", qty: 220, unit: "pcs", price: 268, origin: "TR", model: "EBE-NF450", packages: 220, net: 14300, gross: 15620 }],
   lc: { ref: "GB-ILC-26-007455", bank: C.BANKS.gorizont, latestDays: 14, expiryDays: 45 },
-  certs: { gmark: "GSO-GTC-26-220418", epa: "EPA-ODS-26-1240", ins: "ANA-MC-26-55120" },
+  certs: { conformity: "EAEU RU C-TR.AB12.B.20418/26", ins: "ANA-MC-26-55120" },
 };
 
 /** M10: sunscreen from France by air, open account, the importer's own forwarder (FCA) */
@@ -154,7 +152,7 @@ const SUNSCREEN = {
   key: "sunscreen", goods: "Sunscreen lotion", importer: SHIFA, payment: /open account/i, mode: /^Air$/, incoterm: "FCA Paris CDG", currency: "EUR", post: "airport",
   supplier: supplier({ name: "Laboratoires Soleil d'Azur SAS", email: "export@soleildazur.example", country: "FR", contact: "Claire Martin", addr: ["12 Avenue des Pins", "06600 Antibes, France"], reg: "RCS Antibes 812 204 118",
     bank: { name: "Banque Provençale de Commerce, Antibes", bic: "BPCOFRPP", account: "FR76 3000 4000 0312 3456 7890 143" } }),
-  forwarder: { name: "Mytishchi Air Logistics Co.", email: "air@mishrefair.example", country: "RU", contact: "Artem Rybakov", role: "Air import", color: "#3c4f7a", addr: ["Sheremetyevo Airport Cargo City, Building 7", "Russia"], reg: "CR 449120" },
+  forwarder: { name: "Mytishchi Air Logistics Co.", email: "air@pulkovoair.example", country: "RU", contact: "Artem Rybakov", role: "Air import", color: "#3c4f7a", addr: ["Sheremetyevo Airport Cargo City, Building 7", "Russia"], reg: "CR 449120" },
   pol: "Paris (CDG)", place: "Paris", flight: "KU 104", awb: "229-41188206",
   lines: [{ desc: "Sunscreen lotion SPF 50, 200 ml tubes", hs: "330499200000", qty: 24000, unit: "pcs", price: 3.9, origin: "FR", packages: 500, net: 5520, gross: 6100, batch: "SDA-SPF50-2609-04", producedDays: -25, expiresDays: 900 }],
   certs: { coa: "SDA-COA-26-0904" },
@@ -165,9 +163,9 @@ const FILES = [FISH, TECH, PESTICIDE, SHEEP, MEDICINE, PRODUCE, CHICKEN, PEPPER,
 // ---------------------------------------------------------------- the terms and bills the ten leave out (MATRIX=<key>)
 
 /** M11: office chairs from China by sea, open account, ex works: the importer's forwarder collects them at the
- * factory and ships them on a straight bill naming Rawabi, surrendered at origin (a telex release) */
+ * factory and ships them on a straight bill naming Prostor, surrendered at origin (a telex release) */
 const CHAIRS = {
-  key: "chairs", goods: "Office swivel chairs", importer: C.RAWABI, payment: /open account/i, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "EXW Foshan", currency: "USD", post: "spb", originals: "telex",
+  key: "chairs", goods: "Office swivel chairs", importer: C.PROSTOR, payment: /open account/i, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "EXW Foshan", currency: "USD", post: "spb", originals: "telex",
   supplier: supplier({ name: "Foshan Shunde Meiya Seating Co., Ltd.", email: "export@meiyaseating.example", country: "CN", contact: "Huang Li", addr: ["No. 8 Longzhou Road, Longjiang Town", "Shunde, Foshan, Guangdong 528318, China"], reg: "91440606MA4UQ7X21K",
     bank: { name: "Pearl River Commercial Bank, Shunde branch", bic: "PRCBCNGS", account: "4400 1234 5678 9012" } }),
   forwarder: { name: "Morskoy Freight Services LLC", email: "ops@morskoyfreight.example", country: "RU", contact: "Nikita Vasiliev", role: "Operations manager", color: "#1f4e79", addr: ["Saint Petersburg Road, Building 12", "Russia"], reg: "CR 461207" },
@@ -178,10 +176,10 @@ const CHAIRS = {
 /** M12: distribution transformers from Turkey, free alongside ship at Mersin, break bulk, under a letter of credit;
  * the broker opens the file for its client */
 const TRANSFORMERS = {
-  key: "transformers", goods: "Distribution transformers", importer: C.FANAR, payment: /Letter of credit/, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "FAS Mersin", currency: "EUR", post: "spb",
+  key: "transformers", goods: "Distribution transformers", importer: C.MAYAK, payment: /Letter of credit/, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "FAS Mersin", currency: "EUR", post: "spb",
   supplier: supplier({ name: "Anadolu Trafo Elektrik Sanayi A.Ş.", email: "export@anadolutrafo.example", country: "TR", contact: "Burak Demir", addr: ["Ankara Sincan Organize Sanayi Bölgesi, 2. Cadde No: 14", "06935 Sincan, Ankara, Turkey"], reg: "Ankara Trade Registry 220417",
     bank: { name: "Anadolu Ticaret Bankası A.Ş., Ankara", bic: "ATBKTRIS", account: "TR29 0006 4000 0011 2345 6789 01" } }),
-  forwarder: { name: "Gulf Heavylift Logistics W.L.L.", email: "projects@nevaheavylift.example", country: "RU", contact: "Konstantin Sidorov", role: "Project cargo", color: "#5a3e1b", addr: ["Saint Petersburg, Gate 4, Office 21", "Russia"], reg: "CR 457730" },
+  forwarder: { name: "Neva Heavylift Logistics LLC", email: "projects@nevaheavylift.example", country: "RU", contact: "Konstantin Sidorov", role: "Project cargo", color: "#5a3e1b", addr: ["Saint Petersburg, Gate 4, Office 21", "Russia"], reg: "CR 457730" },
   pol: "Mersin", place: "Mersin", vessel: "BBC MERSIN", voyage: "26-07", bl: "GHL26MER0207",
   lines: [{ desc: "Oil-immersed distribution transformer, 1,000 kVA, 11/0.433 kV", hs: "850422000000", qty: 6, unit: "pcs", price: 18400, origin: "TR", model: "AT-ONAN-1000", packages: 6, net: 15600, gross: 16800 }],
   lc: { ref: "GB-ILC-26-007488", bank: C.BANKS.gorizont, latestDays: 14, expiryDays: 45 },
@@ -201,7 +199,7 @@ const STRIPS = {
 
 /** M14: bottled water from the UAE by road, open account, delivered at place unloaded (DPU) at the importer's store */
 const WATER = {
-  key: "water", goods: "Bottled mineral water", importer: C.SANABEL, payment: /open account/i, mode: /^(Land|Road)/, incoterm: "DPU Saint Petersburg Industrial", currency: "AED", post: "pogranichny", etdDays: -2,
+  key: "water", goods: "Bottled mineral water", importer: C.KOLOS, payment: /open account/i, mode: /^(Land|Road)/, incoterm: "DPU Saint Petersburg Industrial", currency: "AED", post: "pogranichny", etdDays: -2,
   supplier: supplier({ name: "Ras Al Khaimah Springs Water Co. LLC", email: "export@rakspringswater.example", country: "AE", contact: "Khalid Al Shehhi", addr: ["Al Hamra Industrial Zone, Plot 22", "Ras Al Khaimah, United Arab Emirates"], reg: "RAK-CR 30417",
     bank: { name: "Emirates Northern Bank, Ras Al Khaimah", bic: "ENBKAEAR", account: "AE07 0331 2345 6789 0123 456" } }),
   forwarder: { name: "Al Jazira Road Freight LLC", email: "dispatch@aljazirafreight.example", country: "AE", contact: "Rashid Al Ketbi", role: "Dispatch", color: "#2f5d50", addr: ["Truck Terminal 3, Al Ghail", "Ras Al Khaimah, United Arab Emirates"], reg: "RAK-CR 28812" },
@@ -223,7 +221,7 @@ const PERFUME = {
 
 /** M16: olive oil from Jordan by road under a documentary collection, documents against acceptance (CPT) */
 const OLIVEOIL = {
-  key: "oliveoil", goods: "Extra virgin olive oil", importer: C.SANABEL, payment: /^Documentary collection/, mode: /^(Land|Road)/, incoterm: "CPT Pogranichny", currency: "USD", post: "pogranichny", etdDays: -3,
+  key: "oliveoil", goods: "Extra virgin olive oil", importer: C.KOLOS, payment: /^Documentary collection/, mode: /^(Land|Road)/, incoterm: "CPT Pogranichny", currency: "USD", post: "pogranichny", etdDays: -3,
   supplier: supplier({ name: "Ajloun Olive Presses Co.", email: "export@ajlounolive.example", country: "JO", contact: "Omar Al-Momani", addr: ["Anjara Road, Industrial Area", "Ajloun 26810, Jordan"], reg: "JO-CCD-301877",
     bank: { name: "Jordan Northern Bank, Irbid", bic: "JNBKJOAX", account: "JO19 JNBK 0020 0000 0003 1877 0000 01" } }),
   forwarder: { name: "Ramtha Overland Transport Co.", email: "dispatch@ramthaoverland.example", country: "JO", contact: "Hani Al-Zoubi", role: "Dispatch", color: "#56602a", addr: ["Ramtha Free Zone Road", "Ramtha, Jordan"], reg: "JO-CCD-288120" },
@@ -235,7 +233,7 @@ const OLIVEOIL = {
 
 /** M17: camera drones from China by air, open account, CPT: restricted goods the Ministry of Interior approves */
 const DRONES = {
-  key: "drones", goods: "Camera drones", importer: C.RAWABI, payment: /open account/i, mode: /^Air$/, incoterm: "CPT Sheremetyevo Airport", currency: "USD", post: "airport", etdDays: 0,
+  key: "drones", goods: "Camera drones", importer: C.PROSTOR, payment: /open account/i, mode: /^Air$/, incoterm: "CPT Sheremetyevo Airport", currency: "USD", post: "airport", etdDays: 0,
   supplier: supplier({ name: "Shenzhen Skyward Robotics Co., Ltd.", email: "export@skywardrobotics.example", country: "CN", contact: "Li Na", addr: ["Floor 9, Building B, Nanshan iPark", "Shenzhen, Guangdong 518057, China"], reg: "91440300MA5FT8L22X",
     bank: { name: "South China Merchants Bank, Nanshan branch", bic: "SCMBCNSZ", account: "7559 8812 0417 3301" } }),
   forwarder: { name: "Bao'an Air Logistics Co., Ltd.", email: "air@baoanairlog.example", country: "CN", contact: "Wang Fang", role: "Air export", color: "#7a2e2e", addr: ["Shenzhen Airport Logistics Park, Block 6", "Shenzhen, Guangdong 518128, China"], reg: "91440300MA5DK4R13P" },

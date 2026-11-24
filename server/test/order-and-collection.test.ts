@@ -433,8 +433,8 @@ describe("the seller's other instructions to the bank", () => {
     const id = open({ payment: "cad", collection: "dp" });
     proforma(id);
     bankFor(id);
-    COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", other: "  Interest at 6% a year from the due date. Case-of-need: Ahmad, +965 5555 0000.  " });
-    expect(file(id).collectionTerms?.other).toBe("Interest at 6% a year from the due date. Case-of-need: Ahmad, +965 5555 0000.");
+    COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", other: "  Interest at 6% a year from the due date. Case-of-need: Ivan Petrov, +7 812 555 00 00.  " });
+    expect(file(id).collectionTerms?.other).toBe("Interest at 6% a year from the due date. Case-of-need: Ivan Petrov, +7 812 555 00 00.");
     COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", other: "x".repeat(600) });
     expect(file(id).collectionTerms?.other).toHaveLength(500);
     // left empty, nothing is carried

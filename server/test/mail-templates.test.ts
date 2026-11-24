@@ -9,10 +9,10 @@ const org = { en: "Gorizont Trade LLC" };
 const by = { en: "Elena Sokolova" };
 const URL = "https://sila-trading.com/x/?t=abc123";
 const SAMPLE: Record<Template, Record<string, unknown>> = {
-  verify: { url: URL, name: "Reem" }, reset: { url: URL }, invite: { url: URL, org, by }, claim: { url: URL, org },
+  verify: { url: URL, name: "Irina" }, reset: { url: URL }, invite: { url: URL, org, by }, claim: { url: URL, org },
   joinConfirm: { url: URL, org }, joinInvite: { url: URL, org, by }, joinRefused: { org },
   signCode: { code: "481 205", what: { en: "the invoice NB-INV-1" }, org },
-  emailChange: { url: URL, name: "Reem" }, emailChanged: { to: "new@gorizont.example", url: URL },
+  emailChange: { url: URL, name: "Irina" }, emailChanged: { to: "new@gorizont.example", url: URL },
   registerExisting: { signIn: URL }, passwordChanged: {}, mfaChanged: { on: true },
 };
 
@@ -122,12 +122,12 @@ describe("what the reader is asked, said once", () => {
 describe("an e-mail about a file says the file's reference once (manual run 3, D624)", () => {
   it("the heading line leaves out the reference the box under it opens with", async () => {
     const { workflowMail } = await import("../src/mail/templates");
-    const m = workflowMail({ kind: "order", subject: { en: "Bayan Foods Trading sends you an order · SF-26-01002" },
+    const m = workflowMail({ kind: "order", subject: { en: "Gorizont Trade sends you an order · SF-26-01002" },
       url: "https://sila-trading.com/request/?t=x", to: { en: "Al Batinah Fresh Produce LLC" }, link: true,
       file: { id: "SF-26-01002", goods: { en: "Tomatoes, fresh or chilled" } } }, "en");
     expect(m.text.match(/SF-26-01002/g)?.length).toBe(1);
-    expect(m.text).toContain("Bayan Foods Trading sends you an order\nFile: SF-26-01002");
-    expect(m.news).toBe("Bayan Foods Trading sends you an order");
+    expect(m.text).toContain("Gorizont Trade sends you an order\nFile: SF-26-01002");
+    expect(m.news).toBe("Gorizont Trade sends you an order");
   });
 });
 
@@ -137,9 +137,9 @@ describe("a workflow e-mail lists no line that repeats its file", () => {
   it("drops a line opening on the box's file and keeps the others", async () => {
     const { workflowMail } = await import("../src/mail/templates");
     const file = { id: "SF-26-01003", goods: { en: "Routers" } } as never;
-    const r = workflowMail({ kind: "appointment_asked", subject: { en: "Bayan Foods Trading asks you to clear shipment SF-26-01003" },
+    const r = workflowMail({ kind: "appointment_asked", subject: { en: "Gorizont Trade asks you to clear shipment SF-26-01003" },
       lines: [{ en: "Shipment SF-26-01003: Routers from Hsinchu NetLink" }, { en: "Commercial invoice" }],
-      url: "https://sila-trading.com/x", to: { en: "Yousef" }, link: false, file }, "en");
+      url: "https://sila-trading.com/x", to: { en: "Dmitry" }, link: false, file }, "en");
     expect(r.text).not.toMatch(/- Shipment SF-26-01003/);
     expect(r.text).toMatch(/- Commercial invoice/);
     expect(r.text.match(/SF-26-01003/g)!.length).toBeLessThanOrEqual(4);

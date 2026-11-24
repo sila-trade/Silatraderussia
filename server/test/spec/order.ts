@@ -64,7 +64,6 @@ export const NEVER: Record<string, Party[]> = {
   "insurance certificate": ["carrier"],
   "delivery order": ["supplier", "buyer's bank", "seller's bank"],
   "broker's appointment": ["supplier", "buyer's bank", "seller's bank"],
-  "import licence": ["supplier", "seller's bank"],
   "customs declaration": ["supplier", "buyer's bank", "seller's bank"],
   "agency release": ["supplier", "buyer's bank", "seller's bank"],
   // §8: every bank and payment paper, never to customs as part of the declaration (a valuation query is the importer's

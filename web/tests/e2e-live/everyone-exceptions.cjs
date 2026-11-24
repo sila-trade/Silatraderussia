@@ -129,7 +129,7 @@ let t;
     // a credit's bill to the order of the issuing bank; the forwarder's agent at Saint Petersburg issues the delivery order
     const bankOf = fileOf(await state(col))?.bank;
     if (await fw.locator("#e-consignee").count() && bankOf) await fw.selectOption("#e-consignee", bankOf).catch(() => {});
-    if (await fw.locator("#sail-agent").count() && !(await fw.locator("#sail-agent").inputValue())) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Pearl River Russia Agencies"); await fw.fill("#sail-agent-email", "do@pearlriver-kw.example"); }
+    if (await fw.locator("#sail-agent").count() && !(await fw.locator("#sail-agent").inputValue())) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Pearl River Russia Agencies"); await fw.fill("#sail-agent-email", "do@pearlriver.example"); }
     return send(fw, "Liang Wei", "the bill of lading");
   };
   ok(await bill("071W"), "the forwarder sends the bill of lading it issued on paper, signed");

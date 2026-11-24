@@ -74,20 +74,20 @@ describe("an importer bringing its customs broker to Sila", () => {
     const s = st.shipments.find((x) => x.importer === "gorizont" && !x.broker && !x.cancelled) ?? st.shipments.find((x) => x.importer === "gorizont" && !x.cancelled)!;
     delete s.broker; delete s.awaitingBroker; delete s.brokerAskedAt;
     const before = st.mails.length;
-    const { broker, state } = COMMANDS.appointBrokerByEmail(st, imp, "desk@najd-clearing.ru", true, s.id);
+    const { broker, state } = COMMANDS.appointBrokerByEmail(st, imp, "desk@baltclear.ru", true, s.id);
     expect(state).toBe("requested");
     // named by its e-mail until it names itself; invited, the invitation saying the appointment is signed
-    expect(st.orgs[broker]).toMatchObject({ kind: "broker", member: false, name: { en: "desk@najd-clearing.ru" } });
+    expect(st.orgs[broker]).toMatchObject({ kind: "broker", member: false, name: { en: "desk@baltclear.ru" } });
     expect(st.mandates.find((m) => m.importer === "gorizont" && m.broker === broker)).toMatchObject({ state: "requested", shareWithCustoms: true });
     expect(s.awaitingBroker).toBe(broker);
-    expect(fresh(before)).toEqual([expect.objectContaining({ to: broker, email: "desk@najd-clearing.ru", kind: "invite_broker", subject: expect.objectContaining({ en: expect.stringMatching(/has appointed you as its customs broker/) }) })]);
+    expect(fresh(before)).toEqual([expect.objectContaining({ to: broker, email: "desk@baltclear.ru", kind: "invite_broker", subject: expect.objectContaining({ en: expect.stringMatching(/has appointed you as its customs broker/) }) })]);
 
     // it registers from the invitation, under its own name: the importer hears it is on Sila; the appointment is asked
     // of it once Sila has verified it, as it can't answer before (M33); nothing more to sign
     const n = st.mails.length;
-    const reg = COMMANDS.registerCompany(st, null, { kind: "broker", name: "Najd Customs Clearance", cr: "CR-88120", city: "Saint Petersburg", email: "desk@najd-clearing.ru", licence: "CB-3312",
-      person: { name: "Saleh Al-Najdi", role: "Licensed broker", email: "saleh@najd-clearing.ru" } }, broker);
-    expect(st.orgs[broker].name.en).toBe("Najd Customs Clearance");
+    const reg = COMMANDS.registerCompany(st, null, { kind: "broker", name: "Baltic Customs Clearance", cr: "CR-88120", city: "Saint Petersburg", email: "desk@baltclear.ru", licence: "CB-3312",
+      person: { name: "Pavel Smirnov", role: "Licensed broker", email: "p.smirnov@baltclear.ru" } }, broker);
+    expect(st.orgs[broker].name.en).toBe("Baltic Customs Clearance");
     const sent = fresh(n);
     expect(sent.filter((m) => m.kind === "appointment_asked")).toEqual([]);
     expect(sent.filter((m) => m.to === "gorizont").every((m) => m.kind === "registered")).toBe(true);
@@ -101,7 +101,7 @@ describe("an importer bringing its customs broker to Sila", () => {
     for (const c of handChecks(st, v)) COMMANDS.checkByHand(st, { org: "sila", person: "p-grigorieva" }, v.id, c.key);
     const k = st.mails.length;
     COMMANDS.decideVerification(st, { org: "sila", person: "p-grigorieva" }, v.id, true, "Papers match their issuers");
-    expect(fresh(k)).toContainEqual(expect.objectContaining({ to: broker, person: reg.person, email: "saleh@najd-clearing.ru", kind: "appointment_asked", href: "/broker/requests/",
+    expect(fresh(k)).toContainEqual(expect.objectContaining({ to: broker, person: reg.person, email: "p.smirnov@baltclear.ru", kind: "appointment_asked", href: "/broker/requests/",
       lines: [expect.objectContaining({ en: expect.stringContaining(s.id) })] }));
     COMMANDS.acceptAppointment(st, { org: broker, person: reg.person }, "gorizont");
     expect(st.mandates.find((m) => m.importer === "gorizont" && m.broker === broker)?.state).toBe("active");

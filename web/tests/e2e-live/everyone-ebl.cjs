@@ -139,7 +139,7 @@ let t;
   const sent = await until(col, (st) => ["PQ-MUM-26-77412", "DGE-INV-26-0388", "DGE-PL-26-0388", "EIC-HC-26-10944"].every((n) => Object.values(st.docs).some((d) => d.number === n)));
   const s1 = sent.shipments.find((x) => x.id === fileId);
   ok(["INV", "PL", "HEALTH", "PHYTO"].every((ty) => s1.checklist.find((i) => i.type === ty)?.state === "checked"), `the supplier's four documents are in and checked (${s1.checklist.filter((i) => ["INV", "PL", "HEALTH", "PHYTO"].includes(i.type)).map((i) => `${i.type} ${i.state}`).join(", ")})`);
-  ok(s1.checklist.some((i) => i.type === "Rosselkhoznadzor" && i.owner === s1.importer), "and the importer is asked for Rosselkhoznadzor's import permit");
+  ok(s1.checklist.some((i) => i.type === "IMPPERMIT" && i.owner === s1.importer), "and the importer is asked for Rosselkhoznadzor's import permit");
 
   // ================================================================ the forwarder issues the bill of lading in Sila as an eBL
   await fw.goto("about:blank"); await fw.goto(`${B}/request/?t=${tok(fwd)}`); await fw.waitForTimeout(1800);
@@ -162,7 +162,7 @@ let t;
   ok(!(await fw.locator("input[name=bl-kind]").first().isDisabled()), "with both companies verified, the eBL the file asks for can be issued");
   await fw.locator("label").filter({ hasText: "eBL to order" }).click();
   // a forwarder abroad names its agent at Saint Petersburg, who issues the delivery order there
-  await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", "Gulf Gateway Shipping Agencies"); await fw.fill("#bl-agent-email", "do@nevagateway-kw.example");
+  await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", "Baltic Gateway Shipping Agencies"); await fw.fill("#bl-agent-email", "do@nevagateway.example");
   const terms = fw.getByText("We accept Sila's eBL terms", { exact: false });
   if (await terms.count()) await terms.first().click();
   await fw.getByRole("button", { name: /Sign and issue/ }).click(); await fw.waitForTimeout(400);
@@ -182,7 +182,7 @@ let t;
     ok(/NSCM2609881/.test(await dlg.innerText().catch(() => "")) && await dlg.getByRole("button", { name: /^Ask for an amendment$/ }).count() > 0,
       "the supplier opens the eBL it holds, as issued, and may ask its issuer for an amendment");
     await sp.keyboard.press("Escape"); await sp.waitForTimeout(400); }
-  await sp.getByRole("button", { name: /^(Endorse|Hand over) to Bayan Foods/ }).click(); await sp.waitForTimeout(400);
+  await sp.getByRole("button", { name: /^(Endorse|Hand over) to Gorizont/ }).click(); await sp.waitForTimeout(400);
   await sign(sp, SUP_PW);
   const endorsed = await until(col, (st) => Object.values(st.docs).find((d) => d.number === "NSCM2609881")?.ebl?.holder !== sup.id, 20000);
   const e2 = Object.values(endorsed.docs).find((d) => d.number === "NSCM2609881");
@@ -212,12 +212,12 @@ let t;
 
   // ================================================================ arrival: the notice, the charges, the eBL surrendered, the delivery order
   // the agent the forwarder named at Saint Petersburg sends the arrival notice and the delivery order, from its own link
-  const named = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@nevagateway-kw.example"));
-  const agentReq = named.requests.find((r) => r.shipment === fileId && named.orgs[r.to]?.email === "do@nevagateway-kw.example");
+  const named = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.email === "do@nevagateway.example"));
+  const agentReq = named.requests.find((r) => r.shipment === fileId && named.orgs[r.to]?.email === "do@nevagateway.example");
   ok(named.shipments.find((x) => x.id === fileId)?.agent === agentReq?.to, "the forwarder's agent at Saint Petersburg is the file's shipping agent, with its own request link");
   const ag = await page("agent");
   // the eBL is surrendered to it for the delivery order: it registers from its link first
-  await registerOnLink(ag, agentReq?.token, "Konstantin Vasiliev", "gorizont-gateway-2026-q", "do@nevagateway-kw.example", "the shipping agent");
+  await registerOnLink(ag, agentReq?.token, "Konstantin Vasiliev", "gorizont-gateway-2026-q", "do@nevagateway.example", "the shipping agent");
   const fwdDoc = async (name, number, extra) => {
     await ag.goto("about:blank"); await ag.goto(`${B}/request/?t=${agentReq?.token}`); await ag.waitForTimeout(1800);
     const row = ag.locator("li").filter({ hasText: name }).getByRole("button", { name: /^(Upload|Send a correction)$/ });
@@ -241,7 +241,7 @@ let t;
   ok(moscowDay(moved.shipments.find((x) => x.id === fileId)?.eta) === day(0), "the forwarder updates the arrival date: the vessel berths today");
   // the importer holds the eBL: it surrenders it to the agent at Saint Petersburg for the delivery order
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
-  const surrender = col.getByRole("button", { name: /^Surrender to Gulf Gateway/ });
+  const surrender = col.getByRole("button", { name: /^Surrender to Baltic Gateway/ });
   await surrender.first().waitFor({ timeout: 10000 }).catch(() => {});
   ok(await surrender.count() > 0, `the importer's next step: surrender the eBL for delivery (${(await main(col)).split("\n").slice(8, 20).join(" / ")})`);
   if (await surrender.count()) { await surrender.first().click(); await col.waitForTimeout(400); await signHere(col, PW.colleague, "Surrender for delivery"); await col.waitForTimeout(1500); }
@@ -279,7 +279,7 @@ let t;
   // nothing more of the importer on Sila
   ok(/Mark the goods released once customs releases them/.test(await main(col)), "declared: its one step left is the importer marking the goods released");
   // filed in the customs system with its number: Sila's part of the file ends there (docs/build/MVP-PLAN.md §1)
-  await t.filed(brk, fileId, "TD-26-0731", imp);
+  await t.filed(brk, fileId, "10216170/111026/0000731", imp);
 
   await t.finish();
 })().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });

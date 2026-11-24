@@ -23,8 +23,6 @@ export const CHECK_LAW: Record<string, { rule: Bi; cite: Cite[]; practice?: Bi }
     cite: [...cite("eaeu-treaty", "46"), ...cite("eaeu-customs-code", "7")] },
   consignee: { rule: b("The consignee is the importer, the declarant, or the transport document reaches it by endorsement.", "Грузополучатель — импортер (декларант), либо транспортный документ переходит к нему по индоссаменту."),
     cite: cite("eaeu-customs-code", "83") },
-  licence: { rule: b("The importer's import licence is in force on the day the goods arrive.", "Лицензия импортера на импорт действует в день прибытия товаров."),
-    cite: cite("eec-30-2015") },
   duplicate: { rule: b("Each consignment's own invoice, transport document and the other documents it carries, on no other file.", "У каждой партии свой инвойс, транспортный документ и прочие документы, не используемые в другом досье."),
     cite: cite("eaeu-customs-code", "108") },
   issuer: { rule: b("Each document sent in Sila by its sender and unchanged since; the importer and its broker verified.", "Каждый документ отправлен в Sila его отправителем и с тех пор не изменялся; импортер и его брокер проверены."),

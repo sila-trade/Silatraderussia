@@ -100,7 +100,7 @@ describe("the eBL held: its holder reads \"you\", its charges are the line's own
     COMMANDS.askLine(st, sup, id, "pearl");
     const line = actor("pearl");
     COMMANDS.startBl(st, line, id, "form");
-    COMMANDS.saveBl(st, line, id, { number: "EBL-2", booking: "BK-2", vessel: "GULF PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-10-18T08:00:00.000Z", eta: "2026-11-05T08:00:00.000Z", toOrder: false,
+    COMMANDS.saveBl(st, line, id, { number: "EBL-2", booking: "BK-2", vessel: "NEVA PEARL", voyage: "1", pol: "Ningbo", onBoard: "2026-10-18T08:00:00.000Z", eta: "2026-11-05T08:00:00.000Z", toOrder: false,
       goods: [{ desc: "Water heaters", packages: 1200, kind: "cartons", grossKg: 24000, cbm: 60, hs: "851610" }], containers: [{ no: "TCLU1234568", seal: "S1" }] } as never);
     COMMANDS.sendBlForCheck(st, line, id);
     COMMANDS.answerBl(st, sup, id, true);
@@ -263,7 +263,7 @@ describe("the history names the documents sent inside its sentence, each in lowe
   });
   it("a company's papers still to add: \"…: commercial registration certificate, …\"", async () => {
     const { renderBi, msg } = await import("@core/msg");
-    const said = renderBi(msg("register.papersMissing", { org: { text: { en: "Gorizont Trade" } }, docs: { list: [{ docType: "CR" }, { docType: "IL" }], join: "bare" } }), { st });
+    const said = renderBi(msg("register.papersMissing", { org: { text: { en: "Gorizont Trade" } }, docs: { list: [{ docType: "CR" }, { docType: "SIG" }], join: "bare" } }), { st });
     expect(said.en).toMatch(/^Gorizont Trade hasn't finished registering: [a-z]/);
     expect(said.en).not.toMatch(/: [A-Z]/);
   });
@@ -329,7 +329,7 @@ describe("the originals sent: said as what went and how, and a heading never lef
     const said = { en: "Sent 16 Nov 2026 · NCF-CMR-26-07714" };
     const out = onePage([
       { id: "what it is asked for", shown: true, title: { en: "Asked of you" }, rows: [{ heading: { en: "Road consignment note (CMR)" }, line: said }] },
-      { id: "the originals it sends", shown: true, title: { en: "The originals for Bayan Foods Trading" }, line: { en: "Sent (NCF-CMR-26-07714) on 16 Nov 2026." } },
+      { id: "the originals it sends", shown: true, title: { en: "The originals for Gorizont Trade" }, line: { en: "Sent (NCF-CMR-26-07714) on 16 Nov 2026." } },
     ] as never, [], []);
     expect(out[1].shown).toBe(false);
   });
@@ -594,17 +594,17 @@ describe("the declaration's marks are the goods' marks a checked document states
   it("bagged rice on a chartered vessel: the invoice's marks, where the sheet read \"—\"", async () => {
     const id = open({ country: "IN", post: "novorossiysk", incoterm: "FOB Kandla", codes: ["1006302100"], billKind: "paper", bulk: true });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
-    send(id, "INV", { number: "PBE/EX/26-27/0412", date: "2026-09-30", currency: "USD", incoterm: "FOB Kandla", marks: "BAYAN / RUSSIA / PBE-0412", packages: 10000, grossKg: 502000,
+    send(id, "INV", { number: "PBE/EX/26-27/0412", date: "2026-09-30", currency: "USD", incoterm: "FOB Kandla", marks: "KOLOS / RUSSIA / PBE-0412", packages: 10000, grossKg: 502000,
       lines: [{ desc: { en: "Basmati rice" }, hs: "1006302100", qty: 500000, unit: "KGM", unitPrice: 1.15, value: 575000, netKg: 500000, grossKg: 502000, packages: 10000, origin: "IN" }] });
     expect(file(id).bulk).toBe(true);
     const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
     const marks = rows.find((r) => r.k === "Marks and numbers")!;
-    expect(marks.v).toBe("BAYAN / RUSSIA / PBE-0412");
+    expect(marks.v).toBe("KOLOS / RUSSIA / PBE-0412");
     expect(marks.from?.type).toBe("INV");
     // the WCO data carries the same marks on each item's packaging
     const { wcoDataset } = await import("@core/wco");
     const goods = (wcoDataset(st, file(id)) as { Declaration: { GoodsShipment: { GovernmentAgencyGoodsItem: { Packaging: { MarksNumbersID?: string }[] }[] } } }).Declaration.GoodsShipment.GovernmentAgencyGoodsItem;
-    expect(goods[0].Packaging[0].MarksNumbersID).toBe("BAYAN / RUSSIA / PBE-0412");
+    expect(goods[0].Packaging[0].MarksNumbersID).toBe("KOLOS / RUSSIA / PBE-0412");
   });
 });
 
