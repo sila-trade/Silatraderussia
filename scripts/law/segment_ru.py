@@ -132,13 +132,26 @@ def _cut(lines, starts, chapter_of=None, whole=False):
     return [p for p in out if best[p["id"]] is p]
 
 
-def _annexes(lines):
+# (a treaty's annex heading as a convention's own text sets it: "Приложение 6", "ПРИЛОЖЕНИЕ 3 Процедура допущения", OCR
+# reading the 6 as "б"; in English, a line of its own, "ANNEX B.1.")
+# (or the rules an agreement attaches, headed "ПРАВИЛА" alone: its annex 1)
+PLAIN = re.compile(r"^(?:(?:ПРИЛОЖЕНИЕ|Приложение)\s+(\d{1,2}|б)\b|ANNEX ([A-Z](?:\.\d{1,2})?)\.?$|(ПРАВИЛА)$)")
+
+
+def _annexes(lines, plain=False):
     """The annexes: [(start, key)]. An annex heading stands alone ("Приложение N 8") with what it is attached to under
     it; an annex to the instrument has its own number, one attached to an annex (a protocol's, a regulation's) is
     numbered under it; an act the decision approves or adopts ("УТВЕРЖДЕН" or "Принят" / "Решением …") is an annex too."""
     at, top, own_top, nested, approved = [], 0, 0, 0, []
     for i, l in enumerate(lines):
         nxt = lines[i + 1] if i + 1 < len(lines) else ""
+        p = PLAIN.match(l) if plain else None
+        if p:
+            n = "1" if p.group(3) else "6" if p.group(1) == "б" else p.group(1) or p.group(2).replace(".", "")
+            # (one annex's heading again on its next pages, or a second heading under the first)
+            if not any(k == n for _, k in at):
+                at.append((i, n))
+            continue
         m = ANNEX.match(l)
         if m and nxt.lower().startswith("к "):
             if at and i - at[-1][0] <= 3:
@@ -198,13 +211,13 @@ def _own_numbers(lines, at, approved):
 def segment_ru(lines, scheme="code", ranges=None):
     """
     The provisions of a Russian or EAEU text. `scheme`: "code" (a code, a law or a treaty: its articles, then its
-    annexes) or "decision" (an EEC, a Customs Union Commission or a government decision: its own points, then each
+    annexes), "treaty" (a convention whose annexes are headed by their number alone, "Приложение 6") or "decision" (an EEC, a Customs Union Commission or a government decision: its own points, then each
     annex). The part with the most articles is the main text, its articles unprefixed: a code the treaty puts in force,
     a technical regulation a decision adopts.
     """
     lines = [norm(l) for l in lines if norm(l)]
     lines = [l for l in lines if not TOC.match(l)]
-    annexes = _annexes(lines)
+    annexes = _annexes(lines, plain=scheme == "treaty")
     parts = [("", 0, annexes[0][0] if annexes else len(lines))]
     for k, (a, key) in enumerate(annexes):
         parts.append((key, a, annexes[k + 1][0] if k + 1 < len(annexes) else len(lines)))
@@ -224,7 +237,7 @@ def segment_ru(lines, scheme="code", ranges=None):
         prefix = "" if k == primary else ("D" if key == "" else f"A{key}-")
         # (the main text's chapters name themselves: a code's "Глава 15", not the annex that carries the code)
         title = None if k == primary else title
-        arts = _articles(part, prefix, ranges) if counts[k] >= 3 or (key == "" and scheme == "code") else []
+        arts = _articles(part, prefix, ranges) if counts[k] >= 3 or (key == "" and scheme in ("code", "treaty")) else []
         chapters = _chapters(part, f"A{key}-") if key and not arts else []
         if arts:
             provs = _cut(part, arts, title)

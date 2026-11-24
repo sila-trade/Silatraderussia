@@ -247,6 +247,8 @@ export type LawText = {
   heading?: Bi;
   /** `blank`: the publisher prints the article's number with no text (repealed, or not published) */
   provisions: { id: string; marker: string; chapter?: string; text: Partial<Bi>; blank?: true }[];
+  /** the acts that amend it, oldest first, where its source holds it as adopted: each in web/public/law/amendments/<id>.json */
+  amendments?: { id: string; issued?: string; number?: string; title: string; url: string }[];
 };
 
 /** A government party on Sila named as its body is ("Federal Service for Veterinary and Phytosanitary Surveillance"), any other by its own name. */

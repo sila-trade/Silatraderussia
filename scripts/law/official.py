@@ -164,11 +164,17 @@ def pdf_lines(raw):
     with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
         f.write(raw)
         f.flush()
-        text = subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, check=True).stdout.decode("utf-8", "ignore")
+        span = OCR.get("pages")
+        # (a page set in two columns is read in the columns' order, not across them)
+        text = subprocess.run(["pdftotext", *([] if OCR.get("columns") else ["-layout"]), *(["-f", str(span[0]), "-l", str(span[1])] if span else []), f.name, "-"],
+                              capture_output=True, check=True).stdout.decode("utf-8", "ignore")
     pages = text.split("\f")
     # (a scan, with no text layer: read by OCR, and said so where the act is recorded)
     if len(re.sub(r"\s", "", text)) < 100 * max(1, len(pages) - 1):
         return ocr_lines(raw)
+    if span:
+        pages = [pg for pg in pages if in_language(pg)]
+        text = "\f".join(pages)
     rows = [l.rstrip() for pg in pages for l in pg.split("\n")]
     heads = {}
     for pg in pages:
@@ -194,6 +200,17 @@ def pdf_lines(raw):
 OCR = {"used": False}
 
 
+def in_language(text):
+    """Whether a page of a treaty's copy in several languages is in the language read (OCR["lang"]): Russian, where its
+    Cyrillic letters outnumber its Latin ones; English, where its English words outnumber its French ones."""
+    if (OCR.get("lang") or "rus") == "rus":
+        return len(re.findall(r"[А-Яа-яЁё]", text)) > len(re.findall(r"[A-Za-z]", text))
+    words = re.findall(r"[a-zé]+", text.lower())
+    en = sum(w in ("the", "of", "and", "shall", "to", "be", "carrier", "which") for w in words)
+    fr = sum(w in ("le", "la", "les", "des", "du", "et", "transporteur", "sera") for w in words)
+    return en > fr
+
+
 def ocr_lines(raw):
     """A scanned PDF's text, read by OCR (tesseract, Russian; pdftoppm renders each page at 300 dpi): a paragraph to a
     line, a page's number and a word broken at a line's end put back together."""
@@ -201,7 +218,9 @@ def ocr_lines(raw):
     OCR["used"] = True
     out, pages = [], None
     # (the pages' text as OCR read them, kept beside the cache's files, so a change below needs no second reading)
-    keep = os.path.join(OCR["cache"], "ocr-" + hashlib.sha1(raw).hexdigest()[:20] + ("" if (OCR.get("lang") or "rus") == "rus" else "-" + OCR["lang"]) + ".json") if OCR.get("cache") else None
+    span = OCR.get("pages")
+    keep = os.path.join(OCR["cache"], "ocr-" + hashlib.sha1(raw).hexdigest()[:20] + ("" if (OCR.get("lang") or "rus") == "rus" else "-" + OCR["lang"])
+                        + (f"-{span[0]}-{span[1]}" if span else "") + ".json") if OCR.get("cache") else None
     if keep and os.path.exists(keep):
         pages = json.load(open(keep, encoding="utf-8"))
     if pages is None:
@@ -209,7 +228,9 @@ def ocr_lines(raw):
         with tempfile.TemporaryDirectory() as d:
             src = os.path.join(d, "act.pdf")
             open(src, "wb").write(raw)
-            subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", src, os.path.join(d, "p")], capture_output=True, check=True, timeout=1800)
+            # (a span of pages only, where the file holds the text in several languages: a treaty's certified copy)
+            subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", *(["-f", str(span[0]), "-l", str(span[1])] if span else []), src, os.path.join(d, "p")],
+                           capture_output=True, check=True, timeout=3600)
             for png in sorted(glob.glob(os.path.join(d, "p-*.png")), key=lambda x: int(re.findall(r"(\d+)\.png$", x)[0])):
                 # (one thread each: tesseract's threads slow to a crawl when two readings share the machine)
                 pages.append(subprocess.run(["tesseract", png, "-", "-l", OCR.get("lang") or "rus", "--psm", "4"], capture_output=True, timeout=600,
@@ -218,6 +239,8 @@ def ocr_lines(raw):
             json.dump(pages, open(keep, "w", encoding="utf-8"), ensure_ascii=False)
     # (OCR reads a heading's figure 1 as "|", "l" or "I": "Статья |" is "Статья 1")
     fix = lambda l: re.sub(r"^(Статья|Глава|Раздел|ГЛАВА|РАЗДЕЛ)\s+([\d|lI!]+)(?=\s|\.|$)", lambda m: m.group(1) + " " + re.sub(r"[|lI!]", "1", m.group(2)), l)
+    if span:
+        pages = [t for t in pages if in_language(t)]
     for text in pages:
         for block in re.split(r"\n\s*\n", text):
             rows = [fix(r.strip()) for r in block.split("\n") if r.strip()]
@@ -243,7 +266,9 @@ def doc_lines(raw):
     with tempfile.TemporaryDirectory() as d:
         src = os.path.join(d, "act.doc")
         open(src, "wb").write(raw)
-        subprocess.run(["soffice", "--headless", "--convert-to", "docx", "--outdir", d, src], capture_output=True, timeout=600, check=True)
+        # (a profile of its own: two conversions at once on one profile fail)
+        subprocess.run(["soffice", f"-env:UserInstallation=file://{d}/profile", "--headless", "--convert-to", "docx", "--outdir", d, src],
+                       capture_output=True, timeout=600, check=True)
         out = os.path.join(d, "act.docx")
         return docx_lines(open(out, "rb").read()) if os.path.exists(out) else []
 
@@ -312,7 +337,7 @@ def eaeu_text(page, cache=None):
     m = re.search(r"имеются изменения и дополнения:([^)]{0,4000})\)", t)
     meta = {"url": EAEU + page, "files": [EAEU + f for f in files], "amendedBy": m.group(1).strip() if m else "",
             "sha256": digest.hexdigest(), **({"ocr": True} if OCR["used"] else {})}
-    OCR["used"], OCR["lang"] = False, None
+    OCR["used"], OCR["lang"], OCR["pages"], OCR["columns"] = False, None, None, False
     return split_heads(lines), meta
 
 
@@ -350,18 +375,19 @@ def publication_text(eo, cache=None):
     lines = pdf_lines(raw)
     meta = {"url": f"{PUB}/document/{eo}", "files": [url], "sha256": hashlib.sha256(raw).hexdigest(),
             "wording": "как официально опубликовано", **({"ocr": True} if OCR["used"] else {})}
-    OCR["used"], OCR["lang"] = False, None
+    OCR["used"], OCR["lang"], OCR["pages"], OCR["columns"] = False, None, None, False
     return split_heads(lines), meta
 
 
 # ---------------------------------------------------------------- an act's official files by their links
 
-def files_text(urls, cache=None, page=None, lang="rus"):
+def files_text(urls, cache=None, page=None, lang="rus", pages=None, columns=False):
     """An act read from its official files, in order (the Commission's own current wording of a list on its site, the
     Bank of Russia's act on cbr.ru, a treaty's authentic text at its depositary): Word, PDF (by OCR where a scan) or
     HTML. `page`, where given, is the page that publishes them, recorded as the source; `lang`, the language a scan is
-    read in (tesseract's: "rus", "eng")."""
-    OCR["used"], OCR["cache"], OCR["lang"] = False, cache, lang
+    read in (tesseract's: "rus", "eng"); `pages`, a scan's span of pages to read ([first, last]), of which those in Russian
+    are kept where the language is Russian."""
+    OCR["used"], OCR["cache"], OCR["lang"], OCR["pages"], OCR["columns"] = False, cache, lang, pages, columns
     lines, digest = [], hashlib.sha256()
     for u in urls:
         raw = _get(u, cache)
@@ -380,5 +406,5 @@ def files_text(urls, cache=None, page=None, lang="rus"):
                else pdf_lines(raw) if head.startswith(b"%PDF") else html_lines(raw))
         lines += got
     meta = {"url": page or urls[0], "files": list(urls), "sha256": digest.hexdigest(), **({"ocr": True} if OCR["used"] else {})}
-    OCR["used"], OCR["lang"] = False, None
+    OCR["used"], OCR["lang"], OCR["pages"], OCR["columns"] = False, None, None, False
     return split_heads(lines), meta

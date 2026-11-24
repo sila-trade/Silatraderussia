@@ -91,8 +91,13 @@ describe("the corpus", () => {
   it("no instrument links to a commercial publisher's copy, and every text held is the official source's", () => {
     expect(INSTRUMENTS.filter((i) => /alta\.ru|consultant\.ru|garant\.ru|cntd\.ru|tks\.ru/.test(i.source)).map((i) => i.id)).toEqual([]);
     for (const f of fs.readdirSync(LAW).filter((x) => x.endsWith(".json"))) {
-      const t = JSON.parse(fs.readFileSync(path.join(LAW, f), "utf8")) as { source: { url: string; official?: boolean } };
+      const t = JSON.parse(fs.readFileSync(path.join(LAW, f), "utf8")) as { source: { url: string; official?: boolean }; amendments?: { id: string }[] };
       expect(t.source.official && OFFICIAL_HOSTS.test(new URL(t.source.url).host), f).toBe(true);
+      // (the acts that amend it, each its own official text)
+      for (const a of t.amendments ?? []) {
+        const x = JSON.parse(fs.readFileSync(path.join(LAW, "amendments", `${a.id}.json`), "utf8")) as { source: { url: string; official?: boolean } };
+        expect(x.source.official && new URL(x.source.url).host === "docs.eaeunion.org", `${f}: ${a.id}`).toBe(true);
+      }
     }
   });
 

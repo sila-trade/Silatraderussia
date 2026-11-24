@@ -1009,7 +1009,21 @@
     "page": "/documents/217/593/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/193/9039/",
+     "/documents/193/9077/",
+     "/documents/194/681/",
+     "/documents/195/653/",
+     "/documents/200/9029/",
+     "/documents/205/706/",
+     "/documents/208/8954/",
+     "/documents/272/9024/",
+     "/documents/277/668/",
+     "/documents/317/2804/",
+     "/documents/338/4987/",
+     "/documents/418/7804/"
+    ]
    }
   ]
  },
@@ -1035,7 +1049,54 @@
     "page": "/documents/211/8993/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/197/1025/",
+     "/documents/197/1036/",
+     "/documents/197/1064/",
+     "/documents/197/844/",
+     "/documents/198/728/",
+     "/documents/200/1100/",
+     "/documents/200/9389/",
+     "/documents/202/1195/",
+     "/documents/202/1303/",
+     "/documents/205/9404/",
+     "/documents/207/1179/",
+     "/documents/247/5305/",
+     "/documents/247/5505/",
+     "/documents/248/5299/",
+     "/documents/251/735/",
+     "/documents/252/252/",
+     "/documents/253/3439/",
+     "/documents/253/3458/",
+     "/documents/272/1218/",
+     "/documents/272/8988/",
+     "/documents/272/9071/",
+     "/documents/272/9265/",
+     "/documents/272/9546/",
+     "/documents/277/806/",
+     "/documents/277/9037/",
+     "/documents/277/9396/",
+     "/documents/277/955/",
+     "/documents/292/1784/",
+     "/documents/292/1939/",
+     "/documents/292/1991/",
+     "/documents/315/3044/",
+     "/documents/326/3811/",
+     "/documents/335/4400/",
+     "/documents/338/4234/",
+     "/documents/379/5977/",
+     "/documents/379/6263/",
+     "/documents/399/6418/",
+     "/documents/399/6450/",
+     "/documents/401/6690/",
+     "/documents/401/6940/",
+     "/documents/414/7761/",
+     "/documents/418/7615/",
+     "/documents/435/8157/",
+     "/documents/446/10201/",
+     "/documents/463/10822/"
+    ]
    }
   ]
  },
@@ -1048,7 +1109,92 @@
     "page": "/documents/211/700/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/193/8940/",
+     "/documents/193/9662/",
+     "/documents/197/1004/",
+     "/documents/197/9367/",
+     "/documents/198/9331/",
+     "/documents/200/9133/",
+     "/documents/200/914/",
+     "/documents/200/9413/",
+     "/documents/200/990/",
+     "/documents/202/1328/",
+     "/documents/202/630/",
+     "/documents/204/666/",
+     "/documents/207/9437/",
+     "/documents/245/2360/",
+     "/documents/247/5173/",
+     "/documents/247/5174/",
+     "/documents/247/5287/",
+     "/documents/247/5288/",
+     "/documents/247/5506/",
+     "/documents/249/8741/",
+     "/documents/251/165/",
+     "/documents/251/8650/",
+     "/documents/252/274/",
+     "/documents/252/8605/",
+     "/documents/253/4084/",
+     "/documents/253/4085/",
+     "/documents/253/4100/",
+     "/documents/254/1405/",
+     "/documents/254/496/",
+     "/documents/254/8799/",
+     "/documents/272/9119/",
+     "/documents/277/1155/",
+     "/documents/277/9152/",
+     "/documents/277/9605/",
+     "/documents/277/9654/",
+     "/documents/292/1717/",
+     "/documents/292/1989/",
+     "/documents/292/1990/",
+     "/documents/305/2111/",
+     "/documents/305/2112/",
+     "/documents/305/2319/",
+     "/documents/305/2320/",
+     "/documents/306/2285/",
+     "/documents/315/2925/",
+     "/documents/315/2999/",
+     "/documents/315/3000/",
+     "/documents/317/2865/",
+     "/documents/317/2978/",
+     "/documents/326/3507/",
+     "/documents/335/4530/",
+     "/documents/335/4536/",
+     "/documents/335/4824/",
+     "/documents/335/4895/",
+     "/documents/335/4896/",
+     "/documents/338/4237/",
+     "/documents/379/5918/",
+     "/documents/379/6198/",
+     "/documents/379/6336/",
+     "/documents/386/5768/",
+     "/documents/386/5780/",
+     "/documents/386/6159/",
+     "/documents/386/6260/",
+     "/documents/399/6352/",
+     "/documents/399/6538/",
+     "/documents/399/6656/",
+     "/documents/399/6657/",
+     "/documents/399/7007/",
+     "/documents/399/7011/",
+     "/documents/399/7012/",
+     "/documents/401/6407/",
+     "/documents/401/6689/",
+     "/documents/401/6939/",
+     "/documents/401/7170/",
+     "/documents/414/7203/",
+     "/documents/414/7204/",
+     "/documents/418/7801/",
+     "/documents/418/7863/",
+     "/documents/429/8119/",
+     "/documents/429/9771/",
+     "/documents/435/8130/",
+     "/documents/446/10374/",
+     "/documents/446/10375/",
+     "/documents/446/9963/"
+    ]
    }
   ]
  },
@@ -1061,7 +1207,49 @@
     "page": "/documents/211/716/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/196/9401/",
+     "/documents/202/9620/",
+     "/documents/245/2360/",
+     "/documents/247/5288/",
+     "/documents/248/5275/",
+     "/documents/248/5447/",
+     "/documents/248/5578/",
+     "/documents/249/201/",
+     "/documents/252/438/",
+     "/documents/252/8503/",
+     "/documents/253/4085/",
+     "/documents/292/1990/",
+     "/documents/305/2112/",
+     "/documents/305/2320/",
+     "/documents/306/2285/",
+     "/documents/306/2824/",
+     "/documents/306/2828/",
+     "/documents/306/2829/",
+     "/documents/315/3000/",
+     "/documents/317/2865/",
+     "/documents/326/3507/",
+     "/documents/326/3567/",
+     "/documents/338/4365/",
+     "/documents/386/5768/",
+     "/documents/386/5780/",
+     "/documents/386/6156/",
+     "/documents/386/6161/",
+     "/documents/401/6406/",
+     "/documents/401/6689/",
+     "/documents/401/6814/",
+     "/documents/414/7204/",
+     "/documents/418/7863/",
+     "/documents/435/8130/",
+     "/documents/435/8340/",
+     "/documents/435/9791/",
+     "/documents/447/10263/",
+     "/documents/447/10315/",
+     "/documents/461/10522/",
+     "/documents/461/10942/",
+     "/documents/461/10943/"
+    ]
    }
   ]
  },
@@ -1074,7 +1262,10 @@
     "page": "/documents/208/5196/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/200/9029/"
+    ]
    }
   ]
  },
@@ -1087,7 +1278,10 @@
     "page": "/documents/196/9308/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/272/877/"
+    ]
    }
   ]
  },
@@ -1100,7 +1294,16 @@
     "page": "/documents/198/8930/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/200/990/",
+     "/documents/247/5174/",
+     "/documents/277/1155/",
+     "/documents/277/961/",
+     "/documents/335/4530/",
+     "/documents/335/4824/",
+     "/documents/399/6657/"
+    ]
    }
   ]
  },
@@ -1113,7 +1316,11 @@
     "page": "/documents/198/9107/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/199/9086/",
+     "/documents/401/6849/"
+    ]
    }
   ]
  },
@@ -1191,7 +1398,10 @@
     "page": "/documents/386/6255/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/447/10436/"
+    ]
    }
   ]
  },
@@ -1204,7 +1414,17 @@
     "page": "/documents/306/2830/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/248/5578/",
+     "/documents/326/3567/",
+     "/documents/338/4365/",
+     "/documents/386/6161/",
+     "/documents/401/6814/",
+     "/documents/435/9791/",
+     "/documents/447/10263/",
+     "/documents/461/10942/"
+    ]
    }
   ]
  },
@@ -1217,7 +1437,11 @@
     "page": "/documents/306/2831/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/326/3569/",
+     "/documents/401/6813/"
+    ]
    }
   ]
  },
@@ -1256,7 +1480,10 @@
     "page": "/documents/292/1553/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/253/3731/"
+    ]
    }
   ]
  },
@@ -1282,7 +1509,10 @@
     "page": "/documents/306/2370/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/447/10135/"
+    ]
    }
   ]
  },
@@ -1295,7 +1525,13 @@
     "page": "/documents/326/3761/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/248/5233/",
+     "/documents/401/6577/",
+     "/documents/418/7482/",
+     "/documents/435/8133/"
+    ]
    }
   ]
  },
@@ -1321,7 +1557,11 @@
     "page": "/documents/326/3772/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/401/6505/",
+     "/documents/435/8155/"
+    ]
    }
   ]
  },
@@ -1347,7 +1587,18 @@
     "page": "/documents/306/2601/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/248/5001/",
+     "/documents/386/5825/",
+     "/documents/401/6507/",
+     "/documents/418/7481/",
+     "/documents/418/7725/",
+     "/documents/435/8148/",
+     "/documents/435/9793/",
+     "/documents/447/10009/",
+     "/documents/447/10313/"
+    ]
    }
   ]
  },
@@ -1373,7 +1624,50 @@
     "page": "/documents/386/6099/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/379/6174/",
+     "/documents/386/6203/",
+     "/documents/386/6209/",
+     "/documents/386/6210/",
+     "/documents/386/6212/",
+     "/documents/386/6213/",
+     "/documents/386/6214/",
+     "/documents/386/6215/",
+     "/documents/399/6535/",
+     "/documents/401/6475/",
+     "/documents/401/6476/",
+     "/documents/401/6501/",
+     "/documents/401/6551/",
+     "/documents/401/6592/",
+     "/documents/401/6735/",
+     "/documents/401/7135/",
+     "/documents/414/7290/",
+     "/documents/414/7759/",
+     "/documents/418/7217/",
+     "/documents/418/7617/",
+     "/documents/418/7873/",
+     "/documents/418/7874/",
+     "/documents/435/7997/",
+     "/documents/435/8107/",
+     "/documents/435/8108/",
+     "/documents/435/8138/",
+     "/documents/435/8293/",
+     "/documents/435/9698/",
+     "/documents/435/9735/",
+     "/documents/447/10026/",
+     "/documents/447/10027/",
+     "/documents/447/10181/",
+     "/documents/447/10182/",
+     "/documents/447/10214/",
+     "/documents/447/9914/",
+     "/documents/461/10469/",
+     "/documents/461/10520/",
+     "/documents/461/10523/",
+     "/documents/461/10626/",
+     "/documents/461/10777/",
+     "/documents/461/10847/"
+    ]
    }
   ]
  },
@@ -1503,7 +1797,11 @@
     "page": "/documents/306/2849/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/315/3126/",
+     "/documents/317/3397/"
+    ]
    }
   ]
  },
@@ -1555,7 +1853,11 @@
     "page": "/documents/317/3141/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/253/3639/",
+     "/documents/386/6160/"
+    ]
    }
   ]
  },
@@ -1568,7 +1870,10 @@
     "page": "/documents/317/3401/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/418/7621/"
+    ]
    }
   ]
  },
@@ -1581,7 +1886,10 @@
     "page": "/documents/326/3935/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/447/10013/"
+    ]
    }
   ]
  },
@@ -1620,7 +1928,11 @@
     "page": "/documents/386/6193/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/418/7272/",
+     "/documents/463/10721/"
+    ]
    }
   ]
  },
@@ -1661,7 +1973,15 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/202/804/",
+     "/documents/247/5304/",
+     "/documents/277/1292/",
+     "/documents/305/2527/",
+     "/documents/401/6712/",
+     "/documents/414/7401/"
+    ]
    }
   ]
  },
@@ -1676,7 +1996,17 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/247/4938/",
+     "/documents/254/8566/",
+     "/documents/272/9157/",
+     "/documents/272/9539/",
+     "/documents/305/2604/",
+     "/documents/306/2578/",
+     "/documents/335/4309/",
+     "/documents/435/8285/"
+    ]
    }
   ]
  },
@@ -1691,7 +2021,10 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/253/4101/"
+    ]
    }
   ]
  },
@@ -1706,7 +2039,17 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/254/8458/",
+     "/documents/277/806/",
+     "/documents/277/9602/",
+     "/documents/315/3371/",
+     "/documents/317/3175/",
+     "/documents/399/6355/",
+     "/documents/401/6944/",
+     "/documents/414/7303/"
+    ]
    }
   ]
  },
@@ -1721,7 +2064,18 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/247/5201/",
+     "/documents/277/1324/",
+     "/documents/277/806/",
+     "/documents/315/3179/",
+     "/documents/317/2867/",
+     "/documents/399/6356/",
+     "/documents/399/7002/",
+     "/documents/429/9720/",
+     "/documents/435/8156/"
+    ]
    }
   ]
  },
@@ -1736,7 +2090,18 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/245/2090/",
+     "/documents/247/5556/",
+     "/documents/254/267/",
+     "/documents/292/1761/",
+     "/documents/315/3129/",
+     "/documents/335/4402/",
+     "/documents/401/6594/",
+     "/documents/435/9762/",
+     "/documents/447/10246/"
+    ]
    }
   ]
  },
@@ -1751,7 +2116,15 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/247/5304/",
+     "/documents/292/1618/",
+     "/documents/306/2286/",
+     "/documents/379/5704/",
+     "/documents/418/7807/",
+     "/documents/461/10603/"
+    ]
    }
   ]
  },
@@ -1766,7 +2139,13 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/253/3708/",
+     "/documents/277/9477/",
+     "/documents/338/4874/",
+     "/documents/435/9748/"
+    ]
    }
   ]
  },
@@ -1781,7 +2160,11 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/247/5496/",
+     "/documents/254/8438/"
+    ]
    }
   ]
  },
@@ -1796,7 +2179,13 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/245/2017/",
+     "/documents/252/8592/",
+     "/documents/338/4870/",
+     "/documents/418/7808/"
+    ]
    }
   ]
  },
@@ -1811,7 +2200,10 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/277/9337/"
+    ]
    }
   ]
  },
@@ -1826,7 +2218,14 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/254/8608/",
+     "/documents/254/8748/",
+     "/documents/277/1084/",
+     "/documents/306/2268/",
+     "/documents/317/3428/"
+    ]
    }
   ]
  },
@@ -1841,7 +2240,11 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/292/1467/",
+     "/documents/379/5946/"
+    ]
    }
   ]
  },
@@ -1856,7 +2259,13 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/247/5559/",
+     "/documents/277/9575/",
+     "/documents/306/2468/",
+     "/documents/447/10247/"
+    ]
    }
   ]
  },
@@ -1871,7 +2280,10 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/254/457/"
+    ]
    }
   ]
  },
@@ -1886,7 +2298,12 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/277/1235/",
+     "/documents/277/806/",
+     "/documents/338/4452/"
+    ]
    }
   ]
  },
@@ -1901,7 +2318,11 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/247/5304/",
+     "/documents/401/6713/"
+    ]
    }
   ]
  },
@@ -1916,7 +2337,14 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/251/8793/",
+     "/documents/338/4902/",
+     "/documents/386/5964/",
+     "/documents/401/7169/",
+     "/documents/435/8109/"
+    ]
    }
   ]
  },
@@ -1931,7 +2359,12 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/254/8748/",
+     "/documents/317/3403/",
+     "/documents/326/3936/"
+    ]
    }
   ]
  },
@@ -1946,7 +2379,12 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/247/4954/",
+     "/documents/254/8748/",
+     "/documents/277/9364/"
+    ]
    }
   ]
  },
@@ -1961,7 +2399,14 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/245/1719/",
+     "/documents/254/8748/",
+     "/documents/305/2239/",
+     "/documents/399/6539/",
+     "/documents/418/7864/"
+    ]
    }
   ]
  },
@@ -1976,7 +2421,11 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/254/444/",
+     "/documents/254/8801/"
+    ]
    }
   ]
  },
@@ -1989,7 +2438,11 @@
     "page": "/documents/272/9578/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/251/485/",
+     "/documents/418/7729/"
+    ]
    }
   ]
  },
@@ -2019,7 +2472,10 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/248/5576/"
+    ]
    }
   ]
  },
@@ -2034,7 +2490,11 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/252/8775/",
+     "/documents/253/3439/"
+    ]
    }
   ]
  },
@@ -2049,7 +2509,13 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/251/477/",
+     "/documents/292/1939/",
+     "/documents/292/1991/",
+     "/documents/317/3009/"
+    ]
    }
   ]
  },
@@ -2064,7 +2530,14 @@
     ],
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/306/2696/",
+     "/documents/386/6216/",
+     "/documents/401/6711/",
+     "/documents/418/7667/",
+     "/documents/435/8106/"
+    ]
    }
   ]
  },
@@ -2090,7 +2563,16 @@
     "page": "/documents/249/9684/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/248/5274/",
+     "/documents/254/444/",
+     "/documents/317/3399/",
+     "/documents/317/3427/",
+     "/documents/338/4946/",
+     "/documents/401/6818/",
+     "/documents/401/6941/"
+    ]
    }
   ]
  },
@@ -2103,7 +2585,11 @@
     "page": "/documents/249/8434/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/254/444/",
+     "/documents/418/7683/"
+    ]
    }
   ]
  },
@@ -2116,7 +2602,10 @@
     "page": "/documents/252/151/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/305/2525/"
+    ]
    }
   ]
  },
@@ -2129,7 +2618,10 @@
     "page": "/documents/306/2371/",
     "scheme": "decision",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "amendments": [
+     "/documents/338/4987/"
+    ]
    }
   ]
  },
@@ -3136,7 +3628,7 @@
     "files": [
      "https://cis.minsk.by/reestrv2/api/v1/document/actualText/6710"
     ],
-    "scheme": "code",
+    "scheme": "treaty",
     "lang": "ru",
     "official": true
    }
@@ -3170,6 +3662,221 @@
     ],
     "scheme": "code",
     "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-30-2015-current",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/catr/nontariff/ep.new.php",
+    "files": [
+     "https://eec.eaeunion.org/upload/medialibrary/168/crxdxhcjhfag53k0vh0ril1n6x7vcs05/1.1_red.113.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/1.2_137.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/1.3.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/1.4_8.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/1.6.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/1.7.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/1.8.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/1.9.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/2b6/1.12.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.1_137.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/479/hz4d1fyldinl0rpngn5cg8um2529sa4s/Pr20.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.2.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/a27/80ggdct3hcs487x1twq1l8jiy7nm98cq/Pr11.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.3_137.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/537/49tmdgu2o8w4oc5z80xovbmkelu2s4ra/Pr7.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.4_137.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/f0f/qj6ctiaa781tcvae7rlw0y54nyj4va55/Pr12.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/d0d/x306nu03040jtwtgfc8tuvfx5hv17kro/2.6-_137_95.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/0d5/byun67qm1olydnlcqz37y287o44fuk8n/Pr5_69.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/d2f/2.7-_-83.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/2fa/10e1a0747w5e0tws73a6x0ob2eq51etj/2.8_134_83_17.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/200/v51d0mw3cx2ro72utamrp1nnmf4fylqp/Pr6.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.9.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/Pr%2013new.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/e7f/d00yaa0wx1g610aud7l0dydk0mqbcphb/2.10_new.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/dde/fptply7n9kklfvt03gjubp8lkcfso46p/Pr14_69.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.11new.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/94f/u3ogpfsh4uo7c3hbdbo65kewrgleeqdo/Pr4.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/d34/b3cirq2lif8h4ob6qij2rcrtglxw3cab/2.13_45_2026.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/67f/i3a00t83l1nny21xe2xe1ui282m8oug8/Pr_10.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.13_137.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/3cf/dgmcam78i941nq9rb5n6ovhah14mmkzx/Pr19.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.14_137.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/f46/ntf3h6f3k2yxajp1xya66hl6xfn78e23/Pr21.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.16.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/794/vtlhhj3e8kox3rzx6gxxz3uue8ux8mos/PR15_68.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/359/say4uys7zse7i2e2n5uwxj8971wz7xtn/2.17_126.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/2a7/ougzjwwlk1w3p0rqqxj93zomzq8ezgjr/Pr16.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.19_137.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/299/6km9eqf2eu90b49t2r69612x2eean220/pr9_69.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.20%20_137.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/7bb/3iwuguosuiurf97op928o4fg5lcu74vl/Pr8.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.21.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/091/ok74hr2m6560xl90klz6rf43ve70nzgw/Pr3.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/baf/kzgt3mvhjds01s77wgv7ycs74i14n95e/2.22-_2_137_163.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/pr17.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.23.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/41b/gxkdsaxsj52ky96jwir6h7jz8k0c4jpr/Pr18.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.30_8.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/95f/52wfe2of2z2siddwfkmn43h6tubj70h3/Pr22.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/90.1.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/2.29.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/e9a/cvyaem68enul44976105fa39ukjewno0/Serbiya_obemy.pdf",
+     "https://eec.eaeunion.org/upload/files/catr/EP.pdf/3.1.pdf"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "cu-317-2010-current",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/depsanmer/regulation/veterinarno-sanitarnye-mery.php",
+    "files": [
+     "https://eec.eaeunion.org/upload/medialibrary/89f/Pr.1-Edinyy-perechen-tov.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/951/cqsrc6lzkf0smu9703ncu7vlpdfco19r/Ed.vet.treb.-s-izmen.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/4d3/rkk2delrm4k3nqp9d3w0f8q1vurkrspo/Polozhenie-o-poryadke-vet.-kontrolya-ot-23.11.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/08e/2r45qur56414cqcizskoug8mudnwmfwg/Reshenie-KTS-ot-22-iyunya-2022-_-721.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/ec5/t1cyibuo2dwiv78cmwf3irrm2jlf4e1z/Reshenie-810-s-izmeneniyami.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/514/lhdbcypmbto5gr6h3b354x5u7f9xtx64/Polozhenie-o-vzaimodeystvii.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/87e/Pravila-labkontrolya.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/76b/mvkpjlp37gkmd9pr3n2vfw00se7q9v30/Pravila-VLS-Soyuza.docx",
+     "https://eec.eaeunion.org/upload/medialibrary/b87/646rm2u50ik3qswgbsh6c6ef4lp5upzq/Pravila-DS-Soyuza.docx",
+     "https://eec.eaeunion.org/upload/medialibrary/68c/ak279749cy3f2z9sgn5l36ww8mi862fk/Reshenie-KTS-ot-18-oktyabrya-2011-_-835.pdf"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "cu-318-2010-current",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/depsanmer/regulation/karantinnye-fitosanitarnye-mery.php",
+    "files": [
+     "https://eec.eaeunion.org/upload/medialibrary/361/y1yru07czknqvl34sy5ghlzgvopy61ew/Perechen-produktsii_v-red.-Resh.-_102.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/6fa/Polozhenie-o-KFK-na-Granitse-.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/c60/7r0yyas23f4o2zvst63g5ehq0az2if0k/Polozhenie-o-KFK-na-Territorii.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/98f/Dlya-Sayta_EPKO_iz.-_-25_-_-74_-_-54_-_-108_-_-8.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/be2/ton9hifq5plsupsttkk8vct5sz8ll47f/EKFT-v-red.-Resh.-_101.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/5c0/3qck43eklhew8tvasqc5kdf6a6hgbt3y/Reshenie-Soveta-Komissii-ot-30.11.2016-_-159.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/dcc/Poryadok-laboratornogo-obespecheniya.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/52b/Reshenie-Soveta-EEK-ot-16-maya-2016-_-149_Poryadok-vzaimodeystviya.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/9fc/Reshenie-Soveta-ot-14.10.2015-_-92.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/bfa/Reshenie-Kollegii-_43-ot-28-marta-2023-g.pdf"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "cu-299-2010-current",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/depsanmer/regulation/sanitarnye-mery.php",
+    "files": [
+     "https://eec.eaeunion.org/upload/files/depsanmer/Санмеры/Единый%20перечень.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/b8b/Poryadok-SEN.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/e30/Reshenie-80.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/09b/Reshenie-Soveta-_-109-ot-18-oktyabrya-2016-g.pdf",
+     "https://eec.eaeunion.org/upload/medialibrary/de2/Reshenie-Soveta-_-149-ot-16-maya-2016-g.pdf"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "tir-1975",
+  "expect": 40,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XI-A-16&chapter=11",
+    "files": [
+     "https://treaties.un.org/doc/Treaties/1978/03/19780320%2006-52%20AM/Ch_XI_A_16p.pdf"
+    ],
+    "pages": [
+     194,
+     312
+    ],
+    "scheme": "treaty",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "cmr-1956",
+  "expect": 40,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XI-B-11&chapter=11",
+    "files": [
+     "https://treaties.un.org/doc/Treaties/1961/07/19610702%2001-56%20AM/Ch_XI_B_11.pdf"
+    ],
+    "pages": [
+     5,
+     35
+    ],
+    "ocr": "eng",
+    "scheme": "code",
+    "lang": "en",
+    "official": true,
+    "columns": true
+   }
+  ]
+ },
+ {
+  "id": "istanbul-1990",
+  "expect": 60,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://www.wcoomd.org/en/topics/facilitation/instrument-and-tools/conventions/pf_ata_system_conven.aspx",
+    "files": [
+     "https://www.wcoomd.org/en/about-us/legal-instruments/~/media/2D53E23AA1A64EF68B9AC708C6281DC8.ashx"
+    ],
+    "ocr": "eng",
+    "scheme": "treaty",
+    "lang": "en",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ata-1961",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://www.wcoomd.org/en/topics/facilitation/instrument-and-tools/conventions/pf_ata_system_conven.aspx",
+    "files": [
+     "https://www.wcoomd.org/-/media/wco/public/global/pdf/about-us/legal-instruments/conventions-and-agreements/ata/pf_ata_conv_text.pdf?la=en"
+    ],
+    "ocr": "eng",
+    "scheme": "treaty",
+    "lang": "en",
     "official": true
    }
   ]

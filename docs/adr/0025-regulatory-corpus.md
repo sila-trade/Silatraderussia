@@ -11,8 +11,17 @@ should be checkable against that law, and should change when the law does.
   (`scripts/law/sources.json`): Russia's laws, codes and decrees in the wording in force (pravo.gov.ru), the EAEU's
   treaty, its Customs Code and the Commission's decisions (the EAEU's legal portal), the technical regulations (the
   Commission's pages), and a Russian act the portal's data service doesn't carry (a ministry's registered order, a
-  treaty in force for Russia) as the portal's publication service published it (publication.pravo.gov.ru). A file
-  published only as a scan is read by OCR (tesseract, Russian) and its record says so (`ocr: true`). It splits each into its articles (`scripts/law/segment_ru.py`: ids "108", "D3" for a decision's
+  treaty in force for Russia) as the portal's publication service published it (publication.pravo.gov.ru). Besides
+  them, from the files their own publishers keep: the Commission's lists in force as it publishes them on its site
+  with every amendment made (the veterinary, quarantine and sanitary lists, Decision 30's sections: the tariff's marks
+  are read from these), the Bank of Russia's acts (cbr.ru), the CIS's agreements in force from its Unified Register
+  (cis.minsk.by), and a convention's text at its depositary or secretariat (the UN Secretary-General's certified copies:
+  TIR in its authentic Russian, CMR in English, the only language it is authentic in with French; the World Customs
+  Organization's Istanbul and ATA conventions, in English; the Basel, Stockholm and Rotterdam secretariats; OSJD for
+  SMGS). A certified copy in several languages is read for the span of pages in the language held (`pages`), a page
+  set in two columns in the columns' order (`columns`). An EAEU act the legal portal holds as adopted lists the acts that amend it, each read
+  from the portal into `web/public/law/amendments/`, linked by what its operative clause says it amends ("Внести в
+  Решение …"). A file published only as a scan is read by OCR (tesseract, Russian) and its record says so (`ocr: true`). It splits each into its articles (`scripts/law/segment_ru.py`: ids "108", "D3" for a decision's
   own points, "A4-17" for an annex's) and writes `web/public/law/<id>.json`: every provision verbatim, where and when it
   was read, the wording read, and the source's fingerprint. A test refuses any text from another source. An article the
   publisher prints with no text is kept and marked blank.

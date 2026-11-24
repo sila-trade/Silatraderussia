@@ -4,7 +4,9 @@
     python3 scripts/law/build.py eaeu-customs-code ru-fz-289-2018
 
 Writes web/public/law/<id>.json: the instrument's provisions verbatim, where and when they were read, the wording read
-and the source's fingerprint (the regulation watcher compares it to see when the publisher changes the text).
+and the source's fingerprint (the regulation watcher compares it to see when the publisher changes the text). An EAEU act
+the portal holds as adopted lists the acts that amend it ("amendments" in sources.json: their portal pages): each is read
+into web/public/law/amendments/<page>.json, and the act's file indexes them.
 
 The sources are official only (official.py): Russia's acts from the official internet portal of legal information
 (pravo.gov.ru) in the wording in force (or, for an act its data service doesn't carry, as the portal's publication service
@@ -49,7 +51,7 @@ def build(src, cache):
         bad = [u for u in src["files"] + ([src["page"]] if src.get("page") else []) if urlparse(u).hostname not in FILE_HOSTS]
         if bad:
             raise ValueError(f"not an official host: {bad}")
-        lines, meta = files_text(src["files"], cache, src.get("page"), src.get("ocr", "rus"))
+        lines, meta = files_text(src["files"], cache, src.get("page"), src.get("ocr", "rus"), src.get("pages"), src.get("columns", False))
     else:
         lines, meta = eaeu_text(src["page"], cache)
     ranges = src.get("articles")
@@ -77,21 +79,71 @@ def finish(src, provs, meta):
     return {"id": src["id"], "source": source, "provisions": body}
 
 
+MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+
+
+def act_head(lines):
+    """An act's own day, number and title, as its first lines give them ("2 марта 2011 г. № 570 … О внесении изменения в
+    …"): (YYYY-MM-DD or None, number or None, title)."""
+    head = re.sub(r"\s+", " ", " ".join(lines[:40]).replace("\u200b", ""))
+    m = re.search(r"«?(\d{1,2})»? ([а-я]+) (\d{4}) г(?:ода|\.)?\s*(?:N|№) ?(\d+)", head)
+    day = f"{m.group(3)}-{MONTHS.index(m.group(2)) + 1:02d}-{int(m.group(1)):02d}" if m and m.group(2) in MONTHS else None
+    # (the title follows the act's number and place: "№ 570 г. Москва О внесении …", up to what the body opens with)
+    after = head[m.end():] if m else head
+    t = re.search(r"(О(?:б)? [^.]*?)(?=\s+(?:В соответствии|Комиссия|Коллегия|Совет|Высший|Межправ)[^ ]* [А-Яа-яё ]*?(?:решил|решила|постановил|\d)|\s+В соответствии|$)", after)
+    return day, m.group(4) if m else None, (t.group(1) if t else after[:200]).strip()[:400]
+
+
+def amending(page, cache):
+    """One amending act, from the EAEU's legal portal, written to web/public/law/amendments/<id>.json: its index entry."""
+    aid = page.strip("/").replace("/", "-")
+    lines, meta = eaeu_text(page, cache)
+    day, number, title = act_head(lines)
+    doc = finish({"id": aid, "lang": "ru"}, segment_ru(lines, "decision", None), meta)
+    doc["heading"] = {"ru": title}
+    json.dump(doc, open(os.path.join(OUT, "amendments", f"{aid}.json"), "w"), ensure_ascii=False, indent=0)
+    return {"id": aid, **({"issued": day} if day else {}), **({"number": number} if number else {}), "title": title, "url": meta["url"]}
+
+
+def amendments(pages, cache):
+    """The acts that amend an instrument, each from the EAEU's legal portal, as the operative clause of each names the
+    instrument ("Внести в Решение …"): each written to web/public/law/amendments/<id>.json, and the instrument's index
+    of them, oldest first. Read four at a time, each in a process of its own (a scan's OCR takes minutes)."""
+    from concurrent.futures import ProcessPoolExecutor
+    os.makedirs(os.path.join(OUT, "amendments"), exist_ok=True)
+    with ProcessPoolExecutor(4) as ex:
+        index = list(ex.map(amending, pages, [cache] * len(pages)))
+    return sorted(index, key=lambda x: x.get("issued") or "")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--cache", default=os.environ.get("LAW_CACHE"))
+    # (the acts that amend an instrument only: its own text kept as last built, its amendments read and indexed)
+    ap.add_argument("--amendments-only", action="store_true")
     args = ap.parse_args()
     manifest = json.load(open(os.path.join(os.path.dirname(__file__), "sources.json")))
     os.makedirs(OUT, exist_ok=True)
     for inst in manifest:
         if args.ids and inst["id"] not in args.ids:
             continue
+        if args.amendments_only:
+            if not inst["sources"][0].get("amendments"):
+                continue
+            path = os.path.join(OUT, f"{inst['id']}.json")
+            doc = json.load(open(path, encoding="utf-8"))
+            doc["amendments"] = amendments(inst["sources"][0]["amendments"], args.cache)
+            json.dump(doc, open(path, "w"), ensure_ascii=False, indent=0)
+            print(f"{inst['id']}: {len(doc['amendments'])} amending acts", flush=True)
+            continue
         try:
             doc = build({"id": inst["id"], **inst["sources"][0]}, args.cache)
         except Exception as e:  # noqa: BLE001
             print(f"{inst['id']}: not built ({e})", file=sys.stderr, flush=True)
             continue
+        if inst["sources"][0].get("amendments"):
+            doc["amendments"] = amendments(inst["sources"][0]["amendments"], args.cache)
         want = inst.get("expect")
         n = len(doc["provisions"])
         flag = "" if not want or n >= want else f"  (expected at least {want})"

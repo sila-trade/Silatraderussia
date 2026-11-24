@@ -102,9 +102,12 @@ a rule.
   products these lists name). The tariff preferences come from Решение Совета ЕЭК № 8/2017 as № 99/2021 restated it,
   with the five decisions amending it since, and the user countries from приложения 2 and 3 к Решению КТС № 130 as
   № 50/2020 restated them, with three amending decisions (`preferences.py`). Each amending act is applied as it reads,
-  and one the scripts can't apply stops them. Still to do: the bodies' lists (Решения КТС № 317, 318, 299, Решение
-  Коллегии № 30) are held as adopted, so their marks stay as last built until they are read with their amending acts
-  the same way (`ru_marks.py` stops rather than rebuild them from the texts as adopted).
+  and one the scripts can't apply stops them. The bodies' lists (Решения КТС № 317, 318, 299, Решение Коллегии № 30)
+  are read in force as the Commission publishes them on eec.eaeunion.org (`bodies_eec.py`, then `ru_marks.py`), each
+  section's codes checked against its text. CITES (section 2.7) names species, not codes: no line is marked from it,
+  and its question is asked of the goods the veterinary and quarantine lists name. A row the sanitary list writes
+  "из …" marks the line for Rospotrebnadzor without asking the registration (mark 15), as the veterinary and quarantine
+  lists' part rows do (13, 14).
 
 ### 4. The document checklist and the document types
 - **What:** the documents customs asks under the EAEU Customs Code: the foreign trade contract and its specifications,
