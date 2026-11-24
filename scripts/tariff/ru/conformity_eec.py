@@ -72,38 +72,63 @@ def pdf_tables(raw):
     the column it stands under, by the header's cells, and each line of the page is a row (rows are joined into items
     later, by their numbers). Each row is [(column, column + 1, text)]."""
     import pdfplumber
-    out, cols, loose = [], None, []
+    out, cols, loose, header, lcols = [], None, [], None, None
+
+    def flush():
+        # (a loose table ends where a page's header sets other columns: a list whose tables differ, each read by its own)
+        if loose:
+            head = [(i, i + 1, t) for i, t in enumerate(["Наименование", "Код ТН ВЭД", "Документ", "Примечание"][:len(lcols)])]
+            out.append(Loose([head] + loose))
+            loose.clear()
+
     with pdfplumber.open(io.BytesIO(raw)) as pdf:
         for pg in pdf.pages:
-            top, ruled = 0, False
+            ruled, heads = False, []
             for t in pg.find_tables():
                 rows = t.extract()
                 text = " ".join(c or "" for r in rows[:4] for c in r)
                 if not re.search(r"Код|Наименование|ТН ВЭД", text):
+                    # (a page's table that goes on from the last one, with its columns and no header of its own)
+                    if header and rows and len(rows[0]) == len(header):
+                        out.append([[(i, i + 1, (c or "").strip()) for i, c in enumerate(header)]] + [[(i, i + 1, (c or "").strip()) for i, c in enumerate(r)] for r in rows])
+                        ruled = True
                     continue
                 if len(rows) >= 3:
+                    header = next((r for r in rows[:4] if re.search(r"Код|ТН ВЭД", " ".join(c or "" for c in r))), rows[0])
                     out.append([[(i, i + 1, (c or "").strip()) for i, c in enumerate(r)] for r in rows])
                     ruled = True
                 else:
-                    head = [c for c in t.rows[0].cells if c]
-                    cols = [(c[0], c[2]) for c in head]
-                    top = max(top, t.bbox[3])
-            if ruled or not cols:
+                    heads.append((t.bbox, [(c[0], c[2]) for c in t.rows[0].cells if c]))
+            if ruled or not (cols or heads):
                 continue
-            words = [w for w in pg.extract_words(keep_blank_chars=False) if w["top"] > top + 1]
-            lines = {}
-            for w in words:
-                lines.setdefault(round(w["top"] / 3), []).append(w)
-            for key in sorted(lines):
-                cells = [""] * len(cols)
-                for w in sorted(lines[key], key=lambda w: w["x0"]):
-                    x = (w["x0"] + w["x1"]) / 2
-                    i = min(range(len(cols)), key=lambda i: 0 if cols[i][0] <= x <= cols[i][1] else min(abs(x - cols[i][0]), abs(x - cols[i][1])))
-                    cells[i] = (cells[i] + " " + w["text"]).strip()
-                loose.append([(i, i + 1, c) for i, c in enumerate(cells)])
-    if loose:
-        head = [(i, i + 1, t) for i, t in enumerate(["Наименование", "Код ТН ВЭД", "Документ", "Примечание"][:len(cols)])]
-        out.append(Loose([head] + loose))
+            # (the page in bands: above its first header, the last page's table going on (on a list's first page, its
+            # title: no columns yet); under each header, that header's table, to the next)
+            heads.sort(key=lambda h: h[0][1])
+            bands = [(0, heads[0][0][1] if heads else pg.height, cols)]
+            bands += [(b[3], heads[i + 1][0][1] if i + 1 < len(heads) else pg.height, c) for i, (b, c) in enumerate(heads)]
+            words = pg.extract_words(keep_blank_chars=False)
+            for top, bottom, cs in bands:
+                if not cs:
+                    continue
+                if lcols and (len(cs) != len(lcols) or any(abs(x[0] - y[0]) > 4 for x, y in zip(cs, lcols))):
+                    flush()
+                cols = cs
+                lines = {}
+                for w in words:
+                    if top + 1 < w["top"] < bottom - 1:
+                        lines.setdefault(round(w["top"] / 3), []).append(w)
+                for key in sorted(lines):
+                    # (a page's number, above its first header, is no row: "12" would read as a chapter)
+                    if top == 0 and re.fullmatch(r"\d{1,3}", " ".join(w["text"] for w in lines[key]).strip()):
+                        continue
+                    cells = [""] * len(cols)
+                    for w in sorted(lines[key], key=lambda w: w["x0"]):
+                        x = (w["x0"] + w["x1"]) / 2
+                        i = min(range(len(cols)), key=lambda i: 0 if cols[i][0] <= x <= cols[i][1] else min(abs(x - cols[i][0]), abs(x - cols[i][1])))
+                        cells[i] = (cells[i] + " " + w["text"]).strip()
+                    loose.append([(i, i + 1, c) for i, c in enumerate(cells)])
+                    lcols = cols
+    flush()
     return out
 
 

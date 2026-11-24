@@ -163,9 +163,12 @@ describe("the registry's connections", () => {
     }
   });
 
-  it("a requirement fires only on agencies of its own body's authority (customs' restricted-goods rule aside)", () => {
+  it("a requirement fires only on agencies of its own body's authority (customs' restricted-goods rule aside, and CITES's question, asked of the goods of animal or plant origin)", () => {
     const agencyOf = (t: Trigger): number[] => ("agency" in t ? t.agency : "all" in t ? t.all.flatMap(agencyOf) : "any" in t ? t.any.flatMap(agencyOf) : []);
-    const bad = REQUIREMENTS.filter((r) => r.body !== "ru-fts").flatMap((r) => agencyOf(r.when).filter((n) => !BODY_BY_CODE[n] || authorityOf(BODY_BY_CODE[n]) !== authorityOf(r.body)).map((n) => `${r.id}: ${n}`));
+    // (CITES's list, Решение № 30 раздел 2.7, names species, not codes: its question goes on the lines the veterinary and the
+    // quarantine lists name, and only as a question, never a decision of its body's to wait for)
+    expect(REQUIREMENTS.find((r) => r.id === "cites")?.onList).toBeTruthy();
+    const bad = REQUIREMENTS.filter((r) => r.body !== "ru-fts" && r.id !== "cites").flatMap((r) => agencyOf(r.when).filter((n) => !BODY_BY_CODE[n] || authorityOf(BODY_BY_CODE[n]) !== authorityOf(r.body)).map((n) => `${r.id}: ${n}`));
     expect(bad).toEqual([]);
   });
 

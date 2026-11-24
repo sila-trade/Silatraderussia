@@ -115,7 +115,7 @@ export const REQUIREMENTS: Requirement[] = [
   R("origin-proof", "ru-fts", { preference: true }, "document", ru("For the tariff preference: a certificate of origin on form A issued by the authorised body of the country the goods are of, or, for a consignment whose customs value is no more than the equivalent of EUR 5,000, a declaration of origin on the commercial documents",
     "Для тарифной преференции: сертификат о происхождении товара формы «А», выданный уполномоченным органом страны происхождения, либо для партии таможенной стоимостью не более суммы, эквивалентной 5 000 евро, декларация о происхождении товара в коммерческих документах"),
     "with-documents", [...cite("eaeu-treaty", "36"), ...pref("A1-30", "A1-41", "A1-42")], "text", { doc: "COO", by: "exporter" }),
-  R("restricted", "ru-fts", { agency: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] }, "approval", ru("Goods under bans and restrictions are released only once they are met: the documents that show it, or their particulars, with the declaration",
+  R("restricted", "ru-fts", { agency: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15] }, "approval", ru("Goods under bans and restrictions are released only once they are met: the documents that show it, or their particulars, with the declaration",
     "Товары, в отношении которых установлены запреты и ограничения, выпускаются при их соблюдении: документы, подтверждающие соблюдение, или сведения о них — с декларацией"),
     "before-release", tk("7"), "text", { by: "agency" }),
   R("embargo", "ru-gov", { all: [{ hs: EMBARGO }, { country: EMBARGO_COUNTRIES }, { not: { from: "2027-01-01" } }] }, "prohibition",
@@ -152,6 +152,10 @@ export const REQUIREMENTS: Requirement[] = [
     "Свидетельство о государственной регистрации, внесенное в Единый реестр ЕЭК: продукция, подлежащая государственной регистрации, ввозится только при его наличии (п. 17 Порядка)"),
     "before-import", [...san("A4-17"), ...sanLaw("43")], "text", { doc: "SGR", by: "importer",
       ask: { rule: "G-SGR", owner: "importer", due: "before_declaration", goods: ["food", "chemicals"], note: ru("The registration's number in the EEC's register: the manufacturer or the importer obtains it", "Номер СГР из Единого реестра ЕЭК: получает изготовитель или импортер") } }),
+  // (a line the list names only in part, "из 2915": the registration where the goods are those it names; not asked)
+  R("sgr-part", "ru-rpn", { agency: [15] }, "registration", ru("Goods the list names as part of a heading are imported with a certificate of state registration in the EEC's unified register where they are those the list names (point 17 of the Procedure)",
+    "Товары, которые перечень называет частью позиции, ввозятся со свидетельством о государственной регистрации, внесенным в Единый реестр ЕЭК, если относятся к названным в перечне (п. 17 Порядка)"),
+    "before-import", [...san("A4-17"), ...sanLaw("43")], "list", { doc: "SGR", by: "importer", onList: ru("Where the goods are those section II of the list names", "Где товар относится к названным в разделе II перечня") }),
 
   // ---------------------------------------------------------------- the technical regulations' conformity document (ФГИС Росаккредитации)
   R("conformity-certificate", "ru-rsa", { decree: "сертификат" }, "document", ru("A certificate of conformity to the EAEU's technical regulations, in the unified register, valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
@@ -183,7 +187,10 @@ export const REQUIREMENTS: Requirement[] = [
   R("ntm-bans", "ru-rpn-nature", { agency: [7] }, "prohibition", ru("Banned from import: ozone-depleting substances and products containing them (section 1.1), hazardous wastes (1.2), plant protection products and persistent organic pollutants (1.4)",
     "Запрещены к ввозу: озоноразрушающие вещества и продукция, их содержащая (раздел 1.1), опасные отходы (раздел 1.2), средства защиты растений и стойкие органические загрязнители (раздел 1.4)"),
     "before-import", ntm, "list", { unmet: NOT_ADMITTED, onList: ru("The ban covers the goods its sections name, not every good of the code", "Запрет касается товаров, названных в разделах единого перечня, а не всех товаров позиции") }),
-  R("cites", "ru-rpn-nature", { agency: [12] }, "licence", ru("Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7)",
+  // (section 2.7 names species, not codes, and the tariff marks no line from it: the question is asked of the goods of
+  // animal or plant origin, the lines the veterinary and the quarantine lists name; a specimen is an animal or a plant,
+  // alive or dead, or a part or derivative of one, the convention's art. I. No body's decision is awaited on them for it.)
+  R("cites", "ru-rpn-nature", { agency: [1, 2, 3] }, "licence", ru("Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7)",
     "Виды дикой фауны и флоры, подпадающие под действие СИТЕС, ввозятся с разрешением СИТЕС страны-экспортера и разрешением Росприроднадзора на ввоз (раздел 2.7)"),
     "before-import", ntm, "list", { doc: "CITES", by: "exporter", onList: ru("Where the goods are or contain a species the convention's appendices list", "Где товар является видом из приложений конвенции или содержит его") }),
   R("licence-minpromtorg", "ru-minpromtorg", { agency: [6] }, "licence", ru("Imported under a licence of the Ministry of Industry and Trade: precious stones and metals (sections 2.9, 2.10), narcotic drugs, psychotropic substances and their precursors (2.12), poisonous substances (2.13)",

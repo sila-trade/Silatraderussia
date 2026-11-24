@@ -8,10 +8,10 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 
 | Rule | Document | From | Due | Lines (other origin, sea) | Lines (developing country, land) | Requirements |
 |---|---|---|---|---|---|---|
-| G-VET | Veterinary certificate | exporter | before_shipping | 1561 | 1561 | vet-certificate |
-| G-PHYTO | Phytosanitary certificate | exporter | before_shipping | 646 | 646 | phyto-certificate |
+| G-VET | Veterinary certificate | exporter | before_shipping | 1560 | 1560 | vet-certificate |
+| G-PHYTO | Phytosanitary certificate | exporter | before_shipping | 650 | 650 | phyto-certificate |
 | G-IMPPERMIT | Import permit (Rosselkhoznadzor) | importer | before_shipping | 145 | 145 | vet-permit |
-| G-SGR | Certificate of state registration (Rospotrebnadzor) | importer | before_declaration | 425 | 425 | sgr |
+| G-SGR | Certificate of state registration (Rospotrebnadzor) | importer | before_declaration | 128 | 128 | sgr |
 | G-COC | Certificate of conformity (EAEU technical regulations) | importer | before_declaration | 3014 | 3014 | conformity-certificate |
 | G-DOCONF | Declaration of conformity (EAEU technical regulations) | importer | before_declaration | 3923 | 3923 | conformity-declaration |
 | G-TYPE | Vehicle type approval (ОТТС) or design safety certificate (СБКТС) | importer | before_declaration | 606 | 606 | vehicle-type |
@@ -19,37 +19,38 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 
 ## The agencies on the lines each rule asks on
 
-- **G-VET**: 1 (1467), 1+4 (47), 1+3 (33), 1+14 (11), 1+2 (3)
-- **G-PHYTO**: 2 (624), 2+13 (13), 2+6+13 (4), 1+2 (3), 2+3 (1), 2+6 (1)
-- **G-IMPPERMIT**: 1 (136), 1+14 (7), 1+3 (2)
-- **G-SGR**: 4 (376), 1+4 (47), 4+13 (1), 4+9 (1)
-- **G-COC**: none (2545), 4 (153), 13 (91), 11 (87), 5+11 (74), 6 (21), 9 (9), 7+13 (8), 7 (7), 14 (6), 5 (5), 12 (3), 3 (2), 10 (1), 3+14 (1), 4+13 (1)
-- **G-DOCONF**: none (2516), 1 (521), 8 (182), 4 (164), 2 (135), 13 (68), 11 (59), 5 (51), 1+4 (46), 6+8 (44), 5+11 (29), 9+11 (29), 7 (18), 6 (17), 8+13 (17), 2+13 (7), 3+13 (4), 3 (3), 1+2 (2), 13+14 (2), 7+8 (2), 1+14 (1), 1+3 (1), 12 (1), 14 (1), 6+13 (1), 6+7 (1), 8+13+14 (1)
+- **G-VET**: 1 (1471), 1+4 (47), 1+3 (33), 1+14 (6), 1+2 (3)
+- **G-PHYTO**: 2 (631), 2+13 (13), 1+2 (3), 2+6+13 (2), 2+6 (1)
+- **G-IMPPERMIT**: 1 (141), 1+14 (2), 1+3 (2)
+- **G-SGR**: 4 (81), 1+4 (47)
+- **G-COC**: none (2522), 15 (161), 11 (87), 5+11 (74), 13+15 (70), 13 (22), 6 (21), 4 (16), 7 (9), 7+13+15 (8), 9 (7), 14 (6), 5 (5), 3 (2), 10 (1), 3+14 (1), 5+9 (1), 9+15 (1)
+- **G-DOCONF**: none (2535), 1 (521), 15 (140), 2 (135), 8+15 (104), 8 (79), 13 (60), 11 (59), 5 (51), 1+4 (46), 6+8+15 (30), 5+11 (29), 9+11 (29), 7 (21), 6 (17), 8+13 (16), 6+8 (14), 4 (12), 2+13 (7), 3 (3), 1+2 (2), 13+14 (2), 3+13 (2), 1+14 (1), 1+3 (1), 13+15 (1), 14 (1), 6+13 (1), 6+7 (1), 7+8 (1), 7+8+15 (1), 8+13+14 (1)
 - **G-TYPE**: none (600), 13 (6)
-- **G-REGCERT**: 9 (47), 6+8 (41), 9+11 (29), 8+13 (14), 8+13+14 (3), 4+9 (1), 5+9 (1), 6+9 (1), 8+9 (1)
+- **G-REGCERT**: 6+8 (41), 9 (41), 9+11 (29), 8+13 (14), 8+9 (6), 8+13+14 (3), 5+9 (2), 6+9 (1), 9+15 (1)
 
 ## The documents asked on each agency's lines (other origin, sea)
 
 | Agency | Lines | Documents asked (lines) |
 |---|---|---|
-| 1 Rosselkhoznadzor | 1561 | G-VET (1561), G-PHYTO (3), G-IMPPERMIT (145), G-SGR (47), G-DOCONF (571) |
-| 2 Rosselkhoznadzor | 646 | G-VET (3), G-PHYTO (646), G-DOCONF (144) |
-| 3 Rosselkhoznadzor | 263 | G-VET (33), G-PHYTO (1), G-IMPPERMIT (2), G-COC (3), G-DOCONF (8) |
-| 4 Rospotrebnadzor | 425 | G-VET (47), G-SGR (425), G-COC (154), G-DOCONF (210), G-REGCERT (1) |
-| 5 FSB of Russia | 200 | G-COC (79), G-DOCONF (80), G-REGCERT (1) |
-| 6 Minpromtorg | 335 | G-PHYTO (5), G-COC (21), G-DOCONF (63), G-REGCERT (42) |
-| 7 Rosprirodnadzor | 53 | G-COC (15), G-DOCONF (21) |
-| 8 Minzdrav | 536 | G-DOCONF (246), G-REGCERT (59) |
-| 9 Roszdravnadzor | 80 | G-SGR (1), G-COC (9), G-DOCONF (29), G-REGCERT (80) |
+| 1 Rosselkhoznadzor | 1560 | G-VET (1560), G-PHYTO (3), G-IMPPERMIT (145), G-SGR (47), G-DOCONF (571) |
+| 2 Rosselkhoznadzor | 650 | G-VET (3), G-PHYTO (650), G-DOCONF (144) |
+| 3 Rosselkhoznadzor | 260 | G-VET (33), G-IMPPERMIT (2), G-COC (3), G-DOCONF (6) |
+| 4 Rospotrebnadzor | 128 | G-VET (47), G-SGR (128), G-COC (16), G-DOCONF (58) |
+| 5 FSB of Russia | 201 | G-COC (80), G-DOCONF (80), G-REGCERT (2) |
+| 6 Minpromtorg | 335 | G-PHYTO (3), G-COC (21), G-DOCONF (63), G-REGCERT (42) |
+| 7 Rosprirodnadzor | 57 | G-COC (17), G-DOCONF (24) |
+| 8 Minzdrav | 540 | G-DOCONF (246), G-REGCERT (64) |
+| 9 Roszdravnadzor | 80 | G-COC (9), G-DOCONF (29), G-REGCERT (80) |
 | 10 Rosgvardia | 35 | G-COC (1) |
 | 11 Roskomnadzor | 311 | G-COC (161), G-DOCONF (117), G-REGCERT (29) |
-| 12 Rosprirodnadzor | 41 | G-COC (3), G-DOCONF (1) |
-| 13 Rosselkhoznadzor | 355 | G-PHYTO (17), G-SGR (1), G-COC (100), G-DOCONF (100), G-TYPE (6), G-REGCERT (17) |
-| 14 Rosselkhoznadzor | 117 | G-VET (11), G-IMPPERMIT (7), G-COC (7), G-DOCONF (5), G-REGCERT (3) |
+| 13 Rosselkhoznadzor | 341 | G-PHYTO (15), G-COC (100), G-DOCONF (90), G-TYPE (6), G-REGCERT (17) |
+| 14 Rosselkhoznadzor | 107 | G-VET (6), G-IMPPERMIT (2), G-COC (7), G-DOCONF (5), G-REGCERT (3) |
+| 15 Rospotrebnadzor | 861 | G-COC (240), G-DOCONF (276), G-REGCERT (1) |
 
 ## Requirements shown but not asked: the body applies them from a list it keeps
 
 - embargo: Agricultural products, raw materials and food on the list, originating in the USA, the EU's states, Canada, Australia, Norway, Ukraine, Albania, Montenegro, Iceland, Liechtenstein, the United Kingdom or New Zealand, may not be imported into Russia until 31 December 2026 (Government Decree 778/2014, п. 1 решения, приложение 1). Where: The list's exceptions (pedigree animals, seed potatoes and seed, lactose-free dairy for diets, baby food ingredients within the allowed volume) are the customs' and the Ministry of Agriculture's to apply.
+- sgr-part: Goods the list names as part of a heading are imported with a certificate of state registration in the EEC's unified register where they are those the list names (point 17 of the Procedure) (CU Commission Decision 299/2010, приложение 4, п. 17; Federal Law 52-FZ, Art. 43). Where: Where the goods are those section II of the list names.
 - ntm-bans: Banned from import: ozone-depleting substances and products containing them (section 1.1), hazardous wastes (1.2), plant protection products and persistent organic pollutants (1.4) (EEC Board Decision 30/2015). Where: The ban covers the goods its sections name, not every good of the code.
 - cites: Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7) (EEC Board Decision 30/2015). Where: Where the goods are or contain a species the convention's appendices list.
 - licence-minpromtorg: Imported under a licence of the Ministry of Industry and Trade: precious stones and metals (sections 2.9, 2.10), narcotic drugs, psychotropic substances and their precursors (2.12), poisonous substances (2.13) (EEC Board Decision 30/2015). Where: Where the goods are those the sections name.

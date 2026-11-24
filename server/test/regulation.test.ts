@@ -159,9 +159,13 @@ describe("a file's checklist from its goods and choices", () => {
     expect(types(s)).not.toContain("PHYTO");
   });
 
-  it("LED lamps: the certificate of conformity; lipstick: the declaration of conformity and its state registration; medicines: the registration certificate", () => {
+  it("LED lamps: the certificate of conformity; lipstick: the declaration of conformity; toothpaste: the declaration and its state registration; medicines: the registration certificate", () => {
     expect(types(open(["9405420039"]))).toContain("COC");
-    expect(types(open(["3304100000"]))).toEqual(expect.arrayContaining(["DOCONF", "SGR"]));
+    // (cosmetics left the sanitary list's section II for ТР ТС 009/2011: lipstick is declared, not registered; the oral
+    // hygiene products the list names are both)
+    expect(types(open(["3304100000"]))).toContain("DOCONF");
+    expect(types(open(["3304100000"]))).not.toContain("SGR");
+    expect(types(open(["3306100000"]))).toEqual(expect.arrayContaining(["DOCONF", "SGR"]));
     expect(types(open(["3004900008"], { country: "IN" }))).toContain("REGCERT");
   });
 });

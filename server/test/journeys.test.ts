@@ -110,11 +110,11 @@ const SELLERS: Record<string, { exporter: string; country: string; from: string;
   ningbo: { exporter: "ningbo", country: "CN", from: "CN", city: "Ningbo", locode: "CNNBO" }, najd: { exporter: "najd", country: "SA", from: "SA", city: "Riyadh", locode: "SARUH" },
   jebel: { exporter: "jebel", country: "EG", from: "AE", city: "Jebel Ali", locode: "AEJEA" }, basra: { exporter: "basra", country: "IQ", from: "IQ", city: "Basra", locode: "IQBSR" },
 };
-// lamps (EAEU conformity), rice (Rospotrebnadzor), tomatoes (Rospotrebnadzor and Rosselkhoznadzor's plant quarantine), lipstick (Rospotrebnadzor's state registration), routers
+// lamps (EAEU conformity), rice (Rospotrebnadzor), tomatoes (Rospotrebnadzor and Rosselkhoznadzor's plant quarantine), lipstick (EAEU conformity), routers
 // (EAEU conformity and Roskomnadzor), beef (Rospotrebnadzor, halal), biscuits (Rospotrebnadzor); every other requirement in the registry comes with REGULATED
 const GOODS: Record<string, string[]> = { lamps: ["9405420039"], rice: ["1006302100"], tomatoes: ["0702000001"], lipstick: ["3304100000"],
   routers: ["8517620002"], beef: ["0201300004"], biscuits: ["1905311100"],
-  // a conformity product, chilled meat and a cosmetic on one file: Minpromtorg, Rospotrebnadzor and the Ministry of Health each decide
+  // a conformity product, chilled meat and a cosmetic on one file
   mixed: ["9405420039", "0201300004", "3304100000"] };
 /** each goods line as the broker corrects its classification, within its heading: the tomatoes are in pieces, preserved
  * (no plant quarantine then), the lamps are glass parts of lamps (no conformity scheme), the beef frozen, the lipstick an
@@ -538,9 +538,9 @@ const REGULATED: Record<string, string[]> = {
   "ground pepper": ["0904220000"], "frankincense seeds": ["1207992000"], turkey: ["1602311100"], caviar: ["1604310000"], oranges: ["2008301100"],
   "pet food": ["2309101100"], sulphur: ["2503001000"], peat: ["2703000000"], "cinema film": ["3706102000"], "printed cards": ["4901100000"], pearls: ["7101100000"],
   coins: ["7118100000"], fans: ["8414510000"], printers: ["8443312000"], buses: ["8702101110"], "armoured vehicles": ["8710000000"], "clinical waste": ["3825300000"],
-  // several regimes on one file: a conformity product, chilled meat and a cosmetic; a food, a chemical and a vehicle; a
-  // plant, an animal product and telecoms equipment
-  "lamps, beef and lipstick": ["9405420039", "0201300004", "3304100000"], "biscuits, methanol and buses": ["1905311100", "2905110000", "8702101110"],
+  // several regimes on one file: a conformity product, chilled meat and toothpaste (Rospotrebnadzor's state registration);
+  // a food, a chemical and a vehicle; a plant, an animal product and telecoms equipment
+  "lamps, beef and toothpaste": ["9405420039", "0201300004", "3306100000"], "biscuits, methanol and buses": ["1905311100", "2905110000", "8702101110"],
   "tomatoes, guts and routers": ["0702000001", "0504000000", "8517620002"],
   // each desk's own goods, walked with every desk on Sila: the Ministry of Health's release to the warehouse and its
   // permission to circulate, EPA's release on the licence, Rosselkhoznadzor's veterinary quarantine

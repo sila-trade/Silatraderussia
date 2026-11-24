@@ -1,33 +1,35 @@
 """The marks every line of ТН ВЭД ЕАЭС carries in Sila's tariff (web/public/data/ru-tariff.json): the bodies whose control
 or permit the line's goods come under, and the document of conformity the technical regulations ask, each read from the
 list that sets it. The requirements registry (web/src/lib/sila/regulation/requirements.ts) fires on these marks; every
-list is an act in the corpus (web/public/law). The documents of conformity are conformity_marks.py's, from the
-Commission's lists for each technical regulation.
+list is read from its official text. The EAEU's lists (Решения КТС № 317, 318, 299, Решение Коллегии ЕЭК № 30) are read in
+force, as the Commission publishes them on its site (bodies_eec.py); Russia's (ПП № 778) from the corpus, in the wording in
+force. The documents of conformity are conformity_marks.py's, from the Commission's lists for each technical regulation.
 
-    python3 -I scripts/tariff/ru/ru_marks.py web/public/data/ru-tariff.json
+    python3 -I scripts/tariff/ru/ru_marks.py web/public/data/ru-tariff.json <bodies_eec.py's lists, JSON>
 
-A list read empty stops it, and the tariff keeps the marks it has: the corpus holds the EAEU's acts as the portal
-publishes them, as adopted, and a list the Commission has since restated (Решения КТС № 317, 318, 299, Решение Коллегии
-№ 30) is to be read with the acts that amended it, as preferences.py reads the preferences' list, before its marks are
-rebuilt from it.
+A list read empty stops it, and the tariff keeps the marks it has.
 
 A list's row covers every line under its code. A row the act writes "из …" (part of a code) marks the whole code: the
 requirement says which goods it means, and the body decides. The agency numbers are Sila's own (law-ru.ts `codes`)."""
-import json, re, sys, os
+import json, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import lists_ru as L
 
 # Sila's numbers for the bodies a line's goods come under (web/src/lib/sila/law-ru.ts, Body.codes)
-VET, PHYTO, PHYTO_LOW, SGR, FSB, MINPROMTORG, NATURE, MINZDRAV, RZN, ROSGVARDIA, RKN, CITES = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
-# a line the veterinary or the high-risk phytosanitary list names only in part ("из 7326": the containers for animal
-# products, not every article of iron): the body's control is shown, its certificate isn't asked
-VET_PART, PHYTO_PART = 13, 14
+# (12, once CITES, marks no line: section 2.7 of Решение № 30 names species, not codes; the requirement asks it of the goods
+# of animal or plant origin, requirements.ts)
+VET, PHYTO, PHYTO_LOW, SGR, FSB, MINPROMTORG, NATURE, MINZDRAV, RZN, ROSGVARDIA, RKN = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
+# a line the veterinary, the high-risk phytosanitary or the sanitary list names only in part ("из 7326": the containers
+# for animal products, not every article of iron; "из 2915": the potentially dangerous substances among the acids): the
+# body's control is shown, its certificate or registration isn't asked
+VET_PART, PHYTO_PART, SGR_PART = 13, 14, 15
 AGENCIES = {
     VET: "Россельхознадзор (ветеринарный контроль)", PHYTO: "Россельхознадзор (карантинный фитосанитарный контроль)",
     PHYTO_LOW: "Россельхознадзор (карантинный фитосанитарный контроль, низкий риск)", SGR: "Роспотребнадзор (государственная регистрация)",
-    FSB: "ФСБ России", MINPROMTORG: "Минпромторг России", NATURE: "Росприроднадзор (запреты ввоза)", CITES: "Росприроднадзор (СИТЕС)", MINZDRAV: "Минздрав России",
+    FSB: "ФСБ России", MINPROMTORG: "Минпромторг России", NATURE: "Росприроднадзор (запреты ввоза)", MINZDRAV: "Минздрав России",
     RZN: "Росздравнадзор", ROSGVARDIA: "Росгвардия", RKN: "Роскомнадзор (радиочастотная служба)",
     VET_PART: "Россельхознадзор (ветеринарный контроль: часть позиции)", PHYTO_PART: "Россельхознадзор (карантинный фитосанитарный контроль: часть позиции)",
+    SGR_PART: "Роспотребнадзор (государственная регистрация: часть позиции)",
 }
 
 
@@ -39,28 +41,13 @@ def live(rows):
     return [r for r in rows if not r["words"].startswith("Исключ")]
 
 
-def eec30_sections():
-    """Решение Коллегии ЕЭК № 30's sections (the Unified list of goods under bans or restrictions), each by its number."""
-    d = L.provisions("eec-30-2015")
-    t = "\n".join((p.get("marker", "") + " " + p["text"]["ru"]) for p in d)
-    # (its sections start after the table of contents, at the first section's second heading)
-    first = [m.start() for m in re.finditer(r"(?m)^\s*1\.1\. Озоноразрушающие", t)]
-    t = t[first[1]:] if len(first) > 1 else t
-    heads = [(m.start(), m.group(1)) for m in re.finditer(r"(?m)^\s*([12]\.\d{1,2})\.\s+[А-ЯЁ]", t)]
-    out = {}
-    for i, (a, n) in enumerate(heads):
-        b = heads[i + 1][0] if i + 1 < len(heads) else len(t)
-        out.setdefault(n, "")
-        out[n] += t[a:b] + "\n"
-    return out
-
-
 # Решение № 30's sections that touch imports, and the body each marks (bans and permits alike: the requirement says
 # which). The bans (1.1 ozone-depleting substances, 1.2 hazardous waste, 1.4 the Stockholm Convention's persistent
 # organic pollutants) name their goods mostly as part of a code ("из 7204": the waste of it, not the line): only a line
 # one names whole is marked for the body, never barred whole, and the requirement leaves the goods to it.
 BANS = ("1.1", "1.2", "1.4")
-EEC30 = {"1.1": NATURE, "1.2": NATURE, "1.4": NATURE, "1.6": ROSGVARDIA, "2.7": CITES, "2.9": MINPROMTORG, "2.10": MINPROMTORG,
+# (section 2.7, the species under CITES, names species, not codes: no line is marked from it)
+EEC30 = {"1.1": NATURE, "1.2": NATURE, "1.4": NATURE, "1.6": ROSGVARDIA, "2.9": MINPROMTORG, "2.10": MINPROMTORG,
          "2.12": MINPROMTORG, "2.13": MINPROMTORG, "2.14": MINZDRAV, "2.16": RKN, "2.17": FSB, "2.19": FSB, "2.22": ROSGVARDIA}
 # medical devices (ФЗ № 323-ФЗ ст. 38: registered by Росздравнадзор before they circulate): their headings
 MEDICAL_DEVICES = ["9018", "9019", "9020", "9021", "9022", "300510", "300590", "300610", "300620", "300630", "300640", "300650", "300670", "300691", "401511", "401512", "630790980"]
@@ -68,7 +55,8 @@ MEDICAL_DEVICES = ["9018", "9019", "9020", "9021", "9022", "300510", "300590", "
 MEDICINES = ["3002", "3003", "3004"]
 
 if __name__ == "__main__":
-    path = sys.argv[1]
+    path, bodies_json = sys.argv[1], sys.argv[2]
+    B = json.load(open(bodies_json, encoding="utf-8"))
     ru = json.load(open(path))
     codes = [l[0] for l in ru["lines"]]
     marks = {c: set() for c in codes}
@@ -85,16 +73,14 @@ if __name__ == "__main__":
         lists[name] = sorted({r["code"] for r in rs})
         return len(whole) + len(some)
 
-    t318 = prov("cu-318-2010", "A1"); i2 = t318.find("II. Подкарантинная продукция")
     stats = {
-        "vet (Решение КТС № 317)": mark(L.rows(prov("cu-317-2010", "A1")), VET, "vet", VET_PART),
-        "phyto, high risk (Решение КТС № 318, раздел I)": mark(L.rows(t318[:i2]), PHYTO, "phyto", PHYTO_PART),
-        "phyto, low risk (Решение КТС № 318, раздел II)": mark(L.rows(t318[i2:]), PHYTO_LOW, "phytoLow"),
-        "state registration (Решение КТС № 299, раздел II)": mark(L.rows(prov("cu-299-2010", "A1-19"), "подлежащей государственной регистрации", "Примечание. В соответствии с Перечнем"), SGR, "sgr"),
+        "vet (Решение КТС № 317, в действующей редакции)": mark(B["vet"], VET, "vet", VET_PART),
+        "phyto, high risk (Решение КТС № 318, раздел I)": mark(B["phytoHigh"], PHYTO, "phyto", PHYTO_PART),
+        "phyto, low risk (Решение КТС № 318, раздел II)": mark(B["phytoLow"], PHYTO_LOW, "phytoLow"),
+        "state registration (Решение КТС № 299, раздел II)": mark(B["sgr"], SGR, "sgr", SGR_PART),
     }
-    secs = eec30_sections()
     for n, body in EEC30.items():
-        rows = L.rows(secs.get(n, ""))
+        rows = B["eec30"].get(n, [])
         # (the bans name their goods mostly in part, "из 5701": the waste of it, not the rug; only the lines they name
         # whole are marked, so a ban never stands on goods it doesn't mean)
         if n in BANS: rows = [r for r in rows if not r["part"]]
@@ -118,8 +104,14 @@ if __name__ == "__main__":
     ru["agencies"] = {str(n): [name, name] for n, name in AGENCIES.items()}
     ru["marked"] = {}
     ru["lists"] = {**lists, **{k: v for k, v in ru.get("lists", {}).items() if k.startswith("conformity")}}
-    ru["source"]["marks"] = ("Отметки органов по перечням ЕАЭС и России в корпусе Sila: Решения КТС № 317, 318, 299, Решение Коллегии ЕЭК № 30, "
-                             "ФЗ № 323-ФЗ и № 61-ФЗ")
+    ru["source"]["marks"] = ("Отметки органов: Единый перечень товаров, подлежащих ветеринарному контролю (Решение КТС № 317), Перечень "
+                             "подкарантинной продукции (Решение КТС № 318), Единый перечень продукции, подлежащей санитарно-эпидемиологическому "
+                             "надзору, раздел II (Решение КТС № 299), Единый перечень товаров, к которым применяются меры нетарифного "
+                             "регулирования (Решение Коллегии ЕЭК № 30), — в действующих редакциях, опубликованных ЕЭК (eec.eaeunion.org); "
+                             "ПП РФ № 778, ФЗ № 323-ФЗ и № 61-ФЗ (pravo.gov.ru)")
+    # (the files the lists were read from, as the Commission's pages link them)
+    ru["source"]["bodiesLists"] = "; ".join((f"Решение № 30, раздел {a['section']}: " if "section" in a else "") + a["url"]
+                                            for k in ("vet", "phyto", "san", "eec30") for a in B.get("acts", {}).get(k, []))
     json.dump(ru, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
     for k, v in stats.items(): print(f"{v:6d}  {k}")
     print(sum(1 for l in ru["lines"] if l[5]), "lines with a body's mark")

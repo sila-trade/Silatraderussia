@@ -127,7 +127,9 @@ def pravo_text(number, date, cache=None):
 # ---------------------------------------------------------------- docs.eaeunion.org: the EAEU's acts
 
 def _get(url, cache):
-    return _cached(cache, url, lambda: _retry(lambda: urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=180).read()))
+    # (an address with Cyrillic in its path, as the Commission's site has, sent percent-encoded)
+    safe = urllib.parse.quote(url, safe=":/?&=%#+,;@!$'()*~")
+    return _cached(cache, url, lambda: _retry(lambda: urllib.request.urlopen(urllib.request.Request(safe, headers={"User-Agent": UA}), timeout=180).read()))
 
 
 def docx_lines(raw):

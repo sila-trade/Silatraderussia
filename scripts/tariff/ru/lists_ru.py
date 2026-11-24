@@ -8,7 +8,8 @@ it is kept with `part` set, and the requirement that reads it says which goods."
 import json, re, sys, os
 
 LAW = os.path.join(os.path.dirname(__file__), "../../../web/public/law")
-C = r"(?:0[1-9]|[1-8]\d|9[0-7])\d{2}(?:\s?\d{2}(?:\s?\d{3}(?:\s?\d)?)?)?"
+# (a code of eight digits is written "8415 81 00")
+C = r"(?:0[1-9]|[1-8]\d|9[0-7])\d{2}(?:\s?\d{2}(?:\s?\d{3}(?:\s?\d)?|\s?\d{2}(?!\d))?)?"
 # a row's code: "0201", "из 0504 00 000 0", "0302 – 0308", with a note mark ("<*****>", "*") and the codes it leaves out
 # ("0206 (за исключением 0206 10 100 0, 0206 22 000 1, …)")
 CODE = re.compile(r"^\s*(из\s+)?(" + C + r")\s*(?:[-–—]\s*(" + C + r"))?\s*(?:\*+|<\*+>|\(\*+\))?\s*(\((?:за исключением|кроме)[^)]*\))?\s*(?:\*+|<\*+>)?\s*$")
