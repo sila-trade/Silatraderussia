@@ -16,12 +16,16 @@ pdftotext (poppler) for the EAEU's Word and PDF files.
 import argparse, datetime, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from official import eaeu_text, eec_text, pravo_text, publication_text  # noqa: E402
+from official import eaeu_text, eec_text, files_text, pravo_text, publication_text  # noqa: E402
 from segment_ru import segment_ru  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "web", "public", "law")
-OFFICIAL = ("pravo", "eaeu", "eec", "publication")
+OFFICIAL = ("pravo", "eaeu", "eec", "publication", "files")
+# (the hosts an act's files may come from: the state's and the Union's portals, the Commission's site, the Bank of Russia,
+# and a treaty's depositary or secretariat)
+FILE_HOSTS = ("eec.eaeunion.org", "docs.eaeunion.org", "www.cbr.ru", "cbr.ru", "publication.pravo.gov.ru", "treaties.un.org",
+              "www.basel.int", "www.pops.int", "www.pic.int", "osjd.org", "www.wcoomd.org", "e-cis.info", "cis.minsk.by", "www.imo.org")
 
 
 def within(pid, ranges):
@@ -40,6 +44,12 @@ def build(src, cache):
         lines, meta = eec_text(src["pages"], cache)
     elif kind == "publication":
         lines, meta = publication_text(src["eo"], cache)
+    elif kind == "files":
+        from urllib.parse import urlparse
+        bad = [u for u in src["files"] + ([src["page"]] if src.get("page") else []) if urlparse(u).hostname not in FILE_HOSTS]
+        if bad:
+            raise ValueError(f"not an official host: {bad}")
+        lines, meta = files_text(src["files"], cache, src.get("page"), src.get("ocr", "rus"))
     else:
         lines, meta = eaeu_text(src["page"], cache)
     ranges = src.get("articles")
@@ -57,8 +67,8 @@ def finish(src, provs, meta):
     clean = lambda x: re.sub(r"[ \t ]+", " ", x).strip()  # noqa: E731
     # an article the publisher prints as its number alone (repealed, or not published) is kept, marked blank
     body = [{"id": p["id"], "marker": clean(p["marker"]), **({"chapter": clean(p["chapter"])} if p.get("chapter") else {}),
-             "text": {"ru": "\n".join(clean(x) for x in p["text"].split("\n"))}, **({} if p["text"].strip() else {"blank": True})} for p in provs]
-    source = {"url": meta["url"], "lang": "ru", "official": True, "sha256": meta["sha256"], "read": datetime.date.today().isoformat()}
+             "text": {src.get("lang", "ru"): "\n".join(clean(x) for x in p["text"].split("\n"))}, **({} if p["text"].strip() else {"blank": True})} for p in provs]
+    source = {"url": meta["url"], "lang": src.get("lang", "ru"), "official": True, "sha256": meta["sha256"], "read": datetime.date.today().isoformat()}
     for k in ("wording", "state", "publication", "published", "files", "amendedBy", "ocr"):
         if meta.get(k):
             source[k] = meta[k]

@@ -22,7 +22,8 @@ ones); the contents' lines of bare headings are dropped, and an id printed twice
 import re
 
 NBSP = re.compile(r"[     ]")
-ARTICLE = re.compile(r"^Стать[яи]\s+(\d+)(?:\.(\d+))?\.?(?:\s+(.*))?$")
+# ("Article 4", in a treaty Sila holds in its authentic English text)
+ARTICLE = re.compile(r"^(?:Стать[яи]|СТАТЬЯ|Article|ARTICLE)\s+(\d+)(?:\.(\d+))?\.?(?:\s+(.*))?$")
 TOC = re.compile(r"^(?:Статья\s+\d+(?:\.\d+)?\.?\s*){2,}$")
 CHAPTER = re.compile(r"^(?:Глава|ГЛАВА|Раздел|РАЗДЕЛ|Подраздел|ПОДРАЗДЕЛ|Часть|ЧАСТЬ)\s+[\dIVXLC]+(?:\.\d+)?\.?(?:\s|$)|^[IVXLC]+\.\s+\S")
 ANNEX = re.compile(r"^(?:ПРИЛОЖЕНИЕ|Приложение)(?:\s*(?:N|№)\s*(\d+))?\.?$")

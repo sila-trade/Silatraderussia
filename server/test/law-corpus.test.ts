@@ -22,7 +22,8 @@ import { SOURCES } from "../src/regulation/sources";
 
 const LAW = path.join(__dirname, "../../web/public/law");
 /** the official sources the corpus is read from, and links to (the owner, 23 November 2026: no commercial publisher's copy) */
-const OFFICIAL_HOSTS = /^(actual\.pravo\.gov\.ru|publication\.pravo\.gov\.ru|pravo\.gov\.ru|docs\.eaeunion\.org|eec\.eaeunion\.org|eaeunion\.org|www\.cbr\.ru)$/;
+// (the state's and the Union's portals, the Commission's site, the Bank of Russia, and a treaty's depositary or secretariat)
+const OFFICIAL_HOSTS = /^(actual\.pravo\.gov\.ru|publication\.pravo\.gov\.ru|pravo\.gov\.ru|docs\.eaeunion\.org|eec\.eaeunion\.org|eaeunion\.org|www\.cbr\.ru|treaties\.un\.org|www\.basel\.int|www\.pops\.int|www\.pic\.int|osjd\.org|www\.wcoomd\.org|e-cis\.info|cis\.minsk\.by|www\.imo\.org)$/;
 const texts = new Map<string, { provisions: { id: string }[] }>();
 const text = (id: string) => {
   if (!texts.has(id)) texts.set(id, JSON.parse(fs.readFileSync(path.join(LAW, `${id}.json`), "utf8")));

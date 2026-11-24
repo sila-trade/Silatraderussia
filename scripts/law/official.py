@@ -175,11 +175,13 @@ def pdf_lines(raw):
     running = {l for l, n in heads.items() if n >= max(3, len(pages) // 2) and len(l) < 80}
     out = []
     for l in rows:
-        t = re.sub(r"\s+", " ", l).strip()
+        # (a page's number a brochure sets before its first line: "| 15 СТАТЬЯ 4A")
+        t = re.sub(r"^\|\s*\d{1,3}\s+", "", re.sub(r"\s+", " ", l).strip())
         if not t or re.fullmatch(r"\d{1,4}", t) or t in running:
             continue
         indent = len(l) - len(l.lstrip(" "))
-        if out and indent == 0 and not re.match(r"^(\d{1,3}(\.\d{1,3})*[.)]|[а-я]\)|–|-|•)\s", t):
+        # (a point's number, a list's mark, or an article's or annex's heading starts a line of its own)
+        if out and indent == 0 and not re.match(r"^(\d{1,3}(\.\d{1,3})*[.)]|[а-я]\)|–|-|•)\s|^(Статья|СТАТЬЯ|Article|ARTICLE|ПРИЛОЖЕНИЕ|Приложение|Annex|ANNEX)\s+[\dA-ZА-Я]", t):
             prev = out[-1]
             out[-1] = prev[:-1] + t if re.search(r"[а-яё]-$", prev) and re.match(r"[а-яё]", t) else prev + " " + t
         else:
@@ -197,7 +199,7 @@ def ocr_lines(raw):
     OCR["used"] = True
     out, pages = [], None
     # (the pages' text as OCR read them, kept beside the cache's files, so a change below needs no second reading)
-    keep = os.path.join(OCR["cache"], "ocr-" + hashlib.sha1(raw).hexdigest()[:20] + ".json") if OCR.get("cache") else None
+    keep = os.path.join(OCR["cache"], "ocr-" + hashlib.sha1(raw).hexdigest()[:20] + ("" if (OCR.get("lang") or "rus") == "rus" else "-" + OCR["lang"]) + ".json") if OCR.get("cache") else None
     if keep and os.path.exists(keep):
         pages = json.load(open(keep, encoding="utf-8"))
     if pages is None:
@@ -208,7 +210,7 @@ def ocr_lines(raw):
             subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", src, os.path.join(d, "p")], capture_output=True, check=True, timeout=1800)
             for png in sorted(glob.glob(os.path.join(d, "p-*.png")), key=lambda x: int(re.findall(r"(\d+)\.png$", x)[0])):
                 # (one thread each: tesseract's threads slow to a crawl when two readings share the machine)
-                pages.append(subprocess.run(["tesseract", png, "-", "-l", "rus", "--psm", "4"], capture_output=True, timeout=600,
+                pages.append(subprocess.run(["tesseract", png, "-", "-l", OCR.get("lang") or "rus", "--psm", "4"], capture_output=True, timeout=600,
                                             env={**os.environ, "OMP_THREAD_LIMIT": "1"}).stdout.decode("utf-8", "ignore"))
         if keep:
             json.dump(pages, open(keep, "w", encoding="utf-8"), ensure_ascii=False)
@@ -308,7 +310,7 @@ def eaeu_text(page, cache=None):
     m = re.search(r"имеются изменения и дополнения:([^)]{0,4000})\)", t)
     meta = {"url": EAEU + page, "files": [EAEU + f for f in files], "amendedBy": m.group(1).strip() if m else "",
             "sha256": digest.hexdigest(), **({"ocr": True} if OCR["used"] else {})}
-    OCR["used"] = False
+    OCR["used"], OCR["lang"] = False, None
     return split_heads(lines), meta
 
 
@@ -346,5 +348,35 @@ def publication_text(eo, cache=None):
     lines = pdf_lines(raw)
     meta = {"url": f"{PUB}/document/{eo}", "files": [url], "sha256": hashlib.sha256(raw).hexdigest(),
             "wording": "как официально опубликовано", **({"ocr": True} if OCR["used"] else {})}
-    OCR["used"] = False
+    OCR["used"], OCR["lang"] = False, None
+    return split_heads(lines), meta
+
+
+# ---------------------------------------------------------------- an act's official files by their links
+
+def files_text(urls, cache=None, page=None, lang="rus"):
+    """An act read from its official files, in order (the Commission's own current wording of a list on its site, the
+    Bank of Russia's act on cbr.ru, a treaty's authentic text at its depositary): Word, PDF (by OCR where a scan) or
+    HTML. `page`, where given, is the page that publishes them, recorded as the source; `lang`, the language a scan is
+    read in (tesseract's: "rus", "eng")."""
+    OCR["used"], OCR["cache"], OCR["lang"] = False, cache, lang
+    lines, digest = [], hashlib.sha256()
+    for u in urls:
+        raw = _get(u, cache)
+        digest.update(raw)
+        ext = re.sub(r"[?#].*$", "", u).rsplit(".", 1)[-1].lower()
+        # (the CIS's register gives an act's text in force as HTML in its answer's "actualText", base64)
+        if raw[:1] == b"{" and b'"actualText"' in raw[:200]:
+            import base64
+            body = base64.b64decode(json.loads(raw.decode("utf-8"))["actualText"])
+            enc = re.search(rb"charset=([\w-]+)", body[:2000])
+            lines += html_lines(body.decode(enc.group(1).decode() if enc else "utf-8", "ignore"))
+            digest.update(raw)
+            continue
+        head = raw[:5]
+        got = (docx_lines(raw) if ext == "docx" or head.startswith(b"PK") else doc_lines(raw) if ext == "doc" or head.startswith(b"\xd0\xcf")
+               else pdf_lines(raw) if head.startswith(b"%PDF") else html_lines(raw))
+        lines += got
+    meta = {"url": page or urls[0], "files": list(urls), "sha256": digest.hexdigest(), **({"ocr": True} if OCR["used"] else {})}
+    OCR["used"], OCR["lang"] = False, None
     return split_heads(lines), meta

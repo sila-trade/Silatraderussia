@@ -2990,5 +2990,188 @@
     "official": true
    }
   ]
+ },
+ {
+  "id": "ru-cbr-181i",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://www.cbr.ru/queries/unidbquery/file/90134?fileid=408"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-cbr-4629u",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://www.cbr.ru/queries/unidbquery/file/90134?fileid=442"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-cbr-4855u",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://www.cbr.ru/queries/unidbquery/file/90134?fileid=649"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-cbr-6062u",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://www.cbr.ru/Queries/UniDbQuery/File/90134/2578"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-cbr-6663u",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://www.cbr.ru/Queries/UniDbQuery/File/90134/4010"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-cbr-7489u",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8629"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "basel-1989",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://www.basel.int/Portals/4/download.aspx?e=UNEP-CHW-IMPL-CONVTEXT-2019.Russian.pdf"
+    ],
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "stockholm-2001",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://www.pops.int/Portals/0/download.aspx?e=UNEP-POPS-COP-CONVTEXT-2021.Russian.pdf"
+    ],
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "rotterdam-1998",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://www.pic.int/Portals/5/download.aspx?e=UNEP-FAO-RC-CONVTEXT-2023.Russian.pdf"
+    ],
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "cis-origin-2009",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://cis.minsk.by/reestrv2/api/v1/document/6710",
+    "files": [
+     "https://cis.minsk.by/reestrv2/api/v1/document/actualText/6710"
+    ],
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "cis-fta-2011",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://cis.minsk.by/reestrv2/api/v1/document/3183",
+    "files": [
+     "https://cis.minsk.by/reestrv2/api/v1/document/actualText/3183"
+    ],
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "smgs",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://osjd.org/ru/8978/page/106077?id=2966",
+    "files": [
+     "https://osjd.org/api/media/resources/3921?action=download"
+    ],
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
  }
 ]
