@@ -50,7 +50,7 @@ export const WIZARD_UI = {
   giveTheBrokerageSE: b("Give the brokerage's e-mail.", "Укажите адрес электронной почты таможенного представителя."),
   goodToAddNotRequired: b("Good to add, not required.", "Желательно, но не обязательно."),
   // (the law's fact alone: the duty is the tariff's and the origin's to set, tariff.ts dutyLine; Egyptian goods out of a
-  // free zone read "Russia charges the duty" while the file asked their GAFTA certificate, manual run 2, 15 November)
+  // free zone read "Russia charges the duty" while the file asked their preferential certificate of origin, manual run 2, 15 November)
   goodsMadeIn: b("Goods made in", "Страна производства"),
   grainCementSteelACharter: b("Grain, cement, steel: a charter party bill of lading, and no containers.", "Зерно, цемент, сталь: коносамент на условиях чартер-партии и без контейнеров."),
   hide: b("Hide", "Скрыть"),

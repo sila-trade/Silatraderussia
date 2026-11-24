@@ -38,7 +38,7 @@ const NAMES = new RegExp([
   "Environment Public Authority", "Rodent Control", "\\bG-mark\\b", "\\bGSO\\b", "Abdullah Al[- ]Ahmad",
   "Public Authority of Agriculture", "Communication and Information Technology Regulatory", "Directorate General of Civil Aviation",
   "State of Russia", "Doha Port", "\\bSanabel\\b", "\\bRawabi\\b", "Gulf (?:Cold Chain|Crescent|Heavylift|Gateway|Insurance)",
-  "bayanfoods", "bayan-(?:imports|logistics)", "BAYAN / ", "Qurain", "fahaheel", "mishref", "Najd Customs", "najd-clearing",
+  "\\bGAFTA\\b", "Arab certificate of origin", "Najm Customs", "bayanfoods", "bayan-(?:imports|logistics)", "BAYAN / ", "Qurain", "fahaheel", "mishref", "Najd Customs", "najd-clearing",
   "Temporary declaration", "temporary declaration", "Renew your import licence", "your import licence", "Chamber membership", "chamber membership",
 ].join("|"), "i");
 // (the ids, as the code writes them: lower case, where the names above are matched in any case)

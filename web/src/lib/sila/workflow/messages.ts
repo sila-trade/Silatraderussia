@@ -24,7 +24,7 @@ export function partOf(st: Pick<State, "orgs" | "docs">, s: Shipment, org: strin
 
 /**
  * The texts that name their own reader, in English or Russian: its name standing as itself, not inside a longer name
- * ("Customs" in "Najm Customs Brokerage"). Sila's own staff read Sila's name: that is the product's.
+ * ("Customs" in "Neva Customs Brokerage"). Sila's own staff read Sila's name: that is the product's.
  */
 function selfNamed(st: Pick<State, "orgs">, org: string, texts: { en: string; ru?: string }[]): string[] {
   const o = st.orgs[org];

@@ -1871,15 +1871,6 @@
    ]
   },
   {
-   "en": "{name} sent you the Arab certificate of origin (GAFTA) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
    "en": "{name} sent you the bill of lading · {file}",
    "to": [
     "broker",
@@ -1910,6 +1901,15 @@
   },
   {
    "en": "{name} sent you the certificate of origin · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the certificate of origin, form A · {file}",
    "to": [
     "broker"
    ],
@@ -1984,15 +1984,6 @@
    ]
   },
   {
-   "en": "{name} sent you the corrected Arab certificate of origin (GAFTA) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
    "en": "{name} sent you the corrected bill of lading · {file}",
    "to": [
     "broker",
@@ -2023,6 +2014,15 @@
   },
   {
    "en": "{name} sent you the corrected certificate of origin · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the corrected certificate of origin, form A · {file}",
    "to": [
     "broker"
    ],
@@ -3216,6 +3216,15 @@
    ]
   },
   {
+   "en": "Also needed: Certificate of origin, form A · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
    "en": "Also needed: Certificate of state registration ({name}) · {file}",
    "to": [
     "importer"
@@ -3259,6 +3268,15 @@
    ]
   },
   {
+   "en": "Also needed: invoice {n} and its certificate of origin, form A · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "request"
+   ]
+  },
+  {
    "en": "Also needed: invoice {n} and its packing list · {file}",
    "to": [
     "supplier"
@@ -3267,6 +3285,15 @@
   },
   {
    "en": "Also needed: invoice {n} its packing list and certificate of origin · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "request"
+   ]
+  },
+  {
+   "en": "Also needed: invoice {n} its packing list and certificate of origin, form A · {file}",
    "to": [
     "supplier"
    ],
@@ -3359,42 +3386,6 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "Arab certificate of origin (GAFTA) corrected · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Arab certificate of origin (GAFTA) needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Arab certificate of origin (GAFTA) sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
-  },
-  {
-   "en": "Arab certificate of origin (GAFTA) submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
    ]
   },
   {
@@ -3610,6 +3601,42 @@
   },
   {
    "en": "Certificate of origin submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
+   ]
+  },
+  {
+   "en": "Certificate of origin, form A corrected · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "Certificate of origin, form A needs correction · {file}",
+   "to": [
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "correction",
+    "update"
+   ]
+  },
+  {
+   "en": "Certificate of origin, form A sent back to {name} · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": []
+  },
+  {
+   "en": "Certificate of origin, form A submitted · {file}",
    "to": [
     "importer"
    ],
@@ -4422,15 +4449,6 @@
    ]
   },
   {
-   "en": "No longer needed: Arab certificate of origin (GAFTA) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
    "en": "No longer needed: Certificate of analysis · {file}",
    "to": [
     "supplier"
@@ -4441,6 +4459,15 @@
   },
   {
    "en": "No longer needed: Certificate of origin · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "No longer needed: Certificate of origin, form A · {file}",
    "to": [
     "supplier"
    ],

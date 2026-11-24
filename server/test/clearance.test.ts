@@ -73,9 +73,9 @@ describe("the importer leaving the clearance to its forwarder", () => {
 
   it("names a brokerage not on Sila by its e-mail: Sila invites it, and the file waits for it", () => {
     const id = COMMANDS.createShipment(st, gorizont, opening({ clearance: { as: "forwarder", org: "severput" } }));
-    COMMANDS.nameBroker(st, as("severput", "p-smirnov"), id, { email: "desk@najm-brokerage.example", name: "Najm Customs Brokerage" });
+    COMMANDS.nameBroker(st, as("severput", "p-smirnov"), id, { email: "desk@neva-brokerage.example", name: "Neva Customs Brokerage" });
     const s = file(id), org = st.orgs[s.awaitingBroker!];
-    expect(org).toMatchObject({ kind: "broker", member: false, email: "desk@najm-brokerage.example" });
+    expect(org).toMatchObject({ kind: "broker", member: false, email: "desk@neva-brokerage.example" });
     expect(st.mails.some((m) => m.to === org.id && m.kind === "invite_broker")).toBe(true);
     expect(st.mandates.some((m) => m.importer === "gorizont" && m.broker === org.id && m.state === "pending")).toBe(true);
   });

@@ -59,8 +59,8 @@ describe("the message guard (workflow/messages.ts)", () => {
     expect(messageProblems(st, s, [notice("gorizont", `${sup} sent its documents · ${s.id}`)], [mail("ningbo", `${imp} needs your invoice · ${s.id}`)])).toEqual([]);
     const found = messageProblems(st, s, [notice("ningbo", `Supplier: ${sup} · ${s.id}`)], [mail("gorizont", `Documents released to ${imp} · ${s.id}`)]);
     expect(found).toEqual([expect.stringMatching(/is named in a notice to it: "Supplier: /), expect.stringMatching(/is named in an e-mail to it: "Documents released to /)]);
-    // (customs reads "Najm Customs Brokerage", a broker's name, not its own)
-    st.orgs.najm = { ...st.orgs.tpartner, id: "najm", name: { en: "Najm Customs Brokerage" }, short: { en: "Najm Customs Brokerage" } };
-    expect(messageProblems(st, s, [notice("fts", `Declaration approved · ${s.id}`, { body: { en: "Najm Customs Brokerage files it in the customs system" } })], [])).toEqual([]);
+    // (customs reads "Neva Customs Brokerage", a broker's name, not its own)
+    st.orgs.neva = { ...st.orgs.tpartner, id: "neva", name: { en: "Neva Customs Brokerage" }, short: { en: "Neva Customs Brokerage" } };
+    expect(messageProblems(st, s, [notice("fts", `Declaration approved · ${s.id}`, { body: { en: "Neva Customs Brokerage files it in the customs system" } })], [])).toEqual([]);
   });
 });

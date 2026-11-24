@@ -123,11 +123,11 @@ for the file's particulars.
 | {name} sent you the {named} · {file} |  | released |
 | {name} sent you the air waybill · {file} |  | bank, released |
 | {name} sent you the approval from another agency · {file} |  | released |
-| {name} sent you the Arab certificate of origin (GAFTA) · {file} |  | released |
 | {name} sent you the bill of lading · {file} |  | bank, released |
 | {name} sent you the certificate of analysis · {file} |  | released |
 | {name} sent you the certificate of conformity (EAEU technical regulations) · {file} |  | released |
 | {name} sent you the certificate of origin · {file} |  | released |
+| {name} sent you the certificate of origin, form A · {file} |  | released |
 | {name} sent you the certificate of state registration ({name}) · {file} |  | released |
 | {name} sent you the charter party bill of lading · {file} |  | released |
 | {name} sent you the CITES permit · {file} |  | released |
@@ -135,11 +135,11 @@ for the file's particulars.
 | {name} sent you the corrected {named} · {file} |  | released |
 | {name} sent you the corrected air waybill · {file} |  | bank, released |
 | {name} sent you the corrected approval from another agency · {file} |  | released |
-| {name} sent you the corrected Arab certificate of origin (GAFTA) · {file} |  | released |
 | {name} sent you the corrected bill of lading · {file} |  | bank, released |
 | {name} sent you the corrected certificate of analysis · {file} |  | released |
 | {name} sent you the corrected certificate of conformity (EAEU technical regulations) · {file} |  | released |
 | {name} sent you the corrected certificate of origin · {file} |  | released |
+| {name} sent you the corrected certificate of origin, form A · {file} |  | released |
 | {name} sent you the corrected certificate of state registration ({name}) · {file} |  | released |
 | {name} sent you the corrected charter party bill of lading · {file} |  | released |
 | {name} sent you the corrected CITES permit · {file} |  | released |
@@ -262,7 +262,7 @@ for the file's particulars.
 | {name} declined to clear shipment {file} |  | update |
 | Cancelled · {file} |  | update |
 
-## To the customs (26)
+## To the customs (24)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -371,7 +371,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (263)
+## To the importer (261)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -494,10 +494,6 @@ for the file's particulars.
 | Also needed: Certificate of state registration ({name}) · {file} |  | documents_asked |
 | Amendment {n} to letter of credit {ref} from {name} · {file} |  | update |
 | Another government agency: Released · {file} |  | update |
-| Arab certificate of origin (GAFTA) corrected · {file} |  | update |
-| Arab certificate of origin (GAFTA) needs correction · {file} |  | correction, update |
-| Arab certificate of origin (GAFTA) sent back to {name} · {file} |  | notice only |
-| Arab certificate of origin (GAFTA) submitted · {file} |  | received |
 | B/L sent back to {name} · {file} |  | notice only |
 | Beneficiary's certificate submitted · {file} |  | received |
 | Bill of exchange corrected · {file} |  | update |
@@ -518,6 +514,10 @@ for the file's particulars.
 | Certificate of origin needs correction · {file} |  | correction, update |
 | Certificate of origin sent back to {name} · {file} |  | notice only |
 | Certificate of origin submitted · {file} |  | received |
+| Certificate of origin, form A corrected · {file} |  | update |
+| Certificate of origin, form A needs correction · {file} |  | correction, update |
+| Certificate of origin, form A sent back to {name} · {file} |  | notice only |
+| Certificate of origin, form A submitted · {file} |  | received |
 | Certificate of state registration needs correction · {file} |  | correction, update |
 | Charter party bill of lading submitted · {file} |  | received |
 | Charter party bill of lading: {name} sends it · {file} |  | notice only |
@@ -721,7 +721,7 @@ for the file's particulars.
 | Sea waybill: an amended copy is asked · {file} |  | correction |
 | The goods changed: revise the draft eBL · {file} |  | bill_of_lading |
 
-## To the supplier (158)
+## To the supplier (161)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -804,18 +804,20 @@ for the file's particulars.
 | {name}: released on your instruction · {file} |  | update |
 | {name}'s bank: {name} · {file} |  | update |
 | Also needed: Certificate of origin · {file} |  | documents_asked |
+| Also needed: Certificate of origin, form A · {file} |  | documents_asked |
 | Also needed: Health certificate · {file} |  | documents_asked |
 | Also needed: Inspection certificate · {file} |  | documents_asked |
 | Also needed: invoice {n} · {file} |  | notice only |
 | Also needed: invoice {n} and its certificate of origin · {file} |  | request |
+| Also needed: invoice {n} and its certificate of origin, form A · {file} |  | request |
 | Also needed: invoice {n} and its packing list · {file} |  | notice only |
 | Also needed: invoice {n} its packing list and certificate of origin · {file} |  | request |
+| Also needed: invoice {n} its packing list and certificate of origin, form A · {file} |  | request |
 | Also needed: Packing list · {file} |  | documents_asked |
 | Amendment {n} to letter of credit {ref} |  | notice only |
 | Amendment {n} to letter of credit {ref} · {file} |  | amendment |
 | Amendment {n} to letter of credit {ref}, corrected |  | notice only |
 | Amendment {n} to letter of credit {ref}, corrected · {file} |  | amendment |
-| Arab certificate of origin (GAFTA) needs correction · {file} |  | correction, update |
 | B/L needs correction · {file} |  | correction |
 | Bill of exchange needs correction · {file} |  | correction |
 | Bill of lading amended · {file} |  | bill_of_lading |
@@ -823,6 +825,7 @@ for the file's particulars.
 | Certificate of analysis needs correction · {file} |  | correction, update |
 | Certificate of conformity needs correction · {file} |  | correction, update |
 | Certificate of origin needs correction · {file} |  | correction, update |
+| Certificate of origin, form A needs correction · {file} |  | correction, update |
 | Certificate of state registration needs correction · {file} |  | correction, update |
 | Check the draft eBL · {file} |  | bill_of_lading |
 | Codes confirmed · {file} |  | notice only |
@@ -849,9 +852,9 @@ for the file's particulars.
 | Message from {name} · {file} |  | message |
 | New dates · {file} |  | update |
 | No longer needed: Approval from another agency · {file} |  | update |
-| No longer needed: Arab certificate of origin (GAFTA) · {file} |  | update |
 | No longer needed: Certificate of analysis · {file} |  | update |
 | No longer needed: Certificate of origin · {file} |  | update |
+| No longer needed: Certificate of origin, form A · {file} |  | update |
 | No longer needed: CITES permit · {file} |  | update |
 | No longer needed: Halal certificate · {file} |  | update |
 | No longer needed: Health certificate · {file} |  | update |

@@ -29,6 +29,8 @@ function quoteSpans(l: string): [number, number][] {
  * sentences, never cut inside the quotation (manual run E5, F32: the bank's lead lost the request's first sentence, said
  * on the row below, and kept a stray quotation mark). `quoted` false: the quotation's own sentences each on their own.
  */
+/** The abbreviations a citation writes before its number (Russian and English), whose stop ends no sentence. */
+const CITED = /(?:^|[\s(,;])(?:п|пп|подп|ст|ч|гл|разд|абз|прил|Art|Arts|para|paras|No|Nos)$/u;
 function splitLine(l: string, quoted = true): string[] {
   const out: string[] = []; let depth = 0, from = 0;
   const spans = quoted ? quoteSpans(l) : [];
@@ -39,7 +41,8 @@ function splitLine(l: string, quoted = true): string[] {
       continue;
     }
     const c = l[i]; depth += c === "(" ? 1 : c === ")" && depth > 0 ? -1 : 0;
-    if (!depth && /[.!?]/.test(c) && /\s/.test(l[i + 1] ?? "")) { out.push(l.slice(from, i + 1)); from = i + 1; }
+    // (a citation's abbreviation ends no sentence: "приложение 1, п. 30", "ст. 114", "Art. 20", "No. 60")
+    if (!depth && /[.!?]/.test(c) && /\s/.test(l[i + 1] ?? "") && !(c === "." && CITED.test(l.slice(from, i)))) { out.push(l.slice(from, i + 1)); from = i + 1; }
   }
   return [...out, l.slice(from)].map((x) => x.trim()).filter(Boolean);
 }

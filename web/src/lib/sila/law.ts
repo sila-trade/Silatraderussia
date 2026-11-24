@@ -221,6 +221,22 @@ function ruArticleLabel(art: string, decision: boolean): string {
 }
 
 /** Citations in words, the provisions of one instrument joined: "ТК ЕАЭС, ст. 108, 109". */
+/** Points of one part cited together, as Russian practice writes them: "приложение 1, пп. 30, 41, 42", never the annex
+ * named again before each point. */
+function samePart(labels: string[]): string[] {
+  const parts = new Map<string, string[]>(), out: string[] = [];
+  for (const l of labels) {
+    const m = /^(.*), п\. ([\d.]+)$/.exec(l);
+    if (!m) { out.push(l); continue; }
+    if (!parts.has(m[1])) { parts.set(m[1], []); out.push(`\u0000${m[1]}`); }
+    parts.get(m[1])!.push(m[2]);
+  }
+  return out.map((l) => {
+    if (!l.startsWith("\u0000")) return l;
+    const head = l.slice(1), ns = parts.get(head)!;
+    return `${head}, ${ns.length > 1 ? "пп." : "п."} ${listIn(ns, "ru", { and: false })}`;
+  });
+}
 export function citeText(cs: Cite[]): Bi {
   const by = new Map<string, string[]>();
   for (const c of cs) by.set(c.law, [...new Set([...(by.get(c.law) ?? []), ...(c.art ? [c.item ? `${c.art}(${c.item})` : c.art] : [])])]);
@@ -233,7 +249,7 @@ export function citeText(cs: Cite[]): Bi {
     const list = u === "item" ? b(`item ${listIn(arts, "en", { and: false })}`, `п. ${listIn(arts, "ru", { and: false })}`)
       : u === "sec" ? b(listIn(arts.map((a) => `§${a}`), "en", { and: false }), listIn(arts.map((a) => `§${a}`), "ru", { and: false }))
         : plain ? b(`Art. ${listIn(arts, "en", { and: false })}`, `ст. ${listIn(arts, "ru", { and: false })}`)
-          : { en: listIn(arts.map((a) => articleName(a, law).en), "en", { and: false }), ru: listIn(arts.map((a) => ruOf(articleName(a, law))), "ru", { and: false }) };
+          : { en: listIn(samePart(arts.map((a) => articleName(a, law).en)), "en", { and: false }), ru: listIn(samePart(arts.map((a) => ruOf(articleName(a, law)))), "ru", { and: false }) };
     return b(`${s.en}, ${list.en}`, `${ruOf(s)}, ${ruOf(list)}`);
   });
   return { en: parts.map((p) => p.en).join("; "), ru: parts.map((p) => ruOf(p)).join("; ") };

@@ -30,7 +30,7 @@ describe("an invoice whose units wrap under its figures", () => {
   });
 });
 
-// A certificate whose every column wraps on one row (manual run 2, 15 November: a GAFTA certificate of origin and a
+// A certificate whose every column wraps on one row (manual run 2, 15 November: a certificate of origin and a
 // health certificate for biscuits and wafers): the marks' "1400" under the marks, "carton" under the description and
 // "cartons" under the packages. Each wrap had its own rule, none covered the three together: the table ended under the
 // first line, the certificate read one line of two, and the health certificate covered the first line's 900 cartons of

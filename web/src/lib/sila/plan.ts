@@ -1954,8 +1954,10 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
       if (back) return { tone: "wait", title: inLang(tx, msg("lead.planOf.556", { part2: { text: { en: lowerFirst(L(back.label)) } } })),
         body: tx(`The declaration is prepared, and ${name(back.owner)} is correcting the ${lowerFirst(L(back.label))}. Approve the declaration once the corrected one is in, and check the values against it.`, `Декларация подготовлена, а ${name(back.owner)} исправляет документ «${L(back.label)}». Утвердите декларацию после поступления исправленного документа и сверьте с ним значения.`),
         primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) }, secondary: message(back.owner) };
-      // a required document not in, or a plain error a check found: approved once it is put right
-      const hold = refusals(approveBlockers(st, s, me.actor)).find((x) => ["missing", "not_released", "plain_error"].includes(x.code));
+      // a required document not in, or a plain error a check found: approved once it is put right; and the documents
+      // still with the importer's bank (procedure.ts docsAtBank: the declaration may go before the delivery order, so
+      // nothing ahead of this says it; manual walks, 24 November)
+      const hold = refusals(approveBlockers(st, s, me.actor)).find((x) => ["missing", "not_released", "plain_error", "bank_documents"].includes(x.code));
       if (hold) return { tone: "wait", title: inLang(tx, msg("lead.planOf.557")), body: L(hold.reason),
         primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) } };
       // prepared before the goods are in: by sea and air it is approved and filed against the delivery order

@@ -437,6 +437,9 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   [["pace", "carriage"], (c) => c.pace !== "originals-short" || c.carriage !== "sea-ebl"],
   // (a shipping guarantee stands in for an original bill of lading on paper, through the banks)
   [["pace", "carriage"], (c) => c.pace !== "shipping-guarantee" || c.carriage === "sea-paper"],
+  // (an eBL is issued before the declaration is drafted, and while it is live it is title to the goods: the file can't be
+  // cancelled then, which cancel-ebl walks; cancel-drafted is a file on another transport document)
+  [["pace", "carriage"], (c) => c.pace !== "cancel-drafted" || c.carriage !== "sea-ebl"],
   // the banks' choices on files paid through them; a credit's own terms under a credit (eUCP with the eBL), a
   // collection's under a collection
   [["bank", "pay"], (c) => c.bank === "account" || ["lc", "dp", "da"].includes(c.pay)],
@@ -2629,8 +2632,8 @@ function moveOnce(): boolean {
   // the brokerage the importer invited registers from Sila's e-mail
   if (s.awaitingBroker && !s.broker && !st.orgs[s.awaitingBroker].member) {
     const b = s.awaitingBroker;
-    doing(b, "registers from Sila's e-mail", () => COMMANDS.registerCompany(st, null, { kind: "broker", name: "Najm Customs Brokerage", cr: "CR-77120", city: "Russia", email: "ops@najm-brokerage.example",
-      licence: "FCS-BL-4410", person: { name: "Grigory Zvezdin", role: "Licensed customs broker", email: "akuznetsov@najm-brokerage.example" } }, b));
+    doing(b, "registers from Sila's e-mail", () => COMMANDS.registerCompany(st, null, { kind: "broker", name: "Neva Customs Brokerage", cr: "1127847077120", city: "Saint Petersburg", email: "ops@neva-brokerage.example",
+      licence: "FCS-BL-4410", person: { name: "Grigory Zvezdin", role: "Licensed customs broker", email: "akuznetsov@neva-brokerage.example" } }, b));
     return true;
   }
   // the client names the supplier of the file its broker opened for it
@@ -2764,7 +2767,7 @@ function moveOnce(): boolean {
     if ((pace === "broker-after-docs" || pace === "broker-at-arrival" || pace === "broker-after-release") && !s.broker && !s.awaitingBroker) turned = true;
     // from the file itself: a brokerage new to Sila invited by its e-mail (the file waits for it to register), one on
     // Sila found by its e-mail (its appointment to sign), or the brokerage it invited before, the file set to wait for it
-    if (how.broker === "in-file" && !s.awaitingBroker && !declined.size) { doing(imp, "invites a brokerage new to Sila from the file", () => COMMANDS.inviteBroker(st, actor(imp), "Najm Customs Brokerage", "ops@najm-brokerage.example", id)); return true; }
+    if (how.broker === "in-file" && !s.awaitingBroker && !declined.size) { doing(imp, "invites a brokerage new to Sila from the file", () => COMMANDS.inviteBroker(st, actor(imp), "Neva Customs Brokerage", "ops@neva-brokerage.example", id)); return true; }
     if (how.broker === "known-in-file" && !s.awaitingBroker && !declined.size) { doing(imp, "adds a brokerage on Sila by its e-mail from the file", () => COMMANDS.inviteBroker(st, actor(imp), "Deklarant Servis LLC", "ops@deklarant-servis.ru", id)); return true; }
     const invited = st.mandates.find((m) => m.importer === imp && m.state === "pending" && !st.orgs[m.broker]?.member)?.broker;
     if (how.broker === "waits" && !s.awaitingBroker && invited && !declined.size) { doing(imp, "has the file wait for the brokerage it invited", () => COMMANDS.correctDetails(st, actor(imp), id, { awaiting: invited })); return true; }
@@ -3349,9 +3352,9 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if (!sellerCarries(o.incoterm) && setup.books === "forwarder") o.forwarder = "severput"; else delete o.forwarder;
   let by = "gorizont";
   if (setup.broker === "api") o.broker = "tpartner";
-  else if (setup.broker === "invited") o.awaitingBroker = COMMANDS.inviteBroker(st, actor("gorizont"), "Najm Customs Brokerage", "ops@najm-brokerage.example") as string;
+  else if (setup.broker === "invited") o.awaitingBroker = COMMANDS.inviteBroker(st, actor("gorizont"), "Neva Customs Brokerage", "ops@neva-brokerage.example") as string;
   // (a brokerage invited from the importer's directory before the file opens: the file is set to wait for it later)
-  else if (setup.broker === "waits") COMMANDS.inviteBroker(st, actor("gorizont"), "Najm Customs Brokerage", "ops@najm-brokerage.example");
+  else if (setup.broker === "waits") COMMANDS.inviteBroker(st, actor("gorizont"), "Neva Customs Brokerage", "ops@neva-brokerage.example");
   // the clearance left to another party, which names the brokerage
   else if (setup.broker === "forwarder-names") o.clearance = { as: "forwarder", org: "severput" };
   else if (setup.broker === "line-names") o.clearance = { as: "line", org: "gma" };
