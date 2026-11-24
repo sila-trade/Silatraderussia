@@ -12,7 +12,7 @@ only a browser's session, with its cookie and CSRF header, and a request link.
 - **Read only, or read and act.** A read-only key is refused every write (`read_only_key`).
 - **Never a signature.** An act that needs its person's signature (`SIGNED`) is signed by that person in Sila: a key
   can't begin or finish a signature, nor send a signed command (`sign_in_sila`). A machine holding a key is not its
-  person signing (Law 20/2014, Art. 9).
+  person signing (63-ФЗ ст. 6, 9).
 - **Made after signing in again.** Asking for a key sends its person to Keycloak to sign in again, as a new address does
   (routes/oidc.ts, purpose "reauth"); back on the account page, within ten minutes and in the same session, the key is
   made and shown once. Sila keeps its SHA-256 and its first characters, never the key.

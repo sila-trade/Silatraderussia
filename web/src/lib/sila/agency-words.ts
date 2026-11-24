@@ -28,7 +28,7 @@ export const outcomeShort = (o: Pick<Org, "id" | "agencies"> | undefined, k: Out
 
 /** Where the agency checks the goods: the arrival post's inspection yard, or the importer's warehouse. */
 export const placesFor = (s: Pick<Shipment, "post">, path?: AgencyPath): Bi[] => path === "quarantine"
-  // live animals go to the post's veterinary quarantine (Decree 151/2015, Arts. 5, 7)
+  // live animals go to veterinary quarantine (the Unified veterinary requirements, Решение КТС № 317)
   ? [b(`Veterinary quarantine, ${POSTS[s.post].name.en}`, `Ветеринарный карантин, ${ruOf(POSTS[s.post].name)}`)]
   : [b(`Inspection yard, ${POSTS[s.post].name.en}`, `Площадка досмотра, ${ruOf(POSTS[s.post].name)}`), PLACES[1]];
 

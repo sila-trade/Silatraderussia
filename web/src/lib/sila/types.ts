@@ -41,9 +41,9 @@ export type Org = {
   /** the eBL Rulebook version the company accepted, by whose signature and when (accepted again on a new version) */
   eblRulebook?: { version: string; by: string; at: string };
   /**
-   * A licensed plant's conclusion from the Ministry of Industry and Trade on technological equipment: its number, the day it
-   * was issued, and the tariff codes (or headings) of the inputs it exempts from duty (EAEU Unified Industrial
-   * Regulation, Law 22/2009 Art. 17(1)). The importer's own record; each shipment's exemption is drawn on it.
+   * The Ministry of Industry and Trade's conclusion that technological equipment has no Russian analogue: its number, the
+   * day it was issued, and the tariff codes (or headings) of the equipment whose import it exempts from VAT (НК РФ ст. 150
+   * п. 7; ПП РФ № 372). The importer's own record; each shipment's exemption is drawn on it.
    */
   industry?: { ref: string; on: string; codes: string[]; by: string; at: string };
   /** A carrier's or agent's modes of transport, as Sila's staff list it: files of other modes don't offer it. None: any. */

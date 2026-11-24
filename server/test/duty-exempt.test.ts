@@ -9,12 +9,11 @@ import type { Bi } from "../../web/src/lib/i18n";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Beside the VAT exemption for process equipment, the other bodies' duty exemptions a shipment may carry (Customs Union Commission Decision No. 130, the EAEU Customs Code's procedures,
-// Section VIII): a licensed investment's under the Ministry of Economic Development's incentives (Law 116/2013), the armed and security forces' by
-// resolution (Art. 102), diplomatic missions' on reciprocity (Arts. 99–101), registered charities' case by case on the
-// competent authority's letter (Art. 104; Rules of Implementation Arts. 22–25), and goods returned (Art. 105): Russian
-// goods exported before, foreign goods re-exported and back within a year, and goods repaired abroad, charged only on the
-// value the repair added. The body decides, in its own system; the importer records it with the body's reference (the
+// Beside the VAT exemption for process equipment, the other bodies' duty exemptions a shipment may carry (exemptions.ts):
+// a foreign founder's contribution to the charter capital (Решение КТС № 130, раздел 7), goods for defence and security on
+// the Government's decision, a diplomatic mission's imports (the Vienna Convention on Diplomatic Relations, Art. 36),
+// humanitarian and charitable aid (Решение КТС № 130, раздел 7; 135-ФЗ), and goods returned: re-imported (ТК ЕАЭС гл. 29)
+// and returned after processing abroad (гл. 23), charged only on the value the processing added. The body decides, in its own system; the importer records it with the body's reference (the
 // export declaration's for goods returned), and the estimate and the broker's sheet follow it.
 
 const AT = "2026-10-01T09:00:00.000Z", DAY = 86_400_000;

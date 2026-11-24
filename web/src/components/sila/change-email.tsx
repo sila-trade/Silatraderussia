@@ -84,8 +84,9 @@ export function CustomsCodeLine({ me }: { me: Me }) {
 }
 
 /**
- * A licensed plant's conclusion from the Ministry of Industry and Trade (technological equipment exempt from import VAT): its number, the day it
- * was issued and the tariff codes or headings of the inputs it lists. Its own to give; each shipment's exemption is
+ * The importer's conclusion from the Ministry of Industry and Trade that technological equipment has no Russian analogue
+ * (its import exempt from VAT, НК РФ ст. 150 п. 7): its number, the day it was issued and the tariff codes or headings it
+ * lists. Its own to give; each shipment's exemption is
  * recorded on the file, under it.
  */
 export function IndustryLine({ me }: { me: Me }) {

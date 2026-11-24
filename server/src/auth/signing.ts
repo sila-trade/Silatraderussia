@@ -152,7 +152,7 @@ export async function finishSigning(pool: Pool, config: Config, w: Who, id: stri
   if (signer.userId) throw new HttpError(422, "use_your_account");
   const typed = proof.name.trim();
   if (typed.length < 3 || typed.length > 120) throw new HttpError(422, "type_your_full_name");
-  // a company whose papers name who signs for it signs by one of them (Law 20/2014, Art. 11), named as its papers name them
+  // a company whose papers name who signs for it signs by one of them (ГК РФ ст. 53, 185), named as its papers name them
   const signatories = await signersOf(pool, signer.org);
   const name = signatories.length ? signatories.find((n) => same(n, typed)) : typed;
   if (!name) throw new HttpError(422, "not_a_signatory", "choose one of the company's authorised signatories");

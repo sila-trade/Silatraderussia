@@ -21,13 +21,13 @@ const reviewer = { org: "sila", person: "p-grigorieva" }, importer = { org: "gor
 let st: State;
 const open = (codes: string[], country: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const ban = (over: object = {}) => COMMANDS.publishBan(st, reviewer, { body: "fts", ref: "Circular 31/2026", issued: "2026-03-31T09:00:00+03:00", product: { en: "Poultry and its products" }, hazard: { en: "avian influenza" }, hs: ["0207"], countries: ["CN"], ...over });
+const ban = (over: object = {}) => COMMANDS.publishBan(st, reviewer, { body: "rsn", ref: "№ 31/2026", issued: "2026-03-31T09:00:00+03:00", product: { en: "Poultry and its products" }, hazard: { en: "avian influenza" }, hs: ["0207"], countries: ["CN"], ...over });
 
 describe("reading a circular by fixed rules", () => {
   beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 
   it("finds the codes it prints, in the tariff's dots, as digits, or after a word that says they are codes; not years or counts", () => {
-    expect(codesIn("Imports under 0207.14 and 020713 are suspended, and items 0105, 0407 too (Circular 12/2008, 30 days).")).toEqual(["0105", "020713", "020714", "0407"]);
+    expect(codesIn("Imports under 0207.14 and 020713 are suspended, and items 0105, 0407 too (указание № 12/2008, 30 days).")).toEqual(["0105", "020713", "020714", "0407"]);
     expect(codesIn("Запрет ввоза товаров товарных позиций 0207 и 0407 группы 01")).toEqual(["01", "0207", "0407"]);
     // a year is no code, nor a heading the tariff hasn't
     expect(codesIn("in 2008 and 2026, and 9999.99")).toEqual([]);
@@ -86,20 +86,20 @@ describe("a ban the reviewer records from a body's circular", () => {
     ban();
     const c = runChecks(st, file(hit)).find((x) => x.key === "measures")!;
     expect(c.state).toBe("fail");
-    expect(c.detail.en).toContain("Circular 31/2026");
+    expect(c.detail.en).toContain("№ 31/2026");
     expect(c.detail.en).toContain("avian influenza");
     expect(runChecks(st, file(other)).find((x) => x.key === "measures")).toBeUndefined();
     // the importer hears of it, the file's history keeps it, customs sees it once
-    expect(st.notices.some((n) => n.org === "gorizont" && n.title.en.includes("Circular 31/2026"))).toBe(true);
-    expect(file(hit).events.some((e) => e.action.en.includes("Circular 31/2026"))).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && n.title.en.includes("№ 31/2026"))).toBe(true);
+    expect(file(hit).events.some((e) => e.action.en.includes("№ 31/2026"))).toBe(true);
     const signals = signalsOf(st, file(hit)).filter((x) => x.key.startsWith("measure") || x.key === "check-measures");
     expect(signals.map((x) => x.key.startsWith("measure-"))).toEqual([true]);
     // and the importer's file leads with it, whatever else is open: it waits on the body to lift it (or cancels the file)
     const v = viewFor(st, "gorizont"), me = { ws: "trade", org: v.orgs.gorizont, person: v.people["p-sokolova"], actor: importer, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
     const plan = planFor(v.shipments.find((x) => x.id === hit)!, me, Date.parse(AT), { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);
     expect(plan).toMatchObject({ tone: "wait", title: "Imports of these goods are suspended" });
-    expect(plan.body).toContain("Circular 31/2026");
-    COMMANDS.liftBan(st, reviewer, { body: "fts", lifts: ["Circular 31/2026"], ref: "Circular 44/2026", issued: "2026-05-01T09:00:00+03:00" });
+    expect(plan.body).toContain("№ 31/2026");
+    COMMANDS.liftBan(st, reviewer, { body: "rsn", lifts: ["№ 31/2026"], ref: "№ 44/2026", issued: "2026-05-01T09:00:00+03:00" });
     expect(runChecks(st, file(hit)).find((x) => x.key === "measures")).toBeUndefined();
   });
 
@@ -115,7 +115,7 @@ describe("a ban the reviewer records from a body's circular", () => {
   });
 
   it("found in a change at a source, reviews that change", () => {
-    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source: "fts-news", publisher: { en: "Federal Customs Service of Russia", ru: "ФТС России" }, title: { en: "Circulars" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 31/2026: poultry from China"], removed: [] });
+    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source: "fts-news", publisher: { en: "Federal Customs Service of Russia", ru: "ФТС России" }, title: { en: "Announcements" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["№ 31/2026: poultry from China"], removed: [] });
     const change = st.regChanges![0];
     ban({ change: change.id });
     expect(change.state).toBe("measure");
@@ -128,7 +128,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
   beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
   const LETTER = "Письмо ФТС России от 31.03.2026 № 31/2026 о запрете ввоза птицы и инкубационных яиц из Китая в связи с выявлением гриппа птиц";
   const found = (added: string[], source = "fts-news") => {
-    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source, publisher: { en: "Federal Customs Service of Russia", ru: "ФТС России" }, title: { en: "Circulars" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added, removed: [] });
+    COMMANDS.regulationChanged(st, { org: "sila", person: "" }, { source, publisher: { en: "Federal Customs Service of Russia", ru: "ФТС России" }, title: { en: "Announcements" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added, removed: [] });
     return st.regChanges![0];
   };
 
@@ -183,16 +183,16 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
 
   it("a circular lifting one: Sila reads which measure it lifts, and the lift goes on record with the lifting circular, its files' importers told", () => {
     const id = open(["0207141001"], "CN");
-    ban({ ref: "31/2026" });
+    ban({ ref: "31/2026", body: "fts" });
     const c = found(["Письмо ФТС России от 01.05.2026 № 44/2026 о снятии ограничений, введенных письмом от 31.03.2026 № 31/2026, на ввоз птицы из Китая"]);
     expect(c.proposal).toMatchObject({ action: "lift", body: "fts", ref: "44/2026", issued: "2026-05-01", lifts: ["31/2026"], missing: [] });
     expect(() => COMMANDS.liftBan(st, reviewer, { body: "fts", lifts: ["31/2026"], ref: " ", issued: AT })).toThrow();
-    expect(() => COMMANDS.liftBan(st, { org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn")!.id }, { body: "fts", lifts: ["31/2026"], ref: "44/2026", issued: AT })).toThrow();
+    expect(() => COMMANDS.liftBan(st, { org: "rsn", person: Object.values(st.people).find((p) => p.org === "rsn")!.id }, { body: "rsn", lifts: ["31/2026"], ref: "44/2026", issued: AT })).toThrow();
     COMMANDS.liftBan(st, reviewer, { body: "fts", lifts: c.proposal!.lifts!, ref: c.proposal!.ref!, issued: `${c.proposal!.issued}T09:00:00+03:00`, change: c.id });
     expect(st.measures!.find((m) => m.ref === "31/2026")!.lifted).toMatchObject({ circular: { ref: "44/2026", change: c.id } });
     expect(c.state).toBe("measure");
     expect(runChecks(st, file(id)).find((x) => x.key === "measures")).toBeUndefined();
-    expect(st.notices.some((n) => n.org === "gorizont" && n.title.en.startsWith("Import ban lifted: Customs circular 44/2026 · "))).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && n.title.en.startsWith("Import ban lifted: Customs act 44/2026 · "))).toBe(true);
     expect(st.audit[0].what.en).toBe("Recorded that Customs 44/2026 lifts 31/2026, as Sila read it");
   });
 });

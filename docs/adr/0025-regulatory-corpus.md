@@ -2,7 +2,7 @@
 
 **Context.** Sila's rules tell an importer which documents a file needs, tell an agency what the law has it do with a
 consignment, and tell customs what a duty-free claim needs. They were written as text in code, with the regulation named
-in a phrase ("Resolution 6/2023, Art. 34"), which the owner read as Sila's own judgement: a plan that "may" sample, a
+in a phrase ("the Regulation, Art. 34"), which the owner read as Sila's own judgement: a plan that "may" sample, a
 test list without its legal basis, an origin finding that read as if someone had written it. A rule that names its law
 should be checkable against that law, and should change when the law does.
 

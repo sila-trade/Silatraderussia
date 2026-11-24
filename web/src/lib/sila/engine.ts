@@ -2203,9 +2203,10 @@ export const land = (cc: string): Bi => COUNTRY[cc] ?? b(cc);
 export const leavesFrom = (s: Shipment): Bi => s.origin.place ?? land(s.origin.from ?? s.origin.country);
 /** A country inside a sentence: "the United Arab Emirates", "Spain". */
 export const landIn = (cc: string): Bi => (["AE", "GB", "US"].includes(cc) ? b(`the ${land(cc).en}`, land(cc).ru) : land(cc));
-/** The origins the law bars outright: the requirements that prohibit goods of named countries (the boycott law). */
+/** The origins the law bars outright: the requirements that prohibit every good of named countries (none today: the
+ * food embargo, ПП РФ № 778, names the goods as well as the countries, and is a condition on them). */
 const BARRED_ORIGINS = REQUIREMENTS.filter((r) => r.kind === "prohibition" && "country" in r.when).map((r) => ({ r, countries: (r.when as { country: string[] }).country }));
-/** The law barring goods of this origin outright (the boycott law), if it does. */
+/** The requirement barring every good of this origin, if one does. */
 export const barredOrigin = (cc?: string) => (cc ? BARRED_ORIGINS.find((x) => x.countries.includes(cc))?.r : undefined);
 /** A list of names in one sentence: the shared list builder (i18n.ts listBi). */
 export const joinBi = (xs: Bi[]): Bi => listBi(xs);

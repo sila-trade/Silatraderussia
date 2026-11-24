@@ -4,9 +4,9 @@ import { hasRate, toRub } from "./tariff";
 import type { Doc, Shipment, State } from "./types";
 
 // The value customs charges duty on: the price on the supplier's invoice, plus what the price leaves out of the cost of
-// bringing the goods to Russia's port or place of import, the freight and the insurance (CIF). Each addition is an
-// actual figure on a document, never a percentage (ТК ЕАЭС ст. 38–40: the
-// freight, and the loading, handling and insurance, to the port or place of import). Which of them the price already
+// bringing the goods to their place of arrival in the Union's customs territory, the freight and the insurance. Each
+// addition is an actual figure on a document, never a percentage (ТК ЕАЭС ст. 38–40: the freight, and the loading,
+// handling and insurance, to the airport, port or other place of arrival in the Union). Which of them the price already
 // includes follows the invoice's Incoterm: C terms the freight, CIF and CIP the insurance too, D terms both. A buyer
 // that didn't insure the goods has no insurance to add.
 

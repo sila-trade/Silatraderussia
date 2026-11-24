@@ -40,7 +40,7 @@ const CUSTOMS_USES: DocType[] = [
   ...APPROVALS,
   // valuation on CIF: the freight and the insurance the price leaves out (valuationUses)
   "FREIGHT", "INSCERT", "INSPOL",
-  // the importer's licence for the goods, and its broker's appointment, on which the broker clears (CCL Art. 110)
+  // the importer's licence for the goods, and its broker's appointment, on which the broker clears (ТК ЕАЭС ст. 405: the customs representative acts under its contract with the declarant)
   "IL", "MANDATE",
   // the declaration and what follows it, the exporting country's declaration it is compared with, and the first EAEU
   // point of entry's declaration for foreign goods trucked in from another member state

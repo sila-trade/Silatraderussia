@@ -144,7 +144,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const asksFrom = !!supplierCountry && !!country && supplierCountry !== country;
   const leaves = asksFrom ? (f.leaves ?? "") : supplierCountry || country;
   const zone = f.exporter && f.exporter !== "__new" && st.orgs[f.exporter]?.country === leaves ? st.orgs[f.exporter]?.freeZone : undefined;
-  // goods of an origin the law bars outright open no file either (the boycott law)
+  // goods of an origin the law bars outright open no file either
   const barred = barredOrigin(country);
   const mode = f.mode || undefined;
   const posts = Object.entries(POSTS).filter(([, p]) => p.mode === mode);

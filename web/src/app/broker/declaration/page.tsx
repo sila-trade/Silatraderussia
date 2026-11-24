@@ -20,7 +20,7 @@ import { EndingCard } from "@/components/sila/ending";
 import { attachOnItsOwn, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, type SheetRow } from "@/lib/sila/filing";
 import { SignDrawer } from "@/components/sign-drawer";
 import { fmtDate, fmtHome, fmtHomeNum, fmtNum } from "@/lib/format";
-import { lineName, lineOf, isTariffCode } from "@/lib/sila/tariff";
+import { dutyRateText, dutyUnsure, lineName, lineOf, isTariffCode } from "@/lib/sila/tariff";
 import { SaveFile } from "@/components/live/file";
 import {  COUNTRY, docNamed, docOn } from "@/lib/sila/catalog";
 import { declStage, docOf, goodsLines, shippedInvoice } from "@/lib/sila/engine";
@@ -303,7 +303,7 @@ function Inner() {
                       <td className="px-3 py-3 text-end tabular-nums">{n(plLine.netKg)}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{n(plLine.grossKg)}</td>
                       <td className="px-3 py-3 text-end tabular-nums"><div className="flex items-center justify-end gap-1">{n(l.value)}<CopyBtn value={String(l.value)} /></div></td>
-                      <td className={cx("px-3 py-3 text-end tabular-nums", ((!est.each[i].free && (!est.each[i].tariff || est.each[i].specific || est.each[i].postponed)) || (!!est.each[i].pref && unmet)) && "text-warn")}>{`${est.each[i].rate}%${!est.each[i].tariff || est.each[i].specific || est.each[i].postponed ? "?" : ""}${est.each[i].antiDumping ? ` + ${est.each[i].antiDumping!.rate}%` : ""}${est.each[i].pref ? ` · ${prefWords}` : ""}`}</td>
+                      <td className={cx("px-3 py-3 text-end tabular-nums", (dutyUnsure(est.each[i]) || (!!est.each[i].pref && unmet)) && "text-warn")}>{`${dutyRateText(est.each[i])}${est.each[i].antiDumping ? ` + ${est.each[i].antiDumping!.rate}%` : ""}${est.each[i].pref ? ` · ${prefWords}` : ""}`}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{fmtHomeNum(est.each[i].rub, lang)}</td>
                     </tr>
                   );

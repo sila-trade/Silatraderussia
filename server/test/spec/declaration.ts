@@ -25,6 +25,6 @@ export const DECLARATION: { part: string; field: string; label: RegExp }[] = [
   { part: "value", field: "invoice value", label: /^Invoice value$/ },
   { part: "value", field: "freight to the border", label: /^Freight$/ },
   { part: "value", field: "insurance to the border", label: /^Insurance$/ },
-  { part: "value", field: "customs value (CIF)", label: /^Customs value \(CIF\)/ },
+  { part: "value", field: "customs value", label: /^Customs value \(box 45\)/ },
   { part: "value", field: "duties calculated", label: /^Duty/ },
 ];

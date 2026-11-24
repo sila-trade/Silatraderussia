@@ -1,6 +1,7 @@
 import { msg, renderBi, fragment } from "./msg";
 import { type Bi, lowerFirst, upperFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
-import { fmtDate, fmtHome, fmtMoney } from "../format";
+import { fmtDate, fmtHome, fmtMoney, fmtNum } from "../format";
+import type { Specific, SpecificOpen, SpecificUnit } from "./tariff";
 import type { BlKind, Financing, Mode, Payment, Shipment, State } from "./types";
 import { financeable, throughBanks } from "./types";
 import { buyerCarries } from "./incoterms";
@@ -36,9 +37,21 @@ export const afterImportField: Bi = b("Duty and delivery after import included i
 export const afterImportWords = (a: { amount: number; currency: string }): { line: Bi; note: Bi } => ({
   line: renderBi(msg("goods.afterImportOff", { amount: { text: { en: fmtMoney(a.amount, a.currency, "en"), ru: fmtMoney(a.amount, a.currency, "ru") } } })),
   note: b("The duty and the delivery after import that the invoice shows apart are taken off the value. ", "Пошлина и доставка после ввоза, указанные в инвойсе отдельно, вычитаются из стоимости. ") });
-/** A line's code that isn't the ТН ВЭД's ten digits, and a specific duty estimated at 5%. */
+/** A line's code that isn't the ТН ВЭД's ten digits. */
 export const shortCodeWords = (hs: string): Bi => renderBi(msg("goods.goodsWaitingWords.4", { length: { code: `${hs.length}` } }));
-export const specificDutyWords = (note: string): Bi => renderBi(msg("goods.goodsWaitingWords.5", { note: { code: `${note}` } }));
+// (a specific duty's unit as a quantity says it)
+const SPECIFIC_UNIT: Record<SpecificUnit, Bi> = { kg: b("kg", "кг"), pairs: b("pairs", "пар"), litre: b("l", "л"), metre: b("m", "м"), unit: b("pcs", "шт"), cm3: b("cm³", "см³") };
+/**
+ * A line's specific duty (tariff.ts specificOf) as the goods card says it: the quantity it was estimated on; or why it
+ * wasn't (no engine volume on the file, no quantity in its unit, no rate for its currency), and for a minimum, that the
+ * rate alone is estimated.
+ */
+export const specificDutyWords = (note: string, x: { specific?: Specific; qty?: number; open?: SpecificOpen; minimumOpen?: SpecificOpen }): Bi => {
+  const unit = x.specific ? SPECIFIC_UNIT[x.specific.unit] : b("");
+  if (x.open) return renderBi(msg("goods.specificOpen", { note: { code: note }, why: { key: x.open } }));
+  if (x.minimumOpen) return renderBi(msg("goods.minimumOpen", { note: { code: note }, why: { key: x.minimumOpen } }));
+  return renderBi(msg("goods.specificOn", { note: { code: note }, qty: { text: { en: fmtNum(x.qty ?? 0, "en"), ru: fmtNum(x.qty ?? 0, "ru") } }, unit: { text: unit } }));
+};
 
 /** The duty a duty-free claim leaves at stake: not met (with why), or none once the certificate of origin backs it. */
 export const claimWords = (unbacked: number, problems?: Bi[]): Bi => problems

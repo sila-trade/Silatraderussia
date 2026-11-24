@@ -4,7 +4,7 @@ import { ANTI_DUMPING, covers, inForce, type AntiDumping } from "./regulation/an
 import { acceptedFor, groupFor } from "./conformity";
 import { authorityOf, BODY_BY_CODE } from "./law";
 import { meets, readsLines, REQUIREMENTS, type Group, type Requirement } from "./regulation";
-import { agencyNames, barredBy, conformityOf, lineOf, POSTPONED, type TnvedLine } from "./tariff";
+import { agencyNames, barredBy, conformityOf, lineOf, type TnvedLine } from "./tariff";
 
 // The library (docs/build/LEGAL-LIBRARY-PLAN.md): what Sila already applies, organised to be looked up by customs
 // representatives, Russian importers and customs. Nothing here is a rule of its own: a goods line's page is the ТН ВЭД
@@ -13,8 +13,6 @@ import { agencyNames, barredBy, conformityOf, lineOf, POSTPONED, type TnvedLine 
 /** Everything Sila applies to one tariff line. */
 export type LineReference = {
   line: TnvedLine;
-  /** the instruction that postponed the line's rate, where one did */
-  postponed?: string;
   /** the anti-dumping measures in force on the line, by origin */
   antiDumping: AntiDumping[];
   agencies: Bi[];
@@ -37,7 +35,6 @@ export function lineReference(code: string, day = new Date().toISOString().slice
   const on = REQUIREMENTS.filter((r) => readsLines(r.when)).map((r) => ({ r, v: meets(r.when, t, {}) }));
   return {
     line,
-    postponed: POSTPONED[line.code],
     antiDumping: ANTI_DUMPING.filter((m) => inForce(m, day) && covers(m, line.code)),
     agencies: agencyNames(line.agencies),
     bans: barredBy(line),

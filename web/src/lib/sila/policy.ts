@@ -1136,7 +1136,7 @@ export const givesPapers = (o?: Pick<State["orgs"][string], "kind" | "profile" |
 /**
  * A party the file's eBL passes through registers on Sila before it does anything on the file (from its link; a bank
  * through Sila's team, which opens its account): an eBL holds only between companies with their own accounts and
- * people (Law 20/2014, Art. 9, 11). Every other party works from its link, or from an account if it chooses.
+ * people (ГК РФ ст. 53; 63-ФЗ ст. 6, 9). Every other party works from its link, or from an account if it chooses.
  */
 export const mustRegister = (st: Pick<State, "orgs" | "docs">, s: Shipment, org: string) =>
   !!st.orgs[org] && !st.orgs[org].member && eblFile(st, s) && eblParties(s).includes(org);

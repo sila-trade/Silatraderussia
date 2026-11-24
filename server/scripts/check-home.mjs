@@ -22,6 +22,11 @@ const NAMES = new RegExp([
   "Law No\\. 20 of 2014", "البطاقة المدنية", "\\bPACI\\b", "Mobile ID", "Murabaha",
   // the first market's customs instructions, as its comments and tests cited them ("Customs Instruction 43/2024")
   "Customs\\s+Instruction", "\\bInstruction\\s+\\d+/20\\d\\d\\b",
+  // its laws and resolutions as comments cited them short: the electronic transactions, AML, investment, industry,
+  // maritime and boycott laws, the Gulf's common customs law, and its ministries' resolutions
+  "\\bLaw\\s+(?:No\\.\\s*)?(?:20/2014|106/2013|116/2013|22/2009|28/1980|21/1964|20 of 2014|106 of 2013|63 of 2015)\\b", "\\bCCL\\b",
+  "Maritime Commercial Law", "Boycott Law", "\\bResolution\\s+(?:340/2025|6/2023|59/2010)\\b", "\\bDecree\\s+151/2015\\b",
+  "Unified Industrial Regulation", "licensed plant",
   // the Kuwaiti companies, families, places and ids the demo and the tests were first written with (the owner, 23 November)
   "\\bAl-(?:Sabah|Mutairi|Enezi|Ajmi|Azmi|Kandari|Rashidi|Shammari|Hajri|Fadhli|Mutawa|Ghanim|Qattan|Otaibi|Mirqab|Wafra|Sanabel|Dhow|Waha|Sour|Rayan|Bahar|Wazzan|Nakheel|Rawabi|Fanar|Rimal|Roumi|Bloushi|Shatti|Qurain|Najm|Rifai)\\b",
   "\\b(?:Salmiyah?|Jahra|Ahmadi|Fahaheel|Shamiya|Farwaniya|Jabriya|Rumaithiya|Mangaf|Fintas|Mahboula|Khaitan|Kaifan)\\b", "\\bWafrah?\\b", "\\bQibla\\b", "\\bMirqab\\b", "Sharhan", "Pearl Gulf", "Gulf Horizon", "\\bAgility\\b", "\\bArdiya\\b", "\\bMishref\\b",

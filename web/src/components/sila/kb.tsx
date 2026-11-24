@@ -111,7 +111,6 @@ function Line({ code }: { code: string }) {
           <div>
             <dt className="text-muted">{L(m.duty.label)}</dt>
             <dd className="text-fg">{L(m.duty.value)}</dd>
-            {m.duty.postponed && <dd className="mt-1 text-warn">{L(m.duty.postponed)}</dd>}
             {m.duty.note && <dd className="mt-1 text-[12px] text-faint">{L(m.duty.note)}</dd>}
           </div>
           <div>

@@ -232,20 +232,20 @@ for the file's particulars.
 | Free to sell · {file} |  | update |
 | Goods received · {file} |  | update |
 | How the goods travel · {file} |  | update |
-| Import ban lifted: {name} circular {name}-{ref} · {file} |  | update |
-| Import ban lifted: {name} circular {ref} · {file} |  | update |
-| Import ban on the goods: {name} circular {name}-{ref} · {file} |  | update |
-| Import ban on the goods: {name} circular {ref} · {file} |  | update |
+| Import ban lifted: {name} act {name}-{ref} · {file} |  | update |
+| Import ban lifted: {name} act {ref} · {file} |  | update |
+| Import ban on the goods: {name} act {name}-{ref} · {file} |  | update |
+| Import ban on the goods: {name} act {ref} · {file} |  | update |
 | Message from {name} · {file} |  | message |
 | New dates · {file} |  | update |
 | New file from {name} |  | notice only |
 | New file from {name} · {file} |  | new_file |
 | Original bills of lading received · {file} |  | update |
 | Paper originals asked · {file} |  | bank |
-| Precautionary measure lifted: {name} circular {name}-{ref} · {file} |  | update |
-| Precautionary measure lifted: {name} circular {ref} · {file} |  | update |
-| Precautionary measure on the goods: {name} circular {name}-{ref} · {file} |  | update |
-| Precautionary measure on the goods: {name} circular {ref} · {file} |  | update |
+| Precautionary measure lifted: {name} act {name}-{ref} · {file} |  | update |
+| Precautionary measure lifted: {name} act {ref} · {file} |  | update |
+| Precautionary measure on the goods: {name} act {name}-{ref} · {file} |  | update |
+| Precautionary measure on the goods: {name} act {ref} · {file} |  | update |
 | Printed matter deposited · {file} |  | update |
 | Ready to declare · {file} |  | ready |
 | Reviewed by customs before arrival · {file} |  | notice only |
@@ -564,10 +564,10 @@ for the file's particulars.
 | Health certificate sent back to {name} · {file} |  | notice only |
 | Health certificate submitted · {file} |  | received |
 | How the goods travel · {file} |  | update |
-| Import ban lifted: {name} circular {name}-{ref} · {file} |  | update |
-| Import ban lifted: {name} circular {ref} · {file} |  | update |
-| Import ban on the goods: {name} circular {name}-{ref} · {file} |  | update |
-| Import ban on the goods: {name} circular {ref} · {file} |  | update |
+| Import ban lifted: {name} act {name}-{ref} · {file} |  | update |
+| Import ban lifted: {name} act {ref} · {file} |  | update |
+| Import ban on the goods: {name} act {name}-{ref} · {file} |  | update |
+| Import ban on the goods: {name} act {ref} · {file} |  | update |
 | Import permit needs correction · {file} |  | correction |
 | Inspection certificate submitted · {file} |  | received |
 | Insurance certificate corrected · {file} |  | update |
@@ -598,10 +598,10 @@ for the file's particulars.
 | Phytosanitary certificate needs correction · {file} |  | correction, update |
 | Phytosanitary certificate sent back to {name} · {file} |  | notice only |
 | Phytosanitary certificate submitted · {file} |  | received |
-| Precautionary measure lifted: {name} circular {name}-{ref} · {file} |  | update |
-| Precautionary measure lifted: {name} circular {ref} · {file} |  | update |
-| Precautionary measure on the goods: {name} circular {name}-{ref} · {file} |  | update |
-| Precautionary measure on the goods: {name} circular {ref} · {file} |  | update |
+| Precautionary measure lifted: {name} act {name}-{ref} · {file} |  | update |
+| Precautionary measure lifted: {name} act {ref} · {file} |  | update |
+| Precautionary measure on the goods: {name} act {name}-{ref} · {file} |  | update |
+| Precautionary measure on the goods: {name} act {ref} · {file} |  | update |
 | Proforma invoice (no commercial value) corrected · {file} |  | update |
 | Proforma invoice (no commercial value) needs correction · {file} |  | update |
 | Proforma invoice (no commercial value) submitted · {file} |  | received |

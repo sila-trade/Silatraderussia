@@ -178,8 +178,8 @@ const UNPAID: Pace[] = ["unpaid-held", "unpaid-lapsed", "unpaid-delivered", "unp
  * transport document covering two invoices, the importer adding the second as the file opens. The goods in before the
  * original bills, still with the importer's bank: the importer records the bank's shipping guarantee, the delivery order
  * is issued and the declaration filed against it, and an original goes to the agent once the bank releases them. The
- * importer a licensed plant: it gives Minpromtorg's industrial exemption certificate on its account and records Minpromtorg's exemption
- * for the shipment, which its broker claims.
+ * importer brings in process equipment: it gives Minpromtorg's conclusion on its account and records the VAT exemption for
+ * the shipment, which its broker claims.
  */
 const MORE_TURNS: Pace[] = ["line-declines", "agent-declines", "appointment-declined", "credit-declined", "amendment-declined", "amendment-rejected",
   "paper-amended", "returns-every", "broker-returns", "customs-asks-docs", "answered-in-words", "question-follow-up", "bank-asks", "reminders",
@@ -1871,8 +1871,8 @@ function entered(type: string, part?: number): Entered {
   // check sends it back, and the supplier sends it put right)
   const off = type === "INV" && pace === "invoice-differs" && !once.has("inv-differs");
   if (off) { once.add("inv-differs"); turned = true; }
-  // (each line's batch and its production and expiry dates on the invoice: the Ministry of Health releases medical,
-  // health and cosmetic products on an invoice that gives them, Resolution 340/2025 Art. 3)
+  // (each line's batch and its production and expiry dates on the invoice: food and perishable goods are identified by
+  // them, ТР ТС 022/2011 ст. 4)
   const dated = type === "INV" ? lines.map((l) => ({ ...l, batch: "B-1", produced: iso(now - 30 * DAY).slice(0, 10), expires: iso(now + 365 * DAY).slice(0, 10) })) : lines;
   // (the exceptions, docs/build/FACTS-PLAN.md step 5: the supplier's first invoice puts all the goods in another country
   // than the file, or classifies them elsewhere in their heading, or prices them under the proforma's. What the checks
@@ -2587,7 +2587,7 @@ function moveOnce(): boolean {
   // ---- the goods in before the original bills: the importer records its bank's shipping guarantee (offered beside its
   // step), and hands an original to the agent once the bank releases them
   if (pace === "shipping-guarantee" && !turned && rules.canRecordGuarantee(st, s, actor(imp))) { taking(imp, "records its bank's shipping guarantee to the carrier", () => COMMANDS.recordGuarantee(st, actor(imp), id, `SG-${step}`)); return true; }
-  // the importer a licensed plant: Minpromtorg's certificate on its account, and Minpromtorg's exemption for this shipment on the file
+  // the importer brings in process equipment: Minpromtorg's conclusion on its account, and the VAT exemption for this shipment on the file
   if (pace === "industry-exemption" && !turned && st.orgs[imp]?.member && !!s.broker && !isDeclared(s) && s.lines.length) {
     taking(imp, "gives Minpromtorg's industrial exemption certificate and records Minpromtorg's exemption for this shipment", () => {
       COMMANDS.setIndustry(st, actor(imp), { ref: `MPT-IE-${step}`, on: iso(now), codes: [s.lines[0].hs.slice(0, 6)] });
@@ -2887,9 +2887,9 @@ function moveOnce(): boolean {
   // a document rule Sila's staff add for these goods from a change the watcher found; the post's head signs it
   if (pace === "rule-added" && !turned && proformaIn && !isDeclared(s)) {
     taking("sila", "adds a document rule from a change the watcher found", () => {
-      COMMANDS.regulationChanged(st, actor("sila"), { source: "fts-news", publisher: { en: "FCS" }, title: { en: "Circulars" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 32/2026: pre-shipment inspection"], removed: [] });
+      COMMANDS.regulationChanged(st, actor("sila"), { source: "fts-news", publisher: { en: "FCS" }, title: { en: "Announcements" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Circular 32/2026: pre-shipment inspection"], removed: [] });
       COMMANDS.addRule(st, actor("sila"), { layer: "goods", type: "INSPECTION", owner: "exporter", due: "before_shipping", when: { hs: [s.lines[0].hs!.slice(0, 4)] },
-        source: { en: "FCS Circular 32/2026" }, note: { en: "A pre-shipment inspection certificate" } });
+        source: { en: "FCS letter № 32/2026" }, note: { en: "A pre-shipment inspection certificate" } });
       COMMANDS.decideRegChange(st, actor("sila"), st.regChanges![0].id, "rules_changed", "A pre-shipment inspection is now asked for these goods", [st.rules.at(-1)!.id]);
     });
     return true;
@@ -3481,7 +3481,10 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if (!s.cancelled && ["filed", "audited", "released"].includes(s.declaration.state)) for (const x of wcoProblems(s)) problems.push(`the WCO dataset: ${x}`);
   // (a plant's inputs under Minpromtorg's exemption: the estimate charges nothing on the lines it covers; goods of EAEU or Arab
   // origin owe none anyway)
-  if ((pace === "industry-exemption" || pace === "duty-exempt") && turned && !s.cancelled && s.dutyExempt?.basis !== "repaired" && sheetDuty(st, s).each.some((x) => !x.exempt && !x.free && s.dutyExempt?.codes.some((c) => x.tariff?.code.startsWith(c)))) problems.push(`the ${s.dutyExempt?.basis} exemption leaves a line it covers in the duty estimate`);
+  // (an exemption from duty leaves no covered line in the duty estimate; the process equipment's is from VAT: its lines
+  // keep their duty, НК РФ ст. 150 п. 7)
+  if ((pace === "industry-exemption" || pace === "duty-exempt") && turned && !s.cancelled && s.dutyExempt?.basis !== "repaired" && s.dutyExempt?.basis !== "industry" && sheetDuty(st, s).each.some((x) => !x.exempt && !x.free && s.dutyExempt?.codes.some((c) => x.tariff?.code.startsWith(c)))) problems.push(`the ${s.dutyExempt?.basis} exemption leaves a line it covers in the duty estimate`);
+  if (pace === "industry-exemption" && turned && !s.cancelled && s.dutyExempt?.basis === "industry" && sheetDuty(st, s).each.some((x) => x.exempt)) problems.push("the VAT exemption for process equipment took the duty off its lines");
   if (pace === "duty-exempt" && !turned) problems.push("the walk never recorded the exemption");
   // drawn under the earlier file's credit: what it drew comes off what the credit has left
   // the financing granted by the bank under its reference

@@ -99,8 +99,8 @@ export const forAgency = (st: Pick<State, "docs">, s: Shipment, o?: Org) =>
 
 /**
  * The bodies whose release the file's goods need besides customs, one per authority: the agencies on Sila the file
- * reaches, and each other body the tariff names for its goods (CCL Art. 24: restricted goods are released only on the
- * competent authority's approval), whether or not it works on Sila.
+ * reaches, and each other body the tariff names for its goods (ТК ЕАЭС ст. 7, 118: goods under prohibitions and
+ * restrictions are released once they are met), whether or not it works on Sila.
  */
 export function deciders(st: Pick<State, "docs" | "orgs">, s: Shipment): { id: string; org?: Org; name: Bi }[] {
   // (none in the MVP: no agency on Sila, and what a body decides after the filing isn't Sila's to know)

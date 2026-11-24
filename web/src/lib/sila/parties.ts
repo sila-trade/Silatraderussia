@@ -75,8 +75,8 @@ export const PARTY: Record<PartyRole, Party> = {
 
 /**
  * The papers a company gives Sila to be verified, by its role and where it is. Every eBL record on Sila must show who
- * made it and who received it (Law 20/2014, Art. 9(c)) and binds the company only when its own people, or someone it
- * authorised, made it (Art. 11), signing as themselves (Art. 19): so each company shows who it is and who signs for it.
+ * made it and who received it, and binds the company only when its own people, or someone it authorised, made it,
+ * signing as themselves (ГК РФ ст. 53, 182, 185; 63-ФЗ ст. 6, 9): so each company shows who it is and who signs for it.
  * Then what its role needs: a customs representative's entry in the register, a carrier's terms of carriage, a ship
  * agent's appointment by the carrier, a bank's licence. A foreign supplier gives its registry
  * extract here, and its signatory and bank account on its supplier checklist (kyb.ts).
@@ -100,7 +100,7 @@ export function partyPapers(role: PartyRole, country: string = HOME.country): Do
 }
 
 /**
- * Who signs for a company on its request links: the names its authority to sign gives (Law 20/2014, Art. 11, 19), and
+ * Who signs for a company on its request links: the names its authority to sign gives (ГК РФ ст. 53, 185), and
  * the signatory a foreign supplier gave on its checklist. Empty: Sila holds no names yet, and the signer types theirs.
  */
 /** Whether a name on a document (the shipper on a transport document, by its legal name) is this company's: its legal
@@ -307,7 +307,7 @@ export function acceptRulebook(o: Org, person: string, at: string) {
   o.eblTerms ??= at;
 }
 
-/** The eBL terms every issuer and holder accepts: dealing electronically is by agreement (Law 20/2014, Art. 4–5). */
+/** The eBL terms every issuer and holder accepts: dealing electronically is by agreement (ГК РФ ст. 160 п. 2, ст. 434 п. 2; 63-ФЗ ст. 6 ч. 2). */
 export const EBL_TERMS_BASIS: Cite[] = [...etl(), ...mar("146"), ...cite("uncitral-mletr")];
 
 /**

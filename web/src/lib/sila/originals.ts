@@ -11,7 +11,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 export { ORIGINAL_CERTS };
 /**
  * What goes on paper whatever else is electronic: the certificates an agency takes as originals, and a bill of exchange.
- * Russia's electronic transactions law leaves bills of exchange to paper (Law 20 of 2014, Art. 2): the buyer accepts the
+ * A bill of exchange is a paper document (48-ФЗ of 11.03.1997; the Uniform Law on bills of exchange, Geneva 1930): the buyer accepts the
  * draft by signing it, and an unpaid one is protested on it (the owner, 6 November). With an eBL, they still reach the
  * importer's bank by courier.
  */

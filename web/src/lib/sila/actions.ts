@@ -1030,7 +1030,8 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   const kw = tariffLines(d.lines ?? [...(d.codes ?? []), ...others.flatMap((o) => o.codes)].map((hs) => ({ hs })));
   need(!!kw || !tariffReady(), "goods_from_tariff", "Pick the goods from the ТН ВЭД ЕАЭС, line by line", "Выберите товары по ТН ВЭД ЕАЭС, позиция за позицией");
   notProhibited(kw);
-  // nor goods of an origin the law bars outright (the boycott law): the importer states the origin as it opens the file
+  // nor goods of an origin the law bars outright (a prohibition on every good of named countries): the importer states the
+  // origin as it opens the file
   const barred = barredOrigin(d.country);
   need(!barred, "prohibited", `${barred?.what.en} (${barred ? citeText(barred.cite).en : ""})`);
   const goods = kw ? goodsName(kw) : d.goods ?? { en: "", ru: "" };
@@ -2422,7 +2423,7 @@ export function issueBl(st: State, a: Actor, shipId: string, kind: BlKind, accep
  * The holder passes the eBL's title on, to whoever may take it next (parties.ts titleNext: the bill's form and how the
  * goods are paid for), or a bank returns it to whoever presented it. A bank does so under its own reference: honouring,
  * releasing or refusing is its decision, in its own system; Sila records it. Both companies must be verified on Sila
- * and have accepted its eBL terms (Law 20/2014, Art. 4).
+ * and have accepted its eBL terms (dealing electronically by the parties' agreement: ГК РФ ст. 160 п. 2, ст. 434 п. 2).
  */
 export function transferEbl(st: State, a: Actor, shipId: string, docId: string, to: string, ref = "", note = "", acceptTerms = false, maturity?: string) {
   const s = ship(st, shipId);
@@ -5650,7 +5651,7 @@ const signerNames = (ns?: string[]) => [...new Set((ns ?? []).map((n) => n.trim(
 
 /**
  * A company that acts from request links gives, with the paper naming who signs for it, those people's names: its
- * signer on a link picks one (Law 20/2014, Art. 11, 19).
+ * signer on a link picks one (who acts for a company: ГК РФ ст. 53, 185).
  */
 function paperSigners(st: State, a: Actor, type: DocType, d?: PaperDetails) {
   if (!NAMES_SIGNERS.includes(type)) return;
@@ -5976,8 +5977,8 @@ export function setCustomsCode(st: State, a: Actor, code: string) {
 }
 
 /**
- * The importer's conclusion from the Ministry of Industry and Trade on technological equipment (a licensed plant's inputs,
- * exempt from duty: НК РФ ст. 150 п. 7): its number, the day issued, and the tariff codes or
+ * The importer's conclusion from the Ministry of Industry and Trade on technological equipment with no Russian analogue
+ * (its import exempt from VAT: НК РФ ст. 150 п. 7; ПП РФ № 372): its number, the day issued, and the tariff codes or
  * headings it lists, as the importer gives them; or none. Minpromtorg's to grant; Sila keeps it as the importer states it.
  */
 export function setIndustry(st: State, a: Actor, cert: { ref: string; on: string; codes: string[] } | null) {

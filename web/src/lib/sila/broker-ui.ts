@@ -80,7 +80,7 @@ export const GOODS_UI = {
   atApproximateExchangeRates: b("At approximate exchange rates.", "По приблизительным курсам валют."),
   checkingTnved: b("checking the ТН ВЭД", "проверяем ТН ВЭД ЕАЭС"),
   confirmTheCodes: b("Confirm the codes", "Подтвердить коды"),
-  customsValueCif: b("Customs value (CIF)", "Таможенная стоимость (CIF)"),
+  customsValueCif: b("Customs value", "Таможенная стоимость"),
   estimatedDuty: b("Estimated duty", "Оценка пошлины"),
   freight: b("Freight", "Фрахт"),
   fromTheSupplierSInvoice: b("From the supplier's invoice, against the EAEU's tariff.", "По инвойсу поставщика, сверено с ТН ВЭД ЕАЭС."),

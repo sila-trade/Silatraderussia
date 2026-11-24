@@ -94,8 +94,8 @@ export const ONLY: Partial<Record<DocType, { lines: (keyof ReadLine)[] }>> = {
 /** The fields the reader reads of a type, and keeps: its table's rows (doc-fields.ts), each under the reader's own name. */
 export const scalarsOf = (type: DocType, _kind?: EntryKind): Scalar[] => readsOf(type).filter((k): k is Scalar => k in F);
 export const LINE_FIELDS: Record<"invoice" | "packing" | "origin", (keyof ReadLine)[]> = {
-  // (a batch and its dates where the invoice gives them: the Ministry of Health releases medical, health and cosmetic
-  // products on an invoice that does, Resolution 340/2025 Art. 3, and its form asks them; manual run 5, M61)
+  // (a batch and its dates where the invoice gives them: food and perishable goods are identified by them, ТР ТС 022/2011
+  // ст. 4, and the form asks them; manual run 5, M61)
   invoice: ["desc", "hs", "qty", "unit", "unitPrice", "value", "origin", "packages", "netKg", "grossKg", "batch", "produced", "expires", "model", "year"],
   packing: ["desc", "hs", "packages", "kind", "netKg", "grossKg", "batch", "produced", "expires", "model"],
   origin: ["desc", "hs", "origin"],

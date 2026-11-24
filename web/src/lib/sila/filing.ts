@@ -10,7 +10,7 @@ export { paidAtEntry } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, SALE_CHECKS } from "./view";
 import { clock } from "./env";
-import { kgPer } from "./units";
+import { COUNTS, kgPer, unitKey } from "./units";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 import { customsFee, importVat } from "./payments";
 import { dutyEstimate, FX_CBR, hasRate, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
@@ -97,10 +97,28 @@ export function sheetDuty(st: State, s: Shipment) {
   // (goods returned after repair abroad: the duty falls only on the value the repair added, a share of the invoice's)
   const ex = s.dutyExempt, total = inv?.total ?? (inv?.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0);
   const share = ex?.basis === "repaired" && ex.added !== undefined && total > 0 ? Math.min(1, ex.added / total) : 1;
-  const est = dutyEstimate(inv?.lines?.length ? goodsLines(st, s) : [], { currency: inv?.currency?.trim().toUpperCase() || s.currency }, valueUplift(customsValue(st, s)) * share, ex && ex.basis !== "repaired" ? ex.codes : [],
-    makers(st, s));
+  // (every basis but the process equipment's exempts the duty on its codes: that one exempts the VAT only, НК РФ ст. 150
+  // п. 7, sheetVat)
+  const free = ex && ex.basis !== "repaired" && ex.basis !== "industry" ? ex.codes : [];
+  const est = dutyEstimate(inv?.lines?.length ? goodsLines(st, s) : [], { currency: inv?.currency?.trim().toUpperCase() || s.currency }, valueUplift(customsValue(st, s)), free,
+    makers(st, s), share);
   // (duty paid at the goods' first point of entry into the EAEU: none here)
   return paidAtEntry(st, s) ? { ...est, rub: 0, each: est.each.map((x) => ({ ...x, rub: 0 })) } : est;
+}
+
+/** The bases under which the lines they cover pay no import VAT: process equipment (НК РФ ст. 150 п. 7), humanitarian and
+ * charitable aid (ст. 150 п. 1), goods re-imported (ТК ЕАЭС гл. 29: without duties and taxes). */
+const VAT_FREE: readonly string[] = ["industry", "charity", "returned"];
+/**
+ * Sila's estimate of the import VAT (НК РФ ст. 160 п. 1, ст. 164 п. 3): 22 % of each line's customs value with its duty,
+ * none on a line the file's exemption frees of VAT. Undefined until the duty is estimated.
+ */
+export function sheetVat(st: State, s: Shipment): number | undefined {
+  const est = sheetDuty(st, s);
+  if (!est.rated) return undefined;
+  const ex = s.dutyExempt, lines = docOf(st, s, "INV")?.lines?.length ? goodsLines(st, s) : [];
+  const free = (i: number) => !!ex && VAT_FREE.includes(ex.basis) && ex.codes.some((c) => !!lines[i]?.hs && lines[i].hs.startsWith(c));
+  return Math.round(est.each.reduce((a, x, i) => a + (free(i) ? 0 : importVat(x.valueRub, x.rub)), 0) * 100) / 100;
 }
 
 /**
@@ -122,7 +140,8 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
   if (!est.each.length) return undefined;
   // a body's duty exemption for the shipment: none on the lines it covers (customs applies it on the declaration); goods
   // returned after repair, the duty on the value the repair added
-  const ex = s.dutyExempt, named = ex ? DUTY_BASIS[ex.basis].name : undefined;
+  // (the process equipment's exemption is from VAT, not duty: the duty is said as for any file, sheetVat)
+  const ex = s.dutyExempt?.basis === "industry" ? undefined : s.dutyExempt, named = ex ? DUTY_BASIS[ex.basis].name : undefined;
   if (ex?.basis === "repaired") return est.rated ? tx(`${fmtHome(est.rub, "en")}, on the value the repair added (${inSentence(named!.en)} ${ex.ref})`, `${fmtHome(est.rub, "ru")} — на стоимость, добавленную ремонтом (${ruOf(named!)} ${ex.ref})`)
     : inLang(tx, msg("filing.dutySaid.2", { named: { text: named!, noun: true }, ref: { code: `${ex.ref}` } }));
   if (ex && named && est.each.some((x) => x.exempt)) {
@@ -264,11 +283,11 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
         : `${v.invoice.currency} ${fmtAmount(v.invoice.amount, v.invoice.currency, lang)}`, from: inv },
       { k: tx("Freight", "Фрахт (ДТС-1)"), ...part(v.freight) },
       { k: tx("Insurance", "Страхование (ДТС-1)"), ...part(v.insurance) },
-      { k: tx("Customs value (CIF), approximate", "Таможенная стоимость (гр. 45), приблизительно"), v: v.invoice && v.rated ? `${fmtHome(v.rub, lang)}${v.complete ? "" : tx(" without the freight", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
+      { k: tx("Customs value (box 45), approximate", "Таможенная стоимость (гр. 45), приблизительно"), v: v.invoice && v.rated ? `${fmtHome(v.rub, lang)}${v.complete ? "" : tx(" without the freight", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
       { k: tx("Duty, Sila's estimate", "Пошлина, оценка Sila (гр. 47)"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: pref ? coo : undefined },
       // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
       ...(HOME.country === "RU" ? [
-        { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetDuty(st, s).rated ? `${fmtHome(importVat(v.rub, sheetDuty(st, s).rub), lang)} (22 %)` : "—" },
+        { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVat(st, s) !== undefined ? `${fmtHome(sheetVat(st, s)!, lang)} (22 %)` : "—" },
         { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub), lang) : "—" },
       ] : []),
     ],
@@ -283,19 +302,6 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const groups: SheetGroup[] = ["declaration", "parties", "transport", "goods", "value", "documents"];
   return rows.flatMap((rs, i) => rs.map((r) => ({ ...r, group: groups[i] })));
 }
-
-// what an invoice prints for each of the tariff's units of quantity
-const COUNTED: Record<string, RegExp> = {
-  // (live animals are counted by the head)
-  unit: /^(pcs?|pieces?|items?|units?|nos?|ea|each|sets?|pce|c62|h87|heads?|hd)$/,
-  litre: /^(l|lt|ltrs?|litres?|liters?)$/,
-  "m²": /^(m2|m²|sqm|sq\.? ?m|mtk)$/,
-  "m³": /^(m3|m³|cbm|mtq)$/,
-  metre: /^(m|mtrs?|metres?|meters?|lm)$/,
-  carat: /^(ct|cts|carats?)$/,
-  pairs: /^(pairs?|prs?)$/,
-  "1,000 kWh": /^mwh$/,
-};
 
 /**
  * Each goods line's packages and weights as the declaration states them, with the totals: the packing list's line, else
@@ -409,15 +415,15 @@ export function tariffQty(l: Line, packed?: Packed): { qty: number; unit: Bi } |
   const t = lineOf(l.hs);
   if (!t) return;
   const unit = t.unit;
-  const key = unit.en, u = (l.unit ?? "").trim().toLowerCase().replace(/\.$/, "");
+  const key = unit.en, u = unitKey(l.unit);
   const net = packed?.netKg || l.netKg;
   if (key === "kg") {
     const qty = net || l.qty * (kgPer(l.unit) ?? 0);
     return qty ? { qty, unit } : undefined;
   }
   if (key === "packages") { const qty = packed?.packages || l.packages; return qty ? { qty, unit } : undefined; }
-  if (key === "1,000 pieces") return COUNTED.unit.test(u) && l.qty ? { qty: l.qty / 1000, unit } : undefined;
-  return COUNTED[key]?.test(u) && l.qty ? { qty: l.qty, unit } : undefined;
+  if (key === "1,000 pieces") return COUNTS.unit.test(u) && l.qty ? { qty: l.qty / 1000, unit } : undefined;
+  return COUNTS[key]?.test(u) && l.qty ? { qty: l.qty, unit } : undefined;
 }
 
 /** A tariff unit as a count says it: "700 units", "1 pair", "2.5 thousand pieces"; the unit itself stays the tariff's

@@ -5,6 +5,7 @@ import { CORE } from "./tariff-core";
 import { fabricating } from "./env";
 import { authorityOf, BODY, BODY_BY_CODE, type BodyId, bodyName, bodyShort, INSTRUMENT } from "./law";
 import { antiDumping } from "./regulation/antidumping";
+import { COUNTS, kgPer, unitKey } from "./units";
 import type { Line, Shipment } from "./types";
 
 /**
@@ -928,40 +929,82 @@ const USUAL = ["CNY", "USD", "EUR", HOME.currency.code, "AED", "INR", "TRY", "KZ
 export const currencies = () => { const all = Object.keys(table()); return [...new Set([...USUAL, ...all.filter((c) => !USUAL.includes(c)).sort()])]; };
 
 /**
- * One goods line against the ТН ВЭД: the line, its rate here, the agencies it needs, and the duty on its value.
- * `exempt`: a plant's input under the VAT exemption for process equipment for the shipment (НК РФ ст. 150 п. 7).
+ * A specific duty as the ЕТТ writes it in a line's note: "0,06 евро за 1 кг" (the line's whole duty, where the tariff
+ * gives no rate), "но не менее 1 евро за 1 кг" (the rate, but at least this much), "плюс 0,02 евро за 1 кг" (on top of
+ * the rate), "либо 12,5, но не менее 0,6 евро за 1 см объема двигателя, в зависимости от того, какая … ниже" (the lower
+ * of the rate and a second rate held to this minimum). In euros or US dollars, per a unit of the goods.
  */
+export type SpecificUnit = "kg" | "pairs" | "litre" | "metre" | "unit" | "cm3";
+export type Specific = { how: "only" | "min" | "plus" | "lower"; amount: number; currency: "EUR" | "USD"; per: number; unit: SpecificUnit; second?: number };
+const SPECIFIC = /(\d+(?:[.,]\d+)?)\s*(евро|доллар\S*\s+США)\s+за\s+(\d+(?:[.,]\d+)?)?\s*(кг|пар\S*|л|м|шт|см³?|см3)(?=[\s,.]|$)/;
+const number = (x: string) => Number(x.replace(",", "."));
+export function specificOf(rate: number | null, note: string): Specific | undefined {
+  const m = SPECIFIC.exec(note);
+  if (!m) return undefined;
+  const how = rate === null ? "only" : /^плюс/.test(note) ? "plus" : /^либо/.test(note) ? "lower" : /не менее/.test(note) ? "min" : undefined;
+  if (!how) return undefined;
+  const unit: SpecificUnit = m[4] === "кг" ? "kg" : m[4] === "л" ? "litre" : m[4] === "м" ? "metre" : m[4] === "шт" ? "unit" : m[4].startsWith("пар") ? "pairs" : "cm3";
+  const second = how === "lower" ? /^либо\s+(\d+(?:[.,]\d+)?)/.exec(note)?.[1] : undefined;
+  return { how, amount: number(m[1]), currency: m[2] === "евро" ? "EUR" : "USD", per: m[3] ? number(m[3]) : 1, unit, ...(second ? { second: number(second) } : {}) };
+}
 /**
- * Lines whose tariff rate customs has postponed, with the instrument that did. None under the ЕТТ ЕАЭС: a rate the
- * Commission suspends or lowers for a time is in the ЕТТ's own notes, which the tariff file applies to the day it was
- * built (scripts/tariff/ru, notes_ett.py).
+ * A line's quantity in a specific duty's unit: its net weight for a duty per kilogram (or its quantity, where the invoice
+ * counts it in kilos or tonnes), its quantity where the invoice counts it in the duty's unit. None for a duty per cubic
+ * centimetre of an engine's volume (the file doesn't record it) or where the invoice counts the goods another way.
  */
-export const POSTPONED: Record<string, string> = {};
-export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false, who?: Who) {
+export function specificQty(l: Pick<Line, "qty" | "unit" | "netKg">, unit: SpecificUnit): number | undefined {
+  if (unit === "kg") return l.netKg || (kgPer(l.unit) && l.qty ? l.qty * kgPer(l.unit)! : undefined);
+  if (unit === "cm3") return undefined;
+  return COUNTS[unit]?.test(unitKey(l.unit)) && l.qty ? l.qty : undefined;
+}
+/** Why a line's specific duty can't be estimated: no engine volume, no quantity in its unit, no Bank of Russia rate for its currency. */
+export type SpecificOpen = "engine" | "qty" | "rate";
+
+/**
+ * One goods line against the ТН ВЭД: the line, its rate here, the agencies it needs, and Sila's estimate of the duty
+ * (ЕТТ ЕАЭС; ТК ЕАЭС ст. 51, 52 on the customs value): the ad valorem rate on the line's customs value, its specific duty
+ * on its quantity at the Bank of Russia's rate, or both as the ЕТТ combines them (specificOf). A line the estimate can't
+ * cover (a code the tariff doesn't hold, a specific duty without its quantity) is left out of it and says why: never a
+ * stand-in rate. `uplift`: what the freight and insurance the price leaves out add to the value (value.ts); `share`, the
+ * part of the value the duty falls on (goods returned after processing abroad: the value the processing added).
+ * `exempt`: an exemption from duty the file claims on the line's code (exemptions.ts).
+ */
+export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false, who?: Who, uplift = 1, share = 1) {
   const t = lineOf(l.hs);
   // the EAEU's tariff preference (Договор о ЕАЭС ст. 36), on its document of origin: goods of a developing country that
-  // the Commission's list covers pay 75% of the ЕТТ's rate, of a least developed one none. A line the list names only in
-  // part ("из") is estimated at the full rate: whether the goods are the ones it names is customs' to say
+  // the Commission's list covers pay 75% of the ЕТТ's rates, of a least developed one none. A line the list names only
+  // in part ("из") is estimated at the full rates: whether the goods are the ones it names is customs' to say
   const group = originGroup(l.origin);
   const pref = group !== "other" && t?.pref?.[group] === "whole" ? group : undefined, free = pref === "least";
-  // a specific duty, or a rate customs has postponed, is estimated at the general 5%
-  const postponed = !free && !exempt && l.hs ? POSTPONED[l.hs] : undefined;
-  const full = postponed ? 5 : t?.rate ?? 5;
-  const rate = free || exempt ? 0 : pref === "developing" ? Math.round(full * 75) / 100 : full;
+  const part = free || exempt ? 0 : pref === "developing" ? 0.75 : 1;
+  const valueRub = toRub(l.value, l.currency ?? s.currency) * uplift * share;
+  const spec = t ? specificOf(t.rate, t.note) : undefined;
+  const advalorem = ((t?.rate ?? 0) / 100) * valueRub;
+  let duty: number | undefined = t ? advalorem : undefined, open: SpecificOpen | undefined, minimumOpen: SpecificOpen | undefined, qty: number | undefined;
+  if (spec) {
+    qty = specificQty(l, spec.unit);
+    const specRub = qty !== undefined && hasRate(spec.currency) ? (toRub(spec.amount, spec.currency) * qty * share) / spec.per : undefined;
+    const why: SpecificOpen = spec.unit === "cm3" ? "engine" : qty === undefined ? "qty" : "rate";
+    if (spec.how === "only") { duty = specRub; open = specRub === undefined ? why : undefined; }
+    else if (spec.how === "plus") { duty = specRub === undefined ? undefined : advalorem + specRub; open = specRub === undefined ? why : undefined; }
+    // (the rate holds where the minimum can't be worked out: what is estimated is the least the line owes)
+    else if (spec.how === "min") { duty = specRub === undefined ? advalorem : Math.max(advalorem, specRub); minimumOpen = specRub === undefined ? why : undefined; }
+    else { const second = specRub === undefined ? undefined : Math.max(((spec.second ?? 0) / 100) * valueRub, specRub); duty = second === undefined ? undefined : Math.min(advalorem, second); open = second === undefined ? why : undefined; }
+  }
   // an anti-dumping duty in force on the line's code and origin, on the same value, on top of the tariff's
   // (regulation/antidumping.ts): a tariff preference doesn't lift it, and whether an exemption covers it too is
   // customs' to decide, so it stays in the estimate
   const ad = who ? antiDumping(l.hs, l.origin, who.names, who.day) : undefined;
+  const rate = t?.rate === null || t?.rate === undefined ? 0 : Math.round(t.rate * part * 100) / 100;
   return {
-    tariff: t, pref, free, rate, exempt: exempt && !free, specific: !free && !exempt && !!t && t.rate === null, postponed,
+    tariff: t, pref, free, rate, exempt: exempt && !free, specific: spec, open, minimumOpen, qty,
     agencies: agencyNames(t?.agencies ?? []), prohibited: t ? barredBy(t) : [], antiDumping: ad,
-    rub: Math.round(toRub(l.value, l.currency ?? s.currency) * (rate + (ad?.rate ?? 0)) * 10) / 1000,
+    /** the line's customs value in roubles, as the duty is worked out on it */
+    valueRub: Math.round(valueRub * 100) / 100,
+    /** the duty estimated (none where the line is left out: `open`, or no tariff line) */
+    rub: Math.round(((duty ?? 0) * part + ((ad?.rate ?? 0) / 100) * valueRub) * 1000) / 1000,
+    estimated: duty !== undefined,
   };
-}
-/** A postponed rate, in words: what the tariff says, that customs put it off, and what Sila estimates meanwhile. */
-export function postponedSaid(law: string, rate?: number | null): Bi {
-  const by = INSTRUMENT[law]?.short ?? { en: law };
-  return { en: `The tariff's ${rate ?? 100}% is postponed until further notice (${by.en}): estimated at 5% until customs' tariff gives the rate it charges.` };
 }
 /** Who made or sold the goods (the certificate of origin's producer, then the exporter) and the day, for the anti-dumping duties. */
 export type Who = { names: string[]; day: string };
@@ -974,9 +1017,17 @@ export type Who = { names: string[]; day: string };
  * `who`: who made or sold the goods, and the day, for an anti-dumping duty in force (without it, none is added); each
  * line's own where the file's suppliers differ (filing.ts makers).
  */
-export function dutyEstimate(lines: Line[], s: Pick<Shipment, "currency">, uplift = 1, exempt: string[] = [], who?: Who | ((l: Line, at: number) => Who)) {
-  const each = lines.map((l, i) => { const x = dutyLine(l, s, exempt.some((c) => !!l.hs && l.hs.startsWith(c)), typeof who === "function" ? who(l, i) : who); return uplift === 1 ? x : { ...x, rub: Math.round(x.rub * uplift * 1000) / 1000 }; });
-  return { rub: Math.round(each.reduce((a, x) => a + x.rub, 0) * 1000) / 1000, unknown: each.filter((x) => !x.tariff).length, each, rated: lines.every((l) => hasRate(l.currency ?? s.currency)) && hasRate(s.currency) };
+/** A line's duty rate as the declaration sheet shows it: the ЕТТ's percentage, its specific duty as the ЕТТ writes it, or
+ * both as it combines them; "?" where the estimate leaves the line out. */
+export const dutyRateText = (x: ReturnType<typeof dutyLine>) =>
+  `${x.specific?.how === "only" ? x.tariff!.note : `${x.rate}%${x.specific ? `, ${x.tariff!.note}` : ""}`}${!x.tariff || !x.estimated ? "?" : ""}`;
+/** The line's estimate is short of the duty it may owe: no tariff line, no specific duty worked out, or a minimum not checked. */
+export const dutyUnsure = (x: ReturnType<typeof dutyLine>) => !x.free && (!x.tariff || !x.estimated || !!x.minimumOpen);
+
+export function dutyEstimate(lines: Line[], s: Pick<Shipment, "currency">, uplift = 1, exempt: string[] = [], who?: Who | ((l: Line, at: number) => Who), share = 1) {
+  const each = lines.map((l, i) => dutyLine(l, s, exempt.some((c) => !!l.hs && l.hs.startsWith(c)), typeof who === "function" ? who(l, i) : who, uplift, share));
+  return { rub: Math.round(each.reduce((a, x) => a + x.rub, 0) * 1000) / 1000, unknown: each.filter((x) => !x.tariff).length, open: each.filter((x) => x.tariff && !x.estimated).length, each,
+    rated: lines.every((l) => hasRate(l.currency ?? s.currency)) && hasRate(s.currency) };
 }
 
 /**

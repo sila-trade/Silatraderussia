@@ -43,7 +43,7 @@ const SELLER_INSURES = ["CIF", "CIP"];
  */
 export function needed(x: Shape): Needed[] {
   const out: Needed[] = [
-    // customs declares from the commercial invoice; the original is attached (CCL Art. 27(1)); export clearance at origin
+    // customs declares from the commercial invoice; it is among the declaration's documents (ТК ЕАЭС ст. 108); export clearance at origin
     // needs it before the goods leave (Incoterms A7)
     { doc: "commercial invoice", from: "supplier", when: "before_shipping", cite: [r("eaeu-customs-code", "108"), r("icc-incoterms-2020", "A7")] },
     // (no packing list as the file opens: the commercial invoice decides it, asked once the invoice doesn't give each
@@ -54,7 +54,7 @@ export function needed(x: Shape): Needed[] {
     // preference only (EAEU Treaty Art. 36; Решение Совета ЕЭК № 60, пп. 24, 27, 65); for other goods the invoice states
     // the origin
     ...(x.origin === "preference" ? [{ doc: "certificate of origin", from: "supplier" as From, when: "before_shipping" as When, cite: [r("eaeu-treaty", "36"), r("eec-60-2018", "A1-24", "A1-65")] }] : []),
-    // the broker's appointment by the importer: the broker clears on it (CCL Art. 110)
+    // the broker's appointment by the importer: the broker clears on it (ТК ЕАЭС ст. 405)
     { doc: "broker's appointment", from: "importer", when: "before_declaration", cite: [r("eaeu-customs-code", "405")] },
     // the proforma, before any payment: the importer's bank takes it with the credit application or the transfer (S3)
     { doc: "proforma invoice", from: "supplier", when: "before_shipping", cite: [r("icc-ucp600", "4")] },
@@ -68,7 +68,7 @@ export function needed(x: Shape): Needed[] {
   // the importer's side to take the goods from the terminal once customs releases them: by sea and air; by road the
   // carrier presents the goods at the border (S13, §5). The declaration doesn't wait for it (ТК ЕАЭС ст. 104, 114)
   if (x.mode !== "land") out.push({ doc: "delivery order", from: "importer side", when: "on_arrival", cite: [r("ru-ktm", "147"), r("eaeu-customs-code", "104", "114")] });
-  // the freight the buyer pays its carrier enters the customs value (CIF): its invoice where the buyer books the main
+  // the freight the buyer pays its carrier enters the customs value (to the place of arrival in the Union): its invoice where the buyer books the main
   // carriage (Incoterms B4)
   if (BUYER_CARRIES.includes(x.incoterm)) out.push({ doc: "freight invoice", from: "carrier", when: "before_declaration", cite: [r("icc-incoterms-2020", "B4")] });
   // the seller insures under CIF and CIP, and gives the buyer the certificate (Incoterms A5)

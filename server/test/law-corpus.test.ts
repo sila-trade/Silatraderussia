@@ -207,7 +207,7 @@ describe("the registry's connections", () => {
 
   it("every law the document guide, the library and the checklist name in a citation is in the corpus, at an article its text has", () => {
     const named = INSTRUMENTS.flatMap((i) => [i.short.en, spellOut(i.short.en)].map((n) => ({ n, id: i.id })));
-    // the instrument a citation names: by its short name, the start of it, or the numbered end of it ("Law 20/2014")
+    // the instrument a citation names: by its short name, the start of it, or the numbered end of it ("№ 289-ФЗ")
     const lawOf = (name: string) => [...new Set(named.filter((x) => x.n === name || x.n.startsWith(`${name} `) || (/\d/.test(name) && x.n.endsWith(name))).map((x) => x.id))];
     const texts: string[] = [];
     const walk = (x: unknown) => { if (typeof x === "string") texts.push(x); else if (x && typeof x === "object") Object.values(x).forEach(walk); };

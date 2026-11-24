@@ -6,7 +6,7 @@ import type { LineReference } from "./kb";
 import { BODY, bodyName } from "./law";
 import { measureSaid } from "./regulation/antidumping";
 import { triggerText, type Requirement } from "./regulation";
-import { codeName, dotted, type TnvedLine, lineName, postponedSaid, type PrefGroup } from "./tariff";
+import { codeName, dotted, type TnvedLine, lineName, type PrefGroup } from "./tariff";
 import { specificDutyWords } from "./watch-words";
 
 // The library's pages (components/sila/kb.tsx), as data: one tariff line with everything Sila applies to it. The
@@ -57,8 +57,9 @@ export function lineCard(r: LineReference) {
     where,
     duty: {
       label: b("Customs duty", "Таможенная пошлина"),
-      value: line.rate === null ? specificDutyWords(line.note) : fragment(msg("libraryPage.lineCard.1", { rate: { code: `${line.rate}` } })),
-      postponed: r.postponed ? postponedSaid(r.postponed, line.rate) : undefined,
+      value: line.rate === null ? specificDutyWords(line.note)
+        : line.note ? fragment(msg("libraryPage.rateWithNote", { rate: { code: `${line.rate}` }, note: { code: line.note } }))
+        : fragment(msg("libraryPage.lineCard.1", { rate: { code: `${line.rate}` } })),
       note: line.pref ? prefNote(line.pref) : undefined,
     },
     released: { label: b("Released by", "Выпуск разрешает"), value: r.agencies.length ? listBi(r.agencies, { and: false }) : b("Customs alone", "Только таможня"), conformity: r.conformity },

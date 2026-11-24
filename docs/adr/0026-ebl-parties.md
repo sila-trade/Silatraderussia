@@ -7,13 +7,13 @@ passes between companies Sila hasn't verified, or along a path no rule sets, is 
 should rely on.
 
 **Decision.**
-- **Roles from the law.** `parties.ts` names each party by what the law makes it (Maritime Commercial Law 28/1980,
-  Art. 136–139, 176–178, 184–185; UCP 600; URC 522): supplier (shipper), forwarder, shipping line, NVOCC, ship agent,
+- **Roles from the law.** `parties.ts` names each party by what the law makes it (КТМ РФ, ст. 142–146,
+  236–237; UCP 600; URC 522): supplier (shipper), forwarder, shipping line, NVOCC, ship agent,
   bank, importer, broker; a company's role follows from what Sila holds about it (`roleOf`).
 - **Papers by role, each with its article.** `partyPapers` lists what each gives to be verified and `PAPER_BASIS` why:
-  who it is and who signs for it (Law 20/2014, Art. 9, 11, 19), and what its role adds: a carrier's terms of carriage
-  with its SMDG code or SCAC, a ship agent's register entry (Art. 139) and its carrier's appointment, a bank's licence
-  with its BIC and LEI (Law 106/2013, Art. 8). The identifiers are checked in their standard's form; the registers are
+  who it is and who signs for it (129-ФЗ ст. 5, 6; 63-ФЗ ст. 6), and what its role adds: a carrier's terms of carriage
+  with its SMDG code or SCAC, a ship agent's appointment by its carrier (КТМ РФ ст. 236, 237), a bank's licence
+  with its BIC and LEI (86-ФЗ ст. 4; 115-ФЗ ст. 7). The identifiers are checked in their standard's form; the registers are
   for due diligence and the reviewer. These parties join through a request link, claim the account and give their
   papers; the reviewer decides. Sign-up is unchanged.
 - **Title along one path.** `titleNext` gives who may take the eBL next from its holder: none for a straight bill;
@@ -22,7 +22,7 @@ should rely on.
   The holder may skip ahead, never past such a bank. `transferEbl` refuses any other move; a bank's move carries its own
   reference, and a bank that refuses returns the bill to its presenter with the reasons (UCP 600, Art. 16). Both
   companies must be verified and have accepted Sila's eBL terms, the agreement the eBL rests on while Russia has no
-  MLETR (Law 20/2014, Art. 2, 4). The seller names its own bank on the file (`nameSellerBank`).
+  MLETR (ГК РФ ст. 160 п. 2, ст. 434 п. 2). The seller names its own bank on the file (`nameSellerBank`).
 - **Seats.** A carrier, ship agent or bank registered on Sila works in the trade workspace, which opens on its bills of
   lading: what it holds and passes on, what it is named on, what it issued or passed on.
 - **Held together by tests.** `ebl-title.test.ts` runs each path, the refusals and the papers; `law-corpus.test.ts`

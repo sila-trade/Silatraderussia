@@ -23,8 +23,8 @@ export function settingsPage(o: Org, platform?: string) {
     ...(o.ids.importLicence || home ? [{ key: "il" as const, label: DOC.IL.name }] : []),
     // the code its broker files its declarations under in the customs system
     ...(home ? [{ key: "customs" as const, label: b("Customs code", "Таможенный код") }] : []),
-    // a licensed plant's inputs exempt from duty: Minpromtorg's conclusion, each shipment's exemption drawn on it
-    ...(home && o.profile !== "forwarder" ? [{ key: "industry" as const, label: b("Industrial exemption (Minpromtorg)", "Льготы по ввозу оборудования") }] : []),
+    // process equipment exempt from import VAT: Minpromtorg's conclusion, each shipment's exemption drawn on it
+    ...(home && o.profile !== "forwarder" ? [{ key: "industry" as const, label: b("VAT exemption for process equipment (Minpromtorg)", "Освобождение от НДС: технологическое оборудование") }] : []),
     ...(o.ids.chamber ? [{ key: "chamber" as const, label: DOC.CHAMBERCERT.short }] : []),
     { key: "contact", label: b("Contact", "Контакты") },
     // what a shipper or a bank on another eBL platform sends this company's eBLs to (DCSA PINT)

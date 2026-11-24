@@ -45,7 +45,7 @@ beforeEach(() => {
 describe("the customs value and the duty, worked out by hand", () => {
   it("CIF: the price carries freight and insurance: 10,000 × 80 = RUB 800,000.00; duty 10% = RUB 80,000.00", () => {
     const id = open("CIF Saint Petersburg"); invoice(id, "CIF Saint Petersburg");
-    expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s800,000\.00/);
+    expect(sheet(id)["Customs value (box 45), approximate"]).toMatch(/^RUB\s800,000\.00/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s80,000\.00/);
     // НДС 22 % of the value with the duty: (800,000 + 80,000) × 22 % = 193,600; the fee for a value of 450,000–1,200,000: 4,924 (ПП РФ № 1637 as amended by № 1638, from 1 January 2026)
     expect(sheet(id)["Import VAT, Sila's estimate"]).toMatch(/^RUB\s193,600\.00 \(22 %\)/);
@@ -54,25 +54,25 @@ describe("the customs value and the duty, worked out by hand", () => {
 
   it("CFR: no insurance the buyer took adds nothing: RUB 800,000.00; duty RUB 80,000.00", () => {
     const id = open("CFR Saint Petersburg"); invoice(id, "CFR Saint Petersburg");
-    expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s800,000\.00/);
+    expect(sheet(id)["Customs value (box 45), approximate"]).toMatch(/^RUB\s800,000\.00/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s80,000\.00/);
   });
 
   it("FOB with its freight: (10,000 + 800) × 80 = RUB 864,000.00; duty RUB 86,400.00", () => {
     const id = open("FOB Ningbo"); invoice(id, "FOB Ningbo"); freight(id, 800);
-    expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s864,000\.00/);
+    expect(sheet(id)["Customs value (box 45), approximate"]).toMatch(/^RUB\s864,000\.00/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s86,400\.00/);
   });
 
   it("EXW with its freight: (10,000 + 1,200) × 80 = RUB 896,000.00; duty RUB 89,600.00", () => {
     const id = open("EXW Ningbo"); invoice(id, "EXW Ningbo"); freight(id, 1200);
-    expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s896,000\.00/);
+    expect(sheet(id)["Customs value (box 45), approximate"]).toMatch(/^RUB\s896,000\.00/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s89,600\.00/);
   });
 
   it("FOB before its freight is in: the value says it lacks the freight, never a figure taken for the whole", () => {
     const id = open("FOB Ningbo"); invoice(id, "FOB Ningbo");
-    expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/without the freight/);
+    expect(sheet(id)["Customs value (box 45), approximate"]).toMatch(/without the freight/);
   });
 
   it("two invoices in two currencies (finding 68): each converted at its own rate, USD 10,000 × 80 + EUR 5,000 × 92 = RUB 1,260,000.00; duty RUB 126,000.00", () => {
@@ -84,14 +84,14 @@ describe("the customs value and the duty, worked out by hand", () => {
       { number: `INV-${n}`, currency: "EUR", incoterm: "CIF Saint Petersburg", total: 5000,
         lines: [{ hs: "8516101100", desc: { en: "Instantaneous water heaters" }, qty: 500, unit: "PCE", unitPrice: 10, value: 5000, origin: "CN", packages: 50, grossKg: 1000, netKg: 900 }] } as Entered);
     expect(sheet(id)["Invoice value"]).toMatch(/^USD\s10,000(\.00)? \+ EUR\s5,000/);
-    expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s1,260,000\.00/);
+    expect(sheet(id)["Customs value (box 45), approximate"]).toMatch(/^RUB\s1,260,000\.00/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s126,000\.00/);
     expect(sheet(id)["Currencies"]).toMatch(/USD · 1 USD = 80 RUB; EUR · 1 EUR = 92 RUB/);
   });
 
   it("DDP: the import duties come out of the value only where the invoice shows it apart (WTO Valuation Agreement, note to Art. 1); here it doesn't: RUB 800,000.00, said so; duty RUB 80,000.00", () => {
     const id = open("DDP Saint Petersburg"); invoice(id, "DDP Saint Petersburg");
-    expect(sheet(id)["Customs value (CIF), approximate"]).toMatch(/^RUB\s800,000\.00, the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart/);
+    expect(sheet(id)["Customs value (box 45), approximate"]).toMatch(/^RUB\s800,000\.00, the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s80,000\.00/);
   });
 });

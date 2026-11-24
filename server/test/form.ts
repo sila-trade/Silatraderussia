@@ -104,8 +104,8 @@ export function formFilled(st: State, s: Shipment, _a: Actor, type: DocType, par
     if (!e.payAccount?.trim()) e.payAccount = verified || SELLER_PAY.payAccount;
   }
   if (type === "HEALTH" && !e.verifyRef?.trim() && lawRequires(st, s, type, {}).some((r) => r.key === "verifyRef")) e.verifyRef = `HC-${s.id}`;
-  // (and the law's fields on the document itself, as its sender would type them: the maker an invoice names for the
-  // Ministry of Health, the seller where it makes its own goods, Resolution 340/2025 Art. 3)
+  // (and the fields on the document itself, as its sender would type them: the maker an invoice names, the seller where
+  // it makes its own goods)
   const seller = s.checklist.find((i) => i.type === type && (part === undefined || i.part === part))?.owner ?? s.exporter;
   for (const r of lawRequires(st, s, type, { lines: e.lines })) {
     if (r.key === "producerName" && !e.producerName?.trim()) e.producerName = st.orgs[seller]?.name.en ?? "Maker";

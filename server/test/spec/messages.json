@@ -4184,7 +4184,7 @@
    ]
   },
   {
-   "en": "Import ban lifted: {name} circular {name}-{ref} · {file}",
+   "en": "Import ban lifted: {name} act {name}-{ref} · {file}",
    "to": [
     "broker",
     "importer"
@@ -4194,7 +4194,7 @@
    ]
   },
   {
-   "en": "Import ban lifted: {name} circular {ref} · {file}",
+   "en": "Import ban lifted: {name} act {ref} · {file}",
    "to": [
     "broker",
     "importer"
@@ -4204,7 +4204,7 @@
    ]
   },
   {
-   "en": "Import ban on the goods: {name} circular {name}-{ref} · {file}",
+   "en": "Import ban on the goods: {name} act {name}-{ref} · {file}",
    "to": [
     "broker",
     "importer"
@@ -4214,7 +4214,7 @@
    ]
   },
   {
-   "en": "Import ban on the goods: {name} circular {ref} · {file}",
+   "en": "Import ban on the goods: {name} act {ref} · {file}",
    "to": [
     "broker",
     "importer"
@@ -4754,7 +4754,7 @@
    ]
   },
   {
-   "en": "Precautionary measure lifted: {name} circular {name}-{ref} · {file}",
+   "en": "Precautionary measure lifted: {name} act {name}-{ref} · {file}",
    "to": [
     "broker",
     "importer"
@@ -4764,7 +4764,7 @@
    ]
   },
   {
-   "en": "Precautionary measure lifted: {name} circular {ref} · {file}",
+   "en": "Precautionary measure lifted: {name} act {ref} · {file}",
    "to": [
     "broker",
     "importer"
@@ -4774,7 +4774,7 @@
    ]
   },
   {
-   "en": "Precautionary measure on the goods: {name} circular {name}-{ref} · {file}",
+   "en": "Precautionary measure on the goods: {name} act {name}-{ref} · {file}",
    "to": [
     "broker",
     "importer"
@@ -4784,7 +4784,7 @@
    ]
   },
   {
-   "en": "Precautionary measure on the goods: {name} circular {ref} · {file}",
+   "en": "Precautionary measure on the goods: {name} act {ref} · {file}",
    "to": [
     "broker",
     "importer"

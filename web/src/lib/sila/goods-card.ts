@@ -3,7 +3,7 @@ import { govChecks, sheetDuty } from "./filing";
 import { checksCountWords, claimWords, codesConfirmedWords, dutyGapWords, goodsWaitingWords, moreChecksWords, shortCodeWords, specificDutyWords } from "./goods-words";
 import { antiDumpingSaid } from "./regulation/antidumping";
 import { isFileBroker } from "./policy";
-import { dutyGap, postponedSaid, isTariffCode } from "./tariff";
+import { dutyGap, isTariffCode } from "./tariff";
 import type { Shipment, State } from "./types";
 import { codesConfirmed, rowDoc, rowDocId } from "./rows";
 
@@ -27,8 +27,7 @@ export function dutyCard(st: State, s: Shipment, org: string, ws?: string, ready
     data: { lines, est },
     rows: est.each.map((x, i) => ({
       short: !isTariffCode(lines[i].hs) ? shortCodeWords(lines[i].hs) : undefined,
-      specific: x.specific ? specificDutyWords(x.tariff?.note ?? "") : undefined,
-      postponed: x.postponed ? postponedSaid(x.postponed, x.tariff?.rate) : undefined,
+      specific: x.specific ? specificDutyWords(x.tariff?.note ?? "", x) : undefined,
       antiDumping: x.antiDumping ? antiDumpingSaid(x.antiDumping) : undefined,
     })),
     claim: unbacked > 0 ? { fails: claim!.state === "fail", words: claim!.state === "fail" ? claimWords(unbacked, claim!.problems) : claimWords(unbacked) } : undefined,
