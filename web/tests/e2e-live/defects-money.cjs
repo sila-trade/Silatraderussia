@@ -226,7 +226,7 @@ let t;
   { const x = await main(col);
     // (the importer's own certificate of conformity leads: the supplier late with its documents is said beside it, and each
     // late document is marked apart from the bill of lading, due later)
-    ok(/Foshan[^.]* is late with its documents, due on \d/.test(x) && /Commercial invoice\s+Overdue/.test(x) && /Bill of lading\s+due \d/.test(x),
+    ok(/Foshan Guangming Lighting Co\., Ltd\. is late with its documents, due on \d/.test(x) && /Commercial invoice\s+Overdue/.test(x) && /Bill of lading\s+due \d/.test(x),
       `the importer's file shows what is late, and from whom, apart from what is due later (${x.split("\n").slice(9, 14).join(" / ")})`); }
 
   await t.finish();
