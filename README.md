@@ -72,15 +72,17 @@ Each: **what** it is, **where** it lives, and what is still **open**.
   of conformity from the Commission's list for each technical regulation; the EAEU's tariff preferences for developing
   and least developed countries (8/2017). Each body's requirements fire on those marks: what is asked, of whom, by when,
   what follows. Duty: the ЕТТ rate on the customs value (ТК ЕАЭС ст. 38–40), the preference on its document of origin,
-  anti-dumping duties in force; import VAT (НК РФ ст. 160, 164) and the customs fee (ПП № 1637).
+  anti-dumping duties in force; import VAT (НК РФ ст. 160, 164: 22 %, 10 % on the food and children's goods of ПП № 908
+  and on registered medicines and medical devices of ПП № 688) and the customs fee (ПП № 1637); excise (НК РФ ст. 181)
+  and the vehicles' recycling fee (89-ФЗ ст. 24.1, ПП № 1291) said where the goods carry them, not estimated.
 - **Where:** the tariff, `web/public/data/ru-tariff.json`, built by `scripts/tariff/ru/build.sh` (`bodies_eec.py`,
   `ru_marks.py`, `conformity_eec.py`, `conformity_marks.py`, `preferences.py`); `tariff.ts`, `tariff-core.ts`,
   `hs-chapters.ts`. The registry: `web/src/lib/sila/regulation/` (`requirements.ts`, `trigger.ts`, `checklist.ts`,
   `antidumping.ts`; its README says how a requirement fires); the table of what each rule asks across the tariff,
   `docs/build/REQUIREMENTS-TABLE.md`. Duty and value: `value.ts`, `valuation.ts`, `payments.ts`, `exemptions.ts`.
-- **Open:** VAT at 10 % and VAT-exempt goods by their lists (ПП № 908, 688, 1816, 1042), excise (НК РФ гл. 22), the
-  recycling fee (ПП № 1291), and the free trade agreements' rates (Vietnam, Serbia, Iran: the Commission's lists in
-  force).
+- **Open:** VAT at 10 % on the rows ПП № 908 and 688 name only in part, the VAT exemptions of ПП № 1816 and 1042 (the
+  latter by the ОКПД 2 code a device's registration certificate names), the amounts of excise and of the recycling
+  fee, and the free trade agreements' rates (Vietnam, Serbia, Iran: the Commission's lists in force).
 
 ### 4. The document checklist and the document types
 - **What:** the documents customs asks under the EAEU Customs Code: the foreign trade contract and its specifications,
