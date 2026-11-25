@@ -63,7 +63,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
       b("Net and gross weight per line and in total", "Вес нетто и брутто по строкам и итого"),
       b("Container numbers, once known", "Номера контейнеров, когда они известны"),
     ],
-    who: b("The exporter, stamped.", "Экспортер, с печатью."),
+    who: b("The exporter issues it.", "Его составляет экспортер."),
     you: b("You issue and stamp it.", "Вы выставляете его и ставите печать."),
     when: b("Before the goods ship.", "До отгрузки товаров."),
     tip: b("Not needed once the invoice gives each line's packages and gross and net weight (EAEU Customs Code, Art. 108), but for food, an invoice shipped in parts or a credit that calls for it. Weights and package counts must agree with the invoice and the bill of lading; Sila compares them as they arrive.", "Не нужен, если в инвойсе указаны места, вес брутто и нетто по каждой строке (ТК ЕАЭС, ст. 108), кроме продовольствия, инвойса, отгружаемого частями, или аккредитива, который его требует. Вес и количество мест должны совпадать с инвойсом и коносаментом; Sila сравнивает их по мере поступления."),
