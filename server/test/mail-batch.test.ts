@@ -42,9 +42,9 @@ const close_ = (ids: string[]) => pool.query("update outbox set next_at = now() 
 describe("a file's e-mails to one address, as one", () => {
   it("holds a file's e-mails for five minutes after the last, then sends one listing each", async () => {
     const ids = await queue([
-      { shipment: "SF-26-0901", subject: "Packing list submitted · SF-26-0901", body: "by Tawfiq & co" },
-      { shipment: "SF-26-0901", subject: "Certificate of origin submitted · SF-26-0901", body: "by Tawfiq & co" },
-      { shipment: "SF-26-0901", subject: "Commercial invoice submitted · SF-26-0901", body: "by Tawfiq & co" },
+      { shipment: "SF-26-0901", subject: "Packing list submitted · SF-26-0901", body: "by Ivanov & co" },
+      { shipment: "SF-26-0901", subject: "Certificate of origin submitted · SF-26-0901", body: "by Ivanov & co" },
+      { shipment: "SF-26-0901", subject: "Commercial invoice submitted · SF-26-0901", body: "by Ivanov & co" },
     ]);
     const waiting = await rows(ids);
     expect(waiting.every((r) => r.status === "pending" && r.due > 4 * 60 && r.due <= 5 * 60 + 1)).toBe(true);
@@ -56,10 +56,11 @@ describe("a file's e-mails to one address, as one", () => {
     const after = await rows(ids);
     const lead = after.find((r) => r.payload.rendered)!;
     const rendered = lead.payload.rendered as { subject: string; text: string };
-    expect(rendered.subject).toMatch(/^3 documents submitted · SF-26-0901/);
+    // (written in the deployment's language, Russian: what each event said stays as it was given)
+    expect(rendered.subject).toMatch(/^3 документа представлено · SF-26-0901/);
     // each document on its line, the sender once
     for (const d of ["Packing list submitted", "Certificate of origin submitted", "Commercial invoice submitted"]) expect(rendered.text).toContain(`- ${d}`);
-    expect(rendered.text.split("by Tawfiq & co").length - 1).toBe(2);
+    expect(rendered.text.split("by Ivanov & co").length - 1).toBe(1);
     // the newest carries the e-mail; the others went in it
     expect(lead.ref).toBe(ids[2]);
     expect(after.filter((r) => r !== lead).every((r) => r.status === "sent" && r.payload.into)).toBe(true);
@@ -103,7 +104,7 @@ describe("a file's e-mails to one address, as one", () => {
     await close_(ids);
     expect(await drainOutbox(pool, config(), quiet)).toBe(2);
     const out = (await rows(ids)).filter((x) => x.payload.rendered).map((x) => x.payload.rendered as { to: string; subject: string; text: string });
-    const bank = out.find((x) => /letter of credit/.test(x.subject))!, gorizont = out.find((x) => /^New dates, and 1 more update · SF-26-0909/.test(x.subject))!;
+    const bank = out.find((x) => /letter of credit/.test(x.subject))!, gorizont = out.find((x) => /^New dates и еще 1 обновление · SF-26-0909/.test(x.subject))!;
     expect(bank.text).not.toMatch(/corrected the shipment's details|New dates/);
     expect(gorizont.text).not.toMatch(/letter of credit/);
     expect(out.every((x) => x.to === shared)).toBe(true);
@@ -132,8 +133,8 @@ describe("a file's e-mails to one address, as one", () => {
       await pool.query("insert into notices (id, data, version, org, ws, at, read) values ($1, $2, 1, 'gorizont', 'trade', now(), $3)",
         [id, { id, ws: "trade", org: "gorizont", at: new Date().toISOString(), title: { en: "x" }, body: { en: "" }, href: "/trade/", read }, read]);
     const ids = await queue([
-      { shipment: "SF-26-0905", subject: "Packing list submitted · SF-26-0905", body: "by Tawfiq & co", notice: seen },
-      { shipment: "SF-26-0905", subject: "Health certificate submitted · SF-26-0905", body: "by Tawfiq & co", notice: unseen },
+      { shipment: "SF-26-0905", subject: "Packing list submitted · SF-26-0905", body: "by Ivanov & co", notice: seen },
+      { shipment: "SF-26-0905", subject: "Health certificate submitted · SF-26-0905", body: "by Ivanov & co", notice: unseen },
     ]);
     await close_(ids);
     expect(await drainOutbox(pool, config(), quiet)).toBe(1);
@@ -149,17 +150,17 @@ describe("a file's e-mails to one address, as one", () => {
 
   it("names a mix of events by the newest and how many more, with the button of the one that asks most", async () => {
     const ids = await queue([
-      { shipment: "SF-26-0907", subject: "Packing list submitted · SF-26-0907", body: "by Tawfiq & co", kind: "received" },
-      { shipment: "SF-26-0907", subject: "Commercial invoice needs correction · SF-26-0907", body: "Back with Tawfiq & co for correction", kind: "update" },
+      { shipment: "SF-26-0907", subject: "Packing list submitted · SF-26-0907", body: "by Ivanov & co", kind: "received" },
+      { shipment: "SF-26-0907", subject: "Commercial invoice needs correction · SF-26-0907", body: "Back with Ivanov & co for correction", kind: "update" },
     ]);
     await close_(ids);
     expect(await drainOutbox(pool, config(), quiet)).toBe(1);
     const lead = (await rows(ids)).find((r) => r.payload.rendered)!;
     const rendered = lead.payload.rendered as { subject: string; text: string };
-    expect(rendered.subject).toMatch(/^Commercial invoice needs correction, and 1 more update · SF-26-0907/);
-    expect(rendered.text).toContain("- Packing list submitted · by Tawfiq & co");
-    expect(rendered.text).toContain("- Commercial invoice needs correction · Back with Tawfiq & co for correction");
-    expect(rendered.text).toContain("Review and send:");
+    expect(rendered.subject).toMatch(/^Commercial invoice needs correction и еще 1 обновление · SF-26-0907/);
+    expect(rendered.text).toContain("- Packing list submitted · by Ivanov & co");
+    expect(rendered.text).toContain("- Commercial invoice needs correction · Back with Ivanov & co for correction");
+    expect(rendered.text).toContain("Проверить и направить:");
   });
 
   it("sends each at once where no window is set (the test routes' default)", async () => {

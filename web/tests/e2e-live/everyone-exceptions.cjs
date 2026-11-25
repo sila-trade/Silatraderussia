@@ -54,7 +54,7 @@ let t;
   const bankUrl = await t.bankLink(col, fileId, "tradefinance@volgacredit.example");
   ok(!!bankUrl && !(await t.mailTo("tradefinance@volgacredit.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-005120", date: day(-2), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-005120", date: day(-2), bank: "Volga Credit Bank PJSC", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Bill of lading"] });
   const credited = await until(col, (st) => !!fileOf(st)?.checklist.find((i) => i.type === "LC")?.doc && !!tok(st, fwd));
   ok(credited.docs[fileOf(credited)?.checklist.find((i) => i.type === "LC")?.doc]?.total === 18000 && !!tok(credited, fwd), "the bank uploads the credit for USD 18,000 from its link; the supplier and the forwarder are asked under it");

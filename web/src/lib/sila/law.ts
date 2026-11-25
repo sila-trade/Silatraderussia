@@ -68,8 +68,13 @@ export const BODY_BY_CODE: Record<number, BodyId> = Object.fromEntries(BODIES.fl
 export const bodyOf = (o?: { id: string; agencies?: number[] }): string => o?.agencies?.map((n) => BODY_BY_CODE[n]).find((x) => !!x && x !== "other") ?? o?.id ?? "";
 /** The kind of goods an agency number's approval marks a file's goods as: its body's, else its authority's. */
 export const goodsOfNumber = (n: number): Goods | undefined => { const id = BODY_BY_CODE[n]; return id ? BODY[id].goods ?? BODY[authorityOf(id) as BodyId]?.goods : undefined; };
+/** The tariff's marks for veterinary control (Решение КТС № 317): the line whole (1), or part of it (13). */
+export const VET_NUMBERS = [1, 13];
 /** A tariff line's agencies make it food: the food authority's approval (goods "food" in the corpus). */
 export const isFoodBy = (agencies: number[]) => agencies.some((n) => goodsOfNumber(n) === "food");
+/** A tariff line's goods are shipped by batch, each made and good until a day: food, and goods under veterinary control,
+ * whose certificate is for the consignment's batches as made (Решение КТС № 317, п. 3.8). */
+export const batchedBy = (agencies: number[]) => isFoodBy(agencies) || agencies.some((n) => VET_NUMBERS.includes(n));
 /** The authority a body belongs to: the EAEU for the Eurasian Economic Commission, the body itself otherwise. */
 export const authorityOf = (id: string): string => BODY[id as BodyId]?.parent ?? id;
 /** The authority an agency on Sila is (bodyOf, then authorityOf). */

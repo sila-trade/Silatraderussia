@@ -18,10 +18,10 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 const ORGS: Org[] = [
   // trading companies: Russian importers
-  { id: "gorizont", kind: "trading", profile: "importer", name: b("Gorizont Trade LLC", "ООО «Горизонт Трейд»"), short: b("Gorizont Trade", "Горизонт Трейд"), country: "RU", city: b("Moscow", "Москва"), verified: "verified", member: true, email: "import@gorizont-trade.ru", ids: { cr: "1187746512340", customsCode: "7714052361" } },
-  { id: "dalprodukt", kind: "trading", profile: "importer", name: b("Dalprodukt LLC", "ООО «Дальпродукт»"), short: b("Dalprodukt", "Дальпродукт"), country: "RU", city: b("Vladivostok", "Владивосток"), verified: "verified", member: true, email: "ops@dalprodukt.ru", ids: { cr: "1192536018745", customsCode: "2540238417" } },
-  { id: "yugstroy", kind: "trading", profile: "importer", name: b("Yugstroy Materials LLC", "ООО «Югстрой Материалы»"), short: b("Yugstroy Materials", "Югстрой Материалы"), country: "RU", city: b("Novorossiysk", "Новороссийск"), verified: "verified", member: true, email: "logistics@yugstroy-m.ru", ids: { cr: "1172315004412", customsCode: "2315196640" } },
-  { id: "kap", kind: "trading", profile: "importer", name: b("Avtodetal Import LLC", "ООО «Автодеталь Импорт»"), short: b("Avtodetal Import", "Автодеталь Импорт"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "import@avtodetal-import.ru", ids: { cr: "1167847220981", customsCode: "7810612873" } },
+  { id: "gorizont", kind: "trading", profile: "importer", name: b("Gorizont Trade LLC", "ООО «Горизонт Трейд»"), short: b("Gorizont Trade", "Горизонт Трейд"), country: "RU", city: b("Moscow", "Москва"), verified: "verified", member: true, email: "import@gorizont-trade.ru", ids: { cr: "1187746512348", customsCode: "7714052367" } },
+  { id: "dalprodukt", kind: "trading", profile: "importer", name: b("Dalprodukt LLC", "ООО «Дальпродукт»"), short: b("Dalprodukt", "Дальпродукт"), country: "RU", city: b("Vladivostok", "Владивосток"), verified: "verified", member: true, email: "ops@dalprodukt.ru", ids: { cr: "1192536018740", customsCode: "2540238410" } },
+  { id: "yugstroy", kind: "trading", profile: "importer", name: b("Yugstroy Materials LLC", "ООО «Югстрой Материалы»"), short: b("Yugstroy Materials", "Югстрой Материалы"), country: "RU", city: b("Novorossiysk", "Новороссийск"), verified: "verified", member: true, email: "logistics@yugstroy-m.ru", ids: { cr: "1172315004410", customsCode: "2315196640" } },
+  { id: "kap", kind: "trading", profile: "importer", name: b("Avtodetal Import LLC", "ООО «Автодеталь Импорт»"), short: b("Avtodetal Import", "Автодеталь Импорт"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "import@avtodetal-import.ru", ids: { cr: "1167847220980", customsCode: "7810612879" } },
   // trading companies: foreign exporters and forwarders
   { id: "ningbo", kind: "trading", profile: "exporter", activity: "maker", name: b("Ningbo Everbright Lighting Co., Ltd.", "Ningbo Everbright Lighting Co., Ltd."), short: b("Ningbo Everbright Lighting", "Ningbo Everbright Lighting"), country: "CN", city: b("Ningbo, Zhejiang, China", "Нинбо, Чжэцзян, Китай"), verified: "verified", member: true, email: "export@everbright-light.cn", ids: {} },
   { id: "mumbai", kind: "trading", profile: "exporter", activity: "maker", name: b("Mumbai Spice Exports Pvt. Ltd.", "Mumbai Spice Exports Pvt. Ltd."), short: b("Mumbai Spice Exports", "Mumbai Spice Exports"), country: "IN", city: b("Navi Mumbai, India", "Нави-Мумбаи, Индия"), verified: "verified", member: true, email: "docs@mumbaispice.in", ids: {} },
@@ -197,13 +197,13 @@ const FCS = b("Federal Customs Service of Russia", "ФТС России");
 const PAPERS: { org: string; type: DocType; number: string; by: Bi; valid?: number }[] = [
   // the importers': their record in the state register, and the decision appointing the head who signs for them (for its
   // term)
-  { org: "gorizont", type: "CR", number: "1187746512340", by: FNS },
+  { org: "gorizont", type: "CR", number: "1187746512348", by: FNS },
   { org: "gorizont", type: "SIG", number: "Протокол № 4/2024", by: OWNERS, valid: 150 },
-  { org: "dalprodukt", type: "CR", number: "1192536018745", by: FNS },
+  { org: "dalprodukt", type: "CR", number: "1192536018740", by: FNS },
   { org: "dalprodukt", type: "SIG", number: "Протокол № 2/2023", by: OWNERS, valid: 96 },
-  { org: "yugstroy", type: "CR", number: "1172315004412", by: FNS },
+  { org: "yugstroy", type: "CR", number: "1172315004410", by: FNS },
   { org: "yugstroy", type: "SIG", number: "Протокол № 6/2024", by: OWNERS, valid: 240 },
-  { org: "kap", type: "CR", number: "1167847220981", by: FNS },
+  { org: "kap", type: "CR", number: "1167847220980", by: FNS },
   { org: "kap", type: "SIG", number: "Протокол № 3/2024", by: OWNERS, valid: 120 },
   // the customs representatives': their registration, their entry in FCS's register, their signatory's appointment
   { org: "tpartner", type: "CR", number: "1147847268119", by: FNS },

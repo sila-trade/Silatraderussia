@@ -147,7 +147,7 @@ async function renderMails(pool: Pool | PoolClient, c: Config, ms: Mail[]): Prom
  */
 export function together(ms: Mail[]): { kind: ReturnType<typeof mailKind>; subject: Bi; body?: Bi; lines: Bi[]; many: true } {
   const id = ms[0].shipment ?? "";
-  const bare = (x: Bi): Bi => ({ en: x.en.replace(` · ${id}`, "") });
+  const bare = (x: Bi): Bi => ({ en: x.en.replace(` · ${id}`, ""), ...(x.ru ? { ru: x.ru.replace(` · ${id}`, "") } : {}) });
   const oldest = [...ms].reverse();
   const kinds = ms.map(mailKind);
   const kind = LEADS.find((k) => kinds.includes(k)) ?? kinds[0];

@@ -5,7 +5,7 @@
 // on its invoices in its settings, on its record from then. The airport's officer asks the exporter for its
 // export declaration, which Sila compares with the invoice. Mayak shares the documents with its bank by link, which
 // presents them outside Sila; the broker adds the delivery order from the cargo terminal; the authorised signatory approves
-// the declaration, Sila's last step, files it, and records Minpromtorg's clearance from its notice.
+// the declaration, Sila's last step, and files it. Mayak's own EAEU conformity document is on the file before the declaration.
 const { stage } = require("./kit.cjs");
 const { flows } = require("./flows.cjs");
 const C = require("./cast.cjs");
@@ -27,7 +27,7 @@ stage("breakers", async (k) => {
   ok(!!yugbrokerId, "Mayak is a client of the brokerage, from stage 1");
 
   // ---------------------------------------------------------------- the client opens its own file, naming its broker
-  const o = await F.openFile(fan, f, { payment: /Documentary collection/, mode: /^Air$/, etd: D.etd, eta: D.eta, incoterm: "FCA", tag: "breakers", ask: ["Technical inspection report"] });
+  const o = await F.openFile(fan, f, { payment: /Documentary collection/, mode: /^Air$/, etd: D.etd, eta: D.eta, incoterm: "FCA", tag: "breakers" });
   const id = o.id; ctx.breakers = { id, sup: o.sup?.id, fwd: o.fwd?.id, supTok: o.supTok, fwdTok: o.fwdTok };
   ok(o.s?.importer === yugbrokerId && o.s?.mode === "air" && o.s?.post === "airport" && o.s?.payment === "cad", `Mayak opens ${id}: by air to the airport, paid cash against documents`);
   const s0 = F.fileOf(await k.state(fan), id);
@@ -36,7 +36,7 @@ stage("breakers", async (k) => {
   // file holds a copy of it once the broker has it (the owner, 7 November)
   const appointed = await until(fan, (st) => F.item(st, id, "MANDATE")?.state === "checked");
   ok(F.item(appointed, id, "MANDATE")?.state === "checked", "the file holds the client's appointment of its broker in force: nothing signed for the shipment");
-  ok(!!s0?.checklist.some((i) => i.type === "KTIR") && !s0?.checklist.some((i) => i.type === "COC"), `Mayak asked for the EAEU conformity inspection report it wants (good to add, not required); Minpromtorg's certificate follows in its own system: ${s0?.checklist.map((i) => i.type).join(", ")}`);
+  ok(!!s0?.checklist.some((i) => ["COC", "DOCONF"].includes(i.type) && i.owner === s0.importer), `the breakers' EAEU conformity document is Mayak's, before the declaration (ТР ТС 004/2011): ${s0?.checklist.map((i) => i.type).join(", ")}`);
 
   // ---------------------------------------------------------------- the supplier, on its link (an account is optional; it stays on the link)
   // only an eBL passing through a supplier asks it to verify its company: this one sends its documents as it is
@@ -52,15 +52,6 @@ stage("breakers", async (k) => {
   // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
   await go(sp, `/request/?t=${o.supTok}`);
   ok(!(await sp.locator("li").filter({ hasText: "Certificate of origin" }).count()), "the supplier's link asks no certificate of origin: the invoice states the goods' origin");
-  const ktir = C.certificate(f, { title: "Technical inspection report (EAEU conformity)", number: "TUVR-EAEU conformity-26-55180", date: day(-2), issuer: "TÜV Rheinland LGA Products GmbH", issuerColor: "#1d4f91",
-    lines: ["Am Grauen Stein, 51105 Cologne", "Approved by Minpromtorg for the Russia conformity scheme"], text: "Pre-shipment inspection on 3 October: models RW-MCB-2P32C (IEC 60898-1) and RW-FL150 (IEC 60598-1, IP66) found in conformity with the Russian standards; quantities and markings verified against the invoice.",
-    table: { cols: [["Model", "l"], ["Standard", "l"], ["Quantity", "r"], ["Result", "l"]], rows: [["RW-MCB-2P32C", "IEC 60898-1", "3,000", "Conforms"], ["RW-FL150", "IEC 60598-1", "400", "Conforms"]] } });
-  await F.onLink(sp, o.supTok, "Technical inspection report", await k.pdf("breakers-ktir.pdf", ktir), async (p) => {
-    await p.fill("#e-number", "TUVR-EAEU conformity-26-55180"); await p.fill("#e-body", "TÜV Rheinland LGA Products GmbH"); await p.fill("#e-date", day(-2)); await p.fill("#e-validUntil", day(363));
-    if (await p.locator("#e-inspectedAt").count()) await p.fill("#e-inspectedAt", day(-2));
-    await p.fill("#e-ter", "TER-TUVR-26-30981"); await p.fill("#e-ter-tested", day(-140));
-    if (await p.locator("#c-models").count()) await p.fill("#c-models", "RW-MCB-2P32C, RW-FL150");
-  }, f.supplier.contact);
   const fw = await k.page("hanseatic"); fw.link = o.fwdTok;
   const awb = C.certificate(null, { title: "House air waybill", number: "HAF-FRA-26-118204", date: D.etd, issuer: f.forwarder.name, issuerColor: f.forwarder.color, lines: f.forwarder.addr,
     text: `Master AWB ${f.awb}, flight ${f.flight} Frankfurt to Russia. Shipper ${f.supplier.name}; consignee ${C.MAYAK.name}, Russia. 70 pieces, 2,070 kg gross, chargeable 2,240 kg.` });
@@ -74,8 +65,8 @@ stage("breakers", async (k) => {
   await k.freightOnLink(fw, o.fwdTok, f.forwarder.contact, { number: "HAF-FI-26-118204", issuer: f.forwarder.name, currency: "EUR", total: 2380 });
   const frt = await until(fan, (st) => !!F.item(st, id, "FREIGHT")?.doc);
   ok(!!F.item(frt, id, "FREIGHT")?.doc, "FCA: the forwarder sends its freight invoice, signed; the freight is part of the customs value");
-  const sent = await until(fan, (st) => ["INV", "PL", "KTIR", "AWB"].every((t) => F.item(st, id, t)?.doc));
-  ok(["INV", "PL", "KTIR", "AWB"].every((t) => F.item(sent, id, t)?.doc), `the supplier's documents and the air waybill are in (${["INV", "PL", "KTIR", "AWB"].map((t) => `${t} ${F.item(sent, id, t)?.state}`).join(", ")})`);
+  const sent = await until(fan, (st) => ["INV", "PL", "AWB"].every((t) => F.item(st, id, t)?.doc));
+  ok(["INV", "PL", "AWB"].every((t) => F.item(sent, id, t)?.doc), `the supplier's documents and the air waybill are in (${["INV", "PL", "AWB"].map((t) => `${t} ${F.item(sent, id, t)?.state}`).join(", ")})`);
   await F.release(fan, id, [/^Customs/]);
 
   // ---------------------------------------------------------------- customs at the airport asks, in words, for the export declaration

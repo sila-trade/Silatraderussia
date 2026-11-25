@@ -60,7 +60,8 @@ let t;
   ok(await link.count() > 0, `the file's declaration step offers to record a duty exemption (${(await main(col)).split("\n").filter((l) => /exempt|Declar/i.test(l)).slice(0, 4).join(" / ")})`);
   await link.first().click(); await col.waitForTimeout(400);
   const opts = await col.locator("#de-basis option").allInnerTexts();
-  ok(["Investment exemption (the Ministry of Economic Development)", "Military exemption", "Diplomatic exemption", "Charities' exemption", "Goods returned (exported before)", "Returned after repair abroad"].every((x) => opts.includes(x)), `it offers each basis the law gives (${opts.join(", ")})`);
+  // (the exemptions the product offers, each with the law it rests on, exemptions.ts)
+  ok(["Foreign founder's contribution to the charter capital", "Defence and security exemption", "Diplomatic exemption", "Charitable and humanitarian aid", "Re-import (exported before)", "Returned after processing abroad"].every((x) => opts.includes(x)), `it offers each basis the law gives (${opts.join(", ")})`);
   await col.selectOption("#de-basis", "repaired"); await col.waitForTimeout(200);
   ok(/гл\. 23|Chapter 23/.test(await col.getByRole("dialog").innerText()), "the basis is said with its law: ТК ЕАЭС, гл. 23");
   await col.fill("#ie-ref", "EXP-26-118807"); await col.fill("#ie-on", day(-40)); await col.fill("#ie-added", "1200");
@@ -74,7 +75,7 @@ let t;
   await t.release(col, PW.colleague, fileId, [/^Customs/]);
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(2000);
   const sheet = await main(brk);
-  ok(/Returned after repair abroad\s+EXP-26-118807/.test(sheet), `the broker's sheet cites the export declaration (${sheet.split("\n").filter((l) => /repair|Returned/i.test(l)).slice(0, 3).join(" / ")})`);
+  ok(/goods returned after processing abroad EXP-26-118807/.test(sheet), `the broker's sheet cites the export declaration (${sheet.split("\n").filter((l) => /repair|Returned/i.test(l)).slice(0, 3).join(" / ")})`);
   { const at = sheet.split("\n").findIndex((l) => /Sila's estimate/.test(l));
     ok(/on the value the repair added/i.test(sheet), `the duty estimate falls on the value the repair added (${sheet.split("\n").slice(Math.max(0, at), at + 3).join(" / ")})`); }
   await brk.screenshot({ path: `${t.OUT}/exempt-1-sheet.png`, fullPage: true });

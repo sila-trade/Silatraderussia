@@ -97,7 +97,7 @@ describe("Sila deleting someone's account at their request", () => {
     expect(r.statusCode, r.body).toBe(200);
     expect(await person("p-popov")).toMatchObject({ left: true, email: "" });
     expect(await userGone(popov.user)).toBe(true);
-    const log = (await pool.query("select 1 from audit where data->'what'->>'en' like 'Deleted Ravi%account%Asked by e-mail'")).rowCount;
+    const log = (await pool.query("select 1 from audit where data->'what'->>'en' like 'Deleted Nikolay%account%Asked by e-mail'")).rowCount;
     expect(log).toBe(1);
     const refused = await grigorieva.call("POST", "/api/admin/people/delete", { person: "p-orlov", reason: "Asked" });
     expect(refused.json()).toMatchObject({ refused: "admin_first" });

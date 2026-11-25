@@ -10,7 +10,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
  * with the bank's own e-mail: an address at one of the bank's domains, so that what Sila sends the bank reaches the bank.
  */
 const n = (en: string, ru: string) => b(en, ru);
-export const KW_BANKS: { id: string; name: Bi; domains: string[] }[] = [
+export const HOME_BANKS: { id: string; name: Bi; domains: string[] }[] = [
   { id: "sber", name: n("Sberbank", "ПАО Сбербанк"), domains: ["sberbank.ru", "sber.ru"] },
   { id: "vtb", name: n("VTB Bank", "Банк ВТБ (ПАО)"), domains: ["vtb.ru"] },
   { id: "gpb", name: n("Gazprombank", "Газпромбанк (АО)"), domains: ["gazprombank.ru", "gpb.ru"] },
@@ -32,7 +32,7 @@ export const KW_BANKS: { id: string; name: Bi; domains: string[] }[] = [
 /** Sila's test bank: in a sandbox only, reached at any e-mail, so a bank's part can be played through in a test run. */
 export const TEST_BANK = { id: "sila-test", name: b("Sila Test Bank", "Тестовый банк Sila"), domains: [] as string[] };
 /** The banks an importer picks from here: the licensed ones, and in a sandbox Sila's test bank. */
-export const banksHere = () => (inSandbox() ? [...KW_BANKS, TEST_BANK] : KW_BANKS);
+export const banksHere = () => (inSandbox() ? [...HOME_BANKS, TEST_BANK] : HOME_BANKS);
 
 const norm = (x: string) => x.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 

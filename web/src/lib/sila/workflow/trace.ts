@@ -221,7 +221,9 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   if (isCancelled(s) && cc) e.add("cancelled:credit");
   if (s.etd && now >= Date.parse(s.etd)) e.add("loaded");
   if (s.eta && now >= Date.parse(s.eta)) e.add("arrived");
-  if (s.broker && st.notices.some((n) => n.org === s.broker && n.title.en.startsWith(readyTitle(s).en))) e.add("told:ready");
+  // (the file's own record of it, which a screen brought up to date from the file alone reads too; else, on a file told
+  // before it kept one, the broker's notice)
+  if (s.broker && (s.toldReady || st.notices.some((n) => n.org === s.broker && n.title.en.startsWith(readyTitle(s).en)))) e.add("told:ready");
   const d = declStage(s);
   // every document but the delivery order in and checked: the declaration can be prepared (engine.ts preparable)
   if (preparable(s) || d === "draft" || d === "approved" || d === "filed") e.add("docs:ready");

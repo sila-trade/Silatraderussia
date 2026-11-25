@@ -49,6 +49,8 @@ const WORLD = [
   ["web/src/lib/sila/catalog.ts", /KW: b\("Kuwait"/],
   ["server/src/reader/rules.ts", /"KWD"/],
   ["server/scripts/check-home.mjs", /./],
+  // (FATF's lists as HM Treasury published them: a jurisdiction on them is screened for, whatever market Sila serves)
+  ["server/test/fixtures/hmt-advisory-notice-june-2026.json", /<li>Kuwait<\/li>/],
   // (a country list in another company's API, as its schema prints it)
   ["research/notes/07b_openapi_schema_dump.md", /^\s*\| `KW` \| Kuwait \|$/],
 ];

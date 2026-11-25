@@ -78,19 +78,8 @@ let t;
   ok(!!b2 && st.orgs[b2]?.email === "sales@sunrise-trading.example" && st.requests.some((r) => r.shipment === leds && r.to === b2 && r.state === "open"), "a second supplier joins with its own link for its invoice and packing list");
   ok(fileOf(st, leds)?.lines?.some((l) => l.hs === "9503009500" && l.part === 2), "its goods stand in for its invoice, as the importer picked them");
   await col.screenshot({ path: `${t.OUT}/sharing-2-second-supplier.png`, fullPage: true });
-  // the EAEU conformity report added to the list is asked of each supplier whose goods call for it, each for its own goods (manual
-  // run M8, D542); the importer can still say which sends the first one, from its row under that supplier's heading
-  // (audit C2: the heading had hidden the choice)
-  await col.locator("li", { hasText: "Technical inspection report (EAEU conformity)" }).getByRole("button", { name: /^Ask .+ for it, each for its own goods$/ }).click(); await col.waitForTimeout(1500);
-  st = await until(col, (x) => (fileOf(x, leds)?.checklist?.filter((i) => i.type === "KTIR").length ?? 0) === 2);
-  { const ktir = fileOf(st, leds)?.checklist?.filter((i) => i.type === "KTIR") ?? [];
-    ok(ktir.some((i) => i.owner === fileOf(st, leds).exporter) && ktir.some((i) => i.owner === b2 && st.requests.some((r) => r.shipment === leds && r.to === b2 && r.keys.includes(i.key))),
-      `both suppliers are asked for a EAEU conformity report, each for its own goods (${ktir.map((i) => `${st.orgs[i.owner]?.name.en}`).join(", ")})`); }
-  const who = col.locator("li", { hasText: "Technical inspection report (EAEU conformity)" }).getByLabel("Who sends it");
-  ok(await who.count() === 1, "the importer can say which supplier sends the EAEU conformity report");
-  if (await who.count()) await who.selectOption(b2);
-  st = await until(col, (x) => fileOf(x, leds)?.checklist?.find((i) => i.type === "KTIR")?.owner === b2);
-  ok(fileOf(st, leds)?.checklist?.find((i) => i.type === "KTIR")?.owner === b2 && st.requests.some((r) => r.shipment === leds && r.to === b2 && r.keys.includes(fileOf(st, leds).checklist.find((i) => i.type === "KTIR").key)), "the second supplier is asked for the EAEU conformity report instead");
+  // (a document good to add asked of each supplier for its own goods: in Russia only the certificate of origin naming the
+  // producer is one, where an anti-dumping duty names producers, engine.ts goodToAdd; these goods call for none)
   // suppliers on one file are strangers (the owner, 9 November): the importer sees both; neither supplier sees the other,
   // its documents or the bill naming the first as shipper, and only the importer's side takes the other's invoice off
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${leds}`); await col.waitForTimeout(1800);

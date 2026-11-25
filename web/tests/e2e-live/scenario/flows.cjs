@@ -307,6 +307,20 @@ function flows(k) {
   /** the importer sends what came in on, each document to the parties that use it (ADR 0014) */
   // eslint-disable-next-line no-unused-vars
   async function release(p, id, parties = []) {
+    // first the importer's own documents the declaration is made from, as its checklist asks them (ТК ЕАЭС ст. 108): the
+    // foreign trade contract, the conformity document a technical regulation asks, a permit that is the importer's
+    {
+      const st = await state(p), s = fileOf(st, id);
+      for (const it of (s?.checklist ?? []).filter((i) => ["CONTRACT", "COC", "DOCONF", "TYPE", "SGR", "AGENCY", "IMPPERMIT", "REGCERT"].includes(i.type) && i.owner === s.importer && ["to_submit", "needs_correction"].includes(i.state))) {
+        const number = { CONTRACT: `KT-${id}`, COC: "ЕАЭС RU С-DE.АД07.В.05518/26", DOCONF: "ЕАЭС N RU Д-DE.РА01.В.13018/26" }[it.type] ?? `${it.type}-${id}`;
+        await onFile(p, "/trade/shipment/", id, it.label.en, await k.pdf(`${it.type.toLowerCase()}-${id}.pdf`, C.certificate(null, { title: it.label.en, number, date: day(-20), issuer: it.type === "CONTRACT" ? st.orgs[s.importer]?.name.en ?? "Importer" : "Accredited certification body RA.RU.11АД07", text: it.type === "CONTRACT" ? `Foreign trade contract ${number} with its specification.` : `Registered in the unified register of the EAEU: ${number}.` })), async (q) => {
+          for (const [sel, v] of [["#e-number", number], ["#e-date", day(-20)], ["#e-validUntil", day(700)], ["#e-issuingBody", it.type === "CONTRACT" ? "" : "Accredited certification body RA.RU.11АД07"]]) if (v && await q.locator(sel).count() && !(await q.locator(sel).inputValue())) await q.fill(sel, v);
+          if (await q.locator("#e-basis").count() && !(await q.locator("#e-basis").inputValue())) await q.selectOption("#e-basis", "own").catch(() => {});
+          const models = (s.lines ?? []).map((l) => l.model).filter(Boolean);
+          if (models.length && await q.locator("#c-models").count() && !(await q.locator("#c-models").inputValue())) await q.fill("#c-models", models.join(", "));
+        }, "the importer");
+      }
+    }
     await go(p, `/trade/shipment/?id=${id}#documents`);
     // the file's page may still be loading on a busy server: wait for the button rather than read an empty page
     const open = p.getByRole("button", { name: /^Send documents$/ }).first();

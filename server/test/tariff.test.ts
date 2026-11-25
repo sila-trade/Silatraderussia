@@ -26,6 +26,13 @@ const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 40_000, sha256: n.padEnd(64, "0").replace(/[^0-9a-f]/g, "a").slice(0, 64) });
 const fileOf = async (id: string): Promise<Shipment> => (await dbState(pool)).shipments.find((s) => s.id === id)!;
 const types = (s: Shipment) => s.checklist.map((i) => i.type);
+/** Russia's bans aren't lines of ТН ВЭД (they stand in their own acts): a line the tariff's data marks barred, for as long as `f` runs */
+async function barred<T>(code: string, f: () => Promise<T>): Promise<T> {
+  const d = JSON.parse(fs.readFileSync(tariffPath(), "utf8")) as TariffData;
+  d.lines.find((l) => l[0] === code)![6] = [7];
+  setTariff(d);
+  try { return await f(); } finally { loadTariffFile(tariffPath()); }
+}
 /** the supplier, through the link of its open request on the file */
 async function supplierOf(id: string, org: string, person: string): Promise<Caller> {
   const req = (await dbState(pool)).requests.find((r) => r.shipment === id && r.to === org && r.state === "open")!;
@@ -45,11 +52,11 @@ afterAll(async () => { await close(); });
 
 describe("the supplier's invoice decides the approvals", () => {
   it("the invoice's codes for dried apricots add the plant releases the importer's line didn't call for", async () => {
-    // the importer picked the date molasses line: the health certificate alone (Rospotrebnadzor releases it in its own system)
+    // the importer picked the pomegranate juice line: no plant quarantine, and no certificate of the exporting country
     const id = (await run(seat("trade", "dalprodukt", "p-slebedev"), "createShipment", [{ mode: "land", country: "TR",
       locode: "TRMER", post: "verkhny_lars", etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", codes: ["2009891100"], share: false }])).result as string;
     const before = await fileOf(id);
-    expect(types(before)).toEqual(expect.arrayContaining(["HEALTH"]));
+    expect(types(before)).not.toContain("HEALTH");
     expect(types(before)).not.toContain("FOOD");
     expect(types(before)).not.toContain("PHYTO");
     const supplier = await supplierOf(id, "toros", "p-demir");
@@ -60,12 +67,12 @@ describe("the supplier's invoice decides the approvals", () => {
     const st = await dbState(pool), s = st.shipments.find((x) => x.id === id)!;
     // the invoice's lines are the goods now, and the tariff's agencies follow them
     expect(s.lines.map((l) => l.hs)).toEqual(["0813100000", "2009891100"]);
-    expect(s.category).toBe("food");
-    expect(types(s)).toEqual(expect.arrayContaining(["HEALTH", "PHYTO", "IMPPERMIT"]));
+    expect(s.category).toBe("agri");
+    expect(types(s)).toEqual(expect.arrayContaining(["PHYTO"]));
     // (naming no agency in the MVP: env.ts agencies)
-    expect(s.events.map((e) => e.action.en)).toEqual(expect.arrayContaining(["Added from the EAEU tariff: Phytosanitary certificate"]));
+    expect(s.events.map((e) => e.action.en)).toEqual(expect.arrayContaining(["Added from the tariff's marks: Phytosanitary certificate"]));
     // what the supplier owes of them is on its request, and it is told
-    const owed = s.checklist.filter((i) => i.owner === "toros" && ["PHYTO", "HEALTH"].includes(i.type)).map((i) => i.key);
+    const owed = s.checklist.filter((i) => i.owner === "toros" && i.type === "PHYTO").map((i) => i.key);
     expect(owed.length).toBeGreaterThan(0);
     const req = st.requests.find((r) => r.shipment === id && r.to === "toros")!;
     expect(req.keys).toEqual(expect.arrayContaining(owed));
@@ -106,24 +113,24 @@ describe("the goods are their lines in the EAEU tariff", () => {
     await expect(run(IMP, "createShipment", [base])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
     // twelve digits that aren't a line of it
     await expect(run(IMP, "createShipment", [{ ...base, codes: ["9999999999"] }])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
-    // fruit preparations containing added spirit: prohibited
-    await expect(run(IMP, "createShipment", [{ ...base, codes: ["2008991100"] }])).rejects.toMatchObject({ status: 409, refused: "prohibited" });
+    // a line barred from import
+    await barred("2008991100", () => expect(run(IMP, "createShipment", [{ ...base, codes: ["2008991100"] }])).rejects.toMatchObject({ status: 409, refused: "prohibited" }));
   });
 
   it("names the goods and decides their kind from the tariff, whatever the browser sends", async () => {
     const id = (await run(IMP, "createShipment", [{ ...base, goods: { en: "Tyres" }, category: "general", codes: ["0401201101", "0804100000"] }])).result as string;
     const s = await fileOf(id);
-    expect(s.goods.en).toBe("Long-life milk and dried dates");
-    expect(s.category).toBe("food");
+    expect(s.goods.en).toBe(goodsName(tariffLines([{ hs: "0401201101" }, { hs: "0804100000" }])!).en);
+    expect(s.category).toBe("agri");
     expect(s.lines.map((l) => l.hs)).toEqual(["0401201101", "0804100000"]);
-    // the health certificate for both, and Rosselkhoznadzor's for the dates
-    expect(types(s)).toEqual(expect.arrayContaining(["HEALTH", "PHYTO"]));
+    // the exporting country's veterinary certificate for the milk, its phytosanitary certificate for the dates
+    expect(types(s)).toEqual(expect.arrayContaining(["VET", "PHYTO"]));
   });
 
   it("corrects the goods as tariff lines, with the approvals following, until the invoice lists them", async () => {
     const id = (await run(IMP, "createShipment", [{ ...base, codes: ["2009891100"] }])).result as string;
     expect(types(await fileOf(id))).not.toContain("PHYTO");
-    await expect(run(IMP, "correctDetails", [id, { codes: ["2008991100"] }])).rejects.toMatchObject({ refused: "prohibited" });
+    await barred("2008991100", () => expect(run(IMP, "correctDetails", [id, { codes: ["2008991100"] }])).rejects.toMatchObject({ refused: "prohibited" }));
     await run(IMP, "correctDetails", [id, { codes: ["2009891100", "0804100000"] }]);
     const s = await fileOf(id);
     expect(s.lines.map((l) => l.hs)).toEqual(["2009891100", "0804100000"]);

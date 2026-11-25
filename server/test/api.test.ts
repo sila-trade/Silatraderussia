@@ -362,20 +362,20 @@ describe("invitations", () => {
   it("an admin adds a colleague, who sets a password from the e-mail and works in the same company", async () => {
     const admin = new Browser();
     await admin.login("e.sokolova@gorizont-trade.ru");
-    const r = await admin.cmd("addMember", [{ name: "Nina Rybakova", email: "noor@gorizont-trade.ru", title: "Logistics" }]);
+    const r = await admin.cmd("addMember", [{ name: "Nina Rybakova", email: "nina@gorizont-trade.ru", title: "Logistics" }]);
     expect(r.json().changed).toBe(true);
-    const token = tokenIn(await lastLink("noor@gorizont-trade.ru"));
-    const noor = new Browser();
-    expect((await noor.call("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)).json().org.en).toMatch(/Gorizont/);
-    const ok = await noor.call("POST", "/api/auth/invite/accept", { token, password: "harbour-lights-2026-x" });
+    const token = tokenIn(await lastLink("nina@gorizont-trade.ru"));
+    const nina = new Browser();
+    expect((await nina.call("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)).json().org.en).toMatch(/Gorizont/);
+    const ok = await nina.call("POST", "/api/auth/invite/accept", { token, password: "harbour-lights-2026-x" });
     expect(ok.statusCode, ok.body).toBe(200);
     expect(ok.json().signIn).toMatch(/^\/api\/auth\/oidc\/start/);
-    expect((await noor.login("noor@gorizont-trade.ru", "harbour-lights-2026-x")).ok).toBe(true);
-    const st = (await noor.call("GET", "/api/state")).json();
+    expect((await nina.login("nina@gorizont-trade.ru", "harbour-lights-2026-x")).ok).toBe(true);
+    const st = (await nina.call("GET", "/api/state")).json();
     expect(st.me.org).toBe("gorizont");
     // in from the invitation: no longer shown as invited, so there's nothing left for joined to do
     expect(st.state.people[st.me.person].invited).toBeUndefined();
-    expect((await noor.cmd("joined", [])).json().changed).toBe(false);
+    expect((await nina.cmd("joined", [])).json().changed).toBe(false);
   });
   it("Sila adds the head of a customs post", async () => {
     const admin = new Browser();
@@ -402,10 +402,10 @@ describe("invitations", () => {
     const admin = new Browser();
     await admin.login("a.grigorieva@sila.ru");
     // Noor works at Gorizont (her invitation above); customs adds her too, at her address as she wrote it
-    expect((await admin.cmd("addPersonAt", ["fts", { name: "Nina Rybakova", email: "Noor@gorizont-trade.ru" }])).json().changed).toBe(true);
-    const noor = new Browser();
-    await noor.login("noor@gorizont-trade.ru", "harbour-lights-2026-x");
-    const me = (await noor.call("GET", "/api/auth/me")).json();
+    expect((await admin.cmd("addPersonAt", ["fts", { name: "Nina Rybakova", email: "Nina@gorizont-trade.ru" }])).json().changed).toBe(true);
+    const nina = new Browser();
+    await nina.login("nina@gorizont-trade.ru", "harbour-lights-2026-x");
+    const me = (await nina.call("GET", "/api/auth/me")).json();
     expect(me.seats.map((x: { org: string }) => x.org)).toEqual(["gorizont"]);
     expect(me.invitations).toHaveLength(1);
     const inv = me.invitations[0];
@@ -418,17 +418,17 @@ describe("invitations", () => {
     expect((await other.call("GET", "/api/auth/me")).json().invitations).toEqual([]);
     expect((await other.call("POST", "/api/auth/invitations/accept", { person: inv.person })).statusCode).toBe(410);
     // she takes it: a second seat, in use once chosen, and the team no longer shows her as invited
-    expect((await noor.call("POST", "/api/auth/invitations/accept", { person: inv.person })).statusCode).toBe(200);
-    const after = (await noor.call("GET", "/api/auth/me")).json();
-    expect(after.seats.map((x: { org: string }) => x.org).sort()).toEqual(["gorizont", "fts"]);
+    expect((await nina.call("POST", "/api/auth/invitations/accept", { person: inv.person })).statusCode).toBe(200);
+    const after = (await nina.call("GET", "/api/auth/me")).json();
+    expect(after.seats.map((x: { org: string }) => x.org).sort()).toEqual(["fts", "gorizont"]);
     expect(after.invitations).toEqual([]);
-    expect((await noor.call("POST", "/api/auth/seat", { person: inv.person })).statusCode).toBe(200);
-    const st = (await noor.call("GET", "/api/state")).json();
+    expect((await nina.call("POST", "/api/auth/seat", { person: inv.person })).statusCode).toBe(200);
+    const st = (await nina.call("GET", "/api/state")).json();
     expect(st.viewer).toMatchObject({ ws: "customs" });
     expect(st.state.people[inv.person].invited).toBeUndefined();
     // and the e-mail's link is used up with it
-    expect((await new Browser().call("GET", `/api/auth/invite?token=${encodeURIComponent(tokenIn(await lastLink("noor@gorizont-trade.ru")))}`)).statusCode).toBe(410);
-    expect((await noor.call("POST", "/api/auth/invitations/accept", { person: inv.person })).statusCode).toBe(410);
+    expect((await new Browser().call("GET", `/api/auth/invite?token=${encodeURIComponent(tokenIn(await lastLink("nina@gorizont-trade.ru")))}`)).statusCode).toBe(410);
+    expect((await nina.call("POST", "/api/auth/invitations/accept", { person: inv.person })).statusCode).toBe(410);
   });
 });
 

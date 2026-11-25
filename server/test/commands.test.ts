@@ -88,7 +88,7 @@ const CASES: [string, Caller, string, unknown[]][] = [
       { desc: { en: "LED panel fittings" }, hs: "9405420039", qty: 800, unit: "pcs", unitPrice: 14.5, value: 11600, netKg: 2400, grossKg: 2720, packages: 200, origin: "CN" },
     ] }]],
   ["the supplier adds a note to the file", link("SF-26-0412", "ningbo", "p-chen"), "addDocument", ["SF-26-0412", "NOTE", null, { number: "NB-NOTE-26-1" }]],
-  ["importer reminds the supplier", seat("trade", "gorizont", "p-sokolova"), "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]]],
+  ["importer reminds the supplier", seat("trade", "gorizont", "p-sokolova"), "requestItems", ["SF-26-0412", "ningbo", ["PL"]]],
   ["importer moves the dates", seat("trade", "gorizont", "p-sokolova"), "updateDates", ["SF-26-0412", "2026-10-06T06:00:00.000Z", "2026-10-26T06:00:00.000Z"]],
   ["importer shares a file with customs", seat("trade", "yugstroy", "p-akuznetsov"), "setShared", ["SF-26-0409", true]],
   ["importer opens a new file", seat("trade", "gorizont", "p-sokolova"), "createShipment", [{ mode: "sea", country: "CN", locode: "CNNBO", post: "spb", etd: "2026-10-10T06:00:00.000Z", eta: "2026-11-02T06:00:00.000Z", exporter: "ningbo", broker: "tpartner", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], value: 18000, share: true, payment: "open" }]],
@@ -262,8 +262,8 @@ describe("commands on a slice match the whole state", () => {
   it("the same idempotency key answers once", async () => {
     const c = seat("trade", "gorizont", "p-sokolova");
     run++;
-    const first = await execute(pool, c, "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]], "same");
-    const again = await execute(pool, c, "requestItems", ["SF-26-0412", "ningbo", ["KTIR"]], "same");
+    const first = await execute(pool, c, "requestItems", ["SF-26-0412", "ningbo", ["PL"]], "same");
+    const again = await execute(pool, c, "requestItems", ["SF-26-0412", "ningbo", ["PL"]], "same");
     expect(first.replay).toBeUndefined();
     expect(again.replay).toBe(true);
   });

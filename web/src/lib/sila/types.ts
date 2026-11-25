@@ -459,7 +459,7 @@ export type Doc = {
    * agreement (Art. 7.3). The test report or certificate is `ter` (its number and date), the laboratory or body `body`,
    * the models `covers.models`.
    */
-  basis?: "ce" | "lab" | "mra";
+  basis?: "lab" | "own";
   /**
    * a document of origin: its form (a certificate on form A or the exporter's declaration of origin, for the EAEU's tariff
    * preference, or a general certificate), the country whose body issued it, and the company it names as the producer: a
@@ -1103,6 +1103,8 @@ export type Shipment = {
    * arrived). It ships, and is asked for its shipping documents, from then.
    */
   advanceReceived?: { on: string; at: string; by: string };
+  /** When the broker was last told the file is ready to declare (actions.ts tellBrokerIfReady). */
+  toldReady?: string;
   /**
    * Under advance payment: the importer's own word that it has paid, on the day it says, without a document. It pays
    * at its bank, outside Sila; its bank's transfer confirmation (MT103) is worth having and Sila asks for it, but it

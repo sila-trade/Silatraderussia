@@ -135,10 +135,6 @@ const out = [];
   // (a day in Russia, as Sila counts them, from the run's start: a run across midnight keeps its dates together)
   const T0 = Date.now(), day = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date(T0 + n * 864e5));
   await imp.getByRole("button", { name: /^Continue/ }).click(); await imp.waitForTimeout(400);
-  // the inspection report EAEU conformity clears the goods on is good to add, not required: the importer asks the supplier for it too
-  { const tick = imp.getByRole("checkbox", { name: /Technical inspection report/ });
-    if (!(await tick.isVisible().catch(() => false))) await imp.getByRole("button", { name: /^Show$/ }).click().catch(() => {});
-    await tick.check(); }
   await imp.screenshot({ path: `${OUT}/empty-3-new.png`, fullPage: true });
   await imp.getByRole("button", { name: /^Open the file/ }).click();
   // a broker not yet appointed is signed for as the file opens; one appointed already takes it unsigned (the owner, 7 November)
@@ -227,11 +223,11 @@ const out = [];
   ok(/Booked on MSC AURORA/.test(await main(imp)), "it shows in the shipment's messages with the supplier");
   const box = imp.locator("main textarea").first();
   if (await box.count()) {
-    await box.fill("Thank you. Please send the EAEU conformity inspection report as soon as it is issued.");
+    await box.fill("Thank you. Please send the test reports for our EAEU declaration of conformity as soon as they are issued.");
     await imp.getByRole("button", { name: "Send", exact: true }).first().click(); await imp.waitForTimeout(1200);
   }
-  const answered = await until(sp, (st) => st.messages.some((m) => /EAEU conformity inspection report as soon/.test(m.text.en)));
-  ok(answered.messages.some((m) => /EAEU conformity inspection report as soon/.test(m.text.en) && m.to === sup.id), "the importer answers on the file, and the supplier reads it on its link");
+  const answered = await until(sp, (st) => st.messages.some((m) => /test reports for our EAEU declaration of conformity as soon/.test(m.text.en)));
+  ok(answered.messages.some((m) => /test reports for our EAEU declaration of conformity as soon/.test(m.text.en) && m.to === sup.id), "the importer answers on the file, and the supplier reads it on its link");
 
   // ---- the bill of lading: the paper bill the line gave the supplier, naming the agent at the arrival port
   ok(await open("Bill of lading"), "the supplier uploads the bill of lading");
@@ -245,11 +241,6 @@ const out = [];
   await sp.selectOption("#sail-agent", "__new");
   await sp.fill("#sail-agent-name", "Saint Petersburg Maritime Agency"); await sp.fill("#sail-agent-email", "do@spbmaritime.example");
   await send("the bill of lading");
-  ok(await open("Technical inspection report"), "and the EAEU conformity technical inspection report");
-  await sp.fill("#e-number", "KTIR-26-118204");
-  await sp.fill("#e-body", "Intertek Testing Services Shanghai"); await sp.fill("#e-date", day(0)); await sp.fill("#e-validUntil", day(365));
-  await sp.fill("#e-ter", "TER-ITS-SH-26-41077"); await sp.fill("#e-ter-tested", day(-150)); await sp.fill("#c-qty", "2400");
-  await send("the inspection report");
   await sp.screenshot({ path: `${OUT}/empty-6-supplier-done.png`, fullPage: true });
 
   // ---- the importer's papers are its account's: the file lists none of them
@@ -259,10 +250,12 @@ const out = [];
     for (const name of ["State registration", "Authority to sign"]) if (await imp.locator("main li").filter({ hasText: name }).count()) listed.push(name);
     ok(listed.length === 0, `the file asks for none of the company's papers ${listed.join(", ")}`);
   }
-  // Minpromtorg's certificate of conformity is given after the declaration, in Minpromtorg's own system: not on the file's list
+  // the goods' conformity to the EAEU's technical regulations is the importer's document, in the unified register, before
+  // the declaration (ТК ЕАЭС ст. 108; the declaration or certificate of conformity): on the file's list, the importer's
   {
-    await imp.goto("about:blank"); await imp.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await imp.waitForTimeout(1800);
-    ok(!(await imp.locator("li").filter({ hasText: "Certificate of conformity" }).count()), "the file doesn't list Minpromtorg's certificate of conformity: Minpromtorg gives it in its own system");
+    const st = await until(imp, (x) => x.shipments.some((y) => y.id === fileId && y.checklist.some((i) => ["DOCONF", "COC"].includes(i.type)))), s = st.shipments.find((x) => x.id === fileId);
+    const conf = s?.checklist.find((i) => ["DOCONF", "COC"].includes(i.type));
+    ok(!!conf && conf.owner === s.importer && conf.due === "before_declaration", `the file lists the EAEU conformity document, the importer's, before the declaration (${conf ? `${conf.type} ${conf.owner} ${conf.due}` : s?.checklist.map((i) => i.type).join(", ")})`);
   }
 
   // ---- the agent at the arrival port, from its link: the delivery order

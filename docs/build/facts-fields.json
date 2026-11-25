@@ -108,6 +108,7 @@
         "declaration": "declaration",
         "releases": "declaration",
         "autoRelease": "recorded",
+        "toldReady": "recorded",
         "after": "declaration",
         "customs": "declaration",
         "financing": "money",

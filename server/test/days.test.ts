@@ -57,7 +57,7 @@ describe("Moscow days", () => {
     FORM.submitDocument(st, by, s.id, bl.key, { name: "BL.pdf", size: 1000 }, by.org === s.importer ? "member" : "link", undefined, { number: "PGLU6284410350", consignee: s.importer });
     expect(runChecks(st, s).find((c) => c.key === "licence")).toBeUndefined();
     expect(runChecks(st, s).find((c) => c.key === "consignee")).toMatchObject({ state: "pass", label: { en: "Importer is the consignee", ru: "Импортер — грузополучатель" } });
-    expect(runChecks(st, s).find((c) => c.key === "consignee")!.detail.ru).toMatch(/ОГРН 1187746512340$/);
+    expect(runChecks(st, s).find((c) => c.key === "consignee")!.detail.ru).toMatch(/ОГРН 1187746512348$/);
   });
 
   it("a company paper is in date through its last day, and expired from the next", () => {

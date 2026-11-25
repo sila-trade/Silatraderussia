@@ -137,7 +137,7 @@ describe("the insurance against the credit (UCP 600 Art. 28)", () => {
     const inv = st.docs[itemOf("INV").doc!], imp = st.orgs[file().importer];
     delete inv.buyerName;
     expect(row("Invoice made out to the applicant")).toBeUndefined();
-    inv.buyerName = `${imp.name.en.toUpperCase()} CO. W.L.L.`;
+    inv.buyerName = `${imp.name.en.toUpperCase()} LLC`;
     expect(row("Invoice made out to the applicant")).toMatchObject({ ok: true, docs: [inv.id] });
     inv.buyerName = "Kolos Foods Co.";
     expect(row("Invoice made out to the applicant")).toMatchObject({ ok: false });

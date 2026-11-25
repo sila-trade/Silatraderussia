@@ -1,7 +1,7 @@
 // Two transport documents beyond the liner bill and the road consignment note (rows 13
 // and 14), from an empty database: rice from India in bulk on a chartered vessel, under a charter party bill of lading
-// (UCP 600 Art. 22) with the seller's weight certificate in place of a packing list; and LED panels from China by sea to
-// Poti and on by truck through Georgia to Verkhny Lars, under one multimodal bill of lading from origin (UCP 600 Art. 19).
+// (UCP 600 Art. 22) with the seller's weight certificate in place of a packing list; and LED panels from Ningbo by sea to
+// Dalian and on by truck through Suifenhe to Pogranichny, under one multimodal bill of lading from origin (UCP 600 Art. 19).
 // BASE=http://localhost:8080 node tests/e2e-live/transport.cjs
 const { start } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
@@ -54,7 +54,7 @@ let t;
   ok(/Charter party bill of lading/.test(await main(col)) && /Weight certificate/.test(await main(col)), "the importer's file lists the charter party bill of lading and the weight certificate");
   await col.screenshot({ path: `${t.OUT}/transport-1-bulk.png`, fullPage: true });
 
-  // ---- LED panels from China by sea to Poti, then by truck to Verkhny Lars, under one multimodal bill
+  // ---- LED panels from Ningbo by sea to Dalian, then by truck to Pogranichny, under one multimodal bill
   await opening("Ningbo Brightway Lighting Co., Ltd.", "export@brightway.example", "CN", ["9405420039"], async () => {
     await col.getByRole("button", { name: /^(Land|Road)$/ }).click();
     await col.getByRole("button", { name: /^CPT/ }).click();
@@ -64,7 +64,7 @@ let t;
     await fbl.click(); await col.waitForTimeout(300);
     ok(/One multimodal bill of lading from origin covers the sea leg and the road leg on to the Russian border/.test(await main(col)), "chosen, the form says what it means: both legs on one bill, its originals by courier or through the banks");
   });
-  const mmId = await open("verkhny_lars");
+  const mmId = await open("pogranichny");
   { const st = await until(col, (x) => x.shipments.some((s) => s.id === mmId));
     const s = st.shipments.find((x) => x.id === mmId), list = items(st, mmId);
     ok(s?.multimodal === true && list.find((i) => i.type === "FBL")?.label.en === "Multimodal bill of lading" && !list.some((i) => i.type === "CMR"),

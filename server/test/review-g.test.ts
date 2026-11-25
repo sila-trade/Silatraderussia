@@ -82,7 +82,7 @@ describe("run G", () => {
   it("a document is named with its number, or by its name alone where it carries none: never \"Inspection report : …\"", () => {
     const name = { en: "Inspection report" };
     expect(docRef(name, "").en).toBe("Inspection report");
-    expect(docRef(name, " KTIR-1102 ").en).toBe("Inspection report KTIR-1102");
+    expect(docRef(name, " INS-1102 ").en).toBe("Inspection report INS-1102");
   });
 
   it("the parties a document goes to name the broker by its role without a comma: never three parties to the eye", () => {

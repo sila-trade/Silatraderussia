@@ -11,7 +11,7 @@ import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Go
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
 import { dayStart, fmtAmount, fmtDate, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
-import { authorityOf, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, isFoodBy, numbersOf } from "./law";
+import { authorityOf, batchedBy, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, isFoodBy, numbersOf } from "./law";
 import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, readsLines } from "./regulation/trigger";
 import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { eblReady, kybStatus } from "./kyb";
@@ -1619,11 +1619,14 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         docs: (out.length ? out : certs).map((d) => d.id) });
     }
   }
-  // 5c. a health certificate is for these goods: the batches it names are the packing list's, and it was issued before
-  //     they left (ТР ТС 021/2011): one for other batches, or dated after the goods shipped, is no
-  //     certificate for this consignment
+  // 5c. the exporting country's certificate is for these goods: the veterinary certificate on goods under veterinary
+  //     control, one for each consignment (Положение о едином порядке ветеринарного контроля, Решение КТС № 317,
+  //     п. 3.8, 6.3), else a health certificate where one was sent. The batches it names are the packing list's, and it
+  //     was issued after they were made and before they left: one for other batches, or dated after the goods shipped,
+  //     is no certificate for this consignment
   {
-    const hc = docOf(st, s, "HEALTH");
+    const hcType: "VET" | "HEALTH" = docOf(st, s, "VET") ? "VET" : "HEALTH";
+    const hc = docOf(st, s, hcType);
     if (hc) {
       const named = hc.covers?.batches ?? [], packed = [...new Set(batched.lines.map((l) => l.batch?.trim()).filter(Boolean) as string[])];
       const other = packed.length ? named.filter((x) => !packed.includes(x.trim())) : [];
@@ -1634,9 +1637,9 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const early = !!hc.date && !!made && homeDay(hc.date) < homeDay(made);
       // and every food batch shipped is on it, once it names batches
       const goods = goodsLines(st, s);
-      const foodBatches = [...new Set(batched.lines.filter((l, i) => { const hs = goods[i]?.hs || l.hs; return !!hs && isFoodBy(lineOf(hs)?.agencies ?? []); }).map((l) => l.batch?.trim()).filter((x): x is string => !!x))];
+      const foodBatches = [...new Set(batched.lines.filter((l, i) => { const hs = goods[i]?.hs || l.hs; return !!hs && batchedBy(lineOf(hs)?.agencies ?? []); }).map((l) => l.batch?.trim()).filter((x): x is string => !!x))];
       const leftOut = named.length ? foodBatches.filter((x) => !named.some((n) => n.trim() === x)) : [];
-      const name = docOn(s, "HEALTH", "short");
+      const name = docOn(s, hcType, "short");
       const bad = [
         ...(other.length ? [b(`${docRef(name, hc.number).en} names ${batchWord(other.length).en} ${listIn(other, "en", { and: false })}, not on ${batched.en} (${listIn(packed, "en", { and: false })})`, `${ruOf(docRef(name, hc.number))} указывает ${ruOf(batchWord(other.length))} ${listIn(other, "ru", { and: false })}, которых нет в документе «${ruOf(batched)}» (${listIn(packed, "ru", { and: false })})`)] : []),
         ...(late ? [other.length ? fragment(msg("engine.runChecks.6", { date: { date: hc.date! }, left: { date: left! } }))
@@ -1646,7 +1649,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const it = () => (bad.length ? b("it") : docRef(name, hc.number));
       if (early) { const w = it(); bad.push(fragment(msg("engine.runChecks.14", { w: { text: w }, date: { date: hc.date! }, made: { date: made! } }))); }
       if (leftOut.length) { const w = it(); bad.push(b(`${w.en} doesn't name ${batchWord(leftOut.length).en} ${listIn(leftOut, "en", { and: false })} on ${batched.en}`, `${ruOf(w)} не указывает ${ruOf(batchWord(leftOut.length))} ${listIn(leftOut, "ru", { and: false })} из документа «${ruOf(batched)}»`)); }
-      if (packed.length && named.length || left || early) checks.push({ key: "certificate-goods", label: b("Health certificate is for these goods", "Санитарный сертификат выдан на эти товары"), state: bad.length ? "fail" : "pass",
+      if (packed.length && named.length || left || early) checks.push({ key: "certificate-goods", label: hcType === "VET" ? b("Veterinary certificate is for these goods", "Ветеринарный сертификат выдан на эти товары") : b("Health certificate is for these goods", "Санитарный сертификат выдан на эти товары"), state: bad.length ? "fail" : "pass",
         detail: bad.length ? fragment(msg("check.validity.pass", { certs: { list: bad.map((x) => ({ text: x })), join: "semi" } }))
           : fragment(msg("engine.health.pass", { number: { code: hc.number ?? "" }, has: { key: named.length ? "yes" : "no" }, batches: { list: named.map((x) => ({ code: x })), join: "bare" }, left: { key: left ? "yes" : "no" } })),
         docs: [hc.id] });
@@ -2941,7 +2944,7 @@ export function readDocument(
     fingerprint: digest(`${id}|${type}|${s.id}|${at}|${flaws.join(",")}`), source: opts.source ?? "member", date: at,
   };
   // food: the packing list gives each item's batch, production and expiry dates; the health certificate covers them
-  const food = lines.map((l, i) => (isFoodBy(lineOf(l.hs)?.agencies ?? []) && !l.batch
+  const food = lines.map((l, i) => (batchedBy(lineOf(l.hs)?.agencies ?? []) && !l.batch
     ? { ...l, batch: `${l.hs.slice(0, 4)}-${hash(`${l.hs}|${s.id}|${i}`).slice(-5).toUpperCase()}`, produced: addDays(etd, -30 - i * 7), expires: addDays(etd, 365 - i * 60) } : l));
   // a transport document, the sea waybill as much as the bills (catalog.ts TRANSPORT_ITEMS): its vessel and voyage on one by
   // sea (SEA_BILLS), its flight on an air waybill
@@ -2950,9 +2953,9 @@ export function readDocument(
   switch (type) {
     case "INV": return { ...base, currency: s.currency, incoterm: s.incoterm, lines, total, packages, grossKg: gross, netKg: net, ...(s.payment === "lc" ? { creditRef: docNumber(s, "LC") } : {}), ...opts.extra };
     case "PL": return { ...base, lines: food, packages, grossKg: flaws.includes("weight") ? gross - 360 : gross, netKg: net, ...opts.extra };
-    case "HEALTH": {
+    case "HEALTH": case "VET": {
       const covered = food.filter((l) => l.batch);
-      return { ...base, issuingBody: FOOD_AUTHORITY[s.origin.country] ?? b("Food safety authority of the exporting country", "Орган безопасности пищевой продукции страны-экспортера"), verifyRef: `HC-${s.origin.country}-${hash(`${s.id}hc`).slice(-6).toUpperCase()}`,
+      return { ...base, issuingBody: (type === "VET" ? VET_AUTHORITY : FOOD_AUTHORITY)[s.origin.country] ?? (type === "VET" ? b("Veterinary service of the exporting country", "Ветеринарная служба страны-экспортера") : b("Food safety authority of the exporting country", "Орган безопасности пищевой продукции страны-экспортера")), verifyRef: `HC-${s.origin.country}-${hash(`${s.id}hc`).slice(-6).toUpperCase()}`,
         produced: covered.map((l) => l.produced!).sort().pop(), covers: { packages, netKg: net, batches: covered.map((l) => l.batch!) }, ...opts.extra };
     }
     case "COO": {
@@ -2991,6 +2994,15 @@ export function readDocument(
 
 const VESSEL = ["COSCO Shipping Taurus", "MSC Aurora", "Al Murabba", "Maersk Kensington"];
 /** Who issues food export health certificates, by exporting country. */
+/** The exporting countries' veterinary services that certify goods under veterinary control for the EAEU (the reader's samples). */
+const VET_AUTHORITY: Record<string, Bi> = {
+  CN: b("General Administration of Customs of China", "Главное таможенное управление КНР"),
+  TR: b("General Directorate of Food and Control, Ministry of Agriculture and Forestry, Türkiye", "Главное управление по продовольствию и контролю Министерства сельского и лесного хозяйства Турции"),
+  BR: b("Ministry of Agriculture and Livestock, Brazil", "Министерство сельского хозяйства и животноводства Бразилии"),
+  IN: b("Export Inspection Council of India", "Совет по экспортной инспекции Индии"),
+  IR: b("Iran Veterinary Organization", "Ветеринарная организация Ирана"),
+  RS: b("Veterinary Directorate, Ministry of Agriculture of Serbia", "Ветеринарное управление Министерства сельского хозяйства Сербии"),
+};
 const FOOD_AUTHORITY: Record<string, Bi> = {
   IN: b("Export Inspection Council of India", "Совет по экспортной инспекции Индии"),
   SA: b("Saudi Food and Drug Authority", "Управление по контролю за продуктами и лекарствами Саудовской Аравии"),

@@ -94,7 +94,7 @@ describe("a customs desk looks a number up", () => {
 
 describe("the EAEU tariff, public data", () => {
   it("gives a line by its code to anyone, and says when a code isn't in the tariff", async () => {
-    const line = await app.inject({ method: "GET", url: "/api/ref/tariff/9405.42.00.0000" });
+    const line = await app.inject({ method: "GET", url: "/api/ref/tariff/9405 42 003 9" });
     expect(line.statusCode).toBe(200);
     expect(line.json()).toMatchObject({ code: "9405420039" });
     const none = await app.inject({ method: "GET", url: "/api/ref/tariff/9999999999" });
@@ -107,7 +107,7 @@ describe("the EAEU tariff, public data", () => {
     const byCode = await find("9405.42");
     expect(byCode.length).toBeGreaterThan(0);
     expect(byCode.every((l) => l.code.startsWith("940542"))).toBe(true);
-    expect((await find("lamp")).some((l) => l.code.startsWith("9405"))).toBe(true);
+    expect((await find("светильники")).some((l) => l.code.startsWith("9405"))).toBe(true);
     expect((await find("светильник")).length).toBeGreaterThan(0);
     expect(await find("9")).toEqual([]);
   });

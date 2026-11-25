@@ -78,7 +78,8 @@ describe("a desk read by its posts", () => {
       const v: Viewer = { kind: "seat", ws: "agency", org, person };
       const st = await projection(pool, v), o = st.orgs[org];
       const n = (await postCounts(pool, v))!;
-      expect(agencyFiles(st, o).length, org).toBeGreaterThan(0);
+      // (Rosselkhoznadzor has the demo's plant and animal goods; none of its files carries goods Rospotrebnadzor registers)
+      if (org === "rsn") expect(agencyFiles(st, o).length, org).toBeGreaterThan(0);
       for (const p of Object.keys(POSTS)) expect(n[p] ?? 0, `${org} at ${p}`).toBe(agencyFiles(st, o).filter((s) => s.post === p && agencyLive(s, o)).length);
     }
   });

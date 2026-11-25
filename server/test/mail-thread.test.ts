@@ -81,9 +81,10 @@ describe("a shipment's e-mails to one person, in one conversation", () => {
     const other = await send({ to: "gorizont", email: "orlov@gorizont-thread.org", subject: "Packing list submitted" });
     expect(other.subject).toBe(one.subject);
     expect(other.headers?.["In-Reply-To"]).not.toBe(one.headers?.["In-Reply-To"]);
-    const buyer = st.orgs.gorizont.short.en;
+    // (in the deployment's language: Russian, the buyer by its Russian name)
+    const buyer = st.orgs.gorizont.short.ru ?? st.orgs.gorizont.short.en;
     const sup = await send({ to: s.exporter!, email: "sales@supplier-thread.org", subject: "Documents asked" });
-    expect(sup.subject.startsWith(`Shipment ${s.id} to ${buyer}`)).toBe(true);
+    expect(sup.subject.startsWith(`Поставка ${s.id} для ${buyer}`), sup.subject).toBe(true);
   });
 
   it("leaves an invitation and an e-mail about no shipment on their own, under their news", async () => {

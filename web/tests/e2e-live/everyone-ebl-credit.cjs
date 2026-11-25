@@ -104,7 +104,7 @@ let t;
   // before it uploads the credit there
   const ib = await openBank("the issuing bank", bkToken, "Volga Credit Bank", "Grigory Gromov", "g.gromov@volgacredit.example", BANK_PW);
   // (its account made, the bank signs as the person in its seat: its password)
-  if (bkToken) await t.creditOnLink(ib, bkToken, BANK_PW, { number: "BB-ILC-26-005120", date: day(-2), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 19200, latest: day(10), expiry: day(30),
+  if (bkToken) await t.creditOnLink(ib, bkToken, BANK_PW, { number: "BB-ILC-26-005120", date: day(-2), bank: "Volga Credit Bank PJSC", currency: "USD", amount: 19200, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Bill of lading"] });
   const credited = await until(col, (st) => !!fileOf(st)?.checklist.find((i) => i.type === "LC")?.doc);
   ok(credited.docs[fileOf(credited)?.checklist.find((i) => i.type === "LC")?.doc]?.total === 19200, "the issuing bank uploads the credit for USD 19,200 from its link");

@@ -16,7 +16,7 @@ import { PortPicker } from "./place-picker";
 import { HOME } from "@/lib/sila/home";
 import { fmtMoney } from "@/lib/format";
 import { TermHelp } from "./explain";
-import { isFoodBy } from "@/lib/sila/law";
+import { batchedBy } from "@/lib/sila/law";
 
 // Live mode: the sender states what the document says (docs/adr/0007). Each document's form starts empty: nothing is
 // taken from the file or from another document, so a check comparing two documents never compares one with a copy of
@@ -214,7 +214,7 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
         <div className="grid gap-3 sm:grid-cols-3">{covers.map(draw)}</div>
       </div> : covers.length > 1 ? <div className="grid gap-3 sm:grid-cols-2">{covers.map(draw)}</div> : covers.map(draw)}
       {k && <LinesEditor kind={k} type={type} lines={value.lines ?? []} onChange={(lines) => set({ lines })} origin={s?.origin.country ?? "CN"} currency={value.currency ?? s?.currency ?? "USD"}
-        codes={codesAt(st, s, type, part)} fileCodes={s?.lines.map((l) => l.hs) ?? []} foodGoods={!!s?.lines.some((l) => isFoodBy(lineOf(l.hs)?.agencies ?? []))} />}
+        codes={codesAt(st, s, type, part)} fileCodes={s?.lines.map((l) => l.hs) ?? []} foodGoods={!!s?.lines.some((l) => batchedBy(lineOf(l.hs)?.agencies ?? []))} />}
       {/* (the marks printed on the packages: with each line's packages and weights the invoice stands for the packing list) */}
       {at("after").map((r) => <div key={r.key} className="mt-3">{draw(r)}</div>)}
       {type === "INV" && s && <StandsIn value={value} s={s} st={st} />}
@@ -245,7 +245,7 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
       <input id={`l${i}-${k}`} type="number" min={0} step={step} value={(lines[i][k] as number) || ""} onChange={(e) => put(i, { [k]: e.target.value === "" ? 0 : Number(e.target.value) } as Partial<Line>)} className={cx(field, "ltr", mark(`lines.${i}.${k}`))} /><Check k={`lines.${i}.${k}`} /></div>
   );
   // a food line asks its batch and dates: by the file's code for it, or the document's, or else by the shipment's goods
-  const food = (hs: string) => (hs ? isFoodBy(lineOf(hs)?.agencies ?? []) : foodGoods);
+  const food = (hs: string) => (hs ? batchedBy(lineOf(hs)?.agencies ?? []) : foodGoods);
   // and a medical, health or cosmetic line its batch and dates too, on the packing list and on the invoice: the Ministry
   // of Health releases on an invoice that gives them, and matches them to the certificates of analysis and the samples
   // (Federal Law No. 61-FZ: each batch on its maker's quality certificate)

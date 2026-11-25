@@ -126,7 +126,7 @@ describe("matching a name", () => {
     expect(index.screen({ kind: "company", name: "VTB Bank PJSC" })[0]).toMatchObject({ list: "us", ref: "US-SSI-17013" });
   });
   it("doesn't match on legal forms, common company words, or a person's single name", () => {
-    expect(words("Gorizont Trade LLC")).toEqual(["gorizont", "horizon", "trading"]);
+    expect(words("Gorizont Trade LLC")).toEqual(["gorizont", "trade"]);
     expect(nameMatch("company", words("General Trading Company"), words("General Trading Est."))).toBeNull();
     expect(index.screen({ kind: "company", name: "Gorizont Trade LLC" })).toEqual([]);
     expect(index.screen({ kind: "company", name: "Melli Logistics" })).toEqual([]);
@@ -270,7 +270,7 @@ describe("screening on Sila", () => {
     // (as many lines as the tariff file holds)
     const lines = (JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: unknown[] }).lines.length;
     const fresh = (await admin.call("GET", "/api/ops")).json();
-    expect(fresh.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: true, detail: expect.stringMatching(new RegExp(`^version \\d+, ${lines} lines, imported .*eec\\.eaeunion\\.org[^:]*: duty, unit[^.]*$`)) });
+    expect(fresh.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: true, detail: expect.stringMatching(new RegExp(`^version \\d+, ${lines} lines, imported [^:]*: Единая Товарная номенклатура внешнеэкономической деятельности ЕАЭС`)) });
     await asOf(200);
     const old = (await admin.call("GET", "/api/ops")).json();
     expect(old.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: false, detail: expect.stringMatching(/Read 200 days ago: refresh it \(npm run ref:tariff\)$/) });

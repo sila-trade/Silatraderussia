@@ -54,7 +54,7 @@ let t;
   await t.shareWithBank(col, PW.colleague, a, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
   const bankUrl = await t.bankLink(col, a, "tradefinance@volgacredit.example");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-007731", date: day(-2), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 30000, latest: day(40), expiry: day(60),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-007731", date: day(-2), bank: "Volga Credit Bank PJSC", currency: "USD", amount: 30000, latest: day(40), expiry: day(60),
     calls: ["Commercial invoice", "Packing list", "Sea waybill"] });
   let st = await until(col, (x) => !!x.shipments.find((s) => s.id === a)?.checklist.find((i) => i.type === "LC")?.doc);
   const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Ningbo Brightway"));

@@ -50,13 +50,13 @@ describe("a bill issued in Sila as a DCSA transport document", () => {
     ws.bl.goods = ws.bl.goods.map((g, i) => ({ ...g, container: ws.bl!.containers[i % ws.bl!.containers.length].no }));
     // DCSA carries the description and the marks as lines of at most 35 characters
     ws.bl.goods[0].desc = "XLPE insulated copper power cable, 4 x 95 mm2, 0.6/1 kV, on steel drums";
-    ws.bl.marks = "MAYAK TRADING / SAINT PETERSBURG / SVO\nDRUM 1-12 / MADE IN OMAN";
+    ws.bl.marks = "MAYAK / SAINT PETERSBURG\nDRUM 1-12 / MADE IN OMAN";
     w.people[w.docs[ws.bl.doc!].person].email ||= "docs@pearleurasia.ae";
     const { td, problems } = transportDocument(w, ws, w.docs[ws.bl.doc!]);
     expect(problems).toEqual([]);
     expect((td as any).consignmentItems[0].descriptionOfGoods).toEqual(["XLPE insulated copper power cable,", "4 x 95 mm2, 0.6/1 kV, on steel", "drums"]);
-    expect((td as any).consignmentItems[0].shippingMarks).toEqual(["MAYAK TRADING / SAINT PETERSBURG / SVO", "DRUM 1-12 / MADE IN OMAN"]);
-    expect(td).toMatchObject({ transportDocumentTypeCode: "BOL", isElectronic: true, carrierCode: "PGLU", transports: { portOfDischarge: { UNLocationCode: expect.stringMatching(/^KW/) } } });
+    expect((td as any).consignmentItems[0].shippingMarks).toEqual(["MAYAK / SAINT PETERSBURG", "DRUM 1-12 / MADE IN OMAN"]);
+    expect(td).toMatchObject({ transportDocumentTypeCode: "BOL", isElectronic: true, carrierCode: "PGLU", transports: { portOfDischarge: { UNLocationCode: expect.stringMatching(/^RU/) } } });
     // the port of loading picked from UN/LOCODE's list travels as its code
     ws.bl.polCode = "OMSOH"; ws.bl.pol = "Sohar";
     const coded = transportDocument(w, ws, w.docs[ws.bl.doc!]);

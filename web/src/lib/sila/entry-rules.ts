@@ -87,7 +87,7 @@ export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | 
   // the freight and the insurance premium, in the currency their own invoice or policy states
   if (CHARGES.includes(type)) Object.assign(e, { issuingBody: "", currency: "" });
   if (COVERS_GOODS.includes(type)) Object.assign(e, { covers: {} });
-  if (type === "HEALTH") Object.assign(e, { verifyRef: "", produced: "" });
+  if (type === "HEALTH" || type === "VET") Object.assign(e, { verifyRef: "", produced: "" });
   // a type approval covers every unit of the types it names
   if (type === "TYPE") Object.assign(e, { covers: { models: [] } });
   // a declaration of conformity: what it rests on (Decision No. 44 of the EEC Council: its schemes), the report or certificate behind it

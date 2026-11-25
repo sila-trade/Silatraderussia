@@ -44,16 +44,6 @@ let t;
   await t.proformaOnLink(sp, tok(sup), "Chen Hao", { number: "LW-PI-26-2210", desc: "Wi-Fi 6 routers, model LW-AX3000", hs: "8517620009", qty: 1200, unitPrice: 38.5, origin: "CN", bank: "Bank of China, Shenzhen Branch", bic: "BKCHCNBJ45A" });
   opened = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && r.to === fwd?.id));
   ok(!!tok(fwd), "the proforma in, the forwarder is asked for the air waybill");
-  // the inspection report isn't required: the file shows it as good to add, and the colleague asks the supplier for it
-  ok(!s0.checklist.some((i) => i.type === "KTIR"), "the inspection report isn't on the checklist: EAEU conformity doesn't require it");
-  await col.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await col.waitForTimeout(1800);
-  const extra = col.locator("main li").filter({ hasText: "Technical inspection report" }).filter({ hasText: /instead of inspecting them at the point of entry/ });
-  ok(await extra.count() > 0, "the Documents tab shows it as good to add, with what it gets the importer");
-  await extra.first().getByRole("button", { name: /^Ask Shenzhen Linkwave/ }).click();
-  const askedFor = await until(col, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.type === "KTIR"));
-  const ktir = askedFor.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "KTIR");
-  ok(ktir?.owner === sup?.id && askedFor.requests.some((r) => r.shipment === fileId && r.to === sup?.id && r.keys.includes(ktir.key)), "asked for, it goes on the supplier's list and its link");
-
   // ================================================================ the supplier's documents, from its link
   const docOnLink = async (name, fill) => {
     if (!(await openOnLink(sp, tok(sup), name))) return ok(false, `the supplier's link has no ${name.toLowerCase()} to upload`);
@@ -76,18 +66,12 @@ let t;
   ok(!(await openOnLink(sp, tok(sup), "Certificate of origin")), "the supplier isn't asked for a certificate of origin: the invoice states the routers' origin");
   const afterInv = await until(col, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.type === "INV" && i.state === "checked"));
   const s1 = afterInv.shipments.find((x) => x.id === fileId);
-  // (the Ministry of Information licenses the import before the goods ship, from the importer; Minpromtorg's certificate is decided
-  // on the declaration in its own system: not on the file)
-  const moi = s1.checklist.find((i) => i.type === "AGENCY" && i.agencies?.includes(72));
-  ok(["KTIR", "TYPE"].every((ty) => s1.checklist.some((i) => i.type === ty)) && moi?.owner === s1.importer && moi?.due === "before_shipping" && !s1.checklist.some((i) => i.type === "COC"),
-    "the routers' tariff line brings in Minpromtorg's inspection report, Roskomnadzor's type approval, and the Ministry of Information's approval, the importer's before shipping");
+  // (the routers' conformity to the EAEU's technical regulations is the importer's document, before the declaration:
+  // ТР ТС 004/2011, 020/2011; no inspection report from abroad stands in for it)
+  ok(s1.checklist.some((i) => ["DOCONF", "COC"].includes(i.type) && i.owner === s1.importer) && !s1.checklist.some((i) => i.type === "KTIR"),
+    `the routers' tariff line brings in the EAEU conformity document, the importer's (${s1.checklist.map((i) => `${i.type}:${i.owner === s1.importer ? "importer" : i.owner === sup?.id ? "supplier" : i.owner}`).join(", ")})`);
   const inv = afterInv.docs[s1.checklist.find((i) => i.type === "INV")?.doc];
   ok(inv?.total === 46200, `the invoice states the amount the collection is for (${inv?.currency} ${inv?.total})`);
-  await docOnLink("Technical inspection report", async () => {
-    await sp.fill("#e-number", "SGS-SZ-26-77120"); await sp.fill("#e-body", "SGS-CSTC Standards Technical Services, Shenzhen"); await sp.fill("#e-date", day(0)); await sp.fill("#e-validUntil", day(365));
-    if (await sp.locator("#e-inspectedAt").count()) await sp.fill("#e-inspectedAt", day(-1));
-    await sp.fill("#e-ter", "TER-SGS-26-55180"); await sp.fill("#e-ter-tested", day(-200)); await sp.fill("#c-models", "LW-AX3000"); await sp.fill("#c-qty", "1200");
-  });
 
   // ================================================================ the forwarder's house air waybill, from its link
   const fw = await page("forwarder"); fw.link = tok(fwd);
@@ -200,10 +184,11 @@ let t;
   const s3 = (await t.state(col)).shipments.find((x) => x.id === fileId);
 
   // ================================================================ the approvals come in
-  // what the supplier and the forwarder sent reaches the importer first: released to the broker, customs and Minpromtorg
+  // what the supplier and the forwarder sent reaches the importer first: released to the broker and customs, with the
+  // importer's own (its contract and conformity document)
   await release(col, PW.colleague, fileId, [/^Customs/]);
   const rel1 = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter((i) => i.held).length === 0 && Object.values(st.docs).some((d) => d.type === "INV" && d.shipment === fileId));
-  ok(!!rel1 && Object.values(rel1.docs).some((d) => d.type === "AWB" && d.shipment === fileId), "the importer's colleague releases what came in to the broker, customs and Minpromtorg, signed");
+  ok(!!rel1 && Object.values(rel1.docs).some((d) => d.type === "AWB" && d.shipment === fileId), "the importer's colleague releases what came in to the broker and customs, signed");
   const submitOwn = async (who, pw, base, name, fill) => {
     await who.goto("about:blank"); await who.goto(`${B}${base}?id=${fileId}#documents`); await who.waitForTimeout(1800);
     const row = who.locator("li").filter({ hasText: name }).getByRole("button", { name: /^(Submit|Send a correction|Upload)$/ });
@@ -214,11 +199,6 @@ let t;
     return ok(await send(who, pw, name), `${base.startsWith("/broker") ? "the broker" : "the importer"} submits the ${name.toLowerCase()}, signed`);
   };
   const papersFill = (number, body, valid) => async (w) => { await w.fill("#e-number", number); for (const [id, v] of [["#e-issuingBody", body], ["#e-validUntil", valid], ["#e-date", day(0)]]) if (await w.locator(id).count()) await w.fill(id, v); };
-  // (a type approval names the models it approves, and is refused at signing without them: doc-fields.ts, D880)
-  await submitOwn(col, PW.colleague, "/trade/shipment/", "Type approval", async (w) => { await papersFill("RKN-TA-26-04117", "Roskomnadzor", day(700))(w); await w.fill("#c-models", "LW-AX3000"); });
-  await submitOwn(col, PW.colleague, "/trade/shipment/", "Approval from the Ministry of Information", papersFill("MOI-EA-26-30917", "Ministry of Information, Engineering Affairs Sector", day(180)));
-  // Minpromtorg's conformity clearance comes on the declaration (core procedure.ts): nothing to upload for it yet
-
   // the importer's own documents, released to the broker and customs (the broker's are its own)
   await release(imp, PW.imp, fileId, [/^Customs/]);
   // ================================================================ the declaration, prepared before the goods land

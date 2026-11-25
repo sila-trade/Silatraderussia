@@ -827,6 +827,8 @@ function tellBrokerIfReady(st: State, s: Shipment, bank?: string, sent?: { by: B
     // and "Gorizont Trade sent you 6 documents" went to the broker together)
     : sent ? msg("notice.readyWith", { org: { text: sent.by }, n: { n: sent.n }, names: { text: sent.names } })
     : b("Every document is in and checked", "Все документы получены и проверены"), `/broker/declaration/?id=${s.id}`, { mail: "ready" });
+  // (on the file too: a screen brought up to date from the file alone knows the broker was told, trace.ts told:ready)
+  s.toldReady = now();
   return true;
 }
 /** The broker is to hear the file is ready: every document in and checked, it sees the checklist, nothing waits on the

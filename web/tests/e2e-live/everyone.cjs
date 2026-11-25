@@ -37,10 +37,6 @@ let t;
   await col.selectOption("#forwarder", "__new");
   await col.fill("#fwd-name", "Ningbo Ocean Link Logistics"); await col.fill("#fwd-email", "ops@oceanlink.example"); await col.selectOption("#fwd-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  // the inspection report EAEU conformity clears the goods on is good to add, not required: the importer asks the supplier for it too
-  { const tick = col.getByRole("checkbox", { name: /Technical inspection report/ });
-    if (!(await tick.isVisible().catch(() => false))) await col.getByRole("button", { name: /^Show$/ }).click().catch(() => {});
-    await tick.check(); }
   await col.getByRole("button", { name: /^Open the file/ }).click();
   // a broker not yet appointed is signed for as the file opens; one appointed already takes it unsigned (the owner, 7 November)
   if (await col.getByLabel("Review and sign").waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);
@@ -66,7 +62,7 @@ let t;
   const bankUrl = await t.bankLink(col, fileId, "tradefinance@volgacredit.example");
   ok(!!bankUrl && !(await t.mailTo("tradefinance@volgacredit.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-004417", date: day(-2), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 23520, latest: day(10), expiry: day(30),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-004417", date: day(-2), bank: "Volga Credit Bank PJSC", currency: "USD", amount: 23520, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Certificate of origin", "Bill of lading"] });
   const credited = await until(col, (st) => !!st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "LC")?.doc);
   const lcDoc = credited.docs[credited.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "LC")?.doc];
@@ -98,26 +94,20 @@ let t;
     await sp.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940542"); await sp.selectOption("#l0-origin", "CN");
     ok(await send(sp, "Wang Lei", "the certificate of origin"), "the certificate of origin");
   } else ok(false, "the supplier's link has no certificate of origin to upload");
-  if (await openOnLink(sp, tok(sup), "Technical inspection report")) {
-    await sp.fill("#e-number", "KTIR-26-118204"); await sp.fill("#e-body", "Intertek Testing Services Shanghai"); await sp.fill("#e-date", day(0)); await sp.fill("#e-validUntil", day(365));
-    if (await sp.locator("#e-inspectedAt").count()) await sp.fill("#e-inspectedAt", day(-2));
-    await sp.fill("#e-ter", "TER-ITS-SH-26-30981"); await sp.fill("#e-ter-tested", day(-120)); await sp.fill("#c-qty", "2400");
-    ok(await send(sp, "Wang Lei", "the inspection report"), "and the EAEU conformity inspection report");
-  } else ok(false, "the supplier's link has no inspection report to upload");
-  const sent = await until(col, (st) => ["BW-INV-26-0117", "BW-PL-26-0117", "CCPIT-NB-26-77310", "KTIR-26-118204"].every((n) => Object.values(st.docs).some((d) => d.number === n)));
+  const sent = await until(col, (st) => ["BW-INV-26-0117", "BW-PL-26-0117", "CCPIT-NB-26-77310"].every((n) => Object.values(st.docs).some((d) => d.number === n)));
   const s1 = sent.shipments.find((x) => x.id === fileId);
-  ok(["INV", "PL", "COO", "KTIR"].every((ty) => s1.checklist.find((i) => i.type === ty)?.state === "checked"), `the supplier's four documents are in and checked (${s1.checklist.filter((i) => ["INV", "PL", "COO", "KTIR"].includes(i.type)).map((i) => `${i.type} ${i.state}`).join(", ")})`);
+  ok(["INV", "PL", "COO"].every((ty) => s1.checklist.find((i) => i.type === ty)?.state === "checked"), `the supplier's three documents are in and checked (${s1.checklist.filter((i) => ["INV", "PL", "COO"].includes(i.type)).map((i) => `${i.type} ${i.state}`).join(", ")})`);
   // they reach the importer first (docs/adr/0014): the broker, customs and Minpromtorg see them once the importer releases them
-  const supplierDocs = ["BW-INV-26-0117", "BW-PL-26-0117", "CCPIT-NB-26-77310", "KTIR-26-118204"];
+  const supplierDocs = ["BW-INV-26-0117", "BW-PL-26-0117", "CCPIT-NB-26-77310"];
   const brk0 = await state(brk);
   ok(!supplierDocs.some((n) => Object.values(brk0?.docs ?? {}).some((d) => d.number === n)) && brk0?.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "INV")?.held, "the broker doesn't see them yet: they are with the importer");
   await release(col, PW.colleague, fileId, [/^Customs/]);
   // (the certificate of origin only the credit calls for goes to the bank alone: the invoice certifies the origin,
   // ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23; manual run M1, D504)
-  const forBroker = ["BW-INV-26-0117", "BW-PL-26-0117", "KTIR-26-118204"];
+  const forBroker = ["BW-INV-26-0117", "BW-PL-26-0117"];
   const rel1 = await until(brk, (st) => forBroker.every((n) => Object.values(st.docs).some((d) => d.number === n)));
   ok(forBroker.every((n) => Object.values(rel1.docs).some((d) => d.number === n)) && !Object.values(rel1.docs).some((d) => d.number === "CCPIT-NB-26-77310"),
-    `the importer's colleague releases them to the broker, customs at Saint Petersburg and Minpromtorg, signed: the broker sees the invoice, the packing list and the EAEU conformity report, not the certificate of origin only the credit calls for (${Object.values(rel1?.docs ?? {}).map((d) => d.number).filter(Boolean).join(", ")})`);
+    `the importer's colleague releases them to the broker, customs at Saint Petersburg and Minpromtorg, signed: the broker sees the invoice and the packing list, with the importer's contract and declaration of conformity, not the certificate of origin only the credit calls for (${Object.values(rel1?.docs ?? {}).map((d) => d.number).filter(Boolean).join(", ")})`);
 
   // ================================================================ Part 3: the forwarder sends the bill of lading it issued on paper,
   // from its link: to the order of the issuing bank, its agent at Saint Petersburg named for the delivery order

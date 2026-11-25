@@ -139,7 +139,8 @@ describe("the rules", () => {
     expect(countryRisk("IR")).toBe("embargo");
     expect(countryRisk("MM")).toBe("callForAction");
     expect(countryRisk("LB")).toBe("monitored");
-    expect(countryRisk("KW")).toBeUndefined();
+    expect(countryRisk("KW")).toBe("monitored");
+    expect(countryRisk("RU")).toBeUndefined();
     expect(countryRisk("DE")).toBeUndefined();
     // read every day from HM Treasury's notice: Sila's health page says when the lists fall behind a FATF plenary
     // (about four months apart), or the read stops working
@@ -210,7 +211,7 @@ describe("every party that comes into play", () => {
     const again = await admin.call("POST", "/api/diligence/run", { org: id });
     expect(again.statusCode).toBe(200);
     o = (await admin.state()).orgs[id];
-    expect(o.dd!.checks.find((c) => c.key === "pep")?.review).toMatchObject({ relevant: false, note: expect.stringMatching(/^A different Khalid/) });
+    expect(o.dd!.checks.find((c) => c.key === "pep")?.review).toMatchObject({ relevant: false, note: expect.stringMatching(/^A different Kirill/) });
     expect((await imp.call("POST", "/api/diligence/run", { org: id })).statusCode).toBe(403);
   });
 

@@ -177,21 +177,24 @@ export function docFields(type: DocType): Row[] {
     text("producerName", ui(ENTRY_UI.producerAsTheCertificateNames), { wide: true, show: (c) => !!c.s && c.value.producer !== formSeller(c.s, c.by) }),
     { key: "legalised", widget: "check", label: ui(ENTRY_UI.stampedAndLegalised), read: "legalised" });
   if (CERTIFICATE.includes(type)) add(
-    text("issuingBody", ui(type === "DOCONF" ? ENTRY_UI.signedByTheManufacturer : ENTRY_UI.issuedBy), { start: () => "" }),
-    ...(type !== "DOCONF" ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []));
+    text("issuingBody", ui(type === "DOCONF" ? ENTRY_UI.applicantRegisteredInTheEaeu : ENTRY_UI.issuedBy), { start: () => "" }),
+    day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }));
+  // a declaration of conformity to the EAEU's technical regulations, registered in Rosaccreditation's unified register by an
+  // applicant registered in the EAEU, on the evidence the regulation's scheme asks: an accredited laboratory's test
+  // reports, or the manufacturer's own where the scheme allows it (Решение Коллегии ЕЭК № 44 от 20.03.2018)
   if (type === "DOCONF") add(
     { key: "basis", widget: "choice", label: ui(ENTRY_UI.whatItRestsOn), put: (v) => ({ basis: (v || undefined) as Entered["basis"] }),
-      options: () => [{ value: "ce", label: ENTRY_UI.ceMarkingTheEuDeclaration }, { value: "lab", label: ENTRY_UI.testReportsFromAnIso }, { value: "mra", label: ENTRY_UI.certificateFromAnIsoIec }],
+      options: () => [{ value: "lab", label: ENTRY_UI.testReportsOfAnAccreditedLaboratory }, { value: "own", label: ENTRY_UI.theManufacturersOwnEvidence }],
       need: () => b("Pick what the declaration rests on.", "Выберите, на чем основана декларация.") },
-    { key: "body", widget: "text", label: (c) => c.value.basis === "lab" ? ENTRY_UI.laboratory : ENTRY_UI.certificationBody, start: () => "",
-      show: (c) => !!c.value.basis && c.value.basis !== "ce",
-      need: (c) => !c.value.basis || c.value.basis === "ce" ? undefined : c.value.basis === "lab" ? b("Name the laboratory that tested the equipment.", "Укажите лабораторию, испытавшую оборудование.") : b("Name the certification body.", "Укажите орган по сертификации.") },
-    { key: "ter.number", widget: "text", ltr: true, label: (c) => c.value.basis === "mra" ? ENTRY_UI.certificateNumber : c.value.basis === "lab" ? ENTRY_UI.testReportNumber : ENTRY_UI.testReportNumberIfIt,
-      show: (c) => !!c.value.basis,
-      need: (c) => !c.value.basis || c.value.basis === "ce" ? undefined : c.value.basis === "lab" ? b("Enter the test report's number.", "Укажите номер протокола испытаний.") : b("Enter the certificate's number.", "Укажите номер сертификата.") },
-    { key: "ter.tested", widget: "date", label: (c) => c.value.basis === "mra" ? ENTRY_UI.issuedOn : ENTRY_UI.reportDate, show: (c) => !!c.value.ter?.number?.trim(),
-      need: (c) => !c.value.ter?.number?.trim() ? undefined : c.value.basis === "mra" ? b("Enter the date the certificate was issued.", "Укажите дату выдачи сертификата.") : b("Enter the date of the test report.", "Укажите дату протокола испытаний.") });
-  if (type === "HEALTH") add(text("verifyRef", ui(ENTRY_UI.referenceToVerifyItWith), { ltr: true, start: () => "" }), day("produced", ui(ENTRY_UI.latestProductionDateItCovers), { start: () => "" }));
+    { key: "body", widget: "text", label: ui(ENTRY_UI.laboratory), start: () => "",
+      show: (c) => c.value.basis === "lab",
+      need: (c) => c.value.basis === "lab" ? b("Name the accredited laboratory that tested the goods.", "Укажите аккредитованную лабораторию, испытавшую товары.") : undefined },
+    { key: "ter.number", widget: "text", ltr: true, label: ui(ENTRY_UI.testReportNumber),
+      show: (c) => c.value.basis === "lab",
+      need: (c) => c.value.basis === "lab" ? b("Enter the test report's number.", "Укажите номер протокола испытаний.") : undefined },
+    { key: "ter.tested", widget: "date", label: ui(ENTRY_UI.reportDate), show: (c) => !!c.value.ter?.number?.trim(),
+      need: (c) => !c.value.ter?.number?.trim() ? undefined : b("Enter the date of the test report.", "Укажите дату протокола испытаний.") });
+  if (type === "HEALTH" || type === "VET") add(text("verifyRef", ui(ENTRY_UI.referenceToVerifyItWith), { ltr: true, start: () => "" }), day("produced", ui(ENTRY_UI.latestProductionDateItCovers), { start: () => "" }));
   if (PAPER.includes(type)) add(text("issuingBody", ui(ENTRY_UI.issuedBy), { start: () => "" }), day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }),
     // (a bank's licence names its BIC, confirmed with the company's identifiers on its papers page)
     ...(type === "BANKLIC" ? [{ key: "bic", widget: "text" as const, label: ui(ENTRY_UI.swiftCodeBic), read: "bic", confirmed: "papers" as const }] : []));
@@ -234,7 +237,7 @@ export function docFields(type: DocType): Row[] {
   if (COVERS_GOODS.includes(type)) add(
     { key: "covers.packages", widget: "number", label: ui(ENTRY_UI.packages), place: "covers" },
     { key: "covers.netKg", widget: "number", label: ui(ENTRY_UI.netWeightKg), place: "covers", id: "c-net" },
-    { key: "covers.batches", widget: "list", label: ui(ENTRY_UI.batches), place: "covers", placeholder: "B-2401, B-2402", ltr: true, ...(type === "HEALTH" ? { hint: ENTRY_UI.goodToAddTheBatches } : {}) });
+    { key: "covers.batches", widget: "list", label: ui(ENTRY_UI.batches), place: "covers", placeholder: "B-2401, B-2402", ltr: true, ...(type === "HEALTH" || type === "VET" ? { hint: ENTRY_UI.goodToAddTheBatches } : {}) });
   if (type === "COA") add({ key: "covers.batches", widget: "list", label: ui(ENTRY_UI.batchesItCovers), place: "covers", placeholder: "B-2401, B-2402", ltr: true, start: () => [] });
   if (type === "DOCONF") add({ key: "covers.models", widget: "list", label: ui(ENTRY_UI.modelsItCovers), place: "covers", placeholder: "FW-AX3000, FW-AX3600", ltr: true, start: () => [] });
   // (a type approval covers every unit of the types it names: the goods' models are checked against them, 5j)

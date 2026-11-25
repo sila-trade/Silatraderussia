@@ -105,8 +105,8 @@ describe("the request for a credit", () => {
     const { id } = asked();
     const rows = creditDetails(st, file(id));
     const row = (k: string) => rows.find((r) => r.k.en === k)?.v.en ?? "";
-    expect(row("Applicant")).toBe("Gorizont Trade LLC · OGRN 1187746512340 · INN 7714052361");
-    expect(rows.find((r) => r.k.en === "Applicant")?.v.ru).toBe("ООО «Горизонт Трейд» · ОГРН 1187746512340 · ИНН 7714052361");
+    expect(row("Applicant")).toBe("Gorizont Trade LLC · OGRN 1187746512348 · INN 7714052367");
+    expect(rows.find((r) => r.k.en === "Applicant")?.v.ru).toBe("ООО «Горизонт Трейд» · ОГРН 1187746512348 · ИНН 7714052367");
     expect(row("Amount")).toMatch(/^USD 30,000/);
     expect(row("Delivery terms")).toBe("CFR Saint Petersburg (Incoterms 2020)");
     // the buyer insures under CFR, the policy to its bank in the bank's favour (the goods are its security)

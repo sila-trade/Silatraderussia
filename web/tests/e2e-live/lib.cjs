@@ -405,7 +405,7 @@ async function start() {
    * asks them: the foreign trade contract with its specification, and the conformity document a technical regulation
    * asks (the certificate or the declaration of conformity in the unified register), or the vehicle's type approval.
    */
-  const OWN_DOCS = ["CONTRACT", "COC", "DOCONF", "TYPE", "SGR"];
+  const OWN_DOCS = ["CONTRACT", "COC", "DOCONF", "TYPE", "SGR", "AGENCY", "IMPPERMIT", "REGCERT"];
   const ownDocs = async (p, pw, fileId) => {
     const st = await state(p), s = st?.shipments?.find((x) => x.id === fileId);
     if (!s) return;
@@ -420,6 +420,10 @@ async function start() {
       for (const [sel, v] of [["#e-number", number], ["#e-date", day(-20)], ["#e-validUntil", day(700)], ["#e-issuingBody", it.type === "CONTRACT" ? "" : "Accredited certification body RA.RU.11АД07"]]) {
         if (v && await p.locator(sel).count() && !(await p.locator(sel).inputValue())) await p.fill(sel, v);
       }
+      // a declaration of conformity on the manufacturer's own evidence; the models a conformity document or a type approval covers
+      if (await p.locator("#e-basis").count() && !(await p.locator("#e-basis").inputValue())) await p.selectOption("#e-basis", "own").catch(() => {});
+      const models = (s.lines ?? []).map((l) => l.model).filter(Boolean);
+      if (models.length && await p.locator("#c-models").count() && !(await p.locator("#c-models").inputValue())) await p.fill("#c-models", models.join(", "));
       ok(await send(p, pw, `the ${it.label.en.toLowerCase()}`), `the importer uploads its ${it.label.en.toLowerCase()}, signed`);
     }
   };
@@ -590,13 +594,13 @@ async function addBrokerImpl(p, base, org) {
  * for it, and a control or heading past the screen's edge.
  */
 /**
- * How far a page scrolls sideways once every text it cuts short holds a long company name (Russia's run long: "… General
- * Trading and Contracting Co. W.L.L."). The suites' names are short, which hid that a long one widened eight pages on a
- * phone (a first-time run in Arabic, 7 November). The page's text is changed: the next step loads a page.
+ * How far a page scrolls sideways once every text it cuts short holds a long company name (Russia's run long: "Общество с
+ * ограниченной ответственностью «Торгово-производственная компания …»"). The suites' names are short, which hid that a
+ * long one widened eight pages on a phone (7 November). The page's text is changed: the next step loads a page.
  */
 async function longNameWidth(p) {
   await p.evaluate(() => {
-    for (const e of document.querySelectorAll("body *")) if (getComputedStyle(e).textOverflow === "ellipsis" && e.getClientRects().length) e.textContent = `${e.textContent ?? ""} Very Long Company Name General Trading and Contracting Co. W.L.L.`;
+    for (const e of document.querySelectorAll("body *")) if (getComputedStyle(e).textOverflow === "ellipsis" && e.getClientRects().length) e.textContent = `${e.textContent ?? ""} Obshchestvo s ogranichennoy otvetstvennostyu Torgovo-proizvodstvennaya kompaniya Severo-Zapadny Import`;
   });
   await p.waitForTimeout(100);
   // (how far, and the outermost thing past the screen's edge, to say where)

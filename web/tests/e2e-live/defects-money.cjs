@@ -65,7 +65,7 @@ let t;
   await t.shareWithBank(col, PW.colleague, lc, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
   const bankUrl = await t.bankLink(col, lc, "tradefinance@volgacredit.example");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-007731", date: day(-1), bank: "Volga Credit Bank K.P.S.C.", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-007731", date: day(-1), bank: "Volga Credit Bank PJSC", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Certificate of origin", "Bill of lading"] });
   else ok(false, "the importer has no link for its bank");
   st = await until(col, (x) => !!fileOf(x, lc)?.checklist.find((i) => i.type === "LC")?.doc && !!tok(x, lc, fwd));

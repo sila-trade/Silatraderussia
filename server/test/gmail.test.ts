@@ -91,8 +91,8 @@ describe("e-mail through a Gmail account", () => {
     expect(sent).toHaveLength(1);
     expect(tokens.at(-1)).toMatchObject({ grant_type: "refresh_token", refresh_token: "rt-secret-1", client_id: "client-1.apps.googleusercontent.com" });
     expect(sent[0].auth).toBe("Bearer at-2");
-    expect(sent[0].raw).toMatch(/^From: Sila <sila\.platform@gmail\.com>/m);
-    expect(sent[0].raw).toMatch(/^To: r.kondratieva@baltikafoods\.ru/m);
+    expect(sent[0].raw).toMatch(/^From: Sila <platform@sila\.example>/m);
+    expect(sent[0].raw).toMatch(/^To: irina@baltikafoods\.ru/m);
     expect(sent[0].raw).toMatch(/^Reply-To: Sila <mail@sila\.example>/m);
     // the bodies as the message carries them (quoted-printable): the link, whole
     const body = sent[0].raw.replace(/=\r?\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
@@ -140,7 +140,7 @@ describe("e-mail through a Gmail account", () => {
   it("keeps an e-mail to an address no mailbox can have, for the sandbox's mail view, and doesn't send it", async () => {
     expect(reserved("chen@ningbo-brightway.example")).toBe(true);
     expect(reserved("ops@customs.example.com")).toBe(true);
-    expect(reserved("team@sila.example")).toBe(false);
+    expect(reserved("team@sila-trade.ru")).toBe(false);
     const before = sent.length;
     await queueMail(pool, "chen@ningbo-brightway.example", "verify", { url: "https://sila.example/verify-email/?t=ghi", name: "Chen" });
     await drainOutbox(pool, config(), quiet);

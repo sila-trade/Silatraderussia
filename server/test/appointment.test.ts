@@ -47,7 +47,7 @@ describe("a broker's appointment, answered by the broker", () => {
     const s = st.shipments.find((x) => x.id === file)!;
     expect(s.broker).toBeUndefined();
     expect(s.awaitingBroker).toBe("deklarant");
-    expect(st.notices.find((n) => n.org === "deklarant" && /Gulf.*asks you to be its customs broker/.test(n.title.en))).toMatchObject({ href: "/broker/requests/" });
+    expect(st.notices.find((n) => n.org === "deklarant" && /Gorizont.*asks you to be its customs broker/.test(n.title.en))).toMatchObject({ href: "/broker/requests/" });
     const seen = await projection(pool, { kind: "seat", ws: "broker", org: "deklarant", person: "p-belov" });
     expect(seen.shipments.some((x) => x.id === file)).toBe(false);
     expect(seen.asked).toEqual([expect.objectContaining({ id: file, importer: "gorizont", exporter: "ningbo" })]);

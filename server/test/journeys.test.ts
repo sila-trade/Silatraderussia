@@ -1932,11 +1932,9 @@ function entered(type: string, part?: number): Entered {
     if (flaw && !packedIn) once.add("flaw-HEALTH-batch");
     return { ...base, verifyRef: `V-${n}`, validUntil: flaw && packedIn ? ranOut : yearOn, covers: { batches: [flaw ? planted("B-9") : "B-1"] } };
   }
-  // the inspection report names its body and the technical evaluation it rests on, as the entry form asks (EAEU conformity §1–2)
   // the weight certificate (a draft survey) of goods in bulk: each line's weights, and the cargo's (D507)
   if (type === "WEIGHT") return { ...base, validUntil: yearOn, lines: lines.map((l) => ({ ...l, packages: 0 })),
     netKg: lines.reduce((x, l) => x + (l.netKg ?? 0), 0), grossKg: lines.reduce((x, l) => x + (l.grossKg ?? 0), 0) } as Entered;
-  if (type === "KTIR") return { ...base, body: "SGS", inspectedAt: day, ter: { number: `TER-${n}`, tested: iso(now - 240 * DAY).slice(0, 10) } } as Entered;
   // (a certificate of analysis sent before the packing list, as the health certificate: only its batch wrong)
   if (type === "COA" && flaw && !docOf(st, s, "PL")) { once.add("flaw-COA-batch"); return { ...base, validUntil: yearOn, covers: { batches: [planted("B-7")] } }; }
   if (entryKind(type as DocType) === "certificate") return { ...base, validUntil: flaw ? planted(ranOut) : yearOn, ...(type === "COA" ? { covers: { batches: [flaw ? "B-7" : "B-1"] } } : {}) };
@@ -2502,7 +2500,7 @@ function moveOnce(): boolean {
   if (pace === "details-changed" && !turned && started) {
     taking("sila", `corrects ${owns(nm(s.exporter))} name; ${nm(imp)} updates its contact, its taxpayer number and a person's own e-mail`, () => {
       COMMANDS.editOrg(st, actor("sila"), s.exporter, { name: `${st.orgs[s.exporter].name.en} Ltd`, email: st.orgs[s.exporter].email });
-      COMMANDS.setContact(st, actor(imp), "trade@gorizont-trade.ru"); COMMANDS.setCustomsCode(st, actor(imp), "7810612873"); COMMANDS.setOwnEmail(st, actor(imp), "sokolova.m@gorizont-trade.ru");
+      COMMANDS.setContact(st, actor(imp), "trade@gorizont-trade.ru"); COMMANDS.setCustomsCode(st, actor(imp), "7810612879"); COMMANDS.setOwnEmail(st, actor(imp), "sokolova.m@gorizont-trade.ru");
     });
     return true;
   }

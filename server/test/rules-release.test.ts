@@ -31,7 +31,7 @@ describe("the document rules, release by release", () => {
   it("starts production with the release's rules, the same at every post, and nothing a head set", async () => {
     await loadScenario(pool, "base");
     const posts = (await pool.query<{ id: string; data: object }>("select id, data from posts order by id")).rows;
-    expect(posts.map((p) => p.id)).toEqual(["airport", "pogranichny", "novorossiysk", "spb"]);
+    expect(posts.map((p) => p.id)).toEqual(["airport", "novorossiysk", "pogranichny", "spb"]);
     expect(posts.filter((p) => Object.keys(p.data).length)).toEqual([]);
     expect(await rulesDrift(pool)).toMatchObject({ rules: RULES.length, off: [], own: 0 });
     // the release is already there: nothing to publish
@@ -55,28 +55,27 @@ describe("the document rules, release by release", () => {
   it("brings an older database up to this release, keeping what Sila's staff decided", async () => {
     const rule = (id: string) => pool.query<{ data: { note: { en: string }; when: object; active: boolean }; active: boolean }>("select data, active from rules where id = $1", [id]).then((r) => r.rows[0]);
     // as an older release left it: a rule it didn't have yet, one worded and scoped differently, one since retired
-    await pool.query("delete from rules where id = 'G-GTEC'");
-    await pool.query(`update rules set data = jsonb_set(jsonb_set(data, '{note,en}', '"Older wording"'), '{when}', '{"goods": ["meat"]}'), version = version + 1 where id = 'G-HALAL'`);
-    await pool.query(`insert into rules (id, data, active) values ('G-OLD', $1, true)`, [{ ...RULES.find((r) => r.id === "G-SDS"), id: "G-OLD" }]);
+    await pool.query("delete from rules where id = 'G-REGCERT'");
+    await pool.query(`update rules set data = jsonb_set(jsonb_set(data, '{note,en}', '"Older wording"'), '{when}', '{"goods": ["meat"]}'), version = version + 1 where id = 'G-VET'`);
+    await pool.query(`insert into rules (id, data, active) values ('G-OLD', $1, true)`, [{ ...RULES.find((r) => r.id === "G-SGR"), id: "G-OLD" }]);
     // and what Sila's staff did: a rule of their own, and published rules turned off on its rules screen
-    await pool.query(`insert into rules (id, data, active) values ('R-ab12c', $1, true)`, [{ ...RULES.find((r) => r.id === "G-SDS"), id: "R-ab12c" }]);
-    await pool.query(`update rules set data = data || '{"active": false, "offByAdmin": true}'::jsonb, active = false where id = 'G-CHEM'`);
+    await pool.query(`insert into rules (id, data, active) values ('R-ab12c', $1, true)`, [{ ...RULES.find((r) => r.id === "G-SGR"), id: "R-ab12c" }]);
+    await pool.query(`update rules set data = data || '{"active": false, "offByAdmin": true}'::jsonb, active = false where id = 'G-COC'`);
     await pool.query(`update rules set data = jsonb_set(data, '{note,en}', '"Older wording"') || '{"active": false, "offByAdmin": true}'::jsonb, active = false where id = 'G-TYPE'`);
-    // a rule an older release turned off when it stopped carrying it, carried again by this one (G-AGENCY on hosted,
-    // retired on 13 October, carried again from 27 October)
-    await pool.query(`update rules set data = jsonb_set(data, '{active}', 'false'), active = false where id = 'G-AGENCY'`);
-    expect(await rulesDrift(pool)).toMatchObject({ off: ["G-HALAL", "G-TYPE", "G-GTEC"].sort((x, y) => RULES.findIndex((r) => r.id === x) - RULES.findIndex((r) => r.id === y)), retire: ["G-OLD"], back: ["G-AGENCY"], own: 1 });
+    // a rule an older release turned off when it stopped carrying it, carried again by this one
+    await pool.query(`update rules set data = jsonb_set(data, '{active}', 'false'), active = false where id = 'G-IMPPERMIT'`);
+    expect(await rulesDrift(pool)).toMatchObject({ off: ["G-VET", "G-TYPE", "G-REGCERT"].sort((x, y) => RULES.findIndex((r) => r.id === x) - RULES.findIndex((r) => r.id === y)), retire: ["G-OLD"], back: ["G-IMPPERMIT"], own: 1 });
 
     const r = await publishRules(pool);
-    expect(r).toMatchObject({ added: ["G-GTEC"], changed: ["G-HALAL", "G-TYPE"], retired: ["G-OLD"], back: ["G-AGENCY"] });
+    expect(r).toMatchObject({ added: ["G-REGCERT"], changed: ["G-VET", "G-TYPE"], retired: ["G-OLD"], back: ["G-IMPPERMIT"] });
     expect(await rulesDrift(pool)).toMatchObject({ off: [], retire: [], back: [], own: 1 });
-    expect(await rule("G-AGENCY")).toMatchObject({ active: true });
-    const halal = RULES.find((x) => x.id === "G-HALAL")!;
-    expect(await rule("G-HALAL")).toMatchObject({ active: true, data: { note: halal.note, when: halal.when } });
-    expect(await rule("G-GTEC")).toMatchObject({ active: true });
+    expect(await rule("G-IMPPERMIT")).toMatchObject({ active: true });
+    const vet = RULES.find((x) => x.id === "G-VET")!;
+    expect(await rule("G-VET")).toMatchObject({ active: true, data: { note: vet.note, when: vet.when } });
+    expect(await rule("G-REGCERT")).toMatchObject({ active: true });
     expect(await rule("G-OLD")).toMatchObject({ active: false });
     // turned off by Sila's staff, it stays off, in the release's wording
-    expect(await rule("G-CHEM")).toMatchObject({ active: false });
+    expect(await rule("G-COC")).toMatchObject({ active: false });
     expect(await rule("G-TYPE")).toMatchObject({ active: false, data: { note: RULES.find((x) => x.id === "G-TYPE")!.note } });
     expect(await rule("R-ab12c")).toMatchObject({ active: true });
 
@@ -85,7 +84,7 @@ describe("the document rules, release by release", () => {
     // audited as Sila, and in the ledger
     const audit = (await pool.query<{ data: { who: { en: string }; what: { en: string } } }>("select data from audit order by at desc limit 1")).rows[0].data;
     expect(audit.who.en).toBe("Sila");
-    expect(audit.what.en).toBe("Sila's document rules published: added G-GTEC; updated G-HALAL, G-TYPE; turned back on G-AGENCY; retired G-OLD");
+    expect(audit.what.en).toBe("Sila's document rules published: added G-REGCERT; updated G-VET, G-TYPE; turned back on G-IMPPERMIT; retired G-OLD");
     expect((await pool.query("select count(*)::int as n from ledger_events where cmd = 'publishRules'")).rows[0].n).toBeGreaterThan(0);
 
     // published, there's nothing more to publish
