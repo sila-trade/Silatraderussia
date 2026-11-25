@@ -192,3 +192,41 @@ describe("a photographed invoice's goods table", () => {
     ]);
   });
 });
+
+describe("a scan's Russian forms, as the OCR reads their words", () => {
+  // (Sila's own OCR gives each word where it stands: a line's words are cells by their gaps, not a PDF's runs)
+  const w = (s: string, x0: number, x1: number) => [s, x0, x1] as [string, number, number];
+
+  it("a declaration's number under its own label, not a test report's \"№\" it cites; its date not the report's \"от\"", () => {
+    const DC: TextLine[] = [
+      line(780, 9, [w("ЕВРАЗИЙСКИЙ ЭКОНОМИЧЕСКИЙ СОЮЗ", 184, 412)]),
+      line(760, 12, [w("ДЕКЛАРАЦИЯ О СООТВЕТСТВИИ", 195, 401)]),
+      line(486, 9, [w("Протокола испытаний", 60, 150), w("№ 7807/31", 156, 200), w("от 17.08.2026", 206, 262), w("выданного Испытательной лабораторией", 268, 430)]),
+      line(408, 9, [w("Декларация о соответствии действительна с даты регистрации по 05.10.2031 включительно.", 60, 470)]),
+      line(327, 9, [w("Регистрационный номер декларации о соответствии:", 60, 290), w("ЕАЭС N RU Д-CN.РА09.В.47681/26", 296, 450)]),
+      line(312, 9, [w("Дата регистрации декларации о соответствии:", 60, 270), w("06.10.2026", 276, 326)]),
+    ];
+    expect(values(readRows("certificate", DC))).toMatchObject({ number: "ЕАЭС N RU Д-CN.РА09.В.47681/26", date: "2026-10-06", validUntil: "2031-10-05" });
+  });
+
+  it("a certificate's term where both models' readings of its \"С\" stand side by side", () => {
+    const C: TextLine[] = [line(414, 9, [w("СРОК ДЕЙСТВИЯСC 01.09.2026 ПО 31.08.2031 ВКЛЮЧИТЕЛЬНО", 60, 330)])];
+    expect(values(readRows("certificate", C))).toMatchObject({ date: "2026-09-01", validUntil: "2031-08-31" });
+  });
+
+  it("a CMR's date in box 21 whatever the scan made of its label, its plates under \"Registration №.\", its place's slash doubled", () => {
+    const CMR: TextLine[] = [
+      line(626, 9, [w("4 Место и дата погрузки груза / Place and date of taking over the goods", 46, 380)]),
+      line(615, 9, [w("Стамбул, Турция / / Istanbul, Turkiye", 46, 220)]),
+      line(343, 9, [w("21 Составлена в / Established in: Istanbul ata / on: 30.09.2026", 46, 330), w("25 Регистрационный номер / Registration №.", 400, 560)]),
+      line(332, 9, [w("41 AUN 318 / 41 AUN 319", 400, 520)]),
+      line(322, 9, [w("26 марка / Make: Volvo FH", 400, 520)]),
+    ];
+    expect(values(readRows("transport", CMR, undefined, ["plate"]))).toMatchObject({ date: "2026-09-30", plate: "41 AUN 318 / 41 AUN 319", pol: "Стамбул, Турция" });
+  });
+
+  it("\"от\" dates a document at its head, as its number's line prints it", () => {
+    const CT: TextLine[] = [line(780, 12, [w("Счет № 12/26", 60, 140), w("от 05.10.2026", 146, 220)]), line(500, 9, [w("Оплата по договору № 7", 60, 180), w("от 01.02.2026", 186, 260)])];
+    expect(values(readRows("invoice", CT))).toMatchObject({ number: "12/26", date: "2026-10-05" });
+  });
+});

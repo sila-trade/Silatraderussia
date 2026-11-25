@@ -260,6 +260,35 @@ describe.skipIf(!here)("the engine on a page", () => {
     expect(t?.text).toMatch(/192 000,00 USD/);
     expect(t?.text).toMatch(/COMMERCIAL INVOICE TOTAL/);
   }, 90_000);
+
+  // a page as a scanner's feeder or a phone turns it: the same lines, a quarter or a half round, and two pages in one TIFF
+  const pageSvg = (lines: string[]) => `<svg xmlns="http://www.w3.org/2000/svg" width="1654" height="900"><rect width="100%" height="100%" fill="#fff"/>
+    <g font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="40" fill="#000">${lines.map((l, i) => `<text x="80" y="${120 + i * 90}">${l}</text>`).join("")}</g></svg>`;
+  const LINES = ["Инвойс № NIN-INV-26-0361 от 13.10.2026", "Покупатель: ООО «Балтика Фудс Трейдинг»", "Условия поставки: CIF Saint Petersburg", "Итого к оплате: 319 300,00 USD", "Банк получателя: Bank of China, Ningbo Branch"];
+
+  it("reads a page fed in sideways or upside down, turned upright first", async () => {
+    const { default: sharp } = await import("sharp");
+    const page = await sharp(Buffer.from(pageSvg(LINES))).png().toBuffer();
+    for (const turn of [90, 180]) {
+      const t = await engineText(await sharp(page).rotate(turn).png().toBuffer());
+      expect(t?.text, `turned ${turn}`).toMatch(/NIN-INV-26-0361/);
+      expect(t?.text, `turned ${turn}`).toMatch(/319 300,00 USD/);
+    }
+  }, 180_000);
+
+  // (the TIFF made by ImageMagick, where it is installed)
+  const magick = (() => { try { execFileSync("convert", ["-version"], { stdio: "ignore" }); return true; } catch { return false; } })();
+  it.skipIf(!magick)("reads every page of a TIFF a scanner's feeder saved several in, each by its number", async () => {
+    const { default: sharp } = await import("sharp");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sila-tiff-"));
+    fs.writeFileSync(path.join(dir, "a.png"), await sharp(Buffer.from(pageSvg(["Сопроводительное письмо", "Направляем инвойс для таможенного оформления."]))).png().toBuffer());
+    fs.writeFileSync(path.join(dir, "b.png"), await sharp(Buffer.from(pageSvg(LINES))).png().toBuffer());
+    execFileSync("convert", [path.join(dir, "a.png"), path.join(dir, "b.png"), "-compress", "LZW", path.join(dir, "pages.tif")]);
+    const t = await engineText(fs.readFileSync(path.join(dir, "pages.tif")));
+    expect(t?.pages).toBe(2);
+    expect(t?.lines.find((l) => /Сопроводительное/.test(l.text))?.page).toBe(1);
+    expect(t?.lines.find((l) => /NIN-INV-26-0361/.test(l.text))?.page).toBe(2);
+  }, 180_000);
 });
 
 describe("the size a page is read at", () => {

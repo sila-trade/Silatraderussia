@@ -193,7 +193,7 @@ export function merged(home: Seen[], en: Seen[]): Seen[] {
     }
     // a short Russian word the English model reads in Latin ("по" as "no", "до" as "go"): as the words beside it are
     // and a Russian word the English model reads in its near twins ("Хоргос" as "Xoproc"): as the words beside it are
-    if (g.home.length === 1 && g.en.length === 1 && scriptOf(homeText) === "home" && scriptOf(enText) === "la" && !/\p{Nd}/u.test(enText) && (/^[a-z]{1,3}[.:,;]?$/.test(enText) || nearTwins(homeText, enText))) { short.push(g); continue; }
+    if (g.home.length === 1 && g.en.length === 1 && scriptOf(homeText) === "home" && scriptOf(enText) === "la" && !/\p{Nd}/u.test(enText) && (/^[A-Za-z]{1,3}[.:,;]?$/.test(enText) || nearTwins(homeText, enText))) { short.push(g); continue; }
     const a = scriptOf(homeText) === "home" ? mean(g.home) : mean(g.home) * 0.5, e = scriptOf(enText) === "home" ? 0 : mean(g.en);
     const take = !g.en.length || (g.home.length && a >= e) ? g.home : g.en, other = take === g.home ? g.en : g.home;
     // (a Cyrillic word only the Russian model can read, nothing on a scan confirms: never sure, the sender checks it)
@@ -223,14 +223,26 @@ export function merged(home: Seen[], en: Seen[]): Seen[] {
   // the surer reading
   for (const g of short) {
     const [h, e] = [g.home[0], g.en[0]], tall = e.y1 - e.y0;
+    // (in capitals, "ОРГАН MO СЕРТИФИКАЦИИ" for "ПО": Russian only between Russian words on both sides, a code beside a
+    // sign, "Серия RU №", staying as read)
+    if (/^[A-Z]{1,3}[.:,;]?$/.test(e.s)) {
+      const line2 = out.filter((o) => Math.min(o.y1, e.y1) - Math.max(o.y0, e.y0) >= tall * 0.5 && /\p{L}/u.test(o.s));
+      const left = line2.filter((o) => o.x1 <= e.x0 + 2 && e.x0 - o.x1 <= tall * 1.5).sort((x, y) => y.x1 - x.x1)[0], right = line2.filter((o) => o.x0 >= e.x1 - 2 && o.x0 - e.x1 <= tall * 1.5).sort(byX)[0];
+      out.push(...(left && right && scriptOf(left.s) === "home" && scriptOf(right.s) === "home" ? [{ ...h, c: Math.min(0.85, h.c) }] : mean(g.en) > mean(g.home) ? g.en : g.home));
+      continue;
+    }
     const line = out.filter((o) => Math.min(o.y1, e.y1) - Math.max(o.y0, e.y0) >= tall * 0.5).map((o) => o.s).join(" ");
     const side = beside(e) ?? (count(line, HOME) > count(line, LATIN) ? "home" : count(line, LATIN) > count(line, HOME) ? "la" : undefined);
     if (side === "home") out.push({ ...h, c: Math.min(0.85, h.c) });
     else if (side === "la") out.push(e);
     else out.push(...(mean(g.en) > mean(g.home) ? g.en : g.home));
   }
+  // (two readings of one glyph kept side by side, the Russian model's "С" and the English one's "C" a little apart: words
+  // never overlap on a page, so a short reading inside another's box, its letters the other's, goes)
+  const kept = out.filter((w) => !(bare(w.s).length <= 2 && out.some((o) => o !== w && (o.x1 - o.x0) * (o.y1 - o.y0) >= (w.x1 - w.x0) * (w.y1 - w.y0) && overlap(o, w) >= 0.6
+    && (asLatin(o.s).includes(asLatin(w.s)) || (bare(o.s).length <= 2 && asLatin(o.s) === asLatin(w.s) && (o.c > w.c || (o.c === w.c && out.indexOf(o) < out.indexOf(w))))))));
   // (a table's rules and a stamp's specks read as marks, or as a letter or two neither model is sure of: not words)
-  return out.flatMap(unboxed).filter((w) => !/^[|¦[\]{}=_~—–\<>«»©®°*•]+$/.test(w.s) && !(bare(w.s).length <= 2 && w.c < 0.4)).sort((a, b) => a.y0 - b.y0 || byX(a, b));
+  return kept.flatMap(unboxed).filter((w) => !/^[|¦[\]{}=_~—–\<>«»©®°*•]+$/.test(w.s) && !(bare(w.s).length <= 2 && w.c < 0.4)).sort((a, b) => a.y0 - b.y0 || byX(a, b));
 }
 
 /**
@@ -308,6 +320,21 @@ export async function skewOf(file: string): Promise<number> {
   for (let d = -4; d <= 4.001; d += 0.25) { const v = score(d); if (v > top) { top = v; best = d; } }
   for (let d = best - 0.25; d <= best + 0.25; d += 0.05) { const v = score(d); if (v > top) { top = v; best = d; } }
   return Math.round(best * 100) / 100;
+}
+
+/**
+ * A scan's page turned upright: a page fed in sideways or upside down, an image saved turned without the orientation that
+ * would turn it back. Tesseract's orientation model (OSD) tells how far it is turned, by the shapes of its letters; turned
+ * where it is sure (a page with too little text tells nothing, and stays as it is).
+ */
+export async function upright(file: string): Promise<number> {
+  const said = await run("tesseract", [file, "stdout", "--psm", "0"], 30_000).catch(() => "");
+  const turn = Number(/Rotate:\s*(\d+)/.exec(said)?.[1] ?? 0), sure = Number(/Orientation confidence:\s*([\d.]+)/.exec(said)?.[1] ?? 0);
+  if (![90, 180, 270].includes(turn) || sure < 2) return 0;
+  const { default: sharp } = await import("sharp");
+  await sharp(file).rotate(turn).png().toFile(`${file}.up.png`);
+  await fs.rename(`${file}.up.png`, file);
+  return turn;
 }
 
 /** A scan's page made level (skewOf) where it is turned enough to split a table's rows. */
@@ -466,8 +493,8 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
           if (!size) continue;
           const k = pt ? size.w / pt.w : DPI / 72;
           const stored = pt && own?.raw[p - 1] ? ownWords(own.raw[p - 1], pt.h, k) : [];
-          // (a page with no text of its own is a scan, perhaps turned a little)
-          if (!stored.length) await level(`${out}.png`);
+          // (a page with no text of its own is a scan, perhaps turned: a quarter or a half, or a little)
+          if (!stored.length) { await upright(`${out}.png`); await level(`${out}.png`); }
           const uneven = !stored.length && (await prepare(`${out}.png`));
           const { home, en } = await readImage(`${out}.png`, uneven);
           lines.push(...asLines(p, stored.length ? checked(home, en, stored) : merged(home, en), k, size.h, size.w));
@@ -475,21 +502,26 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
         }
         return { pages: own?.sizes.length ?? want.length, lines, text: lines.map((l) => l.text).join("\n") };
       }
-      // an image: upright as the camera held it, in grey, at a size to read (fitImage)
+      // an image: upright as the camera held it, in grey, at a size to read (fitImage); each page of a TIFF a scanner's
+      // feeder saved several in (a covering letter first, the document after it)
       const { default: sharp } = await import("sharp");
-      const img = sharp(bytes, { limitInputPixels: 40_000_000 }).rotate();
-      const meta = await img.metadata();
-      const w = meta.autoOrient?.width ?? meta.width ?? 0, h = meta.autoOrient?.height ?? meta.height ?? 0;
-      const file = path.join(dir, "img.png");
-      // (its contrast left as it is: stretched, a page with little ink turns the paper's specks into ink)
-      await img.resize(fitImage(w, h)).grayscale().png().toFile(file);
-      await level(file);
-      const uneven = await prepare(file);
-      const size = pngSize(await fs.readFile(file));
-      if (!size) return null;
-      const { home, en } = await readImage(file, uneven);
-      lines.push(...asLines(1, merged(home, en), DPI / 72, size.h, size.w));
-      return { pages: 1, lines, text: lines.map((l) => l.text).join("\n") };
+      const count = Math.max(1, Math.min(MAX_PAGES, (await sharp(bytes, { limitInputPixels: 40_000_000 }).metadata()).pages ?? 1));
+      for (let p = 0; p < count; p++) {
+        const img = sharp(bytes, { limitInputPixels: 40_000_000, page: p }).rotate();
+        const meta = await img.metadata();
+        const w = meta.autoOrient?.width ?? meta.width ?? 0, h = meta.autoOrient?.height ?? meta.height ?? 0;
+        const file = path.join(dir, `img${p}.png`);
+        // (its contrast left as it is: stretched, a page with little ink turns the paper's specks into ink)
+        await img.resize(fitImage(w, h)).grayscale().png().toFile(file);
+        await upright(file);
+        await level(file);
+        const uneven = await prepare(file);
+        const size = pngSize(await fs.readFile(file));
+        if (!size) continue;
+        const { home, en } = await readImage(file, uneven);
+        lines.push(...asLines(p + 1, merged(home, en), DPI / 72, size.h, size.w));
+      }
+      return lines.length ? { pages: count, lines, text: lines.map((l) => l.text).join("\n") } : null;
     } catch {
       return null;
     } finally {
