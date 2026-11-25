@@ -1,6 +1,7 @@
 // The customs payments a Russian import owes besides the import duty (ЕТТ ЕАЭС, tariff.ts dutyEstimate): the import VAT
 // and the customs fee for the customs operations. One function per fact (docs/build/FACTS-PLAN.md); every screen and
-// sheet reads these. Excise, where the goods carry it (НК РФ гл. 22), is customs' to assess and isn't estimated here.
+// sheet reads these. Excise (НК РФ гл. 22) and the vehicles' recycling fee, where the goods carry them, are said
+// (exciseOn, recyclingFeeOn), not estimated: customs assesses them.
 import { onList, RADIO_FEE } from "./regulation/lists";
 import { VAT_DEVICES, VAT_MEDICINES } from "./regulation/vat-medical";
 import { VAT_REDUCED_WHOLE } from "./regulation/vat-reduced";
@@ -21,6 +22,27 @@ export const REDUCED_VAT_RATE = 0.1;
 export const vatRateOn = (hs?: string, registered = false) =>
   hs && (onList(VAT_REDUCED_WHOLE, hs) || (registered && (onList(VAT_MEDICINES, hs) || onList(VAT_DEVICES, hs)))) ? REDUCED_VAT_RATE : IMPORT_VAT_RATE;
 export const importVat = (customsValue: number, duty: number, rate = IMPORT_VAT_RATE) => Math.round((customsValue + duty) * rate * 100) / 100;
+
+/**
+ * Goods excise is due on at import (НК РФ ст. 181 п. 1, ст. 185): alcohol (wine, beer, cider, spirits, ethyl alcohol),
+ * tobacco and nicotine products and the devices that deliver them, and passenger cars, by their codes; "maybe" where
+ * the article adds what a code doesn't tell (a motorcycle's power over 112.5 kW, a drink's sugar over 5 g in 100 ml,
+ * the motor fuels and oils among mineral oils). Customs assesses it with the other payments; Sila says it is due, it
+ * doesn't estimate it.
+ */
+const EXCISE_DUE = ["2203", "2204", "2205", "2206", "2207", "2208", "2402", "2403", "2404", "854340", "8703"];
+const EXCISE_MAYBE = ["8711", "2202", "2710"];
+export const exciseOn = (codes: (string | undefined)[]): "due" | "maybe" | undefined => {
+  const hs = codes.filter((c): c is string => !!c);
+  return hs.some((c) => onList(EXCISE_DUE, c)) ? "due" : hs.some((c) => onList(EXCISE_MAYBE, c)) ? "maybe" : undefined;
+};
+/**
+ * Vehicles the recycling fee is due on at import, paid to customs before release (Федеральный закон № 89-ФЗ ст. 24.1;
+ * Постановление Правительства РФ № 1291): buses, passenger cars, lorries and special vehicles, road tractors for
+ * semi-trailers, and trailers and semi-trailers, by their codes. Its amount, by category, engine and age, is customs'.
+ */
+const RECYCLING_FEE = ["8702", "8703", "8704", "8705", "870121", "870122", "870123", "870124", "870129", "871631", "871639", "871640"];
+export const recyclingFeeOn = (codes: (string | undefined)[]) => codes.some((c) => !!c && onList(RECYCLING_FEE, c));
 
 /**
  * The customs fee for the customs operations of the release of goods imported into Russia, by the total customs value

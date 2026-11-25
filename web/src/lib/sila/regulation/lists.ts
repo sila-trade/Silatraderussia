@@ -35,8 +35,6 @@ export const VEHICLES = ["8701", "8702", "8703", "8704", "8705", "8711", "871631
 
 /** Meat of all kinds, poultry and their products (the veterinary list's meat headings): the goods a file names meat. */
 export const MEAT_HS = ["0201", "0202", "0203", "0204", "0205", "0206", "0207", "0208", "0209", "0210", "1601", "1602"];
-/** Russia's EAC mark List 2 has no place in Russia's rules: empty, for the conformity tests that still read it. */
-export const GMARK_LIST2: string[] = [];
 
 /** The radio-electronics whose release pays the top customs fee, 73,860 roubles, whatever the declaration's value: the codes
  * of Постановление Правительства РФ от 28.11.2024 № 1637, приложение № 1, in the wording of Постановление от 23.10.2025

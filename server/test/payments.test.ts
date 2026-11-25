@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customsFee, importVat, IMPORT_VAT_RATE, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
+import { customsFee, exciseOn, importVat, IMPORT_VAT_RATE, recyclingFeeOn, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
 
 // The customs payments besides the duty: import VAT at 22 % (НК РФ ст. 164 п. 3, 425-ФЗ) on the value with the duty, and
 // the customs fee by the declaration's customs value (ПП РФ от 28.11.2024 № 1637, п. 1, from 1 January 2026), each at its
@@ -48,5 +48,20 @@ describe("the reduced rate, on the Government's lists (НК РФ ст. 164 п. 2
     }
     // syringes (9018 31*: by the code and the name together) and furniture: the general rate, registered or not
     for (const hs of ["9018311001", "9403301100"]) expect(vatRateOn(hs, true)).toBe(0.22);
+  });
+});
+
+describe("excise and the recycling fee, said where the goods carry them (НК РФ ст. 181; 89-ФЗ ст. 24.1, ПП № 1291)", () => {
+  it("excise is due on wine, spirits, beer, cigarettes and passenger cars; may be due on motorcycles, drinks and mineral oils; none on furniture", () => {
+    for (const hs of ["2204210600", "2208301100", "2203000100", "2402209000", "8703231983"]) expect(exciseOn([hs])).toBe("due");
+    for (const hs of ["8711400000", "2202100000", "2710124190"]) expect(exciseOn([hs])).toBe("maybe");
+    expect(exciseOn(["9403301100", undefined])).toBeUndefined();
+    // (a file with goods of both kinds: due)
+    expect(exciseOn(["2202100000", "2204210600"])).toBe("due");
+  });
+
+  it("the recycling fee is due on cars, buses, lorries, road tractors and semi-trailers; not on furniture or farm tractors", () => {
+    for (const hs of ["8703231983", "8702101110", "8704212000", "8701219090", "8716393001"]) expect(recyclingFeeOn([hs])).toBe(true);
+    for (const hs of ["9403301100", "8701911000"]) expect(recyclingFeeOn([hs])).toBe(false);
   });
 });

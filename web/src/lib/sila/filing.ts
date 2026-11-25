@@ -11,7 +11,7 @@ import { currentDocs, SALE_CHECKS } from "./view";
 import { clock } from "./env";
 import { COUNTS, kgPer, unitKey } from "./units";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
-import { customsFee, importVat, vatRateOn } from "./payments";
+import { customsFee, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
 import { dutyEstimate, FX_CBR, hasRate, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, type ValuePart, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
@@ -196,6 +196,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const packed = pl ?? (!s.bulk && inv && ((inv.packages ?? 0) > 0 || (inv.grossKg ?? 0) > 0) ? inv : undefined);
   const marked = marksDoc(st, s);
   const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE"), td = docOf(st, s, "ENTRYDECL");
+  const goodsHs = goodsLines(st, s).map((l) => l.hs), excise = exciseOn(goodsHs);
   const n = (x: number) => fmtNum(x, lang);
   const country = (c?: string) => (c ? L(COUNTRY[c] ?? { en: c }) : "—");
   // the value customs charges duty on: the invoice, with the freight and insurance its terms leave out (value.ts)
@@ -289,6 +290,9 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       ...(HOME.country === "RU" ? [
         { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVatOf(st, s) ? `${fmtHome(sheetVatOf(st, s)!.rub, lang)} (${listIn(sheetVatOf(st, s)!.rates.map((r) => `${Math.round(r * 100)} %`), lang) || "0 %"})` : "—" },
         { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub, goodsLines(st, s).map((l) => l.hs)), lang) : "—" },
+        // excise and the recycling fee, where the goods carry them (payments.ts): said, not estimated
+        ...(excise ? [{ k: tx("Excise", "Акциз (гр. 47)"), v: inLang(tx, msg(excise === "due" ? "filing.exciseDue" : "filing.exciseMaybe")) }] : []),
+        ...(recyclingFeeOn(goodsHs) ? [{ k: tx("Recycling fee", "Утилизационный сбор"), v: inLang(tx, msg("filing.recyclingFeeDue")) }] : []),
       ] : []),
     ],
     [
