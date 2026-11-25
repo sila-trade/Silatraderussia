@@ -356,7 +356,9 @@ export async function leanOf(file: string): Promise<number> {
   let best = 0, top = score(0);
   for (let k = -0.06; k <= 0.0601; k += 0.004) { const v = score(k); if (v > top) { top = v; best = k; } }
   for (let k = best - 0.004; k <= best + 0.004; k += 0.001) { const v = score(k); if (v > top) { top = v; best = k; } }
-  return Math.round(best * 1000) / 1000;
+  // (a lean that sharpens the columns by under one part in a hundred is none: a levelled scan's best lean gained at most
+  // 0.2%, a photo's at least 2.3%, 25 November)
+  return top < 1.01 * score(0) ? 0 : Math.round(best * 1000) / 1000;
 }
 
 /** A page whose columns lean (leanOf) set upright, its lines kept level: a table's columns and a form's boxes stand one
