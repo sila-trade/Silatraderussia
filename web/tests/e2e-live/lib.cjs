@@ -416,7 +416,7 @@ async function start() {
       if (!(await up.count())) { ok(false, `the importer has no ${it.label.en.toLowerCase()} to upload: ${(await main(p)).split("\n").slice(0, 20).join(" / ")}`); continue; }
       await up.first().click(); await p.waitForTimeout(500);
       await p.locator("input[type=file]").first().setInputFiles(file(`${it.type.toLowerCase()}-${fileId}.pdf`)); await p.waitForTimeout(1500);
-      const number = { CONTRACT: `KF-${fileId}`, COC: "ЕАЭС RU С-CN.АД07.В.04417/26", DOCONF: "ЕАЭС N RU Д-CN.РА01.В.12877/26", TYPE: "ТС RU E-CN.МТ02.00417", SGR: "RU.77.99.32.001.R.004417.11.26" }[it.type];
+      const number = { CONTRACT: `KF-${fileId}`, COC: "ЕАЭС RU С-CN.АД07.В.04417/26", DOCONF: "ЕАЭС N RU Д-CN.РА01.В.12877/26", TYPE: "ТС RU E-CN.МТ02.00417", SGR: "RU.77.99.32.001.R.004417.11.26", IMPPERMIT: `RSN-ВП-26-${fileId.slice(-4)}`, REGCERT: "ЛП-№(004417)-(РГ-RU)", AGENCY: `AG-26-${fileId.slice(-4)}` }[it.type] ?? `DOC-${fileId.slice(-4)}`;
       for (const [sel, v] of [["#e-number", number], ["#e-date", day(-20)], ["#e-validUntil", day(700)], ["#e-issuingBody", it.type === "CONTRACT" ? "" : "Accredited certification body RA.RU.11АД07"]]) {
         if (v && await p.locator(sel).count() && !(await p.locator(sel).inputValue())) await p.fill(sel, v);
       }
