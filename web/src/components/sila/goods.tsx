@@ -84,7 +84,7 @@ export function GoodsCard({ s, me, card }: { s: Shipment; me: Me; card?: unknown
   );
   const { lines, est } = m.data;
   // the value customs charges duty on: the invoice, with the freight and insurance its terms leave out; the duty as the
-  // declaration sheet estimates it (the file's exemption, the duty paid at the first point of entry)
+  // declaration sheet estimates it (the file's exemption)
   const v = customsValue(me.st, s);
   const said = ownDuty(me.st, s, { L, tx, lang });
   return (

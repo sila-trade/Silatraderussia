@@ -270,8 +270,8 @@ export function questionByWords(st: Pick<State, "orgs">, s: Shipment, it: Checkl
 export function forwarderSendsLine(st: Pick<State, "orgs" | "docs">, s: Shipment, it: ChecklistItem): Bi {
   const fwd = short(st, s.forwarder), d = rowDoc(st, it);
   if (sentBack(it)) return renderBi(msg("bank.callStatus.1", { who: { text: fwd } }));
-  // (sent, where the seller may not open it, its view holding the row's state without the document: the declaration at
-  // the first point of entry is the broker's and customs'; manual run 8, M125, read "Asked of your forwarder" for one in)
+  // (sent, where the seller may not open it, its view holding the row's state without the document: the transit
+  // declaration is the broker's and customs'; manual run 8, M125, read "Asked of your forwarder" for one in)
   if (!d && !toSend(it)) return renderBi(msg("row.fwdSent", { name: { text: fwd } }));
   return d ? renderBi(msg("link.forwarderSendsLine.2", { fwd: { text: fwd }, at: { date: d.at }, number: { code: d.number ? `${d.number}` : "" } }))
     : renderBi(msg("link.forwarderSendsLine.1", { fwd: { text: fwd } }));

@@ -147,7 +147,6 @@ for the file's particulars.
 | {name} sent you the corrected charter party bill of lading · {file} |  | released |
 | {name} sent you the corrected CITES permit · {file} |  | released |
 | {name} sent you the corrected commercial invoice · {file} |  | released |
-| {name} sent you the corrected customs declaration at the first point of entry · {file} |  | released |
 | {name} sent you the corrected declaration of conformity (EAEU technical regulations) · {file} |  | released |
 | {name} sent you the corrected electronic bill of lading (eBL) · {file} |  | released |
 | {name} sent you the corrected freight invoice · {file} |  | released |
@@ -180,7 +179,6 @@ for the file's particulars.
 | {name} sent you the corrected vehicle type approval (ОТТС) or design safety certificate (СБКТС) · {file} |  | released |
 | {name} sent you the corrected veterinary certificate · {file} |  | released |
 | {name} sent you the corrected weight certificate · {file} |  | released |
-| {name} sent you the customs declaration at the first point of entry · {file} |  | released |
 | {name} sent you the declaration of conformity (EAEU technical regulations) · {file} |  | released |
 | {name} sent you the electronic bill of lading (eBL) · {file} |  | released |
 | {name} sent you the freight invoice · {file} |  | released |
@@ -421,8 +419,6 @@ for the file's particulars.
 | {name} contract needs correction · {file} |  | correction, update |
 | {name} couldn't verify {name} |  | notice only |
 | {name} couldn't verify {name} · {file} |  | update |
-| {name} declaration at the first point of entry corrected · {file} |  | update |
-| {name} declaration at the first point of entry submitted · {file} |  | received |
 | {name} declined shipment {file} |  | appointment_answered |
 | {name} declined the amendment to the letter of credit · {file} |  | decision |
 | {name} declined the bill of lading · {file} |  | declined |

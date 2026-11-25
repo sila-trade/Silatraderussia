@@ -24,7 +24,7 @@ const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner
 const TYPE: Record<string, DocType[]> = {
   "commercial invoice": ["INV"], "packing list": ["PL"], "certificate of origin": ["COO"], "broker's appointment": ["MANDATE"], "proforma invoice": ["PROFORMA"],
   "bill of lading": ["BL"], "electronic bill of lading": ["BL", "EBL"], "sea waybill": ["SWB", "BL"], "air waybill": ["AWB"], "road consignment note": ["CMR"],
-  "customs declaration at the first point of entry": ["ENTRYDECL"],
+  "transit declaration": ["ENTRYDECL"],
   "delivery order": ["DO"], "freight invoice": ["FREIGHT"], "insurance certificate": ["INSCERT"], "letter of credit": ["LC"], "transfer confirmation": ["SETTLE"], "bill of exchange": ["BOE"],
 };
 const CORE = new Set(Object.values(TYPE).flat());

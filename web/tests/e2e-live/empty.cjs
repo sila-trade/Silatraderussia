@@ -7,7 +7,7 @@
 // BASE=http://localhost:8080 node tests/e2e-live/empty.cjs
 const fs = require("fs"); const path = require("path"); const { chromium } = require("playwright");
 // signing in and signing are Keycloak's pages (docs/adr/0015)
-const { acceptOrder, addBroker, certifyOrigin, keycloak, signHere: kcSign, signIn, pickGoods, pickPort, setDates, onPages } = require("./lib.cjs");
+const { acceptOrder, addBroker, certifyOrigin, innFor, keycloak, signHere: kcSign, signIn, pickGoods, pickPort, setDates, onPages } = require("./lib.cjs");
 const B = process.env.BASE || "http://localhost:8080", OUT = path.resolve(__dirname, "out");
 const STAFF = "harbour-staff-2026-k", IMP = "baltika-imports-2026-r", BRK = "waha-clearing-2026-t", HEAD = "harbour-watch-2026-q";
 const PDF = (tag) => Buffer.from(`%PDF-1.7\n% ${tag}\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n`);
@@ -55,7 +55,7 @@ const out = [];
     await p.getByRole("button", { name: kind }).click();
     await p.fill("#r-name", f.name); await p.fill("#r-cr", f.cr); await p.fill("#r-city", f.city); await p.fill("#r-email", f.email);
     if (f.licence) await p.fill("#r-licence", f.licence);
-    if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", f.customsCode ?? `1${f.cr.replace(/\D/g, "").slice(-5)}`);
+    if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", f.customsCode ?? innFor(f.cr));
     await p.fill("#r-person", f.person); await p.fill("#r-role", f.role); await p.fill("#r-personEmail", f.personEmail);
     await p.fill("#r-pw", f.pw); await p.fill("#r-pw2", f.pw);
     await p.getByRole("button", { name: /Register and start/ }).click(); await p.waitForTimeout(1500);

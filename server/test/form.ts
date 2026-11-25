@@ -110,7 +110,6 @@ export function formFilled(st: State, s: Shipment, _a: Actor, type: DocType, par
   for (const r of lawRequires(st, s, type, { lines: e.lines })) {
     if (r.key === "producerName" && !e.producerName?.trim()) e.producerName = st.orgs[seller]?.name.en ?? "Maker";
   }
-  if (type === "ENTRYDECL" && e.dutyPaid === undefined) e.dutyPaid = true;
   if (type === "DOCONF" && e.ter?.number?.trim() && !e.ter.tested) e.ter = { ...e.ter, tested: addDays(AT(), -240) };
   if (type === "DOCONF" && !e.basis) e.basis = "own";
   if (type === "TYPE" && !e.covers?.models?.length) e.covers = { ...e.covers, models: s.lines.map((l) => l.model).filter((m): m is string => !!m).slice(0, 5).concat("MODEL-1").slice(0, 1) };

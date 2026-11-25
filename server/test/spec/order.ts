@@ -28,7 +28,7 @@ export const ORDER: Order[] = [
   { first: "the goods loaded", then: "the transport document issued", step: "S8, S9", cite: [INCO("A4", "B4")] },
   { first: "the export clearance", then: "the goods loaded", step: "S7", cite: [INCO("A7", "B7")] },
   { first: "the import permit of the body that licenses the goods", then: "the exporting country's phytosanitary or veterinary certificate", when: { permit: true }, step: "§6", cite: [r("cu-317-2010"), r("cu-318-2010")] },
-  { first: "the multimodal bill issued and the goods sailed", then: "the transit declaration at the first EAEU point of entry", when: { mode: ["land"], multimodal: true }, step: "S9b", cite: [TK("142", "143", "144")] },
+  { first: "the multimodal bill issued and the goods sailed", then: "the transit declaration from where the goods entered the Union", when: { mode: ["land"], multimodal: true }, step: "S9b", cite: [TK("142", "143", "144")] },
   // the documents travel
   { first: "the transport document", then: "the documents to the remitting bank", when: { payment: ["dp", "da"] }, step: "P3.3", cite: [URC("4")] },
   { first: "the documents received by the collecting bank", then: "their presentation to the importer", when: { payment: ["dp", "da"] }, step: "P3.5, P3.6", cite: [URC("5", "6")] },

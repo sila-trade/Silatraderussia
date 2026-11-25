@@ -1188,20 +1188,14 @@ export function shippedInvoice(st: Pick<State, "docs"> & Partial<Pick<State, "pa
 }
 
 /**
- * Foreign goods trucked in from another EAEU state, cleared at their first point of entry there: the copy of its
- * declaration shows the duty paid for Russia's account, which Russia doesn't charge again (EAEU customs union).
+ * The rate a gap in a goods line's declared value would carry, as this file pays duty: the tariff's (none on EAEU
+ * goods), but none on the lines a recorded exemption covers, or on goods repaired abroad (their duty falls on the value
+ * the repair added, which no price of the goods measures). Every duty at stake customs is shown is figured at it. (Goods
+ * that came on in transit from where they entered the Union pay here, on the declaration for release: ТК ЕАЭС ст. 146.)
  */
-export const paidAtEntry = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment) => { const d = docOf(st, s, "ENTRYDECL"); return d?.dutyPaid ? d : undefined; };
-
-/**
- * The rate a gap in a goods line's declared value would carry, as this file pays duty: the tariff's (none on EAEU goods,
- * nor on Arab goods with their certificate), but none where the duty was paid at the goods' first point of entry into
- * the EAEU, on the lines a recorded exemption covers, or on goods repaired abroad (their duty falls on the value the
- * repair added, which no price of the goods measures). Every duty at stake customs is shown is figured at it.
- */
-export function stakeRate(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): (l: Line) => number {
+export function stakeRate(_st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): (l: Line) => number {
   const ex = s.dutyExempt;
-  if (paidAtEntry(st, s) || ex?.basis === "repaired") return () => 0;
+  if (ex?.basis === "repaired") return () => 0;
   return (l) => (ex?.codes.some((c) => !!l.hs && l.hs.startsWith(c)) ? 0 : dutyLine(l, s).rate);
 }
 
@@ -2509,7 +2503,7 @@ export function exportGaps(st: Pick<State, "docs">, s: Shipment) {
   const more = valued ? Math.sign(COSTS_IN[rules.invoice] - COSTS_IN[rules.export]) : 0;
   const six = (hs: string) => hs.replace(/\D/g, "").slice(0, 6);
   const rub = (v: number, c: string) => (hasRate(c) ? toRub(v, c) : 0);
-  // (the duty at stake at the rate the file would pay: none under its exemption or on duty paid at the first point of entry)
+  // (the duty at stake at the rate the file would pay: none under its exemption)
   const rateOf = stakeRate(st, s);
   const groups = [...new Set([...ed.lines, ...inv.lines].map((l) => six(l.hs)))].map((hs) => {
     const e = ed.lines!.filter((l) => six(l.hs) === hs), i = inv.lines!.filter((l) => six(l.hs) === hs);
@@ -2995,8 +2989,6 @@ export function readDocument(
       const kopecks = (parseInt(hash(s.id + "an").slice(0, 4), 16) % 40) * 250; // the agent's figure in roubles, to the kopeck
       return { ...base, vessel: s.refs.vessel ?? VESSEL[s.id.length % VESSEL.length], charges: 18_000 + boxes * 12_500 + kopecks / 100, freeUntil: addDays(eta, 5), returnBy: addDays(eta, 14), ...opts.extra };
     }
-    // the EAEU declaration at the first point of entry: its duty's entitlement number, from its barcode
-    case "ENTRYDECL": return { ...base, entitlement: hash(`${s.id}|entitlement`).replace(/\D/g, "").padEnd(10, "7").slice(0, 10), ...opts.extra };
     default: return { ...base, ...opts.extra };
   }
 }

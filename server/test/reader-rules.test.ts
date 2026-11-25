@@ -825,14 +825,14 @@ describe("a document's fields and goods, read where they are printed", () => {
     expect(r.freeUntil?.value).toBe("2026-11-12");
   });
 
-  it("a EAEU import declaration's own number, under 'Declaration no.' (Y7, 8 Nov)", async () => {
+  it("a transit declaration's own number, under 'Declaration no.', not the guarantee's beside it (Y7, 8 Nov)", async () => {
     const d = await pdf([
-      { x: 48, y: 50, s: "Dubai Customs", size: 14 },
-      { x: 48, y: 74, s: "Import declaration", size: 12 },
-      ...row(100, [[48, "Declaration no."], [180, "Date"], [300, "Port of entry"]]),
-      ...row(114, [[48, "101-26-0473321"], [180, "2026-09-14"], [300, "Jebel Ali Port (AEJEA)"]]),
-      ...row(140, [[48, "Bill of entry no."], [180, "Customs duty paid"]]),
-      ...row(154, [[48, "BE-26-55102"], [180, "AED 5,812.50 (5%), receipt DC-R-26-7731904"]]),
+      { x: 48, y: 50, s: "State Revenue Committee of Kazakhstan", size: 14 },
+      { x: 48, y: 74, s: "Transit declaration", size: 12 },
+      ...row(100, [[48, "Declaration no."], [180, "Date"], [300, "Customs office of departure"]]),
+      ...row(114, [[48, "101-26-0473321"], [180, "2026-09-14"], [300, "Khorgos customs post"]]),
+      ...row(140, [[48, "Guarantee no."], [180, "Customs payments"]]),
+      ...row(154, [[48, "GR-26-55102"], [180, "Secured, not collected: transit to the Russian Federation"]]),
     ]);
     const { reading: r } = await readWithRules("ENTRYDECL", d);
     expect(r.number?.value).toBe("101-26-0473321");
@@ -1458,13 +1458,13 @@ describe("a scan, read through Sila's OCR", () => {
     expect(r.payAccount!.confidence).toBeLessThan(0.7);
   });
 
-  it("a declaration at the first point of entry: its customs office and entitlement number by their labels, in either language", () => {
-    const extra = ["issuedIn", "customsOffice", "entitlement"] as never;
-    const en = readRows("paper", ocr([[40, 40, "Kingdom of Saudi Arabia"], [60, 40, "Customs declaration no: SA-DMM-26-7730415"],
-      [80, 40, "Customs office: King Abdulaziz Port, Dammam"], [100, 40, "Entitlement No.: 4410098732"]]), undefined, extra);
-    expect(en).toMatchObject({ customsOffice: { value: "King Abdulaziz Port, Dammam" }, entitlement: { value: "4410098732" }, issuedIn: { value: "SA" } });
-    const ar = readRows("paper", ocr([[60, 40, "المنفذ الجمركي: ميناء الملك عبدالعزيز بالدمام"], [80, 40, "رقم الاستحقاق: 4410098732"]]), undefined, extra);
-    expect(ar).toMatchObject({ customsOffice: { value: "ميناء الملك عبدالعزيز بالدمام" }, entitlement: { value: "4410098732" } });
+  it("a transit declaration: its customs office of departure by its label, in either language", () => {
+    const extra = ["issuedIn", "customsOffice"] as never;
+    const en = readRows("paper", ocr([[40, 40, "Republic of Kazakhstan"], [60, 40, "Transit declaration no: KZ-TD-26-7730415"],
+      [80, 40, "Customs office of departure: Khorgos customs post"]]), undefined, extra);
+    expect(en).toMatchObject({ customsOffice: { value: "Khorgos customs post" }, issuedIn: { value: "KZ" } });
+    const ru = readRows("paper", ocr([[60, 40, "Таможенный орган отправления: таможенный пост Хоргос"]]), undefined, extra);
+    expect(ru).toMatchObject({ customsOffice: { value: "таможенный пост Хоргос" } });
   });
 
   it("a bank's name wrapped before \"Bank\", and an account whose last group is one figure, are read whole", () => {

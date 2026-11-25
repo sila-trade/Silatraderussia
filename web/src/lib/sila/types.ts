@@ -221,7 +221,7 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
  * longer one (server/src/core/registry.ts), so the form says which field before it is signed.
  */
 export const ENTERED_MAX = {
-  number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, container: 500, issuingBody: 200, entitlement: 80,
+  number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
   rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60,
 } as const;
@@ -469,14 +469,6 @@ export type Doc = {
   issuedIn?: string;
   producer?: string;
   producerName?: string;
-  /**
-   * the customs declaration at the first EAEU point of entry (issued in `issuedIn`, by the office in `issuingBody`):
-   * whether it shows the duty paid there, for Russia's account, or the goods moved on in transit, duty suspended
-   */
-  dutyPaid?: boolean;
-  /** the duty's entitlement number on that declaration, from its barcode, which the broker enters in the customs system
-   * (the FCS's practice) */
-  entitlement?: string;
 };
 
 /** An electronic bill of lading: who holds title now, and every step that got it there (01 §7; research/08 §2.2). */

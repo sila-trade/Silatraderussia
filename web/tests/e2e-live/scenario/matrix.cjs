@@ -133,10 +133,10 @@ function matrix(k) {
     add(/^Veterinary certificate/, cert("Veterinary health certificate", f.certs?.vet ?? "VET", `${sup.country} veterinary authority`, { ref: `${f.certs?.vet ?? "VET"}-V` }));
     add(/^Certificate of analysis/, cert("Certificate of analysis", f.certs?.coa ?? "COA", "Accredited laboratory (ISO/IEC 17025)", { batches: () => batches }));
     add(/^Caviar export approval|CITES/, cert("CITES export permit", f.certs?.cites ?? "CITES", `${sup.country} CITES management authority`));
-    // goods entering the EAEU by land at another member state's border: that border's customs declaration, duty paid there
-    // (the declaration states the duty collected there: its sender says so, nothing is preset)
-    add(/first point of entry/, ((c) => ({ ...c, fill: (v) => all(c.fill(v), async (p) => { if (await p.locator("#e-dutyPaid").count()) await p.selectOption("#e-dutyPaid", "paid"); }) }))(
-      cert("Customs declaration at the first point of entry", f.certs?.fpe ?? `${f.key.toUpperCase()}-FPE-${R.n}`, "State Revenue Committee of Kazakhstan, Khorgos customs post", { text: `Import declaration at the EAEU's first point of entry for goods consigned to ${imp.name}, Russia: customs duty collected.` })));
+    // goods entering the EAEU by land at another member state's border come on to Russia under customs transit: the transit
+    // declaration registered there (ТК ЕАЭС ст. 143), nothing paid there, the payments secured and due in Russia
+    add(/^Transit declaration/, cert("Transit declaration", f.certs?.fpe ?? `${f.key.toUpperCase()}-TD-${R.n}`, "State Revenue Committee of Kazakhstan, Khorgos customs post",
+      { text: `Transit declaration: goods consigned to ${imp.name}, Russia, placed under customs transit at Khorgos for the customs office of destination in Russia; customs payments secured, not collected.` }));
     add(/^Safety data sheet/, cert("Safety data sheet", f.certs?.sds ?? "SDS", sup.name));
     add(/^Certificate of conformity|^Declaration of conformity/, cert("Certificate of conformity (EAEU technical regulations)", f.certs?.conformity ?? `EAEU RU C-${sup.country}.AB12.B.${String(R.n).padStart(5, "0")}/26`, "Accredited certification body", { valid: (v) => (d.conformityValidDays && v === 1 ? day(d.conformityValidDays) : day(500)), date: day(-400), models: f.lines.map((l) => l.model).filter(Boolean).join(", ") }));
     add(/^Temperature records/, cert("Reefer temperature records", f.certs?.temp ?? "TEMP", fw?.name ?? "Shipping line"));

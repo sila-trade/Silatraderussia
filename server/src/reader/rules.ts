@@ -152,8 +152,7 @@ const LABEL: Partial<Record<Scalar, RegExp>> = {
   producerName: /^(producer|(?:exporter|shipper)\s*(?:\/|&|and)\s*(?:producer|manufacturer)|(?:producer|manufacturer)\s*(?:\/|&|and)\s*(?:exporter|shipper)|name of producer|producer's name|producer's name and address|name and address of producer|manufacturer|manufacturer's name|name of manufacturer|name and address of manufacturer|fabricant|hersteller|productor|fabricante|üretici|المنتج|المنتِج|اسم المنتج|اسم المنتج وعنوانه|المنتج والمصدر|المصنع|الشركة المصنعة)$/,
   consigneeName: /^(consignee|buyer \/ consignee|consigned to|consigned to (the )?order of|(to )?(the )?order of|consignee \(name and address\)|consignee name|destinataire|empfänger|consignatario|alıcı|المرسل إليه)$/,
   issuingBody: /^(issued by|issuing authority|issuing body|issuer|certifying authority|carrier|name of carrier|issuing bank|issuing bank name)$/,
-  customsOffice: /^(customs office|customs post|port of entry|point of entry|المركز الجمركي|المنفذ الجمركي|منفذ الدخول)$/,
-  entitlement: /^(entitlement no\.?|entitlement number|رقم الاستحقاق)$/,
+  customsOffice: /^(customs office|customs post|customs office of departure|office of departure|port of entry|point of entry|المركز الجمركي|المنفذ الجمركي|منفذ الدخول)$/,
   validUntil: /^(valid until|valid to|valid thru|validity|expiry|expiry date|expires|date of expiry|expiration date|(31d:?\s*)?date and place of expiry)$/,
   issuedIn: /^(issued in|country of issue|place of issue)$/,
   latestShipment: /^(latest shipment|latest date of shipment|latest shipment date)$/,
@@ -197,7 +196,7 @@ const RU_LABEL: Partial<Record<Scalar, string>> = {
   producerName: "производитель|изготовитель|наименование производителя|наименование изготовителя|завод изготовитель",
   consigneeName: "грузополучатель|получатель|получатель груза|наименование получателя|грузополучатель \\(наименование и адрес\\)",
   issuingBody: "выдан|выдано|кем выдан|орган выдавший документ|орган по сертификации|наименование органа по сертификации|перевозчик",
-  customsOffice: "таможенный пост|таможенный орган|таможня|пункт пропуска|место таможенного оформления",
+  customsOffice: "таможенный пост|таможенный орган|таможенный орган отправления|таможня|пункт пропуска|место таможенного оформления",
   validUntil: "действителен до|действительна до|действительно до|действует до|действительны до|срок действия|срок действия до|срок действия по|дата окончания действия|дата окончания срока действия",
   issuedIn: "место выдачи|место составления|страна выдачи",
   latestShipment: "последняя дата отгрузки|последний срок отгрузки|крайний срок отгрузки",
@@ -1049,8 +1048,8 @@ export function payByIn(text: string): Parsed | undefined {
 
 /** The labels any document prints its own number under: "D/O no.", "Reference no.", "Order number", a bank's "Our
  * reference" (its request for payment) and an MT103's "Sender's reference" (field 20). */
-// (a customs declaration's own number, a EAEU country's import or exit declaration at the first point of entry: "Declaration
-// no.", "Bill of entry no.", «رقم البيان»)
+// (a customs declaration's own number, a transit declaration or a country's export declaration: "Declaration no.", "Bill
+// of entry no.", «رقم البيان»)
 const GENERIC_NO = /^((d\/o|delivery order|release order|release|order|document|reference|ref\.?|permit|certificate|licence|license|report|receipt|notice|letter|registration|bill of exchange|draft|(customs |import |export |exit )?declaration|bill of entry)\s?(no|nr|number|#)\.?|no\.?|number|ref\.?|reference|(our|sender's|transaction) (ref\.?|reference)|رقم الإذن|رقم إذن التسليم|رقم المرجع|المرجع|رقم البيان( الجمركي)?)$/;
 
 /** The rules on a document's lines. */
@@ -1363,7 +1362,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     const iban = f && /^[A-Z]{2}\d{2}/i.test(f.s.trim());
     if (f) put("payAccount", f.s.trim(), iban && validIban(f.s) ? "checked" : f.way, iban ? (validIban(f.s) ? Math.max(0.95, f.conf) : Math.min(0.5, f.conf)) : f.conf);
   }
-  for (const k of ["vessel", "voyage", "flight", "plate", "verifyRef", "issuingBody", "buyerName", "entitlement", "customsOffice"] as const) if (asked(k)) {
+  for (const k of ["vessel", "voyage", "flight", "plate", "verifyRef", "issuingBody", "buyerName", "customsOffice"] as const) if (asked(k)) {
     // (a truck's plate has figures: "Truck Terminal, Exit 18" in an address is no plate; so has a voyage's number: "Port
     // of loading" under its label is none; a vehicle box that wraps runs on under it, the trailer's plate after the
     // truck's: "Truck DMM 7319 · trailer" over "DMM 7320", run L9, D459)

@@ -1263,7 +1263,7 @@ export type Confirmed = {
  */
 export type Entered = Partial<Pick<Doc,
   | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "container"
-  | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "dutyPaid" | "entitlement" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
+  | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
   | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
   | "payBank" | "payBic" | "payAccount" | "partials" | "consigneeAsked" | "charterParty" | "afterImport">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
@@ -1458,11 +1458,10 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   applyEntered(doc, entered);
   keepFileCodes(st, s, doc, entered, it.part);
   if (TRANSPORT_ITEMS.includes(type)) loadedAt(st, s, doc.pol, doc.polCode);
-  // the first point of entry's declaration names itself by what it states: goods that passed on in transit, the duty
-  // unpaid there, come under a transit declaration (catalog.ts docOn)
+  // goods that entered the Union elsewhere come on under a transit declaration (ТК ЕАЭС ст. 143): the file says so
+  // (catalog.ts docOn)
   if (type === "ENTRYDECL" && !it.question) {
-    if (doc.dutyPaid === false) s.transit = true;
-    else delete s.transit;
+    s.transit = true;
     it.label = { ...docOn(s, "ENTRYDECL") };
   }
   if (prev && prev.source !== "papers") { doc.version = prev.version + 1; doc.supersedes = prev.id; }

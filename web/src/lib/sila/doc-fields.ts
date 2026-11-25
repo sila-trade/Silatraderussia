@@ -157,16 +157,13 @@ export function docFields(type: DocType): Row[] {
     // (a paper bill states how many originals were issued, UCP 600 Art. 20(a)(iv): confirmed in the sending step)
     if (issuesOriginals(type)) add({ key: "originals", widget: "number", label: ui(BILL_UI.originalsIssued), read: "originals", confirmed: "sending" });
   }
+  // the transit declaration the goods came on from where they entered the Union (ТК ЕАЭС ст. 143, 144): the country and
+  // the customs office of departure it was registered at; under customs transit nothing is paid there, the payments
+  // are secured and fall due in Russia, on the declaration for release (ст. 146)
   if (type === "ENTRYDECL") add(
     { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.countryOfTheFirstPoint), read: "issuedIn", start: () => "" },
-    // (its customs office is the body it was filed with, never the authority heading the page: read as customsOffice)
-    text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }),
-    text("entitlement", ui(ENTRY_UI.entitlementNumberFromTheBarcode), { ltr: true }),
-    // (paid there, or carried on in transit under seal and paid in Russia: the sender picks, nothing preset)
-    { key: "dutyPaid", widget: "choice", label: ui(ENTRY_UI.dutyThere), empty: (v) => v === undefined,
-      options: () => [{ value: "paid", label: ENTRY_UI.theDutyWasPaidThere }, { value: "transit", label: ENTRY_UI.inTransitThere }],
-      get: (e) => (e.dutyPaid === undefined ? "" : e.dutyPaid ? "paid" : "transit"), put: (v) => ({ dutyPaid: v === "" ? undefined : v === "paid" }),
-      need: () => b("Say whether the duty was paid there or the goods passed in transit.", "Укажите, была ли там уплачена пошлина или товары следовали транзитом.") });
+    // (its customs office is the body it was registered with, never the authority heading the page: read as customsOffice)
+    text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }));
   if (type === "COO") add(
     { key: "form", widget: "choice", label: ui(ENTRY_UI.form), unpicked: "none", get: (e) => e.form ?? "general", put: (v) => ({ form: v as Entered["form"] }),
       options: () => [{ value: "general", label: ENTRY_UI.generalCertificateOfOrigin }, { value: "a", label: ENTRY_UI.formACertificateOfOrigin }, { value: "declaration", label: ENTRY_UI.declarationOfOrigin }] },

@@ -15,7 +15,7 @@ export type Reading = Partial<Record<Scalar, ReadValue>> & { lines?: ReadLine[];
 type Scalar = "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "container"
   | "pol" | "pod" | "consigneeName" | "producerName" | "issuingBody" | "validUntil" | "issuedIn" | "legalised" | "verifyRef" | "produced" | "latestShipment" | "creditBy" | "freeUntil" | "premium" | "marks"
   | "creditRef" | "calls" | "cover" | "availableWith" | "rules" | "amendment" | "eta" | "bic" | "payBank" | "payBic" | "payAccount" | "effective" | "buyerName"
-  | "presentationDays" | "tolerance" | "partials" | "consigneeAsked" | "entitlement" | "customsOffice" | "originals" | "charterParty" | "inspectedAt";
+  | "presentationDays" | "tolerance" | "partials" | "consigneeAsked" | "customsOffice" | "originals" | "charterParty" | "inspectedAt";
 type Spec = { type: "string" | "number" | "boolean"; about: string; format?: string };
 
 const F: Record<Scalar, Spec> = {
@@ -64,8 +64,7 @@ const F: Record<Scalar, Spec> = {
   payBank: { type: "string", about: "the seller's bank its bank details name (the beneficiary's bank), as printed" },
   payBic: { type: "string", about: "the SWIFT code (BIC) of the seller's bank, as printed" },
   payAccount: { type: "string", about: "the seller's account number or IBAN at that bank, as printed" },
-  entitlement: { type: "string", about: "on a customs declaration at the first point of entry: its entitlement number, printed with its barcode" },
-  customsOffice: { type: "string", about: "on a customs declaration at the first point of entry: the customs office (port or border post) it was filed at, as printed" },
+  customsOffice: { type: "string", about: "on a transit declaration: the customs office of departure (port or border post) it was registered at, as printed" },
   originals: { type: "number", about: "on a bill of lading: the number of original bills issued (the full set), as its own box states it (\"3 (three)\", \"THREE\"), only when it prints one; never on a sea waybill" },
   inspectedAt: { type: "string", format: "date", about: "on an inspection report: the date the goods were inspected, as it states it (YYYY-MM-DD), only when it prints one" },
   charterParty: { type: "string", format: "date", about: "on a bill of lading to be used with charter parties: the date of the charter party it is subject to, as it states it (\"charter party dated 2 November 2026\"), only when it prints one (YYYY-MM-DD)" },

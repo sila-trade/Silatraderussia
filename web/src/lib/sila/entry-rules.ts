@@ -73,9 +73,7 @@ export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | 
   if (k === "packing") Object.assign(e, { marks: "" });
   // a document of origin in the form the file asks for it (a certificate on form A), which its sender can change
   if (k === "origin") Object.assign(e, { issuedIn: "", issuingBody: "", ...(rule === "O-COO-A" ? { form: "a" } : {}) });
-  // the declaration at the goods' first EAEU point of entry: where, which office, and whether it shows the duty paid there
-  // (no answer until its sender picks one: goods in transit under seal pay the duty in Russia, so a tick left on by
-  // default would let Russia's duty fall away unseen)
+  // the transit declaration the goods came on from where they entered the Union: where, and which customs office
   if (type === "ENTRYDECL") Object.assign(e, { issuedIn: "", issuingBody: "" });
   // (by air the destination is Russia's one airport, whatever the waybill's sender would pick: it is filled in)
   const airport = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : [];
@@ -111,7 +109,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
   // what the form adds up from the goods lines (an invoice's total, a packing list's weights) is added up again from the
   // corrected lines, never carried over from the version it replaces
   const summed = kindOf(prev.type) === "invoice" || kindOf(prev.type) === "packing" ? ["total", "packages", "grossKg", "netKg"] : [];
-  for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "container", "issuedIn", "entitlement", "form", "lines",
+  for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "container", "issuedIn", "form", "lines",
     "consignee", "covers", "legalised", "holder", "producer", "producerName", "verifyRef", "body", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "rules", "presentationDays", "tolerance", "partials", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount"]) {
     if (summed.includes(k)) continue;
     const v = was[k];
@@ -131,7 +129,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
 export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MAX, [string, string]> = {
   number: ["The number", "Номер"], incoterm: ["The Incoterm", "Условия Инкотермс"], vessel: ["The vessel", "Судно"], voyage: ["The voyage", "Рейс судна"],
   flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], container: ["The containers", "Контейнеры"], issuingBody: ["The issuing body", "Выдавший орган"],
-  entitlement: ["The entitlement number", "Номер права"], producerName: ["The producer", "Производитель"], verifyRef: ["The verification code", "Код проверки"], body: ["The body", "Орган"],
+  producerName: ["The producer", "Производитель"], verifyRef: ["The verification code", "Код проверки"], body: ["The body", "Орган"],
   pol: ["The place of loading", "Место погрузки"], pod: ["The place of discharge", "Место выгрузки"], creditRef: ["The credit's reference", "Номер аккредитива"],
   buyerName: ["The buyer", "Покупатель"], availableWith: ["Available with", "Исполняющий банк"], rules: ["The rules", "Правила"], amendment: ["The amendment", "Изменение"],
   marks: ["The shipping marks", "Маркировка"], payBank: ["The bank", "Банк"], payAccount: ["The account", "Счет"],

@@ -5,8 +5,7 @@ import { withVersion } from "./doc-words";
 import { inLangOf, listBi, termsIn, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
 import { CARRIAGE_TYPES, COUNTRY, docNamed, docOn, MODE, PACKAGE_KINDS, paymentOf, POSTS, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agentRoleOf, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, paidAtEntry, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
-export { paidAtEntry } from "./engine";
+import { agentRoleOf, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, SALE_CHECKS } from "./view";
 import { clock } from "./env";
@@ -51,7 +50,6 @@ export const reportIdOf = (s: Shipment) =>
 
 /** What the importer reads about the duty once the declaration is filed: none to pay where Sila's estimate puts none on the goods. */
 export function dutyOnFiling(st: State, s: Shipment): Bi {
-  if (paidAtEntry(st, s)) return { en: "The duty was paid at the goods' first point of entry into the EAEU; the customs system doesn't charge it again.", ru: "Таможенные платежи уплачены при ввозе на таможенную территорию ЕАЭС в другом государстве-члене; повторно они не взимаются." };
   const est = sheetDuty(st, s);
   return est.rated && est.each.length && !est.unknown && est.rub === 0
     // (Sila's estimate, never customs' assessment, which is customs' own and comes after filing: manual run M9 F118)
@@ -102,8 +100,7 @@ export function sheetDuty(st: State, s: Shipment) {
   const free = ex && ex.basis !== "repaired" && ex.basis !== "industry" ? ex.codes : [];
   const est = dutyEstimate(inv?.lines?.length ? goodsLines(st, s) : [], { currency: inv?.currency?.trim().toUpperCase() || s.currency }, valueUplift(customsValue(st, s)), free,
     makers(st, s), share);
-  // (duty paid at the goods' first point of entry into the EAEU: none here)
-  return paidAtEntry(st, s) ? { ...est, rub: 0, each: est.each.map((x) => ({ ...x, rub: 0 })) } : est;
+  return est;
 }
 
 /** The bases under which the lines they cover pay no import VAT: process equipment (НК РФ ст. 150 п. 7), humanitarian and
@@ -133,15 +130,12 @@ export const sheetVat = (st: State, s: Shipment) => sheetVatOf(st, s)?.rub;
  */
 
 /**
- * The duty as the sheet says it where the file pays on terms of its own (an exemption, the duty paid at the first point
- * of entry), for every screen that shows an estimate: one figure and one reason everywhere.
+ * The duty as the sheet says it where the file pays on terms of its own (an exemption), for every screen that shows an
+ * estimate: one figure and one reason everywhere.
  */
-export const ownDuty = (st: State, s: Shipment, w: Words): string | undefined => (s.dutyExempt || paidAtEntry(st, s) ? dutySaid(st, s, w) : undefined);
+export const ownDuty = (st: State, s: Shipment, w: Words): string | undefined => (s.dutyExempt ? dutySaid(st, s, w) : undefined);
 
 export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | undefined {
-  const entry = paidAtEntry(st, s);
-  if (entry) { const at = entry.issuedIn ? COUNTRY[entry.issuedIn] : undefined;
-    return inLang(tx, msg("filing.dutySaid.1", { at: { text: at ?? { en: "", ru: "" } }, number: { code: `${entry.number}` }, at2: { key: at ? "yes" : "no" } })); }
   const est = sheetDuty(st, s);
   if (!est.each.length) return undefined;
   // a body's duty exemption for the shipment: none on the lines it covers (customs applies it on the declaration); goods
@@ -176,7 +170,7 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
 /** What the declaration sheet's certificates and permits never list besides the transport documents (catalog.ts
  * CARRIAGE_TYPES), each with a row of its own or no place on a declaration: the invoice and packing list, the delivery
  * order and pre-clearance, the freight and insurance, the credit, the appointment, Sila's own and the payment's papers. */
-const NOT_PAPERS: DocType[] = ["INV", "PL", "DO", "PRE", "FREIGHT", "INSCERT", "INSPOL", "LC", "MANDATE", "DECL", "CHECKREP", "BOE", "PROFORMA"];
+const NOT_PAPERS: DocType[] = ["INV", "PL", "DO", "PRE", "ENTRYDECL", "FREIGHT", "INSCERT", "INSPOL", "LC", "MANDATE", "DECL", "CHECKREP", "BOE", "PROFORMA"];
 /**
  * The declaration's values, grouped as the customs declaration groups them, each from a checked document: the same
  * rows on the sheet, in the filing package and in its PDF.
@@ -201,7 +195,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   // (an invoice that gives the packages and weights stands for the packing list, ТК ЕАЭС ст. 108)
   const packed = pl ?? (!s.bulk && inv && ((inv.packages ?? 0) > 0 || (inv.grossKg ?? 0) > 0) ? inv : undefined);
   const marked = marksDoc(st, s);
-  const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE"), entry = paidAtEntry(st, s);
+  const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE"), td = docOf(st, s, "ENTRYDECL");
   const n = (x: number) => fmtNum(x, lang);
   const country = (c?: string) => (c ? L(COUNTRY[c] ?? { en: c }) : "—");
   // the value customs charges duty on: the invoice, with the freight and insurance its terms leave out (value.ts)
@@ -255,12 +249,12 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Departure", "Отправление"), v: s.etd ? fmtDate(s.etd, lang) : tx("Not known yet", "Пока неизвестно"), from: tr },
       { k: tx("Arrival", "Прибытие"), v: s.eta ? fmtDate(s.eta, lang) : tx("Not known yet", "Пока неизвестно") },
       ...(s.mode === "sea" ? [{ k: tx("Containers", "Контейнеры (гр. 19, 31)"), v: tr?.container ?? "—", from: tr, id: true }] : []),
+      // goods that came on in transit from where they entered the Union: the transit declaration, the declaration's
+      // previous document (box 40)
+      ...(td ? [{ k: tx("Transit declaration (previous document)", "Транзитная декларация (гр. 40)"), v: td.number ?? "—", from: td, id: !!td.number }] : []),
       s.mode === "land"
         ? { k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: pre?.number ?? tx("The declaration's own number", "Номер самой декларации"), from: pre, id: !!pre }
         : { k: tx("Delivery order", "Деливери-ордер (гр. 44)"), v: dO?.number ?? "—", from: dO, id: true },
-      // the duty paid at the goods' first point of entry: its entitlement number, which the broker enters in the customs
-      // system from the declaration's barcode (the FCS's practice)
-      ...(entry ? [{ k: tx("Entitlement number (first point of entry)", "Номер подтверждения права (первый пункт ввоза)"), v: entry.entitlement || "—", from: entry, id: !!entry.entitlement }] : []),
     ],
     [
       // (goods of more than one origin: each item's is on its line)

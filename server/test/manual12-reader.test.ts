@@ -136,10 +136,10 @@ describe("a road consignment note (D559, M5 F54, F55)", () => {
   });
 });
 
-describe("a Saudi declaration's customs office (D560, M5 F53, M11 F109)", () => {
+describe("a transit declaration's customs office of departure (D560, M5 F53, M11 F109)", () => {
   it("a name broken after its comma runs on; the office named under the authority's letterhead", async () => {
-    expect(val(await read("ENTRYDECL", "m5-entry"), "customsOffice")).toBe("King Abdulaziz Port, Dammam");
-    expect(val(await read("ENTRYDECL", "m11-sadecl"), "customsOffice")).toBe("King Abdulaziz Port customs, Dammam");
+    expect(val(await read("ENTRYDECL", "m5-entry"), "customsOffice")).toBe("Khorgos customs post, Almaty Region");
+    expect(val(await read("ENTRYDECL", "m11-sadecl"), "customsOffice")).toBe("Dostyk customs post, Abai Region");
   });
 });
 

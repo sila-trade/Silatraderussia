@@ -630,24 +630,6 @@
    ]
   },
   {
-   "en": "{name} declaration at the first point of entry corrected · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name} declaration at the first point of entry submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
-  },
-  {
    "en": "{name} declined shipment {file}",
    "to": [
     "importer"
@@ -2106,15 +2088,6 @@
    ]
   },
   {
-   "en": "{name} sent you the corrected customs declaration at the first point of entry · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
    "en": "{name} sent you the corrected declaration of conformity (EAEU technical regulations) · {file}",
    "to": [
     "broker"
@@ -2412,15 +2385,6 @@
   },
   {
    "en": "{name} sent you the corrected weight certificate · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the customs declaration at the first point of entry · {file}",
    "to": [
     "broker"
    ],

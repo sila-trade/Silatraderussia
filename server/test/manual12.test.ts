@@ -68,16 +68,14 @@ const open = (more: Record<string, unknown> = {}) => {
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
 
-describe("the declaration at the first point of entry says nothing of the duty until its sender does (D506, M11 F109)", () => {
-  it("a new form leaves the duty unanswered, and signing waits for the answer", () => {
-    const e = { ...startEntry("ENTRYDECL", file("SF-26-0389"), st), number: "DMM-26-T-3116045", issuedIn: "SA", issuingBody: "King Abdulaziz Port customs, Dammam" };
-    expect(e.dutyPaid).toBeUndefined();
-    expect(entryProblem("ENTRYDECL", e, tx)).toMatch(/^Say whether the duty was paid there or the goods passed in transit/);
-    expect(entryMissing("ENTRYDECL", e)).toContain("dutyPaid");
-    // either answer signs: paid there, or carried on in transit under seal (Russia then collects it)
-    expect(entryProblem("ENTRYDECL", { ...e, dutyPaid: false }, tx)).toBeNull();
-    expect(entryProblem("ENTRYDECL", { ...e, dutyPaid: true }, tx)).toBeNull();
-    expect(entryMissing("ENTRYDECL", { ...e, dutyPaid: false })).not.toContain("dutyPaid");
+describe("the transit declaration the goods came on asks where they entered the Union and nothing of a duty paid there (D506, M11 F109)", () => {
+  it("its country and customs office of departure; under customs transit nothing is paid there, so it asks no duty (ТК ЕАЭС ст. 143, 146)", () => {
+    const e = { ...startEntry("ENTRYDECL", file("SF-26-0389"), st), number: "KZ-TD-26-3116045" };
+    expect(e).toMatchObject({ issuedIn: "", issuingBody: "" });
+    const full = { ...e, issuedIn: "KZ", issuingBody: "Dostyk customs post, Abai Region" };
+    expect(entryProblem("ENTRYDECL", full, tx)).toBeNull();
+    expect(entryMissing("ENTRYDECL", full)).toEqual([]);
+    expect(Object.keys(full)).not.toContain("dutyPaid");
   });
 });
 

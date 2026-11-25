@@ -87,8 +87,8 @@ export function docNamed(s: OnFile, d: { id: string; type: DocType }, form: "nam
  * it (a sea waybill is not a bill of lading), so every screen, e-mail and PDF names it the way the file does.
  */
 export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): Bi {
-  // the first point of entry's declaration of goods that passed on under seal, the duty unpaid there, is a transit
-  // declaration (ТК ЕАЭС ст. 142–144; owner, 13 November)
+  // the declaration goods that entered the Union elsewhere come on under is a transit declaration (ТК ЕАЭС ст. 142–144;
+  // owner, 13 November)
   if (t === "ENTRYDECL" && s?.transit) return { en: "Transit declaration", ru: "Транзитная декларация" };
   // a document the file's rules ask for by its own name (a certificate of origin on form A) is named so wherever the file
   // names its type, the opening form's send-on list included (run D, 10 November: "EAEU certificate of origin" in the list

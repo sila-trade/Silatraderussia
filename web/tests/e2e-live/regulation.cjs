@@ -91,11 +91,11 @@ const pages = {
   await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   const done = await until(adm, (s) => (s.regChanges ?? []).every((c) => c.state !== "open"));
   ok(done.regChanges?.[0]?.state === "no_change" && done.regChanges[0].decided?.by === "p-grigorieva", "the reviewer's decision is recorded, signed, with who and why");
-  ok(done.audit.some((a) => /Reviewed the change to Customs circulars and instructions .*no change to the rules/.test(a.what.en)), "and in the audit");
+  ok(done.audit.some((a) => /Reviewed the change to News and explanations for foreign trade participants .*no change to the rules/.test(a.what.en)), "and in the audit");
   await adm.goto("about:blank"); await adm.goto(`${B}/admin/rules/`); await adm.waitForTimeout(1500);
   ok(!(await adm.getByRole("button", { name: "No change to the rules" }).count()), "nothing left to review");
   await adm.getByRole("tab", { name: /^Sources/ }).click(); await adm.waitForTimeout(400);
-  ok(/Reviewed[\s\S]*Customs circulars and instructions · no change to the rules/.test(await main(adm)), "Sources › Reviewed: the decision in one line");
+  ok(/Reviewed[\s\S]*News and explanations for foreign trade participants · no change to the rules/.test(await main(adm)), "Sources › Reviewed: the decision in one line");
   await adm.screenshot({ path: `${t.OUT}/regulation-3-reviewed.png`, fullPage: true });
 
   mirror.close();
