@@ -66,11 +66,11 @@ const out = [];
     return ask;
   };
   const brk = await page();
-  ok(await register(brk, /Customs brokerage/, { name: "Oazis Customs Clearance", cr: "1127847518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "0417/00", person: "Kirill Morozov", role: "Authorised signatory", personEmail: "orlov@oazis.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
+  ok(await register(brk, /Customs brokerage/, { name: "Oazis Customs Clearance", cr: "1127847518809", city: "Saint Petersburg", email: "office@oazis.example", licence: "0417/00", person: "Kirill Morozov", role: "Authorised signatory", personEmail: "orlov@oazis.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
   ok(/\/broker\//.test(brk.url()) && /Oazis/.test(await brk.locator("body").innerText()), "it confirms and lands in the broker workspace");
 
   const imp = await page();
-  ok(await register(imp, /Trading company/, { name: "Baltika Foods Trading", cr: "1127847412233", city: "Kotlyakovo", email: "info@baltikafoods.example", person: "Raisa Kondratieva", role: "General manager", personEmail: "r.kondratieva@baltikafoods.example", pw: IMP }), "an importer registers");
+  ok(await register(imp, /Trading company/, { name: "Baltika Foods Trading", cr: "1127847412230", city: "Kotlyakovo", email: "info@baltikafoods.example", person: "Raisa Kondratieva", role: "General manager", personEmail: "r.kondratieva@baltikafoods.example", pw: IMP }), "an importer registers");
   ok(/\/trade\//.test(imp.url()) && /Baltika Foods/.test(await imp.locator("body").innerText()), "it confirms and lands in its workspace");
 
   // registering's second step: each uploads its papers
@@ -89,8 +89,8 @@ const out = [];
     }
     return n;
   };
-  ok(await papers(imp, IMP, "/trade", { cr: "1127847412233", licence: "POA-2026-0112" }) === 2, "the importer finishes registering with its two papers");
-  ok(await papers(brk, BRK, "/broker", { cr: "1127847518804", licence: "0417/00" }) === 3, "the brokerage finishes registering with its three papers");
+  ok(await papers(imp, IMP, "/trade", { cr: "1127847412230", licence: "POA-2026-0112" }) === 2, "the importer finishes registering with its two papers");
+  ok(await papers(brk, BRK, "/broker", { cr: "1127847518809", licence: "0417/00" }) === 3, "the brokerage finishes registering with its three papers");
   await imp.screenshot({ path: `${OUT}/empty-1-papers.png`, fullPage: true });
 
   // ---- Sila's reviewer verifies both, signed

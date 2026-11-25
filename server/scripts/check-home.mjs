@@ -35,6 +35,9 @@ const NAMES = new RegExp([
   // bodies they dealt with (the owner, 24 November: none of it stays)
   "(?<![a-z])al(?:sabah|mutairi|enezi|ajmi|azmi|kandari|rashidi|shammari|hajri|fadhli|mutawa|ghanim|qattan|otaibi|mirqab|sanabel|rawabi|fanar|wazzan|wafra)\\b",
   "\\b(?:saad\\.azmi|a\\.enezi)\\b", "-kw\\.example", "\\.kw@", "hscode-kw", "\\+965", "Bayan Foods", "\\bKASCO\\b", "Plant Wealth",
+  // the Kuwait tariff's file, the example hosts under .kw, Kuwait's chamber at the Global LEI register (RA000420) and the
+  // Kuwaiti company whose register record a fixture once carried (25 November)
+  "kw-tariff", "\\.example\\.kw\\b", "RA000420", "APWAKWKW", "549300C16Q6C2NMAI063",
   "Environment Public Authority", "Rodent Control", "\\bG-mark\\b", "\\bGSO\\b", "Abdullah Al[- ]Ahmad",
   "Public Authority of Agriculture", "Communication and Information Technology Regulatory", "Directorate General of Civil Aviation",
   "State of Russia", "Doha Port", "\\bSanabel\\b", "\\bRawabi\\b", "Gulf (?:Cold Chain|Crescent|Heavylift|Gateway|Insurance)",
@@ -49,6 +52,8 @@ const WORLD = [
   ["web/src/lib/sila/catalog.ts", /KW: b\("Kuwait"/],
   ["server/src/reader/rules.ts", /"KWD"/],
   ["server/scripts/check-home.mjs", /./],
+  // (Saudi Arabia's commercial register as the Global LEI register names its keeper, for a supplier's record)
+  ["server/test/fixtures/gleif/ra-sa.json", /"code":"RA000513"/],
   // (FATF's lists as HM Treasury published them: a jurisdiction on them is screened for, whatever market Sila serves)
   ["server/test/fixtures/hmt-advisory-notice-june-2026.json", /<li>Kuwait<\/li>/],
   // (a country list in another company's API, as its schema prints it)

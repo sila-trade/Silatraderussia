@@ -1,6 +1,120 @@
-{"head":{"vars":["item","name","position","positionLabel","start","end"]},"results":{"bindings":[
- {"item":{"type":"uri","value":"http://www.wikidata.org/entity/Q90000001"},"name":{"type":"literal","xml:lang":"en","value":"Kirill Rodionov"},"position":{"type":"uri","value":"http://www.wikidata.org/entity/Q90000101"},"positionLabel":{"type":"literal","xml:lang":"en","value":"Minister of Commerce and Industry of Russia"},"start":{"type":"literal","value":"2022-01-04T00:00:00Z"}},
- {"item":{"type":"uri","value":"http://www.wikidata.org/entity/Q90000001"},"name":{"type":"literal","xml:lang":"ar","value":"خالد الرشيدي"},"position":{"type":"uri","value":"http://www.wikidata.org/entity/Q90000101"},"positionLabel":{"type":"literal","xml:lang":"en","value":"Minister of Commerce and Industry of Russia"},"start":{"type":"literal","value":"2022-01-04T00:00:00Z"}},
- {"item":{"type":"uri","value":"http://www.wikidata.org/entity/Q90000002"},"name":{"type":"literal","xml:lang":"en","value":"Khalid Rashidi Mansour"},"position":{"type":"uri","value":"http://www.wikidata.org/entity/Q90000102"},"positionLabel":{"type":"literal","xml:lang":"en","value":"member of the National Assembly of Russia"},"start":{"type":"literal","value":"1992-10-20T00:00:00Z"},"end":{"type":"literal","value":"1996-10-20T00:00:00Z"}},
- {"item":{"type":"uri","value":"http://www.wikidata.org/entity/Q90000003"},"name":{"type":"literal","xml:lang":"en","value":"Khaled Al Rashidy"},"position":{"type":"uri","value":"http://www.wikidata.org/entity/Q90000103"},"positionLabel":{"type":"literal","xml:lang":"en","value":"ambassador of Russia to Japan"},"start":{"type":"literal","value":"2010-01-01T00:00:00Z"},"end":{"type":"literal","value":"2014-01-01T00:00:00Z"}}
-]}}
+{
+ "head": {
+  "vars": [
+   "item",
+   "name",
+   "position",
+   "positionLabel",
+   "start",
+   "end"
+  ]
+ },
+ "results": {
+  "bindings": [
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q90000001"
+    },
+    "name": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Kirill Rodionov"
+    },
+    "position": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q90000101"
+    },
+    "positionLabel": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Deputy Minister of Industry and Trade of the Russian Federation"
+    },
+    "start": {
+     "type": "literal",
+     "value": "2022-01-04T00:00:00Z"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q90000001"
+    },
+    "name": {
+     "type": "literal",
+     "xml:lang": "ru",
+     "value": "Кирилл Родионов"
+    },
+    "position": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q90000101"
+    },
+    "positionLabel": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Deputy Minister of Industry and Trade of the Russian Federation"
+    },
+    "start": {
+     "type": "literal",
+     "value": "2022-01-04T00:00:00Z"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q90000002"
+    },
+    "name": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Kirill Rodionov"
+    },
+    "position": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q90000102"
+    },
+    "positionLabel": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "member of the State Duma"
+    },
+    "start": {
+     "type": "literal",
+     "value": "1994-01-11T00:00:00Z"
+    },
+    "end": {
+     "type": "literal",
+     "value": "1995-12-17T00:00:00Z"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q90000003"
+    },
+    "name": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "Kiril Rodionov"
+    },
+    "position": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q90000103"
+    },
+    "positionLabel": {
+     "type": "literal",
+     "xml:lang": "en",
+     "value": "ambassador of Russia to Japan"
+    },
+    "start": {
+     "type": "literal",
+     "value": "2010-01-01T00:00:00Z"
+    },
+    "end": {
+     "type": "literal",
+     "value": "2014-01-01T00:00:00Z"
+    }
+   }
+  ]
+ }
+}

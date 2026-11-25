@@ -1,6 +1,13 @@
 // Helpers for the live runs: a browser per person, signing, polling the server's state, the test mailbox, and the
 // screens every run goes through (registering, accepting an invitation, uploading papers).
 // when this run began: the days the suites enter count from it
+// a company's INN for a test registration: ten digits from its OGRN, with the check digit the Federal Tax Service's
+// numbering gives (weights 2, 4, 10, 3, 5, 9, 4, 6, 8; the sum mod 11 mod 10)
+const innFor = (ogrn) => {
+  const base = `78${String(ogrn).replace(/\D/g, "").slice(-7)}`.padStart(9, "0");
+  const w = [2, 4, 10, 3, 5, 9, 4, 6, 8];
+  return base + String(w.reduce((a, k, i) => a + k * Number(base[i]), 0) % 11 % 10);
+};
 const T0 = Date.now();
 const fs = require("fs"); const path = require("path"); const { chromium } = require("playwright");
 const B = process.env.BASE || "http://localhost:8080", OUT = path.resolve(__dirname, "out");
@@ -238,7 +245,7 @@ async function start() {
     await p.fill("#r-name", f.name); await p.fill("#r-cr", f.cr); await p.fill("#r-city", f.city); await p.fill("#r-email", f.email);
     if (f.licence) await p.fill("#r-licence", f.licence);
     // a trading company's code in Russian customs' system
-    if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", f.customsCode ?? `1${f.cr.replace(/\D/g, "").slice(-5)}`);
+    if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", f.customsCode ?? innFor(f.cr));
     await p.fill("#r-person", f.person); await p.fill("#r-role", f.role); await p.fill("#r-personEmail", f.personEmail);
     await p.fill("#r-pw", f.pw); await p.fill("#r-pw2", f.pw);
     await p.getByRole("button", { name: /Register and start/ }).click(); await p.waitForTimeout(1500);

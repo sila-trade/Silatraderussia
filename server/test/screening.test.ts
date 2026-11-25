@@ -38,7 +38,7 @@ const served: Record<string, string> = {};
 const mirror: Getter = async (url) => {
   // the Global LEI register, as recorded from its API
   if (url.startsWith("https://api.gleif.org/")) {
-    const f = url.includes("/registration-authorities/RA000420") ? "ra.json" : url.includes("fulltext%5D=severny") ? "search.json" : "";
+    const f = url.includes("/registration-authorities/RA000499") ? "ra.json" : url.includes("fulltext%5D=severny") ? "search.json" : "";
     return f ? { status: 200, body: fs.readFileSync(path.join(__dirname, "fixtures", "gleif", f)), type: "application/vnd.api+json", url } : { status: 200, body: Buffer.from('{"data":[]}'), type: "application/vnd.api+json", url };
   }
   const file = path.basename(new URL(url).pathname), id = file.replace(/\.(xml|csv)$/, "");

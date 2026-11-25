@@ -42,14 +42,14 @@ describe("an importer registering", () => {
   const open = async () => (await run(imp, "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" }])).result as string;
 
   it("gives its papers before it opens a file", async () => {
-    const reg = (await run(system, "registerCompany", [{ kind: "trading", name: "Baltika Foods Trading", cr: "1127847412233", city: "Saint Petersburg", email: "info@baltikafoods.example",
+    const reg = (await run(system, "registerCompany", [{ kind: "trading", name: "Baltika Foods Trading", cr: "1127847412230", city: "Saint Petersburg", email: "info@baltikafoods.example",
       person: { name: "Raisa Kondratieva", role: "General manager", email: "r.kondratieva@baltikafoods.example" } }])).result as { org: string; person: string };
     imp = seat("trade", reg.org, reg.person);
     let st = await dbState(pool);
     expect(papersMissing(st, reg.org)).toEqual(["CR", "SIG"]);
     await expect(open()).rejects.toMatchObject({ refused: "papers_missing" });
     // registering's second step: each paper, its file and what it states
-    await run(imp, "addPaper", ["CR", pdf("baltika-cr"), { number: "1127847412233", issuingBody: "Federal Tax Service" }]);
+    await run(imp, "addPaper", ["CR", pdf("baltika-cr"), { number: "1127847412230", issuingBody: "Federal Tax Service" }]);
     await expect(open()).rejects.toMatchObject({ refused: "papers_missing" });
     await run(imp, "addPaper", ["SIG", pdf("baltika-sig"), { number: "SIG-2026-0412", validUntil: day(300) }]);
     st = await dbState(pool);
@@ -68,7 +68,7 @@ describe("an importer registering", () => {
     const st = await dbState(pool);
     const s = st.shipments.find((x) => x.id === file)!;
     expect(s.checklist.filter((i) => PAPER_TYPES.includes(i.type))).toEqual([]);
-    expect(docOf(st, s, "CR")?.number).toBe("1127847412233");
+    expect(docOf(st, s, "CR")?.number).toBe("1127847412230");
     // the consignee check has the importer's state registration; it waits for the transport document only
     expect(s.checks.find((c) => c.key === "consignee")).toMatchObject({ state: "pending", detail: { en: "Waiting for the transport document" } });
   });
@@ -82,14 +82,14 @@ describe("an importer registering", () => {
 
 describe("a brokerage registering", () => {
   it("gives its registration, its entry in the register of customs representatives and its signatory before it takes an appointment", async () => {
-    const reg = (await run(system, "registerCompany", [{ kind: "broker", name: "Podolsk Clearing", cr: "1155074610044", city: "Podolsk", email: "ops@podolsk-clearing.example", licence: "CB-2026-0711",
+    const reg = (await run(system, "registerCompany", [{ kind: "broker", name: "Podolsk Clearing", cr: "1155074610041", city: "Podolsk", email: "ops@podolsk-clearing.example", licence: "CB-2026-0711",
       person: { name: "Filipp Vasiliev", role: "Authorised signatory", email: "petrov@podolsk-clearing.example" } }])).result as { org: string; person: string };
     const broker = seat("broker", reg.org, reg.person);
     expect(papersMissing(await dbState(pool), reg.org)).toEqual(["CR", "CBL", "SIG"]);
     // an importer asks it; it answers once its papers are in
     await run(seat("trade", "gorizont", "p-sokolova"), "appointBroker", [reg.org, true]);
     await expect(run(broker, "acceptAppointment", ["gorizont"])).rejects.toMatchObject({ refused: "papers_missing" });
-    for (const [t, n] of [["CR", "1155074610044"], ["CBL", "CB-2026-0711"], ["SIG", "SIG-2026-61004"]])
+    for (const [t, n] of [["CR", "1155074610041"], ["CBL", "CB-2026-0711"], ["SIG", "SIG-2026-61004"]])
       await run(broker, "addPaper", [t, pdf(`podolsk-${t.toLowerCase()}`), { number: n, validUntil: day(300) }]);
     // then Sila verifies it, and it answers
     await expect(run(broker, "acceptAppointment", ["gorizont"])).rejects.toMatchObject({ refused: "not_verified" });

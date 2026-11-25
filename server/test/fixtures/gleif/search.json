@@ -15,17 +15,17 @@
  "data": [
   {
    "type": "lei-records",
-   "id": "549300C16Q6C2NMAI063",
+   "id": "5493000SEVSKLAD00141",
    "attributes": {
-    "lei": "549300C16Q6C2NMAI063",
+    "lei": "5493000SEVSKLAD00141",
     "entity": {
      "legalName": {
-      "name": "SEVERNY SKLAD WAREHOUSING COMPANY PJSC",
+      "name": "SEVERNY SKLAD WAREHOUSING COMPANY LLC",
       "language": "en"
      },
      "otherNames": [
       {
-       "name": "SEVERNY SKLAD WAREHOUSING COMPANY PJSC",
+       "name": "SEVERNY SKLAD WAREHOUSING COMPANY LLC",
        "language": "en",
        "type": "PREVIOUS_LEGAL_NAME"
       }
@@ -34,39 +34,39 @@
      "legalAddress": {
       "language": "en",
       "addressLines": [
-       "PO BOX 25418"
+       "ULITSA SKLADOCHNAYA 1"
       ],
       "addressNumber": null,
       "addressNumberWithinBuilding": null,
       "mailRouting": null,
-      "city": "SAINT PETERSBURG",
-      "region": "KW-JA",
+      "city": "MOSCOW",
+      "region": "RU-MOW",
       "country": "RU",
-      "postalCode": "00020"
+      "postalCode": "127018"
      },
      "headquartersAddress": {
       "language": "en",
       "addressLines": [
-       "PO BOX 25418"
+       "ULITSA SKLADOCHNAYA 1"
       ],
       "addressNumber": null,
       "addressNumberWithinBuilding": null,
       "mailRouting": null,
-      "city": "SAINT PETERSBURG",
-      "region": "KW-JA",
+      "city": "MOSCOW",
+      "region": "RU-MOW",
       "country": "RU",
-      "postalCode": "00020"
+      "postalCode": "127018"
      },
      "registeredAt": {
-      "id": "RA000420",
+      "id": "RA000499",
       "other": null
      },
-     "registeredAs": "28925",
+     "registeredAs": "1027700289253",
      "jurisdiction": "RU",
      "category": "GENERAL",
      "legalForm": {
-      "id": "8888",
-      "other": "PUBLIC COMPANY"
+      "id": "17R7",
+      "other": null
      },
      "associatedEntity": {
       "lei": null,
@@ -95,65 +95,61 @@
      "managingLou": "5493001KJTIIGC8Y1R12",
      "corroborationLevel": "FULLY_CORROBORATED",
      "validatedAt": {
-      "id": "RA000420",
+      "id": "RA000499",
       "other": null
      },
-     "validatedAs": "28925",
+     "validatedAs": "1027700289253",
      "otherValidationAuthorities": []
     },
-    "bic": [
-     "APWAKWKWXXX"
-    ],
+    "bic": null,
     "mic": null,
     "ocid": null,
-    "qcc": "QKW64CEC35",
+    "qcc": null,
     "gem": null,
-    "spglobal": [
-     "5391649"
-    ],
+    "spglobal": null,
     "conformityFlag": "CONFORMING"
    },
    "relationships": {
     "managing-lou": {
      "links": {
-      "related": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/managing-lou"
+      "related": "https://api.gleif.org/api/v1/lei-records/5493000SEVSKLAD00141/managing-lou"
      }
     },
     "lei-issuer": {
      "links": {
-      "related": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/lei-issuer"
+      "related": "https://api.gleif.org/api/v1/lei-records/5493000SEVSKLAD00141/lei-issuer"
      }
     },
     "field-modifications": {
      "links": {
-      "related": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/field-modifications"
+      "related": "https://api.gleif.org/api/v1/lei-records/5493000SEVSKLAD00141/field-modifications"
      }
     },
     "direct-parent": {
      "links": {
-      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/direct-parent-reporting-exception"
+      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/5493000SEVSKLAD00141/direct-parent-reporting-exception"
      }
     },
     "ultimate-parent": {
      "links": {
-      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/ultimate-parent-reporting-exception"
+      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/5493000SEVSKLAD00141/ultimate-parent-reporting-exception"
      }
     },
     "direct-children": {
      "links": {
-      "relationship-records": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/direct-child-relationships",
-      "related": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/direct-children"
+      "relationship-records": "https://api.gleif.org/api/v1/lei-records/5493000SEVSKLAD00141/direct-child-relationships",
+      "related": "https://api.gleif.org/api/v1/lei-records/5493000SEVSKLAD00141/direct-children"
      }
     },
     "ultimate-children": {
      "links": {
-      "relationship-records": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/ultimate-child-relationships",
-      "related": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063/ultimate-children"
+      "relationship-records": "https://api.gleif.org/api/v1/lei-records/5493000SEVSKLAD00141/ultimate-child-relationships",
+      "related": "https://api.gleif.org/api/v1/lei-records/5493000SEVSKLAD00141/ultimate-children"
      }
     }
    },
    "links": {
-    "self": "https://api.gleif.org/api/v1/lei-records/549300C16Q6C2NMAI063"
+    "self": "https://api.gleif.org/api/v1/lei-records/5493000SEVSKLAD00141"
    }
   }
  ]

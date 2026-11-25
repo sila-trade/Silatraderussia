@@ -104,14 +104,19 @@ describe("a food import by land, step by step", () => {
       lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "TR" }] });
     await send("PL", { number: "TGS-PL-26-3301", packages: 2000, grossKg: 26400, netKg: 24720,
       lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "", qty: 24000, unit: "L", unitPrice: 0, value: 0, netKg: 24720, grossKg: 26400, packages: 2000, origin: "", batch: "NFI-B-3301", expires: day(180) }] });
+    // Rosselkhoznadzor's import permit, which every controlled good needs (Решение КТС № 317, Положение, п. 6.1): the
+    // importer has it before the exporting country's veterinary service certifies the consignment against it
+    const permit = (await file()).checklist.find((i) => i.type === "IMPPERMIT" && i.owner === "dalprodukt");
+    expect(permit).toBeDefined();
+    await run(IMP, "submitDocument", [FILE, permit!.key, pdf("imppermit"), null, null, { number: "RSN-IP-26-3301", date: day(-30), validUntil: day(300), issuingBody: "Rosselkhoznadzor" }]);
     await send("VET", { number: "TR-VC-26-77120", issuingBody: "Ministry of Agriculture and Forestry of the Republic of Türkiye", date: day(0), verifyRef: "TR-77120-QK",
       covers: { packages: 2000, netKg: 24720, batches: ["NFI-B-3301"] } });
     if ((await file()).checklist.some((i) => i.type === "CMR" && i.owner === "toros")) await send("CMR", { number: "CMR-TR-26-4410", plate: "33 TR 731", date: day(1), consignee: "dalprodukt", packages: 2000, grossKg: 26400 });
     // the importer's own: the foreign trade contract, and the conformity document a technical regulation asks (ТК ЕАЭС ст. 108)
     for (const it of (await file()).checklist.filter((i) => i.owner === "dalprodukt" && ["CONTRACT", "DOCONF", "COC"].includes(i.type) && !i.doc))
-      await run(IMP, "submitDocument", [FILE, it.key, pdf(it.type.toLowerCase()), null, null, { number: `${it.type}-26-3301`, date: day(-20), validUntil: day(700), issuingBody: "Dalprodukt LLC", ...(it.type === "DOCONF" ? { basis: "own" } : {}) }]);
+      await run(IMP, "submitDocument", [FILE, it.key, pdf(it.type.toLowerCase()), null, null, { number: `${it.type}-26-3301`, date: day(-20), validUntil: day(700), issuingBody: it.type === "IMPPERMIT" ? "Rosselkhoznadzor" : "Dalprodukt LLC", ...(it.type === "DOCONF" ? { basis: "own" } : {}) }]);
     // the importer's papers, uploaded as files
-    for (const [t, n] of [["CR", "1127847377519"], ["SIG", "SIG-2026-38810"]] as const)
+    for (const [t, n] of [["CR", "1127847377514"], ["SIG", "SIG-2026-38810"]] as const)
       await run(IMP, "addPaper", [t, pdf(t.toLowerCase()), { number: n, validUntil: day(300) }]);
     // in, but with the importer: the broker can't prepare from documents it hasn't been given
     const st = await dbState(pool);

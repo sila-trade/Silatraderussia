@@ -31,12 +31,12 @@ const ORGS: Org[] = [
   { id: "hansa", kind: "trading", profile: "exporter", activity: "maker", name: b("Hansa Antriebstechnik GmbH", "Hansa Antriebstechnik GmbH"), short: b("Hansa Antriebstechnik", "Hansa Antriebstechnik"), country: "DE", city: b("Hamburg, Germany", "Гамбург, Германия"), verified: "verified", member: true, email: "export@hansa-antrieb.de", ids: {} },
   { id: "siam", kind: "trading", profile: "exporter", activity: "maker", name: b("Siam Tyre Industry Co.", "Siam Tyre Industry Co."), short: b("Siam Tyre Industry", "Siam Tyre Industry"), country: "TH", city: b("Laem Chabang, Thailand", "Лаем Чабанг, Таиланд"), verified: "verified", member: true, email: "export@siamtyre.co.th", ids: {} },
   { id: "levante", kind: "trading", profile: "exporter", activity: "maker", name: b("Cerámica Levante S.L.", "Cerámica Levante S.L."), short: b("Cerámica Levante", "Cerámica Levante"), country: "ES", city: b("Castellón, Spain", "Кастельон, Испания"), verified: "verified", member: true, email: "export@ceramicalevante.es", ids: {} },
-  { id: "severput", kind: "trading", profile: "forwarder", name: b("Severny Put Logistics LLC", "ООО «Северный путь Логистик»"), short: b("Severny Put Logistics", "Северный путь Логистик"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "air@sevput-logistics.ru", ids: { cr: "1157847301125" } },
+  { id: "severput", kind: "trading", profile: "forwarder", name: b("Severny Put Logistics LLC", "ООО «Северный путь Логистик»"), short: b("Severny Put Logistics", "Северный путь Логистик"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "air@sevput-logistics.ru", ids: { cr: "1157847301127" } },
   // the carrier and its agent in Russia (eBLs are issued by the carrier and surrendered to its agent for the delivery order)
   { id: "pearl", kind: "carrier", name: b("Pearl Eurasia Line", "Pearl Eurasia Line"), short: b("Pearl Eurasia Line", "Pearl Eurasia Line"), country: "AE", city: b("Dubai, UAE", "Дубай, ОАЭ"), verified: "verified", member: true, email: "ebl@pearleurasia.ae", ids: {} },
   { id: "gma", kind: "carrier", name: b("Nevsky Shipping Agency LLC", "ООО «Нева Шиппинг Эйдженси»"), short: b("Nevsky Shipping Agency", "Нева Шиппинг"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "do@nevsky-agency.ru", ids: { cr: "1127847455030" } },
   // brokers
-  { id: "tpartner", kind: "broker", name: b("Tamozhenny Partner LLC", "ООО «ВЭД Партнер»"), short: b("Tamozhenny Partner", "ВЭД Партнер"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "desk@tampartner.ru", ids: { cr: "1147847268119", brokerLicence: "0384/00" } },
+  { id: "tpartner", kind: "broker", name: b("Tamozhenny Partner LLC", "ООО «ВЭД Партнер»"), short: b("Tamozhenny Partner", "ВЭД Партнер"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "desk@tampartner.ru", ids: { cr: "1147847268117", brokerLicence: "0384/00" } },
   { id: "deklarant", kind: "broker", name: b("Deklarant Servis LLC", "ООО «Декларант Сервис»"), short: b("Deklarant Servis", "Декларант Сервис"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "ops@deklarant-servis.ru", ids: { brokerLicence: "0217/01" } },
   { id: "yugbroker", kind: "broker", name: b("Yug-Broker LLC", "ООО «Юг-Брокер»"), short: b("Yug-Broker", "Юг-Брокер"), country: "RU", city: b("Novorossiysk", "Новороссийск"), verified: "pending", member: true, email: "info@yug-broker.ru", ids: { brokerLicence: "0451/00" } },
   // customs and the operator
@@ -206,7 +206,7 @@ const PAPERS: { org: string; type: DocType; number: string; by: Bi; valid?: numb
   { org: "kap", type: "CR", number: "1167847220980", by: FNS },
   { org: "kap", type: "SIG", number: "Протокол № 3/2024", by: OWNERS, valid: 120 },
   // the customs representatives': their registration, their entry in FCS's register, their signatory's appointment
-  { org: "tpartner", type: "CR", number: "1147847268119", by: FNS },
+  { org: "tpartner", type: "CR", number: "1147847268117", by: FNS },
   { org: "tpartner", type: "CBL", number: "0384/00", by: FCS },
   { org: "tpartner", type: "SIG", number: "Протокол № 9/2024", by: OWNERS, valid: 200 },
   { org: "deklarant", type: "CR", number: "1137847190562", by: FNS },

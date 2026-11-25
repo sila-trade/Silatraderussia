@@ -50,7 +50,7 @@ const sources: Getter = async (url) => {
   }
   if (u.host === "wikidata.test") {
     const q = decodeURIComponent(u.searchParams.get("query") ?? "");
-    return ok(/Kirill Rodionov|خالد الرشيدي/.test(q) ? read("diligence/wikidata.json") : '{"head":{"vars":[]},"results":{"bindings":[]}}', "application/sparql-results+json");
+    return ok(/Kirill Rodionov|Кирилл Родионов/.test(q) ? read("diligence/wikidata.json") : '{"head":{"vars":[]},"results":{"bindings":[]}}', "application/sparql-results+json");
   }
   if (u.host === "gleif.test") {
     if (registerDown) return { status: 503, body: Buffer.from("Service unavailable"), type: "text/plain", url };
@@ -63,9 +63,12 @@ const sources: Getter = async (url) => {
     // a name searched with its legal form finds nothing at the register; its own words find it
     if (/filter\[fulltext\]=arcelik&filter\[entity\.legalAddress\.country\]=TR/.test(q)) return ok(leiJson("789000748KTQCUMJ0R25", "ARÇELİK ANONİM ŞİRKETİ", ["Arçelik Anonim Şirketi"], "TR", "54957"));
     if (/filter\[fulltext\]=BRF S\.A\.&filter\[entity\.legalAddress\.country\]=BR/.test(q)) return ok(leiJson("254900MTXR9LUVQFU480", "BRF S.A.", [], "BR", "01838723000127"));
-    if (u.pathname.endsWith("/direct-parent")) return u.pathname.includes("549300C16Q6C2NMAI063") ? ok(read("diligence/parent.json")) : { status: 404, body: Buffer.from("{}"), type: "application/json", url };
+    if (u.pathname.endsWith("/direct-parent")) return u.pathname.includes("5493000SEVSKLAD00141") ? ok(read("diligence/parent.json")) : { status: 404, body: Buffer.from("{}"), type: "application/json", url };
     if (u.pathname.endsWith("/ultimate-parent")) return { status: 404, body: Buffer.from("{}"), type: "application/json", url };
-    if (u.pathname.includes("/registration-authorities/")) return ok(read("gleif/ra.json"));
+    // the registration authorities as GLEIF keeps them: Russia's Unified State Register of Legal Entities, Saudi Arabia's commercial register
+    if (u.pathname.endsWith("/registration-authorities/RA000499")) return ok(read("gleif/ra.json"));
+    if (u.pathname.endsWith("/registration-authorities/RA000513")) return ok(read("gleif/ra-sa.json"));
+    if (u.pathname.includes("/registration-authorities/")) return { status: 404, body: Buffer.from("{}"), type: "application/json", url };
     return ok(/severny sklad/i.test(decodeURIComponent(u.search)) ? read("gleif/search.json") : '{"data":[]}');
   }
   if (u.host === "rdap.test") {
@@ -81,7 +84,7 @@ const sources: Getter = async (url) => {
 };
 /** one record as GLEIF answers a search with it */
 const leiJson = (lei: string, name: string, other: string[], country: string, number: string) => JSON.stringify({ data: [{ type: "lei-records", id: lei, attributes: { lei,
-  entity: { legalName: { name }, otherNames: other.map((n) => ({ name: n })), legalAddress: { addressLines: ["PO Box 1"], city: "Riyadh", country, postalCode: "11411" }, registeredAt: { id: "RA000420" }, registeredAs: number, legalForm: { id: "8888" }, status: "ACTIVE" },
+  entity: { legalName: { name }, otherNames: other.map((n) => ({ name: n })), legalAddress: { addressLines: ["PO Box 1"], city: "Riyadh", country, postalCode: "11411" }, registeredAt: { id: country === "SA" ? "RA000513" : "RA999999" }, registeredAs: number, legalForm: { id: "8888" }, status: "ACTIVE" },
   registration: { status: "ISSUED", lastUpdateDate: "2026-05-01T00:00:00Z", nextRenewalDate: "2027-05-01T00:00:00Z" } } }] });
 const config = loadConfig({
   ...process.env, SCREENING: "on", SANCTIONS_MIRROR: "http://mirror.test/lists", DILIGENCE: "on",
@@ -165,7 +168,7 @@ describe("every party that comes into play", () => {
   beforeAll(async () => { await admin.login("a.grigorieva@sila.ru"); await imp.login("e.sokolova@gorizont-trade.ru"); });
 
   it("is checked automatically: people, registry, ownership and domain, each with where the check was made", async () => {
-    const reg = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "Severny Sklad Warehousing Company", cr: "CR-28925", city: "Moscow", email: "trade@severnysklad-new.ru", customsCode: "100077" }, person: { name: "Kirill Rodionov", role: "Director", email: "orlov@severnysklad-new.ru" }, password: "a-long-new-password-1" });
+    const reg = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "Severny Sklad Warehousing Company", cr: "1027700289253", city: "Moscow", email: "trade@severnysklad-new.ru", customsCode: "7702892530" }, person: { name: "Kirill Rodionov", role: "Director", email: "orlov@severnysklad-new.ru" }, password: "a-long-new-password-1" });
     expect(reg.statusCode).toBe(201);
     const run = await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state();
@@ -173,8 +176,8 @@ describe("every party that comes into play", () => {
     expect(run.checked).toContain(o.id);
     const c = Object.fromEntries(o.dd!.checks.map((x) => [x.key, x]));
     // a minister of commerce today; the namesakes whose offices ended long ago are not
-    expect(c.pep).toMatchObject({ state: "found", items: [{ label: "Kirill Rodionov: Kirill Rodionov (Q90000001)", detail: "Minister of Commerce and Industry of Russia (2022–)", url: "https://www.wikidata.org/wiki/Q90000001" }] });
-    expect(c.registry).toMatchObject({ state: "clear", lei: "549300C16Q6C2NMAI063", entity: "ACTIVE", registration: "ISSUED", note: { en: expect.stringMatching(/^LEI 549300C16Q6C2NMAI063: SEVERNY SKLAD WAREHOUSING COMPANY PJSC, registered at Chamber of Commerce and Industry of the Russian Federation \(CCI of Russia\) as 28925/) } });
+    expect(c.pep).toMatchObject({ state: "found", items: [{ label: "Kirill Rodionov: Kirill Rodionov (Q90000001)", detail: "Deputy Minister of Industry and Trade of the Russian Federation (2022–)", url: "https://www.wikidata.org/wiki/Q90000001" }] });
+    expect(c.registry).toMatchObject({ state: "clear", lei: "5493000SEVSKLAD00141", entity: "ACTIVE", registration: "ISSUED", note: { en: expect.stringMatching(/^LEI 5493000SEVSKLAD00141: SEVERNY SKLAD WAREHOUSING COMPANY LLC, registered at Federal Tax Service \(Ministry of Finance\): Unified State Register of Legal Entities as 1027700289253/) } });
     // its parent, screened: on the EU and US lists, and in a country under embargo
     expect(c.ownership).toMatchObject({ state: "found", countries: ["IR"], items: [{ label: "MAHAN AIR (IR)", detail: expect.stringMatching(/^Possible match: .*(EU\.12240\.1|SDN-12927)/) }] });
     // the news isn't read: the lists, the registers and the domain are what the checks rest on
@@ -192,7 +195,7 @@ describe("every party that comes into play", () => {
   it("the findings and the risk are Sila's reviewers' alone: the company and its counterparties never see them", async () => {
     const theirs = await imp.state();
     expect(Object.values(theirs.orgs).some((x) => x.dd)).toBe(false);
-    expect(JSON.stringify(theirs)).not.toMatch(/Q90000001|Customs inquiry names|Minister of Commerce/);
+    expect(JSON.stringify(theirs)).not.toMatch(/Q90000001|Customs inquiry names|Minister of Industry/);
     // Sila's own reviewers see every party's
     expect(Object.values((await admin.state()).orgs).filter((x) => x.dd).length).toBeGreaterThan(5);
   });
@@ -200,7 +203,7 @@ describe("every party that comes into play", () => {
   it("the reviewer decides each finding, signed and with a reason; the risk follows from what is left", async () => {
     const id = Object.values((await admin.state()).orgs).find((x) => x.name.en === "Severny Sklad Warehousing Company")!.id;
     expect((await admin.cmd("reviewFinding", [id, "pep", false, ""])).statusCode).toBe(409);
-    expect((await admin.cmd("reviewFinding", [id, "pep", false, "A different Kirill Rodionov: date of birth and passport number don't match the minister's"])).json().changed).toBe(true);
+    expect((await admin.cmd("reviewFinding", [id, "pep", false, "A different Kirill Rodionov: date of birth and passport number don't match the deputy minister's"])).json().changed).toBe(true);
     expect((await admin.cmd("reviewFinding", [id, "ownership", false, "GLEIF's parent record for this LEI was corrected; the parent is Severny Sklad Holdings"])).json().changed).toBe(true);
     // nobody but Sila's staff reviews
     expect((await imp.cmd("reviewFinding", [id, "domain", false, "fine"])).statusCode).toBe(403);
@@ -248,8 +251,13 @@ describe("every party that comes into play", () => {
 describe("a company that can't be what it says", () => {
   const admin = new Browser();
   beforeAll(async () => { await admin.login("a.grigorieva@sila.ru"); });
+  /** a valid INN for a test company, from its OGRN: ten digits, the last the Federal Tax Service's check digit */
+  const innOf = (ogrn: string) => {
+    const base = `77${ogrn.slice(-7)}`, w = [2, 4, 10, 3, 5, 9, 4, 6, 8];
+    return base + String(w.reduce((a, k, i) => a + k * Number(base[i]), 0) % 11 % 10);
+  };
   const register = async (name: string, domain: string, cr: string) => {
-    const r = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name, cr, city: "Saint Petersburg", email: `info@${domain}`, licence: `IL-${cr}`, customsCode: `C-${cr}` }, person: { name: "Nazar Subbotin", role: "Manager", email: `nawaf@${domain}` }, password: "a-long-new-password-1" });
+    const r = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name, cr, city: "Saint Petersburg", email: `info@${domain}`, licence: `IL-${cr}`, customsCode: innOf(cr) }, person: { name: "Nazar Subbotin", role: "Manager", email: `nawaf@${domain}` }, password: "a-long-new-password-1" });
     expect(r.statusCode).toBe(201);
     return Object.values((await admin.state()).orgs).find((x) => x.name.en === name)!.id;
   };
@@ -264,7 +272,7 @@ describe("a company that can't be what it says", () => {
   };
 
   it("writing from a domain reserved for examples: weighs high, with why; the reviewer decides, with a reason to verify it", async () => {
-    const org = await register("Neva Example Trading", "gorizont-trading.example", "CR 600001");
+    const org = await register("Neva Example Trading", "gorizont-trading.example", "1027706000013");
     await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state(), v = await verification(org);
     expect(v).toMatchObject({ state: "pending_review" });
@@ -273,7 +281,7 @@ describe("a company that can't be what it says", () => {
     expect(st.orgs[org].verified).toBe("pending");
     // only a complete application is verified, each paper checked with its issuer; and what weighs high takes the reviewer's reason
     expect((await admin.cmd("decideVerification", [v.id, true, "Known to us"])).json().refused).toBe("incomplete");
-    await givePapers(org, "Neva Example Trading", "CR 600001");
+    await givePapers(org, "Neva Example Trading", "1027706000013");
     expect((await admin.cmd("decideVerification", [v.id, true, "Known to us"])).json().refused).toBe("not_checked");
     await checkEach(org);
     expect((await admin.cmd("decideVerification", [v.id, true, ""])).json().refused).toBe("no_reason");
@@ -282,7 +290,7 @@ describe("a company that can't be what it says", () => {
   });
 
   it("writing from a domain that doesn't exist: weighs high", async () => {
-    const org = await register("Ghost Trading Co.", "ghost-trading.ru", "CR 600002");
+    const org = await register("Ghost Trading Co.", "ghost-trading.ru", "1027706000024");
     await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state(), v = await verification(org);
     expect(v.state).toBe("pending_review");
@@ -290,26 +298,26 @@ describe("a company that can't be what it says", () => {
   });
 
   it("writing from a domain whose mail goes to a throwaway mail service: weighs high", async () => {
-    const org = await register("Inboxly Trading Co.", "inboxly.com", "CR 600009");
+    const org = await register("Inboxly Trading Co.", "inboxly.com", "1027706000090");
     await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state(), v = await verification(org);
     expect(weighs(st, v).filter(([, sev]) => sev === "high").map(([, , note]) => note)).toEqual(["Mail for inboxly.com goes to in.mail.tm, a throwaway mail service: not an address a company holds"]);
   });
 
   it("giving another company's paper as its own: weighs high on that paper; the company that gave it first is clear of it", async () => {
-    const first = await register("Oazis General Trading", "oazis.ru", "CR 600003");
-    const copier = await register("Vesna Copy Trading", "vesnacopy.ru", "CR 600004");
+    const first = await register("Oazis General Trading", "oazis.ru", "1027706000035");
+    const copier = await register("Vesna Copy Trading", "vesnacopy.ru", "1027706000046");
     const file = await pdf("oazis-cr", "upload:test");
     const sys = (org: string) => ({ kind: "system" as const, actor: { org, person: `p-${org.slice(4)}` } });
-    await execute(pool, sys(first), "addPaper", ["CR", file, { number: "CR 600003", issuingBody: "Federal Tax Service" }], `t-cr-${first}`);
-    await execute(pool, sys(copier), "addPaper", ["CR", file, { number: "CR 600004", issuingBody: "Federal Tax Service" }], `t-cr-${copier}`);
+    await execute(pool, sys(first), "addPaper", ["CR", file, { number: "1027706000035", issuingBody: "Federal Tax Service" }], `t-cr-${first}`);
+    await execute(pool, sys(copier), "addPaper", ["CR", file, { number: "1027706000046", issuingBody: "Federal Tax Service" }], `t-cr-${copier}`);
     await diligenceDue(pool, ctx, quiet, heard, 50);
     let st = await admin.state();
     expect(weighs(st, await verification(copier)).find(([key]) => key === "cr")).toEqual(["cr", "high", "The same file another company gave Sila first"]);
     expect((await verification(copier)).state).toBe("pending_review");
     expect(weighs(st, await verification(first)).find(([key]) => key === "cr")?.[1]).not.toBe("high");
     // corrected, it gives its own paper: the same application, the finding gone
-    await execute(pool, sys(copier), "renewPaper", ["CR", await pdf("wahacopy-cr", "upload:test"), { number: "CR 600004" }], `t-cr2-${copier}`);
+    await execute(pool, sys(copier), "renewPaper", ["CR", await pdf("wahacopy-cr", "upload:test"), { number: "1027706000046" }], `t-cr2-${copier}`);
     await diligenceDue(pool, ctx, quiet, heard, 50);
     st = await admin.state();
     expect(st.verifications.filter((v) => v.org === copier && !v.person).map((v) => v.state)).toEqual(["pending_review"]);
@@ -491,11 +499,11 @@ describe("a company that can't be what it says", () => {
   });
 
   it("a Russian company whose papers carry the numbers it registered, with nothing found: its application reaches the reviewer once its checks are in", async () => {
-    const org = await register("Holmy General Trading", "holmy.ru", "CR 600011");
+    const org = await register("Holmy General Trading", "holmy.ru", "1027706000112");
     const sys = { kind: "system" as const, actor: { org, person: `p-${org.slice(4)}` } };
     const paper = async (type: string, number: string, issuer: string) =>
       execute(pool, sys, "addPaper", [type, await textPdf(`prostor-${type}`, [issuer, `Holmy General Trading`, `No. ${number}`, "Valid until 2027-06-30"]), { number, issuingBody: issuer, validUntil: "2027-06-30T00:00:00.000Z" }], `t-prostor-${type}`);
-    await paper("CR", "CR 600011", "Federal Tax Service");
+    await paper("CR", "1027706000112", "Federal Tax Service");
     // not complete yet: nothing for the reviewer
     expect((await verification(org)).ready).toBeUndefined();
     await paper("SIG", "SIG-77120", "Holmy General Trading");
@@ -518,16 +526,16 @@ describe("a company that can't be what it says", () => {
   });
 
   it("a Russian company whose paper carries no text to read: that paper weighs medium, to compare by eye", async () => {
-    const org = await register("Sadovy Trading", "sadovy.ru", "CR 600012");
+    const org = await register("Sadovy Trading", "sadovy.ru", "1027706000123");
     const sys = { kind: "system" as const, actor: { org, person: `p-${org.slice(4)}` } };
-    await execute(pool, sys, "addPaper", ["CR", await pdf("sadovy-cr-scan", "upload:test"), { number: "CR 600012", issuingBody: "Federal Tax Service" }], "t-sadovy-cr");
+    await execute(pool, sys, "addPaper", ["CR", await pdf("sadovy-cr-scan", "upload:test"), { number: "1027706000123", issuingBody: "Federal Tax Service" }], "t-sadovy-cr");
     for (const [type, number] of [["SIG", "SIG-1"]])
       await execute(pool, sys, "addPaper", [type, await textPdf(`sadovy-${type}`, ["Sadovy Trading", `No. ${number}`]), { number, issuingBody: "Sadovy Trading" }], `t-sadovy-${type}`);
     await screenDue(pool, quiet, heard);
     await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state(), v = await verification(org);
     expect(v.state).toBe("pending_review");
-    expect(weighs(st, v).find(([key]) => key === "cr")).toEqual(["cr", "medium", "A scan or a photo: Sila couldn't read CR 600012 on it. Compare it by eye"]);
+    expect(weighs(st, v).find(([key]) => key === "cr")).toEqual(["cr", "medium", "A scan or a photo: Sila couldn't read 1027706000123 on it. Compare it by eye"]);
   });
 
   it("a supplier is asked to verify only when a file requires it (an eBL); asked once, with no period: it stays not verified until it gives; nothing is refused", async () => {

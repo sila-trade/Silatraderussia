@@ -14,8 +14,19 @@ const circular = (rows) => shell(`<form action="/press/federal"><table><tr><th>�
   ${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></form><div>Таможенное регулирование</div>`);
 const ROWS = [["Об утверждении порядка представления таможенным представителем сведений", "Письмо", "28.04.2025", "16"], ["О временном запрете вывоза отходов картона", "Письмо", "14.05.2025", "17"]];
 const NEW = ["Об электронном взаимодействии с Корпорацией МСП при таможенном декларировании", "Письмо", "02.10.2026", "33"];
-// a law the corpus holds (law:<id>): its official publication, the same bytes on every read
-const law = (id) => `<!doctype html><html><body><p>${id}: Статья 1</p></body></html>`;
+// a law the corpus holds (law:<id>): its official publication as its publisher serves it, the same on every read: an act
+// on the EAEU's legal portal by its page listing the act's files, one on pravo.gov.ru by its service's list of wordings,
+// one its publication service published by the file's bytes (server/src/regulation/sources.ts corpusSources)
+const fs = require("fs"), path = require("path");
+const law = (id) => {
+  const key = id.slice("law:".length);
+  let url = "";
+  try { url = JSON.parse(fs.readFileSync(path.join(__dirname, "../../public/law", `${key}.json`), "utf8")).source.url; } catch { /* not in the corpus: a page */ }
+  const host = url ? new URL(url).host : "";
+  if (host === "actual.pravo.gov.ru") return { type: "application/json", body: JSON.stringify({ redactions: [{ redid: 1, redcaption: `${key}: редакция`, actual: true }] }) };
+  if (host === "docs.eaeunion.org") return { type: "text/html; charset=utf-8", body: `<!doctype html><html><body><a href="/upload/iblock/0/${key}.docx">${key}</a></body></html>` };
+  return { type: "text/html; charset=utf-8", body: `<!doctype html><html><body><p>${key}: Статья 1</p></body></html>` };
+};
 const pages = {
   "fts-news": circular(ROWS),
   "fsvps-news": shell("<h2>Новости</h2><p>Об усилении лабораторного контроля продукции предприятия</p><p>Подписаться на новости</p>"),
@@ -32,7 +43,7 @@ const pages = {
   const mirror = http.createServer((req, res) => {
     const id = decodeURIComponent(req.url.split("/").pop()); served.push(id);
     // the laws the corpus holds are watched too (law:<id>): each as its publisher serves it, unchanged through the run
-    if (!pages[id] && id.startsWith("law:")) { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(law(id)); }
+    if (!pages[id] && id.startsWith("law:")) { const l = law(id); res.writeHead(200, { "content-type": l.type }); return res.end(l.body); }
     if (!pages[id]) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(pages[id]);
   });

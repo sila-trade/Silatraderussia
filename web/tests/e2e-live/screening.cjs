@@ -52,7 +52,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   await adm.screenshot({ path: `${OUT}/screening-1-lists.png`, fullPage: true });
 
   // ---- a company registers; an importer adds a supplier
-  const reg = await fetch(`${B}/api/auth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "trading", company: { name: "Al Rasheed Trust Co.", cr: "CR-901177", city: "Moscow", email: "info@rasheed.example", customsCode: "190117" }, person: { name: "Galina Sokolova", role: "Owner", email: "owner@rasheed.example" }, password: "a-long-new-password-1" }) });
+  const reg = await fetch(`${B}/api/auth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "trading", company: { name: "Al Rasheed Trust Co.", cr: "1027700901172", city: "Moscow", email: "info@rasheed.example", customsCode: "7709011774" }, person: { name: "Galina Sokolova", role: "Owner", email: "owner@rasheed.example" }, password: "a-long-new-password-1" }) });
   ok(reg.status === 201, "a company registers");
   // it confirms its address and finishes registering with its papers: then its application, checked, is the reviewer's
   const RPW = "a-long-new-password-1";
@@ -69,12 +69,12 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
     await add.first().click(); await own.waitForTimeout(400);
     const f = path.join(OUT, `rasheed-paper-${i}.pdf`); fs.writeFileSync(f, `%PDF-1.4\n% Al Rasheed paper ${i}\n%%EOF\n`);
     await own.locator("input[type=file]").first().setInputFiles(f); await own.waitForTimeout(1500);
-    await own.fill("#e-number", ["CR-901177", "IL-2026-09"][i] ?? `RT-${i}-901177`);
+    await own.fill("#e-number", ["1027700901172", "SIG-2026-09"][i] ?? `RT-${i}-901177`);
     if (await own.locator("#e-validUntil").count()) await own.fill("#e-validUntil", "2027-06-30");
     await own.getByRole("button", { name: /^Sign and add$/ }).click(); await own.waitForTimeout(400);
     await kc.signHere(own, RPW); await own.waitForTimeout(1500); given++;
   }
-  ok(given === 4, `the new company gives its four papers (${given})`);
+  ok(given === 2, `the new company gives its two papers, its state registration and its signatory's authority (${given})`);
   const imp = await page();
   await login(imp, "e.sokolova@gorizont-trade.ru", /\/trade\//);
   const csrf = (await (await imp.request.get(`${B}/api/auth/me`)).json()).csrf;
@@ -113,7 +113,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   // (decided, it is with the decided ones)
   await tab(adm, "Decided");
   const cleared = adm.locator("li").filter({ hasText: "Mahan Air" }).filter({ hasText: "Sanctions screening" }).first();
-  ok(/Cleared · Maria Alekseeva/.test(await cleared.innerText()), "the reviewer cleared it, by name");
+  ok(/Cleared · Anna Grigorieva/.test(await cleared.innerText()), "the reviewer cleared it, by name");
   await adm.screenshot({ path: `${OUT}/screening-3-cleared.png`, fullPage: true });
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);
