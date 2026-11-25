@@ -733,7 +733,7 @@ for the file's particulars.
 | Sea waybill: an amended copy is asked · {file} |  | correction |
 | The goods changed: revise the draft eBL · {file} |  | bill_of_lading |
 
-## To the supplier (161)
+## To the supplier (162)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -815,6 +815,7 @@ for the file's particulars.
 | {name}: proceeds remitted to you · {file} |  | update |
 | {name}: released on your instruction · {file} |  | update |
 | {name}'s bank: {name} · {file} |  | update |
+| Also asked under the letter of credit: Certificate of origin · {file} |  | documents_asked |
 | Also needed: Certificate of origin · {file} |  | documents_asked |
 | Also needed: Certificate of origin, form A · {file} |  | documents_asked |
 | Also needed: Health certificate · {file} |  | documents_asked |

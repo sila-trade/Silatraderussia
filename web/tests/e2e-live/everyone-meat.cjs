@@ -1,8 +1,8 @@
 // Every party to a food import under veterinary control whose veterinary certificate Sila finds wanting twice, from an
 // empty database: frozen Alaska pollock fillets processed in China, by truck through the Pogranichny border, paid in
-// advance, the supplier booking the transport. The supplier's packing list can't be signed without each item's batch
-// and expiry, and the exporting country's veterinary certificate, one for each consignment (Решение КТС № 317, п. 3.8,
-// 6.3), is checked against it. Two defects are planted: the certificate names the wrong batch, which Sila's own check
+// advance, the supplier booking the transport. The supplier's packing list gives each item's batch and expiry, and the
+// exporting country's veterinary certificate, one for each consignment (Решение КТС № 317, п. 3.8, 6.3), is checked
+// against it. Two defects are planted: the certificate names the wrong batch, which Sila's own check
 // sends back to the supplier at once; the one sent in its place is dated before the goods were made, which Sila's check
 // sends back too. The supplier sends it put right, the importer sends the documents on to its broker and customs.
 // BASE=http://localhost:8080 node tests/e2e-live/everyone-meat.cjs
@@ -46,7 +46,7 @@ let t;
   const tok = (st) => st.requests.find((r) => r.shipment === fileId && r.to === sup?.id && r.state === "open")?.token ?? st.requests.find((r) => r.shipment === fileId && r.to === sup?.id)?.token;
   ok(s0?.mode === "land" && s0?.payment === "advance" && !!tok(opened), `the colleague opens the file (${fileId}): frozen fish fillets by road from China, paid in advance, the supplier on a link`);
   // Rospotrebnadzor's release comes in the customs system after the declaration, so it is not a document Sila asks for
-  ok(["VET", "PL"].every((ty) => s0.checklist.some((i) => i.type === ty)) && !s0.checklist.some((i) => ["FOOD", "HEALTH", "HALAL"].includes(i.type)),
+  ok(s0.checklist.some((i) => i.type === "VET") && !s0.checklist.some((i) => ["FOOD", "HEALTH", "HALAL"].includes(i.type)),
     `the checklist asks for the exporting country's veterinary certificate, not a release Rosselkhoznadzor gives in its own system (${s0.checklist.map((i) => i.type).join(", ")})`);
 
   // ================================================================ paid in advance, in the trade's order: the proforma, the
@@ -94,8 +94,9 @@ let t;
     const form = await dlg.innerText();
     seen("supplier's packing list form, batch and expiry empty", form.split("\n").filter((l) => /batch|expir|Required|marked red/i.test(l)).join(" / "));
     const signBtn = dlg.getByRole("button", { name: /Sign and (send into the file|add)/ });
-    ok(/Fill the fields marked red/.test(form) && await signBtn.isDisabled(),
-      "the batch and expiry are marked required, red, and the form can't be signed without them");
+    // (no Russian rule requires them on a packing list: they are offered, as the veterinary certificate is matched to them)
+    ok(await sp.locator("#l0-batch").count() > 0 && await sp.locator("#l0-produced").count() > 0 && await sp.locator("#l0-expires").count() > 0,
+      "the packing list offers each item's batch, production and expiry date, which the veterinary certificate is matched to");
     ok(!/can seize|what follows/i.test(form), "no warning about what follows: only what the law requires, where it is required");
     await sp.screenshot({ path: `${t.OUT}/meat-0-supplier-form.png`, fullPage: true });
     await sp.fill("#l0-batch", "HYS-B-2610-07"); await sp.fill("#l0-produced", day(-10)); await sp.fill("#l0-expires", day(360));

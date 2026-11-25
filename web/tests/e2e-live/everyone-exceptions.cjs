@@ -49,12 +49,12 @@ let t;
 
   // ================================================================ the credit through the bank's link, which stays open while the credit runs
   // (the bank examines the documents and pays in its own system: Sila carries the exchange, not the bank's decision)
-  await t.shareWithBank(col, PW.colleague, fileId, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
+  await t.shareWithBank(col, PW.colleague, fileId, { name: "Bank Saint Petersburg", email: "tradefinance@bspb.example", ask: ["Letter of credit"] });
   // (a bank not on Sila isn't e-mailed by Sila: the importer sends it the link from the file)
-  const bankUrl = await t.bankLink(col, fileId, "tradefinance@volgacredit.example");
-  ok(!!bankUrl && !(await t.mailTo("tradefinance@volgacredit.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
+  const bankUrl = await t.bankLink(col, fileId, "tradefinance@bspb.example");
+  ok(!!bankUrl && !(await t.mailTo("tradefinance@bspb.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-005120", date: day(-2), bank: "Volga Credit Bank PJSC", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-005120", date: day(-2), bank: "Bank Saint Petersburg PJSC", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Bill of lading"] });
   const credited = await until(col, (st) => !!fileOf(st)?.checklist.find((i) => i.type === "LC")?.doc && !!tok(st, fwd));
   ok(credited.docs[fileOf(credited)?.checklist.find((i) => i.type === "LC")?.doc]?.total === 18000 && !!tok(credited, fwd), "the bank uploads the credit for USD 18,000 from its link; the supplier and the forwarder are asked under it");

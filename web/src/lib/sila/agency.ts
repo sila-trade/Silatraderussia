@@ -3,7 +3,7 @@ import { spellOut, spelled } from "./spell";
 import { fmtDate, homeDay, homeDays } from "../format";
 import { agenciesAct, agenciesOn, clock } from "./env";
 import { type Bi, lowerFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
-import { docOf, hasArrived, isOpen, landIn, measuresOn, RELEASED_BY, shipped } from "./engine";
+import { docOf, hasArrived, isFoodLine, isOpen, landIn, measuresOn, RELEASED_BY, shipped } from "./engine";
 import { PERIODS } from "./periods";
 import { DESK, type Desk, type DeskCheck, GERMPLASM, type Step, VET_POSTS } from "./desk";
 export { PLAN_RULES } from "./desk";
@@ -321,8 +321,6 @@ export function agencyChecks(st: State, s: Shipment, o: Org): AgencyCheck[] {
 
 const asked = (s: Shipment, t?: DocType) => !!t && s.checklist.some((i) => i.type === t);
 const arrival = (s: Shipment) => s.eta ?? new Date(clock()).toISOString();
-/** the goods lines of the agency's, as the invoice gives them */
-const invLines = (st: State, s: Shipment, o: Org) => { const mine = new Set(agencyLines(st, s, o).map((l) => l.hs)); return (docOf(st, s, "INV")?.lines ?? []).filter((l) => mine.has(l.hs)); };
 const check = (c: DeskCheck, x: Omit<AgencyCheck, "key" | "label" | "rule" | "cite" | "doc">): AgencyCheck => ({ key: `${c.kind}-${(c.doc ?? "file").toLowerCase()}`, label: c.label, doc: c.doc, ...by(c.cite), ...x });
 
 const CHECKS: Record<DeskCheck["kind"], (st: State, s: Shipment, o: Org, c: DeskCheck) => AgencyCheck[]> = {
@@ -344,42 +342,6 @@ const CHECKS: Record<DeskCheck["kind"], (st: State, s: Shipment, o: Org, c: Desk
         : !s.etd ? { state: "pending", detail: spelled(renderBi(msg("agencyRules.issuedNoEtd", { at: { date: d.date } }))) }
           : homeDay(d.date) > homeDay(s.etd) ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.issuedAfterShipped", { at: { date: d.date }, etd: { date: s.etd } }))) }
             : { state: "pass", detail: spelled(renderBi(msg("agencyRules.issuedShipped", { number: { code: `${d.number}` }, at: { date: d.date }, etd: { date: s.etd } }))) })];
-  },
-  // the invoice gives each of the agency's lines its batch and its manufacturing and expiry dates
-  "lines-give": (st, s, o, c) => {
-    const inv = docOf(st, s, "INV"), lines = invLines(st, s, o);
-    const missing = lines.filter((l) => !l.batch || !l.produced || !l.expires);
-    return [check(c, !inv ? { state: "pending", detail: waiting(b("Invoice", "Инвойс")) }
-      : missing.length ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.noBatchDates", { items: { list: missing.map((l) => ({ text: l.desc })) } }))) }
-        : { state: "pass", detail: spelled(renderBi(msg("agencyRules.itemsBatches", { count: counted("item", lines.length), batches: { list: lines.map((l) => l.batch ?? "").map((x) => ({ code: x })), join: "bare" } }))) })];
-  },
-  // a certificate covers every batch the invoice gives
-  "covers-batches": (st, s, o, c) => {
-    if (!asked(s, c.doc)) return [];
-    const d = docOf(st, s, c.doc!), name = DOC[c.doc!].name;
-    const batches = invLines(st, s, o).map((l) => l.batch).filter(Boolean) as string[];
-    const uncovered = d?.covers?.batches ? batches.filter((x) => !d.covers!.batches!.includes(x)) : [];
-    return [check(c, !d ? { state: "pending", detail: waiting(name) }
-      : batches.length && !d.covers?.batches?.length ? { state: "warn", detail: b("Lists no batch numbers, so it can't be matched to the goods on the invoice", "Номера партий не указаны, поэтому его нельзя сопоставить с товарами в инвойсе") }
-        : uncovered.length ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.batchesNotCovered", { batches: { list: uncovered.map((x) => ({ code: x })), join: "bare" } }))) }
-          : { state: "pass", detail: spelled(renderBi(msg("agencyRules.numberWith", { number: { code: `${d.number}` }, has: { key: batches.length ? "yes" : "no" }, items: { list: batches.map((x) => ({ code: x })), join: "bare" } }))) })];
-  },
-  // an approval covers the models the invoice gives
-  "covers-models": (st, s, o, c) => {
-    if (!asked(s, c.doc)) return [];
-    const d = docOf(st, s, c.doc!), name = DOC[c.doc!].name;
-    const models = [...new Set((invLines(st, s, o).length ? invLines(st, s, o) : agencyLines(st, s, o)).map((l) => l.model).filter(Boolean) as string[])];
-    const notCovered = d?.covers?.models?.length ? models.filter((m) => !d.covers!.models!.includes(m)) : [];
-    return [check(c, !d ? { state: "pending", detail: waiting(name) }
-      : models.length && !d.covers?.models?.length ? { state: "warn", detail: b("Lists no models, so it can't be matched to the invoice", "Модели не указаны, поэтому его нельзя сопоставить с инвойсом") }
-        : notCovered.length ? { state: "fail", detail: spelled(renderBi(msg("agencyRules.modelsNotCovered", { models: { list: notCovered.map((x) => ({ code: x })), join: "bare" } }))) }
-          : { state: "pass", detail: spelled(renderBi(msg("agencyRules.numberWith", { number: { code: `${d.number}` }, has: { key: models.length ? "yes" : "no" }, items: { list: models.map((x) => ({ code: x })), join: "bare" } }))) })];
-  },
-  // a document its law asks is on the file
-  "on-file": (st, s, _o, c) => {
-    if (!asked(s, c.doc)) return [];
-    const d = docOf(st, s, c.doc!);
-    return [check(c, d ? { state: "pass", detail: b(d.number) } : { state: "pending", detail: waiting(DOC[c.doc!].name) })];
   },
   // live animals come in only at a post with a veterinary quarantine (the file's post: not a document to correct)
   entry: (st, s, o, c) => {
@@ -410,6 +372,12 @@ export function lawRequires(st: Pick<State, "docs" | "orgs">, s: Shipment, type:
     const goods = linesOf(st, s);
     const why = b("Required for vehicles: the year of manufacture decides the line of the EAEU tariff (TN VED) and the duty (the Common Customs Tariff, Chapter 87), and the type approval or the vehicle's safety certificate (ТР ТС 018/2011)", "Требуется для транспортных средств: год выпуска определяет подсубпозицию ТН ВЭД ЕАЭС и ставку пошлины (Единый таможенный тариф, группа 87), а также ОТТС или СБКТС (ТР ТС 018/2011)");
     (e.lines ?? []).forEach((l, i) => { const code = goods[i]?.hs || l.hs; if (code && onList(VEHICLES, code)) out.push({ key: `lines.${i}.year`, why }); });
+  }
+  // food's expiry date, on the packing list: its shelf life on arrival is checked against it (engine.ts 5g)
+  if (type === "PL") {
+    const goods = linesOf(st, s);
+    const why = b("Required for food: its shelf life on arrival is checked against it (ТР ТС 021/2011)", "Обязательно для пищевой продукции: по нему проверяется срок годности на момент прибытия (ТР ТС 021/2011)");
+    (e.lines ?? []).forEach((l, i) => { if (isFoodLine(goods[i]?.hs || l.hs)) out.push({ key: `lines.${i}.expires`, why }); });
   }
   return out;
 }

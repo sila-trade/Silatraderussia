@@ -99,7 +99,7 @@ export function setStandingWords(st: Pick<State, "orgs" | "docs">, s: Shipment, 
   if (!last) { const w = set.to === org ? toBankYou(s) : toBank(s, bank); return renderBi(msg("bank.setStandingWords.2", { w: { text: w }, presentedAt: { date: presentedOn(set) }, orig: { text: orig } })); }
   const reader = org === s.importer ? "importer" as const : org === s.exporter ? "seller" as const : undefined;
   const act = actTo(actName(s, last.kind, actsOf(set)), reader);
-  return both((l) => `${set.to === org ? "" : `${bank[l]}: `}${act[l]}${last.ref ? ` · ${last.ref}` : ""}`);
+  return both((l) => `${set.to === org ? "" : `${inLangOf(bank, l)}: `}${inLangOf(act, l)}${last.ref ? ` · ${last.ref}` : ""}`);
 }
 
 /**
@@ -141,7 +141,7 @@ export function setAtBankWords(st: Readable, s: Shipment, set: BankSet, org: str
         : renderBi(msg("bank.setAtBankWords.2", { bank: { text: bank }, imp: { text: imp, owns: true } }))
       : renderBi(msg("bank.setAtBankWords.unnamed", { named: { key: s.importer && st.orgs[s.importer] ? "yes" : "no" }, imp: { text: imp }, credit: { key: credit ? "yes" : "no" } })),
     presentedTo: toBank(s, to),
-    presentedBy: both((l) => `${short(st, set.org)[l]}${set.through ? (l === "en" ? `, through ${set.through}` : `, через ${set.through}`) : ""}`),
+    presentedBy: both((l) => `${inLangOf(short(st, set.org), l)}${set.through ? (l === "en" ? `, through ${set.through}` : `, через ${set.through}`) : ""}`),
     originalsSent: setOriginalsSent(set) ? renderBi(msg("bank.setAtBankWords.9", { courier: { code: `${setOriginalsSent(set)!.courier ?? ""}` } })) : undefined,
     // (under eUCP the presentation in Sila is received at once: the paper, if sent beside it, is its own step)
     received: receivedOf(set) ? (onReg ? b("eBL received", "eBL получен") : eucp(st, s) ? b("Presentation received", "Представление получено") : b("Originals received", "Оригиналы получены")) : undefined,

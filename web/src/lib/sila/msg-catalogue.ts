@@ -2635,6 +2635,7 @@ export const MESSAGES = {
   "lead.planOf.855": { en: "Reference {ref}:", ru: "Номер {ref}:", p: { ref: "code" } },
   "lead.planOf.858": { en: "You handed it your documents on {at}, and {length2} {length, select, yes {is} other {are}} still to send. Take them back if you want to send them yourselves.", ru: "Вы передали ему свои документы {at}, еще не направлено: {length2}. Заберите их, если хотите направить сами.", p: { length: "key", at: "date", length2: "code" }, moved: true },
   "lead.planOf.859": { en: "{fixing} {length, select, yes {are correcting their documents} other {is correcting its documents}}", ru: "{fixing} {length, select, yes {исправляют свои документы} other {исправляет свои документы}}", p: { length: "key", fixing: "code" }, moved: true },
+  "lead.planOf.lateWith": { en: "{late} {length, select, yes {are late with their documents} other {is late with its documents}}, due on {due}", ru: "{late} {length, select, yes {задерживают свои документы} other {задерживает свои документы}}, срок — {due}", p: { length: "key", late: "code", due: "date" }, moved: true },
   "lead.planOf.860": { en: "{sending} {length, select, yes {are sending their documents} other {is sending its documents}}", ru: "{sending} {length, select, yes {направляют свои документы} other {направляет свои документы}}", p: { length: "key", sending: "code" }, moved: true },
   "lead.planOf.862": { en: "For the collection. Upload {length, select, yes {them} other {it}} and Sila sends {length, select, yes {them} other {it}} to the bank.", ru: "Для инкассо. Загрузите {length, select, yes {их} other {его}}, и Sila направит {length, select, yes {их} other {его}} в банк.", p: { length: "key" } },
   "lead.planOf.865": { en: "The goods are due to ship on {etd}, after the credit's latest shipment date of {latestShipment}, so ask {importer} for an amendment.", ru: "Отгрузка товаров ожидается {etd}, позже последней даты отгрузки по аккредитиву {latestShipment}, поэтому запросите у {importer} изменение.", p: { etd: "date", latestShipment: "date", importer: "code" }, moved: true },
@@ -2823,22 +2824,14 @@ export const MESSAGES = {
   "bank.setCardSub.credit": { en: "The documents {ref, select, none {the credit} other {{ref}}} calls for, checked against its terms, in one PDF to present.", ru: "Документы, которые требует {ref, select, none {аккредитив} other {{ref}}}, проверенные на соответствие его условиям, в одном PDF для представления.", p: { ref: "code" } },
   "bank.setCardSub.collection": { en: "The documents {ref, select, none {the collection} other {{ref}}} lists, in one PDF to send with it.", ru: "Документы, перечисленные в {ref, select, none {инкассо} other {{ref}}}, в одном PDF для направления вместе с ним.", p: { ref: "code" } },
   // (agency.ts: the agencies' checks, D762)
-  "agencyRules.noBatchDates": { en: "No batch number, manufacturing or expiry date for {items}", ru: "Нет номера партии, даты изготовления или срока годности: {items}", p: { items: "list" } },
-  "agencyRules.itemsBatches": { en: "{count}: {batches}", ru: "{count}: {batches}", p: { count: "msg", batches: "list" } },
   "agencyRules.issuedAfterShipped": { en: "Issued on {at}, after the goods shipped ({etd})", ru: "Выдан {at}, после отгрузки товаров ({etd})", p: { at: "date", etd: "date" } },
   "agencyRules.issuedNoEtd": { en: "Issued {at}; the shipping date isn't known yet", ru: "Выдан {at}; дата отгрузки пока неизвестна", p: { at: "date" } },
   "agencyRules.issuedShipped": { en: "{number} · issued {at}; shipped {etd}", ru: "{number} · выдан {at}; отгружено {etd}", p: { number: "code", at: "date", etd: "date" } },
-  "agencyRules.modelsNotCovered": {
-    en: "Doesn't cover model {models} on the invoice", ru: "Не распространяется на модель {models} из инвойса", p: { models: "list" },
-    note: "About the document the row is about, which the row's heading names.",
-  },
-  "agencyRules.batchesNotCovered": { en: "Doesn't cover batch {batches} on the invoice", ru: "Не распространяется на партию {batches} из инвойса", p: { batches: "list" } },
   "agencyRules.runsOut": {
     en: "{number} runs out on {until}, before the goods arrive", ru: "Срок действия {number} истекает {until}, до прибытия товаров", p: { number: "code", until: "date" },
     note: "A document by its number, under a heading that names it.",
   },
   "agencyRules.validTo": { en: "{number} · valid to {until}", ru: "{number} · действует до {until}", p: { number: "code", until: "date" } },
-  "agencyRules.numberWith": { en: "{number}{has, select, yes { · {items}} other {}}", ru: "{number}{has, select, yes { · {items}} other {}}", p: { number: "code", has: "key", items: "list" } },
   // (link-words.ts and file-words.ts, D763)
   "link.linkHeadWords.sharedBy": { en: "Shared with you by {org}", ru: "Предоставлено вам: {org}", p: { org: "text" } },
   "link.linkHeadWords.documentsFor": { en: "Documents for {org}", ru: "Документы для {org}", p: { org: "text" } },

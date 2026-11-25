@@ -40,7 +40,7 @@ const pages = {
 
   // ---- Sila's admin reads the sources: the first read of each is its baseline
   const adm = await page("admin");
-  await signIn(adm, "grigorieva@sila.ru", PW, /\/admin\/$/);
+  await signIn(adm, "a.grigorieva@sila.ru", PW, /\/admin\/$/);
   await adm.goto(`${B}/admin/rules/`); await adm.waitForTimeout(1500);
   await adm.getByRole("tab", { name: /^Sources/ }).click(); await adm.waitForTimeout(400);
   await adm.getByRole("button", { name: "Read them now" }).click();
@@ -70,7 +70,7 @@ const pages = {
 
   // ---- nobody else sees it
   const imp = await page("importer");
-  await signIn(imp, "sokolova@gorizonttrade.ru", PW, /\/trade\/$/);
+  await signIn(imp, "e.sokolova@gorizont-trade.ru", PW, /\/trade\/$/);
   const theirs = await state(imp);
   ok(theirs.regChanges === undefined && theirs.regulation === undefined, "an importer's view carries none of it");
 

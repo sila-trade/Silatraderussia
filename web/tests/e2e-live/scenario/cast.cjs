@@ -23,8 +23,8 @@ const AGENCIES = {
 };
 /** The banks the importers work with: each named by its trade finance e-mail when the importer shares a file with it */
 const BANKS = {
-  gorizont: { name: "Baltic Trade Bank", email: "tradefinance@nevabank.example", officer: "Marina Fadeeva" },
-  cbr: { name: "Commercial Bank of Russia", email: "collections@cbr.example", officer: "Yuri Matveev" },
+  gorizont: { name: "VTB Bank", email: "tradefinance@vtb.example", officer: "Marina Fadeeva" },
+  cbr: { name: "Alfa-Bank", email: "collections@alfabank.example", officer: "Yuri Matveev" },
 };
 
 /** The companies that register themselves, each with its people */
@@ -79,7 +79,7 @@ const DESKS = {
     { desc: "Steel office desk, 160 x 80 cm, walnut top", hs: "9403105100", qty: 120, unit: "pcs", price: 96, origin: "CN", packages: 120, net: 4080, gross: 4440 },
     { desc: "Mesh task chair with lumbar support", hs: "9401390000", qty: 240, unit: "pcs", price: 34, origin: "CN", packages: 240, net: 2880, gross: 3216 },
   ],
-  lc: { ref: "GB-ILC-26-007318", bank: "Baltic Trade Bank", latestDays: 10, expiryDays: 30 },
+  lc: { ref: "GB-ILC-26-007318", bank: "VTB Bank", latestDays: 10, expiryDays: 30 },
   vessel: "COSCO NEBULA", voyage: "071W", container: "CSNU6184409", seal: "PD5120771", bl: "PDLNSA2605120", booking: "PDL-BK-265120",
 };
 const DAIRY = {
@@ -108,7 +108,7 @@ const BREAKERS = {
     { desc: "Miniature circuit breaker, 2-pole, 32 A, type C", hs: "8536201007", qty: 3000, unit: "pcs", price: 6.4, origin: "DE", model: "RW-MCB-2P32C", packages: 30, net: 690, gross: 760 },
     { desc: "LED floodlight, 150 W, IP66", hs: "9405420039", qty: 400, unit: "pcs", price: 41.5, origin: "DE", model: "RW-FL150", packages: 40, net: 1180, gross: 1310 },
   ],
-  collection: { bank: "Commercial Bank of Russia" },
+  collection: { bank: "Alfa-Bank" },
   flight: "LH 8436", awb: "020-48831274",
 };
 /** eBLs that live outside Sila: an eBL platform Sila is connected to over DCSA PINT (with a lender and a carrier on it),

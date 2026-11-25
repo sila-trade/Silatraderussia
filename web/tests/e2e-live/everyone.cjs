@@ -56,17 +56,17 @@ let t;
   ok(!!tok(sup) && !tok(fwd), "the supplier gets its request link for the proforma invoice; the forwarder waits for the credit");
   await col.screenshot({ path: `${t.OUT}/everyone-2-file.png`, fullPage: true });
 
-  // the importer asks its bank for the credit, through a link: Sila e-mails Volga Credit Bank, which uploads it there
-  await t.shareWithBank(col, PW.colleague, fileId, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
+  // the importer asks its bank for the credit, through a link: Sila e-mails Bank Saint Petersburg, which uploads it there
+  await t.shareWithBank(col, PW.colleague, fileId, { name: "Bank Saint Petersburg", email: "tradefinance@bspb.example", ask: ["Letter of credit"] });
   // (a bank not on Sila isn't e-mailed by Sila: the importer sends it the link from the file)
-  const bankUrl = await t.bankLink(col, fileId, "tradefinance@volgacredit.example");
-  ok(!!bankUrl && !(await t.mailTo("tradefinance@volgacredit.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
+  const bankUrl = await t.bankLink(col, fileId, "tradefinance@bspb.example");
+  ok(!!bankUrl && !(await t.mailTo("tradefinance@bspb.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-004417", date: day(-2), bank: "Volga Credit Bank PJSC", currency: "USD", amount: 23520, latest: day(10), expiry: day(30),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-004417", date: day(-2), bank: "Bank Saint Petersburg PJSC", currency: "USD", amount: 23520, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Certificate of origin", "Bill of lading"] });
   const credited = await until(col, (st) => !!st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "LC")?.doc);
   const lcDoc = credited.docs[credited.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "LC")?.doc];
-  const bank = Object.values(credited.orgs).find((o) => o.kind === "bank" && o.email === "tradefinance@volgacredit.example");
+  const bank = Object.values(credited.orgs).find((o) => o.kind === "bank" && o.email === "tradefinance@bspb.example");
   ok(lcDoc?.number === "BB-ILC-26-004417" && lcDoc?.total === 23520 && !!lcDoc?.validUntil && lcDoc?.calls?.length === 4 && lcDoc?.submittedBy === bank?.id, `the bank uploads the credit from its link: ${lcDoc?.number} for ${lcDoc?.currency} ${lcDoc?.total}, the four documents it calls for`);
   await bk.screenshot({ path: `${t.OUT}/everyone-2b-bank.png`, fullPage: true });
   asked = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && r.to === fwd?.id));
@@ -246,7 +246,7 @@ let t;
   for (const [who, label] of [[officer, "the officer at the post"], [desk, "the pre-arrival desk"], [head, "the head of the post"]]) {
     await who.goto(`${B}/customs/pack/?id=${fileId}`); await who.waitForTimeout(2200);
     const pack = await main(who);
-    ok(/LED panel lights|Luminaires/.test(pack) && /Approved/.test(pack), `customs sees the declared file: ${label}`);
+    ok((pack.includes(fileId) || /Светильник|светильник|LED panel lights|Luminaires/.test(pack)) && /Approved/.test(pack), `customs sees the declared file: ${label}`);
   }
   await officer.screenshot({ path: `${t.OUT}/everyone-9-customs.png`, fullPage: true });
   await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);

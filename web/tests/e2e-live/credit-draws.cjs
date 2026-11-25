@@ -1,5 +1,5 @@
 // One letter of credit over several shipments, from an empty database: LED
-// panels from China by sea, CIF, under a credit Volga Credit Bank issues from its link that allows partial shipments (UCP
+// panels from China by sea, CIF, under a credit Bank Saint Petersburg issues from its link that allows partial shipments (UCP
 // 600 Art. 31 a). The supplier ships a first part under it; the importer opens the next shipment under the same credit:
 // no proforma and no new credit, the supplier asked at once for its documents, and the checks show what the first file
 // drew and what the credit has left. BASE=http://localhost:8080 node tests/e2e-live/credit-draws.cjs
@@ -49,12 +49,12 @@ let t;
     return ok(await send(sp, "Liang Wei", "Commercial invoice"), `the supplier sends its commercial invoice ${number} for USD ${(qty * 20).toLocaleString("en-GB")}, signed`);
   };
 
-  // ---- the first shipment: Volga Credit Bank issues the credit from its link; the supplier draws USD 20,000 on it
+  // ---- the first shipment: Bank Saint Petersburg issues the credit from its link; the supplier draws USD 20,000 on it
   const a = await openFile();
-  await t.shareWithBank(col, PW.colleague, a, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
-  const bankUrl = await t.bankLink(col, a, "tradefinance@volgacredit.example");
+  await t.shareWithBank(col, PW.colleague, a, { name: "Bank Saint Petersburg", email: "tradefinance@bspb.example", ask: ["Letter of credit"] });
+  const bankUrl = await t.bankLink(col, a, "tradefinance@bspb.example");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-007731", date: day(-2), bank: "Volga Credit Bank PJSC", currency: "USD", amount: 30000, latest: day(40), expiry: day(60),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-007731", date: day(-2), bank: "Bank Saint Petersburg PJSC", currency: "USD", amount: 30000, latest: day(40), expiry: day(60),
     calls: ["Commercial invoice", "Packing list", "Sea waybill"] });
   let st = await until(col, (x) => !!x.shipments.find((s) => s.id === a)?.checklist.find((i) => i.type === "LC")?.doc);
   const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Ningbo Brightway"));

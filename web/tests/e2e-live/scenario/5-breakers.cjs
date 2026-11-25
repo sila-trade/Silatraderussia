@@ -1,6 +1,6 @@
 // Stage 5, regulated goods by air: Mayak opens its own file and names Mytishchi, the brokerage it appointed (a
 // broker opens no shipment for its client: the owner, 3 November)
-// (circuit breakers and LED floodlights from Cologne), cash against documents through Commercial Bank of Russia, the
+// (circuit breakers and LED floodlights from Cologne), cash against documents through Alfa-Bank, the
 // forwarder's house air waybill. The supplier signs up from its link and Sila verifies it; it changes the bank account
 // on its invoices in its settings, on its record from then. The airport's officer asks the exporter for its
 // export declaration, which Sila compares with the invoice. Mayak shares the documents with its bank by link, which
@@ -46,7 +46,7 @@ stage("breakers", async (k) => {
   ok((await sp.getByRole("button", { name: "Create my account" }).count()) > 0, "its link offers it an account, optional: it works from the link here");
 
   // ---------------------------------------------------------------- the supplier's documents and the forwarder's air waybill
-  await F.onLink(sp, o.supTok, "Commercial invoice", await k.pdf("breakers-invoice.pdf", C.invoice(f, { number: f.invoiceNo, date: D.inv, payment: "Documents against payment through Commercial Bank of Russia" })), F.invoiceFields(f, f.invoiceNo, D.inv, "EUR"), f.supplier.contact);
+  await F.onLink(sp, o.supTok, "Commercial invoice", await k.pdf("breakers-invoice.pdf", C.invoice(f, { number: f.invoiceNo, date: D.inv, payment: "Documents against payment through Alfa-Bank" })), F.invoiceFields(f, f.invoiceNo, D.inv, "EUR"), f.supplier.contact);
   await F.onLink(sp, o.supTok, "Packing list", await k.pdf("breakers-packing.pdf", C.packing(f, { number: "RW-PL-04417", date: D.inv })), F.packingFields(f, "RW-PL-04417", D.inv), f.supplier.contact);
   // (no certificate of origin: goods from Germany need none, the invoice stating their origin, ТК ЕАЭС ст. 29, Решение
   // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
@@ -110,7 +110,7 @@ stage("breakers", async (k) => {
   ok((F.fileOf(exAnswered, id)?.customs?.questions ?? []).some((x) => /export declaration/i.test(x.text.en) && x.state === "answered"), "the broker answers the airport officer's question: nothing waits on the importer's side");
 
   // ---------------------------------------------------------------- the bank, the approvals, the declaration
-  // the collection: Mayak names Commercial Bank of Russia; the documents reach it by link as they come in, presented with
+  // the collection: Mayak names Alfa-Bank; the documents reach it by link as they come in, presented with
   // the last of them; it hands them over against payment in its own system (Sila carries the documents, not its decision)
   const SB = C.BANKS.cbr;
   await k.shareWithBank(fan, k.PW, id, { name: SB.name, email: SB.email, nameOnly: true });

@@ -2250,11 +2250,16 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     // (an order sent and not answered yet counts: the supplier is reading it)
     const reading = waiting.filter((o) => o === s.exporter && !orderAnswer(s) && !openedShipped(s));
     const fixing = waiting.filter((o) => !reading.includes(o) && othersNow.some((x) => x.owner === o && sentBack(x)));
-    const sending = waiting.filter((o) => !reading.includes(o) && !fixing.includes(o));
+    // (a party past the day its documents were due is late with them, not sending them: said with the day)
+    const overdue = othersNow.filter((x) => isOverdue(x, now));
+    const late = waiting.filter((o) => !reading.includes(o) && !fixing.includes(o) && overdue.some((x) => x.owner === o));
+    const sending = waiting.filter((o) => !reading.includes(o) && !fixing.includes(o) && !late.includes(o));
+    const lateSince = overdue.filter((x) => late.includes(x.owner)).map((x) => dueOf(x)!).sort()[0];
     const order = me.org.id === s.importer ? inLang(tx, msg("lead.asksOf.10")) : inLang(tx, msg("lead.planOf.658", { owns: { text: { en: owns(name(s.importer)), ru: name(s.importer) } } }));
     const doingNow = [
       ...(reading.length ? [inLang(tx, msg("lead.planOf.659", { names: { code: `${names(reading)}` }, order: { code: `${order}` } }))] : []),
       ...(fixing.length ? [inLang(tx, msg("lead.planOf.859", { length: { key: (fixing.length > 1) ? "yes" : "no" }, fixing: { code: `${names(fixing)}` } }))] : []),
+      ...(late.length ? [inLang(tx, msg("lead.planOf.lateWith", { length: { key: (late.length > 1) ? "yes" : "no" }, late: { code: `${names(late)}` }, due: { date: lateSince } }))] : []),
       ...(sending.length ? [inLang(tx, msg("lead.planOf.860", { length: { key: (sending.length > 1) ? "yes" : "no" }, sending: { code: `${names(sending)}` } }))] : []),
     ];
     // (said to the importer and its broker, who follow the file's other parties; another party reads only its own step)

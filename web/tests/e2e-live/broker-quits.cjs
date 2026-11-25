@@ -53,7 +53,11 @@ let t;
   const lead = seen.split("\n").slice(0, 30).join(" / ");
   // (it leads with what is due soonest, the documents the declaration is made from among them; naming the next broker is on
   // it too, its appointment due before the declaration: process.ts stepRank)
-  ok(/(Name|Appoint|Choose) (a|another|your) (customs )?broker|needs a (customs )?broker/i.test(seen), `the importer's file offers naming another broker (${lead.slice(0, 400)})`);
+  { const st2 = await until(col, (x) => !!fileOf(x, id)?.checklist.some((i) => i.type === "MANDATE" && i.state === "to_submit"));
+    await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${id}#documents`); await col.waitForTimeout(1800);
+    const docs = await main(col);
+    ok(fileOf(st2, id)?.checklist.some((i) => i.type === "MANDATE" && i.owner === fileOf(st2, id).importer && i.state === "to_submit") && /Broker appointment/.test(docs) && /Choose the broker|broker/i.test(docs),
+      `the importer's file asks it for a new broker's appointment (${lead.slice(0, 300)})`); }
   await col.screenshot({ path: `${t.OUT}/broker-quits-2-importer.png`, fullPage: true });
   const bs = await t.state(brk);
   ok(!bs.shipments.some((s) => s.id === id && s.broker === brokerOrg), "the brokerage no longer has the file");

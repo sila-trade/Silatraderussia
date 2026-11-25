@@ -3263,6 +3263,15 @@
    ]
   },
   {
+   "en": "Also asked under the letter of credit: Certificate of origin · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
    "en": "Also needed: Certificate of origin · {file}",
    "to": [
     "supplier"

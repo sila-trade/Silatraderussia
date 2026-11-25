@@ -293,6 +293,29 @@ const out = [];
   await release();
   ok(held(await until(brk, (st) => held(st) === 0)) === 0, "the importer releases them to the broker, signed");
 
+  // ---- the importer uploads the foreign trade contract the declaration is made from (ТК ЕАЭС ст. 108 п. 1 пп. 1), and the
+  // EAEU conformity document it holds as the applicant
+  {
+    const st = await until(imp, () => true), s = st.shipments.find((x) => x.id === fileId);
+    const dayAgo = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+    for (const it of (s?.checklist ?? []).filter((i) => ["CONTRACT", "DOCONF", "COC"].includes(i.type) && i.owner === s.importer && i.state === "to_submit")) {
+      await imp.goto("about:blank"); await imp.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await imp.waitForTimeout(1800);
+      const up = imp.locator("li").filter({ hasText: it.label.en }).getByRole("button", { name: /^(Submit|Upload)$/ });
+      if (!(await up.count())) { ok(false, `the importer has no ${it.label.en.toLowerCase()} to upload`); continue; }
+      await up.first().click(); await imp.waitForTimeout(500);
+      await imp.locator("input[type=file]").first().setInputFiles(file(`${it.type.toLowerCase()}-${fileId}.pdf`, it.label.en)); await imp.waitForTimeout(1500);
+      const number = { CONTRACT: `BF-${fileId}`, COC: "ЕАЭС RU С-CN.АД07.В.04417/26", DOCONF: "ЕАЭС N RU Д-CN.РА01.В.12877/26" }[it.type];
+      for (const [sel, v] of [["#e-number", number], ["#e-date", dayAgo(-20)], ["#e-validUntil", dayAgo(700)], ["#e-issuingBody", it.type === "CONTRACT" ? "" : "Accredited certification body RA.RU.11АД07"]])
+        if (v && await imp.locator(sel).count() && !(await imp.locator(sel).inputValue())) await imp.fill(sel, v);
+      if (await imp.locator("#e-basis").count() && !(await imp.locator("#e-basis").inputValue())) await imp.selectOption("#e-basis", "own").catch(() => {});
+      const b = imp.getByRole("button", { name: /Sign and (send into the file|add)/ });
+      if (await b.isDisabled()) { ok(false, `${it.label.en}: can't be signed: ${(await imp.locator("[role=dialog]").innerText()).split("\n").slice(-4).join(" / ")}`); continue; }
+      await b.click(); await imp.waitForTimeout(400);
+      await signHere(imp, IMP); await imp.waitForTimeout(1500);
+      ok(true, `the importer uploads its ${it.label.en.toLowerCase()}, signed`);
+    }
+  }
+
   // ---- the importer shares the file with customs; the head of the post sees it before the goods are cleared
   await imp.goto(`${B}/trade/shipment/?id=${fileId}#customs`); await imp.waitForTimeout(1800);
   // the appointment shares the importer's files with customs; otherwise it shares this one here
@@ -304,7 +327,7 @@ const out = [];
   if (!sharedHere) await release([/^Customs/]);
   await head.goto(`${B}/customs/pack/?id=${fileId}`); await head.waitForTimeout(2200);
   const pack = await main(head);
-  ok(/LED panel lights|Luminaires/.test(pack) && /Baltika Foods Trading/.test(pack) && /Ningbo Brightway/.test(pack), "customs at the post sees the shared file, its parties and its goods");
+  ok(/LED panel lights|Luminaires|Светильники/.test(pack) && /Baltika Foods Trading/.test(pack) && /Ningbo Brightway/.test(pack), "customs at the post sees the shared file, its parties and its goods");
   await head.goto(`${B}/customs/pack/?id=${fileId}#documents`); await head.waitForTimeout(1500);
   ok(/BW-INV-26-0117/.test(await main(head)), "and the documents the importer released to it");
   await head.screenshot({ path: `${OUT}/empty-8-customs.png`, fullPage: true });

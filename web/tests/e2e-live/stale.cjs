@@ -24,8 +24,8 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
     return p;
   };
   const file = async (p) => (await (await p.request.get(`${B}/api/state`)).json()).state.shipments.find((s) => s.id === ID);
-  const sokolova = await page("sokolova@gorizonttrade.ru", false);
-  const volkov = await page("volkov@gorizonttrade.ru", true);
+  const sokolova = await page("e.sokolova@gorizont-trade.ru", false);
+  const volkov = await page("d.volkov@gorizont-trade.ru", true);
 
   // ---- Elena closes the file: others have worked on it, so it is cancelled, with her reason
   await sokolova.getByRole("button", { name: "Close this file" }).click(); await sokolova.waitForTimeout(500);

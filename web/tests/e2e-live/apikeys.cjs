@@ -19,7 +19,7 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
 
   const p = await page();
   await p.goto(`${B}/login/`);
-  await keycloak(p, "sokolova@gorizonttrade.ru", PW);
+  await keycloak(p, "e.sokolova@gorizont-trade.ru", PW);
   await p.waitForURL(/\/trade\/$/, { timeout: 20000 });
   await p.goto(`${B}/account/`); await p.waitForTimeout(1500);
   ok(await p.getByRole("heading", { name: "API keys" }).isVisible(), "the account page has API keys");
@@ -33,7 +33,7 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   await p.screenshot({ path: path.join(OUT, "apikeys-2-form.png"), fullPage: true });
   await p.getByRole("button", { name: "Sign in again and create" }).click();
   ok(await p.locator("#kc-form-login").waitFor({ timeout: 20000 }).then(() => true, () => false), "asking for a key sends the person to sign in again at Keycloak");
-  await keycloak(p, "sokolova@gorizonttrade.ru", PW);
+  await keycloak(p, "e.sokolova@gorizont-trade.ru", PW);
   await p.waitForURL(/\/account\//, { timeout: 20000 });
   const shown = await p.getByText("Copy your key now: Sila shows it only this once").waitFor({ timeout: 15000 }).then(() => true, () => false);
   ok(shown, "back on the account page, the key is made and shown once");

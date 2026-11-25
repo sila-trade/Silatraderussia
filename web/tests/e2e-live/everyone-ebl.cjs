@@ -123,7 +123,9 @@ let t;
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("IN");
     await t.certifyOrigin(sp);
   });
-  if (asked.includes("Packing list")) await docOnLink("Packing list", async () => {
+  // (the packing list is asked once the invoice is in, where the invoice doesn't stand for it)
+  const plOwed = (await until(col, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.type === "PL" && i.state !== "checked"), 6000))?.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.type === "PL" && i.state !== "checked");
+  if (plOwed) await docOnLink("Packing list", async () => {
     await sp.fill("#e-number", "DGE-PL-26-0388"); await sp.fill("#e-date", day(0)); await sp.fill("#l0-desc", "Basmati rice, 1121 sella, 25 kg bags");
     await sp.fill("#l0-packages", "1520"); await sp.fill("#l0-netKg", "38000"); await sp.fill("#l0-grossKg", "38456");
     for (const [id, v] of [["#l0-batch", "DGE-B-2609-14"], ["#l0-produced", day(-20)], ["#l0-expires", day(700)]]) if (await sp.locator(id).count()) await sp.fill(id, v);
@@ -179,7 +181,7 @@ let t;
     ok(/NSCM2609881/.test(await dlg.innerText().catch(() => "")) && await dlg.getByRole("button", { name: /^Ask for an amendment$/ }).count() > 0,
       "the supplier opens the eBL it holds, as issued, and may ask its issuer for an amendment");
     await sp.keyboard.press("Escape"); await sp.waitForTimeout(400); }
-  await sp.getByRole("button", { name: /^(Endorse|Hand over) to Gorizont/ }).click(); await sp.waitForTimeout(400);
+  await sp.getByRole("button", { name: /^(Endorse|Hand over) to Baltika/ }).click(); await sp.waitForTimeout(400);
   await sign(sp, SUP_PW);
   const endorsed = await until(col, (st) => Object.values(st.docs).find((d) => d.number === "NSCM2609881")?.ebl?.holder !== sup.id, 20000);
   const e2 = Object.values(endorsed.docs).find((d) => d.number === "NSCM2609881");

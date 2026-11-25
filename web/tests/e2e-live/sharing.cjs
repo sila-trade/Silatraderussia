@@ -96,8 +96,8 @@ let t;
   const desks = await opening({ name: "Foshan Grand Office Furniture Co., Ltd.", email: "export@grandoffice.example", country: "CN", codes: ["9403301100"], terms: /^CFR/, pay: /^Letter of credit/, finance: /^Import loan against a trust receipt/ });
   st = await until(col, (x) => !!fileOf(x, desks));
   ok(fileOf(st, desks)?.financing?.kind === "trust_receipt", `the importer asks for trust receipt as it opens the file (${JSON.stringify(fileOf(st, desks)?.financing)})`);
-  // (the bank's decision needs its bank named on the file: the importer names Volga Credit Bank, asking it for the credit)
-  await t.shareWithBank(col, PW.colleague, desks, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
+  // (the bank's decision needs its bank named on the file: the importer names Bank Saint Petersburg, asking it for the credit)
+  await t.shareWithBank(col, PW.colleague, desks, { name: "Bank Saint Petersburg", email: "tradefinance@bspb.example", ask: ["Letter of credit"] });
   await until(col, (x) => !!fileOf(x, desks)?.bank);
   // (the financing sits under the step leading the page while it carries the importer's act, on its Documents tab
   // after: own-page.ts ownFilePage, D867)
@@ -106,12 +106,12 @@ let t;
   await card.getByRole("button", { name: /^Granted$/ }).click(); await col.waitForTimeout(200);
   // the grant is recorded from the bank's letter, added first and seen by the importer and the bank only (owner, 3 Nov)
   await card.getByRole("button", { name: /^Add the bank's letter$/ }).click(); await col.waitForTimeout(500);
-  await col.locator("input[type=file]").first().setInputFiles(t.file("Volga-trust receipt-approval.pdf", "Volga Credit Bank trust receipt approval BRG-TR-26-0412")); await col.waitForTimeout(1500);
+  await col.locator("input[type=file]").first().setInputFiles(t.file("Volga-trust receipt-approval.pdf", "Bank Saint Petersburg trust receipt approval BRG-TR-26-0412")); await col.waitForTimeout(1500);
   for (const [id, v] of [["#e-number", "BRG-TR-26-0412"], ["#e-date", new Date().toISOString().slice(0, 10)]]) if (await col.locator(id).count()) await col.fill(id, v);
   await col.getByRole("button", { name: /^Review and sign$/ }).first().click();
   await signHere(col, PW.colleague, /^Sign and send$/);
   st = await until(col, (x) => Object.values(x.docs ?? {}).some((d) => d.type === "FINLETTER" && d.shipment === desks));
-  ok(Object.values(st.docs ?? {}).some((d) => d.type === "FINLETTER" && d.shipment === desks), "the importer adds Volga Credit Bank's letter granting the trust receipt, signed");
+  ok(Object.values(st.docs ?? {}).some((d) => d.type === "FINLETTER" && d.shipment === desks), "the importer adds Bank Saint Petersburg's letter granting the trust receipt, signed");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${desks}`); await col.waitForTimeout(1800);
   await card.getByRole("button", { name: /^Granted$/ }).click(); await col.waitForTimeout(200);
   await col.fill("#fin-ref", "BRG-TR-26-0412");

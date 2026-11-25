@@ -39,7 +39,7 @@ export function RecordIndustry({ s, me, open, onClose, basis: fixed }: { s: Ship
   const ok = !!k && !!ref.trim() && !!on && on <= today && (!from || on >= from) && codes.length > 0 && (k !== "repaired" || Number(added) > 0);
   const cert = me.org.industry?.ref ?? "";
   return (
-    <Modal open={open} onClose={onClose} title={fixed === "industry" ? say(A_INDUSTRY_UI.recordPaiSExemptionFor) : say(A_INDUSTRY_UI.recordADutyExemptionFor)}
+    <Modal open={open} onClose={onClose} title={fixed === "industry" ? say(A_INDUSTRY_UI.recordTheExemptionForThisShipment) : say(A_INDUSTRY_UI.recordADutyExemptionFor)}
       footer={<>
         <button onClick={onClose} className={btn.secondary}>{say(UI.cancel)}</button>
         <button disabled={!ok} onClick={() => { recordDutyExempt(me.actor, s.id, k!, ref.trim(), new Date(`${on}T12:00:00Z`).toISOString(), k === "industry" ? undefined : codes, k === "repaired" ? Number(added) : undefined); setRef(""); onClose(); }} className={btn.primary}>{say(A_INDUSTRY_UI.recordIt)}</button>

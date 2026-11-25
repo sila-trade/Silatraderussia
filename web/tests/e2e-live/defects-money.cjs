@@ -62,10 +62,10 @@ let t;
   ok(fileOf(st, lc)?.payment === "lc", `the colleague opens ${lc}, paid by letter of credit`);
 
   // the credit, from the bank's link
-  await t.shareWithBank(col, PW.colleague, lc, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
-  const bankUrl = await t.bankLink(col, lc, "tradefinance@volgacredit.example");
+  await t.shareWithBank(col, PW.colleague, lc, { name: "Bank Saint Petersburg", email: "tradefinance@bspb.example", ask: ["Letter of credit"] });
+  const bankUrl = await t.bankLink(col, lc, "tradefinance@bspb.example");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
-  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-007731", date: day(-1), bank: "Volga Credit Bank PJSC", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
+  if (bk.link) await t.creditOnLink(bk, bk.link, "Grigory Gromov", { number: "BB-ILC-26-007731", date: day(-1), bank: "Bank Saint Petersburg PJSC", currency: "USD", amount: 18000, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Certificate of origin", "Bill of lading"] });
   else ok(false, "the importer has no link for its bank");
   st = await until(col, (x) => !!fileOf(x, lc)?.checklist.find((i) => i.type === "LC")?.doc && !!tok(x, lc, fwd));
@@ -106,7 +106,7 @@ let t;
   } else ok(false, `the forwarder's link has no bill of lading: ${(await main(fw)).split("\n").slice(0, 20).join(" / ")}`);
   st = await until(col, (x) => (x.bankSets ?? []).some((s) => s.shipment === lc), 30000);
   const set = (st.bankSets ?? []).find((s) => s.shipment === lc);
-  ok(!!set, `with the last document, the four are presented to Volga Credit Bank under the credit (${set?.id})`);
+  ok(!!set, `with the last document, the four are presented to Bank Saint Petersburg under the credit (${set?.id})`);
   const bankSetUrl = `${B}/request/bank-set/?t=${bk.link}&set=${set?.id}`;
   const fileUrl = `${B}/trade/shipment/?id=${lc}`, supUrl = `${B}/request/?t=${sp.link}`;
 
@@ -136,7 +136,7 @@ let t;
   ok(!(await bk.locator("input[name^=act-]:checked").count()), "refused, the bank's next act (honour on a waiver, or return) is its own choice: none is picked for it");
   await shot("refused-importer", col, fileUrl, colAr);
   const imp1 = await main(col);
-  ok(/Volga/.test(imp1) && /not signed by the issuing body/.test(imp1), `the importer is told at once, with the discrepancy (${imp1.split("\n").slice(0, 10).join(" / ")})`);
+  ok(/Bank Saint Petersburg/.test(imp1) && /not signed by the issuing body/.test(imp1), `the importer is told at once, with the discrepancy (${imp1.split("\n").slice(0, 10).join(" / ")})`);
   await shot("refused-importer-set", col, `${B}/trade/bank-set/?id=${lc}&set=${set?.id}`, colAr);
   await shot("refused-supplier", sp, supUrl, supAr);
   ok(/not signed by the issuing body/.test(await main(sp)), "the supplier sees the refusal and its reason");
@@ -224,7 +224,10 @@ let t;
   ok(/Overdue|overdue|late/i.test(await main(sp2)), "the supplier's link shows its documents overdue");
   await shot("late-importer", col, advUrl, colAr);
   { const x = await main(col);
-    ok(/which (was|were) due on \d/.test(x) && /bill of lading by \d/.test(x), `the importer's file shows what is late, and from whom, apart from what is due later (${x.split("\n").slice(9, 12).join(" / ")})`); }
+    // (the importer's own certificate of conformity leads: the supplier late with its documents is said beside it, and each
+    // late document is marked apart from the bill of lading, due later)
+    ok(/Foshan[^.]* is late with its documents, due on \d/.test(x) && /Commercial invoice\s+Overdue/.test(x) && /Bill of lading\s+due \d/.test(x),
+      `the importer's file shows what is late, and from whom, apart from what is due later (${x.split("\n").slice(9, 14).join(" / ")})`); }
 
   await t.finish();
 })().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });

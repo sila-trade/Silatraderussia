@@ -1,5 +1,5 @@
 // Every kind of party, one import by air paid against documents, from an empty database: wireless routers from China
-// to Sheremetyevo Airport, a documentary collection through Volga Credit Bank. The forwarder issues the house air
+// to Sheremetyevo Airport, a documentary collection through Bank Saint Petersburg. The forwarder issues the house air
 // waybill from its link; the importer names its bank, which takes the collection on by link and presents the documents outside Sila; the
 // authorised signatory approves the declaration, Sila's last step. BASE=http://localhost:8080 node tests/e2e-live/everyone-air.cjs
 const { start, acceptOrder } = require("./lib.cjs");
@@ -91,12 +91,12 @@ let t;
   // ================================================================ the collection: the importer names its bank, which takes it on by link
   // (URC 522, Art. 1(c)); the documents then go to it, presented in the seller's name; it hands them over against
   // payment in its own system: Sila carries the documents, not the decision
-  await t.shareWithBank(col, PW.colleague, fileId, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", nameOnly: true });
+  await t.shareWithBank(col, PW.colleague, fileId, { name: "Bank Saint Petersburg", email: "tradefinance@bspb.example", nameOnly: true });
   // (a bank not on Sila isn't e-mailed by Sila: the importer's next step is to send it the link)
-  const bankUrl = await t.bankLink(col, fileId, "tradefinance@volgacredit.example");
+  const bankUrl = await t.bankLink(col, fileId, "tradefinance@bspb.example");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await col.waitForTimeout(1800);
   const yourBank = await col.locator("#bank").innerText().catch(() => "");
-  ok(!!bankUrl && !(await t.mailTo("tradefinance@volgacredit.example")) && /Sila doesn't e-mail it, so send it the link/.test(yourBank) && await col.locator("#bank").getByRole("button", { name: /Copy link/ }).count() > 0,
+  ok(!!bankUrl && !(await t.mailTo("tradefinance@bspb.example")) && /Sila doesn't e-mail it, so send it the link/.test(yourBank) && await col.locator("#bank").getByRole("button", { name: /Copy link/ }).count() > 0,
     `the importer sends its bank the link to the collection from the file; Sila doesn't e-mail a bank that isn't on Sila (${yourBank.split("\n").slice(0, 6).join(" / ")})`);
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
   // its link opens on its clients' files: the file it acts on, opened from there
@@ -154,7 +154,7 @@ let t;
     await col.getByRole("link", { name: /^Open the request$|^Open$/ }).first().click(); await col.waitForTimeout(1800);
     const set2 = await main(col);
     ok(/presented \d+ documents? to you/.test(set2) && /Commercial invoice/.test(set2), "the importer opens the documents presented to it");
-    ok(/request for payment/i.test(set2) && /BB-P-1/.test(set2) && /USD 46,200/.test(set2) && /through Volga/.test(set2) && !/IBAN|debit authorisation/i.test(set2), `the importer reads the bank's request for payment: its number and what it asks, paid through the bank (${set2.split("\n").filter((l) => /request|USD|through/i.test(l)).slice(0, 4).join(" / ")})`);
+    ok(/request for payment/i.test(set2) && /BB-P-1/.test(set2) && /USD 46,200/.test(set2) && /through \w/.test(set2) && !/IBAN|debit authorisation/i.test(set2), `the importer reads the bank's request for payment: its number and what it asks, paid through the bank (${set2.split("\n").filter((l) => /request|USD|through/i.test(l)).slice(0, 4).join(" / ")})`);
     // (it pays through the bank, outside Sila, and marks the advice paid here)
     await col.getByRole("button", { name: /^Mark it paid$/ }).click();
     await col.getByRole("button", { name: /^Confirm$/ }).click();
@@ -231,9 +231,9 @@ let t;
   // every officer sees every file (the desk starts on the officer's own post): the pre-arrival desk and the officer at Saint Petersburg alike
   await desk.goto(`${B}/customs/pack/?id=${fileId}`); await desk.waitForTimeout(2000);
   const pack = await main(desk);
-  ok(/Routers/i.test(pack) && /Approved/.test(pack), "customs' pre-arrival desk sees the declared air file");
+  ok(pack.includes(fileId) && /Approved/.test(pack), "customs' pre-arrival desk sees the declared air file");
   await officer.goto(`${B}/customs/pack/?id=${fileId}`); await officer.waitForTimeout(2000);
-  ok(/Routers/i.test(await main(officer)), "and the officer at Saint Petersburg opens the airport's file too");
+  ok((await main(officer)).includes(fileId), "and the officer at Saint Petersburg opens the airport's file too");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   await col.screenshot({ path: `${t.OUT}/air-2-done.png`, fullPage: true });
   ok(/Mark the goods released once customs releases them/.test(await main(col)), "declared: its one step left is the importer marking the goods released");

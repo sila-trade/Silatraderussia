@@ -280,7 +280,7 @@ export const A_INDUSTRY_UI = {
   issuedOn: b("Issued on", "Дата выдачи"),
   recordADutyExemptionFor: b("Record a duty exemption for this shipment", "Записать освобождение от пошлины для этой поставки"),
   recordIt: b("Record it", "Записать"),
-  recordPaiSExemptionFor: b("Record the exemption for this shipment", "Записать освобождение для этой поставки"),
+  recordTheExemptionForThisShipment: b("Record the exemption for this shipment", "Записать освобождение для этой поставки"),
   theLinesItCovers: b("The lines it covers", "Позиции, на которые оно распространяется"),
   valueTheRepairAddedIn: b("Value the repair added, in the invoice's currency", "Стоимость, добавленная ремонтом, в валюте инвойса"),
 } as const;

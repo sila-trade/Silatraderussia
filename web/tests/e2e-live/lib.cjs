@@ -406,10 +406,10 @@ async function start() {
    * asks (the certificate or the declaration of conformity in the unified register), or the vehicle's type approval.
    */
   const OWN_DOCS = ["CONTRACT", "COC", "DOCONF", "TYPE", "SGR", "AGENCY", "IMPPERMIT", "REGCERT"];
-  const ownDocs = async (p, pw, fileId) => {
+  const ownDocs = async (p, pw, fileId, types = OWN_DOCS) => {
     const st = await state(p), s = st?.shipments?.find((x) => x.id === fileId);
     if (!s) return;
-    const due = s.checklist.filter((i) => OWN_DOCS.includes(i.type) && i.owner === s.importer && ["to_submit", "needs_correction"].includes(i.state));
+    const due = s.checklist.filter((i) => types.includes(i.type) && i.owner === s.importer && ["to_submit", "needs_correction"].includes(i.state));
     for (const it of due) {
       await p.goto("about:blank"); await p.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await p.waitForTimeout(1800);
       const up = p.locator("li").filter({ hasText: it.label.en }).getByRole("button", { name: /^(Submit|Upload|Send a corrected copy)$/ });

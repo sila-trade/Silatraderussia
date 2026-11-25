@@ -283,8 +283,10 @@ export const industryLines = (st: Pick<State, "orgs">, s: Pick<Shipment, "import
 // tariff doesn't know may carry duty. Basmati rice, free of duty, was offered "Exempt from duty? Record the exemption":
 // manual run 7, M102)
 const dutiable = (hs: string) => lineOf(hs)?.rate !== 0;
+// (the process equipment's exemption is from VAT, not duty, НК РФ ст. 150 п. 7: a line the tariff frees of duty still pays
+// VAT, so it may be covered)
 export const exemptLines = (st: Pick<State, "orgs">, s: Pick<Shipment, "importer" | "lines">, basis?: DutyBasis) =>
-  (basis === "industry" ? industryLines(st, s) : [...new Set(s.lines.map((l) => l.hs).filter((hs) => !!hs))]).filter(dutiable);
+  basis === "industry" ? industryLines(st, s) : [...new Set(s.lines.map((l) => l.hs).filter((hs) => !!hs))].filter(dutiable);
 /** Recording a body's duty exemption for a shipment: the importer, once, while it isn't declared, for lines it may cover
  * (a file whose goods aren't classified yet may yet carry duty). */
 export const canRecordDutyExempt = (st: Pick<State, "orgs" | "people">, s: Shipment, a: Actor, basis?: DutyBasis) =>

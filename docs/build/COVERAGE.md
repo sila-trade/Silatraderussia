@@ -14,6 +14,17 @@ agencies' own tests with the switches on. What the core tests reach fell in thre
 `plan.ts` (statements 93.8 → 93.5). The floor (`server/scripts/coverage-floor.json`) is those numbers less half a point;
 every other file's floor rose to what it reaches now. Turning the agencies on again brings their walks back, and the
 floor back up with them.
+## The floor on Russia's rules (25 November)
+
+The Kuwait document packs and the agency tests built on Kuwait's goods were deleted with the Russian adaptation, and
+with them what reached the goods' own checks: the core tests fell under the floor in `agency.ts`, `engine.ts`,
+`procedure.ts`, `actions.ts` and `parties.ts`. The checks Kuwait's agencies alone used (`lines-give`,
+`covers-batches`, `covers-models`, `on-file`) are gone; Russia's goods checks are tested on Russia's goods
+(`server/test/goods-checks-ru.test.ts`: the veterinary certificate, food of animal origin in date, a certificate of
+analysis per batch, medicines, radio equipment's type approval, the advance's account, the live-animal post), and the
+record's order, the rules' release order and the identifiers in memory (`server/test/record-order.test.ts`). Every
+file is back at or over its floor, none lowered; the floor is now what the core tests reach, less half a point.
+
 ## How it is measured
 
 - **The walks:** `node server/scripts/walk-coverage.mjs` runs every walk in full (every step's screens checked) with v8

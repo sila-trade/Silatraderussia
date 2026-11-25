@@ -74,12 +74,12 @@ let t;
     ok((fileOf(v1, two)?.lines ?? []).every((l) => !l.part), `the first supplier sees only its own goods (${JSON.stringify(fileOf(v1, two)?.lines?.map((l) => [l.hs, l.part]))})`);
   } else ok(false, "the first supplier has its link");
 
-  // ---- a credit asked of Volga Credit Bank, then of Baltic Trade Bank instead before Volga issued it
+  // ---- a credit asked of Bank Saint Petersburg, then of VTB Bank instead before Bank Saint Petersburg issued it
   const lc = await opening({ name: "Ningbo Brightway Lighting Co., Ltd.", email: "export@brightway.example", country: "CN", codes: ["9405420039"], terms: /^CFR/, pay: /^Letter of credit/ });
-  await t.shareWithBank(col, PW.colleague, lc, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
+  await t.shareWithBank(col, PW.colleague, lc, { name: "Bank Saint Petersburg", email: "tradefinance@bspb.example", ask: ["Letter of credit"] });
   st = await until(col, (x) => !!fileOf(x, lc)?.bank);
   const volgacredit = fileOf(st, lc)?.bank;
-  const volgaLink = await t.bankLink(col, lc, "tradefinance@volgacredit.example");
+  const volgaLink = await t.bankLink(col, lc, "tradefinance@bspb.example");
   // beside the letter of credit step on the file's overview too, not only on the bank's card (the owner, 8 November)
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${lc}`); await col.waitForTimeout(1800);
   const guide = col.getByRole("heading", { name: /^How this import goes$/ }).locator("xpath=ancestor::div[contains(@class,'glass')][1]");
@@ -91,29 +91,29 @@ let t;
   const dlg = col.getByRole("dialog");
   await dlg.waitFor({ timeout: 10000 }).catch(() => {}); await col.waitForTimeout(300);
   const said = await dlg.innerText().catch(() => "");
-  ok(/Your request to Volga Credit Bank\b[^.]* is withdrawn/.test(said), `the window says the first request is withdrawn and the new bank asked with the same documents (${said.split("\n").slice(0, 6).join(" / ")})`);
+  ok(/Your request to [^.]+ is withdrawn/.test(said), `the window says the first request is withdrawn and the new bank asked with the same documents (${said.split("\n").slice(0, 6).join(" / ")})`);
   if (await dlg.locator("#ab-which").count()) await dlg.locator("#ab-which").selectOption("__new");
-  const named = await dlg.locator("#ab-name option").filter({ hasText: /^Baltic Trade Bank$/ }).count();
-  if (named) await dlg.locator("#ab-name").selectOption({ label: "Baltic Trade Bank" }); else await dlg.locator("#ab-name").selectOption({ index: 2 });
-  await dlg.locator("#ab-email").fill("tradefinance@nevabank.example");
+  const named = await dlg.locator("#ab-name option").filter({ hasText: /^VTB Bank$/ }).count();
+  if (named) await dlg.locator("#ab-name").selectOption({ label: "VTB Bank" }); else await dlg.locator("#ab-name").selectOption({ index: 2 });
+  await dlg.locator("#ab-email").fill("tradefinance@vtb.example");
   await col.screenshot({ path: `${t.OUT}/consolidation-3-another-bank.png`, fullPage: true });
   await dlg.getByRole("button", { name: /^Ask this bank$/ }).click(); await col.waitForTimeout(1500);
   st = await until(col, (x) => !!fileOf(x, lc)?.bank && fileOf(x, lc).bank !== volgacredit);
   const now = fileOf(st, lc)?.bank;
   ok(!!now && now !== volgacredit, `the credit is now asked of the bank picked (${now && st.orgs[now]?.name.en})`);
-  ok(!st.requests.some((r) => r.shipment === lc && r.to === volgacredit && r.state === "open"), "Volga Credit Bank's request is withdrawn");
-  const nevaLink = await t.bankLink(col, lc, "tradefinance@nevabank.example");
+  ok(!st.requests.some((r) => r.shipment === lc && r.to === volgacredit && r.state === "open"), "Bank Saint Petersburg's request is withdrawn");
+  const nevaLink = await t.bankLink(col, lc, "tradefinance@vtb.example");
   ok(!!nevaLink, "the bank picked has its link to the file");
   if (nevaLink) {
-    const gb = await page("Baltic Trade Bank"); await gb.goto(t.local(nevaLink)); await gb.waitForTimeout(2000);
+    const gb = await page("VTB Bank"); await gb.goto(t.local(nevaLink)); await gb.waitForTimeout(2000);
     ok(/Letter of credit|letter of credit/.test(await main(gb)), `its link asks it for the credit (${(await main(gb)).split("\n").slice(0, 4).join(" / ")})`);
     await gb.screenshot({ path: `${t.OUT}/consolidation-4-second-bank.png`, fullPage: true });
   }
   if (volgaLink) {
-    const bk = await page("Volga Credit Bank"); await bk.goto(t.local(volgaLink)); await bk.waitForTimeout(2000);
+    const bk = await page("Bank Saint Petersburg"); await bk.goto(t.local(volgaLink)); await bk.waitForTimeout(2000);
     const was = await main(bk);
     ok(/This request was withdrawn/.test(was) && /The importer withdrew its request/.test(was) && !/Issue the letter of credit|Upload the letter of credit/.test(was),
-      `Volga Credit Bank's link says the importer withdrew its request (${was.split("\n").slice(0, 4).join(" / ")})`);
+      `Bank Saint Petersburg's link says the importer withdrew its request (${was.split("\n").slice(0, 4).join(" / ")})`);
     await bk.screenshot({ path: `${t.OUT}/consolidation-5-first-bank-withdrawn.png`, fullPage: true });
   }
 

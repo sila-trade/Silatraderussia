@@ -18,6 +18,7 @@ import { eblReady, kybStatus } from "./kyb";
 import { PERIODS } from "./periods";
 import { VET_POSTS } from "./desk";
 import { LIVE_ANIMALS } from "./regulation/lists";
+import { animalFood } from "./regulation/tests";
 import { sameCompany } from "./parties";
 import { LIBRARY } from "./library";
 import { offChecklist } from "./rows";
@@ -396,8 +397,8 @@ export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemp
 
 /**
  * The requirement a body may lift behind an item, where it may: every requirement asking the item's document of these
- * goods lets its body lift it (Rosselkhoznadzor's import permit and phytosanitary certificate for goods it judges low-risk, EAEU
- * Agricultural Quarantine Law Art. 15(3)). The lifting is the body's decision; the file records it.
+ * goods names the provision that lets its body lift it (`waivable`). None of Russia's requirements does today: the
+ * lifting would be the body's decision, and the file would record it.
  */
 export function exemptible(st: Pick<State, "rules" | "posts">, s: Shipment, it: ChecklistItem): Requirement | undefined {
   const r = it.rule ? rulesAt(st).find((x) => x.id === it.rule) : undefined;
@@ -775,9 +776,12 @@ function relayer(s: Shipment, layer: "terms" | "payment", rules: Rule[]) {
   const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[] };
   if (isClosed(s)) return out;
   // (an optional document only where the importer's side added it: the buyer's own insurance certificate)
-  const want = rules.filter((r) => r.layer === layer && ruleApplies(r, s) && (!r.optional || wanted(r, s)));
+  // (with the payment, what any layer asks by payment: the sale's contract, which goods of no commercial value don't have)
+  const ours = (r: Rule) => r.layer === layer || (layer === "payment" && !!r.when.payments);
+  const want = rules.filter((r) => ours(r) && ruleApplies(r, s) && (!r.optional || wanted(r, s)));
   for (const r of want) if (!s.checklist.some((i) => i.rule === r.id)) { const it = itemFor(r, s); s.checklist.push(it); out.added.push(it); }
-  const drop = (i: ChecklistItem) => i.addedBy === "rules" && i.layer === layer && i.state === "to_submit" && !i.doc && !want.some((r) => r.id === i.rule);
+  const byPayment = new Set(rules.filter(ours).map((r) => r.id));
+  const drop = (i: ChecklistItem) => i.addedBy === "rules" && (i.layer === layer || byPayment.has(i.rule ?? "")) && i.state === "to_submit" && !i.doc && !want.some((r) => r.id === i.rule);
   out.dropped = s.checklist.filter(drop);
   if (out.dropped.length) s.checklist = s.checklist.filter((i) => !drop(i));
   return out;
@@ -906,7 +910,8 @@ export function availableFrom(it: ChecklistItem, s: Pick<Shipment, "etd" | "eta"
 // (the importer applies for its credit, or pays in advance, against the seller's proforma; where the deal has one, Rosselkhoznadzor's
 // import permit is applied for with it too)
 // (the exporting country's phytosanitary or veterinary certificate is issued to the conditions of Rosselkhoznadzor's import permit,
-// which the goods need before they ship: EAEU Common Agricultural Quarantine Law, Art. 15(2))
+// where the goods need one, before they ship: Решение КТС № 317, the regulation on veterinary control; Federal Law
+// No. 206-FZ on plant quarantine)
 export const MADE_FROM: Partial<Record<DocType, DocType>> = { LC: "PROFORMA", SETTLE: "PROFORMA", IMPPERMIT: "PROFORMA", PHYTO: "IMPPERMIT", VET: "IMPPERMIT" };
 /** The item this one is made from, while that one isn't in yet. */
 export function waitsFor(it: ChecklistItem, s: { checklist?: ChecklistItem[] }): ChecklistItem | undefined {
@@ -1404,6 +1409,9 @@ export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
 const MEDICINES_AGENCY = 8, RADIO_AGENCY = 11;
+/** A goods line is food whose shelf life is checked on arrival (5g): food by its body, or food of animal origin under
+ * veterinary control (ТР ТС 021/2011). */
+export const isFoodLine = (hs?: string) => !!hs && (isFoodBy(lineOf(hs)?.agencies ?? []) || animalFood(hs));
 /** Whether the file declares medicines: the invoice then names their maker, batches and dates (5e). */
 export const carriesMedicines = (s: { lines?: Shipment["lines"] }) => (s.lines ?? []).some((l) => !!l.hs && (lineOf(l.hs)?.agencies ?? []).includes(MEDICINES_AGENCY));
 /** The invoice's lines of medicines, each with its number on the invoice and its code (the file's, else the invoice's). */
@@ -1720,20 +1728,20 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         : medical.length ? fragment(msg("engine.maker.batches", { maker: { code: maker ?? "" }, batches: { list: medical.map((x) => ({ code: x.l.batch ?? "" })), join: "bare" } })) : b(maker!),
       docs: [inv.id] });
   }
-  // 5g. food in date when it arrives (ТР ТС 021/2011): food that runs out before it lands can't be
-  //     released, and the seller ships other goods; and the packing list gives every food item's expiry date (Art. 15),
-  //     one without them going back to its sender
+  // 5g. food in date when it arrives (ТР ТС 021/2011: food is in circulation only within its shelf life): food that runs
+  //     out before it lands can't be released, and the seller ships other goods; and the packing list gives every food
+  //     item's expiry date, which is what the shelf life is checked against: one without them goes back to its sender
   {
     const goods = goodsLines(st, s);
-    const foods = (pl?.lines ?? []).filter((l, i) => { const hs = goods[i]?.hs || l.hs; return !!hs && isFoodBy(lineOf(hs)?.agencies ?? []); });
+    const foods = (pl?.lines ?? []).filter((l, i) => isFoodLine(goods[i]?.hs || l.hs));
     const food = foods.filter((l) => !!l.expires), undated = foods.filter((l) => !l.expires);
     if (pl && foods.length) {
       const by = homeDay(s.eta ?? clock());
       const gone = food.filter((l) => homeDay(l.expires!) <= by);
       const soonest = [...food].sort((a, c) => a.expires!.localeCompare(c.expires!))[0];
       const lapsed = gone.length ? b(gone.map((l) => `${l.desc.en} runs out on ${fmtDate(l.expires!, "en")}`).join("; ") + (s.eta ? `, by the time it arrives (${fmtDate(s.eta, "en")})` : ""), gone.map((l) => `срок годности «${ruOf(l.desc)}» истекает ${fmtDate(l.expires!, "ru")}`).join("; ") + (s.eta ? `, к моменту прибытия (${fmtDate(s.eta, "ru")})` : "")) : undefined;
-      const art15 = citeText(cite("eaeu-customs-code", "108"));
-      const missing = undated.length ? b(`The packing list gives no expiry date for ${listIn(undated.map((l) => l.desc.en), "en")}: it gives every food item's (${art15.en})`, `Упаковочный лист не указывает срок годности для: ${listIn(undated.map((l) => ruOf(l.desc)), "ru")}; он указывается для каждой позиции продовольствия (${ruOf(art15)})`) : undefined;
+      const safety = citeText(cite("tr-ts-021"));
+      const missing = undated.length ? b(`The packing list gives no expiry date for ${listIn(undated.map((l) => l.desc.en), "en")}: the shelf life of each food item on arrival is checked against it (${safety.en})`, `Упаковочный лист не указывает срок годности для: ${listIn(undated.map((l) => ruOf(l.desc)), "ru")}; по нему проверяется срок годности каждой позиции продовольствия на момент прибытия (${ruOf(safety)})`) : undefined;
       const wrong = [lapsed, missing].filter((x): x is Bi => !!x);
       checks.push({ key: "shelf-life", label: b("Food in date when it arrives", "Продовольствие в пределах срока годности на момент прибытия"), state: wrong.length ? "fail" : "pass",
         detail: wrong.length ? fragment(msg("check.validity.pass", { certs: { list: wrong.map((x) => ({ text: x })), join: "stop" } }))

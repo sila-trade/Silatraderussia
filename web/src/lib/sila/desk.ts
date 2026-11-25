@@ -27,7 +27,7 @@ export type Step = {
   path?: AgencyPath; alt?: AgencyPath; set?: boolean; required?: Bi; altWhen?: { text: Bi; cite: Cite[] };
 };
 /** A check Sila runs on one of the desk's documents for the trade: its kind (agency.ts), the document, and its law. */
-export type DeskCheck = { kind: "in-force" | "before-shipping" | "lines-give" | "covers-batches" | "covers-models" | "on-file" | "entry"; doc?: DocType; label: Bi; cite: Cite[] };
+export type DeskCheck = { kind: "in-force" | "before-shipping" | "entry"; doc?: DocType; label: Bi; cite: Cite[] };
 
 export type Desk = {
   scheme: "food" | "conformity" | "quarantine" | "medicines" | "chemicals" | "telecom";

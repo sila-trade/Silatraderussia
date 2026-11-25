@@ -92,6 +92,10 @@ export const GROUPS: Group[] = [
 
 // food: what the inspector checks on every consignment, with the labelling regulation behind the label; and the
 // sources: the instruments the tests cite
+/** A tariff line is food of animal origin under veterinary control (meat, poultry, fish, dairy, eggs and honey): food in
+ * circulation only within its shelf life (ТР ТС 021/2011), shipped by batch with its expiry date. */
+export const animalFood = (hs: string | undefined) => !!hs && GROUPS.some((g) => g.scheme === "food" && g.hs.some((p) => hs.startsWith(p)));
+
 for (const g of GROUPS.filter((x) => x.scheme === "food")) {
   g.inspect = FOOD_INSPECT;
   const laws = [...new Set(["cu-317-2010", ...g.tests.flatMap((t) => (t.cite ?? []).map((c) => c.law)), ...label("4").map((c) => c.law)])];
