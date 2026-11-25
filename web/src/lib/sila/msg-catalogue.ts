@@ -3546,6 +3546,7 @@ export const MESSAGES = {
   "filing.packagesOfKind": { en: "{count} ({kind})", ru: "{count} ({kind})", p: { count: "msg", kind: "text" } },
   "filing.exciseDue": { en: "Due on these goods (Tax Code, Art. 181); customs assesses it with the other payments", ru: "Подлежит уплате (НК РФ ст. 181); исчисляется таможенным органом вместе с другими платежами" },
   "filing.exciseMaybe": { en: "May be due on these goods, as Tax Code Art. 181 has it (by a vehicle's power, a drink's sugar, the fuel); customs assesses it", ru: "Может подлежать уплате по НК РФ ст. 181 (по мощности, содержанию сахара, виду топлива); исчисляется таможенным органом" },
+  "filing.vatWithoutExcise": { en: ", without the excise", ru: ", без учета акциза" },
   "filing.recyclingFeeDue": { en: "Due on the vehicles before release (Federal Law 89-FZ, Art. 24.1; Government Decree 1291); customs assesses it", ru: "Уплачивается до выпуска (89-ФЗ ст. 24.1; ПП РФ № 1291); исчисляется таможенным органом" },
   "lead.originOpened": { en: "The invoice's origin differs from the file: {detail}. If the invoice is right, correct the file's origin; if not, ask for a corrected {inv}.", ru: "Происхождение в инвойсе отличается от указанного в досье: {detail}. Если инвойс верен, исправьте происхождение в досье; если нет, запросите исправленный документ «{inv}».", p: { detail: "text", inv: "docType" } },
   // what the file's checks leave open, as a line in a list or an e-mail and under its settler's step (open.ts flagsOnFile)

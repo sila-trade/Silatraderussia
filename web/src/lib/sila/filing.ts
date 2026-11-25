@@ -288,7 +288,8 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Duty, Sila's estimate", "Пошлина, оценка Sila (гр. 47)"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: pref ? coo : undefined },
       // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
       ...(HOME.country === "RU" ? [
-        { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVatOf(st, s) ? `${fmtHome(sheetVatOf(st, s)!.rub, lang)} (${listIn(sheetVatOf(st, s)!.rates.map((r) => `${Math.round(r * 100)} %`), lang) || "0 %"})` : "—" },
+        // (the VAT base takes the excise too, НК РФ ст. 160 п. 1: where excise is due, the estimate is without it)
+        { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVatOf(st, s) ? `${fmtHome(sheetVatOf(st, s)!.rub, lang)} (${listIn(sheetVatOf(st, s)!.rates.map((r) => `${Math.round(r * 100)} %`), lang) || "0 %"})${excise ? inLang(tx, msg("filing.vatWithoutExcise")) : ""}` : "—" },
         { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub, goodsLines(st, s).map((l) => l.hs)), lang) : "—" },
         // excise and the recycling fee, where the goods carry them (payments.ts): said, not estimated
         ...(excise ? [{ k: tx("Excise", "Акциз (гр. 47)"), v: inLang(tx, msg(excise === "due" ? "filing.exciseDue" : "filing.exciseMaybe")) }] : []),

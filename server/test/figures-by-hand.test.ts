@@ -95,3 +95,34 @@ describe("the customs value and the duty, worked out by hand", () => {
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s80,000\.00/);
   });
 });
+
+describe("excise and the recycling fee on the sheet: said where the goods carry them, never estimated", () => {
+  const opened = (code: string, desc: string, extra: Record<string, unknown> = {}) => {
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: [code], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
+    FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(), "link", undefined, { number: `INV-${n}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 10000,
+      lines: [{ hs: code, desc: { en: desc }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800, ...extra }] } as Entered);
+    return id;
+  };
+
+  it("wine: the excise is due and the VAT estimate is without it (НК РФ ст. 160 п. 1, ст. 181); no recycling fee", () => {
+    const row = sheet(opened("2204210600", "Red wine in bottles"));
+    expect(row.Excise).toMatch(/^Due on these goods \(Tax Code, Art\. 181\)/);
+    expect(row["Import VAT, Sila's estimate"]).toMatch(/\(\d+ %\), without the excise$/);
+    expect(row["Recycling fee"]).toBeUndefined();
+  });
+
+  it("passenger cars: the excise and the recycling fee, each due", () => {
+    const row = sheet(opened("8703231983", "Passenger cars", { year: 2026, model: "GZ-16" }));
+    expect(row.Excise).toMatch(/^Due on these goods/);
+    expect(row["Recycling fee"]).toMatch(/^Due on the vehicles before release/);
+  });
+
+  it("water heaters: neither, and the VAT as estimated", () => {
+    const id = open("CIF Saint Petersburg"); invoice(id, "CIF Saint Petersburg");
+    expect(sheet(id).Excise).toBeUndefined();
+    expect(sheet(id)["Recycling fee"]).toBeUndefined();
+    expect(sheet(id)["Import VAT, Sila's estimate"]).not.toMatch(/excise/);
+  });
+});
+
