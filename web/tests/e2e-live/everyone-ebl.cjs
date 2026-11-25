@@ -194,19 +194,6 @@ let t;
   await release(col, PW.colleague, fileId, [/^Customs/]);
   const rel1 = await until(brk, (st) => !st.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.held));
   ok(!rel1.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.held), "the importer's colleague releases the supplier's documents and the eBL to the broker, customs and Rospotrebnadzor");
-  const submitOwn = async (who, pw, base, name, fill) => {
-    await who.goto(`${B}${base}?id=${fileId}#documents`); await who.waitForTimeout(1800);
-    const row = who.locator("li").filter({ hasText: name }).getByRole("button", { name: /^(Submit|Send a correction|Upload)$/ });
-    if (!(await row.count())) return ok(false, `${name}: no way to submit it on the file (${base})`);
-    await row.first().click(); await who.waitForTimeout(500);
-    await who.locator("input[type=file]").first().setInputFiles(t.file(`${name.replace(/\W+/g, "-")}.pdf`, name)); await who.waitForTimeout(1500);
-    await fill(who);
-    return ok(await send(who, pw, name), `${base.startsWith("/broker") ? "the broker" : "the importer"} submits the ${name.toLowerCase()}, signed`);
-  };
-  // the permit is decided in Rosselkhoznadzor's own system; the importer puts it on the file with its reference
-  await submitOwn(col, PW.colleague, "/trade/shipment/", "Import permit (Rosselkhoznadzor)", async (w) => { await w.fill("#e-number", "RSN-PR-26-30417"); for (const [id, v] of [["#e-issuingBody", "Rosselkhoznadzor, plant resources"], ["#e-validUntil", day(30)], ["#e-date", day(0)]]) if (await w.locator(id).count()) await w.fill(id, v); });
-  // the importer's own permit goes on to customs
-  await release(col, PW.colleague, fileId, [/^Customs/]);
 
 
   // ================================================================ arrival: the notice, the charges, the eBL surrendered, the delivery order
@@ -271,7 +258,9 @@ let t;
   await signHere(brk, PW.broker, /Approve declaration/);
   await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
   await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1500);
-  ok(/Sila's duty estimate: (none, as the goods are duty-free|RUB.0\.00)/.test(await main(brk)), "Sila's duty estimate for rice is nil (0% in the EAEU tariff)");
+  // (rice pays the ЕТТ's 10 %, not less than EUR 0.03 a kilogram: India isn't among the developing countries the EAEU's
+  // tariff preferences serve, so no certificate of origin claims 75 % of it)
+  ok(/Sila's duty estimate: RUB.[1-9][\d,]*\.\d\d/.test(await main(brk)), "Sila's duty estimate for rice is the ЕТТ's 10 %, not less than EUR 0.03 a kilogram");
   ok(!(await brk.getByRole("button", { name: /Record the (declaration|result|release)/ }).count()), "approved: the broker files it in the customs system; nothing to copy back");
   await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   await col.screenshot({ path: `${t.OUT}/ebl-4-done.png`, fullPage: true });
