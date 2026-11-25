@@ -31,10 +31,39 @@ READER_OCR_URL=http://ocr:8090 READER_OCR_TOKEN=…   # on the server
 Sizing: 2 to 4.5 seconds a page on 4 CPU cores (the two engines side by side), about 1 GB of memory at its peak; one
 file at a time.
 
+## Sila's own engine on Russian documents (25 November 2026)
+
+Measured the same way, field by field, on Sila's own engine (`server/src/reader/engine.ts`, `READER_OCR=local`):
+28 Russian documents of 10 kinds (198 fields: commercial invoices in Russian and bilingual, packing lists, CMR
+consignment notes, EAEU certificates and declarations of conformity, veterinary certificates, Rosselkhoznadzor import
+permits, state registration certificates, transit declarations, contracts), made by `npm run reader-samples-ru`; and
+the 12 English documents of `npm run reader-samples` (146 fields), scanned and photographed the same way.
+
+| Documents | Before | Now |
+|---|---|---|
+| Russian, the PDF itself | 39.7% right; 14 wrong as sure | 100% right; none wrong as sure |
+| The same, scanned (200 dpi JPEG) | 37.9% right; 4 wrong as sure | 91.4% right; none wrong as sure |
+| The same scans as PDFs | 38.4% right; 4 wrong as sure | 93.4% right; none wrong as sure |
+| The same, photographed | 46.5% right; 2 wrong as sure | 77.8% right; none wrong as sure |
+| English, scanned | 26.7% right; 5 wrong as sure | 85.6% right; none wrong as sure |
+| English, photographed | 42.5% right | 84.9% right; none wrong as sure |
+
+- Before: the PDFs before the reader knew the Russian labels; the scans and photos with those labels, before the
+  engine's changes below.
+- What lifted the scans and photos: a speckled page cleaned of its specks before it is read (the specks, read as marks
+  over the letters, cost a third of the fields); a table's rules taken out (Tesseract read the goods' rows of a ruled
+  table badly or not at all); a page lit unevenly, a photo, read with a threshold by area (Sauvola's).
+- What lifted the Russian reading: the labels and headings as Russian documents print them, broken over lines or
+  beside their English; a code the two models read differently taken letter by letter from the model of its script
+  ("ЕАЭС RU С-CN.АБ10.В.01100/26": the Russian model reads "Б", the English "CN"); an EAEU registration number and a
+  Russian plate written in the script their formats set; a figure's thousands set off by a space ("12 876").
+- What is still marked rather than right: a code whose letters both scripts print alike ("РС" or "PC"), which no page
+  tells apart; a photo's goods table where the photo blurs its rules into its figures.
+
 ## Measured (26 October 2026)
 
 These were measured with Tesseract's Arabic model, before the Russian one replaced it (25 November 2026): the English
-rows hold for both; a Russian set is still to be measured the same way.
+rows hold for both. The Russian measurement is above.
 
 Field by field through Sila's rules, against what each document states. A field is right, left blank, wrong but marked
 for the sender to check, or wrong and filled as sure (the one that must not happen).

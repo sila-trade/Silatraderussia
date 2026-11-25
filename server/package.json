@@ -26,6 +26,7 @@
     "scale": "tsx --env-file-if-exists=.env scripts/scale.ts",
     "dcsa": "tsx --env-file-if-exists=.env scripts/dcsa.ts",
     "reader-samples": "tsx scripts/reader-samples.ts",
+    "reader-samples-ru": "node scripts/reader-samples-ru.mjs",
     "reader-eval": "tsx --env-file-if-exists=.env scripts/reader-eval.ts"
   },
   "engines": {

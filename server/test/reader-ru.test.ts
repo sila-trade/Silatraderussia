@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateIn, readRows, titleOf } from "../src/reader/rules";
+import { applicantIn, dateIn, eaeuNumber, readRows, ruPlate, titleOf } from "../src/reader/rules";
 import type { TextLine } from "../src/reader/text";
 
 // Russian documents as Sila's reader takes them (reader/rules.ts): the labels, the goods table's headings, the titles,
@@ -16,6 +16,10 @@ describe("dates as Russian documents print them", () => {
     expect(dateIn("05.06.2026")).toEqual({ s: "2026-06-05", conf: 1 });
     // (a date with slashes still reads two ways where both could be a month: the sender checks it)
     expect(dateIn("05/06/2026")).toEqual({ s: "2026-06-05", conf: 0.6 });
+    // (a contract's day in quotes; "г." read by a scan as "r." against the year)
+    expect(dateIn("«22» августа 2026 г.")?.s).toBe("2026-08-22");
+    expect(dateIn("22 августа 2026r.")?.s).toBe("2026-08-22");
+    expect(dateIn("22.08.2026r.")?.s).toBe("2026-08-22");
   });
 });
 
@@ -73,5 +77,118 @@ describe("a Russian consignment note and a declaration of conformity", () => {
       line(699, 9.1, [["NSCM2609881", 46, 110], ["14.11.2026", 300, 350]]),
     ];
     expect(values(readRows("transport", BI))).toMatchObject({ number: "NSCM2609881", date: "2026-11-14" });
+  });
+});
+
+describe("a Russian declaration of conformity as printed", () => {
+  // (doconf-0 of the generated Russian set: the label broken over two lines, the applicant's name run on to the next)
+  const DC: TextLine[] = [
+    line(782.1, 15.0, [["ЕВРАЗИЙСКИЙ ЭКОНОМИЧЕСКИЙ СОЮЗ", 123, 473]]),
+    line(764.1, 15.0, [["ДЕКЛАРАЦИЯ О СООТВЕТСТВИИ", 158, 438]]),
+    line(740.1, 12.0, [["Регистрационный", 49, 162], ["ЕАЭС N RU Д-CN.РА01.В.12877/26", 189, 420]]),
+    line(725.9, 12.0, [["номер:", 49, 92]]),
+    line(708.6, 12.0, [["Заявитель:", 49, 119], ["ООО «Горизонт Трейд», ИНН 7802345673, Санкт-", 189, 501]]),
+    line(694.4, 12.0, [["Петербург", 189, 256]]),
+    line(677.1, 12.0, [["Изготовитель:", 49, 140], ["Ningbo Everbright Lighting Co., Ltd., No. 88 Jiangnan Road,", 189, 544]]),
+    line(568.4, 12.0, [["Дата регистрации:", 49, 169], ["15.03.2026", 189, 258]]),
+    line(551.1, 12.0, [["Действительна по:", 49, 169], ["01.10.2029 включительно", 189, 353]]),
+  ];
+
+  it("its number beside a label broken over two lines, its registration date and its term \"по\" a day", () => {
+    expect(values(readRows("certificate", DC))).toMatchObject({ number: "ЕАЭС N RU Д-CN.РА01.В.12877/26", date: "2026-03-15", validUntil: "2029-10-01" });
+  });
+
+  it("its issuer is its applicant, by name, without its numbers and address", () => {
+    expect(applicantIn(DC)?.s).toBe("ООО «Горизонт Трейд»");
+  });
+
+  it("a title over a row of headings is not a label broken over two lines", () => {
+    const T: TextLine[] = [
+      line(760, 12, [["Одобрение типа оборудования", 46, 220]]),
+      line(740, 7.5, [["Номер", 46, 80], ["Выдано", 174, 210], ["Действительно до", 303, 380]]),
+      line(729, 9.1, [["TA-26-08814", 46, 120], ["15.09.2026", 174, 224], ["14.09.2027", 303, 353]]),
+    ];
+    expect(values(readRows("certificate", T))).toMatchObject({ number: "TA-26-08814", validUntil: "2027-09-14" });
+  });
+});
+
+describe("a bilingual packing list as printed", () => {
+  // (pl-0 of the generated set: the number's label in both languages over two lines, its date beside it in one cell
+  // with its label, a section title over the goods, two-line headings)
+  const PL: TextLine[] = [
+    line(785.1, 12.0, [["Guangzhou Huatai Machinery Co., Ltd.", 46, 306]]),
+    line(763.4, 15.0, [["УПАКОВОЧНЫЙ ЛИСТ / PACKING LIST", 137, 458]]),
+    line(739.4, 12.0, [["Упаковочный лист № / Packing list", 49, 261], ["PL-26-02040", 288, 373], ["Дата / Date:", 385, 460], ["02.10.2026", 471, 540]]),
+    line(725.1, 12.0, [["No.:", 49, 73]]),
+    line(707.9, 12.0, [["Грузополучатель / Consignee:", 49, 237], ["ООО «Горизонт Трейд», Санкт-", 288, 485]]),
+    line(693.6, 12.0, [["Петербург", 288, 355]]),
+    line(672.6, 11.0, [["Товары / Goods", 46, 143]]),
+    line(654.6, 9.5, [["Наименование товара", 92, 214], ["Код ТН ВЭД", 269, 335], ["Кол-во", 356, 394], ["Вес нетто,", 412, 469], ["Вес брутто,", 480, 544]]),
+    line(643.4, 9.5, [["мест", 363, 388], ["кг", 435, 446], ["кг", 506, 518]]),
+    line(623.1, 12.0, [["Светильники светодиодные", 50, 229], ["9405110019", 264, 340], ["114", 379, 402], ["2 876", 436, 471], ["3 003", 511, 545]]),
+    line(608.9, 12.0, [["потолочные", 50, 127]]),
+    line(587.9, 12.0, [["Станки токарные с ЧПУ", 50, 200], ["8458110000", 264, 340], ["55", 387, 402], ["4 305", 436, 471], ["4 378", 511, 545]]),
+    line(566.9, 12.0, [["Итого", 50, 90], ["169", 377, 402], ["7 181", 433, 471], ["7 381", 508, 545]]),
+  ];
+
+  it("its number, its date, and each line's code, packages and weights under their two-line headings", () => {
+    const r = readRows("packing", PL);
+    expect(values(r)).toMatchObject({ number: "PL-26-02040", date: "2026-10-02" });
+    expect(r.lines?.map((l) => [l.desc?.value, l.hs?.value, l.packages?.value, l.netKg?.value, l.grossKg?.value])).toEqual([
+      ["Светильники светодиодные потолочные", "9405110019", 114, 2876, 3003],
+      ["Станки токарные с ЧПУ", "8458110000", 55, 4305, 4378],
+    ]);
+  });
+});
+
+describe("an EAEU certificate's or declaration's registration number", () => {
+  it("in the register's own letters, whatever script a scan's letters were read in", () => {
+    expect(eaeuNumber("EAЭC N RU Д-CN.PA01.B.12877/26")).toEqual({ s: "ЕАЭС N RU Д-CN.РА01.В.12877/26", guessed: false });
+    expect(eaeuNumber("ЕАЭС № RU Д-TR.РА03.В.12899/26")).toEqual({ s: "ЕАЭС N RU Д-TR.РА03.В.12899/26", guessed: false });
+    // (the mark read apart from it; "Б" read as "B" by the English model, which "В" also is: the sender checks it)
+    expect(eaeuNumber("RU C-CN.AБ10.B.01100/26")).toEqual({ s: "ЕАЭС RU С-CN.АБ10.В.01100/26", guessed: false });
+    expect(eaeuNumber("RU C-CN.AB10.B.01100/26")?.guessed).toBe(true);
+    // (a figure read as a letter is put right, and marked)
+    expect(eaeuNumber("EA3C N RU Д-CN.PA0I.B.1287O/26")).toEqual({ s: "ЕАЭС N RU Д-CN.РА01.В.12870/26", guessed: true });
+    expect(eaeuNumber("NTS-INV-26-0217")).toBeUndefined();
+    expect(eaeuNumber("RU C-CN.QQ10.B.01100/26")).toBeUndefined();
+  });
+});
+
+describe("a Russian registration plate", () => {
+  it("in Cyrillic, whatever script a scan's letters were read in; any other country's plate as printed", () => {
+    expect(["A123BC 78", "a123bc78", "AB1234 78", "Е777КХ 199 RUS"].map(ruPlate)).toEqual(["А123ВС 78", "А123ВС 78", "АВ1234 78", "Е777КХ 199"]);
+    expect(["34 ABC 117", "123 ABC 02", "A123BD 78"].map(ruPlate)).toEqual([undefined, undefined, undefined]);
+  });
+});
+
+describe("a scan's figures as Russian prints them", () => {
+  it("thousands set off by a space are one figure, a column's gap two", () => {
+    // (Sila's own OCR gives "12" and "876" as two words, a space apart; the description a column further on)
+    const word = (s: string, x0: number, x1: number) => ({ s, x: x0, y: 600, w: x1 - x0, h: 9, c: 0.95, word: true as const });
+    const CMR: TextLine[] = [
+      { page: 1, y: 610, text: "Вес брутто, кг Наименование груза", words: [word("Вес брутто, кг", 46, 120), word("Наименование груза", 200, 300)].map((w) => ({ ...w, y: 610 })) },
+      { page: 1, y: 598, text: "12 876 Станки токарные", words: [word("12", 46, 58), word("876", 62, 80), word("Станки", 200, 236), word("токарные", 240, 290)].map((w) => ({ ...w, y: 598 })) },
+    ];
+    expect(values(readRows("transport", CMR))).toMatchObject({ grossKg: 12876 });
+  });
+});
+
+describe("a photographed invoice's goods table", () => {
+  it("its codes' column found by its codes where the heading is misread, a heading hyphenated over two lines, one ending on a comma", () => {
+    // (inv-ru-5 of the generated set, photographed: "Код ТН ВЭД" read "Код TH Bon", "Кол-во" over two lines, "Сумма,"
+    // with nothing under it)
+    const INV: TextLine[] = [
+      line(533, 7.5, [["№", 49, 54], ["Наименование товара", 94, 193], ["Код TH Bon", 231, 294], ["Кол-", 309, 326], ["ЕД.", 338, 352], ["Цена,", 375, 400], ["Сумма,", 425, 460]]),
+      line(523, 7.5, [["во", 309, 320], ["изм.", 338, 357], ["USD", 380, 400]]),
+      line(507, 9.1, [["1", 49, 54], ["Светильники светодиодные", 65, 213], ["9405110019", 231, 293], ["729", 309, 326], ["шт", 334, 348], ["16,00", 380, 407], ["11 664,00", 420, 469]]),
+      line(494, 9.1, [["потолочные", 65, 128]]),
+      line(477, 9.1, [["2", 49, 54], ["Ткань хлопчатобумажная", 65, 200], ["5208320000", 231, 294], ["855", 309, 326], ["м", 335, 341], ["2,35", 386, 407], ["2009,25", 427, 470]]),
+      line(417, 9.1, [["Итого", 49, 80], ["13 673,25", 420, 469]]),
+    ];
+    expect(readRows("invoice", INV).lines?.map((l) => [l.desc?.value, l.hs?.value, l.qty?.value, l.unitPrice?.value, l.value?.value])).toEqual([
+      ["Светильники светодиодные потолочные", "9405110019", 729, 16, 11664],
+      ["Ткань хлопчатобумажная", "5208320000", 855, 2.35, 2009.25],
+    ]);
   });
 });

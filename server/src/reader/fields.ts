@@ -175,7 +175,8 @@ export type Outcome = { agreed: number; total: number; fields: Record<string, "a
 export function compare(type: DocType, r: Reading, stated: Entered & { consigneeName?: string; producerName?: string }): Outcome {
   const kind = entryKind(type);
   const fields: Outcome["fields"] = {};
-  if (!kind) return { agreed: 0, total: 0, fields };
+  // (a type with no table of its own, a contract or a transit declaration, is measured on the fields it is read for)
+  if (!kind && !scalarsOf(type).length) return { agreed: 0, total: 0, fields };
   // only the fields the type's reader is asked for: anything else on the form isn't the reader's to get right
   const lineAsked = new Set<string>(kind === "invoice" || kind === "packing" || kind === "origin" ? ONLY[type]?.lines ?? LINE_FIELDS[kind] : []);
   const put = (k: string, read: ReadValue | undefined, s: unknown) => {

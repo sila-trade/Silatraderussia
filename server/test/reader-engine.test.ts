@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { checked, drawSize, engineText, fitImage, MAX_SIDE, merged, ownWords, tsvWords, type Seen } from "../src/reader/engine";
+import { checked, drawSize, engineText, eraseRules, fitImage, MAX_SIDE, merged, mixedCode, nearTwins, ownWords, specksOf, tsvWords, unboxed, unevenLight, type Seen } from "../src/reader/engine";
 import { readRows } from "../src/reader/rules";
 import { linesOf, readingOrder, type Word } from "../src/reader/text";
 
@@ -45,6 +45,88 @@ describe("a scan read by both models", () => {
       seen("Ne", 100, 300, 20, 0.9), seen("NTS-26-0217", 140, 300, 160, 0.95)];
     const got = merged(ru, en).map((w) => [w.s, w.c]);
     expect(got).toEqual([["Получатель", 0.85], ["ООО", 1], ["COMMERCIAL", 1], ["INVOICE", 1], ["№", 1], ["NTS-26-0217", 1]]);
+  });
+});
+
+describe("a Russian scan's codes, short words and tables", () => {
+  it("a code mixing the scripts takes the letters only Cyrillic has from the Russian model, marked", () => {
+    expect(mixedCode("С-СN.АБ10.В.01100/26", "C-CN.AB10.B.01100/26")).toBe("C-CN.АБ10.B.01100/26");
+    // ("Д" the English model reads as "O", "N" the Russian one as "М", a zero as "О"; "ИМ" one Cyrillic run)
+    expect(mixedCode("Д-СМ.РАО1.В.12877/26", "O-CN.PA01.B.12877/26")).toBe("Д-CN.PA01.B.12877/26");
+    expect(mixedCode("99/ИМ-2026", "99/MM-2026")).toBe("99/ИМ-2026");
+    // (the same, or a difference neither reads a letter in: not one)
+    expect(mixedCode("NTS-26-0217", "NTS-26-0217")).toBeUndefined();
+    expect(mixedCode("С-СN.АБ10", "C-CN.AB1/")).toBeUndefined();
+    const got = merged([seen("№", 100, 100, 20, 0.9), seen("С-СN.АБ10.В.01100/26", 140, 100, 300, 0.7)], [seen("Ne", 100, 100, 20, 0.9), seen("C-CN.AB10.B.01100/26", 140, 100, 300, 0.9)]);
+    expect(got.map((w) => [w.s, w.c])).toEqual([["№", 1], ["C-CN.АБ10.B.01100/26", 0.7]]);
+  });
+
+  it("a code all of whose letters Cyrillic prints alike is as its line is, sure on a Latin line and marked on a Russian one", () => {
+    const ru = [seen("Разрешение", 100, 100, 160, 0.9), seen("86-4903/РС-26", 300, 100, 160, 0.8), seen("Permit", 100, 200, 100, 0.5), seen("86-4903/РС-26", 300, 200, 160, 0.8)];
+    const en = [seen("Pa3pewenne", 100, 100, 160, 0.4), seen("86-4903/PC-26", 300, 100, 160, 0.95), seen("Permit", 100, 200, 100, 0.95), seen("86-4903/PC-26", 300, 200, 160, 0.95)];
+    expect(merged(ru, en).map((w) => [w.s, w.c])).toEqual([["Разрешение", 0.85], ["86-4903/РС-26", 0.8], ["Permit", 1], ["86-4903/PC-26", 1]]);
+  });
+
+  it("a short Russian word the English model reads in Latin is the Russian model's between Russian words", () => {
+    const ru = [seen("Срок", 100, 100, 60, 0.9), seen("действия", 170, 100, 110, 0.9), seen("по:", 290, 100, 30, 0.6), seen("01.10.2029", 330, 100, 120, 0.9)];
+    const en = [seen("Cpok", 100, 100, 60, 0.3), seen("gencTBua", 170, 100, 110, 0.3), seen("no:", 290, 100, 30, 0.9), seen("01.10.2029", 330, 100, 120, 0.95)];
+    expect(merged(ru, en).map((w) => w.s)).toEqual(["Срок", "действия", "по:", "01.10.2029"]);
+  });
+
+  it("a Russian word read in its near twins, or a word both print alike, is in the script of its phrase", () => {
+    expect(nearTwins("Хоргос,", "Xoproc,")).toBe(true);
+    expect(nearTwins("Китай", "Kntan")).toBe(false);
+    // "Хоргос, Китай" in one cell; "ООО «Балтика»" in one, "Hoppa Lojistik" in the next on the same line
+    const ru = [seen("Хоргос,", 100, 100, 90, 0.7), seen("Китай", 200, 100, 70, 0.9), seen("ООО", 100, 200, 50, 0.9), seen("«Балтика»", 160, 200, 110, 0.9), seen("Норра", 600, 200, 70, 0.9), seen("Lоjistik", 680, 200, 90, 0.4)];
+    const en = [seen("Xoproc,", 100, 100, 90, 0.9), seen("Kntan", 200, 100, 70, 0.3), seen("OOO", 100, 200, 50, 0.9), seen("«Bantuka»", 160, 200, 110, 0.3), seen("Hoppa", 600, 200, 70, 0.9), seen("Lojistik", 680, 200, 90, 0.95)];
+    expect(merged(ru, en).map((w) => w.s)).toEqual(["Хоргос,", "Китай", "ООО", "«Балтика»", "Hoppa", "Lojistik"]);
+  });
+
+  it("a code the two read differently, Latin and Cyrillic, is the English model's where it is half sure, marked", () => {
+    const got = merged([seen("ТЯ-СМВ-26-1400", 100, 100, 200, 0.9)], [seen("TLT-CMR-26-1400", 100, 100, 200, 0.6)]);
+    expect(got.map((w) => [w.s, w.c])).toEqual([["TLT-CMR-26-1400", 0.6]]);
+  });
+
+  it("a table's rules read into words are no part of them", () => {
+    const w = (s: string) => seen(s, 0, 0, s.length * 10);
+    expect(unboxed(w("775|шт")).map((x) => [x.s, x.x0, x.x1])).toEqual([["775", 0, 30], ["шт", 40, 60]]);
+    expect(unboxed(w("|8413702100|")).map((x) => x.s)).toEqual(["8413702100"]);
+    expect(["412,00]", "300,00)", "(Incoterms", "USD|", "|"].flatMap((s) => unboxed(w(s)).map((x) => x.s))).toEqual(["412,00", "300,00", "(Incoterms", "USD"]);
+  });
+});
+
+describe("a scan's or a photo's page made ready to read", () => {
+  /** a grey page of w × h pixels drawn by `ink` (x, y → 0 to 255), written as a PNG */
+  const page = async (w: number, h: number, ink: (x: number, y: number) => number) => {
+    const { default: sharp } = await import("sharp");
+    const buf = Buffer.alloc(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) buf[y * w + x] = ink(x, y);
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sila-page-")), "p.png");
+    await sharp(buf, { raw: { width: w, height: h, channels: 1 } }).png().toFile(file);
+    return file;
+  };
+  const block = (x: number, y: number, x0: number, y0: number, x1: number, y1: number) => x >= x0 && x < x1 && y >= y0 && y < y1;
+
+  it("counts a scan's specks, not its letters", async () => {
+    // (a letter-sized mark, and one dot in every 400 pixels)
+    const speckled = await page(400, 400, (x, y) => (block(x, y, 50, 50, 70, 80) ? 20 : (x * 7 + y * 13) % 400 === 0 ? 40 : 250));
+    const clean = await page(400, 400, (x, y) => (block(x, y, 50, 50, 70, 80) ? 20 : 250));
+    expect(await specksOf(speckled)).toBeGreaterThan(300);
+    expect(await specksOf(clean)).toBe(0);
+  });
+
+  it("tells a photo's light falling off across the page from a scan's even paper", async () => {
+    expect(await unevenLight(await page(600, 800, (x) => 250 - Math.round((x / 600) * 90)))).toBeGreaterThan(25);
+    expect(await unevenLight(await page(600, 800, () => 245))).toBe(0);
+  });
+
+  it("takes out a table's rules and leaves its letters", async () => {
+    const { default: sharp } = await import("sharp");
+    // an A4 page's width at 150 dpi: a rule across it, one down it, and a capital letter's stroke (12 pt) between them
+    const W = 1240, file = await page(W, 900, (x, y) => (block(x, y, 20, 600, 1220, 603) || block(x, y, 600, 20, 603, 880) || block(x, y, 100, 100, 106, 125) ? 30 : 245));
+    expect(await eraseRules(file)).toBeGreaterThan(0);
+    const { data } = await sharp(file).greyscale().raw().toBuffer({ resolveWithObject: true });
+    expect([data[601 * W + 200], data[200 * W + 601], data[110 * W + 103]]).toEqual([255, 255, 30]);
   });
 });
 
