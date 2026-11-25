@@ -175,7 +175,7 @@ export function Guide({ s, me, onOpen }: { s: Shipment; me: Me; onOpen: (key: st
       <ReturnGuarantee s={s} me={me} open={returning} onClose={() => setReturning(false)} />
       {asking && <AnotherBank s={s} me={me} onClose={() => setAsking(false)} />}
       {canRecordGuarantee(me.st, s, me.actor) && <RecordGuarantee s={s} me={me} open={guaranteeing} onClose={() => setGuaranteeing(false)} />}
-      {canRecordDutyExempt(me.st, s, me.actor) && exempting && <RecordIndustry s={s} me={me} open onClose={() => setExempting(null)} basis={exempting === "industry" ? "industry" : undefined} />}
+      {exempting && (exempting === "industry" ? canRecordIndustry(me.st, s, me.actor) : canRecordDutyExempt(me.st, s, me.actor)) && <RecordIndustry s={s} me={me} open onClose={() => setExempting(null)} basis={exempting === "industry" ? "industry" : undefined} />}
     </Card>
   );
 }
