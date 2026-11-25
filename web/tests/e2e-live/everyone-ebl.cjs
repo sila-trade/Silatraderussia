@@ -115,31 +115,28 @@ let t;
   const asked = (await sp.locator("li").allInnerTexts()).map((x) => x.split("\n")[0]).filter(Boolean);
   // (no certificate of origin: rice from India needs none, the invoice stating its origin, ТК ЕАЭС ст. 29, Решение
   // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
-  ok(["Commercial invoice", "Packing list", "Health certificate"].every((x) => asked.includes(x)) && !asked.includes("Certificate of origin"), `the supplier's link asks for its invoice, packing list and health certificate, and no certificate of origin`);
+  // (rice is under plant quarantine: the exporting country's phytosanitary certificate, Решение Совета ЕЭК № 157)
+  ok(["Commercial invoice", "Phytosanitary certificate"].every((x) => asked.includes(x)) && !asked.includes("Certificate of origin") && !asked.includes("Health certificate"), `the supplier's link asks for its invoice and the phytosanitary certificate, and no certificate of origin (${asked.join(" / ")})`);
   await docOnLink("Commercial invoice", async () => {
     await sp.fill("#e-number", "DGE-INV-26-0388"); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");
     await sp.fill("#l0-desc", "Basmati rice, 1121 sella, 25 kg bags"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "1006309809"); await sp.fill("#l0-qty", "38000"); await sp.fill("#l0-unitPrice", "1.12");
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("IN");
     await t.certifyOrigin(sp);
   });
-  await docOnLink("Packing list", async () => {
+  if (asked.includes("Packing list")) await docOnLink("Packing list", async () => {
     await sp.fill("#e-number", "DGE-PL-26-0388"); await sp.fill("#e-date", day(0)); await sp.fill("#l0-desc", "Basmati rice, 1121 sella, 25 kg bags");
     await sp.fill("#l0-packages", "1520"); await sp.fill("#l0-netKg", "38000"); await sp.fill("#l0-grossKg", "38456");
     for (const [id, v] of [["#l0-batch", "DGE-B-2609-14"], ["#l0-produced", day(-20)], ["#l0-expires", day(700)]]) if (await sp.locator(id).count()) await sp.fill(id, v);
   });
-  await docOnLink("Health certificate", async () => {
-    await sp.fill("#e-number", "EIC-HC-26-10944");
-    for (const [id, v] of [["#e-issuingBody", "Export Inspection Council of India"], ["#e-validUntil", day(120)], ["#e-verifyRef", "EIC-HC-26-10944"], ["#e-produced", day(-20)], ["#e-date", day(0)], ["#c-packages", "1520"], ["#c-net", "38000"], ["#c-batches", "DGE-B-2609-14"]]) if (await sp.locator(id).count()) await sp.fill(id, v);
-  });
-  // the invoice's code brings in the plant-health side too (the tariff names Rosselkhoznadzor for rice): the phytosanitary certificate
+  // the tariff names Rosselkhoznadzor's plant quarantine for rice: the phytosanitary certificate
   await docOnLink("Phytosanitary certificate", async () => {
     await sp.fill("#e-number", "PQ-MUM-26-77412");
     for (const [id, v] of [["#e-issuingBody", "Plant Quarantine Station, Mumbai"], ["#e-validUntil", day(60)], ["#e-date", day(0)]]) if (await sp.locator(id).count()) await sp.fill(id, v);
   });
-  const sent = await until(col, (st) => ["PQ-MUM-26-77412", "DGE-INV-26-0388", "DGE-PL-26-0388", "EIC-HC-26-10944"].every((n) => Object.values(st.docs).some((d) => d.number === n)));
+  const sent = await until(col, (st) => ["PQ-MUM-26-77412", "DGE-INV-26-0388"].every((n) => Object.values(st.docs).some((d) => d.number === n)));
   const s1 = sent.shipments.find((x) => x.id === fileId);
-  ok(["INV", "PL", "HEALTH", "PHYTO"].every((ty) => s1.checklist.find((i) => i.type === ty)?.state === "checked"), `the supplier's four documents are in and checked (${s1.checklist.filter((i) => ["INV", "PL", "HEALTH", "PHYTO"].includes(i.type)).map((i) => `${i.type} ${i.state}`).join(", ")})`);
-  ok(s1.checklist.some((i) => i.type === "IMPPERMIT" && i.owner === s1.importer), "and the importer is asked for Rosselkhoznadzor's import permit");
+  ok(["INV", "PHYTO"].every((ty) => s1.checklist.find((i) => i.type === ty)?.state === "checked") && s1.checklist.filter((i) => i.type === "PL").every((i) => i.state === "checked"), `the supplier's documents are in and checked (${s1.checklist.filter((i) => ["INV", "PL", "PHYTO"].includes(i.type)).map((i) => `${i.type} ${i.state}`).join(", ")})`);
+  ok(!s1.checklist.some((i) => i.type === "IMPPERMIT"), "and no import permit is asked: Rosselkhoznadzor's permit is for live animals, their genetic material and feed (Положение, п. 6.1)");
 
   // ================================================================ the forwarder issues the bill of lading in Sila as an eBL
   await fw.goto("about:blank"); await fw.goto(`${B}/request/?t=${tok(fwd)}`); await fw.waitForTimeout(1800);

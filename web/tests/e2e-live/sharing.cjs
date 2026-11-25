@@ -93,7 +93,7 @@ let t;
   ok(!!l2 && /Asked of you/.test(second2) && !/Ningbo|Oceanlink|bill of lading/i.test(second2), `the second supplier's link shows nothing of the first supplier, its forwarder or the bill (${second2.slice(0, 160).replace(/\s+/g, " ")})`);
 
   // ---- financed by trust receipt on a credit; the bank's decision recorded from its letter
-  const desks = await opening({ name: "Foshan Grand Office Furniture Co., Ltd.", email: "export@grandoffice.example", country: "CN", codes: ["9403301100"], terms: /^CFR/, pay: /^Letter of credit/, finance: /^trust receipt/ });
+  const desks = await opening({ name: "Foshan Grand Office Furniture Co., Ltd.", email: "export@grandoffice.example", country: "CN", codes: ["9403301100"], terms: /^CFR/, pay: /^Letter of credit/, finance: /^Import loan against a trust receipt/ });
   st = await until(col, (x) => !!fileOf(x, desks));
   ok(fileOf(st, desks)?.financing?.kind === "trust_receipt", `the importer asks for trust receipt as it opens the file (${JSON.stringify(fileOf(st, desks)?.financing)})`);
   // (the bank's decision needs its bank named on the file: the importer names Volga Credit Bank, asking it for the credit)
