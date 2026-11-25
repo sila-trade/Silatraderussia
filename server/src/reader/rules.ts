@@ -1090,6 +1090,10 @@ export function readLines(type: DocType, lines: TextLine[]): Reading {
   const kind = entryKind(type) ?? "paper", generic = !entryKind(type);
   // (what the type states beyond its kind's usual fields, read where asked: a transfer's account, a delivery order's free time)
   const reading = readRows(kind, lines, generic ? (TYPE_NO[type] ? either(TYPE_NO[type]!, GENERIC_NO) : GENERIC_NO) : TYPE_NO[type], scalarsOf(type).filter((k) => !SCALARS[kind].includes(k)), ENDS_AT_DELIVERY.includes(type));
+  // an EAEU certificate's or declaration's number is in its register's form ("ЕАЭС RU С-…", before 2016 "ТС RU Д-…"):
+  // a number in any other is another paper's its text cites ("Протокола испытаний № 7807/31"), for the sender to check
+  if ((type === "COC" || type === "DOCONF") && reading.number && !/(?:ЕАЭС|EAЭC|ТС|TC)\s*(?:N|№)?\s*(?:RU|BY|KZ|KG|AM)\b/u.test(String(reading.number.value)))
+    reading.number = rv(reading.number.value, Math.min(0.6, reading.number.confidence));
   // a declaration of conformity's issuer on its form is its applicant (APPLICANT), whatever the page's head guessed
   if (type === "DOCONF") { const a = applicantIn(lines); if (a) reading.issuingBody = rv(a.s, Math.min(WAY[a.way], a.conf)); }
   // a bank's request for payment says in its text by when it is to be paid (or its draft accepted)
@@ -1502,7 +1506,10 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     const v = no.s.split(/\s{2,}|\t/)[0].replace(/^(?:#|n[°º]|(?:no|nr)\.|(?:no|nr)(?=[\s:]))\s*[:.]?\s*/i, "").replace(/\s+(?:от|dated|of)\s+[«"]?\d{1,2}\b.*$/iu, "").trim();
     // (an EAEU certificate's or declaration's number in the register's own letters, its figures marked where a letter stood)
     const eaeu = eaeuNumber(v);
-    put("number", eaeu?.s ?? v, no.way, eaeu?.guessed ? Math.min(0.85, no.conf) : no.conf);
+    // (a space between two figures inside a reference, "26C4146A7 154/00673", is a scan's split word as often as the
+    // number's own: the sender checks it; an air waybill's and an EAEU number's spaces are their formats')
+    const split = !eaeu && no.way !== "checked" && /\d\s+\d/.test(v);
+    put("number", eaeu?.s ?? v, no.way, eaeu?.guessed || split ? Math.min(0.85, no.conf) : no.conf);
     // a customs declaration's registration number holds the day it was registered (box A: office/DDMMYY/number)
     const dt = DT_NO.exec(v)?.[0].split("/")[1];
     const day = dt && `20${dt.slice(4, 6)}-${dt.slice(2, 4)}-${dt.slice(0, 2)}`;
@@ -1741,7 +1748,18 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     }
     // ("Issued by Nord Air Freight, as agent for the carrier": the capacity it signs in is no part of its name, and an
     // agent's name for the carrier's is for the sender to confirm)
-    else if (k === "issuingBody") { const agent = /,?\s+(?:as\s+)?agents?\s+(?:for|of|on behalf of)\s+(?:the\s+)?(?:carrier|airline|master|shipper|owners?)\b.*$/i; const named = LEGAL_FORM.test(f.s.trim()) ? companyNameOf(f.s) : f.s; put(k, named.replace(agent, "").replace(ACCREDITATION, "").replace(/[,;]\s*$/, "").trim(), f.way, agent.test(f.s) ? Math.min(0.7, f.conf) : f.conf); }
+    else if (k === "issuingBody") {
+      // (a carrier's or a body's name that doesn't end in its legal form, a short line of words under it in its box: the
+      // name may run on there, a scan having set its last words apart, "Anadolu Uluslararasi Nakliyat" over "ve"; the
+      // sender checks it)
+      const at = rows.findIndex((x) => x.cells.some((c) => c.s.includes(f!.s.trim()))), c = rows[at]?.cells.find((x) => x.s.includes(f!.s.trim()));
+      const under = c && rows[at + 1] && rows[at + 1].page === rows[at].page && Math.abs(rows[at].y - rows[at + 1].y) < 1.8 * rows[at].h ? rows[at + 1].cells.find((x) => overlap(x, c) > 0) : undefined;
+      // (or its legal form left in the next cell on its line, a word between read onto another: "Anadolu Uluslararasi
+      // Nakliyat" beside "Lojistik A.S.")
+      const next = c && rows[at].cells.find((x) => x.x0 > c.x1 && x.x0 - c.x1 < 4 * rows[at].h);
+      if ((under && !endsInForm(f.s) && !/\d/.test(under.s) && under.s.trim().split(/\s+/).length <= 3 && !labelish(under.s) && /\p{L}/u.test(under.s) && !/^\p{Lu}[\p{L}-]+,/u.test(under.s.trim()))
+        || (next && !endsInForm(f.s) && /(?:^|\s)([aа]\.?\s?[sşѕ$]\.?|ltd\.?|llc|gmbh|co\.|inc\.?|corp\.?|s\.?a\.?|ооо|ао)\s*$/iu.test(next.s.trim()) && !labelish(next.s))) f = { ...f, conf: Math.min(f.conf, 0.85) };
+      const agent = /,?\s+(?:as\s+)?agents?\s+(?:for|of|on behalf of)\s+(?:the\s+)?(?:carrier|airline|master|shipper|owners?)\b.*$/i; const named = LEGAL_FORM.test(f.s.trim()) ? companyNameOf(f.s) : f.s; put(k, named.replace(agent, "").replace(ACCREDITATION, "").replace(/[,;]\s*$/, "").trim(), f.way, agent.test(f.s) ? Math.min(0.7, f.conf) : f.conf); }
     // (a vehicle box's plates, not its words about them: the trailer's kind and the country it is registered in, "Truck
     // 4721 RSB, reefer trailer 2290 KDS (Saudi Arabia)", ran past what the plate field holds; manual run 6, M91)
     // (a province in its brackets is the plate's own: "21 E 44817 (Erbil)")

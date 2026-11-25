@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { checked, drawSize, engineText, eraseRules, fitImage, MAX_SIDE, merged, mixedCode, nearTwins, ownWords, specksOf, tsvWords, unboxed, unevenLight, type Seen } from "../src/reader/engine";
+import { checked, drawSize, engineText, eraseRules, fitImage, leanOf, MAX_SIDE, merged, mixedCode, nearTwins, ownWords, specksOf, tsvWords, unboxed, unevenLight, type Seen } from "../src/reader/engine";
 import { readRows } from "../src/reader/rules";
 import { linesOf, readingOrder, type Word } from "../src/reader/text";
 
@@ -118,6 +118,19 @@ describe("a scan's or a photo's page made ready to read", () => {
   it("tells a photo's light falling off across the page from a scan's even paper", async () => {
     expect(await unevenLight(await page(600, 800, (x) => 250 - Math.round((x / 600) * 90)))).toBeGreaterThan(25);
     expect(await unevenLight(await page(600, 800, () => 245))).toBe(0);
+  });
+
+  it("measures how far a photographed page's columns lean once its lines are level", async () => {
+    const { default: sharp } = await import("sharp");
+    // a page of ruled boxes and text, its columns leaning 0.025 to the right down the page, as a photo from the side
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1600"><rect width="100%" height="100%" fill="#fff"/>
+      <g stroke="#000" stroke-width="3">${[100, 500, 900, 1140].map((x) => `<line x1="${x}" y1="100" x2="${x}" y2="1500"/>`).join("")}${[100, 500, 900, 1300, 1500].map((y) => `<line x1="100" y1="${y}" x2="1140" y2="${y}"/>`).join("")}</g>
+      <g font-family="DejaVu Sans" font-size="30">${Array.from({ length: 12 }, (_, i) => `<text x="120" y="${160 + i * 100}">Строка ${i + 1} / Line ${i + 1}</text>`).join("")}</g></svg>`;
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sila-lean-")), "p.png");
+    await sharp(Buffer.from(svg)).affine([[1, 0.025], [0, 1]], { background: "#ffffff" }).png().toFile(file);
+    expect(Math.abs((await leanOf(file)) - 0.025)).toBeLessThan(0.004);
+    await sharp(Buffer.from(svg)).png().toFile(file);
+    expect(Math.abs(await leanOf(file))).toBeLessThan(0.004);
   });
 
   it("takes out a table's rules and leaves its letters", async () => {

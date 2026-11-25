@@ -337,6 +337,39 @@ export async function upright(file: string): Promise<number> {
   return turn;
 }
 
+/**
+ * How far a page's columns lean once its lines are level (a photo taken a little from the side: its verticals slant
+ * where its lines don't), as x shifted per pixel down the page: the lean at which its ink falls into the sharpest
+ * columns, each dark pixel projected across at that lean (the margins, a table's rules and edges, the letters' stems).
+ */
+export async function leanOf(file: string): Promise<number> {
+  const { default: sharp } = await import("sharp");
+  const { data, info } = await sharp(file).greyscale().resize({ width: 800 }).raw().toBuffer({ resolveWithObject: true });
+  const xs: number[] = [], ys: number[] = [];
+  for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) if (data[y * info.width + x] < 110) { xs.push(x); ys.push(y - info.height / 2); }
+  if (xs.length < 500) return 0;
+  const score = (k: number) => {
+    const bins = new Float64Array(info.width * 2);
+    for (let i = 0; i < xs.length; i++) { const b = Math.round(xs[i] - ys[i] * k + info.width / 2); if (b >= 0 && b < bins.length) bins[b]++; }
+    let s = 0; for (const n of bins) s += n * n; return s;
+  };
+  let best = 0, top = score(0);
+  for (let k = -0.06; k <= 0.0601; k += 0.004) { const v = score(k); if (v > top) { top = v; best = k; } }
+  for (let k = best - 0.004; k <= best + 0.004; k += 0.001) { const v = score(k); if (v > top) { top = v; best = k; } }
+  return Math.round(best * 1000) / 1000;
+}
+
+/** A page whose columns lean (leanOf) set upright, its lines kept level: a table's columns and a form's boxes stand one
+ * under another again, as the rules read them (a photographed invoice read 10 of its 19 fields, 16 set upright). */
+async function unlean(file: string) {
+  const k = await leanOf(file).catch(() => 0);
+  if (Math.abs(k) < 0.008) return;
+  const { default: sharp } = await import("sharp");
+  // x' = x - k·y: the page sheared back, on a canvas sharp widens to hold all of it
+  await sharp(file).affine([[1, -k], [0, 1]], { background: "#ffffff" }).png().toFile(`${file}.lean.png`);
+  await fs.rename(`${file}.lean.png`, file);
+}
+
 /** A scan's page made level (skewOf) where it is turned enough to split a table's rows. */
 async function level(file: string) {
   const deg = await skewOf(file).catch(() => 0);
@@ -494,7 +527,7 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
           const k = pt ? size.w / pt.w : DPI / 72;
           const stored = pt && own?.raw[p - 1] ? ownWords(own.raw[p - 1], pt.h, k) : [];
           // (a page with no text of its own is a scan, perhaps turned: a quarter or a half, or a little)
-          if (!stored.length) { await upright(`${out}.png`); await level(`${out}.png`); }
+          if (!stored.length) { await upright(`${out}.png`); await level(`${out}.png`); await unlean(`${out}.png`); }
           const uneven = !stored.length && (await prepare(`${out}.png`));
           const { home, en } = await readImage(`${out}.png`, uneven);
           lines.push(...asLines(p, stored.length ? checked(home, en, stored) : merged(home, en), k, size.h, size.w));
@@ -515,6 +548,7 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
         await img.resize(fitImage(w, h)).grayscale().png().toFile(file);
         await upright(file);
         await level(file);
+        await unlean(file);
         const uneven = await prepare(file);
         const size = pngSize(await fs.readFile(file));
         if (!size) continue;
