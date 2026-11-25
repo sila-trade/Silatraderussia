@@ -57,7 +57,8 @@ describe("on the files", () => {
     const s = beef(st);
     const [g] = standingOf(st, s, st.orgs.rsn).groups;
     expect(g.group.id).toBe("meat");
-    expect(g.missing.map((p) => p.doc)).toEqual(["VET"]);
+    // (the exporting country's certificate, on Rosselkhoznadzor's import permit: Положение о ветконтроле, п. 6.1, 6.3)
+    expect(g.missing.map((p) => p.doc)).toEqual(["VET", "IMPPERMIT"]);
     expect(g.tests).toBe("if-sampled");
     expect(g.testing.ru).toMatch(/системе управления рисками/);
     expect(g.held).toBeUndefined();

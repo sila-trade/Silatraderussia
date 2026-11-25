@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customsFee, importVat, IMPORT_VAT_RATE } from "@core/payments";
+import { customsFee, importVat, IMPORT_VAT_RATE, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
 
 // The customs payments besides the duty: import VAT at 22 % (НК РФ ст. 164 п. 3, 425-ФЗ) on the value with the duty, and
 // the customs fee by the declaration's customs value (ПП РФ от 28.11.2024 № 1637, п. 1, from 1 January 2026), each at its
@@ -7,8 +7,17 @@ import { customsFee, importVat, IMPORT_VAT_RATE } from "@core/payments";
 
 describe("the customs fee, by the declaration's customs value in roubles", () => {
   it("at each step of the scale, the edge in the lower step", () => {
-    expect([1, 200_000, 200_000.01, 450_000, 450_000.01, 1_200_000, 1_200_000.01, 2_700_000, 4_200_000, 5_500_000, 5_500_000.01, 10_000_000, 10_000_000.01].map(customsFee))
+    expect([1, 200_000, 200_000.01, 450_000, 450_000.01, 1_200_000, 1_200_000.01, 2_700_000, 4_200_000, 5_500_000, 5_500_000.01, 10_000_000, 10_000_000.01].map((v) => customsFee(v)))
       .toEqual([1_231, 1_231, 2_462, 2_462, 4_924, 4_924, 13_541, 13_541, 18_465, 21_344, 49_240, 49_240, 73_860]);
+  });
+
+  it("the top fee where any of the goods is radio-electronics on the list, whatever the value (п. 4, приложение № 1)", () => {
+    // a Wi-Fi router (8517 62 000) and a laptop (8471): the list's; furniture isn't
+    expect(customsFee(150_000, ["8517620009"])).toBe(73_860);
+    expect(customsFee(150_000, ["9403301100", "8471300000"])).toBe(73_860);
+    expect(customsFee(150_000, ["9403301100"])).toBe(1_231);
+    // (a code the list names only at its own level: a smartwatch's 8517 62 000 is in, a telephone set's 8517 11 isn't)
+    expect(customsFee(150_000, ["8517110000"])).toBe(1_231);
   });
 });
 
@@ -17,5 +26,16 @@ describe("import VAT", () => {
     expect(IMPORT_VAT_RATE).toBe(0.22);
     expect(importVat(800_000, 80_000)).toBe(193_600);
     expect(importVat(1000.5, 0)).toBe(220.11);
+  });
+});
+
+describe("the reduced rate, on the Government's lists (НК РФ ст. 164 п. 2; Постановление № 908)", () => {
+  it("10 % on a line the food or children's goods list names whole; 22 % on one it names only in part, or not at all", () => {
+    expect(REDUCED_VAT_RATE).toBe(0.1);
+    // milled rice (1006), pollock fillets (0304 75), milk powder (0402): the list's
+    for (const hs of ["1006309809", "0304750000", "0402101100"]) expect(vatRateOn(hs)).toBe(0.1);
+    // salmon fillets (0304 41, "кроме филе семги"), sweet biscuits (1905 31, under "из"): in part; coffee, furniture: not at all
+    for (const hs of ["0304410000", "1905319900", "0901210000", "9403301100", undefined]) expect(vatRateOn(hs)).toBe(0.22);
+    expect(importVat(100_000, 10_000, vatRateOn("1006309809"))).toBe(11_000);
   });
 });

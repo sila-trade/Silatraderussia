@@ -5993,7 +5993,7 @@ export function setIndustry(st: State, a: Actor, cert: { ref: string; on: string
   need(ref, "no_ref", "Give the certificate's number, as Minpromtorg issued it", "Укажите номер документа, как он выдан");
   need(!Number.isNaN(Date.parse(cert.on)) && homeDay(cert.on) <= homeDay(t), "bad_day", "Give the day Minpromtorg issued it, up to today", "Укажите дату выдачи — не позже сегодняшнего дня");
   const codes = [...new Set(cert.codes.map((c) => c.replace(/\D/g, "")).filter(Boolean))];
-  need(codes.length > 0 && codes.length <= 300 && codes.every((c) => c.length >= 4 && c.length <= 12), "bad_codes", "Give the tariff codes or headings it lists, each of 4 to 12 digits", "Укажите перечисленные в нем коды или товарные позиции, каждый из 4–10 цифр");
+  need(codes.length > 0 && codes.length <= 300 && codes.every((c) => c.length >= 4 && c.length <= 10), "bad_codes", "Give the tariff codes or headings it lists, each of 4 to 10 digits", "Укажите перечисленные в нем коды или товарные позиции, каждый из 4–10 цифр");
   o.industry = { ref, on: new Date(cert.on).toISOString(), codes, by: a.person, at: t };
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setIndustry.gave", { ref: { code: ref }, count: { n: codes.length } })));
 }

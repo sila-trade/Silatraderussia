@@ -458,7 +458,7 @@ export const GOODS: Record<Goods, { name: Bi; examples?: Bi; hs: string[]; agenc
 export const GOODS_ORDER: Goods[] = ["general", "food", "meat", "agri", "medical", "regulated", "radio", "chemicals"];
 
 /** The fields Sila may read with low confidence, in each language. */
-export const READ_FIELD: Record<string, Bi> = { "country of origin": b("country of origin", "страна происхождения"), "legalisation stamp": b("legalisation stamp", "штамп легализации") };
+export const READ_FIELD: Record<string, Bi> = { "country of origin": b("country of origin", "страна происхождения"), "issuer's stamp": b("issuer's stamp", "печать выдавшего органа") };
 export const readField = (f: string): Bi => READ_FIELD[f] ?? b(f);
 
 // the law each baseline rule rests on: the documents that confirm what the declaration states (ТК ЕАЭС ст. 108), the
@@ -466,9 +466,9 @@ export const readField = (f: string): Bi => READ_FIELD[f] ?? b(f);
 // documents of origin (and customs' control of origin, ст. 314); the bill of lading and the goods' delivery against it
 // under the Merchant Shipping Code
 const S = {
-  docs: b("EAEU Customs Code, Art. 108: the documents confirming what the customs declaration states", "ТК ЕАЭС, ст. 108: документы, подтверждающие сведения, заявленные в таможенной декларации"),
   invoice: b("EAEU Customs Code, Art. 108(1)(1): the documents of the transaction, the contract and the commercial invoice", "ТК ЕАЭС, ст. 108 п. 1 подп. 1: документы, подтверждающие совершение сделки с товарами (контракт, инвойс)"),
-  instr43: b("EAEU Customs Code, Arts. 108(1)(5) and 314: the documents of origin, and customs' control of origin", "ТК ЕАЭС, ст. 108 п. 1 подп. 5 и ст. 314: документы о происхождении товаров и таможенный контроль происхождения"),
+  commercial: b("EAEU Customs Code, Art. 108(1)(1): the other commercial documents the declarant has, the packing list and the weight certificate among them", "ТК ЕАЭС, ст. 108 п. 1 подп. 1: иные коммерческие документы, имеющиеся в распоряжении декларанта, в том числе упаковочный лист и сертификат веса"),
+  origin: b("EAEU Customs Code, Arts. 108(1)(5) and 314: the documents of origin, and customs' control of origin", "ТК ЕАЭС, ст. 108 п. 1 подп. 5 и ст. 314: документы о происхождении товаров и таможенный контроль происхождения"),
   mandate: b("EAEU Customs Code, Arts. 401 and 108(1)(3): the customs representative acts in the declarant's name under their contract, on the document of its authority", "ТК ЕАЭС, ст. 401 и ст. 108 п. 1 подп. 3: таможенный представитель действует от имени и по поручению декларанта на основании договора; документ, подтверждающий его полномочия"),
   bl: b("Merchant Shipping Code, Arts. 142 and 144: the bill of lading; EAEU Customs Code, Art. 108(1)(2): the transport documents", "КТМ РФ, ст. 142, 144: коносамент; ТК ЕАЭС, ст. 108 п. 1 подп. 2: транспортные (перевозочные) документы"),
   order: b("Merchant Shipping Code, Arts. 147 and 160: the goods are delivered against the bill of lading; the delivery order is the line's release of them", "КТМ РФ, ст. 147, 160: груз выдается по коносаменту; деливери-ордер — распоряжение линии о выдаче груза"),
@@ -491,10 +491,10 @@ export const RULES: Rule[] = [
     note: b("Detailed: each line's goods by HS code, quantity and value, in its currency and on its Incoterms rule", "Подробный: товары каждой позиции с кодом ТН ВЭД, количеством и стоимостью в своей валюте и на своем базисе Инкотермс") },
   // (asked as the file opens, with the supplier's other documents; it comes off once the invoice gives each line's packages
   // and weights, but for food, an invoice shipped in parts or a credit that calls for it: packingListOwed)
-  { id: "B-PL", layer: "baseline", type: "PL", owner: "exporter", due: "before_shipping", when: { bulk: false }, active: true, source: S.instr43,
+  { id: "B-PL", layer: "baseline", type: "PL", owner: "exporter", due: "before_shipping", when: { bulk: false }, active: true, source: S.commercial,
     note: b("Packages and weights per line, stamped. Not needed where the invoice gives each line's packages and gross and net weight, but for food, an invoice shipped in parts or a credit that calls for it", "Места и вес по позициям, с печатью. Не нужен, если в инвойсе указаны места, вес брутто и нетто каждой позиции, кроме продовольствия, инвойса, отгружаемого частями, или аккредитива, который его требует") },
   // (bulk has no packages: the seller's weight certificate, from the draft survey or the shore scale, gives its weight)
-  { id: "B-WEIGHT", layer: "baseline", type: "WEIGHT", owner: "exporter", due: "before_shipping", when: { bulk: true }, active: true, source: S.docs,
+  { id: "B-WEIGHT", layer: "baseline", type: "WEIGHT", owner: "exporter", due: "before_shipping", when: { bulk: true }, active: true, source: S.commercial,
     note: b("The weight shipped in bulk, by draft survey or weighbridge, signed by whoever weighed it", "Вес навалочного груза по драфт-сюрвею или на весах, подписанный тем, кто взвешивал") },
   // the foreign trade contract the goods are bought under, with its specification: the declaration states its number and
   // date and rests on it (ТК ЕАЭС ст. 108 п. 1 пп. 1); a contract of 3 million roubles or more is registered with the
@@ -509,7 +509,7 @@ export const RULES: Rule[] = [
   // (customs needs none for goods of other origins: the invoice states each line's origin, its exporter's signature
   // certifying it, ТК ЕАЭС ст. 108; one names the producer, whose own anti-dumping rate is lower than the rate for the others: on
   // the lines a measure covers, from the countries it names, while it is in force)
-  { id: "O-COO", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", active: true, source: S.instr43,
+  { id: "O-COO", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", active: true, source: S.origin,
     // (only where the measure names producers for the origin: one rate for all of them makes the producer's name moot)
     when: { trigger: { any: ANTI_DUMPING.filter((m) => namedOrigins(m).length).map((m) => ({ all: [{ hs: m.hs }, ...(m.except ? [{ not: { hs: m.except } }] : []), { country: namedOrigins(m) }, { from: m.from },
       ...(m.until ? [{ not: { from: addDay(m.until) } }] : [])] })) } },
@@ -517,7 +517,7 @@ export const RULES: Rule[] = [
     optional: b("It names the producer: an anti-dumping duty in force on these goods is lower for the producers its instruction names", "Называет производителя: действующая на эти товары антидемпинговая пошлина ниже для производителей, названных в ее инструкции") },
   // (an invoice that doesn't give each line's origin doesn't stand for the certificate:
   // one is asked once such an invoice is in, and comes off while unsent once a corrected one does, engine.ts reorigin)
-  { id: "O-COO-INV", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", when: { origin: "other", invoiceUncertified: true }, active: true, source: S.instr43,
+  { id: "O-COO-INV", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", when: { origin: "other", invoiceUncertified: true }, active: true, source: S.origin,
     note: b("The invoice doesn't give each line's origin: a certificate of origin from the chamber of commerce states it. Not needed once a corrected invoice does", "В инвойсе не указано происхождение каждой позиции: его указывает сертификат о происхождении торговой палаты. Не нужен, если исправленный инвойс это указывает") },
   // the tariff preference on goods of a developing or least developed country that the Commission's list covers
   // (Договор о ЕАЭС ст. 36): its proof is a certificate of origin on form A from the country's authorised body, or for a
@@ -531,14 +531,14 @@ export const RULES: Rule[] = [
   // transport mode
   { id: "M-BL", layer: "mode", type: "BL", owner: "forwarder", due: "before_arrival", when: { modes: ["sea"] }, active: true, source: S.bl,
     note: b("Shows the number of originals and the on-board note. The consignee is the importer or, paid through the banks, as the credit or the collection says: to the bank's order, or to order and endorsed", "Указывает число оригиналов и отметку о погрузке на борт. Грузополучатель — российский импортер или, при оплате через банки, как указано в аккредитиве или инкассо: приказу банка либо ордерный с индоссаментом") },
-  { id: "M-AWB", layer: "mode", type: "AWB", owner: "forwarder", due: "before_arrival", when: { modes: ["air"] }, active: true, source: b("EAEU Customs Code, Art. 89(1)(4): the air carrier's documents on arrival, the air waybill among them", "ТК ЕАЭС, ст. 89 п. 1 подп. 4: документы и сведения, представляемые авиаперевозчиком при прибытии, в том числе авиагрузовая накладная"),
+  { id: "M-AWB", layer: "mode", type: "AWB", owner: "forwarder", due: "before_arrival", when: { modes: ["air"] }, active: true, source: b("EAEU Customs Code, Art. 89(1)(3): the air carrier's documents on arrival, the air waybill among them", "ТК ЕАЭС, ст. 89 п. 1 подп. 3: документы и сведения, представляемые авиаперевозчиком при прибытии, в том числе авиагрузовая накладная"),
     note: b("Master or house air waybill", "Мастер- или домашняя авианакладная") },
   { id: "M-CMR", layer: "mode", type: "CMR", owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: false }, active: true, source: b("EAEU Customs Code, Art. 89(1)(1): the road carrier's documents on arrival, the consignment note (CMR) among them", "ТК ЕАЭС, ст. 89 п. 1 подп. 1: документы и сведения, представляемые автоперевозчиком при прибытии, в том числе международная товаротранспортная накладная (CMR)"),
     note: b("Truck plate and consignee", "Номер грузовика и грузополучатель") },
   // (by road under one multimodal bill from origin: the forwarder issues it, the truck's documents are the road carrier's
   // to give at the border)
   { id: "M-FBL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: true }, active: true,
-    source: b("UCP 600 Art. 19: a transport document covering at least two modes of transport; the land manifest on arrival is the road carrier's (Art. 36)", "UCP 600, ст. 19: транспортный документ, охватывающий не менее двух видов транспорта; сухопутный манифест по прибытии составляет автоперевозчик (ст. 36)"),
+    source: b("UCP 600 Art. 19: a transport document covering at least two modes of transport; at the border the road carrier presents its own documents for the goods (EAEU Customs Code, Art. 89(1)(1))", "UCP 600, ст. 19: транспортный документ, охватывающий не менее двух видов транспорта; на границе автоперевозчик представляет свои документы на товары (ТК ЕАЭС, ст. 89 п. 1 подп. 1)"),
     note: b("Issued by the forwarder at origin, covering the sea and road legs to the border. The originals go by courier or through the banks", "Выпускается экспедитором в стране отправления и охватывает морское и автомобильное плечо до границы. Оригиналы идут курьером или через банки") },
   // (the line's release of the goods: the declaration is made against it where the customs system asks it, else it
   // collects the goods from the terminal once customs releases them; home.ts)
@@ -629,12 +629,12 @@ export const CARRIAGE_TYPES: DocType[] = ["BL", "EBL", "HBL", "FBL", "BIMCO", "S
 /** The transport documents that carry no title: the carrier delivers to the consignee they name, original or not. */
 export const WAYBILLS: DocType[] = ["SWB", "AWB", "HAWB", "CMR", "CIM"];
 /**
- * Tariff codes as staff write them for a rule ("2523, 2523.29"): headings or lines of 2 to 12 digits, each once; empty
+ * Tariff codes as staff write them for a rule ("2523, 2523.29"): headings or lines of 2 to 10 digits, each once; empty
  * when any of them isn't one (the command takes 500 at most).
  */
 export function tariffCodes(text: string): string[] {
   const parts = text.split(/[\s,;]+/).map((x) => x.replace(/\./g, "")).filter(Boolean);
-  return parts.length <= 500 && parts.every((x) => /^\d{2,12}$/.test(x)) ? [...new Set(parts)] : [];
+  return parts.length <= 500 && parts.every((x) => /^\d{2,10}$/.test(x)) ? [...new Set(parts)] : [];
 }
 /** A forwarder's own transport documents, issued under the carrier's master bill (engine.ts underHouseBill). */
 export const HOUSE_BILLS: DocType[] = ["HBL", "HAWB"];

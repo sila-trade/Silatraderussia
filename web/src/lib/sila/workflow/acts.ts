@@ -142,15 +142,15 @@ export const ACTS: Act[] = [
   { id: "cancel.record", source: "UCP 600 Art. 10(a)",
     by: "bank", asks: "importer", stage: "credit", done: "cancel:recorded", due: ["cancel:answered"], when: { payment: ["lc"] }, if: (_st, s) => !!creditCancelOf(s) },
   // (the customs representative's appointment: the importer's to sign, with the representative it chooses or the one
-  // the party it left the clearance to names; the representative answers it, and takes the shipment. ТК ЕАЭС ст. 405
+  // the party it left the clearance to names; the representative answers it, and takes the shipment. ТК ЕАЭС ст. 401 п. 2
   // (the customs representative acts under its contract with the declarant); TRADE-FLOWS S1-S2)
-  { id: "broker.name", name: b("Name the customs broker", "Указать таможенного представителя"), source: "ТК ЕАЭС ст. 405 (the contract with the customs representative); TRADE-FLOWS S1 (clearance left to another party)",
+  { id: "broker.name", name: b("Name the customs broker", "Указать таможенного представителя"), source: "ТК ЕАЭС ст. 401 п. 2 (the contract with the customs representative); TRADE-FLOWS S1 (clearance left to another party)",
     by: "arranger", asks: "importer", stage: "papers", done: "broker:named", if: (_st, s) => !!clearanceOf(s) },
   { id: "broker.join", name: b("Register on Sila", "Зарегистрироваться в Sila"), source: "TRADE-FLOWS S1 (a brokerage invited by e-mail)",
     by: "broker", asks: "importer", stage: "papers", done: "broker:joined", if: (_st, s) => !!brokerAwaited(s) && !s.broker },
-  { id: "broker.appoint", name: b("Appoint the customs broker", "Назначить таможенного представителя"), source: "ТК ЕАЭС ст. 405 (the declarant's contract with its customs representative); TRADE-FLOWS S1",
+  { id: "broker.appoint", name: b("Appoint the customs broker", "Назначить таможенного представителя"), source: "ТК ЕАЭС ст. 401 п. 2 (the declarant's contract with its customs representative); TRADE-FLOWS S1",
     by: "importer", doc: "MANDATE", stage: "papers", done: "broker:asked|broker:in", due: ["broker:named", "broker:joined"], if: (_st, s) => s.checklist.some((i) => i.type === "MANDATE") },
-  { id: "broker.accept", name: b("Accept or decline the shipment", "Принять поставку или отказаться от нее"), source: "ТК ЕАЭС ст. 405; TRADE-FLOWS S2",
+  { id: "broker.accept", name: b("Accept or decline the shipment", "Принять поставку или отказаться от нее"), source: "ТК ЕАЭС ст. 401 п. 2, 405; TRADE-FLOWS S2",
     by: "awaited", asks: "importer", stage: "papers", done: "broker:in", due: ["broker:asked"] },
   { id: "credit.apply", name: b("Apply for the letter of credit", "Подать заявление на открытие аккредитива"), source: "UCP 600 Art. 2 (applicant); TRADE-FLOWS P4.2",
     by: "importer", stage: "credit", done: "credit:asked", when: { payment: ["lc"], drawn: false } },

@@ -1,14 +1,20 @@
 // The customs payments a Russian import owes besides the import duty (ЕТТ ЕАЭС, tariff.ts dutyEstimate): the import VAT
 // and the customs fee for the customs operations. One function per fact (docs/build/FACTS-PLAN.md); every screen and
 // sheet reads these. Excise, where the goods carry it (НК РФ гл. 22), is customs' to assess and isn't estimated here.
+import { onList, RADIO_FEE } from "./regulation/lists";
+import { VAT_REDUCED_WHOLE } from "./regulation/vat-reduced";
 
 /**
  * Import VAT: 22 % of the customs value with the duty (and any excise) on it (НК РФ ст. 160 п. 1, ст. 164 п. 3 as
- * amended by 425-ФЗ of 28.11.2025), 10 % for goods on the Government's lists (ст. 164 п. 2: food, children's goods,
- * medicines and medical devices). Sila estimates at the general rate.
+ * amended by 425-ФЗ of 28.11.2025), 10 % for goods on the Government's lists (ст. 164 п. 2): the food and the
+ * children's goods of Постановление № 908 where its list names the line whole (regulation/vat-reduced.ts); a line it
+ * names only in part, and medicines and medical devices (Постановление № 688), are estimated at the general rate.
  */
 export const IMPORT_VAT_RATE = 0.22;
-export const importVat = (customsValue: number, duty: number) => Math.round((customsValue + duty) * IMPORT_VAT_RATE * 100) / 100;
+export const REDUCED_VAT_RATE = 0.1;
+/** The VAT rate Sila estimates a goods line at, by its code. */
+export const vatRateOn = (hs?: string) => (hs && onList(VAT_REDUCED_WHOLE, hs) ? REDUCED_VAT_RATE : IMPORT_VAT_RATE);
+export const importVat = (customsValue: number, duty: number, rate = IMPORT_VAT_RATE) => Math.round((customsValue + duty) * rate * 100) / 100;
 
 /**
  * The customs fee for the customs operations of the release of goods imported into Russia, by the total customs value
@@ -20,4 +26,7 @@ const FEE_SCALE: readonly [upTo: number, fee: number][] = [
   [200_000, 1_231], [450_000, 2_462], [1_200_000, 4_924], [2_700_000, 13_541], [4_200_000, 18_465], [5_500_000, 21_344],
   [10_000_000, 49_240], [Infinity, 73_860],
 ];
-export const customsFee = (customsValueRub: number) => FEE_SCALE.find(([upTo]) => customsValueRub <= upTo)![1];
+/** The customs fee for the declaration: by its value, or the top fee where any of its goods is on the radio-electronics
+ * list (№ 1637, п. 4, приложение № 1), whatever the value. */
+export const customsFee = (customsValueRub: number, codes: readonly (string | undefined)[] = []) =>
+  codes.some((c) => !!c && onList(RADIO_FEE, c)) ? 73_860 : FEE_SCALE.find(([upTo]) => customsValueRub <= upTo)![1];

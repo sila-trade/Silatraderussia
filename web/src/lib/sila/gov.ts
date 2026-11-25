@@ -40,7 +40,7 @@ const CUSTOMS_USES: DocType[] = [
   ...APPROVALS,
   // valuation on CIF: the freight and the insurance the price leaves out (valuationUses)
   "FREIGHT", "INSCERT", "INSPOL",
-  // the importer's appointment of its broker, on which the broker clears (ТК ЕАЭС ст. 405: the customs representative
+  // the importer's appointment of its broker, on which the broker clears (ТК ЕАЭС ст. 401 п. 2: the customs representative
   // acts under its contract with the declarant)
   "MANDATE",
   // the declaration and what follows it, the exporting country's declaration it is compared with, and the first EAEU

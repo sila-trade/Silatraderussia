@@ -136,7 +136,7 @@ const digits = (hs: string) => hs.replace(/\D/g, "");
 /** A code written the way the tariff prints it: ТН ВЭД ЕАЭС groups its digits 4, 2, 3 and 1 ("0804 10 000 0"). */
 export const dotted = (hs: string) => hs.replace(/\D/g, "").replace(/^(\d{4})(\d{2})?(\d{3})?(\d)?$/, (_, ...g) => g.slice(0, 4).filter(Boolean).join(" "));
 
-/** The exact 12-digit line, if the code is in the ТН ВЭД (or, before it loads, in the core). */
+/** The exact 10-digit line, if the code is in the ТН ВЭД (or, before it loads, in the core). */
 export function lineOf(hs: string): TnvedLine | undefined {
   const c = digits(hs);
   for (const src of full ? [full] : [core]) {

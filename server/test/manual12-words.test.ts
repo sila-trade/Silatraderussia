@@ -423,8 +423,9 @@ describe("the documents that make a file ready reach the broker in one notice, t
     for (const i of file(id).checklist.filter((x) => !x.doc && x.owner === s.exporter && x.type !== "CMR")) send(id, i.type, {});
     const cmr = item(id, "CMR");
     FORM.submitDocument(st, actor(cmr.owner), id, cmr.key, pdf(`CMR-${id}`), "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "NCF-CMR-26-07714" });
-    // (the importer's foreign trade contract, which it declares under)
+    // (the importer's foreign trade contract, which it declares under, and Rosselkhoznadzor's import permit for the beef)
     send(id, "CONTRACT", { number: "RU-77/2026" });
+    send(id, "IMPPERMIT", { number: "RSN-ВП-26-30518" });
     // (and its declaration of conformity for the beef, which ТР ТС 034/2013's list asks: Решение Коллегии ЕЭК № 140/2022)
     send(id, "DOCONF", { number: "ЕАЭС N RU Д-BD.РА01.В.10234/26" });
     const before = new Set(st.notices);

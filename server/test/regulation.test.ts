@@ -6,7 +6,7 @@ import { DOC, RULES } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
 import { BODY_BY_CODE, bodyShort, citeText } from "@core/law";
 import { askedBy, fileMeets, GOODS_RULE_ORDER, readsLines, REQUIREMENTS, type FileFacts, type TariffLine } from "@core/regulation";
-import { ANIMAL_FEED, LIVE_ANIMALS, onList, VEHICLES } from "@core/regulation/lists";
+import { LIVE_ANIMALS, onList, PET_FOOD_RETAIL, VEHICLES } from "@core/regulation/lists";
 import { stepDetail, stepTitle } from "@core/process";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -86,10 +86,12 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     expect(phyto.some((l) => has(l, 3) && !has(l, 2))).toBe(false);
   });
 
-  it("Rosselkhoznadzor's import permit: live animals and fish, feed and the genetic material of animals", () => {
-    const permit = hits("G-IMPPERMIT");
-    expect(permit.length).toBeGreaterThan(20);
-    expect(permit.every((l) => has(l, 1) && (onList(LIVE_ANIMALS, l.code) || onList(ANIMAL_FEED, l.code)))).toBe(true);
+  it("Rosselkhoznadzor's import permit: every good under veterinary control, but cat and dog food in retail packs (point 6.1; chapter 37)", () => {
+    const permit = hits("G-IMPPERMIT"), vet = hits("G-VET");
+    expect(permit.length).toBeGreaterThan(100);
+    expect(permit.every((l) => has(l, 1) && !onList(PET_FOOD_RETAIL, l.code))).toBe(true);
+    expect(vet.filter((l) => !onList(PET_FOOD_RETAIL, l.code)).every((l) => permit.some((p) => p.code === l.code))).toBe(true);
+    expect(permit.some((l) => onList(LIVE_ANIMALS, l.code))).toBe(true);
   });
 
   it("state registration: the goods the single list names for it, and no others", () => {
@@ -134,10 +136,10 @@ describe("a file's checklist from its goods and choices", () => {
   };
   const types = (s: { checklist: { type: string }[] }) => s.checklist.map((i) => i.type);
 
-  it("frozen fish by sea: the exporting country's veterinary certificate, no permit", () => {
+  it("frozen fish by sea: the exporting country's veterinary certificate, on Rosselkhoznadzor's import permit", () => {
     const s = open(["0303891010"]);
-    expect(types(s)).toContain("VET");
-    expect(types(s)).not.toContain("IMPPERMIT");
+    expect(types(s)).toEqual(expect.arrayContaining(["VET", "IMPPERMIT"]));
+    expect(s.checklist.find((i) => i.type === "IMPPERMIT")).toMatchObject({ owner: "gorizont", due: "before_shipping" });
   });
 
   it("chilled beef by road: the veterinary certificate; the arrival is at the border, by the carrier (finding 39)", () => {

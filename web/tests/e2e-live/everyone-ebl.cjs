@@ -138,7 +138,7 @@ let t;
   const sent = await until(col, (st) => ["PQ-MUM-26-77412", "DGE-INV-26-0388"].every((n) => Object.values(st.docs).some((d) => d.number === n)));
   const s1 = sent.shipments.find((x) => x.id === fileId);
   ok(["INV", "PHYTO"].every((ty) => s1.checklist.find((i) => i.type === ty)?.state === "checked") && s1.checklist.filter((i) => i.type === "PL").every((i) => i.state === "checked"), `the supplier's documents are in and checked (${s1.checklist.filter((i) => ["INV", "PL", "PHYTO"].includes(i.type)).map((i) => `${i.type} ${i.state}`).join(", ")})`);
-  ok(!s1.checklist.some((i) => i.type === "IMPPERMIT"), "and no import permit is asked: Rosselkhoznadzor's permit is for live animals, their genetic material and feed (Положение, п. 6.1)");
+  ok(!s1.checklist.some((i) => i.type === "IMPPERMIT"), "and no import permit is asked: Rosselkhoznadzor's permit is for goods under veterinary control (Положение, п. 6.1), rice is under plant quarantine");
 
   // ================================================================ the forwarder issues the bill of lading in Sila as an eBL
   await fw.goto("about:blank"); await fw.goto(`${B}/request/?t=${tok(fwd)}`); await fw.waitForTimeout(1800);

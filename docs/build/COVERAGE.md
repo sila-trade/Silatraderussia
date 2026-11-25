@@ -16,9 +16,9 @@ every other file's floor rose to what it reaches now. Turning the agencies on ag
 floor back up with them.
 ## The floor on Russia's rules (25 November)
 
-The Kuwait document packs and the agency tests built on Kuwait's goods were deleted with the Russian adaptation, and
+The document packs and the agency tests built on the earlier market's goods were deleted with the Russian adaptation, and
 with them what reached the goods' own checks: the core tests fell under the floor in `agency.ts`, `engine.ts`,
-`procedure.ts`, `actions.ts` and `parties.ts`. The checks Kuwait's agencies alone used (`lines-give`,
+`procedure.ts`, `actions.ts` and `parties.ts`. The checks only the earlier market's agencies used (`lines-give`,
 `covers-batches`, `covers-models`, `on-file`) are gone; Russia's goods checks are tested on Russia's goods
 (`server/test/goods-checks-ru.test.ts`: the veterinary certificate, food of animal origin in date, a certificate of
 analysis per batch, medicines, radio equipment's type approval, the advance's account, the live-animal post), and the

@@ -2,7 +2,7 @@ import { spellOut } from "../spell";
 import type { Bi } from "../../i18n";
 import { type BodyId, type Cite, cite } from "../law";
 import type { DocType, Goods, Milestone, Mode, RuleOwner } from "../types";
-import { ANIMAL_FEED, EMBARGO, EMBARGO_COUNTRIES, LIVE_ANIMALS, MEDICINES, VEHICLES } from "./lists";
+import { EMBARGO, EMBARGO_COUNTRIES, MEDICINES, PET_FOOD_RETAIL, VEHICLES } from "./lists";
 import type { Trigger } from "./trigger";
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
@@ -132,9 +132,13 @@ export const REQUIREMENTS: Requirement[] = [
     "Ветеринарный сертификат страны-экспортера на каждую партию, оформленный на русском языке и языке страны-экспортера (п. 3.8, 6.3 Положения)"),
     "with-documents", vet317, "text", { doc: "VET", by: "exporter", unmet: { what: ru("The import is not allowed", "Ввоз не разрешается"), cite: vet317 },
       ask: { rule: "G-VET", owner: "exporter", due: "before_shipping", goods: ["food", "meat", "agri"], note: ru("Issued by the exporting country's veterinary service", "Выдается ветеринарной службой страны-экспортера") } }),
-  R("vet-permit", "ru-rsn", { all: [{ agency: [1] }, { any: [{ hs: LIVE_ANIMALS }, { hs: ANIMAL_FEED }] }] }, "approval",
-    ru("Rosselkhoznadzor's import permit, issued in FGIS Argus before the goods ship, for live animals, their genetic material and feed (point 6.1)",
-      "Разрешение Россельхознадзора на ввоз, оформленное в ФГИС «Аргус» до отгрузки, — для живых животных, их генетического материала и кормов (п. 6.1 Положения)"),
+  // (every good under veterinary control comes in on the member state's import permit, for the calendar year and the
+  // volumes it sets (point 6.1), each consignment with it and the exporting country's certificate (point 6.3); the
+  // Single requirements let cat and dog food in retail packs in without one (chapter 37), and pets and trophies, which
+  // aren't trade)
+  R("vet-permit", "ru-rsn", { all: [{ agency: [1] }, { not: { hs: PET_FOOD_RETAIL } }] }, "approval",
+    ru("Rosselkhoznadzor's import permit, issued in FGIS Argus before the goods ship, for the calendar year and the volumes it sets (points 6.1, 6.3)",
+      "Разрешение Россельхознадзора на ввоз, оформленное в ФГИС «Аргус» до отгрузки, на календарный год в указанных в нем объемах (п. 6.1, 6.3 Положения)"),
     "before-shipment", vet317, "text", { doc: "IMPPERMIT", by: "importer",
       ask: { rule: "G-IMPPERMIT", owner: "importer", due: "before_shipping", goods: ["agri"], issuer: "ru-rsn", note: ru("Rosselkhoznadzor's import permit, before the goods ship", "Разрешение Россельхознадзора на ввоз, до отгрузки") } }),
 

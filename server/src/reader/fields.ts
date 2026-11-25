@@ -41,7 +41,7 @@ const F: Record<Scalar, Spec> = {
   issuingBody: { type: "string", about: "who issued the document (the seller, the chamber, the carrier, the authority, the body or the bank), as printed" },
   validUntil: { type: "string", format: "date", about: "the date the document is valid until, or a credit's expiry (YYYY-MM-DD)" },
   issuedIn: { type: "string", about: "the ISO 3166 alpha-2 code of the country where the document was issued" },
-  legalised: { type: "boolean", about: "whether the document bears the chamber's legalisation stamp (and the embassy's, where it carries one)" },
+  legalised: { type: "boolean", about: "whether the document bears the stamp and signature of the body that issued it (the chamber of commerce, or the authorised body for form A)" },
   verifyRef: { type: "string", about: "the reference to verify the certificate with its issuer" },
   produced: { type: "string", format: "date", about: "the latest production date the certificate covers (YYYY-MM-DD)" },
   latestShipment: { type: "string", format: "date", about: "the latest date the credit allows the goods to ship (YYYY-MM-DD)" },

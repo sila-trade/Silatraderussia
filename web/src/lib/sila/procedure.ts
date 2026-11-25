@@ -317,7 +317,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
         ...(back ? { fact: { en: `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}`, ru: `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}»` } } : {}) });
     }
     // what the law asks the declaration to state, once the documents it comes from are in (filing.ts declarationGaps):
-    // no sheet is signed with an item at 0 kg, without its packages, origin, value or 12-digit code (manual runs M1 and
+    // no sheet is signed with an item at 0 kg, without its packages, origin, value or 10-digit code (manual runs M1 and
     // M10, 12-13 November)
     const gaps = declarationGaps(st, s);
     if (gaps.length) {

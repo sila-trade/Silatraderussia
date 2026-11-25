@@ -1801,7 +1801,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     else if (mass) cov.netKg = rv(Number(mass[1].replace(/,/g, "")) * (/^(kg|kgs|kilogram)/i.test(mass[2]) ? 1 : 1000), 0.6);
     if (Object.keys(cov).length) r.covers = cov;
   }
-  // a certificate of origin's legalisation, where it says so
+  // a certificate of origin stamped by its issuer, where it says so
   if (asked("legalised") && /\blegali[sz](ed|ation)\b/i.test(text)) put("legalised", true, "prose", 0.8);
   // the weight a surveyor's certificate states in its text ("cargo loaded, 5,000.000 metric tonnes net"), where no box
   // or table gives it: net or gross as it says, for the sender to confirm

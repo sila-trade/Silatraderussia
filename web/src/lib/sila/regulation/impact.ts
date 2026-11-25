@@ -35,15 +35,18 @@ const GOODS_WORDS: { name: Bi; en: string[]; ru?: string[]; codes: string[] }[] 
 const CUE = /(?:ТН ВЭД(?: ЕАЭС)?|код\S* ТН ВЭД|товарн\S* позици\S*|субпозици\S*|групп\S*|\bHS\b|\bheadings?\b|\bcodes?\b|\btariff\b|\bchapters?\b|\bsub-?headings?\b|\bitems?\b)\s*(?:no\.?|nos\.?|number|№)?\s*[:(]?\s*((?:\d{2,12}(?:\.\d{2}){0,4})(?:\s*(?:,|;|and|or|и|или|-|–)\s*\d{2,12}(?:\.\d{2}){0,4})*)/giu;
 
 /** A code stands only where the ТН ВЭД has a line under it. */
-const known = (code: string) => [2, 4, 6, 8, 10, 12].includes(code.length) && linesUnder(code, 1).length > 0;
+const known = (code: string) => [2, 4, 6, 8, 9, 10].includes(code.length) && linesUnder(code, 1).length > 0;
 
-/** The tariff codes a text prints: written with the tariff's dots, as 6 to 12 digits, or after a word that says it is a code. */
+/** The tariff codes a text prints: as the EEC's acts write them (0207 14 100 1), with dots, as 6 to 10 digits, or after a
+ * word that says it is a code. */
 export function codesIn(text: string): string[] {
   const t = text, out = new Set<string>();
-  // 0207.14, 0207.14.10.00.00: the tariff's own way of writing them
-  for (const m of t.matchAll(/(?<![\d.])(\d{4}(?:\.\d{2}){1,4})(?![\d.])/g)) out.add(m[1].replace(/\./g, ""));
+  // 0207 14, 0207 14 100, 0207 14 100 1: the ТН ВЭД ЕАЭС as the Commission's decisions and Russia's acts print it
+  for (const m of t.matchAll(/(?<![\d.])(\d{4}) (\d{2})(?: (\d{3})(?: (\d))?)?(?![\d.])/g)) out.add(m.slice(1).filter(Boolean).join(""));
+  // 0207.14, 0207.14.10.00: with dots
+  for (const m of t.matchAll(/(?<![\d.])(\d{4}(?:\.\d{2}){1,3})(?![\d.])/g)) out.add(m[1].replace(/\./g, ""));
   // 020714, 0207149998: six digits or more
-  for (const m of t.matchAll(/(?<![\d.])(\d{6}|\d{8}|\d{10}|\d{12})(?![\d.])/g)) out.add(m[1]);
+  for (const m of t.matchAll(/(?<![\d.])(\d{6}|\d{8}|\d{10})(?![\d.])/g)) out.add(m[1]);
   // chapter 02, heading 0207, группа 01: a shorter code where a word says what it is
   for (const m of t.matchAll(CUE)) for (const n of m[1].split(/\s*(?:,|;|and|or|и|или|-|–)\s*/u)) out.add(n.replace(/\./g, ""));
   return [...out].filter(known).sort();

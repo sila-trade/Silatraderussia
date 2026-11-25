@@ -1,6 +1,6 @@
 // A duty exemption other than Minpromtorg's, from an empty database: test equipment
 // flown back from China after repair, on open account. The importer records it on the file as goods returned after
-// repair abroad (ТК ЕАЭС, гл. 23, processing outside the customs territory), with the export declaration's number and day and the value the
+// repair abroad (ТК ЕАЭС, гл. 25, processing outside the customs territory), with the export declaration's number and day and the value the
 // repair added: the broker's sheet cites it, and estimates the duty on that value alone.
 // BASE=http://localhost:8080 node tests/e2e-live/exempt.cjs
 const { start } = require("./lib.cjs");
@@ -63,7 +63,7 @@ let t;
   // (the exemptions the product offers, each with the law it rests on, exemptions.ts)
   ok(["Foreign founder's contribution to the charter capital", "Defence and security exemption", "Diplomatic exemption", "Charitable and humanitarian aid", "Re-import (exported before)", "Returned after processing abroad"].every((x) => opts.includes(x)), `it offers each basis the law gives (${opts.join(", ")})`);
   await col.selectOption("#de-basis", "repaired"); await col.waitForTimeout(200);
-  ok(/гл\. 23|Chapter 23/.test(await col.getByRole("dialog").innerText()), "the basis is said with its law: ТК ЕАЭС, гл. 23");
+  ok(/гл\. 25|Chapter 25/.test(await col.getByRole("dialog").innerText()), "the basis is said with its law: ТК ЕАЭС, гл. 25");
   await col.fill("#ie-ref", "EXP-26-118807"); await col.fill("#ie-on", day(-40)); await col.fill("#ie-added", "1200");
   await col.getByRole("dialog").getByRole("button", { name: /^Record it$/ }).click();
   st = await until(col, (x) => x.shipments.find((s) => s.id === fileId)?.dutyExempt?.ref === "EXP-26-118807");

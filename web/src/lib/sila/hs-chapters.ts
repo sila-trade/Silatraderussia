@@ -1,6 +1,6 @@
 import type { Bi } from "../i18n";
 
-// The Harmonized System's sections and chapters, which Russia's 12-digit tariff follows (HS 2022): the categories the
+// The Harmonized System's sections and chapters, which the 10-digit ТН ВЭД ЕАЭС follows (HS 2022): the categories the
 // tariff is browsed by, from a section to its chapters, then the headings and lines the tariff file holds. Chapter 77
 // is reserved in the HS and has no goods.
 

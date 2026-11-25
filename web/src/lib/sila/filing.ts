@@ -12,7 +12,7 @@ import { currentDocs, SALE_CHECKS } from "./view";
 import { clock } from "./env";
 import { COUNTS, kgPer, unitKey } from "./units";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
-import { customsFee, importVat } from "./payments";
+import { customsFee, importVat, vatRateOn } from "./payments";
 import { dutyEstimate, FX_CBR, hasRate, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, type ValuePart, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
@@ -107,19 +107,23 @@ export function sheetDuty(st: State, s: Shipment) {
 }
 
 /** The bases under which the lines they cover pay no import VAT: process equipment (НК РФ ст. 150 п. 7), humanitarian and
- * charitable aid (ст. 150 п. 1), goods re-imported (ТК ЕАЭС гл. 29: without duties and taxes). */
+ * charitable aid (ст. 150 п. 1), goods re-imported (ТК ЕАЭС гл. 31: without duties and taxes). */
 const VAT_FREE: readonly string[] = ["industry", "charity", "returned"];
 /**
- * Sila's estimate of the import VAT (НК РФ ст. 160 п. 1, ст. 164 п. 3): 22 % of each line's customs value with its duty,
- * none on a line the file's exemption frees of VAT. Undefined until the duty is estimated.
+ * Sila's estimate of the import VAT (НК РФ ст. 160 п. 1, ст. 164): each line's customs value with its duty at the line's
+ * rate (payments.ts vatRateOn: 22 %, or 10 % on the Government's lists), none on a line the file's exemption frees of
+ * VAT; with the rates it used. Undefined until the duty is estimated.
  */
-export function sheetVat(st: State, s: Shipment): number | undefined {
+export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number[] } | undefined {
   const est = sheetDuty(st, s);
   if (!est.rated) return undefined;
   const ex = s.dutyExempt, lines = docOf(st, s, "INV")?.lines?.length ? goodsLines(st, s) : [];
   const free = (i: number) => !!ex && VAT_FREE.includes(ex.basis) && ex.codes.some((c) => !!lines[i]?.hs && lines[i].hs.startsWith(c));
-  return Math.round(est.each.reduce((a, x, i) => a + (free(i) ? 0 : importVat(x.valueRub, x.rub)), 0) * 100) / 100;
+  const rates = new Set<number>();
+  const rub = est.each.reduce((a, x, i) => { if (free(i)) return a; const r = vatRateOn(lines[i]?.hs); rates.add(r); return a + importVat(x.valueRub, x.rub, r); }, 0);
+  return { rub: Math.round(rub * 100) / 100, rates: [...rates].sort((p, q) => p - q) };
 }
+export const sheetVat = (st: State, s: Shipment) => sheetVatOf(st, s)?.rub;
 
 /**
  * Sila's duty estimate in words, as the sheet, the filing step and the package say it: under the tariff preference only as
@@ -285,8 +289,8 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Duty, Sila's estimate", "Пошлина, оценка Sila (гр. 47)"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: pref ? coo : undefined },
       // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
       ...(HOME.country === "RU" ? [
-        { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVat(st, s) !== undefined ? `${fmtHome(sheetVat(st, s)!, lang)} (22 %)` : "—" },
-        { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub), lang) : "—" },
+        { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVatOf(st, s) ? `${fmtHome(sheetVatOf(st, s)!.rub, lang)} (${listIn(sheetVatOf(st, s)!.rates.map((r) => `${Math.round(r * 100)} %`), lang) || "0 %"})` : "—" },
+        { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub, goodsLines(st, s).map((l) => l.hs)), lang) : "—" },
       ] : []),
     ],
     [

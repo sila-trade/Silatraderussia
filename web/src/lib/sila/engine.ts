@@ -1467,7 +1467,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: ok ? "pass" : "fail", detail, docs: ds.map((d) => d.id) });
     }
   }
-  // 2. HS codes are lines of Russia's 12-digit tariff (the format alone until the tariff has loaded)
+  // 2. HS codes are lines of the 10-digit ТН ВЭД ЕАЭС (the format alone until the tariff has loaded)
   {
     const label = b("HS codes are in the ТН ВЭД", "Коды есть в ТН ВЭД ЕАЭС");
     if (!inv) checks.push({ key: "hs", label, state: "pending", detail: b("Waiting for the invoice", "Ожидается инвойс"), docs: [] });
@@ -1566,7 +1566,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         detail: renderBi(at === s.post ? msg("check.place.same", { doc, here }) : msg("check.place.other", { doc, there, here })), docs: [tr.id] });
     }
   }
-  // 4. the importer, the declarant, named as consignee (ТК ЕАЭС ст. 83 п. 2: the declarant is the party to the deal or
+  // 4. the importer, the declarant, named as consignee (ТК ЕАЭС ст. 83 п. 1 пп. 1: the declarant is the party to the deal or
   //    the one entitled to dispose of the goods), by its state registration (its ЕГРЮЛ record, the ОГРН)
   {
     // (the importer's identity the consignee is read against: its state registration, the paper on its account or the
@@ -1710,7 +1710,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   // owner, 6 November. The seller's verified accounts stay on its company and on its collection instruction)
   // 5e. medicines come in on an invoice naming their maker (the finished product's manufacturer, the marketing
   //     authorisation holder or the batch release site), and each one's batch and manufacturing and expiry dates: each
-  //     batch is imported on its maker's quality certificate (Federal Law No. 61-FZ, Art. 47, 50). Medicines are the lines
+  //     batch is imported on its maker's quality certificate (Federal Law No. 61-FZ, Art. 47(4), 49). Medicines are the lines
   //     the Ministry of Health's list names (agency 8, law-ru.ts)
   const medicines = inv ? medicineLines(st, s, inv) : [];
   if (inv && medicines.length) {

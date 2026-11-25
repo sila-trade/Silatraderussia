@@ -165,7 +165,7 @@ const DEFS: Def[] = [
     etd: -11, eta: 5, created: -16, importer: "kap", exporter: "siam", broker: "deklarant", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "lc",
     lines: [line({ desc: b("Radial tyres 205/55 R16", "Радиальные шины 205/55 R16"), hs: "4011100003", qty: 3600, unit: "pcs", unitPrice: 31.5, netKg: 30240, grossKg: 30960, packages: 3600, origin: "TH" })],
     refs: { invoice: "STI-EX-26-3318", bl: "ONEYLCB77120", container: "ONEU 552014-6, ONEU 552030-0" },
-    submit: [{ type: "LC", at: -15, by: "severny", number: "LC-26-QB-01188" }, { type: "INV", at: -12 }, { type: "PL", at: -12 }, { type: "COO", at: -11, review: { field: "legalisation stamp", read: "Thai Chamber of Commerce", confidence: 58 } }, { type: "BL", at: -10 }], shared: true,
+    submit: [{ type: "LC", at: -15, by: "severny", number: "LC-26-QB-01188" }, { type: "INV", at: -12 }, { type: "PL", at: -12 }, { type: "COO", at: -11, review: { field: "issuer's stamp", read: "Thai Chamber of Commerce", confidence: 58 } }, { type: "BL", at: -10 }], shared: true,
     exported: { at: -11 } },
   { id: "SF-26-0353", goods: b("Porcelain floor tiles", "Керамогранитная напольная плитка"), category: "regulated", mode: "sea", country: "ES", place: b("Valencia, Spain", "Валенсия, Испания"), post: "spb",
     etd: -48, eta: -26, created: -55, importer: "yugstroy", exporter: "levante", broker: "deklarant", currency: "EUR", incoterm: "CFR Saint Petersburg", payment: "open",

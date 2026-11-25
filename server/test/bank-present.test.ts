@@ -32,7 +32,7 @@ const file = () => st.shipments.find((s) => s.id === FILE)!;
 const itemOf = (type: string) => file().checklist.find((i) => i.type === type)!;
 const sets = () => (st.bankSets ?? []).filter((x) => x.shipment === FILE);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000 });
-// the certificate of origin is in, its legalisation stamp read with low confidence: the seller confirms it, the last step
+// the certificate of origin is in, its issuer's stamp read with low confidence: the seller confirms it, the last step
 const confirmCoo = () => COMMANDS.resolveReview(st, seller, `RV-0415-COO`);
 
 // a day after the seed: within the 21 days the documents are presented in (UCP 600 Art. 14 c)

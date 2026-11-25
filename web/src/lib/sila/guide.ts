@@ -75,8 +75,8 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
       b("The goods and their country of origin", "Товары и страна их происхождения"),
       b("The issuing chamber's stamp and signature", "Печать и подпись выдавшей палаты"),
     ],
-    who: b("A chamber of commerce in the exporting country issues it. For animals and their products, Russia's embassy there attests it too.", "Его выдает торговая палата страны-экспортера."),
-    you: b("A chamber of commerce in your country issues it. For animals and their products, Russia's embassy in your country attests it too.", "Его выдает торговая палата вашей страны."),
+    who: b("A chamber of commerce in the exporting country issues it.", "Его выдает торговая палата страны-экспортера."),
+    you: b("A chamber of commerce in your country issues it.", "Его выдает торговая палата вашей страны."),
     when: b("Before the goods ship; it must be in before the declaration.", "До отгрузки товаров; он должен поступить до декларации."),
   },
   BL: {
@@ -154,9 +154,9 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     when: b("Kept in your company papers and added to every file.", "Хранится в документах вашей компании и добавляется в каждое досье."),
   },
   SIG: {
-    what: b("The Chamber of Commerce's record of who may sign for the company. Customs asks for it on every declaration.", "Запись торговой палаты о том, кто вправе подписывать от имени компании. Таможня требует ее для каждой декларации."),
-    who: b("The Russia Chamber of Commerce and Industry.", "Торгово-промышленная палата Российской Федерации."),
-    when: b("Kept in your company papers. Sila warns you before it expires.", "Хранится в документах вашей компании. Sila предупредит вас до истечения срока."),
+    what: b("The decision appointing the company's head, who signs for it without a power of attorney, or the power of attorney of whoever else signs for it: a machine-readable one where they sign electronically.", "Решение о назначении единоличного исполнительного органа, который подписывает без доверенности, либо доверенность иного подписанта: машиночитаемая доверенность при подписании электронной подписью."),
+    who: b("Your company: its members or founder appoint the head, and the head issues the power of attorney.", "Ваша компания: участники или учредитель назначают руководителя, руководитель выдает доверенность."),
+    when: b("Kept in your company papers. Sila warns you before a power of attorney expires.", "Хранится в документах вашей компании. Sila предупредит вас до истечения срока доверенности."),
   },
   MANDATE: {
     what: b("Your appointment of the customs broker, in place of the paper letter of representation. It covers every shipment you give that broker, until either of you ends it.", "Ваше назначение таможенного представителя вместо бумажного письма о представительстве. Оно охватывает каждую поставку, которую вы поручаете этому представителю, пока один из вас его не прекратит."),

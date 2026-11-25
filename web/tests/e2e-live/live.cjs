@@ -38,10 +38,10 @@ const photo = (shade) => {
   ok(JSON.stringify(mine) === JSON.stringify(["SF-26-0361", "SF-26-0377", "SF-26-0412", "SF-26-0418"]) && /Gorizont/.test(await imp.locator("body").innerText()), `the importer signs in and gets its own files only (${mine.join(", ")})`);
   await imp.screenshot({ path: `${OUT}/1-importer.png`, fullPage: true });
 
-  // ---- the certificate of conformity is Minpromtorg's decision after the declaration, in Minpromtorg's own system: Sila stops at the
-  // declaration, so it isn't on the file
+  // ---- the lamps come in on the EAEU certificate of conformity, presented with the declaration (Решение Совета ЕЭК № 130,
+  // приложение 1; 184-ФЗ, ст. 29): the importer, its applicant, is asked for it before the declaration
   await imp.goto(`${B}/trade/shipment/?id=SF-26-0412#documents`); await imp.waitForTimeout(1500);
-  ok(!(await imp.locator("main li").filter({ hasText: "Certificate of conformity" }).count()), "the certificate of conformity isn't asked for: it follows the declaration, outside Sila");
+  ok(await imp.locator("main li").filter({ hasText: "Certificate of conformity" }).count() > 0, "the certificate of conformity is asked for: customs releases the lamps on it, with the declaration");
   // ---- it adds its own document, the cargo insurance it took out (it insures under CFR): a real file, its details
   // stated, signed
   await imp.getByRole("button", { name: /^Add$/ }).first().click(); await imp.waitForTimeout(400);
@@ -193,14 +193,14 @@ const photo = (shade) => {
     fs.writeFileSync(path.join(OUT, `paper-${i}.pdf`), Buffer.concat([PDF, Buffer.from(`% paper ${i}\n`)]));
     // one paper photographed page by page, three photos chosen at once: Sila joins them into one PDF
     const pages = [0, 1, 2].map((n) => { const f = path.join(OUT, `paper-${i}-page-${n}.png`); fs.writeFileSync(f, photo(90 + n * 60)); return f; });
-    await reg.locator("input[type=file]").first().setInputFiles(i === 1 ? pages : path.join(OUT, `paper-${i}.pdf`)); await reg.waitForTimeout(i === 1 ? 4000 : 1500);
+    await reg.locator("input[type=file]").first().setInputFiles(i === 0 ? pages : path.join(OUT, `paper-${i}.pdf`)); await reg.waitForTimeout(i === 0 ? 4000 : 1500);
     await reg.fill("#e-number", `P-${i}-412233`);
     if (await reg.locator("#e-validUntil").count()) await reg.fill("#e-validUntil", "2027-06-30");
     await reg.getByRole("button", { name: /^Sign and add$/ }).click(); await reg.waitForTimeout(400);
     await signHere(reg, "harbour-lights-2026-x", /^Sign/); await reg.waitForTimeout(1200);
   }
 
-  const photographed = (await until(reg, (st) => st.papers.some((p) => p.number === "P-1-412233"))).papers.find((p) => p.number === "P-1-412233");
+  const photographed = (await until(reg, (st) => st.papers.some((p) => p.number === "P-0-412233"))).papers.find((p) => p.number === "P-0-412233");
   const joined = photographed && (await until(reg, (st) => st.docs[photographed.doc]?.file)).docs[photographed.doc].file;
   ok(joined?.mime === "application/pdf", `a paper photographed page by page is kept as one PDF (${joined?.mime ?? "no paper"})`);
 
@@ -317,7 +317,7 @@ const photo = (shade) => {
   ok(/Your account is deleted/.test(await leaver.locator("body").innerText()), `deleted, and told so (${leaver.url().replace(B, "")})`);
   ok((await leaver.request.get(`${B}/api/state`)).status() === 401, "the deleted account's session answers no more");
   const volkov = (await (await adm.request.get(`${B}/api/state`)).json()).state.people["p-volkov"];
-  ok(!!volkov?.left && !volkov.email && volkov.name?.en === "Yuri Grishin", "their seat ended: the name stays on the record, the address is gone");
+  ok(!!volkov?.left && !volkov.email && volkov.name?.en === "Dmitry Volkov", "their seat ended: the name stays on the record, the address is gone");
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);
   console.log(out.join("\n"));

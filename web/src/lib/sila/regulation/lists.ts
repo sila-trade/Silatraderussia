@@ -24,8 +24,9 @@ export const EMBARGO_COUNTRIES = ["US", "CA", "AU", "NO", "UA", "AL", "ME", "IS"
 
 /** Live animals and fish: the veterinary import permit (Положение, утв. Решением КТС № 317, п. 6.1). */
 export const LIVE_ANIMALS = ["01", "0301"];
-/** Animal feed and the genetic material of animals: the veterinary import permit as for live animals. */
-export const ANIMAL_FEED = ["2309", "051110", "051199"];
+/** Cat and dog food put up for retail sale: it comes in without an import permit (Решение КТС № 317, the Single
+ * requirements, chapter 37). */
+export const PET_FOOD_RETAIL = ["230910"];
 /** Medicines (ФЗ № 61-ФЗ ст. 13, 47): the headings of medicaments; Решение № 30's section 2.14 names their substances too,
  * whose import the Ministry of Health licenses, not registers. */
 export const MEDICINES = ["3002", "3003", "3004"];
@@ -38,3 +39,22 @@ export const MEAT_HS = ["0201", "0202", "0203", "0204", "0205", "0206", "0207", 
 export const HALAL_HS = [...MEAT_HS, "0504", "1501", "1502", "1503", "1506", "3503", "2104", "190220"];
 /** Russia's EAC mark List 2 has no place in Russia's rules: empty, for the conformity tests that still read it. */
 export const GMARK_LIST2: string[] = [];
+
+/** The radio-electronics whose release pays the top customs fee, 73,860 roubles, whatever the declaration's value: the codes
+ * of Постановление Правительства РФ от 28.11.2024 № 1637, приложение № 1, in the wording of Постановление от 23.10.2025
+ * № 1638 (the goods "defined solely by their ТН ВЭД codes", the annex's note); the parts of heading 8473 it names are the
+ * rows 8473 30 and 8473 50. */
+export const RADIO_FEE = [
+  "844331", "844332", "8471", "847330", "847350", "8517130000", "8517140000", "851761000", "851762000", "851769",
+  "851771", "851810", "851822000", "851840", "8518500000", "851920", "8519300000", "851981", "851989", "852110",
+  "852190000", "852351", "852560000", "852610000", "852691", "852692000", "852712", "852713", "8527190000", "852721",
+  "852729000", "852791", "852792", "8527990000", "852842", "852849", "852859", "852869", "852871", "852872",
+  "8528730000", "853110", "853620", "8544700000", "9006300000", "9006400000", "900653", "900659000", "900669000",
+  "9007100000", "9007200000", "9008500000", "9010500000", "9010600000", "901210", "9014100000", "901420", "9014800000",
+  "901510", "901520", "901540", "901580", "901600", "901710", "901720", "902410", "902480", "902511", "902519",
+  "902580", "902610", "902620", "902680", "902710", "9027200000", "9027300000", "9027500000", "902790", "9028100000",
+  "9028200000", "902830", "902910000", "902920", "9030100000", "903020", "9030310000", "903033", "903039000",
+  "9030400000", "903089", "9031200000", "9031410000", "903149", "903180", "903210", "9032200000", "9032810000",
+  "9032890000", "9101910000", "9102120000", "9102190000", "9102910000", "910400000", "9106100000", "9106900000",
+  "950450000"
+];
