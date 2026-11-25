@@ -78,7 +78,7 @@ function cellsOf(l: TextLine): Cell[] {
     else { const c = out[out.length - 1]; c.s = `${c.s}${gap > w.h * 0.15 && !c.s.endsWith(" ") ? " " : ""}${w.s}`.replace(/\s+/g, " ").trim(); c.x1 = w.x + w.w; c.c = Math.min(c.c, w.c ?? 1); c.ws?.push({ s: w.s.trim(), x0: w.x, x1: w.x + w.w }); }
   });
   // "Facture n°562044387", "Invoice #INV-1": the sign apart from the number it heads
-  for (const c of out) c.s = c.s.replace(/(n[°º]|#)(?=[A-Za-z0-9])/g, "$1 ");
+  for (const c of out) c.s = c.s.replace(/(n[°º]|#|№)(?=[A-Za-z0-9])/g, "$1 ");
   return out.filter((c) => c.s).flatMap(byLabel);
 }
 
@@ -103,14 +103,15 @@ function byLabel(c: Cell): Cell[] {
 // space read as a mark between two words is a space, "Delivery.order no.", "Packing-list no.", "Shipping'marks", and a
 // speck after a word nothing, "Packing. list no.", "Date of issue."; "d'origine", "shipper's", "No. of" and "n.w." keep theirs)
 const key = (s: string) => s.toLowerCase().replace(/(?<=\p{L}{2})['’`.:;,](?=\p{L}{2})|(?<=\p{L}{3})-(?=\p{L}{3})/gu, " ").replace(/(?<=\p{L}{3})\.(?=\s+\p{L})/gu, "")
-  .replace(/^\d{1,2}[.)]\s+(?=\p{L})/u, "").replace(/(?<=\p{L}{3}|\))\.\s*$/u, "").replace(/[:：]\s*$/, "").replace(/(?<=\p{L})\s*\(\d{1,2}[a-z]?\)$/u, "").replace(/\s+/g, " ").replace(/\s*(n[°º]|#)$/, " no").replace(/^(n[°º]|#)\s*/, "no ").trim();
+  .replace(/^\d{1,2}[.)]\s+(?=\p{L})/u, "").replace(/(?<=\p{L}{3}|\))\.\s*$/u, "").replace(/[:：]\s*$/, "").replace(/(?<=\p{L})\s*\(\d{1,2}[a-z]?\)$/u, "").replace(/\s+/g, " ").replace(/\s*(n[°º]|#|№)$/, " no").replace(/^(n[°º]|#|№)\s*/, "no ").trim();
 /** a label as a pattern names it: as printed, else without its accents (a scan's speck over a letter, "Port of dischárge") */
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
 const fitsOne = (re: RegExp, s: string) => { const k = key(s); return re.test(k) || (plain(k) !== k && re.test(plain(k))); };
-/** "رقم الفاتورة Invoice No.", "Invoice No. / رقم الفاتورة": a label printed beside its translation, either first */
+/** "Номер счета / Invoice No.", "Invoice No. / رقم الفاتورة": a label printed beside its translation, either first */
 const halves = (s: string) => {
   if (/\d/.test(s)) return [];
-  const m = /^(.*?\p{Script=Arabic}[^A-Za-z]*?)\s*[/|]?\s*([A-Za-z][^\p{Script=Arabic}]*)$/u.exec(s) ?? /^([^\p{Script=Arabic}]*?[A-Za-z][^\p{Script=Arabic}]*?)\s*[/|]?\s*(\p{Script=Arabic}.*)$/u.exec(s);
+  const m = /^(.*?[\p{Script=Arabic}\p{Script=Cyrillic}][^A-Za-z]*?)\s*[/|]?\s*([A-Za-z][^\p{Script=Arabic}\p{Script=Cyrillic}]*)$/u.exec(s)
+    ?? /^([^\p{Script=Arabic}\p{Script=Cyrillic}]*?[A-Za-z][^\p{Script=Arabic}\p{Script=Cyrillic}]*?)\s*[/|]?\s*([\p{Script=Arabic}\p{Script=Cyrillic}].*)$/u.exec(s);
   return m ? [m[1], m[2]] : [];
 };
 const fits = (re: RegExp, s: string) => fitsOne(re, s) || halves(s).some((h) => fitsOne(re, h));
@@ -130,7 +131,7 @@ const figureFirst = (x: string) => /^\d/.test(x.trim());
 const KIND_LABEL = new RegExp(`^(total |no\\.? of |number of |total number of |quantity of |qty of )?(${KIND_WORDS})$`);
 const either = (a: RegExp, b: RegExp) => new RegExp(`(?:${a.source})|(?:${b.source})`);
 // The labels documents print, in the wordings suppliers, carriers and chambers use (English first, then the French,
-// German, Spanish, Turkish and Arabic forms common on invoices to the Gulf). A label is matched whole, ignoring case,
+// German, Spanish, Turkish and Arabic forms common on invoices; the Russian ones below). A label is matched whole, ignoring case,
 // a trailing colon, and "No." written as "#" or "N°".
 const LABEL: Partial<Record<Scalar, RegExp>> = {
   date: /^(date|dated|date of issue|issue date|issued|issued on|date issued|issuing date|invoice date|date of invoice|billing date|bill date|document date|shipped on board|shipped on board on|on board date|shipped on board date|laden on board|laden on board date|on board|date of shipment|flight \/ date|place and date of issue|date de facture|date d'émission|datum|rechnungsdatum|ausstellungsdatum|fecha|fecha de factura|fecha de emisión|tarih|fatura tarihi|düzenleme tarihi|التاريخ|تاريخ الفاتورة|تاريخ الإصدار|تاريخ الشحن|تاريخ الشحن على متن السفينة)$/,
@@ -175,13 +176,52 @@ const LABEL: Partial<Record<Scalar, RegExp>> = {
   originals: /^(originals issued|originals|no\.? of originals?( issued)?|number of originals?( issued)?|no\.? of original (b\/?ls?|bs\/l|bills?( of lading)?)( issued)?|number of original (b\/?ls?|bs\/l|bills?( of lading)?)( issued)?|original (b\/?ls?|bills? of lading) issued|عدد الأصول|عدد النسخ الأصلية|عدد السندات الأصلية)$/,
   marks: /^(marks|shipping marks|marks (&|and) (nos?\.?|numbers)|marks ?\/ ?nos?\.?|marks & no\.?|marques|marques et numéros|markierungen?|marcas|العلامات|علامات الشحن)$/,
 };
+// The same labels as Russian documents print them, and the Russian halves of bilingual ones (a contract's specification,
+// a Russian carrier's consignment note, a certificate or declaration of conformity, a permit, a bank's details), matched
+// as the labels above are: whole, ignoring case and a trailing colon, "№" read as "No.", a hyphen between words a space
+// ("завод-изготовитель").
+const RU_LABEL: Partial<Record<Scalar, string>> = {
+  date: "дата|дата документа|дата выдачи|дата составления|дата оформления|дата регистрации|дата счета|дата инвойса|дата счета фактуры|дата сертификата|дата декларации|от",
+  currency: "валюта|валюта платежа|валюта контракта|валюта счета|код валюты",
+  incoterm: "условия поставки|базис поставки|базисные условия поставки|условия поставки по инкотермс|условия поставки \\(инкотермс( 20(10|20))?\\)|инкотермс|условия продажи",
+  total: "итого|всего|итого к оплате|всего к оплате|общая сумма|общая стоимость|сумма к оплате|итоговая сумма|всего по счету|итого по счету|общая стоимость товара",
+  packages: "количество мест|кол-во мест|число мест|количество грузовых мест|грузовых мест|мест|количество упаковок",
+  grossKg: "(вес брутто|брутто|масса брутто|общий вес брутто)(,? кг| \\(кг\\))?",
+  netKg: "(вес нетто|нетто|масса нетто|общий вес нетто)(,? кг| \\(кг\\))?",
+  vessel: "судно|название судна|наименование судна|морское судно",
+  voyage: "рейс|номер рейса|рейс no",
+  flight: "авиарейс|номер авиарейса|рейс самолета",
+  plate: "номер автомобиля|гос номер|госномер|государственный номер|государственный регистрационный номер|транспортное средство|номер транспортного средства|тягач|номер тягача",
+  pol: "порт погрузки|порт отгрузки|место погрузки|пункт погрузки|место отправления|пункт отправления|место приема груза|место и дата приема груза|аэропорт отправления|станция отправления",
+  pod: "порт выгрузки|порт назначения|место выгрузки|пункт выгрузки|место разгрузки|место назначения|пункт назначения|место доставки|аэропорт назначения|станция назначения",
+  producerName: "производитель|изготовитель|наименование производителя|наименование изготовителя|завод изготовитель",
+  consigneeName: "грузополучатель|получатель|получатель груза|наименование получателя|грузополучатель \\(наименование и адрес\\)",
+  issuingBody: "выдан|выдано|кем выдан|орган выдавший документ|орган по сертификации|наименование органа по сертификации|перевозчик",
+  customsOffice: "таможенный пост|таможенный орган|таможня|пункт пропуска|место таможенного оформления",
+  validUntil: "действителен до|действительна до|действительно до|действует до|действительны до|срок действия|срок действия до|срок действия по|дата окончания действия|дата окончания срока действия",
+  issuedIn: "место выдачи|место составления|страна выдачи",
+  latestShipment: "последняя дата отгрузки|последний срок отгрузки|крайний срок отгрузки",
+  eta: "дата прибытия|ожидаемая дата прибытия|ориентировочная дата прибытия|расчетная дата прибытия",
+  bic: "swift|swift код|код swift|бик swift",
+  payBank: "банк|банк получателя|наименование банка|банк бенефициара|банк получателя платежа|банковские реквизиты",
+  payAccount: "расчетный счет|р/с|р/сч|счет получателя|номер счета получателя|текущий счет",
+  premium: "страховая премия|премия|сумма страховой премии",
+  inspectedAt: "дата осмотра|дата досмотра|дата инспекции|дата проведения осмотра|дата экспертизы",
+  produced: "дата производства|дата изготовления|изготовлено|произведено|дата выработки|дата убоя",
+  effective: "дата вступления в силу|действует с|вступает в силу|страхование действует с",
+  buyerName: "покупатель|плательщик|импортер|заказчик",
+  creditRef: "аккредитив|аккредитив no|номер аккредитива|документарный аккредитив no",
+  originals: "количество оригиналов|число оригиналов|количество экземпляров оригинала",
+  marks: "маркировка|отметки и номера|маркировка и номера|знаки и номера",
+};
+for (const [k, ru] of Object.entries(RU_LABEL) as [Scalar, string][]) LABEL[k] = LABEL[k] ? either(LABEL[k]!, new RegExp(`^(${ru})$`)) : new RegExp(`^(${ru})$`);
 /** The voyage an insurance document covers, as it words it: "Voyage: from Ningbo to Saint Petersburg", "From", "To". */
 /** A port or airport of loading by its own name, read before a place of receipt or of taking over where both are printed. */
-const POL_PORT = /^(port of loading|loading port|pol|airport of departure|port de chargement|verladehafen|puerto de carga|yükleme limanı|ميناء الشحن)$/;
+const POL_PORT = /^(port of loading|loading port|pol|airport of departure|port de chargement|verladehafen|puerto de carga|yükleme limanı|порт погрузки|порт отгрузки|аэропорт отправления|ميناء الشحن)$/;
 /** Where a multimodal bill's carriage ends, the place its form asks ("Place of delivery", entry.tsx, by land): read before
  *  the port of discharge its sea leg ends at where both are printed (a FIATA multimodal bill to a border post through a
  *  EAEU port; manual run 8, M121: "Dammam (King Abdulaziz Port)" was read for "Pogranichny border post"). */
-const POD_DELIVERY = /^(place of delivery|place designated for delivery|place of delivery of the goods|final place of delivery|مكان التسليم)$/;
+const POD_DELIVERY = /^(place of delivery|place designated for delivery|place of delivery of the goods|final place of delivery|место доставки|конечное место доставки|مكان التسليم)$/;
 /** The types whose carriage ends at their place of delivery, the place their form asks (catalog.ts M-FBL: by land only). */
 const ENDS_AT_DELIVERY: DocType[] = ["FBL"];
 const VOYAGE: Record<"pol" | "pod", RegExp> = {
@@ -213,6 +253,18 @@ const NUMBER: Record<EntryKind, RegExp> = {
   credit: /^((documentary )?credit (no|number)\.?|l\/c (no|number)\.?|lc (no|number)\.?)$/,
   charges: /^((invoice|policy|certificate|debit note) (no|number)\.?)$/,
 };
+/** The same as Russian documents print their numbers' labels ("Счет №", "Номер коносамента", "Разрешение №"). */
+const RU_NUMBER: Partial<Record<EntryKind, string>> = {
+  invoice: "счет no|счет фактура no|инвойс no|коммерческий счет no|счет проформа no|проформа no|номер счета|номер инвойса|номер счета фактуры|номер коммерческого счета|no счета|no инвойса",
+  packing: "упаковочный лист no|номер упаковочного листа|отгрузочная спецификация no|весовая спецификация no",
+  origin: "сертификат no|номер сертификата|сертификат происхождения no|no сертификата",
+  transport: "коносамент no|номер коносамента|накладная no|номер накладной|транспортная накладная no|товарно транспортная накладная no|международная товарно транспортная накладная no|авианакладная no|номер авианакладной|железнодорожная накладная no|no накладной|no коносамента",
+  certificate: "сертификат no|номер сертификата|сертификат соответствия no|декларация о соответствии no|номер декларации|разрешение no|номер разрешения|ветеринарный сертификат no|фитосанитарный сертификат no|свидетельство no|номер свидетельства|регистрационный номер|номер документа|no сертификата|no разрешения",
+  paper: "номер|регистрационный номер|огрн|номер свидетельства|номер записи|свидетельство no|no",
+  credit: "аккредитив no|номер аккредитива",
+  charges: "счет no|номер счета|полис no|номер полиса|дебет нота no",
+};
+for (const [k, ru] of Object.entries(RU_NUMBER) as [EntryKind, string][]) NUMBER[k] = either(NUMBER[k], new RegExp(`^(${ru})$`));
 /** A type's own number label, where its form's kind reads another's (an export declaration reads its goods as an invoice
  * does, but its number is the declaration's, printed as the authority's form prints it, never the invoice's it lists:
  * "Certificate no." on R19's, D257). */
@@ -223,8 +275,8 @@ const TYPE_NO: Partial<Record<DocType, RegExp>> = {
   EXPORTDECL: /^((export |customs |shipping )?(declaration|certificate|bill|entry|permit) (no|nr|num|number|#)\.?|declaration ref(erence)?\.?|shipping bill|رقم البيان|رقم بيان التصدير|رقم الشهادة)$/,
 };
 /** a table's total row, as it starts: "Total", "الإجمالي", "المجموع" */
-const TOTAL_ROW = /^(total\b|الإجمالي|المجموع)/i;
-const ORIGIN_LABEL = /^(country of origin|origin|made in|origin of goods|pays d'origine|ursprungsland|país de origen|menşe ülkesi|بلد المنشأ)$/;
+const TOTAL_ROW = /^(total\b|итого|всего|الإجمالي|المجموع)/i;
+const ORIGIN_LABEL = /^(country of origin|origin|made in|origin of goods|pays d'origine|ursprungsland|país de origen|menşe ülkesi|страна происхождения|страна изготовления|страна производства|происхождение|بلد المنشأ)$/;
 /** the headings of a document's parties and blocks, which are labels too (a value is never one) */
 const BLOCK = /^(shipper|exporter|seller|seller \/ exporter|shipper \/ exporter|consignee|buyer|sold to|bill to|ship to|notify|notify party|also notify|applicant|beneficiary|advising bank|issuing bank|carrier|agent|marks|shipping marks|marks and numbers|transport|invoice|freight|payment|payment terms|containers|models|result|terms of payment|purchase order no\.?|po no\.?|order no\.?|customer no\.?|tax id|vat no\.?|tax id\/vat no\.?|reason for export|booking no\.?|export references|contact name|telephone no\.?|e-mail|email|iban|swift|bank)$/;
 const ALL = [...Object.values(LABEL), ...Object.values(NUMBER), ...Object.values(TYPE_NO), ORIGIN_LABEL, BLOCK];
@@ -348,7 +400,9 @@ function formRunOn(rows: Row[], s: string): string {
 /** a document's own number or reference: a short run with a figure in it (not a sentence that mentions one) */
 /** the words that name a government office or a chamber, the issuer of a licence or a certificate */
 /** a document's title, not a name: "Marine Cargo Insurance Certificate", "Certificate of Insurance", "Open Cover Policy" */
-const titleCell = (s: string) => /^([\p{L}-]+\s+){0,5}(certificate|policy|cover note)$/iu.test(s.trim()) || /^(certificate|policy) of\b/i.test(s.trim());
+const titleCell = (s: string) => /^([\p{L}-]+\s+){0,5}(certificate|policy|cover note)$/iu.test(s.trim()) || /^(certificate|policy) of\b/i.test(s.trim())
+  // (or a document's title as the library and its issuers name it: "ДЕКЛАРАЦИЯ О СООТВЕТСТВИИ")
+  || TITLES.some(([n]) => titleText(s) === n);
 /** A line of an address: a street, a building or a box (ADDRESS), or a number among its words. */
 const addressLine = (s: string) => ADDRESS.test(s) || /\bp\.?\s?o\.?\s*box\b/i.test(s) || /\p{L}.*\b\d+\b/u.test(s);
 /** A carrier's or forwarder's name, as its letterhead prints it. */
@@ -391,14 +445,14 @@ const reference = (s: string) => /\d/.test(s) && s.length <= 40 && s.trim().spli
 // ---------------------------------------------------------------- values with their own checks
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-/** month names in the languages invoices to the Gulf are printed in (English by their first three letters) */
+/** month names in the languages trade documents are printed in (English by their first three letters), Russian's as a date prints them ("12 мая 2026 г.") */
 const MONTH_NAMES: Record<string, number> = Object.fromEntries(([
-  ["janvier", "januar", "enero", "ocak", "يناير", "كانون الثاني"], ["février", "fevrier", "februar", "febrero", "şubat", "subat", "فبراير", "شباط"],
-  ["mars", "märz", "maerz", "marzo", "mart", "مارس", "آذار"], ["avril", "abril", "nisan", "أبريل", "ابريل", "نيسان"],
-  ["mai", "mayo", "mayıs", "mayis", "مايو", "أيار"], ["juin", "juni", "junio", "haziran", "يونيو", "حزيران"],
-  ["juillet", "juli", "julio", "temmuz", "يوليو", "تموز"], ["août", "aout", "agosto", "ağustos", "agustos", "أغسطس", "آب"],
-  ["septembre", "septiembre", "eylül", "eylul", "سبتمبر", "أيلول"], ["octobre", "oktober", "octubre", "ekim", "أكتوبر", "اكتوبر", "تشرين الأول"],
-  ["novembre", "noviembre", "kasım", "kasim", "نوفمبر", "تشرين الثاني"], ["décembre", "decembre", "dezember", "diciembre", "aralık", "aralik", "ديسمبر", "كانون الأول"],
+  ["janvier", "januar", "enero", "ocak", "يناير", "كانون الثاني", "январь", "января"], ["février", "fevrier", "februar", "febrero", "şubat", "subat", "فبراير", "شباط", "февраль", "февраля"],
+  ["mars", "märz", "maerz", "marzo", "mart", "مارس", "آذار", "март", "марта"], ["avril", "abril", "nisan", "أبريل", "ابريل", "نيسان", "апрель", "апреля"],
+  ["mai", "mayo", "mayıs", "mayis", "مايو", "أيار", "май", "мая"], ["juin", "juni", "junio", "haziran", "يونيو", "حزيران", "июнь", "июня"],
+  ["juillet", "juli", "julio", "temmuz", "يوليو", "تموز", "июль", "июля"], ["août", "aout", "agosto", "ağustos", "agustos", "أغسطس", "آب", "август", "августа"],
+  ["septembre", "septiembre", "eylül", "eylul", "سبتمبر", "أيلول", "сентябрь", "сентября"], ["octobre", "oktober", "octubre", "ekim", "أكتوبر", "اكتوبر", "تشرين الأول", "октябрь", "октября"],
+  ["novembre", "noviembre", "kasım", "kasim", "نوفمبر", "تشرين الثاني", "ноябрь", "ноября"], ["décembre", "decembre", "dezember", "diciembre", "aralık", "aralik", "ديسمبر", "كانون الأول", "декабрь", "декабря"],
 ] as string[][]).flatMap((names, i) => names.map((n) => [n, i + 1])));
 const monthOf = (w: string) => { const t = w.toLowerCase().replace(/\.$/, ""); return MONTH_NAMES[t] ?? (MONTHS.indexOf(t.slice(0, 3)) + 1 || undefined); };
 const iso = (y: number, m: number, d: number) => (m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` : undefined);
@@ -416,8 +470,9 @@ export function dateIn(text: string): Parsed | undefined {
   m = /\b(\d{1,2})([./-])(\d{1,2})\2(\d{4})\b/.exec(s);
   if (m) {
     const a = +m[1], b = +m[3], y = +m[4];
-    // day first, as most of the world writes it; sure only when one of the two can't be a month
-    if (a > 12) { const v = iso(y, b, a); if (v) return { s: v, conf: 1 }; }
+    // day first, as most of the world writes it; sure only when one of the two can't be a month, or the date is written
+    // with dots, as Russia and Europe write it and no one writes a month first ("05.06.2026", 5 June)
+    if (a > 12 || m[2] === ".") { const v = iso(y, b, a); if (v) return { s: v, conf: 1 }; }
     if (b > 12) { const v = iso(y, a, b); if (v) return { s: v, conf: 1 }; }
     const v = iso(y, b, a); if (v) return { s: v, conf: a === b ? 1 : 0.6 };
   }
@@ -513,6 +568,32 @@ const COLUMNS: [keyof ReadLine, RegExp][] = [
   ["expires", /^(expires|expiry|expiry date|exp\.? date|exp\.?|best before|best before date|bbd|use by|use-by date|date of expiry|shelf life until|تاريخ الانتهاء|تاريخ انتهاء الصلاحية|ينتهي في)$/],
   ["desc", /^(description|descr\.?|description of goods|(number and kind of packages[;,]? |packages and )description( of goods)?|goods|item|items|product|products|commodity|cargo|description of cargo|cargo description|goods description|item description|product description|nature and quantity of goods|nature of goods|nature of the goods|equipment|equipment type|type of equipment|device|devices|designation|désignation|bezeichnung|beschreibung|warenbezeichnung|descripción|açıklama|mal cinsi|الوصف|البيان|وصف البضاعة)$/],
 ];
+/** The same headings as Russian documents print them (a contract's specification, an invoice, a packing list), with a
+ * unit or currency after a figure's heading ("Цена, USD", "Вес нетто (кг)"). */
+const KG = "( \\(кг\\)|,? кг)?";
+const MONEY = "( \\([^()]{1,20}\\)|,? \\p{L}{3})?";
+const RU_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
+  hs: "код тн вэд|код тн вэд еаэс|тн вэд|тн вэд еаэс|код товара по тн вэд|код тнвэд|тнвэд",
+  unitPrice: `(цена|цена за единицу|цена за ед|цена за ед\\.|стоимость за единицу)${MONEY}`,
+  value: `(сумма|стоимость|общая стоимость|сумма итого|итого|всего)${MONEY}`,
+  qty: "кол-во|кол во|количество",
+  unit: "ед изм|ед\\. изм\\.?|ед\\.изм\\.?|единица измерения|ед\\.?",
+  packages: "мест|кол-во мест|количество мест|число мест|грузовых мест|упаковок|кол-во упаковок",
+  netKg: `(нетто|вес нетто|масса нетто)${KG}`,
+  grossKg: `(брутто|вес брутто|масса брутто)${KG}`,
+  origin: "страна происхождения|происхождение|страна",
+  kind: "вид упаковки|тип упаковки|упаковка",
+  batch: "партия|номер партии|лот|номер лота",
+  model: "модель|артикул|тип",
+  year: "год выпуска|год изготовления",
+  produced: "дата производства|дата изготовления|дата выработки",
+  expires: "срок годности|годен до|употребить до|дата окончания срока годности",
+  desc: "наименование|наименование товара|наименование товаров|описание|описание товара|товар|наименование и описание товара",
+};
+for (const [k, ru] of Object.entries(RU_COLUMNS) as [keyof ReadLine, string][]) {
+  const at = COLUMNS.findIndex(([c]) => c === k), re = new RegExp(`^(${ru})$`, "u");
+  if (at >= 0) COLUMNS[at] = [k, new RegExp(`(?:${COLUMNS[at][1].source})|(?:${re.source})`, "u")];
+}
 /** the goods table column a heading names (a note in brackets after it, like "(include HS code if known)", aside) */
 function column(s: string): keyof ReadLine | undefined {
   const k = key(s), bare = k.replace(/\s*[([].*$/, "").trim();
@@ -875,7 +956,14 @@ const titleText = (x: string) => x.toLowerCase().replace(/\([^)]*\)/g, " ").repl
 const bare = (ar: string) => ar.split(" ").map((w) => (/^ال.{3,}/.test(w) ? w.slice(2) : w)).join(" ");
 const VARIANTS: [string, DocType][] = [["pro forma invoice", "PROFORMA"], ["pro-forma invoice", "PROFORMA"], ["فاتورة أولية", "PROFORMA"], ["فاتورة شكلية", "PROFORMA"],
   ["invoice", "INV"], ["بوليصة الشحن", "BL"], ["بوليصة شحن", "BL"], ["سند شحن", "BL"], ["insurance policy", "INSCERT"], ["marine insurance certificate", "INSCERT"],
-  ["marine cargo insurance certificate", "INSCERT"], ["قائمة تعبئة", "PL"], ["شهادة منشأ", "COO"], ["إذن تسليم", "DO"], ["وثيقة تأمين", "INSCERT"]];
+  ["marine cargo insurance certificate", "INSCERT"], ["قائمة تعبئة", "PL"], ["شهادة منشأ", "COO"], ["إذن تسليم", "DO"], ["وثيقة تأمين", "INSCERT"],
+  // (the titles Russian documents print, as their issuers set them: "Счет-проформа", "Декларация о соответствии")
+  ["инвойс", "INV"], ["счет", "INV"], ["коммерческий счет", "INV"], ["счет-фактура", "INV"], ["счет-проформа", "PROFORMA"], ["проформа-инвойс", "PROFORMA"],
+  ["упаковочный лист", "PL"], ["коносамент", "BL"], ["авианакладная", "AWB"], ["авиагрузовая накладная", "AWB"],
+  ["международная товарно-транспортная накладная", "CMR"], ["сертификат происхождения", "COO"], ["сертификат происхождения товара", "COO"],
+  ["декларация о соответствии", "DOCONF"], ["сертификат соответствия", "COC"], ["ветеринарный сертификат", "VET"], ["фитосанитарный сертификат", "PHYTO"],
+  ["разрешение на ввоз", "IMPPERMIT"], ["свидетельство о государственной регистрации", "SGR"], ["регистрационное удостоверение", "REGCERT"],
+  ["страховой полис", "INSCERT"], ["страховой сертификат", "INSCERT"]];
 const TITLES: [string, DocType][] = [...new Map<string, DocType>([
   // (each document's English and Russian names, as a title prints them; an Arabic one's too, as its issuer prints it,
   // often without the article: "فاتورة مبدئية" for "الفاتورة المبدئية")
@@ -1468,7 +1556,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     const m = /^(\p{Lu}{2,4})\s+(\p{Lu}.*)$/u.exec(x.trim());
     return m && m[2].split(/\s+/).filter((w) => /^\p{Lu}/u.test(w)).map((w) => w[0]).join("").startsWith(m[1]) ? m[2] : x;
   };
-  const PARTY = /^(applicant|beneficiary|consignee|buyer|buyer \/ consignee|notify|notify party|sold to|bill to|ship to|importer|for account of)$/;
+  const PARTY = /^(applicant|beneficiary|consignee|buyer|buyer \/ consignee|notify|notify party|sold to|bill to|ship to|importer|for account of|получатель|грузополучатель|покупатель|импортер|плательщик|заявитель|бенефициар|уведомляемая сторона)$/;
   const party = (c: Cell) => rows.some((row, i) => row.cells.includes(c) && rows.slice(Math.max(0, i - 2), i).some((up) => up.cells.some((u) => overlap(u, c) > 0 && fits(PARTY, u.s))));
   // a name starts with a capital or a digit and isn't a sentence of the document's text ("feed pellets ..., for export to X Co.")
   // (nor the document's own title: "Marine Cargo Insurance Certificate" names what it is, not who issued it)
@@ -1477,7 +1565,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // (an insurer's letterhead names it by its trade, "Property & Casualty", "Assurance": else a subtitle under it saying
     // what the document covers, "Marine cargo · ORIGINAL", was taken for its name; review after batch AC, D317)
     const COMPANY = /\b(co\.?|company|ltd\.?|limited|llc|l\.l\.c\.?|inc\.?|corp\.?|gmbh|ag|s\.a\.?|a\.s\.?|fze|fzco|w\.l\.l\.?|plc|line|lines|shipping|logistics|chamber|cargo|freight|forwarding|transport|airlines|airways|insurance|assurance|casualty|underwriters|takaful)\b/i;
-    const SIDE = /^(shipper|sender|consignor|exporter|seller|consignee|notify|notify party|applicant|beneficiary|buyer|importer)$/;
+    const SIDE = /^(shipper|sender|consignor|exporter|seller|consignee|notify|notify party|applicant|beneficiary|buyer|importer|отправитель|грузоотправитель|продавец|экспортер|поставщик|получатель|грузополучатель|покупатель|импортер|заявитель|бенефициар)$/;
     const beside = (c: Cell) => rows.some((row) => row.cells.includes(c) && row.cells.some((u) => u.x1 <= c.x0 + 2 && fits(SIDE, u.s)));
     // a heading that only says "Company" is a label, not a name
     // (a mark printed before the name, "AG" of "AG  Allianz Global Corporate and Specialty SE", is no name even where it
@@ -1487,7 +1575,11 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     if (named) put("issuingBody", unmark(named.s), "place", Math.min(0.7, named.c));
   }
   if (asked("issuingBody") && !r.issuingBody) {
-    const head = rows.slice(0, 4).flatMap((x) => x.cells).find((c) => c.s.length >= 6 && nameCell(c) && /\p{L}{3}/u.test(c.s) && !/@|^(page|www\.)/i.test(c.s) && !/[:：]/.test(c.s) && !known(c.s));
+    // (a code is no name: the document's number printed beside its title, "BRK-CMR-26-1407"; nor is a value read for
+    // another field, its registration number, or a party named under its label, the consignee)
+    const read = new Set(Object.values(r).map((v) => String((v as ReadValue | undefined)?.value ?? "")));
+    const head = rows.slice(0, 4).flatMap((x) => x.cells).find((c) => c.s.length >= 6 && nameCell(c) && /\p{L}{3}/u.test(c.s) && !/@|^(page|www\.)/i.test(c.s) && !/[:：]/.test(c.s) && !known(c.s)
+      && !/^[\p{Lu}\d][\p{Lu}\d\-/.]*\d[\p{Lu}\d\-/.]*$/u.test(c.s.trim()) && !read.has(c.s.trim()) && !party(c));
     if (head) put("issuingBody", unmark(head.s), "place", Math.min(0.7, head.c));
   }
   if (asked("container")) {

@@ -5,17 +5,19 @@ import path from "node:path";
 import { arabicText, linesOf, readingOrder, rightToLeftPage, wordsOf, type PdfText, type TextLine, type Word } from "./text";
 
 // Sila's own OCR, on the server it runs on (nothing leaves it): Tesseract 5 reads each page image twice, with its
-// Arabic model and with its English one, and each word is taken from the reading that fits it. One model reads its own
-// script well and the other's badly ("0804100000" read as "00" by the Arabic one, "الوجهة" as "deol" by the English
-// one), so a page that mixes them, an Arabic invoice with its numbers, codes and an English line, reads as printed.
-// Where the PDF carries its own text, that text says which script stands where and is the figures and Latin letters
-// as stored; what the page shows and what the PDF stores agree, or the word is marked for the sender to check. No
-// generative model: an engine that writes out what it believes is on the page can give a clean, wrong value.
+// Russian model and with its English one, and each word is taken from the reading that fits it. One model reads its own
+// script well and the other's badly (a Latin code read in Cyrillic look-alikes by the Russian one, "Получатель" as
+// Latin letters by the English one), so a page that mixes them, a Russian contract or certificate with its numbers,
+// codes and English lines, reads as printed. Where the PDF carries its own text, that text says which script stands
+// where and is the letters and figures as stored; what the page shows and what the PDF stores agree, or the word is
+// marked for the sender to check. Arabic a PDF stores is kept as stored, right to left (text.ts), and marked: no model
+// here reads it. No generative model: an engine that writes out what it believes is on the page can give a clean,
+// wrong value.
 //
 // Uploaded files are untrusted: the page is drawn by poppler and read by Tesseract as separate processes, as Sila's
 // user, without a shell, each within a time limit, one file at a time.
 
-/** pixels per inch a PDF page is drawn at: small print in Arabic needs about 300 */
+/** pixels per inch a PDF page is drawn at: small print needs about 300 */
 const DPI = 300;
 /**
  * The longest side a page is read at: an A4 page at DPI. A larger one (a page saved at the wrong size, a drawing, a
@@ -42,9 +44,11 @@ const run = (cmd: string, args: string[], timeout = TIMEOUT_MS) => new Promise<s
 });
 
 let probed: Promise<boolean> | undefined;
-/** Whether this machine has the engine: Tesseract with its Arabic and English models, and poppler to draw a PDF's pages. */
+/** The model for the country's own script (Tesseract's Russian, which reads Cyrillic), read beside the English one. */
+export const HOME_MODEL = "rus";
+/** Whether this machine has the engine: Tesseract with its Russian and English models, and poppler to draw a PDF's pages. */
 export const engineHere = () => (probed ??= Promise.all([run("tesseract", ["--list-langs"], 10_000), run("pdftoppm", ["-v"], 10_000).catch((e: { stderr?: string }) => e.stderr ?? "")])
-  .then(([langs]) => /\bara\b/.test(langs) && /\beng\b/.test(langs)).catch(() => false));
+  .then(([langs]) => new RegExp(`\\b${HOME_MODEL}\\b`).test(langs) && /\beng\b/.test(langs)).catch(() => false));
 
 /** one file at a time: the engine's memory (about 150 MB a page) stays within a small server's */
 let queue: Promise<unknown> = Promise.resolve();
@@ -64,15 +68,22 @@ export function tsvWords(tsv: string): Seen[] {
   return out;
 }
 
+/** Arabic letters: a PDF may store them (a supplier's document), read right to left; no model here reads them */
 const AR = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+/** the country's own script, the one HOME_MODEL reads */
+const HOME = /\p{Script=Cyrillic}/u;
 const LATIN = /\p{Script=Latin}/u;
 const count = (s: string, re: RegExp) => (s.match(new RegExp(re.source, "gu")) ?? []).length;
-/** "ar", "la" or neither (figures and marks): the script most of a text's letters are in */
-const scriptOf = (s: string) => { const a = count(s, AR), l = count(s, LATIN); return a > l ? "ar" : l > a ? "la" : a ? "ar" : "none"; };
-/** a word's letters and figures as it reads (the marks Arabic prints over letters, the tatweel and punctuation aside) */
-const bare = (s: string) => arabicText(s).replace(/[ً-ٰٟ]/g, "").replace(/[^\p{L}\p{Nd}]/gu, "");
+/** "home", "la" or neither (figures and marks): the script most of a text's letters are in */
+const scriptOf = (s: string) => { const a = count(s, HOME), l = count(s, LATIN); return a > l ? "home" : l > a ? "la" : a ? "home" : "none"; };
+/** a word's letters and figures as it reads (punctuation aside) */
+const bare = (s: string) => arabicText(s).replace(/[ً-ٰٟ]/g, "").replace(/[^\p{L}\p{Nd}]/gu, "");
 /** the same, in no order */
 const letters = (s: string) => [...bare(s)].sort().join("");
+/** Cyrillic letters that print like Latin ones: the Russian model reads a Latin word in them ("INVOICE" as "ІNVОІСЕ") */
+const LOOK_ALIKE: Record<string, string> = { А: "A", В: "B", Е: "E", К: "K", М: "M", Н: "H", О: "O", Р: "P", С: "C", Т: "T", Х: "X", У: "Y", І: "I", Ј: "J", Ѕ: "S", а: "a", е: "e", о: "o", р: "p", с: "c", у: "y", х: "x", і: "i", ј: "j", ѕ: "s" };
+/** a reading's letters with Cyrillic look-alikes as the Latin letters they print as */
+const asLatin = (s: string) => [...bare(s)].map((ch) => LOOK_ALIKE[ch] ?? ch).join("").toLowerCase();
 
 const overlap = (a: Seen, b: Seen) => {
   const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
@@ -84,25 +95,41 @@ const mean = (ws: Seen[]) => (ws.length ? ws.reduce((n, w) => n + w.c * w.s.leng
 const byX = (a: Seen, b: Seen) => a.x0 - b.x0;
 
 /**
- * A scan's words from its two readings (`ar`, `en`), in the image's pixels. The two readings' words that cover the same
- * place are one word on the page; the reading taken is the surer one in its own script (the Arabic model's figures and
- * Latin letters, and the English model's Arabic, are their usual misreadings). Read alike by both, a word is sure;
- * else as sure as the model says, and an Arabic word, which only one model reads, is never sure.
+ * A scan's words from its two readings (`home`, the Russian model's; `en`, the English one's), in the image's pixels.
+ * The two readings' words that cover the same place are one word on the page; the reading taken is the surer one in its
+ * own script (the Russian model's Latin words, and the English model's Cyrillic, are their usual misreadings). A word
+ * the Russian model reads in Cyrillic look-alikes where the English one reads the same Latin letters is Latin, and sure.
+ * Read alike by both, a word is sure; else as sure as the model says, and a Cyrillic word, which only one model reads,
+ * is never sure.
  */
-export function merged(ar: Seen[], en: Seen[]): Seen[] {
-  const all = [...ar.map((w) => ({ w, from: "ar" as const })), ...en.map((w) => ({ w, from: "en" as const }))];
+export function merged(home: Seen[], en: Seen[]): Seen[] {
+  const all = [...home.map((w) => ({ w, from: "home" as const })), ...en.map((w) => ({ w, from: "en" as const }))];
   const up = all.map((_, i) => i);
   const top = (i: number): number => (up[i] === i ? i : (up[i] = top(up[i])));
-  for (let i = 0; i < ar.length; i++) for (let j = ar.length; j < all.length; j++) if (overlap(all[i].w, all[j].w) >= 0.5) up[top(i)] = top(j);
-  const groups = new Map<number, { ar: Seen[]; en: Seen[] }>();
-  all.forEach((x, i) => { const g = groups.get(top(i)) ?? { ar: [], en: [] }; g[x.from].push(x.w); groups.set(top(i), g); });
-  const out: Seen[] = [];
+  for (let i = 0; i < home.length; i++) for (let j = home.length; j < all.length; j++) if (overlap(all[i].w, all[j].w) >= 0.5) up[top(i)] = top(j);
+  const groups = new Map<number, { home: Seen[]; en: Seen[] }>();
+  all.forEach((x, i) => { const g = groups.get(top(i)) ?? { home: [], en: [] }; g[x.from].push(x.w); groups.set(top(i), g); });
+  const out: Seen[] = [], alike: { home: Seen[]; en: Seen[] }[] = [];
   for (const g of groups.values()) {
-    const arText = g.ar.map((w) => w.s).join(""), enText = g.en.map((w) => w.s).join("");
-    const a = scriptOf(arText) === "ar" ? mean(g.ar) : mean(g.ar) * 0.5, e = scriptOf(enText) === "ar" ? 0 : mean(g.en);
-    const take = !g.en.length || (g.ar.length && a >= e) ? g.ar : g.en, other = take === g.ar ? g.en : g.ar;
-    // (an Arabic word only the Arabic model can read, nothing on a scan confirms: never sure, the sender checks it)
-    for (const w of take) out.push({ ...w, c: other.some((o) => overlap(o, w) >= 0.5 && bare(o.s) === bare(w.s)) ? 1 : AR.test(w.s) ? Math.min(w.c, 0.85) : w.c });
+    const homeText = g.home.map((w) => w.s).join(""), enText = g.en.map((w) => w.s).join("");
+    // (the number sign, which the English model reads as letters: "Ne", "No")
+    if (homeText === "№") { for (const w of g.home) out.push({ ...w, c: 1 }); continue; }
+    // the same letters in both scripts ("ООО", "INVOICE"): Latin where it has figures (a code), else as its line is
+    if (g.home.length && g.en.length && scriptOf(enText) === "la" && asLatin(homeText) === asLatin(enText)) {
+      if (/\p{Nd}/u.test(enText)) for (const w of g.en) out.push({ ...w, c: 1 });
+      else alike.push(g);
+      continue;
+    }
+    const a = scriptOf(homeText) === "home" ? mean(g.home) : mean(g.home) * 0.5, e = scriptOf(enText) === "home" ? 0 : mean(g.en);
+    const take = !g.en.length || (g.home.length && a >= e) ? g.home : g.en, other = take === g.home ? g.en : g.home;
+    // (a Cyrillic word only the Russian model can read, nothing on a scan confirms: never sure, the sender checks it)
+    for (const w of take) out.push({ ...w, c: other.some((o) => overlap(o, w) >= 0.5 && bare(o.s) === bare(w.s)) ? 1 : HOME.test(w.s) ? Math.min(w.c, 0.85) : w.c });
+  }
+  // a word both scripts print alike, in the script of the words beside it on its line (Latin where they are), sure
+  for (const g of alike) {
+    const w0 = g.en[0], h = w0.y1 - w0.y0;
+    const line = out.filter((o) => Math.min(o.y1, w0.y1) - Math.max(o.y0, w0.y0) >= h * 0.5).map((o) => o.s).join(" ");
+    for (const w of count(line, HOME) > count(line, LATIN) ? g.home : g.en) out.push({ ...w, c: 1 });
   }
   // (a table's rules and a stamp's specks read as marks, or as a letter or two neither model is sure of: not words)
   return out.filter((w) => !/^[|¦[\]{}=_~—–\<>«»©®°*•]+$/.test(w.s) && !(bare(w.s).length <= 2 && w.c < 0.4)).sort((a, b) => a.y0 - b.y0 || byX(a, b));
@@ -111,26 +138,17 @@ export function merged(ar: Seen[], en: Seen[]): Seen[] {
 /**
  * A page of a PDF that carries text: its own words (`own`), as the page shows them by the two readings. The PDF's own
  * text has every letter and figure the page prints, but a program that makes PDFs may store them in another order than
- * they read (Arabic letters joined into one shape, the figures among Arabic words): a word the models read with the same
- * letters in the same order is sure; an Arabic word read with the same letters in another order is as the page shows it,
- * and sure; figures in another order are as the page shows them, marked for the sender to check, and so are figures no
- * reading confirms and an Arabic word whose letters the reading doesn't confirm. Latin words are as stored.
+ * they read (the figures among right-to-left words): a word in letters is as stored; figures a reading confirms are
+ * sure, figures in another order are as the page shows them, marked for the sender to check, and so are figures no
+ * reading confirms. Arabic, which no model here reads, is as stored and marked for the sender.
  */
-export function checked(ar: Seen[], en: Seen[], own: Seen[]): Seen[] {
+export function checked(home: Seen[], en: Seen[], own: Seen[]): Seen[] {
   const out: Seen[] = [];
-  const read = [...ar, ...en];
+  const read = [...home, ...en];
   for (const p of own) {
-    const arabic = AR.test(p.s);
-    // the readings of this word's place, in the word's script (each model's reading of the other script is noise)
-    const seen = (arabic ? ar : read).filter((o) => overlap(o, p) >= 0.5 && (arabic ? AR.test(o.s) : !AR.test(o.s)));
-    if (arabic) {
-      // the Arabic model's words over this one, right to left as they read
-      const words = seen.filter((o) => inside(o, p) || overlap(o, p) >= 0.8).sort((a, b) => b.x0 - a.x0), as = words.map((o) => o.s).join(" ");
-      if (words.length && bare(as) === bare(p.s)) out.push({ ...p, c: 1 });
-      else if (words.length && letters(as) === letters(p.s)) out.push({ ...p, s: as, c: 1 });
-      else out.push({ ...p, c: 0.7 });
-      continue;
-    }
+    if (AR.test(p.s)) { out.push({ ...p, c: 0.7 }); continue; }
+    // the readings of this word's place (Arabic aside)
+    const seen = read.filter((o) => overlap(o, p) >= 0.5 && !AR.test(o.s));
     if (!/\p{Nd}/u.test(p.s)) { out.push({ ...p, c: 1 }); continue; }
     // figures: a reading of this place that has them, alone or with its neighbours ("1-3000 / 0217" read as one)
     const near = (o: Seen) => own.filter((q) => !AR.test(q.s) && inside(q, o)).sort(byX).map((q) => q.s).join("");
@@ -207,13 +225,13 @@ async function level(file: string) {
 const pngSize = (b: Buffer) => (b.subarray(1, 4).toString("latin1") === "PNG" ? { w: b.readUInt32BE(16), h: b.readUInt32BE(20) } : null);
 
 /** A page image read by both models. */
-async function readImage(file: string): Promise<{ ar: Seen[]; en: Seen[] }> {
+async function readImage(file: string): Promise<{ home: Seen[]; en: Seen[] }> {
   // one block of text: the page's words where they stand (columns, tables), read in lines across it (ink told from paper
   // over the whole page, Otsu's: read better here than per letter or per tile, photos too, measured 4 November)
   const args = (l: string) => [file, "stdout", "-l", l, "--psm", "6", "tsv"];
-  const ar = tsvWords(await run("tesseract", args("ara")));
+  const home = tsvWords(await run("tesseract", args(HOME_MODEL)));
   const en = tsvWords(await run("tesseract", args("eng")));
-  return { ar, en };
+  return { home, en };
 }
 
 /**
@@ -241,8 +259,8 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
           const stored = pt && own?.raw[p - 1] ? ownWords(own.raw[p - 1], pt.h, k) : [];
           // (a page with no text of its own is a scan, perhaps turned a little)
           if (!stored.length) await level(`${out}.png`);
-          const { ar, en } = await readImage(`${out}.png`);
-          lines.push(...asLines(p, stored.length ? checked(ar, en, stored) : merged(ar, en), k, size.h, size.w));
+          const { home, en } = await readImage(`${out}.png`);
+          lines.push(...asLines(p, stored.length ? checked(home, en, stored) : merged(home, en), k, size.h, size.w));
           await fs.rm(`${out}.png`, { force: true });
         }
         return { pages: own?.sizes.length ?? want.length, lines, text: lines.map((l) => l.text).join("\n") };
@@ -258,8 +276,8 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
       await level(file);
       const size = pngSize(await fs.readFile(file));
       if (!size) return null;
-      const { ar, en } = await readImage(file);
-      lines.push(...asLines(1, merged(ar, en), DPI / 72, size.h, size.w));
+      const { home, en } = await readImage(file);
+      lines.push(...asLines(1, merged(home, en), DPI / 72, size.h, size.w));
       return { pages: 1, lines, text: lines.map((l) => l.text).join("\n") };
     } catch {
       return null;

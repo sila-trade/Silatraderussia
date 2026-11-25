@@ -15,7 +15,7 @@ layouts and languages vary by supplier. The reader also filled the form on its o
   error. Docling's table model rebuilt a goods table well. Sila's rules already rebuild tables from where words stand,
   so Docling's extra layout models bought no accuracy for their cost.
 - **More general rules:**
-  - labels in the wordings and languages invoices to the Gulf use: English, French, German, Spanish, Turkish, Arabic;
+  - labels in the wordings and languages trade invoices use: English, Russian, French, German, Spanish, Turkish, Arabic;
   - several labels on one line, and headings split over two lines;
   - box layouts (a label at the top of its box, the value under it);
   - month names in those languages, and two-digit years (always marked to check);
@@ -43,6 +43,6 @@ layouts and languages vary by supplier. The reader also filled the form on its o
   rather than filling them wrong, until rules for it are added.
 - The OCR needs its own small service: about 400 MB of memory and a few seconds a page. It is off unless
   `READER_OCR_URL` is set; without it, a scan is typed as before. (Since 4 November 2026 the OCR is Sila's own engine
-  inside the app, `server/src/reader/engine.ts`: Tesseract's Arabic and English models, each word from the model of its
-  script, checked against a PDF's own text; it reads every page with Arabic on it too. The service is the alternative
-  where `READER_OCR_URL` is set. Run plan D180.)
+  inside the app, `server/src/reader/engine.ts`: Tesseract's Russian and English models since 25 November 2026 (its
+  Arabic model before), each word from the model of its script, checked against a PDF's own text. The service is the
+  alternative where `READER_OCR_URL` is set. Run plan D180.)

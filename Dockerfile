@@ -15,17 +15,17 @@ COPY server/package.json server/package-lock.json server/.npmrc ./
 RUN npm ci --no-audit --no-fund
 COPY server/ ./
 COPY web/src/lib /app/web/src/lib
-COPY web/public/data/kw-tariff.json /app/web/public/data/kw-tariff.json
+COPY web/public/data/ru-tariff.json /app/web/public/data/ru-tariff.json
 COPY web/public/data/locode /app/web/public/data/locode
 RUN node scripts/check-core-boundary.mjs && npx tsc --noEmit -p . && npm run build && npm prune --omit=dev
 
 FROM node:22-bookworm-slim
 WORKDIR /app/server
-# Sila's own OCR (server/src/reader/engine.ts): Tesseract with its Arabic and English models, and poppler to draw a PDF's
+# Sila's own OCR (server/src/reader/engine.ts): Tesseract with its Russian and English models, and poppler to draw a PDF's
 # pages for it
-RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng poppler-utils \
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng poppler-utils \
   && rm -rf /var/lib/apt/lists/*
-ENV NODE_ENV=production PORT=8080 WEB_ROOT=/app/web-live TARIFF_FILE=/app/server/dist/data/kw-tariff.json
+ENV NODE_ENV=production PORT=8080 WEB_ROOT=/app/web-live TARIFF_FILE=/app/server/dist/data/ru-tariff.json
 COPY --from=server --chown=node:node /app/server/node_modules ./node_modules
 COPY --from=server --chown=node:node /app/server/dist ./dist
 COPY --from=server --chown=node:node /app/server/drizzle ./drizzle

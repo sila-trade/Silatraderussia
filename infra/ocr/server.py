@@ -81,7 +81,7 @@ def tesseract(png: bytes) -> list:
     with tempfile.NamedTemporaryFile(suffix=".png") as f:
         f.write(png)
         f.flush()
-        tsv = subprocess.run(["tesseract", f.name, "stdout", "-l", "ara+eng", "--psm", "3", "tsv"], capture_output=True, text=True,
+        tsv = subprocess.run(["tesseract", f.name, "stdout", "-l", "rus+eng", "--psm", "3", "tsv"], capture_output=True, text=True,
                              timeout=120, env={**os.environ, "OMP_THREAD_LIMIT": "1"}).stdout
     lines = {}
     for row in tsv.splitlines()[1:]:

@@ -73,10 +73,10 @@ jobs:
             quay.io/keycloak/keycloak:26.8.0 start-dev --http-port 8180 --import-realm
           for i in $(seq 1 150); do curl -sf localhost:8180/realms/sila/.well-known/openid-configuration > /dev/null && break; sleep 1; done
           curl -sf localhost:8180/realms/sila/.well-known/openid-configuration > /dev/null || { docker logs keycloak 2>&1 | tail -60; exit 1; }
-      # the reader's OCR as Sila's image has it (Tesseract with its Arabic and English models, poppler to draw a PDF's
+      # the reader's OCR as Sila's image has it (Tesseract with its Russian and English models, poppler to draw a PDF's
       # pages), so the engine's own tests run here too and not only where it is installed (reader-engine.test.ts)
       - name: The reader's OCR
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng poppler-utils > /dev/null
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng poppler-utils > /dev/null
       # on a push every test: the core tests on every core with the walks without each party's screens (a fixed fifth of
       # them), the database tests one file at a time beside them (scripts/test.mjs); at the release the database tests
       # here, and the core tests with every walk in the four `walks` jobs beside this one
@@ -105,7 +105,7 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - run: npm ci
       - name: The reader's OCR
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng poppler-utils > /dev/null
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng poppler-utils > /dev/null
       # (the core lane again with coverage: coverage on every walk with its screens checked would take hours)
       - name: What the core tests reach in the rules core, at or over its floor
         run: |
@@ -135,10 +135,10 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
-      # the reader's OCR as Sila's image has it (Tesseract with its Arabic and English models, poppler to draw a PDF's
+      # the reader's OCR as Sila's image has it (Tesseract with its Russian and English models, poppler to draw a PDF's
       # pages), so the engine's own tests run here too and not only where it is installed (reader-engine.test.ts)
       - name: The reader's OCR
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng poppler-utils > /dev/null
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng poppler-utils > /dev/null
       - run: node scripts/test.mjs core
         env:
           SILA_WALKS: full
@@ -150,7 +150,7 @@ jobs:
         if: failure()
         run: node scripts/problems.mjs /tmp/problems.txt
       # (after failed walks too, on the texts they wrote: a failed run says all it found at once)
-      - name: What each party is told, its mechanics (no unfilled value, doubled stop, missing Arabic, the reader in the singular, Sila deciding)
+      - name: What each party is told, its mechanics (no unfilled value, doubled stop, missing Russian, the reader in the singular, Sila deciding)
         if: ${{ !cancelled() }}
         run: node scripts/text-audit.mjs /tmp/text --gate
 

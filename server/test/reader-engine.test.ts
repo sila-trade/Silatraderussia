@@ -8,9 +8,9 @@ import { checked, drawSize, engineText, fitImage, MAX_SIDE, merged, ownWords, ts
 import { readRows } from "../src/reader/rules";
 import { linesOf, readingOrder, type Word } from "../src/reader/text";
 
-// Sila's own OCR (reader/engine.ts): a page read by Tesseract's Arabic model and its English one, each word taken from
+// Sila's own OCR (reader/engine.ts): a page read by Tesseract's Russian model and its English one, each word taken from
 // the reading that fits it, checked against the PDF's own text where it has some. The merging is tested here on the
-// models' answers as Tesseract gives them; the engine itself where Tesseract is installed (not on CI's runners).
+// models' answers as Tesseract gives them; the engine itself where Tesseract is installed.
 
 /** a word as a model reads it: its text, where it stands (left, top, width; 30 pixels high), how sure */
 const seen = (s: string, x: number, y: number, w: number, c = 0.95): Seen => ({ s, x0: x, y0: y, x1: x + w, y1: y + 30, c });
@@ -18,22 +18,33 @@ const seen = (s: string, x: number, y: number, w: number, c = 0.95): Seen => ({ 
 describe("Tesseract's answer", () => {
   it("is its words with their boxes, how sure it is of each from 0 to 1", () => {
     const tsv = ["level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext",
-      "4\t1\t1\t1\t1\t0\t10\t20\t300\t30\t-1\t", "5\t1\t1\t1\t1\t1\t10\t20\t120\t30\t96.5\tNTS-INV-26-0217", "5\t1\t1\t1\t1\t2\t200\t20\t80\t30\t91.2\tالتاريخ",
+      "4\t1\t1\t1\t1\t0\t10\t20\t300\t30\t-1\t", "5\t1\t1\t1\t1\t1\t10\t20\t120\t30\t96.5\tNTS-INV-26-0217", "5\t1\t1\t1\t1\t2\t200\t20\t80\t30\t91.2\tПолучатель",
       "5\t1\t1\t1\t1\t3\t300\t20\t5\t30\t0\t "].join("\n");
-    expect(tsvWords(tsv)).toEqual([{ s: "NTS-INV-26-0217", x0: 10, y0: 20, x1: 130, y1: 50, c: 0.965 }, { s: "التاريخ", x0: 200, y0: 20, x1: 280, y1: 50, c: 0.912 }]);
+    expect(tsvWords(tsv)).toEqual([{ s: "NTS-INV-26-0217", x0: 10, y0: 20, x1: 130, y1: 50, c: 0.965 }, { s: "Получатель", x0: 200, y0: 20, x1: 280, y1: 50, c: 0.912 }]);
   });
 });
 
 describe("a scan read by both models", () => {
   it("takes each word from the model of its script, sure where both read it alike", () => {
-    // the Arabic model reads a code as noise; the English one reads an Arabic word as Latin letters
-    const ar = [seen("الوجهة", 1140, 857, 77, 0.27), seen("0ل؟", 263, 913, 48, 0), seen("30", 2245, 975, 46, 0.91), seen("من", 2128, 962, 28, 0.93)];
-    const en = [seen("deol", 1140, 857, 77, 0.14), seen("NOUR", 263, 913, 48, 0.92), seen("30", 2245, 975, 46, 0.97), seen("yo", 2128, 962, 28, 0.87)];
-    const got = merged(ar, en);
-    expect(got.map((w) => w.s).sort()).toEqual(["30", "NOUR", "الوجهة", "من"].sort());
+    // the Russian model reads a Latin name as noise; the English one reads a Russian word as Latin letters
+    const ru = [seen("Получатель", 1140, 857, 160, 0.91), seen("ЖОИ", 263, 913, 48, 0.2), seen("30", 2245, 975, 46, 0.91), seen("Итого", 2028, 962, 90, 0.88)];
+    const en = [seen("Monyuatenb", 1140, 857, 160, 0.3), seen("NOUR", 263, 913, 48, 0.92), seen("30", 2245, 975, 46, 0.97), seen("Mroro", 2028, 962, 90, 0.6)];
+    const got = merged(ru, en);
+    expect(got.map((w) => w.s).sort()).toEqual(["30", "NOUR", "Получатель", "Итого"].sort());
     expect(got.find((w) => w.s === "30")?.c).toBe(1);
-    // (the Arabic word only one model reads, at its own confidence: marked for the sender)
-    expect(got.find((w) => w.s === "الوجهة")?.c).toBe(0.27);
+    // (a Russian word only one model reads: never sure, marked for the sender)
+    expect(got.find((w) => w.s === "Получатель")?.c).toBe(0.85);
+    expect(got.find((w) => w.s === "Итого")?.c).toBe(0.85);
+  });
+
+  it("a word both scripts print alike is in its line's script; a code with figures is Latin; the number sign is the Russian model's", () => {
+    // "ООО" on a Russian line, "INVOICE" on an English one: the Russian model reads both in Cyrillic, the English in Latin
+    const ru = [seen("Получатель", 100, 100, 160, 0.9), seen("ООО", 300, 100, 60, 0.9), seen("СОММЕRСIАL", 100, 200, 160, 0.6), seen("ІNVОІСЕ", 300, 200, 110, 0.6),
+      seen("№", 100, 300, 20, 0.9), seen("NТS-26-0217", 140, 300, 160, 0.5)];
+    const en = [seen("Monyuatenb", 100, 100, 160, 0.3), seen("OOO", 300, 100, 60, 0.9), seen("COMMERCIAL", 100, 200, 160, 0.95), seen("INVOICE", 300, 200, 110, 0.95),
+      seen("Ne", 100, 300, 20, 0.9), seen("NTS-26-0217", 140, 300, 160, 0.95)];
+    const got = merged(ru, en).map((w) => [w.s, w.c]);
+    expect(got).toEqual([["Получатель", 0.85], ["ООО", 1], ["COMMERCIAL", 1], ["INVOICE", 1], ["№", 1], ["NTS-26-0217", 1]]);
   });
 });
 
@@ -44,11 +55,10 @@ describe("a PDF's own text, checked by both models", () => {
     expect(got.map((w) => [w.s, w.c])).toEqual([["NTS-INV-26-0217", 1], ["Nour", 1]]);
   });
 
-  it("an Arabic word stored in another order is as the page shows it; one whose letters the page doesn't confirm is marked", () => {
-    // (a browser's PDF keeps a joined shape's letters back to front: "رشط" for "شرط")
-    const own = [seen("رشط", 500, 100, 50, 1), seen("الفاتورة", 300, 100, 90, 1)];
-    const got = checked([seen("شرط", 500, 100, 50, 0.9), seen("الفاتور", 300, 100, 90, 0.8)], [], own);
-    expect(got.map((w) => [w.s, w.c])).toEqual([["الفاتورة", 0.7], ["شرط", 1]]);
+  it("a Russian word is as the PDF stores it; Arabic, which no model here reads, is as stored and marked", () => {
+    const own = [seen("شرط", 500, 100, 50, 1), seen("Получатель", 300, 100, 90, 1)];
+    const got = checked([seen("Получатель", 300, 100, 90, 0.9)], [], own);
+    expect(got.map((w) => [w.s, w.c])).toEqual([["Получатель", 1], ["شرط", 0.7]]);
   });
 
   it("figures stored in another order than they print are as the page shows them, marked; ones no model confirms are marked", () => {
@@ -117,8 +127,8 @@ describe("Arabic as trade documents label it", () => {
   });
 });
 
-// the engine itself, where Tesseract and its Arabic and English models are installed (Sila's image; not CI's runners)
-const here = (() => { try { return /\bara\b/.test(execFileSync("tesseract", ["--list-langs"], { encoding: "utf8" })) && /pdftoppm/.test(execFileSync("sh", ["-c", "command -v pdftoppm"], { encoding: "utf8" })); } catch { return false; } })();
+// the engine itself, where Tesseract and its Russian and English models are installed (Sila's image, CI's runners)
+const here = (() => { try { return /\brus\b/.test(execFileSync("tesseract", ["--list-langs"], { encoding: "utf8" })) && /pdftoppm/.test(execFileSync("sh", ["-c", "command -v pdftoppm"], { encoding: "utf8" })); } catch { return false; } })();
 describe.skipIf(!here)("the engine on a page", () => {
   it("reads a PDF's figures and Latin words off the page, as the PDF stores them", async () => {
     const d = await PDFDocument.create(), f = await d.embedFont(StandardFonts.Helvetica), p = d.addPage([595, 842]);
@@ -153,6 +163,20 @@ describe.skipIf(!here)("the engine on a page", () => {
     expect(big.readUInt32BE(16)).toBeGreaterThan(MAX_SIDE);
     const t = await engineText(big);
     expect(t?.text).toMatch(/NTS-INV-26-0217/);
+  }, 90_000);
+  // a Russian page: its Cyrillic, the letters both scripts print alike as its line has them, the number sign, a code
+  // and the figures, and an English line beside them, each as printed
+  it("reads a Russian page with an English line as printed", async () => {
+    const { default: sharp } = await import("sharp");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1654" height="560"><rect width="100%" height="100%" fill="#fff"/>
+      <g font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="44" fill="#000">
+      <text x="80" y="120">Получатель: ООО «Горизонт Трейд»</text><text x="80" y="220">Счет-фактура № NTS-INV-26-0217</text>
+      <text x="80" y="320">Итого: 192 000,00 USD</text><text x="80" y="420">COMMERCIAL INVOICE TOTAL</text></g></svg>`;
+    const t = await engineText(await sharp(Buffer.from(svg)).png().toBuffer());
+    expect(t?.text).toMatch(/Получатель: ООО «Горизонт Трейд»/);
+    expect(t?.text).toMatch(/№ NTS-INV-26-0217/);
+    expect(t?.text).toMatch(/192 000,00 USD/);
+    expect(t?.text).toMatch(/COMMERCIAL INVOICE TOTAL/);
   }, 90_000);
 });
 
