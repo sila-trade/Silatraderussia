@@ -175,6 +175,9 @@ export async function pdfText(bytes: Buffer): Promise<PdfText | null> {
       for (const it of tc.items) {
         if (!("str" in it) || !it.str.trim()) continue;
         const t = it.transform as number[];
+        // (text set at a slant, a stamp's lettering round its rim or a watermark across the page, is no line of the
+        // document: read with it, its letters joined the words beside them, "SEP.8,2026C")
+        if (Math.abs(t[1]) > 0.05 * Math.abs(t[0] || 1) || Math.abs(t[2]) > 0.05 * Math.abs(t[3] || 1)) continue;
         words.push({ s: it.str.replace(/\s+/g, " "), x: t[4], y: t[5], w: it.width, h: it.height || Math.abs(t[3]) || 8 });
       }
       // (a line with Arabic in it in the order it reads, the page's own direction first)

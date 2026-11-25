@@ -19,7 +19,7 @@ if (!dir) { console.log("usage: reader-eval <dir of labelled documents>"); proce
 const r = readerFrom(loadConfig({ ...process.env, DATABASE_URL: process.env.DATABASE_URL ?? "postgresql://unused/unused", APP_SECRET: process.env.APP_SECRET ?? "x".repeat(40) }));
 console.log(`reader: ${r.id}`);
 
-const MIME: Record<string, string> = { ".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
+const MIME: Record<string, string> = { ".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".tif": "image/tiff", ".tiff": "image/tiff" };
 const files = fs.readdirSync(dir).filter((f) => MIME[path.extname(f).toLowerCase()] && fs.existsSync(path.join(dir, f.replace(/\.[^.]+$/, ".json")))).sort();
 const results: { file: string; type: string; ms?: number; outcome?: Outcome; sure?: string[]; reading?: Reading; error?: string }[] = [];
 /** The value read for a field the outcome names ("total", "lines.1.qty", "covers.packages"). */
