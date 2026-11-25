@@ -4,6 +4,7 @@ import { homeDay } from "../format";
 import { isHome } from "./home";
 import { type Bi, inLangOf, owns, ruOf, listIn } from "../i18n";
 import { DOC } from "./catalog";
+import { validInn, validOgrn } from "./parties";
 import { checked as ddChecked, DD_NAME, givenProblems, paperNote, riskOf } from "./diligence";
 import { alertsOf, kybByHand, kybKeysOf, KYB_NAME, screenedOn, usListsOnly } from "./kyb";
 import type { DocType, Org, SanctionMatch, Severity, State, Verification } from "./types";
@@ -96,6 +97,16 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   papered("CR", o.ids.cr, "cr");
   if (o.kind === "broker") papered("CBL", o.ids.brokerLicence, "cbl");
   papered("SIG", undefined, "sig");
+
+  // the numbers it registered with, by their check digits as the Federal Tax Service numbers them (parties.ts): one that
+  // doesn't agree is mistyped, or no Russian company's
+  {
+    const given = ([["ОГРН", o.ids.cr, validOgrn], ["ИНН", o.ids.customsCode, validInn]] as const).filter(([, v]) => !!v?.trim());
+    const bad = given.filter(([, v, ok]) => !ok(v!)), label = b("OGRN and INN", "ОГРН и ИНН");
+    if (given.length) out.push(bad.length
+      ? issue("ids", label, "high", renderBi(msg("review.registrationLines.idsBad", { numbers: { list: bad.map(([k, v]) => ({ code: `${k} ${v}` })) } })))
+      : pass("ids", label, renderBi(msg("review.registrationLines.idsOk", { numbers: { list: given.map(([k, v]) => ({ code: `${k} ${v}` })) } }))));
+  }
 
   // a brokerage: its licence is the one its authorised signatory holds (the paper itself is the row above)
   if (o.kind === "broker") {

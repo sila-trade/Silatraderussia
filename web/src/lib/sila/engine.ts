@@ -1827,8 +1827,9 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         ...(errs.length && errs.length < diffs.length ? { why: Object.fromEntries(sent.map((id) => [id, said(errs.filter((x) => x.doc === id || x.also?.includes(id)))])) } : {}) });
     }
   }
-  // 7. origin: the file, the invoice and the certificate of origin name the same country for each line; a duty-free
-  //    origin is backed by its certificate and producer; no goods of a boycotted origin
+  // 7. origin: the file, the invoice and the certificate of origin name the same country for each line; a preference
+  //    is backed by its document of origin; no goods of an origin the law bars whole (a prohibition on a country's
+  //    goods: none in Russia's requirements today, the embargo naming goods and countries together)
   checks.push(originCheck(st, s, inv));
   { const c = addedCheck(st, s, inv, tr); if (c) checks.push(c); }
   // 8. the exporting country's export declaration, when the file has one, states the goods and value the invoice does
@@ -2604,7 +2605,7 @@ export const holdsApproval = (it: ChecklistItem) => it.state === "needs_correcti
  * importer, a certificate runs out before arrival, a health
  * certificate is for other batches or was issued after the goods left, a batch shipped has no certificate of analysis
  * or one is for a batch not shipped, a document was used on another file, a code isn't a line of the ТН ВЭД or its
- * goods are prohibited, or the origin is barred (the boycott check, which names no document); or a body's ban covers the
+ * goods are prohibited, or the origin is barred (a prohibition on a country's goods, which names no document); or a body's ban covers the
  * goods from their origin (ТК ЕАЭС ст. 7), until the body lifts it. The declaration isn't approved on
  * one until it is put right.
  */

@@ -119,7 +119,7 @@ export const AD_ORGANISATIONS_UI = {
   deleteAccount: b("Delete account", "Удалить учетную запись"),
   deleteTheAccount: b("Delete the account", "Удалить учетную запись"),
   eGAskedByE: b("e.g. Asked by e-mail on 27 October", "например: запрошено по почте 27 октября"),
-  eGCommercialRegistrationExpired: b("e.g. Commercial registration expired", "например: истек срок государственной регистрации"),
+  eGCommercialRegistrationExpired: b("e.g. The company is being wound up, as its USRLE extract says", "например: компания в процессе ликвидации, согласно выписке из ЕГРЮЛ"),
   eGRegisteredByMistake: b("e.g. Registered by mistake", "например: зарегистрирована по ошибке"),
   eMailForDeliveryOrders: b("E-mail for delivery orders", "Адрес электронной почты для деливери-ордеров"),
   edit: b("Edit", "Изменить"),

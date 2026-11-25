@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { RULES } from "@core/catalog";
 import { exemptible, inReleaseOrder } from "@core/engine";
 import { outOfOrder, unrecorded } from "@core/procedure";
-import { namedAs, signatoriesOf, validLei } from "@core/parties";
+import { namedAs, signatoriesOf, validInn, validLei, validOgrn } from "@core/parties";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
 
@@ -74,5 +74,21 @@ describe("a company's identifiers and names, as Sila reads them", () => {
   it("who signs for a company: its signatories and the one its verification gave, each once", () => {
     expect(signatoriesOf(undefined)).toEqual([]);
     expect(signatoriesOf({ signatories: ["Dmitry  Volkov", " Anna Sokolova"], kyb: { given: { signatory: "Dmitry Volkov" } } } as never)).toEqual(["Dmitry Volkov", "Anna Sokolova"]);
+  });
+});
+
+describe("a Russian company's numbers, by their check digits", () => {
+  it("an OGRN of 13 digits (a company) or 15 (an entrepreneur); an INN of 10 or 12", () => {
+    // (made-up numbers, their check digits worked out as the Federal Tax Service's numbering has them)
+    expect(validOgrn("1027800123450")).toBe(true);
+    expect(validOgrn("1027800123451")).toBe(false);
+    expect(validOgrn("CR 412233")).toBe(false);
+    expect(validOgrn("ОГРН 1027800123450")).toBe(true);
+    expect(validInn("7812012348")).toBe(true);
+    expect(validInn("7812012349")).toBe(false);
+    expect(validInn("100077")).toBe(false);
+    expect(validInn("770712345633")).toBe(true);
+    expect(validOgrn("312774600123451")).toBe(true);
+    expect(validOgrn("312774600123452")).toBe(false);
   });
 });

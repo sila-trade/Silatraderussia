@@ -151,6 +151,26 @@ export const PAPER_BASIS: Partial<Record<DocType, Cite[]>> = {
 /** An identifier a company registers with, and how Sila checks its form (the register it is in checks the rest). */
 export type IdField = "lei" | "bic" | "carrierCode";
 
+/** A primary state registration number (ОГРН): 13 digits for a company, its last the remainder of the first 12 by 11
+ * (its last digit); 15 for an individual entrepreneur (ОГРНИП), by 13 (Приказ ФНС России № ММВ-7-6/25@, the ЕГРЮЛ's
+ * and ЕГРИП's numbering). */
+export function validOgrn(x: string): boolean {
+  // (as typed: "ОГРН 1027700000000" carries its name)
+  const s = x.replace(/^\s*(ОГРНИП|ОГРН|OGRNIP|OGRN)\s*:?/i, "").replace(/\s/g, "");
+  const mod = (digits: string, m: number) => [...digits].reduce((r, c) => (r * 10 + Number(c)) % m, 0);
+  if (/^\d{13}$/.test(s)) return mod(s.slice(0, 12), 11) % 10 === Number(s[12]);
+  if (/^\d{15}$/.test(s)) return mod(s.slice(0, 14), 13) % 10 === Number(s[14]);
+  return false;
+}
+/** A taxpayer number (ИНН): 10 digits for a company, its last a check digit; 12 for a person, its last two. */
+export function validInn(x: string): boolean {
+  const s = x.replace(/^\s*(ИНН|INN)\s*:?/i, "").replace(/\s/g, ""), d = [...s].map(Number);
+  const check = (w: number[]) => (w.reduce((a, k, i) => a + k * d[i], 0) % 11) % 10;
+  if (/^\d{10}$/.test(s)) return check([2, 4, 10, 3, 5, 9, 4, 6, 8]) === d[9];
+  if (/^\d{12}$/.test(s)) return check([7, 2, 4, 10, 3, 5, 9, 4, 6, 8]) === d[10] && check([3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8]) === d[11];
+  return false;
+}
+
 /** A legal entity identifier: 18 characters and two check digits (ISO 17442, ISO 7064 mod 97-10). */
 export function validLei(x: string): boolean {
   const s = x.trim().toUpperCase();
