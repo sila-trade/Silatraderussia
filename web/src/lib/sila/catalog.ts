@@ -475,7 +475,7 @@ const S = {
 };
 
 // the code lists the requirements read, in one place (regulation/lists.ts)
-export { HALAL_HS, MEAT_HS, onList, VEHICLES } from "./regulation/lists";
+export { MEAT_HS, onList, VEHICLES } from "./regulation/lists";
 
 
 /**

@@ -712,10 +712,10 @@ export const uncertifiedInvoices = (st: Pick<State, "docs">, s: Shipment) =>
   s.checklist.filter((i) => i.type === "INV" && !i.question && !isAsk(i) && !!i.doc && !!st.docs[i.doc] && !statesOrigin(st.docs[i.doc]));
 
 /**
- * The certificate of origin follows each invoice as its packing list does (repack): of goods from outside the EAEU and
- * the Arab states, an invoice that doesn't give each line's origin doesn't stand for it,
+ * The certificate of origin follows each invoice as its packing list does (repack): of goods from outside the EAEU, an
+ * invoice that doesn't give each line's origin doesn't stand for it,
  * so one is asked of that invoice's sender once it is in (O-COO-INV), and comes off while unsent once a corrected
- * invoice does. Another certificate for that invoice (an EAEU or Arab one, Rosselkhoznadzor's, the credit's, one a party asked for)
+ * invoice does. Another certificate for that invoice (one for the tariff preference, Rosselkhoznadzor's, the credit's, one a party asked for)
  * answers it already. Before the declaration only. Returns what changed.
  */
 export function reorigin(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
@@ -1213,8 +1213,8 @@ function oneDocOf(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: S
 
 /**
  * The certificate of origin's line for each of the file's lines, for the same goods: by position where both list as many
- * lines, else by code (6 digits) or description. An EAEU or Arab certificate lists only the goods of its own origin, so a
- * mixed consignment's certificate has fewer lines than the file.
+ * lines, else by code (6 digits) or description. A certificate for the tariff preference (form A) lists only the goods of
+ * its own origin, so a mixed consignment's certificate has fewer lines than the file.
  */
 export function cooLines(coo: Doc | undefined, file: Line[]): (Line | undefined)[] {
   const cl = coo?.lines ?? [];
@@ -2902,8 +2902,8 @@ export const asksBank = (type: DocType, payment?: Payment) => (type === "PROFORM
  * What a credit calls for unless the applicant ticks more, as its request to its bank (TRADE-FLOWS P4.2: the applicant
  * names the documents and their wording on its bank's form): the commercial invoice, worded so it gives what stands for
  * the certificate of origin and the packing list at customs (ТК ЕАЭС ст. 108, creditInvoiceWording), the
- * transport document, the insurance certificate under CIF and CIP; a certificate of origin only for a duty-free origin
- * (the EAEU's, the Arab one), a packing list only for food, each owed whatever the invoice gives (the owner, 31 October).
+ * transport document, the insurance certificate under CIF and CIP; a certificate of origin only for an origin the tariff
+ * preference covers (a developing or least developed country's), a packing list only for food, each owed whatever the invoice gives (the owner, 31 October).
  */
 export function creditCallsFor(st: Pick<State, "docs"> | undefined, s: Pick<Shipment, "mode" | "incoterm" | "origin" | "billKind" | "payment" | "collection" | "lines" | "checklist" | "category" | "id"> & { multimodal?: true; bulk?: boolean }): DocType[] {
   const transport = transportDocType(s);

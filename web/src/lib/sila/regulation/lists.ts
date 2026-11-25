@@ -35,8 +35,6 @@ export const VEHICLES = ["8701", "8702", "8703", "8704", "8705", "8711", "871631
 
 /** Meat of all kinds, poultry and their products (the veterinary list's meat headings): the goods a file names meat. */
 export const MEAT_HS = ["0201", "0202", "0203", "0204", "0205", "0206", "0207", "0208", "0209", "0210", "1601", "1602"];
-/** Food made with meat or other ingredients of animal origin, with the meat itself. */
-export const HALAL_HS = [...MEAT_HS, "0504", "1501", "1502", "1503", "1506", "3503", "2104", "190220"];
 /** Russia's EAC mark List 2 has no place in Russia's rules: empty, for the conformity tests that still read it. */
 export const GMARK_LIST2: string[] = [];
 

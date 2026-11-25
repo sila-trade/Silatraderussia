@@ -254,7 +254,9 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       ...(td ? [{ k: tx("Transit declaration (previous document)", "Транзитная декларация (гр. 40)"), v: td.number ?? "—", from: td, id: !!td.number }] : []),
       s.mode === "land"
         ? { k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: pre?.number ?? tx("The declaration's own number", "Номер самой декларации"), from: pre, id: !!pre }
-        : { k: tx("Delivery order", "Деливери-ордер (гр. 44)"), v: dO?.number ?? "—", from: dO, id: true },
+        // (the line's release at the terminal, not a document the declaration lists in box 44: the declaration is filed
+        // without it, HOME.declaration)
+        : { k: tx("Delivery order", "Деливери-ордер"), v: dO?.number ?? "—", from: dO, id: true },
     ],
     [
       // (goods of more than one origin: each item's is on its line)

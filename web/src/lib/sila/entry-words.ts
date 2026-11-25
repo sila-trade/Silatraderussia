@@ -39,7 +39,7 @@ const otherOrigin = (s: Shipment) => s.checklist.some((i) => i.type === "COO" &&
  * On the commercial invoice: the certificate of origin and the packing list it can stand in for (ТК ЕАЭС ст. 29,
  * Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257), one row each, saying whether the file will
  * need it and what would make it unnecessary. The certificate's
- * row only where the invoice decides it (goods from outside the EAEU and the Arab states, no other certificate on the
+ * row only where the invoice decides it (goods from outside the EAEU, no other certificate on the
  * file); the packing list's while none is in, whether or not the file asks for one yet: this invoice decides it (the
  * owner, 31 October). The title names the documents its rows show, and its line says the invoice stands in only for
  * those it can: a packing list a credit, a partial shipment or food keeps shows as needed, never as one the invoice

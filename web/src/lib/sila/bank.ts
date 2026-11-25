@@ -664,7 +664,7 @@ export function unpaidInstruction(set: Pick<BankSet, "acts" | "instruction">) {
 export const inDue = (st: Pick<State, "docs">, set: Pick<BankSet, "docs">, n: number) => fmtMoney(n, dueFrom(st, set)?.currency, "en");
 /**
  * The seller's instruction on unpaid documents, in words, as the bank acts on it: "present the documents again for
- * USD 45,000", "release the documents and the goods consigned to it to Gulf Foods, against payment of USD 40,000".
+ * USD 45,000", "release the documents and the goods consigned to it to Gorizont Trade, against payment of USD 40,000".
  */
 export function instructionWhat(st: Pick<State, "docs">, s: Pick<Shipment, "bankHold">, set: Pick<BankSet, "docs" | "acts" | "to">, ins: NonNullable<BankSet["instruction"]>): Bi {
   const dishonoured = unpaidAdvice(set)?.kind === "dishonoured", goods = !!s.bankHold && s.bankHold.bank === set.to;

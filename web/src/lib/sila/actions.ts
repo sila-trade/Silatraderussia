@@ -3478,7 +3478,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     const from = s.origin.from ?? s.origin.country;
     s.origin = { country: c.origin, ...(from !== c.origin ? { from } : {}), ...(from !== c.origin && s.origin.freeZone ? { freeZone: true as const } : {}), ...(s.origin.place ? { place: s.origin.place } : {}), ...(s.origin.locode ? { locode: s.origin.locode } : {}) };
     s.lines = s.lines.map((l) => (l.estimate ? { ...l, origin: c.origin! } : l));
-    // the certificate of origin's form follows (EAEU, Arab, other), and the goods' approvals by origin
+    // the certificate of origin's form follows (the tariff preference's or none), and the goods' approvals by origin
     const moved = recarry(st, s), goods = retariff(st, s);
     moved.added.push(...goods.added); moved.dropped.push(...goods.dropped);
     for (const it of moved.added) addEvent(s, now(), renderBi(msg("history.correctDetails.5", { label: { text: it.label } })), b("Sila", "Sila"));

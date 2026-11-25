@@ -29,8 +29,8 @@ export function partOf(st: Pick<State, "orgs" | "docs">, s: Shipment, org: strin
 function selfNamed(st: Pick<State, "orgs">, org: string, texts: { en: string; ru?: string }[]): string[] {
   const o = st.orgs[org];
   if (!o || o.kind === "operator") return [];
-  // (a longer name holding it is another's: a company's, or a document's, as "Customs declaration at the first point of
-  // entry" holds "Customs")
+  // (a longer name holding it is another's: a company's, or a document's, as "Customs office of departure" holds
+  // "Customs")
   const all = [...Object.values(st.orgs).flatMap((x) => [x.name.en, x.short.en, x.name.ru, x.short.ru]),
     ...Object.values(DOC).flatMap((d) => [d.name.en, d.short.en, d.name.ru, d.short.ru])].filter((x): x is string => !!x);
   const stands = (text: string, nm: string) => {
