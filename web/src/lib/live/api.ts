@@ -26,7 +26,7 @@ export async function api<T = unknown>(method: "GET" | "POST", path: string, bod
   const res = await fetch(path, { method, headers, credentials: "same-origin", cache: "no-store", body: opts.raw ?? (body !== undefined ? JSON.stringify(body) : undefined) });
   const text = await res.text();
   const data = text ? (() => { try { return JSON.parse(text); } catch { return { error: "bad_response", message: text.slice(0, 200) }; } })() : null;
-  if (!res.ok) throw new ApiError(res.status, data?.error ?? "error", data?.message ?? data?.error ?? res.statusText, data?.reason?.en && data?.reason?.ar ? data.reason : undefined);
+  if (!res.ok) throw new ApiError(res.status, data?.error ?? "error", data?.message ?? data?.error ?? res.statusText, data?.reason?.en ? data.reason : undefined);
   return data as T;
 }
 
