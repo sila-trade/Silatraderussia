@@ -41,7 +41,8 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   const ask = volkov.getByRole("dialog");
   ok(/Stop customs seeing this file/.test(await ask.innerText().catch(() => "")), "it turns sending to customs off, which asks first");
   await ask.getByRole("button").last().click(); await volkov.waitForTimeout(2500);
-  ok(/The file was cancelled/.test(await volkov.locator("body").innerText()), "Sila refuses, and Dmitry's screen says why: the file was cancelled");
+  { const said = await volkov.locator("body").innerText();
+    ok(/The file was cancelled/.test(said), `Sila refuses, and Dmitry's screen says why: the file was cancelled (${said.split("\n").filter((x) => /cancel|refus|changed|reload|error/i.test(x)).slice(0, 6).join(" / ")})`); }
   ok(!(await volkov.getByRole("button", { name: "Close this file" }).count()) && /Cancelled on/.test(await volkov.locator("main").innerText()), "and the screen catches up: the file shows cancelled, its controls gone");
   ok(JSON.stringify((await file(sokolova)).customs) === JSON.stringify(cancelled.customs), "nothing changed on the file");
 

@@ -150,7 +150,7 @@ const photo = (shade) => {
   const reg = await page();
   await reg.goto(`${B}/register/`); await reg.waitForTimeout(800);
   await reg.getByRole("button", { name: /Trading company/ }).click();
-  await reg.fill("#r-name", "Baltika Foods Trading"); await reg.fill("#r-cr", "CR 412233"); await reg.fill("#r-city", "Saint Petersburg"); await reg.fill("#r-email", "info@baltikafoods.example"); await reg.fill("#r-licence", "IL-2026-120044"); await reg.fill("#r-customsCode", "141223");
+  await reg.fill("#r-name", "Baltika Foods Trading"); await reg.fill("#r-cr", "1027800123450"); await reg.fill("#r-city", "Saint Petersburg"); await reg.fill("#r-email", "info@baltikafoods.example"); await reg.fill("#r-customsCode", "7812012348");
   await reg.fill("#r-person", "Raisa Kondratieva"); await reg.fill("#r-role", "General manager"); await reg.fill("#r-personEmail", "r.kondratieva@baltikafoods.example");
   // (both e-mail boxes are e-mail boxes: a phone shows the @ keyboard)
   ok(await reg.getAttribute("#r-email", "type") === "email" && await reg.getAttribute("#r-personEmail", "type") === "email", "the registration's e-mail boxes are e-mail boxes");
