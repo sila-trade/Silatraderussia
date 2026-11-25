@@ -169,14 +169,14 @@ const photo = (shade) => {
   ok(/Baltika Foods/.test(await reg.locator("body").innerText()), "the confirmed company lands in its own workspace");
   await reg.screenshot({ path: `${OUT}/3-registered.png`, fullPage: true });
 
-  // ---- registering's second step: its papers, the commercial registration first, from the number it registered
+  // ---- registering's second step: its papers, the USRLE extract first, from the number it registered
   fs.writeFileSync(path.join(OUT, "cr.pdf"), Buffer.concat([PDF, Buffer.from("% cr\n")]));
   await reg.goto(`${B}/trade/`); await reg.waitForTimeout(1500);
   ok(/Finish registering/.test(await main(reg)), "the workspace asks for the company's papers before anything else");
-  await reg.locator("main li").filter({ hasText: "Commercial registration" }).getByRole("button", { name: /^Add$/ }).click(); await reg.waitForTimeout(400);
+  await reg.locator("main li").filter({ hasText: "State registration" }).getByRole("button", { name: /^Add$/ }).click(); await reg.waitForTimeout(400);
   await reg.locator("input[type=file]").first().setInputFiles(path.join(OUT, "cr.pdf")); await reg.waitForTimeout(1500);
   ok(await reg.locator("#e-number").inputValue() === "" && await reg.locator("#e-issuingBody").inputValue() === "", "the paper's form starts empty: only what the paper states goes in");
-  await reg.fill("#e-number", "CR 412233");
+  await reg.fill("#e-number", "1027800123450");
   await reg.fill("#e-validUntil", "2027-06-30");
   await reg.getByRole("button", { name: /^Sign and add$/ }).click(); await reg.waitForTimeout(400);
   await signHere(reg, "harbour-lights-2026-x", /^Sign/);
@@ -194,7 +194,7 @@ const photo = (shade) => {
     // one paper photographed page by page, three photos chosen at once: Sila joins them into one PDF
     const pages = [0, 1, 2].map((n) => { const f = path.join(OUT, `paper-${i}-page-${n}.png`); fs.writeFileSync(f, photo(90 + n * 60)); return f; });
     await reg.locator("input[type=file]").first().setInputFiles(i === 1 ? pages : path.join(OUT, `paper-${i}.pdf`)); await reg.waitForTimeout(i === 1 ? 4000 : 1500);
-    await reg.fill("#e-number", i === 0 ? "IL-2026-120044" : `P-${i}-412233`);
+    await reg.fill("#e-number", `P-${i}-412233`);
     if (await reg.locator("#e-validUntil").count()) await reg.fill("#e-validUntil", "2027-06-30");
     await reg.getByRole("button", { name: /^Sign and add$/ }).click(); await reg.waitForTimeout(400);
     await signHere(reg, "harbour-lights-2026-x", /^Sign/); await reg.waitForTimeout(1200);
@@ -212,7 +212,7 @@ const photo = (shade) => {
   // a paper that passes Sila's checks is among the passed ones, opened on demand
   const passed = adm.locator("div").filter({ hasText: "Baltika Foods" }).filter({ hasText: /Sila's checks/ }).last().getByRole("button", { name: /\d+ passed/ });
   if (await passed.count()) { await passed.first().click(); await adm.waitForTimeout(300); }
-  const card = adm.locator("div").filter({ hasText: "Baltika Foods" }).filter({ hasText: "Commercial registration" }).last();
+  const card = adm.locator("div").filter({ hasText: "Baltika Foods" }).filter({ hasText: "State registration" }).last();
   ok(await card.getByRole("button", { name: "Open" }).count() > 0, "the case shows the uploaded paper to open");
   ok((await adm.request.get(`${B}/api/blobs/${crSha}`)).status() === 200 && (await imp.request.get(`${B}/api/blobs/${crSha}`)).status() === 404, "the reviewer can open it; another company can't");
 
